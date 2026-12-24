@@ -8,8 +8,10 @@ import { neighbour, openIn } from "../../agents/helpers/neighbour.mjs";
 import { hears, listen } from "../helpers/ears.mjs";
 import { visitWith } from "../helpers/visits.mjs";
 import { boxes, caption, openPage, scene, textOf, titleOf, write } from "../helpers/window.mjs";
+import { LARGE, lookAround, lookCloser, WINDOWS } from "./looks.mjs";
 import { print } from "./paper.mjs";
 import { pagesOf } from "./sheet.mjs";
+import { tapTwice } from "./twice.mjs";
 
 const RECORDED = readFileSync(new URL("../../agents/fixtures/sow-clock-catalogue.json", import.meta.url), "utf8");
 const CLOCK = neighbour({ url: "https://wbavon.github.io/sow-clock/sow_clock", change: () => ({
@@ -342,6 +344,33 @@ export function fridge(world) {
       for (const format of ["A4", "Letter"]) assert.equal(pagesOf(await page.pdf({ format })), 1, format);
     });
   }
+
+  for (const [code, { ask }] of Object.entries(SAYS)) {
+    test(`${code}: in every window the words on the page for the fridge are whole and clear, and its controls easy to hit`, async (t) => {
+      const { page } = await open(t, { code, kept: FULL(code) });
+      await lookAround(page, [LARGE, ...WINDOWS], "the empty page");
+      await lookCloser(page, "the empty page");
+      await doing(page, ask).click();
+      await settled(page, code);
+      await lookAround(page, [LARGE, ...WINDOWS], "the full page");
+      await lookCloser(page, "the full page");
+    });
+  }
+
+  test("a slow second tap gives no yes to something that nobody has read, and prints nothing", async (t) => {
+    for (const gap of [150, 700]) {
+      const { page, asked } = await open(t, { ...PHONE, isMobile: true, hasTouch: true, kept: null, path: "#/fridge", before: (page) => page.addInitScript(() => { window.printed = 0; window.print = () => { window.printed += 1; }; }) });
+      await tapTwice(page, doing(page, "My knee"), gap);
+      await doing(page, "Ask two websites").waitFor();
+      await page.waitForTimeout(500);
+      assert.deepEqual(asked, [], "it went out unread");
+      await tapTwice(page, doing(page, "Ask two websites"), gap);
+      await settled(page);
+      await page.waitForTimeout(500);
+      assert.equal(await page.evaluate(() => window.printed), 0);
+      assert.equal(new Set(asked).size, asked.length, "they were asked twice");
+    }
+  });
 
   test("on the smallest phone nothing sticks out, and the buttons stand below the paper, too", async (t) => {
     for (const code of Object.keys(SAYS)) {

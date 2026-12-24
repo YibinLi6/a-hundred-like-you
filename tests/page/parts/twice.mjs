@@ -11,7 +11,7 @@ import { answered } from "./walk.mjs";
 
 const PHONE = { isMobile: true, hasTouch: true, width: 390, height: 844 };
 /** Two taps in the same place, `gap` milliseconds apart. A slow finger needs 700, and by then something else can stand there. */
-async function tapTwice(page, target, gap = 700) {
+export async function tapTwice(page, target, gap = 700) {
   await page.waitForTimeout(1100); // to read what is there now
   await target.scrollIntoViewIfNeeded();
   const { x, y, width, height } = await target.boundingBox();
