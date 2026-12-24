@@ -22,6 +22,9 @@ const EXAMPLE = 3;
 const NAMES = Array.from({ length: 12 }, (_, i) => moment(new Date(Date.UTC(2026, i, 15)), { month: "long", timeZone: "UTC" }));
 const nameOf = (month) => NAMES[month - 1];
 
+/** Whether a text is about a garden, by the words that Sow Clock's entry in neighbours.json has for it. */
+export const isAboutGarden = (text, { itsWords }) => Object.values(itsWords).some((garden) => new Reading([text], { garden }).mentions("garden"));
+
 export function sowing(page) {
   const { visit, voice } = page, { agents } = voice;
   const element = el("article", { class: "rule sowing", hidden: true });
@@ -32,9 +35,9 @@ export function sowing(page) {
   let isOpen = false; // in a single column it is folded up like the cards around it
 
   /** People kneel to pray, too. What they wrote decides whether this is about a garden. */
-  function isInGarden({ itsWords }) {
+  function isInGarden(clock) {
     const inTheirWords = visit.goals.some(({ question, quote }) => question === goal && quote);
-    return !inTheirWords || Object.values(itsWords).some((garden) => new Reading([visit.text], { garden }).mentions("garden"));
+    return !inTheirWords || isAboutGarden(visit.text, clock);
   }
 
   const link = () => el("a", { href: clock.page, target: "_blank", rel: "noopener noreferrer" }, clock.name);

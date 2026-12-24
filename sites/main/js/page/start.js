@@ -8,6 +8,7 @@ import { about } from "./about.js";
 import { comingBack } from "./again.js";
 import { answer } from "./answer.js";
 import { found, isHere } from "./found.js";
+import { fridge } from "./fridge.js";
 import { hospitalIn } from "./from-hospital.js";
 import { heard } from "./heard.js";
 import { listening } from "./listening.js";
@@ -55,6 +56,12 @@ export async function start({ stage, arrive, base, example = null, hospital = nu
     hospitalAt: saved?.hospitalAt ?? 0,
     /** Whether the visitor has said that it is about themselves, whatever their words sound like. */
     forMe: saved?.forMe ?? false,
+    /** The page for the fridge: the month they chose, the request and what came back. See fridge-page.js. */
+    fridge: saved?.fridge ?? {},
+    keepFridge(news) {
+      Object.assign(this.fridge, news);
+      keep();
+    },
     /** Whose joint it is: "mum", or null for the visitor's own. It stays on this page, like the taps. */
     get whose() {
       return whose(this);
@@ -190,6 +197,7 @@ export async function start({ stage, arrive, base, example = null, hospital = nu
       return null;
     }
     if (name === "how") return { scene: "arrive", part: name };
+    if (name === "/fridge") return { scene: "sheet", view: "fridge" };
     const question = visit.questions.get(name);
     if (!question) return null;
     if (visit.joint !== question.joint) visit.setJoint(question.joint);
@@ -200,7 +208,7 @@ export async function start({ stage, arrive, base, example = null, hospital = nu
   function keep() {
     if (example) return;
     const { agents } = page.voice;
-    memory.keep({ visit: visit.snapshot(), agents: agents.snapshot(), rounds: page.rounds, brought: page.brought, hospitalAt: page.hospitalAt, forMe: page.forMe });
+    memory.keep({ visit: visit.snapshot(), agents: agents.snapshot(), rounds: page.rounds, brought: page.brought, hospitalAt: page.hospitalAt, forMe: page.forMe, fridge: page.fridge });
   }
 
   try {
@@ -223,7 +231,7 @@ export async function start({ stage, arrive, base, example = null, hospital = nu
   page.places = new Places({
     visit, fit, named,
     scenes: {
-      arrive: first, listening: listening(page), pictures: pictures(page), heard: heard(page), about: about(page), answer: answer(page), pain: pain(page), found: found(page), sheet: sheet(page),
+      arrive: first, listening: listening(page), pictures: pictures(page), heard: heard(page), about: about(page), answer: answer(page), pain: pain(page), found: found(page), sheet: sheet(page), fridge: fridge(page),
     },
     onGo: (place, before) => {
       page.voice.moved(place, before);

@@ -29,9 +29,10 @@ const hasMenu = () => Boolean(navigator.share) && matchMedia("(pointer: coarse)"
  *
  * :param sheets: () => what saySheet() gave for the sheet as it stands, and the same in English if there is one
  * :param tell: (sentence) => says it below the buttons
+ * :param write: makes the plain text of one of them
  */
-export function waysToTake({ sheets, tell }) {
-  const words = () => sheets().map(asText).map((text, i) => (i > 0 ? inEnglish(text) : String(text))).join("\n\n\n");
+export function waysToTake({ sheets, tell, write = asText }) {
+  const words = () => sheets().map(write).map((text, i) => (i > 0 ? inEnglish(text) : String(text))).join("\n\n\n");
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(words());

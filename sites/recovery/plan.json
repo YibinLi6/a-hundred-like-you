@@ -1,0 +1,29 @@
+{
+ "about": "What to do in the months around the operation. Each line comes from one card of the recovery desk, and stands beside the words of that card in review/fridge.md. shared/agents/plan.js says what the fields are and chooses the lines. The most important ones come first. An English line has at most 48 characters. Nobody who grew up with Spanish or Chinese has read those yet.",
+ "lines": [
+  { "ref": "H04", "when": "before", "for": ["living alone"], "do": { "en": "Ask someone to stay the first night or longer.", "es": "Pida a alguien que se quede la primera noche o más.", "zh": "请人来陪您住第一晚，或者更久。" } },
+  { "ref": "H09", "when": "before", "for": ["painkillers"], "do": { "en": "Tell staff about medicines you react badly to.", "es": "Diga en el hospital qué medicinas le sientan mal.", "zh": "告诉医护人员，您对哪些药反应不好。" } },
+  { "ref": "H08", "when": "first 2 weeks", "for": ["stairs"], "joint": "knee", "do": { "en": "Stairs: good leg up first, new knee down first.", "es": "Escaleras: suba primero la buena, baje primero la nueva.", "zh": "上楼梯先迈好腿，下楼梯先迈手术的腿。" } },
+  { "ref": "H08", "when": "first 2 weeks", "for": ["stairs"], "joint": "hip", "do": { "en": "Stairs: good leg up first, new hip down first.", "es": "Escaleras: suba primero la buena, baje primero la nueva.", "zh": "上楼梯先迈好腿，下楼梯先迈手术的腿。" } },
+  { "ref": "H21", "when": "3 months", "for": ["kneeling"], "joint": "knee", "do": { "en": "Doctor says yes? Try to kneel on something soft.", "es": "Si el médico lo permite, pruebe a arrodillarse en blando.", "zh": "医生同意后，在软的东西上试着跪一跪。" } },
+  { "ref": "H12", "when": "first 2 weeks", "for": ["shower"], "do": { "en": "Have someone in the house for your first shower.", "es": "En la primera ducha, que haya alguien en casa.", "zh": "第一次淋浴时，家里要有人在。" } },
+  { "ref": "H12", "when": "first 2 weeks", "for": ["shower"], "do": { "en": "Dress sitting down, operated leg in first.", "es": "Vístase sin estar de pie, y primero la pierna operada.", "zh": "坐着穿衣服，手术的那条腿先穿。" } },
+  { "ref": "H05", "when": "before", "for": ["looking after"], "do": { "en": "Ask the council to check for free what helps.", "es": "Pida al ayuntamiento que vea gratis qué ayuda le sirve.", "zh": "请当地政府免费看看，什么能帮到您。" } },
+  { "ref": "H05", "when": "first 2 weeks", "for": ["help at home"], "do": { "en": "Let staff show your helper how to help you.", "es": "Que en el hospital enseñen a quien le ayuda cómo hacerlo.", "zh": "请医护人员教帮您的人该怎么帮。" } },
+  { "ref": "H18", "when": "weeks 2 to 6", "for": ["housework", "shopping"], "joint": "knee", "do": { "en": "No vacuuming or carrying shopping for 3 months.", "es": "Ni aspiradora ni bolsas de la compra durante 3 meses.", "zh": "3个月内不要吸尘，也不要提购物袋。" } },
+  { "ref": "H18", "when": "weeks 2 to 6", "for": ["housework", "shopping"], "joint": "hip", "do": { "en": "Carry nothing heavy until told that it's safe.", "es": "No cargue peso hasta que le digan que es seguro.", "zh": "医生说安全之前，不要提重东西。" } },
+  { "ref": "H17", "when": "weeks 6 to 12", "for": ["limping", "further", "stick"], "joint": "knee", "do": { "en": "Ready? Try without a stick. Keep it if you limp.", "es": "Si se ve capaz, pruebe sin bastón. Si cojea, sígalo usando.", "zh": "觉得可以了，就试着不用拐杖。还跛就继续用。" } },
+  { "ref": "H19", "when": "weeks 6 to 12", "for": ["driving"], "do": { "en": "Driving: ask your doctor and insurer first.", "es": "Conducir: pregunte antes a su médico y a su seguro.", "zh": "开车之前，先问医生和保险公司。" } },
+  { "ref": "H20", "when": "before", "for": ["back to work"], "do": { "en": "Talk to your employer early about lighter tasks.", "es": "Hable pronto con su empresa sobre tareas más ligeras.", "zh": "早点和雇主谈谈，先做轻一些的工作。" } },
+  { "ref": "H20", "when": "weeks 6 to 12", "for": ["back to work"], "do": { "en": "Go back to work when you feel ready.", "es": "Vuelva al trabajo cuando se sienta capaz.", "zh": "觉得可以了，再回去上班。" } },
+  { "ref": "H07", "when": "before", "for": ["driving", "passenger"], "do": { "en": "Plan a lift or a taxi home from hospital.", "es": "Organice la vuelta a casa: alguien que le lleve o un taxi.", "zh": "安排好出院怎么回家：有人接，或者坐出租车。" } },
+  { "ref": "H07", "when": "first 2 weeks", "for": ["passenger"], "do": { "en": "Car: sit down first, then lift both legs in.", "es": "Coche: siéntese primero y luego meta las dos piernas.", "zh": "上车时先坐下，再把两条腿抬进去。" } },
+  { "ref": "H22", "when": "3 months", "for": ["limping", "further", "lasting pain"], "do": { "en": "Still pain or a limp? Tell your GP or therapist.", "es": "¿Aún dolor o cojera? Dígaselo a su médico o fisioterapeuta.", "zh": "还疼或者还跛？告诉家庭医生或理疗师。" } },
+  { "ref": "H16", "when": "first 2 weeks", "for": "everybody", "joint": "hip", "do": { "en": "Don't cross your legs or bend down to your feet.", "es": "No cruce las piernas ni se agache hasta los pies.", "zh": "不要交叉双腿，也不要弯腰去够脚。" } },
+  { "ref": "H09", "when": "first 2 weeks", "for": "everybody", "do": { "en": "Take pain relief as told, before it hurts a lot.", "es": "Tome los analgésicos según lo indicado, sin esperar a más dolor.", "zh": "按医院说的吃止痛药，不要等到很疼。" } },
+  { "ref": "H10", "when": "first 2 weeks", "for": "everybody", "do": { "en": "Keep the wound clean and dry.", "es": "Mantenga la herida limpia y seca.", "zh": "保持伤口清洁、干燥。" } },
+  { "ref": "H03", "when": "before", "for": "everybody", "do": { "en": "Put everyday things where you can reach them.", "es": "Ponga a mano las cosas que usa cada día.", "zh": "把每天要用的东西放在容易拿到的地方。" } },
+  { "ref": "H17", "when": "weeks 2 to 6", "for": "everybody", "do": { "en": "Walk every day, as far as is comfortable.", "es": "Camine cada día, hasta donde le resulte cómodo.", "zh": "每天走一走，走到觉得舒服的程度。" } },
+  { "ref": "H22", "when": "weeks 6 to 12", "for": "everybody", "do": { "en": "Go to your check-up. Tell them if pain stays.", "es": "Vaya a la revisión. Diga si el dolor no se va.", "zh": "去复查。如果一直疼，就告诉他们。" } }
+ ]
+}

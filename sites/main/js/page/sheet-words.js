@@ -21,7 +21,7 @@ function changeOf(question, change) {
 }
 
 /** How it went for people like the visitor, or like whom they ask for, whatever the switch on the stage shows. */
-function figure(visit, question, whose) {
+export function figure(visit, question, whose) {
   const answer = visit.shown(question.id)?.answer;
   if (!answer?.everyone.people) return null;
   const mine = sayAnswer(question, answer), group = answer.steps[answer.chosen] ?? answer.everyone;
