@@ -7,7 +7,7 @@ import { beside, Sentence, spokenNow } from "./translate.js";
 
 /**
  * Where letters are large, a line ends between two words. A language without spaces says where that is, and ui.css lets
- * it end nowhere else. The last is for a part of a headline that is an element of its own.
+ * it end nowhere else. The last is for a part of a headline that is an element of its own, and for the buttons of a switch.
  */
 const LARGE = "h1, h2, h3, h4, .t-title, .btn, .whole-words";
 

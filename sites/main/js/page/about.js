@@ -116,7 +116,7 @@ export function about(page) {
       conditions && el("ul", { class: "conditions" }, conditions.map((item) => el("li", {}, t(item)))),
       [rest, note && t(note)].filter(Boolean).map((text) => el("p", {}, text)));
     ballot.classList.add("fresh");
-    fill(ballot, answers.map((answer) => el("button", { type: "button", "aria-pressed": String(before === answer.value), onClick: () => tap(name, answer) }, t(answer.label))));
+    fill(ballot, answers.map((answer) => el("button", { type: "button", "aria-pressed": String(before === answer.value), onClick: () => tap(name, answer) }, el("span", { class: "whole-words" }, t(answer.label)))));
     // Each question has its own, so that a slow second tap on one of them doesn't leave out the next question, too (ui/once.js).
     fill(ways, way(t`Back`, () => history.back()), way(t`Skip this one`, () => { visit.skip(name); page.nextAsk(); }));
     // The tables are on their way while the visitor reads.

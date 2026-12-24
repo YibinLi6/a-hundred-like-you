@@ -112,7 +112,7 @@ h1, h2, h3, h4 { font-family: var(--display); font-weight: 640; line-height: 1.0
 /* Chinese signs are as high as a line, so their lines stand further apart. A bracket that begins a line doesn't
    push it in, where the font has a narrow one. */
 :root:lang(zh) { text-spacing-trim: trim-start; }
-:root:lang(zh) :is(h1, h2, h3, h4, .t-title, .btn):not(:where(.result, #listening-title)):lang(zh) { word-break: keep-all; overflow-wrap: anywhere; } /* no line ends in the middle of a word (dom.js), but in what is as long as a paragraph */
+:root:lang(zh) :is(h1, h2, h3, h4, .t-title, .btn, .whole-words):not(:where(.result, #listening-title)):lang(zh) { word-break: keep-all; overflow-wrap: anywhere; } /* no line ends in the middle of a word (dom.js), but in what is as long as a paragraph */
 :root:lang(zh) :is(h1, h2, h3, h4, .t-poster, .t-title, .t-say, .t-head, .t-sub, .t-label, .btn, .switch button) { line-height: 1.2; }
 /* What is English on a Chinese page has English marks, such as the sheet for the surgeon. */
 :where(:root:lang(zh) [lang|="en"]) { --display: Jost, var(--others); --text: Atkinson, var(--others); font-family: var(--text); }
