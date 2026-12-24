@@ -145,6 +145,9 @@ export function fridge(world) {
       assert.ok(asked.some((address) => address.startsWith(CLOCK.origin)));
       if (size === LAPTOP) await inOneLook(page);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
+      const { evidence, recovery } = world.sites.origins, links = await page.locator(".fridge-paper a").evaluateAll((all) => all.map(({ href }) => href));
+      const toOurs = links.filter((href) => [evidence, recovery].includes(new URL(href).origin));
+      assert.ok(toOurs.length > 0 && toOurs.every((href) => new URL(href).pathname === (code === "en" ? "/" : `/${code}`) && /^#[EH]\d\d$/.test(new URL(href).hash)), `each leads to its card, in the language of this page: ${toOurs}`);
 
       const before = await onPaper(page);
       await page.reload();
@@ -217,11 +220,11 @@ export function fridge(world) {
     const { page } = await filled(t), month = page.getByRole("combobox", { name: "Month of the operation" });
     assert.equal(await month.locator("option:checked").innerText(), `March ${new Date().getMonth() > 2 ? new Date().getFullYear() + 1 : new Date().getFullYear()}`, "the one they told");
     await month.selectOption({ label: "I don't know yet" });
-    assert.deepEqual((await onPaper(page)).map(([time]) => time), ["Before it", "At first 2 weeks", "Weeks 2 to 6", "3 months", "6 months"]);
+    assert.deepEqual((await onPaper(page)).map(([time]) => time), ["Before it", "At first 2 weeks", "Weeks 2 to 6", "Weeks 6 to 12", "3 months", "6 months"]);
     assert.ok((await linesOnPaper(page)).includes("In May or June, sow beans, sunflowers and basil."));
     await month.selectOption(await month.locator("option", { hasText: "September" }).getAttribute("value"));
     const rows = await onPaper(page);
-    assert.deepEqual(rows.map(([time]) => time), ["August before it", "September first 2 weeks", "October weeks 2 to 6", "December after 3 months", "March after 6 months", "May after 8 months"]);
+    assert.deepEqual(rows.map(([time]) => time), ["August before it", "September first 2 weeks", "October weeks 2 to 6", "November weeks 6 to 12", "December after 3 months", "March after 6 months", "May after 8 months"]);
     assert.deepEqual(rows.at(-1).slice(1), ["After the last frost, sow beans, sunflowers and basil."]);
     await page.reload();
     await settled(page);

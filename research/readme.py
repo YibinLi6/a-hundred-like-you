@@ -34,8 +34,8 @@ def in_short():
     typical = result("unseen_year")["typical_goal"]
     return f"""## In short
 
-- **We tested the figures twice, the second time on a year nobody had looked at.** For a typical goal the page was
-  {typical["off_by"]} points off. Chance alone would leave {typical["chance_would_leave"]}.
+- **We tested the figures twice, the second time on a year that nobody here had looked at.** For a typical goal the page
+  was {typical["off_by"]} points off. Chance alone would leave {typical["chance_would_leave"]}.
 - **The counting is right.** NHS England publishes some of the same figures for {TESTED_ON} and {LAST}. Ours are within
   {apart:.0f} point{"s" * (round(apart) != 1)} of them. An AI that had not seen the project counted the figures again with [programs
   of its own](recount/), and they were the same. [Its review](../review/statistician.md) says what stays open.
@@ -64,7 +64,7 @@ def how_it_was_tested():
    rule](#for-statisticians).
 2. **Tested on {TESTED_ON}.** Everyone operated on in that year got the figure the page would have shown them, counted from
    {CHOSEN_ON}. Then we compared it with what they reported.
-3. **Tested again on {UNSEEN}, which nobody had looked at.** Before anybody opened the answers of that year, we wrote down the
+3. **Tested again on {UNSEEN}, which nobody here had looked at.** Before we opened the answers of that year, we wrote down the
    test and what would count as a failure. Then we ran it once. [The plan and what came out](unseen-year.md) are in one file.
 4. **Counted from all three.** Only then did the new year go into the page. It now counts {sum(first_operations().values()):,}
    first operations from April 2022 to March 2025.
@@ -326,8 +326,8 @@ def for_statisticians():
     holds = next(check for check in checks if "range we state hold" in check["checked"])
     return f"""## For statisticians
 
-**How do we know that nobody had looked?** You have our word. What you can check is the order in the history of this repository.
-The plan, the script and the result came one after the other, each in a commit of its own. This shows the three:
+**How do you know that nobody here had looked?** You have only our word. What you can check is the order in the history of
+this repository. The plan, the script and the result came one after the other, each in a commit of its own. This shows the three:
 
 ```sh
 git log --reverse --diff-filter=A --format="%ad  %s" -- research/unseen-year.md research/unseen_year.py research/results/unseen_year.json
@@ -395,7 +395,7 @@ def run_it():
         ("direct_counts", "every table, counted straight from the files, to test the hidden sums against"),
         ("rule", "how the questions were chosen, and the first test"),
         ("against_model", "our rule next to two full statistical models, in the first test"),
-        ("unseen_year", "the second test, on the year nobody had looked at"),
+        ("unseen_year", "the second test, on the year that nobody here had looked at"),
         ("years_together", "what the page shows now, how the three years differ, and why it counts all of them"),
         ("ranges", "how wide the range beside a figure is, and how often it held in a later year"),
         ("than_before", "better, the same or worse than before the operation, for every goal"),

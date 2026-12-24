@@ -46,10 +46,14 @@ const KNOWN = {
 /** Whom somebody can ask for. A language may leave out who is a man or a woman in it: then the page speaks to the visitor. */
 const PERSONS = ["friend", "neighbour", "neighbor"];
 
+/** What the cards of our two desks say in this language. A card without a line there stands in English (tests/cards/translations.test.mjs). */
+const onCards = async (code) => Object.assign({}, ...(await Promise.all(["evidence", "recovery"].map((desk) => readJson(inRoot("sites", desk, `cards.${code}.json`)).catch(() => null)))));
+
 const codes = (await readdir(inRoot("sites", "main", "js", "page", "languages"))).flatMap((name) => /^([a-z]{2})\.js$/.exec(name)?.[1] ?? []);
 const languages = await Promise.all(codes.map(async (code) => {
   const [page, guide] = await Promise.all(["page/languages", "languages"].map(async (folder) => (await load(`sites/main/js/${folder}/${code}.js`)).default));
-  return { page, guide, ...combined(code, page, guide, catalogue.questions) };
+  const language = combined(code, page, guide, catalogue.questions);
+  return { page, guide, ...language, sentences: { ...language.sentences, ...await onCards(code) } };
 }));
 const said = await everySentence();
 const { neighbours } = await readJson(inRoot("sites", "main", "neighbours.json"));
@@ -153,7 +157,7 @@ for (const language of languages) {
   });
 
   test(`${code}: on a sheet for a mother her daughter asks for her`, () => {
-    for (const { ref, ask } of cards) if (!/I will be helping/.test(ask)) assert.doesNotMatch(inThe(language, fromMe(t(ask), "mother"), ref), KNOWN[code].me);
+    for (const { ref, ask } of cards) if (!/I will be helping/.test(ask) && Object.hasOwn(lines, ask)) assert.doesNotMatch(inThe(language, fromMe(t(ask), "mother"), ref), KNOWN[code].me);
   });
 
   test(`${code}: a daughter who asks for her mother reads "at my mother's age"`, () => {

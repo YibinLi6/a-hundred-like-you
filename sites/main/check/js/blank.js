@@ -75,8 +75,8 @@ export class Blank {
       const at = this.#at(size, now), back = at * (1 + EDGE);
       size.everybody.style.setProperty("--back", back);
       // The number is always how many are still blank: whoever the middle of the edge has not reached.
-      // As long as the picture isn't painted, nobody has a place in it.
-      size.number.textContent = size.places.length === 0 ? Math.round(size.blank * (1 - at))
+      // As long as the picture isn't painted, nobody has a place in it and nobody goes, or the number would jump back up with the paint.
+      size.number.textContent = size.places.length === 0 ? (at < 1 ? size.blank : 0)
         : size.places.filter(({ blank, share }) => blank && share > back - EDGE / 2).length;
     }
     return this.#sizes.some((size) => this.#at(size, now) !== size.move.to);

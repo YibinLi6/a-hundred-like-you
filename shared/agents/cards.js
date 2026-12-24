@@ -204,7 +204,7 @@ function answerOn(card, { words, request, isBrief, isAlone }) {
       if (!best || worthOf(some) > worthOf(best) || isTooLong(best)) best = some;
     }
   }
-  // Nobody can read on where the card is not on show: "Ask first if you have poor blood flow."
+  // Nobody can read on where the card is not on show: "If you have poor blood flow, ask first."
   const last = all.indexOf(best?.at(-1)), rest = isAlone && best ? all.slice(last + 1) : [];
   for (const next of rest) {
     if (next.isElsewhere || next.isLimit !== all[last].isLimit || lengthOf([...best, next]) > most([...best, next])) break;

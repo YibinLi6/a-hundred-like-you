@@ -233,6 +233,14 @@ export function sheet(page) {
     pain = isGoal || now === "4" ? null : await visit.count.table(id, { again: false }).then(() => visit.count.change(id, now ? { now } : {})).catch(() => null);
   }
 
+  let isDue = false;
+  /** Something more is here. Most often all of it comes at once, and to try out what fits takes a phone half a second. So that is done once for all. */
+  function draftSoon() {
+    if (isDue) return;
+    isDue = true;
+    requestAnimationFrame(() => { isDue = false; if (!section.hidden) visit.draftSheet(); });
+  }
+
   visit.on("change", ({ what }) => { if (what === "sheet" && !busy && !section.hidden) redraw(); });
   voice.agents.on("offers", () => { if (visit.sheet && !section.hidden) redraw(); }); // a word of theirs that a desk knows about. On the way to this scene there is no sheet yet
   return {
@@ -246,7 +254,7 @@ export function sheet(page) {
       calm();
       fill(taken);
       visit.draftSheet();
-      for (const work of [count(), readRest(), page.partners().catch(() => {}), document.fonts.ready]) work.then(() => { if (!section.hidden) visit.draftSheet(); });
+      for (const work of [count(), readRest(), page.partners().catch(() => {}), document.fonts.ready]) work.then(draftSoon);
     },
   };
 }
