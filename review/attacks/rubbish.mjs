@@ -23,7 +23,7 @@ const region = new Region({ ...veinCatalogue(), questions: [ulcer] }), ten = ten
 await region.publish("only", ten);
 region.bundle("only");
 const answer = () => region.must("combine", "site-only", "--question", "ulcer").trim().split("\n").at(-1).trim();
-console.log(`\nTen real hospitals, "Did you have an ulcer after the operation?"\n  honest:  ${answer()}`);
+console.log(`\nTen hospitals, "Did you have an ulcer after the operation?"\n  honest:  ${answer()}`);
 
 let packed, tries = 0;
 do {

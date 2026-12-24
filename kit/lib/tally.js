@@ -2,8 +2,10 @@
 
 import { valuesOf } from "./catalogue.js";
 import { positionOf, valuesIn } from "./csv.js";
+import { MOST_IN_TOTAL } from "./hide.js";
 import { layoutOf } from "./layout.js";
 import { PlainError } from "./plain-error.js";
+import { inEnglish } from "./text.js";
 
 /** The most people one cell can hold. Half the range is kept free, so that noise can go below zero. */
 const MOST_IN_CELL = 32_767;
@@ -48,11 +50,30 @@ export function tally(catalogue, question, sheets) {
       counts[group * levels.size + level] += 1;
     }
   }
-  if (counts.some((count) => count > MOST_IN_CELL)) {
-    throw new PlainError(`Question "${question.id}" has more than ${MOST_IN_CELL} people in one cell, which is more than the format can hold.`);
-  }
+  const most = mostIn(counts);
+  if (most > MOST_IN_CELL) throw new PlainError(`${areAlike(most, question)} A table has room for ${inEnglish(MOST_IN_CELL)} such people. ${SPREAD}`);
   return counts;
 }
+
+/**
+ * Says why the total of a region may have no room for these counts, or null if it has room, however large
+ * the other desks are. No desk knows the counts of the others. And a total past 65,535 starts again at 0
+ * and looks like any small number. So each desk keeps to its share.
+ *
+ * :param roster: the region's list of desks
+ */
+export function noRoomFor(question, counts, roster) {
+  const most = mostIn(counts), room = roomInTotal(roster), share = Math.floor(room / roster.desks.length);
+  if (most <= share) return null;
+  return `${areAlike(most, question)} The total of a region has room for ${inEnglish(room)} such people, so each of ${roster.desks.length} desks has room for ${inEnglish(share)}. A larger total can start again at 0 and look like a small number, and nobody would notice. ${SPREAD}`;
+}
+
+/** How many people one cell of a region's total can hold for sure. Noise may add some that are not there. */
+export const roomInTotal = ({ noise }) => MOST_IN_TOTAL - 10 * noise;
+
+const mostIn = (counts) => counts.reduce((most, count) => Math.max(most, count), 0);
+const areAlike = (most, { id }) => `${inEnglish(most)} people here are alike in everything that "${id}" compares.`;
+const SPREAD = "Compare people by one more trait, or count a shorter time.";
 
 /** A function that says in which bin a row belongs. */
 function binReader(trait, question, sheet) {

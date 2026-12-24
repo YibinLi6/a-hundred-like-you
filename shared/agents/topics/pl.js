@@ -1,8 +1,11 @@
 // What Polish speakers call the things that stand on the cards. topics.js explains the lines.
 export default {
   "warning signs": "do kogo … dzwonić/zadzwonić | kiedy … dzwonić/lekarza/pogotowie/sor | pogotowie/sor/gorączk*/dreszcze | objaw*/sygnał* ostrzegawcz*/alarmow* | poszło/idzie nie tak | wypad*/zwichn*",
-  "living alone": "mieszkam/mieszka/żyję/żyje/jestem/będę … sama/sam/samotnie | nikt … domu/pomoże/pomóc/mnie | wdow* | zostawić/zostać/zostanie/zostaje sama/samą/sam/samego/samej",
-  "help at home": "pomoc/pomocy w domu | kto … pomoże/pomaga/pomóc … domu | kto … zajmie/zaopiekuje/zajmuje … mną | potrzebuję/potrzebny/potrzebna kogoś/ktoś … mną/domu/noc | dom/domu/dom opieki/spokojnej | opiekunk*/pielęgniark* … dom* | dzień/dniem i noc/nocą | poradzi/poradzę … domu/sama/sam | opiekować/opiekuje/zajmie/zająć się mną",
+  "living alone": `mieszkam/mieszka/żyję/żyje/jestem/będę/być/zostać/zostanę … sama/sam/samotnie | zostawić/zostać/zostanie/zostaje sama/samą/sam/samego/samej | poradzę/poradzi/poradzić/radę/radzę … sama/sam
+    sama/sam … poradzę/poradzić/radę/radzić/domu | zadbać/zająć … siebie/sobą | nikt/nikogo … domu/pomoże/pomóc/mnie/mną | mam nikogo | potrzeb* opiekun* | wdow*`,
+  "help at home": `pomoc/pomocy/opieka/opieki w domu | kto … pomoże/pomaga/pomóc … domu | kto … zajmie/zaopiekuje/zajmuje … mną | opiekować/opiekuje/zajmie/zająć się mną | potrzebuję/potrzebny/potrzebna kogoś/ktoś … mną/domu/noc
+    ktoś … mną/przy … być/mnie/był | ktoś … przyjść/przyjdzie/przychodzi … domu | opiekunk*/pielęgniark* … dom* | pielęgniarka/opiekunka … przyjdzie/przychodzi/przyjść | potrzeb* opiekun* | dom/domu opieki/spokojnej
+    kto … ugotuje/gotować/posprząta … mi/mnie | mąż/żona/córka/syn/rodzina nie … pomóc | poradzi/poradzę … domu/sama/sam | dzień/dniem i noc/nocą`,
   "getting ready": "przygotować/przygotowa*/przygotuj*/przygotowan* | co … kupić/potrzebuję/potrzebne … domu/domu",
   "looking after": "opiekować/opiekuję/opiekun*/opieka/opieki | pomagać/pomóc/pomagam żonie/mężowi/mamie/tacie/ojcu/matce | zająć/zajmę/zajmuję się mamą/tatą/mężem/żoną/matką/ojcem/nią/nim | kto … zajmie/zaopiekuje/zajmuje/opiekuje … mamą/tatą/mamie/tacie/nią/nim",
   "how long in hospital": "ile/jak … szpitalu/szpitala | dni w szpitalu | wypis*/wypuszcz* | kiedy … do domu",
@@ -41,5 +44,8 @@ export default {
   shopping: "zakup*/sklep*/siatk*/torb*",
   "more help": "więcej … pomocy/rehabilitacji/fizjoterapii/zajęć | nadal/wciąż nie … mogę/radzę/umiem | druga/drugą opinia/opinię",
   insomnia: "spać/śpię/bezsenn*/budzę/budzi",
+  "how long it lasts": "wytrzyma/wytrzymuje/wytrzymają/wytrzymują/posłuży/posłużą/starczy/starcza … endoprotez*/protez*/kolano/kolana/biodro/biodra/staw/stawy | endoprotez*/protez* … wytrzyma/wytrzymuje/wytrzymają/posłuży/starczy/starcza | żywotność/trwałość | na zawsze | na/do całe/końca życie/życia | wymieni*/wymian* … po/za … latach/lat | po/za … latach/lat … wymieni*/wymian* | ile lat/czasu … wytrzyma/wystarczy/posłuży/służy/starcza | wytrzyma 5/8/10/12/15/18/20/25/30/40/dwadzieścia lat",
+  sex: "seks*/współży*/intymn*/stosunek/stosunki/stosunków/zbliżen* | kochać/kochamy się | spać/sypiać z mężem/żoną/partnerem/partnerką | życie/życia małżeńskie/małżeńskiego",
+  sport: "sport*/pływa*/basen*/żabk*/rower*/kolarstw*/tańcz*/taniec/tańca/tańce/tańców/golf*/tenis*/badminton*/kręgle/bule/piłk*/koszyków*/siatków*/nart*/łyżw*/biega*/biegi/bieganie/jogging*/maraton*/skaka*/zumb*/aerobik*/pilates*/jog*/siłown*/surfing*/judo/wiosł*",
   "the operation itself": "jak długo trwa/potrwa/będzie operacja/zabieg/trwać | ile trwa/potrwa operacja/zabieg | ile godzin",
 };
