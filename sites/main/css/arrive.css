@@ -20,7 +20,7 @@
 .arrive .ask { position: relative; grid-area: stand; justify-self: center; align-self: end; width: 30.5rem; padding: clamp(.75rem, 4.2svh - .75rem, 1.625rem) 0 1.125rem; }
 .arrive .ask label { display: block; padding: 0; text-wrap: balance; }
 /* Nothing was in the box. What to do stands right below it, and is as high as the line that it takes the place of. */
-#say-nothing { margin-top: 0; padding: .25rem .9rem .35rem; background: var(--ink); color: var(--ground); }
+#say-nothing, #say-long { margin-top: 0; padding: .25rem .9rem .35rem; background: var(--ink); color: var(--ground); }
 /* The box grows with the words, up to five lines. What stands above it keeps its place, and so do the
    hundred: only what comes below it moves down by so much (--more, js/page/arrive.js). */
 .arrive .ask textarea { --pad: .5rem; display: block; width: 100%; field-sizing: content; min-height: clamp(4.75rem, 16.7svh - 3.375rem, 6rem); max-height: calc(5lh + 2 * (var(--pad) + var(--line))); margin-top: .7rem; padding: var(--pad) .9rem; border: var(--line) solid var(--ink); background: #FFF; color: #1D1B2E; font: 400 1.3125rem/1.45 var(--text); resize: none; }

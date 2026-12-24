@@ -26,6 +26,8 @@ export function arrive() {
     if (more > before && bottom - more + before <= offsetTop + height) send.scrollIntoView({ block: "nearest", behavior: "instant" });
   }
   if (!CSS.supports("field-sizing", "content")) box.addEventListener("input", () => fitToText(box));
+  // The browser cuts off what is too much and says nothing. It cuts no emoji in two, so it can stop a few letters earlier.
+  box.addEventListener("input", () => { document.getElementById("say-long").hidden = box.value.length < box.maxLength - 10; });
   box.addEventListener("input", makeRoom);
   onResize(box, makeRoom); // its letters may come late
   addEventListener("resize", makeRoom); // in another window the empty box has another height

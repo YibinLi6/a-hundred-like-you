@@ -179,6 +179,17 @@ export function troubleHands(world) {
     assert.equal(await sayBox(page), words);
   });
 
+  // Somebody pastes the whole letter from their doctor, and what they want to do again stands at the end. The browser cuts
+  // that off and says nothing, and then the page counts people for something else.
+  test("a text that is too long for the box says that its end is missing", async (t) => {
+    const page = await openPage(t, world.sites, { permissions: ["clipboard-read", "clipboard-write"] });
+    await page.evaluate((words) => navigator.clipboard.writeText(words), `${"My knee has hurt since the summer. ".repeat(60)}I want to climb the stairs again.`);
+    await page.locator("#say").focus();
+    await page.keyboard.press("Control+V");
+    assert.equal((await sayBox(page)).length, 2000);
+    assert.match(await textOf(page, "#ask"), /too long .* is missing/);
+  });
+
   test("a picture that only one joint has leaves no empty line when it is the other joint", async (t) => {
     const page = await openPage(t, world.sites);
     await page.getByRole("button", { name: "My knee" }).click();
