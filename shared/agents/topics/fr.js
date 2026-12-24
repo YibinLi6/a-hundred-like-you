@@ -1,8 +1,11 @@
 // What French speakers call the things that stand on the cards. topics.js explains the lines.
 export default {
   "warning signs": "qui … appeler/appelle/prévenir | quand … appeler/consulter/inquiéter/urgences | urgences/fièvre/frissons | signe/signes … alerte/danger/alarme | mal tourné/passé | se déboîte/déboîter",
-  "living alone": "vis/vit/habite/suis/serai/vivre/vivant seul/seule | toute seule | personne … maison/aider/moi | veuve/veuf | laisser/rester/reste seul/seule",
-  "help at home": "aide à/a la maison/domicile | qui … aider/aide/aidera … maison/domicile | qui … occuper/occupe/occupera de moi | besoin de quelqu'un … moi/maison/nuit | maison de repos/retraite/convalescence | aide soignante | infirmière/infirmier … domicile/maison | jour et nuit | se débrouiller/débrouille … maison/seul/seule | s occuper/occupera/occupe de moi",
+  "living alone": `vis/vit/habite/suis/serai/être/rester/reste/laisser/vivre/vivant seul/seule | débrouill* … seul/seule | seul/seule à la maison | seul/seule chez moi/elle/lui | toute/tout seule/seul | occuper de moi même | m'occuper de moi
+    personne … maison/aider/moi | besoin d'une/d'un auxiliaire/aide-soignante/infirmière | veuve/veuf`,
+  "help at home": `aide/soins à/a la maison/domicile | qui … aider/aide/aidera … maison/domicile | qui … occuper/occupe/occupera de moi | s occuper/occupera/occupe de moi | besoin de quelqu'un … moi/maison/nuit
+    quelqu'un … avec/chez moi | quelqu'un … venir/vient/vienne … maison/domicile/moi | aide soignante | infirmière/infirmier/auxiliaire/aide-soignante … maison/domicile/venir/vient/passer | maison de repos/retraite/convalescence
+    se débrouiller/débrouille … maison/seul/seule | qui … cuisine/cuisiner/cuisinera/ménage/courses … moi | mari/femme/fille/fils/famille … peut/peuvent pas … aider/m'aider | jour et nuit`,
   "getting ready": "préparer/prépare/préparé/préparatifs | avoir … prêt/prête | aménager/acheter … maison",
   "looking after": "m'occuper/occupe de ma/mon/mes/lui/elle | aider/aide/soigner/soigne ma/mon/mes femme/mari/mère/père/parents/soeur/frère | aidant/aidante/aidants | ma/mon femme/mari/mère/père … rentre/maison | qui … occupe/occupera/occuper … mère/père/maman/papa/elle/lui",
   "how long in hospital": "combien … hôpital/hospitalisé/hospitalisée/nuits/reste/rester | jours … hôpital | sortir/sortie/sors … hôpital | rentrer/rentre à/chez la/moi maison | rentrer/rentre chez moi",
@@ -41,5 +44,9 @@ export default {
   shopping: "courses/supermarché/sacs",
   "more help": "plus/davantage … aide/kiné/séances/rééducation | toujours pas | n'y arrive | deuxième/second avis",
   insomnia: "dormir/dors/insomnie/insomnies/réveille/réveillée",
+  "how long it lasts": `dure/durent/durera/dureront/tient/tiennent/tiendra une/la/les/ma/un/le/l/des/cette/mon prothèse/prothèses/genou/genoux/hanche/hanches/articulation/implant | dure/durent/durera/dureront/tient/tiennent/tiendra une/la/ma/un/le/mon nouvelle/nouveau prothèse/genou/hanche/articulation
+    prothèse … dure/durera/tient/tiendra t | durée de vie | à vie | pour toujours | toute la/une vie | refaire/changer/remplacer … dans/après/bout … ans | combien d années … dure/durent/tient/tiennent | dure/tient 5/8/10/12/15/18/20/25/30/40/vingt ans | avant … une autre/deuxième`,
+  sex: "sexe/sexuel/sexuelle/sexuels/sexuelles/sexualité/intime/intimes/intimité | faire/refaire/faisons l'amour | rapports/rapport avec mon/ma/son/sa mari/femme/compagnon/compagne/conjoint/conjointe/partenaire | avoir … rapports | vie de couple | vie conjugale | relations conjugales/intimes",
+  sport: "sport/sports/sportif/sportive/nager/nage/natation/piscine/brasse/crawl/vélo/bicyclette/cyclisme/pédaler/danser/danse/danses/golf/tennis/badminton/pétanque/boules/football/foot/rugby/basket/volley/ski/skier/patiner/patinage/courir/cours/course/footing/jogging/marathon/sauter/zumba/aérobic/pilates/yoga/gym/gymnastique/surf/judo/aviron/randonnée/randonnées | salle de sport",
   "the operation itself": "combien de temps dure/durera/prend l/une/mon opération/intervention/chirurgie | combien d heures | combien de temps l/une opération/intervention dure/prend",
 };

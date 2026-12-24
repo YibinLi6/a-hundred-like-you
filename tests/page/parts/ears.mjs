@@ -24,7 +24,7 @@ const SCENES = {
   "an answer": { place: { scene: "answer", question: "knee-kneel" }, elsewhere: ".pain" }, // it stands with the other numbers
   "the pain": { place: { scene: "answer", view: "pain", question: "knee-kneel" }, elsewhere: ".next" },
   "what came back": { place: { scene: "answer", view: "found", refs: ["E01", "H01"], question: "knee-kneel" } },
-  "what another team wrote": { place: { scene: "answer", view: "found", refs: ["H21", "reply:1"], question: "knee-kneel" } },
+  "what another team wrote": { place: { scene: "answer", view: "found", refs: ["H21", "reply:1"], question: "knee-kneel" }, elsewhere: ".leaf-head p" }, // when a piece of advice is for: small, above its title
   "the sheet": { place: { scene: "sheet" }, elsewhere: ".takes" }, // its buttons are in the first window, and come when it has been read
 };
 

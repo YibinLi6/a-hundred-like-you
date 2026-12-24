@@ -6,20 +6,21 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { chromium } from "playwright-core";
-import { build as buildExample } from "../../../examples/walking-group/build.mjs";
+import { build as buildExample } from "../../../examples/build.mjs";
 import { inRoot } from "../../../tools/files.mjs";
 
 const SERVE = inRoot("vendor", "skills", "agentify-website", "scripts", "serve_site.mjs");
 
 /**
- * Builds the example site in a folder of its own and serves it with the official script.
+ * Builds an example site in a folder of its own and serves it with the official script.
  *
+ * :param example: its folder in examples/
  * :param ask: the address of ours that it asks
  * :param router, model: the model that it uses
  * :return: { address, close() }
  */
-export async function openExample({ ask, router, model }) {
-  const { out } = await buildExample({ ask, router, model, out: await mkdtemp(path.join(tmpdir(), "walking-group-")) });
+export async function openExample({ example = "walking-group", ask, router, model }) {
+  const { out } = await buildExample({ example, ask, router, model, out: await mkdtemp(path.join(tmpdir(), `${example}-`)) });
   const server = spawn(process.execPath, [SERVE, out, "--port", "0"], { stdio: ["ignore", "pipe", "inherit"] });
   const address = await new Promise((resolve, reject) => {
     server.once("exit", () => reject(new Error("The example site could not be served.")));

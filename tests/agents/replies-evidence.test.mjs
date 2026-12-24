@@ -21,7 +21,7 @@ test("every card can be found, and comes with its own words, whom it is about, i
 });
 
 test("where no card is about it, that is said with what there is, and never without a link", async () => {
-  for (const about of ["zebra", "losing weight before the operation", "Does smoking matter?", "how long does a new hip last", "robotic surgery", "Is a partial or a full knee better?", "What should I pack for the hospital?", "sex after a hip replacement", "hello", ""]) {
+  for (const about of ["zebra", "losing weight before the operation", "Does smoking matter?", "robotic surgery", "Is a partial or a full knee better?", "What should I pack for the hospital?", "sex after a hip replacement", "hello", ""]) {
     assert.deepEqual(await ask(about), { replies: [none], next: ONE }, about);
   }
   for (const about of ["dancing after a new hip", "swimming with a new knee", "getting on a plane"]) {

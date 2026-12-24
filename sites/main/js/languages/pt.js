@@ -109,7 +109,7 @@ export default {
   whereFrom: "Em Inglaterra, o NHS fez as mesmas perguntas antes da primeira prótese da anca ou do joelho e cerca de seis meses depois. O NHS England publica as respostas sem nomes, e esta página conta-as: operações de abril de 2022 a março de 2025.",
   whoseIsIt: "Isto não é o NHS: é uma página independente, e nenhum hospital a gere nem a verificou. Conta as respostas que os doentes deram ao NHS e não vende nada.",
   whoAmI: "Sou um programa de computador, uma IA, não uma pessoa nem um médico. Posso mostrar-lhe como correu com outras pessoas e ajudar a escrever as perguntas para o seu cirurgião.",
-  whoSees: "A IA lê o que escreve e os objetivos da sua lista. As suas respostas sobre si nunca saem desta página, e pergunto-lhe antes de enviar alguma coisa para outro site.",
+  whoSees: "Quando a IA está ligada, lê o que escreve e os objetivos da sua lista. As suas respostas sobre si nunca saem desta página, e pergunto-lhe antes de enviar alguma coisa para outro site.",
   aboutDesks: "Cada balcão é um pequeno site nosso que fala pelas pessoas operadas num hospital. Quando vê um objetivo, contam todos em conjunto.",
   slow: "A IA está lenta neste momento, por isso guiei-me pelas palavras que conheço.",
   noAi: "Não há nenhuma IA configurada, por isso comparei as suas palavras uma a uma. Pode ter-me escapado alguma coisa.",
