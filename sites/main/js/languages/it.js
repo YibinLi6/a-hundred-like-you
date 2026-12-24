@@ -121,6 +121,7 @@ export default {
   nothingNew: "Ho cercato parole chiave in quello che ha scritto e non ho trovato niente di nuovo.",
   noGoal: "Non ho trovato nessun obiettivo in queste parole. Tocchi quello che conta per lei o lo dica in altre parole.",
   nobodyCounted: "Questo qui non l'ha contato nessuno. Il suo chirurgo può dirle qual è il rischio per chi ha la sua salute.",
+  lasts: "A nessuno è stato chiesto quanto dura una protesi. Il suo chirurgo può dirle che cosa se ne sa.",
   notOurs: "Questo lo decide lei con il suo chirurgo. Questa pagina mostra solo com'è andata ad altri.",
   noRanking: "Questa pagina non sa nulla dei singoli chirurghi e non fa classifiche degli ospedali. Mi dica qual è il suo ospedale e posso chiedere come è andata alle persone operate lì.",
   noCoward: "Pensarci bene prima di un'operazione non è da vigliacchi. Non posso dire chi ha ragione, ma posso mostrarle com'è andata ad altri o aiutarla a scrivere che cosa chiedere al chirurgo.",

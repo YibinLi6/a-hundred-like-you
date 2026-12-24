@@ -14,7 +14,7 @@ const words = {
   operated: "depuis … opération/intervention/retour | opéré*/opération … il/hier/*di | ma/sa/la nouvelle hanche/prothèse | douleur … dans la prothèse | mon/son nouveau genou | de l'hôpital | été opéré*",
   after: "après … opération/intervention/prothèse",
   chest: "douleur*/oppression/pression/poids/serre/mal/étau/ceinture … poitrine | poitrine … serr*/mal/brûle/oppress*",
-  breath: "@cant … respirer/souffle | essoufflé* … assis*/allongé*/couché* | mal/peine à respirer | manque d'air | j'étouffe/s'étouffe | respire … vite/mal | respiration … rapide | essoufflé/essoufflée d'un/soudain",
+  breath: "@cant … respirer/souffle | essoufflé* … assis*/allongé*/couché*/repos | mal/peine à respirer | manque d'air | j'étouffe/s'étouffe | respire … vite/mal | respiration … rapide | essoufflé/essoufflée d'un/soudain",
   attack: "train/impression de faire … AVC/infarctus/crise | crois/dirait/pense … AVC/infarctus/cardiaque",
   throat: "lèvre*/langue/gorge/bouche … gonfl*/enfl*/ferme | gonfl*/enfl* … lèvre*/langue/gorge",
   slurred: "bafouille | articule … mal/plus/pas | trouve plus/pas ses mots | sait plus/pas où elle/il est | me/nous reconnaît plus/pas",
@@ -36,10 +36,10 @@ const words = {
   die: `veux/veut/voudrais/envie/préfère … mourir | veux/veut … plus vivre | plus envie de vivre | envie d'en finir | suicid* | finir avec … vie | mieux morte/mort
     veux/veut/envie/pense … me/se tuer/supprimer | fin à mes/ses jours | plus/pas … peine/raison/sens … vivre`,
   harm: "veux/veut/envie/pense … me/se faire du mal | envie/pense … me couper | automutil*",
-  leg: "mollet … gonfl*/enfl*/rouge/chaud | une jambe … gonfl*/enfl*/grosse | jambe … gonfl*/enfl* … mal/rouge/chaude",
+  leg: "mollet … gonfl*/enfl*/rouge/chaud | mal … mollet … hier | une jambe … gonfl*/enfl*/grosse | jambe … gonfl*/enfl* … mal/rouge/chaude",
   swollenJoint: "genou/hanche … gonfl*/enfl*/rouge/chaud*",
   coughingBlood: "tousse*/crach* … sang | sang … toussant",
-  wound: "plaie/cicatrice/points/pansement … coule/suinte/pus/ouvert*/rouvert*/saigne/mauvais/infecté* | du pus | coule … plaie/cicatrice",
+  wound: "plaie/cicatrice/points/pansement … coule/suinte/suppure/pus/ouvert*/rouvert*/saigne/mauvais/infecté* | du pus | n'arrête pas … saigner | coule … plaie/cicatrice",
   fever: "fièvre/frissons/frissonne/grelotte | température … 38/39 | de la température",
   cantPee: "@cant … uriner/pipi/pisser | pas/plus uriné",
 };

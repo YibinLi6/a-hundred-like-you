@@ -13,7 +13,7 @@ const words = {
   sudden: "de repente | repentin*/subitamente | desde hoje/ontem/esta | hoje/ontem | esta manhã/tarde/noite",
   operated: "desde … operação/cirurgia | operad*/operação/cirurgia … há/ontem/segunda/terça/quarta/quinta/sexta | minha/sua/a nova anca/prótese | anca/prótese nova | dor … na prótese | joelho/quadril novo | novo joelho/quadril | do hospital | fui/foi operad*",
   after: "depois/após … operação/cirurgia/prótese",
-  chest: "dor/dores/aperto/aperta/pressão/pontada*/cinta/peso … peito | peito … dói/doer/doendo/apertado/oprimido",
+  chest: "dor/dores/aperto/aperta/pressão/pontada*/cinta/peso … peito | dói me/lhe o/no peito | peito … dói/doer/doendo/apertado/oprimido",
   breath: "falta de/me … ar | @cant … respirar/fôlego | dificuldade/custa … respirar | estou/está/fiquei/ficou sem ar | respira* … rápid*/depressa | sufoc*",
   stroke: "AVC/enfarte/infarto/derrame/ataque", attack: "a ter um @stroke | tendo um @stroke | acho/parece … @stroke",
   throat: "lábio*/língua/garganta/boca … inch*/fech* | inch* … lábio*/língua/garganta",
@@ -36,10 +36,10 @@ const words = {
   die: `quero/quer/queria/vontade/prefiro … morrer | não quero/quer … viver | suicid* | quero/quer/penso … matar-me/matar-se | melhor morta/morto
     acabar com … vida | acabar com tudo | não vale/tem … pena/sentido … viver`,
   harm: "quero/quer/penso/pensa/vontade … magoar-me/magoar-se/machucar-me | quero/quer/penso/pensa/vontade … me/se magoar/machucar | fazer mal a mim/si | cortar-me … propósito | automutil*",
-  leg: "barriga da perna … inch*/vermelha/quente | panturrilha … inch*/vermelha/quente | uma perna … inch*/grossa | perna … inch* … dói/vermelha/quente",
+  leg: "barriga da perna … inch*/vermelha/quente | panturrilha … inch*/vermelha/quente | ontem … dói … barriga | uma perna … inch*/grossa | perna … inch* … dói/vermelha/quente",
   swollenJoint: "joelho/anca/quadril … inchad*/vermelh*/quente",
-  coughingBlood: "toss* … sangue",
-  wound: "ferida/cicatriz/costura/pontos … deita/pus/abriu/aberta/abertos/sangr*/cheira/infe*tad*/líquido/vaza* | abriu/abriram se a/os pontos/ferida | deita pus",
+  coughingBlood: "toss*/tuss* … sangue",
+  wound: "ferida/cicatriz/costura/pontos … deita/pus/abriu/aberta/abertos/sangr*/cheira/infe*tad*/líquido/vaza* | abriu/abriram se a/os pontos/ferida | deita pus | não para … sangrar",
   fever: "febre/arrepios/calafrios | temperatura … 38/39",
   cantPee: "@cant … urinar/xixi/chichi/mijar | não urinei/urinou | não faz/faço xixi/chichi",
 };

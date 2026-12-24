@@ -121,6 +121,7 @@ export default {
   nothingNew: "Ich habe in Ihrem Text nach Stichwörtern gesucht und nichts Neues gefunden.",
   noGoal: "Darin habe ich kein Ziel gefunden. Tippen Sie an, was Ihnen wichtig ist, oder sagen Sie es mit anderen Worten.",
   nobodyCounted: "Das hat hier niemand gezählt. Ihr Chirurg kann Ihnen sagen, wie hoch das Risiko für jemanden mit Ihrer Gesundheit ist.",
+  lasts: "Wie lange ein neues Gelenk hält, wurde niemand gefragt. Ihr Chirurg kann Ihnen sagen, was man darüber weiß.",
   notOurs: "Das entscheiden Sie zusammen mit Ihrem Chirurgen. Diese Seite zeigt nur, wie es anderen ging.",
   noRanking: "Über einzelne Chirurgen weiß diese Seite nichts, und sie stellt keine Rangliste der Krankenhäuser auf. Nennen Sie mir Ihr Krankenhaus, dann kann ich fragen, wie es den dort Operierten ging.",
   noCoward: "Es ist nicht feige, über eine Operation gut nachzudenken. Wer recht hat, kann ich nicht sagen, aber ich kann Ihnen zeigen, wie es anderen ging, oder Ihnen helfen, Ihre Fragen für den Chirurgen aufzuschreiben.",

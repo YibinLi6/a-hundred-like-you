@@ -20,9 +20,14 @@ function first(text, letter) {
   return findCards(CARDS[letter], words, { joint: words.jointIn(text) ?? undefined, about: text })[0]?.ref;
 }
 
-test("every topic we have words for stands on a card", () => {
+test("every topic we have words for stands on a card, but for the operation itself", () => {
   const onCards = new Set([...CARDS.H, ...CARDS.E].flatMap(({ topics }) => topics));
-  assert.deepEqual(TOPICS.filter((topic) => !onCards.has(topic)), []);
+  assert.deepEqual(TOPICS.filter((topic) => !onCards.has(topic)), ["the operation itself"]);
+});
+
+test("how long the operation takes is not how long the recovery takes", () => {
+  for (const text of ["How long does the operation take?", "¿Cuánto dura la operación?", "Combien de temps dure l'opération ?", "Wie lange dauert die Operation?", "手术要多久？"]) assert.deepEqual(topicsIn(text), ["the operation itself"], text);
+  assert.ok(topicsIn("How long does it take to recover from the operation?").includes("recovery"));
 });
 
 test("each language has words for the same topics", async () => {
