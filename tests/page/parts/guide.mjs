@@ -301,7 +301,7 @@ export function guide(world) {
     // Several fit. They are in sight, and no phone puts its keyboard over them.
     const several = await ask("I'm going to have it done in Derby. How did it go there?", which);
     await several.locator(names).nth(1).waitFor();
-    assert.equal(await textOf(several, `${which} [role="status"]`), "You wrote Derby. Is it one of these?");
+    assert.equal(await textOf(several, `${which} .search .t-lead`), "You wrote Derby. Is it one of these?");
     assert.equal(await focused(several), "which-title");
     await several.locator(names, { hasText: "University Hospitals of Derby" }).click();
     await several.locator(card).waitFor();

@@ -1,0 +1,120 @@
+// The visit for somebody who can't see the page or can't use a mouse.
+
+import test from "node:test";
+import assert from "node:assert/strict";
+import { atFocus, faultsByEar, hears, listen, tabTo } from "../helpers/ears.mjs";
+import { offer } from "../helpers/offers.mjs";
+import { facts, visitWith } from "../helpers/visits.mjs";
+import { openPage, scene } from "../helpers/window.mjs";
+import { answered } from "./walk.mjs";
+
+const WORDS = "I live alone. I want to kneel in my garden again and sleep through the night. Is a new knee right for me?";
+const SAME = "Of 100 people who had a new knee, # said the same before the operation.";
+const ADDING = `heading: Adding up ${facts.desks.text} hospital desks`;
+/** The title of an answer that was counted before. It says as much as the sentence that comes after the counting. */
+const KNEELING = `heading: ${facts.example.value} of 100 people like you could kneel down and get up again with little or no difficulty, about six months after a new knee. # more could, but with more difficulty. # could not. Some people never try.`;
+
+const GOALS = [{ quote: "kneel in my garden again", question: "knee-kneel" }, { quote: "sleep through the night", question: "knee-night" }, { quote: "dance at a wedding", closest: ["knee-walk"] }];
+/** Where a phone has little room, some parts stand higher or lower than where they are read out. */
+const SCENES = {
+  "the first screen": { place: { scene: "arrive" }, elsewhere: ".lead" }, // the message box comes first
+  "the pictures": { place: { scene: "arrive", view: "pictures" }, elsewhere: ".foot" }, // always in sight
+  "what was heard": { place: { scene: "heard" }, elsewhere: ".foot" },
+  "a question about the visitor": { place: { scene: "about" }, elsewhere: ".ways" }, // the answers come first, and then the way back
+  "an answer": { place: { scene: "answer", question: "knee-kneel" }, elsewhere: ".pain" }, // it stands with the other numbers
+  "the pain": { place: { scene: "answer", view: "pain", question: "knee-kneel" }, elsewhere: ".next" },
+  "what came back": { place: { scene: "answer", view: "found", refs: ["E01", "H01"], question: "knee-kneel" } },
+  "the sheet": { place: { scene: "sheet" }, elsewhere: ".side" }, // its buttons are in the first window, and come when it has been read
+};
+
+export function ears(world) {
+  for (const [name, { place, elsewhere = "body body" }] of Object.entries(SCENES)) {
+    test(`${name} makes sense line by line, and every control in it shows that it has the focus`, async (t) => {
+      const kept = visitWith(place.scene === "arrive" && !place.view ? [] : GOALS, { cards: ["E01", "H01"], told: [["alone", "I live alone"]] });
+      if (name === "a question about the visitor") kept.visit.taps = [];
+      const page = await openPage(t, world.sites, { width: 390, height: 844, kept, place });
+      await scene(page, place.view ?? place.scene);
+      if (name === "an answer") await answered(page);
+      await page.waitForLoadState("networkidle");
+      assert.deepEqual(await faultsByEar(page, elsewhere), []);
+      for (const [width, height] of [[390, 844], [1440, 900], [1280, 600]]) {
+        await page.setViewportSize({ width, height });
+        for (const key of ["Tab", "Shift+Tab"]) {
+          const stops = [];
+          do {
+            await page.keyboard.press(key);
+            stops.push(await atFocus(page));
+          } while ((stops.at(-1) || stops.length < 3) && stops.length < 200);
+          assert.equal(stops.at(-1), null, `${key} at ${width} by ${height} never comes to the end`);
+          assert.deepEqual(stops.filter((stop) => stop?.faults.length), [], `${key} at ${width} by ${height}`);
+        }
+      }
+    });
+  }
+
+  test("what has the focus stays in sight when the guide's bar grows over it", async (t) => {
+    const page = await openPage(t, world.sites, { width: 390, height: 844, kept: visitWith(GOALS, { told: [["alone", "I live alone"]] }), place: { scene: "sheet" } });
+    const button = page.locator("#sheet .table .asks button").nth(2);
+    await button.waitFor();
+    await page.keyboard.press("Tab");
+    await button.evaluate((one) => {
+      one.focus();
+      scrollBy(0, one.getBoundingClientRect().bottom - document.getElementById("guide").getBoundingClientRect().top + 20);
+    });
+    assert.deepEqual((await atFocus(page)).faults, []);
+    await offer(page).waitFor();
+    await page.waitForTimeout(300);
+    assert.deepEqual((await atFocus(page)).faults, []);
+  });
+
+  for (const still of [true, false]) {
+    test(`a whole visit with the keyboard alone, and what is read out on the way${still ? "" : ", when everything moves"}`, async (t) => {
+      const page = await openPage(t, world.sites, { still, async before(page) {
+        await listen(page);
+        await page.addInitScript(() => { window.printed = 0; window.print = () => { window.printed += 1; }; });
+      } });
+      /** Goes to a control, presses Enter, and hears these lines. */
+      const press = async (name, lines, options) => {
+        await page.waitForLoadState("networkidle"); // the tables are there. Without them the page would say less, and later
+        await tabTo(page, name, options);
+        await page.keyboard.press("Enter");
+        await hears(page, ...lines);
+        assert.notEqual(await page.evaluate(() => document.activeElement.localName), "body", `after "${name}" the focus is nowhere`);
+      };
+
+      await tabTo(page, "What do you want to do again?");
+      await page.keyboard.type(WORDS);
+      await page.waitForLoadState("networkidle"); // or it would say first that the guide is still loading
+      await page.keyboard.press("Enter");
+      await hears(page,
+        `heading: The guide is reading what you wrote: “${WORDS}”`,
+        "heading: I heard two things",
+        "says: I heard “kneel in my garden again” and “sleep through the night”. Please keep what fits.");
+      await press("Next: 4 short questions", ["heading: Question 1 of 4. Can you kneel down and get up again now?"]);
+      await press("No, not at all", [`heading: “No, not at all.” ${SAME} Question 2 of 4. In the last four weeks, how often did knee pain bother you in bed at night?`]);
+      await press("Every night", [`heading: “Every night.” ${SAME} Question 3 of 4. Do you consider yourself to have a disability?`]);
+      await press("Yes", [`heading: “Yes.” ${SAME} Question 4 of 4. Are you a woman or a man?`]);
+      await press("A woman", [
+        ADDING,
+        `says: About six months after a new knee, ${facts.example.value} of 100 people like you could kneel down and get up again with little or no difficulty. # more could, but with more difficulty. # could not.`,
+        "says: You wrote “I live alone”. Shall I ask two of our own websites? The recovery desk: … The evidence desk: … The buttons for this are at the end of the page.",
+      ]);
+      // The offer still stands there when they come back, and is not said again. Neither is the number: the title has it.
+      await press(/^And the pain\? \d+ of 100 /, ["heading: # of 100 people had less pain than before the operation, about six months after a new knee. For # it was the same, and # had more pain. …"]);
+      await press("Back to kneeling", [KNEELING]);
+      await press("Skip to the guide", ["complementary: The guide"], { back: true });
+      await page.route(`${world.sites.relay}/**`, async (route) => { await page.waitForTimeout(500); await route.continue(); }); // so that there is something to wait for
+      await press("Ask both", ["complementary: The guide", "says: Asking the recovery desk and the evidence desk", "says: The recovery desk says: … The evidence desk says: …"]);
+      await press("Next: sleep", [ADDING, "says: About six months after a new knee, # of 100 people like you had no knee pain in bed at night, or only on one or two nights in four weeks. # had it on some nights. # had it on most nights or every night.",
+        "says: Shall I ask the evidence desk? The evidence desk: … The buttons for this are at the end of the page."]);
+      await press("Make a page for my appointment", ["heading: For my appointment"]);
+      // By way of their goals they come to the same answers once more. The offer that nobody has answered comes back in silence.
+      await press("Change something", ["heading: I heard two things"]);
+      await press("Next: how it went", [KNEELING]);
+      await press("Next: sleep", ["heading: # of 100 people like you had no knee pain in bed at night, or only on one or two nights in four weeks, about six months after a new knee. # had it on some nights. # had it on most nights or every night."]);
+      await press("Make a page for my appointment", ["heading: For my appointment"]);
+      await press("Print", []);
+      assert.equal(await page.evaluate(() => window.printed), 1);
+    });
+  }
+}
