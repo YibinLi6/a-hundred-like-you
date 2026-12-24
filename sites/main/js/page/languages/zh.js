@@ -781,7 +781,7 @@ const sentences = {
   "What helps people with pain after {1}?": "{1}后，什么有助于减轻疼痛？",
   "What should people know about pain relief after {1}?": "{1}后，关于止痛应该知道什么？",
   "What helps people with sudden sharp pains after {1}?": "{1}后，什么有助于缓解突然的剧痛？",
-  "Which movements should people avoid after {1}?": "{1}后，应该避免哪些动作？",
+  "Which movements should people avoid after {1}?": "{1}后，应该避免哪些动作？", // not read yet
   "What helps people sleep at night after {1}?": "{1}后，什么有助于晚上睡好？",
   "How do people sleep best in the first weeks after {1}?": "{1}后的头几周，怎样睡最好？",
   "How do people wash and dress in the first weeks after {1}?": "{1}后的头几周，人们怎么洗澡和穿衣？",
@@ -791,34 +791,34 @@ const sentences = {
   "What helps people walk further after {1}?": "{1}后，什么有助于走得更远？",
   "How far should people walk in the first weeks after {1}?": "{1}后的头几周，应该走多远？",
   "What helps people stand up from a chair after {1}?": "{1}后，什么有助于从椅子上站起来？",
-  "How do people get up from a chair in the first weeks after {1}?": "{1}后的头几周，人们怎么从椅子上站起来？",
+  "How do people get up from a chair in the first weeks after {1}?": "{1}后的头几周，人们怎么从椅子上站起来？", // not read yet
   "What helps people walk without a limp after {1}?": "{1}后，什么有助于走路不跛？",
   "When can people walk without a stick after {1}?": "{1}后，什么时候可以不用拐杖走路？",
   "What helps people get back to their usual work after {1}?": "{1}后，什么有助于重新做平常的工作？",
   "When can people do housework again after {1}?": "{1}后，什么时候可以重新做家务？",
   "What helps people keep their balance after {1}?": "{1}后，什么有助于保持平衡？",
-  "How do people walk safely in the first weeks after {1}?": "{1}后的头几周，怎样走路才安全？",
+  "How do people walk safely in the first weeks after {1}?": "{1}后的头几周，怎样走路才安全？", // not read yet
   "When can people carry shopping again after {1}?": "{1}后，什么时候可以重新自己提买的东西？",
   "What helps people do their own shopping after {1}?": "{1}后，什么有助于自己去买东西？",
   "What helps people with stairs after {1}?": "{1}后，什么有助于上下楼梯？",
   "How do people put on socks and shoes after {1}?": "{1}后，人们怎么穿袜子和鞋？",
   "What helps people put on socks and tights after {1}?": "{1}后，什么有助于穿短袜和长袜？",
   "How long does it take to get over {1}?": "{1}后，要多久才能恢复？",
-  "What helps people feel better overall after {1}?": "{1}后，什么有助于整体感觉更好？",
-  "What helps people be pleased with {1}?": "{1}后，什么有助于对结果满意？",
-  "What should people do when {1} is slow to get better?": "{1}后，恢复得慢该怎么办？",
-  "What protects people from another operation on {1}?": "{1}后，什么有助于避免再做一次手术？",
-  "What helps people stay out of hospital after {1}?": "{1}后，什么有助于不用再住院？",
+  "What helps people feel better overall after {1}?": "{1}后，什么有助于整体感觉更好？", // not read yet
+  "What helps people be pleased with {1}?": "{1}后，什么有助于对结果满意？", // not read yet
+  "What should people do when {1} is slow to get better?": "{1}后，恢复得慢该怎么办？", // not read yet
+  "What protects people from another operation on {1}?": "{1}后，什么有助于避免再做一次手术？", // not read yet
+  "What helps people stay out of hospital after {1}?": "{1}后，什么有助于不用再住院？", // not read yet
   "How do people look after the wound after {1}?": "{1}后，怎么护理伤口？",
   "What helps with trouble passing water after {1}?": "{1}后，小便困难时什么有帮助？",
   "What should people know about bleeding after {1}?": "{1}后，关于出血应该知道什么？",
 
   // --- What might help, and the first weeks at home ------------------------------------------------
 
-  "The evidence desk reads the research and says whom it was tried on. It is a website of its own, and ours too.": "我们的医学研究网页看各种研究，并说明这些研究是在哪些人身上做的。它是一个独立的网站，也是我们自己的。",
-  "Ask the evidence desk": "去问我们的医学研究网页",
-  "Ask the recovery desk": "去问我们的康复网页",
-  "Our other websites can't be reached right now.": "现在连接不上我们的其他网站。",
+  "The evidence desk reads the research and says whom it was tried on. It is a website of its own, and ours too.": "我们的医学研究网页看各种研究，并说明这些研究是在哪些人身上做的。它是一个独立的网站，也是我们自己的。", // not read yet
+  "Ask the evidence desk": "去问我们的医学研究网页", // not read yet
+  "Ask the recovery desk": "去问我们的康复网页", // not read yet
+  "Our other websites can't be reached right now.": "现在连接不上我们的其他网站。", // not read yet
   "What follows is in English.": "下面的内容是英文。",
   "Ask the guide, and it tells you what it says.": "可以问助手，它会告诉您里面说了什么。",
   "Tried on:": "在哪些人身上试过：",
@@ -832,7 +832,7 @@ const sentences = {
   "The evidence desk has found no good research on this yet. That is worth asking about too.": "我们的医学研究网页还没有找到这方面的好研究。这一点也值得问一问。",
   "The evidence desk can't be reached right now.": "现在连接不上我们的医学研究网页。",
   "The first weeks at home": "回家后的头几周",
-  "The recovery desk knows what official advice in England says. It is a website of its own, and ours too. Your hospital's own instructions come first.": "我们的康复网页知道英格兰的官方建议是怎么说的。它是一个独立的网站，也是我们自己的。请以您自己医院的说明为准。",
+  "The recovery desk knows what official advice in England says. It is a website of its own, and ours too. Your hospital's own instructions come first.": "我们的康复网页知道英格兰的官方建议是怎么说的。它是一个独立的网站，也是我们自己的。请以您自己医院的说明为准。", // not read yet
   "before": "手术前",
   "first days": "头几天",
   "weeks 1 to 2": "第1到2周",
@@ -961,10 +961,10 @@ const sentences = {
   "The numbers are here now.": "数字出来了。",
   "One moment. The desks are still counting.": "请稍等。各个网页还在统计。",
   "Some numbers are missing, because the desks can't be reached right now.": "缺少一些数字，因为现在连接不上我们的网页。",
-  "{1} may know more to ask.": "{1}也许还知道可以问什么。",
-  "Two other websites may know more to ask.": "另外两个网站也许还知道可以问什么。",
-  "It is a website of its own, and ours too. The questions it sends come onto this page.": "它是一个独立的网站，也是我们自己的。它发来的问题会加到这张单子上。",
-  "They are ours too. The questions they send come onto this page.": "它们也是我们自己的。它们发来的问题会加到这张单子上。",
+  "{1} may know more to ask.": "{1}也许还知道可以问什么。", // not read yet
+  "Two other websites may know more to ask.": "另外两个网站也许还知道可以问什么。", // not read yet
+  "It is a website of its own, and ours too. The questions it sends come onto this page.": "它是一个独立的网站，也是我们自己的。它发来的问题会加到这张单子上。", // not read yet
+  "They are ours too. The questions they send come onto this page.": "它们也是我们自己的。它们发来的问题会加到这张单子上。", // not read yet
 
   // The questions that go with our cards. "Yo" and "mi madre" have to fit into each of them, so they say
   // neither: "¿podría ...?", "¿se puede ...?".
@@ -1081,8 +1081,8 @@ const sentences = {
   // --- Before something goes to another website ---------------------------------------------------
 
   "Shall I ask {1}?": "要我去问{1}吗？",
-  "It is a website of its own, and ours too.": "它是一个独立的网站，也是我们自己的。",
-  "They are ours too.": "它们也是我们自己的。",
+  "It is a website of its own, and ours too.": "它是一个独立的网站，也是我们自己的。", // not read yet
+  "They are ours too.": "它们也是我们自己的。", // not read yet
   "The buttons for this are at the end of the page.": "相关的按钮在页面最下面。",
   "What exactly?": "具体问什么？",
   "Ask": "去问",

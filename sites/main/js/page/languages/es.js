@@ -830,7 +830,7 @@ const sentences = {
   "What helps people with pain after {1}?": "¿Qué ayuda contra el dolor después de {1}?",
   "What should people know about pain relief after {1}?": "¿Qué hay que saber sobre cómo aliviar el dolor después de {1}?",
   "What helps people with sudden sharp pains after {1}?": "¿Qué ayuda contra los dolores bruscos y fuertes después de {1}?",
-  "Which movements should people avoid after {1}?": "¿Qué movimientos hay que evitar después de {1}?",
+  "Which movements should people avoid after {1}?": "¿Qué movimientos hay que evitar después de {1}?", // not read yet
   "What helps people sleep at night after {1}?": "¿Qué ayuda a dormir por la noche después de {1}?",
   "How do people sleep best in the first weeks after {1}?": "¿Cómo se duerme mejor en las primeras semanas después de {1}?",
   "How do people wash and dress in the first weeks after {1}?": "¿Cómo se lava y se viste la gente en las primeras semanas después de {1}?",
@@ -840,34 +840,34 @@ const sentences = {
   "What helps people walk further after {1}?": "¿Qué ayuda a caminar más lejos después de {1}?",
   "How far should people walk in the first weeks after {1}?": "¿Cuánto hay que caminar en las primeras semanas después de {1}?",
   "What helps people stand up from a chair after {1}?": "¿Qué ayuda a levantarse de una silla después de {1}?",
-  "How do people get up from a chair in the first weeks after {1}?": "¿Cómo se levanta la gente de una silla en las primeras semanas después de {1}?",
+  "How do people get up from a chair in the first weeks after {1}?": "¿Cómo se levanta la gente de una silla en las primeras semanas después de {1}?", // not read yet
   "What helps people walk without a limp after {1}?": "¿Qué ayuda a caminar sin cojear después de {1}?",
   "When can people walk without a stick after {1}?": "¿Cuándo se puede caminar sin bastón después de {1}?",
   "What helps people get back to their usual work after {1}?": "¿Qué ayuda a volver al trabajo de siempre después de {1}?",
   "When can people do housework again after {1}?": "¿Cuándo se pueden volver a hacer las tareas de casa después de {1}?",
   "What helps people keep their balance after {1}?": "¿Qué ayuda a mantener el equilibrio después de {1}?",
-  "How do people walk safely in the first weeks after {1}?": "¿Cómo se camina con seguridad en las primeras semanas después de {1}?",
+  "How do people walk safely in the first weeks after {1}?": "¿Cómo se camina con seguridad en las primeras semanas después de {1}?", // not read yet
   "When can people carry shopping again after {1}?": "¿Cuándo se puede volver a llevar la compra a casa después de {1}?",
   "What helps people do their own shopping after {1}?": "¿Qué ayuda a hacer la compra por cuenta propia después de {1}?",
   "What helps people with stairs after {1}?": "¿Qué ayuda con las escaleras después de {1}?",
   "How do people put on socks and shoes after {1}?": "¿Cómo se pone la gente los calcetines y los zapatos después de {1}?",
   "What helps people put on socks and tights after {1}?": "¿Qué ayuda a ponerse los calcetines o las medias después de {1}?",
   "How long does it take to get over {1}?": "¿Cuánto se tarda en recuperarse de {1}?",
-  "What helps people feel better overall after {1}?": "¿Qué ayuda a sentirse mejor en general después de {1}?",
-  "What helps people be pleased with {1}?": "¿Qué ayuda a que la gente quede contenta con {1}?",
-  "What should people do when {1} is slow to get better?": "¿Qué hay que hacer cuando {1} tarda en mejorar?",
-  "What protects people from another operation on {1}?": "¿Qué ayuda a que no haya que volver a operar {1}?",
-  "What helps people stay out of hospital after {1}?": "¿Qué ayuda a no tener que volver al hospital después de {1}?",
+  "What helps people feel better overall after {1}?": "¿Qué ayuda a sentirse mejor en general después de {1}?", // not read yet
+  "What helps people be pleased with {1}?": "¿Qué ayuda a que la gente quede contenta con {1}?", // not read yet
+  "What should people do when {1} is slow to get better?": "¿Qué hay que hacer cuando {1} tarda en mejorar?", // not read yet
+  "What protects people from another operation on {1}?": "¿Qué ayuda a que no haya que volver a operar {1}?", // not read yet
+  "What helps people stay out of hospital after {1}?": "¿Qué ayuda a no tener que volver al hospital después de {1}?", // not read yet
   "How do people look after the wound after {1}?": "¿Cómo se cuida la herida después de {1}?",
   "What helps with trouble passing water after {1}?": "¿Qué ayuda cuando cuesta orinar después de {1}?",
   "What should people know about bleeding after {1}?": "¿Qué hay que saber sobre el sangrado después de {1}?",
 
   // --- What might help, and the first weeks at home ------------------------------------------------
 
-  "The evidence desk reads the research and says whom it was tried on. It is a website of its own, and ours too.": "Nuestra página sobre la investigación médica lee los estudios y dice con quién se probó cada cosa. Es una página web aparte, y también es nuestra.",
-  "Ask the evidence desk": "Preguntar a nuestra página sobre la investigación médica",
-  "Ask the recovery desk": "Preguntar a nuestra página sobre la recuperación",
-  "Our other websites can't be reached right now.": "Ahora mismo no se puede conectar con nuestras otras páginas web.",
+  "The evidence desk reads the research and says whom it was tried on. It is a website of its own, and ours too.": "Nuestra página sobre la investigación médica lee los estudios y dice con quién se probó cada cosa. Es una página web aparte, y también es nuestra.", // not read yet
+  "Ask the evidence desk": "Preguntar a nuestra página sobre la investigación médica", // not read yet
+  "Ask the recovery desk": "Preguntar a nuestra página sobre la recuperación", // not read yet
+  "Our other websites can't be reached right now.": "Ahora mismo no se puede conectar con nuestras otras páginas web.", // not read yet
   "What follows is in English.": "Lo que sigue está en inglés.",
   "Ask the guide, and it tells you what it says.": "Pregunte a la guía, y ella le dirá qué pone.",
   "Tried on:": "Se probó con:",
@@ -881,7 +881,7 @@ const sentences = {
   "The evidence desk has found no good research on this yet. That is worth asking about too.": "Nuestra página sobre la investigación médica todavía no ha encontrado buenos estudios sobre esto. También vale la pena preguntarlo.",
   "The evidence desk can't be reached right now.": "Ahora mismo no se puede conectar con nuestra página sobre la investigación médica.",
   "The first weeks at home": "Las primeras semanas en casa",
-  "The recovery desk knows what official advice in England says. It is a website of its own, and ours too. Your hospital's own instructions come first.": "Nuestra página sobre la recuperación sabe lo que dicen los consejos oficiales en Inglaterra. Es una página web aparte, y también es nuestra. Las instrucciones de su hospital van primero.",
+  "The recovery desk knows what official advice in England says. It is a website of its own, and ours too. Your hospital's own instructions come first.": "Nuestra página sobre la recuperación sabe lo que dicen los consejos oficiales en Inglaterra. Es una página web aparte, y también es nuestra. Las instrucciones de su hospital van primero.", // not read yet
   "before": "antes de la operación",
   "first days": "los primeros días",
   "weeks 1 to 2": "semanas 1 y 2",
@@ -1010,10 +1010,10 @@ const sentences = {
   "The numbers are here now.": "Ya están aquí las cifras.",
   "One moment. The desks are still counting.": "Un momento. Nuestras páginas sobre los hospitales todavía están contando.",
   "Some numbers are missing, because the desks can't be reached right now.": "Faltan algunas cifras, porque ahora mismo no se puede conectar con nuestras páginas sobre los hospitales.",
-  "{1} may know more to ask.": "{1} quizá sepa qué más preguntar.",
-  "Two other websites may know more to ask.": "Otras dos páginas web quizá sepan qué más preguntar.",
-  "It is a website of its own, and ours too. The questions it sends come onto this page.": "Es una página web aparte, y también es nuestra. Las preguntas que envíe se añaden a esta hoja.",
-  "They are ours too. The questions they send come onto this page.": "También son nuestras. Las preguntas que envíen se añaden a esta hoja.",
+  "{1} may know more to ask.": "{1} quizá sepa qué más preguntar.", // not read yet
+  "Two other websites may know more to ask.": "Otras dos páginas web quizá sepan qué más preguntar.", // not read yet
+  "It is a website of its own, and ours too. The questions it sends come onto this page.": "Es una página web aparte, y también es nuestra. Las preguntas que envíe se añaden a esta hoja.", // not read yet
+  "They are ours too. The questions they send come onto this page.": "También son nuestras. Las preguntas que envíen se añaden a esta hoja.", // not read yet
 
   // The questions that go with our cards. "Yo" and "mi madre" have to fit into each of them, so they say
   // neither: "¿podría ...?", "¿se puede ...?".
@@ -1130,8 +1130,8 @@ const sentences = {
   // --- Before something goes to another website ---------------------------------------------------
 
   "Shall I ask {1}?": "¿Pregunto a {1}?",
-  "It is a website of its own, and ours too.": "Es una página web aparte, y también es nuestra.",
-  "They are ours too.": "También son nuestras.",
+  "It is a website of its own, and ours too.": "Es una página web aparte, y también es nuestra.", // not read yet
+  "They are ours too.": "También son nuestras.", // not read yet
   "The buttons for this are at the end of the page.": "Los botones para esto están al final de la página.",
   "What exactly?": "¿Qué exactamente?",
   "Ask": "Preguntar",

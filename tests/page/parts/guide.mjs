@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { gate } from "../helpers/model.mjs";
-import { offer } from "../helpers/offers.mjs";
+import { askHere, offer } from "../helpers/offers.mjs";
 import { caption, openPage, ready, scene, textOf, titleOf } from "../helpers/window.mjs";
 import { facts, questions, visitWith } from "../helpers/visits.mjs";
 import { answered } from "./walk.mjs";
@@ -174,11 +174,10 @@ export function guide(world) {
       const pain = await textOf(page, "#pain h1");
       await page.getByRole("button", { name: "Back to kneeling" }).click();
       await scene(page, "answer");
+      await askHere(page, "#help"); // further down they do ask
       await tell(page, mine);
       await caption(page);
-      // The page tells two visits apart by a mark in the words, and nothing else may differ.
-      // Which desk sends its cards first is chance, so their order is as well.
-      const plain = (text) => String(text ?? "").replaceAll(mine, words).replace(/(?<=Cards: )[^\\"]+(?=\.)/g, (cards) => cards.split("; ").sort().join("; "));
+      const plain = (text) => String(text ?? "").replaceAll(mine, words); // a mark tells the two visits apart, and nothing else may differ
       return {
         number, pain,
         sent: requests.map((request) => `${request.method()} ${request.url()} ${plain(request.postData())}`).filter((line) => !line.includes("blob:")).sort(),
@@ -214,7 +213,7 @@ export function guide(world) {
     await tell(page, words);
     await question.getByRole("button", { name: "Send, and don't ask again today" }).click();
     await scene(page, "found");
-    assert.equal(await titleOf(page), "One of our own websites has answered.");
+    assert.equal(await titleOf(page), "Another website has answered.");
     assert.match(await textOf(page, "#found .leaf h3"), /kneel/i);
     assert.match(await caption(page), /kneel/i);
     assert.ok(sent() > 0);

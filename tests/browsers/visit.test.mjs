@@ -195,8 +195,7 @@ function visit(visitor, screen) {
     await step("an offer", async () => {
       await openSlips(page);
       await page.locator("#guide .offer").getByRole("button", { name: /^Ask( both)?$/ }).click();
-      await page.getByRole("button", { name: /^See the (card|\d cards)$/ }).click();
-      await says(page, "#found:not([hidden]) .card", "Ask:");
+      await says(page, "#found:not([hidden]) .card", "Ask:"); // it opens by itself
       await page.locator("#found").getByRole("button", { name: "Go back" }).click();
       await page.locator("#answer:not([hidden])").waitFor();
     });
