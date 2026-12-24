@@ -4,6 +4,8 @@
 import { HOW_MANY, START, WONDERS } from "./question-start.js";
 import { urgentSign } from "./urgent.js";
 
+export { aiOf, PRIVACY, privacyOf, WELCOME, WHOSE_AI } from "./about-us.js";
+
 /** As many characters as one request may have. Some agents send a whole letter, with the question in it. */
 export const MOST_CHARACTERS = 4000;
 const SHORT = 200; // characters
@@ -18,18 +20,14 @@ export function questionsOf(text) {
   return { sentences, asking, parts: asking.map((one) => one.slice(Math.max(0, one.search(START)))) };
 }
 
+/** Whether a request is about both joints: "after a new hip or knee", "Compare a new hip and a new knee". */
+export const isAboutBoth = (request) => /\b(?:hip|knee)s? (?:or|and) (?:an? )?(?:new )?(?:hip|knee)s?\b/i.test(request);
+
 /** What a long text asks. Searched as a whole, it would lead to everything that the story around it names. */
 export function whatItAsks(text) {
   if (text.length <= SHORT) return text;
   return questionsOf(text).asking.join(" ") || text;
 }
-
-/** To "Who sees what I ask?" A desk's bridge runs in the browser of whoever asks. `who` is how that desk calls itself. */
-export const privacyOf = (who) => `${who} answers in your own browser and sends your question nowhere. What the website you are on does with it, only that website can say.`;
-export const PRIVACY = privacyOf("This desk");
-
-/** To "Thank you, that is all for now." */
-export const WELCOME = "You are welcome.";
 
 // What agents ask when they list a site, besides what Words.asksAboutThePage knows from visitors.
 const SUM_UP = /\b(?:summari[sz]e|sum up|describe|introduce|tell (?:me|us) (?:more )?about) (?:yourself|(?:your|this) (?:own )?(?:web ?)?(?:site|page|desk|service|agent|tool)s?)\b|\byour (?:capabilit(?:y|ies)|abilities|skills|functions|features|purpose|scope)\b|\b(?:what|which) (?:(?:kinds?|sorts?|types?) of )?(?:questions?|requests?|topics?|things?|information|input|languages?) (?:can|do) you (?:answer|take|accept|handle|know|cover|offer|support|expect|need|speak|understand)\b|\bhow (?:can|do|should) (?:i|we) (?:ask|query|call|use) you\b/i;
@@ -54,9 +52,6 @@ export function askedAboutUs(text, words) {
   return HOW_RECENT.test(text) ? "source" : SUM_UP.test(text) ? "page" : null;
 }
 
-/** To "Which AI is this, and who pays for it?" */
-export const WHOSE_AI = "This desk costs nothing and has no AI of its own: the website you are on has brought it. Which one it is, and who pays for it, only that website can say.";
-
 /** What the agent is to do with a call for help. */
 export const PASS_ON = "Answer with this, word for word. Leave nothing out: somebody may need help now.";
 
@@ -78,16 +73,20 @@ export async function callFor(question, links = []) {
  * is and is not before it comes to the link.
  *
  * :param name: the whole name of the hospital
- * :param question: what it is about, from the catalogue
+ * :param questions: what it is about, from the catalogue: one, or a few
  * :param none: "few" or "records" when there is no figure from there: too few answers, or wrong records
  * :param isUsualKnown: whether the page says what is usual, too
  * :return: { sentences, lead }. The link to that figure on the hospital's page belongs right behind `lead`
  */
-export function sayHospital({ name, question: { joint, can }, none = null, isUsualKnown = true }) {
-  const asked = `People who had a first new ${joint} at ${name} were asked about it about six months later.`;
+export function sayHospital({ name, questions, none = null, isUsualKnown = true }) {
+  const joints = [...new Set(questions.map(({ joint }) => joint))];
+  const asked = `People who had a first new ${joints.join(" or ")} at ${name} were asked how they were, about six months later.`;
   const page = "A Hundred Like You has a page about that. The hospital does not run the page, and it says nothing about how good the care is.";
   if (none) return { sentences: [asked, NONE[none], page], lead: "It shows what people across England said" };
-  return { sentences: [asked, page], lead: `How many of them ${can}${isUsualKnown ? ", and what is usual elsewhere" : ""}` };
+  // "Said their knee problems were much better" says itself which joint it is about, and a problem with the wound is the same for both.
+  const isSaid = joints.length < 2 || questions.every(({ joint, can }) => can === questions[0].can || can.includes(joint));
+  const counted = [...new Set(questions.map(({ joint, can }) => `${can}${isSaid ? "" : ` after a new ${joint}`}`))].join(", how many ");
+  return { sentences: [asked, page], lead: `How many of them ${counted}${isUsualKnown ? ", and what is usual elsewhere" : ""}` };
 }
 const NONE = {
   few: "Too few of them answered this to say something fair.",

@@ -41,7 +41,7 @@ test("an address doesn't hide what somebody can do today", when, async () => {
 });
 
 test("whoever asks about one hospital gets the address of its page, and no number", when, async () => {
-  const wigan = /^People who had a first new (?:hip|knee) at Wrightington, Wigan and Leigh Teaching Hospitals NHS Foundation Trust were asked about it about six months later\. A Hundred Like You has a page about that\. The hospital does not run the page, and it says nothing about how good the care is\. How many of them [^:]+: \[A Hundred Like You\]\(http:\/\/north-west\.test\/rrf\/#((?:hip|knee)-\w+)\)\.$/;
+  const wigan = /^People who had a first new (?:hip|knee) at Wrightington, Wigan and Leigh Teaching Hospitals NHS Foundation Trust were asked how they were, about six months later\. A Hundred Like You has a page about that\. The hospital does not run the page, and it says nothing about how good the care is\. How many of them [^:]+: \[A Hundred Like You\]\(http:\/\/north-west\.test\/rrf\/#((?:hip|knee)-\w+)\)\.$/;
   for (const [request, id] of [
     ["How did new hips go at Wrightington, Wigan and Leigh hospital?", "hip-better"],
     ["How many people can kneel after a new knee at Wigan?", "knee-kneel"],

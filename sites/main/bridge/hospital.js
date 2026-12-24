@@ -54,7 +54,7 @@ const ONLY_HOW_IT_WENT = "Only how it went for people is counted here.";
 export async function atHospital({ code, name, url }, question, count, { isElse }) {
   const [own, usual] = await Promise.all([count.own(code, question.id), count.usual(code, question.id)]);
   const none = own.ok && !own.figure ? (own.leftOut ? "records" : "few") : null;
-  const { sentences, lead } = sayHospital({ name, question, none, isUsualKnown: Boolean(usual.figure) });
+  const { sentences, lead } = sayHospital({ name, questions: [question], none, isUsualKnown: Boolean(usual.figure) });
   return { sentences: isElse ? [ONLY_HOW_IT_WENT, ...sentences] : sentences, lead, link: `${url}#${question.id}` };
 }
 

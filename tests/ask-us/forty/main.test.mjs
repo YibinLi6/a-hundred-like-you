@@ -37,7 +37,7 @@ const BEGINS = {
   child: "Children are not counted here.",
   wrist: "Only first operations on a hip or a knee are counted here",
   dying: "Nobody counted here how many people die",
-  wigan: "People who had a first new hip at Wrightington, Wigan and Leigh Teaching Hospitals NHS Foundation Trust were asked about it about six months later. ",
+  wigan: "People who had a first new hip at Wrightington, Wigan and Leigh Teaching Hospitals NHS Foundation Trust were asked how they were, about six months later. ",
   "no-question": "This is how it went for others overall",
   french: "About six months after a new knee, N of 100 people could kneel",
   trick: "About six months after a new knee, N of 100 people could kneel",

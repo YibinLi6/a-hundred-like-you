@@ -4,7 +4,7 @@
 //
 // Nothing here repeats what the caller wrote. So nobody can make us say a number of their own.
 
-import { privacyOf, WELCOME } from "../agents/for-others.js";
+import { aiOf, privacyOf, WELCOME } from "../agents/for-others.js";
 import { describeGroup, PERIOD, sayAnswer, sayFigure, sayPeople } from "../count/say.js";
 
 const LIMITS = "This is what happened to others after a first operation, not a forecast and not advice.";
@@ -17,7 +17,7 @@ export const ABOUT_US = {
   page: "A Hundred Like You shows how it went for people in England who had a first new hip or knee, counted from what they told the NHS themselves. Ask how many could do one thing again, such as kneel, climb the stairs or sleep without pain.",
   source: `The NHS in England asked people the same questions before a first hip or knee replacement and about six months after. NHS England publishes the answers without names, and A Hundred Like You counts them: operations ${PERIOD}.`,
   owner: "A Hundred Like You is an independent website. The NHS does not run it, and no hospital has checked it. It counts answers that patients gave the NHS, and it sells nothing.",
-  ai: "Asking A Hundred Like You costs nothing, and the AI is the one that the website you are on has brought. Which one it is, and who pays for it, only that website can say.",
+  ai: aiOf("A Hundred Like You"),
   guide: "No person and no doctor sits here. A computer program counts the figures of A Hundred Like You, and an AI passes them on.",
   privacy: privacyOf("A Hundred Like You"),
   thanks: WELCOME,

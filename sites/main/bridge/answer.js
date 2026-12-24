@@ -2,13 +2,13 @@
 // the person, and the count for it.
 
 import { factsIn } from "../agents/facts.js";
-import { askedAboutUs } from "../agents/for-others.js";
+import { askedAboutUs, isAboutBoth } from "../agents/for-others.js";
 import { languageOf } from "../agents/language.js";
+import { isAboutChild, notCounted, onLater, saysFirst } from "../agents/not-counted.js";
 import { speaksOfDying } from "../agents/words.js";
 import { askedIn } from "./asked.js";
 import { unfold } from "./form.js";
 import { ALL_OF_ENGLAND, atHospital, atSeveral, hospitalsAsked } from "./hospital.js";
-import { isAboutChild, notCounted, onLater, saysFirst } from "./not-counted.js";
 import { asksOverall } from "./overall.js";
 import { ABOUT_US, forDesk, sayRead, without } from "./reply.js";
 import { goesOn, groupsIn, isElsewhere, ONLY_ENGLAND, STANDS_ALONE, withoutAddress } from "./whom.js";
@@ -18,8 +18,6 @@ const JOINTS = ["knee", "hip"];
 const MOST_FIGURES = 4;
 const OPERATION = /\b(?:operat\w*|ops?|surger(?:y|ies)|replac\w*|joints?)\b/i;
 const ELSEWHERE = /\b(?:shoulders?|elbows?|ankles?|wrists?|spine|spinal|strokes?|heart attacks?|bypass|cancer|chemo\w*|cataracts?|hernia|amputat\w*|transplants?)\b/i;
-/** "After a new hip or knee" is about both. */
-const BOTH = /\b(?:hip|knee)s? (?:or|and) (?:an? )?(?:new )?(?:hip|knee)s?\b/i;
 const ONLY = "Only first operations on a hip or a knee are counted here.";
 /** Before the figure for a request about the cost, the waiting list, or whether to have the operation. "Found", because the goal may be there in words that are not known here. */
 const OVERALL = "This is how it went for others overall. No figure was found here for anything else in the request.";
@@ -40,7 +38,7 @@ const SHORTLY = /\b(?:one|1|two|2|three|3|an?|single|short|brief|few|fewer|\d+) 
 export async function answerRequest(asked, { count, words, site, sites = {} }) {
   const request = unfold(asked);
   const at = ({ lead, desk, ref }) => ({ lead, link: sites[desk] ? `${sites[desk]}/${ref && `#${ref}`}` : site });
-  const both = BOTH.test(request);
+  const both = isAboutBoth(request);
   const joint = both ? null : words.jointIn(request);
   if (!joint && ELSEWHERE.test(request)) return without({ sentences: [ONLY], link: site });
 
