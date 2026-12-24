@@ -1,7 +1,8 @@
 // From five squares to the answer on the main page: the same people in one region and in all nine.
 
-import { levelsOf } from "../../kit/lib/layout.js";
+import { widened } from "../../count/count.js";
 import { likelyRange, ofHundred } from "../../kit/lib/answer.js";
+import { levelsOf } from "../../kit/lib/layout.js";
 import { el, fill, number } from "../../ui/dom.js";
 import { VISITOR } from "./example.js";
 
@@ -36,8 +37,8 @@ export function five({ table, sure }, { question, layout, counts, regions }, reg
   if (one && isWhole) sure.textContent = `With one region it most likely lies between ${range(one)}, with all nine between ${range(all)}.`;
 }
 
-/** "11 and 18", rounded outwards as on the main page. */
+/** "10 and 15", as wide and rounded outwards as on the main page. */
 function range({ can, people }) {
-  const { low, high } = likelyRange(can, people);
+  const { low, high } = widened({ people, ...likelyRange(can, people) });
   return `${Math.floor(low * 100)} and ${Math.ceil(high * 100)}`;
 }

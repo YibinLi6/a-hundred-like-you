@@ -16,6 +16,8 @@ const under = (heading) => page.slice(page.indexOf(`\n${heading}\n`) + heading.l
 const rowsUnder = (heading) => under(heading).split("\n").filter((line) => line.startsWith("| ")).slice(2).map((line) => line.slice(2, -2).split(" | "));
 const flat = (text) => text.replace(/\n>? */g, " ");
 const numbersIn = (text) => text.match(/\d[\d,]*/g) ?? [];
+/** The figures in what they passed on, without its ranges. Ours were narrower then. */
+const figuresIn = (text) => numbersIn(text.replace(/land between \d+ and \d+/, ""));
 
 test("the figures that other sites passed on are the ones we count", { skip: NEEDS_DATA }, async () => {
   const { Count } = await load("shared/count/count.js");
@@ -26,7 +28,7 @@ test("the figures that other sites passed on are the ones we count", { skip: NEE
   const count = await Count.open({ base: "http://main.test/", fetch: world.fetch });
   const ask = async (request) => inFull(await answerRequest(request, { count, words: new Words(count.catalogue), site: `${originsOf("prod").main}/` }));
   const hasAllOf = async (request, passedOn) => {
-    const counted = numbersIn(await ask(request)), said = numbersIn(passedOn);
+    const counted = numbersIn(await ask(request)), said = figuresIn(passedOn);
     assert.ok(said.length >= 3, request);
     for (const number of said) assert.ok(counted.includes(number), `${number} is not in our reply to: ${request}`);
   };

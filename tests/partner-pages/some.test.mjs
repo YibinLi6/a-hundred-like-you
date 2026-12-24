@@ -146,7 +146,7 @@ test("the answer says how many could, what became of the others, and who counted
   assert.equal(caption, "All 256 desks together: 17 of 100 women with a disability could kneel down and get up again with little or no difficulty. 36 more could, but with more difficulty; 47 could not. They counted it because this desk asked, for about six months after a new knee.");
   assert.equal(whom, "Women with a disability");
   assert.deepEqual(others, ["36 more could, but with more difficulty.", "47 could not."]);
-  assert.equal(counted, "All 256 desks counted this together from 15,039 people, because this one asked. With many more people the figure would most likely land between 16 and 18.");
+  assert.equal(counted, "All 256 desks counted this together from 15,039 people, because this one asked. Counted in another year, the figure would most likely be between 16 and 18.");
   assert.equal(everyone, "Of everyone who had a new knee, it was 30 of 100.");
   assert.deepEqual(next, ["For women with a disability who could not kneel down and get up again before the operation, it was 12 of 100."]);
   assert.deepEqual([wider, missing], ["", ""]);
