@@ -4,7 +4,7 @@
 
 import { el, fill } from "../../ui/dom.js";
 import { giver, taker } from "../../ui/handover.js";
-import { t } from "../../ui/translate.js";
+import { t, together } from "../../ui/translate.js";
 import { offerOf } from "./asking.js";
 
 /** So long the first number stands on the stage before the guide offers anything, in milliseconds. */
@@ -96,7 +96,8 @@ export function offers({ agents, stage, ask, write, read, keepRoom }) {
   function comesUp() {
     since = performance.now();
     fit();
-    read([title, ...slips.querySelectorAll("blockquote")].map((part) => part.textContent).join(" "));
+    // Whoever listens is somewhere else on the page, and has to hear where they can say yes or no.
+    read(together(...[title, ...slips.querySelectorAll("blockquote")].map((part) => part.textContent), t`The buttons for this are at the end of the page.`));
   }
 
   function wear(look) {
