@@ -248,6 +248,11 @@ export class Words {
     return sentencesIn(text).filter(isQuestion).length < 2;
   }
 
+  /** A text without its sentences about the other joint: "My hip hurts, too." */
+  withoutTheOther(text, joint) {
+    return sentencesIn(text).filter((sentence) => [joint, null].includes(jointIn(sentence))).join(" ");
+  }
+
   /** Whether a text says which joint it is and nothing else: "it's my left knee". */
   isOnlyTheJoint(text) {
     return jointIn(text) !== null && namesOnlyAJoint(text) && !isQuestion(text) && !this.asksFor(text).length && ["knee", "hip"].every((joint) => {

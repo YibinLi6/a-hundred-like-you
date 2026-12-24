@@ -265,7 +265,7 @@ export class Visit extends Emitter {
     // What a small model overlooked, if the words leave no doubt.
     const latest = this.words.at(-1) || "";
     if (accepted.size && knowsLanguage) {
-      for (const { question, quote, strong } of finder.match(latest, work).goals) {
+      for (const { question, quote, strong } of this.#goalsIn(latest, work).goals) {
         const isHeard = (goal) => goal.question === question || (goal.closest.includes(question) && overlap(goal.quote, quote));
         if (strong && !this.#goals.some(isHeard)) take({ quote, question, by: "words" });
       }
@@ -291,13 +291,19 @@ export class Visit extends Emitter {
     return null;
   }
 
+  // Once a goal is kept, no story about the other joint brings one: "My husband had his hip done and he is dancing again."
+  #goalsIn(text, joint) {
+    const isKept = this.#goals.some(({ state }) => state === "kept");
+    return this.finder.match(isKept ? this.finder.withoutTheOther(text, joint) : text, joint);
+  }
+
   /**
    * Finds goals by key words, without AI: well in English, the plain cases in nine more
    * languages. Returns { accepted, refused, understood, why, say } where why is "language" or "no-match"
    * and say is a sentence for the visitor when nothing was understood.
    */
   matchWords(text = this.words.at(-1) || "") {
-    const { goals, unasked } = this.finder.match(text, this.#joint || "knee");
+    const { goals, unasked } = this.#goalsIn(text, this.#joint || "knee");
     const refused = [];
     const accepted = new Map();
     for (const finding of [...goals, ...unasked]) {

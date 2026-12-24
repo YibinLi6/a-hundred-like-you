@@ -173,6 +173,23 @@ export function walk(world) {
     assert.equal(await caption(page), "People with a new hip were not asked about kneeling. What else matters to you?");
   });
 
+  test("a word about another joint takes nobody's number away", async (t) => {
+    const kept = visitWith([{ quote: "kneel in my garden again after my new knee", question: "knee-kneel" }], { off: true });
+    const page = await openPage(t, world.sites, { kept, place: KNEELING });
+    await answered(page);
+    const number = await titleOf(page);
+    const say = async (words) => {
+      await write(page, words);
+      await page.locator("#guide-box").press("Enter");
+      await page.waitForFunction((words) => JSON.parse(sessionStorage.getItem("hundred-visit")).visit.words.at(-1) === words, words);
+    };
+    await say("My hip hurts too. Does that matter?");
+    await caption(page);
+    assert.equal(await titleOf(page), number);
+    await say("My sister had a new hip last year. How long was she in hospital?");
+    assert.equal(await titleOf(page), number);
+  });
+
   test("an answer that still needs a tap asks for it first", async (t) => {
     const kept = visitWith(["knee-kneel", "knee-night"]);
     kept.visit.taps = kept.visit.taps.filter(([name]) => name !== "now:knee-night");

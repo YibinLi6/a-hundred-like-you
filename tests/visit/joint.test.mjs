@@ -95,6 +95,24 @@ test("nor what was kept: whoever tells of another joint keeps their number", asy
   }
 });
 
+test("and what is told of the other joint is no goal for this one", async () => {
+  for (const [words, goals] of [
+    ["My hip hurts too. Does that matter?", ["knee-kneel"]],
+    ["My husband had his hip done and he is dancing again", ["knee-kneel"]],
+    ["My hip hurts too. I also want to climb the stairs.", ["knee-kneel", "knee-stairs"]],
+  ]) {
+    const { visit } = await withGoals("I want to kneel in my garden again after my new knee");
+    visit.say(words);
+    visit.matchWords();
+    assert.deepEqual([visit.joint, asked(visit)], ["knee", goals], words);
+  }
+  const { visit } = await openVisit(); // who has only tapped a joint so far still tells what they want
+  visit.setJoint("knee");
+  visit.say("I want to climb the stairs with my new hip");
+  visit.matchWords();
+  assert.deepEqual(asked(visit), ["knee-stairs"]);
+});
+
 test("whoever has chosen what only people with the other joint were asked hears that", async () => {
   const says = (visit) => knownAnswer(visit, { named: [], askedAt: new Set() }), { whatNext } = sentencesIn("en");
   const { visit } = await openVisit();
