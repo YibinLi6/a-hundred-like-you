@@ -215,6 +215,8 @@ test("what stands online is what anybody can copy, and what comes on top has its
     });
     assert.match(await online.read("index.html"), /<p>You need no key while the day's free share lasts\. .+ at Cloudflare .+ on the account of A Hundred Like You\./);
     assert.ok((await online.read("agent-manifest.json")).includes(`"${relay}"`));
+    const [, model] = /"model_name": "([^"]+)"/.exec(await online.read("garden_club.hocon")), [, models] = /"MODELS": "([^"]+)"/.exec(await readFile(inRoot("worker", "wrangler.jsonc"), "utf8"));
+    assert.ok(models.split(",").includes(model), `our free AI refuses ${model}`);
     // Without our free AI, as on this computer, a page must not promise that no key is needed.
     const named = /\n<link rel="modulepreload" href="[^"]+">/g, page = await withoutRelay.read("index.html");
     assert.deepEqual((await unlike(withoutRelay)).changed, ["index.html"]);
@@ -224,6 +226,12 @@ test("what stands online is what anybody can copy, and what comes on top has its
   } finally {
     await rm(home, { recursive: true });
   }
+});
+
+test("the club's links to our website lead to a place that is there", async () => {
+  const page = await readFile(inRoot("examples", "garden-club", "site", "index.html"), "utf8"), { main } = originsOf("prod");
+  assert.deepEqual([...page.matchAll(/<a href="([^"]+)"/g)].map(([, address]) => address), [`${main}/`, `${main}/kit/#add`]);
+  assert.match(await readFile(inRoot("sites", "main", "kit", "index.html"), "utf8"), /<section [^>]*\bid="add"/);
 });
 
 test("a ready question is the same on the page and in what the club publishes for other agents", async () => {

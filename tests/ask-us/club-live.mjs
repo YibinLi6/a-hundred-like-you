@@ -21,7 +21,7 @@ try {
     const caller = await openCaller(browser, at);
     const answer = await tapAndAsk(caller, MOTHER), missing = missingFor(answer);
     if (missing.length === 0) good += 1;
-    console.log(`\nVisit ${run}, ${Math.round(answer.seconds)} seconds. ${missing.join(" ") || "Everything is there."}`);
+    console.log(`\nVisit ${run}, ${answer.seconds.toFixed(1)} seconds. ${missing.join(" ") || "Everything is there."}`);
     console.log(`  Sent:\n${indented(answer.cards.map(({ request }) => request).join("\n") || "nothing")}\n  Answer:\n${indented(answer.text)}`);
     await caller.close();
   }
