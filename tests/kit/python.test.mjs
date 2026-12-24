@@ -3,7 +3,7 @@
 // with nothing but the cryptography that Node brings along.
 
 import assert from "node:assert/strict";
-import { execFile } from "node:child_process";
+import { execFile, spawnSync } from "node:child_process";
 import { createCipheriv, createECDH, createHash, createPrivateKey, createPublicKey, hkdfSync, verify } from "node:crypto";
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -227,6 +227,25 @@ test("a key file that one program has used for an edition is refused by the othe
     assert.equal((await publish(desk, first, "site", "--list", listNumber)).status, 0);
     assert.deepEqual(readFileSync(at(table)), was);
   }
+});
+
+test("a clinic can follow the README with Python, and the region is the one that the README shows", { skip }, () => {
+  const kit = at("kit"), readme = readFileSync(path.join(KIT, "README.md"), "utf8");
+  cpSync(KIT, kit, { recursive: true, filter: (file) => !file.startsWith(path.join(KIT, "try")) });
+  const [, ...inNode] = [...readme.matchAll(/^```sh\n([\s\S]*?)^```/gm)].flatMap(([, block]) => block.trim().split("\n"));
+  const [keys, look, publishing, open] = [...readme.matchAll(/^\$ python (python\/desk\.py .*)$/gm)].map(([, command]) => `"${python}" ${command}`);
+  const forNorth = (command) => (command.includes("--code NORTH") ? [keys] : command.includes("made-up-north.csv") ? [look, publishing] : [command]);
+  let number = "";
+  const said = [...inNode.flatMap(forNorth), open].map((command) => {
+    const { status, stdout, stderr } = spawnSync(command.replace("LIST NUMBER", number), { cwd: kit, env, shell: true, encoding: "utf8" });
+    assert.equal(status, command === look ? 1 : 0, `${command}\n${stdout}${stderr}`);
+    number = stdout.match(/^List number: (.+)$/m)?.[1].trim() ?? number;
+    return stdout;
+  });
+  const [shown] = readme.match(/^  everyone .*\n.*$/m);
+  assert.ok(said.at(-2).includes(shown), said.at(-2));
+  const [, share, some, people] = shown.match(/(\d+) of 100 +(\d+) of (\d+) people/);
+  assert.match(said.at(-1), new RegExp(`^  read +${share} of 100 +${some} of ${people} people$`, "m"));
 });
 
 test("the second program adds the noise that was agreed, and the same noise every time", { skip }, async () => {

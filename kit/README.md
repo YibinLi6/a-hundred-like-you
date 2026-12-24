@@ -11,11 +11,13 @@ random numbers cancel out. The region's total is left, exact to the last person.
 Nobody runs a server or a central database. A hospital's *desk* is a folder of files on any web
 host. Anyone can add the tables up, in a web page too, and anyone can check them.
 
-You need Node 22 or later. There is nothing to install.
+You need Node 22 or later. There is nothing to install. A single desk can also run on
+[Python](#a-desk-in-python).
 
 - [Why not simply publish the records?](#why-not-simply-publish-the-records)
 - [See it work](#see-it-work)
 - [From a CSV to a published region](#from-a-csv-to-a-published-region)
+- [A desk in Python](#a-desk-in-python)
 - [Your own questions](#your-own-questions)
 - [What the hiding protects, and what it does not](#what-the-hiding-protects-and-what-it-does-not)
 - [Noise, for data that is not public](#noise-for-data-that-is-not-public)
@@ -161,6 +163,28 @@ Added up from 3 desks in 1 region
 The likely range is where the figure would most likely land if many more people had answered (the
 95% Wilson interval).
 
+## A desk in Python
+
+If your data team works with Python, a desk can use [`python/desk.py`](python/desk.py). It is one file, and it
+needs Python 3.10 or later with one package. These lines do for NORTH what you saw above:
+
+```console
+$ pip install cryptography
+$ python python/desk.py keys --code NORTH --name "North Eye Clinic" --out try/north
+$ python python/desk.py publish --private try/north/desk.private.json --roster try/roster.json --catalogue examples/eyes/catalogue.json --answers examples/eyes/made-up-north.csv --site try/site
+$ python python/desk.py publish --private try/north/desk.private.json --roster try/roster.json --catalogue examples/eyes/catalogue.json --answers examples/eyes/made-up-north.csv --site try/site --list "LIST NUMBER"
+$ python python/desk.py open try/site --csv try/totals.csv
+```
+
+The first `publish` is only a look at the list and at the counts. `open` checks a packed region and adds it up,
+from a folder or from its web address. Making the list and packing the region, steps 2 and 5, stay with
+`desk.mjs`. The files are the same, so one region can have desks of both kinds. But stay with one of the two for
+a whole edition, because each keeps its own note of what it published.
+
+It does less than `desk.mjs`. It doesn't notice when best and worst are swapped in a column, and it gives no
+figures of a desk's own. It was written from our documents, before its writer had seen our code. That both
+find the same total shows that others can join with a program of their own. [PROTOCOL.md](PROTOCOL.md) says how.
+
 ## Your own questions
 
 The catalogue is a JSON file that says which questions to count and how. Every desk of a region
@@ -180,15 +204,15 @@ from. Texts must match the CSV letter by letter. All of them need quotation mark
 | `best` | Only if `counted` holds the bad answers, such as "still in severe pain". The best of the levels, which is the first or the last of them. `publish` needs it to notice when best and worst are swapped. |
 | `traits` | What makes two people alike for this question, the most important first. The list may be empty. |
 | `name`, `can` | Words for people: "Read a newspaper", "could read a newspaper easily or with a little difficulty". |
-| `joint` | Only if your answers come in several files with different columns, such as knees and hips. It says which file the question belongs to. |
-| `leaveOut` | Only if you know that some desks' answers to this question are unusable. A list of their codes, or how the codes start. At least three desks have to be left, and two questions about the same answers have to leave out the same desks. Otherwise a total, or the difference of two, would be one desk's own table, so `roster` and `publish` refuse it. |
+| `joint` | Only if your answers come in several files with different columns, such as knees and hips. It says which file the question belongs to. Tell `publish` which file is which: `--answers knee=knees.csv`. |
+| `leaveOut` | Only if you know that some desks' answers to this question are unusable. A list of their codes, or how the codes start. At least three desks have to be left, or none, and two questions about the same answers have to leave out the same desks. Otherwise a total, or the difference of two, would be one desk's own table, so `roster` and `publish` refuse it. |
 
 **`traits`** describes the traits by name. There are three kinds. All of them have `bins`, the
 groups that people are sorted into.
 
 | Kind | Fields | Example |
 | --- | --- | --- |
-| The same question, asked before treatment | `bins`: its levels, and `"?"` for no answer | `now` |
+| The same question, asked before treatment | `bins`: its levels, and `"?"` for no answer. Or groups of its levels, with a `map` as in the next line. | `now` |
 | A column | `column`, and a `map` from each bin to the values that belong in it. One bin is `"?"`. | `drives` |
 | How many columns say yes | `countOf`: the columns. `equals`: the value that means yes. Anything else counts as no. The bins are `"0"`, `"1"` and so on, without a gap. The last one needs a `+`, such as `"2+"`, if somebody can have more than that. | `conditions` |
 
@@ -198,8 +222,8 @@ count, it stops. `deskColumn` names a column with the desk's code. If the file h
 publishing stops when it finds another desk's rows.
 
 **`noAnswer`** is optional, too. It lists what your files say when somebody gave no answer, such as
-`["9", "n/a"]`. Then `publish` does not take that for an unknown answer. An empty cell always means
-no answer.
+`["9", "n/a"]`. Then `publish` does not take that for an unknown answer. An empty cell means no
+answer, unless one of your `levels` or a `map` has the empty text `""` in it.
 
 You can add fields of your own, such as texts for your page. The kit ignores them.
 
@@ -434,7 +458,7 @@ In a region with noise, `publish` refuses it, because such figures would undo th
 
 ```text
 site/
-  region.json             the roster, plus the hash of every desk.json and every bundle
+  region.json             the roster, plus the hash of every desk.json and of every file in bundles/
   catalogue.json          the questions
   bundles/read.bin        the region's tables for one question, one desk after the other
   bundles/read.json       the hash of each desk's part of that file
@@ -473,7 +497,8 @@ print([sum(numbers[cell::cells]) % 65536 for cell in range(cells)])
 With noise, a cell can fall below zero. Read sums above 49,151 as negative: take 65,536 away. This
 short program trusts the files. Compare them with their hashes first if they come from somebody else.
 
-**How a table is hidden**, if you want to write a kit of your own:
+**How a table is hidden.** If you want to write a kit of your own, [PROTOCOL.md](PROTOCOL.md) has every field and
+every byte, with an example to recompute. This is the heart of it:
 
 1. Two desks make a shared secret from one's private and the other's public `agree` key: ECDH on the
    curve P-256, 32 bytes.
@@ -500,7 +525,7 @@ to large. All others follow in the order of the file.
 The signature is ECDSA on P-256 with SHA-256, over `desk.json` in compact form without its `signature`.
 Public keys are raw points, private keys PKCS 8, all in base64url.
 
-This section is enough to go by. `tests/second-look/second_look.py` in our repository was written
+This section is enough to open a table. `tests/second-look/second_look.py` in our repository was written
 from it alone, with nothing but Python's standard library. It opens tables of our desks, and finds
 in every cell what a direct count of the records gives.
 
