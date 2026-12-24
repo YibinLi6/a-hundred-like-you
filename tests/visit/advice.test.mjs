@@ -53,6 +53,10 @@ const FINE = [
   "Podrá ver la hoja abajo.", "Pregunte cuándo podrá caminar.", "Nadie puede decir si podrá arrodillarse.", "Vous pourrez l'imprimer.", "Personne ne peut dire si vous pourrez marcher.", "Sie werden gefragt, wie Sie schlafen.", "Niemand weiß, ob Sie wieder knien werden.",
   "Potrà stampare il foglio.", "Nessuno sa se potrà camminare.", "Poderá imprimir a folha.", "Ninguém sabe se vai conseguir ajoelhar-se.", "Będzie Pani mogła wydrukować kartkę.", "Nikt nie wie, czy będzie Pani klękać.", "Veți putea tipări foaia.", "Nimeni nu știe dacă veți putea merge.",
   "Sayfayı yazdırabilirsiniz.", "您会看到有多少人能跪下。", "没有人能说您会不会重新跪下。",
+  // What somebody else does for them, and who decides.
+  "The nurse will remind you when the stitches come out.", "L'infirmière vous rappellera quand on enlève les fils.", "Le kiné vous apprendra à monter les escaliers.", "Le guichet vous répondra.", "L'anesthésiste vous posera des questions.",
+  "Die Pflegekraft wird Sie erinnern, wann die Fäden gezogen werden.", "A enfermeira vai lembrar-lhe quando se tiram os pontos.", "Hastaneden bir mektup alacaksınız.",
+  "您的医生会跟您说的。", "护士会提醒您什么时候拆线。", "您会在页面上看到数字。", "要不要手术由您和您的外科医生决定。", "要不要再等一年，您可以和医生商量。", "需不需要手术，请问您的医生。",
 ];
 test("what the guide may say is not taken for a promise", () => {
   for (const text of FINE) assert.equal(advises(text), false, text);

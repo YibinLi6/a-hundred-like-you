@@ -84,6 +84,9 @@ export function deskAskedFor(visit, words, used) {
   return tool ? { tool, input: { request: words } } : null;
 }
 
+/** Whether the visitor's last message asks something that only a desk can answer, and brings no goal first. */
+export const isForADesk = (visit) => !startsWithGoals(visit) && deskAskedFor(visit, latestWords(visit), new Set()) !== null;
+
 // The hospital's figure for what the visitor asks about, when it is on the page already. Which
 // hospital they tapped on stays on the page, until they name it or have its desk asked.
 function hospitalFigure(visit, askedAt) {

@@ -5,6 +5,7 @@
 import { groupIn } from "../agents/groups.js";
 import { contentWords } from "../agents/quotes.js";
 import { readAsk, sayAsk } from "../count/ask.js";
+import { shortOf } from "./figures.js";
 import { isGeneral, jointIn, overallOf, questionsFor } from "./reading.js";
 
 /** Why no desk says it by itself. This is true at every hospital, the largest included. */
@@ -84,7 +85,7 @@ function planFor(desk, questions, { facts: said, named, both, aged, likeMe, unco
       left: facts.conditions ? [...left, HOW_MANY_ILL] : left,
       ways: [
         ...(facts.sex ? [{ label: `The same for ${OTHER[facts.sex].name}`, text: sayAsk(question, { ...facts, sex: OTHER[facts.sex].sex }) }] : []),
-        ...others.filter((other) => Object.keys(only(all, other)).length).map((other) => ({ label: labelOf(other), text: sayAsk(other, only(all, other)) })),
+        ...others.filter((other) => Object.keys(only(all, other)).length).map((other) => ({ label: labelOf(other), short: shortOf(other, question), text: sayAsk(other, only(all, other)) })),
       ],
       more: moreAbout(desk, question, facts),
     };
@@ -97,12 +98,12 @@ function planFor(desk, questions, { facts: said, named, both, aged, likeMe, unco
 const labelOf = ({ name, joint }) => `${name}, after a new ${joint}`;
 const isGoal = ({ kind }) => kind === "goal";
 /** "How many people with a disability could do the household shopping?" The rest of the question stands in the card. */
-const inFull = (question, facts) => ({ label: sayAsk(question, facts).replace(/, about six months .*/, "?"), text: sayAsk(question, facts) });
+const inFull = (question, facts, short = question.name) => ({ label: sayAsk(question, facts).replace(/, about six months .*/, "?"), short, text: sayAsk(question, facts) });
 
 /** The other goals for which the desks count these people. How it was before belongs to one goal, and being a woman or a man to few. */
 function moreAbout({ catalogue }, question, { sex, now, ...lasting }) {
   if (!Object.keys(lasting).length) {
-    return sex && !now && question.traits.includes("disability") ? [inFull(question, { sex, disability: "yes" })] : [];
+    return sex && !now && question.traits.includes("disability") ? [inFull(question, { sex, disability: "yes" }, `${sex === "woman" ? "Women" : "Men"} with a disability`)] : [];
   }
   const goals = catalogue.questions.filter((one) => isGoal(one) && one.joint === question.joint), here = goals.indexOf(question) + 1;
   return [...goals.slice(here), ...goals.slice(0, here)]
@@ -120,7 +121,7 @@ function planOverall(desk, questions, group) {
     .filter((question) => isGoal(question) && counted(question) > 0 && questions.some(({ joint }) => joint === question.joint))
     .toSorted((one, other) => counted(other) - counted(one));
   if (!goals.length) return plan;
-  const ways = goals.map((question) => ({ label: labelOf(question), text: sayAsk(question, only(facts, question)) }));
+  const ways = goals.map((question) => ({ label: labelOf(question), short: shortOf(question, questions[0]), text: sayAsk(question, only(facts, question)) }));
   return {
     shown: questions.map(({ id }) => id), ask: null, left: [],
     say: `This is how it went overall, for ${everybody(desk, questions[0].id)}. About people like that, ask one thing at a time.`,

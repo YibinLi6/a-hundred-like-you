@@ -603,7 +603,8 @@ describe("the challenge's own check", { skip, concurrency: 2, timeout: 600_000 }
   const pages = { "the main site": () => ORIGINS.main, "the evidence desk": () => ORIGINS.evidence, "the recovery desk": () => ORIGINS.recovery, "a hospital's desk": () => `${ORIGINS.desks["north-east"]}/${HOSPITAL.toLowerCase()}` };
   for (const [name, address] of Object.entries(pages)) {
     test(`${name} passes it without a warning`, async () => {
-      const check = spawn(process.execPath, [inRoot("vendor", "conformance", "check_site.mjs"), `${address()}/`, "--local-site", "--json"], { stdio: ["ignore", "pipe", "ignore"] });
+      // Without the last word it would also knock at Otari, and with a key in the environment ask a real model there. `npm run check` does.
+      const check = spawn(process.execPath, [inRoot("vendor", "conformance", "check_site.mjs"), `${address()}/`, "--local-site", "--json", "--scripted-only"], { stdio: ["ignore", "pipe", "ignore"] });
       let written = "";
       check.stdout.setEncoding("utf8").on("data", (text) => { written += text; });
       await once(check, "close");

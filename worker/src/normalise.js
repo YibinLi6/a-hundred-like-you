@@ -14,7 +14,7 @@ const TAG = new RegExp(TAGS.join("|"));
 
 // Removes <think>...</think>, also when a tag is split over several pieces. An end tag alone
 // means that all before it was reasoning, too. What was passed on earlier can't be taken back.
-export class ThinkFilter {
+class ThinkFilter {
   #held = "";
   #inside = false;
 
