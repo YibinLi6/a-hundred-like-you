@@ -70,7 +70,7 @@ export function findCards(cards, words, { joint, about = "", situations = [] }) 
 }
 
 // These sentences say nothing without the one before them.
-const GOES_ON = /^(?:It|They|That|This|These|Those|But|So|Then|Do the same|The same|If it|If they|If so|In another|The others|Another|The advice|The \d+ hours|After that|On stairs they|With a new hip, wait)\b|\bwithout it\b/;
+const GOES_ON = /^(?:It|They|That|This|These|Those|But|So|Then|Do the same|The same|If it|If they|If so|In another|One we read|Others|The others|Another|The advice|The \d+ hours|After that|On stairs they|With a new hip, wait)\b|\bwithout it\b/;
 const WARNS = /\b(?:999|111)\b/;
 // What somebody wants to hear who asks "When may I?"
 const SAYS_WHEN = /\b(?:\d+|several|a few|for) (?:hours?|days?|weeks?|months?|years?)\b|\bon the day of\b|\bfrom the first steps\b/;
@@ -85,7 +85,7 @@ const SENTENCES = 3; // as many as a caption has room for
 const HALF = /^But\b/;
 const lengthOf = (sentences) => sentences.map(({ text }) => text).join(" ").split(/\s+/).length;
 
-// What a card says about the other joint, from there up to where it comes to ours: "With a new knee, …
+// What a card says about the other joint, with the sentences that go on from there: "With a new knee, …
 // That means no vacuuming. With a new hip, wait until …"
 const NAMES = { knee: /\bknees?\b/i, hip: /\bhips?\b/i };
 function markElsewhere(sentences, joint) {
@@ -93,6 +93,7 @@ function markElsewhere(sentences, joint) {
   return sentences.map((one) => {
     const named = Object.keys(NAMES).filter((name) => NAMES[name].test(one.text));
     if (joint && named.length) isElsewhere = !named.includes(joint);
+    else isElsewhere &&= GOES_ON.test(one.text);
     return { ...one, isElsewhere };
   });
 }
@@ -135,7 +136,7 @@ function answerOn(card, { words, request, isBrief, isAlone }) {
   // only room for one. What a study found stays in its order.
   const waitsFor = ([first, ...others]) => {
     const by = Math.max(...others.map(({ worth }) => worth), 0) - first.worth;
-    return by > FAR && !card.strength ? by : 0;
+    return by > FAR && !card.strength && !isUrgent ? by : 0;
   };
   const worthOf = (some) => some.reduce((sum, one, i) => sum + one.worth * (i ? NEXT : 1), 0) - waitsFor(some) + (some[0] === all[start] ? 0.8 : 0) + some.length * 0.05;
 
