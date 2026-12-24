@@ -43,7 +43,7 @@ addresses."
 
 | Folder | What | Shipped |
 | --- | --- | --- |
-| `kit/` | the outcome desk kit: CSV in, desk folder out, verifier. No dependencies | yes, for others to use |
+| `kit/` | the outcome desk kit: CSV in, desk folder out, verifier. No dependencies. `kit/python/desk.py` is a second desk in Python, with one package | yes, for others to use |
 | `shared/` | browser code used by several sites: `catalogue/`, `count/`, `crowd/`, `guard/`, `agents/`, `ui/` | each site gets the parts that its `site.json` names |
 | `sites/main/` | the main site | origin 1 |
 | `sites/evidence/`, `sites/recovery/` | the two partner desks | origins 2 and 3 |
@@ -167,6 +167,7 @@ question id and the hash of the region's list of desks (HKDF-SHA-256, then AES-C
 covers the catalogue, all public keys and the noise. The desk whose code sorts first adds the
 stream, the other subtracts it. All arithmetic is modulo 65,536. A hidden table looks random on its
 own. Added up over the region, the streams cancel and the exact region total remains.
+`kit/PROTOCOL.md` has every field and every byte of it, with an example to recompute.
 
 ```
 <desk origin>/region.json                 id, name, epoch, noise, hashes of catalogue and bundles, desks and their public keys
