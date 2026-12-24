@@ -162,9 +162,27 @@ test("the desks find the right card for what people type", () => {
     [recovery, "hip", "putting on socks", "H12"],
     [recovery, "knee", "I live alone", "H04"],
     [recovery, "knee", "my wound is red", "H10"],
+    [evidence, "knee", "how many years will it last", "E25"],
+    [evidence, "hip", "how many years will it last", "E26"],
+    [recovery, "knee", "putting weight on my leg", "H23"],
+    [recovery, "hip", "flying home from a holiday", "H24"],
+    [recovery, "hip", "sex", "H25"],
+    [recovery, "knee", "swimming and cycling", "H26"],
+    [recovery, "knee", "numb skin beside the scar", "H27"],
+    [recovery, "hip", "asleep or awake", "H28"],
+    [recovery, "knee", "what to pack", "H29"],
   ];
   for (const [{ cards }, joint, about, ref] of typed) {
     const found = findCards(cards, words, { joint, about }).map((card) => card.ref);
     assert.ok(found.includes(ref), `"${about}" (${joint}) leads to ${found.join(", ") || "nothing"}, not to ${ref}`);
+  }
+});
+
+test("whoever asks about food or drink before the operation reads first that they have to stop", () => {
+  // Another card says to drink plenty of water. That is for the time afterwards.
+  for (const about of ["Can I drink water before the operation?", "When do I have to stop eating?", "Can I have breakfast before my operation?"]) {
+    const [first] = findCards(recovery.cards, words, { about });
+    assert.equal(first?.ref, "H29", about);
+    assert.match(first.says, /^Hospitals we read say to stop eating 6 hours before the operation/);
   }
 });
