@@ -6,11 +6,11 @@
 // These are the rules for what somebody asks: a request from another website, or a question at a desk. What visitors of
 // our main page write of themselves has rules of its own, in js/openly/ there.
 
-import { desksFor, figureIn, firstOf, hasNoSubject, isAsked, isJust, knownAsks, learnAsks, onlyAsks, partFor, pointsBack, soundsEnglish } from "./asks.js";
+import { desksFor, figureIn, firstOf, hasNoSubject, isAsked, isJust, isMostlyIn, knownAsks, learnAsks, onlyAsks, partFor, pointsBack } from "./asks.js";
 import { isOnlyTheChoice } from "./background.js";
 import { jointIn, namesOnlyAJoint } from "./joints.js";
 import { HAN } from "./phrases.js";
-import { languageOf, likeliestOf } from "./language.js";
+import { firstGuess, languageOf, likeliestOf } from "./language.js";
 import { OTHER_LANGUAGES } from "./other-languages.js";
 import { clauses, contentWords, fold, withoutOpening } from "./quotes.js";
 import { asksOpenly, isQuestion } from "./questions.js";
@@ -225,17 +225,20 @@ export class Words {
   /**
    * Fetches the words for what may be asked in a text, and for the topics of the desks' cards. Nothing can be told
    * without them. They are the largest part of a language, so that nobody gets those of another one than their own,
-   * unless a few words could be in any. The English ones always come, because our cards are in English.
+   * unless a few words could be in any.
    *
    * :param text: what somebody wrote, or nothing yet when they have only begun to write
+   * :param browsers: the language of their browser, such as "de-AT". It is the first guess when a text doesn't tell
    */
-  async learn(text = "") {
+  async learn(text = "", browsers = undefined) {
     const fetch = (codes) => Promise.all([learnAsks(codes), learnTopics(codes)]);
-    const codes = this.language === null ? likeliestOf(text) : [this.language], others = codes.filter((code) => code !== "en");
-    const isUnsure = !codes.length || others.length < codes.length;
-    if (isUnsure) await fetch([]);
-    if (isUnsure && (!text.trim() || (codes.length && !others.length) || soundsEnglish(text))) return;
-    await fetch(codes.length ? others : undefined);
+    const codes = this.language === null ? likeliestOf(text) : [this.language], guess = firstGuess(browsers);
+    if (!codes.length && !text.trim()) return void await fetch([guess]);
+    for (const code of !codes.length ? new Set([guess, "en"]) : codes.includes("en") ? ["en"] : []) {
+      await fetch([code]);
+      if (codes.join() === code || isMostlyIn(code, text)) return;
+    }
+    await fetch(codes.length ? codes : undefined);
   }
 
   /** Whether a text has a question or a short remark of one kind in it. asks.js lists the kinds. */

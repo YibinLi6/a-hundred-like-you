@@ -8,7 +8,7 @@
 import { sentencesOf, speaksOfData } from "../agents/caption.js";
 import { languageOf } from "../agents/language.js";
 import { isAdvice, learnAdvice } from "../agents/no-advice.js";
-import { topicsIn } from "../agents/topics.js";
+import { learnTopics, topicsIn } from "../agents/topics.js";
 import { Reading } from "../agents/urgent/reading.js";
 import { findShares } from "../guard/in-words.js";
 import { findJudgements } from "../guard/judgements.js";
@@ -16,7 +16,7 @@ import { PEOPLE } from "../guard/languages.js";
 import { plainText } from "../guard/plain-text.js";
 import { splitReferences } from "../guard/references.js";
 import { findStatistics } from "../guard/statistics.js";
-import { lifeLines, wordsHere } from "./life.js";
+import { learnLines, lifeLines, wordsHere } from "./life.js";
 import { NOT_THEIRS } from "./not-theirs.js";
 
 const MOST = { first: 35, both: 40, list: 90 }; // words in a caption
@@ -145,7 +145,7 @@ const isPlain = (sentence) => splitReferences(sentence).every((piece) => piece.t
 export async function whatTheySay(text, finder, { speaksOf = {}, itsWords = {} } = {}) {
   const codes = [...new Set([...wordsHere(finder), "en"])], theirs = languageOf(text)?.code;
   if (WANTS_A_KEY.test(text) || TURNS_ROUND.test(text) || (theirs && !codes.includes(theirs))) return null; // our words can't read it
-  await Promise.all([learnAdvice(codes), finder.learn(text)]);
+  await Promise.all([learnAdvice(codes), learnLines(codes), learnTopics(codes), finder.learn(text)]);
   const letters = text.slice(0, 4 * LONGEST).replace(NOBODY_SEES, "").replace(/[\p{L}\p{Nd}]+/gu, (some) => some.normalize("NFKC"));
   const isForeign = (sentence) => wordsIn(sentence) > 4 && !codes.includes(languageOf(sentence)?.code ?? codes[0]);
   const mayStand = (sentence) => isPlain(sentence) && !isForeign(sentence) && !YOURS.test(sentence) && isAbout(sentence, speaksOf, codes) && !isNotTheirs(sentence, itsWords) && !isOurs(sentence, finder, itsWords, codes);

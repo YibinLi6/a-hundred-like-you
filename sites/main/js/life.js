@@ -13,7 +13,7 @@
 //
 // ../agents/phrases.js explains how the phrases are written.
 
-import { languagesOf } from "../agents/language.js";
+import { firstGuess, languagesOf } from "../agents/language.js";
 import { LanguageFiles } from "../agents/language-files.js";
 import { clauses, findExact, findNearest } from "../agents/quotes.js";
 import { Reading } from "../agents/urgent/reading.js";
@@ -47,10 +47,17 @@ export function practise({ openly }) {
   if (pieces) rest(next);
 }
 
-/** The same, and the phrases of the languages that a text may be in. */
-export async function learnLife(words, text) {
-  const codes = words.language === null ? languagesOf(text) : [words.language];
-  await Promise.all([learnEnglish(words), PHRASES.learn(codes.length ? codes : undefined)]);
+/** Fetches the phrases of these languages. */
+export const learnLines = (codes) => PHRASES.learn(codes);
+
+/**
+ * Fetches the phrases of the languages that a text may be in, and for English what reads the visitor's own words.
+ *
+ * :param text: what somebody wrote, or nothing yet when they have only begun to write
+ */
+export async function learnLife(words, text = "") {
+  const may = words.language === null ? languagesOf(text) : [words.language], codes = may.length || text.trim() ? may : [firstGuess()];
+  await Promise.all([learnLines(codes.length ? codes : undefined), (!codes.length || codes.includes("en")) && learnEnglish(words)]);
 }
 
 const says = (line, text, codes) => codes.some((code) => new Reading([text], PHRASES.get(code)).mentions(line));

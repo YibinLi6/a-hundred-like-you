@@ -38,7 +38,7 @@ const BEGINS_TO_ASK = /^(?:whats|(?:what|how|where|why|when(?! (?:the|my|i|we|he
  *
  * :param asksADesk: tells whether a piece of the text is a question that one of our desks can answer
  */
-export function halvesOf({ finder, joint, partners }, text, asksADesk) {
+export function halvesOf({ finder, joint, partners, goals: there }, text, asksADesk) {
   const work = joint || finder.jointIn(text) || "knee";
   // What went wrong after the operation is no goal: "My wound is leaking."
   const isAGoal = ({ question }) => finder.byId.get(question).kind !== "worry", isStrong = (goal) => goal.strong && isAGoal(goal);
@@ -47,6 +47,7 @@ export function halvesOf({ finder, joint, partners }, text, asksADesk) {
 
   const isClear = (piece) => topicsIn(piece).some((topic) => topic !== ON_THE_REST) || (finder.english && contentWords(piece).length >= ENOUGH) || Boolean(partners?.placeIn?.(piece));
   const isForThePage = (piece) => BEFORE_THE_DESKS.some((kind) => finder.asks(kind, piece));
+  const isAboutUs = (piece) => finder.asksAboutThePage(piece) !== null || finder.asks("privacy", piece);
   const [lasts, howLong] = LASTS[finder.language ?? "en"] ?? [];
   const isOnHowLong = (piece) => Boolean(lasts?.test(fold(piece).text));
 
@@ -75,16 +76,27 @@ export function halvesOf({ finder, joint, partners }, text, asksADesk) {
     return from >= 0 || isAQuestion(sentence) ? ["", sentence] : [sentence, ""];
   };
 
-  const told = [], asked = [], wish = [];
-  for (const [before, question] of sentencesOf(text).map(cut)) {
+  const told = [], asked = [], wish = [], context = []; // context: the question, and what they tell besides
+  for (const sentence of sentencesOf(text)) {
+    const [before, question] = cut(sentence);
     if (before) told.push(before);
+    if (question || !finder.isPutAsAQuestion(before)) context.push(sentence);
     if (question) asked.push(isOnHowLong(question) ? howLong : question);
     wish.push(...[before, holdsAGoal(question) && question].filter(Boolean));
   }
   const { goals, unasked } = finder.match(told.join(" "), work), question = asked.join(" ");
-  const isForADesk = asksADesk(question) && !isForThePage(question);
+  const isForADesk = asksADesk(question) && !isForThePage(question) && !isAboutUs(question);
   // "My knee hurts. When can I drive?" is about driving, and "My knee hurts. Is this the NHS?" about both.
   if (!question || !(unasked.length || goals.some((goal) => isStrong(goal) || !isForADesk))) return { wish: text, question: "" };
-  const isClearAlone = !finder.asksForAFigure(question)?.isBare && (!isForADesk || isClear(question)); // "Kneeling, please. How many can?"
-  return { wish: wish.join("\n"), question: isClearAlone ? question : text };
+  // "Three steps and no rail, how do I do them on crutches?" is about the steps, too. And who lives alone asks as somebody who does.
+  const isForUs = isForThePage(question) || isAboutUs(question) || AFTER_THEM.some((kind) => finder.asks(kind, question)) || finder.asksAboutDying(question);
+  const isAbout = finder.topicsIn(question), isAlone = told.some((piece) => topicsIn(piece).includes("living alone"));
+  const isLeftOut = question !== howLong && (isAlone || finder.topicsIn(context.join(" ")).some((topic) => !isAbout.includes(topic)));
+  const isClearAlone = !finder.asksForAFigure(question)?.isBare && (isForUs || (!isLeftOut && (!isForADesk || isClear(question)))); // "Kneeling, please. How many can?"
+  if (isClearAlone) return { wish: wish.join("\n"), question };
+  // "I want to fly in June. Is that too soon?" is one thing. And once there are goals, what they tell before such a question
+  // is what it is about: "It swells by the evening. Is that bad?"
+  const hasGoals = there.some(({ quote }) => !quote || !text.includes(quote)), isOnlyTold = hasGoals && !told.some((piece) => finder.asks("wish", piece));
+  const isOneThing = finder.asks("leave", question) && goals.length + unasked.length === 1;
+  return isOneThing || isOnlyTold ? { wish: text, question: "" } : { wish: wish.join("\n"), question: text };
 }

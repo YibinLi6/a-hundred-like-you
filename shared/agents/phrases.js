@@ -15,6 +15,7 @@
 // A line can be a list, too, when it matters which of its phrases stands somewhere: ["january/jan", …].
 
 import { fold, PLAIN } from "./quotes.js";
+import { remembering } from "./remember.js";
 
 export const HAN = /\p{Script=Han}/u;
 // "l'opération" is two words, and many type "l operation". In "can't" it is one.
@@ -29,7 +30,7 @@ const BEFORE = "(?:[^ /.~]+ ){0,5}?";
 const CLAUSE = /[,;:()、，；：]+|\s[-–—]+\s|[–—]/u;
 
 /** A text as phrases are compared with it, and where each of its characters stood: { text, at }. */
-export const readAs = (text) => fold(text.replace(ELISION, " "));
+export const readAs = remembering((text) => fold(text.replace(ELISION, " ")), () => PLAIN["們"]); // traditional.js brings that sign, with the first Chinese words
 export const plain = (text) => readAs(text).text;
 /** A sentence as it is read when its commas count: "dont drive / call 999". */
 export const inClauses = (sentence) => sentence.split(CLAUSE).map(plain).filter(Boolean).join(" / ");
@@ -84,18 +85,8 @@ const has = (text, need, inSigns) => (inSigns ? text.includes(need) : need.endsW
 
 // Where a line keeps what needs a word: under its first three letters, or its first Chinese sign.
 const keyOf = (need, inSigns) => (inSigns ? need.match(/./u)[0] : need.replace("*", "").slice(0, 3));
-const KEPT = 200; // texts. The same few are compared with one line after the other
-function keysBy(taken) {
-  const kept = new Map(); // text > its keys
-  return (text) => {
-    if (!kept.has(text)) {
-      if (kept.size === KEPT) kept.clear();
-      kept.set(text, [...new Set(taken(text))]);
-    }
-    return kept.get(text);
-  };
-}
-const keysOfWords = keysBy((text) => text.split(" ").flatMap((word) => [word.slice(0, 1), word.slice(0, 2), word.slice(0, 3)])), keysOfSigns = keysBy((text) => text);
+const keysOfWords = remembering((text) => [...new Set(text.split(" ").flatMap((word) => [word.slice(0, 1), word.slice(0, 2), word.slice(0, 3)]))]);
+const keysOfSigns = remembering((text) => [...new Set(text)]);
 
 /**
  * A line that many texts are compared with. The pattern of a long line is long, and a slow phone needs a while to make

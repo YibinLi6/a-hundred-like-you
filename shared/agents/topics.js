@@ -16,6 +16,7 @@
 import { languageOf, languagesOf } from "./language.js";
 import { breathe, LanguageFiles } from "./language-files.js";
 import { Line, plain } from "./phrases.js";
+import { remembering } from "./remember.js";
 
 const SAID = new LanguageFiles(undefined, (code) => import(`./topics/${code}.js`), (code) => `The words for the desks' topics in "${code}" did not load, so only an AI can tell what a message is about.`);
 /** The lines that are no topics. */
@@ -89,17 +90,19 @@ const AS_SAID = {
 export const asSaid = (topic) => AS_SAID[topic] ?? topic;
 
 /**
- * Fetches the words of the languages a text may be in, and the English ones, which our cards are written in. Before that
- * no text is about anything. It takes them apart, too, one language after the other: on a slow phone each takes a
- * moment. It never fails.
+ * Fetches the words of the languages a text may be in, or of all. Before that no text is about anything. It takes them
+ * apart, too, one language after the other: on a slow phone each takes a moment. It never fails.
  */
 export async function learnTopics(codes) {
-  await SAID.learn(codes && ["en", ...codes]);
+  await SAID.learn(codes);
   for (const code of SAID.codes.filter((one) => !made.has(one))) {
     await breathe();
     linesOf(code);
   }
 }
+
+/** The words that our cards are read with. Those are in English, whatever language somebody writes in. */
+export const learnCards = () => learnTopics(["en"]);
 
 // The languages to look in, one group after the other until one finds something. Somebody who writes in another
 // language may use an English word: "¿Necesito un fit note?" But "revisión" is no second operation, so the English
@@ -111,11 +114,12 @@ function groupsFor(text) {
   return [...groups, ["en"]].map(here).filter(({ length }) => length);
 }
 
-const has = (line, text) => groupsFor(text).flat().some((code) => linesOf(code)[line]?.for(plain(text))?.test(plain(text)));
+const howMany = () => SAID.codes.length; // languages. With another one a text can be read anew
+const says = (line) => remembering((text) => groupsFor(text).flat().some((code) => linesOf(code)[line]?.for(plain(text))?.test(plain(text))), howMany);
 /** Whether a text is about an operation on another part of the body. It may name a knee or a hip, too. */
-export const isElsewhere = (text) => has("elsewhere", text);
+export const isElsewhere = says("elsewhere");
 /** Whether a text asks for something that no card tells, though there is one on its topic: "How much sick pay will I get?" */
-export const hasNoCard = (text) => has("none", text);
+export const hasNoCard = says("none");
 
 // What is left out keeps its length, so that everything else stays where it was. No phrase reaches over it, and
 // only a quiet one leaves the "~" that a phrase may name.
@@ -131,7 +135,7 @@ export const byRank = (topics) => [...topics].sort((one, other) => rankOf(one) -
  * The topics that a sentence or a few words name, as the cards call them, the most telling one first and then as
  * they stand there. For a message of several sentences there is Words.topicsIn, which knows what is asked.
  */
-export function topicsIn(text) {
+export const topicsIn = remembering((text) => {
   const said = plain(text), places = new Map(); // topic > where it stands
   for (const codes of groupsFor(text)) {
     for (const { quiet, finds } of codes.map(linesOf)) {
@@ -147,5 +151,5 @@ export function topicsIn(text) {
   // The card on what many are told is about kneeling: "They said I mustn't drive yet" is about driving.
   if (!places.has("kneeling") && [...places.keys()].some((topic) => topic !== TOLD && !SETTINGS.includes(topic))) places.delete(TOLD);
   const all = allTopics();
-  return byRank([...places.keys()].sort((one, other) => places.get(one) - places.get(other) || all.indexOf(one) - all.indexOf(other)));
-}
+  return Object.freeze(byRank([...places.keys()].sort((one, other) => places.get(one) - places.get(other) || all.indexOf(one) - all.indexOf(other))));
+}, howMany);

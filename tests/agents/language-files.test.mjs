@@ -57,12 +57,13 @@ test("a file that doesn't come leaves a line in the console, and the next messag
   assert.deepEqual([words.get("pl"), asked()], ["dzień dobry", ["pl", "pl"]]);
 });
 
-test("English is fetched like the others where it is not here from the start", async () => {
+test("where English is not here from the start, it is fetched like the others: when somebody asks for it", async () => {
   const { words, asked } = open({ en: "good morning", es: "hola" }, { isFetched: true });
   assert.deepEqual([words.codes, words.get("en")], [[], undefined]);
-  await words.learn(["en"]);
+  await words.learn(["es"]);
+  assert.deepEqual([asked(), words.codes, words.get("en")], [["es"], ["es"], undefined]);
   await words.learn(["en", "es"]);
-  assert.deepEqual([asked(), words.codes, words.get("en")], [["en", "es"], ["en", "es"], "good morning"]);
+  assert.deepEqual([asked(), words.codes, words.get("en")], [["en"], ["en", "es"], "good morning"]);
 });
 
 test("where English needs no words, nobody asks for a file that isn't there", async () => {
@@ -101,12 +102,4 @@ test("whoever can't wait gets what is here, and the rest is fetched once for the
     await new Promise(setImmediate);
   });
   assert.deepEqual(asked(), ["de", "tr"]);
-});
-
-test("where only somebody who writes needs them, the English words are fetched as well, with the first of the others", async () => {
-  const asked = [], words = new LanguageFiles(undefined, async (code) => { asked.push(code); return { default: `${code} words` }; }, () => "");
-  assert.deepEqual([words.codes, words.get("en")], [[], undefined]);
-  await words.learn(["es"]);
-  await words.learn([]);
-  assert.deepEqual([words.codes, words.get("en"), asked], [["en", "es"], "en words", ["en", "es"]]);
 });

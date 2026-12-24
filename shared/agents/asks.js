@@ -41,6 +41,7 @@ import { isBackground, namesSomebody } from "./background.js";
 import { LanguageFiles } from "./language-files.js";
 import { HAN, Line, patternOf, plain, readAs, shareIn, vocabularyOf } from "./phrases.js";
 import { contentWords } from "./quotes.js";
+import { remembering } from "./remember.js";
 import { desksOn, linesIn, topicsIn } from "./topics.js";
 import { Reading } from "./urgent/reading.js";
 
@@ -50,24 +51,29 @@ const PHRASES = new LanguageFiles(undefined, (code) => import(`./asks/${code}.js
 // remarks, too, so it only counts in a real question.
 const WAYS = [["evidence", "evidence"], ["may", "recovery"], ["howTo", "recovery"]];
 
-/** Fetches the phrases of these languages and the English ones, or all there are. Before that nobody asks anything. It never fails. */
-export const learnAsks = (codes) => PHRASES.learn(codes && ["en", ...codes]);
+/** Fetches the phrases of these languages, or all there are. Before that nobody asks anything. It never fails. */
+export const learnAsks = (codes) => PHRASES.learn(codes);
 
 /** The languages whose phrases are here. */
 export const knownAsks = () => PHRASES.codes;
 
-let english = null; // all words of the English tables
+const vocabularies = new Map(); // language > all words of its tables
 /**
- * Whether more than half of the words of a text are in our English tables. "Bandage on or off" has none of the small
- * words that tell a language: see language.js.
+ * Whether more than half of the words of a text are in our tables for a language, once those are here. "Bandage on or
+ * off" and "escaleras" have none of the small words that tell a language: see language.js.
  */
-export function soundsEnglish(text) {
-  if (!PHRASES.get("en")) return false;
-  english ??= vocabularyOf([...Object.values(PHRASES.get("en")), ...linesIn("en")]);
-  return shareIn(english, text) > 0.5;
+export function isMostlyIn(code, text) {
+  const said = PHRASES.get(code);
+  if (!said) return false;
+  if (!vocabularies.has(code)) vocabularies.set(code, vocabularyOf([...Object.values(said), ...linesIn(code)]));
+  return shareIn(vocabularies.get(code), text) > 0.5;
 }
 
-const reading = (question, code) => new Reading([question], PHRASES.get(code));
+const readings = new Map(); // language > what makes a question ready to look for phrases in it
+function reading(question, code) {
+  if (!readings.has(code)) readings.set(code, remembering((one) => new Reading([one], PHRASES.get(code))));
+  return readings.get(code)(question);
+}
 const here = (codes) => codes.filter((code) => PHRASES.get(code));
 
 /** Whether a question is nothing but one of the short ones of a line: "Does it work?" */
@@ -142,7 +148,8 @@ export function figureIn(question, codes, isQuestion) {
     };
     const how = FIGURES.find((line, i) => (i < ANYWHERE || isQuestion) && isThere(line));
     if (!how || read.mentions("notAFigure") || read.mentions("alike")) continue;
-    const things = THINGS.filter((line) => named.mentions(line)), uncounted = firstOf("uncounted", question, [code]) || (things.length ? "" : firstOf("theirs", question, [code]));
+    const things = THINGS.filter((line) => named.mentions(line)), rest = things.length ? without("where", question, code) : question; // "Will I kneel in my garden again?" is about kneeling
+    const uncounted = firstOf("uncounted", rest, [code]) || (things.length ? "" : firstOf("theirs", question, [code]));
     const isBare = !uncounted && how !== "canI" && onlyAsks(["howMany", "willI", "doThey", "others", "doIt"].reduce((text, line) => withoutAsking(line, text, code), about), [code]);
     return { how, about, things, uncounted, isBare, isOfAll: read.mentions("everybody") };
   }

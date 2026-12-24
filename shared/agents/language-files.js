@@ -55,7 +55,8 @@ export class LanguageFiles {
    * slow file only once: when that comes after all, it is there for the next message.
    */
   async learn(codes = ALL) {
-    await Promise.all(ALL.filter((code) => codes.includes(code) && !this.#files.has(code)).map((code) => this.#coming.get(code) ?? this.#fetch(code)));
+    const missing = ALL.filter((code) => codes.includes(code) && !this.#files.has(code));
+    await Promise.all(missing.map((code) => this.#coming.get(code) ?? this.#fetch(code)));
   }
 
   #fetch(code) {

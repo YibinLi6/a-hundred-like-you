@@ -10,6 +10,9 @@ const COVERS = { kneel: ["stand", "shop"], limp: ["walk", "stairs"], stairs: ["w
 const PAIN = "pain", BETTER = "better"; // "sleep better"
 const MOST = 2; // questions in one answer
 const ADDING = ["arrive", "heard"];
+// Ways to ask that also stand in a question for one of our desks: "Has anybody tested whether lessons help?" "How do
+// people get their shopping home?" There the desk has more to say.
+const MAY_BE_FOR_A_DESK = ["doThey", "others", "likeMe"];
 const suffixOf = (id) => id.slice(id.indexOf("-") + 1);
 
 /**
@@ -22,6 +25,7 @@ const suffixOf = (id) => id.slice(id.indexOf("-") + 1);
 export function figureAsked({ finder, joint, partners, scene }, words) {
   const asked = finder.asksForAFigure(words), isNext = asked?.how === "andX"; // "And stairs?" While they still tell their goals, that is one more
   if (!asked || (isNext && ADDING.includes(scene))) return null;
+  if (MAY_BE_FOR_A_DESK.includes(asked.how) && ["evidence", "recovery"].some((desk) => finder.asksFor(words).includes(desk))) return null;
   if (["asksAboutDying", "asksADoctor", "asksWhetherToOperate"].some((kind) => finder[kind](words)) || ["hospital", "desks", "whoRuns"].some((kind) => finder.asks(kind, words)) || partners?.placeIn?.(words)) return null;
   const theirs = finder.jointIn(words) ?? joint ?? undefined, isForecast = ["willI", "canI"].includes(asked.how), regret = finder.wordsFor("regret", words);
   const isAGoal = (id) => finder.byId.get(id).kind !== "worry";

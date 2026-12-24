@@ -6,6 +6,7 @@
 
 import { Emitter } from "../agents/emitter.js";
 import { fold } from "../agents/quotes.js";
+import { learnCards } from "../agents/topics.js";
 import { Words } from "../agents/words.js";
 import { sayFigure } from "../count/say.js";
 import { findsKey } from "../guard/keys.js";
@@ -722,7 +723,7 @@ export class Visit extends Emitter {
    */
   async writeSheet(proposal = {}) {
     if (!this.#isStillAsked()) return { accepted: [], refused: [{ ask: "", why: `The visitor has said meanwhile that it is their ${this.#joint}.` }] };
-    const { guard } = await import("../guard/guard.js"); // an agent writes it, so the guard is here by now
+    const [{ guard }] = await Promise.all([import("../guard/guard.js"), learnCards()]); // an agent writes it, so the guard is here by now
     const result = this.#paper.write(proposal, this.#ready(), { typed: this.text, theirs: this.finder.language, guard, finder: this.finder });
     if (result.accepted.length) this.#layOut();
     return result;

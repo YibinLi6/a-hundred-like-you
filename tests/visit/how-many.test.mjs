@@ -47,6 +47,13 @@ test("whoever asks about themselves, or about somebody else, gets the same figur
   for (const asked of ["Can I shower after the operation?", "¿Puedo ducharme después de la operación?"]) assert.equal(await toldTo(asked), "", asked);
 });
 
+test("the place where somebody kneels or walks is not what they ask about", async () => {
+  for (const asked of ["Will I be able to kneel in my garden again?", "How many people can kneel in the garden?", "¿Podré arrodillarme en mi huerto otra vez?", "¿Cuánta gente puede arrodillarse en el jardín?", "我还能在花园里跪下吗？"]) {
+    assert.deepEqual(figuresIn(await toldTo(asked)), ["count:knee-kneel"], asked);
+  }
+  assert.deepEqual(figuresIn(await toldTo("Will I be able to climb the steps to my church?")), ["everyone:knee-stairs"]);
+});
+
 test("somebody else's figure gets ours next to it", async () => {
   for (const asked of ["My surgeon said 9 out of 10 can kneel again. Is that right?", "Mi cirujano dice que 9 de cada 10 pueden volver a arrodillarse. ¿Es verdad?", "医生说十个人里九个能重新跪下，对吗？"]) {
     assert.deepEqual(figuresIn(await toldTo(asked)), ["count:knee-kneel"], asked);
