@@ -48,7 +48,7 @@ function readRecovery(document, text, texts) {
   return { cards, signs, words: text(document.body), raw: document.querySelector("main").textContent, call: { first: text(document.querySelector("body > :not(.skip, svg)")), dial: [...document.querySelectorAll(".call [href^='tel:']")].map((a) => a.getAttribute("href")) }, weeks: [...document.querySelectorAll(".weeks a")].map((a) => a.hash.slice(1)), stages: [...document.querySelectorAll(".stage")].map(({ id }) => id) };
 }
 
-function readNotes(document, text, texts) {
+function readNotes(document, text) {
   const parts = [...document.querySelectorAll(".notes section")].map((node) => ({ ref: node.id, title: text(node.querySelector("h2")), rows: node.querySelectorAll("tbody tr").length, back: node.querySelector("a")?.getAttribute("href") }));
   const main = document.querySelector("main"), words = text(main), raw = main.textContent, isCard = (a) => /^[EH]\d\d$/.test(text(a)), all = [...main.querySelectorAll("a")];
   const cards = all.filter(isCard).map((a) => ({ ref: text(a), to: a.getAttribute("href") }));
@@ -57,8 +57,8 @@ function readNotes(document, text, texts) {
   return { parts, words, raw, cards, links, notLinked: text(main).match(/\b[EH]\d\d\b/g) ?? [] };
 }
 
-/** "6 to 12", "81 of 100", "12 weeks" and "23 December 2026" with a space at which a line can break. */
-const LOOSE = /\d (?:to|of|out of|in|or) \d|\d (?:people|years?|months?|weeks?|days?|hours?|minutes?)\b|\d (?:January|February|March|April|May|June|July|August|September|October|November|December)\b|(?:January|February|March|April|May|June|July|August|September|October|November|December) \d{4}/g;
+/** "6 to 12", "81 of 100", "12 weeks" and "23 December 2026" with a space at which a line can break. Between two whole dates it may. */
+const LOOSE = /(?<!\u00a0\d{3})\d (?:to|of|out of|in|or) \d|\d (?:people|years?|months?|weeks?|days?|hours?|minutes?)\b|\d (?:January|February|March|April|May|June|July|August|September|October|November|December)\b|(?:January|February|March|April|May|June|July|August|September|October|November|December) \d{4}/g;
 /** The numbers to call that some words name. */
 const callsIn = (words) => [...words.matchAll(/(?<![\d,.])(?:999|111)(?![,.]?\d)/g)].map(([number]) => number);
 
@@ -185,6 +185,10 @@ test("every sign that needs a call is there, word for word, with its number", wh
 test("the recovery page begins with when to call", when, () => {
   assert.match(recovery.call.first, /^Call at once if .*Call 999 .*Call 111$/);
   assert.deepEqual(recovery.call.dial, ["tel:999", "tel:111"]);
+});
+
+test("both pages say under which licence they use what GOV.UK and the NHS website say", when, () => {
+  for (const { words } of [evidence, recovery]) assert.ok(words.includes("Contains public sector information licensed under the Open Government Licence v3.0."));
 });
 
 test("both pages keep to plain words", when, () => {

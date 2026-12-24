@@ -13,10 +13,12 @@ const numbersOf = ({ call, also, lines }) => [...new Set([...also.map((one) => o
 
 /** Someone who writes of wanting to die needs people to talk to, not an alarm: who answers, and where. */
 const helplines = ({ call, also }) => el("div", { class: "helplines" },
-  [...also, { name: t`If something could happen now`, call }].map(({ name, call: number }) => dial(number, [el("b", {}, number), name])));
+  [...also, { name: t`If something could happen now`, call }].map(({ name, call: number }) => dial(number, [el("b", {}, number), NAMES[name] ?? name])));
+/** The Samaritans have the same name everywhere. */
+const NAMES = { "NHS 111, mental health option": t`NHS 111, mental health option` };
 
 /** What the notice says, in the visitor's language first and then in English. The numbers in it dial, too, unless they stand `above`. */
-const sentences = ({ lines, alone }, above) => lines.map(({ lang, text }, line) => el("p", { class: alone || line ? "t-lead" : "t-head", lang },
+const sentences = ({ lines, alone }, above) => lines.map(({ lang, text }, line) => el("p", { class: alone || line ? "t-lead" : "t-head", id: `urgent-${line}`, lang },
   text.split(NUMBER).map((part, i) => (i % 2 && !above.includes(part) ? dial(part) : part))));
 
 /** `goOn()` is called when the visitor wants an answer to their words all the same. */
@@ -34,7 +36,9 @@ export function urgentNotice({ goOn }) {
       const { call, alone } = notice;
       sheet.element.classList.toggle("alone", alone);
       fill(sheet.title, alone ? t`Please talk to someone now` : t`Call ${dial(call)} now`);
-      fill(sheet.body, alone && helplines(notice), sentences(notice, alone ? numbersOf(notice) : [call]), el("div", {}, onward(notice, "btn line")));
+      const says = sentences(notice, alone ? numbersOf(notice) : [call]);
+      fill(sheet.body, alone && helplines(notice), says, el("div", {}, onward(notice, "btn line")));
+      sheet.element.setAttribute("aria-describedby", says.map(({ id }) => id).join(" ")); // a screen reader says all of it at once
       sheet.open();
     },
   };

@@ -9,7 +9,7 @@
 import { joined } from "../agents/caption.js";
 import { LanguageFiles } from "../agents/language-files.js";
 import { describeGroup } from "../count/say.js";
-import { shortName } from "./hospital-names.js";
+import { shortName } from "../agents/hospital-names.js";
 import english from "./languages/en.js";
 
 const LONGEST_QUOTE = 60; // characters. What is longer gets lost on the way through a model
@@ -23,16 +23,21 @@ export const learn = (code) => learnt.learn([code]);
 
 /** A site from siteOf() in partners.js, with the name that a caption in this language gives it. */
 export function named(site, code) {
-  const { desks } = sentencesIn(code);
-  const short = site.kind === "hospital" ? desks.hospital(site.place) : desks[site.kind];
+  const own = learnt.get(code) ?? english;
+  const short = site.kind === "hospital" ? own.desks.hospital(placeIn(own, site.place)) : own.desks[site.kind];
   return short ? { ...site, short } : site;
 }
 
 /** Whether the sentences of a language are here. */
 export const speaks = (code) => learnt.get(code) !== undefined;
 
+const jointsOf = (joint) => (joint ? [joint] : ["knee", "hip"]);
+
 /** The questions behind the answer to "What can go wrong?", for a joint or for both. */
-export const worriesOf = (joint) => (joint ? [joint] : ["knee", "hip"]).flatMap((one) => WORRIES.map((worry) => `${one}-${worry}`));
+export const worriesOf = (joint) => jointsOf(joint).flatMap((one) => WORRIES.map((worry) => `${one}-${worry}`));
+
+/** The questions behind the answer to "Does it work?" */
+export const overallOf = (joint) => jointsOf(joint).map((one) => `${one}-better`);
 
 // The start of a long quote, up to the last whole word.
 function inQuotes(quote) {
@@ -41,6 +46,11 @@ function inQuotes(quote) {
 }
 
 const capital = (text) => text.charAt(0).toLocaleUpperCase() + text.slice(1);
+
+/** A hospital in the middle of a sentence. Only in English some have an article: "at the Royal Wolverhampton". */
+const placeIn = (say, place) => (say === english ? place : place.replace(/^the /, ""));
+/** A region there: "the North East", and "London". */
+const regionIn = (say, name) => (say === english && !/^(?:London|Yorkshire)/.test(name) ? `the ${name}` : name);
 
 // How age mattered for a question. The catalogue has it as a note: "People under 60 said this a
 // little less often."
@@ -55,6 +65,8 @@ export function sentencesIn(code) {
     return own.join?.(all, last) ?? `${all.slice(0, -1).join(", ")} ${last} ${all.at(-1)}`;
   };
   const quotes = (words, last) => listed(words.map(inQuotes), last);
+  // A figure without some regions says so. Otherwise a part of England would pass for all of it.
+  const missing = (regions = []) => (regions.length ? own.missing(listed(regions.map((name) => regionIn(own, name)), own.and)) : "");
   // "30 more could, but with more difficulty, and 58 could not."
   const inOne = (clauses) => {
     const [comma, last, stop] = own.between;
@@ -68,6 +80,9 @@ export function sentencesIn(code) {
 
   return {
     ...own,
+
+    /** "New knee: When can I drive again?" "New knee, kneel down and get up again: What helps?" */
+    labelled: (about, text) => own.labelled?.(about, text) ?? `${about.join(", ")}: ${text}`,
 
     /** "[count:knee-kneel] of 100 people like you could kneel down and get up again, about ..." */
     figureOf: (question, group = "like_me") => about(question, (say, could, when) => (group === "everyone"
@@ -113,12 +128,30 @@ export function sentencesIn(code) {
       return joined([own.sameAnswers(n, listed(traits.map((trait) => own.topics[trait]), own.and)), age]);
     },
 
-    /** What can go wrong, and how often. While nobody has said which joint it is, for both. */
-    risks: (joint) => {
+    /** How old the people behind a figure were, for somebody who asks whether they are too old. */
+    agesOf: (question) => own.ages({ joint: question.joint, fewer: fewerWhen(question) }),
+
+    /**
+     * Whether the operation does any good: how many said that they were much better.
+     *
+     * :param questions: that question, for one joint or for both
+     * :param leftOut: the names of the regions that are not in these figures, from Visit.leftOutOf
+     */
+    worksFor: (questions, leftOut) => joined([...questions.map((question) => about(question, (say, could, when) => say.everyone(`[everyone:${question.id}]`, could, when))), missing(leftOut), own.notAForecast]),
+
+    /** The same the other way round, for somebody who asks how many were worse. The guide's bar shows two lines, so those come first. */
+    worseAfter: (questions, leftOut) => joined([...questions.map((question) => {
+      const [worse, much] = own.worseFirst(question.joint), [little] = own.others(question), ref = `everyone:${question.id}`;
+      return inOne([own.everyone(`[${ref}:rest]`, worse, own.when(question)).replace(/[.。]$/, ""), little.replace("{n}", `[${ref}:partly]`), much.replace("{n}", `[${ref}]`)]);
+    }), missing(leftOut)]),
+
+    /** What can go wrong, and how often. While nobody has said which joint it is, for both. `leftOut` as above. */
+    risks: (joint, leftOut) => {
       const of = (one) => Object.fromEntries(WORRIES.map((worry) => [worry, `[everyone:${one}-${worry}]`]));
       const first = joint ?? "knee";
       const when = capital(own.when({ kind: "goal", joint: first }));
-      return joined([own.wentWrong({ when, joint: first, ...of(first) }), joint ? own.notCounted : own.withHips(listed(Object.values(of("hip")), own.and))]);
+      const said = own.wentWrong({ when, joint: first, ...of(first) });
+      return joined(joint ? [said, missing(leftOut), own.notCounted] : [said, own.withHips(listed(Object.values(of("hip")), own.and)), missing(leftOut)]);
     },
 
     /**
@@ -129,10 +162,10 @@ export function sentencesIn(code) {
      * :param figure: what Visit.showHospital returned
      */
     atHospital: (question, { ref, name, ok, figure, leftOut, england, usual }) => about(question, (say, could, when) => {
-      const place = shortName(name);
+      const place = placeIn(say, shortName(name));
       if (!ok) return say.unreadable;
       const why = leftOut ? say.notUsed(place) : !figure && say.tooFewThere(place);
-      if (why) return joined([why, ...(england ? [say.inEngland(`[everyone:${question.id}]`, could)] : [])]);
+      if (why) return joined([why, ...(england ? [say.inEngland(`[everyone:${question.id}]`, could), missing(england.leftOut)] : [])]);
       const [middle, low, high] = ["usual", "low", "high"].map((what) => `[${ref}:${what}]`);
       const first = say.there(`[${ref}]`, place, could, when);
       if (!usual) return joined([first, say.noUsual]);
@@ -140,6 +173,9 @@ export function sentencesIn(code) {
       if (usual.maybeTheForm) return joined([first, capital(say.form(isUsual))]);
       return joined([first, { inside: say.within, outside: say.outside, far: say.far }[usual.where](isUsual, low, high)]);
     }),
+
+    /** That nobody with this joint was asked these questions. Only people with the other one were. */
+    notWith: (joint, questions) => own.notWith(joint, listed(questions.map(({ id }) => own.onlyThere[id.replace(/^\w+?-/, "")]), own.or)),
 
     /** The nearest question to something nobody was asked about. */
     closestTo: (question) => about(question, (say, could) => say.closest(question, could)),

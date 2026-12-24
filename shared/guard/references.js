@@ -2,6 +2,7 @@
 //
 //   [count:knee-kneel] [everyone:knee-kneel] [people:knee-kneel]   a number the page counted
 //   [partly:knee-kneel] [rest:knee-kneel]                          what became of the others
+//   [everyone:knee-kneel:partly] [everyone:knee-kneel:rest]        the same, among everyone
 //   [better:knee-kneel] [same:knee-kneel] [worse:knee-kneel]       next to their own answer before
 //   [E07] [H03]                                                    a card of a partner desk
 //   [RRF:knee-kneel]                                               one hospital's own figure
@@ -11,7 +12,7 @@
 // meant is clear, so it is read. Whether it is true is decided later, by looking it up.
 
 const QUESTION = "(?:knee|hip)-[a-z]+";
-const NUMBER = new RegExp(`^(count|everyone|people|partly|rest|better|same|worse):(${QUESTION})$`, "i");
+const NUMBER = new RegExp(`^(?:(?:count|everyone|people|partly|rest|better|same|worse):(${QUESTION})|everyone:(${QUESTION}):(?:partly|rest))$`, "i");
 const BARE_QUESTION = new RegExp(`^${QUESTION}$`, "i");
 const CARD = /^([EH])(\d{1,3})$/i;
 const HOSPITAL = new RegExp(`^([A-Z0-9]{3,6}):(${QUESTION})(:(?:usual|low|high))?$`, "i");
@@ -23,8 +24,8 @@ export function readReference(raw) {
   const text = String(raw ?? "").trim().replace(/\s*:\s*/g, ":");
   let found = NUMBER.exec(text);
   if (found) {
-    const question = found[2].toLowerCase();
-    return { kind: "number", ref: `${found[1].toLowerCase()}:${question}`, question };
+    const [ref, question, among] = found.map((part) => part?.toLowerCase());
+    return { kind: "number", ref, question: question ?? among };
   }
   if (BARE_QUESTION.test(text)) return { kind: "number", ref: `count:${text.toLowerCase()}`, question: text.toLowerCase() };
   found = CARD.exec(text);
@@ -53,18 +54,18 @@ const BRACKETS = /[[【]{1,2}([^[\]【】\n]{1,160})[\]】]{1,2}|\(\s*([EH]\d{2,
 
 /**
  * Splits a text at its references. Other words lose their brackets.
- * Returns [{ text } | { refs: [reference] } | { odd: "what stood in the brackets" }].
+ * Returns [{ text, at } | { refs: [reference], at } | { odd: "what stood in the brackets", at }]. at is the place in the text.
  */
 export function splitReferences(text) {
   const out = [];
   let from = 0;
   for (const match of text.matchAll(BRACKETS)) {
     const found = readBrackets(match[1] ?? match[2]);
-    if (match.index > from) out.push({ text: text.slice(from, match.index) });
-    out.push(found);
+    if (match.index > from) out.push({ text: text.slice(from, match.index), at: from });
+    out.push({ ...found, at: match.index });
     from = match.index + match[0].length;
   }
-  if (from < text.length) out.push({ text: text.slice(from) });
+  if (from < text.length) out.push({ text: text.slice(from), at: from });
   return out;
 }
 

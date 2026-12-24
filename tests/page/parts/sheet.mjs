@@ -2,7 +2,8 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
-import { openPage, ready, scene, textOf } from "../helpers/window.mjs";
+import { lettersOf } from "../helpers/looks.mjs";
+import { boxes, openPage, ready, scene, textOf } from "../helpers/window.mjs";
 import { facts, questions, visitWith } from "../helpers/visits.mjs";
 
 const SHEET = { scene: "sheet" };
@@ -23,7 +24,8 @@ async function whole(page, figures) {
   }));
 }
 
-const pagesOf = (pdf) => (pdf.toString("latin1").match(/\/Type\s*\/Page\b(?!s)/g) ?? []).length;
+/** How many pages come out of the printer. */
+export const pagesOf = (pdf) => (pdf.toString("latin1").match(/\/Type\s*\/Page\b(?!s)/g) ?? []).length;
 const idsOn = (page) => page.locator("#sheet .table .asks > ul > li").evaluateAll((all) => all.map((one) => one.dataset.id));
 /** What the sheet says. In print its apostrophes are curly ones, and here they are straight. */
 const paperOf = (page) => textOf(page, "#sheet .table .paper").then((text) => text.replaceAll("’", "'"));
@@ -38,7 +40,7 @@ export function sheet(world) {
       for (let n = 1; n <= 6; n++) {
         // The first is something they can do already, and from the third on one is something nobody was asked about.
         const goals = n < 3 ? all.slice(0, n) : [...all.slice(0, n - 1), { ...DANCING, closest: [`${name}-walk`] }];
-        const page = await openPage(t, world.sites, { kept: visitWith(goals, { taps: { [`now:${all[0]}`]: questions.get(all[0]).levels.at(-1) } }), place: SHEET });
+        const page = await openPage(t, world.sites, { kept: visitWith(goals, { taps: { [`now:${all[0]}`]: questions.get(all[0]).levels.at(-1) }, asked: all.slice(0, n) }), place: SHEET });
         await whole(page, goals.length - (n < 3 ? 0 : 1));
         for (const format of ["A4", "Letter"]) assert.equal(pagesOf(await page.pdf({ format })), 1, `${n} goals on ${format}`);
         await page.emulateMedia({ media: "print" });
@@ -49,24 +51,39 @@ export function sheet(world) {
     });
   }
 
-  test("what the page has left is room for writing, on A4 and on Letter", async (t) => {
-    const page = await openPage(t, world.sites, { kept: visitWith(["knee-kneel", "knee-night"], { taps: HER }), place: SHEET });
-    await whole(page, 2);
-    await page.emulateMedia({ media: "print" });
-    // The window stands in for what the margins leave of a page, in millimetres.
-    for (const [width, height] of [[188, 275], [193.9, 257.4]]) {
-      await page.setViewportSize({ width: Math.round(width * 96 / 25.4), height: Math.round(height * 96 / 25.4) });
-      const [used, room] = await page.evaluate(() => [document.querySelector("#sheet .table .paper"), document.querySelector("#sheet .table .answer-line")].map((one) => one.getBoundingClientRect().height * 25.4 / 96));
-      assert.ok(used <= height && used > height - 6, `${used.toFixed(1)} of ${height} mm are used`);
-      assert.ok(room > 7, `an answer has ${room.toFixed(1)} mm`);
+  for (const letters of [16, 32]) {
+    test(`what the page has left is room for writing, on A4 and on Letter, with letters of ${letters} pixels on the screen`, async (t) => {
+      const page = await openPage(t, world.sites, { kept: visitWith(["knee-kneel", "knee-night"], { taps: HER }), place: SHEET, before: (page) => lettersOf(page, letters) });
+      await whole(page, 2);
+      await page.emulateMedia({ media: "print" });
+      // The window stands in for what the margins leave of a page, in millimetres.
+      for (const [width, height] of [[188, 275], [193.9, 257.4]]) {
+        await page.setViewportSize({ width: Math.round(width * 96 / 25.4), height: Math.round(height * 96 / 25.4) });
+        const [used, room] = await page.evaluate(() => [document.querySelector("#sheet .table .paper"), document.querySelector("#sheet .table .answer-line")].map((one) => one.getBoundingClientRect().height * 25.4 / 96));
+        assert.ok(used <= height && used > height - 6, `${used.toFixed(1)} of ${height} mm are used`);
+        assert.ok(room > 7, `an answer has ${room.toFixed(1)} mm`);
+      }
+    });
+  }
+
+  test("on a phone the sheet itself is in the first look, below the ways to take it along, and what changes it stands below", async (t) => {
+    for (const [width, height] of [[390, 664], [390, 844], [360, 640], [320, 568]]) {
+      const page = await openPage(t, world.sites, { width, height, kept: visitWith(["knee-kneel", "knee-night"], { taps: HER }), place: SHEET });
+      await whole(page, 2);
+      const [[paper], [bar], ways, [change]] = await Promise.all(["#sheet .table > .paper", "#guide", "#sheet .do button", "#sheet .beneath .btn"].map((part) => boxes(page, part)));
+      const what = `${width}x${height}: ${JSON.stringify({ paper, bar, ways, change })}`;
+      assert.ok(Math.min(paper.bottom, bar.top) - paper.top >= height / 3, what);
+      assert.ok(ways.length >= 2 && ways.every(({ top, bottom }) => top > 0 && bottom <= paper.top), what);
+      assert.ok(change.top >= paper.bottom, what);
+      await page.close();
     }
   });
 
   test("the longest sheet fits on one page, and one that needs a second says so before it is printed", async (t) => {
     // Six things somebody can do already: every one of them has more to say about it.
-    const page = await openPage(t, world.sites, { kept: visitWith(KNEE, { start: -1, taps: HER }), place: SHEET });
+    const page = await openPage(t, world.sites, { kept: visitWith(KNEE, { start: -1, taps: HER, asked: KNEE }), place: SHEET });
     await whole(page, 6);
-    const warning = page.getByText("This may need a second page. Leave something out to get it back on one.");
+    const warning = page.locator("#sheet").getByText("This may need a second page. Leave something out to get it back on one.");
     for (const format of ["A4", "Letter"]) assert.equal(pagesOf(await page.pdf({ format })), 1, format);
     assert.equal(await warning.count(), 0);
 
@@ -138,7 +155,7 @@ export function sheet(world) {
   });
 
   test("a question is left out and put back on, and a reload remembers it", async (t) => {
-    const page = await openPage(t, world.sites, { kept: visitWith(["knee-kneel", "knee-night"]), place: SHEET });
+    const page = await openPage(t, world.sites, { kept: visitWith(["knee-kneel", "knee-night"], { asked: ["knee-kneel", "knee-night"] }), place: SHEET });
     await whole(page, 2);
     const before = await idsOn(page);
     // The first stands there once for both goals, and "risks" is the page's own.
@@ -181,7 +198,7 @@ export function sheet(world) {
   }
 
   test("on a computer the words of the sheet can be copied", async (t) => {
-    const page = await openPage(t, world.sites, { kept: visitWith(["knee-kneel", "knee-night"], { taps: HER }), place: SHEET, permissions: ["clipboard-read", "clipboard-write"] });
+    const page = await openPage(t, world.sites, { kept: visitWith(["knee-kneel", "knee-night"], { taps: HER, asked: ["knee-kneel", "knee-night"] }), place: SHEET, permissions: ["clipboard-read", "clipboard-write"] });
     await whole(page, 2);
     await page.getByRole("button", { name: "Copy the words" }).click();
     await page.getByText("The words are copied. Paste them where you want them.").waitFor();

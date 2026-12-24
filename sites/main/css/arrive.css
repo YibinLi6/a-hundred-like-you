@@ -2,26 +2,38 @@
    (data-gap, js/page/stage.js). On phones they stand between the headline and the question. */
 
 .arrive .first { --peek: 4.75rem; --poster: clamp(4.25rem, 17.5svh - 3.75rem, 6.125rem); grid-template: "kicker kicker" auto "title title" auto "lead maker" auto "stand stand" minmax(auto, 1fr) "yours yours" auto / minmax(0, 1fr) auto; column-gap: 1.5rem; align-items: start; min-height: calc(min(100svh, 64rem) - var(--head) - var(--peek) + var(--more, 0px)); padding-top: .125rem; } /* so much of the next section shows */
-.kicker { grid-area: kicker; margin-bottom: clamp(.25rem, 2.1svh - .6875rem, .5rem); }
+.kicker { grid-area: kicker; align-self: last baseline; margin-bottom: clamp(.25rem, 2.1svh - .6875rem, .5rem); }
 /* The longest line is 11.9 times as wide as its letters are high, or 8.4 times when the headline has
-   three lines. A little more room after the first word, and what hangs from one line passes the next. */
-.arrive h1 { --wide: 11.9; grid-area: title; font-size: min(var(--poster), calc((100vw - 2 * var(--side)) / var(--wide))); line-height: .97; white-space: nowrap; }
+   three lines. Once the page has turned into another language, js/page/language.js says how wide they are
+   (--two, --three). A little more room after the first word, and what hangs from one line passes the next. */
+.arrive h1 { --wide: var(--two, 11.9); grid-area: title; font-size: min(var(--poster), calc((100vw - 2 * var(--side)) / var(--wide))); line-height: .97; white-space: nowrap; }
 .arrive h1 > span { display: inline; margin-inline-end: .08em; }
+.arrive h1 > span:lang(zh) { margin-inline-end: 0; } /* a comma follows, with room of its own */
 .arrive .three { display: none; }
+/* Three lines of Chinese are so high that a phone would show neither the button nor when to call 999. So it always has two. */
+.arrive h1:lang(zh) { --wide: var(--two, 10); }
+.arrive h1:lang(zh) .three { display: none; }
+.arrive h1:lang(zh) .two { display: inline; }
 .arrive .lead { grid-area: lead; max-width: none; font-size: clamp(1.25rem, 1.875vw - .25rem, 1.4375rem); text-wrap: balance; margin-top: clamp(.5rem, 3.1svh - .8125rem, .9375rem); }
-.maker { grid-area: maker; align-self: last baseline; }
+/* Whose page this is stands beside the last line above the people, and when to call 999 beside the first. */
+.maker { display: contents; }
+.maker span { grid-area: maker; align-self: last baseline; }
+.maker span + span { grid-area: kicker; justify-self: end; }
 .maker a { padding-block: 1rem; white-space: nowrap; }
 /* The crowd goes on below the edge by a share of its place, so the front row is cut off. */
 .arrive .stand { --cut: .3; grid-area: stand; align-self: stretch; min-height: 0; margin-block: clamp(.75rem, 4.2svh - .75rem, 1.625rem) var(--more, 0px); }
 
 .arrive .ask { position: relative; grid-area: stand; justify-self: center; align-self: end; width: 30.5rem; padding: clamp(.75rem, 4.2svh - .75rem, 1.625rem) 0 1.125rem; }
 .arrive .ask label { display: block; padding: 0; text-wrap: balance; }
+/* Nothing was in the box. What to do stands right below it, and is as high as the line that it takes the place of. */
+#say-nothing, #say-long { margin-top: 0; padding: .25rem .9rem .35rem; background: var(--ink); color: var(--ground); }
 /* The box grows with the words, up to five lines. What stands above it keeps its place, and so do the
    hundred: only what comes below it moves down by so much (--more, js/page/arrive.js). */
 .arrive .ask textarea { --pad: .5rem; display: block; width: 100%; field-sizing: content; min-height: clamp(4.75rem, 16.7svh - 3.375rem, 6rem); max-height: calc(5lh + 2 * (var(--pad) + var(--line))); margin-top: .7rem; padding: var(--pad) .9rem; border: var(--line) solid var(--ink); background: #FFF; color: #1D1B2E; font: 400 1.3125rem/1.45 var(--text); resize: none; }
 .arrive .help { margin: .6rem 0 .8rem; font-size: var(--t-small); line-height: 1.35; }
 .arrive .joints { display: flex; flex-wrap: wrap; align-items: center; gap: .625rem; margin-top: .8rem; }
-.arrive .joints span { margin-inline-end: .25rem; font-size: var(--t-small); }
+.arrive .joints + .help { margin-block: .9rem 0; } /* when to call 999 or 111: above the button it would push that out of a phone's window */
+.arrive .joints span { margin-inline-end: .25rem; font-size: var(--t-small); white-space: nowrap; }
 .arrive .joints .btn { min-height: var(--touch); padding: .9rem 1.125rem 1rem; white-space: nowrap; }
 
 /* What somebody could say, in full: the button sends just these words. */
@@ -29,21 +41,29 @@
 .arrive .first .examples h2 { flex: none; font: 640 1.25rem/1.3 var(--display); letter-spacing: 0; }
 .arrive .examples [data-example] { flex: 0 1 18.75rem; min-height: var(--touch); padding: 0; font: 400 1.25rem/1.3 var(--text); text-align: start; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .25em; text-wrap: balance; }
 .arrive .examples h2 + [data-example] { flex-basis: 29.25rem; }
-.arrive [data-example]::before { content: "\201C"; }
-.arrive [data-example]::after { content: "\201D"; }
+.arrive [data-example]::before { content: open-quote; }
+.arrive [data-example]::after { content: close-quote; }
 @media (hover: hover) { .arrive .examples [data-example]:hover { text-decoration-thickness: 4px; } }
 
-/* For somebody who comes back: how to go on, at the lower edge wherever that is. */
+/* For somebody who comes back: how to go on, at the lower edge wherever that is. Where there is little room it
+   stands above everything else, or it would cover the question. */
+.arrive > .first { order: -1; }
 #again { position: sticky; bottom: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0 2rem; min-height: 4.5rem; padding: .25rem var(--side); }
 #again .words { font: 400 1.25rem/1.3 var(--text); text-underline-offset: .25em; }
 #again, #again button { scroll-margin-bottom: -1rem; } /* without the room that is kept for the guide's bar */
 
 /* Tapped while the page is still loading (js/early.js): it counts, and looks like that. */
-.arrive .held, #ai.held { background: var(--ink); color: var(--ground); box-shadow: .5rem 0 var(--ink), -.5rem 0 var(--ink); outline: .125rem solid transparent; outline-offset: 0; cursor: progress; }
+.arrive .held, .top .held { background: var(--ink); color: var(--ground); box-shadow: .5rem 0 var(--ink), -.5rem 0 var(--ink); outline: .125rem solid transparent; outline-offset: 0; cursor: progress; }
 .arrive .btn.held { box-shadow: 0 0 0 .375rem var(--ink); outline-color: var(--ground); }
 
-/* What goes wrong while the page is loading, or takes long, is said there too. So nothing slides. */
-#trouble { position: fixed; inset: auto 0 0; z-index: 3; margin: 0; }
+/* What goes wrong while the page is loading, or takes long, is said there too, above the guide's bar. So nothing slides. */
+#trouble { position: fixed; inset: auto 0 var(--bar, 0px); z-index: 3; margin: 0; }
+/* That line is for whoever did not get this file, and perhaps none of the others. */
+#bare { display: none; }
+/* If js/early.js itself never comes, no script can say that. So these words show themselves after a while. */
+:root:not([data-awake]) body::after { content: "The page could not load all of its parts. Please check your connection and load it again."; position: fixed; inset: auto 0 0; z-index: 3; padding: .875rem var(--side); background: var(--ink); color: var(--ground); font: 400 1.25rem/1.45 var(--text); visibility: hidden; animation: late 0s 15s forwards !important; }
+@keyframes late { to { visibility: visible; } }
+@media (scripting: none) { body::after { content: none !important; } }
 /* And without any scripts, why nothing happens. */
 @media (scripting: none) { noscript { display: block; position: sticky; bottom: 0; z-index: 3; } #ai { display: none; } }
 
@@ -53,12 +73,15 @@
 }
 /* Phones, and tablets held upright: one column. */
 @media (max-width: 40rem), (max-width: 62rem) and (max-aspect-ratio: 5/4) {
-  .arrive .first { grid-template: "kicker" auto "title" auto "maker" auto "stand" minmax(clamp(5.5rem, 16svh, 14rem), 1fr) "ask" auto "yours" auto "lead" auto / minmax(0, 1fr); padding-bottom: 1.5rem; }
+  .arrive .first { grid-template: "kicker" auto "title" auto "maker" auto "stand" minmax(clamp(5.5rem, var(--band, 16svh), 14rem), 1fr) "ask" auto "yours" auto "lead" auto / minmax(0, 1fr); padding-bottom: 1.5rem; }
   .kicker { margin-bottom: .3rem; font-size: clamp(1.3125rem, 4vw, 1.75rem); }
-  .arrive h1 { --wide: 8.4; --poster: 14svh; line-height: .92; }
+  .arrive h1 { --wide: var(--three, 8.4); --poster: 14svh; line-height: .92; }
   .arrive .three { display: inline; }
   .arrive .two { display: none; }
-  .maker { margin-top: .4rem; }
+  /* Another language says more, and at the top who translated it. With as many people as here the button would be out of sight. */
+  :root:not(:lang(en)) .arrive .first { --band: 12svh; }
+  .maker { display: block; grid-area: maker; margin-top: .4rem; }
+  .maker span { display: inline-block; }
   .arrive .stand { --cut: .25; margin-block: .75rem 0; }
   .arrive .ask { grid-area: ask; justify-self: stretch; width: auto; padding: 1.1rem 0 0; }
   .arrive .ask label { font-size: var(--t-label); }
@@ -71,7 +94,8 @@
 }
 /* Wherever there is little room: one line for whoever comes back, or the question would hardly be in sight. */
 @media (max-width: 40rem), (max-width: 62rem) and (max-aspect-ratio: 5/4), (max-height: 30rem) {
-  #again { justify-content: flex-start; gap: 0 1.75rem; min-height: 0; padding-block: 0; }
+  .arrive > .first { order: 0; }
+  #again { position: static; justify-content: flex-start; gap: 0 1.75rem; min-height: 0; margin-bottom: .75rem; padding-block: 0; }
   #again > p { padding-top: .75rem; }
   #again > p:not([id]) { display: none; }
   #again .do { margin-block: .5rem; }
@@ -84,19 +108,37 @@
    in sight, and so is the beginning of the next part. */
 @media (min-width: 64rem) and (min-height: 39.01rem) and (max-height: 47.4rem), (min-width: 64rem) and (max-width: 84rem) and (min-height: 39.01rem) and (max-height: 50rem) {
   .arrive .first { --poster: clamp(3.875rem, 17.5svh - 3.75rem, 6.125rem); }
-  .arrive .ask { display: grid; grid-template-columns: max-content 1fr; align-items: center; width: 39rem; padding-bottom: .75rem; }
-  .arrive .ask > :not(.btn, .joints) { grid-column: 1 / -1; }
+  .arrive .ask { display: grid; grid-template-columns: max-content 1fr; align-items: center; column-gap: 1.25rem; width: max-content; min-width: 39rem; padding-bottom: .75rem; }
+  .arrive .ask > :not(.btn, .joints) { grid-column: 1 / -1; width: 0; min-width: 100%; } /* only the buttons say how wide it is */
   .arrive .ask textarea { --pad: .35rem; min-height: 4.5rem; line-height: 1.3; }
   .arrive .ask .btn { min-height: var(--touch); padding-block: .95rem 1rem; }
   .arrive .joints { flex-wrap: nowrap; justify-self: end; margin-top: 0; }
+}
+/* Another language says more, and at the top who translated it. All buttons stand in one row there, however high the
+   window is, or they would be out of sight. When to call 999 and 111 is said once: in the line at the top, which has the
+   room, and at the box once that line has gone. On a phone it always stands at the box. */
+#turned > span { display: none; }
+@media (min-width: 64rem) {
+  #turned > span { display: inline; }
+  #turned:not([hidden]) ~ main #say-urgent, :root:not(:lang(en)) .maker span + span { display: none; }
+}
+@media (min-width: 64rem) and (min-height: 39.01rem) {
+  :root:not(:lang(en)) .arrive .ask { display: grid; grid-template-columns: max-content 1fr; align-items: center; column-gap: 1.25rem; width: max-content; min-width: 39rem; }
+  :root:not(:lang(en)) .arrive .ask > :not(.btn, .joints) { grid-column: 1 / -1; width: 0; min-width: 100%; }
+  :root:not(:lang(en)) .arrive .joints { flex-wrap: nowrap; justify-self: end; margin-top: 0; }
+}
+@media (min-width: 40.01rem) and (max-height: 50rem) {
+  #turned { padding-block: .4375rem; }
+  :root:not(:lang(en)) #again { position: static; } /* no room for it at the edge without covering a button */
 }
 /* Even less height: the question stands beside the headline, and shows three lines from the beginning.
    Whatever it needs more goes into the row of the last words beside it, so that the headline stays. */
 @media (min-width: 40.01rem) and (max-height: 39rem) and (min-aspect-ratio: 5/4) {
   .arrive .first { --ask: clamp(20.5rem, 36vw, 27.5rem); --peek: 2rem; grid-template: "kicker ask" minmax(min-content, 0) "title ask" minmax(min-content, 0) "lead ask" minmax(min-content, 0) "maker ask" auto "stand stand" minmax(6.5rem, 1fr) "yours yours" auto / minmax(0, 1fr) var(--ask); column-gap: 2.5rem; padding-top: 0; }
   .arrive .stand { margin-bottom: 0; }
-  .maker { align-self: start; }
-  .arrive h1 { --wide: 8.4; font-size: min(10.7svh, calc((100vw - 2 * var(--side) - 2.5rem - var(--ask)) / var(--wide))); line-height: .92; }
+  .maker { display: block; grid-area: maker; }
+  .maker span { display: inline-block; }
+  .arrive h1 { --wide: var(--three, 8.4); font-size: min(10.7svh, calc((100vw - 2 * var(--side) - 2.5rem - var(--ask)) / var(--wide))); line-height: .92; }
   .arrive .three { display: inline; }
   .arrive .two { display: none; }
   .arrive .ask { grid-area: ask; justify-self: stretch; align-self: start; width: auto; padding: 0; }
@@ -107,7 +149,7 @@
 }
 /* A phone on its side: people stand below the headline only, and the explanation comes later. */
 @media (min-width: 40.01rem) and (max-height: 30rem) {
-  .arrive .first { grid-template: "kicker ask" auto "title ask" auto "maker ask" auto "stand ask" minmax(6rem, 1fr) "yours yours" auto "lead lead" auto / minmax(0, 1fr) var(--ask); }
+  .arrive .first { grid-template: "kicker ask" auto "title ask" auto "maker ask" auto "stand ask" minmax(calc(6rem + var(--more, 0px)), 1fr) "yours yours" auto "lead lead" auto / minmax(0, 1fr) var(--ask); }
   .kicker { margin-bottom: .2rem; font-size: 1.3125rem; }
   .arrive h1 { font-size: min(14svh, calc((100vw - 2 * var(--side) - 2.5rem - var(--ask)) / var(--wide))); }
   .maker { margin-top: .2rem; }
@@ -123,4 +165,4 @@
 @media (max-width: 24rem) { .arrive .joints { gap: .5rem; } .arrive .joints .btn { padding-inline: 1rem; } }
 @media (max-width: 22rem) { #or { flex-basis: 100%; } }
 /* In high contrast Windows paints a plate behind all words. That of the headline would cover the line above it. */
-@media (forced-colors: active) { .kicker { position: relative; } }
+@media (forced-colors: active) { .kicker, .maker span { position: relative; } }

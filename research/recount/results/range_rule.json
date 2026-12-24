@@ -1,0 +1,578 @@
+{
+ "held for, of 100 visitors": {
+  "wider": {
+   "0": {
+    "chosen: 2023/24 told from 2022/23": 80.30351047635871,
+    "tried: 2024/25 told from both years before": 79.485076027783,
+    "two years on: 2024/25 told from 2022/23": 78.92622489205931
+   },
+   "0.5": {
+    "chosen: 2023/24 told from 2022/23": 90.53542947096076,
+    "tried: 2024/25 told from both years before": 85.29566360052563,
+    "two years on: 2024/25 told from 2022/23": 86.05218697202929
+   },
+   "1": {
+    "chosen: 2023/24 told from 2022/23": 94.41113668362073,
+    "tried: 2024/25 told from both years before": 93.12314623615543,
+    "two years on: 2024/25 told from 2022/23": 90.66322507978224
+   },
+   "1.5": {
+    "chosen: 2023/24 told from 2022/23": 97.01165309822788,
+    "tried: 2024/25 told from both years before": 95.8928102121269,
+    "two years on: 2024/25 told from 2022/23": 95.2365308804205
+   },
+   "2": {
+    "chosen: 2023/24 told from 2022/23": 98.44789875364322,
+    "tried: 2024/25 told from both years before": 97.46911957950066,
+    "two years on: 2024/25 told from 2022/23": 96.62173831424818
+   },
+   "2.5": {
+    "chosen: 2023/24 told from 2022/23": 98.49569567905404,
+    "tried: 2024/25 told from both years before": 98.57274263187536,
+    "two years on: 2024/25 told from 2022/23": 98.09536324385208
+   }
+  },
+  "variance": {
+   "0": {
+    "chosen: 2023/24 told from 2022/23": 80.30351047635871,
+    "tried: 2024/25 told from both years before": 79.485076027783,
+    "two years on: 2024/25 told from 2022/23": 78.92622489205931
+   },
+   "0.8": {
+    "chosen: 2023/24 told from 2022/23": 91.05963705508596,
+    "tried: 2024/25 told from both years before": 90.29266003379013,
+    "two years on: 2024/25 told from 2022/23": 86.65402665665478
+   },
+   "1": {
+    "chosen: 2023/24 told from 2022/23": 93.30635231529347,
+    "tried: 2024/25 told from both years before": 92.79838558287967,
+    "two years on: 2024/25 told from 2022/23": 89.50610099493149
+   },
+   "1.1": {
+    "chosen: 2023/24 told from 2022/23": 93.92953070692693,
+    "tried: 2024/25 told from both years before": 93.5365121081284,
+    "two years on: 2024/25 told from 2022/23": 90.90613853951568
+   },
+   "1.2": {
+    "chosen: 2023/24 told from 2022/23": 95.37590723240216,
+    "tried: 2024/25 told from both years before": 94.04054815092923,
+    "two years on: 2024/25 told from 2022/23": 92.8485076027783
+   },
+   "1.3": {
+    "chosen: 2023/24 told from 2022/23": 95.64372587424214,
+    "tried: 2024/25 told from both years before": 95.60221513046743,
+    "two years on: 2024/25 told from 2022/23": 93.81452975408297
+   },
+   "1.5": {
+    "chosen: 2023/24 told from 2022/23": 96.84150643440131,
+    "tried: 2024/25 told from both years before": 96.69720292847757,
+    "two years on: 2024/25 told from 2022/23": 95.94274450910456
+   },
+   "2": {
+    "chosen: 2023/24 told from 2022/23": 98.2811290465033,
+    "tried: 2024/25 told from both years before": 98.27989487516426,
+    "two years on: 2024/25 told from 2022/23": 97.371315937676
+   }
+  }
+ },
+ "chosen on the first pair": {
+  "wider": 1.5,
+  "variance": 1.2
+ },
+ "now, and with the rule": {
+  "chosen: 2023/24 told from 2022/23": {
+   "all goals": {
+    "visitors": 384962,
+    "now": 80.30351047635871,
+    "rule": 97.01165309822788
+   },
+   "knee": {
+    "visitors": 212794,
+    "now": 72.22384089776968,
+    "rule": 95.3729898399391
+   },
+   "hip": {
+    "visitors": 172168,
+    "now": 90.28971702058455,
+    "rule": 99.0369871288509
+   },
+   "100 to 299 people": {
+    "visitors": 14141,
+    "now": 88.9187469061594,
+    "rule": 95.91259458312707
+   },
+   "300 to 999 people": {
+    "visitors": 82633,
+    "now": 86.37953360037758,
+    "rule": 97.91729696368279
+   },
+   "1,000 to 2,999 people": {
+    "visitors": 238656,
+    "now": 82.18858943416465,
+    "rule": 96.25108943416465
+   },
+   "3,000 people or more": {
+    "visitors": 49532,
+    "now": 58.62472744892191,
+    "rule": 99.47912460631511
+   },
+   "much better": {
+    "visitors": 26101,
+    "now": 90.95053829355197,
+    "rule": 92.29914562660434
+   },
+   "pleased with the result": {
+    "visitors": 32041,
+    "now": 92.84354420898224,
+    "rule": 100.0
+   },
+   "problems": {
+    "visitors": 166977,
+    "now": 91.3604867736275,
+    "rule": 100.0
+   },
+   "knee-kneel": {
+    "visitors": 17774,
+    "now": 71.8352649938112,
+    "rule": 100.0
+   },
+   "knee-pain": {
+    "visitors": 17742,
+    "now": 61.01341449667456,
+    "rule": 75.2677262991771
+   }
+  },
+  "tried: 2024/25 told from both years before": {
+   "all goals": {
+    "visitors": 532700,
+    "now": 79.485076027783,
+    "rule": 95.8928102121269
+   },
+   "knee": {
+    "visitors": 290565,
+    "now": 75.50978266480823,
+    "rule": 94.28148607024247
+   },
+   "hip": {
+    "visitors": 242135,
+    "now": 84.25547731637309,
+    "rule": 97.82641914634398
+   },
+   "100 to 299 people": {
+    "visitors": 7437,
+    "now": 82.25090762404196,
+    "rule": 90.02285867957511
+   },
+   "300 to 999 people": {
+    "visitors": 47954,
+    "now": 81.04850481711641,
+    "rule": 93.6981273720649
+   },
+   "1,000 to 2,999 people": {
+    "visitors": 227989,
+    "now": 83.21147072885095,
+    "rule": 96.09235533293273
+   },
+   "3,000 people or more": {
+    "visitors": 249320,
+    "now": 75.69428846462377,
+    "rule": 96.30755655382642
+   },
+   "much better": {
+    "visitors": 35921,
+    "now": 69.48859998329668,
+    "rule": 93.74182233234042
+   },
+   "pleased with the result": {
+    "visitors": 45020,
+    "now": 99.68680586406042,
+    "rule": 100.0
+   },
+   "problems": {
+    "visitors": 228947,
+    "now": 88.49078607712703,
+    "rule": 100.0
+   },
+   "knee-kneel": {
+    "visitors": 24352,
+    "now": 30.059132720105126,
+    "rule": 71.06192509855454
+   },
+   "knee-pain": {
+    "visitors": 24363,
+    "now": 58.633994171489555,
+    "rule": 73.0534006485244
+   }
+  },
+  "two years on: 2024/25 told from 2022/23": {
+   "all goals": {
+    "visitors": 532700,
+    "now": 78.92622489205931,
+    "rule": 95.2365308804205
+   },
+   "knee": {
+    "visitors": 290565,
+    "now": 71.91299709187274,
+    "rule": 93.64548379880577
+   },
+   "hip": {
+    "visitors": 242135,
+    "now": 87.34218514465071,
+    "rule": 97.14580709108556
+   },
+   "100 to 299 people": {
+    "visitors": 20039,
+    "now": 81.96516792255103,
+    "rule": 94.6105095064624
+   },
+   "300 to 999 people": {
+    "visitors": 115952,
+    "now": 85.17058782944666,
+    "rule": 94.56326755898992
+   },
+   "1,000 to 2,999 people": {
+    "visitors": 331704,
+    "now": 78.1663772520078,
+    "rule": 95.78479608325495
+   },
+   "3,000 people or more": {
+    "visitors": 65005,
+    "now": 70.72840550726868,
+    "rule": 93.8327820936851
+   },
+   "much better": {
+    "visitors": 35921,
+    "now": 61.91085994265193,
+    "rule": 93.74182233234042
+   },
+   "pleased with the result": {
+    "visitors": 45020,
+    "now": 99.68680586406042,
+    "rule": 100.0
+   },
+   "problems": {
+    "visitors": 228947,
+    "now": 88.49078607712703,
+    "rule": 100.0
+   },
+   "knee-kneel": {
+    "visitors": 24352,
+    "now": 28.387812089356114,
+    "rule": 79.3076544021025
+   },
+   "knee-pain": {
+    "visitors": 24363,
+    "now": 39.16594836432295,
+    "rule": 52.3991298280179
+   }
+  }
+ },
+ "with the rule it held for, of 100 visitors, when the goals are drawn again": {
+  "chosen: 2023/24 told from 2022/23": [
+   94.30059799053261,
+   99.05936562809967
+  ],
+  "tried: 2024/25 told from both years before": [
+   92.15335274499537,
+   98.66074034881078
+  ],
+  "two years on: 2024/25 told from 2022/23": [
+   90.04954708338758,
+   98.70501393400271
+  ]
+ },
+ "moved beyond chance, points": {
+  "chosen: 2023/24 told from 2022/23": {
+   "the figure": 1.170003701543118,
+   "the figure, up or down": -1.0420724904536407,
+   "its distance from everyone": 0.44175705099683965
+  },
+  "tried: 2024/25 told from both years before": {
+   "the figure": 1.0942942733992582,
+   "the figure, up or down": -0.5975522388607666,
+   "its distance from everyone": 0.7857289637792605
+  },
+  "two years on: 2024/25 told from 2022/23": {
+   "the figure": 1.4664634459632584,
+   "the figure, up or down": -1.124905387484578,
+   "its distance from everyone": 0.7446141341653006
+  }
+ },
+ "what the page would print": {
+  "the example, 1,258 of 10,068": {
+   "now": [
+    11,
+    14
+   ],
+   "rule": [
+    10,
+    15
+   ]
+  },
+  "everyone and kneeling, 19,150 of 64,676": {
+   "now": [
+    29,
+    30
+   ],
+   "rule": [
+    27,
+    32
+   ]
+  },
+  "50 of 100": {
+   "now": [
+    40,
+    60
+   ],
+   "rule": [
+    38,
+    62
+   ]
+  },
+  "12 of 100": {
+   "now": [
+    6,
+    20
+   ],
+   "rule": [
+    5,
+    22
+   ]
+  },
+  "2 of 100": {
+   "now": [
+    0,
+    8
+   ],
+   "rule": [
+    0,
+    9
+   ]
+  },
+  "0 of 100": {
+   "now": [
+    0,
+    4
+   ],
+   "rule": [
+    0,
+    6
+   ]
+  },
+  "98 of 100": {
+   "now": [
+    92,
+    100
+   ],
+   "rule": [
+    91,
+    100
+   ]
+  },
+  "100 of 100": {
+   "now": [
+    96,
+    100
+   ],
+   "rule": [
+    94,
+    100
+   ]
+  },
+  "150 of 300": {
+   "now": [
+    44,
+    56
+   ],
+   "rule": [
+    42,
+    58
+   ]
+  },
+  "500 of 1,000": {
+   "now": [
+    46,
+    54
+   ],
+   "rule": [
+    45,
+    55
+   ]
+  },
+  "1500 of 3,000": {
+   "now": [
+    48,
+    52
+   ],
+   "rule": [
+    46,
+    54
+   ]
+  }
+ },
+ "figures of today: how often the true chance is inside, of 100 visitors": {
+  "now, if figures move by 1.1": 77.35700491839067,
+  "rule, if figures move by 1.1": 98.4186151433414,
+  "now, if figures move by 1.5": 66.36150623274311,
+  "rule, if figures move by 1.5": 94.15531541208499
+ },
+ "like you and everyone": {
+  "chosen: 2023/24 told from 2022/23": {
+   "outside the range: of 100 visitors": 70.65765882811486,
+   "of these on the same side then, of 100": 100.0,
+   "outside by one point only, on the same side then, of 100": 100.0,
+   "by how many points they were apart, then on the same side, of 100": {
+    "1": 65.94565532073287,
+    "2": 83.49534224382342,
+    "3": 95.5416649418388,
+    "4": 90.58978970161853,
+    "5": 100.0,
+    "6": 100.0,
+    "7": 100.0
+   },
+   "said now to be much the same, of 100 visitors": 16.9349097050799,
+   "of these with a widened range of 10 points at most": 95.72068616319392,
+   "these were more than 5 apart then, of 100": 0.9986374929870963,
+   "the others were more than 5 apart then, of 100": 6.059519541054141
+  },
+  "tried: 2024/25 told from both years before": {
+   "outside the range: of 100 visitors": 73.172806447615,
+   "of these on the same side then, of 100": 99.99435424060687,
+   "outside by one point only, on the same side then, of 100": 100.0,
+   "by how many points they were apart, then on the same side, of 100": {
+    "1": 85.64578131811517,
+    "2": 84.17658532701724,
+    "3": 89.24993373972966,
+    "4": 98.56990511607557,
+    "5": 99.9062408438324,
+    "6": 100.0,
+    "7": 99.82198386587949
+   },
+   "said now to be much the same, of 100 visitors": 18.79471511892109,
+   "of these with a widened range of 10 points at most": 98.96192388773991,
+   "these were more than 5 apart then, of 100": 1.3831398283695104,
+   "the others were more than 5 apart then, of 100": 40.23099133782483
+  },
+  "two years on: 2024/25 told from 2022/23": {
+   "outside the range: of 100 visitors": 70.67926045016077,
+   "of these on the same side then, of 100": 100.0,
+   "outside by one point only, on the same side then, of 100": 100.0,
+   "by how many points they were apart, then on the same side, of 100": {
+    "1": 76.80744231894772,
+    "2": 82.72865142323845,
+    "3": 93.35200292219652,
+    "4": 96.63340336134453,
+    "5": 100.0,
+    "6": 99.9683343888537,
+    "7": 99.44954128440368
+   },
+   "said now to be much the same, of 100 visitors": 16.848912161553027,
+   "of these with a widened range of 10 points at most": 95.54894157776812,
+   "these were more than 5 apart then, of 100": 1.628634093984787,
+   "the others were more than 5 apart then, of 100": 17.981467568244426
+  }
+ },
+ "how far apart they have to be": {
+  "100": {
+   "10 of 100": [
+    7,
+    10
+   ],
+   "50 of 100": [
+    13,
+    13
+   ],
+   "90 of 100": [
+    10,
+    7
+   ]
+  },
+  "300": {
+   "10 of 100": [
+    6,
+    7
+   ],
+   "50 of 100": [
+    9,
+    9
+   ],
+   "90 of 100": [
+    7,
+    6
+   ]
+  },
+  "1,000": {
+   "10 of 100": [
+    5,
+    5
+   ],
+   "50 of 100": [
+    6,
+    6
+   ],
+   "90 of 100": [
+    5,
+    5
+   ]
+  },
+  "3,000": {
+   "10 of 100": [
+    4,
+    4
+   ],
+   "50 of 100": [
+    5,
+    5
+   ],
+   "90 of 100": [
+    4,
+    4
+   ]
+  },
+  "10,000": {
+   "10 of 100": [
+    4,
+    4
+   ],
+   "50 of 100": [
+    4,
+    4
+   ],
+   "90 of 100": [
+    4,
+    4
+   ]
+  },
+  "30,000": {
+   "10 of 100": [
+    3,
+    3
+   ],
+   "50 of 100": [
+    4,
+    4
+   ],
+   "90 of 100": [
+    3,
+    3
+   ]
+  }
+ },
+ "everyone, year by year, of 100": {
+  "knee-kneel": [
+   30.80709534368071,
+   29.711938786992235,
+   28.432982917214193
+  ],
+  "knee-pain": [
+   61.30188512257722,
+   59.15342126028633,
+   58.01830644830275
+  ],
+  "knee-night": [
+   63.586812018080295,
+   62.28144150222072,
+   61.51226716993518
+  ]
+ }
+}

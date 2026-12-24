@@ -6,14 +6,17 @@ import { Count } from "../../count/count.js";
 import { sayFigure, sayRegion } from "../../count/say.js";
 import { drawPerson, SvgPen } from "../../crowd/draw.js";
 import { sha256, toTableFile } from "../../kit/lib/bytes.js";
+import { PlainError } from "../../kit/lib/plain-error.js";
 import { el, fill, number } from "../../ui/dom.js";
 import { Cells } from "./cells.js";
 import { GOAL, VISITOR } from "./example.js";
+import { watch } from "./frames.js";
 import { Grid } from "./grid.js";
+import { fails, relabel, wait, works } from "./press.js";
 import { Published, SITE } from "./published.js";
 import { FULL } from "./scale.js";
 import { isNarrow, squares, unitNow } from "./squares.js";
-import { capital, theRegion } from "./words.js";
+import { capital, sayNobody, sayOthers, sayRegions, theRegion } from "./words.js";
 
 /** The first desk shown. Any of the others can be chosen. */
 const FIRST_REGION = "london";
@@ -21,7 +24,6 @@ const COLOURS = { ground: "#8F1D22", ink: "#FFF6E0", accent: "#F9C22E", quiet: "
 /** All that stands on a large screen besides the squares, in pixels at the normal text size. */
 const AROUND = 610;
 const FIGURE = { width: 96, height: 150, size: 128 };
-const IN_WORDS = ["none", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
 
 export class Change {
   #parts;
@@ -29,11 +31,16 @@ export class Change {
   #cells;
   #published;
   #files = new Map();
+  /** Every desk by its code: { name, region }. */
+  #desks;
   /** The latest count of the files as they are published. */
   #before;
   /** The desk on show, with its region, and the cell that was changed, or null. */
   #desk;
   #changed = null;
+  /** The name of the desk whose table is on its way, or null. And what to say if it could not be had. */
+  #coming = null;
+  #sorry = "";
   #turn = 0;
   /** The size the squares have now, so that they are only made again when it is another. */
   #size;
@@ -50,8 +57,8 @@ export class Change {
     ]);
     this.#grid = new Grid(this.#parts.grid, { show: (_, words) => fill(this.#parts.number, words), hide: () => fill(this.#parts.number, this.#sayNumber()) }, (cell) => this.#press(cell));
     this.#parts.change.addEventListener("click", () => this.#press(this.#changed ?? this.#any()));
-    this.#parts.desk.addEventListener("change", () => this.#choose(this.#parts.desk.value).then((isLast) => isLast && this.#speak()));
-    new ResizeObserver(() => this.#fit()).observe(this.#parts.squares);
+    this.#parts.desk.addEventListener("change", async () => { if (await this.#choose(this.#parts.desk.value)) this.#speak(); });
+    watch(this.#parts.squares, () => this.#fit());
     addEventListener("resize", () => this.#fit()); // the squares also depend on the window's height
   }
 
@@ -59,13 +66,18 @@ export class Change {
     this.#published = await Published.open({ fetch: this.#fetch });
     const first = await Count.open({ base: SITE.href, fetch: this.#fetch });
     const desks = await first.desks();
+    this.#before = await this.#recount(first);
+    const isIn = new Map(this.#before.regions.map(({ id, ok }) => [id, ok]));
+    const usable = desks.filter(({ region }) => isIn.get(region));
+    if (usable.length === 0) throw new PlainError(sayNobody(this.#before.regions));
+
+    // Only now is there something to choose from. Whoever chose earlier would choose before anything is here.
+    this.#desks = new Map(desks.map((desk) => [desk.code, desk]));
     fill(this.#parts.desk, this.#published.regions.map(({ id, name }) => el("optgroup", { label: name },
       desks.filter(({ region }) => region === id).map(({ code, name: desk }) => el("option", { value: code }, desk)))));
-    this.#before = await this.#recount(first);
-    this.regionOf = new Map(desks.map(({ code, region }) => [code, region]));
     this.#figures();
-    await this.#choose(desks.find(({ region }) => region === FIRST_REGION).code);
-    this.#parts.change.disabled = false;
+    await this.#choose((usable.find(({ region }) => region === FIRST_REGION) ?? usable[0]).code);
+    if (this.#sorry) this.#speak();
   }
 
   /**
@@ -96,19 +108,59 @@ export class Change {
 
   // --- What can be done -------------------------------------------------------------------------
 
+  /**
+   * Shows another desk. On a slow line its table takes a while, and until it is here no other one stands under its
+   * name. Whoever chooses again meanwhile gets the last one. If a table can't be had, the one before comes back.
+   *
+   * :return: false if the visitor has gone on meanwhile
+   */
   async #choose(code) {
-    this.#parts.desk.value = code;
-    const region = this.#published.regions.find(({ id }) => id === this.regionOf.get(code));
+    const { desk, change, status, number: line } = this.#parts;
+    const turn = (this.#turn += 1);
+    const { name, region: regionId } = this.#desks.get(code);
+    const region = this.#published.regions.find(({ id }) => id === regionId);
+    desk.value = code;
     this.#changed = null;
-    const desks = await this.#published.tables(region.id, GOAL);
-    const place = desks.findIndex((desk) => desk.code === code);
-    this.#desk = { ...desks[place], region, place, of: desks.length, bundle: `${region.origin}/bundles/${GOAL}.bin` };
+    this.#sorry = "";
+    this.#expect(name);
+    wait(change);
+
+    const tables = await this.#published.tables(region.id, GOAL).catch(() => null);
+    if (turn !== this.#turn) return false;
+    if (tables) {
+      const place = tables.findIndex((table) => table.code === code);
+      this.#desk = { ...tables[place], region, place, of: tables.length, bundle: `${region.origin}/bundles/${GOAL}.bin` };
+    } else {
+      const before = this.#desk ? `, so this is still the one of ${this.#desk.name}` : "";
+      this.#sorry = `The table of ${name} can't be loaded right now${before}. Choose another hospital, or try again in a minute.`;
+      fails(change); // a press meanwhile was meant for this one
+    }
+    desk.value = this.#desk?.code ?? "";
+    if (!this.#desk) { // the page has just opened, and there is none before this one
+      status.textContent = this.#sorry;
+      fill(line);
+      return true;
+    }
+    this.#coming = null;
+    this.#parts.squares.classList.remove("coming");
     if (!this.#size) this.#fit();
+    works(change);
     return this.#show();
+  }
+
+  /** While a table is on its way, nothing of the one before may stand there. */
+  #expect(name) {
+    const { squares, number: line } = this.#parts;
+    this.#coming = name;
+    squares.classList.add("coming");
+    this.#tellCount(this.#before);
+    fill(line, this.#sayNumber());
+    this.#showPrints();
   }
 
   /** Changes a square, or puts it back if it is the changed one. */
   async #press(cell) {
+    this.#sorry = "";
     this.#changed = this.#changed === cell ? null : cell;
     if (await this.#show()) this.#speak();
   }
@@ -153,6 +205,7 @@ export class Change {
 
   /** What the line under the table says while no square is pointed at. */
   #sayNumber() {
+    if (this.#coming !== null) return `The table of ${this.#coming} is on its way.`;
     if (this.#changed === null) return `Nothing is changed. ${this.#sayMissing() || "All nine regions are in."}`;
     return `One square said ${number(this.#desk.table[this.#changed])}. Now it says ${number(this.#table[this.#changed])}.`;
   }
@@ -165,42 +218,56 @@ export class Change {
   /** Counts again and shows what came out. False if the visitor has gone on meanwhile. */
   async #show() {
     const turn = (this.#turn += 1);
-    const { status, change, now, published, found } = this.#parts;
+    const { change } = this.#parts;
     const desk = this.#desk;
     this.#draw();
-    change.textContent = this.#changed === null ? "Change one for me" : "Put it back";
+    relabel(change, this.#changed === null ? "Change one for me" : "Put it back");
     const result = await this.#recount();
     const [was, is] = await Promise.all([sha256(toTableFile(desk.table)), sha256(toTableFile(this.#table))]);
     if (turn !== this.#turn) return false;
 
+    if (this.#changed === null) this.#before = result;
+    this.#tellCount(result);
+    this.#showPrints(was, is);
+    this.#tell(this.#table); // which regions are in may have changed as well
+    return true;
+  }
+
+  /** The two fingerprints. As long as there are none, there is no line for them either. */
+  #showPrints(was = "", is = "") {
+    for (const [node, print] of [[this.#parts.published, was], [this.#parts.found, is]]) {
+      node.textContent = print;
+      node.closest("div").hidden = print === "";
+    }
+  }
+
+  /** What a count came to, next to the one of the files as they are published, and who is in it. */
+  #tellCount(result) {
+    const { status, before, now, nine } = this.#parts;
     const out = result.regions.filter(({ ok }) => !ok);
     if (this.#changed === null) {
-      this.#before = result;
-      status.textContent = "What if a desk is wrong, or missing? Press the button, and one person more is added to one square of this desk's table. Or press a square yourself.";
+      status.textContent = this.#sorry || "What if a desk is wrong, or missing? Press the button, and one person more is added to one square of this desk's table. Or press a square yourself.";
     } else {
-      fill(status, out.map((region) => `${sayRegion(region)} `), `The other ${IN_WORDS[9 - out.length]} still count. A missing desk does the same.`);
+      fill(status, out.map((region) => `${sayRegion(region)} `), `${sayOthers(result.regions.length - out.length)} A missing desk does the same.`);
     }
-    fill(this.#parts.before, this.#sayCount(this.#before));
+    fill(before, this.#sayCount(this.#before));
     fill(now, this.#sayCount(result));
     now.parentElement.classList.toggle("idle", this.#changed === null);
-    published.textContent = was;
-    found.textContent = is;
-    for (const item of this.#parts.nine.children) {
+    for (const item of nine.children) {
       const isOut = out.some(({ id }) => id === item.dataset.region);
       item.classList.toggle("out", isOut);
       const stamp = item.querySelector("small");
       stamp.textContent = isOut ? "left out" : "in";
       stamp.className = isOut ? "stamp" : "ears";
     }
-    this.#tell(this.#table); // which regions are in may have changed as well
-    return true;
   }
 
   /** Says to a screen reader what came of something the visitor did. */
   #speak() {
     const { status, aloud } = this.#parts;
-    const allIn = `${capital(theRegion(this.#desk.region.name))} is in, with the other eight regions.`;
-    aloud.textContent = this.#changed === null ? `The number is as published. ${this.#sayMissing() || allIn}` : status.textContent;
+    const isAsPublished = this.#changed === null && !this.#sorry;
+    aloud.textContent = !isAsPublished ? status.textContent
+      : `The number is as published. ${this.#sayMissing() || `${capital(theRegion(this.#desk.region.name))} is in, with the other eight regions.`}`;
   }
 
   /** What the main page would tell our example visitor from these files. */
@@ -213,7 +280,9 @@ export class Change {
   }
 
   #sayCount({ regions, figure, people }) {
-    return [el("b", { class: "t-title" }, figure), el("span", {}, `from ${number(people)} people in ${IN_WORDS[regions.filter(({ ok }) => ok).length]} regions`)];
+    const left = regions.filter(({ ok }) => ok).length;
+    if (left === 0) return [el("b", { class: "t-title" }, "No answer"), el("span", {}, "without any region")];
+    return [el("b", { class: "t-title" }, figure), el("span", {}, `from ${number(people)} people in ${sayRegions(left)}`)];
   }
 
   /** One of our people for each region. Whoever is left out becomes a shadow. */

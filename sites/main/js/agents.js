@@ -1,8 +1,10 @@
 // The agents of the main page: shared/agents bound to one visit.
 
 import { Agents } from "../agents/agents.js";
+import { SEARCH } from "../agents/bridge.js";
 import { joined, speaksOfData } from "../agents/caption.js";
 import { callsForHelp } from "../agents/help.js";
+import { languageNamed } from "../agents/language.js";
 import { isAdvice, notHarmless } from "../agents/no-advice.js";
 import { referencesIn } from "../guard/references.js";
 import { visitActions } from "./actions.js";
@@ -12,8 +14,8 @@ import { Neighbours } from "./neighbours.js";
 import { Offers } from "./offers.js";
 import { showReply } from "./replies.js";
 import { requestForDesk } from "./requests.js";
-import { deskAskedFor, findsGoals, knownAnswer, latestWords, toolNeeded, toolsFor } from "./route.js";
-import { learn, named, sentencesIn, withTheTaps, worriesOf } from "./sentences.js";
+import { deskAskedFor, findsGoals, isForADesk, knownAnswer, latestWords, toolNeeded, toolsFor, toolsWanted } from "./route.js";
+import { learn, named, overallOf, sentencesIn, withTheTaps, worriesOf } from "./sentences.js";
 
 // Without an example to copy: a small model sends the example.
 const TOOL_NOTES = {
@@ -41,6 +43,8 @@ export class VisitAgents extends Agents {
   #isCalm = false; // the visitor has said that nothing urgent is happening
   #guessed = null; // the code of the hospital that only their words named so far
   #notMeant = new Set(); // hospitals they said they did not mean
+  #whichAi = ""; // the answer, when the last message asks which AI this is or who pays for it
+  unsaid = null; // what the page says once the joint is known
 
   /** base is the address of the page's folder, partners an open Partners. neighbours are the other teams' websites. */
   constructor({ visit, base = new URL("./", document.baseURI).href, partners = visit.partners, neighbours = new Neighbours(visit, { base }) }) {
@@ -52,12 +56,13 @@ export class VisitAgents extends Agents {
     };
     // An errand to a neighbour goes first, and then to one of our desks, if the rest of the message asks for it.
     const errandStep = (used) => neighbours.next(used) ?? deskAskedFor(visit, neighbours.rest, used);
-    // Their list comes with the first message, so only then the guide gets to know them.
+    // Their list comes with the first message, so only then the guide gets to know them. They get what code has
+    // found to ask them, and never what an AI would like to say.
     const introduce = () => {
       for (const [tool, note] of Object.entries(neighbours.tools).filter(([tool]) => !(tool in toolNotes))) {
         toolNotes[tool] = note;
         slots.guide.push(tool);
-        requests[tool] = (request) => neighbours.requestTo(tool) ?? request;
+        requests[tool] = () => neighbours.requestTo(tool);
       }
     };
     const ours = (tools) => tools.filter((tool) => !(tool in neighbours.tools));
@@ -79,7 +84,7 @@ export class VisitAgents extends Agents {
       toolNotes,
       offer: { guide: (tools, used) => (neighbours.isOn ? [errandStep(used)?.tool].filter(Boolean) : toolsFor(visit, ours(tools), { used, named: this.#named })) },
       insist: { guide: (used, said) => (neighbours.isOn ? errandStep(used) : toolNeeded(visit, { used, said, named: this.#named })) },
-      known: { guide: () => (neighbours.isOn ? neighbours.says : knownAnswer(visit, { named: this.#named, askedAt: this.#askedAt })) },
+      known: { guide: () => (neighbours.isOn ? neighbours.says : this.#known()) },
       instead: {
         guide: (said, { isStruck }) => {
           const { finder, text: visitorText } = visit;
@@ -96,7 +101,7 @@ export class VisitAgents extends Agents {
           ? { after: PATIENCE[this.mode], tool: "website_propose_goals", input: NOTHING_NEW, say: sentencesIn(visit.finder.language).slow } : null),
       },
       prepare: async (words) => {
-        await Promise.all([prepare(visit, words), learnLife(visit.finder, words)]);
+        await this.#learn(words);
         await neighbours.read(words);
         introduce();
         this.#offers.notice(words);
@@ -108,10 +113,12 @@ export class VisitAgents extends Agents {
         const site = neighbours.siteOf(host, hint) ?? named(partners?.siteOf(host, visit.hospital) ?? { kind: "partner", name: host }, visit.finder.language);
         return site.kind === "hospital" && site.code === this.#guessed ? { ...site, guessed: true } : site;
       },
+      bridgeOf: ({ kind, url }) => (kind in SEARCH ? { address: url, action: SEARCH[kind] } : null),
       onPartnerReply: async (reply) => {
-        if (reply.site?.kind === "hospital") this.#settleHospital(reply);
-        else if (reply.site && !reply.failed) this.#offers.settle(reply.site.kind, reply.request);
-        return neighbours.tell(reply, await showReply(visit, reply));
+        const answer = await showReply(visit, reply), { site, request, failed, declined } = reply;
+        if (site?.kind === "hospital") this.#settleHospital(reply);
+        else if (site && !failed) this.#offers.settle(site.kind, request, declined ? null : answer.shown ?? []);
+        return neighbours.tell(reply, answer);
       },
     });
     this.#visit = visit;
@@ -130,12 +137,27 @@ export class VisitAgents extends Agents {
   /**
    * What the guide would ask other sites, for a yes or a no: [{ id, quote, request, site }]. quote is what
    * the visitor wrote that it is about, or null when it is about one of their goals. request goes out as it
-   * is. Without an AI there are none.
+   * is. They only go to our own two desks, which answer without an AI, too.
    */
   get offers() {
+    return this.#withSites(this.#offers.open);
+  }
+
+  /** What a part of the page with a button of its own would ask one of the two desks about these goals. Like one of `offers`, or null. */
+  letterTo(desk, questionIds) {
+    const letter = this.#offers.letter(desk, questionIds);
+    return (letter && this.#withSites([letter])[0]) ?? null;
+  }
+
+  /** The cards that a desk has sent about a goal, by their references. Undefined as long as it hasn't answered. */
+  sentAbout(desk, questionId) {
+    return this.#offers.answer(desk, questionId);
+  }
+
+  #withSites(offers) {
     const { partners, finder } = this.#visit;
-    if (!partners || this.mode === "none") return [];
-    return this.#offers.open.flatMap(({ desk, ...offer }) => {
+    if (!partners) return [];
+    return offers.flatMap(({ desk, ...offer }) => {
       const site = partners.desk(desk);
       return site ? { ...offer, site: named(site, finder.language) } : [];
     });
@@ -146,8 +168,7 @@ export class VisitAgents extends Agents {
    * their ids. Returns what send() returns.
    */
   async ask(ids, options = {}) {
-    const isOffer = (id) => this.#offers.open.some((offer) => offer.id === id);
-    const theirs = ids.every(isOffer) ? [] : await this.#neighbours.agreed(ids);
+    const theirs = ids.every((id) => this.#offers.has(id)) ? [] : await this.#neighbours.agreed(ids);
     const taken = this.busy ? [] : this.#offers.take(ids);
     const ours = taken.map(({ desk, request }) => ({ tool: desk, host: this.#visit.partners.desk(desk).host, request }));
     const { unanswered, ...turn } = await this.askSites([...ours, ...theirs], options);
@@ -202,10 +223,26 @@ export class VisitAgents extends Agents {
     if (another || !declined) this.#guessed = null;
   }
 
+  /** The language the visitor wrote in last. Until they have written something it is the one that the page speaks (see Visit.speak). */
+  get language() {
+    return super.language ?? languageNamed(this.#visit.finder.language);
+  }
+
   // Small models answer in English unless the language has a name.
   #answerIn() {
     const { name, code } = this.language ?? {};
     return name && code !== "en" ? `The visitor writes in ${name}. Answer in ${name}.` : "";
+  }
+
+  // Fetches what code needs to understand these words, and to answer them if it can.
+  async #learn(words) {
+    const { finder } = this.#visit;
+    await Promise.all([prepare(this.#visit, words), learnLife(finder, words)]);
+    this.#whichAi = finder.asksAboutThePage(words) === "ai" ? await this.aboutTheAi(finder.language).catch(() => "") : "";
+  }
+
+  #known() {
+    return knownAnswer(this.#visit, { named: this.#named, askedAt: this.#askedAt, whichAi: this.#whichAi });
   }
 
   /** Takes what the visitor typed, with or without AI. Returns what Agents.send returns. */
@@ -218,15 +255,11 @@ export class VisitAgents extends Agents {
     this.#isCalm = options.goOn === true;
     const turn = await super.send(text, options);
     if (turn.urgent) visit.reword(turn.urgent.rest);
-    if (this.#neighbours.finish()) {
-      // The goals came on stage just now, after the answer. It has to stay in sight there.
-      if (turn.ok) options.onCaption?.(turn.parts, { final: true });
-      return turn;
-    }
+    if (this.#neighbours.finish()) return turn;
     if (visit.goals.length || things() > before || !turn.ok || turn.urgent || turn.byWords || turn.asked || callsForHelp(turn.text)) return turn;
     // The AI answered and put nothing on the page. If the words leave no doubt, the page does.
     if (!visit.matchWords().understood) return turn;
-    const say = sentencesIn(visit.finder.language), found = joined([say.byWords, say.keepRest]);
+    const { byWords, check } = sentencesIn(visit.finder.language), found = joined([byWords, this.#onceInSight(check)]);
     this.note(found);
     const parts = [{ type: "text", text: found }];
     options.onCaption?.(parts, { final: true });
@@ -244,15 +277,39 @@ export class VisitAgents extends Agents {
     return `${say.figureOf(this.#visit.questions.get(everyones.question), "everyone")} ${say.tooFew}`;
   }
 
-  /** Without an AI, or when it failed, key words still find goals, and the page knows a few answers. */
+  /**
+   * The second half of what is said about goals that key words found. Nobody sees them before the joint is
+   * known: the page asks for that first. So it says what to do with them when they come into sight (heard.js).
+   */
+  #onceInSight(words) {
+    const { joint, finder } = this.#visit;
+    this.unsaid = joint ? null : sentencesIn(finder.language).keepRest;
+    return joint ? words : "";
+  }
+
+  /**
+   * Without an AI, or when it failed, key words still find goals, and the page knows a few answers. A question for
+   * one of our two desks goes there, if the visitor says yes: code answers it.
+   */
   async withoutAi(words, code) {
     const visit = this.#visit, before = visit.goals.length;
-    await prepare(visit, words);
-    const { understood, say } = visit.matchWords(words), isSetUp = code !== "no-ai";
-    if (!understood) return knownAnswer(visit, { named: this.#named, askedAt: this.#askedAt }) ?? (isSetUp && before > 0 ? null : say);
-    const { byWords, keepRest, noAi, nothingNew, thereAlready } = sentencesIn(visit.finder.language);
-    if (visit.goals.length > before) return joined([isSetUp ? byWords : noAi, keepRest]);
-    return isSetUp ? nothingNew : joined([noAi, thereAlready]);
+    await this.#learn(words);
+    this.#offers.notice(words);
+    const asksADesk = isForADesk(visit); // before the words are goals
+    const desks = asksADesk && !this.#known() ? toolsWanted(visit).flatMap((tool) => (tool in SEARCH && visit.partners?.desk(tool)) || []) : [];
+    if (desks.length) return desks.map(({ host, kind }) => ({ host, request: requestForDesk(visit, kind) }));
+    const { understood, why, say } = visit.matchWords(words), isSetUp = code !== "no-ai";
+    const { byWords, check, keepRest, noAi, needsAi, askLater, setOneUp, nothingNew, thereAlready } = sentencesIn(visit.finder.language);
+    if (visit.goals.length > before) return joined([asksADesk ? needsAi : isSetUp ? byWords : noAi, this.#onceInSight(asksADesk ? keepRest : check)]);
+    const known = this.#known();
+    if (known) return known;
+    if (asksADesk || (why === "no-match" && visit.finder.asksSomething(words))) return joined([needsAi, isSetUp ? askLater : setOneUp]);
+    if (understood) return isSetUp ? nothingNew : joined([noAi, thereAlready]);
+    return isSetUp && before > 0 ? null : say;
+  }
+
+  inEnglish() {
+    return sentencesIn(this.#visit.finder.language).inEnglish;
   }
 }
 
@@ -260,8 +317,8 @@ export class VisitAgents extends Agents {
 async function prepare(visit, words) {
   const { finder, joint } = visit;
   await Promise.all([learn(finder.language), finder.learn(words)]);
-  if (finder.asksFor(words).includes("sheet")) await visit.gather();
   if (finder.asks("wrong", words)) await visit.countEveryone(worriesOf(joint));
+  if (["works", "worseOff"].some((kind) => finder.asks(kind, words))) await visit.countEveryone(overallOf(joint));
 }
 
 const cardsOf = (visit) => new Map([...visit.references().map((ref) => [ref, null]), ...visit.cards.map((card) => [card.ref, card])]);

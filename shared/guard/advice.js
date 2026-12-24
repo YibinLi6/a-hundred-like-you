@@ -12,7 +12,7 @@ import { referencesIn } from "./references.js";
 
 const YES_OR_NO = /^["'“]?(?:yes|no|yep|nope|definitely|absolutely|certainly|probably|sí|si|oui|non|ja|nein|sì|sim|não|tak|nie|da|nu|evet|hayır)(?![\p{L}\p{N}])|^["“]?(?:是|不|应该|應該)/iu;
 const SENTENCE = /(?<=[.!?…]["”’]?)\s+|(?<=[。！？])|\n+/u;
-const CLAUSE = /[,;:()、，；：–—]+/u;
+const CLAUSE = /[,;:()、，；：–—]+/u; // no dash needs a space here: most of this comes from a model
 const A_TIME = "9t9"; // stands for "6 weeks" while a sentence is read
 const TIME_IN_HAN = new RegExp(` ?${A_TIME} ?`, "g");
 
@@ -29,7 +29,8 @@ const FUTURE = {
 const inFull = (sentence) => sentence.replace(/(?<=\p{L})['’]ll(?!\p{L})/giu, " will").replace(/(?<=\b(?:you|they|we))['’]re(?!\p{L})/giu, " are").replace(/(?<=\b(?:she|he))['’]s(?!\p{L})/giu, " is");
 // "Detrás", "bras" and "vous préférez" only look like it, and "can" is told by what follows.
 const NO_FUTURE = "podr|poder|potr|pourr|(?:de|a)?tr|br|gr|embarr|extr|camer|desir|esper|prefer|consider|oper|liber|respir|tir|retir|vir|montr|entr|rentr|assur|mesur|cour";
-const POLITE = "(?:please|just|so|then|yes|no|well|ok|okay|and|but|definitely|simply|por favor|si|pues|entonces|s il vous plait|oui|non|alors|donc|bitte|ja|nein|dann|also|einfach|per favore|quindi|allora|sim|nao|entao|prosze|tak|nie|wiec|va rog|da|nu|atunci|lutfen|evet|hayir)";
+const POLITE = "(?:please|go|just|so|then|yes|no|well|ok|okay|and|but|definitely|simply|por favor|si|pues|entonces|s il vous plait|oui|non|alors|donc|bitte|ja|nein|dann|also|einfach|per favore|quindi|allora|sim|nao|entao|prosze|tak|nie|wiec|va rog|da|nu|atunci|lutfen|evet|hayir)";
+const NOT_NO = POLITE.replace(/\|(?:no|non|nao|nie|nu|nein|hayir)(?=\|)/g, ""); // "Não espere até amanhã" says not to
 const MAY_LEAVE_OUT_WHO = ["es", "it", "pt", "pl", "ro"];
 
 function rulesOf(code) {
@@ -55,15 +56,22 @@ function rulesOf(code) {
   };
   const oneWord = words.will?.includes("rfut") ? `${who}${small()}${notPage}(?!${line("will")}${end}|(?:${NO_FUTURE})fut${end})[a-z]+fut` : "(?!)";
   // "Please just do it." An order in Chinese has no space before it.
-  const order = (name) => new RegExp(gap ? `(?<=^|/ )(?:${POLITE} )*${line(name)}${end}` : line(name), "gu");
+  const order = (name, before = POLITE) => new RegExp(gap ? `(?<=^|/ )(?:${before} )*${line(name)}${end}` : line(name), "gu");
   return {
     order: order("order"),
     tip: order("tip"),
+    wait: order("wait", NOT_NO),
+    hurry: whole(line("hurry")),
     read: (sentence) => (FUTURE[code] ? sentence.replace(FUTURE[code], "fut") : code === "en" ? inFull(sentence) : sentence),
-    never: whole(line("should"), line("done"), saysThat("will"), oneWord),
+    never: whole(line("done"), saysThat("will"), oneWord),
+    better: whole(line("better")),
+    around: whole(line("around")),
+    should: whole(line("should"), ...(words.advise ? [patternOf("@advise …near @operate", words)] : [])),
     byThen: whole(saysThat("may"), line("mayDo")),
     card: whole(line("card")),
     no: whole(line("no")),
+    not: whole(line("not")),
+    turn: new RegExp(` / (?!${line("that")} )| ${line("turn")} `),
     quiet: whole(line("quiet")),
   };
 }
@@ -76,7 +84,7 @@ function rulesFor(text, language) {
   return (likely.length ? likely : PROMISES.codes).map((code) => (made[code] ??= rulesOf(code)));
 }
 
-const withoutTimes = (sentence) => findTimes(sentence).reverse().reduce((left, { start, end }) => `${left.slice(0, start)} ${A_TIME} ${left.slice(end)}`, sentence);
+const withoutTimes = (sentence) => findTimes(sentence).filter(({ isEveryday }) => !isEveryday).reverse().reduce((left, { start, end }) => `${left.slice(0, start)} ${A_TIME} ${left.slice(end)}`, sentence);
 
 /**
  * Fetches the words that advises() and the guard need for these languages, or for all of them.
@@ -100,14 +108,24 @@ export function advises(text, { asked = false, language = null, visitorText = ""
   const own = without(quotesIn(settled), settled);
   const rules = rulesFor(own, language);
   const hasSource = referencesIn(own).some(({ kind }) => kind === "card");
-  return own.split(SENTENCE).filter((sentence) => !/[?？]["”’»]?\s*$/u.test(sentence)).some((sentence) => {
-    const clauses = withoutTimes(sentence).split(CLAUSE);
-    return rules.some(({ read, never, byThen, order, tip, card, no, quiet }) => {
-      const words = clauses.map((clause) => plain(read(clause))).filter(Boolean).join(" / ");
-      const loud = (HAN.test(words) ? words.replace(TIME_IN_HAN, A_TIME) : words).replace(quiet, "~");
-      const says = (pattern) => [...loud.matchAll(pattern)].some(({ index }) => loud.slice(0, index).search(no) < 0);
-      if (says(never) || says(order)) return true;
-      return !hasSource && (says(card) || (says(tip) && !callsForHelp(sentence)) || (loud.includes(A_TIME) && says(byThen)));
+  const sentences = own.split(SENTENCE);
+  const calls = (at) => callsForHelp(sentences[at] ?? "");
+  return sentences.some((sentence, at) => {
+    if (/[?？]["”’»]?\s*$/u.test(sentence)) return false;
+    const clauses = withoutTimes(sentence).split(CLAUSE), called = clauses.findIndex(callsForHelp);
+    // "It would be better to call 111" is no advice, and in "Don't wait. Call 999" there is none either.
+    const isByHelp = called >= 0 || calls(at - 1) || calls(at + 1);
+    return rules.some(({ read, never, should, around, better, hurry, byThen, order, tip, wait, card, no, not, turn, quiet }) => {
+      const loudIn = (some) => {
+        const words = some.map((clause) => plain(read(clause))).filter(Boolean).join(" / ");
+        return (HAN.test(words) ? words.replace(TIME_IN_HAN, A_TIME) : words).replace(quiet, "~");
+      };
+      const loud = loudIn(clauses);
+      const [others, before] = called < 0 ? [loud, loud] : [clauses.filter((clause) => !callsForHelp(clause)), clauses.slice(0, called)].map(loudIn);
+      const isTakenBack = (left) => left.search(no) >= 0 || left.split(turn).at(-1).search(not) >= 0;
+      const says = (pattern, words = loud) => [...words.matchAll(pattern)].some(({ index }) => !isTakenBack(words.slice(0, index)));
+      if (says(never) || says(should, others.replace(around, "~")) || says(order, others) || (says(better) && !isByHelp)) return true;
+      return !hasSource && (says(card) || ((says(tip) || says(hurry)) && !isByHelp) || (says(wait, before) && !calls(at - 1)) || (loud.includes(A_TIME) && says(byThen)));
     });
   });
 }

@@ -19,6 +19,7 @@
   #main .top > :first-child { white-space: normal; }
   .try > :is(h1, h2) { font-size: 2.3rem; }
 }
+@media (max-width: 14rem) { #main .top { flex-wrap: wrap; } } /* a phone with letters twice as large */
 
 .do { grid-area: do; display: flex; justify-content: space-between; gap: 2rem; margin: .625rem var(--side) 0 0; }
 .do > p { flex: 1; }
@@ -27,6 +28,8 @@
 .press small { padding: .5rem 0 0; font: 400 1.125rem/1.3 var(--text); }
 /* A button that can't do anything yet. */
 .press :is(:disabled, [aria-disabled="true"]) { opacity: .45; box-shadow: none; cursor: default; }
+/* Pressed too early (js/early.js): it counts, and looks like that. */
+.press .kept { opacity: 1; cursor: progress; }
 
 @media (max-width: 62rem) {
   .try { grid-template: "top" auto "title" auto "do" auto "scene" 1fr "note" auto / minmax(0, 1fr); }

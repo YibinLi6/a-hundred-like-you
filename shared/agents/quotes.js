@@ -4,7 +4,7 @@
 const QUOTE_MARKS = /^['’‘‛′´`"“”„‟«»‹›″「」『』]$/u;
 const WORD_CHAR = /[\p{L}\p{N}]/u;
 // Letters that Unicode does not take apart. Many people type them without their mark.
-const PLAIN = { ß: "ss", ł: "l", ı: "i", ø: "o", đ: "d", æ: "ae", œ: "oe" };
+export const PLAIN = { ß: "ss", ł: "l", ı: "i", ø: "o", đ: "d", æ: "ae", œ: "oe" };
 const NO_SPACES = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}]/u;
 
 /**
@@ -69,6 +69,9 @@ function sameWord(one, other) {
   while (short[alike] === long[alike]) alike += 1;
   return alike >= 6 && alike >= long.length * 0.75;
 }
+
+/** Whether one of these words is this one, in another form: "kneeling" for "kneel". */
+export const hasWord = (words, word) => words.some((other) => sameWord(word, other));
 
 // "Up and down the stairs" is one thought.
 const PAIR = "(?<=\\b(?:up|in|on|out|now|back|hands|more|again))\\sand\\s(?:down|out|off|about|again|then|forth|knees|more)\\b";

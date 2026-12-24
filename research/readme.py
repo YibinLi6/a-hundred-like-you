@@ -40,7 +40,8 @@ def in_short():
 - **We tested the figures twice, the second time on a year nobody had looked at.** For a typical goal the page was
   {typical["off_by"]} points off. Chance alone would leave {typical["chance_would_leave"]}.
 - **The counting is right.** NHS England publishes some of the same figures for {TESTED_ON} and {LAST}. Ours are within
-  {apart:.0f} point{"s" * (round(apart) != 1)} of them.
+  {apart:.0f} point{"s" * (round(apart) != 1)} of them. An AI that had not seen the project counted the figures again with [programs
+  of its own](recount/), and they were the same. [Its review](../review/statistician.md) says what stays open.
 - **We put such questions to {spelled(len(ais))} AIs, too.** On their own, they were {whole(off(ais))} points off on average.
   The page was {known["like_them"]["off_by"]:.0f} off. When {listed([ai["name"] for ai in ask])} could ask us,
   {"it was" if len(ask) == 1 else "they were"} {whole(off(ask, "asks_us"))} off.
@@ -74,6 +75,8 @@ def how_it_was_tested():
    test and what would count as a failure. Then we ran it once. [The plan and what came out](unseen-year.md) are in one file.
 4. **Counted from all three.** Only then did the new year go into the page. It now counts {sum(first_operations().values()):,}
    first operations from April 2022 to March 2025.
+5. **To be tested on the next year.** [The plan for 2025/26](NEXT-YEAR.md) is written down already: which figures, which people,
+   what will count as failed, and what we change then.
 
 {table(["A typical goal", "Counted from", "Tested on", "Off by", "Chance alone", "Skill", "Full model"], rows)}
 
@@ -91,7 +94,7 @@ def goal_by_goal():
         for q in questions(["goal"]):
             if q["joint"] == joint:
                 shown, tested = years[q["id"]]["on_the_page"], unseen[q["id"]]
-                rows.append([q["name"], f"{shown['everyone']:.0f}", f"{shown['answers_run_from']} to {shown['answers_run_to']}",
+                rows.append([q["name"], f"{shown['everyone_rounded']}", f"{shown['answers_run_from']} to {shown['answers_run_to']}",
                              f"{before[q['id']]['everyone']['of_100'][0]:.0f}", f"{tested['off_by']:.1f}",
                              "{:.1f} ({:.1f} to {:.1f})".format(tested["skill"], *tested["skill_range"]),
                              f"{max(tested['skill_of_full_models'].values()):.1f}"])
@@ -154,10 +157,11 @@ def what_people_ask():
 low, by about {low[0]:.0f} point for knees and {low[1]:.0f} for hips. But not all of it is the operation: people have one when
 the pain is bad, and for some it would have eased anyway.
 
-**Why doesn't it ask my age?** What you can do now already says most of what your age would. Asking for it would add {adds}
-points of skill at most. In our example, a woman with a disability who can't kneel, the page says {example["all"]} of 100. For
-those under 60 it was {example["under 60"]}, and for those aged 80 or over {example["80 or over"]}. Some goals have an age group
-that does less well than the figure says. See [what could mislead you](#what-could-mislead-you-and-what-the-page-does).
+**Why doesn't it ask my age?** Asking for it would add {adds} points of skill at most. But for some people it matters. In our
+example, a woman with a disability who can't kneel, the page says {example["all"]} of 100. For those under 60 it was
+{example["under 60"]}, and for those aged 80 or over {example["80 or over"]}. So below each answer the page shows what it was at
+four ages, and nobody has to tell us theirs. Some goals have an age group that does less well than the figure says. See [what
+could mislead you](#what-could-mislead-you-and-what-the-page-does).
 
 **Why not just count my own hospital?** It has too few people like you. The typical patient would find
 {alone["typical_number_at_own_hospital"]} there, and about {round(alone["typical_number_in_england"], -2):,} in all of England.
@@ -214,7 +218,7 @@ def who_is_in_it():
     example, seen = result("age")["our_example"]["all"]["of_100"], share["all"] / 100
     came_late = "\n- **People whose forms came in late did not do worse** than the others. See `late_forms.json`." if late else ""
     others = [f"{other['finding']} ([{other['source']}]({other['url']}))" for other in who["what_others_found"]]
-    meaning = who["in_plain_words"][-1]
+    supposed = who["if_everybody_we_do_not_see_had_done_as_much_worse_as_those_who_had_help"]
     head = ["", "Operated", "Filled in the first form", "Were sent the second", "Sent it back", "In the files", "Of 100 operated"]
     return f"""## Who is in the records, and who is not
 
@@ -243,7 +247,10 @@ arithmetic. This is what the files say:
 - **There is a hint that the others did a little worse.** People who sent the second form back but left out how they rate the
   result did {blank["knee"]:.1f} (knee) and {blank["hip"]:.1f} points (hip) worse than people who started out alike. Those who
   had help with the form did {helped["knee"]:.1f} and {helped["hip"]:.1f} worse.
-- **What it could mean:** {meaning[0].lower() + meaning[1:]}
+- **What it could mean:** if everybody we don't see had done as much worse as those who had help, everyone's figure for a
+  typical goal would be about {supposed["a_typical_goal_is_lower_by"]:.0f} points lower. For kneeling it would be
+  {supposed["knee-kneel"]["it_would_be"]:.0f} of 100, and not {supposed["knee-kneel"]["counted"]:.0f}. That is a supposition and
+  not a limit. `who_answers.json` has it for each goal.
 - **What others found:** {" ".join(others)}
 
 NHS England publishes {LAST} as [management information]({release()}) and not as an official statistic, because the records were
@@ -260,7 +267,7 @@ def answers_that_look_wrong():
     return f"""## Answers that look wrong
 
 These answers don't fit what the same people say on the rest of the form. We don't know why. **It says nothing about care at
-these hospitals.** {left_out} [faults.md](faults.md) describes each one for NHS England, with a way to see it for yourself.
+these hospitals.** {left_out} [faults.md](faults.md) describes each one, with a way to see it for yourself.
 
 {table(["Which answers", "Where", "What we see"], rows)}
 
@@ -307,13 +314,19 @@ def for_statisticians():
     clean, real = quality["misread"]["in_plain_words"][4:6]
     hidden = {joint: f"{quality['age_and_sex_withheld'][joint]['of_100']:.0f} of 100 {joint}s" for joint in JOINTS}
     twice = sum(quality["repeated_rows"][joint]["in_the_files_of_two_years"] for joint in JOINTS)
-    checks = result("watch_out")["in_order"]
+    checks, wider = result("watch_out")["in_order"], result("ranges")["points_wider"]
     holds = next(check for check in checks if "range we state hold" in check["checked"])
     return f"""## For statisticians
 
-**How do we know that nobody had looked?** You have our word. What you can check is the order in the history of this repository:
-the plan (`2535b81`), the script (`8193d81`) and the result (`4caae5c`). The test keeps the catalogue it was made with, so
-`unseen_year.py` still gives that result.
+**How do we know that nobody had looked?** You have our word. What you can check is the order in the history of this repository.
+The plan, the script and the result came one after the other, each in a commit of its own. This shows the three:
+
+```sh
+git log --reverse --diff-filter=A --format="%ad  %s" -- research/unseen-year.md research/unseen_year.py research/results/unseen_year.json
+```
+
+The test keeps the catalogue it was made with, so `unseen_year.py` still gives that result. We tidied the history before the code
+became public, and [say what that changed](unseen-year.md#what-happened).
 
 **How hard was the second test?** It asked whether the figures hold for new people in a new year. They were treated at mostly
 the same hospitals and filled in the same form. It can't show that they hold in another country, or for those who don't answer.
@@ -353,14 +366,15 @@ How each thing was done:
   we kept ours.
 - **Full models**: a logistic regression with a penalty chosen by cross-validation, and gradient boosted trees.
 - **Between hospitals**: the Paule-Mandel estimate of the true variance of each hospital's gap from what its matched patients
-  would be expected to report, with a Q-profile interval. The limits for one hospital are binomial, at {100 * LIMITS:g}%, around
-  that expectation.
+  would be expected to report, with a Q-profile interval. One hospital has two limits around that expectation, both binomial. Inside
+  the one at 95% the page says "within what chance does". Outside the one at {100 * LIMITS:g}% it says that chance alone hardly
+  explains the difference.
 - **Swapped answers**: for each question, hospital and year we fit the share of forms with the scale turned round. What to
   expect comes from the person's answers about their health in general, or, for the other questions, from the twelve about the
   joint. We count it from {SURE} on twice the log likelihood ratio.
 - **Misread answers**: two signs, described in `misread.py`. {clean} {real}
-- **The range on the page** is a 95% Wilson interval. It covers chance only. It does not cover who answered. {holds["checked"]}
-  {holds["found"]}
+- **The range on the page** is the 95% Wilson interval, {wider:g} points wider on each side and rounded outwards. It covers chance
+  and the small changes from one year to the next. It does not cover who answered. {holds["checked"]} {holds["found"]}
 - **The files**: the twelve answers add up to the published score on every form where all were given. {twice} first operations
   are in the files of two years and count twice. Age and sex are hidden for {hidden["knee"]} and {hidden["hip"]}, where someone
   could be recognised.
@@ -375,6 +389,7 @@ def run_it():
         ("against_model", "our rule next to two full statistical models, in the first test"),
         ("unseen_year", "the second test, on the year nobody had looked at"),
         ("years_together", "what the page shows now, how the three years differ, and why it counts all of them"),
+        ("ranges", "how wide the range beside a figure is, and how often it held in a later year"),
         ("than_before", "better, the same or worse than before the operation, for every goal"),
         ("age", "what age and sex would add"),
         ("alone", "how many people like you one hospital has"),

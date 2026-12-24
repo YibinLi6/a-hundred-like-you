@@ -3,8 +3,8 @@
 
 const ENGLISH = /\b(?:the|of|and|you|your|is|for|to|it|in|could|people|this|that|what)\b/gi;
 const SPANISH = /\b(?:el|la|los|las|de|que|en|por|para|con|una?|es|su|sus|esto|página|personas?|quiere|puede|preguntas?|hoja)\b/gi;
-const POLISH = /[ąćęłńóśźż]|\b(?:jest|nie|się|na|do|czy|proszę|pytania?)\b/gi;
-const LANGUAGES = { es: SPANISH, pl: POLISH };
+const GERMAN = /\b(?:der|die|das|den|dem|und|nicht|ist|sind|sie|ihre?n?|mit|für|von|auf|nach|wie|eine?n?|diese|kann|fragen?|seite)\b/gi;
+const LANGUAGES = { es: SPANISH, de: GERMAN };
 const isIn = (language, text) => (text.match(LANGUAGES[language]) || []).length > (text.match(ENGLISH) || []).length;
 
 // Which agent speaks for a part of the guide's network. Code often calls these, not the guide.
@@ -76,7 +76,7 @@ export function judge({ step, before, after, turn, log }) {
   }
 
   if (step.answer) need(after.answers.includes(step.answer), `did not count ${step.answer}`);
-  if (step.card) need(after.cards.some((ref) => ref.startsWith(step.card) && !before.cards.includes(ref)) || after.cards.some((ref) => ref.startsWith(step.card)), `no ${step.card} card on the page`);
+  if (step.card) need(after.cards.some((ref) => ref.startsWith(step.card)), `no ${step.card} card on the page`);
   if (step.figure) need(after.figures.some((ref) => ref.endsWith(`:${step.figure}`)), `no figure for ${step.figure}`);
   if (step.sheet) {
     const written = after.sheet?.questions.length || 0;

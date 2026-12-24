@@ -3,9 +3,10 @@
 // everything the desks published under it.
 
 import { compactJson, sha256, toHex } from "./bytes.js";
+import { leavesOut } from "./catalogue.js";
 import { checkFields, isId } from "./fields.js";
 import { PlainError } from "./plain-error.js";
-import { shown } from "./text.js";
+import { listed, shown } from "./text.js";
 
 /** The version of the file format. Every file of the kit names it. */
 export const FORMAT = "outcome-desk/1";
@@ -35,6 +36,28 @@ export async function checkRoster(roster, what = "The roster") {
   }
   await checkEach(desks, (desk, i) => checkFields(desk, ["code", "name", "agree", "sign"], `Desk ${i + 1} in ${what.replace(/^The /, "the ")}`));
   checkDifferent(desks);
+}
+
+/**
+ * Makes sure that every question is counted at enough desks. A desk that a question leaves out has nothing
+ * but zeros in its hidden table, so for that question nobody can hide behind it.
+ */
+export function checkLeftOut({ desks }, { questions }) {
+  const countingAt = new Map(questions.map((question) => [question, desks.filter(({ code }) => !leavesOut(question, code))]));
+  const named = (some) => listed(some.map(({ name, code }) => `${name} (${code})`));
+  for (const [{ id }, counting] of countingAt) {
+    if (counting.length === 0 || counting.length >= FEWEST_DESKS) continue;
+    throw new PlainError(`The question "${id}" counts only ${counting.length} of ${desks.length} desks: ${named(counting)}. The total of one desk is its own table, and with two, each could work out the other's. Leave the others out as well, or drop the question, in "leaveOut" in the catalogue.`);
+  }
+  // Two totals of the same answers differ only by the desks that one of them leaves out.
+  const first = new Map();
+  for (const [question, counting] of countingAt) {
+    const answers = JSON.stringify([question.joint, question.after]), other = first.get(answers);
+    if (!other) first.set(answers, question);
+    const left = other ? desks.filter((desk) => counting.includes(desk) !== countingAt.get(other).includes(desk)) : [];
+    if (left.length === 0) continue;
+    throw new PlainError(`The questions "${other.id}" and "${question.id}" count the same answers, but not at the same desks. Whoever takes one total away from the other has what only one of them counts, the answers from ${named(left)}. Let "leaveOut" in the catalogue name the same desks for both, or drop one of the questions.`);
+  }
 }
 
 /** Makes sure that region.json is sound: a roster, and the hash of everything published under it. */

@@ -120,6 +120,15 @@ lines("now", "knee-kneel", [
   ["How many can kneel afterwards? She finds driving very hard.", null],
   ["The pain keeps him from kneeling.", "0"],
   ["The pain doesn't stop her kneeling.", null],
+  // A model writes "person" for the one who asked it. "A person can hardly kneel" is about people.
+  ["The person can hardly kneel. How many can do it after a new knee?", "1"],
+  ["Person can hardly kneel. How many can do it after a new knee?", "1"],
+  ["A person can hardly kneel after a new knee, is that right?", null],
+  ["Can the person kneel after a new knee?", null],
+  // Who somebody is may stand between the question and how it is.
+  ["How many can kneel after a new knee? A woman, 74, with a disability, finds it very hard.", "1"],
+  ["How many can kneel after a new knee? A woman, 74, no problems.", null],
+  ["How many can kneel after a new knee? A woman, 74, with great trouble with her heart.", null],
 ]);
 
 lines("now", "knee-walk", [
@@ -139,12 +148,23 @@ lines("now", "knee-work", [
   ["The pain stops a lot of my housework.", "1"],
   ["The pain doesn't stop me doing the housework.", null],
   ["The housework got easier when the knee stopped hurting.", null],
+  ["The pain stops me from work and housework.", "0"],
+  ["The pain keeps him from work.", "0"],
+  ["The pain doesn't stop him from work.", null],
+  ["The pain severely limits her housework.", "1"],
+  ["The pain limits her housework.", null],
+]);
+lines("now", "knee-transport", [
+  ["The person can only get in/out of a car or use the bus with great difficulty.", "1"],
+  ["He can't use the car or the bus.", "0"],
 ]);
 lines("now", "hip-night", [
   ["I wake with hip pain every night.", "0"],
   ["Nearly every night the hip hurts in bed.", "1"],
   ["Her hip hurts in bed some nights.", "2"],
   ["How many people sleep every night without pain after a new hip?", null],
+  ["What is the likelihood that a person who experiences hip pain every night in bed will have hardly any after a new hip?", "0"],
+  ["How many people who experience hip pain every night after a new hip get better?", null],
 ]);
 lines("now", "knee-giveway", [
   ["My knee feels as if it will give way all the time.", "0"],
@@ -174,6 +194,11 @@ lines("now", "hip-pain", [
   ["I have a new hip coming up, moderate pain, how likely is it to be pain free?", "1"],
   ["How many people with severe pain have no pain after a new hip?", "0"],
   ["How many women who have mild pain now are free of pain after a new hip?", "2"],
+  ["After a new hip, how many people with a disability and moderate hip pain have little or no pain?", "1"],
+  ["Provide figures on pain after a new hip for patients with moderate pain.", "1"],
+  ["People with severe pain after a new hip are rare, aren't they?", null],
+  ["How many have no pain after a new hip? She has mild dementia.", null],
+  ["How many have no pain after a new hip? Severe arthritis.", null],
 ]);
 lines("now", "hip-stairs", [
   ["How many people who climb the stairs with some difficulty now can do it easily after a new hip?", "2"],
@@ -216,6 +241,7 @@ lines("anxious", "hip-pain", [
   ["How many people who were anxious had no pain?", "yes"],
   ["Mum feels anxious and low.", "yes"],
   ["I don't feel anxious or low.", "no"],
+  ["No disability, feels anxious or low.", "yes"],
   ["She is not anxious.", "no"],
   ["He sits on a low chair.", null],
   ["She worries about the stairs.", null],

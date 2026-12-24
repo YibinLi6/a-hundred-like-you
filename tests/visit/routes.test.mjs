@@ -3,18 +3,20 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { ScriptedModel } from "../../vendor/conformance/scripted_model.mjs";
 import { catalogue, DESKS, load, openVisit, tapAll } from "./helpers/world.mjs";
 
 const { findsGoals, knownAnswer, toolNeeded, toolsFor } = await load("sites/main/js/route.js");
+const { joined } = await load("shared/agents/caption.js");
 const { hospitalHint, hospitalMeant, requestForHospital } = await load("sites/main/js/hospital-desk.js");
-const { hospitalsIn, nameWords, placeIn, shortName } = await load("sites/main/js/hospital-names.js");
+const { hospitalsIn, nameWords, placeIn, shortName } = await load("shared/agents/hospital-names.js");
 const { learn, sentencesIn } = await load("sites/main/js/sentences.js");
 const { Words } = await load("shared/agents/words.js");
 const { OTHER_LANGUAGES } = await load("shared/agents/other-languages.js");
 const { learnAsks } = await load("shared/agents/asks.js");
 
 // What asks.js can tell apart.
-const KINDS = ["sheet", "hospital", "went", "worse", "evidence", "onEvidence", "may", "howTo", "onRecovery", "compare", "meaning", "behind", "alike", "wrong", "safe", "coward", "afraid", "owner", "source", "guide", "page", "privacy"];
+const KINDS = ["sheet", "hospital", "went", "worse", "evidence", "onEvidence", "may", "howTo", "onRecovery", "compare", "meaning", "behind", "alike", "wrong", "safe", "ill", "doctor", "without", "science", "bare", "coward", "afraid", "ai", "owner", "source", "guide", "page", "privacy"];
 const TOOLS = ["goal_finder", "sheet_writer", "website_look", "website_show_answer", "evidence", "recovery", "my_hospital_desk", "website_count_people_like"];
 await learn("es");
 await learnAsks();
@@ -22,9 +24,9 @@ const english = sentencesIn("en");
 const spanish = sentencesIn("es");
 
 // What happens with a message: { known, tools, needed }.
-function route(visit, words, { named = [], used = new Set(), askedAt = new Set(), said = "" } = {}) {
+function route(visit, words, { named = [], used = new Set(), askedAt = new Set(), whichAi = "", said = "" } = {}) {
   visit.say(words);
-  const known = knownAnswer(visit, { named, askedAt });
+  const known = knownAnswer(visit, { named, askedAt, whichAi });
   return { known, tools: known ? [] : toolsFor(visit, TOOLS, { used, named }), needed: known ? null : toolNeeded(visit, { used, named, said }) };
 }
 
@@ -83,14 +85,18 @@ test("the page says itself what it is, whose it is, where its figures come from 
     assert.equal(route(hers, words).known, spanish[name], words);
   }
   assert.deepEqual(route(visit, "What is this? I want to kneel in my garden again.").tools, ["goal_finder"], "their goal goes first");
+  // Which AI it is and what it cost changes from answer to answer, so the agents bring the sentence.
+  const whichAi = "The AI runs on our account.";
+  assert.equal(route(visit, "Who pays for this AI, which model is it, and what has my visit cost so far?", { whichAi }).known, whichAi);
 });
 
 test("thanks and greetings need no tool either", async () => {
   const visit = await standing();
-  for (const words of ["Thank you!", "Great, thanks", "Hello", "Gracias", "谢谢"]) {
+  for (const words of ["Thank you!", "Great, thanks", "Gracias", "谢谢"]) {
     const { known, tools, needed } = route(visit, words);
     assert.deepEqual([known, tools, needed], [null, [], null], words);
   }
+  assert.equal(route(await standing(), "Hello").known, english.whatNext);
 });
 
 test("each desk gets the questions it can answer", async () => {
@@ -135,6 +141,13 @@ test("a question about the page itself can look", async () => {
   assert.ok(!route(visit, "What helps people kneel?").tools.includes("website_look"), "with nothing on the page it would only distract");
 });
 
+test("the challenge's own check is left to the AI, with a goal on the page and without", async () => {
+  for (const words of Object.values(ScriptedModel.TURN_TEXT)) {
+    assert.equal(route((await openVisit()).visit, words).known, null, words);
+    assert.equal(route(await standing(), words).known, null, words);
+  }
+});
+
 test("'What does that mean?' is about what the guide just named", async () => {
   const visit = await standing();
   visit.setHospital("RVR");
@@ -143,6 +156,39 @@ test("'What does that mean?' is about what the guide just named", async () => {
   assert.match(route(visit, "What does that mean?", { named: ["everyone:hip-socks"] }).known, /^\[everyone:hip-socks\] of 100 people /);
   const card = route(visit, "What does the first one mean?", { named: ["E11"] });
   assert.deepEqual([card.known, card.tools, card.needed], [null, ["website_look"], { tool: "website_look", input: { card: "E11" } }]);
+});
+
+test("whoever asks how it went for everyone hears that figure, and not only the one for people like them", async () => {
+  const visit = await standing({ words: "I want to kneel again with my new knee", question: "knee-kneel", cards: [] }), question = visit.questions.get("knee-kneel");
+  for (const words of ["How did everyone get on with kneeling?", "And how did all of them get on with kneeling?", "¿Cómo les fue a todos con arrodillarse?"]) {
+    const { known } = route(visit, words), say = sentencesIn(visit.finder.language);
+    assert.equal(known, joined([say.comparisonOf(question), say.notAForecast]), words);
+  }
+});
+
+test("whoever asks how many were worse hears that number first, and then how many were better", async () => {
+  for (const [joint, ids] of [["knee", ["knee-better"]], ["hip", ["hip-better"]], [null, ["knee-better", "hip-better"]]]) {
+    const { visit, count } = await openVisit();
+    if (joint) visit.setJoint(joint);
+    await visit.countEveryone(ids); // as the guide does, see prepare() in agents.js
+    const { known } = route(visit, "How many people were worse after it?"), numbers = visit.numbers();
+    for (const id of ids) {
+      const [little, worse] = count.answer(id).everyone.others;
+      assert.match(known, new RegExp(`\\[everyone:${id}:rest\\] of 100 people said .+ the same as before or worse, .+, \\[everyone:${id}:partly\\] more said a little better, and \\[everyone:${id}\\] said much better\\.`));
+      assert.deepEqual([numbers[`everyone:${id}:partly`], numbers[`everyone:${id}:rest`]], [String(little.of100), String(worse.of100)], id);
+    }
+    assert.ok(!route(visit, "Does it work?").known.includes("worse"), "that has an answer of its own");
+  }
+});
+
+test("before their own answers the page calls nobody like them", async () => {
+  const { visit } = await openVisit();
+  visit.add("knee-kneel", { by: "visitor" });
+  await visit.answer("knee-kneel", { group: "everyone" });
+  visit.go("answer", "knee-kneel");
+  for (const words of ["Is that a lot?", "How did everyone get on with kneeling?", "What does that mean?"]) {
+    assert.equal(route(visit, words).known, joined([english.figureOf(visit.questions.get("knee-kneel"), "everyone"), english.notAForecast]), words);
+  }
 });
 
 test("a hospital's figure that is on the page is not asked for again, and its name stays private", async () => {

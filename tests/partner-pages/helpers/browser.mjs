@@ -3,6 +3,7 @@
 
 import assert from "node:assert/strict";
 import { after, before } from "node:test";
+import { tellLoops } from "../../loops.mjs";
 import { NEEDS_DATA, openBrowser, openSites, PATIENCE } from "./sites.mjs";
 
 export const WIDE = { width: 1440, height: 900 }, TABLET = { width: 1024, height: 768 }, PHONE = { width: 390, height: 844 };
@@ -34,10 +35,11 @@ const browser = await openBrowser().catch(() => null);
 export const when = { skip: browser ? false : "needs Google Chrome" };
 /** The pages of the hospitals and the regions, and our main page, can only be built from the records. */
 export const FROM_RECORDS = { skip: when.skip || NEEDS_DATA };
-export const isRegions = (name) => PAGES[name][0].startsWith("desks-");
+const siteOf = (name) => (PAGES[name] ?? MORE[name])[0];
+export const isRegions = (name) => siteOf(name).startsWith("desks-");
 export const isHospitals = (name) => isRegions(name) && PAGES[name][1] !== "/";
 /** Whether a page is there to be looked at. */
-export const isBuilt = (name) => !NEEDS_DATA || !isRegions(name);
+export const isBuilt = (name) => !NEEDS_DATA || !(isRegions(name) || siteOf(name) === "main");
 export const FINGER = { hasTouch: true, isMobile: true };
 /** As high as a finger needs it, in pixels. Links in running text are as high as their line. */
 export const TOUCH = 56;
@@ -69,6 +71,7 @@ export async function visit(name, viewport, visitor, { without, ...options } = {
   page.on("pageerror", (error) => wrong.push(error.message));
   page.on("console", (message) => message.type() === "error" && wrong.push(message.text()));
   page.on("response", (response) => response.status() >= 400 && wrong.push(`${response.status()} ${response.url()}`));
+  await tellLoops(page);
   await without?.(page);
   try {
     await page.goto(url, { waitUntil: without ? "commit" : "networkidle" });
@@ -92,6 +95,16 @@ export const ask = async (page, words) => {
   await page.keyboard.press("Enter");
 };
 
+export const press = (page, name) => page.getByRole("button", { name, exact: true }).click();
+/** Waits until the desk says these words. */
+export const hear = (page, words) => page.locator("#guide .caption", { hasText: words }).waitFor();
+/** The question before anything is sent to another site, line by line, once it is there. */
+export async function consent(page) {
+  const card = page.locator("dialog[open]").filter({ has: page.locator(".handover") });
+  await card.waitFor();
+  return (await card.innerText()).split(/\n+/);
+}
+
 /** Runs in the page of any site, and asks one of our desks the way the official runtime does. */
 export async function askDesk([desk, name, args]) {
   const { ActionBridgeClient } = await import("/runtime/action-transport.js");
@@ -104,13 +117,21 @@ export async function askDesk([desk, name, args]) {
   }
 }
 
-/** Sets up an AI on this computer that says the same to everything. */
-export async function setUpAnAi(page, says) {
+/** Switches our free AI off, on a page that has it. */
+export async function goWithoutAi(page) {
+  await page.click("#ai");
+  await press(page, "Go on without an AI");
+  await hear(page, "The AI is off.");
+}
+
+/** Sets up an AI on this computer: one that says the same to everything, or the stand-in, sites.model. */
+export async function setUpAnAi(page, says = null) {
   const address = "http://127.0.0.1:59999", headers = { "access-control-allow-origin": "*", "access-control-allow-headers": "*" };
   await page.route(`${address}/**`, (route) => {
     if (route.request().method() === "OPTIONS") return route.fulfill({ status: 204, headers });
     if (route.request().url().endsWith("/models")) return route.fulfill({ headers, json: { data: [{ id: "a-model" }] } });
     if (!route.request().url().endsWith("/chat/completions")) return route.fulfill({ headers, json: {} });
+    if (says === null) return route.fetch({ url: `${sites.model.url}/v1/chat/completions` }).then((response) => route.fulfill({ response, headers: { ...response.headers(), ...headers } })).catch(() => {}); // the page may be gone
     const choice = (part, finish_reason) => ({ choices: [{ index: 0, [part]: { role: "assistant", content: says }, finish_reason }] });
     if (!route.request().postDataJSON().stream) return route.fulfill({ headers, json: choice("message", "stop") });
     return route.fulfill({ headers, contentType: "text/event-stream", body: `data: ${JSON.stringify(choice("delta", "stop"))}\n\ndata: [DONE]\n\n` });

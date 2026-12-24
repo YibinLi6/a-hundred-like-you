@@ -6,19 +6,17 @@ import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, before, test } from "node:test";
-import { chromium } from "playwright-core";
 import { buildDesks } from "../../tools/build-desks.mjs";
 import { epochFile } from "../../tools/epoch.mjs";
 import { inRoot, readJson } from "../../tools/files.mjs";
 import { headersFile } from "../../tools/headers.mjs";
 import { REGIONS } from "../../tools/regions.mjs";
 import { addressOf, serveSite } from "../../tools/serve.mjs";
-import { ChromeSession } from "../../vendor/conformance/chrome_session.mjs";
+import { openChrome } from "../chrome.mjs";
 import { NEEDS_DATA } from "../needs.mjs";
 
-const chrome = ChromeSession.locate(null); // Chrome or Chromium, or what the variable CHROME names
-const skip = NEEDS_DATA || (chrome ? false : "needs Google Chrome");
-const browser = skip ? null : await chromium.launch({ executablePath: chrome });
+const browser = NEEDS_DATA ? null : await openChrome().catch(() => null);
+const skip = NEEDS_DATA || (browser ? false : "needs Google Chrome");
 const servers = {};
 let site;
 let page;
@@ -27,16 +25,14 @@ before(async () => {
   if (skip) return;
   const data = await buildDesks();
   site = await mkdtemp(path.join(tmpdir(), "count-page-"));
-  await cp(inRoot("shared", "count"), path.join(site, "count"), { recursive: true });
-  await cp(inRoot("shared", "ui", "translate.js"), path.join(site, "ui", "translate.js"));
-  await cp(inRoot("shared", "catalogue"), path.join(site, "catalogue"), { recursive: true });
+  await cp(inRoot("shared"), site, { recursive: true }); // all of it, as on our sites: the sentences need files from other folders
   await cp(inRoot("kit", "lib"), path.join(site, "kit", "lib"), { recursive: true });
   await cp(inRoot("data", "desks.json"), path.join(site, "desks.json"));
   const headers = headersFile();
   for (const { id } of REGIONS) servers[id] = await serveSite(path.join(data, id), 0, { headers });
   const origins = { desks: Object.fromEntries(REGIONS.map(({ id }) => [id, addressOf(servers[id])])) };
   const catalogue = await readJson(inRoot("shared", "catalogue", "catalogue.json"));
-  await writeFile(path.join(site, "epoch.json"), await epochFile({ data, origins, out: site, catalogue }));
+  await writeFile(path.join(site, "epoch.json"), await epochFile({ data, origins, out: site, catalogue, ages: "{}" }));
   await writeFile(path.join(site, "index.html"), "<!doctype html><title>Counting</title>");
   servers.main = await serveSite(site, 0, { headers });
   page = await browser.newPage();

@@ -1,6 +1,6 @@
 // "In real life": the seven steps from three files to one answer. Each shows its command and what it
 // really printed (data/run.json, made by tests/kit-page/refresh.mjs), who does it, what they keep to
-// themselves, what leaves, and what of that is safe to show.
+// themselves, what leaves, and what they can show of themselves.
 
 import { calm, el, fill } from "../../../ui/dom.js";
 import { codeLines } from "../code.js";
@@ -27,11 +27,11 @@ const STEPS = [
     id: "publish", name: "Publish", who: "Each clinic",
     stays: "Every clinic counts its own file and hides the counts. The file and the private keys stay.",
     leaves: "Hidden tables, signed. If all clinics agree, each can also give one figure of its own for each question.",
-    safe: "A figure about at least 30 people, with its likely range, is safe to show. Nobody can tell from it who said what, unless all of them said the same. Counts of small groups are not safe: whoever knows one of the people could find their other answers. So they stay in the hidden table.",
+    safe: "The kit lets a clinic show a figure about at least 30 people, with its likely range. It holds the figure back if all or nearly all of them said the same. It never shows counts of small groups: whoever knows one of the people could find their other answers. So they stay in the hidden table.",
   },
   {
     id: "bundle", name: "Pack", who: "One of you",
-    stays: "One person packs the folders of all clinics. That takes no secret. Once all fits, every clinic deletes its private file. If one drops out, all start again with new keys.",
+    stays: "One person packs the folders of all clinics. That takes no secret. Once all fits, every clinic deletes its private file. If one is missing, ask it first whether it has published. If it has, nobody may start again without it.",
     leaves: "The whole region goes onto any web host.",
   },
   {
@@ -52,7 +52,7 @@ export function startSteps(part, run) {
   const [, number] = run.roster.output.match(/^List number: (\S+ \S+)/m);
   const crew = new Crew(find("crew"), number, { still: calm() });
   const total = STEPS.reduce((sum, { id }) => sum + run[id].seconds, 0);
-  find("time").textContent = `A desk is a folder of plain files on the web, one for each clinic. It takes seven short commands and a phone call. The commands took ${total.toFixed(1)} seconds on our computer.`;
+  find("time").textContent = `A desk is a folder of plain files on the web, one for each clinic. It takes seven short commands and a phone call. The commands took ${total.toFixed(1)} seconds on our computer. Your file and your questions take longer: an afternoon, we guess. No hospital has timed it yet.`;
 
   const tabs = STEPS.map(({ id, name }, i) => el("button", { type: "button", role: "tab", id: `step-${id}`, "aria-controls": "step", onclick: () => choose(i) }, name));
   fill(find("steps"), tabs);

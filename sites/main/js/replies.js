@@ -11,12 +11,13 @@ const MOST_CARDS = 4;
 const MOST_FIGURES = 2;
 
 /** Shows what a reply stands for, or says why there is none. Returns { shown, says, brief, lead, nothing, tell } as in Agents. */
-export async function showReply(visit, { site, request, refs, text, failed, declined, another }) {
+export async function showReply(visit, { site, request, refs, text, failed, isTooMuch, declined, another }) {
   const { language } = visit.finder, say = sentencesIn(language);
   if (another) return {}; // the next question is which one
   if (!site) return { tell: say.noHospital };
   if (declined) return { tell: say.notSent(site.short) };
-  if (failed) return { tell: say.noAnswer(site.short) };
+  if (isTooMuch) return { tell: say.tooMuch(site.short) };
+  if (failed) return { tell: visit.finder.asks("lasts", request) ? say.lasts : say.noAnswer(site.short) };
   if (site.kind === "hospital") return showFigures(visit, site, { request, refs });
   const reply = await showCards(visit, site, { request, refs, text });
   return speaks(language) ? { ...reply, lead: say.says(site.short), nothing: say.nothingThere(site.short) } : reply;
@@ -28,8 +29,8 @@ async function showCards(visit, site, { request, refs, text }) {
   const cards = shown.map((ref) => visit.cards.find((card) => card.ref === ref));
   const titles = cards.map(({ ref, title }) => ({ ref, title }));
   if (!cards.length || !text.startsWith(NO_CARD)) {
-    // The titles of the evidence desk are findings. Those of the recovery desk only name a topic.
-    if (site.kind !== "recovery") return { shown: titles };
+    // The titles of the evidence desk are findings, except for one. Those of the recovery desk only name a topic.
+    if (site.kind !== "recovery" && !/\bcan't tell\b/.test(cards[0]?.title)) return { shown: titles };
     return { shown: titles, says: answersFrom(cards, visit.finder, request), brief: answersFrom(cards, visit.finder, request, { isBrief: true }) };
   }
   const [{ ref, title }] = cards;

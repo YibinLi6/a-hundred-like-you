@@ -19,6 +19,7 @@ before(async () => {
   server = createServer(({ url }, response) => {
     asked.push(url);
     if (url === "/gone.csv") response.writeHead(404).end();
+    else if (url === "/half.csv") response.writeHead(200, { "Content-Length": DATA.length }).write(DATA.slice(0, 4), () => response.destroy());
     else response.end(url === "/changed.csv" ? `${DATA}3,4\n` : DATA);
   });
   await new Promise((resolve) => server.listen(0, "localhost", resolve));
@@ -44,13 +45,24 @@ test("a file is fetched once, and then it is there", async () => {
 
 test("anything else than the exact file is refused, and the others still come", async () => {
   writeFileSync(path.join(folder, "changed.csv"), "an older copy");
-  const problems = await get(source("changed.csv"), source("gone.csv"), source("nowhere.csv", nobody), source("last.csv"));
-  assert.deepEqual(problems.map(({ file }) => file), ["changed.csv", "gone.csv", "nowhere.csv"]);
+  const problems = await get(source("changed.csv"), source("gone.csv"), source("nowhere.csv", nobody), source("half.csv"), source("last.csv"));
+  assert.deepEqual(problems.map(({ file }) => file), ["changed.csv", "gone.csv", "nowhere.csv", "half.csv"]);
   assert.match(problems[0].problem, /not the file we counted from/);
   assert.match(problems[1].problem, /status 404/);
-  assert.match(problems[2].problem, /does not answer. Check your connection/);
+  assert.match(problems[2].problem, /does not answer \(ECONNREFUSED\)/);
+  assert.match(problems[3].problem, /broke off in the middle \(.+\)\. Check your connection/);
   assert.equal(readFileSync(path.join(folder, "changed.csv"), "utf8"), "an older copy");
   assert.deepEqual(readdirSync(folder).sort(), ["changed.csv", "good.csv", "last.csv"]);
+});
+
+test("when nobody answers, somebody behind a proxy reads how Node gets through it", async (t) => {
+  const env = process.env, proxy = "http://proxy.example:8080";
+  t.after(() => { process.env = env; });
+  for (const [HTTPS_PROXY, NODE_USE_ENV_PROXY, says] of [["", "", /Check your connection/], [proxy, "", /You are behind a proxy\. Set NODE_USE_ENV_PROXY=1/], [proxy, "1", /Check your connection/]]) {
+    process.env = { ...env, HTTPS_PROXY, https_proxy: "", NODE_USE_ENV_PROXY };
+    const [{ problem }] = await get(source("nowhere.csv", nobody));
+    assert.match(problem, says);
+  }
 });
 
 test("the list names each file with its source and its hash", async () => {

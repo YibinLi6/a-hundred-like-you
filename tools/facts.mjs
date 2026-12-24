@@ -9,8 +9,9 @@ import path from "node:path";
 import { answerFrom, ofHundred } from "../kit/lib/answer.js";
 import { isAnswerBefore, leavesOut, parseCatalogue } from "../kit/lib/catalogue.js";
 import { layoutOf, levelsOf } from "../kit/lib/layout.js";
-import { shareBefore } from "../kit/lib/own.js";
+import { peopleBefore } from "../kit/lib/own.js";
 import { tally } from "../kit/lib/tally.js";
+import { widened } from "../shared/count/count.js";
 import { sayAnswer } from "../shared/count/say.js";
 import { buildDesks } from "./build-desks.mjs";
 import { exists, filesIn, inRoot, isStarted, readJson, writeJson } from "./files.mjs";
@@ -23,6 +24,8 @@ const grouped = (number) => number.toLocaleString("en-GB");
 const total = (numbers) => numbers.reduce((sum, number) => sum + number, 0);
 /** Here every region answers. */
 const REGIONS_IN = { answered: REGIONS.length, asked: REGIONS.length, leftOut: [] };
+/** A share under 1 of 100 is rounded to 0, and nobody should take that for nobody. */
+const sayShare = (of100) => `${of100 || "fewer than 1"} of 100`;
 const inWords = (number) => ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"][number] ?? grouped(number);
 
 export async function makeFacts() {
@@ -166,8 +169,8 @@ function addQuestions(add, catalogue, counts) {
     add(`${question.id}-can`, everyone.can, `People who ${question.can}`);
     add(`${question.id}-people`, everyone.people, `People who answered ${what}, after the operation`);
     addOthers(add, question.id, `people who answered ${what}`, sayAnswer(question, { ...answer, about: {}, regions: REGIONS_IN }).others);
-    const before = shareBefore(catalogue, question, layout, sum);
-    if (before !== null) add(`${question.id}-before`, ofHundred(before), `Of 100 of these same people, how many could do it before the operation`, `${ofHundred(before)} of 100`);
+    const before = peopleBefore(catalogue, question, layout, sum), of100 = before && ofHundred(before.can / before.people);
+    if (before) add(`${question.id}-before`, of100, `Of 100 of these same people, how many could do it before the operation`, sayShare(of100));
   }
 }
 
@@ -179,7 +182,7 @@ function addOthers(add, id, whom, others) {
   if (others.length !== 2) return;
   ["next", "last"].forEach((which, i) => {
     const { of100, text } = others[i];
-    add(`${id}-${which}`, of100, `Of 100 ${whom}, after those in the headline: "${text}"`, `${of100 === 0 ? "fewer than 1" : of100} of 100`);
+    add(`${id}-${which}`, of100, `Of 100 ${whom}, after those in the headline: "${text}"`, sayShare(of100));
   });
 }
 
@@ -214,8 +217,9 @@ function addExample(add, catalogue, counts, sheets) {
   }
   add("example-can", woman.can, `How many of these ${who} could kneel afterwards`);
   add("example-people", woman.people, `How many ${who} answered`);
-  add("example-low", Math.floor(woman.low * 100), "Lower end of the 95% interval (Wilson) for the example, rounded down");
-  add("example-high", Math.ceil(woman.high * 100), "Upper end of the 95% interval (Wilson) for the example, rounded up");
+  const { low, high } = widened(woman), made = "the 95% interval (Wilson) for the example, made wider for the changes from year to year (research/ranges.py)";
+  add("example-low", Math.floor(low * 100), `Lower end of ${made}, rounded down`);
+  add("example-high", Math.ceil(high * 100), `Upper end of ${made}, rounded up`);
   add("example-could-not-kneel", now.people, "People who could not kneel before the operation");
   add("example-with-disability", disability.people, "Those of them who also consider themselves to have a disability");
 }
@@ -238,8 +242,19 @@ async function addResearch(add) {
     add(`find-hundred-${id}`, share, `${finds}, ${where}, over all goals (research/alone.py)`, `${share > 99 ? "more than 99" : Math.round(share)} of 100`);
   }
 
-  const { in_the_records_of_100_first_operations: { all: counted } } = await results("who_answers.json");
+  const ranges = await results("ranges.json");
+  const held = (of100) => `${of100} of 100`;
+  add("range-held", ranges.held.tried, "Of 100 people of the last year, told the figures of the years before, for how many it came out within the range (research/ranges.py)", held(ranges.held.tried));
+  for (const [id, { held: seldom, of_100_of_everyone: years }] of Object.entries(ranges.held_seldom_and_went_down_each_year)) {
+    add(`${id}-range-held`, seldom, `The same for the question "${id}" alone. It is one of those for which the range held least often, and their figures went down each year (research/ranges.py)`, held(seldom));
+    Object.entries(years).forEach(([year, of100], i) => add(`${id}-year-${i + 1}`, of100, `Of 100 of everyone operated on in ${year}, how many it was (research/ranges.py)`, held(of100)));
+  }
+
+  const { in_the_records_of_100_first_operations: { all: counted }, if_everybody_we_do_not_see_had_done_as_much_worse_as_those_who_had_help: { what, a_typical_goal_is_lower_by: lower, ...supposed } } = await results("who_answers.json");
   add("counted-share", counted, "Of 100 first operations in these years, by NHS England's own count, how many are in the records (research/who_answers.py)", `${Math.round(counted)} of 100`);
+  const then = "if everybody who is not in the records had done as much worse than people who started out alike as those who had help with the second form";
+  for (const [id, { it_would_be: share }] of Object.entries(supposed)) add(`${id}-if-worse`, share, `Everyone's figure for "${id}", ${then} (research/who_answers.py)`, `${share} of 100`);
+  add("points-if-worse", lower, `How much lower everyone's figure for a typical goal would be, in points out of 100, ${then} (research/who_answers.py)`, `about ${Math.round(lower)}`);
 
   const { typical_goal: goal } = await results("hospitals.json");
   const points = (number) => `about ${Math.round(number)}`;

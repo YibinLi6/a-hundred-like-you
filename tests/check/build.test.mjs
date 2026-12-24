@@ -23,7 +23,8 @@ const facts = await readJson(inRoot("shared", "catalogue", "facts.json"));
 async function projectWithout(t, file) {
   const root = await mkdtemp(path.join(tmpdir(), "check-build-"));
   t.after(() => rm(root, { recursive: true }));
-  for (const part of [["data", "raw"], ["research", "results"], ["research", "unseen-year.md"], ["shared", "catalogue"], ["tools", "sources.json"]]) await cp(inRoot(...part), path.join(root, ...part), { recursive: true });
+  // A test writes into this copy. Where data/raw is a link, copying the link would let it write into the real files.
+  for (const part of [["data", "raw"], ["research", "results"], ["research", "unseen-year.md"], ["research", "NEXT-YEAR.md"], ["shared", "catalogue"], ["tools", "sources.json"]]) await cp(inRoot(...part), path.join(root, ...part), { recursive: true, dereference: true });
   if (file) await rm(path.join(root, file));
   return root;
 }
@@ -43,7 +44,7 @@ test("the build puts the numbers and every research file next to the page", { sk
     assert.equal(createHash("sha256").update(file).digest("hex"), sha256, `${copy.path} is NHS England's file to the last byte`);
   }
   for (const name of RESULTS) assert.ok(existsSync(path.join(out, "results", `${name}.json`)), name);
-  assert.equal(await readFile(path.join(out, "results", "unseen-year.txt"), "utf8"), await read("research", "unseen-year.md"), "the plan, word for word");
+  for (const [name, plan] of [["unseen-year", "unseen-year.md"], ["next-year", "NEXT-YEAR.md"]]) assert.equal(await readFile(path.join(out, "results", `${name}.txt`), "utf8"), await read("research", plan), "the plan, word for word");
   assert.equal(numbers.models, existsSync(path.join(out, "results", "models.json")));
 });
 

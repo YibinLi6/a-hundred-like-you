@@ -1,21 +1,31 @@
 # Outcome desk kit
 
-Many hospitals ask patients the same questions before and after an operation. The answers show how
-it went for people like you. But one hospital alone often has too few people like you to say
-anything fair, and hospitals can't simply hand their patient records to each other.
+With this kit, hospitals count their patients' answers together, and none shows the others its own. Each
+hospital publishes its counts behind random numbers. Alone, such a table looks like noise. Add up the
+tables of all hospitals in a region, and the random numbers cancel out. The exact total is left.
 
-With this kit, each hospital counts its own answers and publishes the counts behind random numbers.
-One hospital's table looks like noise. Add up the tables of all hospitals in a region, and the
-random numbers cancel out. The region's total is left, exact to the last person.
+- **For whom?** For whoever looks after a hospital's patient questionnaires. You know your way around Excel,
+  and you don't mind typing a command.
+- **What do I need?** A CSV with your patients' answers, at least two more hospitals, and Node 22 or later.
+  Node is a free program that runs the kit. If it is not on your computer, get it from
+  [nodejs.org](https://nodejs.org), or ask your IT department.
+- **How long does it take?** We guess ten minutes to see it work, and an afternoon with a file of your own.
+  No hospital has timed it yet. Agreeing with the others takes much longer than that.
 
-Nobody runs a server or a central database. A hospital's *desk* is a folder of files on any web
+**To begin**, open a command line in this folder. On Windows, open the folder, type `cmd` into its address
+bar and press Enter. On a Mac, right-click the folder and choose Services, then "New Terminal at Folder".
+Now type `node --version`. If it answers with v22 or more, you can start. The kit itself needs no installing.
+
+**Why together?** The answers show how it went for people like you. But one hospital alone often has too few
+people like you to say anything fair, and hospitals can't simply hand their patient records to each other.
+Nobody has to run a server or a central database for this. A hospital's *desk* is a folder of files on any web
 host. Anyone can add the tables up, in a web page too, and anyone can check them.
-
-You need Node 22 or later. There is nothing to install.
 
 - [Why not simply publish the records?](#why-not-simply-publish-the-records)
 - [See it work](#see-it-work)
+- [In the United States](#in-the-united-states)
 - [From a CSV to a published region](#from-a-csv-to-a-published-region)
+- [A desk in Python](#a-desk-in-python)
 - [Your own questions](#your-own-questions)
 - [What the hiding protects, and what it does not](#what-the-hiding-protects-and-what-it-does-not)
 - [Noise, for data that is not public](#noise-for-data-that-is-not-public)
@@ -30,12 +40,13 @@ You need Node 22 or later. There is nothing to install.
 
 NHS England does that, without names. A desk has three things that a public file can't have:
 
-- **It needs no blanks.** To protect people, NHS England blanks out their age and sex where five or
-  fewer people of a hospital share them. In its files for three years, that is 13 of 100 people, and
-  everybody at the 11 hospitals with fewer than 30. It is the right thing to do with a public file.
-  A hidden table can count every one of them.
-- **It is quicker.** The files about operations up to March 2025 came out in April 2026. A desk can
-  publish next week.
+- **It needs no blanks, if the total is a little blurred.** To protect people, NHS England blanks out
+  their age and sex where five or fewer people of a hospital share them. In its files for three years,
+  that is 13 of 100 people, and everybody at the 11 hospitals with fewer than 30. It is the right thing
+  to do with a public file. A hidden table can count every one of them. But an exact total next to a
+  public file about the same people can undo the blanks.
+- **It can be quicker.** The files about operations up to March 2025 came out in April 2026. Hospitals that
+  have agreed on everything can publish as soon as they have the answers. No hospital has done it yet.
 - **It knows more.** The files don't say, for example, whether a new knee was full or partial. The
   hospital knows that.
 
@@ -64,6 +75,41 @@ $ node examples/veins/run.mjs
 `now=4` stands for people whose veins had kept them from all sport, hobbies and social life. 59 of 100 of
 them were not held back any more after the operation.
 
+## In the United States
+
+You may have the answers already. Since 1 July 2024, hospitals in Medicare's Inpatient Quality Reporting
+program have to ask patients before and after a planned first hip or knee replacement with a hospital stay:
+in the 90 days before surgery, and again 300 to 425 days after it. That goes for patients of 65 or over in
+fee-for-service Medicare, and for at least half of them the answers have to be complete. More about it is on
+[this page](https://www.aaos.org/registries/quality-collaborations/iqr-resources) of the American Academy of
+Orthopaedic Surgeons and in [these
+slides](https://www.aahks.org/wp-content/uploads/2024/11/Health-Policy-Fellow-Update-PRO-PM-AAHKS-Plate-10-29-24.pdf)
+of the American Association of Hip and Knee Surgeons. With this kit, hospitals could count such answers together,
+and tell the next patient how it went for people like them.
+
+Here are three made-up US hospitals, and how their patients were about a year after they got a new knee:
+
+```console
+$ node examples/knees-us/run.mjs
+  now=3      56 of 100          92 of 165 people   likely range 48 to 64
+```
+
+`now=3` stands for people who had a lot of difficulty getting up from a chair before surgery. 56 of 100 of
+them had little or none a year later. One of the hospitals has a row for each patient. The other two have a
+row for each survey and a date of birth instead of an age, and one of them writes 9999 for no answer. Their
+[own words](#if-your-file-has-a-row-for-each-survey) tell the kit what that means.
+
+- **It doesn't report to Medicare.** The kit does not replace anything you have to send in.
+- **No hospital has tried it.** The columns are made up, too. We don't know which ones Medicare or a registry
+  wants.
+- **The questions are not in it.** The three topics also come up in the questionnaire
+  [KOOS, JR.](https://www.hss.edu/files/hss-koos-jr.pdf), which nobody may change. Ask your patients with the
+  original.
+- **Real answers of this kind are not public.** For those we suggest at least ten hospitals, and
+  [noise](#noise-for-data-that-is-not-public) protects people as well. The example has neither, to keep it short.
+  Ask your privacy officer first. What [our two pages for hospitals](https://a-hundred.like-you.workers.dev/kit/for-hospitals/)
+  say about the law is about the United Kingdom.
+
 ## From a CSV to a published region
 
 A region is a group of at least three desks that are added up together. In real life each clinic
@@ -78,7 +124,8 @@ node desk.mjs keys --code WEST --name "West Eye Clinic" --out try/west
 ```
 
 Each desk now has two files. `desk.private.json` never leaves the desk. `desk.public.json` goes to
-whoever makes the region's list, by any means, such as email.
+whoever makes the region's list, by any means, such as email. Everybody's file has the same name, so that
+person puts each one into a folder of its own.
 
 **2. One person joins the shared files into a list, the roster.**
 
@@ -95,7 +142,8 @@ answers in its file are not in the catalogue or don't look right. Nothing is wri
 can still be put right. Then every desk does two things itself:
 
 - It makes sure that every name in the list is a real clinic.
-- It reads the list number to every other desk, for example in a video call.
+- It reads the list number to every other desk, for example in a video call. Read it out, and don't share
+  the screen: it also shows the desk's own counts.
 
 Do not skip this step, and do not leave it to the person who made the list. Somebody who gives one
 desk a list with false keys, or with clinics that do not exist, can uncover that desk's tables.
@@ -108,8 +156,8 @@ node desk.mjs publish --private try/south/desk.private.json --roster try/roster.
 node desk.mjs publish --private try/west/desk.private.json --roster try/roster.json --catalogue examples/eyes/catalogue.json --answers examples/eyes/made-up-west.csv --site try/site --list "LIST NUMBER"
 ```
 
-The command writes the desk's folder, such as `try/site/north`. Everything in that folder is safe to
-send around. Before that, it shows you how many people answered each question, and how many of 100 gave
+The command writes the desk's folder, such as `try/site/north`. Everything in that folder is made to be
+public. Before that, it shows you how many people answered each question, and how many of 100 gave
 an answer that counts, before and after treatment. Look at these numbers. Once they are hidden, nobody
 can notice a mistake in them any more. The command itself stops and asks you in two cases:
 
@@ -131,10 +179,11 @@ column that is sound.
 node desk.mjs bundle --roster try/roster.json --catalogue examples/eyes/catalogue.json --site try/site
 ```
 
-This puts the tables of all desks for one question into one file, so that a page can fetch them in
-one go. It also checks everything, and says which desk is missing or wrong. And it tells you what the
-totals could give away once they are online. Once all is well, each desk deletes its
-`desk.private.json`. The next edition gets new keys.
+This puts the tables of all desks for one question into one file, so that a page can fetch them in one
+go. It also checks every signature, every table and every sum, and says which desk is missing or sent
+files that don't fit. It can't tell whether a desk counted honestly. And it tells you what the totals
+could give away once they are online. Once all is well, each desk deletes its `desk.private.json`. The
+next edition gets new keys.
 
 **6. Put the folder `try/site` online**, on any web host. If pages on other sites should read it,
 the host has to send the header `Access-Control-Allow-Origin: *` with the `.json` and `.bin` files.
@@ -158,6 +207,33 @@ Added up from 3 desks in 1 region
 The likely range is where the figure would most likely land if many more people had answered (the
 95% Wilson interval).
 
+## A desk in Python
+
+If your data team works with Python, a desk can use [`python/desk.py`](python/desk.py). It is one file, and it
+needs Python 3.10 or later with one package. These lines take the place of the ones for NORTH above:
+
+```console
+$ pip install cryptography
+$ python python/desk.py keys --code NORTH --name "North Eye Clinic" --out try/north
+$ python python/desk.py publish --private try/north/desk.private.json --roster try/roster.json --catalogue examples/eyes/catalogue.json --answers examples/eyes/made-up-north.csv --site try/site
+$ python python/desk.py publish --private try/north/desk.private.json --roster try/roster.json --catalogue examples/eyes/catalogue.json --answers examples/eyes/made-up-north.csv --site try/site --list "LIST NUMBER"
+$ python python/desk.py open try/site --csv try/totals.csv
+```
+
+The first `publish` is only a look at the list and at the counts. `open` checks a packed region and adds it up,
+from a folder or from its web address. Making the list and packing the region, steps 2 and 5, stay with
+`desk.mjs`. The files are the same, so one region can have desks of both kinds. But stay with one of the two for
+a whole edition, because each keeps its own note of what it published.
+
+It does less than `desk.mjs`. Your file has to be in UTF-8, have one row for each patient, use the words of the
+catalogue, and have no line with sums. If yours is different, open it on our
+[kit page](https://a-hundred.like-you.workers.dev/kit/#your-file) together with your group's catalogue.
+The page writes a small `answers.csv` that this desk can read. The desk in Python doesn't notice when a patient has
+two rows, or when best and worst are swapped in a column, and it gives no figures of a desk's own.
+
+An AI wrote its first version from our documents alone, without a look at our code. What the documents lacked
+then is in [PROTOCOL.md](PROTOCOL.md) now, for all who want to write a program of their own.
+
 ## Your own questions
 
 The catalogue is a JSON file that says which questions to count and how. Every desk of a region
@@ -177,15 +253,15 @@ from. Texts must match the CSV letter by letter. All of them need quotation mark
 | `best` | Only if `counted` holds the bad answers, such as "still in severe pain". The best of the levels, which is the first or the last of them. `publish` needs it to notice when best and worst are swapped. |
 | `traits` | What makes two people alike for this question, the most important first. The list may be empty. |
 | `name`, `can` | Words for people: "Read a newspaper", "could read a newspaper easily or with a little difficulty". |
-| `joint` | Only if your answers come in several files with different columns, such as knees and hips. It says which file the question belongs to. |
-| `leaveOut` | Only if you know that some desks' answers to this question are unusable. A list of their codes, or how the codes start. |
+| `joint` | Only if your answers come in several files with different columns, such as knees and hips. It says which file the question belongs to. Then every question needs one. Tell `publish` which file is which: `--answers knee=knees.csv`. |
+| `leaveOut` | Only if you know that some desks' answers to this question are unusable. A list of their codes, or how the codes start. At least three desks have to be left, or none, and two questions about the same answers have to leave out the same desks. Otherwise a total, or the difference of two, would be one desk's own table, so `roster` and `publish` refuse it. |
 
 **`traits`** describes the traits by name. There are three kinds. All of them have `bins`, the
 groups that people are sorted into.
 
 | Kind | Fields | Example |
 | --- | --- | --- |
-| The same question, asked before treatment | `bins`: its levels, and `"?"` for no answer | `now` |
+| The same question, asked before treatment | `bins`: its levels, and `"?"` for no answer. Or groups of its levels, with a `map` as in the next line. | `now` |
 | A column | `column`, and a `map` from each bin to the values that belong in it. One bin is `"?"`. | `drives` |
 | How many columns say yes | `countOf`: the columns. `equals`: the value that means yes. Anything else counts as no. The bins are `"0"`, `"1"` and so on, without a gap. The last one needs a `+`, such as `"2+"`, if somebody can have more than that. | `conditions` |
 
@@ -195,10 +271,66 @@ count, it stops. `deskColumn` names a column with the desk's code. If the file h
 publishing stops when it finds another desk's rows.
 
 **`noAnswer`** is optional, too. It lists what your files say when somebody gave no answer, such as
-`["9", "n/a"]`. Then `publish` does not take that for an unknown answer. An empty cell always means
-no answer.
+`["9", "n/a"]`. Then `publish` does not take that for an unknown answer. An empty cell means no
+answer, unless one of your `levels` or a `map` has the empty text `""` in it.
 
 You can add fields of your own, such as texts for your page. The kit ignores them.
+
+**Ages and other numbers** have to go into groups, because a table has no room for every age. In a `map`,
+each number needs an entry of its own, such as `"65 to 74": ["65", "66", "67"]` and so on. Our
+[kit page](https://a-hundred.like-you.workers.dev/kit/#your-file) writes that for you: open your file there,
+choose the column with the ages, and save `catalogue.json`. Or make a column with groups in Excel. If the
+age is in `C2`, this does it: `=IF(C2="","",IF(C2<65,"under 65",IF(C2<75,"65 to 74","75 or more")))`.
+All desks need the same groups, so agree on them first.
+
+### If your file has other words
+
+Every desk uses the same catalogue. But your file may say "Treppe nachher" where the catalogue says "Stairs,
+after". You need not change your file. Write down once what your own words mean, in a file such as
+`words.json`, and give it to `publish` with `--words words.json`:
+
+```json
+{
+  "columns": { "Stairs, after": "Treppe nachher" },
+  "answers": { "Stairs, after": { "kein Problem": "no trouble", "geht nicht": "cannot do it", "9": "" } }
+}
+```
+
+The catalogue's name of the column always comes first. Under `columns`, your own name for it follows. Under
+`answers`, your own answers stand on the left and the catalogue's on the right. `""` means that somebody did
+not answer. What is the same in both need not be in there. The kit page writes this file for you as well, if
+you open your group's catalogue there next to your own file. It also makes a small `answers.csv` in the
+catalogue's words. No names and no dates of birth are in it, and the desk in this kit needs no `--words` for it.
+
+### If your file has a row for each survey
+
+Then a patient stands in the file twice, once from before the treatment and once from after it. The kit
+takes each row for a person, so `publish` stops when it sees such a file. Say in the same `words.json` which
+rows belong together:
+
+```json
+{
+  "visits": { "patient": "MRN", "column": "Survey", "before": "Pre-op", "after": "Post-op 1 year" },
+  "ages": { "Age": { "born": "DOB", "on": "Surgery Date" } },
+  "columns": { "Stairs, before": "Knee Stairs, before", "Stairs, after": "Knee Stairs, after" }
+}
+```
+
+`patient` is the column with the patient's number, and `column` the one that says which time it was. The kit
+makes one row out of the two, leaves out the rows from other times, and tells you how many. The answers in
+"Knee Stairs" are then in "Knee Stairs, before" and "Knee Stairs, after". What stands in only one of the rows,
+such as the date of surgery, is taken from there. If somebody was treated twice, use a column that has another
+number for each treatment.
+
+`ages` is for a file with a date of birth instead of an age. It makes a new column, here "Age", with the age
+on the day of surgery. The kit reads dates such as 2024-07-31, 7/31/2024, 31/7/2024, 31.7.2024 and
+31-JUL-2024. The kit page finds all of this by itself and writes it into `words.json` for you.
+
+Are before and after in two files? Copy one below the other in Excel first, and add a column that says which
+is which. Such a column also helps if your file only has the date of each survey. If that date is in `G2` and
+the day of surgery in `E2`, this makes it: `=IF(G2<=E2,"before",IF(G2-E2<300,"too early","after"))`.
+
+### After a change
 
 The roster is made for one exact catalogue. After any change to it, make a new roster (step 2).
 
@@ -208,31 +340,43 @@ for each question are usually enough.
 ## What the hiding protects, and what it does not
 
 Somebody who has all published files can read the region's totals, and whatever a desk chooses to
-say about itself. The table of a single desk can't be worked out. That goes for the web host and for
-the person who packs the region, too. It also holds when some desks work together, as long as at
-least two others stay out of it. All they can work out then is what those others have together.
+say about itself. As far as we know, the table of a single desk can't be worked out. That goes for the web
+host and for the person who packs the region, too, as long as all of these answers are published only once. It also
+holds when some desks work together, as long as at least two others stay out of it. All they can work out
+then is what those others have together.
 
 It does **not** protect against these:
 
 - **The totals themselves.** They are public and exact, and a cell may hold a single person. Somebody
   who knows a lot about that person could find the rest of their answers there. Larger regions and
   fewer traits help. So does noise, see below.
+- **A public file about the same people.** It shows who is in each group, record by record, and an exact
+  total adds what the file leaves out or blanks out. Where a whole group gave the same answer, it is the
+  answer of each of these records. With several totals, one find leads to the next, as in a sudoku. The
+  file may also come out later than the total. Fewer traits help, and so does noise.
 - **All other desks together.** If every other desk takes its own table away from the total, the last
-  desk's table is left. With three desks, two are enough for that. For answers that are not public, we
-  suggest at least ten desks that belong to different owners.
+  desk's table is left. With three desks, two are enough for that. A company that handles the
+  questionnaires of several hospitals counts as all of them, because it has their answers. For answers
+  that are not public, we suggest at least ten desks that belong to different owners.
 - **Desks that do not exist.** Somebody could put clinics into the list that they made up, and then
   play all the other desks alone. So every desk has to make sure that each name is a real clinic.
 - **False keys in the list.** That is why every desk has to compare the list number with every other
   desk itself.
 - **A desk that makes numbers up.** The signature shows who published a table. It can't show that the
-  table is true.
+  table is true, and one false table is enough to make the total say anything. A hidden table can hold any
+  number, also less than nobody, and the desk that publishes last can work out what all the others have
+  together. `verify` notices only what contradicts the desks' own figures, if they give any.
 - **A desk that publishes rubbish.** Then nothing cancels, and the region can't be added up. `verify`
   notices that, unless a table has only a few cells. But nobody can prove which desk it was, because
   every hidden table looks like rubbish. All have to start again with new keys and a new list.
+- **Two versions for two readers.** A desk can sign twice, and a web host can show each reader another
+  version, or last year's. Each is sound in itself, so `verify` is content with it. To notice that, compare
+  the SHA-256 of `region.json` with another reader's.
 - **A private file that gets out.** Whoever has it can uncover the tables that this desk published with
   it, also after years. That is why every edition gets new keys, and the old file gets deleted.
-- **Two editions compared.** What changed in between can be read. There is
-  [a simple rule](#starting-a-group-leaving-it-joining-it) that avoids it.
+- **Two editions compared.** What changed in between can be read. A round that was given up because a desk
+  was missing is an edition, too. There is [a simple rule](#starting-a-group-leaving-it-joining-it) that
+  avoids it.
 - **Time.** What is online stays online. If anyone ever builds a large quantum computer, it could
   work out the keys from the roster, and uncover old tables with them.
 
@@ -265,11 +409,12 @@ What it costs and what it gives, measured on the data this kit was made for: 40 
 | 10 | 59 of 100 times | 1.8 | 15.8 | 4.7 | 1.9 | 0.5 |
 | 20 | 54 of 100 times | 0.8 | 25.7 | 9.1 | 3.6 | 1.0 |
 
-The guess is made by somebody who knows the answers of everyone else in the region. Tossing a coin
-is right 50 of 100 times. A person can be in 20 tables here, which makes guessing easier. Epsilon is
-the measure that researchers use for the same thing (differential privacy, with a delta of 0.00001).
-The smaller it is, the better a person is hidden. The other columns show the middle case. In the
-worst 5 of 100 cases, the figure is off by about two to six times as much, or more.
+The guess is made by somebody who knows the answers of everyone else in the region. Tossing a coin is
+right 50 of 100 times. A person can be in 20 tables here, which makes guessing easier. With noise,
+`bundle` tells you how often this guess is right with your own questions. Epsilon is the measure that
+researchers use for the same thing (differential privacy, with a delta of 0.00001). The smaller it is,
+the better a person is hidden. The other columns show the middle case. In the worst 5 of 100 cases,
+the figure is off by about two to six times as much, or more.
 
 So noise works for large groups and ruins small ones. If you need it, use few traits.
 
@@ -301,6 +446,7 @@ Every roster starts a new edition with random numbers of its own.
 folder and hands on the new `desk.public.json`. Once the region is packed and checked, every desk
 deletes its private file, also from its backups. After that, the file can't uncover the old tables for
 anybody any more, not even for the desk itself.
+`publish` stops if a private file has published another edition before.
 
 **The private file remembers what was published.** In one edition a desk can publish one set of
 answers, and only one. If it published two different tables behind the same random numbers, anyone
@@ -315,6 +461,17 @@ that edition. The note can only help if there is one such file:
 in between. If one person was added, it is that person. If one desk was added or left, it is that
 desk's table. The next section says how to keep clear of that.
 
+**The kit stops where it can notice a second edition of the same people**, and says what is safe instead:
+
+| Command | It stops when |
+| --- | --- |
+| `roster` | the old list for a region with the same id is still there |
+| `publish` | the desk's private file, or its folder in `--site`, holds another edition of this region |
+| `bundle` | more than half of the answers seem to be the same as in the last edition. It finds that one in `--site`, or you name it with `--last`. |
+
+With new keys, new folders and no last edition at hand, there is nothing left to notice. So `publish` and
+`bundle` ask you, too.
+
 ## Starting a group, leaving it, joining it
 
 One rule makes most of this easy: **make one edition for each period, such as a year of operations,
@@ -323,10 +480,12 @@ still be added up, like regions. For that, keep the questions as they are, and g
 its own, such as `lakes-2026` and `lakes-2027`.
 
 **Before the first step**, the clinics agree on the questions, the period, the noise, a closing day, and
-who makes the list and packs the region. That person needs no special trust. They can't open a table, and
-every desk checks the list itself. Three clinics are the least that works. For answers that are not
-public, we suggest at least ten that belong to different owners. If you are many more, make several
-regions. Then a clinic that is late holds up its own region only.
+who makes the list and packs the region. That person can't open a table, as long as every desk checks the
+list itself, and nobody publishes the same answers twice. But they have all hidden tables before anybody
+else does. So never start a second round only because they say that a desk is missing. Three clinics are
+the least that works. For answers that are not public, we suggest at least ten that belong to different
+owners. If you are many more, make several regions. Then a clinic that is late holds up its own region
+only.
 
 **Before it goes online**, everyone looks at the total. NHS England blanks out age and sex where five or
 fewer people of a hospital share them. Take the same rule: in each cell of the total there is nobody, or
@@ -336,23 +495,36 @@ clinics or [noise](#noise-for-data-that-is-not-public). Questions with two or th
 pass. In our own regions none does, and we can live with that only because the records are public. So if
 yours are not, plan with noise, or with one trait at most.
 
-**A desk is missing on the closing day.** Without its table the random numbers don't cancel. So the
-others make new keys and a new list without it, and publish again. For each of them that is a few
-commands. What they had published under the old list stays hidden, as long as the missing desk does not
-publish under it later. So that desk deletes its private file.
+**A group can be large enough and still give everybody in it away**: when all of them gave the same answer.
+Say a total shows eight people who were alike before and after their operation, and all eight had said that they
+felt anxious or low. Whoever knows one of them that well now knows this, too. Our own regions, made from public
+records, have such groups. `bundle` names the questions with them.
+
+**A desk is missing on the closing day.** Without its table the random numbers don't cancel. First ask that
+desk itself, by phone, whether it has run `publish` with this list. Don't leave that to the person who packs.
+
+- **It has not.** Then it deletes its private file, so that it can't do so later either. The others make new
+  keys and a new list without it, and publish again. For each of them that is a few commands.
+- **It has, or nobody knows.** Then the others must not start again without it. Whoever has its folder and
+  the first ones of all the others can add them up. If they take the new total away, the table of the missing
+  desk is left, exact to the last person and without any key. So wait for its folder, or give up this period.
 
 **A desk wants to leave.** What is online stays online. It also goes on working, because all files are
 in the region's folder. Do not make a second edition of the same answers without that desk: the old total
 minus the new one would be its table. It simply does not take part in the next period.
 
 **A new desk wants to join.** It joins with the next period. If the others published the same answers
-again, the new total minus the old one would be the newcomer's table. `bundle` mostly notices that, if you
-show it the last edition with `--last`. The newcomer's older answers can go into a region of newcomers,
-if there are enough of them.
+again, the new total minus the old one would be the newcomer's table. Most of the time `bundle` notices that
+and stops, if you show it the last edition with `--last`. The newcomer's older answers can go into a region
+of newcomers, if there are enough of them.
 
 **A desk finds a mistake.** A corrected edition shows everybody what was corrected, in the same way. If
 that would give people away, let the edition stand, say next to the figure what is wrong with it, and do it
 right in the next period.
+
+**A patient wants to be taken out.** Once the total is online, that would do harm: the old total minus the
+new one would be this one person, with all their answers. So ask people before you count them, and leave out
+whoever objects before the desk publishes.
 
 ## A desk's own figures
 
@@ -365,12 +537,29 @@ Normally a desk says nothing about itself. With `--own-figures`, `publish` also 
 | `of100` | How many of 100 gave one of the `counted` answers. |
 | `before` | How many of 100 of the same people could do it before treatment. It is only there if the question has a trait with that answer, such as `now`. |
 
-**What a real clinic can safely say about itself** is this: one figure for each question, if at least
-30 people answered it. Such a figure is about all of them together, so nobody can tell from it who said
-what. There is one exception. If all of them said the same, everybody knows what each one said. So look
-for 0 and 100 first. `publish` shows you the figures and writes nothing as long as you leave `--list`
-out. Put the likely range next to each figure, because with 30 people chance alone moves it a lot.
+**What a real clinic can say about itself** is this: one figure for each question, if at least
+30 people answered it. Such a figure is about all of them together, so nobody can tell from it who
+said what. There are two exceptions. If all of them said the same, everybody knows what each one said.
+And close to 0 or 100, only a few people are left on one side. Of 35 people, "3 of 100" is exactly
+one. Put the likely range next to each figure, because with 30 people chance alone moves it a lot.
 `likelyRange` in `lib/answer.js` works it out.
+
+**So `publish` holds some figures back.** If only 5 people or fewer gave an answer that counts, or only 5
+or fewer gave another one, the desk gives no figure for this question. If that is so only for `before`,
+only `before` is missing. NHS England blanks out age and sex by the same number. `publish` shows you which
+figures these are, and writes nothing as long as you leave `--list` out. If your own rule wants more than
+5 people, leave `--own-figures` out.
+
+**What is held back is not a secret.** `own.json` lists it under `heldBack`, such as
+`"infection": { "people": 105, "few": "counted" }`. Here about 105 people answered, and 5 or fewer of
+them gave an answer that counts. With `"others"`, 5 or fewer gave another one. `verify` needs that to
+compare the desk with the total. The exact total minus the figures of all other clinics can show how many
+it was: with three clinics sometimes for certain, with ten or more hardly. The clinic's other figures can
+show it, too, if several questions count the same column.
+
+**If anybody can read the answers anyway**, `--records-are-public` holds nothing back. Use it only if anybody
+can already read these answers one by one, as in the records that NHS England publishes. We use it for our
+256 desks. Never use it for answers that only your clinic has.
 
 **Never publish counts of small groups**, such as drivers with both diabetes and glaucoma. Where only a
 few people are alike, somebody who knows one of them could find the rest of their answers. The hidden
@@ -386,7 +575,7 @@ In a region with noise, `publish` refuses it, because such figures would undo th
 
 ```text
 site/
-  region.json             the roster, plus the hash of every desk.json and every bundle
+  region.json             the roster, plus the hash of every desk.json and of every file in bundles/
   catalogue.json          the questions
   bundles/read.bin        the region's tables for one question, one desk after the other
   bundles/read.json       the hash of each desk's part of that file
@@ -425,7 +614,8 @@ print([sum(numbers[cell::cells]) % 65536 for cell in range(cells)])
 With noise, a cell can fall below zero. Read sums above 49,151 as negative: take 65,536 away. This
 short program trusts the files. Compare them with their hashes first if they come from somebody else.
 
-**How a table is hidden**, if you want to write a kit of your own:
+**How a table is hidden.** If you want to write a kit of your own, [PROTOCOL.md](PROTOCOL.md) has every field and
+every byte, with an example to recompute. This is the heart of it:
 
 1. Two desks make a shared secret from one's private and the other's public `agree` key: ECDH on the
    curve P-256, 32 bytes.
@@ -452,7 +642,7 @@ to large. All others follow in the order of the file.
 The signature is ECDSA on P-256 with SHA-256, over `desk.json` in compact form without its `signature`.
 Public keys are raw points, private keys PKCS 8, all in base64url.
 
-This section is enough to go by. `tests/second-look/second_look.py` in our repository was written
+This section is enough to open a table. `tests/second-look/second_look.py` in our repository was written
 from it alone, with nothing but Python's standard library. It opens tables of our desks, and finds
 in every cell what a direct count of the records gives.
 
@@ -491,16 +681,24 @@ only to try things out. Whoever runs the page could keep a copy of the keys.
 
 - A region needs at least 3 desks. With two, each could work out the other's table. For answers that
   are not public, we suggest at least ten.
-- One cell of a region's total holds at most 49,151 people, and one cell of a desk 32,767. `publish`
-  warns when that could become tight. Then make smaller regions. Any number of regions can be added
-  up afterwards.
+- One cell of a region's total has room for 49,151 people. A larger total can start again at 0 and look
+  like a small number, and nobody would notice. No desk knows how large the others are. So `publish`
+  stops when a desk has more than its share in one cell: 49,151 divided by the number of desks. Then use
+  one more trait, or make two regions, such as one for each half of the year. Any number of regions can be
+  added up afterwards. If the whole region has no more than 49,151 people, nothing can go wrong, and
+  `--accept-large` goes on.
+- Noise needs some of this room: 10 times as many people as `--noise` says. And one cell of a single desk
+  never holds more than 32,767 people.
 - A table has at most 20,000 cells.
-- The CSV has to be in UTF-8, with column names in the first line. The values can be separated by
-  commas, semicolons or tabs.
+- The CSV needs column names in its first line. Apart from that, it can be just as Excel saves it: as "CSV",
+  "CSV UTF-8" or "Unicode text", with commas, semicolons or tabs between the values. `publish` tells you how
+  it has read the file. It leaves out empty lines, and a line with sums, which begins with a word such as
+  "Total".
 
 ## Licence
 
-Apache License 2.0, see [LICENSE](LICENSE). The answers of the eye clinics are made up and free to use.
+Apache License 2.0, see [LICENSE](LICENSE). The answers of the eye clinics and of the three US hospitals are
+made up and free to use.
 
 `examples/veins` contains information from NHS Digital, now part of NHS England, licensed under the
 current version of the [Open Government

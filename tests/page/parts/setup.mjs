@@ -1,10 +1,11 @@
-// The panel that sets up the AI. A judge with a key of their own goes through it first, and a key may
-// only ever reach the company that the visitor has read on the button.
+// The panel that sets up the AI. Whoever has a key of their own goes through it first, and a key may only
+// ever reach the company that the visitor has read on the button.
 
 import assert from "node:assert/strict";
 import test from "node:test";
+import { gate } from "../helpers/model.mjs";
 import { visitWith } from "../helpers/visits.mjs";
-import { caption, openPage, scene, textOf } from "../helpers/window.mjs";
+import { caption, openPage, scene, textOf, write } from "../helpers/window.mjs";
 
 const COMPANIES = {
   Otari: "https://api.otari.ai", OpenRouter: "https://openrouter.ai", Anthropic: "https://api.anthropic.com", OpenAI: "https://api.openai.com",
@@ -14,22 +15,43 @@ const NOT_A_REAL_KEY = "for-this-test-only-0000000000000000";
 const KEY = '[data-agent-check="key"]', SAVE = '[data-agent-check="key-save"]', COMPANY = '.setup select[name="provider"]', STATUS = ".setup form [role=status]";
 
 const refused = async () => ({ status: 401, contentType: "application/json", body: '{"error":{"message":"No such key","code":401}}' });
+/** A company whose AI is the stand-in for ours. */
+const answering = ({ model }) => async (request) => {
+  if (request.method() !== "POST") return { status: 404 };
+  const answer = await fetch(model.url, { method: "POST", body: request.postData() });
+  return { status: answer.status, contentType: answer.headers.get("content-type"), body: await answer.text() };
+};
 
-/** Opens the page. The test itself answers for every company, so nothing leaves this computer. */
-async function open(t, world, { before = async () => {}, company = refused, ...options } = {}) {
-  const requests = [], strangers = Object.values(COMPANIES);
-  const page = await openPage(t, world.sites, {
+/**
+ * Opens the page. The test itself answers for every company, so nothing leaves this computer.
+ *
+ * :param host: another name for this computer. The browser knows every name that ends with ".localhost"
+ */
+async function open(t, world, { before = async () => {}, company = refused, host = "localhost", ...options } = {}) {
+  const requests = [], strangers = Object.values(COMPANIES), { origins } = world.sites;
+  const main = origins.main.replace("//localhost", `//${host}`);
+  const page = await openPage(t, { ...world.sites, origins: { ...origins, main } }, {
     strangers, expected: /Failed to load resource/, ...options,
     before: async (page) => {
       page.context().on("request", (request) => requests.push(request));
-      for (const origin of strangers) await page.route(`${origin}/**`, async (route) => route.fulfill({ ...await company(route.request()), headers: { "Access-Control-Allow-Origin": "*" } }));
+      for (const origin of strangers) await page.route(`${origin}/**`, async (route) => {
+        const reply = await company(route.request());
+        await route.fulfill({ ...reply, headers: { "Access-Control-Allow-Origin": "*", ...reply.headers } });
+      });
       await before(page);
     },
   });
-  /** Who got to see this key: the origins of all requests that hold it. */
+  /**
+   * Who got to see this key: the origins of all requests that hold it. On this computer, and nowhere else, the runtime
+   * also writes a new key into a cookie (canUseByokCookie in byok.js). Until we have cleared it, it goes along to
+   * the page's own files.
+   */
   const holders = async (key) => {
     const found = new Set();
-    for (const request of requests) if (JSON.stringify([request.url(), request.postData(), await request.allHeaders()]).includes(key)) found.add(new URL(request.url()).origin);
+    for (const request of requests) {
+      const { origin } = new URL(request.url()), { cookie, ...headers } = await request.allHeaders();
+      if (JSON.stringify([request.url(), request.postData(), headers, origin !== world.sites.origins.main && cookie]).includes(key)) found.add(origin);
+    }
     return [...found];
   };
   return { page, holders, requests };
@@ -51,10 +73,10 @@ const listComes = async (page) => {
 /** The companies whose keys are kept in this tab, and on this computer. */
 const saved = (page) => page.evaluate(() => [sessionStorage.getItem("hundred-ai"), localStorage.getItem("hundred-ai")].map((one) => JSON.parse(one)?.provider ?? null));
 
-/** Asks the guide something, so that the key is used. */
-async function ask(page) {
+/** Asks the guide something, so that the AI is used. */
+async function ask(page, words = "Climbing the stairs with my bad knee") {
   await page.locator("dialog.setup").waitFor({ state: "hidden" });
-  await page.locator("#say").fill("Climbing the stairs with my bad knee");
+  await page.locator("#say").fill(words);
   await page.keyboard.press("Enter");
   await scene(page, "heard");
 }
@@ -82,6 +104,72 @@ export function setup(world) {
     });
   }
 
+  test("a copy of the page without a free AI does not offer one", async (t) => {
+    const { page } = await open(t, world, { before: (page) => page.route("**/agent-manifest.json", async (route) => {
+      const response = await route.fetch(), manifest = await response.json();
+      delete manifest.llm_router.publisher_funded;
+      await route.fulfill({ response, json: manifest });
+    }) });
+    await page.getByRole("button", { name: "Set up the AI guide" }).click();
+    await page.locator(COMPANY).waitFor();
+    assert.doesNotMatch(await textOf(page, "dialog.setup"), /free AI|our account/);
+  });
+
+  // One text for the settings, the list and the guide: see which-ai.js.
+  const OURS = "This page costs you nothing, and neither does this AI: it runs at Cloudflare on our account. It is Gemma 4 26B, an open model by Google.";
+  const FREE = ".setup-parts > section:first-child";
+  test("it says which AI answers, who pays for it, what this visit has taken and what is left for today", async (t) => {
+    const words = "Walking up the stairs with my bad knee", { page } = await open(t, world);
+    const free = async (end) => { await page.locator(FREE).filter({ hasText: end }).waitFor(); return textOf(page, FREE); };
+    await page.locator("#ai").click();
+    assert.equal(await free("are left."), `Our free AI ${OURS} This visit has not used it yet. Of today's share for everybody, 100 of 100 are left. This one is on now.`);
+    assert.equal(await page.locator(".setup .now").isVisible(), false, "it stands there once");
+    await page.keyboard.press("Escape");
+    await ask(page, words);
+    await caption(page);
+    const answers = world.sites.model.askedAbout(words).length;
+    assert.ok(answers > 0);
+    // The stand-in says of each answer that it took 1,000 tokens in and 50 out: 9.091 and 1.364 neurons, or 0.0115001 cents.
+    const taken = `This visit so far: ${answers} ${answers === 1 ? "answer" : "answers"}, about ${(Math.round(answers * 10.5) * 100).toLocaleString("en-GB")} tokens, ${Number((answers * 0.0115001).toPrecision(2))} US cents at Cloudflare's price.`;
+    await page.locator("#ai").click();
+    assert.equal(await free("are left."), `Our free AI ${OURS} ${taken} Of today's share for everybody, 100 of 100 are left. This one is on now.`);
+    await page.keyboard.press("Escape");
+    await page.locator("#asked").click();
+    await page.locator("dialog.asked").getByText("This visit so far").waitFor();
+    assert.ok((await textOf(page, "dialog.asked")).endsWith(` ${OURS} ${taken}`), "the list ends with it, too");
+  });
+
+  test("when today's share is used up, it says when the next one begins", async (t) => {
+    const words = "What is it like to clean the windows with a new hip, they said?";
+    const { page } = await open(t, world, { kept: visitWith(["knee-kneel"]), place: { scene: "answer", question: "knee-kneel" } });
+    world.sites.model.when(words, () => ({ status: 429, says: "3036: you have used up your daily free allocation of 10,000 neurons" }));
+    await write(page, words);
+    await page.keyboard.press("Enter");
+    assert.match(await caption(page), /Our free AI allowance for today is used up\./);
+    await page.locator("#guide .more-ways").getByRole("button", { name: "AI settings" }).click();
+    await page.locator(FREE).filter({ hasText: "is used up" }).waitFor();
+    assert.match(await textOf(page, FREE), /^Our free AI This page costs you nothing, and neither does this AI: .* Today's share for everybody is used up\. The next one begins at \d\d:\d\d\.$/);
+    assert.equal(await textOf(page, ".setup .now"), "No AI is on. The page matches your words one by one.");
+  });
+
+  test("before a key is saved, it names the model that will answer and says how large a visit is", async (t) => {
+    const { page } = await open(t, world), form = () => textOf(page, ".setup form");
+    await page.locator("#ai").click();
+    await page.locator(COMPANY).waitFor();
+    assert.doesNotMatch(await form(), /model, the guide uses/);
+    const visit = "In our tests a visit took about 12 calls: the AI read 13,000 tokens and wrote 700.";
+    for (const [name, model] of [["Groq", "gpt-oss-120b, an open one by OpenAI"], ["OpenAI", "GPT-5.5 by OpenAI"], ["OpenRouter", "Gemma 4 31B, an open one by Google"]]) {
+      await page.locator(COMPANY).selectOption({ label: name });
+      assert.ok((await form()).includes(`Unless you write another model, the guide uses ${model}. ${visit}`), `${name}: ${await form()}`);
+    }
+    await page.locator('.setup input[name="model"]').fill("another/model");
+    await page.locator(KEY).fill(`test-key-${NOT_A_REAL_KEY}`);
+    await page.locator(SAVE).click();
+    await page.locator("dialog.setup").waitFor({ state: "hidden" });
+    await page.locator("#ai").click();
+    await page.locator(".setup .now").filter({ hasText: "Its name is another/model." }).waitFor();
+  });
+
   test("a key goes to its company and nowhere else", async (t) => {
     const { page, holders } = await open(t, world), key = `test-key-${NOT_A_REAL_KEY}`;
     await page.locator("#ai").click();
@@ -102,26 +190,23 @@ export function setup(world) {
   test("a whole conversation on a key of the visitor's own shows it to no other website and not to us", async (t) => {
     const words = "What does research say about kneeling on my own account?", key = `test-key-${NOT_A_REAL_KEY}`;
     const { page, holders, requests } = await open(t, world, {
-      kept: visitWith(["knee-kneel"]), place: { scene: "answer", question: "knee-kneel" },
-      company: async (request) => {
-        if (request.method() !== "POST") return { status: 404 };
-        const answer = await fetch(world.sites.model.url, { method: "POST", body: request.postData() });
-        return { status: answer.status, contentType: answer.headers.get("content-type"), body: await answer.text() };
-      },
+      kept: visitWith(["knee-kneel"]), place: { scene: "answer", question: "knee-kneel" }, company: answering(world.sites),
     });
     await page.locator("#ai").click();
     await page.locator(COMPANY).selectOption({ label: "OpenRouter" });
     await page.locator(KEY).fill(key);
     await page.locator(SAVE).click();
     await page.locator("dialog.setup").waitFor({ state: "hidden" });
-    await page.locator("#guide-box").fill(words);
+    await write(page, words);
     await page.keyboard.press("Enter");
     await page.locator("dialog.request").getByRole("button", { name: "Send it" }).click();
     await scene(page, "found");
     assert.match(await caption(page), /kneel/i);
     assert.ok(world.sites.model.askedAbout(words).length > 0, "the visitor's AI was never asked");
     assert.deepEqual(await holders(key), [COMPANIES.OpenRouter]);
-    assert.deepEqual(requests.filter((request) => request.url().startsWith(world.sites.relay)).map((request) => request.url()), []);
+    // As long as there was no key, the settings may have asked our relay how much is left for today. It got nothing else.
+    const toUs = requests.filter((request) => request.url().startsWith(world.sites.relay)).map((request) => `${request.method()} ${request.url()}`);
+    assert.deepEqual(toUs.filter((request) => request !== `GET ${world.sites.relay}/v1/allowance`), []);
   });
 
   test("a key stays in this tab unless it is to be kept, and goes when the visitor says so", async (t) => {
@@ -137,7 +222,8 @@ export function setup(world) {
     assert.deepEqual(await saved(page), ["groq", null]);
     await page.locator("#ai").click();
     assert.equal(await page.locator(KEY).inputValue(), "");
-    assert.match(await textOf(page, ".setup .now"), /^On now: Groq, .+ Stop using it$/);
+    await page.locator(".setup .now").filter({ hasText: "has not used it yet" }).waitFor();
+    assert.equal(await textOf(page, ".setup .now"), "This page costs you nothing, and this AI runs on your own account at Groq, where you pay if it costs anything. It is gpt-oss-120b, an open model by OpenAI. This visit has not used it yet. Stop using it");
     await page.getByRole("button", { name: "Stop using it" }).click();
     await page.waitForFunction(() => document.activeElement.id === "setup-title");
     assert.deepEqual(await saved(page), [null, null]);
@@ -149,6 +235,65 @@ export function setup(world) {
     await page.getByRole("button", { name: "Go on without an AI" }).click();
     await panel.waitFor({ state: "hidden" });
     assert.deepEqual(await saved(page), [null, null]);
+  });
+
+  // The page once said that the AI is off, or that the key is deleted. Then the same AI got their words once more.
+  for (const [change, flowers, says] of [
+    ["Go on without an AI", "dahlias", /^The AI is off\. The page matches your words one by one\./],
+    ["Stop using it", "lilies", /^The key is deleted from this browser\./],
+    ["Save and use it with Groq", "asters", /^The AI guide is on: Groq, /],
+  ]) test(`"${change}", while an AI reads: it gets nothing more, and the page says so`, async (t) => {
+    const words = `I want to kneel and plant my ${flowers} again, it is my knee`, { model } = world.sites, reading = gate();
+    model.when(words, reading.step);
+    const { page } = await open(t, world, { company: answering(world.sites) });
+    const panel = page.locator("dialog.setup"), press = (name) => page.getByRole("button", { name }).click();
+    const typeKey = () => page.locator(KEY).fill(`gsk_${NOT_A_REAL_KEY}`);
+    if (change === "Stop using it") {
+      await page.locator("#ai").click();
+      await typeKey();
+      await press("Save and use it with Groq");
+      await panel.waitFor({ state: "hidden" });
+    }
+    const isAsked = page.waitForRequest((request) => request.method() === "POST" && request.url().endsWith("/chat/completions"));
+    await page.locator("#say").fill(words);
+    await page.keyboard.press("Enter");
+    await isAsked;
+    await scene(page, "listening");
+    await page.locator("#ai").click();
+    if (change === "Save and use it with Groq") await typeKey();
+    await press(change);
+    await scene(page, "pictures");
+    if (await panel.isVisible()) await page.keyboard.press("Escape");
+    reading.open();
+    await page.waitForTimeout(1200);
+    assert.match(await caption(page), says);
+    assert.equal(model.askedAbout(words).length, 1);
+  });
+
+  test("a key from signing in stays in this tab, too, and the copies that the runtime made are gone", async (t) => {
+    // Somebody says yes: the company sends them back with a code, and takes the code for a key.
+    const company = async (request) => {
+      const { origin, searchParams } = new URL(request.url()), from = searchParams.get("redirect_uri") ?? searchParams.get("callback_url");
+      if (!from) return { status: 200, contentType: "application/json", body: JSON.stringify({ access_token: NOT_A_REAL_KEY, key: NOT_A_REAL_KEY }) };
+      const back = new URL(from);
+      for (const [name, value] of Object.entries({ code: "only-once", state: searchParams.get("state"), iss: origin })) back.searchParams.set(name, value);
+      return { status: 302, headers: { Location: back.href } };
+    };
+    // Under the name "localhost" the runtime also puts a new key into a cookie. We clear it at once, but a file that
+    // the page fetches from us in that moment takes it along. On the web there is no such cookie. Any other name
+    // stands for the web here.
+    for (const host of ["localhost", "web.localhost"]) for (const name of ["Otari", "OpenRouter"]) {
+      // Our relay doesn't know the other name, and tells it nothing about today's share.
+      const { page, holders } = await open(t, world, { company, host, expected: /Failed to load resource|\/v1\/allowance' from origin 'http:\/\/web\.localhost/ });
+      await page.locator("#ai").click();
+      await page.getByRole("button", { name: `Sign in with ${name}` }).click();
+      await page.getByText(`You are signed in with ${name}. The guide can answer now.`).first().waitFor();
+      assert.deepEqual(await saved(page), [name.toLowerCase(), null]);
+      assert.deepEqual(await page.evaluate(() => Object.keys(localStorage)), []);
+      assert.deepEqual(await page.context().cookies(), []);
+      await ask(page);
+      if (host !== "localhost") assert.deepEqual(await holders(NOT_A_REAL_KEY), [COMPANIES[name]]);
+    }
   });
 
   test("a list of companies that arrives late changes nothing somebody chose or typed", async (t) => {

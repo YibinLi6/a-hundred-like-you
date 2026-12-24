@@ -16,15 +16,15 @@ const NO_RESEARCH = {
 };
 const kneeling = (taps, start = 0) => ({ kept: visitWith(["knee-kneel"], { start, taps }), place: { scene: "answer", question: "knee-kneel" } });
 
-/** Waits until both partner desks have said what they have on the question on stage. */
-const desksHaveSpoken = (page) => page.waitForFunction(() => ["help", "weeks"].every((id) => !document.getElementById(id).innerText.includes("One moment.")));
+/** Waits for what both partner desks have on the question on stage. */
+const desksHaveSpoken = (page) => page.waitForFunction(() => !document.getElementById("help").innerText.includes("One moment.") && document.querySelector("#weeks .calls").checkVisibility());
 
 export function questionsOnPage(world) {
   for (const joint of ["knee", "hip"]) {
     const asked = catalogue.questions.filter((question) => question.joint === joint);
 
     test(`every question about a ${joint} shows the figure that was counted without this page, and what to keep in mind`, async (t) => {
-      const ids = asked.map(({ id }) => id), kept = visitWith(ids.slice(0, 6));
+      const ids = asked.map(({ id }) => id), kept = visitWith(ids.slice(0, 6), { asked: ids });
       kept.visit.taps = visitWith(ids).visit.taps;
       const page = await openPage(t, world.sites, { kept, place: { scene: "sheet" } });
       for (const { id, kind, note } of asked) {
@@ -37,16 +37,20 @@ export function questionsOnPage(world) {
         else assert.match(await titleOf(page), new RegExp(`^${everyone} of 100 people`), id);
 
         const sure = await textOf(page, "#limits");
-        assert.match(sure, /^How sure is this\? With many more people the figure would most likely land between \d+ and \d+\./, id);
+        assert.match(sure, /^How sure is this\? Counted in another year, the figure would most likely be between \d+ and \d+\./, id);
         assert.match(sure, /It is what happened to other people, not a forecast for you\./, id);
-        if (note) assert.ok((await textOf(page, "#answer .below")).includes(note), `${id}: ${note}`);
+        if (/^People (?:under|aged) \d/.test(note)) { // the four ages say it, to whoever comes near
+          await page.locator("#ages").scrollIntoViewIfNeeded();
+          await page.locator("#ages p", { hasText: "NHS England" }).waitFor();
+          assert.match(await textOf(page, "#ages"), /^What was it at my age\? Under 60 (?:\d+ of 100|Fewer than 100 people) .+ 80 or over (?:\d+ of 100|Fewer than 100 people) /, id);
+        } else if (note) assert.ok((await textOf(page, "#answer .below")).includes(note), `${id}: ${note}`);
 
         await desksHaveSpoken(page);
         const help = await textOf(page, "#help"), cards = page.locator("#help .card");
         if (evidence.some(({ goals, joints }) => goals.includes(id) && joints.includes(joint))) assert.ok(await cards.count() >= 1, `${id}: ${help}`);
         if (await cards.count() === 0) assert.ok(help.endsWith(kind === "worry" ? NO_RESEARCH.worry : NO_RESEARCH.other), `${id}: ${help}`);
         for (const card of await cards.all()) {
-          assert.match(await card.innerText(), /Tried on: [\s\S]+Keep in mind: /, id);
+          assert.match(await card.innerText(), /(?:Tried on|For): [\s\S]+Keep in mind: /, id); // nobody was tried on for official advice
           assert.match(await card.getByRole("link").getAttribute("href"), /^https:\/\//, id);
         }
         await page.locator("#weeks .calls").evaluate((one) => { one.open = true; }); // they wait behind one line

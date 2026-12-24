@@ -6,15 +6,33 @@ const AFTER_FIRST = new Set(["tr", "zh"]); // in these languages a month stands 
 /** The month so many months later: 11 and 3 make 2. */
 export const monthAfter = (month, count) => ((month - 1 + count) % 12) + 1;
 
-/** "June", "junio", "czerwiec". */
-export const monthName = (month, code) => new Intl.DateTimeFormat(code, { month: "long", timeZone: "UTC" }).format(Date.UTC(2026, month - 1, 15));
+// "… after 3 months", as the cards of the recovery desk say it.
+const AFTER = /\bafter (?:about |at least )?(?:\d+ to )?(\d+) (week|month)s?\b/i;
+const ABOUT_KNEELING = /kneel|garden/i;
+
+/**
+ * The month from which on people can try kneeling, 1 to 12, or null when the card doesn't say it.
+ *
+ * :param card: { says, topics }, a card of the recovery desk
+ * :param planned: the month of the operation
+ */
+export function kneelingFrom({ says = "", topics = [] }, planned) {
+  const [, count, unit] = (topics.some((topic) => ABOUT_KNEELING.test(topic)) && AFTER.exec(says)) || [];
+  return count ? monthAfter(planned, /month/i.test(unit) ? Number(count) : Math.ceil(Number(count) / 4)) : null;
+}
+
+/** "June", "junio", "czerwiec". Turkish has a capital only in a date, so here "haziran". */
+export function monthName(month, code) {
+  const name = new Intl.DateTimeFormat(code, { month: "long", timeZone: "UTC" }).format(Date.UTC(2026, month - 1, 15));
+  return code === "tr" ? name.toLocaleLowerCase("tr") : name;
+}
 
 const isWithin = (one, other) => one.from >= other.from && one.to <= other.to;
 
 // What a month belongs to: "What can I sow in June after my operation in March?" That is what stands before
 // it, or else what stands after it.
 function nearest({ from, to }, things, code) {
-  const closest = (some) => some.toSorted((one, other) => one.gap - other.gap)[0];
+  const closest = (some) => some.sort((one, other) => one.gap - other.gap)[0];
   const before = closest(things.filter((one) => one.from < from).map((one) => ({ ...one, gap: from - (one.to <= from ? one.to : one.from) })));
   const after = closest(things.filter((one) => one.from >= to).map((one) => ({ ...one, gap: one.from - to })));
   return AFTER_FIRST.has(code) ? after ?? before : before ?? after;
@@ -33,7 +51,7 @@ export function monthsIn(reading, code, today) {
     ...reading.places("month").map((place) => ({ ...place, month: place.index + 1 })),
     ...reading.places("now").map((place) => ({ ...place, month: now })),
     ...reading.places("nextMonth").map((place) => ({ ...place, month: monthAfter(now, 1) })),
-  ].toSorted((one, other) => one.from - other.from);
+  ].sort((one, other) => one.from - other.from);
   const things = [...reading.places("asks"), ...["operation", "joint"].flatMap((line) => reading.places(line)).map((place) => ({ ...place, isOperation: true }))];
   return months.map((place) => {
     const others = things.filter((one) => !isWithin(one, place)); // "before my operation" is now

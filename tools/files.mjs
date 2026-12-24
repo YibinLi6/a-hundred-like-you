@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { existsSync, realpathSync } from "node:fs";
 import { access, copyFile, mkdir, readdir, readFile, rename, rm, stat, utimes, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { setTimeout as pause } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { inParallel } from "../kit/lib/parallel.js";
 
@@ -34,7 +35,21 @@ export async function writeWhole(file, content) {
   await mkdir(path.dirname(file), { recursive: true });
   const draft = `${file}.${process.pid}.new`;
   await writeFile(draft, content);
-  await rename(draft, file);
+  await putInPlace(draft, file);
+}
+
+const IN_USE = new Set(["EACCES", "EBUSY", "EPERM", "UNKNOWN"]);
+
+/** On Windows a file can't be replaced while another program reads it, such as a virus scanner. It is done in a moment. */
+async function putInPlace(draft, file) {
+  for (let tries = 1; ; tries += 1) {
+    try {
+      return await rename(draft, file);
+    } catch (error) {
+      if (tries === 6 || !IN_USE.has(error.code)) throw error;
+      await pause(50 * tries);
+    }
+  }
 }
 
 /** One hash over all files of a folder and their names, to tell whether anything in it changed. */
@@ -74,7 +89,7 @@ export async function bringUpToDate(target, sources) {
     await copyFile(source, draft);
     const { atime, mtime } = await stat(source);
     await utimes(draft, atime, mtime);
-    await rename(draft, copy);
+    await putInPlace(draft, copy);
     return true;
   });
   const gone = there.filter((file) => !wanted.has(file));

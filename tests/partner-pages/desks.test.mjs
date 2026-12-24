@@ -13,6 +13,7 @@ import { countAgain, operatedAgain } from "./helpers/count-again.mjs";
 import { buildSites, folderOf, NEEDS_DATA, openBrowser, PATIENCE, readAll, readBuilt, readPage, readSources } from "./helpers/sites.mjs";
 
 const NOTICE = "This desk was built from records NHS England publishes. The hospital does not run it and has not checked it.";
+const LICENCE = ["Contains information from NHS England, licensed under the current version of the Open Government Licence.", "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"];
 const NO_VERDICT = "This is no ranking, and it says nothing about how good the care is. A difference can also come from who is operated on here, and from who answered.";
 const RECORDS_ONLY = "This is about the records. It says nothing about care.";
 const THE_FORM = "Many of this hospital's forms seem to have been collected in another way than at most hospitals. Where that is so, people report this less often. So the difference may come from the form.";
@@ -77,6 +78,7 @@ function readDesk(document, text, texts) {
     limits: texts(document, ".limits > div > ul > li"), more: texts(document, ".limits .fold li"), unseen: document.querySelector(".limits li a").getAttribute("href"), check: [...document.querySelectorAll(".hidden-table a")].map((a) => a.getAttribute("href")),
     lead: texts(document, ".who .t-lead"), reason: texts(document, ".joint > p"), open: [...document.querySelectorAll('.limits a[href$=".json"]')].map((a) => a.getAttribute("href")),
     ownDesk: { words: texts(document, ".own-desk p, .own-desk figcaption"), drawn: { ...document.querySelector(".own-desk .hundred").dataset }, early: document.querySelector(".own-desk").matches(":has(~ .joint)") },
+    licence: [text(document.querySelector(".ways .t-small")), document.querySelector(".ways .t-small a").getAttribute("href")],
     worries: titles.filter(({ id }) => id.endsWith("-worries")).map((title) => ({ id: title.id, title: text(title), about: text(title.nextElementSibling) })),
   };
 }
@@ -85,7 +87,7 @@ function readRegion(document, text, texts) {
   return {
     h1: text(document.querySelector("h1")), words: text(document.body), notice: text(document.querySelector("#notice")),
     names: texts(document, ".names li a"), links: [...document.querySelectorAll(".names li a")].map((a) => a.getAttribute("href")), items: texts(document, ".names li"),
-    figures: texts(document, ".together .figures > span"),
+    figures: texts(document, ".together .figures > span"), licence: [text(document.querySelector(".ways .t-small")), document.querySelector(".ways .t-small a").getAttribute("href")],
     without: text(document.querySelector(".without")), cloths: [...document.querySelectorAll(".sums .cloth")].map((cloth) => cloth.querySelectorAll("path").length),
   };
 }
@@ -103,6 +105,11 @@ test("every desk says at the top who runs it, and asks search engines to leave i
   }
 });
 
+test("every page with figures from the records says under which licence they are free to use", when, () => {
+  for (const { code, page } of desks) assert.deepEqual(page.licence, LICENCE, code);
+  regions.forEach(({ licence }, i) => assert.deepEqual(licence, LICENCE, sources.regions[i]));
+});
+
 test("every desk says how few of those operated on are in the records, and leads to what we know about the others", when, async () => {
   const { facts } = sources, years = `between ${facts["years-from"].text} and ${facts["years-to"].text}`, operated = await operatedAgain();
   for (const { code, own, page } of desks) {
@@ -112,7 +119,7 @@ test("every desk says how few of those operated on are in the records, and leads
     assert.deepEqual(page.lead.slice(0, 2), held.length
       ? [`The records hold about ${held.map(([joint, count], i) => `${grouped(count)}${i === 0 ? " people" : ""} with a new ${joint}`).join(" and ")}, ${outOf} They told the NHS what they could do before, and again about six months after.`, NO_VERDICT]
       : ["People operated on here told the NHS what they could do before the operation, and again about six months after.", `The records hold fewer than 30 people with a new knee and fewer than 30 with a new hip, ${outOf} That is too few to say something fair. That is why the desks add up.`], code);
-    assert.ok(page.limits.includes("The records hold only some of the operations. What we know about the others"), `${code}: ${page.limits.join(" ")}`);
+    assert.ok(page.limits.includes("Only people who answered both times are counted. Nobody knows how it went for the others."), `${code}: ${page.limits.join(" ")}`);
     assert.ok(page.more.includes(`NHS England counted ${all} new hips and knees at this hospital in these years. The records hold ${grouped(people)} of them. For the others, a form is missing or could not be matched, or it was not the first operation on that joint. Across England, the records hold ${facts["counted-share"].text} first operations.`), `${code}: ${page.more.join(" ")}`);
     assert.ok(page.unseen.endsWith("/check/#unseen"), `${code}: ${page.unseen}`);
   }
@@ -235,8 +242,8 @@ test("the range that is usual, and what we say about it, comes from the records,
       const middle = alike ? `${said(usual)} would be usual` : `${said(usual)} is usual across England`;
       const listed = hospitals.includes(code) && questions.includes(id), lower = drawn < low, theForm = listed && lower;
       const expected = {
-        inside: `${said(drawn)} is within what chance does: ${middle}, and chance alone puts a hospital with this many answers anywhere from ${low} to ${high}.`,
-        outside: `${said(drawn)} is outside what chance usually does: ${middle}, and chance alone puts most hospitals with this many answers between ${low} and ${high}. But with ${desks.length} hospitals and more than twenty goals each, it puts some outside.${theForm ? ` ${THE_FORM}` : ""}`,
+        inside: `${said(drawn)} is within what chance does: ${middle}, and chance alone puts most hospitals with this many answers between ${low} and ${high}.`,
+        outside: `${said(drawn)} is outside what chance usually does: ${middle}, and chance alone puts most hospitals with this many answers between ${low} and ${high}. More of the ${desks.length} hospitals lie outside than chance explains. ${theForm ? THE_FORM : "These figures can't say why."}`,
         far: `Chance alone hardly explains the difference: ${middle}, and chance puts most hospitals with this many answers between ${low} and ${high}. ${theForm ? THE_FORM : "These figures can't say what does."}`,
       }[beside.where];
       assert.ok(notes[1].toLowerCase().startsWith(expected.toLowerCase()), `${where}: ${notes[1]}\n${expected}`);
@@ -344,7 +351,7 @@ test("while our source code has no address, no page says that one can tell us th
 });
 
 test("no desk promises an AI on our main page when these sites are built without our relay", when, async () => {
-  for (const region of sources.regions) assert.match(await readPage(folderOf(region), "bridge", "main-page.js"), /^export const HAS_FREE_AI = false;$/m, region);
+  for (const region of sources.regions) assert.match(await readPage(folderOf(region), "bridge", "sites.js"), /^export const HAS_FREE_AI = false;$/m, region);
 });
 
 test("no desk passes a verdict", when, () => {
@@ -367,7 +374,7 @@ test("a region lists its desks by name, and never by a figure", when, () => {
 test("a region says what happens when one of its desks is missing", when, () => {
   regions.forEach((page, i) => {
     const count = sources.desks.filter(({ region }) => region === sources.regions[i]).length, region = page.h1.replace(/^\d+ desks in /, "");
-    assert.ok(page.without.includes(`The noise only goes away when all ${count} desks are in. With one missing, nobody can read the sum of ${region}, and neither can we.`), page.without);
+    assert.ok(page.without.includes(`The noise only goes away when all ${count} desks are in. With one missing, nobody can read the sum of ${region} from the others.`), page.without);
     assert.ok(page.without.includes(`It is counted from the other eight regions, and it says that ${region} is left out.`), page.without);
     const [sum, noise] = page.cloths;
     assert.ok(page.cloths.length === 2 && sum === 1 && noise > 5, `${region}: ${sum} colour in the sum, ${noise} with one desk missing`);

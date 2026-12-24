@@ -23,7 +23,7 @@ async function part(page) {
   await answered(page);
   await page.locator("#hospital").scrollIntoViewIfNeeded();
   const own = page.locator("#hospital .own > div:not([aria-busy]):not(:empty)");
-  return { own, says: () => own.waitFor().then(() => textOf(page, "#hospital .own")) };
+  return { own, says: () => own.waitFor({ timeout: 40_000 }).then(() => textOf(page, "#hospital .own")) }; // a slow computer has much to do here
 }
 
 /** Opens the part with an empty box for the name of a hospital. */
@@ -50,7 +50,7 @@ export function hospitalPart(world) {
       const page = await openPage(t, world.sites, { width, height, ...at({ hospital: CAMBRIDGE.code }) });
       const said = await (await part(page)).says();
       assert.ok(said.startsWith(`Cambridge University Hospitals NHS Foundation Trust ${of100} of 100 there ${range} ${label} ${counted} ${sentence} `), said);
-      assert.match(said, /Before the operation it was \d+ of 100\. About \d+ people answered there\. /);
+      assert.match(said, /Before the operation it was \d+ of 100\. About \d+ people answered there, not only people like you\. /);
       assert.ok(said.includes(OURS), said);
       // Both stand in one line, and one is as large as the other.
       const [figure, usual] = await boxes(page, "#hospital .beside b");
@@ -142,7 +142,7 @@ export function hospitalPart(world) {
     const names = page.getByRole("group", { name: "Hospitals" }).getByRole("button");
     await names.nth(1).waitFor();
     assert.equal(await page.locator("#hospital input").inputValue(), "Derby");
-    assert.equal(await textOf(page, "#hospital [role=status]"), "You wrote Derby. Is it one of these?");
+    assert.equal(await textOf(page, "#hospital .search .t-lead"), "You wrote Derby. Is it one of these?");
     assert.notEqual(await page.evaluate(() => document.activeElement.id), "hospital-name", "they are reading something else");
     await names.filter({ hasText: "University Hospitals of Derby" }).click();
     assert.equal(await chosen(page), "University Hospitals of Derby and Burton NHS Foundation Trust");

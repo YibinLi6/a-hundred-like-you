@@ -65,6 +65,33 @@ const FORMS = [
   ["New knee. Question: can wash herself. Now: with great difficulty. Person: a woman. Disability: registered disabled.", "knee-wash", { now: "1", sex: "woman", disability: "yes" }],
   ["New knee. Question: can still kneel. Now: yes. Person: a woman. Disability: no.", "knee-kneel", { sex: "woman", disability: "no" }],
   ["New knee. Question: how many can kneel? Now: can't climb the stairs. Person: a man. Disability: not said.", "knee-kneel", { sex: "man" }],
+  // Pain at night is no pain in general, and "afterwards" has no ward in it.
+  ["New knee. Question: how many hardly ever have knee pain in bed at night afterwards? Now: knee hurts in bed some nights. Person: a man. Disability: no.", "knee-night", { now: "2", sex: "man", disability: "no" }],
+  ["New hip. Question: how many rarely have pain in bed at night after that? Now: most nights. Person: a man. Disability: no.", "hip-night", { now: "1", sex: "man", disability: "no" }],
+  ["New knee. Question: how many hardly ever have knee pain afterwards? Now: severe pain. Person: a man. Disability: no.", "knee-pain", { now: "0", sex: "man", disability: "no" }],
+  // Some models say it in another word than yes or no.
+  ["New knee. Question: how many can kneel? Now: can't kneel. Person: a woman. Disability: present.", "knee-kneel", { now: "0", sex: "woman", disability: "yes" }],
+  ["New knee. Question: how many can kneel? Now: can't kneel. Person: a woman. Disability: moderate.", "knee-kneel", { now: "0", sex: "woman", disability: "yes" }],
+  ["New knee. Question: how many can kneel? Now: can't kneel. Person: a woman. Disability: absent.", "knee-kneel", { now: "0", sex: "woman", disability: "no" }],
+  ["New knee. Question: how many can kneel? Now: can't kneel. Person: a woman. Disability: moderate pain when walking.", "knee-kneel", { now: "0", sex: "woman" }],
+  // After a question about cars "in and out" is about the car, unless it says of what else.
+  ["New knee. Question: how many can get in and out of a car or use the bus without much trouble? Now: can only get in and out with great difficulty. Person: a man. Disability: no.", "knee-transport", { now: "1", sex: "man", disability: "no" }],
+  ["New hip. Question: how many can use the bus easily? Now: can't get on or off without help. Person: a man. Disability: no.", "hip-transport", { now: "0", sex: "man", disability: "no" }],
+  ["New hip. Question: how many can use the bus easily? Now: can hardly get in and out of the bath. Person: a man. Disability: no.", "hip-transport", { sex: "man", disability: "no" }],
+  // Some tell who somebody is before they tell how it is, or tell it where the disability belongs.
+  ["New hip. Question: how many can get in and out of a car or use the bus without much trouble? Person: a woman, disability present, finds it very difficult.", "hip-transport", { now: "1", sex: "woman", disability: "yes" }],
+  ["New hip. Question: how many can get up from a chair with little or no pain? Person: a man. Disability: getting up from a chair hurts him very much.", "hip-stand", { now: "1", sex: "man" }],
+  ["New hip. Question: how many can do the shopping on their own? Person: a man. Disability: cannot do shopping on own at all.", "hip-shop", { now: "0", sex: "man" }],
+  ["New knee. Question: how many can kneel? Person: a man. Disability: no, can hardly kneel.", "knee-kneel", { now: "1", sex: "man", disability: "no" }],
+  ["New knee. Question: how many can kneel? Person: a man. Disability: mobility impairment.", "knee-kneel", { sex: "man", disability: "yes" }],
+  ["New knee. Question: can do usual work and housework with little or no pain? Now: pain stops me from work and housework. Person: a man. Disability: yes.", "knee-work", { now: "0", sex: "man", disability: "yes" }],
+  ["New knee. Question: can do usual work and housework with little or no pain? Person: a man, feels anxious or low, pain greatly limits work.", "knee-work", { now: "1", sex: "man", anxious: "yes" }],
+  // But what is severe or a trouble can be something else.
+  ["New hip. Question: how many have little or no pain? Person: a man, severe arthritis.", "hip-pain", { sex: "man" }],
+  ["New hip. Question: how many have little or no pain? Person: mild dementia.", "hip-pain", {}],
+  ["New knee. Question: how many can kneel? Person: a man, no problems otherwise.", "knee-kneel", { sex: "man" }],
+  ["New knee. Question: how many can kneel? Person: a woman, great difficulty with English.", "knee-kneel", { sex: "woman" }],
+  ["New knee. Question: how many can kneel? Person: a man. Disability: can't climb the stairs.", "knee-kneel", { sex: "man" }],
 ];
 for (const [form, id, wanted] of FORMS) {
   test(`form: ${form.replaceAll("\n", " ")}`, () => {

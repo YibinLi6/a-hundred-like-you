@@ -5,7 +5,8 @@ import { chanceOf, shareOf } from "../../count/say-chance.js";
 import { sayOwn } from "../../count/sentences.js";
 import { el } from "../../ui/dom.js";
 import { t, together } from "../../ui/translate.js";
-import { shortName } from "../hospital-names.js";
+import { shortName } from "../../agents/hospital-names.js";
+import { forWhom } from "./wording.js";
 
 const UNKNOWN = t`We can't tell right now what would be usual there. Without that, this number says little.`;
 const OURS = t`The hospital does not run this desk and has not checked it. It is built from records NHS England publishes.`;
@@ -20,9 +21,9 @@ const usualAt = (count, { code, question }) => count.usual(code, question).catch
  *     two go together, or why nobody can say what would be usual. Then `usual` is null. All three are
  *     empty when the desk has no figure.
  */
-export async function ownWords({ visit: { count, questions } }, own) {
+export async function ownWords({ visit: { count, questions }, whose }, own) {
   const question = questions.get(own.question);
-  const { sentence, before, from } = sayOwn(question, { ...own, name: shortName(own.name) });
+  const { sentence, before } = sayOwn(question, { ...own, name: shortName(own.name) });
   if (!own.figure) return { sentence, here: null, usual: null, chance: "", facts: OURS };
   const { figure: usual, notCompared } = await usualAt(count, own), { of100 } = own.figure;
   const said = usual && chanceOf(question, of100, usual, count.regions.reduce((all, { desks }) => all + desks, 0));
@@ -31,6 +32,7 @@ export async function ownWords({ visit: { count, questions } }, own) {
     here: el("div", {}, el("b", {}, shareOf(of100)), " ", t`of 100 there`),
     usual: said && el("div", {}, el("b", { class: "usual" }, said.range), " ", said.label),
     chance: said?.sentence ?? (notCompared ? t(notCompared) : UNKNOWN),
-    facts: together(before, from, OURS),
+    // Above, the page says how it went for people like the visitor. This figure is about everybody there.
+    facts: together(before, forWhom(t`About ${own.figure.people} people answered there, not only people like you.`, whose), OURS),
   };
 }

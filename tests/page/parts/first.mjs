@@ -8,6 +8,10 @@ import { boxes, openPage, ready, scene, textOf, titleOf } from "../helpers/windo
 import { questions, visitWith } from "../helpers/visits.mjs";
 
 const FIRST = "Before you say yes, meet a hundred people like you.";
+// Among them are the windows that the bars of a browser leave of a laptop with 1366 by 768 pixels, or of one with
+// 1920 by 1080 whose letters are 125 or 150 percent large.
+const COMPUTERS = [[1024, 690], [1024, 768], [1280, 593], [1280, 720], [1366, 641], [1366, 768], [1440, 760], [1440, 900], [1512, 860], [1536, 703], [1536, 730], [1920, 950], [2560, 1300]];
+const HELD = [[820, 1180], [390, 844], [360, 640], [320, 568], [844, 390]]; // in a hand
 
 /** Holds back one file until the test lets it go. */
 function holdBack(file) {
@@ -38,7 +42,9 @@ export function first(world) {
 
   test("the first screen is light and nothing on it jumps, and the browser hears of all its scripts at once", async (t) => {
     const asked = [], sizes = new Map();
-    const weight = (files) => files.reduce((sum, file) => sum + (sizes.get(file) ?? 0), 0) / 1000;
+    // A file counts once. Our own server tells browsers to keep nothing, so a typeface that also writes the digits
+    // of the other one comes twice from here. From the real host it comes once.
+    const weight = (files) => [...new Set(files)].reduce((sum, file) => sum + (sizes.get(file) ?? 0), 0) / 1000;
     const page = await openPage(t, world.sites, { before: async (page) => {
       page.on("request", (request) => asked.push(request.url()));
       page.on("response", async (response) => {
@@ -50,17 +56,52 @@ export function first(world) {
     } });
     const phone = await openPage(t, world.sites, { width: 390, height: 844, before: watchJumps });
     await page.waitForTimeout(1500);
+    await page.waitForLoadState("networkidle"); // on a slow computer the last files take longer than that
     // js/main.js runs as soon as the first look is there, and asks for the rest before it does anything else.
     const look = asked.slice(0, asked.findIndex((file) => file.endsWith("/js/page/start.js")));
     assert.ok(look.length > 20 && weight(look) < 200, `the first look weighs ${weight(look)} KB in ${look.length} files`);
-    // The agents, their guard and the catalogue come once there is something to look at.
-    assert.ok(weight([...sizes.keys()]) < 600, `with the agents and the catalogue it weighs ${weight([...sizes.keys()])} KB`);
+    // The agents, their guard and the catalogue come once there is something to look at. A library that slips in would show here.
+    // 25 KB of it are what tells a call for help: the page has to know it before the first message.
+    assert.ok(weight([...sizes.keys()]) < 684, `with the agents and the catalogue it weighs ${weight([...sizes.keys()])} KB`);
     const { main } = world.sites.origins, html = await (await fetch(`${main}/`)).text(); // with the rest in a template
     const named = [...html.replace(/<template[\s\S]*?<\/template>/, "").matchAll(/(?:src|href)="([^"]+\.js)"/g)].map(([, file]) => `${main}/${file}`);
     assert.deepEqual(look.filter((file) => file.endsWith(".js") && !named.includes(file)), [], "the browser learns of these only from other scripts");
     for (const [where, jumps] of Object.entries({ "in a window": await page.evaluate(() => window.jumps), "on a phone": await phone.evaluate(() => window.jumps) })) {
       assert.ok(jumps < 0.02, `the page jumped by ${jumps} ${where}`);
     }
+  });
+
+  test("with the wide spacing that some readers need the whole title is in the window", async (t) => {
+    const page = await openPage(t, world.sites);
+    await page.evaluate(() => {
+      const spacing = new CSSStyleSheet(); // as WCAG 1.4.12 has it
+      spacing.replaceSync("* { line-height: 1.5 !important; letter-spacing: .12em !important; word-spacing: .16em !important; }");
+      document.adoptedStyleSheets = [...document.adoptedStyleSheets, spacing];
+    });
+    for (const [width, height] of [[1280, 800], [390, 844]]) {
+      await page.setViewportSize({ width, height });
+      await page.waitForFunction(() => {
+        const words = document.createRange();
+        words.selectNodeContents(document.getElementById("arrive-title"));
+        return [...words.getClientRects()].every(({ right }) => right <= innerWidth);
+      });
+    }
+  });
+
+  test("the crowd takes its places once all styles are there, however late they come", async (t) => {
+    const page = await openPage(t, world.sites, { before: async (page) => {
+      await page.route("**/css/how.css", async (route) => { await new Promise((later) => setTimeout(later, 1200)); await route.continue(); });
+      await page.addInitScript(() => {
+        const { get } = Object.getOwnPropertyDescriptor(Element.prototype, "clientWidth");
+        window.measured = [];
+        Object.defineProperty(Element.prototype, "clientWidth", { get() {
+          window.measured.push([...document.querySelectorAll("link[rel=stylesheet]")].every(({ sheet }) => sheet));
+          return get.call(this);
+        } });
+      });
+    } });
+    const measured = await page.evaluate(() => window.measured);
+    assert.ok(measured.length > 0 && !measured.includes(false), `${measured.filter((late) => !late).length} of ${measured.length} times without the styles`);
   });
 
   test("the box grows with the words and nothing above it moves, also where the browser can't do it by itself", async (t) => {
@@ -70,7 +111,7 @@ export function first(world) {
       const place = (selector) => { const { top, bottom } = document.querySelector(selector).getBoundingClientRect(); return [top, bottom].map((edge) => Math.round(edge + scrollY)); };
       return {
         above: ["#arrive .kicker", "#arrive h1", "#arrive .maker", "#ask label"].map(place), box: place("#say"), people: place("#arrive .stand"),
-        below: ["#ask .btn", "#arrive .joints", "#arrive .examples"].map(place),
+        below: ["#ask .btn", "#arrive .joints", "#examples-strip"].map(place),
         lines: (box.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom)) / parseFloat(style.lineHeight),
         hidden: box.scrollHeight - box.clientHeight, isButtonInSight: document.querySelector("#ask .btn").getBoundingClientRect().bottom <= innerHeight,
       };
@@ -171,9 +212,7 @@ export function first(world) {
     for (const kept of [undefined, visitWith([], { off: true })]) await atEverySize(await openPage(t, world.sites, { kept, before: watchPeople }), kept ? ", without an AI" : "");
   });
   async function atEverySize(page, state) {
-    // Among them are the windows that the bars of a browser leave of a laptop with 1366 by 768 pixels, or of one with
-    // 1920 by 1080 whose letters are 125 or 150 percent large.
-    for (const [width, height] of [[1024, 690], [1024, 768], [1280, 593], [1280, 720], [1366, 641], [1366, 768], [1440, 760], [1440, 900], [1512, 860], [1536, 703], [1536, 730], [1920, 950], [2560, 1300]]) {
+    for (const [width, height] of COMPUTERS) {
       const where = `at ${width} by ${height}${state}`;
       await page.setViewportSize({ width, height });
       await page.waitForTimeout(250);
@@ -191,6 +230,87 @@ export function first(world) {
       if (!state) assert.ok(next.top < height - 8, `the next part begins ${Math.round(next.top - height)} pixels below the edge ${where}`);
     }
   }
+
+  /** The first screen in a language, in a tab that has turned into it before. */
+  const spoken = (t, code, options) => openPage(t, world.sites, { ...options, before: async (page) => {
+    await watchPeople(page);
+    await page.addInitScript((code) => { if (top === window && location.host) sessionStorage.setItem("hundred-language", code); }, code);
+  } }).then(async (page) => { await page.waitForFunction((code) => document.documentElement.lang === code, code); return page; });
+  /** Goes to the next screen and back. By then the line about the translation has been read, and is gone. */
+  async function onAndBack(page) {
+    await page.locator('#ask [data-joint="knee"]').click();
+    await scene(page, "pictures");
+    await page.goBack();
+    await scene(page, "arrive");
+    assert.equal(await page.locator("#turned").isVisible(), false);
+  }
+  const BEEN_HERE = visitWith(["knee-kneel", "knee-night"]);
+
+  test("in every language all buttons stand in the window of a computer, side by side, and nothing covers them", async (t) => {
+    for (const code of ["en", "es", "zh"]) {
+      for (const [state, { kept, isBack }] of Object.entries({ "the first time": {}, "for somebody who comes back": { kept: BEEN_HERE }, "after a step back": { kept: BEEN_HERE, isBack: true } })) {
+        const page = await spoken(t, code, { kept });
+        if (isBack) await onAndBack(page);
+        assert.equal(await page.locator("#again").isVisible(), Boolean(kept));
+        for (const [width, height] of COMPUTERS) {
+          await page.setViewportSize({ width, height });
+          await page.waitForTimeout(200);
+          const where = `at ${width} by ${height} in ${code}, ${state}`;
+          const [question] = await boxes(page, "#ask"), [send, or, knee, hip] = await boxes(page, "#ask [type=submit], #or, #ask [data-joint]"), [strip] = await boxes(page, "#again");
+          assert.ok(Math.max(send.bottom, hip.bottom) <= (kept ? Math.min(strip.top, height) : height), `a button is covered or out of sight ${where}`);
+          assert.ok(or.height < 1.6 * parseFloat(await page.locator("#or").evaluate((one) => getComputedStyle(one).fontSize)), `"Or tap" stands in two lines ${where}`);
+          assert.ok(or.top >= send.bottom || or.left - send.right >= 12, `the main button and "Or tap" touch ${where}`);
+          assert.ok(hip.right <= question.right + 1 && hip.left - knee.right >= 8, `the buttons don't fit ${where}`);
+          assert.equal(await page.evaluate((part) => window.peopleBehind(part), question), 0, `somebody stands behind the question ${where}`);
+        }
+      }
+    }
+  });
+
+  test("on a phone the button is whole in the first window in every language, also below five written lines", async (t) => {
+    for (const code of ["en", "es", "zh"]) {
+      const page = await spoken(t, code, { width: 390, height: 844 });
+      for (const written of ["", "1\n2\n3\n4\n5"]) {
+        await page.locator("#say").fill(written);
+        await page.evaluate(() => scrollTo(0, 0));
+        await page.waitForTimeout(150);
+        const [send] = await boxes(page, "#ask [type=submit]");
+        assert.ok(send.top > 0 && send.bottom <= 844, `in ${code} it ends at ${Math.round(send.bottom)} of 844 with ${written ? "five lines" : "nothing"} in the box`);
+      }
+    }
+  });
+
+  test("on a phone the way back into a visit stands above the question, in sight, and covers nothing", async (t) => {
+    for (const code of ["en", "es", "zh"]) {
+      const page = await spoken(t, code, { kept: BEEN_HERE });
+      for (const [width, height] of HELD) {
+        await page.setViewportSize({ width, height });
+        await page.waitForTimeout(100);
+        const [[strip], [question]] = await Promise.all(["#again", "#arrive > .first"].map((part) => boxes(page, part)));
+        assert.ok(strip.bottom <= Math.min(question.top, height), `at ${width} by ${height} in ${code}`);
+      }
+    }
+  });
+
+  test("the first screen names 999 in sight before anybody writes, in every language and on every screen", async (t) => {
+    for (const [code, isBack] of [["en", false], ["es", false], ["es", true], ["zh", false], ["zh", true]]) {
+      const page = await spoken(t, code);
+      if (isBack) await onAndBack(page);
+      for (const [width, height] of [...COMPUTERS, ...HELD]) {
+        await page.setViewportSize({ width, height });
+        await page.waitForTimeout(150);
+        const lines = await page.evaluate(() => [...document.querySelectorAll("#turned, .maker span, #say-urgent")].filter((line) => {
+          const { top, bottom, left, right } = line.getBoundingClientRect();
+          return line.checkVisibility() && /999/.test(line.innerText) && top >= 0 && bottom <= innerHeight && line.contains(document.elementFromPoint((left + right) / 2, (top + bottom) / 2));
+        }).map((line) => line.innerText)), where = `at ${width} by ${height} in ${code}${isBack ? ", after a step back" : ""}`;
+        assert.ok(lines.length > 0, `nothing says it ${where}`);
+        if (width >= 1024) assert.equal(lines.length, 1, `${lines.join(" | ")} ${where}`);
+        if (width >= 1024 && code !== "en") assert.match(lines[0], /999.*111/s, where);
+      }
+    }
+    const html = await (await fetch(`${world.sites.origins.main}/`)).text();
+    assert.match(html, /This isn't the NHS\. .*In an emergency, call 999\./, "it waits for a script");
+  });
 
   test("where the question stands below the hundred, they stay, although a browser counts in tiny parts of a pixel", async (t) => {
     const page = await openPage(t, world.sites, { width: 390, height: 844, before: async (page) => {
@@ -259,6 +379,49 @@ export function first(world) {
     assert.equal(await page.evaluate(() => JSON.parse(sessionStorage.getItem("hundred-visit")).visit.joint), "hip");
     assert.equal(await held.count(), 0);
     assert.equal(await page.locator("#trouble").isVisible(), false);
+  });
+
+  test("somebody who sends an empty box reads in words what to do, until they have done it", async (t) => {
+    const { before, letGo } = holdBack("**/js/main.js");
+    const page = await opening(t, world.sites, before, undefined, { width: 390, height: 844 });
+    const send = page.getByRole("button", { name: "Find people like me" }), box = page.locator("#say");
+    const usual = page.getByText("Write in any language. An AI reads what you type."), hint = page.getByText("Write it here, or tap My knee or My hip.");
+    const sendNothing = async (when) => {
+      const [{ top }] = await boxes(page, "#ask [type=submit]");
+      await send.click();
+      assert.deepEqual([await hint.isVisible(), await usual.isVisible(), await box.evaluate((one) => one === document.activeElement)], [true, false, true], when);
+      const [button] = await boxes(page, "#ask [type=submit]");
+      assert.ok(Math.abs(button.top - top) < 3, `the button moves by ${button.top - top}, ${when}`);
+    };
+    await sendNothing("before the scripts are there");
+    await box.fill("k");
+    assert.deepEqual([await hint.isVisible(), await usual.isVisible()], [false, true]);
+    await box.fill("");
+    letGo();
+    await ready(page);
+    await sendNothing("afterwards");
+    await page.getByRole("button", { name: "My knee" }).click();
+    await scene(page, "pictures");
+    await page.goBack();
+    assert.deepEqual([await hint.isVisible(), await usual.isVisible()], [false, true], "they have done it");
+  });
+
+  test("a phone whose browser asks for another language has its button in the first picture, nothing moves later, and an early tap counts", async (t) => {
+    for (const [locale, code, name] of [["es-ES", "es", "En español"], ["zh-CN", "zh", "中文"]]) {
+      for (const [width, height, taps] of [[390, 844], [360, 640], [320, 568], [390, 844, true]]) {
+        const { before, letGo } = holdBack("**/js/main.js");
+        const page = await opening(t, world.sites, before, undefined, { width, height, locale });
+        const button = page.getByRole("button", { name }), places = () => page.evaluate(() => document.fonts.ready.then(() => [".top", "#arrive h1", "#ask"].map((part) => { const { top, bottom } = document.querySelector(part).getBoundingClientRect(); return [top, bottom]; })));
+        await button.waitFor();
+        const early = await places();
+        if (taps) await button.click();
+        assert.equal(await page.locator("#language.held").count(), taps ? 1 : 0);
+        letGo();
+        await ready(page);
+        if (taps) await page.waitForFunction((code) => document.documentElement.lang === code, code);
+        else assert.deepEqual(await places(), early, `at ${width} by ${height} in ${code}`);
+      }
+    }
   });
 
   test("words that are typed and sent before the scripts are there go out later", async (t) => {
@@ -342,6 +505,31 @@ export function first(world) {
     await scene(page, "pictures");
   });
 
+  // Firefox and Safari stop what is still loading as soon as somebody goes to another page. Chrome goes on with it,
+  // so this test does what they do.
+  for (const [file, isNeeded, errors] of [["main.js", true, 0], ["page/start.js", true, 1], ["page/how.js", false, 1]]) {
+    test(`somebody who leaves before ${file} is there reads nothing of a fault, unless they come back`, async (t) => {
+      let begin, stop;
+      const begun = new Promise((resolve) => { begin = resolve; }), stopped = new Promise((resolve) => { stop = resolve; }), logged = [];
+      const page = await opening(t, world.sites, async (page) => {
+        page.on("console", (message) => { if (message.type() === "error" && !message.text().startsWith("Failed to load resource")) logged.push(message.text()); });
+        await page.route(`**/js/${file}`, async (route) => { begin(); await stopped; await route.abort(); });
+      }, /Failed to (load|fetch)|ERR_FAILED/, { locale: "es-ES" });
+      const tell = (event) => page.evaluate((kind) => { dispatchEvent(new PageTransitionEvent(kind, { persisted: true })); }, event);
+      const trouble = page.getByText("The page could not load all of its parts. Please check your connection.");
+      await begun;
+      await page.locator("#language").waitFor(); // js/early.js is there. It has to notice that somebody leaves
+      await tell("beforeunload");
+      stop();
+      await page.waitForTimeout(500);
+      await tell("pagehide");
+      assert.deepEqual([await trouble.isVisible(), logged], [false, []]);
+      await tell("pageshow");
+      await page.waitForTimeout(100);
+      assert.deepEqual([await trouble.isVisible(), logged.length], [isNeeded, errors]);
+    });
+  }
+
   test("a visit that nobody can read any more gives way to a new one", async (t) => {
     const page = await openPage(t, world.sites, { kept: { visit: { goals: "?" } }, place: { scene: "answer", question: "knee-kneel" } });
     assert.equal(await titleOf(page), FIRST);
@@ -355,25 +543,30 @@ export function first(world) {
     await page.getByRole("button", { name: "Go on where you were" }).waitFor();
   });
 
-  test("an example runs beside the visitor's own visit and leaves it alone", async (t) => {
-    const kept = visitWith(["hip-socks"]);
-    const player = `export const open = ({ name }) => ({
-      agents: ({ visit }) => Object.assign(new EventTarget(), {
-        visit, log: [], transcript: [], cost: { calls: 0 }, mode: "none", busy: false, keys: { current: null, providers: async () => [] },
-        on() {}, note() {}, reset() {}, start: async () => ({}), snapshot: () => ({}),
-      }),
-      strip: Object.assign(document.createElement("p"), { id: "player", textContent: "This is an example: " + name }),
-      note: "This is an example.",
-      play: (page) => page.places.go({ scene: "sheet" }),
-    });`;
+  test("a scene that can't be drawn leads to the first screen too, and never leaves an empty page", async (t) => {
+    const kept = { ...visitWith(["knee-kneel"]), rounds: [[{ name: "disability" }]] }; // an older version may have kept it another way
+    const page = await openPage(t, world.sites, { kept, place: { scene: "about", round: 0, ask: 0 }, expected: /TypeError/ });
+    assert.equal(await titleOf(page), FIRST);
+    await page.getByRole("button", { name: "Go on where you were" }).click();
+    await scene(page, "heard");
+    assert.match(await textOf(page, "#heard"), /Kneel down and get up again/);
+  });
+
+  test("what went wrong is said in every scene, and the guide's bar doesn't hide it", async (t) => {
     const page = await openPage(t, world.sites, {
-      path: "?example=margaret", kept,
-      before: (page) => page.route("**/example/example.js", (route) => route.fulfill({ contentType: "text/javascript", body: player })),
+      kept: visitWith(["knee-kneel"]), place: { scene: "answer", question: "knee-kneel" }, expected: /broken on purpose/,
+      before: (page) => page.addInitScript(() => {
+        const real = HTMLFormElement.prototype.addEventListener;
+        HTMLFormElement.prototype.addEventListener = function (...all) {
+          if (this.id === "ask") throw new Error("broken on purpose"); // the last thing that the page does before it is whole
+          real.apply(this, all);
+        };
+      }),
     });
-    await scene(page, "sheet");
-    assert.equal(await page.locator("#guide").evaluate((bar) => bar.firstElementChild.textContent), "This is an example: margaret");
-    assert.equal(await textOf(page, "#sheet .paper .note"), "This is an example.");
-    assert.equal(await page.evaluate(() => sessionStorage.getItem("hundred-visit")), JSON.stringify(kept));
+    await scene(page, "answer");
+    await page.getByText("The page could not load all of its parts. Please check your connection.").waitFor();
+    await page.getByRole("link", { name: "Load it again" }).click({ trial: true });
+    await page.locator("#guide-box").click({ trial: true });
   });
 
   /** The page as soon as its first look stands, whatever comes after it. */

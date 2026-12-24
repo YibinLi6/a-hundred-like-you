@@ -4,15 +4,17 @@
 
 import { sayAnswer } from "../../count/sentences.js";
 import { ofHundred } from "../../kit/lib/answer.js";
-import { calm, el, fill } from "../../ui/dom.js";
+import { calm, el, fill, label } from "../../ui/dom.js";
 import { t, together } from "../../ui/translate.js";
 import { adding } from "./adding.js";
 import { aloud } from "./aloud.js";
-import { help, weeks } from "./cards.js";
+import { cardsFor, help, weeks } from "./cards.js";
 import { headline } from "./headline.js";
+import { heights } from "./heights.js";
 import { hospital } from "./hospital.js";
 import { levels } from "./levels.js";
 import { limits } from "./limits.js";
+import { memory } from "./memory.js";
 import { NEVER_TRIED, aboutTrying } from "./notes.js";
 import { onward } from "./onward.js";
 import { painLine } from "./pain.js";
@@ -47,9 +49,9 @@ export function answer(page) {
   const counted = whom(page, { id: "answer", onTry: tryIt }); // who was counted
   const sure = el("p");
   const regions = el("p");
-  const heard = el("p", { class: "ears", role: "status" }); // the result as a sentence, for a screen reader
   const toHelp = el("button", { class: "words", type: "button", onClick: () => toPart("help") });
   const toLimits = el("button", { class: "words", type: "button", onClick: () => toPart("limits") }, t`How sure is this?`);
+  const toCheck = el("a", { class: "words", href: "check/#count" }, t`Check it yourself`); // an address with the question would stay in the browser's history
   const down = el("p", { class: "down" });
   const reader = aloud();
   const both = wrong(page); // what went well, what went wrong
@@ -59,7 +61,9 @@ export function answer(page) {
   const beside = el("div", { class: "sides" }, sides, close);
   const look = el("div", { class: "look" }, title, beside, stand, el("div", { class: "go" }, pain.element, next));
   const first = el("div", { class: "first" }, look, info, sum.element);
-  fill(section, first, heard, below);
+  fill(section, first, below);
+
+  const high = heights({ look, stand, next, beside, words: [title, pain.element, beside] });
 
   visit.on("change", ({ what }) => {
     if (section.hidden) return;
@@ -67,6 +71,7 @@ export function answer(page) {
     // The guide can change whom the page shows, as the visitor can.
     if (what === "answer" && !section.classList.contains("asking") && visit.shown(page.places.now.question)) draw();
   });
+  page.voice.agents.on("partner-reply", () => { if (!section.hidden) drawBrought(); });
 
   let run = 0; // which visit to this scene is on stage, so that a late answer does not draw over a newer one
 
@@ -76,14 +81,14 @@ export function answer(page) {
    * finger, and people stay where they stand.
    */
   function keepingRoom(question, writes) {
-    const high = (part) => part.getBoundingClientRect().height;
+    const heightOf = (part) => part.getBoundingClientRect().height;
     const measure = () => writes.map((write) => {
       write();
-      return { title: high(title), info: high(info), people: high(stand) };
+      return { title: heightOf(title), info: heightOf(info), people: heightOf(stand) };
     });
     if (crowded !== question) freeRoom();
     for (const part of [title, info]) part.style.removeProperty("--spare");
-    let needs = measure();
+    let needs = high.makeRoom(measure);
     if (!crowded && LAPTOP.matches && (first.classList.contains("loss") || needs.some(({ people }) => people < LOW))) {
       crowded = question;
       first.classList.add("much");
@@ -92,7 +97,8 @@ export function answer(page) {
     const least = Math.min(...needs.map(({ people }) => people));
     const spare = (part, name) => part.style.setProperty("--spare", `${Math.max(...needs.map((need) => need[name])) - needs.at(-1)[name]}px`);
     spare(title, "title");
-    if (high(stand) > least + .5) spare(info, "info"); // where it is what holds people down
+    high.tell();
+    if (LAPTOP.matches && heightOf(stand) > least) spare(info, "info"); // where it is what holds people down
   }
   let crowded = null; // the question with so much to say that its answer is laid out another way
   function freeRoom() {
@@ -112,10 +118,12 @@ export function answer(page) {
   }
 
   let words = null; // writes the answer that stands there
-  let wide = innerWidth;
+  const sizeOf = ({ clientWidth, clientHeight }) => `${clientWidth}x${clientHeight}`;
+  let size = sizeOf(document.documentElement);
   addEventListener("resize", () => {
-    if (innerWidth === wide && !LAPTOP.matches) return; // only the bars of a phone's browser
-    wide = innerWidth;
+    const before = size;
+    size = sizeOf(document.documentElement);
+    if (size === before) return; // only the bars of a phone's browser
     freeRoom();
     if (words && !section.hidden) holdingFocus(words);
   });
@@ -146,10 +154,9 @@ export function answer(page) {
     section.classList.add("asking");
     words = null;
     freeRoom();
-    result.write({ share: null, of: t`Adding up ${desks} hospital desks` });
-    fill(heard);
+    result.wait(desks);
     sum.begin(desks);
-    const { about } = await visit.answer(question.id, { onRegion: (region) => page.heardFrom(region), group: page.places.now.everyone ? "everyone" : null });
+    const { about } = await visit.answer(question.id, { onRegion: (region) => page.heardFrom(region), group: page.places.now.everyone ? "everyone" : null, again });
     if (mine !== run) return;
     const { answer, group } = visit.shown(question.id);
     if (answer.everyone.people) {
@@ -182,7 +189,9 @@ export function answer(page) {
     if (!sides.hidden) {
       const alike = page.whose ? t`Like your ${t(page.whose)}` : t`People like you`;
       for (const [button, name, side] of [[like, alike, step], [everyone, t`Everyone`, "everyone"]]) {
-        fill(button, el("span", {}, name, " "), el("b", {}, lower(said(side).number)));
+        const number = lower(said(side).number);
+        fill(button, el("span", {}, name, " "), el("b", {}, number));
+        label(button, "aria-label", t`${name}: ${number} of 100`); // "Everyone 30" could be thirty of them
         button.setAttribute("aria-pressed", String(side === chosen));
       }
     }
@@ -195,7 +204,7 @@ export function answer(page) {
     first.classList.toggle("loss", both.some((side) => said(side).still)); // it needs more room, on both sides of the switch
     words = () => keepingRoom(question, both.map((side) => () => write(question, answer, side, said(side))));
     holdingFocus(words);
-    fill(heard, together(mine.sentence, ...mine.others.map(({ text }) => text), mine.still));
+    result.tell(together(mine.sentence, ...mine.others.map(({ text }) => text), mine.still));
     return { question, answer, chosen, counted: group, said: mine };
   }
 
@@ -204,7 +213,8 @@ export function answer(page) {
     const question = visit.questions.get(page.places.now.question);
     const { answer, said } = onStage(question);
     if (!answer.everyone.people) return nothing(question, said("everyone"));
-    const all = say();
+    const all = say(), { match, people, can } = all.counted;
+    memory.shown = { question: question.id, about: answer.about, match, people, can, leftOut: answer.regions.leftOut.map(({ id }) => id) };
     below.hidden = false;
     for (const part of parts) part.draw(all);
     stage.show({ counted: ofHundred(all.counted.share), partly: all.said.partly, sex: all.counted.match?.sex });
@@ -215,34 +225,40 @@ export function answer(page) {
   function write(question, answer, side, said) {
     const group = side === "everyone" ? answer.everyone : answer.steps[side];
     result.write({
-      share: ofHundred(group.share), of: said.of, what: t`${said.did}, ${said.when}.`, more: said.others.map(({ text }) => text).filter(Boolean),
+      share: ofHundred(group.share), of: said.among, what: t`${said.did}, ${said.when}.`, more: said.others.map(({ text }) => text).filter(Boolean),
       aside: aboutTrying(question) && NEVER_TRIED, loss: said.still,
     });
     counted.draw(question, said);
-    fill(sure, together(said.unused, giveOrTake(group), COUNTED), " ", toLimits);
-    fill(regions, answer.regions.leftOut.length > 0 && [said.regions, " ", askAgain("words")]);
+    fill(sure, together(said.unused, giveOrTake(group), COUNTED, toLimits, toCheck));
+    fill(regions, answer.regions.leftOut.length > 0 && together(said.regions, askAgain("words")));
   }
 
-  /** What the desks have sent so far, also when the guide has just asked them. */
+  /** How many cards the evidence desk has sent on this. Before the visitor has asked for any, only the question stands there. */
   function drawBrought() {
-    const cards = visit.cards.filter((card) => card.desk === "evidence" && (card.goals.includes(page.places.now.question) || !card.goal)).length;
-    fill(toHelp, t`What might help?`, cards > 0 && [" ", cards === 1 ? t`1 card` : t`${cards} cards`]);
+    const cards = cardsFor(page, "evidence", visit.questions.get(page.places.now.question)).length;
+    fill(toHelp, together(t`What might help?`, cards > 0 && (cards === 1 ? t`1 card` : t`${cards} cards`)));
   }
 
   /** No region can be used. Everything the visitor said and tapped is still there. */
   function nothing(question, said) {
     words = null;
+    memory.shown = null;
     freeRoom();
     first.classList.remove("loss");
     result.write({ share: null, of: t`desks can be used`, what: said.regions });
+    result.tell(together(t`${0} desks can be used.`, said.regions));
     for (const part of [close, sure, regions]) fill(part);
     beside.hidden = pain.element.hidden = down.hidden = true;
     counted.draw(question, { from: "" });
     below.hidden = true;
     fill(next, askAgain("btn"));
+    high.makeRoom(() => [{ title: 0 }]); // these words have one side only, and stand there already
   }
 
-  const askAgain = (looks) => el("button", { class: looks, type: "button", onClick: () => ask(visit.questions.get(page.places.now.question), { again: true }) }, t`Ask them again`);
+  const askAgain = (looks) => el("button", { class: looks, type: "button", onClick: () => {
+    ask(visit.questions.get(page.places.now.question), { again: true });
+    title.focus(); // the button goes while they are asked, and here is what comes of it
+  } }, t`Ask them again`);
 
   function ways(question) {
     const back = both.wayBack(question);

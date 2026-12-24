@@ -25,6 +25,11 @@ test("every topic we have words for stands on a card", () => {
   assert.deepEqual(TOPICS.filter((topic) => !onCards.has(topic)), []);
 });
 
+test("how long the operation takes is not how long the recovery takes", () => {
+  for (const text of ["How long does the operation take?", "¿Cuánto dura la operación?", "Combien de temps dure l'opération ?", "Wie lange dauert die Operation?", "手术要多久？"]) assert.deepEqual(topicsIn(text), ["the operation itself"], text);
+  assert.ok(topicsIn("How long does it take to recover from the operation?").includes("recovery"));
+});
+
 test("each language has words for the same topics", async () => {
   const special = ["approach", "groin", "goals"]; // English only: few people ask, and an AI puts it into English
   for (const code of LANGUAGES) {
@@ -42,11 +47,39 @@ test("everyday words find the card that answers them", () => {
   for (const [ref, text] of [
     ["H01", "Who do I ring if the knee is hot and I'm shivery?"], ["H06", "How long will they keep me in for a new hip?"], ["H07", "How do I get into a car after the operation?"],
     ["H08", "Which leg goes first on the stairs?"], ["H09", "What painkillers will I get?"], ["H10", "When do the staples come out?"], ["H12", "When can I have a shower?"], ["H15", "I can't wee since the operation"],
+    ["H01", "When should I worry?"], ["H04", "Who can help me at home?"], ["H04", "Do I need somebody with me at night?"], ["H04", "Brauche ich jemanden bei mir?"], ["H22", "When will I feel normal again?"],
     ["H16", "How far can I bend with my new hip?"], ["H17", "Should I use a stick at first?"], ["H19", "When can I drive again?"], ["H20", "When can I go back to my job?"], ["H21", "Is it safe to kneel on a new knee?"],
     ["E04", "Does physio work after a new knee?"], ["E10", "Is there anything that gets people back to their hobbies sooner?"], ["E16", "Does a new knee help you sleep better?"], ["E20", "Is it worth doing exercises before my knee operation?"], ["E22", "Can I choose another hospital if the wait is too long?"], ["E23", "What happens if I do without the operation?"],
     ["H08", "¿Qué pierna va primero en las escaleras?"], ["H19", "Wann darf ich wieder Auto fahren?"], ["H12", "Quand est-ce que je peux prendre une douche ?"], ["H10", "Quando mi tolgono i punti?"], ["H15", "Estou com prisão de ventre desde a operação."],
     ["H17", "Jak długo będę chodzić o kulach?"], ["H20", "Când mă pot întoarce la serviciu?"], ["H08", "Ameliyattan sonra merdiven çıkarken hangi ayağımı önce atmalıyım?"], ["H19", "手术后多久可以开车？"],
   ]) assert.equal(first(text, ref[0]), ref, text);
+});
+
+test("a number or somebody's age names no topic", () => {
+  const all = (text, letter, joint) => { const words = new Words(catalogue); words.hear(text); return findCards(CARDS[letter], words, { joint, about: text }).map(({ ref }) => ref); };
+  // A card is for "weeks 6 to 12", and another one says how many years a joint lasts.
+  assert.deepEqual(all("My grandson is 12 and gets a new hip. When can he play football again?", "H", "hip"), ["H26"]);
+  assert.deepEqual(all("a number from 0 to 1", "H"), []);
+  assert.ok(!all("New hip. How many can put on their socks? A man, 66 years old.", "E", "hip").includes("E26"));
+  assert.deepEqual(all("Can a 68-year-old woman ride a bicycle after a new hip?", "E", "hip"), []);
+  for (const text of ["How many years will it last?", "How long does a new hip last?", "¿Cuántos años dura una prótesis de cadera?", "人工髋关节能用几年？", "Combien d'années dure une prothèse ?"]) assert.equal(all(text, "E", "hip")[0], "E26", text);
+});
+
+test("a topic of several words is met only by all of them", () => {
+  for (const text of ["How can I make my home safe?", "Will it make me tired?", "How do I make an appointment?", "Should I stop smoking before the operation?", "When can I train again?"]) assert.ok(!["H24", "H25", "H29"].includes(first(text, "H")), text);
+  assert.equal(first("How can I make my home safe?", "H"), "H03");
+  assert.equal(first("When can I train again?", "H"), "H26");
+  assert.equal(first("When do I have to stop eating?", "H"), "H29");
+  assert.equal(first("When can I make love again?", "H"), "H25");
+  assert.equal(first("When can I put weight on my leg?", "H"), "H23");
+  assert.equal(first("When can I take the train again?", "H"), "H24");
+});
+
+test("the card on sex goes to nobody who did not name it", () => {
+  const SEX = CARDS.H.find(({ topics }) => topics.includes("sex")).ref;
+  const found = (text, joint = "hip") => { const words = new Words(catalogue); words.hear(text); return findCards(CARDS.H, words, { joint, about: text }).map(({ ref }) => ref); };
+  for (const text of ["What should I avoid in weeks 6 to 12?", "When can I ride a bike again?", "Which positions are safe in bed?", "What is normal after 6 weeks?", "Is it comfortable to sit?"]) assert.ok(!found(text).includes(SEX), `${text} ${found(text)}`);
+  for (const text of ["When can we have sex again?", "When can we make love?", "¿Cuándo puedo volver a tener relaciones?", "多久可以同房？", "Quand puis-je refaire l'amour ?", "Wann darf ich wieder Sex haben?", "Quando posso avere di nuovo rapporti?", "Quando posso ter relações?", "Kiedy mogę znów uprawiać seks?", "Când pot avea din nou relații sexuale?", "Cinsel ilişki ne zaman olabilir?"]) assert.equal(found(text)[0], SEX, text);
 });
 
 test("small talk has no topic", () => {

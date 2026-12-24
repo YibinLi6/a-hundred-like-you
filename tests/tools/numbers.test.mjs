@@ -34,6 +34,13 @@ test("an excuse for one text does not hold for another", () => {
   assert.equal(accountedFor(FACTS, others, "sites/main/index.html")(statistic), false);
 });
 
+test("an excuse for a folder holds for every text in it, and for none beside it", () => {
+  const others = [{ number: "76 of 100", source: "an example", in: ["sites/main/js/page/languages/"] }];
+  const [statistic] = statisticsIn("76 of 100 people");
+  assert.equal(accountedFor(FACTS, others, "sites/main/js/page/languages/es.js")(statistic), true);
+  assert.equal(accountedFor(FACTS, others, "sites/main/js/page/words.js")(statistic), false);
+});
+
 test("a page is read as its visitors see it, with the right line numbers", () => {
   const page = "<style>\n.a { width: 40% }\n</style>\n<!-- 50% -->\n<p>Only <b>14</b> of&nbsp;100 people</p>\n<script>const a = '60%';</script>";
   assert.deepEqual(strays(visibleText(page)), ["14 in line 5"]);
@@ -88,12 +95,15 @@ test("facts.json is what the records say today", { skip: NEEDS_DATA }, async () 
     operations: "121,124", "operations-knee": "65,271", "operations-hip": "55,853", desks: "256", regions: "9", questions: "40", "desk-median": "324", "desk-smallest": "6", "desk-largest": "4,749",
     blanked: "16,021", "blanked-share": "13 of 100", "blanked-half": "51", "blanked-everybody": "14", "desks-under-30": "11", "blanked-under-30": "100 of 100",
     "blanked-30-to-99": "68 of 100", "blanked-100-to-299": "34 of 100", "blanked-300-to-999": "12 of 100", "blanked-1000-or-more": "4 of 100",
-    example: "12 of 100", "example-people": "10,068", "example-can": "1,258", "example-low": "11", "example-high": "14", "knee-kneel-everyone": "30 of 100", "typical-group-hospital": "35", "typical-group-england": "about 5,300",
+    example: "12 of 100", "example-people": "10,068", "example-can": "1,258", "example-low": "10", "example-high": "15", "knee-kneel-everyone": "30 of 100", "typical-group-hospital": "35", "typical-group-england": "about 5,300",
     "typical-group-hospital-all-goals": "28", "typical-group-england-all-goals": "about 4,600", "tables-per-person": "20",
     "cells-compared": "56,925", "knee-again-everyone": "3 of 100", "hip-again-everyone": "2 of 100",
     "knee-pain-both": "64,644", "knee-pain-less": "88 of 100", "knee-pain-same": "10 of 100", "knee-pain-more": "2 of 100",
     "hip-pain-both": "55,536", "hip-pain-less": "89 of 100", "hip-pain-same": "9 of 100", "hip-pain-more": "2 of 100", "counted-share": "24 of 100",
     "example-next": "30 of 100", "example-last": "58 of 100", "example-easier": "42 of 100", "example-under-60": "10 of 100", "example-60-to-79": "12 of 100", "example-80-or-over": "15 of 100",
+    "range-held": "96 of 100", "knee-kneel-range-held": "71 of 100", "knee-kneel-year-1": "31 of 100", "knee-kneel-year-2": "30 of 100", "knee-kneel-year-3": "28 of 100",
+    "knee-pain-range-held": "73 of 100", "knee-pain-year-1": "61 of 100", "knee-pain-year-2": "59 of 100", "knee-pain-year-3": "58 of 100", "hip-pain-before": "fewer than 1 of 100",
+    "knee-kneel-if-worse": "25 of 100", "knee-pain-if-worse": "53 of 100", "hip-shop-if-worse": "64 of 100", "points-if-worse": "about 6",
     "knee-kneel-next": "41 of 100", "knee-kneel-last": "29 of 100", "knee-pain-next": "21 of 100", "knee-pain-last": "20 of 100", "hip-pain-next": "12 of 100", "hip-pain-last": "15 of 100", "knee-wash-last": "fewer than 1 of 100",
     "aged-under-60-knee": "9 of 100", "aged-60-to-79-knee": "81 of 100", "aged-80-or-over-knee": "10 of 100", "aged-under-60-hip": "12 of 100", "aged-60-to-79-hip": "75 of 100", "aged-80-or-over-hip": "13 of 100",
   };

@@ -13,7 +13,7 @@ const { languageOf } = await load("shared/agents/language.js");
 const { isTranslationOf } = await load("shared/agents/translation.js");
 const { callsForHelp } = await load("shared/agents/help.js");
 const { learn, sentencesIn } = await load("sites/main/js/sentences.js");
-const { shortName } = await load("sites/main/js/hospital-names.js");
+const { shortName } = await load("shared/agents/hospital-names.js");
 
 const LANGUAGES = ["en", "es", "fr", "de", "it", "pt", "pl", "ro", "tr", "zh"];
 const HOSPITAL = DESKS.find(({ code }) => code === "RVR");
@@ -47,6 +47,7 @@ const wrongIn = (text, told) => guard(text, { numbers, cards: [], visitorText: "
 const KINDS = { count: "76", everyone: "74", people: "3,204", partly: "13", rest: "11", better: "41", same: "35", worse: "9" };
 const numbers = Object.fromEntries(catalogue.questions.flatMap(({ id }) => [
   ...Object.entries(KINDS).map(([kind, number]) => [`${kind}:${id}`, number]),
+  ...["partly", "rest"].map((part) => [`everyone:${id}:${part}`, KINDS[part]]),
   ...Object.entries({ "": "81", ":usual": "74", ":low": "68", ":high": "80" }).map(([part, number]) => [`RVR:${id}${part}`, number]),
 ]));
 
@@ -60,7 +61,7 @@ for (const code of LANGUAGES) {
       assert.equal(typeof own[name], typeof value, name);
       if (typeof value === "string") assert.ok(own[name].trim().length > 0, name);
     }
-    for (const name of Object.keys(own)) assert.ok(name in model || name === "join", `${name} is not used`);
+    for (const name of Object.keys(own)) assert.ok(name in model || ["join", "labelled"].includes(name), `${name} is not used`);
   });
 
   test(`${code}: the figures of all forty questions keep their references, and the guard leaves them alone`, () => {
@@ -96,6 +97,29 @@ for (const code of LANGUAGES) {
     }
   });
 
+  test(`${code}: a figure that lacks a region says which`, () => {
+    const some = ["London", "North East"], question = catalogue.questions.find(({ id }) => id === "knee-better");
+    const there = { ref: "RVR:knee-better", name: HOSPITAL.name, ok: true, figure: null, england: { people: 900, leftOut: some } };
+    const last = say.risks(null, []).slice(-20), all = [say.risks("knee", some), say.risks(null, some), say.worksFor([question], some), say.worseAfter([question], some), say.atHospital(question, there)];
+    for (const text of all) {
+      assert.ok(some.every((name) => text.includes(name)), text);
+      assert.deepEqual(wrongIn(text, text), [], text);
+      assert.ok(sentencesOf(text).length <= 3, text); // a caption of ours holds three
+    }
+    if (code !== "en") assert.notEqual(languageOf(say.missing("London"))?.code, "en");
+    assert.ok(say.risks(null, some).includes(last));
+    assert.equal(say.risks("knee", []), say.risks("knee"));
+  });
+
+  test(`${code}: how many were worse stands next to how many were better`, () => {
+    const both = ["knee-better", "hip-better"].map((id) => catalogue.questions.find((question) => question.id === id)), text = say.worseAfter(both, []);
+    for (const { id } of both) for (const ref of [`everyone:${id}`, `everyone:${id}:partly`, `everyone:${id}:rest`]) assert.equal(text.split(`[${ref}]`).length, 2, `${ref} in ${text}`);
+    assert.equal(sentencesOf(text).length, 2, text);
+    assert.ok(!text.includes("{n}"), text);
+    assert.deepEqual(wrongIn(text, text), [], text);
+    if (code !== "en") assert.notEqual(languageOf(text)?.code, "en", text);
+  });
+
   test(`${code}: the numbers to call are there`, () => {
     for (const number of ["999", "111", "116 123"]) assert.ok(say.helpNow.includes(number), number);
     for (const number of ["999", "111"]) assert.ok(say.nothingHeard.includes(number), number);
@@ -112,6 +136,20 @@ for (const code of LANGUAGES) {
     assert.equal(say.whatWasHeard([], []), say.thereAlready);
     const long = "I want to walk with my dog along the river to the old mill and back again every morning";
     assert.match(say.whatWasHeard([long], []), /"I want to walk with my dog along the river to the old mill…"/);
+  });
+
+  test(`${code}: names what only people with the other joint were asked`, () => {
+    for (const joint of ["knee", "hip"]) {
+      const theirs = catalogue.questions.filter((question) => question.joint !== joint && !catalogue.questions.some(({ id }) => id === question.id.replace(question.joint, joint)));
+      assert.equal(theirs.length, 2);
+      const all = [theirs, ...theirs.map((question) => [question])].map((questions) => say.notWith(joint, questions));
+      for (const text of all) {
+        assert.doesNotMatch(text, /undefined/);
+        assert.deepEqual(wrongIn(text), [], text);
+        assert.equal(captionOf(joined([text, say.whatElse])), joined([text, say.whatElse]));
+      }
+      assert.equal(new Set(all).size, 3);
+    }
   });
 
   test(`${code}: names the desks and what they say`, () => {

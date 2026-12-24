@@ -14,7 +14,7 @@ main a[href^="tel:"]:not(.btn) { font-weight: 700; white-space: nowrap; }
 .call { position: sticky; top: 0; z-index: 10; display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.15fr); gap: 0 3rem; align-items: center; padding: .9rem var(--side) 1rem; border-bottom: var(--line) solid #14121F; }
 .call, .call p { background: #FFF6E0; color: #14121F; --ring: #14121F; }
 .call p { font: 400 1.25rem/1.4 var(--text); }
-.call a { font: 700 1.25rem/1.2 var(--display); white-space: nowrap; }
+.call a { display: inline-block; margin-block: -1rem; padding-block: 1rem; font: 700 1.25rem/1.2 var(--display); white-space: nowrap; } /* a finger has more room than the line is high */
 .at-once b { display: block; font: 700 1.625rem/1.2 var(--display); letter-spacing: -.01em; }
 .at-once .back { display: none; }
 
@@ -35,7 +35,7 @@ svg { overflow: visible; }
 .stage { padding: var(--above) var(--side) 0; scroll-margin-top: calc(1rem - var(--above)); }
 .line { border-bottom: var(--line) solid var(--ink); }
 .line svg { height: 12rem; margin-left: calc(var(--step) * 100% / 6); }
-.stage h2 { margin: 1rem 0 1.5rem min(var(--step) * 100% / 6, 100% - var(--long) * .5em); white-space: nowrap; }
+.stage h2 { margin: 1rem 0 1.5rem min(var(--step) * 100% / 6, 100% - var(--long) * .5em); }
 
 /* A card: what she does and whom it is for, what to know, and what to ask. */
 .card { display: grid; grid-template: "picture words ask" auto "whom words ask" 1fr / 13rem minmax(0, 1fr) 20rem; gap: 0 3rem; padding: 1.75rem 0; }
@@ -102,7 +102,7 @@ details li { padding: .3rem 0; }
   .call .at-once { position: sticky; top: 0; z-index: 10; display: flex; align-items: baseline; gap: 0 1.25rem; padding-block: 0; border-bottom: var(--line) solid #14121F; }
   .call .at-once + p { padding-top: .9rem; }
   .at-once b { margin-inline-end: auto; padding-block: .35rem; font-size: 1.375rem; }
-  .at-once a, .at-once .back { display: block; padding: 1.05rem 0; font-weight: 600; }
+  .at-once a, .at-once .back { display: block; margin: 0; padding: 1.05rem 0; font-weight: 600; }
 }
 @media (max-width: 62rem) {
   :root { --above: 4.5rem; }
@@ -122,6 +122,7 @@ details li { padding: .3rem 0; }
 }
 /* When a phone enlarges the page to 150%, the two links get a line of their own. */
 @media (max-width: 18rem) { .call .at-once { flex-wrap: wrap; padding-top: .35rem; } }
+@media (max-width: 14rem) { .call .at-once a { padding-block: .2rem .4rem; } .call .at-once .back { display: none; } } /* and with letters twice as large only one stays */
 @media (scripting: none) { #guide, #ai { display: none; } }
 
 /* On paper: dark on white, the signs on a page of their own, and nothing to press. */

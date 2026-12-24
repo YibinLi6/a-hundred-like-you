@@ -45,7 +45,9 @@
 .together:is([data-counts="coming"], [data-counts="clear"]) .note { visibility: visible; }
 
 @media (max-width: 44rem) {
-  .scene { min-height: 0; }
+  /* About as high as the picture will be. With no height the buttons below it would stand further up until the
+     tables come, and then jump away from under a finger. */
+  .scene { min-height: 0; height: 39.5rem; --strip: 2.5rem; }
   .legend { left: 0; right: auto; }
   .legend .long { display: none; }
   .heads [role="columnheader"] { padding-right: .5rem; font-size: min(1rem, 5.3vw); }
@@ -56,6 +58,7 @@
 @media (forced-colors: active) {
   .steps i, .two output { forced-color-adjust: none; }
   .grid .at, .alike { outline: 4px solid Highlight; }
+  .grid:not(.coming, .clear, .going) .heads { opacity: 0; } /* a colour that nobody sees doesn't exist there, and they would lie on the legend */
   .grid:is(.coming, .clear, .going) .counts { forced-color-adjust: none; background: Mark; color: MarkText; } /* so "the yellow columns" are yellow there too */
 }
 

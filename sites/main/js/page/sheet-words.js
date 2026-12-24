@@ -2,7 +2,7 @@
 // writes the same as plain text.
 
 import { PERIOD, sayAnswer, sayChange } from "../../count/sentences.js";
-import { capital, inEnglish, moment, t, together } from "../../ui/translate.js";
+import { canSay, capital, inEnglish, moment, ours, SPACE, spokenNow, t, together } from "../../ui/translate.js";
 import { forEveryone } from "./facts.js";
 import { asMe, fromMe, lower, SAY, short, wentWrong } from "./wording.js";
 
@@ -21,7 +21,7 @@ function changeOf(question, change) {
 }
 
 /** How it went for people like the visitor, or like whom they ask for, whatever the switch on the stage shows. */
-function figure(visit, question, whose) {
+export function figure(visit, question, whose) {
   const answer = visit.shown(question.id)?.answer;
   if (!answer?.everyone.people) return null;
   const mine = sayAnswer(question, answer), group = answer.steps[answer.chosen] ?? answer.everyone;
@@ -30,8 +30,9 @@ function figure(visit, question, whose) {
   return {
     counted: Math.round(group.share * 100),
     partly: mine.partly,
-    of: asMe(t`${mine.number} ${mine.of}`, whose),
+    of: asMe(mine.among, whose),
     did: together(t`${mine.did}.`, ...mine.others.map(({ text }) => text)),
+    some: together(t`${mine.did}.`, ...mine.others.slice(0, -1).map(({ text }) => text)), // without those who could not
     change: hadPain && changeOf(question, visit.count.change(question.id, answer.about)),
     range: together(t`Give or take: ${Math.floor(group.low * 100)} to ${Math.ceil(group.high * 100)}.`, all),
     // What became of those who could do it already is said above. Here it is enough that the visitor can.
@@ -48,23 +49,23 @@ const EVERYONE = { knee: t`Everyone with a new knee`, hip: t`Everyone with a new
 
 /**
  * Every question there is to ask, in the order of the sheet:
- * [{ id, ids, kind, on, goals, topic, ask, askEn, card }]. `on` says whether the visit wants it on the
- * sheet. Goals with the very same question share it, so `ids` can be several. `whose` says for whom the
- * sheet is, as page.whose does: "mum", or null.
+ * [{ id, ids, kind, on, goals, topic, ask, askEn, lang, card }]. `on` says whether the visit wants it on
+ * the sheet, and `lang` what language `ask` is in. Goals with the very same question share it, so `ids`
+ * can be several. `whose` says for whom the sheet is, as page.whose does: "mum", or null.
  */
 export function linesOf(visit, whose) {
-  const goals = goalsOf(visit), { questions, more } = visit.sheet, lines = [];
+  const goals = goalsOf(visit), { questions, more, language } = visit.sheet, { code } = spokenNow(), lines = [];
   for (const one of [...questions, ...more]) {
-    const { id, kind, goal, source } = one, on = questions.includes(one);
-    const askEn = fromMe(one.askEn, whose), ask = one.ask === one.askEn ? askEn : one.ask;
+    const { id, kind, goal, source } = one, on = questions.includes(one), isEnglish = one.ask === one.askEn;
+    const askEn = inEnglish(fromMe(one.askEn, whose)), ask = isEnglish ? askEn : language === code ? String(fromMe(ours(one.ask), whose)) : one.ask;
     const same = kind === "goal" && lines.find((line) => line.kind === kind && line.ask === ask && line.on === on);
     if (same) {
       same.ids.push(id);
       same.goals.push(goal);
-    } else lines.push({ id, ids: [id], kind, on, goals: goal ? [goal] : [], ask, askEn, card: visit.cards.find(({ ref }) => ref === source) ?? null });
+    } else lines.push({ id, ids: [id], kind, on, goals: goal ? [goal] : [], ask, askEn, lang: isEnglish ? "en" : language, card: visit.cards.find(({ ref }) => ref === source) ?? null });
   }
   const wish = new Map(visit.snapshot().sheet.wishes).get(RISKS), risks = fromMe(SAY.risks, whose);
-  lines.push({ id: RISKS, ids: [RISKS], kind: RISKS, on: wish !== false, goals: [], ask: String(risks), askEn: inEnglish(risks), card: null });
+  lines.push({ id: RISKS, ids: [RISKS], kind: RISKS, on: wish !== false, goals: [], ask: String(risks), askEn: inEnglish(risks), lang: code, card: null });
 
   const nameOf = (id) => {
     const { question } = goals.find((goal) => goal.id === id);
@@ -87,7 +88,11 @@ export function withAdvice(lines) {
   const theirs = lines.filter(({ kind, card }) => kind === "weeks" && card?.says);
   return theirs.find(({ goals }) => goals.length === 0) ?? theirs[0] ?? null;
 }
-const advice = ({ card }) => card.says.match(/^.*?[.?](?=\s|$)/s)[0];
+/** Without a translation it would be of no use to somebody who reads another language. */
+function advice({ card }) {
+  const [first] = card.says.match(/^.*?[.?](?=\s|$)/s);
+  return canSay(first) ? t(first) : "";
+}
 
 /** Where questions and advice come from, as one line, or "". */
 export function sources(lines) {
@@ -99,31 +104,43 @@ export function sources(lines) {
  * :param lines: the questions on the sheet, from linesOf()
  * :param known: what facts() gave, or null while it is not there
  * :param pain: how people's pain changed, from count.change(), or null
- * :param note: a line that has to stand above everything else
  * :param whose: for whom it is: "mum", or null for the visitor
  */
-export function saySheet(visit, { lines, known = null, pain = null, note = "", whose = null }) {
+export function saySheet(visit, { lines, known = null, pain = null, whose = null }) {
   const { joint } = visit, goals = goalsOf(visit), asked = goals.filter(({ question }) => question).map(({ question }) => visit.questions.get(question));
   const figures = new Map(asked.map((question) => [question.id, figure(visit, question, whose)]));
   const counted = [...figures.values()].filter(Boolean);
   const all = known && joint && forEveryone(known, joint);
   const advised = withAdvice(lines);
   return {
-    note,
+    space: SPACE, // what the paper puts between two of these sentences
     title: fromMe(t`For my appointment`, whose),
     about: ABOUT[joint] ?? t`About a new joint`,
     date: moment(new Date(), { day: "numeric", month: "long", year: "numeric" }),
     gist: fromMe(counted.length > 0 ? t`What matters to me, and how it went for others after about six months` : t`What matters to me`, whose),
-    goals: goals.map(({ quote, question }) => ({ quote, name: quote ?? t(visit.questions.get(question).name), figure: figures.get(question) ?? null, asked: Boolean(question) })),
+    goals: goals.map(({ quote, question }) => {
+      const name = question && t(visit.questions.get(question).name);
+      return { quote: quote && t`“${quote}”`, name, title: quote ? "" : name, figure: figures.get(question) ?? null, uncounted: question ? "" : t`Nobody has counted this, so I am asking you.` };
+    }),
     everyone: all && {
       title: EVERYONE[joint],
       pain: pain && changeOf(visit.questions.get(`${joint}-pain`), pain),
+      some: t`What went wrong for some, of 100:`,
       wrong: all.wrong.map(({ id, count }) => ({ count, what: lower(wentWrong(id)) })),
     },
+    toAsk: t`What I want to ask`,
     asks: lines.map((line) => ({ ...line, advice: line === advised ? advice(line) : "" })),
     forecast: fromMe(SAY.forecast, whose),
+    key: counted.length > 0 ? t`Black figures are the first number, striped ones the next, empty ones the others.` : "",
     source: counted.length > 0 ? t`Counted from answers NHS England publishes about first operations ${PERIOD}. Only people who answered both times are in it.` : "",
     sources: sources(lines),
     made: t`Made with A Hundred Like You, ${location.host}.`,
   };
 }
+
+/** The same sheet in English, for the surgeon of somebody who reads another language. It has the name of a goal beside the visitor's own words. */
+export const forSurgeon = (says) => inEnglish({
+  ...says,
+  goals: says.goals.map((goal) => ({ ...goal, title: goal.name ?? "", lang: spokenNow().code })),
+  asks: says.asks.map((one) => ({ ...one, ask: one.askEn, lang: "en", advice: "" })),
+});

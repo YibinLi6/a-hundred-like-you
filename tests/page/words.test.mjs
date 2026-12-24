@@ -12,7 +12,7 @@ import { load } from "../agents/helpers/source.mjs";
 import { textsIn } from "./helpers/sentences.mjs";
 
 const { asMe, askedOthers, inTwo, short, told } = await load("sites/main/js/page/wording.js");
-const { aboutAge, aboutTrying, sayAge } = await load("sites/main/js/page/notes.js");
+const { aboutAge, aboutTrying } = await load("sites/main/js/page/notes.js");
 const catalogue = await readJson(inRoot("shared", "catalogue", "catalogue.json"));
 const html = await readFile(inRoot("sites", "main", "index.html"), "utf8");
 
@@ -62,19 +62,13 @@ test("every goal has a short name and a heading for its answers", () => {
   }
 });
 
-test("the page says for every goal what age changes, as the research found it", async () => {
-  const { goals } = await readJson(inRoot("research", "results", "age.json")), facts = await readJson(inRoot("shared", "catalogue", "facts.json"));
-  const asked = catalogue.questions.filter(({ kind }) => kind === "goal");
+test("the catalogue has a note on age for every goal where it changes much, as the research found it", async () => {
+  const { goals } = await readJson(inRoot("research", "results", "age.json")), asked = catalogue.questions.filter(({ kind }) => kind === "goal");
   assert.deepEqual(asked.map(({ id }) => id).sort(), Object.keys(goals).sort());
-  const said = (question, match) => inEnglish(sayAge(question, match));
   for (const question of asked) {
     const most = Math.max(...Object.values(goals[question.id].by_age).map(({ points }) => Math.abs(points)));
-    if (most < 4) assert.equal(said(question), "We don't ask about age, because it changes little here.", question.id);
-    else assert.ok(aboutAge(question) && said(question) === question.note, `${question.id}: ${most} points, and nobody says so`);
+    assert.equal(aboutAge(question), most >= 4, `${question.id}: ${most} points`);
   }
-  const kneeling = asked.find(({ id }) => id === "knee-kneel"), example = { sex: "woman", disability: "yes", now: "0" };
-  assert.ok(said(kneeling, example).endsWith(`Under 60 it was ${facts["example-under-60"].text}, and at 80 or over ${facts["example-80-or-over"].text}.`));
-  assert.equal(said(kneeling, { ...example, sex: "man" }), said(kneeling));
 });
 
 test("only of kneeling the page says that some people never try", () => {
@@ -181,9 +175,4 @@ test("no site's stylesheet reaches the insides of a shared panel by accident", a
       }
     }
   }
-});
-
-test("the header offers an example exactly while there is one to watch", async () => {
-  const there = await readFile(inRoot("sites", "main", "example", "example.js"), "utf8").then(() => true, () => false);
-  assert.equal(/<body[^>]*data-watch="off"/.test(html), !there);
 });

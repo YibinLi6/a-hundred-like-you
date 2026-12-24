@@ -4,8 +4,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { faultsOf, goTo, lettersOf } from "../helpers/looks.mjs";
 import { gate } from "../helpers/model.mjs";
-import { catalogue, visitWith } from "../helpers/visits.mjs";
-import { boxes, caption, openPage, ready, scene, textOf } from "../helpers/window.mjs";
+import { letter } from "../helpers/offers.mjs";
+import { catalogue, facts, THEIRS, visitWith } from "../helpers/visits.mjs";
+import { boxes, caption, openPage, ready, scene, textOf, write } from "../helpers/window.mjs";
 import { answered } from "./walk.mjs";
 
 const GOALS = [
@@ -17,23 +18,26 @@ const SCENES = {
   arrive: { scene: "arrive" },
   pictures: { scene: "arrive", view: "pictures" },
   heard: { scene: "heard" },
+  "knee or hip": { scene: "heard" },
   about: { scene: "about", question: "knee-kneel" },
   answer: { scene: "answer", question: "knee-kneel" },
   pain: { scene: "answer", view: "pain", question: "knee-kneel" },
   found: { scene: "answer", view: "found", refs: ["E01"], question: "knee-kneel" },
+  "signs that need a call": { scene: "answer", view: "found", refs: ["H01"], question: "knee-kneel" },
+  "another team's words": { scene: "answer", view: "found", refs: ["H21", "reply:1"], question: "knee-kneel" },
   hospital: { scene: "answer", view: "found", refs: ["RTG:knee-kneel"], question: "knee-kneel" },
   "a small hospital": { scene: "answer", view: "found", refs: ["NT215:knee-kneel"], question: "knee-kneel" },
   sheet: { scene: "sheet" },
 };
 /** Phones upright and on their side, tablets, laptops with little height, large screens, and pages zoomed to twice their size.
     The first two are phones on which somebody has made the page larger by a half. */
-const WINDOWS = [
+export const WINDOWS = [
   [260, 563], [280, 653], [320, 568], [360, 640], [375, 553], [390, 664], [390, 844], [430, 932], [540, 720], [640, 900], [641, 700], [768, 1024], [834, 1194], [900, 700],
   [960, 600], [1000, 800], [1024, 768], [1180, 820], [1240, 800], [1280, 600], [1280, 720], [1366, 768], [1440, 760], [1440, 900], [1920, 950], [1920, 1080], [2560, 1300],
   [667, 375], [844, 390], [932, 430], [720, 450],
 ];
 /** A phone on which somebody has made the page twice as large. */
-const LARGE = [195, 422];
+export const LARGE = [195, 422];
 /** Phones on which only the letters are twice as large. That is another thing for a page. */
 const PHONES = [[390, 844], [320, 568]];
 /** So many pixels of people have to be in sight for a crowd. */
@@ -49,7 +53,7 @@ const peopleIn = (page) => page.evaluate(() => {
 const settled = (page) => page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
 
 /** Looks at the same scene or panel in one window after the other. */
-async function lookAround(page, windows, what = "") {
+export async function lookAround(page, windows, what = "") {
   for (const [width, height] of windows) {
     await page.setViewportSize({ width, height });
     await page.waitForTimeout(120);
@@ -58,10 +62,12 @@ async function lookAround(page, windows, what = "") {
   }
 }
 
-/** The same with letters twice as large. */
-async function lookCloser(page, what) {
+/** The same with letters twice as large, first as it comes and then with everything unfolded. */
+export async function lookCloser(page, what) {
   await lettersOf(page, 32);
   await lookAround(page, PHONES, `${what} with large letters`);
+  await page.locator("main > section:not([hidden]) details, dialog[open] details").evaluateAll((all) => { for (const one of all) one.open = true; });
+  await lookAround(page, PHONES, `${what} with large letters and unfolded`);
   await lettersOf(page, 16);
 }
 
@@ -69,28 +75,66 @@ export function looks(world) {
   for (const [name, place] of Object.entries(SCENES)) {
     test(`in every window the words of "${name}" are whole and clear, and its controls easy to hit`, async (t) => {
       const [code, ofHospital] = place.refs?.[0].split(":") ?? [];
-      const kept = visitWith(name === "arrive" ? [] : GOALS, { cards: ["E01", "E02", "H01"], ...(ofHospital && { hospital: code, figures: place.refs }) });
+      const kept = visitWith(name === "arrive" ? [] : GOALS, { cards: ["E01", "E02", "H01", "H21"], log: [THEIRS], ...(ofHospital && { hospital: code, figures: place.refs }) });
       if (name === "about") kept.visit.taps = [];
+      if (name === "knee or hip") kept.visit.joint = null;
       const page = await openPage(t, world.sites, { kept, place });
       await scene(page, place.view ?? place.scene);
-      if (name === "answer") await answered(page);
-      if (place.refs) await page.locator("#found .card h2").first().waitFor();
+      if (name === "answer") {
+        await answered(page);
+        await page.locator("#weeks .sowing").waitFor(); // the last one to come
+        await letter(page, "#help").waitFor(); // about this goal nobody has been asked yet
+      }
+      if (name === "sheet") await letter(page, "#sheet .other-sites").waitFor();
+      if (place.refs) await page.locator("#found h2").first().waitFor();
       await lookAround(page, [LARGE, ...WINDOWS], name);
       await lookCloser(page, name);
     });
   }
 
-  test("an offer of the guide is whole and clear in every window, as it comes and with its slips", async (t) => {
-    const page = await openPage(t, world.sites, { width: 390, height: 844, kept: visitWith(GOALS, { told: [["alone", "I live alone"]] }), place: SCENES.answer });
-    await page.locator("#guide .offer").waitFor();
-    await lookAround(page, [LARGE, ...WINDOWS], "an offer");
-    await lookCloser(page, "an offer");
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.waitForTimeout(800);
-    await page.getByRole("button", { name: "What exactly?" }).click();
-    await lookAround(page, [LARGE, ...WINDOWS], "its slips");
-    await lookCloser(page, "its slips");
-  });
+  for (const [width, height] of PHONES) {
+    test(`a whole visit with letters twice as large, ${width} by ${height}`, async (t) => {
+      const page = await openPage(t, world.sites, { width, height, async before(page) {
+        await lettersOf(page, 32);
+        await page.addInitScript(() => { window.printed = 0; window.print = () => { window.printed += 1; }; });
+      } });
+      /** Taps a button, and looks at the scene that comes, by the words in its title. What comes next can stand in the guide's bar. */
+      const tap = async (name, title) => {
+        await page.locator("main, #guide .guide-step").getByRole("button", { name }).first().click();
+        await page.locator("h1:focus", { hasText: title }).waitFor();
+        await lookAround(page, [[width, height]], `"${title}"`);
+      };
+      await page.locator("#say").fill("I want to kneel in my garden again and sleep through the night. It is my knee.");
+      await tap("Find people like me", "I heard two things");
+      await tap("Next: 4 short questions", "Can you kneel down");
+      await tap("No, not at all", "how often did knee pain bother you");
+      await tap("Every night", "disability");
+      await tap("Yes", "a woman or a man");
+      await tap("A woman", `${facts.example.value} of 100 people like you`);
+      await tap("Pain?", "less pain than before");
+      await tap("Back to kneeling", `${facts.example.value} of 100 people like you`);
+      await tap("Next: sleep", "no knee pain in bed at night");
+      await tap("Make a page for my appointment", "For my appointment");
+      await page.getByRole("button", { name: "Print" }).click();
+      assert.equal(await page.evaluate(() => window.printed), 1);
+    });
+  }
+
+  // One question stands beside the desk it goes to. Of two each says itself where it goes.
+  for (const [what, told, windows] of [["two questions", [["alone", "I live alone"]], WINDOWS], ["one question", [], [[260, 563], ...PHONES, [1280, 720]]]]) {
+    test(`an offer of ${what} is whole and clear, as it comes and with its slips`, async (t) => {
+      const page = await openPage(t, world.sites, { width: 390, height: 844, kept: visitWith(GOALS, { told }), place: SCENES.answer });
+      await page.locator("#guide .offer").waitFor();
+      assert.equal(await page.locator("#guide .slips li").count(), told.length + 1);
+      await lookAround(page, [LARGE, ...windows], "an offer");
+      await lookCloser(page, "an offer");
+      await page.setViewportSize({ width: 390, height: 664 }); // there its slips come with one more tap
+      await page.waitForTimeout(800);
+      await page.locator("#guide .offer .what").click();
+      await lookAround(page, [LARGE, ...windows], "its slips");
+      await lookCloser(page, "its slips");
+    });
+  }
 
   test("the visitor's own words fit into every window, also when they are long", async (t) => {
     for (const words of ["I want to dance at my granddaughter's wedding", "Ich will wieder Spaziergänge mit meinen Urgroßenkelkindern machen"]) {
@@ -101,6 +145,7 @@ export function looks(world) {
       await page.keyboard.press("Enter");
       await scene(page, "listening");
       await lookAround(page, WINDOWS, "while the AI reads");
+      await lookCloser(page, "while the AI reads");
       open();
       const later = await openPage(t, world.sites, { kept: visitWith([{ quote: words, question: "knee-kneel" }, { quote: words, closest: ["knee-walk"] }]), place: SCENES.heard });
       await lookAround(later, WINDOWS.filter(([width]) => width >= 360), "as a goal");
@@ -120,13 +165,34 @@ export function looks(world) {
       await page.setViewportSize({ width: 1440, height: 900 });
       await page.locator("#guide-box").fill(words);
       await page.keyboard.press("Enter");
-      await page.waitForFunction((said) => document.querySelectorAll("#guide [role='log'] p").length === said, text === short ? 1 : 2);
+      await page.locator(".voice p", { hasText: text.slice(0, 30) }).waitFor({ state: "attached" });
       await caption(page);
       for (const [width, height] of WINDOWS) {
         await lookAround(page, [[width, height]], `a caption of ${text.length} letters`);
         const { more, over } = await page.locator("#guide .caption").evaluate((all) => ({ more: Boolean(all.querySelector(".sub button")), over: [all.scrollWidth - all.clientWidth, all.scrollHeight - all.clientHeight] }));
         assert.equal(more, text !== short, `at ${width} by ${height}`);
         assert.ok(Math.max(...over) <= 0, `${over} pixels of it are out of sight at ${width} by ${height}`);
+      }
+    }
+  });
+
+  test("with letters twice as large a caption and the buttons below it are whole, and nothing in it has to be moved", async (t) => {
+    const page = await openPage(t, world.sites, { width: 390, height: 844, kept: visitWith(GOALS), place: SCENES.answer, before: (page) => lettersOf(page, 32), expected: /Failed to load resource/ });
+    await answered(page);
+    for (const [words, reply, says] of [
+      ["Thank you, that is good to know.", { text: `Take your time with it, ${"and read it again tomorrow with somebody who knows you well, ".repeat(5)}because two see more than one.` }, "Take your time"],
+      ["Thank you, that is kind.", { status: 429, says: "3040: no capacity" }, "busy just now"],
+      ["Thank you, that is kind of you.", { status: 429, says: "3036: daily free allocation" }, "allowance for today is used up"],
+    ]) {
+      world.sites.model.when(words, () => reply);
+      await page.locator("#guide-box").fill(words);
+      await page.keyboard.press("Enter");
+      await page.locator(".voice p", { hasText: says }).waitFor({ state: "attached" });
+      await caption(page);
+      for (const [width, height] of PHONES) {
+        await lookAround(page, [[width, height]], `"${says}"`);
+        const over = await page.locator("#guide .caption").evaluate((all) => [all.scrollWidth - all.clientWidth, all.scrollHeight - all.clientHeight]);
+        assert.ok(Math.max(...over) <= 0, `"${says}": ${over} pixels are out of sight at ${width} by ${height}`);
       }
     }
   });
@@ -162,19 +228,27 @@ export function looks(world) {
 
   test("in every window the panels are whole and clear, and their controls easy to hit", async (t) => {
     const words = "Has anybody found out how to kneel again?", request = "What helps people kneel down and get up again after a new knee replacement?";
-    world.sites.model.when(words, ({ tools, last }) => (last.role === "user" && tools.includes("evidence") ? { tool: "evidence", input: { request } } : null));
+    const there = "I'm going to have it done in Derby. How did it go there?", { model } = world.sites;
+    model.when(words, ({ tools, last }) => (last.role === "user" && tools.includes("evidence") ? { tool: "evidence", input: { request } } : null));
+    model.when(there, ({ tools, last }) => (last.role === "user" && tools.includes("my_hospital_desk") ? { tool: "my_hospital_desk", input: { request: "How did kneeling go there?" } } : null));
     const page = await openPage(t, world.sites, { kept: visitWith(GOALS), place: SCENES.answer });
     await answered(page);
     const panels = {
+      tries: () => page.locator("#answer .whom [data-trait]").first().click(),
       setup: () => page.locator("#ai").click(),
       asked: () => page.locator("#asked").click(),
       request: async () => {
-        await page.locator("#guide-box").fill(words);
+        await write(page, words);
         await page.keyboard.press("Enter");
       },
       "guide-all": async () => {
         await caption(page);
         await page.getByRole("button", { name: "Everything said so far" }).click();
+      },
+      which: async () => {
+        await page.locator("#guide-box").fill(there);
+        await page.keyboard.press("Enter");
+        await page.locator("dialog.which .names button").nth(1).waitFor();
       },
     };
     for (const [name, open] of Object.entries(panels)) {
@@ -182,6 +256,7 @@ export function looks(world) {
       await open();
       await page.locator(`dialog.${name}[open]`).waitFor();
       await lookAround(page, WINDOWS, name);
+      await lookCloser(page, name);
       await page.keyboard.press("Escape");
     }
   });
@@ -251,21 +326,20 @@ export function looks(world) {
   });
 
   test("when somebody switches to everyone, the switch stays under the finger and people where they stand", async (t) => {
-    const ids = ["knee-kneel", "knee-night", "hip-sudden", "knee-transport"];
+    const visits = [["knee-kneel", "knee-night", "knee-transport"], ["hip-sudden"]]; // each is about one joint
     /** So many pixels of people there are at least in the answer, in windows of all kinds. */
     const least = {
       "1920x1080": 340, "1440x900": 300, "1440x760": 240, "1366x650": 170, "1280x720": 190, "1180x820": 280, "1024x768": 220,
       "834x1194": 330, "768x1024": 220, "390x844": 220, "844x390": 200,
     };
-    for (const start of [0, -1]) {
+    for (const [ids, start] of visits.flatMap((ids) => [[ids, 0], [ids, -1]])) {
       const kept = visitWith(ids.slice(0, 2), { start });
       kept.visit.taps = visitWith(ids, { start, taps: { sex: "woman", disability: "yes" } }).visit.taps;
       const page = await openPage(t, world.sites, { kept, place: { scene: "sheet" } });
-      let shown = 0; // which side of the switch
       for (const id of ids) {
         await goTo(page, { scene: "answer", question: id });
         await answered(page);
-        shown = 0;
+        let shown = 0; // which side of the switch
         for (const [size, enough] of [...Object.entries(least), ...Object.entries(least).slice(0, 4)]) {
           const [width, height] = size.split("x").map(Number), at = `${id} at ${size}, ${start ? "already true" : "not yet"}, ${shown ? "from everyone" : "to everyone"}`;
           await page.setViewportSize({ width, height });
@@ -365,13 +439,19 @@ export function looks(world) {
     await answered(page);
     const grounds = new Set(await behind("#levels img"));
     assert.ok(grounds.size === 1 && !grounds.has("rgb(0, 0, 0)") && !grounds.has("rgba(0, 0, 0, 0)"), [...grounds].join());
-    // What is chosen wears the colours that the theme has for it.
-    const [chosen, theme] = await page.locator('#answer .switch [aria-pressed="true"]').evaluate((button) => {
-      const look = ({ backgroundColor, color }) => `${color} on ${backgroundColor}`, probe = document.body.appendChild(document.createElement("i"));
+    // What is chosen wears the colours that the theme has for it. A picture has a tick instead.
+    const chosen = () => page.evaluate(() => {
+      const look = (one) => { const { backgroundColor, color } = getComputedStyle(one); return `${color} on ${backgroundColor}`; };
+      const probe = document.body.appendChild(document.createElement("i"));
       probe.style.cssText = "forced-color-adjust: none; color: HighlightText; background: Highlight";
-      return [look(getComputedStyle(button)), look(getComputedStyle(probe))];
+      return [...document.querySelectorAll('[aria-pressed="true"]:not(.tile)')].filter((one) => one.checkVisibility()).map((one) => `${one.textContent}: ${look(one) === look(probe)}`);
     });
-    assert.equal(chosen, theme);
+    await page.locator("#answer .whom [role=button]").first().click();
+    const three = await chosen();
+    assert.ok(three.length === 3 && three.every((one) => one.endsWith(": true")), three.join("\n")); // the switch, the wider groups, and the answer that led here
+    await page.keyboard.press("Escape");
+    await goTo(page, { scene: "heard" });
+    assert.deepEqual(await chosen(), ["Keep: true", "Keep: true"]);
     await page.locator("#ai").click();
     const open = await page.locator("#guide-box, .setup .field :is(input, select)").evaluateAll((all) => all.filter((one) => parseFloat(getComputedStyle(one).borderTopWidth) < 2).map((one) => one.id || one.name));
     assert.deepEqual(open, []);

@@ -38,6 +38,12 @@ async function build(t, changes) {
   return mock.calls.map(({ arguments: [line] }) => line).join("\n");
 }
 
+// The records behind our own desks are public. So nothing is held back there, not even one infection of 70 people.
+test("our build gives every figure that at least 30 people stand behind", () => {
+  const { figures, heldBack } = json("site/south/own.json");
+  assert.deepEqual([Object.keys(figures), figures.infection, heldBack], [["read", "steps", "infection"], { people: 70, of100: 1 }, undefined]);
+});
+
 test("a region that is up to date is left as it is, and one whose files are gone is built again", async (t) => {
   const first = files();
   assert.match(await build(t), /^Eye clinics: 3 desks, up to date$/);
@@ -84,5 +90,5 @@ test("a step of the kit can touch only what it is given", async () => {
   const asNorth = (secret) => runKit(["publish", "--private", at("desks", secret, "desk.private.json"), "--roster", at("region/roster.json"), "--catalogue", at("catalogue.json"), "--answers", `eye=${at("desks/north/eye.csv")}`, "--site", at("elsewhere")],
     { reads: [at("region/roster.json"), at("catalogue.json")], writes: [at("desks/north")] });
   await assert.rejects(asNorth("south"), /The private key file can't be read \(ERR_ACCESS_DENIED\)/);
-  await assert.rejects(asNorth("north"), /Nothing is published yet/); // its own files are open to it, but nobody has compared the list
+  await assert.rejects(asNorth("north"), /^Error: The kit's "publish" failed: You have published just these answers already/); // its own files are open to it, and in them the note of what it published
 });

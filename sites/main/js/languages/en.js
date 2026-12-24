@@ -2,8 +2,8 @@
 //
 // n, all and the names of the worries are references such as [count:knee-kneel]: the page puts the
 // figure there. {n} stands for one, too. could is what people could do, when is when they were asked.
-// words and others are quotes of what the visitor wrote. "Keep" is the word on the page's button, so
-// it stays English.
+// words and others are quotes of what the visitor wrote. "Keep" is the word on the page's button. It is
+// English for as long as the page itself does not speak the language (../page/languages/).
 
 const NEW = { knee: "a new knee", hip: "a new hip" };
 // How the age mattered, where it did.
@@ -27,9 +27,11 @@ export default {
   // who had nothing to gain, so that it starts with those who stayed the same. The last is for when it was
   // worse for nobody.
   thanBefore: ["for {n} of 100 it was better than before the operation", "for {n} it was the same", "for {n} it was worse", "for {n} of 100 it was the same as before the operation", "for nobody was it worse"],
+  // For somebody who asks how many were worse, those come first, and whoever said "much better" last.
+  worseFirst: (joint) => [`said their ${joint} problems were the same as before or worse`, "{n} said much better"],
 
   // How one hospital's figure lies next to what chance does, as on the page of its desk.
-  within: (usual, low, high) => `That is within what chance does: ${usual}, and chance alone puts a hospital with this many answers anywhere from ${low} to ${high}.`,
+  within: (usual, low, high) => `That is within what chance does: ${usual}, and chance alone puts most hospitals with this many answers between ${low} and ${high}.`,
   outside: (usual, low, high) => `That is a little outside what chance usually does: ${usual}, and chance alone puts most hospitals with this many answers between ${low} and ${high}, but not all of them.`,
   far: (usual, low, high) => `Chance alone hardly explains the difference: ${usual}, and chance puts most hospitals with this many answers between ${low} and ${high}.`,
   usual: (n, alike) => (alike ? `${n} of 100 would be usual for people who started out alike` : `${n} of 100 is usual across England`),
@@ -55,8 +57,10 @@ export default {
   notUsed: (place) => `The answers of people operated on at ${place} are not used for this, because something went wrong when they were recorded.`,
   unreadable: "The figures of that hospital could not be read just now. Please try again in a moment.",
   noneReadable: "No figures can be read right now. Please try again in a moment.",
+  missing: (regions) => `This is without ${regions}: the figures from there can't be read right now.`,
   notSent: (site) => `Nothing was sent to ${site.replace(/^The /, "the ")}, so I don't know what it would say. You can ask me again, or open its page yourself.`,
   noAnswer: (site) => `${site} did not answer, so I don't know what it would say. Please try again in a moment, or open its page yourself.`,
+  tooMuch: (site) => `${site} wanted more of the AI than a question is worth, so I stopped it. You can open its page yourself.`,
   noHospital: "You picked no hospital, so nobody was asked. Ask me again when you want to pick one.",
 
   // The desks, as captions call them, and what they or somebody else's website say. card is a title with
@@ -78,15 +82,21 @@ export default {
   whereFrom: "The NHS in England asked people the same questions before a first hip or knee replacement and about six months after. NHS England publishes the answers without names, and this page counts them: operations from April 2022 to March 2025.",
   whoseIsIt: "This is not the NHS: it is an independent page, and no hospital runs it or has checked it. It counts answers that patients gave the NHS, and it sells nothing.",
   whoAmI: "I am a computer program, an AI, not a person and not a doctor. I can show you how it went for others, and help you write the questions for your surgeon.",
-  whoSees: "The AI reads what you type and the goals on your list. Your answers about yourself never leave this page, and I ask you before anything goes to another website.",
+  whoSees: "When the AI is on, it reads what you type and the goals on your list. Your answers about yourself never leave this page, and I ask you before anything goes to another website.",
   aboutDesks: "Each desk is a small website of ours that speaks for the people operated on at one hospital. When you look at a goal, they all count together.",
   slow: "The AI is slow right now, so I went by the words I know.",
-  noAi: "No AI is set up, so I matched your words one by one. I may have missed something.",
+  noAi: "No AI here: I matched words.",
+  needsAi: "Without an AI I can't answer that.",
+  askLater: "Please ask me again later.",
+  setOneUp: "You can set one up, or go on by tapping.",
+  inEnglish: "This is in English. Without an AI I can't translate it.",
   byWords: "I looked for key words in what you wrote.",
+  check: "Please check.",
   keepRest: "Please keep what fits and drop the rest.",
   nothingNew: "I looked for key words in what you wrote and found nothing new.",
   noGoal: "I found no goal in that. Please tap what matters to you, or say it in other words.",
   nobodyCounted: "Nobody counted that here. Your surgeon can tell you the risk for someone with your health.",
+  lasts: "Nobody was asked how long a new joint lasts. Your surgeon can tell you what is known.",
   notOurs: "That is for you and your surgeon to decide. This page only shows how it went for others.",
   noRanking: "This page knows nothing about single surgeons, and it ranks no hospitals. Tell me which hospital is yours, and I can ask how it went for people operated on there.",
   noCoward: "It is not cowardly to think hard about an operation. I can't say who is right, but I can show you how it went for others, or help you write down what to ask your surgeon.",
@@ -98,6 +108,9 @@ export default {
   heardBut: (words, others) => `I heard ${words}, but nobody was asked about ${others}.`,
   nobodyAsked: (others) => `Nobody was asked about ${others}.`,
   notAsked: "Nobody was asked about that.",
+  onlyThere: { kneel: "kneeling", giveway: "the knee giving way", sudden: "sudden sharp pain", socks: "putting on socks or tights" }, // what people with only one of the joints were asked about
+  notWith: (joint, topics) => `People with ${NEW[joint]} were not asked about ${topics}.`,
+  whatElse: "What else matters to you?",
   closest: ({ name }) => `The closest question is "${name.toLowerCase()}".`,
   whichJoint: "Is it about your knee or your hip?",
   choice: "Whether to have it is for you and your surgeon to decide.",

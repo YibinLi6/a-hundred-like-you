@@ -1,17 +1,22 @@
 // Scene 1: what do you want to do again? The scene itself is in index.html, so it can be read before
 // any script is there. Until the page is whole, js/early.js keeps what is tapped.
 
-import { fill, fitToText } from "../../ui/dom.js";
+import { fill, fitToText, onResize } from "../../ui/dom.js";
 import { t } from "../../ui/translate.js";
+import { nothingToSend } from "../early.js";
 
 const WITHOUT_AI = t`No AI: the page looks for words it knows. What you type stays here.`;
 
-/** Returns { section, stand, readBy(ai), open(page) }. */
+/** Returns { section, stand, write(words), readBy(ai), open(page) }. */
 export function arrive() {
   const section = document.getElementById("arrive");
   const form = section.querySelector("form");
   const box = form.elements.say;
   const help = document.getElementById("say-help"), withAi = t(help.textContent);
+
+  // Each line of the title fits, once its letters are there. From then on it may break, for whoever needs more space between them.
+  const title = section.querySelector("h1");
+  document.fonts.load(getComputedStyle(title).font, title.textContent).catch(() => {}).then(() => { title.style.whiteSpace = "normal"; });
 
   // The box grows with the words. Only what comes below it moves down, by --more (arrive.css), and the button
   // that sends the words stays in the window. Where somebody has scrolled away from it, the page stays.
@@ -24,9 +29,17 @@ export function arrive() {
     const { offsetTop, height } = visualViewport, { bottom } = send.getBoundingClientRect();
     if (more > before && bottom - more + before <= offsetTop + height) send.scrollIntoView({ block: "nearest", behavior: "instant" });
   }
-  new ResizeObserver(makeRoom).observe(box);
-  addEventListener("resize", makeRoom); // in another window the empty box has another height
   if (!CSS.supports("field-sizing", "content")) box.addEventListener("input", () => fitToText(box));
+  box.addEventListener("input", makeRoom);
+  // The browser cuts off what is too much and says nothing. It cuts no emoji in two, so it can stop a few letters earlier.
+  const long = document.getElementById("say-long");
+  box.addEventListener("input", () => {
+    const wasHidden = long.hidden;
+    long.hidden = box.value.length < box.maxLength - 10;
+    if (wasHidden && !long.hidden) send.scrollIntoView({ block: "nearest", behavior: "instant" });
+  });
+  onResize(box, makeRoom); // its letters may come late
+  addEventListener("resize", makeRoom); // in another window the empty box has another height
   /** Other words stand in the box, and nobody has typed them. */
   const write = (words) => {
     box.value = words;
@@ -36,6 +49,7 @@ export function arrive() {
   return {
     section,
     stand: section.querySelector("[data-stand]"),
+    write,
     /** Who reads what is typed: an AI, or only this page. */
     readBy(ai) {
       fill(help, ai ? withAi : WITHOUT_AI);
@@ -45,8 +59,8 @@ export function arrive() {
       form.addEventListener("submit", (event) => {
         event.preventDefault();
         const words = box.value;
-        if (words.trim()) page.say(words).then(() => write(""));
-        else box.focus();
+        if (words.trim()) page.say(words).then(({ stopped }) => { if (!stopped) write(""); });
+        else nothingToSend();
       });
       for (const button of section.querySelectorAll("[data-example]")) {
         button.addEventListener("click", () => {
@@ -56,6 +70,7 @@ export function arrive() {
       }
       for (const button of section.querySelectorAll("[data-joint]")) {
         button.addEventListener("click", () => {
+          write(box.value); // whoever sent an empty box has now done what it said below
           page.visit.setJoint(button.dataset.joint);
           page.places.go({ scene: "arrive", view: "pictures" });
         });

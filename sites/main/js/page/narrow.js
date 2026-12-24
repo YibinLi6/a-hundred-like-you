@@ -3,4 +3,20 @@
  * that a phone would need sixteen screens for all of it. So there, what nobody needs at once waits
  * behind one tap.
  */
-export const NARROW = matchMedia("(max-width: 62rem)");
+export const NARROW = new EventTarget();
+
+const query = matchMedia("(max-width: 62rem)"), paper = matchMedia("print");
+NARROW.matches = query.matches;
+query.addEventListener("change", () => {
+  if (paper.matches || query.matches === NARROW.matches) return; // a sheet of paper is narrow, too, but the window has stayed as it was
+  NARROW.matches = query.matches;
+  NARROW.dispatchEvent(new Event("change"));
+});
+
+// Nobody can tap on paper, so what waits behind a tap lies open there.
+let opened = [];
+addEventListener("beforeprint", () => {
+  opened = [...document.querySelectorAll("#answer details:not([open])")];
+  for (const one of opened) one.open = true;
+});
+addEventListener("afterprint", () => { for (const one of opened) one.open = false; });

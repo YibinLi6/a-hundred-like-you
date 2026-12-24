@@ -1,15 +1,19 @@
 // Windows of the installed Chrome on the main page.
 
 import assert from "node:assert/strict";
-import { chromium } from "playwright-core";
+import { openChrome } from "../../chrome.mjs";
+import { tellLoops } from "../../loops.mjs";
+import { watch } from "./state.mjs";
 
-export const browser = await chromium.launch({ channel: "chrome" }).catch(() => null);
+// With this Chrome tells a test what it tells a screen reader (helpers/ears.mjs).
+const FOR_EARS = "--enable-blink-features=ComputedAccessibilityInfo";
+export const browser = await openChrome({ args: [FOR_EARS] }).catch(() => null);
 
 /**
  * Opens the page in a window of its own.
  *
  * Whatever a test does, two things hold for all of them: the page asks nobody but our own sites, and
- * nothing goes wrong that the test did not expect.
+ * nothing goes wrong that the test did not expect. When a test fails, it says what the page was doing.
  *
  * :param t: the test, which closes the window when it ends
  * :param sites: what openSites returned
@@ -21,12 +25,13 @@ export const browser = await chromium.launch({ channel: "chrome" }).catch(() => 
  * :param strangers: other sites that the test answers for
  * :param before: called with the window before the page opens
  * :param whole: whether to wait for everything behind the first look, otherwise for nothing at all
+ * :param restored: whether to wait for the cards and the hospital of `kept`, too. Their desks send them later
  */
 export async function openPage(t, sites, {
-  path = "", width = 1440, height = 900, kept = null, place = null, still = true, expected = /$^/, strangers = [], before = async () => {}, whole = true, ...options
+  path = "", width = 1440, height = 900, kept = null, place = null, still = true, expected = /$^/, strangers = [], before = async () => {}, whole = true, restored = true, ...options
 } = {}) {
-  const context = await browser.newContext({ viewport: { width, height }, reducedMotion: still ? "reduce" : "no-preference", ...options });
-  const page = await context.newPage();
+  const context = await browser.newContext({ viewport: { width, height }, reducedMotion: still ? "reduce" : "no-preference", locale: "en-GB", ...options });
+  const page = await context.newPage(), state = watch(page);
   const wrong = [], unknown = new Set();
   const { main, evidence, recovery, desks } = sites.origins;
   const known = [main, evidence, recovery, sites.relay, ...Object.values(desks), ...strangers];
@@ -35,6 +40,7 @@ export async function openPage(t, sites, {
   page.on("dialog", (dialog) => { wrong.push(`A dialog opened: ${dialog.message()}`); dialog.dismiss(); });
   context.on("request", (request) => { if (/^(https?|wss?):/.test(request.url()) && !known.includes(new URL(request.url()).origin)) unknown.add(request.url()); });
   t.after(async () => {
+    if (!t.passed) t.diagnostic(await state());
     await context.close();
     assert.deepEqual([...unknown], [], "the page asked a site that is not ours");
     assert.deepEqual(wrong, []);
@@ -47,15 +53,25 @@ export async function openPage(t, sites, {
       history.replaceState({ place }, "");
     }, [JSON.stringify(kept), place]);
   }
+  await tellLoops(page);
   await before(page);
   page.setDefaultTimeout(12_000);
   await page.goto(`${sites.origins.main}/${path}`, { waitUntil: whole ? "load" : "commit" });
   if (whole) await ready(page);
+  const { cards = [], hospital = null } = kept?.visit ?? {};
+  if (whole && restored && (cards.length || hospital)) await page.waitForLoadState("networkidle");
   return page;
 }
 
 /** Waits until everything behind the first look is there. */
 export const ready = (page) => page.waitForFunction(() => document.getElementById("guide").childElementCount > 0);
+
+/** For `before`: a page that no AI was ever set up for, neither the visitor's nor our own allowance. */
+export const withoutAi = (page) => page.route("**/agent-manifest.json", async (route) => {
+  const response = await route.fetch(), { llm_router: ours, ...json } = await response.json();
+  assert.ok(ours, "there was none to take away");
+  await route.fulfill({ response, json });
+});
 
 /** The heading of the scene that is open. */
 export const titleOf = (page) => page.locator("main > section:not([hidden]) h1:not(.sheet .trial h1)").first().innerText().then(words);
@@ -66,7 +82,24 @@ export const scene = (page, id) => page.locator(`main > #${id}:not([hidden])`).w
 /** What a reader sees in an element: its text with single spaces. */
 export const textOf = (page, selector) => page.locator(selector).first().innerText().then(words);
 
+/** The way on from what was heard. On a phone it stands in the guide's bar. */
+export const wayOn = (page) => page.locator("#guide .guide-step .btn, #heard .foot .btn:not(.line)");
+
 const words = (text) => text.replace(/\s+/g, " ").trim();
+
+/**
+ * Writes into the guide's message box. Three seconds after a number has come, an offer of the guide may
+ * stand in its place, on a slow computer before the test has got here. "Something else" brings the box back.
+ */
+export async function write(page, words) {
+  const instead = page.locator("#guide .offer").getByRole("button", { name: "Something else" });
+  await page.addLocatorHandler(instead, async () => {
+    await page.waitForTimeout(800); // a tap in the first moment of an offer does not count (offers.js)
+    await instead.click();
+  });
+  await page.locator("#guide-box").fill(words);
+  await page.removeLocatorHandler(instead);
+}
 
 /** The guide's last line, once it has stopped working or waiting for its agents to load. */
 export async function caption(page) {

@@ -5,7 +5,9 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { before, test } from "node:test";
-import { countAnswers, readRecords, WrongFile } from "../../sites/main/check/js/records.js";
+import { answerFrom } from "../../kit/lib/answer.js";
+import { layoutOf } from "../../kit/lib/layout.js";
+import { blankedOut, countAlike, countAnswers, readRecords, WrongFile } from "../../sites/main/check/js/records.js";
 import { buildDesks } from "../../tools/build-desks.mjs";
 import { inRoot, readJson } from "../../tools/files.mjs";
 import { REGIONS } from "../../tools/regions.mjs";
@@ -48,6 +50,35 @@ test("both ways of counting agree on every single number", { skip }, async () =>
     }
   }
   assert.equal(compared, facts["cells-compared"].value);
+});
+
+test("for every group that the main page can show, the files alone give the same people", { skip }, () => {
+  let groups = 0;
+  for (const question of catalogue.questions) {
+    const inRegions = Object.values(countAnswers(question, catalogue, FILES.filter((name) => name.startsWith(question.joint)).map((name) => files[name]), regionOf));
+    const layout = layoutOf(catalogue, question);
+    const sum = inRegions[0].map((_, square) => inRegions.reduce((all, region) => all + region[square], 0));
+    // Everything that somebody can tap about themselves. What they skip is left out.
+    const taps = question.traits.reduce((starts, name) => starts.flatMap((start) => [start, ...catalogue.traits[name].bins.filter((bin) => bin !== "?").map((bin) => ({ ...start, [name]: bin }))]), [{}]);
+    for (const about of taps) {
+      const { everyone, steps } = answerFrom(layout, sum, about);
+      for (const { match, people, can } of [everyone, ...steps]) {
+        assert.deepEqual(countAlike(question, catalogue, inRegions, match), { people, can }, `${question.id}, ${JSON.stringify(match)}`);
+        groups += 1;
+      }
+    }
+  }
+  assert.ok(groups > 3000, `${groups} groups`);
+});
+
+test("who was blanked out is told from people whose sex nobody wrote down", { skip }, () => {
+  const { column: which, keep } = catalogue.rows;
+  const some = FILES.map((name) => ({ all: files[name], blanked: blankedOut(files[name]) }));
+  const firstTime = ({ records, column }) => records.filter((record) => keep.includes(record[column(which)])).length;
+  assert.equal(some.reduce((sum, { blanked }) => sum + firstTime(blanked), 0), facts.blanked.value);
+  const unknown = ({ records, column }) => records.filter((record) => !["1", "2"].includes(record[column("Gender")])).length;
+  assert.ok(some.some(({ all, blanked }) => unknown(all) > blanked.records.length), "there are such people");
+  for (const { all, blanked } of some) assert.deepEqual([blanked.joint, blanked.year], [all.joint, all.year]);
 });
 
 test("what is said about a file fits the file", { skip }, () => {

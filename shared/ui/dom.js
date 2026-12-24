@@ -3,9 +3,22 @@
 // A sentence from translate.js can stand wherever a text can. The page remembers where it shows one, so
 // that turn() can write it there in another language, while everything around it stays as it is.
 
-import { Sentence } from "./translate.js";
+import { beside, Sentence } from "./translate.js";
 
-const useful = (children) => children.flat(Infinity).filter((child) => child !== null && child !== undefined && child !== false && child !== "");
+const isText = (child) => typeof child === "string" || child instanceof Sentence;
+
+/**
+ * What there is to show. Texts right beside each other become one, because a space of its own can get lost:
+ * if something hidden comes after it, Chrome tells a screen reader "And the pain?88 of 100".
+ */
+function useful(children) {
+  const all = [];
+  for (const child of children.flat(Infinity)) {
+    if (child === null || child === undefined || child === false || child === "") continue;
+    all.push(isText(child) && isText(all.at(-1)) ? beside(all.pop(), child) : child);
+  }
+  return all;
+}
 
 /**
  * Makes an element: el("p", { class: "note" }, "Some ", el("b", {}, "words")).
@@ -31,6 +44,15 @@ export function fill(node, ...children) {
   return node;
 }
 
+/**
+ * Calls `act` whenever one of these elements has got another size, in the next frame. What it changes there may
+ * change sizes, too. A browser that is just handing out sizes keeps those back, and Safari complains about it.
+ */
+export function onResize(elements, act) {
+  const sizes = new ResizeObserver(() => requestAnimationFrame(() => act()));
+  for (const element of [elements].flat()) sizes.observe(element);
+}
+
 /** Sets an attribute that can be a sentence, such as aria-label. */
 export function label(node, name, value) {
   if (value instanceof Sentence) return remember(node, name, () => node.setAttribute(name, value));
@@ -46,6 +68,9 @@ function remember(node, what, write) {
   writes.set(node, { ...writes.get(node), [what]: write });
   write();
 }
+
+/** Whether a node shows a sentence, and not a text of its own. */
+export const shows = (node) => writes.has(node);
 
 /** Writes every sentence again where it stands, in the language that the page speaks now. */
 export function turn() {

@@ -2,8 +2,8 @@
 // is a band in the colours of its world, the same it will have on stage later. What nobody was ever
 // asked has no world and no number, so its band has no colour.
 
-import { calm, el, fill } from "../../ui/dom.js";
-import { t } from "../../ui/translate.js";
+import { calm, el, fill, onResize } from "../../ui/dom.js";
+import { langOf, SPACE, t } from "../../ui/translate.js";
 import { broughtBy } from "./cards.js";
 import { colours, handUp, person } from "./figures.js";
 import { widestIn } from "./widest.js";
@@ -30,6 +30,7 @@ export function heard(page) {
   const under = el("p", { class: "t-lead" });
   const bands = el("ul", { class: "bands" });
   const foot = el("div", { class: "foot" });
+  const next = el("button", { class: "btn", type: "button", onClick: goOn });
   const below = el("button", { class: "words", type: "button", hidden: true, onClick: down }); // "1 more below"
   const stand = el("div", { class: "stand", dataset: { stand: "" } });
   fill(section, el("div", { class: "head" }, title, under), bands, foot, stand);
@@ -46,17 +47,38 @@ export function heard(page) {
     scrollBy({ top: next.getBoundingClientRect().bottom - foot.getBoundingClientRect().top, behavior: calm() ? "instant" : "smooth" });
     next.querySelector("button").focus({ preventScroll: true });
   }
-  new ResizeObserver(look).observe(section);
+
+  let hasNext = false; // whether there is anything to go on with
+  /**
+   * The way on is always in sight. On a large screen the foot is, however long the list. Where there is no
+   * room for that only the guide's bar is, so there the bar has the button.
+   */
+  function putNext() {
+    const { guide } = page.voice, isFocused = document.activeElement === next;
+    if (hasNext && page.stage.free && getComputedStyle(foot).position !== "sticky") guide.step(next);
+    else {
+      guide.step(null);
+      if (hasNext && foot.firstChild !== next) foot.prepend(next);
+    }
+    if (isFocused) next.focus({ preventScroll: true });
+  }
+  function settle() {
+    if (section.hidden) return;
+    putNext();
+    look();
+  }
+  onResize(section, settle);
 
   function band(goal) {
     const question = visit.questions.get(goal.question);
-    const words = goal.quote ? el("q", {}, goal.quote) : t(question.name);
+    const words = goal.quote ? el("q", { lang: langOf(goal.quote, visit.finder.language) }, goal.quote) : t(question.name);
     if (goal.state === "dropped") {
-      return el("li", { class: "band out", dataset: { goal: goal.id } },
-        el("p", { class: "t-lead" }, t`Left out: ${words}`),
-        el("button", { class: "words", type: "button", onClick: () => visit.keep(goal.id) }, t`Put it back`));
+      const out = el("p", { class: "t-lead", id: `out-${goal.id}` }, t`Left out: ${words}`);
+      return el("li", { class: "band out", dataset: { goal: goal.id } }, out,
+        el("button", { class: "words", type: "button", "aria-describedby": out.id, onClick: () => visit.keep(goal.id) }, t`Put it back`));
     }
-    const choice = el("div", { class: "keep" },
+    // The buttons are the same for every goal. Whoever hears them one by one is told whose they are.
+    const choice = el("div", { class: "keep", role: "group", "aria-label": goal.quote ? t`“${goal.quote}”` : words },
       el("button", { class: "btn small", type: "button", "aria-pressed": "true", onClick: () => visit.keep(goal.id) }, t`Keep`),
       el("button", { class: "btn small line", type: "button", "aria-pressed": "false", onClick: () => visit.drop(goal.id) }, t`Not this`));
     if (!question) return unasked(goal, words, choice);
@@ -65,7 +87,7 @@ export function heard(page) {
       person(question, { size: 190 }),
       el("div", { class: "said" },
         el("h2", { style: { "--widest": widestIn(goal.quote || words) } }, words),
-        el("p", {}, when && [when, " "], el("b", {}, what)),
+        el("p", {}, when && [when, SPACE], el("b", {}, what)),
         broughtBy(page, (card) => card.goal === goal.id)),
       choice);
   }
@@ -77,7 +99,7 @@ export function heard(page) {
       handUp({ size: 190 }),
       el("div", { class: "said" },
         el("h2", { style: { "--widest": widestIn(goal.quote || words) } }, words),
-        el("p", {}, el("b", {}, t`Nobody was asked about this, so there is no number for it.`), " ", t`It goes on the page for the appointment, as a question for the surgeon.`)),
+        el("p", {}, el("b", {}, t`Nobody was asked about this, so there is no number for it.`), SPACE, t`It goes on the page for the appointment, as a question for the surgeon.`)),
       choice,
       closest.length > 0 && el("div", { class: "closest" }, el("p", {}, closest.length === 1 ? t`The closest question is` : t`The closest questions are`),
         closest.map((question) => el("button", {
@@ -88,11 +110,14 @@ export function heard(page) {
   function sayJoint(joint) {
     visit.setJoint(joint);
     const { agents, guide } = page.voice;
-    if (!agents.busy) guide.hush(); // it asked the same, or said something before that
-    title.focus();
+    if (agents.busy) return;
+    if (agents.unsaid) guide.say(agents.unsaid);
+    else guide.hush(); // it asked the same, or said something before that
+    agents.unsaid = null;
   }
 
   function askJoint() {
+    hasNext = false;
     fill(title, t`Is it a knee or a hip?`);
     fill(under);
     fill(bands);
@@ -109,34 +134,67 @@ export function heard(page) {
     return size === 1 ? t`Next: 1 short question` : t`Next: ${size} short questions`;
   }
 
+  let tapped = null; // the button that is being tapped. In Safari it does not get the focus
+  section.addEventListener("click", ({ target }) => { tapped = target.closest("button"); }, true);
+  section.addEventListener("click", () => { tapped = null; });
+
+  /**
+   * Whoever is at a button finds it again when everything is written anew, or the one that has taken its
+   * place. Once they have said which joint it is, the title has something new to say.
+   */
+  function holdingFocus(write) {
+    const at = tapped ?? document.activeElement, goal = at.closest(".band")?.dataset.goal;
+    const part = at.closest(".switch") ? null : goal ? `[data-goal="${CSS.escape(goal)}"]` : ".foot";
+    write();
+    if (at === document.activeElement) return;
+    const place = part && section.querySelector(part), buttons = [...place?.querySelectorAll("button") ?? []];
+    const same = buttons.find(({ textContent }) => textContent === at.textContent);
+    const first = buttons.find((one) => one.matches(".keep button, .band > button, .foot > button") && one.offsetHeight > 0); // a low phone has no "Keep"
+    (same ?? first ?? title).focus({ preventScroll: true });
+  }
+
   function draw() {
-    if (!visit.joint) return askJoint();
+    if (visit.joint) list();
+    else askJoint();
+    settle();
+  }
+
+  function list() {
     const kept = visit.goals.filter((goal) => goal.state !== "dropped"), questions = kept.filter(({ question }) => question).map(({ question }) => visit.questions.get(question));
     fill(title, titleFor(visit.goals));
     fill(under, questions.length > 0 && (visit.goals.length === 1 ? t`Under it is what people were asked.` : t`Under each is what people were asked.`));
-    const loose = broughtBy(page, (card) => !card.goal);
+    const loose = broughtBy(page, (card) => !card.goal && card.joints.includes(visit.joint));
     fill(bands, visit.goals.map(band), loose && el("li", { class: "band more" }, loose));
-    fill(foot, kept.length > 0 && el("button", { class: "btn", type: "button", onClick: () => page.goOn() }, whatNext(questions)),
-      el("button", { class: kept.length > 0 ? "btn line" : "btn", type: "button", onClick: () => page.places.go({ scene: "heard", view: "pictures" }) }, t`Something else`),
+    hasNext = kept.length > 0;
+    fill(next, whatNext(questions));
+    fill(foot, el("button", { class: hasNext ? "btn line" : "btn", type: "button", onClick: () => page.places.go({ scene: "heard", view: "pictures" }) }, t`Something else`),
       below, questions.length > 0 && questions.every(({ traits }) => traits.length === 0) && el("p", {}, noQuestions(questions.length > 1)));
-    look();
   }
 
   let watching = null;
+  /** The goals are kept with this, one after the other. Nobody needs to see that here any more. */
+  function goOn() {
+    watching();
+    watching = null;
+    page.goOn();
+  }
   return {
     section,
     title: t`Here is what I heard`,
     show() {
       page.stage.arrive();
-      page.stage.stand(stand);
-      watching ??= visit.on("change", ({ what }) => { if (["goals", "joint", "cards"].includes(what)) draw(); });
+      watching ??= visit.on("change", ({ what }) => { if (["goals", "joint", "cards"].includes(what)) holdingFocus(draw); });
       addEventListener("scroll", look, { passive: true });
+      addEventListener("resize", settle);
       draw();
+      page.stage.stand(stand); // now that the bar has its height
     },
     leave() {
       watching?.();
       watching = null;
       removeEventListener("scroll", look);
+      removeEventListener("resize", settle);
+      page.voice.guide.step(null);
     },
   };
 }

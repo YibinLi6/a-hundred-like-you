@@ -6,7 +6,7 @@ import test from "node:test";
 import { inRoot, readJson } from "../../../tools/files.mjs";
 import { openSlips } from "../helpers/offers.mjs";
 import { visitWith } from "../helpers/visits.mjs";
-import { boxes, openPage, textOf } from "../helpers/window.mjs";
+import { boxes, openPage, scene, textOf } from "../helpers/window.mjs";
 import { answered } from "./walk.mjs";
 
 const PHONE = { width: 390, height: 844 };
@@ -14,12 +14,17 @@ const cardsOf = async (desk) => new Map((await readJson(inRoot("sites", desk, "c
 const RESEARCH = await cardsOf("evidence"), ADVICE = await cardsOf("recovery");
 const capital = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 
-const at = (question, told) => ({ kept: visitWith([question], { told }), place: { scene: "answer", question } });
-/** Waits for the answer and for the cards of both desks. */
-export async function withCards(page) {
+/** The answer on this question, after both desks were asked about it. */
+const at = (question, more) => ({ kept: visitWith([question], { asked: [question], ...more }), place: { scene: "answer", question } });
+/** Waits for the answer and for all below it that needs no question to anybody. */
+async function withCalls(page) {
   await answered(page);
-  await page.locator("#help article").first().waitFor();
   await page.locator("#weeks .calls").waitFor();
+}
+/** Waits for the cards that the desks have sent, too. */
+export async function withCards(page) {
+  await withCalls(page);
+  await page.locator("#help article").first().waitFor();
 }
 /** The ids of the cards in a part of the page, in order. */
 const idsIn = (page, part) => page.locator(`${part} article[id]:not(.signs)`).evaluateAll((all) => all.map((one) => one.id.replace("card-", "")));
@@ -58,24 +63,26 @@ export function cards(world) {
     assert.deepEqual([await isOpen(page, research[0]), await isOpen(page, research[1])], [false, true], "what somebody had open is open again");
   });
 
-  test("on a phone a card that the guide asked for lies open, and the others stay as they are", async (t) => {
-    const page = await openPage(t, world.sites, { ...PHONE, ...at("knee-kneel", [["upstairs", "my bed is upstairs"]]) });
+  test("on a phone what somebody has unfolded stays so when more cards come", async (t) => {
+    const page = await openPage(t, world.sites, { ...PHONE, ...at("knee-kneel", { off: true, told: [["upstairs", "my bed is upstairs"]] }) });
     await withCards(page);
-    const before = await idsIn(page, "#help");
-    await page.locator(`#card-${before[1]} summary`).click();
+    const research = await idsIn(page, "#help"), advice = await idsIn(page, "#weeks");
+    await page.locator(`#card-${research[1]} summary`).click();
+    await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
     await openSlips(page);
-    await page.getByRole("button", { name: "Ask both" }).click();
-    await page.getByRole("button", { name: /^See the \d cards$/ }).waitFor();
-    const { brought } = await page.evaluate(() => JSON.parse(sessionStorage.getItem("hundred-visit")));
-    assert.ok(brought.length >= 2);
-    for (const id of await idsIn(page, "#help")) assert.equal(await isOpen(page, id), brought.includes(id) || id === before[1], id);
+    await page.getByRole("button", { name: "Ask", exact: true }).click();
+    await scene(page, "found");
+    await page.goBack();
+    await scene(page, "answer");
+    assert.ok((await idsIn(page, "#weeks")).length > advice.length, "the advice on stairs is here now");
+    for (const id of research) assert.equal(await isOpen(page, id), id === research[1], id);
   });
 
   test("the calls to make after the operation wait behind one line, until somebody writes of a sign that can't wait", async (t) => {
     for (const size of [PHONE, { width: 1440, height: 900 }]) {
-      const page = await openPage(t, world.sites, { ...size, ...at("knee-kneel") });
-      await withCards(page);
-      assert.equal(await textOf(page, "#weeks .calls"), "After the operation: when to call 999 or 111");
+      const page = await openPage(t, world.sites, { ...size, ...at("knee-kneel", { asked: [] }) });
+      await withCalls(page);
+      assert.equal(await textOf(page, "#weeks"), "After the operation: when to call 999 or 111", "nobody has to ask for them, and nothing else is there");
       await page.locator("#weeks .calls summary").click();
       assert.match(await textOf(page, "#weeks .calls"), /signs that need a call at once Call 999 /);
       await page.locator("#weeks .calls summary").click();
@@ -87,16 +94,21 @@ export function cards(world) {
       await page.keyboard.press("Escape");
       assert.equal(await page.locator("#weeks .signs").isVisible(), true);
       await page.reload();
-      await withCards(page);
+      await withCalls(page);
       assert.equal(await page.locator("#weeks .signs").isVisible(), true, "after a reload the numbers are behind a line again");
     }
   });
 
-  test("on a phone nobody has more than eight and a half screens to go", async (t) => {
-    const page = await openPage(t, world.sites, { ...PHONE, ...at("knee-work") }); // the longest one
-    await withCards(page);
-    await page.locator("#wrong").waitFor();
-    const screens = await page.evaluate(() => document.documentElement.scrollHeight / innerHeight);
-    assert.ok(screens <= 8.5, `${screens.toFixed(1)} screens`);
+  // What the people who are missing could change is not folded away, because it is part of an honest number. So it is nine.
+  test("on a phone nobody has more than nine screens to go", async (t) => {
+    for (const id of ["knee-work", "knee-kneel"]) { // the longest one, and the one with the question about sowing
+      const page = await openPage(t, world.sites, { ...PHONE, ...at(id) });
+      await withCards(page);
+      await page.locator("#wrong").waitFor();
+      if (id === "knee-kneel") await page.locator("#weeks .sowing").waitFor();
+      const screens = await page.evaluate(() => document.documentElement.scrollHeight / innerHeight);
+      t.diagnostic(`${id}: ${screens.toFixed(1)} screens`);
+      assert.ok(screens <= 9, `${id}: ${screens.toFixed(1)} screens`);
+    }
   });
 }

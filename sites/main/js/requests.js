@@ -18,13 +18,16 @@ const ABOUT = {
 const TOPICS_OF = { evidence: "onEvidence", recovery: "onRecovery" }; // their lines in shared/agents/asks
 
 const oneLine = (text) => text.replace(/\s+/g, " ").trim();
+// "Quiero dormir" comes after a comma. Only in German a capital may belong to the word itself.
+const inSentence = (quote, language) => (language === "de" ? quote : quote.replace(/^\p{Lu}(?!\p{Lu})/u, (letter) => letter.toLocaleLowerCase(language)));
 
-// The goal somebody means when their words name none: "What helps?"
+// The goal somebody means when their words don't say what they are about: "What helps?"
 function goalMeant(visit) {
   const kept = visit.goals.filter(({ question, state }) => question && state !== "dropped");
   const goal = kept.find(({ question }) => question === visit.question) ?? kept[0];
   if (!goal) return "";
-  return (visit.finder.english ? null : goal.quote) ?? visit.questions.get(goal.question).name.toLowerCase();
+  const { english, language } = visit.finder;
+  return !english && goal.quote ? inSentence(goal.quote, language) : visit.questions.get(goal.question).name.toLowerCase();
 }
 
 // What a text is about, in words of ours: "driving, living alone".
@@ -32,7 +35,7 @@ function topicsOf({ finder, questions, joint }, text) {
   const topics = topicsIn(text);
   if (topics.length) return topics;
   const { asked, unasked } = finder.readRequest(text, joint ?? undefined);
-  return [...asked.map((id) => questions.get(id).name.toLowerCase()), ...unasked.map(({ topic }) => topic)].filter((name) => !isPersonal(name));
+  return [...asked.map((id) => questions.get(id).name.toLowerCase()), ...unasked.map(({ topic }) => `"${topic}"`)].filter((name) => !isPersonal(name));
 }
 
 /**
@@ -45,10 +48,10 @@ export function requestForDesk(visit, desk, request = "", said = visit.words.at(
   const words = oneLine(said ?? "");
   const topics = topicsOf(visit, words);
   const asks = (text) => finder.asksFor(text).includes(desk);
-  // "New knee: When can I drive again?" "New knee, kneel down and get up again: What helps?"
+  const { label, labelled } = sentencesIn(finder.language);
   const withLabel = (text) => {
-    const label = [joint && !finder.jointIn(text) && sentencesIn(finder.language).label[joint], !topics.length && goalMeant(visit)].filter(Boolean).join(", ");
-    return label ? `${label}: ${text}` : text;
+    const about = [joint && !finder.jointIn(text) && label[joint], !topics.length && finder.onlyAsks(text) && goalMeant(visit)].filter(Boolean);
+    return about.length ? labelled(about, text) : text;
   };
   const isFit = (text) => text.length > 0 && text.length <= LONGEST && !isPersonal(text, finder.language);
 

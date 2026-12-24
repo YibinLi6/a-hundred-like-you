@@ -2,7 +2,7 @@
 # "npm run build" writes. Any site may run this network.
 {
     "metadata": {
-        "description": "Picks research on what helps before and after a new hip or knee, and says whom it was tested on.",
+        "description": "Picks research on what might help before and after a new hip or knee, and says whom it was tested on.",
         "sample_queries": [
             "What helps people kneel after a new knee?",
             "Does exercise before the operation help with stairs?",

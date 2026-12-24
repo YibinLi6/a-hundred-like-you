@@ -8,7 +8,9 @@ const { Words } = await load("shared/agents/words.js");
 const { closestCards, findCards } = await load("shared/agents/cards.js");
 const { findStatistics } = await load("shared/guard/statistics.js");
 const { referencesIn } = await load("shared/guard/references.js");
-const { asksAboutPeople, outcomeAction, questionsFor } = await load("sites/desk/js/outcome.js");
+const { outcomeAction } = await load("sites/desk/js/outcome.js");
+const { asksAboutPeople, questionsFor } = await load("sites/desk/js/reading.js");
+const { OTHER_DESKS, readReply } = await load("sites/desk/js/other-desks.js");
 const { notOurs } = await load("shared/agents/no-advice.js");
 const { requestForHospital } = await load("sites/main/js/hospital-desk.js");
 
@@ -20,9 +22,12 @@ const REAL = { evidence: JSON.parse(read("sites/evidence/cards.json")), recovery
 function hospital(code, without = []) {
   const { name } = DESKS.find((desk) => desk.code === code);
   const figures = Object.fromEntries(catalogue.questions.filter(({ id }) => !without.includes(id)).map(({ id }) => [id, { people: 214, of100: 63 }]));
-  return { code, name, url: `http://localhost/${code.toLowerCase()}/`, catalogue, words, figures };
+  return { code, name, url: `http://localhost/${code.toLowerCase()}/`, catalogue, words, figures, usual: { figures: {} }, hospitals: null };
 }
-const ask = (desk, about, joint, share = false) => outcomeAction({ outcome: async () => desk, share }).execute({ about, joint });
+const SITES = { main: "http://main.test", evidence: "http://evidence.test", recovery: "http://recovery.test" };
+/** What a desk's action tells its own page, or an agent of the site `from`. */
+const ask = (desk, about, joint, from = null) => outcomeAction({ outcome: async () => desk, share: Boolean(from), sites: SITES }).execute({ about, joint }, { callerOrigin: from });
+const OTHERS = "https://garden.test";
 
 test("a hospital's desk names the figure and says no number", async () => {
   const desk = hospital("RVR");
@@ -52,10 +57,39 @@ test("what nobody was asked about is said so, with the nearest question", async 
     // On the desk's own page the guide says it, so there is no report that would end its work.
     const { report, next } = await ask(desk, about, "hip");
     assert.equal(report, undefined, about);
-    assert.match(next, /: Nobody was asked about this\. The closest there is: \[RVR:hip-/, about);
+    assert.match(next, /: Nobody was asked about that\. This comes closest: \[RVR:hip-/, about);
   }
-  assert.match((await ask(desk, "parking", "hip")).next, /: Nobody was asked about this\. The closest there is: \[RVR:hip-better\]/);
-  assert.match((await ask(desk, "dancing", "hip", true)).report, /^Nobody was asked about this\. The closest there is: /, "another site gets it as a report");
+  assert.match((await ask(desk, "dancing", "hip", OTHERS)).report, /^Nobody was asked about exactly that, and this comes closest\. People who had a first new hip at Epsom .+: \[A Hundred Like You\]\(http:\/\/localhost\/rvr\/#hip-walk\)\.$/, "another site gets it as a report");
+});
+
+test("where nothing comes close, it says what it knows, and other sites get the way to whoever knows the rest", async () => {
+  const desk = hospital("RVR"), start = "This desk is not the hospital. It only knows how it went for people who had a first new hip or knee there.";
+  const own = await ask(desk, "parking", "hip");
+  assert.equal(own.report, undefined);
+  assert.ok(own.next.includes(start), own.next);
+  const { report, link } = await ask(desk, "parking", "hip", OTHERS);
+  assert.equal(report, `${start.replace("This desk", "A Hundred Like You")} Others know more: [The recovery desk](http://recovery.test), [The evidence desk](http://evidence.test), [A Hundred Like You](http://main.test/#hospital=rvr).`);
+  assert.equal(link, "http://localhost/rvr/");
+  const risks = await ask(desk, "What can go wrong?", "knee", OTHERS);
+  assert.match(risks.report, /^A Hundred Like You shows the problems that people operated on at Epsom and St Helier University Hospitals NHS Trust reported after a new knee, .+\]\(http:\/\/localhost\/rvr\/#knee-worries\)\.$/, "there is no list below it");
+  const women = await ask(desk, "How many women with a disability could kneel?", "knee", OTHERS);
+  assert.match(women.report, /^At most hospitals too few people are like that .+ across England: \[A Hundred Like You\]\(http:\/\/main\.test\/#knee-kneel\)\.$/);
+  assert.deepEqual([own, risks, women].flatMap(({ report: text = "", next }) => findStatistics(`${text} ${next}`)), []);
+});
+
+test("our main page gets references, for the list of problems, too", async () => {
+  const desk = hospital("RVR"), refs = async (about) => referencesIn((await ask(desk, about, "knee", SITES.main)).report).map(({ ref }) => ref);
+  assert.deepEqual(await refs("How many could kneel?"), ["RVR:knee-kneel"]);
+  assert.deepEqual(await refs("What can go wrong?"), ["RVR:knee-wound", "RVR:knee-readmitted"]);
+});
+
+test("a card of another desk is read word for word, and nothing that leads elsewhere", () => {
+  const card = "Kneel on something soft first. Source: NHS England, on [A Hundred Like You](http://recovery.test/#H21).";
+  assert.deepEqual(readReply("recovery", card, SITES.recovery), { text: "The recovery desk says: Kneel on something soft first. That is from NHS England.", url: "http://recovery.test/#H21" });
+  assert.equal(readReply("recovery", `There is no card on this. What comes closest: ${card}`, SITES.recovery).text, "The recovery desk has nothing on exactly that. What comes closest: Kneel on something soft first. That is from NHS England.");
+  assert.deepEqual(readReply("evidence", "There is no card on this.", SITES.evidence), { text: "The evidence desk has nothing on that.", url: null });
+  for (const other of [card.replace("recovery.test", "elsewhere.test"), "Kneel on something soft first.", ""]) assert.equal(readReply("recovery", other, SITES.recovery), null, other);
+  assert.deepEqual(Object.keys(OTHER_DESKS), ["recovery", "evidence"]);
 });
 
 test("the question our main page sends leads to the figure it asks for", () => {
@@ -80,7 +114,7 @@ test("too few answers and answers that are not used are told apart", async () =>
 });
 
 test("other sites get a link next to the report, and anybody may ask", async () => {
-  const action = outcomeAction({ outcome: async () => hospital("RVR"), share: true });
+  const action = outcomeAction({ outcome: async () => hospital("RVR"), share: true, sites: SITES });
   assert.deepEqual([action.availability, action.callerOrigins, action.effect], ["bridge", ["*"], "read"]);
   const { link, next } = await action.execute({ about: "socks", joint: "not said" });
   assert.equal(link, "http://localhost/rvr/#hip-socks");
@@ -103,9 +137,14 @@ test("the search finds the cards that fit, for the right joint, and no others", 
 });
 
 test("a card that only shares a word with a request is none about it", () => {
-  for (const [desk, about, joint] of [["evidence", "losing weight", "knee"], ["evidence", "older women", "knee"], ["evidence", "smoking and the wound", "hip"], ["recovery", "flying", "knee"], ["recovery", "sex", "hip"]]) {
+  for (const [desk, about, joint] of [["evidence", "losing weight", "knee"], ["evidence", "older women", "knee"], ["evidence", "smoking and the wound", "hip"], ["evidence", "Does smoking matter?"],
+    ["evidence", "Do compression stockings help?"], ["recovery", "climbing a ladder", "knee"], ["recovery", "smoking", "hip"]]) {
     assert.deepEqual(find(desk, about, joint), [], about);
   }
+  // When it is, and which kind of joint, is not yet what somebody asks about. Nor is it how people feel when they ask which of two is better.
+  for (const about of ["Should I lose weight before the operation?", "Is a partial knee better than a full one?", "Is robot surgery better?", "Which hospital is better?"]) assert.deepEqual(find("evidence", about), about.startsWith("Which") ? ["E22"] : [], about);
+  assert.equal(find("evidence", "What can I do before the operation?", "knee")[0], "E20");
+  assert.equal(find("evidence", "Is there anything for a partial knee?", "knee")[0], "E01");
   assert.equal(find("evidence", "Does physiotherapy work after a new knee?", "knee").includes("E19"), false, "whether something works is not about work");
   assert.equal(find("evidence", "Does physiotherapy work after a new knee?", "knee")[0], "E04");
   for (const [about, ref] of [["urination", "H15"], ["raised toilet seat", "H03"], ["when to call 999", "H01"], ["driving", "H19"]]) assert.equal(find("recovery", about, "knee")[0], ref, about);
@@ -114,7 +153,7 @@ test("a card that only shares a word with a request is none about it", () => {
 
 test("for something no card is about, the closest ones can be found", () => {
   const closest = (desk, about, joint) => closestCards(REAL[desk], words, { about, joint }).map(({ ref }) => ref);
-  assert.equal(closest("recovery", "flying", "knee")[0], "H07");
+  assert.equal(closest("recovery", "climbing a ladder", "knee")[0], "H08");
   assert.ok(closest("evidence", "dancing", "hip").includes("E11"));
   assert.deepEqual(closest("evidence", "tractors", "hip"), []);
 });

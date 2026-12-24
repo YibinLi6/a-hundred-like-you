@@ -179,16 +179,20 @@ export class Stage {
     requestAnimationFrame(() => requestAnimationFrame(() => { if (this.#news === news) this.#news = null; }));
   }
 
-  /** Whether the guide's bar stays in sight, wherever somebody scrolls. In a very low window it doesn't. */
+  /** Whether the guide's bar stays in sight, wherever somebody scrolls. In a very low window hardly more than its first line does. */
   get #isOver() {
-    return getComputedStyle(this.#bar).position !== "static";
+    return getComputedStyle(this.#bar).position === "fixed";
   }
 
-  /** What the guide's bar leaves of the window, as high as it is now, and of the people before somebody scrolls, in pixels. Null where it covers nothing. */
+  /**
+   * What the guide's bar leaves in sight, as high as it is now, before somebody scrolls: `page` and `people` in pixels,
+   * and how many `controls` that belong to the people, such as the switch below them. Null where it covers nothing.
+   */
   get free() {
     if (!this.#isOver) return null;
     const { top, bottom } = this.#stand?.getBoundingClientRect() ?? { top: 0, bottom: 0 }, page = innerHeight - this.#bar.offsetHeight;
-    return { page, people: Math.max(0, Math.min(page, bottom + scrollY) - top - scrollY) };
+    const controls = [...this.#stand?.parentElement.querySelectorAll(":scope > .sides, .next .btn") ?? []].filter((one) => one.offsetHeight && one.getBoundingClientRect().bottom + scrollY <= page + 1);
+    return { page, people: Math.max(0, Math.min(page, bottom + scrollY) - top - scrollY), controls: controls.length };
   }
 
   /**

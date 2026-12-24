@@ -1,5 +1,6 @@
 // Downloads the files from NHS England that everything here is counted from, into data/raw/.
-// tools/sources.json lists them. A new year is two more entries there.
+// tools/sources.json lists them. A new year begins with two more entries there, and docs/ARCHITECTURE.md
+// says what else it needs.
 //
 //   node tools/get-data.mjs
 //
@@ -40,15 +41,21 @@ export async function getData({ files, folder, say = console.log }) {
   return problems;
 }
 
+/** npm goes through the proxy of a company or a university by itself. Node only does so when it is told to. */
+const missesProxy = () => (process.env.HTTPS_PROXY || process.env.https_proxy) && !process.env.NODE_USE_ENV_PROXY;
+
 async function download(url) {
-  let response;
+  let response, bytes;
   try {
     response = await fetch(url);
-  } catch {
-    throw new Error(`${new URL(url).host} does not answer. Check your connection and try again.`);
+    bytes = Buffer.from(await response.arrayBuffer());
+  } catch (error) {
+    const advice = !response && missesProxy() ? "You are behind a proxy. Set NODE_USE_ENV_PROXY=1, so that Node 22.21 or later uses it, and try again." : "Check your connection and try again.";
+    // Node itself only says "fetch failed" or "terminated". Its cause knows more, such as ENOTFOUND.
+    throw new Error(`${new URL(url).host} ${response ? "broke off in the middle" : "does not answer"} (${error.cause?.code ?? error.message}). ${advice}`);
   }
   if (!response.ok) throw new Error(`${url} is not there any more (status ${response.status}). Look for the file on the release page named in tools/sources.json.`);
-  return Buffer.from(await response.arrayBuffer());
+  return bytes;
 }
 
 if (isStarted(import.meta)) {

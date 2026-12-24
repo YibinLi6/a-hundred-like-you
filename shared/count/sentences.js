@@ -23,22 +23,28 @@ const TOO_FEW = {
   conditions: [t`said the same about other health conditions as you`, t`other health conditions`],
   long: [t`said the same as you about how long it has been a problem`, t`how long it has been a problem`],
 };
-/** For each goal, how to say that somebody's answer was better than their own before the operation, and that it was worse. */
-const EASIER = [t`found it easier`, t`found it harder`];
+/** For each goal, how to say that so many of a hundred had a better answer than their own before the operation, and that so many had a worse one. */
+const EASIER = [(n) => t`${n} of 100 found it easier than before the operation.`, (n) => t`${n} found it harder`];
 const THAN_BEFORE = {
   kneel: EASIER, shop: EASIER, socks: EASIER, stairs: EASIER, wash: EASIER, transport: EASIER,
-  pain: [t`had less pain`, t`had more pain`],
-  night: [t`had pain in bed on fewer nights`, t`had pain on more nights`],
-  sudden: [t`had sudden pain on fewer days`, t`had sudden pain on more days`],
-  walk: [t`could walk for longer`, t`could not walk for as long`],
-  stand: [t`found it less painful`, t`found it more painful`],
-  limp: [t`limped less often`, t`limped more often`],
-  work: [t`had less pain in the way`, t`had more pain in the way`],
-  giveway: [t`felt it less often`, t`felt it more often`],
+  pain: [(n) => t`${n} of 100 had less pain than before the operation.`, (n) => t`${n} had more pain`],
+  night: [(n) => t`${n} of 100 had pain in bed on fewer nights than before the operation.`, (n) => t`${n} had pain on more nights`],
+  sudden: [(n) => t`${n} of 100 had sudden pain on fewer days than before the operation.`, (n) => t`${n} had sudden pain on more days`],
+  walk: [(n) => t`${n} of 100 could walk for longer than before the operation.`, (n) => t`${n} could not walk for as long`],
+  stand: [(n) => t`${n} of 100 found it less painful than before the operation.`, (n) => t`${n} found it more painful`],
+  limp: [(n) => t`${n} of 100 limped less often than before the operation.`, (n) => t`${n} limped more often`],
+  work: [(n) => t`${n} of 100 had less pain in the way than before the operation.`, (n) => t`${n} had more pain in the way`],
+  giveway: [(n) => t`${n} of 100 felt it less often than before the operation.`, (n) => t`${n} felt it more often`],
 };
 
 /** "12 of 100", for the middle of a sentence. */
 export const sayFigure = ({ share }) => t`${sayNumber(share)} of 100`;
+
+/** "12 of 100 people like you". The number in it is { text }: a page shows it large, and some languages say the hundred first. */
+export const sayAmong = ({ share }, likeYou) => {
+  const number = { text: capital(t`${sayNumber(share)}`) };
+  return likeYou ? t`${number} of 100 people like you` : t`${number} of 100 people`;
+};
 
 /** "10,068 people". */
 export const sayPeople = ({ people }) => (people === 1 ? t`1 person` : t`${people} people`);
@@ -50,7 +56,7 @@ export const sayPeople = ({ people }) => (people === 1 ? t`1 person` : t`${peopl
  * :param answer: what Count.answer returned. To say it for another group, change its `chosen`.
  * :return: parts for a page to lay out, and `aloud` for a voice to read:
  *   number    "12"
- *   of        "of 100 people like you"
+ *   among     "12 of 100 people like you", see sayAmong()
  *   did       "could kneel down and get up again with little or no difficulty"
  *   when      "about six months after a new knee"
  *   sentence  all of that as one sentence
@@ -67,7 +73,7 @@ export const sayPeople = ({ people }) => (people === 1 ? t`1 person` : t`${peopl
  *             What the visitor said about themselves is { trait: "sex", text: "women" } in it, so that
  *             a page can let them change it there
  *   unused    which of the visitor's answers are left out because too few people gave the same
- *   range     how sure the figure is
+ *   range     how sure the figure is: where it would most likely be in another year
  *   everyone  the figure for everyone, to compare
  *   close     "Much the same as for everyone: 30 of 100.", when it is that close and the group is large
  *             enough to tell. Without it, people wonder what "like you" is for
@@ -92,14 +98,14 @@ export function sayAnswer(question, answer) {
   const note = question.note ? t(question.note) : "";
   const from = sayFrom(question, answer, step);
   const unused = sayUnused(question, answer, step);
-  const range = t`With many more people the figure would most likely land between ${Math.floor(step.low * 100)} and ${Math.ceil(step.high * 100)}.`;
+  const range = t`Counted in another year, the figure would most likely be between ${Math.floor(step.low * 100)} and ${Math.ceil(step.high * 100)}.`;
   const everyone = t`Everyone: ${sayFigure(answer.everyone)}.`;
   const close = likeYou && isClose(step, answer.everyone) ? t`Much the same as for everyone: ${sayFigure(answer.everyone)}.` : "";
   const compare = likeYou ? close || t`Of everyone who had ${newJoint}, it was ${sayFigure(answer.everyone)}.` : "";
   const missing = answer.regions.leftOut.length > 0 ? regions : "";
   return {
     number: capital(t`${number}`),
-    of: likeYou ? t`of 100 people like you` : t`of 100 people`,
+    among: sayAmong(step, likeYou),
     did,
     when: question.kind === "worry" ? t`asked about six months after ${newJoint}` : t`about six months after ${newJoint}`,
     sentence,
@@ -127,8 +133,9 @@ export function sayAnswer(question, answer) {
 function sayOthers(question, step) {
   return othersOf(question).map((group, i) => {
     const { people, of100 } = step.others[i];
-    // After "89 of 100 could", "5 could not" is clear. "Fewer than 1 could not" needs the hundred once more.
-    const number = of100 > 0 && of100 < 100 ? inFigures(of100) : t`${inFigures(of100)} of 100`;
+    // After "89 of 100 could", "5 could not" is clear. "Fewer than 1 could not" needs the hundred once more. Its gap
+    // is for the languages in which this is said in another way than sayFigure(), because a verb comes behind it.
+    const number = of100 > 0 && of100 < 100 ? inFigures(of100) : t`${inFigures(of100)} of ${100}`;
     const text = group.text ? t(group.text.replace("{n}", "{1}"), number) : t`${number} answered ${answersAt(question, group.levels)}.`;
     return { of100, text: people > 0 ? capital(text) : "" };
   });
@@ -152,11 +159,11 @@ export function sayChange({ id }, change) {
   const isSame = change.same > 0, isWorse = change.worse > 0;
   // Nobody can do better than somebody who gave the best answer before.
   if (change.better === 0) {
-    return [isWorse ? t`For ${same} of 100 it was the same as before the operation, and ${worse} ${didWorse}.` : t`For ${same} of 100 it was the same as before the operation.`];
+    return [isWorse ? t`For ${same} of 100 it was the same as before the operation, and ${didWorse(worse)}.` : t`For ${same} of 100 it was the same as before the operation.`];
   }
-  const first = capital(t`${better} of 100 ${didBetter} than before the operation.`);
-  if (isSame) return [first, isWorse ? t`For ${same} it was the same, and ${worse} ${didWorse}.` : t`For ${same} it was the same.`];
-  return isWorse ? [first, capital(t`${worse} ${didWorse}.`)] : [first];
+  const first = capital(didBetter(better));
+  if (isSame) return [first, isWorse ? t`For ${same} it was the same, and ${didWorse(worse)}.` : t`For ${same} it was the same.`];
+  return isWorse ? [first, capital(t`${didWorse(worse)}.`)] : [first];
 }
 
 /**
@@ -173,9 +180,9 @@ function sayStill({ counted, can }, { match, share }) {
   return { already, still: together(already, afterwards) };
 }
 
-/** Whether two figures say the same. In a small group chance alone moves the figure by more, so there nobody can tell. */
+/** Whether two figures say the same. In a small group the range is so wide that nobody can tell. */
 function isClose({ share, low, high }, everyone) {
-  const canTell = share - low <= 0.1 && high - share <= 0.1;
+  const canTell = high - low <= 0.1;
   return canTell && Math.abs(ofHundred(share) - ofHundred(everyone.share)) <= 2;
 }
 
@@ -256,6 +263,9 @@ function sayRegions({ answered, asked, leftOut }) {
   return together(...leftOut.map(sayRegion), others);
 }
 
+/** A hospital in the middle of a sentence: "the Royal Wolverhampton". The article is for English only. */
+export const placeName = (name) => (/^the /i.test(name) ? t`the ${name.slice(4)}` : name);
+
 /**
  * What one hospital's desk says on its own.
  *
@@ -263,7 +273,7 @@ function sayRegions({ answered, asked, leftOut }) {
  * :return: { number, sentence, before, from, aloud }. Without a figure only `sentence` and `aloud`.
  */
 export function sayOwn(question, own) {
-  const hospital = own.name.startsWith("The ") ? t`the ${own.name.slice(4)}` : own.name;
+  const hospital = placeName(own.name);
   if (!own.ok) {
     return only({
       late: t`The desk for ${hospital} did not answer in time, so its figure is not shown.`,
@@ -275,7 +285,7 @@ export function sayOwn(question, own) {
   if (!own.figure) return only(t`Fewer than ${FEWEST_PEOPLE} people operated on at ${hospital} answered this. That is too few to say something fair. It is why the desks add up.`);
   const { figure } = own;
   const number = sayNumber(figure.of100 / 100);
-  const sentence = t`About six months after ${NEW_JOINT[question.joint]}, ${number} of 100 people operated on at ${hospital} ${t(question.can)}.`;
+  const sentence = t`About six months after ${NEW_JOINT[question.joint]}, ${number} of 100 people operated on at ${hospital} ${t(question.can, number)}.`;
   const before = figure.before === undefined ? "" : t`Before the operation it was ${sayNumber(figure.before / 100)} of 100.`;
   const from = t`About ${figure.people} people answered there.`;
   return { number: capital(t`${number}`), sentence, before, from, aloud: together(sentence, before, from) };
@@ -288,7 +298,7 @@ const sayNumber = (share) => inFull(ofHundred(share));
 /** Shares under 1 or over 99 of 100 are said as such, never as "0" or "100". */
 const inFull = (of100) => (of100 === 0 ? t`fewer than 1` : of100 === 100 ? t`more than 99` : of100);
 /** The same for a number that a page can make stand out. */
-const inFigures = (of100) => ({ of100, text: inFull(of100) });
+export const inFigures = (of100) => ({ of100, text: inFull(of100) });
 
 /** "nine", in the middle of a sentence. */
 export const inWords = (number) => IN_WORDS[number] ?? t`${number}`;

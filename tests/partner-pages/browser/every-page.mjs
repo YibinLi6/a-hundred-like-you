@@ -8,10 +8,14 @@ import { brokenWords, cutOff, hardToRead } from "../helpers/reading.mjs";
 
 /**
  * Kilobytes that a page may load by itself, compressed and without the fonts. The largest is the evidence
- * desk with 185. About 45 of them are the words, cards and styles, 48 what draws the people, and 92 the
- * guide. What reads a question comes when somebody asks one.
+ * desk with 233. About 50 of them draw the people, and 100 are the guide, among them the words for signs that
+ * need help now. The other 83 are the page itself with its cards, styles and buttons. What reads a question at
+ * a hospital's desk comes after that, while the first one stands on its button. That is 100.
  */
-const MOST = 195;
+const MOST = 240, MOST_TO_READ = 105;
+
+/** Pages that nobody can write to. */
+const NO_GUIDE = ["the notes of the evidence desk", "a region"];
 
 /** Most of a hospital's page is behind lines that unfold. So there we look twice. */
 async function foldedAndNot(page, name, look) {
@@ -44,9 +48,20 @@ for (const name of Object.keys(PAGES)) {
       })));
     }
 
+    for (const [who, viewport, change] of [
+      ["with letters twice as large on a phone", PHONE, async (page) => (await page.context().newCDPSession(page)).send("Page.setFontSizes", { fontSizes: { standard: 32, fixed: 32 } })],
+      ["with the wide spacing that some readers need", WIDE, (page) => page.addStyleTag({ content: "* { line-height: 1.5 !important; letter-spacing: .12em !important; word-spacing: .16em !important; }" })], // as WCAG 1.4.12 has it
+    ]) {
+      test(`${who} no word is cut off`, () => visit(name, viewport, async (page) => {
+        await change(page);
+        await foldedAndNot(page, name, async () => assert.deepEqual(await page.evaluate(cutOff), []));
+      }));
+    }
+
     test("on paper: dark words on white, and nothing to press", () => visit(name, PAPER, async (page) => {
       await page.emulateMedia({ media: "print" });
       await page.addStyleTag({ content: "*, ::before, ::after { background: none !important; }" }); // browsers don't print it
+      assert.ok(await page.evaluate(() => document.body.innerText.length) > 1000, "hardly a word is printed");
       await foldedAndNot(page, name, async () => {
         assert.deepEqual(await page.evaluate(hardToRead, 14), []);
         assert.deepEqual(await page.evaluate(brokenWords), []);
@@ -68,15 +83,29 @@ for (const name of Object.keys(PAGES)) {
       }
     }));
 
+    test("the message box is a few keys away", { skip: NO_GUIDE.includes(name) }, () => visit(name, WIDE, async (page) => {
+      const isThere = () => page.evaluate(() => document.activeElement.id === "guide-box");
+      await page.locator("#guide-box").waitFor();
+      await page.getByRole("link", { name: "Skip to the message box" }).press("Enter");
+      for (let keys = 0; keys < 2 && !(await isThere()); keys += 1) await page.keyboard.press("Tab"); // a hospital's desk has a question to begin with first
+      assert.ok(await isThere());
+    }));
+
     test("it loads little, and only from here", () => visit(name, WIDE, async (page) => {
-      const loading = [], elsewhere = [], here = new URL(page.url()).origin;
+      const loading = [], elsewhere = [], address = page.url(), here = new URL(address).origin;
+      const [, reads = ""] = /<template id="reads">(.*?)<\/template>/s.exec(await (await page.request.get(address)).text()) ?? [];
+      const toRead = [...reads.matchAll(/href="([^"]+)"/g)].map(([, file]) => new URL(file, address).href);
+      await page.goto("about:blank");
       page.on("response", (response) => {
-        if (new URL(response.url()).origin !== here) elsewhere.push(response.url());
-        if (!response.url().endsWith(".woff2")) loading.push(response.body().then((body) => gzipSync(body).length));
+        const url = response.url();
+        if (new URL(url).origin !== here) elsewhere.push(url);
+        if (!url.endsWith(".woff2")) loading.push(response.body().then((body) => ({ later: toRead.includes(url), size: gzipSync(body).length })));
       });
-      await page.reload({ waitUntil: "networkidle" });
-      const kilobytes = (await Promise.all(loading)).reduce((sum, size) => sum + size, 0) / 1000;
-      assert.ok(kilobytes < MOST, `${Math.round(kilobytes)} KB`);
+      const read = Promise.all(toRead.map((file) => page.waitForResponse(file))); // a moment after the page stands
+      await page.goto(address, { waitUntil: "networkidle" });
+      await read;
+      const files = await Promise.all(loading), weight = (later) => files.reduce((sum, file) => sum + (file.later === later ? file.size : 0), 0) / 1000;
+      assert.ok(weight(false) < MOST && weight(true) < MOST_TO_READ, `${Math.round(weight(false))} KB, and ${Math.round(weight(true))} to read a question`);
       assert.deepEqual(elsewhere, []);
     }));
   });

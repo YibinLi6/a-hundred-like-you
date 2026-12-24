@@ -8,23 +8,26 @@
 //   --in firefox     in this browser only, or in several: chrome,webkit
 //   --pictures out   keeps a picture of every step in this folder
 //
-// Where the main site has a free AI, it reads the first sentence of each visit.
+// Where the main site has a free AI, it reads the first sentence of each visit, and it asks the other websites.
 
 import assert from "node:assert/strict";
 import path from "node:path";
 import { after, before, describe, test } from "node:test";
 import { parseArgs } from "node:util";
-import { chromium, firefox, webkit } from "playwright-core";
+import { firefox, webkit } from "playwright-core";
 import { inRoot, readJson } from "../../tools/files.mjs";
 import { faults } from "../check/helpers/layout.mjs";
+import { openChrome } from "../chrome.mjs";
 import { NEEDS_DATA } from "../needs.mjs";
+import { tabTo } from "../page/helpers/ears.mjs";
+import { openSlips } from "../page/helpers/offers.mjs";
 import { openSites } from "../sites.mjs";
 
 const { values: options } = parseArgs({ options: { url: { type: "string" }, in: { type: "string" }, pictures: { type: "string" } } });
 const facts = await readJson(inRoot("shared", "catalogue", "facts.json"));
 
 const BROWSERS = {
-  chrome: { name: "Chrome", launch: () => chromium.launch({ channel: "chrome" }) },
+  chrome: { name: "Chrome", launch: () => openChrome({ online: Boolean(options.url) }) },
   webkit: { name: "Safari's engine", launch: () => webkit.launch() },
   firefox: { name: "Firefox", launch: () => firefox.launch() },
 };
@@ -147,6 +150,15 @@ const readOn = (page) => page.evaluate(async () => {
   }
 });
 
+/** Turns the screen and back again. Safari complains if a part grows while it tells others their new sizes. */
+async function turn(page, screen) {
+  const { width, height } = SCREENS[screen];
+  for (const size of [{ width: height, height: width }, { width, height }]) {
+    await page.setViewportSize(size);
+    await page.waitForTimeout(400);
+  }
+}
+
 /** Whether people stand on the stage. Without them it has one colour, with them thousands. */
 function isCrowded() {
   const stage = document.querySelector("#stage canvas"), pen = Object.assign(document.createElement("canvas"), { width: 300, height: 150 }).getContext("2d");
@@ -166,7 +178,7 @@ function visit(visitor, screen) {
   const on = `on ${SCREENS[screen].name}`;
 
   test(`from the first screen to the sheet, ${on}`, async (t) => {
-    const { page, step } = await openWindow(t, visitor, screen), next = page.locator("#heard").getByRole("button", { name: /^Next: \d short questions?$/ });
+    const { page, step } = await openWindow(t, visitor, screen), next = page.getByRole("button", { name: /^Next: \d short questions?$/ }); // on a phone it stands in the guide's bar
     await step("first screen", async () => {
       await page.goto(`${at.main}/`);
       await page.waitForFunction(isCrowded);
@@ -181,6 +193,14 @@ function visit(visitor, screen) {
       for (const answer of ["No, not at all", "Yes", "A woman"]) await page.locator("#about .ballot").getByRole("button", { name: answer, exact: true }).click();
       await says(page, "#answer h1", new RegExp(`^\\s*${facts.example.value}\\s*of 100 people like you could kneel`));
     });
+    await step("an offer", async () => {
+      await openSlips(page);
+      await page.locator("#guide .offer").getByRole("button", { name: /^Ask( both)?$/ }).click();
+      await says(page, "#found:not([hidden]) .leaf", "Ask:"); // it opens by itself
+      await page.locator("#found").getByRole("button", { name: "Go back" }).first().click();
+      await page.locator("#answer:not([hidden])").waitFor();
+    });
+    await step("turned", () => turn(page, screen));
     await step("everyone", async () => {
       await page.locator("#answer").getByRole("button", { name: /^Everyone/ }).click();
       await says(page, "#answer h1", new RegExp(`^\\s*${facts["knee-kneel-everyone"].value}\\s*of 100 people`));
@@ -196,15 +216,52 @@ function visit(visitor, screen) {
     });
   });
 
+  if (screen === "wide") test("from the first sentence to the printed page, with the keyboard alone", async (t) => {
+    const { page, step } = await openWindow(t, visitor, screen);
+    /** Goes to a button with the Tab key and presses Enter. Then the focus is on the title of what comes. */
+    const press = (name, title) => step(`press ${name}`, async () => {
+      await page.getByRole("button", { name }).first().waitFor(); // one of them comes with its number, after the answer
+      await tabTo(page, name);
+      await page.keyboard.press("Enter");
+      await says(page, "h1:focus", title);
+    });
+    await page.addInitScript(() => { window.print = () => document.body.append("It was printed."); });
+    await page.goto(`${at.main}/`);
+    await step("a wish", async () => {
+      await tabTo(page, "What do you want to do again?");
+      await page.keyboard.type("I'm 71 and they've offered me a new knee. Will I kneel in my garden again?");
+      await page.keyboard.press("Enter");
+      await says(page, "h1:focus", "I heard");
+    });
+    await press(/^Next: \d short questions?$/, "Can you kneel down");
+    await press("No, not at all", "disability");
+    await press("Yes", "a woman or a man");
+    await press("A woman", /of 100 people like you could kneel/);
+    await press(/^And the pain\?/, "less pain than before");
+    await press("Back to kneeling", /of 100 people like you could kneel/);
+    await press("Make a page for my appointment", "For my appointment");
+    await step("print", async () => {
+      await tabTo(page, "Print");
+      await page.keyboard.press("Enter");
+      await says(page, "body", "It was printed.");
+    });
+  });
+
   test(`check our work, ${on}`, async (t) => {
     const { page, step } = await openWindow(t, visitor, screen);
     await step("the last desk", async () => {
       await page.goto(`${at.main}/check/`);
-      await page.getByRole("button", { name: "All but the last" }).click();
+      // Safari forgets a press if the text in the button is replaced meanwhile. So this one lasts until the page has
+      // something new to say.
+      await page.getByRole("button", { name: "All but the last" }).hover();
+      await page.mouse.down();
+      await says(page, "#together [data-status]", /^\s*1 of \d+ desks/);
+      await page.mouse.up();
       await says(page, "#together [data-aloud]", "One is missing, and the sum is still noise.");
       await page.getByRole("button", { name: "Add the last desk" }).click();
       await says(page, "#together [data-aloud]", "The last desk is in and the noise is gone.");
     });
+    await step("turned", () => turn(page, screen));
     await step("count the files", async () => {
       await page.goto(`${at.main}/check/#count`);
       await page.locator("#count [data-choose]").click();

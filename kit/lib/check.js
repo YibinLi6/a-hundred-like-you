@@ -6,7 +6,7 @@ import { addUp, canBeCounts, MOST_IN_TOTAL, toCounts } from "./hide.js";
 import { signatureFits } from "./keys.js";
 import { layoutOf } from "./layout.js";
 import { openRegion } from "./open.js";
-import { checkFigures, peopleBehind } from "./own.js";
+import { checkFigures, countedBehind, peopleBehind } from "./own.js";
 import { inParallel } from "./parallel.js";
 import { PlainError } from "./plain-error.js";
 import { chanceIfRandom } from "./random.js";
@@ -81,11 +81,11 @@ async function checkStatements(read, region, findings) {
       await checkStatement(statement);
       const agreed = { code, name, region: id, epoch, catalogue, roster, noise, agree, sign };
       if (Object.keys(agreed).some((field) => statement[field] !== agreed[field])) wrong("desk.json was signed for another list of desks.");
-      const ownBytes = await read(`${folderOf(code)}/own.json`);
-      if ((await sha256(ownBytes)) !== statement.own) wrong("own.json is not the one the desk signed.");
-      const { figures } = parseFile(toText(ownBytes), "own.json");
-      checkFigures(figures);
-      return { ...statement, figures };
+      const ownBytes = await read(`${folderOf(code)}/own.json`), signed = (await sha256(ownBytes)) === statement.own;
+      if (!signed) wrong("own.json is not the one the desk signed.");
+      const { figures, heldBack } = parseFile(toText(ownBytes), "own.json");
+      checkFigures(figures, heldBack);
+      return { ...statement, figures: signed && figures ? { ...heldBack, ...figures } : null }; // what the desk didn't sign is not its word
     } catch (error) {
       wrong(error.message);
       return null;
@@ -177,7 +177,8 @@ function checkHiding(region, numbers, findings) {
 
 /**
  * Added up, the random numbers must be gone. If they are not, cells fall far below zero, or there
- * are more or fewer people than the desks' own figures allow.
+ * are more or fewer people than the desks' own figures allow. The same figures say how many of these
+ * people can have given an answer that counts, so a desk can't make up a headline unless it says so.
  */
 function checkSums(region, catalogue, totals, statements, findings) {
   const problems = [];
@@ -187,12 +188,15 @@ function checkSums(region, catalogue, totals, statements, findings) {
     const counts = totals.get(question.id);
     if (!counts) continue;
     const people = counts.reduce((sum, count) => sum + count, 0);
-    const limits = region.desks.map((desk, i) => (leavesOut(question, desk.code) ? { least: 0, most: 0 } : peopleBehind(statements[i].figures, question.id)));
-    const least = limits.reduce((sum, limit) => sum + limit.least, 0);
-    const most = limits.reduce((sum, limit) => sum + limit.most, 0);
+    const { levels, counted } = layoutOf(catalogue, question);
+    const can = counts.reduce((sum, count, cell) => sum + (counted.includes(cell % levels.length) ? count : 0), 0);
+    const limits = (behind) => together(region.desks.map((desk, i) => (leavesOut(question, desk.code) ? { least: 0, most: 0 } : behind(statements[i].figures, question.id))));
+    const { least, most } = limits(peopleBehind), able = limits(countedBehind);
     const slack = 6 * region.noise * Math.sqrt(counts.length);
     if (!canBeCounts(counts, region.noise) || people < least - slack || people > most + slack) {
       problems.push(`"${question.id}": the sum makes no sense, so the random numbers did not cancel. At least one desk published something else than it should have. Or more than ${MOST_IN_TOTAL.toLocaleString("en-GB")} people fell into one cell, which is more than a region's total can hold.`);
+    } else if (can < able.least - slack || can > able.most + slack) {
+      problems.push(`"${question.id}": added up, ${can} of ${people} people gave an answer that counts. By the desks' own figures it can only be ${able.least} to ${able.most}. At least one desk's hidden table holds something else than it says in the open.`);
     } else if (most === Infinity && luckNeeded(counts) > HARDLY) unsure.push(`"${question.id}"`);
     if (people > best.people) best = { people, question };
   }
@@ -201,6 +205,8 @@ function checkSums(region, catalogue, totals, statements, findings) {
   findings.report(problems, `Added up, the random numbers are gone and people are left.${example}`);
   if (unsure.length > 0) findings.note(`${unsure.join(", ")}: with so few cells and such large counts, nobody can tell for sure that no random numbers are left.`);
 }
+
+const together = (limits) => ({ least: limits.reduce((sum, { least }) => sum + least, 0), most: limits.reduce((sum, { most }) => sum + most, 0) });
 
 /** How likely it is that random numbers are all as small as these counts. In a table of a few cells, it can happen. */
 const luckNeeded = (counts) => ((Math.max(...counts) + 1) / 65_536) ** counts.length;

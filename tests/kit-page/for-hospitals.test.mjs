@@ -6,7 +6,7 @@ import { cp, mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
-import { FEWEST_PEOPLE } from "../../kit/lib/answer.js";
+import { FEW, FEWEST_PEOPLE } from "../../kit/lib/answer.js";
 import { FEWEST_DESKS } from "../../kit/lib/region.js";
 import { ENOUGH } from "../../kit/lib/totals.js";
 import buildForHospitals from "../../sites/main/kit/for-hospitals/build.mjs";
@@ -14,8 +14,11 @@ import { visibleText } from "../../tools/check-numbers.mjs";
 import { inRoot } from "../../tools/files.mjs";
 import { addressOf, serveSite } from "../../tools/serve.mjs";
 import { faults, NONE } from "../check/helpers/layout.mjs";
-import { browser, skip } from "./world.mjs";
+import { openChrome } from "../chrome.mjs";
 
+// This page holds nothing from the NHS records, so its tests don't wait for them.
+const browser = await openChrome().catch(() => null);
+const skip = browser ? false : "needs Google Chrome";
 const ADDRESS = "https://a-hundred.like-you.workers.dev/kit/for-hospitals/";
 /** They turn programs away, so we know their pages only from a search engine. A star says so. */
 const CLOSED = ["ico.org.uk", "digital.nhs.uk", "www.england.nhs.uk", "qualitynet.cms.gov"];
@@ -66,9 +69,9 @@ test("it begins with what we have not done, and uses plain words", () => {
 
 test("what it says about the kit and our figures is so", () => {
   const says = (sentence) => assert.ok(doc.includes(sentence), sentence);
-  assert.deepEqual([FEWEST_DESKS, FEWEST_PEOPLE, ENOUGH], [3, 30, 6], "docs/FOR-HOSPITALS.md has these numbers, too");
+  assert.deepEqual([FEWEST_DESKS, FEWEST_PEOPLE, FEW, ENOUGH], [3, 30, 5, 6], "docs/FOR-HOSPITALS.md has these numbers, too");
   says("At least three hospitals");
-  says("fewer than 30 patients");
+  says("fewer than 30 patients answered, or if it shows five or fewer");
   says("The kit names groups of one to five, or up to any number you give it.");
   says(`We play all ${facts.desks.text} hospitals ourselves`);
   says(`finds ${facts["typical-group-hospital-all-goals"].text} such people at their own hospital, and ${facts["typical-group-england-all-goals"].text} in all of England`);
@@ -96,6 +99,12 @@ for (const width of [1440, 390, 360, 320, 260]) {
   });
 }
 
+test("on a phone with everything twice as large nothing sticks out or lies on something else", { skip }, async (t) => {
+  const page = await open(t, { viewport: { width: 195, height: 422 } });
+  const { broken, ...others } = await page.evaluate(faults, 195), { broken: none, ...right } = NONE; // a date is longer than such a line
+  assert.deepEqual(others, right);
+});
+
 test("on a phone each cell about a danger says what it is", { skip }, async (t) => {
   const page = await open(t, { viewport: { width: 390, height: 844 } });
   const names = await page.locator(".questions tbody tr").evaluateAll((rows) => rows.map((row) => [...row.querySelectorAll("td")].map((cell) => getComputedStyle(cell, "::before").content)));
@@ -105,9 +114,15 @@ test("on a phone each cell about a danger says what it is", { skip }, async (t) 
 
 test("it prints on two sheets, dark on white, in letters that can be read", { skip }, async (t) => {
   const page = await open(t);
-  for (const format of ["A4", "Letter"]) {
-    const pdf = await page.pdf({ format });
-    assert.equal(pdf.toString("latin1").match(/\/Type\s*\/Page\b(?!s)/g).length, 2, format);
+  // The same words take a little more room on one computer than on another. So it has to be two sheets also
+  // with three lines more on the first one, or on the second.
+  for (const longer of [null, ".first", "main"]) {
+    const lines = longer && await page.addStyleTag({ content: `${longer} { border-bottom: calc(3 * 1.26 * var(--t-lead)) solid transparent; }` });
+    for (const format of ["A4", "Letter"]) {
+      const pdf = await page.pdf({ format });
+      assert.equal(pdf.toString("latin1").match(/\/Type\s*\/Page\b(?!s)/g).length, 2, `${format}, more lines in ${longer}`);
+    }
+    await lines?.evaluate((style) => style.remove());
   }
   await page.emulateMedia({ media: "print" });
   const { smallest, pale, dark } = await page.evaluate(() => {

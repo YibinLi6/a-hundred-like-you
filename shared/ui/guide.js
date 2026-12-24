@@ -6,17 +6,22 @@
 //   await guide.send("What helps people kneel?");   the same as typing it
 //   guide.say("Tap at least one picture.");         a line from the page itself
 //   guide.hush();                                   takes the caption away
+//   guide.step(button);                             the page's own way on, beside the message box. null takes it away
 //   guide.box(false);                               hides the message box, for a page with its own
 //
 // It knows the Agents class of shared/agents and nothing else about the site.
 
 import { callsForHelp } from "../agents/help.js";
 import { cutAt, endsSentence } from "./cut.js";
-import { calm, el, fill, fitToText, label } from "./dom.js";
+import { calm, el, fill, fitToText, label, onResize } from "./dom.js";
+import { tell } from "./ears.js";
 import { countOnce } from "./once.js";
 import { panel } from "./panel.js";
-import { nodesOf, textOf, whyOf } from "./parts.js";
-import { moment, Sentence, t } from "./translate.js";
+import { inTheirLanguage, inWords, nodesOf, spokenOf, whyOf } from "./parts.js";
+import { langOf, moment, SPACE, t } from "./translate.js";
+
+/** While another site answers. The request is in the visitor's own words, and stays as it is. A long one was on the card a moment ago. */
+export const askingFor = (whom, request) => (request.length > 140 ? t`Asking ${whom}` : t`Asking ${whom}: ${request}`);
 
 export const GUIDE_WORDS = {
   box: t`Ask the guide, in any language`,
@@ -35,17 +40,17 @@ export const GUIDE_WORDS = {
   doing: { guide: t`The guide is reading what you wrote` },
   /** Once somebody has brought something, and the one who sent them says it in words. */
   writing: (who) => t`${who} is writing its answer`,
-  /** While another site answers. The request is in the visitor's own words, and stays as it is. */
-  asking: (site, request) => t`Asking ${site.replace(/^The /, "the ")}: ${request}`,
+  asking: ({ name }, request) => askingFor(name.replace(/^The /, "the "), request),
   declined: t`You said no, so nothing was sent`,
   slow: t`This one takes a while. You can go on by tapping in the meantime.`,
 };
 
 /** What went wrong with an AI and may be over in a moment. The same words can go again. */
-const PASSING = new Set(["relay-busy", "relay-no-answer", "relay-unavailable", "relay-unreachable", "provider", "offline", "limit", "time", "empty", "unknown"]);
-/** After this many milliseconds we say that it takes a while. */
-const SLOW = 9000;
-const NARROW = 560;
+const PASSING = new Set(["relay-busy", "relay-no-answer", "relay-unavailable", "relay-unreachable", "provider", "offline", "limit", "time", "empty", "files", "unknown"]);
+/** After so many milliseconds somebody who waits hears what for, and later that it takes a while. */
+const SOON = 200, SLOW = 9000;
+/** In a narrower message box, with its button, there is no room for all of `box`. In pixels. */
+const NARROW = 510;
 
 /**
  * agents   the site's Agents
@@ -58,34 +63,38 @@ const NARROW = 560;
  *          the message box, unless the guide is saying something or somebody is writing. When the bar has
  *          the class "handing" it stays while the guide works, and the site says where everything stands
  * ready    a promise that settles when the agents have loaded. What is sent before that waits for it
+ * quiet    () => whether the page itself tells a screen reader just now that the guide is at work
  */
-export function mountGuide(element, { agents, words = {}, card = () => null, waysOn = () => null, onTurn = () => {}, head = null, asks = null, ready = null }) {
+export function mountGuide(element, { agents, words = {}, card = () => null, waysOn = () => null, onTurn = () => {}, head = null, asks = null, ready = null, quiet = () => false }) {
   const say = { ...GUIDE_WORDS, ...words, who: { ...GUIDE_WORDS.who, ...words.who }, doing: { ...GUIDE_WORDS.doing, ...words.doing } };
   const id = element.id || "guide";
 
   const along = el("span", { class: "along" }); // runs along the edge for a moment whenever somebody starts on something
   const before = el("div", { class: "more-ways ways-first" });
-  const doing = el("p", { class: "doing", role: "status", hidden: true });
+  const doing = el("p", { class: "doing", hidden: true });
   const line = el("p", { class: "sub", hidden: true });
   const why = el("p", { class: "why", hidden: true });
   const more = el("div", { class: "more-ways" });
   const all = el("button", { class: "words", type: "button", onClick: openAll }, say.all);
-  const hide = el("button", { class: "words", type: "button", onClick: () => hush() }, say.hide);
-  const caption = el("div", { class: "caption", hidden: true }, el("div", {}, before, doing, line, why, more), el("div", { class: "caption-ways" }, all, hide));
+  const hide = el("button", { class: "words", type: "button", onClick: hush }, say.hide);
+  const spoken = el("div", {}, before, doing, line, why, more);
+  const caption = el("div", { class: "caption", hidden: true }, spoken, el("div", { class: "caption-ways" }, all, hide));
+  const step = el("div", { class: "guide-step", hidden: true });
   const box = el("textarea", { id: `${id}-box`, rows: 1, maxlength: 2000, dir: "auto", autocomplete: "off", enterkeyhint: "send", placeholder: say.box, dataset: { agentCheck: "input" } });
   const button = el("button", { class: "btn", type: "submit", dataset: { agentCheck: "send" } }, say.send);
   const form = el("form", { method: "dialog" }, el("label", { class: "ears", for: box.id }, say.box), box, button);
-  // Every caption once more, whole and in order, for a screen reader. Captions being written are not read out.
-  const spoken = el("div", { class: "ears", role: "log", "aria-label": say.who.guide });
   element.classList.add("guide", "floor");
   element.tabIndex = -1; // see keepFocus
   asks?.classList.add("guide-asks");
-  fill(element, head, caption, form, asks, spoken);
+  fill(element, head, caption, step, form, asks);
   countOnce(element);
 
   // --- What stands there --------------------------------------------------------------------------
 
   let slow = 0;
+  /** While a question to the visitor is open, it is not us they are waiting for. */
+  const isAsking = () => Boolean(document.querySelector("dialog[open]"));
+  const isWaitedFor = () => !doing.hidden && !isAsking();
 
   // The button with the focus is about to go. The bar takes the focus, not the message box, because
   // on a phone that would bring up the keyboard.
@@ -97,6 +106,8 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
     clearTimeout(slow);
     keepFocus(before, line, more);
     caption.hidden = false;
+    caption.classList.remove("in-full");
+    putStep();
     line.hidden = why.hidden = true;
     fill(before);
     fill(more);
@@ -108,9 +119,9 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
 
   function waitLong() {
     slow = setTimeout(() => {
-      // While a question to the visitor is open, it is not us they are waiting for.
-      if (document.querySelector("dialog[open]")) waitLong();
-      else doing.append(el("span", {}, " ", say.slow));
+      if (isAsking()) return waitLong();
+      doing.append(el("span", {}, SPACE, say.slow));
+      tell(say.slow, isWaitedFor);
     }, SLOW);
   }
 
@@ -125,13 +136,13 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
     caption.hidden = false;
     doing.hidden = true;
     line.hidden = false;
-    shown = nodesOf(parts, { card });
+    shown = nodesOf(inTheirLanguage(parts), { card });
     fill(before, first);
     isWhole = whole;
     fill(more, ways);
-    fit();
     fill(why, whyOf(parts));
-    why.hidden = !why.textContent;
+    fit();
+    caption.scrollTop = 0; // a browser remembers how far down somebody was in the words before
   }
 
   // A caption never covers more of the page than a few lines (--caption-lines). What does not fit is
@@ -141,23 +152,48 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
 
   function fit() {
     fill(line, shown);
-    const help = callsForHelp(line.textContent);
+    const help = callsForHelp(line.textContent), hasNumbers = Boolean(before.firstChild);
     caption.classList.toggle("in-full", isWhole || help);
-    if (isWhole || (help && !before.firstChild)) return;
+    putStep();
+    // On a phone only what brings somebody on is a button. An outlined way is one that the page has at its top as well. It
+    // is words behind the sentence there, and shares its lines. The one below numbers to call is there only.
+    const extra = hasNumbers ? null : more.querySelector(".line");
+    caption.classList.toggle("in-words", !step.hidden || Boolean(extra && more.childElementCount === 1));
+    if (extra) extra.hidden = false;
+    why.hidden = true; // it has lines of its own
+    if (!isWhole && (hasNumbers || !help)) cut(extra);
+    why.hidden = !why.textContent;
+  }
+
+  /** The page's own way on. Beside words that tell somebody to call for help nothing else calls, and nothing takes their room. */
+  function putStep() {
+    const isLeftOut = !step.firstChild || (!caption.hidden && caption.classList.contains("in-full"));
+    if (isLeftOut) keepFocus(step);
+    step.hidden = isLeftOut;
+  }
+
+  function cut(extra) {
     const style = getComputedStyle(line), most = parseFloat(style.lineHeight) * (Number(style.getPropertyValue("--caption-lines")) || 2) + 2;
-    if (line.offsetHeight <= most) return;
-    const pieces = shown.flatMap((node) => (typeof node === "string" || node instanceof Sentence ? String(node).split(/(?<=\s)/) : [node]));
+    const isShared = spoken.offsetHeight > 0; // otherwise each part has a place of its own in the caption (ui.css)
+    const high = () => (isShared ? spoken.offsetHeight - (line.offsetTop - spoken.offsetTop) : line.offsetHeight);
+    if (high() <= most) return;
+    if (extra && isShared) {
+      extra.hidden = true;
+      if (high() <= most) return;
+    }
+    const pieces = inWords(shown);
     const rest = el("button", { type: "button", onClick: openAll }, say.more);
     let fits = 0, tooMany = pieces.length;
     while (tooMany - fits > 1) {
       const some = Math.floor((fits + tooMany) / 2);
       fill(line, pieces.slice(0, some), "… ", rest);
-      if (line.offsetHeight <= most) fits = some;
+      if (high() <= most) fits = some;
       else tooMany = some;
     }
     const words = pieces.map((piece) => piece.textContent ?? piece), kept = pieces.slice(0, cutAt(words, fits));
     if (endsSentence(words[kept.length - 1])) return fill(line, kept, rest);
-    if (typeof kept.at(-1) === "string") kept.push(kept.pop().replace(/[\s.,;:(]+$/, ""));
+    const last = kept.at(-1), bare = (text) => text.replace(/[\s.,;:(，、；：（]+$/, "");
+    if (last && !last.nodeType) kept.splice(-1, 1, last.changed?.(bare) ?? bare(last)); // words in another language are a sentence of their own
     fill(line, kept, "… ", rest);
   }
 
@@ -166,20 +202,33 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
     keepFocus(caption);
     along.remove();
     caption.hidden = true;
+    putStep();
   }
 
   /** The page keeps this much room free at its foot. */
-  const keepRoom = () => document.documentElement.style.setProperty("--bar", `${element.offsetHeight}px`);
+  function keepRoom() {
+    document.documentElement.style.setProperty("--bar", `${element.offsetHeight}px`);
+    keepInSight();
+  }
+
+  /** Whoever goes by keys sees where they are, also when the bar grows. And Firefox takes what is behind the bar for seen. */
+  function keepInSight() {
+    const at = document.activeElement;
+    if (at.tabIndex < 0 || !at.matches(":focus-visible") || element.contains(at) || at.closest("dialog")) return;
+    const { top, bottom } = at.getBoundingClientRect();
+    if (top < innerHeight && bottom > element.getBoundingClientRect().top) at.scrollIntoView({ block: "nearest" });
+  }
+  document.addEventListener("focusin", () => requestAnimationFrame(keepInSight));
 
   // When the width changes, the words fall differently.
   let wide = 0;
-  new ResizeObserver(() => requestAnimationFrame(() => {
+  onResize([element, form], () => {
     keepRoom();
+    label(box, "placeholder", form.clientWidth < NARROW ? say.boxNarrow : say.box);
     if (wide === element.clientWidth) return;
     wide = element.clientWidth;
-    label(box, "placeholder", wide < NARROW ? say.boxNarrow : say.box);
     if (!line.hidden && shown.length) fit();
-  })).observe(element);
+  });
 
   // --- What the agents do -------------------------------------------------------------------------
 
@@ -195,16 +244,18 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
     }
   });
   // This stands ready behind the question whether it may go out.
-  agents.on("ask-partner", ({ site, request }) => { if (!allowed) working(say.asking(site.name, request)); });
+  agents.on("ask-partner", ({ site, request }) => { if (!allowed) working(say.asking(site, request)); });
   agents.on("partner-reply", ({ declined }) => { if (declined) working(say.declined); });
   agents.on("change", ({ busy }) => {
     if (busy === undefined) return;
     atWork.clear();
     element.classList.toggle("busy", busy);
     fill(button, busy ? say.stop : say.send);
+    if (!button.offsetHeight) keepFocus(button); // with large letters it is there only when it is of use (ui.css)
   });
   agents.on("said", ({ who, parts }) => {
-    if (who !== "visitor") spoken.append(el("p", {}, textOf(parts, { card })));
+    // Whole, and only once it is complete. A notice in front of the page (urgent.js) says the same itself.
+    if (who !== "visitor") tell(spokenOf(inTheirLanguage(parts), { card }), () => !document.querySelector(".urgent[open]"));
     if (everything.element.open) drawAll();
   });
 
@@ -222,27 +273,41 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
   function send(text, options) {
     if (!loading) return sendNow(text, options);
     working(say.loading);
+    tell(say.loading, () => Boolean(held));
     held ??= loading.then(() => sendNow(text, options));
     return held;
   }
 
   async function sendNow(text, { with: sendWith = (words, options) => agents.send(words, options), saying = "" } = {}) {
-    if (!agents.busy && agents.mode !== "none") working(saying || say.doing.guide);
+    const news = saying || say.doing.guide;
+    const begin = () => {
+      working(news);
+      // A screen reader says once that somebody is at work. With every step of theirs the answer would have to wait.
+      tell(news, () => isWaitedFor() && !quiet());
+    };
+    // Without an AI the answer is mostly there at once. Where it isn't, nobody should wait without a word.
+    if (!agents.busy && agents.mode !== "none") begin();
+    else if (!agents.busy) slow = setTimeout(begin, SOON);
     allowed = Boolean(saying);
-    const turn = await sendWith(text, { onCaption: (parts) => show(parts) });
+    let ours = shown; // what this message has put there, or has found there
+    const turn = await sendWith(text, { onCaption: (parts) => { show(parts); ours = shown; } });
     allowed = false;
-    if (turn.stopped) hush();
+    // A stopped one takes that away again, and not what the page has said meanwhile, such as "The AI is off."
+    if (turn.stopped && (shown === ours || !doing.hidden)) hush();
     else if (turn.error) {
       const again = PASSING.has(turn.error.code) && el("button", { class: "btn small", type: "button", onClick: () => send(text, { with: sendWith, saying }) }, say.again);
       show(turn.parts, { ways: [again, waysOn(turn)] });
-      // Nothing came of it, so the words go back into the box, to be changed and sent again.
-      if (!again && !turn.ok && !turn.byWords && !box.value) {
-        box.value = text;
-        fitToText(box);
-      }
+      if (!again && !turn.ok && !turn.byWords) putBack(text);
     }
     await onTurn(turn, text);
     return turn;
+  }
+
+  /** Nothing came of these words, so they stand in the box again, to be changed and sent once more. */
+  function putBack(text) {
+    if (box.value) return;
+    box.value = text;
+    fitToText(box);
   }
 
   box.addEventListener("input", () => fitToText(box));
@@ -261,7 +326,7 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
     if (held) return;
     box.value = "";
     fitToText(box);
-    send(text);
+    send(text).then(({ stopped }) => { if (stopped) putBack(text); });
   });
 
   // --- Everything said so far ---------------------------------------------------------------------
@@ -274,7 +339,7 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
       ? el("p", { class: "t-lead" }, say.nothing)
       : el("ol", { class: "talk" }, agents.transcript.map(({ who, at, text, parts }) => el("li", { class: `by-${who}` },
         el("p", { class: "talk-who" }, say.who[who], " ", el("time", { datetime: at }, time(at))),
-        el("div", {}, el("p", { dir: "auto" }, text ?? nodesOf(parts, { card })), parts && whyOf(parts) && el("p", { class: "why" }, whyOf(parts)))))));
+        el("div", {}, el("p", { dir: "auto", lang: text && langOf(text) }, text ?? nodesOf(inTheirLanguage(parts), { card })), parts && whyOf(parts) && el("p", { class: "why" }, whyOf(parts)))))));
   }
 
   function openAll() {
@@ -297,12 +362,15 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
       agents.note(String(text));
       show([{ type: "text", text }], options);
     },
-    /** A line for a screen reader only. */
-    read(text) {
-      spoken.append(el("p", {}, text));
-    },
     box(visible) {
       form.hidden = !visible;
+    },
+    /** On a phone it stands between the words and the message box, and leaves the words two lines, so that the bar stays low. */
+    step(button) {
+      if (step.firstChild !== button) fill(step, button);
+      putStep();
+      if (!line.hidden && shown.length) fit();
+      keepRoom();
     },
     focus: () => box.focus(),
     /** The page learns at once how high the bar is now, not with the next picture. For whoever measures what is left of it. */

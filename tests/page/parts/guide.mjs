@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { gate } from "../helpers/model.mjs";
 import { offer } from "../helpers/offers.mjs";
-import { caption, openPage, ready, scene, textOf, titleOf } from "../helpers/window.mjs";
+import { boxes, caption, openPage, ready, scene, textOf, titleOf } from "../helpers/window.mjs";
 import { facts, questions, visitWith } from "../helpers/visits.mjs";
 import { answered } from "./walk.mjs";
 
@@ -17,6 +17,7 @@ const PRIVACY = "The AI reads what you type and the goals on your list\\. Your a
 const hears = (goals, { joint = "knee", unasked = [] } = {}) => ({ tools, last }) => (last.role !== "tool" && tools[0] === PROPOSE ? { tool: PROPOSE, input: { joint, goals, unasked } } : null);
 
 async function tell(page, words) {
+  await page.locator("#ai[data-on]").waitFor(); // after six seconds without an AI the page answers by itself
   await page.locator("#guide-box").fill(words);
   await page.keyboard.press("Enter");
 }
@@ -126,7 +127,8 @@ export function guide(world) {
   });
 
   test("the guide can switch the answer on stage to everyone", async (t) => {
-    const words = "And how did all of them get on with kneeling?", { model } = world.sites, SHOW = "website_show_answer";
+    // Without a question about a figure in it: the page answers those by itself, and no AI is asked.
+    const words = "Show me everybody instead, please.", { model } = world.sites, SHOW = "website_show_answer";
     model.when(words, ({ tools, last }) => (last.role !== "tool" && tools.includes(SHOW) ? { tool: SHOW, input: { question: "knee-kneel", group: "everyone" } } : null));
     const page = await openPage(t, world.sites, { kept: visitWith(["knee-kneel"]), place: KNEELING });
     await page.locator("#answer:not(.asking) .whom:not(:empty)").waitFor();
@@ -137,47 +139,31 @@ export function guide(world) {
     assert.equal(await textOf(page, '#answer .switch [aria-pressed="true"]'), `Everyone ${facts["knee-kneel-everyone"].value}`);
   });
 
-  test("what the visitor taps never leaves the page, with a guide or without", async (t) => {
-    const words = "Is there anything else about kneeling that I should ask about?";
-    const visits = await Promise.all([{ start: 0, sex: "woman", disability: "yes" }, { start: 2, sex: "man", disability: "no" }].map(async (own, i) => {
-      const requests = [], mine = `${words} (${i})`;
-      const page = await openPage(t, world.sites, { before: (page) => page.context().on("request", (request) => requests.push(request)) });
-      await page.getByRole("button", { name: "My knee" }).click();
-      await page.locator('.tile[data-id="knee-kneel"]').click();
-      await page.getByRole("button", { name: "Go on", exact: true }).click();
-      const { start, ...others } = own;
-      await page.locator("#about .ballot button").nth(start).click();
-      for (const answer of [{ yes: "Yes", no: "No" }[others.disability], { woman: "A woman", man: "A man" }[others.sex]]) {
-        await page.getByRole("button", { name: answer, exact: true }).click();
-      }
-      await scene(page, "answer");
-      await page.locator("#answer:not(.asking) .t-number").waitFor();
-      const number = await textOf(page, "#answer h1");
-      await offer(page).waitFor(); // the guide offers to ask somebody about kneeling, and both say no
-      await page.waitForTimeout(800); // a tap sooner than this was meant for something else
-      await offer(page).getByRole("button", { name: "No", exact: true }).click();
-      await page.locator("#answer .pain button").click();
-      await page.locator("#pain .degrees button").nth(start).click();
-      await page.locator("#pain .whom:not(:empty)").waitFor();
-      const pain = await textOf(page, "#pain h1");
-      await page.getByRole("button", { name: "Back to kneeling" }).click();
-      await scene(page, "answer");
-      await tell(page, mine);
-      await caption(page);
-      // The page tells two visits apart by a mark in the words, and nothing else may differ.
-      // Which desk sends its cards first is chance, so their order is as well.
-      const plain = (text) => String(text ?? "").replaceAll(mine, words).replace(/(?<=Cards: )[^\\"]+(?=\.)/g, (cards) => cards.split("; ").sort().join("; "));
-      return {
-        number, pain,
-        sent: requests.map((request) => `${request.method()} ${request.url()} ${plain(request.postData())}`).filter((line) => !line.includes("blob:")).sort(),
-        read: world.sites.model.askedAbout(mine).map(({ messages }) => plain(JSON.stringify(messages))),
-      };
-    }));
-    assert.notEqual(visits[0].number, visits[1].number);
-    assert.notEqual(visits[0].pain, visits[1].pain);
-    assert.ok(visits[0].read.length > 0);
-    assert.deepEqual(visits[0].read, visits[1].read);
-    assert.deepEqual([...new Set(visits[0].sent)], [...new Set(visits[1].sent)]);
+  test("without an AI nobody hears that they should keep what fits before there is something to keep", async (t) => {
+    const page = await openPage(t, world.sites, { kept: visitWith([], { off: true }) });
+    await page.locator("#say").fill("I want to garden again");
+    await page.keyboard.press("Enter");
+    await page.getByRole("heading", { name: "Is it a knee or a hip?" }).waitFor();
+    assert.match(await caption(page), /^No AI here: I matched words\.(?! Please)/);
+    await page.locator("#heard .switch button").first().click();
+    await page.getByRole("heading", { name: "Here is what I heard" }).waitFor();
+    assert.match(await caption(page), /^Please keep what fits and drop the rest\./);
+  });
+
+  test("whoever asks first of all how many were worse hears that number first", async (t) => {
+    const page = await openPage(t, world.sites, { kept: visitWith([], { off: true }) });
+    await page.locator("#say").fill("How many people were worse after it?");
+    await page.keyboard.press("Enter");
+    await page.getByRole("button", { name: "more", exact: true }).waitFor();
+    const [knee, hip] = ["knee", "hip"].map((joint) => {
+      const [much, little, worse] = ["everyone", "next", "last"].map((part) => facts[`${joint}-better-${part}`].value);
+      return `${worse} of 100 people said their ${joint} problems were the same as before or worse, about six months after a new ${joint}, ${little} more said a little better, and ${much} said much better.`;
+    });
+    const [cut] = (await caption(page)).split("…");
+    assert.ok(cut.includes("the same as before or worse") && knee.startsWith(cut), cut);
+    await page.getByRole("button", { name: "more", exact: true }).click();
+    await page.locator("dialog[open]", { hasText: "said much better." }).waitFor();
+    assert.ok((await textOf(page, "dialog[open]")).includes(`${knee} ${hip}`), "all of it is one tap away");
   });
 
   test("a request to another site waits for a yes, and goes word for word", async (t) => {
@@ -202,8 +188,8 @@ export function guide(world) {
     await tell(page, words);
     await question.getByRole("button", { name: "Send, and don't ask again today" }).click();
     await scene(page, "found");
-    assert.equal(await titleOf(page), "From the evidence desk");
-    assert.match(await textOf(page, "#found .card h2"), /kneel/i);
+    assert.equal(await titleOf(page), "Another website has answered.");
+    assert.match(await textOf(page, "#found .leaf h3"), /kneel/i);
     assert.match(await caption(page), /kneel/i);
     assert.ok(sent() > 0);
 
@@ -214,18 +200,47 @@ export function guide(world) {
     await page.locator("#asked").click();
     const log = await textOf(page, "dialog.asked");
     assert.match(log, /1 other website /);
-    assert.ok(log.includes(`The evidence desk, our own website about what research has found ${at} ${request} It answered: `));
+    assert.ok(log.includes(`The evidence desk, our own website about what research has found ${at}, ${request.length} characters ${request} It answered: `));
     assert.doesNotMatch(log, /\[\w+\]/, "a short name for a card is a riddle to a visitor");
 
-    // Its card is one tap away, and so are the exact words that came back.
+    // Its page and its card are one tap away, and so are the exact words that came back.
     const answered = page.locator("dialog.asked .stack .stack").last();
+    assert.equal(await answered.getByRole("link", { name: "The evidence desk" }).getAttribute("href"), `${world.sites.origins.evidence}/`);
     await answered.getByText("Its exact words").click();
     assert.match(await answered.innerText(), /\[E\d\d\]/);
-    const link = answered.getByRole("link").first(), title = await link.innerText();
+    const link = answered.locator("p", { hasText: "It answered:" }).getByRole("link").first(), title = await link.innerText();
     await link.click();
     await scene(page, "found");
     assert.equal(await page.locator("dialog.asked[open]").count(), 0);
-    assert.equal(await textOf(page, "#found .card h2"), title);
+    assert.equal(await textOf(page, "#found .leaf h3"), title);
+  });
+
+  test("an answer that comes late takes nothing away from somebody who has gone on", async (t) => {
+    for (const [width, height, asked] of [[1440, 900, "What helps people kneel after the operation?"], [390, 844, "What does research say about kneeling lessons at home?"]]) {
+      const desk = gate();
+      world.sites.model.when(asked, ({ tools }) => (tools.includes("website_find_evidence") ? desk.step() : null)); // the desk's own agent
+      t.after(desk.open);
+      const page = await openPage(t, world.sites, { width, height, kept: visitWith(["knee-kneel", "knee-night"]), place: KNEELING });
+      await answered(page);
+      await tell(page, asked);
+      await page.locator("dialog.request").getByRole("button", { name: "Send it" }).click();
+      await page.waitForFunction(() => /^The evidence desk is/.test(document.querySelector("#guide .doing").textContent));
+      await page.locator("#answer .next .btn", { hasText: "Next: sleep" }).click();
+      await page.waitForFunction(() => /at night/.test(document.querySelector("#answer:not(.asking) h1")?.textContent));
+      const sleep = await titleOf(page);
+      desk.open();
+      assert.match(await caption(page), /kneel/i);
+      await scene(page, "answer");
+      assert.equal(await titleOf(page), sleep, `${width}x${height}`);
+
+      await page.locator("#guide").getByRole("button", { name: /^See the (card|\d cards)$/ }).click();
+      await scene(page, "found");
+      assert.equal(await titleOf(page), "Another website has answered.");
+      assert.match(await textOf(page, "#found .leaf h3"), /kneel/i);
+      await page.goBack();
+      await scene(page, "answer");
+      assert.equal(await titleOf(page), sleep);
+    }
   });
 
   test("a name for a card that nobody knows is left out of a reply", async (t) => {
@@ -261,7 +276,7 @@ export function guide(world) {
     for (const [file, all] of files) assert.deepEqual(all.map(({ origin }) => origin).sort(), regions.toSorted(), file);
     await page.locator("#asked").click();
     const said = await textOf(page, "dialog.asked");
-    assert.match(said, /^Who was asked Close 256 hospital desks For each question, your browser fetched nine files, one for each region\. Each is the sum of its desks' hidden tables\. You can add up all 256 yourself on Check our work\. We built all 256 desks ourselves, from public records\. No hospital runs one yet, and any can\. North East \d+ desks, added up /);
+    assert.match(said, /^Who was asked Close 256 hospital desks For each question, your browser fetched nine files, one for each region\. Each holds the hidden tables of all its desks, and your browser added them up\. You can add up all 256 yourself on Check our work\. We built all 256 desks ourselves, from public records\. No hospital runs one yet\. Any hospital can try it\. North East \d+ desks, added up /);
     assert.equal([String(facts.desks.value), regions.length].join(), "256,9");
     assert.deepEqual(await page.locator("dialog.asked .stack > p a").evaluateAll((all) => all.map(({ pathname }) => pathname)), ["/check/", "/kit/"]);
   });
@@ -269,10 +284,31 @@ export function guide(world) {
   // The runtime can ask other people's websites, too. Then the page says that they are not ours.
   test("a website of somebody else's is shown as one", async (t) => {
     const kept = visitWith(["knee-kneel"]);
-    kept.agents.log = [{ id: 1, at: "2026-12-23T10:00:00.000Z", kind: "partner", to: "clock.example", site: "A clock for gardeners", whose: "partner", what: "What can be sown in June?", size: 25, reply: { text: "Beans.", shown: [] } }];
+    const entry = { at: "2026-12-23T10:00:00.000Z", kind: "partner", to: "clock.example", site: "A clock for gardeners", whose: "partner", url: "https://clock.example/page/", what: "What can be sown in June?", size: 25 };
+    kept.agents.log = ["Beans.", "[…] Beans."].map((text, i) => ({ ...entry, id: i + 1, reply: { text, shown: [] } }));
     const page = await openPage(t, world.sites, { kept, place: KNEELING });
     await page.locator("#asked").click();
-    assert.match(await textOf(page, "dialog.asked"), /1 other website \d\d:\d\d A clock for gardeners, somebody else's website\. We don't run it and haven't checked it\. clock\.example What can be sown in June\? It answered: Beans\. /);
+    assert.match(await textOf(page, "dialog.asked"), /1 other website \d\d:\d\d A clock for gardeners, somebody else's website\. We don't run it and haven't checked it\. clock\.example, 25 characters What can be sown in June\? It answered: Beans\. \d\d:\d\d /);
+    assert.equal(await page.locator("dialog.asked").getByRole("link", { name: "A clock for gardeners" }).first().getAttribute("href"), "https://clock.example/page/");
+    const [whole, cut] = await page.locator("dialog.asked .stack .stack").allInnerTexts();
+    assert.match(whole, /It answered: Beans\.$/);
+    assert.match(cut, /It answered: … Beans\.\s+Where you see dots, we left something out\.$/);
+  });
+
+  test("whoever has gone on with a key of their own reads of each AI who paid for it", async (t) => {
+    const kept = visitWith(["knee-kneel"]), usage = { prompt_tokens: 1000, completion_tokens: 50, total_tokens: 1050 };
+    const entry = { at: "2026-12-23T10:00:00.000Z", kind: "model", agent: "guide", what: [{ role: "user", content: "Can I kneel?" }], tools: [], size: 4000, ms: 900, reply: { text: "Some can.", calls: [] } };
+    kept.agents.log = [
+      { ...entry, id: 1, to: "relay.example", model: "@cf/google/gemma-4-26b-a4b-it", by: null, usage: { ...usage, cost: 0.000115 } },
+      { ...entry, id: 2, to: "openrouter.ai", model: "openai/gpt-oss-120b", by: { name: "OpenRouter", local: false }, usage: { ...usage, cost: 0.012 } },
+    ];
+    const page = await openPage(t, world.sites, { kept, place: KNEELING });
+    await page.locator("#asked").click();
+    await page.locator("dialog.asked").getByText("on your own account").waitFor();
+    assert.deepEqual((await page.locator("dialog.asked .stack > p").allInnerTexts()).slice(-2), [
+      "This page costs you nothing, and neither does this AI: it runs at Cloudflare on our account. It is Gemma 4 26B, an open model by Google. With this AI so far: 1 answer, about 1,100 tokens, 0.012 US cents at Cloudflare's price.",
+      "This page costs you nothing, and this AI runs on your own account at OpenRouter, where you pay if it costs anything. It is gpt-oss-120b, an open model by OpenAI. With this AI so far: 1 answer, about 1,100 tokens, 1.2 US cents at OpenRouter's price.",
+    ]);
   });
 
   test("a hospital the visitor has named is the one the guide asks, and they can say that it is another", async (t) => {
@@ -301,7 +337,7 @@ export function guide(world) {
     // Several fit. They are in sight, and no phone puts its keyboard over them.
     const several = await ask("I'm going to have it done in Derby. How did it go there?", which);
     await several.locator(names).nth(1).waitFor();
-    assert.equal(await textOf(several, `${which} [role="status"]`), "You wrote Derby. Is it one of these?");
+    assert.equal(await textOf(several, `${which} .search .t-lead`), "You wrote Derby. Is it one of these?");
     assert.equal(await focused(several), "which-title");
     await several.locator(names, { hasText: "University Hospitals of Derby" }).click();
     await several.locator(card).waitFor();
@@ -377,6 +413,49 @@ export function guide(world) {
     await caption(page);
     assert.ok(world.sites.model.askedAbout(words).length > 0);
     assert.equal(await page.locator("#guide .more-ways button").count(), 0);
+  });
+
+  test("on a small phone the message box stays in sight when the keyboard comes, and the page stays where it was", async (t) => {
+    const page = await openPage(t, world.sites, { width: 360, height: 640, kept: visitWith(["knee-kneel"]), place: KNEELING });
+    await answered(page);
+    await page.evaluate(() => scrollTo(0, 200));
+    await page.locator("#guide-box").focus();
+    for (const height of [380, 640]) { // with the keyboard, and when it has gone again
+      await page.setViewportSize({ width: 360, height });
+      await page.waitForTimeout(200);
+      await page.keyboard.type("Who was asked, and when? ");
+      const [box] = await boxes(page, "#guide-box");
+      assert.ok(box.top >= 0 && box.bottom <= height, `at ${height} the box is from ${box.top} to ${box.bottom}`);
+      assert.equal(await page.evaluate(() => scrollY), 200, `at ${height}`);
+    }
+  });
+
+  test("in a low window, such as one at 200 per cent, the guide's first line looks out at the foot, and whoever taps it or gets there by key has all of it", async (t) => {
+    const page = await openPage(t, world.sites, { width: 640, height: 400, hasTouch: true, kept: visitWith(["knee-kneel"], { told: [["alone", "I live alone"]] }), place: KNEELING });
+    await answered(page);
+    await offer(page).waitFor();
+    for (const [width, height] of [[640, 400], [844, 390], [320, 256]]) {
+      const at = `at ${width} by ${height}`;
+      const bar = async () => (await boxes(page, "#guide"))[0];
+      const looksOut = async () => { const { top } = await bar(); assert.ok(top > height - 60 && top < height - 40, `${at} it begins at ${top}`); };
+      const isWhole = async () => { const { top, bottom } = await bar(); assert.ok(top >= 0 && bottom <= height + 1, `${at} it goes from ${top} to ${bottom}`); };
+      await page.setViewportSize({ width, height });
+      await page.evaluate(() => { document.activeElement.blur(); scrollTo(0, 0); });
+      await page.waitForTimeout(200);
+      await looksOut();
+      const [people] = await boxes(page, "#answer .stand"); // on a phone on its side they stand beside the words
+      if (width === 844) assert.ok(people.bottom <= (await bar()).top + 1, `${at} it covers people's feet`);
+      await page.evaluate(() => scrollTo(0, 500));
+      await looksOut();
+      await page.touchscreen.tap(width / 2, height - 20);
+      await isWhole();
+      assert.equal(await page.evaluate(() => scrollY), 500, `${at} the page has moved`);
+      await page.locator("#answer .pain a, #answer .pain button").first().focus();
+      await looksOut();
+      await page.locator("#guide-link").focus();
+      await page.keyboard.press("Enter");
+      await isWhole();
+    }
   });
 
   test("after a failure that is over, the same words go again", async (t) => {

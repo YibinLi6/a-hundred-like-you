@@ -22,7 +22,7 @@ const NAMES = {
   "official advice": ["Whom it is for", "Its limits"],
   "our own search": ["Where we looked", "What it doesn't show"],
 };
-const READ = { "full text": "We read all of it.", abstract: "Only its summary is free to read.", "official advice": "", "our own search": "" };
+const READ = { "full text": "We read all of it.", abstract: "We read only its summary.", "official advice": "", "our own search": "" };
 
 const grouped = (number) => number.toLocaleString("en-GB");
 const sentence = (text) => `${text[0].toUpperCase()}${text.slice(1)}.`;
@@ -56,7 +56,7 @@ function peoplePart({ strength, people, treated, goals }, { each, figures }) {
   const { poses, who } = AT_IT[goals[0].replace(/^(knee|hip)-/, "")] ?? HAND_UP;
   const all = onOneLine(`${grouped(people)} people`);
   const here = each === 1 ? html`${all}<span class="here">, all of them here</span>.` : html`${all}. <span class="here">Each figure stands for ${grouped(each)}.</span>`;
-  const groups = treated && `The ${grouped(treated)} ${who} were picked by chance to get what was tested. ${onOneLine(`The other ${grouped(people - treated)} were not.`)}`;
+  const groups = treated && html`The ${grouped(treated)} ${who} were picked by chance to get what was tested. <span class="whole">The other ${grouped(people - treated)} were not.</span>`;
   return html`<figure>
     ${words(here, groups)}
     <div class="people" aria-hidden="true" data-figures="${figures}"${treated && html` data-treated="${Math.round(treated / each)}" data-poses="${poses}"`}></div>
@@ -65,6 +65,7 @@ function peoplePart({ strength, people, treated, goals }, { each, figures }) {
 
 function sources({ ref, source, year, url, basis, also = [] }) {
   if (!(basis in READ)) throw new Error(`Nothing here says how much was read when a card's basis is "${basis}".`);
-  const link = ({ source, year, url }) => html`<a href="${url}">${bound(source)}</a>, ${year}`;
+  // Every study has a year. Some official pages give none.
+  const link = ({ source, year, url }) => html`<a href="${url}">${bound(source)}</a>${year && html`, ${year}`}`;
   return html`${link({ source, year, url })}. ${READ[basis]}${also.length > 0 && html` Also ${also.map((one, i) => html`${i > 0 && "; "}${link(one)}`)}.`} <a href="sources#${ref}">Our notes</a>`;
 }

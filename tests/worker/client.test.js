@@ -12,6 +12,8 @@ const tools = [tool("website_look"), tool("website_show_answer")];
 const one = [["website_show_answer", { question: "knee-kneel" }]];
 const two = [...one, ["website_look", { question: "knee-pain" }]];
 const parsed = (calls) => calls.map((c) => [c.function.name, JSON.parse(c.function.arguments)]);
+// US dollars for a call of USAGE: 900 tokens in and 40 out, at $0.011 for 1,000 neurons.
+const COSTS = { [GEMMA]: 0.000102001, [GLM]: 0.000070466, [GPT_OSS]: 0.000192002 };
 
 for (const [label, model, shape] of [
   ["gemma", GEMMA, "chat"], ["glm", GLM, "chat"], ["older shape", GEMMA, "legacy"], ["gpt-oss", GPT_OSS, "responses"],
@@ -23,7 +25,7 @@ for (const [label, model, shape] of [
     assert.equal(out.log.deltas, out.content);
     assert.equal(out.finishReason, "stop");
     assert.deepEqual(out.toolCalls, []);
-    assert.deepEqual(out.usage, USAGE);
+    assert.deepEqual(out.usage, { ...USAGE, cost: COSTS[model] });
     assert.equal(out.model, model);
     assert.equal(out.log.end.verifiedReal, true);
     assert.equal(seen[0].model, model);
@@ -110,7 +112,7 @@ test("not streamed: OpenAI shape", async () => {
   assert.equal(body.relay_status, "ok");
   assert.equal(body.choices[0].finish_reason, "tool_calls");
   assert.deepEqual(parsed(body.choices[0].message.tool_calls), two);
-  assert.deepEqual(body.usage, USAGE);
+  assert.deepEqual(body.usage, { ...USAGE, cost: COSTS[GEMMA] });
   assert.equal(seen[0].input.stream, undefined);
 });
 
@@ -131,7 +133,7 @@ async function expectNotice(env, status, words) {
   const [response] = out.log.responses;
   assert.equal(response.status, 200);
   assert.equal(response.headers.get("X-Relay-Status"), status);
-  assert.match(response.headers.get("Access-Control-Expose-Headers"), /X-Relay-Status, X-Nsdeploy-LLM-Route/);
+  assert.match(response.headers.get("Access-Control-Expose-Headers"), /X-Relay-Status, X-Nsdeploy-LLM-Route, X-Relay-Left/);
   const whole = await (await post(env, ask("hi", { stream: false }))).json();
   assert.equal(whole.relay_status, status);
   assert.equal(whole.model, undefined);

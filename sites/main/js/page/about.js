@@ -2,16 +2,20 @@
 // out of the crowd, and the next question is there at once.
 
 import { NEW_JOINT, saySame } from "../../count/sentences.js";
-import { el, fill } from "../../ui/dom.js";
-import { t, together } from "../../ui/translate.js";
+import { el, fill, label } from "../../ui/dom.js";
+import { tell } from "../../ui/ears.js";
+import { SPACE, t, together } from "../../ui/translate.js";
+import { widestWord } from "./widest.js";
 import { forWhom, inTwo, SAY } from "./wording.js";
 
+/** How close the letters of a question stand, in em. See .t-say in ui.css. */
+const CLOSE = .03;
 /** So long the next question waits for people to step forward, in milliseconds. */
 const STEP = 60;
 
 /** Why these questions and no others. How they were chosen, and what age would add, is in research/README.md. */
 const REASON = t`We ask only what changes the number most.`;
-const MORE = t`We tried several things people tell the NHS before the operation, and kept what changed the number most: three for each goal at most. Age is not one of them, because what somebody can do beforehand already says most of it. Where age still makes a difference, the answer says so.`;
+const MORE = t`We tried several things people tell the NHS before the operation, and kept what changed the number most: three for each goal at most. Age is not one of them. Below each answer you see what it was at four ages.`;
 
 export function about(page) {
   const { visit, stage } = page;
@@ -19,21 +23,20 @@ export function about(page) {
   const count = el("p", { class: "nth" });
   // "Answer for your mum." The question itself stays as people were asked it.
   const whom = el("b");
-  const theirs = el("p", { class: "theirs" }, whom, " ", el("button", { class: "words", type: "button", onClick: () => { page.itIsForMe(); drawWhom(); title.focus(); } }, t`It's for me`));
+  const theirs = el("p", { class: "theirs" }, whom, " ", el("button", { class: "words", type: "button", onClick: () => { page.itIsForMe(); drawWhom(); say(); title.focus(); } }, t`It's for me`));
   const title = el("h1", { class: "t-say", id: "about-title", tabindex: "-1" });
-  const more = el("div", { class: "more" });
-  const ballot = el("div", { class: "ballot", role: "group", "aria-labelledby": "about-title", onPointermove: ({ movementX, movementY }) => {
+  const more = el("div", { class: "more", id: "about-more" });
+  const ballot = el("div", { class: "ballot", role: "group", "aria-describedby": more.id, onPointermove: ({ movementX, movementY }) => {
     if (movementX || movementY) ballot.classList.remove("fresh");
   } });
-  const skip = el("button", { class: "words", type: "button" }, t`Skip this one`);
-  const back = el("button", { class: "words", type: "button", onClick: () => history.back() }, t`Back`);
+  const ways = el("div", { class: "ways" }), way = (words, onClick) => el("button", { class: "words", type: "button", onClick }, words);
   const because = el("p", { class: "because", id: "because" }, MORE);
   const asksWhy = el("button", { class: "words", type: "button", "aria-controls": because.id, onClick: () => unfold(because.hidden) }, t`Why these?`);
-  const reason = el("span", {}, REASON, " ", asksWhy, " ");
-  const same = el("p", { class: "same t-label", role: "status" });
+  const reason = el("span", {}, REASON, SPACE, asksWhy, " ");
+  const same = el("p", { class: "same t-label" });
   const stand = el("div", { class: "stand", dataset: { stand: "" } });
   fill(section, el("div", { class: "first" },
-    count, theirs, title, more, ballot, el("div", { class: "ways" }, back, skip), el("p", { class: "promise" }, reason, el("b", {}, SAY.stays)), because, same, stand));
+    count, theirs, title, more, ballot, ways, el("p", { class: "promise" }, reason, el("b", {}, SAY.stays)), because, same, stand));
 
   function unfold(open) {
     because.hidden = !open;
@@ -48,15 +51,17 @@ export function about(page) {
     return asked.map((question) => visit.questions.get(question)).find((question) => question.traits.includes(trait));
   }
 
-  /** Shows how many others said the same. Without the tables the taps still count, so nothing is said. */
-  async function stepOut(name, { value, label }) {
+  /** Shows how many others said the same, and returns the sentence. Without the tables the taps still count, so nothing is said. */
+  async function stepOut(name, { value, label: answer }) {
     const question = questionFor(name), trait = name.split(":")[0];
     try {
-      await visit.count.table(question.id, { onRegion: (region) => page.heardFrom(region) });
+      await visit.count.table(question.id, { onRegion: (region) => page.heardFrom(region), again: false });
       const spread = visit.count.spread(question.id, trait);
       if (!spread.people || visit.tapped(name) !== value || section.hidden) return;
-      fill(same, together(t`“${t(label)}.”`, saySame(question, trait, value, spread)));
+      const sentence = together(t`“${t(answer)}.”`, saySame(question, trait, value, spread));
+      fill(same, sentence);
       stage.among({ like: spread.bins.find((bin) => bin.value === value).of100, sex: trait === "sex" ? value : null });
+      return sentence;
     } catch {
       fill(same);
     }
@@ -68,8 +73,24 @@ export function about(page) {
     if (tapped) return;
     tapped = true;
     visit.tap(name, answer.value);
-    await Promise.race([stepOut(name, answer), new Promise((resolve) => setTimeout(resolve, STEP))]);
+    const stepping = stepOut(name, answer);
+    echo = await Promise.race([stepping, new Promise((resolve) => setTimeout(resolve, STEP))]);
+    if (!echo) stepping.then((late) => { if (late) tell(late, () => !section.hidden); });
     page.nextAsk();
+    echo = null;
+  }
+
+  let echo = null; // what the tap showed that leads to the next question
+
+  /**
+   * The next title gets the focus, and then a screen reader stops in the middle of whatever it was saying. So for
+   * those who listen the title begins with what their tap showed, and with where they are.
+   */
+  function say() {
+    const { round, ask } = page.places.now, asks = page.rounds[round];
+    const { ask: asked } = inTwo(asks[ask].ask);
+    label(title, "aria-label", together(echo, t`Question ${ask + 1} of ${asks.length}.`, page.whose && t`Answer for your ${t(page.whose)}.`, asked));
+    label(ballot, "aria-label", asked);
   }
 
   function drawWhom() {
@@ -87,16 +108,19 @@ export function about(page) {
     reason.hidden = place.ask > 0;
     unfold(false);
     fill(count, t`${place.ask + 1} of ${asks.length}`);
+    say();
     const { ask: asked, rest } = inTwo(ask);
+    title.style.setProperty("--widest", widestWord(asked, CLOSE));
     fill(title, asked);
     fill(more,
       conditions && el("ul", { class: "conditions" }, conditions.map((item) => el("li", {}, t(item)))),
       [rest, note && t(note)].filter(Boolean).map((text) => el("p", {}, text)));
     ballot.classList.add("fresh");
     fill(ballot, answers.map((answer) => el("button", { type: "button", "aria-pressed": String(before === answer.value), onClick: () => tap(name, answer) }, t(answer.label))));
-    skip.onclick = () => { visit.skip(name); page.nextAsk(); };
+    // Each question has its own, so that a slow second tap on one of them doesn't leave out the next question, too (ui/once.js).
+    fill(ways, way(t`Back`, () => history.back()), way(t`Skip this one`, () => { visit.skip(name); page.nextAsk(); }));
     // The tables are on their way while the visitor reads.
-    visit.count.table(questionFor(name).id, { onRegion: (region) => page.heardFrom(region) }).catch(() => {});
+    visit.count.table(questionFor(name).id, { onRegion: (region) => page.heardFrom(region), again: false }).catch(() => {});
   }
 
   let inside = false; // the crowd stays as it is from question to question

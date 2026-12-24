@@ -20,7 +20,7 @@ const NOISE_SECRET = 32;
  */
 export async function makeDesk({ code, name }) {
   if (!isCode(code)) {
-    throw new PlainError(`${shown(code)} can't be a desk's code. It becomes a folder, next to one called "bundles", and part of a web address. Use at most 40 letters, digits and hyphens.`);
+    throw new PlainError(`${shown(code)} can't be a desk's code. It becomes a folder, next to one called "bundles", and part of a web address. Use at most 40 letters from A to Z, digits and hyphens, such as UEBERLINGEN for Überlingen. The name can have any letters.`);
   }
   const seen = nameFrom(name, "a desk");
   const { agree, sign } = await makeKeys();

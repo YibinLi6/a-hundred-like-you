@@ -3,7 +3,7 @@
 // question, so that somebody who hesitated between two can try the other and watch the hundred change.
 
 import { calm, el, fill } from "../../ui/dom.js";
-import { t } from "../../ui/translate.js";
+import { SPACE, t } from "../../ui/translate.js";
 import { inTwo, lower } from "./wording.js";
 
 /** The answers keep this distance from the edge of the window, and nearly touch the sentence. In pixels. */
@@ -37,21 +37,27 @@ export function whom(page, { id, onTry }) {
   const rest = el("p");
   const ballot = el("div", { class: "ballot", role: "group", "aria-labelledby": title.id });
   // What lies behind it can't be used meanwhile. Escape closes it, and so does a tap next to it.
-  const tries = el("dialog", { class: "tries", "aria-labelledby": title.id, onClick: ({ target }) => { if (target === tries) tries.close(); } }, el("div", {}, title, rest, ballot));
+  const tries = el("dialog", { class: "tries", "aria-labelledby": title.id, onClick: ({ target }) => { if (target === tries) tries.close(); } },
+    el("div", {}, title, rest, ballot, el("button", { class: "words", type: "button", onClick: () => tries.close() }, t`Close`)));
   const element = el("div", {}, sentence, hint, tries);
   let question = null;
+
+  /** Below the sentence, which stays readable, with its words on the same line, and never out of the window. */
+  function place() {
+    const { left, bottom } = sentence.getBoundingClientRect(), { paddingInlineStart: inset } = getComputedStyle(tries.firstElementChild);
+    tries.style.setProperty("--x", `${Math.max(EDGE, Math.min(left - parseFloat(inset), innerWidth - tries.offsetWidth - EDGE))}px`);
+    tries.style.setProperty("--y", `${Math.max(EDGE, Math.min(bottom + BELOW, innerHeight - tries.offsetHeight - EDGE))}px`);
+  }
+  addEventListener("resize", () => { if (tries.open) place(); }); // somebody turns their tablet
 
   function open(trait) {
     const name = nameOf(question, trait), { ask, rest: more, answers } = asked(visit.catalogue, question, trait);
     fill(title, ask);
-    fill(rest, page.whose && [t`Answer for your ${t(page.whose)}.`, " "], more);
+    fill(rest, page.whose && [t`Answer for your ${t(page.whose)}.`, SPACE], more);
     rest.hidden = !rest.textContent;
     fill(ballot, answers.map(({ value, label }) => el("button", { type: "button", "aria-pressed": String(visit.tapped(name) === value), onClick: () => choose(trait, name, value) }, label)));
     tries.showModal();
-    // Below the sentence, which stays readable, with its words on the same line, and never out of the window.
-    const { left, bottom } = sentence.getBoundingClientRect(), { paddingInlineStart: inset } = getComputedStyle(tries.firstElementChild);
-    tries.style.setProperty("--x", `${Math.max(EDGE, Math.min(left - parseFloat(inset), innerWidth - tries.offsetWidth - EDGE))}px`);
-    tries.style.setProperty("--y", `${Math.max(EDGE, Math.min(bottom + BELOW, innerHeight - tries.offsetHeight - EDGE))}px`);
+    place();
     (ballot.querySelector('[aria-pressed="true"]') ?? ballot.firstElementChild).focus({ preventScroll: true });
   }
 
@@ -64,10 +70,10 @@ export function whom(page, { id, onTry }) {
     (sentence.querySelector(`[data-trait="${trait}"]`) ?? sentence).focus({ preventScroll: true });
   }
 
-  /** A phrase runs on over the lines of the sentence, which a real button can't do. */
+  /** A phrase runs on over the lines of the sentence, which a real button can't do. Whoever only hears "women, button" can't know what it is for. */
   function phrase({ trait, text }) {
     const act = () => open(trait);
-    return el("span", { role: "button", tabindex: "0", "aria-haspopup": "dialog", dataset: { trait }, onClick: act, onKeydown: (event) => {
+    return el("span", { role: "button", tabindex: "0", "aria-haspopup": "dialog", "aria-label": t`${text}, change this`, dataset: { trait }, onClick: act, onKeydown: (event) => {
       if (event.key !== "Enter" && event.key !== " ") return;
       event.preventDefault();
       act();

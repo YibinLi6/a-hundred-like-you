@@ -51,6 +51,18 @@ test("those in the middle are lighter than the ground, the others darker, so nob
   }
 });
 
+test("whoever asks for more contrast can tell those from the ground for whom it did not go well", () => {
+  for (const [name, scene] of Object.entries(SCENES)) {
+    const { ground, quiet, line = quiet } = bolder(scene), ratio = contrast(line, ground);
+    assert.ok(ratio >= 3, `${name}: ${ratio.toFixed(2)} to 1`);
+  }
+});
+
+// Today they stand out by 1.15 to 1.4 to 1, and with weak eyes the 27 of the night are gone. The numbers stand beside them in words.
+test("everybody can tell those from the ground for whom it did not go well", { todo: "fault 3 in review/everybody.md: the lead decides how faint they may be" }, () => {
+  for (const [name, { ground, quiet, line = quiet }] of Object.entries(SCENES)) assert.ok(contrast(line, ground) >= 3, `${name}: ${contrast(line, ground).toFixed(2)} to 1`);
+});
+
 test("from one scene to the next all colours change together, and the plain figures never flare up", () => {
   const colours = (scene) => [scene.ground, scene.quiet, ...scene.wear].map((colour) => colour.toLowerCase());
   for (const from of Object.values(SCENES)) for (const to of Object.values(SCENES)) {

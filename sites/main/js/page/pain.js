@@ -2,16 +2,18 @@
 // every other goal has one line about it, and one tap turns the hundred to it. It is everyone's figure
 // until the visitor says how bad their own pain is. That is one more tap, and no duty.
 
-import { sayAnswer, sayChange, sayFigure } from "../../count/sentences.js";
+import { sayAmong, sayAnswer, sayChange, sayFigure } from "../../count/sentences.js";
 import { ofHundred } from "../../kit/lib/answer.js";
 import { calm, el, fill } from "../../ui/dom.js";
-import { t, together } from "../../ui/translate.js";
+import { SPACE, t, together } from "../../ui/translate.js";
 import { aloud } from "./aloud.js";
-import { headline, inFigures } from "./headline.js";
+import { headline } from "./headline.js";
+import { heights } from "./heights.js";
 import { nameOf, toldBy, whom } from "./whom.js";
 import { forWhom, SAY, short } from "./wording.js";
 
 const painOf = (visit, { joint }) => visit.questions.get(`${joint}-pain`);
+const tables = new Map(); // question id > whether its tables are here
 
 /** What became of the pain, for people like the visitor as far as this page knows them. Its tables have to be here. */
 function told({ visit, whose }, pain) {
@@ -26,12 +28,11 @@ export function painLine(page) {
   const { visit } = page;
   const words = el("button", { type: "button", onClick: () => page.places.go({ scene: "answer", view: "pain", question: page.places.now.question }) });
   const element = el("p", { class: "pain" }, words);
-  const tables = new Map(); // question id > whether its tables are here
 
   /** The tables for pain are asked for once the answer itself is there, and come while the visitor reads it. */
   async function load(id) {
     tables.set(id, false);
-    await visit.count.table(id);
+    await visit.count.table(id, { again: false });
     tables.set(id, true);
     const { question, view } = page.places.now;
     if (question && !view) draw(visit.questions.get(question));
@@ -43,10 +44,12 @@ export function painLine(page) {
     element.hidden = question.id === pain.id || question.kind === "worry" || visit.tapped(nameOf(pain, "now")) === pain.levels.at(-1);
     if (element.hidden) return;
     if (!tables.has(pain.id)) load(pain.id);
-    const { less = null } = tables.get(pain.id) ? told(page, pain) : {};
+    const { less = null, likeYou } = tables.get(pain.id) ? told(page, pain) : {};
     element.classList.toggle("later", !less); // without a number there is no line, but its room is kept
-    const some = t`${{ text: less ? sayFigure(less) : t`${0} of 100` }} had less than before.`;
-    fill(words, el("i", { class: "roomy" }, t`And the pain?`, " "), el("i", { class: "tight" }, t`Pain?`, " "), el("span", {}, some.with(({ text }) => el("b", {}, text))));
+    // The big number above it may count others, and the switch turns only that one. So the line says whom it counts.
+    const figure = { text: less ? sayFigure(less) : t`${0} of 100` };
+    const some = forWhom(likeYou ? t`${figure} people like you had less than before.` : t`Of everyone, ${figure} had less than before.`, page.whose);
+    fill(words, el("i", { class: "roomy" }, t`And the pain?`, SPACE), el("i", { class: "tight" }, t`Pain?`, SPACE), el("span", {}, some.with(({ text }) => el("b", {}, text))));
   }
 
   return { element, draw };
@@ -62,15 +65,14 @@ export function pain(page) {
   const then = el("p");
   const question = el("div", { class: "sides" }, ask, degrees, then);
   const stand = el("div", { class: "stand", dataset: { stand: "" } });
-  const back = el("button", { class: "btn", type: "button", onClick: () => history.back() });
+  const back = el("button", { class: "btn", type: "button", onClick: () => history.back() }), next = el("div", { class: "next" }, back);
   const counted = whom(page, { id: "pain", onTry: tell });
   const everyone = el("p");
   const listen = el("p", { class: "down" });
-  const heard = el("p", { class: "ears", role: "status" });
   const reader = aloud();
-  fill(section, el("div", { class: "first" },
-    el("div", { class: "look" }, title.element, question, stand, el("div", { class: "go" }, el("div", { class: "next" }, back))),
-    el("div", { class: "info" }, counted.element, everyone, listen)), heard);
+  const look = el("div", { class: "look" }, title.element, question, stand, el("div", { class: "go" }, next));
+  fill(section, el("div", { class: "first" }, look, el("div", { class: "info" }, counted.element, everyone, listen)));
+  const high = heights({ look, stand, next, words: [title.element] });
   let run = 0;
 
   /** How bad the visitor's own pain is. The answer behind this view takes it in, too. */
@@ -89,18 +91,20 @@ export function pain(page) {
     fill(back, t`Back to ${short(goal)}`);
     if (!answer.everyone.people) {
       title.write({ share: null, of: t`desks can be reached`, what: said.regions });
+      title.tell(together(t`${0} desks can be reached.`, said.regions));
       question.hidden = true;
       return;
     }
     // Somebody without pain can't have less of it. Then the sentence says how it stayed.
     const group = answer.steps[answer.chosen] ?? answer.everyone, share = ofHundred((less ?? group).share);
+    const of = forWhom(sayAmong(less ?? group, likeYou), page.whose);
     const [, others] = sayChange(about, change);
     const both = less
       ? { what: t`${t`had less pain than before the operation`}, ${said.when}.`, more: [others, t`${{ text: said.number }} ${said.did}.`].filter(Boolean) }
       : { what: t`${said.did}, ${said.when}.`, more: said.others.map(({ text }) => text).filter(Boolean) };
-    title.write({ share, of: said.of, ...both });
-    const sentence = together(...inFigures(share), said.of, both.what, ...both.more);
-    fill(heard, sentence);
+    title.write({ share, of, ...both });
+    const sentence = together(of, both.what, ...both.more);
+    title.tell(sentence);
 
     // Once the picture shows people with the same pain, the sentence that says so has the other answers behind it.
     question.hidden = likeYou && group.traits.includes("now");
@@ -114,6 +118,7 @@ export function pain(page) {
     counted.draw(about, nobody ? { from: t`Counted from ${change.people} people who said before and after how bad the pain was.` } : said);
     fill(everyone, likeYou && t`Everyone: ${sayChange(about, visit.count.change(about.id))[0]}`);
     fill(listen, reader.button(sentence));
+    high.tell();
     stage.show({ counted: share, sex: null });
     page.voice.stands();
   }
@@ -125,7 +130,10 @@ export function pain(page) {
       const mine = ++run, about = painOf(visit, visit.questions.get(goal));
       stage.worldOf(about);
       stage.stand(stand);
-      await visit.count.table(about.id, { onRegion: (region) => page.heardFrom(region) });
+      // Mostly they came while the visitor read the answer. Then the title is there before it gets the focus.
+      if (tables.get(about.id)) draw();
+      else title.wait(visit.count.regions.reduce((all, { desks }) => all + desks, 0));
+      await visit.count.table(about.id, { onRegion: (region) => page.heardFrom(region), again: false });
       if (mine === run && !section.hidden) draw();
     },
     leave() {

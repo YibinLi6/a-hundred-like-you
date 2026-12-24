@@ -3,7 +3,7 @@
 
 import { sayChange } from "../../count/sentences.js";
 import { othersOf } from "../../kit/lib/layout.js";
-import { el, fill } from "../../ui/dom.js";
+import { el, fill, onResize } from "../../ui/dom.js";
 import { curly } from "../../ui/parts.js";
 import { t, together } from "../../ui/translate.js";
 import { line } from "./figures.js";
@@ -11,7 +11,7 @@ import { told } from "./wording.js";
 
 export function levels(page) {
   const { visit } = page;
-  const rows = el("ol", { class: "levels" });
+  const rows = el("ol", { class: "levels", role: "list", "aria-label": t`Of 100 people` });
   const counts = el("p", { class: "t-lead" });
   const better = el("p", { class: "t-head" });
   const element = el("section", { class: "part", id: "levels" }, el("h2", { class: "t-title", tabindex: "-1" }), counts, rows, better);
@@ -43,6 +43,6 @@ export function levels(page) {
     }));
   }
 
-  new ResizeObserver(() => { if (last && element.offsetParent) draw(last); }).observe(document.documentElement);
+  onResize(document.documentElement, () => { if (last && element.offsetParent) draw(last); });
   return { element, draw };
 }

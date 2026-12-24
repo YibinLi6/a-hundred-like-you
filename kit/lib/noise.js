@@ -44,6 +44,20 @@ export async function noiseShare(noise, desks, secret, { epoch, roster }, questi
   return Array.from({ length: cells }, () => draw() - draw());
 }
 
+/**
+ * How often somebody guesses right whether one person took part, if they know the answers of everybody
+ * else: from .5, which is no better than tossing a coin, to 1. The person is in so many tables, in one
+ * cell of each. The best guess adds up what is left over in these cells, and says yes if that is more
+ * than half of the tables. So it is right as often as a normal draw stays below the distance in between.
+ */
+export function guessesRight(noise, tables) {
+  if (noise === 0) return 1;
+  const end = Math.min(Math.sqrt(tables) / (2 * noise), 8), strips = 1000, width = end / strips; // beyond 8 there is nothing to add
+  let share = .5;
+  for (let i = 0; i < strips; i += 1) share += (Math.exp(-(((i + .5) * width) ** 2) / 2) * width) / Math.sqrt(2 * Math.PI);
+  return Math.min(share, 1);
+}
+
 /** Turns a random number between 0 and 1 into a Poisson draw, by walking up the possible counts. */
 function poisson(rate, random) {
   let count = 0;

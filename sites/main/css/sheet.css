@@ -4,9 +4,15 @@
    What stands outside of a @media rule is the printed page. */
 
 .table { display: grid; grid-template-columns: minmax(0, 54rem) minmax(17rem, 1fr); gap: 4rem; align-items: start; padding: .8125rem var(--side) 2.5rem; }
-.sheet .side { position: sticky; top: 2rem; }
-.sheet .side > * + * { margin-top: 1.5rem; }
-.sheet [role="status"]:empty { display: none; }
+/* It stays in sight beside the paper. Where it is higher than the window, that is true of its last button, and of
+   the first ones while somebody goes through them with the keyboard. */
+.sheet .side { position: sticky; top: min(2rem, calc(100svh - var(--bar, 0px) - var(--high, 0px) - 1rem)); }
+.sheet .side:has(> .takes :focus-visible) { top: 2rem; }
+.copy { grid-column: 1; }
+.copy h2.t-say { margin-bottom: 1.5rem; }
+.sheet .side > * + *, .takes > * + * { margin-top: 1.5rem; }
+.beneath { display: grid; justify-items: start; gap: 1.5rem; }
+.takes > p:empty { display: none; }
 .do { display: flex; flex-wrap: wrap; gap: .75rem; }
 .again .do { margin-top: 1rem; }
 .sheet .stand { flex: 1; min-height: 20rem; --cut: .3; }
@@ -15,7 +21,6 @@
 .paper p { margin-top: calc((.4 - .15 * var(--close)) * var(--u)); }
 .paper header { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; }
 .paper header p { flex: none; text-align: end; white-space: nowrap; } /* Safari breaks "pretty" lines that fit */
-.paper .note { margin: 0 0 calc(1 * var(--u)); font-weight: 700; }
 .paper h1 { font-size: calc(3 * var(--u)); line-height: .95; letter-spacing: -.03em; }
 .paper h1:focus { outline: none; }
 .paper :is(h2, h3) { font-size: calc(1.75 * var(--u)); }
@@ -40,7 +45,7 @@
 .all p:first-child { margin-top: 0; }
 .all ul { display: grid; grid-template-columns: repeat(2, auto); grid-auto-flow: column; grid-template-rows: repeat(3, auto); justify-content: start; column-gap: calc(2.5 * var(--u)); }
 .all li { display: grid; grid-template-columns: calc(1.9 * var(--u)) minmax(0, 1fr); }
-.all li b { font: 640 1.0625em/1.3 var(--display); }
+.all li b { font: 640 1.0625em/1.3 var(--display); white-space: nowrap; }
 
 .asks li { padding-top: calc((.75 - .3 * var(--close)) * var(--u)); }
 .asks li p { margin: 0; }
@@ -49,6 +54,21 @@
 .asks li .fine { margin-top: calc(.2 * var(--u)); }
 .topic.repeated { visibility: hidden; }
 .answer-line { display: block; height: calc(var(--room-letter, 2.1) * var(--u)); border-bottom: 1px solid #000; }
+
+/* What our two other websites could be asked waits on the screen, between the visitor's questions and the end. It is not printed. */
+.other-sites { margin-inline: calc(-1 * var(--side)); overflow: clip; }
+.paper .other-sites { padding: 2rem var(--side) 2.25rem; border: 0; }
+.paper .other-sites .letters { margin-top: 1.5rem; }
+.paper .other-sites .from-site { display: block; padding: 0; border: 0; }
+.other-sites .given { display: block; }
+.other-sites .visitor { display: none; }
+.other-sites .clerk { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; margin: 0 0 .25rem; }
+.other-sites .clerk img { order: 1; height: 4.5rem; margin-inline-start: -.5rem; }
+.other-sites .sign { margin: 0; padding: .5rem 1.25rem; }
+.other-sites .sign::before { content: none; }
+.other-sites .leaf { padding: 1rem 1.25rem 1.125rem; font-size: 1.5rem; }
+@media (min-width: 58.01rem) { .other-sites { --side: 3.5rem; } } /* the paper has edges of its own there */
+@media screen { .other-sites + footer { border-color: transparent; } } /* what is dark needs no line below it */
 
 /* As large as a printed page. */
 .trial { position: fixed; left: 0; top: 0; z-index: -1; overflow: hidden; visibility: hidden; contain: strict; }
@@ -70,21 +90,24 @@
   .paper details li p:first-child { font: 400 1.25rem/1.35 var(--text); }
 }
 
-/* No room beside the paper: what can be done with it stands above. */
+/* No room beside the paper: what takes it along stands above it in one row, so that the paper is in sight. */
 @media screen and (max-width: 74rem) {
-  .table { grid-template-columns: minmax(0, 54rem); gap: 2rem; }
-  .sheet .side { position: static; order: -1; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-auto-flow: row dense; gap: .75rem 3rem; align-items: center; }
-  .sheet .side > * { grid-column: 2; margin-top: 0; }
-  .sheet .side > :is(.t-title, .do) { grid-column: 1; }
+  .table { grid-template-columns: minmax(0, 54rem); gap: 1.25rem; }
+  .sheet .side { display: contents; }
+  .sheet .beneath { margin: .75rem 0 0; }
+  .takes { order: -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1.5rem; }
+  .takes > * + * { margin-top: 0; }
+  .takes > p:not(.t-title) { flex-basis: 100%; }
 }
 @media screen and (max-width: 58rem) {
   .table { grid-template-columns: minmax(0, 1fr); padding-inline: 0; }
+  .copy h2.t-say { margin-inline: var(--side); }
   .table .paper { padding: 1.75rem var(--side); }
-  .sheet .side { display: block; padding: 0 var(--side); }
-  .sheet .side > * + * { margin-top: 1.25rem; }
+  .takes, .beneath { padding: 0 var(--side); }
 }
 @media screen and (max-width: 40rem) {
   .do .btn { padding-inline: 1.25rem; }
+  .takes .t-title { font-size: min(2.25rem, 10vw); }
   .table .paper header { display: block; }
   .table .paper header p { margin-top: .6rem; text-align: start; white-space: normal; }
   .table .paper h1 { font-size: min(2.5rem, 13.5vw); }
@@ -99,12 +122,19 @@
 @media screen and (max-width: 19rem) {
   .table .paper :is(h2, h3) { font-size: min(1.75rem, 9.5vw); }
   .table .asks li p:first-child { font-size: min(1.3125rem, 9.5vw); }
+  .other-sites :is(.sign, .leaf) { padding-inline: 1rem; }
+  .other-sites .leaf { font-size: min(1.5rem, 11.4vw); }
+  :root:not(:lang(en)) .table .all li { font-size: min(1em, 10.5vw); }
+  .table .paper details li { display: block; }
+  .table .paper details .words { margin-block: 0; }
 }
 
 @media print {
   @page { margin: 11mm; }
-  body:has(.sheet:not([hidden])) .top, .sheet .stand, .trial, .sheet .side, .paper button, .paper details { display: none !important; }
+  body:has(.sheet:not([hidden])) .top, .sheet .stand, .trial, .sheet .side, .other-sites, .paper button, .paper details { display: none !important; }
   .table { display: block; padding: 0; }
+  .copy { break-before: page; }
+  .copy > h2 { display: none; }
   .paper { --u: var(--type, 9.6pt); padding: 0; }
   .tight .paper { --close: 1; }
   .tight footer p { display: inline; }

@@ -9,6 +9,7 @@
 .squares { position: relative; }
 .squares .grid [role="gridcell"] { cursor: pointer; }
 .squares .alike { display: none; }
+.squares.coming .grid { visibility: hidden; } /* the table of the desk before */
 .squares .marked { z-index: 1; outline: 5px solid var(--ink); outline-offset: 2px; animation: land .4s cubic-bezier(.2, .8, .3, 1); }
 @keyframes land { from { outline-offset: 22px; } }
 @media (hover: hover) { .squares [role="gridcell"]:hover { box-shadow: 0 0 0 4px var(--ink); z-index: 1; } }
@@ -39,6 +40,7 @@
 .without :is(th, td) { padding: .6rem 1rem .65rem 0; text-align: left; font-weight: 400; }
 .without :is(th, td):last-child { padding-right: 0; text-align: right; }
 .without thead th { font-size: var(--t-small); }
+@media (max-width: 14rem) { .without, .without thead th { font-size: 1rem; } .without :is(th, td) { padding-right: .5rem; } } /* letters twice as large */
 .without tbody th, .without b { font: 640 var(--t-label)/1.1 var(--display); letter-spacing: -.01em; }
 .without b { color: var(--accent); white-space: nowrap; }
 

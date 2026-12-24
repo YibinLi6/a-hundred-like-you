@@ -2,22 +2,26 @@
 // It needs no Cloudflare account and uses up no allowance.
 //
 //   node worker/dev.mjs [--model-url http://127.0.0.1:8300] [--port 8290] [--origin http://localhost:8100]
+//                       [--daily-neurons 0]
 //
 // --origin names the site that may call it. Without that it is all of ours that have our free AI. Several
 // are separated by commas. --model-url is any server that speaks the OpenAI chat completions form, such as
-// llama.cpp's llama-server or Ollama. Whatever model it has loaded answers.
+// llama.cpp's llama-server or Ollama. Whatever model it has loaded answers. --daily-neurons is the day's
+// share, as DAILY_NEURONS in wrangler.jsonc. With 0 you see what a visitor sees when it is used up.
 
 import { createServer } from "node:http";
 import { Readable } from "node:stream";
 import { parseArgs } from "node:util";
 import { isStarted } from "../tools/files.mjs";
 import { originsOf, withFreeAi } from "../tools/origins.mjs";
-import relay from "./src/index.js";
+import { DayCounter } from "./src/counter.js";
+import { makeRelay } from "./src/relay.js";
 
 const MODEL = "@cf/google/gemma-4-26b-a4b-it";
+const PLENTY = 1_000_000_000; // a model on this computer costs nothing
 
 /** Stands in for the AI binding: takes what Workers AI takes and returns what it returns. */
-export const localModel = (base) => ({
+const localModel = (base) => ({
   async run(model, input) {
     const response = await fetch(`${base}/v1/chat/completions`, {
       method: "POST",
@@ -29,9 +33,18 @@ export const localModel = (base) => ({
   },
 });
 
-export function serveRelay({ port = 8290, origin = withFreeAi(originsOf("local")).join(), modelUrl = "http://127.0.0.1:8300", timeout = 45_000 } = {}) {
+/** Stands in for the binding to the counter. It is the same counter, but it forgets its number when the relay stops. */
+export function localCounter(kept = new Map()) {
+  const counter = new DayCounter({ storage: { kv: { get: (key) => kept.get(key), put: (key, value) => kept.set(key, value) } } });
+  return { getByName: () => ({ fetch: (request) => counter.fetch(request) }) };
+}
+
+export function serveRelay({ port = 8290, origin = withFreeAi(originsOf("local")).join(), modelUrl = "http://127.0.0.1:8300", timeout = 45_000, dailyNeurons = PLENTY } = {}) {
+  const relay = makeRelay();
   const env = {
     AI: localModel(modelUrl.replace(/\/+$/, "")),
+    COUNTER: localCounter(),
+    DAILY_NEURONS: dailyNeurons,
     ALLOWED_ORIGINS: origin,
     MARKER: "A Hundred Like You",
     MODELS: MODEL,
@@ -41,7 +54,7 @@ export function serveRelay({ port = 8290, origin = withFreeAi(originsOf("local")
     const request = requestFrom(incoming, port);
     if (!request) return outgoing.writeHead(400).end();
     const left = new Promise((resolve) => outgoing.on("close", resolve));
-    const response = await relay.fetch(request, env);
+    const response = await relay.fetch(request, env, { waitUntil() {} }); // nothing cuts work short here
     outgoing.writeHead(response.status, Object.fromEntries(response.headers));
     if (!response.body) return outgoing.end();
     // A visitor who leaves stops the model too, even before its first word.
@@ -72,13 +85,14 @@ function requestFrom(incoming, port) {
 
 if (isStarted(import.meta)) {
   const { values } = parseArgs({ options: {
-    "model-url": { type: "string" }, port: { type: "string" }, origin: { type: "string" }, timeout: { type: "string" },
+    "model-url": { type: "string" }, port: { type: "string" }, origin: { type: "string" }, timeout: { type: "string" }, "daily-neurons": { type: "string" },
   } });
   await serveRelay({
     ...(values["model-url"] ? { modelUrl: values["model-url"] } : {}),
     ...(values.port ? { port: Number(values.port) } : {}),
     ...(values.origin ? { origin: values.origin } : {}),
     ...(values.timeout ? { timeout: Number(values.timeout) } : {}),
+    ...(values["daily-neurons"] ? { dailyNeurons: values["daily-neurons"] } : {}),
   });
   console.log(`The relay answers at http://localhost:${values.port || 8290}/v1`);
 }

@@ -28,6 +28,7 @@
 <link rel="stylesheet" href="../css/desk.css">
 <script type="module" src="../js/page/desk.js"></script>
 <template id="rest"><link rel="modulepreload" href="../js/page/voice.js"></template>
+<template id="reads"><link rel="modulepreload" href="../js/answering.js"></template>
 </head>
 <body>
 <a class="btn skip" href="#main">Skip to the text</a>
@@ -35,7 +36,7 @@
 <header>
   <p class="strip"><span id="notice">{{notice}}</span>{{tell}}</p>
   <div class="top">
-    <a href="{{main}}/">One of the desks that answer A Hundred Like You</a>
+    <a href="{{main}}/"><span>One of the desks that answer </span>A&nbsp;Hundred Like You</a>
     <button type="button" id="asked" hidden>Who was asked</button>
     <button type="button" id="ai">Set up the AI guide</button>
   </div>

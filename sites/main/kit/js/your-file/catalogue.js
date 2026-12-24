@@ -1,7 +1,7 @@
 // From what the visitor chose to a catalogue: the file that tells every desk what to count and how.
 
 import { parseCatalogue, PlainError } from "../kit.js";
-import { answersAfter, isSameQuestion, wholeNumbers } from "./columns.js";
+import { answersAfter, isNoAnswer, isSameQuestion, wholeNumbers } from "./columns.js";
 
 const MOST_CELLS = 20_000; // the kit's own limit, checked here to say it in the page's words
 
@@ -12,9 +12,10 @@ const MOST_CELLS = 20_000; // the kit's own limit, checked here to say it in the
  * :param before: the column with the same question before treatment, or null
  * :param counted: the answers that count, some of those that answersAfter gives
  * :param others: up to two more columns that make two people alike
+ * :param order: the answers from best to worst, as answersAfter takes them
  */
-export function catalogueFrom({ after, before, counted, others }) {
-  const isSame = isSameQuestion(after, before), answers = answersAfter({ after, before }).map(({ text }) => text), levels = wholeNumbers(answers);
+export function catalogueFrom({ after, before, counted, others, order }) {
+  const isSame = isSameQuestion(after, before), answers = answersAfter({ after, before, order }).map(({ text }) => text), levels = wholeNumbers(answers);
   const traits = {};
   if (isSame) traits.now = { bins: [...levels, "?"] };
   else if (before) traits.now = traitFrom(before);
@@ -33,7 +34,9 @@ export function catalogueFrom({ after, before, counted, others }) {
   if (cells > MOST_CELLS) {
     throw new PlainError(`That would make a table of ${cells.toLocaleString("en-GB")} squares, and the kit stops at ${MOST_CELLS.toLocaleString("en-GB")}. Compare people by fewer things, or by columns with fewer different answers.`);
   }
-  const noAnswer = [...new Set([after, before, ...others].flatMap((column) => column?.noAnswer ?? []))];
+  // A 9 that means no answer in one column may be a number like the others in the next. So that goes into the
+  // visitor's own words, and only what nobody could take for an answer goes in here.
+  const noAnswer = [...new Set([after, before, ...others].flatMap((column) => column?.noAnswer ?? []))].filter(isNoAnswer);
   // The kit has the last word on whether desks can count with it.
   return parseCatalogue(JSON.stringify({ noAnswer, traits, questions: [question] }));
 }

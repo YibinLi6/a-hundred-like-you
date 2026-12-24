@@ -15,7 +15,7 @@ test("a visitor of another site gets a card word for word, with its link", async
 
 test("a hospital's desk passes no verdict, says who runs it, and gives its report whole", async () => {
   const instructions = await read("desk/agents/desk.hocon"), [, noVerdict] = /are good, use no tool and say: (.+)/.exec(instructions) ?? [];
-  assert.ok(noVerdict && (await read("desk/js/outcome.js")).includes(`"${noVerdict}"`), `The desk's own search says it in other words than: ${noVerdict}`);
+  assert.ok(noVerdict && (await read("desk/js/sentences.js")).includes(`"${noVerdict.replace("at {hospital}", "here")}"`), `The desk's own search says it in other words than: ${noVerdict}`);
   assert.match(instructions, /who runs this desk, use no tool and say: .*The hospital does not run it and has not checked it\./);
-  assert.match(instructions, /your answer is its report, all of it, word for word, with the references in square brackets and the link copied exactly\./);
+  assert.match(instructions, /your answer is its report, all of it, word for word, with any reference in square brackets and any link copied exactly\./);
 });

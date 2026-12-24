@@ -2,56 +2,69 @@
 // a time, next to what would be usual for its own people, and never next to another one.
 
 import { calm, el, fill } from "../../ui/dom.js";
+import { tell } from "../../ui/ears.js";
 import { panel } from "../../ui/panel.js";
-import { t } from "../../ui/translate.js";
+import { SPACE, t, together } from "../../ui/translate.js";
 import { asListed, nearMisses } from "./spelling.js";
 import { ownWords } from "./usual.js";
 
 const MOST = 6;
+/** So long nobody has typed before a screen reader says what was found, in milliseconds. */
+const TYPED = 1000;
 
 /** Says why a hospital is there that nobody has tapped. */
-const wrote = (place) => [t`You wrote ${el("q", {}, place)}.`, " "];
+const wrote = (place) => [t`You wrote ${el("q", {}, place)}.`, SPACE];
 
 /** A search box for the hospitals that forgives typing mistakes. `onPick` gets the one chosen. */
 function hospitalSearch(page, { id, onPick }) {
   const box = el("input", { type: "search", id, autocomplete: "off", spellcheck: "false" });
   const found = el("div", { class: "choices names", role: "group", "aria-label": t`Hospitals` });
-  const status = el("p", { class: "t-lead", role: "status" });
+  const status = el("p", { class: "t-lead" });
   let said = ""; // what stands there
-  const tell = (text) => {
+  const say = (text) => {
     said = text;
     fill(status, text);
   };
 
+  /** Finds the hospitals for what stands in the box. Returns what somebody has to hear who does not see the names appear. */
   async function look() {
     const words = box.value.trim();
     if (words.length < 2) {
       fill(found);
-      tell("");
-      return;
+      return say("");
     }
     let partners;
     try {
       partners = await page.partners();
     } catch {
-      tell(t`The list of hospitals can't be loaded right now. Check your connection and type again.`);
-      return;
+      say(t`The list of hospitals can't be loaded right now. Check your connection and type again.`);
+      return said;
     }
     if (words !== box.value.trim()) return;
     const exact = partners.hospitals(asListed(words));
     const near = exact.length ? exact : nearMisses(words, partners.hospitals());
-    tell(near.length === 0 ? t`No hospital here has that name. Try the town, or part of the name.`
+    say(near.length === 0 ? t`No hospital here has that name. Try the town, or part of the name.`
       : exact.length === 0 ? t`Did you mean one of these?`
       : exact.length > MOST ? t`${exact.length} hospitals fit. Type a little more, or choose one of these.` : "");
-    fill(found, near.slice(0, MOST).map((desk) => el("button", { type: "button", onClick: () => onPick(desk) }, desk.name, el("small", {}, desk.town))));
+    fill(found, near.slice(0, MOST).map((desk) => el("button", { type: "button", lang: "en", onClick: () => onPick(desk) }, desk.name, " ", el("small", {}, desk.town))));
+    return said || (exact.length === 1 ? t`1 hospital fits.` : t`${exact.length} hospitals fit.`);
   }
 
   const element = el("div", { class: "search" }, el("label", { class: "t-label", for: id }, t`Type its name or town`), box, status, found);
-  box.addEventListener("input", look);
+  let typed = 0;
+  box.addEventListener("input", async () => {
+    clearTimeout(typed);
+    const news = await look();
+    if (news) typed = setTimeout(() => tell(news, () => element.getClientRects().length > 0), TYPED);
+  });
   // What is found stands under the box. So the box goes up, or the guide's bar would hide the names.
   box.addEventListener("focus", () => element.scrollIntoView({ block: "start", behavior: calm() ? "instant" : "smooth" }));
   return {
     element,
+    /** What stands above the names, as plain text. */
+    get says() {
+      return status.textContent;
+    },
     /** Whether the visitor has begun to type, or is about to. */
     get isInUse() {
       return box.value !== "" || document.activeElement === box;
@@ -91,7 +104,7 @@ export function hospital(page) {
     visit.setHospital(desk.code);
     name.focus();
   } });
-  const name = el("h3", { class: "t-head", tabindex: "-1" });
+  const name = el("h3", { class: "t-head", lang: "en", tabindex: "-1" });
   const why = el("p");
   const says = el("div");
   const own = el("div", { class: "own" }, name, why, says);
@@ -124,8 +137,11 @@ export function hospital(page) {
     const { sentence, here, usual, chance, facts } = await ownWords(page, told);
     if (asked !== question || visit.hospital?.code !== chosen.code) return;
     says.removeAttribute("aria-busy");
-    fill(says, here && el("div", { class: "beside" }, here, usual), el("p", { class: here ? null : "t-sub" }, sentence), chance && el("p", {}, chance), el("p", {}, facts),
+    // The large figures are in the sentences, too. A screen reader has them there.
+    fill(says, here && el("div", { class: "beside", "aria-hidden": "true" }, here, usual), el("p", { class: here ? null : "t-sub" }, sentence), chance && el("p", {}, chance), el("p", {}, facts),
       el("p", { class: "ways" }, el("a", { class: "words", href: chosen.url }, t`Open this desk`), !guessed && button(t`Choose another hospital`, another)));
+    // They have just chosen it, and nothing else tells them that the answer is here now.
+    if (document.activeElement === name) tell(together(sentence, chance), () => visit.hospital?.code === chosen.code);
   }
 
   /** Before the visitor comes to this part no desk is asked, and nobody looks for a hospital in their words. */
@@ -149,7 +165,8 @@ export function hospital(page) {
     look();
   }
 
-  new IntersectionObserver(([{ isIntersecting }]) => { near = isIntersecting; look(); }, { rootMargin: "50%" }).observe(element);
+  // A phone that is busy tells of several changes at once. The last one counts.
+  new IntersectionObserver((changes) => { near = changes.at(-1).isIntersecting; look(); }, { rootMargin: "50%" }).observe(element);
   visit.on("change", ({ what }) => {
     if (what === "hospital") page.hospitalAt = visit.words.length;
     if (question && (what === "hospital" || (what === "words" && !visit.hospital))) draw();
@@ -186,6 +203,9 @@ export function askForHospital(page, { heard, signal }) {
     if (!heard) return search.clear();
     // The focus goes to the only one that fits. Among several it stays above them, where no phone puts
     // its keyboard over the names.
-    search.heard(heard).then(([first, ...others]) => { if (!others.length) (first ?? sheet.body.querySelector("input")).focus(); });
+    search.heard(heard).then(([first, ...others]) => {
+      if (!others.length) (first ?? sheet.body.querySelector("input")).focus();
+      tell(search.says);
+    });
   });
 }

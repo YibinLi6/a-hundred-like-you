@@ -2,6 +2,7 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
+import { askHere, letter } from "../helpers/offers.mjs";
 import { openPage, scene, textOf, titleOf } from "../helpers/window.mjs";
 import { facts, visitWith } from "../helpers/visits.mjs";
 import { answered } from "./walk.mjs";
@@ -20,7 +21,7 @@ function cutOff(origins) {
 }
 
 export function down(world) {
-  const opening = (t, { before }, more = {}) => openPage(t, world.sites, { kept: visitWith(["knee-kneel"], { taps: { sex: "woman", disability: "yes" } }), place: KNEELING, expected: FAILED, before, ...more });
+  const opening = (t, { before }, { off = false, ...more } = {}) => openPage(t, world.sites, { kept: visitWith(["knee-kneel"], { taps: { sex: "woman", disability: "yes" }, off }), place: KNEELING, expected: FAILED, before, ...more });
 
   test("when no desk can be reached the page says so, and asks again when told to", async (t) => {
     const line = cutOff(Object.values(world.sites.origins.desks));
@@ -48,6 +49,7 @@ export function down(world) {
     await page.getByRole("button", { name: "Ask them again" }).click();
     await answered(page);
     assert.match(await titleOf(page), new RegExp(`^${facts.example.value} of 100 people like you could kneel`));
+    await askHere(page, "#help");
     await page.locator("#help .rule").first().waitFor();
   });
 
@@ -78,18 +80,89 @@ export function down(world) {
     assert.match(await textOf(page, "#answer .info"), new RegExp(`Counted from ${facts["example-people"].text} women`));
   });
 
-  for (const [desk, part, name] of [["evidence", "#help", "evidence"], ["recovery", "#weeks", "recovery"]]) {
-    test(`when the ${name} desk can't be reached the page never says that it has nothing`, async (t) => {
-      const line = cutOff([world.sites.origins[desk]]);
-      const page = await opening(t, line);
-      await answered(page);
-      await page.locator(part).getByText(`The ${name} desk can't be reached right now.`).waitFor();
-      assert.doesNotMatch(await textOf(page, part), /has nothing|no good research|One moment/);
+  test("while one region hangs, another answer about the visitor changes the page at once", async (t) => {
+    const hangs = world.sites.origins.desks.london;
+    const page = await opening(t, { before: (page) => page.context().route((url) => url.origin === hangs, () => {}) }); // it never answers
+    await answered(page); // when its time is up
+    assert.match(await textOf(page, "#answer .info"), /London/);
+    const began = Date.now();
+    await page.locator('#answer .whom [data-trait="sex"]').click();
+    await page.locator("dialog.tries").getByRole("button", { name: "A man" }).click();
+    await page.waitForFunction(() => document.querySelector("#answer .whom").innerText.includes(" men "));
+    assert.ok(Date.now() - began < 6000, `after ${Date.now() - began} ms`); // a region is given 8 seconds
+    assert.match(await textOf(page, "#answer .info"), /London/, "and it still says who is not in it");
+  });
+
+  // The frame of a bridge has ten seconds to answer.
+  for (const [desk, part, place] of [["evidence", "#help", KNEELING], ["recovery", "#sheet .other-sites", { scene: "sheet" }]]) {
+    test(`when the ${desk} desk can't be reached its letter stays, and never says that it has nothing`, async (t) => {
+      const line = cutOff([world.sites.origins[desk]]), page = await opening(t, line, { off: true, place });
+      const here = letter(page, part), words = here.locator("q").last();
+      await here.waitFor();
+      const before = await words.innerText();
+      await here.getByRole("button").click();
+      await here.getByText(`The ${desk} desk can't be reached right now.`).waitFor({ timeout: 25_000 });
+      assert.doesNotMatch(await textOf(page, part), /has nothing|no good research|One moment|Asking/);
+      assert.equal(await words.innerText(), before, "the same words can go out once more");
       line.restore();
-      await page.locator(part).getByRole("button", { name: "Try again" }).click();
-      await page.locator(`${part} .rule`).first().waitFor();
+      await here.getByRole("button", { name: "Try again" }).click();
+      await here.waitFor({ state: "detached" });
+      if (desk === "evidence") await page.locator(`${part} .rule`).first().waitFor();
     });
   }
+
+  /** Before the reload a card, a hospital and its figure stood on the page. */
+  const kept = visitWith(["knee-kneel"], { taps: { sex: "woman", disability: "yes" }, cards: ["E01"], hospital: "RTG", figures: ["RTG:knee-kneel"] });
+
+  test("silent desks hold up no reload", async (t) => {
+    const began = Date.now(), silent = ({ origin, pathname }) => origin === world.sites.origins.evidence || pathname === "/desks.json";
+    const page = await opening(t, { before: (page) => page.context().route(silent, () => {}) }, { kept, restored: false });
+    await answered(page);
+    assert.ok(Date.now() - began < 8000, `after ${Date.now() - began} ms`); // so long the page waits for a desk
+  });
+
+  test("what a desk had sent comes back on stage as soon as the desk answers", async (t) => {
+    let answer;
+    const silent = new Promise((resolve) => { answer = resolve; });
+    const page = await opening(t, { before: (page) => page.context().route((url) => url.origin === world.sites.origins.evidence, async (route) => {
+      await silent;
+      return route.continue().catch(() => {});
+    }) }, { kept, place: { ...KNEELING, view: "found", refs: ["E01"] }, restored: false });
+    await scene(page, "found");
+    assert.equal(await titleOf(page), "One moment.");
+    answer();
+    await page.locator("#found .leaf").waitFor();
+    assert.equal(await titleOf(page), "Another website has answered.");
+  });
+
+  test("whoever waits for a desk that can't be reached lands on their answer", async (t) => {
+    const page = await opening(t, cutOff([world.sites.origins.evidence]), { kept, place: { ...KNEELING, view: "found", refs: ["E01"] } });
+    await answered(page);
+    assert.match(await titleOf(page), /^\d+ of 100 people like you could kneel/);
+  });
+
+  test("one reload without the list of hospitals does not forget theirs", async (t) => {
+    let down = true;
+    const page = await opening(t, { before: (page) => page.context().route((url) => url.pathname === "/desks.json", (route) => (down ? route.abort() : route.continue())) }, { kept });
+    await answered(page);
+    assert.equal(await page.locator("#hospital .own").isVisible(), false);
+    down = false;
+    await page.reload();
+    await answered(page);
+    await page.locator("#hospital").scrollIntoViewIfNeeded();
+    await page.locator("#hospital .own h3").getByText("Derby").waitFor();
+  });
+
+  test("without the addresses of our websites nobody can be asked, and the page says so and can try again", async (t) => {
+    let isDown = true, asked = 0; // the numbers need the same file, and they come first
+    const page = await opening(t, { before: (page) => page.context().route(`${world.sites.origins.main}/epoch.json`, (route) => (isDown && (asked += 1) > 1 ? route.abort() : route.continue())) }, { off: true });
+    await answered(page);
+    await page.locator("#help").getByText("Our other websites can't be reached right now.").waitFor();
+    assert.equal(await letter(page, "#help").count(), 0);
+    isDown = false;
+    await page.locator("#help").getByRole("button", { name: "Try again" }).click();
+    await letter(page, "#help").waitFor();
+  });
 
   test("the sheet is whole without the partner desks", async (t) => {
     const { evidence, recovery } = world.sites.origins;

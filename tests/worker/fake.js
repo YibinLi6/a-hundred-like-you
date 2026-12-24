@@ -1,7 +1,9 @@
 // A stand-in for Workers AI that answers in each model's documented shape, and the
 // official runtime's LlmClient pointed at the relay.
 
-import worker from "../../worker/src/index.js";
+import { readFileSync } from "node:fs";
+import { localCounter } from "../../worker/dev.mjs";
+import { makeRelay } from "../../worker/src/relay.js";
 import { LlmClient } from "../../vendor/skills/agentify-website/runtime/llm.js";
 
 export const ORIGIN = "https://site.example";
@@ -9,7 +11,15 @@ export const RELAY = "https://relay.example";
 export const GEMMA = "@cf/google/gemma-4-26b-a4b-it";
 export const GLM = "@cf/zai-org/glm-4.7-flash";
 export const GPT_OSS = "@cf/openai/gpt-oss-20b";
+/** Eight calls of our own pages on 23 December 2026: the size of the request, and the tokens in and out that Workers AI counted. */
+export const OUR_CALLS = [[4747, 1120, 24], [3811, 863, 21], [6006, 1405, 28], [5557, 1309, 55], [5717, 1345, 24], [1899, 414, 25], [6085, 1415, 60], [2876, 692, 43]];
 export const SYSTEM = { role: "system", content: "You are the guide of A Hundred Like You. Be brief." };
+
+/** What wrangler.jsonc says. */
+export function readSettings() {
+  const text = readFileSync(new URL("../../worker/wrangler.jsonc", import.meta.url), "utf8");
+  return JSON.parse(text.replace(/^\s*\/\/.*$/gm, ""));
+}
 
 const encoder = new TextEncoder();
 
@@ -36,7 +46,7 @@ export const USAGE = { prompt_tokens: 900, completion_tokens: 40, total_tokens: 
 const delta = (d, finish = null) => ({ id: "x", object: "chat.completion.chunk", model: "m", choices: [{ index: 0, delta: d, finish_reason: finish }] });
 
 // reply: { text?, calls?: [[name, args]], reasoning? }
-export const shapes = {
+const shapes = {
   // gemma and glm: OpenAI chat completions, reasoning in its own field.
   chat({ text = "", calls = [], reasoning = "" }, streamed) {
     const whole = calls.map(([name, args], i) => ({ id: `tc${i}`, type: "function", function: { name, arguments: JSON.stringify(args) } }));
@@ -83,9 +93,13 @@ export const shapes = {
 };
 
 // answer: (model, input) => reply object for a shape, or anything run() should return.
+// kept is what the counter of the day's neurons has stored.
 export function makeEnv(answer, { shape = "chat", vars = {} } = {}) {
   const seen = [];
+  const kept = new Map();
   const env = {
+    COUNTER: localCounter(kept),
+    DAILY_NEURONS: 10_000,
     ALLOWED_ORIGINS: `${ORIGIN},http://localhost:8100`,
     MARKER: "A Hundred Like You",
     MODELS: `${GEMMA},${GLM},${GPT_OSS}`,
@@ -98,16 +112,31 @@ export function makeEnv(answer, { shape = "chat", vars = {} } = {}) {
     },
     ...vars,
   };
-  return { env, seen };
+  return { env, seen, kept };
+}
+
+// Cloudflare runs many copies of the relay, and each remembers for itself how much of the day is used. Here
+// each env has its own. So { ...env } is another copy, with the same counter.
+const copies = new WeakMap();
+export function send(env, request) {
+  if (!copies.has(env)) copies.set(env, { relay: makeRelay(), work: [] });
+  const { relay, work } = copies.get(env);
+  return relay.fetch(request, env, { waitUntil: (promise) => { work.push(promise); } });
+}
+
+/** Waits for what a copy still has to do when the visitor has the answer. */
+export async function settled(env) {
+  const { work } = copies.get(env);
+  while (work.length) await work.shift();
 }
 
 export function post(env, body, { headers = {}, origin = ORIGIN, path = "/v1/chat/completions", method = "POST" } = {}) {
-  return worker.fetch(new Request(`${RELAY}${path}`, {
+  return send(env, new Request(`${RELAY}${path}`, {
     method,
     headers: { "Content-Type": "application/json", ...(origin ? { Origin: origin } : {}), ...headers },
     body: method === "POST" ? (typeof body === "string" ? body : JSON.stringify(body)) : undefined,
     duplex: "half",
-  }), env);
+  }));
 }
 
 export const ask = (text = "Hello", extra = {}) => ({ model: GEMMA, messages: [SYSTEM, { role: "user", content: text }], stream: true, ...extra });
@@ -118,7 +147,7 @@ export async function chat(env, { model = GEMMA, messages, tools } = {}) {
   const real = globalThis.fetch;
   globalThis.fetch = async (url, init) => {
     log.headers.push(init.headers);
-    const response = await worker.fetch(new Request(url, { ...init, headers: { ...init.headers, Origin: ORIGIN } }), env);
+    const response = await send(env, new Request(url, { ...init, headers: { ...init.headers, Origin: ORIGIN } }));
     log.responses.push(response);
     return response;
   };

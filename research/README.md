@@ -9,7 +9,8 @@ lines](#run-it-yourself) make it all again, this page included.
 - **We tested the figures twice, the second time on a year nobody had looked at.** For a typical goal the page was 0.9 points
   off. Chance alone would leave 0.6.
 - **The counting is right.** NHS England publishes some of the same figures for 2023/24 and 2024/25. Ours are within 1 point of
-  them.
+  them. An AI that had not seen the project counted the figures again with [programs of its own](recount/), and they were the
+  same. [Its review](../review/statistician.md) says what stays open.
 - **They describe a group, not you.** For pain, knowing how somebody starts out hardly helps to tell how it will go for one
   person.
 - **We see 24 of 100 people who had the operation.** At hospitals where we see more, the figures are no lower. But how the
@@ -28,6 +29,8 @@ lines](#run-it-yourself) make it all again, this page included.
    test and what would count as a failure. Then we ran it once. [The plan and what came out](unseen-year.md) are in one file.
 4. **Counted from all three.** Only then did the new year go into the page. It now counts 121,124 first operations from April
    2022 to March 2025.
+5. **To be tested on the next year.** [The plan for 2025/26](NEXT-YEAR.md) is written down already: which figures, which people,
+   what will count as failed, and what we change then.
 
 | A typical goal | Counted from | Tested on | Off by | Chance alone | Skill | Full model |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -57,7 +60,7 @@ From the second test:
 | A new knee | Everyone | People like you | Better than before | Off by | Skill | Full model |
 | --- | --- | --- | --- | --- | --- | --- |
 | Kneel down and get up again | 30 | 12 to 53 | 53 | 2.5 | 8.8 (7.3 to 10.0) | 10.2 |
-| Have little or no pain in the knee | 60 | 45 to 67 | 88 | 2.4 | 1.6 (1.2 to 2.1) | 4.8 |
+| Have little or no pain in the knee | 59 | 45 to 67 | 88 | 2.4 | 1.6 (1.2 to 2.1) | 4.8 |
 | Sleep without pain | 62 | 45 to 84 | 77 | 1.8 | 6.7 (6.1 to 7.3) | 8.5 |
 | Wash and dry myself | 89 | 64 to 97 | 59 | 0.7 | 9.4 (8.5 to 10.3) | 11.9 |
 | Get in and out of a car, or take the bus | 74 | 49 to 87 | 68 | 0.6 | 7.6 (6.8 to 8.4) | 9.8 |
@@ -79,7 +82,7 @@ From the second test:
 | Walk for more than a quarter of an hour | 86 | 64 to 96 | 81 | 0.5 | 8.6 (7.6 to 9.5) | 11.4 |
 | Stand up from a chair without it hurting | 88 | 79 to 96 | 90 | 1.0 | 3.6 (3.0 to 4.3) | 5.3 |
 | Walk without a limp | 84 | 70 to 91 | 90 | 0.6 | 3.7 (3.1 to 4.3) | 5.6 |
-| Get on with my usual work, housework included | 84 | 67 to 96 | 92 | 0.8 | 5.5 (4.8 to 6.2) | 7.9 |
+| Get on with my usual work, housework included | 85 | 67 to 96 | 92 | 0.8 | 5.5 (4.8 to 6.2) | 7.9 |
 | Put on my own socks or tights | 73 | 43 to 92 | 80 | 1.5 | 10.9 (9.7 to 12.1) | 12.9 |
 | Do my own shopping | 79 | 39 to 98 | 76 | 0.8 | 20.0 (18.4 to 21.4) | 23.5 |
 | Climb a flight of stairs | 80 | 42 to 96 | 82 | 0.7 | 15.1 (13.9 to 16.3) | 17.0 |
@@ -107,10 +110,11 @@ From the second test:
 With a new hip it was 89, 9 and 2. The mistakes we can see make these figures too low, by about 1 point for knees and 3 for
 hips. But not all of it is the operation: people have one when the pain is bad, and for some it would have eased anyway.
 
-**Why doesn't it ask my age?** What you can do now already says most of what your age would. Asking for it would add 0.4 points
-of skill at most. In our example, a woman with a disability who can't kneel, the page says 12 of 100. For those under 60 it was
-10, and for those aged 80 or over 15. Some goals have an age group that does less well than the figure says. See [what could
-mislead you](#what-could-mislead-you-and-what-the-page-does).
+**Why doesn't it ask my age?** Asking for it would add 0.4 points of skill at most. But for some people it matters. In our
+example, a woman with a disability who can't kneel, the page says 12 of 100. For those under 60 it was 10, and for those aged 80
+or over 15. So below each answer the page shows what it was at four ages, and nobody has to tell us theirs. Some goals have an
+age group that does less well than the figure says. See [what could mislead
+you](#what-could-mislead-you-and-what-the-page-does).
 
 **Why not just count my own hospital?** It has too few people like you. The typical patient would find 28 there, and about 4,600
 in all of England.
@@ -150,8 +154,9 @@ could, it would be 79. That is arithmetic. This is what the files say:
 - **There is a hint that the others did a little worse.** People who sent the second form back but left out how they rate the
   result did 7.0 (knee) and 7.4 points (hip) worse than people who started out alike. Those who had help with the form did 9.0
   and 9.3 worse.
-- **What it could mean:** if the people we don't see did 10 points worse than the ones we see, the figure for everyone would be
-  about 8 points lower than ours.
+- **What it could mean:** if everybody we don't see had done as much worse as those who had help, everyone's figure for a
+  typical goal would be about 6 points lower. For kneeling it would be 25 of 100, and not 30. That is a supposition and not a
+  limit. `who_answers.json` has it for each goal.
 - **What others found:** In 2009/10, people under 55, people who were not white, people from the poorest areas and people who
   needed help with the first form sent the second one back less often. ([Hutchings and others, Health and Quality of Life
   Outcomes, 2012](https://pmc.ncbi.nlm.nih.gov/articles/PMC3344679/)) In 19 Dutch hospitals, people who did not answer had had
@@ -167,8 +172,8 @@ should be treated with caution.
 ## Answers that look wrong
 
 These answers don't fit what the same people say on the rest of the form. We don't know why. **It says nothing about care at
-these hospitals.** The page leaves all of them out, in all years. [faults.md](faults.md) describes each one for NHS England,
-with a way to see it for yourself.
+these hospitals.** The page leaves all of them out, in all years. [faults.md](faults.md) describes each one, with a way to see
+it for yourself.
 
 | Which answers | Where | What we see |
 | --- | --- | --- |
@@ -213,9 +218,9 @@ those of 2024/25 alone. It is explained here.
 asks only about trouble caused by the joint. After a new knee, 89 of 100 people had little or no such trouble washing. Only 79
 also had no other problem washing or dressing. *What we do:* The page names the knee or hip, in the question and in the answer.
 
-**People who can already do it may lose it.** Before their knee operation, 2,325 people could kneel down and get up again easily
-or with a little difficulty. Six months later, 35 of 100 of them could not, or not as easily. A share on its own hides that.
-*What we do:* When someone can already do it, the page says how many people like them still could, and how many could not.
+**People who can already do it may lose it.** Before their knee operation, 2,325 people could kneel down and get up again with
+little or no difficulty. Six months later, 35 of 100 of them no longer could. A share on its own hides that. *What we do:* When
+someone can already do it, the page says how many people like them still could, and how many could not.
 
 **A better start can get a lower figure.** An answer about today is not used when fewer than 100 people like you gave it. In
 "Have little or no pain in the knee" (knee), someone who feels anxious or low and has no other condition is shown 74 of 100 if
@@ -258,9 +263,15 @@ Nothing on the page. It is explained here.
 
 ## For statisticians
 
-**How do we know that nobody had looked?** You have our word. What you can check is the order in the history of this repository:
-the plan (`2535b81`), the script (`8193d81`) and the result (`4caae5c`). The test keeps the catalogue it was made with, so
-`unseen_year.py` still gives that result.
+**How do we know that nobody had looked?** You have our word. What you can check is the order in the history of this repository.
+The plan, the script and the result came one after the other, each in a commit of its own. This shows the three:
+
+```sh
+git log --reverse --diff-filter=A --format="%ad  %s" -- research/unseen-year.md research/unseen_year.py research/results/unseen_year.json
+```
+
+The test keeps the catalogue it was made with, so `unseen_year.py` still gives that result. We tidied the history before the
+code became public, and [say what that changed](unseen-year.md#what-happened).
 
 **How hard was the second test?** It asked whether the figures hold for new people in a new year. They were treated at mostly
 the same hospitals and filled in the same form. It can't show that they hold in another country, or for those who don't answer.
@@ -293,18 +304,22 @@ How each thing was done:
   at most, so we kept ours.
 - **Full models**: a logistic regression with a penalty chosen by cross-validation, and gradient boosted trees.
 - **Between hospitals**: the Paule-Mandel estimate of the true variance of each hospital's gap from what its matched patients
-  would be expected to report, with a Q-profile interval. The limits for one hospital are binomial, at 99.8%, around that
-  expectation.
+  would be expected to report, with a Q-profile interval. One hospital has two limits around that expectation, both binomial.
+  Inside the one at 95% the page says "within what chance does". Outside the one at 99.8% it says that chance alone hardly
+  explains the difference.
 - **Swapped answers**: for each question, hospital and year we fit the share of forms with the scale turned round. What to
   expect comes from the person's answers about their health in general, or, for the other questions, from the twelve about the
   joint. We count it from 30 on twice the log likelihood ratio.
 - **Misread answers**: two signs, described in `misread.py`. The other questions with a general counterpart come out clean,
   within 0.1 points. Kneeling and putting on socks are different. Many people who are well otherwise say they can't do these,
   and nothing suggests that they misread the question.
-- **The range on the page** is a 95% Wilson interval. It covers chance only. It does not cover who answered. Does the range we
-  state hold in the year after? Nearly. 71 of 100 groups fell inside in 2024/25. We would expect 77 and not 95, because the new
-  year has chance of its own. Most of the rest is the small drop of nearly all figures in 2024/25. Once that is taken out, 75 of
-  100 fall inside.
+- **The range on the page** is the 95% Wilson interval, 1.5 points wider on each side and rounded outwards. It covers chance and
+  the small changes from one year to the next. It does not cover who answered. Does the range we state hold in the year after?
+  Nearly always. In 2024/25 it held for 96 of 100 people. One for chance alone held for only 79, because figures also move a
+  little from year to year. So ours is 1.5 points wider on each side, which we chose on 2023/24. By then we had all seen
+  2024/25, so nobody can call this a test on a year that was unknown. It held least often for "Kneel down and get up again"
+  (knee, 71 of 100) and "Have little or no pain in the knee" (knee, 73 of 100). These figures went down each year, and the page
+  says so there.
 - **The files**: the twelve answers add up to the published score on every form where all were given. 45 first operations are in
   the files of two years and count twice. Age and sex are hidden for 12 of 100 knees and 15 of 100 hips, where someone could be
   recognised.
@@ -334,6 +349,7 @@ Only two are not made again. `late_forms.json` needs two older files, and `late_
 | `against_model.json` | our rule next to two full statistical models, in the first test |
 | `unseen_year.json` | the second test, on the year nobody had looked at |
 | `years_together.json` | what the page shows now, how the three years differ, and why it counts all of them |
+| `ranges.json` | how wide the range beside a figure is, and how often it held in a later year |
 | `than_before.json` | better, the same or worse than before the operation, for every goal |
 | `age.json` | what age and sex would add |
 | `alone.json` | how many people like you one hospital has |

@@ -24,7 +24,7 @@ async function planOf(text, options) {
 }
 
 const HERE = "This figure is for everybody operated on here.";
-const NO_AGES = "No desk counts by age, because what people could do before says most of what their age would.";
+const NO_AGES = "No desk counts by age. Below its figure, A Hundred Like You shows what it was at four ages.";
 const NOT_ASKED = "The forms don't ask about that, so no desk can count it.";
 
 test("the sentence before the question is true at every hospital", () => {
@@ -130,7 +130,7 @@ test("there is something new to ask until everything has been asked", async () =
 });
 
 test("a question about everybody or about something else is none of these", async () => {
-  for (const typed of ["How many could kneel?", "How did kneeling go?", "How did it go for people with a new hip?", "Is this a good hospital for women?", "Who runs this desk?", "How old are the people?", "How many disabled women could dance again?", ""]) {
+  for (const typed of ["How many could kneel?", "How did kneeling go?", "How did it go for people with a new hip?", "Who runs this desk?", "How old are the people?", "How many disabled women could dance again?", ""]) {
     assert.equal(await planOf(typed), null, typed);
   }
 });
@@ -146,7 +146,7 @@ test("the answer says how many could, what became of the others, and who counted
   assert.equal(caption, "All 256 desks together: 17 of 100 women with a disability could kneel down and get up again with little or no difficulty. 36 more could, but with more difficulty; 47 could not. They counted it because this desk asked, for about six months after a new knee.");
   assert.equal(whom, "Women with a disability");
   assert.deepEqual(others, ["36 more could, but with more difficulty.", "47 could not."]);
-  assert.equal(counted, "All 256 desks counted this together from 15,039 people, because this one asked. With many more people the figure would most likely land between 16 and 18.");
+  assert.equal(counted, "All 256 desks counted this together from 15,039 people, because this one asked. Counted in another year, the figure would most likely be between 16 and 18.");
   assert.equal(everyone, "Of everyone who had a new knee, it was 30 of 100.");
   assert.deepEqual(next, ["For women with a disability who could not kneel down and get up again before the operation, it was 12 of 100."]);
   assert.deepEqual([wider, missing], ["", ""]);

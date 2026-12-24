@@ -14,16 +14,25 @@ import { binsOf, layoutOf, levelsOf } from "../../kit/lib/layout.js";
 import { checkFigures } from "../../kit/lib/own.js";
 import { PlainError } from "../../kit/lib/plain-error.js";
 import { checkStatement, folderOf } from "../../kit/lib/region.js";
+import { AGES, nameOf } from "./ages.js";
 import { Edition, reasonOf, Unusable } from "./edition.js";
 
 /** A region that has not answered after this many milliseconds is left out. */
 const PATIENCE = 8000;
 
+/** Figures move from one year to the next by more than chance alone explains. research/ranges.py found how much. */
+const FROM_YEAR_TO_YEAR = 0.015;
+
+/** A figure from answerFrom, with a range that is meant to hold for the people of another year, too. */
+export const widened = (step) => (step.people > 0
+  ? { ...step, low: Math.max(0, step.low - FROM_YEAR_TO_YEAR), high: Math.min(1, step.high + FROM_YEAR_TO_YEAR) }
+  : step);
+
 export class Count {
   #edition;
   #answers = new Map(); // hash of a region's tables for a question > promise of what the region answered
   #tables = new Map(); // question id > the table made of all regions that are in
-  #desks = new Map(); // hash of desks.json > promise of what it says
+  #files = new Map(); // hash of a file that epoch.json pins, such as desks.json > promise of what it says
 
   /**
    * :param base: the address of the main site, which has epoch.json and the catalogue
@@ -56,9 +65,16 @@ export class Count {
    *   { id, name, desks, ok, people, noise } or { id, name, desks, ok, reason, wrongDesks, people: 0 }.
    *   `reason` is "late", "missing", "changed", or "nonsense" if it sent what it published and the
    *   random numbers in there don't cancel. `wrongDesks` lists { code, name }, if known.
+   * :param again: false takes what is in already, so that nobody waits for a region that hangs. It asks
+   *   only while no region is in
    * :return: { question, layout, counts, regions }, the last one with the counts of each region
    */
-  async table(questionId, { onRegion = () => {} } = {}) {
+  async table(questionId, { onRegion = () => {}, again = true } = {}) {
+    const known = this.#tables.get(questionId);
+    if (!again && known?.regions.some(({ ok }) => ok)) {
+      known.regions.forEach(({ counts, ...told }) => onRegion(told));
+      return known;
+    }
     const question = questionOf(this.catalogue, questionId);
     const layout = layoutOf(this.catalogue, question);
     const waiting = new Set(this.#regions.map(({ id }) => id));
@@ -92,8 +108,11 @@ export class Count {
     const { layout, counts, regions } = this.#tableOf(questionId);
     const answered = regions.filter(({ ok }) => ok);
     const noise = Math.hypot(...answered.map((region) => region.noise)); // each region has its own, and they add up like this
+    const { everyone, steps, chosen } = answerFrom(layout, counts, about, noise);
     return {
-      ...answerFrom(layout, counts, about, noise),
+      everyone: widened(everyone),
+      steps: steps.map(widened),
+      chosen,
       about,
       regions: { answered: answered.length, asked: regions.length, leftOut: regions.filter(({ ok }) => !ok) },
       desks: answered.reduce((sum, { desks }) => sum + desks, 0),
@@ -164,8 +183,8 @@ export class Count {
    *
    * :return: { code, name, url, ok: true, figure } where figure is { people, of100, before? }. It is
    *   null if fewer than 30 people answered there, or, with `leftOut: true`, if the catalogue leaves
-   *   this hospital's answers out. When the desk can't be used: { ..., ok: false, reason: "late" |
-   *   "missing" | "changed" }.
+   *   this hospital's answers out. (A desk can also hold a figure back. Ours don't: the build looks.)
+   *   When the desk can't be used: { ..., ok: false, reason: "late" | "missing" | "changed" }.
    */
   async own(code, questionId) {
     const question = questionOf(this.catalogue, questionId);
@@ -211,21 +230,43 @@ export class Count {
     });
   }
 
+  /**
+   * How it went at each age, for the people of one step of an answer. The desks' tables don't hold age. So these are
+   * not the desks' figures: our build counts them straight from the files of NHS England (tools/ages.mjs).
+   *
+   * :param match: what these people have in common, as the step says it, such as { now: "0", sex: "woman" }
+   * :return: { ages, unknown }. `ages` has { id, people, can, share } for each of the four, and only the id where
+   *   fewer than 100 people are of that age. Of `unknown` of 100 people the files don't tell the age
+   */
+  async ages(questionId, match = {}) {
+    const question = questionOf(this.catalogue, questionId);
+    const { groups, unknown } = await this.#pinned("ages", "The figures for each age");
+    const found = groups[questionId]?.[nameOf(question, match)] ?? [];
+    const ages = AGES.map(({ id }, i) => (found[i] ? { id, people: found[i][0], can: found[i][1], share: found[i][1] / found[i][0] } : { id }));
+    return { ages, unknown: unknown[question.joint] };
+  }
+
   /** All desks: { code, name, town, region, lat, lon, note?, url }. */
   async desks() {
-    const { list, error } = await this.#edition.upToDate(async () => {
-      const hash = this.#edition.epoch.desks;
-      if (!this.#desks.has(hash)) this.#desks.set(hash, this.#edition.bytes(this.#edition.at("desks.json"), hash).then((bytes) => JSON.parse(toText(bytes))));
+    const list = await this.#pinned("desks", "The list of hospitals");
+    const originOf = new Map(this.#regions.map(({ id, origin }) => [id, origin]));
+    return list.map((desk) => ({ ...desk, url: `${originOf.get(desk.region)}/${folderOf(desk.code)}/` }));
+  }
+
+  /** What a file on the main site says that epoch.json pins under this name. `what` is how a message calls it. */
+  async #pinned(name, what) {
+    const { said, error } = await this.#edition.upToDate(async () => {
+      const hash = this.#edition.epoch[name];
+      if (!this.#files.has(hash)) this.#files.set(hash, this.#edition.bytes(this.#edition.at(`${name}.json`), hash).then((bytes) => JSON.parse(toText(bytes))));
       try {
-        return { list: await this.#desks.get(hash) };
+        return { said: await this.#files.get(hash) };
       } catch (problem) {
-        this.#desks.delete(hash); // so that the next call tries again
+        this.#files.delete(hash); // so that the next call tries again
         return { reason: reasonOf(problem), error: problem };
       }
     });
-    if (error) throw new PlainError("The list of hospitals can't be loaded. Check your connection and try again.", { cause: error });
-    const originOf = new Map(this.#regions.map(({ id, origin }) => [id, origin]));
-    return list.map((desk) => ({ ...desk, url: `${originOf.get(desk.region)}/${folderOf(desk.code)}/` }));
+    if (error) throw new PlainError(`${what} can't be loaded. Check your connection and try again.`, { cause: error });
+    return said;
   }
 
   async #desk(code) {

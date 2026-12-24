@@ -1,16 +1,21 @@
 // The guide on this page: the agents of the visit, with their bar, their panels and their questions.
 
 import { VisitAgents } from "../agents.js";
+import { sentencesIn } from "../sentences.js";
+import { placeName } from "../../count/sentences.js";
 import { mountAsked } from "../../ui/asked.js";
 import { el } from "../../ui/dom.js";
+import { tell } from "../../ui/ears.js";
 import { mountGuide } from "../../ui/guide.js";
 import { mountRequest } from "../../ui/request.js";
-import { mountSetup } from "../../ui/setup.js";
-import { t } from "../../ui/translate.js";
+import { FOR_SETTINGS, mountSetup } from "../../ui/setup.js";
+import { inEnglish, SPACE, t } from "../../ui/translate.js";
 import { urgentNotice } from "../../ui/urgent.js";
 import { readReference } from "../../guard/references.js";
-import { shortName } from "../hospital-names.js";
-import { aboutDesks, ASKED, askedOne, whileAsking } from "./asking.js";
+import { joined } from "../../agents/caption.js";
+import { shortName } from "../../agents/hospital-names.js";
+import { aboutDesks, ASKED, askedOne, asking, nameOf, whileAsking } from "./asking.js";
+import { isReply, replyRef } from "./found.js";
 import { askForHospital } from "./hospital.js";
 import { offers } from "./offers.js";
 
@@ -23,8 +28,6 @@ const DOING = {
   recovery_desk: t`The recovery desk is looking through its advice`,
   desk: t`Your hospital's desk is looking up its figure`,
 };
-/** What went wrong with the AI and may be put right in its settings. */
-const FOR_SETTINGS = ["key", "credit", "model", "limit", "refused", "time", "local", "relay-used-up", "relay-busy", "relay-unavailable", "relay-unreachable"];
 /** How long a message waits for the agents to load, in milliseconds. After that it goes without them. */
 const PATIENCE = 6000;
 
@@ -58,8 +61,8 @@ class GuideAgents extends VisitAgents {
 
 /** `saved` is what the agents knew before a reload, from agents.snapshot(). */
 export function openVoice(page, { base, saved = null }) {
-  const { visit, example } = page;
-  const agents = example ? example.agents({ visit, base }) : new GuideAgents({
+  const { visit } = page;
+  const agents = new GuideAgents({
     visit, base,
     // The partner sites may open later than the agents.
     partners: { deskNetwork: (hospital) => visit.partners.deskNetwork(hospital), siteOf: (host, hospital) => visit.partners?.siteOf(host, hospital) },
@@ -75,24 +78,25 @@ export function openVoice(page, { base, saved = null }) {
     const figure = visit.figures.find((one) => one.ref === ref);
     if (!known && !figure) return null;
     const goal = figure && visit.questions.get(figure.question).name;
-    const title = known ? t(known.title) : t`${t(goal)}, at ${shortName(figure.name)}`;
+    const title = known ? t(known.title) : t`${t(goal)}, at ${placeName(shortName(figure.name))}`;
     return { title, names: goal ? [`${goal}: how it went there`, goal] : [], onClick: (event) => { event.preventDefault(); page.show([ref]); } };
   }
 
   let shownOnce = false; // the settings are offered once, not after every message
 
-  /** The AI settings, where they help on. */
+  /** What came before something went wrong, and the AI settings, where they help on. */
   function waysOn({ error }) {
     const open = (name) => el("button", { class: "btn small line", type: "button", onClick: () => setup.open() }, name);
-    if (FOR_SETTINGS.includes(error.code)) return open(t`AI settings`);
-    if (error.code !== "no-ai" || shownOnce || agents.off) return null;
+    const known = later.length > 0 && toCards(later);
+    if (FOR_SETTINGS.includes(error.code)) return [known, open(t`AI settings`)];
+    if (error.code !== "no-ai" || shownOnce || agents.off) return known;
     shownOnce = true;
-    return open(t`Set up the AI guide`);
+    return [known, open(t`Set up the AI guide`)];
   }
 
-  const offer = offers({ agents, stage: page.stage, ask: askOffered, write: () => guide.focus(), read: (text) => guide.read(text), keepRoom: () => guide.keepRoom() });
-  const guide = mountGuide(document.getElementById("guide"), { agents, words: { doing: DOING }, card, waysOn, onTurn, ready, head: example?.strip, asks: offer.element });
-  const setup = mountSetup(document.getElementById("ai"), { agents, tell: (text) => guide.say(text), rest: example ? null : (off) => agents.rest(off) });
+  const offer = offers({ agents, stage: page.stage, ask: askOffered, write: () => guide.focus(), read: (words) => tell(words), keepRoom: () => guide.keepRoom() });
+  const guide = mountGuide(document.getElementById("guide"), { agents, words: { doing: DOING, asking }, card, waysOn, onTurn, ready, asks: offer.element, quiet: () => page.isTheirPoster });
+  const setup = mountSetup(document.getElementById("ai"), { agents, tell: (text) => guide.say(text), rest: (off) => agents.rest(off) });
   mountRequest({ agents, words: { to: askedOne }, other: { hospital: ({ request, signal }) => askForHospital(page, { heard: request, signal }) } });
   const desksIn = (regions) => regions.reduce((sum, { desks }) => sum + desks, 0);
   const asked = mountAsked(document.getElementById("asked"), {
@@ -124,45 +128,111 @@ export function openVoice(page, { base, saved = null }) {
       urgent.open(turn.urgent);
       return;
     }
-    const { came, parts } = turn;
-    if (!came) return page.afterTurn(turn);
-    if (!turn.ok || !came.length) return;
-    const everybody = came.length === turn.asked;
-    guide.show(everybody ? inTitles(came) : parts, { whole: everybody, ways: [toCards([...new Set(came.flatMap(({ refs }) => refs))])] });
+    const { answers, parts } = turn;
+    if (!answers) {
+      page.afterTurn(turn);
+      if (later.length > 0 && turn.ok && !turn.error) guide.show(parts, { ways: [toCards(later)] });
+      else if (isOnStage() && sent.some(isReply)) guide.hush(); // it stands there large, and whole
+      return;
+    }
+    const came = answers.filter(({ refs }) => refs.length > 0), refs = [...new Set(came.flatMap((one) => one.refs))];
+    if (!turn.ok || !refs.length) return;
+    // For titles that nobody has translated.
+    const note = refs.some((ref) => String(card(ref).title) === inEnglish(card(ref).title)) && turn.note;
+    if (turn.isHere) {
+      page.show(refs);
+      // What the papers say, the guide shows no second time. Whoever listens hears it once, like everything it says.
+      // It only has a word for a desk that sent none.
+      const { noAnswer, nothingThere } = sentencesIn(visit.finder.language);
+      const rest = joined([...answers.filter((one) => !came.includes(one)).map(({ site, failed }) => (failed ? noAnswer : nothingThere)(site.short)), note].filter(Boolean));
+      return rest ? guide.show(asText(rest), { whole: true }) : guide.hush();
+    }
+    const everybody = came.length === answers.length;
+    guide.show(everybody ? [...inTitles(came), ...note ? asText(SPACE, note) : []] : parts, { whole: everybody, ways: [toCards(refs)] });
   }
 
-  let replies = null; // what the desks send while the guide asks what it offered: [{ site, request, refs }]
+  let replies = null; // what the desks send while the guide asks what it offered: [{ site, request, refs, failed }]
 
   /**
-   * Asks what the guide offered. The visitor is reading an answer meanwhile and stays there. What comes
-   * back is said where the guide speaks, with a way to the cards.
+   * Asks what the guide offered. The offer is one half of a picture, and what comes back is the other
+   * (found.js): it opens by itself as soon as everybody has answered. But if the visitor has gone on
+   * meanwhile, nothing jumps. Then it is said where the guide speaks, with a way to the cards.
    */
   function askOffered(ids) {
     const asked = agents.offers.filter(({ id }) => ids.includes(id));
     return guide.send("", { saying: whileAsking(asked), with: async (words, options) => {
+      const isStanding = standing();
       replies = [];
       const turn = await agents.ask(ids, options);
       // In the order they stood in the offer, whoever was the first to answer.
-      const came = asked.flatMap(({ request }) => replies.find((one) => one.request === request) ?? []);
+      const answers = asked.map((one) => replies.findLast(({ request }) => request === one.request) ?? { site: one.site, refs: [], failed: true });
       replies = null;
-      return { ...turn, came, asked: asked.length };
+      return { ...turn, answers, isHere: isStanding() };
     } });
   }
 
+  /**
+   * Returns a function that tells whether the visitor is still where they are now, and neither writes nor answers anything.
+   * Cards that come in further up make the page longer. Most browsers scroll it then, so that whoever reads below keeps
+   * the same lines before them. That is no going on: something they had before them is still where it was.
+   */
+  function standing() {
+    const { now } = page.places, at = scrollY, box = guide.element.querySelector("textarea");
+    const topOf = (one) => one.getBoundingClientRect().top, isNear = (one, other) => Math.abs(one - other) < innerHeight / 2;
+    const seen = [.2, .4, .6].flatMap((share) => document.elementsFromPoint(innerWidth / 2, share * innerHeight).find((one) => one.closest("main > *")) ?? []);
+    const tops = seen.map(topOf);
+    return () => page.places.now === now && (isNear(scrollY, at) || seen.some((one, i) => one.offsetHeight > 0 && isNear(topOf(one), tops[i])))
+      && !document.querySelector("dialog[open]") && !document.activeElement.matches("input, select, textarea") && !box.value.trim();
+  }
+
+  const asText = (...texts) => texts.map((text) => ({ type: "text", text }));
   /** What each of them found, by the title of its first card. Longer words would hide what the second one says. */
-  const inTitles = (came) => came.flatMap(({ site: { name, short = name }, refs: [ref] }, i) =>
-    [i > 0 ? " " : "", t`${short} says:`, " "].map((text) => ({ type: "text", text })).concat({ type: "card", ref }, { type: "text", text: "." }));
+  const inTitles = (came) => came.flatMap(({ site, refs: [ref] }, i) => [...asText(i > 0 ? SPACE : "", t`${nameOf(site)} says:`, SPACE), { type: "card", ref }, ...asText(".")]);
 
-  const toCards = (refs) => el("button", { class: "btn small", type: "button", onClick: () => page.show(refs) }, refs.length === 1 ? t`See the card` : t`See the ${refs.length} cards`);
+  let isInPlace = false; // true while a part of the page asks with a button of its own
 
-  // What a desk sent comes on stage. Its own words are in the list of who was asked.
-  agents.on("partner-reply", ({ site, request, shown = [] }) => {
+  /** For such a part. It says itself that somebody is being asked, and shows what comes back, so the guide only has a button to stop it. */
+  async function askHere(ids) {
+    await ready;
+    offer.rest();
+    isInPlace = true;
+    const turn = await agents.ask(ids);
+    isInPlace = false;
+    return turn;
+  }
+  for (const event of ["step", "ask-partner"]) agents.on(event, () => { if (isInPlace) guide.hush(); });
+
+  const toCards = (refs) => el("button", { class: "btn small", type: "button", onClick: () => page.show(refs) },
+    refs.some(isReply) ? t`See what came back` : refs.length === 1 ? t`See the card` : t`See the ${refs.length} cards`);
+
+  let sent = []; // what this message has brought on stage, as references
+  let later = []; // what came when the visitor had gone on to something else
+  let here = null; // the place at which they asked, or to which the guide has taken them since
+  agents.on("change", ({ busy }) => { if (busy) [sent, later, here] = [[], [], page.places.now]; });
+  const isOnStage = () => sent.length > 0 && String(page.places.now.refs) === String(sent);
+
+  // What a site sent comes on stage. The words of our own desks are in the list of who was asked, and their
+  // cards here. Another team's website has no cards, so its words come. All that comes back on the same
+  // message is one answer, and stands there together. But it takes nothing away from a visitor who has gone
+  // on: then the guide says what came, with a way there.
+  agents.on("partner-reply", ({ site, request, shown = [], failed, declined }) => {
+    const isTheirs = site?.kind === "partner";
+    if (isTheirs && !failed && !declined) return bring([replyRef(agents.log.findLast(({ kind, to }) => kind === "partner" && to === site.host))]);
     const refs = shown.map(({ ref }) => ref).filter((ref) => readReference(ref));
-    if (refs.length === 0) return;
-    page.brought = [...new Set([...page.brought, ...refs])];
-    if (replies) replies.push({ site, request, refs });
-    else page.show(refs);
+    if (replies) replies.push({ site, request, refs, failed });
+    else if (refs.length > 0 && !isInPlace) bring(refs);
   });
+
+  function bring(refs) {
+    const together = (known) => [...new Set([...known, ...refs])].sort((one, other) => isReply(other) - isReply(one));
+    if (page.places.now !== here) {
+      later = together(later);
+      return;
+    }
+    const goesOn = isOnStage();
+    sent = together(goesOn ? sent : []);
+    page.show(sent, { replace: goesOn, byGuide: true });
+  }
 
   const reader = () => page.arrive.readBy(agents.mode !== "none");
   agents.on("change", reader);
@@ -172,16 +242,22 @@ export function openVoice(page, { base, saved = null }) {
 
   return {
     agents,
+    /** Settles when they have loaded, so that everybody knows whether there is an AI, or when that takes too long. */
+    ready,
     guide,
     asked,
+    askHere,
     /** A number stands on the stage, so the guide may offer something soon. */
     stands: () => offer.stands(),
     /** The page went to another place. The first one has a message box of its own. */
-    moved(place, before) {
+    moved(place, before, byGuide) {
+      if (byGuide) here = place;
+      if (before?.view === "listening" && place.scene === "arrive" && !place.view) agents.stop(); // they went back to change their words
       guide.box(place.scene !== "arrive" || Boolean(place.view));
-      offer.moved(place);
+      offer.moved(place, { isKnown: Boolean(visit.shown(place.question)) });
       // When the visitor goes on by tapping, the last caption is old news.
       if (before && !agents.busy && !turning) guide.hush();
+      guide.keepRoom(); // the scene comes next, and its first picture has to fit
     },
   };
 }

@@ -2,14 +2,14 @@
 // keyboard, it is quiet until somebody does something, and no figure is typed into it.
 
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readFile, stat } from "node:fs/promises";
 import { test } from "node:test";
 import { isDeepStrictEqual } from "node:util";
 import { FULL } from "../../sites/main/check/js/scale.js";
 import { visibleText } from "../../tools/check-numbers.mjs";
 import { inRoot, readJson } from "../../tools/files.mjs";
 import { faults, NONE, picture, WHOLE } from "./helpers/layout.mjs";
-import { openPage, settled, sites, skip, untilText } from "./helpers/page.mjs";
+import { holdBack, openPage, settled, sites, skip, textOf, untilText } from "./helpers/page.mjs";
 
 const world = sites();
 const shared = (name) => readJson(inRoot("shared", "catalogue", `${name}.json`));
@@ -24,11 +24,16 @@ const POSTERS = SECTIONS.length + 1;
 async function open(t, options) {
   const page = await openPage(t, world.site, options);
   await page.waitForFunction(() => [
-    "#together [data-next]:not([disabled])", "#blank [data-give]:not([disabled])", "#change [data-change]:not([disabled])", "#count [data-choose]:not([disabled])",
-    "#lie [data-counted]:not([hidden])", "#tap [data-ask]:not([disabled])", "[data-faults] dt", "[data-five] *",
+    "#together [data-next]:not(.soon)", "#blank [data-give]:not(.soon)", "#change [data-change]:not(.soon)", "#count [data-choose]:not(.soon)",
+    "#lie [data-counted]:not([hidden])", "#tap [data-ask]:not(.soon)", "[data-faults] dt", "[data-five] *",
   ].every((selector) => document.querySelector(selector)));
   return page;
 }
+
+test("for all nine regions the page has the same range as the main page", { skip }, async (t) => {
+  const page = await open(t);
+  await untilText(page, "[data-sure]", new RegExp(`, and all nine between ${facts["example-low"].value} and ${facts["example-high"].value}\\.$`));
+});
 
 test("no figure is typed into the page", async () => {
   let text = visibleText(await readFile(inRoot("sites", "main", "check", "index.html"), "utf8")).replace(/\s+/g, " ");
@@ -40,6 +45,7 @@ test("no figure is typed into the page", async () => {
     "noise of 5 people moves a figure from 100 to 299 people by", "one from 3,000 or more by", // the names of the two facts
     "About 95% of women like you can kneel afterwards.", // made up, and crossed out
     "[E99]", // no such card, see below
+    "We tried 117 made-up sentences", "It caught 89 of them, and all 20 with a made-up figure", // tests/guard/unseen.test.mjs
     "What came true, of 100", "What we would have told them, of 100", // axes
     "is at least 10 points away", // people_10_points_apart in against_model.json
     "0 is no closer. 100 would be knowing", // what the score means
@@ -61,7 +67,7 @@ test("when the page opens only the first experiment speaks", { skip }, async (t)
   const page = await open(t);
   await untilText(page, "#together [data-aloud]", "1 of 12 desks");
   await page.waitForTimeout(1500); // longer than any pause before something is said
-  const spoken = await page.locator("[role=status], [role=alert], [aria-live]").evaluateAll((nodes) => nodes.filter((node) => node.textContent).map((node) => node.closest("section").id));
+  const spoken = await page.locator(":is(output, [role=status], [role=alert], [aria-live]):not([aria-live=off])").evaluateAll((nodes) => nodes.filter((node) => node.textContent).map((node) => node.closest("section").id));
   assert.deepEqual(spoken, ["together"]);
 });
 
@@ -144,6 +150,35 @@ test("on the size we film, every experiment and the pictures are one full screen
   }
 });
 
+test("a press before the page has its scripts counts, and one in every experiment", { skip }, async (t) => {
+  const { before, letGo } = holdBack("**/check/js/main.js");
+  const page = await openPage(t, world.site, { before, until: "commit" });
+  const buttons = ["#together [data-next]", "#blank [data-give]", "#change [data-change]", "#count [data-choose]", "#tap [data-ask]"];
+  for (const button of buttons) await page.locator(button).click({ force: true });
+  assert.equal(await page.locator(".kept").count(), buttons.length, "each of them shows that it counts");
+  letGo();
+  await untilText(page, "#together [data-aloud]", "2 of 12 desks");
+  await untilText(page, "#blank [data-give]", "Back to the public file");
+  await untilText(page, "#change [data-change]", "Put it back");
+  await untilText(page, "#count [data-aloud]", `${facts["cells-compared"].text} compared, ${facts["cells-compared"].text} equal.`, 60_000);
+  await untilText(page, "#tap [data-aloud]", "One message has left this page.");
+  assert.equal(await page.locator(".soon, .kept").count(), 0);
+});
+
+test("without one of its scripts nothing works, and every experiment says so", { skip }, async (t) => {
+  const { before, letGo } = holdBack("**/check/js/main.js");
+  const page = await openPage(t, world.site, { until: "commit", expected: /ERR_FAILED/, before: async (window) => {
+    await before(window);
+    await window.route("**/check/js/grid.js", (route) => route.abort());
+  } });
+  await page.locator("#together [data-next]").click({ force: true });
+  letGo();
+  const words = "This page could not load all of its parts. Check your connection and load the page again.";
+  await untilText(page, "#together [data-aloud]", words);
+  for (const place of ["#together [data-status]", "#blank [data-file]", "#change [data-status]", "#count [data-status]", "#tap [data-status]"]) assert.equal(await textOf(page, place), words, place);
+  assert.equal(await page.locator(".kept, .soon:enabled").count(), 0, "no button promises anything");
+});
+
 for (const [name, size] of [["a large screen", {}], ["a phone", PHONE]]) {
   test(`a link to one part leads there on ${name}, although the parts above it still grow`, { skip }, async (t) => {
     for (const id of ["blank", "change", "count", "lie", "tap", "read", "left-out"]) {
@@ -163,9 +198,47 @@ test("the links to our source code appear as soon as its address is published", 
     faults.set(epoch, (bytes) => Buffer.from(JSON.stringify({ ...JSON.parse(bytes), source })));
     return (await open(t)).locator("[data-source]").evaluateAll((all) => all.map((link) => (link.checkVisibility() ? link.href : "hidden")));
   };
-  assert.deepEqual(await linksWith(undefined), Array(6).fill("hidden"));
+  const files = ["blob/HEAD/docs/KIT-REVIEW.md", "blob/HEAD/review/attack.md", "tree/HEAD/research/recount", "blob/HEAD/review/statistician.md", "blob/HEAD/tests/kit/python.test.mjs",
+    ...["unseen-year.md", "unseen_year.py", "results/unseen_year.json"].map((file) => `commits/HEAD/research/${file}`), "tree/HEAD/research"];
+  for (const file of files) await assert.doesNotReject(stat(inRoot(...file.split("/").slice(2))), `${file} is not in our source code`);
+  assert.deepEqual(await linksWith(undefined), Array(files.length + 1).fill("hidden"));
   const source = "https://example.org/somebody/a-hundred-like-you";
-  assert.deepEqual(await linksWith(source), [`${source}/blob/HEAD/docs/KIT-REVIEW.md`, ...["unseen-year.md", "unseen_year.py", "results/unseen_year.json"].map((file) => `${source}/commits/HEAD/research/${file}`), source, `${source}/tree/HEAD/research`]);
+  assert.deepEqual((await linksWith(source)).toSorted(), [source, ...files.map((file) => `${source}/${file}`)].toSorted());
+});
+
+test("with letters twice as large nobody has to push a phone's page sideways", { skip }, async (t) => {
+  const page = await open(t, { ...PHONE, letters: 32 });
+  assert.equal(await page.evaluate(() => document.scrollingElement.scrollWidth - innerWidth), 0);
+});
+
+test("with the wide spacing that some readers need the people who are cut out can still be seen", { skip }, async (t) => {
+  const page = await open(t, { bypassCSP: true, width: 1280, height: 800 });
+  await page.addStyleTag({ content: "* { line-height: 1.5 !important; letter-spacing: .12em !important; word-spacing: .16em !important; }" }); // as WCAG 1.4.12 has it
+  assert.ok(await page.locator(".photo").first().evaluate((one) => one.offsetHeight) > 90);
+});
+
+test("whoever goes from link to link hears where each one leads", { skip }, async (t) => {
+  const page = await open(t);
+  const links = await page.locator("a").evaluateAll((all) => all.filter((one) => one.checkVisibility()).map((one) => ({ name: one.ariaLabel ?? one.textContent.trim(), href: one.href })));
+  const places = Map.groupBy(links, ({ name }) => name);
+  assert.deepEqual([...places].filter(([, same]) => new Set(same.map(({ href }) => href)).size > 1).map(([name]) => name), []);
+});
+
+test("in the colours of the system the words over the table wait until it is whole, and don't lie on the legend", { skip }, async (t) => {
+  const page = await open(t);
+  await page.emulateMedia({ forcedColors: "active" });
+  const shows = () => page.locator("#together .heads").evaluate((heads) => getComputedStyle(heads).opacity);
+  assert.equal(await shows(), "0");
+  await page.click("#together [data-more]");
+  await untilText(page, "#together [data-aloud]", "11 of 12 desks");
+  await page.click("#together [data-next]");
+  await untilText(page, "#together [data-aloud]", "The last desk is in");
+  assert.equal(await shows(), "1");
+});
+
+test("each of the two formulas has a button that says what it copies", { skip }, async (t) => {
+  const page = await open(t);
+  for (const who of ["who could not kneel before", "who could afterwards"]) assert.equal(await page.getByRole("button", { name: `Copy the formula for ${who}`, exact: true }).count(), 1);
 });
 
 test("whoever asked for less movement sees none", { skip }, async (t) => {

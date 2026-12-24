@@ -7,7 +7,7 @@
 // the page shows the numbers to call anyway, and the guide knows them too.
 
 import { LanguageFiles } from "./language-files.js";
-import { languagesOf } from "./language.js";
+import { languageOf, languagesOf } from "./language.js";
 import en from "./urgent/en.js";
 import { Reading, sentencesIn } from "./urgent/reading.js";
 import { SIGNS } from "./urgent/signs.js";
@@ -16,35 +16,78 @@ const PHRASES = new LanguageFiles(en, (lang) => import(`./urgent/${lang}.js`), (
 const ENGLISH = { lang: "en", ...en };
 const HELPLINES = [{ name: "Samaritans", call: "116 123" }, { name: "NHS 111, mental health option", call: "111" }];
 
-async function otherLanguagesFor(text) {
-  const likely = languagesOf(text); // the likeliest first, and the notice comes in the first that fits
+/** The phrases of these languages, or of all of them when none is likely. The notice comes in the first that fits. */
+async function phrasesIn(likely, first) {
   await PHRASES.learn(likely.length ? likely : undefined);
   const known = PHRASES.codes.filter((lang) => lang !== "en");
-  return (likely.length ? likely.filter((lang) => known.includes(lang)) : known).map((lang) => ({ lang, ...PHRASES.get(lang) }));
+  return (likely.length ? likely.filter((lang) => known.includes(lang)) : known)
+    .sort((one, other) => (other === first) - (one === first))
+    .map((lang) => ({ lang, ...PHRASES.get(lang) }));
 }
 
-const isInTwo = (when) => when.includes(" "); // it may take two sentences to say
+/** The words of a language for signs, for doubts and for what is past, when they are here. */
+export const signWords = (code) => PHRASES.get(code)?.words;
 
-function holds(when, reading, doubt) {
-  const isThere = { "-": (line) => !reading.mentions(line), "+": (line) => reading.mentions(line) };
-  return when.split(" ").every((line) => isThere[line[0]]?.(line.slice(1)) ?? reading.says(line, { doubt }));
+// What each sign needs, taken apart: { isInTwo, lines: [{ mark, line, besides }] }. isInTwo: it may take two sentences
+// to say. The lines with a minus go with the first line that has no mark, which is the sign itself.
+const NEEDS = new Map(SIGNS.map((sign) => [sign, sign.when.map((when) => {
+  const all = when.split(/[ ,]/).map((line) => (/^\w/.test(line) ? { mark: "", line } : { mark: line[0], line: line.slice(1) }));
+  const itself = all.find(({ mark }) => mark === ""), besides = all.filter(({ mark }) => mark === "-").map(({ line }) => line);
+  return { isInTwo: when.includes(" "), lines: all.filter(({ mark }) => mark !== "-").map((one) => (one === itself ? { ...one, besides } : one)) };
+})]));
+
+const IS_THERE = {
+  "": ({ line, besides }, reading, { doubt }) => reading.says(line, { doubt, besides }),
+  "+": ({ line }, reading) => reading.mentions(line),
+  "!": ({ line }, reading) => !reading.mentions(line),
+  "=": ({ line }, reading, { isAll }) => isAll && reading.isAll(line),
+};
+const holds = ({ lines }, reading, how) => lines.every((line) => IS_THERE[line.mark](line, reading, how));
+
+// Somebody frightened doesn't type as the phrases are written down. So each text is read in more ways than one:
+// - as it is
+// - with the short forms of a language that has them: "He is not breathing any more" as "He isn't breathing anymore"
+// - with one letter for two, in the phrases too: "stoped breathing", "non appogia". It is the commonest slip. Vowels
+//   stay as they are, because "wee" is not "we"
+const shortened = (text, short) => short.reduce((made, [long, to]) => made.replace(new RegExp(`\\b${long.replaceAll(" ", "\\s+")}\\b`, "gi"), to), text);
+const single = (text) => text.replace(/([b-df-hj-np-tv-z])\1/gi, "$1");
+
+const singled = new WeakMap(); // the phrases of a language, with one letter for two
+function singledWords(words) {
+  if (!singled.has(words)) {
+    const lines = Object.entries(words).map(([line, phrases]) => [line, line === "turn" ? phrases : single(phrases)]); // "denn" would become "den"
+    singled.set(words, Object.fromEntries(lines.flatMap(([line, phrases]) => [[line, phrases], [single(line), phrases]]))); // a phrase may name a line
+  }
+  return singled.get(words);
+}
+
+function readingsOf(sentences, { words, short = [] }, isStrict) {
+  const inShort = sentences.map((sentence) => shortened(sentence, short));
+  const ways = [[sentences, words], ...(short.length ? [[inShort, words]] : []), [inShort.map(single), singledWords(words)]];
+  return {
+    alone: ways.flatMap(([way, lines]) => way.map((sentence) => new Reading([sentence], lines, { isStrict }))),
+    pairs: ways.flatMap(([way, lines]) => way.slice(1).map((sentence, i) => new Reading([way[i], sentence], lines, { isStrict }))),
+  };
 }
 
 // The most serious sign in a text, with the language it was found in.
 function find(text, languages, signs = SIGNS) {
   const sentences = sentencesIn(text);
   for (const language of languages) {
-    const single = sentences.map((sentence) => new Reading([sentence], language.words));
-    const pairs = sentences.slice(1).map((sentence, i) => new Reading([sentences[i], sentence], language.words));
-    const sign = signs.find(({ when, doubt }) => when.some((one) => [...single, ...(isInTwo(one) ? pairs : [])].some((reading) => holds(one, reading, doubt))));
+    const strictly = readingsOf(sentences, language, true), readings = readingsOf(sentences, language, false);
+    const isAll = sentences.length === 1;
+    const sign = signs.find((one) => {
+      const { alone, pairs } = one.isStrict ? strictly : readings, how = { doubt: one.doubt, isAll };
+      return NEEDS.get(one).some((need) => alone.some((reading) => holds(need, reading, how)) || (need.isInTwo && pairs.some((reading) => holds(need, reading, how))));
+    });
     if (sign) return { sign, language };
   }
   return null;
 }
 
 function notice({ id, call, or, alone }, { names, say }) {
-  const what = alone ? [say.alone] : [say.start, say[`${call}${or ? ` or ${or}` : ""}`]];
-  return [...what, say.end].join(" ").replace("{sign}", names[id]);
+  const what = alone ? [say.alone] : [say.start, say[id] ?? say[`${call}${or ? ` or ${or}` : ""}`]]; // a sign may have words of its own
+  return [...what, say.end].join(say.between ?? " ").replace("{sign}", names[id]);
 }
 
 // The text without the sentences about wanting to die or to harm oneself.
@@ -56,7 +99,8 @@ function withoutDespair(text, languages) {
 }
 
 /**
- * Looks for a sign of something urgent. With several it takes the most serious one.
+ * Looks for a sign of something urgent. With several it takes the most serious one. `language` is the code of the
+ * one that the visitor has used so far, for a message that is too short to tell.
  *
  * Resolves to null, or to
  *   id, sign  which one, and its name in English
@@ -68,16 +112,18 @@ function withoutDespair(text, languages) {
  *   also      [{ name, call }] others to talk to in that case, for a page that gives them buttons
  *   rest      the text without what they wrote about that. No AI gets those sentences
  */
-export async function urgentSign(text) {
+export async function urgentSign(text, language = "en") {
+  const theirs = languageOf(text)?.code ?? language;
   let languages = [ENGLISH];
   let found = find(text, languages);
-  if (!found) {
-    languages = [...languages, ...await otherLanguagesFor(text)];
+  // "suicidarme" begins like the English word, and its writer still gets the notice in Spanish.
+  if (!found || theirs !== "en") {
+    languages = [...await phrasesIn(found ? [theirs] : languagesOf(text), theirs), ENGLISH];
     found = find(text, languages);
   }
   if (!found) return null;
-  const { sign, language } = found;
-  const lines = [...new Set([language, ENGLISH])].map((one) => ({ lang: one.lang, text: notice(sign, one) }));
+  const { sign, language: spoken } = found;
+  const lines = [...new Set([spoken, ENGLISH])].map((one) => ({ lang: one.lang, text: notice(sign, one) }));
   return {
     id: sign.id, sign: en.names[sign.id], call: sign.call,
     lines, say: lines.map((line) => line.text).join("\n"),

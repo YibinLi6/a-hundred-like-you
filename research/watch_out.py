@@ -2,9 +2,9 @@
 
 We went through every kind of visitor the page can meet and looked for figures that would mislead.
 What we found comes first, worst first, each with what the page does. Then what we checked and found
-to be in order. `visitors.py` does the measuring. Run age.py, than_before.py, way_of_asking.py and
-years_together.py first: the findings about age, kneeling and the way of asking are taken from their
-results.
+to be in order. `visitors.py` does the measuring. Run age.py, ranges.py, than_before.py,
+way_of_asking.py and years_together.py first: what we say about age, the range, kneeling and the way
+of asking is taken from their results.
 """
 from itertools import combinations
 
@@ -13,8 +13,8 @@ from scipy.stats import norm
 
 import misread
 from age import CLEAR_GAP
-from common import (CHOSEN_ON, LAST, MINIMUM, OneLine, catalogue, in_parallel, label, listed, points, question, questions,
-                    records, result, spelled, trait_codes, write)
+from common import (CHOSEN_ON, LAST, MINIMUM, OneLine, TESTED_ON, catalogue, in_parallel, label, listed, points, question,
+                    questions, records, result, spelled, trait_codes, write)
 from visitors import load, study
 
 JOINTS = ("knee", "hip")
@@ -123,7 +123,7 @@ def lose_it(results):
     return {
         "what": "People who can already do it may lose it.",
         "found": f"Before their {question(q)['joint']} operation, {a['people']:,} people {question(q)['can']}. Six months "
-                 f"later, {100 - a['still_could']} of 100 of them could not, or not as easily. A share on its own hides that.",
+                 f"later, {100 - a['still_could']} of 100 of them no longer could. A share on its own hides that.",
         "what_to_do": "When someone can already do it, the page says how many people like them still could, and how many "
                       "could not.",
         "still_could_of_100_who_could_before": already,
@@ -275,8 +275,8 @@ def held_up(results):
     z = np.concatenate([r["moved"] for r in results.values()])
     effects = [e for r in results.values() for e in r["direction"]]
     turned, for_sure = ([e for e in effects if e[key]] for key in ("turns", "turns_beyond_chance"))
-    ranges = [x for r in results.values() for x in r["next_year"]["as_stated"]]
-    shifted = [x for r in results.values() for x in r["next_year"]["without_the_shift"]]
+    ranges = result("ranges")
+    fell, for_chance = ranges["held_seldom_and_went_down_each_year"], ranges["held_if_so_many_points_wider"]["0"]
     wider = [x for r in results.values() for x in r["hospital_effect"]]
     blanks = [(q, t, s) for q, r in results.items() for t, s in r["skipped"].items()]
     worst = max(blanks, key=lambda x: abs(x[2]["moves_the_figure_for_everyone_by"]))
@@ -292,14 +292,16 @@ def held_up(results):
          "found": f"No. {len(turned)} of {len(effects)} effects change direction between years, and "
                   + ("none" if not for_sure else spelled(len(for_sure))) + " beyond chance."},
         {"checked": "Does the range we state hold in the year after?",
-         "found": f"Nearly. {points(np.mean([hit for hit, _ in ranges]), 0):.0f} of 100 groups fell inside in {LAST}. We would "
-                  f"expect {points(np.mean([c for *_, c in ranges]), 0):.0f} and not 95, because the new year has chance of its "
-                  f"own. Most of the rest is the small drop of nearly all figures in {LAST}. Once that is taken out, "
-                  f"{points(np.mean([hit for *_, hit in shifted]), 0):.0f} of 100 fall inside."},
+         "found": f"Nearly always. In {LAST} it held for {ranges['held']['tried']} of 100 people. One for chance alone held for "
+                  f"only {for_chance['tried']}, because figures also move a little from year to year. So ours is "
+                  f"{ranges['points_wider']:g} points wider on each side, which we chose on {TESTED_ON}. By then we had all seen "
+                  f"{LAST}, so nobody can call this a test on a year that was unknown. It held least often for "
+                  + listed(label(q, f"{found['held']} of 100") for q, found in fell.items())
+                  + ". These figures went down each year, and the page says so there."},
         {"checked": "Are people at one hospital so alike that the range is too narrow?",
-         "found": f"A little, in large groups. With {LARGE:,} people or more the range should be about {np.median(large):.1f} "
-                  f"times as wide. It is then still only a point or two either way. In smaller groups it is about right "
-                  f"({np.median(small):.2f} times)."},
+         "found": f"Not the one we show. One for chance alone would be, in large groups: with {LARGE:,} people or more it should "
+                  f"be about {np.median(large):.1f} times as wide. Ours is wider than that. In smaller groups it would be about "
+                  f"right ({np.median(small):.2f} times)."},
         {"checked": "Why 100 people, and not 50 or 200?",
          "found": f"It hardly matters. The average skill on {LAST} is {size[50]}, {size[100]} and {size[200]}."},
         {"checked": "Do people who skipped a question distort the wider groups?",

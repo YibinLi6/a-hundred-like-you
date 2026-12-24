@@ -3,24 +3,22 @@
 import { cp, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { chromium } from "playwright-core";
 import { build } from "../../../tools/build.mjs";
 import { inRoot, readJson } from "../../../tools/files.mjs";
 import { sitesOf, withFreeAi } from "../../../tools/origins.mjs";
 import { REGIONS } from "../../../tools/regions.mjs";
 import { addressOf, serveSite } from "../../../tools/serve.mjs";
 import { serveRelay } from "../../../worker/dev.mjs";
+import { openChrome } from "../../chrome.mjs";
 import { NEEDS_DATA } from "../../needs.mjs";
 import { startModel } from "../../page/helpers/model.mjs";
+import { folderOf, originsFrom } from "../../sites.mjs";
 
-/** Why there are no hospital desks here, or false. The evidence desk and the recovery desk need no records. */
-export { NEEDS_DATA };
+/** NEEDS_DATA says why there are no hospital desks here, or is false. The evidence desk and the recovery desk need no records. */
+export { folderOf, NEEDS_DATA };
 
 /** For what has to be ready before the tests. That takes seconds, but minutes on a computer that is busy with other things. */
 export const PATIENCE = { timeout: 1_200_000 };
-
-/** The name of the folder that the site of a region is built into. */
-export const folderOf = (region) => `desks-${region}`;
 
 /** Pages that are only read are built here, without our relay. It is kept, so that the next run writes only what changed. */
 const OUT = inRoot("dist", "partner-pages-test");
@@ -28,11 +26,6 @@ const OUT = inRoot("dist", "partner-pages-test");
 export const SOURCE = "https://example.com/someone/our-code";
 /** The addresses in those pages. Nobody opens them. */
 export const NOWHERE = originsFrom((name) => `https://${name}.example`);
-
-function originsFrom(address) {
-  const [main, evidence, recovery] = ["main", "evidence", "recovery"].map(address);
-  return { main, evidence, recovery, desks: Object.fromEntries(REGIONS.map(({ id }) => [id, address(folderOf(id))])) };
-}
 
 async function buildInto(out, origins) {
   const { problems } = await build({ origins, out }), wrong = problems.filter((problem) => !(NEEDS_DATA && problem.startsWith("the desks:")));
@@ -88,7 +81,7 @@ export async function readSources() {
 }
 
 /** The installed Chrome, without a window. */
-export const openBrowser = () => chromium.launch({ channel: "chrome", headless: true });
+export const openBrowser = openChrome;
 
 /**
  * Reads pages without opening them. `read(document, text, texts)` runs in the browser for each one,

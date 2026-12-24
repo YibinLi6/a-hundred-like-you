@@ -2,6 +2,7 @@
 // question, and one tiny square for each number. The knee is its left half, the hip its right half.
 
 import { el, fill } from "../../ui/dom.js";
+import { watch } from "./frames.js";
 import { Grid } from "./grid.js";
 import { Tag } from "./tag.js";
 
@@ -38,12 +39,12 @@ export class Cloth {
     const blocks = el("div");
     node.append(this.#canvas, this.#names, blocks);
     this.#grid = new Grid(blocks, new Tag(node));
-    new ResizeObserver(() => this.#fit()).observe(node);
+    watch(node, () => this.#fit());
   }
 
   /** What the colours mean, from the lightest to the darkest. */
   static legend() {
-    const from = SHADES.toReversed();
+    const from = [...SHADES].reverse();
     return from.map(([people, colour], i) => {
       const next = from[i + 1]?.[0];
       const words = next === undefined ? `${people} or more` : next - people === 1 ? `${people}` : `${people} to ${next - 1}`;
@@ -59,6 +60,7 @@ export class Cloth {
 
   /** Once everything is counted: what can be said about each block, and rings around what differs. */
   finish() {
+    if (!this.#at) return; // the browser has drawn nothing yet. When it does, #fit says it all
     this.#grid.tell(null, this.#explain);
     this.#rings();
   }
@@ -73,7 +75,7 @@ export class Cloth {
     const height = Math.floor(clientHeight * dpr);
     const half = Math.floor((width - left - middle) / 2);
     const line = Math.floor(height / this.#regions.length); // from one band to the next
-    const joints = Object.values(Object.groupBy(this.#questions, ({ joint }) => joint));
+    const joints = [...new Set(this.#questions.map(({ joint }) => joint))].map((joint) => this.#questions.filter((question) => question.joint === joint));
     const square = largest(joints.map((own) => own.map(({ size }) => size)), half, line - above - GAP.bands * dpr, GAP.strips * dpr);
     const blocks = joints.flatMap((own, i) => spread(own.map(({ size }) => size), square, left + i * (half + middle), half));
     this.#at = { square, blocks, line, above, dpr };

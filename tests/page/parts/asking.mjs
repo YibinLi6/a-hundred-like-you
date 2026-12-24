@@ -2,8 +2,9 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
-import { boxes, openPage, scene, textOf, titleOf } from "../helpers/window.mjs";
+import { boxes, caption, openPage, scene, textOf, titleOf, wayOn, withoutAi } from "../helpers/window.mjs";
 import { visitWith } from "../helpers/visits.mjs";
+import { remember } from "./languages.mjs";
 import { answered } from "./walk.mjs";
 
 const LIST = { place: { scene: "heard" } };
@@ -12,21 +13,27 @@ const GOALS = [
   { quote: "kneel in my garden again", question: "knee-kneel" }, { quote: "sleep through the night", question: "knee-night" },
   { quote: "climb the stairs to my flat", question: "knee-stairs" }, { quote: "do my own shopping", question: "knee-shop" },
 ];
+const PHONE = { hasTouch: true, isMobile: true };
+/** Three goals and the joint, so that the guide has something to say about them and nothing to ask. */
+const THREE = {
+  en: "I'm getting a new knee. I want to kneel in my garden again, sleep through the night and climb the stairs.",
+  es: "Me van a poner una rodilla nueva. Quiero volver a arrodillarme en mi jardín, dormir toda la noche y subir las escaleras.",
+  zh: "我要换膝关节。我想重新在花园里跪下，想一觉睡到天亮，还想能上楼梯。",
+};
 /** A visit in which nothing has been answered yet. */
 function fresh(goals, state = "heard") {
   const kept = visitWith(goals, { state });
   kept.visit.taps = [];
   return kept;
 }
-const next = (page) => page.locator("#heard .foot .btn").first();
 const inWindow = ({ top, bottom }, height) => top >= 0 && bottom <= height + 1;
 
 export function asking(world) {
   test("the button on the list says how many questions come, and so many come", async (t) => {
     for (const [goals, count] of [[["knee-urine"], 1], [["knee-kneel"], 3], [["knee-kneel", "knee-night"], 4], [["hip-socks", "hip-stairs", "hip-pain"], 6]]) {
       const page = await openPage(t, world.sites, { kept: fresh(goals), ...LIST });
-      assert.equal(await next(page).innerText(), `Next: ${count} short ${count === 1 ? "question" : "questions"}`);
-      await next(page).click();
+      assert.equal(await wayOn(page).innerText(), `Next: ${count} short ${count === 1 ? "question" : "questions"}`);
+      await wayOn(page).click();
       for (let i = 1; i <= count; i += 1) {
         await page.waitForFunction((nth) => document.querySelector("#about .nth").textContent === nth, `${i} of ${count}`);
         await page.locator("#about .ballot button").first().click();
@@ -40,16 +47,16 @@ export function asking(world) {
   test("what needs no question says why, and what nobody was asked about leads to the page for the appointment", async (t) => {
     for (const [goals, reason] of [[["knee-wound"], "this number was"], [["knee-wound", "knee-bleeding"], "these numbers were"]]) {
       const page = await openPage(t, world.sites, { kept: fresh(goals), ...LIST });
-      assert.equal(await next(page).innerText(), "Next: how it went");
+      assert.equal(await wayOn(page).innerText(), "Next: how it went");
       assert.match(await textOf(page, "#heard .foot"), new RegExp(`No questions this time\\. Whatever people said before the operation, ${reason} much the same\\.$`));
-      await next(page).click();
+      await wayOn(page).click();
       await answered(page);
     }
     const kept = fresh([{ quote: "ride my motorbike", closest: [] }]);
     kept.visit.joint = "knee";
     const page = await openPage(t, world.sites, { kept, ...LIST });
-    assert.equal(await next(page).innerText(), "Make a page for my appointment");
-    await next(page).click();
+    assert.equal(await wayOn(page).innerText(), "Make a page for my appointment");
+    await wayOn(page).click();
     await scene(page, "sheet");
   });
 
@@ -77,14 +84,77 @@ export function asking(world) {
 
   test("on a phone two goals and what comes next are in sight, and a longer list goes on below", async (t) => {
     for (let n = 1; n <= GOALS.length; n += 1) {
-      const page = await openPage(t, world.sites, { width: 390, height: 844, hasTouch: true, isMobile: true, kept: fresh(GOALS.slice(0, n)), ...LIST });
-      const [bar] = await boxes(page, "#guide"), bands = await boxes(page, "#heard .band"), [button] = await boxes(page, "#heard .foot .btn");
+      const page = await openPage(t, world.sites, { width: 390, height: 844, ...PHONE, kept: fresh(GOALS.slice(0, n)), ...LIST });
+      const [bar] = await boxes(page, "#guide"), bands = await boxes(page, "#heard .band");
       assert.ok(bands.slice(0, 2).every((box) => inWindow(box, bar.top)), `${n} goals`);
-      if (n < 3) assert.ok(inWindow(button, bar.top), `${n} goals: ${button.bottom}`);
-      else assert.ok(bands[2].top < bar.top - 100 && bands.at(-1).bottom > bar.top, `${n} goals: the third is cut where everybody can see it`);
-      await page.locator("#heard .foot .btn").last().scrollIntoViewIfNeeded();
-      assert.deepEqual(await page.locator("#heard .foot .btn").allInnerTexts(), [`Next: ${[3, 4, 6, 8][n - 1]} short questions`, "Something else"]);
+      if (n > 2) assert.ok(bands[2].top < bar.top - 60 && bands.at(-1).bottom > bar.top, `${n} goals: the third is cut where everybody can see it`);
+      assert.equal(await wayOn(page).innerText(), `Next: ${[3, 4, 6, 8][n - 1]} short questions`);
+      await page.locator("#heard .foot").scrollIntoViewIfNeeded();
+      assert.deepEqual(await page.locator("#heard .foot .btn").allInnerTexts(), ["Something else"]);
     }
+  });
+
+  // The guide has just said what it heard, and the list is longer than the window. The bar at its foot is all
+  // that stays in sight, so it has the button. But nobody goes on before they have seen what was heard. So the
+  // bar takes a third of the window at most, and the first two goals stand above it, at least in the visitor's
+  // own words. Without an AI the message has turned the page, and the line about the translation is there, too.
+  for (const [code, words] of Object.entries(THREE)) for (const hasAi of [true, false]) {
+    test(`${code}: on a phone the first two goals and what comes next are in sight from the first moment, with${hasAi ? "" : "out"} an AI`, async (t) => {
+      const page = await openPage(t, world.sites, { width: 390, height: 844, ...PHONE, before: hasAi ? (page) => remember(page, code) : withoutAi });
+      if (hasAi) await page.waitForFunction((code) => document.documentElement.lang === code, code);
+      await page.locator("#say").fill(words);
+      await page.keyboard.press("Enter");
+      await scene(page, "heard");
+      assert.ok((await caption(page)).length > 15);
+      await page.waitForFunction((code) => document.documentElement.lang === code, code);
+      assert.equal(await page.locator("#turned").isVisible(), !hasAi && code !== "en");
+      assert.equal(await page.locator("#heard .band").count(), 3);
+      for (const [width, height] of [[390, 844], [390, 664], [360, 640], [320, 568]]) {
+        await page.setViewportSize({ width, height });
+        await page.evaluate(() => scrollTo(0, 0));
+        await page.waitForTimeout(150);
+        const [bar] = await boxes(page, "#guide"), [button] = await boxes(page, "#guide .guide-step .btn"), goals = await boxes(page, "#heard .band h2");
+        const at = `${width}x${height}: ${JSON.stringify({ bar, button, goals })}`;
+        assert.ok(await page.locator("#guide .caption").isVisible(), at);
+        assert.ok(button.top >= bar.top && button.bottom <= height && button.height >= 56, at);
+        assert.ok(bar.height <= height / 3 + 4, `${at}: the bar takes more than a third`);
+        assert.ok(goals.slice(0, 2).every(({ top, bottom }) => top > 0 && bottom <= bar.top), `${at}: a goal is not in sight`);
+        await wayOn(page).click({ trial: true }); // nothing lies over it
+      }
+      await wayOn(page).click();
+      await scene(page, "about");
+      assert.equal(await page.locator("#guide .guide-step").isVisible(), false);
+    });
+  }
+
+  test("with keys alone what comes next follows right after the list, in the bar as well as in the page", async (t) => {
+    for (const [width, height] of [[320, 568], [1440, 900]]) { // the first is a computer whose window is enlarged four times
+      const page = await openPage(t, world.sites, { width, height, kept: fresh(GOALS), ...LIST });
+      await page.getByRole("button", { name: "Not this" }).last().focus();
+      const names = [];
+      while (!names.at(-1)?.startsWith("Next") && names.length < 5) {
+        await page.keyboard.press("Tab");
+        names.push(await page.evaluate(() => document.activeElement.innerText));
+      }
+      assert.deepEqual(names, width > 1000 ? ["Next: 8 short questions"] : ["Something else", "Next: 8 short questions"]);
+      await page.keyboard.press("Enter");
+      await scene(page, "about");
+    }
+  });
+
+  test("the way on goes to where it is in sight when the window changes, and keeps the focus", async (t) => {
+    const page = await openPage(t, world.sites, { width: 390, height: 664, kept: fresh(GOALS), ...LIST });
+    await wayOn(page).focus();
+    for (const [width, height, place] of [[1440, 900, "foot"], [390, 664, "guide-step"], [844, 390, "foot"], [390, 844, "guide-step"]]) {
+      await page.setViewportSize({ width, height });
+      await page.waitForFunction((place) => document.activeElement.matches(`.${place} > .btn`), place);
+      const [button] = await boxes(page, ":focus");
+      assert.ok(inWindow(button, height), `${width}x${height}: ${JSON.stringify(button)}`);
+    }
+    for (let left = GOALS.length; left > 0; left -= 1) await page.getByRole("button", { name: "Not this" }).first().click();
+    assert.equal(await wayOn(page).filter({ hasText: "Next" }).count(), 0, "there is nothing to go on with");
+    await page.getByRole("button", { name: "Put it back" }).first().click();
+    assert.equal(await page.locator("#guide .guide-step .btn").innerText(), "Next: 3 short questions");
   });
 
   test("whoever goes through the list by keyboard always sees where they are", async (t) => {
@@ -103,7 +173,7 @@ export function asking(world) {
 
   test("the first question says why these are asked, and one tap says more", async (t) => {
     const page = await openPage(t, world.sites, { kept: fresh(["knee-kneel"]), ...LIST });
-    await next(page).click();
+    await wayOn(page).click();
     await scene(page, "about");
     assert.equal(await textOf(page, "#about .promise"), `We ask only what changes the number most. Why these? ${STAYS}`);
     const why = page.getByRole("button", { name: "Why these?" }), more = page.locator("#because");
@@ -128,7 +198,7 @@ export function asking(world) {
       kept.visit.taps = [];
       const page = await openPage(t, world.sites, { width, height, kept, ...LIST, before: (page) => page.addInitScript((size) => document.addEventListener("DOMContentLoaded", () => { document.documentElement.style.fontSize = `${size}%`; }), size) });
       const name = `${width} x ${height}, letters at ${size}%`;
-      const covered = () => page.evaluate(() => [...document.querySelectorAll("main > section:not([hidden]) button")].filter((button) => {
+      const covered = () => page.evaluate(() => [...document.querySelectorAll("main > section:not([hidden]) button, #guide .guide-step button")].filter((button) => {
         if (!button.checkVisibility()) return false;
         button.scrollIntoView({ block: "center" });
         const { left, top, width, height } = button.getBoundingClientRect();
@@ -143,7 +213,7 @@ export function asking(world) {
         }).map((other) => `${one.textContent} / ${other.textContent}`));
       });
       assert.deepEqual(await covered(), [], name);
-      await page.evaluate(() => document.querySelector("#heard .foot .btn").click());
+      await wayOn(page).evaluate((button) => button.click());
       await scene(page, "about");
       assert.match(await titleOf(page), /^Can you kneel/);
       assert.deepEqual(await covered(), [], name);

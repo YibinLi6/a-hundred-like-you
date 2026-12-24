@@ -1,6 +1,6 @@
 // Names of hospitals as people say them, and finding one in what they wrote.
 
-import { fold } from "../agents/quotes.js";
+import { fold } from "./quotes.js";
 
 const TRUST = / NHS (?:Foundation )?Trust$/;
 // What is left has to be a name of its own. "Hull" could be any hospital there.
@@ -24,7 +24,7 @@ const COMMON = new Set(`hospital hospitals infirmary nhs trust foundation health
 // Names that are also words, so they count only with a capital.
 const WORDS_TOO = new Set("bath reading bury barking wells hunt queen princess countess kings duchy priory regency phoenix imperial slough".split(" "));
 // What stands before a place, in the languages other-languages.js knows. "My hospital is Epsom."
-const BEFORE = new Set("at in near from to of about is was called en a de au an bei di da presso em no na w we z la din es est ist jest este".split(" "));
+const BEFORE = new Set("at in near from to of about is was called or than en a de au an bei di da presso em no na w we z la din es est ist jest este ou oder als que niz czy sau decat".split(" "));
 const ARTICLE = new Set(["the", "el", "le", "das", "il", "o"]);
 const AFTER = new Set(["hospital", "hospitals", "clinic", "trust", "da", "de", "ta", "te", "dan", "den"]); // the last ones are Turkish endings
 // Many hospitals are named after the same people.
@@ -61,6 +61,9 @@ export function placeIn(text, names) {
   const rank = ({ run }) => (run.every(({ plain: word }) => SHARED.has(word)) ? 0 : run.length);
   return placesIn(text, names).reduce((best, place) => (best && rank(best) > rank(place) ? best : place), null)?.text ?? null;
 }
+
+/** How many places or hospitals a text names: two in "Is Epsom better than Leeds?" */
+export const countPlaces = (text, names) => new Set(placesIn(text, names).map(({ run }) => together(run))).size;
 
 /**
  * The codes of the hospitals that a text can mean. One of them alone is the one they named.

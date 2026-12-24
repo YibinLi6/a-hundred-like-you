@@ -3,4 +3,5 @@
 import { CardDesk } from "../agents/card-desk.js";
 import { about, search } from "./search.js";
 
-export const openDesk = () => CardDesk.open({ base: new URL("../", import.meta.url).href, search, about });
+/** hasFreeAi: whether our free AI is on here. */
+export const openDesk = ({ hasFreeAi } = {}) => CardDesk.open({ base: new URL("../", import.meta.url).href, search, about, hasFreeAi });

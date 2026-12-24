@@ -22,17 +22,27 @@
   {
     "number": "49,151 people",
     "source": "The most a region's total can hold in one cell (MOST_IN_TOTAL in kit/lib/hide.js)",
-    "in": ["kit/README.md"]
+    "in": ["kit/README.md", "kit/PROTOCOL.md"]
   },
   {
     "number": "32,767 people",
     "source": "The most one desk can hold in one cell (MOST_IN_CELL in kit/lib/tally.js)",
+    "in": ["kit/README.md", "kit/PROTOCOL.md"]
+  },
+  {
+    "number": "35 people and 3 of 100",
+    "source": "An example worked out from the rounding in kit/lib/own.js: 33 to 37 people, and 2.5 to 3.5 of 100 of them, is one person. tests/kit/attack.test.mjs checks it",
+    "in": ["kit/README.md"]
+  },
+  {
+    "number": "105 people",
+    "source": "What a clinic of the made-up example holds back. tests/kit/attack.test.mjs publishes it and compares",
     "in": ["kit/README.md"]
   },
   {
     "number": "20,000 cells",
     "source": "The largest table the kit makes (MOST_CELLS in kit/lib/catalogue.js)",
-    "in": ["kit/README.md"]
+    "in": ["kit/README.md", "kit/PROTOCOL.md"]
   },
   {
     "number": "76 of 100",
@@ -65,9 +75,19 @@
     "in": ["kit/README.md"]
   },
   {
+    "number": "56 of 100",
+    "source": "What the made-up example with three US hospitals gives. tests/kit/examples.test.mjs runs it and compares",
+    "in": ["kit/README.md"]
+  },
+  {
+    "number": "92 and 165 people",
+    "source": "What the made-up example with three US hospitals gives. tests/kit/examples.test.mjs runs it and compares",
+    "in": ["kit/README.md"]
+  },
+  {
     "number": "122 people",
     "source": "Hassaballa and others, a study of kneeling after a new knee: see card E03 in sites/evidence/SOURCES.md",
-    "in": ["shared/catalogue/catalogue.json", "docs/ASK-US.md"]
+    "in": ["shared/catalogue/catalogue.json", "docs/ASK-US.md", "sites/main/js/page/languages/"]
   },
   {
     "number": "50 and 200 people",
@@ -82,7 +102,7 @@
   {
     "number": "3 desks",
     "source": "The fewest desks a region can have (FEWEST_DESKS in kit/lib/region.js), and as many as in the made-up example",
-    "in": ["kit/README.md"]
+    "in": ["kit/README.md", "kit/PROTOCOL.md"]
   },
   {
     "number": "5 people",
@@ -147,7 +167,12 @@
   {
     "number": "1,000 people",
     "source": "A size we chose: where the group of the largest hospitals begins in tools/facts.mjs (SIZES)",
-    "in": ["sites/main/index.html"]
+    "in": ["sites/main/index.html", "sites/main/js/page/languages/"]
+  },
+  {
+    "number": "188,755 people",
+    "source": "Office for National Statistics, Census 2021, England: people aged 65 or over whose main language is not English and who speak it not well or not at all (research/results/languages.json)",
+    "in": ["docs/LANGUAGES.md"]
   },
   {
     "number": "32 of 100",
@@ -163,5 +188,20 @@
     "number": "16,774 people",
     "source": "How many people that answer was counted from. tests/ask-us/other-teams.test.mjs asks again and compares",
     "in": ["docs/checks/other-teams.md"]
+  },
+  {
+    "number": "72 of 100",
+    "source": "The example in the protocol. tests/kit/python.test.mjs works it out and compares",
+    "in": ["kit/PROTOCOL.md"]
+  },
+  {
+    "number": "6 cells, 13 and 18 people",
+    "source": "The example in the protocol. tests/kit/python.test.mjs works it out and compares",
+    "in": ["kit/PROTOCOL.md"]
+  },
+  {
+    "number": "2 and 30 cells",
+    "source": "Three of four random numbers are 49,151 or less. All of 2 are so 56 times in 100, and all of 30 less than once in 5,000 times (.75 to the power of 2, and of 30)",
+    "in": ["kit/PROTOCOL.md"]
   }
 ]

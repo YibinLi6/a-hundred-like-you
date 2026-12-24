@@ -38,11 +38,12 @@ for (const question of QUESTIONS) {
   });
 }
 
-test("every reply names its limits, its source and a link without a word about the person", when, async () => {
-  for (const { say, uncounted } of QUESTIONS) {
+test("every figure names its limits and its source, and every reply has a link without a word about the person", when, async () => {
+  const link = "\\[A Hundred Like You\\]\\(http://main\\.test/(?:#(?:hip|knee)-[a-z]+)?\\)";
+  for (const { say, uncounted, closest } of QUESTIONS) {
     const text = await ask(say);
-    if (!uncounted) assert.match(text, /This is what happened to others after a first operation, not a forecast and not advice\./);
-    assert.match(text, new RegExp(`Source: \\[A Hundred Like You\\]\\(http://main\\.test/(?:#(?:hip|knee)-[a-z]+)?\\), counted from NHS England patient questionnaires for operations ${PERIOD}\\.$`), say);
+    if (!uncounted && !closest) assert.match(text, /This is what happened to others after a first operation, not a forecast and not advice\./);
+    assert.match(text, new RegExp(uncounted ? `See ${link}\\.$` : `Source: ${link}, counted from NHS England patient questionnaires for operations ${PERIOD}\\.$`), say);
   }
 });
 
@@ -61,10 +62,12 @@ test("a figure never stands without what became of the others, in the reply and 
   for (const question of count.catalogue.questions) {
     await count.table(question.id);
     const askFor = (about) => count.answer(question.id, about);
-    const said = sayRead({ read: [{ question, answer: askFor({}), facts: {}, unclear: [], ask: askFor }], link: SITE });
+    const read = [{ question, answer: askFor({}), facts: {}, unclear: [], ask: askFor }];
+    const [said, short] = [false, true].map((isShort) => sayRead({ read, link: SITE, isShort }));
     const [headline, ...others] = [`About six months after a new ${question.joint}, {n} of 100 people ${question.can}.`, ...question.others.map(({ text }) => text)].map((text) => text.replace("{n}", "(\\d+|Fewer than 1 of 100)"));
-    for (const text of [inFull(said), inShort(said)]) {
-      const [, ...numbers] = new RegExp(`^${[headline, ...others].join(" ")} (?:That was counted|Not known here|This is what)`, "i").exec(text) ?? [];
+    const inTwoSentences = [headline, `${others.map((text) => text.replace(/\.$/, "")).join(", and ")}.`].join(" ");
+    for (const [text, form] of [[inFull(said), [headline, ...others].join(" ")], [inShort(said), [headline, ...others].join(" ")], [inFull(short), inTwoSentences], [inShort(short), inTwoSentences]]) {
+      const [, ...numbers] = new RegExp(`^${form} (?:That was counted|Not known here|This is what|Source: |A Hundred Like You: |The true figure is)`, "i").exec(text) ?? [];
       const sum = numbers.reduce((all, number) => all + (Number(number) || 0), 0);
       assert.equal(sum, 100, `${question.id}: ${text}`);
     }
@@ -169,6 +172,24 @@ test("without a goal it says how it went overall", when, async () => {
   const text = await ask("Doreen has a bad hip. How do people get on?");
   assert.match(text, /^About six months after a new hip, \d+ of 100 people said their hip problems were much better than before\./);
   assert.match(text, /Not known here: what they want to do again/);
+});
+
+test("a request without a goal that is known hears first that the figure is about how it went overall", when, async () => {
+  const first = /^This is how it went for others overall\. No figure was found here for anything else in the request\. About six months after a new (?:knee|hip), \d+ of 100 people said/;
+  for (const request of ["Should I have the operation?", "How long is the waiting list for a new hip?", "What does a hip replacement cost?", "How do people get on the list for a new knee?",
+    "New knee. Question: should she have it? Now: not said. Person: a woman. Disability: not said.", "How did others get on with a new hip? Should she have one?", "How does it go for people after a new knee, and what does it cost?"]) {
+    const said = await answer(request);
+    assert.match(inFull(said), first, request);
+    assert.match(inShort(said), first, request); // it stands in front, so no cut can take it away
+    assert.ok(inFull(said).length < 1300, `${request}: ${inFull(said).length} characters`);
+  }
+});
+
+test("whoever asks how it went overall, or names a goal, gets the figure at once", when, async () => {
+  for (const request of ["How do people get on after a new hip?", "New knee. Question: how did it go for others? Now: not said. Person: a woman. Disability: yes.", "Will a new knee help my mum?", "What are her chances with a new hip?",
+    "She can't kneel. Should she have a new knee?", "Should he have a new hip? How many can climb the stairs?", "How many can play golf after a new knee?"]) {
+    assert.match(await ask(request), /^About six months after a new (?:knee|hip), \d+ of 100/, request);
+  }
 });
 
 test("things nobody counted get no figure", when, async () => {

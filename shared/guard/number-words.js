@@ -4,6 +4,7 @@
 // (sixteen in French) and "mie" (a thousand in Romanian, "my" in Italian).
 const LINES = `
   1 one uno una un une ein eine einer einem um uma een één jeden jedna jednym jednego unu bir один एक ਇੱਕ ایک واحد
+  1.5 anderthalb półtora półtorej
   2 two dos deux zwei due dois duas twee dwa dwie dwóch doi două два двое iki दो ਦੋ دو اثنان اثنين
   3 three tres trois drei tre três drie trzy trzech trei три üç तीन ਤਿੰਨ تین ثلاثة
   4 four cuatro quatre vier quattro quatro cztery czterech patru четыре dört चार
@@ -57,9 +58,13 @@ const ITALIAN = ["uno", "due", "tre", "quattro", "cinque", "sei", "sette", "otto
 ["venti", "trenta", "quaranta", "cinquanta", "sessanta", "settanta", "ottanta", "novanta"].forEach((tens, t) => ITALIAN.forEach((word, i) => NUMBER_WORDS.set(`${/^[uo]/.test(word) ? tens.slice(0, -1) : tens}${word}`, 21 + 10 * t + i)));
 GERMAN.forEach((word, i) => NUMBER_WORDS.set(`${word}hundert`, 100 * (i + 1)));
 ITALIAN.slice(1).forEach((word, i) => NUMBER_WORDS.set(`${word}cento`, 100 * (i + 2)));
+GERMAN.forEach((word, i) => NUMBER_WORDS.set(`${word}einhalb`, i + 1.5)); // "zweieinhalb Jahre"
 
-// Mostly they say something else: "a flight of stairs" ("un tramo de escaleras"), "you are" ("Sie
-// seien"), "new". They are numbers in front of a hundred, after a comma or next to a whole.
+// Turkish puts an ending on the part of a group: "on kişiden dokuzu" is nine of ten people, "yüzde
+// doksanının" of 90 per cent. They have a list of their own, because alone "ikisi" is "both".
+const TURKISH = { biri: 1, ikisi: 2, üçü: 3, dördü: 4, beşi: 5, altısı: 6, yedisi: 7, sekizi: 8, dokuzu: 9, yirmisi: 20, otuzu: 30, kırkı: 40, ellisi: 50, altmışı: 60, yetmişi: 70, sekseni: 80, doksanı: 90 };
+export const TURKISH_PARTS = new Map(Object.entries(TURKISH).flatMap(([word, value]) => [[word, value], [`${word}n${word.at(-1)}n`, value]]));
+
 // "In the sixth week": ordinals, for times only.
 const ORDINAL_LINES = `
   2 second segund[oa] deuxième zweiten? second[oa] drugi\\p{L}* doua ikinci
@@ -78,6 +83,8 @@ export const ORDINALS = ORDINAL_LINES.trim().split("\n").map((line) => {
   return { value: Number(value), written: words.join("|") };
 });
 
+// Mostly they say something else: "a flight of stairs" ("un tramo de escaleras"), "you are" ("sei" in
+// Italian), "new" ("neuf"). They are numbers in front of a hundred, after a comma or next to a whole.
 export const ALSO_ARTICLES = ["un", "una", "une", "um", "uma", "ein", "eine", "einer", "einem", "een", "bir", "sei", "neuf"];
 
 // "On" is ten in Turkish and all sorts of things in English, so it needs more Turkish next to it.

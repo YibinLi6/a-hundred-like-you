@@ -4,9 +4,10 @@
 //   node tests/live/run.mjs --url http://127.0.0.1:8300/v1 --model qwen3.5-4b
 //
 //   --runs 5            how often each visit is played
-//   --set first         "first" (ten first messages), "page" (questions about the page itself),
+//   --set first         "first" (first messages), "page" (questions about the page itself),
 //                       "screen" (what people say about a figure on the screen), "whole" (whole
 //                       visits) or "all"
+//   --visits file.mjs   plays the first list of visits that this file exports, instead of a set
 //   --only text         only visits whose name contains the text
 //   --parallel 2        visits played at the same time
 //   --out file.json     writes every detail there
@@ -15,11 +16,16 @@
 //   --real-cards        uses the desks' own cards instead of the sample cards
 //   --free              plays them on our free allowance: no key, and every call goes through
 //                       the relay in worker/, which this starts. At the end it runs out
+//   --without-ai        plays them with no model at all. That shows what the page makes of the words it
+//                       knows, and so what a model adds
 //
 // The model must run on this computer: no key is sent, and nothing leaves it.
 
 import { writeFile } from "node:fs/promises";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
+import { spentIn } from "../../shared/agents/spent.js";
 import { openBrowser, openSites } from "../agents/helpers/sites.mjs";
 import { openAllowance } from "./allowance.mjs";
 import { judge } from "./judge.mjs";
@@ -31,19 +37,23 @@ const { values: options } = parseArgs({
     model: { type: "string", default: "qwen3.5-4b" },
     runs: { type: "string", default: "5" },
     set: { type: "string", default: "all" },
+    visits: { type: "string" },
     only: { type: "string", default: "" },
     parallel: { type: "string", default: "2" },
     out: { type: "string" },
     page: { type: "string" },
     "real-cards": { type: "boolean", default: false },
     free: { type: "boolean", default: false },
+    "without-ai": { type: "boolean", default: false },
   },
 });
+const model = options["without-ai"] ? "no AI, only the words the page knows" : options.model;
 
 const HOSPITAL = "RTD"; // a desk that has enough people for every question
 const RELAY_PORT = 8284;
 const SETS = { first: FIRST_MESSAGES, page: ABOUT_THE_PAGE, screen: ON_SCREEN, whole: WHOLE_VISITS };
-const visits = (SETS[options.set] ?? Object.values(SETS).flat()).filter((visit) => visit.name.includes(options.only));
+const own = options.visits && Object.values(await import(pathToFileURL(path.resolve(options.visits)).href)).find(Array.isArray);
+const visits = (own || SETS[options.set] || Object.values(SETS).flat()).filter((visit) => visit.name.includes(options.only));
 
 /** Everything the judge needs to know about the visit. */
 const state = () => {
@@ -72,14 +82,15 @@ async function play(browser, address, visit) {
   try {
     await page.goto(address);
     await page.waitForFunction(() => document.body.dataset.ready === "yes", null, { timeout: 30_000 });
-    await page.evaluate(async ({ url, model, hospital, free }) => {
-      if (!free) await window.dev.agents.keys.save({ provider: "local", address: url, model });
+    await page.evaluate(async ({ url, model, hospital, free, withoutAi }) => {
+      if (!free && !withoutAi) await window.dev.agents.keys.save({ provider: "local", address: url, model });
+      if (withoutAi && window.dev.agents.mode !== "none") throw new Error("This page has an AI.");
       if (free && window.dev.agents.mode !== "free") throw new Error("This page has no free allowance.");
       window.dev.agents.askVisitor = async ({ kind }) => {
         if (kind === "hospital") window.dev.visit.setHospital(hospital);
         return "allow";
       };
-    }, { url: options.url, model: options.model, hospital: visit.hospital ?? HOSPITAL, free: options.free });
+    }, { url: options.url, model: options.model, hospital: visit.hospital ?? HOSPITAL, free: options.free, withoutAi: options["without-ai"] });
 
     for (const step of visit.steps) {
       if (step.keep) {
@@ -95,16 +106,17 @@ async function play(browser, address, visit) {
       }
       const before = await page.evaluate(state);
       const started = Date.now();
-      const { turn, log, cost } = await page.evaluate(async (say) => {
+      const { turn, log } = await page.evaluate(async (say) => {
         const { agents } = window.dev;
         const known = agents.log.length;
         const turn = await agents.send(say);
-        return { turn, cost: turn.cost, log: agents.log.slice(known) };
+        return { turn, log: agents.log.slice(known) };
       }, step.say);
       const seconds = (Date.now() - started) / 1000;
       const after = await page.evaluate(state);
+      const { tokensIn, tokensOut, measured } = spentIn(log);
       const { ok, problems, facts } = judge({ step, before, after, turn, log });
-      steps.push({ say: step.say, ok, problems, seconds, tokensIn: cost.tokensIn, tokensOut: cost.tokensOut, measured: cost.measured, ...facts, goals: after.goals.map(({ quote, question, closest, by }) => ({ quote, question, closest, by })), log: log.map(({ agent, kind, reply, failed, ms, what }) => ({ agent: agent || kind, reply, failed, ms, ...(kind === "partner" ? { what } : {}) })) });
+      steps.push({ say: step.say, ok, problems, seconds, tokensIn, tokensOut, measured, ...facts, goals: after.goals.map(({ quote, question, closest, by }) => ({ quote, question, closest, by })), log: log.map(({ agent, kind, reply, failed, ms, what }) => ({ agent: agent || kind, reply, failed, ms, ...(kind === "partner" ? { what } : {}) })) });
     }
   } catch (error) {
     faults.push(error.message);
@@ -198,10 +210,10 @@ try {
     console.log(`${bad.length || faults.length ? "no " : "yes"}  ${visit}${bad.length ? `: ${bad.join("; ")}` : ""}${faults.length ? ` [${faults.join("; ")}]` : ""}`);
   });
   const steps = results.flatMap((result) => result.steps);
-  console.log(`\n${options.model}\n${table(results)}`);
+  console.log(`\n${model}\n${table(results)}`);
   console.log(`\n${count(steps, (step) => step.ok)} of ${steps.length} steps went right. ${steps.reduce((sum, step) => sum + step.struck.length, 0)} invented figures were struck.`);
   if (allowance) console.log("\nThe allowance is used up:", await runOut(browser, address, allowance));
-  if (options.out) await writeFile(options.out, `${JSON.stringify({ model: options.model, when: new Date().toISOString(), runs: Number(options.runs), results }, null, 1)}\n`);
+  if (options.out) await writeFile(options.out, `${JSON.stringify({ model, when: new Date().toISOString(), runs: Number(options.runs), results }, null, 1)}\n`);
 } catch (error) {
   console.error(error);
   code = 1;

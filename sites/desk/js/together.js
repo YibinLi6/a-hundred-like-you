@@ -4,9 +4,7 @@
 
 import { sayDid } from "../count/ask.js";
 import { describeGroup } from "../count/groups.js";
-
-const BRIDGE = "bridge/action-bridge.html";
-const PATIENCE = 40_000; // ms. A region that does not answer is given up long before that
+import { askBridge } from "../agents/bridge.js";
 
 const isShare = (value) => Number.isInteger(value) && value >= 0 && value <= 100;
 
@@ -20,22 +18,8 @@ const isShare = (value) => Number.isInteger(value) && value >= 0 && value <= 100
  * :param traits: those of the catalogue
  */
 export async function askAll({ address, ask, traits, signal }) {
-  const { ActionBridgeClient } = await import("../runtime/action-transport.js");
-  const client = new ActionBridgeClient(new URL(BRIDGE, address).href, "A Hundred Like You");
-  const enough = AbortSignal.any([signal, AbortSignal.timeout(PATIENCE)]), stop = () => client.dispose();
-  enough.addEventListener("abort", stop, { once: true });
-  try {
-    enough.throwIfAborted();
-    await client.connect();
-    const reply = await client.request("execute", { name: "count_people_like", args: { request: ask.text }, requestId: crypto.randomUUID(), slyData: {} });
-    return { ...checked(reply?.counted, ask, traits), report: String(reply.report) };
-  } catch (error) {
-    signal.throwIfAborted(); // the visitor stopped it
-    throw error;
-  } finally {
-    enough.removeEventListener("abort", stop);
-    client.dispose();
-  }
+  const reply = await askBridge({ address, label: "A Hundred Like You", action: "count_people_like", args: { request: ask.text }, signal });
+  return { ...checked(reply?.counted, ask, traits), report: String(reply.report) };
 }
 
 /** The numbers, if they are about what was asked and add up. The page words them itself. */
@@ -70,7 +54,7 @@ export function sayTogether({ question, group, of100, others, people, range, eve
       `They counted it because this desk asked, for about six months after a new ${question.joint}`].map((one) => `${one}.`).join(" "),
     whom: capital(whom(group)),
     others: rest.map((one) => `${capital(one)}.`),
-    counted: `${counted} counted this together from ${people.toLocaleString("en-GB")} people, because this one asked. With many more people the figure would most likely land between ${range[0]} and ${range[1]}.`,
+    counted: `${counted} counted this together from ${people.toLocaleString("en-GB")} people, because this one asked. Counted in another year, the figure would most likely be between ${range[0]} and ${range[1]}.`,
     everyone: `Of everyone who had a new ${question.joint}, it was ${some(everyone)} of 100.`,
     wider: isWider ? "Even in all of England too few people were like that in everything, so this is a wider group." : "",
     missing: missing ? `${missing === 1 ? "One region" : `${missing} regions`} did not answer.` : "",

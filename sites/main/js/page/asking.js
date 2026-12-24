@@ -1,10 +1,11 @@
 // What the page says about who gets to read what: when the guide offers to ask another website, on the
 // card before something goes to one, and in the panel "Who was asked".
 
-import { inWords } from "../../count/sentences.js";
+import { inWords, placeName } from "../../count/sentences.js";
 import { el } from "../../ui/dom.js";
-import { capital, list, t } from "../../ui/translate.js";
-import { DESKS, SAY } from "./wording.js";
+import { askingFor } from "../../ui/guide.js";
+import { capital, list, ours, t, together } from "../../ui/translate.js";
+import { DESKS, SAY, short } from "./wording.js";
 
 /** Whose website it is, by its kind (see Partners.siteOf). An address alone tells nobody that. */
 export const WHOSE = {
@@ -14,11 +15,12 @@ export const WHOSE = {
   partner: t`somebody else's website. We don't run it and haven't checked it.`,
 };
 
-/** The one who is asked, for the card: their name, whose website it is, and its address. */
-export const askedOne = ({ name, short = name, kind, host }) => [short, WHOSE[kind], host];
+/** A website in the middle of a sentence. The one of a hospital has its `place`. */
+const inSentence = ({ kind, name, place }) => DESKS[kind] ?? (place ? t`the desk for ${placeName(place)}` : name);
+export const nameOf = (site) => (site.kind === "partner" ? site.name : capital(inSentence(site)));
 
-const inSentence = ({ kind, name, short = name }) => DESKS[kind] ?? short.replace(/^The /, "the ");
-const nameOf = ({ kind, name, short = name }) => (DESKS[kind] ? capital(DESKS[kind]) : short);
+/** The one who is asked, for the card: their name, whose website it is, and its address. */
+export const askedOne = (site) => [nameOf(site), WHOSE[site.kind], site.host];
 /** The websites that these offers go to, each of them once. */
 const sitesOf = (offers) => [...new Map(offers.map(({ site }) => [site.host, site])).values()];
 
@@ -31,21 +33,37 @@ function reminder(quote) {
 }
 
 /**
- * What the guide says when it offers to send these requests: { say, to(site) }. `say` holds its sentences,
- * and to(site) the name of a site and whose website it is.
+ * What the guide says when it offers to send these requests: { say, whose, about, brief, to(site) }. `say` holds its
+ * sentences, and `whose` is the one of them that tells whose websites they are. Where there is only room for two short
+ * lines, `about` is what they are about, in the visitor's words or as the name of a goal, and `brief` the question.
+ * to(site) has the name of a site and whose website it is.
  */
 export function offerOf(offers) {
   const quotes = [...new Set(offers.map(({ quote }) => quote).filter(Boolean))].map((quote) => t`“${reminder(quote)}”`);
-  const sites = sitesOf(offers), [first] = sites;
-  const whom = sites.length === 1 ? inSentence(first) : sites.some(({ kind }) => kind === "partner") ? t`two other websites` : t`two of our own websites`;
-  return { say: [quotes.length && t`You wrote ${list(quotes)}.`, t`Shall I ask ${whom}?`].filter(Boolean), to: (site) => [nameOf(site), WHOSE[site.kind]] };
+  const sites = sitesOf(offers), isOne = sites.length === 1, areOurs = sites.every(({ kind }) => kind !== "partner");
+  const whose = areOurs && (isOne ? t`It is a website of its own, and ours too.` : t`They are ours too.`);
+  return {
+    say: [quotes.length && t`You wrote ${list(quotes)}.`, t`Shall I ask ${isOne ? inSentence(sites[0]) : t`two other websites`}?`, whose].filter(Boolean),
+    whose,
+    about: quotes[0] ?? capital(short(offers[0].goal)),
+    brief: t`Shall I ask about it?`,
+    to: (site) => [nameOf(site), WHOSE[site.kind]],
+  };
 }
 
 /** What stands there while they are asked. */
 export const whileAsking = (offers) => t`Asking ${list(sitesOf(offers).map(inSentence))}`;
+/** And while the guide asks one of them on its own. The request is in the visitor's words, and stays as it is. */
+export const asking = (site, request) => askingFor(inSentence(site), request);
+
+/** The list keeps the names in English, and in full: "The desk for answers from people operated on at ...". */
+function fullName(name) {
+  const [, hospital] = /^The desk for answers from people operated on at (.+)$/.exec(name) ?? [];
+  return hospital ? t`The desk for answers from people operated on at ${placeName(hospital)}` : ours(name);
+}
 
 export const ASKED = {
-  sites: { whose: ({ whose }) => WHOSE[whose] },
+  sites: { name: ({ site }) => fullName(site), whose: ({ whose }) => WHOSE[whose] },
   ai: { reads: SAY.promise },
 };
 
@@ -56,8 +74,8 @@ export function aboutDesks(regions, all) {
     ? files === 1 ? t`For each question, your browser fetched one file, one for each region that answered.` : t`For each question, your browser fetched ${some} files, one for each region that answered.`
     : files === 1 ? t`For each question, your browser fetched one file, one for each region.` : t`For each question, your browser fetched ${some} files, one for each region.`;
   return [
-    el("p", { class: "t-label" }, fetched, " ", t`Each is the sum of its desks' hidden tables.`),
+    el("p", { class: "t-label" }, together(fetched, t`Each holds the hidden tables of all its desks, and your browser added them up.`)),
     el("p", {}, t`You can add up all ${all} yourself on ${el("a", { href: "check/" }, t`Check our work`)}.`),
-    el("p", {}, t`We built all ${all} desks ourselves, from public records. No hospital runs one yet, and ${el("a", { href: "kit/" }, t`any can`)}.`),
+    el("p", {}, t`We built all ${all} desks ourselves, from public records. No hospital runs one yet. ${el("a", { href: "kit/" }, t`Any hospital can try it`)}.`),
   ];
 }

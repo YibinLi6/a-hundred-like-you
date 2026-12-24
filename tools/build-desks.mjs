@@ -20,6 +20,7 @@ import { catalogueHash, parseCatalogue } from "../kit/lib/catalogue.js";
 import { checkRegion } from "../kit/lib/check.js";
 import { inParallel } from "../kit/lib/parallel.js";
 import { listNumber, rosterHash } from "../kit/lib/region.js";
+import { roomInTotal } from "../kit/lib/tally.js";
 import { alone, exists, folderHash, inRoot, isStarted, readJson, sha256, writeJson } from "./files.mjs";
 import { readRecords, sources } from "./records.mjs";
 import { REGIONS } from "./regions.mjs";
@@ -111,7 +112,10 @@ export async function buildRegion({ region, edition, desks, catalogueFile, kit, 
   await rm(site, { recursive: true, force: true });
   // The hospitals would compare this number among themselves. Here there is only one of us.
   const list = await listNumber(await readJson(roster));
-  const failures = await inParallel(desks, AT_ONCE, (desk) => publish(desk, { roster, list, site, catalogueFile }).then(() => null, (error) => error));
+  // Nor does a desk know how many people the others have. Here all of them can be counted.
+  const people = desks.flatMap(({ answers }) => answers).reduce((sum, { text }) => sum + text.trim().split("\n").length - 1, 0);
+  const hasRoom = people <= roomInTotal(await readJson(roster));
+  const failures = await inParallel(desks, AT_ONCE, (desk) => publish(desk, { roster, list, site, catalogueFile, hasRoom }).then(() => null, (error) => error));
   const failure = failures.find(Boolean);
   if (failure) {
     if (isNew) throw failure;
@@ -139,12 +143,12 @@ async function makeKeys({ code, name, home }) {
   await runKit(["keys", "--code", code, "--name", name, "--out", home], { writes: [home] });
 }
 
-async function publish({ code, home, answers }, { roster, list, site, catalogueFile }) {
+async function publish({ code, home, answers }, { roster, list, site, catalogueFile, hasRoom }) {
   const folder = path.join(site, code.toLowerCase());
   await mkdir(folder, { recursive: true });
-  // Every desk gives its own figures, because these records are public.
+  // Every desk gives its own figures, all of them, because these records are public.
   await runKit(["publish", "--private", privateFileOf({ home }), "--roster", roster, "--catalogue", catalogueFile, "--site", site,
-    "--list", list, "--own-figures", "--statement", STATEMENT, ...answers.flatMap(({ joint, name }) => ["--answers", `${joint}=${path.join(home, name)}`])],
+    "--list", list, "--own-figures", "--records-are-public", ...(hasRoom ? ["--accept-large"] : []), "--statement", STATEMENT, ...answers.flatMap(({ joint, name }) => ["--answers", `${joint}=${path.join(home, name)}`])],
   { reads: [roster, catalogueFile], writes: [home, folder] });
 }
 

@@ -4,26 +4,34 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { gate } from "../helpers/model.mjs";
+import { offer, openSlips } from "../helpers/offers.mjs";
 import { questions, visitWith } from "../helpers/visits.mjs";
-import { caption, openPage, scene, titleOf } from "../helpers/window.mjs";
+import { caption, openPage, ready, scene, textOf, titleOf, write } from "../helpers/window.mjs";
 import { answered } from "./walk.mjs";
 
+const PHONE = { isMobile: true, hasTouch: true, width: 390, height: 844 };
+/** Two taps in the same place, `gap` milliseconds apart. A slow finger needs 700, and by then something else can stand there. */
+export async function tapTwice(page, target, gap = 700) {
+  await page.waitForTimeout(1100); // to read what is there now
+  await target.scrollIntoViewIfNeeded();
+  const { x, y, width, height } = await target.boundingBox();
+  const tap = () => page.touchscreen.tap(x + Math.min(width / 2, 60), y + height / 2);
+  const first = tap(); // the page may take its time with it. The finger doesn't wait for that
+  await page.waitForTimeout(gap);
+  await Promise.all([first, tap()]);
+}
 /** Twice in the same place, whatever stands there by the second time. */
 const HANDS = {
   "a mouse": { options: {}, twice: (page, target) => target.dblclick({ delay: 60 }) },
-  "a finger": {
-    options: { isMobile: true, hasTouch: true, width: 390, height: 844 },
-    async twice(page, target) {
-      await page.waitForTimeout(500); // to read what is there now
-      await target.scrollIntoViewIfNeeded();
-      const { x, y, width, height } = await target.boundingBox();
-      for (const wait of [150, 0]) {
-        await page.touchscreen.tap(x + width / 2, y + height / 2);
-        await page.waitForTimeout(wait);
-      }
-    },
-  },
+  "a finger": { options: PHONE, twice: (page, target) => tapTwice(page, target, 150) },
 };
+
+/** A visit in which the short questions are still to come. */
+function withoutTaps(goals) {
+  const kept = visitWith(goals);
+  kept.visit.taps = [];
+  return kept;
+}
 
 export function twice(world) {
   for (const [hand, { options, twice }] of Object.entries(HANDS)) {
@@ -50,6 +58,88 @@ export function twice(world) {
     });
   }
 
+  test("a slow second tap on an answer or on Skip this one leaves the next question open", async (t) => {
+    const page = await openPage(t, world.sites, { ...PHONE, kept: withoutTaps(["knee-kneel", "knee-night"]), place: { scene: "about" } });
+    await scene(page, "about");
+    const at = () => textOf(page, "#about .nth");
+    assert.equal(await at(), "1 of 4");
+    await tapTwice(page, page.locator("#about .ballot button").first());
+    await page.waitForTimeout(500);
+    assert.equal(await at(), "2 of 4");
+    await tapTwice(page, page.getByRole("button", { name: "Skip this one" }));
+    await page.waitForTimeout(500);
+    assert.equal(await at(), "3 of 4");
+    await tapTwice(page, page.getByRole("button", { name: "Back", exact: true }));
+    await page.waitForTimeout(500);
+    assert.equal(await at(), "2 of 4");
+  });
+
+  test("a slow second tap on Something else picks no goal", async (t) => {
+    const page = await openPage(t, world.sites, { ...PHONE, kept: visitWith([{ quote: "sleep through the night", question: "knee-night" }]), place: { scene: "heard" } });
+    await tapTwice(page, page.getByRole("button", { name: "Something else", exact: true }));
+    await scene(page, "pictures");
+    await page.waitForTimeout(300);
+    assert.deepEqual(await page.locator('.tile[aria-pressed="true"]').evaluateAll((all) => all.map((one) => one.dataset.id)), ["knee-night"]);
+  });
+
+  test("a slow second tap on what the guide offers sends nothing that nobody has read, and stops nothing", async (t) => {
+    const desk = gate(), asked = "What should somebody who lives alone get ready before a new hip?";
+    world.sites.model.when(asked, desk.step);
+    t.after(desk.open);
+    const page = await openPage(t, world.sites, { ...PHONE, kept: visitWith(["hip-stairs"], { told: [["alone", "I live alone"]] }), place: { scene: "answer", question: "hip-stairs" } });
+    await offer(page).waitFor();
+    const isGoing = () => page.locator("#guide .doing").isVisible();
+    if (!await page.locator(".slips").isVisible()) {
+      await tapTwice(page, offer(page).locator(".what"));
+      await page.waitForTimeout(500);
+      assert.equal(await isGoing(), false, "it went out unread");
+    }
+    await openSlips(page);
+    await tapTwice(page, offer(page).locator(".yes"));
+    await page.waitForTimeout(500);
+    assert.equal(await isGoing(), true, "it was stopped");
+    desk.open();
+    await scene(page, "found");
+    assert.equal(await page.locator("#found .sign h2").first().innerText(), "The recovery desk");
+  });
+
+  test("a slow second tap on Start again clears nothing, and neither does Enter pressed twice", async (t) => {
+    const page = await openPage(t, world.sites, { ...PHONE, kept: visitWith(["knee-kneel"]), place: { scene: "sheet" } });
+    await scene(page, "sheet");
+    const again = page.getByRole("button", { name: "Start again" }), still = async () => {
+      await page.waitForTimeout(800);
+      await scene(page, "sheet");
+      assert.match(await textOf(page, "#sheet .paper"), /kneel/i);
+    };
+    await tapTwice(page, again);
+    await still();
+    await page.getByRole("button", { name: "Keep it" }).click();
+    await again.focus();
+    for (let i = 0; i < 2; i++) await page.keyboard.press("Enter");
+    await still();
+    assert.equal(await page.evaluate(() => document.activeElement.textContent), "This clears everything you said and tapped, and your sheet.");
+    // Whoever does want to clear it finds the first screen from its beginning, not where the sheet stood.
+    await page.getByRole("button", { name: "Clear it" }).click();
+    await scene(page, "arrive");
+    await ready(page);
+    assert.equal(await page.evaluate(() => scrollY), 0);
+  });
+
+  test("a quick hand that taps in one place after the other loses no tap", async (t) => {
+    const page = await openPage(t, world.sites, { ...PHONE, kept: withoutTaps(["knee-kneel", "knee-night"]), place: { scene: "about" } });
+    await scene(page, "about");
+    const chosen = [];
+    for (const [i, place] of [0, 1, 0, 1].entries()) {
+      const button = page.locator("#about .ballot button").nth(place), { x, y, height } = await button.boundingBox();
+      chosen.push(await button.innerText());
+      await page.touchscreen.tap(x + 60, y + height / 2);
+      if (i < 3) await page.waitForFunction((next) => document.querySelector("#about .nth").textContent.startsWith(next), `${i + 2} `);
+    }
+    await answered(page);
+    const kept = await page.evaluate(() => JSON.parse(sessionStorage.getItem("hundred-visit")).visit.taps);
+    assert.equal(kept.length, 4, `tapped ${chosen.join(", ")}: ${JSON.stringify(kept)}`);
+  });
+
   test("words that go to the guide twice get their answer", async (t) => {
     const page = await openPage(t, world.sites, { kept: visitWith(["knee-kneel"]), place: { scene: "answer", question: "knee-kneel" } });
     await answered(page);
@@ -62,7 +152,7 @@ export function twice(world) {
       const words = `Is kneeling hard for others too? (${way})`, said = "Kneeling is hard for many people.";
       const { open, step } = gate({ text: said });
       world.sites.model.when(words, step);
-      await page.locator("#guide-box").fill(words);
+      await write(page, words);
       await send();
       open();
       assert.match(await caption(page), new RegExp(`^${said}`), way);

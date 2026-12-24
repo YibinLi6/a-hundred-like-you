@@ -8,7 +8,14 @@ import { build } from "../tools/build.mjs";
 import { REGIONS } from "../tools/regions.mjs";
 import { addressOf, serveSite } from "../tools/serve.mjs";
 
-const folderOf = (region) => `desks-${region}`;
+/** The name of the folder that the site of a region is built into. */
+export const folderOf = (region) => `desks-${region}`;
+
+/** Our twelve web addresses as the build takes them. `address` is asked for each of them, with the name of its folder. */
+export function originsFrom(address) {
+  const [main, evidence, recovery] = ["main", "evidence", "recovery"].map((name) => address(name));
+  return { main, evidence, recovery, desks: Object.fromEntries(REGIONS.map(({ id }) => [id, address(folderOf(id))])) };
+}
 
 /**
  * Builds and serves them.
@@ -39,7 +46,7 @@ export async function openSites({ before = async () => ({}), after = async () =>
   try {
     // They are served before there is anything to serve, because their addresses belong into the pages.
     for (const name of ["main", "evidence", "recovery", ...REGIONS.map(({ id }) => folderOf(id))]) await start(name);
-    const origins = { main: at.main, evidence: at.evidence, recovery: at.recovery, desks: Object.fromEntries(REGIONS.map(({ id }) => [id, at[folderOf(id)]])) };
+    const origins = originsFrom((name) => at[name]);
     const { problems } = await build({ origins: { ...origins, ...await before(origins) }, out });
     if (problems.length > 0) throw new Error(`The sites could not be built.\n${problems.join("\n")}`);
     await after(out, origins);

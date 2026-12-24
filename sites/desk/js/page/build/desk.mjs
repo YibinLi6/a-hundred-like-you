@@ -60,20 +60,20 @@ export function deskPage({ desk, region, catalogue, facts, all, main, source }) 
   };
 }
 
-/** What stands at the end about the figures: those of this hospital, or only England's. The three that matter most are in sight. */
+/** What stands at the end about the figures: those of this hospital, or only England's. The two that matter most are in sight. */
 function limits({ desk, all, speaks, compared, facts, main, source }) {
   const say = (text) => html`<li>${bound(text)}</li>`;
   return html`<ul>
       ${say("It is what happened to other people, not a forecast for you.")}
-      ${say("Only people who answered both times are counted. Those who did badly may have answered less, or more. We can't tell.")}
-      <li>The records hold only some of the operations. <a href="${main}/check/#unseen">What we know about the others</a></li>
+      <li>Only people who answered both times are counted. <a href="${main}/check/#unseen">Nobody knows how it went for the others.</a></li>
     </ul>
     <details class="fold">
       <summary><span class="t-label">More about these figures</span></summary>
       <ul>
         ${say(`NHS England counted ${grouped(desk.operated)} new hips and knees at this hospital in these years. The records hold ${grouped(desk.people)} of them. For the others, a form is missing or could not be matched, or it was not the first operation on that joint. Across England, the records hold ${facts["counted-share"].text} first operations.`)}
+        ${say(`Of people who needed help with the form, fewer could do these things than of others who started out alike. If that were so for everybody who is missing, a typical figure for all of England would be lower by ${facts["points-if-worse"].text} of 100.`)}
         ${say("Only operations paid for by the NHS are in the records.")}
-        ${say("It is about six months after the operation. Many people go on improving after that.")}
+        ${say("It is about six months after the operation. The records say nothing about later.")}
         ${speaks && say("Hospitals can also differ in how the forms were filled in, and in things about people that the forms don't ask.")}
         ${speaks && say("The number of people is rounded to the nearest five. A figure from fewer than 30 people is not shown.")}
         ${compared && say(`${WHAT_THE_RANGE_IS} We say that chance hardly explains a difference only where it would put no more than 2 of 1,000 hospitals so far out. Statisticians take such a wide limit when they look at many hospitals together, because chance puts some outside a narrow one.`)}

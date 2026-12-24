@@ -2,13 +2,17 @@
 
 import assert from "node:assert/strict";
 import { after, before } from "node:test";
-import { chromium } from "playwright-core";
+import { openChrome } from "../../chrome.mjs";
+import { tellLoops } from "../../loops.mjs";
 import { NEEDS_DATA } from "../../needs.mjs";
 import { openSite } from "./site.mjs";
 
-export const browser = NEEDS_DATA ? null : await chromium.launch({ channel: "chrome" }).catch(() => null);
+export const browser = NEEDS_DATA ? null : await openChrome().catch(() => null);
 /** Why the tests of the page can't run here, or false. */
 export const skip = NEEDS_DATA || (browser ? false : "needs Google Chrome");
+
+/** So often a test looks whether something has come, in milliseconds. By the clock, because a test may stop the page's frames. */
+const LOOK = 30;
 
 /** Of every window: { site, wrong }, the sites it is on and the errors its test did not expect. */
 const windows = new WeakMap();
@@ -37,8 +41,9 @@ export function sites() {
  * :param letters: how large the letters are that somebody has set in the browser, 16 if nobody has
  * :param expected: the errors in the console that belong to the test
  * :param before: called with the window before the page opens
+ * :param until: how far the page has to be. "commit": it has only begun to come
  */
-export async function openPage(t, site, { hash = "", width = 1440, height = 900, still = true, letters = 16, expected = /$^/, before: prepare = async () => {}, ...options } = {}) {
+export async function openPage(t, site, { hash = "", width = 1440, height = 900, still = true, letters = 16, expected = /$^/, before: prepare = async () => {}, until = "load", ...options } = {}) {
   const context = await browser.newContext({ viewport: { width, height }, reducedMotion: still ? "reduce" : "no-preference", ...options });
   const page = await context.newPage();
   const wrong = [];
@@ -55,8 +60,9 @@ export async function openPage(t, site, { hash = "", width = 1440, height = 900,
     assert.deepEqual(wrong, []);
   });
   if (letters !== 16) await (await context.newCDPSession(page)).send("Page.setFontSizes", { fontSizes: { standard: letters, fixed: letters } });
+  await tellLoops(page);
   await prepare(page);
-  await page.goto(`${site.url}/check/${hash}`);
+  await page.goto(`${site.url}/check/${hash}`, { waitUntil: until });
   return page;
 }
 
@@ -69,7 +75,7 @@ export async function untilText(page, selector, words, timeout = 20_000) {
   const wait = page.waitForFunction(
     ([selector, source, flags]) => new RegExp(source, flags).test(document.querySelector(selector)?.textContent.replace(/\s+/g, " ")),
     [selector, source, flags],
-    { timeout },
+    { timeout, polling: LOOK },
   );
   await wait.catch(async (error) => {
     const found = await page.evaluate((selector) => document.querySelector(selector)?.textContent, selector).catch(() => "");
@@ -92,4 +98,34 @@ async function evidenceDesk(page) {
 }
 
 /** Waits until nothing moves. Even with less movement there are very short transitions, one after another down the tree. */
-export const settled = (page) => page.waitForFunction(() => document.getAnimations().every(({ playState }) => playState !== "running"));
+export const settled = (page) => page.waitForFunction(() => document.getAnimations().every(({ playState }) => playState !== "running"), null, { polling: LOOK });
+
+/** Holds a file back, so that a test can do something before it is there. `before` is meant for openPage. */
+export function holdBack(file) {
+  let letGo;
+  const until = new Promise((resolve) => { letGo = resolve; });
+  return { letGo, before: (window) => window.route(file, async (route) => { await until; await route.continue(); }) };
+}
+
+/**
+ * Lets a test stop the drawing, as a browser does in a tab that nobody looks at: `pause()` and `goOn()` in the
+ * page. It is meant for openPage's `before`.
+ */
+export const canPause = (window) => window.addInitScript(() => {
+  const [draw, cancel] = [globalThis.requestAnimationFrame.bind(globalThis), globalThis.cancelAnimationFrame.bind(globalThis)];
+  const waiting = new Map();
+  let paused = false;
+  let last = 0;
+  globalThis.requestAnimationFrame = (work) => {
+    if (!paused) return draw(work);
+    waiting.set((last -= 1), work);
+    return last;
+  };
+  globalThis.cancelAnimationFrame = (frame) => { if (!waiting.delete(frame)) cancel(frame); };
+  globalThis.pause = () => { paused = true; };
+  globalThis.goOn = () => {
+    paused = false;
+    for (const work of waiting.values()) draw(work);
+    waiting.clear();
+  };
+});

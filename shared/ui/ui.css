@@ -34,6 +34,12 @@
 @font-face { font-family: "Atkinson room"; font-weight: 400; src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("Arimo"); size-adjust: 98.53%; ascent-override: 96.42%; descent-override: 29.43%; line-gap-override: 0%; }
 @font-face { font-family: "Atkinson room"; font-weight: 700; src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("Arimo Bold"); size-adjust: 99.71%; ascent-override: 95.27%; descent-override: 29.08%; line-gap-override: 0%; }
 
+/* Our fonts have dots and brackets for Latin letters. Between Chinese signs they come from the Chinese font,
+   and so do commas and full stops. The quotation marks stay ours: as wide as a sign, they would push every
+   line in that they begin, because the Chinese font of Windows has no narrow ones. */
+@font-face { font-family: "Han marks"; font-weight: 100 500; src: local("Microsoft YaHei"), local("PingFangSC-Regular"), local("Noto Sans SC"), local("Noto Sans CJK SC"); unicode-range: U+2026, U+3001-3011, U+FF01-FF1F; }
+@font-face { font-family: "Han marks"; font-weight: 501 900; src: local("Microsoft YaHei Bold"), local("PingFangSC-Semibold"), local("Noto Sans SC Bold"), local("Noto Sans CJK SC Bold"); unicode-range: U+2026, U+3001-3011, U+FF01-FF1F; }
+
 /* === Tokens ==================================================================================== */
 
 :root {
@@ -72,6 +78,11 @@
   --line: 3px;
   --touch: 3.5rem;
 }
+:root:lang(zh) {
+  --others: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", "Source Han Sans SC", sans-serif;
+  --display: "Han marks", Jost, var(--others);
+  --text: "Han marks", Atkinson, var(--others);
+}
 /* A phone on which somebody has made the letters much larger. They grow as long as the longest word of a
    line still fits into it, and the margins give them room. */
 @media (max-width: 19rem) {
@@ -93,11 +104,19 @@
 /* === Elements =================================================================================== */
 
 *, ::before, ::after { box-sizing: border-box; }
-html { font-size: clamp(100%, min(1.1111vw, 1.7778svh), 200%); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-bottom: calc(var(--bar, 0px) + 1rem); }
+html { quotes: "\201C" "\201D"; font-size: clamp(100%, min(1.1111vw, 1.7778svh), 200%); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-bottom: calc(var(--bar, 0px) + 1rem); }
 body { margin: 0; background: var(--ground); color: var(--ink); font: var(--t-body)/1.45 var(--text); overflow-wrap: break-word; }
 h1, h2, h3, h4, p, ul, ol, dl, dt, dd, figure, blockquote, fieldset, legend { margin: 0; padding: 0; border: 0; }
 ul, ol { list-style: none; }
 h1, h2, h3, h4 { font-family: var(--display); font-weight: 640; line-height: 1.02; letter-spacing: -.02em; text-wrap: balance; }
+/* Chinese signs are as high as a line, so their lines stand further apart. A bracket that begins a line doesn't
+   push it in, where the font has a narrow one. */
+:root:lang(zh) { text-spacing-trim: trim-start; }
+:root:lang(zh) .btn { word-break: keep-all; overflow-wrap: anywhere; } /* a line may end behind a colon, but not in the middle of a word */
+:root:lang(zh) :is(h1, h2, h3, h4, .t-poster, .t-title, .t-say, .t-head, .t-sub, .t-label, .btn, .switch button) { line-height: 1.2; }
+/* What is English on a Chinese page has English marks, such as the sheet for the surgeon. */
+:where(:root:lang(zh) [lang|="en"]) { --display: Jost, var(--others); --text: Atkinson, var(--others); font-family: var(--text); }
+:where(:root:lang(zh) :is(h1, h2, h3, h4, .t-poster, .t-title, .t-say, .t-head, .t-sub, .t-label, .btn, .switch button) [lang|="en"]) { font-family: var(--display); }
 p, li, dd { text-wrap: pretty; }
 b, strong { font-weight: 700; }
 button, input, textarea, select { font: inherit; color: inherit; letter-spacing: inherit; border-radius: 0; margin: 0; }
@@ -159,6 +178,7 @@ svg, canvas, img { display: block; }
 .top > :first-child { margin-inline-end: auto; }
 .top a, .top button { display: inline-block; padding: 1rem 0; font: inherit; text-decoration: none; }
 .top button { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .28em; }
+.top :is(a, button)::before { content: ""; display: block; width: 48px; } /* some names are short in Chinese. A min-width would let the long ones be torn */
 @media (hover: hover) { .top a:hover, .top button:hover { text-decoration: underline; text-decoration-thickness: 4px; text-underline-offset: .28em; } }
 
 /* On a phone, where three of them do not fit, each stands in two short lines. */
@@ -167,7 +187,7 @@ svg, canvas, img { display: block; }
   .top { gap: 0 1rem; padding-top: .5rem; line-height: 1.15; }
   .top a, .top button { min-height: var(--touch); margin-block: -.3rem; padding-block: 1.05rem; }
   .top button { text-underline-offset: .18em; }
-  .top:where(:has(> :not([hidden]) ~ :not([hidden]) ~ :not([hidden]))) > * { flex: 0 1 auto; max-width: 5.4em; }
+  .top:where(:has(> :not([hidden]) ~ :not([hidden]) ~ :not([hidden]))) > * { flex: 0 1 auto; max-width: 5.8em; }
   .top button span { display: block; } /* "256 desks," above "2 websites" */
 }
 /* A low window has no height to give away. */
@@ -175,13 +195,18 @@ svg, canvas, img { display: block; }
   :root { --head: 4.3125rem; }
   .top { padding-top: .5rem; }
 }
+/* What stands in front of our name goes when there are three of them. A screen reader still says it. */
+@media (max-width: 30rem) {
+  .top:has(> :not([hidden]) ~ :not([hidden]) ~ :not([hidden])) > a:first-child > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
 @media (max-width: 24rem) { .top { gap: 0 .5rem; } }
 @media (max-width: 23.4rem) { .top { font-size: 1.125rem; } }
 /* The name has the room that the others leave, and "AI guide: on" is short enough for one line. */
 @media (min-width: 21.01rem) and (max-width: 40rem) {
   .top:where(:has(> :not([hidden]) ~ :not([hidden]) ~ :not([hidden]))) > * { flex-shrink: 0; }
-  .top:where(:has(> :not([hidden]) ~ :not([hidden]) ~ :not([hidden]))) > :first-child { flex-shrink: 1; max-width: none; text-wrap: balance; }
-  .top > button[data-on] { max-width: none; }
+  .top:where(:has(> :not([hidden]) ~ :not([hidden]) ~ :not([hidden]))) > :first-child { flex-shrink: 1; max-width: none; }
+  .top > :first-child { text-wrap: balance; }
+  .top > button[data-on] { flex-shrink: 0; max-width: none; }
 }
 
 /* A statement over the whole width, above everything else. */
@@ -248,14 +273,14 @@ svg, canvas, img { display: block; }
 .guide:not(.busy) > .caption[hidden] ~ form:not(:focus-within, :has(textarea:not(:placeholder-shown))):has(~ .guide-asks:not([hidden])) { display: none; }
 
 /* Its buttons reach out of their lines, into the bar's own margins and the space above the message box. */
-.caption { --reach: .875rem; position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .25rem 3rem; align-items: start; max-height: 50svh; margin: 0 calc(-1 * var(--reach)) calc(-1 * var(--space)); padding: 1.125rem var(--reach) var(--space); overflow-y: auto; }
+.caption { --reach: min(.875rem, var(--side)); position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .25rem 3rem; align-items: start; max-height: 50svh; margin: 0 calc(-1 * var(--reach)) calc(-1 * var(--space)); padding: 1.125rem var(--reach) var(--space); overflow-y: auto; }
 .caption { --caption-lines: 2; }
 .caption.in-full { max-height: max(50svh, 100svh - 11rem); }
 .caption > :first-child { display: contents; }
 .caption :is(.sub, .doing, .why) { grid-column: 1; }
 .caption-ways { grid-area: 1 / 2; }
 .caption .more-ways { grid-column: 1 / -1; }
-.caption:has(+ form[hidden]) { margin-bottom: 0; }
+.caption:has(~ form[hidden]) { margin-bottom: 0; }
 .caption .sub, .caption .doing { max-width: 42em; font: 400 clamp(1.3125rem, 1.95vw, 1.75rem)/1.32 var(--text); }
 /* "More", at the end of a cut caption: a finger may miss the word by half a line. */
 .caption .sub button { margin: calc(-1 * var(--reach)); padding: var(--reach); font: inherit; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; }
@@ -263,11 +288,26 @@ svg, canvas, img { display: block; }
 .caption .doing span { color: #C9C7D6; }
 .caption-ways { display: flex; gap: 1.5rem; }
 .caption-ways .words { margin-block: -.375rem; }
+/* Who reads what one types. It stands on top of the bar, so that nothing in the bar moves when the box loses the
+   focus: a button that somebody is pressing at that moment would slip away under their finger. */
+.reader { display: none; position: absolute; inset: auto 0 100%; padding: .75rem var(--side) 0; background: inherit; font-size: var(--t-small); color: #C9C7D6; }
+.guide:has(textarea:focus) > .reader:not([hidden]) { display: block; }
 .why { margin-top: .35rem; font-size: var(--t-small); color: #C9C7D6; }
 .more-ways { display: flex; flex-wrap: wrap; gap: .75rem; }
 .more-ways:not(:empty) { margin-top: .625rem; }
 .caption .ways-first { grid-column: 1; margin: 0 0 .5rem; }
 .more-ways:empty { display: none; }
+/* The page's own way on (guide.step) stands beside the message box, and on a phone above it. */
+.guide:has(> .guide-step:not([hidden])) { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 1.25rem; }
+.guide:has(> .guide-step:not([hidden])) > :not(.guide-step, form, .along, .reader) { grid-column: 1 / -1; }
+.guide-step { padding-top: var(--space); }
+.guide-step .btn { min-height: 3.75rem; padding-block: 1.05rem; }
+@media (max-width: 62rem) { .guide-step .btn { min-height: var(--touch); padding: .95rem 1.1rem; font-size: 1.3125rem; } }
+@media (max-width: 40rem) {
+  .guide:has(> .guide-step:not([hidden])) { display: block; }
+  .guide-step .btn { width: 100%; }
+}
+@media (max-width: 14rem) { .guide-step { gap: .75rem; } .guide-step .btn { padding-inline: .6rem; } } /* "Hide" beside it is whole with letters twice as large, too */
 /* While somebody works, a short bar stands on the edge of the floor. It runs there and back when they
    begin, then it stays, because nothing here moves for more than five seconds. The words say who works. */
 .along { position: absolute; top: 0; left: 0; width: min(16rem, 30vw); height: 6px; background: var(--floor-accent); animation: along 2.2s cubic-bezier(.45, 0, .55, 1) 2 alternate; }
@@ -291,13 +331,15 @@ svg, canvas, img { display: block; }
   .panel-head .words { align-self: flex-end; }
 }
 .panel h2:focus { outline: none; }
+.panel:focus-visible { outline-offset: -4px; } /* a panel that can be scrolled gets the focus itself, and it is as large as the window */
 .panel-body { display: grid; gap: 2.25rem; margin-top: 1.5rem; }
 .setup-parts { display: grid; gap: 2.5rem; }
 .panel .t-lead { max-width: 40em; }
 .panel .pair { grid-template-columns: minmax(0, 24rem) minmax(0, 1fr); }
 .panel form { width: 100%; }
 .panel [role="status"], .panel [role="status"] + .row { scroll-margin-block: 1.5rem; }
-.panel [role="status"]:empty { display: none; }
+/* An empty one takes no room. It is there all the same, or a screen reader would miss the first words in it. */
+.panel [role="status"]:empty { position: absolute; }
 .setup .now { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 1.5rem; }
 /* What can be opened: a name, and below it a line that is underlined like every button of words. */
 .panel summary { display: block; min-height: var(--touch); padding: .7rem 0; cursor: pointer; }
@@ -318,8 +360,8 @@ svg, canvas, img { display: block; }
 .request h2 { font-size: var(--t-sub); letter-spacing: -.01em; }
 .request .panel-body { gap: 1.5rem; margin-top: 1.25rem; }
 .request blockquote { padding: 1.5rem 1.75rem 1.75rem; background: #FFF; color: #1D1B2E; text-wrap: balance; }
-.request blockquote::before { content: "\201C"; }
-.request blockquote::after { content: "\201D"; }
+.request blockquote::before { content: open-quote; }
+.request blockquote::after { content: close-quote; }
 /* One of our people hands the words to another behind a desk. The slip hangs between their hands and
    grows upwards. The pictures end at the hands; 150, 210 and 210 are their sizes (handover.js). The
    names stand below both, and a long one has half the width. */
@@ -348,13 +390,19 @@ svg, canvas, img { display: block; }
 @media (hover: hover) { .helplines a:hover { text-decoration: underline; text-decoration-thickness: 3px; } }
 /* The number is the poster. A white field with a number in it dials. */
 .urgent:not(.alone) h2 { font-size: min(14.2vw, 34svh); line-height: 1; white-space: nowrap; }
+/* "Llame ahora al 999" is much longer than "Call 999 now". There the number is as large, but its words are smaller
+   and may take another line, so that it never leaves the window. */
+:root:not(:lang(en)) .urgent:not(.alone) h2 { font-size: min(6vw, 14svh); white-space: normal; }
+:root:not(:lang(en)) .urgent:not(.alone) h2 a { font-size: min(14.2vw, 34svh); }
 .urgent :is(h2, p) a { display: inline-block; padding: 0 .1em .07em; background: var(--floor-accent) padding-box; color: var(--floor); text-decoration: none; }
 .urgent p a { margin: -.9375rem; border: .9375rem solid transparent; outline-offset: -.6875rem; } /* room for a finger that nobody sees */
 .urgent .panel-body { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 40.01rem) { :root:lang(zh) .urgent h2 a { margin-inline: .08em; } } /* Chinese has no space in front of a number */
 @media (min-width: 62.01rem) { .urgent:not(.alone) .t-head { max-width: none; font-size: var(--t-say); } }
 @media (max-width: 40rem) {
   .urgent:not(.alone) h2 { font-size: min(4.25rem, 24vw); }
-  .urgent h2 a { display: block; width: calc(100vw - 2 * var(--side)); margin-block: .75rem; padding-inline: 0; font-size: min((100vw - 2 * var(--side)) / 2.2, 26svh); text-align: center; }
+  :root:not(:lang(en)) .urgent:not(.alone) h2 { font-size: min(3rem, 12vw); }
+  .urgent h2 a, :root:not(:lang(en)) .urgent:not(.alone) h2 a { display: block; width: calc(100vw - 2 * var(--side)); margin-block: .75rem; padding-inline: 0; font-size: min((100vw - 2 * var(--side)) / 2.2, 26svh); text-align: center; }
   .urgent .t-head { font-size: min(var(--t-head), 12.5vw); }
   .urgent .btn { padding-inline: min(2rem, 8vw); font-size: min(var(--t-sub), 10vw); }
   .alone .panel-body { gap: 1.25rem; }
@@ -382,14 +430,14 @@ svg, canvas, img { display: block; }
   .guide form .btn { min-width: 0; min-height: var(--touch); padding: .95rem 1.1rem; font-size: 1.3125rem; }
   /* Here everything that belongs to a caption shares its lines, so that the bar stays low. The word at the
      end of a cut caption opens the list of everything said, so the button for that is not needed then. */
-  .caption { --caption-lines: 4; display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1.5rem; padding-top: .9rem; }
+  .caption { --caption-lines: 4; display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1.5rem; max-height: 60svh; padding-top: .9rem; }
   .caption .sub, .caption .doing, .caption .why { flex: 1 0 100%; }
   .caption .more-ways { margin-block: .625rem .5rem; }
   .caption .ways-first { flex: 1 0 100%; margin-block: 0 .375rem; }
   .caption:is(.in-full, :has(.sub:not([hidden]) button)) .caption-ways > :first-child { display: none; }
   .panel .pair { grid-template-columns: minmax(0, 1fr); }
   /* Little room: the slip comes first, and the two reach for it from below. */
-  .handover { --tall: 8.5rem; grid-template: "words words" auto "giver taker" auto "from to" auto "note note" auto / auto minmax(0, 1fr); column-gap: 1rem; }
+  .handover { --widest: calc((100vw - 2 * var(--side) - 1rem) / 1.72); --tall: min(8.5rem, var(--widest)); grid-template: "words words" auto "giver taker" auto "from to" auto "note note" auto / auto minmax(0, 1fr); column-gap: 1rem; }
   .handover .slip { display: contents; }
   .handover blockquote { grid-area: words; padding: 1rem 1.125rem 1.25rem; }
   .handover .slip p { grid-area: note; height: auto; padding: 1.25rem 0 0; }
@@ -399,30 +447,86 @@ svg, canvas, img { display: block; }
   .handover .to p { max-width: 24rem; }
   .handover b { font-size: 1.25rem; line-height: 1.25; }
   /* With a reason above it, the two are smaller, so that the buttons are still on the screen. */
-  .request:has(#request-why) .handover { --tall: 5rem; }
+  .request:has(#request-why) .handover { --tall: min(5rem, var(--widest)); }
   .request:has(#request-why) .panel-body { gap: 1rem; }
+  /* However long the words are, a yes or a no is always in reach. A grid would hold them back in their own row. */
+  .request .panel-body { display: flex; flex-direction: column; }
+  .request .panel-body > .row { display: contents; }
   .talk li { grid-template-columns: minmax(0, 1fr); gap: 0; font-size: 1.3125rem; }
 }
 @media (max-width: 40rem) and (max-height: 45rem) { .caption { --caption-lines: 3; } }
-/* With letters twice as large there is only room for the box. The button comes below it once there is something to send or to stop. */
+@media (max-width: 40rem) {
+  /* Ways that are not the main thing are words behind the sentence there, and share its lines (fit in guide.js). */
+  .caption.in-words > :first-child { flex: 1 0 100%; display: block; font: 400 1.3125rem/1.32 var(--text); }
+  .caption.in-words :is(.sub, .more-ways) { display: inline; font: inherit; }
+  .caption.in-words .more-ways::before { content: " "; }
+  .caption.in-words .more-ways .btn { display: inline; min-height: 0; margin: -1rem 0; padding: 1rem .25em; box-shadow: none; background: none; color: inherit; font: inherit; letter-spacing: 0; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; }
+  .caption.in-words .more-ways .btn:focus-visible { outline-offset: -.75rem; }
+  /* While the page's own way on is there, the bar takes a third of the window at most, so that what the page asks is in sight. */
+  .guide:has(> .guide-step:not([hidden])) .caption { --caption-lines: 2; }
+  .guide:has(> .guide-step:not([hidden])) .caption-ways { display: none; }
+}
+@media (max-width: 40rem) and (max-height: 45rem) {
+  .guide:has(> .guide-step:not([hidden])) { --space: .375rem; }
+  .guide:has(> .guide-step:not([hidden])) .caption { padding-top: .5rem; }
+  .guide-step .btn { padding-block: .5rem; } /* two lines are hardly higher than one */
+  .guide:has(> .guide-step:not([hidden])) .caption > :first-child { font-size: 1.25rem; line-height: 1.28; }
+  .guide:has(> .guide-step:not([hidden])) .caption .sub button { margin-block: -1rem; padding-block: 1rem; }
+}
+@media (max-width: 40rem) { :root:not(:lang(en)) .guide textarea::placeholder { font-size: min(1em, 8.6vw); } } /* "Pregunte a la guía" is longer than "Ask the guide" */
+/* On a low screen the address comes before the words, so that nobody says yes who hasn't seen who gets them.
+   The desk stands on the slip. Whose words they are is in the title. */
+@media (max-width: 40rem) and (max-height: 45rem), (max-width: 62rem) and (max-height: 30rem) {
+  .handover { --tall: 5rem; grid-template: "to taker" auto "words words" auto "note note" auto / minmax(0, 1fr) auto; }
+  .handover .from { display: none; }
+  .handover img { margin: 0; }
+  .handover .to p { justify-self: start; max-width: none; padding-block: 0 .75rem; text-align: start; }
+}
+@media (max-width: 62rem) and (min-height: 30rem), (min-width: 40rem) and (max-width: 62rem) and (min-height: 22rem) {
+  .panel.request { scroll-padding-bottom: 6rem; }
+  /* From edge to edge of the panel, below its padding. */
+  .request .yes-no { position: sticky; bottom: -2.5rem; margin: -.75rem calc(-1 * var(--side)); padding: .75rem var(--side); background: var(--floor); }
+}
+@media (max-width: 22rem) { .request .yes-no .btn { padding-inline: 1rem; } }
+/* With letters twice as large there is only room for the box. The button comes below it once there is something to send or to stop,
+   whatever has the focus, or the other buttons in the bar would move as soon as somebody presses them. Beside the page's own
+   way on there is no room for "Please stop". */
 @media (max-width: 17.5rem) {
   .guide form { grid-template-columns: minmax(0, 1fr); }
-  .guide:not(.busy) form:not(:focus-within, :has(textarea:not(:placeholder-shown))) .btn { display: none; }
+  .guide:is(:not(.busy), :has(> .guide-step:not([hidden]))) form:not(:has(textarea:not(:placeholder-shown))) .btn { display: none; }
+  /* The words of a caption leave room for its buttons. */
+  .caption { max-height: max(50svh, 100svh - 9rem); }
+  .caption:has(.more-ways:not(:empty)) { --caption-lines: 2; }
 }
-@media (max-width: 19rem) {
-  .request blockquote { font-size: 1.5rem; }
+@media (max-width: 19rem) { .request blockquote { font-size: 1.5rem; } }
+@media (max-width: 19rem) and (min-height: 45.01rem) {
   .handover { grid-template: "words words" auto "giver taker" auto "from from" auto "to to" auto "note note" auto / auto minmax(0, 1fr); }
   .handover .to p { max-width: none; margin-top: .5rem; }
 }
-/* A phone on its side has no room to spare. The bar covers nothing there, so nobody needs to leave room for it. */
+@media (max-width: 19rem) and (max-height: 45rem) { .handover .taker { display: none; } }
+/* A phone on its side has no room to spare, and neither has a window at 200 per cent. There the bar lies at the end
+   of the page, and only its first line looks out at the foot of the window. It is whole for whoever taps it, gets
+   there by key or writes in it: a small phone is as low as that while its keyboard is open. */
 @media (max-height: 26rem) {
-  :root { --bar: 0px !important; }
-  .guide { --space: .5rem; position: static; }
+  :root { --tall: var(--bar, 0px); --peek: min(3rem, var(--tall)); scroll-padding-bottom: calc(var(--peek) + 1rem); }
+  body { --bar: var(--peek); }
+  :root :is(body, main) { padding-bottom: 0; } /* at the end of the page the bar covers nothing */
+  .guide { --space: .5rem; position: sticky; bottom: calc(var(--peek) - var(--tall)); }
+  .guide:focus-within { bottom: 0; }
+  :root:has(.guide:focus-within) { scroll-padding-bottom: 0; } /* otherwise the page scrolls on with every letter */
+  .caption, .caption.in-full { max-height: calc(100svh - 6rem); }
+}
+/* With letters twice as large the caption alone fills a small phone. It stands there whole, from its first line on, and the box comes after it. */
+@media (max-height: 26rem) and (max-width: 14rem) {
+  .guide:focus-within { bottom: min(0px, 100svh - var(--tall)); }
+  .caption, .caption.in-full { max-height: none; }
 }
 
 /* Only for ears. */
-.ears { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ears { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); }
+.ears, .ears * { white-space: nowrap; } /* or its paragraphs break after every letter, and a screen reader reads letters */
 .skip { position: absolute; inset-inline-start: var(--side); top: -12rem; z-index: 50; }
+.skip + .skip { top: -20rem; }
 .skip:focus { top: 1rem; }
 
 /* === Exceptions ================================================================================== */
@@ -432,11 +536,14 @@ svg, canvas, img { display: block; }
 }
 @media (prefers-contrast: more) {
   :root { --quiet: color-mix(in srgb, var(--ground) 70%, var(--ink)); --floor-line: #FFF; --line: 4px; }
-  .why, .caption .doing span, .talk time, .handover .address { color: var(--floor-ink); }
+  .why, .reader, .caption .doing span, .talk time, .handover .address { color: var(--floor-ink); }
 }
 @media (forced-colors: active) {
   .btn, .btn.line, .floor :is(input, select, textarea) { border: var(--line) solid ButtonText; }
-  .choices [aria-pressed="true"], .switch button[aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  .choices [aria-pressed="true"], .switch button[aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; --ring: CanvasText; }
+  .switch button[aria-pressed="true"] { --ring: HighlightText; } /* its ring is on its own ground */
+  .guide, .reader, .panel.half { border-top: var(--line) solid; } /* the page behind them has the same colour */
+  .handover img { forced-color-adjust: none; background: var(--ground); } /* they keep the ground they were drawn on, or a white shirt is gone */
 }
 /* On paper: dark words on white, whatever the page looks like, because browsers leave out what is
    behind the words. And nothing to press. When a panel is open, it is what somebody wants on paper.
@@ -444,7 +551,7 @@ svg, canvas, img { display: block; }
 @media print {
   *, ::before, ::after { --ground: #FFF !important; --quiet: #FFF !important; --ink: #14121F !important; --accent: #14121F !important; --floor: #FFF !important; --floor-ink: #14121F !important; --floor-accent: #14121F !important; --floor-line: #14121F !important; }
   html { font-size: 13px; }
-  .skip, .top button, .btn, .guide, .panel-head .words, body:has(> .panel[open]) > :not(.panel[open]) { display: none !important; }
+  .skip, .voice, .top button, .btn, .guide, .panel-head .words, body:has(> .panel[open]) > :not(.panel[open]) { display: none !important; }
   /* What is chosen has a solid ground on the screen. Here it has a frame. */
   .switch button[aria-pressed="true"], .choices [aria-pressed="true"], .choices [aria-current]:not([aria-current="false"]) { background: none; color: var(--ink); outline: var(--line) solid var(--ink); outline-offset: calc(-1 * var(--line)); }
   .panel[open] { position: static; height: auto; max-height: none; padding: 0; overflow: visible; animation: none; }

@@ -41,6 +41,23 @@ test("what is normal at first never stands without what is not", () => {
   for (const { card, request, said } of EVERY) if (warns.includes(card) && /\bnormal\b/.test(said)) assert.match(said, /\b(?:111|999)\b/, `${card.ref} "${request}": ${said}`);
 });
 
+test("what helped never stands without the 'But' that follows it", () => {
+  const others = JSON.parse(read("sites/evidence/cards.json")), all = [...CARDS, ...(Array.isArray(others) ? others : others.cards)];
+  const halves = all.flatMap((card) => {
+    const onCard = [...sentencesOf(card.says), ...sentencesOf(card.limits)];
+    return onCard.flatMap((sentence, i) => (/^But\b/.test(sentence) && !/^But\b/.test(onCard[i - 1] ?? "But") ? [{ card, first: onCard[i - 1], but: sentence }] : []));
+  });
+  assert.ok(halves.length > 0);
+  for (const { card, first, but } of halves) {
+    for (const request of ["", card.title, first, ...card.topics]) {
+      for (const isBrief of [false, true]) {
+        const { text } = answersFrom([card], new Words(catalogue), request, { isBrief })[0];
+        if (text.includes(first)) assert.ok(text.includes(but), `${card.ref} "${request}": ${text}`);
+      }
+    }
+  }
+});
+
 test("signs that need a call are told from the first one on", () => {
   for (const { card, said } of EVERY.filter((one) => one.card.when === "urgent" && !one.isBrief)) assert.match(said, /^Call 999.* 111 |^Call 999.*Do the same/, card.ref);
 });
@@ -64,7 +81,8 @@ test("it is the part of the card that they asked about", () => {
     ["What do I need ready at home? I live on my own", "H04", /tell your hospital early that you live alone/],
     ["When can I drive again after a new hip?", "H19", /at least 6 weeks/],
     ["Should I use a stick at first?", "H17", /without a stick after about 6 weeks/],
-    ["Bath or shower?", "H12", /after 48 hours/],
+    ["Bath or shower?", "H12", /usually shower after 48 hours.* first shower/],
+    ["When can I take a shower?", "H12", /after 48 hours/],
     ["The tablets make me dizzy", "H09", /dizzy, sick or constipated/],
     ["I'm constipated", "H15", /ask about a laxative/],
     ["¿Cuándo puedo volver a conducir?", "H19", /at least 6 weeks/],
@@ -74,6 +92,32 @@ test("it is the part of the card that they asked about", () => {
     assert.equal(first.ref, ref, text);
     assert.match(first.text, part, text);
   }
+});
+
+test("the sentence that is nearest to the question comes first", () => {
+  for (const [text, ref, start] of [
+    ["Can I take a bath at home in the first weeks?", "H12", /^Don't sit in a bath until/],
+    ["When can I take a shower?", "H12", /^The NHS says you can usually shower after 48 hours, but one hospital .+ at least 14 days/],
+    ["How do I put on my socks?", "H12", /^Sit down to dress/],
+    ["How long will I be in hospital?", "H06", /^The NHS says people usually go home after 1 to 3 days/],
+    ["Do I need a raised toilet seat?", "H03", /^Ask the hospital early about aids/],
+    ["When do the stitches come out?", "H10", /^Stitches or clips usually come out after about 10 days/],
+    ["When can I walk without a stick?", "H17", /^With a new knee you can try without a stick after about 6 weeks/],
+    ["I live alone, can I manage?", "H04", /^One hospital wants someone there for the first night/],
+    // Where no sentence is much nearer than the others, a card begins with its first one.
+    ["How long does it take to recover?", "H22", /^Getting over a new hip can take several months/],
+  ]) {
+    const [first] = ask(text);
+    assert.equal(first.ref, ref, text);
+    assert.match(first.text, start, text);
+  }
+});
+
+test("where the card is not on show, its answer leaves out no caution, and signs that need a call are told in full", () => {
+  const alone = (text) => ask(text, { isAlone: true })[0];
+  assert.match(alone("Should I use ice?").text, /^Ice wrapped in a towel .* never on bare skin\. Ask first if you have poor blood flow/);
+  const urgent = alone("When should I worry?");
+  assert.equal(urgent.text, CARDS.find(({ ref }) => ref === urgent.ref).says);
 });
 
 test("two things asked get two cards, and one thing gets one", () => {
