@@ -234,6 +234,13 @@ please." once, how we read and count, and what we will say. First comes a rehear
 
 None of the 480 messages has been given to any AI yet.
 
+**24 December, 07:35, at most five dollars for both.** [ai-alone.md](ai-alone.md) says what that changes. Here it is little.
+Haiku still plays 96 visits, and Opus 24. The people of these 24 are among the 48 that Opus is asked about on its own before the
+visits, so it can be compared with itself in any case. Before the visits, we work out whether the money is enough for all 24. If
+not, there are none. The same words without us come last for Opus, and only if there is enough left for all 24 of them.
+
+None of the 480 messages has been given to any AI yet.
+
 <!-- From here on, a script writes the result. -->
 
 <!-- Here the result ends. -->

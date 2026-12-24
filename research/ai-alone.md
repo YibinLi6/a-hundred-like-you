@@ -277,6 +277,23 @@ Neither of the two has been asked anything for this test yet, so we settle this 
 
 First comes a rehearsal, with the twelve other questions for Haiku and the first four of them for Opus.
 
+**24 December, 07:35, at most five dollars.** That is what the two large AIs may cost together, with all rehearsals. It isn't
+enough for everything that we wrote at 06:49. So Opus gets less. Still, neither of the two has been asked anything for this
+test:
+
+- **Haiku stays as it is, and goes first.** It costs little.
+- **Opus gets the first round only, once.** We leave out the second round and the question in a visitor's words. So we can't say
+  how often Opus admits that it doesn't know.
+- **The order for Opus is fixed, so that nothing stops in the middle.** First come the questions about two of the four people of
+  each goal, which makes 48. Then come the 24 visits of [ai-asks-us.md](ai-asks-us.md), then the other 48 questions, and last
+  the words of these 24 visitors, put to Opus without us.
+- **Before each part we work out what it will cost**, from the length of the replies so far. If there isn't enough money left
+  for all of it, we leave the whole part out and say so. We don't look at how good the answers are to decide.
+- **The first two people of each goal** are a random draw, too. All four were drawn one after the other, before any AI was
+  asked. The 24 visits are about people among these 48.
+
+The rehearsal with Opus is shorter as well: four of the other questions, in the first round only.
+
 <!-- From here on, a script writes the result. -->
 
 ## The result
