@@ -7,8 +7,13 @@
 
   "ai": { "binding": "AI" },
 
-  // About 30 model calls a minute for one visitor. Counted per Cloudflare location
-  // and only roughly, so it slows misuse down and does not stop it.
+  // The one thing that is kept: how many neurons our free AI has used today, for everybody
+  // together. One number and its date. See src/counter.js.
+  "durable_objects": { "bindings": [{ "name": "COUNTER", "class_name": "DayCounter" }] },
+  "exports": { "DayCounter": { "type": "durable-object", "storage": "sqlite" } },
+
+  // About 30 model calls a minute for one visitor. A long request counts as several. Counted per
+  // Cloudflare location and only roughly, so it slows misuse down and does not stop it.
   "ratelimits": [
     { "name": "RATE_LIMITER", "namespace_id": "1001", "simple": { "limit": 30, "period": 60 } }
   ],
@@ -21,6 +26,9 @@
   },
 
   "vars": {
+    // The most neurons that our free AI may use in a day, for all visitors together. The free
+    // plan has 10,000 a day. 0 switches our free AI off.
+    "DAILY_NEURONS": 10000,
     // Exact origins that may call the relay, separated by commas. No paths, no trailing slash.
     // tools/deploy.mjs puts in the addresses of the sites that have our free AI.
     "ALLOWED_ORIGINS": "https://REPLACE-WITH-THE-MAIN-SITE.example,https://REPLACE-WITH-THE-EVIDENCE-DESK.example,https://REPLACE-WITH-THE-RECOVERY-DESK.example",
