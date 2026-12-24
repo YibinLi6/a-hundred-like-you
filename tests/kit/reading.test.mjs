@@ -115,7 +115,7 @@ test("a mistake in a desk's own words is named", () => {
   refuses([], /needs "columns", "answers" or both/);
   refuses({ columns: { "Stairs, after": 3 } }, /every name and every answer in quotation marks/);
   refuses({ columns: { Stairs: "Treppe nachher" } }, /^The file with your own words names the column "Stairs", which is not in the catalogue\. On the left stand the catalogue's own names: "Stairs, after", "Stairs, before", "Joint"\.$/);
-  refuses({ columns: { "Stairs, after": "Treppe" } }, /^german\.csv has no column "Treppe"/);
+  refuses({ columns: { "Stairs, after": "Treppe" } }, /^german\.csv has no column "Treppe", but the file with your own words names it\. The file has: /);
   refuses({ columns: { "Stairs, after": "Treppe nachher", "Stairs, before": "Treppe nachher" } }, /gives your column "Treppe nachher" two names/);
   refuses({ ...WORDS, answers: { "Stairs, after": { "etwas Mühe": "a little" } } }, /says "a little" for the column "Stairs, after", but the catalogue has only "great", "some", "no"\. The catalogue's answer stands on the right\./);
 });

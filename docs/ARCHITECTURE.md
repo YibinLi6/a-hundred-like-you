@@ -224,7 +224,8 @@ data that is already public. For data that is not:
 
 **The kit looks before it hides.** Behind random numbers nobody could notice a mistake in a desk's
 file any more. So `publish` stops and asks when answers can't be right, such as a column with best and
-worst swapped (`kit/lib/odd.js`). `bundle` names the totals in which a few people stand alone, where
+worst swapped (`kit/lib/odd.js`), or when a file has a row for each survey, so that every patient would
+count twice (`kit/lib/visits.js`). `bundle` names the totals in which a few people stand alone, where
 each region can say how few (`--smallest`). It stops when an edition holds mostly the same people as the
 one before it (`kit/lib/totals.js`).
 

@@ -52,10 +52,11 @@ test("a file with a row for each patient is left alone, however much its columns
 test("two rows of a patient become one, and what stands in one of them only is kept", () => {
   const sheet = sheetOf("own.csv", "MRN,Time,Born,Stairs", "7,Pre,1950-01-31,4", "7,Year,,1", "8,Pre,1940-02-01,3", "9,Year,1941-03-01,2", "7,Month,,3", ",Pre,,1", "10,Pre,,1", "10,Pre,,2",
     ...Array.from({ length: 60 }, (_, i) => `${100 + i},Pre,1950-01-01,2`));
-  const { columns, rows, together } = onePerPatient(sheet, { patient: "MRN", column: "Time", before: "Pre", after: "Year" });
+  const { columns, rows, headings, together } = onePerPatient(sheet, { patient: "MRN", column: "Time", before: "Pre", after: "Year" });
   const told = (row) => ["MRN", "Born", "Stairs, before", "Stairs, after"].map((name) => row[columns.get(name)]);
   assert.deepEqual(rows.slice(0, 3).map(told), [["7", "1950-01-31", "4", "1"], ["8", "1940-02-01", "3", ""], ["9", "1941-03-01", "", "2"]]);
-  assert.deepEqual({ ...together, same: [...together.same] }, { patients: 63, both: 1, other: 1, twice: 1, nobody: 1, same: ["MRN", "Born"] });
+  assert.deepEqual(together, { patients: 63, both: 1, other: 1, twice: 1, nobody: 1 });
+  assert.deepEqual(headings, ["MRN", "Born", "Stairs, before", "Stairs, after"], "the names to choose from");
 
   const both = { patient: "MRN", column: "Time", before: "Pre", after: "Year" };
   assert.throws(() => onePerPatient(sheet, { ...both, after: "1 year" }), /own\.csv has no row with "1 year" in "Time"\. There is only "Pre", "Year", "Month"\./);
@@ -69,7 +70,7 @@ test("a date is read the way that fits all dates of the file", () => {
   assert.deepEqual([age("2/30/1950", "4/13/2025"), age("", "4/13/2025"), age("4/13/2030", "4/13/2025"), age("4/13/1850", "4/13/2025")], ["", "", "", ""], "no such day, no date, not born yet, too old");
   assert.equal(dateReader(["4/7/2024", "5/8/2024"]).isClear, false);
   assert.throws(() => withAges(sheetOf("own.csv", "Born,Done", "4/7/1950,5/8/2024"), { Age: { born: "Born", on: "Done" } }), /written with the month or with the day first\? None of its dates tells\. Save them as in 2024-07-31\./);
-  assert.throws(() => withAges(sheetOf("own.csv", "Born,Done", "Smith,Jones"), { Age: { born: "Born", on: "Done" } }), /no age comes out of "Born" and "Done"/);
+  assert.throws(() => withAges(sheetOf("own.csv", "Born,Done", "4/13/50,7/1/24"), { Age: { born: "Born", on: "Done" } }), /no age comes out of "Born" and "Done"\. Do both hold dates, with all four digits of the year/);
 });
 
 test("publish stops at a file with a row for each survey, and the line it shows is the one that is needed", () => {
@@ -84,6 +85,8 @@ test("publish stops at a file with a row for each survey, and the line it shows 
   // Under one edition a desk can publish only the same answers again. So the two rows were counted as one patient.
   const out = clinics.must(...clinics.publishing("north", { answers: "north/long.csv", words: "north/words.json" }));
   assert.match(out, /long\.csv: 280 rows of 140 patients, 106 of them to be counted\n +140 of 140 patients have a row from before and one from after\. They are put together\.\n/);
+  clinics.write("north/only.json", { visits: { patient: "MRN", column: "Time", before: "Pre-op", after: "Post-op 1 year" } });
+  assert.match(refused({ words: "north/only.json" }).problem, /has no column "Reading after".* The file has: .*Reading, before.*Reading, after/s, "the names that the rows have together are the ones to choose from");
   assert.match(refused({ "accept-odd": true }).problem, /has no column "Reading after"/, "whoever says that each row is a person hears what else is missing");
 });
 
@@ -105,6 +108,6 @@ test("a mistake in what a desk says about its rows and dates is named", () => {
   };
   refuses({ visits: { patient: "MRN" } }, /needs four things under "visits": "patient", "column", "before" and "after"/);
   refuses({ visits: { ...visits, after: "Pre-op" } }, /says "Pre-op" for before and for after/);
-  refuses({ visits: { ...visits, patient: "Number" }, columns: COLUMNS }, /long\.csv has no column "Number"/);
+  refuses({ visits: { ...visits, patient: "Number" }, columns: COLUMNS }, /long\.csv has no column "Number", but the file with your own words names it\. The file has: MRN \| Time/);
   refuses({ ages: { Age: "Born" } }, /needs two columns with dates for each entry under "ages": "born" and "on"/);
 });

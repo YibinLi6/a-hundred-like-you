@@ -72,6 +72,20 @@ def compared(gap, joint, group):
     return {"people": int(group.sum()), "points": round(float(gap[group].mean()), 1), "range": interval(drawn[:, 0] / drawn[:, 1])}
 
 
+def if_as_much_worse(each, unseen):
+    """Everyone's figure for each goal, and what it would be if everybody we don't see had done as much worse than people
+    who started out alike as those who had help with the second form. Nobody comes closer to not answering than they do."""
+    found = {}
+    for question in questions(["goal"]):
+        rows, yes = answered(question)
+        use = ~doubtful(rows["Provider Code"], question["id"])
+        helped = each[question["id"]][(rows["Post-Op Q Assisted"] == "1")[use]]
+        counted, worse = 100 * float(yes[use].mean()), -float(helped.mean())
+        found[question["id"]] = {"counted": points(counted / 100, 0), "it_would_be": points((counted - unseen * worse) / 100, 0),
+                                 "lower_by": round(unseen * worse, 1), "had_help": len(helped), "they_did_worse_by": round(worse, 1)}
+    return found
+
+
 # --- hospitals with many and with few people in the records ----------------------------------
 
 def rates():
@@ -151,6 +165,8 @@ def main():
     known = places().dropna(subset=["returned_of_100"]).groupby(level="year")[["returned_it", "sent_the_second_form"]].sum()
     returned = known["returned_it"] / known["sent_the_second_form"]
     unseen, fell = 1 - share["all"], step(CHOSEN_ON, TESTED_ON)
+    supposed = if_as_much_worse(each, unseen)
+    typical, kneel = float(np.median([goal["lower_by"] for goal in supposed.values()])), supposed[KNEEL]
 
     few, *_, many = rate["in_the_files"]["our_example"]["four_groups"]
     same = rate["returned"]["kneeling"]["10_more_in_100"]["same_hospital_from_year_to_year"]
@@ -178,6 +194,10 @@ def main():
             f"Replies fell from {points(returned[CHOSEN_ON], 0)} to {points(returned[TESTED_ON], 0)} in 100 people asked, from "
             f"{CHOSEN_ON} to {TESTED_ON}. Results for people who started out alike fell by {abs(fell['knee']):g} points for "
             f"knees and {abs(fell['hip']):g} for hips.",
+            f"People who had help with the second form did worse than people who started out alike, too, by "
+            f"{abs(helped['knee']['points']):g} points for knees and {abs(helped['hip']['points']):g} for hips. If everybody we "
+            f"don't see had done that much worse, everyone's figure would be about {typical:.0f} points lower for a typical "
+            f"goal. For kneeling it would be {kneel['it_would_be']:.0f} of 100, and not {kneel['counted']:.0f}.",
             f"If the people we don't see did 10 points worse than the ones we see, the figure for everyone would be about "
             f"{10 * unseen:.0f} points lower than ours.",
         ],
@@ -199,6 +219,9 @@ def main():
             "points_a_year_later": step(TESTED_ON, LAST)},
         what_if={"of_100_operated_we_do_not_see": points(unseen, 0), "if_they_did_this_many_points_worse": WORSE,
                  "the_figure_for_everyone_would_be_lower_by": [round(worse * unseen, 1) for worse in WORSE]},
+        if_everybody_we_do_not_see_had_done_as_much_worse_as_those_who_had_help={
+            "what": "Everyone's figure for each goal, of 100, and what it would be then. A supposition, and not a limit: nobody "
+                    "knows how the others did.", "a_typical_goal_is_lower_by": round(typical, 1), **supposed},
         what_others_found=[
             {"finding": "In 2009/10, people under 55, people who were not white, people from the poorest areas and people who "
                         "needed help with the first form sent the second one back less often.",

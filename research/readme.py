@@ -180,7 +180,7 @@ def who_is_in_it():
     example, seen = result("age")["our_example"]["all"]["of_100"], share["all"] / 100
     came_late = "\n- **People whose forms came in late did not do worse** than the others. See `late_forms.json`." if late else ""
     others = [f"{other['finding']} ([{other['source']}]({other['url']}))" for other in who["what_others_found"]]
-    meaning = who["in_plain_words"][-1]
+    supposed = who["if_everybody_we_do_not_see_had_done_as_much_worse_as_those_who_had_help"]
     head = ["", "Operated", "Filled in the first form", "Were sent the second", "Sent it back", "In the files", "Of 100 operated"]
     return f"""## Who is in the records, and who is not
 
@@ -209,7 +209,10 @@ arithmetic. This is what the files say:
 - **There is a hint that the others did a little worse.** People who sent the second form back but left out how they rate the
   result did {blank["knee"]:.1f} (knee) and {blank["hip"]:.1f} points (hip) worse than people who started out alike. Those who
   had help with the form did {helped["knee"]:.1f} and {helped["hip"]:.1f} worse.
-- **What it could mean:** {meaning[0].lower() + meaning[1:]}
+- **What it could mean:** if everybody we don't see had done as much worse as those who had help, everyone's figure for a
+  typical goal would be about {supposed["a_typical_goal_is_lower_by"]:.0f} points lower. For kneeling it would be
+  {supposed["knee-kneel"]["it_would_be"]:.0f} of 100, and not {supposed["knee-kneel"]["counted"]:.0f}. That is a supposition and
+  not a limit. `who_answers.json` has it for each goal.
 - **What others found:** {" ".join(others)}
 
 NHS England publishes {LAST} as [management information]({release()}) and not as an official statistic, because the records were

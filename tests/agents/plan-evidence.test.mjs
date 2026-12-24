@@ -13,7 +13,7 @@ test("a goal that a study helped with has a line", async () => {
   const always = "E20 before: Ask for exercises now. They helped others a bit.";
   assert.deepEqual(await said(wants("knee", "to walk further")), [always, "E06 weeks 6 to 12: Ask a therapist to practise walking with you."]);
   assert.deepEqual(await said(wants("knee", "to trust the knee")), [always, "E09 weeks 6 to 12: Ask a therapist about training your balance."]);
-  assert.deepEqual(await said(wants("knee", "to kneel")), [always, "E01 weeks 6 to 12: Partial knee? Ask for a lesson in kneeling."]);
+  assert.deepEqual(await said(wants("knee", "to kneel")), [always, "E01 weeks 6 to 12: Partial knee? Ask a doctor for kneeling lessons."]);
   assert.deepEqual(await said(wants("hip", "to walk further")), ["E11 weeks 6 to 12: Ask a therapist about walking lessons."]);
 });
 

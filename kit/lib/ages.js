@@ -55,11 +55,11 @@ export function yearsBetween(born, on) {
 export function withAges(sheet, ages) {
   return Object.entries(ages).reduce((so, [name, { born, on }]) => {
     if (so.columns.has(name)) throw new PlainError(`${so.name} has a column ${shown(name)} already, so no other one can be made under that name.`);
-    const [from, to] = [born, on].map((column) => positionOf(so, column));
+    const [from, to] = [born, on].map((column) => positionOf(so, column, true));
     const read = dateReader(so.rows.flatMap((row) => [row[from], row[to]]));
     if (!read.isClear) throw new PlainError(`${so.name}: is ${so.rows[0][to]} written with the month or with the day first? None of its dates tells. Save them as in 2024-07-31.`);
     const rows = so.rows.map((row) => [...row, yearsBetween(read(row[from]), read(row[to]))]);
-    if (rows.length > 0 && rows.every((row) => row.at(-1) === "")) throw new PlainError(`${so.name}: no age comes out of ${shown(born)} and ${shown(on)}. Do both hold dates, and is the first one the date of birth?`);
-    return { ...so, rows, columns: new Map([...so.columns, [name, rows[0]?.length - 1]]) };
+    if (rows.length > 0 && rows.every((row) => row.at(-1) === "")) throw new PlainError(`${so.name}: no age comes out of ${shown(born)} and ${shown(on)}. Do both hold dates, with all four digits of the year, and is the first one the date of birth?`);
+    return { ...so, rows, columns: new Map([...so.columns, [name, rows[0]?.length - 1]]), headings: [...so.headings ?? so.columns.keys(), name] };
   }, sheet);
 }
