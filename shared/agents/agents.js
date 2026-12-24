@@ -705,7 +705,8 @@ export class Agents extends Emitter {
     const turn = this.#turn;
     const size = JSON.stringify({ model: call.model, messages, tools }).length, own = this.keys.current;
     const spent = stopped && isSomebodyElses(this.#siteAt(origin)) ? this.#spend(turn, origin, size) : null;
-    const entry = this.#write({ kind: "model", to: hostOf(llm.baseUrl), by: own && { name: own.name, local: own.local }, agent, network, site: origin, model: call.model, what: messages, tools: tools.map((tool) => tool.function.name), size });
+    // A copy of the messages: the runtime adds what its tools bring to its own list, and that didn't go out.
+    const entry = this.#write({ kind: "model", to: hostOf(llm.baseUrl), by: own && { name: own.name, local: own.local }, agent, network, site: origin, model: call.model, what: [...messages], tools: tools.map((tool) => tool.function.name), size });
     const started = performance.now();
     const enough = new AbortController();
     const stops = [call.signal, turn?.abort.signal, stopped, within].filter(Boolean);
