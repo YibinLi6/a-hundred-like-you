@@ -8,6 +8,7 @@ data/ai-alone/read-by-us.json: a check of how the program reads, and all answers
 """
 import json
 import sys
+from itertools import combinations
 from statistics import median
 
 import numpy as np
@@ -16,11 +17,14 @@ from ai_ask import DATA, TIMES
 from ai_read import at_the_end, is_unclear, read
 from common import DRAWS, EXAMPLE, UNSEEN, OneLine, answered, interval, label, like_the_example, question, write
 
-# The six that ran on our computer. Any other runs in a data centre, and is called by the name that was given to ai_ask.py.
-NAMES = {"llama-3.2-3b": "Llama 3.2 3B", "ministral-3-3b": "Ministral 3 3B", "qwen3.5-4b": "Qwen3.5 4B",
-         "qwen3.5-9b": "Qwen3.5 9B", "gemma-4-26b-a4b": "Gemma 4 26B A4B", "gpt-oss-20b": "gpt-oss 20B"}
-MADE_BY = {"llama": "Meta", "ministral": "Mistral", "qwen3.5": "Alibaba", "gemma": "Google", "gemini": "Google", "gpt": "OpenAI",
+# What the makers call them. Any other is called by the name that was given to ai_ask.py.
+NAMES = {"llama-3.2-3b": "Llama 3.2 3B", "ministral-3-3b": "Ministral 3 3B", "granite-4.0-h-micro": "Granite 4.0 H Micro",
+         "qwen3.5-4b": "Qwen3.5 4B", "gemma-4-26b-a4b": "Gemma 4 26B", "gpt-oss-120b": "gpt-oss 120B",
+         "claude-haiku-5-5": "Claude Haiku 5.5", "claude-opus-5-6": "Claude Opus 5.6"}
+MADE_BY = {"llama": "Meta", "ministral": "Mistral", "granite": "IBM", "qwen3.5": "Alibaba", "gemma": "Google", "gpt": "OpenAI",
            "claude": "Anthropic"}  # by the first word of the name
+THINKS = ("gpt-oss-120b", "claude-haiku-5-5", "claude-opus-5-6")  # before each answer, without being asked to
+UNFINISHED = ("qwen3.5-9b",)  # its answers are kept, but they don't count. ai-alone.md says why
 FAR = 10  # points. We count how often a number is further off than this
 CHECKED = 20  # answers of each AI, drawn at random, that we read ourselves
 ROUNDS = ("first", "second", "thinking")
@@ -36,8 +40,13 @@ HOW_TO_READ = {
     "further_off_than": "How many points further off the AI is on average than the figure for people like them, and than the "
                         "figure for everyone, on the same questions. Then the range, as above. Below 0 the AI is closer.",
     "page_is_closer": "For how many questions the figure for people like them is closer than the AI's answers are on average.",
-    "apart": f"From the lowest to the highest of the {TIMES} answers to the same question, on average.",
-    "middle_answer_off_by": f"How far off the middle one of the {TIMES} answers is, on average.",
+    "times": "How often each question was asked.",
+    "two_answers_apart": "How far two answers to the same question are apart, on average.",
+    "apart": f"From the lowest to the highest of the {TIMES} answers to the same question, on average. Left out for an AI that was "
+             "asked less often.",
+    "middle_answer_off_by": f"How far off the middle one of the {TIMES} answers is, on average. Left out in the same way.",
+    "ran_here": "Whether it ran on our own computer. If not, it ran in a data centre.",
+    "thinks": "Whether it thinks before each answer without being asked to.",
     "says_it_does_not_know": "Of 100 answers, how many say so in words, with or without a number.",
     "visitor": "The question in a visitor's words. What the answers say was read by us, not by the program. A source is found if "
                "we could tell what is meant and look into it. say_there_is_none: how many give no number and say that there is no "
@@ -62,8 +71,8 @@ def kept(ai):
 
 
 def ais():
-    """The AIs that have answered so far, those that run on one computer first."""
-    there = sorted(path.stem for path in (DATA / "answers").glob("*.jsonl"))
+    """The AIs that have answered everything, in the order of NAMES."""
+    there = sorted({path.stem for path in (DATA / "answers").glob("*.jsonl")} - set(UNFINISHED))
     return [ai for ai in NAMES if ai in there] + [ai for ai in there if ai not in NAMES]
 
 
@@ -131,15 +140,18 @@ def about_round(answers, truth, others):
     for answer in answers:
         if answer["number"] is not None:
             said[answer["question"] - 1].append(answer["number"])
-    numbers = sum(map(len, said))
-    counted = {"answers": len(answers), "with_a_number": numbers,
+    numbers, times = sum(map(len, said)), len(answers) // len(truth)
+    counted = {"answers": len(answers), "times": times, "with_a_number": numbers,
                "says_it_does_not_know": round(100 * np.mean([a["unsure"] for a in answers]))}
     if not numbers:
         return counted
     asked = [q for q in range(len(truth)) if said[q]]
     closer = [abs(others["like_them"][q] - truth[q]) < np.mean([abs(n - truth[q]) for n in said[q]]) for q in asked]
     counted |= far_off(said, truth, others) | {"page_is_closer": sum(closer), "of_questions": len(asked)}
-    if len(answers) == TIMES * len(truth):
+    if times > 1:
+        two = [np.mean([abs(a - b) for a, b in combinations(said[q], 2)]) for q in asked if len(said[q]) > 1]
+        counted["two_answers_apart"] = round(np.mean(two), 1)
+    if times == TIMES:
         apart = {q: max(said[q]) - min(said[q]) for q in asked}
         most = max(apart, key=apart.get)
         counted |= {
@@ -274,8 +286,8 @@ def main():
     found, first, thinking, sure = {}, [{} for _ in questions], [{} for _ in questions], {}
     for ai in ais():
         about, answers = kept(ai)
-        found[ai] = {"name": NAMES.get(ai, ai), "made_by": MADE_BY.get(ai.split("-")[0]), "ran_here": ai in NAMES,
-                     "settings": OneLine(about),
+        found[ai] = {"name": NAMES.get(ai, ai), "made_by": MADE_BY.get(ai.split("-")[0]), "ran_here": "program" in about,
+                     "thinks": ai in THINKS, "settings": OneLine(about),
                      **correct(answers, ours["checked"].get(ai))}
         for name in ROUNDS:
             some = [a for a in answers if a["round"] == name]
@@ -292,8 +304,8 @@ def main():
     her = about_her(questions, truth)
     return write(
         "ai_alone",
-        f"{len(questions)} questions about people from 2024/25, put to AIs {TIMES} times each, and how far their numbers are from "
-        "what these people reported. The test was fixed in ai-alone.md before any AI was asked.",
+        f"{len(questions)} questions about people from 2024/25, put to AIs up to {TIMES} times each, and how far their numbers are "
+        "from what these people reported. The test was fixed in ai-alone.md before any AI was asked.",
         how_to_read=HOW_TO_READ,
         in_plain_words=in_plain_words(compared, chance, found, questions, her),
         compared_with={**compared, "chance_would_leave": chance, "always_the_same_number": always_the_same(truth)},

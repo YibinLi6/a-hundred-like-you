@@ -247,6 +247,11 @@ these are the numbers, before the first of the 96 questions:
 - If our share isn't enough for that by 1 January, we stop after a whole round and say so. We don't look at the results to
   decide.
 
+**20:08, one more way to say how far the answers lie apart.** The lowest and the highest of three answers are closer together
+than those of five. So we leave that out for an AI that is asked fewer than five times, as the note of 13:38 says. How far two
+answers to the same question are apart on average doesn't depend on how often we ask. So we add that for all of them. The first
+round of Gemma's answers was there by then, but nobody has asked it a second time yet.
+
 <!-- From here on, a script writes the result. -->
 
 ## The result
