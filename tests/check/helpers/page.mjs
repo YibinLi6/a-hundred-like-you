@@ -68,6 +68,9 @@ export async function openPage(t, site, { hash = "", width = 1440, height = 900,
   return page;
 }
 
+/** Presses a button as often as a test likes. With a key: a second click in the same place counts as one of an unsure hand if it comes this soon (shared/ui/once.js). */
+export const press = (page, selector) => page.locator(selector).press("Enter");
+
 /** What a reader sees in an element: its text with single spaces. */
 export const textOf = async (page, selector) => (await page.locator(selector).first().innerText()).replace(/\s+/g, " ").trim();
 
