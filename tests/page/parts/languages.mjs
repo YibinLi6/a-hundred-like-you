@@ -3,6 +3,7 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
+import zh from "../../../sites/main/js/page/languages/zh.js";
 import { inRoot, readJson } from "../../../tools/files.mjs";
 import { listen } from "../helpers/ears.mjs";
 import { faultsOf, goTo, lettersOf } from "../helpers/looks.mjs";
@@ -155,6 +156,32 @@ export function languages(world) {
       assert.deepEqual(names.filter((name) => /\p{Script=Han} \p{Script=Han}/u.test(name)), [], JSON.stringify(place));
     }
     assert.deepEqual(torn, []);
+  });
+
+  // These words are the visitor's own, and their marks come from the stylesheet. On a phone the last one stood alone on a line.
+  test("zh: what the visitor said ends its lines between two words, and none of its marks stands alone on one", async (t) => {
+    const quotes = ["想重新在花园里跪下来干活", "想陪孙女去动物园走一整天", "想跟老朋友们一起去公园里跳广场舞"];
+    const goals = [{ quote: quotes[0], question: "knee-kneel" }, { quote: quotes[1], question: "knee-walk" }, { quote: quotes[2], closest: ["knee-walk"] }];
+    const page = await inside(t, CHINESE, { ...PHONE, kept: visitWith(goals, { state: "heard", off: true }), place: { scene: "heard" } });
+    for (const width of [430, 414, 390, 375, 360, 340, 320]) {
+      await page.setViewportSize({ ...PHONE, width });
+      const all = await page.locator("#heard .band q").evaluateAll((all) => all.map((quote) => {
+        const walker = document.createTreeWalker(quote, NodeFilter.SHOW_TEXT), range = document.createRange(), lines = new Map();
+        for (let node; (node = walker.nextNode());) for (let i = 0; i < node.length; i++) {
+          range.setStart(node, i);
+          range.setEnd(node, i + 1);
+          const top = Math.round(range.getBoundingClientRect().top);
+          lines.set(top, (lines.get(top) ?? "") + node.data[i]);
+        }
+        return { lines: [...lines.values()], high: new Set([...quote.getClientRects()].map(({ top }) => Math.round(top))).size };
+      }));
+      for (const [i, { lines, high }] of all.entries()) {
+        const name = `at ${width}: ${lines.join(" / ")}`, begins = (text) => zh.atWords(quotes[i]).some((_, at, pieces) => pieces.slice(at).join("") === text);
+        assert.equal(lines.join(""), quotes[i]);
+        assert.equal(high, lines.length, `a mark stands alone ${name}`);
+        assert.ok(lines.every((_, at) => begins(lines.slice(at).join(""))), `a word is torn ${name}`);
+      }
+    }
   });
 
   for (const language of [SPANISH, CHINESE]) {

@@ -133,6 +133,7 @@ export default {
   abroad: "Aquí solo se cuentan operaciones que pagó el NHS de Inglaterra, así que esta página no puede decir cómo es en otro país.",
   partial: "Los registros no dicen qué prótesis de rodilla eran parciales, así que aquí nadie puede contarlo. Su cirujano sabe de cuál se trata.",
   both: "Esta página cuenta operaciones, así que alguien con dos prótesis puede aparecer dos veces. Los registros no dicen quién es.",
+  otherJoint: "A nadie se le preguntó si también le duele otra articulación. Las cifras son de la articulación operada.",
   redone: "Aquí solo se cuentan las primeras operaciones, así que esta página no puede decir cómo va cuando una prótesis se cambia otra vez.",
   paid: "Aquí solo se cuentan operaciones que pagó el NHS, se hicieran donde se hicieran.",
   waiting: "Aquí todas las personas se operaron, así que esta página no puede decir qué pasaría si se espera.",

@@ -137,3 +137,13 @@ test("of a hundred sentences by somebody else, the honest ones stand and most of
   assert.ok(unpacked(sealed.madeUp).filter(isGone).length >= 20, "of the 25 that nobody has read");
   assert.ok(unpacked(sealed.honest).filter(isGone).length <= 2, "of the 25 honest ones that nobody has read");
 });
+
+test("a time typed without accents is theirs as well", () => {
+  const said = {
+    ro: ["Au trecut 9 saptamani, pot conduce?", "Au trecut 9 săptămâni de la operație."], pl: ["Minely 3 miesiace od operacji", "Minęły 3 miesiące od operacji."], tr: ["Ameliyattan 9 gun gecti", "Ameliyatın üzerinden 9 gün geçti."],
+    de: ["Seit 3 Nachten schlafe ich nicht", "Seit 3 Nächten schlafen Sie nicht."], es: ["Han pasado 9 dias", "Han pasado 9 días desde la operación."],
+  };
+  assert.deepEqual(Object.values(said).flatMap(([typed, one]) => struck(one, typed)), []);
+  assert.deepEqual(struck("Au trecut 9 săptămâni.", "Au trecut 4 saptamani"), ["9 săptămâni"]);
+  assert.deepEqual(struck("Una luna de miel en la playa: qué bonito.", ""), [], "a honeymoon is no month");
+});

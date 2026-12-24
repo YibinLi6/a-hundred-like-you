@@ -105,6 +105,7 @@ export default {
   abroad: "Only operations that the NHS in England paid for are counted here, so this can't say how it goes in another country.",
   partial: "The records don't say which new knees were partial, so nobody can count that here. Your surgeon knows which one is meant.",
   both: "This page counts operations, so somebody who had two done can be in here twice. The records don't say who that is.",
+  otherJoint: "Nobody was asked whether another joint hurts, too. The figures are about the joint that was operated on.",
   redone: "Only first operations are counted here, so this can't say how it goes when a new joint is replaced again.",
   paid: "Only operations that the NHS paid for are counted here, wherever they were done.",
   waiting: "Everybody counted here had the operation, so this can't say what waiting would do.",

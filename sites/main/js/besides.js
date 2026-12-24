@@ -6,7 +6,7 @@ import { sentencesOf } from "../agents/caption.js";
 import { clauses, contentWords, fold } from "../agents/quotes.js";
 import { topicsIn } from "../agents/topics.js";
 import { PAINS, speaksOfDying, suffixOf } from "../agents/words.js";
-import { whatElse } from "./what-else.js";
+import { OTHER_JOINT, whatElse } from "./what-else.js";
 
 // What the page can answer by itself, by the names in shared/agents/asks.js. No desk knows more about the first ones.
 const BEFORE_THE_DESKS = ["works", "worseOff", "fails", "ranking", "desks"], AFTER_THEM = ["wrong", "safe"];
@@ -54,11 +54,13 @@ export function halvesOf({ finder, joint, partners, goals: there }, text, asksAD
   const isAboutUs = (piece) => finder.asksAboutThePage(piece) !== null || finder.asks("privacy", piece);
   const [lasts, howLong] = LASTS[finder.language ?? "en"] ?? [];
   const isOnHowLong = (piece) => Boolean(lasts?.test(fold(piece).text));
+  const { told: isTold, notTold } = whatElse(finder, text);
+  const isOnAnotherJoint = (piece) => notTold === OTHER_JOINT && finder.asks("matters", piece) && !finder.wordsFor(OTHER_JOINT, piece); // "My hip hurts too. Does that matter?"
 
   const pointsBack = (piece) => Boolean(POINTS_BACK[finder.language ?? "en"]?.test(fold(piece).text));
   const asksHowMany = (piece) => { const { how } = finder.asksForAFigure(piece) ?? {}; return Boolean(how) && how !== "andX"; }; // "And stairs?" is one more goal
   const isAQuestion = (piece) => {
-    if (isOnHowLong(piece) || asksHowMany(piece) || isAFear(piece)) return true;
+    if (isOnHowLong(piece) || isOnAnotherJoint(piece) || asksHowMany(piece) || isAFear(piece)) return true;
     const asks = (kind) => finder.asks(kind, piece), { text: folded } = fold(piece), own = contentWords(piece).length;
     if (CAN_YOU_HELP.test(folded) && !asksADesk(piece)) return false; // but "Does physio help?"
     const about = finder.asksAboutThePage(piece);
@@ -85,7 +87,7 @@ export function halvesOf({ finder, joint, partners, goals: there }, text, asksAD
   // "My surgeon says 9 out of 10 can kneel again. Is that right?" is one question. "My doctor said never to. Is he
   // right?" names nothing that we have a figure for.
   const hasAFigure = (sentence) => { const { things, uncounted } = finder.named(sentence); return things.length > 0 || Boolean(uncounted || finder.asksForAFigure(sentence)); };
-  const isPartOfIt = whatElse(finder, text).told ? (sentence) => Boolean(finder.wordsFor("saidSo", sentence)) && hasAFigure(sentence) : () => false;
+  const isPartOfIt = isTold ? (sentence) => Boolean(finder.wordsFor("saidSo", sentence)) && hasAFigure(sentence) : () => false;
   const told = [], asked = [], wish = [], context = []; // context: the question, and what they tell besides
   for (const sentence of sentencesOf(text)) {
     const [before, question] = isPartOfIt(sentence) ? ["", sentence] : cut(sentence);
@@ -102,7 +104,7 @@ export function halvesOf({ finder, joint, partners, goals: there }, text, asksAD
   const isForUs = isForThePage(question) || isAboutUs(question) || AFTER_THEM.some((kind) => finder.asks(kind, question)) || finder.asksAboutDying(question);
   const isAbout = finder.topicsIn(question), isAlone = told.some((piece) => topicsIn(piece).includes("living alone"));
   const isLeftOut = question !== howLong && (isAlone || finder.topicsIn(context.join(" ")).some((topic) => !isAbout.includes(topic)));
-  const isClearAlone = !finder.asksForAFigure(question)?.isBare && (isForUs || (!isLeftOut && (!isForADesk || isClear(question)))); // "Kneeling, please. How many can?"
+  const isClearAlone = !isOnAnotherJoint(question) && !finder.asksForAFigure(question)?.isBare && (isForUs || (!isLeftOut && (!isForADesk || isClear(question)))); // "Kneeling, please. How many can?"
   if (isClearAlone) return { wish: wish.join("\n"), question };
   // "I want to fly in June. Is that too soon?" is one thing. And once there are goals, what they tell before such a question
   // is what it is about: "It swells by the evening. Is that bad?"

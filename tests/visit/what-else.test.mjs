@@ -12,8 +12,9 @@ const { learn, sentencesIn } = await load("sites/main/js/sentences.js");
 const FACTS = read("shared/catalogue/facts.json");
 
 /** What the page says to somebody who has the answer for kneeling in front of them, and what it offers besides. */
-async function toldTo(asked) {
-  const { visit } = await openVisit({ words: ["I want to kneel in my garden again and sleep through the night with my new knee."] });
+async function toldTo(asked, first = "I want to kneel in my garden again and sleep through the night with my new knee.") {
+  const { visit } = await openVisit({ words: [first] });
+  await visit.finder.learn(first);
   visit.matchWords();
   for (const { id } of visit.goals) visit.keep(id);
   tapAll(visit);
@@ -28,9 +29,9 @@ async function toldTo(asked) {
 const figuresIn = (text) => [...text.matchAll(/\[(count|everyone):([a-z-]+)\]/g)].map(([, , id]) => id);
 
 /** One sentence of languages/ in every answer, and the figures of nothing but `ids`. */
-async function holds(kind, ids, questions) {
+async function holds(kind, ids, questions, first) {
   for (const asked of questions) {
-    const { said, say } = await toldTo(asked);
+    const { said, say } = await toldTo(asked, first);
     assert.ok(said.includes(say[kind]), `${asked}\n  -> ${said || "(the guide's AI)"}`);
     assert.deepEqual([...new Set(figuresIn(said))], ids, asked);
   }
@@ -51,6 +52,17 @@ test("what the records don't tell is said, and no figure passes for it", async (
   await holds("waiting", [], ["What happens to my knee if I wait another year?"]);
   await holds("abroad", [], ["I live in Spain, do these numbers hold for me?", "Vivo en España, ¿esto de los ingleses vale para mí?"]);
 });
+
+for (const [code, { first, otherJoint, both, neither }] of Object.entries(JSON.parse(read("tests/visit/fixtures/sore-too.json")))) {
+  test(`${code}: whoever has another sore joint hears that nobody was asked about it, and no desk is`, async () => {
+    await holds("otherJoint", [], otherJoint, first);
+    await holds("both", [], both, first);
+    for (const asked of neither) {
+      const { said, say } = await toldTo(asked, first);
+      assert.ok(!said.includes(say.otherJoint) && !said.includes(say.both), `${asked}\n  -> ${said}`);
+    }
+  });
+}
 
 test("whoever doubts the figures because most did not answer hears what is known about them", async () => {
   const { fetch } = globalThis;

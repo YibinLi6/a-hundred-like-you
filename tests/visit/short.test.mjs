@@ -311,6 +311,39 @@ test("what goes well is no goal, and neither is a word said in fun", async () =>
   ]);
 });
 
+test("however somebody begins, the wish is heard", async () => {
+  const begins = [
+    "All I want is to", "All I really want is to", "What I want most is to", "What I'd like is to", "My dream is to", "My goal is to", "My one wish is to", "I'd give anything to", "I would give my right arm to", "What I wouldn't give to",
+    "It would be lovely to", "It'd be nice to", "Would be great to", "I can't wait to", "I'd kill to", "I plan to", "I'm planning to", "Nothing would make me happier than to", "I need to", "I have to", "I've got to", "It's been years since I could", "I'd like to know if I can",
+    "Can I", "Could I still", "Will I ever", "First of all,", "Mostly", "Hopefully", "One day,", "Above all,", "My goal:", "To start with,", "Ready to",
+  ];
+  const wishes = ["visit my sister in Leeds again", "paint the fence again", "hold the baby again", "feed the chickens again"], lost = [];
+  for (const begin of begins) {
+    for (const wish of wishes) {
+      if ((await hearing(`${begin} ${wish}`)).unasked.length !== 1) lost.push(`${begin} ${wish}`);
+    }
+  }
+  for (const thing of ["What I miss is", "The thing I miss most is", "What I'm looking forward to is"]) {
+    for (const doing of ["visiting my sister in Leeds", "looking after my grandson", "going out with my friends"]) if ((await hearing(`${thing} ${doing}`)).unasked.length !== 1) lost.push(`${thing} ${doing}`);
+  }
+  assert.deepEqual(lost, []);
+});
+
+test("what somebody wants from the hospital or from us is no wish", async () => {
+  await holds([
+    ["I want an answer", [], 0], ["All I want is a straight answer", [], 0], ["I want a new knee", [], 0], ["I want a second opinion", [], 0], ["All I want is a date", [], 0], ["It would be good to know the risks", [], 0], ["I can't wait to get it over with", [], 0],
+    ["My plan is to have it done privately", [], 0], ["I need to lose weight", [], 0], ["I have to sleep in the chair", [], 0], ["I need to decide by Friday", [], 0], ["I want to know if I can go through it", [], 0], ["Can I get a second opinion", [], 0],
+    ["One day at a time", [], 0], ["First of all, thank you for this page", [], 0],
+  ]);
+});
+
+test("a count of steps is walking, and steps that lead somewhere are stairs", async () => {
+  await holds([
+    ["10,000 steps a day", ["walk"]], ["walk 10k steps", ["walk"]], ["get my steps in", ["walk"]], ["I used to do 15000 steps", ["walk"]], ["do more steps", ["walk"]],
+    ["14 steps up to my flat", ["stairs"]], ["the steps at church", ["stairs"]], ["climb the 1000 steps at Batu caves", ["stairs"]],
+  ]);
+});
+
 // The page opens in English, and many answer it with two words and no more. Without an AI only these lists hear them.
 const BARE = {
   es: { shop: ["ir a comprar", "ir a la compra", "hacer la compra", "ir de compras", "ir al supermercado"], stairs: ["subir escaleras"], walk: ["ir a la montaña"], kneel: ["jugar con mis nietos"], "": ["bailar", "ir a misa", "ponerme los calcetines"] },

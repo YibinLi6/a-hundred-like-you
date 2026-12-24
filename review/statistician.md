@@ -67,9 +67,9 @@ pain, so that this figure is probably too low.
 | Where | It said | It says now | Why |
 | --- | --- | --- | --- |
 | Beside every figure | "Give or take", with 11 to 14 for our example | 10 to 15 | The old range held for 79 of 100 people of a later year, the new one for 96 |
-| Under every goal | "Those who did badly may have answered less, or more. We can't tell." | "People who needed help with the form did worse than others who started out alike. If the missing people had done that much worse, it would be 25 of 100 for everyone, and not 30." | Nobody could tell whether it is about one point or thirty |
+| Under every goal | "Those who did badly may have answered less, or more. We can't tell." | "People who needed help with the form did worse than others who started out alike. If the missing people did worse by as much, the number for everyone would be 25 of 100, not 30." | Nobody could tell whether it is about one point or thirty |
 | Under most goals | "We don't ask about age, because it changes little here." | What the figure was at four ages | For 18 of 100 visitors the figure for their own age is 3 points or more away from the one they see, and for 6 it is 5 or more |
-| One hospital's figure | "Chance alone puts a hospital with this many answers anywhere from 26 to 31." | "Chance alone puts most hospitals with this many answers between 26 and 31." | These are the limits for 95 of 100 hospitals, not for all |
+| One hospital's figure | "Chance alone puts a hospital with this many answers anywhere from 26 to 31." | "By chance alone, most hospitals with this many answers would get 26 to 31." | These are the limits for 95 of 100 hospitals, not for all |
 | The same | "With 256 hospitals and more than twenty goals each, it puts some outside." | "More of the 256 hospitals lie outside than chance explains. These figures can't say why." | Chance would put 3 of 100 figures outside. It is 17 |
 | The same, on the main page | "About 1,265 people answered there." | "About 1,265 people answered there, not only people like you." | It stands below the figure for people like the visitor, and is about others |
 | Answer, README, hospitals | "Many people go on improving after that." | "The records say nothing about later." | The records end after six months, and no source was named |
@@ -169,8 +169,8 @@ did not see this part in a browser.
 3. **Kneeling and knee pain.** Both went down each year, and nobody knows all the reasons. There the range held for only 71 and 73 of
    100 people. The page says so under both.
 4. **The four ages have no range.** For a typical one chance moves the figure by about 2 points either way, but for the smallest
-   groups by nearly 10. The page says how many people each figure rests on, and since this review: "The fewer people there are, the
-   more chance moves a figure."
+   groups by nearly 10. The page says how many people each figure rests on, and since this review: "With few people, chance can
+   change a number a lot."
 5. **Somebody could still sort the hospitals.** There is no list, and the pages say that this is no ranking. But the 256 files are
    public. Nearly half of what such a list would show is chance, and a typical hospital could stand on 70 of 100 places.
 6. **"None of these conditions" also counts people who skipped the list of illnesses.** The form can't tell the two apart. The
