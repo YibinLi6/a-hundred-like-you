@@ -1,0 +1,163 @@
+// Whom a figure can be counted again for. The tables of a question hold a few facts about everybody in them, such as how
+// it was before the operation and whether it was a woman. So all these groups are counted here in the browser, and
+// nobody is asked for anything. Only the ages come from a file of their own: see Count.ages().
+//
+// A reference names a group by who is in it, and not by a row on the screen. So a message still says the same when it is
+// read again later:
+//
+//   [everyone:knee-kneel:woman]   all women
+//   [count:knee-kneel:woman]      the women who were like the visitor otherwise
+//
+// No figure is ever about fewer than 100 people.
+
+import { ENOUGH_PEOPLE, ofHundred } from "../../kit/lib/answer.js";
+import { AGES } from "../../count/ages.js";
+
+/** What a question can be counted by: the traits of the catalogue and the age. Each value has its name in a reference, in the order in which they are told. */
+export const GROUPS = {
+  now: { 0: "before-0", 1: "before-1", 2: "before-2", 3: "before-3", 4: "before-4" },
+  disability: { yes: "disability", no: "no-disability" },
+  conditions: { 0: "illnesses-0", 1: "illnesses-1", "2+": "illnesses-2" },
+  sex: { woman: "woman", man: "man" },
+  long: { no: "not-long", yes: "long" },
+  anxious: { no: "not-anxious", yes: "anxious" },
+  age: Object.fromEntries(AGES.map(({ id }) => [id, id.replaceAll(" ", "-")])),
+};
+const AGE = "age";
+/** The facts that some words can ask for, in the order in which the page offers them. */
+export const FACTS = Object.keys(GROUPS);
+
+/** So far apart may two figures be and still count as much the same. */
+const CLOSE = 2;
+export const inHundred = ({ share }) => ofHundred(share);
+export const isClose = (one, other) => Math.abs(inHundred(one) - inHundred(other)) <= CLOSE;
+
+const isEnough = (step) => step?.people >= ENOUGH_PEOPLE;
+
+export class Groups {
+  #count;
+  #ages = new Map(); // "knee-kneel {}" > how it went at each age for the people of a step
+  #figures = new WeakMap(); // an answer > the figures of all its groups, as long as they are about the same step
+
+  constructor(count) {
+    this.#count = count;
+  }
+
+  /** The people who have all of `match` in common, as a step of an answer, or null when they are fewer than 100. */
+  #with(question, match) {
+    const { everyone, steps } = this.#count.answer(question.id, match), facts = Object.keys(match).length;
+    const step = facts ? steps.find(({ traits }) => traits.length === facts) : everyone;
+    return isEnough(step) ? step : null;
+  }
+
+  #at(question, match, age) {
+    const group = this.#ages.get(keyOf(question, match))?.find(({ id }) => id === age);
+    return isEnough(group) ? group : null;
+  }
+
+  /** Whether a question can be counted by a fact. */
+  holds = (question, fact) => fact === AGE || question.traits.includes(fact);
+
+  /** Fetches how it went at each age, for everybody and for the people of a step. Without that file nobody knows, and nothing else waits for it. */
+  async learnAges(question, mine) {
+    await Promise.all([{}, mine?.match ?? {}].map(async (match) => {
+      const key = keyOf(question, match);
+      if (this.#ages.has(key)) return;
+      const told = await this.#count.ages(question.id, match).catch(() => null);
+      if (told) this.#ages.set(key, told.ages);
+    }));
+  }
+
+  /** Everybody who said this about themselves. */
+  everybody(question, fact, value) {
+    return fact === AGE ? this.#at(question, {}, value) : this.#with(question, { [fact]: value });
+  }
+
+  /** Those of them who were like the people of a step otherwise. */
+  otherwise(question, { match }, fact, value) {
+    return fact === AGE ? this.#at(question, match, value) : this.#with(question, { ...match, [fact]: value });
+  }
+
+  /** The figures behind the references to groups: [["everyone:knee-kneel:woman", step], …]. `mine` is the step of the people like the visitor, or null. */
+  figures(question, answer, mine) {
+    const kept = this.#figures.get(answer);
+    if (kept?.mine === mine && kept.ages === this.#ages.size) return kept.all;
+    const all = FACTS.filter((fact) => this.holds(question, fact)).flatMap((fact) => Object.entries(GROUPS[fact]).flatMap(([value, name]) => [
+      [`everyone:${question.id}:${name}`, this.everybody(question, fact, value)],
+      [`count:${question.id}:${name}`, mine && this.otherwise(question, mine, fact, value)],
+    ])).filter(([, step]) => step);
+    this.#figures.set(answer, { mine, ages: this.#ages.size, all });
+    return all;
+  }
+
+  /**
+   * What the people of a step have in common, one thing at a time: [{ fact, value, step }], where step is everybody who
+   * has just that in common with them.
+   */
+  oneByOne(question, { match }) {
+    return question.traits.filter((fact) => fact in match).map((fact) => ({ fact, value: match[fact], step: this.everybody(question, fact, match[fact]) })).filter(({ step }) => step);
+  }
+
+  /**
+   * How the figure of the people like the visitor lies next to everyone's, and what goes with that most.
+   *
+   * :param answer: what Visit.shown returned for the question
+   * :return: { kind, first, second }. first and second are of oneByOne(), and null where there is nothing to name:
+   *   "one"       the question has no facts, so there is one figure for everybody
+   *   "untold"    the visitor has told nothing about themselves
+   *   "few"       too few people are like them. first is what differs most among the things they told
+   *   "same"      the figure is much the same as everyone's, and so is each fact alone
+   *   "mixed"     it is much the same, but not for each fact alone: first and second are those that differ most, either way
+   *   "alone"     they told one thing, so first is all there is
+   *   "both"      two facts differ equally much, and nothing differs more
+   *   "against"   first differs most in the direction of their figure, and second even more in the other one
+   *   "largest"   first is the largest difference
+   */
+  explain(question, { answer, step, tooFew }) {
+    const { everyone } = answer, mine = answer.steps[step];
+    const all = inHundred(everyone), apart = (one) => inHundred(one.step) - all;
+    const found = (kind, first = null, second = null) => ({ kind, first, second });
+    if (!question.traits.length) return found("one");
+    const largestOf = (facts, way) => facts.reduce((most, one) => (way(one) > way(most ?? one) ? one : most ?? one), null);
+    const isAway = (one) => one && Math.abs(apart(one)) > CLOSE;
+    if (!mine) {
+      const told = Object.fromEntries(Object.entries(answer.about).filter(([fact, value]) => question.traits.includes(fact) && value !== "?"));
+      if (!Object.keys(told).length || !tooFew) return found("untold");
+      const first = largestOf(this.oneByOne(question, { match: told }), (one) => Math.abs(apart(one)));
+      return found("few", isAway(first) ? first : null);
+    }
+    const facts = this.oneByOne(question, mine), total = inHundred(mine) - all, up = Math.sign(total);
+    const highest = largestOf(facts, apart), lowest = largestOf(facts, (one) => -apart(one));
+    if (Math.abs(total) <= CLOSE) {
+      const [first, second] = [lowest, highest].filter(isAway);
+      return first ? found("mixed", first, second === first ? null : second ?? null) : found("same");
+    }
+    const [first, other] = up > 0 ? [highest, lowest] : [lowest, highest];
+    if (facts.length < 2) return found("alone", first);
+    if (Math.abs(apart(other)) > Math.abs(apart(first))) return found("against", first, other);
+    const second = facts.find((one) => one !== first && apart(one) === apart(first));
+    return second ? found("both", first, second) : found("largest", first);
+  }
+
+  /**
+   * The rows of a comparison, for the page alone: [{ fact, value, step, isTheirs, ofAll }]. A step is null when fewer than
+   * 100 people are in it. Those of "why" go from everyone over each single thing they have in common with the visitor to
+   * the people like them. Those of a fact have a row for each of its values, of the people who were like the visitor
+   * otherwise. If the visitor told nothing else it is everybody, and `ofAll` says so.
+   */
+  rows(question, by, { answer, step }) {
+    const mine = answer.steps[step] ?? null, { everyone } = answer;
+    if (by === "why") {
+      const theirs = mine ? this.oneByOne(question, mine) : [];
+      return [{ step: everyone }, ...(theirs.length > 1 ? theirs : []), ...(mine ? [{ step: mine, isTheirs: true }] : [])];
+    }
+    const others = Object.keys(mine?.match ?? {}).filter((fact) => fact !== by), ofAll = !others.length;
+    return Object.keys(GROUPS[by]).map((value) => ({
+      fact: by, value, ofAll,
+      step: ofAll ? this.everybody(question, by, value) : this.otherwise(question, mine, by, value),
+      isTheirs: mine?.match[by] === value,
+    }));
+  }
+}
+
+const keyOf = ({ id }, match) => `${id} ${JSON.stringify(match)}`;
