@@ -2,13 +2,14 @@
 
 NHS England gives age in bands of ten years, and blanks it out for one person in eight. We put the people of each figure
 that the page can show into four groups by age, and look at how far the figure for their own age is from the one shown.
+"every group at each age" has the counts themselves, so that a test can hold the page's own against them.
 """
 
 import json
 
 import numpy as np
 
-from records import GOALS, NONE, Question, page_groups, save, told, wilson
+from records import GOALS, NONE, QUESTIONS, Question, groups_by_name, page_groups, save, told, wilson
 
 AGES = {"under 60": ["20 to 29", "30 to 39", "40 to 49", "50 to 59"], "60 to 69": ["60 to 69"], "70 to 79": ["70 to 79"],
         "80 or over": ["80 to 89", "90 to 120"]}
@@ -26,6 +27,17 @@ def by_age(q, group):
         low, high = wilson(can, n)
         rows[title] = {"people": n, "of 100": 100 * can / n, "range": [100 * low, 100 * high]}
     return rows
+
+
+def every_group(q):
+    """How many people each group has at the four ages, and how many of them could: { "0 yes woman": [[people, can], ...] }.
+    None for fewer than 100 people. A group with nobody but these is left out."""
+    age, found = age_of(q.people), {}
+    for name, group in groups_by_name(q):
+        counts = [q.count(group & (age == k))[:2] for k in range(len(AGES))]
+        if max(people for people, _ in counts) >= 100:
+            found[name] = [list(count) if count[0] >= 100 else None for count in counts]
+    return found
 
 
 out = {"age not given, of 100": {}}
@@ -114,7 +126,13 @@ for goal in GOALS:
     adds[goal] = {"now": without, "age last": skill(q, q.traits + ["age"], values), "age second": skill(q, q.traits[:1] + ["age"] + q.traits[1:], values)}
 out["skill on 2024/25"] = {title: float(np.median([row[title] for row in adds.values()])) for title in ("now", "age last", "age second")}
 out["skill that age adds, at most"] = {title: max(((g, row[title] - row["now"]) for g, row in adds.items()), key=lambda pair: pair[1]) for title in ("age last", "age second")}
-save("age", out)
+out["every group at each age"] = {name: every_group(Question(name)) for name in QUESTIONS}
+
+# The page shows these without a range. How far does chance alone move them?
+halves = [50 * (high - low) for groups in out["every group at each age"].values() for ages in groups.values() for age in ages if age
+          for low, high in [wilson(age[1], age[0])]]
+out["a figure for one age moves by chance, points either way"] = {"figures": len(halves), "typical": float(np.median(halves)), "at most": max(halves)}
+save("age", out, short=True)
 
 if __name__ == "__main__":
     print(json.dumps(out, indent=1, default=lambda x: x.item()))

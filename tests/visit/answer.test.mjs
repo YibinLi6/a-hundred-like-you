@@ -143,7 +143,7 @@ test("cards come from the desk that owns them, and only as it published them", a
 });
 
 test("a hospital's figure stands next to England's, also when too few answered there", async () => {
-  const { visit } = await withGoals();
+  const { visit } = await withGoals(), everyone = ["everyone:knee-kneel", "everyone:knee-kneel:partly", "everyone:knee-kneel:rest"];
   assert.equal(await visit.showHospital("RRF:knee-kneel"), null, "no hospital was chosen");
   visit.setHospital("RRF");
   assert.equal(await visit.showHospital("RVR:knee-kneel"), null, "that is another one");
@@ -151,13 +151,13 @@ test("a hospital's figure stands next to England's, also when too few answered t
   const figure = await visit.showHospital("RRF:knee-kneel");
   assert.equal(figure.ok, true);
   assert.ok(figure.england.people > 0);
-  assert.deepEqual(Object.keys(visit.numbers()).sort(), ["RRF:knee-kneel", "RRF:knee-kneel:high", "RRF:knee-kneel:low", "RRF:knee-kneel:usual", "everyone:knee-kneel"]);
+  assert.deepEqual(Object.keys(visit.numbers()).sort(), ["RRF:knee-kneel", "RRF:knee-kneel:high", "RRF:knee-kneel:low", "RRF:knee-kneel:usual", ...everyone]);
 
   visit.setHospital("NT423");
   assert.deepEqual(visit.figures, [], "the other hospital's figure is gone");
   const few = await visit.showHospital("NT423:knee-kneel");
   assert.equal(few.figure, null);
-  assert.deepEqual(Object.keys(visit.numbers()), ["everyone:knee-kneel"]);
+  assert.deepEqual(Object.keys(visit.numbers()), everyone);
 
   visit.setHospital("RTD");
   assert.equal((await visit.showHospital("RTD:knee-kneel")).ok, false);

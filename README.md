@@ -8,16 +8,16 @@
 
 "Will I kneel in my garden again?" In [one survey](https://doi.org/10.1097/00003086-200211000-00030) of people with a new knee, kneeling and gardening were among the things that mattered most to them. England's official decision guide gives everyone the same figure: 75 of 100 people felt much better.
 
-The records behind such figures know more. Before the operation, and again about six months after, the NHS asks everyone: Can you kneel? Can you do your own shopping? Does pain wake you at night? NHS England publishes the answers without names. Analysts read them. Patients don't.
+The records behind such figures know more. Before the operation, and again about six months after, the NHS asks its patients: Can you kneel? Can you do your own shopping? Does pain wake you at night? NHS England publishes the answers without names. They come as large tables, made for analysts.
 
-Here a patient, or the daughter who is helping, asks those records in her own words. The answer depends a lot on where you start:
+Here a patient, or the daughter who is helping, asks those records in her own words. For kneeling, shopping and stairs the answer depends a lot on where you start, for pain less:
 
 | Could kneel down and get up again with little or no difficulty, about six months after a new knee | |
 | --- | --- |
 | Everyone | 30 of 100 |
 | Women with a disability who could not kneel before | 12 of 100 |
 
-The page always says what became of the others. Of a hundred such women, 30 more could kneel, but with more difficulty, and 58 could not. It says what became of the pain: of everyone, 88 of 100 had less than before. And it says what went wrong for some.
+The page always says what became of the others. Of a hundred such women, 30 more could kneel, but with more difficulty, and 58 could not. It says what became of the pain: of everyone, 88 of 100 had less than before. And it says what went wrong for some. Nobody is asked for their age: below each answer stands what it was at four ages.
 
 ## Try it in three minutes
 
@@ -35,7 +35,7 @@ Write in Spanish or Chinese instead, such as *Quiero volver a arrodillarme en el
 
 ## Why 256 desks, when the records are public?
 
-NHS England protects patients in the only way a public file can: it blanks them out. Where one to five people share an age band, a sex, a hospital and an operation, their age and sex are gone. That is 16,021 of 121,124 people, and at hospitals with fewer than 30 it is everybody. The file also comes late: operations up to March 2025 were published in April 2026. And it doesn't say whether a new knee was full or partial.
+NHS England protects patients the way many public files do: it blanks them out. Where one to five people share an age band, a sex, a hospital and an operation, their age and sex are gone. That is 16,021 of 121,124 people, and at hospitals with fewer than 30 it is everybody. The file also comes late: operations up to March 2025 were published in April 2026. And it doesn't say whether a new knee was full or partial.
 
 The hospital knows all of that, and may not show it. Alone it couldn't say much either. A typical patient finds 28 people like them at their own hospital, and about 4,600 in England.
 
@@ -81,15 +81,15 @@ Because code checks and mends what they write, small models are enough. We test 
 
 ## Are the figures any good?
 
-We wrote down the rule and the test first, and committed both. Then we opened the answers of the newest year, which nobody here had looked at. For a typical goal the page's figure was **0.9 points off, where chance alone makes 0.6** ([the plan and what came out](research/unseen-year.md)).
+We wrote down the rule and the test first, and committed both. Then we opened the answers of the newest year, which nobody here had looked at. For a typical goal the page's figure was **0.9 points off, where chance alone makes 0.6** ([the plan and what came out](research/unseen-year.md)). Furthest off was kneeling, the question of our own example: 2.5 points.
 
-NHS England publishes some of the same figures itself, and ours are within 1 point of them. A full statistical model does somewhat better. We keep the counts, because anyone can check a count. At a few hospital groups we found answers that can't be right, such as best and worst swapped in one column, and left them out. All of it, with where we are weak, is in [research/](research/).
+NHS England publishes some of the same figures itself, and ours are within 1 point of them. A full statistical model does somewhat better. We keep the counts, because anyone can check a count. At a few hospital groups we found answers that can hardly be right, such as best and worst swapped in one column, and left them out. All of it, with where we are weak, is in [research/](research/).
 
 ## What it can't tell you
 
 - It is what happened to other people, not a forecast for you.
-- We see about one in four of the people who were operated on: those who answered both times and could be matched. Nobody can tell from these records how the others did.
-- It is about six months after the operation. Many people go on improving.
+- We see about one in four of the people who were operated on: those who answered both times and could be matched. Nobody can tell from these records how the others did. If they did as much worse as people who needed help with the form, a typical figure would be about 6 of 100 lower.
+- It is about six months after the operation. The records say nothing about later.
 - Nobody here was left without an operation, so it can't say what waiting would do.
 - It never says whether to have the operation.
 

@@ -64,8 +64,9 @@ export default {
 
   between: [", ", ", e ", "."],
   thanBefore: ["para {n} em 100 foi melhor do que antes da operação", "para {n} foi igual", "para {n} foi pior", "para {n} em 100 foi como antes da operação", "para ninguém foi pior"],
+  worseFirst: (joint) => [`disseram que os seus problemas ${JOINT[joint].inside} estavam iguais ou piores do que antes`, "{n} disseram que estavam muito melhores"],
 
-  within: (usual, low, high) => `Isso cabe no que o acaso faz: ${usual}, e só por acaso um hospital com tantas respostas fica entre ${low} e ${high}.`,
+  within: (usual, low, high) => `Isso cabe no que o acaso faz: ${usual}, e só por acaso a maioria dos hospitais com tantas respostas fica entre ${low} e ${high}.`,
   outside: (usual, low, high) => `Isso fica um pouco fora do que o acaso costuma fazer: ${usual}, e só por acaso a maioria dos hospitais com tantas respostas fica entre ${low} e ${high}, mas não todos.`,
   far: (usual, low, high) => `O acaso sozinho mal explica a diferença: ${usual}, e por acaso a maioria dos hospitais com tantas respostas fica entre ${low} e ${high}.`,
   usual: (n, alike) => `${alike ? "entre quem começou da mesma forma" : "em toda a Inglaterra"} o habitual é ${n} em 100`,
@@ -91,6 +92,7 @@ export default {
   missing: (regions) => `Isto é sem contar ${regions}: neste momento não é possível ler os números de lá.`,
   notSent: (site) => `Não foi enviado nada, por isso não sei o que esse site diria. Pode voltar a perguntar-me ou abrir a página dele: ${site}.`,
   noAnswer: (site) => `Esse site não respondeu, por isso não sei o que diria. Tente de novo daqui a pouco ou abra a página dele: ${site}.`,
+  tooMuch: (site) => `Esse site queria usar a IA mais do que vale uma pergunta, por isso parei-o. Pode abrir a página dele: ${site}.`, // not read yet
   noHospital: "Não escolheu nenhum hospital, por isso não se perguntou a ninguém. Volte a perguntar-me quando quiser escolher um.",
 
   desks: { evidence: "O balcão dos estudos", recovery: "O balcão da recuperação", hospital: (place) => `O balcão de ${place}` },
@@ -135,6 +137,9 @@ export default {
   heardBut: (words, others) => `Ouvi ${words}, mas ninguém foi questionado sobre ${others}.`,
   nobodyAsked: (others) => `Ninguém foi questionado sobre ${others}.`,
   notAsked: "Ninguém foi questionado sobre isso.",
+  onlyThere: { kneel: "se conseguiam ajoelhar-se", giveway: "se sentiam que o joelho podia falhar", sudden: "se tinham dores súbitas e fortes", socks: "se conseguiam calçar sozinhas meias ou collants" },
+  notWith: (joint, topics) => `Às pessoas com ${{ knee: "um joelho novo", hip: "uma anca nova" }[joint]} não se perguntou ${topics}.`,
+  whatElse: "O que mais é importante para si?",
   closest: (question, could) => `A pergunta mais próxima: quantas pessoas ${could}?`,
   whichJoint: "É o joelho ou a anca?",
   choice: "Ser operado ou não decide-se entre si e o seu cirurgião.",

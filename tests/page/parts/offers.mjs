@@ -259,19 +259,20 @@ export function offers(world) {
 
   test("whoever reads further down keeps their place when an offer comes, and when the window changes", async (t) => {
     for (const size of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
-      const page = await open(t, size), last = page.locator("#weeks .calls summary"), top = () => last.evaluate((one) => Math.round(one.getBoundingClientRect().top));
+      const page = await open(t, size), last = page.locator("#weeks .calls summary"), top = () => last.evaluate((one) => one.getBoundingClientRect().top);
+      const isStill = async (was) => assert.ok(Math.abs(await top() - was) < 1, `it was at ${was}, and is at ${await top()}`); // a page scrolls by whole pixels
       await last.waitFor(); // from now on the page doesn't grow any more
       await last.evaluate((one) => one.scrollIntoView({ block: "center", behavior: "instant" }));
       const read = await top();
       await offer(page).waitFor();
       await page.waitForTimeout(500);
-      assert.equal(await top(), read);
+      await isStill(read);
       // The page has room for the offer at its foot.
       await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
       const foot = await top();
       await page.evaluate(() => dispatchEvent(new Event("resize")));
       await page.waitForTimeout(300);
-      assert.equal(await top(), foot);
+      await isStill(foot);
       const [[bar], [end]] = [await boxes(page, "#guide"), await boxes(page, "#answer .onward")];
       assert.ok(end.bottom < bar.top + 1, `the page ends at ${end.bottom}, and the bar begins at ${bar.top}`);
     }

@@ -3,7 +3,8 @@
 
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
-import { ask, goWithoutAi, hear, PHONE, press, shownCards, sites, visit, when, WIDE } from "../helpers/browser.mjs";
+import { gate } from "../../page/helpers/model.mjs";
+import { ask, goWithoutAi, hear, PHONE, press, setUpAnAi, shownCards, sites, visit, when, WIDE } from "../helpers/browser.mjs";
 
 const DESKS = [
   { name: "the evidence desk", words: "Does anything help me to kneel after a new knee?", action: "website_find_evidence", card: "#E01", says: "One kneeling lesson helped after a partial new knee." },
@@ -155,5 +156,29 @@ for (const desk of DESKS) describe(`${desk.name} has our free AI`, when, () => {
     go();
     await page.waitForTimeout(1200);
     assert.deepEqual([await page.locator("#guide .caption").isVisible(), new URL(page.url()).hash], [false, ""]);
+  }));
+
+  // The page once said that the AI is off, or that it is no longer used. Then the same AI got the words once more.
+  test("whoever switches an AI off while it reads has switched it off", () => visit(name, WIDE, async (page) => {
+    const whileReading = async (typed, leave, says) => {
+      const reading = gate();
+      sites.model.when(typed, reading.step);
+      const isAsked = page.waitForRequest((request) => request.method() === "POST" && request.url().endsWith("/chat/completions"));
+      await ask(page, typed);
+      await isAsked;
+      await leave();
+      reading.open();
+      await page.waitForTimeout(1200);
+      await hear(page, says);
+      assert.equal(sites.model.askedAbout(typed).length, 1);
+    };
+    await setUpAnAi(page);
+    await hear(page, "The AI guide is on:"); // now the settings have closed
+    await whileReading(`${words} Take this slowly.`, async () => {
+      await page.click("#ai");
+      await press(page, "Stop using it");
+      await page.keyboard.press("Escape");
+    }, "The page no longer uses the AI on this computer.");
+    await whileReading(`${words} Take that slowly.`, () => goWithoutAi(page), "The AI is off.");
   }));
 });

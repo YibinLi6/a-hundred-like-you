@@ -43,12 +43,14 @@ async function open(url) {
   }
 }
 
-/** The same for a copy in the Internet Archive, which has a service that tells scripts what it keeps. */
+/** The same for a copy in the Internet Archive, which has a service that tells scripts what it keeps. When
+ * that service itself runs out of time, we open the copy. */
 async function lookUpCopy(url) {
   const [, timestamp, page] = COPY.exec(url);
   try {
     const answer = await ask(`https://archive.org/wayback/available?url=${encodeURIComponent(page)}&timestamp=${timestamp}`);
-    const { closest } = (await answer.json()).archived_snapshots;
+    const { archived_snapshots: { closest }, error } = await answer.json();
+    if (error) return open(url);
     return closest?.timestamp === timestamp && closest.status === "200" ? null : "the archive does not know this copy";
   } catch {
     return "the archive does not answer, so try again later";

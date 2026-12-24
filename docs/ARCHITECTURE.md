@@ -180,16 +180,17 @@ own. Added up over the region, the streams cancel and the exact region total rem
 <desk origin>/<code>/usual.json           what is usual next to each of these figures. We add it, not the desk
 <main origin>/epoch.json                  the nine regions, their origins and the SHA-256 of every bundle
 <main origin>/desks.json                  the 256 hospitals: code, name, town, region, place on the map
+<main origin>/ages.json                   how it went at each of four ages. Counted from the public files, not by the desks
 ```
 
-Hashes form a chain. `epoch.json` pins the catalogue, `desks.json`, every bundle, every `region.json`,
-the two card files and the two `plan.json` with the lines for the fridge. `region.json` pins its
+Hashes form a chain. `epoch.json` pins the catalogue, `desks.json`, `ages.json`, every bundle, every
+`region.json`, the two card files and the two `plan.json` with the lines for the fridge. `region.json` pins its
 bundles, each `desk.json`, and each `usual.json` as `extra` in the desk's entry. `desk.json` pins the
 desk's tables and `own.json`, and is signed with the desk's key. No desk knows what is usual elsewhere,
 so none signs `usual.json`. The page checks whatever it fetches against that chain. A region that is
 missing, late or changed, or whose sum makes no sense, is left out and named, and the others still
 answer. `node kit/desk.mjs verify <main origin>` checks the same chain for all nine regions, but not
-`desks.json`, the cards and the lines for the fridge.
+`desks.json`, `ages.json`, the cards and the lines for the fridge.
 
 We may put new files online while a page is open. So before it gives up on a changed file, it reads
 `epoch.json` once more, past what the browser has kept. If that is another one by now, the page goes on
@@ -224,7 +225,8 @@ data that is already public. For data that is not:
 
 **The kit looks before it hides.** Behind random numbers nobody could notice a mistake in a desk's
 file any more. So `publish` stops and asks when answers can't be right, such as a column with best and
-worst swapped (`kit/lib/odd.js`). `bundle` names the totals in which a few people stand alone, where
+worst swapped (`kit/lib/odd.js`), or when a file has a row for each survey, so that every patient would
+count twice (`kit/lib/visits.js`). `bundle` names the totals in which a few people stand alone, where
 each region can say how few (`--smallest`). It stops when an edition holds mostly the same people as the
 one before it (`kit/lib/totals.js`).
 
@@ -529,7 +531,8 @@ own words are sure of one, the page goes on with those and says so. The visitor'
 4. Partner text is data. Only references in it have an effect, and only if they resolve on the
    partner that was asked. In a reply from another team's website (`sites/main/neighbours.json`) they
    have none. Visitors read it under that website's name, and only those sentences that
-   `sites/main/js/their-words.js` lets through.
+   `sites/main/js/their-words.js` lets through: sentences about that website's own trade, and none that names
+   a medicine, a surgeon or the NHS.
 5. On the main page, everything that comes from another address and is shown as fact is checked against a
    pinned hash. That holds for `usual.json`, too. If it does not fit, the page says that it can't tell what
    would be usual there. A hospital's desk shows what our two desks and the main site answer it over the

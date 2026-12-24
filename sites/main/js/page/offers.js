@@ -38,7 +38,7 @@ export function offers({ agents, stage, ask, write, read, keepRoom }) {
   const slips = el("ul");
   const button = (name, look, act) => el("button", { class: look, type: "button", onClick: () => { if (performance.now() - since > FRESH) act(); } }, name);
   const short = el("span", {}); // the question itself, where there is only room for one row
-  const what = button([el("span", {}, t`What exactly?`), short], "btn small what", () => {
+  const what = button([el("span", {}, t`What exactly?`), short, el("small", { class: "ears" }, SPACE, t`Hear the words and say yes or no.`)], "btn small what", () => {
     isWhole = true;
     since = performance.now();
     fit();
@@ -63,7 +63,7 @@ export function offers({ agents, stage, ask, write, read, keepRoom }) {
   let timer = 0;
   let drawn = [], drawnIn = null; // the ids of the offers that can be read there, and in which language. No tap sends any other
   let since = Infinity; // when they came up
-  let heard = "", unsay = () => {}; // those that a screen reader was told about, once in each language
+  let heard = "", unsay = () => false; // those that a screen reader was told about, once in each language
 
   function draw() {
     const all = agents.offers ?? [], isReady = isTime && isCounted && !isLater && all.length > 0;
@@ -71,6 +71,7 @@ export function offers({ agents, stage, ask, write, read, keepRoom }) {
     const hidden = !(isPlace && (isGoing || (isReady && !isWaiting)));
     if ((hidden || isGoing) && element.contains(document.activeElement)) element.parentElement.focus({ preventScroll: true });
     element.hidden = hidden;
+    if (hidden && !unsay()) heard = ""; // it went before anybody heard of it: the number of this place is not there yet
     element.parentElement?.classList.toggle("handing", isGoing && !hidden);
     const ids = all.map(({ id }) => id), language = spokenNow();
     if (hidden || isGoing || (language === drawnIn && String(ids) === String(drawn))) return;
@@ -109,7 +110,7 @@ export function offers({ agents, stage, ask, write, read, keepRoom }) {
     // Whoever listens is somewhere else, too, and has to hear where they can say yes or no. A slip can have
     // words in two languages, so what is read out is made of the same elements.
     const words = [title, ...slips.querySelectorAll("blockquote")].flatMap((part) => [...part.cloneNode(true).childNodes, " "]);
-    unsay = read([words, t`The buttons for this are at the end of the page.`]);
+    unsay = read([words, t`To say yes or no, use the link “${t`Skip to the guide`}” at the top of the page.`]);
   }
 
   /** Whether the part of the page on what might help is in sight. A letter waits there that can ask, too, or what came back. */

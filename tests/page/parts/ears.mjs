@@ -3,6 +3,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { atFocus, faultsByEar, hears, listen, tabTo } from "../helpers/ears.mjs";
+import { gate } from "../helpers/model.mjs";
 import { offer } from "../helpers/offers.mjs";
 import { facts, THEIRS, visitWith } from "../helpers/visits.mjs";
 import { caption, openPage, scene } from "../helpers/window.mjs";
@@ -11,6 +12,8 @@ import { answered } from "./walk.mjs";
 const WORDS = "I live alone. I want to kneel in my garden again and sleep through the night. Is a new knee right for me?";
 const SAME = "Of 100 people who had a new knee, # said the same before the operation.";
 const ADDING = `heading: Adding up ${facts.desks.text} hospital desks`;
+/** Where the buttons of an offer are, for whoever hears it somewhere else on the page. */
+const YES = "To say yes or no, use the link “Skip to the guide” at the top of the page.";
 /** The title of an answer that was counted before. It says as much as the sentence that comes after the counting. */
 const KNEELING = `heading: ${facts.example.value} of 100 people like you could kneel down and get up again with little or no difficulty, about six months after a new knee. # more could, but with more difficulty. # could not. Some people never try.`;
 
@@ -100,6 +103,28 @@ export function ears(world) {
     assert.equal(await page.evaluate(() => document.activeElement.computedName), "women, change this");
   });
 
+  // Today the guide's long question is read out while the desks are still counting, and the number only after it.
+  test("at the second question, too, the number is said before the guide asks anything", { todo: "fault 1 in review/everybody.md" }, async (t) => {
+    const page = await openPage(t, world.sites, { kept: visitWith(GOALS, { told: [["alone", "I live alone"]] }), place: SCENES["an answer"].place, before: async (page) => {
+      await listen(page);
+      await page.route("**/bundles/knee-night.bin", async (route) => { await new Promise((goOn) => setTimeout(goOn, 1500)); await route.continue(); });
+    } });
+    await offer(page).waitFor();
+    await page.waitForTimeout(1000);
+    await page.evaluate(() => void globalThis.said.splice(0));
+    await page.getByRole("button", { name: "Next: sleep" }).first().click();
+    const spoken = await page.waitForFunction(() => { const lines = said.filter((line) => line.startsWith("says: ")); return lines.length > 1 && lines; });
+    assert.match((await spoken.jsonValue())[0], /^says: About six months after a new knee, \d+ of 100 people like you/);
+  });
+
+  // Today they are told that the buttons are at the end of the page. On a laptop the first one there is "What exactly?", the next one "No".
+  test("whoever is told of an offer finds a button that says how to get to a yes", { todo: "fault 2 in review/everybody.md" }, async (t) => {
+    const page = await openPage(t, world.sites, { width: 1280, height: 800, kept: visitWith(GOALS, { told: [["alone", "I live alone"]] }), place: SCENES["an answer"].place });
+    await offer(page).waitFor();
+    const names = await offer(page).getByRole("button").evaluateAll((all) => all.filter((one) => one.checkVisibility()).map((one) => one.computedName));
+    assert.ok(names.some((name) => /\b(yes|ask)\b/i.test(name)), names.join(", "));
+  });
+
   test("lines for ears only stand in whole words, or a screen reader would read letters", async (t) => {
     const page = await openPage(t, world.sites, { width: 360, height: 640, kept: visitWith(GOALS), place: SCENES["an answer"].place });
     await answered(page);
@@ -115,6 +140,32 @@ export function ears(world) {
       }
       return torn;
     }), []);
+  });
+
+  test("on a slow line whoever listens hears the number before the guide asks for anything, and gets from there to a yes", async (t) => {
+    const slow = gate();
+    t.after(slow.open);
+    const page = await openPage(t, world.sites, { width: 390, height: 844, kept: visitWith(GOALS, { told: [["alone", "I live alone"]] }), place: SCENES["an answer"].place, async before(page) {
+      await listen(page);
+      await page.route("**/bundles/knee-night.bin", async (route) => { await slow.step(); await route.continue().catch(() => {}); });
+    } });
+    await offer(page).waitFor();
+    assert.equal(await page.evaluate(() => [...document.body.children].filter((one) => one.checkVisibility()).at(-1).id), "guide", "at the end of the page are the buttons, not what was said last");
+    await page.locator("#answer .next .btn", { hasText: "Next: sleep" }).focus();
+    await page.waitForTimeout(600);
+    await page.evaluate(() => { globalThis.said.length = 0; });
+    await page.keyboard.press("Enter");
+    await page.waitForTimeout(2000);
+    await hears(page, ADDING);
+    slow.open();
+    await hears(page, "says: About six months after a new knee, # of 100 people like you had no knee pain in bed at night, …", `says: You wrote “I live alone”. Shall I ask two other websites? They are ours too. … ${YES}`);
+
+    await tabTo(page, "Skip to the guide", { back: true });
+    await page.keyboard.press("Enter");
+    await tabTo(page, /^(What exactly|Shall I ask two other websites|Ask two other websites)\? Hear the words and say yes or no\.$/);
+    await page.keyboard.press("Enter");
+    await page.waitForTimeout(800); // a tap in the first moment does not count (offers.js)
+    await tabTo(page, "Ask both");
   });
 
   for (const words of ["My knee is bad and I have chest pain right now", "I can't go on like this and I want to die"]) {
@@ -202,7 +253,7 @@ export function ears(world) {
       await press("A woman", [
         ADDING,
         `says: About six months after a new knee, ${facts.example.value} of 100 people like you could kneel down and get up again with little or no difficulty. # more could, but with more difficulty. # could not.`,
-        "says: You wrote “I live alone”. Shall I ask two other websites? They are ours too. The recovery desk: … The evidence desk: … The buttons for this are at the end of the page.",
+        `says: You wrote “I live alone”. Shall I ask two other websites? They are ours too. The recovery desk: … The evidence desk: … ${YES}`,
       ]);
       // The offer still stands there when they come back, and is not said again. Neither is the number: the title has it.
       await press(/^And the pain\? Of everyone, \d+ of 100 /, ["heading: # of 100 people had less pain than before the operation, about six months after a new knee. For # it was the same, and # had more pain. …"]);
@@ -211,7 +262,7 @@ export function ears(world) {
       await page.route(`${world.sites.relay}/**`, async (route) => { await page.waitForTimeout(500); await route.continue(); }); // so that there is something to wait for
       await press("Ask both", ["complementary: The guide", "says: Asking the recovery desk and the evidence desk", "heading: Two other websites have answered.", "says: The recovery desk says: … The evidence desk says: …"]);
       await press("Next: sleep", [ADDING, "says: About six months after a new knee, # of 100 people like you had no knee pain in bed at night, or only on one or two nights in four weeks. # had it on some nights. # had it on most nights or every night.",
-        "says: Shall I ask the evidence desk? It is a website of its own, and ours too. The evidence desk: … The buttons for this are at the end of the page."]);
+        `says: Shall I ask the evidence desk? It is a website of its own, and ours too. The evidence desk: … ${YES}`]);
       await press("Make a page for my appointment", ["heading: For my appointment"]);
       // By way of their goals they come to the same answers once more. The offer that nobody has answered comes back in silence.
       await press("Change something", ["heading: I heard two things"]);

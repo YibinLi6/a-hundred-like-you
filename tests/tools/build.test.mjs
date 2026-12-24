@@ -92,8 +92,8 @@ test("a page names its picture for a chat by its whole address", { skip }, () =>
 });
 
 test("epoch.json names the files of the other sites by their hashes", { skip }, () => {
-  const { regions, cards, desks } = JSON.parse(read("main", "epoch.json"));
-  assert.equal(desks, sha256(inOut("main", "desks.json")));
+  const { regions, cards, desks, ages } = JSON.parse(read("main", "epoch.json"));
+  assert.deepEqual([desks, ages], ["desks.json", "ages.json"].map((file) => sha256(inOut("main", file))));
   for (const { id, origin, sha256: hash, bundles } of regions) {
     assert.equal(origin, originsOf("prod").desks[id]);
     assert.equal(hash, sha256(inOut(`desks-${id}`, "region.json")));
@@ -102,11 +102,23 @@ test("epoch.json names the files of the other sites by their hashes", { skip }, 
   assert.deepEqual(cards, { evidence: { url: `${originsOf("prod").evidence}/cards.json`, sha256: sha256(inOut("evidence", "cards.json")) } });
 });
 
+test("the main site has the signs that need a call in a file of its own, from the recovery desk's cards", { skip }, async () => {
+  const cards = path.join(home, "sites", "recovery", "cards.json"), signs = () => JSON.parse(read("main", "signs.json"));
+  const urgent = { ref: "H01", joints: ["knee"], title: "Signs", signs: [{ call: "Call 999", if: ["it hurts"], why: "It can't wait." }], limits: "Not all.", source: "NHS", year: 2026, url: "https://nhs.example/" };
+  assert.deepEqual(signs(), []);
+  writeFileSync(cards, JSON.stringify([{ ref: "H05", when: "later" }, { ...urgent, when: "urgent", says: "Call.", topics: ["clot"] }]));
+  await run();
+  assert.deepEqual(signs(), [urgent], "only what the page shows");
+  rmSync(cards);
+  await run();
+  assert.deepEqual(signs(), []);
+});
+
 test("epoch.json says where our code is, once it is public", { skip }, async () => {
   const { source = null } = originsOf("prod");
   assert.equal(JSON.parse(read("main", "epoch.json")).source, source);
   if (source) assert.match(source, /^https:\/\/\S+[^/]$/, "the page adds what comes after it, with a slash in front");
-  const given = { data: await buildDesks(), out: path.join(home, "out"), catalogue: await readJson(inRoot("shared", "catalogue", "catalogue.json")) };
+  const given = { data: await buildDesks(), out: path.join(home, "out"), catalogue: await readJson(inRoot("shared", "catalogue", "catalogue.json")), ages: "{}" };
   const file = await epochFile({ ...given, origins: { ...originsOf("prod"), source: "https://code.example/a-hundred" } });
   assert.equal(JSON.parse(file).source, "https://code.example/a-hundred");
 });
@@ -128,7 +140,7 @@ test("a strict build follows every link, once all sites are there", { skip }, as
   writeFileSync(path.join(home, "sites", "recovery", "index.html"), `<a href="cards.json">Cards</a> <a href="${originsOf("prod").evidence}/cards.json">Others</a>`);
   assert.deepEqual((await run()).problems, []);
   assert.deepEqual((await run({ strict: true })).problems, ["recovery/index.html asks for cards.json, which is not there"]);
-  writeFileSync(path.join(home, "sites", "recovery", "cards.json"), '{ "cards": [] }');
+  writeFileSync(path.join(home, "sites", "recovery", "cards.json"), "[]");
   assert.deepEqual((await run({ strict: true })).problems, []);
   rmSync(path.join(home, "sites", "main", "check", "card.png"));
   assert.deepEqual((await run({ strict: true })).problems, [`main/check/index.html asks for ${originsOf("prod").main}/check/card.png, which is not there`]);

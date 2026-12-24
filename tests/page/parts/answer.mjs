@@ -59,10 +59,8 @@ export function answer(world) {
   });
 
   test("on a laptop the way to the proof is in sight beside the number, however much there is to say", async (t) => {
-    const ids = ["knee-kneel", "hip-sudden", "knee-transport"];
-    const page = await openPage(t, world.sites, { kept: visitWith(ids, { taps: { sex: "woman", disability: "yes" } }), place: { scene: "sheet" } });
-    for (const id of ids) {
-      await goTo(page, { scene: "answer", question: id });
+    for (const id of ["knee-kneel", "hip-sudden", "knee-transport"]) {
+      const page = await openPage(t, world.sites, { kept: visitWith([id], { taps: { sex: "woman", disability: "yes" } }), place: { scene: "answer", question: id } });
       await answered(page);
       for (const [width, height] of [[1440, 900], [1440, 760], [1536, 730], [1280, 720]]) {
         await page.setViewportSize({ width, height });
@@ -80,7 +78,7 @@ export function answer(world) {
     assert.deepEqual([rows[0], rows[1] + rows[2], rows[3] + rows[4]], [value("example-last"), value("example-next"), value("example")]);
     assert.match(await textOf(page, "#levels"), new RegExp(`${facts["example-easier"].text} found it easier than before the operation\\. For ${100 - value("example-easier")} it was the same\\.$`));
     const sure = await textOf(page, "#limits");
-    for (const words of [`We tried such ranges on a later year, and they held for ${facts["range-held"].text} people.`, "About one in four who had the operation are counted.", `Under 60 it was ${facts["example-under-60"].text}, and at 80 or over ${facts["example-80-or-over"].text}.`]) assert.ok(sure.includes(words), words);
+    for (const words of [`We tried such ranges on a later year, and they held for ${facts["range-held"].text} people.`, "About one in four who had the operation are counted.", `If the missing people had done that much worse, it would be ${facts["knee-kneel-if-worse"].text} for everyone, and not ${value("knee-kneel-everyone")}.`]) assert.ok(sure.includes(words), words);
     assert.match(await textOf(page, "#help"), /^What might help\? Some people never try\. In a study of 122 people/);
   });
 
@@ -94,6 +92,7 @@ export function answer(world) {
       await answered(page);
       const [first, second, third, held] = ["year-1", "year-2", "year-3", "range-held"].map((what) => value(`${id}-${what}`));
       await falling.filter({ hasText: `it was ${first} of 100, then ${second}, then ${third}. So here the range held for only ${held} of 100 people.` }).waitFor();
+      await page.locator("#limits li", { hasText: `it would be ${value(`${id}-if-worse`)} of 100 for everyone, and not ${value(`${id}-everyone`)}.` }).waitFor();
     }
     await goTo(page, { scene: "answer", question: "knee-night" });
     await answered(page);

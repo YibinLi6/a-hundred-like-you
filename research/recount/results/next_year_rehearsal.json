@@ -1,0 +1,503 @@
+{
+ "2023/24, told from 2022/23": {
+  "passed": true,
+  "failed because": [],
+  "a typical goal": {
+   "off by": 1.2932319066454412,
+   "chance alone": 0.7083782111901966,
+   "skill": 6.468592290056896
+  },
+  "the lowest skill": {
+   "knee-pain": 2.143979402662144
+  },
+  "the range held for, of 100": 97.01165309822788,
+  "goals whose range held for fewer than 90 of 100": [
+   "knee-pain",
+   "knee-night",
+   "knee-transport"
+  ],
+  "our example": {
+   "told": 14,
+   "range": [
+    11,
+    17
+   ],
+   "people then": 2760,
+   "of 100 then": 12.427536231884059,
+   "of 100 then, by chance": [
+    11.248755536272697,
+    13.71076074202509
+   ]
+  },
+  "goals": {
+   "knee-kneel": {
+    "people": 17774,
+    "off by": 1.6168438854630787,
+    "chance alone": 0.814791441130531,
+    "skill": 10.136058195033781,
+    "the range held for, of 100": 100.0,
+    "everyone, told": 30.80709534368071,
+    "everyone, then": 29.71193878699224
+   },
+   "knee-pain": {
+    "people": 17742,
+    "off by": 2.2103986189722433,
+    "chance alone": 0.8883909316815908,
+    "skill": 2.143979402662144,
+    "the range held for, of 100": 75.2677262991771,
+    "everyone, told": 61.30188512257722,
+    "everyone, then": 59.15342126028632
+   },
+   "knee-night": {
+    "people": 17787,
+    "off by": 1.764831418964222,
+    "chance alone": 0.7994480400635878,
+    "skill": 6.275154718345455,
+    "the range held for, of 100": 89.77905211671445,
+    "everyone, told": 63.586812018080295,
+    "everyone, then": 62.28144150222072
+   },
+   "knee-wash": {
+    "people": 17735,
+    "off by": 0.7707045918537786,
+    "chance alone": 0.5244875362237807,
+    "skill": 7.899213855352405,
+    "the range held for, of 100": 100.0,
+    "everyone, told": 88.85005088270431,
+    "everyone, then": 88.55934592613475
+   },
+   "knee-transport": {
+    "people": 17734,
+    "off by": 1.9788204648776557,
+    "chance alone": 0.7619365302881721,
+    "skill": 6.662029861768337,
+    "the range held for, of 100": 88.44592308559828,
+    "everyone, told": 74.15571194617802,
+    "everyone, then": 72.66268185406564
+   },
+   "knee-walk": {
+    "people": 17762,
+    "off by": 0.9965354356212329,
+    "chance alone": 0.6450833393896553,
+    "skill": 7.836947566946795,
+    "the range held for, of 100": 100.0,
+    "everyone, told": 83.32297309297576,
+    "everyone, then": 82.82288030627181
+   },
+   "knee-stand": {
+    "people": 17770,
+    "off by": 1.432031364700725,
+    "chance alone": 0.7020999155398315,
+    "skill": 5.246132501638378,
+    "the range held for, of 100": 98.47495779403489,
+    "everyone, told": 79.81378851695854,
+    "everyone, then": 78.8519977490152
+   },
+   "knee-limp": {
+    "people": 17775,
+    "off by": 1.3898427137051927,
+    "chance alone": 0.6825322403075988,
+    "skill": 3.8053031224576817,
+    "the range held for, of 100": 100.0,
+    "everyone, told": 82.3573773400763,
+    "everyone, then": 81.53586497890295
+   },
+   "knee-work": {
+    "people": 17772,
+    "off by": 1.9294227109788702,
+    "chance alone": 0.7538414569130963,
+    "skill": 7.190367747486204,
+    "the range held for, of 100": 96.73081251406708,
+    "everyone, told": 75.44450849110983,
+    "everyone, then": 74.54985370245329
+   },
+   "knee-giveway": {
+    "people": 17389,
+    "off by": 1.2339552630553374,
+    "chance alone": 0.5161294801625618,
+    "skill": 3.8819455915777845,
+    "the range held for, of 100": 96.70481338777388,
+    "everyone, told": 90.38733942265422,
+    "everyone, then": 90.39622750014377
+   },
+   "knee-shop": {
+    "people": 17778,
+    "off by": 1.510418609331952,
+    "chance alone": 0.6549289804529642,
+    "skill": 18.64522484054213,
+    "the range held for, of 100": 99.8931263359208,
+    "everyone, told": 78.33909421253213,
+    "everyone, then": 77.2640341995725
+   },
+   "knee-stairs": {
+    "people": 17776,
+    "off by": 1.6353983018718685,
+    "chance alone": 0.7567462715125306,
+    "skill": 12.121674028493889,
+    "the range held for, of 100": 99.17304230423042,
+    "everyone, told": 73.88625382330777,
+    "everyone, then": 72.71602160216023
+   },
+   "hip-pain": {
+    "people": 14572,
+    "off by": 1.266510951293121,
+    "chance alone": 0.8292664474787109,
+    "skill": 2.177021330381379,
+    "the range held for, of 100": 100.0,
+    "everyone, told": 72.94828274760384,
+    "everyone, then": 72.76969530606642
+   },
+   "hip-sudden": {
+    "people": 14120,
+    "off by": 0.6041250404887261,
+    "chance alone": 0.7022352266743672,
+    "skill": 3.398726166179622,
+    "the range held for, of 100": 100.0,
+    "everyone, told": 85.63954135589447,
+    "everyone, then": 85.28328611898017
+   },
+   "hip-night": {
+    "people": 14119,
+    "off by": 1.1207311792004155,
+    "chance alone": 0.8250143483120637,
+    "skill": 4.419725476462933,
+    "the range held for, of 100": 100.0,
+    "everyone, told": 77.48219056099732,
+    "everyone, then": 76.60599192577378
+   },
+   "hip-wash": {
+    "people": 14562,
+    "off by": 0.7023261348134688,
+    "chance alone": 0.5864092669456475,
+    "skill": 5.736818693303314,
+    "the range held for, of 100": 98.35187474248043,
+    "everyone, told": 89.24704356070056,
+    "everyone, then": 88.8202170031589
+   },
+   "hip-transport": {
+    "people": 14508,
+    "off by": 0.8136993051089385,
+    "chance alone": 0.7064006454599094,
+    "skill": 6.9788532635343685,
+    "the range held for, of 100": 98.36641852770886,
+    "everyone, told": 83.10536600030062,
+    "everyone, then": 82.77502067824648
+   },
+   "hip-walk": {
+    "people": 14485,
+    "off by": 1.3558356319020262,
+    "chance alone": 0.6660789401332406,
+    "skill": 7.950305323121021,
+    "the range held for, of 100": 99.88263721090783,
+    "everyone, told": 85.89415600702283,
+    "everyone, then": 84.80497065930273
+   },
+   "hip-stand": {
+    "people": 14109,
+    "off by": 1.21467979086218,
+    "chance alone": 0.6141701623420375,
+    "skill": 3.8345282989027396,
+    "the range held for, of 100": 100.0,
+    "everyone, told": 88.53308086433505,
+    "everyone, then": 87.84463817421504
+   },
+   "hip-limp": {
+    "people": 14094,
+    "off by": 0.8703386025439045,
+    "chance alone": 0.7162676183051178,
+    "skill": 3.645894543651218,
+    "the range held for, of 100": 100.0,
+    "everyone, told": 83.66755793226382,
+    "everyone, then": 83.31914289768696
+   },
+   "hip-work": {
+    "people": 14096,
+    "off by": 0.9010970283635811,
+    "chance alone": 0.7062204483773327,
+    "skill": 5.454987868744443,
+    "the range held for, of 100": 99.98581157775256,
+    "everyone, told": 84.6016713091922,
+    "everyone, then": 84.26503972758229
+   },
+   "hip-socks": {
+    "people": 14510,
+    "off by": 1.3199528619977614,
+    "chance alone": 0.8483584292413261,
+    "skill": 12.615791665240883,
+    "the range held for, of 100": 100.0,
+    "everyone, told": 73.43217792025646,
+    "everyone, then": 73.34252239834596
+   },
+   "hip-shop": {
+    "people": 14501,
+    "off by": 1.585767359802874,
+    "chance alone": 0.7103557769204837,
+    "skill": 20.59926758480578,
+    "the range held for, of 100": 91.98675953382526,
+    "everyone, told": 79.27043142756928,
+    "everyone, then": 78.56699537962899
+   },
+   "hip-stairs": {
+    "people": 14492,
+    "off by": 1.2295524272536713,
+    "chance alone": 0.7226973542865502,
+    "skill": 16.39069315037166,
+    "the range held for, of 100": 100.0,
+    "everyone, told": 80.21344824130675,
+    "everyone, then": 79.85095224951696
+   }
+  }
+ },
+ "2024/25, told from both years before": {
+  "passed": true,
+  "failed because": [],
+  "a typical goal": {
+   "off by": 0.8672654948483383,
+   "chance alone": 0.6012816298936723,
+   "skill": 6.011182077858368
+  },
+  "the lowest skill": {
+   "knee-pain": 1.6465229964779837
+  },
+  "the range held for, of 100": 95.8928102121269,
+  "goals whose range held for fewer than 90 of 100": [
+   "knee-kneel",
+   "knee-pain"
+  ],
+  "our example": {
+   "told": 13,
+   "range": [
+    11,
+    16
+   ],
+   "people then": 3611,
+   "of 100 then": 10.88341179728607,
+   "of 100 then, by chance": [
+    9.908898036330555,
+    11.94106323633815
+   ]
+  },
+  "goals": {
+   "knee-kneel": {
+    "people": 24352,
+    "off by": 2.576813704128446,
+    "chance alone": 0.6943106037313619,
+    "skill": 8.754131684765575,
+    "the range held for, of 100": 71.06192509855454,
+    "everyone, told": 30.32437258208511,
+    "everyone, then": 28.432982917214193
+   },
+   "knee-pain": {
+    "people": 24363,
+    "off by": 2.446491562794378,
+    "chance alone": 0.7665405315225007,
+    "skill": 1.6465229964779837,
+    "the range held for, of 100": 73.0534006485244,
+    "everyone, told": 60.35696579077838,
+    "everyone, then": 58.01830644830276
+   },
+   "knee-night": {
+    "people": 24374,
+    "off by": 1.8167658914362137,
+    "chance alone": 0.6755752779753069,
+    "skill": 6.663335562218641,
+    "the range held for, of 100": 96.02445228522197,
+    "everyone, told": 63.011424181597405,
+    "everyone, then": 61.51226716993518
+   },
+   "knee-wash": {
+    "people": 24358,
+    "off by": 0.6607270972678359,
+    "chance alone": 0.4503569479425273,
+    "skill": 9.43918958426786,
+    "the range held for, of 100": 100.0,
+    "everyone, told": 88.72223324077747,
+    "everyone, then": 88.8455538221529
+   },
+   "knee-transport": {
+    "people": 24355,
+    "off by": 0.6322240685766393,
+    "chance alone": 0.627016051752952,
+    "skill": 7.57582700249988,
+    "the range held for, of 100": 99.05974132621638,
+    "everyone, told": 73.49914449376348,
+    "everyone, then": 73.62759187025252
+   },
+   "knee-walk": {
+    "people": 24348,
+    "off by": 0.8496136161198308,
+    "chance alone": 0.5442415789206416,
+    "skill": 7.657530439302029,
+    "the range held for, of 100": 100.0,
+    "everyone, told": 83.10247244563598,
+    "everyone, then": 83.35797601445704
+   },
+   "knee-stand": {
+    "people": 24357,
+    "off by": 1.1978710998456468,
+    "chance alone": 0.6033438407874557,
+    "skill": 5.189681580767314,
+    "the range held for, of 100": 99.967155232582,
+    "everyone, told": 79.38995660260385,
+    "everyone, then": 78.65500677423329
+   },
+   "knee-limp": {
+    "people": 24351,
+    "off by": 0.574665239814518,
+    "chance alone": 0.5840272470878861,
+    "skill": 3.799482622276207,
+    "the range held for, of 100": 100.0,
+    "everyone, told": 81.99518813403775,
+    "everyone, then": 82.03769865713933
+   },
+   "knee-work": {
+    "people": 24358,
+    "off by": 1.0978811393370789,
+    "chance alone": 0.6510635383746035,
+    "skill": 6.266064399041904,
+    "the range held for, of 100": 100.0,
+    "everyone, told": 75.05021698698079,
+    "everyone, then": 74.6818293784383
+   },
+   "knee-giveway": {
+    "people": 22634,
+    "off by": 0.6549073900776643,
+    "chance alone": 0.4514651004003692,
+    "skill": 5.140877360886121,
+    "the range held for, of 100": 100.0,
+    "everyone, told": 90.39142147799905,
+    "everyone, then": 90.50985243439074
+   },
+   "knee-shop": {
+    "people": 24360,
+    "off by": 0.5954020754781878,
+    "chance alone": 0.5655743423626592,
+    "skill": 19.184761693918205,
+    "the range held for, of 100": 95.99343185550082,
+    "everyone, told": 77.8653579218719,
+    "everyone, then": 78.83825944170772
+   },
+   "knee-stairs": {
+    "people": 24355,
+    "off by": 0.9460381558137544,
+    "chance alone": 0.6469937174702867,
+    "skill": 11.026451940653082,
+    "the range held for, of 100": 96.62492301375487,
+    "everyone, told": 73.37052187926119,
+    "everyone, then": 73.41408335044139
+   },
+   "hip-pain": {
+    "people": 20974,
+    "off by": 0.8849173735768459,
+    "chance alone": 0.7102085833107631,
+    "skill": 1.7433555707508042,
+    "the range held for, of 100": 99.6233431868027,
+    "everyone, told": 72.87307825684891,
+    "everyone, then": 73.90578811862306
+   },
+   "hip-sudden": {
+    "people": 19147,
+    "off by": 1.40122033736262,
+    "chance alone": 0.59765813278949,
+    "skill": 2.557284874605803,
+    "the range held for, of 100": 91.99352378962762,
+    "everyone, told": 85.4827650688774,
+    "everyone, then": 85.24573040162949
+   },
+   "hip-night": {
+    "people": 19146,
+    "off by": 1.211747719762976,
+    "chance alone": 0.7051284272489887,
+    "skill": 3.9898055947745537,
+    "the range held for, of 100": 93.52345137365508,
+    "everyone, told": 77.09664350048307,
+    "everyone, then": 76.50161913715658
+   },
+   "hip-wash": {
+    "people": 20973,
+    "off by": 0.6578349698337036,
+    "chance alone": 0.49031372179445576,
+    "skill": 5.7562997566748315,
+    "the range held for, of 100": 98.81275926190817,
+    "everyone, told": 89.06742189983528,
+    "everyone, then": 89.13364802364946
+   },
+   "hip-transport": {
+    "people": 20905,
+    "off by": 1.1196613695562094,
+    "chance alone": 0.5907884658803972,
+    "skill": 5.602390657420675,
+    "the range held for, of 100": 100.0,
+    "everyone, told": 82.96631560623204,
+    "everyone, then": 83.58765845491509
+   },
+   "hip-walk": {
+    "people": 20884,
+    "off by": 0.5267484729384176,
+    "chance alone": 0.5560840772690842,
+    "skill": 8.550593182989752,
+    "the range held for, of 100": 100.0,
+    "everyone, told": 85.43579314352121,
+    "everyone, then": 85.77858647768628
+   },
+   "hip-stand": {
+    "people": 19135,
+    "off by": 0.990455914059636,
+    "chance alone": 0.5337826042279672,
+    "skill": 3.6478401965038043,
+    "the range held for, of 100": 99.4042330807421,
+    "everyone, told": 88.23015749259316,
+    "everyone, then": 88.18918212699242
+   },
+   "hip-limp": {
+    "people": 19134,
+    "off by": 0.5873337499911176,
+    "chance alone": 0.6272682779473339,
+    "skill": 3.7039884387388478,
+    "the range held for, of 100": 100.0,
+    "everyone, told": 83.51432316045684,
+    "everyone, then": 83.83505801191596
+   },
+   "hip-work": {
+    "people": 19132,
+    "off by": 0.8101944659248649,
+    "chance alone": 0.6083050182154298,
+    "skill": 5.503737333177328,
+    "the range held for, of 100": 100.0,
+    "everyone, told": 84.45359795294264,
+    "everyone, then": 84.58603386995608
+   },
+   "hip-socks": {
+    "people": 20909,
+    "off by": 1.4690804152153742,
+    "chance alone": 0.6984622636548126,
+    "skill": 10.885532855797154,
+    "the range held for, of 100": 96.6569419867043,
+    "everyone, told": 73.39444218831584,
+    "everyone, then": 73.24118800516524
+   },
+   "hip-shop": {
+    "people": 20900,
+    "off by": 0.8297544266755793,
+    "chance alone": 0.5905810571302428,
+    "skill": 19.971893678468366,
+    "the range held for, of 100": 98.19617224880382,
+    "everyone, told": 78.97440362180045,
+    "everyone, then": 80.1244019138756
+   },
+   "hip-stairs": {
+    "people": 20896,
+    "off by": 0.6632550080721569,
+    "chance alone": 0.5992194189998887,
+    "skill": 15.115136363267146,
+    "the range held for, of 100": 95.34839203675345,
+    "everyone, told": 80.06095791001451,
+    "everyone, then": 80.62787136294027
+   }
+  }
+ },
+ "new in the files of 2024/25": [
+  "hip: X in Gender",
+  "knee: X in Gender"
+ ]
+}

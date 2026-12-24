@@ -32,7 +32,7 @@ before(async () => {
   for (const { id } of REGIONS) servers[id] = await serveSite(path.join(data, id), 0, { headers });
   const origins = { desks: Object.fromEntries(REGIONS.map(({ id }) => [id, addressOf(servers[id])])) };
   const catalogue = await readJson(inRoot("shared", "catalogue", "catalogue.json"));
-  await writeFile(path.join(site, "epoch.json"), await epochFile({ data, origins, out: site, catalogue }));
+  await writeFile(path.join(site, "epoch.json"), await epochFile({ data, origins, out: site, catalogue, ages: "{}" }));
   await writeFile(path.join(site, "index.html"), "<!doctype html><title>Counting</title>");
   servers.main = await serveSite(site, 0, { headers });
   page = await browser.newPage();

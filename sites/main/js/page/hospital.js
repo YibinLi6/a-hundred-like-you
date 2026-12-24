@@ -165,7 +165,8 @@ export function hospital(page) {
     look();
   }
 
-  new IntersectionObserver(([{ isIntersecting }]) => { near = isIntersecting; look(); }, { rootMargin: "50%" }).observe(element);
+  // A phone that is busy tells of several changes at once. The last one counts.
+  new IntersectionObserver((changes) => { near = changes.at(-1).isIntersecting; look(); }, { rootMargin: "50%" }).observe(element);
   visit.on("change", ({ what }) => {
     if (what === "hospital") page.hospitalAt = visit.words.length;
     if (question && (what === "hospital" || (what === "words" && !visit.hospital))) draw();

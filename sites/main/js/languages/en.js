@@ -27,9 +27,11 @@ export default {
   // who had nothing to gain, so that it starts with those who stayed the same. The last is for when it was
   // worse for nobody.
   thanBefore: ["for {n} of 100 it was better than before the operation", "for {n} it was the same", "for {n} it was worse", "for {n} of 100 it was the same as before the operation", "for nobody was it worse"],
+  // For somebody who asks how many were worse, those come first, and whoever said "much better" last.
+  worseFirst: (joint) => [`said their ${joint} problems were the same as before or worse`, "{n} said much better"],
 
   // How one hospital's figure lies next to what chance does, as on the page of its desk.
-  within: (usual, low, high) => `That is within what chance does: ${usual}, and chance alone puts a hospital with this many answers anywhere from ${low} to ${high}.`,
+  within: (usual, low, high) => `That is within what chance does: ${usual}, and chance alone puts most hospitals with this many answers between ${low} and ${high}.`,
   outside: (usual, low, high) => `That is a little outside what chance usually does: ${usual}, and chance alone puts most hospitals with this many answers between ${low} and ${high}, but not all of them.`,
   far: (usual, low, high) => `Chance alone hardly explains the difference: ${usual}, and chance puts most hospitals with this many answers between ${low} and ${high}.`,
   usual: (n, alike) => (alike ? `${n} of 100 would be usual for people who started out alike` : `${n} of 100 is usual across England`),
@@ -58,6 +60,7 @@ export default {
   missing: (regions) => `This is without ${regions}: the figures from there can't be read right now.`,
   notSent: (site) => `Nothing was sent to ${site.replace(/^The /, "the ")}, so I don't know what it would say. You can ask me again, or open its page yourself.`,
   noAnswer: (site) => `${site} did not answer, so I don't know what it would say. Please try again in a moment, or open its page yourself.`,
+  tooMuch: (site) => `${site} wanted more of the AI than a question is worth, so I stopped it. You can open its page yourself.`,
   noHospital: "You picked no hospital, so nobody was asked. Ask me again when you want to pick one.",
 
   // The desks, as captions call them, and what they or somebody else's website say. card is a title with
@@ -105,6 +108,9 @@ export default {
   heardBut: (words, others) => `I heard ${words}, but nobody was asked about ${others}.`,
   nobodyAsked: (others) => `Nobody was asked about ${others}.`,
   notAsked: "Nobody was asked about that.",
+  onlyThere: { kneel: "kneeling", giveway: "the knee giving way", sudden: "sudden sharp pain", socks: "putting on socks or tights" }, // what people with only one of the joints were asked about
+  notWith: (joint, topics) => `People with ${NEW[joint]} were not asked about ${topics}.`,
+  whatElse: "What else matters to you?",
   closest: ({ name }) => `The closest question is "${name.toLowerCase()}".`,
   whichJoint: "Is it about your knee or your hip?",
   choice: "Whether to have it is for you and your surgeon to decide.",

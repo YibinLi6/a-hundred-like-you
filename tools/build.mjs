@@ -13,6 +13,7 @@ import { cp, mkdir, readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
+import { agesFile } from "./ages.mjs";
 import { sayWebsites } from "./agentic.mjs";
 import { buildDesks } from "./build-desks.mjs";
 import { epochFile } from "./epoch.mjs";
@@ -96,9 +97,23 @@ class Work {
       shared,
       prepare: async (out) => {
         await cp(inRoot("data", "desks.json"), path.join(out, "desks.json"));
-        await writeFile(path.join(out, "epoch.json"), await epochFile({ data, origins: this.origins, out: this.out, catalogue: shared.catalogue }));
+        const ages = await agesFile(shared.catalogue);
+        await writeFile(path.join(out, "ages.json"), ages);
+        await writeFile(path.join(out, "epoch.json"), await epochFile({ data, origins: this.origins, out: this.out, catalogue: shared.catalogue, ages }));
+        await writeFile(path.join(out, "signs.json"), `${JSON.stringify(await this.signs(), null, 1)}\n`);
       },
     });
+  }
+
+  /**
+   * The signs after an operation that need a call to 999 or 111, from the cards of the recovery desk. The page shows
+   * them to everybody. So the main site has them in a file of its own, and asks no other website for them.
+   */
+  async signs() {
+    const file = path.join(this.sites, "recovery", "cards.json");
+    if (!(await exists(file))) return [];
+    const urgent = (await readJson(file)).filter(({ when }) => when === "urgent");
+    return urgent.map(({ ref, joints, title, signs, limits, source, year, url }) => ({ ref, joints, title, signs, limits, source, year, url }));
   }
 
   region({ region: { id, name }, data, shared }) {

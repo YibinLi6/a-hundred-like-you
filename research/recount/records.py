@@ -8,7 +8,9 @@ columns. `codes.py` then proves the reading on the files themselves.
 import csv
 import json
 import math
+import re
 from functools import lru_cache
+from itertools import product
 from pathlib import Path
 
 import numpy as np
@@ -223,6 +225,18 @@ def page_groups(q, learn):
     return {key: np.concatenate(who) for key, who in groups.items()}
 
 
+# The names that the catalogue gives to the answers. "any" is somebody who skipped the question.
+ANSWERS = {"now": {answer: str(answer) for answer in range(5)}, "sex": {2: "woman", 1: "man"}, "conditions": {0: "0", 1: "1", 2: "2+"},
+           **{trait: {1: "yes", 2: "no"} for trait in ("disability", "anxious", "long")}}
+
+
+def groups_by_name(q):
+    """Each group a visitor can land in, whatever they tap or skip, as (name, who is in it), such as "0 yes woman"."""
+    for tapped in product(*({**ANSWERS[trait], NONE: "any"}.items() for trait in q.traits)):
+        match = {trait: value for trait, (value, _) in zip(q.traits, tapped) if value != NONE}
+        yield " ".join(name for _, name in tapped) or "any", q.like(**match)
+
+
 def wilson(hits, n, z=1.959963984540054):
     """The 95% range of Wilson (1927) for a share."""
     p, spread = hits / n, z * z / n
@@ -243,7 +257,11 @@ def of100(share):
     return math.floor(100 * share + 0.5)
 
 
-def save(name, data):
+def save(name, data, short=False):
+    """Writes results/<name>.json. `short`: lists of numbers stand in one line."""
     RESULTS.mkdir(exist_ok=True)
     text = json.dumps(data, indent=1, ensure_ascii=False, default=lambda number: number.item())
+    if short:
+        for inside in (r"[^\[\]{}]", r"(?:\[[^\[\]{}]*\]|[^\[\]{}])"):  # first the innermost, then the lists of those
+            text = re.sub(rf"\[\s+({inside}*?)\s+\]", lambda found: "[" + re.sub(r",\s+", ", ", found.group(1)) + "]", text)
     (RESULTS / f"{name}.json").write_text(text + "\n", encoding="utf-8")

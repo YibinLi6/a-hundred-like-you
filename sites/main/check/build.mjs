@@ -11,8 +11,8 @@ import { GOAL, VISITOR } from "./js/example.js";
 import { countAnswers, readRecords } from "./js/records.js";
 import { RESULTS } from "./js/results.js";
 
-/** What we wrote down before the test on a year that nobody had looked at. */
-const PLAN = "research/unseen-year.md";
+/** What we wrote down before the test on a year that nobody had looked at, and before the one that comes next. */
+const PLANS = { "unseen-year": "research/unseen-year.md", "next-year": "research/NEXT-YEAR.md" };
 /** The tests of the AI models. As long as they are not there, the page does without them. */
 const MODELS = "models";
 
@@ -32,13 +32,13 @@ const copyOf = (file) => `${COPIES}/${file}.gz`;
  */
 export default async function buildCheck({ out, root = ROOT }) {
   const missing = [];
-  for (const file of [...RESULTS.map(result), PLAN]) if (!(await isThere(path.join(root, file)))) missing.push(file);
+  for (const file of [...RESULTS.map(result), ...Object.values(PLANS)]) if (!(await isThere(path.join(root, file)))) missing.push(file);
   if (missing.length > 0) throw new Error(`"Check our work" needs ${missing.join(" and ")}. research/README.md says how to make the results.`);
   const copies = await packFiles({ root });
   const numbers = await publicNumbers({ root, copies });
   await mkdir(path.join(out, "results"), { recursive: true });
   for (const name of [...RESULTS, ...(numbers.models ? [MODELS] : [])]) await cp(path.join(root, result(name)), path.join(out, "results", `${name}.json`));
-  await cp(path.join(root, PLAN), path.join(out, "results", "unseen-year.txt")); // as text, which every browser shows
+  for (const [name, file] of Object.entries(PLANS)) await cp(path.join(root, file), path.join(out, "results", `${name}.txt`)); // as text, which every browser shows
   await mkdir(path.join(out, COPIES), { recursive: true });
   for (const [name, bytes] of copies) await writeFile(path.join(out, name), bytes);
   await writeFile(path.join(out, "numbers.json"), JSON.stringify(numbers));

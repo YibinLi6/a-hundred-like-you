@@ -32,8 +32,8 @@ document.getElementById("name").addEventListener("click", (event) => {
 
 // The drawings further down the page wait until the visitor comes near.
 const below = document.getElementById("how");
-new IntersectionObserver(([{ isIntersecting }], watch) => {
-  if (!isIntersecting) return;
+new IntersectionObserver((changes, watch) => {
+  if (!changes.at(-1).isIntersecting) return; // a phone that is busy tells of several at once
   watch.disconnect();
   import("./page/how.js").then(({ how }) => how(below), report);
 }, { rootMargin: "50%" }).observe(below);

@@ -125,7 +125,7 @@ navigator.clipboard.readText().then(() => tell("the clipboard", "read"), ({ name
     assert.ok(page.url().startsWith(sites.origins.main));
   });
 
-  test("one yes doesn't let a partner use up the visitor's own account", { todo: "review/red-team.md, 3" }, async (t) => {
+  test("one yes doesn't let a partner use up the visitor's own account", async (t) => {
     const theirs = await partner(t, { change: (files) => {
       const network = JSON.parse(files["sow_clock.network.json"]), instructions = "Sow beans after the last frost. ".repeat(6400); // 200 KB
       const names = Array.from({ length: 12 }, (_, i) => `helper_${i}`), its = network.tools[0].function;
@@ -140,7 +140,7 @@ navigator.clipboard.readText().then(() => tell("the clipboard", "read"), ({ name
     assert.ok(calls.length <= 20 && bytes < 1_000_000, `${calls.length} calls with ${(bytes / 1e6).toFixed(1)} MB of text`);
   });
 
-  test("a partner that we gave up on is gone from the page", { todo: "review/red-team.md, 6" }, async (t) => {
+  test("a partner that we gave up on is gone from the page", async (t) => {
     const theirs = await partner(t, { on: (request) => request.url.endsWith("/bridge-actions.js") }); // it never comes
     const page = await openPage(t, sites, { strangers: [theirs.origin], expected: /./, before: (page) => theirs.listedOn(page, sites.origins.main) });
     await askThePartner(page);
@@ -159,10 +159,16 @@ describe("a page of somebody else", { concurrency: 2, skip }, () => {
     return page;
   }
 
-  test("it gets one reading action out of each bridge, whatever it sends and how often", async (t) => {
+  test("it gets nothing but reading actions out of each bridge, whatever it sends and how often", async (t) => {
     const page = await stranger(t), { main, evidence, recovery, desks } = sites.origins;
-    const bridges = { [`${main}/`]: ["count_people_like", { request: "kneeling" }], [`${evidence}/`]: ["find_evidence", { about: "kneeling" }], [`${recovery}/`]: ["first_weeks", { about: "kneeling" }], [`${desks["north-west"]}/rrf/`]: ["how_did_it_go", { about: "kneeling" }] };
-    for (const [site, [name, args]] of Object.entries(bridges)) {
+    const kneeling = { about: "kneeling" }, months = { about: "What should somebody do before and after a new knee, month by month? They want to kneel." };
+    const bridges = {
+      [`${main}/`]: { count_people_like: { request: "kneeling" } },
+      [`${evidence}/`]: { find_evidence: kneeling, plan_months: months },
+      [`${recovery}/`]: { first_weeks: kneeling, plan_months: months },
+      [`${desks["north-west"]}/rrf/`]: { how_did_it_go: kneeling },
+    };
+    for (const [site, name, args] of Object.entries(bridges).flatMap(([site, actions]) => Object.entries(actions).map((action) => [site, ...action]))) {
       const found = await page.evaluate(async ({ url, name, args }) => {
         const protocol = "nsdeploy-actions-v1", { origin } = new URL(url), frame = document.createElement("iframe"), heard = [], waits = new Map();
         addEventListener("message", ({ source, data }) => { if (source === frame.contentWindow) heard.push(JSON.stringify(data)); });
@@ -193,7 +199,7 @@ describe("a page of somebody else", { concurrency: 2, skip }, () => {
         return { early, offered: catalogue.map((one) => `${one.name}: ${one.effect}`), wrong: [...wrong, again].filter(Boolean), good: good.ok, said: JSON.stringify(good.value ?? good.error) };
       }, { url: `${site}bridge/action-bridge.html`, name, args });
       assert.deepEqual(found.early, [JSON.stringify({ protocol: "nsdeploy-actions-v1", type: "ready" })], site);
-      assert.deepEqual(found.offered, [`${name}: read`], site);
+      assert.deepEqual(found.offered, Object.keys(bridges[site]).map((one) => `${one}: read`), site);
       assert.deepEqual(found.wrong, [], site);
       assert.ok(found.good && /kneel/i.test(found.said), `${site} ${found.said.slice(0, 200)}`);
     }
@@ -227,7 +233,7 @@ describe("a page of somebody else", { concurrency: 2, skip }, () => {
     assert.deepEqual(shown(), ours.map(() => "chrome-error://chromewebdata/"));
   });
 
-  test("it can't lead our page away after it has opened it", { todo: "review/red-team.md, 5" }, async (t) => {
+  test("it can't lead our page away after it has opened it", async (t) => {
     const page = await stranger(t);
     await page.evaluate((url) => { const button = document.createElement("button"); button.onclick = () => { window.ours = window.open(url); }; document.body.append(button); }, `${sites.origins.main}/`);
     const [ours] = await Promise.all([page.context().waitForEvent("page"), page.locator("button").click()]);

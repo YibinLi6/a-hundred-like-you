@@ -123,7 +123,7 @@ def lose_it(results):
     return {
         "what": "People who can already do it may lose it.",
         "found": f"Before their {question(q)['joint']} operation, {a['people']:,} people {question(q)['can']}. Six months "
-                 f"later, {100 - a['still_could']} of 100 of them could not, or not as easily. A share on its own hides that.",
+                 f"later, {100 - a['still_could']} of 100 of them no longer could. A share on its own hides that.",
         "what_to_do": "When someone can already do it, the page says how many people like them still could, and how many "
                       "could not.",
         "still_could_of_100_who_could_before": already,
