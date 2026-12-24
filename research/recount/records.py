@@ -180,6 +180,32 @@ class Question:
         return int(group.sum()), int((group & self.can).sum()), [int((group & (self.answer == a)).sum()) for a in self.levels]
 
 
+def told(q, given, learned_from, traits=None, enough=100):
+    """The figure the page would show somebody, counted from `learned_from`. `given` holds their answers to the
+    question's traits, -1 where they skipped one. It asks for one answer after the other, passes over the skipped ones,
+    and stops at the last group that still has `enough` people. Returns the share, the people, and the answers used."""
+    base = q.used & learned_from
+    group, used = base, 0
+    for trait, value in zip(traits or q.traits, given):
+        if value == NONE:
+            continue
+        narrower = group & (q.about(trait) == value)
+        if narrower.sum() < enough:
+            break
+        group, used = narrower, used + 1
+    n = int(group.sum())
+    return float((group & q.can).sum() / n), n, used
+
+
+def told_everyone(q, who, learned_from, traits=None, enough=100):
+    """The same for every person in `who`, in one go: the share each would be shown."""
+    traits = traits or q.traits
+    given = np.array([q.about(trait) for trait in traits])[:, who]
+    kinds, kind = np.unique(given, axis=1, return_inverse=True)
+    shares = np.array([told(q, kinds[:, k], learned_from, traits, enough)[0] for k in range(kinds.shape[1])])
+    return shares[kind.reshape(-1)]
+
+
 def wilson(hits, n, z=1.959963984540054):
     """The 95% range of Wilson (1927) for a share."""
     p, spread = hits / n, z * z / n
@@ -195,4 +221,5 @@ def of100(share):
 
 def save(name, data):
     RESULTS.mkdir(exist_ok=True)
-    (RESULTS / f"{name}.json").write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    text = json.dumps(data, indent=1, ensure_ascii=False, default=lambda number: number.item())
+    (RESULTS / f"{name}.json").write_text(text + "\n", encoding="utf-8")

@@ -1,0 +1,37 @@
+# The figures, counted a second time
+
+A statistician who had not seen the project counted its figures again, from NHS England's six files and from what the documents say.
+**No script here uses the project's own counting code.** What came out is in [`review/statistician.md`](../../review/statistician.md).
+
+## Run it yourself
+
+You need Python 3.10 or later, Node, and one package. In the project folder:
+
+```
+npm run data
+python -m pip install numpy
+python research/recount/run_all.py
+```
+
+It takes under a minute. For the hidden tables (`cells.py`) run `npm run build` first; without it, that one step is left out.
+
+| Script | The question it answers |
+| --- | --- |
+| `records.py` | reads the files, and says what each column means. The other scripts use it |
+| `codes.py` | Is every answer code read the right way round? |
+| `figures.py` | The figures that visitors see most, counted again |
+| `published.py` | Do we land on the figures that NHS England publishes itself? |
+| `cells.py` | Do the hidden tables of the 256 desks add up to what is in the files? |
+| `unseen.py` | The test on the year nobody had looked at, done again |
+| `compare.py` | Every other count in the catalogue, `facts.json` and `research/README.md`, held against ours |
+
+Each writes a file of the same name into `results/`.
+
+## How it was done
+
+1. `records.py` and `codes.py` were written and pushed first, before any figure was compared (`0ce9865`).
+2. The figures in `figures.py` were typed in from the pages. `says` is the page, `counted` is us.
+3. Only `compare.py` opens the project's results, and only to hold them against ours.
+
+Contains information from NHS England, licensed under the [Open Government Licence
+v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
