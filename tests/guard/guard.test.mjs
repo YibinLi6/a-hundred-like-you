@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { load, read } from "../agents/helpers/source.mjs";
 
-const { completeSentences, guard, plainText } = await load("shared/guard/guard.js");
+const { completeSentences, guard, plainText, WHY } = await load("shared/guard/guard.js");
 const { readReference, referencesIn } = await load("shared/guard/references.js");
 const { findsKey } = await load("shared/guard/keys.js");
 const { CLAIMS } = await load("shared/guard/claims.js");
@@ -106,10 +106,17 @@ test("a number the visitor wrote may stand as theirs, and never as a fact", () =
   assert.deepEqual(struck("You said 85% success."), ["85%"]);
 });
 
+test("a web address without www. is one, too, and a missing space makes none", () => {
+  assert.deepEqual(parts("See nhs.uk/knee for more."), ["See ", { struck: "nhs.uk/knee" }, " for more."]);
+  for (const address of ["Go to example.org.", "NHS.uk has a page on it.", "Mehr steht auf endoprothese.de.", "Más en salud.gob.es.", "Vedi salute.gov.it.", "请看nhs.uk。"]) assert.ok(guard(address, PAGE).some(({ why }) => why === WHY.link), address);
+  for (const none of ["I heard your knee.It is up to you.", "Knie.Es ist gut.", "Chieda, p.es., al chirurgo.", "Take your time, e.g. in the garden.", "wbavon.github.io did not answer."]) assert.deepEqual(parts(none), [none]);
+});
+
 test("a link or a phone number the visitor wrote may be repeated", () => {
-  const typed = "The clinic is www.my-clinic.example, phone 01632 960 123.";
+  const typed = "The clinic is www.my-clinic.example, phone 01632 960 123. I read it on nhs.uk.";
   const data = { ...PAGE, visitorText: typed };
   assert.deepEqual(parts("You wrote www.my-clinic.example, phone 01632 960 123.", data), ["You wrote www.my-clinic.example, phone 01632 960 123."]);
+  assert.deepEqual(parts("You read it on nhs.uk.", data), ["You read it on nhs.uk."]);
 });
 
 test("hidden thoughts and markdown are taken off", () => {
