@@ -70,6 +70,7 @@ export default {
 
   between: [", ", ", a ", "."],
   thanBefore: ["u {n} na 100 było lepiej niż przed operacją", "u {n} było tak samo", "u {n} było gorzej", "u {n} na 100 było tak samo jak przed operacją", "u nikogo nie było gorzej"],
+  worseFirst: (joint) => [`mówiło, że problemy ${JOINT[joint].withIt} są takie same jak wcześniej lub większe`, "{n} mówiło, że są dużo mniejsze"],
 
   within: (usual, low, high) => `To mieści się w tym, co robi przypadek: ${usual}, a samym przypadkiem szpital z tyloma odpowiedziami wypada między ${low} a ${high}.`,
   outside: (usual, low, high) => `To jest trochę poza tym, co zwykle robi przypadek: ${usual}, a samym przypadkiem większość szpitali z tyloma odpowiedziami wypada między ${low} a ${high}, ale nie wszystkie.`,

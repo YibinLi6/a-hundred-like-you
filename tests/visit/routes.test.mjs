@@ -166,7 +166,7 @@ test("whoever asks how it went for everyone hears that figure, and not only the 
   }
 });
 
-test("whoever asks how many were worse hears that number, and not only how many were better", async () => {
+test("whoever asks how many were worse hears that number first, and then how many were better", async () => {
   for (const [joint, ids] of [["knee", ["knee-better"]], ["hip", ["hip-better"]], [null, ["knee-better", "hip-better"]]]) {
     const { visit, count } = await openVisit();
     if (joint) visit.setJoint(joint);
@@ -174,7 +174,7 @@ test("whoever asks how many were worse hears that number, and not only how many 
     const { known } = route(visit, "How many people were worse after it?"), numbers = visit.numbers();
     for (const id of ids) {
       const [little, worse] = count.answer(id).everyone.others;
-      assert.match(known, new RegExp(`\\[everyone:${id}\\] of 100 people .+\\[everyone:${id}:partly\\] more said a little better, and \\[everyone:${id}:rest\\] said the same or worse\\.`));
+      assert.match(known, new RegExp(`\\[everyone:${id}:rest\\] of 100 people said .+ the same as before or worse, .+, \\[everyone:${id}:partly\\] more said a little better, and \\[everyone:${id}\\] said much better\\.`));
       assert.deepEqual([numbers[`everyone:${id}:partly`], numbers[`everyone:${id}:rest`]], [String(little.of100), String(worse.of100)], id);
     }
     assert.ok(!route(visit, "Does it work?").known.includes("worse"), "that has an answer of its own");

@@ -64,6 +64,7 @@ export default {
 
   between: [", ", ", iar ", "."],
   thanBefore: ["pentru {n} din 100 a fost mai bine decât înainte de operație", "pentru {n} a fost la fel", "pentru {n} a fost mai rău", "pentru {n} din 100 a fost la fel ca înainte de operație", "pentru nimeni nu a fost mai rău"],
+  worseFirst: (joint) => [`au spus că problemele ${JOINT[joint].at} erau la fel ca înainte sau mai mari`, "{n} au spus că erau mult mai mici"],
 
   within: (usual, low, high) => `Asta intră în ce face întâmplarea: ${usual}, iar numai din întâmplare un spital cu atâtea răspunsuri ajunge între ${low} și ${high}.`,
   outside: (usual, low, high) => `Asta este puțin în afara a ce face de obicei întâmplarea: ${usual}, iar numai din întâmplare cele mai multe spitale cu atâtea răspunsuri ajung între ${low} și ${high}, dar nu toate.`,

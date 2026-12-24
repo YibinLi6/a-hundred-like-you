@@ -65,6 +65,7 @@ export default {
 
   between: [", ", ", ", "."],
   thanBefore: ["100 kişiden {n} kişide durum ameliyattan öncesine göre daha iyiydi", "{n} kişide aynıydı", "{n} kişide daha kötüydü", "100 kişiden {n} kişide durum ameliyattan önceki gibiydi", "kimsede daha kötü değildi"],
+  worseFirst: (joint) => [`${JOINT[joint].word} sorunlarının eskisiyle aynı ya da daha kötü olduğunu söyledi`, "{n} kişi çok daha iyi dedi"],
 
   within: (usual, low, high) => `Bu, rastlantının yaptığının içinde: ${usual} ve bu kadar yanıtı olan bir hastane yalnızca rastlantıyla ${low} ile ${high} arasında kalır.`,
   outside: (usual, low, high) => `Bu, rastlantının genelde yaptığının biraz dışında: ${usual} ve bu kadar yanıtı olan hastaneler yalnızca rastlantıyla genellikle ${low} ile ${high} arasında kalır, ama hepsi değil.`,

@@ -139,11 +139,11 @@ export function sentencesIn(code) {
      */
     worksFor: (questions, leftOut) => joined([...questions.map((question) => about(question, (say, could, when) => say.everyone(`[everyone:${question.id}]`, could, when))), missing(leftOut), own.notAForecast]),
 
-    /** The same for somebody who asks how many were worse. In one sentence, so that nobody gets the good half alone. */
-    worseAfter: (questions, leftOut) => joined([...questions.map((question) => about(question, (say, could, when) => {
-      const others = say.others(question).map((text, i, { length }) => text.replace("{n}", `[everyone:${question.id}:${i === length - 1 ? "rest" : "partly"}]`));
-      return inOne([say.everyone(`[everyone:${question.id}]`, could, when).replace(/[.。]$/, ""), ...others]);
-    })), missing(leftOut)]),
+    /** The same the other way round, for somebody who asks how many were worse. The guide's bar shows two lines, so those come first. */
+    worseAfter: (questions, leftOut) => joined([...questions.map((question) => {
+      const [worse, much] = own.worseFirst(question.joint), [little] = own.others(question), ref = `everyone:${question.id}`;
+      return inOne([own.everyone(`[${ref}:rest]`, worse, own.when(question)).replace(/[.。]$/, ""), little.replace("{n}", `[${ref}:partly]`), much.replace("{n}", `[${ref}]`)]);
+    }), missing(leftOut)]),
 
     /** What can go wrong, and how often. While nobody has said which joint it is, for both. `leftOut` as above. */
     risks: (joint, leftOut) => {

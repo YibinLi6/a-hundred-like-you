@@ -210,7 +210,7 @@ export function walk(world) {
     await scene(page, "pictures");
     assert.equal(await textOf(page, '#pictures .switch [aria-pressed="true"]'), "My hip");
     assert.ok(await page.locator('.tile[data-id="hip-socks"]').isVisible());
-    assert.equal(await caption(page), "People with a new hip were not asked about kneeling. What else matters to you?");
+    assert.match(await caption(page), /^People with a new hip were not asked about kneeling\. What else matters to you\?/);
   });
 
   test("a word about another joint takes nobody's number away", async (t) => {

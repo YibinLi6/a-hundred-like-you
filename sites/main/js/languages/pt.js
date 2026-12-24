@@ -64,6 +64,7 @@ export default {
 
   between: [", ", ", e ", "."],
   thanBefore: ["para {n} em 100 foi melhor do que antes da operação", "para {n} foi igual", "para {n} foi pior", "para {n} em 100 foi como antes da operação", "para ninguém foi pior"],
+  worseFirst: (joint) => [`disseram que os seus problemas ${JOINT[joint].inside} estavam iguais ou piores do que antes`, "{n} disseram que estavam muito melhores"],
 
   within: (usual, low, high) => `Isso cabe no que o acaso faz: ${usual}, e só por acaso um hospital com tantas respostas fica entre ${low} e ${high}.`,
   outside: (usual, low, high) => `Isso fica um pouco fora do que o acaso costuma fazer: ${usual}, e só por acaso a maioria dos hospitais com tantas respostas fica entre ${low} e ${high}, mas não todos.`,

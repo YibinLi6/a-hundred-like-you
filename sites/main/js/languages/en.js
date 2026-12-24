@@ -27,6 +27,8 @@ export default {
   // who had nothing to gain, so that it starts with those who stayed the same. The last is for when it was
   // worse for nobody.
   thanBefore: ["for {n} of 100 it was better than before the operation", "for {n} it was the same", "for {n} it was worse", "for {n} of 100 it was the same as before the operation", "for nobody was it worse"],
+  // For somebody who asks how many were worse, those come first, and whoever said "much better" last.
+  worseFirst: (joint) => [`said their ${joint} problems were the same as before or worse`, "{n} said much better"],
 
   // How one hospital's figure lies next to what chance does, as on the page of its desk.
   within: (usual, low, high) => `That is within what chance does: ${usual}, and chance alone puts a hospital with this many answers anywhere from ${low} to ${high}.`,
