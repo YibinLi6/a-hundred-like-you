@@ -768,7 +768,7 @@ export class Agents extends Emitter {
       return "decline";
     }
     if (decision === "always") this.#trusted.add(peerOrigin);
-    this.#write({ kind: "partner", to: peerOrigin, site: site.name, whose: site.kind, what: requestText, size: requestText.length });
+    this.#write({ kind: "partner", to: peerOrigin, site: site.name, whose: site.kind, url: site.url, what: requestText, size: requestText.length });
     // Never "always": the runtime would then stop asking here, and the log would have gaps.
     return "allow";
   }

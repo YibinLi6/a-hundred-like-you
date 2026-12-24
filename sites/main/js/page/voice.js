@@ -13,6 +13,7 @@ import { urgentNotice } from "../../ui/urgent.js";
 import { readReference } from "../../guard/references.js";
 import { shortName } from "../../agents/hospital-names.js";
 import { aboutDesks, ASKED, askedOne, asking, nameOf, whileAsking } from "./asking.js";
+import { isReply, replyRef } from "./found.js";
 import { askForHospital } from "./hospital.js";
 import { offers } from "./offers.js";
 
@@ -125,7 +126,11 @@ export function openVoice(page, { base, saved = null }) {
       return;
     }
     const { came, parts } = turn;
-    if (!came) return page.afterTurn(turn);
+    if (!came) {
+      page.afterTurn(turn);
+      if (isOnStage() && sent.some(isReply)) guide.hush(); // it stands there large, and whole
+      return;
+    }
     if (!turn.ok || !came.length) return;
     const everybody = came.length === turn.asked;
     guide.show(everybody ? inTitles(came) : parts, { whole: everybody, ways: [toCards([...new Set(came.flatMap(({ refs }) => refs))])] });
@@ -155,14 +160,29 @@ export function openVoice(page, { base, saved = null }) {
 
   const toCards = (refs) => el("button", { class: "btn small", type: "button", onClick: () => page.show(refs) }, refs.length === 1 ? t`See the card` : t`See the ${refs.length} cards`);
 
-  // What a desk sent comes on stage. Its own words are in the list of who was asked.
-  agents.on("partner-reply", ({ site, request, shown = [] }) => {
+  let sent = []; // what this message has brought on stage, as references
+  agents.on("change", ({ busy }) => { if (busy) sent = []; });
+  const isOnStage = () => sent.length > 0 && String(page.places.now.refs) === String(sent);
+
+  // What a site sent comes on stage. The words of our own desks are in the list of who was asked, and their
+  // cards here. Another team's website has no cards, so its words come. Together with what one of our desks
+  // had to say on the same message, before or after it, they are one answer.
+  agents.on("partner-reply", ({ site, request, shown = [], failed, declined }) => {
+    const isTheirs = site?.kind === "partner";
+    if (isTheirs && !failed && !declined) return bring([replyRef(agents.log.findLast(({ kind, to }) => kind === "partner" && to === site.host))]);
     const refs = shown.map(({ ref }) => ref).filter((ref) => readReference(ref));
     if (refs.length === 0) return;
     page.brought = [...new Set([...page.brought, ...refs])];
     if (replies) replies.push({ site, request, refs });
-    else page.show(refs);
+    else bring(refs);
   });
+
+  function bring(refs) {
+    const both = [...sent, ...refs].toSorted((one, other) => isReply(other) - isReply(one));
+    const goesOn = isOnStage() && isReply(both[0]);
+    sent = goesOn ? both : refs;
+    page.show(sent, { replace: goesOn });
+  }
 
   const reader = () => page.arrive.readBy(agents.mode !== "none");
   agents.on("change", reader);
@@ -172,6 +192,8 @@ export function openVoice(page, { base, saved = null }) {
 
   return {
     agents,
+    /** Settles when they have loaded, so that everybody knows whether there is an AI, or when that takes too long. */
+    ready,
     guide,
     asked,
     /** A number stands on the stage, so the guide may offer something soon. */

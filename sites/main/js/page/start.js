@@ -109,10 +109,10 @@ export async function start({ stage, arrive, base, example = null, hospital = nu
       }
     },
 
-    /** Brings on stage what a partner site sent. */
-    show(refs) {
+    /** Brings on stage what a partner site sent. With `replace` it takes the place of what stands there. */
+    show(refs, { replace = false } = {}) {
       const { scene, question } = this.places.now;
-      this.places.go({ scene, question, view: "found", refs });
+      this.places.go({ scene, question, view: "found", refs }, { replace });
     },
 
     /** On from the goals: to the questions about the visitor that are still open, or past them. */

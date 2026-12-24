@@ -3,6 +3,11 @@
 Some people who think about a new hip or knee read little or no English. If the page has their language,
 they get the whole visit in it, from the first message to a sheet for the appointment.
 
+**Whoever adds or changes an English sentence on the page writes it in the other languages, too, in the same
+commit.** `npm test` names each one that is missing. You don't have to know the language: open its file, look
+how the lines around yours say it, use their words and keep every `{1}`. Then write `// not read yet` behind your
+line. Whoever reads that language next looks for this mark.
+
 ## What a visitor sees
 
 - The first message in a language that we have turns the page. Our own code finds out which language it
@@ -57,6 +62,7 @@ need people. If one of these languages is yours, please correct us.
   page says so, and that the guide can explain it.
 - What goes to other websites.
 - The websites of the hospitals' desks.
+- What the page says before it has loaded: that it is still on its way, or that it needs JavaScript.
 
 ## Add a language
 

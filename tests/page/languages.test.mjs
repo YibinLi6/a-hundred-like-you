@@ -8,14 +8,19 @@ import test from "node:test";
 import { Count } from "../../shared/count/count.js";
 import { chanceOf } from "../../shared/count/say-chance.js";
 import * as sentences from "../../shared/count/sentences.js";
-import { inEnglish, Sentence, speak, t } from "../../shared/ui/translate.js";
+import { inEnglish, moment, Sentence, speak, t, together } from "../../shared/ui/translate.js";
 import { inRoot, readJson } from "../../tools/files.mjs";
 import { REGIONS } from "../../tools/regions.mjs";
 import { load } from "../agents/helpers/source.mjs";
 import { World } from "../count/world.mjs";
 import { NEEDS_DATA } from "../needs.mjs";
+import { openVisit } from "../visit/helpers/world.mjs";
 import { cards, catalogue, everySentence } from "./helpers/spoken.mjs";
 
+const { Errands } = await load("sites/main/js/errands.js");
+const { learnLife } = await load("sites/main/js/life.js");
+const { sowingQuestion } = await load("sites/main/js/page/sowing-words.js");
+const { learn } = await load("sites/main/js/sentences.js");
 const { combined } = await load("sites/main/js/page/translation.js");
 const { asMe, forWhom, fromMe } = await load("sites/main/js/page/wording.js");
 
@@ -38,9 +43,10 @@ const PERSONS = ["friend", "neighbour", "neighbor"];
 const codes = (await readdir(inRoot("sites", "main", "js", "page", "languages"))).flatMap((name) => /^([a-z]{2})\.js$/.exec(name)?.[1] ?? []);
 const languages = await Promise.all(codes.map(async (code) => {
   const [page, guide] = await Promise.all(["page/languages", "languages"].map(async (folder) => (await load(`sites/main/js/${folder}/${code}.js`)).default));
-  return { page, ...combined(code, page, guide, catalogue.questions) };
+  return { page, guide, ...combined(code, page, guide, catalogue.questions) };
 }));
 const said = await everySentence();
+const { neighbours } = await readJson(inRoot("sites", "main", "neighbours.json"));
 
 /** The ways in which a language says one sentence: [["one", "..."], ["other", "..."]]. */
 const formsOf = (words) => (typeof words === "string" ? [["other", words]] : Object.entries(words));
@@ -147,6 +153,20 @@ for (const language of languages) {
   test(`${code}: every exchange of words for somebody else has a sentence to stand in`, () => {
     const all = Object.values(lines).flatMap(formsOf).map(([, text]) => text);
     for (const words of ["forWhom", "asMe", "asTheirs", "fromMe"].flatMap((name) => Object.keys(language[name]))) assert.ok(all.some((text) => text.includes(words)), words);
+  });
+}
+
+for (const language of languages) {
+  test(`${language.code}: the guide understands what the page asks it in the visitor's name`, async () => {
+    const march = moment(new Date(Date.UTC(2026, 2, 15)), { month: "long", timeZone: "UTC" });
+    for (const whose of [null, "mother"]) {
+      const { visit } = await openVisit(), words = inThe(language, together(...sowingQuestion(march, whose)), "sowing");
+      visit.setJoint("knee");
+      visit.say(words);
+      await Promise.all([learn(language.code), learnLife(visit.finder, words)]);
+      const { planned, first } = new Errands(visit, () => new Date("2026-12-23T12:00:00Z")).in(words, neighbours) ?? {};
+      assert.deepEqual({ planned, first }, { planned: 3, first: language.guide.askAgain.knee }, words);
+    }
   });
 }
 

@@ -3,6 +3,7 @@
 
 import { inWords, placeName } from "../../count/sentences.js";
 import { el } from "../../ui/dom.js";
+import { askingFor } from "../../ui/guide.js";
 import { capital, list, ours, t } from "../../ui/translate.js";
 import { DESKS, SAY } from "./wording.js";
 
@@ -45,7 +46,7 @@ export function offerOf(offers) {
 /** What stands there while they are asked. */
 export const whileAsking = (offers) => t`Asking ${list(sitesOf(offers).map(inSentence))}`;
 /** And while the guide asks one of them on its own. The request is in the visitor's words, and stays as it is. */
-export const asking = (site, request) => t`Asking ${inSentence(site)}: ${request}`;
+export const asking = (site, request) => askingFor(inSentence(site), request);
 
 /** The list keeps the names in English, and in full: "The desk for answers from people operated on at ...". */
 function fullName(name) {

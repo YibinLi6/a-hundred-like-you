@@ -860,9 +860,20 @@ const sentences = {
   "The recovery desk can't be reached right now.": "Ahora mismo no se puede conectar con nuestra página sobre la recuperación.",
   "1 card from {1}": "1 ficha de {1}",
   "{1} cards from {2}": "{1} fichas de {2}",
+  // What can be sown once the knee may kneel again. The two sentences of the question go to the guide as they stand here.
+  "And then": "Y después",
+  "What could you sow then?": "¿Qué podría sembrar usted entonces?",
+  "My operation is in {1}.": "Mi operación es en {1}.",
+  "What could I sow once I may kneel again?": "¿Qué podría sembrar cuando pueda volver a arrodillarme?",
+  "What could my {1} sow once kneeling is allowed again?": "¿Qué podría sembrar mi {1} cuando pueda volver a arrodillarse?",
+  "Month of the operation": "Mes de la operación",
+  "It asks the recovery desk first, and then {1}, a website of another team in this challenge.": "Primero pregunta a nuestra página sobre la recuperación, y después a {1}, una página web de otro equipo de este concurso.",
+  "{1} says what can be sown around the last spring frost, and how many days it takes until the first harvest. It is a website of another team in this challenge. We don't run it and haven't checked it.": "{1} dice qué se puede sembrar en torno a la última helada de primavera, y cuántos días pasan hasta la primera cosecha. Es una página web de otro equipo de este concurso. No la gestionamos ni la hemos revisado.",
   "What came back": "Lo que llegó",
   "From {1}": "De {1}",
   "From the desk for your hospital": "De nuestra página sobre su hospital",
+  "The guide asked: {1}": "La guía preguntó: {1}",
+  "{1} is somebody else's website. We don't run it and haven't checked it.": "{1} es una página web que no es nuestra. No la gestionamos ni la hemos revisado.",
 
   // --- After the operation: the signs that can't wait. Every word counts here -----------------------
 
@@ -1121,6 +1132,7 @@ const sentences = {
   "The desk for answers from people operated on at {1}": "Nuestra página con las respuestas de las personas operadas en {1}",
   "It answered:": "Respondió:",
   "Its exact words": "Sus palabras exactas",
+  "Where you see dots, we left something out.": "Donde hay puntos suspensivos, hemos quitado algo.",
   "{1} call to an AI": "{1} consulta a una IA",
   "{1} calls to an AI": "{1} consultas a una IA",
   "The AI reads what you type.": "La IA lee lo que usted escribe.",
@@ -1280,6 +1292,7 @@ const asTheirs = { "usted dijo": "yo dije", "usted": "mi {1}", "Usted": "Mi {1}"
 /** What a patient says or asks, when their daughter says it. */
 const fromMe = {
   "Para mi cita": "Para la cita de mi {1}",
+  "Mi operación": "La operación de mi {1}",
   "Mi rodilla": "La rodilla de mi {1}",
   "Mi cadera": "La cadera de mi {1}",
   "Lo que me importa": "Lo que le importa a mi {1}",
