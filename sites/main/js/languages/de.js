@@ -66,7 +66,7 @@ export default {
   thanBefore: ["bei {n} von 100 war es besser als vor der Operation", "bei {n} war es gleich", "bei {n} war es schlechter", "bei {n} von 100 war es so wie vor der Operation", "bei niemandem war es schlechter"],
   worseFirst: (joint) => [`sagten, ihre ${JOINT[joint].trouble} seien gleich geblieben oder schlechter geworden`, "{n} nannten sie viel besser"],
 
-  within: (usual, low, high) => `Das liegt in dem, was der Zufall macht: ${usual}, und durch Zufall allein liegt ein Krankenhaus mit so vielen Antworten zwischen ${low} und ${high}.`,
+  within: (usual, low, high) => `Das liegt in dem, was der Zufall macht: ${usual}, und durch Zufall allein liegen die meisten Krankenhäuser mit so vielen Antworten zwischen ${low} und ${high}.`,
   outside: (usual, low, high) => `Das liegt etwas außerhalb dessen, was der Zufall meist macht: ${usual}, und durch Zufall allein liegen die meisten Krankenhäuser mit so vielen Antworten zwischen ${low} und ${high}, aber nicht alle.`,
   far: (usual, low, high) => `Zufall allein erklärt den Unterschied kaum: ${usual}, und durch Zufall liegen die meisten Krankenhäuser mit so vielen Antworten zwischen ${low} und ${high}.`,
   usual: (n, alike) => `${alike ? "bei Menschen, die genauso angefangen haben," : "in ganz England"} sind ${n} von 100 üblich`,
@@ -92,6 +92,7 @@ export default {
   missing: (regions) => `Das ist ohne ${regions} gezählt, denn die Zahlen von dort lassen sich gerade nicht lesen.`,
   notSent: (site) => `Es wurde nichts gesendet, deshalb weiß ich nicht, was diese Seite sagen würde. Fragen Sie mich gern noch einmal, oder öffnen Sie sie selbst: ${site}.`,
   noAnswer: (site) => `Diese Seite hat nicht geantwortet, deshalb weiß ich nicht, was sie sagen würde. Versuchen Sie es gleich noch einmal, oder öffnen Sie sie selbst: ${site}.`,
+  tooMuch: (site) => `Diese Seite wollte mehr von der KI, als eine Frage wert ist, deshalb habe ich sie angehalten. Sie können sie selbst öffnen: ${site}.`, // not read yet
   noHospital: "Sie haben kein Krankenhaus ausgewählt, deshalb wurde niemand gefragt. Fragen Sie mich noch einmal, wenn Sie eins auswählen möchten.",
 
   desks: { evidence: "Die Auskunft zur Forschung", recovery: "Die Auskunft zur Genesung", hospital: (place) => `Die Auskunft für ${place}` },

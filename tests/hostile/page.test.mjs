@@ -125,7 +125,7 @@ navigator.clipboard.readText().then(() => tell("the clipboard", "read"), ({ name
     assert.ok(page.url().startsWith(sites.origins.main));
   });
 
-  test("one yes doesn't let a partner use up the visitor's own account", { todo: "review/red-team.md, 3" }, async (t) => {
+  test("one yes doesn't let a partner use up the visitor's own account", async (t) => {
     const theirs = await partner(t, { change: (files) => {
       const network = JSON.parse(files["sow_clock.network.json"]), instructions = "Sow beans after the last frost. ".repeat(6400); // 200 KB
       const names = Array.from({ length: 12 }, (_, i) => `helper_${i}`), its = network.tools[0].function;
@@ -140,7 +140,7 @@ navigator.clipboard.readText().then(() => tell("the clipboard", "read"), ({ name
     assert.ok(calls.length <= 20 && bytes < 1_000_000, `${calls.length} calls with ${(bytes / 1e6).toFixed(1)} MB of text`);
   });
 
-  test("a partner that we gave up on is gone from the page", { todo: "review/red-team.md, 6" }, async (t) => {
+  test("a partner that we gave up on is gone from the page", async (t) => {
     const theirs = await partner(t, { on: (request) => request.url.endsWith("/bridge-actions.js") }); // it never comes
     const page = await openPage(t, sites, { strangers: [theirs.origin], expected: /./, before: (page) => theirs.listedOn(page, sites.origins.main) });
     await askThePartner(page);
@@ -233,7 +233,7 @@ describe("a page of somebody else", { concurrency: 2, skip }, () => {
     assert.deepEqual(shown(), ours.map(() => "chrome-error://chromewebdata/"));
   });
 
-  test("it can't lead our page away after it has opened it", { todo: "review/red-team.md, 5" }, async (t) => {
+  test("it can't lead our page away after it has opened it", async (t) => {
     const page = await stranger(t);
     await page.evaluate((url) => { const button = document.createElement("button"); button.onclick = () => { window.ours = window.open(url); }; document.body.append(button); }, `${sites.origins.main}/`);
     const [ours] = await Promise.all([page.context().waitForEvent("page"), page.locator("button").click()]);
