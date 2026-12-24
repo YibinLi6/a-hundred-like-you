@@ -1,5 +1,16 @@
 {
   "about": "Websites of other teams that a visitor of ours can ask. js/neighbour-list.js and js/errands.js say what the fields are for. Whoever changes the words of a request tries them with the real website first.",
+  "byCode": [
+    {
+      "name": "CiteGuard",
+      "url": "https://citeguard-desk.netlify.app/citeguard_desk",
+      "page": "https://citeguard-desk.netlify.app/",
+      "for": "whether a study has been withdrawn, and whether works that it cites have been",
+      "action": "audit_doi",
+      "tried": "2026-12-24",
+      "reads": "It takes the number of one study, its DOI, as { query }. It looks that up in OpenAlex and in Crossref, without an AI and without a key, in about half a second. We read few fields of what comes back: shared/agents/withdrawn.js."
+    }
+  ],
   "neighbours": [
     {
       "name": "Sow Clock",

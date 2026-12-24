@@ -378,6 +378,27 @@ runtime lets one yes go to a website once. A desk answers each question in it wi
 back, or undefined as long as nobody has asked. A question that was asked in one place is never asked again in
 the other.
 
+**Our recovery desk asks one thing back, and nobody is asked unless two agents agree.** The desk knows its cards, and
+our guide has read what the visitor wrote. Neither has both, and that stays so.
+
+1. The desk's agent reads the request and names in `ask_back` what else it would like to know. Code makes one of four
+   questions of it, such as "Do you have stairs at home?", or none (`shared/agents/asks-back.js`). It is asked only when
+   it belongs to the request and an answer brings one more card. It is never about health, and never stands beside a
+   card that can't wait. It ends the desk's answer.
+2. Our guide gets the question and what the visitor wrote, in one short call beside the conversation
+   (`agents.aside()`). It copies the words that answer the question, or it writes ASK. Code checks that the visitor
+   wrote those words, and that they can be about it.
+3. When they have answered it already, the guide keeps it back. Otherwise it stands in the desk's bubble, with the words
+   that a "Yes" sends. Code sends these over the bridge, and one more card comes. A "No" that brings no card stays here.
+   A mere "yes" or "no" that somebody types while the question stands there counts like the tap
+   (`sites/main/js/yes-or-no.js`).
+
+Without an AI, or after 4 seconds, the page passes the question on. There is one question for a visit.
+`sites/main/js/asked-back.js` does all this, the entry in `agents.log` holds it in `asks`, and the list of who was asked
+says it in words. Other websites get the question at the end of the reply, and can come back with the answer. On the
+desk's own page its agent has read what the visitor wrote, so it decides alone. The question stands below its answer
+there, and a tap leads to the card, which is on that page already.
+
 **When no AI answers, code asks our two desks.** No agent takes part then, on either side. The page opens the
 bridge of the evidence or the recovery desk in a hidden frame, as an agent of any site would, and calls its
 one read (`shared/agents/bridge.js`). It sends the words that the visitor has read, and nothing else. This
@@ -549,7 +570,7 @@ agents.askVisitor = async ({ kind: "partner" | "hospital" | "action", site, requ
 agents.log                         // every message to an AI or another website: when, to whom, what, how large, and byCode when no AI took part
 ```
 
-On the main site `agents.offers`, `agents.ask(ids)` and `agents.decline(ids)` come on top, as above. And
+On the main site `agents.offers`, `agents.ask(ids)`, `agents.decline(ids)` and `agents.askedBack` come on top, as above. And
 nobody waits long for a machine there: when our free AI has not found the goals after 5 seconds and the page's
 own words are sure of one, the page goes on with those and says so. The visitor's own AI gets 12.
 

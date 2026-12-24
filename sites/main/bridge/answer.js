@@ -46,7 +46,7 @@ export async function answerRequest(asked, { count, words, site, sites = {} }) {
   const { rest, left } = unread ? { rest: request, left: null } : notCounted(request, joint, (text) => questionsIn(text, joint, { words }).isExact);
   const { ids, closest, beside, isMixed } = questionsIn(rest, joint, { words, unread });
   if (!ids.length || beside) {
-    if (unread) await words.learn(request);
+    await words.learn(request);
     const aboutUs = askedAboutUs(request, words);
     // "The doctor said she should never kneel. Is that right?" is no question about where our figures are from.
     if (aboutUs && !(beside && aboutUs === "source")) return without({ sentences: [ABOUT_US[aboutUs]], link: aboutUs === "thanks" ? "" : site });

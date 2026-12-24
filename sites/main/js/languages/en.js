@@ -62,6 +62,9 @@ export default {
   noAnswer: (site) => `${site} did not answer, so I don't know what it would say. Please try again in a moment, or open its page yourself.`,
   tooMuch: (site) => `${site} wanted more of the AI than a question is worth, so I stopped it. You can open its page yourself.`,
   noHospital: "You picked no hospital, so nobody was asked. Ask me again when you want to pick one.",
+  // After an answer to what the recovery desk asks back.
+  takeToo: "Then take this card, too.",
+  notNeeded: "Then you don't need that card.",
 
   // The desks, as captions call them, and what they or somebody else's website say. card is a title with
   // its reference.
@@ -69,7 +72,6 @@ export default {
   says: (site) => `${site} says:`,
   othersSay: (site) => `${site}, somebody else's website, says:`,
   nothingThere: (site) => `${site} has nothing on this.`,
-  noCard: (site, card) => `${site} has no card on this. The closest is ${card}.`,
 
   // What to sow depends on the month, and the month on when somebody may kneel or work in the garden again.
   whenIsIt: "In which month is the operation?",
@@ -84,6 +86,7 @@ export default {
   whoAmI: "I am a computer program, an AI, not a person and not a doctor. I can show you how it went for others, and help you write the questions for your surgeon.",
   whoSees: "When the AI is on, it reads what you type and the goals on your list. Your answers about yourself never leave this page, and I ask you before anything goes to another website.",
   aboutDesks: "Each desk is a small website of ours that speaks for the people operated on at one hospital. When you look at a goal, they all count together.",
+  whoRuns: (all) => `No hospital runs one yet. We built all ${all ?? "of them"} from a public list, so we know what is in every table. When hospitals run their own, nobody can read a single one of them, and neither can we.`,
   slow: "The AI is slow right now, so I went by the words I know.",
   noAi: "No AI here: I matched words.",
   needsAi: "Without an AI I can't answer that.",
@@ -102,6 +105,18 @@ export default {
   noCoward: "It is not cowardly to think hard about an operation. I can't say who is right, but I can show you how it went for others, or help you write down what to ask your surgeon.",
   afraid: "Being afraid of an operation is nothing to be ashamed of. I can show you how it went for others, or help you write down what to ask your surgeon.",
 
+  // Whether the studies behind the cards have been withdrawn. CiteGuard, another team's website, can look that up.
+  onTheCards: "Each card says how many people were studied, and what to keep in mind.",
+  askCiteGuard: "CiteGuard, another team's website, can look up whether a study has been withdrawn, and only the numbers of the studies go there. Shall I ask it?",
+  isLooking: "CiteGuard is looking.",
+  notWithdrawn: (n, name) => (n === 1 ? `This study has not been withdrawn: ${name}.` : `${n === 2 ? "Neither" : "None"} of these ${n} studies has been withdrawn.`),
+  withdrawn: (name) => `This study has been withdrawn: ${name}. Don't rely on it.`,
+  lookedOn: (day) => `CiteGuard, another team's website, looked on ${day}.`,
+  citesWithdrawn: (name) => `${name}, cites a work that has been withdrawn, but that alone does not make a study wrong.`,
+  halfLooked: "It could not always look in both registers of research.",
+  noWordOn: (n) => `It gave no answer about ${n} more, and that says nothing about ${n === 1 ? "it" : "them"}.`,
+  noCiteGuard: "CiteGuard can't be reached right now, and that says nothing about the studies.",
+
   and: "and",
   or: "or",
   heard: (words) => `I heard ${words}.`,
@@ -117,6 +132,8 @@ export default {
   keep: (several) => (several ? "Please keep what fits." : "Please keep it if that is right."),
   nothingHeard: "I found nothing in that to count, so what do you want to be able to do again? If somebody needs help right now, call 999, or 111 if you are not sure.",
   thereAlready: "That is on the page already.",
+  ofEveryone: "That is of everyone.",
+  thenLikeYou: "For people like you, please answer the questions about you on the page, by tapping.",
   tapFirst: "Please answer the questions about you on the page first, by tapping. Those answers never leave this page.",
   sheetReady: "Your sheet is on the page. Read it, change what you like, and print it.",
   whatAgain: "What do you want to be able to do again?",

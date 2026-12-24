@@ -1,44 +1,147 @@
-// What people call the things that stand on the cards: "wee" for "pass water", "the loo" for
-// "toilet". The desks' search looks for both, in ten languages: a small model that should put
-// "merdiven" into English often just copies it.
+// What a request is about, in ten languages, before any AI is asked: "wee" is about "pass water", and "merdiven"
+// is about "stairs". Every topic stands on a card of one of the desks, and there is no other way to a card
+// than a topic or a goal, so a stray word such as "England" or "weeks" brings none.
 //
 // topics/ has one file per language. On the left is a topic as the cards have it, in English in every
-// file, and on the right how people say it. What stands in the line quiet only sounds like a topic, and the
-// line joint has the words that may stand around "a new knee" in "How long …joint last?"
+// file, and on the right how people say it. A line whose name ends in "not" has what only sounds like its
+// topic: "washing up" is no shower. Some lines are no topics:
+//
+//   quiet       sounds like one topic or another and is none: "in the long run"
+//   none        what no card tells, though its topic has one: "how much sick pay", "cream on the scar"
+//   elsewhere   an operation on another part of the body, which no card is about either
+//   us, joint   parts of the others: the words that may stand around "a new knee" in "How long …joint last?"
+//
 // phrases.js explains how the phrases are written.
 
-import en from "./topics/en.js";
-import { languagesOf } from "./language.js";
-import { LanguageFiles } from "./language-files.js";
-import { HAN, patternOf, plain } from "./phrases.js";
+import { languageOf, languagesOf } from "./language.js";
+import { breathe, LanguageFiles } from "./language-files.js";
+import { Line, plain } from "./phrases.js";
 
-const SAID = new LanguageFiles(en, (code) => import(`./topics/${code}.js`), (code) => `The words for the desks' topics in "${code}" did not load, so an AI has to put them into English.`);
-const ITSELF = "the operation itself";
-const HELPERS = new Set(["quiet", "joint"]);
-const patterns = new Map(); // language > { quiet, itself, finds: { topic: pattern } }
+const SAID = new LanguageFiles(undefined, (code) => import(`./topics/${code}.js`), (code) => `The words for the desks' topics in "${code}" did not load, so only an AI can tell what a message is about.`);
+/** The lines that are no topics. */
+export const HELPERS = new Set(["quiet", "none", "elsewhere", "us", "joint"]);
+const NOT = " not";
+const isTopic = (line) => !HELPERS.has(line) && !line.endsWith(NOT);
 
-function patternsOf(code) {
-  if (!patterns.has(code)) {
-    const lines = SAID.get(code), topics = Object.fromEntries(Object.entries(lines).filter(([name]) => !HELPERS.has(name))), { quiet } = lines;
-    const whole = (phrases, flags = "u") => new RegExp(HAN.test(phrases) ? patternOf(phrases, lines) : `(?<= |^)(?:${patternOf(phrases, lines)})(?= |$)`, flags);
-    const finds = Object.fromEntries(Object.entries(topics).map(([topic, phrases]) => [topic, whole(code === "en" ? `${topic} | ${phrases}` : phrases)]));
-    patterns.set(code, { quiet: quiet && whole(quiet, "gu"), itself: topics[ITSELF] && whole(topics[ITSELF], "gu"), finds });
-  }
-  return patterns.get(code);
+// Next to another topic these often only tell when, where or with what. "Can I sleep upstairs?" is about the
+// stairs, and "How do I carry things with crutches?" about carrying. So they come after the others, the most
+// telling one first.
+const ASIDE = ["looking after", "living alone", "more help", "lasting pain", "painkillers", "pain", "stick", "further", "strength", "physiotherapy", "weight on the leg", "first steps", "crutches", "insomnia", "sleeping", "how long in hospital", "recovery"];
+// The desks that have a card on one of these topics, the one that knows more about it first. On any other topic it is
+// the recovery desk: the evidence desk knows of pain only what helps when it stays.
+const EVIDENCE = ["evidence"], RECOVERY = ["recovery"], EITHER = ["recovery", "evidence"], ALSO_RECOVERY = ["evidence", "recovery"];
+const DESKS = {
+  "told not to": EVIDENCE, "exercise before the operation": EVIDENCE, "without the operation": EVIDENCE, "which hospital": EVIDENCE, "public transport": EVIDENCE, expectations: EVIDENCE, approach: EVIDENCE, groin: EVIDENCE, strength: EVIDENCE, balance: EVIDENCE, goals: EVIDENCE, "how long it lasts": EVIDENCE,
+  physiotherapy: ALSO_RECOVERY, insomnia: ALSO_RECOVERY, limping: ALSO_RECOVERY, "lasting pain": ALSO_RECOVERY, "more help": ALSO_RECOVERY,
+  stairs: EITHER, kneeling: EITHER, driving: EITHER, "back to work": EITHER, shopping: EITHER, shower: EITHER, "a bath": EITHER, "getting dressed": EITHER, aids: EITHER, precautions: EITHER, further: EITHER, sleeping: EITHER, "a fall": EITHER, "giving way": EITHER,
+};
+
+/** Whether a topic often only tells when, where or with what: "The tablets make me dizzy". */
+export const isAside = (topic) => ASIDE.includes(topic);
+
+/** Whoever tells one of these after the operation wants to know what to do, without a question: "My leg is swollen." */
+export const TROUBLES = ["swelling", "bruising", "wound", "bleeding", "constipation", "pass water", "feeling sick", "allergy", "numb skin", "clicking", "a warm joint"];
+
+/** These only say with which kind of joint it is, which is no question yet. */
+export const SETTINGS = ["partial knee", "full knee"];
+const LATER = [...ASIDE, ...SETTINGS];
+// Whoever asks about signs of something wants to know when to call, wherever that stands: "髋关节脱位有什么征兆？"
+const FIRST = ["warning signs"], TOLD = "told not to";
+const rankOf = (topic) => (FIRST.includes(topic) ? -2 : LATER.indexOf(topic)); // -1 for all in between
+
+/**
+ * The desks that have a card on the first of these topics, the better one first: "Do weights help with the
+ * stairs?" is for the one that knows both. There is none for a request without a topic.
+ */
+export function desksOn(topics) {
+  const telling = topics.filter((topic) => !SETTINGS.includes(topic)), more = telling.filter((topic) => topic !== "recovery");
+  const able = (more.length ? more : telling).map((topic) => DESKS[topic] ?? RECOVERY);
+  const knows = (desk) => able.filter((desks) => desks.includes(desk)).length;
+  return [...(able[0] ?? [])].sort((one, other) => knows(other) - knows(one));
 }
 
-/** All topics that have words of their own. */
-export const TOPICS = Object.keys(en).filter((name) => !HELPERS.has(name));
+const made = new Map(); // language > { quiet, none, elsewhere, finds: { topic: { find, not } } }
+function linesOf(code) {
+  if (!made.has(code)) {
+    const said = SAID.get(code), line = (phrases) => (phrases ? new Line(phrases, said) : null);
+    const finds = Object.fromEntries(Object.entries(said).filter(([name]) => isTopic(name)).map(([topic, phrases]) => [topic, { find: line(code === "en" ? `${topic} | ${phrases}` : phrases), not: line(said[`${topic}${NOT}`]) }]));
+    made.set(code, { quiet: line(said.quiet), none: line(said.none), elsewhere: line(said.elsewhere), finds });
+  }
+  return made.get(code);
+}
 
-/** Fetches the words of the languages a text may be in. It never fails. */
-export const learnTopics = (codes) => SAID.learn(codes);
+/** The lines of a language, or none before it has come. */
+export const linesIn = (code) => Object.values(SAID.get(code) ?? {});
+/** All topics that have words of their own, once learnTopics has fetched them. */
+export const allTopics = () => (SAID.get("en") ? Object.keys(linesOf("en").finds) : []);
 
-/** The topics a request is about, as the cards call them. */
-export function topicsIn(request) {
-  const codes = languagesOf(request);
-  const here = SAID.codes.filter((code) => code === "en" || !codes.length || codes.includes(code)).map((code) => {
-    const { quiet, itself, finds } = patternsOf(code), all = plain(request);
-    return { finds, all, text: [quiet, itself].filter(Boolean).reduce((left, pattern) => left.replace(pattern, "~"), all) };
-  });
-  return TOPICS.filter((topic) => here.some(({ finds, all, text }) => finds[topic]?.test(topic === ITSELF ? all : text)));
+const AS_SAID = {
+  "which hospital": "choosing a hospital", "how long in hospital": "how long one stays in hospital", "told not to": "being told never to kneel", "looking after": "looking after somebody",
+  "without the operation": "doing without the operation", further: "walking further", "more help": "getting more help", passenger: "riding in a car", "pass water": "passing water", clots: "blood clots",
+  "giving way": "a leg giving way", stick: "walking with a stick", groin: "a sharp pain in the groin", approach: "from the front or the side", goals: "setting goals", "how long it lasts": "how long new joints last",
+  "partial knee": "a partial knee", "full knee": "a full knee", precautions: "movements to avoid",
+};
+/** A topic in words that can stand in a sentence of ours: "What should somebody know about walking further?" */
+export const asSaid = (topic) => AS_SAID[topic] ?? topic;
+
+/**
+ * Fetches the words of the languages a text may be in, and the English ones, which our cards are written in. Before that
+ * no text is about anything. It takes them apart, too, one language after the other: on a slow phone each takes a
+ * moment. It never fails.
+ */
+export async function learnTopics(codes) {
+  await SAID.learn(codes);
+  for (const code of SAID.codes.filter((one) => !made.has(one))) {
+    await breathe();
+    linesOf(code);
+  }
+}
+
+// The languages to look in, one group after the other until one finds something. Somebody who writes in another
+// language may use an English word: "¿Necesito un fit note?" But "revisión" is no second operation, so the English
+// words come last there. While the language isn't clear, all it may be count at once.
+function groupsFor(text) {
+  const { code } = languageOf(text) ?? {}, may = languagesOf(text), here = (codes) => SAID.codes.filter((one) => codes.includes(one));
+  if (!code) return [may.length ? here([...may, "en"]) : SAID.codes];
+  const groups = code === "en" ? [] : [[code], may.filter((one) => one !== code && one !== "en")];
+  return [...groups, ["en"]].map(here).filter(({ length }) => length);
+}
+
+const has = (line, text) => groupsFor(text).flat().some((code) => linesOf(code)[line]?.for(plain(text))?.test(plain(text)));
+/** Whether a text is about an operation on another part of the body. It may name a knee or a hip, too. */
+export const isElsewhere = (text) => has("elsewhere", text);
+/** Whether a text asks for something that no card tells, though there is one on its topic: "How much sick pay will I get?" */
+export const hasNoCard = (text) => has("none", text);
+
+// What is left out keeps its length, so that everything else stays where it was. No phrase reaches over it, and
+// only a quiet one leaves the "~" that a phrase may name.
+function without(line, text, mark) {
+  const phrases = line?.for(text);
+  return phrases ? text.replace(phrases, (found) => mark.repeat(found.length)) : text;
+}
+
+/** Topics with the most telling ones first. Those that tell the same stay as they were. */
+export const byRank = (topics) => [...topics].sort((one, other) => rankOf(one) - rankOf(other));
+
+/**
+ * The topics that a sentence or a few words name, as the cards call them, the most telling one first and then as
+ * they stand there. For a message of several sentences there is Words.topicsIn, which knows what is asked.
+ */
+export function topicsIn(text) {
+  const said = plain(text), places = new Map(); // topic > where it stands
+  for (const codes of groupsFor(text)) {
+    for (const { quiet, finds } of codes.map(linesOf)) {
+      const rest = without(quiet, said, "~");
+      for (const [topic, { find, not }] of Object.entries(finds)) {
+        const told = without(not, rest, "."), found = find.for(told)?.exec(told);
+        if (found) places.set(topic, Math.min(places.get(topic) ?? Infinity, found.index));
+      }
+    }
+    if (places.size) break;
+  }
+  if (places.has("lasting pain")) places.delete("pain"); // that is about the first days
+  // The card on what many are told is about kneeling: "They said I mustn't drive yet" is about driving.
+  if (!places.has("kneeling") && [...places.keys()].some((topic) => topic !== TOLD && !SETTINGS.includes(topic))) places.delete(TOLD);
+  const all = allTopics();
+  return byRank([...places.keys()].sort((one, other) => places.get(one) - places.get(other) || all.indexOf(one) - all.indexOf(other)));
 }

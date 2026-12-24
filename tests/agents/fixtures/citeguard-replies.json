@@ -1,0 +1,164 @@
+{
+  "what": "The whole answers of CiteGuard, another team's website, to three questions of ours on 24 December 2026, over its bridge and from a page of ours: about a famous paper that has been withdrawn, about a study behind a card of the recovery desk, and about one behind a card of the evidence desk, which cites a withdrawn work. We have only left out the names of the authors.",
+  "replies": [
+    {
+      "doi": "10.1016/S0140-6736(97)11096-0",
+      "reply": {
+        "ok": true,
+        "paper": {
+          "openalexId": "W2117847125",
+          "doi": "10.1016/S0140-6736(97)11096-0",
+          "doiUrl": "https://doi.org/10.1016/S0140-6736(97)11096-0",
+          "title": "RETRACTED: Ileal-lymphoid-nodular hyperplasia, non-specific colitis, and pervasive developmental disorder in children",
+          "year": 1998,
+          "authors": [],
+          "venue": "The Lancet",
+          "issn": "0099-5355",
+          "citedByCount": 3636,
+          "isRetracted": true,
+          "crossrefChecked": true,
+          "crossrefError": null,
+          "crossrefRetractionNotice": true,
+          "crossrefUpdates": [
+            {
+              "type": "correction",
+              "doi": "10.1016/s0140-6736(04)15715-2"
+            },
+            {
+              "type": "retraction",
+              "doi": "10.1016/s0140-6736(10)60175-4"
+            }
+          ],
+          "matchedBy": "doi",
+          "titleMatchSimilarity": 1,
+          "titleMatchWarning": null,
+          "openAccess": {
+            "isOa": false,
+            "status": "closed",
+            "url": null
+          },
+          "referencesTotal": 18,
+          "referencesScanned": 18,
+          "referencesTruncated": false,
+          "referencesScanComplete": true,
+          "referencesScanError": null,
+          "retractedReferences": [],
+          "sources": [
+            "https://api.openalex.org/works/W2117847125",
+            "https://api.crossref.org/works/10.1016/S0140-6736(97)11096-0"
+          ],
+          "checkedAt": "2026-12-24T14:07:56.164Z",
+          "verdict": "RETRACTED",
+          "severity": "critical",
+          "score": 0,
+          "reasons": [
+            "Primary work is formally marked as RETRACTED in scholarly registries."
+          ]
+        }
+      }
+    },
+    {
+      "doi": "10.7759/cureus.43814",
+      "reply": {
+        "ok": true,
+        "paper": {
+          "openalexId": "W4386010319",
+          "doi": "10.7759/cureus.43814",
+          "doiUrl": "https://doi.org/10.7759/cureus.43814",
+          "title": "Is There a Consensus on Air Travel Following Hip and Knee Arthroplasty?",
+          "year": 2023,
+          "authors": [],
+          "venue": "Cureus",
+          "issn": "2168-8184",
+          "citedByCount": 2,
+          "isRetracted": false,
+          "crossrefChecked": true,
+          "crossrefError": null,
+          "crossrefRetractionNotice": false,
+          "crossrefUpdates": [],
+          "matchedBy": "doi",
+          "titleMatchSimilarity": 1,
+          "titleMatchWarning": null,
+          "openAccess": {
+            "isOa": true,
+            "status": "gold",
+            "url": "https://assets.cureus.com/uploads/original_article/pdf/172286/20230820-11407-1l2e4bv.pdf"
+          },
+          "referencesTotal": 5,
+          "referencesScanned": 5,
+          "referencesTruncated": false,
+          "referencesScanComplete": true,
+          "referencesScanError": null,
+          "retractedReferences": [],
+          "sources": [
+            "https://api.openalex.org/works/W4386010319",
+            "https://api.crossref.org/works/10.7759/cureus.43814"
+          ],
+          "checkedAt": "2026-12-24T14:07:56.737Z",
+          "verdict": "VERIFIED_CLEAN",
+          "severity": "low",
+          "score": 98,
+          "reasons": [
+            "Not retracted; scanned 5 of 5 indexed references with 0 retracted citations.",
+            "Open-access copy available (gold)."
+          ]
+        }
+      }
+    },
+    {
+      "doi": "10.1177/0269215515576811",
+      "reply": {
+        "ok": true,
+        "paper": {
+          "openalexId": "W2024565297",
+          "doi": "10.1177/0269215515576811",
+          "doiUrl": "https://doi.org/10.1177/0269215515576811",
+          "title": "A feasibility randomised controlled trial of pre-operative occupational therapy to optimise recovery for patients undergoing primary total hip replacement for osteoarthritis (PROOF-THR)",
+          "year": 2015,
+          "authors": [],
+          "venue": "Clinical Rehabilitation",
+          "issn": "0269-2155",
+          "citedByCount": 19,
+          "isRetracted": false,
+          "crossrefChecked": true,
+          "crossrefError": null,
+          "crossrefRetractionNotice": false,
+          "crossrefUpdates": [],
+          "matchedBy": "doi",
+          "titleMatchSimilarity": 1,
+          "titleMatchWarning": null,
+          "openAccess": {
+            "isOa": true,
+            "status": "green",
+            "url": "https://kclpure.kcl.ac.uk/portal/en/publications/66e88ae7-3ec8-4397-b8d9-246ea54f8191"
+          },
+          "referencesTotal": 36,
+          "referencesScanned": 36,
+          "referencesTruncated": false,
+          "referencesScanComplete": true,
+          "referencesScanError": null,
+          "retractedReferences": [
+            {
+              "openalexId": "W2129955245",
+              "doi": "10.1177/0269215513519342",
+              "title": "RETRACTED: Task-oriented exercises and early full weight-bearing contribute to improving disability after total hip replacement: a randomized controlled trial",
+              "year": 2014,
+              "citedByCount": 38
+            }
+          ],
+          "sources": [
+            "https://api.openalex.org/works/W2024565297",
+            "https://api.crossref.org/works/10.1177/0269215515576811"
+          ],
+          "checkedAt": "2026-12-24T14:07:57.298Z",
+          "verdict": "CONTAMINATED_2ND_HOP",
+          "severity": "high",
+          "score": 42,
+          "reasons": [
+            "2nd-hop contamination: cites 1 retracted reference(s) among 36 scanned."
+          ]
+        }
+      }
+    }
+  ]
+}

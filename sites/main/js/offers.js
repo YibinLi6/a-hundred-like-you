@@ -50,8 +50,9 @@ const ABOUT_GOALS = {
   shop: [["recovery", (joint) => t`When can people carry shopping again after ${joint}?`], ["evidence", (joint) => t`What helps people do their own shopping after ${joint}?`]],
   stairs: [["recovery", (joint) => t`How do people manage stairs in the first days after ${joint}?`], ["evidence", (joint) => t`What helps people with stairs after ${joint}?`]],
   socks: [["recovery", (joint) => t`How do people put on socks and shoes after ${joint}?`], ["evidence", (joint) => t`What helps people put on socks and tights after ${joint}?`]],
-  better: [["recovery", (joint) => t`How long does it take to get over ${joint}?`], ["evidence", (joint) => t`What helps people feel better overall after ${joint}?`]],
-  result: [["recovery", (joint) => t`How long does it take to get over ${joint}?`], ["evidence", (joint) => t`What helps people be pleased with ${joint}?`]],
+  better: [["recovery", (joint) => t`How long does it take to get over ${joint}?`], ["evidence", (joint) => t`How do people get on without ${joint}?`]],
+  "knee-result": [["recovery", (joint) => t`How long does it take to get over ${joint}?`], ["evidence", (joint) => t`What helps people be pleased with ${joint}?`]],
+  "hip-result": [["recovery", (joint) => t`How long does it take to get over ${joint}?`], ["evidence", (joint) => t`How do people get on without ${joint}?`]],
   "knee-again": [["recovery", (joint) => t`What should people do when ${joint} is slow to get better?`]],
   "hip-again": [["recovery", (joint) => t`What should people do when ${joint} is slow to get better?`], ["evidence", (joint) => t`What protects people from another operation on ${joint}?`]],
   readmitted: [["recovery", (joint) => t`What helps people stay out of hospital after ${joint}?`]],
@@ -85,6 +86,11 @@ export class Offers {
   /** Looks for something to ask in what the visitor typed. `also` is what the goal finder noticed there. */
   notice(text, also) {
     for (const [kind, quote] of lifeIn(this.#visit.finder, text, also)) if (!this.#told.has(kind)) this.#told.set(kind, quote);
+  }
+
+  /** The visitor's words for one of KINDS, or undefined. */
+  wordsFor(kind) {
+    return this.#told.get(kind);
   }
 
   /**

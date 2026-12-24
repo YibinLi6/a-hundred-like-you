@@ -94,12 +94,13 @@ export default {
   noAnswer: (site) => `Quel sito non ha risposto, quindi non so che cosa direbbe. Riprovi fra poco o apra da sé la sua pagina: ${site}.`,
   tooMuch: (site) => `Quel sito voleva usare l'IA più di quanto valga una domanda, quindi l'ho fermato. Può aprire da sé la sua pagina: ${site}.`, // not read yet
   noHospital: "Non ha scelto nessun ospedale, quindi non è stato chiesto a nessuno. Me lo chieda di nuovo quando vuole sceglierne uno.",
+  takeToo: "Allora prenda anche questa scheda.",
+  notNeeded: "Allora quella scheda non le serve.",
 
   desks: { evidence: "Lo sportello degli studi", recovery: "Lo sportello sulla convalescenza", hospital: (place) => `Lo sportello per ${place}` },
   says: (site) => `${site} dice:`,
   othersSay: (site) => `${site}, un sito che non è nostro, dice:`,
   nothingThere: (site) => `${site} non ha nulla su questo.`,
-  noCard: (site, card) => `${site} non ha una scheda su questo. La più vicina è ${card}.`,
 
   whenIsIt: "In quale mese è l'operazione?",
   whichMonth: "Quale mese intende?",
@@ -113,6 +114,7 @@ export default {
   whoAmI: "Sono un programma per computer, un'IA, non una persona né un medico. Posso mostrarle com'è andata ad altri e aiutarla a scrivere le domande per il suo chirurgo.",
   whoSees: "Quando l'IA è attiva, legge quello che scrive e gli obiettivi della sua lista. Le sue risposte su di sé non lasciano mai questa pagina, e le chiedo prima di mandare qualcosa a un altro sito.",
   aboutDesks: "Ogni sportello è un nostro piccolo sito che parla per le persone operate in un ospedale. Quando guarda un obiettivo, contano tutti insieme.",
+  whoRuns: (all) => `Nessun ospedale gestisce ancora il suo. Li abbiamo fatti noi, tutti${all ? ` e ${all}` : ""}, da un elenco pubblico, quindi sappiamo che cosa c'è in ogni tabella. Quando gli ospedali gestiranno il proprio, nessuno potrà leggere una sola di quelle tabelle, e nemmeno noi.`,
   slow: "L'IA è lenta in questo momento, quindi ho cercato le parole che conosco.",
   noAi: "Senza IA: ho confrontato le parole.",
   needsAi: "Senza un'IA non posso rispondere a questo.",
@@ -131,6 +133,17 @@ export default {
   noCoward: "Pensarci bene prima di un'operazione non è da vigliacchi. Non posso dire chi ha ragione, ma posso mostrarle com'è andata ad altri o aiutarla a scrivere che cosa chiedere al chirurgo.",
   afraid: "Non c'è da vergognarsi di avere paura di un'operazione. Posso mostrarle com'è andata ad altri o aiutarla a scrivere che cosa chiedere al chirurgo.",
 
+  onTheCards: "Ogni scheda dice quante persone sono state studiate e che cosa tenere presente.", // not read yet
+  askCiteGuard: "CiteGuard, il sito di un altro gruppo, può controllare se uno studio è stato ritirato, e lì vanno solo i numeri degli studi. Devo chiederglielo?", // not read yet
+  isLooking: "CiteGuard sta controllando.", // not read yet
+  notWithdrawn: (n, name) => (n === 1 ? `Questo studio non è stato ritirato: ${name}.` : `Nessuno di questi ${n} studi è stato ritirato.`), // not read yet
+  withdrawn: (name) => `Questo studio è stato ritirato: ${name}. Non ci faccia affidamento.`, // not read yet
+  lookedOn: (day) => `CiteGuard, il sito di un altro gruppo, ha controllato in data ${day}.`, // not read yet
+  citesWithdrawn: (name) => `${name}, cita un lavoro che è stato ritirato, ma questo da solo non rende sbagliato uno studio.`, // not read yet
+  halfLooked: "Non sempre ha potuto consultare entrambi i registri della ricerca.", // not read yet
+  noWordOn: (n) => (n === 1 ? "Su un altro non ha risposto, e questo non dice nulla al riguardo." : `Su altri ${n} non ha risposto, e questo non dice nulla su di loro.`), // not read yet
+  noCiteGuard: "In questo momento CiteGuard non è raggiungibile, e questo non dice nulla sugli studi.", // not read yet
+
   and: "e",
   or: "o",
   heard: (words) => `Ho sentito ${words}.`,
@@ -146,6 +159,8 @@ export default {
   keep: () => 'Tocchi "Keep" su ciò che è giusto.',
   nothingHeard: "Qui non ho trovato niente da contare: che cosa vorrebbe poter fare di nuovo? Se qualcuno ha bisogno di aiuto subito, chiami il 999, o il 111 se non è sicuro.",
   thereAlready: "È già nella pagina.",
+  ofEveryone: "Questo vale per tutti.",
+  thenLikeYou: "Per persone come lei, risponda alle domande su di lei nella pagina, toccando le risposte.",
   tapFirst: "Risponda prima alle domande su di lei nella pagina, toccando le risposte. Quelle risposte non lasciano mai questa pagina.",
   sheetReady: "Il suo foglio è nella pagina. Lo legga, cambi quello che vuole e lo stampi.",
   whatAgain: "Che cosa vorrebbe poter fare di nuovo?",
