@@ -27,7 +27,7 @@ const STEPS = [
     id: "publish", name: "Publish", who: "Each clinic",
     stays: "Every clinic counts its own file and hides the counts. The file and the private keys stay.",
     leaves: "Hidden tables, signed. If all clinics agree, each can also give one figure of its own for each question.",
-    safe: "A figure about at least 30 people, with its likely range, is safe to show, unless all or nearly all of them said the same. Counts of small groups are not safe: whoever knows one of the people could find their other answers. So they stay in the hidden table.",
+    safe: "A figure about at least 30 people, with its likely range, is safe to show, unless all or nearly all of them said the same. The kit holds such a figure back. Counts of small groups are not safe: whoever knows one of the people could find their other answers. So they stay in the hidden table.",
   },
   {
     id: "bundle", name: "Pack", who: "One of you",

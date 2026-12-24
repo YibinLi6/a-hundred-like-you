@@ -9,17 +9,12 @@ import { chromium } from "playwright-core";
 import { build } from "../../tools/build.mjs";
 import { inRoot } from "../../tools/files.mjs";
 import { sitesOf } from "../../tools/origins.mjs";
-import { REGIONS } from "../../tools/regions.mjs";
 import { addressOf, serveSite } from "../../tools/serve.mjs";
 import { NEEDS_DATA } from "../needs.mjs";
+import { originsFrom } from "../sites.mjs";
 
 export const browser = NEEDS_DATA ? null : await chromium.launch({ channel: "chrome" }).catch(() => null);
 export const skip = NEEDS_DATA || (browser ? false : "needs Google Chrome");
-
-function originsFrom(address) {
-  const [main, evidence, recovery] = ["main", "evidence", "recovery"].map(address);
-  return { main, evidence, recovery, desks: Object.fromEntries(REGIONS.map(({ id }) => [id, address(`desks-${id}`)])) };
-}
 
 /**
  * Builds and serves everything.

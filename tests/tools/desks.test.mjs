@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
+import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { deskList } from "../../tools/desk-names.mjs";
@@ -67,7 +67,9 @@ test("every region has enough desks to hide in", () => {
 test("no private key is in any file that git would take", async (t) => {
   const { secrets } = await readPrivate();
   if (secrets.size === 0) return t.skip("no desk has been built here yet");
-  const files = execFileSync("git", ["ls-files", "-z", "--cached", "--others", "--exclude-standard"], { cwd: inRoot(), encoding: "utf8", maxBuffer: 1e8 }).split("\0").filter(Boolean);
+  const { status, stdout } = spawnSync("git", ["ls-files", "-z", "--cached", "--others", "--exclude-standard"], { cwd: inRoot(), encoding: "utf8", maxBuffer: 1e8 });
+  if (status !== 0) return t.skip("needs git, and the project as a clone and not as a ZIP");
+  const files = stdout.split("\0").filter(Boolean);
   assert.deepEqual(files.filter((file) => /^\.private\/|\.private\.json$/.test(file)), []);
   let looked = 0;
   for (const file of files) {

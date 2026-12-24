@@ -23,7 +23,8 @@ after(() => rmSync(home, { recursive: true }));
 test("agentic websites are the places with a page and a manifest, and web addresses are where they are served from", async () => {
   assert.equal(await sayWebsites(home, ["main", "desks"]), "3 agentic websites at 2 web addresses");
   assert.equal(await sayWebsites(home, ["main"]), "1 agentic website at 1 web address");
-  assert.equal(await sayWebsites(home, ["not-built-yet"]), "0 agentic websites at 1 web address");
+  assert.equal(await sayWebsites(home, ["main", "not-built-yet"]), "1 agentic website at 1 web address");
+  assert.equal(await sayWebsites(home, ["not-built-yet"]), "0 agentic websites at 0 web addresses");
 });
 
 test("the facts have both numbers", async () => {

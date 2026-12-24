@@ -397,7 +397,7 @@ test("on paper there are only words, and all of them can be read without a backg
   await page.click("[data-messy]");
   await until(page, "leaves", "One table");
   await page.emulateMedia({ media: "print" });
-  const { drawn, pale, crossed } = await page.evaluate(() => {
+  const { words, drawn, pale, crossed } = await page.evaluate(() => {
     const seen = [...document.querySelectorAll("body *")].filter((node) => node.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && !node.closest(".ears"));
     const lines = seen.flatMap((node) => [...node.childNodes].filter((child) => child.nodeType === Node.TEXT_NODE && child.data.trim()).map((child) => {
       const range = document.createRange();
@@ -408,11 +408,13 @@ test("on paper there are only words, and all of them can be read without a backg
     // The letters fill about the middle half of the height that a line has here.
     const meet = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 && Math.abs(a.top + a.bottom - b.top - b.bottom) < (a.height + b.height) / 2;
     return {
+      words: lines.length,
       drawn: seen.filter((node) => node.matches("canvas, svg, img")).map((node) => node.outerHTML.slice(0, 60)),
       pale: lines.filter(isPale).map(({ words }) => words),
       crossed: lines.flatMap((one, i) => lines.slice(i + 1).filter((other) => one.boxes.some((a) => other.boxes.some((b) => meet(a, b)))).map((other) => `${one.words} / ${other.words}`)),
     };
   });
+  assert.ok(words > 100, `only ${words} pieces of text are printed`);
   assert.deepEqual(drawn, [], "the pictures are placed for the window, so on paper they would lie across the words");
   assert.deepEqual(pale, []);
   assert.deepEqual(crossed, [], "words lie on top of each other");

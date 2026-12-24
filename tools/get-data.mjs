@@ -41,14 +41,16 @@ export async function getData({ files, folder, say = console.log }) {
 }
 
 async function download(url) {
-  let response;
+  let response, bytes;
   try {
     response = await fetch(url);
-  } catch {
-    throw new Error(`${new URL(url).host} does not answer. Check your connection and try again.`);
+    bytes = Buffer.from(await response.arrayBuffer());
+  } catch (error) {
+    // Node itself only says "fetch failed" or "terminated". Its cause knows more, such as ENOTFOUND.
+    throw new Error(`${new URL(url).host} ${response ? "broke off in the middle" : "does not answer"} (${error.cause?.code ?? error.message}). Check your connection and try again.`);
   }
   if (!response.ok) throw new Error(`${url} is not there any more (status ${response.status}). Look for the file on the release page named in tools/sources.json.`);
-  return Buffer.from(await response.arrayBuffer());
+  return bytes;
 }
 
 if (isStarted(import.meta)) {

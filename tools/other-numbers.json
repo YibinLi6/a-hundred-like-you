@@ -35,6 +35,11 @@
     "in": ["kit/README.md"]
   },
   {
+    "number": "105 people",
+    "source": "What a clinic of the made-up example holds back. tests/kit/attack.test.mjs publishes it and compares",
+    "in": ["kit/README.md"]
+  },
+  {
     "number": "20,000 cells",
     "source": "The largest table the kit makes (MOST_CELLS in kit/lib/catalogue.js)",
     "in": ["kit/README.md"]
