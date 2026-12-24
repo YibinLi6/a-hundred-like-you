@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, rmSync } from "node:fs";
 import { after, before, test } from "node:test";
-import { FEWEST_PEOPLE, ofHundred } from "../../kit/lib/answer.js";
+import { FEW, FEWEST_PEOPLE, ofHundred } from "../../kit/lib/answer.js";
 import { fromTableFile, toTableFile } from "../../kit/lib/bytes.js";
 import { catalogueHash, parseCatalogue } from "../../kit/lib/catalogue.js";
 import { parseCsv } from "../../kit/lib/csv.js";
@@ -206,6 +206,17 @@ test("a share before treatment that is about five people or fewer is held back a
   assert.match(out, /^Held back: 1 of 3 figures and the share before treatment of 1 more, because only 5 people or fewer$/m);
   const { figures, heldBack } = clinics.json("few-before/north/own.json");
   assert.deepEqual([figures.read, Object.keys(heldBack)], [{ people: 105, of100: 77 }, ["infection"]]);
+});
+
+test("the documents say which figures a desk holds back, that they are no secret, and when it may show all of them", () => {
+  assert.match(README, /Of 35 people, "3 of 100" is exactly one\./);
+  assert.match(README, new RegExp(`\\*\\*So \`publish\` holds some figures back\\.\\*\\* If only ${FEW} people or fewer gave an answer that counts, or only ${FEW} or fewer gave another one, the desk gives no figure`));
+  assert.match(README, /\*\*What is held back is not a secret\.\*\*.* The exact total minus the figures of all other clinics can show how many it was: with three clinics sometimes for certain, with ten or more hardly\./);
+  assert.match(README, /`--records-are-public` holds nothing back\. Use it only if anybody can already read these answers one by one/);
+  assert.match(FOR_HOSPITALS, /none that is about five patients or fewer/);
+  const report = documentAt("docs/KIT-REVIEW.md");
+  assert.match(report, /Now it holds back what is about five people or fewer\./);
+  assert.match(report, /- With only a few desks, the exact total can still show what one of them holds back\./);
 });
 
 test("the documents say who else can work together, and what packing a region can't find out", () => {

@@ -40,8 +40,8 @@ function moved(total, layout, isWorstOff) {
 
 for (const [what, lie, more] of [
   ["1. No desk gives figures of its own, as the kit advises. The last one makes everything perfect.", perfect, []],
-  ["2. The same, but all desks also give figures of their own.", perfect, ["--own-figures"]],
-  ["3. All desks give figures of their own. The last one only moves the good results.", moved, ["--own-figures"]],
+  ["2. The same, but all desks also give figures of their own.", perfect, ["--own-figures", "--records-are-public"]],
+  ["3. All desks give figures of their own. The last one only moves the good results.", moved, ["--own-figures", "--records-are-public"]],
 ]) {
   const region = new Region();
   await region.publish("only", ten, { more });
