@@ -26,7 +26,7 @@
 .arrive .ask textarea { --pad: .5rem; display: block; width: 100%; field-sizing: content; min-height: clamp(4.75rem, 16.7svh - 3.375rem, 6rem); max-height: calc(5lh + 2 * (var(--pad) + var(--line))); margin-top: .7rem; padding: var(--pad) .9rem; border: var(--line) solid var(--ink); background: #FFF; color: #1D1B2E; font: 400 1.3125rem/1.45 var(--text); resize: none; }
 .arrive .help { margin: .6rem 0 .8rem; font-size: var(--t-small); line-height: 1.35; }
 .arrive .joints { display: flex; flex-wrap: wrap; align-items: center; gap: .625rem; margin-top: .8rem; }
-.arrive .joints span { margin-inline-end: .25rem; font-size: var(--t-small); }
+.arrive .joints span { margin-inline-end: .25rem; font-size: var(--t-small); white-space: nowrap; }
 .arrive .joints .btn { min-height: var(--touch); padding: .9rem 1.125rem 1rem; white-space: nowrap; }
 
 /* What somebody could say, in full: the button sends just these words. */
@@ -90,11 +90,28 @@
    in sight, and so is the beginning of the next part. */
 @media (min-width: 64rem) and (min-height: 39.01rem) and (max-height: 47.4rem), (min-width: 64rem) and (max-width: 84rem) and (min-height: 39.01rem) and (max-height: 50rem) {
   .arrive .first { --poster: clamp(3.875rem, 17.5svh - 3.75rem, 6.125rem); }
-  .arrive .ask { display: grid; grid-template-columns: max-content 1fr; align-items: center; width: 39rem; padding-bottom: .75rem; }
-  .arrive .ask > :not(.btn, .joints) { grid-column: 1 / -1; }
+  .arrive .ask { display: grid; grid-template-columns: max-content 1fr; align-items: center; column-gap: 1.25rem; width: max-content; min-width: 39rem; padding-bottom: .75rem; }
+  .arrive .ask > :not(.btn, .joints) { grid-column: 1 / -1; width: 0; min-width: 100%; } /* only the buttons say how wide it is */
   .arrive .ask textarea { --pad: .35rem; min-height: 4.5rem; line-height: 1.3; }
   .arrive .ask .btn { min-height: var(--touch); padding-block: .95rem 1rem; }
   .arrive .joints { flex-wrap: nowrap; justify-self: end; margin-top: 0; }
+}
+/* Another language says more, and at the top who translated it. All buttons stand in one row there, however high the
+   window is, or they would be out of sight. The line at the top has room to say when to call 999 and 111, so the box
+   doesn't. On a phone it is the other way round. */
+#turned > span { display: none; }
+@media (min-width: 64rem) {
+  #turned > span { display: inline; }
+  #say-urgent { display: none; }
+}
+@media (min-width: 64rem) and (min-height: 39.01rem) {
+  :root:not(:lang(en)) .arrive .ask { display: grid; grid-template-columns: max-content 1fr; align-items: center; column-gap: 1.25rem; width: max-content; min-width: 39rem; }
+  :root:not(:lang(en)) .arrive .ask > :not(.btn, .joints) { grid-column: 1 / -1; width: 0; min-width: 100%; }
+  :root:not(:lang(en)) .arrive .joints { flex-wrap: nowrap; justify-self: end; margin-top: 0; }
+}
+@media (min-width: 40.01rem) and (max-height: 50rem) {
+  #turned { padding-block: .4375rem; }
+  :root:not(:lang(en)) #again { position: static; } /* no room for it at the edge without covering a button */
 }
 /* Even less height: the question stands beside the headline, and shows three lines from the beginning.
    Whatever it needs more goes into the row of the last words beside it, so that the headline stays. */

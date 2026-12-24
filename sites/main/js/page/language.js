@@ -2,7 +2,7 @@
 // file for, and with one tap on the button at the top. Which language a message is in, our own code finds
 // out (shared/agents/language.js). Somebody who reads English fetches none of these files.
 
-import { fill, onResize, turn } from "../../ui/dom.js";
+import { el, fill, onResize, turn } from "../../ui/dom.js";
 import { speak, t, together } from "../../ui/translate.js";
 import { offer, OFFERS, rather } from "../early.js";
 import { memory } from "./memory.js";
@@ -70,7 +70,8 @@ export function ownLanguage() {
       const urgent = document.getElementById("say-urgent");
       fill(urgent, language && URGENT);
       line.hidden = urgent.hidden = !language;
-      fill(line, language && together(language.madeBy, byMessage && URGENT));
+      // After a message the box is gone, so the line says it on every screen. Before that, only where it has room (arrive.css).
+      fill(line, language && together(language.madeBy, byMessage ? URGENT : el("span", {}, URGENT)));
       readAt = null;
       keepRoom();
     }
