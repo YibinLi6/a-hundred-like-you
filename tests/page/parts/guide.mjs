@@ -276,7 +276,7 @@ export function guide(world) {
     for (const [file, all] of files) assert.deepEqual(all.map(({ origin }) => origin).sort(), regions.toSorted(), file);
     await page.locator("#asked").click();
     const said = await textOf(page, "dialog.asked");
-    assert.match(said, /^Who was asked Close 256 hospital desks For each question, your browser fetched nine files, one for each region\. Each is the sum of its desks' hidden tables\. You can add up all 256 yourself on Check our work\. We built all 256 desks ourselves, from public records\. No hospital runs one yet, and any can\. North East \d+ desks, added up /);
+    assert.match(said, /^Who was asked Close 256 hospital desks For each question, your browser fetched nine files, one for each region\. Each holds the hidden tables of all its desks, and your browser added them up\. You can add up all 256 yourself on Check our work\. We built all 256 desks ourselves, from public records\. No hospital runs one yet\. Any hospital can try it\. North East \d+ desks, added up /);
     assert.equal([String(facts.desks.value), regions.length].join(), "256,9");
     assert.deepEqual(await page.locator("dialog.asked .stack > p a").evaluateAll((all) => all.map(({ pathname }) => pathname)), ["/check/", "/kit/"]);
   });
