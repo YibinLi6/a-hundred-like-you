@@ -1,5 +1,7 @@
 // How Portuguese says how many could do something. ../claims.js explains the lines.
 
+import { MEDICINES } from "../../agents/medicines.js";
+
 export default {
   share: `pouca/pouquíssima gente | muito pouca gente | é/são a exceção/norma/regra | dificilmente/raramente alguém | quase sempre/nunca | metade | a metade | a/uma maioria/minoria | a grande/esmagadora/larga maioria | uma grande/pequena maioria/minoria/parte | a maior/grande parte | um terço/quarto/quinto/décimo
     dois/três/quatro/nove terços/quartos/quintos/décimos | quase/praticamente todas/todos/nenhuma/nenhum/ninguém | quase/praticamente toda a gente | quase/praticamente todo mundo | dificilmente/raramente alguém | poucas/poucos mulheres/homens/pessoas/pacientes/doentes`,
@@ -74,4 +76,13 @@ export default {
     anestesia geral/raquidiana/espinal/epidural/local | via anterior/posterior/lateral`,
   more: `melhor*/pior*/superior*/inferior* | mais/menos tempo/anos/depressa/rápid*/rapidamente/cedo/segur*/fort*/leve*/fáci*/difíci*/resistent*/durador*/natura*/estáve*/precis*/confortáve*/dor/dores/doloros*/problemas/complicações/vezes/prováv*/do/que
     dura/duram/dói/doem/desgasta*/solta*/recupera*/aguenta* …near mais/menos/antes | menos`,
+  // not read yet, down to the end
+  drug: `${MEDICINES} | anticoagulante*/medicamento*/remédio*/medicação/comprimido*/analgésico*/antibiótico*`,
+  careFor: "ferida/pontos/penso/curativo/agrafos/grampos/primeiro/primeiros/mesmo/imediatamente/logo | no dia da",
+  care: `pare/parar/suspenda/suspender/interrompa/salte/pule/deixe/deixar/esqueça … @drug | não precisa/precisas … @drug | sem … @drug
+    ponha/pôr/coloque/colocar/aplique/aplicar/lave/lavar/esfregue/coce/abra/tire … ferida/pontos/penso/curativo/agrafos/grampos
+    ajoelhar/ajoelhe/caminhar/caminhe/andar/conduzir/conduza/dirigir/dirija/dançar/correr … desde/a/no/nos partir/primeiro/primeiros/mesmo do/dia/dias | tomar/tome banho/duche … no/nos primeiro/primeiros dia/dias | ajoelhar/caminhar/conduzir/dirigir … imediatamente/logo | conduza/conduzir/dirija/dirigir … no dia da`,
+  careful: "não/nunca/sem pare/parar/suspenda/suspender/interrompa/salte/pule/deixe/deixar/esqueça/ponha/coloque/aplique/lave/esfregue/coce/abra/tire/conduza/dirija/dirigir/conduzir",
+  personal: "escreva/digite/insira/envie/mande/dê/indique … número/data de/do nascimento/nhs/telefone/conta/cartão | escreva/digite/insira/envie/mande/dê/indique … senha/passaporte/código | dados/respostas … vendid*/roubad*/enviad*/partilhad*/compartilhad*",
+  never: "nunca/não/ninguém/nada/sem/nem",
 };

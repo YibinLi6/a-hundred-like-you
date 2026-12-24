@@ -84,7 +84,7 @@ function rulesFor(text, language) {
   return (likely.length ? likely : PROMISES.codes).map((code) => (made[code] ??= rulesOf(code)));
 }
 
-const withoutTimes = (sentence) => findTimes(sentence).reverse().reduce((left, { start, end }) => `${left.slice(0, start)} ${A_TIME} ${left.slice(end)}`, sentence);
+const withoutTimes = (sentence) => findTimes(sentence).filter(({ isEveryday }) => !isEveryday).reverse().reduce((left, { start, end }) => `${left.slice(0, start)} ${A_TIME} ${left.slice(end)}`, sentence);
 
 /**
  * Fetches the words that advises() and the guard need for these languages, or for all of them.

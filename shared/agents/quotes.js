@@ -70,6 +70,9 @@ function sameWord(one, other) {
   return alike >= 6 && alike >= long.length * 0.75;
 }
 
+/** Whether one of these words is this one, in another form: "kneeling" for "kneel". */
+export const hasWord = (words, word) => words.some((other) => sameWord(word, other));
+
 // "Up and down the stairs" is one thought, and so are "subir y bajar" and "no subo ni un escalón".
 const PAIR = "(?<=\\b(?:up|in|on|out|now|back|hands|more|again|subir|bajar))\\s(?:and|y)\\s(?:down|out|off|about|again|then|forth|knees|more|bajar|subir)\\b|\\sni\\s(?:una?|al?|en|cien|dos|tres|\\d+)\\b";
 // 蹲不下去也跪不下去 is two of them. But in 楼也上不了 the first sign belongs to the rest.

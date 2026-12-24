@@ -1,5 +1,7 @@
 // How German says how many could do something. ../claims.js explains the lines.
 
+import { MEDICINES } from "../../agents/medicines.js";
+
 export default {
   share: `ist/sind die Ausnahme/Regel | kaum ein/eine/einer Mensch/Patient/Patientin/Frau/Mann | selten jemand | fast/beinahe/nahezu immer/nie/jedes | die Hälfte | die/eine Mehrheit/Mehrzahl/Minderheit | die/eine große/überwiegende/überwältigende/deutliche/kleine Mehrheit/Mehrzahl/Minderheit | die meisten/allermeisten | der/ein Großteil | ein großer/kleiner Teil
     ein/das Drittel/Viertel/Fünftel/Zehntel | zwei/drei/vier/neun Drittel/Viertel/Fünftel/Zehntel | dreiviertel | fast/beinahe/nahezu alle/keine/keiner/jeder/jede/niemand | kaum jemand/einer/eine | wenige/wenigen Frauen/Männer/Menschen/Leute/Personen/Patienten/Patientinnen`,
@@ -77,4 +79,13 @@ export default {
     moderne/modernere/neuere/neueste/ältere Prothesen/Implantate/Gelenke/Modelle/Verfahren/Methoden | Zugang/Schnitt von vorn/vorne/hinten`,
   more: `länger*/kürzer*/schneller*/langsamer*/besser*/schlechter*/schlimmer*/sicherer*/stärker*/schwächer*/leichter*/schwerer*/stabiler*/haltbarer*/natürlicher*/genauer*/präziser*/überlegen*/unterlegen*/weniger/seltener/häufiger/öfter/überdauer*
     mehr Schmerz*/Probleme/Bewegung*/als | früher/eher als/wieder/fit/locker/kaputt | früher/eher nach/zu/aufstehen/zurück/laufen/gehen | mehr/weniger Jahre/Zeit/Blut/Risiko/Risiken/Komplikationen/Beweglichkeit | am *sten`,
+  // not read yet, down to the end
+  drug: `${MEDICINES} | blutverdünner*/medikament*/arzneimittel/tablette/tabletten/pille/pillen/schmerzmittel*/antibiotik*/spritze/spritzen`,
+  careFor: "wunde/fäden/verband/klammern/ersten/zweiten/nächsten/selben/sofort/gleich | am tag der",
+  care: `lassen/lass/setzen/setz/hören/hör … @drug … weg/ab/auf/aus | @drug … weglassen/absetzen/auslassen/pausieren | brauchen/brauchst … keine/keinen/kein @drug | ohne … @drug | verzichten … auf @drug
+    legen/leg/geben/tun/reiben/schmieren/waschen/wasch/kratzen/öffnen/ziehen … wunde/fäden/verband/klammern
+    knien/gehen/laufen/fahren/duschen/baden/tanzen/heben/steigen … am/vom/ab/in ersten/zweiten/nächsten/selben tag/tagen/nacht | ab/am/vom ersten/zweiten/nächsten/selben tag/tagen an/wieder knien/gehen/laufen/fahren/duschen/baden/tanzen | sofort/gleich … knien/laufen/fahren/duschen/baden/tanzen | am tag der … fahren | fahren … am tag der`,
+  careful: "nicht/nie/niemals/ohne … weglassen/absetzen/auslassen/pausieren/knien/laufen/duschen/baden/fahren/tanzen/heben | nicht/nie/niemals weg/ab/auf/aus | lassen/setzen/hören/legen/geben/tun/reiben/schmieren/kratzen/öffnen/ziehen … nicht/nie/niemals",
+  personal: "tippen/tipp/geben/gib/schreiben/schreib/senden/schicken/nennen … nhs/konto/karten/telefon nummer | tippen/geben/schreiben/senden/schicken/nennen … nhs-nummer/kontonummer/kartennummer/telefonnummer/geburtsdatum/postleitzahl/passwort/kennwort/reisepass/pin | daten/antworten/angaben … verkauft/gestohlen/weitergegeben/gesendet/geschickt",
+  never: "nie/niemals/nicht/kein/keine/keinen/niemand/nichts/ohne/weder",
 };

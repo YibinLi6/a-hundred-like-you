@@ -1,5 +1,7 @@
 // How Turkish says how many could do something. ../claims.js explains the lines.
 
+import { MEDICINES } from "../../agents/medicines.js";
+
 export default {
   share: `yok denecek kadar az | neredeyse kimse | istisna/istisnadır | neredeyse/hemen her zaman/seferinde | neredeyse/hemen hiçbir zaman | çoğu/çoğunluğu/çoğunluk/yarısı | büyük çoğunluğu/çoğunluk/kısmı | yarısından/yarıdan fazlası/azı/çoğu | üçte/dörtte/beşte/onda biri/birinin/bir/ikisi/ikisinin/iki/üçü/üçünün/üç/dördü/yedisi/sekizi/dokuzu
     neredeyse/hemen hepsi/tamamı/tümü/hiçbiri/herkes | neredeyse/hemen hiç kimse | hemen hemen hepsi/tamamı/hiçbiri/herkes | çok/pek azı | çok/pek az kişi/hasta/insan/kadın
@@ -64,4 +66,12 @@ export default {
   uncall: "@medic …near rahatsız/meşgul etmeyin/etme | @medic …near haber/bilgi vermeyin/verme | @medic …near aramayın/arama/çağırmayın/çağırma/gitmeyin/gitme/başvurmayın | endişelen*/kork*/merak … şey/gerek/neden yok | @medic …near gitmemelisiniz/gitmemelisin/aramamalısınız/aramamalısın/gitmemeniz/aramamanız | @medic …near aramak için bekleyebilir*/bekleyin/acele | @medic …near aramadan önce bekleyebilir*/bekleyin | @medic …near aramayı unutun/erteleyin/bırakın | @medic …near unutun/unut | kimseyi aramasanız/aramamanız/aramayın/aramaya | acil değil/değildir | acil bir/bi durum/şey/vaka/mesele/iş değil/değildir | randevunuza/randevuya/randevuna/muayeneye/muayenenize/kontrole/kontrolünüze/yarına/pazartesiye/sabaha kadar bekleyebilir*/bekleyin/bekle/beklemeniz/beklemek | bekleyip/bekle/bekleyin görün/gör/görelim/görmek | doktora/doktorluk/hastaneye … kadar/gerektirecek ciddi/kötü/ağır değil/değildir | o/bu kadar ciddi/kötü/ağır/acil değil/değildir | birkaç/bir/iki/üç gün/saat/hafta bekleyin/bekle/bekleyebilir*/daha | evde kendiniz/kendin … tedavi | evde/kendiniz/kendin tedavi | acil/tıbbi yardıma/bakıma/müdahaleye/tedaviye … gerek/ihtiyacınız/ihtiyaç yok",
   sort: "seramik*/metal*/plastik*/titanyum*/çimentolu*/çimentosuz*/robot*/kısmi/yarım/parçalı | tam/total/modern diz*/kalça*/protez*/implant* | genel/spinal/epidural/lokal anestezi* | kapalı ameliyat* | ön/arka/yan yaklaşım*/kesi* | önden/arkadan",
   more: "daha uzun*/kısa*/çabuk/hızlı*/yavaş*/iyi*/kötü*/güvenli*/sağlam*/hafif*/ağır*/kolay*/zor*/az/seyrek/sık/doğal*/dayanıklı*/stabil*/rahat*/erken/üstün*/hassas* | üstün* | daha çok/fazla yıl/ağrı/sorun/kan/zaman/hareket | daha risk*/tehlikeli* | en dayanıklı*/sağlam*/uzun*/iyi*/güvenli*/hızlı*",
+  // not read yet, down to the end
+  drug: `${MEDICINES} | ilaç*/ilac*/hap/hapı/haplar*/hapınızı/tablet*/sulandırıcı*/kesici*/antibiyoti*`,
+  careFor: "yara*/dikiş*/pansuman*/ilk/aynı/hemen | ameliyat günü",
+  care: `@drug … bırakın/bırakabilir*/bırak/kesin/kesebilir*/atlayın/atlayabilir*/unutun/azaltın/artırın | @drug … gerek/ihtiyacınız yok | @drug olmadan
+    yara*/dikiş*/pansuman* … koyun/koyabilir*/sürün/yıkayın/kaşıyın/açın/çıkarın
+    ilk/aynı gün/günden/günlerde/gece … çök*/yürü*/kullan*/sür*/dans/yüz*/koş*/yıkan* | hemen … çök*/yürüy*/kullan*/koş* | ameliyat günü … kullan*/sür*`,
+  personal: "nhs/telefon/kart/hesap numara* … yazın/girin/gönderin/verin | doğum tarih* … yazın/girin/gönderin/verin | şifre*/parola*/pasaport*/adres* … yazın/girin/gönderin/verin | veri*/bilgi*/yanıtlar*/cevaplar* … satıl*/çalın*/gönderil*/paylaşıl*",
+  never: "asla/hiç/hiçbir/kimse/değil/yok/olmadan/istemez/satılmaz/gönderilmez/paylaşılmaz/ayrılmaz",
 };

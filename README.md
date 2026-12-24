@@ -83,6 +83,8 @@ Because code checks and mends what they write, small models are enough. We test 
 
 We wrote down the rule and the test first, and committed both. Then we opened the answers of the newest year, which nobody here had looked at. For a typical goal the page's figure was **0.9 points off, where chance alone makes 0.6** ([the plan and what came out](research/unseen-year.md)). Furthest off was kneeling, the question of our own example: 2.5 points.
 
+An AI that had not seen the project counted the figures again from the raw files, with none of our code. They came out the same, but the range beside them was too narrow, so it is wider now. [Its review](review/statistician.md) says what else had to change and what stays open, and anybody can run its count.
+
 NHS England publishes some of the same figures itself, and ours are within 1 point of them. A full statistical model does somewhat better. We keep the counts, because anyone can check a count. At a few hospital groups we found answers that can hardly be right, such as best and worst swapped in one column, and left them out. All of it, with where we are weak, is in [research/](research/).
 
 ## What it can't tell you
@@ -145,8 +147,8 @@ node --test --test-name-pattern="never leaves the page" tests/page/page.test.mjs
 | [`kit/`](kit/) | the outcome desk kit: a CSV goes in, a desk comes out. It works on its own, for any questionnaire |
 | [`sites/`](sites/) | the main site, the evidence desk, the recovery desk and the template of the hospital desks |
 | [`shared/`](shared/) | the list of questions, the counting, the guard, the drawn people, the agents |
-| [`research/`](research/) | how the matching was chosen and tested, and the faults we found in the records |
-| [`review/`](review/) | the attack on our own desks, with every program that was used, and what others found who read the code and followed these documents |
+| [`research/`](research/) | how the matching was chosen and tested, the faults we found in the records, and [the second count](research/recount/) |
+| [`review/`](review/) | [whether the figures can be trusted](review/statistician.md), the attack on our own desks, with every program that was used, and what others found who read the code and followed these documents |
 | [`worker/`](worker/) | the relay for our daily allowance |
 | [`docs/`](docs/) | [what it does and why](docs/PRODUCT.md), [how the parts fit](docs/ARCHITECTURE.md), [whether your mother can use it](docs/ACCESSIBILITY.md), [a second look at the kit's hiding](docs/KIT-REVIEW.md) |
 | [`examples/`](examples/) | two small websites of made-up clubs that ask ours. [The smallest](examples/garden-club/) has seven short files |

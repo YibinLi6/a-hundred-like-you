@@ -102,16 +102,20 @@ Twelve people in colour kneel and plant tulips, thirty pale ones kneel, and the 
 - **If you can do it now,** the page says that first, and then how many could not afterwards, or not as
   well.
 
-Below that the visitor finds how easily it went, what else went well and what went wrong, research on what
-might help, their own hospital's figure with what would be usual there, and official advice on the first
-weeks at home. *Read this aloud* reads the answer, with a voice that is on the visitor's own computer. A
-voice on the internet would get to know what they tapped.
+Below that the visitor finds how easily it went, what else went well and what went wrong, and their own
+hospital's figure with what would be usual there. *Read this aloud* reads the answer, with a voice that is on
+the visitor's own computer. A voice on the internet would get to know what they tapped.
+
+*What might help?* is a question for our evidence desk. Its letter stands there with the exact words, and one
+tap sends it. What the desk sends back takes the letter's place. **Nothing from another website is on the page
+before somebody has asked for it.** Only the signs that need a call are open to everybody.
 
 ### A page for the appointment
 
 One sheet of paper for the visitor and the surgeon: the goals in the visitor's words, the counts, a few
 questions with room to write down the answers, and where each figure comes from. Visitors who write in
-another language get each question in that language and in English.
+another language get each question in that language and in English. If our two desks haven't been asked about
+these goals, one part of the page offers it, and their questions come onto the sheet. That part isn't printed.
 
 ### A page for the fridge
 
@@ -154,8 +158,10 @@ names 999 for everybody.
 | Your hospital's desk | one of 256 websites | speaks for the patients who answered there |
 
 **The guide asks by itself.** Somebody writes "I live alone. I want to kneel in my garden again." Next to
-the answer the guide says: *You wrote "I live alone". Shall I ask two of our own websites?* Two slips show
-the words that would go, one for the recovery desk and one for the evidence desk. Nothing goes without a yes.
+the answer the guide says: *You wrote "I live alone". Shall I ask two other websites? They are ours too.* Two
+letters show the words that would go, one for the recovery desk and one for the evidence desk. Nothing goes
+without a yes. When both have answered, the visitor sees them hand over their cards. Whoever has read on
+meanwhile isn't taken there, and finds a button.
 *Who was asked* keeps the whole list: which desks, what was sent, what came back, and how much the AI read
 and wrote.
 

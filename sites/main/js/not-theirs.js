@@ -4,9 +4,7 @@
 // trade don't count: whoever explains research may say "medicine". ../agents/phrases.js explains how the phrases are
 // written. Nobody who speaks one of the other nine languages has read these lists yet.
 
-// The same in most languages, and nobody sows them.
-const MEDICINES = `warfarin*/varfarin*/coumadin*/marevan/sintrom/marcumar/acenocoumarol/acenocumarol/eliquis/xarelto/lixiana/pradaxa/plavix/clexane/heparin*/apixaban*/rivaroxaban*/edoxaban*/dabigatran*/clopidogrel*/klopidogrel*
-  insulin*/metformin*/aspirin*/paracetamol*/ibuprofen*/naproxen*/codein*/morphin*/morfin*/tramadol*/penicillin*/cortison*/prednisolon*/statin/statins/statine/statinen/ramipril/amlodipin*/bisoprolol*/digoxin*/anticoag*/antikoag*/antibioti*`;
+import { MEDICINES } from "../agents/medicines.js";
 
 export const NOT_THEIRS = {
   en: `${MEDICINES}

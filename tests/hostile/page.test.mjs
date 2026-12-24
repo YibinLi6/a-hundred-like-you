@@ -1,6 +1,6 @@
 // Our built websites in Chrome, with somebody hostile on the other side: a partner that wants the visitor's key, a
 // page that talks to our bridges, links made for harm, a desk with bad files. All of it is on this machine.
-// A test marked `todo` fails today, and review/red-team.md says what a visitor loses by it and how to repair it.
+// review/red-team.md says what did not hold at first, what a visitor lost by it and how it is repaired.
 
 import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
@@ -50,6 +50,29 @@ async function askThePartner(page) {
   await page.locator("dialog.request[open] .row .btn").first().click();
 }
 const hasAnswered = (page) => page.locator("#found:not([hidden]) blockquote").waitFor();
+
+describe("an AI that writes to our own desks", { concurrency: 2, skip }, () => {
+  // A hospital's desk has a guide of its own, and that one asks our other websites, too.
+  for (const [name, path] of [["the main page", ""], ["a hospital's desk", "/rvr/"]]) {
+    test(`the visitor reads its words each time, also after "don't ask again today": ${name}`, async (t) => {
+      const calls = [], page = await openPage(t, sites, { strangers: [PROVIDER], expected: /404/, before: (page) => withAKey(page, calls, { most: 9 }) });
+      if (path) await page.goto(`${sites.origins.desks.london}${path}`);
+      const card = page.locator("dialog.request[open]"), say = async (words, { tap = null } = {}) => {
+        await page.locator("[data-agent-check=input]:visible").first().fill(words);
+        await page.keyboard.press("Enter");
+        if (tap) await page.getByRole("button", { name: tap }).click();
+        await card.waitFor();
+        return [await textOf(page, "dialog.request[open] blockquote"), await card.locator("button").allInnerTexts()];
+      };
+      assert.deepEqual(await say("What helps people kneel after a new knee?", { tap: path && "Ask the evidence desk" }), ["What helps people kneel after a new knee?", ["Send it", "Don't send", "Send, and don't ask again today"]]);
+      await card.getByRole("button", { name: "Send, and don't ask again today" }).click();
+      await page.locator("#guide .caption", { hasText: "The evidence desk says" }).waitFor();
+      const [words, buttons] = await say("My friend Tom always makes me laugh. What do you think of that?");
+      assert.match(words, /^beans \d+ \d+$/, "what the AI wrote, word for word");
+      assert.deepEqual(buttons, ["Send it", "Don't send"]);
+    });
+  }
+});
 
 describe("a partner that wants more than a question", { concurrency: 2, skip }, () => {
   test("the visitor's own key goes to their AI and nowhere else, whatever AI the partner's files name", async (t) => {
