@@ -8,7 +8,7 @@ import { fingerprint, signatureFits, signed } from "../lib/keys.js";
 import { noiseShare } from "../lib/noise.js";
 import { ownFigures } from "../lib/own.js";
 import { PlainError } from "../lib/plain-error.js";
-import { editionOf, folderOf, FORMAT, listNumber } from "../lib/region.js";
+import { checkLeftOut, editionOf, folderOf, FORMAT, listNumber } from "../lib/region.js";
 import { tally } from "../lib/tally.js";
 import { cleanName, howMany } from "../lib/text.js";
 import { aboutFiles, readAnswers, refuseOdd, refuseUnknown } from "./answers.mjs";
@@ -118,6 +118,7 @@ async function checkAgreement(secret, roster, catalogue, { private: privateFile,
   if ((await catalogueHash(catalogue)) !== roster.catalogue) {
     throw new PlainError("This is not the catalogue the region agreed on. With another one the random numbers would not cancel. Use the file that came with the roster. If the questions changed on purpose, make a new roster with the new catalogue.");
   }
+  checkLeftOut(roster, catalogue);
   if (isInside(site, privateFile)) {
     throw new PlainError(`${privateFile} lies inside ${site}, the folder that gets published. Move your private key file somewhere else first.`);
   }

@@ -178,7 +178,7 @@ from. Texts must match the CSV letter by letter. All of them need quotation mark
 | `traits` | What makes two people alike for this question, the most important first. The list may be empty. |
 | `name`, `can` | Words for people: "Read a newspaper", "could read a newspaper easily or with a little difficulty". |
 | `joint` | Only if your answers come in several files with different columns, such as knees and hips. It says which file the question belongs to. |
-| `leaveOut` | Only if you know that some desks' answers to this question are unusable. A list of their codes, or how the codes start. |
+| `leaveOut` | Only if you know that some desks' answers to this question are unusable. A list of their codes, or how the codes start. At least three desks have to be left, and two questions about the same answers have to leave out the same desks. Otherwise a total, or the difference of two, would be one desk's own table, so `roster` and `publish` refuse it. |
 
 **`traits`** describes the traits by name. There are three kinds. All of them have `bins`, the
 groups that people are sorted into.
