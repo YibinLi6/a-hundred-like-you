@@ -87,8 +87,6 @@ describe("whether the studies behind the evidence desk's cards still stand", whe
       await page.waitForTimeout(100);
     }
     assert.ok(seen.length > 3 && seen.at(-1)[0] > seen[0][0] && seen.every(([, all]) => all === ALL), JSON.stringify(seen));
-    assert.equal(await page.evaluate(() => document.activeElement.className), "says t-text", "whoever goes by keys is where it speaks");
-    await settled(page);
     assert.deepEqual(await sheetsIn(page), [ALL, 0, 0]);
   }, { site: { wait: 20 } }));
 
@@ -165,7 +163,8 @@ describe("whether the studies behind the evidence desk's cards still stand", whe
     await page.evaluate(() => { globalThis.said.length = 0; });
     await page.keyboard.press("Enter");
     await settled(page);
-    await hears(page, "…: …", "says: CiteGuard is looking.", `says: None of our # studies has been withdrawn. ${LANGUAGES["the evidence desk"].looked} …`);
+    await hears(page, "generic: CiteGuard is looking.", `says: None of our # studies has been withdrawn. ${LANGUAGES["the evidence desk"].looked} …`);
+    assert.equal(await page.evaluate(() => document.activeElement.className), "says t-text", "whoever goes by keys is where it stands");
   }, { site: { wait: 10 } }));
 
   test("on paper it stands only once there is something to tell", () => at("the evidence desk", WIDE, async (page) => {

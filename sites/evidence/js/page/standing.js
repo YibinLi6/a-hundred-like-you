@@ -41,8 +41,7 @@ export function standing() {
     part.style.minHeight = `${part.offsetHeight}px`; // what comes up from below must not get a second tap
     part.classList.add("looking");
     fill(says, el("p", {}, t`CiteGuard is looking.`));
-    says.focus({ preventScroll: true });
-    tell(t`CiteGuard is looking.`, () => part.classList.contains("looking"));
+    says.focus({ preventScroll: true }); // so whoever listens hears it
     try {
       if (studies.length === 0) studies = await load();
       const { linesOf, lookUp } = await import("../../agents/withdrawn.js"), open = studies.filter(({ doi }) => !found.has(doi));
