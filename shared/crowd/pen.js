@@ -43,6 +43,17 @@ function hatched(path, box) {
   return `<clipPath id="${id}"><path d="${path}"/></clipPath><g clip-path="url(#${id})"><path fill="#FFFFFF" d="M${left} ${top}H${right}V${bottom}H${left}"/><path stroke="#000000" stroke-width="${LINE}" d="${lines}"/></g>`;
 }
 
+const written = new Map(); // for each precision the numbers that have been written so far
+/** `n` tenths, or hundredths, as short as it gets: -5 tenths are "-.5". A hundred people are a hundred thousand numbers, mostly the same few hundred. So each is made once. */
+function short(n, digits) {
+  if (!written.has(digits)) written.set(digits, new Map());
+  const known = written.get(digits), text = known.get(n);
+  if (text !== undefined) return text;
+  const made = String(n / digits).replace(/^(-?)0\./, "$1.");
+  if (Math.abs(n) < 2000) known.set(n, made);
+  return made;
+}
+
 export class SvgPen {
   fillStyle = "#000"; strokeStyle = "#000"; lineWidth = 1;
   /** How far the picture reaches: [left, top, right, bottom], holes and gaps left out. */
@@ -67,10 +78,10 @@ export class SvgPen {
   #py(y) { return Math.round((y * this.#m[0] + this.#m[2]) * this.#digits); }
   #add(command, ...points) {
     const [x0, y0] = this.#at, d = this.#digits;
-    points.forEach((v, i) => {
-      const n = String((v - (i % 2 ? y0 : x0)) / d).replace(/^(-?)0\./, "$1.");
-      command += (i && n[0] !== "-" ? " " : "") + n;
-    });
+    for (let i = 0; i < points.length; i++) {
+      const n = short(points[i] - (i % 2 ? y0 : x0), d);
+      command += i && n[0] !== "-" ? ` ${n}` : n;
+    }
     this.#path += command; this.#at = points.slice(-2);
     this.#reach.push(this.#at[0] / d, this.#at[1] / d);
   }

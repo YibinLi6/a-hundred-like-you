@@ -186,7 +186,7 @@ test("the sheet asks nothing about the other joint", async () => {
 test("nor about the signs to look out for after an operation on it, which belong to no goal", async () => {
   const { visit } = await withGoals("I want to climb the stairs with my new knee.");
   const signs = JSON.parse(read("sites/recovery/cards.json")).find(({ joints, when }) => when === "urgent" && String(joints) === "knee");
-  visit.partners = { card: async () => ({ ...signs, desk: "recovery" }) };
+  visit.partners = { card: async () => ({ ...signs, desk: "recovery" }), translated: async () => null };
   await visit.showCards([signs.ref]);
   assert.deepEqual(onTheSheet(visit), ["g1", signs.ref]);
   visit.say("It's my hip");

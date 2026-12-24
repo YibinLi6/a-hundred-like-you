@@ -839,7 +839,11 @@ const sentences = {
   "Ask the evidence desk": "去问我们的医学研究网页", // not read yet
   "Ask the recovery desk": "去问我们的康复网页", // not read yet
   "Our other websites can't be reached right now.": "现在连接不上我们的其他网站。", // not read yet
-  "What follows is in English.": "下面的内容是英文。",
+  "This card is in English.": "这张卡片是英文的。", // not read yet
+  "Translated by an AI. No person has checked it.": "由人工智能（AI）翻译，还没有人检查过。", // not read yet
+  "Read it in English": "看英文原文", // not read yet
+  "This is the original, in English.": "这是英文原文。", // not read yet
+  "Read the translation": "看中文翻译", // not read yet
   "Ask the guide, and it tells you what it says.": "可以问助手，它会告诉您里面说了什么。",
   "Tried on:": "在哪些人身上试过：",
   "For:": "适用于：", // not read yet
@@ -886,24 +890,24 @@ const sentences = {
   "After a new knee: signs that need a call at once": "换膝关节后：需要马上打电话的信号",
   "After a new hip: signs that need a call at once": "换髋关节后：需要马上打电话的信号",
   "Call {1} or go to A&E if": "如果出现下面的情况，请拨打{1}或去急诊（A&E）",
-  "it gets hard to breathe, or you are breathing very fast": "呼吸变得困难，或呼吸非常快", // not read yet
-  "your leg hurts or swells and you feel short of breath": "腿痛或腿肿，并且觉得气短", // not read yet
-  "your hip or leg hurts or swells and you feel short of breath": "髋部或腿疼痛、肿胀，并且觉得气短", // not read yet
+  "it gets hard to breathe, or you are breathing very fast": "呼吸变得困难，或呼吸非常快",
+  "your leg hurts or swells and you feel short of breath": "腿痛或腿肿，并且觉得气短",
+  "your hip or leg hurts or swells and you feel short of breath": "髋部或腿疼痛或肿胀，并且觉得气短",
   "your chest or upper back hurts": "胸口或上背部疼痛",
   "your heart is beating very fast, or you have passed out": "心跳非常快，或晕倒过",
-  "you have a very high or very low temperature, or can't stop shivering": "体温非常高或非常低，或止不住地发抖", // not read yet
-  "your new hip suddenly hurts very badly, with or without a fall": "新换的髋关节突然剧烈疼痛（不管有没有摔倒）", // not read yet
+  "you have a very high or very low temperature, or can't stop shivering": "体温非常高或非常低，或止不住地发抖",
+  "your new hip suddenly hurts very badly, with or without a fall": "新换的髋关节突然剧烈疼痛（不管有没有摔倒）",
   "your leg suddenly looks shorter, or turned in or out": "腿突然看起来变短了，或向内、向外歪了",
-  "you can't move the hip, or can no longer walk or put weight on the leg, even without a fall": "髋关节动不了，或不能走路了，或那条腿撑不住身体，即使没有摔倒过", // not read yet
+  "you can't move the hip, can't walk any more, or can't put weight on the leg, even without a fall": "髋关节动不了，或不能走路了，或那条腿撑不住身体，即使没有摔倒过",
   "you have very bad hip pain after a fall or an injury": "摔倒或受伤后，髋关节剧烈疼痛",
   "your hip or leg tingles or has lost feeling after a fall or an injury": "摔倒或受伤后，髋部或腿发麻，或失去知觉",
-  "your leg looks bent or twisted after a fall or an injury": "摔倒或受伤后，腿看起来弯了或扭歪了", // not read yet
-  "you are confused or not making sense, or your speech is slurred": "神志不清、说话没有条理，或口齿不清",
+  "your leg looks bent or twisted after a fall or an injury": "摔倒或受伤后，腿看起来弯了或扭歪了",
+  "you are confused or not making sense, or your speech is slurred": "神志不清、说胡话，或口齿不清",
   "your skin turns blue, pale or blotchy (on black or brown skin, look at the palms or soles)": "皮肤发青发紫、苍白或出现斑块（肤色较深的人，请看手掌或脚底）",
   "you have a rash that does not fade when you press it": "身上有皮疹，按压时不褪色",
   "you feel unwell and think that something is seriously wrong": "感觉很不舒服，并觉得出了严重的问题",
-  "It could be a blood clot in the lungs, a broken bone, or an infection that has spread. Older people can have such an infection without a fever. Don't drive yourself. Ask someone to take you, or ask 999 for an ambulance. Take your medicines with you.": "这可能是肺部有血栓、骨折，或感染已经扩散。年纪大的人有这种感染时，可能并不发烧。不要自己开车。请别人送您去，或打999叫救护车。带上您的药。", // not read yet
-  "It could be a blood clot in the lungs or an infection that has spread. Older people can have such an infection without a fever. It could also be a broken bone, or a new hip that has slipped out of place. Don't drive yourself. Ask someone to take you, or ask 999 for an ambulance. If you can't stand on the leg, call 999. Take your medicines with you.": "这可能是肺部有血栓，或感染已经扩散。年纪大的人有这种感染时，可能并不发烧。也可能是骨折，或新换的髋关节脱位了。不要自己开车。请别人送您去，或打999叫救护车。如果那条腿撑不住身体，请拨打999。带上您的药。", // not read yet
+  "It could be a blood clot in the lungs, a broken bone, or an infection that has spread. Older people can have such an infection without a fever. Don't drive yourself. Ask someone to take you, or ask 999 for an ambulance. Take your medicines with you.": "这可能是肺部有血栓、骨折，或感染已经扩散。年纪大的人有这种感染时，可能并不发烧。不要自己开车。请别人送您去，或打999叫救护车。带上您的药。",
+  "It could be a blood clot in the lungs or an infection that has spread. Older people can have such an infection without a fever. It could also be a broken bone, or a new hip that has slipped out of place. Don't drive yourself. Ask someone to take you, or ask 999 for an ambulance. If you can't stand on the leg, call 999. Take your medicines with you.": "这可能是肺部有血栓，或感染已经扩散。年纪大的人有这种感染时，可能并不发烧。也可能是骨折，或新换的髋关节脱位了。不要自己开车。请别人送您去，或打999叫救护车。如果那条腿撑不住身体，请拨打999。带上您的药。",
   "Call {1} if": "如果出现下面的情况，请拨打{1}",
   "you have fallen and can't get up": "您摔倒了，起不来",
   "you have fallen and may have hurt your head, neck, back or hip": "您摔倒了，可能伤到了头、颈、背或髋部",
@@ -912,7 +916,7 @@ const sentences = {
   "your leg throbs or cramps": "腿一跳一跳地痛，或抽筋",
   "your hip or leg throbs or cramps": "髋部或腿一跳一跳地痛，或抽筋",
   "one leg, often the calf, swells more than before, feels hot, or turns red, blue or darker (harder to see on black or brown skin)": "一条腿（常常是小腿肚）比之前更肿、摸起来发热，或变红、变青、颜色变深（肤色较深时不容易看出来）",
-  "you have a high temperature, or feel hot, cold or shivery, but are not very ill": "发烧，或觉得发热、发冷、打寒战，但没有感到病得很重", // not read yet
+  "you have a high temperature, or feel hot, cold or shivery, but are not very ill": "发烧，或觉得发热、发冷或打寒战，但没有感到病得很重",
   "the wound leaks or has pus coming out": "伤口渗液或流脓",
   "redness, soreness, swelling or pain in the knee gets worse or does not get better": "膝关节发红、酸痛、肿胀或疼痛，越来越重或没有好转",
   "redness, soreness, swelling or pain in the hip or leg gets worse or does not get better": "髋部或腿发红、酸痛、肿胀或疼痛，越来越重或没有好转",
@@ -920,10 +924,10 @@ const sentences = {
   "you are coughing up blood": "咳血",
   "It could be an infection or a blood clot. You can also use 111 online.": "这可能是感染或血栓。您也可以使用网上的111服务。",
   "the knee locks, gives way or clicks painfully": "膝关节卡住、突然发软，或一动就响并且疼痛",
-  "you can't move the knee or put any weight on it": "膝关节动不了，或完全撑不住身体",
+  "you can't move the knee, or can't put any weight on it": "膝关节动不了，或完全撑不住身体",
   "the knee is very painful, badly swollen or has changed shape": "膝关节非常痛、肿得厉害或变了形",
   "you have had a fall and are hurt or feel unwell": "您摔倒后受了伤，或感觉不舒服",
-  "you have knocked your head without falling, and you take blood thinners": "您没有摔倒，但撞到了头，并且正在用抗凝血药（防血栓的药）", // not read yet
+  "you have knocked your head without falling, and you take blood thinners": "您没有摔倒，但撞到了头，并且正在用抗凝血药（防血栓的药）",
   "you are not sure whether to call 999": "您不确定该不该拨打999",
   "They can tell you where to get help.": "他们会告诉您可以去哪里求助。",
   "They can tell you where to get help. Call 111 too if you are not sure whether to call 999.": "他们会告诉您可以去哪里求助。如果您不确定该不该拨打999，也请拨打111。",
@@ -988,63 +992,6 @@ const sentences = {
   "Two other websites may know more to ask.": "另外两个网站也许还知道可以问什么。", // not read yet
   "It is a website of its own, and ours too. The questions it sends come onto this page.": "它是一个独立的网站，也是我们自己的。它发来的问题会加到这张单子上。", // not read yet
   "They are ours too. The questions they send come onto this page.": "它们也是我们自己的。它们发来的问题会加到这张单子上。", // not read yet
-
-  // The questions that go with our cards. "Yo" and "mi madre" have to fit into each of them, so they say
-  // neither: "¿podría ...?", "¿se puede ...?".
-  "Could I have a lesson in kneeling after the operation, and who would give it?": "手术后能不能有人教我怎么跪下？由谁来教？",
-  "What would you advise me about kneeling on a full new knee, and who could help me practise?": "膝关节全部换掉以后，关于跪下，您对我有什么建议？谁可以帮我练习？",
-  "Who could watch me try to kneel, so that I know what I can really do?": "谁可以在旁边看着我试着跪下，让我知道自己到底能做到什么？",
-  "Which exercises matter most for what I want to do, and whom can I call if I get stuck?": "对我想做的事，哪些锻炼最重要？练不下去时可以打电话给谁？",
-  "If my knee still hurts after 3 months, who will look for the cause, and what can they check?": "如果3个月后我的膝关节还痛，谁来找原因？可以检查什么？",
-  "How could I practise walking with a therapist, and how far should I try to walk each week?": "我怎样跟着理疗师练习走路？每周应该试着走多远？",
-  "If I limp, what is causing it, and who could work on it with me?": "如果我走路一瘸一拐，是什么原因？谁可以帮我一起改善？",
-  "What could make walking down stairs safer for me, and who could practise it with me?": "怎样能让我下楼梯更安全？谁可以陪我练习？",
-  "If my knee feels as if it might give way, what could cause it and what would you check?": "如果我觉得膝关节好像会突然发软，可能是什么原因？您会检查什么？",
-  "These are the things I most want to do again. How could we plan my recovery around them?": "这些是我最希望重新做到的事。可以怎样围绕它们来安排我的康复？",
-  "If walking or stairs are still hard after 3 months, what more could I do, and with whom?": "如果3个月后走路或上下楼梯还是很困难，我还能做些什么？和谁一起做？",
-  "Which movements should I avoid with my new hip, for how long, and why?": "换了髋关节以后，我应该避免哪些动作？要避免多久？为什么？",
-  "Which way will you go in to reach my hip? What could that mean for a limp, and for the hip slipping out of place?": "您会从哪个方向切开来换我的髋关节？这对以后走路会不会一瘸一拐、髋关节会不会脱位，有什么影响？",
-  "If my new hip still hurts or gives me sudden sharp pains, who will look for the cause?": "如果我新换的髋关节还痛，或有突然的剧痛，谁来找原因？",
-  "What could make washing and dressing easier for me in the first weeks, and who could show me before I go home?": "头几周，怎样能让我洗澡和穿衣更容易？回家前谁可以教我？",
-  "What could I do about pain at night, and which medicines are safe for me?": "夜里疼痛时，我可以怎么办？哪些药对我是安全的？",
-  "When could I safely drive again, given which leg it is and the medicines I take?": "考虑到动手术的是哪条腿，还有我吃的药，我什么时候可以安全地重新开车？",
-  "How could I get my shopping home in the first weeks, and when is it safe to carry bags?": "头几周，我怎样把买的东西带回家？什么时候可以安全地提袋子？",
-  "What in my job should wait, for how long, and who can help me plan the way back with my employer?": "我的工作里，哪些事应该先等一等？要等多久？谁可以帮我和雇主一起安排重返工作？",
-  "Which exercises should I start now, and who can show me?": "我现在应该开始做哪些锻炼？谁可以教我？",
-  "Here is what I hope to do again. Which of these hopes are realistic for me?": "这是我希望重新做到的事。其中哪些对我来说是现实的？",
-  "Which hospitals could I choose from, and how long is the wait at each?": "我可以选哪些医院？每家要等多久？",
-  "What could happen if I waited, or tried exercise first?": "如果我再等一等，或先试试锻炼，可能会怎么样？",
-  "What can I do if my own exercises are not enough, and who can send me for more help?": "如果自己锻炼还不够，我还能做什么？谁可以帮我转介，得到更多帮助？",
-  "How long is the kind of new knee you use likely to last at my age, and what happens if it wears out?": "在我这个年龄，您用的这种人工膝关节大概能用多少年？如果磨损了怎么办？", // not read yet
-  "How long is the kind of new hip you use likely to last at my age, and what happens if it wears out?": "在我这个年龄，您用的这种人工髋关节大概能用多少年？如果磨损了怎么办？", // not read yet
-  "Which number should I call, day or night, if something worries me after the operation?": "手术后如果有什么事让我担心，不管白天还是晚上，应该打哪个电话？",
-  "What should I have ready at home, and which aids can I borrow?": "家里我应该准备好什么？可以借哪些辅助用具？",
-  "I live alone. What must be in place before you send me home, and who will arrange it?": "我一个人住。让我回家之前，必须安排好什么？由谁来安排？",
-  "I will be helping at home. What should I do, what should I leave alone, and who can show me?": "我会在家里帮忙。我应该做什么，什么不要去做？谁可以教我？",
-  "What must I be able to do before I go home, and whom do I call if something worries me?": "回家之前，我必须能做到什么？如果有什么事让我担心，该给谁打电话？",
-  "How should I get in and out of a car, and how soon could I take a bus?": "我应该怎样上下汽车？多久以后可以坐公交车？",
-  "My stairs at home are like this. How should I go up and down them at first?": "我家的楼梯是这样的。刚开始我应该怎么上下楼？",
-  "Which painkillers will I get, which of my own may I still take, and what if they make me feel ill?": "我会拿到哪些止痛药？家里原有的止痛药，哪些还可以吃？如果吃了不舒服怎么办？", // not read yet
-  "Who will check my wound and take out the stitches, and when?": "谁来检查我的伤口、给我拆线？什么时候？",
-  "How will you protect me from blood clots, for how long, and when should I call?": "怎样帮我预防血栓？要预防多久？什么情况下我应该打电话？",
-  "When may I shower, and how do I get socks and shoes on without bending too far?": "我什么时候可以淋浴？怎样穿袜子和鞋，才不会弯腰太多？",
-  "How should I lie in bed at first, and what can I do if pain keeps me awake?": "刚开始我在床上应该怎么躺？如果痛得睡不着，我可以怎么办？",
-  "How much pain and swelling is normal, and when should I call you?": "多大程度的疼痛和肿胀是正常的？什么时候我应该给您打电话？",
-  "What should I do if I can't pass water, or if the painkillers make me constipated?": "如果我小便解不出来，或止痛药让我便秘，应该怎么办？",
-  "Which movements should I avoid, for how long, and what if I forget once?": "我应该避免哪些动作？要避免多久？如果有一次忘了怎么办？",
-  "How far should I walk each week, and when can I put the stick away?": "我每周应该走多远？什么时候可以不用拐杖？",
-  "When can I lift, vacuum and carry shopping again?": "我什么时候可以重新搬东西、用吸尘器、提买来的东西？",
-  "When will I be fit to drive, and how will I know that I can brake hard enough?": "我什么时候适合开车？怎么知道自己刹车够有力？",
-  "This is what my job asks of my legs. When could I go back, and what should change at first?": "我的工作对腿的要求是这样的。我什么时候可以回去工作？刚开始应该改变什么？",
-  "How soon may I try to kneel on the new knee, and how will I know that it is ready?": "多久以后我可以试着用新换的膝关节跪下？怎么知道可以了？",
-  "How will we know that I am on track, and what do we do if I'm not?": "怎么知道我恢复得顺不顺利？如果不顺利，该怎么办？",
-  "How much weight may I put on the leg, and who will be with me for the first steps?": "我动过手术的腿可以承受多少重量？走头几步时，谁会陪在我身边？", // not read yet
-  "When may I fly, or sit for hours in a car or a train, and do I need anything against blood clots?": "我什么时候可以坐飞机，或者坐几个小时的汽车、火车？需要用什么来预防血栓吗？", // not read yet
-  "When may I have sex again, and is there any position I should avoid?": "我什么时候可以恢复性生活？有没有应该避免的姿势？", // not read yet
-  "Which sports may I go back to, and when? Which should I leave out?": "我可以重新做哪些运动？什么时候可以开始？哪些最好不要做？", // not read yet
-  "How long may the skin stay numb and the joint feel warm or click, and when should I call you?": "皮肤发麻、关节发热或有响声，多长时间内算正常？什么时候我应该给您打电话？", // not read yet
-  "How long will the operation take, and can I be asleep or drowsy for it?": "手术要做多久？手术时我可以睡着，或者半睡半醒吗？", // not read yet
-  "When must I stop eating and drinking, which medicines must I stop before, and which may I take that day?": "我从什么时候起不能再吃东西、喝水？哪些药要提前几天停？当天可以吃哪些药？", // not read yet
 
   // --- The guide's bar at the foot of the page ----------------------------------------------------
 
@@ -1117,6 +1064,7 @@ const sentences = {
   "{1}:": "{1}：",
   "two other websites": "另外两个网站",
   "Shall I ask about it?": "要我去问问吗？", // not read yet
+  "The answer may be in English.": "回答可能是英文的。", // not read yet
   "our own website about what research has found": "我们自己的网站，讲医学研究发现了什么",
   "our own website about the first weeks at home": "我们自己的网站，讲回家后的头几周",
   "our own website, not run by the hospital": "我们自己的网站，不是医院的",
@@ -1234,6 +1182,7 @@ const sentences = {
   "Show its models": "显示它的模型",
   "Tap the one to use:": "请点要用的那一个：",
   "That program has no model yet. Get one there first.": "那个程序还没有模型。请先在那里下载一个。",
+  "All its models run on Ollama's servers and not on your computer, so none is offered here.": "它的模型都在Ollama的服务器上运行，不在您的电脑上，所以这里一个也不列出。",
   "Please choose the model, by the name that program uses for it.": "请选择模型，用那个程序里的名称。",
   "Stop using it": "停止使用",
   "Go on without an AI": "不用AI继续",
@@ -1387,7 +1336,7 @@ const sentences = {
   "A new hip in {1}": "{1}换髋关节", // not read yet
   "Chest pain, trouble breathing, a bad fall, can't stop shivering, or something feels seriously wrong": "胸口痛、呼吸困难、摔得很重、一直发抖停不下来，或觉得出了严重的问题", // not read yet
   "Leg throbs or swells more, more pain, wound leaks, fever, the knee gives way, or anything else that can't wait": "腿一跳一跳地痛或更肿、更痛、伤口渗液、发烧、膝关节突然发软，或其他不能等的情况", // not read yet
-  "Chest pain, trouble breathing, a bad fall, can't stop shivering, sudden very bad hip pain, can't stand on it, or the leg looks shorter or turned": "胸口痛、呼吸困难、摔得很重、一直发抖停不下来、髋关节突然剧痛、那条腿撑不住身体，或腿看起来变短、歪了", // not read yet
+  "Chest pain, trouble breathing, a bad fall, can't stop shivering, sudden very bad hip pain, can't stand on that leg, or it looks shorter or turned": "胸口痛、呼吸困难、摔得很重、一直发抖停不下来、髋关节突然剧痛、那条腿撑不住身体，或腿看起来变短、歪了", // not read yet
   "Hip or leg throbs or swells more, more pain, wound leaks, fever, or anything else that can't wait": "髋部或腿一跳一跳地痛或更肿、更痛、伤口渗液、发烧，或其他不能等的情况", // not read yet
   "Leg throbs or swells more, more pain, wound leaks, fever, or anything else that can't wait": "腿一跳一跳地痛或更肿、更痛、伤口渗液、发烧，或其他不能等的情况", // not read yet
   "Recovery desk": "康复网页", // not read yet
@@ -1434,7 +1383,7 @@ const asMe = { "您说的": "我说的", "您": "我" };
 const asTheirs = { "您说的": "我说的", "您": "我{1}" };
 /** What a patient says or asks, when their daughter says it. Those that stay are what she says of herself. */
 const fromMe = {
-  "我会在家里帮忙。我应该做什么，什么不要去做？谁可以教我？": "我会在家里帮忙。我应该做什么，什么不要去做？谁可以教我？",
+  "我会在家里帮忙。我应该做什么，什么不要去做，谁可以教我？": "我会在家里帮忙。我应该做什么，什么不要去做，谁可以教我？",
   "所以我想问您": "所以我想问您",
   "我想问的问题": "我想问的问题",
   "我们": "我们",

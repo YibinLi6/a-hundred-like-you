@@ -12,6 +12,12 @@ const DESKS = {
 };
 const PATIENCE = 8000;
 
+/** Which of our two desks a card belongs to, by a reference such as "E07", or null. */
+export function deskOf(ref) {
+  const { kind, ref: own } = readReference(ref) ?? {};
+  return (kind === "card" && Object.keys(DESKS).find((desk) => own.startsWith(DESKS[desk].letter))) || null;
+}
+
 const hex = (bytes) => Array.from(new Uint8Array(bytes), (byte) => byte.toString(16).padStart(2, "0")).join("");
 
 async function get(url, options = {}) {
@@ -45,11 +51,10 @@ export class Partners {
 
   /** The card a reference such as "E07" stands for, from the desk that owns it, or null. */
   async card(ref) {
-    const reference = readReference(ref);
-    const [desk] = Object.entries(DESKS).find(([, { letter }]) => reference?.kind === "card" && reference.ref.startsWith(letter)) || [];
+    const desk = deskOf(ref);
     if (!desk) return null;
-    const cards = await this.cards(desk);
-    const card = cards.find((one) => one.ref === reference.ref);
+    const cards = await this.cards(desk), { ref: own } = readReference(ref);
+    const card = cards.find((one) => one.ref === own);
     return card ? { ...card, desk } : null;
   }
 
@@ -61,6 +66,16 @@ export class Partners {
   /** What one of them says to do in the months around the operation: the lines of its plan.json. */
   plan(desk) {
     return this.#file("plans", desk);
+  }
+
+  /**
+   * What the cards of a desk say in another language, as bySentence() gives it. Each desk translates its own. Null when it
+   * has nothing in that language.
+   */
+  async translated(desk, code) {
+    if (!this.#epoch[`cards.${code}`]?.[desk]) return null;
+    const [lines, { bySentence }] = await Promise.all([this.#file(`cards.${code}`, desk), import("../agents/by-sentence.js")]);
+    return bySentence(lines);
   }
 
   #file(kind, desk) {
@@ -79,8 +94,8 @@ export class Partners {
     // We may put new ones online while a page is open. Then epoch.json is another one, too.
     if (hash !== pinned().sha256) await this.#readEpoch({ cache: "reload" });
     if (hash !== pinned()?.sha256) throw new Error(`The ${kind} are not the ones the desk published.`);
-    const file = JSON.parse(new TextDecoder().decode(bytes));
-    return Array.isArray(file) ? file : file[kind === "plans" ? "lines" : "cards"];
+    const file = JSON.parse(new TextDecoder().decode(bytes)), within = { plans: "lines", cards: "cards" }[kind];
+    return within && !Array.isArray(file) ? file[within] : file;
   }
 
   async #readEpoch(options) {
@@ -161,11 +176,15 @@ export class Partners {
     return new URL("desk", url).href;
   }
 
-  /** The "evidence" or the "recovery" desk, as siteOf() tells it and with its host. Null while nobody knows where it is. */
+  /**
+   * The "evidence" or the "recovery" desk, as siteOf() tells it, with its host and with the `languages` in which all of
+   * its cards can be read. Null while nobody knows where it is.
+   */
   desk(kind) {
     const url = this.#epoch.cards?.[kind]?.url;
     const { name } = DESKS[kind];
-    return url ? { host: new URL(url).host, kind, name, short: name, url: new URL("./", url).href } : null;
+    const others = Object.entries(this.#epoch).flatMap(([file, pins]) => (pins?.[kind]?.whole ? /^cards\.(\w+)$/.exec(file)?.[1] ?? [] : []));
+    return url ? { host: new URL(url).host, kind, name, short: name, url: new URL("./", url).href, languages: ["en", ...others] } : null;
   }
 
   /**

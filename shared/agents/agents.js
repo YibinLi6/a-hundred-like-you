@@ -80,12 +80,13 @@ async function fetchChecks(text) {
 
 // Each check makes its patterns when it first reads something, and altogether that takes a slow phone seconds. So
 // they read the visitor's words while the AI thinks, one after the other, and the page still follows a finger.
-// The second time a browser makes the patterns fast. Some checks pass over a question.
+// The second time a browser makes the patterns fast. For letters like ’ it makes them once more, and our desks write
+// English with such letters: a phone stood still for a second when their first reply came. Some checks pass over a question.
 async function getReady(words) {
   const told = words.slice(0, 300).replace(/[?？]/g, ".");
-  for (const read of [...readers, isAdvice, ...readers, isAdvice]) {
+  for (const text of [told, told, "It’s for people who live alone. Ask about help."]) for (const read of [...readers, isAdvice]) {
     await new Promise((resolve) => { setTimeout(resolve, 30); });
-    read(told);
+    read(text);
   }
 }
 

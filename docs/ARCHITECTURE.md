@@ -181,11 +181,12 @@ own. Added up over the region, the streams cancel and the exact region total rem
 <main origin>/epoch.json                  the nine regions, their origins and the SHA-256 of every bundle
 <main origin>/desks.json                  the 256 hospitals: code, name, town, region, place on the map
 <main origin>/signs.json                  the signs that need a call to 999 or 111, from the recovery desk's cards. They are open to everybody
+<main origin>/signs.es.json, signs.zh.json   what these signs say in Spanish and Chinese, and the questions for the surgeon from all cards. The build makes them from the desks' own files
 <main origin>/ages.json                   how it went at each of four ages. Counted from the public files, not by the desks
 ```
 
 Hashes form a chain. `epoch.json` pins the catalogue, `desks.json`, `ages.json`, every bundle, every
-`region.json`, the two card files and the two `plan.json` with the lines for the fridge. `region.json` pins its
+`region.json`, the two card files, what their cards say in Spanish and Chinese (`cards.es.json` and `cards.zh.json` at each of the two desks), and the two `plan.json` with the lines for the fridge. `region.json` pins its
 bundles, each `desk.json`, and each `usual.json` as `extra` in the desk's entry. `desk.json` pins the
 desk's tables and `own.json`, and is signed with the desk's key. No desk knows what is usual elsewhere,
 so none signs `usual.json`. The page checks whatever it fetches against that chain. A region that is
@@ -301,10 +302,11 @@ one operation is better than another, what became of some patient, what "studies
 the NHS or a doctor says. It does so in ten languages. All this stands only if the page told the model, if the
 text names a card for it, or if the visitor wrote it and the text gives it back as theirs. A number or a time in
 a sentence that names a card has to be on that card. One that only the visitor has named may stand there as what
-they said, want or asked, or as too early. And it goes wherever something is said to be fine, safe, allowed, enough
-or possible then, with a card or without (`shared/guard/their-figure.js`). Whether the card also says the rest, such
-as that something is dangerous, the guard doesn't check. Advice about the operation and promises are not struck: the
-page says a sentence of its own instead (`shared/guard/advice.js`).
+they said, want or asked, or as too early. It goes where the guard sees that something is said to be fine, safe,
+allowed, enough or possible then, with a card or without (`shared/guard/their-figure.js`). It doesn't see it in all
+words. Whether the card also says the rest, such as that something is dangerous, the guard doesn't check. Advice
+about the operation and promises are not struck: the page says a sentence of its own instead
+(`shared/guard/advice.js`).
 
 Cards and figures are fetched from the desk's own site by reference and checked, so what a visitor reads there
 is the desk's text, not a retelling. All model text is set as text, never as HTML.
@@ -452,6 +454,13 @@ have `when` (`before`, `first days`, `weeks 1 to 2`, `weeks 2 to 6`, `weeks 6 to
 `signs: [{ "call": "Call 999 or go to A&E", "if": ["..."], "why": "..." }]`.
 
 `SOURCES.md` next to the cards says for every statement where it stands in its source.
+
+`cards.<code>.json` beside it (`es`, `zh`) is one flat object: each English text of `cards.json`, letter for
+letter, and the same text in that language. `epoch.json` pins it as `cards.<code>`, with `whole`, which is false
+while a text has no line; then the offer says before the yes that the answer may be in English. The page fetches it
+from the desk itself, and only after the yes. A card waits 1.5 seconds for it at most. Then it stands there in English
+and says so, and is drawn again when the file comes. Signs that need a call wait for nothing: the main site has them
+in `signs.<code>.json`. `tests/cards/translations.test.mjs` holds every line against its English text.
 
 ## Building a site
 

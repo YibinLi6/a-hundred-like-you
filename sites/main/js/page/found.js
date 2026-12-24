@@ -7,7 +7,6 @@ import { el, fill } from "../../ui/dom.js";
 import { tell } from "../../ui/ears.js";
 import { t } from "../../ui/translate.js";
 import { nameOf, WHOSE } from "./asking.js";
-import { onlyInEnglish } from "./cards.js";
 import { clothes, deskOf } from "./desk.js";
 import { figureLeaf, leafOf, theirWords } from "./leaves.js";
 import { loneFigure } from "./lone.js";
@@ -49,9 +48,9 @@ export function found(page) {
         return { kind: "hospital", name: nameOf({ kind: "hospital", place }), url, refs: [own.ref], own, leaves: () => figureLeaf(page, own) };
       }),
       ...[...new Set(cards.map(({ desk }) => desk))].map((kind) => {
-        const own = cards.filter(({ desk }) => desk === kind);
+        const own = cards.filter(({ desk }) => desk === kind), hasAi = page.voice.agents.mode !== "none";
         return { kind, name: nameOf({ kind }), url: visit.partners.desk(kind).url, refs: own.map(({ ref }) => ref), leaves: (isShort) => own.map((card, i) => leafOf(card, {
-          whose: page.whose, nth: own.length > 1 && t`Card ${i + 1} of ${own.length}`, brief: isShort && !unfolded.has(card.ref), onUnfold: () => unfolded.add(card.ref),
+          whose: page.whose, nth: own.length > 1 && t`Card ${i + 1} of ${own.length}`, brief: isShort && !unfolded.has(card.ref), onUnfold: () => unfolded.add(card.ref), hasAi,
         })) };
       }),
     ];
@@ -87,7 +86,7 @@ export function found(page) {
     fill(title, sayWho(senders.length));
     visitor.classList.toggle("coming", senders.some(isNew));
     fill(visitor, reaching({ colours }));
-    fill(over, onlyInEnglish(page, visit.cards.filter(({ ref }) => refs.includes(ref))), senders.map((sender) => deskOf({ ...sender, whose: WHOSE[sender.kind] }, { colours, title: "h2", isNew: isNew(sender) }, sender.leaves(senders.length > 1))));
+    fill(over, senders.map((sender) => deskOf({ ...sender, whose: WHOSE[sender.kind] }, { colours, title: "h2", isNew: isNew(sender) }, sender.leaves(senders.length > 1))));
     for (const { refs: theirs } of senders) theirs.forEach((ref) => handed.add(ref));
     rest();
   }
