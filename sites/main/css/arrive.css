@@ -107,7 +107,7 @@
 #turned > span { display: none; }
 @media (min-width: 64rem) {
   #turned > span { display: inline; }
-  #turned:not([hidden]) + main #say-urgent, :root:not(:lang(en)) .maker span + span { display: none; }
+  #turned:not([hidden]) ~ main #say-urgent, :root:not(:lang(en)) .maker span + span { display: none; }
 }
 @media (min-width: 64rem) and (min-height: 39.01rem) {
   :root:not(:lang(en)) .arrive .ask { display: grid; grid-template-columns: max-content 1fr; align-items: center; column-gap: 1.25rem; width: max-content; min-width: 39rem; }
