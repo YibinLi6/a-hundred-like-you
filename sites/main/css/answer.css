@@ -423,7 +423,7 @@ div.withdrawn > p + p { margin-top: .35rem; }
 }
 @media (min-width: 22.01rem) and (max-width: 23.4rem) { .sides .switch button { font-size: 1.1875rem; } }
 /* Each side in one line, in Spanish, too. */
-@media (min-width: 23.41rem) and (max-width: 24.3rem) { :root:lang(es) .sides .switch button { font-size: 1.1875rem; } }
+@media (min-width: 23.41rem) and (max-width: 25rem) { :root:lang(es) .sides .switch button { font-size: 1.1875rem; } }
 @media (min-width: 24.31rem) and (max-width: 26rem) { :root:lang(es) .sides .switch button { padding-inline: .65rem; } }
 /* On a small phone every line of words costs people their height. What is left out here stands below. */
 @media (max-width: 23.5rem) {
