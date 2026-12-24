@@ -76,7 +76,9 @@
 @media (forced-colors: active) {
   .side-by-side i::before, .side-by-side i::after { forced-color-adjust: none; background: GrayText; }
   .side-by-side i::after { background: CanvasText; }
+  .set b { forced-color-adjust: none; color: CanvasText; } /* or the box that Chrome puts behind a number reaches over the one in the next row */
   .set[aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; --ink: HighlightText; --ring: CanvasText; }
+  .set[aria-pressed="true"] b { color: HighlightText; }
   .set[aria-pressed="true"] i::before { background: HighlightText; opacity: .35; }
   .set[aria-pressed="true"] i::after { background: HighlightText; }
 }
