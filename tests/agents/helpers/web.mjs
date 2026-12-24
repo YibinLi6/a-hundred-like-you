@@ -162,6 +162,7 @@ export async function close() {
  *   each event about a partner, and said() returns the turn
  */
 export async function openPage({ answers = {}, own = false, none = false } = {}) {
+  globalThis.sessionStorage?.clear(); // newer versions of Node have one, and it would still hold the last visitor's AI
   const { visit, partners } = await openVisit();
   const agents = new VisitAgents({ visit, base: `${PAGE}/` }), asked = [], heard = [];
   agents.askVisitor = async ({ kind, site, request, why }) => {
