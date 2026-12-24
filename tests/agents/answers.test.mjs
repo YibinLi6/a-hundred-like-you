@@ -97,7 +97,7 @@ test("it is the part of the card that they asked about", () => {
 test("the sentence that is nearest to the question comes first", () => {
   for (const [text, ref, start] of [
     ["Can I take a bath at home in the first weeks?", "H12", /^Don't sit in a bath until/],
-    ["When can I take a shower?", "H12", /^The NHS says you can usually shower after 48 hours, but one hospital .+ at least 14 days/],
+    ["When can I take a shower?", "H12", /^The NHS says you can usually shower after 48 hours, but one hospital's page asks for at least 14 days/],
     ["How do I put on my socks?", "H12", /^Sit down to dress/],
     ["How long will I be in hospital?", "H06", /^The NHS says people usually go home after 1 to 3 days/],
     ["Do I need a raised toilet seat?", "H03", /^Ask the hospital early about aids/],

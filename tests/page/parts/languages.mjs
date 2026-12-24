@@ -474,6 +474,19 @@ export function languages(world) {
       assert.deepEqual([...new Set(files)].sort(), [`/cards.${code}.json`, "/cards.json"].sort(), "both desks have the same names for their files");
     });
 
+    test(`${code}: the address on a letter leads to that desk's page in the language of this one, whatever the browser asks for`, async (t) => {
+      const page = await openPage(t, world.sites, { locale, kept: visitWith(["knee-kneel"], { off: true }), place: { scene: "answer", question: "knee-kneel" } });
+      const links = () => letter(page, "#help").locator(".sign a").evaluateAll((all) => all.map(({ href }) => new URL(href).pathname));
+      await letter(page, "#help").waitFor();
+      assert.deepEqual(new Set(await links()), new Set(["/"]));
+      await page.locator("#language").click();
+      await turned(page, code);
+      assert.deepEqual(new Set(await links()), new Set([`/${code}`]));
+      await page.locator("#language").click();
+      await turned(page, "en");
+      assert.deepEqual(new Set(await links()), new Set(["/"]));
+    });
+
     test(`${code}: an offer of the guide can be read before the English words of it go out`, async (t) => {
       const page = await inside(t, language, { kept: visitWith(GOALS, { told: [["alone", language.alone]] }), place: { scene: "answer", question: "knee-kneel" } });
       await openSlips(page);

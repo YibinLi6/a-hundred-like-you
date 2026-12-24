@@ -3,31 +3,31 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import { gzipSync } from "node:zlib";
-import { FINGER, FROM_RECORDS, isHospitals, isRegions, NARROW, PAGES, PAPER, PHONE, TABLET, TOUCH, unfoldAll, visit, when, WIDE } from "../helpers/browser.mjs";
+import { FINGER, FROM_RECORDS, isRegions, NARROW, PAGES, PAPER, PHONE, TABLET, TOUCH, unfoldAll, visit, when, WIDE } from "../helpers/browser.mjs";
 import { brokenWords, cutOff, hardToRead } from "../helpers/reading.mjs";
 
 /**
  * Kilobytes that a page may load by itself, compressed and without the fonts. The largest is the evidence
- * desk with 233. About 50 of them draw the people, and 100 are the guide, among them the words for signs that
- * need help now. The other 83 are the page itself with its cards, styles and buttons. What reads a question at
+ * desk with 241. About 50 of them draw the people, and 100 are the guide, among them the words for signs that
+ * need help now. The other 90 are the page itself with its cards, styles and buttons. What reads a question at
  * a hospital's desk comes after that, while the first one stands on its button. That is 100.
  */
-const MOST = 240, MOST_TO_READ = 105;
+const MOST = 250, MOST_TO_READ = 105;
+/** What a page in Spanish or Chinese may have besides: the words of the guide there. */
+const ITS_WORDS = 10;
 
 /** Pages that nobody can write to. */
 const NO_GUIDE = ["the notes of the evidence desk", "a region"];
 
-/** Most of a hospital's page is behind lines that unfold. So there we look twice. */
-async function foldedAndNot(page, name, look) {
+/** Most of a desk's page is behind lines that unfold. So there we look twice. */
+async function foldedAndNot(page, look) {
   await look();
-  if (!isHospitals(name)) return;
-  await unfoldAll(page);
-  await look();
+  if (await unfoldAll(page)) await look();
 }
 
 for (const name of Object.keys(PAGES)) {
   describe(name, isRegions(name) ? FROM_RECORDS : when, () => {
-    test("on a phone everything to tap is large enough", () => visit(name, PHONE, async (page) => {
+    test("on a phone everything to tap is large enough", () => visit(name, PHONE, (page) => foldedAndNot(page, async () => {
       const small = await page.locator("button, .btn, summary, label, textarea, a").evaluateAll((all, touch) => {
         // In some lists a finger can tap anywhere in the line.
         const partToTap = (one) => (getComputedStyle(one).position === "static" && getComputedStyle(one, "::after").position === "absolute" ? one.offsetParent : one);
@@ -37,10 +37,10 @@ for (const name of Object.keys(PAGES)) {
           .filter(({ height }) => height < touch);
       }, TOUCH);
       assert.deepEqual(small, []);
-    }, FINGER));
+    }), FINGER));
 
     for (const [size, viewport] of Object.entries({ "wide screen": WIDE, tablet: TABLET, phone: PHONE, "small phone": NARROW })) {
-      test(`${size}: nothing runs off the side, and every word is easy to read`, () => visit(name, viewport, (page) => foldedAndNot(page, name, async () => {
+      test(`${size}: nothing runs off the side, and every word is easy to read`, () => visit(name, viewport, (page) => foldedAndNot(page, async () => {
         assert.ok(await page.evaluate(() => document.scrollingElement.scrollWidth <= innerWidth));
         assert.deepEqual(await page.evaluate(cutOff), []);
         assert.deepEqual(await page.evaluate(brokenWords), []);
@@ -54,7 +54,7 @@ for (const name of Object.keys(PAGES)) {
     ]) {
       test(`${who} no word is cut off`, () => visit(name, viewport, async (page) => {
         await change(page);
-        await foldedAndNot(page, name, async () => assert.deepEqual(await page.evaluate(cutOff), []));
+        await foldedAndNot(page, async () => assert.deepEqual(await page.evaluate(cutOff), []));
       }));
     }
 
@@ -62,7 +62,7 @@ for (const name of Object.keys(PAGES)) {
       await page.emulateMedia({ media: "print" });
       await page.addStyleTag({ content: "*, ::before, ::after { background: none !important; }" }); // browsers don't print it
       assert.ok(await page.evaluate(() => document.body.innerText.length) > 1000, "hardly a word is printed");
-      await foldedAndNot(page, name, async () => {
+      await foldedAndNot(page, async () => {
         assert.deepEqual(await page.evaluate(hardToRead, 14), []);
         assert.deepEqual(await page.evaluate(brokenWords), []);
         assert.equal(await page.locator("button:visible, .btn:visible, textarea:visible").count(), 0);
@@ -72,7 +72,7 @@ for (const name of Object.keys(PAGES)) {
 
     test("every stop of the Tab key is in view and marked", () => visit(name, WIDE, async (page) => {
       await page.keyboard.press("Tab");
-      assert.match(await page.evaluate(() => document.activeElement.textContent), /^Skip to the (text|cards)$/);
+      assert.match(await page.evaluate(() => document.activeElement.textContent), /^(?:Skip to the (?:text|cards)|Ir al texto|Ir a las fichas|跳到正文|跳到卡片)$/);
       for (let i = 0; i < 25; i += 1) {
         await page.keyboard.press("Tab");
         const stop = await page.evaluate(() => {
@@ -86,7 +86,7 @@ for (const name of Object.keys(PAGES)) {
     test("the message box is a few keys away", { skip: NO_GUIDE.includes(name) }, () => visit(name, WIDE, async (page) => {
       const isThere = () => page.evaluate(() => document.activeElement.id === "guide-box");
       await page.locator("#guide-box").waitFor();
-      await page.getByRole("link", { name: "Skip to the message box" }).press("Enter");
+      await page.locator(".skip[href='#guide']").press("Enter");
       for (let keys = 0; keys < 2 && !(await isThere()); keys += 1) await page.keyboard.press("Tab"); // a hospital's desk has a question to begin with first
       assert.ok(await isThere());
     }));
@@ -105,7 +105,7 @@ for (const name of Object.keys(PAGES)) {
       await page.goto(address, { waitUntil: "networkidle" });
       await read;
       const files = await Promise.all(loading), weight = (later) => files.reduce((sum, file) => sum + (file.later === later ? file.size : 0), 0) / 1000;
-      assert.ok(weight(false) < MOST && weight(true) < MOST_TO_READ, `${Math.round(weight(false))} KB, and ${Math.round(weight(true))} to read a question`);
+      assert.ok(weight(false) < MOST + (/ in (?:Spanish|Chinese)$/.test(name) ? ITS_WORDS : 0) && weight(true) < MOST_TO_READ, `${Math.round(weight(false))} KB, and ${Math.round(weight(true))} to read a question`);
       assert.deepEqual(elsewhere, []);
     }));
   });

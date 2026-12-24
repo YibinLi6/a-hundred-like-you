@@ -1,6 +1,6 @@
-// Two more desks of ours know what this one can't: one what official advice says about getting ready and
-// the weeks after, one what research found. This desk asks them on their public bridge, as any website
-// may, once the visitor has read the words that go there and said yes.
+// Two more desks of ours know what this one can't: one what the NHS and some of its hospitals advise on getting
+// ready and on the weeks after, one what research found. This desk asks them on their public bridge, as any
+// website may, once the visitor has read the words that go there and said yes.
 
 import { isPersonal } from "../agents/personal.js";
 import { askBridge, SEARCH } from "../agents/bridge.js";
@@ -14,7 +14,7 @@ import { asSaid } from "../agents/topics.js";
 export const OTHER_DESKS = {
   recovery: {
     name: "The recovery desk",
-    knows: "The recovery desk has official advice on getting ready and on the weeks after.",
+    knows: "The recovery desk has advice from the NHS and some of its hospitals.",
     label: "Ask the recovery desk",
     request: (topics, joint) => `What should somebody know about ${topics || "getting ready and the first weeks"} with ${joint}?`,
   },

@@ -138,7 +138,7 @@ reads *February* and *June* instead of *before it* and *3 months*.
 ### In another language
 
 Somebody who writes in Spanish or Chinese gets the page in that language from then on, and the sheet a
-second time in English, for the surgeon. The cards of our two other websites stay in English. "English" is one tap away on every screen. The guide itself answers in
+second time in English, for the surgeon. The cards of our two other websites are translated, too, with the English one tap away. "English" is one tap away on every screen. The guide itself answers in
 ten languages. An AI translated the page, and no person has read it yet. The page says so.
 [`LANGUAGES.md`](LANGUAGES.md) says how to correct a sentence and which language comes next.
 

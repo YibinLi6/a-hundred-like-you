@@ -102,6 +102,8 @@ export function withoutAi(world) {
       });
       await askBoth(page);
       await scene(page, "found");
+      const links = await page.locator("#found .sign a").evaluateAll((all) => all.map(({ href }) => new URL(href).pathname));
+      assert.deepEqual(links, speaks ? ["/es", "/es"] : ["/", "/"], "the desks' own pages are read in the language of this one");
       const titles = await page.locator("#found .from-site .leaf:first-child h3").allInnerTexts(), line = page.locator("body > .voice p", { hasText: isGone ? why : "Nuestra página sobre la recuperación dice:" });
       await line.waitFor({ state: "attached" });
       if (isGone) {
