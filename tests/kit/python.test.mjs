@@ -121,6 +121,7 @@ async function makeRegion() {
     const { status, said: first } = await publish(desk, program, "site");
     assert.equal(status, 1, "the first look writes nothing");
     assert.ok(first.includes(listNumber), `${program} shows another list number, or none:\n${first}`);
+    for (const line of said.match(/^  \S+ +([0-9a-f]{4} ){5} .*$/gm)) assert.ok(first.includes(line), `${program} shows a desk in another way than ${line}`);
     const { status: second, said: then } = await publish(desk, program, "site", "--list", listNumber);
     assert.equal(second, 0, then);
   }));
@@ -261,6 +262,19 @@ test("the desk in Python says what to do with a file in Windows letters, and sho
   }
 });
 
+test("both programs clean a name in the same way, and refuse one that is too long or empty", { skip }, async () => {
+  for (const program of ["node", "python"]) {
+    await must(program, "keys", "--code", "N", "--name", " North  Clinic\n", "--out", `names/${program}`);
+    assert.equal(json("names", program, "desk.public.json").name, "North Clinic");
+    await must(program, "keys", "--code", "N", "--name", "😀".repeat(50), "--out", `names/${program}-50`);
+    for (const name of [" ", "x".repeat(101), "😀".repeat(51)]) {
+      const { status, said } = await run(program, "keys", "--code", "N", "--name", name, "--out", `names/${program}-none`);
+      assert.equal(status, 1, said);
+      assert.match(said, /between 1 and 100 signs/);
+    }
+  }
+});
+
 test("a clinic can follow the README with Python, and the region is the one that the README shows", { skip }, () => {
   const kit = at("kit"), readme = readFileSync(path.join(KIT, "README.md"), "utf8");
   cpSync(KIT, kit, { recursive: true, filter: (file) => !file.startsWith(path.join(KIT, "try")) });
@@ -324,6 +338,8 @@ test("every value of the example in the protocol comes out the same with nothing
   assert.equal(ROSTER.catalogue, sha256(compact));
   isThere(`\n${roster}\n`, "the roster hash");
   isThere(`list number is \`${roster.slice(0, 40).match(/.{4}/g).join(" ")}\``, "the list number");
+  const [north] = ROSTER.desks;
+  isThere(`fingerprint of NORTH is\n\`${sha256(`${north.agree}.${north.sign}`).slice(0, 20).match(/.{4}/g).join(" ")}\``, "NORTH's fingerprint");
   for (const text of [PKCS_START, PKCS_MIDDLE]) isThere(`\`${text}\``, "a part of a private key");
   for (const { code, agree, sign } of ROSTER.desks) {
     for (const [use, listed] of Object.entries({ agree, sign })) {
@@ -407,7 +423,8 @@ for (const [program, missing] of [["node", false], ["python", skip]]) {
       writeKeys(file, desk);
       const rows = COUNTS[code].flatMap((people, cell) => Array(people).fill(answers[cell].join()));
       write(`${from}/${code}.csv`, code === "NORTH" ? blocks("csv")[0] : ["Before,After", ...rows].join("\n"));
-      await must(program, "publish", "--private", file, "--roster", `${from}/roster.json`, "--catalogue", `${from}/catalogue.json`, "--answers", `${from}/${code}.csv`, "--site", `${from}/site`, "--list", number);
+      const typed = `  ${desk.name} counted its own  answers\nand published this desk. `; // both make one line of it
+      await must(program, "publish", "--private", file, "--roster", `${from}/roster.json`, "--catalogue", `${from}/catalogue.json`, "--answers", `${from}/${code}.csv`, "--site", `${from}/site`, "--list", number, "--statement", typed);
       const table = readFileSync(at(from, "site", code.toLowerCase(), "tables", "walk.bin"));
       assert.deepEqual(HIDDEN[code], HIDDEN[code].map((_, cell) => table.readUInt16LE(2 * cell)), code);
       assert.equal(table.length, 12);

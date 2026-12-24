@@ -59,9 +59,13 @@ For example, `{ "b": 1.0, "10": "ü", "9": null }` becomes `{"9":null,"10":"ü",
 | `code` of a desk | 1 to 40 letters from A to Z, large or small, digits and hyphens. The first one is not a hyphen. It can't be `bundles`. In small letters it is the name of the desk's folder. |
 | `id` of a region or a question | 1 to 60 small letters from a to z, digits and hyphens. The first one is not a hyphen. The one of a region also stands for a period, as in `lakes-2027`. The next period gets another one. |
 | `epoch`, the name of an edition | A label, a dot and 32 random hex digits. The label looks like an `id`. The random part makes sure that no two editions have the same name. |
-| `name` of a desk or a region | 1 to 100 signs that people can see, with one space at a time. |
+| `name` of a desk or a region | 1 to 100 signs that people can see, with one space at a time and none at the ends. A sign such as `😀` counts as two. |
+| `statement` of a desk | One line that people can see all of. |
 | `noise` | A number from 0 to 100. |
 | A table | At most 20,000 cells. One cell of a desk holds at most 32,767 people, one cell of the region's total 49,151. |
+
+Signs that nobody can see are those in the groups Cc, Cf, Cs, Co, Zl and Zp of Unicode, and those with the property
+Default_Ignorable_Code_Point. A line end is one of them. Spaces other than the plain one are not allowed either.
 
 No two desks of a region have the same code, the same name or the same key. Small and large letters count as the
 same here. So do two ways to write one letter (the form NFKC of Unicode). A key must not be there twice, not
@@ -85,7 +89,8 @@ the start of a line, and a line end after the last. That is only a habit.
 | `published` | `{}` at first. Then the `epoch` under which this desk has published, and a hash of what it published. |
 
 **`desk.public.json`** goes to whoever makes the list. It has `format`, `code`, `name`, `agree` and `sign`. The last
-two are only the public keys, as texts.
+two are only the public keys, as texts. Write these two texts with a dot between them, `agree` first. The first 20
+digits of the hash are the **fingerprint** of the desk. Our programs show it, so that people can compare it.
 
 **`roster.json`** is the list of desks. Its fields have to stand in this order, because it has a hash.
 
@@ -127,10 +132,11 @@ stand in the order of `desks` in `region.json`.
 
 **`bundles/<question>.json`** has the `code` of each desk, and the hash of its table in the bundle.
 
-**`region.json`** is the list of desks with more in it. Each desk has a field `sha256` as well, the hash of the file
-`desk.json`. It may have `extra`, with the names and hashes of files that no desk signed. At the end
-there is `bundles`: the `id` of each question, and for it two hashes, `bin` and `json`, one for each of the two
-files in `bundles/`. Leave out all of that before you work out the roster hash.
+**`region.json`** is the list of desks with more in it. Each desk has a field `sha256` as well, the hash of its file
+`desk.json`. A desk may also have a field `extra`, with the names of more files in its folder and their hashes, such as
+`{"usual.json": "78c8…"}`. Nobody has signed these. At the end of `region.json` there is `bundles`: the `id` of each
+question, and for it two hashes, `bin` and `json`, one for each of the two files in `bundles/`. Leave out all of that
+before you work out the roster hash.
 
 **`catalogue.json`** holds the questions. The README describes [its fields](README.md#your-own-questions). A field that
 may be missing may also be `null`: `before`, `best`, `others` and `leaveOut`.
@@ -145,7 +151,7 @@ notices.
 
 1. **The file.** CSV in UTF-8, with or without a byte order mark. The first line has the names of the columns.
    Spaces around a name don't count, but spaces around an answer do. Empty lines are no rows. No two columns
-   that are needed have the same name.
+   that are needed have the same name. A program may also take other files, if the same rows come out of them.
 2. **Which rows.** If the catalogue has `rows` with a `column`, only rows count where that column holds one of the
    texts in `keep`. If the file has the `deskColumn`, all of these rows must hold the code of the desk there. If a
    question has a `joint`, it reads only the files that were given for this joint.
@@ -346,7 +352,8 @@ As JSON without spaces, it has this roster hash:
 dc23418e858e1cb281c35c4d7f5d378a016bdf50ce1f05b522fb3d0df3103d6e
 ```
 
-So the list number is `dc23 418e 858e 1cb2 81c3 5c4d 7f5d 378a 016b df50`.
+So the list number is `dc23 418e 858e 1cb2 81c3 5c4d 7f5d 378a 016b df50`. The fingerprint of NORTH is
+`7802 52ac 1ebb d62f c5b8`.
 
 ### The counts
 

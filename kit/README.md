@@ -165,7 +165,7 @@ The likely range is where the figure would most likely land if many more people 
 ## A desk in Python
 
 If your data team works with Python, a desk can use [`python/desk.py`](python/desk.py). It is one file, and it
-needs Python 3.10 or later with one package. These lines do for NORTH what you saw above:
+needs Python 3.10 or later with one package. These lines take the place of the ones for NORTH above:
 
 ```console
 $ pip install cryptography
