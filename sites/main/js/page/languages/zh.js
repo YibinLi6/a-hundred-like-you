@@ -1065,6 +1065,7 @@ const sentences = {
   "This browser does not let us copy the words. You can print the page.": "这个浏览器不允许我们复制文字。您可以打印本页。",
   "Change something": "修改内容",
   "Leave this out": "去掉这个",
+  "Left out.": "已去掉。", // not read yet
   "{1} more you could ask": "还可以问{1}个问题",
   "Put it on": "加到问题单上",
   "This may need a second page. Leave something out to get it back on one.": "这样可能需要第二页。去掉一些内容，就能回到一页。",

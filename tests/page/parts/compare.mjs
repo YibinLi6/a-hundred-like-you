@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { inRoot, readJson } from "../../../tools/files.mjs";
-import { atFocus, faultsByEar, listen } from "../helpers/ears.mjs";
+import { atFocus, faultsByEar, hears, listen } from "../helpers/ears.mjs";
 import { LIE, liar } from "../helpers/liar.mjs";
 import { goTo } from "../helpers/looks.mjs";
 import { visitWith } from "../helpers/visits.mjs";
@@ -181,8 +181,10 @@ export function comparePart(world) {
     assert.deepEqual([await rows(page), await pressed(page)], [[["Women", LIKE_HER.of100], ["Men", kneeling("0 yes man").of100]], []], "all women are on the stage, and none of these rows is for all of them");
     assert.deepEqual(await press("age"), ["heading: What was it at my age?"]);
     assert.equal(await page.locator("#compare .sets").isVisible(), false);
+    await hears(page, "button: age", "heading: What was it at my age?", "says: One moment."); // only for what takes a second
     letCome();
     await counted(page);
+    await hears(page, "says: The numbers are here now.");
     assert.deepEqual([await page.locator("#compare .sets").isVisible(), (await rows(page)).map(([name]) => name)], [true, ["Under 60", "60 to 69", "70 to 79", "80 or over"]]);
   });
 
@@ -337,12 +339,20 @@ export function comparePart(world) {
   }
 
   test("when the figures can't be loaded, the part says so, and one tap asks again", async (t) => {
-    let isDown = true;
-    const page = await openPage(t, world.sites, { ...EXAMPLE, expected: /Failed to (?:load|fetch)/, before: (page) => page.context().route("**/ages.json", (route) => (isDown ? route.abort() : route.continue())) });
+    let isDown = true, giveUp;
+    const late = new Promise((resolve) => { giveUp = resolve; }), says = "These figures can't be loaded right now. Check your connection.";
+    const page = await openPage(t, world.sites, { ...EXAMPLE, expected: /Failed to (?:load|fetch)/, before: async (page) => {
+      await listen(page);
+      await page.context().route("**/ages.json", async (route) => { await late; await (isDown ? route.abort() : route.continue()); });
+    } });
     await answered(page);
     await counted(page);
+    await page.evaluate(() => { globalThis.said.length = 0; });
     await page.locator("#compare .by").getByRole("button", { name: "age", exact: true }).click();
-    await page.getByText("These figures can't be loaded right now. Check your connection.").waitFor();
+    await hears(page, "button: age", "heading: What was it at my age?", "says: One moment.");
+    giveUp();
+    await page.locator("#compare").getByText(says).waitFor();
+    await hears(page, `says: ${says}`);
     isDown = false;
     await page.locator("#compare").getByRole("button", { name: "Try again" }).click();
     assert.equal(await page.evaluate(() => document.activeElement.textContent), "What was it at my age?", "the button is gone, and nobody loses their place");

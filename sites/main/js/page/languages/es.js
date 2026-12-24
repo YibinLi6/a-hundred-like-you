@@ -1113,6 +1113,7 @@ const sentences = {
   "This browser does not let us copy the words. You can print the page.": "Este navegador no nos deja copiar el texto. Puede imprimir la hoja.",
   "Change something": "Cambiar algo",
   "Leave this out": "Quitar esto",
+  "Left out.": "Quitada.", // not read yet
   "{1} more you could ask": { one: "{1} pregunta más que podría hacer", other: "{1} preguntas más que podría hacer" },
   "Put it on": "Ponerla en la hoja",
   "This may need a second page. Leave something out to get it back on one.": "Puede que haga falta una segunda página. Quite algo para que vuelva a caber en una.",

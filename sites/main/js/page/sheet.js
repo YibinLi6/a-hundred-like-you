@@ -140,7 +140,7 @@ export function sheet(page) {
     const { wait, fits } = fit(wanted);
     on = wanted.filter((one) => !wait.includes(one));
     const more = lines.filter((one) => !on.includes(one));
-    const change = (one, words, act) => el("button", { class: "words", type: "button", "aria-label": t`${words}: ${one.ask}`, onClick: () => { act(one); focus(one.id); } }, words);
+    const change = (one, words, act) => el("button", { class: "words", type: "button", "aria-label": t`${words}: ${one.ask}`, onClick: () => { act(one); focus(one.id, act === leaveOut); } }, words);
     const open = paper.querySelector("details")?.open ?? false;
     const [says, english] = sheets(on);
     paper.lang = english ? spokenNow().code : "en-GB";
@@ -207,10 +207,14 @@ export function sheet(page) {
     for (let extra = ids; extra.length; extra = visit.sheet.questions.map(({ id }) => id).filter((id) => !stay.includes(id))) extra.forEach((id) => visit.takeOffSheet(id));
   });
 
-  /** The button that was tapped has moved with its question. Without one it is the line that opens the others. */
-  function focus(id) {
-    const button = id && paper.querySelector(`[data-id="${CSS.escape(id)}"] button`);
-    (button?.closest("details:not([open])")?.firstElementChild ?? button ?? paper.querySelector("summary") ?? paper.querySelector("h1")).focus();
+  /**
+   * The button that was tapped has moved with its question. Without one it is the line that opens the others. That line only
+   * tells how many there are, so whoever listens hears first that the question `isOut`.
+   */
+  function focus(id, isOut = false) {
+    const button = id && paper.querySelector(`[data-id="${CSS.escape(id)}"] button`), line = button?.closest("details:not([open])")?.firstElementChild;
+    if (isOut) line?.prepend(el("span", { class: "ears" }, t`Left out.`, " "));
+    (line ?? button ?? paper.querySelector("summary") ?? paper.querySelector("h1")).focus();
   }
 
   /** Somebody can come here without having seen every answer, or after loading the page again. */

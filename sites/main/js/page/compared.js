@@ -132,7 +132,6 @@ export async function compared(page, { part, title, body, stage }) {
     /** `staged` is the group of other people who stand on the stage, or null. */
     async draw(question, staged) {
       const mine = ++run, shown = visit.shown(question.id), view = wanted(question, shown);
-      body.setAttribute("aria-busy", "true");
       const coming = read(question, shown, view);
       if (!rows.isConnected && view.by === AGE && !view.match) keepingPlace(part, () => write(question, staged, shown, view, { all: AGED.map((name, i) => ({ name, step: { people: FEW, share: (i + 1) / 10 } })), unknown: 10 }, true));
       const told = await coming;
