@@ -59,7 +59,7 @@ export function arrive() {
       form.addEventListener("submit", (event) => {
         event.preventDefault();
         const words = box.value;
-        if (words.trim()) page.say(words).then(({ stopped }) => { if (!stopped) write(""); });
+        if (words.trim()) page.say(words).then(({ stopped }) => { if (!stopped && box.value === words) write(""); }); // what was typed since then stays
         else nothingToSend();
       });
       for (const button of section.querySelectorAll("[data-example]")) {

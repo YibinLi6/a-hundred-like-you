@@ -10,7 +10,7 @@ import { deskOf } from "./desk.js";
 
 /** What goes out. The desks read English. Whoever reads another language has to know what the words mean before they go. */
 export const wordsOf = ({ request, says }) => (spokenNow() === ENGLISH ? el("q", {}, request)
-  : [el("q", {}, says), SPACE, el("span", { class: "sent" }, t`It goes out in English:`, SPACE, el("q", { lang: ENGLISH.code }, request))]);
+  : [el("q", { class: "whole-words" }, says), SPACE, el("span", { class: "sent" }, t`It goes out in English:`, SPACE, el("q", { lang: ENGLISH.code }, request))]);
 
 const ASK = { evidence: t`Ask the evidence desk`, recovery: t`Ask the recovery desk` };
 export const OUT_OF_REACH = { evidence: t`The evidence desk can't be reached right now.`, recovery: t`The recovery desk can't be reached right now.` };

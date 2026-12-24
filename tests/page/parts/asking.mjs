@@ -2,7 +2,7 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
-import { answerWith, boxes, caption, openPage, scene, textOf, titleOf, wayOn, withoutAi } from "../helpers/window.mjs";
+import { answerWith, boxes, caption, openPage, scene, textOf, titleOf, untilNextClick, wayOn, withoutAi } from "../helpers/window.mjs";
 import { visitWith } from "../helpers/visits.mjs";
 import { remember } from "./languages.mjs";
 import { answered } from "./walk.mjs";
@@ -75,6 +75,7 @@ export function asking(world) {
           await below.click();
           if (left === 0) await below.waitFor({ state: "hidden" });
           else await page.waitForFunction((text) => document.querySelector("#heard .foot .words").textContent === text, `${left} more below`);
+          await untilNextClick(page);
         }
         const [last] = await boxes(page, "#heard .band:last-child"), [under] = await boxes(page, "#heard .foot");
         assert.ok(last.bottom <= under.top + 1, name);

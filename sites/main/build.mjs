@@ -6,6 +6,7 @@ import { readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { questionList } from "../../shared/agents/build/network.mjs";
 import { dropBuildFiles, publishAgents } from "../../shared/agents/build/publish.mjs";
+import { aiButton } from "../desk/js/page/build/ai.mjs";
 import buildCheck from "./check/build.mjs";
 import { IN_THE_NETWORK } from "./js/action-list.js";
 import buildForHospitals from "./kit/for-hospitals/build.mjs";
@@ -50,6 +51,9 @@ export default async function buildMain({ env, origins, out, catalogue }) {
   await buildForHospitals({ out: path.join(out, "kit", "for-hospitals"), address: `${origins.main}/kit/for-hospitals/` });
   await publishMain({ origins, out, catalogue });
   await dropBuildFiles(out);
+  // Where our free AI answers, the button in the header says so from the start, as on the pages of our desks.
+  const page = path.join(out, "index.html"), html = await readFile(page, "utf8");
+  if (origins.relay) await writeFile(page, html.replace(/<button type="button" id="ai">[^<]*<\/button>/, () => aiButton(true).code));
   for (const name of READ_FIRST) await writeFile(path.join(out, name), withAddresses(await readFile(new URL(name, import.meta.url), "utf8"), origins));
   // The test page is for us, not for visitors.
   if (env !== "local") await rm(path.join(out, "dev"), { recursive: true, force: true });

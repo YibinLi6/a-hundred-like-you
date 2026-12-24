@@ -35,14 +35,17 @@ export function figureAsked({ finder, joint, partners, scene }, words) {
   if (regret) return { ids: [], isForecast, never: { name: regret, instead: overallOf(theirs) } }; // "My sister regrets it. How common is that?"
   // "How many play golf again?" Whoever hears how many can walk hears the figure of something else.
   if (asked.uncounted) return { ids: [], isForecast, never: { name: asked.uncounted, closest: finder.readRequest(words, theirs).asked.find(isAGoal) } };
+  const joints = theirs ? [theirs] : ["knee", "hip"];
   const questionsIn = (text, things) => {
-    const ids = [...finder.readRequest(text, theirs).asked, ...things.flatMap((thing) => (theirs ? [theirs] : ["knee", "hip"]).map((one) => `${one}-${thing}`))];
+    const ids = [...finder.readRequest(text, theirs).asked, ...things.flatMap((thing) => joints.map((one) => `${one}-${thing}`))];
     return [...new Set(ids)].filter((id) => finder.byId.has(id));
   };
   const named = questionsIn(asked.about, asked.things);
   // "It still wakes me. Is that usual?" But "I'll be in the car by then. Do people still not drive?" is about driving.
   const pointsBack = !topicsIn(asked.about).length && ["isItTrue", "compare"].some((kind) => finder.asks(kind, asked.about));
-  const all = named.length || isNext ? named : questionsIn(words, pointsBack ? finder.named(words).things : []);
+  const around = named.length || isNext ? named : questionsIn(words, pointsBack ? finder.named(words).things : []);
+  // "Will I be able to do the flower beds?" has words that we only know from what people want to do again.
+  const all = around.length || !isForecast ? around : joints.flatMap((one) => finder.match(words, one).goals).flatMap(({ question, strong }) => (strong && isAGoal(question) ? [question] : []));
   const covered = new Set(all.flatMap((id) => COVERS[suffixOf(id)] ?? []));
   if (all.some((id) => ![PAIN, BETTER].includes(suffixOf(id)) && !covered.has(suffixOf(id)))) [PAIN, BETTER].forEach((one) => covered.add(one));
   const ids = all.filter((id) => !covered.has(suffixOf(id)));

@@ -6,6 +6,7 @@ import { sayAmong, sayAnswer, sayChange, sayFigure } from "../../count/sentences
 import { ofHundred } from "../../kit/lib/answer.js";
 import { calm, el, fill } from "../../ui/dom.js";
 import { SPACE, t, together } from "../../ui/translate.js";
+import { since } from "../since.js";
 import { aloud } from "./aloud.js";
 import { headline } from "./headline.js";
 import { heights } from "./heights.js";
@@ -75,11 +76,12 @@ export function pain(page) {
   const high = heights({ look, stand, next, answers: degrees, words: [title.element, question] });
   let run = 0;
 
-  /** How bad the visitor's own pain is. The answer behind this view takes it in, too. */
+  /** How bad the visitor's own pain is. The answer behind this view takes it in, too. After a reload its tables are on their way. */
   async function tell(name, value) {
-    const goal = page.places.now.question;
+    const isStill = since(() => page.places.now);
     visit.tap(name, value);
-    await visit.answer(goal);
+    await visit.answer(page.places.now.question);
+    if (!isStill()) return;
     draw();
     scrollTo({ top: 0, behavior: calm() ? "instant" : "smooth" }); // on a phone the number is above the question
     (section.querySelector('[data-trait="now"]') ?? degrees.querySelector('[aria-pressed="true"]')).focus({ preventScroll: true });

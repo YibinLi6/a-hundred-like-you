@@ -27,7 +27,6 @@ const sentences = {
   "Skip to the guide": "跳到助手",
   "Chest pain, trouble breathing or a bad fall: call {1}. Anything else that can't wait: call {2}.": "胸口痛、呼吸困难或摔得很重：请拨打{1}。其他不能等的情况：请拨打{2}。",
   "How it works": "如何运作",
-  "AI guide": "AI助手",
   "Set up the AI guide": "设置AI助手",
   "AI guide: on": "AI助手：已开",
   "Load it again": "重新加载",
@@ -480,9 +479,9 @@ const sentences = {
   "Stop reading": "停止朗读",
 
   // While the hospitals' tables are added up, and when they can't be reached.
-  "Adding up {1} hospital desks": "正在把{1}家医院的数字加起来",
-  "Adding up {1} hospital desks, region by region.": "正在把{1}家医院的数字加起来，一个地区接一个地区。",
-  "Adding up {1} hospital desks, region by region: {2}, {3}.": "正在把{1}家医院的数字加起来，一个地区接一个地区：{2}，{3}。",
+  "Adding up {1} hospitals": "正在把{1}家医院的数字加起来",
+  "Adding up {1} hospitals, region by region.": "正在把{1}家医院的数字加起来，一个地区接一个地区。",
+  "Adding up {1} hospitals, region by region: {2}, {3}.": "正在把{1}家医院的数字加起来，一个地区接一个地区：{2}，{3}。",
   "{1} people like you so far": "目前有{1}个像您这样的人",
   "{1} people so far": "目前有{1}人",
   "One hospital alone has about one person like you. Too few.": "单独一家医院里，像您这样的人大约只有一个。太少了。",
@@ -1074,7 +1073,7 @@ const sentences = {
   "{1} may know more to ask.": "{1}也许还知道可以问什么。", // not read yet
   "Two other websites may know more to ask.": "另外两个网站也许还知道可以问什么。", // not read yet
   "It is a website of its own, and ours too. The questions it sends come onto this page.": "它是一个独立的网站，也是我们自己的。它发来的问题会加到这张单子上。", // not read yet
-  "They are ours too. The questions they send come onto this page.": "它们也是我们自己的。它们发来的问题会加到这张单子上。", // not read yet
+  "They are ours too, each with its own subject. The questions they send come onto this page.": "它们也是我们自己的，各讲一个主题。它们发来的问题会加到这张单子上。", // not read yet
 
   // Whether the studies behind the questions have been withdrawn: another team's website can look that up.
   "Has the study behind these questions been withdrawn?": "这些问题依据的那项研究被撤回了吗？", // not read yet
@@ -1182,6 +1181,9 @@ const sentences = {
   "Shall I ask {1}?": "要我去问{1}吗？",
   "It is a website of its own, and ours too.": "它是一个独立的网站，也是我们自己的。", // not read yet
   "They are ours too.": "它们也是我们自己的。", // not read yet
+  "the first weeks at home": "回家后的头几周", // not read yet
+  "what research has found": "医学研究发现了什么", // not read yet
+  "They are ours too, each with its own subject.": "它们也是我们自己的，各讲一个主题。", // not read yet
   "To say yes or no, use the link “{1}” at the top of the page.": "要说“是”或“否”，请用页面顶部的链接“{1}”。", // not read yet
   "Hear the words and say yes or no.": "听一听原话，再说“是”或“否”。", // not read yet
   "What exactly?": "具体问什么？",

@@ -127,7 +127,7 @@ export function heard(page) {
     fill(under);
     fill(bands);
     fill(foot, el("div", { class: "switch across huge" },
-      ["knee", "hip"].map((joint) => el("button", { type: "button", onClick: () => sayJoint(joint) }, fromMe(MY_JOINT[joint], page.whose)))),
+      ["knee", "hip"].map((joint) => el("button", { class: "whole-words", type: "button", onClick: () => sayJoint(joint) }, fromMe(MY_JOINT[joint], page.whose)))),
     el("p", { class: "t-lead" }, t`People were asked different things about each.`));
   }
 

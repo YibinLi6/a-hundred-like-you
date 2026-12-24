@@ -7,6 +7,9 @@ const SEAT = "(?:chairs?|armchair|settee|sofa|couch|recliner|bench|stool|bed set
 const WHO_SAYS = "(?:bloke|man|men|woman|women|lady|ladies|girl|boy|lad|chap|fella|guy|neighbou?rs?|friends?|mate|pal|people|somebody|someone|anybody|everybody|everyone|one|couple|family)";
 const PLACE = `(?:${SEAT}|shops?|market|supermarket|car|van|taxi|bus|bath|shower|garden|toilet|stairs)`;
 const PASSING = [
+  // "He sleeps fine" and "stairs OK". Whoever answers "sleeping well", and no more, wants that.
+  /\b(?:sleeps|sleeping|slept|i sleep|walks|walking|eats|works?|working) (?:fine|well|ok|okay|alright|all right|like a)\b/g,
+  /^(?:\w+ ){0,3}\w+s (?:fine|ok|okay|no bother|no problem)$/g,
   /\b(?:neighbou?rs?|friend|lady|man|woman|people|family|girl|boy) (?:from|on) (?:the )?(?:\w+ )?floor\b/g,
   // Where somebody is, and not what they do there.
   new RegExp(`\\b(?:sit|sits|sitting|sat|sleep|sleeps|sleeping|slept|doz\\w+|nap|naps|napping|wait|waits|waiting|natter\\w*|chat\\w*|liv\\w+|spend\\w*|spent|offer\\w*|bring\\w*|brought|puts?|putting) (?:\\w+ ){0,4}?(?:in|on|at|by|from|me|him|her|us|outside) (?:(?:the|a|an|my|his|her|our|their|that|this|old|same) ){0,2}(?:\\w+ )?${PLACE}\\b(?: downstairs)?`, "g"),
@@ -23,17 +26,15 @@ const PASSING = [
   // Work and dates that have a night in them.
   /\b(?:work|works|worked|working|do|does|on) (?:\w+ )?(?:nights|night shifts?)\b|\b(?:last|the other|opening|first|monday|tuesday|wednesday|thursday|friday|saturday|sunday) nights?\b|\bnights? (?:shifts?|school|classes|nurse|bus)\b|\b(?:at|in|down) (?:\w+ ){1,3}every night\b/g,
   /\bstep by step\b/g,
-  // What works well, what was never a trouble, and what they don't want.
-  /^(?:\w+ ){1,8}(?:no problem|no bother|no trouble|no issue|easily)\b(?! with\b)/g,
+  // What works well, what was never a trouble, and what they don't want. "I want to walk easily" is a wish.
+  /^(?!.*\b(?:want\w*|wanna|wish|hope|hoping|again|miss|missing|goal|struggl\w*|could|cant|cannot|(?:like|love|able|need|have|try|trying|used) to|with no|without)\b)(?:\w+ ){1,8}(?:no problem|no bother|no trouble|no issue|(?<=\b(?:i|we|he|she|they|you|mum|mam|mom|dad|husband|wife) (?:\w+ ){1,7})easily)\b(?! with\b)/g,
   /\b(?:dont|doesnt|didnt|do not|does not|did not|not|never|no) (?:\w+ ){0,2}?(?:trouble|problems?|bother|bothered|issues?|difficulty|difficulties)\b.*$/g,
   /\b(?:dont|doesnt|didnt|do not|does not|did not|isnt|not|never) (?:really |even |actually |that |much |all that )?(?:hurt|hurts|hurting|ache|sore|painful|miss|care|bother|mind)\b.*$/g,
   /\b(?:dont|doesnt|didnt|do not|does not|did not|not|never|arent|isnt) (?:really |even )?(?:want|wanting|need|needing|like|liked|looking|asking|trying|expecting|fancy|bothered) (?:to|for|about)\b(?! be (?:a |such a )?burd)(?!(?<= want to) (?:be on|use|need|have|carry) (?:a|the|my|his|her) (?:\w+ )?(?:stick|cane|crutches|frame|walker|rollator)\b).*$/g,
   /(?<!\b(?:to|and|just|would|be|finally|id) )\b(?:have|has|had|feel|feels|theres|there is|got) (?:absolutely |really |almost |hardly any )?no pain\b/g,
   /\b(?:hated|will not miss|wont miss|not (?:\w+ ){1,3}miss)\b.*$/g,
   /^.*\b(?:is|are|was|were|im|s|its|theyre) (?:perfectly |absolutely |quite |all |still |just )?(?:fine|ok|okay|grand|alright|all right|no bother|no problem|no trouble|easy|easier)\b/g,
-  /^(?:\w+ ){0,3}\w+s (?:fine|ok|okay|no bother|no problem)$/g,
   /(?<!\b(?:can|could|will|would) )\b(?:i|he|she|we|they|who|mum|mom|dad|husband|wife|brother|sister|friend|neighbour|neighbor|uncle|aunt\w*) (?:can |could |does |do )?still (?:can |could )?(?:(?:go|goes|do|does|play|plays|walk|walks|drive|drives|swim|swims|work|works|run|runs|cycle|cycles|dance|dances|ride|rides|cook|cooks|manage|manages|garden|gardens|get|gets)\b)(?! (?:pain|stiff|sore|stuck|cramp\w*|a lot)\b).*$/g,
-  /\b(?:sleeps|sleeping|slept|i sleep|walks|walking|eats|works?|working) (?:fine|well|ok|okay|alright|all right|like a)\b/g,
   /^(?:i|he|she|we) (?:still )?(?:do|does) (?:all |most of )?(?:the|my own|my|his own|her own) (?:own )?(?:cooking|cleaning|housework|shopping|washing|ironing|driving)$/g,
   /\b(?:he|she|they|who|mum|mom|mam|dad|husband|wife|partner|daughter|son|sister|brother|friend|neighbou?r|carer|cleaner|in law) (?:does|do|did|doing|is doing) (?:all |most )?(?:of )?(?:the|my|his|her|our) (?:\w+ )?(?:cooking|cleaning|housework|shopping|washing up|washing|ironing|driving|garden|commode)\b/g,
   // What somebody bought or sold, a cruise that somebody else was on, and somebody else at the wheel.
@@ -56,6 +57,8 @@ const PASSING = [
   /^(?:(?:im|i am|we are|just) )?(?:visiting|writing|over|here) from\b.*$/g,
   /\b(?:sail\w* through\b.*|(?:jump|skip|beat)\w* the queue|play\w* (?:it safe|up(?! front)|the (?:percentages|odds|waiting game|long game))|stand\w* by (?:me|him|her|you)|climb\w* the walls(?! (?:of|at|in)\b)|danc\w* a?round (?:it|that|the (?:question|subject|issue))|swim\w* in (?:paperwork|debt)|fish\w* for (?:answers|information|compliments)|walk\w* (?:on eggshells|out on|all over)|jump\w* through hoops|kick\w* (?:the bucket|myself|the habit))\b/g,
   /\b(?:cant|cannot|couldnt) stand (?:my|hospitals?|doctors?|surgeons?|needles?|injections?|blood|people|him|her|them|it|the (?:thought|idea|sight|smell|noise|waiting|pain|food|surgeon|doctor))\b.*$/g,
+  // "He'd kill me if he knew" is said in fun. "The operation would kill me" is not.
+  /\b(?:hed|shed|theyd|hell|shell|theyll|(?:he|she|they|mum|mam|mom|dad|(?:my|our|the|his|her) (?:wife|husband|missus|daughter|son|sister|brother|boss|doctor|surgeon|physio)) (?:would|will|is going to|s going to)) (?:\w+ )?(?:kill|murder|shoot|strangle) (?:me|us)\b.*$/g,
   // What they did for a living once.
   /\bused to work (?:in|at|as|for|on|with)\b.*$/g,
   /\bworked (?:as|in|at|for|on|with)\b.*$/g,
@@ -73,8 +76,8 @@ const PASSING = [
   /\bstill in (?:the|a) (?!(?:bed|hospital|wheelchair|chair)\b)\w+/g,
 ].map(long);
 // "I can't sit in the car" is a trouble, and "I want to sleep in a bed" a wish.
-const MATTERS = /\b(?:cant|cannot|can not|couldnt|unable|want|wants|wish|hope|love to|like to|again|without|struggl\w*|hard|difficult|hurts?|pain\w*|get|gets|getting)\b/;
-const ONLY_A_PLACE = 4; // the patterns before this one leave what matters alone
+const MATTERS = /\b(?:cant|cannot|can not|couldnt|unable|want|wants|wish|hope|love to|like to|again|without|struggl\w*|miss|missing|goal|hard|difficult|hurts?|pain\w*|get|gets|getting)\b/;
+const ONLY_IN_PASSING = 6; // the patterns before this one leave what matters alone
 
 // Somebody does something or something is: "a girl pulled out in front of a bus", "I take the minibus". "The stairs at home" tells nothing.
 const TELLS = long(/\b(?:i|we|he|she|they|it|you|there|who|im|ive|hes|shes|its|theres|theyre|weve|theyve|is|are|was|were|has|had|have|does|did|says|said|tells|told|say|think|thinks|comes|came|goes|went|lives|takes|took|gets|got|makes|made|puts|sells|sits|sat|stands|stood|works|wants|uses|\w{3,}ed)\b|\b(?:son|daughter|friend|mate|pal|neighbou?r|boss|colleague|cousin|grandson|granddaughter) \w+s\b/);
@@ -119,7 +122,11 @@ const hasSign = once((sentence) => SIGN.test(sentence.replace(STILL_WORKS, "i ")
  */
 export const isOnlyTold = (clause, sentence, all = sentence, isForThem = false) => TELLS.test(clause) && !hasSign(sentence) && !(isForThem && REGULARLY.test(sentence)) && !isShort(all);
 
+const GOES_WELL = /\b(?:i|we|he|she|they) (?:can|could|still)\b(?!['’])(?:(?!\bbut\b|\bcan['’]?t\b|\bcannot\b)[^.;:!?])*?\bno (?:problem|bother|trouble|issue)s?\b(?! (?:with|to)\b)/i;
+/** What a sentence says goes well, or "": "I can stand and do the ironing, no bother". */
+export const goesWell = once((sentence) => GOES_WELL.exec(sentence)?.[0] ?? "");
+
 /** A folded clause without what it tells in passing. Whoever answers "sitting on the low chairs at school", and no more, means the chairs. */
 export function withoutPassing(clause, isAnswer = false) {
-  return PASSING.reduce((left, find, i) => (i < ONLY_A_PLACE && (isAnswer || MATTERS.test(left)) ? left : left.replace(find, " ")), clause).replace(/ +/g, " ").trim();
+  return PASSING.reduce((left, find, i) => (i < ONLY_IN_PASSING && (isAnswer || MATTERS.test(left)) ? left : left.replace(find, " ")), clause).replace(/ +/g, " ").trim();
 }

@@ -37,7 +37,7 @@
 .sides .switch { grid-auto-flow: column; }
 /* Two figures side by side. One in words, "more than 99", goes below its name. */
 .sides .switch button { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 .5rem; padding: .8rem .875rem .9rem; font-size: 1.4375rem; white-space: nowrap; }
-@media (min-width: 78.01rem) { :root:lang(es) .sides .switch button { font-size: 1.375rem; } } /* "Personas como usted" beside its figure */
+@media (min-width: 78.01rem) { :root:lang(es) .sides .switch button { padding-inline: .8125rem; font-size: 1.375rem; } } /* "Personas como usted" beside any figure */
 /* The next step stands below the number, and one line about the pain below the sentence. Where that takes two lines, they
    are hardly higher than one, which has the height that a finger needs. */
 .go { grid-area: go; display: flex; flex-flow: row-reverse; align-items: center; justify-content: flex-end; align-self: end; padding-top: 1.25rem; }

@@ -5,6 +5,7 @@ import { SEARCH } from "../agents/bridge.js";
 import { joined, speaksOfData } from "../agents/caption.js";
 import { callsForHelp } from "../agents/help.js";
 import { languageNamed } from "../agents/language.js";
+import { goesFirst } from "../agents/language-files.js";
 import { isAdvice, notHarmless } from "../agents/no-advice.js";
 import { referencesIn } from "../guard/references.js";
 import { visitActions } from "./actions.js";
@@ -259,9 +260,11 @@ export class VisitAgents extends Agents {
   async #learn(words) {
     const visit = this.#visit, { finder } = visit;
     await Promise.all([learn(finder.language), finder.learn(words), learnLife(finder, words)]);
-    await getReady(finder);
-    visit.lookAgain(words); // before a figure is looked for: it can depend on the joint
-    await prepareFigure(visit, this.#named);
+    await goesFirst(async () => {
+      await getReady(finder);
+      visit.lookAgain(words); // before a figure is looked for: it can depend on the joint
+      await prepareFigure(visit, this.#named);
+    });
     this.#whichAi = finder.asksAboutThePage(questionBesides(visit) || words) === "ai" ? await this.aboutTheAi(finder.language).catch(() => "") : "";
     this.#isAnswer = await this.askedBack.hear(words);
   }
