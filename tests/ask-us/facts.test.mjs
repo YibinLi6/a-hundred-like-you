@@ -224,6 +224,10 @@ lines("now", "knee-walk", [
 // A degree belongs to the word next to it, or to what stands before the colon. "Disability: moderate" once gave
 // the figure for people with moderate pain.
 const AFTER_THE_QUESTION = {
+  "hip-pain": "How many have little or no hip pain after a new hip?",
+  "hip-stairs": "How many can climb the stairs after a new hip?",
+  "hip-wash": "How many can wash and dry themselves after a new hip?",
+  "hip-transport": "How many can get in and out of a car after a new hip?",
   "knee-pain": "How many have little or no knee pain after a new knee?",
   "knee-stand": "How many can get up from a chair without pain after a new knee?",
   "knee-work": "How many can do their usual work after a new knee?",
@@ -435,6 +439,67 @@ test("whoever is not one of those that were asked for says nothing about them", 
   for (const said of ["Her husband can't do it.", "Her husband can only do it with help.", "He can only do it with great difficulty."]) assert.deepEqual(read(`How many women can do their own shopping after a new hip? ${said}`, "hip-shop"), { facts: { sex: "woman" }, unclear: [] }, said);
   assert.deepEqual(read("How many men can do their own shopping after a new hip? Her husband can't do it.", "hip-shop").facts, { now: "0", sex: "man" });
 });
+
+// Pain in another place, or what somebody fears or has read about, says nothing about this joint.
+const NOT_THIS_PAIN = {
+  "knee-pain": ["Her back pain is severe.", "She has severe back pain.", "A mild pain in her shoulder.", "Severe pain in her other knee.", "Her hip pain is moderate.", "She is worried about severe pain.", "She fears severe pain.", "She has read about severe pain."],
+  "hip-pain": ["Her knee pain is severe.", "Moderate pain in the lower back.", "Severe pain in the other hip.", "He is afraid of severe pain."],
+  "knee-stand": ["Her back hurts a lot.", "She has a very painful hip.", "She is badly off."],
+  "hip-night": ["Back pain wakes her every night.", "Her knee hurts every night.", "She wakes every night to go to the toilet."],
+  "knee-work": ["Her back pain stops her doing the housework.", "Her hip pain limits her housework a great deal."],
+};
+for (const [id, all] of Object.entries(NOT_THIS_PAIN)) lines("now", id, all.map((said) => [`${AFTER_THE_QUESTION[id]} ${said}`, null]));
+lines("now", "knee-pain", [
+  ["How many have little or no knee pain after a new knee? Severe pain at the back of her knee.", "0"],
+  ["How many have little or no knee pain after a new knee? Her pain is unbearable at night.", "0"],
+  // How it is sometimes, or how it has changed, isn't how it usually is.
+  ["How many have little or no knee pain after a new knee? The pain is sometimes severe.", "?"],
+  ["How many have little or no knee pain after a new knee? The pain is anything but mild.", "?"],
+  ["How many have little or no knee pain after a new knee? The pain is slightly worse on stairs.", null],
+  ["How many have little or no knee pain after a new knee? The pain has got a little better.", null],
+]);
+lines("now", "knee-stand", [
+  ["How many can get up from a chair without pain after a new knee? It hurts a bit.", "3"],
+  ["How many can get up from a chair without pain after a new knee? It hurts a lot more than it did.", null],
+]);
+lines("now", "hip-limp", [["How many walk with little or no limp after a new hip? She has a constant limp.", "0"]]);
+lines("now", "knee-giveway", [["How many can trust their knee not to give way after a new knee? It has never given way.", "4"]]);
+
+// People climb the stairs, and they can't carry something else up them. That says nothing about climbing.
+const WITH_THE_SAME_THING = {
+  "hip-stairs": ["She can't carry the washing up the stairs.", "She can hardly see the stairs.", "She can no longer live in a house with stairs.", "She can hardly wait to climb the stairs.", "She has great difficulty carrying things up the stairs."],
+  "hip-shop": ["She can't carry heavy shopping.", "She can't walk to the shops.", "She can hardly carry the shopping home.", "She can no longer work in her shop."],
+  "hip-wash": ["She can't stand long in the shower.", "She has great difficulty getting to the bathroom."],
+  "hip-socks": ["She can't find her socks.", "She can hardly reach her feet for her socks."],
+  "hip-transport": ["She can't walk to the bus stop.", "She can't stand on the bus.", "She can no longer afford a car.", "She can't drive her car any more."],
+};
+for (const [id, all] of Object.entries(WITH_THE_SAME_THING)) lines("now", id, all.map((said) => [`${AFTER_THE_QUESTION[id]} ${said}`, null]));
+lines("now", "hip-socks", [
+  ["How many can put on their own socks after a new hip? She can't reach her feet to put on her socks.", "0"],
+  ["How many can put on their own socks after a new hip? She can hardly bend down to put on her socks.", "1"],
+]);
+lines("now", "hip-stairs", [["How many can climb the stairs after a new hip? She can't lift her leg enough to climb the stairs.", "0"]]);
+
+// Whoever can't do all of it can do some of it, and "not easily" may be anything.
+lines("now", "knee-kneel", ["She can't kneel on hard floors.", "She can kneel, but not easily.", "It isn't easy for her to kneel.", "She can kneel easily, but not get up.", "She kneels with ease, but gets up with great difficulty."].map((said) => [`How many can kneel after a new knee? ${said}`, "?"]));
+lines("now", "hip-stairs", ["She can't climb steep stairs.", "She can't climb more than one flight of stairs.", "She can no longer climb them easily.", "Now: not easily."].map((said) => [`How many can climb the stairs after a new hip? ${said}`, "?"]));
+lines("now", "hip-stairs", [["How many can climb the stairs after a new hip? She can climb the stairs more easily now.", null]]);
+lines("now", "knee-work", ["She can't do heavy housework.", "She can no longer do all her housework.", "She can't do much housework."].map((said) => [`How many can do their housework after a new knee? ${said}`, "?"]));
+lines("now", "hip-transport", [["How many can get in and out of a car after a new hip? She can get into a car easily, but not out.", "?"]]);
+
+// In a list the beginning goes for all: "can't climb the stairs or kneel".
+lines("now", "knee-kneel", [
+  ["How many can kneel after a new knee? She can't climb the stairs or kneel.", "0"],
+  ["How many can kneel after a new knee? Now: can't climb stairs/kneel.", "0"],
+  ["How many can kneel after a new knee? She can't shop, climb the stairs or kneel.", "0"],
+  ["How many can kneel after a new knee? She can neither climb the stairs nor kneel.", "0"],
+  ["How many can kneel after a new knee? She can hardly climb the stairs or kneel.", "1"],
+  ["How many can kneel after a new knee? She finds it very hard to climb the stairs or kneel.", "1"],
+  ["How many can kneel after a new knee? She has some difficulty walking, climbing stairs and kneeling.", "2"],
+  ["How many can kneel after a new knee? She can't climb the stairs, but kneels easily.", "4"],
+  ["How many can kneel after a new knee? She can climb the stairs but not kneel.", null],
+  ["How many can kneel after a new knee? She has great difficulty climbing stairs and kneeling is easy.", null],
+]);
 
 lines("conditions", "hip-stairs", [
   ["He has diabetes and high blood pressure.", "2+"],

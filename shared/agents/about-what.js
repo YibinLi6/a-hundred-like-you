@@ -42,6 +42,7 @@ const PLAIN = listOf(`
   level status severity degree score current ability function situation baseline start question request note notes details context background profile answer
   thing things activity task twice once`);
 const DISABLED = /^(?:disab|handicap)/;
+export const isJoining = (word) => JOINING.has(word);
 
 /** What the pain and the trouble with it are called, where the question is how bad something is. */
 const PAIN = "pains?(?! (?:relief|killers?|reliev\\w*|medic\\w*|tablets?|management|clinic))|painful(?:ly)?|hurt\\w*|ach(?:es?|ing|y)|sore(?:ness)?|discomfort|uncomfortable|agony";
@@ -51,7 +52,7 @@ const JOINT = "bad|knees?|hips?|joints?|legs?";
 const wordOf = (...words) => new RegExp(`\\b(?:${words.join("|")})\\b`);
 /** By question: words for the trouble, and all words that a degree may belong to. */
 const HOW_BAD = {
-  pain: { trouble: wordOf(PAIN), its: wordOf(PAIN, JOINT) },
+  pain: { trouble: wordOf(PAIN), its: wordOf(PAIN, JOINT, "nights?") },
   stand: { trouble: wordOf(TROUBLE), its: wordOf(TROUBLE, JOINT, "stand\\w*|get\\w*|ris(?:es?|ing)|chairs?") },
   night: { trouble: wordOf(PAIN, "wak\\w+|woken?|awake|bad\\w*|poor\\w*|restless|disturb\\w*|bother\\w*|(?:cant|cannot|hardly|barely|doesnt|unable to) sleep"), its: wordOf(PAIN, JOINT, "bed|nights?|sleep\\w*|wak\\w+|woken?|awake") },
   work: { trouble: wordOf(TROUBLE, LIMITS), its: wordOf(TROUBLE, LIMITS, JOINT, "(?:house)?work\\w*|chores?|cleaning|cooking|jobs?|tasks?") },
@@ -72,6 +73,16 @@ const DOES_IT = Object.fromEntries(Object.entries({
   work: `(?:get|gets|getting) (?:${THEM}|much|any|anything) done\\b`,
 }).map(([kind, says]) => [kind, new RegExp(`\\b(?:${says})`, "g")]));
 
+/** What people do with the thing that was asked about. They climb the stairs, but they carry something else up them. */
+const DOING = {
+  kneel: "kneel\\w*|get\\w*|go(?:es|ing)?|bend\\w*",
+  stairs: "climb\\w*|get\\w*|go(?:es|ing)?|walk\\w*|com(?:es?|ing)|us(?:es?|ing)|tak(?:es?|ing)|tackl\\w*|fac(?:es?|ing)|handl\\w*|negotiat\\w*",
+  socks: "put\\w*|pull\\w*|get\\w*|slip\\w*",
+  wash: "wash\\w*|bath\\w*|shower\\w*|dry\\w*|clean\\w*|ha(?:s|ve|ving)|tak(?:es?|ing)|get\\w*|us(?:es?|ing)",
+  transport: "get\\w*|us(?:es?|ing)|tak(?:es?|ing)|catch\\w*|rid(?:es?|ing)|travel\\w*|climb\\w*|go(?:es|ing)?|board\\w*|step\\w*",
+  shop: "shop\\w*|go(?:es|ing)?|get\\w*",
+};
+
 /** After "can't", "hardly" or "very hard to" stands what is hard. Only these words mean what was asked. */
 const POINTS_BACK = "(?:do|does|doing|did|manage|manages|managed|cope|copes|be|able|to|it|that|this|them|those|these|so|at|any|anymore|because|on|alone|by|without|with|now|right|today|yet|currently|either|myself|himself|herself|themselves|and|but|or|though|more|for|as|in|since|possible)";
 const STILL = "(?:no longer|longer|only|still|just|even|quite|always|hardly|barely|\\w+ly)";
@@ -80,6 +91,10 @@ const HARD_ELSE = new RegExp([
   `\\b(?:hard|harder|difficult|difficulty|trouble|impossible|tricky|awkward|painful|easy|easier)(?: for \\w+)? to (?!${POINTS_BACK}\\b)\\w`,
   "\\b(?:difficulty|difficulties|trouble|problems?|issues?) with (?!(?:it|this|that|them|those|these|doing|both|the same)\\b)\\w",
 ].join("|"));
+/** The word for it, where a part names the activity, too: "can't carry", "difficulty walking". Unless it goes on with "to put on her socks". */
+const VERB_AFTER = new RegExp(`\\b(?:(?:cant|cannot|can not|couldnt|could not|unable|not able|no longer|hardly|barely|scarcely)(?: (?:be able|${STILL}))*(?: to)?|(?:hard|difficult|impossible)(?: for \\w+)? to|(?:difficulty|trouble)(?: (?:in|with|when))?(?= \\w+ing\\b)) (\\w+)`);
+const isIt = (verb, kind) => new RegExp(`^(?:${POINTS_BACK}|${DOING[kind]})$`).test(verb);
+const goesOnWithIt = (text, kind) => new RegExp(`(?<!\\bwait) to (?:\\w+ly )?(?:${DOING[kind]})\\b`).test(text);
 /** Whoever "can hardly" do something is a person, whatever they are called. */
 const SOMEBODY = /\b(?!no)\w+(?= (?:can|cant|cannot|could|couldnt|finds|manages|struggles|needs|is (?:unable|not able|no longer able)|has (?:great|some|a little|a lot of|no|much|severe) (?:difficulty|trouble))\b)/g;
 /** Why it is so may be anything: "She can't do it due to stiffness." */
@@ -95,6 +110,8 @@ export function pointsBack(text, kind) {
 export const isOtherLabel = (label) => label.split(" ").some((word) => DISABLED.test(word) || !isPlain(word));
 
 const HOW_MUCH = /^(?:a lot|very much|a great deal|a little|a bit|most of|slight\w*)$/;
+/** "A little worse" and "slightly better" only say that it changed. */
+const COMPARES = /^ (?:more|less|better|worse|\w{3,}er)\b/;
 const HARDLY = /\b(?:cant|cannot|can not|unable|not able|no longer|hardly|barely|scarcely)\b/;
 /** Words between a thing and its degree: "her disability is currently rather severe". */
 const LINKS = listOf(`is are was were be been being become becomes gets getting remains seems feels happens
@@ -103,9 +120,10 @@ const LINKS = listOf(`is are was were be been being become becomes gets getting 
 /** What stands behind it can change what it says: "no longer needs help with the stairs", "hardly ever climbs them". */
 const CHANGED = {
   "no longer": /^ (?:has|have|had|owns?|needs?|wants?|lives?|got)\b/,
-  hardly: /^ (?:ever|any)\b/, barely: /^ (?:ever|any)\b/, scarcely: /^ (?:ever|any)\b/,
+  hardly: /^ (?:ever|any)\b/, barely: /^ (?:ever|any)\b/, scarcely: /^ (?:ever|any)\b/, badly: /^ off\b/,
   "gave up": /^ (?:\w+ )?(?:car|driving)\b/, "given up": /^ (?:\w+ )?(?:car|driving)\b/,
 };
+const NIGHT_PAIN = wordOf(PAIN, JOINT);
 const CAN_DO = /\b(?:can|could|manages?)\b/;
 const CAN_BE = /^(?:able|possible|easy|easily|manageable)$/;
 
@@ -124,6 +142,11 @@ function firstThing(words) {
  */
 export function isIts(text, [start, end], kind) {
   const degree = text.slice(start, end), bad = HOW_BAD[kind];
+  if (HOW_MUCH.test(degree) && COMPARES.test(text.slice(end))) return false;
+  if (DOING[kind]) {
+    const verb = VERB_AFTER.exec(text.slice(start));
+    if (verb && !isIt(verb[1], kind) && !goesOnWithIt(text.slice(start), kind)) return false;
+  }
   // "She can do hardly any shopping" is about her, "there are hardly any stairs" isn't.
   if (CHANGED[degree]?.test(text.slice(end)) && !CAN_DO.test(text.slice(0, start))) return false;
   if (bad?.trouble.test(degree) || /\bsleep/.test(degree)) return true;
@@ -132,7 +155,9 @@ export function isIts(text, [start, end], kind) {
   // "She works a lot" is no trouble, and neither is "a lot of help" or a tablet every night.
   if (bad && (kind === "night" || HOW_MUCH.test(degree))) {
     const rest = [...before, ...after];
-    const isTrouble = bad.trouble.test(rest.join(" ")) || (kind === "work" && !/little|bit|slight/.test(degree) && HARDLY.test(before.join(" ")));
+    // "She wakes every night to go to the toilet" isn't about pain.
+    const isElse = kind === "night" && !NIGHT_PAIN.test(text) && !rest.every((word) => isPlain(word, kind));
+    const isTrouble = (bad.trouble.test(rest.join(" ")) && !isElse) || (kind === "work" && !/little|bit|slight/.test(degree) && HARDLY.test(before.join(" ")));
     if (!isTrouble && !rest.every((word) => LINKS.has(word) || (kind === "night" && bad.its.test(word)))) return false;
     if (kind === "night") return true;
   }

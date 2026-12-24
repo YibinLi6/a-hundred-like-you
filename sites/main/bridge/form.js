@@ -55,7 +55,7 @@ const now = (said) => said?.replace(THEY, "").split(/(?<=[.;!?])\s+/).map((one) 
  * or no: some models write "present" or "none". Others tell there what somebody can't do.
  */
 const TROUBLED = /\b(?:can['’]?t|cannot|can (?:only|hardly|barely)|unable|(?:great|severe) (?:difficulty|trouble)|very (?:hard|difficult|painful(?:ly)?)|hurts)\b/i;
-const YES = /^(?:(?:yes|present|true|positive)\b|(?:mild|moderate|severe)(?=[.,;]|$))/i;
+const YES = /^(?:(?:yes|present|true|positive)\b|(?:very )?(?:slight|mild|minor|some|moderate|significant|considerable|severe|registered)(?=[.,;]|$))/i;
 const NO = /^(?:no|none|absent|false|negative|not (?:any|present))\b(?! (?:info|detail|mention|idea|data))/i;
 function disability(said = "") {
   if (/\bdisab|\bhandicap/i.test(said)) return TROUBLED.test(said) ? undefined : said;

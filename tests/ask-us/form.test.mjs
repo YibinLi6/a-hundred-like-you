@@ -72,6 +72,8 @@ const FORMS = [
   // Some models say it in another word than yes or no.
   ["New knee. Question: how many can kneel? Now: can't kneel. Person: a woman. Disability: present.", "knee-kneel", { now: "0", sex: "woman", disability: "yes" }],
   ["New knee. Question: how many can kneel? Now: can't kneel. Person: a woman. Disability: moderate.", "knee-kneel", { now: "0", sex: "woman", disability: "yes" }],
+  ["New knee. Question: how many have little or no knee pain? Now: severe pain. Person: a woman. Disability: slight.", "knee-pain", { now: "0", sex: "woman", disability: "yes" }],
+  ["New knee. Question: how many have little or no knee pain? Now: severe pain. Person: a woman. Disability: some trouble with stairs.", "knee-pain", { now: "0", sex: "woman" }],
   ["New knee. Question: how many can kneel? Now: can't kneel. Person: a woman. Disability: absent.", "knee-kneel", { now: "0", sex: "woman", disability: "no" }],
   ["New knee. Question: how many can kneel? Now: can't kneel. Person: a woman. Disability: moderate pain when walking.", "knee-kneel", { now: "0", sex: "woman" }],
   // After a question about cars "in and out" is about the car, unless it says of what else.
