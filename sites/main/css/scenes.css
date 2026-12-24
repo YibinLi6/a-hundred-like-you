@@ -133,6 +133,25 @@
   .band h2 { font-size: clamp(1.0625rem, (100vw - 2 * var(--side)) / var(--widest), 1.75rem); }
   .switch.huge button { padding: 2rem .25rem 2rem 1rem; font-size: 2rem; }
 }
+/* On a phone the first two goals are in sight above the guide's bar, at least in the visitor's own words, whatever stands
+   above them. The line about the translation takes the place of the sentence below the title. */
+@media (max-width: 40rem) { #turned:not([hidden]) ~ main #heard .head .t-lead { display: none; } }
+/* On a low one every goal is a row: the words over the whole width, then what was asked, with "Not this" beside it. */
+@media (max-width: 40rem) and (max-height: 45rem) {
+  #heard .head { padding: .25rem var(--side) .75rem; }
+  #heard .head .t-lead { display: none; }
+  #heard .said { display: contents; }
+  #heard :is(.band > img, .keep > :first-child) { display: none; }
+  #heard .band:has(.said) { grid-template: "words words" auto "asked drop" auto / minmax(0, 1fr) auto; gap: 0 1rem; padding-block: .75rem .875rem; }
+  #heard .band h2 { --most: 1.5rem; grid-area: words; font-size: clamp(1.0625rem, (100vw - 2 * var(--side)) / var(--widest), var(--most)); }
+  #heard .said > p { grid-area: asked; align-self: start; font-size: 1.25rem; line-height: 1.3; }
+  #heard :is(.said .brought, .closest) { grid-area: auto; grid-column: 1 / -1; }
+  #heard .keep { grid-area: drop; align-self: end; margin-block: -.9rem -.875rem; padding: 0; }
+  #heard .keep .btn { min-width: var(--touch); padding: 1rem 0; box-shadow: none; background: none; font: 400 1.25rem/1.3 var(--text); letter-spacing: 0; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .22em; }
+}
+@media (min-width: 19.01rem) and (max-width: 40rem) and (max-height: 45rem) { #heard .t-title { font-size: min(1.75rem, 7.8vw); } }
+@media (max-width: 22rem) and (max-height: 45rem) { #heard .band h2 { --most: 1.375rem; } }
+@media (max-width: 19rem) and (max-height: 45rem) { #heard .band:has(.said) { grid-template: "words" auto "asked" auto "drop" auto / minmax(0, 1fr); } }
 /* A low window that is not wide keeps the scale, in smaller letters. */
 @media (max-width: 62rem) {
   .ballot button { padding: .8rem .7rem .9rem; font-size: 1.375rem; }
