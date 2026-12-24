@@ -3,9 +3,22 @@
 // A sentence from translate.js can stand wherever a text can. The page remembers where it shows one, so
 // that turn() can write it there in another language, while everything around it stays as it is.
 
-import { Sentence } from "./translate.js";
+import { beside, Sentence } from "./translate.js";
 
-const useful = (children) => children.flat(Infinity).filter((child) => child !== null && child !== undefined && child !== false && child !== "");
+const isText = (child) => typeof child === "string" || child instanceof Sentence;
+
+/**
+ * What there is to show. Texts right beside each other become one, because a space of its own can get lost:
+ * if something hidden comes after it, Chrome tells a screen reader "And the pain?88 of 100".
+ */
+function useful(children) {
+  const all = [];
+  for (const child of children.flat(Infinity)) {
+    if (child === null || child === undefined || child === false || child === "") continue;
+    all.push(isText(child) && isText(all.at(-1)) ? beside(all.pop(), child) : child);
+  }
+  return all;
+}
 
 /**
  * Makes an element: el("p", { class: "note" }, "Some ", el("b", {}, "words")).

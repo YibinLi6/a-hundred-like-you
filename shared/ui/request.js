@@ -41,26 +41,26 @@ export function mountRequest({ agents, words = {}, other = {} }) {
   // The answer goes out when the browser reports the panel closed. An agent that had it sooner could
   // put its next question first, and the late report would then answer that one, unseen.
   const sheet = panel({ name: "request", title: say.title, half: true, close: "", onClose: () => answer(decision) });
+  sheet.element.setAttribute("aria-describedby", "request-why request-words request-to"); // so a screen reader says what goes to whom
   const decide = (chosen) => {
     decision = chosen;
     sheet.close();
   };
   const button = (label, chosen, look = "btn line") => el("button", { class: look, type: "button", onClick: () => decide(chosen) }, label);
-  const party = ([name, whose, address], more) => el("p", {}, el("b", { class: "t-label" }, name), el("br"), whose, address && [el("br"), el("span", { class: "address" }, address)], more && [el("br"), more]);
+  const party = ([name, whose, address], { id = null, more = null } = {}) => el("p", {},
+    el("span", { id }, el("b", { class: "t-label" }, name), el("br"), whose, address && [el("br"), el("span", { class: "address" }, address)]), more && [el("br"), more]);
 
   function draw({ kind, site, request, title, why }) {
     const partner = kind === "partner";
-    const words = el("blockquote", { class: request.length > LONG ? "t-head" : "t-say", dir: "auto" }, request);
+    const words = el("blockquote", { class: request.length > LONG ? "t-head" : "t-say", id: "request-words", dir: "auto" }, request);
     fill(sheet.title, partner ? title ?? say.title : say.action);
-    if (why) sheet.element.setAttribute("aria-describedby", "request-why");
-    else sheet.element.removeAttribute("aria-describedby");
     fill(sheet.body,
       why && el("p", { class: "t-lead", id: "request-why" }, why),
       partner
         ? el("div", { class: "handover" },
           el("div", { class: "from" }, giver(), party(say.from)),
           el("div", { class: "slip" }, words, el("p", { class: "t-lead" }, say.only)),
-          el("div", { class: "to" }, taker(), party(say.to(site), site.guessed && button(say.another, "another", "words"))))
+          el("div", { class: "to" }, taker(), party(say.to(site), { id: "request-to", more: site.guessed && button(say.another, "another", "words") })))
         : words,
       el("div", { class: "row" }, partner
         ? [button(say.send, "allow", "btn"), button(say.decline, "decline"), button(say.always, "always")]

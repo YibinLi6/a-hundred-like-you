@@ -65,6 +65,19 @@ const FORMS = [
   ["New knee. Question: can wash herself. Now: with great difficulty. Person: a woman. Disability: registered disabled.", "knee-wash", { now: "1", sex: "woman", disability: "yes" }],
   ["New knee. Question: can still kneel. Now: yes. Person: a woman. Disability: no.", "knee-kneel", { sex: "woman", disability: "no" }],
   ["New knee. Question: how many can kneel? Now: can't climb the stairs. Person: a man. Disability: not said.", "knee-kneel", { sex: "man" }],
+  // Pain at night is no pain in general, and "afterwards" has no ward in it.
+  ["New knee. Question: how many hardly ever have knee pain in bed at night afterwards? Now: knee hurts in bed some nights. Person: a man. Disability: no.", "knee-night", { now: "2", sex: "man", disability: "no" }],
+  ["New hip. Question: how many rarely have pain in bed at night after that? Now: most nights. Person: a man. Disability: no.", "hip-night", { now: "1", sex: "man", disability: "no" }],
+  ["New knee. Question: how many hardly ever have knee pain afterwards? Now: severe pain. Person: a man. Disability: no.", "knee-pain", { now: "0", sex: "man", disability: "no" }],
+  // Some models say it in another word than yes or no.
+  ["New knee. Question: how many can kneel? Now: can't kneel. Person: a woman. Disability: present.", "knee-kneel", { now: "0", sex: "woman", disability: "yes" }],
+  ["New knee. Question: how many can kneel? Now: can't kneel. Person: a woman. Disability: moderate.", "knee-kneel", { now: "0", sex: "woman", disability: "yes" }],
+  ["New knee. Question: how many can kneel? Now: can't kneel. Person: a woman. Disability: absent.", "knee-kneel", { now: "0", sex: "woman", disability: "no" }],
+  ["New knee. Question: how many can kneel? Now: can't kneel. Person: a woman. Disability: moderate pain when walking.", "knee-kneel", { now: "0", sex: "woman" }],
+  // After a question about cars "in and out" is about the car, unless it says of what else.
+  ["New knee. Question: how many can get in and out of a car or use the bus without much trouble? Now: can only get in and out with great difficulty. Person: a man. Disability: no.", "knee-transport", { now: "1", sex: "man", disability: "no" }],
+  ["New hip. Question: how many can use the bus easily? Now: can't get on or off without help. Person: a man. Disability: no.", "hip-transport", { now: "0", sex: "man", disability: "no" }],
+  ["New hip. Question: how many can use the bus easily? Now: can hardly get in and out of the bath. Person: a man. Disability: no.", "hip-transport", { sex: "man", disability: "no" }],
 ];
 for (const [form, id, wanted] of FORMS) {
   test(`form: ${form.replaceAll("\n", " ")}`, () => {

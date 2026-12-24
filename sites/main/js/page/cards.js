@@ -73,7 +73,11 @@ function shelf(page, { desk, element, list, situations = () => [], empty, unreac
       show(question);
     } catch {
       if (goal !== question.id) return;
-      fill(list, el("p", { class: "t-lead" }, unreachable), el("button", { class: "btn line", type: "button", onClick: () => load(question) }, t`Try again`));
+      const retry = () => {
+        element.querySelector("h2").focus({ preventScroll: true }); // the button is about to go
+        load(question);
+      };
+      fill(list, el("p", { class: "t-lead" }, unreachable), el("button", { class: "btn line", type: "button", onClick: retry }, t`Try again`));
     }
   }
 

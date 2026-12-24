@@ -365,13 +365,19 @@ export function looks(world) {
     await answered(page);
     const grounds = new Set(await behind("#levels img"));
     assert.ok(grounds.size === 1 && !grounds.has("rgb(0, 0, 0)") && !grounds.has("rgba(0, 0, 0, 0)"), [...grounds].join());
-    // What is chosen wears the colours that the theme has for it.
-    const [chosen, theme] = await page.locator('#answer .switch [aria-pressed="true"]').evaluate((button) => {
-      const look = ({ backgroundColor, color }) => `${color} on ${backgroundColor}`, probe = document.body.appendChild(document.createElement("i"));
+    // What is chosen wears the colours that the theme has for it. A picture has a tick instead.
+    const chosen = () => page.evaluate(() => {
+      const look = (one) => { const { backgroundColor, color } = getComputedStyle(one); return `${color} on ${backgroundColor}`; };
+      const probe = document.body.appendChild(document.createElement("i"));
       probe.style.cssText = "forced-color-adjust: none; color: HighlightText; background: Highlight";
-      return [look(getComputedStyle(button)), look(getComputedStyle(probe))];
+      return [...document.querySelectorAll('[aria-pressed="true"]:not(.tile)')].filter((one) => one.checkVisibility()).map((one) => `${one.textContent}: ${look(one) === look(probe)}`);
     });
-    assert.equal(chosen, theme);
+    await page.locator("#answer .whom [role=button]").first().click();
+    const three = await chosen();
+    assert.ok(three.length === 3 && three.every((one) => one.endsWith(": true")), three.join("\n")); // the switch, the wider groups, and the answer that led here
+    await page.keyboard.press("Escape");
+    await goTo(page, { scene: "heard" });
+    assert.deepEqual(await chosen(), ["Keep: true", "Keep: true"]);
     await page.locator("#ai").click();
     const open = await page.locator("#guide-box, .setup .field :is(input, select)").evaluateAll((all) => all.filter((one) => parseFloat(getComputedStyle(one).borderTopWidth) < 2).map((one) => one.id || one.name));
     assert.deepEqual(open, []);

@@ -1,6 +1,7 @@
 // The largest thing on the screen: a number out of a hundred, what it says, and what became of the others.
 
 import { el, fill } from "../../ui/dom.js";
+import { tell } from "../../ui/ears.js";
 import { t } from "../../ui/translate.js";
 import { widthOf } from "./widest.js";
 
@@ -25,32 +26,53 @@ export function headline(id) {
   /** A sentence about some of the hundred, with its numbers standing out. */
   const line = (sentence) => el("span", {}, sentence.with(({ text }) => el("b", {}, text)));
 
+  /**
+   * `share` is how many of a hundred, or null while nobody is counted. `of` goes on right beside it, `what`
+   * below that. `more` are sentences about the others, with `aside` behind the last of them, and `loss` is for
+   * somebody who can do it already.
+   */
+  function write({ share, of, what = "", more = [], aside = "", loss = "" }) {
+    const [than, digits] = share === null ? ["", 0] : inFigures(share), beside = String(of);
+    fill(small, than);
+    fill(figure, String(digits));
+    figure.removeAttribute("aria-hidden");
+    // The first digit starts exactly on the page's left line, whatever its shape.
+    pen.font = "700 100px Jost";
+    figure.style.marginInlineStart = `${pen.measureText(digits).actualBoundingBoxLeft / 100}em`;
+    // "of 100 people like you" has one line, and so has "of 100 people like your grandmother". The style needs its width for that.
+    of100.style.setProperty("--wide", widthOf(beside, CLOSE));
+    fill(of100, of);
+    fill(rest, what);
+    fill(others, more.map(line));
+    if (aside) others.lastChild.append(" ", el("span", { class: "aside" }, aside));
+    fill(still, loss);
+    // The next step stands below the number, and one line about the pain below the sentence.
+    element.closest(".first")?.style.setProperty("--figure", `${figure.parentElement.offsetWidth}px`);
+    // Beside a wide number some sentences would run over four lines. A little smaller, they don't.
+    element.classList.remove("wordy");
+    element.classList.toggle("wordy", rest.offsetHeight > 3.5 * parseFloat(getComputedStyle(rest).lineHeight));
+  }
+
+  let told = ""; // the last result that a screen reader got as a sentence
+  let isRead = false; // whether the heading has had the focus since then, because that reads it out
+  element.addEventListener("focus", () => { isRead = true; });
+
   return {
     element,
-    /**
-     * `share` is how many of a hundred, or null while nobody is counted. `of` goes on right beside it, `what`
-     * below that. `more` are sentences about the others, with `aside` behind the last of them, and `loss` is for
-     * somebody who can do it already.
-     */
-    write({ share, of, what = "", more = [], aside = "", loss = "" }) {
-      const [than, digits] = share === null ? ["", 0] : inFigures(share), beside = String(of);
-      fill(small, than);
-      fill(figure, String(digits));
-      // The first digit starts exactly on the page's left line, whatever its shape.
-      pen.font = "700 100px Jost";
-      figure.style.marginInlineStart = `${pen.measureText(digits).actualBoundingBoxLeft / 100}em`;
-      // "of 100 people like you" has one line, and so has "of 100 people like your grandmother". The style needs its width for that.
-      of100.style.setProperty("--wide", widthOf(beside, CLOSE));
-      fill(of100, of);
-      fill(rest, what);
-      fill(others, more.map(line));
-      if (aside) others.lastChild.append(" ", el("span", { class: "aside" }, aside));
-      fill(still, loss);
-      // The next step stands below the number, and one line about the pain below the sentence.
-      element.closest(".first")?.style.setProperty("--figure", `${figure.parentElement.offsetWidth}px`);
-      // Beside a wide number some sentences would run over four lines. A little smaller, they don't.
-      element.classList.remove("wordy");
-      element.classList.toggle("wordy", rest.offsetHeight > 3.5 * parseFloat(getComputedStyle(rest).lineHeight));
+    write,
+    /** What stands there while so many desks are added up. The 0 is only for the eyes. */
+    wait(desks) {
+      write({ share: null, of: t`Adding up ${desks} hospital desks` });
+      figure.setAttribute("aria-hidden", "true");
+      told = "";
+    },
+    /** Tells a screen reader the result as a sentence: once, and not if it reads the heading, which says the same. */
+    tell(sentence) {
+      const words = String(sentence);
+      if (words === told) return;
+      told = words;
+      isRead = false;
+      tell(sentence, () => words === told && !isRead && element.checkVisibility());
     },
   };
 }

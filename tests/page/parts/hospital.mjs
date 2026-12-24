@@ -142,7 +142,7 @@ export function hospitalPart(world) {
     const names = page.getByRole("group", { name: "Hospitals" }).getByRole("button");
     await names.nth(1).waitFor();
     assert.equal(await page.locator("#hospital input").inputValue(), "Derby");
-    assert.equal(await textOf(page, "#hospital [role=status]"), "You wrote Derby. Is it one of these?");
+    assert.equal(await textOf(page, "#hospital .search .t-lead"), "You wrote Derby. Is it one of these?");
     assert.notEqual(await page.evaluate(() => document.activeElement.id), "hospital-name", "they are reading something else");
     await names.filter({ hasText: "University Hospitals of Derby" }).click();
     assert.equal(await chosen(page), "University Hospitals of Derby and Burton NHS Foundation Trust");

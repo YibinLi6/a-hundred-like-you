@@ -19,6 +19,7 @@ const sentences = {
   // --- The first screen ---------------------------------------------------------------------------
 
   "Skip to the text": "Ir al texto",
+  "Skip to the guide": "Ir a la guía",
   "This page is in your language, translated by an AI. No person has checked it yet.": "Página en español, traducida por una IA. Nadie la ha revisado todavía.",
   "Chest pain, trouble breathing or a bad fall: call {1}. Anything else that can't wait: call {2}.": "Dolor en el pecho, falta de aire o una mala caída: llame al {1}. Otra cosa que no pueda esperar: llame al {2}.",
   "Watch an example": "Ver un ejemplo (en inglés)",
@@ -158,6 +159,7 @@ const sentences = {
 
   "About you": "Sobre usted",
   "{1} of {2}": "{1} de {2}",
+  "Question {1} of {2}.": "Pregunta {1} de {2}.",
   "Answer for your {1}.": "Responda por su {1}.",
   "It's for me": "Es para mí",
   "Skip this one": "Saltar esta pregunta",
@@ -457,7 +459,9 @@ const sentences = {
   "Most hospitals have nobody like you.": "La mayoría de los hospitales no tienen a nadie como usted.",
   "Together {1}.": "Todos juntos: {1}.",
   "desks can be used": "páginas disponibles",
+  "{1} desks can be used.": "{1} páginas disponibles.",
   "desks can be reached": "páginas disponibles",
+  "{1} desks can be reached.": "{1} páginas disponibles.",
   "Ask them again": "Volver a preguntar",
   "{1} So there is nothing to count at the moment.": "{1} Así que por ahora no hay nada que contar.",
   "{1} has answered.": "{1} ha respondido.",
@@ -659,6 +663,7 @@ const sentences = {
   "How good?": "¿Qué tal fue?",
   "How easily?": "¿Con qué facilidad?",
   "How many?": "¿Cuántas personas?",
+  "Of 100 people": "De cada 100 personas",
   "That counts everyone who answered {1}.": "Se cuenta a todas las personas que respondieron {1}.",
   "{1} than before the operation.": "{1} que antes de la operación.",
   "For {1} of 100 it was the same as before the operation.": "Para {1} de cada 100 fue igual que antes de la operación.",
@@ -735,6 +740,8 @@ const sentences = {
   "Is it this one?": "¿Es este?",
   "Is it one of these?": "¿Es uno de estos?",
   "Did you mean one of these?": "¿Quería decir uno de estos?",
+  "1 hospital fits.": "Hay 1 hospital que encaja.",
+  "{1} hospitals fit.": "Hay {1} hospitales que encajan.",
   "{1} hospitals fit. Type a little more, or choose one of these.": "Hay {1} hospitales que encajan. Escriba un poco más o elija uno de estos.",
   "No hospital here has that name. Try the town, or part of the name.": "Aquí no hay ningún hospital con ese nombre. Pruebe con la ciudad o con parte del nombre.",
   "The list of hospitals can't be loaded right now. Check your connection and type again.": "Ahora mismo no se puede cargar la lista de hospitales. Compruebe su conexión y vuelva a escribir.",
@@ -953,6 +960,7 @@ const sentences = {
   "{1} more you could ask": { one: "{1} pregunta más que podría hacer", other: "{1} preguntas más que podría hacer" },
   "Put it on": "Ponerla en la hoja",
   "This may need a second page. Leave something out to get it back on one.": "Puede que haga falta una segunda página. Quite algo para que vuelva a caber en una.",
+  "The numbers are here now.": "Ya están aquí las cifras.",
   "One moment. The desks are still counting.": "Un momento. Las páginas de los hospitales todavía están contando.",
   "Some numbers are missing, because the desks can't be reached right now.": "Faltan algunas cifras, porque ahora mismo no se puede conectar con las páginas de los hospitales.",
 
@@ -1022,6 +1030,7 @@ const sentences = {
   "One moment.": "Un momento.",
   "One moment. The guide is still loading": "Un momento. La guía todavía se está cargando",
   "The guide is reading what you wrote": "La guía está leyendo lo que usted ha escrito",
+  "The guide is reading what you wrote: “{1}”": "La guía está leyendo lo que usted ha escrito: «{1}»",
   "The goal finder is looking for what you want to do again": "El buscador de objetivos busca lo que usted quiere volver a hacer",
   "The sheet writer is writing your questions": "El redactor de la hoja está escribiendo sus preguntas",
   "Asking the desks how it went for others": "Preguntando a las páginas de los hospitales cómo les fue a otras personas",
@@ -1060,6 +1069,7 @@ const sentences = {
   // --- Before something goes to another website ---------------------------------------------------
 
   "Shall I ask {1}?": "¿Pregunto a {1}?",
+  "The buttons for this are at the end of the page.": "Los botones para esto están al final de la página.",
   "What exactly?": "¿Qué exactamente?",
   "Ask": "Preguntar",
   "Ask both": "Preguntar a las dos",

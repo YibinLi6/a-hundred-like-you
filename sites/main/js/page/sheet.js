@@ -3,6 +3,7 @@
 // some wait below it. The visitor can put any of them on the page and leave any out.
 
 import { el, fill } from "../../ui/dom.js";
+import { tell } from "../../ui/ears.js";
 import { inEnglish, spokenNow, t } from "../../ui/translate.js";
 import { startingAgain } from "./again.js";
 import { facts } from "./facts.js";
@@ -22,6 +23,10 @@ const PAGES = { "--room-a4": ["188mm", "274.6mm"], "--room-letter": ["193.9mm", 
 /** Closing the page clears it, but a browser can bring back what it had open. So this promises no more than is true. */
 const STAYS = t`It is only on this screen. Nobody else has it, and this page sends it nowhere. If others use this phone or computer, tap “Start again” when you are done.`;
 
+const TOO_LONG = t`This may need a second page. Leave something out to get it back on one.`;
+const WAIT = t`One moment. The desks are still counting.`;
+const MISSING = t`Some numbers are missing, because the desks can't be reached right now.`;
+
 export function sheet(page) {
   const { visit, stage } = page;
   const note = page.example?.note;
@@ -32,9 +37,9 @@ export function sheet(page) {
   // Papers as large as a printed page, which nobody sees, to find out what fits.
   const frame = el("div", { class: "trial", "aria-hidden": "true", inert: true });
   const stand = el("div", { class: "stand", dataset: { stand: "" } });
-  const waiting = el("p", { role: "status" });
-  const long = el("p", { role: "status" });
-  const taken = el("p", { role: "status" });
+  const waiting = el("p");
+  const long = el("p");
+  const taken = el("p");
   const again = el("div", { class: "again", id: "sheet-again" });
   const calm = startingAgain(again, page, () => el("p", {}, STAYS));
   let lines = []; // every question there is
@@ -47,16 +52,14 @@ export function sheet(page) {
     const says = saySheet(visit, { lines: some, known, pain, note, whose: page.whose });
     return isAbroad() ? [says, forSurgeon(says)] : [says];
   };
-  fill(section,
-    el("div", { class: "table" }, paper,
-      el("div", { class: "side" },
-        el("p", { class: "t-title" }, t`Take this with you.`), both,
-        el("div", { class: "do" },
-          waysToTake({ sheets: () => sheets(on), tell: (text) => fill(taken, text) }),
-          el("button", { class: "btn line", type: "button", onClick: () => page.places.go({ scene: "heard" }) }, t`Change something`)),
-        taken, waiting, long, again),
-      copy),
-    frame, stand);
+  const side = el("div", { class: "side" },
+    el("p", { class: "t-title" }, t`Take this with you.`), both,
+    el("div", { class: "do" },
+      waysToTake({ sheets: () => sheets(on), tell: (text) => { fill(taken, text); tell(text); } }),
+      el("button", { class: "btn line", type: "button", onClick: () => page.places.go({ scene: "heard" }) }, t`Change something`)),
+    taken, waiting, long, again);
+  fill(section, el("div", { class: "table" }, paper, side, copy), frame, stand);
+  new ResizeObserver(() => side.style.setProperty("--high", `${side.offsetHeight}px`)).observe(side);
 
   /**
    * Finds out what fits on one page. Before the type gets small, the third question of a goal goes,
@@ -122,7 +125,6 @@ export function sheet(page) {
     const more = lines.filter((one) => !on.includes(one));
     const change = (one, words, act) => el("button", { class: "words", type: "button", "aria-label": t`${words}: ${one.ask}`, onClick: () => { act(one); focus(one.id); } }, words);
     const open = paper.querySelector("details")?.open ?? false;
-    const reading = paper.querySelector("h1") === document.activeElement;
     const [says, english] = sheets(on);
     paper.lang = english ? spokenNow().code : "en-GB";
     drawPaper(paper, says, {
@@ -132,20 +134,28 @@ export function sheet(page) {
         el("summary", { class: "words" }, t`${more.length} more you could ask`),
         el("ul", {}, more.map((one) => el("li", { dataset: { id: one.id } }, el("p", {}, t`${one.topic}: ${one.ask}`), change(one, t`Put it on`, putOn))))),
     });
-    if (reading) paper.querySelector("h1").focus({ preventScroll: true });
     fill(both, english && t`The same page in English comes with it, for the surgeon.`);
     copy.hidden = both.hidden = !english;
     fill(copy, english && [el("h2", { class: "t-say" }, t`The same in English, for the surgeon`), el("article", { class: "paper", lang: "en-GB" })]);
     if (english) drawPaper(copy.lastChild, english);
-    fill(long, !fits && t`This may need a second page. Leave something out to get it back on one.`);
+    fill(long, !fits && TOO_LONG);
+  }
+
+  /** Something new has come in. Whoever is at a button in the paper stays at it. */
+  function redraw() {
+    const at = paper.contains(document.activeElement) ? document.activeElement : null;
+    draw();
+    if (at && !at.isConnected) focus(at.closest("[data-id]")?.dataset.id);
   }
 
   // From here on the visitor chooses. Nothing else comes or goes by itself.
   function byHand(act) {
+    const wasLong = long.textContent !== "";
     busy = true;
     act();
     busy = false;
     draw();
+    if (long.textContent && !wasLong) tell(TOO_LONG);
   }
   const putOn = ({ ids }) => byHand(() => [...on.flatMap((one) => one.ids), ...ids].forEach((id) => visit.addToSheet(id)));
   const leaveOut = ({ ids }) => byHand(() => {
@@ -154,24 +164,28 @@ export function sheet(page) {
     for (let extra = ids; extra.length; extra = visit.sheet.questions.map(({ id }) => id).filter((id) => !stay.includes(id))) extra.forEach((id) => visit.takeOffSheet(id));
   });
 
-  /** The button that was tapped has moved with its question. */
+  /** The button that was tapped has moved with its question. Without one it is the line that opens the others. */
   function focus(id) {
-    const button = paper.querySelector(`[data-id="${CSS.escape(id)}"] button`);
-    (button.closest("details:not([open])")?.firstElementChild ?? button).focus();
+    const button = id && paper.querySelector(`[data-id="${CSS.escape(id)}"] button`);
+    (button?.closest("details:not([open])")?.firstElementChild ?? button ?? paper.querySelector("summary") ?? paper.querySelector("h1")).focus();
   }
 
   /** Somebody can come here without having seen every answer, or after loading the page again. */
   async function count() {
     const open = page.goals.filter((goal) => !visit.shown(goal.question));
     if (open.length === 0) return;
-    fill(waiting, t`One moment. The desks are still counting.`);
+    let isLate = false; // whether anybody has to wait for it
+    fill(waiting, WAIT);
+    tell(WAIT, () => (isLate = !section.hidden && waiting.textContent !== ""));
     const onRegion = (region) => page.heardFrom(region);
     await Promise.all(open.map(async ({ question }) => {
       const answer = await visit.answer(question, { onRegion });
       // For a goal without answers about the visitor, what is known has to do.
       if (answer.missing) await visit.answer(question, { onRegion, group: "everyone" });
     }).map((one) => one.catch(() => null)));
-    fill(waiting, !page.goals.every((goal) => visit.shown(goal.question)?.answer.everyone.people) && t`Some numbers are missing, because the desks can't be reached right now.`);
+    const isWhole = page.goals.every((goal) => visit.shown(goal.question)?.answer.everyone.people);
+    fill(waiting, !isWhole && MISSING);
+    if (isLate || !isWhole) tell(isWhole ? t`The numbers are here now.` : MISSING, () => !section.hidden);
   }
 
   /** What is the same for everyone. Whoever has pain as a goal has their own figure for it. */
@@ -186,7 +200,7 @@ export function sheet(page) {
   /** The two partner desks have questions worth asking, also about goals whose answer nobody has looked at yet. */
   const gather = () => page.partners().then(() => visit.gather()).catch(() => {}); // the sheet is whole without them
 
-  visit.on("change", ({ what }) => { if (what === "sheet" && !busy && !section.hidden) draw(); });
+  visit.on("change", ({ what }) => { if (what === "sheet" && !busy && !section.hidden) redraw(); });
   return {
     section,
     get title() {

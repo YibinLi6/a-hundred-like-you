@@ -124,7 +124,8 @@ const NOW = {
 /** Words for each activity, in the forms that people use about today: "she kneels". */
 const ABOUT = {
   kneel: /\bkneel\w*|\bknelt\b/, shop: /\bshop\w*|\bgrocer\w*/, stairs: /\bstairs?\b|\bsteps\b|\bclimb\w*|\b(?:up|down)stairs\b/,
-  socks: /\bsocks?\b|\bstockings?\b|\btights\b/, wash: /\bwash\w*|\bbath\w*|\bshower\w*/, transport: /\bcars?\b|\bbus(?:es)?\b|\btrains?\b|\btaxis?\b|\btransport\b/,
+  // "Can only get in and out with difficulty", after a question about cars. Out of bed would be something else.
+  socks: /\bsocks?\b|\bstockings?\b|\btights\b/, wash: /\bwash\w*|\bbath\w*|\bshower\w*/, transport: /\bcars?\b|\bbus(?:es)?\b|\btrains?\b|\btaxis?\b|\btransport\b|\bget(?:s|ting)? (?:in out|on off)\b(?! of\b)/,
   limp: /\blimp\w*/, giveway: /\b(?:gives?|giving|gave) (?:way|out)\b|\bbuckl\w*/, sudden: /\b(?:sudden|sharp|stabbing|shooting)\b/,
   pain: /\bpain\w*|\bhurts?\b|\bach\w+/, night: /\bbed\b|\bnights?\b|\bsleep\w*/, stand: /\bstand\w*|\b(?:get|gets|getting) up\b|\bchairs?\b/,
   work: /\b(?:house)?work\w*|\bchores\b|\bcleaning\b/, walk: /\bwalk\w*|\bhouse\b|\bhousebound\b|\bindoors\b|\bsteps\b/,
@@ -251,8 +252,8 @@ function itemsOf(text) {
     .replace(AS_IF, "as if it might")
     .replace(/\bone or two\b/gi, "a couple of")
     .replace(/\bwith or without\b[^.,;!?]*/gi, "")
-    .replace(/\b(?:every )?now and (?:then|again)\b|\bon and off\b/gi, "sometimes")
-    .replace(/\b(in|up|wash\w*) and (out|down|dry\w*)\b/gi, "$1 $2");
+    .replace(/\b(in|up|wash\w*|(?<=\bget\w* )on) (?:and|or) (out|down|dry\w*|off)\b/gi, "$1 $2")
+    .replace(/\b(?:every )?now and (?:then|again)\b|\bon and off\b/gi, "sometimes");
   const pieces = whole.split(/([.!?;\n]+)|:\s+(?=(?:i|my|he|she|his|her|we|our)\b)/i);
   return pieces.flatMap((sentence, i) => (i % 2 ? [] : partsOf(sentence, (pieces[i + 1] ?? "").includes("?") || HOW_MANY.test(sentence) || WONDERS.test(sentence))));
 }

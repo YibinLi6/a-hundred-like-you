@@ -3,7 +3,9 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
 
-export const browser = await chromium.launch({ channel: "chrome" }).catch(() => null);
+// With this Chrome tells a test what it tells a screen reader (helpers/ears.mjs).
+const FOR_EARS = "--enable-blink-features=ComputedAccessibilityInfo";
+export const browser = await chromium.launch({ channel: "chrome", args: [FOR_EARS] }).catch(() => null);
 
 /**
  * Opens the page in a window of its own.

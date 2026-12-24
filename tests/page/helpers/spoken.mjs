@@ -27,11 +27,9 @@ export function keysOf(sentence) {
   return keys;
 }
 
-/** The sentences in the page's markup. */
-export const inMarkup = () => {
-  const page = parsed(read("sites/main/index.html"));
-  return ["#arrive", "header", "a", "aside"].flatMap((place) => [...sentencesIn(page.find(place))]);
-};
+/** The sentences in the page's markup, wherever they stand in it. Without scripts nobody can choose a language. */
+export const inMarkup = () => parsed(read("sites/main/index.html")).find("body").childNodes
+  .filter(({ localName }) => localName && !["script", "noscript"].includes(localName)).flatMap((part) => [...sentencesIn(part)]);
 
 /** English sentence > where it stands. */
 export async function everySentence() {

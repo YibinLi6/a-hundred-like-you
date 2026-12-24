@@ -28,7 +28,7 @@ export function found(page) {
     const counted = el("div"), compared = el("div");
     ownWords(page, own).then(({ sentence, usual, chance, facts }) => {
       fill(counted, el("h2", { class: "t-say" }, sentence), el("p", { class: "facts" }, facts));
-      fill(compared, usual && el("div", { class: "beside" }, usual), chance && el("p", { class: usual ? "chance" : null }, chance));
+      fill(compared, usual && el("div", { class: "beside", "aria-hidden": "true" }, usual), chance && el("p", { class: usual ? "chance" : null }, chance));
     });
     return el("article", { class: "card rule own-figure" }, counted, compared);
   }
