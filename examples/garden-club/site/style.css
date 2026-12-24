@@ -1,0 +1,11 @@
+body { max-width: 46rem; margin: 2rem auto 4rem; padding: 0 1rem; font: 1.15rem/1.55 system-ui, sans-serif; color: #23301f; background: #fbfaf3; }
+h1, h2, a { color: #2f6b34; }
+table { width: 100%; margin: 1.5rem 0; border-collapse: collapse; }
+th, td { padding: .5rem; border-bottom: 1px solid #cfd6c4; text-align: left; }
+/* The runtime takes its colours from these. The last rules keep its chat readable. */
+#agent-app { --ns-fg: #23301f; --ns-primary: #2f6b34; --ns-accent: #2f6b34; --ns-border: #cfd6c4; --ns-bg: #fff; --ns-panelbg: #fff; --ns-msgbg: #eef3e8; --ns-muted: #55604f; }
+#agent-app.ns-composed-app [data-ns-slot="chat"] { height: 40rem; }
+#agent-app .ns-chat { background: #fff; }
+#agent-app .ns-msg { font-size: 1.05rem; overflow-wrap: break-word; }
+#agent-app .ns-consent { background: #fffbeb; }
+#agent-app .ns-consent-actions { flex-wrap: wrap; }

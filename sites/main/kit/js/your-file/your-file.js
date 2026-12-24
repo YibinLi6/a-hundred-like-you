@@ -82,15 +82,18 @@ export function startYourFile(part, { lock, messy }) {
 
   async function count() {
     const mine = (turn += 1), { value } = choices;
+    let counted;
     try {
       catalogue = value && catalogueFrom(value);
+      counted = catalogue && await desk.count(catalogue, file.table);
     } catch (error) {
       if (!(error instanceof PlainError)) throw error;
-      return pause(error.message);
+      if (mine === turn) pause(error.message);
+      return;
     }
-    if (!catalogue) return pause("Choose what to count, and your table appears here.");
-    const { hidden, everyone } = await desk.count(catalogue, file.table);
     if (mine !== turn) return;
+    if (!counted) return pause("Choose what to count, and your table appears here.");
+    const { hidden, everyone } = counted;
     find("leaves").textContent = `One table with ${number(hidden.length)} squares, each a count under a random number. Two more clinics, and it turns into an answer.`;
     desks.show(hidden);
     showOwn(everyone);
