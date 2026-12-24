@@ -162,10 +162,9 @@ export class Hospital {
     const { kind, liar, believed, madeUp } = this.#now, isTruth = kind === "truth", isDecided = stage === "decided", isCaught = isDecided && this.#now.sentence !== "";
     this.#stage = stage;
     status.textContent = this.#sayStatus();
-    if (isDecided) {
-      relabel(lie, BUTTON[kind]);
-      if (this.#now !== this.#before) aloud.textContent = status.textContent;
-    }
+    if (isDecided) relabel(lie, BUTTON[kind]);
+    // The outcome comes seven seconds after the lie. Nobody should wait for it in silence, and nothing is said twice.
+    if (stage !== "compared" && this.#now !== this.#before && aloud.textContent !== status.textContent) aloud.textContent = status.textContent;
     fill(lied, isTruth ? [] : sayCount(believed, `${number(madeUp)} good results made up`));
     lied.parentElement.className = isTruth ? "idle" : isCaught ? "caught" : "";
     fill(says, isTruth || !isDecided ? [] : sayCount(this.#now.says, `${sayPeople(this.#now.says)} in ${sayRegions(this.#now.says.regions)}`));
