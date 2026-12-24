@@ -21,7 +21,7 @@ The page always says what became of the others. Of a hundred such women, 30 more
 
 ## Try it in three minutes
 
-No key needed. We pay for a daily amount of AI. When that is used up, the page says so, and all but step 3 works by tapping. Without an AI the guide can't ask other websites, though a hospital's desk still does. A key of your own or a model on your computer brings step 3 back.
+No key needed. We pay for a daily amount of AI. When that is used up, the page says so, and the five steps still work. Then code does the agents' part: it matches your words in step 1, and in step 3 it asks our two desks, where code finds the answer. Only other teams' websites can't be asked without an AI. A key of your own or a model on your computer brings the agents back.
 
 1. Open [the site](https://a-hundred.like-you.workers.dev) and tap the first example, "I live alone. I want to kneel in my garden again". An agent finds the questions that people were really asked, and quotes the words it heard.
 2. Keep both goals and tap four answers. A hundred people show how it went. Switch to **Everyone**, or tap what is underlined and become somebody else.

@@ -152,10 +152,16 @@ without a key. Our code counts in that visitor's browser. [`ASK-US.md`](ASK-US.m
 
 We pay for a daily amount of AI, so most visitors need no key. When it is used up, the page says so.
 Then the page works by tapping, and typed English is matched by the words the page knows. The figures
-are the same, because no AI ever counts. Only the guide keeps to itself: it doesn't offer to ask other
-websites. The desks still answer on their own pages, and a hospital's desk still asks the others. Visitors
-can also use a key of their own, which goes straight to the company it belongs to, or a model on their own
-computer.
+are the same, because no AI ever counts.
+
+The guide still offers to ask our evidence desk and our recovery desk, in the same words and only after a
+yes. A question typed for one of them goes there, too. But no agent takes part then: code on our page sends
+the words, and code on the desk's side finds the cards. *Who was asked* says so. The same way is taken when
+an AI fails after the yes, so the visitor gets an answer and not an error. Other teams' websites need an AI,
+so the guide doesn't offer them then.
+
+The desks still answer on their own pages, and a hospital's desk still asks the others. Visitors can also use
+a key of their own, which goes straight to the company it belongs to, or a model on their own computer.
 
 ## Look
 

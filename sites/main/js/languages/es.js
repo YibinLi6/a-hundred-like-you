@@ -115,6 +115,7 @@ export default {
   needsAi: "Sin una IA no puedo responder a eso.",
   askLater: "Vuelva a preguntármelo más tarde, por favor.",
   setOneUp: "Puede configurar una o seguir tocando los botones.",
+  inEnglish: "Esto está en inglés. Sin una IA no puedo traducirlo.",
   byWords: "He buscado palabras clave en lo que ha escrito.",
   keepRest: "Quédese con lo que sea correcto y quite lo demás.",
   nothingNew: "He buscado palabras clave en lo que ha escrito y no he encontrado nada nuevo.",

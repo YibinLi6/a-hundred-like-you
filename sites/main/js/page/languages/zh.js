@@ -1096,6 +1096,9 @@ const sentences = {
   "somebody else's website": "别人的网站",
   "The desk for answers from people operated on at {1}": "我们为{1}做的网页，内容是在那里做过手术的人的回答",
   "It answered:": "它回答说：",
+  "{1}, {2} characters": "{1}，{2}个字符",
+  "No AI took part. This page sent the words, and the website found the answer by itself.": "没有用到AI。本页发出了这些文字，对方的网站自己找到了答案。",
+  "The AI gave no answer we could use. So this page sent the words without it, and the website found the answer by itself.": "AI没有给出我们能用的回答。所以本页没有用AI，直接发出了这些文字，对方的网站自己找到了答案。",
   "Its exact words": "它的原话",
   "Where you see dots, we left something out.": "有省略号的地方，我们省去了一些内容。",
   "{1} call to an AI": "向AI发送了{1}次",
@@ -1207,7 +1210,6 @@ const sentences = {
   "Our free AI gave no answer that time. Please try again, or go on by tapping.": "我们的免费AI这次没有给出回答。请再试一次，或用点选的方式继续。",
   "Our free AI is not working just now. You can go on by tapping, or add your own key.": "我们的免费AI现在不能用。您可以用点选的方式继续，或填写自己的密钥。",
   "The site did not answer.": "那个网站没有回答。",
-  "The site took too long, so nobody waited for it.": "那个网站用的时间太长，所以没有再等。",
   "It took too long, so nobody waited for it.": "用的时间太长，所以没有再等。",
 
   // --- For whom somebody asks: "su madre" ---------------------------------------------------------

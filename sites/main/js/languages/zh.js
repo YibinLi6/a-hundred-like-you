@@ -112,6 +112,7 @@ export default {
   needsAi: "没有AI，我回答不了这个问题。",
   askLater: "请过一会儿再问我。",
   setOneUp: "您可以设置一个，也可以继续点选。",
+  inEnglish: "这段内容是英文。没有AI，我无法翻译。",
   byWords: "我在您写的内容里找了关键词。",
   keepRest: "请保留正确的，去掉其余的。",
   nothingNew: "我在您写的内容里找了关键词，没有找到新的内容。",
