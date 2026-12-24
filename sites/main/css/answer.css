@@ -379,7 +379,7 @@ div.withdrawn > p + p { margin-top: .35rem; }
   #pain .look { grid-template-columns: minmax(0, 1fr) auto; }
 }
 @media (max-width: 48rem), (max-width: 60rem) and (max-aspect-ratio: 5/4) {
-  #pain .look { --people: calc(max(7rem, min(var(--free) - .25rem, max(10rem, (10rem + var(--last, 0px) + .5rem - var(--free)) * 999))) + var(--down, 0px)); grid-template: "result" auto "stand" minmax(var(--people), 1fr) "next" auto "sides" auto / minmax(0, 1fr); min-height: calc(100svh - var(--bar, 0px) - var(--top, var(--head)) + var(--after, 7rem) - .5rem + var(--down, 0px)); }
+  #pain .look { --people: calc(max(7rem, min(var(--free) - .125rem, max(10rem, (10rem + var(--last, 0px) + .5rem - var(--free)) * 999))) + var(--down, 0px)); grid-template: "result" auto "stand" minmax(var(--people), 1fr) "next" auto "sides" auto / minmax(0, 1fr); min-height: calc(100svh - var(--bar, 0px) - var(--top, var(--head)) + var(--after, 7rem) - .5rem + var(--down, 0px)); }
   #pain .look:has(.sides[hidden]) { min-height: calc(100svh - var(--bar, 0px) - var(--head) - 1rem); }
   #pain .sides { padding-top: 1rem; }
 }
