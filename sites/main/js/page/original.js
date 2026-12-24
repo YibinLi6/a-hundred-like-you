@@ -15,6 +15,8 @@ const untranslated = new WeakMap(); // the element of a card that stands there i
 const PARTS = ":is(h1, h2, h3, h4, p, li, summary, button, .stand):not(.by-ai, .by-ai *, details:not([open]) > :not(summary), details:not([open]) > :not(summary) *)";
 /** Here somebody looks who reads: at this share of the window's height. */
 const EYES = 1 / 3;
+/** Whoever has scrolled no farther than this many pixels is still at the top of the page. */
+const TOP = 2;
 /** `other` is what stands there before or after these words. The line has room for both, so nothing moves when they change (answer.css). */
 const line = (words, other = null) => el("p", { class: "by-ai", "data-other": other }, el("span", {}, words));
 
@@ -63,10 +65,12 @@ export function drawCard(card, draw, { hasAi = false } = {}) {
 /**
  * What the cards of a desk say has only come now, and some of them stand on the page in English. In another language they
  * are longer or shorter. So the page moves along, and what somebody is just reading stays where it is in the window.
+ * At the top of the page nothing moves. There a card begins where it began, and its top is what somebody sees first.
  */
 export function drawAgain() {
   const late = [...document.querySelectorAll("article")].filter((card) => untranslated.has(card));
   const partsOf = (whole) => [...whole.querySelectorAll(PARTS)], eyes = EYES * innerHeight;
+  const isAtTop = scrollY <= TOP;
   let read = null, top = 0, least = Infinity; // of two parts beside each other, the one on such a card counts
   for (const part of [...late.flatMap(partsOf), ...partsOf(document.getElementById("main"))]) {
     const box = part.getBoundingClientRect(), far = box.bottom > eyes ? Math.max(0, box.top - eyes) : Infinity;
@@ -75,7 +79,8 @@ export function drawAgain() {
   const card = late.find((one) => one.contains(read)), nth = card && partsOf(card).indexOf(read);
   const now = new Map(late.map((one) => [one, untranslated.get(one)()]));
   if (card) read = partsOf(now.get(card))[nth];
-  if (read) scrollBy({ top: read.getBoundingClientRect().top - top, behavior: "instant" });
+  if (isAtTop) scrollTo({ top: 0, behavior: "instant" }); // the browser itself may have kept another place
+  else if (read) scrollBy({ top: read.getBoundingClientRect().top - top, behavior: "instant" });
 }
 
 /**

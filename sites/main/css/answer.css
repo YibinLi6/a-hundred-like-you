@@ -276,12 +276,13 @@ div.withdrawn > p + p { margin-top: .35rem; }
   .adding .rest { min-height: 3.3em; } /* the sum below it stays where it is, however long the region's name */
 }
 /* In one column "Counted from ..." stands far below the people. So there the first look says who is like the visitor, in small
-   letters behind "like you". All words flow around the number, and people lose no room to them. */
+   letters behind "like you". These stay in the column beside the number. The sentence flows around it, and people lose no room. */
 .who { display: none; }
 @media screen and (max-width: 40rem), screen and (max-width: 48rem) and (min-height: 30.01rem) {
   .result { display: flow-root; }
   .figure { float: inline-start; margin-inline-end: 1rem; }
-  .sentence, .among:not(:empty), .who:not(:empty) { display: block; }
+  .sentence, .among:not(:empty) { display: block; }
+  .who:not(:empty) { display: flow-root; }
   .sentence { container-type: normal; }
   .among:not(:empty) { margin-bottom: .5rem; }
   .sentence .t-say { margin: 0; padding-top: .1rem; }

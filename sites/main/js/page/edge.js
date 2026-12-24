@@ -10,8 +10,8 @@ import { onResize } from "../../ui/dom.js";
 const SPARE = 2;
 /** What moves can bring something else to the edge, such as a line in the column beside it. */
 const TRIES = 4;
-/** These arrange their own first look (answer.css, scenes.css, arrive.css), but not what waits below the switch on a low phone. */
-const BY_THEMSELVES = ".arrive, .listening, .about, #answer .look > :not(.also, .pain), .stand, .ears";
+/** These arrange their own first look (answer.css, scenes.css, arrive.css), but not what waits below the people or below the switch on a low phone. */
+const BY_THEMSELVES = ".arrive, .listening, .about .first > :not(.same, .promise), #answer .look > :not(.also, .pain), .stand, .ears";
 /** Nobody should take the first answers to a question for all there are. So they are in sight together, or not at all. */
 const TOGETHER = ".btn, .degrees";
 /** These move as a whole: what gets printed as it stands, and a list with its title. Where people stand above a question, they get the room instead (answer.css). */

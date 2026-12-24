@@ -140,6 +140,7 @@ export function whosePart(world) {
     await tapThrough(page);
     await page.locator("#guide textarea").fill(then);
     await page.keyboard.press("Enter");
+    await page.locator("dialog.request").getByRole("button", { name: "Send it" }).click(); // that is for our recovery desk
     await caption(page);
     const read = [first, then].flatMap((words) => model.askedAbout(words)).map(({ messages }) => JSON.stringify(messages));
     assert.ok(read.length >= 2);

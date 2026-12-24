@@ -154,6 +154,7 @@ export function looks(world) {
       await settled(page);
       const [[ballot], [bar]] = [await boxes(page, "#about .ballot"), await boxes(page, "#guide")];
       assert.ok(ballot.top > 0 && ballot.bottom < bar.top, `${code}, ${width} by ${height}: the answers end at ${ballot.bottom}, and the bar begins at ${bar.top}`);
+      assert.deepEqual(await cutAtRest(page), [], `${code}, ${width} by ${height}`);
       assert.deepEqual(await faultsOf(page), [], `${code}, ${width} by ${height}`);
     }));
   });

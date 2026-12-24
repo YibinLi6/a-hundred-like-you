@@ -332,7 +332,8 @@ export function languages(world) {
       const page = await inside(t, language, { kept: visitWith([{ quote: forMother.words, question: "hip-socks" }]), place: { scene: "answer", question: "hip-socks" } });
       await answered(page);
       assert.match(await titleOf(page), forMother.figure);
-      await page.locator("#answer .next").getByRole("button", { name: forMother.make, exact: true }).click();
+      // By its text: where a line may end in it, Playwright hears a space, and Chrome says none.
+      await page.locator("#answer .next button", { hasText: forMother.make }).click();
       await page.locator("#sheet .table .paper img.deep").first().waitFor();
       const [sheet, copy] = await page.locator("#sheet .paper").allInnerTexts();
       assert.ok(sheet.includes(forMother.sheet), sheet);
@@ -438,12 +439,12 @@ export function languages(world) {
     }
     const LATE = { ...PHONE, place: { scene: "answer", question: "knee-kneel" } };
 
-    test(`${code}: what somebody reads on a phone stays where it is when the papers turn, and the guide no longer says that they are in English`, async (t) => {
-      // Before anybody has scrolled, then with the last paper on the phone, and further down on it.
-      for (const [nth, beside] of [[0, "h3"], [-1, "h3"], [-1, ":scope > p:not(.by-ai)"]]) {
+    test(`${code}: what somebody reads stays where it is when the papers turn, and the guide no longer says that they are in English`, async (t) => {
+      // On a computer before anybody has scrolled, then with the last paper on a phone, and further down on it.
+      for (const [size, nth, beside] of [[{ width: 1280, height: 720 }, 0, "h3"], [PHONE, -1, "h3"], [PHONE, -1, ":scope > p:not(.by-ai)"]]) {
         let desks;
         const page = await openPage(t, world.sites, {
-          ...LATE, kept: visitWith(["knee-kneel", "knee-night"], { told: [["alone", language.alone]], off: true }),
+          ...size, place: LATE.place, kept: visitWith(["knee-kneel", "knee-night"], { told: [["alone", language.alone]], off: true }),
           before: async (page) => { await remember(page, code); desks = await late(page, code); },
         });
         await turned(page, code);
@@ -454,6 +455,7 @@ export function languages(world) {
         const line = page.locator("#found .leaf").nth(nth).locator(beside).last();
         if (nth) await line.evaluate((one) => scrollBy({ top: one.getBoundingClientRect().top - innerHeight / 3, behavior: "instant" }));
         await turnsInPlace(page, desks, "#found .leaf:not(:has(.signs))", line);
+        if (!nth) assert.equal(await page.evaluate(() => scrollY), 0, "nobody has left the top of the page");
         assert.equal(await page.locator("#guide .caption").isVisible(), false, "the papers say all there is to say");
         assert.deepEqual(await strange(page), []);
       }
