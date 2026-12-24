@@ -67,6 +67,8 @@ def how_it_was_tested():
    test and what would count as a failure. Then we ran it once. [The plan and what came out](unseen-year.md) are in one file.
 4. **Counted from all three.** Only then did the new year go into the page. It now counts {sum(first_operations().values()):,}
    first operations from April 2022 to March 2025.
+5. **To be tested on the next year.** [The plan for 2025/26](NEXT-YEAR.md) is written down already: which figures, which people,
+   what will count as failed, and what we change then.
 
 {table(["A typical goal", "Counted from", "Tested on", "Off by", "Chance alone", "Skill", "Full model"], rows)}
 
