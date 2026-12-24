@@ -15,12 +15,12 @@ const IN_WORDS = ["none", "one", "two", "three", "four", "five", "six", "seven",
 /** Fills the whole part. */
 export async function reading(part) {
   const [catalogue, facts, ...results] = await Promise.all(["catalogue/catalogue.json", "catalogue/facts.json", ...RESULTS.map((name) => `check/results/${name}.json`)].map(load));
-  const [unseen, asking, against, quality, who, age, watch] = results;
+  const [unseen, asking, against, quality, who, age, watch, liar] = results;
   const { questions } = catalogue;
   const find = (name) => part.querySelector(`[data-${name}]`);
 
-  const numbers = numbersOf({ questions, facts, unseen, asking, against, quality, who, age });
-  for (const node of part.querySelectorAll("[data-read]")) node.textContent = numbers[node.dataset.read];
+  const numbers = numbersOf({ questions, facts, unseen, asking, against, quality, who, age, liar });
+  for (const node of document.querySelectorAll("[data-read]")) node.textContent = numbers[node.dataset.read]; // experiment 4 has some, too
 
   new Held(find("held"), { questions, tests: unseen.goals });
   drawAgainst(find("against"), { questions, against });
@@ -40,26 +40,25 @@ export const MODELS = "results/models.json";
  * Which AI models we tried. The whole part is made here, so that nothing of it is on the page
  * before the tests are done.
  *
- * :param part: the empty section it goes into
+ * :param part: the empty element it goes into, folded like the other parts
  * :param models: what stands in MODELS
  */
 export function drawModels(part, { in_plain_words: words, table }) {
   const [first, ...others] = table.heads;
-  fill(part,
+  fill(part, el("summary", {}, el("h2", { id: "models-title" }, "Which AI can be the guide")), el("div", { class: "part" },
     el("div", { class: "tell" },
-      el("h2", { class: "t-say", id: "models-title" }, "Which AI can be the guide"),
       words.map((sentence) => el("p", { class: "t-text" }, sentence)),
       el("p", { class: "from" }, el("a", { href: MODELS }, "The file behind this"))),
     el("table", { class: "agree" },
       el("thead", {}, el("tr", {}, el("th", { scope: "col" }, first), others.map((head) => el("th", { scope: "col" }, head)))),
-      el("tbody", {}, table.rows.map(([name, ...values]) => el("tr", {}, el("th", { scope: "row" }, name), values.map((value) => el("td", {}, String(value))))))));
+      el("tbody", {}, table.rows.map(([name, ...values]) => el("tr", {}, el("th", { scope: "row" }, name), values.map((value) => el("td", {}, String(value)))))))));
   part.hidden = false;
 }
 
 const exampleOf = (facts) => ({ people: facts["example-people"].value, can: facts["example-can"].value });
 
 /** The numbers in the sentences of index.html, by the name each has there. */
-function numbersOf({ questions, facts, unseen, asking, against, quality, who, age }) {
+function numbersOf({ questions, facts, unseen, asking, against, quality, who, age, liar: { rule, one_lying_desk: liar, two_lying_desks: liars } }) {
   const worries = questions.filter(({ kind }) => kind === "worry");
   const { off_by: off, chance_would_leave: chance, skill: oursLater, skill_of_better_full_model: modelLater } = unseen.typical_goal;
   const [worst, { off_by: worstOff, people: tested }] = Object.entries(unseen.goals).reduce((most, next) => (next[1].off_by > most[1].off_by ? next : most));
@@ -134,6 +133,10 @@ function numbersOf({ questions, facts, unseen, asking, against, quality, who, ag
       [`better-${joint}-${whose}`, official[joint][key].much_better_with_repeat_operations.toFixed(1)],
     ]))),
     "official-year": official.year,
+    "liar-room": rule.points_wider,
+    "liar-small": Math.round(liar.by_people_in_the_group["30 to 99"].most),
+    "two-liars-half": Math.round(liars["for 50 of 100 visitors at most"]),
+    "two-liars-most": Math.round(liars.most),
     "guide-ours": facts["knee-better-everyone"].value,
     "years-from": facts["years-from"].text,
     "years-to": facts["years-to"].text,

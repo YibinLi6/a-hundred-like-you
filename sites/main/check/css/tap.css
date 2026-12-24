@@ -1,6 +1,6 @@
 /* Experiment 5: three questions and a figure, and below them, on the dark floor, all that left. */
 
-.tap, .tap + .below { --ground: #125E39; --ink: #FFF6E0; --quiet: #0C4629; --accent: #F9C22E; }
+.tap, .tap + .folds { --ground: #125E39; --ink: #FFF6E0; --quiet: #0C4629; --accent: #F9C22E; }
 .tap { grid-template: "top top" auto "title do" auto "scene scene" auto "note note" 1fr / minmax(max-content, 1fr) minmax(0, 48.5rem); }
 
 .you { grid-area: scene; display: grid; grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr); gap: 1rem 4rem; margin: clamp(.75rem, 4.5svh - .95rem, 1.6rem) var(--side) clamp(1rem, 2.7svh, 1.5rem); }

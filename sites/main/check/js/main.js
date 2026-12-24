@@ -9,6 +9,7 @@ import { Blank } from "./blank.js";
 import { Change } from "./change.js";
 import { ATTACK, GOAL } from "./example.js";
 import { five } from "./five.js";
+import { openForLinks } from "./fold.js";
 import { Hospital } from "./hospital.js";
 import { hostile } from "./hostile.js";
 import { Leaving } from "./leaving.js";
@@ -46,6 +47,7 @@ const start = (place, work, rest = null) => started.push(work().catch((error) =>
 // Here a second tap would take the first one back. In the first experiment everybody may press as fast as they like.
 for (const id of ["blank", "change", "tap"]) countOnce(document.getElementById(id));
 
+openForLinks();
 const letPlaceGo = keepPlace();
 
 // The browser's Back button can bring this page back as it was. If the reader has started again on the main page
@@ -121,7 +123,7 @@ start("#tap [data-status]", async () => {
 
 start("[data-no-results]", async () => {
   await reading(find("[data-reading]")).catch((cause) => {
-    for (const part of document.querySelectorAll("[data-reading] .part:not(.answers, .floor), .answers ul")) part.hidden = true;
+    for (const part of document.querySelectorAll("[data-reading] .folds, .answers ul, #compare")) part.hidden = true;
     throw new PlainError("The results of our tests can't be loaded right now. Load the page again.", { cause });
   });
   // The build says whether our tests of the AI models are there.
