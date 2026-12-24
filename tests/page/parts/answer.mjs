@@ -27,7 +27,7 @@ export function answer(world) {
     const everyonesPain = `And the pain? Of everyone, ${facts["knee-pain-less"].text} had less than before.`;
     assert.equal(await textOf(page, "#answer .pain"), everyonesPain);
     const info = await textOf(page, "#answer .info");
-    assert.ok(info.includes(`Give or take: ${value("example-low")} to ${value("example-high")}. One in four who had the operation is counted. How sure is this? Check it yourself`), info);
+    assert.ok(info.includes(`Give or take: ${value("example-low")} to ${value("example-high")}. One in four who had the operation is counted. How sure is this? Why ${value("example")} and not ${value("knee-kneel-everyone")}? Check it yourself`), info);
     assert.ok(Math.abs(value("counted-share") - 25) < 2, "one in four is no longer true");
 
     const [first] = await boxes(page, "#answer .stand");

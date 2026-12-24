@@ -290,6 +290,7 @@ Text from a model may contain references in square brackets. The page replaces e
 | `[count:knee-kneel]` `[everyone:knee-kneel]` `[people:knee-kneel]` | a number the page counted |
 | `[partly:knee-kneel]` `[rest:knee-kneel]` | what became of the others |
 | `[everyone:knee-kneel:partly]` `[everyone:knee-kneel:rest]` | the same, among everyone |
+| `[everyone:knee-kneel:woman]` `[count:knee-kneel:woman]` | all women, and those who were like the visitor otherwise. The other groups have names like `man`, `disability`, `before-0`, `illnesses-2`, `80-or-over` and `woman:80-or-over` (`sites/main/js/compare/groups.js`) |
 | `[better:knee-kneel]` `[same:knee-kneel]` `[worse:knee-kneel]` | how many do better, the same or worse than before the operation |
 | `[E07]`, `[H03]` | a card of the evidence or recovery desk |
 | `[RRF:knee-kneel]` | one hospital's own figure |
@@ -337,7 +338,7 @@ Runtime: the official one, unmodified, used through `Engine` with our own page a
 
 | Agent | Tools |
 | --- | --- |
-| `guide` | `goal_finder`, `sheet_writer`, `website_look`, `website_show_answer`, evidence desk, recovery desk, and `website_count_people_like` for a site that asks this network. Our page adds `my_hospital_desk` when it loads, because the visitor picks the hospital there, and the websites of other teams with the first message (`sites/main/neighbours.json`) |
+| `guide` | `goal_finder`, `sheet_writer`, `website_look`, `website_show_answer`, `website_compare`, evidence desk, recovery desk, and `website_count_people_like` for a site that asks this network. Our page adds `my_hospital_desk` when it loads, because the visitor picks the hospital there, and the websites of other teams with the first message (`sites/main/neighbours.json`) |
 | `goal_finder` | `website_propose_goals` |
 | `sheet_writer` | `website_write_sheet` |
 
@@ -346,12 +347,24 @@ Runtime: the official one, unmodified, used through `Engine` with our own page a
 | `look` | read | `card`, or nothing | one card: its title, what it says, on whom it was tried and its limits. Without one: the card that fits the visitor's last words, or else what this page is, the scene, joint, question on stage, goals and their state, cards shown, sheet state |
 | `propose_goals` | write | `joint`, `goals: [{quote, question}]`, `unasked: [{quote, closest: []}]`, `also: [{quote, about}]` for what they told of their life, `emergency` | a sentence that says what was heard, and which were refused and why (quote not found, unknown question) |
 | `show_answer` | write | `question`, `group`: `like_me` or `everyone` | a sentence with the reference in it; or that the visitor has to tap something first, that nobody was asked about this, or that no figures can be read |
+| `compare` | write | `by`: whom the visitor wants the figure counted again for, such as `women and men`, `how it was before`, `age`, or `why theirs is different`. `question`, or nothing for the figure on the screen | finished sentences with references in them, which the visitor reads word for word; or that nobody was asked about this; or what they have to tap first |
 | `write_sheet` | write | `language`, `questions: [{ask, ask_en, source}]` | which were refused and why (an unknown source, a number, no question, too long, the second for one source) |
 | `count_people_like` | read, bridge, any site | `request`: the whole question in plain words | `reply`, in finished sentences: the figure, its group and range, what was not known, limits, source and link. Its core also goes past all models, as the private value `a_hundred_like_you` |
 
 **Network `people_like`**, for the agents of other sites. It is a single agent of the same name with one
 tool, `website_count_people_like`, and runs on the caller's model. `docs/ASK-US.md` is for the sites
 that call it. The page itself runs `hundred`.
+
+**The same figure for other people.** "Why is mine lower than everyone's?" "And for men?" "What about people over
+80?" The tables hold the answer, and code gives it (`sites/main/js/compare/`), with an AI and without one. In English,
+Spanish and Chinese it understands the question itself, before any model is asked. Otherwise the guide calls `compare`
+and learns only that there is an answer: the figures in it are references, and it isn't told whom of the groups the
+visitor belongs to. The page goes to "Why 12 and not 30?", where each group stands in a row of its own, and a tap puts
+these people on the stage. What the visitor said about themselves stays as it is.
+
+Three rules hold for all of it. Nothing is called a cause. No figure is about fewer than 100 people. And every row is
+counted over the same regions as the answer beside it. `ages.json` can't leave a region out, so there are no ages
+while one is missing or doesn't fit.
 
 Partner networks: `evidence` (front man `evidence_desk`, bridge read `find_evidence`), `recovery` (front
 man `recovery_desk`, bridge read `first_weeks`), and on every hospital desk `desk` (front man `desk`,
@@ -542,6 +555,7 @@ visit.choose(questionId, stepIndex | "everyone")
 visit.cards     // cards shown: [{ ref: "E07", goal, ... }];  await visit.showCards(["E07"])
 visit.hospital  // { code, name, town, url } | null;          visit.setHospital(code)
 await visit.showHospital("RRF:knee-kneel")
+await visit.compared()            // loads visit.comparison: the same figures for other people. .rows(question, { by }), .show({ question, by })
 visit.sheet     // { language, by: "agent"|"page", questions: [{ id, kind, goal, source, ask, askEn }], more } | null;  await visit.writeSheet({...})
 visit.scene     // "arrive" | "heard" | "about" | "answer" | "sheet";               visit.go(scene, questionId?)
 visit.on("change", fn)
