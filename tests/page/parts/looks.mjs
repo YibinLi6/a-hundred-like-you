@@ -170,9 +170,12 @@ export function looks(world) {
         await lettersOf(page, 32);
         await page.addInitScript(() => { window.printed = 0; window.print = () => { window.printed += 1; }; });
       } });
-      /** Taps a button, and looks at the scene that comes, by the words in its title. What comes next can stand in the guide's bar. */
+      /**
+       * Presses a button, and looks at the scene that comes, by the words in its title. What comes next can stand in the guide's bar.
+       * With a key, because a test is quicker than anybody, and the page takes a second click in the same place for one with the first (once.js).
+       */
       const tap = async (name, title) => {
-        await page.locator("main, #guide .guide-step").getByRole("button", { name }).first().click();
+        await page.locator("main, #guide .guide-step").getByRole("button", { name }).first().press("Enter");
         await page.locator("h1:focus", { hasText: title }).waitFor();
         await lookAround(page, [[width, height]], `"${title}"`);
       };

@@ -72,14 +72,14 @@ export function troubleHands(world) {
     const page = await openPage(t, world.sites, { path: "#knee-kneel" });
     while (await page.locator("#about").isVisible()) {
       const title = await titleOf(page);
-      await page.getByRole("button", { name: "Skip this one" }).click();
+      await page.getByRole("button", { name: "Skip this one" }).press("Enter");
       await page.waitForFunction((title) => document.querySelector("#about").hidden || document.querySelector("#about h1").innerText.replace(/\s+/g, " ").trim() !== title, title);
     }
     await answered(page);
     await page.getByRole("button", { name: "Make a page for my appointment" }).first().click();
     await scene(page, "sheet");
     await page.getByRole("button", { name: "Start again" }).click();
-    await Promise.all([page.waitForEvent("load"), page.getByRole("button", { name: "Clear it" }).click()]);
+    await Promise.all([page.waitForEvent("load"), page.getByRole("button", { name: "Clear it" }).press("Enter")]);
     await ready(page);
     for (let i = 1; i <= 3; i += 1) {
       await page.goBack();
@@ -230,7 +230,7 @@ export function troubleHands(world) {
     await page.getByRole("button", { name: "Go on", exact: true }).click();
     for (let i = 1; i <= 3; i += 1) {
       await page.waitForFunction((nth) => document.querySelector("#about .nth").textContent === nth, `${i} of 3`);
-      await page.getByRole("button", { name: "Skip this one" }).click();
+      await page.getByRole("button", { name: "Skip this one" }).press("Enter");
     }
     await answered(page);
     await page.getByRole("button", { name: "Make a page for my appointment" }).first().click();

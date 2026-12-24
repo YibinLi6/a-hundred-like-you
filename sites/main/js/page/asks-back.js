@@ -17,7 +17,7 @@ export function bubble(page) {
   let isHeard = false;
   agents.askedBack.isInSight = () => element.offsetHeight > 0;
 
-  const button = (words, look, which) => el("button", { class: look, type: "button", onClick: () => agents.askedBack.answer(which) }, words);
+  const button = (words, look, which) => el("button", { class: look, type: "button", dataset: { careful: "" }, onClick: () => agents.askedBack.answer(which) }, words);
   const out = ({ says }) => wordsOf({ request: says, says: t(says) });
   const inTurn = (...sentences) => sentences.filter(Boolean).flatMap((sentence, i) => [i > 0 && SPACE, el("span", {}, sentence)]);
 

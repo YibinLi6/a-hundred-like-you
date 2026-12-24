@@ -30,8 +30,8 @@ export const readByDesks = (model, words) => model.askedAbout(words)
 /** The letters in a part of the page, with their one button. */
 export const letter = (page, part) => page.locator(`${part} .letters`);
 
-/** Says yes to them, and waits for what comes back. */
+/** Says yes to them, and waits for what comes back. With a key: a click counts there only a second after the last one in the same place (once.js). */
 export async function askHere(page, part) {
-  await letter(page, part).getByRole("button").click();
+  await letter(page, part).getByRole("button").press("Enter");
   await letter(page, part).waitFor({ state: "detached" });
 }

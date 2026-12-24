@@ -11,7 +11,7 @@ import { answered } from "./walk.mjs";
 
 const PHONE = { isMobile: true, hasTouch: true, width: 390, height: 844 };
 const finger = (page, x, y) => page.touchscreen.tap(x, y), mouse = (page, x, y) => page.mouse.click(x, y);
-/** Two taps in the same place, `gap` milliseconds apart. A slow finger needs 700, and by then something else can stand there. */
+/** Two taps in the same place, `gap` milliseconds apart and more. A slow finger needs 700, and by then something else can stand there. */
 export async function tapTwice(page, target, gap = 700, hand = finger) {
   await page.waitForTimeout(1100); // to read what is there now
   await target.scrollIntoViewIfNeeded();
@@ -26,12 +26,13 @@ const HANDS = {
   "a mouse": { options: {}, twice: (page, target) => target.dblclick({ delay: 60 }) },
   "a finger": { options: PHONE, twice: (page, target) => tapTwice(page, target, 150) },
 };
-/** Twice in the same place, so slowly that a browser takes it for two. */
+/** Twice in the same place, so slowly that a browser takes it for two. How slowly that is with a mouse, each computer has its own setting for. */
 const SLOWLY = {
   "a slow second tap": { options: PHONE, twice: (page, target) => tapTwice(page, target) },
-  "a second click after 600 ms": { options: {}, twice: (page, target) => tapTwice(page, target, 600, mouse) },
-  "a second click after 900 ms": { options: {}, twice: (page, target) => tapTwice(page, target, 900, mouse) },
+  "a second click after 400 ms": { options: {}, twice: (page, target) => tapTwice(page, target, 400, mouse) },
 };
+/** The same where the second one would send something, stop it, clear it or take it back. */
+const CAREFULLY = { ...SLOWLY, "a second click after 850 ms": { options: {}, twice: (page, target) => tapTwice(page, target, 850, mouse) } };
 
 /** A visit in which the short questions are still to come. */
 function withoutTaps(goals) {
@@ -89,7 +90,7 @@ export function twice(world) {
     assert.deepEqual(await page.locator('.tile[aria-pressed="true"]').evaluateAll((all) => all.map((one) => one.dataset.id)), ["knee-night"]);
   });
 
-  for (const [name, { options, twice }] of Object.entries(SLOWLY)) test(`${name} on what the guide offers sends nothing that nobody has read, and stops nothing`, async (t) => {
+  for (const [name, { options, twice }] of Object.entries(CAREFULLY)) test(`${name} on what the guide offers sends nothing that nobody has read, and stops nothing`, async (t) => {
     const desk = gate(), asked = "What should somebody who lives alone get ready before a new hip?";
     world.sites.model.when(asked, desk.step);
     t.after(desk.open);
@@ -130,6 +131,32 @@ export function twice(world) {
     await scene(page, "arrive");
     await ready(page);
     assert.equal(await page.evaluate(() => scrollY), 0);
+  });
+
+  for (const [name, { options, twice }] of Object.entries(CAREFULLY)) test(`${name} on Send doesn't stop what the first one has sent`, async (t) => {
+    const words = "Say that once more, please", said = "Kneeling is hard for many people."; // no question that the page answers by itself
+    const { open, step } = gate({ text: said });
+    world.sites.model.when(words, step);
+    t.after(open);
+    const page = await openPage(t, world.sites, { ...options, kept: visitWith(["knee-kneel"]), place: { scene: "answer", question: "knee-kneel" } });
+    await answered(page);
+    await write(page, words);
+    await twice(page, page.locator('#guide [data-agent-check="send"]'));
+    await page.waitForTimeout(500);
+    assert.equal(await textOf(page, '#guide [data-agent-check="send"]'), "Please stop", "the guide is still at it");
+    open();
+    assert.match(await caption(page), new RegExp(`^${said}`));
+  });
+
+  test("whoever knows the way goes on after 0.7 seconds with a mouse, and no click is lost", async (t) => {
+    const page = await openPage(t, world.sites, { kept: withoutTaps(["knee-kneel", "knee-night"]), place: { scene: "about" } });
+    await scene(page, "about");
+    for (let left = 4; left > 0; left -= 1) {
+      const { x, y } = await page.getByRole("button", { name: "Skip this one" }).boundingBox();
+      await page.mouse.click(x + 20, y + 20);
+      await page.waitForTimeout(700);
+    }
+    await answered(page);
   });
 
   test("a quick hand that taps in one place after the other loses no tap", async (t) => {

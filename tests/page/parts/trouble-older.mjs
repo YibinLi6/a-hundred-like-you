@@ -155,7 +155,7 @@ export function troubleOlder(world) {
     await openSlips(page);
     const number = await titleOf(page);
     await page.getByRole("button", { name: "Ask both" }).click();
-    await page.locator("#guide .sub", { hasText: "The recovery desk did not answer, so I don’t know what it would say." }).waitFor({ timeout: 25_000 }); // a frame has ten seconds to answer
+    await page.locator("#guide .sub", { hasText: /The (recovery|evidence) desk did not answer, so I don’t know what it would say\./ }).waitFor({ timeout: 25_000 }); // a frame has ten seconds to answer, and either can be the last
     await caption(page);
     assert.equal(await titleOf(page), number);
     await page.getByRole("button", { name: "Everything said so far" }).click();
