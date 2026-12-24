@@ -119,11 +119,16 @@
   .question[open] { padding-bottom: 1.75rem; }
   .notes { font-size: var(--t-small); line-height: 1.4; }
 }
-/* The cloth beside its title, so that the first figures come sooner. */
-@media screen and (min-width: 20rem) and (max-width: 46rem) {
+/* The cloth beside its title, so that the first figures come sooner, and beside all that is said of it where there is room. */
+@media screen and (min-width: 20rem) and (max-width: 62rem) {
   .hidden-table { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem 1rem; align-items: end; }
   .hidden-table h2 { margin: 0; }
   .hidden-table p { grid-column: 1 / -1; }
+}
+@media screen and (min-width: 36rem) and (max-width: 62rem) {
+  .hidden-table { grid-template: auto 1fr / 14rem minmax(0, 1fr); gap: .3rem 1.5rem; max-width: 46rem; align-items: start; }
+  .hidden-table .cloth { grid-row: 1 / 3; }
+  .hidden-table p { grid-column: 2; }
 }
 /* On the smallest phones "Buckinghamshire" has to fit in one line. */
 @media (max-width: 22rem) { .who h1 { font-size: 2.1rem; } }
