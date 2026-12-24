@@ -211,6 +211,19 @@ test("with letters twice as large nobody has to push a phone's page sideways", {
   assert.equal(await page.evaluate(() => document.scrollingElement.scrollWidth - innerWidth), 0);
 });
 
+test("with the wide spacing that some readers need the people who are cut out can still be seen", { skip }, async (t) => {
+  const page = await open(t, { bypassCSP: true, width: 1280, height: 800 });
+  await page.addStyleTag({ content: "* { line-height: 1.5 !important; letter-spacing: .12em !important; word-spacing: .16em !important; }" }); // as WCAG 1.4.12 has it
+  assert.ok(await page.locator(".photo").first().evaluate((one) => one.offsetHeight) > 90);
+});
+
+test("whoever goes from link to link hears where each one leads", { skip }, async (t) => {
+  const page = await open(t);
+  const links = await page.locator("a").evaluateAll((all) => all.filter((one) => one.checkVisibility()).map(({ computedName, href }) => ({ computedName, href })));
+  const places = Map.groupBy(links, ({ computedName }) => computedName);
+  assert.deepEqual([...places].filter(([, same]) => new Set(same.map(({ href }) => href)).size > 1).map(([name]) => name), []);
+});
+
 test("in the colours of the system the words over the table wait until it is whole, and don't lie on the legend", { skip }, async (t) => {
   const page = await open(t);
   await page.emulateMedia({ forcedColors: "active" });
