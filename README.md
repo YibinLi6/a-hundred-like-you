@@ -131,6 +131,10 @@ With a model on your own computer nothing you type leaves it: start Ollama or LM
 | [`review/`](review/) | the attack on our own desks, with every program that was used |
 | [`worker/`](worker/) | the relay for our daily allowance |
 | [`docs/`](docs/) | [what it does and why](docs/PRODUCT.md), [how the parts fit](docs/ARCHITECTURE.md), [whether your mother can use it](docs/ACCESSIBILITY.md), [a second look at the kit's hiding](docs/KIT-REVIEW.md) |
+| [`examples/`](examples/walking-group/) | a small website of a made-up walking group that asks ours |
+| [`data/`](data/) | the 256 hospitals: their names, towns and regions |
+| [`tools/`](tools/) | what downloads, builds, serves, checks and publishes. [Its README](tools/README.md) names every program |
+| [`tests/`](tests/) | the tests, among them whole visits in a real browser |
 | [`vendor/`](vendor/) | the official runtime and check, unmodified |
 
 ## Sources and licences
