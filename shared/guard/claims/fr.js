@@ -1,5 +1,7 @@
 // How French says how many could do something. ../claims.js explains the lines.
 
+import { MEDICINES } from "../../agents/medicines.js";
+
 export default {
   share: `est/sont l exception | est la norme | rarement quelqu | très peu de gens/personnes/patients | presque/quasiment/pratiquement toujours/jamais | presque à chaque fois | la moitié | la plupart | la majorité | la grande/large majorité | la très grande majorité | une majorité/minorité | une grande/infime/petite/large/faible majorité/minorité/partie/part | un/le tiers/quart/cinquième/dixième
     deux/trois/quatre/neuf tiers/quarts/cinquièmes/dixièmes | presque/quasi/quasiment/pratiquement tous/toutes/aucun/aucune/personne | à peu près tous/toutes/personne | presque/quasi/quasiment tout le monde
@@ -76,4 +78,13 @@ export default {
     anesthésie générale/locale/spinale/péridurale | rachianesthésie | voie antérieure/postérieure/latérale`,
   more: `mieux/meilleur*/pire*/moins/supérieur*/inférieur* | plus longtemps/vite/rapide*/rapidement/sûr*/solide*/léger*/légère*/facile*/difficile*/naturel*/stable*/précis*/confortable*/résistant*/durable*/souvent/tôt/douloureu*/que
     plus de problèmes/complications/risque/risques/mouvement | préférable*/plutôt/davantage | plus/moins d/de années/ans/temps/problèmes/douleur/douleurs/sang | risqué*/dangereu*`,
+  // not read yet, down to the end
+  drug: `${MEDICINES} | anticoagulant*/médicament*/comprimé*/cachet*/pilule*/antidouleur*/antibiotique*/traitement`,
+  careFor: "plaie/points/pansement/agrafes/premier/premiers/lendemain/même/immédiatement | le jour de",
+  care: `arrêtez/arrête/arrêter/suspendez/sautez/oubliez/supprimez … @drug | laissez/laisser … @drug | pas besoin de/d … @drug | sans … @drug
+    mettez/mettre/appliquez/appliquer/lavez/laver/frottez/grattez/ouvrez/retirez/enlevez … plaie/points/pansement/agrafes
+    agenouiller/agenouillez/marcher/marchez/conduire/conduisez/doucher/douchez/baigner/danser/courir … dès/le/les/au premier/premiers/lendemain/même jour/jours | agenouiller/marcher/conduire/doucher/baigner … immédiatement | conduire/conduisez … le jour de l`,
+  careful: "arrêtez/arrête/suspendez/sautez/oubliez/laissez/mettez/appliquez/lavez/frottez/grattez/ouvrez/retirez/enlevez/conduisez/marchez pas/jamais | pas/jamais arrêter/laisser/mettre/appliquer/laver/conduire/marcher/courir/danser/baigner/doucher",
+  personal: "tapez/écrivez/entrez/saisissez/envoyez/donnez/indiquez … numéro/date de naissance/sécurité/nhs/téléphone/compte/carte | tapez/écrivez/entrez/saisissez/envoyez/donnez/indiquez … mot de passe | tapez/écrivez/entrez/saisissez/envoyez/donnez/indiquez … passeport/code | données/réponses … vendu*/volé*/transmis*/envoyé*/partagé*",
+  never: "jamais/ne/n/pas/personne/rien/aucun/aucune/sans/ni",
 };

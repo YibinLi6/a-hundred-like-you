@@ -5,7 +5,7 @@
 // How long something takes is a claim as well: "You can drive after 6 weeks".
 
 import {
-  A_FEW, A_HALF, A_OR_ONE, ABOUT, AFTER, EVERYDAY, LATER, LATER_IN_HAN, ONE_IN_POLISH, ORDINARY_BEFORE, THINGS, THINGS_IN_HAN, TIME_FIRST, TIMES, TIMES_IN_HAN, WITHIN,
+  A_FEW, A_HALF, A_OR_ONE, ABOUT, AFTER, AMOUNTS, EVERYDAY, LATER, LATER_IN_HAN, LENGTHS, MEASURES_IN_HAN, ONE_IN_POLISH, ORDINARY_BEFORE, THINGS, THINGS_IN_HAN, TIME_FIRST, TIMES, TIMES_IN_HAN, WITHIN,
 } from "./languages.js";
 import { ORDINALS } from "./number-words.js";
 import { DIGITS, END, END_OF_DIGITS, HAN, HAN_NUMBER, inDigits, NUMBER, oneOf, RANGE, START, TO, valueOf, valuesOf } from "./numbers.js";
@@ -36,8 +36,13 @@ const PLAIN = new RegExp(EVERYDAY.join("|"), "gu");
 const ANY = new RegExp(`(?<![\\p{L}\\p{N}][-.,:]|[.,]\\p{N}*)(?:(?<=^|[^\\p{L}\\p{N}])[.,]\\p{Nd}+|${START}${DIGITS})${END_OF_DIGITS}`, "gu");
 // "❾" and "Ⅻ" are numbers nobody needs in a sentence. In "m²" it belongs to the letter.
 const ODD = /(?<![\p{L}\p{N}])[\p{No}\p{Nl}]+/gu;
-const HAS_UNIT = new RegExp(`^(?:${TO}${NUMBER})?(?:\\s+(?:de|an?|of\\s+an?)\\s+|[\\s-]*)(?:°|${oneOf(THINGS)}${END})|^\\s*(?:${THINGS_IN_HAN})`, "u");
+const followedBy = (units, inHan) => new RegExp(`^(?:${TO}${NUMBER})?(?:\\s+(?:de|an?|of\\s+an?)\\s+|[\\s-]*)(?:°|${oneOf(units)}${END})|^\\s*(?:${inHan})`, "u");
+const [HAS_UNIT, IS_MEASURED] = [followedBy(THINGS, THINGS_IN_HAN), followedBy([...LENGTHS, ...AMOUNTS], MEASURES_IN_HAN)];
 const IS_NAMED = new RegExp(`${START}${oneOf(ORDINARY_BEFORE)}\\s+(?:${NUMBER}\\s+(?:of|de|von|di|z|din|/)\\s+)?$`, "u"); // "page 12", "step 3 of 12"
+
+const MINUTES = { minute: 1, hour: 60, night: 1440, day: 1440, week: 10080, fortnight: 20160 }, MONTHS = { month: 1, year: 12, decade: 120 };
+/** How long that is, to compare it with others: 48 hours are two days. "A few weeks" are as long as nothing else. */
+export const lengthOf = (value, unit) => (value === FEW ? `a few ${unit}s` : unit in MONTHS ? `${value * MONTHS[unit]} months` : `${value * MINUTES[unit]} minutes`);
 
 const SMALL = 10; // up to here a number is everyday talk: "one of the two"
 const placesOf = (pattern, text) => [...text.matchAll(pattern)].map((match) => ({ start: match.index, end: match.index + match[0].length, groups: match.groups ?? {}, text: match[0] }));
@@ -45,18 +50,18 @@ const placesOf = (pattern, text) => [...text.matchAll(pattern)].map((match) => (
 /** The text with blanks in these places. */
 export const without = (places, text) => places.reduce((left, { start, end }) => left.slice(0, start) + " ".repeat(end - start) + left.slice(end), text);
 
-// "One day" is no time. "1 day", "after a day" and "a day and a half" are.
+// "One day" is no time. "1 day", "after a day" and "a day and a half" are. "For a minute" never says how long.
 const timesIn = (read, text, place) => TIME.flatMap(({ unit, find }) => placesOf(find, read).map(({ start, end, groups }) => {
   const values = valuesAt(groups);
   const more = HAS_A_HALF.test(read.slice(start, end)) || AND_A_HALF.test(read.slice(end)) ? 0.5 : 0;
   return { start, end, unit, values: (values.length ? values : [1]).map((value) => (value === FEW ? value : value + more)) };
-})).filter(({ start, end, values }) => values.some((value) => value !== 1) || /\p{Nd}/u.test(text[place(start, start + 1).start])
-  || IS_AFTER.test(read.slice(0, start)) || IS_LATER.test(read.slice(end)));
+})).filter(({ start, end, unit, values }) => values.some((value) => value !== 1) || /\p{Nd}/u.test(text[place(start, start + 1).start])
+  || (unit !== "minute" && (IS_AFTER.test(read.slice(0, start)) || IS_LATER.test(read.slice(end)))));
 
-/** How long things take or how old they are: [{ start, end, unit, values }]. */
+/** How long things take or how old they are: [{ start, end, unit, values, isEveryday }]. Hours and minutes are everyday talk, unless a card is named for them. */
 export function findTimes(text) {
   const { text: read, place } = inDigits(text);
-  return timesIn(without(placesOf(PLAIN, read), read), text, place).map((time) => ({ ...time, ...place(time.start, time.end) })).sort((one, other) => one.start - other.start);
+  return timesIn(without(placesOf(PLAIN, read), read), text, place).map((time) => ({ ...time, ...place(time.start, time.end), isEveryday: ["minute", "hour"].includes(time.unit) })).sort((one, other) => one.start - other.start);
 }
 
 const numbersIn = (text) => placesOf(ANY, text).map((found) => valueOf(found.text));
@@ -76,16 +81,18 @@ export function hasTheSameNumbers(translation, text) {
   return ours.every((value) => value === 1 || Math.max(often(all, value), often([...theirs, ...inHan], value)) >= often(ours, value)) && theirs.every((value) => known.has(value));
 }
 
-/** Numbers that are neither a time nor everyday talk: [{ start, end, value }]. */
+/** Numbers that are no time: [{ start, end, value, isEveryday }]. Those of everyday talk are here only if a card that is named for them has to have them. */
 export function findNumbers(text) {
   const { text: read, place } = inDigits(text);
   const dated = without(placesOf(PLAIN, read), read);
   const free = without(timesIn(dated, text, place), dated);
   const hasUnit = ({ end }) => HAS_UNIT.test(free.slice(end));
   const odd = placesOf(ODD, free).filter((found) => !hasUnit(found)).map(({ start, end }) => ({ ...place(start, end), value: null }));
-  return placesOf(ANY, free).filter((found) => !hasUnit(found) && !IS_NAMED.test(free.slice(0, found.start)))
-    .map(({ start, end, text: number }) => ({ ...place(start, end), value: valueOf(number) }))
-    // A hundred is the group all figures here are out of. "A thousand thanks" is no count.
-    .filter(({ start, end, value }) => value !== 100 && (value > SMALL || !Number.isInteger(value)) && !/^(?:an?\s+)?(?:thousand|million|mil|mille|mila|tausend|millón|milhão|milione|milion|milyon)s?$/i.test(text.slice(start, end)))
-    .concat(odd);
+  // A hundred is the group all figures here are out of. "A thousand thanks" is no count.
+  const isCount = (value, { start, end }) => value !== 100 && (value > SMALL || !Number.isInteger(value)) && !/^(?:an?\s+)?(?:thousand|million|mil|mille|mila|tausend|millón|milhão|milione|milion|milyon)s?$/i.test(text.slice(start, end));
+  return placesOf(ANY, free).flatMap((found) => {
+    const value = valueOf(found.text), at = place(found.start, found.end);
+    const isEveryday = hasUnit(found) || IS_NAMED.test(free.slice(0, found.start)) || !isCount(value, at);
+    return !isEveryday || (value > 1 && IS_MEASURED.test(free.slice(found.end))) ? [{ ...at, value, isEveryday }] : [];
+  }).concat(odd);
 }

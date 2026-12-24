@@ -1,5 +1,7 @@
 // How Romanian says how many could do something. ../claims.js explains the lines.
 
+import { MEDICINES } from "../../agents/medicines.js";
+
 export default {
   share: `aproape toată lumea | puțină lume | rareori cineva | este/e/sunt excepția/norma/regula | extrem/foarte de puțini/puține | aproape întotdeauna/mereu/niciodată | jumătate/majoritatea | marea majoritate | o majoritate/minoritate | o mare/mică parte/majoritate/minoritate | cea mai mare parte | cei/cele mai mulți/multe | o treime/pătrime/cincime/zecime | un sfert | două/trei/patru/nouă treimi/sferturi/pătrimi/cincimi/zecimi
     aproape toți/toate/nimeni/niciunul/niciuna | puțini/puține femei/oameni/persoane/pacienți/paciente`,
@@ -74,4 +76,13 @@ export default {
     anestezia/anestezie generală/rahidiană/spinală/epidurală/locală | abord/abordul/abordarea/calea anterior*/posterior*/lateral*`,
   more: `mai bun*/bine/rău/rea/puțin*/repede/rapid*/lent*/ușor/ușoar*/greu/grea/sigur*/rezistent*/durabil*/natural*/stabil*/precis*/confortabil*/rar/rare/des/devreme/dureros*/dureroas* | mai mult decât/timp/ani | superio*/inferio*
     dur*/doare/dor/rezist*/țin/ține mai mult | mai mulți/multe/puțini/puține ani/luni/probleme/complicații/sânge | mai riscant*/periculo*`,
+  // not read yet, down to the end
+  drug: `${MEDICINES} | anticoagulant*/medicament*/pastil*/tablet*/calmant*/analgezic*/antibiotic*/tratamentul`,
+  careFor: "rana/rană/rănii/copci/copcile/pansament*/prima/primele/aceeași | în ziua operației",
+  care: `opriți/oprește/opri/întrerupeți/întrerupe/săriți/lăsați/uitați … @drug | nu aveți/ai nevoie … @drug | nu mai … @drug | fără … @drug
+    puneți/pune/aplicați/aplică/spălați/spală/frecați/scărpinați/deschideți/scoateți … rana/rană/rănii/copci/copcile/pansament*
+    îngenunchea/îngenuncheați/merge/mergeți/conduce/conduceți/dansa/alerga … din/în/de prima/primele/aceeași zi/zile | conduceți/conduce … în ziua operației | faceți/face duș/baie … din/în prima/primele zi/zile`,
+  careful: "nu/niciodată/fără opriți/oprește/opri/întrerupeți/întrerupe/săriți/lăsați/uitați/puneți/pune/aplicați/frecați/scărpinați/deschideți/scoateți/conduceți/conduce/alerga",
+  personal: "scrieți/introduceți/trimiteți/dați/indicați … numărul/data nhs/nașterii/telefon/de/cont/card* | scrieți/introduceți/trimiteți/dați/indicați … parola/pașaportul/codul | datele/răspunsurile … vândut*/furat*/trimis*/transmis*",
+  never: "niciodată/nu/nimeni/nimic/fără/nici",
 };
