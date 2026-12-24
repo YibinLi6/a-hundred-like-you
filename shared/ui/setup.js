@@ -22,7 +22,7 @@ import { ours, spokenNow, t, together } from "./translate.js";
 export const SETUP_WORDS = {
   ...AI_BUTTON,
   title: t`Which AI should answer you?`,
-  lead: t`Everything on this page also works by tapping, without an AI.`,
+  lead: t`You can use this page without an AI, too, by tapping.`,
   now: { none: t`No AI is on. The page matches your words one by one.` },
   free: {
     title: t`Our free AI`, about: t`It runs on our account and costs you nothing.`,
@@ -44,7 +44,7 @@ export const SETUP_WORDS = {
     inModel: t`There is a key in the field for the model. Please take it out. Nothing was saved.`,
   },
   local: {
-    title: t`A model on this computer`, about: t`Nothing leaves your computer. The program has to run already, and allow this page to use it.`,
+    title: t`A model on this computer`, about: t`The AI runs on your computer, so what you type goes to no company. The program has to run already, and allow this page to use it.`,
     program: t`Program`, address: t`Address`, find: t`Show its models`, which: t`Tap the one to use:`, none: t`That program has no model yet. Get one there first.`,
   },
   stop: t`Stop using it`,

@@ -25,7 +25,7 @@ export function ownDeskPart({ desk: { people, blanked }, facts, early }) {
       <div class="hundred" aria-hidden="true" style="--of:${drawn};--deep:${deep};--deeper:${deep * 2}" data-scene="arrive" data-joint="knee" data-of="${drawn}" data-count="${drawn}" data-blank="${blank}" data-whose="here"></div>
     </figure>
     <div class="t-text">
-      <p>NHS England's files hold ${grouped(people)} people from this hospital. They leave out the age and sex of ${blanked === people ? "all of them" : `${grouped(blanked)} of them`}, so that nobody is recognised. That is right for a file that everybody can read. A desk run by the hospital would know both, and would hide them in the noise.</p>
+      <p>NHS England's files hold ${grouped(people)} people from this hospital. They leave out the age and sex of ${blanked === people ? "all of them" : `${grouped(blanked)} of them`}, so that nobody is recognised. That is right for a file that everybody can read. A desk run by the hospital would know both. It could count these people, too, if the region blurs its total a little.</p>
       <p>It could also be quicker, and say more. The file for operations up to ${bound(facts["years-to"].text)} came out in ${bound(facts["files-newest-published"].text)}, and it doesn't say whether a new knee was full or partial.</p>
     </div>
   </section>`;

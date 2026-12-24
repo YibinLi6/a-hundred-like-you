@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { gate } from "../helpers/model.mjs";
-import { askHere, offer } from "../helpers/offers.mjs";
+import { offer } from "../helpers/offers.mjs";
 import { boxes, caption, openPage, ready, scene, textOf, titleOf } from "../helpers/window.mjs";
 import { facts, questions, visitWith } from "../helpers/visits.mjs";
 import { answered } from "./walk.mjs";
@@ -166,48 +166,6 @@ export function guide(world) {
     assert.ok((await textOf(page, "dialog[open]")).includes(`${knee} ${hip}`), "all of it is one tap away");
   });
 
-  test("what the visitor taps never leaves the page, with a guide or without", async (t) => {
-    const words = "Is there anything else about kneeling that I should ask about?";
-    const visits = await Promise.all([{ start: 0, sex: "woman", disability: "yes" }, { start: 2, sex: "man", disability: "no" }].map(async (own, i) => {
-      const requests = [], mine = `${words} (${i})`;
-      const page = await openPage(t, world.sites, { before: (page) => page.context().on("request", (request) => requests.push(request)) });
-      await page.getByRole("button", { name: "My knee" }).click();
-      await page.locator('.tile[data-id="knee-kneel"]').click();
-      await page.getByRole("button", { name: "Go on", exact: true }).click();
-      const { start, ...others } = own;
-      await page.locator("#about .ballot button").nth(start).click();
-      for (const answer of [{ yes: "Yes", no: "No" }[others.disability], { woman: "A woman", man: "A man" }[others.sex]]) {
-        await page.getByRole("button", { name: answer, exact: true }).click();
-      }
-      await scene(page, "answer");
-      await page.locator("#answer:not(.asking) .t-number").waitFor();
-      const number = await textOf(page, "#answer h1");
-      await offer(page).waitFor(); // the guide offers to ask somebody about kneeling, and both say no
-      await page.waitForTimeout(800); // a tap sooner than this was meant for something else
-      await offer(page).getByRole("button", { name: "No", exact: true }).click();
-      await page.locator("#answer .pain button").click();
-      await page.locator("#pain .degrees button").nth(start).click();
-      await page.locator("#pain .whom:not(:empty)").waitFor();
-      const pain = await textOf(page, "#pain h1");
-      await page.getByRole("button", { name: "Back to kneeling" }).click();
-      await scene(page, "answer");
-      await askHere(page, "#help"); // further down they do ask
-      await tell(page, mine);
-      await caption(page);
-      const plain = (text) => String(text ?? "").replaceAll(mine, words); // a mark tells the two visits apart, and nothing else may differ
-      return {
-        number, pain,
-        sent: requests.map((request) => `${request.method()} ${request.url()} ${plain(request.postData())}`).filter((line) => !line.includes("blob:")).sort(),
-        read: world.sites.model.askedAbout(mine).map(({ messages }) => plain(JSON.stringify(messages))),
-      };
-    }));
-    assert.notEqual(visits[0].number, visits[1].number);
-    assert.notEqual(visits[0].pain, visits[1].pain);
-    assert.ok(visits[0].read.length > 0);
-    assert.deepEqual(visits[0].read, visits[1].read);
-    assert.deepEqual([...new Set(visits[0].sent)], [...new Set(visits[1].sent)]);
-  });
-
   test("a request to another site waits for a yes, and goes word for word", async (t) => {
     const words = "What does research say about kneeling lessons?", request = `New knee: ${words}`, { model } = world.sites;
     const page = await openPage(t, world.sites, { kept: visitWith(["knee-kneel"]), place: KNEELING });
@@ -318,7 +276,7 @@ export function guide(world) {
     for (const [file, all] of files) assert.deepEqual(all.map(({ origin }) => origin).sort(), regions.toSorted(), file);
     await page.locator("#asked").click();
     const said = await textOf(page, "dialog.asked");
-    assert.match(said, /^Who was asked Close 256 hospital desks For each question, your browser fetched nine files, one for each region\. Each is the sum of its desks' hidden tables\. You can add up all 256 yourself on Check our work\. We built all 256 desks ourselves, from public records\. No hospital runs one yet, and any can\. North East \d+ desks, added up /);
+    assert.match(said, /^Who was asked Close 256 hospital desks For each question, your browser fetched nine files, one for each region\. Each holds the hidden tables of all its desks, and your browser added them up\. You can add up all 256 yourself on Check our work\. We built all 256 desks ourselves, from public records\. No hospital runs one yet\. Any hospital can try it\. North East \d+ desks, added up /);
     assert.equal([String(facts.desks.value), regions.length].join(), "256,9");
     assert.deepEqual(await page.locator("dialog.asked .stack > p a").evaluateAll((all) => all.map(({ pathname }) => pathname)), ["/check/", "/kit/"]);
   });

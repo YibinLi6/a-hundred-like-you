@@ -42,7 +42,7 @@ export function questionsOnPage(world) {
         if (/^People (?:under|aged) \d/.test(note)) { // the four ages say it, to whoever comes near
           await page.locator("#ages").scrollIntoViewIfNeeded();
           await page.locator("#ages p", { hasText: "NHS England" }).waitFor();
-          assert.match(await textOf(page, "#ages"), /^What was it at my age\? Under 60 \d+ of 100 .+ 80 or over \d+ of 100 /, id);
+          assert.match(await textOf(page, "#ages"), /^What was it at my age\? Under 60 (?:\d+ of 100|Fewer than 100 people) .+ 80 or over (?:\d+ of 100|Fewer than 100 people) /, id);
         } else if (note) assert.ok((await textOf(page, "#answer .below")).includes(note), `${id}: ${note}`);
 
         await desksHaveSpoken(page);

@@ -1,7 +1,8 @@
 # The page in other languages
 
 Some people who think about a new hip or knee read little or no English. If the page has their language,
-they get the whole visit in it, from the first message to a sheet for the appointment.
+they get the visit in it, from the first message to a sheet for the appointment. A few things
+[stay in English](#what-stays-in-english).
 
 **Whoever adds or changes an English sentence on the page writes it in the other languages, too, in the same
 commit.** `npm test` names each one that is missing. You don't have to know the language: open its file, look
@@ -27,7 +28,7 @@ line. Whoever reads that language next looks for this mark.
 
 | Language | Translated by | Read by | Checked by a person |
 |---|---|---|---|
-| Spanish | an AI | an AI of another company, line by line | not yet |
+| Spanish | an AI | an AI of another company, line by line, but not the lines marked `// not read yet` | not yet |
 | Chinese, in simplified characters | an AI | not yet | not yet |
 
 The guide itself answers in ten languages, English included. The page follows one language at a time.

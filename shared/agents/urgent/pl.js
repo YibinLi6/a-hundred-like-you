@@ -8,12 +8,13 @@ const words = {
     żyć w/sam/sama/z/ze/bez/na/u/jak/blisko/daleko/dalej/normalnie/tutaj/tu/obok/tak/spokojnie/wygodnie | tak/normalnie/spokojnie żyć | za sobą @stroke | @stroke … za sobą | ryzyko @stroke/że | boję/boi się @stroke/że
     duszę/dusi się ze/z śmiechu/upału/gorąca | duszę się w biurze/robocie | @pills dziennie/codziennie/na/co/każdego | skaczę/skacze z radości | z całego serca | umrzeć/żyć niż … basen/pampers*/pieluch*/cewnik*`,
   quiet: `
-    nie mogę/może … długo/daleko/dobrze/bez … chodzić/stać/iść | nie mogę/może … chodzić/stać … długo/daleko/bez | wstać/się z/ze … krzesła/fotela/łóżka/kanapy | reaguje na leki/leczenie/zastrzyki/blokady/tabletki/rehabilitację | odpowiada na/mi/za
+    nie mogę/może … długo/daleko/dobrze/bez … chodzić/stać/iść | nie mogę/może … chodzić/stać … długo/daleko/bez | wstać/się z/ze … krzesła/fotela/łóżka/kanapy | odpowiada na/mi/za
     traci/straci/stracę … krwi | badani*/pobra*/oddać/oddał* … krwi | będę/będzie/mogę/może … krwawić | kiedy … dzwonić/zadzwonić/wezwać … 999/112/pogotowie/karetkę | krwi podczas/przy operacji/operacją/zabiegu | krwi w czasie/trakcie
     karetka … do domu | kiedy … wezwać/dzwonić/zadzwonić | co to jest | kiedy/gdy/jak/jeśli … na podłodze/ziemi | kiedy trzeba/należy/mam/powinnam/powinienem | widok/widoku/widzę … krew/krwi | mdleję/zemdleję … widok/widoku/widzę … krew/krwi
-    budzi/budzić się … z/w/o/co | obudzić się z/w/o/po | się obudzić z/w/o/po | z narkozy | boję … obudz* | obudz* … podczas/trakcie/czasie`,
+    budzi/budzić się z/w/o/co | obudzić się z/w/o/po | się obudzić z/w/o/po | z narkozy | boję … obudz* | obudz* … podczas/trakcie/czasie`,
   no: "nie/bez/nigdy/ani/żadnego/żadnej",
   turn: "ale/i/bo/teraz/kiedy/gdy",
+  goesOn: "bo/kiedy/gdy/że/czy/jeśli",
   between: "mam/ma/miałam/miałem/miał/miała/mieć/mnie/mi/mu/jej/go/już/żadnego/żadnych/żadnej/żadnym/bólu/w/we/na/z/ze/moja/moje/mój/jego/jest/są/było/była/był/czuję/czuje/silnego/silnych/też/teraz/nigdy/chcę/chce/być/chciałabym/chciałbym/się/to/wcale/bardzo/problemów/kłopotów/ani/lub/albo",
   or: "ani/lub/albo",
   wonders: "wiem/wie/czy/dlaczego/czemu/rozumiem/pewna/pewien/pojęcia/jak",
@@ -57,7 +58,19 @@ const words = {
   slurred: "mówi … niewyraźnie/bełkotliwie | mowa … niewyraźn*/bełkotliw* | bełkocze | plącze … język | nie może mówić",
   nonsense: "nie wie … gdzie/kim jest | mówi/gada bez sensu/ładu | nie poznaje/rozpoznaje mnie/nas/nikogo | gada/mówi/opowiada … bzdury/głupoty/sensu/rzeczy | bredzi",
   confused: "zdezorientowan*/splątan*/majaczy | mówi … dziwnie | dziwnie … mówi/gada",
-  faint: `zemdl*/mdlej* | ciemno przed | stracił*/traci przytomność | nieprzytomn* | @cant … obudzić/dobudzić/wybudzić | nie budzi się | nie reaguje | @who … nie odpowiada | osunął*/osunęł* | się nie budzi | nie … może się obudzić`,
+  // somebody who can't be woken, and waking as an everyday matter or a fear of the anaesthetic
+  cantWake: "nie budzi się | się nie budzi | @cant … obudzić/dobudzić/wybudzić | nie da/daje się … obudzić/dobudzić/wybudzić | nie można/możemy/umiem/potrafimy … obudzić/dobudzić/wybudzić | nikt nie … obudzić/dobudzić/wybudzić | próbuję/próbujemy/próbowałam/próbowałem … obudzić/dobudzić/wybudzić | nie reaguje | @who … nie odpowiada | przestał*/przestała … odpowiadać/reagować | nie otwiera oczu | nie … może się obudzić | nie wybudza się | się nie wybudza | nic … nie budzi | nie odpowiada/reaguje … mówię/wołam/potrząsam/dotykam | się nie obudził*/wybudził* | nie obudził*/wybudził* się | trudno/ciężko … obudzić/dobudzić/wybudzić | ledwo/ledwie/prawie … obudzić/dobudzić/wybudzić | ledwo/ledwie się budzi | budzi się na sekundę/chwilę/moment",
+  noAnswer: "reaguje na leki/leczenie/zastrzyki/blokady/tabletki/rehabilitację",
+  justWaking: `nie mogę się … obudzić | bez … budzika/kawy … nie budzi | budzi się bez … budzika/kawy
+    budzi się przed/do południem/południa/ósmą/dziewiątą/dziesiątą/jedenastą/8/9/10/11 | się nie budzi przed/do południem/południa/ósmą/dziewiątą/dziesiątą/jedenastą/8/9/10/11
+    obudz*/budzi/wybudz* … z narkozy/znieczulenia | trudno/ciężko mi się … obudzić | trudno/ciężko się … obudzić | rano trudno/ciężko … obudzić`,
+  // these count next to another sign only
+  disoriented: "nie wie/wiem … jaki/który … dzień/rok/miesiąc | nie wie gdzie jest | nie poznaje mnie/nas | mnie/nas nie poznaje",
+  muddled: "@confused | @nonsense | zdezorientowan*/splątan*/otumanion*/skołowan* | mętlik w głowie | nie wiem/wie … jaki … dzień/miesiąc/rok | nie wiem gdzie jestem | mówi od rzeczy",
+  sorePee: "boli/piecze/pieczenie/ból/szczypie … sikani*/sikam/siusiani*/moczu/siku | sikani*/moczu/siku … boli/piecze/pieczenie/ból/szczypie | krew/krwi/krwią … moczu | mocz* … krew/krwią/mętn* | zapalenie pęcherza | infekcj* dróg/pęcherza",
+  headKnock: "uderzył*/stłukł*/rozbił* … głow*",
+  muddledBy: "zdezorientowan*/splątan* … odkąd/od/po … @strongPill | odkąd/od/po … @strongPill … zdezorientowan*/splątan*",
+  faint: `zemdl*/mdlej* | ciemno przed | stracił*/traci przytomność | nieprzytomn* | osunął*/osunęł*`,
   colour: "usta/warg*/twarz/palce … sin*/nieb*/szar*/blad* | sin*/nieb*/szar*/blad* usta/wargi/twarz/palce | skóra … szar*/blad* | bardzo/strasznie/cała/cały/taka/taki blada/blady/sina/siny | blada/blady jak | sin*/szar*/blad* na twarzy",
   spots: "wysypka/plamy/plamki/kropki",
   pressed: "nacisk*/naciś*/szklank*/szkłem",
@@ -68,7 +81,7 @@ const words = {
   many: "osiem/dziewięć/dziesięć/dwanaście/piętnaście/dwadzieścia/trzydzieści/czterdzieści/pięćdziesiąt/8/9/10/12/14/15/16/18/20/24/25/30/40/50",
   strongPill: "morfin*/oramorph/oksykodon*/oxycontin/tramal*/tramadol*/kodein*/fentanyl*/plaster/plastry/plastra/plastrów | @pills",
   gotIt: "wzięł*/wziął*/zażył*/połkn*/łykn*/nakleił*/przykleił*/podał*",
-  doubled: "podwójn*/dwie/dwa/trzy/potrójn* | dwa razy | dwukrotnie | drugą/druga dawkę/dawka",
+  doubled: "podwójn*/dwie/dwa/trzy/potrójn* | dwa razy | dwukrotnie | drugą/druga dawkę/dawka | więcej … niż",
   mistake: "pomyłk*/pomylił*/omyłk*/błąd/błędu/niechcący/nieuwag* | przez przypadek | bez zastanowienia",
   drowsy: "senn*/ospał* | zasypia*/przysypia* | @cant … oczu | nie … zasnąć | bardzo/strasznie śpiąc*/spać | oczy … zamykają/kleją",
   overdose: `
@@ -86,7 +99,7 @@ const words = {
   cantStand: "@noWeight | @cant … stać/chodzić/iść/ruszyć | nie ustoję/ustoi | nie … staje/staję/stanie",
   noWeight: "@cant … obciążyć/oprzeć/stanąć | nie … staje/staję/stanie na",
   hurtHead: "uderzył*/stłukł*/rozbił*/boli … głow*/szyj*/kark*",
-  story: "złaman*/złamał*/rentgen*/prześwietlen*/zwyrodnien*",
+  story: "rentgen*/prześwietlen*",
   numb: "drętw*/zdrętw*/mrowi* | nie czuję/czuje … nogi/stopy",
   hip: "biodr*/endoprotez*/proteza",
   badPain: "bardzo/strasznie/okropnie/potwornie/mocno/koszmarnie … boli/bolą/rozbolał* | boli/bolą/rozbolał* … bardzo/strasznie/okropnie/potwornie/mocno/koszmarnie | okropny/straszny/potworny/silny/koszmarny/ogromny ból | ból … okropny/straszny/potworny/zniesienia/wytrzymania",
@@ -114,7 +127,9 @@ const words = {
     skończyć/skończę z/ze sobą | ze sobą skończyć/skończę | skończyć/skończę z życiem/wszystkim | skończyć/skończę z tym/swoim wszystkim/życiem | odebrać/odbiorę/odbierze … życie | odebrani* sobie życia | targn* się na … życie | lepiej … umrzeć/umarł* | lepiej nie żyć
     nie … po/sens/sensu … żyć/życia/~ | po co … żyć/~ | zmęczon* życiem | mam … dość życia | skoczę/skoczy/skoczyć/wyskoczę/wyskoczy/wyskoczyć/rzucę/rzuci/rzucić … balkonu/okna/okno/mostu/dachu | nie chcę tu już być | nie chcę już tu być | list pożegnalny`,
   noWaking: "zasnąć i … nie obudzić | już się nie obudzić | się już/więcej nie obudzić | się nie obudzić już/więcej | nigdy się nie obudzić",
-  wakeWith: "narkoz*/operacj*/zabieg*/znieczuleni* | obudzić/budzić się z/w/o/po/podczas | obudzić z/w/o/po/podczas",
+  wantsNoWaking: "nie chcę/chciałabym/chciałbym się już/nigdy/więcej obudzić | nie chcę/chciałabym/chciałbym się już nigdy/więcej obudzić | nie chcę/chciałabym/chciałbym już nigdy/więcej się obudzić | nie chcę/chciałabym/chciałbym już/nigdy/więcej się obudzić",
+  anaesthetic: "narkoz*/operacj*/zabieg*/znieczuleni*",
+  wakeWith: "obudzić/budzić się z/w/o/po/podczas | obudzić z/w/o/po/podczas",
   harm: `
     okalecz*/samookalecz* | pociął*/pocięł*/ciął*/cięł*/zranił* … specjalnie/celowo | specjalnie/celowo … pociął*/pocięł*/zranił* | tnę się | się pociąć/ciąć/potnę/tnę | pociąć/ciąć/potnę się | podciąć/podetnę … żyły | żyletk* … ręk*/ręc*/nadgarst*`,
   hurtsSelf: "robię/robi/zrobić/zrobię/robić sobie … krzywdę | sobie zrobić/zrobię/robię/robić krzywdę | krzywdę sobie … zrobić/robię/robić | coś sobie zrobić/zrobię | zrobić/zrobię sobie coś | zrobić/zrobię coś sobie | ranić/ranię się",
@@ -158,7 +173,7 @@ const words = {
 };
 const names = {
   ambulance: "potrzebna karetka", numbLeg: "noga, która po zastrzyku pozostaje zdrętwiała lub słaba", numbFoot: "brak czucia w stopie lub nodze po operacji", vomitBlood: "wymioty z krwią", shivering: "dreszcze, które nie mijają, albo bardzo wysoka lub bardzo niska temperatura",
-  noBreath: "ktoś, kto nie oddycha", chest: "ból w klatce piersiowej", breath: "trudności z oddychaniem", attack: "udar lub zawał", throat: "spuchnięte usta, język lub gardło",
+  notWoken: "ktoś, kogo nie można obudzić", noBreath: "ktoś, kto nie oddycha", chest: "ból w klatce piersiowej", breath: "trudności z oddychaniem", attack: "udar lub zawał", throat: "spuchnięte usta, język lub gardło",
   confusion: "splątanie lub niewyraźna mowa", faint: "omdlenie", colour: "sina, szara lub blada skóra albo usta", rash: "plamy, które nie bledną pod naciskiem",
   heart: "bardzo szybkie bicie serca", overdose: "przedawkowanie", pouring: "silne krwawienie lub takie, które nie ustaje", hipOut: "biodro, które mogło wyskoczyć", fall: "groźny upadek", die: "chęć śmierci", harm: "myśl o zrobieniu sobie krzywdy",
   despair: "poczucie, że nie da się dłużej", legAfterFall: "noga, na której nie da się stanąć po upadku", legTurned: "noga, która nagle wygląda na krótszą, wygiętą lub skręconą", hipCantStand: "biodro, na którym nagle nie da się stanąć",

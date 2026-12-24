@@ -18,7 +18,7 @@ Now type `node --version`. If it answers with v22 or more, you can start. The ki
 
 **Why together?** The answers show how it went for people like you. But one hospital alone often has too few
 people like you to say anything fair, and hospitals can't simply hand their patient records to each other.
-Nobody runs a server or a central database for this. A hospital's *desk* is a folder of files on any web
+Nobody has to run a server or a central database for this. A hospital's *desk* is a folder of files on any web
 host. Anyone can add the tables up, in a web page too, and anyone can check them.
 
 - [Why not simply publish the records?](#why-not-simply-publish-the-records)
@@ -45,8 +45,8 @@ NHS England does that, without names. A desk has three things that a public file
   that is 13 of 100 people, and everybody at the 11 hospitals with fewer than 30. It is the right thing
   to do with a public file. A hidden table can count every one of them. But an exact total next to a
   public file about the same people can undo the blanks.
-- **It is quicker.** The files about operations up to March 2025 came out in April 2026. A desk can
-  publish next week.
+- **It can be quicker.** The files about operations up to March 2025 came out in April 2026. Hospitals that
+  have agreed on everything can publish as soon as they have the answers. No hospital has done it yet.
 - **It knows more.** The files don't say, for example, whether a new knee was full or partial. The
   hospital knows that.
 
@@ -84,7 +84,7 @@ fee-for-service Medicare, and for at least half of them the answers have to be c
 [this page](https://www.aaos.org/registries/quality-collaborations/iqr-resources) of the American Academy of
 Orthopaedic Surgeons and in [these
 slides](https://www.aahks.org/wp-content/uploads/2024/11/Health-Policy-Fellow-Update-PRO-PM-AAHKS-Plate-10-29-24.pdf)
-of the American Association of Hip and Knee Surgeons. With this kit, hospitals can count such answers together,
+of the American Association of Hip and Knee Surgeons. With this kit, hospitals could count such answers together,
 and tell the next patient how it went for people like them.
 
 Here are three made-up US hospitals, and how their patients were about a year after they got a new knee:
@@ -156,8 +156,8 @@ node desk.mjs publish --private try/south/desk.private.json --roster try/roster.
 node desk.mjs publish --private try/west/desk.private.json --roster try/roster.json --catalogue examples/eyes/catalogue.json --answers examples/eyes/made-up-west.csv --site try/site --list "LIST NUMBER"
 ```
 
-The command writes the desk's folder, such as `try/site/north`. Everything in that folder is safe to
-send around. Before that, it shows you how many people answered each question, and how many of 100 gave
+The command writes the desk's folder, such as `try/site/north`. Everything in that folder is made to be
+public. Before that, it shows you how many people answered each question, and how many of 100 gave
 an answer that counts, before and after treatment. Look at these numbers. Once they are hidden, nobody
 can notice a mistake in them any more. The command itself stops and asks you in two cases:
 
@@ -231,7 +231,7 @@ catalogue, and have no line with sums. If yours is different, open it on our
 The page writes a small `answers.csv` that this desk can read. The desk in Python doesn't notice when a patient has
 two rows, or when best and worst are swapped in a column, and it gives no figures of a desk's own.
 
-Its first version was written from our documents alone, without a look at our code. What the documents lacked
+An AI wrote its first version from our documents alone, without a look at our code. What the documents lacked
 then is in [PROTOCOL.md](PROTOCOL.md) now, for all who want to write a program of their own.
 
 ## Your own questions
@@ -340,8 +340,8 @@ for each question are usually enough.
 ## What the hiding protects, and what it does not
 
 Somebody who has all published files can read the region's totals, and whatever a desk chooses to
-say about itself. The table of a single desk can't be worked out. That goes for the web host and for
-the person who packs the region, too, as long as all of these answers are published only once. It also
+say about itself. As far as we know, the table of a single desk can't be worked out. That goes for the web
+host and for the person who packs the region, too, as long as all of these answers are published only once. It also
 holds when some desks work together, as long as at least two others stay out of it. All they can work out
 then is what those others have together.
 
@@ -537,7 +537,7 @@ Normally a desk says nothing about itself. With `--own-figures`, `publish` also 
 | `of100` | How many of 100 gave one of the `counted` answers. |
 | `before` | How many of 100 of the same people could do it before treatment. It is only there if the question has a trait with that answer, such as `now`. |
 
-**What a real clinic can safely say about itself** is this: one figure for each question, if at least
+**What a real clinic can say about itself** is this: one figure for each question, if at least
 30 people answered it. Such a figure is about all of them together, so nobody can tell from it who
 said what. There are two exceptions. If all of them said the same, everybody knows what each one said.
 And close to 0 or 100, only a few people are left on one side. Of 35 people, "3 of 100" is exactly

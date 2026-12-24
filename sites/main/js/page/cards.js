@@ -173,7 +173,7 @@ export function weeks(page) {
   const list = el("div", { class: "cards" });
   // Nobody has asked the recovery desk, or it had nothing: then there is nothing about it here.
   const theirs = el("div", { hidden: true }, el("h2", { class: "t-title", tabindex: "-1" }, t`The first weeks at home`),
-    el("p", { class: "t-lead" }, t`The recovery desk knows what official advice in England says. It is a website of its own, and ours too. Your hospital's own instructions come first.`),
+    el("p", { class: "t-lead" }, t`The recovery desk knows what the NHS and some of its hospitals advise. It is a website of its own, and ours too. Your hospital's own instructions come first.`),
     list);
   // The signs that need a call are open to everybody, and nobody has to ask for them. But such a list frightens
   // people who only think about an operation, so it waits behind its own line. Once anybody here has spoken of

@@ -374,7 +374,7 @@ test("a region lists its desks by name, and never by a figure", when, () => {
 test("a region says what happens when one of its desks is missing", when, () => {
   regions.forEach((page, i) => {
     const count = sources.desks.filter(({ region }) => region === sources.regions[i]).length, region = page.h1.replace(/^\d+ desks in /, "");
-    assert.ok(page.without.includes(`The noise only goes away when all ${count} desks are in. With one missing, nobody can read the sum of ${region}, and neither can we.`), page.without);
+    assert.ok(page.without.includes(`The noise only goes away when all ${count} desks are in. With one missing, nobody can read the sum of ${region} from the others.`), page.without);
     assert.ok(page.without.includes(`It is counted from the other eight regions, and it says that ${region} is left out.`), page.without);
     const [sum, noise] = page.cloths;
     assert.ok(page.cloths.length === 2 && sum === 1 && noise > 5, `${region}: ${sum} colour in the sum, ${noise} with one desk missing`);
