@@ -17,16 +17,16 @@ Here a patient, or the daughter who is helping, asks those records in her own wo
 | Everyone | 30 of 100 |
 | Women with a disability who could not kneel before | 12 of 100 |
 
-The page always says what became of the others. Of a hundred such women, 30 more could kneel, but with more difficulty, and 58 could not. It says that most people have the operation for the pain, and that, of everyone, 88 of 100 had less than before. And it says what went wrong for some.
+The page always says what became of the others. Of a hundred such women, 30 more could kneel, but with more difficulty, and 58 could not. It says what became of the pain: of everyone, 88 of 100 had less than before. And it says what went wrong for some.
 
 ## Try it in three minutes
 
 No key needed.
 
-1. Open [the site](https://a-hundred.like-you.workers.dev) and tap the first example, "I live alone. I want to kneel in my garden again". An agent finds the questions that people were really asked, and quotes the words it heard.
+1. Open [the site](https://a-hundred.like-you.workers.dev) and tap the first example, "I live alone. I want to kneel in my garden again and sleep through the night." An agent finds the questions that people were really asked, and quotes the words it heard.
 2. Keep both goals and tap four answers. A hundred people show how it went. Switch to **Everyone**, or tap what is underlined and become somebody else.
-3. The guide has noticed *I live alone*, and wants to ask two other websites about it. Read the exact words, then press **Ask both**.
-4. Open **256 desks** at the top. It lists every website that was asked, every word that left the page, and what the AI read and wrote.
+3. After a moment the guide says that it has noticed *I live alone*, and offers to ask two more of our websites. Read the exact words, then press **Ask both**.
+4. Open **256 desks, 2 websites** at the top. It lists every website that was asked, every word that left the page, and what the AI read and wrote.
 5. On [Check our work](https://a-hundred.like-you.workers.dev/check/), add the desks of a region one by one until the noise is gone. Then play the AI and try to make it lie.
 
 There is a small amount of AI for every day, for all visitors together. When that is used up, the page says so, and the five steps still work. Then code does the agents' part: it matches your words in step 1, and in step 3 it asks our two desks, where code finds the answer. Only other teams' websites can't be asked without an AI. A key of your own or a model on your computer brings the agents back.
@@ -100,27 +100,41 @@ New here: you say in your own words what you want to do again, and the answer is
 
 ## Run it on your computer
 
-Node 22.15 or later. No framework, no bundler, and nothing to install for the websites themselves.
+Node 22.15 or later. No framework, no bundler, and nothing to install for the websites themselves. In the folder of this project:
 
 ```sh
-npm run data        # downloads the six public files and checks them
-npm run build       # hides the tables and builds 259 agentic websites
-npm run serve       # http://localhost:8100 and eleven more addresses
-npm ci && npm test  # needs Chrome
-npm run check       # the challenge's own check, at all twelve addresses
+npm run data   # downloads the six public files and checks them: seconds
+npm run build  # hides the tables and builds 259 agentic websites: a minute or two
+npm run serve  # http://localhost:8100 and eleven more addresses, until you press Ctrl+C
 ```
 
-With a model on your own computer nothing you type leaves it: start Ollama or LM Studio, open **AI guide** at the top of the page, and pick one under **A model on this computer**.
+With a model on your own computer nothing you type leaves it: start Ollama or LM Studio, open **Set up the AI guide** at the top of the page, and pick one under **A model on this computer**.
 
-## Five files worth opening
+To check our work, once the data and the build are there:
+
+```sh
+python3 tests/second-look/second_look.py  # opens two hidden tables and counts again, with none of our code: seconds
+npm run check                             # the challenge's own check, at all twelve addresses: needs Chrome
+npm ci                                    # one package, with which the tests open Chrome
+npm test                                  # everything: about 25 minutes with 4 processors
+```
+
+## Six files worth opening
 
 | File | Why |
 | --- | --- |
+| [`sites/main/agents/hundred.hocon`](sites/main/agents/hundred.hocon) | the three agents of our page: what each is told, and what it may do |
 | [`kit/lib/hide.js`](kit/lib/hide.js) | how two desks agree on the same random numbers without sending them |
 | [`shared/count/count.js`](shared/count/count.js) | adds the hidden tables up in the browser, and names a desk whose table was changed on the way |
 | [`shared/guard/guard.js`](shared/guard/guard.js) | stands between a model's words and the page |
 | [`sites/main/bridge/reply.js`](sites/main/bridge/reply.js) | what another team's agent gets when it asks us |
 | [`tests/page/parts/guide.mjs`](tests/page/parts/guide.mjs) | "what the visitor taps never leaves the page": two visits with different answers, compared request by request |
+
+That last test alone takes half a minute, after `npm ci`:
+
+```sh
+node --test --test-name-pattern="never leaves the page" tests/page/page.test.mjs
+```
 
 ## What is where
 
@@ -130,7 +144,7 @@ With a model on your own computer nothing you type leaves it: start Ollama or LM
 | [`sites/`](sites/) | the main site, the evidence desk, the recovery desk and the template of the hospital desks |
 | [`shared/`](shared/) | the list of questions, the counting, the guard, the drawn people, the agents |
 | [`research/`](research/) | how the matching was chosen and tested, and the faults we found in the records |
-| [`review/`](review/) | the attack on our own desks, with every program that was used |
+| [`review/`](review/) | the attack on our own desks, with every program that was used, and what others found who read the code and followed these documents |
 | [`worker/`](worker/) | the relay for our daily allowance |
 | [`docs/`](docs/) | [what it does and why](docs/PRODUCT.md), [how the parts fit](docs/ARCHITECTURE.md), [whether your mother can use it](docs/ACCESSIBILITY.md), [a second look at the kit's hiding](docs/KIT-REVIEW.md) |
 | [`examples/`](examples/walking-group/) | a small website of a made-up walking group that asks ours |
