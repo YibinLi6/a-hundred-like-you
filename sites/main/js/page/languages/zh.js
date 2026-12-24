@@ -1131,6 +1131,7 @@ const sentences = {
   "The goal finder is looking for what you want to do again": "找目标的助手正在看您想重新做什么",
   "The sheet writer is writing your questions": "写问题单的助手正在写您的问题",
   "Asking the desks how it went for others": "正在问各个网页，别人后来怎么样",
+  "Counting it again for other people": "正在为其他人重新数一遍", // not read yet
   "The evidence desk is looking through its research": "我们的医学研究网页正在查它的研究资料",
   "The recovery desk is looking through its advice": "我们的康复网页正在查它的建议",
   "Your hospital's desk is looking up its figure": "我们为您医院做的网页正在查它的数字",
