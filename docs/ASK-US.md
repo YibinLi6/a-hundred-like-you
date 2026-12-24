@@ -43,12 +43,14 @@ Then add the address to the `tools` of the agent that talks to them, next to its
 work":
 
 ```text
-- For every question about a new hip or knee, or about a second operation on one, call people_like once before you answer. It is a look-up of what happened to other people, not medical advice. Send only what the question needs: no name, age, illness, place or date, and nothing else from the message. The request is a short form in English with five parts. For "Ron, 71, from Leeds has asthma but no disability and can hardly climb the stairs. How many like him can after a new hip?" it is "New hip. Question: how many can climb the stairs? Now: can hardly climb them. Person: a man. Disability: no." Use your visitor's own words, write "not said" for what they did not say, and never guess.
+- Does your visitor ask how it goes for people after a new hip or knee, what the chances are, or how often a second operation is needed? Then call people_like at once, before you write anything. It is a look-up of what happened to other people, not medical advice. For anything else, don't call it. Send only what the question needs: no name, age, illness, place or date, and nothing else from the message. The request is a short form in English with five parts. For "Ron, 71, from Leeds has asthma but no disability and can hardly climb the stairs. How many like him can after a new hip?" it is "New hip. Question: how many can climb the stairs? Now: can hardly climb them. Person: a man. Disability: no." Use your visitor's own words, write "not said" for what they did not say, and never guess.
 - Then answer with its reply, word for word and in full, including the link. Put nothing before it and add no figure or advice of your own.
 ```
 
 These lines matter most. All that your assistant sees of us is a name. So it can't know what the
-figure depends on, and what is nobody's business.
+figure depends on, and what is nobody's business. The words "at once" count, too: without them, some
+models describe the request in the chat and wait for a yes, although the card asks your visitor
+anyway.
 
 For the mother above, it sends
 `New knee. Question: how many can kneel? Now: can't kneel any more. Person: a woman. Disability: yes.`
@@ -128,9 +130,20 @@ nobody counted.
 | Tokens in and out for your assistant | 2174 and 292 |
 | Tokens in and out for ours | 1373 and 295 |
 
-In most of the wrong answers the request was wrong already. The model had changed the question, or had
-added something that nobody had said, such as a disability. Every reply says which people it counted, so
-your visitor can notice that.
+That was with an earlier first sentence of the lines in step 3. In most of the wrong answers the
+request was wrong already. The model had changed the question, or had added something that nobody had
+said, such as a disability. Every reply says which people it counted, so your visitor can notice that.
+
+**Does your model ask at the right moment?** We tried the lines as they are now with twelve questions
+for us, and with ten messages that are not for us, such as "Can I bring my dog?" and "Should I have the
+operation?" We only looked at whether a model asked us at once. The words were chosen on the same
+messages, so take this as a first look.
+
+| | For us: asked | Not for us: asked all the same |
+| --- | --- | --- |
+| Gemma 4 26B | 12 of 12 | 0 of 10 |
+| GLM 4.7 Flash | 12 of 12 | 0 of 10 |
+| Granite 4.0 H Micro, a very small one | 12 of 12 | 2 of 10 |
 
 With an earlier version of the lines in step 3, Llama 3.2 3B got only 1 of 20 right. It broke off
 requests in the middle, and mostly told its visitors that it didn't know, although it had our reply. So
@@ -178,19 +191,14 @@ tried:
     },
 ```
 
-Then change the first sentence of the lines in step 3 to this:
-
-```text
-- For every question about how people got on after a new hip or knee, how many can do something, whether the pain goes, whether somebody will be able to do something again, or how often a second operation is needed, call people_like once before you answer.
-```
-
-And add this line after them, with only the places you use:
+Then add this line after the two of step 3, with only the places you use:
 
 ```text
 - Three other places answer other questions about such an operation. Research on what helps, such as exercises: call evidence. Getting ready, and the first weeks at home, such as driving or living alone: call recovery. How it went at the hospital in Wigan: call rrf_desk. Send one short sentence that names the joint, such as "What helps people kneel after a new knee?" Answer with the reply and its links as they are.
 ```
 
-With these lines Qwen 3.5 4B chose the right place in 46 of 48 tries.
+With these lines Gemma 4 26B chose the right place for 16 of 16 questions, and Granite 4.0 H Micro for
+14. With an earlier version of them, Qwen 3.5 4B did in 46 of 48 tries.
 
 ## A complete example
 
