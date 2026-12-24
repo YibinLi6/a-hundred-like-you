@@ -1164,7 +1164,7 @@ const sentences = {
   "Ask both": "Preguntar a las dos",
   "{1}:": "{1}:",
   "two other websites": "otras dos páginas web",
-  "another website": "otra página web", // not read yet
+  "Shall I ask about it?": "¿Pregunto por eso?", // not read yet
   "our own website about what research has found": "una página web nuestra sobre lo que dicen los estudios",
   "our own website about the first weeks at home": "una página web nuestra sobre las primeras semanas en casa",
   "our own website, not run by the hospital": "una página web nuestra, no del hospital",
@@ -1182,13 +1182,13 @@ const sentences = {
   // --- Who was asked ------------------------------------------------------------------------------
 
   "Who was asked": "A quién se preguntó",
-  "1 desk": "1 página",
-  "{1} desks": "{1} páginas",
+  "1 desk": "1 hospital", // not read yet
+  "{1} desks": "{1} hospitales", // not read yet
   "1 website": "1 web",
   "{1} websites": "{1} webs",
   "{1} hospital desks": { one: "{1} página nuestra sobre un hospital", other: "{1} páginas nuestras sobre hospitales" },
-  "{1} desks, {2}": { one: "{1} página, {2}", other: "{1} páginas, {2}" },
-  "added up": "sumadas",
+  "{1} desks, {2}": { one: "{1} hospital, {2}", other: "{1} hospitales, {2}" }, // not read yet
+  "added up": "sumados", // not read yet
   "left out": "fuera de la suma",
   "For each question, your browser fetched one file, one for each region that answered.": "Para cada pregunta, su navegador ha cargado un archivo, uno por cada región que ha respondido.",
   "For each question, your browser fetched {1} files, one for each region that answered.": {

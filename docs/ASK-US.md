@@ -21,7 +21,7 @@ Code counts this in your visitor's browser, from answers that NHS England publis
   both sides, usually in four short calls.
 - **We see** no word of what your visitors write. Our web server sees the address of your site, which
   tables are loaded, such as those for kneeling after a new knee, and your visitor's internet address, as
-  every web server does. We set no cookies, and nobody counts visits.
+  every web server does. We set no cookies, and we don't count visits.
 - **If we are down,** your page goes on working, and your assistant hears that no answer came. If only a
   part of England can't be reached, the reply says which.
 - **You may show our figures,** on a site that earns money, too. The records are under the
@@ -126,8 +126,8 @@ woman or man, and whether they have a disability. No names, no ages, no illnesse
 dates, and nothing else from the message.
 
 **Your visitor sees it first.** Before anything is sent, a card shows our name and the first 140
-characters of the request. The short form nearly always fits, so they can read every word of it. If they
-say no, nothing of ours is opened. If they choose "Always allow", the card stays away until they load the
+characters of the request. The short form fitted 54 times of 60 [in our test](#how-well-it-works), so most of
+the time they can read every word of it. If they say no, nothing of ours is opened. If they choose "Always allow", the card stays away until they load the
 page again.
 
 **It goes to the AI that your page uses.** Our assistant runs in your visitor's browser, on the same AI
@@ -170,8 +170,8 @@ behind the question. Then you get two sentences and the link, about 400 characte
   how the others did. People who needed help with the form did worse than others who started out
   alike. If the missing people had done that much worse, a typical figure for everyone would be lower
   by about 6 of 100.
-- It has no figures by age. We don't ask about age on our page either. Below each answer there stands what
-  it was at four ages, for the same people.
+- It has no figures by age. We don't ask about age on our page either. Below the answer there stands what
+  it was at four ages, for the same people, where enough of them were of that age.
 - It remembers nothing. Your assistant can ask us once for each message of your visitor, so everything
   belongs in one request.
 - Use `people_like`, not `hundred`. That one is the guide on our own page.
