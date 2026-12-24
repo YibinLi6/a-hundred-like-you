@@ -86,6 +86,9 @@ export function together(...sentences) {
   return new Sentence((language) => joined(some.flatMap((one, i) => [i > 0 ? language.between ?? " " : "", inGap(one, language)].flat())));
 }
 
+/** Texts and sentences right beside each other, as one. */
+export const beside = (...texts) => new Sentence((language) => joined(texts.flatMap((one) => inGap(one, language))));
+
 /** With a capital first letter. */
 export const capital = (sentence) => sentence.changed((text, i, code) => (i === 0 ? text.charAt(0).toLocaleUpperCase(code) + text.slice(1) : text));
 
