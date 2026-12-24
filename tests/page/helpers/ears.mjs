@@ -97,13 +97,12 @@ export const faultsByEar = (page, elsewhere) => page.evaluate((elsewhere) => {
   const levels = all(HEADINGS).map((one) => Number(one.localName[1]));
   if (levels[0] !== 1 || levels.lastIndexOf(1) !== 0 || levels.some((level, i) => i > 0 && level > levels[i - 1] + 1)) faults.push({ fault: "titles", levels: levels.join(" ") });
 
-  for (const one of all(`${HEADINGS}, ${CONTROLS}, ${PICTURES}`)) {
+  const pictures = [...document.querySelectorAll(PICTURES)].filter(isRead); // also the crowd, which stands behind all scenes
+  for (const one of [...all(`${HEADINGS}, ${CONTROLS}`), ...pictures]) {
     const name = wordsOf(one.computedName), text = wordsOf(one.textContent);
     if (!name[0]) faults.push({ fault: "name", html: one.outerHTML.slice(0, 120) });
     if (text.some((word, i) => i > 0 && name.includes(text[i - 1] + word)) || JOINED.test(one.computedName)) faults.push({ fault: "joined", name: one.computedName });
   }
-
-  const pictures = [...document.querySelectorAll(PICTURES)].filter(isRead); // the crowd stands behind all scenes
   if (pictures.length > 10) faults.push({ fault: "pictures", count: pictures.length });
 
   let before = null;
