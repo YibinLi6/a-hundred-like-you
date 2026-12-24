@@ -12,7 +12,7 @@ import { fromMe } from "./wording.js";
  */
 export const sowingQuestion = (month, whose = null) => [
   fromMe(t`My operation is in ${month}.`, whose),
-  whose ? t`What could my ${whose} sow once kneeling is allowed again?` : t`What could I sow once I may kneel again?`,
+  whose ? t`What could my ${t(whose)} sow once kneeling is allowed again?` : t`What could I sow once I may kneel again?`,
 ];
 
 /**

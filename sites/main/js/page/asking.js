@@ -1,9 +1,10 @@
 // What the page says about who gets to read what: when the guide offers to ask another website, on the
 // card before something goes to one, and in the panel "Who was asked".
 
-import { inWords } from "../../count/sentences.js";
+import { inWords, placeName } from "../../count/sentences.js";
 import { el } from "../../ui/dom.js";
-import { capital, list, t } from "../../ui/translate.js";
+import { askingFor } from "../../ui/guide.js";
+import { capital, list, ours, t } from "../../ui/translate.js";
 import { DESKS, SAY } from "./wording.js";
 
 /** Whose website it is, by its kind (see Partners.siteOf). An address alone tells nobody that. */
@@ -14,11 +15,12 @@ export const WHOSE = {
   partner: t`somebody else's website. We don't run it and haven't checked it.`,
 };
 
-/** The one who is asked, for the card: their name, whose website it is, and its address. */
-export const askedOne = ({ name, short = name, kind, host }) => [short, WHOSE[kind], host];
+/** A website in the middle of a sentence. The one of a hospital has its `place`. */
+const inSentence = ({ kind, name, place }) => DESKS[kind] ?? (place ? t`the desk for ${placeName(place)}` : name);
+export const nameOf = (site) => (site.kind === "partner" ? site.name : capital(inSentence(site)));
 
-const inSentence = ({ kind, name, short = name }) => DESKS[kind] ?? short.replace(/^The /, "the ");
-const nameOf = ({ kind, name, short = name }) => (DESKS[kind] ? capital(DESKS[kind]) : short);
+/** The one who is asked, for the card: their name, whose website it is, and its address. */
+export const askedOne = (site) => [nameOf(site), WHOSE[site.kind], site.host];
 /** The websites that these offers go to, each of them once. */
 const sitesOf = (offers) => [...new Map(offers.map(({ site }) => [site.host, site])).values()];
 
@@ -43,9 +45,17 @@ export function offerOf(offers) {
 
 /** What stands there while they are asked. */
 export const whileAsking = (offers) => t`Asking ${list(sitesOf(offers).map(inSentence))}`;
+/** And while the guide asks one of them on its own. The request is in the visitor's words, and stays as it is. */
+export const asking = (site, request) => askingFor(inSentence(site), request);
+
+/** The list keeps the names in English, and in full: "The desk for answers from people operated on at ...". */
+function fullName(name) {
+  const [, hospital] = /^The desk for answers from people operated on at (.+)$/.exec(name) ?? [];
+  return hospital ? t`The desk for answers from people operated on at ${placeName(hospital)}` : ours(name);
+}
 
 export const ASKED = {
-  sites: { whose: ({ whose }) => WHOSE[whose] },
+  sites: { name: ({ site }) => fullName(site), whose: ({ whose }) => WHOSE[whose] },
   ai: { reads: SAY.promise },
 };
 

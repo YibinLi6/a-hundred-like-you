@@ -4,7 +4,7 @@
 
 import { el, fill } from "../../ui/dom.js";
 import { giver, taker } from "../../ui/handover.js";
-import { t, together } from "../../ui/translate.js";
+import { ENGLISH, spokenNow, t } from "../../ui/translate.js";
 import { offerOf } from "./asking.js";
 
 /** So long the first number stands on the stage before the guide offers anything, in milliseconds. */
@@ -29,7 +29,7 @@ const TAKERS = [26, 41];
  * stage    the stage above the bar, where people should stay in sight
  * ask      (ids) => sends these offers. The promise settles when there is an answer, or none will come
  * write    () => opens the message box
- * read     (text) => says it to a screen reader
+ * read     (...line) => says it to a screen reader
  * keepRoom () => tells the page how high the bar is now
  */
 export function offers({ agents, stage, ask, write, read, keepRoom }) {
@@ -58,7 +58,7 @@ export function offers({ agents, stage, ask, write, read, keepRoom }) {
   let isWhole = false; // she wants to see the slips, whatever they cover
   let isGoing = false; // they were sent, and nobody has answered yet
   let timer = 0;
-  let drawn = []; // the ids of the offers that can be read there. No tap sends any other
+  let drawn = [], drawnIn = null; // the ids of the offers that can be read there, and in which language. No tap sends any other
   let since = Infinity; // when they came up
   let heard = []; // the ids of those that a screen reader was told about, once
 
@@ -67,17 +67,19 @@ export function offers({ agents, stage, ask, write, read, keepRoom }) {
     if ((hidden || isGoing) && element.contains(document.activeElement)) element.parentElement.focus({ preventScroll: true });
     element.hidden = hidden;
     element.parentElement?.classList.toggle("handing", isGoing && !hidden);
-    const ids = all.map(({ id }) => id);
-    if (hidden || isGoing || String(ids) === String(drawn)) return;
-    drawn = ids;
+    const ids = all.map(({ id }) => id), language = spokenNow();
+    if (hidden || isGoing || (language === drawnIn && String(ids) === String(drawn))) return;
+    [drawn, drawnIn] = [ids, language];
     isWhole = false;
     const { say, to } = offerOf(all);
     fill(title, say.map((sentence, i) => [i > 0 && " ", el("span", {}, sentence)]));
     fill(short, say.at(-1));
     fill(yes, all.length > 1 ? t`Ask both` : t`Ask`);
-    fill(slips, all.map(({ request, site }, i) => {
+    fill(slips, all.map(({ request, says, site }, i) => {
       const [name, whose] = to(site);
-      return el("li", {}, el("blockquote", { dir: "auto" }, el("b", {}, t`${name}:`, " "), el("q", {}, request)), taker({ who: TAKERS[i] }), el("p", {}, el("b", {}, name), el("i", {}, ","), " ", whose));
+      // The desks read English. Whoever reads another language has to know what the words mean before they go.
+      const words = language === ENGLISH ? el("q", {}, request) : [el("q", {}, says), " ", el("span", { class: "sent" }, t`It goes out in English:`, " ", el("q", { lang: ENGLISH.code }, request))];
+      return el("li", {}, el("blockquote", { dir: "auto" }, el("b", {}, t`${name}:`, " "), words), taker({ who: TAKERS[i] }), el("p", {}, el("b", {}, name), el("i", {}, ","), " ", whose));
     }));
     if (since < Infinity) comesUp();
   }
@@ -99,8 +101,10 @@ export function offers({ agents, stage, ask, write, read, keepRoom }) {
     fit();
     if (String(drawn) === String(heard)) return; // the visitor was somewhere else on the page for a while
     heard = drawn;
-    // Whoever listens is somewhere else, too, and has to hear where they can say yes or no.
-    read(together(...[title, ...slips.querySelectorAll("blockquote")].map((part) => part.textContent), t`The buttons for this are at the end of the page.`));
+    // Whoever listens is somewhere else, too, and has to hear where they can say yes or no. A slip can have
+    // words in two languages, so what is read out is made of the same elements.
+    const words = [title, ...slips.querySelectorAll("blockquote")].flatMap((part) => [...part.cloneNode(true).childNodes, " "]);
+    read([words, t`The buttons for this are at the end of the page.`]);
   }
 
   function wear(look) {

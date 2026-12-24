@@ -23,18 +23,18 @@ const TOO_FEW = {
   conditions: [t`said the same about other health conditions as you`, t`other health conditions`],
   long: [t`said the same as you about how long it has been a problem`, t`how long it has been a problem`],
 };
-/** For each goal, how to say that somebody's answer was better than their own before the operation, and that it was worse. */
-const EASIER = [t`found it easier`, t`found it harder`];
+/** For each goal, how to say that so many had a better answer than their own before the operation, and that so many had a worse one. */
+const EASIER = [(n) => t`${n} found it easier`, (n) => t`${n} found it harder`];
 const THAN_BEFORE = {
   kneel: EASIER, shop: EASIER, socks: EASIER, stairs: EASIER, wash: EASIER, transport: EASIER,
-  pain: [t`had less pain`, t`had more pain`],
-  night: [t`had pain in bed on fewer nights`, t`had pain on more nights`],
-  sudden: [t`had sudden pain on fewer days`, t`had sudden pain on more days`],
-  walk: [t`could walk for longer`, t`could not walk for as long`],
-  stand: [t`found it less painful`, t`found it more painful`],
-  limp: [t`limped less often`, t`limped more often`],
-  work: [t`had less pain in the way`, t`had more pain in the way`],
-  giveway: [t`felt it less often`, t`felt it more often`],
+  pain: [(n) => t`${n} had less pain`, (n) => t`${n} had more pain`],
+  night: [(n) => t`${n} had pain in bed on fewer nights`, (n) => t`${n} had pain on more nights`],
+  sudden: [(n) => t`${n} had sudden pain on fewer days`, (n) => t`${n} had sudden pain on more days`],
+  walk: [(n) => t`${n} could walk for longer`, (n) => t`${n} could not walk for as long`],
+  stand: [(n) => t`${n} found it less painful`, (n) => t`${n} found it more painful`],
+  limp: [(n) => t`${n} limped less often`, (n) => t`${n} limped more often`],
+  work: [(n) => t`${n} had less pain in the way`, (n) => t`${n} had more pain in the way`],
+  giveway: [(n) => t`${n} felt it less often`, (n) => t`${n} felt it more often`],
 };
 
 /** "12 of 100", for the middle of a sentence. */
@@ -152,11 +152,11 @@ export function sayChange({ id }, change) {
   const isSame = change.same > 0, isWorse = change.worse > 0;
   // Nobody can do better than somebody who gave the best answer before.
   if (change.better === 0) {
-    return [isWorse ? t`For ${same} of 100 it was the same as before the operation, and ${worse} ${didWorse}.` : t`For ${same} of 100 it was the same as before the operation.`];
+    return [isWorse ? t`For ${same} of 100 it was the same as before the operation, and ${didWorse(worse)}.` : t`For ${same} of 100 it was the same as before the operation.`];
   }
-  const first = capital(t`${better} of 100 ${didBetter} than before the operation.`);
-  if (isSame) return [first, isWorse ? t`For ${same} it was the same, and ${worse} ${didWorse}.` : t`For ${same} it was the same.`];
-  return isWorse ? [first, capital(t`${worse} ${didWorse}.`)] : [first];
+  const first = capital(t`${didBetter(t`${better} of 100`)} than before the operation.`);
+  if (isSame) return [first, isWorse ? t`For ${same} it was the same, and ${didWorse(worse)}.` : t`For ${same} it was the same.`];
+  return isWorse ? [first, capital(t`${didWorse(worse)}.`)] : [first];
 }
 
 /**
@@ -256,6 +256,9 @@ function sayRegions({ answered, asked, leftOut }) {
   return together(...leftOut.map(sayRegion), others);
 }
 
+/** A hospital in the middle of a sentence: "the Royal Wolverhampton". The article is for English only. */
+export const placeName = (name) => (/^the /i.test(name) ? t`the ${name.slice(4)}` : name);
+
 /**
  * What one hospital's desk says on its own.
  *
@@ -263,7 +266,7 @@ function sayRegions({ answered, asked, leftOut }) {
  * :return: { number, sentence, before, from, aloud }. Without a figure only `sentence` and `aloud`.
  */
 export function sayOwn(question, own) {
-  const hospital = own.name.startsWith("The ") ? t`the ${own.name.slice(4)}` : own.name;
+  const hospital = placeName(own.name);
   if (!own.ok) {
     return only({
       late: t`The desk for ${hospital} did not answer in time, so its figure is not shown.`,
@@ -275,7 +278,7 @@ export function sayOwn(question, own) {
   if (!own.figure) return only(t`Fewer than ${FEWEST_PEOPLE} people operated on at ${hospital} answered this. That is too few to say something fair. It is why the desks add up.`);
   const { figure } = own;
   const number = sayNumber(figure.of100 / 100);
-  const sentence = t`About six months after ${NEW_JOINT[question.joint]}, ${number} of 100 people operated on at ${hospital} ${t(question.can)}.`;
+  const sentence = t`About six months after ${NEW_JOINT[question.joint]}, ${number} of 100 people operated on at ${hospital} ${t(question.can, number)}.`;
   const before = figure.before === undefined ? "" : t`Before the operation it was ${sayNumber(figure.before / 100)} of 100.`;
   const from = t`About ${figure.people} people answered there.`;
   return { number: capital(t`${number}`), sentence, before, from, aloud: together(sentence, before, from) };

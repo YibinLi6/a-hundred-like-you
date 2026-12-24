@@ -6,6 +6,8 @@
 .table { display: grid; grid-template-columns: minmax(0, 54rem) minmax(17rem, 1fr); gap: 4rem; align-items: start; padding: .8125rem var(--side) 2.5rem; }
 /* It stays in sight beside the paper. Where it is higher than the window, that is true of its last button. */
 .sheet .side { position: sticky; top: min(2rem, calc(100svh - var(--bar, 0px) - var(--high, 0px) - 1rem)); }
+.copy { grid-column: 1; }
+.copy h2.t-say { margin-bottom: 1.5rem; }
 .sheet .side > * + * { margin-top: 1.5rem; }
 .sheet .side > p:empty { display: none; }
 .do { display: flex; flex-wrap: wrap; gap: .75rem; }
@@ -80,6 +82,7 @@
 }
 @media screen and (max-width: 58rem) {
   .table { grid-template-columns: minmax(0, 1fr); padding-inline: 0; }
+  .copy h2.t-say { margin-inline: var(--side); }
   .table .paper { padding: 1.75rem var(--side); }
   .sheet .side { display: block; padding: 0 var(--side); }
   .sheet .side > * + * { margin-top: 1.25rem; }
@@ -100,6 +103,7 @@
 @media screen and (max-width: 19rem) {
   .table .paper :is(h2, h3) { font-size: min(1.75rem, 9.5vw); }
   .table .asks li p:first-child { font-size: min(1.3125rem, 9.5vw); }
+  :root:not(:lang(en)) .table .all li { font-size: min(1em, 10.5vw); }
   .table .paper details li { display: block; }
   .table .paper details .words { margin-block: 0; }
 }
@@ -108,6 +112,8 @@
   @page { margin: 11mm; }
   body:has(.sheet:not([hidden])) .top, .sheet .stand, .trial, .sheet .side, .paper button, .paper details { display: none !important; }
   .table { display: block; padding: 0; }
+  .copy { break-before: page; }
+  .copy > h2 { display: none; }
   .paper { --u: var(--type, 9.6pt); padding: 0; }
   .tight .paper { --close: 1; }
   .tight footer p { display: inline; }

@@ -46,7 +46,7 @@ function hospitalSearch(page, { id, onPick }) {
     say(near.length === 0 ? t`No hospital here has that name. Try the town, or part of the name.`
       : exact.length === 0 ? t`Did you mean one of these?`
       : exact.length > MOST ? t`${exact.length} hospitals fit. Type a little more, or choose one of these.` : "");
-    fill(found, near.slice(0, MOST).map((desk) => el("button", { type: "button", onClick: () => onPick(desk) }, desk.name, " ", el("small", {}, desk.town))));
+    fill(found, near.slice(0, MOST).map((desk) => el("button", { type: "button", lang: "en", onClick: () => onPick(desk) }, desk.name, " ", el("small", {}, desk.town))));
     return said || (exact.length === 1 ? t`1 hospital fits.` : t`${exact.length} hospitals fit.`);
   }
 
@@ -104,7 +104,7 @@ export function hospital(page) {
     visit.setHospital(desk.code);
     name.focus();
   } });
-  const name = el("h3", { class: "t-head", tabindex: "-1" });
+  const name = el("h3", { class: "t-head", lang: "en", tabindex: "-1" });
   const why = el("p");
   const says = el("div");
   const own = el("div", { class: "own" }, name, why, says);

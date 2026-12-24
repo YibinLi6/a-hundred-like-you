@@ -93,7 +93,7 @@
 /* === Elements =================================================================================== */
 
 *, ::before, ::after { box-sizing: border-box; }
-html { font-size: clamp(100%, min(1.1111vw, 1.7778svh), 200%); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-bottom: calc(var(--bar, 0px) + 1rem); }
+html { quotes: "\201C" "\201D"; font-size: clamp(100%, min(1.1111vw, 1.7778svh), 200%); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-bottom: calc(var(--bar, 0px) + 1rem); }
 body { margin: 0; background: var(--ground); color: var(--ink); font: var(--t-body)/1.45 var(--text); overflow-wrap: break-word; }
 h1, h2, h3, h4, p, ul, ol, dl, dt, dd, figure, blockquote, fieldset, legend { margin: 0; padding: 0; border: 0; }
 ul, ol { list-style: none; }
@@ -167,7 +167,7 @@ svg, canvas, img { display: block; }
   .top { gap: 0 1rem; padding-top: .5rem; line-height: 1.15; }
   .top a, .top button { min-height: var(--touch); margin-block: -.3rem; padding-block: 1.05rem; }
   .top button { text-underline-offset: .18em; }
-  .top:where(:has(> :not([hidden]) ~ :not([hidden]) ~ :not([hidden]))) > * { flex: 0 1 auto; max-width: 5.4em; }
+  .top:where(:has(> :not([hidden]) ~ :not([hidden]) ~ :not([hidden]))) > * { flex: 0 1 auto; max-width: 5.8em; }
   .top button span { display: block; } /* "256 desks," above "2 websites" */
 }
 /* A low window has no height to give away. */
@@ -329,8 +329,8 @@ svg, canvas, img { display: block; }
 .request h2 { font-size: var(--t-sub); letter-spacing: -.01em; }
 .request .panel-body { gap: 1.5rem; margin-top: 1.25rem; }
 .request blockquote { padding: 1.5rem 1.75rem 1.75rem; background: #FFF; color: #1D1B2E; text-wrap: balance; }
-.request blockquote::before { content: "\201C"; }
-.request blockquote::after { content: "\201D"; }
+.request blockquote::before { content: open-quote; }
+.request blockquote::after { content: close-quote; }
 /* One of our people hands the words to another behind a desk. The slip hangs between their hands and
    grows upwards. The pictures end at the hands; 150, 210 and 210 are their sizes (handover.js). The
    names stand below both, and a long one has half the width. */

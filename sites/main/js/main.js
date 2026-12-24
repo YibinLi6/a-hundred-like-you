@@ -5,6 +5,7 @@ import { countOnce } from "../ui/once.js";
 import { giveUp, release, report } from "./early.js";
 import { arrive } from "./page/arrive.js";
 import { hospitalIn } from "./page/from-hospital.js";
+import { ownLanguage } from "./page/language.js";
 import { Stage } from "./page/stage.js";
 
 // The names of all the other files stand in the page, where tools/preload.mjs has written them. So the
@@ -16,7 +17,7 @@ if (hospital !== null) history.replaceState(history.state, "", location.pathname
 
 let page = null;
 countOnce(document);
-const first = arrive();
+const openLanguage = ownLanguage(), first = arrive();
 const stage = new Stage(document.getElementById("stage"), { bar: document.getElementById("guide") });
 stage.stand(first.stand);
 document.getElementById("name").addEventListener("click", (event) => {
@@ -52,6 +53,7 @@ try {
   const base = new URL("../", import.meta.url).href;
   const [{ start }, example] = await Promise.all([import("./page/start.js"), openExample(base)]);
   page = await start({ stage, arrive: first, base, example, hospital });
+  await openLanguage(page);
   first.open(page);
   example?.play(page);
   release();

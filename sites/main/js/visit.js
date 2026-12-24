@@ -59,6 +59,7 @@ export class Visit extends Emitter {
   #everyones = new Map(); // question id > the count of everybody's answers, without the visitor's own
   #hospital = null;
   #paper = new Paper();
+  #spoken = null; // the language of the page, unless it is English
 
   /**
    * catalogue  the parsed catalogue.json
@@ -653,8 +654,19 @@ export class Visit extends Emitter {
     this.#layOut();
   }
 
+  /**
+   * The page speaks another language now (ui/translate.js), or English again without one. Until the
+   * visitor has written something, so does the guide.
+   */
+  async speak(language = null) {
+    if (language) await learn(language.code);
+    if (!this.words.length) this.finder.language = language?.code ?? null;
+    this.#spoken = language;
+    if (this.sheet) this.#layOut();
+  }
+
   #layOut() {
-    this.sheet = this.#paper.layOut(this.#ready(), this.#open());
+    this.sheet = this.#paper.layOut(this.#ready(), this.#open(), this.#spoken);
     this.#changed("sheet");
   }
 
