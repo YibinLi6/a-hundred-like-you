@@ -108,9 +108,15 @@ test("on a phone each cell about a danger says what it is", { skip }, async (t) 
 
 test("it prints on two sheets, dark on white, in letters that can be read", { skip }, async (t) => {
   const page = await open(t);
-  for (const format of ["A4", "Letter"]) {
-    const pdf = await page.pdf({ format });
-    assert.equal(pdf.toString("latin1").match(/\/Type\s*\/Page\b(?!s)/g).length, 2, format);
+  // The same words take a little more room on one computer than on another. So it has to be two sheets also
+  // with three lines more on the first one, or on the second.
+  for (const longer of [null, ".first", "main"]) {
+    const lines = longer && await page.addStyleTag({ content: `${longer} { border-bottom: calc(3 * 1.26 * var(--t-lead)) solid transparent; }` });
+    for (const format of ["A4", "Letter"]) {
+      const pdf = await page.pdf({ format });
+      assert.equal(pdf.toString("latin1").match(/\/Type\s*\/Page\b(?!s)/g).length, 2, `${format}, more lines in ${longer}`);
+    }
+    await lines?.evaluate((style) => style.remove());
   }
   await page.emulateMedia({ media: "print" });
   const { smallest, pale, dark } = await page.evaluate(() => {
