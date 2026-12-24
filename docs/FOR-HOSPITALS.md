@@ -4,6 +4,23 @@ Our kit is a small, free program. With it, hospitals count their patients' answe
 
 We show it with hips and knees in England, because those answers are public. A hospital would need it for answers that nobody publishes: another operation, this year's patients, or whether a new knee was full or partial.
 
+## What you get out of it
+
+- **Your patients get an answer before they decide.** Your hospital alone couldn't give them one. In our records a typical patient finds 28 people like them at their own hospital, and about 4,600 in all of England.
+- **Small hospitals count, too.** In the public file, the age and sex of everybody are blanked out at a hospital with fewer than 30 people. When counts are hidden and added up, nobody has to be blanked out, once the total is blurred a little.
+- **You already pay for the answers.** In ten years, asking about hips and knees has cost NHS hospitals an estimated £29 to £39 million, and fewer patients answer. Of 100 who had a new hip, 67 filled in both questionnaires in 2014, and 28 in 2024 ([Cook and others, 2026](https://doi.org/10.1186/s41687-026-01052-x)). The authors suggest that people may go on answering if they get something back.
+
+## Couldn't NHS England do this?
+
+For hips and knees in England, yes. It holds every answer. It could add up the nine regions itself, with nobody blanked out, and we would gladly use that. Wherever somebody already holds all the answers and may add them up, that is the simplest way.
+
+The kit is for answers that nobody holds in one place:
+
+- **Another operation.** The national questionnaires for hernias and varicose veins ended in 2017 ([NHS England](https://www.england.nhs.uk/ourwork/insight/promsconsultation/)\*). What hospitals ask on their own stays with them.
+- **This year's patients.** The national file with operations up to March 2025 came out in April 2026.
+- **What the national file doesn't say**, such as whether a new knee was full or partial.
+- **Hospitals that no national programme asks**, and other countries.
+
 ## What we have not done
 
 - **No hospital has used it.** We play all 256 hospitals ourselves, with records that NHS England publishes without names.
