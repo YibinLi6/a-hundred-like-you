@@ -140,6 +140,7 @@ export default {
   ifTheyDidWorse: (worse, everyone) => `Dacă le-ar fi mers mai rău în aceeași măsură ca celor care au avut nevoie de ajutor la formular, ar fi ${worse} din 100 pentru toți, și nu ${everyone}.`,
   howSure: "Partea \"How sure is this?\" de pe pagină spune mai multe.",
   nobodyCounted: "Nimeni nu a numărat asta aici. Chirurgul vă poate spune care este riscul pentru cineva cu sănătatea dumneavoastră.",
+  sorry: "Îmi pare foarte rău.",
   lasts: "Nimeni nu a fost întrebat cât ține o proteză. Chirurgul vă poate spune ce se știe despre asta.",
   notOurs: "Asta decideți dumneavoastră împreună cu chirurgul. Pagina aceasta arată doar cum a fost pentru alții.",
   noRanking: "Această pagină nu știe nimic despre un anumit chirurg și nu face un clasament al spitalelor. Spuneți-mi care este spitalul dumneavoastră și pot întreba cum a fost pentru persoanele operate acolo.",

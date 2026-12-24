@@ -112,6 +112,7 @@ export default {
   ifTheyDidWorse: (worse, everyone) => `If they did as much worse as people who needed help with the form, it would be ${worse} of 100 for everyone, and not ${everyone}.`,
   howSure: "There is more under \"How sure is this?\" on this page.",
   nobodyCounted: "Nobody counted that here. Your surgeon can tell you the risk for someone with your health.",
+  sorry: "I'm very sorry to hear that.",
   lasts: "Nobody was asked how long a new joint lasts. Your surgeon can tell you what is known.",
   notOurs: "That is for you and your surgeon to decide. This page only shows how it went for others.",
   noRanking: "This page knows nothing about single surgeons, and it ranks no hospitals. Tell me which hospital is yours, and I can ask how it went for people operated on there.",

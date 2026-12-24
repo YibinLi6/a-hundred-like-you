@@ -325,7 +325,8 @@ export class Visit extends Emitter {
     const { goals, unasked } = this.#goalsIn(text, this.#joint || "knee");
     const refused = [];
     const accepted = new Map();
-    for (const finding of [...goals, ...unasked]) {
+    // "How many people die?" is no wish. It gets its answer from route.js.
+    for (const finding of [...goals, ...unasked.filter(({ quote }) => !this.finder.asksAboutDying(quote))]) {
       const { goal, why } = this.#take({ quote: finding.quote, question: finding.question, closest: finding.closest, by: "words" });
       if (goal) accepted.set(goal.id, goal);
       else refused.push({ quote: finding.quote, why });

@@ -141,6 +141,7 @@ export default {
   ifTheyDidWorse: (worse, everyone) => `Onlarda durum, formda yardım gerekenlerdeki kadar daha kötü olsaydı, herkes arasında 100 kişiden ${everyone} değil, ${worse} kişi olurdu.`,
   howSure: "Bu sayfadaki \"How sure is this?\" bölümü daha fazlasını anlatır.",
   nobodyCounted: "Bunu burada kimse saymadı. Sizin sağlık durumunuzdaki biri için riski cerrahınız söyleyebilir.",
+  sorry: "Başınız sağ olsun.",
   lasts: "Yeni bir eklemin ne kadar dayandığı kimseye sorulmadı. Cerrahınız bu konuda bilinenleri söyleyebilir.",
   notOurs: "Buna siz ve cerrahınız karar verirsiniz. Bu sayfa yalnızca başkalarında nasıl olduğunu gösterir.",
   noRanking: "Bu sayfa tek tek cerrahlar hakkında bir şey bilmez ve hastaneleri sıralamaz. Hastanenizin hangisi olduğunu söylerseniz, orada ameliyat olanlar için nasıl geçtiğini sorabilirim.",
