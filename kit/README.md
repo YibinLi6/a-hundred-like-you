@@ -317,6 +317,7 @@ Every roster starts a new edition with random numbers of its own.
 folder and hands on the new `desk.public.json`. Once the region is packed and checked, every desk
 deletes its private file, also from its backups. After that, the file can't uncover the old tables for
 anybody any more, not even for the desk itself.
+`publish` stops if a private file has published another edition before.
 
 **The private file remembers what was published.** In one edition a desk can publish one set of
 answers, and only one. If it published two different tables behind the same random numbers, anyone
@@ -330,6 +331,17 @@ that edition. The note can only help if there is one such file:
 **Anyone who keeps two editions can take one total away from the other.** What is left is what changed
 in between. If one person was added, it is that person. If one desk was added or left, it is that
 desk's table. The next section says how to keep clear of that.
+
+**The kit stops where it can notice a second edition of the same people**, and says what is safe instead:
+
+| Command | It stops when |
+| --- | --- |
+| `roster` | the old list for a region with the same id is still there |
+| `publish` | the desk's private file, or its folder in `--site`, holds another edition of this region |
+| `bundle` | more than half of the answers seem to be the same as in the last edition. It finds that one in `--site`, or you name it with `--last`. |
+
+With new keys, new folders and no last edition at hand, there is nothing left to notice. So `publish` and
+`bundle` ask you, too.
 
 ## Starting a group, leaving it, joining it
 
@@ -373,9 +385,9 @@ in the region's folder. Do not make a second edition of the same answers without
 minus the new one would be its table. It simply does not take part in the next period.
 
 **A new desk wants to join.** It joins with the next period. If the others published the same answers
-again, the new total minus the old one would be the newcomer's table. `bundle` mostly notices that, if you
-show it the last edition with `--last`. The newcomer's older answers can go into a region of newcomers,
-if there are enough of them.
+again, the new total minus the old one would be the newcomer's table. Most of the time `bundle` notices that
+and stops, if you show it the last edition with `--last`. The newcomer's older answers can go into a region
+of newcomers, if there are enough of them.
 
 **A desk finds a mistake.** A corrected edition shows everybody what was corrected, in the same way. If
 that would give people away, let the edition stand, say next to the figure what is wrong with it, and do it

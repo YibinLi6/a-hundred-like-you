@@ -12,6 +12,7 @@ import { PlainError } from "../lib/plain-error.js";
 import { checkLeftOut, editionOf, folderOf, FORMAT, listNumber } from "../lib/region.js";
 import { noRoomFor, roomInTotal, tally } from "../lib/tally.js";
 import { cleanName, howMany, inEnglish } from "../lib/text.js";
+import { aboutAgain, labelOf } from "./again.mjs";
 import { aboutFiles, readAnswers, refuseOdd, refuseUnknown } from "./answers.mjs";
 import { alone, isInside, jsonBytes, readKitFile, readRoster, readText, writeWhole } from "./files.mjs";
 import { readOptions } from "./options.mjs";
@@ -64,6 +65,7 @@ export async function run(args) {
   const catalogue = parseCatalogue(await readText(values.catalogue, "The catalogue"));
   const folder = path.join(values.site, folderOf(secret.code));
   await checkAgreement(secret, roster, catalogue, values);
+  await refuseAgain(secret, roster, folder, values);
 
   const sheets = await readAnswers(values.answers, catalogue, secret.code);
   if (!values["accept-unknown"]) refuseUnknown(sheets);
@@ -139,6 +141,27 @@ async function checkAgreement(secret, roster, catalogue, { private: privateFile,
 }
 
 /**
+ * A desk publishes the answers of the same people only once. It can notice another edition by the note in
+ * its private file, or by what is still in its folder. A region's id stands for one period, so another
+ * edition with the same id is about the same people. With new keys and a new folder there is nothing left
+ * to notice, so everybody is asked as well, in checkList.
+ */
+async function refuseAgain(secret, roster, folder, { private: privateFile }) {
+  const noted = Object.keys(secret.published).filter((epoch) => epoch !== roster.epoch);
+  const last = await readKitFile(path.join(folder, "desk.json"), "desk.json").catch(() => null); // most often there is none
+  const isThere = last?.region === roster.id && last.epoch !== roster.epoch;
+  if (noted.length === 0 && !isThere) return;
+  const where = noted.length > 0 ? `This is noted in ${privateFile}` : `Its files are still in ${folder}`;
+  throw new PlainError(`Nothing is published. ${aboutAgain(`${secret.name} has already published another edition, ${labelOf({ epoch: noted.at(-1) ?? last.epoch })}. ${where}.`, [
+    `Are these other people, such as the next year's patients? Then it is safe. Ask for a list with an id
+  of its own, such as lakes-2027.`,
+    `Was the old edition given up, because a desk never published, and did that desk tell you so itself?
+  Then it is safe, too. Nobody can add it up.`])}
+
+Every edition needs new keys, made in a new folder, a new list, and a new folder for --site.`);
+}
+
+/**
  * This desk's own keys in the list are right, but the others' keys matter just as much. Whoever
  * makes the list could give one desk false keys for all the others, and then work out the random
  * numbers that hide its tables. If all desks have the same list, and each has found its own keys in
@@ -161,7 +184,10 @@ ${desks.join("\n")}
   Totals:      ${roster.noise ? `with noise of ${roster.noise} people in each cell` : "exact, without noise"}
   List number: ${number}
 
-Is every name in it a real clinic, and is the rest what you agreed on? Then compare the list number
+Did you ever publish the answers of these same people before? Then stop here. Whoever takes the old
+total away from the new one sees what changed, such as a hospital's table or one patient's answers.
+
+Is every name in the list a real clinic, and is the rest what you agreed on? Then compare the list number
 with every other desk yourself, for example in a video call. Read it out. Don't share your screen: the
 counts above are for nobody but you. Do not leave this to the person who made the list. If all of them
 have the same number, run this again with

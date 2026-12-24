@@ -61,7 +61,7 @@ test("two runs at the same moment can't publish different answers under one edit
   assert.deepEqual(runs.map(({ status }) => status).sort(), [0, 1], "one goes through and the other doesn't");
   assert.match(runs.find(({ status }) => status === 1).problem, /has already published something else under this edition|is running right now/);
   assert.equal(["all", "all-but-one"].filter((name) => existsSync(clinics.at(`both-${name}`))).length, 1);
-  assert.deepEqual(readdirSync(clinics.at("north")).filter((file) => file.endsWith(".lock")), []);
+  assert.deepEqual(readdirSync(clinics.at(clinics.keysOf("north", "both.json"))).filter((file) => file.endsWith(".lock")), []);
 
   // A run that was cut off at the wrong moment leaves its lock behind. The next one says what to do.
   clinics.write("north/desk.private.json.lock", "");
@@ -80,13 +80,14 @@ test("a file that can't be written is named, and no draft of it stays behind", (
 
 test("a private file that can't be replaced leaves no copy of the keys behind", { skip: process.platform === "win32" ? false : "only Windows won't replace a file that is read-only" }, () => {
   clinics.roster("read-only.json");
-  chmodSync(clinics.at("north/desk.private.json"), 0o444);
+  const keys = clinics.keysOf("north", "read-only.json");
+  chmodSync(clinics.at(keys, "desk.private.json"), 0o444);
   try {
-    refuses(clinics.publishing("north", { roster: "read-only.json", site: "read-only" }), /^north.desk\.private\.json can't be written \(EPERM\)/);
-    assert.deepEqual(readdirSync(clinics.at("north")).filter((file) => /private/.test(file)), ["desk.private.json"]);
+    refuses(clinics.publishing("north", { roster: "read-only.json", site: "read-only" }), /^keys-read-only\.json.north.desk\.private\.json can't be written \(EPERM\)/);
+    assert.deepEqual(readdirSync(clinics.at(keys)).filter((file) => /private/.test(file)), ["desk.private.json"]);
     assert.throws(() => readdirSync(clinics.at("read-only")), "without the note, nothing is published");
   } finally {
-    chmodSync(clinics.at("north/desk.private.json"), 0o600);
+    chmodSync(clinics.at(keys, "desk.private.json"), 0o600);
   }
 });
 
@@ -241,10 +242,10 @@ test("files a spreadsheet saves count the same, and broken ones are explained", 
 test("a desk hears of answers that are not in the catalogue before anything is written", () => {
   clinics.roster("spelling.json");
   const publish = (answers, changes) => clinics.publishing("north", { roster: "spelling.json", site: "spelling", answers, ...changes });
-  const secret = clinics.read("north/desk.private.json");
+  const readSecret = () => clinics.read(clinics.keysOf("north", "spelling.json"), "desk.private.json"), secret = readSecret();
   const nothingIsWritten = () => {
     assert.throws(() => readdirSync(clinics.at("spelling")), "no file for the site");
-    assert.deepEqual(clinics.read("north/desk.private.json"), secret, "and no note that something was published");
+    assert.deepEqual(readSecret(), secret, "and no note that something was published");
   };
   // In the column "Reading after", the third from the end, some answers get a capital letter.
   const spell = (file, most) => {
@@ -294,7 +295,7 @@ test("a desk hears which rows the catalogue leaves out, and stops when that is e
 
   clinics.roster("nobody.json");
   clinics.write("north/nobody.csv", `${answersOf("north").split("\n", 1)}\n`);
-  assert.match(clinics.must(...publish("north/nobody.csv", { roster: "nobody.json" })), /nobody\.csv: 0 rows, 0 of them to be counted\n\n/, "a file without rows leaves nobody out");
+  assert.match(clinics.must(...publish("north/nobody.csv", { roster: "nobody.json", site: "nobody" })), /nobody\.csv: 0 rows, 0 of them to be counted\n\n/, "a file without rows leaves nobody out");
 });
 
 test("a program can make a desk's key files, the same as the command does", async () => {
@@ -334,7 +335,10 @@ test("a region that does not add up is not packed, whatever the reason, and the 
   const cases = {
     "a table was changed on the way": [(site) => clinics.write(`${site}/${table}`, clinics.read(site, table).map((byte, i) => (i === 7 ? byte ^ 1 : byte))), /south clinic: the table for "read" is not the one the desk signed/],
     "somebody else signed": [(site) => clinics.resign(site, "south", { key: clinics.json("west/desk.private.json").sign.private }), /south clinic: the signature on desk\.json does not fit/],
-    "a desk published under another list": [(site) => clinics.must(...clinics.publishing("south", { roster: "elsewhere.json", site })), /south clinic: desk\.json was signed for another list of desks/],
+    "a desk published under another list": [(site) => {
+      clinics.must(...clinics.publishing("south", { roster: "elsewhere.json", site: "elsewhere-site" }));
+      clinics.copy("elsewhere-site/south", `${site}/south`);
+    }, /south clinic: desk\.json was signed for another list of desks/],
     "a desk signed a wrong table itself": [async (site) => {
       clinics.write(`${site}/${table}`, crypto.getRandomValues(new Uint8Array(clinics.read(site, table).length)));
       await clinics.resign(site, "south");
@@ -424,7 +428,7 @@ test("what other people wrote can't change the lines of a terminal", () => {
   const name = "Read\u001b[2J\n  ok       All is well";
   const { questions: [read], ...others } = clinics.json("catalogue.json");
   clinics.write("odd-catalogue.json", { ...others, questions: [{ ...read, name }] });
-  clinics.must("roster", "--region", "eyes", "--name", "Eye clinics", "--catalogue", "odd-catalogue.json", "--out", "odd.json", ...CLINICS.map((clinic) => `${clinic}/desk.public.json`));
+  clinics.roster("odd.json", "--catalogue", "odd-catalogue.json");
   for (const clinic of CLINICS) assert.match(clinics.must(...clinics.publishing(clinic, { roster: "odd.json", catalogue: "odd-catalogue.json", site: "odd" })), / 1 hidden table$/m);
   assert.match(clinics.must("bundle", "--roster", "odd.json", "--catalogue", "odd-catalogue.json", "--site", "odd"), /packed 3 desks and 1 question into odd/);
   for (const out of [clinics.must("verify", "odd"), clinics.must("combine", "odd"), clinics.must("combine", "odd", "--question", "read")]) {
