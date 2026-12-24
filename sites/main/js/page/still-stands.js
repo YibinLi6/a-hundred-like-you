@@ -102,8 +102,8 @@ export function onCard(page, card, question) {
     button.disabled = now !== null;
     fill(button, says ? askRest(open.length) : t`Ask CiteGuard, another team's website`);
     last.classList.toggle("open", !says); // on paper nobody can tap, and there is nothing to tell yet
-    fill(last, now?.studies.every(isMine) ? [howFar(now), SPACE, now.doi]
-      : [says ? together(says, who, ...more, citesBad ? NOT_WRONG : "", isSilent ? noRest(open.length) : "") : isSilent ? OUT_OF_REACH : CARD.ask(studies.length), open.length > 0 && [SPACE, button]]);
+    fill(last, !last.hidden && (now?.studies.every(isMine) ? [howFar(now), SPACE, now.doi]
+      : [says ? together(says, who, ...more, citesBad ? NOT_WRONG : "", isSilent ? noRest(open.length) : "") : isSilent ? OUT_OF_REACH : CARD.ask(studies.length), open.length > 0 && [SPACE, button]]));
   }
   const off = citeGuard.onChange(() => (last.isConnected ? draw() : off())); // a card is often drawn anew
   draw();

@@ -113,6 +113,7 @@ export function studiesOnCards(world) {
     assert.ok((await card()).startsWith(`This study has been withdrawn. Don't rely on it. ${LOOKED} ${title}`), await card());
     assert.deepEqual([(await card()).includes(question), await on(page, "E01").isVisible()], [false, false]);
     assert.equal(await page.evaluate(() => document.activeElement.className), "withdrawn", "whoever listens or goes by keys is where it stands");
+    assert.equal(await page.locator("#card-E01 .studies").textContent(), "", "nothing else is said of it, not even where nobody sees it");
     const [top, bar] = await page.evaluate(() => [document.activeElement.getBoundingClientRect(), document.getElementById("guide").getBoundingClientRect()].map(({ top }) => top));
     assert.ok(top >= 0 && top < bar, "and sees it");
     // Of several studies behind a card it is the second one. Then it is named.
