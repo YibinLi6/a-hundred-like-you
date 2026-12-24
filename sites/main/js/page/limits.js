@@ -4,9 +4,10 @@
 import { groupOf, sayFigure, sayPeople } from "../../count/sentences.js";
 import { calm, el, fill } from "../../ui/dom.js";
 import { t, together } from "../../ui/translate.js";
+import { ages } from "./ages.js";
 import { NARROW } from "./narrow.js";
 import { facts } from "./facts.js";
-import { aboutAge, aboutTrying, sayAge } from "./notes.js";
+import { aboutAge, aboutTrying } from "./notes.js";
 import { forWhom } from "./wording.js";
 
 const FIRST = [
@@ -34,6 +35,7 @@ export function limits(page) {
   const range = el("p", { class: "t-head" });
   const falling = el("p", { hidden: true });
   const first = el("ul", { class: "ruled" });
+  const atEachAge = ages(page);
   const rest = el("ul", { class: "ruled" });
   const groups = el("ul", { class: "groups" });
   const wider = el("div");
@@ -45,6 +47,7 @@ export function limits(page) {
     el("div", {}, el("h2", { class: "t-title", tabindex: "-1" }, t`How sure is this?`)),
     el("div", {}, range,
       el("p", {}, t`We tried such ranges on a later year, and they held for 96 of 100 people. They can't say anything about people who did not answer.`), falling, first,
+      atEachAge.element,
       el("details", {}, el("summary", { class: "words" }, t`More about the limits`), rest),
       wider,
       el("p", { class: "t-lead" }, t`Don't take our word for it. ${el("a", { href: "check/" }, t`Check our work`)}.`)));
@@ -79,7 +82,8 @@ export function limits(page) {
       fill(range, said.range);
       showFalling(question).catch(() => {}); // without its numbers there is nothing to say
       const about = !aboutTrying(question) && !aboutAge(question) && said.note; // about the figure itself
-      fill(first, [about, ...FIRST, sayAge(question, counted.match)].filter(Boolean).map((text) => el("li", {}, forWhom(text, page.whose))));
+      fill(first, [about, ...FIRST].filter(Boolean).map((text) => el("li", {}, forWhom(text, page.whose))));
+      atEachAge.draw({ question, counted });
       fill(rest, more(question, page.goals.length).map((text) => el("li", {}, text)));
       const narrowest = answer.chosen;
       wider.hidden = narrowest === "everyone";
