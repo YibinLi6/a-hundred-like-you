@@ -501,7 +501,8 @@ svg, canvas, img { display: block; }
 }
 
 /* Only for ears. */
-.ears { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ears { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); }
+.ears, .ears * { white-space: nowrap; } /* or its paragraphs break after every letter, and a screen reader reads letters */
 .skip { position: absolute; inset-inline-start: var(--side); top: -12rem; z-index: 50; }
 .skip + .skip { top: -20rem; }
 .skip:focus { top: 1rem; }

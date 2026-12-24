@@ -100,6 +100,23 @@ export function ears(world) {
     assert.equal(await page.evaluate(() => document.activeElement.computedName), "women, change this");
   });
 
+  test("lines for ears only stand in whole words, or a screen reader would read letters", async (t) => {
+    const page = await openPage(t, world.sites, { width: 360, height: 640, kept: visitWith(GOALS), place: SCENES["an answer"].place });
+    await answered(page);
+    await page.locator(".voice > *").first().waitFor({ state: "attached" });
+    assert.deepEqual(await page.evaluate(() => {
+      const torn = [], texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), range = document.createRange();
+      const isForEars = (one) => one !== null && (one.offsetWidth === 1 || isForEars(one.parentElement));
+      while (texts.nextNode()) {
+        const { currentNode: text, currentNode: { parentElement: parent } } = texts;
+        if (!text.data.trim() || !parent.checkVisibility() || !isForEars(parent)) continue;
+        range.selectNodeContents(text);
+        if (new Set([...range.getClientRects()].map(({ top }) => Math.round(top))).size > 1) torn.push(text.data.trim());
+      }
+      return torn;
+    }), []);
+  });
+
   for (const words of ["My knee is bad and I have chest pain right now", "I can't go on like this and I want to die"]) {
     test(`the numbers to call can be reached with the keys: ${words}`, async (t) => {
       const page = await openPage(t, world.sites, { width: 390, height: 844, kept: visitWith([], { off: true }) });
