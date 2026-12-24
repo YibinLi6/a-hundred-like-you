@@ -9,6 +9,7 @@ import { Visit } from "../visit.js";
 import { about } from "./about.js";
 import { comingBack } from "./again.js";
 import { answer } from "./answer.js";
+import { edge } from "./edge.js";
 import { found, isHere } from "./found.js";
 import { fridge } from "./fridge.js";
 import { hospitalIn } from "./from-hospital.js";
@@ -278,6 +279,7 @@ export async function start({ stage, arrive, base, hospital = null }) {
       toGuide.hidden = isFirst;
       keep();
     },
+    opened: edge(document.getElementById("guide")),
     mark,
   });
   if (isUnread) arrive.write(visit.words.at(-1) ?? "");
