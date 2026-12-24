@@ -115,7 +115,7 @@ export async function compared(page, { part, title, body, stage }) {
     if (now !== last) rows.classList.remove("seen"); // so they come in once more
     last = isWaiting ? "" : now;
     fill(rows, all.map((row, i) => draw({ ...row, tap: row.canStand && tap(row), isOn: isOn(row) }, i, hasFew || isAges)));
-    const isWhy = by === WHY && !match, chance = t`The fewer people there are, the more chance moves a figure.`;
+    const isWhy = by === WHY && !match, chance = t`With few people, chance can change a number a lot.`;
     const noCause = NO_CAUSE[apart(all.flatMap((row) => row.step ?? []))], cause = isWhy && isAnother(shown) ? t`Nobody can say what caused it.` : t`Nobody can say what caused the difference.`;
     fill(honest, el("span", {}, noCause ?? (isAges ? chance : cause)), (isWhy || match) && all.length > 2 && [" ", el("span", {}, t`Compare each row with the first one.`)]);
     const source = isAges && together(t`These four are counted from NHS England's files, not by the desks.`, t`For ${unknown} of 100 people with ${NEW_JOINT[question.joint]}, the files don't tell the age.`);
@@ -132,7 +132,6 @@ export async function compared(page, { part, title, body, stage }) {
     /** `staged` is the group of other people who stand on the stage, or null. */
     async draw(question, staged) {
       const mine = ++run, shown = visit.shown(question.id), view = wanted(question, shown);
-      body.setAttribute("aria-busy", "true");
       const coming = read(question, shown, view);
       if (!rows.isConnected && view.by === AGE && !view.match) keepingPlace(part, () => write(question, staged, shown, view, { all: AGED.map((name, i) => ({ name, step: { people: FEW, share: (i + 1) / 10 } })), unknown: 10 }, true));
       const told = await coming;

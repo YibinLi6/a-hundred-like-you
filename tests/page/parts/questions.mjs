@@ -85,13 +85,12 @@ export function questionsOnPage(world) {
     assert.match(await textOf(page, "#answer .info"), /Too few women said the same as you, so this figure counts women and men together\./);
   });
 
-  test("with more than one goal the page says that the figures don't multiply", async (t) => {
-    const LINE = "People who could do one of these things could often do the others, too.";
-    const alone = await openPage(t, world.sites, kneeling());
-    await answered(alone);
-    assert.ok(!(await alone.locator("#limits").textContent()).includes(LINE));
-    const both = await openPage(t, world.sites, { kept: visitWith(["knee-kneel", "knee-night"]), place: { scene: "answer", question: "knee-night" } });
-    await answered(both);
-    assert.ok((await both.locator("#limits").textContent()).includes(LINE));
+  test("with more than one goal the page says that many reached the others, too, and what somebody only fears is no goal", async (t) => {
+    const LINE = "Many who reached one of your goals reached the others, too. These figures don't say how many.";
+    for (const [goals, isSaid] of [[["knee-kneel"], false], [["knee-kneel", "knee-again"], false], [["knee-kneel", "knee-night"], true]]) {
+      const page = await openPage(t, world.sites, { kept: visitWith(goals), place: { scene: "answer", question: goals.at(-1) } });
+      await answered(page);
+      assert.equal((await page.locator("#limits").textContent()).includes(LINE), isSaid, goals.join());
+    }
   });
 }

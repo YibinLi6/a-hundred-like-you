@@ -172,7 +172,7 @@ export function heard(page) {
     fill(title, titleFor(visit.goals));
     putForWhomBefore(bands);
     forWhom.draw();
-    const asked = questions.length > 0 && (visit.goals.length === 1 ? t`Under it is what people were asked.` : t`Under each is what people were asked.`);
+    const asked = questions.length > 0 && (visit.goals.length === 1 ? t`Below it: what others were asked.` : t`Below each: what others were asked.`);
     fill(under, kept.length > 0 && [t`Is that right?`, asked && [SPACE, el("span", {}, asked)]]);
     const loose = broughtBy(page, (card) => !card.goal && card.joints.includes(visit.joint));
     fill(bands, visit.goals.map(band), loose && el("li", { class: "band more" }, loose));

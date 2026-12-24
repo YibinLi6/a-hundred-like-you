@@ -11,6 +11,8 @@ const SAME = [
   [/\b(kneel|sleep|wake|shower|shop|wound|infection)s\b/gi, "$1"],
   [/\bknelt\b/gi, "kneel"], [/\bslept\b/gi, "sleep"], [/\bwoken\b/gi, "awake"], [/\bwalked\b/gi, "walk"], [/\bwashed\b/gi, "wash"], [/\bshoe ?laces\b/gi, "laces"], [/\b(?:stable|steady|shaky)\b/gi, "unstable"],
   [/\btrust(?:ing)? (?:\w+ ){1,3}(?:knee|joint)\b/gi, "trust the knee"], [/\bbetter off\b/gi, "better"], [/\bhow happy\b/gi, "how pleased"],
+  [/\bsudden,? (?:and |or )?(?:severe|sharp|bad|strong)\b/gi, "sudden"], // one kind of pain, and not two
+  [/\b(how many(?: people| patients| others| women| men| of them)?|people|patients|others|anyone|anybody|someone|somebody|chances? of|risk of) ((?:will|would|could|might|may|can|do) )?(?:(?:get|gets|getting|got|feel|feeling|felt|be|being|are|were|end up|ending up|ended up|become|becoming|became) )?(?:any |even |much )?worse(?: off)?\b(?! (?:pain|than (?:the|a|an|my|his|her|their)))/gi, "$1 $2get better"],
   // "Do" and "work" together are taken for "How do these desks work?".
   [/\b(do|does|doing|did) (my|her|his|our|their) (?:(?:usual|normal|own|daily|everyday) )?work\b/gi, "$1 $2 housework"],
   [/\b(?:back|return\w*) (?:in|into|to) (?:the |a )?hospital\b/gi, "back in hospital"],

@@ -139,7 +139,8 @@ export function saySheet(visit, { lines, known = null, pain = null, whose = null
     toAsk: t`What I want to ask`,
     asks: lines.map((line) => ({ ...line, advice: line === advised ? advice(line) : "" })),
     forecast: fromMe(SAY.forecast, whose),
-    key: counted.length > 0 ? t`Black figures are the first number, striped ones the next, empty ones the others.` : "",
+    key: counted.length === 0 ? "" : counted.some(({ partly }) => partly > 0) ? t`In the drawings, black is the first number, striped the next, and empty the rest.`
+      : t`In the drawings, black is the first number, and empty the rest.`,
     source: counted.length > 0 ? t`Counted from answers NHS England publishes about first operations ${PERIOD}. Only people who answered both times are in it.` : "",
     gone: visit.withdrawnBehind(visit.takenOff).map(sayGone),
     ...fromWhere(visit, lines),

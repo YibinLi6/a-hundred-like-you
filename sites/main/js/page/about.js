@@ -141,7 +141,7 @@ export function about(page) {
         stage.worldOf(goal);
         // Somebody who comes back finds those who said the same still in front.
         const last = page.rounds[place.round][place.ask - 1], given = last?.answers.find(({ value }) => value === visit.tapped(last.name));
-        fill(same, !given && t`Here are a hundred people who had ${NEW_JOINT[goal.joint]}. When you tap, those who said the same step forward.`);
+        fill(same, !given && t`Here are a hundred people who had ${NEW_JOINT[goal.joint]}. Tap an answer, and those who gave it step forward.`);
         if (given) stepOut(last.name, given);
       }
       inside = true;

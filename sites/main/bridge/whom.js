@@ -17,7 +17,9 @@ export const withoutAddress = (request) => request.replace(ADDRESS, "$1 home");
 const ELSEWHERE = /\b(?:Scotland|Scottish|Wales|Welsh|(?:Northern )?Ireland|Irish|Britain|British|UK|United Kingdom|Europe\w*|German\w*|Austria\w*|Switzerland|Swiss|France|French|Spain|Spanish|Ital(?:y|ian)|Portug\w*|Netherlands|Dutch|Belgi\w+|Poland|Polish|Romania\w*|Turk(?:ey|ish)|Sweden|Swedish|Norw\w+|Denmark|Danish|Finland|Finnish|Greece|Greek|USA|US|U\.S\.|United States|America\w*|Canad\w+|Australia\w*|New Zealand|India\w*|Pakistan\w*|Bangladesh\w*|China|Chinese|Japan\w*|Africa\w*|Brazil\w*|Mexic\w+|worldwide)\b/;
 /** Before a figure for people somewhere else. "The UK" is more than England, too. */
 export const ONLY_ENGLAND = "Only people in England were asked.";
-export const isElsewhere = (request) => ELSEWHERE.test(request);
+/** "Please answer in German" says nothing about where they live. */
+const IN_A_LANGUAGE = /\b(?:in|into|to|speaks?|reads?|understands?) (?:(?:simple|plain|easy|only) )?[A-Z][a-z]+(?:ish|ch|man|ese|ian|ek)\b(?! (?:hospitals?|clinics?|people|patients?|wom[ae]n|m[ae]n|data|figures?|numbers?|registr\w+|stud\w+))/g;
+export const isElsewhere = (request) => ELSEWHERE.test(request.replace(IN_A_LANGUAGE, ""));
 
 /**
  * Whether a request says how old somebody is, and whether it wants men and women side by side. No figure here

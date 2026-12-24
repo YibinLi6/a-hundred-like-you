@@ -20,8 +20,14 @@ export function questionsOf(text) {
   return { sentences, asking, parts: asking.map((one) => one.slice(Math.max(0, one.search(START)))) };
 }
 
-/** Whether a request is about both joints: "after a new hip or knee", "Compare a new hip and a new knee". */
-export const isAboutBoth = (request) => /\b(?:hip|knee)s? (?:or|and) (?:an? )?(?:new )?(?:hip|knee)s?\b/i.test(request);
+const EITHER_JOINT = "(?:hip|knee)s?", REPLACED = "(?:replacements?|operations?|surger(?:y|ies)|patients)", GETS_ONE = `(?:needs?|wants?|having|getting) (?:an? )?(?:new )?${EITHER_JOINT}`;
+const BOTH_JOINTS = new RegExp([
+  `\\b${EITHER_JOINT} (?:or|and|vs\\.?|versus) (?:an? )?(?:new )?${EITHER_JOINT}\\b`,
+  `\\b${EITHER_JOINT} ${REPLACED} (?:or|and|than|vs\\.?|versus|compared (?:with|to)) (?:(?:for|after|with) )?(?:(?:an?|the) )?${EITHER_JOINT} ${REPLACED}\\b`,
+  `\\b${GETS_ONE}\\b[^.?!]{0,30}\\b(?:and|while|but) [^.?!]{0,20}\\b${GETS_ONE}\\b`,
+].join("|"), "i");
+/** Whether a request is about both joints: "after a new hip or knee", "Mum needs a new knee, and Dad needs a new hip". */
+export const isAboutBoth = (request) => BOTH_JOINTS.test(request);
 
 /** What a long text asks. Searched as a whole, it would lead to everything that the story around it names. */
 export function whatItAsks(text) {
