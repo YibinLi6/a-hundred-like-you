@@ -1,8 +1,10 @@
 // The agents of the main page: shared/agents bound to one visit.
 
 import { Agents } from "../agents/agents.js";
+import { SEARCH } from "../agents/bridge.js";
 import { joined, speaksOfData } from "../agents/caption.js";
 import { callsForHelp } from "../agents/help.js";
+import { languageNamed } from "../agents/language.js";
 import { isAdvice, notHarmless } from "../agents/no-advice.js";
 import { referencesIn } from "../guard/references.js";
 import { visitActions } from "./actions.js";
@@ -12,7 +14,7 @@ import { Neighbours } from "./neighbours.js";
 import { Offers } from "./offers.js";
 import { showReply } from "./replies.js";
 import { requestForDesk } from "./requests.js";
-import { deskAskedFor, findsGoals, isForADesk, knownAnswer, latestWords, toolNeeded, toolsFor } from "./route.js";
+import { deskAskedFor, findsGoals, isForADesk, knownAnswer, latestWords, toolNeeded, toolsFor, toolsWanted } from "./route.js";
 import { learn, named, sentencesIn, withTheTaps, worriesOf } from "./sentences.js";
 
 // Without an example to copy: a small model sends the example.
@@ -109,6 +111,7 @@ export class VisitAgents extends Agents {
         const site = neighbours.siteOf(host, hint) ?? named(partners?.siteOf(host, visit.hospital) ?? { kind: "partner", name: host }, visit.finder.language);
         return site.kind === "hospital" && site.code === this.#guessed ? { ...site, guessed: true } : site;
       },
+      bridgeOf: ({ kind, url }) => (kind in SEARCH ? { address: url, action: SEARCH[kind] } : null),
       onPartnerReply: async (reply) => {
         if (reply.site?.kind === "hospital") this.#settleHospital(reply);
         else if (reply.site && !reply.failed) this.#offers.settle(reply.site.kind, reply.request);
@@ -131,11 +134,11 @@ export class VisitAgents extends Agents {
   /**
    * What the guide would ask other sites, for a yes or a no: [{ id, quote, request, site }]. quote is what
    * the visitor wrote that it is about, or null when it is about one of their goals. request goes out as it
-   * is. Without an AI there are none.
+   * is. They only go to our own two desks, which answer without an AI, too.
    */
   get offers() {
     const { partners, finder } = this.#visit;
-    if (!partners || this.mode === "none") return [];
+    if (!partners) return [];
     return this.#offers.open.flatMap(({ desk, ...offer }) => {
       const site = partners.desk(desk);
       return site ? { ...offer, site: named(site, finder.language) } : [];
@@ -203,6 +206,11 @@ export class VisitAgents extends Agents {
     if (another || !declined) this.#guessed = null;
   }
 
+  /** The language the visitor wrote in last. Until they have written something it is the one that the page speaks (see Visit.speak). */
+  get language() {
+    return super.language ?? languageNamed(this.#visit.finder.language);
+  }
+
   // Small models answer in English unless the language has a name.
   #answerIn() {
     const { name, code } = this.language ?? {};
@@ -251,11 +259,17 @@ export class VisitAgents extends Agents {
     return joint ? keepRest : "";
   }
 
-  /** Without an AI, or when it failed, key words still find goals, and the page knows a few answers. */
+  /**
+   * Without an AI, or when it failed, key words still find goals, and the page knows a few answers. A question for
+   * one of our two desks goes there, if the visitor says yes: code answers it.
+   */
   async withoutAi(words, code) {
     const visit = this.#visit, before = visit.goals.length;
-    await prepare(visit, words);
+    await Promise.all([prepare(visit, words), learnLife(visit.finder, words)]);
+    this.#offers.notice(words);
     const asksADesk = isForADesk(visit); // before the words are goals
+    const desks = asksADesk && !knownAnswer(visit, { named: this.#named, askedAt: this.#askedAt }) ? toolsWanted(visit).flatMap((tool) => (tool in SEARCH && visit.partners?.desk(tool)) || []) : [];
+    if (desks.length) return desks.map(({ host, kind }) => ({ host, request: requestForDesk(visit, kind) }));
     const { understood, why, say } = visit.matchWords(words), isSetUp = code !== "no-ai";
     const { byWords, noAi, needsAi, askLater, setOneUp, nothingNew, thereAlready } = sentencesIn(visit.finder.language);
     if (visit.goals.length > before) return joined([asksADesk ? needsAi : isSetUp ? byWords : noAi, this.#keepRest()]);
@@ -264,6 +278,10 @@ export class VisitAgents extends Agents {
     if (asksADesk || (why === "no-match" && visit.finder.asksSomething(words))) return joined([needsAi, isSetUp ? askLater : setOneUp]);
     if (understood) return isSetUp ? nothingNew : joined([noAi, thereAlready]);
     return isSetUp && before > 0 ? null : say;
+  }
+
+  inEnglish() {
+    return sentencesIn(this.#visit.finder.language).inEnglish;
   }
 }
 

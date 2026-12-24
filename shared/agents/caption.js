@@ -90,8 +90,11 @@ export function captionOf(text, asked = "", most = SENTENCES) {
   return others.slice(0, most - 1).reduce((caption, next) => (caption.length + next.length < LONGEST ? joined([caption, next]) : caption), first);
 }
 
-/** Puts sentences next to each other. Chinese has no space between them. */
-export const joined = (sentences) => sentences.reduce((text, next) => `${text}${/[。！？：]["”’»)\]]*$/u.test(text) || !text || !next ? "" : " "}${next}`, "");
+/** What stands between a text and the next sentence. Chinese has no space there. */
+export const gapAfter = (text) => (/[。！？：]["”’»)\]]*$/u.test(text) || !text ? "" : " ");
+
+/** Puts sentences next to each other. */
+export const joined = (sentences) => sentences.reduce((text, next) => `${text}${next && gapAfter(text)}${next}`, "");
 
 /**
  * The first sentences of a report of our own. The title of a card can be a question and its

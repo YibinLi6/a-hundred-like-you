@@ -52,8 +52,8 @@ const names = {
 };
 const say = {
   start: "Falou de algo importante: {sign}. Se isso acontece agora,",
-  999: "ligue para o 999.", "999 or A&E": "ligue para o 999 ou vá às urgências (A&E).",
-  111: "ligue para o 111, de dia ou de noite.", "111 or GP": "peça uma consulta urgente ao seu médico (GP) ou ligue para o 111.",
+  999: "ligue para o 999.", "999 or A&E": "ligue para o 999 ou vá às urgências (A&E). Não vá a conduzir.",
+  111: "ligue para o 111, de dia ou de noite. Se se sentir muito mal, ligue para o 999.", "111 or GP": "peça uma consulta urgente ao seu médico (GP) ou ligue para o 111. Se se sentir muito mal, ligue para o 999.",
   end: "Esta página pode esperar. Fora do Reino Unido, ligue para o seu número de emergência.",
   alone: "Escreveu sobre {sign}. Por favor, não fique sem ajuda. Se pode acontecer alguma coisa agora, ligue já para o 999. Também pode ligar para os Samaritans, 116 123, grátis, de dia e de noite, ou para o 111 e escolher a opção de saúde mental (mental health).",
 };

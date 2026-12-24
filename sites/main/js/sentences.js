@@ -72,6 +72,9 @@ export function sentencesIn(code) {
   return {
     ...own,
 
+    /** "New knee: When can I drive again?" "New knee, kneel down and get up again: What helps?" */
+    labelled: (about, text) => own.labelled?.(about, text) ?? `${about.join(", ")}: ${text}`,
+
     /** "[count:knee-kneel] of 100 people like you could kneel down and get up again, about ..." */
     figureOf: (question, group = "like_me") => about(question, (say, could, when) => (group === "everyone"
       ? say.everyone(`[everyone:${question.id}]`, could, when)

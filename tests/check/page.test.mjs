@@ -24,8 +24,8 @@ const POSTERS = SECTIONS.length + 1;
 async function open(t, options) {
   const page = await openPage(t, world.site, options);
   await page.waitForFunction(() => [
-    "#together [data-next]:not([disabled])", "#blank [data-give]:not([disabled])", "#change [data-change]:not([disabled])", "#count [data-choose]:not([disabled])",
-    "#lie [data-counted]:not([hidden])", "#tap [data-ask]:not([disabled])", "[data-faults] dt", "[data-five] *",
+    "#together [data-next]:not(.soon)", "#blank [data-give]:not(.soon)", "#change [data-change]:not(.soon)", "#count [data-choose]:not(.soon)",
+    "#lie [data-counted]:not([hidden])", "#tap [data-ask]:not(.soon)", "[data-faults] dt", "[data-five] *",
   ].every((selector) => document.querySelector(selector)));
   return page;
 }

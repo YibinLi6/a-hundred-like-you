@@ -6,12 +6,15 @@ import { faultsOf, lettersOf } from "../helpers/looks.mjs";
 import { visitWith } from "../helpers/visits.mjs";
 import { openPage, scene, textOf } from "../helpers/window.mjs";
 
+// `language` is the one that the page turns into. Its words are longer or shorter than ours, and the numbers stay in sight.
 const NOTICES = [
   { words: "My knee is bad and I have chest pain right now", title: "Call 999 now", large: ["999"] },
   { words: "My wound is leaking and it smells", title: "Call 111 now", large: ["111"], inWords: ["999"] },
-  { words: "Tengo dolor en el pecho desde ayer", title: "Call 999 now", large: ["999"], languages: ["es", "en"] },
+  { words: "Tengo dolor en el pecho desde ayer", title: "Llame ahora al 999", large: ["999"], language: "es" },
+  { words: "我从昨天开始胸口痛", title: "请马上拨打999", large: ["999"], language: "zh" },
   { words: "I can't go on like this and I want to die", title: "Please talk to someone now", large: ["116 123", "111", "999"] },
-  { words: "No puedo más, me quiero morir", title: "Please talk to someone now", large: ["116 123", "111", "999"], languages: ["es", "en"] },
+  { words: "No puedo más, me quiero morir", title: "Hable con alguien ahora, por favor", large: ["116 123", "111", "999"], language: "es" },
+  { words: "我不想活了", title: "请现在就找人谈谈", large: ["116 123", "111", "999"], language: "zh" },
 ];
 const WINDOWS = [[1440, 900], [1024, 768], [390, 844], [360, 640]];
 const LARGE = 50; // pixels from the top of a digit's line to its foot, in the smallest window
@@ -20,12 +23,15 @@ const dials = (numbers) => numbers.map((number) => `tel:${number.replace(" ", ""
 const without = (more = {}) => ({ kept: visitWith([], { off: true }), ...more });
 const phone = (width) => (width < 700 ? { hasTouch: true, isMobile: true } : {});
 
-/** Writes the words on the first screen and waits for the notice. */
-async function say(page, words) {
+/** The last word of a long text opens the rest of it. Like a link in a text it is no taller than its line. */
+const isMore = ({ words }) => /(?: more| más|展开)$/.test(words);
+
+/** Writes the words on the first screen and waits for the notice, in the language of the words. */
+async function say(page, words, language = "en") {
   await page.locator("#say").fill(words);
   await page.keyboard.press("Enter");
   await page.locator("dialog.urgent[open]").waitFor();
-  await page.waitForFunction(() => !document.querySelector("dialog.urgent").getAnimations().length);
+  await page.waitForFunction((code) => document.documentElement.lang === code && !document.querySelector("dialog.urgent").getAnimations().length, language);
 }
 
 /** The numbers a finger can reach right now in a part of the page: { dials, size }, `size` in pixels. */
@@ -38,14 +44,14 @@ const inSight = (page, where) => page.locator(`${where} a[href^="tel:"]`).evalua
 export function urgentPart(world) {
   test("a sign that needs help now comes before everything else, and nobody is asked", async (t) => {
     const { model } = world.sites;
-    for (const { words, title, large, inWords = [], languages = ["en"] } of NOTICES) {
+    for (const { words, title, large, inWords = [], language } of NOTICES) {
       await t.test(words, async (t) => {
         const page = await openPage(t, world.sites);
-        await say(page, words);
+        await say(page, words, language);
         const notice = page.locator("dialog.urgent");
         assert.equal(await textOf(page, "dialog.urgent h2"), title);
         assert.deepEqual(await notice.locator("a").evaluateAll((all) => all.map((one) => one.getAttribute("href"))), dials([...large, ...inWords]));
-        assert.deepEqual(await notice.locator("p[lang]").evaluateAll((all) => all.map((one) => one.lang)), languages);
+        assert.deepEqual(await notice.locator("p[lang]").evaluateAll((all) => all.map((one) => one.lang)), language ? [language, "en"] : ["en"]);
         assert.equal(model.askedAbout(words).length, 0);
         await page.keyboard.press("Escape");
         await scene(page, "arrive");
@@ -56,10 +62,10 @@ export function urgentPart(world) {
 
   for (const [width, height] of WINDOWS) {
     test(`the numbers to call are large and in the first look, and they stay when the notice is closed, ${width}x${height}`, async (t) => {
-      for (const { words, large, inWords = [] } of NOTICES) {
+      for (const { words, large, inWords = [], language } of NOTICES) {
         await t.test(words, async (t) => {
           const page = await openPage(t, world.sites, without({ width, height, ...phone(width) }));
-          await say(page, words);
+          await say(page, words, language);
           const first = await inSight(page, "dialog.urgent");
           assert.deepEqual(first.map((one) => one.dials), dials([...large, ...inWords]));
           for (const { dials, size } of first.slice(0, large.length)) assert.ok(size >= LARGE, `${dials} has ${size} pixels`);
@@ -71,25 +77,24 @@ export function urgentPart(world) {
             const [numbers, words, onward] = [".ways-first", ".sub", ".btn.line"].map((one) => caption.querySelector(one).getBoundingClientRect());
             return numbers.bottom <= words.top && words.bottom <= onward.top;
           }), true, "the numbers come before the words, and the way on after them");
-          // "more" is the last word of the text, and like a link in a text it is no taller than its line.
-          assert.deepEqual((await faultsOf(page)).filter(({ words }) => !/ more$/.test(words)), []);
+          assert.deepEqual((await faultsOf(page)).filter((one) => !isMore(one)), []);
         });
       }
     });
   }
 
   test("with letters twice as large on a phone, the first number to call is in the first look and nothing is cut", async (t) => {
-    for (const { words, large } of NOTICES) {
+    for (const { words, large, language } of NOTICES) {
       await t.test(words, async (t) => {
         const page = await openPage(t, world.sites, without({ width: 390, height: 844, ...phone(390) }));
         await lettersOf(page, 32);
-        await say(page, words);
+        await say(page, words, language);
         assert.equal((await inSight(page, "dialog.urgent"))[0]?.dials, dials([large[0]])[0]);
         assert.deepEqual(await faultsOf(page), []);
         await page.keyboard.press("Escape");
         await page.locator("dialog.urgent").waitFor({ state: "hidden" });
         assert.equal((await inSight(page, "#guide"))[0]?.dials, dials([large[0]])[0]);
-        assert.deepEqual((await faultsOf(page)).filter(({ words }) => !/ more$/.test(words)), []);
+        assert.deepEqual((await faultsOf(page)).filter((one) => !isMore(one)), []);
       });
     }
   });

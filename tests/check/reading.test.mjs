@@ -285,7 +285,7 @@ test("if a result file can't be loaded, the page says so, and the experiments wo
   await untilText(page, "[data-no-results]", "The results of our tests can't be loaded right now. Load the page again.");
   for (const id of ["held", "against", "checked", "missing", "unseen", "left-out", "others"]) assert.ok(await page.locator(`#${id}`).isHidden(), id);
   assert.ok(await page.locator("#limits").isVisible(), "what no figure can tell needs no figure");
-  await page.waitForSelector("#change [data-change]:not([disabled])");
+  await page.waitForSelector("#change [data-change]:not(.soon)");
   await untilText(page, "#lie [data-verdict]", "Crossed out:");
 });
 

@@ -5,6 +5,7 @@ import { sayAnswer } from "../../count/say.js";
 import { ActionBridgeClient } from "../../runtime/action-transport.js";
 import { calm, el, fill, number } from "../../ui/dom.js";
 import { GOAL } from "./example.js";
+import { works } from "./press.js";
 import { breakable } from "./words.js";
 
 const DESK = "the evidence desk";
@@ -41,7 +42,7 @@ export class Taps {
     await this.#partners.cards("evidence").catch(() => {});
     this.#showAsks();
     this.#showFigure();
-    this.#parts.ask.disabled = false;
+    works(this.#parts.ask);
   }
 
   /** Shows what left. Called whenever something did, so that nothing goes unseen. */

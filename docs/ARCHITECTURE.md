@@ -327,6 +327,17 @@ visitor reads the exact words before they go, and no model can put more about so
 at most two such requests at once. `agents.offers` lists them, `agents.ask(ids)` sends them, and
 `agents.decline(ids)` drops them for good.
 
+**When no AI answers, code asks our two desks.** No agent takes part then, on either side. The page opens the
+bridge of the evidence or the recovery desk in a hidden frame, as an agent of any site would, and calls its
+one read (`shared/agents/bridge.js`). It sends the words that the visitor has read, and nothing else. This
+happens when no AI is set up, when our free one is used up, and when an AI fails after the yes: with an error,
+without an answer for 12 seconds, or with a reply that names no card. Each request is tried once that way, and
+nobody has to say yes twice. Only when the bridge doesn't answer either does the visitor read what went wrong,
+and the offer comes back. `agents.log` holds the request once, with `byCode`: `alone` when there was no AI,
+`instead` when it had failed. What the desk names is fetched, checked and shown as always. Other teams'
+websites are asked by agents only. The hospitals' desks use the same file for their questions to the two desks
+and to the main site.
+
 **What others read.** A published network file is complete: no address in braces, and no link slot that only
 our page can fill. Each has a sentence `cannot_do`. A network with one agent does not list its page actions,
 because many sites run an older runtime that stops there with "Duplicate website tool" (102 of the 247
@@ -442,7 +453,7 @@ agents.keys                        // providers(), save({provider, key, model}),
 agents.on("step" | "ask-partner" | "partner-reply" | "said" | "cost" | "error" | "relay" | "change", fn)
 agents.askVisitor = async ({ kind: "partner" | "hospital" | "action", site, request }) => "allow" | "always" | "decline" | "another"
 //   "another": they mean another hospital than this one, and are asked which
-agents.log                         // everything that left the page: when, to whom, what, how large
+agents.log                         // everything that left the page: when, to whom, what, how large, and byCode when no AI took part
 ```
 
 On the main site `agents.offers`, `agents.ask(ids)` and `agents.decline(ids)` come on top, as above. And

@@ -85,6 +85,7 @@ export default {
   needsAi: "Without an AI I can't answer that.",
   askLater: "Please ask me again later.",
   setOneUp: "You can set one up, or go on by tapping.",
+  inEnglish: "This is in English. Without an AI I can't translate it.",
   byWords: "I looked for key words in what you wrote.",
   keepRest: "Please keep what fits and drop the rest.",
   nothingNew: "I looked for key words in what you wrote and found nothing new.",

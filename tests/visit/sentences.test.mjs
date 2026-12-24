@@ -60,7 +60,7 @@ for (const code of LANGUAGES) {
       assert.equal(typeof own[name], typeof value, name);
       if (typeof value === "string") assert.ok(own[name].trim().length > 0, name);
     }
-    for (const name of Object.keys(own)) assert.ok(name in model || name === "join", `${name} is not used`);
+    for (const name of Object.keys(own)) assert.ok(name in model || ["join", "labelled"].includes(name), `${name} is not used`);
   });
 
   test(`${code}: the figures of all forty questions keep their references, and the guard leaves them alone`, () => {

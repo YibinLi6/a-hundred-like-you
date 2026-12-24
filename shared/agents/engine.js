@@ -47,7 +47,8 @@ export class SiteEngine extends Engine {
    * page.call(llm, call, { isTop, stopped })   runs one model call. stopped is a signal: nobody waits for
    *                                            this partner any more
    * page.askPartner(info)                      "allow", "always" or "decline"
-   * page.partnerReply({ base, network, request, text, error })   returns the text our agent reads
+   * page.partnerReply({ base, network, request, text, error })   returns { text, failed }: what our agent reads, and
+   *                                            whether the partner gave no answer. It can have one after an error
    * page.slots                                 { agent: [name] } its partners that only the page can name.
    *                                            More may come before any message
    * page.linkFor(name, ask)                    the address of such a partner, or null
@@ -120,7 +121,7 @@ export class SiteEngine extends Engine {
       session = await within(patience?.toLoad, super.resolveRemote(ref, chain, parentSpan, sourceManifest, sourceBase));
     } catch (error) {
       if (error?.code?.startsWith?.("COMPOSITION_")) throw error;
-      throw readableFailure(await answer({ request: "", text: "", error }), error);
+      throw readableFailure((await answer({ request: "", text: "", error })).text, error);
     }
     for (const [key, action] of this.actions.entries) {
       if (action.base === session.base && action.effect !== "read") this.actions.entries.delete(key);
@@ -128,16 +129,17 @@ export class SiteEngine extends Engine {
     leaveOutTheHelpless(session.network, new Set([...this.actions.entries.values()].filter(({ base }) => base === session.base).map(({ name }) => name)));
     return {
       invoke: async (request, options) => {
-        const asked = request.user_message.text, stop = new AbortController();
+        const stop = new AbortController(), reply = { base: session.base, network: session.network.name, request: request.user_message.text, text: "", error: null };
         session.llm.stopped = stop.signal;
-        let text;
         try {
-          text = (await within(patience?.toAnswer, session.invoke(request, options))).result.text;
+          reply.text = (await within(patience?.toAnswer, session.invoke(request, options))).result.text;
         } catch (error) {
           stop.abort(error); // it may still be thinking
-          throw readableFailure(await answer({ request: asked, text: "", error }), error);
+          reply.error = error;
         }
-        return { result: await answer({ base: session.base, network: session.network.name, request: asked, text }), slyData: {} };
+        const { text, failed } = await answer(reply);
+        if (failed && reply.error) throw readableFailure(text, reply.error);
+        return { result: text, slyData: {} };
       },
     };
   }

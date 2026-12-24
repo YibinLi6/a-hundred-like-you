@@ -4,7 +4,7 @@
 
 import { sayDid } from "../count/ask.js";
 import { describeGroup } from "../count/groups.js";
-import { askBridge } from "./bridge.js";
+import { askBridge } from "../agents/bridge.js";
 
 const isShare = (value) => Number.isInteger(value) && value >= 0 && value <= 100;
 

@@ -944,6 +944,7 @@ const sentences = {
   "Call {1}": "Llamar al {1}",
   "Call {1} now": "Llame ahora al {1}",
   "Please talk to someone now": "Hable con alguien ahora, por favor",
+  "NHS 111, mental health option": "NHS 111, opción de salud mental (mental health)",
   "If something could happen now": "Si algo pudiera pasar ahora mismo",
   "Go on with this page": "Seguir con esta página",
   "It is not happening now. Go on": "No está pasando ahora. Seguir",
@@ -1148,6 +1149,9 @@ const sentences = {
   "somebody else's website": "una página web que no es nuestra",
   "The desk for answers from people operated on at {1}": "Nuestra página con las respuestas de las personas operadas en {1}",
   "It answered:": "Respondió:",
+  "{1}, {2} characters": "{1}, {2} caracteres",
+  "No AI took part. This page sent the words, and the website found the answer by itself.": "No ha intervenido ninguna IA. Esta página envió las palabras, y la otra encontró la respuesta por sí sola.",
+  "The AI gave no answer we could use. So this page sent the words without it, and the website found the answer by itself.": "La IA no dio ninguna respuesta que pudiéramos usar. Por eso esta página envió las palabras sin ella, y la otra encontró la respuesta por sí sola.",
   "Its exact words": "Sus palabras exactas",
   "Where you see dots, we left something out.": "Donde hay puntos suspensivos, hemos quitado algo.",
   "{1} call to an AI": "{1} consulta a una IA",
@@ -1259,7 +1263,6 @@ const sentences = {
   "Our free AI gave no answer that time. Please try again, or go on by tapping.": "Esta vez nuestra IA gratuita no ha dado ninguna respuesta. Vuelva a intentarlo, por favor, o siga tocando los botones.",
   "Our free AI is not working just now. You can go on by tapping, or add your own key.": "Nuestra IA gratuita no funciona en este momento. Puede seguir tocando los botones, o añadir su propia clave.",
   "The site did not answer.": "Esa página no respondió.",
-  "The site took too long, so nobody waited for it.": "Esa página tardó demasiado, así que no se esperó más.",
   "It took too long, so nobody waited for it.": "Tardó demasiado, así que no se esperó más.",
 
   // --- For whom somebody asks: "su madre" ---------------------------------------------------------

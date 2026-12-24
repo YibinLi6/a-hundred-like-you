@@ -27,6 +27,7 @@ import { twice } from "./parts/twice.mjs";
 import { urgentPart } from "./parts/urgent.mjs";
 import { walk } from "./parts/walk.mjs";
 import { whosePart } from "./parts/whose.mjs";
+import { withoutAi } from "./parts/without-ai.mjs";
 import { wrongPart } from "./parts/wrong.mjs";
 
 const skip = NEEDS_DATA || (browser ? false : "needs Google Chrome");
@@ -55,6 +56,7 @@ part("what it looks like", looks);
 part("the AI settings", setup);
 part("the guide", guide);
 part("what the guide offers", offers);
+part("our two desks without an AI", withoutAi);
 part("a visit from end to end", walk);
 part("by ear and by keys alone", ears);
 part("what the visitor said, and the short questions", asking);

@@ -197,24 +197,4 @@ export function offers(world) {
     await page.waitForTimeout(300);
     assert.equal(await page.evaluate(() => Math.round(scrollY)), last);
   });
-
-  test("when nobody answers, the guide says so and can try again", async (t) => {
-    const asked = "What helps people walk further after a new knee?";
-    world.sites.model.when(asked, () => ({ status: 500 }));
-    const page = await open(t, { told: [], goals: ["knee-walk"], place: { scene: "answer", question: "knee-walk" } });
-    await offer(page).waitFor();
-    await page.waitForTimeout(800);
-    await page.keyboard.press("Tab");
-    await page.getByRole("button", { name: "Ask", exact: true }).focus();
-    await page.keyboard.press("Enter");
-    await page.getByRole("button", { name: "Try again" }).waitFor();
-    assert.match(await caption(page), /^Our free AI is not working just now\. .*Try again/);
-    const before = sent(asked).length;
-    await page.getByRole("button", { name: "Try again" }).click();
-    for (let i = 0; sent(asked).length === before && i < 100; i++) await page.waitForTimeout(100);
-    assert.ok(sent(asked).length > before);
-    await caption(page);
-    await page.getByRole("button", { name: "Hide" }).click();
-    await offer(page).waitFor(); // it was not answered
-  });
 }

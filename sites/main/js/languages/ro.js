@@ -115,6 +115,7 @@ export default {
   needsAi: "Fără un AI nu pot răspunde la asta.",
   askLater: "Întrebați-mă din nou mai târziu, vă rog.",
   setOneUp: "Puteți configura unul sau puteți continua atingând butoanele.",
+  inEnglish: "Acest text este în engleză. Fără un AI nu îl pot traduce.",
   byWords: "Am căutat cuvinte-cheie în ce ați scris.",
   keepRest: "Păstrați ce se potrivește și scoateți restul.",
   nothingNew: "Am căutat cuvinte-cheie în ce ați scris și nu am găsit nimic nou.",
