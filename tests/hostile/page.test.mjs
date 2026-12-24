@@ -159,10 +159,13 @@ describe("a page of somebody else", { concurrency: 2, skip }, () => {
     return page;
   }
 
-  test("it gets one reading action out of each bridge, whatever it sends and how often", async (t) => {
+  test("it gets nothing but our reading actions out of each bridge, whatever it sends and how often", async (t) => {
     const page = await stranger(t), { main, evidence, recovery, desks } = sites.origins;
-    const bridges = { [`${main}/`]: ["count_people_like", { request: "kneeling" }], [`${evidence}/`]: ["find_evidence", { about: "kneeling" }], [`${recovery}/`]: ["first_weeks", { about: "kneeling" }], [`${desks["north-west"]}/rrf/`]: ["how_did_it_go", { about: "kneeling" }] };
-    for (const [site, [name, args]] of Object.entries(bridges)) {
+    const about = "kneeling", shared = {
+      [`${main}/`]: ["count_people_like"], [`${evidence}/`]: ["find_evidence", "plan_months"], [`${recovery}/`]: ["first_weeks", "plan_months"], [`${desks["north-west"]}/rrf/`]: ["how_did_it_go"],
+    };
+    const calls = [[`${main}/`, "count_people_like", { request: about }], ...[evidence, recovery].map((desk) => [`${desk}/`, "plan_months", { about }]), ...Object.entries(shared).slice(1).map(([site, [name]]) => [site, name, { about }])];
+    for (const [site, name, args] of calls) {
       const found = await page.evaluate(async ({ url, name, args }) => {
         const protocol = "nsdeploy-actions-v1", { origin } = new URL(url), frame = document.createElement("iframe"), heard = [], waits = new Map();
         addEventListener("message", ({ source, data }) => { if (source === frame.contentWindow) heard.push(JSON.stringify(data)); });
@@ -193,9 +196,9 @@ describe("a page of somebody else", { concurrency: 2, skip }, () => {
         return { early, offered: catalogue.map((one) => `${one.name}: ${one.effect}`), wrong: [...wrong, again].filter(Boolean), good: good.ok, said: JSON.stringify(good.value ?? good.error) };
       }, { url: `${site}bridge/action-bridge.html`, name, args });
       assert.deepEqual(found.early, [JSON.stringify({ protocol: "nsdeploy-actions-v1", type: "ready" })], site);
-      assert.deepEqual(found.offered, [`${name}: read`], site);
+      assert.deepEqual(found.offered, shared[site].map((one) => `${one}: read`), site);
       assert.deepEqual(found.wrong, [], site);
-      assert.ok(found.good && /kneel/i.test(found.said), `${site} ${found.said.slice(0, 200)}`);
+      assert.ok(found.good && /kneel|has nothing for/i.test(found.said), `${site} ${found.said.slice(0, 200)}`);
     }
   });
 
@@ -227,7 +230,7 @@ describe("a page of somebody else", { concurrency: 2, skip }, () => {
     assert.deepEqual(shown(), ours.map(() => "chrome-error://chromewebdata/"));
   });
 
-  test("it can't lead our page away after it has opened it", { todo: "review/red-team.md, 5" }, async (t) => {
+  test("it can't lead our page away after it has opened it", async (t) => {
     const page = await stranger(t);
     await page.evaluate((url) => { const button = document.createElement("button"); button.onclick = () => { window.ours = window.open(url); }; document.body.append(button); }, `${sites.origins.main}/`);
     const [ours] = await Promise.all([page.context().waitForEvent("page"), page.locator("button").click()]);
