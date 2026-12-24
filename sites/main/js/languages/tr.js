@@ -134,6 +134,7 @@ export default {
   abroad: "Burada yalnızca İngiltere'de NHS'nin ödediği ameliyatlar sayılıyor, bu yüzden bu sayfa başka bir ülkede nasıl olduğunu söyleyemez.",
   partial: "Kayıtlar hangi diz protezlerinin kısmi olduğunu söylemiyor, bu yüzden burada kimse bunu sayamaz. Hangisinin söz konusu olduğunu cerrahınız bilir.",
   both: "Bu sayfa ameliyatları sayar, bu yüzden iki kez ameliyat olan biri burada iki kez yer alabilir. Kayıtlar bunların kim olduğunu söylemiyor.",
+  otherJoint: "Kimseye başka bir ekleminin de ağrıyıp ağrımadığı sorulmadı. Rakamlar ameliyat edilen eklemle ilgilidir.",
   redone: "Burada yalnızca ilk ameliyatlar sayılıyor, bu yüzden bu sayfa bir protez yeniden değiştirildiğinde nasıl olduğunu söyleyemez.",
   paid: "Burada yalnızca NHS'nin ödediği ameliyatlar sayılıyor, nerede yapılmış olurlarsa olsunlar.",
   waiting: "Burada sayılan herkes ameliyat oldu, bu yüzden bu sayfa beklemenin ne getireceğini söyleyemez.",

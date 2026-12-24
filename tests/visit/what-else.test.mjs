@@ -52,6 +52,15 @@ test("what the records don't tell is said, and no figure passes for it", async (
   await holds("abroad", [], ["I live in Spain, do these numbers hold for me?", "Vivo en España, ¿esto de los ingleses vale para mí?"]);
 });
 
+test("whoever has another sore joint hears that nobody was asked about it, and no desk is", async () => {
+  await holds("otherJoint", [], ["My hip hurts too. Does that matter?", "both my knees are bad, does that count?", "My other knee is just as bad.", "What if the other knee is bad too?", "También me duele la cadera. ¿Eso importa?", "tengo las dos rodillas mal, ¿eso cuenta?", "我的髋也疼，有关系吗？", "两个膝盖都不好，算吗？"]);
+  await holds("both", [], ["I had the other knee done last year too, does that count?", "Me operaron de las dos rodillas, ¿cuenta igual?", "两个膝盖都换过的人呢？"]);
+  for (const asked of ["My other knee hurts too, what can I take for it?", "I also want to sleep, both my knees are bad"]) {
+    const { said, say } = await toldTo(asked);
+    assert.ok(!said.includes(say.otherJoint), asked);
+  }
+});
+
 test("whoever doubts the figures because most did not answer hears what is known about them", async () => {
   const { fetch } = globalThis;
   globalThis.fetch = async () => new Response(FACTS);
