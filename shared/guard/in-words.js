@@ -3,12 +3,14 @@
 // It finds claims about risk as well: "there is no risk", "it is safe". And it puts together the
 // patterns that stories.js and judgements.js use.
 
+import { callsForHelp } from "../agents/help.js";
 import { languagesOf } from "../agents/language.js";
 import { HAN, patternOf, readAs } from "../agents/phrases.js";
 import { CLAIMS } from "./claims.js";
 import { NUMBER_WORDS } from "./number-words.js";
 
 const CLAUSE = /[^.!?…。！？,，;；:：()\n]+/gu;
+const SENTENCE = /[^.!?…。！？\n]+[.!?…。！？]*/gu;
 const SMALL_NUMBER_WORDS = [...NUMBER_WORDS].filter(([, value]) => value > 1 && value <= 10).map(([word]) => readAs(word).text);
 // "On" is ten in Turkish, and "dort", without its dots, is four. In German it means there.
 const isNumberIn = (code) => (word) => word !== "on" && (word !== "dort" || code === "tr");
@@ -95,18 +97,24 @@ export function rulesFor(text) {
 }
 
 const AFTER_FIGURE = /[/⁄]\s*$/; // "12/100 can"
+const SAFE = /(?<![a-z])(?:safe|harmless|segur|inofensiv|sure?s?(?![a-z])|sicher|harmlos|sicur|innocu|bezpieczn|sigur|guvenli|zararsiz)|安全/;
+const NOT = /(?<![a-z])(?:not?|isnt|arent|never|sin|nicht|kein[a-z]*|pas|non|nao|nie|nu|degil)(?![a-z])|不|没|沒/;
+/** "That is dangerous, call 999": such words may stand, they only make somebody call sooner. words: the clause up to them. */
+export const isWarning = (sentence, words) => callsForHelp(sentence) && !NOT.test(words) && !SAFE.test(words);
 
 /** Finds shares and claims about risk, whoever wrote them: [{ start, end, kind: "share" or "risk", key }]. */
 export function findShares(text) {
   if (!/\p{L}/u.test(text)) return [];
-  const languages = rulesFor(text);
+  const languages = rulesFor(text), sentences = [...text.matchAll(SENTENCE)];
   return [...text.matchAll(CLAUSE)].flatMap(({ 0: clause, index }) => {
     const { text: read, at } = readAs(clause);
+    const [sentence] = sentences.findLast((one) => one.index <= index) ?? [""];
     const isTalk = languages.some(({ talk }) => read.search(talk) >= 0);
     return languages.flatMap(({ without, risk, often, rules }) => {
       const loud = without(read);
       const ways = isTalk ? rules : [...rules, ...often]; // "People often ask that" is no claim
-      const places = (way, kind) => [...loud.matchAll(way)].map(({ index: from, groups: { made } }) => ({
+      const isFree = (kind, from, { length }) => kind === "risk" && isWarning(sentence, read.slice(0, from + length));
+      const places = (way, kind) => [...loud.matchAll(way)].filter(({ index: from, groups: { made } }) => !isFree(kind, from, made)).map(({ index: from, groups: { made } }) => ({
         start: index + at[from], end: index + at[from + made.length - 1] + 1, kind, key: `${kind}:${made}`,
       }));
       return [...places(risk, "risk"), ...ways.flatMap((way) => places(way, "share"))].filter(({ start }) => !AFTER_FIGURE.test(text.slice(0, start)));
