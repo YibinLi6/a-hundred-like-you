@@ -240,6 +240,9 @@ It does **not** protect against these:
 - **A desk that publishes rubbish.** Then nothing cancels, and the region can't be added up. `verify`
   notices that, unless a table has only a few cells. But nobody can prove which desk it was, because
   every hidden table looks like rubbish. All have to start again with new keys and a new list.
+- **Two versions for two readers.** A desk can sign twice, and a web host can show each reader another
+  version, or last year's. Each is sound in itself, so `verify` is content with it. To notice that, compare
+  the SHA-256 of `region.json` with another reader's.
 - **A private file that gets out.** Whoever has it can uncover the tables that this desk published with
   it, also after years. That is why every edition gets new keys, and the old file gets deleted.
 - **Two editions compared.** What changed in between can be read. A round that was given up because a desk

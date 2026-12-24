@@ -174,3 +174,14 @@ test("the documents say who else can work together, and what packing a region ca
   assert.match(FOR_HOSPITALS, /Nothing stops all the others together, or one company that handles all their questionnaires\./);
   assert.match(README, /It can't tell whether a desk counted honestly\./);
 });
+
+test("two readers can be shown two versions, both of them sound, and the README says how to notice", async () => {
+  clinics.copy("site", "other-version");
+  const table = fromTableFile(clinics.read("other-version/west/tables/read.bin"));
+  table[0] += 20; // twenty people more in one cell, signed by the same desk for the same list
+  clinics.write("other-version/west/tables/read.bin", toTableFile(table));
+  await clinics.resign("other-version", "west");
+  clinics.must(...clinics.bundling({ site: "other-version" }));
+  for (const site of ["site", "other-version"]) assert.match(clinics.must("verify", site), /Everything that can be checked from outside is in order/);
+  assert.match(README, /- \*\*Two versions for two readers\.\*\* .* To notice that, compare the SHA-256 of `region\.json` with another reader's\./);
+});
