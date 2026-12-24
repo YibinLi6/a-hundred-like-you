@@ -35,7 +35,7 @@ function readEvidence(document, text, texts) {
     ref: node.id, words: text(node), raw: node.textContent, sure: text(node.querySelector(".sure")), caption: text(node.querySelector("figcaption, .none")), classes: [...node.classList],
     links: [...node.querySelectorAll("a:not([href^='tel:'])")].map((a) => a.href), calls: texts(node, "a[href^='tel:']"), people: node.querySelector(".people") ? { ...node.querySelector(".people").dataset } : null,
   }));
-  return { cards, words: text(document.body), raw: document.querySelector("main").textContent, choices: [...document.querySelectorAll(".choices input")].map(({ id }) => id), styles: text(document.querySelector("style")) };
+  return { cards, words: text(document.body), raw: document.querySelector("main").textContent, choices: [...document.querySelectorAll(".picks input")].map(({ id }) => id), styles: text(document.querySelector("style")) };
 }
 
 function readRecovery(document, text, texts) {
