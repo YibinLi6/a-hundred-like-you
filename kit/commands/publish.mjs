@@ -151,8 +151,9 @@ ${desks.join("\n")}
   List number: ${number}
 
 Is every name in it a real clinic, and is the rest what you agreed on? Then compare the list number
-with every other desk yourself, for example in a video call. Do not leave that to the person who made
-the list. If all of them have the same number, run this again with
+with every other desk yourself, for example in a video call. Read it out. Don't share your screen: the
+counts above are for nobody but you. Do not leave this to the person who made the list. If all of them
+have the same number, run this again with
 
   --list "${number}"`);
 }

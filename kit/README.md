@@ -95,7 +95,8 @@ answers in its file are not in the catalogue or don't look right. Nothing is wri
 can still be put right. Then every desk does two things itself:
 
 - It makes sure that every name in the list is a real clinic.
-- It reads the list number to every other desk, for example in a video call.
+- It reads the list number to every other desk, for example in a video call. Read it out, and don't share
+  the screen: it also shows the desk's own counts.
 
 Do not skip this step, and do not leave it to the person who made the list. Somebody who gives one
 desk a list with false keys, or with clinics that do not exist, can uncover that desk's tables.

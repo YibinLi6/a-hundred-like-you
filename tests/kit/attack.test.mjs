@@ -152,3 +152,8 @@ test("noise that hides next to nobody does not pass in silence", (t) => {
   assert.match(weak.must(...weak.bundling()), /somebody who knows everybody else's answers still guesses right 81 of 100 times\nwhether one person took part, if that person answered all 3 questions\./);
   assert.match(README, /`bundle` tells you how often this guess is right with your own questions/);
 });
+
+test("the first look asks people to read the list number out, not to share a screen with their own counts on it", () => {
+  refuses(clinics.publishing("north", { list: null }), /for example in a video call\. Read it out\. Don't share your screen: the\ncounts above are for nobody but you\./);
+  assert.match(README, /Read it out, and don't share the screen: it also shows the desk's own counts\./);
+});
