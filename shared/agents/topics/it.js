@@ -1,8 +1,11 @@
 // What Italian speakers call the things that stand on the cards. topics.js explains the lines.
 export default {
   "warning signs": "chi … chiamare/chiamo/avvisare | quando … chiamare/preoccuparmi/pronto | pronto soccorso | febbre/brividi | segni/segnali/sintomi … allarme/pericolo | andato/andata storto/male | uscita/uscito … posto",
-  "living alone": "vivo/vive/abito/abita/sono/sarò/vivere sola/solo | da sola/solo | nessuno … casa/aiuti/aiutarmi/me | vedova/vedovo | lasciarla/lasciarlo/lasciare/restare/resta/rimanere sola/solo",
-  "help at home": "aiuto/aiuti a/in casa | chi … aiuta/aiuterà/aiutarmi … casa | chi … occuperà/occupa/assiste/assisterà … me/mi | bisogno di qualcuno … me/casa/notte | casa di riposo/cura/convalescenza | badante/badanti/rsa | giorno e notte | cavarsela/cava/caverà … casa/sola/solo | prendersi/occuparsi/occuperà cura/di di/me",
+  "living alone": `vivo/vive/abito/abita/sono/sarò/sto/stare/resta/restare/rimanere/lasciare/lasciarla/lasciarlo/vivere sola/solo | da sola/solo | cavarmela/cavarsela/arrangiarmi/arrangiarsi | badare a me/sé
+    nessuno … casa/aiuti/aiutarmi/me | bisogno di una badante | vedova/vedovo`,
+  "help at home": `aiuto/aiuti/assistenza a/in casa/domicilio | assistenza/aiuto domiciliare | chi … aiuta/aiuterà/aiutarmi … casa | chi … occuperà/occupa/assiste/assisterà/bada/baderà … me/mi | prendersi/occuparsi/occuperà cura/di di/me
+    bisogno di qualcuno … me/casa/notte | qualcuno … con me | qualcuno … venga/viene/venire … casa | infermiera/infermiere … casa/venire/viene | badante/badanti/rsa | casa di riposo/cura/convalescenza
+    chi … cucina/cucinerà/pulisce/pulirà … me | chi mi cucina/cucinerà | marito/moglie/figlia/figlio/famiglia non … aiutarmi | cavarsela/cava/caverà … casa/sola/solo | giorno e notte`,
   "getting ready": "preparare/preparo/prepararmi/preparativi/predisporre | avere … pronto/pronta | cosa … serve/comprare … casa",
   "looking after": "assistere/assisto/accudire/aiutarla/aiutarlo/caregiver | occuparmi/occupo di | mia/mio moglie/marito/madre/padre/mamma/papà … casa | chi … occupa/occuperà/bada/baderà … madre/padre/mamma/papà/lei/lui",
   "how long in hospital": "quanto/quanti/quante … ospedale/ricoverato/ricoverata/ricovero/notti | giorni in ospedale | dimissione/dimissioni/dimesso/dimessa | quando … torno/tornare/tornerò a casa",
@@ -41,5 +44,9 @@ export default {
   shopping: "spesa/supermercato/borse/sacchetti",
   "more help": "più/altra/altre … aiuto/fisioterapia/sedute | non … riesco/migliora/miglioro ancora | secondo parere",
   insomnia: "dormire/dormo/insonnia/sveglio/sveglia/svegliarmi",
+  "how long it lasts": `dura/durano/durerà/dureranno una/la/le/il/l/un/mia/queste protesi/ginocchio/ginocchia/anca/articolazione/impianto | dura/durano/durerà una/la/il/un/l nuova/nuovo/mia protesi/ginocchio/anca/articolazione
+    protesi … dura/durano/durerà | durata della/delle/di/d/dell protesi/anca/impianto | per sempre | tutta la vita | rifare/rifatta/cambiare/sostituire … dopo/tra/fra … anni | dopo/tra/fra … anni … rifare/rifatta/cambiare/sostituire | quanti anni … dura/durano/regge/reggono | dura/durano 5/8/10/12/15/18/20/25/30/40/dieci/venti anni`,
+  sex: "sesso/sessuale/sessuali/sessualità/intimità/intimo/intimi/intima/intime | avere/ho/fare … rapporti | rapporti con mio/mia/il/la marito/moglie/partner/compagno/compagna | fare l'amore | vita di coppia | vita coniugale/matrimoniale",
+  sport: "sport/sportivo/sportiva/sportive/nuotare/nuoto/piscina/rana/bicicletta/bici/ciclismo/pedalare/ballare/ballo/balli/danza/golf/tennis/padel/badminton/bocce/bowling/calcio/calcetto/basket/pallavolo/sci/sciare/pattinare/pattinaggio/correre/corsa/corro/jogging/maratona/saltare/zumba/aerobica/pilates/yoga/palestra/surf/judo/canottaggio",
   "the operation itself": "quanto dura/durerà l/un/la/una operazione/intervento/chirurgia | quanto tempo dura/ci/richiede l/un/vuole/la operazione/intervento/per | quante ore",
 };
