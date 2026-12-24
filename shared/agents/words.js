@@ -3,7 +3,7 @@
 // operation only next to an operation, and "blood" is not about bleeding in "blood clot".
 // other-languages.js has fewer words, for nine more languages.
 
-import { desksFor, figureIn, firstOf, hasNoSubject, isAsked, isJust, knownAsks, learnAsks, leftWithout, onlyAsks, partFor, pointsBack, soundsEnglish, thingsIn } from "./asks.js";
+import { desksFor, figureIn, firstOf, hasNoSubject, isAsked, isJust, isSmallTalk, knownAsks, learnAsks, leftWithout, onlyAsks, partFor, pointsBack, soundsEnglish, thingsIn } from "./asks.js";
 import { isOnlyTheChoice } from "./background.js";
 import { jointIn, namesOnlyAJoint } from "./joints.js";
 import { HAN } from "./phrases.js";
@@ -166,6 +166,11 @@ const WHAT_IF = /^(?:and |but |so )?(?:what (?:if|happens)|y (?:que )?si|que (?:
 export const toldIn = (text) => sentencesIn(text).flatMap((sentence) => (asksOpenly(sentence)
   ? clauses(sentence).slice(0, -1).map((clause) => clause.text).filter((clause) => !asksOpenly(clause))
   : [sentence]));
+// A text from the first sentence on that doesn't only lead up to the others: "Thanks. Can I ask something? When can I drive?"
+function withoutStart(text, leadsUp) {
+  const all = sentencesIn(text), first = all.length > 1 ? all.findIndex((one) => !leadsUp(one)) : 0;
+  return first > 0 ? all.slice(first).join(" ") : text;
+}
 const requestsIn = (text) => sentencesIn(text).filter((sentence) => asksOpenly(sentence) || text.trim().length <= SHORT);
 
 /** The sentences of a text that ask something, also inside: "I'd like to know what I can sow." */
@@ -235,9 +240,12 @@ export class Words {
     await fetch(codes.length ? others : undefined);
   }
 
-  /** Whether a text has a question or a short remark of one kind in it. asks.js lists the kinds. */
+  /**
+   * Whether a text has a question or a short remark of one kind in it. asks.js lists the kinds. "Hmm." is such a remark
+   * on a figure, but only small talk in "Hmm. When can I drive?"
+   */
   asks(kind, text) {
-    return requestsIn(text).some((request) => isAsked(kind, request, this.#codes));
+    return requestsIn(withoutStart(text, (one) => isSmallTalk(one, this.#codes))).some((request) => isAsked(kind, request, this.#codes));
   }
 
   /** Whether every sentence of a text is of one kind and nothing else: "Hello. Good morning!" */
@@ -250,6 +258,12 @@ export class Words {
   isJust(kind, text) {
     const sentences = sentencesIn(text);
     return sentences.length === 1 && isJust(kind, sentences[0], this.#codes);
+  }
+
+  /** Whether a text neither asks nor tells anything: "Great, thanks. Can I ask something else?" */
+  isSmallTalk(text) {
+    const sentences = sentencesIn(text);
+    return sentences.length > 0 && sentences.every((sentence) => isSmallTalk(sentence, this.#codes));
   }
 
   /** Whether a text only asks, without a word on what it is about: "What helps most?" */
@@ -393,9 +407,10 @@ export class Words {
    * who can answer it, "compare" and "meaning" when it asks whether what the page shows is much,
    * or what it means. Every question goes to one of them.
    */
-  asksFor(text) {
+  asksFor(message) {
+    // Nobody is asked for anything yet in "Can I ask something?" and "Can you help me?"
+    const codes = this.#codes, text = withoutStart(message, (one) => isSmallTalk(one, codes) || isJust("help", one, codes));
     if (this.#tellsWhatItIsAbout(text)) return ["recovery"];
-    const codes = this.#codes;
     // "What can I ask you?" is about the page, and not about the surgeon.
     const isSheet = (sentence) => isAsked("sheet", sentence, codes) && !["page", "next"].some((kind) => isAsked(kind, sentence, codes));
     // "How are they like me?" is about the figures, whatever else is in it.

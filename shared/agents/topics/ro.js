@@ -1,7 +1,7 @@
 // What people say in Romanian for each topic of the cards. topics.js explains the lines, and phrases.js how the
 // phrases are written.
 export default {
-  quiet: `pe termen lung | pas cu pas | puțin câte puțin | încetul cu încetul | prim ajutor | în caz de | țin/ține/ținut cont | atenție la | din când în când | punct de vedere | sala de așteptare | am impresia | mi se pare
+  quiet: `ce poate/pot/ar merge/ieși prost/rău | pe termen lung | pas cu pas | puțin câte puțin | încetul cu încetul | prim ajutor | în caz de | țin/ține/ținut cont | atenție la | din când în când | punct de vedere | sala de așteptare | am impresia | mi se pare
     slăbit/pierd/pierdut/dat … kilograme/kile/kg | de fapt | la urma urmei | pun/pus/punem la cale | cad/căzut de acord/bolnav | pe picioarele mele`,
   none: `câin*/pisic*/animal* … spital* | ambii/ambele/amândoi/amândouă genunchi/genunchii/șolduri/șoldurile/picioare/picioarele | genunchi/genunchii/șolduri/șoldurile … deodată/simultan/odată | doi genunchi | două șolduri | robot/robotul/robotică/robotic/masaj/masajul/masaje/acupunctură/osteopat/chiropractician/cbd/canabis/turmeric/curcuma/glucozamină/colagen/homeopatie/nămol/saltea/salteaua | pătură/pernă electrică | sticlă/pungă cu apă caldă
     ce/care mână/parte … baston/cârjă | dependent/dependentă/dependență | cât … primesc/plătesc/plătește/procent/bani … concediu/medical | rad/rade/ras/epilez/epila/epilat … picior/picioare/picioarele/păr | parcare/parcarea/parchez/parca | handicap/invaliditate/pensie/despăgubiri/reclamație/plângere/rambursare/decont*/cas | vizite/vizitatori/vizitatorii/vizită … ore/program/spital/când

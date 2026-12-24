@@ -3,6 +3,7 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { OPENINGS, opened } from "./helpers/openings.mjs";
 import { catalogue, load } from "./helpers/source.mjs";
 
 const { Words } = await load("shared/agents/words.js");
@@ -111,6 +112,16 @@ for (const [language, kinds] of Object.entries(ASKED)) {
     for (const question of OTHER[language]) assert.equal(knows(language).asksAboutThePage(question), null, question);
   });
 }
+
+test("whatever small talk comes first, a short question is heard, in every language", () => {
+  const words = new Words(catalogue);
+  for (const [language, { next, first }] of Object.entries(OPENINGS)) {
+    words.language = language;
+    for (const one of first) assert.ok(words.asks("next", opened(one, next, language)), opened(one, next, language));
+  }
+  words.language = "en";
+  for (const text of ["Great help, thanks", "Good help.", "Great knee, what's next to it?"]) assert.ok(!words.asks("help", text) && !words.asks("next", text), text);
+});
 
 test("what somebody wants to do again is never taken for a question about the page", () => {
   const words = knows("en");

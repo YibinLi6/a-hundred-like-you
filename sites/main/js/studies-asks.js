@@ -43,8 +43,8 @@ export class StudiesAsked {
 
   /**
    * What the guide says when the visitor asks whether these studies still count, or whether they are any good: the offer,
-   * or what is known already. Null when their last message holds another question or a wish as well, or when no study is on
-   * the page.
+   * or what is known already. Null when their last message holds another question or a wish as well, when "they" are
+   * something else, or when no study is on the page.
    *
    * :param hints: lists of references, the first of which with a study in it is meant: those in the guide's last answer, and
    *   those on stage
@@ -52,12 +52,24 @@ export class StudiesAsked {
   answer(...hints) {
     const { finder } = this.#visit, words = latestWords(this.#visit), say = sentencesIn(finder.language);
     if (this.#offered && saysYes(words)) return say.isLooking;
-    const asked = askedIn(words), told = toldIn(words), about = (kind) => asked.filter((one) => finder.asks(kind, one)), [stands, sound] = ["stands", "sound"].map(about);
-    if (stands.length + sound.length === 0 || asked.some((one) => ![...stands, ...sound, ...told].includes(one)) || wishesMore(this.#visit, words)) return null;
+    const about = (kind) => askedIn(words).filter((one) => finder.asks(kind, one)), [stands, sound] = ["stands", "sound"].map(about);
+    if (stands.length + sound.length === 0 || this.#isAboutMore(words, [...stands, ...sound]) || wishesMore(this.#visit, words)) return null;
     this.#meant = this.#behind(hints);
     if (this.#meant.length === 0) return null;
     const isOpen = this.#meant.some(({ url }) => !this.#visit.saidOf(url));
     return joined([sound.length > 0 ? say.onTheCards : "", isOpen ? say.askCiteGuard : this.told(this.#meant)].filter(Boolean));
+  }
+
+  /**
+   * Whether a message holds another question than these about the studies, or, when these only say "they", tells of
+   * something else that is meant: "My blood tests were in March. Are they still valid?" Small talk is neither: "Great,
+   * thanks. Can I ask something? Are they still valid?"
+   */
+  #isAboutMore(words, questions) {
+    const { finder } = this.#visit, asked = askedIn(words), told = toldIn(words);
+    const saysThey = questions.every((one) => ["stands", "sound"].some((kind) => finder.isJust(kind, one)));
+    const others = saysThey ? [...asked, ...told] : asked.filter((one) => !told.includes(one));
+    return others.some((one) => !questions.includes(one) && !finder.isSmallTalk(one) && !finder.isJust("help", one));
   }
 
   /** Behind the cards of these lists, or behind those about the question on stage or on the paper, or else behind all cards. */
