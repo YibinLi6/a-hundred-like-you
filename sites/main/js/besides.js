@@ -46,8 +46,9 @@ export function halvesOf({ finder, joint, partners }, text, asksADesk) {
   const [lasts, howLong] = LASTS[finder.language ?? "en"] ?? [];
   const isOnHowLong = (piece) => Boolean(lasts?.test(fold(piece).text));
 
+  const asksHowMany = (piece) => { const { how } = finder.asksForAFigure(piece) ?? {}; return Boolean(how) && how !== "andX"; }; // "And stairs?" is one more goal
   const isAQuestion = (piece) => {
-    if (isOnHowLong(piece)) return true;
+    if (isOnHowLong(piece) || asksHowMany(piece)) return true;
     const asks = (kind) => finder.asks(kind, piece), { text: folded } = fold(piece), own = contentWords(piece).length;
     if (CAN_YOU_HELP.test(folded) && !asksADesk(piece)) return false; // but "Does physio help?"
     const about = finder.asksAboutThePage(piece);
@@ -80,5 +81,6 @@ export function halvesOf({ finder, joint, partners }, text, asksADesk) {
   const isForADesk = asksADesk(question) && !isForThePage(question);
   // "My knee hurts. When can I drive?" is about driving, and "My knee hurts. Is this the NHS?" about both.
   if (!question || !(unasked.length || goals.some((goal) => isStrong(goal) || !isForADesk))) return { wish: text, question: "" };
-  return { wish: wish.join("\n"), question: isForADesk && !isClear(question) ? text : question };
+  const isClearAlone = !finder.asksForAFigure(question)?.isBare && (!isForADesk || isClear(question)); // "Kneeling, please. How many can?"
+  return { wish: wish.join("\n"), question: isClearAlone ? question : text };
 }

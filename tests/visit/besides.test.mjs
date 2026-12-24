@@ -38,6 +38,7 @@ const IN_TWO = [
   ["I want to put on my own socks after my hip is done, and when can I have a bath?", "I want to put on my own socks after my hip is done\nwhen can I have a bath?", "when can I have a bath?"],
   // a question that names nothing goes with all of it
   ["I can't sleep because of my hip. What can I do about it?", "I can't sleep because of my hip.", "I can't sleep because of my hip. What can I do about it?"],
+  ["I want to walk to the shops. Will I be able to?", "I want to walk to the shops.", "I want to walk to the shops. Will I be able to?"],
 ];
 
 test("a goal and a question next to it are told apart", async () => {
@@ -48,7 +49,6 @@ const WHOLE = [
   // only a goal, however it is said
   "I want to kneel in my garden again.",
   "im 71, my left knee is shot. can i get back to my allotment?",
-  "I want to walk to the shops. Will I be able to?",
   "My knee hurts and is swollen, and when I walk it gives way.",
   "My husband can't climb the stairs any more, and has seen some gadget on television.",
   // only a question
