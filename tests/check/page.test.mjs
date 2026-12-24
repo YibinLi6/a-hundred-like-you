@@ -219,8 +219,8 @@ test("with the wide spacing that some readers need the people who are cut out ca
 
 test("whoever goes from link to link hears where each one leads", { skip }, async (t) => {
   const page = await open(t);
-  const links = await page.locator("a").evaluateAll((all) => all.filter((one) => one.checkVisibility()).map(({ computedName, href }) => ({ computedName, href })));
-  const places = Map.groupBy(links, ({ computedName }) => computedName);
+  const links = await page.locator("a").evaluateAll((all) => all.filter((one) => one.checkVisibility()).map((one) => ({ name: one.ariaLabel ?? one.textContent.trim(), href: one.href })));
+  const places = Map.groupBy(links, ({ name }) => name);
   assert.deepEqual([...places].filter(([, same]) => new Set(same.map(({ href }) => href)).size > 1).map(([name]) => name), []);
 });
 
