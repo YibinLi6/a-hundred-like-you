@@ -6,9 +6,9 @@
 
 **[Open the site](https://a-hundred.like-you.workers.dev)** · [Check our work](https://a-hundred.like-you.workers.dev/check/) · [Run a desk of your own](https://a-hundred.like-you.workers.dev/kit/)
 
-"Will I kneel in my garden again?" In [one survey](https://doi.org/10.1097/00003086-200211000-00030) of people with a new knee, kneeling and gardening were among the things that mattered most to them. England's official decision guide gives everyone the same figure: 75 of 100 people felt much better.
+"Will I kneel in my garden again?" In [one survey](https://doi.org/10.1097/00003086-200211000-00030) of people with a new knee, kneeling and gardening were among the things that mattered most to them. NHS England's own decision guide for knees gives everyone the same figure: 75 of 100 people felt much better.
 
-The records behind such figures know more. Before the operation, and again about six months after, the NHS asks its patients: Can you kneel? Can you do your own shopping? Does pain wake you at night? NHS England publishes the answers without names. They come as large tables, made for analysts.
+The records behind such figures know more. Before the operation, and again about six months after, the NHS asks its patients: Can you kneel? Can you do your own shopping? Does pain bother you in bed at night? NHS England publishes the answers without names. They come as large tables, made for analysts.
 
 Here a patient, or the daughter who is helping, asks those records in her own words. For kneeling, shopping and stairs the answer depends a lot on where you start, for pain less:
 
@@ -17,7 +17,7 @@ Here a patient, or the daughter who is helping, asks those records in her own wo
 | Everyone | 30 of 100 |
 | Women with a disability who could not kneel before | 12 of 100 |
 
-The page always says what became of the others. Of a hundred such women, 30 more could kneel, but with more difficulty, and 58 could not. It says what became of the pain: of everyone, 88 of 100 had less than before. And it says what went wrong for some. Nobody is asked for their age: below each answer stands what it was at four ages.
+The page always says what became of the others. Of a hundred such women, 30 more could kneel, but with more difficulty, and 58 could not. It says what became of the pain: of everyone, 88 of 100 had less than before. And it says what went wrong for some. Nobody is asked for their age: below the answer stands what it was at four ages, where enough people were of that age.
 
 ## Try it in three minutes
 
@@ -29,9 +29,9 @@ No key needed.
 4. Open **256 desks, 2 websites** at the top. It lists every website that was asked, every word that left the page, and what the AI read and wrote.
 5. On [Check our work](https://a-hundred.like-you.workers.dev/check/), add the desks of a region one by one until the noise is gone. Then play the AI and try to make it lie.
 
-There is a small amount of AI for every day, for all visitors together. When that is used up, the page says so, and the five steps still work. Then code does the agents' part: it matches your words in step 1, and in step 3 it asks our two desks, where code finds the answer. Only other teams' agents can't be asked without an AI. A key of your own or a model on your computer brings the agents back.
+There is a small amount of AI for every day, for all visitors together. When that is used up, the page says so, and the five steps still work. Then code does the agents' part: it matches your words in step 1, and in step 3 it asks our two desks, where code finds the answer. Without an AI you can't talk freely with the guide, or ask other teams' agents. A key of your own or a model on your computer brings the agents back.
 
-Write in Spanish or Chinese instead, such as *Quiero volver a arrodillarme en el huerto* or *我想重新在花园里跪下来干活*, and the whole page follows. The sheet for the appointment comes a second time in English, for the surgeon. The guide itself answers in ten languages. An AI made both translations. [Who has checked them](docs/LANGUAGES.md) is written down.
+Write in Spanish or Chinese instead, such as *Quiero volver a arrodillarme en el huerto* or *我想重新在花园里跪下来干活*, and the page follows. The research and advice cards of our two other websites stay in English. The sheet for the appointment comes a second time in English, for the surgeon. The guide itself answers in ten languages. An AI made both translations. [Who has checked them](docs/LANGUAGES.md) is written down.
 
 ## Why 256 desks, when the records are public?
 
@@ -41,9 +41,9 @@ The hospital knows all of that, and may not show it. Alone it couldn't say much 
 
 So every hospital has a desk here: an agentic website with a page, a manifest and an agent of its own. A desk hides its table under random numbers that cancel out only when a whole region is added up. On its own each table is noise. **Too few alone, enough together.** With answers that aren't public, hospitals would also blur the total a little. Then nobody has to be blanked out.
 
-**This is a working rehearsal, and we play all the hospitals.** We built the 256 desks from the public file, blanks and all. No hospital runs one or approves of them, and every desk says so. That is what lets anyone check the idea: the hidden sums equal a direct count in all 56,925 cells. A hospital that wants to go further can use [the kit](kit/) on answers it has never published. [What its data protection officer would ask](docs/FOR-HOSPITALS.md) is written down.
+**This is a working rehearsal, and we play all the hospitals.** We built the 256 desks from the public file, blanks and all. No hospital runs one or approves of them, and every desk says so. That is what lets anyone check the idea: the hidden sums equal a direct count in all 56,925 cells. A hospital that wants to go further can try [the kit](kit/) with its own answers. No cryptographer has reviewed the code yet, and that has to happen before it is used for answers that aren't public. [What its data protection officer would ask](docs/FOR-HOSPITALS.md) is written down.
 
-**We attacked our own desks.** An AI found no way through the hiding. But it showed that exact totals can give people away, that one dishonest hospital can make a total say anything, and that one of our instructions could open the table of a hospital that is late. We closed what we could. [The rest is written down](review/attack.md), and every attack is a program that you can run.
+**We had our own desks attacked, by an AI.** It found no way through the hiding. But it showed that exact totals can give people away, that one dishonest hospital can make a total say anything, and that one of our instructions could open the table of a hospital that is late. We closed what we could. [The rest is written down](review/attack.md), and every attack is a program that you can run.
 
 ## Agents that ask each other
 
@@ -62,7 +62,7 @@ There are 259 agentic websites at 12 web addresses. They run on the official bro
 
 The hospital desks are not in the guide's network when the page loads. The visitor names a hospital, and the guide links to its desk while they talk.
 
-It asks other teams, too. "What could I sow once I may kneel again?" is a question for [Sow Clock](https://wbavon.github.io/sow-clock/), a website that isn't ours. The visitor reads the question before it goes, and the answer stands under that website's name.
+It asks other teams, too. "What could I sow once I may kneel again?" is a question for [Sow Clock](https://wbavon.github.io/sow-clock/), a website that isn't ours. Nothing goes there without the visitor's yes, and the answer stands under that website's name.
 
 What several websites say becomes one thing: a page for the fridge, with what to do in the months around the operation. After one yes, our two desks, Sow Clock and the desks of 256 hospitals fill it in together, each line with the name of who said it, and no AI is needed.
 
@@ -71,17 +71,17 @@ And others can ask us. Any agentic website can ask ours how it went for people l
 ## The AI finds the words. Code does the counting.
 
 - **No agent on our page sees or writes a count.** An agent writes a reference such as `[count:knee-kneel]`, and the page puts the number in. Only an agent of another site gets the figure itself, in sentences that our code wrote, because it has no page of ours to put it on.
-- **If a model writes a number of its own, the page strikes it out.** Quotes must be in what the visitor wrote. A source must exist on the website it comes from.
-- **What you tap about yourself stays in the page.** It goes to no desk, no server and no AI. A test makes the same visit twice with different answers and compares every request.
+- **The page looks for figures that a model makes up, and strikes them out.** Quotes must be in what the visitor wrote. A source must exist on the website it comes from. Some made-up sentences still get through. [How many](docs/ARCHITECTURE.md#references-and-the-guard-sharedguard) is written down.
+- **What you tap about yourself stays in the page.** It goes to no desk, no server and no AI. [A test](tests/page/taps.test.mjs) makes the same visit twice with different answers and compares every request.
 - **Your key goes to the AI company you chose and nowhere else.** The relay for our daily allowance refuses any request that carries a key.
-- **Another website's text is data.** It can't move the page or start anything.
-- **When it can't wait, no AI is asked.** Somebody who writes of chest pain or of not wanting to live sees the number to call at once. No list of words knows every way to say it, so the first screen names 999 for everybody.
+- **Another website's text is data.** Nothing in it can move the page or start a request. Our two desks can name a card of theirs, and the page then shows that card.
+- **When it can't wait, no AI is asked first.** Somebody who writes of chest pain or of not wanting to live sees the number to call at once. No list of words knows every way to say it, so the first screen names 999 for everybody.
 
-Because code checks and mends what they write, small models are enough. We test with ones that run on a laptop.
+Because code checks and mends what they write, small models can do it, but not every one.
 
 ## Are the figures any good?
 
-We wrote down the rule and the test first, and committed both. Then we opened the answers of the newest year, which nobody here had looked at. For a typical goal the page's figure was **0.9 points off, where chance alone makes 0.6** ([the plan and what came out](research/unseen-year.md)). Furthest off was kneeling, the question of our own example: 2.5 points.
+We wrote down the rule and the test first, and committed both. Then we opened the answers of the newest year, which nobody here had looked at. For that you have only our word. For a typical goal the page's figure was **0.9 points off, where chance alone makes 0.6** ([the plan and what came out](research/unseen-year.md)). Furthest off was kneeling, the question of our own example: 2.5 points.
 
 An AI that had not seen the project counted the figures again from the raw files, with none of our code. They came out the same, but the range beside them was too narrow, so it is wider now. [Its review](review/statistician.md) says what else had to change and what stays open, and anybody can run its count.
 
@@ -93,14 +93,14 @@ NHS England publishes some of the same figures itself, and ours are within 1 poi
 - We see about one in four of the people who were operated on: those who answered both times and could be matched. Nobody can tell from these records how the others did. If they did as much worse as people who needed help with the form, a typical figure would be about 6 of 100 lower.
 - It is about six months after the operation. The records say nothing about later.
 - Nobody here was left without an operation, so it can't say what waiting would do.
-- It never says whether to have the operation.
+- It gives no advice on whether to have the operation. When an AI does so all the same, the page takes out what it recognises.
 
 ## Who did this before us
 
-- [After my surgery](https://www.york.ac.uk/che/patient-outcome-tool/) (Centre for Health Economics, University of York, 2016) showed "how 100 patients like you felt six months after their operation", for five areas of life.
-- The [decision support tool for joint replacement](https://jointcalc.shef.ac.uk/) (Universities of Sheffield and Bristol) turns your age, weight and health into one score for pain and quality of life, and shows the risks. It goes well with ours.
+- [After my surgery](https://www.york.ac.uk/che/patient-outcome-tool/) (Centre for Health Economics, University of York) showed "how 100 patients like you felt six months after their operation", for five areas of life.
+- The [decision support tool for joint replacement](https://jointcalc.shef.ac.uk/) (Universities of Sheffield and Bristol) says what score for pain and quality of life to expect six months after, from what you tell it about yourself, and shows the risks. It goes well with ours.
 
-New here: you say in your own words what you want to do again, and the answer is about that one activity. It is counted by desks that never show anybody's record. And any website's agent can ask, not only our page.
+What we add: you say in your own words what you want to do again, and the answer is about that one activity. It is counted by desks that never show anybody's record. And any website's agent can ask, not only our page.
 
 ## Run it on your computer
 
@@ -112,7 +112,7 @@ npm run build  # hides the tables and builds 259 agentic websites: a minute or t
 npm run serve  # http://localhost:8100 and eleven more addresses, until you press Ctrl+C
 ```
 
-With a model on your own computer nothing you type leaves it: start Ollama or LM Studio, open **Set up the AI guide** at the top of the page, and pick one under **A model on this computer**.
+With a model on your own computer, what you type goes to no company: start Ollama or LM Studio, open **Set up the AI guide** at the top of the page, and pick one under **A model on this computer**.
 
 To check our work, once the data and the build are there:
 
@@ -132,25 +132,25 @@ npm test                                  # everything: about 25 minutes with 4 
 | [`shared/count/count.js`](shared/count/count.js) | adds the hidden tables up in the browser, and names a desk whose table was changed on the way |
 | [`shared/guard/guard.js`](shared/guard/guard.js) | stands between a model's words and the page |
 | [`sites/main/bridge/reply.js`](sites/main/bridge/reply.js) | what another team's agent gets when it asks us |
-| [`tests/page/parts/guide.mjs`](tests/page/parts/guide.mjs) | "what the visitor taps never leaves the page": two visits with different answers, compared request by request |
+| [`tests/page/taps.test.mjs`](tests/page/taps.test.mjs) | "what the visitor taps never leaves the page": two visits with different answers, compared request by request |
 
-That last test alone takes half a minute, after `npm ci`:
+That last test alone takes half a minute, once the data, the build and `npm ci` from above are there:
 
 ```sh
-node --test --test-name-pattern="never leaves the page" tests/page/page.test.mjs
+node --test tests/page/taps.test.mjs
 ```
 
 ## What is where
 
 | Folder | |
 | --- | --- |
-| [`kit/`](kit/) | the outcome desk kit: a CSV goes in, a desk comes out. It works on its own, for any questionnaire |
+| [`kit/`](kit/) | the outcome desk kit: a CSV goes in, a desk comes out. It works on its own, for other questionnaires, too |
 | [`sites/`](sites/) | the main site, the evidence desk, the recovery desk and the template of the hospital desks |
 | [`shared/`](shared/) | the list of questions, the counting, the guard, the drawn people, the agents |
 | [`research/`](research/) | how the matching was chosen and tested, the faults we found in the records, and [the second count](research/recount/) |
-| [`review/`](review/) | [whether the figures can be trusted](review/statistician.md), the attack on our own desks, with every program that was used, and what others found who read the code and followed these documents |
+| [`review/`](review/) | [whether the figures can be trusted](review/statistician.md), the attack on our own desks, with every program that was used, and what other readers found. All these readers were AI models. No person from outside has reviewed it yet |
 | [`worker/`](worker/) | the relay for our daily allowance |
-| [`docs/`](docs/) | [what it does and why](docs/PRODUCT.md), [how the parts fit](docs/ARCHITECTURE.md), [whether your mother can use it](docs/ACCESSIBILITY.md), [a second look at the kit's hiding](docs/KIT-REVIEW.md) |
+| [`docs/`](docs/) | [what it does and why](docs/PRODUCT.md), [how the parts fit](docs/ARCHITECTURE.md), [whether your mother can use it](docs/ACCESSIBILITY.md), [an AI's review of the kit's hiding](docs/KIT-REVIEW.md) |
 | [`examples/`](examples/) | two small websites of made-up clubs that ask ours. [The smallest](examples/garden-club/) has seven short files |
 | [`data/`](data/) | the 256 hospitals: their names, towns and regions |
 | [`tools/`](tools/) | what downloads, builds, serves, checks and publishes. [Its README](tools/README.md) names every program |
