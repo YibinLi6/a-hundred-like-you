@@ -110,7 +110,7 @@ const words = {
     Leben nehmen/genommen | Leben zu nehmen | Leben beenden | Leben zu beenden | Leben ein Ende | aus dem Leben scheiden | Schluss mit allem | Schluss mit dem/meinem Leben | wäre … lieber/besser/nur/am tot | lieber/besser/eher tot | am liebsten tot | wünschte … tot | will/möchte … tot sein | keinen Sinn … leben | wozu/wofür … leben/weiterleben
     lieber/eher sterben | will/möchte/mag nicht mehr da/hier sein | mich aufhängen/erschießen | vor den/einen/die Zug/Bus/Laster/Auto/Straßenbahn werfen/schmeißen/springen/legen/schmeiße/werfe | vor den Zug | vom/von … Dach/Brücke/Balkon springen/stürzen/springe/stürze | springen/springe/springt … vom/von … Dach/Brücke/Balkon | aus dem Fenster springen/stürzen/springe/stürze/springt | springen/springe/springt … aus dem Fenster | Abschiedsbrief`,
   noWaking: "einschlafen und nicht/nie/nimmer … aufwachen | nie mehr/wieder aufwachen | nicht mehr/wieder aufwachen",
-  wakeWith: "Narkose/OP/Operation/Eingriff | aufwachen aus/vor/um/mit/wegen/nachts/während/mitten",
+  wakeWith: "Narkose/OP/Operation/Eingriff | aufwachen aus/vor/um/mit/wegen/nachts/während/mitten | nachts/Nacht nicht mehr/wieder/immer aufwachen",
   harm: `
     mir/sich … etwas/was antun/anzutun | mich/sich ritz* | ritze/ritzen mich | selbstverletz* | mich/sich … absichtlich … geschnitten/verletzt/geritzt | absichtlich … geschnitten/verletzt/geritzt | mir … Pulsadern/Handgelenke | habe mich geritzt | Rasierklinge/Klinge … Arm/Arme/Handgelenk/Handgelenke`,
   hurtsSelf: "mich/sich selbst verletz* | verletze/verletzen/verletzt mich/sich selbst | mich/mir selbst wehtun/weh/wehzutun",

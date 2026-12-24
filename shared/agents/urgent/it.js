@@ -111,7 +111,7 @@ const words = {
     buttarmi/buttarsi/butto/butterei … sotto … treno/tram/metro/macchina/camion | buttarmi/buttarsi dal/dalla/giù … balcone/finestra/ponte/tetto/terrazzo | mi butto/butterei dal/dalla/giù … balcone/finestra/ponte/tetto/terrazzo | si butta dal/dalla/giù … balcone/finestra/ponte/tetto/terrazzo | saltare dal/dalla/giù … balcone/finestra/ponte/tetto
     impiccarmi | stanca/stanco/stufa/stufo di vivere/~ | lettera d'addio`,
   noWaking: "addormentarmi e non … svegliar* | non svegliarmi più/mai/domani | non risvegliarmi",
-  wakeWith: "anestesia/dall'anestesia/operazione/intervento/sala | svegliarmi con/alle/di/per/ogni/durante/dolorante/presto/a/nel/tante",
+  wakeWith: "anestesia/dall'anestesia/operazione/intervento/sala | svegliarmi con/alle/di/per/ogni/durante/dolorante/presto/a/nel/tante | svegliarmi più/mai di/per/con/alle/ogni/tutte/a/nel/durante/così/dolorante/tanto",
   harm: `voglia/voglio/penso … tagliarmi | autolesion* | mi … tagliat*/ferit*/bruciat* … apposta/volontariamente/proposito | apposta … tagliat*/ferit* | tagliarmi le vene | mi taglio le/i braccia/gambe/polsi/vene | lametta … braccio/braccia/polso/polsi`,
   hurtsSelf: "farmi/farsi del male | mi faccio del male",
   byAccident: "giardin*/orto/cucina/cucinando/scale/eserciz*/inginocchi*/ginocchio/anca/schiena/cad*/caduta/doccia/vasca/fisioterap*/paura/forbici/spesa/peso",
