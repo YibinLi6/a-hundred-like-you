@@ -5,8 +5,8 @@
 // words and others are quotes of what the visitor wrote.
 
 const NEW = { knee: "a new knee", hip: "a new hip" };
-// How the age mattered, where it did.
-const FEWER = { young: "for people under 60 this figure was a little lower", old: "for people aged 80 or over this figure was a little lower" };
+// How the age mattered, where it did. Elsewhere the page can count each age, unless a region is missing.
+const BY_AGE = { young: ", and for people under 60 this figure was a little lower", old: ", and for people aged 80 or over this figure was a little lower", each: ", and this page can count the figure for each age", none: "" };
 
 export default {
   // What a request to another website is about: "New knee: When can I drive again?"
@@ -41,7 +41,7 @@ export default {
   topics: { now: "how it was before the operation", disability: "having a disability or not", conditions: "other illnesses", sex: "being a woman or a man", long: "how long it had been a problem", anxious: "feeling anxious or low" },
   sameAnswers: (n, topics) => `These are ${n} people who gave the same answers as you about ${topics}.`,
   everybody: (n, joint) => `These are all ${n} people who had ${NEW[joint]} and answered this question.`,
-  ages: ({ joint, fewer }) => `Most people who had ${NEW[joint]} were between 60 and 79, and ${FEWER[fewer] ?? "age made little difference to this figure"}.`,
+  ages: ({ joint, byAge }) => `Most people who had ${NEW[joint]} were between 60 and 79${BY_AGE[byAge]}.`,
 
   // What can go wrong. A second sentence goes with it: the same for hips while nobody has said which
   // joint it is, or what nobody counted.

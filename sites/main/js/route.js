@@ -4,6 +4,7 @@
 
 import { knownAsks } from "../agents/asks.js";
 import { joined, sentencesOf } from "../agents/caption.js";
+import { breathe } from "../agents/language-files.js";
 import { isPersonal } from "../agents/personal.js";
 import { asksOpenly } from "../agents/questions.js";
 import { clauses, fold } from "../agents/quotes.js";
@@ -110,6 +111,7 @@ function startsWithGoals(visit) {
   if (tellsAGoal(visit, words) || fearsForAGoal(visit, words)) return true;
   if (finder.asksFor(words).some((what) => what in TOOL_FOR)) return false;
   if (finder.asks("wrong", words) || finder.asks("privacy", words) || finder.asksAboutDying(words) || asksAboutThePage(visit, words)) return false;
+  if (asksOnAWorry(visit, words) && byTopic(visit, words).length) return false;
   if (findsGoals(visit)) return true;
   return !finder.english && !isForThePage(visit, words) && !byTopic(visit, words).length && (words.match(/\p{L}/gu) || []).length >= 8;
 }
@@ -119,6 +121,12 @@ const hasACard = ({ finder }, words) => desksOn(finder.topicsIn(words)).length >
 // The same goes for the first weeks: "How many people can walk without a stick after a month?"
 const asksEarly = (finder, words) => finder.isPutAsAQuestion(words) && finder.asks("early", words) && !finder.asksForAFigure(words);
 const asksForLeave = (visit, words) => (visit.finder.asks("leave", words) || asksEarly(visit.finder, words)) && hasACard(visit, words);
+
+// What can go wrong is a goal for whoever names it, and not for whoever asks: "Do the stitches hurt?"
+function asksOnAWorry({ finder, joint }, words) {
+  const { goals, unasked } = finder.match(words, joint || "knee");
+  return finder.isPutAsAQuestion(words) && goals.length > 0 && !unasked.length && goals.every(({ question }) => finder.byId.get(question).kind === "worry");
+}
 
 // With one of these a question is not about whether they will be able to: "Do I put the crutch or the leg down first?"
 const TELLING = ["told not to", "without the operation", "crutches"];
@@ -158,7 +166,7 @@ function byTopic(visit, words) {
   if (!finder.isRequest(words) && !asksByTelling(visit, words, topics)) return [];
   if (isForThePage(visit, words) || asksAboutThePage(visit, words) || finder.asks("privacy", words) || finder.asksADoctor(words) || finder.asksAboutDying(words)) return [];
   const telling = tellingTopic(visit, words), isAFigure = !asksForLeave(visit, words) && (!goals.length || asksForAFigure(visit, words));
-  if (!telling && isAFigure && finder.match(finder.subjectsIn(words).question, joint || "knee").goals.some(({ strong }) => strong)) return [];
+  if (!telling && isAFigure && !asksOnAWorry(visit, words) && finder.match(finder.subjectsIn(words).question, joint || "knee").goals.some(({ strong }) => strong)) return [];
   if (finder.asks("went", words) && neverAsked(visit, words)) return [];
   // "How big is the scar?" "Is a half knee better?" The desk for such things says itself that it has nothing on this,
   // if it may read these words. In ours it would tell of the scar what nobody asked.
@@ -320,8 +328,13 @@ function figureMeant(visit, words, named) {
 
 /** Counts what the last message asks the figures for, so that knownAnswer() can say them. `named` is as in knownAnswer(). */
 export async function prepareFigure(visit, named = []) {
-  const { finder, joint } = visit;
-  await learnWhatElse(finder, latestWords(visit)); // it tells a question from what stands next to it
+  const { finder, joint } = visit, latest = latestWords(visit);
+  await learnWhatElse(finder, latest); // it tells a question from what stands next to it
+  // What reads a message makes its patterns for it, and a phone needs a while for them. So this takes one step after the other.
+  for (const read of [() => whatElse(finder, latest), () => finder.match(latest, joint || "knee"), () => toolsWanted(visit, latest), () => halves(visit)]) {
+    read();
+    await breathe();
+  }
   const words = questionIn(visit), asks = (kind) => finder.asks(kind, words);
   if (asks("wrong")) await visit.countEveryone(worriesOf(joint));
   if (["works", "worseOff", "fails"].some(asks)) await visit.countEveryone(overallOf(joint));
@@ -391,7 +404,7 @@ function answerByCode(visit, { named, askedAt, whichAi }) {
   if (figure) return figure;
   if (isFirst) return null;
   const who = asks("alike") && !["compare", "desks", "whoRuns"].some(asks) && figureMeant(visit, "", named);
-  if (who) return say.alike(who); // "Are they from my hospital, too?" is no question for its desk
+  if (who) return say.alike(who, visit.hasAges(who.id)); // "Are they from my hospital, too?" is no question for its desk
   const [wanted, ...others] = plainlyWanted(visit, words);
   if (!wanted && byTopic(visit, words).length) return null;
   // One of several questions may be for a desk.
@@ -448,7 +461,7 @@ function beforeTheDesks(visit, { words, named, say, asks }) {
   if (hasACard(visit, words)) return null;
   if (asks("tooOld")) {
     const question = figureMeant(visit, words, named);
-    return question ? joined([say.choice, say.agesOf(question)]) : say.notOurs;
+    return question ? joined([say.choice, say.agesOf(question, visit.hasAges(question.id))]) : say.notOurs;
   }
   const isFailure = asks("fails"), isWorse = isFailure || asks("worseOff"); // "How many operations fail?" is about all of it
   if (isWorse && !isFailure) {

@@ -95,12 +95,9 @@ export class Groups {
     return name;
   }
 
-  /**
-   * Whether a figure can be counted by a fact. "why" goes for every question. The file with the ages has all regions in
-   * it. So while one of them is left out of the figure on the page, there are none: they would be about other people.
-   */
+  /** Whether a figure can be counted by a fact. "why" goes for every question, and the ages as long as no region is missing. */
   canCount(question, fact) {
-    return fact === AGE ? this.#visit.leftOutOf([question.id]).length === 0 : !(fact in GROUPS) || question.traits.includes(fact);
+    return fact === AGE ? this.#visit.hasAges(question.id) : !(fact in GROUPS) || question.traits.includes(fact);
   }
 
   /** Fetches how it went at each age, for everybody and for the people of a step. Returns whether that file is here. */
@@ -120,13 +117,18 @@ export class Groups {
   }
 
   /**
-   * The groups of a fact that a sentence names: the one that somebody asked about, or else the first, and the farthest from
-   * it. It names only those that have a figure: hardly anybody had no pain in the knee before the operation.
+   * The groups of a fact that a sentence names: the one that somebody asked about, or else the first, and the one whose
+   * figure lies farthest from it. Mostly that is the last one. But few people have a new hip without any pain before, and
+   * those who had very mild pain did best. It names only groups that have a figure. An age that somebody asked about stays
+   * alone, and so does how it was before. Next to it stands everyone.
    */
   ends(question, fact, value = null) {
-    const told = Object.keys(GROUPS[fact]).filter((one) => this.everybody(question, fact, one));
-    const one = told.includes(value) ? value : told[0], last = told.at(-1);
-    return told.length < 2 ? told : [one, one === last ? told[0] : last];
+    const told = Object.keys(GROUPS[fact]).filter((one) => this.everybody(question, fact, one)), isThere = told.includes(value);
+    if (told.length < 2 || (isThere && [AGE, "now"].includes(fact))) return isThere ? [value] : told;
+    const one = isThere ? value : told[0], others = told.filter((other) => other !== one), figure = (group) => inHundred(this.everybody(question, fact, group));
+    if (one === told.at(-1)) others.reverse(); // of two that are as far away, the other end
+    const away = (other) => Math.abs(figure(other) - figure(one));
+    return [one, others.reduce((farthest, other) => (away(other) >= away(farthest) ? other : farthest))];
   }
 
   /** Those of them who were like the people of a step otherwise. */

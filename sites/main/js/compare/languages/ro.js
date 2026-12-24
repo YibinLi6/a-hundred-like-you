@@ -44,7 +44,8 @@ export default {
   asEveryone: `La oamenii ${ALIKE} a fost aproape la fel ca la toți.`,
   littleDifference: "Numărând după câte un singur lucru, a fost tot aproape la fel.",
   untold: "Nu ați spus nimic despre dumneavoastră aici, de aceea cifra de pe pagină este pentru toți.",
-  oneForAll: (all) => `La această întrebare oamenii nu se deosebesc prin nimic din ce au spus, de aceea există o singură cifră pentru toți: ${all} din 100.`,
+  onlyAges: (all) => `La această întrebare, pagina numără doar după vârstă. Din toți oamenii au fost ${all} din 100.`,
+  oneForAll: (all) => `La această întrebare există o singură cifră, cea pentru toți: ${all} din 100.`,
 
   notBy: (topic, topics) => `Nu pot compara asta după acest lucru: ${topic}. Pot după acestea: ${topics}.`,
   age: "vârsta",

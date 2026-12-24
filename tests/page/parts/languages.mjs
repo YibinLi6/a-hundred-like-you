@@ -77,6 +77,8 @@ const strange = (page, may = MAY_BE_ENGLISH) => page.evaluate(([words, may]) => 
 /** The tab has turned into this language before. */
 export const remember = (page, code) => page.addInitScript((code) => { if (top === window && location.host) sessionStorage.setItem("hundred-language", code); }, code);
 export const turned = (page, code) => page.waitForFunction((code) => document.documentElement.lang === code, code);
+// There and straight back again takes the key: a second click right after the first counts once, see shared/ui/once.js.
+const turnTo = async (page, code) => { await page.locator("#language").press("Enter"); await turned(page, code); };
 /** The files of languages that a window has fetched. */
 function filesOf(page) {
   const files = [];
@@ -197,6 +199,16 @@ export function languages(world) {
       await button.click();
       await turned(page, code);
       assert.deepEqual(await names(), ["EN", "EN, English"]);
+    });
+
+    test(`${code}: on narrow phones the line at the top ends at the margin`, async (t) => {
+      const page = await inside(t, language, { kept: visitWith(GOALS), place: { scene: "answer", question: "knee-kneel" }, hasTouch: true, isMobile: true });
+      await answered(page);
+      for (const width of [320, 336, 340, 344, 352, 358]) {
+        await page.setViewportSize({ width, height: 700 });
+        const [end, wide] = await page.locator("#ai").evaluate((one) => [one.getBoundingClientRect().right, document.scrollingElement.scrollWidth]);
+        assert.ok(end < width - 19 && wide <= width, `at ${width} the last button ends at ${Math.round(end)}, and the page is ${wide} wide`);
+      }
     });
 
     test(`${code}: whoever listens hears once that the page has turned, who translated it and when to call for help`, async (t) => {
@@ -373,12 +385,10 @@ export function languages(world) {
       await page.locator(`#${id}`).getByRole("button", { name: language.original[1] }).click();
       assert.equal(await page.locator(`#${id} h3`).innerText(), title);
 
-      await page.locator("#language").click();
-      await turned(page, "en");
+      await turnTo(page, "en");
       assert.equal(await page.locator(`#${id} h3`).innerText(), english);
       assert.equal(await lines.count(), 0, "in English there is nothing to say about it");
-      await page.locator("#language").click();
-      await turned(page, code);
+      await turnTo(page, code);
       assert.equal(await page.locator(`#${id} h3`).innerText(), title);
     });
 
@@ -509,7 +519,7 @@ export function languages(world) {
       });
       await turned(page, code);
       await page.locator("#sheet .table .paper img.deep").first().waitFor();
-      const { ask } = CARD.get("E02"), { [ask]: theirs } = await readJson(inRoot("sites", "evidence", `cards.${code}.json`));
+      const ref = await page.locator('#sheet .table .paper .asks > ul > [data-id^="E"]').first().getAttribute("data-id"), { ask } = CARD.get(ref), { [ask]: theirs } = await readJson(inRoot("sites", "evidence", `cards.${code}.json`));
       await page.waitForFunction((words) => document.querySelector("#sheet .table .paper .asks").textContent.includes(words), theirs);
       const [sheet, copy] = await page.locator("#sheet .paper").allInnerTexts();
       assert.ok(sheet.includes(ask) && copy.includes(ask) && !copy.includes(theirs), "in both languages for the visitor, and in English for the surgeon");
@@ -565,11 +575,9 @@ export function languages(world) {
       const links = () => letter(page, "#help").locator(".sign a").evaluateAll((all) => all.map(({ href }) => new URL(href).pathname));
       await letter(page, "#help").waitFor();
       assert.deepEqual(new Set(await links()), new Set(["/"]));
-      await page.locator("#language").click();
-      await turned(page, code);
+      await turnTo(page, code);
       assert.deepEqual(new Set(await links()), new Set([`/${code}`]));
-      await page.locator("#language").click();
-      await turned(page, "en");
+      await turnTo(page, "en");
       assert.deepEqual(new Set(await links()), new Set(["/"]));
     });
 

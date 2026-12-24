@@ -8,7 +8,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { inRoot, readJson } from "../../tools/files.mjs";
 import { REGIONS } from "../../tools/regions.mjs";
-import { holdBack, openPage, sites, skip, textOf, untilText } from "./helpers/page.mjs";
+import { holdBack, openPage, press, sites, skip, textOf, untilText } from "./helpers/page.mjs";
 
 const world = sites();
 const hospitals = await readJson(inRoot("data", "desks.json"));
@@ -47,7 +47,7 @@ test("a changed number is noticed in every one of the nine regions, and the othe
     await says(page, new RegExp(`${name} is in, with the other eight regions\\.$`));
     assert.deepEqual(await isOut(page), []);
     assert.ok(await sameAgain(page), "nothing is changed yet");
-    await page.click("#change [data-change]");
+    await press(page, "#change [data-change]");
     await says(page, /The other eight still count\. A missing desk does the same\.$/);
     assert.deepEqual(await isOut(page), [name]);
     assert.match(await textOf(page, "#change [data-status]"), new RegExp(name));
@@ -56,7 +56,7 @@ test("a changed number is noticed in every one of the nine regions, and the othe
     left.push(facts["example-people"].value - peopleIn(now));
     // The table below, which says what each missing region would cost, says the same as this change.
     assert.equal(await textOf(page, `#prints [data-without] tr:has(th:text-is("${name}"))`), now.replace(/^(\d+ of 100) from ([\d,]+) people in eight regions$/, `${name} $1 $2`));
-    await page.click("#change [data-change]");
+    await press(page, "#change [data-change]");
     await says(page, AS_PUBLISHED);
     assert.ok(await sameAgain(page), "put back, and all is as it was");
   }
@@ -87,9 +87,9 @@ test("the two fingerprints are the ones of the real file and of the changed one"
 test("nothing is written anywhere: the desk's file is only read", { skip }, async (t) => {
   const page = await open(t);
   const before = world.site.asked.length;
-  await page.click("#change [data-change]");
+  await press(page, "#change [data-change]");
   await says(page, /still count\./);
-  await page.click("#change [data-change]");
+  await press(page, "#change [data-change]");
   await says(page, AS_PUBLISHED);
   assert.deepEqual(world.site.asked.slice(before).filter((line) => !line.startsWith("GET ")), []);
 });
@@ -124,17 +124,17 @@ test("a region that can't be reached is left out, and is back when it answers ag
   assert.equal(await textOf(page, "#prints [data-any-missing]"), `${missing} The other eight still count.`);
   assert.ok(await page.locator("#prints [data-without]").isHidden(), "with a region missing already, there is nothing to imagine");
   assert.equal(await textOf(page, "#change [data-number]"), `Nothing is changed. ${missing}`);
-  await page.click("#change [data-change]");
+  await press(page, "#change [data-change]");
   await says(page, /The other seven still count\./);
   assert.deepEqual(await isOut(page), ["London", "South West"]);
-  await page.click("#change [data-change]");
+  await press(page, "#change [data-change]");
   await says(page, `The number is as published. ${missing}`);
 
   faults.delete(address);
-  await page.click("#change [data-change]");
+  await press(page, "#change [data-change]");
   await says(page, /The other eight still count\./);
   assert.deepEqual(await isOut(page), ["London"]);
-  await page.click("#change [data-change]");
+  await press(page, "#change [data-change]");
   await says(page, "London is in, with the other eight regions.");
   assert.equal(await textOf(page, "#change [data-number]"), "Nothing is changed. All nine regions are in.");
   assert.match(await textOf(page, "#change [data-before]"), /in nine regions$/);
@@ -188,7 +188,7 @@ test("a table that can't be had is named, and the one before stays", { skip }, a
   const page = await open(t, { expected: /503/ });
   const wanted = await firstIn("north-west");
   const [stays, name, print] = [await page.inputValue("#change [data-desk]"), await page.locator("#change [data-desk] :checked").textContent(), await textOf(page, "#prints [data-published]")];
-  await page.click("#change [data-change]");
+  await press(page, "#change [data-change]");
   await says(page, /still count\./);
   faults.set(listOf("north-west"), 503);
   t.after(() => faults.delete(listOf("north-west")));
@@ -199,9 +199,9 @@ test("a table that can't be had is named, and the one before stays", { skip }, a
   assert.equal(await textOf(page, "#prints [data-published]"), print);
   assert.ok(await isShown(page));
   assert.deepEqual(await isOut(page), [], "it is there as it was published");
-  await page.click("#change [data-change]");
+  await press(page, "#change [data-change]");
   await says(page, /still count\./);
-  await page.click("#change [data-change]");
+  await press(page, "#change [data-change]");
   await says(page, AS_PUBLISHED);
 
   faults.delete(listOf("north-west"));
@@ -223,6 +223,16 @@ test("if the first table can't be had, any other can be chosen", { skip }, async
   await page.click("#change [data-change]");
   await says(page, /still count\./);
   assert.deepEqual(await isOut(page), ["North West"]);
+});
+
+test("in a low window the figure after the change is in sight, too", { skip }, async (t) => {
+  for (const [width, height] of [[1366, 650], [1280, 650], [1024, 768]]) {
+    const page = await open(t, { width, height });
+    await page.click("#change [data-change]");
+    await says(page, /still count\./);
+    const below = await page.locator("#change [data-now]").evaluate((figure) => figure.getBoundingClientRect().bottom - innerHeight);
+    assert.ok(below <= 0, `${width} x ${height}: ${below} pixels are below the edge`);
+  }
 });
 
 test("on a phone the button does it, and the text points to it first", { skip }, async (t) => {

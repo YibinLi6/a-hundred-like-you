@@ -8,7 +8,7 @@ import { before, test } from "node:test";
 import { countAnswers, readRecords } from "../../sites/main/check/js/records.js";
 import { inRoot, readJson, sha256 } from "../../tools/files.mjs";
 import { REGIONS } from "../../tools/regions.mjs";
-import { canPause, holdBack, openPage, sites, skip, textOf, untilText } from "./helpers/page.mjs";
+import { canPause, firstTable, holdBack, openPage, sites, skip, textOf, untilText } from "./helpers/page.mjs";
 
 const QUESTION = "knee-kneel";
 const REGION = "north-east";
@@ -39,7 +39,7 @@ const pressed = (page, name) => page.click(`#together [data-${name}]`);
 const says = (page, words) => untilText(page, "#together [data-aloud]", words);
 const open = async (t, options) => {
   const page = await openPage(t, world.site, options);
-  await says(page, "1 of 12 desks");
+  await firstTable(page);
   return page;
 };
 
@@ -67,8 +67,10 @@ test("each picture is the true sum of the desks that are in, and the last one gi
   const page = await open(t);
   const tables = await tablesOf(REGION);
   for (let desks = 1; desks <= tables.length; desks += 1) {
-    if (desks > 1) await pressed(page, "next");
-    await says(page, desks === tables.length ? "The last desk is in" : desks === tables.length - 1 ? `${desks} of ${tables.length} desks are in. One is missing` : `${desks} of ${tables.length} desks`);
+    if (desks > 1) {
+      await pressed(page, "next");
+      await says(page, desks === tables.length ? "The last desk is in" : desks === tables.length - 1 ? `${desks} of ${tables.length} desks are in. One is missing` : `${desks} of ${tables.length} desks`);
+    }
     const shown = await squares(page);
     const sum = sumOf(tables.slice(0, desks));
     assert.deepEqual(shown.map(({ step }) => step), sum.map(stepOf), `with ${desks} desks`);
@@ -155,6 +157,26 @@ test("by keyboard: when \"All but the last\" is gone, the focus is on the button
   assert.equal(await page.evaluate(() => document.activeElement.textContent), "Add the last desk");
 });
 
+// The first table comes by itself. Whoever listens is still at the title then, or in the middle of another sentence.
+test("nothing is said until somebody presses, and then what has come of it, once", { skip }, async (t) => {
+  for (const still of [true, false]) {
+    const page = await openPage(t, world.site, { still, before: (window) => window.addInitScript(() => {
+      globalThis.heard = [];
+      document.addEventListener("DOMContentLoaded", () => {
+        const aloud = document.querySelector("#together [data-aloud]");
+        new MutationObserver(() => globalThis.heard.push(aloud.textContent)).observe(aloud, { childList: true, characterData: true, subtree: true });
+      });
+    }) });
+    const heard = () => page.evaluate(() => globalThis.heard);
+    await firstTable(page);
+    await page.waitForTimeout(500);
+    assert.deepEqual(await heard(), []);
+    await page.locator("#together [data-next]").press("Enter");
+    await says(page, "2 of 12 desks");
+    assert.equal((await heard()).length, 1);
+  }
+});
+
 test("a window that gets another size says nothing once more", { skip }, async (t) => {
   const page = await open(t);
   await page.evaluate(() => {
@@ -217,7 +239,7 @@ test("on a phone the buttons are from the start where they will stay", { skip },
     const places = () => page.locator("#together .press button").evaluateAll((buttons) => buttons.map((button) => { const { x, y } = button.getBoundingClientRect(); return [x, y].map(Math.round); }));
     const early = await places();
     letGo();
-    await says(page, "1 of 12 desks");
+    await firstTable(page);
     assert.deepEqual(await places(), early, `${width} x ${height}`);
     await page.close();
   }

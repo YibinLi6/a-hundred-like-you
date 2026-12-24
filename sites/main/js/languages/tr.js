@@ -49,7 +49,7 @@ const OTHERS = {
 };
 
 // How the age mattered, where it did.
-const FEWER = { young: "60 yaşın altında bu sayı biraz daha düşüktü", old: "80 yaş ve üzerinde bu sayı biraz daha düşüktü" };
+const BY_AGE = { young: " ve 60 yaşın altında bu sayı biraz daha düşüktü", old: " ve 80 yaş ve üzerinde bu sayı biraz daha düşüktü", each: " ve bu sayfa bu sayıyı her yaş için ayrı ayrı sayabilir", none: "" };
 
 export default {
   label: { knee: "Diz protezi", hip: "Kalça protezi" },
@@ -77,7 +77,7 @@ export default {
   topics: { now: "ameliyattan önce nasıl olduğu", disability: "engelli olup olmamak", conditions: "başka hastalıklar", sex: "kadın ya da erkek olmak", long: "sorunun ne zamandır sürdüğü", anxious: "kaygılı ya da keyifsiz hissetmek" },
   sameAnswers: (n, topics) => `Bunlar, şu konularda sizinle aynı yanıtları veren ${n} kişi: ${topics}.`,
   everybody: (n, joint) => `Bunlar, yeni ${JOINT[joint].word} takılan ve bu soruyu yanıtlayan herkes: ${n} kişi.`,
-  ages: ({ joint, fewer }) => `Yeni ${JOINT[joint].word} takılanların çoğu 60 ile 79 yaş arasındaydı ve ${FEWER[fewer] ?? "yaş bu sayıyı az değiştiriyordu"}.`,
+  ages: ({ joint, byAge }) => `Yeni ${JOINT[joint].word} takılanların çoğu 60 ile 79 yaş arasındaydı${BY_AGE[byAge]}.`,
 
   wentWrong: ({ when, joint, wound, urine, allergy, bleeding, readmitted, again }) =>
     `${when} 100 kişiden ${wound} kişi yarayla ilgili sorun, ${urine} kişi idrarla ilgili sorun, ${allergy} kişi bir ilaca tepki, ${bleeding} kişi kanama bildirdi; ${readmitted} kişi yeniden hastaneye yatmış, ${again} kişi aynı ${JOINT[joint].from} yeniden ameliyat olmuştu.`,

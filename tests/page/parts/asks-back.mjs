@@ -4,12 +4,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { inRoot, readJson } from "../../../tools/files.mjs";
-import { hears, listen, tabTo } from "../helpers/ears.mjs";
+import { hears, listen, saidAfterName, tabTo } from "../helpers/ears.mjs";
 import { faultsOf, lettersOf } from "../helpers/looks.mjs";
 import { gate } from "../helpers/model.mjs";
 import { openSlips } from "../helpers/offers.mjs";
 import { visitWith } from "../helpers/visits.mjs";
-import { boxes, openPage, scene, textOf } from "../helpers/window.mjs";
+import { boxes, openPage, scene, textOf, write } from "../helpers/window.mjs";
 
 const [ALONE, STAIRS] = await readJson(inRoot("sites", "recovery", "cards.json")).then((cards) => ["H04", "H08"].map((ref) => cards.find((card) => card.ref === ref).title));
 const ASKED = "Do you have stairs at home? Yes sends only these words: There are stairs at home. No sends nothing. Yes No";
@@ -127,6 +127,28 @@ export function asksBack(world) {
     assert.equal(list.split(/It answered/).length, 3, "both desks were asked once");
   });
 
+  // Asked how others do on stairs, the page shows the number and has a goal for it. The page for the fridge takes that for none of theirs.
+  test("after a no there is no line on stairs on the page for the fridge either, even if they ask about their mum's", async (t) => {
+    const page = await open(t, "I live alone, and I want to kneel in church again.", { off: true });
+    await bubble(page, "asked");
+    await tap(page, "No");
+    await bubble(page, "no");
+    await page.goBack();
+    await scene(page, "answer");
+    await write(page, "My mum is 82. Can she still climb stairs after it?");
+    await page.locator("#guide-box").press("Enter");
+    await page.locator("#answer .result", { hasText: "could walk down a flight of stairs" }).waitFor();
+    await page.evaluate(() => { location.hash = "#/fridge"; });
+    await scene(page, "fridge");
+    const ask = page.getByRole("button", { name: "Ask two websites" });
+    await ask.waitFor();
+    assert.match(await textOf(page, ".goes-out"), /month by month\? They live alone\. They want to kneel\.”$/);
+    await ask.click();
+    await page.locator(".fridge-side .do").getByRole("button", { name: "Print", exact: true }).waitFor();
+    const lines = await page.locator(".fridge-door .fridge-row li:not(.blank) > p").allInnerTexts();
+    assert.deepEqual([lines.length, lines.filter((line) => /stairs/i.test(line))], [10, []], lines.join("\n"));
+  });
+
   test("when the desk's own agent wants to know nothing, or something else, nothing shows that it could", async (t) => {
     for (const [goal, joint, wish] of [["hip-socks", "a new hip", "nothing"], ["hip-limp", "a new hip or knee", "What is your blood pressure?"]]) {
       const about = `What should somebody who lives alone get ready before ${joint}?`;
@@ -162,7 +184,10 @@ export function asksBack(world) {
     const said = await page.evaluate(() => globalThis.said.splice(0));
     assert.equal(said.filter((line) => line === "says: The recovery desk asks: Do you have stairs at home?").length, 1, said.join("\n"));
     assert.ok(said.indexOf("heading: Two other websites have answered.") < said.findIndex((line) => line.includes("asks")), said.join("\n"));
-    await tabTo(page, "Yes");
+    await tabTo(page, "No");
+    assert.equal(await saidAfterName(page), "No sends nothing.");
+    await page.keyboard.press("Shift+Tab");
+    assert.equal(await saidAfterName(page), "Yes sends only these words: There are stairs at home.", "what goes out is said before anybody presses");
     await page.evaluate(() => globalThis.said.splice(0));
     await page.keyboard.press("Enter");
     await bubble(page, "yes");
