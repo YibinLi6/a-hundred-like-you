@@ -17,6 +17,7 @@ const SCENES = {
   arrive: { scene: "arrive" },
   pictures: { scene: "arrive", view: "pictures" },
   heard: { scene: "heard" },
+  "knee or hip": { scene: "heard" },
   about: { scene: "about", question: "knee-kneel" },
   answer: { scene: "answer", question: "knee-kneel" },
   pain: { scene: "answer", view: "pain", question: "knee-kneel" },
@@ -73,6 +74,7 @@ export function looks(world) {
       const [code, ofHospital] = place.refs?.[0].split(":") ?? [];
       const kept = visitWith(name === "arrive" ? [] : GOALS, { cards: ["E01", "E02", "H01"], ...(ofHospital && { hospital: code, figures: place.refs }) });
       if (name === "about") kept.visit.taps = [];
+      if (name === "knee or hip") kept.visit.joint = null;
       const page = await openPage(t, world.sites, { kept, place });
       await scene(page, place.view ?? place.scene);
       if (name === "answer") await answered(page);
@@ -103,6 +105,7 @@ export function looks(world) {
       await page.keyboard.press("Enter");
       await scene(page, "listening");
       await lookAround(page, WINDOWS, "while the AI reads");
+      await lookCloser(page, "while the AI reads");
       open();
       const later = await openPage(t, world.sites, { kept: visitWith([{ quote: words, question: "knee-kneel" }, { quote: words, closest: ["knee-walk"] }]), place: SCENES.heard });
       await lookAround(later, WINDOWS.filter(([width]) => width >= 360), "as a goal");

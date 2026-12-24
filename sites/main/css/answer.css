@@ -5,6 +5,7 @@
 .answer .first:has(.sides[hidden]) { grid-template-areas: "result info" "result info" "go info" "stand stand"; }
 .result { grid-area: result; display: flex; align-items: flex-end; align-self: start; gap: var(--gap); margin-bottom: var(--spare, 0); letter-spacing: 0; text-wrap: initial; }
 .figure { flex: none; }
+@media (forced-colors: active) { .figure { forced-color-adjust: none; color: CanvasText; } } /* or Chrome puts a box behind the number that reaches over the people */
 .than { display: block; margin-bottom: 1rem; }
 .than:empty { display: none; }
 /* "of 100 people like you" stays on one line, also next to the widest number. */
@@ -176,6 +177,8 @@
 .onward img { width: 18rem; height: auto; }
 .onward.paper-next { --ground: #FFF; --ink: #1D1B2E; }
 @media (hover: hover) { .onward button:hover span { text-decoration: underline; text-decoration-thickness: 5px; text-underline-offset: .15em; } }
+/* Without its colour it would look like a title, and not like something to press. */
+@media (forced-colors: active) { .onward { border-top: var(--line) solid; } .onward span { text-decoration: underline; text-decoration-thickness: 5px; text-underline-offset: .15em; } }
 
 /* One column: the number and what it says, the people, and only then where the number comes from. The
    first look ends with the switch, and the next step peeps out from behind the guide's bar, so that nobody
