@@ -24,7 +24,7 @@ const SCENES = {
   "an answer": { place: { scene: "answer", question: "knee-kneel" }, elsewhere: ".pain" }, // it stands with the other numbers
   "the pain": { place: { scene: "answer", view: "pain", question: "knee-kneel" }, elsewhere: ".next" },
   "what came back": { place: { scene: "answer", view: "found", refs: ["E01", "H01"], question: "knee-kneel" } },
-  "what another team wrote": { place: { scene: "answer", view: "found", refs: ["H21", "reply:1"], question: "knee-kneel" } },
+  "what another team wrote": { place: { scene: "answer", view: "found", refs: ["H21", "reply:1"], question: "knee-kneel" }, elsewhere: ".leaf-head p" }, // when a piece of advice is for: small, above its title
   "the sheet": { place: { scene: "sheet" }, elsewhere: ".takes" }, // its buttons are in the first window, and come when it has been read
 };
 
@@ -97,6 +97,25 @@ export function ears(world) {
       await stopEverywhere(page, "the notice");
     });
   }
+
+  test("whoever writes German hears German: their words and the guide's are marked, so that no English voice reads them", async (t) => {
+    const page = await openPage(t, world.sites, { before: listen });
+    /** The languages of all words in the last element that fits. */
+    const voices = (selector) => page.locator(selector).last().evaluate((one) => {
+      const texts = document.createTreeWalker(one, NodeFilter.SHOW_TEXT), all = new Set();
+      while (texts.nextNode()) if (/\p{L}{2}/u.test(texts.currentNode.data)) all.add(texts.currentNode.parentElement.closest("[lang]").lang);
+      return [...all];
+    });
+    await page.locator("#say").fill("Ich möchte wieder im Garten knien können. Es ist das Knie.");
+    await page.keyboard.press("Enter");
+    await scene(page, "heard");
+    assert.match(await caption(page), /^Ich habe /);
+    await page.locator(".voice p", { hasText: "Ich habe " }).waitFor();
+    for (const part of ["#heard .band q", "#guide .caption .sub", ".voice p"]) assert.deepEqual(await voices(part), ["de"], part);
+    assert.deepEqual(await voices("#heard .band p"), ["en"], "what people were asked is still English");
+    await page.getByRole("button", { name: "Everything said so far" }).click();
+    for (const who of ["visitor", "guide"]) assert.deepEqual(await voices(`.talk .by-${who} [dir=auto]`), ["de"], who);
+  });
 
   test("what has the focus stays in sight when somebody goes by keys faster than the page draws", async (t) => {
     for (const [width, height] of [[390, 844], [1440, 900]]) {

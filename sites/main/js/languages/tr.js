@@ -110,7 +110,7 @@ export default {
   whereFrom: "İngiltere'de NHS, ilk kalça ya da diz protezinden önce ve yaklaşık altı ay sonra aynı soruları sordu. NHS England yanıtları isimsiz yayımlıyor, bu sayfa da onları sayıyor: Nisan 2022 ile Mart 2025 arasındaki ameliyatlar.",
   whoseIsIt: "Burası NHS değil: bağımsız bir sayfadır, hiçbir hastane onu yönetmiyor ya da denetlemedi. Hastaların NHS'ye verdiği yanıtları sayar ve hiçbir şey satmaz.",
   whoAmI: "Ben bir bilgisayar programıyım, bir yapay zekâyım, insan ya da doktor değilim. Başkalarında nasıl olduğunu gösterebilir ve cerrahınıza soracağınız soruları yazmanıza yardım edebilirim.",
-  whoSees: "Yapay zekâ yazdıklarınızı ve listenizdeki hedefleri okur. Kendinizle ilgili yanıtlarınız bu sayfadan hiç çıkmaz ve başka bir siteye bir şey göndermeden önce size sorarım.",
+  whoSees: "Yapay zekâ açıkken yazdıklarınızı ve listenizdeki hedefleri okur. Kendinizle ilgili yanıtlarınız bu sayfadan hiç çıkmaz ve başka bir siteye bir şey göndermeden önce size sorarım.",
   aboutDesks: "Her danışma, bir hastanede ameliyat olan kişiler adına konuşan küçük bir sitemizdir. Bir hedefe baktığınızda hepsi birlikte sayar.",
   slow: "Yapay zekâ şu anda yavaş, bu yüzden bildiğim sözcüklere göre baktım.",
   noAi: "Yapay zekâ yok: sözcüklere göre baktım.",

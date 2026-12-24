@@ -109,7 +109,7 @@ export default {
   whereFrom: "Der NHS in England hat Menschen vor der ersten Hüft- oder Knieprothese und etwa sechs Monate danach dieselben Fragen gestellt. NHS England veröffentlicht die Antworten ohne Namen, und diese Seite zählt sie: Operationen von April 2022 bis März 2025.",
   whoseIsIt: "Das ist nicht der NHS: Es ist eine unabhängige Seite, und kein Krankenhaus betreibt sie oder hat sie geprüft. Sie zählt Antworten, die Patienten dem NHS gegeben haben, und verkauft nichts.",
   whoAmI: "Ich bin ein Computerprogramm, eine KI, kein Mensch und kein Arzt. Ich kann Ihnen zeigen, wie es anderen ging, und Ihnen helfen, die Fragen für Ihren Chirurgen aufzuschreiben.",
-  whoSees: "Die KI liest, was Sie schreiben, und die Ziele auf Ihrer Liste. Ihre Antworten über sich selbst verlassen diese Seite nie, und ich frage Sie, bevor etwas an eine andere Website geht.",
+  whoSees: "Wenn die KI an ist, liest sie, was Sie schreiben, und die Ziele auf Ihrer Liste. Ihre Antworten über sich selbst verlassen diese Seite nie, und ich frage Sie, bevor etwas an eine andere Website geht.",
   aboutDesks: "Jede Auskunft ist eine kleine Website von uns, die für die Menschen spricht, die in einem Krankenhaus operiert wurden. Wenn Sie sich ein Ziel ansehen, zählen alle zusammen.",
   slow: "Die KI ist gerade langsam, deshalb bin ich nach den Wörtern gegangen, die ich kenne.",
   noAi: "Ohne KI: Ich habe nur Wörter verglichen.",

@@ -1,9 +1,10 @@
-// From the bytes of a file to its text. People drop all kinds of files, so each kind that is not a CSV
-// gets one sentence that says what it is and what to do.
+// From the bytes of a file to its text. People have all kinds of files, so each kind that is not a CSV
+// gets one sentence that says what it is and what to do. The page and "publish" read a file with this
+// same code. Otherwise a file could work in one place and not in the other.
 
-import { PlainError } from "../kit.js";
+import { PlainError } from "./plain-error.js";
 
-const SAVE_AS_CSV = 'choose "Save as", then CSV, and drop that file here';
+const SAVE_AS_CSV = 'choose "Save as", then CSV, and use that file';
 
 /** What a file begins with, one sign for each byte, and what to say about it. */
 const KINDS = [
@@ -13,7 +14,7 @@ const KINDS = [
   ["GIF8", "This is a picture, not a CSV. Ask for the table itself as a CSV."],
   ["\xd0\xcf\x11\xe0", `This is an old Excel or Word file, not a CSV. Open it, ${SAVE_AS_CSV}.`],
   ["$FL", `This is an SPSS file, not a CSV. Open it in SPSS, ${SAVE_AS_CSV}.`],
-  ["\x1f\x8b", "This file is packed. Unpack it, and drop the CSV that is inside."],
+  ["\x1f\x8b", "This file is packed. Unpack it, and use the CSV that is inside."],
   ["{\\rtf", `This is a text document, not a CSV. If it holds a table, copy the table into a spreadsheet, ${SAVE_AS_CSV}.`],
 ];
 
@@ -22,7 +23,7 @@ const PACKED = [
   ["xl/", `This is an Excel workbook, not a CSV. Open it in Excel, ${SAVE_AS_CSV}.`],
   ["opendocument.spreadsheet", `This is a LibreOffice spreadsheet, not a CSV. Open it, ${SAVE_AS_CSV}.`],
   ["word/", `This is a Word document, not a CSV. If it holds a table, copy the table into a spreadsheet, ${SAVE_AS_CSV}.`],
-  ["", "This file is packed. Unpack it, and drop the CSV that is inside."],
+  ["", "This file is packed. Unpack it, and use the CSV that is inside."],
 ];
 
 const startsWith = (bytes, signs) => [...signs].every((sign, i) => bytes[i] === sign.charCodeAt(0));
@@ -34,10 +35,11 @@ const edges = (bytes) => [bytes.subarray(0, 40_000), bytes.subarray(-40_000)].ma
  * Reads the text of a file.
  *
  * :param bytes: the whole file, as a Uint8Array
- * :return: { text, notes }, `notes` being sentences about what had to be guessed
+ * :return: { text, isWindows }. A file with Windows letters says nowhere that it has them. So if
+ *   `isWindows` is true, that is a guess, and somebody should look at letters such as é and ö
  */
 export function textOf(bytes) {
-  if (bytes.length === 0) throw new PlainError("This file is empty.");
+  if (bytes.length === 0) throw new PlainError("The CSV is empty.");
   if (startsWith(bytes, "PK\x03\x04")) {
     const names = edges(bytes);
     throw new PlainError(PACKED.find(([name]) => names.includes(name))[1]);
@@ -45,25 +47,23 @@ export function textOf(bytes) {
   const kind = KINDS.find(([start]) => startsWith(bytes, start));
   if (kind) throw new PlainError(kind[1]);
 
-  const { text, notes } = decode(bytes);
-  if (text.trim() === "") throw new PlainError("This file is empty.");
+  const { text, isWindows } = decode(bytes);
+  if (text.trim() === "") throw new PlainError("The CSV is empty.");
   // A few control characters happen in old exports. Many of them mean that this never was text.
   const strange = text.slice(0, 40_000).match(/[\x00-\x08\x0e-\x1f]/g)?.length ?? 0;
   if (strange > 20) throw new PlainError("This file does not hold text, so it is not a CSV. Ask for the same data as a CSV.");
   refuseOtherText(text);
-  return { text, notes };
+  return { text, isWindows };
 }
 
+/** Excel saves a CSV in Windows letters unless somebody chooses "CSV UTF-8". */
 function decode(bytes) {
-  const label = wideText(bytes);
-  if (label) return { text: new TextDecoder(label).decode(bytes), notes: [] };
+  const wide = wideText(bytes);
+  if (wide) return { text: new TextDecoder(wide).decode(bytes), isWindows: false };
   try {
-    return { text: new TextDecoder("utf-8", { fatal: true }).decode(bytes), notes: [] };
+    return { text: new TextDecoder("utf-8", { fatal: true }).decode(bytes), isWindows: false };
   } catch {
-    return {
-      text: new TextDecoder("windows-1252").decode(bytes),
-      notes: ["The file is not saved as UTF-8, so we read it as Windows text. Please check letters such as é and ö."],
-    };
+    return { text: new TextDecoder("windows-1252").decode(bytes), isWindows: true };
   }
 }
 

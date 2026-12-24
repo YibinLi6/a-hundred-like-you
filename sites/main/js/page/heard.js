@@ -3,7 +3,7 @@
 // asked has no world and no number, so its band has no colour.
 
 import { calm, el, fill, onResize } from "../../ui/dom.js";
-import { SPACE, t } from "../../ui/translate.js";
+import { langOf, SPACE, t } from "../../ui/translate.js";
 import { broughtBy } from "./cards.js";
 import { colours, handUp, person } from "./figures.js";
 import { widestIn } from "./widest.js";
@@ -71,7 +71,7 @@ export function heard(page) {
 
   function band(goal) {
     const question = visit.questions.get(goal.question);
-    const words = goal.quote ? el("q", {}, goal.quote) : t(question.name);
+    const words = goal.quote ? el("q", { lang: langOf(goal.quote, visit.finder.language) }, goal.quote) : t(question.name);
     if (goal.state === "dropped") {
       const out = el("p", { class: "t-lead", id: `out-${goal.id}` }, t`Left out: ${words}`);
       return el("li", { class: "band out", dataset: { goal: goal.id } }, out,

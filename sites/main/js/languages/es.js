@@ -109,7 +109,7 @@ export default {
   whereFrom: "El NHS de Inglaterra hizo las mismas preguntas antes de la primera prótesis de cadera o de rodilla y unos seis meses después. NHS England publica las respuestas sin nombres, y esta página las cuenta: operaciones de abril de 2022 a marzo de 2025.",
   whoseIsIt: "Esto no es el NHS: es una página independiente, y ningún hospital la gestiona ni la ha revisado. Cuenta las respuestas que los pacientes dieron al NHS y no vende nada.",
   whoAmI: "Soy un programa de ordenador, una IA, no una persona ni un médico. Puedo mostrarle cómo les fue a otras personas y ayudarle a escribir las preguntas para su cirujano.",
-  whoSees: "La IA lee lo que usted escribe y los objetivos de su lista. Sus respuestas sobre usted nunca salen de esta página, y le pregunto antes de enviar algo a otra página web.",
+  whoSees: "Cuando la IA está activada, lee lo que usted escribe y los objetivos de su lista. Sus respuestas sobre usted nunca salen de esta página, y le pregunto antes de enviar algo a otra página web.",
   aboutDesks: "Para cada hospital hay una pequeña página nuestra que habla por las personas operadas allí. Cuando usted mira un objetivo, todas cuentan juntas.",
   slow: "La IA va lenta en este momento, así que me he guiado por las palabras que conozco.",
   noAi: "Sin IA: he comparado palabras.",

@@ -110,7 +110,7 @@ export default {
   whereFrom: "En Angleterre, le NHS a posé les mêmes questions avant une première prothèse de hanche ou de genou et environ six mois après. NHS England publie les réponses sans les noms, et cette page les compte : opérations d'avril 2022 à mars 2025.",
   whoseIsIt: "Ce n'est pas le NHS : c'est une page indépendante, et aucun hôpital ne la gère ni ne l'a vérifiée. Elle compte les réponses que des patients ont données au NHS et ne vend rien.",
   whoAmI: "Je suis un programme informatique, une IA, pas une personne ni un médecin. Je peux vous montrer comment cela s'est passé pour d'autres et vous aider à écrire les questions pour votre chirurgien.",
-  whoSees: "L'IA lit ce que vous écrivez et les objectifs de votre liste. Vos réponses sur vous-même ne quittent jamais cette page, et je vous demande avant d'envoyer quoi que ce soit à un autre site.",
+  whoSees: "Quand l'IA est activée, elle lit ce que vous écrivez et les objectifs de votre liste. Vos réponses sur vous-même ne quittent jamais cette page, et je vous demande avant d'envoyer quoi que ce soit à un autre site.",
   aboutDesks: "Chaque guichet est un petit site à nous qui parle pour les personnes opérées dans un hôpital. Quand vous regardez un objectif, ils comptent tous ensemble.",
   slow: "L'IA est lente en ce moment, alors j'ai cherché les mots que je connais.",
   noAi: "Sans IA : j'ai seulement comparé des mots.",

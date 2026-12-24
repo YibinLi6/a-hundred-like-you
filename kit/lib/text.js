@@ -35,6 +35,9 @@ export function nameFrom(text, whose) {
   throw new PlainError(`${shown(text)} can't be the name of ${whose}. Use between 1 and ${LONGEST_NAME} signs that people can see.`);
 }
 
+/** A number the way people read it, such as "49,151". */
+export const inEnglish = (number) => number.toLocaleString("en-GB");
+
 /** A number of things, such as "1 table" or "3 tables". */
 export const howMany = (number, thing) => `${number} ${thing}${number === 1 ? "" : "s"}`;
 

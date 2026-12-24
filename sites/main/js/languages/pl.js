@@ -115,7 +115,7 @@ export default {
   whereFrom: "NHS w Anglii zadawał te same pytania przed pierwszą protezą biodra lub kolana i około sześciu miesięcy po niej. NHS England publikuje odpowiedzi bez nazwisk, a ta strona je liczy: operacje od kwietnia 2022 do marca 2025.",
   whoseIsIt: "To nie jest NHS: to niezależna strona, której nie prowadzi ani nie sprawdził żaden szpital. Liczy odpowiedzi, które pacjenci dali NHS, i niczego nie sprzedaje.",
   whoAmI: "Jestem programem komputerowym, sztuczną inteligencją, nie człowiekiem i nie lekarzem. Mogę pokazać, jak było u innych, i pomóc zapisać pytania do chirurga.",
-  whoSees: "AI czyta wpisany tekst i cele z listy. Odpowiedzi o sobie nigdy nie opuszczają tej strony, a zanim coś trafi na inną stronę, najpierw zapytam.",
+  whoSees: "Gdy AI jest włączona, czyta wpisany tekst i cele z listy. Odpowiedzi o sobie nigdy nie opuszczają tej strony, a zanim coś trafi na inną stronę, najpierw zapytam.",
   aboutDesks: "Każdy punkt informacji to nasza mała strona, która mówi w imieniu osób operowanych w jednym szpitalu. Gdy otwiera się cel, wszystkie liczą razem.",
   slow: "AI działa teraz wolno, więc kieruję się słowami, które rozpoznaję.",
   noAi: "Bez AI: porównuję tylko słowa.",

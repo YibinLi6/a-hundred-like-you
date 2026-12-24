@@ -17,8 +17,8 @@ line. Whoever reads that language next looks for this mark.
 - "English" is one tap away on every screen.
 - The page says once who made the translation and who has read it. No person has read one of them yet.
 - The first screen says in every language to call 999 in an emergency. It stands there before anything
-  is written, so nobody depends on us finding the sign in their words. A page that has turned says more
-  at the message box: which signs can't wait, and when to call 111.
+  is written, so nobody depends on us finding the sign in their words. A page that has turned says more:
+  which signs can't wait, and when to call 111.
 - When the guide wants to ask another website, the visitor reads the question in their own language,
   and below it the English words that would go out.
 - The sheet has two pages: one in their language, and the same in English for the surgeon.
@@ -47,7 +47,9 @@ Change what stands behind the colon. `{1}` stands for a number or a name, and ha
 all of it, change `madeBy` at the top of the file as well. The page shows that line to every visitor.
 
 What people could do after the operation is said by the guide, too. So it stands in the guide's file,
-[`sites/main/js/languages/es.js`](../sites/main/js/languages/es.js), and nowhere else.
+[`sites/main/js/languages/es.js`](../sites/main/js/languages/es.js), and nowhere else. Which AI answers, who
+pays for it and what the visit has cost is said by the guide, the settings and the list of who was asked. Those
+sentences are in [`shared/agents/which-ai.js`](../shared/agents/which-ai.js), in all ten languages.
 
 If you have only ten minutes for the Chinese page, read
 [these thirty sentences](../research/languages/zh-to-check.md). They matter most.
@@ -80,7 +82,8 @@ need people. If one of these languages is yours, please correct us.
 4. Run `npm test`. It names what is missing.
 
 This is enough for the languages that the guide already speaks. For a new one, the guide needs a file, too,
-and above all its own words for signs that can't wait: `shared/agents/urgent/`.
+its lines in `shared/agents/which-ai.js`, and above all its own words for signs that can't wait:
+`shared/agents/urgent/`.
 
 ## Which language comes next
 
@@ -110,13 +113,13 @@ load than those of Panjabi and Gujarati.
 
 Nobody here can tell whether the page recognises a sign that can't wait in Panjabi, Gujarati, Urdu,
 Bengali or Arabic. Whoever writes in one of these languages stays on the English page, so that page, too,
-names 999 on its first screen. Every translated page also says at the message box which signs can't wait,
-and when to call 111. And whoever adds one of these languages needs somebody who grew up with it.
+names 999 on its first screen. Every translated page also says there which signs can't wait, and when to
+call 111. And whoever adds one of these languages needs somebody who grew up with it.
 
 ## Our words are not the official ones
 
 The twelve questions about a hip or a knee are the Oxford Hip Score and the Oxford Knee Score. They belong to
 Oxford University Innovation, which has translations of them, among them certified ones into Spanish and
 simplified Chinese ([list for the hip, February 2025](https://innovation.ox.ac.uk/wp-content/uploads/2014/09/OHS-Available-Language-List-Feb-2025.pdf)).
-Ours are not those. In every language, English included, this page says in its own words what the
-questions were about.
+Ours are not those. In every language, English included, this page asks in its own words. In English some
+of them are close to the official ones.

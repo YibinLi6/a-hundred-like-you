@@ -1,0 +1,59 @@
+// What a visitor sees on a slow or broken line, and whether they can go on.
+
+import assert from "node:assert/strict";
+import test from "node:test";
+import { caption, openPage, ready, scene, textOf } from "../helpers/window.mjs";
+
+const KNEEL = "I want to kneel in my garden again, it's my knee.";
+const FAILED = /ERR_FAILED|Failed to (load|fetch)/;
+
+/** Loses one file of the page so many times, and lets it through after that. */
+function lose(file, times = 1) {
+  let left = times;
+  return (page) => page.route(`**/${file}`, (route) => (left-- > 0 ? route.abort() : route.continue()));
+}
+
+export function troubleNetwork(world) {
+  // Their Wi-Fi is gone for a moment while the page loads. All of it has come but one of two short lists. Nobody asks
+  // for that again, so the page stays dead: "The list of desks can't be loaded, so nothing can be counted."
+  test("a line that is gone for a moment while the page loads keeps nobody out", async (t) => {
+    for (const file of ["epoch.json", "catalogue/catalogue.json"]) {
+      const page = await openPage(t, world.sites, { before: lose(file), expected: FAILED });
+      assert.equal(await page.locator("#trouble").isVisible(), false, file);
+      await page.getByRole("button", { name: "My knee" }).click();
+      await scene(page, "pictures");
+    }
+  });
+
+  // Somebody's Wi-Fi blinks for a second while the page loads. Every message was answered with "No AI is set up" from
+  // then on, and nothing but a reload brought the AI back.
+  for (const [what, file] of [["the list of the guide's agents", "agent-manifest.json"], ["one of the guide's scripts", "runtime/engine.js"]]) {
+    test(`when ${what} is lost once while the page loads, the next message still reaches the AI`, async (t) => {
+      const page = await openPage(t, world.sites, { before: lose(file), expected: FAILED });
+      await page.locator("#say").fill(KNEEL);
+      await page.locator("#say").press("Enter");
+      await scene(page, "heard");
+      assert.match(await caption(page), /^I heard “kneel in my garden again”\. Please keep it if that is right\./);
+      assert.equal(await textOf(page, "#ai"), "AI guide: on");
+    });
+  }
+
+  // They have written two lines, slowly, and one part of the page did not come. "Load it again" gives them an empty box.
+  test("whoever loads a page again that did not come as a whole finds their words in the box", async (t) => {
+    const words = `${KNEEL}\nI live alone.`;
+    for (const [way, loadAgain] of [["the link", (page) => page.getByRole("link", { name: "Load it again" }).click()], ["the browser's own button", (page) => page.reload()]]) {
+      const page = await openPage(t, world.sites, { before: lose("js/visit.js", Infinity), whole: false, expected: FAILED });
+      await page.getByText("The page could not load all of its parts.").waitFor();
+      await page.locator("#say").fill(words);
+      await page.unrouteAll();
+      await loadAgain(page);
+      await ready(page);
+      assert.equal(await page.locator("#say").inputValue(), words, way);
+      await page.locator("#say").press("Enter");
+      await scene(page, "heard");
+      await page.reload();
+      await ready(page);
+      assert.equal(await page.locator("#say").inputValue(), "", "they come back once");
+    }
+  });
+}

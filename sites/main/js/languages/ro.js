@@ -109,7 +109,7 @@ export default {
   whereFrom: "În Anglia, NHS a pus aceleași întrebări înainte de prima proteză de șold sau de genunchi și la aproximativ șase luni după. NHS England publică răspunsurile fără nume, iar pagina aceasta le numără: operații din aprilie 2022 până în martie 2025.",
   whoseIsIt: "Acesta nu este NHS: este o pagină independentă, pe care niciun spital nu o administrează și nu a verificat-o. Numără răspunsurile pe care pacienții le-au dat NHS-ului și nu vinde nimic.",
   whoAmI: "Sunt un program de calculator, o inteligență artificială, nu o persoană și nici medic. Vă pot arăta cum a fost pentru alții și vă pot ajuta să scrieți întrebările pentru chirurg.",
-  whoSees: "AI-ul citește ce scrieți și obiectivele din lista dumneavoastră. Răspunsurile despre dumneavoastră nu părăsesc niciodată această pagină, iar înainte să trimit ceva către alt site vă întreb.",
+  whoSees: "Când AI-ul este pornit, citește ce scrieți și obiectivele din lista dumneavoastră. Răspunsurile despre dumneavoastră nu părăsesc niciodată această pagină, iar înainte să trimit ceva către alt site vă întreb.",
   aboutDesks: "Fiecare punct de informare este un mic site al nostru care vorbește pentru oamenii operați la un spital. Când vă uitați la un obiectiv, numără toate împreună.",
   slow: "AI-ul este lent acum, așa că am căutat după cuvintele pe care le cunosc.",
   noAi: "Fără AI: am comparat doar cuvinte.",

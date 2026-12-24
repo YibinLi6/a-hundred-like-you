@@ -20,7 +20,7 @@ test("every card can be found, and comes with its own words, whom it is about, i
 });
 
 test("where no card is about it, that is said with what there is, and never without a link", async () => {
-  for (const about of ["zebra", "losing weight before the operation", "Does smoking matter?", "how long does a new hip last", "robotic surgery", "Is a partial or a full knee better?", "What should I pack for the hospital?", "sex after a hip replacement", "hello", ""]) {
+  for (const about of ["zebra", "losing weight before the operation", "Does smoking matter?", "robotic surgery", "Is a partial or a full knee better?", "What should I pack for the hospital?", "sex after a hip replacement", "hello", ""]) {
     assert.deepEqual(await ask(about), { replies: [none], next: ONE }, about);
   }
   for (const about of ["dancing after a new hip", "swimming with a new knee", "getting on a plane"]) {
@@ -36,6 +36,7 @@ test("it speaks of itself in its own words, and leaves the choice to them", asyn
   assert.deepEqual(await said("Should I have the operation?"), [`That is for you and your surgeon to decide. This desk only shows what research found. See ${LINK}).`]);
   assert.deepEqual(await said("¿Debo operarme?"), await said("Should I have the operation?"));
   assert.deepEqual(await said("Who can see what I ask?"), [`This desk answers in your own browser and sends your question nowhere. What the website you are on does with it, only that website can say. See ${LINK}).`]);
+  assert.deepEqual(await said("Which AI is this, and who pays for it?"), [`This desk costs nothing and has no AI of its own: the website you are on has brought it. Which one it is, and who pays for it, only that website can say. See ${LINK}).`]);
   assert.deepEqual(await said("Are you a doctor?"), [`No person and no doctor sits at this desk. An AI looks for the cards that fit a question. See ${LINK}).`]);
 });
 

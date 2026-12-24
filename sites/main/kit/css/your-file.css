@@ -59,3 +59,16 @@
   .drop { min-height: 20rem; padding-block: 2rem; }
   .desks { flex: none; height: 18rem; }
 }
+
+/* What the page asks about a file: slips, numbers that mean no answer, and answers that belong together. */
+.doubt { margin-top: .75rem; padding: 1rem; background: var(--quiet); }
+.doubt .answers { margin-top: .625rem; }
+.together { margin-top: .5rem; }
+.together summary { min-height: var(--touch); padding: .85rem 0; font: 400 var(--t-small)/1.4 var(--text); text-decoration: underline; text-underline-offset: .22em; cursor: pointer; }
+.together li, .meanings li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); align-items: center; gap: .25rem 1rem; padding: .25rem 0; overflow-wrap: anywhere; }
+:is(.together, .meanings) .select select { padding: 0 2.25rem 0 .75rem; font-size: 1.125rem; }
+:is(.together, .meanings) .select::after { inset-inline-end: .875rem; }
+.together .said, .meanings .said { margin-top: 0; }
+.together p.said { margin-bottom: .5rem; }
+.answers button[disabled] { opacity: .6; }
+@media (max-width: 30rem) { .together li, .meanings li { grid-template-columns: minmax(0, 1fr); } }

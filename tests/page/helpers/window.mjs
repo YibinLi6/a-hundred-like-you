@@ -1,13 +1,13 @@
 // Windows of the installed Chrome on the main page.
 
 import assert from "node:assert/strict";
-import { chromium } from "playwright-core";
+import { openChrome } from "../../chrome.mjs";
 import { tellLoops } from "../../loops.mjs";
 import { watch } from "./state.mjs";
 
 // With this Chrome tells a test what it tells a screen reader (helpers/ears.mjs).
 const FOR_EARS = "--enable-blink-features=ComputedAccessibilityInfo";
-export const browser = await chromium.launch({ channel: "chrome", args: [FOR_EARS] }).catch(() => null);
+export const browser = await openChrome({ args: [FOR_EARS] }).catch(() => null);
 
 /**
  * Opens the page in a window of its own.

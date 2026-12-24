@@ -3,6 +3,7 @@
 // out (shared/agents/language.js). Somebody who reads English fetches none of these files.
 
 import { el, fill, onResize, turn } from "../../ui/dom.js";
+import { tell } from "../../ui/ears.js";
 import { speak, t, together } from "../../ui/translate.js";
 import { offer, OFFERS, rather } from "../early.js";
 import { memory } from "./memory.js";
@@ -12,6 +13,8 @@ const ENGLISH = "en";
 
 /** It stands wherever somebody can write, so no sign has to be found in their words for it. */
 const URGENT = t`Chest pain, trouble breathing or a bad fall: call ${999}. Anything else that can't wait: call ${111}.`;
+/** For whoever listens and has turned the page back. It is never said in another language. */
+const IN_ENGLISH = "This page is in English now.";
 
 /** How the letters of .t-poster stand, in em. See ui.css. */
 const CLOSE = .035;
@@ -44,22 +47,30 @@ export function ownLanguage() {
     const { visit, places } = page;
     let wanted = ENGLISH;
 
-    // Whoever has tapped the button reads the line right there, and whoever has written a message on the first screen
-    // that it leads to. On all others it would only take room from what they came for.
+    // Whoever has tapped the button reads the line right there, and whoever has written a message on the screen that it
+    // leads to. On all others it would only take room from what they came for.
     let isAfterMessage = false, readAt = null; // the place where somebody can read it
+    let unsaid = null; // what whoever listens still has to hear about it
+    const isOnTheWay = () => isAfterMessage && places.now.scene === "arrive" && [undefined, "listening"].includes(places.now.view);
 
     function isRead() {
       line.hidden = true;
       keepRoom();
     }
     function follow() {
-      if (line.hidden) return;
-      const { now } = places, isOnTheWay = now.view === "listening" || (isAfterMessage && now.scene === "arrive" && !now.view);
-      if (!isOnTheWay) readAt ??= now;
-      if (readAt && readAt !== now) isRead();
+      if (line.hidden || isOnTheWay()) return;
+      readAt ??= places.now;
+      if (readAt !== places.now) isRead();
     }
 
-    async function turnTo(code, { byMessage = false, isKnown = false } = {}) {
+    /** Not before their message has led somewhere: the title there gets the focus, and would cut it off. */
+    function sayIt() {
+      if (!unsaid || isOnTheWay()) return;
+      tell(unsaid);
+      unsaid = null;
+    }
+
+    async function turnTo(code, { byMessage = false, isKnown = false, isReload = false } = {}) {
       wanted = memory.language = code; // from now on no message turns the page
       let language;
       if (code !== ENGLISH) {
@@ -90,6 +101,8 @@ export function ownLanguage() {
       const urgent = document.getElementById("say-urgent");
       fill(urgent, language && URGENT);
       urgent.hidden = !language;
+      if (!isReload) unsaid = language ? together(language.madeBy, URGENT) : IN_ENGLISH;
+      sayIt();
     }
 
     button.addEventListener("click", () => turnTo(now === ENGLISH ? other : ENGLISH));
@@ -97,11 +110,13 @@ export function ownLanguage() {
       const { language } = visit.finder;
       if (what === "words" && !memory.language && language !== ENGLISH && OFFERS[language]) turnTo(language, { byMessage: true });
       if (what === "words" && !line.hidden) readAt ??= places.now; // whoever writes once more in the same place has had the time
-      if (what === "scene") follow();
       if (what === "joint" && readAt && !page.voice.agents.busy) isRead(); // the question which joint it is and the list behind it are one place, but two screens
+      if (what !== "scene") return;
+      follow();
+      sayIt();
     });
     onResize(line, keepRoom);
     // After a reload in the middle of a visit nobody has to read that line a second time.
-    if (OFFERS[memory.language] && memory.language !== ENGLISH) return turnTo(memory.language, { isKnown: places.now.scene !== "arrive" });
+    if (OFFERS[memory.language] && memory.language !== ENGLISH) return turnTo(memory.language, { isReload: true, isKnown: places.now.scene !== "arrive" });
   };
 }

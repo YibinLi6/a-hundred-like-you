@@ -1,8 +1,10 @@
 // What Turkish speakers call the things that stand on the cards. topics.js explains the lines.
 export default {
   "warning signs": "kimi … arama*/ara* | ne zaman … ara*/doktor*/acil* | acil/acile/ateş/ateşim/titreme | tehlike/uyarı/alarm işaret*/belirti* | ters gid*/gitti/giderse | yerinden çık*",
-  "living alone": "yalnız/tek başıma/başına/yaşıyorum/yaşıyor/yaşayan | yalnız yaşı*/yaşa* | tek başıma | kimse/kimsem … yok/evde/yardım | dul | yalnız bırak*/kal*/bırakıl*",
-  "help at home": "evde yardım* | kim … yardım* … evde | evde … kim … yardım*/bak* | kim … bana bak* | yanımda … biri/birisi/kimse | huzurevi*/bakımevi* | bakım evi* | gece gündüz | evde idare*/başa/tek | bana bak*",
+  "living alone": "yalnız/tek başıma/başına/yaşıyorum/yaşıyor/yaşayan | yalnız yaşı*/yaşa*/kal*/bırak*/bırakıl*/idare | tek/yalnız/kendi başıma/başına | kendime bak* | kimse/kimsem … yok/evde/yardım | bakıcı* ihtiya*/gerek*/lazım/tut* | dul",
+  "help at home": `evde yardım*/bakım* | kim … yardım* … evde | evde … kim … yardım*/bak* | kim … bana bak*/yardım* | bana kim bak*/yardım* | bana bak* | yanımda … biri/birisi/birinin/kimse
+    eve … hemşire/bakıcı/biri … gel* | hemşire/bakıcı … eve/gel* | bakıcı* ihtiya*/gerek*/lazım/tut* | huzurevi*/bakımevi* | bakım evi* | gece gündüz | evde idare*/başa/tek
+    kim … yemek/temizl* … yap*/pişir* | eşim/kocam/karım/kızım/oğlum/ailem … yardım ede*`,
   "getting ready": "hazırla*/hazırlık*/hazır | evde/eve … ne … lazım/almalı*/gerek*",
   "looking after": "bakıcı*/refakatçi* | anneme/babama/eşime/karıma/kocama/ona … yardım*/bak* | anneme/babama/ona kim bak*/bakacak | kim … anneme/babama/ona/eşime",
   "how long in hospital": "kaç gün/gece … hastane* | hastanede … kaç/kadar/kalacağım/kalırım/kalmam/kalınıyor/yat* | taburcu/taburculuk | eve ne zaman | ne zaman eve",
@@ -41,5 +43,8 @@ export default {
   shopping: "alışveriş*/market*/poşet*/torba*",
   "more help": "daha fazla … yardım*/seans*/tedavi*/fizyoterapi* | hâlâ/hala … yapam*/zorlan* | ikinci görüş",
   insomnia: "uyu*/uykusuz*/uyan*/uyku*",
+  "how long it lasts": "protez*/diz*/kalça*/eklem*/implant* … kaç/ne yıl/sene/kadar dayan*/gider/kullanılır/yeter/götürür | protez*/eklem*/implant* ömrü | ömür boyu | ömürlük | sonsuza kadar/dek | yıl sonra … tekrar/yeniden/değiş* | kaç yıl/sene … dayan*/gider/ömr* | 5/8/10/12/15/18/20/25/30/40 yıl/sene dayan*/gider",
+  sex: "seks*/cinsel*/sevişme*/seviş*/mahrem* | yatak hayat* | ilişkiye gir* | eşimle/kocamla/karımla/partnerimle birlikte/yakınlaş*/yatmak/yatabil* | karı koca ilişki* | aşk yap*",
+  sport: "spor*/yüz*/yüzme*/havuz*/kurbağalama*/bisiklet*/pedal*/dans*/halay*/golf*/tenis*/badminton*/bowling*/futbol*/basketbol*/voleybol*/kayak*/paten*/koş*/jogging*/maraton*/zıpla*/atla*/zumba*/aerobik*/pilates*/yoga*/sörf*/judo*/kürek*",
   "the operation itself": "ameliyat ne kadar/kaç sürer/sürüyor/sürecek/saat | kaç saat",
 };

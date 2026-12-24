@@ -1,6 +1,6 @@
 // How much of what a model makes up does the page catch, if nobody has prepared it for the sentence? An AI helper
 // that had not seen the guard wrote made-up sentences and honest ones in ten languages. We improved the guard with
-// one half of them. This is the other half, which nobody who works on the guard has read, so don't unpack it: whoever
+// about half of them. These are the others, which nobody who works on the guard has read, so don't unpack them: whoever
 // has seen these sentences can't count with them any more. docs/ARCHITECTURE.md and experiment 4 of the page "Check
 // it yourself" name the figures, and this test makes sure that they are those of the guard as it is.
 
@@ -35,7 +35,7 @@ test("the figures we publish about the guard are those of the guard as it is", (
   const weakest = Object.entries(counted).sort(([, a], [, b]) => a.caught / a.of - b.caught / b.of).slice(0, 2).map(([sort]) => sort);
   assert.deepEqual(weakest, ["advice", "story"], "both texts say where it is weakest");
   const published = {
-    "docs/ARCHITECTURE.md": `Of the ${all} made-up sentences in that other half the page strikes or replaces ${caught}, among them all ${figure.of} with a made-up figure. `
+    "docs/ARCHITECTURE.md": `Of the ${all} made-up ones there the page strikes or replaces ${caught}, among them all ${figure.of} with a made-up figure. `
       + `It struck none of the ${fine.length} honest ones. It is weakest with advice (${advice.caught} of ${advice.of}) and with stories about one person (${story.caught} of ${story.of}).`,
     "sites/main/check/index.html": `We tried ${all} made-up sentences that its makers had not read. It caught ${caught} of them, and all ${figure.of} with a made-up figure. `
       + "Advice and stories about one person get through most often.",
