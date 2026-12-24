@@ -84,6 +84,22 @@ test("without an AI the page asks", async () => {
   assert.equal(agents.log.some(({ kind }) => kind === "model"), false);
 });
 
+test("whoever stops the message while the guide is reading has stopped the question, too", async () => {
+  const { agents, visit } = await openPage();
+  model.when("paint rabbits", ({ tools, words }) => {
+    if (tools.length || !words.includes(ASKS)) return null;
+    agents.stop(); // the evidence desk is still at it
+    return { text: "ASK" };
+  });
+  model.when("What helps people kneel after a new knee?", () => new Promise((resolve) => { setTimeout(resolve, 500, null); }));
+  await agents.send("I live alone and paint rabbits. I want to kneel again, it's my knee.");
+  visit.keep(visit.goals[0].id);
+  assert.equal(agents.offers.length, 2);
+  assert.equal((await agents.ask(agents.offers.map(({ id }) => id))).stopped, true);
+  const { asks } = agents.log.find((entry) => entry.asks);
+  assert.deepEqual([asks.state, asks.why, agents.askedBack.entry], ["dropped", "stopped", null]);
+});
+
 test("where the question has no place, it isn't passed on, and neither is another one", async () => {
   const { asks, agents } = await ask("My knee is worn out, and I like to paint goats.", { hasRoom: false });
   assert.deepEqual([asks.state, asks.why, agents.askedBack.entry], ["dropped", "no place", null]);

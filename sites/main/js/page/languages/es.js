@@ -956,6 +956,7 @@ const sentences = {
   "This page kept it back: you had written “{1}”.": "Esta página no se la pasó: usted ya había escrito «{1}».", // not read yet
   "This page kept it back: one question is enough.": "Esta página no se la pasó: con una pregunta basta.", // not read yet
   "This page kept it back: there was no good place for it.": "Esta página no se la pasó: no había un buen sitio para la pregunta.", // not read yet
+  "This page kept it back: you had stopped.": "Esta página no se la pasó: usted lo había detenido.", // not read yet
   "From the desk for your hospital": "De nuestra página sobre su hospital",
   "The guide asked: {1}": "La guía preguntó: {1}",
   "{1} is somebody else's website. We don't run it and haven't checked it.": "{1} es una página web que no es nuestra. No la gestionamos ni la hemos revisado.",

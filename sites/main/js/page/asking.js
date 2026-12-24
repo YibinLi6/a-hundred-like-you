@@ -86,7 +86,7 @@ export function sayAskedBack({ asks }) {
   const became = {
     open: () => null,
     kept: () => (isGuide ? t`Your guide kept it back: you had written “${because}”.` : t`This page kept it back: you had written “${because}”.`),
-    dropped: () => (why === "enough" ? t`This page kept it back: one question is enough.` : t`This page kept it back: there was no good place for it.`),
+    dropped: () => (why === "enough" ? t`This page kept it back: one question is enough.` : why === "stopped" ? t`This page kept it back: you had stopped.` : t`This page kept it back: there was no good place for it.`),
   }[state] ?? (() => (isGuide ? t`Your guide passed it on.` : t`This page passed it on.`));
   return together(WANTED[question], became(), state === "no" && !asks.card && beside(t`You said no, so nothing was sent`, t`.`));
 }

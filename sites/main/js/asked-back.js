@@ -50,7 +50,8 @@ const isWaiting = ({ state }) => state === "open" || state === "sent";
  *            "asked"    the visitor can read it
  *            "sent"     their answer is on its way to the desk
  *            "yes", "no"    that was the answer, and `card` came for it. Without a card nothing went out
- *            "dropped"  it was not passed on. `why` is "enough" after another question, or "no place" where it could stand
+ *            "dropped"  it was not passed on. `why` is "enough" after another question, "no place" where it could stand, or
+ *                       "stopped" by the visitor
  * by         who has decided it: "guide", or "page" when it knew the answer, or when there was no AI, none in time, or
  *            nothing that it could mean
  * isSilent   the desk could not be reached with the answer
@@ -84,7 +85,7 @@ export class AskedBack {
     if (!question) return;
     if (!hasRoom || this.entry) return this.#now(entry, { question, state: "dropped", why: this.entry ? "enough" : "no place" });
     this.#now(entry, { question, state: "open" });
-    this.#now(entry, await this.#decide(question, entry.what));
+    this.#now(entry, await this.#decide(question, entry.what).catch(() => ({ state: "dropped", why: "stopped" })));
   }
 
   async #decide(question, request) {

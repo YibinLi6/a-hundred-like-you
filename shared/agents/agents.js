@@ -544,23 +544,26 @@ export class Agents extends Emitter {
 
   /**
    * One call to the AI beside the conversation, such as for the question whether the visitor has said something already.
-   * It holds up nothing, and nothing holds it up. Returns the AI's words, or null without an AI, when it takes longer
-   * than `within` milliseconds, or when it fails.
+   * It holds up nothing. Returns the AI's words, or null without an AI, when it takes longer than `within` milliseconds,
+   * or when it fails. When the visitor stops their message, it is over, too, and throws.
    *
    * :param agent: who asks, as in the log
    * :param task: what the AI is to do. Our relay takes it only with the name of our page
    */
   async aside({ agent, task, words, within }) {
+    const turn = this.#turn;
+    if (isStopped(turn)) throw new DOMException("This message is over", "AbortError");
     if (this.mode === "none") return null;
     try {
       const { top, trace } = await this.#opened(), { network, base, llm } = top;
       const model = this.keys.current?.model || network.config.llm_config.model_name, span = trace.start("aside", { agent });
       const messages = [{ role: "system", content: task }, { role: "user", content: words }];
-      const reply = await llm.chat({ model, messages, parentSpan: span, aside: { agent, network: network.name, origin: base, within: AbortSignal.timeout(within) } });
+      const reply = await llm.chat({ model, messages, parentSpan: span, signal: turn?.abort.signal, aside: { agent, network: network.name, origin: base, within: AbortSignal.timeout(within) } });
       trace.end(span);
       return reply && plainText(reply.content).trim();
-    } catch { // whoever asks can go on without it
-      return null;
+    } catch (error) {
+      if (isStopped(turn)) throw error;
+      return null; // whoever asks can go on without it
     }
   }
 

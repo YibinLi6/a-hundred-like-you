@@ -238,10 +238,11 @@ describe("the agents in a browser", { skip, concurrency: 3, timeout: 300_000 }, 
     assert.equal(turn.ok, true, JSON.stringify(turn));
     const refs = refsIn(turn.parts);
     assert.ok(refs.some((ref) => ref.startsWith("H")) && refs.some((ref) => ref.startsWith("E")), JSON.stringify(turn.parts));
-    // One call for each desk, with the exact words. None for the guide: there was nothing to choose, and nothing to repeat.
-    const asked = everyRequest(model).slice(before.asked);
+    // One call for each desk, with the exact words. The guide has nothing to choose and nothing to repeat: it only reads
+    // whether the visitor has told already what the recovery desk asks back.
+    const [forGuide, asked] = [true, false].map((is) => everyRequest(model).slice(before.asked).filter(({ words }) => words.startsWith("The request:") === is));
     assert.deepEqual(asked.map(({ words }) => words).sort(), [...both].sort());
-    assert.ok(!asked.some(isGuide));
+    assert.ok(!asked.some(isGuide) && forGuide.length === 1, JSON.stringify(forGuide));
     assert.deepEqual(log.map(({ what, whose }) => [what, whose]), [[both[0], "recovery"], [both[1], "evidence"]]);
     assert.ok(log.every(({ reply }) => reply.shown.length), JSON.stringify(log));
     // The visitor has read the words, so nobody asks again.

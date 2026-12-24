@@ -907,6 +907,7 @@ const sentences = {
   "This page kept it back: you had written “{1}”.": "本页没有转给您，因为您写过“{1}”。", // not read yet
   "This page kept it back: one question is enough.": "本页没有转给您，因为问一个问题就够了。", // not read yet
   "This page kept it back: there was no good place for it.": "本页没有转给您，因为当时没有合适的地方。", // not read yet
+  "This page kept it back: you had stopped.": "本页没有转给您，因为您已经按了停止。", // not read yet
   "From the desk for your hospital": "来自我们为您医院做的网页",
   "The guide asked: {1}": "助手问的是：{1}",
   "{1} is somebody else's website. We don't run it and haven't checked it.": "{1}是别人的网站，不由我们管理，我们也没有检查过。",

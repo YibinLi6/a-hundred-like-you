@@ -103,8 +103,10 @@ export function found(page) {
 
   // The card for an answer goes on top of the others. Neither the window nor whoever has tapped moves from where they are.
   agents.on("asks-back", ({ entry }) => {
-    const { refs = [] } = page.places?.now ?? {}, { card } = entry.asks;
-    if (section.hidden || !isAsking(refs)) return;
+    const { refs = [] } = page.places?.now ?? {}, { card, state } = entry.asks;
+    if (section.hidden) return;
+    if (state === "dropped" && section.contains(asksBack.element)) return show(page.places.now); // they have stopped it
+    if (!isAsking(refs)) return;
     const isAt = asksBack.element.contains(document.activeElement);
     if (card && !refs.includes(card)) page.show([card, ...refs], { replace: true, stays: true });
     else asksBack.draw();

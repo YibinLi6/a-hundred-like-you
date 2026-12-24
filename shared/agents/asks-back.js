@@ -22,6 +22,15 @@ export const QUESTIONS = {
   driving: { asks: "Do you drive a car yourself?", told: ["driving"], yes: { says: "There is a car to drive again.", card: "H19" } },
 };
 const IDS = Object.keys(QUESTIONS);
+/**
+ * What somebody can be asked who wants to know about these, by the topics of the cards. Whoever asks when they can drive
+ * may have a job to go back to. But next to an answer about pain or kneeling each of the questions would come out of the blue.
+ */
+const BESIDE = {
+  "living alone": IDS, "looking after": IDS, "help at home": IDS, "getting ready": IDS,
+  stairs: ["home"], shower: ["home"], housework: ["home"], shopping: ["home"], sleeping: ["stairs"], driving: ["job"], recovery: ["job"],
+  "back to work": ["driving"], passenger: ["driving"], "public transport": ["driving"],
+};
 const answersOf = ({ yes, no }) => [yes, no].filter(Boolean);
 
 /** The card for a request that answers one of our questions, by its reference, or null. */
@@ -30,16 +39,17 @@ export const cardFor = (request) => IDS.flatMap((id) => answersOf(QUESTIONS[id])
 /**
  * What the desk asks back when it has found these cards for a request: the id of a question, or null.
  *
- * :param wish: what its agent wants to know, in a word or two. When none of our questions is in it, nothing is asked.
- *     Without an agent, or when it wants to know what the request says, the first question counts that is still open
+ * :param wish: what its agent wants to know, in a word or two. When none of our questions is in it, or one that does not
+ *     belong there, nothing is asked. Without an agent, or when it wants to know what the request says, the first one counts
  */
 export function questionFor(request, cards, wish) {
   if (!/[?？]/.test(request) || cards.some(({ when }) => when === "urgent")) return null; // an answer to a question gets no other one
   const topics = topicsIn(request), isThere = (ref) => cards.some((card) => card.ref === ref);
-  const open = IDS.filter((id) => !QUESTIONS[id].told.some((topic) => topics.includes(topic)) && !answersOf(QUESTIONS[id]).some(({ card }) => isThere(card)));
+  const isKnown = (id) => QUESTIONS[id].told.some((topic) => topics.includes(topic)) || answersOf(QUESTIONS[id]).some(({ card }) => isThere(card));
+  const open = IDS.filter((id) => topics.some((topic) => BESIDE[topic]?.includes(id)) && !isKnown(id));
   const [wanted] = new RegExp(`\\b(?:${IDS.join("|")})\\b`).exec(String(wish ?? "").toLowerCase()) ?? [];
-  if (wish && !wanted) return null;
-  return open.find((id) => id === wanted) ?? open[0] ?? null;
+  if (wish && !(wanted && isKnown(wanted))) return open.find((id) => id === wanted) ?? null;
+  return open[0] ?? null;
 }
 
 /** The question in a desk's answer, by its id, or null. */

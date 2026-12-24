@@ -42,12 +42,29 @@ test("without its agent the desk asks what it doesn't know yet, and only when th
   assert.equal(askedAbout(ALONE), "stairs");
   assert.equal(askedAbout("What should somebody who lives alone and has stairs at home know before a new knee?"), "job");
   assert.equal(askedAbout("What can a helper at home do after a new knee?"), "stairs", "somebody will be there");
-  assert.equal(askedAbout("When can people drive again after a new knee?"), "home");
   const told = "I live alone and have stairs at home. When can I drive and go back to work after a new knee?";
   assert.equal(questionFor(told, [byRef.get("H04")]), null, "there is nothing left to ask");
   assert.equal(questionFor(ALONE, [byRef.get("H04"), byRef.get("H08")]), "job", "the card on stairs is there already");
   assert.equal(questionFor("When should I call for help?", [byRef.get("H01")]), null, "nobody is asked anything beside signs that can't wait");
   assert.equal(askedAbout("Stairs with a new knee"), null, "what is no question gets none back");
+});
+
+test("a question belongs to what they asked, or none is asked", () => {
+  for (const [request, question] of [
+    ["What should people get ready at home before a new knee?", "home"],
+    ["How do people manage stairs in the first days after a new knee?", "home"],
+    ["How do people wash and dress in the first weeks after a new knee?", "home"],
+    ["How do people sleep best in the first weeks after a new knee?", "stairs"],
+    ["When can people drive again after a new knee?", "job"],
+    ["When can people go back to work after a new knee?", "driving"],
+    ["How long does it take to get over a new knee?", "job"],
+    ["When can people try kneeling on a new knee?", null],
+    ["What should people know about pain relief after a new knee?", null],
+    ["How do people look after the wound after a new knee?", null],
+  ]) {
+    assert.equal(askedAbout(request), question, request);
+    for (const wish of ["home", "stairs", "job", "driving"]) if (!question) assert.equal(askedAbout(request, wish), null, `${request} ${wish}`);
+  }
 });
 
 test("what its agent wants to know counts, but it can only choose among our questions", () => {
