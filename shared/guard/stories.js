@@ -28,7 +28,7 @@ export function findStories(text) {
   if (!/\p{L}/u.test(text)) return [];
   const languages = rulesFor(text);
   return [...text.matchAll(SENTENCE)].filter(([sentence]) => !/[?？]/.test(sentence)).flatMap(({ 0: sentence, index }) => {
-    const { text: read, at } = readAs(sentence);
+    const { text: read, at } = readAs(sentence.replaceAll("、", "和")); // the comma of a Chinese list is an "and"
     const isTalk = languages.some(({ talk }) => read.search(talk) >= 0);
     return languages.flatMap(({ without, story, source, danger, vouched, heard, denied, judged }) => {
       const loud = without(read);
