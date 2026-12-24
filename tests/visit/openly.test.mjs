@@ -69,7 +69,7 @@ test("a word that means something else beside others is no goal", () => {
   holds([
     ["walk without a stick", ["walk", "limp"]],
     ["I have had two falls.", ["giveway"]],
-    ["walk to the market", ["walk", "shop"]],
+    ["walk to the market", ["shop"]],
     ["walk home from the metro", ["walk"]],
     ["take the metro again", ["transport"]],
     ["I'm on crutches.", ["limp"]],

@@ -15,6 +15,7 @@ import { jointIn } from "../../agents/joints.js";
 import { asksOpenly, isQuestion } from "../../agents/questions.js";
 import { long, quick } from "../../agents/phrases.js";
 import { clauses, fold, withoutOpening } from "../../agents/quotes.js";
+import { isTheWayToTheShops } from "../../agents/to-the-shops.js";
 import { COMPANY, ELSEWHERE, NEVER_ASKED, PAINS, phrase, sentencesIn, suffixOf } from "../../agents/words.js";
 import { isInEnglish } from "./english.js";
 import { tellsOfAJob } from "./jobs.js";
@@ -324,8 +325,10 @@ export default class Openly {
         if (isFigure) fromElsewhere.add(wish);
         continue;
       }
+      const isOnlyTheWay = ids.includes(`${joint}-shop`) && isTheWayToTheShops(said, { walks: (one) => this.#named(`${joint}-walk`, one), shops: (one) => this.#named(`${joint}-shop`, one) }, whole);
       for (const question of ids) {
         if (suffixOf(question) === "stand" && goals.has(`${joint}-kneel`) && UP_AGAIN.test(said)) continue;
+        if (isOnlyTheWay && suffixOf(question) === "walk") continue;
         const known = goals.get(question);
         if (known && !(strong && !known.strong) && !(fromElsewhere.has(known) && !isFigure)) continue;
         const goal = { question, quote, strong };
@@ -373,15 +376,26 @@ export default class Openly {
     return mayAskFor(text);
   }
 
-  // How well a folded clause fits a question: "strong", "weak" or null.
-  #fit(id, said) {
-    if (!this.#anyOf.get(id).test(said)) return null;
-    if (PAINS.has(suffixOf(id)) && ELSEWHERE.test(said) && !this.jointIn(said)) return null;
-    let best = null;
+  // The words of a question that count in a folded clause, one after the other.
+  * #wordsIn(id, said) {
+    if (!this.#anyOf.get(id).test(said)) return;
     for (const { word, find } of this.#lists.get(id)) {
       const rules = [COMPANY[word], COMPANY_HERE[word]].filter(Boolean);
-      if (!find.test(said) || rules.some(({ only, not }) => (only && !only.test(said)) || not?.test(said))) continue;
-      if (!rules.some(({ weak }) => weak)) return "strong";
+      if (find.test(said) && !rules.some(({ only, not }) => (only && !only.test(said)) || not?.test(said))) yield { find, isWeak: rules.some(({ weak }) => weak) };
+    }
+  }
+
+  // Where the first of them stands, as exec() tells it, or null.
+  #named(id, said) {
+    return [...this.#wordsIn(id, said)].map(({ find }) => find.exec(said)).sort((one, two) => one.index - two.index)[0] ?? null;
+  }
+
+  // How well a folded clause fits a question: "strong", "weak" or null.
+  #fit(id, said) {
+    if (PAINS.has(suffixOf(id)) && ELSEWHERE.test(said) && !this.jointIn(said)) return null;
+    let best = null;
+    for (const { isWeak } of this.#wordsIn(id, said)) {
+      if (!isWeak) return "strong";
       best = "weak";
     }
     return best;

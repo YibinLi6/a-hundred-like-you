@@ -32,7 +32,7 @@ const BY_THE_PAGE = {
     ["I'd love to walk the dog again, it's my hip. Where do your numbers come from?", ["hip-walk"], "whereFrom"],
     ["I just want one night's sleep without my knee waking me. Do you keep what I type?", ["knee-night"], "whoSees"],
     ["I want to sleep through the night again. It's my hip. Are you a real person?", ["hip-night"], "whoAmI"],
-    ["I want to walk to the shops again with my knee, and is it safe at 82?", ["knee-walk", "knee-shop"], "nobodyCounted"],
+    ["I want to walk to the shops again with my knee, and is it safe at 82?", ["knee-shop"], "nobodyCounted"],
     ["I want to garden again, my knee is worn out. Could I die in the operation?", ["knee-kneel"], "nobodyCounted"],
     ["I can't put my socks on because of my hip. Should I have the operation?", ["hip-socks"], "choice"],
   ],

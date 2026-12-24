@@ -23,7 +23,7 @@ async function toldTo(asked, first = "I want to kneel in my garden again and sle
   visit.say(asked);
   await Promise.all([learn(visit.finder.language), visit.finder.learn(asked)]);
   await prepareFigure(visit);
-  return { said: knownAnswer(visit, { named: [], askedAt: new Set(), whichAi: "" }) ?? "", say: sentencesIn(visit.finder.language) };
+  return { said: knownAnswer(visit, { named: [], askedAt: new Set(), whichAi: "" }) ?? "", say: sentencesIn(visit.finder.language), finder: visit.finder };
 }
 
 const figuresIn = (text) => [...text.matchAll(/\[(count|everyone):([a-z-]+)\]/g)].map(([, , id]) => id);
@@ -75,6 +75,21 @@ test("whoever doubts the figures because most did not answer hears what is known
       assert.ok(said.includes(say.ifTheyDidWorse(worse.value, everyone.value)), `${asked}\n  -> ${said}`);
     }
   } finally { globalThis.fetch = fetch; }
+});
+
+test("whoever trusts what the page shows, or not, hears what is known, and whoever trusts their knee has a goal", async () => {
+  for (const asked of ["Can I trust that?", "Can I trust this?", "Can I trust it?", "Can I rely on that?", "Can that be trusted?", "How far can I trust that?", "Can I trust these numbers for a new knee?",
+    "¿Puedo fiarme de eso?", "¿Son fiables las cifras para una rodilla nueva?", "这个能信吗？"]) {
+    const { said, say, finder } = await toldTo(asked);
+    assert.ok(said.includes(say.whoAnswered), `${asked}\n  -> ${said}`);
+    assert.deepEqual(finder.match(asked, "knee").goals, [], asked);
+  }
+  for (const [asked, goal] of [["Can I trust my knee?", "knee-giveway"], ["Can I trust that knee?", "knee-giveway"], ["Can I trust this knee on the stairs?", "knee-giveway"], ["I can't trust it on the stairs", "knee-giveway"], ["I don't trust it any more", "knee-giveway"],
+    ["No me fío de la rodilla", "knee-giveway"], ["Meinem Knie traue ich nicht mehr", "knee-giveway"], ["我的膝盖靠不住", "knee-giveway"]]) {
+    const { said, say, finder } = await toldTo(asked);
+    assert.ok(!said.includes(say.whoAnswered), `${asked}\n  -> ${said}`);
+    assert.ok(finder.match(asked, "knee").goals.some(({ question }) => question === goal), asked);
+  }
 });
 
 test("what only sounds like it gets none of these sentences", async () => {
