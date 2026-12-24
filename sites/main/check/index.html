@@ -107,11 +107,11 @@
     <figure class="two" data-two>
       <figcaption class="t-label">An example with two desks and one square</figcaption>
       <div class="sum">
-        <div><p><b>3 people,</b> and the secret number added</p><output data-one></output></div>
+        <div><p><b>3 people,</b> and the secret number added</p><output data-one aria-live="off"></output></div>
         <span aria-hidden="true">+</span>
-        <div><p><b>5 people,</b> and the secret number taken away</p><output data-other></output></div>
+        <div><p><b>5 people,</b> and the secret number taken away</p><output data-other aria-live="off"></output></div>
         <span aria-hidden="true">=</span>
-        <div><p><b>Together</b></p><output data-both></output></div>
+        <div><p><b>Together</b></p><output data-both aria-live="off"></output></div>
       </div>
       <p>The secret number is <b data-secret></b>. Numbers go round here like the hours on a clock: after 65,535 comes 0.</p>
       <button class="btn line" type="button" data-draw>Draw another secret number</button>

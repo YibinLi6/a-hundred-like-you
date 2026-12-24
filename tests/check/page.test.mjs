@@ -62,7 +62,7 @@ test("when the page opens only the first experiment speaks", { skip }, async (t)
   const page = await open(t);
   await untilText(page, "#together [data-aloud]", "1 of 12 desks");
   await page.waitForTimeout(1500); // longer than any pause before something is said
-  const spoken = await page.locator("[role=status], [role=alert], [aria-live]").evaluateAll((nodes) => nodes.filter((node) => node.textContent).map((node) => node.closest("section").id));
+  const spoken = await page.locator(":is(output, [role=status], [role=alert], [aria-live]):not([aria-live=off])").evaluateAll((nodes) => nodes.filter((node) => node.textContent).map((node) => node.closest("section").id));
   assert.deepEqual(spoken, ["together"]);
 });
 
@@ -196,6 +196,11 @@ test("the links to our source code appear as soon as its address is published", 
   assert.deepEqual(await linksWith(undefined), Array(7).fill("hidden"));
   const source = "https://example.org/somebody/a-hundred-like-you";
   assert.deepEqual(await linksWith(source), [`${source}/blob/HEAD/docs/KIT-REVIEW.md`, `${source}/blob/HEAD/review/attack.md`, ...["unseen-year.md", "unseen_year.py", "results/unseen_year.json"].map((file) => `${source}/commits/HEAD/research/${file}`), source, `${source}/tree/HEAD/research`]);
+});
+
+test("with letters twice as large nobody has to push a phone's page sideways", { skip }, async (t) => {
+  const page = await open(t, { ...PHONE, letters: 32 });
+  assert.equal(await page.evaluate(() => document.scrollingElement.scrollWidth - innerWidth), 0);
 });
 
 test("in the colours of the system the words over the table wait until it is whole, and don't lie on the legend", { skip }, async (t) => {
