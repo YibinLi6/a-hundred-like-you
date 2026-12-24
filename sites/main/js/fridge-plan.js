@@ -84,7 +84,7 @@ const LAST = "6 months";
  * :param garden: the line about sowing, or null. It stands where they may kneel again, in a row of its own if need be
  * :param count: the line about people like them, or null. It is the last thing to go
  * :param late: who has been asked and has not answered yet: "recovery", "evidence", "garden", "hospitals". A place is kept
- *   for each of them
+ *   for each of them, and what is only there for free room waits until both desks have answered
  * :param there: the ids of the lines that stand on the page already. Whoever comes later pushes none of them off
  */
 export function rowsOf({ month, lines, garden = null, count = null, late = new Set(), there = new Set() }) {
@@ -93,8 +93,10 @@ export function rowsOf({ month, lines, garden = null, count = null, late = new S
   // The first line of each website comes before the others: whoever has something for them has a place on the page.
   const isFirst = (line) => lines.find(({ who }) => who === line.who) === line;
   const sown = { ...garden, when: known, for: [] };
-  const theirs = [...(isSown ? [sown] : []), ...[...lines].sort((one, other) => isFirst(other) - isFirst(one))];
-  const others = ["recovery", "evidence"].filter((desk) => late.has(desk)).length + (count || late.has("hospitals") ? 1 : 0);
+  const desks = ["recovery", "evidence"].filter((desk) => late.has(desk)).length;
+  const sure = lines.filter(({ last }) => !last || desks === 0);
+  const theirs = [...(isSown ? [sown] : []), ...sure.sort((one, other) => isFirst(other) - isFirst(one))];
+  const others = desks + (count || late.has("hospitals") ? 1 : 0);
   const kept = thatFit(theirs, { most: MOST - others, isThere: ({ id }) => there.has(id) }).filter((line) => garden || line !== sown);
   const rows = ROWS.map(([when, after]) => ({ when, after }));
   if (known === "sowing" && garden) rows.push({ when: known, after: sowing });

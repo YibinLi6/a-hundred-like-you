@@ -1292,7 +1292,7 @@ const sentences = {
   "The AI got stuck on this one. Please ask again in other words.": "La IA se ha atascado con esto. Vuelva a preguntar con otras palabras, por favor.",
   "The AI gave no answer. Please try again.": "La IA no ha dado ninguna respuesta. Vuelva a intentarlo, por favor.",
   "The page could not load all of its own files. Check your connection and try again.": "La página no ha podido cargar todos sus archivos. Compruebe su conexión y vuelva a intentarlo.", // not read yet
-  "Something went wrong with the AI. Please try again. Everything also works by tapping.": "Algo ha fallado con la IA. Vuelva a intentarlo, por favor. Todo funciona también tocando los botones.",
+  "Something went wrong with the AI. Please try again, or go on by tapping.": "Algo ha fallado con la IA. Vuelva a intentarlo, por favor, o siga tocando los botones.",
   "Our free AI can't be reached just now. You can go on by tapping, or add your own key.": "Ahora mismo no se puede conectar con nuestra IA gratuita. Puede seguir tocando los botones, o añadir su propia clave.",
   "Our free AI allowance for today is used up. You can go on by tapping, or add your own key.": "Nuestro cupo gratuito de IA se ha agotado por hoy. Puede seguir tocando los botones, o añadir su propia clave.",
   "Our free AI is busy just now. Please try again in a minute, go on by tapping, or add your own key.": "Nuestra IA gratuita está ocupada ahora mismo. Vuelva a intentarlo dentro de un minuto, siga tocando los botones, o añada su propia clave.",
@@ -1404,6 +1404,7 @@ const sentences = {
   "Your hospital's own advice comes first.": "Los consejos de su hospital van primero.", // not read yet
   "Made on {1} at {2}.": "Hecha el {1} en {2}.", // not read yet
   "And one for the fridge.": "Y una para la nevera.", // not read yet
+  "And one for the fridge": "Y una para la nevera", // not read yet
   "This page did not load.": "Esta página no se ha cargado.", // not read yet
   "One for the fridge, too": "Una también para la nevera", // not read yet
 
