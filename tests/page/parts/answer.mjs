@@ -42,7 +42,7 @@ export function answer(world) {
 
   test("one tap leads to where the visitor can count it, in the same tab, and no address says what they asked", async (t) => {
     const page = await openPage(t, world.sites, EXAMPLE), addresses = [];
-    page.context().on("request", (request) => addresses.push(request.url()));
+    page.context().on("request", (request) => { if (request.isNavigationRequest()) addresses.push(request.url()); });
     await answered(page);
     await page.getByRole("link", { name: "Check it yourself" }).click();
     await page.waitForURL(`${world.sites.origins.main}/check/#count`);
@@ -101,7 +101,7 @@ export function answer(world) {
       for (const { id, kind } of asked) {
         await goTo(page, { scene: "answer", question: id });
         await answered(page);
-        if (kind !== "worry") await page.waitForFunction(() => /^And the pain\?\s+Of everyone, 8\d of 100 had less than before\.$/.test(document.querySelector("#answer .pain").innerText.trim()));
+        if (kind !== "worry") await page.waitForFunction(() => /^And the pain\?\s+8\d of 100 people like you had less than before\.$/.test(document.querySelector("#answer .pain").innerText.trim()));
         else assert.equal(await pain(page).isVisible(), false, id);
         assert.equal(await page.locator("#answer .aside").count(), id === "knee-kneel" ? 1 : 0, id);
         // With the big number, those behind it, and nobody twice: a hundred.

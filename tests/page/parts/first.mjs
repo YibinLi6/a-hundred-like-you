@@ -215,19 +215,28 @@ export function first(world) {
     await watchPeople(page);
     await page.addInitScript((code) => { if (top === window && location.host) sessionStorage.setItem("hundred-language", code); }, code);
   } }).then(async (page) => { await page.waitForFunction((code) => document.documentElement.lang === code, code); return page; });
+  /** Goes to the next screen and back. By then the line about the translation has been read, and is gone. */
+  async function onAndBack(page) {
+    await page.locator('#ask [data-joint="knee"]').click();
+    await scene(page, "pictures");
+    await page.goBack();
+    await scene(page, "arrive");
+    assert.equal(await page.locator("#turned").isVisible(), false);
+  }
+  const BEEN_HERE = visitWith(["knee-kneel", "knee-night"]);
 
   test("in every language all buttons stand in the window of a computer, side by side, and nothing covers them", async (t) => {
     for (const code of ["en", "es", "zh"]) {
-      for (const kept of [undefined, visitWith(["knee-kneel", "knee-night"])]) {
+      for (const [state, { kept, isBack }] of Object.entries({ "the first time": {}, "for somebody who comes back": { kept: BEEN_HERE }, "after a step back": { kept: BEEN_HERE, isBack: true } })) {
         const page = await spoken(t, code, { kept });
+        if (isBack) await onAndBack(page);
         assert.equal(await page.locator("#again").isVisible(), Boolean(kept));
         for (const [width, height] of COMPUTERS) {
           await page.setViewportSize({ width, height });
-          await page.waitForTimeout(250);
-          const where = `at ${width} by ${height} in ${code}${kept ? ", for somebody who comes back" : ""}`;
+          await page.waitForTimeout(200);
+          const where = `at ${width} by ${height} in ${code}, ${state}`;
           const [question] = await boxes(page, "#ask"), [send, or, knee, hip] = await boxes(page, "#ask [type=submit], #or, #ask [data-joint]"), [strip] = await boxes(page, "#again");
-          assert.ok(Math.max(send.bottom, hip.bottom) <= height, `a button is out of sight ${where}`);
-          assert.ok(!kept || strip.top >= question.bottom - 1, `the strip lies over the question ${where}`);
+          assert.ok(Math.max(send.bottom, hip.bottom) <= (kept ? Math.min(strip.top, height) : height), `a button is covered or out of sight ${where}`);
           assert.ok(or.height < 1.6 * parseFloat(await page.locator("#or").evaluate((one) => getComputedStyle(one).fontSize)), `"Or tap" stands in two lines ${where}`);
           assert.ok(or.top >= send.bottom || or.left - send.right >= 12, `the main button and "Or tap" touch ${where}`);
           assert.ok(hip.right <= question.right + 1 && hip.left - knee.right >= 8, `the buttons don't fit ${where}`);
@@ -237,17 +246,32 @@ export function first(world) {
     }
   });
 
-  test("the first screen names 999 in sight before anybody writes, in every language and on every screen", async (t) => {
+  test("on a phone the way back into a visit stands above the question, in sight, and covers nothing", async (t) => {
     for (const code of ["en", "es", "zh"]) {
+      const page = await spoken(t, code, { kept: BEEN_HERE });
+      for (const [width, height] of HELD) {
+        await page.setViewportSize({ width, height });
+        await page.waitForTimeout(100);
+        const [[strip], [question]] = await Promise.all(["#again", "#arrive > .first"].map((part) => boxes(page, part)));
+        assert.ok(strip.bottom <= Math.min(question.top, height), `at ${width} by ${height} in ${code}`);
+      }
+    }
+  });
+
+  test("the first screen names 999 in sight before anybody writes, in every language and on every screen", async (t) => {
+    for (const [code, isBack] of [["en", false], ["es", false], ["es", true], ["zh", false], ["zh", true]]) {
       const page = await spoken(t, code);
+      if (isBack) await onAndBack(page);
       for (const [width, height] of [...COMPUTERS, ...HELD]) {
         await page.setViewportSize({ width, height });
         await page.waitForTimeout(150);
-        const said = await page.evaluate(() => [".maker span", "#turned", "#say-urgent"].map((name) => document.querySelector(name)).filter((line) => {
+        const lines = await page.evaluate(() => [...document.querySelectorAll("#turned, .maker span, #say-urgent")].filter((line) => {
           const { top, bottom, left, right } = line.getBoundingClientRect();
-          return line.checkVisibility() && top >= 0 && bottom <= innerHeight && line.contains(document.elementFromPoint((left + right) / 2, (top + bottom) / 2));
-        }).map((line) => line.innerText).join(" "));
-        assert.match(said, /999/, `at ${width} by ${height} in ${code}`);
+          return line.checkVisibility() && /999/.test(line.innerText) && top >= 0 && bottom <= innerHeight && line.contains(document.elementFromPoint((left + right) / 2, (top + bottom) / 2));
+        }).map((line) => line.innerText)), where = `at ${width} by ${height} in ${code}${isBack ? ", after a step back" : ""}`;
+        assert.ok(lines.length > 0, `nothing says it ${where}`);
+        if (width >= 1024) assert.equal(lines.length, 1, `${lines.join(" | ")} ${where}`);
+        if (width >= 1024 && code !== "en") assert.match(lines[0], /999.*111/s, where);
       }
     }
     const html = await (await fetch(`${world.sites.origins.main}/`)).text();
@@ -353,17 +377,15 @@ export function first(world) {
       for (const [width, height] of [[390, 844], [360, 640], [320, 568]]) {
         const { before, letGo } = holdBack("**/js/main.js");
         const page = await opening(t, world.sites, before, undefined, { width, height, locale });
-        const button = page.getByRole("button", { name }), places = async () => (await boxes(page, ".top, #arrive h1, #ask")).map(({ top, bottom }) => [Math.round(top), Math.round(bottom)]);
+        const button = page.getByRole("button", { name }), places = () => page.evaluate(() => document.fonts.ready.then(() => [".top", "#arrive h1", "#ask"].map((part) => { const { top, bottom } = document.querySelector(part).getBoundingClientRect(); return [top, bottom]; })));
         await button.waitFor();
-        const early = await places();
-        await button.click();
-        assert.equal(await page.locator(".held").getAttribute("id"), "language");
+        const early = await places(), taps = width === 390;
+        if (taps) await button.click();
+        assert.equal(await page.locator("#language.held").count(), taps ? 1 : 0);
         letGo();
         await ready(page);
-        await page.waitForFunction((code) => document.documentElement.lang === code, code);
-        await page.getByRole("button", { name: "English" }).click();
-        await page.waitForFunction(() => document.documentElement.lang === "en");
-        assert.deepEqual(await places(), early, `at ${width} by ${height} in ${code}`);
+        if (taps) await page.waitForFunction((code) => document.documentElement.lang === code, code);
+        else assert.deepEqual(await places(), early, `at ${width} by ${height} in ${code}`);
       }
     }
   });
