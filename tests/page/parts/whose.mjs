@@ -67,7 +67,7 @@ export function whosePart(world) {
       return page.textContent.replace(/\s+/g, " ");
     });
     assert.match(whole, /not a forecast for your mum\./);
-    assert.match(whole, /About six months after a new hip, \d+ of 100 people like your mum could/, "what a screen reader hears");
+    assert.match(await textOf(page, ".voice p"), /^About six months after a new hip, \d+ of 100 people like your mum could/, "what a screen reader hears");
     assert.doesNotMatch(whole, /\b(?:like|as|for|quite) (?:you|me)\b|\b(?:she|he|her|his|him)\b/i);
     await page.locator("#help article").first().waitFor();
     const asks = (await page.locator("#help article p").allInnerTexts()).filter((text) => text.startsWith("Ask: "));

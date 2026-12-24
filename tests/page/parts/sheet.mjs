@@ -66,7 +66,7 @@ export function sheet(world) {
     // Six things somebody can do already: every one of them has more to say about it.
     const page = await openPage(t, world.sites, { kept: visitWith(KNEE, { start: -1, taps: HER }), place: SHEET });
     await whole(page, 6);
-    const warning = page.getByText("This may need a second page. Leave something out to get it back on one.");
+    const warning = page.locator("#sheet").getByText("This may need a second page. Leave something out to get it back on one.");
     for (const format of ["A4", "Letter"]) assert.equal(pagesOf(await page.pdf({ format })), 1, format);
     assert.equal(await warning.count(), 0);
 

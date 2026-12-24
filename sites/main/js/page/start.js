@@ -91,6 +91,12 @@ export async function start({ stage, arrive, base, example = null, hospital = nu
       this.places.go({ scene, view: "listening" });
     },
 
+    /** Whether what the visitor typed is the poster now, or will be as soon as an AI begins. Its title says who reads it. */
+    get isTheirPoster() {
+      const { scene, view } = this.places.now;
+      return scene === "arrive" && view !== "pictures";
+    },
+
     /** The guide has finished. The visitor must not be left on a screen that waits. */
     afterTurn(turn) {
       const { scene, view } = this.places.now;

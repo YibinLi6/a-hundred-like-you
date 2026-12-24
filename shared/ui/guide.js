@@ -175,10 +175,18 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
   /** The page keeps this much room free at its foot. */
   const keepRoom = () => document.documentElement.style.setProperty("--bar", `${element.offsetHeight}px`);
 
+  /** The bar has grown. Whoever goes by keys must go on seeing where they are. */
+  function uncover() {
+    const at = document.activeElement;
+    if (at.tabIndex < 0 || element.contains(at) || !at.matches(":focus-visible")) return;
+    if (at.getBoundingClientRect().bottom > element.getBoundingClientRect().top) at.scrollIntoView({ block: "nearest" });
+  }
+
   // When the width changes, the words fall differently.
   let wide = 0;
   new ResizeObserver(() => requestAnimationFrame(() => {
     keepRoom();
+    uncover();
     if (wide === element.clientWidth) return;
     wide = element.clientWidth;
     label(box, "placeholder", wide < NARROW ? say.boxNarrow : say.box);
@@ -227,6 +235,7 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
   function send(text, options) {
     if (!loading) return sendNow(text, options);
     working(say.loading);
+    tell(say.loading, () => Boolean(held));
     held ??= loading.then(() => sendNow(text, options));
     return held;
   }

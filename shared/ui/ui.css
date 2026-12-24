@@ -422,6 +422,7 @@ svg, canvas, img { display: block; }
 /* Only for ears. */
 .ears { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .skip { position: absolute; inset-inline-start: var(--side); top: -12rem; z-index: 50; }
+.skip + .skip { top: -20rem; }
 .skip:focus { top: 1rem; }
 
 /* === Exceptions ================================================================================== */
@@ -445,7 +446,7 @@ svg, canvas, img { display: block; }
 @media print {
   *, ::before, ::after { --ground: #FFF !important; --quiet: #FFF !important; --ink: #14121F !important; --accent: #14121F !important; --floor: #FFF !important; --floor-ink: #14121F !important; --floor-accent: #14121F !important; --floor-line: #14121F !important; }
   html { font-size: 13px; }
-  .skip, .top button, .btn, .guide, .panel-head .words, body:has(> .panel[open]) > :not(.panel[open]) { display: none !important; }
+  .skip, .voice, .top button, .btn, .guide, .panel-head .words, body:has(> .panel[open]) > :not(.panel[open]) { display: none !important; }
   /* What is chosen has a solid ground on the screen. Here it has a frame. */
   .switch button[aria-pressed="true"], .choices [aria-pressed="true"], .choices [aria-current]:not([aria-current="false"]) { background: none; color: var(--ink); outline: var(--line) solid var(--ink); outline-offset: calc(-1 * var(--line)); }
   .panel[open] { position: static; height: auto; max-height: none; padding: 0; overflow: visible; animation: none; }
