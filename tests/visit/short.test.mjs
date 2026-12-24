@@ -185,3 +185,27 @@ test("what I can't do tells, and what can I do asks", async () => {
 test("everybody else's sleep is not theirs, and whether people can sleep is a question about the night", async () => {
   await holds([["Can people sleep on their back afterwards?", ["night"]], ["Everybody sleeps on the floor at my cousin's in Suva and I would like to sit with them", ["kneel"], 1]]);
 });
+
+test("what somebody gave up, has sold, hasn't done for years or won't give up is what they want", async () => {
+  await holds([
+    ["I gave up the beach hut", [], 1], ["We sold the tandem", [], 1], ["We've had to rehome the dog", [], 1], ["I haven't been to mass since Advent", [], 1], ["I used to keep pigeons", [], 1], ["I used to iron", [], 1],
+    ["I'm not ready to stop coaching", [], 1], ["scared of losing my independence", [], 1], ["I gave up the allotment", ["kneel"]], ["I'm a crossing guard and I refuse to give it up", ["work"]],
+    ["I was glad to give up the committee", [], 0], ["I gave up the fags", [], 0], ["we sold the house last year", [], 0], ["I haven't been to the clinic since May", [], 0], ["I don't want to lose my foot", [], 0],
+    ["I used to be a nurse", [], 0], ["I used to smoke", [], 0],
+  ]);
+});
+
+test("what takes somebody long, or what they only do sitting down, is what they want to do as before", async () => {
+  await holds([
+    ["It takes me twenty minutes to get out of the bath", ["wash"]], ["it takes me an age to climb the bank", [], 1], ["I iron sitting down these days", [], 1], ["My wife peels the potatoes sitting on a stool now", [], 1],
+    ["It takes me ages to read this", [], 0], ["it takes months to get an appointment", [], 0], ["I sit to watch the cricket", [], 0],
+  ]);
+});
+
+test("a bath instead of a shower is a wish, and no question about our proof", async () => {
+  await holds([["have a bath instead of a shower", ["wash"]], ["have a kickabout with my lad", [], 1], ["have another opinion", [], 0], ["have a look at my figures", [], 0]]);
+});
+
+test("where it aches and nothing else is said, it is about pain", async () => {
+  await holds([["it aches all day", ["pain"]], ["I want to come off the morphine", ["pain"]], ["my hip aches when I climb the stairs", ["stairs"]]]);
+});

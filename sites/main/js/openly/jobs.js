@@ -7,7 +7,7 @@ import { RUNS } from "./wishes.js";
 const TRADES = new RegExp(`\\b(?:${`accountant architect baker barber barmaid barman bartender beautician binman brickie bricklayer builder butcher cabbie cabin_crew caretaker carpenter
   carpet_layer cashier chef childminder chippy cleaner coach conductor courier crofter decorator dentist docker dog_groomer dog_walker doorman driver electrician engineer farmer farrier firefighter fireman
   factory_worker farm_worker fisherman fitter flight_attendant floor_layer florist gardener groom guard guide hairdresser handyman housekeeper instructor janitor joiner journalist labourer laborer
-  landscaper lecturer letter_carrier librarian lifeguard lineman logger machinist maid mail_carrier mailman mechanic midwife miner musician nanny nurse odd_job_man painter paramedic pastor photographer picker
+  landscaper lecturer letter_carrier librarian lifeguard lineman lollipop_lady lollipop_man crossing_guard logger machinist maid mail_carrier mailman mechanic midwife miner musician nanny nurse odd_job_man painter paramedic pastor photographer picker
   pilot plasterer plumber policeman policewoman porter postie postman postwoman potter priest printer publican rancher receptionist roofer sailor salesman saleswoman scaffolder
   seamstress shepherd shop_assistant shopkeeper social_worker soldier sparky stonemason surveyor tailor teacher teaching_assistant tiler trader trucker tutor undertaker vet waiter waitress warehouse_worker warehouseman
   welder window_cleaner zookeeper`.trim().replace(/\s+/g, "|").replaceAll("_", " ")})\\b`, "g");
@@ -37,4 +37,4 @@ const isOver = once((sentence) => NOT_NOW.test(sentence)), isForAnother = once((
  * :param sentence: the sentence it stands in, folded: "we had the post office, standing all day" is over
  * :param all: the whole message, folded: "I'm a nurse, and it's for my mother" is not about work
  */
-export const tellsOfAJob = (clause, sentence = clause, all = sentence) => JOB.test(clause.replace(TRADES, TRADE)) && !isOver(sentence) && (!isForAnother(all) || /\b(?:hes|he is|shes|she is)\b/.test(clause) || hasTheirOwn(all));
+export const tellsOfAJob = (clause, sentence = clause, all = sentence) => JOB.test(clause.replace(TRADES, TRADE)) && !isOver(sentence.replace(/\blollipop lady\b/g, TRADE)) && (!isForAnother(all) || /\b(?:hes|he is|shes|she is)\b/.test(clause) || hasTheirOwn(all));

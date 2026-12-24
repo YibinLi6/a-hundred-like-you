@@ -22,7 +22,7 @@ const NO_WISH = new RegExp(`^(?:to )?(?:${LITTLE} )*(?:(?:(?:bend|straighten|mov
 const A_THING = /^(?:my|the|our|a|an|his|her|their|being|going|having|getting) (?!(?:operation|op|surgery|knee|hip|joint|replacement|doctor|surgeon|hospital|appointment|point|date|call|letter|results?|scan|x ?ray|injection|time|old|other|second|chance|same|idea|thought|way|life)\b)\w+/;
 
 // The box asks what they want to be able to do again. Whoever begins with such a word answers that.
-const DOES = `${MORE_DOINGS}|get|gets|go|work|weed|hike|stroll|potter|be|have|play|ride|carry|hold|make|see|sit|take|keep|put|pick|climb|step|reach|bend|cook|bake|mow|shovel|rake|dig|plant|pop|pull|push|run|sing|serve|wear|tie|cut|clean|fish|sail|row|paddle|throw|kick|jump|hop|spin|twirl|chase|follow|feed|shear|milk|paint|fix|build|visit|travel|tour|explore|attend|join|lead|teach|coach|finish|enjoy|feel|lie|turn|roll|cuddle|shoot|bowl|curl|camp|do|walk|stand|crawl|squat|lift|drive|dance|swim|sleep|kneel|trek|wander|wade|queue|look after|care for|catch|meet|perform|preach|drum|march|fly|cycle|garden|decorate|sew|sweep|mop|scrub|hang(?! on)|load|unload|drag|haul|chop|hammer|lay|deliver|lamb|herd|hunt|stalk|skip|race|train|compete|referee|umpire|golf|busk|conduct|nurse|babysit|mind|collect|fetch|move|return|share|surf|ski|skate|stay|transfer|change(?= (?:the|my|our|a) (?:\\w+ )?(?:beds?|bulbs?|lightbulbs?|sheets|duvet|curtains|tyres?|wheels?|nappy|nappies|batter(?:y|ies)|baby)\\b)|help(?! me\\b)`;
+const DOES = `${MORE_DOINGS}|get|gets|go|work|weed|hike|stroll|potter|be|have|play|ride|carry|hold|make|see|sit|take|keep|put|pick|climb|step|reach|bend|cook|bake|mow|shovel|rake|dig|plant|pop|pull|push|run|sing|serve|wear|tie|cut|clean|fish|sail|row|paddle|throw|kick|jump|hop|spin|twirl|chase|follow|feed|shear|milk|paint|fix|build|visit|travel|tour|explore|attend|join|lead|teach|coach|finish|enjoy|feel|lie|turn|roll|cuddle|shoot|bowl|curl|camp|do|walk|stand|crawl|squat|lift|drive|dance|swim|sleep|kneel|trek|wander|wade|queue|look after|care for|catch|meet|perform|preach|drum|march|fly|cycle|garden|decorate|sew|sweep|mop|scrub|hang(?! on)|load|unload|drag|haul|chop|hammer|lay|deliver|lamb|herd|hunt|stalk|skip|race|train|compete|referee|umpire|golf|busk|conduct|nurse|babysit|mind|collect|fetch|move|return|share|surf|ski|skate|stay|transfer|iron(?! (?:tablets?|pills?|levels?|defic\\w*|infusion|supplements?)\\b)|change(?= (?:the|my|our|a) (?:\\w+ )?(?:beds?|bulbs?|lightbulbs?|sheets|duvet|curtains|tyres?|wheels?|nappy|nappies|batter(?:y|ies)|baby)\\b)|help(?! me\\b)`;
 // "Getting out of the sea", "playing with the grandkids".
 const DOING = "getting|going|being|playing|riding|carrying|holding|making|sitting|taking|keeping|putting|picking|climbing|stepping|reaching|bending|cooking|baking|digging|planting|pushing|pulling|running|singing|serving|wearing|tying|fishing|sailing|rowing|throwing|kicking|jumping|hopping|spinning|chasing|following|feeding|painting|fixing|building|visiting|travelling|traveling|joining|leading|teaching|coaching|rolling|cuddling|shooting|bowling|camping|doing|crawling|squatting|queuing|queueing|marching|chopping|having|hanging out|messing about|kneeling|walking|standing|dancing|swimming|sleeping|driving|flying|cycling";
 const BARE = new RegExp(`^(?:(?:to|not|just|oh|and|then|please|also|maybe|simply) )*(?:${DOES}|${DOING})\\b(?! (?:i|you|we|they|he|she|comes|came|is|was|has|says|said|people|patients|it (?:hurt|work|take|get|help)|the (?:operation|op|surgery|pain|knee|hip|figures|numbers)|honest|me|us|knows|well soon|real|lost|(?:back|on|away|ahead|again)$|this (?:for|on)|up on(?! (?:the|a|my|our) )|here|on with it|this over|any\\w*|to know|to see (?:a|the|my) (?:doctor|gp|surgeon|specialist))\\b)(?= \\w| *$)`);
@@ -65,6 +65,9 @@ const NEAREST = [
 const ELSE = ["walk", "stand"];
 
 // "Get the husband back milking", "I want him back in the pit", "one more time", "I don't want to be a burden".
+const NOT_LATELY = "(?:since|for (?:\\w+ ){0,3}(?:years?|months?|weeks?|ages|time)|in (?:\\w+ ){0,3}(?:years?|months?|ages)|this (?:year|summer|winter|spring|season))\\b";
+// "I haven't been to church since Easter." The hospital doesn't count, nor whom they haven't heard from.
+const NOT_SINCE = new RegExp(`\\b(?:havent|have not|hasnt|has not|not) (?:(?:even|really|actually|properly|once) )?(?:been (?:back )?(?:to|on|in|up|down|round|out on|out in) (?!(?:(?:the|a|an|my|any|see|much|so|this|that|on) )*(?:it|them|there|here|that|since|hospital|doctors?|gp|surgeon|surgery|consultant|specialist|physio\\w*|dentist|clinic|work|bed|pain|agony|touch|contact|control|theatre list|list|tablets?|painkillers?|medication|steroids|holiday pay)\\b)|seen (?:the|my) (?!(?:\\w+ )?(?:doctor|surgeon|gp|consultant|specialist|physio\\w*|nurse|letter|results?|scan|x ?ray|point|man|bill)\\b)|(?:danced|walked|played|sung|sang|swum|swam|cycled|ridden|driven|knelt|gardened|climbed|travelled|flown|fished|sailed|skied|bowled|golfed|hiked|camped|cooked|baked|worn|picked|carried|done) )(?:\\w+ ){0,8}?${NOT_LATELY}`);
 const MORE_WAYS = /^(?:to )?(?:just )?(?:live|living) (?:independently|in my own (?:home|house|flat|place))\b|\bget (?:(?!(?:call|reply|answer|letter|results?|money)\b)\w+ ){1,3}?back \w{3,}ing\b|\b(?:want|wants|like|love) (?:\w+ ){1,3}back\b(?! (?:pain|surgery|operation|problems?)\b)(?<! life back)|\b(?:one (?:more|last) time|once more)\b|\b(?:have not|havent|has not|hasnt) (?:gone|been) (?:home|there|out|away|abroad)\b(?! (?:to|in|into) (?:the )?(?:hospital|theatre|doctor))|\bnot (?:\w+ ){0,3}be (?:a |such a )?burd[eo]n\b/;
 // An appointment, a letter, a price: business with the hospital or with this page. And what others want from them.
 const BUSINESS = /\b(?:appointments?|appt|referral|waiting list|website|web site|leaflets?|refund|insurance|second opinion|phone (?:me|call|number)|nobody|no one)\b|\b(?:wants?|wanted) (?:\w+ ){0,5}?(?:off|from) (?:me|us)\b/;
@@ -73,7 +76,7 @@ const LOOKS_BACK = /\bwish(?:es|ed)? (?:that )?(?:i|he|she|they|we|you)(?:d| had
 // "I'm scared the anaesthetic will muddle her": what the operation may do to them. That it might stop them dancing is a wish.
 const FEARS = /\ban(?:a|)esthetic\w*\b|\b(?:scared|afraid|frightened|worried|terrified|nervous) (?:that )?(?:the (?:operation|op|surgery|hospital|drugs|tablets|medicine)|this|they) (?:will|would|might|could|may) (?!stop)/;
 // "No, the dancing. Hated the dancing", "I keep going over it at night", "What she wants I will ask her", "The taxi can't get in that far".
-const NOT_WANTED = /\b(?:taxi|bus|train|cab|ambulance|car|van|lift) (?:cant|cannot|wont|doesnt)\b|\bhated (?:the|doing|every|that)\b|^(?:no|not) the \w+|\bpretend\w* \b|\b(?:never|not|wont) (?:\w+ )?be (?:\w+ )?\d\d again\b|\bgoing over (?:it|this|that|things)\b|\bwhat (?:i|he|she|they) (?:wants?|would like) to do(?: again)?(?: (?:i|he|she|we) (?:will|dont|cant|havent)\b|$)/;
+const NOT_WANTED = /\b(?:taxi|bus|train|cab|ambulance|car|van|lift) (?:cant|cannot|wont|doesnt)\b|\b(?:tablets?|painkillers?|pills?|injections?|jabs?|physio|exercises?) (?:have |has )?(?:stopped|no longer)\b|\bhated (?:the|doing|every|that)\b|^(?:no|not) the \w+|\bpretend\w* \b|\b(?:never|not|wont) (?:\w+ )?be (?:\w+ )?\d\d again\b|\bgoing over (?:it|this|that|things)\b|\bwhat (?:i|he|she|they) (?:wants?|would like) to do(?: again)?(?: (?:i|he|she|we) (?:will|dont|cant|havent)\b|$)/;
 
 // Many answer with a thing or a doing, and no more: "bouldering", "my bees", "back behind the bar". That counts where a
 // short message says nothing else. What hurts, what they wait for and what is wrong with this page are no answers.
@@ -86,7 +89,14 @@ const A_DOING = new RegExp(`^(?:\\w+ ){0,2}?(?!(?:${NO_DOING})\\b)\\w{3,}ing\\b`
 const MISSES_SOMEBODY = /\bmiss(?:es|ing)? (?:(?:my|his|her|our|their) )?(?:\w+ )?(?:him|her|them|you|husband|wife|partner|mum|mam|mom|mummy|mother|dad|daddy|father|parents|sister|brother|twin|son|daughter|nan|gran|grandad)(?: (?:so|very|much|dearly|terribly|badly|still|too|a lot|every day|every night|now|and|in \w+|who (?:\w+ )*\w+))*$/;
 // "62F, left hip. Rides horses."
 const A_HABIT = /^(?:(?:still|also|now) )?(?:rides|swims|dances|sings|cycles|climbs|gardens|bowls|golfs|hikes|skis|fishes|sails|rows|knits|paints|bakes|coaches|teaches|(?:loves|enjoys|misses|plays) (?!(?:up|it|the idea|to|him|them|me|us|you|nothing|life|people|company|her$)\b)\w+)\b/;
-const isAThing = (clause) => (A_HABIT.test(clause) && !MISSES_SOMEBODY.test(clause)) || (((A_DOING.test(clause) && !NO_WISH.test(inShort(clause))) || A_THING_ALONE.test(clause)) && !NO_ANSWER.test(clause));
+// "We've sold the caravan", "my husband's grave is up a hill". In a short message that says what is lost, or where the way is hard.
+const GAVE_AWAY = /\b(?:ive|weve|hes|shes|i|we|he|she|dad|mum) (?:(?:have|has|had|even|already|just|finally) )*(?:to )?(?:(?:sold|sell|gave away|give away|given away|got rid of|get rid of|parted with|rehomed?) (?:my|our|the|his|her) (?!(?:\w+ )?(?:house|home|flat|bungalow|business|shop|company|car|shares|stairlift|bath|carpets?|rugs?|stick|sticks|crutches|frame|wheelchair|pain|notes|soul|kidney|details|name|number|email)\b)\w+|(?:gave|give|given) (?:my|our|the|his|her) (?:\w+ ){1,3}away\b)/;
+const UP_THERE = /\b(?:is|are) (?:right |just |only )?(?:up|down|at the top of|on top of|at the bottom of|over) (?:a|the|some|two|three|four|\d+) (?:\w+ )?(?:hill|slope|steps|stairs|lane|track|cliff|mountain|field|bridge|stile)\b/;
+// "I gave up the beach hut." Not the drink, and not the will to live.
+const GAVE_UP = /(?<!\b(?:glad|happy|relieved|pleased|ready|easy) to )\bg(?:ive|ave|iven|iving) up (?:my|the|our|his|her) (?!(?:\w+ )?(?:will|fight|struggle|ghost|hope|search|drink|booze|beer|wine|fags|cigarettes|cigars|smokes|smoking|tablets?|pills?|painkillers?|sugar|seat|place|slot|bed|appointment|details|house|home|flat|car|knees?|hips?|legs?|operation|op|surgery)\b)\w+/;
+/** Whether a clause of a short message tells what is gone for good, and would like back. */
+export const isGone = (clause) => GAVE_AWAY.test(clause);
+const isAThing = (clause) => isGone(clause) || UP_THERE.test(clause) || (A_HABIT.test(clause) && !MISSES_SOMEBODY.test(clause)) || (((A_DOING.test(clause) && !NO_WISH.test(inShort(clause))) || A_THING_ALONE.test(clause)) && !NO_ANSWER.test(clause));
 
 // "Getting over the stile is hard", "it's putting the bins out that's the problem".
 const CALLED_HARD = "(?:hard|harder|hardest|difficult|tricky|awkward|impossible|painful|agony|murder|torture|hell|problem|worst|struggle|nightmare|trial|challenge|out of the question|beyond me)";
@@ -141,14 +151,39 @@ export function doneForThem(clause) {
   return !/\bme\b/.test(bare) && (FOR_ME.test(doing) || (must && MINE.test(rest)) || (NOWADAYS.test(doing) && OURS.test(rest))) ? bare : null;
 }
 
+// "I don't want to give up my allotment", "I'm not ready to stop driving", "I'm scared I'll lose my independence".
+const WONT = [
+  "(?:dont|do not|doesnt|does not|didnt|never) (?:really |ever )?(?:want|wants|wanted|wish|like|plan|intend|mean) to",
+  "not (?:quite |yet |really )?(?:ready|prepared|willing|going|about|planning) (?:yet )?to",
+  "(?:wont|will not|refuse to|refuses to|hate to|hates to|cant bear to|afraid to)",
+  "(?:afraid|scared|frightened|terrified|worried|fear|dread)(?: (?:of|about|that))?(?: (?:ill|i will|i might|i may|hell|he will|shell|she will))?",
+].join("|");
+const KEEPS = new RegExp(`\\b(?:${WONT}) (?:(?:have|having|be made|being made) to )?(?:give up|giving up|stop|stopping|lose|losing|quit|part with|parting with|let go of|miss out on) (?!(?:on|at|in|with|there|here|home|by|over|off|for|to|hope|touch|weight|time|money|blood|sleep|smoking|drinking|eating|breathing|taking|trying|hurting|bleeding|it|that|this|them|me|him|her|you|now|yet|any|the use|until|till|because|if|when|(?:my|his|her) (?:\\w+ )?(?:${FAMILY}|tablets?|pills?|painkillers?|temper|mind|memory|leg|legs|foot|feet|toes?|knee|hip|hair|teeth|sight|hearing|balance|place|life|nerve|patience|faith|money|house))\\b)(.+)$`);
+/** What a clause says that somebody won't lose, as a wish: "keep my allotment". Null when it says no such thing. */
+export const keptIn = (clause) => { const [, kept] = KEEPS.exec(clause) ?? []; return kept ? `keep ${kept}` : null; };
+
+// "Mummy cooks sitting on a chair now." What somebody does sitting down they did standing up.
+const SITS_FOR_IT = new RegExp(`^(?:(?:and|but|so|now) )*(?:i|we|${HELPER}) (?:(?:now|always|usually|mostly|even|only|have to|has to) )*(cook|iron|peel|chop|wash up|wash|shower|shave|dress|preach|teach|sing|work|paint|bake|serve|conduct|fish)(?:s|es)? (?:(?!sit)\\w+ ){0,4}?(?:sitting|sat|seated)(?: down)?(?: on (?:a|the|my) (?:\\w+ )?(?:chair|stool|box|bench))?(?: (?:now|these days|nowadays))?$`);
+const SITS_TO = new RegExp(`^(?:(?:and|but|so|now) )*(?:i|we|${HELPER}) (?:(?:now|always|usually|mostly|even|only|have to|has to) )*sits? (?:down )?(?:on (?:a|the|my) (?:\\w+ )?(?:chair|stool) )?to (cook|iron|peel|chop|wash|shower|shave|preach|teach|sing|work|paint|bake|serve|conduct|fish)\\b(?: (?!\\w+ing)\\w+){0,4}?(?: (?:now|these days|nowadays))?$`);
+/** What a clause says that somebody can only do sitting down, as they would do it: "stand to cook". Null when it says no such thing. */
+export const satFor = (clause) => { const [, doing] = SITS_FOR_IT.exec(clause) ?? SITS_TO.exec(clause) ?? []; return doing ? `stand to ${doing}` : null; };
+
+// "It takes me ten minutes to get out of bed."
+const TAKES_ME = new RegExp(`^(?:(?:and|but|so|now) )*(?:it )?(?:now )?takes (?:me|us|him|her|mum|dad) (?:\\w+ ){1,6}?to (?=(?:${DOES})\\b)(.+)$`);
+/** What a clause says that somebody needs long for: "get out of bed". Null when it says no such thing. */
+export const takesLong = (clause) => { const [, doing] = TAKES_ME.exec(clause) ?? []; return doing && !NO_WISH.test(doing) ? doing : null; };
+
+// "I used to keep bees", and not a word more, tells what they miss. What somebody was, or where they worked, doesn't.
+const USED_TO = new RegExp(`^(?:i|we) (?:(?:really|also|always) )?used to (?:(?:really|always|love|like|enjoy) (?:to )?)?(?!(?:be|have|work|feel|get (?!out|on|up|down|about))\\b)(?=(?:${DOES})\\b)`);
 /** What a message says that is nothing but such an answer, or null: "play golf with my friends". */
-export const answerIn = (message) => (isShort(message) && THEY_DO.test(message) ? message.replace(THEY_DO, "") : null);
+export const answerIn = (message) => { const does = [THEY_DO, USED_TO].find((find) => find.test(message)); return does && isShort(message) ? message.replace(does, "") : null; };
 
 // "Do a cartwheel" and "do the housework" name a doing, and "do the stitches hurt" asks.
 const SEVERAL = "(?:\\w+[^s\\W]s|people|children|feet|teeth|men|women)", AFTER_IT = "(?:again|up|in|on|at|for|with|without|by|before|after|from|to|and|or|every|each|myself|alone|properly|like|round|around|now|this|next|only|mainly|mostly|really|please|first|too|as|instead)";
 const DO_A = new RegExp(`^(?:to )?(?:just )?do (?:an?|(?:the|my|our|some|all)(?!(?: \\w+)*? ${SEVERAL}(?! ${AFTER_IT}\\b) \\w)) (?!(?:operation|op|surgery|knees?|hips?|other|right|wrong|same|exercises?|physio\\w*|research|maths?|tests?|trial|study|job|things?|one)\\b)\\w+`);
-/** Whether a folded sentence that begins like a question names a doing: "do the housework". */
-export const isADoing = (sentence) => DO_A.test(sentence);
+const HAVE_A = /^(?:to )?(?:just )?have (?:an?|another|one) (?:\w+ ){0,2}?(?:bath|shower|soak|dance|boogie|bop|part(?:y|ies)|swim|dip|paddle|walk|wander|stroll|ride|kickabout|kick about|barbecue|bbq|picnic|day out|night out|holiday)\b/;
+/** Whether a folded sentence that begins like a question names a doing: "do the housework", "have a bath instead of a shower". */
+export const isADoing = (sentence) => DO_A.test(sentence) || HAVE_A.test(sentence);
 
 /** Whether a folded clause is a bare answer to what the box asks: "climb a gate". In a long story only the known doings count. */
 export const isAnAnswer = (clause, inAStory = false) => BARE.test(clause) || (!inAStory && (TO_THE_LEGS.test(clause) || (isShort(clause) && OTHER_DOING.test(clause) && !NO_ANSWER.test(clause))));
@@ -162,9 +197,9 @@ export const isAnAnswer = (clause, inAStory = false) => BARE.test(clause) || (!i
 export function nearestToAWish(clause, joint, { isAnswer = false } = {}) {
   if ([BUSINESS, LOOKS_BACK, FEARS, NOT_WANTED].some((find) => find.test(clause))) return null;
   if (MISSES_SOMEBODY.test(clause)) return null;
-  const wanted = MORE_WAYS.test(clause) || (NOT_ANY_MORE.test(clause) && (isAnswer || !NOT_NOW.test(clause))) || rest(WANTS, clause).some(({ found, after }) => (!NOTHING.test(after) && !NO_WISH.test(after)) || (/\b(?:miss|misses|missing|back|love|like|want|wants) /.test(found) && A_THING.test(after)));
-  const missed = !wanted && rest(CANNOT, clause).some(({ after }) => !NOTHING.test(after) && !NO_WISH.test(after));
-  if (!wanted && !missed && !(isAnswer && isAnAnswer(clause) && (DO_A.test(clause) || !NO_WISH.test(inShort(clause))))) return null;
+  const wanted = MORE_WAYS.test(clause) || NOT_SINCE.test(clause) || (NOT_ANY_MORE.test(clause) && (isAnswer || !NOT_NOW.test(clause))) || rest(WANTS, clause).some(({ found, after }) => (!NOTHING.test(after) && !NO_WISH.test(after)) || (/\b(?:miss|misses|missing|back|love|like|want|wants) /.test(found) && A_THING.test(after)));
+  const missed = !wanted && (GAVE_UP.test(clause) || rest(CANNOT, clause).some(({ after }) => !NOTHING.test(after) && !NO_WISH.test(after)));
+  if (!wanted && !missed && !(isAnswer && isAnAnswer(clause) && (isADoing(clause) || !NO_WISH.test(inShort(clause))))) return null;
   return nearestTo(clause, joint);
 }
 
