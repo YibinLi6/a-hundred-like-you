@@ -1,6 +1,7 @@
 // Looks for statistics in our public texts that nobody can account for. Every number people read
 // must be a fact in shared/catalogue/facts.json, or stand in tools/other-numbers.json with the
-// place it comes from. An entry there can be meant for some texts only, which it names under "in".
+// place it comes from. An entry there can be meant for some texts only, or for all in a folder such as
+// "docs/", which it names under "in".
 // The numbers on the cards in a cards.json come from research. They must stand in the SOURCES.md
 // next to it, in the part about the same card.
 //
@@ -97,7 +98,8 @@ export function accountedFor(facts, others, file) {
     for (const [number] of text.replace(/ of 100$/, "").matchAll(new RegExp(NUMBER, "g"))) known[share ? "shares" : "counts"].add(number.replaceAll(",", ""));
   };
   for (const { text } of Object.values(facts)) add(text);
-  for (const { number, in: texts } of others) if (!texts || texts.includes(file)) add(number);
+  const isIn = (text) => text === file || (text.endsWith("/") && file.startsWith(text));
+  for (const { number, in: texts } of others) if (!texts || texts.some(isIn)) add(number);
   return ({ number, share }) => known[share ? "shares" : "counts"].has(number);
 }
 
