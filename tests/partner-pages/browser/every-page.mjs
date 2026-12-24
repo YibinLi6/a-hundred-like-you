@@ -47,6 +47,7 @@ for (const name of Object.keys(PAGES)) {
     test("on paper: dark words on white, and nothing to press", () => visit(name, PAPER, async (page) => {
       await page.emulateMedia({ media: "print" });
       await page.addStyleTag({ content: "*, ::before, ::after { background: none !important; }" }); // browsers don't print it
+      assert.ok(await page.evaluate(() => document.body.innerText.length) > 1000, "hardly a word is printed");
       await foldedAndNot(page, name, async () => {
         assert.deepEqual(await page.evaluate(hardToRead, 14), []);
         assert.deepEqual(await page.evaluate(brokenWords), []);
