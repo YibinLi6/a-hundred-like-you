@@ -7,6 +7,7 @@ import { joined } from "../agents/caption.js";
 import { fold } from "../agents/quotes.js";
 import { topicsIn } from "../agents/topics.js";
 import { readReference, referencesIn } from "../guard/references.js";
+import { OTHER_PEOPLE } from "./action-list.js";
 import { halvesOf } from "./besides.js";
 import { countWhatIsAsked, figureAsked, sayWhatIsAsked } from "./figure-asked.js";
 import { fridgeAnswer } from "./fridge-asks.js";
@@ -42,7 +43,8 @@ function halves(visit) {
 export const wishIn = (visit) => halves(visit).wish;
 /** The question that came next to a goal in the last message, or nothing. */
 export const questionBesides = (visit) => halves(visit).question;
-const questionIn = (visit) => questionBesides(visit) || latestWords(visit);
+/** What the last message asks: that question, or else all of it. */
+export const questionIn = (visit) => questionBesides(visit) || latestWords(visit);
 
 /**
  * Whether key words alone find a goal in the visitor's last message, or a wish nobody was asked
@@ -161,6 +163,7 @@ export function toolsFor(visit, tools, { used, named }) {
     return tools.filter((tool) => wanted.includes(tool) || (tool === "website_show_answer" && used.has(tool)));
   }
   if (startsWithGoals(visit)) return only("goal_finder");
+  if (toCompare(visit, named)) return only("website_compare");
   if (isCourtesy(words)) return [];
   if (cardMeant(visit, named)) return only("website_look");
   // What they ask for is plain, so no model has to choose.
@@ -169,6 +172,7 @@ export function toolsFor(visit, tools, { used, named }) {
     goal_finder: () => mayHoldAGoal(visit, words),
     website_look: () => visit.cards.length > 0 || fitsNothing(visit, words),
     website_show_answer: () => visit.goals.some((goal) => goal.question && goal.state !== "dropped"),
+    website_compare: () => visit.counted().length > 0,
     my_hospital_desk: () => !wanted.length && visit.goals.length > 0,
     sheet_writer: () => visit.material().length > 0 && MAY_MEAN_THE_SHEET.test(fold(words).text),
   };
@@ -179,6 +183,8 @@ export function toolsFor(visit, tools, { used, named }) {
 export function toolNeeded(visit, { used, named, said }) {
   const words = questionIn(visit);
   if (!used.size && startsWithGoals(visit)) return { tool: "goal_finder", input: { request: "Find the goals." } };
+  const other = used.size ? null : toCompare(visit, named);
+  if (other) return { tool: "website_compare", input: { by: Object.keys(OTHER_PEOPLE).find((by) => OTHER_PEOPLE[by] === other.by), question: other.question.id } };
   const card = used.size ? null : cardMeant(visit, named);
   if (card) return { tool: "website_look", input: { card: card.ref } };
   const wanted = toolsWanted(visit).find((tool) => !used.has(tool));
@@ -203,7 +209,25 @@ function figureMeant(visit, words, named) {
 }
 
 /** Counts what the last message asks the figure for, so that knownAnswer() can say it. */
-export const prepareFigure = (visit) => countWhatIsAsked(visit, questionIn(visit));
+export async function prepareFigure(visit) {
+  const words = questionIn(visit), asked = figureAsked(visit, words);
+  if (visit.counted().length || asked) await visit.compared().catch(() => {}); // "How many men can?" Without it, nobody hears about men alone
+  await countWhatIsAsked(visit, words);
+}
+
+/**
+ * Whom the last message wants a figure counted again for (compare/asks.js), with the `question` that is meant. Null when it
+ * asks for something else, brings goals first, or no figure is on the page.
+ */
+export function comparisonAsked(visit, named) {
+  const words = questionIn(visit), asked = visit.comparison?.asked(words);
+  if (!asked || startsWithGoals(visit) || ["asksADoctor", "asksAboutDying", "asksWhetherToOperate"].some((kind) => visit.finder[kind](words))) return null;
+  const { ids = [] } = figureAsked(visit, asked.about) ?? {};
+  const question = figureMeant(visit, asked.about, named) ?? (ids.length === 1 && !asked.hope ? visit.questions.get(ids[0]) : null);
+  return question ? { ...asked, question } : null;
+}
+/** The same, but only what the tool for it counts. Lost hope is none of that. */
+const toCompare = (visit, named) => { const asked = comparisonAsked(visit, named); return asked?.by ? asked : null; };
 
 // What nobody counted, one of our desks may still know something about: "How many still have a numb knee?"
 function sayFigure(visit, words) {
@@ -229,6 +253,8 @@ export function knownAnswer(visit, { named, askedAt, whichAi }) {
   const say = { ...sentencesIn(finder.language), whichAi };
   const fridge = fridgeAnswer(words);
   if (fridge && !(visit.goals.length ? wishesMore(visit, words) : findsGoals(visit))) return fridge;
+  const other = comparisonAsked(visit, named);
+  if (other) return other.hope ? visit.comparison.hopeFor(other.question) : null; // its tool says the rest
   const figure = figureSaid(visit);
   if (figure) return figure;
   if (startsWithGoals(visit)) return null;

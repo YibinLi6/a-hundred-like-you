@@ -96,6 +96,7 @@ export class Visit extends Emitter {
     this.sheet = null;
     this.scene = "arrive";
     this.question = null; // the question on stage
+    this.comparison = null; // the same figures for other people, once somebody has asked for them: see compared()
   }
 
   #changed(what) {
@@ -516,6 +517,14 @@ export class Visit extends Emitter {
     return Object.fromEntries(names.map((what, i) => [what, { people: change[what], of100: hundred[i] }]));
   }
 
+  /** Loads what counts a figure again for other people (compare/), and what it says in the visitor's language. */
+  async compared() {
+    const { Comparison } = await import("./compare/comparison.js");
+    this.comparison ??= new Comparison(this);
+    await this.comparison.learn(this.finder.language);
+    return this.comparison;
+  }
+
   /** The numbers behind the references, for the guard. For the page only. */
   numbers() {
     const { language } = this.finder;
@@ -537,6 +546,7 @@ export class Visit extends Emitter {
       numbers[`people:${id}`] = howMany(mine, language);
       for (const [what, { of100 }] of Object.entries(this.beyond(id))) put(`${what}:${id}`, { share: of100 / 100 });
     }
+    for (const [ref, step] of this.comparison?.figures(this.#everyones) ?? []) put(ref, step);
     return numbers;
   }
 

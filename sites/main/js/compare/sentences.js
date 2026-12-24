@@ -1,0 +1,96 @@
+// What is said when a figure has been counted again for other people: whole sentences with a reference where a figure
+// stands, in the visitor's language when it is one of those in languages/.
+//
+// Like all that an AI may read later (../sentences.js), they are the same for every visitor. Where the visitor's own
+// answers make a difference, there is a second one for the page alone.
+
+import { joined } from "../../agents/caption.js";
+import { LanguageFiles } from "../../agents/language-files.js";
+import { sentencesIn } from "../sentences.js";
+import { AGE, GROUPS, endsOf } from "./groups.js";
+import english from "./languages/en.js";
+
+const learnt = new LanguageFiles(english, (code) => import(`./languages/${code}.js`), (code) => `What is said about other people in "${code}" did not load, so an AI has to translate it.`);
+
+/** Loads the sentences for a language, if there are any: "es" or null, from Words.language. */
+export const learn = (code) => learnt.learn([code]);
+
+const NOW = "now";
+
+/** The sentences on one question, for somebody who writes in a language: "es", or null while it is not known. */
+export function sentencesOn(question, code) {
+  // A question that is new in the catalogue has no words in the other languages yet.
+  const isHere = sentencesIn(code).could(question) && learnt.get(code);
+  const own = isHere || english, main = sentencesIn(isHere ? code : "en"), { id } = question;
+  const all = `[everyone:${id}]`;
+  const ref = ({ fact, value }, kind = "everyone") => `[${kind}:${id}:${GROUPS[fact][value]}]`;
+  const who = ({ fact, value, step }) => own.who(question, fact, value, { isTheirs: Boolean(step) });
+  // "could kneel down and get up again ...". Of people of whom was just said that they could not: "could afterwards ..."
+  const could = (group) => (group.fact === NOW && own.afterwards?.(question)) || main.could(question);
+  const of = (group) => own.of(who(group), ref(group), could(group));
+  const listed = (topics) => [topics.slice(0, -1).join(", "), topics.at(-1)].filter(Boolean).join(` ${main.and} `);
+  const topicOf = (fact) => (fact === AGE ? own.age : main.topics[fact]);
+  // "30 more could, but with more difficulty." The first half of what became of the others. After a worry there is none.
+  const more = () => {
+    const [close, ...rest] = main.others(question);
+    return rest.length ? `${close.charAt(0).toLocaleUpperCase(code ?? "en")}${close.slice(1)}${main.between[2]}`.replace("{n}", `[partly:${id}]`) : "";
+  };
+
+  return {
+    more,
+
+    /**
+     * Why the figure of people like the visitor is another one than everyone's.
+     *
+     * :param found: what Groups.explain returned, for the page alone
+     */
+    why: (found = null) => {
+      if (!question.traits.length) return own.oneForAll(all);
+      if (!found) return own.counted(all);
+      const { kind, first, second } = found, atEveryone = own.everyone(all);
+      const said = {
+        largest: () => [of(first), atEveryone, own.largest],
+        alone: () => [of(first), atEveryone, own.alone],
+        both: () => [own.both(who(first), ref(first), could(first), who(second), ref(second)), atEveryone, own.equal],
+        against: () => [of(first), atEveryone, own.butOf(who(second), ref(second))],
+        mixed: () => [own.asEveryone, second ? own.butOfBoth(who(first), ref(first), who(second), ref(second)) : own.butOf(who(first), ref(first))],
+        same: () => [own.asEveryone, own.littleDifference],
+        few: () => [main.tooFew, first && of(first)],
+        untold: () => [own.untold],
+      }[kind]();
+      return joined(said.filter(Boolean));
+    },
+
+    /**
+     * How it went for the groups of one fact: women and men, or those who could not kneel before and those who could.
+     *
+     * :param value: the group they named, which then comes first
+     * :param isHardly: whether the figure of that age is much the same as everyone's
+     * :param ending: the last word, one of the names in languages/
+     * :param canCompare: whether there is a figure for those like the visitor otherwise, for the page alone
+     */
+    by: (fact, { value = null, isHardly = false, ending = null, before = null, canCompare = true } = {}) => {
+      const last = ending && own[ending], start = before && own[before];
+      const named = value && { fact, value };
+      if (fact === AGE) {
+        const said = named ? [of(named), own.everyone(all), isHardly && own.hardly] : [own.ages(main.could(question), ...Object.keys(GROUPS[AGE]).map((age) => ref({ fact, value: age })))];
+        return joined([...said, last].filter(Boolean));
+      }
+      const [one, other] = endsOf(fact, value).map((end) => ({ fact, value: end }));
+      if (fact === NOW) return joined([start, of(one), named ? own.everyone(all) : own.was(who(other), ref(other)), last].filter(Boolean));
+      const isAlone = ending === "noPromise" || start || question.traits.length < 2 || !canCompare;
+      return joined([
+        start,
+        own.both(who(one), ref(one), could(one), who(other), ref(other)),
+        !isAlone && own.otherwise(who(one), ref(one, "count"), who(other), ref(other, "count")),
+        last,
+      ].filter(Boolean));
+    },
+
+    /** That a question can't be counted by a fact, and what it can be counted by. */
+    notBy: (fact) => (question.traits.length ? own.notBy(topicOf(fact), listed(question.traits.map(topicOf))) : own.oneForAll(all)),
+
+    /** For somebody who has lost hope: how many could, how many more with some trouble, and that it is no forecast. */
+    hope: (group = "like_me") => joined([main.figureOf(question, group), more(), main.notAForecast]),
+  };
+}

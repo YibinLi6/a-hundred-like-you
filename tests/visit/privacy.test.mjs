@@ -6,19 +6,22 @@ import { test } from "node:test";
 import { catalogue, dice, load, openVisit, tapAll } from "./helpers/world.mjs";
 
 const { PERIOD } = await load("shared/count/say.js");
+const { OTHER_PEOPLE } = await load("sites/main/js/action-list.js");
 const { visitActions } = await load("sites/main/js/actions.js");
 const { pageState } = await load("sites/main/js/agents.js");
 const { knownAnswer, toolsFor } = await load("sites/main/js/route.js");
 const { requestForHospital } = await load("sites/main/js/hospital-desk.js");
 
 const VISITS = 40;
-const ASKS = ["What does that mean for me?", "Is that a lot?", "How did it go for people there?", "What helps people kneel?", "Who sees what I tap?", "Write my questions, please."];
-const TOOLS = ["goal_finder", "sheet_writer", "website_look", "website_show_answer", "evidence", "recovery", "my_hospital_desk"];
+const ASKS = ["What does that mean for me?", "Is that a lot?", "How did it go for people there?", "What helps people kneel?", "Who sees what I tap?", "Write my questions, please.", "Is there no hope for me then?"];
+const COMPARISONS = ["Why is mine so much lower than everyone's?", "Only 12? Why so few?", "Is it because I'm a woman?", "Is it different for men?", "Would it be better if I lost the stick?", "I'm 82, does that matter?", "What was it at my age?", "What if I had come earlier?"];
+const TOOLS = ["goal_finder", "sheet_writer", "website_look", "website_show_answer", "website_compare", "evidence", "recovery", "my_hospital_desk"];
 
 // Everything an agent can get to see in one visit, for one way to answer the questions.
 async function seenByAgents(words, questions, seed, most) {
   const { visit } = await openVisit({ words: [words], most });
   visit.matchWords();
+  await visit.compared();
   for (const id of questions) visit.add(id);
   const next = dice(seed);
   tapAll(visit, next);
@@ -38,6 +41,11 @@ async function seenByAgents(words, questions, seed, most) {
     seen.push(await actions.show_answer.execute({ question: id, group: "everyone" }));
     await visit.answer(id, { group: "like_me" });
     await visit.showHospital(`${visit.hospital.code}:${id}`);
+    for (const by of Object.keys(OTHER_PEOPLE)) seen.push(await actions.compare.execute({ by, question: id }), pageState(visit));
+    for (const ask of id === questions[0] ? COMPARISONS : []) {
+      visit.say(ask);
+      seen.push(toolsFor(visit, TOOLS, { used: new Set(), named: [`count:${id}`] }), await actions.compare.execute({ by: "age", question: id }));
+    }
     for (const ask of ASKS) {
       visit.say(ask);
       seen.push(knownAnswer(visit, { named: [`count:${id}`], askedAt: new Set() }), toolsFor(visit, TOOLS, { used: new Set(), named: [] }), requestForHospital(visit, ask));
@@ -64,8 +72,9 @@ for (const [name, words, questions, most] of [
 test("no count is ever in what the agents see", async () => {
   const { seen, numbers } = await seenByAgents("I want to kneel and walk again with my new knee.", ["knee-kneel", "knee-walk"], 5, 40);
   assert.ok(numbers.length >= 6);
-  // Ids, references and the years of the data are the only digits. "six months" is a word.
-  const others = seen.replaceAll(PERIOD, "").replace(/\[(?:count|everyone|people):[a-z-]+\]|\bg\d\b|\b[EH]\d\d\b|of 100\b/g, "");
+  // Ids, references, the years of the data, and the ages and minutes that make a group are the only digits. "six months" is a word.
+  const others = seen.replaceAll(PERIOD, "").replace(/\[(?:count|everyone|people|partly):[a-z-]+(?::[\da-z-]+)?\]|\bg\d\b|\b[EH]\d\d\b|\bof 100\b/gi, "")
+    .replace(/\b(?:under 60|between 60 and 69|between 70 and 79|from 80 on|aged 80 or over|5 to 15 minutes|more than 30 minutes)\b/gi, "");
   assert.doesNotMatch(others.replace(/"tried_on":"[^"]*"|"says":"[^"]*"/g, ""), /\d/);
   for (const number of numbers) if (number.length > 2) assert.ok(!seen.includes(number), number);
 });

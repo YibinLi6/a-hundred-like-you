@@ -6,9 +6,9 @@
 import { findCards } from "../agents/cards.js";
 import { PERIOD } from "../count/say.js";
 import { readReference } from "../guard/references.js";
-import { LOOK, PROPOSE_GOALS, SHOW_ANSWER, WRITE_SHEET } from "./action-list.js";
+import { COMPARE, LOOK, PROPOSE_GOALS, SHOW_ANSWER, WRITE_SHEET } from "./action-list.js";
 import { isOnlyLife } from "./life.js";
-import { findsGoals, latestWords, toolsWanted, wishIn } from "./route.js";
+import { findsGoals, latestWords, questionIn, toolsWanted, wishIn } from "./route.js";
 import { sentencesIn } from "./sentences.js";
 import { since } from "./since.js";
 
@@ -101,6 +101,16 @@ export function visitActions(visit, { isCalm = () => false, notice = () => {} } 
     },
   };
 
+  // What it does is in compare/, which the page loads when somebody wants it.
+  const compare = {
+    ...COMPARE,
+    execute: async ({ by, question = "" }) => {
+      const comparison = await visit.compared(), words = questionIn(visit);
+      const { id } = questionMeant(visit, question, comparison.asked(words)?.about ?? words);
+      return comparison.answer({ by, words }, id, (one) => showAnswer.execute({ question: one }));
+    },
+  };
+
   const writeSheet = {
     ...WRITE_SHEET,
     execute: async (sheet) => {
@@ -111,22 +121,22 @@ export function visitActions(visit, { isCalm = () => false, notice = () => {} } 
     },
   };
 
-  return [look, proposeGoals, showAnswer, writeSheet];
+  return [look, proposeGoals, showAnswer, compare, writeSheet];
 }
 
 /**
  * The question an agent means by an id, a goal or a few words: { id }. When nobody was asked
  * about it: { id: null, closest }. When it says nothing, the visitor's words or the question on
  * stage decide. Asked about socks, a small model showed the shopping: so when the visitor names
- * something else, their words count.
+ * something else, their words count. `latest` is what they wrote last.
  */
-export function questionMeant(visit, raw) {
+export function questionMeant(visit, raw, latest = latestWords(visit)) {
   const words = String(raw ?? "").trim().replace(/^\[|\]$/g, "");
   const goal = visit.goals.find((one) => one.id === words.toLowerCase());
   const named = goal?.question ?? readReference(words)?.question;
   // It may name the question for the other joint, and that one was not asked about every question.
   const id = visit.questions.has(named) ? visit.finder.forJoint(named, visit.joint ?? visit.questions.get(named).joint) : null;
-  const theirs = visit.finder.readRequest(latestWords(visit), visit.joint ?? undefined);
+  const theirs = visit.finder.readRequest(latest, visit.joint ?? undefined);
   if (id) {
     const { asked } = theirs, isWanted = (one) => visit.goals.some(({ question, state }) => question === one && state !== "dropped");
     return { id: !asked.length || asked.includes(id) ? id : asked.find(isWanted) ?? asked[0] };

@@ -23,7 +23,7 @@ export const GROUPS = {
   anxious: { no: "not-anxious", yes: "anxious" },
   age: Object.fromEntries(AGES.map(({ id }) => [id, id.replaceAll(" ", "-")])),
 };
-const AGE = "age";
+export const AGE = "age";
 /** The facts that some words can ask for, in the order in which the page offers them. */
 export const FACTS = Object.keys(GROUPS);
 
@@ -32,20 +32,26 @@ const CLOSE = 2;
 export const inHundred = ({ share }) => ofHundred(share);
 export const isClose = (one, other) => Math.abs(inHundred(one) - inHundred(other)) <= CLOSE;
 
+/** The two groups of a fact that a sentence names: the one that somebody asked about, and the farthest from it. */
+export function endsOf(fact, value = null) {
+  const [first, last] = [Object.keys(GROUPS[fact])[0], Object.keys(GROUPS[fact]).at(-1)], one = value ?? first;
+  return [one, one === last ? first : last];
+}
+
 const isEnough = (step) => step?.people >= ENOUGH_PEOPLE;
 
 export class Groups {
-  #count;
+  #visit;
   #ages = new Map(); // "knee-kneel {}" > how it went at each age for the people of a step
-  #figures = new WeakMap(); // an answer > the figures of all its groups, as long as they are about the same step
+  #figures = new WeakMap(); // a count > the figures of all its groups, as long as they are about the same step
 
-  constructor(count) {
-    this.#count = count;
+  constructor(visit) {
+    this.#visit = visit;
   }
 
   /** The people who have all of `match` in common, as a step of an answer, or null when they are fewer than 100. */
   #with(question, match) {
-    const { everyone, steps } = this.#count.answer(question.id, match), facts = Object.keys(match).length;
+    const { everyone, steps } = this.#visit.count.answer(question.id, match), facts = Object.keys(match).length;
     const step = facts ? steps.find(({ traits }) => traits.length === facts) : everyone;
     return isEnough(step) ? step : null;
   }
@@ -55,17 +61,18 @@ export class Groups {
     return isEnough(group) ? group : null;
   }
 
-  /** Whether a question can be counted by a fact. */
-  holds = (question, fact) => fact === AGE || question.traits.includes(fact);
+  /** Whether a question can be counted by a fact. "why" goes for every question. */
+  holds = (question, fact) => fact === AGE || !(fact in GROUPS) || question.traits.includes(fact);
 
-  /** Fetches how it went at each age, for everybody and for the people of a step. Without that file nobody knows, and nothing else waits for it. */
+  /** Fetches how it went at each age, for everybody and for the people of a step. Returns whether that file is here. */
   async learnAges(question, mine) {
-    await Promise.all([{}, mine?.match ?? {}].map(async (match) => {
+    const known = await Promise.all([{}, mine?.match ?? {}].map(async (match) => {
       const key = keyOf(question, match);
-      if (this.#ages.has(key)) return;
-      const told = await this.#count.ages(question.id, match).catch(() => null);
-      if (told) this.#ages.set(key, told.ages);
+      const told = this.#ages.has(key) || await this.#visit.count.ages(question.id, match).catch(() => null);
+      if (told?.ages) this.#ages.set(key, told.ages);
+      return Boolean(told);
     }));
+    return known.every(Boolean);
   }
 
   /** Everybody who said this about themselves. */
@@ -78,15 +85,20 @@ export class Groups {
     return fact === AGE ? this.#at(question, match, value) : this.#with(question, { ...match, [fact]: value });
   }
 
-  /** The figures behind the references to groups: [["everyone:knee-kneel:woman", step], …]. `mine` is the step of the people like the visitor, or null. */
-  figures(question, answer, mine) {
-    const kept = this.#figures.get(answer);
+  /**
+   * The figures behind the references to groups: [["everyone:knee-kneel:woman", step], …].
+   *
+   * :param count: the count that they belong to. A new one brings new figures
+   * :param mine: the step of the people like the visitor, or null
+   */
+  figures(question, count, mine = null) {
+    const kept = this.#figures.get(count);
     if (kept?.mine === mine && kept.ages === this.#ages.size) return kept.all;
     const all = FACTS.filter((fact) => this.holds(question, fact)).flatMap((fact) => Object.entries(GROUPS[fact]).flatMap(([value, name]) => [
       [`everyone:${question.id}:${name}`, this.everybody(question, fact, value)],
       [`count:${question.id}:${name}`, mine && this.otherwise(question, mine, fact, value)],
     ])).filter(([, step]) => step);
-    this.#figures.set(answer, { mine, ages: this.#ages.size, all });
+    this.#figures.set(count, { mine, ages: this.#ages.size, all });
     return all;
   }
 

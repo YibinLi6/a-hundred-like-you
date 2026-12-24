@@ -14,7 +14,7 @@ import { Neighbours } from "./neighbours.js";
 import { Offers } from "./offers.js";
 import { showReply } from "./replies.js";
 import { requestForDesk } from "./requests.js";
-import { deskAskedFor, figureSaid, findsGoals, isForADesk, knownAnswer, latestWords, prepareFigure, questionBesides, toolNeeded, toolsFor, toolsWanted, wishIn } from "./route.js";
+import { comparisonAsked, deskAskedFor, figureSaid, findsGoals, isForADesk, knownAnswer, latestWords, prepareFigure, questionBesides, questionIn, toolNeeded, toolsFor, toolsWanted, wishIn } from "./route.js";
 import { learn, named, overallOf, sentencesIn, withTheTaps, worriesOf } from "./sentences.js";
 
 // Without an example to copy: a small model sends the example.
@@ -280,6 +280,8 @@ export class VisitAgents extends Agents {
   // The guide speaks of people like the visitor. When there are too few of them, the figure is
   // everyone's, and only the page may say so: it would tell the AI something about the taps.
   finished(text) {
+    const compared = this.#visit.comparison?.withTheTaps(text) ?? text;
+    if (compared !== text) return compared;
     const visit = this.#visit, isEveryones = (id) => visit.shown(id)?.step === "everyone";
     const ids = [...new Set(referencesIn(text).flatMap(({ ref, question }) => (ref.startsWith("count:") ? question : [])))];
     if (!ids.some(isEveryones)) return withTheTaps(visit, text);
@@ -305,6 +307,8 @@ export class VisitAgents extends Agents {
     const visit = this.#visit, before = visit.goals.length;
     await this.#learn(words);
     this.#offers.notice(words);
+    const other = comparisonAsked(visit, this.#named);
+    if (other) return other.hope ? this.#known() : (await visit.comparison.answer({ words: questionIn(visit) }, other.question.id)).report;
     const figure = figureSaid(visit); // the goal it is about is on the page already
     if (figure) return figure;
     const besides = questionBesides(visit), heard = besides && visit.matchWords(wishIn(visit));
