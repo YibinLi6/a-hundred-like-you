@@ -5,13 +5,13 @@ import { curly } from "../../ui/parts.js";
 import { everyText } from "../../ui/translate.js";
 import { tally } from "./figures.js";
 
-function goal({ title, quote, lang, figure, uncounted }) {
+function goal({ title, quote, lang, figure, uncounted }, space) {
   const words = el("h3", {}, title, title && quote && " ", quote && el("span", { lang }, quote));
   if (!figure) return el("section", {}, words, uncounted && el("p", {}, uncounted));
   const { counted, partly, of, did, change, range, from, note } = figure;
   return el("section", {}, words,
     tally(counted, { partly, perRow: 25, name: "deep" }), tally(counted, { partly, perRow: 50, name: "flat" }),
-    el("div", {}, el("p", {}, el("b", {}, of), " ", did), change && el("p", {}, change), el("p", {}, range), el("p", { class: "fine" }, from, " ", el("span", { class: "remark" }, note))));
+    el("div", {}, el("p", {}, el("b", {}, of), space, did), change && el("p", {}, change), el("p", {}, range), el("p", { class: "fine" }, from, space, el("span", { class: "remark" }, note))));
 }
 
 const everyone = ({ title, pain, some, wrong }) => el("section", { class: "all" }, el("h3", {}, title),
@@ -46,11 +46,11 @@ export function drawPaper(paper, said, { button = () => null, below = null, titl
   if (says.note) header.before(el("p", { class: "note" }, says.note));
   header.after(fill(document.createDocumentFragment(),
     el("h2", { class: "gist" }, says.gist),
-    el("div", { class: drawn.length > 2 ? "goals many" : "goals" }, says.goals.map(goal)),
+    el("div", { class: drawn.length > 2 ? "goals many" : "goals" }, says.goals.map((one) => goal(one, says.space))),
     says.everyone && everyone(says.everyone),
     el("section", { class: "asks" }, el("h2", {}, says.toAsk), el("ul", {}, says.asks.map(ask)), below),
     el("footer", {},
-      el("p", {}, el("b", {}, says.forecast), says.key && [" ", el("span", { "aria-hidden": "true" }, says.key)]),
+      el("p", {}, el("b", {}, says.forecast), says.key && [says.space, el("span", { "aria-hidden": "true" }, says.key)]),
       says.source && el("p", {}, says.source),
-      el("p", {}, el("span", { class: "sources" }, says.sources), " ", says.made))));
+      el("p", {}, el("span", { class: "sources" }, says.sources), says.space, says.made))));
 }

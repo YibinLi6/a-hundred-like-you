@@ -106,6 +106,7 @@ could with more difficulty, and how many could not. What your visitor doesn't sa
 | asks about several things | has a figure for each, up to four |
 | asks something that people were not asked, such as golf | has the closest figure there is, and says that it is only that |
 | asks something that nobody counted, such as the risk of dying | says so, and has no figure |
+| asks something else, such as the cost, or whether to have the operation | has the figure for how it went overall, and says that no figure was found for the rest |
 
 **What it costs.** Nothing from us. Your assistant's AI does the work for both sides, usually in four
 short calls. The table below has the tokens.

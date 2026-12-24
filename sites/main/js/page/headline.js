@@ -2,24 +2,35 @@
 
 import { el, fill } from "../../ui/dom.js";
 import { tell } from "../../ui/ears.js";
-import { t } from "../../ui/translate.js";
+import { SPACE, t, together } from "../../ui/translate.js";
 import { widthOf } from "./widest.js";
 
 /** How close the letters of "of 100 people like you" stand, in em. See .t-say in ui.css. */
 const CLOSE = .03;
 
 /** A share as words and digits. Nobody is said as "Fewer than 1", and everybody as "More than 99". */
-export const inFigures = (of100) => (of100 === 0 ? [t`Fewer than`, 1] : of100 === 100 ? [t`More than`, 99] : ["", of100]);
+const inFigures = (of100) => (of100 === 0 ? [t`Fewer than`, 1] : of100 === 100 ? [t`More than`, 99] : ["", of100]);
+
+/**
+ * What stands before and behind the number in "12 of 100 people like you". In English nothing is before it.
+ * In Chinese nearly all of it is.
+ */
+function around(sentence) {
+  const [first] = sentence.pieces, pieces = first.pieces ?? sentence.pieces; // English in another language, for want of a line
+  const at = pieces.findIndex((piece) => piece.text !== undefined);
+  return [pieces.slice(0, Math.max(at, 0)), pieces.slice(at + 1)].map((some) => some.join("").trim());
+}
 
 /** `id` is the id of the heading. */
 export function headline(id) {
+  const hundred = el("span", { class: "among t-say" });
   const small = el("span", { class: "than t-sub" });
   const figure = el("span", { class: "t-number" });
   const of100 = el("span", { class: "t-say" });
   const rest = el("span", { class: "rest" });
   const others = el("span", { class: "others" });
   const still = el("span", { class: "still" });
-  const element = el("h1", { class: "result", id, tabindex: "-1" },
+  const element = el("h1", { class: "result", id, tabindex: "-1" }, hundred, " ",
     el("span", { class: "figure" }, small, " ", figure), " ", el("span", { class: "sentence" }, of100, " ", rest, " ", others, " ", still));
   const pen = document.createElement("canvas").getContext("2d");
 
@@ -27,12 +38,13 @@ export function headline(id) {
   const line = (sentence) => el("span", {}, sentence.with(({ text }) => el("b", {}, text)));
 
   /**
-   * `share` is how many of a hundred, or null while nobody is counted. `of` goes on right beside it, `what`
-   * below that. `more` are sentences about the others, with `aside` behind the last of them, and `loss` is for
-   * somebody who can do it already.
+   * `share` is how many of a hundred, or null while nobody is counted. `of` is what sayAmong() says, or words that
+   * go on right beside the number. `what` comes below that. `more` are sentences about the others, with `aside`
+   * behind the last of them, and `loss` is for somebody who can do it already.
    */
   function write({ share, of, what = "", more = [], aside = "", loss = "" }) {
-    const [than, digits] = share === null ? ["", 0] : inFigures(share), beside = String(of);
+    const [than, digits] = share === null ? ["", 0] : inFigures(share), [before, beside] = around(of);
+    fill(hundred, before);
     fill(small, than);
     fill(figure, String(digits));
     figure.removeAttribute("aria-hidden");
@@ -40,11 +52,12 @@ export function headline(id) {
     pen.font = "700 100px Jost";
     figure.style.marginInlineStart = `${pen.measureText(digits).actualBoundingBoxLeft / 100}em`;
     // "of 100 people like you" has one line, and so has "of 100 people like your grandmother". The style needs its width for that.
-    of100.style.setProperty("--wide", widthOf(beside, CLOSE));
-    fill(of100, of);
-    fill(rest, what);
+    element.style.setProperty("--wide", widthOf(before || beside, CLOSE));
+    // Where the hundred comes first, the sentence goes on right behind the number: "12" and "people could ...".
+    fill(of100, before ? "" : beside);
+    fill(rest, before ? together(beside, what) : what);
     fill(others, more.map(line));
-    if (aside) others.lastChild.append(" ", el("span", { class: "aside" }, aside));
+    if (aside) others.lastChild.append(String(SPACE), el("span", { class: "aside" }, aside));
     fill(still, loss);
     // The next step stands below the number, and one line about the pain below the sentence.
     element.closest(".first")?.style.setProperty("--figure", `${figure.parentElement.offsetWidth}px`);

@@ -37,10 +37,12 @@ export class Sentence {
 
   /** The same with its texts changed: change(text, i, language). The one with i = 0 is what it begins with. */
   changed(change) {
-    return new Sentence((language) => this.say(language).map((piece, i) => {
-      if (typeof piece === "string") return change(piece, i, language);
-      return isMarked(piece) ? { ...piece, text: change(piece.text, i, language) } : piece;
-    }));
+    const through = (pieces, language, before = 0) => pieces.map((piece, i) => {
+      if (typeof piece === "string") return change(piece, before + i, language);
+      if (isEnglish(piece)) return { ...piece, pieces: through(piece.pieces, ENGLISH, before + i) };
+      return isMarked(piece) ? { ...piece, text: change(piece.text, before + i, language) } : piece;
+    });
+    return new Sentence((language) => through(this.say(language), language));
   }
 
   /** The same with something made of every { text, ... } in it, such as a button: make(piece). */
@@ -63,6 +65,12 @@ export function t(english, ...gaps) {
   });
 }
 
+/** The same, but all of it in English as soon as a part of it is: "One small trial, 60 people". */
+export const whole = (sentence) => new Sentence((language) => {
+  const pieces = sentence.say(language);
+  return pieces.some(isEnglish) ? [{ lang: ENGLISH.code, pieces: sentence.say(ENGLISH) }] : pieces;
+});
+
 /** A text that can be one of the page's sentences, or somebody's own words, which stay as they are. */
 export const ours = (text) => new Sentence((language) => (Object.hasOwn(language.sentences, plain(text)) ? t(text).say(language) : [text]));
 
@@ -83,11 +91,11 @@ export const moment = (date, how) => new Sentence(({ region }) => [new Intl.Date
 /** A number with so many digits behind the point: "1.50". */
 export const decimal = (number, digits) => new Sentence(({ region }) => [number.toLocaleString(region, { minimumFractionDigits: digits, maximumFractionDigits: digits })]);
 
+/** What stands between two sentences. Languages that are written without spaces have "" for it, as `between`. */
+export const SPACE = new Sentence(({ between = " " }) => [between]);
+
 /** Sentences that stand one after the other. What is empty is left out. */
-export function together(...sentences) {
-  const some = sentences.filter(Boolean);
-  return new Sentence((language) => joined(some.flatMap((one, i) => [i > 0 ? language.between ?? " " : "", inGap(one, language)].flat())));
-}
+export const together = (...sentences) => beside(...sentences.filter(Boolean).flatMap((one, i) => (i > 0 ? [SPACE, one] : one)));
 
 /** Texts and sentences right beside each other, as one. */
 export const beside = (...texts) => new Sentence((language) => joined(texts.flatMap((one) => inGap(one, language))));
@@ -113,14 +121,15 @@ const plain = (text) => text.replaceAll("\u00A0", " ");
 
 /**
  * What a language has for an English sentence, or undefined. Where one sentence isn't enough, a file has
- * more of them: by the kind of number that is in a gap, as { one, other }, or by the English in it.
+ * more of them: by the number that is in a gap, as { 100, other }, by its kind, as { one, other }, or by the
+ * English in it.
  * A text without letters, such as "{1}: {2}", may do without.
  */
 function wordsFor(english, gaps, language) {
   if (language === ENGLISH) return english;
   const words = language.sentences[plain(english)] ?? (/\p{L}/u.test(english) ? undefined : english);
   if (typeof words !== "object") return words;
-  const names = gaps.map((gap) => gap?.text ?? gap).map((gap) => (typeof gap === "number" ? new Intl.PluralRules(language.region).select(gap) : inEnglish(gap)));
+  const names = gaps.map((gap) => gap?.text ?? gap).flatMap((gap) => (typeof gap === "number" ? [String(gap), new Intl.PluralRules(language.region).select(gap)] : inEnglish(gap)));
   return words[names.find((name) => Object.hasOwn(words, name)) ?? "other"];
 }
 
@@ -132,6 +141,8 @@ function inGap(gap, language) {
 
 /** Words with something known about them. A link has a text as well, but is an element. */
 const isMarked = (piece) => piece?.text !== undefined && !piece.nodeType;
+/** What stands in the middle of another language in English, because there is no line for it. */
+const isEnglish = (piece) => piece?.pieces !== undefined;
 
 const textOf = (pieces) => pieces.map((piece) => (typeof piece === "string" ? piece : piece.pieces ? textOf(piece.pieces) : piece.text ?? piece.textContent)).join("");
 

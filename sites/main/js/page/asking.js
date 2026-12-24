@@ -4,7 +4,7 @@
 import { inWords, placeName } from "../../count/sentences.js";
 import { el } from "../../ui/dom.js";
 import { askingFor } from "../../ui/guide.js";
-import { capital, list, ours, t } from "../../ui/translate.js";
+import { capital, list, ours, t, together } from "../../ui/translate.js";
 import { DESKS, SAY } from "./wording.js";
 
 /** Whose website it is, by its kind (see Partners.siteOf). An address alone tells nobody that. */
@@ -66,7 +66,7 @@ export function aboutDesks(regions, all) {
     ? files === 1 ? t`For each question, your browser fetched one file, one for each region that answered.` : t`For each question, your browser fetched ${some} files, one for each region that answered.`
     : files === 1 ? t`For each question, your browser fetched one file, one for each region.` : t`For each question, your browser fetched ${some} files, one for each region.`;
   return [
-    el("p", { class: "t-label" }, fetched, " ", t`Each is the sum of its desks' hidden tables.`),
+    el("p", { class: "t-label" }, together(fetched, t`Each is the sum of its desks' hidden tables.`)),
     el("p", {}, t`You can add up all ${all} yourself on ${el("a", { href: "check/" }, t`Check our work`)}.`),
     el("p", {}, t`We built all ${all} desks ourselves, from public records. No hospital runs one yet, and ${el("a", { href: "kit/" }, t`any can`)}.`),
   ];

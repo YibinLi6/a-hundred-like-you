@@ -17,7 +17,7 @@ import { tell } from "./ears.js";
 import { countOnce } from "./once.js";
 import { panel } from "./panel.js";
 import { nodesOf, textOf, whyOf } from "./parts.js";
-import { moment, Sentence, t } from "./translate.js";
+import { moment, Sentence, SPACE, t } from "./translate.js";
 
 /** While another site answers. The request is in the visitor's own words, and stays as it is. A long one was on the card a moment ago. */
 export const askingFor = (whom, request) => (request.length > 140 ? t`Asking ${whom}` : t`Asking ${whom}: ${request}`);
@@ -114,7 +114,7 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
   function waitLong() {
     slow = setTimeout(() => {
       if (isAsking()) return waitLong();
-      doing.append(el("span", {}, " ", say.slow));
+      doing.append(el("span", {}, SPACE, say.slow));
       tell(say.slow, isWaitedFor);
     }, SLOW);
   }

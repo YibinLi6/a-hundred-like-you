@@ -4,17 +4,14 @@
 // Some lines have a job of their own: quiet (it only sounds like a sign), no, noAfter, turn (a
 // new thought starts), past, asks and maybe (it is a question or a fear).
 
-import { HAN, patternOf, plain } from "../phrases.js";
+import { HAN, inClauses, patternOf, plain } from "../phrases.js";
 
 const SENTENCE = /(?<=[.!?…])\s+|(?<=[。！？])|\n+/u;
-const CLAUSE = /[,;:()、，；：]+|\s[-–—]+\s|[–—]/u;
 const DENIED_WITHIN = 3; // words between "no" and what it is about. In Chinese it stands right before
 const DOUBTED_WITHIN = 4;
 
 /** The sentences of a text, as they were typed. */
 export const sentencesIn = (text) => String(text ?? "").split(SENTENCE).filter((sentence) => plain(sentence));
-
-const readable = (sentence) => sentence.split(CLAUSE).map(plain).filter(Boolean).join(" / ");
 
 const made = new WeakMap(); // the patterns of a language, made when they are first needed
 
@@ -42,7 +39,7 @@ export class Reading {
   constructor(sentences, words) {
     this.#words = words;
     const quiet = phrasesOf(words, "quiet");
-    const text = sentences.map(readable).join(" . ");
+    const text = sentences.map(inClauses).join(" . ");
     this.text = quiet ? text.replace(quiet, "~") : text;
   }
 

@@ -7,6 +7,7 @@ import { faultsOf, goTo, lettersOf } from "../helpers/looks.mjs";
 import { offer, openSlips } from "../helpers/offers.mjs";
 import { visitWith } from "../helpers/visits.mjs";
 import { openPage, ready, scene, textOf, titleOf } from "../helpers/window.mjs";
+import { withCards } from "./cards.mjs";
 import { answered } from "./walk.mjs";
 
 const PHONE = { width: 390, height: 844 };
@@ -25,6 +26,7 @@ const SPANISH = {
   urgent: /llame al 999.*llame al 111/,
   headline: "Antes de decir que sí, conozca a cien personas como usted.",
   figure: /^\d+ de cada 100 personas como usted /,
+  cards: /Lo que sigue está en inglés\./,
   words: "Quiero volver a arrodillarme en mi jardín y dormir toda la noche. Es la rodilla.",
   sheet: ["Para mi cita", "Lo que me importa", "de cada 100 personas como yo", "Lo que quiero preguntar"],
   forMother: { words: "Mi madre ya no puede ponerse los calcetines. Es la cadera.", figure: /^\d+ de cada 100 personas como su madre /, sheet: "Para la cita de mi madre" },
@@ -187,6 +189,18 @@ export function languages(world) {
       const [sheet, copy] = await page.locator("#sheet .paper").allInnerTexts();
       assert.ok(sheet.includes(forMother.sheet), sheet);
       assert.match(copy.replaceAll("’", "'"), /For my mother's appointment/);
+    });
+
+    test(`${code}: where cards in English stand, the page says so, as long as it is in another language itself`, async (t) => {
+      const page = await inside(t, language, { kept: visitWith(GOALS), place: { scene: "answer", question: "knee-kneel" } });
+      await withCards(page);
+      for (const part of ["#help", "#weeks"]) assert.match(await textOf(page, part), language.cards);
+      await page.locator("#language").click();
+      await turned(page, "en");
+      for (const part of ["#help", "#weeks"]) assert.doesNotMatch(await textOf(page, part), /in English/);
+      await page.locator("#language").click();
+      await turned(page, code);
+      for (const part of ["#help", "#weeks"]) assert.match(await textOf(page, part), language.cards);
     });
 
     test(`${code}: an offer of the guide can be read before the English words of it go out`, async (t) => {

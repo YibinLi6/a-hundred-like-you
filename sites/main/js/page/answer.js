@@ -224,18 +224,18 @@ export function answer(page) {
   function write(question, answer, side, said) {
     const group = side === "everyone" ? answer.everyone : answer.steps[side];
     result.write({
-      share: ofHundred(group.share), of: said.of, what: t`${said.did}, ${said.when}.`, more: said.others.map(({ text }) => text).filter(Boolean),
+      share: ofHundred(group.share), of: said.among, what: t`${said.did}, ${said.when}.`, more: said.others.map(({ text }) => text).filter(Boolean),
       aside: aboutTrying(question) && NEVER_TRIED, loss: said.still,
     });
     counted.draw(question, said);
-    fill(sure, together(said.unused, giveOrTake(group), COUNTED), " ", toLimits);
-    fill(regions, answer.regions.leftOut.length > 0 && [said.regions, " ", askAgain("words")]);
+    fill(sure, together(said.unused, giveOrTake(group), COUNTED, toLimits));
+    fill(regions, answer.regions.leftOut.length > 0 && together(said.regions, askAgain("words")));
   }
 
   /** What the desks have sent so far, also when the guide has just asked them. */
   function drawBrought() {
     const cards = visit.cards.filter((card) => card.desk === "evidence" && (card.goals.includes(page.places.now.question) || !card.goal)).length;
-    fill(toHelp, t`What might help?`, cards > 0 && [" ", cards === 1 ? t`1 card` : t`${cards} cards`]);
+    fill(toHelp, together(t`What might help?`, cards > 0 && (cards === 1 ? t`1 card` : t`${cards} cards`)));
   }
 
   /** No region can be used. Everything the visitor said and tapped is still there. */
