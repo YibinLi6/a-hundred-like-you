@@ -5,9 +5,18 @@
 import { memory } from "./page/memory.js";
 
 const NOT_LOADED = "The page could not load all of its parts. Please check your connection.";
+/** Loading again doesn't help here, so this has no link for it. It says it in the language the browser asks for. */
+const TOO_OLD = {
+  en: "This browser is too old for this page. Please try another one, or a newer phone or computer.",
+  es: "Este navegador es demasiado antiguo para esta página. Pruebe con otro, o con un teléfono o un ordenador más nuevo.", // not read yet
+  zh: "这个浏览器太旧，无法使用本页。请换一个浏览器，或者用一台较新的手机或电脑。", // not read yet
+};
+/** Safari before 16.4 can't read our scripts because of "(?<!", and older ones of the others lack the rest. */
+const isTooOld = (() => { try { return !(new RegExp("(?<!a)b") && [].findLast && AbortSignal.timeout); } catch { return true; } })();
 /** After so many milliseconds somebody who waits hears why, and later that the page may be stuck. */
 const SLOW = 600, STUCK = 12000;
 
+document.documentElement.dataset.awake = ""; // css/arrive.css has words for when this script never comes
 const loading = new AbortController();
 const meanwhile = { capture: true, signal: loading.signal };
 let held = null, timers = [], leaving = false;
@@ -35,7 +44,8 @@ document.addEventListener("click", (event) => {
   }
   held = tapped;
 }, meanwhile);
-document.addEventListener("error", ({ target }) => { if (target.localName === "script") giveUp(); }, meanwhile);
+// A script that did not come is its element's error. One that came and can't be read, only the window hears of.
+addEventListener("error", ({ target, error }) => { if (target.localName === "script" || error instanceof SyntaxError) giveUp(); }, meanwhile);
 
 // Enter sends, as in every search box. Shift and Enter make a new line. While somebody writes Japanese, say, Enter
 // may only choose a word: a browser marks that with isComposing, Safari with 229 instead.
@@ -76,6 +86,10 @@ export function offer(code) {
 if (document.getElementById("language")) offer(rather);
 else document.addEventListener("DOMContentLoaded", () => offer(rather));
 
+// In a browser that is too old, waiting helps nobody.
+if (isTooOld && document.getElementById("trouble")) giveUp();
+else if (isTooOld) document.addEventListener("DOMContentLoaded", () => giveUp());
+
 // Whoever loads the page again because it did not come as a whole finds their words in the box. Nobody writes them twice.
 addEventListener("pagehide", () => { if (!document.getElementById("trouble").hidden) memory.putAside(document.getElementById("say").value); });
 const putBack = () => { document.getElementById("say").value ||= memory.takeBack(); };
@@ -101,7 +115,9 @@ export async function giveUp(why = NOT_LOADED) {
   if (leaving) await stayed();
   loading.abort();
   forget();
-  say(why, { again: true });
+  if (!isTooOld) return say(why, { again: true });
+  const code = memory.language ?? navigator.language.slice(0, 2), lang = TOO_OLD[code] ? code : "en";
+  say(TOO_OLD[lang], { lang });
 }
 
 /**
@@ -121,8 +137,9 @@ function forget() {
   say("");
 }
 
-function say(text, { again = false } = {}) {
+function say(text, { again = false, lang = "en" } = {}) {
   const strip = document.getElementById("trouble");
+  strip.lang = lang;
   strip.hidden = !text;
   strip.querySelector("span").textContent = text;
   strip.querySelector("a").hidden = !again;

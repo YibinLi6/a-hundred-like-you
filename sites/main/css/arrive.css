@@ -49,6 +49,10 @@
 
 /* What goes wrong while the page is loading, or takes long, is said there too. So nothing slides. */
 #trouble { position: fixed; inset: auto 0 0; z-index: 3; margin: 0; }
+/* If js/early.js itself never comes, no script can say that. So these words show themselves after a while. */
+:root:not([data-awake]) body::after { content: "The page could not load all of its parts. Please check your connection and load it again."; position: fixed; inset: auto 0 0; z-index: 3; padding: .875rem var(--side); background: var(--ink); color: var(--ground); font: 400 1.25rem/1.45 var(--text); visibility: hidden; animation: late 0s 15s forwards !important; }
+@keyframes late { to { visibility: visible; } }
+@media (scripting: none) { body::after { content: none !important; } }
 /* And without any scripts, why nothing happens. */
 @media (scripting: none) { noscript { display: block; position: sticky; bottom: 0; z-index: 3; } #ai { display: none; } }
 
