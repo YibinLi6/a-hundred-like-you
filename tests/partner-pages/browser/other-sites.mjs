@@ -27,7 +27,7 @@ test("another site gets a card word for word, with its source and a link that le
 // The card on washing tells first how to dress.
 test("another site hears what is nearest to its question first", when, () => visit("another site", WIDE, async (page) => {
   const { replies: [reply] } = await page.evaluate(askDesk, [`${sites.addresses.recovery}/`, "first_weeks", { about: "Can I take a bath at home in the first weeks?" }]);
-  assert.match(reply, /^The NHS says not to sit in a bath until .+ Source: .+, and 2 others, on \[A Hundred Like You\]\(.+#H12\)\.$/);
+  assert.match(reply, /^Don't sit in a bath until .+ Source: .+, and 3 others, on \[A Hundred Like You\]\(.+#H12\)\.$/);
 }));
 
 test("our own main page gets the references, because it shows the cards itself", FROM_RECORDS, async () => {

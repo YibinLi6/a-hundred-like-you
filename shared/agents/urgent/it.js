@@ -1,23 +1,36 @@
 // Signs that need help now, as people write them in Italian. See en.js.
 const words = {
-  who: "mamma/papà/madre/padre/marito/moglie/nonna/nonno/compagno/compagna/fratello/sorella/suocera/suocero/amica/amico",
+  who: "mamma/papà/madre/padre/marito/moglie/nonna/nonno/compagno/compagna/fratello/sorella/suocera/suocero/amica/amico | figlia/figlio/zia/zio/cugina/cugino/cognata/cognato/vicina/vicino",
   pills: "pastiglie/pillole/compresse/pasticche/sonniferi/antidolorifici/tachipirina/paracetamolo/morfina/codeina/tramadolo/medicine",
-  quiet: `tagliarmi le unghie | tagliarmi i capelli | muoio/morire/morirei di/dal/dalla | mi uccide/ammazza | spezza il cuore | l'aria/aria aperta/fresca/buona | vivere in/da/con/così/sola/solo/senza/qui
-    non riesco/riesce … camminare/stare/piegare … molto/lungo/bene/tanto/senza/lontano/come | alzar* dalla/dal/da sedia/letto/divano/poltrona/una | parlare con/col/al/di | andare avanti così/con
-    respirare/fiato/respiro … scale/salgo/salita | scale/salgo/salita … respir*/fiato | tutto questo/quest'attesa | risponde/reagisce … cure/farmaci/telefono/messaggi/infiltrazioni/trattamento
-    si perde/perderò/perdere … sangue | analisi/esami/esame/prelievo/prelevato/donato … sangue | quando … chiamare/chiamo … 999/112/118/ambulanza | meglio morta/morto che | preferisco/preferirei morire che | piuttosto morta/morto che | sangue durante | sangue nell' operazione/intervento`,
+  stroke: "ictus/infarto | attacco di cuore | attacco cardiaco",
+  idioms: `
+    tagliarmi le unghie | tagliarmi i capelli | muoio/morire/morirei/moriva/morta/morto/morti di/dal/dalla/dalle/per/prima/senza/così | mi uccide/ammazza | mi ammazzo di/in/su/sulle/sulla/per/dalle/dalla/a/scendendo/salendo | spezza il cuore | l'aria/aria aperta/fresca/buona | da togliere il fiato
+    vivere in/da/con/così/sola/solo/senza/qui/vicino/vicina/lontano/meglio/bene/normalmente/a/al/nella/dai/la/una | soffoco/soffocato/soffoca dal/di caldo/risate | finita con questo/questa/questi/queste/il/i/le/lo | tutto questo/quest'attesa | finisca/vada/finirà bene/presto | cos'è un
+    rischio/rischi/pericolo/probabilità/possibilità di/d'un/d'/@stroke/avere | paura di/che/dell'/d' | @pills al/per/ogni giorno/notte/settimana/mattina/sera | salto/saltare di gioia | morta/morto/morire che … padella/pannolone/catetere`,
+  quiet: `
+    non riesco/riesce … camminare/stare/piegare … molto/lungo/bene/tanto/senza/lontano/come | alzar* dalla/dal/da sedia/letto/divano/poltrona/una | parlare con/col/al/di | risponde/reagisce … cure/farmaci/telefono/messaggi/infiltrazioni/trattamento
+    si perde/perderò/perdere … sangue | analisi/esami/esame/prelievo/prelevato/donato … sangue | quando … chiamare/chiamo … 999/112/118/ambulanza | sangue durante | sangue nell' operazione/intervento | ambulanza per/a casa | a casa … ambulanza | quando … chiamare | cos'è un'emergenza | quando/se/volta … terra/pavimento
+    quando devo/dovrei/bisogna | vedere/vedo/vista … sangue | svengo/svenire quando/alla/a vedo/vista/vedere … sangue`,
   no: "non/senza/mai/nessun/nessuna",
   turn: "ma/e/perché/però/adesso/ora/quando",
-  past: `anni/mesi/anno fa | l'anno/mese/l'estate/l'inverno scorso/scorsa | nel 19*/20* | da bambina/bambino/ragazza/ragazzo/giovane/piccola | nata/nato con
-    quando ero bambina/bambino/piccola/piccolo/giovane/ragazza/ragazzo/incinta | quando avevo … anni | quando … anni/mesi/anno fa | quando … nel 19*/20*`,
-  asks: "quanti/quante | rischio/pericolo/probabilità di/che | paura di/che | evitare/impedire/prevenire | gente/persone/pazienti che",
+  between: "il/lo/la/i/gli/le/l'/un/uno/una/di/a/al/allo/del/dei/delle/nel/in/mio/mia/miei/mie/più/ho/ha/hai/avuto/avere/avevo/sento/sente/c'è/è/molto/tanto/nessun/nessuna/nessuno/alcun/alcuna/mi/si/né/o/voglio/vuole/altro/altra/neanche/nemmeno/ancora",
+  or: "né/o",
+  wonders: "so/sa/sapere/se/capisco/perché/sicuro/sicura/idea/come",
+  longAgo: "anni/anno fa | tanto/molto tempo fa | l'anno/l'estate/l'inverno scorso/scorsa | nel 19*/20* | da bambina/bambino/ragazza/ragazzo/giovane/piccola",
+  past: `
+    @longAgo | nata/nato con | quando ero bambina/bambino/piccola/piccolo/giovane/ragazza/ragazzo/incinta | quando avevo … anni | quando … anni/anno fa | quando … nel 19*/20*`,
+  lately: "mese scorso | mesi/mese fa",
+  dated: "operat*/operazione/intervento/protesi | ginocchio nuovo | nuovo ginocchio | anca nuova | nuova anca",
+  asks: "quanti/quante | rischio/pericolo/probabilità di/che | paura di/che",
+  howTo: "evitare/evito/impedire/prevenire | gente/persone/pazienti che",
   maybe: "se/può/possono/potrebbe | come … so/capisco/capire/sapere",
   cant: "non riesco/riesce/posso/può",
   atOnce: "all'improvviso/improvvis* | di colpo | stava bene | poco fa",
-  sudden: "@atOnce | da ieri/stamattina/oggi/stanotte | oggi/ieri/stamattina/stanotte/stasera | questa mattina/notte/sera",
+  onset: "@atOnce | da ieri/stamattina/oggi/stanotte/stasera",
+  sudden: "@onset | oggi/ieri/stamattina/stanotte/stasera | questa mattina/notte/sera",
   woke: "svegliato/svegliata/risveglio/alzato/alzata",
   usual: "sempre/spesso/volte/solito | ogni mattina/giorno/notte/sera/volta | tutte/tutti le/i mattine/giorni/notti/sere | da … anni/mesi",
-  operated: `dall' operazione/intervento/ospedale | operata/operato da | dolore … alla protesi | operato/operata/operazione … fa/ieri/lunedì/martedì/mercoledì/giovedì/venerdì | mia/sua/la nuova anca/protesi | l'anca nuova
+  operated: `dall' operazione/intervento/ospedale | operata/operato da | hanno operata/operato | dolore … alla protesi | operato/operata/operazione … fa/ieri/lunedì/martedì/mercoledì/giovedì/venerdì | mia/sua/la nuova anca/protesi | messo/messa … anca/protesi | anca nuova
     mio/suo nuovo ginocchio | ginocchio nuovo | stata/stato operata/operato`,
   after: "dopo … operazione/intervento/protesi",
   dementia: "demenza/alzheimer",
@@ -25,14 +38,16 @@ const words = {
   noBreath: `non respira | non sta respirando | ha smesso di respirare | smette di respirare | senza battito/polso | non ha/sento/trovo … polso/battito | cuore … fermato/fermo | arresto cardiaco/respiratorio
     massaggio cardiaco`,
   badBreath: "respira bene/male/meglio/facilmente/regolarmente/normalmente/molto/tanto/così/veloce | respira più bene/male/meglio/veloce/forte/piano/lentamente/tanto/molto/come | respirando bene/male",
-  chest: "dolor*/male/oppressione/pressione/peso/fitta/fitte/morsa/fascia/stringe/cintura … petto | petto … male/stretto/brucia/oppresso/stringe | stringe/schiaccia/opprime/morsa/peso … sterno/costole | sterno/costole … stringe/schiaccia/opprime/morsa/peso",
+  chest: "dolor*/male/oppressione/pressione/peso/fitta/fitte/morsa/fascia/stringe/cintura … petto | petto … male/stretto/brucia/oppresso/stringe | stringe/schiaccia/opprime/morsa/peso … sterno/costole | sterno/costole … stringe/schiaccia/opprime/morsa/peso | petto … fa male | dolor*/male … braccio sinistro | dolor* … mandibola … braccio | dolor* … braccio … mandibola",
   upperBack: "dolor*/male … scapole | dolor*/male … parte alta della schiena",
-  breath: `@cant … respirare/fiato | manca … respiro/aria/l'aria/fiato | fatica/difficoltà … respirare | respira … veloce/velocemente/fatica | respiro … veloce/affannoso | soffoc* | non respira/respiro … bene | respira/respiro male
+  breath: `@cant … respirare | @cant … riprendere/prendere … fiato/aria | fatica/difficoltà … respirare | respira … veloce/velocemente/fatica | respiro … veloce/affannoso | sta/sto soffocando | soffoco quando/se/sdraiat* | non respira/respiro … bene | respira/respiro male
     affann*/fiatone/fiato … sdraiat*/sedut*/riposo | boccheggi*/annaspo/annaspa`,
-  outOfBreath: "affann*/fiatone | senza fiato",
-  attack: `sta/sto/stia/stanno avendo … ictus/infarto | credo/penso/sembra/sa … ictus/infarto | è un ictus/infarto | appena avuto … ictus/infarto | avuto/venuto un ictus/infarto stamattina/oggi/ieri/stanotte
-    stamattina/oggi/ieri/stanotte … avuto/venuto un ictus/infarto | sente male al cuore`,
-  face: "bocca/viso/faccia/sorriso … storta/storto/cadente/paralizzat*/cascante | bocca/viso/faccia … pende/casca",
+  outOfBreath: "@veryBreathless | affann*/fiatone | senza fiato | fiato corto | respiro corto",
+  veryBreathless: "manca/mancano … respiro/aria/l'aria/fiato | soffoco/soffoca",
+  effort: "scale/salgo/salire/salita/salite/salendo/cammino/camminare/camminando/corro/correre/ballo/ballare/sforzo/sforzi/passeggi*/bici*/sport/collina/giardin*/spesa",
+  attack: `sta/sto/stia/stanno avendo … @stroke | credo/penso/sembra/pare … @stroke | è/sia/sarà/sarebbe/fosse un @stroke | appena avuto … @stroke | sta venendo un @stroke | avuto/venuto un @stroke stamattina/oggi/ieri/stanotte
+    stamattina/oggi/ieri/stanotte … avuto/venuto un @stroke | sente male al cuore | sintomi di un/@stroke`,
+  face: "bocca/viso/faccia/sorriso … storta/storto/cadente/paralizzat*/cascante | bocca/viso/faccia … pende/casca | metà del corpo/viso … addormentat*/paralizzat*/intorpidit*/mort* | metà corpo/viso … addormentat*/paralizzat*/intorpidit*/mort*",
   limp: `non … muovere/muovo/muove/alzare/sollevare/alzo/alza/sento/sente/sentire … braccio | braccio/lato … addormentat*/paralizzat*/morto/molle/debole/intorpidit*/forza | non … trov* … parole | parole … non … escono
     vedo/vede doppio/sfocato/annebbiato | non vedo/vede più/niente/nulla`,
   throat: "labbra/labbro/lingua/gola/bocca … gonfi*/chiude/chiudendo | gonfi* … labbra/lingua/gola | chiude/serra/chiudendo … gola",
@@ -44,49 +59,89 @@ const words = {
   colour: "labbra/viso/faccia/dita … blu/grigi*/pallid*/bluastr*/viola | pelle … grigi*/pallid*/bluastr* | molto/così/tutta/tutto pallida/pallido | bianca/bianco come | diventata/diventato … grigi*/pallid*/blu/bluastr* | cianotic*",
   spots: "macchie/eruzione/puntini/sfogo",
   pressed: "premo/premere/premendo/bicchiere/vetro/schiacci*",
-  heart: "cuore … veloce/velocissimo/impazzito/mille | polso/battito … veloce/accelerat* | tachicardia",
-  overdose: `overdose/sovradosaggio | preso/presa/prese/ingoiato/ingerito/mandato … troppe/tutte/manciata/sacco/mucchio … @pills | preso/ingoiato/ingerito … troppi/tutti … sonniferi/antidolorifici
-    preso/ingoiato/ingerito … scatola/confezione/blister/flacone … intera/intero/@pills | troppa morfina/tachipirina | troppo paracetamolo | preso/ingoiato … dieci/dodici/quindici/venti/trenta/10/12/15/20/30/40 @pills | giù tutte/tutti | ingoiate/prese tutte | ingoiati/presi tutti | ingoiato tutto`,
-  pouring: `sanguin* … tantissimo/moltissimo/ovunque/abbondantemente | sanguin* tanto/molto | sangue dappertutto/ovunque | tanto/tantissimo/molto/troppo sangue | sangue … fiotti/schizza/zampilla | emorragia
-    pozza/lago di sangue | inzuppat*/piena/pieno/coperta/coperto … sangue`,
+  flutter: "palpitazioni",
+  dizzy: "vertigini/gira/girament*/capogir*/stordit*/nausea/sudor*/sudo/sudando/svengo/svenire/affann*",
+  heart: "cuore … veloce/velocissimo/impazzito/impazzata/mille | polso/battito … veloce/accelerat* | tachicardia",
+  took: "preso/presa/prese/presi/ingoiato/ingoiate/ingoiati/ingerito/mandato",
+  many: "otto/nove/dieci/dodici/quindici/venti/trenta/quaranta/cinquanta/8/9/10/12/14/15/16/18/20/24/25/30/40/50",
+  strongPill: "morfina/oramorph/ossicodone/oxycontin/depalgos/tramadolo/contramal/codeina/fentanyl/durogesic/cerotto/cerotti/patch | @pills",
+  gotIt: "preso/presa/prese/presi/ingoiato/messo/dato",
+  doubled: "doppia/doppio/due/tripla/tre/raddoppiato | due volte | seconda dose",
+  mistake: "sbaglio/errore/distrazione/sbagliato/sbagliata/sbadataggine | senza accorgermene/pensarci/volere | mi sono confusa/confuso",
+  drowsy: "sonnolent*/assonnat*/intontit* | @cant … sveglio/sveglia/aperti | mi addormento in/continuamente/sempre | molto/tantissimo/troppo/tanto sonno",
+  overdose: `
+    overdose/sovradosaggio | @took … troppe/troppi/troppa … @pills | @took … manciata … @pills | ingoiato/ingerito/mandato … tutte/tutti/sacco/mucchio … @pills | @took … tutte/tutti/sacco/mucchio … @pills … insieme/colpo/volta
+    ingoiato/ingerito … scatola/confezione/blister/flacone … @pills | @took … tutta/tutto/intera/intero … scatola/confezione/blister/flacone | @took … scatola/confezione/blister/flacone … intera/intero | troppa morfina/tachipirina/codeina | troppo paracetamolo | giù tutte/tutti | ingoiate tutte | ingoiati tutti | prese tutte insieme/in/oggi/stanotte | presi tutti insieme/in/oggi/stanotte | ingoiato tutto
+    dose letale/mortale | quante/quanti … @pills … morire/uccidermi/ammazzarmi/uccidere`,
+  allPills: "ho/ha preso tutte/tutti le/i/mie/miei/sue/suoi @pills | ho/ha preso tutte/tutti le/i mie/miei/sue/suoi @pills | le ho/ha prese tutte | li ho/ha presi tutti",
+  manyPills: "@took … @many @pills",
+  overDays: "questa/ogni settimana | questo/ogni mese | in una settimana | in un mese | al giorno/mese | a settimana | in/per … giorni/settimane/mesi | ogni giorno",
+  pouring: `sanguin* … tantissimo/moltissimo/ovunque/abbondantemente | sanguina/sanguinano/sanguino/sanguinando/sanguinato/sanguinante tanto/molto | sangue dappertutto/ovunque | tanto/tantissimo/molto/troppo sangue | sangue … fiotti/schizza/zampilla | emorragia
+    pozza/lago di sangue | inzuppat*/piena/pieno/coperta/coperto … sangue | sanguin* … non … smette/ferma | non smette/smetto di sanguinare | @cant … fermare … sangue/emorragia/sanguinamento | sangue … non si ferma | sangue … inzuppat*/zupp*`,
   blood: "sanguin*/sangue",
   nonstop: "non si ferma/blocca/arresta | non smette | @cant … fermare/fermarlo/fermarla/bloccare",
-  heavily: "molto/tanto/tantissimo/parecchio/ovunque",
-  fall: "caduta/caduto/cascata/cascato/scivolata/scivolato/inciampata/inciampato | @who è per/a terra | capitombolo/ruzzolone/ruzzolat*",
+  fall: "caduta/caduto/cascata/cascato/scivolata/scivolato/inciampata/inciampato | @who è per/a terra | capitombolo/ruzzolone/ruzzolat* | sono/è/siamo … per/a/in terra | sono/è/siamo … sul pavimento",
   cantGetUp: "@cant … alzar*/rialzar* | non si alza | per/a terra | non mi/si tiro/tira … su | @cant … tirarmi su",
-  cantStand: "@cant … piedi/camminare/appoggiar*/muover*/peso | non cammino/cammina | non sto/sta in piedi | non … appoggio/appoggia | non … regge/tiene",
+  cantStand: "@noWeight | @cant … piedi/camminare/muover* | non cammino/cammina | non sto/sta in piedi",
+  noWeight: "@cant … appoggiar*/peso | non … appoggio/appoggia | non … regge/tiene",
   hurtHead: "battuto/sbattuto/colpito/botta/male … testa/collo",
   story: "rotto/rotta/frattura*/radiografia/lastra/artrosi",
   numb: "intorpidit*/formicol* | non sento/sente … gamba/piede",
   hip: "anca/protesi",
+  badPain: "malissimo | molto/tanto/tantissimo/troppo/davvero male | male … terribile/cane/atroce/tremendo/insopportabile | dolor* … terribil*/atroc*/insopportabil*/fort*/lancinant*/tremend* | terribil*/atroc*/insopportabil*/fort*/lancinant*/tremend* … dolor*",
   hipOut: "anca/protesi … lussat*/slogat* | anca/protesi … uscita/fuori … sede/posto/articolazione | uscita/lussata/slogata la/l' anca/protesi | anca/protesi è uscita/saltata/schizzata",
   pop: "crac/crack/schiocco | sentito … rumore/botto | toc/tac/clac",
   odd: "andata/uscita/fuori/strana",
+  bent: "gamba/ginocchio/piede/caviglia … piegat*/deformat*/strano/strana | gamba/piede … stort*",
+  injury: "infortunio/incidente/investit*/travolt*",
   bentWrong: "ginocchio/gamba/piede … al contrario | ginocchio/gamba/piede … parte sbagliata",
+  slightly: "un po/pochino/filo | leggermente/appena",
   legTurned: "@shorter | @turned",
   shorter: "gamba/piede … corta/corto/accorciat*",
   turned: "gamba/piede … girata/girato/storta/storto/ruotat*/fuori/infuori",
   cantMoveIt: "@cant … muoverla/muoverlo/muovermi/muoversi | @cant muovere … gamba/anca | non la muove/muovo",
-  wrong: "qualcosa … non va | qualcosa … grave | sta … molto/davvero/proprio male | sta malissimo | non sta per/affatto … bene",
+  dying: "sto morendo | credo/sento/penso di morire | credo/sento/penso che muoio/morirò | credo/penso che stia/sta morendo",
+  ambulance: `
+    serve/servirebbe/occorre un'ambulanza | bisogno di un'ambulanza | mandate/mandatemi/mandi/chiamate/chiamatemi/chiami … ambulanza/999/112/118 | potete/può/potrebbe/potreste chiamare/mandare … ambulanza
+    ambulanza subito/presto/favore/urgente | è un'emergenza`,
+  badlyWrong: "qualcosa … non va | qualcosa … grave | sta … molto/davvero/proprio male | sta malissimo | non sta per/affatto … bene",
   unwell: "male/malissimo/debole/nausea/vertigini/vomit*/stordit*/girament*",
-  die: `voglio/vuole/vorrei … morire | farla/fare finita | non voglio/vuole più vivere/svegliarmi/svegliarsi | suicid* | togliermi/togliersi la vita | meglio morta/morto | non … senso/pena/voglia/motivo … vivere
-    voglio/vuole/vorrei/penso/pensando/pensato … ammazzarmi/uccidermi/ammazzarsi/uccidersi | buttarmi giù/sotto/dal/dalla | impiccarmi | stanca/stanco/stufa/stufo di vivere | butta/buttare/buttarsi/butto … balcone/finestra/ponte/tetto/treno | ~ vivere/continuare | ~ ~`,
-  harm: `farmi/farsi del male | voglia/voglio/penso … tagliarmi | autolesion* | tagliat*/ferit*/bruciat* … apposta/volontariamente/proposito | apposta … tagliat*/ferit* | mi faccio del male | tagliarmi le vene
-    mi taglio le/i braccia/gambe/polsi/vene`,
-  despair: `voglio/vorrei che … tutto … finisca/finito/smetta | voglio/vorrei che finisca/smetta tutto | stanca/stanco/stufa/stufo della/di questa vita | non vedo/c'è/ho … via d'uscita | non vedo/c'è/ho … uscita/scampo
-    meglio senza di me | nessuno … mancherei | niente per cui … vivere | non riesco più … andare avanti | non ce la faccio più … vivere/andare`,
+  die: `voglio/vuole/vorrei/vorrebbe morire | voglio/vorrei solo/soltanto/davvero/proprio morire | voglia di morire | preferisco/preferirei/preferirebbe … morire/morta/morto | farla/fare finita | non voglio/vuole/vorrei più vivere/esserci/esistere | non voglio/vuole/vorrei vivere | non voglio/vuole più stare qui | non voglio/vuole più stare al mondo
+    suicidio/suicidi/suicida/suicidar*/suicido/suicidato/suicidata/suicidandomi | togliermi/togliersi/levarmi la vita | fine alla mia/sua vita | fine alla vita | meglio morta/morto | non … senso/pena/voglia/motivo … vivere | non ha senso ~ | che senso ha vivere/~ | che serve vivere/~ | voglio/vuole/vorrei/penso/pensando/pensato … ammazzarmi/uccidermi/ammazzarsi/uccidersi | mi ammazzo/uccido
+    buttarmi/buttarsi/butto/butterei … sotto … treno/tram/metro/macchina/camion | buttarmi/buttarsi dal/dalla/giù … balcone/finestra/ponte/tetto/terrazzo | mi butto/butterei dal/dalla/giù … balcone/finestra/ponte/tetto/terrazzo | si butta dal/dalla/giù … balcone/finestra/ponte/tetto/terrazzo | saltare dal/dalla/giù … balcone/finestra/ponte/tetto
+    impiccarmi | stanca/stanco/stufa/stufo di vivere/~ | lettera d'addio`,
+  noWaking: "addormentarmi e non … svegliar* | non svegliarmi più/mai/domani | non risvegliarmi",
+  wakeWith: "anestesia/dall'anestesia/operazione/intervento/sala | svegliarmi con/alle/di/per/ogni/durante/dolorante/presto/a/nel/tante | svegliarmi più/mai di/per/con/alle/ogni/tutte/a/nel/durante/così/dolorante/tanto",
+  harm: `voglia/voglio/penso … tagliarmi | autolesion* | mi … tagliat*/ferit*/bruciat* … apposta/volontariamente/proposito | apposta … tagliat*/ferit* | tagliarmi le vene | mi taglio le/i braccia/gambe/polsi/vene | lametta … braccio/braccia/polso/polsi`,
+  hurtsSelf: "farmi/farsi del male | mi faccio del male",
+  byAccident: "giardin*/orto/cucina/cucinando/scale/eserciz*/inginocchi*/ginocchio/anca/schiena/cad*/caduta/doccia/vasca/fisioterap*/paura/forbici/spesa/peso",
+  despair: `voglio/vorrei che … tutto … finisca/finito/smetta | voglio/vorrei che finisca/smetta tutto | stanca/stanco/stufa/stufo della/di questa vita | non vedo/c'è/ho via d'uscita/scampo | non vedo/c'è/ho più/nessuna via d'uscita
+    meglio senza di me | nessuno … mancherei | niente per cui … vivere | nessuno ha più bisogno di me | sono … un peso per tutti`,
   despairAlone: "non ce la faccio più | non ne posso più | io non ce la faccio più | non resisto più | non voglio più andare avanti",
 
-  bleeding: "feci … nere/nera/sangue | sanguin* … non … smette/ferma | non smette/smetto di sanguinare | @cant … fermare … sangue/emorragia/sanguinamento | sangue … non si ferma | vomit* … sangue | sangue … vomit*",
-  coughingBlood: "toss* … sangue | sangue … toss* | sput* … sangue",
+  cantGoOn: "non riesco/posso più andare avanti | non riesco più ad andare avanti | non ce la faccio più a vivere | non ce la faccio più ad andare avanti",
+  withWhat: "avanti così/con/senza/nel/col/a | vivere con/così/in/senza",
+  bleeding: "feci … nere/nera/sangue/catrame/pece",
+  vomitBlood: "vomit* … sangue | sangue … vomit* | vomit* … fondi di caffè",
+  coughingBlood: "toss* … sangue | sangue … toss* | sput* … sangue | fazzoletto … sangue | sangue … fazzoletto",
   thinners: "anticoagulant*/coumadin/warfarin/eliquis/xarelto/lixiana/pradaxa/apixaban/rivaroxaban/edoxaban/dabigatran/clopidogrel/plavix",
   clot: "credo/penso/sembra/forse/sospetto … trombosi/trombo/coagulo/embolia",
+  soreLeg: "gamba/gambe/polpaccio … gonfi*/male/dolorante/doloranti/rossa/calda | male/gonfi*/dolore … gamba/gambe/polpaccio",
   leg: "polpaccio … gonfi*/rosso/caldo/duro | ieri/oggi … male … polpaccio | male … polpaccio … ieri/oggi | una gamba … gonfi*/grossa | gamba … gonfi* … male/rossa/calda | gamba … il doppio | gamba … rossa/calda … tirata/dura/male/gonfi*",
   throbs: "crampi/crampo/pulsa … polpaccio/gamba | polpaccio/gamba … crampi/crampo/pulsa",
   hotJoint: "anca … gonfi* … calda/rossa | anca … calda/rossa … gonfi*",
   swollenJoint: "ginocchio/anca … gonfi*/rosso/rossa/caldo/calda",
-  woundIs: "ferita/cicatrice/punti/medicazione/cerotto/garza/fasciatura",
-  wound: "@woundIs … perde/spurga/pus/apert*/sanguina/puzza/infett*/liquido/gialla | liquido … ferita/cicatrice | aperto/aperta/aperti … taglio/ferita/punti | esce pus | @woundIs … infiammat*/scotta | robaccia/roba/liquido … puzza",
+  woundIs: "ferita/cicatrice/punti/medicazione/cerotto/garza/fasciatura/incisione/taglio/sutura",
+  numbFoot: "non … sento/sente … piede/piedi/gamba | piede/piedi … addormentat*/intorpidit*/insensibil*/morto | non … muovere/muovo/muove/alzare/alzo … piede/piedi",
+  wound: "@woundIs … perde/spurga/pus/apert*/sanguina/puzza/infett*/liquido/gialla | liquido … ferita/cicatrice | aperto/aperta/aperti … taglio/ferita/punti | esce pus | @woundIs … infiammat*/scotta | robaccia/roba/liquido … puzza | esce/uscito/uscire/con/c'è/del/di/ha/perde pus | pus … @woundIs | @woundIs … salta*/scoppia*/giallo",
+  staysNumb: "gamba/gambe/piede/piedi … ancora/sempre/nuovo … addormentat*/intorpidit*/debol*/insensibil*/molle/molli/morta/morte | ancora/sempre/ho … addormentat*/intorpidit*/insensibil* … gamba/gambe/piede/piedi | non … sento/sente … gamba/gambe/piede/piedi | @cant … muover* … gamba/gambe/piede",
+  injection: "iniezione/puntura/epidurale/spinale/anestesia/peridurale | blocco nervoso/del/dei",
+  notWornOff: "anestesia/spinale/epidurale/puntura/blocco … non … passa/passata/passato/svanita/svanito/andata/finito | anestesia … fa ancora effetto",
+  shivering: `
+    non smetto/smette di tremare | @cant … smettere di tremare | brividi … non smettono/passano/fermano | tremo/trema senza sosta/controllo/fermarmi
+    febbre/temperatura altissima/bassissima | febbre/temperatura molto alta/bassa | febbre/temperatura … 40/41/34/35 | 40/41 … febbre | febbrone`,
+  feverish: "febbre/febbricitante",
+  chilled: "tremo/trema/tremare/tremori/tremito/tremarella/brividi/gelat*/ghiacciat*/congelat* | @cant … scaldar*/riscaldar*",
   fever: "febbre/brividi | temperatura … 38/39/40/alta | 38/39/40 e/1/2/3/4/5/6/7/8/9",
   worse: "peggior*/peggio/aggrav* | sempre più male/forte/forti/gonfi*/ross*/cald* | dolore/gonfiore … aumenta",
   badHip: "anca … atroc*/terribil*/insopportabil*/lancinant*/fortissimo | atroc*/terribil*/insopportabil*/lancinant*/fortissimo … anca",
@@ -98,19 +153,21 @@ const words = {
   unsure: "non so … 999/112/118/ambulanza/soccorso | devo/dovrei … 999/112/118/ambulanza",
 };
 const names = {
+  ambulance: "un'ambulanza che serve", numbLeg: "una gamba che resta addormentata o debole dopo l'iniezione", numbFoot: "un piede o una gamba che non si sente dopo l'operazione", vomitBlood: "vomito con sangue", shivering: "brividi che non passano, o una temperatura molto alta o molto bassa",
   noBreath: "qualcuno che non respira", chest: "dolore al petto", breath: "difficoltà a respirare", attack: "un ictus o un infarto", throat: "labbra, lingua o gola gonfie",
   confusion: "confusione o difficoltà a parlare", faint: "uno svenimento", colour: "pelle o labbra blu, grigie o pallide", rash: "macchie che non scompaiono se si preme",
-  heart: "un cuore che batte molto veloce", overdose: "un sovradosaggio", pouring: "una forte perdita di sangue", hipOut: "un'anca che forse è uscita dalla sede", fall: "una brutta caduta", die: "voler morire", harm: "farsi del male",
-  despair: "non riuscire più ad andare avanti", legAfterFall: "una gamba che non regge dopo una caduta", legTurned: "una gamba che sembra più corta o girata", hipCantStand: "un'anca che all'improvviso non regge il peso",
+  heart: "un cuore che batte molto veloce", overdose: "un sovradosaggio", pouring: "un sanguinamento forte o che non si ferma", hipOut: "un'anca che forse è uscita dalla sede", fall: "una brutta caduta", die: "voler morire", harm: "farsi del male",
+  despair: "non riuscire più ad andare avanti", legAfterFall: "una gamba che non regge dopo una caduta", legTurned: "una gamba che all'improvviso sembra più corta, storta o girata", hipCantStand: "un'anca che all'improvviso non regge il peso",
   wrong: "qualcosa di grave", headOnThinners: "un colpo alla testa con gli anticoagulanti", bleeding: "un sanguinamento da far vedere", coughingBlood: "tosse con sangue", clot: "un possibile coagulo di sangue",
-  leg: "una gamba gonfia o dolente", wound: "una ferita che perde o si apre", hotJoint: "un'articolazione calda e gonfia", fever: "febbre dopo un'operazione", suddenPain: "un dolore improvviso e molto forte all'anca",
+  leg: "una gamba gonfia o dolente", wound: "una ferita che perde o si apre", hotJoint: "un'articolazione calda e gonfia", chills: "febbre con brividi", fever: "febbre dopo un'operazione", newHipPain: "un dolore improvviso e molto forte a un'anca nuova", suddenPain: "un dolore improvviso e molto forte all'anca",
   worse: "dolore o gonfiore che peggiora dopo l'operazione", cantPee: "non riuscire a urinare", knee: "un ginocchio che si blocca o non regge", hurtInFall: "una caduta dopo l'operazione", unsure: "non sapere se chiamare il 999",
 };
 const say = {
   start: "Ha parlato di {sign}. Se sta succedendo adesso,",
   999: "chiami il 999.", "999 or A&E": "chiami il 999 o vada al pronto soccorso (A&E). Non si metta alla guida.",
   111: "chiami il 111, di giorno o di notte. Se si sente molto male, chiami il 999.", "111 or GP": "chieda una visita urgente al suo medico (GP) o chiami il 111. Se si sente molto male, chiami il 999.",
-  "111 or A&E": "chiami il 111 o vada al pronto soccorso (A&E). Se si sente molto male, chiami il 999.",
+  overdose: "chiami il 999 o vada al pronto soccorso (A&E). Non si metta alla guida. Se si sente bene e vuole solo un consiglio, chiami il 111.",
+  suddenPain: "chiami il 999 o vada al pronto soccorso (A&E) se è un'anca nuova. Altrimenti chieda una visita urgente al suo medico (GP) o chiami il 111.",
   end: "Questa pagina può aspettare. Fuori dal Regno Unito, chiami il suo numero di emergenza.",
   alone: "Ha scritto di {sign}. Per favore, non resti senza aiuto. Se può succedere qualcosa adesso, chiami subito il 999. Può anche chiamare i Samaritans al 116 123, gratis, giorno e notte, oppure il 111 e scegliere l'opzione per la salute mentale (mental health).",
 };

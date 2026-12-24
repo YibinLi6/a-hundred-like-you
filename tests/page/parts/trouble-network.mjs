@@ -2,7 +2,10 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
-import { caption, openPage, ready, scene, textOf } from "../helpers/window.mjs";
+import { gate } from "../helpers/model.mjs";
+import { openSlips } from "../helpers/offers.mjs";
+import { visitWith } from "../helpers/visits.mjs";
+import { caption, openPage, ready, scene, textOf, write } from "../helpers/window.mjs";
 
 const KNEEL = "I want to kneel in my garden again, it's my knee.";
 const FAILED = /ERR_FAILED|Failed to (load|fetch)/;
@@ -50,6 +53,21 @@ export function troubleNetwork(world) {
     });
   }
 
+  // The AI is off, and code asks our desks. Whom the page may ask is known only when all files of the guide are there. It
+  // waits a few seconds for them, and on a slow line a question then got "No AI is set up", which a desk could have answered.
+  test("with the AI off, a question on a slow line still goes to the desk", async (t) => {
+    const { open, step } = gate();
+    const page = await openPage(t, world.sites, {
+      kept: visitWith(["knee-night"], { off: true }), place: { scene: "answer", question: "knee-night" },
+      before: (page) => page.route("**/runtime/engine.js", async (route) => { await step(); await route.continue().catch(() => {}); }),
+    });
+    await write(page, "What helps me sleep after the operation?");
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(() => /is reading what you wrote|No AI is set up/.test(document.getElementById("guide").textContent));
+    open();
+    await page.locator("dialog.request[open]").getByRole("button", { name: "Send it" }).waitFor();
+  });
+
   // The page has come, they write, and the line is gone in the moment when their words go. Whoever were told to load the
   // page again would have to write it all again.
   test("words that are sent while the line is gone can go again with one tap", async (t) => {
@@ -62,6 +80,19 @@ export function troubleNetwork(world) {
     await page.locator("#guide .caption").getByRole("button", { name: "Try again" }).click({ timeout: 3000 });
     await scene(page, "heard");
     assert.match(await caption(page), /^I heard “kneel in my garden again”\./);
+  });
+
+  // Somebody has only tapped so far, so what checks the words of an AI has not been needed yet. They say yes to an offer on
+  // a train that enters a tunnel. "Asking the evidence desk" stood there for good, without a box to write in.
+  test("whoever says yes to an offer while the line is gone reads what is wrong, and one tap asks again", async (t) => {
+    const page = await openPage(t, world.sites, { kept: visitWith(["knee-stand"], { told: [] }), place: { scene: "answer", question: "knee-stand" }, expected: /ERR_INTERNET_DISCONNECTED|Failed to (load|fetch)/ });
+    await openSlips(page);
+    await page.context().setOffline(true);
+    await page.locator("#guide .offer .yes").click();
+    assert.match(await caption(page), /^The page could not load all of its own files\. /);
+    await page.context().setOffline(false);
+    await page.locator("#guide .caption").getByRole("button", { name: "Try again" }).click();
+    await scene(page, "found");
   });
 
   // They have written two lines, slowly, and one part of the page did not come. "Load it again" gives them an empty box.

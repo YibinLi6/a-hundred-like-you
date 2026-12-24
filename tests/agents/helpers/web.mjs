@@ -47,11 +47,14 @@ const listeners = new Set();
 globalThis.location = new URL(`${PAGE}/`);
 globalThis.window = { addEventListener: (_, listener) => listeners.add(listener), removeEventListener: (_, listener) => listeners.delete(listener) };
 
+/** The hidden frames that are on the page right now. */
+export const frames = new Set();
 /** As much of an <iframe> as the runtime needs. */
 class Frame {
   contentWindow = { postMessage: (_, origin, [port]) => this.#serve(port) };
 
   async load() {
+    frames.add(this);
     const site = siteAt(this.src);
     if (!site || site.isSilent || !site.fileAt(this.src)) return; // then nobody says that it is ready
     this.entries = await this.#entries(site);
@@ -87,12 +90,13 @@ class Frame {
   }
 
   remove() {
+    frames.delete(this);
     this.port?.close();
   }
 }
 // Everything else on the page, such as what a screen reader says. Nobody looks at it here.
 const part = () => ({ setAttribute() {}, addEventListener() {}, append: (one) => setTimeout(() => one?.load?.().catch(console.error)) });
-Object.assign(document, { cookie: "", createElement: (tag) => (tag === "iframe" ? new Frame() : part()), body: part() });
+Object.assign(document, { cookie: "", createElement: (tag) => (tag === "iframe" ? new Frame() : part()), querySelectorAll: () => [...frames], body: part() });
 
 // --- The sites ----------------------------------------------------------------------------------------------
 
@@ -164,6 +168,7 @@ export async function close() {
  */
 export async function openPage({ answers = {}, own = false, none = false, kept = null } = {}) {
   globalThis.sessionStorage?.clear(); // newer versions of Node have one, and it would still hold the last visitor's AI
+  globalThis.location = new URL(`${PAGE}/`);
   const { visit, partners } = await openVisit();
   const agents = new VisitAgents({ visit, base: `${PAGE}/` }), asked = [], heard = [];
   agents.askVisitor = async ({ kind, site, request, why }) => {
@@ -176,4 +181,13 @@ export async function openPage({ answers = {}, own = false, none = false, kept =
   await agents.start();
   if (none) agents.manifest.llm_router.publisher_funded = false;
   return { visit, agents, partners, asked, heard, said: (words, options) => agents.send(words, options) };
+}
+
+/** A visitor opens the own page of one of our desks, "evidence" or "recovery", with an AI on their computer. Returns its agents. */
+export async function openDesk(name) {
+  globalThis.location = new URL(`${ORIGINS[name]}/`);
+  const desk = await (await import(`${ORIGINS[name]}/js/site.js`)).openDesk();
+  await desk.keys.save({ provider: "local", address: `${model.url}/v1`, model: "scripted" });
+  await desk.start();
+  return desk;
 }

@@ -7,6 +7,9 @@ import { PlainFailure } from "./errors.js";
 const ITEM = "hundred-ai";
 const REMEMBER = "hundred-ai-remember";
 
+/** What the runtime keeps in this tab while somebody is away to sign in: its PENDING_ITEMs. */
+export const SIGNING_IN = ["nsweb-openrouter-pending", "nsweb-otari-pending"];
+
 // Programs that run open models on the visitor's own computer and speak the same protocol.
 const ON_THIS_COMPUTER = [
   { id: "ollama", name: "Ollama on this computer", router: "http://localhost:11434/v1", help: "https://docs.ollama.com/faq" },
@@ -138,6 +141,7 @@ export class Setup {
    * engine starts. Returns { ok, message }, or null when there was none.
    */
   async finishSignIn() {
+    if (!SIGNING_IN.some((item) => this.#waiting(item))) return null; // hardly any visit comes back from one, so it does not load them
     const { OtariConnect } = await import("../runtime/otari-connect.js");
     const { OpenRouterConnect } = await import("../runtime/openrouter-connect.js");
     const connect = [OpenRouterConnect, OtariConnect].find((one) => this.#waiting(one.PENDING_ITEM));

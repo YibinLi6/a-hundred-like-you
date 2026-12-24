@@ -14,6 +14,10 @@ export function arrive() {
   const box = form.elements.say;
   const help = document.getElementById("say-help"), withAi = t(help.textContent);
 
+  // Each line of the title fits, once its letters are there. From then on it may break, for whoever needs more space between them.
+  const title = section.querySelector("h1");
+  document.fonts.load(getComputedStyle(title).font, title.textContent).catch(() => {}).then(() => { title.style.whiteSpace = "normal"; });
+
   // The box grows with the words. Only what comes below it moves down, by --more (arrive.css), and the button
   // that sends the words stays in the window. Where somebody has scrolled away from it, the page stays.
   const send = form.querySelector("[type=submit]");

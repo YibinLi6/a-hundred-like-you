@@ -38,7 +38,7 @@ export function offers({ agents, stage, ask, write, read, keepRoom }) {
   const slips = el("ul");
   const button = (name, look, act) => el("button", { class: look, type: "button", onClick: () => { if (performance.now() - since > FRESH) act(); } }, name);
   const short = el("span", {}); // the question itself, where there is only room for one row
-  const what = button([el("span", {}, t`What exactly?`), short], "btn small what", () => {
+  const what = button([el("span", {}, t`What exactly?`), short, el("small", { class: "ears" }, SPACE, t`Hear the words and say yes or no.`)], "btn small what", () => {
     isWhole = true;
     since = performance.now();
     fit();
@@ -109,7 +109,7 @@ export function offers({ agents, stage, ask, write, read, keepRoom }) {
     // Whoever listens is somewhere else, too, and has to hear where they can say yes or no. A slip can have
     // words in two languages, so what is read out is made of the same elements.
     const words = [title, ...slips.querySelectorAll("blockquote")].flatMap((part) => [...part.cloneNode(true).childNodes, " "]);
-    unsay = read([words, t`The buttons for this are at the end of the page.`]);
+    unsay = read([words, t`To say yes or no, use the link “${t`Skip to the guide`}” at the top of the page.`]);
   }
 
   /** Whether the part of the page on what might help is in sight. A letter waits there that can ask, too, or what came back. */

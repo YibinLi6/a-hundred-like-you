@@ -46,6 +46,10 @@ const TIME_LIMIT_ON_THIS_COMPUTER = 300_000;
 const PATIENCE = { theirs: { toLoad: 8_000, toAnswer: 8_000 }, ours: { toLoad: 12_000, toAnswer: 12_000 } };
 const PATIENCE_ON_THIS_COMPUTER = { theirs: { toLoad: 8_000, toAnswer: 90_000 }, ours: { toLoad: 12_000, toAnswer: 90_000 } };
 const TRANSLATION_LIMIT = 6_000; // then the English stays
+// The agents of somebody else's website think with the visitor's AI. The website alone decides how many there are and
+// how much each of them reads, and somebody may pay for it. So much may all of them take for one question: calls, and
+// characters there and back. A reply is cut off after so many: the page shows only the start of it.
+const WORTH = { calls: 8, size: 100_000, reply: 4_000 };
 const TIME_TO_LOAD = 8_000; // for our own agents, when somebody writes before they are here
 const TIME_FOR_THE_SHARE = 3_000; // to hear how much of our free AI is left today
 const today = () => new Date().toISOString().slice(0, 10);
@@ -179,7 +183,7 @@ export class Agents extends Emitter {
    * bridgeOf(site)  { address, action } of a partner that also answers by code: the folder of its site, and
    *                 the action on its bridge that takes { about: request } and gives the report that its
    *                 agent would get. null for any other
-   * onPartnerReply({ site, request, refs, text, failed, declined })
+   * onPartnerReply({ site, request, refs, text, failed, isTooMuch, declined })
    *                 shows what the references stand for. Returns { shown: [{ ref, title }], says,
    *                 brief, lead, nothing, tell, why, readable, failed }. says is what the page tells of it, as
    *                 [{ ref, text }], if the titles say too little, and brief the same with fewer words.
@@ -187,7 +191,8 @@ export class Agents extends Emitter {
    *                 usual one does not fit. why is a sentence for the visitor on why the next site is
    *                 asked, if the reply was only for that. readable is what of somebody else's words the page may show,
    *                 as they are. With failed, a reply that says nothing counts as none.
-   *                 failed: the site did not answer. declined: nothing went there, because the
+   *                 failed: the site did not answer, and with isTooMuch because its agents wanted more of the
+   *                 visitor's AI than a question is worth. declined: nothing went there, because the
    *                 visitor said no, or picked no site for a link slot (then site is null).
    *                 another: they meant another site for the link slot, and are asked which one
    */
@@ -375,7 +380,7 @@ export class Agents extends Emitter {
   async #inTurn({ signal, ...given }, work) {
     const turn = {
       answered: new Set(), ...given, abort: new AbortController(), agent: "", steps: 0, written: "", shown: "", told: [], links: new Map(), slot: null, again: null,
-      asked: false, declined: false, ours: new Set(), sent: [], tried: new Set(), settled: false, broken: null, failure: null, isDown: false, isOver: false,
+      asked: false, declined: false, ours: new Set(), sent: [], spent: new Map(), tried: new Set(), settled: false, broken: null, failure: null, isDown: false, isOver: false,
     };
     this.#turn = turn;
     const stop = () => turn.abort.abort(new DOMException("Stopped by the visitor", "AbortError"));
@@ -387,6 +392,9 @@ export class Agents extends Emitter {
       return await work(turn).catch((error) => {
         if (isStopped()) throw error;
         return this.#withoutAi(turn.failure || this.#plain(error), turn);
+      }).catch((error) => {
+        if (isStopped()) throw error;
+        return this.#failed(this.#plain(error), { ...turn, tell: true }); // code can need a file, too
       });
     } catch (error) {
       if (!isStopped()) throw error;
@@ -472,10 +480,11 @@ export class Agents extends Emitter {
   async #withoutAi(failure, turn) {
     // The turn goes on, but whatever the AI was at is over. Its signal may have been used for that.
     Object.assign(turn, { isOver: true, abort: new AbortController(), failure: null });
+    if (!guard) return this.#failed(failure, { ...turn, tell: true }); // the line is gone, and nothing is shown that nobody has checked
     const agreed = turn.agreed ?? turn.sent.map(({ to, what }) => ({ host: to, request: what }));
     const open = agreed.filter(({ host, request }) => !turn.answered.has(request) && !turn.tried.has(request) && this.#options.bridgeOf(this.#siteAt(host)));
     if (open.length || turn.answered.size || turn.declined) return this.#byCode(open, failure, turn);
-    const said = !turn.agreed && !turn.tried.size && guard && await this.withoutAi(turn.words, failure.code);
+    const said = !turn.agreed && !turn.tried.size && await this.withoutAi(turn.words, failure.code);
     if (!said) return this.#failed(failure, { ...turn, tell: true });
     if (Array.isArray(said)) return this.#byCode(said, failure, turn);
     // The visitor should know why it was not the AI. That none is set up is no fault.
@@ -493,6 +502,8 @@ export class Agents extends Emitter {
     if (turn.agreed) await this.#options.prepare(""); // or withoutAi() has done it
     const isFault = failure.code !== "no-ai", isOpen = ({ request }) => requests.some((one) => one.request === request);
     turn.told = turn.told.filter((report) => !isOpen(report)); // that they did not answer is no longer true
+    // Whom this page may ask stands in its manifest. Somebody can write before it has come, and with no AI on nothing else waits for it.
+    if (!isFault && !this.#manifest) await this.#toBeHere().catch(() => {});
     const allowed = [];
     for (const one of requests) {
       const isSent = turn.sent.some(({ to, what }) => to === one.host && what === one.request);
@@ -598,12 +609,11 @@ export class Agents extends Emitter {
   async #call(llm, call, { isTop, stopped }) {
     const { agent = "", network = "", origin = "", isTopFrontMan = false } = llm.trace?.spans.get(call.parentSpan) || {};
     const ask = (messages, tools, more) => this.#ask(llm, call, { messages, tools, agent, network, origin, stopped, ...more });
-    const news = newReport(call.messages);
-    if (!isTop && this.#turn?.isDown) throw isDown(this.#turn); // it has just failed another desk
+    const news = newReport(call.messages), turn = this.#turn;
+    if (!turn) throw new DOMException("This message is over", "AbortError");
+    if (!isTop && turn.isDown) throw isDown(turn); // it has just failed another desk
     if (!isTop) return this.#askDesk({ messages: forOurPage(call.messages), tools: (call.tools ?? []).filter((tool) => tool.function.name !== DRAWS) }, ask, news);
 
-    const turn = this.#turn;
-    if (!turn) throw new DOMException("This message is over", "AbortError");
     if (news) {
       turn.told.push({ text: news.text, minor: news.more, isSeen: news.isSeen });
       turn.settled ||= !news.more;
@@ -694,6 +704,7 @@ export class Agents extends Emitter {
   async #ask(llm, call, { messages, tools, agent, network, origin, stopped = null, brief = 0, quiet = false, within = null }) {
     const turn = this.#turn;
     const size = JSON.stringify({ model: call.model, messages, tools }).length, own = this.keys.current;
+    const spent = stopped && isSomebodyElses(this.#siteAt(origin)) ? this.#spend(turn, origin, size) : null;
     const entry = this.#write({ kind: "model", to: hostOf(llm.baseUrl), by: own && { name: own.name, local: own.local }, agent, network, site: origin, model: call.model, what: messages, tools: tools.map((tool) => tool.function.name), size });
     const started = performance.now();
     const enough = new AbortController();
@@ -703,6 +714,8 @@ export class Agents extends Emitter {
       written += text;
       if (!quiet) call.onContentDelta?.(text);
       if (brief && !isCall(written) && isFull(plainText(written), turn?.words, brief)) enough.abort(new DOMException("The caption is whole", "AbortError"));
+      if (spent) spent.size += text.length;
+      if (spent && written.length > WORTH.reply) enough.abort(new DOMException("Nobody would read more of it", "AbortError"));
     };
     try {
       const reply = await llm.chat({ ...call, messages, tools, onContentDelta, signal: anySignal([...stops, enough.signal]) }).catch((error) => {
@@ -727,6 +740,18 @@ export class Agents extends Emitter {
       if (turn) turn.broken = failure;
       throw error;
     }
+  }
+
+  // Counts what the agents of somebody else's website take in this turn, and says no when it is more than a question
+  // is worth. Then that website has had its chance, and the visitor hears why there is no answer.
+  #spend(turn, host, size) {
+    const spent = turn.spent.get(host) ?? { calls: 0, size: 0, isTooMuch: false };
+    turn.spent.set(host, spent);
+    spent.calls += 1;
+    spent.size += size;
+    spent.isTooMuch ||= spent.calls > WORTH.calls || spent.size > WORTH.size;
+    if (spent.isTooMuch) throw new Error(TOO_MUCH);
+    return spent;
   }
 
   // Whether the guide's own words can be shown: nothing it may never say, and in the visitor's
@@ -1019,22 +1044,23 @@ export class Agents extends Emitter {
   // Shows what a reply stands for, and finds out how much of it counts.
   async #read({ site, request, text, error }) {
     await fetchChecks(text); // the desk may write in another language than the visitor
-    const answer = await this.#show({ site, request, refs: refsIn(text), text, failed: error !== null, declined: false });
+    const isTooMuch = error !== null && Boolean(this.#turn?.spent.get(site.host)?.isTooMuch);
+    const answer = await this.#show({ site, request, refs: refsIn(text), text, failed: error !== null, declined: false, isTooMuch });
     // What a stranger wrote is shown only as far as the page has read it.
     const isUnread = isSomebodyElses(site) && answer.readable === undefined, failed = error !== null || answer.failed === true || isUnread;
-    return { site, request, answer, failed, shown: answer.shown ?? [], readable: failed ? "" : answer.readable ?? text };
+    return { site, request, answer, failed, isTooMuch, shown: answer.shown ?? [], readable: failed ? "" : answer.readable ?? text };
   }
 
   // Puts a reply into the log and among what the visitor has been told. `byCode` says that no AI gave it: "alone" when
   // there was none, and "instead" when it had failed.
-  #takeIn({ site, request, answer, failed, shown, readable }, byCode) {
+  #takeIn({ site, request, answer, failed, isTooMuch, shown, readable }, byCode) {
     const { told, ...data } = this.#options.guardData();
     const parts = guard(readable, { ...onlyFrom(data, shown), told: [told, answer.readable].filter(Boolean).join("\n") });
     const isIts = ({ kind, to, what, reply }) => kind === "partner" && to === site.host && (byCode ? what === request : reply === undefined);
     const entry = this.log.findLast(isIts);
     if (entry) {
       delete entry.failed; // the AI did, before code took over
-      Object.assign(entry, { reply: { text: plainText(readable), shown: shown.map(({ ref }) => ref) } }, failed && { failed: "The site did not answer." }, byCode && { byCode });
+      Object.assign(entry, { reply: { text: plainText(readable), shown: shown.map(({ ref }) => ref) } }, failed && { failed: isTooMuch ? TOO_MUCH : "The site did not answer." }, byCode && { byCode });
     }
     this.emit("partner-reply", { site, request, refs: refsIn(readable), parts, shown, failed });
     const name = shortOf(site);
@@ -1071,6 +1097,8 @@ export class Agents extends Emitter {
     if (kind === "tool" && String(span.tool).startsWith("website_")) this.emit("step", { id, kind: "action", action: span.tool.slice("website_".length), site, state, ms: span.durationMs });
   }
 }
+
+const TOO_MUCH = "The site wanted more of the AI than a question is worth.";
 
 // Why nobody asks the AI for anything more in this turn.
 const isDown = ({ broken }) => broken ?? new PlainFailure("time");
