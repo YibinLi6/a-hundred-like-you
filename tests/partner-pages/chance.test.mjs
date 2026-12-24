@@ -77,11 +77,11 @@ test("the words say what chance can do, and never more than that", () => {
   const goal = { traits: ["now"] }, worry = { traits: [] }, say = (question, of100, beside) => sayChance(question, of100, beside, 256);
   assert.deepEqual(say(goal, 23, { usual: 28, low: 22, high: 34, where: "inside" }), {
     range: "22 to 34", label: "usual for people who started out alike",
-    sentence: "23 is within what chance does: 28 would be usual, and chance alone puts most hospitals with this many answers between 22 and 34.",
+    sentence: "28 would be usual. By chance alone, most hospitals with this many answers would get 22 to 34, so 23 is nothing unusual.",
   });
   assert.deepEqual(say(worry, 0, { usual: 2, low: 0, high: 4, where: "inside" }), {
     range: "0 to 4", label: "usual across England",
-    sentence: "Under 1 is within what chance does: 2 is usual across England, and chance alone puts most hospitals with this many answers between 0 and 4.",
+    sentence: "2 is usual across England. By chance alone, most hospitals with this many answers would get 0 to 4, so under 1 is nothing unusual.",
   });
   assert.match(say(goal, 20, { usual: 28, low: 22, high: 34, where: "outside" }).sentence, /^20 is outside what chance usually does: .* More of the 256 hospitals lie outside than chance explains\. These figures can't say why\.$/);
   assert.match(say(goal, 100, { usual: 80, low: 72, high: 88, where: "far" }).sentence, /^Chance alone hardly explains the difference: 80 would be usual, .* between 72 and 88\. These figures can't say what does\.$/);

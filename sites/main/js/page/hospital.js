@@ -109,7 +109,7 @@ export function hospital(page) {
   const says = el("div");
   const own = el("div", { class: "own" }, name, why, says);
   const element = el("section", { class: "part pair", id: "hospital" },
-    el("div", {}, el("h2", { class: "t-title", tabindex: "-1" }, t`Your hospital`), el("p", { class: "t-lead" }, t`Every hospital has its own desk. Ask yours what it can say alone.`)),
+    el("div", {}, el("h2", { class: "t-title", tabindex: "-1" }, t`Your hospital`), el("p", { class: "t-lead" }, t`See how it went at your hospital. Most have a page here.`)),
     el("div", {}, search.element, own));
   let question = null;
   let guessed = null; // { place, code }: what the visitor wrote, and the hospital the page took from it

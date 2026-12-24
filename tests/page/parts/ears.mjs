@@ -15,7 +15,7 @@ const ADDING = `heading: Adding up ${facts.desks.text} hospital desks`;
 /** Where the buttons of an offer are, for whoever hears it somewhere else on the page. */
 const YES = "To say yes or no, use the link “Skip to the guide” at the top of the page.";
 /** The title of an answer that was counted before. It says as much as the sentence that comes after the counting. */
-const KNEELING = `heading: ${facts.example.value} of 100 people like you could kneel down and get up again with little or no difficulty, about six months after a new knee. # more could, but with more difficulty. # could not. Some people never try.`;
+const KNEELING = `heading: ${facts.example.value} of 100 people like you could kneel down and get up again with little or no difficulty, about six months after a new knee. # more could, but with more difficulty. # could not. Some never try it.`;
 
 const GOALS = [{ quote: "kneel in my garden again", question: "knee-kneel" }, { quote: "sleep through the night", question: "knee-night" }, { quote: "dance at a wedding", closest: ["knee-walk"] }];
 /** Where a phone has little room, some parts stand higher or lower than where they are read out. */

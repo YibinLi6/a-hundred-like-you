@@ -122,13 +122,13 @@ export function comparePart(world) {
     const few = await openFor("hip-pain", { "now:hip-pain": "2", disability: "yes", anxious: null }), [[, all], ...others] = await rows(few), mine = others.at(-1)[1];
     assert.ok(mine - all > 2, `${mine} and ${all}`);
     assert.equal(await textOf(few, "#compare h2"), "How was it for others?");
-    assert.match(await textOf(few, "#compare .compared"), /Nobody can say what caused the difference\. Compare each row with the first one\. The fewer people there are, the more chance moves a figure\./);
+    assert.match(await textOf(few, "#compare .compared"), /Nobody can say what caused the difference\. Compare each row with the first one\. With few people, chance can change a number a lot\./);
     assert.match(await ask(few, "Why is my number higher than everyone's?"), new RegExp(`^${mine} of 100 people like you [^.]+\\. Of everyone, it was ${all} of 100\\. Chance alone could make that difference\\.`));
 
     const pair = await openFor("knee-kneel", { "now:knee-kneel": "3", disability: "yes", sex: null });
     await countBy(pair, "disability");
     assert.deepEqual((await rows(pair)).map(([, number]) => number), ["3 yes any", "3 no any"].map((group) => kneeling(group).of100));
-    assert.match(await textOf(pair, "#compare .compared"), /Chance alone could make that difference\. The fewer people there are, the more chance moves a figure\./);
+    assert.match(await textOf(pair, "#compare .compared"), /Chance alone could make that difference\. With few people, chance can change a number a lot\./);
 
     const same = await openFor("knee-wound", {}), of100 = ages["knee-wound"].any.map((group) => share(group).of100);
     assert.deepEqual((await rows(same)).map(([, number]) => number), of100);
@@ -152,7 +152,7 @@ export function comparePart(world) {
     await countBy(page, "age");
     assert.deepEqual(await rows(page), ["Under 60", "60 to 69", "70 to 79", "80 or over"].map((name, i) => [name, share(ages["knee-kneel"]["0 yes woman"][i]).of100]));
     const said = await textOf(page, "#compare .compared");
-    assert.ok(said.includes("The fewer people there are, the more chance moves a figure. These four are counted from NHS England's files, not by the desks. For 12 of 100 people with a new knee, the files don't tell the age."), said);
+    assert.ok(said.includes("With few people, chance can change a number a lot. These four are counted from NHS England's files, not by the desks. For 12 of 100 people with a new knee, the files don't tell the age."), said);
 
     await page.locator("#answer .switch").getByRole("button", { name: /^Everyone/ }).click();
     await page.waitForFunction((first) => document.querySelector("#compare .set b").textContent.includes(first), String(share(ages["knee-kneel"]["any any any"][0]).of100));

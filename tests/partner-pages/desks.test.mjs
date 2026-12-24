@@ -242,7 +242,7 @@ test("the range that is usual, and what we say about it, comes from the records,
       const middle = alike ? `${said(usual)} would be usual` : `${said(usual)} is usual across England`;
       const listed = hospitals.includes(code) && questions.includes(id), lower = drawn < low, theForm = listed && lower;
       const expected = {
-        inside: `${said(drawn)} is within what chance does: ${middle}, and chance alone puts most hospitals with this many answers between ${low} and ${high}.`,
+        inside: `${middle}. By chance alone, most hospitals with this many answers would get ${low} to ${high}, so ${said(drawn)} is nothing unusual.`,
         outside: `${said(drawn)} is outside what chance usually does: ${middle}, and chance alone puts most hospitals with this many answers between ${low} and ${high}. More of the ${desks.length} hospitals lie outside than chance explains. ${theForm ? THE_FORM : "These figures can't say why."}`,
         far: `Chance alone hardly explains the difference: ${middle}, and chance puts most hospitals with this many answers between ${low} and ${high}. ${theForm ? THE_FORM : "These figures can't say what does."}`,
       }[beside.where];
