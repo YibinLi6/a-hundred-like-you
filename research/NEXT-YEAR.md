@@ -77,12 +77,16 @@ The two new files have to lie in `data/raw/` as `knee2526.csv` and `hip2526.csv`
   work", whatever it says.
 - **Something new in the files.** If they have another column, or a code for an answer that no earlier file had, the script stops and
   names it. Then we write at the foot of this page what it means and where that is written. In `records.py` only the reading of the
-  answers may change for it. After both are committed the test is run, with `--explained`.
+  answers may change for it. Its new fingerprint is written there too, in a row like the one above, and the old one stays. When all
+  this is committed the test is run, with `--explained`.
 - **A question that is asked in other words, or with other answers,** can't be tested. That goal is left out, with `--without` and its
   name, and we say so. A goal is left out for no other reason.
+- **Answers that look wrong at another hospital** stay in the test. Last time we found some only afterwards. What comes out without
+  them is published as well, but it can't turn a failed test into one that passed.
 - **A mistake in the script itself.** If one turns up afterwards, both results are published, the first one first.
-- **A mistake in the figures.** If we find one before the new files come, we correct the page at once and write it down below. Then
-  the test is made with both, and both results are published.
+- **Other figures on the page.** If we find a mistake before the new files come, we correct the page at once. Whatever changes there,
+  and why, is written down below. The test is made with the figures named above all the same, and once more with the newer ones. Both
+  results are published, and if either has failed, the page changes as the next table says.
 - **No final files by the end of 2027.** Then "Check our work" says that the figures could not be tried on another year.
 
 ## What changes if it fails

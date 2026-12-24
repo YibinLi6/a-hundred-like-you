@@ -36,6 +36,8 @@ export const WHY = {
   source: "a study or an expert without a source",
   word: "the word of a hospital or a doctor without a source",
   risk: "a claim about risk without a source",
+  care: "advice on a medicine, a wound or the first days without a source",
+  personal: "something about your data that no AI can know",
   calm: "a sign called harmless without a source",
   likely: "a chance without a source",
   praise: "praise or blame without a source",
@@ -44,7 +46,8 @@ export const WHY = {
 
 const LINK = /(?:https?:\/\/|www\.)[^\s<>()[\]]+|(?<![\p{L}\p{N}@])[\p{L}\p{N}._%+-]+@[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)+/giu;
 // "nhs.uk/knee". The ending has small letters, or a missing space would make an address: "your knee.It is better".
-const BARE_LINK = /(?<![\p{L}\p{N}@./-])(?:[\p{L}\p{N}-]{2,}\.)+(?:com|org|net|info|gov|edu|eu|uk|de|es|fr|it|pl|pt|ro|tr|cn)(?![\p{L}\p{N}-])(?:\/[^\s<>()[\]]*)?/gu;
+// Our own pages name another website by its address while it has no name: "wbavon.github.io did not answer".
+const BARE_LINK = /(?<![\p{L}\p{N}@./-])(?:[\p{L}\p{N}-]{2,}\.)+(?:com|org|net|info|gov|edu|eu|uk|de|es|fr|it|pl|pt|ro|tr|cn|(?<!\.github\.)io|co|app|dev|biz|xyz|site|online|website|shop|store|click|health|care|clinic|ly|gl|gg|cc|tv|ai|nhs|ca|au|nl|ch|ie|ru)(?![\p{L}\p{N}-])(?:\/[^\s<>()[\]]*)?/gu;
 const PHONE = /(?<![\p{L}\p{N}])(?:\+\d{1,3}|0)[\d\s().-]{8,16}\d(?![\p{L}\p{N}])/gu;
 const PART_OF = new RegExp(`${START}${DIGITS}\\s*(?:in|out\\s+of|of|/|de\\s+cada|sur|von|su|em\\s+cada|na|din)\\s*$`, "u");
 // "9[count:knee-kneel]" would show another figure.
@@ -87,7 +90,7 @@ function visitorsOwn(visitorText) {
 const OUR_TIME = "6 month";
 const keysIn = (text) => findStatistics(text).map((item) => item.key);
 
-const NEEDS_A_CARD = new Set(["source", "word", "risk", "likely", "compare"]);
+const NEEDS_A_CARD = new Set(["source", "word", "risk", "care", "likely", "compare"]);
 
 // The cards a text names as its source, and what is written on one.
 const cardsIn = (text, cards) => referencesIn(text).filter(({ kind, ref }) => kind === "card" && has(cards, ref)).map(({ ref }) => (cards instanceof Map && cards.get(ref)) || {});
@@ -133,7 +136,7 @@ function toldWhole(text, told) {
 }
 
 // What takes the rest of its sentence along when it is struck.
-const TAKES_ALONG = new Set(["calm", "odds", "likely", "praise", "compare", "story", "source", "word", "risk"]);
+const TAKES_ALONG = new Set(["calm", "odds", "likely", "praise", "compare", "story", "source", "word", "risk", "care", "personal"]);
 
 // A call for help is never crossed out with it: "That is normal, but call 111 to be sure." Only
 // what keeps somebody from calling is: "No need to call 111."
