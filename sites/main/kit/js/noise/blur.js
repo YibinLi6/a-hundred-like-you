@@ -16,7 +16,7 @@ export class Blur {
     this.#element = element; this.#still = still;
     this.#canvas = element.appendChild(Object.assign(document.createElement("canvas"), { ariaHidden: "true" }));
     this.#frames = new Frames((now) => this.#draw(now));
-    new ResizeObserver(() => this.#frames.wake()).observe(element);
+    this.#frames.watch(element);
   }
 
   /** `low` to `high` of the hundred: the two ends of the range. */

@@ -45,7 +45,9 @@
 .together:is([data-counts="coming"], [data-counts="clear"]) .note { visibility: visible; }
 
 @media (max-width: 44rem) {
-  .scene { min-height: 0; }
+  /* About as high as the picture will be. With no height the buttons below it would stand further up until the
+     tables come, and then jump away from under a finger. */
+  .scene { min-height: 0; height: 39.5rem; --strip: 2.5rem; }
   .legend { left: 0; right: auto; }
   .legend .long { display: none; }
   .heads [role="columnheader"] { padding-right: .5rem; font-size: min(1rem, 5.3vw); }

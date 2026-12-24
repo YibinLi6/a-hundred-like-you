@@ -232,7 +232,9 @@ function visit(visitor, screen) {
     const { page, step } = await openWindow(t, visitor, screen);
     await step("the last desk", async () => {
       await page.goto(`${at.main}/check/`);
-      await page.getByRole("button", { name: "All but the last" }).click();
+      // As long as a person's press, while the page is still telling its first news. Safari forgets a press if the
+      // text under it is replaced meanwhile.
+      await page.getByRole("button", { name: "All but the last" }).click({ delay: 100 });
       await says(page, "#together [data-aloud]", "One is missing, and the sum is still noise.");
       await page.getByRole("button", { name: "Add the last desk" }).click();
       await says(page, "#together [data-aloud]", "The last desk is in and the noise is gone.");

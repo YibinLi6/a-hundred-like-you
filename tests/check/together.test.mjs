@@ -8,7 +8,7 @@ import { before, test } from "node:test";
 import { countAnswers, readRecords } from "../../sites/main/check/js/records.js";
 import { inRoot, readJson, sha256 } from "../../tools/files.mjs";
 import { REGIONS } from "../../tools/regions.mjs";
-import { openPage, sites, skip, textOf, untilText } from "./helpers/page.mjs";
+import { canPause, holdBack, openPage, sites, skip, textOf, untilText } from "./helpers/page.mjs";
 
 const QUESTION = "knee-kneel";
 const REGION = "north-east";
@@ -159,13 +159,6 @@ test("no hospital is named until somebody points at its person", { skip }, async
   assert.ok(names.includes(await page.locator("#together .tag b").textContent()));
 });
 
-/** Holds a file back, so that a test can do something before it is there. */
-function holdBack(file) {
-  let letGo;
-  const until = new Promise((resolve) => { letGo = resolve; });
-  return { letGo, before: (window) => window.route(file, async (route) => { await until; await route.continue(); }) };
-}
-
 /** Which button looks as if its press counts, although it can't do anything yet. */
 const kept = (page) => page.locator(".kept").evaluateAll((buttons) => buttons.map((button) => button.textContent));
 
@@ -187,6 +180,28 @@ for (const [what, file] of [["the page has its scripts", "**/check/js/main.js"],
     assert.equal(await textOf(page, "#together [data-next]"), "Add the last desk");
   });
 }
+
+for (const [what, act] of [["fails", (route) => route.abort()], ["never comes", () => {}]]) {
+  test(`a font that ${what} doesn't stop the experiment`, { skip }, async (t) => {
+    const page = await openPage(t, world.site, { until: "commit", expected: /ERR_FAILED/, before: (window) => window.route("**/fonts/jost-latin.woff2", act) });
+    await page.locator("#together [data-more]").click({ force: true });
+    await says(page, "One is missing, and the sum is still noise.");
+  });
+}
+
+// If they stood further up until the tables come, they would jump away from under a finger.
+test("on a phone the buttons are from the start where they will stay", { skip }, async (t) => {
+  for (const [width, height] of [[320, 568], [360, 640], [390, 844], [430, 932]]) {
+    const { before, letGo } = holdBack(`**/bundles/${QUESTION}.bin`);
+    const page = await openPage(t, world.site, { width, height, hasTouch: true, isMobile: true, before });
+    const places = () => page.locator("#together .press button").evaluateAll((buttons) => buttons.map((button) => { const { x, y } = button.getBoundingClientRect(); return [x, y].map(Math.round); }));
+    const early = await places();
+    letGo();
+    await says(page, "1 of 12 desks");
+    assert.deepEqual(await places(), early, `${width} x ${height}`);
+    await page.close();
+  }
+});
 
 /** How long it takes from the last press until the counts are there, on a screen with few or many frames. */
 async function lengthOf(t, waitBetweenFrames) {
@@ -220,26 +235,6 @@ test("the movement follows the clock, so it takes as long on a slow screen", { s
   const slow = await lengthOf(t, 100);
   assert.ok(slow.frames < fast.frames / 2, `${slow.frames} frames against ${fast.frames}`);
   for (const { took } of [fast, slow]) assert.ok(took > 2500 && took < 4500, `${Math.round(took)} ms`);
-});
-
-/** Lets a test stop the drawing, as Safari's engine does by itself on a busy computer: `pause()` and `goOn()` in the page. */
-const canPause = (window) => window.addInitScript(() => {
-  const [draw, cancel] = [globalThis.requestAnimationFrame.bind(globalThis), globalThis.cancelAnimationFrame.bind(globalThis)];
-  const waiting = new Map();
-  let paused = false;
-  let last = 0;
-  globalThis.requestAnimationFrame = (work) => {
-    if (!paused) return draw(work);
-    waiting.set((last -= 1), work);
-    return last;
-  };
-  globalThis.cancelAnimationFrame = (frame) => { if (!waiting.delete(frame)) cancel(frame); };
-  globalThis.pause = () => { paused = true; };
-  globalThis.goOn = () => {
-    paused = false;
-    for (const work of waiting.values()) draw(work);
-    waiting.clear();
-  };
 });
 
 test("the words come although the browser stops drawing, and nothing goes back when it draws again", { skip }, async (t) => {

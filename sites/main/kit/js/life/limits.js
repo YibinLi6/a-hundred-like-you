@@ -2,6 +2,7 @@
 
 import { cast, drawPerson } from "../../../crowd/draw.js";
 import { OUTSIDE } from "../colours.js";
+import { Frames } from "../frames.js";
 
 const WHITE = "#FFFFFF";
 const COUNTS = [12, 9, 4, 0, 7, 3, 8, 2, 5]; // of a small made-up total
@@ -12,7 +13,7 @@ export function startLimits(part) {
     const place = part.querySelector(`[data-picture="${name}"]`);
     const canvas = place.appendChild(Object.assign(document.createElement("canvas"), { ariaHidden: "true" }));
     canvas.style.position = "absolute"; // or its standard width would widen the place it is drawn for
-    new ResizeObserver(() => draw(canvas, place, picture)).observe(place);
+    new Frames(() => draw(canvas, place, picture)).watch(place);
   }
 }
 
