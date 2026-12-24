@@ -5,6 +5,7 @@
 import { fill, turn } from "../../ui/dom.js";
 import { speak, t, together } from "../../ui/translate.js";
 import { memory } from "./memory.js";
+import { widthOf } from "./widest.js";
 
 const ENGLISH = "en";
 /** The languages with a file in languages/, and how the button at the top offers them. */
@@ -14,9 +15,24 @@ const TURNED = t`The page is now in your language. An AI translated it, and no p
 /** It stands wherever somebody can write, so no sign has to be found in their words for it. */
 const URGENT = t`Chest pain, trouble breathing or a bad fall: call ${999}. Anything else that can't wait: call ${111}.`;
 
+/** How the letters of .t-poster stand, in em. See ui.css. */
+const CLOSE = .035;
+
+/** What the stylesheets have to know about a language: its quotation marks, and how wide the headline gets. */
+function tellStyles() {
+  const { style } = document.documentElement, title = document.getElementById("arrive-title");
+  const [before, after] = String(t`“${"|"}”`).split("|");
+  style.quotes = `"${before}" "${after}"`;
+  // Some screens break the headline in two, others in three. The first word has a little more room (arrive.css).
+  for (const breaks of ["two", "three"]) {
+    const lines = [...title.childNodes].map((node) => (node.className === breaks ? "|" : node.textContent)).join("").split("|");
+    style.setProperty(`--${breaks}`, Math.max(...lines.map((words) => widthOf(words.trim(), CLOSE))) + .1);
+  }
+}
+
 /** Offers the language that the browser asks for. Returns open(page), for when the page is whole. */
 export function ownLanguage() {
-  const button = document.getElementById("language"), line = document.getElementById("turned"), main = document.getElementById("main");
+  const root = document.documentElement, button = document.getElementById("language"), line = document.getElementById("turned"), main = document.getElementById("main");
   let now = ENGLISH;
   let other = [memory.language, ...navigator.languages.map((one) => one.slice(0, 2))].find((code) => code !== ENGLISH && OFFERS[code]);
 
@@ -30,8 +46,8 @@ export function ownLanguage() {
 
   /** The line takes its height from what the first look at a scene can show (--head in ui.css). */
   function keepRoom() {
-    const head = getComputedStyle(document.documentElement).getPropertyValue("--head");
-    main.style.setProperty("--head", `calc(${head} + ${line.offsetHeight}px)`);
+    const head = getComputedStyle(root).getPropertyValue("--head");
+    main.style.setProperty("--head", `calc(${head} + ${line.hidden ? 0 : main.offsetTop - line.offsetTop}px)`);
   }
 
   offer();
@@ -56,8 +72,9 @@ export function ownLanguage() {
       now = code;
       speak(language);
       await visit.speak(language);
-      document.documentElement.lang = code;
+      root.lang = code;
       turn();
+      tellStyles();
       places.again();
       offer();
       const urgent = document.getElementById("say-urgent");

@@ -5,7 +5,7 @@
 import { el, fill } from "../../ui/dom.js";
 import { taker } from "../../ui/handover.js";
 import { list as listed, t } from "../../ui/translate.js";
-import { evidenceCard, recoveryCard } from "./cards.js";
+import { evidenceCard, onlyInEnglish, recoveryCard } from "./cards.js";
 import { SCENES } from "./figures.js";
 import { onward } from "./onward.js";
 import { ownWords } from "./usual.js";
@@ -49,7 +49,7 @@ export function found(page) {
       next.element.hidden = own !== null || scene !== "answer";
       end.hidden = own !== null || scene === "answer";
       if (!next.element.hidden) next.draw({ question: visit.questions.get(question) });
-      fill(list, figures.map(figure), cards.map((card) => (card.desk === "evidence" ? evidenceCard : recoveryCard)(card, { large: true, whose: page.whose })));
+      fill(list, figures.map(figure), onlyInEnglish(page, cards), cards.map((card) => (card.desk === "evidence" ? evidenceCard : recoveryCard)(card, { large: true, whose: page.whose })));
       if (!own?.figure) return page.stage.stand(null);
       list.firstChild.append(stand);
       page.stage.stand(stand);

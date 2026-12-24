@@ -32,7 +32,7 @@ const COULD = {
 
 // What became of the others: first those who came close. After a worry it is everybody else.
 const HARDER = ["otras {n} podían, pero con más dificultad", "{n} no podían"];
-const NOT_SO = ["a {n} no les pasó"];
+const NOT_SO = ["las otras {n} no"];
 const OTHERS = {
   kneel: HARDER, shop: HARDER, socks: HARDER, stairs: HARDER, wash: HARDER, transport: HARDER,
   pain: ["otras {n} tenían un dolor leve", "{n} tenían un dolor moderado o fuerte"],
@@ -131,7 +131,7 @@ export default {
   closest: (question, could) => `La pregunta más cercana: ¿cuántas personas ${could}?`,
   whichJoint: "¿Se trata de la rodilla o de la cadera?",
   choice: "Si operarse o no lo deciden usted y su cirujano.",
-  keep: () => 'Toque "Keep" en lo que sea correcto.',
+  keep: () => "Quédese con lo que sea correcto.",
   nothingHeard: "No he encontrado en eso nada que contar, ¿qué quiere volver a poder hacer? Si alguien necesita ayuda ahora mismo, llame al 999, o al 111 si tiene dudas.",
   thereAlready: "Eso ya está en la página.",
   tapFirst: "Responda primero a las preguntas sobre usted en la página, tocando las respuestas. Esas respuestas nunca salen de esta página.",

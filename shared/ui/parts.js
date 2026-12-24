@@ -3,11 +3,14 @@
 // a number, a link or a crossed-out piece, and never HTML.
 
 import { el } from "./dom.js";
-import { list, Sentence, t, together } from "./translate.js";
+import { list, Sentence, spokenNow, t, together } from "./translate.js";
 
-const bent = (text) => text.replace(/"([^"]+)"/g, "\u201C$1\u201D").replace(/(\p{L})'(?=\p{L})/gu, "$1\u2019");
-/** Straight quotation marks in pairs become curly ones, and so do apostrophes inside words. */
+const bent = (text) => text.replace(/"([^"]+)"/g, (_, words) => String(t`“${words}”`)).replace(/(\p{L})'(?=\p{L})/gu, "$1\u2019");
+/** Straight quotation marks in pairs become those of the page's language, and apostrophes inside words curly ones. */
 export const curly = (text) => (text instanceof Sentence ? text.changed(bent) : bent(text));
+
+/** One of the page's own sentences in the language of the page, and any other text as it is. */
+const said = (text) => (Object.hasOwn(spokenNow().sentences, text) ? t(text) : text);
 
 /**
  * Agents often write a name and then its reference: "Being shown how to kneel" [E07]. Returns the
@@ -30,7 +33,7 @@ function withoutName(text, names) {
 export function nodesOf(parts, { card = () => null } = {}) {
   const nodes = [];
   for (const part of parts) {
-    if (part.type === "text") nodes.push(part.url ? el("a", { href: part.url, rel: "noreferrer" }, curly(part.text)) : curly(part.text));
+    if (part.type === "text") nodes.push(part.url ? el("a", { href: part.url, rel: "noreferrer" }, curly(part.text)) : curly(said(part.text)));
     if (part.type === "number") nodes.push(el("b", { class: "fact" }, part.value));
     if (part.type === "struck") nodes.push(el("s", {}, part.text));
     const known = part.type === "card" && card(part.ref);

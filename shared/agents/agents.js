@@ -348,11 +348,13 @@ export class Agents extends Emitter {
   }
 
   // The whole answer is a sentence of the page's own. A figure in it stands there as a reference.
-  #tellAll(text, turn) {
+  // What went wrong is a sentence of its own, because the page can say it in the visitor's language (see parts.js).
+  #tellAll(text, turn, wrong = "") {
     const parts = referencesIn(text).length ? this.#guarded(text, { ...turn, told: [{ text }] }) : asParts(text);
+    if (wrong) parts.unshift(...asParts(wrong), ...asParts(" "));
     this.#say({ who: "page", parts });
     turn.onCaption(parts, { final: true });
-    return { ok: true, text, parts, cost: turn.cost };
+    return { ok: true, text: wrong ? `${wrong} ${text}` : text, parts, cost: turn.cost };
   }
 
   /** Stops the answer that is being written. */
@@ -380,7 +382,7 @@ export class Agents extends Emitter {
     const isFault = failure.code !== "no-ai";
     const error = { code: failure.code, message: failure.message };
     if (isFault) this.emit("error", error);
-    return { ...this.#tellAll(isFault ? `${failure.message} ${said}` : said, turn), ok: !isFault, byWords: true, error };
+    return { ...this.#tellAll(said, turn, isFault && failure.message), ok: !isFault, byWords: true, error };
   }
 
   // What went wrong, for the visitor. It depends on whose AI it was.

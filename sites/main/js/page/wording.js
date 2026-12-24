@@ -62,8 +62,11 @@ export const told = ({ id, answers }) => TOLD[topic(id)] ?? (answers.length > 2 
  * The file of another language says what becomes of which of its words, under this name.
  */
 const reworded = (said, change, name, whose) => everyText(said, (text) => (text instanceof Sentence
-  ? text.changed((words, i, language) => (language[name] ? exchanged(words, language[name], whose && String(t(whose))) : change(words)))
+  ? text.changed((words, i, language) => (language[name] ? outsideQuotes(words, (rest) => exchanged(rest, language[name], whose && String(t(whose)))) : change(words)))
   : change(text)));
+
+/** What the visitor said stands in quotation marks. It stays as it is, and only the rest is changed. */
+const outsideQuotes = (text, change) => text.split(/(“[^”]*”|"[^"]*"|«[^»]*»)/).map((part, i) => (i % 2 ? part : change(part))).join("");
 
 /** Exchanges words for others: { "como usted": "como su {1}" }. Of two that fit, the first counts. */
 function exchanged(text, others, person) {
@@ -112,7 +115,7 @@ function aboutThem(text, whose) {
     .replace(/\bI\b/g, them)
     .replace(/(^|[.?] )my\b/g, "$1My")
     .replace(/\0/g, "I said");
-  const whole = text.split(/(“[^”]*”|"[^"]*")/).map((part, i) => (i % 2 ? part : said(part))).join("");
+  const whole = outsideQuotes(text, said);
   // "Which movements should my mum avoid with the new hip?", and not "with my mum's new hip" once more.
   let isNamed = false;
   return whole.replace(new RegExp(`\\b([Mm])y ${whose}('s(?! own\\b))?`, "g"), (words, m, of) => {

@@ -36,7 +36,7 @@ export const GUIDE_WORDS = {
   /** Once somebody has brought something, and the one who sent them says it in words. */
   writing: (who) => t`${who} is writing its answer`,
   /** While another site answers. The request is in the visitor's own words, and stays as it is. */
-  asking: (site, request) => t`Asking ${site.replace(/^The /, "the ")}: ${request}`,
+  asking: ({ name }, request) => t`Asking ${name.replace(/^The /, "the ")}: ${request}`,
   declined: t`You said no, so nothing was sent`,
   slow: t`This one takes a while. You can go on by tapping in the meantime.`,
 };
@@ -196,7 +196,7 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
     }
   });
   // This stands ready behind the question whether it may go out.
-  agents.on("ask-partner", ({ site, request }) => { if (!allowed) working(say.asking(site.name, request)); });
+  agents.on("ask-partner", ({ site, request }) => { if (!allowed) working(say.asking(site, request)); });
   agents.on("partner-reply", ({ declined }) => { if (declined) working(say.declined); });
   agents.on("change", ({ busy }) => {
     if (busy === undefined) return;

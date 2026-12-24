@@ -256,6 +256,9 @@ function sayRegions({ answered, asked, leftOut }) {
   return together(...leftOut.map(sayRegion), others);
 }
 
+/** A hospital in the middle of a sentence: "the Royal Wolverhampton". The article is for English only. */
+export const placeName = (name) => (/^the /i.test(name) ? t`the ${name.slice(4)}` : name);
+
 /**
  * What one hospital's desk says on its own.
  *
@@ -263,7 +266,7 @@ function sayRegions({ answered, asked, leftOut }) {
  * :return: { number, sentence, before, from, aloud }. Without a figure only `sentence` and `aloud`.
  */
 export function sayOwn(question, own) {
-  const hospital = own.name.startsWith("The ") ? t`the ${own.name.slice(4)}` : own.name;
+  const hospital = placeName(own.name);
   if (!own.ok) {
     return only({
       late: t`The desk for ${hospital} did not answer in time, so its figure is not shown.`,
@@ -275,7 +278,7 @@ export function sayOwn(question, own) {
   if (!own.figure) return only(t`Fewer than ${FEWEST_PEOPLE} people operated on at ${hospital} answered this. That is too few to say something fair. It is why the desks add up.`);
   const { figure } = own;
   const number = sayNumber(figure.of100 / 100);
-  const sentence = t`About six months after ${NEW_JOINT[question.joint]}, ${number} of 100 people operated on at ${hospital} ${t(question.can)}.`;
+  const sentence = t`About six months after ${NEW_JOINT[question.joint]}, ${number} of 100 people operated on at ${hospital} ${t(question.can, number)}.`;
   const before = figure.before === undefined ? "" : t`Before the operation it was ${sayNumber(figure.before / 100)} of 100.`;
   const from = t`About ${figure.people} people answered there.`;
   return { number: capital(t`${number}`), sentence, before, from, aloud: together(sentence, before, from) };

@@ -4,8 +4,8 @@
 .arrive .first { --peek: 4.75rem; --poster: clamp(4.25rem, 17.5svh - 3.75rem, 6.125rem); grid-template: "kicker kicker" auto "title title" auto "lead maker" auto "stand stand" minmax(auto, 1fr) "yours yours" auto / minmax(0, 1fr) auto; column-gap: 1.5rem; align-items: start; min-height: calc(min(100svh, 64rem) - var(--head) - var(--peek)); padding-top: .125rem; } /* so much of the next section shows */
 .kicker { grid-area: kicker; margin-bottom: clamp(.25rem, 2.1svh - .6875rem, .5rem); }
 /* The longest line is 11.9 times as wide as its letters are high, or 8.4 times when the headline has
-   three lines. Another language has its own --two and --three (js/page/language.js). A little more room
-   after the first word, and what hangs from one line passes the next. */
+   three lines. Once the page has turned into another language, js/page/language.js says how wide they are
+   (--two, --three). A little more room after the first word, and what hangs from one line passes the next. */
 .arrive h1 { --wide: var(--two, 11.9); grid-area: title; font-size: min(var(--poster), calc((100vw - 2 * var(--side)) / var(--wide))); line-height: .97; white-space: nowrap; }
 .arrive h1 > span { display: inline; margin-inline-end: .08em; }
 .arrive .three { display: none; }
@@ -30,7 +30,6 @@
 .arrive .examples h2 + [data-example] { flex-basis: 29.25rem; }
 .arrive [data-example]::before { content: open-quote; }
 .arrive [data-example]::after { content: close-quote; }
-.examples:lang(en) { quotes: "\201C" "\201D"; } /* around the Spanish one, too */
 @media (hover: hover) { .arrive .examples [data-example]:hover { text-decoration-thickness: 4px; } }
 
 /* For somebody who comes back: how to go on, at the lower edge wherever that is. */

@@ -26,14 +26,12 @@ export function combined(code, page, guide, questions) {
     "The recovery desk": recovery, "the recovery desk": inside(recovery),
     "the desk for {1}": inside(hospital("{1}")),
   };
+  // The guide always speaks of several people. For one or none the page has words of its own.
+  const inGuide = (english, words) => { sentences[english] = { other: words, ...page.sentences[english] }; };
   for (const question of questions) {
-    sentences[question.can] = guide.could(question);
+    inGuide(question.can, guide.could(question));
     const others = guide.others(question);
-    question.others?.forEach(({ text }, i) => {
-      const english = text.replace("{n}", "{1}");
-      // The guide always speaks of several people. For one or none the page has words of its own.
-      sentences[english] = { other: `${others[i].replace("{n}", "{1}")}.`, ...page.sentences[english] };
-    });
+    question.others?.forEach(({ text }, i) => inGuide(text.replace("{n}", "{1}"), `${others[i].replace("{n}", "{1}")}.`));
   }
   return { code, ...page, sentences };
 }
