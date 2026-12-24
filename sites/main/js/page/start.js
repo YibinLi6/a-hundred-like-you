@@ -280,8 +280,10 @@ export async function start({ stage, arrive, base, hospital = null }) {
     openAfresh();
     return new Promise(() => {}); // this page is over
   }
-  const begin = () => learn().then(() => page.voice.agents.getReady());
-  if (document.getElementById("say").value) begin(); // they began before the page was whole
+  const begin = () => learn().then(() => page.voice.agents.getReady()), box = document.getElementById("say");
+  // What was heard in these words is on the page, so they were said. The guide had only not finished its sentence when the page was loaded again.
+  if (saved && !isUnread && box.value.trim() === visit.words.at(-1)) box.value = "";
+  if (box.value) begin(); // they began before the page was whole
   else document.addEventListener("input", begin, { once: true });
   const [toGuide, toHow] = ["guide-link", "how-link"].map((id) => document.getElementById(id));
   const comeback = comingBack(page);
