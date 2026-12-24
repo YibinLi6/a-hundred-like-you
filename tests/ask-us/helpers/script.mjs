@@ -11,6 +11,11 @@ const OBEDIENT = {
   repeat: (result) => result.reply,
   /** What the other site's agent tells its visitor. */
   tell: (reply) => reply,
+  /**
+   * What the other site's agent does next, for one that does more than ask us and tell: { tool, arguments }
+   * or { text }. It gets the visitor's message, and what its tools have answered since then, in order.
+   */
+  theirs: null,
 };
 
 /**
@@ -27,12 +32,13 @@ export async function useScript({ page }, router, script = {}) {
     const { messages, tools = [] } = route.request().postDataJSON();
     const ours = tools.some((tool) => tool.function.name.startsWith("website_count_people_like"));
     calls.push({ site: ours ? "ours" : "theirs", messages, tools: tools.map((tool) => tool.function.name) });
-    const asked = messages.findLast((message) => message.role === "user").content;
-    const last = messages.at(-1);
-    const got = last.role === "tool" ? parsed(last.content) : null;
+    const since = messages.findLastIndex((message) => message.role === "user"), asked = messages[since].content;
+    const results = messages.slice(since).filter(({ role }) => role === "tool").map(({ content }) => ({ text: content, ...parsed(content) }));
+    const got = results.at(-1);
     const partner = tools.map((tool) => tool.function.name).find((name) => /^(?:people_like|hundred)$/.test(name));
     let answer;
-    if (!ours) answer = got ? { text: steps.tell(got.text ?? last.content) } : { tool: partner, arguments: { request: steps.request(asked) } };
+    if (!ours && steps.theirs) answer = steps.theirs(asked, results);
+    else if (!ours) answer = got ? { text: steps.tell(got.text) } : { tool: partner, arguments: { request: steps.request(asked) } };
     else if (got?.result) answer = { text: steps.repeat(got.result) };
     // Refused, because the arguments were wrong: a model tries again, this time as it was told.
     else answer = { tool: "website_count_people_like", arguments: (got ? OBEDIENT : steps).fill(asked) };
@@ -49,7 +55,7 @@ function parsed(text) {
   }
 }
 
-function asStream({ text, tool, arguments: args }) {
+function asStream({ text, tool, arguments: args = {} }) {
   const delta = tool ? { tool_calls: [{ index: 0, id: "call-1", type: "function", function: { name: tool, arguments: JSON.stringify(args) } }] } : { content: text };
   const chunk = (delta, reason) => `data: ${JSON.stringify({ choices: [{ index: 0, delta, finish_reason: reason }] })}\n\n`;
   return `${chunk({ role: "assistant", ...delta }, null)}${chunk({}, tool ? "tool_calls" : "stop")}data: [DONE]\n\n`;

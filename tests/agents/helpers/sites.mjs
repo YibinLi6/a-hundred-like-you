@@ -4,7 +4,7 @@
 import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { chromium } from "playwright-core";
+import { openChrome } from "../../chrome.mjs";
 import { openSites as openAll } from "../../sites.mjs";
 
 const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
@@ -30,4 +30,4 @@ async function useSampleCards(folder, origins) {
 }
 
 /** The installed Chrome, without a window. */
-export const openBrowser = (options = {}) => chromium.launch({ channel: "chrome", headless: true, ...options });
+export const openBrowser = openChrome;
