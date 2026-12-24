@@ -98,17 +98,18 @@ export function withoutAi(world) {
       });
       await askBoth(page);
       await scene(page, "found");
-      assert.equal(await caption(page), why, "the guide doesn't say again what stands on the papers");
-      const line = page.locator("body > .voice p", { hasText: speaks ? "Nuestra página sobre la recuperación dice:" : "The recovery desk says:" });
+      await caption(page);
+      assert.equal(await textOf(page, "#guide .sub"), why, "the guide doesn't say again what stands on the papers");
+      const titles = await page.locator("#found .from-site .leaf:first-child h3").allInnerTexts(), line = page.locator("body > .voice p", { hasText: why });
       await line.waitFor({ state: "attached" });
       const { english, others } = await line.evaluate((one) => {
         const marked = [...one.querySelectorAll("[lang=en]")], rest = one.cloneNode(true);
         for (const part of rest.querySelectorAll("[lang=en]")) part.remove();
         return { english: marked.map(({ textContent }) => textContent).join(" "), others: rest.textContent };
       });
+      assert.match(others, /^Nuestra página sobre la recuperación dice:/);
       if (speaks) {
-        assert.match(english, /^One NHS trust we read asks for someone overnight/);
-        assert.match(others, /^Nuestra página sobre la recuperación dice:/);
+        assert.ok(titles.length === 2 && titles.every((title) => english.includes(title)), `${titles.join(" | ")}: ${english}`);
         assert.doesNotMatch(others, /\b(the|and|with|after)\b/i);
       }
       const list = await listOf(page);

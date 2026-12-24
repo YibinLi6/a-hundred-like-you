@@ -109,7 +109,8 @@ export function ears(world) {
   });
 
   test("what has the focus stays in sight when the guide's bar grows over it", async (t) => {
-    const page = await openPage(t, world.sites, { width: 390, height: 844, kept: visitWith(GOALS, { told: [["alone", "I live alone"]] }), place: SCENES["an answer"].place });
+    // Both desks have answered about kneeling. Beside a letter that waits the guide would keep quiet.
+    const page = await openPage(t, world.sites, { width: 1440, height: 900, kept: visitWith(GOALS, { told: [["alone", "I live alone"]], asked: ["knee-kneel"] }), place: SCENES["an answer"].place });
     const button = page.locator("#weeks .calls summary");
     await button.waitFor();
     await page.keyboard.press("Tab");

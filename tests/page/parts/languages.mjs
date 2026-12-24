@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { faultsOf, goTo, lettersOf } from "../helpers/looks.mjs";
-import { letter, offer, openSlips } from "../helpers/offers.mjs";
+import { askHere, letter, offer, openSlips } from "../helpers/offers.mjs";
 import { visitWith } from "../helpers/visits.mjs";
 import { openPage, ready, scene, textOf, titleOf } from "../helpers/window.mjs";
 import { withCards } from "./cards.mjs";
@@ -220,10 +220,14 @@ export function languages(world) {
         const [sheet, copy] = await page.locator("#sheet .paper").allInnerTexts().then((all) => all.map((text) => text.replace(/\s+/g, " ")));
         for (const words of language.sheet) assert.ok(sheet.includes(words), `${words} is not in: ${sheet}`);
         for (const words of ["For my appointment", "What matters to me", "of 100 people like me", "What I want to ask"]) assert.ok(copy.includes(words), `${words} is not in: ${copy}`);
-        // Each question stands there twice, and the surgeon's copy has the same ones.
-        const asked = await page.locator("#sheet .table .paper .asks .english").allInnerTexts();
-        assert.ok(asked.length >= 3 && asked.every((ask) => copy.includes(ask.replace(/\s+/g, " "))), asked.join(" | "));
-        for (const format of ["A4", "Letter"]) assert.equal(pagesOf(await page.pdf({ format })), 2, `one page for them and one for the surgeon, on ${format}`);
+        // Each question stands there twice, and the surgeon's copy has the same ones. So have those that our two desks send.
+        for (const atLeast of [2, 3]) {
+          if (atLeast > 2) await askHere(page, "#sheet .other-sites");
+          await isFine(`the sheet with at least ${atLeast} questions`);
+          const asked = await page.locator("#sheet .table .paper .asks .english").allInnerTexts(), theirs = await textOf(page, "#sheet .copy .paper");
+          assert.ok(asked.length >= atLeast && asked.every((ask) => theirs.includes(ask.replace(/\s+/g, " "))), asked.join(" | "));
+          for (const format of ["A4", "Letter"]) assert.equal(pagesOf(await page.pdf({ format })), 2, `one page for them and one for the surgeon, on ${format}`);
+        }
       });
     }
 

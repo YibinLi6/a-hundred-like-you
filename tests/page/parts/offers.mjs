@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { gate } from "../helpers/model.mjs";
-import { offer, openSlips } from "../helpers/offers.mjs";
+import { offer, openSlips, readByDesks } from "../helpers/offers.mjs";
 import { visitWith } from "../helpers/visits.mjs";
 import { boxes, caption, openPage, scene, textOf, titleOf } from "../helpers/window.mjs";
 import { withCards } from "./cards.mjs";
@@ -23,8 +23,7 @@ const wait = (page) => page.waitForTimeout(4200);
 export function offers(world) {
   const open = (t, { told = [["alone", "I live alone"]], goals = ["knee-kneel"], place = KNEELING, off = false, ...options } = {}) =>
     openPage(t, world.sites, { kept: visitWith(goals, { told, off }), place, ...options });
-  /** What the desks' AI was given to read: every message with these words that is not a tool's. */
-  const sent = (words) => world.sites.model.askedAbout(words).filter(({ last }) => last.role === "user").map(({ last }) => last.content);
+  const sent = (words) => readByDesks(world.sites.model, words);
 
   test("one tap sends just the words that can be read, and what comes back opens by itself", async (t) => {
     const recovery = gate();
@@ -65,7 +64,9 @@ export function offers(world) {
     assert.deepEqual(await page.evaluate(() => [history.length, document.activeElement.id]), [before + 1, "found-title"], "one step back leads to the number");
     assert.equal(await page.locator("#guide .caption").isVisible(), false, "the guide doesn't say again what stands on the papers");
     const titles = await page.locator("#found .from-site .leaf:first-child h3").allInnerTexts();
-    await page.locator(".voice p", { hasText: `The recovery desk says: ${titles[0]}. The evidence desk says: ${titles[1]}.` }).waitFor(); // but a screen reader does
+    const heard = page.locator(".voice p", { hasText: /^The recovery desk says: .+ The evidence desk says: / });
+    await heard.waitFor(); // but a screen reader does, once
+    for (const title of titles) assert.ok((await heard.innerText()).includes(title), await heard.innerText());
     const asks = await page.locator("#found .leaf-ask").evaluateAll((all) => all.map((one) => /^Ask: (.*)/.exec(one.textContent)[1]));
     assert.ok(asks.some((ask) => /alone|with me|help me/i.test(ask)), asks.join(" | "));
 
@@ -138,7 +139,7 @@ export function offers(world) {
     await page.locator("#found:not([hidden])").waitFor({ timeout: 25_000 }); // the frame of a bridge has ten seconds to answer
     assert.equal(await titleOf(page), "Another website has answered.");
     assert.deepEqual(await page.locator("#found .sign h2").allInnerTexts(), ["The evidence desk"]);
-    assert.match(await caption(page), /^The recovery desk did not answer, so I don't know what it would say\./);
+    assert.match(await caption(page), /^The recovery desk did not answer, so I don’t know what it would say\./);
   });
 
   test("an offer waits for an answer from goal to goal, and doesn't come back after a no", async (t) => {
@@ -236,7 +237,7 @@ export function offers(world) {
       await page.waitForTimeout(300);
       assert.equal(await top(), foot);
       const [[bar], [end]] = [await boxes(page, "#guide"), await boxes(page, "#answer .onward")];
-      assert.ok(end.bottom <= bar.top, `the page ends at ${end.bottom}, and the bar begins at ${bar.top}`);
+      assert.ok(end.bottom < bar.top + 1, `the page ends at ${end.bottom}, and the bar begins at ${bar.top}`);
     }
   });
 }

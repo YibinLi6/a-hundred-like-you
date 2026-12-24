@@ -233,7 +233,7 @@ export function sheet(page) {
   }
 
   visit.on("change", ({ what }) => { if (what === "sheet" && !busy && !section.hidden) redraw(); });
-  voice.agents.on("offers", () => { if (!section.hidden) redraw(); }); // they have told something that a desk knows about
+  voice.agents.on("offers", () => { if (visit.sheet && !section.hidden) redraw(); }); // a word of theirs that a desk knows about. On the way to this scene there is no sheet yet
   return {
     section,
     get title() {

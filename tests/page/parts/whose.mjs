@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { caption, openPage, ready, scene, textOf, titleOf } from "../helpers/window.mjs";
+import { askHere } from "../helpers/offers.mjs";
 import { questions, visitWith } from "../helpers/visits.mjs";
 import { answered } from "./walk.mjs";
 
@@ -41,6 +42,7 @@ export function whosePart(world) {
 
     await page.getByRole("button", { name: "Make a page for my appointment" }).first().click();
     await scene(page, "sheet");
+    await askHere(page, "#sheet .other-sites");
     await page.waitForFunction(() => document.querySelectorAll("#sheet .table .asks li").length > 3);
     const sheet = await paper(page);
     assert.match(sheet, /^For my mum's appointment /);

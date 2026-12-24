@@ -139,8 +139,8 @@ export function openVoice(page, { base, saved = null }) {
     const note = refs.some((ref) => String(card(ref).title) === inEnglish(card(ref).title)) && turn.note;
     if (turn.isHere) {
       page.show(refs);
-      tell(came.map(({ site, refs: [ref] }, i) => [i > 0 && SPACE, t`${nameOf(site)} says:`, SPACE, card(ref).title, "."])); // the title of the scene has the focus, and says only how many they are
-      // What the papers say, the guide doesn't say once more. It only has a word for a desk that sent none.
+      // What the papers say, the guide shows no second time. Whoever listens hears it once, like everything it says.
+      // It only has a word for a desk that sent none.
       const { noAnswer, nothingThere } = sentencesIn(visit.finder.language);
       const rest = joined([...answers.filter((one) => !came.includes(one)).map(({ site, failed }) => (failed ? noAnswer : nothingThere)(site.short)), note].filter(Boolean));
       return rest ? guide.show(asText(rest), { whole: true }) : guide.hush();

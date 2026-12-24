@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { inRoot, readJson } from "../../../tools/files.mjs";
 import { gate } from "../helpers/model.mjs";
-import { askHere, letter, offer, openSlips } from "../helpers/offers.mjs";
+import { askHere, letter, offer, openSlips, readByDesks } from "../helpers/offers.mjs";
 import { visitWith } from "../helpers/visits.mjs";
 import { openPage, scene, textOf } from "../helpers/window.mjs";
 import { pagesOf } from "./sheet.mjs";
@@ -62,7 +62,7 @@ export function asked(world) {
       assert.equal(await ways(page).innerText(), came.length === 1 ? "What might help? 1 card" : `What might help? ${came.length} cards`);
       assert.deepEqual([await page.locator("#answer").isVisible(), await page.evaluate(() => history.length)], [true, before[0]], "the visitor stays where they are");
       assert.deepEqual(await wentOut(page), [words]);
-      if (!off) assert.deepEqual([...new Set(world.sites.model.askedAbout(words).filter(({ last }) => last.role === "user").map(({ last }) => last.content))], [words]);
+      if (!off) assert.deepEqual([...new Set(readByDesks(world.sites.model, words))], [words]);
 
       await page.locator("#asked").click();
       const list = await textOf(page, "dialog.asked[open] section:nth-of-type(2)");

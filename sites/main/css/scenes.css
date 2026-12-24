@@ -47,7 +47,7 @@
 /* What it covers is counted at its end, behind a line. */
 .foot .words { margin-inline-start: auto; }
 .foot:has(.words:not([hidden])) { box-shadow: 0 calc(-1 * var(--line)) var(--ink); }
-.band .btn { scroll-margin-bottom: 7rem; } /* so that the foot does not cover the button somebody has come to by keyboard */
+.band :is(.btn, .words) { scroll-margin-bottom: 7rem; } /* so that the foot does not cover the button somebody has come to by keyboard */
 @media (max-height: 36rem) { .foot { position: static; } }
 /* On a phone the list goes on behind the guide's bar, and the bar has the way on (heard.js). */
 @media (max-width: 56rem) { #heard .foot { position: static; } }

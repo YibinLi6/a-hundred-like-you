@@ -89,7 +89,7 @@ export function offers({ agents, stage, ask, write, read, keepRoom }) {
   // The guide's bar keeps its height, and with it the hundred theirs, until there is an answer.
   async function send() {
     const bar = element.parentElement;
-    bar.style.setProperty("--kept", `${bar.offsetHeight}px`);
+    bar.style.setProperty("--kept", `${bar.getBoundingClientRect().height}px`); // to the fraction of a pixel, or everything moves by one
     isGoing = true;
     const answered = ask(drawn);
     draw();

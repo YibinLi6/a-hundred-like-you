@@ -15,6 +15,10 @@ export async function openSlips(page) {
   await page.waitForTimeout(800);
 }
 
+/** What the AI of our two desks was given to read with these words in it, but for what its own tools brought it. */
+export const readByDesks = (model, words) => model.askedAbout(words)
+  .filter(({ last, tools }) => last.role === "user" && ["website_find_evidence", "website_first_weeks"].some((tool) => tools.includes(tool))).map(({ last }) => last.content);
+
 /** The letters in a part of the page, with their one button. */
 export const letter = (page, part) => page.locator(`${part} .letters`);
 

@@ -97,11 +97,13 @@ export function down(world) {
   for (const [desk, part, place] of [["evidence", "#help", KNEELING], ["recovery", "#sheet .other-sites", { scene: "sheet" }]]) {
     test(`when the ${desk} desk can't be reached its letter stays, and never says that it has nothing`, async (t) => {
       const line = cutOff([world.sites.origins[desk]]), page = await opening(t, line, { off: true, place });
-      const here = letter(page, part), words = here.locator("q").last(), all = await here.locator("q").allInnerTexts();
+      const here = letter(page, part), words = here.locator("q").last();
+      await here.waitFor();
+      const before = await words.innerText();
       await here.getByRole("button").click();
       await here.getByText(`The ${desk} desk can't be reached right now.`).waitFor({ timeout: 25_000 });
       assert.doesNotMatch(await textOf(page, part), /has nothing|no good research|One moment|Asking/);
-      assert.equal(await words.innerText(), all.at(-1), "the same words can go out once more");
+      assert.equal(await words.innerText(), before, "the same words can go out once more");
       line.restore();
       await here.getByRole("button", { name: "Try again" }).click();
       await here.waitFor({ state: "detached" });
