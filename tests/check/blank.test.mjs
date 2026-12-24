@@ -17,7 +17,7 @@ const NOBODY = SIZES.map(() => 0);
 
 async function open(t, options) {
   const page = await openPage(t, world.site, { hash: "#blank", ...options });
-  await page.waitForSelector("#blank [data-give]:not([disabled])");
+  await page.waitForSelector("#blank [data-give]:not(.soon)");
   return page;
 }
 /** Waits until the five numbers are these. They follow the pictures, and those follow the press. */

@@ -10,6 +10,7 @@ import { el, fill, number } from "../../ui/dom.js";
 import { Cells } from "./cells.js";
 import { GOAL, VISITOR } from "./example.js";
 import { Grid } from "./grid.js";
+import { relabel, works } from "./press.js";
 import { Published, SITE } from "./published.js";
 import { FULL } from "./scale.js";
 import { isNarrow, squares, unitNow } from "./squares.js";
@@ -65,7 +66,7 @@ export class Change {
     this.regionOf = new Map(desks.map(({ code, region }) => [code, region]));
     this.#figures();
     await this.#choose(desks.find(({ region }) => region === FIRST_REGION).code);
-    this.#parts.change.disabled = false;
+    works(this.#parts.change);
   }
 
   /**
@@ -168,7 +169,7 @@ export class Change {
     const { status, change, now, published, found } = this.#parts;
     const desk = this.#desk;
     this.#draw();
-    change.textContent = this.#changed === null ? "Change one for me" : "Put it back";
+    relabel(change, this.#changed === null ? "Change one for me" : "Put it back");
     const result = await this.#recount();
     const [was, is] = await Promise.all([sha256(toTableFile(desk.table)), sha256(toTableFile(this.#table))]);
     if (turn !== this.#turn) return false;
