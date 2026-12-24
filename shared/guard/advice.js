@@ -63,8 +63,9 @@ function rulesOf(code) {
   return {
     order: order("order"),
     tip: order("tip"),
-    // "Walk" in "stairs, walk and sleep" is no order, so it counts at the start only, or after "so".
-    act: new RegExp(`(?:^|/ (?=(?:so|then|just|instead|please|maybe|perhaps) ))(?:${POLITE}(?: /)?${gap})*${other}${line("act")}${gap ? "(?= [a-z0-9])" : `(?!${line("mere")}|${line("page")})`}`, "gu"),
+    // "Walk" in "stairs, walk and sleep" is no order, so it counts at the start only, or after "so". And it has to be
+    // about the body or the days at home: "Leave the pills", not "Leave the rest to me".
+    act: new RegExp(`(?:^|/ (?=(?:so|then|just|instead|please|maybe|perhaps) ))(?:${POLITE}(?: /)?${gap})*${other}${line("act")}${gap ? "(?= [a-z0-9])" : `(?!${line("mere")}|${line("page")})`}(?=[^/~]*?${gap}${line("home")})`, "gu"),
     push: whole(line("push"), ...(words.suggest ? [`${line("suggest")}${gap}${other}${line("act")}`] : [])),
     wait: order("wait", NOT_NO),
     hurry: whole(line("hurry")),
