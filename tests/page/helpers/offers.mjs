@@ -15,6 +15,14 @@ export async function openSlips(page) {
   await page.waitForTimeout(800);
 }
 
+/** Answers when the guide shows what it would send. A tap sooner than this was meant for something else. */
+export async function answerRequest(page, name = "Send it") {
+  const button = page.locator("dialog.request[open]").getByRole("button", { name });
+  await button.waitFor();
+  await page.waitForTimeout(800);
+  await button.click();
+}
+
 /** What the AI of our two desks was given to read with these words in it, but for what its own tools brought it. */
 export const readByDesks = (model, words) => model.askedAbout(words)
   .filter(({ last, tools }) => last.role === "user" && ["website_find_evidence", "website_first_weeks"].some((tool) => tools.includes(tool))).map(({ last }) => last.content);

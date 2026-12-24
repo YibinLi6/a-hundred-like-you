@@ -398,9 +398,10 @@ our guide has read what the visitor wrote. Neither has both, and that stays so.
    questions of it, such as "Do you have stairs at home?", or none (`shared/agents/asks-back.js`). It is asked only when
    it belongs to the request and an answer brings one more card. It is never about health, and never stands beside a
    card that can't wait. It ends the desk's answer.
-2. Our guide gets the question and what the visitor wrote, in one short call beside the conversation
-   (`agents.aside()`). It copies the words that answer the question, or it writes ASK. Code checks that the visitor
-   wrote those words, and that they can be about it.
+2. The page has words for the usual answers in ten languages, such as "my bed is upstairs" or "I live in a bungalow"
+   (`sites/main/js/life.js`). Then it keeps the question back at once. For everything else our guide gets the question
+   and what the visitor wrote, in one short call beside the conversation (`agents.aside()`). It copies the words that
+   answer the question, or it writes ASK. Code checks that the visitor wrote those words, and that they can be about it.
 3. When they have answered it already, the guide keeps it back. Otherwise it stands in the desk's bubble, with the words
    that a "Yes" sends. Code sends these over the bridge, and one more card comes. A "No" that brings no card stays here.
    A mere "yes" or "no" that somebody types while the question stands there counts like the tap

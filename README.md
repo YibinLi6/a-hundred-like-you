@@ -26,8 +26,8 @@ Below that it answers what everybody asks next: **why 12 and not 30?** It counts
 No key needed.
 
 1. Open [the site](https://a-hundred.like-you.workers.dev) and tap the first example, "I live alone. I want to kneel in my garden again and sleep through the night." An agent finds the questions that people were really asked, and quotes the words it heard.
-2. Keep both goals and tap four answers. A hundred people show how it went. Switch to **Everyone**, or tap what is underlined and become somebody else.
-3. After a moment the guide says that it has noticed *I live alone*, and offers to ask two more of our websites. Read the exact words, then press **Ask both**.
+2. Tap **Yes, go on** and answer four questions. A hundred people show how it went. Then ask the guide *Why is my number lower?*, and it counts again: for everyone, for women, for those who started where you do.
+3. After a moment the guide says that it has noticed *I live alone*, and offers to ask two more of our websites. Read the exact words, then press **Ask both**. One of them asks something back.
 4. Open **256 desks, 2 websites** at the top. It lists every website that was asked, every word that left the page, and what the AI read and wrote.
 5. On [Check our work](https://a-hundred.like-you.workers.dev/check/), add the desks of a region one by one until the noise is gone. Let a hospital lie, and see its region go out. Then play the AI and try to make it lie.
 
@@ -69,6 +69,8 @@ The hospital desks are not in the guide's network when the page loads. The visit
 It asks other teams, too. "What could I sow once I may kneel again?" is a question for [Sow Clock](https://wbavon.github.io/sow-clock/), a website that isn't ours. Nothing goes there without the visitor's yes, and the answer stands under that website's name.
 
 "Has this study been withdrawn?" is a question for [CiteGuard](https://citeguard-desk.netlify.app/), which isn't ours either. After one tap it looks up the studies behind our cards. Only their numbers go there, and no AI takes part.
+
+The other side may ask, too. Our recovery desk has a card on stairs, and it can't know whether somebody has any. So it asks back: *Do you have stairs at home?* The guide has read the visitor's words and the desk hasn't, so the guide passes the question on only when the answer isn't there already. "Yes" sends one short sentence and brings the card. "No" sends nothing.
 
 What several websites say becomes one thing: a page for the fridge, with what to do in the months around the operation. After one yes, our two desks, Sow Clock and the desks of 256 hospitals fill it in together, each line with the name of who said it, and no AI is needed.
 

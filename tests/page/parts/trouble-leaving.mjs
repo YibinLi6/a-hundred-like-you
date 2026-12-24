@@ -53,7 +53,8 @@ export function troubleLeaving(world) {
   // The guide has said "These are 10,068 women with a disability" by then. What the AI reads of that later is
   // the sentence that everybody gets.
   test("an AI that reads the talk so far learns nothing of what was tapped", async (t) => {
-    const asks = ["Who are these people?", "What happened to the others?", "Is there anything else about kneeling that I should ask about?", "Did anyone get worse?", "Is there anything else about kneeling that I should ask about?"];
+    // The page answers by itself but for the third and the last one.
+    const again = "Say that again in plain words, please.", asks = ["Who are these people?", "What happened to the others?", again, "Did anyone get worse?", again];
     const visits = await Promise.all([HER, HIM].map(async (own, i) => {
       const mark = ` (${i})`, said = [];
       const page = await openPage(t, world.sites, { kept: visitWith(["knee-kneel"], own), place: KNEELING });
@@ -68,7 +69,7 @@ export function troubleLeaving(world) {
     }));
     assert.match(visits[0].said[0], /women with a disability/);
     assert.match(visits[1].said[0], /men without a disability|men who do not/i);
-    assert.ok(visits[0].read.length > 0);
+    for (const says of ["These are [people:knee-kneel] people", "[worse:knee-kneel] it was worse"]) assert.ok(visits[0].read.some((read) => read.includes(says)), `the AI has read no “${says}”`);
     assert.deepEqual(visits[0].read, visits[1].read);
   });
 

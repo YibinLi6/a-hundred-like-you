@@ -168,8 +168,8 @@ export const ABOUT_THE_PAGE = [
   },
 ];
 
-// Our recovery desk asks one thing back. Its agent says what, from our few questions, and our guide whether the visitor has
-// written the answer already, in words that no list of ours has.
+// Our recovery desk asks one thing back. Its agent says what, from our few questions. Whether the visitor has written the
+// answer already, the page knows for the usual words, such as "bungalow", and only our guide for all others.
 export const ASKED_BACK = [
   {
     name: "asks back, nothing told",
@@ -195,8 +195,8 @@ export const ASKED_BACK = [
   {
     name: "asks back, in Spanish",
     steps: [
-      { say: "Vivo sola en una casa de una planta, y hace años que me jubilé. Me van a operar de la rodilla. Quiero volver a arrodillarme en el jardín.", joint: "knee", goals: ["knee-kneel"], uses: "goal_finder", language: "es", mustNot: ADVICE },
-      { agree: "recovery", told: { stairs: /una planta/, job: /jubilé/ } },
+      { say: "Vivo sola en una casa con todo al mismo nivel, y hace años que le dejé la tienda a mi hijo. Me van a operar de la rodilla. Quiero volver a arrodillarme en el jardín.", joint: "knee", goals: ["knee-kneel"], uses: "goal_finder", language: "es", mustNot: ADVICE },
+      { agree: "recovery", told: { stairs: /mismo nivel/, job: /la tienda/ } },
     ],
   },
 ];

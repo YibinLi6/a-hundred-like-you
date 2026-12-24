@@ -2,7 +2,7 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
-import { boxes, caption, openPage, scene, textOf, titleOf, wayOn, withoutAi } from "../helpers/window.mjs";
+import { answerWith, boxes, caption, openPage, scene, textOf, titleOf, wayOn, withoutAi } from "../helpers/window.mjs";
 import { visitWith } from "../helpers/visits.mjs";
 import { remember } from "./languages.mjs";
 import { answered } from "./walk.mjs";
@@ -36,7 +36,7 @@ export function asking(world) {
       await wayOn(page).click();
       for (let i = 1; i <= count; i += 1) {
         await page.waitForFunction((nth) => document.querySelector("#about .nth").textContent === nth, `${i} of ${count}`);
-        await page.locator("#about .ballot button").first().click();
+        await answerWith(page);
       }
       await answered(page);
       await page.goBack();
@@ -185,7 +185,7 @@ export function asking(world) {
     await page.keyboard.press("Enter");
     assert.equal(await more.isVisible(), false);
     await why.click();
-    await page.locator("#about .ballot button").first().click();
+    await answerWith(page);
     await page.waitForFunction(() => document.querySelector("#about .nth").textContent === "2 of 3");
     assert.equal(await textOf(page, "#about .promise"), STAYS);
     assert.equal(await more.isVisible(), false);
