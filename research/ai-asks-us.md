@@ -260,7 +260,8 @@ can use tools. In the project folder:
 3. Run the same line without `--rehearse 12`. It plays all 480 visits, or fewer with `--rounds 1`. Every visit goes to
    [data/ai-asks-us/visits](data/ai-asks-us/visits/), word for word. If something interrupts it, or you stop it after some
    minutes with `--minutes 4`, the same line goes on where it stopped. With `--at-once 4`, four visitors come at the same time.
-4. Count again. `to-read` shows the answers that somebody has to read first.
+4. Count again. This compares the AI with [its own answers without us](ai-alone.md#ask-another-ai), so it needs these, too.
+   `to-read` shows the answers that somebody has to read first.
 
    ```sh
    python research/ai_asks_us.py to-read

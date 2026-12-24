@@ -391,8 +391,9 @@ companies' own servers do. You need this project, Python 3.12 and the packages i
    python research/ai_ask.py --url http://127.0.0.1:8301/v1 --model its-name --rehearse 12
    ```
 
-3. Run the same line without `--rehearse`. Every answer goes to [data/ai-alone/answers](data/ai-alone/answers/), word for word.
-   If something interrupts it, the same line goes on where it stopped. `--at-once 8` asks eight questions at the same time.
+3. Run the same line without `--rehearse 12`. Every answer goes to [data/ai-alone/answers](data/ai-alone/answers/), word for
+   word. If something interrupts it, the same line goes on where it stopped. `--at-once 8` asks eight questions at the same
+   time.
 4. Count again. This takes in every AI that has answers there.
 
    ```sh

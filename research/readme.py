@@ -396,7 +396,7 @@ def run_it():
         ("hospitals", "how much hospitals differ once patients are matched"),
         ("hospital_limits", "for each hospital, what is expected for its patients and when a figure is unusual"),
         ("ai_alone", "what AIs say when they are asked such numbers without us, next to what people reported"),
-        ("ai_asks_us", "what a small AI says when it may ask us, about the same people"),
+        ("ai_asks_us", "what the same AIs say when they may ask us"),
         ("way_of_asking", "hospitals that seem to collect the second form in another way, and what that does"),
         ("quality", "what is in the records, what is missing, what looks wrong and what was misread"),
         ("who_answers", "what can be said about people who did not answer"),
