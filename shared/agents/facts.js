@@ -158,6 +158,11 @@ const ABOUT = {
 /** Getting in and out of a car was asked, and not who can drive one. */
 const DRIVING = /\bdriv(?:e|es|ing)\b(?: (?:(?:a|the|my|her|his|their) )?cars?\b)?/g;
 const kindOf = ({ id }) => id.slice(id.indexOf("-") + 1);
+/** Whether a text names the activity that a question asks about. */
+function namesIt(text, question, words) {
+  const kind = kindOf(question), said = kind === "transport" ? text.replace(DRIVING, "") : text;
+  return words.fit(question.id, said, "en") !== null || (ABOUT[kind]?.test(said) ?? false);
+}
 /** "How many can kneel? A woman, 74, finds it very hard": who they are stands between the two. */
 const WHO_THEY_ARE = /^(?:(?:(?:very|slight(?:ly)?|mild(?:ly)?|moderate(?:ly)?|severe(?:ly)?|registered) (?:disability|disabled)|disability (?:slight|mild|moderate|severe)|a|an|the|my|his|her|their|in|with|has|have|is|no|not|any|present|yes|none|aged?|years?|old|older|elderly|adult|person|patient|man|woman|male|female|lady|gentleman|mother|father|mum|dad|husband|wife|disability|disabled|\d+s?)(?: |$))+$/;
 /** "Little or no trouble" is one word here. It lies between two answers. */
@@ -179,20 +184,35 @@ const WHO = /\bwho (?:\w+ )?(?:cant|cannot|can not|can no longer|(?:can|could) (
 const TODAY = new RegExp(`${NOW_WORD.source}|${WHO.source}|\\bbefore (?:the|an?|my|her|his|their) (?:\\w+ )?(?:operation|op|surgery|replacement)\\b`);
 /** "She can't kneel any more" is about today. "Will it not hurt any more?" is not. */
 const ANY_MORE = /\b(?:any more|anymore|no longer)\b/;
-const GOES_ON = "(?:(?!(?:will|would|can|could|have|has|gets?|ends?|manages?|says?|reports?|becomes?)\\b)\\w+(?: |$))"; // a word, up to the next verb
-/** The clause of a question or a wish that is about today all the same. */
-const STATES = [
-  // "How many women who can't kneel can do it easily after that?"
-  new RegExp(`${WHO.source}(?:(?! (?:can|could|will|would|are|were|manage|managed|end|get|got|have|had|do|did|said)\\b) \\w+)*`),
+const PEOPLE = "(?:people|persons?|women|woman|men|man|patients|those|others|how many|some(?:one|body)|any(?:one|body))";
+const NOWADAYS = "(?:(?:now|currently|still|today|often|\\w+ly) )*";
+const CAN = "(?:cant?|cannot|couldnt|could|are|is|were|was)(?: (?:not|no longer|only|hardly|barely|just|still|unable|able|to|easily|now|currently))* ";
+const MODAL = "(?:can|could|will|would)";
+const WITHOUT_MODAL = `(?: (?!${MODAL}\\b)\\w+)`;
+const GOES_ON = `(?: (?!(?:${MODAL}|are|were|manages?|managed|ends?|gets?|got|have|has|had|do|did|said|says?|reports?|becomes?)\\b)\\w+)*`; // up to the next verb
+const BADLY = "(?:(?:very|only|really) )*(?:severe|moderate|mild|slight|bad|terrible|awful|great|extreme|considerable|much|some|constant|a lot of|a little|very little) (?:\\w+ )?(?:pain|difficulty|trouble)\\b";
+/** What a question says of those it asks about is how they are today. */
+const OF_THOSE = [
+  // "How many women who can't kneel can do it easily after that?" "... people whose pain is severe have none after that?"
+  new RegExp(`\\bwho ${NOWADAYS}(?:${CAN})?\\w+${GOES_ON}|\\bwhose${WITHOUT_MODAL}{1,3}${GOES_ON}|\\bfor whom${WITHOUT_MODAL}+`),
+  // "... people with severe pain have none after that?" "... who can kneel, but only with great difficulty can do it easily?"
+  new RegExp(`(?<=\\b${PEOPLE}(?: like \\w+)? )with ${BADLY}${GOES_ON}|^(?:only |just )?with ${BADLY}(?= ${MODAL}\\b)`),
+  // "How many go from severe pain to none?"
+  new RegExp(`\\bfrom ${BADLY}(?: (?!to\\b)\\w+)*`),
+];
+/** Unless it is all they ask for: "How many people with severe pain?" */
+const ASKS_FOR = /\b(?:how many|percentage|proportion|share|number|fraction|chances?)(?: (?:of|are|there|the|people|patients|women|men|others|those))* $/;
+const OF_TODAY = [
   // "... people with some difficulty now can do it easily after that?"
   new RegExp(`\\b(?:who|whose|with|having) (?:\\w+ )*?${NOW_WORD.source}`),
   // "... can do it easily after that if they can't now?"
   new RegExp(`\\b(?:if|although|though|when) (?:they|he|she|i|we|you|people|it) (?=.*(?:${TODAY.source}|\\bbefore\\b)).*$`),
-  // "... people with severe pain have none after that?"
-  /\b(?:people|persons?|women|woman|men|man|patients|those|others|some(?:one|body)|any(?:one|body))(?: like \w+)? with (?:very )?(?:severe|moderate|mild|bad|terrible|awful|great|some|constant) (?:\w+ )?(?:pain|difficulty|trouble)\b(?! (?:after|following|afterwards|since)\b)/,
-  // "... somebody who experiences pain every night will have hardly any after that?"
-  new RegExp(`\\bwho (?:experiences?|suffers?|lives? with) (?!${GOES_ON}*?(?:after|following|afterwards)\\b)${GOES_ON}+`),
 ];
+/** Nobody hopes for great difficulty. So "How many can put on their socks with great difficulty?" tells how it is now, */
+const HARDSHIP = /\b(?:only |just )?with (?:(?:only|very|quite|really) )*(?:(?:great|extreme|severe|much|major|enormous|considerable|some|moderate|a lot of|lots of|real) )?(?:difficulty|trouble|effort)\b|\bwith (?:very )?(?:severe|terrible|great|moderate|a lot of) pain\b/;
+/** unless it is about the time after the operation, or about how much trouble there may be at most. */
+const LATER = /\b(?:after\w*|following|later|again|still|then|once|eventually|finally|end up|in the end|(?:days?|weeks?|months?|years?) (?:on|in|from)|operation|op|surgery|replac\w*|new (?:knees?|hips?|joints?)|had (?:it|one))\b/;
+const AT_MOST = /\b(?:at (?:least|most)|even|albeit|no more than|less than|(?:no|little|without|easily) or|or (?:none|no|less|without|better|easily))\b/;
 
 /**
  * Where a part says something new, with a subject or a verb of its own: "she wants to kneel, but
@@ -226,10 +246,7 @@ const AS_IF = /\bas (?:if|though) (?:it|(?:the|my|her|his) \w+) (?:will|would)\b
  */
 export function factsIn(text, question, words) {
   const parts = itemsOf(text), kind = kindOf(question);
-  const names = (one) => {
-    const said = kind === "transport" ? one.replace(DRIVING, "") : one;
-    return words.fit(question.id, said, "en") !== null || (ABOUT[kind]?.test(said) ?? false);
-  };
+  const names = (one) => namesIt(one, question, words);
   let last = null; // what was said last: "it" for the activity, "who" when only who they are came after it
   let isAsked = false; // whether the last question is about the activity, and about nothing else
   for (const part of parts) {
@@ -277,7 +294,7 @@ function itemsOf(text) {
     .replace(AS_IF, "as if it might")
     .replace(/\bone or two\b/gi, "a couple of")
     .replace(/\bwith or without\b[^.,;!?]*/gi, "")
-    .replace(/\b(in|up|wash\w*|(?<=\bget\w* )on) (?:and|or) (out|down|dry\w*|off)\b/gi, "$1 $2")
+    .replace(/\b(in|up|wash\w*|(?<=\b(?:get\w*|put\w*|pull\w*|them|it) )on) (?:and|or) (out|down|dry\w*|off)\b/gi, "$1 $2")
     .replace(/\b(cars?|bus(?:es)?|trains?|taxis?) (?:and|or) (?:(?:use|take|catch|get on) )?(?:(?:a|the) )?(?=(?:cars?|bus(?:es)?|trains?|taxis?|public transport)\b)/gi, "$1 ")
     .replace(/\bwith ((?:an? |no )?(?:(?:slight|mild|moderate|severe|registered) )?disabilit(?:y|ies)) and ((?:very )?(?:severe|moderate|mild|bad|great|some|constant) (?:\w+ )?(?:pain|difficulty|trouble))\b/gi, "with $2, with $1")
     .replace(/\b(?:every )?now and (?:then|again)\b|\bon and off\b/gi, "sometimes")
@@ -294,6 +311,13 @@ const HOW_MANY = new RegExp(`${ASKS_HOW_MANY.source}|\\bhow (?:far|much)\\b`, "i
 const LABEL = /^([^:]+):\s(.*)$/s;
 const saysAnew = (text) => SAYS_ANEW.test(text) || CANT.test(text) || /^can\b/.test(text);
 
+/** "New hip: how many can ...": what comes first is only the heading. */
+const HEADING = /^new (?:knee|hip)\b/;
+function asksNow(sentence) {
+  const text = fold(sentence).text.replace(HEADING, "");
+  return HOW_MANY.test(sentence) && /\b(?:can|able to|manage to)\b/.test(text) && !LATER.test(text) && !AT_MOST.test(text);
+}
+
 function partsOf(sentence, isQuestion) {
   const pieces = sentence.split(/\s*(,\s|\s[-–]\s|(?<![\p{L}\p{N}])(?:and|or|nor|but|because|although|though|while)(?![\p{L}\p{N}]))\s*/iu);
   const parts = [];
@@ -302,9 +326,10 @@ function partsOf(sentence, isQuestion) {
     const { text } = fold(pieces[i]), [, named, rest] = LABEL.exec(pieces[i]) ?? [];
     if (named) label = fold(named).text;
     if (saysAnew(fold(rest ?? pieces[i]).text) && !NOW_LABEL.test(label)) label = "";
-    if (text) parts.push({ text, label, asks: HOW_MANY.test(sentence), joined: (pieces[i - 1] || "").trim().toLowerCase() });
+    if (text) parts.push({ text, label, asks: HOW_MANY.test(sentence), asksNow: asksNow(sentence), joined: (pieces[i - 1] || "").trim().toLowerCase() });
   }
   parts.forEach((part, i) => {
+    part.isLast = i === parts.length - 1;
     const before = parts[i - 1];
     part.listed = i > 0 && (before.listed || DENIES.test(before.text)) && inListWithOr(parts, i) && !/\b(?:has|have|is|am|are|with|does|gets?|feels?|feeling|yes)\b/.test(part.text);
   });
@@ -329,16 +354,21 @@ function markWishes(parts, isQuestion) {
   }
 }
 
-/** What of a part is about today: { text, from }, or null. */
-function aboutToday({ text, wished }) {
+/** What of a part is about today: a list of { text, from }. */
+function aboutToday({ text, wished, asksNow, isLast }) {
   const isClear = (one) => TODAY.test(one) || ANY_MORE.test(one);
-  if (!wished && (isClear(text) || IF_TODAY.test(text) || !(AFTER.test(text) || PAST.test(text)))) return { text, from: 0 };
-  if (!wished && PAST.test(text)) return null;
+  if (!wished && (isClear(text) || IF_TODAY.test(text) || !(AFTER.test(text) || PAST.test(text)))) return [{ text, from: 0 }];
+  if (!wished && PAST.test(text)) return [];
   // "As she can no longer kneel she wants a new knee", but not "she wants no pain any more".
   const before = text.slice(0, Math.max(0, text.search(WISH_BEGINS)));
-  if (isClear(before) || SAYS_ANEW.test(before)) return { text: before, from: 0 };
-  const found = STATES.map((state) => state.exec(text)).find(Boolean);
-  return found ? { text: found[0], from: found.index } : null;
+  if (isClear(before) || SAYS_ANEW.test(before)) return [{ text: before, from: 0 }];
+  const saidBy = (patterns) => patterns.map((pattern) => pattern.exec(text)).filter(Boolean).map(({ 0: said, index }) => ({ text: said, from: index }));
+  const isGoal = ({ text: said, from }) => isLast && from + said.length === text.length && ASKS_FOR.test(text.slice(0, from));
+  return [
+    ...saidBy(OF_THOSE).filter((one) => !AFTER.test(one.text) && !WISHED.test(one.text) && !isGoal(one)),
+    ...saidBy(OF_TODAY),
+    ...(asksNow ? saidBy([HARDSHIP]) : []),
+  ];
 }
 
 /** Does the list go on to an "or"? "No diabetes, asthma or cancer" denies all three. */
@@ -417,13 +447,15 @@ function nowIn(parts, cast, question, words) {
 /** What a part says that somebody can do today: { level, at, fits }, or null. */
 function abilityIn(part, question, words) {
   if (!question.nowQuestion || part.unknown) return null;
-  const state = aboutToday(part);
-  if (!state) return null;
-  const kind = kindOf(question), { text, from } = state;
-  const read = firstOf(BETWEEN, text) ?? (kind === "walk" ? walkingTime(text) : firstOwn(NOW[kind], text, kind));
-  if (!read) return null;
-  // "A bit difficult" counts next to the stairs it is about, not after "my knee has been". "A man, no problems" may be about anything.
-  return part.fits || (part.goesOn && !OFTEN.has(kind)) || (part.isAfterWho && read.level !== "4") ? { level: read.level, at: read.at.map((place) => place + from), fits: part.fits } : null;
+  const kind = kindOf(question);
+  for (const { text, from } of aboutToday(part)) {
+    // "How many women who can't climb the stairs can kneel?" says nothing about their kneeling.
+    if (text !== part.text && !namesIt(text, question, words) && !pointsBack(text, kind)) continue;
+    const read = firstOf(BETWEEN, text) ?? (kind === "walk" ? walkingTime(text) : firstOwn(NOW[kind], text, kind));
+    // "A bit difficult" counts next to the stairs it is about, not after "my knee has been". "A man, no problems" may be about anything.
+    if (read && (part.fits || (part.goesOn && !OFTEN.has(kind)) || (part.isAfterWho && read.level !== "4"))) return { level: read.level, at: read.at.map((place) => place + from), fits: part.fits };
+  }
+  return null;
 }
 
 function firstOf(patterns, text) {

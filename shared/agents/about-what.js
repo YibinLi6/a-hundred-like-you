@@ -16,7 +16,7 @@ const JOINING = listOf(`
   daughter son friend neighbour neighbor relative parent mr mrs ms miss
   i im ive me my mine myself you your he hes him his himself she shes her hers herself we our us they theyre them their themselves
   who whose which what and or nor but so as if when while though although because since until than then also too yet however unless
-  at by for from in into of off on onto out over to under up down w with without within about around after before during through per due owing
+  at by for from in into of off on onto out over to under up down w with without within about around after afterwards afterward before during through per due owing
   is isnt are arent was wasnt be been being am has hasnt have havent had do does doesnt dont did didnt can cant cannot could couldnt
   no not never nothing none yes yeah
   now today currently presently present moment right days day time times lately recently nowadays already still again ever always often usually

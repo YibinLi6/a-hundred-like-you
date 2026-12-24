@@ -324,6 +324,98 @@ lines("now", "hip-walk", [
   ["How many can walk for half an hour? She manages about ten minutes.", "2"],
 ]);
 
+// How it is now may stand in the question itself: nobody hopes for great difficulty.
+lines("now", "hip-socks", [
+  ["New hip. How many can put on their socks with great difficulty? Person: a woman.", "1"],
+  ["New hip: how many can only put on their socks with great difficulty?", "1"],
+  ["New hip. How many women with a disability can put on their socks with a lot of trouble?", "1"],
+  ["New hip. How many can put on their socks with some difficulty?", "2"],
+  ["New hip. How many can put on their socks with difficulty?", "?"],
+  ["New hip. How many can put on their socks with great difficulty? Now: can't do it at all.", "0"],
+  // These may be hopes, or about the time after the operation.
+  ["New hip. How many can put on their socks with a little difficulty?", null],
+  ["New hip. How many can put on their socks with some or no difficulty?", null],
+  ["New hip. How many can put on their socks with some difficulty or none?", null],
+  ["New hip. How many can put on their socks, even if only with some difficulty?", null],
+  ["New hip. How many can put on their socks without great difficulty?", null],
+  ["New hip. How many can still only put on their socks with great difficulty?", null],
+  ["New hip. How many have great difficulty putting on their socks?", null],
+  ["New hip. How many can hardly put on their socks?", null],
+  ["How many can put on their socks with great difficulty after a new hip?", null],
+  ["After a new hip, how many can put on their socks with great difficulty?", null],
+  ["How many with a new hip can put on their socks with great difficulty?", null],
+]);
+lines("now", "knee-stand", [
+  ["New knee. How many can get up from a chair with severe pain?", "1"],
+  ["New knee. How many can get up from a chair with little pain?", null],
+]);
+
+// What a question says of those it asks about goes up to the next verb.
+lines("now", "hip-transport", [
+  ["How many who can only get in and out of a car with great difficulty can do it without much trouble afterwards?", "1"],
+  ["How many who can get in and out of a car, but only with great difficulty, can do it easily afterwards?", "1"],
+  ["How many people who are unable to get in and out of a car can do it with a new hip?", "0"],
+  ["How many people who have some difficulty getting into a car can do it easily after a new hip?", "2"],
+  ["How many who find it very hard to get into a car can do it easily after a new hip?", "1"],
+  ["Of those who can only use the bus with great difficulty, how many can do it easily after a new hip?", "1"],
+  ["How many people go from great difficulty getting into a car to doing it easily after a new hip?", "1"],
+  ["How many people who can't get into a car after a new hip can do it a year later?", null],
+  ["How many are there who can get into a car easily with a new hip?", null],
+]);
+lines("now", "knee-pain", [
+  ["How many people whose knee pain is severe have little or no pain after a new knee?", "0"],
+  ["How many with moderate knee pain have little or no pain after a new knee?", "1"],
+  ["New knee. How many have severe pain?", null],
+  ["New knee. How many people with severe pain?", null],
+  ["How many people who have severe pain after a new knee get better?", null],
+]);
+lines("now", "knee-work", [["How many whose pain gets in the way of housework a great deal can do it easily after a new knee?", "1"]]);
+lines("now", "knee-kneel", [
+  ["How many who can kneel without difficulty can still do it after a new knee?", "4"],
+  ["How many people who can't kneel can do it after a new knee?", "0"],
+  // Something else that they can't do says nothing about kneeling.
+  ["How many women who can't climb the stairs can kneel after a new knee?", null],
+  ["How many people who can hardly walk can kneel after a new knee?", null],
+  ["How many people with great difficulty climbing stairs can kneel after a new knee?", null],
+  ["As she can't climb the stairs, she wants to kneel again with a new knee.", null],
+]);
+
+// The activity in words that don't name it: "put them on" is about socks after a question about socks.
+const IN_TWO_PARTS = {
+  "knee-kneel": ["get down", "get down on them", "do it"],
+  "knee-stairs": ["get down them", "climb them", "go up", "get up and down"],
+  "hip-socks": ["put them on", "get them on", "pull them on", "put them on and off"],
+  "knee-transport": ["get in and out", "get into one", "get out of it", "use it"],
+  "hip-shop": ["do it", "manage it"],
+  "knee-wash": ["do it", "dry herself"],
+};
+for (const [id, all] of Object.entries(IN_TWO_PARTS)) {
+  test(`now: ${id} in words that point back to it`, () => {
+    for (const it of all) {
+      const level = (said) => [said, read(`${AFTER_THE_QUESTION[id]} ${said}`, id).facts.now];
+      for (const said of [`Now: can only ${it} with great difficulty.`, `Now: can ${it}, but only with great difficulty.`, `She can hardly ${it}.`, `It is very hard for her to ${it}.`]) assert.deepEqual(level(said), [said, "1"]);
+      for (const said of [`Now: can't ${it}.`, `Now: can't ${it} without help.`, `She can no longer ${it}.`]) assert.deepEqual(level(said), [said, "0"]);
+      for (const said of [`Now: can ${it} with some difficulty.`, `She can ${it}, but with some trouble.`]) assert.deepEqual(level(said), [said, "2"]);
+    }
+  });
+}
+lines("now", "knee-kneel", [
+  ["How many can kneel down and get up again after a new knee? Now: can't do it.", "0"],
+  ["How many can kneel after a new knee? She can, but only with great difficulty.", "1"],
+  ["How many can kneel after a new knee? My neighbour Doreen can hardly manage it.", "1"],
+  ["How many can kneel after a new knee? She can't bend it.", null],
+  ["How many can kneel after a new knee? She can hardly get up.", null],
+]);
+lines("now", "hip-socks", [
+  ["How many can put on their own socks after a new hip? Her husband puts them on for her.", null],
+  ["How many can put on their own socks after a new hip? She can't put weight on it.", null],
+  ["How many can put on their own socks after a new hip? She can hardly reach her feet.", null],
+]);
+lines("now", "hip-transport", [
+  ["How many can get in and out of a car after a new hip? She can hardly get out any more.", null],
+  ["How many can use the bus after a new hip? She can't use her arm.", null],
+]);
+
 lines("conditions", "hip-stairs", [
   ["He has diabetes and high blood pressure.", "2+"],
   ["She has asthma.", "1"],
