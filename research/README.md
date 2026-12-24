@@ -310,9 +310,10 @@ How each thing was done:
 - **The range on the page** is the 95% Wilson interval, 1.5 points wider on each side and rounded outwards. It covers chance and
   the small changes from one year to the next. It does not cover who answered. Does the range we state hold in the year after?
   Nearly always. In 2024/25 it held for 96 of 100 people. One for chance alone held for only 79, because figures also move a
-  little from year to year. So ours is 1.5 points wider on each side, which we chose on 2023/24. It held least often for "Kneel
-  down and get up again" (knee, 71 of 100) and "Have little or no pain in the knee" (knee, 73 of 100). These figures went down
-  each year, and the page says so there.
+  little from year to year. So ours is 1.5 points wider on each side, which we chose on 2023/24. By then we had all seen
+  2024/25, so nobody can call this a test on a year that was unknown. It held least often for "Kneel down and get up again"
+  (knee, 71 of 100) and "Have little or no pain in the knee" (knee, 73 of 100). These figures went down each year, and the page
+  says so there.
 - **The files**: the twelve answers add up to the published score on every form where all were given. 45 first operations are in
   the files of two years and count twice. Age and sex are hidden for 12 of 100 knees and 15 of 100 hips, where someone could be
   recognised.

@@ -25,7 +25,9 @@ def per100(hits, n):
 
 
 def exact(hits, n):
-    return f"{hits:,} of {n:,} = {100 * hits / n:.2f}"
+    """With one digit more where two would not show which way it is rounded: 12.495 is 12, not 13."""
+    share = f"{100 * hits / n:.2f}"
+    return f"{hits:,} of {n:,} = {f'{100 * hits / n:.3f}' if share.endswith('.50') else share}"
 
 
 both = {joint: people(joint) for joint in JOINTS}
