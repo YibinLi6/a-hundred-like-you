@@ -48,6 +48,7 @@ const PATIENCE_ON_THIS_COMPUTER = { theirs: { toLoad: 8_000, toAnswer: 90_000 },
 const TRANSLATION_LIMIT = 6_000; // then the English stays
 const TIME_TO_LOAD = 8_000; // for our own agents, when somebody writes before they are here
 const TIME_FOR_THE_SHARE = 3_000; // to hear how much of our free AI is left today
+const today = () => new Date().toISOString().slice(0, 10);
 // Every request says which page it is for: our relay takes no other.
 const OUR_PAGE = "A Hundred Like You";
 const TRANSLATOR = `You translate single sentences of the page "${OUR_PAGE}" for its visitors.`;
@@ -129,7 +130,7 @@ export class Agents extends Emitter {
   #manifest = null;
   #opening = null;
   #isStarted = false;
-  #relayEmpty = false;
+  #emptyOn = ""; // the day on which our free AI was used up. The next one begins at 00:00 UTC, as the relay counts them
   #trusted = new Set(); // sites the visitor said yes to for the rest of the visit
   #history = [];
   #turn = null;
@@ -219,7 +220,12 @@ export class Agents extends Emitter {
   get mode() {
     if (this.keys.current) return "own";
     const router = this.#manifest?.llm_router;
-    return router?.publisher_funded && router.base_url && !this.#relayEmpty ? "free" : "none";
+    return router?.publisher_funded && router.base_url && !this.isUsedUp ? "free" : "none";
+  }
+
+  /** Whether the day's share of the site's free AI is used up, as far as our relay has said. */
+  get isUsedUp() {
+    return this.#emptyOn === today();
   }
 
   /** Whether the visitor wants no AI at all. A site can have a switch for that. */
@@ -402,7 +408,7 @@ export class Agents extends Emitter {
 
   async #answer(turn) {
     if (this.#isStarted && !this.#manifest && !this.keys.current && !this.off) await this.#toBeHere();
-    if (this.mode === "none") throw new PlainFailure("no-ai");
+    if (this.mode === "none") throw new PlainFailure(this.isUsedUp && !this.off && !turn.agreed ? "relay-used-up" : "no-ai");
     const engine = await this.#opened();
     await this.#options.prepare(turn.agreed ? "" : turn.words);
     engine.history = engine.history.slice(-REMEMBERED_MESSAGES).map((message) => ({ ...message, content: cut(message.content, REMEMBERED_LENGTH) }));
@@ -787,7 +793,7 @@ export class Agents extends Emitter {
     const route = this.#routes.get(parentSpan) || "";
     if (!route.startsWith("relay-")) return;
     const state = route.slice("relay-".length);
-    if (state === "used-up") this.#relayEmpty = true;
+    if (state === "used-up") this.#emptyOn = today();
     const failure = new PlainFailure(route, plainText(reply.content));
     this.emit("relay", { state, message: failure.message, mode: this.mode });
     if (this.#turn && !this.#turn.isOver) {
@@ -853,9 +859,9 @@ export class Agents extends Emitter {
    * asks our relay for that.
    */
   async aboutTheAi(code = this.language?.code, { left = false } = {}) {
-    const own = this.keys.current, isOurs = !own && (this.mode === "free" || this.#relayEmpty);
+    const own = this.keys.current, isOurs = !own && (this.mode === "free" || this.isUsedUp);
     const ai = own ? { model: own.model, by: own } : isOurs && { model: this.#engine?.top.network.config.llm_config?.model_name, by: null };
-    const [{ sayWhichAi }, share] = await Promise.all([import("./which-ai.js"), isOurs && this.#relayEmpty ? 0 : isOurs && left ? this.#left() : null]);
+    const [{ sayWhichAi }, share] = await Promise.all([import("./which-ai.js"), isOurs && this.isUsedUp ? 0 : isOurs && left ? this.#left() : null]);
     return sayWhichAi(code, { ai, log: this.log, left: share });
   }
 
@@ -863,7 +869,12 @@ export class Agents extends Emitter {
   async #left() {
     try {
       const reply = await fetch(`${this.#manifest.llm_router.base_url}/allowance`, { credentials: "omit", signal: AbortSignal.timeout(TIME_FOR_THE_SHARE) });
-      return (await reply.json()).percent_left ?? null;
+      const { percent_left: left = null } = await reply.json();
+      if (left === 0) { // so nobody has to send a message to find out
+        this.#emptyOn = today();
+        this.emit("change", { mode: this.mode });
+      }
+      return left;
     } catch { // it is no reason to say nothing about the rest
       return null;
     }

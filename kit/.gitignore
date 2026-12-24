@@ -1,3 +1,4 @@
 # Whoever has a desk's private file can uncover its tables.
 *.private.json*
 /try/
+__pycache__/

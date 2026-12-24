@@ -22,12 +22,12 @@
   {
     "number": "49,151 people",
     "source": "The most a region's total can hold in one cell (MOST_IN_TOTAL in kit/lib/hide.js)",
-    "in": ["kit/README.md"]
+    "in": ["kit/README.md", "kit/PROTOCOL.md"]
   },
   {
     "number": "32,767 people",
     "source": "The most one desk can hold in one cell (MOST_IN_CELL in kit/lib/tally.js)",
-    "in": ["kit/README.md"]
+    "in": ["kit/README.md", "kit/PROTOCOL.md"]
   },
   {
     "number": "35 people and 3 of 100",
@@ -42,7 +42,7 @@
   {
     "number": "20,000 cells",
     "source": "The largest table the kit makes (MOST_CELLS in kit/lib/catalogue.js)",
-    "in": ["kit/README.md"]
+    "in": ["kit/README.md", "kit/PROTOCOL.md"]
   },
   {
     "number": "76 of 100",
@@ -92,7 +92,7 @@
   {
     "number": "3 desks",
     "source": "The fewest desks a region can have (FEWEST_DESKS in kit/lib/region.js), and as many as in the made-up example",
-    "in": ["kit/README.md"]
+    "in": ["kit/README.md", "kit/PROTOCOL.md"]
   },
   {
     "number": "5 people",
@@ -178,5 +178,20 @@
     "number": "16,774 people",
     "source": "How many people that answer was counted from. tests/ask-us/other-teams.test.mjs asks again and compares",
     "in": ["docs/checks/other-teams.md"]
+  },
+  {
+    "number": "72 of 100",
+    "source": "The example in the protocol. tests/kit/python.test.mjs works it out and compares",
+    "in": ["kit/PROTOCOL.md"]
+  },
+  {
+    "number": "6 cells, 13 and 18 people",
+    "source": "The example in the protocol. tests/kit/python.test.mjs works it out and compares",
+    "in": ["kit/PROTOCOL.md"]
+  },
+  {
+    "number": "2 and 30 cells",
+    "source": "Three of four random numbers are 49,151 or less. All of 2 are so 56 times in 100, and all of 30 less than once in 5,000 times (.75 to the power of 2, and of 30)",
+    "in": ["kit/PROTOCOL.md"]
   }
 ]

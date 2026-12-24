@@ -178,7 +178,7 @@ function visit(visitor, screen) {
   const on = `on ${SCREENS[screen].name}`;
 
   test(`from the first screen to the sheet, ${on}`, async (t) => {
-    const { page, step } = await openWindow(t, visitor, screen), next = page.locator("#heard").getByRole("button", { name: /^Next: \d short questions?$/ });
+    const { page, step } = await openWindow(t, visitor, screen), next = page.getByRole("button", { name: /^Next: \d short questions?$/ }); // on a phone it stands in the guide's bar
     await step("first screen", async () => {
       await page.goto(`${at.main}/`);
       await page.waitForFunction(isCrowded);

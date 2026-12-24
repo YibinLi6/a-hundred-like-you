@@ -60,6 +60,15 @@ for (const desk of DESKS) describe(`${desk.name} has our free AI`, when, () => {
     assert.deepEqual(sent, [], "and no model is needed for it");
   }));
 
+  test("which AI it is and who pays for it is said by code, too, and the settings say the same", () => visit(name, WIDE, async (page) => {
+    const sent = asked(page), ours = "This page costs you nothing, and neither does this AI: it runs at Cloudflare on our account. It is Gemma 4 26B, an open model by Google. This visit has not used it yet.";
+    await ask(page, "Who pays for this AI, which model is it, and what has my visit cost so far?");
+    await hear(page, ours);
+    await page.click("#ai");
+    await page.locator("dialog.setup").getByText(`${ours} Of today's share for everybody, 100 of 100 are left.`).waitFor();
+    assert.deepEqual(sent, []);
+  }));
+
   test("an AI that finds no card on something says so, and names what comes closest", () => visit(name, WIDE, async (page) => {
     const typed = `${words} I mean with a parrot.`;
     sites.model.when(typed, ({ last }) => (last.role === "tool" ? { text: "I have no card on parrots." } : null));
@@ -102,7 +111,7 @@ for (const desk of DESKS) describe(`${desk.name} has our free AI`, when, () => {
     await hear(page, "No AI is on, so I looked for your words in the cards.");
     assert.deepEqual(sent, [], "and it doesn't ask again");
     await page.click("#ai");
-    await page.getByText("It is used up for today.").waitFor();
+    await page.getByText("Today's share for everybody is used up. The next one begins at").waitFor();
   }));
 
   for (const [fault, step, says] of [

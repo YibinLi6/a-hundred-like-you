@@ -17,18 +17,15 @@ import { AI_BUTTON } from "./ai-button.js";
 import { el, fill } from "./dom.js";
 import { tell as read } from "./ears.js";
 import { panel } from "./panel.js";
-import { ours, t } from "./translate.js";
+import { ours, spokenNow, t, together } from "./translate.js";
 
 export const SETUP_WORDS = {
   ...AI_BUTTON,
   title: t`Which AI should answer you?`,
   lead: t`Everything on this page also works by tapping, without an AI.`,
-  now: {
-    own: ({ name, model }) => t`On now: ${ours(name)}, ${model}.`,
-    none: t`No AI is on. The page matches your words one by one.`,
-  },
+  now: { none: t`No AI is on. The page matches your words one by one.` },
   free: {
-    title: t`Our free allowance`, about: t`We pay for a small number of answers a day, for everyone together.`,
+    title: t`Our free AI`, about: t`It runs on our account and costs you nothing.`,
     on: t`This one is on now.`, empty: t`It is used up for today.`, use: t`Use it`, back: t`The AI guide is on, with our free allowance.`,
   },
   signIn: { title: t`Sign in`, about: t`With an account of your own. Nothing to copy, and you can end it there at any time.`, use: (name) => t`Sign in with ${name}` },
@@ -40,6 +37,10 @@ export const SETUP_WORDS = {
     broken: t`That does not look like a whole key. Copy it again from the company's page.`,
     other: (owner, chosen) => t`This looks like a key from ${owner}, not from ${chosen}. It was not saved.`,
     foreign: (owner) => t`This looks like a key from ${owner}. The guide can't use that company, so the key was not saved.`,
+    which: ({ name, maker, isOpen }) => (isOpen
+      ? t`Unless you write another model, the guide uses ${name}, an open one by ${maker}.` : t`Unless you write another model, the guide uses ${name} by ${maker}.`),
+    // Twelve whole visits of tests/live with three small models, December 2026: 144 calls, 153,231 tokens in and 8,815 out.
+    visit: t`In our tests a visit took about ${12} calls: the AI read ${13000} tokens and wrote ${700}.`,
     inModel: t`There is a key in the field for the model. Please take it out. Nothing was saved.`,
   },
   local: {
@@ -74,8 +75,8 @@ export function mountSetup(button, { agents, words = {}, tell = () => {}, rest =
   const sheet = panel({ name: "setup", title: say.title });
   const now = el("p", { class: "t-lead now" });
   const parts = el("div", { class: "setup-parts" });
+  const which = el("span"); // which AI is on, who pays for it, and what this visit has taken from it
   const allowance = el("div"), without = el("button", { class: "btn line", type: "button", onClick: () => (rest ? leave({ off: true }) : sheet.close()) });
-  let usedUp = false; // the site's allowance, as far as we heard today
   let coming = Boolean(rest) && !agents.manifest; // it comes with the site's agents, which may still be loading
   fill(sheet.body, el("p", { class: "t-lead" }, say.lead), now, parts);
 
@@ -114,14 +115,14 @@ export function mountSetup(button, { agents, words = {}, tell = () => {}, rest =
     tell(off ? say.resting : say.free.back);
   }
 
-  function byKey(providers) {
+  function byKey(providers, models) {
     const status = el("p", { class: "t-label", role: "status" });
     const instead = el("div", { class: "row" }); // the way on for a key of another company
     const company = el("select", { name: "provider" }, el("option", { value: "" }, say.key.choose), providers.map(({ id, name }) => el("option", { value: id }, name)));
     const key = el("input", { type: "password", name: "key", autocomplete: "off", spellcheck: "false", dataset: { agentCheck: "key" } });
     const model = el("input", { type: "text", name: "model", autocomplete: "off", spellcheck: "false" });
     const remember = el("input", { type: "checkbox", name: "remember" });
-    const from = el("p");
+    const from = el("p"), before = el("p"); // what to know before one saves a key
     const save = el("button", { class: "btn", type: "submit", dataset: { agentCheck: "key-save" } });
     let byHand = false; // whether the visitor chose the company. Until then the key may say whose it is
 
@@ -138,6 +139,9 @@ export function mountSetup(button, { agents, words = {}, tell = () => {}, rest =
       fill(from, provider
         ? [el("a", { href: provider.keyUrl, target: "_blank", rel: "noopener noreferrer" }, say.key.get(provider.name)), provider.note && [" (", t(provider.note.toLowerCase()), ")"]]
         : say.key.none);
+      const usual = models[provider?.model];
+      before.hidden = !usual;
+      fill(before, usual && together(say.key.which(usual), say.key.visit));
     }
     company.addEventListener("change", () => {
       byHand = company.value !== "";
@@ -168,7 +172,7 @@ export function mountSetup(button, { agents, words = {}, tell = () => {}, rest =
       }
     } },
       el("div", { class: "fields" }, field(say.key.company, company), field(say.key.key, key), field(say.key.model, model)),
-      from, el("label", { class: "tick" }, remember, say.key.remember), save, status, instead);
+      from, before, el("label", { class: "tick" }, remember, say.key.remember), save, status, instead);
     form.addEventListener("input", () => {
       fill(status); // it was about what stood there before
       fill(instead);
@@ -215,21 +219,34 @@ export function mountSetup(button, { agents, words = {}, tell = () => {}, rest =
 
   /** Says which AI is on. Only this changes while the panel is open, and it never touches a form. */
   function state() {
-    const { mode } = agents, own = agents.keys.current;
+    const { mode, isUsedUp } = agents, own = agents.keys.current, isFree = !own && (mode === "free" || isUsedUp);
     now.hidden = !own && (mode === "free" || coming); // its own part says so
-    fill(now, own ? say.now.own(own) : say.now[mode],
-      own && el("button", { class: "words", type: "button", onClick: async () => {
-        await agents.keys.forget();
-        tell(say.ended(own));
-        state();
-        sheet.title.focus(); // this button is gone
-      } }, say.stop));
+    fill(now, own ? [which, el("button", { class: "words", type: "button", onClick: async () => {
+      await agents.keys.forget();
+      tell(say.ended(own));
+      state();
+      sheet.title.focus(); // this button is gone
+    } }, say.stop)] : say.now.none);
     free.hidden = !coming && !agents.manifest?.llm_router?.publisher_funded;
-    const about = usedUp ? say.free.empty : mode === "free" ? say.free.on : coming ? say.wait : "";
-    fill(allowance, about ? el("p", { class: "t-label" }, about) : el("button", { class: "btn", type: "button", onClick: () => leave({ off: false }) }, say.free.use));
+    fill(about, isFree ? which : say.free.about);
+    const label = isUsedUp ? own && say.free.empty : mode === "free" ? say.free.on : coming && say.wait;
+    fill(allowance, label ? el("p", { class: "t-label" }, label) : !isUsedUp && el("button", { class: "btn", type: "button", onClick: () => leave({ off: false }) }, say.free.use));
     fill(without, rest || mode === "none" ? say.without : say.tapping);
+    fill(which, own ? say.done(own) : say.free.about);
+    if (own || isFree) tellWhich();
   }
-  const free = part(say.free.title, say.free.about, allowance);
+  const about = el("p"), free = part(say.free.title, null, about, allowance);
+
+  let latest = 0;
+  /** Which AI it is, who pays for it and what this visit has taken. How much is left for today comes later, from our relay. */
+  async function tellWhich() {
+    const mine = (latest += 1);
+    for (const left of [false, true]) {
+      const said = await agents.aboutTheAi(spokenNow().code, { left }).catch(() => null);
+      if (!said || mine !== latest) return; // what stands there is true, too
+      fill(which, said);
+    }
+  }
 
   let building = null;
   /** Builds the forms, once. Before the companies are there, nobody can choose or type anything. */
@@ -238,9 +255,9 @@ export function mountSetup(button, { agents, words = {}, tell = () => {}, rest =
     const wait = el("p", { class: "t-label" }, say.wait);
     fill(parts, wait);
     read(say.wait, () => wait.isConnected);
-    building = agents.keys.providers().then((providers) => {
+    building = Promise.all([agents.keys.providers(), import("../agents/which-ai.js")]).then(([providers, { MODELS }]) => {
       const canSignIn = providers.filter(({ signIn }) => signIn);
-      fill(parts, free, canSignIn.length > 0 && bySigningIn(canSignIn), byKey(providers.filter(({ local }) => !local)), onComputer(providers.filter(({ local }) => local)),
+      fill(parts, free, canSignIn.length > 0 && bySigningIn(canSignIn), byKey(providers.filter(({ local }) => !local), MODELS), onComputer(providers.filter(({ local }) => local)),
         el("section", { class: "rule" }, without));
     }, () => {
       building = null; // the next opening tries again
@@ -271,10 +288,11 @@ export function mountSetup(button, { agents, words = {}, tell = () => {}, rest =
     else name();
   });
   agents.on("error", known);
-  agents.on("relay", ({ state: relay }) => {
-    usedUp ||= relay === "used-up";
+  agents.on("relay", () => {
     name();
+    if (sheet.element.open) state();
   });
+  agents.on("answered", () => { if (sheet.element.open) tellWhich(); });
   name();
   return { open };
 }

@@ -3,7 +3,7 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
-import { inWords, nodesOf, spokenOf, textOf } from "../../shared/ui/parts.js";
+import { inTheirLanguage, inWords, nodesOf, spokenOf, textOf } from "../../shared/ui/parts.js";
 import { Sentence } from "../../shared/ui/translate.js";
 
 class Element {
@@ -37,6 +37,13 @@ test("a title in front of its reference is shown once, as the link, whichever la
     const nodes = nodesOf([text(`Dice: "${TITLE}" `, lang), { type: "card", ref: "H04" }, text(".", lang)], { card });
     assert.deepEqual(read(nodes), lang ? ["en: Dice: ", `<a> ${TITLE}`, "en: ."] : ["Dice: ", `<a> ${TITLE}`, "."]);
   }
+});
+
+test("what an agent writes in a language that the page doesn't speak is marked, however short a part of it is, and a title isn't", () => {
+  const german = [text("Von 100 Menschen konnten "), { type: "number", value: "12" }, text(" wieder knien. "), { type: "card", ref: "H04" }, text(".")];
+  assert.deepEqual(read(nodesOf(inTheirLanguage(german), { card })), ["de: Von 100 Menschen konnten ", "<b> 12", "de:  wieder knien. ", `<a> ${TITLE}`, "de: ."]);
+  for (const plain of [[text("Of 100 people 12 could kneel again.")], [text("OK")]]) assert.equal(inTheirLanguage(plain), plain, "nothing to mark, or nobody can tell");
+  assert.deepEqual(inTheirLanguage(SPANISH).map(({ lang }) => lang), ["es", "en", undefined, "en", "es"], "what is marked already stays as it is");
 });
 
 test("a reference that stands for nothing on the page leaves no trace", () => {

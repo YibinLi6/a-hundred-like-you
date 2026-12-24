@@ -4,7 +4,7 @@
 
 import { piecesOf } from "./cut.js";
 import { el } from "./dom.js";
-import { inLanguage, list, Sentence, spokenNow, t, together } from "./translate.js";
+import { inLanguage, langOf, list, Sentence, spokenNow, t, together } from "./translate.js";
 
 const bent = (text) => text.replace(/"([^"]+)"/g, (_, words) => String(t`“${words}”`)).replace(/(\p{L})'(?=\p{L})/gu, "$1\u2019");
 /** Straight quotation marks in pairs become those of the page's language, and apostrophes inside words curly ones. */
@@ -85,6 +85,16 @@ export function textOf(parts, options) {
   return legible(parts, options)
     .map((node) => node.textContent ?? String(node)).join("")
     .replace(/\s+([.,;:?!])/g, "$1").replace(/\s{2,}/g, " ").trim();
+}
+
+/**
+ * The same parts, and what an agent wrote in another language than the page's says which one. Otherwise a screen
+ * reader reads German with an English voice. The page's own sentences know their language already.
+ */
+export function inTheirLanguage(parts) {
+  const isTheirs = ({ type, text, lang }) => type === "text" && !lang && typeof text === "string" && said(text) === text;
+  const lang = langOf(parts.filter(isTheirs).map(({ text }) => text).join(" "));
+  return lang ? parts.map((part) => (isTheirs(part) ? { ...part, lang } : part)) : parts;
 }
 
 /** The parts for a screen reader: words without a link in them. It has to know which are in another language. */
