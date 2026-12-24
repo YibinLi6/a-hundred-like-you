@@ -9,7 +9,7 @@ import { FULL } from "../../sites/main/check/js/scale.js";
 import { visibleText } from "../../tools/check-numbers.mjs";
 import { inRoot, readJson } from "../../tools/files.mjs";
 import { faults, NONE, picture, WHOLE } from "./helpers/layout.mjs";
-import { holdBack, openPage, settled, sites, skip, textOf, untilText } from "./helpers/page.mjs";
+import { firstTable, holdBack, openPage, settled, sites, skip, textOf, untilText } from "./helpers/page.mjs";
 
 const world = sites();
 const shared = (name) => readJson(inRoot("shared", "catalogue", `${name}.json`));
@@ -63,12 +63,12 @@ test("no figure is typed into the page", async () => {
   assert.ok(catalogue.questions.every(({ traits }) => traits.length <= 3), 'the page says "up to three questions"');
 });
 
-test("when the page opens only the first experiment speaks", { skip }, async (t) => {
+test("while the page opens nothing speaks by itself", { skip }, async (t) => {
   const page = await open(t);
-  await untilText(page, "#together [data-aloud]", "1 of 12 desks");
+  await firstTable(page);
   await page.waitForTimeout(1500); // longer than any pause before something is said
   const spoken = await page.locator(":is(output, [role=status], [role=alert], [aria-live]):not([aria-live=off])").evaluateAll((nodes) => nodes.filter((node) => node.textContent).map((node) => node.closest("section").id));
-  assert.deepEqual(spoken, ["together"]);
+  assert.deepEqual(spoken, []);
 });
 
 /** Uses all six experiments, so that everything they can show is on the page. */

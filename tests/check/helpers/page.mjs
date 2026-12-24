@@ -105,6 +105,12 @@ async function evidenceDesk(page) {
 /** Waits until nothing moves. Even with less movement there are very short transitions, one after another down the tree. */
 export const settled = (page) => page.waitForFunction(() => document.getAnimations().every(({ playState }) => playState !== "running"), null, { polling: LOOK });
 
+/** Waits until the first table lies there and the buttons work. It comes by itself, so the page doesn't say it aloud. */
+export async function firstTable(page) {
+  await page.waitForFunction(() => document.querySelector("#together [data-status]").textContent.startsWith("1 of ") && !document.querySelector("#together .soon"), null, { polling: LOOK });
+  await settled(page);
+}
+
 /** Holds a file back, so that a test can do something before it is there. `before` is meant for openPage. */
 export function holdBack(file) {
   let letGo;
