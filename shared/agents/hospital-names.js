@@ -1,6 +1,6 @@
 // Names of hospitals as people say them, and finding one in what they wrote.
 
-import { fold } from "../agents/quotes.js";
+import { fold } from "./quotes.js";
 
 const TRUST = / NHS (?:Foundation )?Trust$/;
 // What is left has to be a name of its own. "Hull" could be any hospital there.

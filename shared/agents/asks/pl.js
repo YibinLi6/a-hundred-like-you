@@ -23,8 +23,9 @@ export default {
   worse: "gorszy/gorsza/gorsze/gorzej/lepszy/lepsza/lepsze/lepiej/dobry/zły",
   compare: "czy to dużo/mało/normalne/normalna/zwykłe/częste/sporo | to dużo/mało/normalne | powyżej/poniżej średniej",
   meaning: "co to/ta/te/ten znaczy/oznacza | co … znaczy/oznacza/oznaczają/znaczą | nie rozumiem | wyjaśni*/wytłumacz*",
-  wrong: "co może/mogłoby/się … pójść/iść/stać źle/nie | coś … pójdzie/poszło/pójść nie/źle | powikłan*/komplikac* | jakie/jest/duże ryzyko/zagrożenia/niebezpieczeństwa | czy operacja/to jest ryzykowna/niebezpieczna/ryzykowne/niebezpieczne | najgorsz*",
+  wrong: "co może/mogłoby/się … pójść/iść/stać źle/nie | coś … pójdzie/poszło/pójść nie/źle | powikłan*/komplikac* | jakie/jest/duże/są ryzyko/ryzyka/zagrożenia/niebezpieczeństwa | czy operacja/to jest ryzykowna/niebezpieczna/ryzykowne/niebezpieczne | najgorsz*",
   safe: "bezpieczne/bezpieczna/ryzykowne/ryzyko dla mnie/niej/niego/mamy/taty | w moim/jej/jego/tym wieku",
+  safeAlone: "czy to jest bezpieczne/niebezpieczne/ryzykowne | czy to/jest bezpieczne/niebezpieczne/ryzykowne | czy operacja jest bezpieczna/niebezpieczna/ryzykowna | czy ta/taka operacja jest bezpieczna/niebezpieczna/ryzykowna | jak/na ile bezpieczna/niebezpieczna/ryzykowna jest operacja | czy zabieg jest bezpieczny/niebezpieczny/ryzykowny",
   behind: `tylko/zaledwie/jedynie @n | @n … nie | to wszystko | pozostałych/pozostali/pozostałymi/reszta/resztą/inni/innymi/innych | większość … nie | dobrze czy źle | źle czy dobrze | dużo czy mało | to … mało/niewiele/słabo/źle | tak/bardzo/za/strasznie mało/niewiele | nie jest/za dużo/wiele
     myślałam/myślałem/liczyłam/liczyłem/spodziewałam/spodziewałem … więcej/lepiej/że | rozczarow*/zawied*/zniechęc*/smutn*/przygnęb*/nadziei/beznadziejn* | przed operacją | niż przed/przedtem/wcześniej | dlaczego/czemu tak`,
   alike: `ile mieli/mają/miały lat | w jakim wieku | w moim/tym/podobnym wieku | starsi/młodsi ode mnie/niż | jak ja | podobni/podobne/podobnych do mnie | ludzie/ludzi/osoby/osób tacy/takich/takie jak | pod jakim względem | kim są/byli | kto to są/był | mężczyźni czy/i | kobiety czy/i
@@ -40,4 +41,9 @@ export default {
   page: "co to za strona | jak to działa | do czego to służy | do czego służy ta/ten/to | co mogę/można tu/tutaj | co potrafisz/umiesz",
   pageAlone: "co to jest | co to | a co to jest | co potrafisz/umiesz",
   privacy: "kto widzi/czyta/może/zobaczy/ma to/moje/zobaczyć/przeczytać/co/dostęp | kto widzi/czyta | prywatn*/poufn*/anonimow* | przechowujecie/zapisujecie/udostępniacie/sprzedajecie … dane/odpowiedzi/to | gdzie trafia/trafiają/idą",
+  lasts: "wytrzyma/wytrzymuje/wytrzymają/wytrzymują/posłuży/posłużą/starczy/starcza … endoprotez*/protez*/kolano/kolana/biodro/biodra/staw/stawy | endoprotez*/protez* … wytrzyma/wytrzymuje/wytrzymają/posłuży/starczy/starcza | żywotność/trwałość",
+  elsewhere: `zaćm*/bark/barku/barki/barków/łokieć/łokcia/łokci/kostka/kostki/kostkę/nadgarst*/przepuklin*/wyrostek/wyrostka/migdał*/prostat*/rozrusznik*/kręgosłup*/haluks*
+    operacj*/zabieg* serca/oka/oczu/stopy/ręki/szyi/pleców/mózgu | operacj* na serce/oko/oczy/stopę/rękę/plecy`,
+  helloAlone: "cześć/hej/witam/witaj/siema/dobry | dzień dobry | dobry wieczór | dzień dobry państwu/wszystkim/pani/panu | jak się masz | co słychać",
+  thanksAlone: "dziękuję/dzięki/dziękujemy/dziękuje | dziękuję/dzięki/dziękuje bardzo/serdecznie | bardzo/serdecznie/wielkie/ok/dobrze/super/nie dziękuję/dzięki/dziękuje | dziękuję/dzięki/dziękuje za pomoc/odpowiedź/odpowiedzi/informację/informacje/wszystko | bardzo dziękuję/dzięki/dziękuje za pomoc/odpowiedź/odpowiedzi/informację/informacje/wszystko",
 };

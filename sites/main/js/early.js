@@ -8,7 +8,10 @@ const SLOW = 600, STUCK = 12000;
 
 const loading = new AbortController();
 const meanwhile = { capture: true, signal: loading.signal };
-let held = null, timers = [];
+let held = null, timers = [], leaving = false;
+
+addEventListener("beforeunload", () => { leaving = true; });
+addEventListener("pageshow", () => { leaving = false; });
 
 document.addEventListener("click", (event) => {
   const tapped = event.target.closest("a, #arrive button, #language, #ai"), box = document.getElementById("say");
@@ -48,12 +51,29 @@ export function release() {
   tapped?.click();
 }
 
+/** Something could not be loaded, for whoever looks for the reason. */
+export async function report(error) {
+  if (leaving) await stayed();
+  console.error(error);
+}
+
 /** The page will not become whole. `why` is one sentence for the visitor. */
-export function giveUp(why = NOT_LOADED) {
+export async function giveUp(why = NOT_LOADED) {
+  if (leaving) await stayed();
   loading.abort();
   forget();
   say(why, { again: true });
 }
+
+/**
+ * Firefox and Safari stop what is still loading as soon as somebody leaves the page. That is no fault. So
+ * this waits until they come back, or are still here after a while: their link may have led to a file.
+ */
+const stayed = () => new Promise((resolve) => {
+  const timer = setTimeout(resolve, STUCK);
+  addEventListener("pagehide", () => clearTimeout(timer), { once: true });
+  addEventListener("pageshow", ({ persisted }) => { if (persisted) resolve(); });
+});
 
 function forget() {
   for (const timer of timers) clearTimeout(timer);

@@ -14,5 +14,4 @@ export const about = {
   page: "This desk has cards on what research says helps before and after a new hip or knee. Ask about one thing, such as kneeling or sleep.",
   source: "Each card names the study or the official advice it comes from, with a link to it.",
   owner: "This is an independent desk: the NHS does not run it, and no hospital has checked it. It sells nothing.",
-  guide: "I am an AI, not a person and not a doctor. I look for the cards that fit your question.",
 };

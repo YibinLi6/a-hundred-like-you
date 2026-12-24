@@ -7,11 +7,11 @@ import { el } from "../../ui/dom.js";
 import { tell } from "../../ui/ears.js";
 import { mountGuide } from "../../ui/guide.js";
 import { mountRequest } from "../../ui/request.js";
-import { mountSetup } from "../../ui/setup.js";
+import { FOR_SETTINGS, mountSetup } from "../../ui/setup.js";
 import { t } from "../../ui/translate.js";
 import { urgentNotice } from "../../ui/urgent.js";
 import { readReference } from "../../guard/references.js";
-import { shortName } from "../hospital-names.js";
+import { shortName } from "../../agents/hospital-names.js";
 import { aboutDesks, ASKED, askedOne, asking, nameOf, whileAsking } from "./asking.js";
 import { askForHospital } from "./hospital.js";
 import { offers } from "./offers.js";
@@ -25,8 +25,6 @@ const DOING = {
   recovery_desk: t`The recovery desk is looking through its advice`,
   desk: t`Your hospital's desk is looking up its figure`,
 };
-/** What went wrong with the AI and may be put right in its settings. */
-const FOR_SETTINGS = ["key", "credit", "model", "limit", "refused", "time", "local", "relay-used-up", "relay-busy", "relay-unavailable", "relay-unreachable"];
 /** How long a message waits for the agents to load, in milliseconds. After that it goes without them. */
 const PATIENCE = 6000;
 

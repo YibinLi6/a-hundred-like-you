@@ -4,13 +4,9 @@
 import { joined, sentencesOf } from "../agents/caption.js";
 import { sayDesk } from "../agents/told.js";
 import { Errands } from "./errands.js";
-import { monthAfter, monthName } from "./months.js";
+import { kneelingFrom, monthName } from "./months.js";
 import { neighboursAt, slotOf } from "./neighbour-list.js";
 import { sentencesIn } from "./sentences.js";
-
-// "… after 3 months", as the cards of the recovery desk say it.
-const AFTER = /\bafter (?:about |at least )?(?:\d+ to )?(\d+) (week|month)s?\b/i;
-const ABOUT_KNEELING = /kneel|garden/i;
 
 export class Neighbours {
   #visit;
@@ -69,9 +65,10 @@ export class Neighbours {
     return this.#errand !== null;
   }
 
-  /** What the guide says to it without asking anybody, or null. */
+  /** What the guide says to it without asking anybody, or null: { text, site }, with the site it names, if any. */
   get says() {
-    return this.#errand?.say ?? null;
+    const { say, site } = this.#errand ?? {};
+    return say ? { text: say, site } : null;
   }
 
   /** What else they wrote, for our own desks. An errand of two steps leaves no room for a third. */
@@ -133,18 +130,17 @@ export class Neighbours {
   }
 
   // From when on they may kneel again, as the desk's card says it, and which month that is. Then the
-  // neighbour can be asked. Without such a card the visitor has to name a month.
+  // neighbour can be asked about the time from then on. Without such a card the visitor has to name a month.
   #tellWhen({ site }, { shown = [], says, lead, nothing }) {
     const { ask, planned } = this.#errand, { cards, finder } = this.#visit, say = sentencesIn(finder.language);
     const tell = (lines) => sayDesk(site.short, { shown, says: lines, lead, nothing }).text;
     for (const { ref } of shown) {
       const card = cards.find((one) => one.ref === ref), sentences = sentencesOf(card?.says ?? "");
-      const at = sentences.findIndex((sentence) => AFTER.test(sentence));
-      if (at < 0 || !card.topics?.some((topic) => ABOUT_KNEELING.test(topic))) continue;
-      const [, count, unit] = AFTER.exec(sentences[at]);
-      const month = monthAfter(planned, /month/i.test(unit) ? Number(count) : Math.ceil(Number(count) / 4));
-      Object.assign(this.#errand, this.#errands.inMonth(ask, month));
-      const why = say.byThen(...[planned, month].map((one) => monthName(one, finder.language ?? "en")));
+      const at = sentences.findIndex((says) => kneelingFrom({ ...card, says }, planned));
+      if (at < 0) continue;
+      const month = kneelingFrom(card, planned);
+      const { later } = Object.assign(this.#errand, this.#errands.fromMonth(ask, month));
+      const why = joined([say.byThen(...[planned, month].map((one) => monthName(one, finder.language ?? "en"))), later].filter(Boolean));
       const text = joined([tell([{ ref, text: joined(sentences.slice(0, at + 1)) }]), why]);
       return { shown, tell: text, brief: text, lead, why };
     }

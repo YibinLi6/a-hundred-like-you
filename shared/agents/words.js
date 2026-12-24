@@ -40,7 +40,9 @@ const MORE = {
 const IN_CASE = /\b(?:im|den|dem|der|diesem|jedem|einem|jeden|keinen|diesen|einen|welchem) fall\b|\bfalls (?:ich|sie|er|es|man|wir|ihr|du|die|der|das|ein|eine|mein|meine|jemand|notig|etwas|nicht)\b/; // in German
 const COMPANY = {
   again: { only: /operat|surg|replac|theatre/ },
-  better: { weak: true, not: /better (?:off|not|to)|had better|know better/ },
+  // Which of two operations or hospitals is better is another question than how people feel.
+  better: { weak: true, not: /better (?:off|not|to)|had better|know better|better than (?!(?:before|now|ever|expected|i|we|you|he|she|they|it|that)\b)|\bwhich (?:\w+ ){0,3}better|\b(?:robot\w*|keyhole|(?:un)?cement\w*|resurfacing|approach|implants?|surgeons?|hospitals?) (?:\w+ )?better/ },
+  stockings: { not: /(?:compression|surgical|support|pressure|embolism|ted|flight) stockings/ },
   worth: { only: /(?!)/ },
   improve: { weak: true },
   improvement: { weak: true },
@@ -58,6 +60,7 @@ const COMPANY = {
   stick: { weak: true },
   cane: { weak: true },
   shop: { not: /work\w* (?:in|at) (?:a|the|my) (?:\w+ )?shop|shop (?:assistant|floor)/ },
+  dog: { only: /walk|\bout\b/ },
   steps: { not: /(?:next|first|small|baby) steps|\d steps|steps a day/ },
   work: { not: /(?:it|this|that|operation|surgery|knee|hip|they|one|anything|nothing) (?:\w+ )?work\b|\b(?:do|does|did) (?!i\b|we\b|you\b|he\b|she\b|mum\b|mom\b|dad\b|people\b|patients\b|(?:my|your|his|her|our|their) (?:(?:usual|normal|own|everyday|daily|regular|old) )?work\b)(?:\w+ ){1,4}work\b/ },
   drug: { only: /allerg|react|sick|side effect/ },
@@ -107,7 +110,7 @@ const NEVER_ASKED = [
   { find: /\b(?:garden|gardening|allotment|weeding)\b/, joint: "hip", closest: ["work", "stand"], weak: true },
   { find: /\bgive way|gives way|giving way|\bfalling\b(?! asleep)|\bfalls?\b(?! asleep)/, not: IN_CASE, joint: "hip", closest: ["walk", "stairs"] },
   { find: /\b(?:grandchildren|grandkids|grandson|granddaughter)\b/, joint: "hip", closest: ["stand", "walk"], weak: true },
-  { find: /\b(?:socks?|tights|stockings|shoes?|laces|dressed|toenails?)\b/, joint: "knee", closest: ["wash"] },
+  { find: /\b(?:socks?|tights|(?<!(?:compression|surgical|support|pressure|embolism|ted|flight) )stockings|shoes?|laces|dressed|toenails?)\b/, joint: "knee", closest: ["wash"] },
 ];
 
 // The words for the two joints: in folded text, and as written for scripts that lose their
@@ -224,6 +227,12 @@ export class Words {
   /** Whether a text has a question or a short remark of one kind in it. asks.js lists the kinds. */
   asks(kind, text) {
     return requestsIn(text).some((request) => isAsked(kind, request, this.#codes));
+  }
+
+  /** Whether every sentence of a text is of one kind and nothing else: "Hello. Good morning!" */
+  isOnly(kind, text) {
+    const sentences = sentencesIn(text);
+    return sentences.length > 0 && sentences.every((sentence) => isAsked(kind, sentence, this.#codes));
   }
 
   /**

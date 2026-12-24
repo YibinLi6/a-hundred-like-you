@@ -4,6 +4,7 @@
 
 import { copyFile, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { aiButton } from "../../../../desk/js/page/build/ai.mjs";
 import { fill, html } from "../../../../desk/js/page/build/html.mjs";
 import { bound, dayOf } from "../../../../recovery/js/page/build/words.mjs";
 import { cardPart } from "./card.mjs";
@@ -38,6 +39,7 @@ export async function writePage({ out, origins, facts }) {
   const choice = (id, name, more) => html`<label${more}><input type="radio" name="goal" id="${id}"${id === "all" && html` checked`}><span>${name}</span></label>`;
   const page = fill(await readFile(at("index.html"), "utf8"), {
     main: origins.main,
+    ai: aiButton(Boolean(origins.relay)),
     desks: facts.desks.text,
     goals: [
       choice("all", `All ${cards.length} cards`),

@@ -1060,6 +1060,7 @@ const sentences = {
   "a phone number nobody checked": "un número de teléfono que nadie ha comprobado",
   "a story nobody told this page": "una historia que nadie ha contado a esta página",
   "a study or an expert without a source": "un estudio o una persona experta sin fuente",
+  "the word of a hospital or a doctor without a source": "palabras atribuidas a un hospital o a un médico, sin fuente",
   "a claim about risk without a source": "una afirmación sobre riesgos sin fuente",
   "a sign called harmless without a source": "un síntoma que se da por inofensivo sin fuente",
   "a chance without a source": "una posibilidad sin fuente",

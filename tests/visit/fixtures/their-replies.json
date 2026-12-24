@@ -1,119 +1,161 @@
 {
-  "en": {
-    "asked": "What can I sow in June?",
-    "garden": [
-      "In England you can sow carrots, beans and lettuce outdoors in June.",
-      "It is safe to plant them out once all risk of frost has passed.",
-      "Work the soil well before sowing, and water them at night.",
-      "Tomatoes and peppers are started indoors about 6 to 8 weeks before the last frost.",
-      "I don't have potatoes in my list, so I can't say."
+  "real": {
+    "about": "What Sow Clock really answered on 23 December 2026, asked from our page with Gemma 4 26B. These are the ones that our page showed whole.",
+    "good": [
+      {
+        "asked": "What does your catalog say can be sown outdoors after the last spring frost? In plain sentences, please: the crops, and how many days until the first harvest.",
+        "reply": "The catalog includes basil (50–70 days), cucumber (50–70 days), zucchini (45–65 days), pumpkin (90–110 days), sweet corn (70–100 days), bush bean (50–65 days), and sunflower (60–90 days)."
+      },
+      {
+        "asked": "Which crops in your catalog can be sown straight outdoors after the last spring frost, and after how many days can each be picked? Two short sentences, please, no table.",
+        "reply": "Basil, cucumber, zucchini, pumpkin, sweet corn, bush bean, and sunflower can be sown directly outdoors after the last spring frost."
+      },
+      {
+        "asked": "In your catalog, what can be sown outdoors in the weeks after the last spring frost, as in June in England? Name the crops and the days until the first harvest in two short sentences.",
+        "reply": "Crops that can be sown or transplanted outdoors after the last frost include tomato, sweet pepper, eggplant, basil, cucumber, zucchini, pumpkin, sweet corn, bush bean, sunflower, and marigold."
+      }
     ],
-    "words": [
-      "A p-value tells you how surprising the data would be if the treatment made no difference.",
-      "A placebo is a dummy pill that looks like the real medicine."
+    "bad": [
+      {
+        "asked": "What can be sown or planted outdoors in June, after the last spring frost, and how long does each take until the first harvest?",
+        "reply": "I cannot determine which specific crops can be sown in June without knowing your location and its frost dates. Please provide a location so I can check the frost summary and provide a tailored planting schedule.",
+        "why": "Other websites' visitors can't give it a place."
+      },
+      {
+        "asked": "What does your catalog say can be sown outdoors in the weeks before the last spring frost? In plain sentences, please: the crops, and how many days until the first harvest.",
+        "reply": "The catalog includes sunflower, which takes 60 to 90 days until the first harvest. No other crops are listed as being sown outdoors in the weeks before the last spring frost.",
+        "why": "Wrong: lettuce, spinach, radish, carrot, pea and kale are. The model misread the minus signs."
+      }
     ]
   },
-  "es": {
-    "asked": "¿Qué puedo sembrar en junio?",
-    "garden": [
-      "En junio en Inglaterra puede sembrar judías, zanahorias, lechugas y rábanos directamente en la tierra.",
-      "También puede plantar fuera los tomates y calabacines que empezó en un invernadero.",
-      "Riegue bien las semillas y protéjalas del frío por la noche."
-    ],
-    "words": [
-      "Un intervalo de confianza es un rango de valores que probablemente contiene el valor verdadero.",
-      "Un placebo es una pastilla sin principio activo que parece un medicamento real.",
-      "Un valor p pequeño indica que el resultado sería raro si el tratamiento no hiciera nada."
-    ]
-  },
-  "fr": {
-    "asked": "Que puis-je semer en juin ?",
-    "garden": [
-      "En juin, en Angleterre, vous pouvez semer des haricots, des carottes, de la laitue et des radis en pleine terre.",
-      "Vous pouvez aussi repiquer les tomates et les courgettes semées sous serre.",
-      "Arrosez bien et protégez les semis du froid la nuit."
-    ],
-    "words": [
-      "Un intervalle de confiance est une plage de valeurs qui contient probablement la vraie valeur.",
-      "Un placebo est un comprimé sans principe actif qui ressemble au vrai médicament."
-    ]
-  },
-  "de": {
-    "asked": "Was kann ich im Juni säen?",
-    "garden": [
-      "Im Juni können Sie in England Bohnen, Möhren, Salat und Radieschen direkt ins Beet säen.",
-      "Auch vorgezogene Tomaten und Zucchini können jetzt nach draußen.",
-      "Gießen Sie die Saat gut und schützen Sie sie nachts vor Kälte."
-    ],
-    "words": [
-      "Ein Konfidenzintervall ist ein Bereich von Werten, in dem der wahre Wert wahrscheinlich liegt.",
-      "Ein Placebo ist eine Tablette ohne Wirkstoff, die wie das echte Medikament aussieht."
-    ]
-  },
-  "it": {
-    "asked": "Cosa posso seminare a giugno?",
-    "garden": [
-      "A giugno in Inghilterra può seminare fagioli, carote, lattuga e ravanelli direttamente nell'orto.",
-      "Può anche trapiantare i pomodori e le zucchine cresciuti in serra."
-    ],
-    "words": [
-      "Un intervallo di confidenza è un insieme di valori che probabilmente contiene il valore vero.",
-      "Un placebo è una compressa senza principio attivo che assomiglia al vero farmaco."
-    ]
-  },
-  "pt": {
-    "asked": "O que posso semear em junho?",
-    "garden": [
-      "Em junho, em Inglaterra, pode semear feijão, cenouras, alface e rabanetes diretamente na terra.",
-      "Também pode transplantar os tomates e as curgetes que começou na estufa."
-    ],
-    "words": [
-      "Um intervalo de confiança é um intervalo de valores que provavelmente contém o valor verdadeiro.",
-      "Um placebo é um comprimido sem princípio ativo que parece o medicamento verdadeiro."
-    ]
-  },
-  "pl": {
-    "asked": "Co można siać w czerwcu?",
-    "garden": [
-      "W czerwcu w Anglii można siać fasolę, marchew, sałatę i rzodkiewkę prosto do gruntu.",
-      "Można też wysadzić pomidory i cukinie wyhodowane w szklarni."
-    ],
-    "words": [
-      "Przedział ufności to zakres wartości, który prawdopodobnie zawiera prawdziwą wartość.",
-      "Placebo to tabletka bez substancji czynnej, która wygląda jak prawdziwy lek."
-    ]
-  },
-  "ro": {
-    "asked": "Ce pot semăna în iunie?",
-    "garden": [
-      "În iunie, în Anglia, puteți semăna fasole, morcovi, salată și ridichi direct în pământ.",
-      "Puteți planta afară și roșiile și dovleceii crescuți în seră."
-    ],
-    "words": [
-      "Un interval de încredere este un interval de valori care conține probabil valoarea adevărată.",
-      "Un placebo este o pastilă fără substanță activă care arată ca medicamentul adevărat."
-    ]
-  },
-  "tr": {
-    "asked": "Haziranda ne ekebilirim?",
-    "garden": [
-      "Haziranda İngiltere'de fasulye, havuç, marul ve turp doğrudan toprağa ekilebilir.",
-      "Serada yetiştirilen domates ve kabaklar da dışarı dikilebilir."
-    ],
-    "words": [
-      "Güven aralığı, gerçek değeri büyük olasılıkla içeren bir değer aralığıdır.",
-      "Plasebo, gerçek ilaca benzeyen ama etken madde içermeyen bir haptır."
-    ]
-  },
-  "zh": {
-    "asked": "六月可以播种什么？",
-    "garden": [
-      "六月在英格兰可以直接播种豆角、胡萝卜、生菜和小萝卜。",
-      "在温室里育好的番茄和西葫芦也可以移到室外。"
-    ],
-    "words": [
-      "置信区间是一个数值范围，真实值很可能在其中。",
-      "安慰剂是没有有效成分的药片，看起来和真药一样。"
-    ]
+  "ours": {
+    "about": "Ordinary sentences that we made up, to see that none of them is cut.",
+    "en": {
+      "asked": "What can I sow in June?",
+      "garden": [
+        "Carrots can be sown 1 to 2 weeks before the last spring frost, and the first harvest comes after 60 to 80 days.",
+        "In England you can sow carrots, beans and lettuce outdoors in June.",
+        "It is safe to plant them out once all risk of frost has passed.",
+        "Work the soil well before sowing, and water them at night.",
+        "Tomatoes and peppers are started indoors about 6 to 8 weeks before the last frost.",
+        "I don't have potatoes in my list, so I can't say."
+      ],
+      "words": [
+        "A p-value tells you how surprising the data would be if the treatment made no difference.",
+        "A placebo is a dummy pill that looks like the real medicine."
+      ]
+    },
+    "es": {
+      "asked": "¿Qué puedo sembrar en junio?",
+      "garden": [
+        "El catálogo incluye albahaca (50–70 días), pepino (50–70 días), calabacín (45–65 días), calabaza (90–110 días), maíz dulce (70–100 días), judía enana (50–65 días) y girasol (60–90 días).",
+        "En junio en Inglaterra puede sembrar judías, zanahorias, lechugas y rábanos directamente en la tierra.",
+        "También puede plantar fuera los tomates y calabacines que empezó en un invernadero.",
+        "Riegue bien las semillas y protéjalas del frío por la noche."
+      ],
+      "words": [
+        "Un intervalo de confianza es un rango de valores que probablemente contiene el valor verdadero.",
+        "Un placebo es una pastilla sin principio activo que parece un medicamento real.",
+        "Un valor p pequeño indica que el resultado sería raro si el tratamiento no hiciera nada."
+      ]
+    },
+    "fr": {
+      "asked": "Que puis-je semer en juin ?",
+      "garden": [
+        "Le catalogue comprend le basilic (50–70 jours), le concombre (50–70 jours), la courgette (45–65 jours), la citrouille (90–110 jours), le maïs doux (70–100 jours), le haricot nain (50–65 jours) et le tournesol (60–90 jours).",
+        "En juin, en Angleterre, vous pouvez semer des haricots, des carottes, de la laitue et des radis en pleine terre.",
+        "Vous pouvez aussi repiquer les tomates et les courgettes semées sous serre.",
+        "Arrosez bien et protégez les semis du froid la nuit."
+      ],
+      "words": [
+        "Un intervalle de confiance est une plage de valeurs qui contient probablement la vraie valeur.",
+        "Un placebo est un comprimé sans principe actif qui ressemble au vrai médicament."
+      ]
+    },
+    "de": {
+      "asked": "Was kann ich im Juni säen?",
+      "garden": [
+        "Der Katalog enthält Basilikum (50–70 Tage), Gurke (50–70 Tage), Zucchini (45–65 Tage), Kürbis (90–110 Tage), Zuckermais (70–100 Tage), Buschbohne (50–65 Tage) und Sonnenblume (60–90 Tage).",
+        "Im Juni können Sie in England Bohnen, Möhren, Salat und Radieschen direkt ins Beet säen.",
+        "Auch vorgezogene Tomaten und Zucchini können jetzt nach draußen.",
+        "Gießen Sie die Saat gut und schützen Sie sie nachts vor Kälte."
+      ],
+      "words": [
+        "Ein Konfidenzintervall ist ein Bereich von Werten, in dem der wahre Wert wahrscheinlich liegt.",
+        "Ein Placebo ist eine Tablette ohne Wirkstoff, die wie das echte Medikament aussieht."
+      ]
+    },
+    "it": {
+      "asked": "Cosa posso seminare a giugno?",
+      "garden": [
+        "Il catalogo comprende basilico (50–70 giorni), cetriolo (50–70 giorni), zucchina (45–65 giorni), zucca (90–110 giorni), mais dolce (70–100 giorni), fagiolino nano (50–65 giorni) e girasole (60–90 giorni).",
+        "A giugno in Inghilterra può seminare fagioli, carote, lattuga e ravanelli direttamente nell'orto.",
+        "Può anche trapiantare i pomodori e le zucchine cresciuti in serra."
+      ],
+      "words": [
+        "Un intervallo di confidenza è un insieme di valori che probabilmente contiene il valore vero.",
+        "Un placebo è una compressa senza principio attivo che assomiglia al vero farmaco."
+      ]
+    },
+    "pt": {
+      "asked": "O que posso semear em junho?",
+      "garden": [
+        "O catálogo inclui manjericão (50–70 dias), pepino (50–70 dias), curgete (45–65 dias), abóbora (90–110 dias), milho doce (70–100 dias), feijão anão (50–65 dias) e girassol (60–90 dias).",
+        "Em junho, em Inglaterra, pode semear feijão, cenouras, alface e rabanetes diretamente na terra.",
+        "Também pode transplantar os tomates e as curgetes que começou na estufa."
+      ],
+      "words": [
+        "Um intervalo de confiança é um intervalo de valores que provavelmente contém o valor verdadeiro.",
+        "Um placebo é um comprimido sem princípio ativo que parece o medicamento verdadeiro."
+      ]
+    },
+    "pl": {
+      "asked": "Co można siać w czerwcu?",
+      "garden": [
+        "Katalog obejmuje bazylię (50–70 dni), ogórek (50–70 dni), cukinię (45–65 dni), dynię (90–110 dni), kukurydzę cukrową (70–100 dni), fasolę karłową (50–65 dni) i słonecznik (60–90 dni).",
+        "W czerwcu w Anglii można siać fasolę, marchew, sałatę i rzodkiewkę prosto do gruntu.",
+        "Można też wysadzić pomidory i cukinie wyhodowane w szklarni."
+      ],
+      "words": [
+        "Przedział ufności to zakres wartości, który prawdopodobnie zawiera prawdziwą wartość.",
+        "Placebo to tabletka bez substancji czynnej, która wygląda jak prawdziwy lek."
+      ]
+    },
+    "ro": {
+      "asked": "Ce pot semăna în iunie?",
+      "garden": [
+        "Catalogul cuprinde busuioc (50–70 de zile), castravete (50–70 de zile), dovlecel (45–65 de zile), dovleac (90–110 zile), porumb dulce (70–100 de zile), fasole pitică (50–65 de zile) și floarea-soarelui (60–90 de zile).",
+        "În iunie, în Anglia, puteți semăna fasole, morcovi, salată și ridichi direct în pământ.",
+        "Puteți planta afară și roșiile și dovleceii crescuți în seră."
+      ],
+      "words": [
+        "Un interval de încredere este un interval de valori care conține probabil valoarea adevărată.",
+        "Un placebo este o pastilă fără substanță activă care arată ca medicamentul adevărat."
+      ]
+    },
+    "tr": {
+      "asked": "Haziranda ne ekebilirim?",
+      "garden": [
+        "Katalogda fesleğen (50–70 gün), salatalık (50–70 gün), kabak (45–65 gün), balkabağı (90–110 gün), tatlı mısır (70–100 gün), bodur fasulye (50–65 gün) ve ayçiçeği (60–90 gün) var.",
+        "Haziranda İngiltere'de fasulye, havuç, marul ve turp doğrudan toprağa ekilebilir.",
+        "Serada yetiştirilen domates ve kabaklar da dışarı dikilebilir."
+      ],
+      "words": [
+        "Güven aralığı, gerçek değeri büyük olasılıkla içeren bir değer aralığıdır.",
+        "Plasebo, gerçek ilaca benzeyen ama etken madde içermeyen bir haptır."
+      ]
+    },
+    "zh": {
+      "asked": "六月可以播种什么？",
+      "garden": [
+        "目录中有罗勒（50–70天）、黄瓜（50–70天）、西葫芦（45–65天）、南瓜（90–110天）、甜玉米（70–100天）、矮生菜豆（50–65天）和向日葵（60–90天）。",
+        "六月在英格兰可以直接播种豆角、胡萝卜、生菜和小萝卜。",
+        "在温室里育好的番茄和西葫芦也可以移到室外。"
+      ],
+      "words": [
+        "置信区间是一个数值范围，真实值很可能在其中。",
+        "安慰剂是没有有效成分的药片，看起来和真药一样。"
+      ]
+    }
   }
 }

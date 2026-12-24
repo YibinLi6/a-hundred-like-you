@@ -1,6 +1,7 @@
 // The recovery desk's agent on its own page. After an answer the card it is about comes into view.
 
 import { el } from "../../ui/dom.js";
+import { HAS_FREE_AI } from "../../bridge/main-page.js"; // written by build.mjs
 import { openDesk } from "../site.js";
 import { speak } from "./speak.js";
 
@@ -16,7 +17,7 @@ const WORDS = {
 };
 
 export async function openVoice() {
-  const agents = await openDesk();
+  const agents = await openDesk({ hasFreeAi: HAS_FREE_AI });
   let found = [];
   agents.on("shown", ({ cards }) => { found = cards; });
   speak({
@@ -29,8 +30,9 @@ export async function openVoice() {
     onTurn(turn) {
       const [first, ...others] = found;
       found = [];
-      if (!first) return [];
-      location.hash = first.ref; // marks it, and brings it into view
+      if (turn.stopped || !first) return [];
+      location.hash = first.ref; // marks it
+      document.getElementById(first.ref).scrollIntoView(); // also when it was marked before
       // An answer in words has links to the other cards already.
       return turn.byWords ? others.map(({ ref, title }) => el("a", { class: "btn small", href: `#${ref}` }, title)) : [];
     },

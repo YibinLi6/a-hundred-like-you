@@ -11,9 +11,12 @@
 //   behind                  what a figure leaves out: "Only 12?", "And the others?"
 //   alike                   who "people like you" are
 //   wrong, safe             what can go wrong, and whether it is safe for somebody like them
+//   lasts                   how long a new joint lasts, which nobody counted
+//   elsewhere               an operation on another part of the body
 //   coward, afraid          somebody needs a kind word first
 //   owner, source, guide, page, privacy   the page itself
 //   wish                    somebody tells what they want, which is no question
+//   hello, thanks           nothing but that: see Words.isOnly
 //   quiet, and, n, …        parts of the others, or how to read them. What is quiet doesn't count
 //
 // A line that ends in Alone counts only when it is all they wrote: "What is this?"

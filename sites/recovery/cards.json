@@ -183,7 +183,7 @@
     "goals": [],
     "situations": ["alone", "before"],
     "when": "before",
-    "topics": ["living alone", "on my own", "by myself", "nobody", "empty house", "alarm"],
+    "topics": ["living alone", "help at home", "on my own", "by myself", "nobody", "empty house", "alarm"],
     "appliesTo": "People in England who will go home to an empty house after a new knee or hip.",
     "limits": "Hospitals differ, and yours comes first. The 24 hours are for after a general anaesthetic or an epidural. With a spinal injection you may need someone too, so ask. Free care depends on a check of what you need. A personal alarm can call help if you fall, but it may cost money.",
     "source": "NHS, After surgery",

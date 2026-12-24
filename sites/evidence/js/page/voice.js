@@ -1,6 +1,7 @@
 // The evidence desk's agent on its own page. After an answer the cards it is about are the only ones
 // on show, until another goal is chosen.
 
+import { HAS_FREE_AI } from "../../bridge/main-page.js"; // written by build.mjs
 import { openDesk } from "../site.js";
 import { showFound } from "./goals.js";
 import { speak } from "./speak.js";
@@ -17,7 +18,7 @@ const WORDS = {
 };
 
 export async function openVoice() {
-  const agents = await openDesk();
+  const agents = await openDesk({ hasFreeAi: HAS_FREE_AI });
   let found = [];
   agents.on("shown", ({ cards }) => { found = cards; });
   speak({
@@ -27,10 +28,10 @@ export async function openVoice() {
       const card = agents.cards.find((card) => card.ref === ref);
       return card ? { title: card.title, href: `#${ref}` } : null;
     },
-    onTurn() {
+    onTurn({ stopped }) {
       const refs = found.map(({ ref }) => ref);
       found = [];
-      if (refs.length === 0) return [];
+      if (stopped || refs.length === 0) return [];
       showFound(refs);
       document.getElementById("cards").scrollIntoView();
       return [];

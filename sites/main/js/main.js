@@ -2,7 +2,7 @@
 // Whatever the visitor taps in between, js/early.js keeps until the rest is there.
 
 import { countOnce } from "../ui/once.js";
-import { giveUp, release } from "./early.js";
+import { giveUp, release, report } from "./early.js";
 import { arrive } from "./page/arrive.js";
 import { hospitalIn } from "./page/from-hospital.js";
 import { ownLanguage } from "./page/language.js";
@@ -31,7 +31,7 @@ const below = document.getElementById("how");
 new IntersectionObserver(([{ isIntersecting }], watch) => {
   if (!isIntersecting) return;
   watch.disconnect();
-  import("./page/how.js").then(({ how }) => how(below), (error) => console.error(error));
+  import("./page/how.js").then(({ how }) => how(below), report);
 }, { rootMargin: "50%" }).observe(below);
 
 /**
@@ -58,6 +58,6 @@ try {
   example?.play(page);
   release();
 } catch (error) {
-  console.error(error);
+  report(error);
   giveUp(error.name === "PlainError" ? error.message : undefined);
 }
