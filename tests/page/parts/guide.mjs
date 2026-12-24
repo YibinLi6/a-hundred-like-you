@@ -3,7 +3,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { gate } from "../helpers/model.mjs";
-import { caption, openPage, ready, scene, textOf, titleOf } from "../helpers/window.mjs";
+import { offer } from "../helpers/offers.mjs";
+import { boxes, caption, openPage, ready, scene, textOf, titleOf } from "../helpers/window.mjs";
 import { facts, questions, visitWith } from "../helpers/visits.mjs";
 import { answered } from "./walk.mjs";
 
@@ -368,6 +369,49 @@ export function guide(world) {
     await caption(page);
     assert.ok(world.sites.model.askedAbout(words).length > 0);
     assert.equal(await page.locator("#guide .more-ways button").count(), 0);
+  });
+
+  test("on a small phone the message box stays in sight when the keyboard comes, and the page stays where it was", async (t) => {
+    const page = await openPage(t, world.sites, { width: 360, height: 640, kept: visitWith(["knee-kneel"]), place: KNEELING });
+    await answered(page);
+    await page.evaluate(() => scrollTo(0, 200));
+    await page.locator("#guide-box").focus();
+    for (const height of [380, 640]) { // with the keyboard, and when it has gone again
+      await page.setViewportSize({ width: 360, height });
+      await page.waitForTimeout(200);
+      await page.keyboard.type("Who was asked, and when? ");
+      const [box] = await boxes(page, "#guide-box");
+      assert.ok(box.top >= 0 && box.bottom <= height, `at ${height} the box is from ${box.top} to ${box.bottom}`);
+      assert.equal(await page.evaluate(() => scrollY), 200, `at ${height}`);
+    }
+  });
+
+  test("in a low window, such as one at 200 per cent, the guide's first line looks out at the foot, and whoever taps it or gets there by key has all of it", async (t) => {
+    const page = await openPage(t, world.sites, { width: 640, height: 400, hasTouch: true, kept: visitWith(["knee-kneel"], { told: [["alone", "I live alone"]] }), place: KNEELING });
+    await answered(page);
+    await offer(page).waitFor();
+    for (const [width, height] of [[640, 400], [844, 390], [320, 256]]) {
+      const at = `at ${width} by ${height}`;
+      const bar = async () => (await boxes(page, "#guide"))[0];
+      const looksOut = async () => { const { top } = await bar(); assert.ok(top > height - 60 && top < height - 40, `${at} it begins at ${top}`); };
+      const isWhole = async () => { const { top, bottom } = await bar(); assert.ok(top >= 0 && bottom <= height + 1, `${at} it goes from ${top} to ${bottom}`); };
+      await page.setViewportSize({ width, height });
+      await page.evaluate(() => { document.activeElement.blur(); scrollTo(0, 0); });
+      await page.waitForTimeout(200);
+      await looksOut();
+      const [people] = await boxes(page, "#answer .stand"); // on a phone on its side they stand beside the words
+      if (width === 844) assert.ok(people.bottom <= (await bar()).top + 1, `${at} it covers people's feet`);
+      await page.evaluate(() => scrollTo(0, 500));
+      await looksOut();
+      await page.touchscreen.tap(width / 2, height - 20);
+      await isWhole();
+      assert.equal(await page.evaluate(() => scrollY), 500, `${at} the page has moved`);
+      await page.locator("#answer .pain a, #answer .pain button").first().focus();
+      await looksOut();
+      await page.locator("#guide-link").focus();
+      await page.keyboard.press("Enter");
+      await isWhole();
+    }
   });
 
   test("after a failure that is over, the same words go again", async (t) => {

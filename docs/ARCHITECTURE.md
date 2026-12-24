@@ -182,13 +182,14 @@ own. Added up over the region, the streams cancel and the exact region total rem
 <main origin>/desks.json                  the 256 hospitals: code, name, town, region, place on the map
 ```
 
-Hashes form a chain. `epoch.json` pins the catalogue, `desks.json`, every bundle, every `region.json` and the
-two card files. `region.json` pins its bundles, each `desk.json`, and each `usual.json` as `extra` in the desk's entry.
-`desk.json` pins the desk's tables and `own.json`, and is signed with the desk's key. No desk knows
-what is usual elsewhere, so none signs `usual.json`. The page checks whatever it fetches against that
-chain. A region that is missing, late or changed, or whose sum makes no sense, is left out and named,
-and the others still answer. `node kit/desk.mjs verify <main origin>` checks the same chain for all nine
-regions, but not `desks.json` and the cards.
+Hashes form a chain. `epoch.json` pins the catalogue, `desks.json`, every bundle, every `region.json`,
+the two card files and the two `plan.json` with the lines for the fridge. `region.json` pins its
+bundles, each `desk.json`, and each `usual.json` as `extra` in the desk's entry. `desk.json` pins the
+desk's tables and `own.json`, and is signed with the desk's key. No desk knows what is usual elsewhere,
+so none signs `usual.json`. The page checks whatever it fetches against that chain. A region that is
+missing, late or changed, or whose sum makes no sense, is left out and named, and the others still
+answer. `node kit/desk.mjs verify <main origin>` checks the same chain for all nine regions, but not
+`desks.json`, the cards and the lines for the fridge.
 
 We may put new files online while a page is open. So before it gives up on a changed file, it reads
 `epoch.json` once more, past what the browser has kept. If that is another one by now, the page goes on
@@ -336,14 +337,15 @@ Runtime: the official one, unmodified, used through `Engine` with our own page a
 tool, `website_count_people_like`, and runs on the caller's model. `docs/ASK-US.md` is for the sites
 that call it. The page itself runs `hundred`.
 
-Partner networks: `evidence` (front man `evidence_desk`, bridge read `find_evidence`), `recovery`
-(front man `recovery_desk`, bridge read `first_weeks`), and on every hospital desk `desk` (front
-man `desk`, bridge read `how_did_it_go`). Bridge reads are open to every site. Other sites get finished
-sentences with a link. To our main page each reply names its references. The page itself picks them out,
-fetches what they stand for from that desk's site, checks it and shows it, so the guide need not retell it.
-When the visitor asks what a card means, `look` gives the guide its text. Then the guide answers in its own
-words, and the guard reads them. A hospital's desk has three partners of its own, for what it can't say:
-`people_like`, `evidence` and `recovery`.
+Partner networks: `evidence` (front man `evidence_desk`, bridge read `find_evidence`), `recovery` (front
+man `recovery_desk`, bridge read `first_weeks`), and on every hospital desk `desk` (front man `desk`,
+bridge read `how_did_it_go`). The first two have one more, `plan_months`, which is for code only (see
+below). Bridge reads are open to every site. Other sites get finished sentences with a link. To our main
+page each reply names its references. The page itself picks them out, fetches what they stand for from
+that desk's site, checks it and shows it, so the guide need not retell it. When the visitor asks what a
+card means, `look` gives the guide its text. Then the guide answers in its own words, and the guard
+reads them. A hospital's desk has three partners of its own, for what it can't say: `people_like`,
+`evidence` and `recovery`.
 
 **The guide asks by itself, after a yes.** "I live alone" is no goal, but the recovery desk knows what to
 do about it. The goal finder reports such things in `also`, and code checks the quote and finds what a small
@@ -360,8 +362,26 @@ without an answer for 12 seconds (90 for a model on the visitor's own computer),
 card. Each request is tried once that way, and nobody has to say yes twice. Only when the bridge doesn't
 answer either does the visitor read what went wrong, and the offer comes back. `agents.log` holds the request
 once, with `byCode`: `alone` when there was no AI, `instead` when it had failed. What the desk names is
-fetched, checked and shown as always. Other teams' websites are asked by agents only. The hospitals' desks use
+fetched, checked and shown as always. Other teams' agents are asked by agents only. The hospitals' desks use
 the same file for their questions to the two desks and to the main site.
+
+**One page from several websites.** The page for the fridge (`sites/main/js/page/fridge-page.js`) is the visitor's
+yes to several requests at once, and no agent takes part in any of them:
+
+| Asked | What goes out | What comes back | What the page takes from it |
+| --- | --- | --- | --- |
+| recovery and evidence desk, bridge read `plan_months` | `{ about }`: one sentence that code wrote (`sites/main/js/fridge-plan.js`) from the joint, what they told of their life and their goals | `{ report, lines: [{ when, ref, do: { en, es, zh }, link }] }`. `report` is a finished text for an agent of any other site | which lines fit. The words of a line come from the desk's `plan.json`, checked against `epoch.json` |
+| Sow Clock, bridge read `get_crop_catalog`, only for a garden and a goal to kneel | nothing but the request for its list | the list of its plants | at most three names that the page knows, of plants that are sown outdoors after the last frost. No other word of it gets onto the page |
+| the regions of the hospitals | nothing about the visitor, as for every answer | tables | the count for the first goal |
+
+One file chooses the lines on both desks, `shared/agents/plan.js`: what somebody told comes before what is
+for everybody, with at most ten lines on the page and three for one time. Each line in `plan.json` keeps the
+words of its card in `from`, and a test looks for them there, so a card can't change without its line.
+`plan_months` is not in the manifest's `agentTools` and in no network file. So no AI reads about it, and
+other sites can call it all the same, on `/bridge/action-bridge.html` of either desk. Whoever does not
+answer within 12 seconds is left out. `agents.log` holds each request with `byCode`: `alone`. The page keeps
+the request together with what came back. When a goal, the joint or what they told changes, the request is
+another one, and the page is empty again.
 
 **What others read.** A published network file is complete: no address in braces, and no link slot that only
 our page can fill. Each has a sentence `cannot_do`. A network with one agent does not list its page actions,

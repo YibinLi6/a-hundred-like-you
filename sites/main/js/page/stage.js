@@ -179,9 +179,9 @@ export class Stage {
     requestAnimationFrame(() => requestAnimationFrame(() => { if (this.#news === news) this.#news = null; }));
   }
 
-  /** Whether the guide's bar stays in sight, wherever somebody scrolls. In a very low window it doesn't. */
+  /** Whether the guide's bar stays in sight, wherever somebody scrolls. In a very low window hardly more than its first line does. */
   get #isOver() {
-    return getComputedStyle(this.#bar).position !== "static";
+    return getComputedStyle(this.#bar).position === "fixed";
   }
 
   /**
