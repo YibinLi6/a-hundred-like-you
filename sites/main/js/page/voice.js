@@ -1,17 +1,18 @@
 // The guide on this page: the agents of the visit, with their bar, their panels and their questions.
 
 import { VisitAgents } from "../agents.js";
+import { placeName } from "../../count/sentences.js";
 import { mountAsked } from "../../ui/asked.js";
 import { el } from "../../ui/dom.js";
 import { tell } from "../../ui/ears.js";
 import { mountGuide } from "../../ui/guide.js";
 import { mountRequest } from "../../ui/request.js";
 import { FOR_SETTINGS, mountSetup } from "../../ui/setup.js";
-import { t } from "../../ui/translate.js";
+import { inEnglish, SPACE, t } from "../../ui/translate.js";
 import { urgentNotice } from "../../ui/urgent.js";
 import { readReference } from "../../guard/references.js";
 import { shortName } from "../../agents/hospital-names.js";
-import { aboutDesks, ASKED, askedOne, whileAsking } from "./asking.js";
+import { aboutDesks, ASKED, askedOne, asking, nameOf, whileAsking } from "./asking.js";
 import { isReply, replyRef } from "./found.js";
 import { askForHospital } from "./hospital.js";
 import { offers } from "./offers.js";
@@ -75,7 +76,7 @@ export function openVoice(page, { base, saved = null }) {
     const figure = visit.figures.find((one) => one.ref === ref);
     if (!known && !figure) return null;
     const goal = figure && visit.questions.get(figure.question).name;
-    const title = known ? t(known.title) : t`${t(goal)}, at ${shortName(figure.name)}`;
+    const title = known ? t(known.title) : t`${t(goal)}, at ${placeName(shortName(figure.name))}`;
     return { title, names: goal ? [`${goal}: how it went there`, goal] : [], onClick: (event) => { event.preventDefault(); page.show([ref]); } };
   }
 
@@ -90,8 +91,8 @@ export function openVoice(page, { base, saved = null }) {
     return open(t`Set up the AI guide`);
   }
 
-  const offer = offers({ agents, stage: page.stage, ask: askOffered, write: () => guide.focus(), read: (text) => tell(text), keepRoom: () => guide.keepRoom() });
-  const guide = mountGuide(document.getElementById("guide"), { agents, words: { doing: DOING }, card, waysOn, onTurn, ready, head: example?.strip, asks: offer.element, quiet: () => page.isTheirPoster });
+  const offer = offers({ agents, stage: page.stage, ask: askOffered, write: () => guide.focus(), read: (words) => tell(words), keepRoom: () => guide.keepRoom() });
+  const guide = mountGuide(document.getElementById("guide"), { agents, words: { doing: DOING, asking }, card, waysOn, onTurn, ready, head: example?.strip, asks: offer.element, quiet: () => page.isTheirPoster });
   const setup = mountSetup(document.getElementById("ai"), { agents, tell: (text) => guide.say(text), rest: example ? null : (off) => agents.rest(off) });
   mountRequest({ agents, words: { to: askedOne }, other: { hospital: ({ request, signal }) => askForHospital(page, { heard: request, signal }) } });
   const desksIn = (regions) => regions.reduce((sum, { desks }) => sum + desks, 0);
@@ -131,8 +132,8 @@ export function openVoice(page, { base, saved = null }) {
       return;
     }
     if (!turn.ok || !came.length) return;
-    const everybody = came.length === turn.asked, titles = everybody && [...inTitles(came), { type: "text", text: turn.note ? ` ${turn.note}` : "" }];
-    guide.show(titles || parts, { whole: everybody, ways: [toCards([...new Set(came.flatMap(({ refs }) => refs))])] });
+    const everybody = came.length === turn.asked;
+    guide.show(everybody ? inTitles(came, turn.note) : parts, { whole: everybody, ways: [toCards([...new Set(came.flatMap(({ refs }) => refs))])] });
   }
 
   let replies = null; // what the desks send while the guide asks what it offered: [{ site, request, refs }]
@@ -153,9 +154,13 @@ export function openVoice(page, { base, saved = null }) {
     } });
   }
 
-  /** What each of them found, by the title of its first card. Longer words would hide what the second one says. */
-  const inTitles = (came) => came.flatMap(({ site: { name, short = name }, refs: [ref] }, i) =>
-    [i > 0 ? " " : "", t`${short} says:`, " "].map((text) => ({ type: "text", text })).concat({ type: "card", ref }, { type: "text", text: "." }));
+  /** What each of them found, by the title of its first card. Longer words would hide what the second one says. `note` goes with titles in English. */
+  function inTitles(came, note) {
+    const asText = (...texts) => texts.map((text) => ({ type: "text", text }));
+    const parts = came.flatMap(({ site, refs: [ref] }, i) => [...asText(i > 0 ? SPACE : "", t`${nameOf(site)} says:`, SPACE), { type: "card", ref }, ...asText(".")]);
+    const isEnglish = came.some(({ refs: [ref] }) => String(card(ref).title) === inEnglish(card(ref).title));
+    return note && isEnglish ? [...parts, ...asText(SPACE, note)] : parts;
+  }
 
   const toCards = (refs) => el("button", { class: "btn small", type: "button", onClick: () => page.show(refs) }, refs.length === 1 ? t`See the card` : t`See the ${refs.length} cards`);
 

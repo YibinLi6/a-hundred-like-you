@@ -22,7 +22,7 @@ const isInDoubt = ({ title }) => IN_DOUBT.test(title);
  * :param name: how a caption calls the desk
  * :param shown: the cards the page shows, the best one first
  * :param says: what the site picked, [{ ref, text }], if it did. brief is the same in brief
- * :param lead: what stands in front, in the visitor's language: "El mostrador de estudios dice:"
+ * :param lead: what stands in front, in the visitor's language: "Nuestra página sobre la investigación médica dice:"
  * :param nothing: the sentence for a desk without cards on this, in the visitor's language
  */
 export function sayDesk(name, { shown = [], says, brief = says, lead, nothing = `${name} has nothing on this.` }) {

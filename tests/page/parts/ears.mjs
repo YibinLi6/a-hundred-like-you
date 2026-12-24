@@ -4,7 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { atFocus, faultsByEar, hears, listen, tabTo } from "../helpers/ears.mjs";
 import { offer } from "../helpers/offers.mjs";
-import { facts, visitWith } from "../helpers/visits.mjs";
+import { facts, THEIRS, visitWith } from "../helpers/visits.mjs";
 import { caption, openPage, scene } from "../helpers/window.mjs";
 import { answered } from "./walk.mjs";
 
@@ -24,6 +24,7 @@ const SCENES = {
   "an answer": { place: { scene: "answer", question: "knee-kneel" }, elsewhere: ".pain" }, // it stands with the other numbers
   "the pain": { place: { scene: "answer", view: "pain", question: "knee-kneel" }, elsewhere: ".next" },
   "what came back": { place: { scene: "answer", view: "found", refs: ["E01", "H01"], question: "knee-kneel" } },
+  "what another team wrote": { place: { scene: "answer", view: "found", refs: ["H21", "reply:1"], question: "knee-kneel" } },
   "the sheet": { place: { scene: "sheet" }, elsewhere: ".side" }, // its buttons are in the first window, and come when it has been read
 };
 
@@ -47,7 +48,7 @@ async function stopEverywhere(page, where) {
 export function ears(world) {
   for (const [name, { place, elsewhere = "body body" }] of Object.entries(SCENES)) {
     test(`${name} makes sense line by line, and every control in it shows that it has the focus`, async (t) => {
-      const kept = visitWith(place.scene === "arrive" && !place.view ? [] : GOALS, { cards: ["E01", "H01"], told: [["alone", "I live alone"]] });
+      const kept = visitWith(place.scene === "arrive" && !place.view ? [] : GOALS, { cards: ["E01", "H01", "H21"], log: [THEIRS], told: [["alone", "I live alone"]] });
       if (name === "a question about the visitor") kept.visit.taps = [];
       const page = await openPage(t, world.sites, { width: 390, height: 844, kept, place });
       await scene(page, place.view ?? place.scene);
@@ -96,6 +97,16 @@ export function ears(world) {
       await stopEverywhere(page, "the notice");
     });
   }
+
+  test("what has the focus stays in sight when somebody goes by keys faster than the page draws", async (t) => {
+    for (const [width, height] of [[390, 844], [1440, 900]]) {
+      const page = await openPage(t, world.sites, { width, height });
+      await page.keyboard.press("Tab");
+      await page.getByRole("link", { name: "How to ask us" }).focus(); // there is a drawing right above it
+      await page.waitForTimeout(700);
+      assert.deepEqual(await atFocus(page), { name: "How to ask us", faults: [] }, `at ${width} by ${height}`);
+    }
+  });
 
   test("what has the focus stays in sight when the guide's bar grows over it", async (t) => {
     const page = await openPage(t, world.sites, { width: 390, height: 844, kept: visitWith(GOALS, { told: [["alone", "I live alone"]] }), place: { scene: "sheet" } });

@@ -1,12 +1,12 @@
-// "Read this aloud", with the browser's own voice. Without one there is no button.
+// "Read this aloud", with the browser's own voice for the language of the page. Without one there is no button.
 
 import { el, fill } from "../../ui/dom.js";
-import { t } from "../../ui/translate.js";
+import { spokenNow, t } from "../../ui/translate.js";
 
 const speech = globalThis.speechSynthesis;
 const voice = () => {
-  const voices = speech?.getVoices() ?? [];
-  return voices.find(({ lang, localService }) => lang === "en-GB" && localService) ?? voices.find(({ lang }) => lang === "en-GB") ?? voices.find(({ lang }) => lang.startsWith("en"));
+  const voices = speech?.getVoices() ?? [], { region, code } = spokenNow();
+  return voices.find(({ lang, localService }) => lang === region && localService) ?? voices.find(({ lang }) => lang === region) ?? voices.find(({ lang }) => lang.startsWith(code));
 };
 
 export function aloud() {

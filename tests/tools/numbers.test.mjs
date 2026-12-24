@@ -34,6 +34,13 @@ test("an excuse for one text does not hold for another", () => {
   assert.equal(accountedFor(FACTS, others, "sites/main/index.html")(statistic), false);
 });
 
+test("an excuse for a folder holds for every text in it, and for none beside it", () => {
+  const others = [{ number: "76 of 100", source: "an example", in: ["sites/main/js/page/languages/"] }];
+  const [statistic] = statisticsIn("76 of 100 people");
+  assert.equal(accountedFor(FACTS, others, "sites/main/js/page/languages/es.js")(statistic), true);
+  assert.equal(accountedFor(FACTS, others, "sites/main/js/page/words.js")(statistic), false);
+});
+
 test("a page is read as its visitors see it, with the right line numbers", () => {
   const page = "<style>\n.a { width: 40% }\n</style>\n<!-- 50% -->\n<p>Only <b>14</b> of&nbsp;100 people</p>\n<script>const a = '60%';</script>";
   assert.deepEqual(strays(visibleText(page)), ["14 in line 5"]);

@@ -23,8 +23,8 @@ export const learn = (code) => learnt.learn([code]);
 
 /** A site from siteOf() in partners.js, with the name that a caption in this language gives it. */
 export function named(site, code) {
-  const { desks } = sentencesIn(code);
-  const short = site.kind === "hospital" ? desks.hospital(site.place) : desks[site.kind];
+  const own = learnt.get(code) ?? english;
+  const short = site.kind === "hospital" ? own.desks.hospital(placeIn(own, site.place)) : own.desks[site.kind];
   return short ? { ...site, short } : site;
 }
 
@@ -41,6 +41,9 @@ function inQuotes(quote) {
 }
 
 const capital = (text) => text.charAt(0).toLocaleUpperCase() + text.slice(1);
+
+/** A hospital in the middle of a sentence. Only in English some have an article: "at the Royal Wolverhampton". */
+const placeIn = (say, place) => (say === english ? place : place.replace(/^the /, ""));
 
 // How age mattered for a question. The catalogue has it as a note: "People under 60 said this a
 // little less often."
@@ -129,7 +132,7 @@ export function sentencesIn(code) {
      * :param figure: what Visit.showHospital returned
      */
     atHospital: (question, { ref, name, ok, figure, leftOut, england, usual }) => about(question, (say, could, when) => {
-      const place = shortName(name);
+      const place = placeIn(say, shortName(name));
       if (!ok) return say.unreadable;
       const why = leftOut ? say.notUsed(place) : !figure && say.tooFewThere(place);
       if (why) return joined([why, ...(england ? [say.inEngland(`[everyone:${question.id}]`, could)] : [])]);

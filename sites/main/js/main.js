@@ -5,18 +5,23 @@ import { countOnce } from "../ui/once.js";
 import { giveUp, release, report } from "./early.js";
 import { arrive } from "./page/arrive.js";
 import { hospitalIn } from "./page/from-hospital.js";
+import { ownLanguage } from "./page/language.js";
 import { Stage } from "./page/stage.js";
 
 // The names of all the other files stand in the page, where tools/preload.mjs has written them. So the
 // browser can fetch them at once, but not before those that the first look needs.
 document.head.append(document.getElementById("rest").content);
 
+// On a busy computer this script can be faster than the page's styles, and without them everything has another size.
+const isHere = (styles) => styles.sheet || new Promise((done) => ["load", "error"].forEach((end) => styles.addEventListener(end, done, { once: true })));
+await Promise.all([...document.querySelectorAll("link[rel=stylesheet]")].map(isHere));
+
 const hospital = hospitalIn(location.hash);
 if (hospital !== null) history.replaceState(history.state, "", location.pathname + location.search);
 
 let page = null;
 countOnce(document);
-const first = arrive();
+const openLanguage = ownLanguage(), first = arrive();
 const stage = new Stage(document.getElementById("stage"), { bar: document.getElementById("guide") });
 stage.stand(first.stand);
 document.getElementById("name").addEventListener("click", (event) => {
@@ -52,6 +57,7 @@ try {
   const base = new URL("../", import.meta.url).href;
   const [{ start }, example] = await Promise.all([import("./page/start.js"), openExample(base)]);
   page = await start({ stage, arrive: first, base, example, hospital });
+  await openLanguage(page);
   first.open(page);
   example?.play(page);
   release();

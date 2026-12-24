@@ -54,8 +54,8 @@ export const faultsOf = (page) => page.evaluate(() => {
     const parent = node.parentElement;
     if (!node.textContent.trim() || !seen(parent)) continue;
     const size = parseFloat(getComputedStyle(parent).fontSize);
-    // Lines may end at a space and behind a hyphen, a dash or a slash.
-    for (const { 0: word, index } of node.data.matchAll(/[^\s\-\u2010-\u2014/]+/g)) {
+    // Lines may end at a space and behind a hyphen, a dash or a slash, and in Chinese between any two signs.
+    for (const { 0: word, index } of node.data.matchAll(/[^\s\-\u2010-\u2014/\p{Script=Han}\u3000-\u303F\uFF00-\uFFEF]+/gu)) {
       const [first, last] = [places(node, index, index + 1)[0], places(node, index + word.length - 1, index + word.length)[0]];
       if (first && last && last.top - first.top > size / 2) tell("broken", word);
     }
@@ -64,7 +64,7 @@ export const faultsOf = (page) => page.evaluate(() => {
       lines.push({
         left, right, top: middle - size * .36, bottom: middle + size * .36, words: short(node.textContent), parent,
         block: parent.closest("h1, h2, h3, h4, p, li, button, a, label, summary, figcaption") ?? parent,
-        layer: parent.closest("#guide, .foot"), // these stay in place while the page moves under them
+        layer: parent.closest("#guide, .foot, .yes-no"), // these stay in place while the rest moves under them
         edge: Math.min(innerWidth, ...edges(parent)),
       });
     }

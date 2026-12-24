@@ -3,11 +3,14 @@
 // a number, a link or a crossed-out piece, and never HTML.
 
 import { el } from "./dom.js";
-import { inLanguage, list, Sentence, t, together } from "./translate.js";
+import { inLanguage, list, Sentence, spokenNow, t, together } from "./translate.js";
 
-const bent = (text) => text.replace(/"([^"]+)"/g, "\u201C$1\u201D").replace(/(\p{L})'(?=\p{L})/gu, "$1\u2019");
-/** Straight quotation marks in pairs become curly ones, and so do apostrophes inside words. */
+const bent = (text) => text.replace(/"([^"]+)"/g, (_, words) => String(t`“${words}”`)).replace(/(\p{L})'(?=\p{L})/gu, "$1\u2019");
+/** Straight quotation marks in pairs become those of the page's language, and apostrophes inside words curly ones. */
 export const curly = (text) => (text instanceof Sentence ? text.changed(bent) : bent(text));
+
+/** One of the page's own sentences in the language of the page, and any other text as it is. */
+const said = (text) => (Object.hasOwn(spokenNow().sentences, text) ? t(text) : text);
 
 /**
  * Agents often write a name and then its reference: "Being shown how to kneel" [E07]. Returns the
@@ -32,19 +35,23 @@ export function nodesOf(parts, { card = () => null } = {}) {
   let last = null; // the words that nodes ends with, which can hold the name of a card
   for (const part of parts) {
     const { type, text, lang } = part, known = type === "card" && card(part.ref);
-    const say = (words) => (lang ? inLanguage(lang, words) : words);
-    if (type === "text") nodes.push(part.url ? el("a", { href: part.url, rel: "noreferrer" }, say(curly(text))) : say(curly(text)));
+    if (type === "card" && !known) continue;
+    const before = last;
+    last = null;
+    if (type === "text") {
+      const words = curly(lang ? text : said(text)), say = (some) => (lang ? inLanguage(lang, some) : some);
+      nodes.push(part.url ? el("a", { href: part.url, rel: "noreferrer" }, say(words)) : say(words));
+      if (typeof words === "string" && !part.url) last = { words, say };
+    }
     if (type === "number") nodes.push(el("b", { class: "fact" }, part.value));
     if (type === "struck") nodes.push(el("s", {}, text));
-    if (known) {
-      const title = curly(known.title);
-      const link = known.href || known.onClick ? el("a", { href: known.href ?? "#", onClick: known.onClick }, title) : el("b", {}, title);
-      const before = last?.words ?? "", rest = withoutName(before, [String(title), ...(known.names ?? []).map(curly)]);
-      if (rest !== null) nodes.splice(-1, 1, last.say(rest), link);
-      else if (/[\p{L}\p{N}]\s*$/u.test(before)) nodes.push("(", link, ")");
-      else nodes.push(link);
-    }
-    if (type !== "card" || known) last = type === "text" && typeof text === "string" && !part.url ? { words: curly(text), say } : null;
+    if (!known) continue;
+    const title = curly(known.title);
+    const link = known.href || known.onClick ? el("a", { href: known.href ?? "#", onClick: known.onClick }, title) : el("b", {}, title);
+    const words = before?.words ?? "", rest = withoutName(words, [String(title), ...(known.names ?? []).map(curly)]);
+    if (rest !== null) nodes.splice(-1, 1, before.say(rest), link);
+    else if (/[\p{L}\p{N}]\s*$/u.test(words)) nodes.push("(", link, ")");
+    else nodes.push(link);
   }
   return nodes;
 }

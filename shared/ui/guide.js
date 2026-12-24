@@ -17,7 +17,10 @@ import { tell } from "./ears.js";
 import { countOnce } from "./once.js";
 import { panel } from "./panel.js";
 import { inWords, nodesOf, spokenOf, whyOf } from "./parts.js";
-import { moment, t } from "./translate.js";
+import { moment, Sentence, SPACE, t } from "./translate.js";
+
+/** While another site answers. The request is in the visitor's own words, and stays as it is. A long one was on the card a moment ago. */
+export const askingFor = (whom, request) => (request.length > 140 ? t`Asking ${whom}` : t`Asking ${whom}: ${request}`);
 
 export const GUIDE_WORDS = {
   box: t`Ask the guide, in any language`,
@@ -36,11 +39,7 @@ export const GUIDE_WORDS = {
   doing: { guide: t`The guide is reading what you wrote` },
   /** Once somebody has brought something, and the one who sent them says it in words. */
   writing: (who) => t`${who} is writing its answer`,
-  /** While another site answers. The request is in the visitor's own words, and stays as it is. A long one was on the card a moment ago. */
-  asking(site, request) {
-    const whom = site.replace(/^The /, "the ");
-    return request.length > 140 ? t`Asking ${whom}` : t`Asking ${whom}: ${request}`;
-  },
+  asking: ({ name }, request) => askingFor(name.replace(/^The /, "the "), request),
   declined: t`You said no, so nothing was sent`,
   slow: t`This one takes a while. You can go on by tapping in the meantime.`,
 };
@@ -115,7 +114,7 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
   function waitLong() {
     slow = setTimeout(() => {
       if (isAsking()) return waitLong();
-      doing.append(el("span", {}, " ", say.slow));
+      doing.append(el("span", {}, SPACE, say.slow));
       tell(say.slow, isWaitedFor);
     }, SLOW);
   }
@@ -213,7 +212,7 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
     }
   });
   // This stands ready behind the question whether it may go out.
-  agents.on("ask-partner", ({ site, request }) => { if (!allowed) working(say.asking(site.name, request)); });
+  agents.on("ask-partner", ({ site, request }) => { if (!allowed) working(say.asking(site, request)); });
   agents.on("partner-reply", ({ declined }) => { if (declined) working(say.declined); });
   agents.on("change", ({ busy }) => {
     if (busy === undefined) return;

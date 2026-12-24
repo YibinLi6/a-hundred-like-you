@@ -59,8 +59,8 @@ async function answerOn(page) {
 }
 
 /** From what came back to the place before it. */
-async function goBack(page, id) {
-  await page.locator("#found").getByRole("button", { name: "Go back" }).first().click();
+async function goBack(page, id, name = "Go back") {
+  await page.locator("#found").getByRole("button", { name }).first().click();
   await scene(page, id);
 }
 
@@ -122,7 +122,7 @@ describe("another team's website, on the page", { concurrency: 2, skip }, () => 
     assert.ok(whole.startsWith("Sow Clock") && whole.includes(says), whole);
     assert.match(whole, /3 meses.* marzo.* junio/);
     assert.ok((await whoWasAsked(page))[1].includes(says));
-    await goBack(page, "heard");
+    await goBack(page, "heard", "Volver");
     assert.match(await textOf(page, "#heard"), /cuando pueda volver a arrodillarme/);
   });
 

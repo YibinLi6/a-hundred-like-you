@@ -195,9 +195,13 @@ export class Paper {
    * The sheet for the questions that are ready now. In another language, a card's question that
    * nobody has put into it yet waits in `more`. What nobody was asked about is on the sheet all
    * the same, because only the surgeon can answer it.
+   *
+   * :param spoken: the language of the page (ui/translate.js), which has our cards' questions in it,
+   *   or null for English
    */
-  layOut(ready, goals) {
-    const own = (line) => ownWords(line, this.#language);
+  layOut(ready, goals, spoken = null) {
+    if (!this.#texts.size) this.#language = spoken?.code ?? "en";
+    const own = (line) => ownWords(line, this.#language) ?? (this.#language === spoken?.code ? spoken.sentences[line.ask] ?? null : null);
     const canStand = (line) => this.#language === "en" || this.#texts.has(line.id) || !line.asked || own(line) !== null || this.wishes.get(line.id) === true;
     const said = (line) => {
       const { id, kind, goal, source, ask } = line;

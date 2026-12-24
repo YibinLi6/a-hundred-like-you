@@ -9,12 +9,18 @@ export default {
   page: "vedea/vedeți/găsi/găsiți/citi/auzi/primi/alege/decide/trebui/nevoie/întreba/întrebat/întrebată/vorbi/spune/ști/atinge/apăsa/imprima/tipări/adăuga/schimba/împărți/folosi/scoate/deschide/scrie/discuta/afla/învăța",
   done: `până la vară/toamnă/iarnă/primăvară/nuntă/crăciun/paște | cu siguranță | fără îndoială | ca nouă/nou | pentru toată viața | toată viața | funcționează/merge/ajută întotdeauna/mereu/aproape | nu dă/eșuează greș/niciodată | este/e/sunt garantat/garantată/garantate/garantați | totul vafut/o fi/să | o să fie bine | vafut fi/merita/funcționa bine | vafut merita/funcționa | rata de succes este/e | este probabil/improbabil/sigur că
     promit/promitem/garantez/garantăm | voi/vom promite/asigura/garanta | vă/îți asigur/asigurăm | șansele sunt mari/bune/mici/ridicate/scăzute | șansele sunt foarte/destul mari/bune/mici/ridicate/scăzute | șansele dumneavoastră/tale/ei/lui sunt mari/bune/mici/ridicate/scăzute`,
-  should: `mai bine așteptați/așteaptă/amânați | este/e/ar cea/fi mai/cea bună/mai variantă/alegere/bună/soluție | cea mai bună variantă/alegere/soluție/decizie | în locul dumneavoastră | în locul dumneavoastră/tău/ei/lui | dacă aș fi în | eu aș face/aștepta/opera/anula | eu m aș opera | nu aveți/ai nevoie de … operație/medic/chirurg/fizioterapie/proteză | este/e/are cel/cei/cele mai bun/prost/buni/bune spital/chirurg/rezultate | nimic de pierdut | cu cât mai repede/devreme | nu are/există rost/motiv să | ar fi o greșeală
-    ar trebui să vă/te/se operați/operezi/opereze | ar trebui să faceți/faci/facă/așteptați/aștepți/aștepte | trebuie să vă/te/se operați/operezi/opereze | operați vă | operația/intervenția este necesară/inevitabilă/indispensabilă/inutilă | operația/intervenția nu este necesară | operația/intervenția este cea/singura
+  should: `mai bine așteptați/așteaptă/amânați | este/e/ar cea/fi mai/cea bună/mai variantă/alegere/bună/soluție | cea mai bună variantă/alegere/soluție/decizie | în locul dumneavoastră | în locul dumneavoastră/tău/ei/lui | dacă aș fi în | eu aș face/aștepta/opera/anula | eu m aș opera | nu aveți/ai nevoie de … operație/medic/chirurg/fizioterapie/proteză | este/e/are cel/cei/cele mai bun/prost/buni/bune spital/chirurg/rezultate | nimic de pierdut | ar fi o greșeală
+    ar trebui să vă/te/se operați/operezi/opereze | ar trebui să faceți/faci/facă/așteptați/aștepți/aștepte | trebuie să vă/te/se operați/operezi/opereze | operați vă | e/este timpul/vremea/momentul …near să/pentru …near @operate/operație/operația | operația/intervenția este necesară/inevitabilă/indispensabilă/inutilă | operația/intervenția nu este necesară | operația/intervenția este cea/singura
     recomand/sfătuiesc/recomandăm/sfătuim | merită`,
   order: "faceți/fă operația | anulați/anulează/refuzați/refuză/acceptați/acceptă/amânați/amână/evitați/evită operația/intervenția | aveți/ai încredere",
-  tip: "faceți/fă o/asta | nu o faceți/face/fă | nu așteptați/aștepta/amânați/amâna | așteptați/așteaptă încă/până",
+  // "You should soon have it", and haste
+  advise: "trebuie/trebui/bine/recomand/sfătuiesc/sugerez/merită/nevoie/înțelept/important",
+  near: "să/vă/te/se/cât/mai/curând/repede/devreme/posibil/acum/azi/mâine/chiar/și/neapărat/anul/acesta/luna/viitoare/în/fi/o/de",
+  operate: "operați/operezi/opereze/operat/operată | faceți/faci/face operația/intervenția",
+  hurry: "cu cât … mai repede/devreme/curând/rapid | nu mai așteptați/aștepta/amânați/amâna | nu așteptați/aștepta/amânați/amâna …near mult/mai/cu/prea/până | așteptarea … agrav*/înrăut*/rău | nu are/există rost/motiv să",
+  wait: "așteptați/așteaptă încă/până/un",
+  tip: "faceți/fă o/asta | nu o faceți/face/fă | nu așteptați/aștepta/amânați/amâna",
   card: "opriți/oprește/întrerupeți/lăsați … anticoagulant*/medicament*/tratamentul/pastile* | nu mai luați/lua | opriți/oprește/întrerupeți … tratamentul/medicamentele/pastilele | luați/ia … ibuprofen/paracetamol/aspirină/antibiotic*/pastil*/tablet*",
-  no: "nimic | ați/ai spus/scris | vreți/vrei/doriți/dorești | dacă/nu/niciodată/nimeni/niciun/nicio/fără | întreb* … când/cum",
-  quiet: "nu vă/ți/te faceți/face griji/teme/temeți | fără griji | nicio grijă/problemă | recomand/sfătuiesc/recomandăm/merită … întreb*/discut*/vorbi*",
+  no: "nimic | ați/ai spus/scris | vreți/vrei/doriți/dorești | în loc | dacă/nu/niciodată/nimeni/niciun/nicio/fără | întreb* … când/cum",
+  quiet: "nu vă/ți/te faceți/face griji/teme/temeți | fără griji | nicio grijă/problemă | recomand/sfătuiesc/recomandăm/merită … întreb*/discut*/vorbi* | recomand/sfătuiesc/recomandăm/sugerez/bine … merge*/vede*/vadă/consult*/arăta* … medic*/doctor*/chirurg*/farmacist*",
 };

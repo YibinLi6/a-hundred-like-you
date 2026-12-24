@@ -26,8 +26,8 @@ const byTheirWords = (quote) => at("knee-kneel", { quote, question: "knee-kneel"
 const month = (page) => page.locator(HERS).getByRole("combobox", { name: "Month of the operation" });
 const ask = (page) => page.locator(HERS).getByRole("button", { name: "Ask the guide" });
 
-/** Whether they can say yes and no to a request without looking for the buttons: [yes, no]. */
-const inReach = (page) => page.locator("dialog.request[open] .yes-no .btn").evaluateAll((all) => all.map((one) => {
+/** Whether they see who gets the words, and can say yes and no to that, without moving anything: [name, yes, no]. */
+const inSight = (page) => page.locator("dialog.request[open]").locator("#request-to b, .yes-no .btn").evaluateAll((all) => all.map((one) => {
   const { top, bottom, left, width } = one.getBoundingClientRect();
   return top >= 0 && bottom <= innerHeight && one.contains(document.elementFromPoint(left + width / 2, (top + bottom) / 2));
 }));
@@ -68,7 +68,7 @@ export function sowing(world) {
         if (why) assert.equal(await textOf(page, "#request-why"), why);
         for (const one of sizes.toReversed()) { // the last one is the window they have
           await page.setViewportSize(one);
-          assert.deepEqual(await inReach(page), [true, true], `a yes and a no at ${one.width} by ${one.height}, below ${words.length} letters`);
+          assert.deepEqual(await inSight(page), [true, true, true], `the name, a yes and a no at ${one.width} by ${one.height}, with ${words.length} letters`);
         }
         assert.deepEqual(asked.filter((address) => address.includes("/bridge/")), [], "nothing of theirs runs before a yes");
         await card.locator(".row .btn").first().click();

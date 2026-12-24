@@ -173,9 +173,9 @@ describe("the agents in a browser", { skip, concurrency: 3, timeout: 300_000 }, 
       for (const words of script) turns.push(await said(words));
       // At the end the AI is gone, and code asks what is still on offer.
       isRefused = true;
-      const [open] = await offered(page), { turn, log } = await askOffers(page, [open]);
+      const [left] = await offered(page), { turn, log } = await askOffers(page, [left]);
       turns.push(turn);
-      assert.deepEqual(log.map(({ what, byCode }) => [what, byCode]), [[open, "instead"]]);
+      assert.deepEqual(log.map(({ what, byCode }) => [what, byCode]), [[left, "instead"]]);
       const state = await page.evaluate(() => {
         const { visit, partners } = window.dev;
         const { answer } = visit.shown("knee-kneel");
@@ -370,7 +370,7 @@ describe("the agents in a browser", { skip, concurrency: 3, timeout: 300_000 }, 
     assert.ok(everyRequest(model).slice(before.asked).every(isGuide), "only the guide was asked, for the request the visitor then read");
     assert.ok(everyRequest(model).length - before.asked <= 1);
     assert.deepEqual(sent.slice(before.sent).filter(({ url }) => url.startsWith(ORIGINS.recovery) && /bridge|\?/.test(url)), []);
-    assert.match((await said("¿Qué necesito en casa las primeras semanas?")).text, /^No se ha enviado nada, .*: El mostrador de recuperación\.$/);
+    assert.match((await said("¿Qué necesito en casa las primeras semanas?")).text, /^No se ha enviado nada, .*: Nuestra página sobre la recuperación\.$/);
 
     await page.evaluate(() => window.dev.visit.setHospital(null));
     assert.equal((await said("How did it go at my own hospital?")).text, "You picked no hospital, so nobody was asked. Ask me again when you want to pick one.");

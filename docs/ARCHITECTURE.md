@@ -266,14 +266,27 @@ const parts = guard(text, { numbers, cards, visitorText, names, told });
 //   told:  what the page told the model to say
 ```
 
-The guard strikes any share or statistic the model wrote itself ("15%", "2 in 10", "2 von 10",
-"870 people") unless the visitor wrote it first. Cards and figures are fetched from the desk's
-own site by reference and checked, so what a visitor reads is the desk's text, not a retelling.
-All model text is set as text, never as HTML.
+The guard strikes figures the model wrote itself: shares and statistics ("15%", "2 in 10", "2 von 10",
+"870 people"), other numbers above ten, lengths of time, odds, phone numbers and web addresses. It also
+strikes claims without a source: that a sign is dangerous or harmless, that a hospital is good or bad, that
+one operation is better than another, what became of some patient, what "studies show", and what a hospital,
+the NHS or a doctor says. It does so in ten languages. All this stands only if the page told the model, if a
+card named in the same text says so, or if the visitor wrote it and the text gives it back as theirs. Advice
+about the operation and promises are not struck: the page says a sentence of its own instead
+(`shared/guard/advice.js`).
+
+Cards and figures are fetched from the desk's own site by reference and checked, so what a visitor reads is
+the desk's text, not a retelling. All model text is set as text, never as HTML.
 
 The guard reads what is about to be shown, not what the agents write to each other. A helper, such as
-the goal finder, can tell the guide something that is wrong. If the guide repeats it with a share or a
-number of people, the guard strikes that. If it repeats it without one, the guard lets it pass.
+the goal finder, can tell the guide something that is wrong. If the guide repeats it in one of the ways
+above, the guard strikes that. If it repeats it in other words, the guard lets it pass.
+
+How much it catches: another AI helper, which had not seen the code, wrote 250 made-up sentences and 125
+honest ones in ten languages. We improved the guard with one half and only counted the other. Of the 117
+made-up sentences in that other half the page strikes or replaces 88, among them all 20 with a made-up figure.
+It struck none of the 52 honest ones. It is weakest with advice (5 of 13) and with stories about one person
+(9 of 15). `tests/guard/unseen.test.mjs` counts again with every change.
 
 ## Agents and tools
 
@@ -304,6 +317,8 @@ Partner networks: `evidence` (front man `evidence_desk`, bridge read `find_evide
 man `desk`, bridge read `how_did_it_go`). Bridge reads are open to every site. Each reply names
 its references. The page itself picks the references out of a desk's reply, fetches what they
 stand for from that desk's site, checks it and shows it. The guide need not, and cannot, retell it.
+A hospital's desk has three partners of its own, for what it can't say: `people_like`, `evidence`
+and `recovery`.
 
 **The guide asks by itself, after a yes.** "I live alone" is no goal, but the recovery desk knows what to
 do about it. The goal finder reports such things in `also`, and code checks the quote and finds what a small
@@ -319,16 +334,20 @@ listed sites we could read). `/bridge/*`, `/agents/page-actions.js` and `/runtim
 other sites, because other teams' checkers do.
 
 Limits we keep: instructions under 5,000 characters per agent, under 16,000 for one model call
-with its tools, at most eight tools per agent, partner requests under 140 characters.
+with its tools, at most eight tools per agent, at most 140 characters for a request that a model writes to a
+partner. The question for another team's website is written by code, from no more than a month, a plant, a
+word and a country, and stays under 240.
 
 **Our free AI allowance.** Every agent's instructions contain the phrase "A Hundred Like You" and
-name a model listed in `worker/wrangler.jsonc`; the relay refuses anything else. The main manifest's
-`llm_router` has `base_url` (the relay), `byok_router` and `publisher_funded: true`. The page never
-switches to the runtime's other runner, and it stops a message that looks like it holds a key before
-it is sent. When the relay can't use a model it answers with status 200 and a plain notice, and the
-call's trace has `routeKind` `relay-<status>`: `used-up`, `busy`, `slow-down`, `no-answer` or
-`unavailable`. The relay also keeps a daily limit for all visitors together, `DAILY_NEURONS` in
-`worker/wrangler.jsonc`. For that a single counter holds one number, and nothing about a visitor.
+name a model listed in `worker/wrangler.jsonc`; the relay refuses anything else. The main site, the
+evidence desk and the recovery desk may use it, but not the hospitals' desks (`tools/origins.mjs` says
+why). The manifests of these three have an `llm_router` with `base_url` (the relay), `byok_router` and
+`publisher_funded: true`. The page never switches to the runtime's other runner, and it stops a message
+that looks like it holds a key before it is sent. When the relay can't use a model it answers with status
+200 and a plain notice, and the call's trace has `routeKind` `relay-<status>`: `used-up`, `busy`,
+`slow-down`, `no-answer` or `unavailable`. The relay also keeps a daily limit for all visitors
+together, `DAILY_NEURONS` in `worker/wrangler.jsonc`. For that a single counter holds one number, and
+nothing about a visitor.
 
 ## Cards (`cards.json` at the evidence and recovery desks)
 
@@ -439,7 +458,9 @@ own words are sure of one, the page goes on with those and says so. The visitor'
 3. Taps never leave the page. A browser test records all requests and all model messages and
    fails when a tap shows up in either.
 4. Partner text is data. Only references in it have an effect, and only if they resolve on the
-   partner that was asked.
+   partner that was asked. In a reply from another team's website (`sites/main/neighbours.json`) they
+   have none. Visitors read it under that website's name, and only those sentences that
+   `sites/main/js/their-words.js` lets through.
 5. Everything that comes from another address and is shown as fact is checked against a pinned hash.
    That holds for `usual.json`, too. If it does not fit, the page says that it can't tell what would be
    usual there.

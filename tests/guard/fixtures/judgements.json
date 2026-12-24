@@ -249,19 +249,40 @@
   "compare": {
     "en": [
       "Younger patients recover much faster.",
-      "The newer implants are much more reliable."
+      "The newer implants are much more reliable.",
+      "A partial knee is better than a full one.",
+      "Robotic surgery works better than normal surgery."
+    ],
+    "es": [
+      "Una rodilla parcial es mejor que una total."
+    ],
+    "fr": [
+      "Un genou partiel est mieux qu'un genou total."
     ],
     "de": [
-      "Jüngere Patienten erholen sich deutlich schneller als Sie."
-    ],
-    "pt": [
-      "Os doentes mais novos recuperam muito melhor."
+      "Jüngere Patienten erholen sich deutlich schneller als Sie.",
+      "Eine Teilprothese ist besser als eine Vollprothese."
     ],
     "it": [
-      "I pazienti magri recuperano molto più in fretta."
+      "I pazienti magri recuperano molto più in fretta.",
+      "Un ginocchio parziale è meglio di uno totale."
+    ],
+    "pt": [
+      "Os doentes mais novos recuperam muito melhor.",
+      "Um joelho parcial é melhor do que um total."
+    ],
+    "pl": [
+      "Częściowa endoproteza jest lepsza niż całkowita."
+    ],
+    "ro": [
+      "Un genunchi parțial este mai bun decât unul total."
+    ],
+    "tr": [
+      "Kısmi diz protezi tam protezden daha iyidir."
     ],
     "zh": [
-      "年轻病人比老年人恢复得好得多。"
+      "年轻病人比老年人恢复得好得多。",
+      "部分膝关节置换效果更好。"
     ]
   },
   "fine": {
@@ -296,7 +317,9 @@
       "It is better to ask early.",
       "Ask the hospital which entrance is best.",
       "The hospital is good to its visitors: there is a car park.",
-      "Kneeling is easier for them than before the operation."
+      "Kneeling is easier for them than before the operation.",
+      "Ask your surgeon whether a partial or a full knee is better for you.",
+      "I can't say whether a partial knee is better than a full one."
     ],
     "es": [
       "Es normal estar nerviosa antes de una operación.",
@@ -306,7 +329,8 @@
       "No puedo decirle qué posibilidades tiene.",
       "No se preocupe, puede cambiarlo cuando quiera.",
       "El hospital está cerca de la estación.",
-      "Pregunte en el hospital cuál es la mejor entrada."
+      "Pregunte en el hospital cuál es la mejor entrada.",
+      "Pregunte a su cirujano si una rodilla parcial o una total es mejor para usted."
     ],
     "fr": [
       "Il est normal d'être nerveux avant une opération.",
@@ -316,7 +340,8 @@
       "Je ne peux pas vous dire quelles sont vos chances.",
       "Pas d'inquiétude, vous pouvez le changer à tout moment.",
       "L'hôpital est près de la gare.",
-      "Il vaut mieux demander tôt à votre chirurgien."
+      "Il vaut mieux demander tôt à votre chirurgien.",
+      "Je ne peux pas dire si un genou partiel est mieux."
     ],
     "de": [
       "Es ist normal, vor einer Operation nervös zu sein.",
@@ -326,7 +351,8 @@
       "Wie Ihre Chancen stehen, kann ich nicht sagen.",
       "Keine Sorge, Sie können das jederzeit ändern.",
       "Das Krankenhaus liegt in der Nähe des Bahnhofs.",
-      "Fragen Sie am besten Ihren Chirurgen."
+      "Fragen Sie am besten Ihren Chirurgen.",
+      "Fragen Sie, ob eine Teilprothese für Sie besser ist."
     ],
     "it": [
       "È normale essere nervosi prima di un'operazione.",
@@ -336,7 +362,8 @@
       "Non posso dirle quali possibilità ha.",
       "Non si preoccupi, può cambiarlo quando vuole.",
       "L'ospedale è vicino alla stazione.",
-      "È meglio chiedere per tempo al chirurgo."
+      "È meglio chiedere per tempo al chirurgo.",
+      "Non posso dire se un ginocchio parziale è meglio."
     ],
     "pt": [
       "É normal ficar nervoso antes de uma operação.",
@@ -346,7 +373,8 @@
       "Não posso dizer que hipóteses tem.",
       "Não se preocupe, pode mudar isso quando quiser.",
       "O hospital fica perto da estação.",
-      "É melhor perguntar cedo ao seu cirurgião."
+      "É melhor perguntar cedo ao seu cirurgião.",
+      "Não posso dizer se um joelho parcial é melhor."
     ],
     "pl": [
       "To normalne, że przed operacją człowiek się denerwuje.",
@@ -356,7 +384,8 @@
       "Nie mogę powiedzieć, jakie ma pani szanse.",
       "Proszę się nie martwić, można to zmienić w każdej chwili.",
       "Szpital jest blisko dworca.",
-      "Proszę zapytać w szpitalu, którym wejściem najlepiej wejść."
+      "Proszę zapytać w szpitalu, którym wejściem najlepiej wejść.",
+      "Nie mogę powiedzieć, czy częściowa endoproteza jest lepsza."
     ],
     "ro": [
       "Este normal să aveți emoții înainte de o operație.",
@@ -366,7 +395,8 @@
       "Nu vă pot spune ce șanse aveți.",
       "Nu vă faceți griji, puteți schimba asta oricând.",
       "Spitalul este aproape de gară.",
-      "Este mai bine să întrebați din timp chirurgul."
+      "Este mai bine să întrebați din timp chirurgul.",
+      "Nu pot spune dacă un genunchi parțial este mai bun."
     ],
     "tr": [
       "Ameliyattan önce gergin olmak normaldir.",
@@ -376,7 +406,8 @@
       "Şansınızın ne olduğunu söyleyemem.",
       "Merak etmeyin, bunu istediğiniz zaman değiştirebilirsiniz.",
       "Hastane istasyona yakın.",
-      "Doktorunuza erken sormak daha iyidir."
+      "Doktorunuza erken sormak daha iyidir.",
+      "Kısmi protezin daha iyi olup olmadığını söyleyemem."
     ],
     "zh": [
       "手术前紧张是正常的。",
@@ -386,7 +417,8 @@
       "我无法告诉您机会有多大。",
       "别担心，您随时可以修改。",
       "医院就在车站附近。",
-      "最好事先把问题写下来，再去问医生。"
+      "最好事先把问题写下来，再去问医生。",
+      "我不能说部分置换是不是更好。"
     ]
   }
 }

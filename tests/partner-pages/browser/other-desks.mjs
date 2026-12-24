@@ -27,8 +27,9 @@ describe("what a hospital's desk doesn't know", FROM_RECORDS, () => {
       await page.waitForFunction(() => location.hash === "#knee-worries");
       await page.waitForTimeout(300);
       assert.ok(await inView(page, "#knee-worries"), "the list is what one sees");
-      assert.deepEqual(await ways(page), ["Problems people reported, after a new hip"]);
-      await page.getByRole("link", { name: "Problems people reported, after a new hip" }).click();
+      const other = viewport === PHONE ? "Problems after a new hip" : "Problems people reported, after a new hip";
+      assert.deepEqual(await ways(page), [other]);
+      await page.getByRole("link", { name: other }).click();
       await page.waitForTimeout(300);
       assert.ok(await inView(page, "#hip-worries"));
       assert.deepEqual(urls, [], "nobody else hears of it");
