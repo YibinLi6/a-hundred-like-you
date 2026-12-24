@@ -214,6 +214,15 @@ Then add this line after the first two of step 3, with only the places you use:
 With these lines Gemma 4 26B chose the right place 16 times out of 16, and Granite 4.0 H Micro 14 times.
 With an earlier version of them, Qwen 3.5 4B did in 46 of 48 tries.
 
+**The recovery desk may ask one thing back.** Its reply then ends with a question for your visitor, such as "Do you
+have stairs at home?" It asks only when the answer brings one more card, never about anybody's health, and only once. We
+remember nothing, so the answer goes back as a request of its own, "There are stairs at home." This line tells your
+assistant so. We have not tried it with real models yet:
+
+```text
+- Does the reply from recovery end with a question? Then end yours with it, too. When your visitor says yes to it, call recovery once more and send that as one short sentence, such as "There are stairs at home."
+```
+
 Each of them takes up to 4000 characters, as `people_like` does. One short sentence is better all the
 same: the less there is around a question, the surer it finds the right card. And leave out the places that
 you don't need, because every line costs your AI a little.

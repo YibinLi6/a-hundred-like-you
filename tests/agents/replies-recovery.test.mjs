@@ -54,6 +54,23 @@ test("somebody who asks which signs to look out for gets the card, not a notice"
   }
 });
 
+test("it asks one thing back, and an answer to that brings one card and no other question", async () => {
+  const first = await ask("What should somebody who lives alone get ready before a new knee?");
+  assert.equal(first.question, "Do you have stairs at home?");
+  assert.match(first.next, /Then end with the question, word for word\.$/);
+  assert.ok(first.replies[0].endsWith(`${LINK}#H04).`), first.replies[0]);
+  for (const about of ["There are stairs at home.", "Yes, they have stairs at home."]) {
+    const second = await ask(about);
+    assert.deepEqual([Object.keys(second), second.replies.length, second.replies[0].endsWith(`${LINK}#H08).`)], [["replies", "next"], 1, true], about);
+  }
+  assert.equal((await ask("When can I drive?", { back: "job" })).question, "Do you have a job to go back to?", "its own agent says what it wants to know");
+  assert.equal((await ask("When can I drive?", { back: "nothing" })).question, undefined);
+  for (const about of ["My chest hurts since the operation.", "When should I call for help after a knee operation?", "zebra?", "Who runs this desk?", "Should I have the operation?"]) {
+    const { replies, question, next } = await ask(about);
+    assert.deepEqual([replies.length > 0, question, /Then end with/.test(next)], [true, undefined, false], about);
+  }
+});
+
 test("a letter of our main page with several questions brings a card on each of them", async () => {
   assert.ok(await eachGoalHasACard("recovery", { ask, cards, main }) > 300);
 });
@@ -62,7 +79,7 @@ test("a hospital's desk can read every kind of reply", async () => {
   const read = async (about) => readReply("recovery", (await ask(about)).replies[0].replaceAll(home, "https://recovery.test/"), "https://recovery.test/");
   assert.deepEqual(await read("zebra"), { text: "The recovery desk has nothing on that.", url: null });
   assert.match((await read("When may I drive?")).text, /^The recovery desk says: The NHS says to wait at least 6 weeks .+ That is from NHS, .+\.$/);
-  assert.match((await read("climbing a ladder")).text, /^The recovery desk has nothing on exactly that\. What comes closest: .+ That is from /);
+  assert.deepEqual(await read("climbing a ladder"), { text: "The recovery desk has nothing on that.", url: null });
   assert.deepEqual(await read("Who runs this desk?"), { text: "The recovery desk says: This is an independent desk: the NHS does not run it, and no hospital has checked it. It sells nothing.", url: "https://recovery.test/" });
   assert.match((await read("My chest hurts since the operation.")).text, /^The recovery desk says: You mentioned chest pain\. If that is happening now, call 999 or go to A&E\./);
   for (const reply of ["Anything. See [us](https://elsewhere.test/).", "Anything.", ""]) assert.equal(readReply("recovery", reply, "https://recovery.test/"), null, reply);

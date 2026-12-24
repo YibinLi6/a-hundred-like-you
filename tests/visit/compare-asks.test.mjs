@@ -45,7 +45,8 @@ test("every fact can be asked for", () => {
 });
 
 // The rest of the page knows its own questions, and what visitors ask in its tests must not become a comparison.
-const OF_THE_OTHERS = Object.entries(JSON.parse(read("tests/visit/fixtures/everyday.json"))).map(([code, ways]) => [code, Object.values(ways).flat()]);
+const wordsIn = (some) => (typeof some === "string" ? [some] : Object.values(some).flatMap(wordsIn));
+const OF_THE_OTHERS = Object.entries(JSON.parse(read("tests/visit/fixtures/everyday.json"))).map(([code, ways]) => [code, wordsIn(ways)]);
 // What only they and their surgeon can decide is asked before these words are read: see comparisonAsked() in route.js.
 const OURS_TOO = ["Am I too old for the operation?"];
 

@@ -94,12 +94,13 @@ export default {
   noAnswer: (site) => `Acel site nu a răspuns, așa că nu știu ce ar spune. Încercați din nou peste puțin timp sau deschideți singur pagina lui: ${site}.`,
   tooMuch: (site) => `Acel site voia să folosească AI-ul mai mult decât merită o întrebare, așa că l-am oprit. Puteți deschide singur pagina lui: ${site}.`, // not read yet
   noHospital: "Nu ați ales niciun spital, așa că nu a fost întrebat nimeni. Întrebați-mă din nou când vreți să alegeți unul.",
+  takeToo: "Atunci luați și această fișă.",
+  notNeeded: "Atunci nu aveți nevoie de acea fișă.",
 
   desks: { evidence: "Punctul de informare despre studii", recovery: "Punctul de informare despre recuperare", hospital: (place) => `Punctul de informare pentru ${place}` },
   says: (site) => `${site} spune:`,
   othersSay: (site) => `${site}, un site care nu este al nostru, spune:`,
   nothingThere: (site) => `${site} nu are nimic despre asta.`,
-  noCard: (site, card) => `${site} nu are nicio fișă despre asta. Cea mai apropiată este ${card}.`,
 
   whenIsIt: "În ce lună este operația?",
   whichMonth: "La ce lună vă referiți?",

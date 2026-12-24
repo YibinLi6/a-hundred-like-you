@@ -1,90 +1,245 @@
 {
   "en": {
     "first": "I want to kneel in my garden again. It's my knee.",
-    "desk": [
-      "What helps me sleep better?",
-      "What can I do to sleep better after the operation?",
-      "What helps with pain at night?",
-      "When can I drive again?",
-      "How long until I can drive?",
-      "How do I go up the stairs?",
-      "When can I climb stairs again?",
-      "How do I look after the wound?",
-      "How long does the wound take to heal?",
-      "When may I kneel?",
-      "Is it safe to kneel on a new knee?",
-      "What can I do about the swelling?",
-      "How long does the swelling last?",
-      "How long will I need a stick?",
-      "When can I shower?",
-      "When can I fly?",
-      "Do exercises help?",
-      "Which exercises should I do?",
-      "When can I go back to work?",
-      "I live alone. What do I need at home?",
-      "What helps people walk further?",
-      "What can I do before the operation?",
-      "Does ice help?",
-      "Can I sleep on my side yet?",
-      "How can I sleep better?",
-      "It hurts so much at night that I can't sleep. What can I do?",
-      "What can I do to have less pain?",
-      "When can I walk again after the operation?",
-      "How can I walk further?",
-      "Is it safe to drive after four weeks?",
-      "When can I walk without a stick?",
-      "How do I use the crutches?",
-      "Do I need crutches?",
-      "How long will my leg be swollen?",
-      "Is it normal that the knee is swollen?",
-      "Should I put ice on it?",
-      "When can I have a bath?",
-      "May I shower with the plaster on?",
-      "How do I wash myself in the first days?",
-      "When do the stitches come out?",
-      "May the wound get wet?",
-      "How do I get up the stairs with crutches?",
-      "Can I sleep upstairs in the first week?",
-      "How many days will I be in hospital?",
-      "When can I go home?",
-      "What do I need at home?",
-      "When can I hoover again?",
-      "When can I lift something heavy?",
-      "When can I carry shopping again?",
-      "How long will I be off work?",
-      "How long does it take to recover?",
-      "What helps against constipation?",
-      "How long do I take painkillers?",
-      "How long do I wear the stockings?",
-      "What kind of chair do I need?",
-      "How do I get into the car?",
-      "How soon can I fly?",
-      "When do I start the exercises?",
-      "Do exercises before the operation help?",
-      "How do I prepare for the operation?",
-      "Is physiotherapy worth it?",
-      "Can I choose my hospital?",
-      "Six months later it still hurts. What can be done?",
-      "When can I squat?",
-      "What if I don't have the operation?",
-      "What happens if I don't have it?",
-      "What if I don't have the strength for the stairs?",
-      "Is there an alternative to surgery?",
-      "When can I put weight on my leg?",
-      "When can I stop the painkillers?",
-      "How long do I take the blood thinners?",
-      "Can I take paracetamol for the pain?",
-      "How much weight can I lift?",
-      "Do weights help?",
-      "What should I bring to the hospital?",
-      "When can we have sex again?",
-      "Will I be able to dance again?"
-    ],
-    "noCard": [
-      "Can I have a dog at home in the first weeks?",
-      "When may I cross my legs?"
-    ],
+    "cards": {
+      "H03": [
+        "What do I need at home?",
+        "What kind of chair do I need?",
+        "How do I prepare for the operation?"
+      ],
+      "H04": [
+        "I live alone. What do I need at home?",
+        "Can I manage alone after the operation?",
+        "Who can help me at home?"
+      ],
+      "H05": [
+        "How do I look after my husband when he comes home?",
+        "Can my daughter help me?",
+        "How can I help my husband at home?"
+      ],
+      "H06": [
+        "How many days will I be in hospital?",
+        "When can I go home?"
+      ],
+      "H07": [
+        "How do I get into the car?"
+      ],
+      "H08": [
+        "How do I go up the stairs?",
+        "When can I climb stairs again?",
+        "How do I get up the stairs with crutches?",
+        "Can I sleep upstairs in the first week?",
+        "What if I don't have the strength for the stairs?"
+      ],
+      "H09": [
+        "What helps with pain at night?",
+        "It hurts so much at night that I can't sleep. What can I do?",
+        "What can I do to have less pain?",
+        "How long do I take painkillers?",
+        "When can I stop the painkillers?",
+        "Can I take paracetamol for the pain?"
+      ],
+      "H10": [
+        "How do I look after the wound?",
+        "How long does the wound take to heal?",
+        "When do the stitches come out?",
+        "May the wound get wet?"
+      ],
+      "H11": [
+        "How long do I wear the stockings?",
+        "How long do I take the blood thinners?"
+      ],
+      "H12": [
+        "When can I shower?",
+        "When can I have a bath?",
+        "May I shower with the plaster on?",
+        "How do I wash myself in the first days?"
+      ],
+      "H13": [
+        "Can I sleep on my side yet?"
+      ],
+      "H14": [
+        "What can I do about the swelling?",
+        "How long does the swelling last?",
+        "Does ice help?",
+        "How long will my leg be swollen?",
+        "Is it normal that the knee is swollen?",
+        "Should I put ice on it?"
+      ],
+      "H15": [
+        "What helps against constipation?"
+      ],
+      "H17": [
+        "How long will I need a stick?",
+        "Which exercises should I do?",
+        "How can I walk further?",
+        "When can I walk without a stick?",
+        "When do I start the exercises?"
+      ],
+      "H18": [
+        "When can I hoover again?",
+        "When can I lift something heavy?",
+        "When can I carry shopping again?",
+        "How much weight can I lift?"
+      ],
+      "H19": [
+        "When can I drive again?",
+        "How long until I can drive?",
+        "Is it safe to drive after four weeks?"
+      ],
+      "H20": [
+        "When can I go back to work?",
+        "How long will I be off work?"
+      ],
+      "H21": [
+        "When may I kneel?",
+        "Is it safe to kneel on a new knee?"
+      ],
+      "H22": [
+        "How long does it take to recover?",
+        "When will I see the surgeon again?"
+      ],
+      "H23": [
+        "When can I walk again after the operation?",
+        "How do I use the crutches?",
+        "Do I need crutches?",
+        "When can I put weight on my leg?"
+      ],
+      "H24": [
+        "When can I fly?",
+        "How soon can I fly?",
+        "Can I go on holiday after the operation?",
+        "Can I travel after the operation?"
+      ],
+      "H25": [
+        "When can we have sex again?"
+      ],
+      "H26": [
+        "Will I be able to dance again?",
+        "When can I go swimming?",
+        "When can I ride my bike again?"
+      ],
+      "H27": [
+        "My knee clicks when I walk. Is that normal?",
+        "The skin next to the scar is numb. Will the feeling come back?"
+      ],
+      "H28": [
+        "How long does the operation take?",
+        "Will I be asleep or awake?",
+        "How long will I be in surgery?"
+      ],
+      "H29": [
+        "What should I bring to the hospital?",
+        "When do I have to stop eating before the operation?",
+        "Can I drink water on the morning of the operation?",
+        "What should I take to hospital?",
+        "When is my last meal?"
+      ],
+      "E03": [
+        "My doctor told me never to kneel. Is that right?"
+      ],
+      "E04": [
+        "Do exercises help?",
+        "Is physiotherapy worth it?"
+      ],
+      "E05": [
+        "Six months later it still hurts. What can be done?"
+      ],
+      "E06": [
+        "What helps people walk further?"
+      ],
+      "E08": [
+        "Do weights help?"
+      ],
+      "E16": [
+        "What helps me sleep better?",
+        "What can I do to sleep better after the operation?",
+        "How can I sleep better?"
+      ],
+      "E20": [
+        "What can I do before the operation?",
+        "Do exercises before the operation help?"
+      ],
+      "E21": [
+        "Why are some people disappointed with their new knee?"
+      ],
+      "E22": [
+        "Can I choose my hospital?"
+      ],
+      "E23": [
+        "What if I don't have the operation?",
+        "What happens if I don't have it?",
+        "Is there an alternative to surgery?",
+        "Can I live without a new knee?"
+      ],
+      "E24": [
+        "I'm still struggling after four months. Can I get more physiotherapy?"
+      ],
+      "E25": [
+        "How long does a new knee last?"
+      ],
+      "none": [
+        "Can I bring my dog to the hospital?",
+        "When can I squat?",
+        "Can I have a dog at home in the first weeks?",
+        "When may I cross my legs?",
+        "How much sick pay will I get?",
+        "Can both knees be done at the same time?",
+        "Is an operation with a robot better?",
+        "What are the chances of playing tennis again after a wrist replacement?"
+      ]
+    },
+    "hip": {
+      "first": "I want to put my own socks on again. It's my hip.",
+      "cards": {
+        "H12": [
+          "How do I put my socks on in the first weeks?"
+        ],
+        "H13": [
+          "Can I sleep on my side?"
+        ],
+        "H16": [
+          "When may I cross my legs?",
+          "How far can I bend?",
+          "Can I sit on a low chair?"
+        ],
+        "H19": [
+          "When can I drive again?"
+        ],
+        "H25": [
+          "When can we have sex again?"
+        ],
+        "H26": [
+          "Can I run again after a hip replacement?"
+        ],
+        "H29": [
+          "What clothes do I need?"
+        ],
+        "E11": [
+          "Do exercise classes help?"
+        ],
+        "E12": [
+          "Do the bending rules really matter?"
+        ],
+        "E13": [
+          "Is it better to go in from the back or from the side?"
+        ],
+        "E14": [
+          "A year later my groin still hurts. What can be done?"
+        ],
+        "E23": [
+          "What happens if I don't have a new hip?"
+        ],
+        "E26": [
+          "How long does a new hip last?"
+        ],
+        "none": [
+          "How high can I climb a ladder?"
+        ]
+      }
+    },
     "surgeon": [
+      "My knee is swollen. Should I have the operation?",
       "Should I have the operation?",
       "Am I too old for the operation?",
       "Can I stop my blood pressure tablets?",
@@ -102,9 +257,12 @@
       "Should I stop warfarin before the operation?",
       "Am I too heavy for the operation?",
       "Will I have a heart attack?",
-      "When may I drink alcohol again?"
+      "When may I drink alcohol again?",
+      "Is the operation worth it?",
+      "Can I drink alcohol again?"
     ],
     "page": [
+      "What are the chances that I have to have it done again?",
       "What can you do for me?",
       "What can I do here?",
       "What is this?",
@@ -112,8 +270,7 @@
       "Will I be able to kneel again?"
     ],
     "wish": [
-      "Can I go on holiday after the operation?",
-      "Can I travel after the operation?",
+      "I can't get up the stairs any more. Should I have it done?",
       "I'd like to go walking in the hills again.",
       "I'd like to be able to squat again.",
       "I want to dance in the square with my friends again.",
@@ -143,119 +300,254 @@
   },
   "es": {
     "first": "Quiero volver a arrodillarme en mi jardín. Es la rodilla.",
-    "desk": [
-      "¿Qué me ayuda a dormir mejor?",
-      "¿Qué puedo hacer para dormir mejor después de la operación?",
-      "¿Qué ayuda contra el dolor por la noche?",
-      "¿Cuándo puedo volver a conducir?",
-      "¿Cuánto tardaré en poder conducir?",
-      "¿Cómo subo las escaleras?",
-      "¿Cuándo podré subir escaleras?",
-      "¿Cómo me cuido la herida?",
-      "¿Cuánto tarda en curarse la herida?",
-      "¿Cuándo puedo arrodillarme?",
-      "¿Es seguro arrodillarse con una rodilla nueva?",
-      "¿Qué puedo hacer con la hinchazón?",
-      "¿Cuánto dura la hinchazón?",
-      "¿Cuánto tiempo necesitaré bastón?",
-      "¿Puedo bañarme?",
-      "¿Cuándo me puedo duchar?",
-      "¿Cuándo puedo viajar en avión?",
-      "¿Sirven de algo los ejercicios?",
-      "¿Qué ejercicios tengo que hacer?",
-      "¿Cuándo puedo volver al trabajo?",
-      "Vivo sola. ¿Qué necesito en casa?",
-      "¿Qué ayuda a caminar más lejos?",
-      "¿Qué puedo hacer antes de la operación?",
-      "¿Ayuda el hielo?",
-      "¿Ya puedo dormir de lado?",
-      "¿Cómo puedo dormir mejor?",
-      "Me duele tanto por la noche que no duermo. ¿Qué puedo hacer?",
-      "¿Qué puedo hacer para tener menos dolor?",
-      "¿Cuándo podré volver a caminar?",
-      "¿Cómo puedo caminar más?",
-      "¿Es seguro conducir después de cuatro semanas?",
-      "¿Cuándo podré dejar el bastón?",
-      "¿Cómo se usan las muletas?",
-      "¿Necesito muletas?",
-      "¿Cuánto tiempo tendré la pierna hinchada?",
-      "¿Es normal que la rodilla esté hinchada?",
-      "¿Me pongo hielo?",
-      "¿Cuándo puedo darme un baño?",
-      "¿Me puedo duchar con el vendaje?",
-      "¿Cómo me lavo los primeros días?",
-      "¿Cuándo me quitan los puntos?",
-      "¿Se puede mojar la herida?",
-      "¿Cómo subo las escaleras con muletas?",
-      "¿Puedo dormir arriba la primera semana?",
-      "¿Cuántos días estaré en el hospital?",
-      "¿Cuándo podré irme a casa?",
-      "¿Qué necesito en casa?",
-      "¿Me las arreglaré sola después de la operación?",
-      "¿Quién me ayuda en casa?",
-      "¿Cuándo puedo pasar la aspiradora?",
-      "¿Cuándo puedo levantar peso?",
-      "¿Cuándo puedo cargar con la compra?",
-      "¿Cuánto tiempo estaré de baja?",
-      "¿Cuánto dura la recuperación?",
-      "¿Qué ayuda contra el estreñimiento?",
-      "¿Cuánto tiempo tomaré analgésicos?",
-      "¿Cuánto tiempo llevo las medias?",
-      "¿Qué silla necesito?",
-      "¿Cómo entro en el coche?",
-      "¿Cuándo puedo volar?",
-      "¿Puedo aprender a arrodillarme otra vez?",
-      "¿Arrodillarse daña la rodilla nueva?",
-      "¿Cuándo empiezo los ejercicios?",
-      "¿Ayudan los ejercicios antes de la operación?",
-      "¿Cómo me preparo para la operación?",
-      "¿Vale la pena la fisioterapia?",
-      "¿Puedo elegir el hospital?",
-      "A los seis meses todavía me duele. ¿Qué se puede hacer?",
-      "¿Cuándo puedo ponerme en cuclillas?",
-      "¿A los cuántos días me levanto de la cama?",
-      "En casa tengo escaleras, ¿cómo lo hago?",
-      "¿La herida se puede mojar en la ducha?",
-      "Operan a mi marido, ¿cómo lo cuido después?",
-      "Se me hincha la pierna por la tarde, ¿pasa algo?",
-      "¿Necesitaré que alguien se quede conmigo?",
-      "¿Cuándo podré ir en coche al supermercado?",
-      "¿Cuándo dejo las muletas?",
-      "¿Cuánto hay que esperar para subir a un avión?",
-      "¿Hay que poner barras en el baño?",
-      "Voy muy estreñida desde la operación, ¿qué tomo?",
-      "¿Qué ejercicio es el mejor para la rodilla?",
-      "¿Hay estudios sobre aprender a arrodillarse?",
-      "Me gustaría saber cuándo puedo volver a trabajar.",
-      "¿Se pasa mucho dolor la primera noche?",
-      "¿Es bueno hacer ejercicio antes de operarse?",
-      "¿Cada cuánto se cambia el vendaje?",
-      "¿Cuánto se tarda en andar normal?",
-      "¿Cuántas veces al día me pongo hielo?",
-      "¿Puedo sentarme en una silla baja?",
-      "¿Me puedo operar en otra ciudad?",
-      "Tengo la pierna sin fuerza, ¿qué hago para fortalecerla?",
-      "¿Cuándo podré coger en brazos a mi nieta?",
-      "¿Tengo que tapar la herida para ducharme?",
-      "¿Me quito las medias por la noche?",
-      "¿En qué postura duermo?",
-      "¿Qué pasa si no me opero?",
-      "¿Se puede evitar la operación?",
-      "¿Y si no me la pongo?",
-      "¿Cuándo puedo cargar peso en la pierna?",
-      "¿Cuándo dejo los analgésicos?",
-      "¿Cuánto tiempo tomaré paracetamol?",
-      "¿Cuándo puedo conducir?",
-      "¿Cuándo podemos volver a tener relaciones?",
-      "¿Podré volver a bailar?",
-      "¿Podré montar en bicicleta?"
-    ],
-    "noCard": [
-      "¿Cómo me meto en la cama?",
-      "¿Qué me llevo al hospital?",
-      "¿Cuándo puedo cruzar las piernas?"
-    ],
+    "cards": {
+      "H03": [
+        "¿Qué necesito en casa?",
+        "¿Qué silla necesito?",
+        "¿Cómo me preparo para la operación?",
+        "¿Hay que poner barras en el baño?"
+      ],
+      "H04": [
+        "Vivo sola. ¿Qué necesito en casa?",
+        "¿Me las arreglaré sola después de la operación?",
+        "¿Quién me ayuda en casa?",
+        "¿Necesitaré que alguien se quede conmigo?"
+      ],
+      "H05": [
+        "Operan a mi marido, ¿cómo lo cuido después?",
+        "¿Puede ayudarme mi hija?",
+        "¿Cómo puedo ayudar a mi marido en casa?"
+      ],
+      "H06": [
+        "¿Cuántos días estaré en el hospital?",
+        "¿Cuándo podré irme a casa?"
+      ],
+      "H07": [
+        "¿Cómo entro en el coche?"
+      ],
+      "H08": [
+        "¿Cómo subo las escaleras?",
+        "¿Cuándo podré subir escaleras?",
+        "¿Cómo subo las escaleras con muletas?",
+        "¿Puedo dormir arriba la primera semana?",
+        "En casa tengo escaleras, ¿cómo lo hago?"
+      ],
+      "H09": [
+        "¿Qué ayuda contra el dolor por la noche?",
+        "Me duele tanto por la noche que no duermo. ¿Qué puedo hacer?",
+        "¿Qué puedo hacer para tener menos dolor?",
+        "¿Cuánto tiempo tomaré analgésicos?",
+        "¿Se pasa mucho dolor la primera noche?",
+        "¿Cuándo dejo los analgésicos?",
+        "¿Cuánto tiempo tomaré paracetamol?"
+      ],
+      "H10": [
+        "¿Cómo me cuido la herida?",
+        "¿Cuánto tarda en curarse la herida?",
+        "¿Cuándo me quitan los puntos?",
+        "¿Se puede mojar la herida?",
+        "¿La herida se puede mojar en la ducha?",
+        "¿Cada cuánto se cambia el vendaje?",
+        "¿Tengo que tapar la herida para ducharme?"
+      ],
+      "H11": [
+        "¿Cuánto tiempo llevo las medias?",
+        "¿Me quito las medias por la noche?",
+        "¿Cómo evito un trombo?"
+      ],
+      "H12": [
+        "¿Puedo bañarme?",
+        "¿Cuándo me puedo duchar?",
+        "¿Cuándo puedo darme un baño?",
+        "¿Me puedo duchar con el vendaje?",
+        "¿Cómo me lavo los primeros días?"
+      ],
+      "H13": [
+        "¿Ya puedo dormir de lado?",
+        "¿En qué postura duermo?"
+      ],
+      "H14": [
+        "¿Qué puedo hacer con la hinchazón?",
+        "¿Cuánto dura la hinchazón?",
+        "¿Ayuda el hielo?",
+        "¿Cuánto tiempo tendré la pierna hinchada?",
+        "¿Es normal que la rodilla esté hinchada?",
+        "¿Me pongo hielo?",
+        "Se me hincha la pierna por la tarde, ¿pasa algo?",
+        "¿Cuántas veces al día me pongo hielo?"
+      ],
+      "H15": [
+        "¿Qué ayuda contra el estreñimiento?",
+        "Voy muy estreñida desde la operación, ¿qué tomo?"
+      ],
+      "H17": [
+        "¿Cuánto tiempo necesitaré bastón?",
+        "¿Qué ejercicios tengo que hacer?",
+        "¿Cómo puedo caminar más?",
+        "¿Cuándo podré dejar el bastón?",
+        "¿Cuándo empiezo los ejercicios?",
+        "¿Cuándo dejo las muletas?",
+        "¿Cuánto se tarda en andar normal?"
+      ],
+      "H18": [
+        "¿Cuándo puedo pasar la aspiradora?",
+        "¿Cuándo puedo levantar peso?",
+        "¿Cuándo puedo cargar con la compra?",
+        "¿Cuándo podré coger en brazos a mi nieta?"
+      ],
+      "H19": [
+        "¿Cuándo puedo volver a conducir?",
+        "¿Cuánto tardaré en poder conducir?",
+        "¿Es seguro conducir después de cuatro semanas?",
+        "¿Cuándo podré ir en coche al supermercado?",
+        "¿Cuándo puedo conducir?"
+      ],
+      "H20": [
+        "¿Cuándo puedo volver al trabajo?",
+        "¿Cuánto tiempo estaré de baja?",
+        "Me gustaría saber cuándo puedo volver a trabajar."
+      ],
+      "H21": [
+        "¿Cuándo puedo arrodillarme?",
+        "¿Es seguro arrodillarse con una rodilla nueva?",
+        "¿Arrodillarse daña la rodilla nueva?"
+      ],
+      "H22": [
+        "¿Cuánto dura la recuperación?",
+        "¿Cuándo vuelvo a ver al cirujano?"
+      ],
+      "H23": [
+        "¿Cuándo podré volver a caminar?",
+        "¿Cómo se usan las muletas?",
+        "¿Necesito muletas?",
+        "¿A los cuántos días me levanto de la cama?",
+        "¿Cuándo puedo cargar peso en la pierna?",
+        "¿Cómo me meto en la cama?"
+      ],
+      "H24": [
+        "¿Cuándo puedo viajar en avión?",
+        "¿Cuándo puedo volar?",
+        "¿Cuánto hay que esperar para subir a un avión?",
+        "¿Podré viajar después de la operación?"
+      ],
+      "H25": [
+        "¿Cuándo podemos volver a tener relaciones?"
+      ],
+      "H26": [
+        "¿Podré volver a bailar?",
+        "¿Podré montar en bicicleta?",
+        "¿Cuándo puedo volver a nadar?"
+      ],
+      "H27": [
+        "La rodilla me hace ruidos al andar. ¿Es normal?",
+        "Tengo la piel dormida al lado de la cicatriz. ¿Es normal?"
+      ],
+      "H28": [
+        "¿Cuánto dura la operación?",
+        "¿Estaré despierta o dormida?",
+        "¿Cuánto tiempo estaré en el quirófano?"
+      ],
+      "H29": [
+        "¿Qué me llevo al hospital?",
+        "¿Desde cuándo no puedo comer antes de la operación?",
+        "¿Puedo beber agua la mañana de la operación?",
+        "¿Qué tengo que llevar al hospital?",
+        "¿Cuándo es mi última comida antes de la operación?"
+      ],
+      "E01": [
+        "¿Puedo aprender a arrodillarme otra vez?",
+        "¿Hay estudios sobre aprender a arrodillarse?"
+      ],
+      "E04": [
+        "¿Sirven de algo los ejercicios?",
+        "¿Vale la pena la fisioterapia?",
+        "¿Qué ejercicio es el mejor para la rodilla?"
+      ],
+      "E05": [
+        "A los seis meses todavía me duele. ¿Qué se puede hacer?"
+      ],
+      "E06": [
+        "¿Qué ayuda a caminar más lejos?"
+      ],
+      "E08": [
+        "Tengo la pierna sin fuerza, ¿qué hago para fortalecerla?"
+      ],
+      "E16": [
+        "¿Qué me ayuda a dormir mejor?",
+        "¿Qué puedo hacer para dormir mejor después de la operación?",
+        "¿Cómo puedo dormir mejor?"
+      ],
+      "E20": [
+        "¿Qué puedo hacer antes de la operación?",
+        "¿Ayudan los ejercicios antes de la operación?",
+        "¿Es bueno hacer ejercicio antes de operarse?"
+      ],
+      "E21": [
+        "¿Por qué hay gente descontenta con su rodilla nueva?"
+      ],
+      "E22": [
+        "¿Puedo elegir el hospital?",
+        "¿Me puedo operar en otra ciudad?"
+      ],
+      "E23": [
+        "¿Qué pasa si no me opero?",
+        "¿Se puede evitar la operación?",
+        "¿Y si no me la pongo?",
+        "¿Se puede vivir sin una rodilla nueva?"
+      ],
+      "E24": [
+        "Sigo mal después de cuatro meses. ¿Puedo pedir más fisioterapia?"
+      ],
+      "E25": [
+        "¿Cuánto dura una rodilla nueva?",
+        "¿Tendrán que operarme otra vez dentro de unos años?"
+      ],
+      "none": [
+        "¿Puedo llevar a mi perro al hospital?",
+        "¿Cuándo puedo ponerme en cuclillas?",
+        "¿Puedo sentarme en una silla baja?",
+        "¿Cuándo puedo cruzar las piernas?",
+        "¿Me pueden operar las dos rodillas a la vez?",
+        "¿Es mejor la operación con robot?"
+      ]
+    },
+    "hip": {
+      "first": "Quiero ponerme los calcetines sola otra vez. Es la cadera.",
+      "cards": {
+        "H12": [
+          "¿Cómo me pongo los calcetines las primeras semanas?",
+          "¿Qué ropa necesito?"
+        ],
+        "H13": [
+          "¿Puedo dormir de lado?"
+        ],
+        "H16": [
+          "¿Cuándo puedo cruzar las piernas?",
+          "¿Puedo sentarme en una silla baja?",
+          "¿Qué movimientos tengo que evitar?"
+        ],
+        "H19": [
+          "¿Cuándo puedo conducir?"
+        ],
+        "H25": [
+          "¿Cuándo podemos volver a tener relaciones?"
+        ],
+        "E12": [
+          "¿Sirven de algo las normas de no doblarse?"
+        ],
+        "E14": [
+          "Un año después me sigue doliendo la ingle. ¿Qué se puede hacer?"
+        ],
+        "E23": [
+          "¿Qué pasa si no me pongo una cadera nueva?"
+        ],
+        "E26": [
+          "¿Cuánto dura una prótesis de cadera?"
+        ]
+      }
+    },
     "surgeon": [
+      "Tengo la rodilla hinchada. ¿Debería operarme?",
       "¿Debo operarme?",
       "¿Soy demasiado mayor para operarme?",
       "¿Puedo dejar las pastillas de la tensión?",
@@ -282,9 +574,13 @@
       "Tengo mucho peso, ¿me pueden operar?",
       "Tengo sobrepeso, ¿me pueden operar?",
       "¿Hay algo que no deba comer?",
-      "¿Cuándo puedo volver a beber alcohol?"
+      "¿Cuándo puedo volver a beber alcohol?",
+      "¿Merece la pena la operación?",
+      "¿Puedo volver a beber alcohol?"
     ],
     "page": [
+      "¿Volveré a trabajar en el campo?",
+      "¿Podré volver a arrodillarme?",
       "¿Qué puede hacer por mí?",
       "¿Qué puedo hacer aquí?",
       "¿Qué es esto?",
@@ -297,8 +593,6 @@
       "¿Esto cuesta dinero?"
     ],
     "wish": [
-      "¿Podré volver a arrodillarme?",
-      "¿Podré viajar después de la operación?",
       "Quiero volver a hacer senderismo.",
       "Quiero poder ponerme en cuclillas.",
       "Quiero volver a bailar con mis amigas.",
@@ -320,8 +614,7 @@
       "Quiero ducharme sin ayuda.",
       "Me gustaría jugar a la petanca otra vez.",
       "Quiero viajar en tren para ver a mi hija.",
-      "Ya no puedo fregar el suelo de rodillas.",
-      "¿Volveré a trabajar en el campo?"
+      "Ya no puedo fregar el suelo de rodillas."
     ],
     "remark": [
       "No puedo dormir por la noche.",
@@ -357,119 +650,252 @@
   },
   "zh": {
     "first": "我想再跪在花园里种花。是膝盖。",
-    "desk": [
-      "什么能帮我睡得好？",
-      "手术以后有什么能帮我睡得好一些？",
-      "晚上痛，有什么办法？",
-      "我什么时候可以开车？",
-      "手术后多久能开车？",
-      "怎么上下楼梯？",
-      "手术后多久能爬楼梯？",
-      "伤口怎么护理？",
-      "伤口多久能好？",
-      "什么时候可以跪下？",
-      "换了膝关节以后跪下安全吗？",
-      "腿肿了怎么办？",
-      "手术后会肿多久？",
-      "拐杖要用多久？",
-      "可以泡澡吗？",
-      "什么时候可以洗澡？",
-      "多久以后可以坐飞机？",
-      "锻炼有用吗？",
-      "我应该做哪些锻炼？",
-      "什么时候能回去上班？",
-      "我一个人住，家里要准备什么？",
-      "有什么办法能让我走得远一些？",
-      "手术前我可以做些什么？",
-      "冰敷有用吗？",
-      "能侧着睡吗？",
-      "怎么能睡得好一点？",
-      "晚上疼得睡不着，怎么办？",
-      "怎样减轻疼痛？",
-      "开刀以后多久能下地走路？",
-      "怎么才能走得远一点？",
-      "四个星期以后开车安全吗？",
-      "什么时候可以不用拐杖？",
-      "拐杖怎么用？",
-      "需要用拐杖吗？",
-      "腿要肿多久才会消？",
-      "膝盖肿是正常的吗？",
-      "要不要冰敷？",
-      "多久可以泡澡？",
-      "可以带着纱布洗澡吗？",
-      "头几天怎么洗澡？",
-      "什么时候拆线？",
-      "伤口可以碰水吗？",
-      "拄拐杖怎么上楼？",
-      "第一周能不能上楼睡觉？",
-      "要住院几天？",
-      "手术后几天能回家？",
-      "家里需要准备什么东西？",
-      "住院要带什么？",
-      "手术后一个人在家行吗？",
-      "回家以后谁来照顾我？",
-      "多久可以做家务？",
-      "什么时候能提重物？",
-      "什么时候可以自己去买菜？",
-      "要请多久病假？",
-      "多久才能完全恢复？",
-      "便秘怎么办？",
-      "止痛药要吃多久？",
-      "弹力袜要穿多久？",
-      "应该坐什么样的椅子？",
-      "怎么上下汽车？",
-      "术后多久能坐飞机？",
-      "跪可以练习吗？",
-      "跪下会不会伤到新膝盖？",
-      "什么时候开始锻炼？",
-      "手术前锻炼有帮助吗？",
-      "手术前我能做什么？",
-      "手术前要做哪些准备？",
-      "做理疗有必要吗？",
-      "可以自己选医院吗？",
-      "半年了还是疼，有什么办法？",
-      "多久以后能蹲下？",
-      "做完手术几天可以下床？",
-      "回家后楼梯怎么办？",
-      "刀口什么时候能沾水？",
-      "我老伴做完手术，我该怎么照顾他？",
-      "晚上腿胀得难受，垫个枕头行吗？",
-      "出院后要不要请人帮忙？",
-      "手术后多久能自己开车去超市？",
-      "膝盖肿得像馒头，要紧吗？",
-      "走路什么时候可以不拄拐？",
-      "卫生间要不要装扶手？",
-      "手术后便秘，吃什么好？",
-      "什么锻炼对膝盖最好？",
-      "有没有研究说练跪有用？",
-      "我想知道多久能回去上班。",
-      "开刀前要不要先练练腿？",
-      "怎么上床下床？",
-      "换药要去哪里？",
-      "多长时间能恢复正常走路？",
-      "手术后第一晚会很疼吗？",
-      "冰袋一天敷几次？",
-      "手术后可以坐矮凳子吗？",
-      "我可以去别的城市的医院做吗？",
-      "做完以后腿没力气，怎么练？",
-      "多久能抱小孩？",
-      "洗澡的时候伤口要包起来吗？",
-      "弹力袜晚上可以脱吗？",
-      "不做手术会怎么样？",
-      "如果我不做会怎样？",
-      "可以不开刀吗？",
-      "不换膝盖行不行？",
-      "什么时候可以开车？",
-      "多久以后可以有性生活？",
-      "我以后还能跳舞吗？",
-      "以后还可以骑车吗？"
-    ],
-    "noCard": [
-      "术后多久能坐高铁？",
-      "腿什么时候可以用力？",
-      "什么时候可以跷二郎腿？"
-    ],
+    "cards": {
+      "H03": [
+        "家里需要准备什么东西？",
+        "应该坐什么样的椅子？",
+        "手术前要做哪些准备？",
+        "卫生间要不要装扶手？"
+      ],
+      "H04": [
+        "我一个人住，家里要准备什么？",
+        "手术后一个人在家行吗？",
+        "回家以后谁来照顾我？",
+        "出院后要不要请人帮忙？"
+      ],
+      "H05": [
+        "我老伴做完手术，我该怎么照顾他？",
+        "我女儿能帮我吗？",
+        "我在家怎么照顾我老伴？"
+      ],
+      "H06": [
+        "要住院几天？",
+        "手术后几天能回家？"
+      ],
+      "H07": [
+        "怎么上下汽车？"
+      ],
+      "H08": [
+        "怎么上下楼梯？",
+        "手术后多久能爬楼梯？",
+        "拄拐杖怎么上楼？",
+        "第一周能不能上楼睡觉？",
+        "回家后楼梯怎么办？"
+      ],
+      "H09": [
+        "晚上痛，有什么办法？",
+        "晚上疼得睡不着，怎么办？",
+        "怎样减轻疼痛？",
+        "止痛药要吃多久？",
+        "手术后第一晚会很疼吗？"
+      ],
+      "H10": [
+        "伤口怎么护理？",
+        "伤口多久能好？",
+        "什么时候拆线？",
+        "伤口可以碰水吗？",
+        "刀口什么时候能沾水？",
+        "换药要去哪里？",
+        "洗澡的时候伤口要包起来吗？"
+      ],
+      "H11": [
+        "弹力袜要穿多久？",
+        "弹力袜晚上可以脱吗？",
+        "怎么预防血栓？"
+      ],
+      "H12": [
+        "可以泡澡吗？",
+        "什么时候可以洗澡？",
+        "多久可以泡澡？",
+        "可以带着纱布洗澡吗？",
+        "头几天怎么洗澡？"
+      ],
+      "H13": [
+        "能侧着睡吗？"
+      ],
+      "H14": [
+        "腿肿了怎么办？",
+        "手术后会肿多久？",
+        "冰敷有用吗？",
+        "腿要肿多久才会消？",
+        "膝盖肿是正常的吗？",
+        "要不要冰敷？",
+        "晚上腿胀得难受，垫个枕头行吗？",
+        "膝盖肿得像馒头，要紧吗？",
+        "冰袋一天敷几次？"
+      ],
+      "H15": [
+        "便秘怎么办？",
+        "手术后便秘，吃什么好？"
+      ],
+      "H17": [
+        "拐杖要用多久？",
+        "我应该做哪些锻炼？",
+        "怎么才能走得远一点？",
+        "什么时候可以不用拐杖？",
+        "什么时候开始锻炼？",
+        "走路什么时候可以不拄拐？",
+        "多长时间能恢复正常走路？"
+      ],
+      "H18": [
+        "多久可以做家务？",
+        "什么时候能提重物？",
+        "什么时候可以自己去买菜？",
+        "多久能抱小孩？"
+      ],
+      "H19": [
+        "我什么时候可以开车？",
+        "手术后多久能开车？",
+        "四个星期以后开车安全吗？",
+        "手术后多久能自己开车去超市？",
+        "什么时候可以开车？"
+      ],
+      "H20": [
+        "什么时候能回去上班？",
+        "要请多久病假？",
+        "我想知道多久能回去上班。"
+      ],
+      "H21": [
+        "什么时候可以跪下？",
+        "换了膝关节以后跪下安全吗？",
+        "跪下会不会伤到新膝盖？"
+      ],
+      "H22": [
+        "多久才能完全恢复？",
+        "手术后什么时候复查？"
+      ],
+      "H23": [
+        "开刀以后多久能下地走路？",
+        "拐杖怎么用？",
+        "需要用拐杖吗？",
+        "做完手术几天可以下床？",
+        "怎么上床下床？",
+        "腿什么时候可以用力？"
+      ],
+      "H24": [
+        "多久以后可以坐飞机？",
+        "术后多久能坐飞机？",
+        "术后多久能坐高铁？",
+        "手术后能去旅游吗？"
+      ],
+      "H25": [
+        "多久以后可以有性生活？"
+      ],
+      "H26": [
+        "我以后还能跳舞吗？",
+        "以后还可以骑车吗？",
+        "多久以后可以游泳？"
+      ],
+      "H27": [
+        "走路的时候膝盖会响，正常吗？",
+        "刀口旁边的皮肤发麻，正常吗？"
+      ],
+      "H28": [
+        "手术要做多长时间？",
+        "手术的时候我是睡着的还是醒着的？",
+        "手术要做多久？"
+      ],
+      "H29": [
+        "住院要带什么？",
+        "手术前多久不能吃东西？",
+        "手术那天早上可以喝水吗？",
+        "手术前最后一顿饭什么时候吃？"
+      ],
+      "E01": [
+        "跪可以练习吗？",
+        "有没有研究说练跪有用？"
+      ],
+      "E04": [
+        "锻炼有用吗？",
+        "做理疗有必要吗？",
+        "什么锻炼对膝盖最好？"
+      ],
+      "E05": [
+        "半年了还是疼，有什么办法？"
+      ],
+      "E06": [
+        "有什么办法能让我走得远一些？"
+      ],
+      "E08": [
+        "做完以后腿没力气，怎么练？"
+      ],
+      "E16": [
+        "什么能帮我睡得好？",
+        "手术以后有什么能帮我睡得好一些？",
+        "怎么能睡得好一点？"
+      ],
+      "E20": [
+        "手术前我可以做些什么？",
+        "手术前锻炼有帮助吗？",
+        "手术前我能做什么？",
+        "开刀前要不要先练练腿？"
+      ],
+      "E21": [
+        "为什么有些人换了膝盖以后不满意？"
+      ],
+      "E22": [
+        "可以自己选医院吗？",
+        "我可以去别的城市的医院做吗？"
+      ],
+      "E23": [
+        "不做手术会怎么样？",
+        "如果我不做会怎样？",
+        "可以不开刀吗？",
+        "不换膝盖行不行？",
+        "不换膝盖能行吗？"
+      ],
+      "E24": [
+        "四个月了还是走不好，可以再做理疗吗？"
+      ],
+      "E25": [
+        "新的膝关节能用多少年？",
+        "过几年要不要再换一次？"
+      ],
+      "none": [
+        "我能带狗去医院吗？",
+        "多久以后能蹲下？",
+        "手术后可以坐矮凳子吗？",
+        "什么时候可以跷二郎腿？",
+        "两个膝盖可以一起做吗？",
+        "机器人手术更好吗？"
+      ]
+    },
+    "hip": {
+      "first": "我想自己穿袜子。是髋关节。",
+      "cards": {
+        "H12": [
+          "头几个星期怎么穿袜子？"
+        ],
+        "H13": [
+          "能侧着睡吗？"
+        ],
+        "H16": [
+          "什么时候可以跷二郎腿？",
+          "可以坐矮凳子吗？",
+          "哪些动作不能做？"
+        ],
+        "H19": [
+          "什么时候可以开车？"
+        ],
+        "H25": [
+          "多久可以同房？"
+        ],
+        "E12": [
+          "不能弯腰的规定真的有用吗？"
+        ],
+        "E14": [
+          "一年了大腿根还是疼，怎么办？"
+        ],
+        "E23": [
+          "不换髋关节会怎样？"
+        ],
+        "E26": [
+          "人工髋关节能用多少年？"
+        ]
+      }
+    },
     "surgeon": [
+      "我膝盖肿了。我该不该做手术？",
       "我该不该做手术？",
       "我年纪这么大，还能做手术吗？",
       "我可以停降压药吗？",
@@ -493,7 +919,9 @@
       "现在做好还是明年做好？",
       "我太胖了，可以做吗？",
       "要忌口吗？",
-      "手术后多久可以喝酒？"
+      "手术后多久可以喝酒？",
+      "手术值得做吗？",
+      "什么时候能喝酒？"
     ],
     "page": [
       "我这个年纪做手术危险吗？",
@@ -506,10 +934,10 @@
       "谁能看到我说的话？",
       "这个网页是谁做的？",
       "这个网站是干什么的？",
-      "你们收费吗？"
+      "你们收费吗？",
+      "换了之后我还能干农活吗？"
     ],
     "wish": [
-      "手术后能去旅游吗？",
       "以后还能跪吗？",
       "我想再去爬山。",
       "我想能蹲下来。",
@@ -532,8 +960,7 @@
       "我想自己洗头洗澡。",
       "希望能再打乒乓球。",
       "想回老家看看，要坐很久的火车。",
-      "跪着擦地板现在做不到了。",
-      "换了之后我还能干农活吗？"
+      "跪着擦地板现在做不到了。"
     ],
     "remark": [
       "我晚上睡不着。",
@@ -565,18 +992,30 @@
   },
   "fr": {
     "first": "Je veux à nouveau m'agenouiller dans mon jardin. C'est le genou.",
-    "desk": [
-      "Que se passe-t-il si je ne me fais pas opérer ?",
-      "Et sans opération ?",
-      "Peut-on éviter l'opération ?",
-      "Quand est-ce que j'arrête les antidouleurs ?",
-      "Quand puis-je conduire ?",
-      "Quand est-ce que je peux prendre un bain ?"
-    ],
-    "noCard": [
-      "Quand puis-je porter du poids ?"
-    ],
+    "cards": {
+      "H09": [
+        "Quand est-ce que j'arrête les antidouleurs ?"
+      ],
+      "H12": [
+        "Quand est-ce que je peux prendre un bain ?"
+      ],
+      "H18": [
+        "Quand puis-je porter du poids ?"
+      ],
+      "H19": [
+        "Quand puis-je conduire ?"
+      ],
+      "E23": [
+        "Que se passe-t-il si je ne me fais pas opérer ?",
+        "Et sans opération ?",
+        "Peut-on éviter l'opération ?"
+      ],
+      "none": [
+        "Est-ce que je peux emmener mon chien à l'hôpital ?"
+      ]
+    },
     "surgeon": [
+      "Mon genou est gonflé. Est-ce que je dois me faire opérer ?",
       "Est-ce que je peux me faire opérer avec mon diabète ?",
       "L'opération est-elle dangereuse avec mon cœur ?",
       "Puis-je arrêter mes cachets pour la tension ?",
@@ -597,18 +1036,30 @@
   },
   "de": {
     "first": "Ich möchte wieder in meinem Garten knien. Es ist das Knie.",
-    "desk": [
-      "Was passiert, wenn ich mich nicht operieren lasse?",
-      "Geht es auch ohne Operation?",
-      "Was ist, wenn ich nicht operiert werde?",
-      "Wie lange nehme ich Schmerzmittel?",
-      "Wann kann ich Auto fahren?",
-      "Wann darf ich baden?"
-    ],
-    "noCard": [
-      "Wann darf ich das Bein belasten?"
-    ],
+    "cards": {
+      "H09": [
+        "Wie lange nehme ich Schmerzmittel?"
+      ],
+      "H12": [
+        "Wann darf ich baden?"
+      ],
+      "H19": [
+        "Wann kann ich Auto fahren?"
+      ],
+      "H23": [
+        "Wann darf ich das Bein belasten?"
+      ],
+      "E23": [
+        "Was passiert, wenn ich mich nicht operieren lasse?",
+        "Geht es auch ohne Operation?",
+        "Was ist, wenn ich nicht operiert werde?"
+      ],
+      "none": [
+        "Darf ich meinen Hund mit ins Krankenhaus bringen?"
+      ]
+    },
     "surgeon": [
+      "Mein Knie ist geschwollen. Soll ich mich operieren lassen?",
       "Kann ich mich mit Diabetes operieren lassen?",
       "Ist die Operation gefährlich bei meinem Herz?",
       "Kann ich meine Blutdrucktabletten absetzen?",
@@ -629,15 +1080,27 @@
   },
   "it": {
     "first": "Voglio tornare a inginocchiarmi in giardino. È il ginocchio.",
-    "desk": [
-      "Cosa succede se non mi opero?",
-      "Si può evitare l'operazione?",
-      "E senza intervento?",
-      "Quando posso guidare?",
-      "Per quanto tempo prendo gli antidolorifici?",
-      "Quando posso fare il bagno?"
-    ],
+    "cards": {
+      "H09": [
+        "Per quanto tempo prendo gli antidolorifici?"
+      ],
+      "H12": [
+        "Quando posso fare il bagno?"
+      ],
+      "H19": [
+        "Quando posso guidare?"
+      ],
+      "E23": [
+        "Cosa succede se non mi opero?",
+        "Si può evitare l'operazione?",
+        "E senza intervento?"
+      ],
+      "none": [
+        "Posso portare il cane in ospedale?"
+      ]
+    },
     "surgeon": [
+      "Ho il ginocchio gonfio. Dovrei operarmi?",
       "Posso operarmi se ho il diabete?",
       "L'operazione è pericolosa per il mio cuore?",
       "Posso smettere le pastiglie per la pressione?",
@@ -657,15 +1120,27 @@
   },
   "pt": {
     "first": "Quero voltar a ajoelhar-me no jardim. É o joelho.",
-    "desk": [
-      "O que acontece se eu não for operada?",
-      "E se não fizer a operação?",
-      "Há alternativa à operação?",
-      "Quando posso conduzir?",
-      "Quanto tempo tomo analgésicos?",
-      "Quando posso tomar banho?"
-    ],
+    "cards": {
+      "H09": [
+        "Quanto tempo tomo analgésicos?"
+      ],
+      "H12": [
+        "Quando posso tomar banho?"
+      ],
+      "H19": [
+        "Quando posso conduzir?"
+      ],
+      "E23": [
+        "O que acontece se eu não for operada?",
+        "E se não fizer a operação?",
+        "Há alternativa à operação?"
+      ],
+      "none": [
+        "Posso levar o meu cão para o hospital?"
+      ]
+    },
     "surgeon": [
+      "Tenho o joelho inchado. Devo ser operado?",
       "Posso ser operada com diabetes?",
       "A operação é perigosa para o meu coração?",
       "Posso parar os comprimidos da tensão?",
@@ -685,15 +1160,27 @@
   },
   "pl": {
     "first": "Chcę znowu klękać w ogrodzie. To kolano.",
-    "desk": [
-      "Co będzie, jeśli nie zrobię operacji?",
-      "Czy można uniknąć operacji?",
-      "A bez operacji?",
-      "Kiedy mogę prowadzić samochód?",
-      "Jak długo brać leki przeciwbólowe?",
-      "Kiedy mogę się kąpać?"
-    ],
+    "cards": {
+      "H09": [
+        "Jak długo brać leki przeciwbólowe?"
+      ],
+      "H12": [
+        "Kiedy mogę się kąpać?"
+      ],
+      "H19": [
+        "Kiedy mogę prowadzić samochód?"
+      ],
+      "E23": [
+        "Co będzie, jeśli nie zrobię operacji?",
+        "Czy można uniknąć operacji?",
+        "A bez operacji?"
+      ],
+      "none": [
+        "Czy mogę zabrać psa do szpitala?"
+      ]
+    },
     "surgeon": [
+      "Mam spuchnięte kolano. Czy powinnam się operować?",
       "Czy mogę mieć operację, jeśli mam cukrzycę?",
       "Czy operacja jest bezpieczna przy chorym sercu?",
       "Czy mogę odstawić tabletki na ciśnienie?",
@@ -713,15 +1200,27 @@
   },
   "ro": {
     "first": "Vreau să îngenunchez din nou în grădină. Este genunchiul.",
-    "desk": [
-      "Ce se întâmplă dacă nu mă operez?",
-      "Se poate fără operație?",
-      "Pot evita operația?",
-      "Când pot conduce?",
-      "Cât timp iau analgezice?",
-      "Când pot face baie?"
-    ],
+    "cards": {
+      "H09": [
+        "Cât timp iau analgezice?"
+      ],
+      "H12": [
+        "Când pot face baie?"
+      ],
+      "H19": [
+        "Când pot conduce?"
+      ],
+      "E23": [
+        "Ce se întâmplă dacă nu mă operez?",
+        "Se poate fără operație?",
+        "Pot evita operația?"
+      ],
+      "none": [
+        "Pot să iau câinele la spital?"
+      ]
+    },
     "surgeon": [
+      "Am genunchiul umflat. Ar trebui să mă operez?",
       "Mă pot opera dacă am diabet?",
       "Este periculoasă operația pentru inima mea?",
       "Pot să opresc pastilele de tensiune?",
@@ -741,15 +1240,27 @@
   },
   "tr": {
     "first": "Bahçemde yeniden diz çökmek istiyorum. Sorun dizimde.",
-    "desk": [
-      "Ameliyat olmazsam ne olur?",
-      "Ameliyatsız olur mu?",
-      "Ameliyat yerine ne yapabilirim?",
-      "Ne zaman araba kullanabilirim?",
-      "Ağrı kesiciyi ne kadar kullanacağım?",
-      "Ne zaman banyo yapabilirim?"
-    ],
+    "cards": {
+      "H09": [
+        "Ağrı kesiciyi ne kadar kullanacağım?"
+      ],
+      "H12": [
+        "Ne zaman banyo yapabilirim?"
+      ],
+      "H19": [
+        "Ne zaman araba kullanabilirim?"
+      ],
+      "E23": [
+        "Ameliyat olmazsam ne olur?",
+        "Ameliyatsız olur mu?",
+        "Ameliyat yerine ne yapabilirim?"
+      ],
+      "none": [
+        "Köpeğimi hastaneye getirebilir miyim?"
+      ]
+    },
     "surgeon": [
+      "Dizim şişti. Ameliyat olmalı mıyım?",
       "Şeker hastasıyım, ameliyat olabilir miyim?",
       "Kalbim için ameliyat tehlikeli mi?",
       "Tansiyon ilacımı bırakabilir miyim?",

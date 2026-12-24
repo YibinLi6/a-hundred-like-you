@@ -6,22 +6,28 @@
 const words = (list) => new RegExp(`\\b(?:${list})\\b`);
 const signs = (list) => new RegExp(list); // for scripts without spaces
 
+// In Chinese, what somebody can't do stands between a verb and its object, 上不了楼, and so does how much of it:
+// 洗个澡, 上三楼. The object may also come first: 楼上不去, 鞋都穿不上.
+const CANT = "[不得][了去來来動动到起上下開开著着成好住得]{1,2}";
+const SOME = `(?:${CANT})?(?:[個个了完过過趟]|[一二兩两三四五六七八九十几幾]{1,2}[層层趟次]?)?`;
+const does = (verbs, object) => `[${verbs}]${SOME}(?:${object})|(?:${object})[也都就]?[${verbs}]${CANT}`;
+
 export const OTHER_LANGUAGES = {
   es: {
     goals: {
-      kneel: words("arrodill\\w*|de rodillas|jardin\\w*|huerto|rezar"),
+      kneel: words("arrodill\\w*|de rodillas|hincar(?:me|se)|jardin\\w*|huert[oa]s?|rezar"),
       pain: words("dolor\\w*|duelen?|doler"),
-      night: words("dorm\\w*|duerm\\w*|noches?|sueno"),
-      wash: words("duch\\w*|banar(?:me|se)|lavar(?:me|se)|asear\\w*"),
-      transport: words("coche|carro|autobus|bus|tren|metro"),
-      walk: words("camin\\w*|andar|pase(?:ar|o|os)|perr[oa]|excursion\\w*|senderismo|caminatas?"),
-      stand: words("silla|sillon|sofa|vater|inodoro|(?:ponerme|ponerse) de pie|levantar(?:me|se)"),
-      limp: words("coje\\w*|cojo|coja|baston"),
-      work: words("trabaj\\w*|tareas (?:de (?:la )?casa|del hogar)|limpiar|cocinar|fregar|barrer|planchar"),
-      giveway: words("me falla|se me dobla|se me va la rodilla|caer(?:me|se)"),
-      shop: words("compras?|supermercado|tiendas?|mercado"),
-      stairs: words("escaleras?|escalon\\w*|peldano\\w*"),
-      socks: words("calcetin\\w*|medias|zapat\\w*|cordones|vestir(?:me|se)"),
+      night: words("dorm\\w*|duerm\\w*|noches?|sueno|(?:pego|pegar) ojo|me desvel\\w*"),
+      wash: words("duch\\w*|banar(?:me|se)|me (?:puedo|logro|consigo) (?:banar|lavar)|banera|lavar(?:me|se)|asear\\w*"),
+      transport: words("coche|carro|autobus|bus|tren|metro|tranvia|taxis?"),
+      walk: words("camin\\w*|andar|no ando|ando (?:mal|poco)|pase(?:ar|o|os)|dar una vuelta|(?:dos|tres|cuatro) pasos|(?:cien|\\d+) metros|la esquina|(?:salir|salgo) de (?:la |mi )?casa|(?:salir|salgo) a la calle|perr[oa]|excursion\\w*|senderismo|caminatas?"),
+      stand: words("silla|sillon|sofa|vater|inodoro|retrete|(?:ponerme|ponerse|tenerme|mantenerme) (?:de|en) pie|me (?:puedo|logro|consigo) levantar|levantar(?:me|se)"),
+      limp: words("coje\\w*|cojo(?! (?:(?:mucho )?frio|el|la|los|las|un|una)\\b)|coja|renque\\w*|baston"),
+      work: words("trabaj\\w*(?! en (?:el|la|mi) (?:jardin|huert[oa]))|(?:tareas|cosas|labores) (?:de (?:la )?casa|del hogar)|quehaceres|limpiar|limpieza|aspiradora|cocinar|hacer la (?:cama|comida|casa)|(?:puedo|poder) con la casa|fregar|barrer|planchar"),
+      giveway: words("me fallan?|se me dobla|se me va la rodilla|no me (?:aguanta|sostiene|sujeta)|(?:no )?me fio|inestable|caer(?:me|se)|me caigo(?! de)"),
+      shop: words("compras?|supermercado|(?:al|del) super|tiendas?|mercado|mandados"),
+      stairs: words("escaleras?|escalon\\w*|peldano\\w*|bordillos?|subir y bajar|bajar y subir|(?:sin|no hay|no tengo|no tenemos) ascensor|subir (?:a|al|hasta) (?:el |mi )?(?:(?:primer|segundo|tercer|cuarto|quinto|sexto) )?(?:casa|piso)"),
+      socks: words("calcetin\\w*|medias|zapat\\w*|calzar(?:me|se)|cordones|me (?:puedo|logro|consigo) vestir|vestir(?:me|se)|unas de los pies|(?:alcanz|lleg)\\w* (?:a|hasta) (?:los|mis) pies"),
       sudden: words("punzad\\w*|pinchaz\\w*"),
       again: words("(?:otra|segunda) operacion|operar\\w* otra vez"),
       wound: words("infeccion\\w*|herida|cicatriz"),
@@ -185,19 +191,20 @@ export const OTHER_LANGUAGES = {
   },
   zh: {
     goals: {
-      kneel: signs("跪|花[园園]|[园園][艺藝]|菜[园園地]|[种種][花菜]|祈[祷禱]|[祷禱]告|拜佛|磕[头頭]"),
+      kneel: signs(`跪|花[园園]|[园園][艺藝]|菜[园園地]|${does("种種", "[花菜]")}|祈[祷禱]|[祷禱]告|拜${SOME}佛|磕${SOME}[头頭]`),
       pain: signs("痛|疼"),
       night: signs("睡|晚上|夜[里裡裏间間晚]|半夜|失眠"),
-      wash: signs("洗澡|淋浴|洗漱|[冲沖][凉涼]|洗身|擦身"),
-      transport: signs("[坐乘上下][车車]|公交|公[车車]|巴士|汽[车車]|地[铁鐵]|火[车車]"),
-      walk: signs("走路|散步|步行|[遛溜]狗|走[远遠]|走走|走到|走得|走不|走[动動]|徒步|逛街|逛公[园園]"),
-      stand: signs("椅子|凳子?|站起[来來]|站不起|起身|沙[发發]"),
-      limp: signs("瘸|跛|拐杖|拄拐"),
-      work: signs("工作|家[务務]|上班|[做烧燒煮][饭飯]|做菜|打[扫掃]|[干幹]活|[农農]活"),
-      giveway: signs("打[软軟]|(?:膝|腿|[关關][节節])[^ ]{0,5}[软軟](?!骨)|不[稳穩]|站不住"),
-      shop: signs("[买買]菜|[购購]物|超市|[买買][东東]西"),
-      stairs: signs("[楼樓]梯|上[楼樓]|下[楼樓]|台[阶階]|爬[楼樓]"),
-      socks: signs("[袜襪]子|穿鞋|鞋[带帶]|穿衣|[裤褲]子|[剪修].?[趾指]甲"),
+      wash: signs(`澡|淋浴|洗漱|[冲沖]${SOME}[凉涼]|[洗擦]${SOME}身`),
+      transport: signs(`${does("坐乘上下搭", "[车車]")}|公交|公[车車]|巴士|汽[车車]|地[铁鐵]|火[车車]|高[铁鐵]|出租[车車]`),
+      walk: signs(`走[^ ]{0,2}路|散[^ ]{0,3}步|步行|[遛溜]${SOME}狗|狗[也都就]?[遛溜]不|走[远遠]|走走|走到|走得|走不(?![^ ]{0,3}[楼樓])|走[动動]|走(?:不了)?[\\d一二兩两三四五六七八九十几幾]+(?:步|分|站|里|米|公)|[迈邁]不[開开動动]|出不了[门門]|徒步|逛[^ ]{0,3}街|逛[^ ]{0,3}公[园園]`),
+      stand: signs(`椅子|凳子?|站[不得]?起|起不[来來]|起${SOME}身|沙[发發]|[马馬]桶`),
+      limp: signs("瘸|跛|拐杖|拐棍|手杖|拄拐"),
+      // 跪在花园里干活 is about kneeling, and 收拾行李 about packing.
+      work: signs(`工作|家[务務]|上(?:${CANT}|[個个完])?班|班[也都就]?上${CANT}|${does("做烧燒煮", "[饭飯]")}|${does("做炒", "菜")}|打[扫掃]|收拾(?!行李|[东東]西)|${does("扫掃拖擦", "地")}|洗${SOME}(?:衣|碗)|(?<!(?:跪|[花菜][园園]|[园園]子)[^ ]{0,4})[干幹做]${SOME}活|(?<!生)活[也都就]?[干幹做]${CANT}|[农農]活`),
+      giveway: signs(`打[软軟]|(?:膝|腿|[关關][节節])[^ ]{0,5}[软軟](?!骨)|不[稳穩]|站不住|[撑撐]不住|使不[上出][劲勁力]|腿[^ ]{0,3}[没沒][^ ]?[劲勁力]|[怕会會老总總][^ ]{0,3}[摔跌]|[摔跌]跤`),
+      shop: signs(`${does("买買", "菜|[东東]西")}|[购購]物|超市|[市菜][场場]|赶集|趕集`),
+      stairs: signs(`[楼樓]梯|台[阶階]|${does("上下爬登", "[楼樓]")}|[没沒][有]?[电電]梯`),
+      socks: signs(`[袜襪]子|${does("穿", "鞋|衣服?|[裤褲]")}|鞋[带帶]|[裤褲]子|[剪修][^ ]{0,4}[趾指]甲|${does("够夠摸碰", "[脚腳]")}|${does("弯彎", "腰")}`),
       sudden: signs("刺痛"),
       again: signs("第二次手[术術]|再[次做]手[术術]"),
       wound: signs("感染|[伤傷]口"),

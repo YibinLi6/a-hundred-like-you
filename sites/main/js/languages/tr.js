@@ -95,12 +95,13 @@ export default {
   noAnswer: (site) => `O site yanıt vermedi, bu yüzden ne diyeceğini bilmiyorum. Biraz sonra yeniden deneyin ya da sayfasını kendiniz açın: ${site}.`,
   tooMuch: (site) => `O site yapay zekâyı bir sorunun değdiğinden fazla kullanmak istedi, bu yüzden onu durdurdum. Sayfasını kendiniz açabilirsiniz: ${site}.`, // not read yet
   noHospital: "Hastane seçmediniz, bu yüzden kimseye sorulmadı. Bir hastane seçmek istediğinizde bana yeniden sorun.",
+  takeToo: "O zaman bu kartı da alın.",
+  notNeeded: "O zaman o karta ihtiyacınız yok.",
 
   desks: { evidence: "Araştırma danışması", recovery: "İyileşme danışması", hospital: (place) => `${place} danışması` },
   says: (site) => `${site} şöyle diyor:`,
   othersSay: (site) => `Bize ait olmayan ${site} sitesi şöyle diyor:`,
   nothingThere: (site) => `${site}: bu konuda bir bilgi yok.`,
-  noCard: (site, card) => `${site}: bu konuda bir kart yok. En yakını ${card}.`,
 
   whenIsIt: "Ameliyat hangi ayda?",
   whichMonth: "Hangi ayı kastediyorsunuz?",

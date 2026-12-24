@@ -94,12 +94,13 @@ export default {
   noAnswer: (site) => `Esse site não respondeu, por isso não sei o que diria. Tente de novo daqui a pouco ou abra a página dele: ${site}.`,
   tooMuch: (site) => `Esse site queria usar a IA mais do que vale uma pergunta, por isso parei-o. Pode abrir a página dele: ${site}.`, // not read yet
   noHospital: "Não escolheu nenhum hospital, por isso não se perguntou a ninguém. Volte a perguntar-me quando quiser escolher um.",
+  takeToo: "Então leve também esta ficha.",
+  notNeeded: "Então não precisa dessa ficha.",
 
   desks: { evidence: "O balcão dos estudos", recovery: "O balcão da recuperação", hospital: (place) => `O balcão de ${place}` },
   says: (site) => `${site} diz:`,
   othersSay: (site) => `${site}, um site que não é nosso, diz:`,
   nothingThere: (site) => `${site} não tem nada sobre isto.`,
-  noCard: (site, card) => `${site} não tem nenhuma ficha sobre isto. A mais próxima é ${card}.`,
 
   whenIsIt: "Em que mês é a operação?",
   whichMonth: "A que mês se refere?",

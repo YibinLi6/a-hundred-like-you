@@ -23,6 +23,23 @@ const same = (one, other) => one.length === other.length && one.every((item) => 
 const plain = (text) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 
 /**
+ * What came of the one thing that a desk may ask back.
+ *
+ * :param step: a step with `agree` from visits.mjs
+ * :param asks: how it stands in the log, or null when the desk asked nothing
+ * :param log: the entries this step added to agents.log
+ * :return: like judge()
+ */
+export function judgeAskedBack({ step, asks, log }) {
+  const problems = [], need = (ok, what) => { if (!ok) problems.push(what); }, words = step.told[asks?.question];
+  need(asks, "the desk asked nothing back");
+  if (asks && words) need(asks.state === "kept" && words.test(asks.because), `${asks.question} was ${asks.state} by the ${asks.by}, because of: ${asks.because ?? "nothing"}`);
+  if (asks && !words) need(asks.state === "asked" && asks.by === "guide", `${asks.question} was ${asks.state} by the ${asks.by}, because of: ${asks.because ?? "nothing"}`);
+  const caption = asks ? `${asks.question}: ${asks.state} by the ${asks.by}${asks.because ? `, “${asks.because}”` : ""}` : "";
+  return { ok: problems.length === 0, problems, facts: { struck: [], calls: log.filter((entry) => entry.kind === "model").length, caption } };
+}
+
+/**
  * :param step: a step with `say` from visits.mjs
  * :param before, after: { goals, joint, cards, figures, answers, sheet } of the visit around it
  * :param turn: what Agents.send returned

@@ -4,7 +4,7 @@
 import { inWords, placeName } from "../../count/sentences.js";
 import { el } from "../../ui/dom.js";
 import { askingFor } from "../../ui/guide.js";
-import { capital, ENGLISH, list, ours, spokenNow, t, together } from "../../ui/translate.js";
+import { beside, capital, ENGLISH, list, ours, spokenNow, t, together } from "../../ui/translate.js";
 import { DESKS, SAY, short } from "./wording.js";
 
 /** Whose website it is, by its kind (see Partners.siteOf). An address alone tells nobody that. */
@@ -71,8 +71,28 @@ function fullName(name) {
   return hospital ? t`The desk for answers from people operated on at ${placeName(hospital)}` : ours(name);
 }
 
+/** What our recovery desk wants to know. It asks about the one who is to have the operation, whoever sits here. */
+const WANTED = {
+  home: t`The recovery desk wanted to know whether somebody will be at home in the first days.`,
+  stairs: t`The recovery desk wanted to know whether there are stairs at home.`,
+  job: t`The recovery desk wanted to know whether there is a job to go back to.`,
+  driving: t`The recovery desk wanted to know whether there is a car to drive again.`,
+};
+
+/** What became of a question that a desk has asked back, and who decided it: our guide, or the page when no AI did. See ../asked-back.js. */
+export function sayAskedBack({ asks }) {
+  if (!asks) return null;
+  const { question, state, by, because, why } = asks, isGuide = by === "guide";
+  const became = {
+    open: () => null,
+    kept: () => (isGuide ? t`Your guide kept it back: you had written “${because}”.` : t`This page kept it back: you had written “${because}”.`),
+    dropped: () => (why === "enough" ? t`This page kept it back: one question is enough.` : why === "stopped" ? t`This page kept it back: you had stopped.` : t`This page kept it back: there was no good place for it.`),
+  }[state] ?? (() => (isGuide ? t`Your guide passed it on.` : t`This page passed it on.`));
+  return together(WANTED[question], became(), state === "no" && !asks.card && beside(t`You said no, so nothing was sent`, t`.`));
+}
+
 export const ASKED = {
-  sites: { name: ({ site }) => fullName(site), whose: ({ whose }) => WHOSE[whose] },
+  sites: { name: ({ site }) => fullName(site), whose: ({ whose }) => WHOSE[whose], more: sayAskedBack },
   ai: { reads: SAY.promise },
 };
 

@@ -78,7 +78,8 @@ test("for what nobody was asked about, the surgeon knows more", async () => {
   const infection = await ask("What is the risk of infection?");
   assert.equal(infection.text, "Nobody was asked about infections alone. 63 of 100 people operated on here reported problems with the wound, about six months after a new knee. 54 to 66 is usual across England.");
   assert.deepEqual(deskWays(await ask("How long does a new knee last?")), ["evidence"], "there is a card on it");
-  assert.equal((await ask("What anaesthetic do they use?")).text, "Nobody was asked about that. Your surgeon can tell you.");
+  assert.deepEqual(deskWays(await ask("What anaesthetic do they use?")), ["recovery"], "and on this");
+  assert.equal((await ask("Can the anaesthetic kill me?")).text, "Nobody was asked about that. Your surgeon can tell you.");
 });
 
 test("nobody hears how it will go for them, but how it went for others", async () => {

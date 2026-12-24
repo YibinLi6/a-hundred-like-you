@@ -13,7 +13,7 @@ export const wordsOf = ({ request, says }) => (spokenNow() === ENGLISH ? el("q",
   : [el("q", {}, says), SPACE, el("span", { class: "sent" }, t`It goes out in English:`, SPACE, el("q", { lang: ENGLISH.code }, request))]);
 
 const ASK = { evidence: t`Ask the evidence desk`, recovery: t`Ask the recovery desk` };
-const OUT_OF_REACH = { evidence: t`The evidence desk can't be reached right now.`, recovery: t`The recovery desk can't be reached right now.` };
+export const OUT_OF_REACH = { evidence: t`The evidence desk can't be reached right now.`, recovery: t`The recovery desk can't be reached right now.` };
 
 /**
  * agents    the agents of the visit

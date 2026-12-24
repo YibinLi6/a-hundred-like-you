@@ -545,6 +545,31 @@ export class Agents extends Emitter {
     return { text: joined([text, note]), parts: [...parts, ...asParts(note)], note };
   }
 
+  /**
+   * One call to the AI beside the conversation, such as for the question whether the visitor has said something already.
+   * It holds up nothing. Returns the AI's words, or null without an AI, when it takes longer than `within` milliseconds,
+   * or when it fails. When the visitor stops their message, it is over, too, and throws.
+   *
+   * :param agent: who asks, as in the log
+   * :param task: what the AI is to do. Our relay takes it only with the name of our page
+   */
+  async aside({ agent, task, words, within }) {
+    const turn = this.#turn;
+    if (isStopped(turn)) throw new DOMException("This message is over", "AbortError");
+    if (this.mode === "none") return null;
+    try {
+      const { top, trace } = await this.#opened(), { network, base, llm } = top;
+      const model = this.keys.current?.model || network.config.llm_config.model_name, span = trace.start("aside", { agent });
+      const messages = [{ role: "system", content: task }, { role: "user", content: words }];
+      const reply = await llm.chat({ model, messages, parentSpan: span, signal: turn?.abort.signal, aside: { agent, network: network.name, origin: base, within: AbortSignal.timeout(within) } });
+      trace.end(span);
+      return reply && plainText(reply.content).trim();
+    } catch (error) {
+      if (isStopped(turn)) throw error;
+      return null; // whoever asks can go on without it
+    }
+  }
+
   // What went wrong, for the visitor. It depends on whose AI it was.
   #plain(error) {
     const failure = plainFailure(error, { local: this.keys.current?.local, free: this.mode === "free" });
@@ -611,6 +636,7 @@ export class Agents extends Emitter {
   // --- Every model call ---------------------------------------------------------------------
 
   async #call(llm, call, { isTop, stopped }) {
+    if (call.aside) return this.#ask(llm, call, { messages: call.messages, tools: [], quiet: true, turn: null, ...call.aside });
     const { agent = "", network = "", origin = "", isTopFrontMan = false } = llm.trace?.spans.get(call.parentSpan) || {};
     const ask = (messages, tools, more) => this.#ask(llm, call, { messages, tools, agent, network, origin, stopped, ...more });
     const news = newReport(call.messages), turn = this.#turn;
@@ -725,9 +751,8 @@ export class Agents extends Emitter {
   // `brief` it is cut off as soon as it has a caption of so many sentences. The runtime can't send
   // max_tokens, and a limit on tokens would leave nothing over from a model that thinks first.
   // With `within`, a signal, it returns null when that comes first. `stopped` is one that ends it with an
-  // error: nobody waits any more for the site whose agent asks.
-  async #ask(llm, call, { messages, tools, agent, network, origin, stopped = null, brief = 0, quiet = false, within = null }) {
-    const turn = this.#turn;
+  // error: nobody waits any more for the site whose agent asks. Without a `turn` it is no part of one.
+  async #ask(llm, call, { messages, tools, agent, network, origin, stopped = null, brief = 0, quiet = false, within = null, turn = this.#turn }) {
     const size = JSON.stringify({ model: call.model, messages, tools }).length, own = this.keys.current;
     const spent = stopped && isSomebodyElses(this.#siteAt(origin)) ? this.#spend(turn, origin, size) : null;
     // A copy of the messages: the runtime adds what its tools bring to its own list, and that didn't go out.
@@ -749,7 +774,7 @@ export class Agents extends Emitter {
         return { content: written, toolCalls: [], finishReason: "length", usage: null, model: call.model };
       });
       entry.ms = Math.round(performance.now() - started);
-      this.#checkRoute(call.parentSpan, reply);
+      this.#checkRoute(call.parentSpan, reply, turn);
       const repaired = repairReply(reply, tools);
       entry.reply = { text: reply.content, calls: repaired.toolCalls.map((one) => ({ name: one.function.name, arguments: one.function.arguments })) };
       entry.usage = reply.usage;
@@ -850,16 +875,16 @@ export class Agents extends Emitter {
   }
 
   // Our relay answers with a notice instead of a refusal when it can't use a model.
-  #checkRoute(parentSpan, reply) {
+  #checkRoute(parentSpan, reply, turn) {
     const route = this.#routes.get(parentSpan) || "";
     if (!route.startsWith("relay-")) return;
     const state = route.slice("relay-".length);
     if (state === "used-up") this.#emptyOn = today();
     const failure = new PlainFailure(route, plainText(reply.content));
     this.emit("relay", { state, message: failure.message, mode: this.mode });
-    if (this.#turn && !this.#turn.isOver) {
-      this.#turn.failure = failure;
-      this.#turn.abort.abort(new DOMException("The free allowance did not answer", "AbortError"));
+    if (turn && !turn.isOver) {
+      turn.failure = failure;
+      turn.abort.abort(new DOMException("The free allowance did not answer", "AbortError"));
     }
     throw failure;
   }

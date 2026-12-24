@@ -746,6 +746,11 @@ export class Visit extends Emitter {
     this.#layOut();
   }
 
+  /** A card has come for an answer of the visitor's, so its question belongs on the sheet, unless they have taken it off there. */
+  bringToSheet(id) {
+    if (!this.#paper.wishes.has(id)) this.#paper.wish(id, true);
+  }
+
   /** The visitor takes one of `sheet.questions` off the sheet, by its id. It goes to `sheet.more`. */
   takeOffSheet(id) {
     this.#paper.wish(id, false);
@@ -826,7 +831,8 @@ export class Visit extends Emitter {
     this.question = this.questions.has(question) ? question : null;
     for (const what of ["words", "goals", "taps", "hospital", "scene"]) this.#changed(what);
     this.#bringBack();
-    if (sheet && sheet.language !== "en") this.restored = Promise.all([this.restored, learn(sheet.language)]).then(() => this.#layOut());
+    // The questions on the sheet go by what the visitor wrote, too, and that can only be read with the words of its language.
+    if (words.length || sheet) this.restored = Promise.all([this.restored, sheet && learn(sheet.language), words.length && this.finder.learn(this.text)]).then(() => { if (this.sheet) this.#layOut(); });
     return this.restored;
   }
 
