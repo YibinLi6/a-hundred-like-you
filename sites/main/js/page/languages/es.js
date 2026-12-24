@@ -1179,6 +1179,7 @@ const sentences = {
   "The goal finder is looking for what you want to do again": "El buscador de objetivos busca lo que usted quiere volver a hacer",
   "The sheet writer is writing your questions": "El redactor de la hoja está escribiendo sus preguntas",
   "Asking the desks how it went for others": "Preguntando a nuestras páginas sobre los hospitales cómo les fue a otras personas",
+  "Counting it again for other people": "Contándolo otra vez para otras personas", // not read yet
   "The evidence desk is looking through its research": "Nuestra página sobre la investigación médica busca en sus estudios",
   "The recovery desk is looking through its advice": "Nuestra página sobre la recuperación busca en sus consejos",
   "Your hospital's desk is looking up its figure": "Nuestra página sobre su hospital busca la cifra",

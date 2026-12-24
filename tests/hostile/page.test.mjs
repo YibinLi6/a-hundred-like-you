@@ -216,7 +216,7 @@ describe("a page of somebody else", { concurrency: 2, skip }, () => {
         const [field] = Object.keys(args), odd = [undefined, [], {}, { [field]: 5 }, { ...args, more: true }, { [field]: "kneel ".repeat(12_000) }, JSON.parse(`{"__proto__":{"x":1},"${field}":"kneeling"}`)];
         const wrong = [];
         for (const one of odd) wrong.push(await isRefused(name, one));
-        for (const one of ["write_sheet", "show_answer", "propose_goals", "look", "constructor", "__proto__", "toString"]) wrong.push(await isRefused(one, args));
+        for (const one of ["write_sheet", "show_answer", "compare", "propose_goals", "look", "constructor", "__proto__", "toString"]) wrong.push(await isRefused(one, args));
         const good = await execute(name, args, "same"), again = await isRefused(name, args, "same");
         frame.remove();
         return { early, offered: catalogue.map((one) => `${one.name}: ${one.effect}`), wrong: [...wrong, again].filter(Boolean), good: good.ok, said: JSON.stringify(good.value ?? good.error) };
