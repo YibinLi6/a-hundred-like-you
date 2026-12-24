@@ -10,6 +10,7 @@
 //   do      one short instruction, in the languages that our main page speaks
 //   from    the words of the card that it was made from. A test finds them on the card
 //   tells   true if it says how things are and asks for nothing. Then there is nothing to tick off
+//   always  true if it stands there whatever else there is, such as the check-up at the hospital
 //   last    true if it only stands there when nothing else needs its place, such as one that is for a few
 // In the file the most important lines come first.
 
@@ -47,11 +48,11 @@ export function fittingLines(lines, words, request) {
  * which they come back is the same with it and without it, so that no line has to move.
  */
 export function thatFit(lines, { most = MOST, isThere = () => false } = {}) {
-  const turnOf = (line) => (line.last ? 2 : line.for === "everybody" ? 1 : 0), times = new Map(), kept = new Set();
+  const turnOf = (line) => (line.always ? -1 : line.last ? 2 : line.for === "everybody" ? 1 : 0), times = new Map(), kept = new Set();
   const inTurn = [...lines].sort((one, other) => turnOf(one) - turnOf(other));
   for (const line of [...inTurn.filter(isThere), ...inTurn.filter((line) => !isThere(line))]) {
     const count = times.get(line.when) ?? 0;
-    if (kept.size === most || count === AT_ONE_TIME) continue;
+    if (kept.size === most || (count >= AT_ONE_TIME && !line.always)) continue;
     times.set(line.when, count + 1);
     kept.add(line);
   }

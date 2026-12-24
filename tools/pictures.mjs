@@ -34,7 +34,7 @@ export const PICTURES = [
   // In the README.
   { name: "answer", width: 1280, height: 800, density: 2, most: 1000, to: "docs/pictures/answer.png" },
   { name: "who-asks-whom", width: 1600, height: 1600, most: 1000, to: "docs/pictures/who-asks-whom.png" },
-  // Among hundreds of others, on Devpost and on YouTube.
+  // For our entry, and for its video.
   { name: "tile", width: 1200, height: 800, most: 1000 },
   { name: "video", width: 1280, height: 720, most: 1000 },
 ];

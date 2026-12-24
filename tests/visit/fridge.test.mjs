@@ -98,6 +98,28 @@ test("never more than ten lines, and whoever has something for them has a place"
   assert.deepEqual(rowsOf({ month: 9, lines: [], garden: null, count: null }).flatMap((row) => row.lines), []);
 });
 
+// What somebody wants to do again brings many lines, and a gardener gets one more. The hospital looks at the knee only once.
+test("whatever else there is, the check-up stands on the page, and nothing is sown in its place", async () => {
+  const isCheckUp = ({ text, do: words }) => /check-up/.test(words?.en ?? text ?? "");
+  const kinds = Object.keys(KINDS), pairs = (list) => list.flatMap((one, i) => [[one], ...list.slice(i + 1).map((other) => [one, other])]);
+  for (const joint of ["knee", "hip"]) {
+    const goals = catalogue.questions.filter((question) => question.joint === joint).map(({ id }) => id);
+    for (const some of [[], ...pairs(goals)]) for (const life of [[], kinds.slice(0, 2), kinds]) {
+      const lines = await fitting(inEnglish(requestFor({ joint, life, goals: some })));
+      for (const month of [null, 3, 9]) for (const garden of [null, GARDEN]) {
+        const rows = rowsOf({ month, lines, garden, count: COUNT }), shown = rows.flatMap((row) => row.lines);
+        assert.equal(shown.filter(isCheckUp).length, 1, `${some} ${life} ${month} ${garden?.id}`);
+        assert.equal(shown.some(({ id }) => id === GARDEN.id), garden !== null);
+        assert.ok(shown.length <= MOST);
+        // The research desk is faster this time. The recovery desk's place is kept, and its first line is the check-up.
+        const early = rowsOf({ month, lines: lines.filter(({ who }) => who === "evidence"), garden, late: new Set(["recovery", "hospitals"]) }).flatMap((row) => row.lines);
+        const there = new Set(early.map(({ id }) => id));
+        assert.ok(rowsOf({ month, lines, garden, count: COUNT, there }).flatMap((row) => row.lines).some(isCheckUp), `late: ${some} ${life} ${month}`);
+      }
+    }
+  }
+});
+
 test("whoever answers late finds a place, and no line goes off the page for it", async () => {
   const mixed = (all) => (all.length < 2 ? [all] : all.flatMap((one) => mixed(all.filter((other) => other !== one)).map((others) => [one, ...others])));
   const ORDERS = mixed(["recovery", "evidence", "garden", "hospitals"]);

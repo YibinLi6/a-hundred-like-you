@@ -357,7 +357,7 @@ export function languages(world) {
     test(`${code}: the offer says so before the yes where a desk has cards without a translation, and fetches none before it`, async (t) => {
       const files = [];
       const page = await openPage(t, world.sites, {
-        kept: visitWith(GOALS, { told: [["alone", language.alone]], off: true }), place: { scene: "answer", question: "knee-kneel" },
+        kept: visitWith(["knee-kneel", "knee-night"], { told: [["alone", language.alone]], off: true }), place: { scene: "answer", question: "knee-kneel" },
         before: async (page) => {
           await remember(page, code);
           page.context().on("request", (request) => { if (/\/cards(?:\.\w+)?\.json$/.test(request.url())) files.push(new URL(request.url()).pathname); });
@@ -374,7 +374,7 @@ export function languages(world) {
       assert.deepEqual(files, [], "nobody has said yes yet");
       await page.getByRole("button", { name: language.askBoth }).click();
       await scene(page, "found");
-      assert.deepEqual([...new Set(files)].sort(), [`/cards.${code}.json`, "/cards.json"], "both desks have the same names for their files");
+      assert.deepEqual([...new Set(files)].sort(), [`/cards.${code}.json`, "/cards.json"].sort(), "both desks have the same names for their files");
     });
 
     test(`${code}: an offer of the guide can be read before the English words of it go out`, async (t) => {

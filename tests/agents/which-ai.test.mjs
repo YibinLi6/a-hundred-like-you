@@ -111,28 +111,28 @@ test("the models that we and the companies in the settings begin with have a pla
 // --- On the page ----------------------------------------------------------------------------------------------------
 
 const GOAL = "I want to kneel in my garden again after a new knee.";
-const JUDGE = "Who pays for this AI, which model is it, and what has my visit cost so far?";
+const ABOUT_THE_AI = "Who pays for this AI, which model is it, and what has my visit cost so far?";
 const OUR_AI = "This page costs you nothing, and neither does this AI: it runs at Cloudflare on our account. It is Gemma 4 26B, an open model by Google.";
 
 test("the guide knows who pays, which model it is and what this visit has cost, and no AI has to say it", async () => {
   const { agents, said } = await openPage();
-  assert.equal((await said(JUDGE)).text, `${OUR_AI} This visit has not used it yet.`);
+  assert.equal((await said(ABOUT_THE_AI)).text, `${OUR_AI} This visit has not used it yet.`);
   await said(GOAL);
   const { answers } = spentIn(agents.log), asked = agents.log.length;
   assert.ok(answers > 0);
-  const { text, ok } = await said(JUDGE);
+  const { text, ok } = await said(ABOUT_THE_AI);
   assert.equal(ok, true);
   assert.equal(text, sayWhichAi("en", { ai: OURS, log: agents.log }));
   assert.ok(text.startsWith(`${OUR_AI} This visit so far: ${answers} answer`), text);
   assert.match(text, /, about [\d,]+ tokens, 0\.0\d+ US cents at Cloudflare's price\.$/);
   assert.equal(agents.log.length, asked, "an AI was asked");
-  assert.equal(model.askedAbout(JUDGE).length, 0);
+  assert.equal(model.askedAbout(ABOUT_THE_AI).length, 0);
   assert.match((await said("¿Quién paga esta IA, qué modelo es y cuánto ha costado mi visita hasta ahora?")).text, /^Esta página no le cuesta nada, y esta IA tampoco: .* Es Gemma 4 26B, un modelo abierto de Google\. Esta visita hasta ahora: /);
 });
 
 test("it knows so without an AI, too, and with one of the visitor's own", async () => {
   const without = await openPage({ none: true });
-  assert.equal((await without.said(JUDGE)).text, "This page costs you nothing, and no AI is on just now.");
+  assert.equal((await without.said(ABOUT_THE_AI)).text, "This page costs you nothing, and no AI is on just now.");
   const own = await openPage({ own: true });
   assert.equal((await own.said("Which model is this, and is it free?")).text, "This page costs you nothing, and neither does this AI: it runs on your own computer. Its name is scripted. This visit has not used it yet.");
 });
@@ -165,7 +165,7 @@ test("when the day's share is used up, the guide says so and when the next one b
   model.when(words, () => ({ status: 429, says: "3036: you have used up your daily free allocation" }));
   assert.equal((await said(words)).error.code, "relay-used-up");
   assert.equal(agents.mode, "none");
-  const { text } = await said(JUDGE);
+  const { text } = await said(ABOUT_THE_AI);
   assert.ok(text.includes(OUR_AI), text);
   assert.match(text, /Today's share for everybody is used up\. The next one begins at \d\d:\d\d\.$/);
 });
