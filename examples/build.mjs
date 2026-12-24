@@ -22,6 +22,7 @@ import { parseArgs } from "node:util";
 import { isStarted } from "../tools/files.mjs";
 import { headersFile } from "../tools/headers.mjs";
 import { originsOf } from "../tools/origins.mjs";
+import { preload } from "../tools/preload.mjs";
 import { copyGuard } from "./guard/copy.mjs";
 
 const HERE = import.meta.dirname;
@@ -37,6 +38,7 @@ const FREE_MODEL = "@cf/google/gemma-4-26b-a4b-it";
 const WITH_FREE_AI = [
   ["index.html", "Your messages go to the AI provider that you choose in the settings.", "You need no key while the day's free share lasts. An open AI model at Cloudflare answers, on the account of A Hundred Like You. If you add a key of your own, your messages go to that company instead."],
   ["site.js", "./runtime/index.js", "./free-ai.js"],
+  ["index.html", 'href="runtime/index.js"', 'href="free-ai.js"'],
 ];
 
 /** Builds an example and returns the folder it is in. */
@@ -75,6 +77,7 @@ export async function buildOnline({ example, origins: { main, relay }, out }) {
     if (text.split(words).length !== 2) throw new Error(`examples/${example}/site/${file} should have this once: ${words}`);
     await writeFile(path.join(out, file), text.replace(words, () => instead));
   }
+  await preload(out);
   return { out, log };
 }
 
