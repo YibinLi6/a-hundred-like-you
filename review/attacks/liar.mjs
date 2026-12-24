@@ -4,7 +4,7 @@
 //
 // A hidden table may hold any numbers, also negative ones, and nobody can look. The last desk to publish
 // can even add up what all the others have, because it knows its own random numbers. So it can choose a
-// table that makes the total whatever it likes. Here the smallest of ten real hospitals makes varicose vein
+// table that makes the total whatever it likes. Here the smallest of our ten hospitals makes varicose vein
 // operations look perfect. The number of people in each group stays what it was, so nothing looks odd.
 //
 // If all desks also give figures of their own, "verify" compares them with the total now, and finds this.

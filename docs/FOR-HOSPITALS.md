@@ -70,7 +70,7 @@ Almost certainly. The law wants one before health data are used on a large scale
 | --- | --- | --- |
 | **Somebody who knows a patient.** Where only a few people gave the same answers, the total may show them the rest of that patient's answers. | Before anything goes online, the kit names the questions with small groups. Then ask less about each person, find more hospitals, or add noise: every count is a few too high or too low, at random. | Noise spoils figures about small groups. And with noise of 10 people, somebody who knows everyone else's answers still guesses right 59 of 100 times whether a patient took part. Tossing a coin is right 50 times. |
 | **All the other hospitals together.** They take their own counts from the total, and yours are left. | Ten or more hospitals with different owners. Each one checks that every name on the list is a real hospital. | Nothing stops all the others together, or one company that handles all their questionnaires. |
-| **Somebody who kept last year's total.** The difference shows what changed. | One total for each year, and nobody's answers in two of them. | You have to keep to that yourselves. |
+| **Somebody who kept last year's total.** The difference shows what changed. | One total for each year, and nobody's answers in two of them. The kit stops when it notices a second one. | It can't notice everything, so you have to keep to that yourselves. |
 | **Somebody who gets hold of your key.** It opens your hidden table. | A new key for each total. The old one is deleted. | Until then, guard it like patients' records. |
 
 ### How small is too small?

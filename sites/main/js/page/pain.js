@@ -32,7 +32,7 @@ export function painLine(page) {
   /** The tables for pain are asked for once the answer itself is there, and come while the visitor reads it. */
   async function load(id) {
     tables.set(id, false);
-    await visit.count.table(id);
+    await visit.count.table(id, { again: false });
     tables.set(id, true);
     const { question, view } = page.places.now;
     if (question && !view) draw(visit.questions.get(question));
@@ -44,9 +44,11 @@ export function painLine(page) {
     element.hidden = question.id === pain.id || question.kind === "worry" || visit.tapped(nameOf(pain, "now")) === pain.levels.at(-1);
     if (element.hidden) return;
     if (!tables.has(pain.id)) load(pain.id);
-    const { less = null } = tables.get(pain.id) ? told(page, pain) : {};
+    const { less = null, likeYou } = tables.get(pain.id) ? told(page, pain) : {};
     element.classList.toggle("later", !less); // without a number there is no line, but its room is kept
-    const some = t`${{ text: less ? sayFigure(less) : t`${0} of 100` }} had less than before.`;
+    // The big number above it may count others, and the switch turns only that one. So the line says whom it counts.
+    const figure = { text: less ? sayFigure(less) : t`${0} of 100` };
+    const some = forWhom(likeYou ? t`${figure} people like you had less than before.` : t`Of everyone, ${figure} had less than before.`, page.whose);
     fill(words, el("i", { class: "roomy" }, t`And the pain?`, SPACE), el("i", { class: "tight" }, t`Pain?`, SPACE), el("span", {}, some.with(({ text }) => el("b", {}, text))));
   }
 
@@ -131,7 +133,7 @@ export function pain(page) {
       // Mostly they came while the visitor read the answer. Then the title is there before it gets the focus.
       if (tables.get(about.id)) draw();
       else title.wait(visit.count.regions.reduce((all, { desks }) => all + desks, 0));
-      await visit.count.table(about.id, { onRegion: (region) => page.heardFrom(region) });
+      await visit.count.table(about.id, { onRegion: (region) => page.heardFrom(region), again: false });
       if (mine === run && !section.hidden) draw();
     },
     leave() {

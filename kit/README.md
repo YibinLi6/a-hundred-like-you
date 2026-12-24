@@ -32,11 +32,11 @@ You need Node 22 or later. There is nothing to install. A single desk can also r
 
 NHS England does that, without names. A desk has three things that a public file can't have:
 
-- **It needs no blanks.** To protect people, NHS England blanks out their age and sex where five or
-  fewer people of a hospital share them. In its files for three years, that is 13 of 100 people, and
-  everybody at the 11 hospitals with fewer than 30. It is the right thing to do with a public file.
-  A hidden table can count every one of them. But the exact total is public, and next to a public file
-  about the same people it can undo the blanks.
+- **It needs no blanks, if the total is a little blurred.** To protect people, NHS England blanks out
+  their age and sex where five or fewer people of a hospital share them. In its files for three years,
+  that is 13 of 100 people, and everybody at the 11 hospitals with fewer than 30. It is the right thing
+  to do with a public file. A hidden table can count every one of them. But an exact total next to a
+  public file about the same people can undo the blanks.
 - **It is quicker.** The files about operations up to March 2025 came out in April 2026. A desk can
   publish next week.
 - **It knows more.** The files don't say, for example, whether a new knee was full or partial. The
@@ -341,6 +341,7 @@ Every roster starts a new edition with random numbers of its own.
 folder and hands on the new `desk.public.json`. Once the region is packed and checked, every desk
 deletes its private file, also from its backups. After that, the file can't uncover the old tables for
 anybody any more, not even for the desk itself.
+`publish` stops if a private file has published another edition before.
 
 **The private file remembers what was published.** In one edition a desk can publish one set of
 answers, and only one. If it published two different tables behind the same random numbers, anyone
@@ -354,6 +355,17 @@ that edition. The note can only help if there is one such file:
 **Anyone who keeps two editions can take one total away from the other.** What is left is what changed
 in between. If one person was added, it is that person. If one desk was added or left, it is that
 desk's table. The next section says how to keep clear of that.
+
+**The kit stops where it can notice a second edition of the same people**, and says what is safe instead:
+
+| Command | It stops when |
+| --- | --- |
+| `roster` | the old list for a region with the same id is still there |
+| `publish` | the desk's private file, or its folder in `--site`, holds another edition of this region |
+| `bundle` | more than half of the answers seem to be the same as in the last edition. It finds that one in `--site`, or you name it with `--last`. |
+
+With new keys, new folders and no last edition at hand, there is nothing left to notice. So `publish` and
+`bundle` ask you, too.
 
 ## Starting a group, leaving it, joining it
 
@@ -379,9 +391,9 @@ pass. In our own regions none does, and we can live with that only because the r
 yours are not, plan with noise, or with one trait at most.
 
 **A group can be large enough and still give everybody in it away**: when all of them gave the same answer.
-In one of our regions, eight people had a disability, had very little trouble washing before their operation,
-and great difficulty afterwards. All eight had said that they felt anxious or low. Whoever knows one of them
-that well now knows this, too. `bundle` names the questions with such groups.
+Say a total shows eight people who were alike before and after their operation, and all eight had said that they
+felt anxious or low. Whoever knows one of them that well now knows this, too. Our own regions, made from public
+records, have such groups. `bundle` names the questions with them.
 
 **A desk is missing on the closing day.** Without its table the random numbers don't cancel. First ask that
 desk itself, by phone, whether it has run `publish` with this list. Don't leave that to the person who packs.
@@ -397,9 +409,9 @@ in the region's folder. Do not make a second edition of the same answers without
 minus the new one would be its table. It simply does not take part in the next period.
 
 **A new desk wants to join.** It joins with the next period. If the others published the same answers
-again, the new total minus the old one would be the newcomer's table. `bundle` mostly notices that, if you
-show it the last edition with `--last`. The newcomer's older answers can go into a region of newcomers,
-if there are enough of them.
+again, the new total minus the old one would be the newcomer's table. Most of the time `bundle` notices that
+and stops, if you show it the last edition with `--last`. The newcomer's older answers can go into a region
+of newcomers, if there are enough of them.
 
 **A desk finds a mistake.** A corrected edition shows everybody what was corrected, in the same way. If
 that would give people away, let the edition stand, say next to the figure what is wrong with it, and do it
@@ -564,9 +576,14 @@ only to try things out. Whoever runs the page could keep a copy of the keys.
 
 - A region needs at least 3 desks. With two, each could work out the other's table. For answers that
   are not public, we suggest at least ten.
-- One cell of a region's total holds at most 49,151 people, and one cell of a desk 32,767. `publish`
-  warns when that could become tight. Then make smaller regions. Any number of regions can be added
-  up afterwards.
+- One cell of a region's total has room for 49,151 people. A larger total can start again at 0 and look
+  like a small number, and nobody would notice. No desk knows how large the others are. So `publish`
+  stops when a desk has more than its share in one cell: 49,151 divided by the number of desks. Then use
+  one more trait, or make two regions, such as one for each half of the year. Any number of regions can be
+  added up afterwards. If the whole region has no more than 49,151 people, nothing can go wrong, and
+  `--accept-large` goes on.
+- Noise needs some of this room: 10 times as many people as `--noise` says. And one cell of a single desk
+  never holds more than 32,767 people.
 - A table has at most 20,000 cells.
 - The CSV has to be in UTF-8, with column names in the first line. The values can be separated by
   commas, semicolons or tabs.

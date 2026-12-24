@@ -16,8 +16,9 @@ line. Whoever reads that language next looks for this mark.
   a tap or a message nothing turns.
 - "English" is one tap away on every screen.
 - The page says once who made the translation and who has read it. No person has read one of them yet.
-- At the message box it says when to call 999 or 111. It stands there before anything is written, so
-  nobody depends on us finding the sign in their words.
+- The first screen says in every language to call 999 in an emergency. It stands there before anything
+  is written, so nobody depends on us finding the sign in their words. A page that has turned says more
+  at the message box: which signs can't wait, and when to call 111.
 - When the guide wants to ask another website, the visitor reads the question in their own language,
   and below it the English words that would go out.
 - The sheet has two pages: one in their language, and the same in English for the surgeon.
@@ -73,7 +74,7 @@ need people. If one of these languages is yours, please correct us.
 1. Copy `sites/main/js/page/languages/es.js` and translate what stands behind each colon. Say in `madeBy` who
    made the translation and who has read it. `es-whose.js` next to it finds out for whom somebody asks
    ("mi madre"). A language can begin without one.
-2. Offer it in `OFFERS` in `sites/main/js/page/language.js`.
+2. Offer it in `OFFERS` in `sites/main/js/early.js`.
 3. Say in `tests/page/languages.test.mjs` how the language says "12 of 100" and "you", and in
    `tests/page/parts/languages.mjs` what its first screens say.
 4. Run `npm test`. It names what is missing.
@@ -108,9 +109,9 @@ drawn and checked again: the people, the scales, the sheet. And the letters of a
 load than those of Panjabi and Gujarati.
 
 Nobody here can tell whether the page recognises a sign that can't wait in Panjabi, Gujarati, Urdu,
-Bengali or Arabic. So on every translated page the line about 999 and 111 stands at the message box, before
-anything is written. The English page doesn't have it, and whoever writes to it in one of these languages
-stays on it. And whoever adds one of them needs somebody who grew up with it.
+Bengali or Arabic. Whoever writes in one of these languages stays on the English page, so that page, too,
+names 999 on its first screen. Every translated page also says at the message box which signs can't wait,
+and when to call 111. And whoever adds one of these languages needs somebody who grew up with it.
 
 ## Our words are not the official ones
 

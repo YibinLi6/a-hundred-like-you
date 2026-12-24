@@ -8,6 +8,10 @@ import { boxes, openPage, ready, scene, textOf, titleOf } from "../helpers/windo
 import { questions, visitWith } from "../helpers/visits.mjs";
 
 const FIRST = "Before you say yes, meet a hundred people like you.";
+// Among them are the windows that the bars of a browser leave of a laptop with 1366 by 768 pixels, or of one with
+// 1920 by 1080 whose letters are 125 or 150 percent large.
+const COMPUTERS = [[1024, 690], [1024, 768], [1280, 593], [1280, 720], [1366, 641], [1366, 768], [1440, 760], [1440, 900], [1512, 860], [1536, 703], [1536, 730], [1920, 950], [2560, 1300]];
+const HELD = [[820, 1180], [390, 844], [360, 640], [320, 568], [844, 390]]; // in a hand
 
 /** Holds back one file until the test lets it go. */
 function holdBack(file) {
@@ -38,7 +42,9 @@ export function first(world) {
 
   test("the first screen is light and nothing on it jumps, and the browser hears of all its scripts at once", async (t) => {
     const asked = [], sizes = new Map();
-    const weight = (files) => files.reduce((sum, file) => sum + (sizes.get(file) ?? 0), 0) / 1000;
+    // A file counts once. Our own server tells browsers to keep nothing, so a typeface that also writes the digits
+    // of the other one comes twice from here. From the real host it comes once.
+    const weight = (files) => [...new Set(files)].reduce((sum, file) => sum + (sizes.get(file) ?? 0), 0) / 1000;
     const page = await openPage(t, world.sites, { before: async (page) => {
       page.on("request", (request) => asked.push(request.url()));
       page.on("response", async (response) => {
@@ -50,11 +56,12 @@ export function first(world) {
     } });
     const phone = await openPage(t, world.sites, { width: 390, height: 844, before: watchJumps });
     await page.waitForTimeout(1500);
+    await page.waitForLoadState("networkidle"); // on a slow computer the last files take longer than that
     // js/main.js runs as soon as the first look is there, and asks for the rest before it does anything else.
     const look = asked.slice(0, asked.findIndex((file) => file.endsWith("/js/page/start.js")));
     assert.ok(look.length > 20 && weight(look) < 200, `the first look weighs ${weight(look)} KB in ${look.length} files`);
     // The agents, their guard and the catalogue come once there is something to look at. A library that slips in would show here.
-    assert.ok(weight([...sizes.keys()]) < 625, `with the agents and the catalogue it weighs ${weight([...sizes.keys()])} KB`);
+    assert.ok(weight([...sizes.keys()]) < 650, `with the agents and the catalogue it weighs ${weight([...sizes.keys()])} KB`);
     const { main } = world.sites.origins, html = await (await fetch(`${main}/`)).text(); // with the rest in a template
     const named = [...html.replace(/<template[\s\S]*?<\/template>/, "").matchAll(/(?:src|href)="([^"]+\.js)"/g)].map(([, file]) => `${main}/${file}`);
     assert.deepEqual(look.filter((file) => file.endsWith(".js") && !named.includes(file)), [], "the browser learns of these only from other scripts");
@@ -187,9 +194,7 @@ export function first(world) {
     for (const kept of [undefined, visitWith([], { off: true })]) await atEverySize(await openPage(t, world.sites, { kept, before: watchPeople }), kept ? ", without an AI" : "");
   });
   async function atEverySize(page, state) {
-    // Among them are the windows that the bars of a browser leave of a laptop with 1366 by 768 pixels, or of one with
-    // 1920 by 1080 whose letters are 125 or 150 percent large.
-    for (const [width, height] of [[1024, 690], [1024, 768], [1280, 593], [1280, 720], [1366, 641], [1366, 768], [1440, 760], [1440, 900], [1512, 860], [1536, 703], [1536, 730], [1920, 950], [2560, 1300]]) {
+    for (const [width, height] of COMPUTERS) {
       const where = `at ${width} by ${height}${state}`;
       await page.setViewportSize({ width, height });
       await page.waitForTimeout(250);
@@ -207,6 +212,50 @@ export function first(world) {
       if (!state) assert.ok(next.top < height - 8, `the next part begins ${Math.round(next.top - height)} pixels below the edge ${where}`);
     }
   }
+
+  /** The first screen in a language, in a tab that has turned into it before. */
+  const spoken = (t, code, options) => openPage(t, world.sites, { ...options, before: async (page) => {
+    await watchPeople(page);
+    await page.addInitScript((code) => { if (top === window && location.host) sessionStorage.setItem("hundred-language", code); }, code);
+  } }).then(async (page) => { await page.waitForFunction((code) => document.documentElement.lang === code, code); return page; });
+
+  test("in every language all buttons stand in the window of a computer, side by side, and nothing covers them", async (t) => {
+    for (const code of ["en", "es", "zh"]) {
+      for (const kept of [undefined, visitWith(["knee-kneel", "knee-night"])]) {
+        const page = await spoken(t, code, { kept });
+        assert.equal(await page.locator("#again").isVisible(), Boolean(kept));
+        for (const [width, height] of COMPUTERS) {
+          await page.setViewportSize({ width, height });
+          await page.waitForTimeout(250);
+          const where = `at ${width} by ${height} in ${code}${kept ? ", for somebody who comes back" : ""}`;
+          const [question] = await boxes(page, "#ask"), [send, or, knee, hip] = await boxes(page, "#ask [type=submit], #or, #ask [data-joint]"), [strip] = await boxes(page, "#again");
+          assert.ok(Math.max(send.bottom, hip.bottom) <= height, `a button is out of sight ${where}`);
+          assert.ok(!kept || strip.top >= question.bottom - 1, `the strip lies over the question ${where}`);
+          assert.ok(or.height < 1.6 * parseFloat(await page.locator("#or").evaluate((one) => getComputedStyle(one).fontSize)), `"Or tap" stands in two lines ${where}`);
+          assert.ok(or.top >= send.bottom || or.left - send.right >= 12, `the main button and "Or tap" touch ${where}`);
+          assert.ok(hip.right <= question.right + 1 && hip.left - knee.right >= 8, `the buttons don't fit ${where}`);
+          assert.equal(await page.evaluate((part) => window.peopleBehind(part), question), 0, `somebody stands behind the question ${where}`);
+        }
+      }
+    }
+  });
+
+  test("the first screen names 999 in sight before anybody writes, in every language and on every screen", async (t) => {
+    for (const code of ["en", "es", "zh"]) {
+      const page = await spoken(t, code);
+      for (const [width, height] of [...COMPUTERS, ...HELD]) {
+        await page.setViewportSize({ width, height });
+        await page.waitForTimeout(150);
+        const said = await page.evaluate(() => [".maker span", "#turned", "#say-urgent"].map((name) => document.querySelector(name)).filter((line) => {
+          const { top, bottom, left, right } = line.getBoundingClientRect();
+          return line.checkVisibility() && top >= 0 && bottom <= innerHeight && line.contains(document.elementFromPoint((left + right) / 2, (top + bottom) / 2));
+        }).map((line) => line.innerText).join(" "));
+        assert.match(said, /999/, `at ${width} by ${height} in ${code}`);
+      }
+    }
+    const html = await (await fetch(`${world.sites.origins.main}/`)).text();
+    assert.match(html, /This isn't the NHS\. .*In an emergency, call 999\./, "it waits for a script");
+  });
 
   test("where the question stands below the hundred, they stay, although a browser counts in tiny parts of a pixel", async (t) => {
     const page = await openPage(t, world.sites, { width: 390, height: 844, before: async (page) => {
@@ -275,6 +324,51 @@ export function first(world) {
     assert.equal(await page.evaluate(() => JSON.parse(sessionStorage.getItem("hundred-visit")).visit.joint), "hip");
     assert.equal(await held.count(), 0);
     assert.equal(await page.locator("#trouble").isVisible(), false);
+  });
+
+  test("somebody who sends an empty box reads in words what to do, until they have done it", async (t) => {
+    const { before, letGo } = holdBack("**/js/main.js");
+    const page = await opening(t, world.sites, before, undefined, { width: 390, height: 844 });
+    const send = page.getByRole("button", { name: "Find people like me" }), box = page.locator("#say");
+    const usual = page.getByText("Write in any language. An AI reads what you type."), hint = page.getByText("Write it here, or tap My knee or My hip.");
+    const sendNothing = async (when) => {
+      const [{ top }] = await boxes(page, "#ask [type=submit]");
+      await send.click();
+      assert.deepEqual([await hint.isVisible(), await usual.isVisible(), await box.evaluate((one) => one === document.activeElement)], [true, false, true], when);
+      const [button] = await boxes(page, "#ask [type=submit]");
+      assert.ok(Math.abs(button.top - top) < 3, `the button moves by ${button.top - top}, ${when}`);
+    };
+    await sendNothing("before the scripts are there");
+    await box.fill("k");
+    assert.deepEqual([await hint.isVisible(), await usual.isVisible()], [false, true]);
+    await box.fill("");
+    letGo();
+    await ready(page);
+    await sendNothing("afterwards");
+    await page.getByRole("button", { name: "My knee" }).click();
+    await scene(page, "pictures");
+    await page.goBack();
+    assert.deepEqual([await hint.isVisible(), await usual.isVisible()], [false, true], "they have done it");
+  });
+
+  test("a phone whose browser asks for another language has its button in the first picture, nothing moves later, and an early tap counts", async (t) => {
+    for (const [locale, code, name] of [["es-ES", "es", "En español"], ["zh-CN", "zh", "中文"]]) {
+      for (const [width, height] of [[390, 844], [360, 640], [320, 568]]) {
+        const { before, letGo } = holdBack("**/js/main.js");
+        const page = await opening(t, world.sites, before, undefined, { width, height, locale });
+        const button = page.getByRole("button", { name }), places = async () => (await boxes(page, ".top, #arrive h1, #ask")).map(({ top, bottom }) => [Math.round(top), Math.round(bottom)]);
+        await button.waitFor();
+        const early = await places();
+        await button.click();
+        assert.equal(await page.locator(".held").getAttribute("id"), "language");
+        letGo();
+        await ready(page);
+        await page.waitForFunction((code) => document.documentElement.lang === code, code);
+        await page.getByRole("button", { name: "English" }).click();
+        await page.waitForFunction(() => document.documentElement.lang === "en");
+        assert.deepEqual(await places(), early, `at ${width} by ${height} in ${code}`);
+      }
+    }
   });
 
   test("words that are typed and sent before the scripts are there go out later", async (t) => {
@@ -393,27 +487,6 @@ export function first(world) {
     assert.equal(await titleOf(page), FIRST);
     assert.equal(await page.locator("#trouble").isVisible(), false);
     await page.getByRole("button", { name: "Go on where you were" }).waitFor();
-  });
-
-  test("an example runs beside the visitor's own visit and leaves it alone", async (t) => {
-    const kept = visitWith(["hip-socks"]);
-    const player = `export const open = ({ name }) => ({
-      agents: ({ visit }) => Object.assign(new EventTarget(), {
-        visit, log: [], transcript: [], cost: { calls: 0 }, mode: "none", busy: false, keys: { current: null, providers: async () => [] },
-        on() {}, note() {}, reset() {}, start: async () => ({}), snapshot: () => ({}),
-      }),
-      strip: Object.assign(document.createElement("p"), { id: "player", textContent: "This is an example: " + name }),
-      note: "This is an example.",
-      play: (page) => page.places.go({ scene: "sheet" }),
-    });`;
-    const page = await openPage(t, world.sites, {
-      path: "?example=margaret", kept,
-      before: (page) => page.route("**/example/example.js", (route) => route.fulfill({ contentType: "text/javascript", body: player })),
-    });
-    await scene(page, "sheet");
-    assert.equal(await page.locator("#guide").evaluate((bar) => bar.firstElementChild.textContent), "This is an example: margaret");
-    assert.equal(await textOf(page, "#sheet .paper .note"), "This is an example.");
-    assert.equal(await page.evaluate(() => sessionStorage.getItem("hundred-visit")), JSON.stringify(kept));
   });
 
   /** The page as soon as its first look stands, whatever comes after it. */

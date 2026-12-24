@@ -3,6 +3,7 @@
 
 import { fill, fitToText, onResize } from "../../ui/dom.js";
 import { t } from "../../ui/translate.js";
+import { nothingToSend } from "../early.js";
 
 const WITHOUT_AI = t`No AI: the page looks for words it knows. What you type stays here.`;
 
@@ -47,7 +48,7 @@ export function arrive() {
         event.preventDefault();
         const words = box.value;
         if (words.trim()) page.say(words).then(() => write(""));
-        else box.focus();
+        else nothingToSend();
       });
       for (const button of section.querySelectorAll("[data-example]")) {
         button.addEventListener("click", () => {
@@ -57,6 +58,7 @@ export function arrive() {
       }
       for (const button of section.querySelectorAll("[data-joint]")) {
         button.addEventListener("click", () => {
+          write(box.value); // whoever sent an empty box has now done what it said below
           page.visit.setJoint(button.dataset.joint);
           page.places.go({ scene: "arrive", view: "pictures" });
         });

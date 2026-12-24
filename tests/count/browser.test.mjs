@@ -27,9 +27,7 @@ before(async () => {
   if (skip) return;
   const data = await buildDesks();
   site = await mkdtemp(path.join(tmpdir(), "count-page-"));
-  await cp(inRoot("shared", "count"), path.join(site, "count"), { recursive: true });
-  await cp(inRoot("shared", "ui", "translate.js"), path.join(site, "ui", "translate.js"));
-  await cp(inRoot("shared", "catalogue"), path.join(site, "catalogue"), { recursive: true });
+  await cp(inRoot("shared"), site, { recursive: true }); // all of it, as on our sites: the sentences need files from other folders
   await cp(inRoot("kit", "lib"), path.join(site, "kit", "lib"), { recursive: true });
   await cp(inRoot("data", "desks.json"), path.join(site, "desks.json"));
   const headers = headersFile();

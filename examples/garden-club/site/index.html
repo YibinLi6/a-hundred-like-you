@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Hollow Lane Garden Club</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="style.css">
+    <script type="module" src="site.js"></script>
+  </head>
+  <body>
+    <h1>Hollow Lane Garden Club</h1>
+    <p>We share four garden beds behind the old school. The club is made up. This page shows how one website's assistant can ask another's.</p>
+    <table>
+      <thead><tr><th>Bed</th><th>How you work at it</th><th>For a year</th><th>Free?</th></tr></thead>
+      <tbody id="beds"></tbody>
+    </table>
+    <h2 id="ask">Ask the club</h2>
+    <p>Which bed suits you? And if you are thinking about a new knee: how many people like you could kneel again? For that, our assistant asks <a href="https://a-hundred.like-you.workers.dev/">A Hundred Like You</a>.</p>
+    <p>Your messages go to the AI provider that you choose in the settings. Before the assistant asks another website, you see what it wants to send, and you can say no.</p>
+    <p id="assistant-status" role="status">Connecting the assistant. The page works without it, too.</p>
+    <section id="agent-app" aria-labelledby="ask">
+      <div data-ns-slot="header"></div>
+      <div data-ns-slot="chat"></div>
+      <div data-ns-slot="agents"></div>
+      <div data-ns-slot="settings"></div>
+    </section>
+  </body>
+</html>

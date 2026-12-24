@@ -140,6 +140,12 @@ const WILL_IT_HELP = new RegExp(`${WHAT}\\b${HELPS}\\b.{0,30}\\b${NEW_JOINT}\\b|
 // What people ask about the page itself: whose it is, where its figures come from, who is answering,
 // and what it is for. asks.js has the words for all they may ask.
 const ABOUT_THE_PAGE = ["owner", "source", "guide", "page"];
+// The recovery desk has a card on this. "Does somebody come to my home and help?" is not about who is
+// talking here, and "Can I have it if I live alone?" is not for a doctor.
+const isOnTheirOwn = (text) => topicsIn(text).some((topic) => topic === "living alone" || topic === "help at home");
+// What to eat only a doctor can tell, also with one of these on their mind: "Can I drink wine with my tablets?"
+// Next to another topic food is not what they ask about: "How do I carry my breakfast with crutches?"
+const EATING_AND = new Set(["painkillers", "clots", "stitches", "swelling", "sleeping", "insomnia", "recovery", "strength", "before the operation", "full knee", "partial knee"]);
 const QUESTION = /[?？؟]\s*$|^\s*(?:what|whats|how|which|who|whos|whose|where|when|why|can|could|may|must|is|are|was|were|am|does|do|did|has|have|will|would|should|tell|show|find|explain)\b/i;
 // "Still struggling, can I get more physio?"
 const ASKS_INSIDE = /\b(?:can|could|should|do|does|will|would|is|are|what|when|how|who|which|where|why) (?:i|we|she|he|they|it|you|this|that|the|there|to)\b/;
@@ -155,8 +161,9 @@ const ABOUT_THE_PERSON = /\bbone on bone\b|\barthritis\b|\bx ?rays?\b|\b(?:docto
 
 const sentencesIn = (text) => String(text).split(/(?<=[.!?。！？؟])\s*|\n+/).filter((sentence) => /[\p{L}\p{N}]/u.test(sentence));
 const WHAT_IF = /^(?:and |but |so )?(?:what (?:if|happens)|y (?:que )?si|que (?:pasa|pasaria) si|et si|que se passe|e se|cosa succede|was (?:ist|passiert)|und wenn|a (?:co )?jesli|co (?:jesli|sie stanie)|si daca|ce se intampla|dar daca|ya)\b|[如]果|会怎|會怎/;
-// "It's my left hip."
-const AROUND_A_JOINT = /^(?:its?|is|s|my|the|our|her|his|mums?|moms?|dads?|left|right|both|other|one|old|bad|new|knees?|hips?|please)$/;
+// "It's my left hip." "Sorry, I meant my hip, not my knee."
+const AROUND_A_JOINT = /^(?:its?|is|s|my|the|our|her|his|mums?|moms?|dads?|left|right|both|other|one|old|bad|new|knees?|hips?|please|no|not|sorry|actually|i|mean|meant|about)$/;
+const NOT_THE_JOINT = /\bnot (?:(?:my|the|her|his) )?(?:(?:left|right|new) )?(?:knee|hip)s?\b/g;
 const SHORT_IN_SIGNS = 6;
 const asksOpenly = (sentence) => QUESTION.test(sentence) || WONDERS.test(fold(sentence).text);
 const isQuestion = (sentence) => asksOpenly(sentence) || ASKS_INSIDE.test(fold(sentence).text);
@@ -190,7 +197,7 @@ export class Words {
 
   /** The joint a text is about, in any language we know the word in, or null. */
   jointIn(text) {
-    const folded = fold(text).text;
+    const folded = fold(text).text.replace(NOT_THE_JOINT, " ");
     const written = String(text).normalize("NFC");
     const [knee, hip] = [JOINTS.knee, JOINTS.hip].map((words) => words.folded.test(folded) || words.written.test(written));
     if (knee && hip) {
@@ -280,21 +287,33 @@ export class Words {
    * or what it means. Every question goes to one of them.
    */
   asksFor(text) {
+    if (this.#tellsWhatItIsAbout(text)) return ["recovery"];
     const codes = this.#codes;
     // "What can I ask you?" is about the page, and not about the surgeon.
     const isSheet = (sentence) => isAsked("sheet", sentence, codes) && !["page", "next"].some((kind) => isAsked(kind, sentence, codes));
     // "How are they like me?" is about the figures, whatever else is in it.
-    const isOurs = (request) => isSheet(request) || this.asksWhetherToOperate(request) || this.asksAboutThePage(request) || ["privacy", "alike", "doctor"].some((kind) => isAsked(kind, request, codes));
+    const isOurs = (request) => isSheet(request) || this.asksWhetherToOperate(request) || this.asksAboutThePage(request) || this.asksADoctor(request) || ["privacy", "alike"].some((kind) => isAsked(kind, request, codes));
     const open = requestsIn(text).filter((request) => !isOurs(request));
     const isRemark = (request) => !isQuestion(request) && (!this.english || ABOUT_US.test(fold(request).text));
     const found = new Set(open.flatMap((request) => {
       const isHospital = isAsked("hospital", request, codes);
       const desks = desksFor(request, codes, !isHospital && !isRemark(request));
+      if (!desks.length && isQuestion(request) && isOnTheirOwn(request)) return ["recovery"];
       return isHospital && !desks.length ? ["hospital"] : desks;
     }));
     if (sentencesIn(text).some(isSheet)) found.add("sheet");
     for (const kind of ["compare", "meaning"]) if (this.asks(kind, text)) found.add(kind);
     return ["sheet", "hospital", "recovery", "evidence", "compare", "meaning"].filter((what) => found.has(what));
+  }
+
+  // "I live alone. What can I do?" The question only asks, and what it is about is in what they told. Goals
+  // come first: "I live alone, and I can't do my stairs. What can I do?"
+  #tellsWhatItIsAbout(text) {
+    const told = toldIn(text), questions = sentencesIn(text).filter(isQuestion);
+    if (!told.some(isOnTheirOwn) || !questions.length) return false;
+    const isOpen = (one) => this.onlyAsks(one) && !this.asksWhetherToOperate(one) && !this.asksAboutThePage(one) && !["sheet", "privacy", "meaning", "compare"].some((kind) => isAsked(kind, one, this.#codes));
+    const { asked, unasked } = this.readRequest(told.join(" "));
+    return questions.every(isOpen) && !asked.length && !unasked.length && !isAsked("ill", text, this.#codes);
   }
 
   /**
@@ -320,7 +339,19 @@ export class Words {
 
   /** Whether they ask about the page itself: "owner", "source", "guide", "page", or null. */
   asksAboutThePage(text) {
-    return ABOUT_THE_PAGE.find((kind) => this.asks(kind, text)) ?? null;
+    const requests = requestsIn(text).filter((request) => !isOnTheirOwn(request));
+    return ABOUT_THE_PAGE.find((kind) => requests.some((request) => isAsked(kind, request, this.#codes))) ?? null;
+  }
+
+  /** Whether only a doctor can tell: what goes with their illness or their medicines, and what they may eat. */
+  asksADoctor(text) {
+    const isOne = (kind, request) => isAsked(kind, request, this.#codes);
+    return requestsIn(text).some((request) => (isOne("doctor", request) && (isOne("ill", request) || !isOnTheirOwn(request))) || (isOne("food", request) && this.#isOnlyAboutFood(request)));
+  }
+
+  #isOnlyAboutFood(request) {
+    const { asked, unasked } = this.readRequest(request);
+    return !asked.length && !unasked.length && topicsIn(request).every((topic) => EATING_AND.has(topic));
   }
 
   /** True for a question about dying, or about the anaesthetic. */

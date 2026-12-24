@@ -25,6 +25,7 @@ import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
+import { spentIn } from "../../shared/agents/spent.js";
 import { openBrowser, openSites } from "../agents/helpers/sites.mjs";
 import { openAllowance } from "./allowance.mjs";
 import { judge } from "./judge.mjs";
@@ -105,16 +106,17 @@ async function play(browser, address, visit) {
       }
       const before = await page.evaluate(state);
       const started = Date.now();
-      const { turn, log, cost } = await page.evaluate(async (say) => {
+      const { turn, log } = await page.evaluate(async (say) => {
         const { agents } = window.dev;
         const known = agents.log.length;
         const turn = await agents.send(say);
-        return { turn, cost: turn.cost, log: agents.log.slice(known) };
+        return { turn, log: agents.log.slice(known) };
       }, step.say);
       const seconds = (Date.now() - started) / 1000;
       const after = await page.evaluate(state);
+      const { tokensIn, tokensOut, measured } = spentIn(log);
       const { ok, problems, facts } = judge({ step, before, after, turn, log });
-      steps.push({ say: step.say, ok, problems, seconds, tokensIn: cost.tokensIn, tokensOut: cost.tokensOut, measured: cost.measured, ...facts, goals: after.goals.map(({ quote, question, closest, by }) => ({ quote, question, closest, by })), log: log.map(({ agent, kind, reply, failed, ms, what }) => ({ agent: agent || kind, reply, failed, ms, ...(kind === "partner" ? { what } : {}) })) });
+      steps.push({ say: step.say, ok, problems, seconds, tokensIn, tokensOut, measured, ...facts, goals: after.goals.map(({ quote, question, closest, by }) => ({ quote, question, closest, by })), log: log.map(({ agent, kind, reply, failed, ms, what }) => ({ agent: agent || kind, reply, failed, ms, ...(kind === "partner" ? { what } : {}) })) });
     }
   } catch (error) {
     faults.push(error.message);

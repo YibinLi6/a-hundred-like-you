@@ -25,7 +25,6 @@ const sentences = {
   "Skip to the text": "跳到正文",
   "Skip to the guide": "跳到助手",
   "Chest pain, trouble breathing or a bad fall: call {1}. Anything else that can't wait: call {2}.": "胸口痛、呼吸困难或摔得很重：请拨打{1}。其他不能等的情况：请拨打{2}。",
-  "Watch an example": "看一个例子（英文）",
   "How it works": "如何运作",
   "AI guide": "AI助手",
   "Set up the AI guide": "设置AI助手",
@@ -35,11 +34,13 @@ const sentences = {
   "{1} you say yes,{2} meet{3} a hundred{4} people like you.": "{1}，{2}先见见{3}一百个{4}像您这样的人。",
   "Before": "点头之前",
   "After {1} hip and knee operations in England, people told the NHS what they could do again.": "英格兰{1}例换髋和换膝手术之后，人们告诉了NHS，自己能重新做些什么。",
-  "This isn't the NHS. {1}": "我们不是NHS。{1}",
+  "This isn't the NHS. {1} {2}": "我们不是NHS。{1}{2}",
   "Who made it?": "我们是谁？",
+  "In an emergency, call 999.": "紧急情况请拨打999。", // not read yet
   "What do you want to do again?": "您希望能重新做什么？",
   "Write in any language. An AI reads what you type.": "用哪种语言写都行。您写的内容由人工智能（AI）来读。",
   "No AI: the page looks for words it knows. What you type stays here.": "没有AI：本页只能找它认识的词。您写的内容留在这里。",
+  "Write it here, or tap My knee or My hip.": "请写在这里，或直接点“我的膝关节”或“我的髋关节”。", // not read yet
   "Find people like me": "找像我这样的人",
   "Or tap": "或直接点",
   "My knee": "我的膝关节",
@@ -413,6 +414,7 @@ const sentences = {
   "{1} cards": "{1}张卡片",
   "One in four who had the operation is counted.": "每四个做过手术的人中，有一个被统计在内。",
   "How sure is this?": "这个数字有多可靠？",
+  "Check it yourself": "自己核对（英文）", // not read yet
   "Give or take: {1} to {2}.": "大致在{1}到{2}之间。",
   "Read this aloud": "读给我听",
   "Stop reading": "停止朗读",
@@ -659,7 +661,8 @@ const sentences = {
 
   "And the pain?": "那疼痛呢？",
   "Pain?": "疼痛呢？",
-  "{1} had less than before.": "{1}痛得比手术前轻。",
+  "Of everyone, {1} had less than before.": "所有人里，{1}痛得比手术前轻。", // not read yet
+  "{1} people like you had less than before.": "像您这样的人里，{1}痛得比手术前轻。", // not read yet
   "had less pain than before the operation": "的疼痛比手术前轻了",
   "Then these are people who started out like you.": "这样，这里统计的就是手术前情况和您相似的人。",
   "Counted from {1} people who said before and after how bad the pain was.": "统计了{1}人，他们在手术前和手术后都说过痛得有多厉害。",
@@ -978,6 +981,8 @@ const sentences = {
   "Which hospitals could I choose from, and how long is the wait at each?": "我可以选哪些医院？每家要等多久？",
   "What could happen if I waited, or tried exercise first?": "如果我再等一等，或先试试锻炼，可能会怎么样？",
   "What can I do if my own exercises are not enough, and who can send me for more help?": "如果自己锻炼还不够，我还能做什么？谁可以帮我转介，得到更多帮助？",
+  "How long is the kind of new knee you use likely to last at my age, and what happens if it wears out?": "在我这个年龄，您用的这种人工膝关节大概能用多少年？如果磨损了怎么办？", // not read yet
+  "How long is the kind of new hip you use likely to last at my age, and what happens if it wears out?": "在我这个年龄，您用的这种人工髋关节大概能用多少年？如果磨损了怎么办？", // not read yet
   "Which number should I call, day or night, if something worries me after the operation?": "手术后如果有什么事让我担心，不管白天还是晚上，应该打哪个电话？",
   "What should I have ready at home, and which aids can I borrow?": "家里我应该准备好什么？可以借哪些辅助用具？",
   "I live alone. What must be in place before you send me home, and who will arrange it?": "我一个人住。让我回家之前，必须安排好什么？由谁来安排？",
@@ -999,6 +1004,13 @@ const sentences = {
   "This is what my job asks of my legs. When could I go back, and what should change at first?": "我的工作对腿的要求是这样的。我什么时候可以回去工作？刚开始应该改变什么？",
   "How soon may I try to kneel on the new knee, and how will I know that it is ready?": "多久以后我可以试着用新换的膝关节跪下？怎么知道可以了？",
   "How will we know that I am on track, and what do we do if I'm not?": "怎么知道我恢复得顺不顺利？如果不顺利，该怎么办？",
+  "How much weight may I put on the leg, and who will be with me for the first steps?": "我动过手术的腿可以承受多少重量？走头几步时，谁会陪在我身边？", // not read yet
+  "When may I fly, or sit for hours in a car or a train, and do I need anything against blood clots?": "我什么时候可以坐飞机，或者坐几个小时的汽车、火车？需要用什么来预防血栓吗？", // not read yet
+  "When may I have sex again, and is there any position I should avoid?": "我什么时候可以恢复性生活？有没有应该避免的姿势？", // not read yet
+  "Which sports may I go back to, and when? Which should I leave out?": "我可以重新做哪些运动？什么时候可以开始？哪些最好不要做？", // not read yet
+  "How long may the skin stay numb and the joint feel warm or click, and when should I call you?": "皮肤发麻、关节发热或有响声，多长时间内算正常？什么时候我应该给您打电话？", // not read yet
+  "How long will the operation take, and can I be asleep or drowsy for it?": "手术要做多久？手术时我可以睡着，或者半睡半醒吗？", // not read yet
+  "When must I stop eating and drinking, and which of my medicines may I take that day?": "我从什么时候起不能再吃东西、喝水？平时吃的药，哪些当天可以吃？", // not read yet
 
   // --- The guide's bar at the foot of the page ----------------------------------------------------
 
@@ -1065,6 +1077,7 @@ const sentences = {
   "{1}:": "{1}：",
   "two of our own websites": "我们自己的两个网站",
   "two other websites": "另外两个网站",
+  "another website": "另一个网站", // not read yet
   "our own website about what research has found": "我们自己的网站，讲医学研究发现了什么",
   "our own website about the first weeks at home": "我们自己的网站，讲回家后的头几周",
   "our own website, not run by the hospital": "我们自己的网站，不是医院的",
@@ -1115,7 +1128,6 @@ const sentences = {
   "{1} characters went out and {2} came back.": "发出{1}个字符，收回{2}个。",
   "That is {1} tokens, the units AI companies charge by.": "也就是{1}个词元（token），AI公司按它计费。",
   "That is about {1} tokens, the units AI companies charge by.": "大约是{1}个词元（token），AI公司按它计费。",
-  "The company charged ${1}.": "那家公司收费{1}美元。",
   "No answer came back.": "没有收到回答。",
   "One of them got no answer.": "其中一次没有收到回答。",
   "{1} of them got no answer.": "其中{1}次没有收到回答。",

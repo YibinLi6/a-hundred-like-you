@@ -24,11 +24,11 @@ They share these:
 | `records.mjs` | reads the files from NHS England |
 | `regions.mjs` | the nine regions of England |
 | `origins.mjs`, `origins.json` | our twelve web addresses, on this computer and online |
-| `epoch.mjs` | writes `epoch.json`, which names every file of this edition by its hash |
+| `epoch.mjs` | writes `epoch.json`, which names the data files of this edition by their hashes |
 | `headers.mjs` | the headers that our websites send |
 | `preload.mjs` | names in every page the files its scripts import, so that a browser fetches them all at once |
 | `heads.mjs` | writes whole addresses into the heads of our pages, for the picture that a link to them shows |
-| `missing.mjs` | finds files that a page asks for and nobody has made |
+| `missing.mjs` | finds files that a page or a script asks for and nobody has made |
 | `leftovers.mjs` | finds what must never go online, such as a private key |
 | `replace.mjs` | uploads new versions of our websites, then switches all of them over, or none |
 | `cloudflare.mjs` | the commands of Cloudflare's own tool |

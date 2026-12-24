@@ -10,13 +10,14 @@ export class Leaving {
 
   /** :param onEntry: called after each new entry */
   constructor({ onEntry = () => {} } = {}) {
-    const note = (address, words) => {
+    const note = (address, words, time = performance.now()) => {
       const { host, href } = new URL(address, location.href);
       const text = words === undefined || words === null ? null : typeof words === "string" ? words : JSON.stringify(words);
-      this.#entries.push({ time: performance.now(), host, address: href, words: text });
+      this.#entries.push({ time, host, address: href, words: text });
       onEntry();
     };
-    new PerformanceObserver((list) => list.getEntries().forEach(({ name }) => note(name, new URL(name).search || null))).observe({ type: "resource", buffered: true });
+    // The browser reports a file when it is here. On a slow line that is long after the page has asked for it.
+    new PerformanceObserver((list) => list.getEntries().forEach(({ name, startTime }) => note(name, new URL(name).search || null, startTime))).observe({ type: "resource", buffered: true });
 
     const addresses = new WeakMap();
     listenIn(globalThis, "fetch", (_, address, { body } = {}) => note(address.url ?? address, body));
