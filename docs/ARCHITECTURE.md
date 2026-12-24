@@ -369,9 +369,9 @@ that call it. The page itself runs `hundred`.
 **The same figure for other people.** "Why is mine lower than everyone's?" "And for men?" "What about people over
 80?" The tables hold the answer, and code gives it (`sites/main/js/compare/`), with an AI and without one. In English,
 Spanish and Chinese it understands the question itself, before any model is asked. Otherwise the guide calls `compare`
-and learns only that there is an answer: the figures in it are references, and it isn't told whom of the groups the
-visitor belongs to. The page goes to "Why 12 and not 30?", where each group stands in a row of its own, and a tap puts
-these people on the stage. What the visitor said about themselves stays as it is.
+and gets finished sentences. The figures in them are references. It can read that two groups of everyone hardly differ,
+but not to which of them the visitor belongs. The page goes to "Why 12 and not 30?", where each group stands in a row
+of its own, and a tap puts these people on the stage. What the visitor said about themselves stays as it is.
 
 Three rules hold for all of it. Nothing is called a cause. No figure is about fewer than 100 people. And every row is
 counted over the same regions as the answer beside it. `ages.json` can't leave a region out, so there are no ages

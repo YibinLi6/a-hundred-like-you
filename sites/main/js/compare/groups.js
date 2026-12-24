@@ -121,12 +121,14 @@ export class Groups {
 
   /**
    * The groups of a fact that a sentence names: the one that somebody asked about, or else the first, and the farthest from
-   * it. It names only those that have a figure: hardly anybody had no pain in the knee before the operation.
+   * it. It names only those that have a figure: hardly anybody had no pain in the knee before the operation. An age that
+   * somebody asked about stays alone, and so does how it was before. Next to it stands everyone.
    */
   ends(question, fact, value = null) {
-    const told = Object.keys(GROUPS[fact]).filter((one) => this.everybody(question, fact, one));
-    const one = told.includes(value) ? value : told[0], last = told.at(-1);
-    return told.length < 2 ? told : [one, one === last ? told[0] : last];
+    const told = Object.keys(GROUPS[fact]).filter((one) => this.everybody(question, fact, one)), isThere = told.includes(value);
+    if (told.length < 2 || (isThere && [AGE, "now"].includes(fact))) return isThere ? [value] : told;
+    const one = isThere ? value : told[0], last = told.at(-1);
+    return [one, one === last ? told[0] : last];
   }
 
   /** Those of them who were like the people of a step otherwise. */

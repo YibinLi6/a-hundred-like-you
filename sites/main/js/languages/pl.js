@@ -82,7 +82,7 @@ export default {
   topics: { now: "jak było przed operacją", disability: "niepełnosprawność lub jej brak", conditions: "inne choroby", sex: "płeć", long: "jak długo trwał ten problem", anxious: "niepokój lub przygnębienie" },
   sameAnswers: (n, topics) => `To ${n} osób, które tak samo odpowiedziały na te pytania: ${topics}.`,
   everybody: (n, joint) => `To wszystkie osoby z nowym ${{ knee: "kolanem", hip: "biodrem" }[joint]}, które odpowiedziały na to pytanie: ${n}.`,
-  ages: ({ joint, fewer }) => `Większość osób z nowym ${{ knee: "kolanem", hip: "biodrem" }[joint]} miała od 60 do 79 lat, a ${FEWER[fewer] ?? "wiek niewiele zmieniał tę liczbę"}.`,
+  ages: ({ joint, fewer }) => `Większość osób z nowym ${{ knee: "kolanem", hip: "biodrem" }[joint]} miała od 60 do 79 lat, a ${FEWER[fewer] ?? "ta strona może policzyć tę liczbę dla każdego wieku"}.`,
 
   wentWrong: ({ when, joint, wound, urine, allergy, bleeding, readmitted, again }) =>
     `${when} ${wound} na 100 osób zgłosiło problemy z raną, ${urine} problemy z oddawaniem moczu, ${allergy} reakcję na lek, a ${bleeding} krwawienie; ${readmitted} było znów w szpitalu, a ${again} miało kolejną operację tego samego ${JOINT[joint].of}.`,

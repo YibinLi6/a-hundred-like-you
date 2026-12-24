@@ -15,14 +15,15 @@ const { LANGUAGES, learn, sentencesOn } = await load("sites/main/js/compare/sent
 
 const ALL = ["en", "es", "fr", "de", "it", "pt", "pl", "ro", "tr", "zh"];
 /** What is only said to somebody whose own words asked for it. Code reads those in English, Spanish and Chinese. */
-const FOR_OWN_WORDS = ["whoAll", "tooFew", "notAsked", "askThem", "unasked", "noCause", "noPromise", "noStick", "howManyIllnesses"];
+const FOR_OWN_WORDS = ["whoAll", "tooFew", "countsBy", "notTold", "untoldOf", "askThem", "onTheirOwn", "noCause", "noPromise", "noStick", "howManyIllnesses"];
 const AS_THE_LANGUAGE_NEEDS = ["afterwards", "bySex"];
 
 for (const code of ALL) await Promise.all([main.learn(code), learn(code)]);
 
 /** Whatever can be said about a question: { "why largest": "Of 100 people who ...", … }. */
 function everything(question, code) {
-  const say = sentencesOn(question, code), said = { counted: say.why(), noAges: say.noAges, notBy: say.notBy(AGE), hope: say.hope(), "hope of everyone": say.hope("everyone") };
+  const say = sentencesOn(question, code), withoutAges = sentencesOn(question, code, { hasAges: false }), other = Object.keys(GROUPS).find((fact) => fact !== AGE && !question.traits.includes(fact));
+  const said = { counted: say.why(), "counted without ages": withoutAges.why(), noAges: say.noAges, notBy: say.notBy(other), "notBy without ages": withoutAges.notBy(other), hope: say.hope(), "hope of everyone": say.hope("everyone") };
   const groupOf = (fact, end) => ({ fact, value: Object.keys(GROUPS[fact]).at(end), step: {} });
   const [first, second = first] = question.traits.map((fact, i) => groupOf(fact, i % 2 ? -1 : 0));
   if (first) {
@@ -33,7 +34,7 @@ function everything(question, code) {
     const values = Object.keys(GROUPS[fact]), ends = [values[0], values.at(-1)];
     for (const away of [null, "hardly", "chance"]) said[`by ${fact}, ${away}`] = say.by(fact, { ends, away });
     said[`by ${fact}, only one is there`] = say.by(fact, { ends: [ends[0]], hasAll: false });
-    for (const value of values) said[`by ${fact}, ${value}`] = say.by(fact, { ends: [value, ends.find((end) => end !== value)], isNamed: true, away: "hardly" });
+    for (const value of values) said[`by ${fact}, ${value}`] = say.by(fact, { ends: ["now", AGE].includes(fact) ? [value] : [value, ends.find((end) => end !== value)], isNamed: true, away: "hardly" });
     if (fact === "now" || !say.canBeLikeYou) continue;
     for (const away of [null, "hardly", "chance"]) said[`by ${fact}, like you, ${away}`] = say.by(fact, { ends, likeYou: { away } });
     said[`by ${fact}, like you, one`] = say.by(fact, { ends: ends.toReversed(), isNamed: true, likeYou: { away: "chance" } });
@@ -41,9 +42,9 @@ function everything(question, code) {
   if (!say.canName) return said;
   for (const match of [{ sex: "woman", [AGE]: "80 or over" }, { disability: "yes", sex: "man", [AGE]: "under 60" }, { now: "0", sex: "man" }]) {
     if (!Object.keys(match).every((fact) => fact === AGE || question.traits.includes(fact))) continue;
-    for (const isFew of [false, true]) said[`group ${Object.values(match)} ${isFew}`] = say.group(match, "woman", { ending: "noPromise", before: "noStick", isFew });
+    for (const isFew of [false, true]) said[`group ${Object.values(match)} ${isFew}`] = say.group(match, "woman", { ending: "noPromise", before: "noStick", away: isFew ? null : "chance", isFew });
   }
-  for (const what of ["weight", "smoking", "drinking", "onTheirOwn", "job", "skin"]) said[`not asked ${what}`] = say.notAsked(what);
+  for (const what of ["weight", "smoking", "drinking", "onTheirOwn", "job", "skin"]) said[`not told ${what}`] = say.notTold(what);
   return said;
 }
 
@@ -71,7 +72,7 @@ for (const code of ALL) {
         assert.deepEqual(figuresOf(text), figuresOf(english[name]), where);
         assert.doesNotMatch(inFigures, /undefined|\bnull\b|NaN|\bfalse\b|[{}[\]]|  | [.,;]|[!–—]/, where);
         assert.match(inFigures, /[.。]$/, where);
-        assert.ok(sentencesOf(text).length <= (name.startsWith("group") ? 4 : 3), where);
+        assert.ok(sentencesOf(text).length <= (name.startsWith("group") ? 5 : 3), where); // a first word, two figures, how far they lie apart, and a last word
         if (code !== "en") assert.notEqual(languageOf(inFigures)?.code, "en", where);
       }
     }
