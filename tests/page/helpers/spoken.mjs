@@ -13,6 +13,7 @@ import { load, read } from "../../agents/helpers/source.mjs";
 import { parsed } from "./markup.mjs";
 import { textsIn } from "./sentences.mjs";
 
+const { QUESTIONS } = await load("shared/agents/asks-back.js");
 const { askedOthers, inTwo } = await load("sites/main/js/page/wording.js");
 const { sentencesIn } = await load("sites/main/js/page/markup.js");
 const { PEOPLE } = await load("sites/main/js/page/whose.js");
@@ -60,6 +61,9 @@ export async function everySentence() {
     add(ref, signs.length ? [title, limits] : when);
     for (const { call, if: those, why } of signs) add(ref, `${call.replace(/999|111/, "{1}")} if`, those, why);
   }
+
+  // What the recovery desk asks back, and what goes out for an answer.
+  add("shared/agents/asks-back.js", Object.values(QUESTIONS).flatMap(({ asks, yes, no }) => [asks, yes.says, no?.says]));
 
   // What the agents and our free AI say when something went wrong, and what the guard gives as its reason.
   const saidIn = (path) => textsIn(read(path)).map(({ text }) => text).filter((text) => /^[A-Z][^{]* .*\.$|on this computer$/.test(text) || /^[A-Z].*\{1\}.*\.$/.test(text));

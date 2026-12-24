@@ -928,6 +928,34 @@ const sentences = {
   "Two other websites have answered.": "Otras dos páginas web han respondido.", // not read yet
   "{1} other websites have answered.": "Otras {1} páginas web han respondido.", // not read yet
   "Card {1} of {2}": "Ficha {1} de {2}", // not read yet
+  // What the recovery desk asks back. A tap sends the one sentence that stands there.
+  "Will somebody be with you at home in the first days?": "¿Habrá alguien con usted en casa los primeros días?", // not read yet
+  "Do you have stairs at home?": "¿Tiene escaleras en casa?", // not read yet
+  "Do you have a job to go back to?": "¿Tiene un trabajo al que volver?", // not read yet
+  "Do you drive a car yourself?": "¿Conduce usted un coche?", // not read yet
+  "The recovery desk asks: {1}": "Nuestra página sobre la recuperación pregunta: {1}", // not read yet
+  "Yes sends only these words: {1}": "Con «Sí» se envían solo estas palabras: {1}", // not read yet
+  "No sends only these: {1}": "Con «No» se envían solo estas: {1}", // not read yet
+  "No sends nothing.": "Con «No» no se envía nada.", // not read yet
+  "Somebody will be there at home in the first days.": "Los primeros días habrá alguien en casa.", // not read yet
+  "Nobody will be there at home in the first days.": "Los primeros días no habrá nadie más en casa.", // not read yet
+  "There are stairs at home.": "En casa hay escaleras.", // not read yet
+  "There is a job to go back to.": "Hay un trabajo al que volver.", // not read yet
+  "There is a car to drive again.": "Hay un coche que volver a conducir.", // not read yet
+  "Then take this card, too.": "Entonces llévese también esta ficha.", // not read yet
+  "Then you don't need the card on stairs.": "Entonces no necesita la ficha sobre las escaleras.", // not read yet
+  "Then you don't need the card on going back to work.": "Entonces no necesita la ficha sobre la vuelta al trabajo.", // not read yet
+  "Then you don't need the card on driving.": "Entonces no necesita la ficha sobre volver a conducir.", // not read yet
+  "The recovery desk wanted to know whether somebody will be at home in the first days.": "Nuestra página sobre la recuperación quería saber si habrá alguien en casa los primeros días.", // not read yet
+  "The recovery desk wanted to know whether there are stairs at home.": "Nuestra página sobre la recuperación quería saber si en casa hay escaleras.", // not read yet
+  "The recovery desk wanted to know whether there is a job to go back to.": "Nuestra página sobre la recuperación quería saber si hay un trabajo al que volver.", // not read yet
+  "The recovery desk wanted to know whether there is a car to drive again.": "Nuestra página sobre la recuperación quería saber si hay un coche que volver a conducir.", // not read yet
+  "Your guide passed it on.": "Su guía le pasó la pregunta.", // not read yet
+  "This page passed it on.": "Esta página le pasó la pregunta.", // not read yet
+  "Your guide kept it back: you had written “{1}”.": "Su guía no se la pasó: usted ya había escrito «{1}».", // not read yet
+  "This page kept it back: you had written “{1}”.": "Esta página no se la pasó: usted ya había escrito «{1}».", // not read yet
+  "This page kept it back: one question is enough.": "Esta página no se la pasó: con una pregunta basta.", // not read yet
+  "This page kept it back: there was no good place for it.": "Esta página no se la pasó: no había un buen sitio para la pregunta.", // not read yet
   "From the desk for your hospital": "De nuestra página sobre su hospital",
   "The guide asked: {1}": "La guía preguntó: {1}",
   "{1} is somebody else's website. We don't run it and haven't checked it.": "{1} es una página web que no es nuestra. No la gestionamos ni la hemos revisado.",

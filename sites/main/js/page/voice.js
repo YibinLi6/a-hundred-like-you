@@ -108,6 +108,7 @@ export function openVoice(page, { base, saved = null }) {
       about: (regions) => aboutDesks(regions, desksIn(visit.count.regions)),
     },
   });
+  agents.on("asks-back", () => asked.update());
   const urgent = urgentNotice({ goOn: () => guide.send(visit.words.at(-1), { with: (words, options) => agents.goOn(options) }) });
 
   let turning = false; // true while the page follows what the guide just did
@@ -196,7 +197,7 @@ export function openVoice(page, { base, saved = null }) {
     await ready;
     offer.rest();
     isInPlace = true;
-    const turn = await agents.ask(ids);
+    const turn = await agents.ask(ids, { hasRoom: false });
     isInPlace = false;
     return turn;
   }

@@ -105,13 +105,16 @@ const inTurn = (lists) => [...new Set([...Array(OF_EACH).keys()].flatMap((i) => 
  * :param description: what the search is for
  * :param about: what goes into the field "about"
  * :param facts(card): what the agent should know about a card besides its title
- * :param found(cards, fits, { words, request }): called with what was found for a request, and with a
- *     Words that has learnt it. fits is false when no card is about it and these only come closest
+ * :param back: for a desk that may ask something back, with asks-back.js: { field, QUESTIONS, cardFor, questionFor }. field
+ *     tells the agent what it can ask
+ * :param found(cards, fits, { words, request, question }): called with what was found for a request, and with a
+ *     Words that has learnt it. fits is false when no card is about it and these only come closest. question is what
+ *     the desk asks back, by its id, or null
  * :param typed(): what the visitor typed, on the desk's own page. Code finds more with it than with
  *     the two words an agent makes of it. A request from another page has it in the field "about"
  * :param share: true for the bridge, where any site may use it
  */
-export function searchAction({ name, description, about: field, facts, found = () => {}, typed = () => "", share = false }) {
+export function searchAction({ name, description, about: field, facts, back = null, found = () => {}, typed = () => "", share = false }) {
   return {
     name,
     description,
@@ -122,26 +125,29 @@ export function searchAction({ name, description, about: field, facts, found = (
       properties: {
         joint: { type: "string", enum: ["knee", "hip", "not said"], description: "knee or hip. If it is about both, or nobody said: not said." },
         about: { type: "string", description: field, maxLength: 200 },
+        ...(back && { ask_back: { type: "string", description: back.field } }),
       },
       required: ["about"],
       additionalProperties: false,
     },
-    execute: async ({ joint, about }) => {
+    execute: async ({ joint, about, ask_back: wish }) => {
       const { cards, words: open } = await openShelf();
       const words = await open();
       const request = `${typed()} ${about}`.trim();
       await words.learn(request);
       const wanted = { joint: words.jointIn(request) ?? (joint === "not said" ? undefined : joint), about: request };
-      const questions = questionsIn(request, words), isLetter = questions.length > 1;
-      const fitting = isLetter ? inTurn(questions.map((about) => findCards(cards, words, { ...wanted, about }).slice(0, OF_EACH))) : findCards(cards, words, wanted);
+      const questions = questionsIn(request, words), isLetter = questions.length > 1, answer = back?.cardFor(request);
+      const fitting = answer ? cards.filter(({ ref }) => ref === answer)
+        : isLetter ? inTurn(questions.map((about) => findCards(cards, words, { ...wanted, about }).slice(0, OF_EACH))) : findCards(cards, words, wanted);
       const fits = fitting.length > 0;
       const picked = fits ? fitting : closestCards(cards, words, wanted);
-      found(picked, fits, { words, request });
+      const question = (fits && back?.questionFor(request, picked, wish)) || null;
+      found(picked, fits, { words, request, question });
       const report = (text) => (share ? { report: text } : {});
       const link = ({ ref }) => (share ? { link: new URL(`../#${ref}`, import.meta.url).href } : {});
       if (!picked.length) return { ...report(NO_CARD), cards: [], next: `${NO_CARD} Say so.` };
       return {
-        ...report(sayCards(picked, { fits, ...(isLetter && { most: OF_EACH * questions.length }) })),
+        ...report(joined([sayCards(picked, { fits, ...(isLetter && { most: OF_EACH * questions.length }) }), question ? back.QUESTIONS[question].asks : ""])),
         cards: picked.map((card) => ({ reference: `[${card.ref}]`, title: card.title, ...facts(card), ...link(card) })),
         next: `${fits ? "Choose one to three." : `${NO_CARD} Say so, then name what comes closest.`} Answer with their references in square brackets, one or two short sentences${share ? ", and the links" : ""}.`,
       };

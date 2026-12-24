@@ -254,6 +254,23 @@
 .sign p { margin-top: .25rem; font-size: 1.25rem; line-height: 1.2; }
 [data-kind="hospital"] .sign h2 { font-size: 1.375rem; } /* a name can be long */
 
+/* What the one behind the desk asks back, right at their mouth. It keeps its height while the guide makes up its mind. */
+.from-site:has(.bubble) { grid-template-rows: auto minmax(0, 1fr); row-gap: .75rem; }
+.from-site:has(.bubble) .leaves { grid-area: 2 / 1; }
+.from-site:has(.bubble) .clerk { grid-area: 1 / 2 / span 2; align-self: start; top: 0; bottom: auto; margin-top: 1rem; }
+.bubble { --ground: #FFF; --ink: #1D1B2E; grid-area: 1 / 1; position: relative; display: grid; align-items: center; padding: 1rem 1.625rem 1.125rem; background: var(--ground); color: var(--ink); font-size: 1.25rem; line-height: 1.35; }
+.bubble::after { content: ""; position: absolute; top: 1.75rem; left: calc(100% - 1px); width: 2.75rem; height: 2.5rem; background: inherit; clip-path: polygon(0 0, 100% 100%, 0 70%); }
+.bubble:focus { outline: none; }
+.bubble > * { grid-area: 1 / 1; }
+.question { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .625rem 1.5rem; }
+.question > .t-sub + p { grid-area: 2 / 1 / auto / -1; }
+.question p > span { display: inline-block; }
+.bubble:is(.open, .sent, .kept) .question { visibility: hidden; }
+.bubble.kept { background: none; color: inherit; }
+.bubble.kept::after { content: none; }
+.dots { display: flex; gap: .625rem; justify-self: center; }
+.dots i { width: .875rem; height: .875rem; border-radius: 50%; background: var(--ink); }
+
 .leaf { display: flex; flex-direction: column; padding: 1.125rem 1.625rem .75rem; font-size: 1.25rem; line-height: 1.42; }
 .leaf:not(.quoted) { --ground: #FFF; --ink: #1D1B2E; background: var(--ground); color: var(--ink); }
 .leaf-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 1.5rem; margin-bottom: .375rem; }
@@ -297,12 +314,18 @@
   .coming { --late: 0s; }
   .coming + .coming { --late: .1s; }
   .coming .clerk img { animation: reach .28s var(--late) ease-out both; }
-  .coming .leaf { animation: hand-over .55s calc(.2s + var(--late)) cubic-bezier(.3, .5, .2, 1) both; }
+  .coming .leaf, .leaf.coming { animation: hand-over .55s calc(.2s + var(--late)) cubic-bezier(.3, .5, .2, 1) both; }
   .visitor.coming img { animation: take .3s .62s ease-out both; }
 }
 @keyframes reach { from { transform: translateX(5rem); } }
 @keyframes hand-over { from { transform: translateX(100%); } }
 @keyframes take { from { transform: translateX(-1.75rem); } }
+@media (prefers-reduced-motion: no-preference) {
+  .dots i { animation: think 1.2s ease-in-out infinite; }
+  .dots i:nth-child(2) { animation-delay: .2s; }
+  .dots i:nth-child(3) { animation-delay: .4s; }
+}
+@keyframes think { 40% { opacity: .25; } 80% { opacity: 1; } }
 
 /* Too narrow for all of the picture: those behind their desks stay. */
 @media (max-width: 78rem) {
@@ -323,6 +346,11 @@
   .sign { margin: 0; padding: .5rem 1rem; }
   .sign::before { content: none; }
   [data-kind="partner"] .sign { border: var(--line) solid var(--ink); }
+  .bubble { margin: 1rem 0 .75rem; padding: .875rem 1rem 1rem; }
+  .bubble::after { top: auto; bottom: calc(100% - 1px); left: auto; right: 1.25rem; width: 1.5rem; height: 1.25rem; clip-path: polygon(0 100%, 70% 0, 100% 100%); }
+  .question { grid-template-columns: minmax(0, 1fr); }
+  .question > .t-sub + p { grid-area: 3 / 1; }
+  .question .btn { flex: 1; text-align: center; }
   .leaf, .quoted { padding: 1rem 1rem .75rem; }
   .leaf-head { display: block; }
   .leaf-head p { display: flex; justify-content: space-between; }
@@ -330,10 +358,10 @@
   .quoted > p:first-child a { display: inline; font: inherit; letter-spacing: 0; } /* the name stands right above */
   .leaf > .leaf-ask { margin-inline: -1rem; padding-inline: 1rem; }
   .leaf-foot, .leaf-foot.brief, .leaf-usual { grid-template-columns: minmax(0, 1fr); row-gap: .75rem; }
-  .coming .leaf { animation: none; }
+  .coming .leaf, .leaf.coming { animation: none; }
 }
 @media (max-width: 60rem) and (prefers-reduced-motion: no-preference) {
-  .coming .leaves { animation: unroll .55s calc(.2s + var(--late)) ease-out backwards; }
+  .coming .leaves, .leaf.coming { animation: unroll .55s calc(.2s + var(--late)) ease-out backwards; }
 }
 
 /* A letter that waits for a yes, on the answer and on the sheet (letters.js): the same picture before anything has
