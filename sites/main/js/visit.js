@@ -18,6 +18,8 @@ import { since } from "./since.js";
 import { Paper, pickQuestions, readyQuestions } from "./sheet-questions.js";
 
 export const SCENES = ["arrive", "heard", "about", "answer", "sheet"];
+/** Everything after these is about one question, and so about one joint. */
+const BEFORE_THE_QUESTIONS = ["arrive", "heard"];
 export const MAX_GOALS = 6;
 
 // The order of asking. Matching follows the catalogue instead.
@@ -47,6 +49,9 @@ const overlap = (one, other) => {
   return a !== "" && b !== "" && (a.includes(b) || b.includes(a));
 };
 
+// A picture that somebody tapped for one joint says nothing about the other when nobody was asked about it there.
+const hasWords = ({ quote, question }) => Boolean(quote || question);
+
 export class Visit extends Emitter {
   #taps = new Map();
   #goals = [];
@@ -60,6 +65,7 @@ export class Visit extends Emitter {
   #everyones = new Map(); // question id > the count of everybody's answers, without the visitor's own
   #hospital = null;
   #paper = new Paper();
+  #isStillAsked = () => true; // whether the list that an agent writes the sheet from is still about this joint
   #spoken = null; // the language of the page, unless it is English
 
   /**
@@ -98,9 +104,15 @@ export class Visit extends Emitter {
     if (!typed || findsKey(typed)) return false;
     this.words.push(typed);
     this.finder.hear(typed);
-    const joint = this.finder.jointIn(typed);
-    if (joint && !this.#jointByTap) this.#useJoint(joint);
+    // A tap counts more than a knee in a story. "It's my hip" is as good as a tap.
+    const joint = this.finder.jointIn(typed), isPlain = this.finder.isOnlyTheJoint(typed);
+    const isAnother = joint !== null && joint !== this.#joint && (isPlain || !this.#jointByTap);
+    if (isAnother) this.#useJoint(joint);
+    this.#jointByTap ||= isPlain;
     this.#changed("words");
+    if (!isAnother) return true;
+    this.#changed("joint");
+    if (!BEFORE_THE_QUESTIONS.includes(this.scene)) this.go("heard"); // there they see what became of their goals
     return true;
   }
 
@@ -129,28 +141,27 @@ export class Visit extends Emitter {
   #useJoint(joint) {
     if (this.#joint === joint) return;
     this.#joint = joint;
+    const { finder } = this, move = (id) => (id ? finder.forJoint(id, joint) : null);
     for (const goal of this.#goals) {
-      const move = (id) => this.finder.forJoint(id, joint);
-      goal.closest = goal.closest.map(move).filter(Boolean);
-      if (!goal.question) {
-        // Socks are no question for a knee. For a hip they are one, and it is the visitor's own.
-        const asked = this.finder.match(goal.quote || "", joint).goals.find(({ strong }) => strong);
-        if (asked) Object.assign(goal, { question: asked.question, closest: [] });
-        continue;
-      }
-      const question = move(goal.question);
-      // Kneeling was asked about knees only, socks about hips only.
-      if (!question) goal.closest = this.finder.neverAsked(goal.quote || "", joint) || [];
-      goal.question = question;
+      const words = goal.quote ?? "", before = goal.question ?? goal.other;
+      // Socks are no question for a knee. For a hip they are one, and it is the visitor's own.
+      goal.question = before ? move(before) : finder.match(words, joint).goals.find(({ strong }) => strong)?.question ?? null;
+      goal.closest = goal.question ? [] : goal.closest.map(move).filter(Boolean);
+      delete goal.other;
+      // Kneeling was asked about knees only, socks about hips only. The question comes back with its joint.
+      if (before && !goal.question) Object.assign(goal, { other: before, closest: finder.neverAsked(words, joint) || [] });
     }
     this.#goals = this.#goals.filter((goal, i) => !goal.question || this.#goals.findIndex((other) => other.question === goal.question) === i);
+    this.question = move(this.question);
+    this.#paper.unwrite();
+    if (this.sheet) this.#layOut();
   }
 
   // --- Goals -----------------------------------------------------------------------
 
   /** [{ id, quote, question|null, closest, state: "heard"|"kept"|"dropped", by }] */
   get goals() {
-    return this.#goals.map((goal) => ({ ...goal, closest: [...goal.closest] }));
+    return this.#goals.filter(hasWords).map((goal) => ({ ...goal, closest: [...goal.closest] }));
   }
 
   #goal(id) {
@@ -160,7 +171,7 @@ export class Visit extends Emitter {
   }
 
   #open() {
-    return this.#goals.filter((goal) => goal.state !== "dropped");
+    return this.#goals.filter((goal) => hasWords(goal) && goal.state !== "dropped");
   }
 
   #addGoal({ quote, question = null, closest = [], by, state = "heard", from = null }) {
@@ -292,15 +303,17 @@ export class Visit extends Emitter {
 
   /**
    * The visitor taps a question. `from` is the goal nobody was asked about that this one
-   * stands in for, `by` is "agent" when an agent did it for them. Returns the goal.
+   * stands in for, `by` is "agent" when an agent did it for them. It is always the question for
+   * the visitor's joint. Returns the goal.
    */
   add(questionId, { from = null, by = "tap" } = {}) {
-    const question = this.questions.get(questionId);
-    if (!question) throw new RangeError(`There is no question ${questionId}.`);
-    if (!this.#joint) this.#useJoint(question.joint);
-    const known = this.#goals.find((goal) => goal.question === questionId);
+    if (!this.questions.has(questionId)) throw new RangeError(`There is no question ${questionId}.`);
+    if (!this.#joint) this.#useJoint(this.questions.get(questionId).joint);
+    const question = this.finder.forJoint(questionId, this.#joint);
+    if (!question) throw new RangeError(`Nobody with a new ${this.#joint} was asked about ${questionId}.`);
+    const known = this.#goals.find((goal) => goal.question === question);
     if (known) known.state = "kept";
-    const goal = known || this.#addGoal({ quote: null, question: questionId, by, state: "kept", from });
+    const goal = known || this.#addGoal({ quote: null, question, by, state: "kept", from });
     this.#changed("goals");
     return { ...goal };
   }
@@ -494,7 +507,13 @@ export class Visit extends Emitter {
 
   /** The cards on the page: [{ ref, goal, title, says, ... }]. */
   get cards() {
-    return [...this.#cards.values()].filter(Boolean).map((card) => ({ ...card }));
+    return [...this.#cards.values()].filter(Boolean).map((card) => ({ ...card, goal: this.#goalFor(card.goals)?.id ?? null }));
+  }
+
+  /** The goal that a card or a figure for some questions belongs to. One that was left out only when no other does. */
+  #goalFor(ids) {
+    const isIts = ({ question }) => question && list(ids).includes(question);
+    return this.#open().find(isIts) ?? this.#goals.find(isIts);
   }
 
   /** Fetches cards from the desks that own them. Each is on the page as soon as it is there. Returns { shown, refused }. */
@@ -510,8 +529,7 @@ export class Visit extends Emitter {
     this.#cards.set(ref, null); // it has its place already, so it comes once, however many ask for it
     const card = await this.partners?.card(ref).catch(() => null);
     if (!card) return !this.#cards.delete(ref);
-    const goal = this.#open().find((item) => item.question && list(card.goals).includes(item.question));
-    this.#cards.set(ref, { ...card, ref, goal: goal?.id ?? null });
+    this.#cards.set(ref, { ...card, ref });
     this.#changed("cards");
     return true;
   }
@@ -590,8 +608,16 @@ export class Visit extends Emitter {
 
   // --- The sheet -------------------------------------------------------------------
 
+  // Not on the sheet: what belongs to a goal that was left out, and what is about the other joint only.
+  #isWanted(ids) {
+    const goal = this.#goalFor(ids);
+    if (goal) return goal.state !== "dropped";
+    return !ids.length || !this.#joint || ids.some((id) => this.questions.get(id)?.joint === this.#joint);
+  }
+
   #ready() {
-    return readyQuestions({ goals: this.#open(), cards: this.cards, figures: this.figures, finder: this.finder, told: this.text });
+    const cards = this.cards.filter((card) => this.#isWanted(list(card.goals))), figures = this.figures.filter(({ question }) => this.#isWanted([question]));
+    return readyQuestions({ goals: this.#open(), cards, figures, finder: this.finder, told: this.text });
   }
 
   /**
@@ -599,6 +625,7 @@ export class Visit extends Emitter {
    * [{ id, kind, goal, about, asked, ask }]. ask is a question in English that fits without any AI.
    */
   material() {
+    this.#isStillAsked = since(() => this.#joint);
     return pickQuestions(this.#ready(), this.#open(), this.#paper.wishes).questions;
   }
 
@@ -623,6 +650,7 @@ export class Visit extends Emitter {
    * Returns { accepted: [{ ask, askEn, source, goal }], refused: [{ ask, why }] }.
    */
   async writeSheet(proposal = {}) {
+    if (!this.#isStillAsked()) return { accepted: [], refused: [{ ask: "", why: `The visitor has said meanwhile that it is their ${this.#joint}.` }] };
     const { guard } = await import("../guard/guard.js"); // an agent writes it, so the guard is here by now
     const result = this.#paper.write(proposal, this.#ready(), { typed: this.text, theirs: this.finder.language, guard });
     if (result.accepted.length) this.#layOut();
@@ -684,7 +712,7 @@ export class Visit extends Emitter {
       words: [...this.words],
       joint: this.#joint,
       jointByTap: this.#jointByTap,
-      goals: this.goals,
+      goals: this.#goals.map((goal) => ({ ...goal })), // also those that wait for their joint
       taps: [...this.#taps],
       choices: [...this.#choices],
       cards: [...this.#cards.keys()],
