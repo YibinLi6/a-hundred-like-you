@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import { gzipSync } from "node:zlib";
-import { FINGER, FROM_RECORDS, isHospitals, isRegions, NARROW, PAGES, PAPER, PHONE, TABLET, TOUCH, unfoldAll, visit, when, WIDE } from "../helpers/browser.mjs";
+import { FINGER, FROM_RECORDS, isRegions, NARROW, PAGES, PAPER, PHONE, TABLET, TOUCH, unfoldAll, visit, when, WIDE } from "../helpers/browser.mjs";
 import { brokenWords, cutOff, hardToRead } from "../helpers/reading.mjs";
 
 /**
@@ -17,17 +17,15 @@ const MOST = 240, MOST_TO_READ = 105;
 /** Pages that nobody can write to. */
 const NO_GUIDE = ["the notes of the evidence desk", "a region"];
 
-/** Most of a hospital's page is behind lines that unfold. So there we look twice. */
-async function foldedAndNot(page, name, look) {
+/** Most of a desk's page is behind lines that unfold. So there we look twice. */
+async function foldedAndNot(page, look) {
   await look();
-  if (!isHospitals(name)) return;
-  await unfoldAll(page);
-  await look();
+  if (await unfoldAll(page)) await look();
 }
 
 for (const name of Object.keys(PAGES)) {
   describe(name, isRegions(name) ? FROM_RECORDS : when, () => {
-    test("on a phone everything to tap is large enough", () => visit(name, PHONE, async (page) => {
+    test("on a phone everything to tap is large enough", () => visit(name, PHONE, (page) => foldedAndNot(page, async () => {
       const small = await page.locator("button, .btn, summary, label, textarea, a").evaluateAll((all, touch) => {
         // In some lists a finger can tap anywhere in the line.
         const partToTap = (one) => (getComputedStyle(one).position === "static" && getComputedStyle(one, "::after").position === "absolute" ? one.offsetParent : one);
@@ -37,10 +35,10 @@ for (const name of Object.keys(PAGES)) {
           .filter(({ height }) => height < touch);
       }, TOUCH);
       assert.deepEqual(small, []);
-    }, FINGER));
+    }), FINGER));
 
     for (const [size, viewport] of Object.entries({ "wide screen": WIDE, tablet: TABLET, phone: PHONE, "small phone": NARROW })) {
-      test(`${size}: nothing runs off the side, and every word is easy to read`, () => visit(name, viewport, (page) => foldedAndNot(page, name, async () => {
+      test(`${size}: nothing runs off the side, and every word is easy to read`, () => visit(name, viewport, (page) => foldedAndNot(page, async () => {
         assert.ok(await page.evaluate(() => document.scrollingElement.scrollWidth <= innerWidth));
         assert.deepEqual(await page.evaluate(cutOff), []);
         assert.deepEqual(await page.evaluate(brokenWords), []);
@@ -54,7 +52,7 @@ for (const name of Object.keys(PAGES)) {
     ]) {
       test(`${who} no word is cut off`, () => visit(name, viewport, async (page) => {
         await change(page);
-        await foldedAndNot(page, name, async () => assert.deepEqual(await page.evaluate(cutOff), []));
+        await foldedAndNot(page, async () => assert.deepEqual(await page.evaluate(cutOff), []));
       }));
     }
 
@@ -62,7 +60,7 @@ for (const name of Object.keys(PAGES)) {
       await page.emulateMedia({ media: "print" });
       await page.addStyleTag({ content: "*, ::before, ::after { background: none !important; }" }); // browsers don't print it
       assert.ok(await page.evaluate(() => document.body.innerText.length) > 1000, "hardly a word is printed");
-      await foldedAndNot(page, name, async () => {
+      await foldedAndNot(page, async () => {
         assert.deepEqual(await page.evaluate(hardToRead, 14), []);
         assert.deepEqual(await page.evaluate(brokenWords), []);
         assert.equal(await page.locator("button:visible, .btn:visible, textarea:visible").count(), 0);

@@ -2,5 +2,7 @@
 // worried reads at once. This opens the guide.
 
 import { openGuide } from "./early.js";
+import { unfoldOnPaper } from "./fold.js";
 
+unfoldOnPaper();
 openGuide(() => import("./voice.js"));

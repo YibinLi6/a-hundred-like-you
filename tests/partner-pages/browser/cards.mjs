@@ -71,8 +71,10 @@ test("a link to a stage or a card leaves all of its picture in view", when, asyn
     await visit("the recovery desk", viewport, async (page) => {
       const targets = await page.evaluate(() => [...document.querySelectorAll(".stage"), ...document.querySelectorAll(".card")].map(({ id }) => id));
       for (const id of targets) {
-        const { strip, top } = await page.evaluate((id) => {
+        const { strip, top } = await page.evaluate(async (id) => {
+          const there = new Promise((done) => { addEventListener("hashchange", done, { once: true }); });
           location.hash = id;
+          await there; // a card is unfolded now
           const strips = [...document.querySelectorAll(".call, .at-once")].filter((node) => getComputedStyle(node).position === "sticky" && getComputedStyle(node).display !== "contents");
           return { strip: strips[0].getBoundingClientRect().bottom, top: document.getElementById(id).querySelector("svg use").getBoundingClientRect().top };
         }, id);

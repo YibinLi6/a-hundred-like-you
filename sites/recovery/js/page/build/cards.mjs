@@ -1,5 +1,6 @@
 // Writes the cards of the recovery desk: the advice for each stage, and the signs that need a call.
 
+import { sentencesOf } from "../../../../../shared/agents/caption.js";
 import { html } from "../../../../desk/js/page/build/html.mjs";
 import { bound, withCalls } from "./words.mjs";
 
@@ -22,28 +23,37 @@ export const pictureOf = ({ ref, topics }) => {
   return PICTURES[topic];
 };
 
-export function cardPart(card, picture) {
-  const { ref, title, says, limits, ask, appliesTo } = card;
-  return html`<article class="card" id="${ref}" aria-labelledby="${ref}-title">
-      ${picture}
-      <div>
-        <h3 class="t-sub" id="${ref}-title" tabindex="-1">${bound(title)}</h3>
-        <p class="t-text">${withCalls(says)}</p>
-        <p>${withCalls(limits)}</p>
+/**
+ * A card is a line that unfolds: what she does, what it is about, and where there is room for it, the first
+ * sentence of the advice. All cards unfolded would be 46 phone screens, and nobody saw what a week has.
+ */
+export function cardPart(card, picture, { open = false } = {}) {
+  const { ref, title, says, limits, ask, appliesTo } = card, [first] = sentencesOf(says);
+  return html`<details class="card fold" id="${ref}"${open && html` open`}>
+      <summary>
+        <span class="does">${picture}</span>
+        <h3 class="t-label">${bound(title)}</h3>
+        <span class="first" aria-hidden="true">${bound(first)}</span>
+      </summary>
+      <div class="inside">
+        <div class="says">
+          <p class="t-text">${withCalls(says)}</p>
+          <p>${withCalls(limits)}</p>
+          <p class="whom"><b>Whom it is for:</b> ${bound(appliesTo)}</p>
+        </div>
+        <dl>
+          <dt>You could ask</dt><dd>${bound(ask)}</dd>
+          <dt>Whose advice</dt><dd>${sources(card)}</dd>
+        </dl>
       </div>
-      <p class="whom"><b>Whom it is for</b> ${bound(appliesTo)}</p>
-      <dl>
-        <dt>You could ask</dt><dd>${bound(ask)}</dd>
-        <dt>Whose advice</dt><dd>${sources(card)}</dd>
-      </dl>
-    </article>
+    </details>
     `;
 }
 
 const link = ({ source, url }) => html`<a href="${url}">${source}</a>`;
 
 function sources({ source, url, also = [] }) {
-  return html`${link({ source, url })}${also.length > 0 && html`<details><summary>${also.length} more<span class="ears"> sources</span></summary><ul>${also.map((one) => html`<li>${link(one)}</li>`)}</ul></details>`}`;
+  return html`${link({ source, url })}${also.length > 0 && html`<details class="also"><summary>${also.length} more<span class="ears"> sources</span></summary><ul>${also.map((one) => html`<li>${link(one)}</li>`)}</ul></details>`}`;
 }
 
 /**

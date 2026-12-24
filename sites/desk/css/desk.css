@@ -26,16 +26,6 @@
 .hidden-table + .joint > .fold:first-of-type { clear: both; }
 .joint > h3 { margin: 4rem 0 0; scroll-margin-top: 1.5rem; }
 
-/* What unfolds with a tap and folds with one more: a line between two rules, with a plus at its end that
-   becomes a minus. */
-.fold { border-block: var(--line) solid; }
-.fold + .fold { border-top: 0; }
-.fold > summary { position: relative; display: block; min-height: var(--touch); padding: .75rem 2.5rem .7rem 0; cursor: pointer; }
-.fold > summary::-webkit-details-marker { display: none; }
-.fold > summary::before, .fold > summary::after { content: ""; position: absolute; top: calc(50% - var(--line) / 2); right: .125rem; width: 1.25rem; border-top: var(--line) solid; }
-.fold:not([open]) > summary::after { transform: rotate(90deg); }
-.fold[open] > summary::before, .fold[open] > summary::after { top: 1.7rem; }
-
 /* One line for each question: how many, what, and what is usual. Behind it are a hundred people and what
    there is to say about them. An unfolded line is their headline, so its words are larger. */
 .question { scroll-margin-top: 1.5rem; }

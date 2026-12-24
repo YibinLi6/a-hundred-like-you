@@ -3,6 +3,7 @@
 import { el } from "../../ui/dom.js";
 import { HAS_FREE_AI } from "../../bridge/main-page.js"; // written by build.mjs
 import { openDesk } from "../site.js";
+import { unfold } from "./fold.js";
 import { speak } from "./speak.js";
 
 const WORDS = {
@@ -34,7 +35,8 @@ export async function openVoice() {
       const writing = document.activeElement;
       location.hash = first.ref; // marks it
       writing.focus({ preventScroll: true }); // Chrome takes the focus away with every new address
-      document.getElementById(first.ref).scrollIntoView(); // also when it was marked before
+      unfold(first.ref); // also when it was marked before, and folded since
+      document.getElementById(first.ref).scrollIntoView();
       // An answer in words has links to the other cards already.
       return turn.byWords ? others.map(({ ref, title }) => el("a", { class: "btn small", href: `#${ref}` }, title)) : [];
     },

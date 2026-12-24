@@ -2,10 +2,11 @@
 // goals works without one too: it is a set of radio buttons, and the style sheet hides the cards
 // that are about something else.
 
-import { copyFile, readFile, rm, writeFile } from "node:fs/promises";
+import { readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { aiButton } from "../../../../desk/js/page/build/ai.mjs";
 import { fill, html } from "../../../../desk/js/page/build/html.mjs";
+import { copySame } from "../../../../desk/js/page/build/same.mjs";
 import { bound, dayOf } from "../../../../recovery/js/page/build/words.mjs";
 import { cardPart } from "./card.mjs";
 import { writeNotes } from "./notes.mjs";
@@ -52,7 +53,7 @@ export async function writePage({ out, origins, facts }) {
   });
   await writeFile(path.join(out, "index.html"), page);
   await writeNotes({ out, desk: "evidence", origins, ground: "#FA7F46", ink: "#14121F" });
-  for (const same of ["early.js", "speak.js"]) await copyFile(new URL(`../../../../desk/js/page/${same}`, import.meta.url), path.join(out, "js", "page", same));
+  await copySame(out);
   await rm(path.join(out, "js", "page", "build"), { recursive: true });
 }
 

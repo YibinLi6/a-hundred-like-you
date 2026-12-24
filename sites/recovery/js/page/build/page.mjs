@@ -1,10 +1,11 @@
 // Writes the page of the recovery desk: the line of weeks, the advice for each stage in the order it
 // happens, and the signs that need a call. All of it is in the page before any script runs.
 
-import { copyFile, readFile, rm, writeFile } from "node:fs/promises";
+import { readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { aiButton } from "../../../../desk/js/page/build/ai.mjs";
 import { fill, html } from "../../../../desk/js/page/build/html.mjs";
+import { copySame } from "../../../../desk/js/page/build/same.mjs";
 import { writeNotes } from "../../../../evidence/js/page/build/notes.mjs";
 import { callPart, cardPart, pictureOf, signsPart } from "./cards.mjs";
 import { drawFigures, peopleFile } from "./figures.mjs";
@@ -42,7 +43,7 @@ export async function writePage({ out, origins, facts }) {
     stages: STAGES.map((stage, step) => html`<section class="stage" id="${idOf(stage)}" aria-labelledby="${idOf(stage)}-title" style="--step:${step};--long:${stage.name.length}">
     <div class="line">${onLine(stage.pose)}</div>
     <h2 class="t-title" id="${idOf(stage)}-title" tabindex="-1">${bound(stage.name)}</h2>
-    ${cards.filter(({ when }) => when === stage.when).map((card) => cardPart(card, onCard(pictureOf(card))))}
+    ${cards.filter(({ when }) => when === stage.when).map((card) => cardPart(card, onCard(pictureOf(card)), { open: card === cards[0] }))}
   </section>
   `),
     signs: urgent.map(signsPart),
@@ -50,7 +51,7 @@ export async function writePage({ out, origins, facts }) {
   }));
   await writeNotes({ out, desk: "recovery", origins, ground: "#1A5595", ink: "#FFF6E0" });
   await writeFile(path.join(out, "people.svg"), peopleFile({ count: 23, width: 1312, height: 150 }));
-  for (const same of ["early.js", "speak.js"]) await copyFile(new URL(`../../../../desk/js/page/${same}`, import.meta.url), path.join(out, "js", "page", same));
+  await copySame(out);
   await rm(path.join(out, "js", "page", "build"), { recursive: true });
 }
 
