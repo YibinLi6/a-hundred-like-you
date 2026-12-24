@@ -40,6 +40,7 @@ test("publishing the same answers again changes nothing", () => {
   const earlier = files.map((file) => clinics.read("site/north", file));
   clinics.must(...clinics.publishing("north"));
   files.forEach((file, i) => assert.deepEqual(clinics.read("site/north", file), earlier[i], file));
+  refuses(clinics.publishing("north", { list: null }), /^You have published just these answers already, with this list\. Nothing new is written\./);
   assert.match(clinics.must("verify", "site"), /Everything that can be checked from outside is in order/);
 });
 
@@ -47,6 +48,7 @@ test("other answers under the same edition are refused, and nothing is written",
   const [headings, ...rows] = answersOf("north").split("\n");
   clinics.write("north/one-less.csv", [headings, ...rows.slice(1)].join("\n"));
   refuses(clinics.publishing("north", { answers: "north/one-less.csv", site: "elsewhere" }), /has already published something else under this edition.*Ask for a new roster/s);
+  refuses(clinics.publishing("north", { answers: "north/one-less.csv", site: "elsewhere", list: null }), /^north clinic has already published something else/); // before anybody makes a call
   assert.throws(() => readdirSync(clinics.at("elsewhere")), "no file of the refused edition");
   assert.match(clinics.must("verify", "site"), /in order/);
 });
@@ -141,13 +143,14 @@ test("a roster with somebody else's key in it is refused", async () => {
 });
 
 test("nobody publishes before the desks have compared the list number", () => {
-  const { problem } = clinics.run(...clinics.publishing("north", { list: null, site: "unasked" }));
+  clinics.roster("first.json");
+  const { problem } = clinics.run(...clinics.publishing("north", { roster: "first.json", list: null, site: "unasked" }));
   assert.match(problem, /^Nothing is published yet\. First make sure that every desk has the same list/);
   assert.match(problem, /SOUTH +([0-9a-f]{4} ){5} south clinic/);
   assert.match(problem, /Totals: +exact, without noise/);
   const [, shown] = problem.match(/--list "([0-9a-f ]{49})"/);
-  assert.equal(shown.replaceAll(" ", ""), clinics.listNumber("roster.json"));
-  clinics.must(...clinics.publishing("north", { list: shown.toUpperCase() }));
+  assert.equal(shown.replaceAll(" ", ""), clinics.listNumber("first.json"));
+  clinics.must(...clinics.publishing("north", { roster: "first.json", list: shown.toUpperCase(), site: "asked" }));
 
   // One clinic is given a list in which the keys of all the others are false.
   for (const name of ["false-south", "false-west"]) clinics.must("keys", "--code", name.slice(6).toUpperCase(), "--name", `${name.slice(6)} clinic`, "--out", name);
@@ -356,9 +359,10 @@ test("a region that does not add up is not packed, whatever the reason, and the 
 test("a desk with so many people in one cell that the region's total could go wrong does not publish", () => {
   // 49,151 is the most a total can hold, and three desks share it: 16,383 each.
   const [headings, , row] = answersOf("north").split("\n");
+  clinics.roster("crowd.json");
   const crowd = (people) => {
     clinics.write("north/crowd.csv", [headings, ...Array(people).fill(row)].join("\n"));
-    return clinics.publishing("north", { answers: "north/crowd.csv", "accept-odd": true, site: "crowd" });
+    return clinics.publishing("north", { roster: "crowd.json", answers: "north/crowd.csv", "accept-odd": true, site: "crowd" });
   };
   refuses(crowd(16_384), /^Nothing is published\. 16,384 people here are alike in everything that "read" compares\. The total of a region has room for 49,151 such people, so each of 3 desks has room for 16,383\..* Compare people by one more trait, or count a shorter time\..*do all desks together have at most 49,151 people who answered "read"\?.*--accept-large\n$/s);
   refuses(crowd(32_768), /^32,768 people here are alike .* A table has room for 32,767 such people\. Compare people by one more trait/);

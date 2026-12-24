@@ -4,7 +4,6 @@
 //
 // The visitor's taps live in a private field. Nothing here hands them to an agent.
 
-import { findCards } from "../agents/cards.js";
 import { Emitter } from "../agents/emitter.js";
 import { fold } from "../agents/quotes.js";
 import { Words } from "../agents/words.js";
@@ -671,22 +670,6 @@ export class Visit extends Emitter {
   material() {
     this.#isStillAsked = since(() => this.#joint);
     return pickQuestions(this.#ready(), this.#open(), this.#paper.wishes).questions;
-  }
-
-  /**
-   * Fetches the best research and the best advice for goals that have none on the page yet, so
-   * that the sheet has a question from each desk. A desk that can't be reached is left out.
-   */
-  async gather() {
-    const refs = await Promise.all(["evidence", "recovery"].map(async (desk) => {
-      const cards = await Promise.resolve(this.partners?.cards(desk)).catch(() => null);
-      return this.#open().filter(({ question }) => question && !this.cards.some((card) => card.desk === desk && card.goals?.includes(question))).map(({ question }) => {
-        const { joint } = this.questions.get(question);
-        return findCards((cards ?? []).filter((card) => card.when !== "urgent" && card.goals?.includes(question)), this.finder, { joint, about: question })[0]?.ref;
-      });
-    }));
-    const missing = refs.flat().filter(Boolean);
-    if (missing.length) await this.showCards(missing);
   }
 
   /**

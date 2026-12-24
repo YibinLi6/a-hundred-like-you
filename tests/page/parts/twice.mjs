@@ -11,7 +11,7 @@ import { answered } from "./walk.mjs";
 
 const PHONE = { isMobile: true, hasTouch: true, width: 390, height: 844 };
 /** Two taps in the same place, `gap` milliseconds apart. A slow finger needs 700, and by then something else can stand there. */
-async function tapTwice(page, target, gap = 700) {
+export async function tapTwice(page, target, gap = 700) {
   await page.waitForTimeout(1100); // to read what is there now
   await target.scrollIntoViewIfNeeded();
   const { x, y, width, height } = await target.boundingBox();
@@ -99,7 +99,8 @@ export function twice(world) {
     await page.waitForTimeout(500);
     assert.equal(await isGoing(), true, "it was stopped");
     desk.open();
-    assert.match(await caption(page), /^The recovery desk says: /);
+    await scene(page, "found");
+    assert.equal(await page.locator("#found .sign h2").first().innerText(), "The recovery desk");
   });
 
   test("a slow second tap on Start again clears nothing, and neither does Enter pressed twice", async (t) => {

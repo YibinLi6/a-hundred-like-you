@@ -153,7 +153,10 @@ test("every goal can be looked at, by finger and by keyboard", { skip }, async (
   }
 
   const field = page.locator("#held [data-field]");
-  await field.focus();
+  await field.press("Shift+Tab");
+  await page.keyboard.press("Tab");
+  const ring = await field.evaluate((one) => { const { outlineOffset, outlineWidth, outlineColor, backgroundColor } = getComputedStyle(one); return { reach: parseFloat(outlineOffset) + parseFloat(outlineWidth), outlineColor, backgroundColor }; });
+  assert.ok(ring.reach <= 0 && ring.outlineColor !== ring.backgroundColor, `nobody sees that it has the focus: ${JSON.stringify(ring)}`);
   const last = unseen.goals[goals.at(-1).id].tenths;
   const saysDot = async ({ said, happened, people }) => {
     const sentence = await textOf(page, "#held [data-told]");

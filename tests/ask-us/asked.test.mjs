@@ -69,7 +69,7 @@ const SAID = {
     "How many can get upstairs to bed after a new knee?": "~stairs",
     "How many people feel better after a new knee?": "better",
     "How many are pleased with the result of a new knee?": "result",
-    "How many people regret having a new knee?": "result",
+    "How many people regret having a new knee?": "~result",
     "How many need another operation on the same knee?": "again",
     "How many have to have the knee done again?": "again",
     "How many people had to go back into hospital after a new knee?": "readmitted",

@@ -93,7 +93,7 @@ Twelve people in colour kneel and plant tulips, thirty pale ones kneel, and the 
 
 - **Who that is.** "Counted from 10,068 women with a disability who could not kneel down and get up again
   before the operation." Every underlined word can be tapped and changed.
-- **How sure.** "Give or take: 11 to 14. One in four who had the operation is counted."
+- **How sure.** "Give or take: 10 to 15. One in four who had the operation is counted."
 - **Everyone.** One tap, and 30 kneel. Then back.
 - **The pain.** It is what brings most people to the surgeon, so it stands under every answer: 88 of 100
   had less than before.
@@ -110,6 +110,22 @@ voice on the internet would get to know what they tapped.
 One sheet of paper for the visitor and the surgeon: the goals in the visitor's words, the counts, a few
 questions with room to write down the answers, and where each figure comes from. Visitors who write in
 another language get each question in that language and in English.
+
+### A page for the fridge
+
+What do I have to do, and when? One printed page says it for the months around the operation, from the month
+before it to half a year after. Each line is one short instruction with a box to tick, and at its end stands
+the website that said it.
+
+Several websites fill it in together. The visitor reads the words that would go out and taps once. Then our
+recovery desk and our evidence desk answer, the desks of 256 hospitals say how it went for people like the
+visitor, and whoever gardens and wants to kneel also gets a line from Sow Clock, a website of another team.
+Its name has a frame, because we don't run that website and haven't checked it. No AI is needed: code words
+the request, and code answers it.
+
+When to call 999 and 111 stands at the foot of the page before anybody has been asked. A website that does not
+answer is left out, the page says so, and it is good without it. Somebody who tells the month of the operation
+reads *February* and *June* instead of *before it* and *3 months*.
 
 ### In another language
 
@@ -158,10 +174,11 @@ used up, the page says so. Then the page works by tapping, and typed English is 
 knows. The figures are the same, because no AI ever counts.
 
 The guide still offers to ask our evidence desk and our recovery desk, in the same words and only after a
-yes. A question typed for one of them goes there, too. But no agent takes part then: code on our page sends
-the words, and code on the desk's side finds the cards. *Who was asked* says so. The same way is taken when
-an AI fails after the yes, so the visitor gets an answer and not an error. Other teams' websites need an AI,
-so the guide doesn't offer them then.
+yes. A question typed for one of them goes there, too. But no agent takes part then: code on our page
+sends the words, and code on the desk's side finds the cards. *Who was asked* says so. The same way is
+taken when an AI fails after the yes, so the visitor gets an answer and not an error. The agents of other
+teams' websites need an AI, so the guide doesn't offer them then. The page for the fridge works in full:
+it asks Sow Clock for nothing but its list of plants, and code can do that.
 
 The desks still answer on their own pages, and a hospital's desk still asks the others. Visitors can also use
 a key of their own, which goes straight to the company it belongs to, or a model on their own computer.

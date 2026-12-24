@@ -149,7 +149,8 @@ export function heard(page) {
     if (at === document.activeElement) return;
     const place = part && section.querySelector(part), buttons = [...place?.querySelectorAll("button") ?? []];
     const same = buttons.find(({ textContent }) => textContent === at.textContent);
-    (same ?? place?.querySelector(".keep button, :scope > button") ?? title).focus({ preventScroll: true });
+    const first = buttons.find((one) => one.matches(".keep button, .band > button, .foot > button") && one.offsetHeight > 0); // a low phone has no "Keep"
+    (same ?? first ?? title).focus({ preventScroll: true });
   }
 
   function draw() {

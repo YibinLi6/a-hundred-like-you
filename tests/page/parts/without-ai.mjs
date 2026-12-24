@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { offer, openSlips } from "../helpers/offers.mjs";
 import { visitWith } from "../helpers/visits.mjs";
-import { boxes, caption, openPage, scene, textOf, write } from "../helpers/window.mjs";
+import { boxes, caption, openPage, scene, textOf, titleOf, write } from "../helpers/window.mjs";
 
 const SIZES = [[1440, 900], [390, 844]];
 const BY_CODE = "This page sent the words, and the website found the answer by itself.";
@@ -40,22 +40,19 @@ export function withoutAi(world) {
     test(`with no AI on, one tap still brings what both desks know, at ${width}x${height}`, async (t) => {
       const goal = width > 1000 ? "knee-limp" : "knee-stand", { model } = world.sites;
       const page = await open(t, goal, { told: [["tablets", "I can't take ibuprofen"]], width, height });
-      await offer(page).waitFor();
-      assert.match(await textOf(page, "#guide .offer"), /^You wrote “I can't take ibuprofen”\. Shall I ask two of our own websites\?/);
+      await openSlips(page);
+      assert.match(await textOf(page, "#guide .offer"), /^You wrote “I can't take ibuprofen”\. Shall I ask two other websites\? They are ours too\./);
       const words = await askBoth(page);
       assert.match(words.join(" | "), /^What should somebody who can't take some painkillers do before a new knee\? \| What helps people .* after a new knee\?$/);
       assert.equal(await page.locator("dialog[open]").count(), 0, "nobody asks a second time");
-      assert.match(await caption(page), /^The recovery desk says: \S.*\. The evidence desk says: \S.*\./);
-      await scene(page, "answer");
-      await inWindow(page, "#guide .sub, #guide .caption .btn", height);
+      await scene(page, "found");
+      assert.equal(await titleOf(page), "Two other websites have answered.");
+      assert.deepEqual(await page.locator("#found .sign h2").allInnerTexts(), ["The recovery desk", "The evidence desk"]);
+      assert.ok(await page.locator("#found .leaf").count() >= 2);
       assert.deepEqual(words.map((one) => model.askedAbout(one).length), [0, 0], "no AI read them");
 
       const list = await listOf(page);
       for (const one of words) assert.ok(list.includes(`${one} No AI took part. ${BY_CODE} It answered:`) && list.includes(`, ${one.length} characters`), list);
-      const see = page.getByRole("button", { name: /^See the (card|\d cards)$/ }), many = Number(/\d/.exec(await see.innerText())?.[0] ?? 1);
-      await see.click();
-      await scene(page, "found");
-      assert.equal(await page.locator("#found .leaf").count(), many);
     });
 
     test(`with no AI on, a typed question for a desk goes there after a yes, at ${width}x${height}`, async (t) => {
@@ -81,7 +78,9 @@ export function withoutAi(world) {
     const words = await page.locator(".slips q").allInnerTexts();
     for (const one of words) world.sites.model.when(one, () => ({ status: 429, says: "3036: daily free allocation" }));
     await page.getByRole("button", { name: "Ask both" }).click();
-    assert.match(await caption(page), /^The recovery desk says: \S.*\. The evidence desk says: \S/);
+    await scene(page, "found");
+    assert.deepEqual(await page.locator("#found .sign h2").allInnerTexts(), ["The recovery desk", "The evidence desk"]);
+    await caption(page);
     assert.equal(await page.getByRole("button", { name: "Try again" }).count(), 0);
     assert.doesNotMatch(await textOf(page, "#guide"), /allowance|free AI/);
     const list = await listOf(page);
@@ -98,19 +97,21 @@ export function withoutAi(world) {
         before: (page) => speaks && page.addInitScript((code) => { if (top === window && location.host) sessionStorage.setItem("hundred-language", code); }, speaks),
       });
       await askBoth(page);
-      assert.match(await caption(page), speaks ? /^Nuestra página sobre la recuperación dice: / : /^The recovery desk says: /);
-      assert.ok((await caption(page)).includes(`. ${why}`), await caption(page));
-      if (speaks) assert.equal(await page.locator("#guide .sub [lang=en]").count(), 2, "both titles are marked");
-      const line = page.locator("body > .voice p", { hasText: why });
+      await scene(page, "found");
+      await caption(page);
+      assert.equal(await textOf(page, "#guide .sub"), why, "the guide doesn't say again what stands on the papers");
+      const titles = await page.locator("#found .from-site .leaf:first-child h3").allInnerTexts(), line = page.locator("body > .voice p", { hasText: why });
       await line.waitFor({ state: "attached" });
       const { english, others } = await line.evaluate((one) => {
         const marked = [...one.querySelectorAll("[lang=en]")], rest = one.cloneNode(true);
         for (const part of rest.querySelectorAll("[lang=en]")) part.remove();
         return { english: marked.map(({ textContent }) => textContent).join(" "), others: rest.textContent };
       });
-      assert.match(english, /^One NHS trust we read asks for someone overnight/);
       assert.match(others, /^Nuestra página sobre la recuperación dice:/);
-      if (speaks) assert.doesNotMatch(others, /\b(the|and|with|after)\b/i);
+      if (speaks) {
+        assert.ok(titles.length === 2 && titles.every((title) => english.includes(title)), `${titles.join(" | ")}: ${english}`);
+        assert.doesNotMatch(others, /\b(the|and|with|after)\b/i);
+      }
       const list = await listOf(page);
       if (speaks) assert.match(list, /localhost:\d+, \d+ caracteres .* No ha intervenido ninguna IA\. /);
     });
@@ -134,6 +135,7 @@ export function withoutAi(world) {
     isDown = false;
     world.sites.model.when(asked, () => null);
     await again.click();
-    await page.waitForFunction(() => document.querySelector("#guide .sub")?.textContent.startsWith("The evidence desk says:"));
+    await scene(page, "found");
+    assert.deepEqual(await page.locator("#found .sign h2").allInnerTexts(), ["The evidence desk"]);
   });
 }

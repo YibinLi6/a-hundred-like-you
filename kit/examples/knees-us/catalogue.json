@@ -1,0 +1,62 @@
+{
+  "id": "knees-us-example",
+  "version": 1,
+  "wording": "Made up for the example. The three topics also come up in a questionnaire that US hospitals use. Its own questions are not in here. 0 is none, 4 is as bad as it gets.",
+  "rows": { "column": "Procedure", "keep": ["Total knee, first operation"] },
+  "traits": {
+    "now": { "bins": ["0", "1", "2", "3", "4", "?"] },
+    "age": {
+      "bins": ["65 to 74", "75 to 84", "85 or more", "?"],
+      "column": "Age",
+      "map": {
+        "65 to 74": ["65", "66", "67", "68", "69", "70", "71", "72", "73", "74"],
+        "75 to 84": ["75", "76", "77", "78", "79", "80", "81", "82", "83", "84"],
+        "85 or more": ["85", "86", "87", "88", "89", "90", "91", "92", "93", "94", "95", "96", "97", "98", "99", "100", "101", "102", "103", "104", "105", "106", "107", "108", "109", "110"]
+      }
+    }
+  },
+  "questions": [
+    {
+      "id": "chair",
+      "name": "Get up from a chair",
+      "can": "could get up from a chair with little or no difficulty about a year after surgery",
+      "before": "Chair, before",
+      "after": "Chair, after",
+      "levels": ["0", "1", "2", "3", "4"],
+      "counted": ["0", "1"],
+      "others": [
+        { "levels": ["2"], "text": "{n} more had some difficulty." },
+        { "levels": ["3", "4"], "text": "{n} had a lot of difficulty." }
+      ],
+      "traits": ["now", "age"]
+    },
+    {
+      "id": "stairs",
+      "name": "Stairs",
+      "can": "had little or no pain on the stairs about a year after surgery",
+      "before": "Stairs, before",
+      "after": "Stairs, after",
+      "levels": ["0", "1", "2", "3", "4"],
+      "counted": ["0", "1"],
+      "others": [
+        { "levels": ["2"], "text": "{n} more had some pain." },
+        { "levels": ["3", "4"], "text": "{n} had a lot of pain." }
+      ],
+      "traits": ["now", "age"]
+    },
+    {
+      "id": "floor",
+      "name": "Pick something up from the floor",
+      "can": "could pick something up from the floor with little or no difficulty about a year after surgery",
+      "before": "Floor, before",
+      "after": "Floor, after",
+      "levels": ["0", "1", "2", "3", "4"],
+      "counted": ["0", "1"],
+      "others": [
+        { "levels": ["2"], "text": "{n} more had some difficulty." },
+        { "levels": ["3", "4"], "text": "{n} had a lot of difficulty." }
+      ],
+      "traits": ["now", "age"]
+    }
+  ]
+}

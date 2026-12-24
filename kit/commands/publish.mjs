@@ -38,7 +38,7 @@ export const HELP = `Turns a desk's answers into hidden tables, ready to upload.
   --accept-unknown  go on when more than 5 of 100 answers in a column are not in the catalogue, or
                     when none of a file's rows is one to count
   --accept-odd      go on when some answers don't look right: best and worst swapped, nearly all of
-                    them missing, or everybody's the same
+                    them missing, everybody's the same, or what looks like several rows for one patient
   --accept-large    go on when so many people here are alike that the region's total could go wrong.
                     Only if you have asked the others how many people the whole region has.
   --statement       one or two sentences on who runs this desk and where the answers come from
@@ -73,7 +73,7 @@ export async function run(args) {
   await refuseAgain(secret, roster, folder, values);
 
   const words = values.words ? parseWords(await readText(values.words, "The file with your own words"), catalogue) : null;
-  const sheets = await readAnswers(values.answers, catalogue, secret.code, words);
+  const sheets = await readAnswers(values.answers, catalogue, secret.code, words, { acceptsOdd: values["accept-odd"] });
   if (!values["accept-unknown"]) refuseUnknown(sheets);
   if (!values["accept-odd"]) refuseOdd(sheets);
   const counts = countAll(catalogue, sheets, secret.code);
@@ -82,11 +82,11 @@ export async function run(args) {
   const { figures, heldBack } = values["own-figures"] ? figuresFor({ arePublic: values["records-are-public"] }) : { figures: null, heldBack: {} };
   console.log(aboutCounts({ secret, roster, catalogue, counts, shares, figures, heldBack, sheets }));
   if (!values["accept-large"]) refuseLarge(roster, catalogue, counts);
-  await checkList(roster, values.list);
+  const edition = await editionOf(roster), claim = await claimOf(edition, counts);
+  await checkList(roster, values.list, () => hasPublished(secret, edition, claim));
 
   // Up to here nothing was written. The first thing is a note of what is about to be published.
-  const edition = await editionOf(roster);
-  await claimEdition(values.private, edition, counts);
+  await claimEdition(values.private, edition, claim);
 
   const tables = await hideAll(catalogue, counts, secret, roster, edition);
   const hashes = {};
@@ -173,12 +173,15 @@ Every edition needs new keys, made in a new folder, a new list, and a new folder
  * numbers that hide its tables. If all desks have the same list, and each has found its own keys in
  * it, then all keys are right. Only the people at the desks can find out whether it is the same.
  */
-async function checkList(roster, given) {
+async function checkList(roster, given, isPublished) {
   const number = await listNumber(roster);
   const plain = (text) => text.replace(/\s/g, "").toLowerCase();
   if (given !== undefined && plain(given) === plain(number)) return;
   if (given !== undefined) {
     throw new PlainError(`Your roster has another list number than the one you gave:\n\n  ${number}\n\nLook for a typing mistake first. If the other desks really have a different number, their list is not the same as yours, and somebody may have swapped keys. Do not publish then. Find out where the difference comes from.`);
+  }
+  if (isPublished()) {
+    throw new PlainError(`You have published just these answers already, with this list. Nothing new is written. If you need the files of your desk once more, run this again with\n\n  --list "${number}"`);
   }
   const desks = await deskLines(roster.desks);
   throw new PlainError(`Nothing is published yet. First make sure that every desk has the same list. This is yours:
@@ -212,21 +215,29 @@ function countAll(catalogue, sheets, code) {
  * One edition, one set of answers. The random numbers of an edition are always the same ones. If a
  * desk published two different tables under them, anyone who kept both could subtract one from the
  * other. The random numbers would vanish and leave what changed: often a single person's answers.
- * So the private file notes what was published, and this refuses anything else for that edition:
+ * So the private file notes what was published, and anything else is refused for that edition:
  * other answers, another catalogue, or another list of desks (the roster's hash covers both).
- *
+ */
+const claimOf = ({ roster }, counts) => sha256(compactJson({ roster, counts: [...counts].map(([id, table]) => [id, [...table]]) }));
+
+/** Whether the desk has published just this. Stops if it was something else, also at a first look, before anybody makes a call. */
+function hasPublished({ name, published }, { epoch }, claim) {
+  const before = published[epoch];
+  if (before && before !== claim) {
+    throw new PlainError(`${name} has already published something else under this edition (${epoch}): other answers, or another list of desks. Publishing twice under one edition would show what changed in between. A new edition shows the same, if every desk has published this one: the old total minus the new one. Then let it stand, and say next to the figure what is wrong with it. Ask for a new roster, which starts a new edition, only if some desk has not published yet. After that nobody may publish under this one any more.`);
+  }
+  return before === claim;
+}
+
+/**
  * The note is on the disk before the first table is written, in case the computer stops in between.
  * Another run may have written one while this one was counting, so the file is read again here.
  */
-async function claimEdition(privateFile, { epoch, roster }, counts) {
-  const published = await sha256(compactJson({ roster, counts: [...counts].map(([id, table]) => [id, [...table]]) }));
+async function claimEdition(privateFile, edition, claim) {
   await alone(`${privateFile}.lock`, async () => {
-    const secret = await readSecret(privateFile), before = secret.published[epoch];
-    if (before === published) return;
-    if (before) {
-      throw new PlainError(`${secret.name} has already published something else under this edition (${epoch}): other answers, or another list of desks. Publishing twice under one edition would show what changed in between. A new edition shows the same, if every desk has published this one: the old total minus the new one. Then let it stand, and say next to the figure what is wrong with it. Ask for a new roster, which starts a new edition, only if some desk has not published yet. After that nobody may publish under this one any more.`);
-    }
-    secret.published[epoch] = published;
+    const secret = await readSecret(privateFile);
+    if (hasPublished(secret, edition, claim)) return;
+    secret.published[edition.epoch] = claim;
     await writeWhole(privateFile, jsonBytes(secret), { mode: 0o600, flush: true });
   });
 }

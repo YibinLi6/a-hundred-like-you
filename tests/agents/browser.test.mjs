@@ -594,7 +594,7 @@ describe("the agents in a browser", { skip, concurrency: 3, timeout: 300_000 }, 
     });
     const { ok, error, text } = await said(GOALS);
     assert.deepEqual([ok, error.code, everyRequest(model).length], [false, "files", 0]);
-    assert.equal(text, "The page could not load all of its own files. Please reload it.");
+    assert.equal(text, "The page could not load all of its own files. Check your connection and try again.");
     missing = false;
     assert.equal((await said("What will the weather be like?")).text, "I don't know the weather.");
   });

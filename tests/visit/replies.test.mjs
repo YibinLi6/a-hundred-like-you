@@ -90,5 +90,7 @@ test("a desk that was not asked or did not answer shows nothing, and nobody says
     [EVIDENCE, { failed: true }, "The evidence desk did not answer, so I don't know what it would say. Please try again in a moment, or open its page yourself."],
     [null, { declined: true }, "You picked no hospital, so nobody was asked. Ask me again when you want to pick one."],
   ]) assert.deepEqual(await showReply(visit, { ...nothing, site, ...state }), { tell: said });
+  const lasts = await showReply(visit, { ...nothing, site: EVIDENCE, failed: true, request: "How long does a new knee last?" });
+  assert.deepEqual(lasts, { tell: "Nobody was asked how long a new joint lasts. Your surgeon can tell you what is known." }, "the desk has a card on it, but it can't be reached");
   assert.deepEqual([visit.cards, visit.figures], [[], []]);
 });

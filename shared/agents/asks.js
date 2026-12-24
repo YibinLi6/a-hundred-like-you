@@ -16,7 +16,7 @@
 //   doctor                  what only a doctor can tell who knows them: whether they can have it with their
 //                           illness, and what to do about their other medicines
 //   food                    what they may eat or drink. Next to a topic of our cards it doesn't count
-//   lasts                   how long a new joint lasts, which nobody counted
+//   lasts                   how long a new joint lasts, which only the evidence desk has cards on
 //   works, worseOff         whether the operation does any good, and whether it can leave one worse off
 //   tooOld                  whether somebody is too old or too young for it
 //   ranking                 which hospital or surgeon is the best
@@ -100,6 +100,7 @@ function partsOf(question, code) {
 const isOfTheFirstWeeks = (read) => read.mentions("onRecovery") && !["onEvidence", "science", "without"].some((line) => read.mentions(line));
 function rankOf(part, code, isQuestion) {
   const read = reading(part, code);
+  if (read.mentions("lasts")) return RESEARCH; // "how long" sounds like the first weeks
   // "No puedo dormir" says what somebody can't do. "¿Puedo dormir de lado?" asks.
   const has = (line) => (line === "may" && !isQuestion ? read.says(line) : read.mentions(line));
   const rank = DESKS.findIndex(([line], i) => (i < WAYS || isQuestion) && has(line));

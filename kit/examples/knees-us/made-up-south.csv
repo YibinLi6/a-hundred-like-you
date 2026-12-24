@@ -1,0 +1,614 @@
+record_id,visit,birth_date,sex,surgery_date,procedure,survey_date,stairs,chair,floor
+101,baseline,1950-02-25,M,2024-09-13,"Total knee, first operation",2024-07-17,3,1,4
+102,baseline,1951-02-06,M,2025-04-02,"Total knee, first operation",2025-03-06,3,3,1
+102,3_months,,,,,2025-06-25,3,2,0
+102,1_year,,,,,2026-02-16,0,2,0
+103,baseline,1945-02-10,M,2024-08-18,"Total knee, first operation",2024-08-09,3,1,2
+104,baseline,1934-12-16,M,2025-03-15,"Total knee, first operation",2024-12-26,,3,2
+104,3_months,,,,,2025-07-01,2,2,2
+104,1_year,,,,,2026-02-13,0,0,1
+105,baseline,1956-11-25,F,2025-03-07,"Total knee, revision",2025-02-28,3,2,3
+105,3_months,,,,,2025-05-26,1,2,3
+106,baseline,1939-12-18,F,2024-10-16,"Total knee, first operation",2024-08-12,,4,2
+106,1_year,,,,,2025-10-30,0,4,0
+107,baseline,1932-03-08,F,2024-10-26,"Total knee, first operation",2024-08-15,2,3,4
+107,3_months,,,,,2025-01-16,0,1,3
+107,1_year,,,,,2025-09-06,2,4,2
+108,baseline,1957-02-06,F,2025-06-09,"Total knee, first operation",2025-05-21,2,4,1
+108,3_months,,,,,2025-09-05,0,3,1
+109,baseline,1944-09-01,F,2025-01-22,"Total knee, first operation",2024-12-19,4,4,
+109,1_year,,,,,2025-11-26,2,1,0
+110,baseline,1939-06-16,F,2024-12-16,"Total knee, first operation",2024-11-11,4,4,1
+110,3_months,,,,,2025-03-31,4,2,0
+111,baseline,1948-02-15,F,2024-11-01,"Total knee, first operation",2024-10-25,1,,3
+111,3_months,,,,,2025-02-17,0,1,3
+111,1_year,,,,,2025-10-21,0,0,0
+112,baseline,1954-10-11,M,2025-04-09,"Total knee, first operation",2025-03-01,2,2,3
+112,1_year,,,,,2026-03-19,1,0,2
+113,baseline,1960-03-12,F,2025-06-16,"Total knee, first operation",2025-05-30,3,3,3
+113,1_year,,,,,2026-05-10,2,2,1
+114,baseline,1958-06-03,F,2024-10-02,"Total knee, first operation",2024-09-25,3,3,1
+115,baseline,1947-09-07,F,2024-07-27,"Total knee, first operation",2024-05-27,1,3,2
+115,3_months,,,,,2024-11-05,0,1,0
+115,1_year,,,,,2025-08-11,0,0,0
+116,baseline,1958-08-01,F,2025-03-17,"Total knee, first operation",2025-02-28,2,1,4
+117,baseline,1942-10-03,F,2024-09-19,"Total knee, first operation",2024-08-14,1,2,3
+117,3_months,,,,,2024-12-31,0,2,2
+118,baseline,1957-06-30,F,2024-09-19,"Total knee, first operation",2024-09-16,3,2,4
+118,1_year,,,,,2025-10-02,0,0,
+119,baseline,1933-02-06,M,2024-09-24,"Total knee, first operation",2024-09-18,4,2,3
+119,3_months,,,,,2024-12-16,4,0,2
+119,1_year,,,,,2025-08-27,4,0,0
+120,baseline,1956-04-01,M,2024-10-17,"Total knee, first operation",2024-09-22,4,3,4
+120,1_year,,,,,2025-09-12,3,0,3
+121,baseline,1958-06-17,M,2024-07-22,"Total knee, first operation",2024-07-13,4,4,4
+121,1_year,,,,,2025-06-03,4,3,1
+122,baseline,1948-07-15,F,2024-08-11,"Total knee, first operation",2024-06-03,1,4,4
+122,1_year,,,,,2025-07-07,0,2,2
+123,baseline,1954-08-03,F,2025-04-27,"Total knee, first operation",2025-02-07,4,4,4
+123,1_year,,,,,2026-05-28,2,3,1
+124,baseline,1938-05-17,F,2024-12-05,"Total knee, first operation",2024-09-29,2,3,4
+124,1_year,,,,,2025-11-06,0,2,3
+125,baseline,1950-12-27,M,2025-06-27,"Total knee, first operation",2025-04-23,4,2,1
+125,1_year,,,,,2026-05-17,1,0,0
+126,baseline,1958-01-27,F,2024-10-21,"Total knee, first operation",2024-09-25,2,1,4
+126,1_year,,,,,2025-12-11,0,2,1
+127,baseline,1955-11-22,F,2024-11-07,"Total knee, first operation",2024-10-17,2,4,2
+127,3_months,,,,,2025-02-12,1,4,0
+127,1_year,,,,,2025-11-23,1,3,1
+128,baseline,1956-02-06,M,2025-06-05,"Total knee, first operation",2025-05-27,3,4,4
+128,1_year,,,,,2026-05-03,1,2,2
+129,baseline,1949-07-04,M,2024-07-16,"Total knee, first operation",2024-07-02,,4,3
+129,1_year,,,,,2025-06-30,1,2,2
+130,baseline,1933-08-11,M,2025-02-06,"Total knee, revision",2024-11-18,3,3,4
+130,1_year,,,,,2025-12-09,1,2,4
+131,baseline,1955-02-26,F,2025-06-27,"Total knee, first operation",2025-04-09,4,1,2
+131,3_months,,,,,2025-09-23,4,0,0
+131,1_year,,,,,2026-07-31,3,0,0
+132,baseline,1933-12-21,M,2025-02-17,"Total knee, first operation",2024-12-09,2,3,3
+132,3_months,,,,,2025-05-22,2,2,1
+133,baseline,1952-04-21,F,2024-10-27,"Total knee, first operation",2024-10-01,2,3,4
+133,1_year,,,,,2025-12-25,0,2,3
+134,baseline,1957-06-01,F,2024-10-28,"Total knee, first operation",2024-09-12,2,4,2
+134,3_months,,,,,2025-02-01,1,3,2
+134,1_year,,,,,2025-10-31,1,3,0
+135,baseline,1960-01-03,F,2025-04-29,"Total knee, first operation",2025-04-26,2,1,4
+135,1_year,,,,,2026-04-18,1,0,2
+136,baseline,1954-06-11,F,2025-04-23,"Total knee, first operation",2025-04-19,1,4,2
+136,3_months,,,,,2025-08-11,0,3,2
+137,baseline,1948-01-10,F,2024-10-28,"Total knee, first operation",2024-10-11,3,4,2
+137,1_year,,,,,2025-11-28,4,0,0
+138,baseline,1947-02-07,M,2025-06-09,"Total knee, first operation",2025-05-19,4,4,3
+138,1_year,,,,,2026-05-10,3,3,1
+139,baseline,1960-01-23,M,2025-03-27,"Total knee, first operation",2025-01-19,4,3,4
+140,baseline,1954-03-04,M,2024-08-12,"Total knee, revision",2024-05-26,1,2,2
+140,3_months,,,,,2024-11-17,1,1,2
+141,baseline,1958-08-27,M,2025-02-08,"Total knee, revision",2025-01-19,1,4,3
+141,3_months,,,,,2025-05-13,1,3,1
+141,1_year,,,,,2026-02-21,0,4,2
+142,baseline,1947-10-24,F,2024-07-16,"Total knee, first operation",2024-07-01,3,4,3
+142,1_year,,,,,2025-09-02,1,0,
+143,baseline,1948-02-28,M,2025-03-10,"Total knee, first operation",2025-02-08,3,1,2
+143,3_months,,,,,2025-06-12,1,0,2
+144,baseline,1933-03-04,M,2025-01-22,"Total knee, first operation",2025-01-17,4,2,4
+144,3_months,,,,,2025-04-27,4,2,2
+144,1_year,,,,,2026-03-13,4,1,2
+145,baseline,1935-08-10,F,2024-11-22,"Total knee, first operation",2024-10-04,1,1,4
+145,3_months,,,,,2025-02-22,1,1,4
+145,1_year,,,,,2025-10-07,0,0,2
+146,baseline,1955-03-07,F,2024-10-29,"Total knee, first operation",2024-10-09,3,4,4
+146,1_year,,,,,2025-11-09,2,0,0
+147,baseline,1957-01-08,M,2025-06-14,"Total knee, first operation",2025-05-04,3,1,3
+147,3_months,,,,,2025-09-08,1,0,3
+148,baseline,1953-08-28,M,2024-08-29,"Total knee, first operation",2024-07-14,2,4,3
+148,3_months,,,,,2024-12-16,1,3,3
+148,1_year,,,,,2025-07-07,0,1,2
+149,baseline,1938-02-05,F,2024-10-27,"Total knee, first operation",2024-10-17,3,2,4
+149,1_year,,,,,2025-12-08,1,0,4
+150,baseline,1947-09-12,F,2025-01-19,"Total knee, first operation",2024-11-06,4,,3
+150,3_months,,,,,2025-04-13,4,3,1
+151,baseline,1941-03-02,F,2024-09-24,"Total knee, revision",2024-07-30,2,2,1
+151,1_year,,,,,2025-08-18,2,2,0
+152,baseline,1935-09-02,F,2024-08-12,"Total knee, first operation",2024-07-20,2,3,2
+153,baseline,1959-09-18,F,2025-04-30,"Total knee, first operation",2025-04-12,4,4,2
+153,1_year,,,,,2026-05-10,1,3,0
+154,baseline,1959-01-24,F,2025-05-08,"Total knee, first operation",2025-03-14,4,2,1
+154,1_year,,,,,2026-03-13,3,1,0
+155,baseline,1954-10-19,F,2025-05-02,"Total knee, first operation",2025-03-29,2,1,1
+155,3_months,,,,,2025-08-06,2,0,
+155,1_year,,,,,2026-06-13,0,0,0
+156,baseline,1933-05-22,M,2024-09-19,"Total knee, first operation",2024-07-09,4,4,4
+156,3_months,,,,,2024-12-12,2,4,3
+157,baseline,1946-06-11,F,2025-03-22,"Total knee, first operation",2025-01-31,3,4,3
+157,3_months,,,,,2025-06-19,2,4,3
+157,1_year,,,,,2026-03-08,3,3,3
+158,baseline,1931-09-14,F,2024-07-11,"Total knee, first operation",2024-05-12,4,1,4
+158,1_year,,,,,2025-07-01,2,0,4
+159,baseline,1935-02-17,M,2024-10-23,"Total knee, first operation",2024-10-18,3,1,
+159,1_year,,,,,2025-11-20,0,1,1
+160,baseline,1945-06-30,F,2024-10-16,"Total knee, first operation",2024-08-14,3,2,3
+160,3_months,,,,,2025-01-15,1,0,1
+160,1_year,,,,,2025-10-19,1,1,1
+161,baseline,1957-06-02,M,2025-02-07,"Total knee, first operation",2024-11-20,4,2,4
+161,3_months,,,,,2025-05-06,3,1,3
+161,1_year,,,,,2026-01-04,4,0,1
+162,baseline,1937-05-07,M,2025-04-17,"Total knee, first operation",2025-03-09,3,3,4
+162,1_year,,,,,2026-06-08,2,2,4
+163,baseline,1959-08-08,F,2025-03-02,"Total knee, first operation",2024-12-22,3,1,4
+163,1_year,,,,,2026-03-27,0,0,2
+164,baseline,1944-06-20,F,2024-10-16,"Total knee, first operation",2024-08-17,4,2,3
+164,3_months,,,,,2025-01-06,4,,1
+165,baseline,1937-08-21,M,2025-03-08,"Total knee, first operation",2025-02-03,4,3,1
+165,3_months,,,,,2025-06-18,,3,1
+165,1_year,,,,,2026-04-29,2,1,0
+166,baseline,1957-11-17,F,2025-01-25,"Total knee, revision",2024-12-13,3,2,4
+166,1_year,,,,,2026-01-02,2,0,3
+167,baseline,1959-02-11,F,2024-07-19,"Total knee, first operation",2024-05-09,3,4,4
+167,3_months,,,,,2024-10-18,1,4,3
+167,1_year,,,,,2025-07-27,3,0,2
+168,baseline,1957-08-17,F,2024-12-01,"Total knee, first operation",2024-09-22,1,3,3
+168,1_year,,,,,2025-12-22,0,0,1
+169,baseline,1937-12-06,F,2025-06-03,"Total knee, first operation",2025-05-03,3,3,4
+169,1_year,,,,,2026-05-31,0,0,2
+170,baseline,1952-10-21,M,2025-03-23,"Total knee, first operation",2025-02-24,4,4,4
+170,1_year,,,,,2026-02-15,0,2,2
+171,baseline,1948-06-21,F,2025-01-04,"Total knee, first operation",2024-12-03,3,1,2
+171,3_months,,,,,2025-04-16,3,0,0
+171,1_year,,,,,2025-11-21,2,,0
+172,baseline,1947-09-25,M,2024-12-07,"Total knee, first operation",2024-11-15,1,4,2
+172,3_months,,,,,2025-03-14,1,2,1
+173,baseline,1958-08-23,M,2025-05-18,"Total knee, first operation",2025-03-30,3,3,3
+173,3_months,,,,,2025-08-24,1,2,3
+174,baseline,1942-10-17,M,2025-06-18,"Total knee, first operation",2025-04-10,3,1,3
+174,1_year,,,,,2026-07-31,3,0,0
+175,baseline,1952-06-12,F,2024-11-10,"Total knee, revision",2024-09-16,2,4,3
+175,3_months,,,,,2025-02-21,1,4,2
+176,baseline,1954-07-05,F,2024-11-20,"Total knee, first operation",2024-11-02,3,3,1
+176,3_months,,,,,2025-03-03,,2,0
+176,1_year,,,,,2025-10-11,2,4,0
+177,baseline,1959-07-11,F,2024-11-04,"Total knee, first operation",2024-10-23,3,3,2
+178,baseline,1937-02-19,F,2024-08-16,"Total knee, first operation",2024-07-29,4,2,3
+179,baseline,1932-09-13,F,2025-01-29,"Total knee, first operation",2024-12-15,4,2,4
+179,3_months,,,,,2025-04-19,3,1,4
+179,1_year,,,,,2026-01-11,2,1,2
+180,baseline,1941-05-23,F,2025-06-04,"Total knee, first operation",2025-03-16,2,1,4
+180,1_year,,,,,2026-04-01,0,1,4
+181,baseline,1950-12-27,F,2024-11-30,"Total knee, first operation",2024-09-11,4,4,1
+181,3_months,,,,,2025-02-27,4,3,0
+181,1_year,,,,,2025-11-06,2,0,0
+182,baseline,1942-06-03,M,2025-03-10,"Total knee, first operation",2025-01-11,3,3,3
+182,1_year,,,,,2026-02-13,1,2,3
+183,baseline,1939-02-13,F,2025-05-02,"Total knee, first operation",2025-04-06,3,2,1
+183,1_year,,,,,2026-02-28,3,0,3
+184,baseline,1943-12-30,M,2024-10-01,"Total knee, first operation",2024-09-03,4,3,3
+184,3_months,,,,,2024-12-26,4,2,3
+184,1_year,,,,,2025-10-28,1,1,0
+185,baseline,1947-01-26,F,2025-06-15,"Total knee, first operation",2025-05-16,1,2,1
+185,1_year,,,,,2026-08-07,0,0,1
+186,baseline,1940-06-01,F,2024-12-02,"Total knee, revision",2024-10-31,,3,4
+186,3_months,,,,,2025-03-05,3,1,2
+187,baseline,1960-02-20,F,2025-05-30,"Total knee, first operation",2025-03-13,3,3,2
+187,3_months,,,,,2025-09-07,2,3,0
+188,baseline,1958-08-03,F,2025-02-01,"Total knee, first operation",2024-11-22,1,3,4
+188,1_year,,,,,2026-03-04,0,0,
+189,baseline,1956-01-27,M,2024-10-23,"Total knee, first operation",2024-10-07,2,3,4
+189,3_months,,,,,2025-01-19,1,1,2
+189,1_year,,,,,2025-09-17,1,0,4
+190,baseline,1948-03-27,M,2024-12-03,"Total knee, first operation",2024-09-19,4,3,
+190,3_months,,,,,2025-03-20,4,1,
+190,1_year,,,,,2025-11-04,3,0,0
+191,baseline,1936-07-25,M,2025-06-07,"Total knee, first operation",2025-04-25,4,3,4
+191,3_months,,,,,2025-09-08,2,3,2
+191,1_year,,,,,2026-07-14,4,3,4
+192,baseline,1940-05-14,F,2024-11-27,"Total knee, first operation",2024-11-11,4,1,1
+192,3_months,,,,,2025-02-24,2,1,1
+192,1_year,,,,,2025-10-01,4,0,1
+193,baseline,1959-01-30,F,2024-09-04,"Total knee, first operation",2024-08-28,1,1,2
+194,baseline,1950-01-02,F,2025-03-17,"Total knee, first operation",2025-02-03,4,1,1
+194,3_months,,,,,2025-06-16,4,1,1
+194,1_year,,,,,2026-04-12,0,2,0
+195,baseline,1956-11-14,M,2024-07-21,"Total knee, first operation",2024-05-14,3,2,3
+195,3_months,,,,,2024-10-23,3,0,1
+195,1_year,,,,,2025-07-16,1,0,2
+196,baseline,1959-03-23,M,2024-07-22,"Total knee, first operation",2024-07-08,1,4,4
+196,3_months,,,,,2024-10-25,0,2,3
+196,1_year,,,,,2025-08-13,0,2,1
+197,baseline,1957-09-12,M,2025-03-13,"Total knee, first operation",2025-01-01,2,2,4
+197,3_months,,,,,2025-06-23,2,0,3
+197,1_year,,,,,2026-02-13,0,0,1
+198,baseline,1935-10-10,M,2024-11-29,"Total knee, first operation",2024-10-19,2,4,4
+198,1_year,,,,,2025-12-23,0,4,3
+199,baseline,1955-06-13,M,2025-05-16,"Total knee, revision",2025-03-22,4,1,1
+199,3_months,,,,,2025-08-04,4,0,1
+199,1_year,,,,,2026-06-30,3,0,0
+200,baseline,1953-12-16,M,2025-02-19,"Total knee, first operation",2025-01-06,4,4,2
+200,3_months,,,,,2025-06-03,3,4,1
+201,baseline,1954-02-26,M,2024-11-19,"Total knee, first operation",2024-10-06,4,3,1
+201,3_months,,,,,2025-03-06,4,1,1
+201,1_year,,,,,2025-11-10,0,1,0
+202,baseline,1949-11-25,F,2025-03-25,"Total knee, revision",2025-02-18,3,2,2
+203,baseline,1958-06-02,F,2024-08-22,"Total knee, first operation",2024-08-12,4,1,2
+203,3_months,,,,,2024-12-07,3,1,2
+204,baseline,1953-11-11,F,2025-03-01,"Total knee, revision",2024-12-19,2,2,4
+204,1_year,,,,,2026-01-31,2,2,2
+205,baseline,1945-08-16,M,2024-10-02,"Total knee, first operation",2024-09-13,1,2,3
+205,1_year,,,,,2025-11-17,0,0,0
+206,baseline,1952-01-10,M,2024-11-25,"Total knee, revision",2024-11-20,4,4,4
+206,3_months,,,,,2025-03-09,2,4,4
+207,baseline,1954-01-11,F,2024-09-14,"Total knee, first operation",2024-08-21,2,2,1
+207,1_year,,,,,2025-09-28,1,0,0
+208,baseline,1935-05-29,M,2025-06-19,"Total knee, first operation",2025-04-17,4,4,2
+209,baseline,1950-03-14,M,2025-05-14,"Total knee, first operation",2025-03-21,4,4,3
+209,3_months,,,,,2025-08-27,3,3,1
+209,1_year,,,,,2026-04-01,1,1,0
+210,baseline,1944-06-04,F,2025-04-08,"Total knee, first operation",2025-03-08,4,4,1
+210,3_months,,,,,2025-07-08,4,2,0
+210,1_year,,,,,2026-02-12,2,4,0
+211,baseline,1959-04-04,M,2024-08-01,"Total knee, first operation",2024-05-17,4,3,3
+211,3_months,,,,,2024-11-15,3,2,1
+212,baseline,1945-08-18,F,2024-09-30,"Total knee, first operation",2024-07-15,4,3,2
+212,3_months,,,,,2024-12-20,2,1,2
+213,baseline,1949-05-14,F,2024-11-23,"Total knee, first operation",2024-10-03,4,4,4
+213,3_months,,,,,2025-02-19,2,4,3
+213,1_year,,,,,2025-10-13,1,4,0
+214,baseline,1950-09-01,F,2025-05-05,"Total knee, first operation",2025-03-07,4,1,1
+214,3_months,,,,,2025-07-24,3,0,0
+215,baseline,1956-01-16,M,2024-08-10,"Total knee, first operation",2024-05-25,1,4,1
+215,3_months,,,,,2024-11-05,1,3,0
+215,1_year,,,,,2025-07-20,0,3,0
+216,baseline,1952-02-05,M,2025-06-02,"Total knee, first operation",2025-03-28,2,3,2
+216,3_months,,,,,2025-08-21,0,3,0
+216,1_year,,,,,2026-04-19,1,2,0
+217,baseline,1958-08-10,F,2024-12-13,"Total knee, first operation",2024-10-22,2,4,3
+217,3_months,,,,,2025-03-18,0,4,3
+217,1_year,,,,,2026-01-25,0,0,0
+218,baseline,1943-12-15,F,2024-11-20,"Total knee, first operation",2024-09-23,2,2,4
+218,3_months,,,,,2025-03-05,2,0,3
+218,1_year,,,,,2025-11-10,2,0,1
+219,baseline,1956-02-08,F,2025-03-31,"Total knee, first operation",2025-01-12,3,3,3
+219,3_months,,,,,2025-07-03,3,1,1
+219,1_year,,,,,2026-03-27,0,2,1
+220,baseline,1939-04-10,F,2025-06-22,"Total knee, first operation",2025-06-15,1,3,3
+220,3_months,,,,,2025-10-05,1,1,2
+221,baseline,1954-01-12,M,2025-04-12,"Total knee, first operation",2025-02-03,3,4,1
+221,1_year,,,,,2026-03-17,2,2,0
+222,baseline,1938-12-17,F,2024-08-22,"Total knee, first operation",2024-07-15,2,2,2
+222,3_months,,,,,2024-11-25,,2,2
+222,1_year,,,,,2025-09-11,0,3,1
+223,baseline,1952-04-22,M,2024-10-20,"Total knee, first operation",2024-09-25,4,2,1
+223,1_year,,,,,2025-08-17,0,3,0
+224,baseline,1932-06-30,M,2024-08-26,"Total knee, first operation",2024-07-09,2,1,4
+224,3_months,,,,,2024-11-15,2,0,3
+224,1_year,,,,,2025-06-23,0,0,2
+225,baseline,1958-12-02,M,2024-09-28,"Total knee, revision",2024-07-16,4,1,4
+225,3_months,,,,,2024-12-29,3,0,4
+225,1_year,,,,,2025-11-14,0,0,3
+226,baseline,1938-05-14,F,2025-02-06,"Total knee, first operation",2024-12-09,2,1,4
+226,3_months,,,,,2025-05-21,0,0,3
+226,1_year,,,,,2026-02-11,0,0,1
+227,baseline,1943-04-01,F,2024-11-14,"Total knee, first operation",2024-11-06,2,2,4
+228,baseline,1958-10-25,F,2024-09-26,"Total knee, first operation",2024-08-14,2,4,2
+228,3_months,,,,,2025-01-09,2,4,2
+229,baseline,1955-01-24,F,2024-08-16,"Total knee, first operation",2024-06-05,4,1,2
+229,1_year,,,,,2025-08-26,1,0,3
+230,baseline,1959-10-24,M,2025-02-10,"Total knee, first operation",2024-11-24,3,1,1
+230,3_months,,,,,2025-05-27,2,0,0
+230,1_year,,,,,2026-02-02,2,0,0
+231,baseline,1958-05-09,F,2024-07-26,"Total knee, first operation",2024-06-06,1,1,2
+232,baseline,1945-07-22,F,2024-08-11,"Total knee, first operation",2024-08-07,4,1,4
+232,3_months,,,,,2024-10-30,3,0,2
+232,1_year,,,,,2025-09-18,0,0,2
+233,baseline,1952-05-14,F,2024-10-15,"Total knee, first operation",2024-09-08,1,4,1
+233,1_year,,,,,2025-11-11,0,1,0
+234,baseline,1948-09-18,M,2024-10-19,"Total knee, first operation",2024-08-11,3,4,2
+234,1_year,,,,,2025-09-25,1,0,
+235,baseline,1953-12-06,M,2024-07-11,"Total knee, first operation",2024-04-30,4,4,2
+235,3_months,,,,,2024-10-11,3,2,0
+236,baseline,1950-09-25,F,2025-01-18,"Total knee, first operation",2024-12-04,3,4,4
+236,3_months,,,,,2025-04-30,1,2,3
+236,1_year,,,,,2025-12-18,2,1,2
+237,baseline,1946-07-23,M,2024-12-23,"Total knee, first operation",2024-12-09,3,3,4
+237,3_months,,,,,2025-03-20,1,1,2
+238,baseline,1957-12-31,F,2024-07-07,"Total knee, first operation",2024-06-28,3,1,1
+239,baseline,1954-12-15,M,2024-07-17,"Total knee, first operation",2024-07-03,3,1,1
+239,1_year,,,,,2025-06-23,1,2,0
+240,baseline,1944-01-30,M,2025-06-26,"Total knee, first operation",2025-04-08,1,3,3
+240,3_months,,,,,2025-10-04,1,3,3
+240,1_year,,,,,2026-07-13,0,1,1
+241,baseline,1954-05-30,F,2025-01-10,"Total knee, first operation",2024-12-25,1,1,2
+241,1_year,,,,,2025-11-17,0,0,1
+242,baseline,1959-10-30,F,2024-12-01,"Total knee, first operation",2024-11-28,2,4,4
+242,3_months,,,,,2025-02-25,2,3,4
+242,1_year,,,,,2025-11-21,0,1,3
+243,baseline,1954-02-19,M,2025-04-30,"Total knee, first operation",2025-02-19,4,2,2
+243,3_months,,,,,2025-08-04,4,2,1
+243,1_year,,,,,2026-02-26,3,2,2
+244,baseline,1950-11-17,F,2024-12-31,"Total knee, first operation",2024-10-19,4,3,2
+244,3_months,,,,,2025-04-16,4,2,1
+244,1_year,,,,,2025-12-07,2,0,0
+245,baseline,1957-04-12,F,2024-10-19,"Total knee, first operation",2024-09-04,1,3,3
+246,baseline,1932-07-15,F,2024-12-21,"Total knee, first operation",2024-10-31,,3,2
+246,3_months,,,,,2025-04-06,3,1,1
+247,baseline,1943-02-20,F,2025-02-08,"Total knee, first operation",2024-12-28,3,2,3
+247,3_months,,,,,2025-05-14,3,0,1
+247,1_year,,,,,2026-01-05,4,1,2
+248,baseline,1934-02-05,F,2025-02-08,"Total knee, first operation",2024-11-24,4,2,4
+248,1_year,,,,,2026-03-08,1,0,4
+249,baseline,1945-06-10,F,2024-08-28,"Total knee, first operation",2024-08-06,4,1,4
+249,3_months,,,,,2024-11-25,3,0,4
+249,1_year,,,,,2025-08-16,3,0,1
+250,baseline,1959-08-30,F,2024-11-29,"Total knee, first operation",2024-11-04,3,4,4
+250,1_year,,,,,2025-09-29,1,3,1
+251,baseline,1938-10-25,F,2024-12-14,"Total knee, first operation",2024-11-11,3,3,3
+251,3_months,,,,,2025-03-19,2,3,3
+251,1_year,,,,,2026-01-30,0,1,0
+252,baseline,1955-09-07,F,2024-10-12,"Total knee, revision",2024-09-26,4,4,2
+252,3_months,,,,,2025-01-20,2,2,2
+252,1_year,,,,,2025-10-20,1,4,1
+253,baseline,1950-02-27,M,2024-07-15,"Total knee, first operation",2024-05-07,3,4,3
+253,1_year,,,,,2025-06-07,2,3,2
+254,baseline,1957-07-24,F,2024-11-03,"Total knee, first operation",2024-09-11,2,1,2
+254,3_months,,,,,2025-01-29,0,1,0
+254,1_year,,,,,2025-10-30,0,0,1
+255,baseline,1942-05-09,M,2024-09-27,"Total knee, first operation",2024-08-12,3,3,4
+255,3_months,,,,,2024-12-21,1,3,3
+255,1_year,,,,,2025-07-30,0,3,2
+256,baseline,1952-10-05,F,2025-05-30,"Total knee, first operation",2025-03-29,3,1,3
+256,3_months,,,,,2025-08-24,1,0,1
+256,1_year,,,,,2026-05-25,1,0,1
+257,baseline,1955-07-21,M,2025-04-23,"Total knee, first operation",2025-03-03,1,4,4
+257,3_months,,,,,2025-07-26,0,4,4
+257,1_year,,,,,2026-05-16,0,3,3
+258,baseline,1955-03-10,F,2025-04-05,"Total knee, revision",2025-02-11,4,4,3
+258,3_months,,,,,2025-06-29,2,2,1
+258,1_year,,,,,2026-02-08,2,2,4
+259,baseline,1951-12-27,F,2025-01-24,"Total knee, first operation",2024-11-25,1,1,2
+259,1_year,,,,,2025-12-23,0,0,1
+260,baseline,1956-03-23,F,2025-05-05,"Total knee, first operation",2025-03-19,3,4,2
+260,3_months,,,,,2025-08-03,3,3,2
+260,1_year,,,,,2026-03-27,2,4,0
+261,baseline,1947-03-31,F,2024-11-20,"Total knee, first operation",2024-11-02,3,,3
+261,3_months,,,,,2025-03-03,3,1,2
+261,1_year,,,,,2025-09-22,1,0,0
+262,baseline,1947-12-05,M,2024-10-07,"Total knee, first operation",2024-10-02,3,3,4
+262,3_months,,,,,2024-12-26,2,1,2
+262,1_year,,,,,2025-10-25,2,0,2
+263,baseline,1936-10-11,F,2025-01-02,"Total knee, first operation",2024-10-15,1,4,3
+263,1_year,,,,,2026-01-30,1,3,0
+264,baseline,1945-07-21,M,2025-02-04,"Total knee, first operation",2024-12-26,4,4,4
+264,3_months,,,,,2025-04-26,2,2,2
+264,1_year,,,,,2026-01-26,1,3,0
+265,baseline,1958-07-20,M,2024-07-17,"Total knee, first operation",2024-05-08,,2,2
+265,3_months,,,,,2024-10-22,0,,2
+266,baseline,1958-08-09,F,2024-12-10,"Total knee, revision",2024-11-02,3,4,4
+266,3_months,,,,,2025-03-20,2,2,4
+266,1_year,,,,,2026-01-28,1,0,1
+267,baseline,1941-12-07,F,2024-07-20,"Total knee, first operation",2024-05-30,3,2,1
+267,3_months,,,,,2024-10-22,3,2,0
+267,1_year,,,,,2025-07-13,3,0,3
+268,baseline,1942-06-25,F,2025-05-14,"Total knee, first operation",2025-03-31,2,4,3
+268,1_year,,,,,2026-05-25,0,3,1
+269,baseline,1947-04-13,F,2025-05-07,"Total knee, first operation",2025-02-25,2,2,4
+269,1_year,,,,,2026-05-04,1,0,0
+270,baseline,1935-06-07,F,2024-11-27,"Total knee, first operation",2024-11-01,2,1,3
+270,1_year,,,,,2026-01-10,4,1,2
+271,baseline,1952-06-09,M,2024-11-22,"Total knee, first operation",2024-10-09,1,4,3
+271,3_months,,,,,2025-03-09,0,2,2
+271,1_year,,,,,2025-12-19,0,2,0
+272,baseline,1950-02-25,F,2024-11-04,"Total knee, first operation",2024-10-08,4,4,3
+272,1_year,,,,,2025-10-25,2,4,0
+273,baseline,1960-01-06,F,2025-06-13,"Total knee, first operation",2025-04-28,1,3,4
+273,1_year,,,,,2026-05-14,0,0,1
+274,baseline,1958-05-06,M,2025-01-06,"Total knee, first operation",2024-11-14,,3,4
+274,3_months,,,,,2025-03-31,2,1,4
+274,1_year,,,,,2026-03-01,3,2,1
+275,baseline,1952-10-07,F,2025-01-30,"Total knee, first operation",2024-12-30,1,2,1
+275,3_months,,,,,2025-05-12,0,2,0
+275,1_year,,,,,2025-12-31,1,0,0
+276,baseline,1959-04-01,M,2024-08-10,"Total knee, revision",2024-06-02,3,4,4
+276,1_year,,,,,2025-07-17,2,3,0
+277,baseline,1936-09-28,M,2025-05-27,"Total knee, first operation",2025-03-15,1,2,1
+277,3_months,,,,,2025-09-02,0,0,1
+278,baseline,1940-06-20,M,2025-01-22,"Total knee, first operation",2025-01-08,2,4,4
+278,1_year,,,,,2026-03-21,,1,2
+279,baseline,1935-03-10,M,2024-11-11,"Total knee, first operation",2024-11-07,2,2,3
+279,1_year,,,,,2025-12-17,0,1,4
+280,baseline,1950-09-09,M,2024-09-14,"Total knee, first operation",2024-08-16,4,2,1
+280,3_months,,,,,2024-12-09,4,2,1
+281,baseline,1934-07-06,F,2025-01-23,"Total knee, first operation",2024-12-05,3,1,2
+282,baseline,1939-08-01,M,2024-10-11,"Total knee, first operation",2024-09-11,1,4,1
+282,3_months,,,,,2025-01-16,1,2,0
+282,1_year,,,,,2025-11-12,1,1,1
+283,baseline,1941-03-07,M,2024-10-30,"Total knee, first operation",2024-09-19,4,2,2
+283,3_months,,,,,2025-01-23,4,2,2
+284,baseline,1945-05-25,F,2024-08-28,"Total knee, first operation",2024-06-24,2,3,4
+284,3_months,,,,,2024-12-05,0,1,2
+284,1_year,,,,,2025-07-07,0,2,4
+285,baseline,1958-10-21,F,2024-12-13,"Total knee, first operation",2024-11-02,3,4,1
+285,1_year,,,,,2025-10-18,0,3,0
+286,baseline,1945-04-01,F,2025-03-08,"Total knee, first operation",2025-02-06,3,1,1
+286,1_year,,,,,2026-03-12,0,0,1
+287,baseline,1937-11-14,F,2025-01-27,"Total knee, first operation",2024-12-17,4,3,3
+287,3_months,,,,,2025-04-27,3,,2
+287,1_year,,,,,2026-03-27,2,0,1
+288,baseline,1957-08-21,M,2024-11-16,"Total knee, first operation",2024-09-21,2,3,4
+289,baseline,1960-03-25,M,2025-06-08,"Total knee, first operation",2025-04-03,1,4,2
+289,3_months,,,,,2025-09-14,0,2,1
+289,1_year,,,,,2026-08-06,1,3,0
+290,baseline,1939-03-20,F,2025-03-04,"Total knee, first operation",2025-01-20,4,3,3
+290,3_months,,,,,2025-05-31,4,3,2
+290,1_year,,,,,2026-01-01,1,0,1
+291,baseline,1960-01-27,F,2025-04-15,"Total knee, first operation",2025-02-01,4,2,2
+291,3_months,,,,,2025-07-11,3,2,1
+292,baseline,1953-07-07,F,2024-08-13,"Total knee, first operation",2024-06-09,4,2,4
+292,3_months,,,,,2024-11-09,3,0,3
+292,1_year,,,,,2025-06-15,1,1,3
+293,baseline,1933-04-01,F,2025-04-02,"Total knee, first operation",2025-01-20,3,4,3
+293,1_year,,,,,2026-05-04,1,3,0
+294,baseline,1959-08-30,F,2024-12-18,"Total knee, first operation",2024-11-25,2,2,4
+295,baseline,1951-06-23,M,2024-09-14,"Total knee, first operation",2024-07-31,2,4,1
+295,3_months,,,,,2024-12-03,0,3,0
+295,1_year,,,,,2025-09-16,0,1,0
+296,baseline,1957-01-02,F,2024-10-20,"Total knee, first operation",2024-08-20,2,3,2
+296,1_year,,,,,2025-09-25,1,4,0
+297,baseline,1934-10-29,F,2024-10-30,"Total knee, first operation",2024-09-23,4,2,
+297,3_months,,,,,2025-01-23,2,1,4
+297,1_year,,,,,2025-09-13,4,0,4
+298,baseline,1960-02-04,F,2025-04-22,"Total knee, first operation",2025-02-25,4,1,2
+298,3_months,,,,,2025-07-29,2,0,1
+299,baseline,1958-08-16,F,2024-09-05,"Total knee, first operation",2024-07-11,2,4,2
+299,3_months,,,,,2024-12-04,0,3,2
+299,1_year,,,,,2025-09-09,0,0,0
+300,baseline,1951-06-26,M,2024-11-06,"Total knee, first operation",2024-10-12,,2,4
+300,1_year,,,,,2025-10-23,1,0,0
+301,baseline,1959-09-23,F,2025-05-20,"Total knee, first operation",2025-05-15,1,1,1
+301,1_year,,,,,2026-06-27,0,0,0
+302,baseline,1952-12-05,F,2025-01-05,"Total knee, first operation",2024-12-09,1,2,4
+302,1_year,,,,,2025-12-24,0,1,0
+303,baseline,1948-05-29,F,2024-12-28,"Total knee, first operation",2024-11-27,3,1,4
+303,1_year,,,,,2025-11-04,0,0,2
+304,baseline,1957-08-23,F,2025-06-27,"Total knee, first operation",2025-04-27,2,2,1
+304,3_months,,,,,2025-09-25,2,2,0
+304,1_year,,,,,2026-07-28,1,1,0
+305,baseline,1948-04-25,M,2024-08-04,"Total knee, first operation",2024-06-18,4,2,2
+305,3_months,,,,,2024-11-11,,0,0
+305,1_year,,,,,2025-09-03,0,0,0
+306,baseline,1933-03-08,M,2024-11-24,"Total knee, first operation",2024-09-21,2,2,1
+306,3_months,,,,,2025-02-26,0,0,0
+306,1_year,,,,,2026-01-06,0,0,0
+307,baseline,1945-12-29,F,2024-10-11,"Total knee, revision",2024-09-12,2,3,3
+307,3_months,,,,,2025-01-07,0,3,2
+308,baseline,1953-12-27,F,2024-12-12,"Total knee, first operation",2024-09-26,2,3,4
+308,3_months,,,,,2025-03-20,1,1,
+308,1_year,,,,,2025-12-12,0,3,3
+309,baseline,1950-03-31,F,2024-12-06,"Total knee, first operation",2024-10-15,3,1,1
+309,3_months,,,,,2025-03-08,1,1,0
+309,1_year,,,,,2025-12-25,2,0,0
+310,baseline,1941-08-20,M,2025-05-13,"Total knee, first operation",2025-04-11,2,3,2
+310,1_year,,,,,2026-07-04,0,2,1
+311,baseline,1941-09-22,M,2025-03-23,"Total knee, first operation",2025-02-11,3,2,3
+311,3_months,,,,,2025-06-27,3,0,2
+312,baseline,1934-02-23,F,2024-12-15,"Total knee, first operation",2024-10-04,2,4,4
+312,1_year,,,,,2025-11-07,2,3,4
+313,baseline,1941-08-21,F,2025-02-12,"Total knee, first operation",2024-12-25,3,1,3
+313,3_months,,,,,2025-05-21,3,0,3
+313,1_year,,,,,2026-03-05,0,0,1
+314,baseline,1951-08-01,F,2025-05-29,"Total knee, first operation",2025-03-30,2,4,4
+314,3_months,,,,,2025-08-17,2,3,2
+314,1_year,,,,,2026-05-03,0,1,1
+315,baseline,1955-03-14,F,2025-02-02,"Total knee, first operation",2024-12-30,4,4,1
+315,3_months,,,,,2025-05-17,4,4,1
+315,1_year,,,,,2025-12-31,3,0,0
+316,baseline,1939-08-15,M,2024-11-23,"Total knee, first operation",2024-10-24,2,4,2
+317,baseline,1940-06-24,M,2024-09-15,"Total knee, first operation",2024-08-03,4,2,3
+317,3_months,,,,,2024-12-31,3,0,2
+317,1_year,,,,,2025-07-19,2,0,2
+318,baseline,1959-08-02,F,2024-12-30,"Total knee, first operation",2024-12-07,1,2,1
+318,1_year,,,,,2026-01-11,0,0,0
+319,baseline,1956-08-12,F,2025-03-15,"Total knee, first operation",2025-02-17,4,3,
+319,3_months,,,,,2025-06-17,2,2,1
+319,1_year,,,,,2026-01-31,2,2,0
+320,baseline,1956-03-02,F,2024-10-04,"Total knee, first operation",2024-09-26,1,1,2
+320,3_months,,,,,2024-12-28,0,0,0
+320,1_year,,,,,2025-10-09,0,0,0
+321,baseline,1958-09-05,M,2024-07-19,"Total knee, first operation",2024-07-02,2,3,2
+321,3_months,,,,,2024-11-03,0,3,2
+321,1_year,,,,,2025-08-29,0,1,0
+322,baseline,1959-04-25,M,2025-06-07,"Total knee, first operation",2025-04-05,3,2,4
+322,3_months,,,,,2025-08-27,,2,4
+323,baseline,1960-05-17,F,2025-06-01,"Total knee, first operation",2025-05-22,4,4,1
+323,1_year,,,,,2026-06-03,3,3,0
+324,baseline,1942-12-08,F,2024-11-08,"Total knee, first operation",2024-08-31,4,3,2
+324,3_months,,,,,2025-02-03,3,2,1
+325,baseline,1952-11-19,F,2025-06-07,"Total knee, first operation",2025-05-03,3,3,3
+326,baseline,1947-09-22,F,2024-07-12,"Total knee, first operation",2024-05-10,3,4,4
+326,1_year,,,,,2025-05-25,2,1,3
+327,baseline,1954-09-11,M,2025-06-04,"Total knee, first operation",2025-05-27,2,1,1
+327,3_months,,,,,2025-08-28,2,0,1
+327,1_year,,,,,2026-04-22,1,0,0
+328,baseline,1957-10-05,F,2024-07-01,"Total knee, first operation",2024-05-29,3,4,3
+328,3_months,,,,,2024-10-16,3,2,2
+328,1_year,,,,,2025-08-30,0,2,0
+329,baseline,1959-01-15,F,2025-04-11,"Total knee, first operation",2025-02-18,1,3,4
+329,3_months,,,,,2025-07-21,0,2,2
+329,1_year,,,,,2026-04-08,0,2,1
+330,baseline,1954-07-28,F,2025-03-10,"Total knee, first operation",2025-03-03,2,2,1
+330,1_year,,,,,2026-01-28,0,0,0
+331,baseline,1932-11-27,F,2024-11-23,"Total knee, first operation",2024-10-09,2,4,3
+331,1_year,,,,,2025-10-25,0,2,3
+332,baseline,1937-11-16,M,2025-04-02,"Total knee, first operation",2025-03-20,4,4,1
+332,3_months,,,,,2025-07-04,2,2,1
+333,baseline,1934-08-19,F,2025-03-10,"Total knee, first operation",2025-01-21,4,4,4
+333,3_months,,,,,2025-06-03,3,2,3
+334,baseline,1956-08-21,F,2024-11-22,"Total knee, first operation",2024-09-09,4,2,3
+334,3_months,,,,,2025-02-28,2,2,1
+334,1_year,,,,,2025-10-21,2,0,0
+335,baseline,1949-10-08,F,2024-11-01,"Total knee, first operation",2024-09-13,4,2,1
+335,3_months,,,,,2025-01-27,2,2,0
+335,1_year,,,,,2025-09-21,,1,0
+336,baseline,1958-08-08,F,2024-07-03,"Total knee, first operation",2024-06-14,4,2,4
+336,3_months,,,,,2024-10-10,4,1,4
+336,1_year,,,,,2025-06-29,1,0,3
+337,baseline,1940-12-22,F,2025-01-15,"Total knee, first operation",2024-11-21,3,4,4
+337,3_months,,,,,2025-04-28,2,2,4
+337,1_year,,,,,2025-11-22,1,4,
+338,baseline,1933-09-13,M,2025-02-23,"Total knee, first operation",2025-01-15,4,4,1
+338,3_months,,,,,2025-06-07,4,2,0
+339,baseline,1954-02-28,F,2024-08-02,"Total knee, first operation",2024-06-20,4,2,3
+340,baseline,1937-04-10,F,2024-07-11,"Total knee, first operation",2024-06-20,2,3,3
+340,1_year,,,,,2025-08-24,1,3,0
+341,baseline,1952-11-19,F,2025-01-28,"Total knee, first operation",2024-12-24,3,4,1
+341,3_months,,,,,2025-05-18,1,3,0
+341,1_year,,,,,2026-03-25,1,1,0
+342,baseline,1956-11-06,F,2025-05-15,"Total knee, first operation",2025-03-18,3,2,
+342,3_months,,,,,2025-08-03,1,1,1
+342,1_year,,,,,2026-05-01,1,0,0
+343,baseline,1956-02-26,F,2025-02-20,"Total knee, revision",2024-12-30,1,2,2
+343,3_months,,,,,2025-06-02,0,0,0
+343,1_year,,,,,2026-04-19,0,1,0
+344,baseline,1931-11-07,F,2024-08-05,"Total knee, first operation",2024-06-05,3,4,1
+344,3_months,,,,,2024-10-31,2,3,0
+344,1_year,,,,,2025-08-16,4,3,3
+345,baseline,1949-01-24,F,2024-10-21,"Total knee, first operation",2024-10-08,3,3,1
+345,3_months,,,,,2025-01-22,2,1,0
+345,1_year,,,,,2025-08-19,1,3,0
+346,baseline,1950-01-27,M,2024-12-28,"Total knee, first operation",2024-11-14,2,4,4
+346,3_months,,,,,2025-04-03,,3,2
+346,1_year,,,,,2025-12-19,0,1,1
+347,baseline,1933-05-14,M,2025-04-09,"Total knee, first operation",2025-03-19,1,4,2
+347,3_months,,,,,2025-07-10,0,2,1
+348,baseline,1957-09-13,F,2024-10-24,"Total knee, first operation",2024-09-07,3,3,2
+348,1_year,,,,,2025-09-19,0,2,0
+349,baseline,1948-08-30,M,2024-10-06,"Total knee, revision",2024-08-22,3,2,4
+349,3_months,,,,,2024-12-31,1,0,2
+349,1_year,,,,,2025-09-17,0,0,2
+350,baseline,1950-03-01,M,2024-07-05,"Total knee, first operation",2024-06-19,3,4,3
+350,3_months,,,,,2024-10-02,1,3,3
+350,1_year,,,,,2025-05-19,0,1,1
+351,baseline,1959-10-07,F,2024-11-28,"Total knee, first operation",2024-11-14,3,3,3
+351,3_months,,,,,2025-02-16,1,3,3
+351,1_year,,,,,2025-10-08,2,2,1
+352,baseline,1936-11-16,F,2025-06-12,"Total knee, first operation",2025-06-03,4,2,4
+352,3_months,,,,,2025-09-21,4,,4
+352,1_year,,,,,2026-05-17,4,2,4
+353,baseline,1954-03-06,F,2025-05-31,"Total knee, first operation",2025-03-26,3,1,2
+353,1_year,,,,,2026-06-01,0,0,0
+354,baseline,1950-07-02,F,2025-04-22,"Total knee, first operation",2025-03-02,4,2,3
+354,1_year,,,,,2026-03-25,2,1,2
+355,baseline,1957-08-26,M,2025-02-08,"Total knee, first operation",2025-02-02,3,4,4
+355,3_months,,,,,2025-05-17,3,4,2
+355,1_year,,,,,2025-12-26,0,3,2
+356,baseline,1954-01-20,F,2025-01-21,"Total knee, first operation",2025-01-06,4,3,2
+356,3_months,,,,,2025-04-28,4,1,2
+356,1_year,,,,,2026-02-24,2,0,1
+357,baseline,1937-01-05,M,2024-12-22,"Total knee, first operation",2024-10-20,3,2,3
+357,1_year,,,,,2025-11-01,,1,1
+358,baseline,1958-04-24,F,2024-07-26,"Total knee, first operation",2024-05-13,3,2,4
+358,3_months,,,,,2024-11-11,2,2,2
+358,1_year,,,,,2025-08-12,,1,0
+359,baseline,1958-05-01,M,2025-03-10,"Total knee, first operation",2025-01-23,2,,2
+359,3_months,,,,,2025-06-03,1,1,0
+359,1_year,,,,,2026-02-02,0,0,0
+360,baseline,1957-09-14,M,2024-12-17,"Total knee, first operation",2024-10-24,4,3,4
+360,3_months,,,,,2025-03-15,4,3,3
+360,1_year,,,,,2026-01-30,4,1,1
