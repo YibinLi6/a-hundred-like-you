@@ -11,7 +11,7 @@ import { OTHER_PEOPLE } from "../action-list.js";
 import { sentencesIn } from "../sentences.js";
 import { since } from "../since.js";
 import { comparisonIn } from "./asks.js";
-import { AGE, Groups, endsOf, isClose } from "./groups.js";
+import { AGE, GROUPS, Groups, isClose } from "./groups.js";
 import { learn, sentencesOn } from "./sentences.js";
 
 const WHY = "why";
@@ -83,15 +83,16 @@ export class Comparison {
       return this.#tell(whole(say.why()), () => whole(say.why(shown() && groups.explain(question, shown()))));
     }
     if (by === AGE && !await groups.learnAges(question, mine())) return null;
-    const { everyone } = this.#visit.count.answer(id), theirs = value && groups.everybody(question, by, value);
-    const how = { value: theirs ? value : null, isHardly: Boolean(theirs) && isClose(theirs, everyone), ending, before };
-    return this.#tell(say.by(by, how), () => say.by(by, { ...how, canCompare: this.#canCompare(question, by, how.value, mine()) }));
+    const ends = groups.ends(question, by, value), isNamed = ends.length > 0 && ends[0] === value;
+    if (!ends.length) return null;
+    const isHardly = by === AGE && isNamed && isClose(groups.everybody(question, by, value), this.#visit.count.answer(id).everyone);
+    const how = { ends, isNamed, isHardly, hasAll: Object.keys(GROUPS[by]).every((one) => groups.everybody(question, by, one)), ending, before };
+    return this.#tell(say.by(by, how), () => say.by(by, { ...how, canCompare: this.#canCompare(question, by, ends, mine()) }));
   }
 
-  // Whether both groups of a sentence have a figure for the people who are like the visitor otherwise.
-  #canCompare(question, by, value, mine) {
-    if (!mine || !Object.keys(mine.match).some((fact) => fact !== by)) return false;
-    return endsOf(by, value).every((one) => this.#groups.otherwise(question, mine, by, one));
+  // Whether the groups of a sentence have a figure for the people who are like the visitor otherwise, too.
+  #canCompare(question, by, ends, mine) {
+    return Boolean(mine) && Object.keys(mine.match).some((fact) => fact !== by) && ends.every((one) => this.#groups.otherwise(question, mine, by, one));
   }
 
   /**

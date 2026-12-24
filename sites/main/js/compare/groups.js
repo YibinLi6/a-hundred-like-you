@@ -32,12 +32,6 @@ const CLOSE = 2;
 export const inHundred = ({ share }) => ofHundred(share);
 export const isClose = (one, other) => Math.abs(inHundred(one) - inHundred(other)) <= CLOSE;
 
-/** The two groups of a fact that a sentence names: the one that somebody asked about, and the farthest from it. */
-export function endsOf(fact, value = null) {
-  const [first, last] = [Object.keys(GROUPS[fact])[0], Object.keys(GROUPS[fact]).at(-1)], one = value ?? first;
-  return [one, one === last ? first : last];
-}
-
 const isEnough = (step) => step?.people >= ENOUGH_PEOPLE;
 
 export class Groups {
@@ -78,6 +72,16 @@ export class Groups {
   /** Everybody who said this about themselves. */
   everybody(question, fact, value) {
     return fact === AGE ? this.#at(question, {}, value) : this.#with(question, { [fact]: value });
+  }
+
+  /**
+   * The groups of a fact that a sentence names: the one that somebody asked about, or else the first, and the farthest from
+   * it. It names only those that have a figure: hardly anybody had no pain in the knee before the operation.
+   */
+  ends(question, fact, value = null) {
+    const told = Object.keys(GROUPS[fact]).filter((one) => this.everybody(question, fact, one));
+    const one = told.includes(value) ? value : told[0], last = told.at(-1);
+    return told.length < 2 ? told : [one, one === last ? told[0] : last];
   }
 
   /** Those of them who were like the people of a step otherwise. */

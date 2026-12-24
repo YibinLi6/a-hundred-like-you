@@ -7,7 +7,7 @@
 import { joined } from "../../agents/caption.js";
 import { LanguageFiles } from "../../agents/language-files.js";
 import { sentencesIn } from "../sentences.js";
-import { AGE, GROUPS, endsOf } from "./groups.js";
+import { AGE, GROUPS } from "./groups.js";
 import english from "./languages/en.js";
 
 const learnt = new LanguageFiles(english, (code) => import(`./languages/${code}.js`), (code) => `What is said about other people in "${code}" did not load, so an AI has to translate it.`);
@@ -64,27 +64,23 @@ export function sentencesOn(question, code) {
     /**
      * How it went for the groups of one fact: women and men, or those who could not kneel before and those who could.
      *
-     * :param value: the group they named, which then comes first
+     * :param ends: the one or two groups that are named, by their value: see Groups.ends
+     * :param isNamed: whether the visitor named the first of them
      * :param isHardly: whether the figure of that age is much the same as everyone's
-     * :param ending: the last word, one of the names in languages/
+     * :param hasAll: whether each age has a figure
+     * :param ending, before: the last word and the first, by their names in languages/
      * :param canCompare: whether there is a figure for those like the visitor otherwise, for the page alone
      */
-    by: (fact, { value = null, isHardly = false, ending = null, before = null, canCompare = true } = {}) => {
-      const last = ending && own[ending], start = before && own[before];
-      const named = value && { fact, value };
-      if (fact === AGE) {
-        const said = named ? [of(named), own.everyone(all), isHardly && own.hardly] : [own.ages(main.could(question), ...Object.keys(GROUPS[AGE]).map((age) => ref({ fact, value: age })))];
-        return joined([...said, last].filter(Boolean));
-      }
-      const [one, other] = endsOf(fact, value).map((end) => ({ fact, value: end }));
-      if (fact === NOW) return joined([start, of(one), named ? own.everyone(all) : own.was(who(other), ref(other)), last].filter(Boolean));
-      const isAlone = ending === "noPromise" || start || question.traits.length < 2 || !canCompare;
-      return joined([
-        start,
-        own.both(who(one), ref(one), could(one), who(other), ref(other)),
-        !isAlone && own.otherwise(who(one), ref(one, "count"), who(other), ref(other, "count")),
-        last,
-      ].filter(Boolean));
+    by: (fact, { ends, isNamed = false, isHardly = false, hasAll = true, ending = null, before = null, canCompare = true }) => {
+      const [one, other] = ends.map((value) => ({ fact, value }));
+      const told = () => {
+        if (fact === AGE && !isNamed && hasAll) return [own.ages(main.could(question), ...Object.keys(GROUPS[AGE]).map((value) => ref({ fact, value })))];
+        if (!other || (isNamed && (fact === AGE || fact === NOW))) return [of(one), own.everyone(all), isHardly && own.hardly];
+        if (fact === AGE || fact === NOW) return [of(one), own.was(who(other), ref(other))];
+        const isAlone = ending === "noPromise" || before || question.traits.length < 2 || !canCompare;
+        return [own.both(who(one), ref(one), could(one), who(other), ref(other)), !isAlone && own.otherwise(who(one), ref(one, "count"), who(other), ref(other, "count"))];
+      };
+      return joined([own[before], ...told(), own[ending]].filter(Boolean));
     },
 
     /** That a question can't be counted by a fact, and what it can be counted by. */
