@@ -168,17 +168,108 @@
     "it would be": 53.08039566278607
    }
   },
-  "hip-pain": {
-   "counted": 73.26280182806147,
+  "knee-night": {
+   "counted": 62.44689233241151,
    "left out a question about the result": {
-    "people": 914,
-    "points": -3.1975858405841535,
-    "it would be": 70.81775578022503
+    "people": 1059,
+    "points": -6.415039494837527,
+    "it would be": 57.54160823823947
    },
    "had help with the second form": {
-    "people": 3103,
-    "points": -6.2920935002529905,
-    "it would be": 68.4515288513834
+    "people": 4091,
+    "points": -8.023719572535217,
+    "it would be": 56.311524962198504
+   }
+  },
+  "knee-wash": {
+   "counted": 88.76866479117074,
+   "left out a question about the result": {
+    "people": 755,
+    "points": -4.400421472626611,
+    "it would be": 85.40386595015049
+   },
+   "had help with the second form": {
+    "people": 4093,
+    "points": -5.866079405882493,
+    "it would be": 84.28314509515297
+   }
+  },
+  "knee-transport": {
+   "counted": 73.54750935345228,
+   "left out a question about the result": {
+    "people": 755,
+    "points": -9.019426835983213,
+    "it would be": 66.65077067667545
+   },
+   "had help with the second form": {
+    "people": 4087,
+    "points": -9.20744952566832,
+    "it would be": 66.50699841934203
+   }
+  },
+  "knee-walk": {
+   "counted": 83.19872508973883,
+   "left out a question about the result": {
+    "people": 1048,
+    "points": -9.445779555383883,
+    "it would be": 75.97597420139788
+   },
+   "had help with the second form": {
+    "people": 4073,
+    "points": -12.482161840417467,
+    "it would be": 73.65419305903903
+   }
+  },
+  "knee-stand": {
+   "counted": 79.1131999628954,
+   "left out a question about the result": {
+    "people": 1056,
+    "points": -7.27637241011057,
+    "it would be": 73.5492944132396
+   },
+   "had help with the second form": {
+    "people": 4082,
+    "points": -8.257441758366939,
+    "it would be": 72.79911604362013
+   }
+  },
+  "knee-limp": {
+   "counted": 82.01119564545061,
+   "left out a question about the result": {
+    "people": 1057,
+    "points": -7.409713211231382,
+    "it would be": 76.34533055035968
+   },
+   "had help with the second form": {
+    "people": 4082,
+    "points": -8.25576856995576,
+    "it would be": 75.69839113599137
+   }
+  },
+  "knee-work": {
+   "counted": 74.91149142742297,
+   "left out a question about the result": {
+    "people": 1051,
+    "points": -9.038813599498047,
+    "it would be": 67.99992858895807
+   },
+   "had help with the second form": {
+    "people": 4079,
+    "points": -8.668288426849196,
+    "it would be": 68.28325205677888
+   }
+  },
+  "knee-giveway": {
+   "counted": 90.43573128801904,
+   "left out a question about the result": {
+    "people": 1006,
+    "points": -5.338983647857503,
+    "it would be": 86.35325734721857
+   },
+   "had help with the second form": {
+    "people": 3918,
+    "points": -5.485305557567495,
+    "it would be": 86.2413717482434
    }
   },
   "knee-shop": {
@@ -194,6 +285,149 @@
     "it would be": 65.1691045826331
    }
   },
+  "knee-stairs": {
+   "counted": 73.38692224455093,
+   "left out a question about the result": {
+    "people": 1052,
+    "points": -8.179802606234453,
+    "it would be": 67.13220539516618
+   },
+   "had help with the second form": {
+    "people": 4083,
+    "points": -10.433589855255109,
+    "it would be": 65.40883849256713
+   }
+  },
+  "hip-pain": {
+   "counted": 73.26280182806147,
+   "left out a question about the result": {
+    "people": 914,
+    "points": -3.1975858405841535,
+    "it would be": 70.81775578022503
+   },
+   "had help with the second form": {
+    "people": 3103,
+    "points": -6.2920935002529905,
+    "it would be": 68.4515288513834
+   }
+  },
+  "hip-sudden": {
+   "counted": 85.39417953272304,
+   "left out a question about the result": {
+    "people": 894,
+    "points": -9.757623485609326,
+    "it would be": 77.93297600944041
+   },
+   "had help with the second form": {
+    "people": 2932,
+    "points": -4.604253830935846,
+    "it would be": 81.87351951175269
+   }
+  },
+  "hip-night": {
+   "counted": 76.87428024905823,
+   "left out a question about the result": {
+    "people": 896,
+    "points": -7.909354749960432,
+    "it would be": 70.82636237086477
+   },
+   "had help with the second form": {
+    "people": 2933,
+    "points": -4.862750864139405,
+    "it would be": 73.15595949873703
+   }
+  },
+  "hip-wash": {
+   "counted": 89.09241399165107,
+   "left out a question about the result": {
+    "people": 922,
+    "points": -7.927829462814097,
+    "it would be": 83.03036935474032
+   },
+   "had help with the second form": {
+    "people": 3096,
+    "points": -7.911442894106177,
+    "it would be": 83.04289940617737
+   }
+  },
+  "hip-transport": {
+   "counted": 83.20089575958968,
+   "left out a question about the result": {
+    "people": 930,
+    "points": -7.696701817496352,
+    "it would be": 77.31558374657205
+   },
+   "had help with the second form": {
+    "people": 3084,
+    "points": -10.417832439846398,
+    "it would be": 75.23486097460473
+   }
+  },
+  "hip-walk": {
+   "counted": 85.56523940402141,
+   "left out a question about the result": {
+    "people": 925,
+    "points": -7.310801806236925,
+    "it would be": 79.97500728703481
+   },
+   "had help with the second form": {
+    "people": 3066,
+    "points": -12.208420155144413,
+    "it would be": 76.23002498325408
+   }
+  },
+  "hip-stand": {
+   "counted": 88.21484375,
+   "left out a question about the result": {
+    "people": 892,
+    "points": -7.284054999189945,
+    "it would be": 82.6450636796895
+   },
+   "had help with the second form": {
+    "people": 2927,
+    "points": -6.89114257255511,
+    "it would be": 82.94550564553015
+   }
+  },
+  "hip-limp": {
+   "counted": 83.63423212192262,
+   "left out a question about the result": {
+    "people": 891,
+    "points": -7.745052088881332,
+    "it would be": 77.71194889191334
+   },
+   "had help with the second form": {
+    "people": 2920,
+    "points": -7.034292226572612,
+    "it would be": 78.25543409573235
+   }
+  },
+  "hip-work": {
+   "counted": 84.50310680370472,
+   "left out a question about the result": {
+    "people": 889,
+    "points": -9.452072277016782,
+    "it would be": 77.27554416208311
+   },
+   "had help with the second form": {
+    "people": 2922,
+    "points": -7.599550336717777,
+    "it would be": 78.69208203611588
+   }
+  },
+  "hip-socks": {
+   "counted": 73.33658342812777,
+   "left out a question about the result": {
+    "people": 932,
+    "points": -7.103805175763088,
+    "it would be": 67.90463206371138
+   },
+   "had help with the second form": {
+    "people": 3083,
+    "points": -13.446294008507909,
+    "it would be": 63.05482410636927
+   }
+  },
   "hip-shop": {
    "counted": 79.40857689945446,
    "left out a question about the result": {
@@ -206,6 +440,45 @@
     "points": -19.575836041657986,
     "it would be": 64.43984019213717
    }
+  },
+  "hip-stairs": {
+   "counted": 80.27499728977703,
+   "left out a question about the result": {
+    "people": 932,
+    "points": -7.119141460403918,
+    "it would be": 74.83131897758848
+   },
+   "had help with the second form": {
+    "people": 3074,
+    "points": -11.867918445903857,
+    "it would be": 71.2001487825353
+   }
+  }
+ },
+ "everyone's figure would then be lower by, points": {
+  "left out a question about the result": {
+   "a typical goal": 5.804534555608527,
+   "least": [
+    "knee-kneel",
+    0.9881818875212574
+   ],
+   "most": [
+    "knee-pain",
+    8.551259162575121
+   ],
+   "goals lower by 5 or more": 19
+  },
+  "had help with the second form": {
+   "a typical goal": 6.313444214367252,
+   "least": [
+    "hip-sudden",
+    3.520660020970354
+   ],
+   "most": [
+    "hip-shop",
+    14.96873670731729
+   ],
+   "goals lower by 5 or more": 18
   }
  },
  "every hospital as much as it operates": {

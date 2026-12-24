@@ -154,7 +154,7 @@ for title, who_in in (("left out a question about the result", blank), ("had hel
 
 # What if everybody we don't see had done as badly as these? They are the ones in the files who come closest to not answering
 out["if everybody we don't see did like them"] = {}
-for name, group in (("knee-kneel", example), ("knee-kneel", None), ("knee-pain", None), ("hip-pain", None), ("knee-shop", None), ("hip-shop", None)):
+for name, group in (("knee-kneel", example), *((name, None) for name in GOALS)):
     q = Question(name)
     group = q.used if group is None else group
     row = {"counted": 100 * float(q.can[group].mean())}
@@ -163,6 +163,14 @@ for name, group in (("knee-kneel", example), ("knee-kneel", None), ("knee-pain",
         less = 100 * float(np.nanmean(gaps[name][who]))
         row[title] = {"people": int(who.sum()), "points": less, "it would be": row["counted"] + (1 - seen) * less}
     out["if everybody we don't see did like them"]["the example" if group is example else name] = row
+
+supposed = out["if everybody we don't see did like them"]
+out["everyone's figure would then be lower by, points"] = {}
+for title in ("left out a question about the result", "had help with the second form"):
+    lower = {name: supposed[name]["counted"] - supposed[name][title]["it would be"] for name in GOALS}
+    out["everyone's figure would then be lower by, points"][title] = {
+        "a typical goal": float(np.median(list(lower.values()))), "least": min(lower.items(), key=lambda item: item[1]),
+        "most": max(lower.items(), key=lambda item: item[1]), "goals lower by 5 or more": sum(points >= 5 for points in lower.values())}
 
 # 4. If every hospital counted as much as it operates
 moved = {}
