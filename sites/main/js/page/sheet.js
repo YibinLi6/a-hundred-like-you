@@ -46,15 +46,14 @@ export function sheet(page) {
   let known = null, pain = null; // what is the same for everyone: the facts, and how pain changed
   let busy = false;
   const says = (some) => saySheet(visit, { lines: some, known, pain, note, whose: page.whose });
-  fill(section,
-    el("div", { class: "table" }, paper,
-      el("div", { class: "side" },
-        el("p", { class: "t-title" }, t`Take this with you.`),
-        el("div", { class: "do" },
-          waysToTake({ says: () => says(on), tell: (text) => { fill(taken, text); tell(text); } }),
-          el("button", { class: "btn line", type: "button", onClick: () => page.places.go({ scene: "heard" }) }, t`Change something`)),
-        taken, waiting, long, again)),
-    frame, stand);
+  const side = el("div", { class: "side" },
+    el("p", { class: "t-title" }, t`Take this with you.`),
+    el("div", { class: "do" },
+      waysToTake({ says: () => says(on), tell: (text) => { fill(taken, text); tell(text); } }),
+      el("button", { class: "btn line", type: "button", onClick: () => page.places.go({ scene: "heard" }) }, t`Change something`)),
+    taken, waiting, long, again);
+  fill(section, el("div", { class: "table" }, paper, side), frame, stand);
+  new ResizeObserver(() => side.style.setProperty("--high", `${side.offsetHeight}px`)).observe(side);
 
   /**
    * Finds out what fits on one page. Before the type gets small, the third question of a goal goes,
