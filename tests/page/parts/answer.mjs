@@ -32,7 +32,7 @@ export function answer(world) {
     const [first] = await boxes(page, "#answer .stand");
     for (const part of [".switch", ".next", ".pain", ".info"]) for (const { top, bottom } of await boxes(page, `#answer ${part}`)) assert.ok(top >= 0 && bottom <= first.bottom, `${part} is not in the first look`);
     // A screen reader gets it as sentences.
-    assert.match(await page.locator("#answer > .ears").textContent(), new RegExp(`^About six months after a new knee, ${value("example")} of 100 people like you could .+ ${value("example-next")} more could, .+ ${value("example-last")} could not\\.$`));
+    assert.match(await textOf(page, ".voice p"), new RegExp(`^About six months after a new knee, ${value("example")} of 100 people like you could .+ ${value("example-next")} more could, .+ ${value("example-last")} could not\\.$`));
 
     await page.getByRole("button", { name: /^Everyone/ }).click();
     assert.deepEqual(await others(page), [`${value("knee-kneel-next")} more could, but with more difficulty.`, `${value("knee-kneel-last")} could not. Some people never try.`]);
