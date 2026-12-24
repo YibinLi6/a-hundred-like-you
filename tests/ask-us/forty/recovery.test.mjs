@@ -57,7 +57,7 @@ test("the 1 of a probability is no first week", async () => {
   assert.deepEqual(scaled, plain);
 });
 
-const reported = { todo: "reported in review/outside-developer.md" };
+const reported = { todo: "still wrong" };
 
 test("how high should a chair be after a new hip? The card that warns against low chairs says it", reported, () => {
   assert.ok(from(answers.chair).includes("H16"), from(answers.chair).join());

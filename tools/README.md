@@ -11,7 +11,7 @@ how to start it.
 | `check-sites.mjs`, or `npm run check` | puts them through the challenge's own check, in a fresh copy or, with `-- --live`, as they are online |
 | `check-neighbours.mjs` | says whether a visitor of ours can ask the websites of other teams today. They are listed in `sites/main/neighbours.json` |
 | `facts.mjs`, or `npm run facts` | works out the numbers in our texts and writes `shared/catalogue/facts.json`. `noise-facts.mjs` adds what noise costs |
-| `pictures.mjs`, or `npm run pictures` | takes all still pictures again: what a link to us shows in a chat, those in the README, and our tile on Devpost. `pictures/` holds the posters, which are pages, and the visits to our real pages |
+| `pictures.mjs`, or `npm run pictures` | takes all still pictures again: what a link to us shows in a chat, those in the README, and the one for our entry. `pictures/` holds the posters, which are pages, and the visits to our real pages |
 | `deploy.mjs`, or `npm run deploy` | puts the websites online, all of them at the same moment |
 | `build-desks.mjs` | runs the outcome desk kit for every hospital. The build does that by itself |
 | `ages.mjs` | counts how it went at each age, for the page's "What was it at my age?". The build does that by itself, and no desk has a part in it |

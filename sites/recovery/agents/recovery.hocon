@@ -2,7 +2,7 @@
 # "npm run build" writes. Any site may run this network.
 {
     "metadata": {
-        "description": "The first weeks at home after hip or knee surgery: stairs, living alone, driving, sleep, pain, and when to call for help. From official advice in England.",
+        "description": "The first weeks at home after hip or knee surgery: stairs, living alone, driving, sleep, pain, and when to call for help. From advice that the NHS and some of its hospitals publish.",
         "sample_queries": [
             "I live alone. What do I need after a knee replacement?",
             "When can I drive again after a hip operation?",
