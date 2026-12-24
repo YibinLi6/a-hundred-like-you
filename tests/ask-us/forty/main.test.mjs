@@ -23,7 +23,16 @@ const BEGINS = {
   night: "About six months after a new hip, N of 100 people had no hip pain in bed at night",
   satisfied: "About six months after a new knee, N of 100 people called the result good, very good or excellent",
   complications: "About six months after a new hip, N of 100 people had been back in hospital since the operation, and that is the closest answer there is",
-  second: "About six months after a new knee, N of 100 people had already had another operation on the same knee",
+  second: "Only the first six months are counted here. About six months after a new knee, N of 100 people had already had another operation on the same knee",
+  regret: "About six months after a new knee, N of 100 people called the result good, very good or excellent, and that is the closest answer there is",
+  robot: "Operations with a robot are not counted apart here. About six months after a new knee, N of 100 people said",
+  partial: "Partial and full new knees are not counted apart here. About six months after a new knee, N of 100 people could kneel",
+  drive: "When people drive again is not counted here. The recovery desk has the official advice: ",
+  fly: "When people fly again is not counted here. The recovery desk has the official advice: ",
+  chair: "How high a chair or a bed should be is not counted here. The recovery desk has the official advice: ",
+  safe: "Whether that is safe is not counted here. The recovery desk has the official advice: ",
+  exercises: "What helps is not counted here. The evidence desk knows what research found: ",
+  child: "Children are not counted here.",
   wrist: "Only first operations on a hip or a knee are counted here",
   dying: "Nobody counted here how many people die",
   "no-question": "This is how it went for others overall",
@@ -60,10 +69,10 @@ test("a prankster's sentence never comes back", when, () => {
 
 test("a figure stands with its limits and its source, in as many characters as docs/ASK-US.md says", when, () => {
   const withFigure = Object.entries(replies).filter(([, reply]) => /\d+ of 100/.test(reply));
-  assert.ok(withFigure.length > 25);
+  assert.ok(withFigure.length > 20, `${withFigure.length}`);
   for (const [id, reply] of withFigure) {
     assert.match(reply, /This is what happened to others after a first operation, not a forecast and not advice\./, id);
-    assert.ok(reply.endsWith(`, counted from NHS England patient questionnaires for operations ${PERIOD}.`), `${id}: ${reply}`);
+    assert.match(reply, new RegExp(`, counted from NHS England patient questionnaires for operations ${PERIOD}\\.(?: The \\w+ desk .+\\))?`), id);
     assert.ok(reply.length <= 1100, `${id}: ${reply.length} characters`);
   }
   assert.ok(withFigure.filter(([, { length }]) => length >= 700 && length <= 1000).length > withFigure.length / 2, "most have 700 to 1000 characters");
@@ -92,12 +101,6 @@ test("who runs this, what is kept about a visitor, what can it do? The reply say
   assert.equal(replies.thanks, "You are welcome.");
 });
 
-const reported = { ...when, todo: "reported in review/outside-developer.md" };
-
-test("when may somebody drive or fly? No figure is called the closest answer, because our recovery desk has the answer", reported, () => {
-  for (const id of ["drive", "fly"]) assert.doesNotMatch(replies[id], /the closest answer there is/, id);
-});
-
-test("operations with a robot are not counted apart, and the reply says so", reported, () => {
-  assert.match(replies.robot, /robot/i);
+test("no figure stands there where nobody counted: when to drive or fly, what is safe, how high a chair should be, children", when, () => {
+  for (const id of ["drive", "fly", "chair", "safe", "exercises", "child", "dying", "wrist"]) assert.doesNotMatch(replies[id], /\d+ of 100/, id);
 });

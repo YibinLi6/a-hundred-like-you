@@ -146,6 +146,9 @@ replies have 700 to 1000 characters, and none gets shorter because you ask for o
 | asks about several things | has a figure for each, up to four |
 | asks something that people were not asked, such as golf | has the closest figure there is, and says that it is only that |
 | asks something that nobody counted, such as the risk of dying | says so, and has no figure |
+| asks when somebody can drive or fly, what is safe or what helps | says that this is not counted, and has the link to our desk that knows it |
+| asks how soon people can do something again, such as kneel | says that this is not counted, and has the figure for about six months later |
+| is about a child | says that children are not counted, and has no figure |
 | asks something else, such as the cost, or whether to have the operation | has the figure for how it went overall, and says that no figure was found for the rest |
 | tells of a danger, such as a hot, swollen calf | says whom to call, and has no figure |
 | asks about us, such as who runs this or what we keep | says so in a few sentences |

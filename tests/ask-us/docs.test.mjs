@@ -106,6 +106,15 @@ test("what comes back is what the table says, row by row", { skip: NEEDS_DATA },
     "asks about several things": async () => assert.equal(figures(await ask("How many people can climb the stairs, sleep without pain, do their shopping and get in and out of a car after a new hip?")).length, 4),
     "asks something that people were not asked, such as golf": async () => assert.match(await ask("How many people can play golf after a new hip?"), /that is the closest answer there is, because nobody was asked about exactly that/),
     "asks something that nobody counted, such as the risk of dying": async () => assert.deepEqual(figures(await ask("What is the risk of dying after a new hip?")), []),
+    "asks when somebody can drive or fly, what is safe or what helps": async () => {
+      for (const request of ["When can she drive after a new hip?", "When may he fly after a new knee?", "Is it safe to kneel on a new knee?", "What helps after a new hip?"]) {
+        const reply = await ask(request);
+        assert.match(reply, /^(?:When|Whether|What) .+ is not counted here\. The (?:recovery|evidence) desk .+: \[A Hundred Like You\]\(http:\/\/(?:recovery|evidence)\.test\//);
+        assert.deepEqual(figures(reply), []);
+      }
+    },
+    "asks how soon people can do something again, such as kneel": async () => assert.match(await ask("When can people kneel again after a new knee?"), /^How long that takes is not counted here\. About six months after a new knee, \d+ of 100 people could kneel/),
+    "is about a child": async () => assert.match(await ask("My daughter is 12. How many children can run after a new hip?"), /^Children are not counted here\. (?!.*\d of 100)/),
     "asks something else, such as the cost, or whether to have the operation": async () => {
       for (const request of ["What does a new hip cost?", "Should my mother have a new hip?"]) assert.match(await ask(request), /^This is how it went for others overall\. No figure was found here for anything else in the request\./);
     },
