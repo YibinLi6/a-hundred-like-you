@@ -214,3 +214,44 @@ test("where it aches and nothing else is said, it is about pain", async () => {
 test("a job is said once, and what they want beside it as well", async () => {
   await holds([["I paint houses", ["work"]], ["Stand for all my classes", ["work"], 1]]);
 });
+
+test("a place somebody dreams of is a wish, and a figure they want to look at is none", async () => {
+  await holds([
+    ["Lisbon", [], 1], ["Machu Picchu at 71", [], 1], ["go to Vienna", [], 1], ["I want to see the Taj Mahal", [], 1], ["My name is Ruth and I want to see Prague.", [], 1], ["see my team win", [], 1],
+    ["I live in Portugal", [], 0], ["I want to see the figures", [], 0], ["I want to see my doctor", [], 0],
+  ]);
+});
+
+test("to see to something is a doing, and so is what they do on a certain day", async () => {
+  await holds([["see to my tomatoes", [], 1], ["Refereeing on Sundays", [], 1], ["bring the logs in", [], 1], ["Dad's hip is gone. He mends clocks.", [], 1], ["Saturday", [], 0], ["see to it", [], 0], ["bring it up with the surgeon", [], 0]]);
+});
+
+test("what they leave out is no goal, unless it is what they can't do", async () => {
+  await holds([
+    ["Judo, not the gym", [], 1], ["Rowing (on the river, not the machine in the garden)", [], 1], ["It's the bus I want, not the car", ["transport"]],
+    ["I can do the flat, not the stairs", ["stairs"]], ["I can't do a thing. Not the stairs, not the garden.", ["kneel", "stairs"]],
+  ]);
+});
+
+test("whoever lifts somebody else does not ask for their own chair or bath", async () => {
+  await holds([
+    ["I can't get my wife out of the bath any more", [], 1], ["I need to be able to turn my husband over in bed", [], 1], ["bath the twins", [], 1], ["change nappies", [], 1],
+    ["I can't get out of the bath", ["wash"]], ["I can't get him to rest", [], 0],
+  ]);
+});
+
+test("a house without a lift is about the stairs, and a lift home is a ride", async () => {
+  await holds([["no lift in our block", ["stairs"]], ["The lift is out again and I'm on the third floor", ["stairs"]], ["the lift at the hospital was broken", [], 0]]);
+  assert.deepEqual((await hearing("no lift home")).goals, []);
+});
+
+test("a day on one's feet is work, and nothing that hurts is no pain", async () => {
+  await holds([["a whole shift on my feet", ["work"]], ["get back on my feet", ["walk"]], ["nothing really hurts", [], 0], ["everything hurts", ["pain"]]]);
+});
+
+test("no longer to be slow, or on a stick, is a wish as well", async () => {
+  await holds([
+    ["stop keeping everybody waiting", [], 1], ["not hold my friends back", [], 1], ["my mum quit bowling", [], 1], ["he quit smoking", [], 0],
+    ["I don't want to be on a stick at her wedding", ["limp"]], ["I want off the morphine", ["pain"]], ["want off the list", [], 0],
+  ]);
+});
