@@ -1,5 +1,5 @@
 // Whose hip or knee it is, when somebody writes in Chinese: "我妈妈爬不了楼梯了".
-// The same as ../whose.js does for English, with fewer rules. No AI is asked, and in doubt it is the visitor.
+// The same as ../../openly/whose.js does for English, with fewer rules. No AI is asked, and in doubt it is the visitor.
 
 /** Whom people ask for, and the English word that the page keeps for them. */
 const PEOPLE = {

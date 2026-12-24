@@ -5,7 +5,7 @@
 import { groupOf } from "../../count/sentences.js";
 import { calm, el, fill } from "../../ui/dom.js";
 import { SPACE, t } from "../../ui/translate.js";
-import { inTwo, lower } from "./wording.js";
+import { inTwo, lower, smooth } from "./wording.js";
 
 /** The answers keep this distance from the edge of the window, and nearly touch the sentence. In pixels. */
 const EDGE = 12, BELOW = 6;
@@ -64,7 +64,7 @@ export function whom(page, { id, onTry }) {
   function open(trait) {
     const name = nameOf(question, trait), { ask, rest: more, answers } = asked(visit.catalogue, question, trait);
     fill(title, ask);
-    fill(rest, page.whose && [t`Answer for your ${t(page.whose)}.`, SPACE], more);
+    fill(rest, page.whose && [smooth(t`Answer for your ${t(page.whose)}.`), SPACE], more);
     rest.hidden = !rest.textContent;
     fill(ballot, answers.map(({ value, label }) => el("button", { type: "button", "aria-pressed": String(visit.tapped(name) === value), onClick: () => choose(trait, name, value) }, label)));
     tries.showModal();

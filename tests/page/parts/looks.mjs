@@ -15,10 +15,14 @@ const GOALS = [
   { quote: "sleep through the night without waking up", question: "knee-night" },
   { quote: "dance at my granddaughter's wedding", closest: ["knee-walk", "knee-stand"] },
 ];
+/** Nobody can tell from these words whom they are about, so the page asks. */
+const OPEN = [{ quote: "Mum and dad can't walk far", question: "knee-walk" }];
 const SCENES = {
   arrive: { scene: "arrive" },
   pictures: { scene: "arrive", view: "pictures" },
+  "pictures for somebody": { scene: "arrive", view: "pictures" },
   heard: { scene: "heard" },
+  "heard for somebody": { scene: "heard" },
   "knee or hip": { scene: "heard" },
   about: { scene: "about", question: "knee-kneel" },
   answer: { scene: "answer", question: "knee-kneel" },
@@ -88,7 +92,7 @@ export function looks(world) {
   for (const [name, place] of Object.entries(SCENES)) {
     test(`in every window the words of "${name}" are whole and clear, and its controls easy to hit`, async (t) => {
       const [code, ofHospital] = place.refs?.[0].split(":") ?? [];
-      const kept = visitWith(name === "arrive" ? [] : GOALS, { cards: ["E01", "E02", "H01", "H21"], log: [THEIRS], ...(ofHospital && { hospital: code, figures: place.refs }) });
+      const kept = visitWith(name === "arrive" ? [] : name.endsWith(" for somebody") ? OPEN : GOALS, { cards: ["E01", "E02", "H01", "H21"], log: [THEIRS], ...(ofHospital && { hospital: code, figures: place.refs }) });
       if (name === "about") kept.visit.taps = [];
       if (name === "knee or hip") kept.visit.joint = null;
       const page = await openPage(t, world.sites, { kept, place });
@@ -100,6 +104,7 @@ export function looks(world) {
       }
       if (name === "sheet") await letter(page, "#sheet .other-sites").waitFor();
       if (place.refs) await page.locator("#found h2").first().waitFor();
+      if (name.endsWith(" for somebody")) await page.getByRole("button", { name: "It's for somebody else" }).waitFor();
       await lookAround(page, [LARGE, ...WINDOWS], name);
       await lookCloser(page, name);
     });

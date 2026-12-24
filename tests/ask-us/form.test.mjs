@@ -99,6 +99,8 @@ const FORMS = [
   ["New knee. Question: how many can kneel? Now: can't kneel. Person: a woman. Disability: no one asked.", "knee-kneel", { now: "0", sex: "woman" }],
   ["New knee. Question: how many can kneel? Now: can't kneel. Person: a woman. Disability: yes, anxious or low: no.", "knee-kneel", { now: "0", sex: "woman", disability: "yes", anxious: "no" }],
   ["New knee. Question: how many can kneel? Now: can't kneel. Person: a woman. Disability: no, but anxious.", "knee-kneel", { now: "0", sex: "woman", disability: "no", anxious: "yes" }],
+  ["New knee. Question: how many can kneel? Now: can't kneel. Person: a woman. Disability: moderate (walks with a stick).", "knee-kneel", { now: "0", sex: "woman", disability: "yes" }],
+  ["New knee. Question: how many can kneel? Now: can't kneel. Person: a woman. Disability: moderate to severe.", "knee-kneel", { now: "0", sex: "woman", disability: "yes" }],
   // Some tell how it is right after the question, and not behind "Now:".
   ["New knee. Question: how many can kneel? She can only do it with great difficulty. Person: a woman. Disability: no.", "knee-kneel", { now: "1", sex: "woman", disability: "no" }],
   ["New hip. Question: how many are free of pain? Mild pain, severe disability. Person: a man.", "hip-pain", { now: "2", sex: "man", disability: "yes" }],

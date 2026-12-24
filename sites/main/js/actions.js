@@ -107,8 +107,10 @@ export function visitActions(visit, { isCalm = () => false, notice = () => {} } 
   const compare = {
     ...COMPARE,
     execute: async ({ by, question = "" }) => {
-      const comparison = await visit.compared(), words = questionIn(visit);
-      const { id } = questionMeant(visit, question, comparison.asked(words)?.about ?? words);
+      const comparison = await visit.compared(), words = questionIn(visit), { asked } = visit.finder.readRequest(words, visit.joint ?? undefined);
+      // "Geht es Männern besser?" Somebody who compares doesn't ask who felt much better than before.
+      const isOnlyBetter = asked.length > 0 && asked.every((one) => one.endsWith("-better"));
+      const { id } = questionMeant(visit, question, comparison.asked(words)?.about ?? (isOnlyBetter ? "" : words));
       return comparison.answer({ by, words }, id, (one) => showAnswer.execute({ question: one }));
     },
   };

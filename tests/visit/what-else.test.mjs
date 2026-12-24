@@ -39,7 +39,7 @@ async function holds(kind, ids, questions) {
 test("a question about another time gets the figure, and hears that people were asked only once", async () => {
   await holds("onlyThen", ["knee-result"], ["How many people are still happy with their knee after ten years?"]);
   await holds("onlyThen", ["knee-stairs"], ["¿Y dentro de cinco años seguiré pudiendo subir escaleras?"]);
-  await holds("onlyThen", ["knee-wash"], ["手术后两个星期能自己洗澡不"]);
+  await holds("onlyThen", ["knee-wash"], ["手术后两个星期，有多少人能自己洗澡？"]);
   const { said, say } = await toldTo("Can people kneel again six months after the operation?");
   assert.ok(!said.includes(say.onlyThen), "six months is when they were asked");
 });
