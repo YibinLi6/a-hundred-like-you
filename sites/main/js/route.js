@@ -110,6 +110,7 @@ function startsWithGoals(visit) {
   if (tellsAGoal(visit, words) || fearsForAGoal(visit, words)) return true;
   if (finder.asksFor(words).some((what) => what in TOOL_FOR)) return false;
   if (finder.asks("wrong", words) || finder.asks("privacy", words) || finder.asksAboutDying(words) || asksAboutThePage(visit, words)) return false;
+  if (asksOnAWorry(visit, words) && byTopic(visit, words).length) return false;
   if (findsGoals(visit)) return true;
   return !finder.english && !isForThePage(visit, words) && !byTopic(visit, words).length && (words.match(/\p{L}/gu) || []).length >= 8;
 }
@@ -119,6 +120,12 @@ const hasACard = ({ finder }, words) => desksOn(finder.topicsIn(words)).length >
 // The same goes for the first weeks: "How many people can walk without a stick after a month?"
 const asksEarly = (finder, words) => finder.isPutAsAQuestion(words) && finder.asks("early", words) && !finder.asksForAFigure(words);
 const asksForLeave = (visit, words) => (visit.finder.asks("leave", words) || asksEarly(visit.finder, words)) && hasACard(visit, words);
+
+// What can go wrong is a goal for whoever names it, and not for whoever asks: "Do the stitches hurt?"
+function asksOnAWorry({ finder, joint }, words) {
+  const { goals, unasked } = finder.match(words, joint || "knee");
+  return finder.isPutAsAQuestion(words) && goals.length > 0 && !unasked.length && goals.every(({ question }) => finder.byId.get(question).kind === "worry");
+}
 
 // With one of these a question is not about whether they will be able to: "Do I put the crutch or the leg down first?"
 const TELLING = ["told not to", "without the operation", "crutches"];
@@ -158,7 +165,7 @@ function byTopic(visit, words) {
   if (!finder.isRequest(words) && !asksByTelling(visit, words, topics)) return [];
   if (isForThePage(visit, words) || asksAboutThePage(visit, words) || finder.asks("privacy", words) || finder.asksADoctor(words) || finder.asksAboutDying(words)) return [];
   const telling = tellingTopic(visit, words), isAFigure = !asksForLeave(visit, words) && (!goals.length || asksForAFigure(visit, words));
-  if (!telling && isAFigure && finder.match(finder.subjectsIn(words).question, joint || "knee").goals.some(({ strong }) => strong)) return [];
+  if (!telling && isAFigure && !asksOnAWorry(visit, words) && finder.match(finder.subjectsIn(words).question, joint || "knee").goals.some(({ strong }) => strong)) return [];
   if (finder.asks("went", words) && neverAsked(visit, words)) return [];
   // "How big is the scar?" "Is a half knee better?" The desk for such things says itself that it has nothing on this,
   // if it may read these words. In ours it would tell of the scar what nobody asked.
