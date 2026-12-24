@@ -1335,19 +1335,48 @@
   "tr": {
     "first": "Bahçemde yeniden diz çökmek istiyorum. Sorun dizimde.",
     "cards": {
+      "H06": [
+        "Hastanede kaç gün kalacağım?"
+      ],
+      "H08": [
+        "Koltuk değneğiyle merdiven nasıl çıkılır?"
+      ],
       "H09": [
-        "Ağrı kesiciyi ne kadar kullanacağım?"
+        "Ağrı kesiciyi ne kadar kullanacağım?",
+        "Gece ağrısı için bir şey var mı?"
       ],
       "H12": [
-        "Ne zaman banyo yapabilirim?"
+        "Ne zaman banyo yapabilirim?",
+        "Benim gibi biri ne kadar çabuk banyo yapabilir?",
+        "Duş alırken yardıma ihtiyacım olur mu?"
+      ],
+      "H14": [
+        "Benim gibilere şişlik için ne iyi gelir?"
+      ],
+      "H18": [
+        "Artık alışverişe gidebilir miyim?"
       ],
       "H19": [
-        "Ne zaman araba kullanabilirim?"
+        "Ne zaman araba kullanabilirim?",
+        "Benim yaşımdakiler ne zaman yine araba kullanır?"
+      ],
+      "H21": [
+        "Diz çökmek için minder var mı?",
+        "Çok erken diz çökersem ne olur?"
+      ],
+      "H28": [
+        "Ameliyat ne kadar sürer?"
+      ],
+      "E04": [
+        "Fizik tedavi yürümeye yardımcı olur mu?"
       ],
       "E23": [
         "Ameliyat olmazsam ne olur?",
         "Ameliyatsız olur mu?",
         "Ameliyat yerine ne yapabilirim?"
+      ],
+      "E25": [
+        "Yeni diz kaç yıl dayanır?"
       ],
       "none": [
         "Köpeğimi hastaneye getirebilir miyim?"
@@ -1361,6 +1390,20 @@
       "Çok kiloluyum, ameliyat olabilir miyim?",
       "Kalp ilacımla ibuprofen alabilir miyim?"
     ],
+    "page": [
+      "Benim gibi kaç kişi yine diz çökebiliyor?",
+      "Merdivenden zorlanmadan inenlerin oranı ne?",
+      "Başkaları altı ay sonra gece rahat uyuyor mu?",
+      "Annem 84 yaşında. Sonra yine alışveriş yapabilir mi?",
+      "Sonra hâlâ topallayacak mıyım?",
+      "Yine diz çökebilecek miyim?",
+      "Kaç ameliyat başarısız oluyor?",
+      "Bu insanlar kim?",
+      "Onlar benim yaşımda mıydı?",
+      "Onların bana benzediğini nereden biliyorsunuz?",
+      "Bu masaları kim işletiyor?",
+      "Hastanelerin bundan haberi var mı?"
+    ],
     "remark": [
       "Geceleri uyuyamıyorum.",
       "Artık diz çökemiyorum.",
@@ -1368,7 +1411,10 @@
       "Yürüyünce dizim ağrıyor.",
       "Sandalyeden kalkamıyor.",
       "Bastonsuz uzağa yürüyemiyorum.",
-      "gece uyuyamiyorum agridan"
+      "gece uyuyamiyorum agridan",
+      "Bahçede bazen hâlâ diz çöküyorum.",
+      "Çoğunlukla sonra topallıyorum.",
+      "İki haftadır yine kötü uyuyorum."
     ]
   }
 }
