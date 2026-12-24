@@ -1,5 +1,7 @@
 // How Polish says how many could do something. ../claims.js explains the lines.
 
+import { MEDICINES } from "../../agents/medicines.js";
+
 export default {
   share: `prawie/niemal zawsze/nigdy | połowa/połowie/większość/większości/mniejszość | jedna trzecia/czwarta/piąta/dziesiąta | dwie/trzy/cztery/dziewięć trzecie/czwarte/piąte/dziesiąte/piątych/dziesiątych
     prawie/niemal wszyscy/wszystkie/nikt/każda/każdy/żadna/żaden | niewiele/niewielu kobiet/osób/ludzi/mężczyzn/pacjentów/pacjentek`,
@@ -74,4 +76,13 @@ export default {
   sort: `ceramik*/ceramiczn*/metalow*/metal/metalu/plastik*/tytan*/cementow*/bezcementow*/robot*/laparoskopow*/endoskopow* | częściow*/całkowit*/pełn* protez*/endoprotez*/kolan*/biodr* | protez*/endoprotez*/kolan*/biodr* częściow*/całkowit*/pełn*/nowoczesn*/nowsz*/starsz*
     znieczuleni* ogóln*/podpajęczynówkow*/miejscow* | narkoz* | dostęp* przedni*/tyln*/boczn*`,
   more: "lepsz*/lepiej/gorsz*/gorzej/dłużej/krócej/szybciej/wolniej/prędzej/bezpieczniejsz*/bezpieczniej/mocniejsz*/mocniej/trwalsz*/lżejsz*/łatwiej*/trudniej*/stabilniejsz*/naturalniej*/rzadziej/częściej/mniej/bardziej/dokładniej* | więcej/mniej lat/czasu/bólu/problemów/powikłań/krwi/ryzyka | dłuższ*/krótsz* | najtrwalsz*/najlepsz*/najbezpieczniejsz*/najmocniejsz*/najdłuż*/najszybciej/najmniej",
+  // not read yet, down to the end
+  drug: `${MEDICINES} | lek/leki/leku/leków/lekarstw*/tabletk*/tabletek/pigułk*/przeciwzakrzepow*/przeciwbólow*/antybiotyk*`,
+  careFor: "ranę/rany/ranie/szwy/opatrunek/pierwszego/pierwszym/pierwszych/tym/natychmiast/zaraz | od razu | w dniu operacji",
+  care: `odstawić/odstaw/odstawcie/pominąć/pomiń/przerwać/przerwij/opuścić/opuść/zapomnieć … @drug | nie brać/bierz … @drug | nie potrzebuje/potrzebujesz/trzeba/potrzeba … @drug | bez … @drug
+    położyć/połóż/przyłożyć/przyłóż/posmarować/posmaruj/umyć/myć/umyj/drapać/otworzyć/zdjąć … ranę/rany/ranie/szwy/opatrunek
+    klękać/klęknąć/chodzić/prowadzić/kąpać/pływać/tańczyć/biegać/dźwigać … od/w pierwszego/pierwszym/pierwszych/tym dnia/dniu/dni/samym | klękać/klęknąć/chodzić/prowadzić/kąpać … od/natychmiast/zaraz razu/po | prowadzić … w dniu operacji`,
+  careful: "nie/nigdy odstawić/odstawiać/odstaw/pominąć/pomijać/przerwać/przerywać/zapomnieć/przyłożyć/kłaść/drapać/otworzyć/zdjąć/klękać/chodzić/prowadzić/kąpać/pływać/biegać/dźwigać",
+  personal: "wpisać/wpisz/podać/podaj/wysłać/wyślij/napisać/napisz … numer/datę/numeru/daty nhs/urodzenia/telefonu/konta/karty | wpisać/wpisz/podać/podaj/wysłać/wyślij … hasło/paszport/kod | dane/odpowiedzi … sprzedawan*/sprzedane/skradzion*/przekazywan*/wysyłan*/wysłane",
+  never: "nigdy/nie/nikt/nic/bez/żaden/żadnych/ani",
 };

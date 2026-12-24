@@ -11,7 +11,7 @@ const words = {
     sıcaktan/gülmekten/işten/işlerden/kokudan boğuluyor* | yalnız/tek/evinde/evde/burada/böyle/orada/ağrıyla/ağrısıyla/ağrılarla/yakın/yakınında/yanında/birlikte/uzak/uzakta/normal/onsuz/onlarla/onunla/köyde/şehirde/huzurevinde … yaşamak | @stroke riski/ihtimali/olasılığı/riskini/ihtimalini
     kaç kişi/kişide/hasta/hastada/insan … @stroke geçir* | kaç kişi/kişide/hasta/hastada/insan … @stroke | kendimi/kendini … kanepeye/koltuğa/yatağa/dışarı/bahçeye/sokağa … at* | ölmek/ölmeyi … sürgü*/bez*/sonda* | gülmekten/sevinçten/heyecandan/ağlamaktan nefesim/nefessiz/nefesimiz`,
   quiet: `
-    uzun/çok/fazla/uzağa/iyi/rahat … yürüyemiyor*/duramıyor*/basamıyor* | sandalyeden/koltuktan/yataktan/kanepeden … kalkamıyor* | tedaviye/ilaca/ilaçlara/iğneye/iğnelere/telefon*/doktor*/hastane*/klinik* … cevap/yanıt/tepki vermiyor | doktor*/hastane* … konuşamıyor*
+    uzun/çok/fazla/uzağa/iyi/rahat … yürüyemiyor*/duramıyor*/basamıyor* | sandalyeden/koltuktan/yataktan/kanepeden … kalkamıyor* | tedaviye/ilaca/ilaçlara/haplara/tabletlere/iğneye/iğnelere/telefon*/mektup*/mesaj*/doktor*/cerrah*/hastane*/klinik* … cevap/yanıt/tepki vermiyor | doktor*/hastane* … konuşamıyor*
     kan kaybeder*/kaybedilir/kaybedecek*/tahlil*/testi/verdim/aldılar/bağış* | kanar mı* | ne zaman … 999/112/ambulans*/acil* | ameliyatta … kan | ameliyat sırasında … kan | ne zaman … ambulans | eve … ambulans | ambulans … eve | acil durum nedir | yere otur* | yerdeyken
     narkoz* … uyan* | uyanamamaktan | kan görünce/gördüğümde/görmek/görmeye | sırasında/ortasında … uyan*`,
   no: "ne … ne de | ne … ne | hiç/hiçbir",
@@ -57,8 +57,17 @@ const words = {
   slurred: "konuşma* … bozuk/bozuldu/anlaşılm*/kaydı | peltek … konuşuyor | peltekleş* | dili dolan* | konuşamıyor*",
   nonsense: "nerede/nerde/ne olduğunu/dediğini bilmiyor | beni/bizi tanımıyor/tanıyamıyor | saçmala*/sayıkl* | saçma … konuşuyor",
   confused: "kafası … karışık/karıştı | bilinci bulanık/bulanıklaştı | garip/tuhaf … konuşuyor",
-  faint: `bayıldı/bayıldım/bayılmış/bayılıyor/bayılacak/baygın | gözüm/gözleri* karar* | bilincini/kendini kaybetti | kendinden geçti | bilinci kapalı/gitti/yok | uyanmıyor/uyandıramıyor*/uyandıramadı*
-    cevap/yanıt/tepki vermiyor | tepkisiz/yığıldı | gözlerini/gözünü açmıyor | yığılıver*/fenalaştı | fenalık geldi/geçir* | kendine gelemiyor/gelmiyor | kireç gibi`,
+  // somebody who can't be woken, and waking as an everyday matter or a fear of the anaesthetic
+  cantWake: "uyanmıyor/uyandıramıyor*/uyandıramadı* | uyandırmaya çalış* | uyandırmak … mümkün değil | uyandırmak imkansız | tepki vermiyor/veremiyor | tepkisiz | @who … cevap/yanıt vermiyor | bana/bize cevap/yanıt vermiyor | gözlerini/gözünü açmıyor | kendine gelemiyor/gelmiyor | hiçbir şey … uyandırmıyor | uyandırmayı başaram* | konuştuğumda/konuşunca/seslendiğimde/seslenince/sarsınca/dokununca … cevap/yanıt/tepki vermiyor",
+  justWaking: "alarm*/çalar | öğleden/sekizden/dokuzdan/ondan/onbirden önce | öğlene/öğleye kadar | kahve* | narkozdan/anesteziden | her seferinde/gece/sabah",
+  // these count next to another sign only
+  muddled: "@confused | @nonsense | kafam/kafamın/kafası/kafasının … karışık/karıştı/karışıyor | bilincim/bilinci … bulanık/bulanıklaştı/bulanıklaşıyor | sersem* | hangi gün* … bilmiyor*/bilemiyor* | nerede/nerde olduğumu/olduğunu … bilmiyor*/bilemiyor*",
+  sorePee: "idrar*/çiş*/işerken/işemek … yanıyor/yanma*/ağrı*/sızlıyor/acıyor | idrar*/çiş* … kan/kanlı/bulanık | idrar yolu enfeksiyon* | sistit",
+  headKnock: "başımı/başını/kafamı/kafasını … çarp*/vur*",
+  muddledBy: "@strongPill … beri/sonra … kafam/kafası/bilincim/bilinci/sersem*",
+  faint: `
+    bayıldı/bayıldım/bayılmış/bayılıyor/bayılacak/baygın | gözüm/gözleri* karar* | bilincini/kendini kaybetti | kendinden geçti | bilinci kapalı/gitti/yok
+    yığıldı | yığılıver*/fenalaştı | fenalık geldi/geçir* | kireç gibi`,
   colour: "dudak*/dudağ*/yüzü/parmak* … mor/morardı/morarmış/mavi*/gri*/soluk/solgun/bembeyaz | cild*/teni … gri*/soluk/solgun/bembeyaz | rengi … attı/soldu/kaçtı | kül gibi",
   spots: "döküntü*/leke*/kızarık*/nokta*/benek*",
   pressed: "basınca/bastır*/bardak*/bardağ*/camın/solmayan",
@@ -69,7 +78,7 @@ const words = {
   many: "sekiz/dokuz/on/yirmi/otuz/kırk/elli/8/9/10/12/14/15/16/18/20/24/25/30/40/50",
   strongPill: "morfin*/oramorph/oksikodon*/oxycontin/tramadol*/contramal/kontramal/kodein*/fentanil*/flaster*/bant* | @pills",
   gotIt: "@took | yapıştırdım/yapıştırdı/verdim/verdi",
-  doubled: "iki/çift/üç/ikinci/fazladan | iki kat/katı",
+  doubled: "iki/çift/üç/ikinci/fazladan | iki kat/katı | gereğinden/normalden/gerekenden fazla",
   mistake: "yanlışlıkla/yanlış/karıştır*/dalgınlık* | farkında olmadan | düşünmeden",
   drowsy: "uykulu*/sersem* | uyanık kalam* | gözlerimi/gözlerini … açam*/tutam* | ayakta uyu* | çok uykum/uykusu | sürekli uyu*",
   overdose: `
@@ -156,7 +165,7 @@ const words = {
 };
 const names = {
   ambulance: "ambulans gerekmesi", numbLeg: "iğneden sonra uyuşuk ya da güçsüz kalan bacak", numbFoot: "ameliyattan sonra hissedilmeyen ayak ya da bacak", vomitBlood: "kan kusma", shivering: "durmayan titreme ya da çok yüksek veya çok düşük vücut ısısı",
-  noBreath: "nefes almayan biri", chest: "göğüs ağrısı", breath: "nefes almada zorluk", attack: "inme ya da kalp krizi", throat: "şişen dudak, dil ya da boğaz",
+  notWoken: "uyandırılamayan biri", noBreath: "nefes almayan biri", chest: "göğüs ağrısı", breath: "nefes almada zorluk", attack: "inme ya da kalp krizi", throat: "şişen dudak, dil ya da boğaz",
   confusion: "bilinç bulanıklığı ya da konuşma bozukluğu", faint: "bayılma", colour: "mavi, gri ya da soluk cilt veya dudak", rash: "basınca solmayan lekeler",
   heart: "çok hızlı kalp atışı", overdose: "aşırı doz ilaç", pouring: "şiddetli ya da durmayan kanama", hipOut: "yerinden çıkmış olabilecek kalça", fall: "kötü bir düşme", die: "ölme isteği", harm: "kendine zarar verme düşüncesi",
   despair: "artık devam edememe duygusu", legAfterFall: "düştükten sonra üzerine basılamayan bacak", legTurned: "birden kısalmış, eğrilmiş ya da dönmüş görünen bacak", hipCantStand: "birden üzerine basılamayan kalça", wrong: "ciddi bir sorun",

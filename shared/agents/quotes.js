@@ -70,6 +70,9 @@ function sameWord(one, other) {
   return alike >= 6 && alike >= long.length * 0.75;
 }
 
+/** Whether one of these words is this one, in another form: "kneeling" for "kneel". */
+export const hasWord = (words, word) => words.some((other) => sameWord(word, other));
+
 // "Up and down the stairs" is one thought, and so is "to the shop and back".
 const PAIR = "(?<=\\b(?:[Uu]p|UP|[Ii]n|IN|[Oo]n|ON|[Oo]ut|OUT|now|back|hands|HANDS|more|again))\\s(?:and|AND)\\s(?:down|DOWN|out|OUT|off|OFF|about|again|then|forth|knees|KNEES|more)\\b|\\s(?:and|AND)\\s(?:back|BACK)\\b(?!\\s(?:pain|ache|hurts?|is|are))";
 // "Mr. Alvarez" is one clause.

@@ -9,7 +9,7 @@ const words = {
     acabar con todo este/el/esto/mi | acabar con este/esta/el/la | acabe/termine/salga/vaya bien/pronto | qué es un/una | riesgo/riesgos/peligro/probabilidad/posibilidad de un/una/@stroke | miedo a/de un/tener/sufrir/que | a/de tener/sufrir un | @pills al/cada/por día/semana/noche/mañana | salto/salta/saltar de alegría | muerta/muerto/morir/morirme que … cuña/orinal/pañal/pañales/sonda`,
   quiet: `
     no puedo/puede andar/caminar/estar/doblar … mucho/lejos/bien/sin/largo/tanto | levantar* de la/una | cuándo … llamar/llamo/avisar/ir | sangre en/durante la operación/cirugía | sacado/sacaron/sacan … sangre | ambulancia a/para casa | a casa … ambulancia
-    qué es una emergencia/urgencia | cuando/si … en el suelo | cuándo tengo/debo/hay | ver/veo/viendo/vista … sangre | desmay*/mareo al/cuando ver/veo … sangre | no reacciona a/al/ante`,
+    qué es una emergencia/urgencia | cuando/si … en el suelo | cuándo tengo/debo/hay | ver/veo/viendo/vista … sangre | desmay*/mareo al/cuando ver/veo … sangre | reacciona/responde/contesta a/al … pastillas/pastilla/comprimidos/medicación/medicamentos/tratamiento/calmantes/analgésicos/infiltraciones/cartas/carta/mensajes/correos/llamadas/teléfono | hospital/cirujano/cirujana/médico/médica/doctor/doctora/clínica/consulta/ambulatorio … no … responde/contesta/reacciona`,
   no: "no/sin/nunca/ni/tampoco",
   turn: "pero/y/porque/aunque/ahora/cuando",
   between: "a/al/el/la/los/las/un/una/en/de/del/mi/mis/su/más/ningún/ninguna/tengo/tiene/tenía/tener/tenido/he/ha/hay/siento/noto/muy/mucho/mucha/se/me/le/ya/es/quiero/quiere/voy/fuerte/nada/tampoco/ni/o",
@@ -56,7 +56,15 @@ const words = {
   slurred: "arrastra … palabras | traba la lengua | no habla claro/bien | no se le entiende | le cuesta hablar | no puede hablar | habla … borracho/borracha | balbucea* | palabras … revés/cambiadas",
   nonsense: "sin sentido | delira*/desvaría* | no sabe dónde está/es/quién | no me/nos reconoce/conoce",
   confused: "confus*/confundid*/desorientad* | habla … raro/mal/rara | dice … tonterías/raras/disparates",
-  faint: "desmay*/desvaneció/desplom* | perdió/perdido/perdí el conocimiento/sentido | perdió/perdido/perdí la conciencia/consciencia | inconsciente | sin conocimiento | no se despierta | no reacciona/responde/despierta | @cant … despertar* | no contesta/responde/reacciona nada | no me contesta/responde | no abre los ojos | quedado tiesa/tieso/inmóvil | caído redonda/redondo | no vuelve en sí",
+  // somebody who can't be woken, and waking as an everyday matter or a fear of the anaesthetic
+  cantWake: "no se despierta/despiertan | no reacciona/responde/despierta | @cant … despertar* | no podemos/conseguimos/logramos … despertar* | no consigo/logro/conseguimos/logramos que … despierte/reaccione/responda | nadie … despertar* | no hay manera/forma/modo de … despertar* | imposible despertar* | intento/intentando/intentado/intentamos/tratando … despertar* | no contesta/responde/reacciona nada | no me/nos contesta/responde | no abre los ojos | no vuelve en sí | nada … despierta | no contesta/responde/reacciona cuando/si … hablo/llamo/grito/sacudo/toco | no se ha/había despertado",
+  justWaking: "despertarme | sin despertador/alarma/café | antes del mediodía/desayuno | antes de las | de la anestesia | cada vez/noche/mañana | miedo/temo/asusta/preocupa … despierte/despertar* … operación/cirugía/anestesia | y si … despierta … operación/cirugía/anestesia",
+  // these count next to another sign only
+  muddled: "@confused | @nonsense | confus*/confundid*/desorientad*/aturdid* | no sé/sabe … qué día/hora/mes/año | no sé dónde estoy",
+  sorePee: "duele*/dolor/escuece/escozor/arde/ardor/quema* … orinar/orino/mear/pis/orina | orinar/orino/mear/pis … duele/dolor/escuece/arde/ardor/quema | sangre … orina/pis | orina/pis … sangre/turbia | infección de orina | infección urinaria | cistitis",
+  headKnock: "golpe*/golpeó/golpeé/dado/di/dio … cabeza",
+  muddledBy: "confus*/confundid*/desorientad*/aturdid* … desde/tras … @strongPill | desde/tras/después … @strongPill … confus*/confundid*/desorientad*/aturdid*",
+  faint: "desmay*/desvaneció/desplom* | perdió/perdido/perdí el conocimiento/sentido | perdió/perdido/perdí la conciencia/consciencia | inconsciente | sin conocimiento | quedado tiesa/tieso/inmóvil | caído redonda/redondo",
   colour: "labio*/cara/dedo* … azul*/morad*/gris*/pálid* | piel … azul*/gris*/pálid* | muy/toda/todo pálida/pálido | blanca/blanco/pálida/pálido como | puesto/quedado … gris/azul/pálid*",
   spots: "sarpullido/manchas/ronchas/puntitos/erupción",
   pressed: "presiono/presionar/aprieto/apretar/aprietas/vaso/cristal",
@@ -65,11 +73,11 @@ const words = {
   heart: "corazón … rápido/rapidísimo/deprisa/acelerado/mil/disparado/desbocado/velocidad | pulso … rápido/acelerado/disparado | taquicardia",
   took: "tomado/tomé/tomó/tragado/tragué/tragó",
   many: "ocho/nueve/diez/doce/quince/veinte/treinta/cuarenta/cincuenta/8/9/10/12/14/15/16/18/20/24/25/30/40/50",
-  strongPill: "morfina/oramorph/oxicodona/oxycontin/tramadol/codeína/fentanilo/parche/parches | @pills",
+  strongPill: "morfina/oramorph/oxicodona/oxycontin/tramadol/codeína/codeínas/fentanilo/parche/parches | @pills",
   gotIt: "tomado/tomé/tomó/puesto/puse/dado/di/tragado",
-  doubled: "doble/dos/triple/tres/otra/duplicado/duplicada | dos veces | segunda dosis",
+  doubled: "doble/dos/triple/tres/otra/duplicado/duplicada | dos veces | segunda dosis | más … que/debido | más … de la/lo cuenta/debido/normal",
   mistake: "error/equivocación/equivocado/equivocada/equivoqué/equivocó/despiste | sin darme/darse cuenta | sin querer | sin pensar",
-  drowsy: "somnolient*/adormilad*/atontad* | @cant … despierto/despierta/abiertos | caigo de sueño | mucho/muchísimo/demasiado sueño | me duermo de pie | no … aguanto despierto/despierta",
+  drowsy: "somnolient*/adormilad*/atontad* | @cant … despierto/despierta/abiertos | caigo de sueño | mucho/muchísimo/demasiado sueño | aturdid* | me duermo de pie | no … aguanto despierto/despierta",
   overdose: `
     sobredosis | @took … demasiada/demasiadas/demasiado/demasiados … @pills | @took … bote/caja/frasco/blíster … @pills | @took … toda/entera/entero/todo … caja/bote/frasco/blíster | @took … caja/bote/frasco/blíster entera/entero | @took … doble/triple … @pills/dosis
     @took … puñado … @pills | tragado/tragué/tragó todas/todos | me/se he/ha tomado un montón/mogollón de @pills | @took … montón/mogollón/muchísimas/todas … @pills … golpe/juntas/seguidas/hoy | @took … montón/mogollón/muchísimas/todas … @pills a la vez | @took todas/todos de/juntas/hoy/anoche | dosis letal | cuántas/cuántos … @pills … morir/morirme/morirse/matar/matarme/matarse`,
@@ -158,7 +166,7 @@ const words = {
 };
 const names = {
   ambulance: "que hace falta una ambulancia", numbLeg: "una pierna que sigue dormida o débil después de la inyección", numbFoot: "un pie o una pierna que no se siente tras la operación", vomitBlood: "vómitos con sangre", shivering: "escalofríos que no paran, o una temperatura muy alta o muy baja",
-  noBreath: "que alguien no respira", pouring: "un sangrado fuerte o que no para", despair: "la sensación de no poder seguir",
+  notWoken: "que alguien no se despierta", noBreath: "que alguien no respira", pouring: "un sangrado fuerte o que no para", despair: "la sensación de no poder seguir",
   chest: "dolor en el pecho", breath: "dificultad para respirar", attack: "un ictus o un infarto", throat: "labios, lengua o garganta hinchados",
   confusion: "confusión o dificultad para hablar", faint: "un desmayo", colour: "piel o labios azules, grises o pálidos", rash: "manchas que no desaparecen al apretar",
   heart: "un corazón muy acelerado", overdose: "una sobredosis", hipOut: "una cadera que quizá se ha salido", fall: "una mala caída", die: "querer morir", harm: "querer hacerse daño",

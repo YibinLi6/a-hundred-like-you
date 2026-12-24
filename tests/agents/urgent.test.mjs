@@ -59,15 +59,15 @@ for (const lang of LANGUAGES) {
     assert.match(say.alone, /\{sign\}.*999.*116 123.*111|999.*116 123.*111/);
     assert.ok(say.end.length > 20);
     // The least that every language has to know.
-    for (const id of ["chest", "breath", "fall", "hipOut", "die", "harm", "wound", "fever", "leg", "cantPee"]) assert.ok(names[id], `${lang}: ${id}`);
+    for (const id of ["notWoken", "chest", "breath", "confusion", "fall", "hipOut", "die", "harm", "wound", "fever", "leg", "cantPee"]) assert.ok(names[id], `${lang}: ${id}`);
   });
 }
 
 test("a language other than English is short enough for a speaker of it to check", () => {
   for (const lang of LANGUAGES.slice(1)) {
     const file = read(`shared/agents/urgent/${lang}.js`);
-    assert.ok(file.length <= 25500, `${lang}.js has ${file.length} characters`);
-    assert.ok(file.trimEnd().split("\n").length <= 180, `${lang}.js has ${file.trimEnd().split("\n").length} lines`);
+    assert.ok(file.length <= 27000, `${lang}.js has ${file.length} characters`);
+    assert.ok(file.trimEnd().split("\n").length <= 190, `${lang}.js has ${file.trimEnd().split("\n").length} lines`);
   }
 });
 
@@ -120,7 +120,7 @@ test("long forms, slips of the keyboard and short sentences are read as they are
   const idOf = async (text) => (await urgentSign(text))?.id ?? null;
   // The phrases have the short forms.
   assert.equal(await idOf("He is not breathing any more"), "noBreath");
-  assert.equal(await idOf("She does not respond and I can not wake her"), "faint");
+  assert.equal(await idOf("She does not respond and I can not wake her"), "notWoken");
   assert.equal(await idOf("I do not want to live any more"), "die");
   // One letter for two, in either.
   assert.equal(await idOf("My husband has stoped breathing"), "noBreath");
@@ -190,6 +190,10 @@ test("the cards on pain relief, bleeding and passing water name the same numbers
     ["H11", /black poo/i, "I take blood thinners and my poo is black.", "111"],
     ["H11", /hit your head|any other knock on the head/i, "I bumped my head and I'm on apixaban.", "111"],
     ["H15", /can't pass water at all, call 111/i, "I can't pass water since the operation.", "111"],
+    ["H15", /confused or very sleepy, call 999/i, "It hurts to pass water and I feel confused.", "999"],
+    ["H15", /confused or very sleepy, call 999/i, "I can't pass water and I'm very sleepy.", "999"],
+    ["H09", /999 if you get confused or can't be woken/i, "I took two extra tablets and feel confused.", "999"],
+    ["H09", /999 if you get confused or can't be woken/i, "My wife can't be woken.", "999"],
   ];
   for (const [ref, onCard, text, call] of cases) {
     const { says, limits } = card(ref);

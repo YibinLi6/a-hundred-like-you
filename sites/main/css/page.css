@@ -59,10 +59,11 @@ main { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: c
 @media print {
   :root { --side: 0px; }
   body { display: block; min-height: 0; padding: 0; }
-  #stage, #turned, #how-link, .ask, .examples, .words, .hint, .search, .sowing, #limits .t-lead, #hospital:has(.search:not([hidden]), [aria-busy]), .onward, figure:not(:has(img, canvas)) { display: none !important; }
+  #stage, #turned, #how-link, .ask, .examples, .words, .hint, .search, .sowing, #limits .t-lead, #hospital:has(.search:not([hidden]), [aria-busy]), #ages:has([aria-busy]), .onward, figure:not(:has(img, canvas)) { display: none !important; }
   .first, .look { display: block !important; min-height: 0 !important; }
   .stand { min-height: 0 !important; margin: 1rem 0 !important; }
   .stand > canvas { width: 100%; height: auto; }
+  #limits summary { display: block !important; font-weight: 700; text-decoration: none; } /* on a phone it is the only title */
   .result, .info { --spare: 0px !important; } /* the room that a switch to and fro keeps */
   #pain .sides { display: none; }
   .pain span { text-decoration: none !important; }

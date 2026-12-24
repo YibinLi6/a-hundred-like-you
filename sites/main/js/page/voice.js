@@ -171,10 +171,17 @@ export function openVoice(page, { base, saved = null }) {
     } });
   }
 
-  /** Returns a function that tells whether the visitor is still where they are now, and neither writes nor answers anything. */
+  /**
+   * Returns a function that tells whether the visitor is still where they are now, and neither writes nor answers anything.
+   * Cards that come in further up make the page longer. Most browsers scroll it then, so that whoever reads below keeps
+   * the same lines before them. That is no going on: something they had before them is still where it was.
+   */
   function standing() {
     const { now } = page.places, at = scrollY, box = guide.element.querySelector("textarea");
-    return () => page.places.now === now && Math.abs(scrollY - at) < innerHeight / 2
+    const topOf = (one) => one.getBoundingClientRect().top, isNear = (one, other) => Math.abs(one - other) < innerHeight / 2;
+    const seen = [.2, .4, .6].flatMap((share) => document.elementsFromPoint(innerWidth / 2, share * innerHeight).find((one) => one.closest("main > *")) ?? []);
+    const tops = seen.map(topOf);
+    return () => page.places.now === now && (isNear(scrollY, at) || seen.some((one, i) => one.offsetHeight > 0 && isNear(topOf(one), tops[i])))
       && !document.querySelector("dialog[open]") && !document.activeElement.matches("input, select, textarea") && !box.value.trim();
   }
 

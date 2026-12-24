@@ -180,6 +180,7 @@ own. Added up over the region, the streams cancel and the exact region total rem
 <desk origin>/<code>/usual.json           what is usual next to each of these figures. We add it, not the desk
 <main origin>/epoch.json                  the nine regions, their origins and the SHA-256 of every bundle
 <main origin>/desks.json                  the 256 hospitals: code, name, town, region, place on the map
+<main origin>/signs.json                  the signs that need a call to 999 or 111, from the recovery desk's cards. They are open to everybody
 <main origin>/ages.json                   how it went at each of four ages. Counted from the public files, not by the desks
 ```
 
@@ -280,6 +281,7 @@ Text from a model may contain references in square brackets. The page replaces e
 | --- | --- |
 | `[count:knee-kneel]` `[everyone:knee-kneel]` `[people:knee-kneel]` | a number the page counted |
 | `[partly:knee-kneel]` `[rest:knee-kneel]` | what became of the others |
+| `[everyone:knee-kneel:partly]` `[everyone:knee-kneel:rest]` | the same, among everyone |
 | `[better:knee-kneel]` `[same:knee-kneel]` `[worse:knee-kneel]` | how many do better, the same or worse than before the operation |
 | `[E07]`, `[H03]` | a card of the evidence or recovery desk |
 | `[RRF:knee-kneel]` | one hospital's own figure |
@@ -297,10 +299,10 @@ The guard strikes figures the model wrote itself: shares and statistics ("15%", 
 strikes claims without a source: that a sign is dangerous or harmless, that a hospital is good or bad, that
 one operation is better than another, what became of some patient, what "studies show", and what a hospital,
 the NHS or a doctor says. It does so in ten languages. All this stands only if the page told the model, if the
-text names a card for it, or if the visitor wrote it and the text gives it back as theirs. A number or a time
-has to be on that card. Whether the card also says the rest, such as that something is dangerous, the guard
-doesn't check. Advice about the operation and promises are not struck: the page says a sentence of its own
-instead (`shared/guard/advice.js`).
+text names a card for it, or if the visitor wrote it and the text gives it back as theirs. A number or a time in
+a sentence that names a card has to be on that card, whoever else has said it. Whether the card also says the
+rest, such as that something is dangerous, the guard doesn't check. Advice about the operation and promises are
+not struck: the page says a sentence of its own instead (`shared/guard/advice.js`).
 
 Cards and figures are fetched from the desk's own site by reference and checked, so what a visitor reads there
 is the desk's text, not a retelling. All model text is set as text, never as HTML.
@@ -355,6 +357,14 @@ model overlooks (`sites/main/js/life.js`). Code also writes the request (`sites/
 visitor reads the exact words before they go, and no model can put more about somebody into them. A tap sends
 at most two such requests at once. `agents.offers` lists them, `agents.ask(ids)` sends them, and
 `agents.decline(ids)` drops them for good.
+
+**Nothing of a desk is on the page before somebody has asked it.** The answer and the sheet show a letter
+instead. `agents.letterTo(desk, questionIds)` gives its words, or null: what they told about their life, and
+then each goal that this desk hasn't answered yet. It is one request of at most 200 characters, because the
+runtime lets one yes go to a website once. A desk answers each question in it with its best two cards.
+`agents.ask([id])` sends it like an offer. `agents.sentAbout(desk, questionId)` gives the references that came
+back, or undefined as long as nobody has asked. A question that was asked in one place is never asked again in
+the other.
 
 **When no AI answers, code finds the goals.** `shared/agents/words.js` goes through a message clause by clause. Its lists
 say which words name a question, and in which company. How somebody says it decides the rest. `telling.js` leaves out

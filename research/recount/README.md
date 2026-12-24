@@ -14,7 +14,8 @@ python -m pip install numpy
 python research/recount/run_all.py
 ```
 
-It takes about a minute. For the hidden tables (`cells.py`) run `npm run build` first; without it, that one step is left out.
+It takes one to three minutes. Two scripts look at the pages of the 256 hospitals: `cells.py` and `hospitals.py`. Run `npm run build`
+first, or they are left out.
 
 | Script | The question it answers |
 | --- | --- |
@@ -35,7 +36,7 @@ It takes about a minute. For the hidden tables (`cells.py`) run `npm run build` 
 | `compare.py` | Every other count in the catalogue, `facts.json` and `research/README.md`, held against ours |
 | `forty.py` | Prints the table of the forty figures at the end of the review |
 
-Each but the first and the last writes a file of the same name into `results/`.
+Each but the first and the last writes what it found into `results/`.
 
 ## How it was done
 

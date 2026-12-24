@@ -23,7 +23,8 @@ const facts = await readJson(inRoot("shared", "catalogue", "facts.json"));
 async function projectWithout(t, file) {
   const root = await mkdtemp(path.join(tmpdir(), "check-build-"));
   t.after(() => rm(root, { recursive: true }));
-  for (const part of [["data", "raw"], ["research", "results"], ["research", "unseen-year.md"], ["research", "NEXT-YEAR.md"], ["shared", "catalogue"], ["tools", "sources.json"]]) await cp(inRoot(...part), path.join(root, ...part), { recursive: true });
+  // A test writes into this copy. Where data/raw is a link, copying the link would let it write into the real files.
+  for (const part of [["data", "raw"], ["research", "results"], ["research", "unseen-year.md"], ["research", "NEXT-YEAR.md"], ["shared", "catalogue"], ["tools", "sources.json"]]) await cp(inRoot(...part), path.join(root, ...part), { recursive: true, dereference: true });
   if (file) await rm(path.join(root, file));
   return root;
 }
