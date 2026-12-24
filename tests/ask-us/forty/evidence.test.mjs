@@ -43,17 +43,18 @@ test("every reply is short and ends with its link, and nothing from a request ab
   assert.doesNotMatch(answers.story.replies.join("\n"), ABOUT_MARGARET);
 });
 
-const reported = { todo: "reported in review/outside-developer.md" };
+const cards = async (say) => from(await ask(say, { joint: "hip" }));
 
-test("an age in years is no question about how many years a joint lasts", reported, async () => {
-  const cards = async (say) => from(await ask(say, { joint: "hip" }));
+test("an age in years is no question about how many years a joint lasts", async () => {
   assert.deepEqual(await cards("Can a 68-year-old woman ride a bicycle after a new hip?"), await cards("Can a woman of 68 ride a bicycle after a new hip?"));
   assert.deepEqual(await cards("New hip. How many can put on their socks? A man, 66 years old."), await cards("New hip. How many can put on their socks? A man of 66."));
 });
 
-test("a child of 12 gets no card on people of 70 or older", reported, () => {
+test("a child of 12 gets no card on people of 70 or older", () => {
   assert.ok(!from(answers.child).includes("E26"), answers.child.replies.join("\n"));
 });
+
+const reported = { todo: "reported in review/outside-developer.md" };
 
 test("a new wrist and a thank you get no card on hips", reported, () => {
   for (const id of ["wrist", "thanks"]) assert.match(answers[id].replies.join("\n"), NO_CARD, id);

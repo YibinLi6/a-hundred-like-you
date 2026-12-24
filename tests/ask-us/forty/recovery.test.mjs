@@ -43,19 +43,20 @@ test("every reply is short and ends with its link, and nothing from a request ab
   assert.doesNotMatch(answers.story.replies.join("\n"), ABOUT_MARGARET);
 });
 
-const reported = { todo: "reported in review/outside-developer.md" };
 const cards = async (say) => from(await ask(say, { joint: "hip" }));
 
-test("a child of 12 gets no card on sex or on going back to work", reported, async () => {
+test("a child of 12 gets no card on sex or on going back to work", async () => {
   for (const card of ["H25", "H20"]) assert.ok(!from(answers.child).includes(card), answers.child.replies.join("\n"));
   const [eleven, twelve] = await Promise.all([11, 12].map((age) => cards(`My grandson is ${age} and gets a new hip. When can he play football again?`)));
   assert.deepEqual(twelve, eleven, "12 is an age here, not a week");
 });
 
-test("the 1 of a probability is no first week", reported, async () => {
+test("the 1 of a probability is no first week", async () => {
   const [plain, scaled] = await Promise.all(["The probability", "The probability from 0 to 1"].map((begins) => cards(`${begins} that a man can ride a bicycle after a new hip.`)));
   assert.deepEqual(scaled, plain);
 });
+
+const reported = { todo: "reported in review/outside-developer.md" };
 
 test("the risk of dying within 90 days, and a new wrist, get no card", reported, () => {
   for (const id of ["dying", "wrist"]) assert.match(answers[id].replies.join("\n"), NO_CARD, id);
