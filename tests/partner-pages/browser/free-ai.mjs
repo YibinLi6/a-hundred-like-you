@@ -108,20 +108,22 @@ for (const desk of DESKS) describe(`${desk.name} has our free AI`, when, () => {
   for (const [fault, step, says] of [
     ["the model is busy", () => ({ status: 503, says: "3040: Capacity temporarily exceeded" }), "Our free AI is busy just now."],
     ["the relay can't be reached", null, "Our free AI can’t be reached just now."],
-  ]) test(`when ${fault}, one can try again`, () => visit(name, WIDE, async (page) => {
-    const typed = `${words} (${fault})`, relay = `${sites.addresses.relay}/**`;
+  ]) test(`when ${fault}, one can try again`, () => {
     let broken = true;
     if (step) sites.model.when(`(${fault})`, () => (broken ? step() : null));
-    else await page.route(relay, (route) => (broken ? route.abort() : route.continue()));
-    await ask(page, typed);
-    await hear(page, says);
-    const offered = await buttons(page);
-    assert.deepEqual([offered[0], offered.includes("AI settings")], ["Try again", true]);
-    broken = false;
-    await page.locator("[data-agent-check=input]").focus(); // The press takes the focus from the box. Nothing may move at that moment.
-    await press(page, "Try again");
-    await answered(page, desk);
-  }, step ? {} : { without: async () => {} }));
+    // Before the page opens: on a slow computer a route that comes later is not always in force.
+    const cutOff = (page) => page.route(`${sites.addresses.relay}/**`, (route) => (broken ? route.abort() : route.continue()));
+    return visit(name, WIDE, async (page) => {
+      await ask(page, `${words} (${fault})`);
+      await hear(page, says);
+      const offered = await buttons(page);
+      assert.deepEqual([offered[0], offered.includes("AI settings")], ["Try again", true]);
+      broken = false;
+      await page.locator("[data-agent-check=input]").focus(); // The press takes the focus from the box. Nothing may move at that moment.
+      await press(page, "Try again");
+      await answered(page, desk);
+    }, step ? {} : { without: cutOff });
+  });
 
   test("a sign that needs help now goes to no AI", () => visit(name, PHONE, async (page) => {
     const sent = asked(page);
