@@ -6,6 +6,7 @@ import { el, fill, label } from "../../ui/dom.js";
 import { FLOOR, giver, picture, taker } from "../../ui/handover.js";
 import { t } from "../../ui/translate.js";
 import { cutOut } from "../../check/js/cut-out.js";
+import { report } from "../early.js";
 
 const { windows: NIGHT, walk: ORANGE, kneel: GREEN, stride: LILAC, hands: SCHOOL } = SCENES;
 const TOSSING = 8, GUIDE = 33, ELSEWHERE = 57;
@@ -163,7 +164,7 @@ async function links(root) {
 
 /** Draws whatever comes near, one drawing in a frame, and everything that is still missing when the page is printed. */
 export function how(root) {
-  links(root).catch((error) => console.error(error));
+  links(root).catch(report);
   const empty = new Set(root.querySelectorAll("[data-draw]")), near = [];
   const draw = (place) => { if (empty.delete(place)) DRAW[place.dataset.draw](place); };
   const next = () => {

@@ -170,8 +170,14 @@ describe("what a hospital's desk doesn't know", FROM_RECORDS, () => {
     ["what it brings stands there word for word", (page) => press(page, "Send it"), "The recovery desk says:", "Read it at the recovery desk"],
     ["a no sends nothing", (page) => press(page, "Don't send"), "Nothing was sent.", "Look at the recovery desk"],
   ]) test(`an AI asks the recovery desk, too: ${name}`, () => visit(LARGE, WIDE, async (page) => {
-    const typed = "Can my neighbour bring me soup?", request = "Who can help at home after a new knee?";
+    const typed = "Can my neighbour bring me soup?", request = "Who helps somebody who lives alone after a new knee?";
     sites.model.when(typed, ({ tools, last }) => (last.role !== "tool" && toolOf(tools, "recovery") ? { tool: toolOf(tools, "recovery"), input: { request } } : null));
+    // The recovery desk's own agent thinks with the visitor's AI, too. It passes on what stands on its best card.
+    sites.model.when(request, ({ last }) => {
+      if (last.role !== "tool") return null;
+      const said = JSON.parse(last.content);
+      return { text: (said.replies ?? said.result.replies)[0] };
+    });
     await setUpAnAi(page);
     await ask(page, typed);
     const card = await consent(page);

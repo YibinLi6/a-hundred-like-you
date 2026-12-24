@@ -6,8 +6,8 @@ import { describe, test } from "node:test";
 import { ask, goWithoutAi, hear, PHONE, press, shownCards, sites, visit, when, WIDE } from "../helpers/browser.mjs";
 
 const DESKS = [
-  { name: "the evidence desk", words: "Does anything help me to kneel after a new knee?", action: "website_find_evidence", card: /kneel/i },
-  { name: "the recovery desk", words: "When may I drive again?", action: "website_first_weeks", card: /^Driving again/ },
+  { name: "the evidence desk", words: "Does anything help me to kneel after a new knee?", action: "website_find_evidence", card: "#E01", says: "One kneeling lesson helped after a partial new knee." },
+  { name: "the recovery desk", words: "When may I drive again?", action: "website_first_weeks", card: "#H19", says: "The NHS says to wait at least 6 weeks after a new hip or a full new knee, and 3 weeks after a partial knee." },
 ];
 const ON = /^AI.guide: on$/, OFF = /^Set up the AI.guide$/, READER = "An AI reads what you type.";
 const USED_UP = "Our free AI allowance for today is used up. You can go on by tapping, or add your own key.";
@@ -18,9 +18,18 @@ function asked(page) {
   page.on("request", (request) => { if (request.method() === "POST" && request.url().startsWith(sites.addresses.relay)) all.push(request.postDataJSON().messages.findLast(({ role }) => role === "user").content); });
   return all;
 }
+/** The card is what one sees, and the bar says what stands on it. */
+async function answered(page, { card, says }) {
+  await hear(page, says);
+  await page.waitForFunction((selector) => {
+    const { top } = document.querySelector(selector).getBoundingClientRect();
+    return top > -2 && top < innerHeight / 2;
+  }, card);
+}
 const buttons = (page) => page.locator("#guide .caption .more-ways button").allInnerTexts();
 
-for (const { name, words, action, card } of DESKS) describe(`${name} has our free AI`, when, () => {
+for (const desk of DESKS) describe(`${desk.name} has our free AI`, when, () => {
+  const { name, words, action, card } = desk;
   for (const viewport of [WIDE, PHONE]) test(`${viewport.width} wide: the first question is answered with a card, and one reads beforehand who reads it`, () => visit(name, viewport, async (page) => {
     const html = await (await page.request.get(page.url())).text(), sent = asked(page), typed = `${words} (${viewport.width})`;
     assert.match(/<button type="button" id="ai" data-on>([^<]+)</.exec(html)?.[1] ?? "", ON, "the page says so before its scripts have run");
@@ -31,8 +40,7 @@ for (const { name, words, action, card } of DESKS) describe(`${name} has our fre
     assert.equal(await box.evaluate((one) => document.getElementById(one.getAttribute("aria-describedby")).textContent), READER);
     assert.deepEqual(sent, [], "nothing goes out before one asks");
     await ask(page, typed);
-    await page.locator("#guide .caption a[href^='#']").first().waitFor();
-    assert.match(await page.locator("#guide .caption a[href^='#']").first().textContent(), card);
+    await answered(page, desk);
     assert.ok(sent.length > 0 && sent.every((text) => text.includes(typed)));
     assert.ok(sites.model.askedAbout(typed)[0].tools.includes(action), "the model looks through the cards");
     assert.equal(await page.locator("#guide").getByText("AI settings").count() + await page.locator("#guide").getByText("Set up the AI").count(), 0);
@@ -67,20 +75,20 @@ for (const { name, words, action, card } of DESKS) describe(`${name} has our fre
     await hear(page, "The AI guide is on, with our free allowance.");
     assert.match(await button.innerText(), ON);
     await ask(page, `${words} Please.`);
-    await page.locator("#guide .caption a[href^='#']").first().waitFor();
+    await answered(page, desk);
     assert.ok(sent.length > 0);
   }));
 
   test("when the day's allowance is used up, one hears it, and the desk looks for the words itself", () => visit(name, WIDE, async (page) => {
     const typed = `${words} It is late.`;
-    sites.model.when("It is late.", () => ({ status: 429, says: "3036: you have used up your daily free allocation of 10,000 neurons" }));
+    sites.model.when(typed, () => ({ status: 429, says: "3036: you have used up your daily free allocation of 10,000 neurons" }));
     await ask(page, typed);
     await hear(page, USED_UP);
     assert.match((await page.locator("#guide .ears p").last().textContent()), /used up\. .* Meanwhile I looked for your words in the cards\. These come closest\.$/);
     assert.ok((await buttons(page)).includes("AI settings") && !(await buttons(page)).includes("Try again"), "trying again would not help today");
     assert.match(await page.locator("#ai").innerText(), OFF);
     if (name === "the evidence desk") assert.ok((await shownCards(page)).length < 20, "only what it found is on show");
-    else assert.match(await page.locator(":target .name, :target h3").first().textContent(), card);
+    else assert.equal(new URL(page.url()).hash, card);
     const sent = asked(page);
     await ask(page, words);
     await hear(page, "No AI is on, so I looked for your words in the cards.");
@@ -102,9 +110,9 @@ for (const { name, words, action, card } of DESKS) describe(`${name} has our fre
     const offered = await buttons(page);
     assert.deepEqual([offered[0], offered.includes("AI settings")], ["Try again", true]);
     broken = false;
+    await page.locator("[data-agent-check=input]").focus(); // The press takes the focus from the box. Nothing may move at that moment.
     await press(page, "Try again");
-    await page.locator("#guide .caption a[href^='#']").first().waitFor();
-    assert.match(await page.locator("#guide .caption a[href^='#']").first().textContent(), card);
+    await answered(page, desk);
   }, step ? {} : { without: async () => {} }));
 
   test("a sign that needs help now goes to no AI", () => visit(name, PHONE, async (page) => {

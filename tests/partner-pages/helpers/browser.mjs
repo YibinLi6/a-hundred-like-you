@@ -97,8 +97,9 @@ export const press = (page, name) => page.getByRole("button", { name, exact: tru
 export const hear = (page, words) => page.locator("#guide .caption", { hasText: words }).waitFor();
 /** The question before anything is sent to another site, line by line, once it is there. */
 export async function consent(page) {
-  await page.locator("#request-why").waitFor();
-  return (await page.locator("dialog[open]").innerText()).split(/\n+/);
+  const card = page.locator("dialog[open]").filter({ has: page.locator(".handover") });
+  await card.waitFor();
+  return (await card.innerText()).split(/\n+/);
 }
 
 /** Runs in the page of any site, and asks one of our desks the way the official runtime does. */

@@ -69,15 +69,18 @@ for (const name of Object.keys(PAGES)) {
     }));
 
     test("it loads little, and only from here", () => visit(name, WIDE, async (page) => {
-      const loading = [], elsewhere = [], here = new URL(page.url()).origin;
-      const [, reads = ""] = /<template id="reads">(.*?)<\/template>/s.exec(await (await page.request.get(page.url())).text()) ?? [];
-      const toRead = [...reads.matchAll(/href="([^"]+)"/g)].map(([, file]) => new URL(file, page.url()).href);
+      const loading = [], elsewhere = [], address = page.url(), here = new URL(address).origin;
+      const [, reads = ""] = /<template id="reads">(.*?)<\/template>/s.exec(await (await page.request.get(address)).text()) ?? [];
+      const toRead = [...reads.matchAll(/href="([^"]+)"/g)].map(([, file]) => new URL(file, address).href);
+      await page.goto("about:blank");
       page.on("response", (response) => {
         const url = response.url();
         if (new URL(url).origin !== here) elsewhere.push(url);
         if (!url.endsWith(".woff2")) loading.push(response.body().then((body) => ({ later: toRead.includes(url), size: gzipSync(body).length })));
       });
-      await page.reload({ waitUntil: "networkidle" });
+      const read = Promise.all(toRead.map((file) => page.waitForResponse(file))); // a moment after the page stands
+      await page.goto(address, { waitUntil: "networkidle" });
+      await read;
       const files = await Promise.all(loading), weight = (later) => files.reduce((sum, file) => sum + (file.later === later ? file.size : 0), 0) / 1000;
       assert.ok(weight(false) < MOST && weight(true) < MOST_TO_READ, `${Math.round(weight(false))} KB, and ${Math.round(weight(true))} to read a question`);
       assert.deepEqual(elsewhere, []);
