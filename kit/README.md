@@ -107,6 +107,8 @@ row for each survey and a date of birth instead of an age, and one of them write
   original.
 - **Real answers of this kind are not public.** For those we suggest at least ten hospitals, and
   [noise](#noise-for-data-that-is-not-public) protects people as well. The example has neither, to keep it short.
+  Ask your privacy officer first. What [our two pages for hospitals](https://a-hundred.like-you.workers.dev/kit/for-hospitals/)
+  say about the law is about the United Kingdom.
 
 ## From a CSV to a published region
 
