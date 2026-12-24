@@ -315,7 +315,7 @@
   {"on":null,"asked":"¡Hola! Buenos días","answers":["=whatThisIs"]},
   {"on":"knee-stairs","asked":"¿Y ahora qué hago?","answers":["=whatNext"]},
   {"on":"knee-stairs","asked":"¿Quién ha contado todo esto?","answers":["=whereFrom","=whoseIsIt"]},
-  {"on":"knee-stairs","asked":"¿Soy demasiado viejo para esto?","answers":["=ages","=notOurs"]},
+  {"on":"knee-stairs","asked":"¿Soy demasiado viejo para esto?","answers":["=choice"]},
   {"on":"knee-stairs","asked":"¿Cuándo me quitan los puntos?","answers":["H10"]},
   {"on":"knee-stairs","asked":"¿Y si no me opero?","answers":["E23"]},
   {"on":"hip-walk","asked":"Je suis perdue, aidez-moi","answers":["=choice","=nothingHeard","=notOurs"]},

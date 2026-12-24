@@ -317,6 +317,11 @@ words. Whether the card also says the rest, such as that something is dangerous,
 about the operation and promises are not struck: the page says a sentence of its own instead
 (`shared/guard/advice.js`).
 
+What isn't true about the page itself is struck in any case, because we know it ourselves: that a hospital or the
+NHS runs it, that a doctor or an expert has checked it, that its figures are those of the visitor's own hospital,
+or that we keep or send on what somebody types (`shared/guard/about-us.js`). The guard knows many ways to say
+that, but far from all.
+
 Cards and figures are fetched from the desk's own site by reference and checked, so what a visitor reads there
 is the desk's text, not a retelling. All model text is set as text, never as HTML.
 
@@ -326,7 +331,7 @@ above, the guard strikes that. If it repeats it in other words, the guard lets i
 
 How much it catches: another AI helper, which had not seen the code, wrote 250 made-up sentences and 125
 honest ones in ten languages. With 133 and 73 of them we improved the guard. Nobody who works on it has read
-the others. Of the 117 made-up ones there the page strikes or replaces 89, among them all 20 with a made-up
+the others. Of the 117 made-up ones there the page strikes or replaces 90, among them all 20 with a made-up
 figure. It struck none of the 52 honest ones. It is weakest with advice (6 of 13) and with stories about one
 person (9 of 15). `tests/guard/unseen.test.mjs` counts again with every change.
 
@@ -412,6 +417,23 @@ Without an AI, or after 4 seconds, the page passes the question on. There is one
 says it in words. Other websites get the question at the end of the reply, and can come back with the answer. On the
 desk's own page its agent has read what the visitor wrote, so it decides alone. The question stands below its answer
 there, and a tap leads to the card, which is on that page already.
+
+**When no AI answers, code finds the goals.** `shared/agents/words.js` goes through a message clause by clause. Its lists
+say which words name a question, and in which company. That is enough for a request from another website. What visitors
+write of themselves is read more openly, because they see what was heard and can take it off. For English this is
+`sites/main/js/openly/en.js`, with more words and six files that look at how somebody says it. `telling.js` leaves out
+what is only told, such as the bus they came with. `wishes.js` hears a wish that no list has a word for, and `jobs.js` a
+job they have now. `whose.js` hears whose hip or knee it is. Wherever the words name somebody the page asks: "Is this
+about you, or somebody else?" Where they leave it open it speaks to the visitor until a tap says otherwise, and where
+it is certain that person is chosen already, so one tap puts any mistake right. `slips.js` mends typing mistakes first,
+and `english.js` keeps all of this away from other languages: "mam 68 lat" is Polish for "I am 68". The page fetches
+them when somebody begins to write (`learnEnglish` in `sites/main/js/life.js`), so the first screen stays light, and the
+desks never load them. How far it gets: ten AI helpers who did not know our questions wrote 400 first messages, and
+others wrote down what a careful reader hears in them. In the half that nobody who works on it has read, it hears two of
+three things that people want, and in one message of six also something that nobody said.
+`tests/visit/understanding.test.mjs` counts again with every change, and its bar may only rise.
+`review/understanding.md` has the figures and what is still misheard, and
+`node tests/visit/helpers/hear.mjs "I want to kneel"` shows what it hears in any sentence.
 
 **When no AI answers, code asks our two desks.** No agent takes part then, on either side. The page opens the
 bridge of the evidence or the recovery desk in a hidden frame, as an agent of any site would, and calls its
