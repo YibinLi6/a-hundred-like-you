@@ -1,6 +1,6 @@
 # The figures, counted a second time
 
-A statistician who had not seen the project counted its figures again, from NHS England's six files and from what the documents say.
+An AI that had not seen the project before counted its figures again, from NHS England's six files and from what the documents say.
 **No script here uses the project's own counting code.** What came out is in [`review/statistician.md`](../../review/statistician.md).
 
 ## Run it yourself
