@@ -166,6 +166,9 @@ function* inSentences(text) {
   }
 }
 
+/** What it reads before the visitor's own words, see practise(). */
+const TO_PRACTISE = ["Knee", "I am a nurse", "I want to kneel", "Will I sleep through the night again?", "My mum is 82", "She can't get her socks on, and her hip hurts", "I hope she can climb the stairs again and get up from a chair"];
+
 /** Reads for one Words, which asks it as long as the visitor writes English. */
 export default class Openly {
   #words;
@@ -179,6 +182,15 @@ export default class Openly {
       return [id, [...list, ...more, ...find ? [{ find }] : []]];
     }));
     this.#anyOf = new Map([...this.#lists].map(([id, list]) => [id, either(...list.map(({ find }) => find))]));
+  }
+
+  /**
+   * Reads a little at a time while the visitor still writes. A browser makes each pattern when it is first used, and that
+   * takes far longer than using it. Without this the first message of all held the page for 0.15 seconds on our computer.
+   */
+  * practise() {
+    for (const { find } of [...this.#anyOf.values()].map((find) => ({ find })).concat(ENTRIES)) yield find.test("knee");
+    for (const text of TO_PRACTISE) for (const read of ["jointIn", "tellsOfAJob", "match", "askedFor"]) yield this[read](text, "knee");
   }
 
   /** The joint a text is about, or null. */

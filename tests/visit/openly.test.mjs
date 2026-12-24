@@ -102,6 +102,18 @@ test("the joint is the one they come with", () => {
   ]) assert.equal(finder.jointIn(text), joint, text);
 });
 
+test("while somebody still writes it practises, a little at a time, and hears the same afterwards", () => {
+  const texts = openHalf().slice(0, 40).map(({ text }) => text), hears = () => texts.map((text) => [finder.openly.match(text, "hip"), finder.openly.askedFor(text)]);
+  const before = hears(), took = [];
+  for (const pieces = finder.openly.practise(); ;) {
+    const from = performance.now();
+    if (pieces.next().done) break;
+    took.push(performance.now() - from);
+  }
+  assert.ok(took.length > 50 && Math.max(...took) < 250, `${took.length} pieces, the longest takes ${Math.round(Math.max(...took))} ms`);
+  assert.deepEqual(hears(), before);
+});
+
 // On a quiet computer none of these takes more than 50 ms. It was the same for every word of the rules on 24 December 2026.
 // Without what is remembered of a sentence, "because" 1,000 times took 1.7 seconds. The limit here allows for a busy computer.
 test("however strange a message is, the page doesn't stand still", () => {

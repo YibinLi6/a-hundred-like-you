@@ -3,13 +3,15 @@
 
 import { once } from "./telling.js";
 
-const TRADE = `(?:${`accountant architect baker barber barmaid barman bartender beautician binman brickie bricklayer builder butcher cabbie cabin_crew caretaker carpenter
+const TRADES = new RegExp(`\\b(?:${`accountant architect baker barber barmaid barman bartender beautician binman brickie bricklayer builder butcher cabbie cabin_crew caretaker carpenter
   carpet_layer cashier chef childminder chippy cleaner coach conductor courier crofter decorator dentist docker dog_groomer dog_walker doorman driver electrician engineer farmer farrier firefighter fireman
   factory_worker farm_worker fisherman fitter flight_attendant floor_layer florist gardener groom guard guide hairdresser handyman housekeeper instructor janitor joiner journalist labourer laborer
   landscaper lecturer letter_carrier librarian lifeguard lineman logger machinist maid mail_carrier mailman mechanic midwife miner musician nanny nurse odd_job_man painter paramedic pastor photographer picker
   pilot plasterer plumber policeman policewoman porter postie postman postwoman potter priest printer publican rancher receptionist roofer sailor salesman saleswoman scaffolder
   seamstress shepherd shop_assistant shopkeeper social_worker soldier sparky stonemason surveyor tailor teacher teaching_assistant tiler trader trucker tutor undertaker vet waiter waitress warehouse_worker warehouseman
-  welder window_cleaner zookeeper`.trim().replace(/\s+/g, "|").replaceAll("_", " ")})`;
+  welder window_cleaner zookeeper`.trim().replace(/\s+/g, "|").replaceAll("_", " ")})\\b`, "g");
+/** Every trade is this one word in the patterns below. With the whole list in each of them it takes a tenth of a second longer to make them. */
+const TRADE = "tradesman";
 const JOB = new RegExp(`(?:${[
   // "I am vet", "he's still a window cleaner", "barber 41 years", "29 years cabin crew"
   `\\b(?:im|i am|hes|he is|shes|she is|(?:my|our) (?:husband|wife|dad|partner|brother|sister|son) is|working as|works? as) (?:still )?(?:an? |the |self employed )?(?:\\d+ (?:years?|yrs?) old )?(?:(?!not\\b|married\\b|seeing\\b)\\w+ ){0,2}?${TRADE}\\b(?! (?:says?|said|told))`,
@@ -34,4 +36,4 @@ const isOver = once((sentence) => NOT_NOW.test(sentence)), isForAnother = once((
  * :param sentence: the sentence it stands in, folded: "we had the post office, standing all day" is over
  * :param all: the whole message, folded: "I'm a nurse, and it's for my mother" is not about work
  */
-export const tellsOfAJob = (clause, sentence = clause, all = sentence) => JOB.test(clause) && !isOver(sentence) && (!isForAnother(all) || /\b(?:hes|he is|shes|she is)\b/.test(clause) || hasTheirOwn(all));
+export const tellsOfAJob = (clause, sentence = clause, all = sentence) => JOB.test(clause.replace(TRADES, TRADE)) && !isOver(sentence) && (!isForAnother(all) || /\b(?:hes|he is|shes|she is)\b/.test(clause) || hasTheirOwn(all));

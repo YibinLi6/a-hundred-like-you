@@ -3,7 +3,7 @@
 import { Count } from "../../count/count.js";
 import { t } from "../../ui/translate.js";
 import { opensFridge } from "../fridge-asks.js";
-import { learnEnglish } from "../life.js";
+import { learnEnglish, practise } from "../life.js";
 import { Partners } from "../partners.js";
 import { since } from "../since.js";
 import { Visit } from "../visit.js";
@@ -269,7 +269,7 @@ export async function start({ stage, arrive, base, hospital = null }) {
   }
   // What reads their own words comes while they write them, and not with the first screen. What they wrote before a
   // reload has to be read before anything is drawn, because that says whose knee it is.
-  const learn = () => learnEnglish(visit.finder);
+  const learn = () => learnEnglish(visit.finder).then(() => practise(visit.finder));
   if (visit.text) await learn();
   else if (document.getElementById("say").value) learn(); // they began before the page was whole
   else document.addEventListener("input", learn, { once: true });

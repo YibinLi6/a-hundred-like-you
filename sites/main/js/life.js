@@ -40,6 +40,13 @@ export async function learnEnglish(words) {
   if (Reader) words.openly ??= new Reader(words);
 }
 
+/** Lets it read a few sentences while the visitor still writes theirs, a little whenever the browser has nothing else to do. */
+export function practise({ openly }) {
+  const pieces = openly?.practise(), rest = globalThis.requestIdleCallback ?? ((next) => setTimeout(next, 20)); // Safari has none
+  const next = () => { if (!pieces.next().done) rest(next); };
+  if (pieces) rest(next);
+}
+
 /** The same, and the phrases of the languages that a text may be in. */
 export async function learnLife(words, text) {
   const codes = words.language === null ? languagesOf(text) : [words.language];
