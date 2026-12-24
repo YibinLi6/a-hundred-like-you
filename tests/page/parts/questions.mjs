@@ -37,7 +37,7 @@ export function questionsOnPage(world) {
         else assert.match(await titleOf(page), new RegExp(`^${everyone} of 100 people`), id);
 
         const sure = await textOf(page, "#limits");
-        assert.match(sure, /^How sure is this\? With many more people the figure would most likely land between \d+ and \d+\./, id);
+        assert.match(sure, /^How sure is this\? Counted in another year, the figure would most likely be between \d+ and \d+\./, id);
         assert.match(sure, /It is what happened to other people, not a forecast for you\./, id);
         if (note) assert.ok((await textOf(page, "#answer .below")).includes(note), `${id}: ${note}`);
 

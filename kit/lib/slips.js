@@ -38,9 +38,10 @@ function isOneLetterOff(one, other) {
  */
 export function slipsIn(values, known = []) {
   const isKnown = new Set(known), all = [...values, ...known.filter((text) => !values.some((value) => value.text === text)).map((text) => ({ text, people: 0 }))];
-  const comesFirst = (one, other) => (isKnown.has(one.text) === isKnown.has(other.text) ? one.people > other.people || (one.people === other.people && one.text > other.text) : isKnown.has(one.text));
+  // What the catalogue has comes first, then the more frequent one.
+  const inOrder = all.sort((one, other) => isKnown.has(other.text) - isKnown.has(one.text) || other.people - one.people || (one.text < other.text ? 1 : -1));
   return values.filter(({ text }) => !isKnown.has(text)).flatMap((value) => {
-    const better = all.filter((other) => other.text !== value.text && comesFirst(other, value));
+    const better = inOrder.slice(0, inOrder.findIndex(({ text }) => text === value.text));
     const meant = better.find(({ text }) => looksTheSame(text, value.text))
       ?? better.find((other) => (isKnown.has(other.text) || value.people <= other.people * RARE) && isOneLetterOff(other.text, value.text));
     return meant ? [{ ...value, meant: meant.text }] : [];

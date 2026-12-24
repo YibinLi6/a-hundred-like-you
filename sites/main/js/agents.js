@@ -258,7 +258,7 @@ export class VisitAgents extends Agents {
     if (visit.goals.length || things() > before || !turn.ok || turn.urgent || turn.byWords || turn.asked || callsForHelp(turn.text)) return turn;
     // The AI answered and put nothing on the page. If the words leave no doubt, the page does.
     if (!visit.matchWords().understood) return turn;
-    const found = joined([sentencesIn(visit.finder.language).byWords, this.#keepRest()]);
+    const { byWords, check } = sentencesIn(visit.finder.language), found = joined([byWords, this.#onceInSight(check)]);
     this.note(found);
     const parts = [{ type: "text", text: found }];
     options.onCaption?.(parts, { final: true });
@@ -278,12 +278,12 @@ export class VisitAgents extends Agents {
 
   /**
    * The second half of what is said about goals that key words found. Nobody sees them before the joint is
-   * known: the page asks for that first. So it says this half when they come into sight (heard.js).
+   * known: the page asks for that first. So it says what to do with them when they come into sight (heard.js).
    */
-  #keepRest() {
-    const { joint, finder } = this.#visit, { keepRest } = sentencesIn(finder.language);
-    this.unsaid = joint ? null : keepRest;
-    return joint ? keepRest : "";
+  #onceInSight(words) {
+    const { joint, finder } = this.#visit;
+    this.unsaid = joint ? null : sentencesIn(finder.language).keepRest;
+    return joint ? words : "";
   }
 
   /**
@@ -298,8 +298,8 @@ export class VisitAgents extends Agents {
     const desks = asksADesk && !this.#known() ? toolsWanted(visit).flatMap((tool) => (tool in SEARCH && visit.partners?.desk(tool)) || []) : [];
     if (desks.length) return desks.map(({ host, kind }) => ({ host, request: requestForDesk(visit, kind) }));
     const { understood, why, say } = visit.matchWords(words), isSetUp = code !== "no-ai";
-    const { byWords, noAi, needsAi, askLater, setOneUp, nothingNew, thereAlready } = sentencesIn(visit.finder.language);
-    if (visit.goals.length > before) return joined([asksADesk ? needsAi : isSetUp ? byWords : noAi, this.#keepRest()]);
+    const { byWords, check, keepRest, noAi, needsAi, askLater, setOneUp, nothingNew, thereAlready } = sentencesIn(visit.finder.language);
+    if (visit.goals.length > before) return joined([asksADesk ? needsAi : isSetUp ? byWords : noAi, this.#onceInSight(asksADesk ? keepRest : check)]);
     const known = this.#known();
     if (known) return known;
     if (asksADesk || (why === "no-match" && visit.finder.asksSomething(words))) return joined([needsAi, isSetUp ? askLater : setOneUp]);

@@ -98,7 +98,7 @@ export function answer(page) {
     const spare = (part, name) => part.style.setProperty("--spare", `${Math.max(...needs.map((need) => need[name])) - needs.at(-1)[name]}px`);
     spare(title, "title");
     high.tell();
-    if (LAPTOP.matches && heightOf(stand) > least + .5) spare(info, "info"); // where it is what holds people down
+    if (LAPTOP.matches && heightOf(stand) > least) spare(info, "info"); // where it is what holds people down
   }
   let crowded = null; // the question with so much to say that its answer is laid out another way
   function freeRoom() {

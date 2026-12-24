@@ -10,6 +10,7 @@ import path from "node:path";
 import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { openRegion } from "../../kit/lib/open.js";
+import { quiet } from "../programs.mjs";
 
 const KIT = fileURLToPath(new URL("../../kit/", import.meta.url));
 const VEINS = path.join(KIT, "examples", "veins");
@@ -19,7 +20,7 @@ const { questions } = JSON.parse(readFileSync(path.join(VEINS, "catalogue.json")
 let home, output, region;
 before(async () => {
   home = mkdtempSync(path.join(tmpdir(), "examples-"));
-  const { status, stdout, stderr } = spawnSync(process.execPath, [path.join(KIT, "examples/veins/run.mjs"), home], { encoding: "utf8" });
+  const { status, stdout, stderr } = spawnSync(process.execPath, [path.join(KIT, "examples/veins/run.mjs"), home], { env: quiet(), encoding: "utf8" });
   assert.equal(status, 0, stderr);
   output = stdout;
   region = await openRegion(async (file) => new Uint8Array(readFileSync(path.join(home, "site", file))));
