@@ -391,6 +391,8 @@ test("on a small phone the result comes into sight, and nothing hides the links 
   const [head, foot] = await Promise.all(["#count [data-status] b", "#count .press"].map((place) => page.locator(place).boundingBox()));
   assert.ok(head.y >= 0 && head.y + head.height <= foot.y, `the figure is from ${head.y} to ${head.y + head.height}, the foot begins at ${foot.y}`);
   assert.deepEqual(await covered(), [], "afterwards");
+  const stuck = await page.locator("#count *").evaluateAll((all) => all.filter((node) => getComputedStyle(node).position === "sticky").map((node) => node.getBoundingClientRect().height));
+  assert.ok(stuck.length === 1 && stuck[0] < 640 / 4, `what stays at the foot is ${stuck} pixels high`);
 });
 
 test("on the size we film, the figure somebody saw and what the files say are one full screen each", { skip }, async (t) => {

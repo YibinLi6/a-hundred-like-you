@@ -34,7 +34,7 @@ async function count(page) {
 const LEAVES = [
   [/\/chat\/completions /, "what you type to the guide and the goals on your list"],
   [/\/bundles\/[\w-]+\.bin /, "Which goals you look at"],
-  [/\/(?:own|usual)\.json /, "which hospital you choose"],
+  [/\/(?:region|desk|own|usual)\.json /, "which hospital you choose"],
   [/\/languages\/[\w-]+\.js /, "which language you read"],
 ];
 
@@ -127,11 +127,11 @@ export function checkPart(world) {
     const differ = [...one.requests.symmetricDifference(other.requests)];
     await one.page.goto(`${world.sites.origins.main}/check/`);
     const said = await textOf(one.page, "#tap-check .what > div:last-child dd");
-    for (const request of differ) {
-      const [, words] = LEAVES.find(([address]) => address.test(request)) ?? [];
-      assert.ok(words && said.includes(words), `${words ? `"${words}" is not in: ${said}` : "nobody knows of this"}\n${request.slice(0, 300)}`);
+    assert.deepEqual(differ.filter((request) => !LEAVES.some(([address]) => address.test(request))), [], "nobody knows of these");
+    for (const [address, words] of LEAVES) {
+      assert.ok(differ.some((request) => address.test(request)), `"${words}" was not tried`);
+      assert.ok(said.includes(words), `"${words}" is not in: ${said}`);
     }
-    for (const [address, words] of LEAVES) assert.ok(differ.some((request) => address.test(request)), `"${words}" was not tried`);
     assert.match(said, /What you tap about yourself is in none of these\.$/);
   });
 }
