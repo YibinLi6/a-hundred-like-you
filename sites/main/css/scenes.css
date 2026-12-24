@@ -1,8 +1,8 @@
 /* The scenes between arriving and the answer: pictures, what I heard, about you. */
 
 .head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .75rem 3rem; align-items: center; padding: .5rem var(--side) 1.25rem; }
-/* Other languages need more words. What stands beside the title may take half of the line and no more. */
-@media (min-width: 40.01rem) { :root:not(:lang(en)) .head { grid-template-columns: minmax(min-content, 1fr) fit-content(50%); } }
+/* What stands beside the title may take half of the line and no more. */
+@media (min-width: 40.01rem) { .head { grid-template-columns: minmax(min-content, 1fr) fit-content(50%); } }
 
 /* --- Pictures ------------------------------------------------------------------------------------ */
 
@@ -124,7 +124,7 @@
   .band:has(.said) { grid-template: "words words" auto "asked person" auto "drop person" auto / minmax(0, 1fr) auto; column-gap: 1rem; padding-top: 1rem; }
   .said { display: contents; }
   .band h2 { grid-area: words; }
-  .said > p { grid-area: asked; align-self: start; }
+  .said > p:not(.brought) { grid-area: asked; align-self: start; }
   .said ~ .words { grid-area: drop; justify-self: start; margin-block: -.5rem -.375rem; }
   .said .brought, .closest { grid-column: 1 / -1; }
   .band.unasked { grid-template-areas: "words words" "asked asked" "drop person"; }
