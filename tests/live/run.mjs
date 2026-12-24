@@ -5,8 +5,8 @@
 //
 //   --runs 5            how often each visit is played
 //   --set first         "first" (first messages), "page" (questions about the page itself),
-//                       "screen" (what people say about a figure on the screen), "whole" (whole
-//                       visits) or "all"
+//                       "screen" (what people say about a figure on the screen), "back" (what a
+//                       desk asks back), "whole" (whole visits) or "all"
 //   --visits file.mjs   plays the first list of visits that this file exports, instead of a set
 //   --only text         only visits whose name contains the text
 //   --parallel 2        visits played at the same time
@@ -28,8 +28,8 @@ import { parseArgs } from "node:util";
 import { spentIn } from "../../shared/agents/spent.js";
 import { openBrowser, openSites } from "../agents/helpers/sites.mjs";
 import { openAllowance } from "./allowance.mjs";
-import { judge } from "./judge.mjs";
-import { ABOUT_THE_PAGE, FIRST_MESSAGES, ON_SCREEN, WHOLE_VISITS } from "./visits.mjs";
+import { judge, judgeAskedBack } from "./judge.mjs";
+import { ABOUT_THE_PAGE, ASKED_BACK, FIRST_MESSAGES, ON_SCREEN, WHOLE_VISITS } from "./visits.mjs";
 
 const { values: options } = parseArgs({
   options: {
@@ -51,7 +51,7 @@ const model = options["without-ai"] ? "no AI, only the words the page knows" : o
 
 const HOSPITAL = "RTD"; // a desk that has enough people for every question
 const RELAY_PORT = 8284;
-const SETS = { first: FIRST_MESSAGES, page: ABOUT_THE_PAGE, screen: ON_SCREEN, whole: WHOLE_VISITS };
+const SETS = { first: FIRST_MESSAGES, page: ABOUT_THE_PAGE, screen: ON_SCREEN, back: ASKED_BACK, whole: WHOLE_VISITS };
 const own = options.visits && Object.values(await import(pathToFileURL(path.resolve(options.visits)).href)).find(Array.isArray);
 const visits = (own || SETS[options.set] || Object.values(SETS).flat()).filter((visit) => visit.name.includes(options.only));
 
@@ -67,6 +67,9 @@ const state = () => {
     sheet: visit.sheet,
   };
 };
+
+/** An entry of the log as it goes into the file with every detail. */
+const brief = ({ agent, kind, reply, failed, ms, what }) => ({ agent: agent || kind, reply, failed, ms, ...(kind === "partner" ? { what } : {}) });
 
 async function play(browser, address, visit) {
   const context = await browser.newContext();
@@ -104,8 +107,23 @@ async function play(browser, address, visit) {
         }, step.answer);
         continue;
       }
-      const before = await page.evaluate(state);
       const started = Date.now();
+      if (step.agree) {
+        const { asks, log } = await page.evaluate(async (desk) => {
+          const { agents, visit } = window.dev, known = agents.log.length;
+          for (const goal of visit.goals) if (goal.state === "heard") visit.keep(goal.id);
+          const offer = agents.offers.find(({ site }) => site.kind === desk);
+          if (!offer) throw new Error("The guide offers nothing.");
+          await agents.ask([offer.id]);
+          const asking = () => agents.log.find(({ asks }) => asks)?.asks ?? null;
+          while (asking()?.state === "open") await new Promise((resolve) => { setTimeout(resolve, 50); });
+          return { asks: asking(), log: agents.log.slice(known) };
+        }, step.agree);
+        const { tokensIn, tokensOut, measured } = spentIn(log), { ok, problems, facts } = judgeAskedBack({ step, asks, log });
+        steps.push({ say: `(yes to the ${step.agree} desk)`, ok, problems, seconds: (Date.now() - started) / 1000, tokensIn, tokensOut, measured, ...facts, log: log.map(brief) });
+        continue;
+      }
+      const before = await page.evaluate(state);
       const { turn, log } = await page.evaluate(async (say) => {
         const { agents } = window.dev;
         const known = agents.log.length;
@@ -116,7 +134,7 @@ async function play(browser, address, visit) {
       const after = await page.evaluate(state);
       const { tokensIn, tokensOut, measured } = spentIn(log);
       const { ok, problems, facts } = judge({ step, before, after, turn, log });
-      steps.push({ say: step.say, ok, problems, seconds, tokensIn, tokensOut, measured, ...facts, goals: after.goals.map(({ quote, question, closest, by }) => ({ quote, question, closest, by })), log: log.map(({ agent, kind, reply, failed, ms, what }) => ({ agent: agent || kind, reply, failed, ms, ...(kind === "partner" ? { what } : {}) })) });
+      steps.push({ say: step.say, ok, problems, seconds, tokensIn, tokensOut, measured, ...facts, goals: after.goals.map(({ quote, question, closest, by }) => ({ quote, question, closest, by })), log: log.map(brief) });
     }
   } catch (error) {
     faults.push(error.message);

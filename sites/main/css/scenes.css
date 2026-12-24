@@ -269,7 +269,7 @@
 .bubble.kept { background: none; color: inherit; }
 .bubble.kept::after { content: none; }
 .dots { display: flex; gap: .625rem; justify-self: center; }
-.dots i { width: .875rem; height: .875rem; border-radius: 50%; background: var(--ink); }
+.dots i { border: .4375rem solid; border-radius: 50%; }
 
 .leaf { display: flex; flex-direction: column; padding: 1.125rem 1.625rem .75rem; font-size: 1.25rem; line-height: 1.42; }
 .leaf:not(.quoted) { --ground: #FFF; --ink: #1D1B2E; background: var(--ground); color: var(--ink); }
@@ -388,7 +388,7 @@
   .letters, .part:not(:has(article)):has(.letters) { display: none; }
   .given, .from-site { display: block; min-height: 0; padding: 0; }
   .asker { padding: 0; }
-  .asker .btn, .visitor, .clerk img { display: none; }
+  .asker .btn, .visitor, .clerk img, .bubble { display: none; }
   .clerk { position: static; margin: 1.5rem 0 .5rem; }
   .sign, [data-kind="partner"] .sign { margin: 0; padding: 0; border: 0; background: none; color: var(--ink); }
   .sign::before { content: none; }
@@ -397,7 +397,7 @@
   .leaf-foot.brief > div { display: block; }
   .leaf-foot .words, .by-ai .words { display: none; }
 }
-@media (forced-colors: active) { .leaf, .sign, .sign::before { border: var(--line) solid; } }
+@media (forced-colors: active) { .leaf, .sign, .sign::before, .bubble:not(.kept) { border: var(--line) solid; } }
 @media (forced-colors: active) and (min-width: 60.01rem) {
   .sign, .sign::before { border-inline-end: 0; }
   .sign { border-top: 0; }

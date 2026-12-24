@@ -38,7 +38,7 @@ export function bubble(page) {
 
     hadDots ||= state === "open";
     element.className = `bubble ${state}`;
-    label(element, "aria-label", says ?? (["asked", "sent"].includes(state) ? heard : ""));
+    label(element, "aria-label", says ?? (state === "asked" ? heard : state === "kept" ? "" : t`One moment.`));
     if (says) fill(element, el("p", { class: "t-sub" }, says));
     else if (state === "kept") fill(element, hadDots && whole(), el("p", {}, sayAskedBack(entry)));
     else fill(element, whole(), state !== "asked" && el("p", { class: "dots", "aria-hidden": "true" }, [0, 1, 2].map(() => el("i"))));
