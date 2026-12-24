@@ -8,7 +8,7 @@
 //
 // `who` is one of our hundred, `colours` a scene of the crowd: { ground, quiet, accent, ink, wear }.
 
-import { drawPerson, SvgPen } from "../crowd/draw.js";
+import { drawPerson, SvgPen } from "../crowd/person.js";
 import { el } from "./dom.js";
 
 /** On the dark floor, where the panels are. */

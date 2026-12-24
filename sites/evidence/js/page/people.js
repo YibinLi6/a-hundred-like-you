@@ -1,7 +1,7 @@
 // Draws everyone who took part in a study. All of a crowd fit into the room their card gives them, as
 // large as that allows. Those who were to get what was tested stand on the left, doing it.
 
-import { cast, drawPerson, SCENES } from "../../crowd/draw.js";
+import { cast, drawPerson, SCENES } from "../../crowd/person.js";
 import { random } from "../../crowd/people.js";
 
 const COLOURS = {

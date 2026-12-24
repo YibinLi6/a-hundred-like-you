@@ -4,7 +4,7 @@
 // deep. They are counted from the left there as well, one file after the other, so the scale stays the
 // same.
 
-import { cast, drawPerson, sceneOf, SCENES } from "../../crowd/draw.js";
+import { cast, drawPerson, sceneOf, SCENES } from "../../crowd/person.js";
 import { costume } from "../../crowd/stage.js";
 
 const PAPER = {
