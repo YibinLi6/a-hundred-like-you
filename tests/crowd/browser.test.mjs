@@ -497,7 +497,8 @@ test("there the old picture fades over the new one, also when the words get thei
     const old = look(), isCovered = () => Boolean(stage.querySelector("[data-crowd-old]"));
     crowd.scene("kneel"); crowd.area({ top: 120 }, { now: true });
     await turn(48, 48); const covered = [isCovered()], changed = unlike(old);
-    await new Promise((resolve) => setTimeout(resolve, 600)); covered.push(isCovered()); // it fades by the browser's own clock
+    for (let i = 0; i < 100 && isCovered(); i++) await new Promise((resolve) => setTimeout(resolve, 50)); // it fades by the browser's own clock
+    covered.push(isCovered());
     await turn(3000, 48); const there = look();
     // Other people come, and in the middle of that the page moves the stage and lets everybody hurry together.
     crowd.among({ like: 42, sex: "woman" }); await turn(96, 48);

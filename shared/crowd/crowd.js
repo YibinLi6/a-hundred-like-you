@@ -473,7 +473,8 @@ export class Crowd {
     old.setAttribute("aria-hidden", "true"); old.setAttribute("data-crowd-old", "");
     old.getContext("2d").drawImage(this.#canvas, 0, 0);
     this.#canvas.after(old);
-    return old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, easing: "ease-out", fill: "forwards" }).finished.then(() => old.remove(), () => old.remove());
+    const how = this.#still ? { duration: 220, easing: "ease-out" } : { duration: FADE, easing: "cubic-bezier(.3333, 0, .6667, 1)" }; // just as the ground of the page changes
+    return old.animate([{ opacity: 1 }, { opacity: 0 }], { ...how, fill: "forwards" }).finished.then(() => old.remove(), () => old.remove());
   }
 }
 
