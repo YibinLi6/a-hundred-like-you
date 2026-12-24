@@ -1,0 +1,71 @@
+// How somebody says a thing decides whether it is a goal. These are sentences of our own, one or two for each rule in
+// telling.js, wishes.js, jobs.js and slips.js. ../visit/understanding.test.mjs counts how far the rules get with
+// messages that we did not write.
+
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { catalogue, load } from "./helpers/source.mjs";
+
+const { Words } = await load("shared/agents/words.js");
+const { learnAsks } = await load("shared/agents/asks.js");
+const { learnTopics } = await load("shared/agents/topics.js");
+await learnAsks();
+await learnTopics();
+
+const finder = Object.assign(new Words(catalogue), { language: "en" });
+/** What it hears in a message about a knee: the questions we have, and in brackets what nobody was asked about. */
+const heard = (text) => {
+  const { goals, unasked } = finder.match(text, "knee");
+  return [...goals.map(({ question }) => question.replace("knee-", "")), ...unasked.map(({ quote }) => `(${quote})`)];
+};
+const holds = (sentences) => {
+  for (const [text, expected] of sentences) assert.deepEqual(heard(text), expected, text);
+};
+
+test("what somebody only tells is no goal, though it has the words of one", () => {
+  for (const text of [
+    "We drove to the hospital yesterday and waited three hours in the car park.", "I took the train to London to see a specialist.",
+    "I sold my car last year.", "My wife does the shopping.", "My son plays football every Saturday.", "He used to work in a shop.",
+    "I don't care about stairs, I live in a bungalow.", "I have no pain at all, just stiff.", "The night nurse was lovely.",
+  ]) assert.deepEqual(heard(text), [], text);
+  holds([["Since the stairs got too much she has been sleeping on the settee.", ["stairs"]]]);
+});
+
+test("the same words are a goal when somebody cannot do it, finds it hard, or loves it", () => holds([
+  ["I can't get to the bus stop.", ["transport", "walk"]],
+  ["stairs are my enemy", ["stairs"]],
+  ["My biggest goal is traveling to Italy with my wife.", ["transport"]],
+  ["I live for my garden. I have roses and beans.", ["kneel"]],
+  ["We travel a lot, mostly to see our son in Canada.", ["transport"]],
+]));
+
+test("a wish is heard by how it is said, also when no list has a word for it", () => {
+  holds([
+    ["I'd love to sing in the choir again.", ["(sing in the choir again)"]],
+    ["climb a gate", ["(climb a gate)"]],
+    ["Mostly I want to be able to look after myself.", ["(Mostly I want to be able to look after myself)"]],
+  ]);
+  for (const text of ["I don't know if I can go through with it.", "I want to know what happens in the operation.", "I want to get it over with."]) assert.deepEqual(heard(text), [], text);
+});
+
+test("whoever tells of a job they have now has it on their mind", () => {
+  holds([
+    ["I'm a 62-year-old nurse and I stand for 12 hours.", ["work"]],
+    ["I need a new knee. I'm a carpet layer.", ["work"]],
+    ["My turn now, 61, plumber", ["work"]],
+  ]);
+  holds([["I was a nurse for 40 years.", []], ["I'm a nurse, and I'm asking for my mother. She can't manage the stairs.", ["stairs"]]]);
+});
+
+test("slips and words written by ear are read, and a word that is right stays as it is", () => holds([
+  ["I can't wlak teh dog", ["walk"]],
+  ["mi cyaan walk far", ["walk"]],
+  ["Our daughter's wedding is in June.", []], // no weeding
+]));
+
+test("the joint is the one they come with", () => {
+  for (const [text, joint] of [
+    ["with my hop I can't stand for long", "hip"], ["there is an ache in the groin", "hip"], ["nothing, my knees are fine", null],
+    ["my neighbour did both knees and is dancing", null], ["my knee is fine, it's the hip", "hip"],
+  ]) assert.equal(finder.jointIn(text), joint, text);
+});
