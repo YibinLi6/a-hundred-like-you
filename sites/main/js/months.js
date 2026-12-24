@@ -32,7 +32,7 @@ const isWithin = (one, other) => one.from >= other.from && one.to <= other.to;
 // What a month belongs to: "What can I sow in June after my operation in March?" That is what stands before
 // it, or else what stands after it.
 function nearest({ from, to }, things, code) {
-  const closest = (some) => some.toSorted((one, other) => one.gap - other.gap)[0];
+  const closest = (some) => some.sort((one, other) => one.gap - other.gap)[0];
   const before = closest(things.filter((one) => one.from < from).map((one) => ({ ...one, gap: from - (one.to <= from ? one.to : one.from) })));
   const after = closest(things.filter((one) => one.from >= to).map((one) => ({ ...one, gap: one.from - to })));
   return AFTER_FIRST.has(code) ? after ?? before : before ?? after;
@@ -51,7 +51,7 @@ export function monthsIn(reading, code, today) {
     ...reading.places("month").map((place) => ({ ...place, month: place.index + 1 })),
     ...reading.places("now").map((place) => ({ ...place, month: now })),
     ...reading.places("nextMonth").map((place) => ({ ...place, month: monthAfter(now, 1) })),
-  ].toSorted((one, other) => one.from - other.from);
+  ].sort((one, other) => one.from - other.from);
   const things = [...reading.places("asks"), ...["operation", "joint"].flatMap((line) => reading.places(line)).map((place) => ({ ...place, isOperation: true }))];
   return months.map((place) => {
     const others = things.filter((one) => !isWithin(one, place)); // "before my operation" is now
