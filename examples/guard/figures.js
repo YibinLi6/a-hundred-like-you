@@ -46,7 +46,7 @@ const MONTHS = new Map(["en", "de", "fr", "es", "it"].flatMap((language) => ["lo
 })));
 MONTHS.delete("set"); // Italian for September, and English for a set
 
-const DAY = "(?<d>\\d{1,2})";
+const DAY = "(?<d>\\d{1,2})", NTH = "(?:st|nd|rd|th|er|º|\\.)?";
 const MONTH = `(?<month>${oneOf([...MONTHS.keys()])})`;
 const YEAR = "(?<y>\\d{4})";
 const HOUR = "(?<!\\d[.,])(?<h>\\d{1,2})";
@@ -54,6 +54,7 @@ const MIN = "(?<min>[0-5]\\d)";
 
 const A_PART = words("half, a half, quarter, halb, viertel, demie?, quart, le quart, media, medio, cuarto, mezz[ao], un quarto");
 const TO_IT = words("and, past, to, vor, nach, et, moins, y, menos, e, meno");
+const UNTIL = words("–, to, and, until, bis, und, au, et, al, y, e");
 const POINT = words("point, komma, virgule, con, coma, virgola");
 const LEFT = words("left, remaining, in stock, übrig, auf lager, restante?s?, en stock, in magazzino, rimast[ei]");
 const STILL = words("nur noch, il reste, il ne reste que, quedan, solo quedan, restano, ci sono ancora");
@@ -85,7 +86,8 @@ const PATTERNS = asPatterns([
   ["talk", `${START}\\d+(?:\\s?m\\s?|\\s+${POINT}\\s+)\\d+${END}`], // "1 m 60", "12 point 5"
 
   ["money", `(?<!\\d\\s?)${SIGN}\\s?${N}`],
-  ["date", `${START}${DAY}(?:st|nd|rd|th|er|º|\\.)?\\s+(?:of\\s+|de\\s+|d['’])?${MONTH}${END}(?:\\.?\\s+(?:de\\s+)?${YEAR}${END})?`],
+  ["date", `${START}${DAY}(?=${NTH}\\s?${UNTIL}\\s?(?:\\p{L}+\\s+)?\\d{1,2}${NTH}\\s+${MONTH}${END})`], // 12 to 16 April
+  ["date", `${START}${DAY}${NTH}\\s+(?:of\\s+|de\\s+|d['’])?${MONTH}${END}(?:\\.?\\s+(?:de\\s+)?${YEAR}${END})?`],
   ["date", `${START}${MONTH}\\.?\\s+${DAY}(?:st|nd|rd|th)?(?![:.,]?\\d)(?:,?\\s+${YEAR}${END})?`],
 
   ["clock", `${START}${HOUR}(?:[:.]${MIN})?\\s?(?<half>[ap])\\.?m${END}`],
