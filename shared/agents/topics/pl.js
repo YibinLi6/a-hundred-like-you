@@ -10,7 +10,7 @@ export default {
   painkillers: "przeciwbólow*/tabletk*/paracetamol*/ibuprofen*/kodein*/morfin*/tramadol*/lek/leki/leków/lekarstw*",
   stitches: "szwy/szwów/zszywk*/blizn*/rana/rany/ranę/raną/opatrun*/sączy/plaster*",
   clots: "zakrzep*/skrzep*/przeciwzakrzepow*/heparyn*/zastrzyk*/rozrzedz* | pończoch* uciskow*",
-  shower: "prysznic*/kąpiel*/kąpać/wykąpać/wann*/myć/umyć",
+  shower: "prysznic*/kąpiel*/kąpać/wykąpać/wanna/wannę/wannie/wanny/myć/umyć",
   sleeping: "spać/śpię/sen/poduszk*/materac* | na boku/plecach/brzuchu",
   swelling: "opuch*/obrzęk*/puchn*/spuchn*/siniak*/siniec/sińc*/lód/lodem",
   constipation: "zaparci*/przeczyszczając*/wypróżn*/stolec/stolca",

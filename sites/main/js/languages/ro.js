@@ -100,7 +100,7 @@ export default {
 
   whenIsIt: "În ce lună este operația?",
   whichMonth: "La ce lună vă referiți?",
-  byThen: (planned, then) => `După o operație în ${planned}, asta înseamnă ${then}.`,
+  byThen: (planned, then) => `După o operație în ${planned}, se poate încerca îngenuncherea cel mai devreme în ${then}.`,
   askAgain: { knee: "Când se poate încerca îngenuncherea cu un genunchi nou?", hip: "Când se poate lucra din nou în grădină cu un șold nou?" },
 
   helpNow: "Dacă cineva este în pericol acum, sunați la 999 (în afara Regatului Unit, la numărul dumneavoastră de urgență) sau la 111 dacă nu sunteți sigur. Dacă aveți nevoie să vorbiți cu cineva, sunați la Samaritans, 116 123, gratuit, zi și noapte.",
