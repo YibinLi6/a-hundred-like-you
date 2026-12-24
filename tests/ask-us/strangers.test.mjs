@@ -58,8 +58,8 @@ test("how many get worse is told with those who got better", when, async () => {
 });
 
 test("the closest figure says that it doesn't go by how it is for them today", when, async () => {
-  assert.match(await ask("New knee. Question: how many can climb the stairs? Now: with great difficulty. Person: a woman. Disability: yes."), /the closest answer there is.+ Not part of the count: how it is for them today, and whether it is a woman or a man\./);
-  assert.doesNotMatch(await ask("How many can climb the stairs after a new knee?"), /Not part of the count/);
+  assert.match(await ask("New hip. Question: how many can dance? Now: can't dance at all. Person: a woman. Disability: yes."), /the closest answer there is.+ Not part of the count: how it is for them today, and whether it is a woman or a man\./);
+  for (const request of ["How many can dance after a new hip?", "How many can climb the stairs after a new knee? It is very hard now."]) assert.doesNotMatch(await ask(request), /how it is for them today/, request);
 });
 
 test("a language to answer in is no country, and one kind of pain is not two", when, async () => {
