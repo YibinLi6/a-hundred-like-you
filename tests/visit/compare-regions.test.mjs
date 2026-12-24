@@ -69,6 +69,21 @@ test("while every region is in, each row is what all nine together say", { skip 
   assert.match(await now.says("And at 82?"), /^Of 100 people like you aged 80 or over, \[count:knee-kneel:80-or-over\] could kneel /);
 });
 
+test("for all forty questions each group has the figure that a second program counted in NHS England's files", { skip }, async () => {
+  const recount = await readJson(inRoot("research", "recount", "results", "groups.json")), { visit } = await visitNow();
+  let figures = 0;
+  for (const { id, traits } of catalogue.questions) {
+    await visit.countEveryone([id]);
+    const numbers = visit.numbers();
+    for (const fact of traits) for (const [value, name] of Object.entries(GROUPS[fact])) {
+      const [people, can] = recount[id][traits.map((one) => (one === fact ? value : "any")).join(" ")] ?? [0, 0]; // it left out what is too small
+      assert.equal(numbers[`everyone:${id}:${name}`], people < ENOUGH_PEOPLE ? undefined : String(ofHundred(can / people)), `${id} ${name}`);
+      figures += people >= ENOUGH_PEOPLE ? 1 : 0;
+    }
+  }
+  assert.ok(figures > 200, `${figures} figures`);
+});
+
 test("a region with a lying desk is left out of every row, as it is out of the answer beside them", { skip }, async () => {
   const { layout, regions } = honest, liar = regions.find(({ id }) => id === LIE.its_lie.region);
   await world.lie(liar, KNEEL, bigLie(layout, regions, liar, LIE.group).find(({ id }) => id === liar.id).counts);

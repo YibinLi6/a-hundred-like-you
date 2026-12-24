@@ -58,7 +58,7 @@ export async function openPage(t, sites, {
   await page.goto(`${sites.origins.main}/${path}`, { waitUntil: whole ? "load" : "commit" });
   if (whole) await ready(page);
   const { cards = [], hospital = null } = kept?.visit ?? {};
-  if (whole && restored && (cards.length || hospital)) await page.waitForLoadState("networkidle");
+  if (whole && restored && (cards.length || hospital)) await page.waitForLoadState("networkidle", { timeout: 40_000 }); // hundreds of files, on a busy computer
   return page;
 }
 

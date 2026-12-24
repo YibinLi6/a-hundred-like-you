@@ -2,6 +2,7 @@
 // for, and shared/agents/phrases.js how they are written.
 
 const DIFFERS = "distint*/diferen*/mejor/mejores/peor/peores/más/menos/mayor/menor/alto/alta/altas/altos/bajo/baja/bajas/bajos/inferior/superior/igual/iguales/mismo/misma/fácil/difícil/bien/mal/cambia/cambiaba/cambian/cambiaría/varía";
+const TENS = ["cuarenta", "cincuenta", "sesenta", "setenta", "ochenta", "noventa"], ONES = ["", "un", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve"];
 const THEM = "personas/persona/gente/pacientes/otros/otras/los/las/aquellos/aquellas/quienes/quien/hombres/mujeres/hombre/mujer/alguien/todos/todas/demás/unos/unas";
 const ILLNESS = "diabetes/diabético/diabética/diabéticos/diabéticas/enfermedad/enfermedades/asma/asmático/asmática/asmáticos/asmáticas/epoc/cáncer/parkinson/angina/artritis/hipertensión/dolencia/dolencias";
 const AID = "bastón/bastones/andador/andadores/muleta/muletas";
@@ -116,6 +117,9 @@ export default {
   // "tengo 82 años" "mujeres de más de 80" "a los 82" "mayores de 70". Not "hace 40 años", and not "más de 80 escalones"
   aged: /(?: (?:tengo|tiene|tenia|tenga|tuviera|cumpli|cumplo|cumple|cumplidos|pasados|a los|mayor(?:es)? de|menor(?:es)? de|mas de|menos de|(?:personas|gente|pacientes|mujeres|hombres|mujer|hombre|alguien|los|las|otros|quienes) (?:de|con)|con|casi|entre)(?: los)?) (\d\d)(?= (?:$|[/.]|anos|y|o|e|importa|cuenta|cambia|influye|afecta|pero|ya|cuantos|cuantas|pudieron|podian|pueden|podria|tambien|es|son|era|eran|fue|hay|que|como|si|con|sin))|(?<! hace| durante| llevo| desde| ultimos| en| dura| otros) (\d\d) anos(?= (?!de (?:dolor|garantia|experiencia)))|(?:en|a|de) los (\d0) /,
   under: / (?:menor(?:es)? de|menos de)(?: los)? /,
+  /** Ages in words, as figures: "ochenta y dos" is "82". */
+  digits: (text) => text.replace(/(?<= )(cuarenta|cincuenta|sesenta|setenta|ochenta|noventa)(?: y (un|dos|tres|cuatro|cinco|seis|siete|ocho|nueve)o?)?(?= )/g, (_, tens, ones = "") => `${TENS.indexOf(tens) + 4}${ONES.indexOf(ones)}`),
+  thatAge: "mi/esa/esta/su/misma edad | tan mayor/mayores/viejo/viejos/vieja/viejas/joven/jóvenes",
   stick: AID,
   illness: `diabetes/diabético/diabética/diabéticos/diabéticas/corazón/cardíacos/cardíaca/asma/asmático/asmática/asmáticos/epoc/cáncer/ictus/parkinson/angina/riñón/riñones/hígado/pulmones/artritis/hipertensión | tensión/presión alta/arterial`,
   noGoal: `mejor/mejores/peor/peores/bajo/baja/bajos/bajas/alta/alto/bien/mal/${AID}/ansioso/ansiosa/deprimido/deprimida/sano/sana/sanos/sanas/salud/ayuda/peso | bueno/buena/malo/mala … antes`,

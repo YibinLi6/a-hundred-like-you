@@ -25,7 +25,8 @@
 //     unasked is no fact: nobody was asked about that, such as weight
 //   aged                      a pattern for an age, in a text as phrases are compared with it
 //   under                     the words before an age that leave it out
-//   digits                    turns ages in words into figures, where people write them like that
+//   digits                    turns ages in words into figures: "eighty-three"
+//   thatAge                   people as old as somebody has said in another sentence: "I'm 82. What about people my age?"
 //   tooOld, tooOldFor, tooOldForIt   whether they are too old, for something else, or for the operation
 //   stick, illness            a thing that nobody was asked about, and one of the illnesses that were only counted
 //   noGoal                    words that are the name of a goal elsewhere: "better", "stick"
@@ -86,7 +87,7 @@ class Said {
 
   /** The group of the age that it names, or null: "80 or over". */
   get age() {
-    const text = inClauses(this.text), found = this.language.aged.exec(` ${this.language.digits?.(text) ?? text} `), age = found && Number(found.slice(1).find(Boolean));
+    const found = this.language.aged.exec(this.language.digits(` ${inClauses(this.text)} `)), age = found && Number(found.slice(1).find(Boolean));
     if (!age || age < FIRST || age > LAST) return null;
     const last = this.language.under.test(found[0]) ? age - 1 : age;
     return AGES.findLast(({ from }) => last >= from).id;
@@ -114,9 +115,10 @@ class Said {
 }
 
 /** The fact that a sentence asks about, or several, by the values that it names: { by, value } or { by, match }. */
-function factsIn(said, facts, source = said) {
-  const [first] = facts, named = facts.map((fact) => [fact, source.groupOf(fact)]);
-  const both = facts.find((fact) => fact === AGE && said.has("they", AGE) && !source.age);
+function factsIn(said, facts, source, all) {
+  const [first] = facts, theirAge = source.age ?? (said.has("thatAge") ? ageIn(all) : null); // "My dad is 82. What about men his age?"
+  const named = facts.map((fact) => [fact, fact === AGE ? theirAge : source.groupOf(fact)]);
+  const both = facts.find((fact) => fact === AGE && said.has("they", AGE) && !theirAge);
   if (both) return { by: AGE, value: null }; // "older women": how old they are matters here
   if (facts.length > 1 && !facts.includes(UNASKED) && named.every(([, value]) => value)) return { by: first, value: named[0][1], match: Object.fromEntries(named) };
   const open = named.find(([, value]) => !value) ?? named[0]; // "men and women with a disability"
@@ -124,10 +126,11 @@ function factsIn(said, facts, source = said) {
 }
 
 const isFound = ([, value]) => value;
+const ageIn = (all) => all.map((one) => one.age).find(Boolean) ?? null;
 /** What the other sentences add to what one of them asks: "At my age? I'm 82." "And my husband? He can still kneel a little." */
 function withTheOthers(found, said, all, names) {
   const others = all.filter((one) => one !== said);
-  if (found.by === AGE && !found.value && !said.has("they", AGE)) return { ...found, value: others.map((one) => one.age).find(Boolean) ?? null };
+  if (found.by === AGE && !found.value && !said.has("they", AGE)) return { ...found, value: ageIn(others) };
   if (found.match || !found.value || !(found.by in said.language.facts) || !said.has("partner", found.by)) return found;
   const told = names.filter((fact) => fact !== found.by && fact !== UNASKED).map((fact) => [fact, others.filter((one) => one.tells(fact)).map((one) => one.groupOf(fact)).find(Boolean)]).filter(isFound);
   return told.length ? { ...found, match: { [found.by]: found.value, ...Object.fromEntries(told) } } : found;
@@ -147,7 +150,7 @@ function readIn(language, words) {
     }
     if (said.has("tooOldFor") && !said.has("tooOldForIt")) continue; // "too young to get free help"
     if (!facts.length || (said.has("why") && facts.every((fact) => fact === AGE && !said.has("they", AGE)))) continue;
-    const found = withTheOthers(factsIn(said, facts, source), said, all, names), has = (line) => said.has(line) || source.has(line);
+    const found = withTheOthers(factsIn(said, facts, source, all), said, all, names), has = (line) => said.has(line) || source.has(line);
     const before = { disability: "stick", conditions: "illness", [AGE]: "tooOld" }[found.by];
     return { ...found, ending: found.by === UNASKED ? null : said.has("because") ? "noCause" : said.has("whatIf") ? "noPromise" : null, before: before && has(before) ? { stick: "noStick", illness: "howManyIllnesses", tooOld: "choice" }[before] : null };
   }

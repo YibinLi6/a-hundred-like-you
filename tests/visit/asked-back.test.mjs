@@ -49,8 +49,8 @@ test("our guide keeps back what they have answered in words that the page doesn'
   for (const [question, wrote, because, said = because] of [
     ["stairs", "I live alone on a houseboat. I want to kneel again, it's my knee.", "I live alone on a houseboat"],
     ["stairs", "I live alone on a houseboat. I want to kneel again, it's my knee.", "on a houseboat", "“on a houseboat”"],
-    ["stairs", "I sleep on the sofa downstairs until it's better. It's my knee.", "I sleep on the sofa downstairs", "I sleep on the sofa downstairs."],
-    ["stairs", "There are 14 steps up to my flat. My hip hurts.", "There are 14 steps"],
+    ["stairs", "My bed is in the front room until it's better. It's my knee.", "My bed is in the front room", "My bed is in the front room."],
+    ["stairs", "My front door is at street level. My hip hurts.", "My front door is at street level"],
     ["stairs", "我一个人住，家里都在同一层。我的膝盖疼。", "家里都在同一层"],
     ["stairs", "Vivo solo y todo está al mismo nivel. Me duele la rodilla.", "todo está al mismo nivel"],
     ["home", "My husband and I love our garden. My hip hurts.", "My husband and I"],

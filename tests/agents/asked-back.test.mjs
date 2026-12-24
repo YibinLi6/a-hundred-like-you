@@ -86,7 +86,7 @@ test("a no goes nowhere when no card belongs to it, and nobody is asked a second
 });
 
 for (const [more, because, guide = because] of [
-  ["I sleep on the sofa downstairs until my knee is better.", "I sleep on the sofa downstairs"],
+  ["My bed is in the front room, and I want to kneel again. It's my knee.", "My bed is in the front room"],
   ["I want to kneel again, it's my knee. It's a houseboat, and I love it.", "It's a houseboat", "“It’s a houseboat”"],
 ]) {
   test(`the guide keeps the question back when the visitor has written: ${because}`, async () => {

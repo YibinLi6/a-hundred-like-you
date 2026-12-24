@@ -7,8 +7,9 @@
 
 import { isElsewhere, isOtherLabel, kindOf, namesIt, pointsBack } from "./about-what.js";
 import { COUNT, isAtRest, isNotAlone, levelIn, numberIn } from "./how-hard.js";
+import { endingOf } from "./in-a-list.js";
 import { fold } from "./quotes.js";
-import { aboutToday, AGAINST, ANY_MORE, DENIES, HOW_MANY, itemsOf, NO, NOW_LABEL, NOW_WORD, PAST, TODAY } from "./request-parts.js";
+import { aboutToday, AGAINST, ANY_MORE, AT_FIRST, DENIES, HOW_MANY, itemsOf, NO, NOW_LABEL, NOW_WORD, PAST, TODAY } from "./request-parts.js";
 import { Cast } from "./whose.js";
 
 const SMALL = "(?:a|an|any|the|this|that|her|his|my|their|other|known|registered|official|formal|real|actual|physical|underlying|considered|consider|considers|see|sees|think|thinks|of|herself|himself|myself|themselves|have|having|has|had|be|been|being|got|feel|feels|feeling|felt|suffer|suffers|suffering|from|with|at all|really|particularly|currently|seem|seems|appear|appears|sound|sounds|look|looks|to|as|very|health|medical)";
@@ -48,7 +49,12 @@ const ONE = new RegExp(`\\b(?:one|another|a single) (?:other )?${ILLNESS}\\b`);
 const MORE = new RegExp(`\\b(?:two|three|four|five|[2-9]|several|many|multiple|a few|various) (?:or more )?(?:other )?${ILLNESS}\\b`);
 /** "How many can kneel? A woman, 74, finds it very hard": who they are stands between the two. */
 const WHO_THEY_ARE = /^(?:(?:(?:very|slight(?:ly)?|mild(?:ly)?|moderate(?:ly)?|severe(?:ly)?|registered) (?:disability|disabled)|disability (?:slight|mild|moderate|severe)|a|an|the|my|his|her|their|in|with|has|have|is|no|not|any|present|yes|none|aged?|years?|old|older|elderly|adult|person|patient|man|woman|male|female|lady|gentleman|mother|father|mum|dad|husband|wife|disability|disabled|\d+s?)(?: |$))+$/;
-const OFTEN = new Set(["limp", "giveway", "sudden", "night"]);
+const onlyThis = (words) => new RegExp(`^(?:(?:now|nearly|almost) )*(?:${words})(?: now)?$`);
+/** "Now: all the time." After "How many walk without a limp?" a "never" or a "sometimes" could be either, so they are not among these. */
+const LIMPS = onlyThis(`all the time|always|constantly|most of the time|mostly|often|${AT_FIRST}`);
+const HOW_OFTEN = { limp: LIMPS, giveway: LIMPS, night: onlyThis("(?:every|most|some|a couple of) nights?"), sudden: onlyThis("(?:every|most|some|a couple of) days?") };
+/** And this one isn't about the pain because it names the nights: "How many sleep well? Now: no nights." */
+const EITHER = onlyThis("no nights?");
 /** Where the answers are the same for all: how hard it is. */
 const HOW_HARD = new Set(["kneel", "shop", "stairs", "socks", "wash", "transport"]);
 /** How long only counts next to the trouble it is about: "a member for 12 years" does not. */
@@ -68,18 +74,23 @@ const ONLY_TIME = new RegExp(`^(?:for |over |about |nearly |almost |now )*${COUN
 export function factsIn(text, question, words) {
   const parts = itemsOf(text), kind = kindOf(question);
   const names = (one) => namesIt(one, question, words);
+  const whole = parts.map((part, i) => part.text + endingOf(parts, i));
+  parts.forEach((part, i) => {
+    part.fits = !EITHER.test(part.text) && names(whole[i]);
+    if (part.fits) part.text = whole[i];
+    part.isIt = part.fits || (pointsBack(part.text, kind) && !isElsewhere(part.text, question) && !(part.label && isOtherLabel(part.label) && !names(part.label)));
+  });
   let last = null; // what was said last: "it" for the activity, "who" when only who they are came after it
-  let isAsked = false; // whether the last question is about the activity, and about nothing else
-  for (const part of parts) {
-    part.fits = names(part.text);
-    const isIt = part.fits || (pointsBack(part.text, kind) && !isElsewhere(part.text, question) && !(part.label && isOtherLabel(part.label) && !names(part.label)));
-    part.goesOn = isIt && (last === "it" || (last === "who" && NOW_WORD.test(part.text)) || (isAsked && NOW_LABEL.test(part.label)));
+  let isAsked = asksFirst(parts); // whether the last question is about the activity, and about nothing else. Before there is one, the first
+  parts.forEach((part, i) => {
+    const { isIt } = part, isBefore = part.asks && !part.isLast && parts[i + 1].fits; // "Of those who can't do it now, how many can kneel after that?"
+    part.goesOn = isIt && (isBefore || last === "it" || (last === "who" && NOW_WORD.test(part.text)) || (isAsked && NOW_LABEL.test(part.label)));
     part.isAfterWho = isIt && last === "who" && HOW_HARD.has(kind);
     if (part.asks) isAsked = part.fits || (isAsked && isIt);
     if (part.fits) last = "it";
     else if (WHO_THEY_ARE.test(part.text) && !/^(?:yes|no)$/.test(part.text)) last &&= "who";
     else if (!isIt) last = null;
-  }
+  });
   const able = (part) => { const says = abilityIn(part, question, words); return says && says.level !== "?" ? says.at : null; };
   const cast = new Cast(text, parts, able);
   const theirs = parts.filter(({ unknown }) => !unknown);
@@ -100,6 +111,12 @@ export function factsIn(text, question, words) {
     facts: Object.fromEntries(entries.filter(([, value]) => value !== "?")),
     unclear: entries.filter(([, value]) => value === "?").map(([trait]) => trait),
   };
+}
+
+/** Whether the first question is about the activity: "Now: only with great difficulty. How many can kneel?" */
+function asksFirst(parts) {
+  const from = parts.findIndex(({ asks }) => asks), to = parts.findIndex(({ isLast }, i) => i >= from && isLast);
+  return from >= 0 && parts.slice(from, to + 1).reduce((asked, { fits, isIt }) => fits || (asked && isIt), false);
 }
 
 /** True when the text gives an age, which these counts can't use. */
@@ -198,12 +215,15 @@ function nowIn(parts, cast, question, words) {
 function abilityIn(part, question, words) {
   if (!question.nowQuestion || part.unknown) return null;
   const kind = kindOf(question);
-  for (const { text, from } of aboutToday(part)) {
+  // In "Walk for more than a quarter of an hour: only around the house" the time is what was asked, and not how it is.
+  const said = kind === "walk" && part.heading ? { ...part, text: " ".repeat(part.heading.length) + part.text.slice(part.heading.length) } : part;
+  for (const { text, from } of aboutToday(said)) {
     // "How many women who can't climb the stairs can kneel?" says nothing about their kneeling.
-    if (text !== part.text && !namesIt(text, question, words) && !pointsBack(text, kind)) continue;
+    if (text !== said.text && !namesIt(text, question, words) && !pointsBack(text, kind)) continue;
     const read = levelIn(text, kind);
     // "A bit difficult" counts next to the stairs it is about, not after "my knee has been". "A man, no problems" may be about anything.
-    if (read && (part.fits || (part.goesOn && !OFTEN.has(kind)) || (part.isAfterWho && read.level !== "4"))) return { level: read.level, at: read.at.map((place) => place + from), fits: part.fits };
+    const isBare = HOW_OFTEN[kind] !== undefined && !(HOW_OFTEN[kind].test(text) && (NOW_LABEL.test(part.label) || NOW_WORD.test(text)));
+    if (read && (part.fits || (part.goesOn && !isBare) || (part.isAfterWho && read.level !== "4"))) return { level: read.level, at: read.at.map((place) => place + from), fits: part.fits };
   }
   return null;
 }

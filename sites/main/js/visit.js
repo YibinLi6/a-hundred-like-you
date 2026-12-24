@@ -7,6 +7,7 @@
 import { Emitter } from "../agents/emitter.js";
 import { fold } from "../agents/quotes.js";
 import { studiesBehind } from "../agents/studies.js";
+import { learnCards } from "../agents/topics.js";
 import { Words } from "../agents/words.js";
 import { sayFigure } from "../count/say.js";
 import { findsKey } from "../guard/keys.js";
@@ -140,6 +141,14 @@ export class Visit extends Emitter {
     this.#changed("joint");
     if (!BEFORE_THE_QUESTIONS.includes(this.scene)) this.go("heard"); // there they see what became of their goals
     return true;
+  }
+
+  /** What reads the visitor's own English can come after their first words. Then a joint that nobody saw in them is looked for once more. */
+  lookAgain(text) {
+    const joint = this.#joint ?? this.finder.jointIn(text);
+    if (joint === this.#joint) return;
+    this.#useJoint(joint);
+    this.#changed("joint");
   }
 
   /** Keeps another text in place of what was typed last, or none. */
@@ -762,7 +771,7 @@ export class Visit extends Emitter {
    */
   async writeSheet(proposal = {}) {
     if (!this.#isStillAsked()) return { accepted: [], refused: [{ ask: "", why: `The visitor has said meanwhile that it is their ${this.#joint}.` }] };
-    const { guard } = await import("../guard/guard.js"); // an agent writes it, so the guard is here by now
+    const [{ guard }] = await Promise.all([import("../guard/guard.js"), learnCards()]); // an agent writes it, so the guard is here by now
     const result = this.#paper.write(proposal, this.#ready(), { typed: this.text, theirs: this.finder.language, guard, finder: this.finder });
     if (result.accepted.length) this.#layOut();
     return result;

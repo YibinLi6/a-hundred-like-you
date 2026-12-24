@@ -30,3 +30,9 @@ for (const [code, joints] of Object.entries(JSON.parse(read("tests/agents/fixtur
     assert.deepEqual(wrong, []);
   });
 }
+
+test("the card on a full new knee comes before the one on a partial knee, unless somebody has that", () => {
+  const first = (about) => findCards(CARDS.E, new Words(catalogue), { joint: "knee", about }).map(({ ref }) => ref).filter((ref) => ["E01", "E02"].includes(ref));
+  for (const about of ["Can lessons help me kneel again?", "What helps with kneeling after a new knee?", "knee-kneel"]) assert.deepEqual(first(about), ["E02", "E01"], about);
+  assert.equal(first("I have a partial knee. What helps with kneeling?")[0], "E01");
+});
