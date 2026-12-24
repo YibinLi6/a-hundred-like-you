@@ -2,8 +2,10 @@
 // The same search serves the desk's own page and, through the bridge, every other site.
 
 import { Agents } from "./agents.js";
+import { sentencesOf } from "./caption.js";
 import { answersFrom, closestCards, findCards, NO_CARD } from "./cards.js";
 import { isAdvice, notHarmless, notOurs } from "./no-advice.js";
+import { plain } from "./phrases.js";
 import { withReference } from "./told.js";
 import { referencesIn } from "../guard/references.js";
 
@@ -33,6 +35,8 @@ export const openShelf = once(async () => {
 });
 
 const IN_REPORT = 3; // cards
+// "I have no card on this", as an agent says it in the visitor's language, without capitals and accents.
+const HAS_NONE = /\bno (?:\w+ ){0,2}cards?\b|\b(?:not|dont|cant|cannot) (?:have |find |see )?(?:a|any) (?:\w+ ){0,2}cards?\b|\bkeine? (?:\w+ ){0,2}karten?\b|\b(?:ningun\w*|no (?:tengo|tenemos|hay)) (?:\w+ ){0,2}(?:fichas?|tarjetas?)\b|\b(?:aucune|pas de) (?:fiche|carte)s?\b|\b(?:nessuna|non (?:ho|abbiamo|c e)) (?:\w+ ){0,2}(?:sched[ae]|cart[ae])\b|\b(?:nenhum\w*|nao (?:tenho|temos|ha)) (?:\w+ ){0,2}(?:fichas?|cart\w+)\b|\b(?:zadnej|nie mam\w*) (?:\w+ ){0,2}kart\w*|\b(?:nicio|nu am\w*|nu exista) (?:\w+ ){0,2}(?:fis\w*|card\w*)|\bkart(?:im\w*)? yok\b|(?:没有|沒有).{0,8}卡/;
 const CARDS = "looks for your words in its cards";
 
 // What such a desk says about its guide and about who reads a question, by the AI that is on.
@@ -157,6 +161,8 @@ export class CardDesk extends Agents {
       const cards = [...new Set([...last.found, ...desk.cards])].filter(({ ref }) => named.has(ref));
       const say = (some) => sayCards(some, topicsOnly ? last : { fits: last.fits });
       if (cards.length) return say(cards);
+      // It has read the cards that were found, and none is about this.
+      if (last.found.length && sentencesOf(said).some((sentence) => HAS_NONE.test(plain(sentence)))) return sayCards(last.found, { fits: false });
       // An answer that names no card may be about anything. What stands on the cards it found is about this.
       if (last.found.length && (last.fits || isStruck())) return say(last.found);
       if (isStruck()) return isStruck("calm") ? notHarmless(desk.language?.code) : NO_CARD;

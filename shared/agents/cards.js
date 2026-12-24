@@ -14,10 +14,16 @@ export const NO_CARD = "There is no card on this.";
 // as a job there is a topic of its own.
 const NO_TOPIC = new Set(`knee knees hip hips replacement replacements replaced operation op surgery people person help helps helped before after
   what which who when where why how many much time times long back even actually really still good better best first start thing things anything something
-  day days week weeks work works worked need needs needed home`.split(/\s+/));
+  day days week weeks work works worked need needs needed home one ones matter matters`.split(/\s+/));
 // Somebody who tells this wants to hear about it first, whatever else they ask.
-const ABOUT_THEM = new Set(["living alone", "looking after"]);
+const ABOUT_THEM = new Set(["living alone", "help at home", "looking after"]);
 const BEFORE = "before the operation";
+// These topics say when, or with which kind of joint, and not what somebody wants to know. "Should I lose
+// weight before the operation?" is not for the card on exercise before the operation.
+const SETTINGS = new Set([BEFORE, "partial knee", "full knee"]);
+const OF_SETTINGS = new Set(["partial", "half", "full", "total", "whole"]);
+// A question which of two is better has a subject, too, although none of its words tells it.
+const COMPARES = /\b(?:better|safer|worse) than\b|\bwhich (?:\w+ ){0,3}(?:better|best|safer|safest)\b/i;
 const FEW_GOALS = 4; // a card with more is about everything
 
 // "drive" and "driving", but not "council" and "counting".
@@ -46,11 +52,10 @@ function fitOfGoals(card, wanted) {
 const isForJoint = (joint) => ({ joints }) => !joint || !joints?.length || joints.includes(joint);
 
 function pick(cards, { joint, about, questions }) {
-  const asked = tellingWords(about);
-  const named = topicsIn(about);
-  // A card whose title is about the topic comes before one that only touches on it.
-  const worthOf = (topic, title) => (ABOUT_THEM.has(topic) ? 14 : 6) + (title.includes(topic) ? 2 : 0);
+  const asked = tellingWords(about).filter((word) => !OF_SETTINGS.has(word));
+  const named = topicsIn(about), subjects = named.filter((topic) => !SETTINGS.has(topic)), settings = named.filter((topic) => SETTINGS.has(topic));
   const wanted = suffixesOf(questions);
+  const hasSubject = wanted.size > 0 || subjects.length > 0 || asked.length > 0 || COMPARES.test(about);
   // Exercise before the operation is not what somebody means who asks about exercise.
   const isTooEarly = ({ topics }) => topics?.includes(BEFORE) && !named.includes(BEFORE);
   const hits = (text) => hitsIn(text, asked);
@@ -58,9 +63,11 @@ function pick(cards, { joint, about, questions }) {
     .filter(isForJoint(joint))
     .map((card) => {
       const title = named.length ? topicsIn(card.title) : [];
-      const topics = named.filter((topic) => card.topics?.includes(topic)).reduce((sum, topic) => sum + worthOf(topic, title), 0);
+      // A card whose title is about the topic comes before one that only touches on it.
+      const worthOf = (topics) => topics.filter((topic) => card.topics?.includes(topic)).reduce((sum, topic) => sum + (ABOUT_THEM.has(topic) ? 14 : 6) + (title.includes(topic) ? 2 : 0), 0);
       const words = hits([...(card.topics || []), ...(card.situations || []), card.when || ""].join(" "));
-      const score = fitOfGoals(card, wanted) + topics + words * 4 + hits(card.title) * 3 - (isTooEarly(card) ? 3 : 0);
+      const fit = fitOfGoals(card, wanted) + worthOf(subjects) + words * 4 + hits(card.title) * 3;
+      const score = fit + (fit > 0 || !hasSubject ? worthOf(settings) : 0) - (isTooEarly(card) ? 3 : 0);
       const inText = hits(card.says);
       // A card that says "put weight on the leg" is not about losing weight.
       return { card, score: score > 0 || inText > asked.length / 2 ? score + Math.min(inText, 2) : 0 };

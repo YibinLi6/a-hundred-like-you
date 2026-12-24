@@ -60,6 +60,14 @@ for (const desk of DESKS) describe(`${desk.name} has our free AI`, when, () => {
     assert.deepEqual(sent, [], "and no model is needed for it");
   }));
 
+  test("an AI that finds no card on something says so, and names what comes closest", () => visit(name, WIDE, async (page) => {
+    const typed = `${words} I mean with a parrot.`;
+    sites.model.when(typed, ({ last }) => (last.role === "tool" ? { text: "I have no card on parrots." } : null));
+    await ask(page, typed);
+    await hear(page, "There is no card on this. The closest:");
+    assert.equal(await page.getByText("parrots").count(), 0);
+  }));
+
   test("who wants no AI has none, also when the page loads again, until they want it back", () => visit(name, WIDE, async (page) => {
     const sent = asked(page), button = page.locator("#ai");
     await goWithoutAi(page);
