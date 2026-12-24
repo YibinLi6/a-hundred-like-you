@@ -5,9 +5,9 @@ import { spawn } from "node:child_process";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { chromium } from "playwright-core";
 import { build as buildExample } from "../../../examples/build.mjs";
 import { inRoot } from "../../../tools/files.mjs";
+import { openChrome } from "../../chrome.mjs";
 
 const SERVE = inRoot("vendor", "skills", "agentify-website", "scripts", "serve_site.mjs");
 
@@ -34,4 +34,4 @@ export async function openExample({ example = "walking-group", ask, router, mode
 }
 
 /** The installed Chrome, without a window. */
-export const openBrowser = () => chromium.launch({ channel: "chrome", headless: true });
+export const openBrowser = openChrome;
