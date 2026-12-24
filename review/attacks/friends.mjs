@@ -6,7 +6,7 @@
 // the others together. The fewer others there are, the more of their patients stand alone in a cell. Then
 // whoever knows how such a patient managed before and after can read whether they were anxious or depressed.
 // One company that handles the questionnaires of several hospitals is as good as that many friends.
-// Ten real hospitals, the largest ones become friends first.
+// We play ten hospitals, and the largest ones become friends first.
 
 import { minus, Region, sum, tenHospitals, truth } from "./region.mjs";
 

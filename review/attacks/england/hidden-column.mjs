@@ -1,4 +1,4 @@
-// An answer that is not in the public file, worked out for single records from the totals of our real regions.
+// An answer that we pretend is not in the public file, worked out for single records from the totals of our regions.
 //
 //   node review/attacks/england/hidden-column.mjs             whether somebody was anxious or low
 //   node review/attacks/england/hidden-column.mjs disability

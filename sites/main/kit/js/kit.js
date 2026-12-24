@@ -13,5 +13,5 @@ export { makeDesk } from "../../../../kit/lib/key-files.js";
 export { layoutOf } from "../../../../kit/lib/layout.js";
 export { PlainError } from "../../../../kit/lib/plain-error.js";
 export { editionOf, makeRoster } from "../../../../kit/lib/region.js";
-export { rowsToCount, tally } from "../../../../kit/lib/tally.js";
+export { noRoomFor, rowsToCount, tally } from "../../../../kit/lib/tally.js";
 export { cleanName } from "../../../../kit/lib/text.js";
