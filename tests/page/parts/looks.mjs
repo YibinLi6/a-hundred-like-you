@@ -58,10 +58,12 @@ async function lookAround(page, windows, what = "") {
   }
 }
 
-/** The same with letters twice as large. */
+/** The same with letters twice as large, first as it comes and then with everything unfolded. */
 async function lookCloser(page, what) {
   await lettersOf(page, 32);
   await lookAround(page, PHONES, `${what} with large letters`);
+  await page.locator("main > section:not([hidden]) details").evaluateAll((all) => { for (const one of all) one.open = true; });
+  await lookAround(page, PHONES, `${what} with large letters and unfolded`);
   await lettersOf(page, 16);
 }
 
@@ -166,6 +168,7 @@ export function looks(world) {
     const page = await openPage(t, world.sites, { kept: visitWith(GOALS), place: SCENES.answer });
     await answered(page);
     const panels = {
+      tries: () => page.locator("#answer .whom [data-trait]").first().click(),
       setup: () => page.locator("#ai").click(),
       asked: () => page.locator("#asked").click(),
       request: async () => {
@@ -182,6 +185,7 @@ export function looks(world) {
       await open();
       await page.locator(`dialog.${name}[open]`).waitFor();
       await lookAround(page, WINDOWS, name);
+      await lookCloser(page, name);
       await page.keyboard.press("Escape");
     }
   });
