@@ -9,9 +9,12 @@ import { ChromeSession } from "../vendor/conformance/chrome_session.mjs";
 
 const ONLY_HERE = ["--no-proxy-server", "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE *.localhost, EXCLUDE 127.0.0.1"];
 
-/** :param options: what Playwright's launch() takes */
-export async function openChrome({ args = [], ...options } = {}) {
+/**
+ * :param online: true where somebody wants to look at a website on the internet, and not at one on this computer
+ * :param options: what Playwright's launch() takes
+ */
+export async function openChrome({ args = [], online = false, ...options } = {}) {
   const executablePath = ChromeSession.locate(null);
   if (!executablePath) throw new Error("There is no Chrome here. If yours isn't in the usual place, put its path into the variable CHROME.");
-  return chromium.launch({ executablePath, args: [...ONLY_HERE, ...args], ...options });
+  return chromium.launch({ executablePath, args: [...(online ? [] : ONLY_HERE), ...args], ...options });
 }
