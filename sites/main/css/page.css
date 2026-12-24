@@ -35,8 +35,11 @@ main { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: c
 }
 /* "256 hospitales," and "Configurar" are long words for a small phone, and so is "AI助手：已开". */
 @media (min-width: 19.01rem) and (max-width: 23.5rem) { .top:lang(es):has(#language:not([hidden]) ~ #how-link[hidden]) { font-size: 1.125rem; } }
-@media (min-width: 19.01rem) and (max-width: 21rem) { .top:lang(es):has(#language:not([hidden]) ~ #how-link[hidden]) { font-size: 1rem; column-gap: .2rem; } }
 @media (min-width: 19.01rem) and (max-width: 26rem) { .top:lang(zh):has(#language:not([hidden]) ~ #how-link[hidden]) { font-size: 1.125rem; } }
+@media (min-width: 19.01rem) and (max-width: 21rem) {
+  .top:is(:lang(es), :lang(zh)):has(#language:not([hidden]) ~ #how-link[hidden]) { font-size: 1rem; column-gap: .2rem; }
+  .top:lang(zh):has(#language:not([hidden]) ~ #how-link[hidden]) > #ai { flex-shrink: 0; max-width: none; }
+}
 /* "Set up the" above "AI guide" ends at the margin, as everything below it. A box whose text breaks is as wide as it may be, not as its words. */
 @media (min-width: 19.01rem) and (max-width: 25.7rem) { #ai:not([data-on], :lang(zh)) { max-width: 5em; } }
 @media (min-width: 25.71rem) and (max-width: 40rem) { .top:has(> :not([hidden]) ~ :not([hidden]) ~ :not([hidden])) > #ai:not([data-on], :lang(zh)) { max-width: 5em; } }

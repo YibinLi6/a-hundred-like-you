@@ -127,7 +127,7 @@ export function troubleHands(world) {
   // had left the page.
   test("the browser's Back closes a panel that lies over the page", async (t) => {
     const page = await openPage(t, world.sites, { kept: visitWith(GOALS), place: { scene: "heard" } });
-    await page.getByRole("button", { name: /^Yes, go on: / }).click();
+    await page.getByRole("button", { name: /^Yes, / }).click();
     await answered(page);
     for (const button of ["#asked", "#ai"]) {
       await page.locator(button).click();
@@ -143,7 +143,7 @@ export function troubleHands(world) {
   test("Back with the question open whether something may go out counts as a no", async (t) => {
     const words = "What does research say about kneeling on a cushion?";
     const page = await openPage(t, world.sites, { kept: visitWith(GOALS), place: { scene: "heard" } });
-    await page.getByRole("button", { name: /^Yes, go on: / }).click();
+    await page.getByRole("button", { name: /^Yes, / }).click();
     await answered(page);
     await writeBelow(page, words);
     await page.locator("dialog.request[open]").waitFor();
@@ -248,7 +248,7 @@ export function troubleHands(world) {
     assert.equal(await page.locator("#listening").isVisible(), true);
     open();
     await scene(page, "heard");
-    await page.getByRole("button", { name: /^Yes, go on: / }).focus();
+    await page.getByRole("button", { name: /^Yes, / }).focus();
     await holdDown(page, "Enter");
     assert.equal(await textOf(page, "#about .nth"), "1 of 3");
     await page.locator("#about .ballot button").first().focus();
@@ -279,7 +279,7 @@ export function troubleHands(world) {
 
   test("Back and Forward many times, and faster than the page can draw, end where they lead", async (t) => {
     const page = await openPage(t, world.sites, { kept: visitWith(GOALS), place: { scene: "heard" } });
-    await page.getByRole("button", { name: /^Yes, go on: / }).click();
+    await page.getByRole("button", { name: /^Yes, / }).click();
     await answered(page);
     await page.getByRole("button", { name: "Next: sleep" }).first().click();
     await answered(page);

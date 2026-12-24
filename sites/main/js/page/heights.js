@@ -30,9 +30,9 @@ export function heights({ look, stand, next, beside = null, answers = null, word
     look.style.setProperty("--between", `${beside ? beside.offsetHeight : last.top - people.bottom}px`);
     look.style.setProperty("--last", `${last.height}px`);
     if (!answers) return;
-    const { top, bottom } = look.getBoundingClientRect();
+    const { top, bottom } = look.getBoundingClientRect(), end = answers.getBoundingClientRect().bottom; // both before anything moves
     look.style.setProperty("--top", `${top + scrollY}px`);
-    look.style.setProperty("--after", `${bottom - answers.getBoundingClientRect().bottom}px`);
+    look.style.setProperty("--after", `${bottom - end}px`);
   }
 
   /**

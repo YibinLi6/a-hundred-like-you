@@ -11,7 +11,7 @@ const SPARE = 2;
 /** What moves can bring something else to the edge, such as a line in the column beside it. */
 const TRIES = 4;
 /** These arrange their own first look (answer.css, scenes.css, arrive.css), but not what waits below the switch on a low phone. */
-const BY_THEMSELVES = ".arrive, .pictures, .listening, .about, #answer .look > :not(.also, .pain), .stand, .ears";
+const BY_THEMSELVES = ".arrive, .listening, .about, #answer .look > :not(.also, .pain), .stand, .ears";
 /** Nobody should take the first answers to a question for all there are. So they are in sight together, or not at all. */
 const TOGETHER = ".btn, .degrees";
 /** These move as a whole: what gets printed as it stands, and a list with its title. Where people stand above a question, they get the room instead (answer.css). */
@@ -52,7 +52,7 @@ function across(edge, element) {
 }
 
 /** Whether an element has a place of its own among the others, and is not laid over them. */
-const isInLine = (element) => !/absolute|fixed/.test(getComputedStyle(element).position);
+const isInLine = (element) => !element.matches(".foot") && !/absolute|fixed/.test(getComputedStyle(element).position);
 const areBesideEachOther = (one, other) => {
   const a = one.getBoundingClientRect(), b = other.getBoundingClientRect();
   return a.height > 0 && b.height > 0 && a.top < b.bottom - 1 && b.top < a.bottom - 1 && isInLine(other);
@@ -110,7 +110,7 @@ export function edge(bar) {
   }
 
   let due = 0;
-  /** Words can change without the scene becoming any higher, such as those beside a longer column. */
+  /** Words can change or come without the scene becoming any higher, such as those beside a longer column. */
   const words = new MutationObserver(() => {
     clearTimeout(due);
     if (isAtTop) due = setTimeout(settle, QUIET);
@@ -124,7 +124,7 @@ export function edge(bar) {
     scene = opened;
     isAtTop = scrollY <= SPARE;
     words.disconnect();
-    if (scene) words.observe(scene, { childList: true, characterData: true, subtree: true });
+    if (scene) words.observe(scene, { childList: true, characterData: true, attributeFilter: ["hidden"], subtree: true });
     settle();
   };
 }

@@ -135,8 +135,8 @@
   .switch.huge button { padding: 2rem .25rem 2rem 1rem; font-size: 2rem; }
 }
 /* On a phone the first two goals are in sight above the guide's bar, at least in the visitor's own words, whatever stands
-   above them. The line about the translation takes the place of the sentence below the title. */
-@media (max-width: 40rem) { #turned:not([hidden]) ~ main #heard .head .t-lead { display: none; } }
+   above them. The line about the translation takes the place of the sentence below the title, and so does a fourth goal. */
+@media (max-width: 40rem) { :is(#turned:not([hidden]) ~ main #heard, #heard:has(.band:nth-child(4))) .head .t-lead { display: none; } }
 /* On a low one every goal is a row: the words over the whole width, then what was asked, with "Not this" beside it.
    Up to two leave room for "Is that right?" above them. */
 @media (max-width: 40rem) and (max-height: 45rem) {
@@ -183,6 +183,13 @@
   .about .same { margin-top: .25rem; font: 400 var(--t-body)/1.4 var(--text); }
   .about:not(.begun) .same { display: none; }
 }
+/* Below the list of illnesses there are three short answers. Beside each other all of them are in sight, on a low phone, too.
+   One below the other, "None of them" could be the only one above the guide's bar. */
+@media (min-width: 21.01rem) and (max-width: 40rem) {
+  .about:has(.conditions) .ballot { grid-auto-flow: column; }
+  .about:has(.conditions) .ballot button { padding: .6rem .7rem .7rem; }
+  .about:has(.conditions) .ballot button + button { border-top: 0; border-inline-start: var(--line) solid var(--ink); }
+}
 /* On a phone the ways back and on stand at the head, so that people are in sight below the answers. */
 @media (max-width: 40rem) {
   .about .first { --people: 8.5rem; grid-template: "nth ways" minmax(2.25rem, auto) "theirs theirs" auto "title title" auto "more more" auto "ballot ballot" auto "promise promise" auto "because because" auto "stand stand" minmax(var(--people), 1fr) "same same" auto / auto minmax(0, 1fr); column-gap: 1rem; align-items: start; }
@@ -192,7 +199,6 @@
   /* The widest word (see widest.js) has to fit. */
   .about h1 { font-size: min(1.75rem, (100vw - 2 * var(--side)) / var(--widest)); line-height: 1.06; }
   .about .ballot { margin-top: .75rem; }
-  /* In Spanish, too, the last answer below the list of illnesses ends above the guide's bar. */
   .conditions, .about:has(.conditions) .ballot { margin-top: .5rem; }
   .conditions li { padding-block: .25rem; }
   .about .promise { margin-top: .5rem; line-height: 1.35; }

@@ -106,13 +106,13 @@ export function urgentPart(world) {
         await t.test(`${words}, ${width}x${height}, letters of ${letters}`, async (t) => {
           const page = await openPage(t, world.sites, { kept: heard, place: { scene: "heard" }, width, height, ...phone(width) });
           await lettersOf(page, letters);
-          const next = page.locator("#guide").getByRole("button", { name: /^Yes, go on: / });
+          const next = page.locator("#guide").getByRole("button", { name: /^Yes, / });
           await next.waitFor();
           const close = async () => {
             await page.keyboard.press("Escape");
             await page.locator("dialog.urgent").waitFor({ state: "hidden" });
             assert.equal((await inSight(page, "#guide"))[0]?.dials, first);
-            assert.equal(await page.getByRole("button", { name: /^Yes, go on: / }).isVisible(), false);
+            assert.equal(await page.getByRole("button", { name: /^Yes, / }).isVisible(), false);
           };
           await say(page, words, "en", "#guide-box");
           await close();
