@@ -7,14 +7,15 @@ import { UNITS } from "./figures.js";
 const NEARLY = 0.1; // how far "about" may be off
 const NEARLY_COUNTED = 0.03; // the same for what the AI has worked out
 const NEARLY_NOW = 15; // the same for a time of day, in minutes
-const MOST = 3; // so many things are in one sum
+const FEW = 5, MOST = 8; // so many amounts are tried in sums
+const MOST_TIMES = 31; // so many people or nights
 
 const isSame = (one, other) => Math.abs(one - other) < 1e-6 * Math.max(1, Math.abs(other));
 const placesOf = (value) => (String(value).split(".")[1] ?? "").length;
-/** Whether a figure is a known one, or rounds to it: 4.76 is "4.8", and with "about", 14.50 is "15". */
+/** Whether a figure is a known one, or rounds to it: 4.76 is "4.8", and with "about", 14.50 is "15" and 5.30 is "5". */
 export function fits(said, known, isAbout = false, nearly = NEARLY) {
   const off = Math.abs(said - known);
-  return isSame(said, known) || (isAbout && off <= nearly * Math.abs(known)) || (off < 0.1 && placesOf(said) > 0 && isSame(said, Number(known.toFixed(placesOf(said)))));
+  return isSame(said, known) || (isAbout && off <= Math.max(nearly * Math.abs(known), Number.isInteger(said) && known > 2 ? 0.5 : 0)) || (off < 0.1 && placesOf(said) > 0 && isSame(said, Number(known.toFixed(placesOf(said)))));
 }
 
 /** "Mugs" and "mug", "children" and "child". */
@@ -25,46 +26,75 @@ export function isSameWord(one, other) {
 const isIn = (words, name) => words.some((word) => isSameWord(word, name));
 
 /**
- * The facts whose thing is named there. With "the large lemon cake", the small one isn't meant: all its words are those
+ * The facts whose thing is named there, the best named ones first. With "the large lemon cake", the small one isn't meant: all its words are those
  * of the large one, too. But "Pottery with the materials" means both the fee and the materials.
  */
 export function namedBy(words, facts, isThing = false) {
   const [first] = facts, common = facts.length > 1 ? first.names.filter((name) => facts.every(({ names }) => names.includes(name))) : []; // a word that all of them have names none
   const all = facts.map((fact) => {
     const names = fact.names.filter((name) => !common.includes(name)), hits = names.filter((name) => isIn(words, name));
-    return { fact, isNamed: hits.length > 0 || (fact.kind === "money" && !names.length), thing: hits.filter((name) => !fact.own.includes(name)) };
+    return { fact, hits, score: hits.length / Math.sqrt(names.length || 1), isNamed: hits.length > 0 || (fact.kind === "money" && !names.length), thing: hits.filter((name) => !fact.own.includes(name)) };
   });
-  return all.filter(({ isNamed, thing }) => isNamed && (!isThing || thing.length) && !all.some((other) => other.thing.length > thing.length && thing.every((name) => other.thing.includes(name)))).map(({ fact }) => fact);
+  return all.filter(({ isNamed, hits, thing }) => isNamed && (!isThing || thing.length) && !all.some((other) => other.thing.length > thing.length && hits.every((name) => other.hits.includes(name))))
+    .sort((one, other) => other.score - one.score).map(({ fact }) => fact);
 }
 
-/** All that comes out when up to three of these amounts are added, each once or as often as a number there says. */
+/** All that comes out when up to three of these amounts are added, each once or as often as a number there says. Of many amounts only two are added. */
 function sumsOf(amounts, times) {
-  let all = [{ sum: 0, more: MOST }];
-  for (const amount of new Set(amounts)) all = all.flatMap(({ sum, more }) => [{ sum, more }, ...(more ? [1, ...times].map((often) => ({ sum: sum + often * amount, more: more - 1 })) : [])]);
-  return all.filter(({ more }) => more < MOST).map(({ sum }) => sum);
+  const most = amounts.length > FEW ? 2 : 3;
+  let sums = [{ sum: 0, more: most }];
+  for (const amount of amounts) sums = sums.flatMap(({ sum, more }) => [{ sum, more }, ...(more ? [1, ...times].map((often) => ({ sum: sum + often * amount, more: more - 1 })) : [])]);
+  return sums.filter(({ more }) => more < most).map(({ sum }) => sum);
 }
 
 const ofKind = (list, ...kinds) => list.filter(({ kind }) => kinds.includes(kind));
 const valuesOf = (list) => [...new Set(list.flatMap(({ values }) => values))].filter((value) => value > 0);
-const TIMES = ["number", "any", "count", "time", "size"];
 
-const HALF = /^(?:half|halb\p{L}*|halfte|moitie|mitad|meta|mezz[oa])$/u, TWICE = /^(?:twice|double|doppelt\p{L}*|doble|doppio|zweimal)$/u; // as wordsOf() writes them
+// As wordsOf() writes them.
+const HALF = /^(?:half|halb\p{L}*|halfte|moitie|mitad|meta|mez[oa])$/u, TWICE = /^(?:twice|double|dopelt\p{L}*|doble|dopio|zweimal)$/u;
+const REST = /^(?:rest\p{L}*|remain\p{L}*|balance|other|missing|short|ubrig\p{L}*|fehlen|solde|manqu\p{L}*|falta\p{L}*|saldo|manca\p{L}*)$/u;
+const TOTAL = /^(?:total\p{L}*|sum|sume|gesamt\p{L}*)$/u;
+const MONTHLY = /^(?:month\p{L}*|monat\p{L}*|mois|mensuel\p{L}*|mes|mensual\p{L}*|mese|mensil\p{L}*)$/u;
+const FOR_EACH = /^(?:person\p{L}*|people|guests?|adults?|child\p{L}*|nights?|days?|hours?|each|kopf|erwachsene\p{L}*|kinder|nacht\p{L}*|tage?|pro|adult[eoi]s?|enfants?|nuits?|jours?|nin[oa]s?|noches?|dias?|bambin[oi]|not[ei]|giorn[oi])$/u;
 const says = ({ words }, pattern) => words.some((word) => pattern.test(word));
+
+const COUNTABLE = ["hour", "day", "night", "week", "month", "m", "kg", "l", "foot", "yard", "lb"]; // "three hours at £14", but not "14 for a 9-year-old"
+/** Numbers of things, people, nights or metres. */
+const countsIn = (list) => valuesOf(list.filter(({ kind, unit }) => ["number", "any", "count"].includes(kind) || (unit && COUNTABLE.includes(unit)))).filter((one) => one > 1 && one <= MOST_TIMES);
+/** Whether two facts belong to two things of one list, such as two products. */
+export const areOfTwo = (one, other) => one.rows.some(({ list, place }) => other.rows.some((row) => row.list === list && row.place !== place));
+
+/** What some lines of a bill come to: "the rooms alone are £455". The bill is { total, lines: [{ price, … }, …] }. */
+function linesOf(total, all) {
+  const lists = Object.values(total.beside ?? {}).filter(Array.isArray), most = new Map();
+  for (const { rows, values } of all) for (const { list, place } of rows) if (lists.includes(list)) most.set(place, Math.max(most.get(place) ?? 0, ...values)); // "2 nights at £160: £320"
+  return most.size > MOST ? [] : [...most.values()].reduce((sums, line) => [...sums, ...sums.map((sum) => sum + line)], [0]);
+}
 
 /** Prices: a sum, a part of one, what is left of the visitor's budget, or a price for each. */
 function isPrice(value, figure, { facts, said, theirs, words }) {
-  const all = ofKind(facts, "money"), prices = valuesOf([...namedBy(words, all), ...ofKind(said, "money")]), own = valuesOf(ofKind(said, "money"));
-  const times = [...valuesOf(ofKind([...said, ...theirs], ...TIMES)).filter((often) => often !== 1), ...(says(figure, TWICE) ? [2] : [])], sums = sumsOf(prices, times);
+  const all = ofKind(facts, "money"), here = namedBy(words, all), own = valuesOf(ofKind(said, "money"));
+  const totals = namedBy(words, all.filter((fact) => fact.own.some((name) => TOTAL.test(name)))), prices = [...new Set([...own, ...valuesOf(totals), ...valuesOf(here)])].slice(0, MOST);
+  const times = [...new Set([...countsIn([...said, ...theirs]), ...(says(figure, TWICE) ? [2] : [])])];
+  const sums = [...new Set(sumsOf(prices, times))];
+  // "Tourist tax for the two of you: £4.80" is a price for each person and night. All pay it, so nobody has to name it.
+  const isForEach = (fact) => fact.own.some((name) => FOR_EACH.test(name)), often = [...new Set([...times, ...countsIn(ofKind(facts, "number", "time").filter(isForEach))])];
   const parts = [...valuesOf([...ofKind(said, "percent", "share"), ...namedBy(words, ofKind(facts, "percent"))]), ...(says(figure, HALF) ? [50] : [])];
-  const each = [...times, ...valuesOf(ofKind(facts, "number", "count").filter((fact) => fact.own.some((name) => isIn(words, name))))];
+  const inNames = ofKind(facts, "number", "count").filter((fact) => fact.own.some((name) => isIn(words, name))); // "£14.20 a class", when a tool has 10 classes
   const named = all.filter(({ names }) => names.some((name) => isIn(words, name))); // "£5 cheaper on a Sunday": both prices of one thing
+  const minus = (some, others) => some.flatMap((one) => others.map((other) => Math.abs(one - other)));
   return [
     ...sums,
+    ...totals.flatMap((total) => linesOf(total, all)),
+    ...sums.flatMap((sum) => times.map((one) => sum * one)), // two bikes and two helmets, all of it for two days
+    ...valuesOf(all.filter(isForEach)).flatMap((rate) => often.flatMap((one) => [rate * one, ...often.map((other) => rate * one * other)])),
     ...sums.flatMap((sum) => parts.flatMap((part) => [part, 100 - part, 100 + part].map((one) => (sum * one) / 100))),
-    ...prices.flatMap((one) => prices.map((other) => Math.abs(one - other))),
-    ...named.flatMap((one) => named.filter(({ beside }) => beside && beside === one.beside).map((other) => Math.abs(one.values[0] - other.values[0]))),
-    ...sums.flatMap((sum) => [...own, ...(figure.isToThem ? valuesOf(ofKind(theirs, "money")) : [])].map((other) => Math.abs(sum - other))),
-    ...own.flatMap((sum) => each.map((often) => sum / often)),
+    ...minus(prices, prices),
+    ...named.flatMap((one) => minus(one.values, valuesOf(named.filter(({ beside }) => beside && beside === one.beside)))),
+    ...(figure.isToThem ? minus(sums, valuesOf(ofKind(theirs, "money"))) : []),
+    ...(says(figure, REST) ? minus(own, [...valuesOf(all), ...sums]) : []),
+    ...prices.flatMap((price) => [...valuesOf(ofKind(said, "number", "count")), ...times, ...(says(figure, MONTHLY) ? [12] : [])].map((one) => price / one)),
+    ...here.flatMap((price) => valuesOf(inNames.filter((one) => !areOfTwo(price, one))).map((one) => price.values[0] / one)),
   ].some((result) => fits(value, result, figure.isAbout, NEARLY_COUNTED));
 }
 

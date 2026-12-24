@@ -4,7 +4,7 @@ import { crossedOutIn, noteIn } from "./words.js";
 
 export { noteIn };
 
-const STRUCK = /~~([^~]+)~~/;
+const STRUCK = /~~+([^~]+)~~+/;
 // Most screen readers read a word with a line through it like any other. So the words "Crossed out" stand before it,
 // where nobody sees them. Whoever copies the answer copies them as well.
 const ONLY_HEARD = "display:inline-block;width:1px;height:1px;margin-right:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap";

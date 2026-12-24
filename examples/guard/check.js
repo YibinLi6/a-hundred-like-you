@@ -6,16 +6,25 @@
 //
 // Set each part as text, never as HTML.
 
-import { COUNTS, factsIn, weekdayOf, wordsOf } from "./facts.js";
+import { factsIn, PLACES, weekdayOf, wordsOf } from "./facts.js";
 import { figuresIn, UNITS } from "./figures.js";
-import { fits, isSameWord, isWorkedOut, namedBy } from "./sums.js";
+import { areOfTwo, fits, isSameWord, isWorkedOut, namedBy } from "./sums.js";
 import { whyIn } from "./words.js";
 
-const ABOUT = /(?:^|[\s(])(?:about|around|roughly|nearly|almost|approximately|approx\.?|circa|ca\.?|some|(?:just |a (?:little|bit) )?(?:over|under|(?:more|less) than)|etwa|rund|ungefähr|fast|knapp|environ|presque|près de|unos|unas|casi|cerca de|quasi|quase|około|prawie|aproximativ|aproape|yaklaşık)\s+$|[~≈]\s?$/iu;
+const ABOUT = new RegExp(`(?:^|[\\s(])(?:${[
+  "about|around|roughly|nearly|almost|approximately|approx\\.?|circa|ca\\.?|some|over|under|(?:more|less) than|just before|just after",
+  "etwa|rund|ungefähr|fast|knappe?|gute?|gegen|über|unter|(?:mehr|weniger) als|environ|presque|près de|vers|(?:plus|moins) de|à peine|unos|unas|casi|cerca de|sobre|hacia|(?:más|menos) de|quasi|verso|intorno a|(?:più|meno) di",
+  "quase|około|prawie|aproximativ|aproape|yaklaşık",
+].join("|")})\\s+(?:las?\\s+|le\\s+)?$|[~≈]\\s?$`, "iu");
 // Their own budget may be said again as theirs. "Is it £10?" is no reason to say that it is.
-const TO_THEM = /(?<!\p{L})(?:you|your|yours|budget|with|under|below|within|up to|usted|su|tu|tú|vous|votre|vos|ihr|ihre[nmr]?|sie|du|dein\p{L}*|lei|suo|sua|seu|você|twój|pan|pani|dumneavoastră|siz\p{L}*)(?!\p{L})/iu;
+const TO_THEM = /(?<!\p{L})(?:you|your|yours|budget|with|under|below|within|up to|usted|su|sus|tu|tus|tú|te|os|vuestr\p{L}*|vous|votre|vos|ihr|ihre[nmr]?|ihnen|sie|du|dir|dich|dein\p{L}*|euch|eu(?:er|re)\p{L}*|lei|suo|sua|suoi|ti|tuo\p{L}*|vi|vostr\p{L}*|seu|você|twój|pan|pani|dumneavoastră|siz\p{L}*)(?!\p{L})/iu;
 // The tools say when it is open. On which days it is closed follows from that.
-const CLOSED = /(?<!\p{L})(?:closed|shut|not|no|except|\p{L}+n['’]t|geschlossen|zu|kein\p{L}*|nicht|außer|fermé\p{L}*|sauf|pas|cerrad\p{L}*|excepto|chius\p{L}*|tranne|fechad\p{L}*|zamknięt\p{L}*|nieczynn\p{L}*|închis\p{L}*|kapalı)(?!\p{L})/iu;
+const CLOSED = /(?<!\p{L})(?:closed|shut|not|no|except|\p{L}+n['’]t|day off|geschlossen|zu|ruhetag\p{L}*|kein\p{L}*|nicht|außer|fermé\p{L}*|repos|sauf|pas|cerra\p{L}*|descans\p{L}*|excepto|chius\p{L}*|riposo|tranne|fechad\p{L}*|zamknięt\p{L}*|nieczynn\p{L}*|închis\p{L}*|kapalı)(?!\p{L})/iu;
+
+const OWNED = ["money", "count", "size", "clock", "weekday", "date", "time", "rating"];
+const OF_THIS = /^\s+(?:for|of|für|pour|de|para|per|di)\s[^,.;:!?\n]*|^(?:\s+[\p{L}'’-]+){1,4}/u; // "£32 for the mug", "3 mugs are left"
+const AND_THIS = /^[\s,]*(?:(?:and|or|to|und|oder|bis|et|ou|à|y|o|a|e|[-–/])\s*)?(?:on|at|am|um|le|el|il|the)?\s*$/iu;
+const OTHERS = /(?<!\p{L})(?:others?|another|else|instead|but|than|rather|ander\p{L}*|sonst|statt|aber|autres?|sinon|mais|otr[oa]s?|pero|altr[oaie]|invece|ma)(?!\p{L})/iu;
 
 // Any of these gives a number that says no more. A size or a price does so too: "size 38".
 const NUMBERS = ["number", "any", "money", "percent", "count", "rating", "size", "time", "label", "length", "address"];
@@ -78,20 +87,24 @@ const sentenceAt = (text, at) => { const end = text.slice(at).search(/[.!?…](?
 export function check(text, { results = [], visitor = "", told = "", language = "en" } = {}) {
   // "In three sentences" in what the AI was told is no number that anything has.
   const facts = [...[results].flat().flatMap((one) => inPounds(factsIn(one))), ...factsIn(told).filter(({ kind }) => kind !== "any")];
-  const theirs = factsIn(visitor), counted = facts.filter(({ kind }) => kind === "count").flatMap(({ names }) => names.filter((name) => COUNTS.has(name)));
+  const theirs = factsIn(visitor), hasCounts = facts.some(({ kind }) => kind === "count");
   const figures = figuresIn(text).map((figure) => {
     const sentence = sentenceAt(text, figure.start), next = wordsOf(/^(?:\s+\p{L}+){1,2}/u.exec(text.slice(figure.end))?.[0] ?? "");
     // "7 places" is a claim once a tool counts places.
-    const isCount = figure.isTalk && figure.values[0] > 1 && counted.some((name) => next.some((word) => isSameWord(word, name)));
+    const isCount = hasCounts && figure.kind === "number" && figure.isTalk && figure.values[0] > 1 && next.some((word) => PLACES.has(word));
     return { ...figure, sentence, words: wordsOf(sentence), isAbout: ABOUT.test(text.slice(0, figure.start)), isToThem: TO_THEM.test(sentence), ...(isCount && { isTalk: false, kind: "count", isPlain: true }) };
   });
   const isTheirs = (figure) => (figure.isPlain || !["count", "rating"].includes(figure.kind)) && (!["money", "percent"].includes(figure.kind) || figure.isToThem) && isGiven(figure, theirs, figure);
   const isClosed = ({ kind, sentence }) => kind === "weekday" && facts.some((fact) => fact.kind === kind) && CLOSED.test(sentence);
-  // "The mug is £32", when that is the price of the vase. Two prices in one sentence may well belong to two things.
+  // "The mug is £32", when that is the price of the vase in the same list. Only the first price after a name belongs to it for sure.
   const isOfAnother = (figure) => {
-    if (!["money", "count", "size"].includes(figure.kind) || figures.filter(({ kind, sentence }) => kind === figure.kind && sentence === figure.sentence).length > 1) return false;
-    const of = namedBy(figure.words, facts.filter(({ kind }) => kind === figure.kind), true);
-    return of.length > 0 && !isGiven(figure, [...of, ...facts.filter(({ kind }) => kind === "length")], figure);
+    const { kind, start, end, sentence } = figure, before = text.slice(startOf(text, start), start), after = OF_THIS.exec(text.slice(end))?.[0] ?? "";
+    const last = figures.findLast((one) => one.kind === kind && one.sentence === sentence && one.end <= start);
+    if (!OWNED.includes(kind) || OTHERS.test(before) || (last && !AND_THIS.test(text.slice(last.end, start)))) return false;
+    const own = namedBy(wordsOf(`${before} ${after}`), facts.filter((fact) => fact.kind === kind), true);
+    if (!own.length || isGiven(figure, [...own, ...facts.filter((fact) => fact.kind === "length")], figure)) return false;
+    const givers = facts.filter((fact) => isGiven(figure, [fact], figure));
+    return givers.length > 0 && givers.every((giver) => own.some((one) => areOfTwo(one, giver)));
   };
   let struck = figures.filter((figure) => !figure.isTalk && (!isGiven(figure, facts, figure) || isOfAnother(figure)) && !isTheirs(figure) && !isClosed(figure));
 
@@ -100,7 +113,7 @@ export function check(text, { results = [], visitor = "", told = "", language = 
     before = struck.length;
     const said = figures.filter((figure) => !struck.includes(figure));
     // "That is £18.45 with delivery": the mug may be named in another sentence, or only by the visitor.
-    struck = struck.filter((figure) => ![figure.words, wordsOf(text), ...(figure.kind === "money" ? [wordsOf(`${text} ${visitor}`)] : [])].some((words) => isWorkedOut(figure, { facts, said, theirs, words })));
+    struck = struck.filter((figure) => ![figure.words, wordsOf(text), wordsOf(`${text} ${visitor}`)].some((words) => [figure, figure.or].some((one) => one && isWorkedOut({ ...figure, ...one }, { facts, said, theirs, words }))));
   }
 
   const parts = [];

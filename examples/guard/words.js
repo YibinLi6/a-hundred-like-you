@@ -20,4 +20,4 @@ export function whyIn(language, kind) {
 }
 
 /** The sentence below an answer. Not everybody can see a line through a word. */
-export const noteIn = (language, struck) => `${crossedOutIn(language)}: ${struck.map(({ text, why }) => `${text}, ${why}`).join("; ")}.`;
+export const noteIn = (language, struck) => `${crossedOutIn(language)}: ${[...new Set(struck.map(({ text, why }) => `${text}, ${why}`))].join("; ")}.`;
