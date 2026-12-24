@@ -190,7 +190,8 @@ function visit(visitor, screen) {
     });
     await step("three taps", async () => {
       await next.click();
-      for (const answer of ["No, not at all", "Yes", "A woman"]) await page.locator("#about .ballot").getByRole("button", { name: answer, exact: true }).click();
+      // With a key: clicks that come so soon after each other in one place count as one (shared/ui/once.js).
+      for (const answer of ["No, not at all", "Yes", "A woman"]) await page.locator("#about .ballot").getByRole("button", { name: answer, exact: true }).press("Enter");
       await says(page, "#answer h1", new RegExp(`^\\s*${facts.example.value}\\s*of 100 people like you could kneel`));
     });
     await step("an offer", async () => {
@@ -202,7 +203,7 @@ function visit(visitor, screen) {
     });
     await step("turned", () => turn(page, screen));
     await step("everyone", async () => {
-      await page.locator("#answer").getByRole("button", { name: /^Everyone/ }).click();
+      await page.locator("#answer .switch").getByRole("button", { name: /^Everyone/ }).click();
       await says(page, "#answer h1", new RegExp(`^\\s*${facts["knee-kneel-everyone"].value}\\s*of 100 people`));
     });
     await step("who was asked", async () => {

@@ -71,7 +71,7 @@ main { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: c
 @media print {
   :root { --side: 0px; }
   body { display: block; min-height: 0; padding: 0; }
-  #stage, #turned, #how-link, .ask, .examples, .words, .hint, .search, .sowing, #limits .t-lead, #hospital:has(.search:not([hidden]), [aria-busy]), #ages:has([aria-busy]), .onward, .studies.open, figure:not(:has(img, canvas)) { display: none !important; }
+  #stage, #turned, #how-link, .ask, .examples, .words, .hint, .search, .sowing, #limits .t-lead, #hospital:has(.search:not([hidden]), [aria-busy]), .onward, .studies.open, figure:not(:has(img, canvas)) { display: none !important; }
   .first, .look { display: block !important; min-height: 0 !important; }
   .stand { min-height: 0 !important; margin: 1rem 0 !important; }
   .stand > canvas { width: 100%; height: auto; }
@@ -110,8 +110,14 @@ main { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: c
 .slips p b { display: block; font: 600 var(--t-lead)/1.3 var(--display); }
 .slips blockquote b, .slips p i { display: none; }
 .slips .sent { display: block; margin-top: .25rem; font-size: var(--t-small); }
-/* Two slips from one hand. */
-.slips:has(li + li) { --tall: 11.5rem; --each: 5.75rem; }
+/* Two slips from one hand. They lie so close that a laptop of 1440 by 800 has room for them, with the hundred above. */
+@media (min-width: 78.01rem) {
+  .offer:not(.brief) { padding-block: .75rem .875rem; }
+  .slips:has(li + li) { --tall: 10rem; --each: 4.75rem; }
+  .slips:has(li + li) ul { gap: .5rem; }
+  .slips:has(li + li) li { grid-template-columns: minmax(0, 1fr) var(--each) minmax(0, 16.5rem); }
+  .slips:has(li + li) blockquote { padding: .4rem 1rem .5rem; }
+}
 /* Less room: nobody holds the slips out, and of two each says itself where it goes. */
 @media (max-width: 78rem) {
   .offer { grid-template-columns: minmax(0, 22rem) minmax(0, 1fr); gap: 0 2rem; }
