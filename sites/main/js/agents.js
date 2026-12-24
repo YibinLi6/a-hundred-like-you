@@ -113,9 +113,10 @@ export class VisitAgents extends Agents {
       },
       bridgeOf: ({ kind, url }) => (kind in SEARCH ? { address: url, action: SEARCH[kind] } : null),
       onPartnerReply: async (reply) => {
-        if (reply.site?.kind === "hospital") this.#settleHospital(reply);
-        else if (reply.site && !reply.failed) this.#offers.settle(reply.site.kind, reply.request);
-        return neighbours.tell(reply, await showReply(visit, reply));
+        const answer = await showReply(visit, reply), { site, request, failed, declined } = reply;
+        if (site?.kind === "hospital") this.#settleHospital(reply);
+        else if (site && !failed) this.#offers.settle(site.kind, request, declined ? null : (answer.shown ?? []).map(({ ref }) => ref));
+        return neighbours.tell(reply, answer);
       },
     });
     this.#visit = visit;
@@ -137,9 +138,23 @@ export class VisitAgents extends Agents {
    * is. They only go to our own two desks, which answer without an AI, too.
    */
   get offers() {
+    return this.#withSites(this.#offers.open);
+  }
+
+  /** What a part of the page with a button of its own would ask one of the two desks about these goals. Like `offers`. */
+  letterTo(desk, questionIds) {
+    return this.#withSites(this.#offers.letter(desk, questionIds));
+  }
+
+  /** The cards that a desk has sent about a goal, by their references. Undefined as long as it hasn't answered. */
+  sentAbout(desk, questionId) {
+    return this.#offers.answer(desk, questionId);
+  }
+
+  #withSites(offers) {
     const { partners, finder } = this.#visit;
     if (!partners) return [];
-    return this.#offers.open.flatMap(({ desk, ...offer }) => {
+    return offers.flatMap(({ desk, ...offer }) => {
       const site = partners.desk(desk);
       return site ? { ...offer, site: named(site, finder.language) } : [];
     });
@@ -150,8 +165,7 @@ export class VisitAgents extends Agents {
    * their ids. Returns what send() returns.
    */
   async ask(ids, options = {}) {
-    const isOffer = (id) => this.#offers.open.some((offer) => offer.id === id);
-    const theirs = ids.every(isOffer) ? [] : await this.#neighbours.agreed(ids);
+    const theirs = ids.every((id) => this.#offers.has(id)) ? [] : await this.#neighbours.agreed(ids);
     const taken = this.busy ? [] : this.#offers.take(ids);
     const ours = taken.map(({ desk, request }) => ({ tool: desk, host: this.#visit.partners.desk(desk).host, request }));
     const { unanswered, ...turn } = await this.askSites([...ours, ...theirs], options);

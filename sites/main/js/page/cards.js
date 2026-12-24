@@ -1,40 +1,31 @@
-// What the two partner desks have on a goal: research on what might help, and official advice for
-// the first weeks. The page picks by goal. When the guide has asked a desk, its choice comes first.
+// What our two other websites have sent about a goal: research on what might help, and official advice for the
+// first weeks. Nothing of it is here before the visitor has asked for it. Until then a letter waits in its place,
+// for one tap (letters.js). Only the signs that need a call are open to everybody.
 //
 // The desks write in English. What stands in t() here is shown in the visitor's language if somebody has
 // translated the card, and otherwise as it is, marked as English. A line above the cards says so.
 
-import { findCards } from "../../agents/cards.js";
 import { callsForHelp } from "../../agents/help.js";
 import { el, fill } from "../../ui/dom.js";
 import { textOf } from "../../ui/parts.js";
 import { canSay, capital, SPACE, spokenNow, t, together, whole } from "../../ui/translate.js";
+import { clothes } from "./desk.js";
+import { letters } from "./letters.js";
 import { NARROW } from "./narrow.js";
 import { aboutTrying } from "./notes.js";
 import { sowing } from "./sowing.js";
 import { DESKS, fromMe } from "./wording.js";
 
-const MOST = 3;
 const CAN_CALL = matchMedia("(hover: none) and (pointer: coarse)"); // as in answer.css
-
-/** What the visitor told us about their life that decides which advice fits. English words only. */
-const SITUATIONS = [
-  [/\b(?:alone|on my own|by myself)\b/i, "alone"],
-  [/\b(?:stairs|staircase|upstairs|steps)\b/i, "stairs at home"],
-  [/\b(?:mum|mam|mom|mother|dad|father|husband|wife|partner)\b/i, "carer"],
-  [/\b(?:my job|back to work|working)\b/i, "working"],
-  [/\b(?:drive|driving)\b/i, "driving"],
-];
-
 const ORDER = ["before", "first days", "weeks 1 to 2", "weeks 2 to 6", "weeks 6 to 12", "later"];
 
 /**
- * A lasting mark for the cards the guide asked a desk for: "2 cards from the evidence desk", as a
- * button that shows them. `which` chooses among them. Null when there are none.
+ * A lasting mark for the cards that a desk was asked for: "2 cards from the evidence desk", as a button
+ * that shows them. `which` chooses among them. Null when there are none.
  */
 export function broughtBy(page, which) {
   const marks = Object.entries(DESKS).map(([desk, name]) => {
-    const refs = page.visit.cards.filter((card) => card.desk === desk && page.brought.includes(card.ref) && which(card)).map((card) => card.ref);
+    const refs = page.visit.cards.filter((card) => card.desk === desk && which(card)).map((card) => card.ref);
     return refs.length > 0 && el("button", { class: "words", type: "button", onClick: () => page.show(refs) }, refs.length === 1 ? t`1 card from ${name}` : t`${refs.length} cards from ${name}`);
   }).filter(Boolean);
   return marks.length > 0 ? el("p", { class: "brought" }, marks) : null;
@@ -46,65 +37,72 @@ export function onlyInEnglish(page, cards) {
   return el("p", { class: "t-label in-english" }, together(t`What follows is in English.`, page.voice.agents.mode !== "none" && t`Ask the guide, and it tells you what it says.`));
 }
 
-const isFor = (question) => (card) => card.goals?.includes(question.id) || card.goals?.length === 0;
+/**
+ * The cards of a desk that belong to a goal: what it sent when it was asked about that, what it sent at another time
+ * and is about it, too, and what is about none of the visitor's goals.
+ */
+export function cardsFor({ visit, voice }, desk, { id, joint }) {
+  const sent = voice.agents.sentAbout(desk, id) ?? [];
+  return visit.cards.filter((card) => card.desk === desk && card.joints.includes(joint) && (sent.includes(card.ref) || card.goals.includes(id) || card.goals.length === 0 || !card.goal));
+}
+
 export const source = ({ url, source: name, year }) => el("a", { href: url, target: "_blank", rel: "noopener noreferrer", lang: "en" }, [name, year].filter(Boolean).join(", "));
 /** On whom it was tried. Official advice was tried on nobody. It is for somebody. */
 export const triedOn = ({ people, appliesTo }) => [people === null ? t`For:` : t`Tried on:`, SPACE, t(appliesTo)];
 export const keepInMind = ({ limits }) => el("p", {}, el("b", {}, t`Keep in mind:`, SPACE), t(limits));
 
-/** A part of the page that shows one desk's cards for the goal on stage. */
-function shelf(page, { desk, element, list, situations = () => [], empty, unreachable, draw }) {
-  const { visit } = page;
-  let goal = null;
-  let answered = false; // until the desk has answered, nobody knows that it has nothing
+/**
+ * A part of the page for one desk: what it has sent about the goal on stage, and the letter that waits for a yes as
+ * long as it hasn't answered about it.
+ *
+ * list    where that stands
+ * title   the headline of the part
+ * empty   (question) => what to say when the desk has nothing on it
+ * draw    (cards, fold) => the cards. `fold` is null where there is room for all of each
+ */
+function shelf(page, { desk, list, title, empty, draw }) {
+  const { visit, voice } = page, { agents } = voice;
+  let goal = null; // the question on stage
   let shownIn = null; // the language of the page by then. In every other one it says that the cards are in English
   const open = new Map(); // which cards the visitor has unfolded or folded up again, by reference
+  const letter = letters({ agents, ask: voice.askHere, onAsk: () => title.focus({ preventScroll: true }), onAnswer: show });
 
-  /** A card in a single column shows its head, and one tap unfolds the rest. One that somebody asked for lies open. */
-  const fold = ({ ref }, summary, ...rest) => el("details", { open: open.get(ref) ?? page.brought.includes(ref), onToggle: (event) => open.set(ref, event.target.open) }, summary, rest);
+  /** A card in a single column shows its head, and one tap unfolds the rest. */
+  const fold = ({ ref }, summary, ...rest) => el("details", { open: open.get(ref) ?? false, onToggle: (event) => open.set(ref, event.target.open) }, summary, rest);
 
-  async function load(question) {
-    goal = question.id;
-    answered = false;
-    fill(list, el("p", { class: "t-lead" }, t`One moment.`));
+  function show() {
+    if (letter.isAsking) return;
+    shownIn = spokenNow();
+    const cards = cardsFor(page, desk, goal).filter(({ when }) => when !== "urgent"), words = agents.letterTo(desk, [goal.id]);
+    fill(list, cards.length > 0 && [onlyInEnglish(page, cards), draw(cards, NARROW.matches ? fold : null)],
+      words.length > 0 ? letter.draw([words], clothes(goal.scene)) : cards.length === 0 && el("p", { class: "t-lead" }, empty(goal)));
+  }
+
+  /** The address of the desk stands on the letter. So until that is known there is none. */
+  async function load() {
+    const mine = goal, say = (...what) => { if (goal === mine) fill(list, what); };
+    say(el("p", { class: "t-lead" }, t`One moment.`));
     try {
-      const partners = await page.partners();
-      const all = await partners.cards(desk);
-      const picked = findCards(all, visit.finder, { joint: question.joint, about: question.id, situations: situations() }).filter((card) => card.when !== "urgent").slice(0, MOST);
-      const urgent = all.find((card) => card.when === "urgent" && card.joints.includes(question.joint));
-      await visit.showCards([...picked, urgent].filter(Boolean).map((card) => card.ref));
-      if (goal !== question.id) return;
-      answered = true;
-      show(question);
+      await page.partners();
+      if (goal === mine) show();
     } catch {
-      if (goal !== question.id) return;
-      const retry = () => {
-        element.querySelector("h2").focus({ preventScroll: true }); // the button is about to go
-        load(question);
-      };
-      fill(list, el("p", { class: "t-lead" }, unreachable), el("button", { class: "btn line", type: "button", onClick: retry }, t`Try again`));
+      say(el("p", { class: "t-lead" }, t`Our other websites can't be reached right now.`), el("button", { class: "btn line", type: "button", onClick: () => {
+        title.focus({ preventScroll: true }); // the button is about to go
+        load();
+      } }, t`Try again`));
     }
   }
 
-  function show(question) {
-    // A card the guide asked for stays in sight, also when it belongs to none of the goals.
-    shownIn = spokenNow();
-    const fitting = visit.cards.filter((card) => card.desk === desk && card.joints.includes(question.joint)).filter((card) => isFor(question)(card) || !card.goal);
-    fill(list, fitting.length ? [onlyInEnglish(page, fitting), draw(fitting, NARROW.matches ? fold : null)] : el("p", { class: "t-lead" }, empty(question)));
-  }
-
-  const again = () => { if (answered && element.isConnected) show(visit.questions.get(goal)); };
+  const again = () => { if (goal && visit.partners && list.isConnected) show(); };
   visit.on("change", ({ what }) => { if (what === "cards") again(); });
+  for (const event of ["partner-reply", "offers"]) agents.on(event, again);
   NARROW.addEventListener("change", again);
-  // By then the page knows which cards the guide has asked for (voice.js).
-  page.voice.agents.on("partner-reply", ({ shown = [] }) => {
-    for (const { ref } of shown) open.delete(ref);
-    again();
-  });
-  return { element, draw({ question }) {
-    if (goal !== question.id) load(question);
-    else if (shownIn !== spokenNow()) again();
-  } };
+  return ({ question }) => {
+    const isNew = goal !== question;
+    goal = question;
+    if (!visit.partners) load();
+    else if (isNew || shownIn !== spokenNow()) show();
+  };
 }
 
 /** One piece of research: what was found, on whom, and what it does not show. `fold` puts all but its head behind a tap. */
@@ -121,7 +119,6 @@ export function evidenceCard(card, { fold = null, whose = null } = {}) {
 
 /** One piece of advice for the time around the operation. */
 export function recoveryCard(card, { fold = null } = {}) {
-  if (card.when === "urgent") return signs(card);
   const when = el("p", { class: "when" }, capital(t(card.when)));
   const title = el("h3", { class: "t-label" }, t(card.title));
   const says = [el("p", {}, t(card.says)), keepInMind(card)];
@@ -149,17 +146,15 @@ export function signs(card, { large = false } = {}) {
 
 export function help(page) {
   const list = el("div", { class: "cards" });
+  const title = el("h2", { class: "t-title", tabindex: "-1" }, t`What might help?`);
   const trying = el("p", { class: "t-label" }); // it may help to know that some never try
-  const element = el("section", { class: "part", id: "help" },
-    el("h2", { class: "t-title", tabindex: "-1" }, t`What might help?`),
-    trying,
-    el("p", { class: "t-lead" }, t`From the evidence desk, which reads the research and says whom it was tried on.`),
+  const element = el("section", { class: "part", id: "help" }, title, trying,
+    el("p", { class: "t-lead" }, t`The evidence desk reads the research and says whom it was tried on. It is a website of its own, and ours too.`),
     list);
-  const cards = shelf(page, {
-    desk: "evidence", element, list,
+  const drawCards = shelf(page, {
+    desk: "evidence", list, title,
     empty: ({ kind }) => (kind === "worry" ? t`We have not looked for research on this. You can ask about it at your appointment.`
       : t`The evidence desk has found no good research on this yet. That is worth asking about too.`),
-    unreachable: t`The evidence desk can't be reached right now.`,
     draw: (all, fold) => all.map((card) => evidenceCard(card, { fold, whose: page.whose })),
   });
   return {
@@ -167,44 +162,53 @@ export function help(page) {
     draw(answer) {
       const { question } = answer;
       fill(trying, aboutTrying(question) && t(question.note));
-      cards.draw(answer);
+      drawCards(answer);
     },
   };
 }
 
 export function weeks(page) {
   const list = el("div", { class: "cards" });
-  const element = el("section", { class: "part", id: "weeks" },
-    el("h2", { class: "t-title", tabindex: "-1" }, t`The first weeks at home`),
-    el("p", { class: "t-lead" }, t`From the recovery desk: what official advice in England says. Your hospital's own instructions come first.`),
-    list);
-
-  // Such a list frightens people who only think about an operation, so it waits behind its own line. Once
-  // anybody here has spoken of calling for help, it stands open.
-  const calls = el("details", { class: "calls" });
-  const { visit, voice: { agents } } = page;
+  const title = el("h2", { class: "t-title", tabindex: "-1" }, t`The first weeks at home`);
+  // The signs that need a call are open to everybody, and nobody has to ask for them. But such a list frightens
+  // people who only think about an operation, so it waits behind its own line. Once anybody here has spoken of
+  // calling for help, it stands open.
+  const calls = el("details", { class: "calls", hidden: true });
+  const element = el("section", { class: "part", id: "weeks" }, title,
+    el("p", { class: "t-lead" }, t`The recovery desk knows what official advice in England says. It is a website of its own, and ours too. Your hospital's own instructions come first.`),
+    list, calls);
+  const { voice: { agents } } = page;
   const listen = ({ who, parts }) => { if (who !== "visitor" && callsForHelp(textOf(parts))) calls.open = true; };
   agents.transcript.forEach(listen);
   agents.on("said", listen);
 
+  let signsFor = null; // the joint whose signs stand there. Without the desk there are none, and the next answer tries again
+  async function drawSigns({ joint }) {
+    if (signsFor === joint) return;
+    signsFor = joint;
+    const all = await page.partners().then((partners) => partners.cards("recovery")).catch(() => []);
+    if (signsFor !== joint) return;
+    const urgent = all.find((card) => card.when === "urgent" && card.joints.includes(joint));
+    calls.hidden = !urgent;
+    if (urgent) fill(calls, el("summary", {}, t`After the operation: when to call 999 or 111`), signs(urgent));
+    else signsFor = null;
+  }
+
   const garden = sowing(page);
-  const cards = shelf(page, {
-    desk: "recovery", element, list,
-    situations: () => SITUATIONS.filter(([words]) => words.test(visit.text)).map(([, situation]) => situation),
+  const drawCards = shelf(page, {
+    desk: "recovery", list, title,
     empty: () => t`The recovery desk has nothing on this yet.`,
-    unreachable: t`The recovery desk can't be reached right now.`,
     draw(all, fold) {
-      const steps = all.filter((card) => card.when !== "urgent").sort((one, other) => ORDER.indexOf(one.when) - ORDER.indexOf(other.when));
-      const urgent = all.find((card) => card.when === "urgent");
-      if (urgent) fill(calls, el("summary", {}, t`After the operation: when to call 999 or 111`), recoveryCard(urgent));
-      return [el("div", { class: "weeks" }, steps.map((card) => recoveryCard(card, { fold })), garden.beside(steps)), urgent && calls];
+      const steps = all.toSorted((one, other) => ORDER.indexOf(one.when) - ORDER.indexOf(other.when));
+      return el("div", { class: "weeks" }, steps.map((card) => recoveryCard(card, { fold })), garden.beside(steps));
     },
   });
   return {
     element,
     draw(answer) {
       garden.draw(answer);
-      cards.draw(answer);
+      drawCards(answer);
+      drawSigns(answer.question);
     },
   };
 }

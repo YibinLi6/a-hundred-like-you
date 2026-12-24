@@ -4,15 +4,16 @@
 
 import { el, fill, onResize } from "../../ui/dom.js";
 import { CLERKS, giver, taker } from "../../ui/handover.js";
-import { COMMA, ENGLISH, SPACE, spokenNow, t } from "../../ui/translate.js";
+import { COMMA, SPACE, spokenNow, t } from "../../ui/translate.js";
 import { offerOf } from "./asking.js";
+import { wordsOf } from "./letters.js";
 
 /** So long the first number stands on the stage before the guide offers anything, in milliseconds. */
 const FIRST = 3000;
 /** A tap so soon after an offer has come up was meant for what stood there before, in milliseconds. */
 const FRESH = 700;
-/** Where an offer may stand: beside a number, and beside the sheet that the answers go to. */
-const isPlaceFor = ({ scene, view }) => (scene === "answer" && (!view || view === "pain")) || (scene === "sheet" && !view);
+/** Where an offer may stand: beside a number. The sheet for the appointment has letters of its own (sheet.js). */
+const isPlaceFor = ({ scene, view }) => scene === "answer" && (!view || view === "pain");
 /** An offer that comes by itself leaves the page this share of the window, */
 const PAGE = 2 / 3;
 /** and the people this share of the place they had above the message box, */
@@ -69,15 +70,13 @@ export function offers({ agents, stage, ask, write, read, keepRoom }) {
     if (hidden || isGoing || (language === drawnIn && String(ids) === String(drawn))) return;
     [drawn, drawnIn] = [ids, language];
     isWhole = false;
-    const { say, to } = offerOf(all);
+    const { say, question, to } = offerOf(all);
     fill(title, say.map((sentence, i) => [i > 0 && SPACE, el("span", {}, sentence)]));
-    fill(short, say.at(-1));
+    fill(short, question);
     fill(yes, all.length > 1 ? t`Ask both` : t`Ask`);
-    fill(slips, all.map(({ request, says, site }) => {
+    fill(slips, all.map(({ site, ...offer }) => {
       const [name, whose] = to(site);
-      // The desks read English. Whoever reads another language has to know what the words mean before they go.
-      const words = language === ENGLISH ? el("q", {}, request) : [el("q", {}, says), SPACE, el("span", { class: "sent" }, t`It goes out in English:`, SPACE, el("q", { lang: ENGLISH.code }, request))];
-      return el("li", {}, el("blockquote", { dir: "auto" }, el("b", {}, t`${name}:`, SPACE), words), taker({ who: CLERKS[site.kind], ...(site.kind === "partner" && { desk: null }) }), el("p", {}, el("b", {}, name), el("i", {}, COMMA), whose));
+      return el("li", {}, el("blockquote", { dir: "auto" }, el("b", {}, t`${name}:`, SPACE), wordsOf(offer)), taker({ who: CLERKS[site.kind], ...(site.kind === "partner" && { desk: null }) }), el("p", {}, el("b", {}, name), el("i", {}, COMMA), whose));
     }));
     if (since < Infinity || element.offsetHeight) comesUp();
   }
@@ -151,7 +150,6 @@ export function offers({ agents, stage, ask, write, read, keepRoom }) {
       timer = clearTimeout(timer);
       isPlace = isPlaceFor(place);
       isLater = isWhole = false;
-      if (isPlace && place.scene === "sheet") stands(); // whoever is here has seen the numbers
       draw();
     },
   };

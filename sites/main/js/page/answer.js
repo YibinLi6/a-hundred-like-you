@@ -8,7 +8,7 @@ import { calm, el, fill } from "../../ui/dom.js";
 import { t, together } from "../../ui/translate.js";
 import { adding } from "./adding.js";
 import { aloud } from "./aloud.js";
-import { help, weeks } from "./cards.js";
+import { cardsFor, help, weeks } from "./cards.js";
 import { headline } from "./headline.js";
 import { heights } from "./heights.js";
 import { hospital } from "./hospital.js";
@@ -69,6 +69,7 @@ export function answer(page) {
     // The guide can change whom the page shows, as the visitor can.
     if (what === "answer" && !section.classList.contains("asking") && visit.shown(page.places.now.question)) draw();
   });
+  page.voice.agents.on("partner-reply", () => { if (!section.hidden) drawBrought(); });
 
   let run = 0; // which visit to this scene is on stage, so that a late answer does not draw over a newer one
 
@@ -225,9 +226,9 @@ export function answer(page) {
     fill(regions, answer.regions.leftOut.length > 0 && together(said.regions, askAgain("words")));
   }
 
-  /** What the desks have sent so far, also when the guide has just asked them. */
+  /** How many cards the evidence desk has sent on this. Before the visitor has asked for any, only the question stands there. */
   function drawBrought() {
-    const cards = visit.cards.filter((card) => card.desk === "evidence" && (card.goals.includes(page.places.now.question) || !card.goal)).length;
+    const cards = cardsFor(page, "evidence", visit.questions.get(page.places.now.question)).length;
     fill(toHelp, together(t`What might help?`, cards > 0 && (cards === 1 ? t`1 card` : t`${cards} cards`)));
   }
 

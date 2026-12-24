@@ -33,14 +33,16 @@ function reminder(quote) {
 }
 
 /**
- * What the guide says when it offers to send these requests: { say, to(site) }. `say` holds its sentences,
- * and to(site) the name of a site and whose website it is.
+ * What the guide says when it offers to send these requests: { say, question, to(site) }. `say` holds its
+ * sentences, `question` is the one of them that wants a yes or a no, and to(site) has the name of a site and
+ * whose website it is.
  */
 export function offerOf(offers) {
   const quotes = [...new Set(offers.map(({ quote }) => quote).filter(Boolean))].map((quote) => t`“${reminder(quote)}”`);
-  const sites = sitesOf(offers), [first] = sites;
-  const whom = sites.length === 1 ? inSentence(first) : sites.some(({ kind }) => kind === "partner") ? t`two other websites` : t`two of our own websites`;
-  return { say: [quotes.length && t`You wrote ${list(quotes)}.`, t`Shall I ask ${whom}?`].filter(Boolean), to: (site) => [nameOf(site), WHOSE[site.kind]] };
+  const sites = sitesOf(offers), isOne = sites.length === 1, areOurs = sites.every(({ kind }) => kind !== "partner");
+  const question = t`Shall I ask ${isOne ? inSentence(sites[0]) : t`two other websites`}?`;
+  const whose = areOurs && (isOne ? t`It is a website of its own, and ours too.` : t`They are ours too.`);
+  return { say: [quotes.length && t`You wrote ${list(quotes)}.`, question, whose].filter(Boolean), question, to: (site) => [nameOf(site), WHOSE[site.kind]] };
 }
 
 /** What stands there while they are asked. */

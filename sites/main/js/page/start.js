@@ -49,8 +49,6 @@ export async function start({ stage, arrive, base, example = null, hospital = nu
     hearing: "",
     /** The questions about the visitor, round by round. A new goal can bring another round. */
     rounds: saved?.rounds ?? [],
-    /** Cards the guide has asked a desk for. */
-    brought: saved?.brought ?? [],
     /** How many messages there were when a hospital was last chosen, or found to be the wrong one. */
     hospitalAt: saved?.hospitalAt ?? 0,
     /** Whether the visitor has said that it is about themselves, whatever their words sound like. */
@@ -200,7 +198,7 @@ export async function start({ stage, arrive, base, example = null, hospital = nu
   function keep() {
     if (example) return;
     const { agents } = page.voice;
-    memory.keep({ visit: visit.snapshot(), agents: agents.snapshot(), rounds: page.rounds, brought: page.brought, hospitalAt: page.hospitalAt, forMe: page.forMe });
+    memory.keep({ visit: visit.snapshot(), agents: agents.snapshot(), rounds: page.rounds, hospitalAt: page.hospitalAt, forMe: page.forMe });
   }
 
   try {
