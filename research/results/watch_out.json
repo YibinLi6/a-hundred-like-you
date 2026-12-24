@@ -29,7 +29,7 @@
     },
     {
       "what": "People who can already do it may lose it.",
-      "found": "Before their knee operation, 2,325 people could kneel down and get up again with little or no difficulty. Six months later, 35 of 100 of them could not, or not as easily. A share on its own hides that.",
+      "found": "Before their knee operation, 2,325 people could kneel down and get up again with little or no difficulty. Six months later, 35 of 100 of them no longer could. A share on its own hides that.",
       "what_to_do": "When someone can already do it, the page says how many people like them still could, and how many could not.",
       "still_could_of_100_who_could_before": {
         "knee-kneel": {"people": 2325, "of_100_people": 4, "still_could": 65},

@@ -352,8 +352,8 @@ const sentences = {
   "The true figure is probably a few points higher. Some people seem to have described the pain they had before the operation.": "真实的数字很可能还要多几人。有些人说的似乎是手术前的疼痛。",
 
   // The same at four ages.
-  "What was it at my age?": "在我这个年龄，情况怎么样？", // not read yet
-  "Under 60": "60岁以下", // not read yet
+  "What was it at my age?": "和我同龄的人怎么样？", // not read yet
+  "Under 60": "不到60岁", // not read yet
   "60 to 69": "60至69岁", // not read yet
   "70 to 79": "70至79岁", // not read yet
   "80 or over": "80岁及以上", // not read yet
@@ -692,10 +692,10 @@ const sentences = {
   "It is what happened to other people, not a forecast for you.": "这是其他人的情况，不是对您的预测。",
   "About one in four who had the operation are counted. The others did not answer both times, or could not be matched to their hospital record. Nobody knows how they did.": "做过手术的人中，大约每四个有一个被统计在内。其他人没有两次都回答，或者他们的回答对不上医院的记录。没有人知道他们恢复得怎么样。", // not read yet
   "People who needed help with the form did worse than others who started out alike. If the missing people had done that much worse, it would be {1} of 100 for everyone, and not {2}.": "填表时需要别人帮忙的人，恢复得比手术前情况相似的人差一些。如果没有统计到的人也差这么多，那么所有人里，每100人中有{1}人，而不是{2}人。", // not read yet
-  "It is about six months after the operation. Many people go on improving after that.": "这是手术约六个月后的情况。很多人在那之后还会继续好转。",
+  "It is about six months after the operation. The records say nothing about later.": "这是手术约六个月后的情况。之后怎样，记录里没有。", // not read yet
   "More about the limits": "这些数字还有哪些局限",
   "People who could do one of these things could often do the others, too. So the figures don't multiply.": "能做到其中一件事的人，往往也能做到别的几件。所以这些数字不能相乘。",
-  "Younger people, people from poorer areas and people who are not white answered less often.": "较年轻的人、来自较贫困地区的人和非白人回答得较少。",
+  "In a study of 2009/10, younger people, people from poorer areas and people who are not white answered less often.": "一项2009/10年度的研究发现，较年轻的人、来自较贫困地区的人和非白人回答得较少。", // not read yet
   "Nobody here was left without surgery, so this can't say what waiting would do.": "这里的人都做了手术，所以看不出如果再等一等会怎么样。",
   "We count operations, so someone with two new knees can be in here twice.": "我们统计的是手术，所以两个膝关节都换过的人，在这里可能出现两次。",
   "We count operations, so someone with two new hips can be in here twice.": "我们统计的是手术，所以两个髋关节都换过的人，在这里可能出现两次。",
@@ -745,6 +745,7 @@ const sentences = {
   "About six months after {1}, {2} of 100 people operated on at {3} {4}.": "{1}约六个月后，在{3}做手术的每100人中，有{2}人{4}。",
   "Before the operation it was {1} of 100.": "手术前，每100人中有{1}人。",
   "About {1} people answered there.": "那里约有{1}人回答了。",
+  "About {1} people answered there, not only people like you.": "那里大约有{1}人回答，不只是像您这样的人。", // not read yet
   "of 100 there": "那里每100人中的人数",
   "Under 1": "不到1",
   "Over 99": "超过99",
@@ -755,8 +756,9 @@ const sentences = {
   "usual across England": "整个英格兰通常有这么多",
   "{1} would be usual": "通常是{1}",
   "{1} is usual across England": "整个英格兰通常是{1}",
-  "{1} is within what chance does: {2}, and chance alone puts a hospital with this many answers anywhere from {3} to {4}.": "{1}没有超出偶然因素的范围：{2}，而一家有这么多人回答的医院，仅仅因为偶然，就可能在{3}到{4}之间。",
-  "{1} is outside what chance usually does: {2}, and chance alone puts most hospitals with this many answers between {3} and {4}. But with {5} hospitals and more than twenty goals each, it puts some outside.": "{1}超出了偶然因素通常的范围：{2}，而有这么多人回答的医院，仅仅因为偶然，大多数会在{3}到{4}之间。不过，这里有{5}家医院，每家有二十多个目标，所以总有一些会因为偶然而落在外面。",
+  "{1} is within what chance does: {2}, and chance alone puts most hospitals with this many answers between {3} and {4}.": "{1}没有超出偶然因素的范围：{2}，而有这么多人回答的医院，仅仅因为偶然，大多数会在{3}到{4}之间。",
+  "{1} is outside what chance usually does: {2}, and chance alone puts most hospitals with this many answers between {3} and {4}. More of the {5} hospitals lie outside than chance explains.": "{1}超出了偶然因素通常的范围：{2}，而有这么多人回答的医院，仅仅因为偶然，大多数会在{3}到{4}之间。在这{5}家医院里，落在外面的比偶然因素能解释的更多。", // not read yet
+  "These figures can't say why.": "为什么会这样，这些数字说不出来。", // not read yet
   "Chance alone hardly explains the difference: {1}, and chance puts most hospitals with this many answers between {2} and {3}.": "仅靠偶然很难解释这个差别：{1}，而有这么多人回答的医院，因为偶然，大多数会在{2}到{3}之间。",
   "These figures can't say what does.": "真正的原因是什么，这些数字说不出来。",
   "Many of this hospital's forms seem to have been collected in another way than at most hospitals. Where that is so, people report this less often. So the difference may come from the form.": "这家医院的许多问卷，收集方式似乎和大多数医院不同。在这样的医院里，说自己有这种情况的人比较少。所以差别可能来自问卷。",
@@ -1266,6 +1268,7 @@ const sentences = {
   "Our free AI gave no answer that time. Please try again, or go on by tapping.": "我们的免费AI这次没有给出回答。请再试一次，或用点选的方式继续。",
   "Our free AI is not working just now. You can go on by tapping, or add your own key.": "我们的免费AI现在不能用。您可以用点选的方式继续，或填写自己的密钥。",
   "The site did not answer.": "那个网站没有回答。",
+  "The site wanted more of the AI than a question is worth.": "那个网站想用的AI超出了一个问题应有的分量。", // not read yet
   "It took too long, so nobody waited for it.": "用的时间太长，所以没有再等。",
   "The page was loaded again before an answer came.": "还没有收到回答，页面就重新加载了。", // not read yet
 

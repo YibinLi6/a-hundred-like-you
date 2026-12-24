@@ -90,7 +90,7 @@ test("a line that is only for some waits until nothing else needs its place", ()
 });
 
 test("no AI is told that the desks can do this", () => {
-  const files = readdirSync(rootPath, { recursive: true, encoding: "utf8" }).filter((file) => /^(?:sites|shared)\/.*(?:\.hocon|build\.mjs)$/.test(file));
+  const files = readdirSync(rootPath, { recursive: true, encoding: "utf8" }).map((file) => file.replaceAll("\\", "/")).filter((file) => /^(?:sites|shared)\/.*(?:\.hocon|build\.mjs)$/.test(file));
   assert.ok(files.length >= 5);
   for (const file of files) assert.ok(!read(file).includes("plan_months"), file);
 });
