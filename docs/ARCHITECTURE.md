@@ -181,11 +181,12 @@ own. Added up over the region, the streams cancel and the exact region total rem
 <main origin>/epoch.json                  the nine regions, their origins and the SHA-256 of every bundle
 <main origin>/desks.json                  the 256 hospitals: code, name, town, region, place on the map
 <main origin>/signs.json                  the signs that need a call to 999 or 111, from the recovery desk's cards. They are open to everybody
+<main origin>/signs.es.json, signs.zh.json   what these signs say in Spanish and Chinese, and the questions for the surgeon from all cards. The build makes them from the desks' own files
 <main origin>/ages.json                   how it went at each of four ages. Counted from the public files, not by the desks
 ```
 
 Hashes form a chain. `epoch.json` pins the catalogue, `desks.json`, `ages.json`, every bundle, every
-`region.json`, the two card files and the two `plan.json` with the lines for the fridge. `region.json` pins its
+`region.json`, the two card files, what their cards say in Spanish and Chinese (`cards.es.json` and `cards.zh.json` at each of the two desks), and the two `plan.json` with the lines for the fridge. `region.json` pins its
 bundles, each `desk.json`, and each `usual.json` as `extra` in the desk's entry. `desk.json` pins the
 desk's tables and `own.json`, and is signed with the desk's key. No desk knows what is usual elsewhere,
 so none signs `usual.json`. The page checks whatever it fetches against that chain. A region that is
@@ -453,6 +454,13 @@ have `when` (`before`, `first days`, `weeks 1 to 2`, `weeks 2 to 6`, `weeks 6 to
 `signs: [{ "call": "Call 999 or go to A&E", "if": ["..."], "why": "..." }]`.
 
 `SOURCES.md` next to the cards says for every statement where it stands in its source.
+
+`cards.<code>.json` beside it (`es`, `zh`) is one flat object: each English text of `cards.json`, letter for
+letter, and the same text in that language. `epoch.json` pins it as `cards.<code>`, with `whole`, which is false
+while a text has no line; then the offer says before the yes that the answer may be in English. The page fetches it
+from the desk itself, and only after the yes. A card waits 1.5 seconds for it at most. Then it stands there in English
+and says so, and is drawn again when the file comes. Signs that need a call wait for nothing: the main site has them
+in `signs.<code>.json`. `tests/cards/translations.test.mjs` holds every line against its English text.
 
 ## Building a site
 
