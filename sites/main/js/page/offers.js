@@ -83,7 +83,7 @@ export function offers({ agents, stage, ask, write, read, keepRoom }) {
     if (hidden || isGoing || (language === drawnIn && String(ids) === String(drawn))) return;
     [drawn, drawnIn] = [ids, language];
     isWhole = false;
-    const { say, more, about, brief, to } = offerOf(all, { isShort: PHONE.matches });
+    const { say, more, about, brief, to } = offerOf(all);
     const after = (sentence, i) => [i > 0 && SPACE, sentence];
     fill(title, [...say.map((sentence) => el("span", { class: "whole-words" }, sentence)), more.length > 0 && el("span", { class: "whole-words more" }, more.map(after))].filter(Boolean).map(after));
     fill(short, el("span", { class: "about" }, about), SPACE, brief);

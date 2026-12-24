@@ -158,7 +158,7 @@ export function ears(world) {
     await page.waitForTimeout(2000);
     await hears(page, ADDING);
     slow.open();
-    await hears(page, "says: About six months after a new knee, # of 100 people like you had no knee pain in bed at night, …", `says: You wrote “I live alone”. Shall I ask two other websites? They are ours too. … ${YES}`); // on a phone there is no room for more
+    await hears(page, "says: About six months after a new knee, # of 100 people like you had no knee pain in bed at night, …", `says: You wrote “I live alone”. Shall I ask two other websites? Both are ours, each with its own subject. … ${YES}`);
 
     await tabTo(page, "Skip to the guide", { back: true });
     await page.keyboard.press("Enter");
@@ -253,7 +253,7 @@ export function ears(world) {
       await press("A woman", [
         ADDING,
         `says: About six months after a new knee, ${facts.example.value} of 100 people like you could kneel down and get up again with little or no difficulty. # more could, but with more difficulty. # could not.`,
-        `says: You wrote “I live alone”. Shall I ask two other websites? They are ours too, each with its own subject. The recovery desk: … The evidence desk: … ${YES}`,
+        `says: You wrote “I live alone”. Shall I ask two other websites? Both are ours, each with its own subject. The recovery desk: … The evidence desk: … ${YES}`,
       ]);
       // The offer still stands there when they come back, and is not said again. Neither is the number: the title has it.
       await press(/^And the pain\? Of everyone, \d+ of 100 /, ["heading: # of 100 people had less pain than before the operation, about six months after a new knee. For # it was the same, and # had more pain. …"]);
