@@ -22,7 +22,7 @@ export function withoutAi(world) {
   const askBoth = async (page) => {
     await openSlips(page);
     const words = await page.locator(".slips q").allInnerTexts();
-    await page.getByRole("button", { name: "Ask both" }).click();
+    await page.getByRole("button", { name: /^(Ask both|Preguntar a las dos)$/ }).click();
     return words;
   };
   /** What the list of who was asked says about other websites. */
@@ -90,23 +90,31 @@ export function withoutAi(world) {
     assert.equal(await textOf(page, "#ai"), "Set up the AI guide");
   });
 
-  test("somebody who writes in Spanish hears which words are English, and why they are", async (t) => {
-    const said = "Quiero dormir mejor con una cadera nueva. Vivo sola.";
-    const page = await open(t, "hip-night", { told: [["alone", "Vivo sola"]], words: [said], transcript: [{ who: "visitor", text: said, at: "2026-12-23T12:00:00.000Z" }] });
-    await askBoth(page);
-    const why = "Esto está en inglés. Sin una IA no puedo traducirlo.";
-    assert.ok((await caption(page)).includes(why));
-    const line = page.locator("body > .voice p", { hasText: why });
-    await line.waitFor({ state: "attached" });
-    const { english, others } = await line.evaluate((one) => {
-      const marked = [...one.querySelectorAll("[lang=en]")], rest = one.cloneNode(true);
-      for (const part of rest.querySelectorAll("[lang=en]")) part.remove();
-      return { english: marked.map(({ textContent }) => textContent).join(" "), others: rest.textContent };
+  for (const [speaks, how] of [["es", "in Spanish"], [null, "that stayed in English"]]) {
+    test(`somebody who writes in Spanish learns which words are English and why, on a page ${how}`, async (t) => {
+      const said = "Quiero dormir mejor con una cadera nueva. Vivo sola.", why = "Esto está en inglés. Sin una IA no puedo traducirlo.";
+      const page = await open(t, "hip-night", {
+        told: [["alone", "Vivo sola"]], words: [said], transcript: [{ who: "visitor", text: said, at: "2026-12-23T12:00:00.000Z" }],
+        before: (page) => speaks && page.addInitScript((code) => { if (top === window && location.host) sessionStorage.setItem("hundred-language", code); }, speaks),
+      });
+      await askBoth(page);
+      assert.match(await caption(page), speaks ? /^Nuestra página sobre la recuperación dice: / : /^The recovery desk says: /);
+      assert.ok((await caption(page)).includes(`. ${why}`), await caption(page));
+      if (speaks) assert.equal(await page.locator("#guide .sub [lang=en]").count(), 2, "both titles are marked");
+      const line = page.locator("body > .voice p", { hasText: why });
+      await line.waitFor({ state: "attached" });
+      const { english, others } = await line.evaluate((one) => {
+        const marked = [...one.querySelectorAll("[lang=en]")], rest = one.cloneNode(true);
+        for (const part of rest.querySelectorAll("[lang=en]")) part.remove();
+        return { english: marked.map(({ textContent }) => textContent).join(" "), others: rest.textContent };
+      });
+      assert.match(english, /^One NHS trust we read asks for someone overnight/);
+      assert.match(others, /^Nuestra página sobre la recuperación dice:/);
+      if (speaks) assert.doesNotMatch(others, /\b(the|and|with|after)\b/i);
+      const list = await listOf(page);
+      if (speaks) assert.match(list, /localhost:\d+, \d+ caracteres .* No ha intervenido ninguna IA\. /);
     });
-    assert.match(english, /^One NHS trust we read asks for someone overnight/);
-    assert.match(others, /^El mostrador de recuperación dice:/);
-    assert.doesNotMatch(others, /\b(the|and|with|after)\b/i);
-  });
+  }
 
   test("when the AI and the bridges are down, the guide says so, and can try again", async (t) => {
     const asked = "What helps people walk further after a new knee?";
