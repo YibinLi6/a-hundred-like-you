@@ -1131,6 +1131,7 @@ const sentences = {
   "The goal finder is looking for what you want to do again": "找目标的助手正在看您想重新做什么",
   "The sheet writer is writing your questions": "写问题单的助手正在写您的问题",
   "Asking the desks how it went for others": "正在问各个网页，别人后来怎么样",
+  "Counting it again for other people": "正在为其他人重新数一遍", // not read yet
   "The evidence desk is looking through its research": "我们的医学研究网页正在查它的研究资料",
   "The recovery desk is looking through its advice": "我们的康复网页正在查它的建议",
   "Your hospital's desk is looking up its figure": "我们为您医院做的网页正在查它的数字",
@@ -1161,6 +1162,7 @@ const sentences = {
   "a claim about risk without a source": "没有来源的关于风险的说法",
   "advice on a medicine, a wound or the first days without a source": "没有来源的关于药物、伤口或头几天的建议", // not read yet
   "something about your data that no AI can know": "关于您的数据、AI不可能知道的说法", // not read yet
+  "something about this page that isn't true": "关于本页的不实说法", // not read yet
   "a sign called harmless without a source": "没有来源就把某个信号说成没事",
   "a chance without a source": "没有来源的可能性",
   "praise or blame without a source": "没有来源的称赞或指责",

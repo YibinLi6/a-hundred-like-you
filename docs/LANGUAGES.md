@@ -51,7 +51,9 @@ Change what stands behind the colon. `{1}` stands for a number or a name, and ha
 all of it, change `madeBy` at the top of the file as well. The page shows that line to every visitor.
 
 What people could do after the operation is said by the guide, too. So it stands in the guide's file,
-[`sites/main/js/languages/es.js`](../sites/main/js/languages/es.js), and nowhere else. Which AI answers, who
+[`sites/main/js/languages/es.js`](../sites/main/js/languages/es.js), and nowhere else. What it says when it counts
+a figure again for other people is in [`compare/languages/es.js`](../sites/main/js/compare/languages/es.js), and how
+somebody asks for that in Spanish in [`compare/asks/es.js`](../sites/main/js/compare/asks/es.js). Which AI answers, who
 pays for it and what the visit has cost is said by the guide, the settings and the list of who was asked. Those
 sentences are in [`shared/agents/which-ai.js`](../shared/agents/which-ai.js), in all ten languages.
 

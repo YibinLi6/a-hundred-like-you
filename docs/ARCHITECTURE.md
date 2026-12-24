@@ -317,6 +317,11 @@ words. Whether the card also says the rest, such as that something is dangerous,
 about the operation and promises are not struck: the page says a sentence of its own instead
 (`shared/guard/advice.js`).
 
+What isn't true about the page itself is struck in any case, because we know it ourselves: that a hospital or the
+NHS runs it, that a doctor or an expert has checked it, that its figures are those of the visitor's own hospital,
+or that we keep or send on what somebody types (`shared/guard/about-us.js`). The guard knows many ways to say
+that, but far from all.
+
 Cards and figures are fetched from the desk's own site by reference and checked, so what a visitor reads there
 is the desk's text, not a retelling. All model text is set as text, never as HTML.
 
@@ -326,7 +331,7 @@ above, the guard strikes that. If it repeats it in other words, the guard lets i
 
 How much it catches: another AI helper, which had not seen the code, wrote 250 made-up sentences and 125
 honest ones in ten languages. With 133 and 73 of them we improved the guard. Nobody who works on it has read
-the others. Of the 117 made-up ones there the page strikes or replaces 89, among them all 20 with a made-up
+the others. Of the 117 made-up ones there the page strikes or replaces 90, among them all 20 with a made-up
 figure. It struck none of the 52 honest ones. It is weakest with advice (6 of 13) and with stories about one
 person (9 of 15). `tests/guard/unseen.test.mjs` counts again with every change.
 
