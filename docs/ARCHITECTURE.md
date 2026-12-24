@@ -451,6 +451,7 @@ asked) are drawn from this class alone, so every desk uses the same ones.
 const agents = new Agents({ base, actions, guardData });
 await agents.start();              // manifest, network, page actions, hooks
 agents.mode                        // "free" (our allowance) | "own" (the visitor's key) | "none"
+await agents.aboutTheAi("es")      // who pays for the AI, which one it is, what this visit has taken: counted from the log
 await agents.send(text, { onCaption(parts) {}, signal });   // one turn; parts come from the guard
 agents.stop()
 agents.keys                        // providers(), save({provider, key, model}), forget(), connectOtari(), connectOpenRouter()
