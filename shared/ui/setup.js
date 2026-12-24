@@ -224,7 +224,7 @@ export function mountSetup(button, { agents, words = {}, tell = () => {}, rest =
         state();
         sheet.title.focus(); // this button is gone
       } }, say.stop));
-    free.hidden = !rest && !agents.manifest?.llm_router?.publisher_funded;
+    free.hidden = !coming && !agents.manifest?.llm_router?.publisher_funded;
     const about = usedUp ? say.free.empty : mode === "free" ? say.free.on : coming ? say.wait : "";
     fill(allowance, about ? el("p", { class: "t-label" }, about) : el("button", { class: "btn", type: "button", onClick: () => leave({ off: false }) }, say.free.use));
     fill(without, rest || mode === "none" ? say.without : say.tapping);

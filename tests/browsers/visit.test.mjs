@@ -8,7 +8,7 @@
 //   --in firefox     in this browser only, or in several: chrome,webkit
 //   --pictures out   keeps a picture of every step in this folder
 //
-// Where the main site has a free AI, it reads the first sentence of each visit.
+// Where the main site has a free AI, it reads the first sentence of each visit, and it asks the other websites.
 
 import assert from "node:assert/strict";
 import path from "node:path";
@@ -19,6 +19,7 @@ import { inRoot, readJson } from "../../tools/files.mjs";
 import { faults } from "../check/helpers/layout.mjs";
 import { NEEDS_DATA } from "../needs.mjs";
 import { tabTo } from "../page/helpers/ears.mjs";
+import { openSlips } from "../page/helpers/offers.mjs";
 import { openSites } from "../sites.mjs";
 
 const { values: options } = parseArgs({ options: { url: { type: "string" }, in: { type: "string" }, pictures: { type: "string" } } });
@@ -148,6 +149,15 @@ const readOn = (page) => page.evaluate(async () => {
   }
 });
 
+/** Turns the screen and back again. Safari complains if a part grows while it tells others their new sizes. */
+async function turn(page, screen) {
+  const { width, height } = SCREENS[screen];
+  for (const size of [{ width: height, height: width }, { width, height }]) {
+    await page.setViewportSize(size);
+    await page.waitForTimeout(400);
+  }
+}
+
 /** Whether people stand on the stage. Without them it has one colour, with them thousands. */
 function isCrowded() {
   const stage = document.querySelector("#stage canvas"), pen = Object.assign(document.createElement("canvas"), { width: 300, height: 150 }).getContext("2d");
@@ -182,6 +192,15 @@ function visit(visitor, screen) {
       for (const answer of ["No, not at all", "Yes", "A woman"]) await page.locator("#about .ballot").getByRole("button", { name: answer, exact: true }).click();
       await says(page, "#answer h1", new RegExp(`^\\s*${facts.example.value}\\s*of 100 people like you could kneel`));
     });
+    await step("an offer", async () => {
+      await openSlips(page);
+      await page.locator("#guide .offer").getByRole("button", { name: /^Ask( both)?$/ }).click();
+      await page.getByRole("button", { name: /^See the (card|\d cards)$/ }).click();
+      await says(page, "#found:not([hidden]) .card", "Ask:");
+      await page.locator("#found").getByRole("button", { name: "Go back" }).click();
+      await page.locator("#answer:not([hidden])").waitFor();
+    });
+    await step("turned", () => turn(page, screen));
     await step("everyone", async () => {
       await page.locator("#answer").getByRole("button", { name: /^Everyone/ }).click();
       await says(page, "#answer h1", new RegExp(`^\\s*${facts["knee-kneel-everyone"].value}\\s*of 100 people`));
@@ -242,13 +261,7 @@ function visit(visitor, screen) {
       await page.getByRole("button", { name: "Add the last desk" }).click();
       await says(page, "#together [data-aloud]", "The last desk is in and the noise is gone.");
     });
-    await step("turned", async () => { // Safari complains if a part grows while it tells others their new sizes
-      const { width, height } = SCREENS[screen];
-      for (const size of [{ width: height, height: width }, { width, height }]) {
-        await page.setViewportSize(size);
-        await page.waitForTimeout(400);
-      }
-    });
+    await step("turned", () => turn(page, screen));
     await step("count the files", async () => {
       await page.goto(`${at.main}/check/#count`);
       await page.locator("#count [data-choose]").click();

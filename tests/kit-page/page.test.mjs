@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { after, test } from "node:test";
 import { AGAIN } from "../../sites/main/kit/js/ask/json.js";
+import { tellLoops } from "../loops.mjs";
 import { browser, openWorld, skip } from "./world.mjs";
 
 let world, opening;
@@ -25,6 +26,7 @@ async function open(t, { width = 1440, height = 900, still = true, expected = /$
     await context.close();
     assert.deepEqual(errors, []);
   });
+  await tellLoops(page);
   await page.goto(`${world.origins.main}/kit/`);
   await page.waitForSelector("#whom option", { state: "attached" });
   await page.waitForSelector(".door");

@@ -1,6 +1,8 @@
 // On a phone people get what the words leave of the window. The guide's bar grows and shrinks with what it
 // says, so the stylesheet does that sum (answer.css). What it can't know is how high the words are.
 
+import { onResize } from "../../ui/dom.js";
+
 /** Tells the stylesheet: how far down people begin, how high the next step is, and what stands between the two. */
 export function heights({ look, stand, next, words }) {
   function tell() {
@@ -9,9 +11,6 @@ export function heights({ look, stand, next, words }) {
     look.style.setProperty("--between", `${last.top - people.bottom}px`);
     look.style.setProperty("--last", `${last.height}px`);
   }
-  // What it says changes how high the page is. A browser that is just handing out sizes would keep that one back,
-  // and Safari complains about it. So this waits for the next frame, and whoever writes the words calls tell().
-  const sizes = new ResizeObserver(() => requestAnimationFrame(tell));
-  for (const part of [document.querySelector(".top"), next, ...words]) sizes.observe(part);
+  onResize([document.querySelector(".top"), next, ...words], tell); // a frame too late for new words: whoever writes them calls tell()
   return { tell };
 }

@@ -44,6 +44,15 @@ export function fill(node, ...children) {
   return node;
 }
 
+/**
+ * Calls `act` whenever one of these elements has got another size, in the next frame. What it changes there may
+ * change sizes, too. A browser that is just handing out sizes keeps those back, and Safari complains about it.
+ */
+export function onResize(elements, act) {
+  const sizes = new ResizeObserver(() => requestAnimationFrame(() => act()));
+  for (const element of [elements].flat()) sizes.observe(element);
+}
+
 /** Sets an attribute that can be a sentence, such as aria-label. */
 export function label(node, name, value) {
   if (value instanceof Sentence) return remember(node, name, () => node.setAttribute(name, value));

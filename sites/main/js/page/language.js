@@ -2,7 +2,7 @@
 // file for, and with one tap on the button at the top. Which language a message is in, our own code finds
 // out (shared/agents/language.js). Somebody who reads English fetches none of these files.
 
-import { el, fill, turn } from "../../ui/dom.js";
+import { el, fill, onResize, turn } from "../../ui/dom.js";
 import { speak, t, together } from "../../ui/translate.js";
 import { memory } from "./memory.js";
 import { widthOf } from "./widest.js";
@@ -97,7 +97,7 @@ export function ownLanguage() {
       readAt ??= view ?? scene;
       if (readAt !== (view ?? scene)) line.hidden = true;
     });
-    new ResizeObserver(keepRoom).observe(line);
+    onResize(line, keepRoom);
     if (OFFERS[memory.language] && memory.language !== ENGLISH) return turnTo(memory.language);
   };
 }
