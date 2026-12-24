@@ -108,33 +108,32 @@ function shelf(page, { desk, element, list, situations = () => [], empty, unreac
 }
 
 /** One piece of research: what was found, on whom, and what it does not show. `fold` puts all but its head behind a tap. */
-export function evidenceCard(card, { large = false, fold = null, whose = null } = {}) {
-  const title = el(large ? "h2" : "h3", { class: large ? "t-say" : "t-head" }, t(card.title));
+export function evidenceCard(card, { fold = null, whose = null } = {}) {
+  const title = el("h3", { class: "t-head" }, t(card.title));
   const strong = capital(t(card.strength));
   const strength = el("p", { class: "t-label" }, card.people ? whole(t`${strong}, ${card.people} people`) : strong);
   const says = el("p", {}, t(card.says));
   const ask = card.ask && el("p", { class: "t-label" }, t`Ask: ${fromMe(t(card.ask), whose)}`);
   const [tried, ...whom] = triedOn(card), rest = [el("p", {}, el("b", {}, tried), whom), keepInMind(card), el("p", {}, source(card))];
   if (fold) return el("article", { class: "folds rule", id: `card-${card.ref}` }, title, strength, ask, fold(card, el("summary", { class: "words" }, t`Read more`, el("span", { class: "ears" }, ": ", t(card.title))), says, rest));
-  return el("article", { class: `card pair rule${large ? " large" : ""}`, id: large ? null : `card-${card.ref}` }, el("div", {}, title, says, ask), el("div", {}, strength, rest));
+  return el("article", { class: "card pair rule", id: `card-${card.ref}` }, el("div", {}, title, says, ask), el("div", {}, strength, rest));
 }
 
 /** One piece of advice for the time around the operation. */
-export function recoveryCard(card, { large = false, fold = null, whose = null } = {}) {
-  if (card.when === "urgent") return signs(card, { large });
+export function recoveryCard(card, { fold = null } = {}) {
+  if (card.when === "urgent") return signs(card);
   const when = el("p", { class: "when" }, capital(t(card.when)));
-  const title = el(large ? "h2" : "h3", { class: large ? "t-say" : "t-label" }, t(card.title));
+  const title = el("h3", { class: "t-label" }, t(card.title));
   const says = [el("p", {}, t(card.says)), keepInMind(card)];
   if (fold) return el("article", { class: "folds rule", id: `card-${card.ref}` }, when, fold(card, el("summary", {}, title), says, el("p", {}, source(card))));
-  return el("article", { class: large ? "card rule large" : "rule", id: large ? null : `card-${card.ref}` },
-    when, title, says, large && card.ask && el("p", { class: "t-label" }, t`Ask: ${fromMe(t(card.ask), whose)}`), el("p", {}, source(card)));
+  return el("article", { class: "rule", id: `card-${card.ref}` }, when, title, says, el("p", {}, source(card)));
 }
 
 /**
  * The signs that can't wait. Somebody who is frightened finds the number first, then what it is for. On a phone
  * a tap on the number calls, because the button below the signs can be some screens away.
  */
-export function signs(card, { large }) {
+export function signs(card, { large = false } = {}) {
   const row = (heading, ...content) => el("section", {}, el(large ? "h3" : "h4", {}, heading), el("div", {}, content));
   return el("article", { class: "signs", id: large ? null : `card-${card.ref}` },
     el(large ? "h2" : "h3", { class: "t-head" }, t(card.title)),

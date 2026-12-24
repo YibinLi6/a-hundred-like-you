@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { lettersOf } from "../helpers/looks.mjs";
-import { openPage, ready, scene, textOf } from "../helpers/window.mjs";
+import { boxes, openPage, ready, scene, textOf } from "../helpers/window.mjs";
 import { facts, questions, visitWith } from "../helpers/visits.mjs";
 
 const SHEET = { scene: "sheet" };
@@ -64,6 +64,19 @@ export function sheet(world) {
       }
     });
   }
+
+  test("on a phone the sheet itself is in the first look, below the ways to take it along, and what changes it stands below", async (t) => {
+    for (const [width, height] of [[390, 664], [390, 844], [360, 640], [320, 568]]) {
+      const page = await openPage(t, world.sites, { width, height, kept: visitWith(["knee-kneel", "knee-night"], { taps: HER }), place: SHEET });
+      await whole(page, 2);
+      const [[paper], [bar], ways, [change]] = await Promise.all(["#sheet .table > .paper", "#guide", "#sheet .do button", "#sheet .beneath .btn"].map((part) => boxes(page, part)));
+      const what = `${width}x${height}: ${JSON.stringify({ paper, bar, ways, change })}`;
+      assert.ok(Math.min(paper.bottom, bar.top) - paper.top >= height / 3, what);
+      assert.ok(ways.length >= 2 && ways.every(({ top, bottom }) => top > 0 && bottom <= paper.top), what);
+      assert.ok(change.top >= paper.bottom, what);
+      await page.close();
+    }
+  });
 
   test("the longest sheet fits on one page, and one that needs a second says so before it is printed", async (t) => {
     // Six things somebody can do already: every one of them has more to say about it.

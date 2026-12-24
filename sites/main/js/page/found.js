@@ -58,9 +58,9 @@ export function found(page) {
       }),
       ...[...new Set(cards.map(({ desk }) => desk))].map((kind) => {
         const own = cards.filter(({ desk }) => desk === kind);
-        return { kind, name: nameOf({ kind }), url: visit.partners.desk(kind).url, refs: own.map(({ ref }) => ref), leaves: (isShort) => [onlyInEnglish(page, own), own.map((card, i) => leafOf(card, {
+        return { kind, name: nameOf({ kind }), url: visit.partners.desk(kind).url, refs: own.map(({ ref }) => ref), leaves: (isShort) => own.map((card, i) => leafOf(card, {
           whose: page.whose, nth: own.length > 1 && t`Card ${i + 1} of ${own.length}`, brief: isShort && !unfolded.has(card.ref), onUnfold: () => unfolded.add(card.ref),
-        }))] };
+        })) };
       }),
     ];
   }
@@ -95,7 +95,7 @@ export function found(page) {
       fill(title, sayWho(senders.length, senders.every(({ kind }) => kind !== "partner")));
       visitor.classList.toggle("coming", senders.some(isNew));
       fill(visitor, reaching({ colours }));
-      fill(over, senders.map((sender) => desk(sender, colours, senders.length > 1)));
+      fill(over, onlyInEnglish(page, visit.cards.filter(({ ref }) => refs.includes(ref))), senders.map((sender) => desk(sender, colours, senders.length > 1)));
       refs.forEach((ref) => handed.add(ref));
     },
   };

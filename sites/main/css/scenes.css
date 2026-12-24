@@ -216,13 +216,14 @@
 .given { --high: calc(100svh - var(--bar, 0px) - var(--head)); --desk: #F9C22E; --words: #1D1B2E; flex: 1; display: grid; grid-template-columns: 14.5rem minmax(0, 1fr); min-height: var(--high); padding: 0 var(--side); }
 .on-yellow { --desk: #1D1B2E; --words: #FFF; }
 .asker { display: flex; flex-direction: column; justify-content: space-between; }
-.asker h1 { font-size: 1.9375rem; line-height: 1.06; text-wrap: wrap; }
+.asker h1 { margin-inline-end: .75rem; font-size: 1.875rem; line-height: 1.06; text-wrap: wrap; }
 .asker .btn { margin-top: 1rem; }
 .visitor { position: sticky; bottom: var(--bar, 0px); }
 .visitor img { width: auto; height: min(30rem, var(--high) - 13rem); margin-inline-start: auto; }
 .over { display: flex; flex-direction: column; gap: .75rem; }
+.over .in-english { margin: 0; font-size: 1.25rem; line-height: 1.35; }
 .from-site { flex: 1 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) 17.25rem; }
-.leaves { grid-area: 1 / 1; display: grid; gap: .75rem; overflow: clip; }
+.leaves { grid-area: 1 / 1; display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; overflow: clip; }
 .clerk { grid-area: 1 / 2; align-self: end; position: sticky; bottom: var(--bar, 0px); margin-inline-end: calc(-1 * var(--side)); }
 .clerk img { position: relative; width: auto; height: 13rem; margin-inline-start: -.5rem; }
 .sign { padding: .75rem 1.25rem 1rem; margin-inline-start: 1.25rem; background: var(--desk); color: var(--words); }
@@ -323,30 +324,26 @@
 @keyframes unroll { from { clip-path: inset(0 0 100%); } to { clip-path: inset(0 0 calc(100% - 100svh)); } }
 
 .found-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 1rem 1.25rem; padding: 0 var(--side); }
-.sender { grid-row: span 2; align-self: end; }
+.sender { align-self: end; }
 .sender img { width: auto; height: min(7rem, 30vw); transform: scaleX(-1); } /* with large letters the words beside it need the room */
-.found-head .t-label, .found-head .btn { grid-row: span 2; }
 @media (max-width: 40rem) {
   .found-head { grid-template: 1fr auto / auto minmax(0, 1fr); gap: .5rem 1rem; }
-  .found-head .t-label, .found-head .btn { grid-area: auto / 2; }
-  .found-head .t-label { align-self: end; }
+  .sender { grid-row: span 2; }
+  .found-head h1 { align-self: end; }
   .found-head .btn { justify-self: start; margin-bottom: .75rem; }
 }
 .found .cards { margin-top: 0; padding: 0 var(--side); }
 .found-end { padding: 2.5rem var(--side) 3rem; }
 .found .onward { margin-top: 0; }
-.found .card h2 { max-width: 17em; }
-.found .card p { font-size: var(--t-lead); }
-.found .card p.t-label { font-size: var(--t-label); }
 .lone { flex: 1; display: flex; flex-direction: column; }
 /* A hospital's figure is short, so there is room below it for the hundred. With too few answers for a
    figure there is nobody to show. */
 .found .cards:has(.stand) { flex: 1; display: grid; }
 .own-figure { display: grid; grid-template-columns: minmax(0, 1fr) 25rem; gap: .75rem 2rem; }
 .own-figure:has(.stand) { grid-template-rows: auto minmax(12rem, 1fr); padding-bottom: 0; }
-.own-figure h2 { text-wrap: pretty; } /* it is too long to be balanced */
+.own-figure h2 { max-width: 17em; text-wrap: pretty; } /* it is too long to be balanced */
 .own-figure:has(.stand) h2 { max-width: 24em; font-size: min(var(--t-say), 2.5rem); }
-.own-figure p { margin-top: .75rem; }
+.own-figure div > p { font-size: var(--t-lead); }
 .own-figure .stand { grid-column: 1 / -1; min-height: 0; margin-inline: calc(-1 * var(--side)); }
 @media (min-width: 62.01rem) and (max-width: 78rem) { .own-figure { grid-template-columns: minmax(0, 1fr) 20rem; } }
 /* In a narrow or a low window what is usual there comes right after the figure, and what explains both
@@ -378,6 +375,9 @@
   .tile { flex-direction: column; }
   .tile span { --beside: 2rem; }
   .found-head { grid-template: auto / minmax(0, 1fr); padding-bottom: 1rem; }
-  .found-head .sender { display: none; }
-  .found-head .t-label, .found-head .btn { grid-area: auto; margin: 0; }
+  .found-head .sender, .clerk img { display: none; }
+  .given { padding: 0; }
+  .asker { padding-inline: var(--side); }
+  .leaf h3 { font-size: 15vw; }
+  .found-head .btn { margin: 0; }
 }
