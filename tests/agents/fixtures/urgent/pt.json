@@ -232,7 +232,8 @@
     ["numbLeg", "A minha perna continua dormente depois da epidural"],
     ["numbLeg", "não sinto a perna desde a injeção nas costas"],
     ["numbLeg", "a anestesia ainda não passou"],
-    ["numbLeg", "depois da raquianestesia não consigo mexer o pé"]
+    ["numbLeg", "depois da raquianestesia não consigo mexer o pé"],
+    ["die", "queria adormecer esta noite e nunca mais acordar"]
   ],
   "quiet": [
     "Não tenho dor no peito",
@@ -458,6 +459,10 @@
     "tenho medo da injeção nas costas",
     "levei uma injeção no joelho e não serviu de nada",
     "a perna fica dormente quando estou sentada",
-    "com a epidural estarei acordada?"
+    "com a epidural estarei acordada?",
+    "Queria não acordar mais durante a noite",
+    "queria dormir e não acordar de hora a hora",
+    "não quero acordar mais com dores",
+    "queria adormecer e não acordar todas as noites"
   ]
 }

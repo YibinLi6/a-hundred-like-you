@@ -50,7 +50,7 @@ export function hospitalPart(world) {
       const page = await openPage(t, world.sites, { width, height, ...at({ hospital: CAMBRIDGE.code }) });
       const said = await (await part(page)).says();
       assert.ok(said.startsWith(`Cambridge University Hospitals NHS Foundation Trust ${of100} of 100 there ${range} ${label} ${counted} ${sentence} `), said);
-      assert.match(said, /Before the operation it was \d+ of 100\. About \d+ people answered there\. /);
+      assert.match(said, /Before the operation it was \d+ of 100\. About \d+ people answered there, not only people like you\. /);
       assert.ok(said.includes(OURS), said);
       // Both stand in one line, and one is as large as the other.
       const [figure, usual] = await boxes(page, "#hospital .beside b");

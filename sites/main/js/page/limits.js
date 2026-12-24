@@ -12,11 +12,11 @@ import { forWhom } from "./wording.js";
 
 const FORECAST = t`It is what happened to other people, not a forecast for you.`;
 const WHO = t`About one in four who had the operation are counted. The others did not answer both times, or could not be matched to their hospital record. Nobody knows how they did.`;
-const WHEN = t`It is about six months after the operation. Many people go on improving after that.`;
+const WHEN = t`It is about six months after the operation. The records say nothing about later.`;
 
 const more = ({ id, joint }, goals) => [
   goals > 1 && t`People who could do one of these things could often do the others, too. So the figures don't multiply.`,
-  t`Younger people, people from poorer areas and people who are not white answered less often.`,
+  t`In a study of 2009/10, younger people, people from poorer areas and people who are not white answered less often.`, // research/who_answers.py names it
   t`Nobody here was left without surgery, so this can't say what waiting would do.`,
   joint === "knee" ? t`We count operations, so someone with two new knees can be in here twice.` : t`We count operations, so someone with two new hips can be in here twice.`,
   together(t`It was the first time that joint was replaced.`, joint === "knee" && t`The records don't say whether a knee was full or partial.`),
