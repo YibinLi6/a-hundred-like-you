@@ -35,7 +35,7 @@ export function findAboutUs(text) {
       if (clauses.some(({ clause, isIf }) => isIf && clause.search(given) >= 0)) return [];
       // "Show your surgeon what this page says"
       return clauses.filter(({ clause, isFree, isIf }) => !isFree && !isIf && clause.search(hands) !== 0).map(({ clause }) => clause.replace(fine, hide))
-        .flatMap((clause) => [...us.filter(({ last }) => clause.search(last) >= 0).flatMap(({ finds }) => finds), own].flatMap((find) => matchesOf(clause, find).map(([made]) => ({ ...place, key: `us:${made}`, isOfHospital: find === own }))));
+        .flatMap((clause) => [...Object.values(us).filter(({ last }) => clause.search(last) >= 0).flatMap(({ finds }) => Object.values(finds)), own].flatMap((find) => matchesOf(clause, find).map(([made]) => ({ ...place, key: `us:${made}`, isOfHospital: find === own }))));
     });
   });
 }

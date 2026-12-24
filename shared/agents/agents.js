@@ -19,11 +19,12 @@ import { referencesIn } from "../guard/references.js";
 import { anySignal } from "./any-signal.js";
 import { askBridge } from "./bridge.js";
 import { captionOf, gapAfter, isFull, joined, sentencesOf, startOf } from "./caption.js";
+import { areReady, fetchChecks, getReady, guard, hasTheSameNumbers, leavesAlone, whenReady, why } from "./checks.js";
 import { Emitter } from "./emitter.js";
 import { plainFailure, PlainFailure } from "./errors.js";
 import { callsForHelp } from "./help.js";
-import { isEnglish, languageOf, languagesOf } from "./language.js";
-import { isAdvice, learnAdvice, notHarmless } from "./no-advice.js";
+import { isEnglish, languageOf } from "./language.js";
+import { notHarmless } from "./no-advice.js";
 import { offerActions } from "./page-actions.js";
 import { fitArguments, repairReply } from "./repair.js";
 import { withLinks } from "./with-links.js";
@@ -63,37 +64,6 @@ const FOR_WHOM = `The page "${OUR_PAGE}" asks this for one of its visitors. Answ
 const DRAWS = "render_cruse";
 // How each language speaks to somebody it doesn't know, where one word says it.
 const YOU = { es: "usted", fr: "vous", de: "Sie", it: "Lei", ro: "dumneavoastră", tr: "siz", zh: "您" };
-
-// The guard and the check for advice know the words of ten languages. They are fetched with the
-// first message, so that a page opens fast, and no word of an AI is shown before they are here.
-let guard = null;
-let why = null; // the reasons it gives, by their kind
-let hasTheSameNumbers = null;
-let leavesAlone = null;
-let pieces = []; // of its work
-async function fetchChecks(text) {
-  const codes = languagesOf(text);
-  const [checks, { CLAIMS }] = await Promise.all([import("../guard/guard.js"), import("../guard/claims.js"), learnAdvice(codes)]);
-  await CLAIMS.learn(codes);
-  ({ guard, hasTheSameNumbers, leavesAlone, PIECES: pieces, WHY: why } = checks);
-}
-
-const SLICE = 15; // ms of work after which the page has its turn again
-// Each check makes its patterns when it first reads something, and altogether that takes a slow phone seconds. So
-// they read the visitor's words while the AI thinks, piece by piece, and the page still follows a finger.
-// The second time a browser makes the patterns fast. For signs like – it makes them once more, and many models write
-// with such signs: a phone stood still for a second when their first answer came. Some checks pass over a question.
-async function getReady(words) {
-  const told = words.slice(0, 300).replace(/[?？]/g, ".");
-  let from = 0;
-  for (const text of [told, told, "It’s for people who live alone – ask about help."]) for (const read of [...pieces, isAdvice]) {
-    if (performance.now() - from > SLICE) {
-      await new Promise((resolve) => { setTimeout(resolve, 30); });
-      from = performance.now();
-    }
-    read(text);
-  }
-}
 
 const hostOf = (url) => { try { return new URL(url).host; } catch { return String(url || ""); } };
 const cut = (text, most) => (text.length > most ? `${text.slice(0, most)}…` : text);
@@ -329,6 +299,14 @@ export class Agents extends Emitter {
   // --- One message ------------------------------------------------------------------------
 
   /**
+   * Somebody begins to write. What reads their words and checks the answer comes now and is made ready while they write,
+   * a little at a time. A page that doesn't call this has it with the first message, and the first answer waits for it.
+   */
+  async getReady() {
+    await fetchChecks().then(() => urgentSign("I want to drive again after my new knee.")).then(getReady, () => {}); // if it doesn't come now, it does with the message
+  }
+
+  /**
    * Sends the visitor's words to the guide. onCaption gets the guide's words while they are
    * written, whole sentences at a time, and once more at the end with { final: true }.
    *
@@ -355,7 +333,7 @@ export class Agents extends Emitter {
       const urgent = await urgentSign(typed, this.language?.code);
       if (urgent && !goOn) {
         this.#waiting = typed;
-        return { ...this.#tellAll(urgent.say, turn), urgent };
+        return { ...await this.#tellAll(urgent.say, turn), urgent };
       }
       // What somebody wrote about wanting to die is for people, not for an AI. If there was
       // nothing else, the numbers to call stay where they are.
@@ -364,7 +342,7 @@ export class Agents extends Emitter {
       await fetched;
       turn.abort.signal.throwIfAborted();
       const answer = this.#answer(turn);
-      getReady(turn.words);
+      getReady(); // while the AI thinks
       return answer;
     });
   }
@@ -388,7 +366,7 @@ export class Agents extends Emitter {
   // One turn, from its start to its end. `work` does it. Without an AI, or when that fails, code has the last word.
   async #inTurn({ signal, ...given }, work) {
     const turn = {
-      answered: new Set(), ...given, abort: new AbortController(), agent: "", steps: 0, written: "", shown: "", told: [], links: new Map(), slot: null, again: null,
+      answered: new Set(), ...given, abort: new AbortController(), agent: "", steps: 0, written: "", isWaiting: null, shown: "", told: [], links: new Map(), slot: null, again: null,
       besides: null, asked: false, declined: false, ours: new Set(), sent: [], spent: new Map(), tried: new Set(), settled: false, broken: null, failure: null, isDown: false, isOver: false,
     };
     this.#turn = turn;
@@ -434,6 +412,7 @@ export class Agents extends Emitter {
     await this.#options.prepare(turn.agreed ? "" : turn.words);
     engine.history = engine.history.slice(-REMEMBERED_MESSAGES).map((message) => ({ ...message, content: cut(message.content, REMEMBERED_LENGTH) }));
     const { text } = await engine.runTurn(turn.words);
+    await whenReady();
     if (turn.failure) throw turn.failure; // our free AI gave out while the last sites were asked
     turn.abort.signal.throwIfAborted(); // the visitor wants no answer any more
     engine.history = withoutStrangers(engine.history, turn.told);
@@ -453,8 +432,10 @@ export class Agents extends Emitter {
 
   // The whole answer is a sentence of the page's own. A figure in it stands there as a reference.
   // What went wrong is a sentence of its own, because the page can say it in the visitor's language (see parts.js).
-  #tellAll(text, turn, wrong = "") {
-    const parts = referencesIn(text).length ? this.#guarded(text, { ...turn, told: [{ text }] }) : asParts(text);
+  async #tellAll(text, turn, wrong = "") {
+    const hasFigures = referencesIn(text).length > 0;
+    if (hasFigures) await whenReady();
+    const parts = hasFigures ? this.#guarded(text, { ...turn, told: [{ text }] }) : asParts(text);
     if (wrong) parts.unshift(...asParts(wrong), ...asParts(" "));
     this.#say({ who: "page", parts });
     turn.onCaption(parts, { final: true });
@@ -500,7 +481,7 @@ export class Agents extends Emitter {
     const isFault = failure.code !== "no-ai";
     const error = { code: failure.code, message: failure.message };
     if (isFault) this.emit("error", error);
-    return { ...this.#tellAll(said, turn, isFault && failure.message), ok: !isFault, byWords: true, error };
+    return { ...await this.#tellAll(said, turn, isFault && failure.message), ok: !isFault, byWords: true, error };
   }
 
   /**
@@ -523,6 +504,7 @@ export class Agents extends Emitter {
     await Promise.all(allowed.map(async ({ host, request }) => {
       this.#takeIn(await this.#read(await this.#overBridge(this.#siteAt(host), request, turn)), isFault ? "instead" : "alone");
     }));
+    await whenReady();
     turn.abort.signal.throwIfAborted();
     inTheirOrder(turn);
     const report = inBrief(turn);
@@ -632,6 +614,10 @@ export class Agents extends Emitter {
     if (!turn || turn.abort.signal.aborted || (turn.steps < 2 && !turn.settled)) return;
     turn.written += text;
     if (isCall(turn.written)) return;
+    if (!areReady()) {
+      turn.isWaiting ??= whenReady().then(() => { turn.isWaiting = null; if (turn === this.#turn) this.#onDelta(""); });
+      return;
+    }
     const whole = captionOf(completeSentences(plainText(turn.written)), turn.words);
     if (!whole || whole === turn.shown || !this.#mayStand(whole, turn)) return;
     turn.shown = whole;
@@ -741,6 +727,7 @@ export class Agents extends Emitter {
   // What was said of the first thing in a message, and the AI's answer to the question that came with it.
   async #withAnswer(said, { ask: question, orElse }, { call, agent, ask, turn }) {
     const start = startOf(said, 1);
+    await whenReady();
     turn.onCaption(this.#guarded(start, turn), { final: false });
     const messages = this.#withContext({ messages: [call.messages[0], { role: "user", content: question }] }, agent);
     const reply = await ask(messages, [], { brief: CAPTION, quiet: true }).catch((error) => {
@@ -842,6 +829,7 @@ export class Agents extends Emitter {
   async #lastWord(content, { ask, turn }) {
     const said = isCall(content) ? "" : captionOf(content, turn.words);
     await fetchChecks(said); // "Answer me in French, please."
+    await whenReady();
     if (said && this.#mayStand(said, turn)) return this.#leavesAlone(said, turn) ? joined([said, notHarmless(this.#language?.code)]) : said;
     return this.#inTheirLanguage({ text: this.#instead(said, turn) ?? said }, { ask, turn });
   }
@@ -851,6 +839,7 @@ export class Agents extends Emitter {
   async #inTheirLanguage({ text, isSeen = false, leads = [] }, { ask, turn }) {
     const open = !isSeen && isForeign(this.language) && toTranslate(text, leads);
     if (!open) return text;
+    await whenReady();
     turn.onCaption(this.#guarded(text, turn), { final: false });
     const translated = await this.#translate(open, ask);
     return translated ? joined([open.head, translated, open.tail]) : text;
@@ -1100,6 +1089,7 @@ export class Agents extends Emitter {
   // Shows what a reply stands for, and finds out how much of it counts.
   async #read({ site, request, text, error }) {
     await fetchChecks(text); // the desk may write in another language than the visitor
+    await whenReady();
     const isTooMuch = error !== null && Boolean(this.#turn?.spent.get(site.host)?.isTooMuch);
     const answer = await this.#show({ site, request, refs: refsIn(text), text, failed: error !== null, declined: false, isTooMuch });
     // What a stranger wrote is shown only as far as the page has read it.

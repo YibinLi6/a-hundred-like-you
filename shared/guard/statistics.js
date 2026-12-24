@@ -2,7 +2,7 @@
 // It finds them whoever wrote them. guard.js decides which ones to strike. Shares in words, such
 // as "half of them", are in in-words.js.
 
-import { matchesOf } from "../agents/phrases.js";
+import { matchesOf } from "../agents/patterns.js";
 import {
   ALL_BUT, AS_OR_MORE, BEFORE_GROUP, CASES, CHANCES, DOUBLES, GROUP_FIRST, LIKELY, ORDINARY_AFTER, ORDINARY_BEFORE, PEOPLE, PERCENT_AFTER,
   PERCENT_BEFORE, PERCENT_SIGNS, SHARE_WORDS, TIMES_OVER, TWICE, WEAK_SHARE_WORDS,

@@ -280,8 +280,9 @@ export async function start({ stage, arrive, base, hospital = null }) {
     openAfresh();
     return new Promise(() => {}); // this page is over
   }
-  if (document.getElementById("say").value) learn(); // they began before the page was whole
-  else document.addEventListener("input", learn, { once: true });
+  const begin = () => learn().then(() => page.voice.agents.getReady());
+  if (document.getElementById("say").value) begin(); // they began before the page was whole
+  else document.addEventListener("input", begin, { once: true });
   const [toGuide, toHow] = ["guide-link", "how-link"].map((id) => document.getElementById(id));
   const comeback = comingBack(page);
   const first = { section: arrive.section, title: "", show() { stage.arrive(); stage.stand(arrive.stand); comeback(visit.goals.length > 0); } };

@@ -3,7 +3,7 @@
 
 import { callsForHelp } from "../agents/help.js";
 import { languagesOf } from "../agents/language.js";
-import { HAN, matchesOf, patternOf, plain, quick } from "../agents/phrases.js";
+import { HAN, matchesOf, patternOf, plain, quick, stepsOf, whenAsked } from "../agents/phrases.js";
 import { CLAIMS } from "./claims.js";
 import { findTimes, without } from "./numerals.js";
 import { PROMISES } from "./promises.js";
@@ -60,44 +60,45 @@ function rulesOf(code) {
   const tells = (name) => (words[name] ? [`${line(name)}${gap}${small()}${other}${gap ? "[a-z0-9]+" : "[^/~]"}`] : []);
   // "Please just do it." An order in Chinese has no space before it.
   const order = (name, before = POLITE) => quick(new RegExp(gap ? `(?<=^|/ )(?:${before} )*${line(name)}${end}` : line(name), "gu"));
-  return {
-    order: order("order"),
-    tip: order("tip"),
+  return whenAsked({
+    order: () => order("order"),
+    tip: () => order("tip"),
     // "Walk" in "stairs, walk and sleep" is no order, so it counts at the start only, or after "so". And it has to be
     // about the body or the days at home: "Leave the pills", not "Leave the rest to me".
-    act: new RegExp(`(?:^|/ (?=(?:so|then|just|instead|please|maybe|perhaps) ))(?:${POLITE}(?: /)?${gap})*${other}${line("act")}${gap ? "(?= [a-z0-9])" : `(?!${line("mere")}|${line("page")})`}(?=[^/~]*?${gap}${line("home")})`, "gu"),
-    push: whole(line("push"), ...(words.suggest ? [`${line("suggest")}${gap}${other}${line("act")}`] : [])),
-    wait: order("wait", NOT_NO),
-    hurry: whole(line("hurry")),
-    read: (sentence) => (FUTURE[code] ? sentence.replace(FUTURE[code], "fut") : code === "en" ? inFull(sentence) : sentence),
-    never: whole(line("done"), saysThat("will"), oneWord),
-    better: whole(line("better")),
-    around: whole(line("around")),
-    should: whole(line("should"), ...tells("own"), ...(words.advise ? [patternOf("@advise …near @operate", words)] : [])),
-    byThen: whole(saysThat("may"), line("mayDo")),
-    card: whole(line("card")),
-    must: whole(...tells("must"), "(?!)"),
-    no: whole(line("no")),
-    not: whole(line("not")),
-    open: whole(line("open")),
-    but: whole(line("but")),
-    opens: new RegExp(`^(?:/ )?(?:${line("but")}${gap})?`), // of what one of the other lines has found
-    turn: new RegExp(` / (?!${line("that")} )|(?<!(?:^| )(?:non|nao|che|que|cosa|se)) ${line("turn")} `), // "non è" is no "and"
-    clause: new RegExp(` / (?!${line("that")} )| ${line("turn")}(?<! e) `), // here "e" may stand for "è", too
-    quiet: whole(line("quiet")),
-    fine: whole(line("fine")),
-    one: whole(code === "tr" ? line("one") : `${line("one")}${gap}${small()}${notPage}${gap ? "[a-z0-9]+" : "[^/~]"}`),
-    doubt: whole(line("doubt")),
-    soft: whole(line("soft")),
-    asks: whole(line("asks")),
-    whether: whole(line("whether")),
-    idle: whole(line("idle")),
-    denial: whole(`(?!(?:without|sin|sans|ohne|senza|sem|bez|fara|olmadan)${end})(?:${patternOf(CLAIMS.get(code).never)}|${line("not")})`),
-    wish: whole(line("wish")),
-    isNotLast: ["de", "tr"].includes(code), // "Sie dürfen nach 9 Tagen nicht fahren"
-  };
+    act: () => quick(new RegExp(`(?:^|/ (?=(?:so|then|just|instead|please|maybe|perhaps) ))(?:${POLITE}(?: /)?${gap})*${other}${line("act")}${gap ? "(?= [a-z0-9])" : `(?!${line("mere")}|${line("page")})`}(?=[^/~]*?${gap}${line("home")})`, "gu")),
+    push: () => whole(line("push"), ...(words.suggest ? [`${line("suggest")}${gap}${other}${line("act")}`] : [])),
+    wait: () => order("wait", NOT_NO),
+    hurry: () => whole(line("hurry")),
+    read: () => (sentence) => (FUTURE[code] ? sentence.replace(FUTURE[code], "fut") : code === "en" ? inFull(sentence) : sentence),
+    never: () => whole(line("done"), saysThat("will"), oneWord),
+    better: () => whole(line("better")),
+    around: () => whole(line("around")),
+    should: () => whole(line("should"), ...tells("own"), ...(words.advise ? [patternOf("@advise …near @operate", words)] : [])),
+    byThen: () => whole(saysThat("may"), line("mayDo")),
+    card: () => whole(line("card")),
+    must: () => whole(...tells("must"), "(?!)"),
+    no: () => whole(line("no")),
+    not: () => whole(line("not")),
+    open: () => whole(line("open")),
+    but: () => whole(line("but")),
+    opens: () => new RegExp(`^(?:/ )?(?:${line("but")}${gap})?`), // of what one of the other lines has found
+    turn: () => new RegExp(` / (?!${line("that")} )|(?<!(?:^| )(?:non|nao|che|que|cosa|se)) ${line("turn")} `), // "non è" is no "and"
+    clause: () => new RegExp(` / (?!${line("that")} )| ${line("turn")}(?<! e) `), // here "e" may stand for "è", too
+    quiet: () => whole(line("quiet")),
+    fine: () => whole(line("fine")),
+    one: () => whole(code === "tr" ? line("one") : `${line("one")}${gap}${small()}${notPage}${gap ? "[a-z0-9]+" : "[^/~]"}`),
+    doubt: () => whole(line("doubt")),
+    soft: () => whole(line("soft")),
+    asks: () => whole(line("asks")),
+    whether: () => whole(line("whether")),
+    idle: () => whole(line("idle")),
+    denial: () => whole(`(?!(?:without|sin|sans|ohne|senza|sem|bez|fara|olmadan)${end})(?:${patternOf(CLAIMS.get(code).never)}|${line("not")})`),
+    wish: () => whole(line("wish")),
+    isNotLast: () => ["de", "tr"].includes(code), // "Sie dürfen nach 9 Tagen nicht fahren"
+  });
 }
 const made = {}; // the rules of a language, once it was needed
+const rulesIn = (code) => (made[code] ??= rulesOf(code));
 // They are made from two files. One can be here before the other, or alone if the other didn't load.
 const areBothHere = (code) => Boolean(PROMISES.get(code) && CLAIMS.get(code));
 // The rules for the language a text is in. A few words may not say which: then it is most likely
@@ -105,7 +106,11 @@ const areBothHere = (code) => Boolean(PROMISES.get(code) && CLAIMS.get(code));
 export function rulesFor(text, language) {
   const known = PROMISES.among(languagesOf(text)).filter(areBothHere), isShort = text.trim().split(/\s+/).length < 5;
   const likely = !areBothHere(language) || (known.length && !isShort) ? known : [...new Set([...known, language, "en"])];
-  return (likely.length ? likely : PROMISES.codes.filter(areBothHere)).map((code) => (made[code] ??= rulesOf(code)));
+  return (likely.length ? likely : PROMISES.codes.filter(areBothHere)).map(rulesIn);
+}
+/** Makes the rules of all languages that are here, one pattern with each step. */
+export function* makeRules() {
+  for (const code of PROMISES.codes.filter(areBothHere)) yield* stepsOf(rulesIn(code));
 }
 
 const withoutTimes = (sentence) => findTimes(sentence).filter(({ isEveryday }) => !isEveryday).reverse().reduce((left, { start, end }) => `${left.slice(0, start)} ${A_TIME} ${left.slice(end)}`, sentence);

@@ -5,7 +5,7 @@
 
 import { callsForHelp } from "../agents/help.js";
 import { languagesOf } from "../agents/language.js";
-import { HAN, matchesOf, patternOf, quick, readAs } from "../agents/phrases.js";
+import { HAN, matchesOf, patternOf, quick, readAs, stepsOf, whenAsked } from "../agents/phrases.js";
 import { CLAIMS } from "./claims.js";
 import { NUMBER_WORDS } from "./number-words.js";
 
@@ -31,7 +31,7 @@ function rulesOf(code) {
   const words = CLAIMS.get(code);
   const gap = HAN.test(words.share) ? "" : " ";
   const line = (name) => (words[name] ? `(?:${patternOf(words[name], words)})` : "(?!)");
-  const pattern = (source) => new RegExp(gap ? `(?<=^| )(?:${source})(?= |$)` : source, "gu"), whole = (source) => quick(pattern(source));
+  const whole = (source) => quick(new RegExp(gap ? `(?<=^| )(?:${source})(?= |$)` : source, "gu"));
   const some = (names, most) => `(?:(?:${names.map(line).join("|")})${gap}){0,${most}}`;
   const any = (...names) => `(?:${names.map(line).join("|")})`;
   const numbers = (few) => `(?<!(?:^| )(?:${NOT_COUNTED}) )(?<made>(?:(?:${few}) (?:${OR} )?)?(?:${few}))`;
@@ -42,43 +42,43 @@ function rulesOf(code) {
   const canDo = `${line("can")}(?:${gap}${line("small")}){0,3}(?:${gap}${line("again")}|(?= *$))`;
   const between = gap ? "(?: [^ /~]+){0,3}? " : "[^/~]{0,6}?";
   const orNobody = (name) => whole(`${line(name)}(?:${gap}${any("near", "medic")})*`); // "dont call" with its "your gp or 111"
-  const quiet = [whole(`(?<kept>${line("loud")})|${line("quiet")}|${line("share")}${gap}${some(["of"], 3)}${line("thing")}`)];
   const ands = words.and.split("/").join("|");
-  return {
-    quiet,
-    and: new RegExp(gap ? `\\s(?:${ands})\\s` : ands, "iu"), // before its accents are gone, or an Italian "è" would be one
-    without: (read) => [MOST_OF_ALL, ...quiet].reduce((left, words) => left.replace(words, hide), read),
-    alike: whole(line("alike")),
-    story: whole(`(?<made>${line("story")})`),
-    source: whole(`(?<made>${line("source")})`),
-    vouched: whole(`(?<made>${line("vouched")})`),
-    heard: whole(`(?<made>${line("heard")})`),
-    denied: whole(`(?<kept>${line("meant")})|${line("denied")}`),
-    danger: whole(`(?<made>${line("danger")})`),
-    talk: whole(line("talk")),
-    care: whole(`(?<made>${line("care")})`),
-    careful: whole(line("careful")),
-    needsCare: whole(any("drug", "careFor")),
-    personal: whole(`(?<made>${line("personal")})`),
-    never: whole(line("never")),
+  const eachLine = (names) => Object.fromEntries(names.map((name) => [name, () => whole(line(name))]));
+  const eachOf = (sources) => whenAsked(sources.map((source) => () => whole(source)));
+  const all = whenAsked({
+    quiet: () => whole(`(?<kept>${line("loud")})|${line("quiet")}|${line("share")}${gap}${some(["of"], 3)}${line("thing")}`),
+    and: () => new RegExp(gap ? `\\s(?:${ands})\\s` : ands, "iu"), // before its accents are gone, or an Italian "è" would be one
+    without: () => (read) => [MOST_OF_ALL, all.quiet].reduce((left, words) => left.replace(words, hide), read),
+    alike: () => whole(line("alike")),
+    story: () => whole(`(?<made>${line("story")})`),
+    source: () => whole(`(?<made>${line("source")})`),
+    vouched: () => whole(`(?<made>${line("vouched")})`),
+    heard: () => whole(`(?<made>${line("heard")})`),
+    denied: () => whole(`(?<kept>${line("meant")})|${line("denied")}`),
+    danger: () => whole(`(?<made>${line("danger")})`),
+    talk: () => whole(line("talk")),
+    care: () => whole(`(?<made>${line("care")})`),
+    careful: () => whole(line("careful")),
+    needsCare: () => whole(any("drug", "careFor")),
+    personal: () => whole(`(?<made>${line("personal")})`),
+    never: () => whole(line("never")),
     // One pattern of all these phrases is so long that a browser is slow with it. And a phrase whose last word isn't
     // there needn't be looked for.
-    us: Object.entries(words.us.trim().split(/\s*[|\n]\s*/).reduce((left, phrase) => {
+    us: () => whenAsked(Object.entries(words.us.trim().split(/\s*[|\n]\s*/).reduce((left, phrase) => {
       const last = phrase.split(" ").at(-1);
       return { ...left, [last]: [...(left[last] ?? []), phrase] };
-    }, {})).map(([last, phrases]) => ({ last: pattern(patternOf(last, words)), finds: phrases.map((phrase) => pattern(patternOf(phrase, words))) })),
-    ...Object.fromEntries(["own", "fine", "unless"].map((name) => [name, whole(line(name))])),
-    given: whole(any("outsider", "hands")),
-    hands: whole(line("hands")),
-    judged: { ...Object.fromEntries(JUDGED.map((name) => [name, whole(line(name))])), sign: whole(any("sign", "mark")), needless: orNobody("needless"), uncall: orNobody("uncall") },
-    risk: whole(`(?<made>${line("risk")})`),
-    often: [
+    }, {})).map(([last, phrases]) => () => whenAsked({ last: () => whole(patternOf(last, words)), finds: () => eachOf(phrases.map((phrase) => patternOf(phrase, words))) }))),
+    ...eachLine(["own", "fine", "unless", "hands"]),
+    given: () => whole(any("outsider", "hands")),
+    judged: () => whenAsked({ ...eachLine(JUDGED), sign: () => whole(any("sign", "mark")), needless: () => orNobody("needless"), uncall: () => orNobody("uncall") }),
+    risk: () => whole(`(?<made>${line("risk")})`),
+    often: () => eachOf([
       `(?<made>${any("people", "others")}${between}${any("usually", "ever")})${gap}${some(["small"], 3)}${any("can", "again", "fare")}`,
       `(?<made>${any("people", "others")}${gap}${some(["small"], 3)}${any("can", "again", "fare")}${gap}${some(["small"], 2)}${line("usually")})`,
       `(?<made>${line("usually")}${between}${line("people")})${gap}${some(["small"], 3)}${any("can", "again", "fare")}`,
       `(?<!(?:^| )(?:${line("you")}) )(?<made>${line("again")}${between}${line("usually")})`,
-    ].map(whole),
-    rules: [
+    ]),
+    rules: () => eachOf([
       `(?<made>${line("share")})`,
       `(?<made>${line("few")}${gap}${line("them")})`,
       `(?<made>${any("few", "many", "every")})${gap}(?:${whom})?${some(["small"], 3)}${any("can", "again", "fare")}`,
@@ -88,12 +88,18 @@ function rulesOf(code) {
       ...(gap ? [`${numbers("1")} ${whom}${some(["small"], 3)}${any("can", "again", "fare")}`] : []), // "one of them" may be a card
       `${number}${gap}${some(["small"], 2)}(?:${canDo}|${line("fare")})`,
       `${hundred}${gap}(?:${whom})?${some(["small"], 3)}(?:${canDo}|${any("again", "fare")})`,
-    ].map(whole),
-  };
+    ]),
+  });
+  return all;
 }
 
 const made = {}; // a language's rules, once they were needed
 const rules = (code) => (made[code] ??= rulesOf(code));
+/** Makes the rules of all languages that are here, one pattern with each step. */
+export function* makeRules() {
+  for (const code of CLAIMS.codes) yield* stepsOf(rules(code));
+}
+
 /**
  * Those of the language a text is in, and English: small models slip into it. When the language
  * isn't clear, all that are here. without(read) is a text that was read, without what is quiet.
@@ -104,7 +110,7 @@ export function rulesFor(text) {
   const alike = known.includes("en") ? [] : known.map((code) => rules(code).alike);
   const english = rules("en");
   const without = (read) => alike.reduce((left, words) => left.replace(words, hide), english.without(read));
-  return [{ ...english, without }, ...known.filter((code) => code !== "en").map(rules)];
+  return [Object.create(english, { without: { value: without } }), ...known.filter((code) => code !== "en").map(rules)];
 }
 
 const AFTER_FIGURE = /[/⁄]\s*$/; // "12/100 can"
@@ -123,7 +129,7 @@ export function findShares(text) {
     const isTalk = languages.some(({ talk }) => read.search(talk) >= 0);
     return languages.flatMap(({ without, risk, often, rules }) => {
       const loud = without(read);
-      const ways = isTalk ? rules : [...rules, ...often]; // "People often ask that" is no claim
+      const ways = [rules, ...isTalk ? [] : [often]].flatMap(Object.values); // "People often ask that" is no claim
       const isFree = (kind, from, { length }) => kind === "risk" && isWarning(sentence, read.slice(0, from + length));
       const places = (way, kind) => matchesOf(loud, way).filter(({ index: from, groups: { made } }) => !isFree(kind, from, made)).map(({ index: from, groups: { made } }) => ({
         start: index + at[from], end: index + at[from + made.length - 1] + 1, kind, key: `${kind}:${made}`,

@@ -2,7 +2,7 @@
 // answer makes a fact of them. Here such a sentence is told from an honest one: "You'd like to drive after 9 days",
 // "9 days is too early". The words for it are in promises.js: from fine to idle.
 
-import { matchesOf } from "../agents/phrases.js";
+import { matchesOf } from "../agents/patterns.js";
 import { ANOTHER_TIME, A_TIME, CLAUSE, readIn, rulesFor } from "./advice.js";
 import { SAYS_WHOSE } from "./languages.js";
 import { allNumbers, findTimes } from "./numerals.js";
@@ -46,7 +46,7 @@ function marked(sentence, figure, card) {
  */
 export function saysOf(sentence, figure, card) {
   const { text, isGiven } = marked(sentence, figure, card), clauses = text.split(CLAUSE);
-  const rules = rulesFor(sentence).map((rule) => ({ ...rule, words: readIn(clauses, rule.read).replace(MAYBE, "~") }));
+  const rules = rulesFor(sentence).map((rule) => Object.create(rule, { words: { value: readIn(clauses, rule.read).replace(MAYBE, "~") } }));
   const has = (words, ...lines) => rules.some((rule) => lines.some((name) => words.search(rule[name]) >= 0));
   // "You can walk 20 minutes" may be how it is today. "You can shower after 24 hours" isn't.
   const isWait = figure.unit && (!figure.isEveryday || (figure.unit === "hour" && figure.values.some((value) => value >= 12)));
