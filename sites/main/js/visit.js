@@ -620,9 +620,14 @@ export class Visit extends Emitter {
     if (this.sheet) this.#layOut();
   }
 
+  /** Those of the studies behind some cards that have been withdrawn. */
+  withdrawnBehind(cards) {
+    return studiesBehind(cards).filter(({ url }) => this.saidOf(url)?.isWithdrawn);
+  }
+
   /** Whether one of the studies behind a card has been withdrawn. Then nobody should rely on it. */
   isWithdrawn(card) {
-    return studiesBehind([card]).some(({ url }) => this.saidOf(url)?.isWithdrawn);
+    return this.withdrawnBehind([card]).length > 0;
   }
 
   /** The hospital the visitor picked: { code, name, town, url }, or null. */

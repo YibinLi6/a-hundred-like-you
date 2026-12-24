@@ -4,7 +4,7 @@
 import { PERIOD, sayAnswer, sayChange } from "../../count/sentences.js";
 import { canSay, capital, inEnglish, moment, ours, SPACE, spokenNow, t, together } from "../../ui/translate.js";
 import { forEveryone } from "./facts.js";
-import { onPaper, sayGone, withdrawnIn } from "./studies-words.js";
+import { onPaper, sayGone } from "./studies-words.js";
 import { asMe, fromMe, lower, SAY, short, wentWrong } from "./wording.js";
 
 /** The id of the one question that is the page's own: it is about what went wrong for some. */
@@ -139,7 +139,7 @@ export function saySheet(visit, { lines, known = null, pain = null, whose = null
     forecast: fromMe(SAY.forecast, whose),
     key: counted.length > 0 ? t`Black figures are the first number, striped ones the next, empty ones the others.` : "",
     source: counted.length > 0 ? t`Counted from answers NHS England publishes about first operations ${PERIOD}. Only people who answered both times are in it.` : "",
-    gone: withdrawnIn(visit, visit.takenOff).map(sayGone),
+    gone: visit.withdrawnBehind(visit.takenOff).map(sayGone),
     ...fromWhere(visit, lines),
     made: t`Made with A Hundred Like You, ${location.host}.`,
   };

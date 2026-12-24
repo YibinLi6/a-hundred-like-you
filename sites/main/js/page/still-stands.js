@@ -1,11 +1,11 @@
 // Whether the studies behind our cards still stand. CiteGuard can look that up after one tap (citeguard.js): beside the
-// page for the appointment for all the questions on it, and on each card of the evidence desk.
+// page for the appointment for all the questions on it, on each card of the evidence desk, and where the guide offers it.
 
 import { el, fill } from "../../ui/dom.js";
 import { tell } from "../../ui/ears.js";
 import { SPACE, t, together } from "../../ui/translate.js";
 import { studiesBehind } from "../studies.js";
-import { CARD, QUESTIONS, sayStudies, source, whoFound, withdrawnIn } from "./studies-words.js";
+import { CARD, QUESTIONS, sayStudies, source, whoFound } from "./studies-words.js";
 
 const OUT_OF_REACH = t`CiteGuard can't be reached right now. That says nothing about the studies.`;
 const NOT_WRONG = t`That alone does not make a study wrong.`;
@@ -49,7 +49,7 @@ export function stillStands(page) {
   ];
 
   function draw() {
-    const { now } = citeGuard, gone = withdrawnIn(visit, visit.takenOff), { studies, open, says: main, who, more, citesBad } = sayStudies(visit, cards), isSilent = citeGuard.isSilentOn(open);
+    const { now } = citeGuard, gone = visit.withdrawnBehind(visit.takenOff), { studies, open, says: main, who, more, citesBad } = sayStudies(visit, cards), isSilent = citeGuard.isSilentOn(open);
     element.hidden = studies.length + gone.length === 0;
     fill(sheets, [...gone, ...studies].map(({ url }) => {
       const said = visit.saidOf(url) ?? now?.said.get(url);
@@ -91,7 +91,7 @@ export function onCard(page, card, question) {
   } });
 
   function draw() {
-    const { now } = citeGuard, gone = withdrawnIn(visit, [card]), { open, says, who, more, citesBad } = sayStudies(visit, [card], CARD), isSilent = citeGuard.isSilentOn(open);
+    const { now } = citeGuard, gone = visit.withdrawnBehind([card]), { open, says, who, more, citesBad } = sayStudies(visit, [card], CARD), isSilent = citeGuard.isSilentOn(open);
     first.hidden = gone.length === 0;
     last.hidden = studies.length === 0 || !first.hidden; // some cards only name rules or a search
     if (question) question.hidden = !first.hidden;
@@ -108,4 +108,32 @@ export function onCard(page, card, question) {
   const off = citeGuard.onChange(() => (last.isConnected ? draw() : off())); // a card is often drawn anew
   draw();
   return { first, last };
+}
+
+/**
+ * For the guide, which has offered to have some studies looked up (../studies-asks.js). The button is below its words, and
+ * a typed yes is as good as the tap. Then the guide says what was found. Whoever has gone on meanwhile isn't called back:
+ * it stands in the list of all that was said, and on the cards.
+ *
+ * :param turn: the finished turn, with `studies`
+ * :param ways: the other buttons that belong to its words
+ */
+export function byGuide(page, { parts, studies: { studies, isAgreed } }, ways) {
+  const { visit, citeGuard, places, voice: { agents, guide } } = page;
+  const button = (words) => el("button", { class: "btn small", type: "button", onClick: () => {
+    look();
+    tell(t`CiteGuard is looking.`, () => citeGuard.now !== null);
+  } }, words);
+
+  async function look() {
+    const place = places.now, last = agents.transcript.at(-1);
+    guide.working(t`CiteGuard is looking.`);
+    await citeGuard.ask(studies);
+    const text = agents.toldOf(studies), open = studies.filter(({ url }) => !visit.saidOf(url));
+    if (agents.busy || places.now !== place || agents.transcript.at(-1) !== last) return agents.note(text);
+    guide.say(text, { whole: true, ways: [open.length > 0 && button(open.length < studies.length ? askRest(open.length) : t`Ask CiteGuard`)] });
+  }
+
+  if (isAgreed) look();
+  else guide.show(parts, { whole: true, ways: [button(t`Ask CiteGuard`), ways] });
 }

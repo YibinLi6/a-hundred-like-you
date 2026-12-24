@@ -132,6 +132,17 @@ export default {
   noCoward: "Bien réfléchir avant une opération n'a rien de lâche. Je ne peux pas dire qui a raison, mais je peux vous montrer comment cela s'est passé pour d'autres ou vous aider à noter quoi demander à votre chirurgien.",
   afraid: "Il n'y a aucune honte à avoir peur d'une opération. Je peux vous montrer comment cela s'est passé pour d'autres ou vous aider à noter quoi demander à votre chirurgien.",
 
+  onTheCards: "Chaque fiche dit combien de personnes ont été étudiées et ce qu'il faut garder à l'esprit.", // not read yet
+  askCiteGuard: "CiteGuard, le site d'une autre équipe, peut vérifier si une étude a été retirée, et seuls les numéros des études y sont envoyés. Dois-je lui demander ?", // not read yet
+  isLooking: "CiteGuard est en train de vérifier.", // not read yet
+  notWithdrawn: (n, name) => (n === 1 ? `Cette étude n'a pas été retirée : ${name}.` : `Aucune de ces ${n} études n'a été retirée.`), // not read yet
+  withdrawn: (name) => `Cette étude a été retirée : ${name}. Ne vous y fiez pas.`, // not read yet
+  lookedOn: (day) => `CiteGuard, le site d'une autre équipe, a vérifié le ${day}.`, // not read yet
+  citesWithdrawn: (name) => `${name}, cite un travail qui a été retiré, mais cela seul ne rend pas une étude fausse.`, // not read yet
+  halfLooked: "Il n'a pas toujours pu consulter les deux registres de la recherche.", // not read yet
+  noWordOn: (n) => (n === 1 ? "Il n'a pas répondu pour une autre, et cela ne dit rien sur elle." : `Il n'a pas répondu pour ${n} autres, et cela ne dit rien sur elles.`), // not read yet
+  noCiteGuard: "CiteGuard n'est pas joignable pour le moment, et cela ne dit rien sur les études.", // not read yet
+
   and: "et",
   or: "ou",
   heard: (words) => `J'ai entendu ${words}.`,

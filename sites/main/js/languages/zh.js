@@ -129,6 +129,17 @@ export default {
   noCoward: "对手术多想一想并不是胆小。谁对谁错我不能说，但我可以让您看到其他人后来怎么样，或帮您写下要问外科医生的问题。",
   afraid: "害怕手术并不丢人。我可以让您看到其他人后来怎么样，或帮您写下要问外科医生的问题。",
 
+  onTheCards: "每张卡片都写着研究了多少人，以及要注意什么。", // not read yet
+  askCiteGuard: "CiteGuard是另一个团队的网站，可以查一项研究有没有被撤回，发给它的只有研究的编号。要我去问吗？", // not read yet
+  isLooking: "CiteGuard正在查。", // not read yet
+  notWithdrawn: (n, name) => (n === 1 ? `这项研究没有被撤回：${name}。` : `这${n}项研究都没有被撤回。`), // not read yet
+  withdrawn: (name) => `这项研究已被撤回：${name}。请不要相信它。`, // not read yet
+  lookedOn: (day) => `CiteGuard是另一个团队的网站，它在${day}查过。`, // not read yet
+  citesWithdrawn: (name) => `${name}：这项研究引用了一篇已被撤回的论文，但仅凭这一点，不能说明一项研究是错的。`, // not read yet
+  halfLooked: "它要查两个研究数据库，有时只查到了一个。", // not read yet
+  noWordOn: (n) => `另外${n}项它没有回答，这不说明${n === 1 ? "那项" : "那些"}研究有没有被撤回。`, // not read yet
+  noCiteGuard: "现在连接不上CiteGuard，这不说明这些研究有没有被撤回。", // not read yet
+
   join: (quotes, last) => `${quotes.slice(0, -1).join("、")}${last}${quotes.at(-1)}`,
   and: "和",
   or: "或",

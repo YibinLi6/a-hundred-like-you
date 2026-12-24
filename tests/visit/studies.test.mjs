@@ -49,6 +49,7 @@ test("a withdrawn study takes its question off, whether the card tells of it or 
     assert.ok(!everywhere(visit).includes("E07"), "it doesn't wait below the page either");
     assert.deepEqual(visit.takenOff.map(({ ref }) => ref), ["E07"]);
     assert.deepEqual(visit.cards.map((card) => [card.ref, visit.isWithdrawn(card)]), [["E07", true], ["E11", false]], "the card itself is still here, and has to say so");
+    assert.deepEqual(visit.withdrawnBehind(visit.cards).map(({ url }) => url), [study(number)], "only that one is named");
   }
 });
 

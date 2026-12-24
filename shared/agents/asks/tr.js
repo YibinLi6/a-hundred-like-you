@@ -71,4 +71,10 @@ export default {
   helloAlone: "merhaba/selam/selamlar/merhabalar/günaydın | iyi günler/akşamlar/geceler/sabahlar | merhaba iyi günler/akşamlar | nasılsın/nasılsınız | merhaba nasılsın/nasılsınız",
   thanksAlone: `teşekkürler/teşekkür/sağol/sağolun/eyvallah | teşekkür ederim/ederiz | çok teşekkürler/teşekkür/sağol/sağolun | çok teşekkür ederim/ederiz | sağ ol/olun | çok sağ ol/olun
     yardım/yardımın/yardımınız/cevap/cevabın/cevabınız için teşekkürler/teşekkür/sağol/sağolun | yardım/yardımın/yardımınız/cevap/cevabın/cevabınız için teşekkür ederim/ederiz | yardım/yardımın/yardımınız/cevap/cevabın/cevabınız için çok teşekkürler/teşekkür | tamam/peki/hayır teşekkürler/sağol/sağolun | tamam/peki/hayır teşekkür ederim`,
+  study: "çalışma/çalışmalar/çalışmanın/çalışmaların/çalışmaya/çalışmalara/çalışmayı/çalışmaları/çalışmadan/çalışmalardan/araştırma*/makale*/kart/kartlar/kartın/kartların/karta/kartlara",
+  stands: `@study … geri çekil*/alın* | geri çekil*/alın* … @study | @study … çürütül*/geçersiz*/yalanlan*/eskimiş/eskidi | bu/şu/o @study … hâlâ/hala/halen … geçerli*/doğru*/güncel* | hâlâ/hala/halen … geçerli*/güncel* … @study | bu/şu/o @study … geçerli/güncel mi/mı/mu`,
+  standsAlone: `geri çekildi/çekildiler/çekilmiş/alındı/alınmış mi/mı | bu/bunlar/onlar/o/şu/biri/bazıları geri çekildi/çekildiler/çekilmiş/alındı/alınmış mi/mı | geri çekilen/çekilmiş/alınan var/olan mı/mi/var
+    hâlâ/hala/halen geçerliler/günceller mi/mı/mu | bunlar/onlar hâlâ/hala/halen geçerli/geçerliler/doğru/güncel mi/mı/mu`,
+  sound: `@study … güven*/inan* | bu/şu/o/bunlar/onlar @study iyi/ciddi/sağlam/sahte/uydurma/kaliteli/gerçek/doğru mi/mı/mu | @study ne kadar iyi/ciddi/sağlam/kaliteli/doğru | bunlar/onlar/bu iyi/ciddi/sağlam/gerçek/sahte @study mi/mı | bu iyi/ciddi/sağlam/gerçek bir @study mi/mı | @study … kalite*`,
+  soundAlone: `onlara/bunlara güvenebilir/inanabilir/güvenmeli/inanmalı miyim/miyiz/mıyım/mıyız | onlara/bunlara güvenilir/inanılır mi/mı | bunlar/onlar güvenilir/güvenilirler/inandırıcı mi/mı | bunlar/onlar ne kadar güvenilir`,
 };

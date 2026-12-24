@@ -12,11 +12,11 @@ export function citeGuard(page) {
   const { visit } = page;
   const silent = new Set(); // the links of the studies that it gave no answer about when it was asked last
   const listeners = new Set();
+  let round = null; // a promise, as long as it looks something up
   let now = null; // what it is looking up: { studies, doi, done, said }: the number that is out, how many it is through with, and what it said, by link
   const changed = () => listeners.forEach((listener) => listener());
 
-  async function ask(studies) {
-    if (now) return;
+  async function look(studies) {
     now = { studies, doi: null, done: 0, said: new Map() };
     changed();
     const { agents, asked } = page.voice;
@@ -53,8 +53,14 @@ export function citeGuard(page) {
   }
 
   return {
-    /** Asks about some studies, as studiesBehind() has them. It never fails, and one round has to end before the next. */
-    ask,
+    /** Asks about those of some studies, as studiesBehind() has them, that nobody has looked up yet. It never fails. One round after the other: while it is out for others, this waits. */
+    async ask(studies) {
+      while (round) await round;
+      const open = studies.filter(({ url }) => !visit.saidOf(url));
+      if (open.length === 0) return;
+      round = look(open).finally(() => { round = null; });
+      await round;
+    },
     get now() {
       return now;
     },

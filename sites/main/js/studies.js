@@ -5,6 +5,9 @@
 const STUDY = /^https:\/\/(?:pubmed\.ncbi\.nlm\.nih\.gov\/\d+|pmc\.ncbi\.nlm\.nih\.gov\/articles\/PMC\d+)\/$/;
 export const isStudy = ({ url }) => STUDY.test(url);
 
+/** "Jenkins and others, Physical Therapy, 2008" */
+export const nameOf = ({ source, year }) => [source, year].filter(Boolean).join(", ");
+
 /** The studies behind these cards, each once: [{ url, source, year, desk }]. The ones that the cards tell of come first. */
 export function studiesBehind(cards) {
   const all = new Map();

@@ -6,7 +6,7 @@ import test from "node:test";
 import { inEnglish } from "../../shared/ui/translate.js";
 import { load } from "../agents/helpers/source.mjs";
 
-const { CARD, onPaper, sayGone, sayStudies, whoFound, withdrawnIn } = await load("sites/main/js/page/studies-words.js");
+const { CARD, onPaper, sayGone, sayStudies, whoFound } = await load("sites/main/js/page/studies-words.js");
 
 const link = (number) => `https://pubmed.ncbi.nlm.nih.gov/${number}/`;
 const card = (...numbers) => ({ ref: `E0${numbers[0]}`, desk: "evidence", source: `Author ${numbers[0]}`, year: 2020, url: link(numbers[0]), also: numbers.slice(1).map((number) => ({ url: link(number), source: `Author ${number}` })) });
@@ -62,8 +62,8 @@ test("a card speaks of itself, and of its study as the only one where there is n
   assert.equal(onCard(card(1, 2, 3), { 2: fine, 3: fine }), `2 of the 3 studies behind this card were looked up, and none of them has been withdrawn. ${LOOKED}`);
 });
 
-test("a withdrawn study is named, and only that one", () => {
-  const gone = withdrawnIn(knowing({ 1: fine, 2: { ...fine, isWithdrawn: true } }), [card(1), card(3, 2)]);
+test("a withdrawn study is named, with who found it out", () => {
+  const gone = card(3, 2).also;
   assert.deepEqual(gone.map((study) => inEnglish(sayGone(study))), ["This study has been withdrawn: Author 2. Don't rely on it. Its question is not on this page."]);
   assert.equal(inEnglish(sayGone(card(1))), "This study has been withdrawn: Author 1, 2020. Don't rely on it. Its question is not on this page.");
   assert.equal(inEnglish(whoFound(knowing({ 2: { ...fine, isWithdrawn: true } }), gone)), LOOKED);

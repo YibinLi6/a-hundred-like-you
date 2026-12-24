@@ -18,6 +18,7 @@ import { aboutDesks, ASKED, askedOne, asking, nameOf, whileAsking } from "./aski
 import { isReply, replyRef } from "./found.js";
 import { askForHospital } from "./hospital.js";
 import { offers } from "./offers.js";
+import { byGuide } from "./still-stands.js";
 
 const DOING = {
   guide: t`The guide is reading what you wrote`,
@@ -85,11 +86,11 @@ export function openVoice(page, { base, saved = null }) {
   let shownOnce = false; // the settings are offered once, not after every message
 
   /** What came before something went wrong, and the AI settings, where they help on. */
-  function waysOn({ error }) {
+  function waysOn({ error, studies }) {
     const open = (name) => el("button", { class: "btn small line", type: "button", onClick: () => setup.open() }, name);
     const known = later.length > 0 && toCards(later);
     if (FOR_SETTINGS.includes(error.code)) return [known, open(t`AI settings`)];
-    if (error.code !== "no-ai" || shownOnce || agents.off) return known;
+    if (error.code !== "no-ai" || shownOnce || agents.off || studies) return known;
     shownOnce = true;
     return [known, open(t`Set up the AI guide`)];
   }
@@ -131,7 +132,8 @@ export function openVoice(page, { base, saved = null }) {
     const { answers, parts } = turn;
     if (!answers) {
       page.afterTurn(turn);
-      if (later.length > 0 && turn.ok && !turn.error) guide.show(parts, { ways: [toCards(later)] });
+      if (turn.studies) byGuide(page, turn, turn.error && waysOn(turn));
+      else if (later.length > 0 && turn.ok && !turn.error) guide.show(parts, { ways: [toCards(later)] });
       else if (isOnStage() && sent.some(isReply)) guide.hush(); // it stands there large, and whole
       return;
     }

@@ -8,8 +8,8 @@
 import { openBridge } from "./bridge.js";
 
 const ACTION = "audit_doi";
-/** So long an answer may take, and all of them together, in milliseconds. */
-const EACH = 6000, ALL = 12_000;
+/** So long an answer may take, and all of them together, in milliseconds. Most take half a second. */
+const EACH = 6000, ALL = (n) => Math.max(12_000, 1500 * n);
 
 const isDay = (text) => /^\d{4}-\d\d-\d\dT/.test(text) && Date.parse(text) > 0;
 const isCount = (number) => Number.isInteger(number) && number >= 0;
@@ -45,7 +45,7 @@ export function readReply(reply, doi, now = Date.now()) {
  * :param onAnswer: (doi, said) => hears what came back for each. `said` is null when it was of no use
  * :param each, all: how long one answer may take, and all of them together, in milliseconds
  */
-export async function lookUp(dois, { address, label, onSend = () => {}, onAnswer = () => {}, each = EACH, all = ALL }) {
+export async function lookUp(dois, { address, label, onSend = () => {}, onAnswer = () => {}, each = EACH, all = ALL(dois.length) }) {
   const found = new Map(), late = new AbortController(), stop = () => late.abort();
   const end = setTimeout(stop, all);
   let next = setTimeout(stop, each), bridge = null;

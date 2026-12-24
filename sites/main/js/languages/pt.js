@@ -131,6 +131,17 @@ export default {
   noCoward: "Pensar bem antes de uma operação não é cobardia. Não posso dizer quem tem razão, mas posso mostrar-lhe como correu com outras pessoas ou ajudar a anotar o que perguntar ao cirurgião.",
   afraid: "Não é vergonha nenhuma ter medo de uma operação. Posso mostrar-lhe como correu com outras pessoas ou ajudar a anotar o que perguntar ao cirurgião.",
 
+  onTheCards: "Cada ficha diz quantas pessoas foram estudadas e o que ter em conta.", // not read yet
+  askCiteGuard: "O CiteGuard, o site de outra equipa, pode verificar se um estudo foi retirado, e para lá vão apenas os números dos estudos. Quer que eu pergunte?", // not read yet
+  isLooking: "O CiteGuard está a verificar.", // not read yet
+  notWithdrawn: (n, name) => (n === 1 ? `Este estudo não foi retirado: ${name}.` : `Nenhum destes ${n} estudos foi retirado.`), // not read yet
+  withdrawn: (name) => `Este estudo foi retirado: ${name}. Não confie nele.`, // not read yet
+  lookedOn: (day) => `O CiteGuard, o site de outra equipa, verificou em ${day}.`, // not read yet
+  citesWithdrawn: (name) => `${name}, cita um trabalho que foi retirado, mas isso por si só não torna um estudo errado.`, // not read yet
+  halfLooked: "Nem sempre conseguiu consultar os dois registos de investigação.", // not read yet
+  noWordOn: (n) => (n === 1 ? "Sobre outro não respondeu, e isso não diz nada sobre ele." : `Sobre outros ${n} não respondeu, e isso não diz nada sobre eles.`), // not read yet
+  noCiteGuard: "O CiteGuard não está acessível neste momento, e isso não diz nada sobre os estudos.", // not read yet
+
   and: "e",
   or: "ou",
   heard: (words) => `Ouvi ${words}.`,

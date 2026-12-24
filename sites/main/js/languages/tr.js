@@ -132,6 +132,17 @@ export default {
   noCoward: "Bir ameliyatı iyice düşünmek korkaklık değildir. Kimin haklı olduğunu söyleyemem, ama başkalarında nasıl olduğunu gösterebilir ya da cerrahınıza ne soracağınızı yazmanıza yardım edebilirim.",
   afraid: "Ameliyattan korkmak utanılacak bir şey değildir. Başkalarında nasıl olduğunu gösterebilir ya da cerrahınıza ne soracağınızı yazmanıza yardım edebilirim.",
 
+  onTheCards: "Her kart, kaç kişinin incelendiğini ve nelere dikkat etmek gerektiğini söyler.", // not read yet
+  askCiteGuard: "Başka bir ekibin sitesi olan CiteGuard, bir çalışmanın geri çekilip çekilmediğine bakabilir ve oraya yalnızca çalışmaların numaraları gider. Sorayım mı?", // not read yet
+  isLooking: "CiteGuard bakıyor.", // not read yet
+  notWithdrawn: (n, name) => (n === 1 ? `Bu çalışma geri çekilmemiş: ${name}.` : `Bu ${n} çalışmanın hiçbiri geri çekilmemiş.`), // not read yet
+  withdrawn: (name) => `Bu çalışma geri çekilmiş: ${name}. Ona güvenmeyin.`, // not read yet
+  lookedOn: (day) => `Başka bir ekibin sitesi olan CiteGuard ${day} tarihinde baktı.`, // not read yet
+  citesWithdrawn: (name) => `${name}: bu çalışma geri çekilmiş bir çalışmaya atıf yapıyor, ama bu tek başına bir çalışmayı yanlış yapmaz.`, // not read yet
+  halfLooked: "Her zaman iki araştırma kaydına da bakamadı.", // not read yet
+  noWordOn: (n) => (n === 1 ? "Diğer çalışma için yanıt vermedi, ve bu onun hakkında bir şey söylemez." : `Diğer ${n} çalışma için yanıt vermedi, ve bu onlar hakkında bir şey söylemez.`), // not read yet
+  noCiteGuard: "CiteGuard'a şu anda ulaşılamıyor, ve bu çalışmalar hakkında bir şey söylemez.", // not read yet
+
   and: "ve",
   or: "veya",
   heard: (words) => `Şunu duydum: ${words}.`,

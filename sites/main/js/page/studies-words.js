@@ -3,11 +3,9 @@
 
 import { el } from "../../ui/dom.js";
 import { moment, t, together } from "../../ui/translate.js";
-import { studiesBehind } from "../studies.js";
+import { nameOf, studiesBehind } from "../studies.js";
 
-/** "Jenkins and others, Physical Therapy, 2008" */
-export const nameOf = ({ source, year }) => [source, year].filter(Boolean).join(", ");
-/** The same as a link to it. */
+/** A study's name as a link to it. */
 export const source = (one) => el("a", { href: one.url, target: "_blank", rel: "noopener noreferrer", lang: "en" }, nameOf(one));
 
 /** What stands on the studies: the questions on the page for the appointment, or a card. */
@@ -46,7 +44,7 @@ function sayHalf(studies, all) {
  *   says         the main sentence: "None of the 3 studies behind these questions has been withdrawn." Null while nothing is known
  *   who, more    what goes with it, one sentence and a list of some
  *   citesBad     whether one of them cites a work that has been withdrawn
- * It is not made for cards with a withdrawn study behind them: see withdrawnIn().
+ * It is not made for cards with a withdrawn study behind them: see Visit.withdrawnBehind().
  *
  * :param words: what stands on the studies, QUESTIONS or CARD
  */
@@ -69,9 +67,7 @@ export function onPaper(visit, cards) {
   return says ? together(says, who, ...more) : "";
 }
 
-/** Those of the studies behind some cards that have been withdrawn. */
-export const withdrawnIn = (visit, cards) => studiesBehind(cards).filter(({ url }) => visit.saidOf(url)?.isWithdrawn);
-/** Who found that out about them. */
+/** Who found out that these have been withdrawn. */
 export const whoFound = (visit, studies) => sayWho(studies.map(({ url }) => visit.saidOf(url)));
 /** What the paper says of a study that a question on it came from, once it has been withdrawn. */
 export const sayGone = (study) => t`This study has been withdrawn: ${nameOf(study)}. Don't rely on it. Its question is not on this page.`;

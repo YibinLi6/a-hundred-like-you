@@ -11,6 +11,7 @@ import { isOnlyLife } from "./life.js";
 import { findsGoals, latestWords, toolsWanted } from "./route.js";
 import { sentencesIn } from "./sentences.js";
 import { since } from "./since.js";
+import { nameOf } from "./studies.js";
 
 // What was heard, in two sentences a visitor can be told.
 function heard(goals, visit) {
@@ -50,7 +51,8 @@ export function visitActions(visit, { isCalm = () => false, notice = () => {} } 
     execute: ({ card = "" }) => {
       const wanted = cardMeant(visit, card);
       if (!wanted) return { about: ABOUT, on_the_page: visit.describe(), next: "Answer what they asked, in one or two short sentences. If this doesn't say, tell them you don't know." };
-      const { ref, title, says, appliesTo, limits } = wanted;
+      const { ref, title, says, appliesTo, limits } = wanted, gone = visit.withdrawnBehind([wanted]);
+      if (gone.length > 0) return { card: `[${ref}]`, title, report: gone.map((study) => say().withdrawn(nameOf(study))).join(" ") };
       return { card: `[${ref}]`, title, says, tried_on: appliesTo, keep_in_mind: limits, next: `Answer from this in one or two short sentences. Leave its numbers out, and end with [${ref}].` };
     },
   };

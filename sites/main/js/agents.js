@@ -16,6 +16,7 @@ import { showReply } from "./replies.js";
 import { requestForDesk } from "./requests.js";
 import { deskAskedFor, findsGoals, isForADesk, knownAnswer, latestWords, toolNeeded, toolsFor, toolsWanted } from "./route.js";
 import { learn, named, overallOf, sentencesIn, withTheTaps, worriesOf } from "./sentences.js";
+import { StudiesAsked } from "./studies-asks.js";
 
 // Without an example to copy: a small model sends the example.
 const TOOL_NOTES = {
@@ -32,7 +33,10 @@ const KEEP = "Keep"; // the word on the page's button, which the guide may name 
 const PATIENCE = { free: 5_000, own: 12_000 };
 const NOTHING_NEW = { emergency: "no", joint: "not said", goals: [], unasked: [], also: [] }; // then the words count
 
-/** It has one more event than the others: "offers", when the guide offers to ask something else. */
+/**
+ * It has one more event than the others: "offers", when the guide offers to ask something else. A turn has one more part when
+ * the guide has offered to have studies looked up: `studies`, as StudiesAsked.next() returns it.
+ */
 export class VisitAgents extends Agents {
   #visit;
   #neighbours;
@@ -43,6 +47,7 @@ export class VisitAgents extends Agents {
   #isCalm = false; // the visitor has said that nothing urgent is happening
   #guessed = null; // the code of the hospital that only their words named so far
   #notMeant = new Set(); // hospitals they said they did not mean
+  #studies; // what they ask about the studies behind the cards
   #whichAi = ""; // the answer, when the last message asks which AI this is or who pays for it
   unsaid = null; // what the page says once the joint is known
 
@@ -124,10 +129,14 @@ export class VisitAgents extends Agents {
     this.#visit = visit;
     this.#neighbours = neighbours;
     this.#offers = new Offers(visit);
+    this.#studies = new StudiesAsked(visit);
     this.on("said", ({ who, parts }) => { if (who === "guide") this.#named = parts.flatMap(({ ref }) => ref ?? []); });
     this.on("change", () => this.#tellOffers());
     visit.on("change", ({ what }) => {
-      if (what === "scene") this.#named = [];
+      if (what === "scene") {
+        this.#named = [];
+        this.#studies.forget();
+      }
       this.#tellOffers();
     });
   }
@@ -242,7 +251,7 @@ export class VisitAgents extends Agents {
   }
 
   #known() {
-    return knownAnswer(this.#visit, { named: this.#named, askedAt: this.#askedAt, whichAi: this.#whichAi });
+    return this.#studies.answer(this.#named) ?? knownAnswer(this.#visit, { named: this.#named, askedAt: this.#askedAt, whichAi: this.#whichAi });
   }
 
   /** Takes what the visitor typed, with or without AI. Returns what Agents.send returns. */
@@ -254,6 +263,7 @@ export class VisitAgents extends Agents {
     const before = things();
     this.#isCalm = options.goOn === true;
     const turn = await super.send(text, options);
+    turn.studies = this.#studies.next(turn.text);
     if (turn.urgent) visit.reword(turn.urgent.rest);
     if (this.#neighbours.finish()) return turn;
     if (visit.goals.length || things() > before || !turn.ok || turn.urgent || turn.byWords || turn.asked || callsForHelp(turn.text)) return turn;
@@ -295,6 +305,8 @@ export class VisitAgents extends Agents {
     const visit = this.#visit, before = visit.goals.length;
     await this.#learn(words);
     this.#offers.notice(words);
+    const onStudies = this.#studies.answer(this.#named); // before "Can I trust it?" is taken for trust in the knee
+    if (onStudies) return onStudies;
     const asksADesk = isForADesk(visit); // before the words are goals
     const desks = asksADesk && !this.#known() ? toolsWanted(visit).flatMap((tool) => (tool in SEARCH && visit.partners?.desk(tool)) || []) : [];
     if (desks.length) return desks.map(({ host, kind }) => ({ host, request: requestForDesk(visit, kind) }));
@@ -306,6 +318,11 @@ export class VisitAgents extends Agents {
     if (asksADesk || (why === "no-match" && visit.finder.asksSomething(words))) return joined([needsAi, isSetUp ? askLater : setOneUp]);
     if (understood) return isSetUp ? nothingNew : joined([noAi, thereAlready]);
     return isSetUp && before > 0 ? null : say;
+  }
+
+  /** What CiteGuard, another team's website, has found about some studies, in the words of the guide. */
+  toldOf(studies) {
+    return this.#studies.told(studies);
   }
 
   inEnglish() {
@@ -335,7 +352,7 @@ export function pageState(visit) {
     "The page right now, for you to know. The visitor sees it, so do not describe it.",
     `Joint: ${joint}. ${goals.length ? `Goals: ${goals.map(goal).join("; ")}.` : "No goals yet."}`,
     `On screen: ${onScreen(visit)}`,
-    visit.cards.length ? `Cards: ${visit.cards.map(({ ref, title }) => `[${ref}] ${title}`).join("; ")}.` : "",
+    visit.cards.length ? `Cards: ${visit.cards.map((card) => `[${card.ref}] ${card.title}${visit.isWithdrawn(card) ? " (withdrawn, so don't use it)" : ""}`).join("; ")}.` : "",
     `Sheet: ${sheet}.`,
   ].filter(Boolean).join("\n");
 }
