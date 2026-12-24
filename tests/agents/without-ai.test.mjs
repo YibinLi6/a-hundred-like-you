@@ -53,17 +53,27 @@ async function inTurn(...messages) {
   return { visit, heard };
 }
 
-test("a question for one of the desks is not taken for the wish that is on the page already", async () => {
+const forTheRecoveryDesk = (request) => [{ host: "recovery.localhost", request }];
+
+test("a question for one of the desks is not taken for the wish that is on the page already: it goes there", async () => {
   const { heard: [first, second, third] } = await inTurn("I want to kneel in my garden again after a new knee.", "When can I kneel again?", "I want to kneel again.");
   assert.match(first, /^I looked for key words in what you wrote\. Please keep what fits/);
-  assert.equal(second, "Without an AI I can't answer that. Please ask me again later.");
+  assert.deepEqual(second, forTheRecoveryDesk("New knee: When can I kneel again?"));
   assert.equal(third, "I looked for key words in what you wrote and found nothing new.");
 });
 
-test("what its words say about a goal still counts", async () => {
+test("such a question goes to the desk also when it holds a goal, as it does with an AI", async () => {
   const { visit, heard } = await inTurn("When can I climb the stairs after a new hip?");
+  assert.deepEqual(visit.goals, []);
+  assert.deepEqual(heard[0], forTheRecoveryDesk("When can I climb the stairs after a new hip?"));
+});
+
+test("while the desks are not known, its words still say what the goal is", async () => {
+  const { agents, visit } = await openPage(), words = "When can I climb the stairs after a new hip?";
+  visit.partners = null;
+  visit.say(words);
+  assert.equal(await agents.withoutAi(words, "relay-unreachable"), "Without an AI I can't answer that. Please keep what fits and drop the rest.");
   assert.deepEqual(visit.goals.map(({ question }) => question), ["hip-stairs"]);
-  assert.equal(heard[0], "Without an AI I can't answer that. Please keep what fits and drop the rest.");
 });
 
 test("a wish comes before the question that follows it", async () => {

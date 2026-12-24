@@ -95,11 +95,15 @@ test("a request says which joint, as soon as somebody knows", async () => {
   assert.deepEqual(requests(), ["What should somebody who lives alone get ready before a new hip?"]);
 });
 
-test("there is nothing to offer without an AI, or before the desks are known", async () => {
-  const { visit, agents, partners } = await visiting(KNEEL);
+test("it offers the same without an AI, because its two desks answer by code, too", async () => {
+  const { agents } = await visiting(KNEEL, { told: [["alone", "I live alone"]] }), before = agents.offers;
   agents.ai = "none";
-  assert.deepEqual(agents.offers, []);
-  Object.assign(agents, { ai: "free" });
+  assert.equal(before.length, 2);
+  assert.deepEqual(agents.offers, before);
+});
+
+test("there is nothing to offer before the desks are known", async () => {
+  const { visit, agents, partners } = await visiting(KNEEL);
   visit.partners = null;
   assert.deepEqual(agents.offers, []);
   visit.partners = partners;

@@ -63,7 +63,7 @@ export function offers({ agents, stage, ask, write, read, keepRoom }) {
   let heard = []; // the ids of those that a screen reader was told about, once
 
   function draw() {
-    const all = agents.mode === "none" ? [] : agents.offers ?? [], hidden = !(isPlace && (isGoing || (isTime && !isLater && all.length)));
+    const all = agents.offers ?? [], hidden = !(isPlace && (isGoing || (isTime && !isLater && all.length)));
     if ((hidden || isGoing) && element.contains(document.activeElement)) element.parentElement.focus({ preventScroll: true });
     element.hidden = hidden;
     element.parentElement?.classList.toggle("handing", isGoing && !hidden);

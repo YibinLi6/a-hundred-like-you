@@ -131,8 +131,8 @@ export function openVoice(page, { base, saved = null }) {
       return;
     }
     if (!turn.ok || !came.length) return;
-    const everybody = came.length === turn.asked;
-    guide.show(everybody ? inTitles(came) : parts, { whole: everybody, ways: [toCards([...new Set(came.flatMap(({ refs }) => refs))])] });
+    const everybody = came.length === turn.asked, titles = everybody && [...inTitles(came), { type: "text", text: turn.note ? ` ${turn.note}` : "" }];
+    guide.show(titles || parts, { whole: everybody, ways: [toCards([...new Set(came.flatMap(({ refs }) => refs))])] });
   }
 
   let replies = null; // what the desks send while the guide asks what it offered: [{ site, request, refs }]

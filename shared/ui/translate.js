@@ -63,6 +63,9 @@ export function t(english, ...gaps) {
   });
 }
 
+/** Words that are in this language, whichever the page speaks, such as a card that nobody has translated. A screen reader has to know. */
+export const inLanguage = (lang, text) => new Sentence(() => [{ lang, pieces: [String(text)] }]);
+
 /** A text that can be one of the page's sentences, or somebody's own words, which stay as they are. */
 export const ours = (text) => new Sentence((language) => (Object.hasOwn(language.sentences, text) ? t(text).say(language) : [text]));
 
@@ -129,11 +132,13 @@ const isMarked = (piece) => piece?.text !== undefined && !piece.nodeType;
 
 const textOf = (pieces) => pieces.map((piece) => (typeof piece === "string" ? piece : piece.pieces ? textOf(piece.pieces) : piece.text ?? piece.textContent)).join("");
 
-/** Neighbouring strings put together. */
+/** Neighbouring strings put together, and what is in the same other language. */
 function joined(pieces) {
   const all = [];
   for (const piece of pieces) {
-    if (typeof piece === "string" && typeof all.at(-1) === "string") all.push(all.pop() + piece);
+    const last = all.at(-1);
+    if (typeof piece === "string" && typeof last === "string") all.push(all.pop() + piece);
+    else if (piece.pieces && last?.pieces && piece.lang === last.lang) all.push({ ...all.pop(), pieces: joined([...last.pieces, ...piece.pieces]) });
     else if (piece !== "") all.push(piece);
   }
   return all;

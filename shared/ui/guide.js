@@ -16,8 +16,8 @@ import { calm, el, fill, fitToText, label } from "./dom.js";
 import { tell } from "./ears.js";
 import { countOnce } from "./once.js";
 import { panel } from "./panel.js";
-import { nodesOf, textOf, whyOf } from "./parts.js";
-import { moment, Sentence, t } from "./translate.js";
+import { inWords, nodesOf, spokenOf, whyOf } from "./parts.js";
+import { moment, t } from "./translate.js";
 
 export const GUIDE_WORDS = {
   box: t`Ask the guide, in any language`,
@@ -152,7 +152,7 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
     if (isWhole || (help && !before.firstChild)) return;
     const style = getComputedStyle(line), most = parseFloat(style.lineHeight) * (Number(style.getPropertyValue("--caption-lines")) || 2) + 2;
     if (line.offsetHeight <= most) return;
-    const pieces = shown.flatMap((node) => (typeof node === "string" || node instanceof Sentence ? String(node).split(/(?<=\s)/) : [node]));
+    const pieces = inWords(shown);
     const rest = el("button", { type: "button", onClick: openAll }, say.more);
     let fits = 0, tooMany = pieces.length;
     while (tooMany - fits > 1) {
@@ -223,7 +223,7 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
   });
   agents.on("said", ({ who, parts }) => {
     // Whole, and only once it is complete. A notice in front of the page (urgent.js) says the same itself.
-    if (who !== "visitor") tell(textOf(parts, { card }), () => !document.querySelector(".urgent[open]"));
+    if (who !== "visitor") tell(spokenOf(parts, { card }), () => !document.querySelector(".urgent[open]"));
     if (everything.element.open) drawAll();
   });
 

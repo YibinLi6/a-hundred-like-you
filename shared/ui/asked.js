@@ -22,7 +22,13 @@ export const ASKED_WORDS = {
   sites: {
     title: (n, number) => (n === 1 ? t`${number} other website` : t`${number} other websites`), none: t`The guide asks you before it sends anything to one.`,
     /** Whose website it is, for one entry of the log. */
-    whose: () => t`somebody else's website`, back: t`It answered:`, exact: t`Its exact words`, left: t`Where you see dots, we left something out.`,
+    whose: () => t`somebody else's website`, back: t`It answered:`,
+    /** For an entry that no AI had a part in: because there was none, or because it failed. */
+    byCode: {
+      alone: t`No AI took part. This page sent the words, and the website found the answer by itself.`,
+      instead: t`The AI gave no answer we could use. So this page sent the words without it, and the website found the answer by itself.`,
+    },
+    exact: t`Its exact words`, left: t`Where you see dots, we left something out.`,
   },
   ai: {
     title: (n, number) => (n === 1 ? t`${number} call to an AI` : t`${number} calls to an AI`),
@@ -94,8 +100,9 @@ export function mountAsked(button, { agents, words = {}, desks = null, card = ()
 
   const drawSites = (entries) => part(new Set(entries.map(({ to }) => to)).size, say.sites.title, entries.length === 0 ? el("p", {}, say.sites.none)
     : entries.map((entry) => el("div", { class: "stack" },
-      el("p", {}, time(entry.at), " ", el("b", {}, entry.url ? el("a", { href: entry.url, target: "_blank", rel: "noopener noreferrer" }, entry.site) : entry.site), ", ", say.sites.whose(entry), el("br"), entry.to),
+      el("p", {}, time(entry.at), " ", el("b", {}, entry.url ? el("a", { href: entry.url, target: "_blank", rel: "noopener noreferrer" }, entry.site) : entry.site), ", ", say.sites.whose(entry), el("br"), t`${entry.to}, ${entry.size} characters`),
       el("blockquote", { class: "t-sub" }, el("q", {}, entry.what)),
+      entry.byCode && el("p", {}, say.sites.byCode[entry.byCode]),
       entry.failed ? el("p", {}, entry.failed) : entry.reply && drawReply(entry))));
 
   const written = ({ role, content, tool_calls: calls }) => `${role}:\n${content ?? ""}${calls ? `\n${JSON.stringify(calls.map((call) => call.function), null, 1)}` : ""}`;

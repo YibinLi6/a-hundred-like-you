@@ -115,6 +115,7 @@ export default {
   needsAi: "Ohne KI kann ich das nicht beantworten.",
   askLater: "Bitte fragen Sie mich später noch einmal.",
   setOneUp: "Sie können eine einrichten oder durch Antippen weitermachen.",
+  inEnglish: "Das ist auf Englisch. Ohne KI kann ich es nicht übersetzen.",
   byWords: "Ich habe in Ihrem Text nach Stichwörtern gesucht.",
   keepRest: "Behalten Sie, was passt, und entfernen Sie den Rest.",
   nothingNew: "Ich habe in Ihrem Text nach Stichwörtern gesucht und nichts Neues gefunden.",
