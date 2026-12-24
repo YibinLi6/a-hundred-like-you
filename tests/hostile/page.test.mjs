@@ -300,7 +300,16 @@ describe("a desk with bad files", { concurrency: 3, skip }, () => {
   /** What the count of a visitor says when these files are different: { "the address": (bytes) => their new bytes }. */
   async function countWith(t, changes) {
     const page = await openPage(t, sites, { kept: visitWith(["knee-kneel"]), place: { scene: "answer", question: "knee-kneel" }, path: "#/answer", expected: /./, before: async (page) => {
-      for (const [address, change] of Object.entries(changes)) await page.context().route(address, async (route) => { const response = await route.fetch(); await route.fulfill({ response, body: change(Buffer.from(await response.body())) }); });
+      for (const [address, change] of Object.entries(changes)) {
+        await page.context().route(address, async (route) => {
+          try {
+            const response = await route.fetch();
+            await route.fulfill({ response, body: change(Buffer.from(await response.body())) });
+          } catch (error) {
+            if (!page.isClosed()) throw error; // the test was over before this file had come
+          }
+        });
+      }
     } });
     await page.waitForFunction(() => /left out|can be used/.test(document.querySelector("main").innerText));
     return { title: await titleOf(page), text: await textOf(page, "main") };
