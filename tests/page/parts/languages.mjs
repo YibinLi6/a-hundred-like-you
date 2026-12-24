@@ -201,6 +201,16 @@ export function languages(world) {
       assert.deepEqual(await names(), ["EN", "EN, English"]);
     });
 
+    test(`${code}: on narrow phones the line at the top ends at the margin`, async (t) => {
+      const page = await inside(t, language, { kept: visitWith(GOALS), place: { scene: "answer", question: "knee-kneel" }, hasTouch: true, isMobile: true });
+      await answered(page);
+      for (const width of [320, 336, 340, 344, 352, 358]) {
+        await page.setViewportSize({ width, height: 700 });
+        const [end, wide] = await page.locator("#ai").evaluate((one) => [one.getBoundingClientRect().right, document.scrollingElement.scrollWidth]);
+        assert.ok(end < width - 19 && wide <= width, `at ${width} the last button ends at ${Math.round(end)}, and the page is ${wide} wide`);
+      }
+    });
+
     test(`${code}: whoever listens hears once that the page has turned, who translated it and when to call for help`, async (t) => {
       const page = await openPage(t, world.sites, { ...PHONE, locale, before: listen, kept: visitWith([], { off: true }) });
       const heard = async (count) => { // what was said by itself since the last time, once so many lines are there

@@ -92,5 +92,6 @@ export function speak({ agents, words, asked: askedWords, setup: setupWords, off
   const start = () => agents.start().then(({ signIn }) => { if (signIn) guide.say(signIn.message); }, () => {});
   if (location.search) start();
   else for (const [part, turned] of [[guide.element, "focusin"], [byId("ai"), "click"]]) part.addEventListener(turned, start, { once: true });
+  guide.element.addEventListener("input", () => agents.getReady(), { once: true });
   return guide;
 }

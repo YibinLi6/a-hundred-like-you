@@ -48,7 +48,7 @@ const OTHERS = {
 };
 
 // How the age mattered, where it did.
-const FEWER = { young: "bei den unter 60-Jährigen war diese Zahl etwas niedriger", old: "ab 80 Jahren war diese Zahl etwas niedriger" };
+const BY_AGE = { young: ", und bei den unter 60-Jährigen war diese Zahl etwas niedriger", old: ", und ab 80 Jahren war diese Zahl etwas niedriger", each: ", und diese Seite kann diese Zahl für jedes Alter einzeln zählen", none: "" };
 
 export default {
   label: { knee: "Neues Knie", hip: "Neue Hüfte" },
@@ -76,7 +76,7 @@ export default {
   topics: { now: "wie es vor der Operation war", disability: "eine Behinderung oder keine", conditions: "andere Krankheiten", sex: "ob Frau oder Mann", long: "wie lange es das Problem schon gab", anxious: "ob sie ängstlich oder niedergeschlagen waren" },
   sameAnswers: (n, topics) => `Das sind ${n} Menschen, die hierzu dasselbe geantwortet haben wie Sie: ${topics}.`,
   everybody: (n, joint) => `Das sind alle mit ${{ knee: "einem neuen Knie", hip: "einer neuen Hüfte" }[joint]}, die diese Frage beantwortet haben: ${n} Menschen.`,
-  ages: ({ joint, fewer }) => `Die meisten Menschen mit ${{ knee: "einem neuen Knie", hip: "einer neuen Hüfte" }[joint]} waren zwischen 60 und 79 Jahre alt, und ${FEWER[fewer] ?? "diese Seite kann diese Zahl für jedes Alter einzeln zählen"}.`,
+  ages: ({ joint, byAge }) => `Die meisten Menschen mit ${{ knee: "einem neuen Knie", hip: "einer neuen Hüfte" }[joint]} waren zwischen 60 und 79 Jahre alt${BY_AGE[byAge]}.`,
 
   wentWrong: ({ when, joint, wound, urine, allergy, bleeding, readmitted, again }) =>
     `${when} berichteten ${wound} von 100 Menschen von Problemen mit der Wunde, ${urine} von Problemen beim Wasserlassen, ${allergy} von einer Reaktion auf ein Medikament und ${bleeding} von Blutungen; ${readmitted} waren wieder im Krankenhaus gewesen, und ${again} waren ${JOINT[joint].same} noch einmal operiert worden.`,

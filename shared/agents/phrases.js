@@ -15,7 +15,10 @@
 // A line can be a list, too, when it matters which of its phrases stands somewhere: ["january/jan", …].
 
 import { fold, PLAIN } from "./quotes.js";
+import { quick } from "./patterns.js";
 import { remembering } from "./remember.js";
+
+export { matchesOf, quick } from "./patterns.js"; // whoever compares texts with phrases needs these, too
 
 export const HAN = /\p{Script=Han}/u;
 // "l'opération" is two words, and many type "l operation". In "can't" it is one.
@@ -29,15 +32,32 @@ const BEFORE = "(?:[^ /.~]+ ){0,5}?";
 
 const CLAUSE = /[,;:()、，；：]+|\s[-–—]+\s|[–—]/u;
 
+const madeLater = new WeakSet();
 /**
- * A long pattern that is fast from the start. Chrome makes a slow form of a pattern first, and the fast one when it is
- * used again or for a text of a thousand letters. For a long pattern the slow form takes several times as long to make.
- * With a text it is made for signs like those in it, "ł" or "们", otherwise for plain letters.
+ * An object whose parts are made when somebody first asks for them: whenAsked({ name: () => part }). A text needs only
+ * some of a language's patterns, and stepsOf() can make them ahead, one at a time.
  */
-export const quick = (pattern, text = "") => {
-  text.padEnd(1000, "~").search(pattern);
-  return pattern;
-};
+export function whenAsked(parts) {
+  const all = {};
+  for (const [name, make] of Object.entries(parts)) {
+    Object.defineProperty(all, name, { enumerable: true, configurable: true, get() {
+      const part = make();
+      Object.defineProperty(all, name, { enumerable: true, value: part });
+      return part;
+    } });
+  }
+  madeLater.add(all);
+  return all;
+}
+
+/** Makes all parts of such an object, and theirs, one with each step. */
+export function* stepsOf(all) {
+  for (const name of Object.keys(all)) {
+    const part = all[name];
+    yield;
+    if (madeLater.has(part)) yield* stepsOf(part);
+  }
+}
 
 const LONG = new Set(); // patterns that nobody has needed yet
 /** Marks a pattern that takes a slow phone a while to make, so that whoever has time can make it before it is needed. */
@@ -47,17 +67,6 @@ export function makeNext() {
   const [pattern] = LONG;
   if (pattern) quick(pattern);
   return LONG.delete(pattern);
-}
-
-/** What text.matchAll(pattern) finds. That works with a copy, and sooner or later a browser makes every copy from scratch. */
-export function matchesOf(text, pattern) {
-  const found = [];
-  pattern.lastIndex = 0;
-  for (let match = pattern.exec(text); match; match = pattern.exec(text)) {
-    found.push(match);
-    if (!match[0]) pattern.lastIndex += text.codePointAt(pattern.lastIndex) > 0xffff ? 2 : 1;
-  }
-  return found;
 }
 
 /** A text as phrases are compared with it, and where each of its characters stood: { text, at }. */

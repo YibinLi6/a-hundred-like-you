@@ -728,6 +728,14 @@ export class Visit extends Emitter {
     return [...new Set(ids.flatMap((id) => inAnswer(id) || this.#everyones.get(id)?.leftOut || []))];
   }
 
+  /**
+   * Whether a question can be counted for each age. The file with the ages has all regions in it. So while one of them is
+   * left out of the figure on the page, there are none: they would be about other people.
+   */
+  hasAges(id) {
+    return this.leftOutOf([id]).length === 0;
+  }
+
   /** Every card and figure the page can show, for the guard. */
   references() {
     return [...this.cards, ...this.figures].map(({ ref }) => ref);

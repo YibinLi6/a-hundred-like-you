@@ -123,6 +123,9 @@ export function itemsOf(text) {
     .replace(DESCRIBED, "$1$3 $2. ")
     .replace(/(?<=\p{L}{2})\s*\/\s*(?=\p{L}{2})/gu, " or ") // "can't kneel/climb stairs"
     .replace(AS_IF, "as if it might")
+    .replace(/:\s*yes,?\s+(?=(?:one|two|three|four|five|several|\d)\b)/gi, ": ")
+    .replace(/\b(one|two|three|four|five|[1-9]) or more(?=\s*(?:[.,;|\n]|$)| (?:[a-z-]+ ){0,3}(?:illness|condition|disease|problem|comorbid))|\b([1-9])\+(?!\s*(?:years?|decades?))/gi, "$1$2 plus")
+    .replace(/\b(one|two|three|[1-9]) or (two|three|four|[2-9])(?=\s*(?:[.,;|\n]|$)| (?:[a-z-]+ ){0,3}(?:illness|condition|disease|problem|comorbid))|\b(\d{1,2})\s*[-–]\s*(\d{1,2})\b/gi, "$1$3 to $2$4")
     .replace(/\bone or two\b/gi, "a couple of")
     .replace(/\bwith or without\b[^.,;!?]*/gi, "")
     .replace(/\b(in|up|wash\w*|(?<=\b(?:get\w*|put\w*|pull\w*|them|it) )on) (?:and|or) (out|down|dry\w*|off)\b/gi, "$1 $2")
@@ -135,8 +138,6 @@ export function itemsOf(text) {
     .replace(MOODS, "anxious")
     .replace(/\b(?:whether|if) (i|he|she|they|the \w+) (?:has|have|is|am|are|feels?) (?=[^.:;?!\n]{3,40}:)/gi, "$1, ") // "Whether she has a disability: no"
     .replace(/\b(?:(?:a )?(?:woman|female) or (?:a )?(?:man|male)|(?:a )?(?:man|male) or (?:a )?(?:woman|female)):/gi, "Person:")
-    .replace(/:\s*yes,?\s+(?=(?:one|two|three|four|five|several|\d)\b)/gi, ": ")
-    .replace(/\b(two|three|four|five|[2-9]) or more(?=\s*(?:[.,;|\n]|$)| (?:[a-z-]+ ){0,3}(?:illness|condition|disease|problem|comorbid))|\b([2-9])\+/gi, "$1$2 plus")
     .replace(/\b(disab\w*(?: \w+)?:[^.;:(]*?)\s*\(([^)]*)\)/gi, "$1, $2") // "Disability: moderate (walks with a stick)"
     .replace(DEGREE_AFTER, (_, what, when, how) => `${{ none: "no", "a lot": "a lot of" }[how.toLowerCase()] ?? how} ${what}${when}`);
   const pieces = whole.split(ENDS);
@@ -151,7 +152,7 @@ const OF_THEM = "(?:is|are|was|does|do|did|has|have) (?:she|he|they|you|(?:the|t
 const ASKED_OF_THEM = new RegExp(`(?<=^|[.;!?|\\n]\\s*)(${OF_THEM})((?:${TRAIT}(?:,? (?:or|and) |, | ?\\/ ?)?)+(?: (?:level|status|symptoms|at all|too|now|today|currently))*)\\s*\\?+\\s*(${ANSWER}\\b[^.;:!?|\\n]{0,40}(?=[.;!|\\n]|$))?`, "giu");
 const withAnswers = (text) => text.replace(ASKED_OF_THEM, (_, who, trait, answer) => (answer ? `${who}${trait}: ${answer}` : `${who}? `));
 /** Where a sentence ends. "It is hard: she can't kneel" says two things, "Anxious: she isn't" and "Now: she can't" one. */
-const ENDS = /([.!?;|\n]+)|(?<!\b(?:disab\w*(?: \w+)?|now|today|currently)):\s+(?=(?:i|my|he|she|his|her|we|our)\b)(?!(?:i|he|she|we) (?:(?:am|is|are|has|have|do|does)(?:n['’]?t| not)?(?: (?:one|any|that|none|two|three|four|several|\d))?|says? (?:yes|no))\s*(?:[.,;!?|\n]|$))/i;
+const ENDS = /([.!?;|\n]+)|(?<!\b(?:disab\w*(?: \w+)?|now|today|currently|person|patient)):\s+(?=(?:i|my|he|she|his|her|we|our)\b)(?!(?:i|he|she|we) (?:(?:am|is|are|has|have|do|does)(?:n['’]?t| not)?(?: (?:one|any|that|none|two|three|four|several|\d))?|says? (?:yes|no))\s*(?:[.,;!?|\n]|$))/i;
 /** "Anxiety, stress or low mood: no" has one answer for all of it. */
 const MOODS = new RegExp(`\\b${MOOD}(?:(?:,| or| and|, or|, and) ${MOOD})+(?=(?: (?:level|status|score|symptoms))?\\s*:)`, "gi");
 

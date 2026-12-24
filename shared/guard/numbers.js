@@ -4,7 +4,7 @@
 // "ninety-five out of a hundred" becomes "95 out of 100". With all the words for numbers in each
 // pattern, the browser would need two seconds for the first sentence.
 
-import { quick } from "../agents/phrases.js";
+import { quick } from "../agents/patterns.js";
 import { ALSO_ARTICLES, NUMBER_WORDS, OF_PERCENT, TURKISH_PARTS, TURKISH_TEN } from "./number-words.js";
 
 /** A long pattern that is made for the first text it has to read, because all at once hold up a slow phone: (text) => the pattern. */

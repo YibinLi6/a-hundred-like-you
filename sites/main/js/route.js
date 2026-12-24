@@ -405,7 +405,7 @@ function answerByCode(visit, { named, askedAt, whichAi }) {
   if (figure) return figure;
   if (isFirst) return null;
   const who = asks("alike") && !["compare", "desks", "whoRuns"].some(asks) && figureMeant(visit, "", named);
-  if (who) return say.alike(who); // "Are they from my hospital, too?" is no question for its desk
+  if (who) return say.alike(who, visit.hasAges(who.id)); // "Are they from my hospital, too?" is no question for its desk
   const [wanted, ...others] = plainlyWanted(visit, words);
   if (!wanted && byTopic(visit, words).length) return null;
   // One of several questions may be for a desk.
@@ -465,7 +465,7 @@ function beforeTheDesks(visit, { words, named, say, asks }) {
   if (hasACard(visit, words)) return null;
   if (asks("tooOld")) {
     const question = figureMeant(visit, words, named);
-    return question ? joined([say.choice, say.agesOf(question)]) : say.notOurs;
+    return question ? joined([say.choice, say.agesOf(question, visit.hasAges(question.id))]) : say.notOurs;
   }
   const isFailure = asks("fails"), isWorse = isFailure || asks("worseOff"); // "How many operations fail?" is about all of it
   if (isWorse && !isFailure) {

@@ -6,9 +6,10 @@
 import { COUNT, numberIn } from "./how-hard.js";
 
 const LONG = 6;
-const HOW_LONG = /^(?:how long(?! (?:after|until|till|to|for|does|do|did|will|can|before))|duration|since when)\b/;
+const HOW_LONG = /^(?:(?:for )?how long(?! (?:after|until|till|to|for|does|do|did|will|can|before|in|on)\b)|duration|since when|length of (?:time|(?:the |her |his |their )?(?:problems?|trouble|symptoms?|illness|(?:knee|hip) \w+)))\b/;
+const IN_YEARS = /^(?:number of )?years (?:of|with)\b/;
 const AROUND = "(?:for|over|under|below|about|around|nearly|almost|more|less|than|at|least|most|up|to|not|quite|just|only|(?:the|these|this) (?:last|past)|past)";
-const SPAN = new RegExp(`((?:\\b${AROUND} )*)\\b(?:(?:${COUNT} to )?${COUNT}|an?|a couple of) (years?|months?|weeks?)\\b(?! old)`);
+const SPAN = new RegExp(`((?:\\b${AROUND} )*)\\b(?:(?:${COUNT} to )?${COUNT}|an?|a couple of) (decades?|years?|months?|weeks?)\\b(?! old)`);
 const SINCE = /\b(?:since|(?:started|began|begun) (?:back )?in) ((?:19|20)\d\d)\b/;
 const VAGUE = /\bfor (?:(?:about|over|the (?:last|past)) )?(?:decades|(?:(?:many|several|some|a few) )?years|a long time|ages)\b/;
 
@@ -17,7 +18,7 @@ const BEGAN = /\b(?:started|began|begun|came on|first|diagnosed)\b/;
 /** "Severe for two years", "worse for a year", "trouble with the stairs for two years": the trouble as a whole may be older than that. */
 const ONLY_THIS = /\b(?:worse\w*|severe\w*|constant\w*|terribl[ey]|awful|unbearable|sore|stiff\w*|struggl\w*|limp\w*|every|stairs?|climb\w*|kneel\w*|walk\w*|nights?|bed|sleep\w*|socks|wash\w*|shop\w*|housework|chairs?|cars?)\b/;
 /** Next to one of these the years are about something else: a new joint, a wait, a job, another illness. */
-const OTHER = /\b(?:new|replac\w*|operat\w*|surgery|implant|done|free|rid|gone|away|without|no|not|never|hasnt|isnt|wait\w*|members?|group|club|married|retired|widow\w*|work(?:ed|ing|s)?|job|lived here|friends?|known|teacher|nurse|will|would|other (?:knee|hip|leg|side)|back|neck|spine|shoulders?|arms?|elbows?|hands?|wrists?|fingers?|thumbs?|foot|feet|ankles?|toes?|chest|heart|lungs?|stomach|head\w*|migraines?|eyes?|diabet\w*|asthma|cancer|depress\w*|anxi\w*|blood)\b|\b(?:after|within|in|next|every|each|last|lasts)$/;
+const OTHER = /\b(?:stay|hospital|recover\w*|new|replac\w*|operat\w*|surgery|implant|done|free|rid|gone|away|without|no|not|never|hasnt|isnt|wait\w*|members?|group|club|married|retired|widow\w*|work(?:ed|ing|s)?|job|lived here|friends?|known|teacher|nurse|will|would|other (?:knee|hip|leg|side)|back|neck|spine|shoulders?|arms?|elbows?|hands?|wrists?|fingers?|thumbs?|foot|feet|ankles?|toes?|chest|heart|lungs?|stomach|head\w*|migraines?|eyes?|diabet\w*|asthma|cancer|depress\w*|anxi\w*|blood)\b|\b(?:after|within|in|next|every|each|last|lasts)$/;
 const OTHER_JOINT = { knee: /\bhips?\b/, hip: /\bknees?\b/ };
 const AFTER_IT = /^(?:after|later|on$|from now|to come|until|till)\b/;
 
@@ -31,8 +32,9 @@ const AFTER_IT = /^(?:after|later|on$|from now|to come|until|till)\b/;
  */
 export function howLong(parts, isTheirs, joint) {
   for (const [i, part] of parts.entries()) {
-    const span = spanIn(part.text);
-    if (span && isTheirs(part, span.at) && (HOW_LONG.test(part.heading) || isOfTheTrouble(part, span, parts[i - 1]?.text ?? "", joint))) return span.long;
+    const { text, heading } = part, isHeading = (HOW_LONG.test(heading) || (IN_YEARS.test(heading) && TROUBLE.test(heading))) && !OTHER.test(heading);
+    const span = spanIn(isHeading && IN_YEARS.test(heading) ? `${text} years` : text);
+    if (span && (isHeading ? isTheirs(part, 0) : isTheirs(part, span.at) && isOfTheTrouble(part, span, parts[i - 1]?.text ?? "", joint))) return span.long;
   }
   return null;
 }
@@ -43,9 +45,9 @@ function spanIn(text) {
   const found = (match, long, isClear = true) => ({ at: match.index, end: match.index + match[0].length, long, isClear });
   if (since) return found(since, new Date().getFullYear() - Number(since[1]) >= LONG ? "yes" : "no");
   if (!span) return vague && found(vague, /decades/.test(vague[0]) ? "yes" : "?");
-  const [, how, from, to, unit] = span, isYears = unit.startsWith("year");
-  const [least, most] = [from ?? to, to].map((one) => isLong((one ? numberIn(one) : 1) / (isYears ? 1 : unit.startsWith("month") ? 12 : 52), how));
-  return found(span, least === most ? most : "?", isYears && Boolean(how || to));
+  const [, how, from, to, unit] = span, inYears = { decade: 10, year: 1, month: 1 / 12, week: 1 / 52 }[unit.replace(/s$/, "")];
+  const [least, most] = [from ?? to, to].map((one) => isLong((one ? numberIn(one) : 1) * inYears, how));
+  return found(span, least === most ? most : "?", inYears >= 1 && Boolean(how || to));
 }
 
 /** Whether so many years are six or more, with the words before them: "less than", "nearly", "over". */

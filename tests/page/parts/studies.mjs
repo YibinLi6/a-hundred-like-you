@@ -200,13 +200,15 @@ export function studies(world) {
   });
 
   test("the studies behind the question that takes its place can be asked about, too", async (t) => {
-    const { page, behind } = await looked(t, { about: (first) => ({ [first]: { isRetracted: true } }) });
-    const now = studiesOf(...await cardsOn(page)), others = now.filter(({ url }) => !behind.some((one) => one.url === url));
-    assert.ok(others.length > 0, "there is no other question on this goal");
-    await ask(page, "Ask about the other").click();
+    // For one goal there is room for the next question. For two the paper can be too full, and then it waits below.
+    const { page, behind } = await looked(t, { goals: BOTH.slice(0, 1), about: (first) => ({ [first]: { isRetracted: true } }) });
+    const now = studiesOf(...await cardsOn(page)), gone = "Its question is not on the page any more.";
+    assert.ok(now.length > 0 && now.every(({ url }) => !behind.some((one) => one.url === url)), "another question on kneeling is in its place");
+    assert.ok((await says(page)).endsWith(`${gone} ${SAYS.en.offer(now.length)}`), await says(page));
+    await ask(page).click();
     await allStand(page, now.length);
-    assert.equal((await logOf(page))[1][0], others.map(({ doi }) => doi).join(", "));
-    assert.ok((await says(page)).endsWith(`Its question is not on the page any more. ${SAYS.en.found(now.length)}${SAYS.en.more}`), await says(page));
+    assert.ok((await says(page)).endsWith(`${gone} ${SAYS.en.found(now.length)}${SAYS.en.more}`), await says(page));
+    assert.equal((await logOf(page))[1][0], now.map(({ doi }) => doi).join(", "));
   });
 
   test("a study that cites a withdrawn work says so, and so does half an answer", async (t) => {
