@@ -88,7 +88,7 @@ On 320 answers that two AI helpers had written without having seen this code, it
 crossed out 10 of 160 true answers by mistake.
 
 - **It reads figures and nothing else.** A wrong name, "safe for the dishwasher" or "I have booked it for you" go
-  through. So do a wrong weekday, "half past nine", "for free" and a number up to ten alone, as in "three shops".
+  through. So do a wrong weekday, "half past nine", "for free", "1 kg", and a number up to ten alone, as in "three shops".
 - **A true number in the wrong place goes through.** If the vase costs £32, so may the mug. The more numbers your tools
   return, the more often that happens. And a wrong sum goes through when the answer calls it one.
 - **It can cross out something true**, such as a price that takes several steps to work out. It can't read a length of
