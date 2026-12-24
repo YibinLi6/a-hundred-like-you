@@ -2,7 +2,7 @@
 // is always put the same way, with the group it was counted from. These are sentences of translate.js,
 // for a page that speaks the visitor's language. say.js has the same ones as plain English text.
 
-import { ENOUGH_PEOPLE, FEWEST_PEOPLE, ofHundred, outOfHundred } from "../../kit/lib/answer.js";
+import { ENOUGH_PEOPLE, FEW, FEWEST_PEOPLE, ofHundred, outOfHundred } from "../../kit/lib/answer.js";
 import { othersOf } from "../../kit/lib/layout.js";
 import { capital, list, t, together } from "../ui/translate.js";
 import { groupOf } from "./groups.js";
@@ -272,6 +272,7 @@ export function sayOwn(question, own) {
     }[own.reason]);
   }
   if (own.leftOut) return only(t`The answers to this question from ${hospital} are not used, because something seems to have gone wrong when they were recorded.`);
+  if (own.isHeldBack) return only(t`The desk for ${hospital} gives no figure here, because it would be about ${inWords(FEW)} people or fewer, and somebody might recognise them. It is why the desks add up.`);
   if (!own.figure) return only(t`Fewer than ${FEWEST_PEOPLE} people operated on at ${hospital} answered this. That is too few to say something fair. It is why the desks add up.`);
   const { figure } = own;
   const number = sayNumber(figure.of100 / 100);

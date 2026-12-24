@@ -343,4 +343,6 @@ test("one hospital's own figure, in words", () => {
   assert.equal(worry.number, "Fewer than 1");
   assert.equal(worry.before, "");
   assert.match(sayOwn(question("knee-kneel"), { ...own, figure: null }).aloud, /^Fewer than 30 people operated on at the Royal/);
+  assert.equal(sayOwn(question("knee-wound"), { ...own, figure: null, isHeldBack: true }).aloud, "The desk for the Royal Orthopaedic Hospital NHS Foundation Trust gives no figure here, "
+    + "because it would be about five people or fewer, and somebody might recognise them. It is why the desks add up.");
 });

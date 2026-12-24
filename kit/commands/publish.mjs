@@ -1,5 +1,6 @@
 import { readdir, rm } from "node:fs/promises";
 import path from "node:path";
+import { FEW } from "../lib/answer.js";
 import { compactJson, fromBase64Url, sha256, toTableFile } from "../lib/bytes.js";
 import { catalogueHash, leavesOut, parseCatalogue } from "../lib/catalogue.js";
 import { hide, MOST_IN_TOTAL, secretsWith } from "../lib/hide.js";
@@ -35,7 +36,11 @@ export const HELP = `Turns a desk's answers into hidden tables, ready to upload.
                     them missing, or everybody's the same
   --statement       one or two sentences on who runs this desk and where the answers come from
   --own-figures     also give this desk's own share for each question, for everybody to read. README.md
-                    says what can be worked out from it. Leave it out if the answers are not public.`;
+                    says what can be worked out from it. Leave it out if the answers are not public.
+                    A figure is held back if only ${FEW} people or fewer are on one side of it.
+  --records-are-public
+                    with --own-figures, hold nothing back. Only for answers that anybody can already
+                    read one by one, such as the records that NHS England publishes.`;
 
 export async function run(args) {
   const { values } = readOptions(args, {
@@ -49,6 +54,7 @@ export async function run(args) {
     "accept-odd": { type: "boolean", default: false },
     statement: {},
     "own-figures": { type: "boolean", default: false },
+    "records-are-public": { type: "boolean", default: false },
   });
   const secret = await readSecret(values.private);
   const roster = await readRoster(values.roster);
@@ -60,8 +66,10 @@ export async function run(args) {
   if (!values["accept-unknown"]) refuseUnknown(sheets);
   if (!values["accept-odd"]) refuseOdd(sheets);
   const counts = countAll(catalogue, sheets, secret.code);
-  const shares = ownFigures(catalogue, (id) => counts.get(id), secret.code);
-  console.log(aboutCounts({ secret, roster, catalogue, counts, shares, sheets }));
+  const own = (arePublic) => ownFigures(catalogue, (id) => counts.get(id), secret.code, { arePublic });
+  const { figures: shares } = own(true); // for this desk alone
+  const { figures, heldBack } = values["own-figures"] ? own(values["records-are-public"]) : { figures: null, heldBack: {} };
+  console.log(aboutCounts({ secret, roster, catalogue, counts, shares, figures, sheets }));
   await checkList(roster, values.list);
 
   // Up to here nothing was written. The first thing is a note of what is about to be published.
@@ -77,9 +85,8 @@ export async function run(args) {
   }
   await removeStrayTables(path.join(folder, "tables"), catalogue);
 
-  const figures = values["own-figures"] ? shares : null;
-  const own = jsonBytes({ format: FORMAT, code: secret.code, epoch: roster.epoch, figures });
-  await writeWhole(path.join(folder, "own.json"), own);
+  const ownFile = jsonBytes({ format: FORMAT, code: secret.code, epoch: roster.epoch, figures, ...(Object.keys(heldBack).length > 0 && { heldBack }) });
+  await writeWhole(path.join(folder, "own.json"), ownFile);
 
   await sign(path.join(folder, "desk.json"), secret, {
     format: FORMAT,
@@ -93,7 +100,7 @@ export async function run(args) {
     noise: roster.noise,
     agree: secret.agree.public,
     sign: secret.sign.public,
-    own: await sha256(own),
+    own: await sha256(ownFile),
     tables: hashes,
   });
 
@@ -219,14 +226,15 @@ async function removeStrayTables(folder, catalogue) {
 }
 
 /** What was read and counted. The desk sees it before anything is written, so it can still turn back. */
-function aboutCounts({ secret, roster, catalogue, counts, shares, sheets }) {
+function aboutCounts({ secret, roster, catalogue, counts, shares, figures, sheets }) {
+  const heldBack = aboutHeldBack(shares, figures);
   const width = Math.max(...catalogue.questions.map(({ id }) => id.length));
   const line = (id, ...numbers) => `  ${id.padEnd(width)}${numbers.map((number) => String(number ?? "").padStart(8)).join("")}`;
   const lines = catalogue.questions.map((question) => {
     const people = counts.get(question.id).reduce((sum, count) => sum + count, 0), { before, of100 } = shares[question.id] ?? {};
     if (leavesOut(question, secret.code)) return `${line(question.id, 0)}  left out, as the catalogue says`;
     if (people === 0) return `${line(question.id, 0)}  nobody. If you expected people here, check the column and its values.`;
-    return line(question.id, people, before, of100);
+    return line(question.id, people, before, of100) + heldBack.note(question.id);
   });
   // Nobody can check this for the whole region without knowing everyone's counts, so each desk is told.
   const share = Math.floor(MOST_IN_TOTAL / roster.desks.length);
@@ -241,16 +249,39 @@ make smaller regions if that could happen.`;
 ${aboutFiles(sheets)}
 
 How many people answered each question, and how many of 100 gave an answer that counts, before and
-after treatment. Only you see these numbers. Do they look right?
+after treatment. ${figures ? "With --own-figures, everybody can read them, unless held back." : "Only you see these numbers."} Do they look right?
 
 ${line("", "people", "before", "after")}
-${lines.join("\n")}${tooLarge}
+${lines.join("\n")}${heldBack.sentence}${tooLarge}
 `;
+}
+
+/**
+ * What nobody else can read although the desk gives figures of its own: a note for a question's line, and
+ * a sentence below them.
+ *
+ * :param shares: all of the desk's own figures
+ * :param figures: those that go into own.json, or null if the desk gives none
+ */
+function aboutHeldBack(shares, figures) {
+  const ids = figures ? Object.keys(shares) : [], all = `of ${ids.length} figures`;
+  const whole = ids.filter((id) => !figures[id]), before = ids.filter((id) => figures[id] && figures[id].before !== shares[id].before);
+  const what = [
+    whole.length > 0 && `${whole.length} ${all}`,
+    before.length > 0 && `the share before treatment of ${before.length} ${whole.length > 0 ? "more" : all}`,
+  ].filter(Boolean).join(" and ");
+  return {
+    note: (id) => (whole.includes(id) ? "  held back" : before.includes(id) ? '  "before" held back' : ""),
+    sentence: what && `
+
+Held back: ${what}, because only ${FEW} people or fewer
+gave an answer that counts, or only ${FEW} or fewer gave another one.`,
+  };
 }
 
 const aboutFolder = ({ roster, counts, figures, folder, privateFile }) => `Written to ${folder}, all of it safe to publish:
   desk.json  who this desk is and what it published, signed
-  own.json   ${figures ? "the desk's own shares, rounded, for questions that at least 30 people answered" : "says that this desk gives no figures of its own"}
+  own.json   ${figures ? `the desk's own shares, rounded, for ${Object.keys(figures).length} of ${howMany(counts.size, "question")}` : "says that this desk gives no figures of its own"}
   tables/    ${howMany(counts.size, "hidden table")}${roster.noise ? ", with this desk's part of the noise" : ""}
 
 Keep your private key file until the region has been packed and checked. Then delete it, so that
