@@ -92,7 +92,8 @@ node SKILL_DIR/scripts/check_partner.mjs https://a-hundred.like-you.workers.dev/
 The last line begins with "OK". The warning above it, that our bridge page redirects, is expected: our
 host leaves ".html" out of addresses, and the toolkit follows.
 
-If your site sends a Content-Security-Policy, allow our address in `connect-src` and `frame-src`.
+If your site sends a Content-Security-Policy, allow our address in `connect-src` and `frame-src`. Without the
+second one the chat waits, and says nothing.
 
 ### Our own words beside the answer
 

@@ -2,7 +2,7 @@
 // those for two different sites.
 
 import { spawn } from "node:child_process";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { chromium } from "playwright-core";
@@ -17,10 +17,16 @@ const SERVE = inRoot("vendor", "skills", "agentify-website", "scripts", "serve_s
  * :param example: its folder in examples/
  * :param ask: the address of ours that it asks
  * :param router, model: the model that it uses
+ * :param policy: a Content-Security-Policy for its page. It goes into the page, because Chrome lets a page
+ *   ask localhost only when the page itself came from this computer, and not out of a test's hands
  * :return: { address, close() }
  */
-export async function openExample({ example = "walking-group", ask, router, model }) {
+export async function openExample({ example = "walking-group", ask, router, model, policy }) {
   const { out } = await buildExample({ example, ask, router, model, out: await mkdtemp(path.join(tmpdir(), `${example}-`)) });
+  if (policy) {
+    const page = path.join(out, "index.html");
+    await writeFile(page, (await readFile(page, "utf8")).replace("<head>", `<head><meta http-equiv="Content-Security-Policy" content="${policy}">`));
+  }
   const server = spawn(process.execPath, [SERVE, out, "--port", "0"], { stdio: ["ignore", "pipe", "inherit"] });
   const address = await new Promise((resolve, reject) => {
     server.once("exit", () => reject(new Error("The example site could not be served.")));

@@ -3,9 +3,11 @@
 
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
-import { readFile } from "node:fs/promises";
+import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { before, test } from "node:test";
+import { build } from "../../examples/build.mjs";
 import { inRoot, readJson } from "../../tools/files.mjs";
 import { originsOf, sitesOf } from "../../tools/origins.mjs";
 import { load } from "../agents/helpers/source.mjs";
@@ -63,6 +65,27 @@ test("the rules that the page tells people to copy back are in the toolkit, and 
     assert.ok(hocon.includes(rules.replaceAll("<read_action>", action)), name);
     assert.match(hocon, afterTheLines, name);
   }
+});
+
+test("the garden club is as small as the page says, and the toolkit's build has nothing to say but that it has no forms", async () => {
+  const site = inRoot("examples", "garden-club", "site"), files = await readdir(site);
+  const lines = await Promise.all(files.map(async (file) => (await read("examples", "garden-club", "site", file)).trimEnd().split("\n").length));
+  assert.ok(files.length === 7 && lines.reduce((sum, some) => sum + some) <= 150, `${lines} lines in ${files}`);
+  const out = await mkdtemp(path.join(tmpdir(), "garden-club-"));
+  try {
+    const { log } = await build({ example: "garden-club", out });
+    assert.deepEqual(log.match(/^(?:WARNING|ERROR).*$/gm), ['WARNING: No "cruse" block. The render_cruse tool and generative UI context will be off.']);
+  } finally {
+    await rm(out, { recursive: true, force: true });
+  }
+});
+
+test("our other desks take as many characters as the page says", async () => {
+  const [, most] = /Keep each question below (\d+) characters/.exec(others);
+  const { searchAction } = await load("shared/agents/card-desk.js"), { outcomeAction } = await load("sites/desk/js/outcome.js");
+  const longest = ({ inputSchema }) => inputSchema.properties.about.maxLength;
+  assert.equal(longest(searchAction({ share: true })), Number(most));
+  assert.ok(longest(outcomeAction({ share: true })) >= Number(most));
 });
 
 test("every file that the page names is there", () => {
