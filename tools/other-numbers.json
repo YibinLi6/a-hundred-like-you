@@ -210,5 +210,15 @@
     "in": ["kit/PROTOCOL.md"]
   },
   { "number": "£29 to £39 million", "source": "Cook, Alhashash and Wakeling, The hidden cost of patient feedback, Journal of Patient-Reported Outcomes, 27 April 2026, https://doi.org/10.1186/s41687-026-01052-x: £29.1 to £39.0 million from 2015 to 2024, estimated from what 34 of 107 NHS trusts spent on the questionnaires about hips and knees", "in": ["README.md", "docs/FOR-HOSPITALS.md"] },
-  { "number": "67 and 28 of 100", "source": "Cook, Alhashash and Wakeling, The hidden cost of patient feedback, Journal of Patient-Reported Outcomes, 27 April 2026, https://doi.org/10.1186/s41687-026-01052-x, summary: people with a new hip whose questionnaires from before and after could both be used, 67% in 2014 and 27.6% in 2024", "in": ["docs/FOR-HOSPITALS.md"] }
+  { "number": "67 and 28 of 100", "source": "Cook, Alhashash and Wakeling, The hidden cost of patient feedback, Journal of Patient-Reported Outcomes, 27 April 2026, https://doi.org/10.1186/s41687-026-01052-x, summary: people with a new hip whose questionnaires from before and after could both be used, 67% in 2014 and 27.6% in 2024", "in": ["docs/FOR-HOSPITALS.md"] },
+  {
+    "number": "2 and 25 KB",
+    "source": "The size of what examples/guard/copy.mjs makes, with gzip. tests/guard-for-everybody/copy.test.mjs measures it and compares",
+    "in": ["examples/guard/README.md"]
+  },
+  {
+    "number": "320 answers, and 10 of 160",
+    "source": "Answers of 40 made-up websites, written by two AI helpers who had not seen the guard. tests/guard-for-everybody/unseen.test.mjs counts them and compares",
+    "in": ["examples/guard/README.md"]
+  }
 ]
