@@ -149,7 +149,7 @@ export function figureIn(question, codes, isQuestion) {
       return read.mentions(line) || named.mentions(line); // "Did any like me kneel?"
     };
     const how = FIGURES.find((line, i) => (i < ANYWHERE || isQuestion) && isThere(line));
-    if (!how || read.mentions("notAFigure") || read.mentions("alike")) continue;
+    if (!how || ["notAFigure", "early", "alike"].some((line) => read.mentions(line))) continue; // our figures are those of about six months after
     const things = THINGS.filter((line) => named.mentions(line)), rest = things.length ? without("where", question, code) : question; // "Will I kneel in my garden again?" is about kneeling
     const uncounted = firstOf("uncounted", rest, [code]) || (things.length ? "" : firstOf("theirs", question, [code]));
     const isBare = !uncounted && how !== "canI" && onlyAsks(["howMany", "willI", "doThey", "others", "doIt"].reduce((text, line) => withoutAsking(line, text, code), about), [code]);

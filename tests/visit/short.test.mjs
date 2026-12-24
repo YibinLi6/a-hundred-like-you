@@ -36,8 +36,13 @@ test("whoever asks for their chances gets our figure, and whoever asks about a t
 });
 
 test("to run a race is no job, and to run a shop is one", () => holds([
-  ["Can I run a half marathon after a new knee?", [], 1], ["I'd like to run a 10k", [], 1], ["I run a flower shop", ["work"]], ["I run my own business", ["work"]], ["Could I still run?", [], 1],
+  ["I'd like to run a 10k", [], 1], ["I run a flower shop", ["work"]], ["I run my own business", ["work"]], ["Could I still run?", [], 1],
 ]));
+
+test("what nobody was asked about, a desk may have a card on: running, for one", async () => {
+  const { goals, unasked, questions } = await hearing("Can I run a half marathon after a new knee?");
+  assert.deepEqual([goals.length, unasked.length, questions.length], [0, 1, 1]);
+});
 
 test("a stay in hospital, an order to the AI and to be short of breath are no wishes", async () => {
   for (const text of ["stay in hospital", "stay overnight", "be brief", "keep it simple please", "I run out of breath"]) {

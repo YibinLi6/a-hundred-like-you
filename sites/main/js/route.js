@@ -112,7 +112,8 @@ function startsWithGoals(visit) {
 
 const hasACard = ({ finder }, words) => desksOn(finder.topicsIn(words)).length > 0;
 // "I want to fly in June. Is that too soon?" A card tells, and no figure.
-const asksForLeave = (visit, words) => visit.finder.asks("leave", words) && hasACard(visit, words);
+// The same goes for the first weeks: "How many people can walk without a stick after a month?"
+const asksForLeave = (visit, words) => (visit.finder.asks("leave", words) || (visit.finder.isPutAsAQuestion(words) && visit.finder.asks("early", words))) && hasACard(visit, words);
 
 // With one of these a question is not about whether they will be able to: "Do I put the crutch or the leg down first?"
 const TELLING = ["told not to", "without the operation", "crutches"];
