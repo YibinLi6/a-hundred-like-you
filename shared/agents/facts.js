@@ -6,7 +6,7 @@
 // disability who can no longer kneel" has one.
 
 import { isElsewhere, isOtherLabel, kindOf, namesIt, pointsBack } from "./about-what.js";
-import { COUNT, levelIn, numberIn } from "./how-hard.js";
+import { COUNT, isAtRest, isNotAlone, levelIn, numberIn } from "./how-hard.js";
 import { fold } from "./quotes.js";
 import { aboutToday, AGAINST, ANY_MORE, DENIES, HOW_MANY, itemsOf, NO, NOW_LABEL, NOW_WORD, PAST, TODAY } from "./request-parts.js";
 import { Cast } from "./whose.js";
@@ -178,11 +178,13 @@ function nowIn(parts, cast, question, words) {
     .filter(({ part, at }) => at && cast.isTheirs(part, ...at));
   if (found.length === 0 || cast.hadIt) return null;
   // What they call "now" counts more than the rest, and what names the activity more than what may be about it.
-  const calledNow = found.filter(({ part }) => NOW_WORD.test(part.text)), left = calledNow.some(({ level }) => level !== "?") ? calledNow : found;
+  const calledNow = found.filter(({ part }) => NOW_WORD.test(part.text) || NOW_LABEL.test(part.label)), left = calledNow.some(({ level }) => level !== "?") ? calledNow : found;
   // "She can get in easily, but gets out with great difficulty", "... but not out": that is neither.
   const isTurned = left.some(({ part }) => { const next = parts[parts.indexOf(part) + 1]; return next?.goesOn && AGAINST.has(next.joined) && /^not\b/.test(next.text) && !left.some((one) => one.part === next); });
   if (isTurned) return "?";
-  const best = left.some(({ fits }) => fits) ? left.filter(({ fits, part }) => fits || AGAINST.has(part.joined)) : left;
+  const best = left.some(({ fits }) => fits) ? left.filter(({ fits, part }) => fits || AGAINST.has(part.joined) || part.joined === "and") : left;
+  if (best.some(({ part }) => isNotAlone(part.text, kindOf(question)))) return "0"; // "only with help and great difficulty"
+  if (best.some(({ part }) => isAtRest(part.text))) return "?";
   const levels = new Set(best.map(({ level }) => level).filter((level) => level !== "?"));
   return levels.size === 1 ? [...levels][0] : "?";
 }

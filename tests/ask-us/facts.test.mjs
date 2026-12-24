@@ -465,6 +465,27 @@ lines("now", "knee-stand", [
 lines("now", "hip-limp", [["How many walk with little or no limp after a new hip? She has a constant limp.", "0"]]);
 lines("now", "knee-giveway", [["How many can trust their knee not to give way after a new knee? It has never given way.", "4"]]);
 
+// Two degrees that don't go together, or one for some hours of the day, leave open how it usually is.
+lines("now", "hip-pain", [
+  ["Pain that is severe at night and mild by day.", "?"],
+  ["Now: mild pain at rest, severe pain on the stairs.", "?"],
+  ["Now: mild pain at rest and severe pain when walking.", "?"],
+  ["He has no pain when he sits.", "?"],
+  ["No pain unless she walks far.", "?"],
+  ["He has mild pain when sitting.", "?"],
+  ["Now: severe pain, even at rest.", "0"],
+  ["He has a little pain and rests a lot.", "2"],
+  ["Pain severe enough to wake her.", "0"],
+  ["She has a moderate level of pain.", "1"],
+  ["Pain is currently at a moderate level.", "1"],
+  ["She has a severe degree of disability.", null],
+].map(([said, wanted]) => [`${AFTER_THE_QUESTION["hip-pain"]} ${said}`, wanted]));
+lines("now", "hip-stand", [
+  ["New hip. How many can get up from a chair without pain? Now: great pain.", "1"],
+  ["New hip. How many can get up from a chair without pain? Now: extremely painful.", "1"],
+]);
+lines("now", "hip-work", [["New hip. How many can do their usual work and housework? Now: pain does not interfere at all.", "4"]]);
+
 // People climb the stairs, and they can't carry something else up them. That says nothing about climbing.
 const WITH_THE_SAME_THING = {
   "hip-stairs": ["She can't carry the washing up the stairs.", "She can hardly see the stairs.", "She can no longer live in a house with stairs.", "She can hardly wait to climb the stairs.", "She has great difficulty carrying things up the stairs."],

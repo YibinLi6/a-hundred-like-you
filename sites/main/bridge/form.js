@@ -33,12 +33,13 @@ export function unfold(request) {
   const said = new Map();
   for (let i = 0; i < rest.length; i += 2) said.set(rest[i].toLowerCase(), sentence(rest[i + 1]));
   if (!said.has("question")) return request;
-  const question = said.get("question");
+  const [, question, told] = /^([^?]*\?)\s+([^?]+)$/.exec(said.get("question")) ?? [null, said.get("question")]; // "How many can kneel? She can't."
   return [
     sentence(before),
     TROUBLED.test(said.get("disability")) ? said.get("disability") : null, // before the question: it may be about something else
     question && askingHowMany(ASKS.test(question) ? question : `How many ${question}`).replace(/[.?!]*$/, "?"),
     now(said.get("now")),
+    told,
     said.get("person"),
     disability(said.get("disability")),
   ].filter(Boolean).join(" ");
@@ -56,12 +57,13 @@ const now = (said) => said?.replace(THEY, "").split(/(?<=[.;!?])\s+/).map((one) 
  */
 const TROUBLED = /\b(?:can['’]?t|cannot|can (?:only|hardly|barely)|unable|(?:great|severe) (?:difficulty|trouble)|very (?:hard|difficult|painful(?:ly)?)|hurts)\b/i;
 const YES = /^(?:(?:yes|present|true|positive)\b|(?:very )?(?:slight|mild|minor|some|moderate|significant|considerable|severe|registered)(?=[.,;]|$))/i;
-const NO = /^(?:no|none|absent|false|negative|not (?:any|present))\b(?! (?:info|detail|mention|idea|data))/i;
+const NO = /^(?:no|none|absent|false|negative|not (?:any|present))\b(?! (?:\w+ )?(?:one|info|detail|mention|idea|data|answer|said|stated|reported|recorded|given|specified))/i;
 function disability(said = "") {
   if (/\bdisab|\bhandicap/i.test(said)) return TROUBLED.test(said) ? undefined : said;
-  if (/\bimpairment/i.test(said) && !/^no\b/i.test(said)) return "Disability: yes.";
-  if (YES.test(said)) return "Disability: yes.";
-  return NO.test(said) ? "Disability: no." : undefined;
+  const answer = NO.test(said) ? "no" : YES.test(said) || /\bimpairment/i.test(said) ? "yes" : null;
+  if (!answer) return undefined;
+  const [, more] = /^[^.,;]*[.,;]\s*(\S.*)$/s.exec(said) ?? []; // "yes, anxious or low: no"
+  return `Disability: ${answer}.${more && !TROUBLED.test(said) ? ` ${more}` : ""}`;
 }
 
 function sentence(text) {

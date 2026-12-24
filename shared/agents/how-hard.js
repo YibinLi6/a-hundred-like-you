@@ -27,6 +27,13 @@ const NOT_EASILY = /\b(?:not|never|hardly|nothing|isnt|wasnt|doesnt|dont|far fro
 /** "Sometimes severe" isn't how it usually is. */
 const AT_TIMES = /\b(?:sometimes|occasionally)\b.*\b(?:pain\w*|hurts?|severe\w*|bad|moderate|mild)\b|\b(?:pain\w*|hurts?|severe\w*|bad|moderate|mild)\b.*\b(?:sometimes|occasionally|at times|(?:some|bad) days)\b/;
 
+/** "No pain when sitting" and "mild at rest" leave open how it is on their feet. */
+const AT_REST = new RegExp([
+  "\\b(?:no|without) (?:\\w+ )?pain (?:when|while|if|unless|except|at rest|during|by day|in the (?:day|morning)|sitting|lying|resting)\\b",
+  "\\b(?:mild|slight|little|minor)\\b(?: \\w+)? (?:at rest|by day|during the day|(?:(?:when|while) (?:\\w+ )?)?(?:sit(?:s|ting)?|rest(?:s|ing)?|lying|lies))\\b",
+].join("|"));
+export const isAtRest = (text) => AT_REST.test(text);
+
 /** What somebody can do today, by kind of answer. The first pattern that fits decides. */
 const DIFFICULTY = [
   ["?", new RegExp(`${RANGE} (?:difficulty|trouble|effort)\\b`)],
@@ -61,6 +68,7 @@ const HOW_OFTEN = [
   ["3", /\b(?:sometimes|occasionally|from time to time|once in a while|at first)\b/],
   ["2", /\b(?:often|frequently|regularly|a lot)\b/],
 ];
+export const isNotAlone = (text, kind) => kind === "shop" && NOT_ALONE.test(text);
 const NOW = {
   kneel: DIFFICULTY, shop: [["0", NOT_ALONE], ...DIFFICULTY], stairs: DIFFICULTY, socks: DIFFICULTY, wash: DIFFICULTY, transport: DIFFICULTY,
   limp: HOW_OFTEN, giveway: HOW_OFTEN,
@@ -79,7 +87,7 @@ const NOW = {
     ["?", new RegExp(RANGE)],
     ["?", AT_TIMES],
     ["0", /\bunbearabl\w*\b/],
-    ["1", /\b(?:a lot|very much|very painful(?:ly)?|severe\w*|terribl\w*|badly)\b/],
+    ["1", /\b(?:a lot|very much|(?:very|extremely) painful(?:ly)?|great pain|severe\w*|terribl\w*|badly)\b/],
     ["2", /\bmoderate\w*\b/],
     ["3", /\b(?:slight\w*|a little|a bit|mild\w*)\b/],
     ["4", /\b(?:doesnt|does not) hurt\b|\bno pain\b/],
@@ -95,7 +103,7 @@ const NOW = {
     ["0", /\b(?:cant|cannot|can no longer|unable to|not able to) go (?:out )?to work\b|\b(?:completely|cant|cannot|can not|can no longer|unable|not (?:at all )?able|no longer|impossible|gave up|given up|had to stop)\b/],
     ["0", STOPS],
     ["0", /(?<!\b(?:not|never|no longer|doesnt|dont|didnt|wont|cant|to) )\b(?:(?:stops|prevents) (?:(?:me|us|her|him|them|you) from )?|keeps (?:me|us|her|him|them|you) from )(?:(?:all|any|my|her|his|their|normal|usual) )*(?:house)?work\b/],
-    ["4", /\bnot at all\b|\bno (?:trouble|problems?|difficulty)\b|\b(?:not|doesnt|never) (?:\w+ ){0,2}(?:in the way|stop|bother|affect|limit)\b.*\bat all\b/],
+    ["4", /\bnot at all\b|\bno (?:trouble|problems?|difficulty)\b|\b(?:not|doesnt|never) (?:\w+ ){0,2}(?:in the way|stop|bother|affect|limit|interfere)\b.*\bat all\b/],
   ],
   night: [
     ["?", denied("(?:every|most|many|some|all) nights?", "often")],

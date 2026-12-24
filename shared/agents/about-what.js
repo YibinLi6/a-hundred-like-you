@@ -21,7 +21,7 @@ const JOINING = listOf(`
   no not never nothing none yes yeah
   now today currently presently present moment right days day time times lately recently nowadays already still again ever always often usually
   sometimes mostly generally normally occasionally
-  very really quite rather fairly pretty extremely incredibly just only even almost nearly practically virtually simply sadly unfortunately`);
+  enough very really quite rather fairly pretty extremely incredibly just only even almost nearly practically virtually simply sadly unfortunately`);
 /** Words that can be said of anything that is hard to do. */
 const PLAIN = listOf(`
   able unable manage manages managed managing cope copes coping find finds found finding get gets getting got become becomes became becoming
@@ -39,7 +39,7 @@ const PLAIN = listOf(`
   knee knees hip hips joint joints leg legs left new operation surgery replacement op fall accident injury
   disabled disability disabilities handicap handicapped registered old older elderly
   aged age year years month months week weeks ago last past half two three four five six seven eight nine ten fifteen twenty thirty forty
-  level status severity degree score current ability function situation baseline start starting point position question request note notes details context background profile answer
+  level status severity degree score current ability function situation baseline start starts started starting begins point position question request note notes details context background profile answer
   thing things activity task twice once`);
 const DISABLED = /^(?:disab|handicap)/;
 export const isJoining = (word) => JOINING.has(word);
@@ -178,7 +178,7 @@ export function isIts(text, [start, end], kind) {
     if (verb && !isIt(verb[1], kind) && !goesOnWithIt(text.slice(start), kind)) return false;
   }
   // "She can do hardly any shopping" is about her, "there are hardly any stairs" isn't.
-  if (CHANGED[degree]?.test(text.slice(end)) && !CAN_DO.test(text.slice(0, start))) return false;
+  if (CHANGED[degree]?.test(text.slice(end)) && !CAN_DO.test(text.slice(0, start)) && !/\b(?:possible|done)\b/.test(text.slice(end))) return false;
   if (bad?.trouble.test(degree) || /\bsleep/.test(degree)) return true;
   const [before, after] = [text.slice(0, start), text.slice(end)].map((side) => side.split(" ").filter(Boolean));
   const isOther = (word) => DISABLED.test(word) || (bad !== undefined && !JOINING.has(word) && !bad.its.test(word));
@@ -191,6 +191,7 @@ export function isIts(text, [start, end], kind) {
     if (!isTrouble && !rest.every((word) => LINKS.has(word) || (kind === "night" && bad.its.test(word)))) return false;
     if (kind === "night") return true;
   }
+  while (after.length && LINKS.has(after[0])) after.shift(); // "a moderate level of pain"
   const next = firstThing(after);
   if (next.length) {
     if (bad) return bad.trouble.test(next.join(" ")) || !isOther(next.at(-1));
