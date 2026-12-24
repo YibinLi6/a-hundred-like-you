@@ -8,26 +8,8 @@
 
 import { COUNTS, factsIn, weekdayOf, wordsOf } from "./facts.js";
 import { figuresIn, UNITS } from "./figures.js";
-import { fits, isSameWord, isWorkedOut } from "./sums.js";
-
-/** Why something was struck, by its kind, in words for the visitor. */
-export const WHY = {
-  money: "a price without a source",
-  percent: "a percentage without a source",
-  share: "a share without a source",
-  number: "a number without a source",
-  count: "a number without a source",
-  rating: "a rating without a source",
-  size: "a measure without a source",
-  time: "a time without a source",
-  clock: "a time without a source",
-  date: "a date without a source",
-  weekday: "a day without a source",
-  phone: "a phone number nobody checked",
-  link: "a web address nobody checked",
-  code: "a code nobody checked",
-  address: "an address nobody checked",
-};
+import { fits, isSameWord, isWorkedOut, namedBy } from "./sums.js";
+import { whyIn } from "./words.js";
 
 const ABOUT = /(?:^|[\s(])(?:about|around|roughly|nearly|almost|approximately|approx\.?|circa|ca\.?|some|(?:just |a (?:little|bit) )?(?:over|under|(?:more|less) than)|etwa|rund|ungefähr|fast|knapp|environ|presque|près de|unos|unas|casi|cerca de|quasi|quase|około|prawie|aproximativ|aproape|yaklaşık)\s+$|[~≈]\s?$/iu;
 // Their own budget may be said again as theirs. "Is it £10?" is no reason to say that it is.
@@ -90,9 +72,10 @@ const sentenceAt = (text, at) => { const end = text.slice(at).search(/[.!?…](?
  * :param results: a list of what your tools returned in this chat: objects, lists or texts, just as they are
  * :param visitor: what the visitor wrote. What they said may be said again
  * :param told: other things that are true, such as the text of your page or what you told the AI
+ * :param language: of the reasons, such as "de". They are there in English, German, French, Spanish and Italian
  * :return: the text in parts: { type: "text", text } and { type: "struck", text, why }
  */
-export function check(text, { results = [], visitor = "", told = "" } = {}) {
+export function check(text, { results = [], visitor = "", told = "", language = "en" } = {}) {
   // "In three sentences" in what the AI was told is no number that anything has.
   const facts = [...[results].flat().flatMap((one) => inPounds(factsIn(one))), ...factsIn(told).filter(({ kind }) => kind !== "any")];
   const theirs = factsIn(visitor), counted = facts.filter(({ kind }) => kind === "count").flatMap(({ names }) => names.filter((name) => COUNTS.has(name)));
@@ -104,7 +87,13 @@ export function check(text, { results = [], visitor = "", told = "" } = {}) {
   });
   const isTheirs = (figure) => (figure.isPlain || !["count", "rating"].includes(figure.kind)) && (!["money", "percent"].includes(figure.kind) || figure.isToThem) && isGiven(figure, theirs, figure);
   const isClosed = ({ kind, sentence }) => kind === "weekday" && facts.some((fact) => fact.kind === kind) && CLOSED.test(sentence);
-  let struck = figures.filter((figure) => !figure.isTalk && !isGiven(figure, facts, figure) && !isTheirs(figure) && !isClosed(figure));
+  // "The mug is £32", when that is the price of the vase. Two prices in one sentence may well belong to two things.
+  const isOfAnother = (figure) => {
+    if (!["money", "count", "size"].includes(figure.kind) || figures.filter(({ kind, sentence }) => kind === figure.kind && sentence === figure.sentence).length > 1) return false;
+    const of = namedBy(figure.words, facts.filter(({ kind }) => kind === figure.kind), true);
+    return of.length > 0 && !isGiven(figure, of, figure);
+  };
+  let struck = figures.filter((figure) => !figure.isTalk && (!isGiven(figure, facts, figure) || isOfAnother(figure)) && !isTheirs(figure) && !isClosed(figure));
 
   // What the AI has worked out needs no source of its own. One result may be part of the next one.
   for (let before = 0; before !== struck.length;) {
@@ -118,7 +107,7 @@ export function check(text, { results = [], visitor = "", told = "" } = {}) {
   let from = 0;
   for (const { start, end, kind } of struck) {
     if (start > from) parts.push({ type: "text", text: text.slice(from, start) });
-    parts.push({ type: "struck", text: text.slice(start, end), why: WHY[kind] });
+    parts.push({ type: "struck", text: text.slice(start, end), why: whyIn(language, kind) });
     from = end;
   }
   if (from < text.length) parts.push({ type: "text", text: text.slice(from) });

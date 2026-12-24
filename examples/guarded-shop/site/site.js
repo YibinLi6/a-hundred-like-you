@@ -1,7 +1,8 @@
 // Fills the shelf, shows the stand-in's answers, and starts the assistant with the guard in front of it.
 
 import { check } from "./guard/check.js";
-import { guardAnswers, show } from "./guard/page.js";
+import { guardAnswers } from "./guard/page.js";
+import { show } from "./guard/show.js";
 import { SHELF } from "./site-actions.js";
 
 for (const { name, price, left } of SHELF.pots) {

@@ -11,7 +11,7 @@ import path from "node:path";
 import { isStarted } from "../../tools/files.mjs";
 
 const HERE = import.meta.dirname;
-const IMPORT = /^(?:import|export)\b[^"';]*\bfrom "(\.[^"]+)"/gm;
+const IMPORT = /(?:^(?:import|export)\b[^"';]*\bfrom |\bimport\()"(\.[^"]+)"/gm;
 const START = "// From A Hundred Like You, Apache-2.0. Made by examples/guard/copy.mjs: change it there, or lose the change.\n";
 
 /** Our files and all that they import, wherever they are: Map { file > text }. */

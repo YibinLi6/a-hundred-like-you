@@ -25,13 +25,13 @@ const isIn = (words, name) => words.some((word) => isSameWord(word, name));
  * The facts whose thing is named there. With "the large lemon cake", the small one isn't meant: all its words are those
  * of the large one, too. But "Pottery with the materials" means both the fee and the materials.
  */
-function namedBy(words, facts) {
+export function namedBy(words, facts, isThing = false) {
   const [first] = facts, common = facts.length > 1 ? first.names.filter((name) => facts.every(({ names }) => names.includes(name))) : []; // a word that all of them have names none
   const all = facts.map((fact) => {
     const names = fact.names.filter((name) => !common.includes(name)), hits = names.filter((name) => isIn(words, name));
     return { fact, isNamed: hits.length > 0 || (fact.kind === "money" && !names.length), thing: hits.filter((name) => !fact.own.includes(name)) };
   });
-  return all.filter(({ isNamed, thing }) => isNamed && !all.some((other) => other.thing.length > thing.length && thing.every((name) => other.thing.includes(name)))).map(({ fact }) => fact);
+  return all.filter(({ isNamed, thing }) => isNamed && (!isThing || thing.length) && !all.some((other) => other.thing.length > thing.length && thing.every((name) => other.thing.includes(name)))).map(({ fact }) => fact);
 }
 
 /** All that comes out when up to three of these amounts are added, each once or as often as a number there says. */

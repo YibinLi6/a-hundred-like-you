@@ -2,7 +2,6 @@
 // time, sizes, how many are left, phone numbers. check.js reads the AI's words with it, and facts.js what the tools
 // returned, so both are read in the same way. A number may be written in digits or in words.
 
-import { BARE_LINK, LINK, PHONE } from "../../shared/guard/contacts.js";
 import { A_FEW, A_HALF } from "../../shared/guard/languages.js";
 import { DIGITS, END, END_OF_DIGITS, inDigits, NUMBER, oneOf, RANGE, START as WORD_START, valueOf, valuesOf } from "../../shared/guard/numbers.js";
 import { findTimes, valuesIn } from "../../shared/guard/numerals.js";
@@ -83,6 +82,10 @@ const iso = ({ y, mo, d, h, mi, zone }) => {
   return { kind: "date", dates: [date], times: h ? [minutesOf(h, mi)] : [], zone: zone && `${y}-${mo}-${d}T${h}:${mi}${zone}` };
 };
 
+const LINK = /(?:https?:\/\/|www\.)[^\s<>()[\]]+|[\p{L}\p{N}._%+-]+@[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)+/giu;
+// "kilnyard.shop/mugs". The ending has small letters, or a missing space would make an address: "It is open.It is …".
+const BARE_LINK = /(?<![\p{L}\p{N}@./-])(?:[\p{L}\p{N}-]{2,}\.)+(?:com|org|net|info|eu|io|co|app|shop|store|example|uk|ie|us|ca|au|de|at|ch|fr|be|es|it|pt|nl|pl|ro|tr)(?![\p{L}\p{N}-])(?:\/[^\s<>()[\]]*)?/gu;
+const PHONE = /(?<![\p{L}\p{N}])(?:(?:\+\d{1,3}|0)[\d\s()./-]{6,16}\d|\(?\d{3}\)?[\s.-](?:\d{3}[\s.-]\d{3,4}|\d{2}[\s.-]\d{2}[\s.-]\d{2}|\d{6,7})|555-\d{4})(?![\p{L}\p{N}])/gu;
 // "KY-4471" and "WELCOME10", but not "A4" or "GBP14.50".
 const CODE = /(?<![\p{L}\p{N}-])(?!(?:GBP|EUR|USD|CHF|PLN|RON)\d)(?=(?:-?[A-Z\d]){5})(?=[A-Z\d-]*\d)(?=[A-Z\d-]*[A-Z]{2})[A-Z][A-Z\d]*(?:-[A-Z\d]+)*(?![\p{L}\p{N}])/gu;
 const A_STREET = "Street|St|Road|Rd|Lane|Ln|Avenue|Ave|Square|Place|Drive|Close|Court|Way|Row|Hill|Gardens|Terrace|Crescent|Quay|Yard|Walk|Mews|Parade";
