@@ -568,7 +568,7 @@
   },
   {
     "ref": "E25",
-    "title": "How long a new knee lasts",
+    "title": "How many years a new knee lasts",
     "says": "Most new knees last 20 years or more: about 90 of 100 were still in place by then in a large British study. For the kind most used today it is about 95 in the national records. Of people who had it done at 70 or older, about 5 of 100 ever need it done again.",
     "joints": ["knee"],
     "goals": ["knee-again"],
@@ -592,7 +592,7 @@
   },
   {
     "ref": "E26",
-    "title": "How long a new hip lasts",
+    "title": "How many years a new hip lasts",
     "says": "Most new hips last 20 years or more: about 85 of 100 were still in place by then in a large British study. For the kinds used today it is about 94 in eight national registers. Of people who had it done at 70 or older, about 5 of 100 ever need it done again.",
     "joints": ["hip"],
     "goals": ["hip-again"],

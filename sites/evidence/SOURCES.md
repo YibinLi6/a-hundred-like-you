@@ -427,7 +427,7 @@ Read: NICE guideline NG157, 2020, [recommendations](https://www.nice.org.uk/guid
 
 Left out: recommendation 1.10.6, which asks hospitals to think about the same sessions for people with memory or thinking problems.
 
-## E25 How long a new knee lasts
+## E25 How many years a new knee lasts
 
 Read: full texts of Bayliss and others, The Lancet, 2017 ([PMC](https://pmc.ncbi.nlm.nih.gov/articles/PMC5522532/)), and Evans and others, The Lancet, 2019 ([PMC](https://pmc.ncbi.nlm.nih.gov/articles/PMC6381229/)). Of the 2026 report of the National Joint Registry we read the [summary on its website](https://reports.njrcentre.org.uk/AR-Executive-Summary), and not the report itself. The Lancet has published a correction to each of the two papers. We read both: they are about the line on funding, and not about any figure.
 
@@ -447,7 +447,7 @@ Other sources fit these figures. In the register of Finland, with 88,532 knees, 
 
 Left out: the older studies from single hospitals in Evans. They give better figures than the registers, and Evans trusts the registers more. We also left out the register's figures for makes and brands.
 
-## E26 How long a new hip lasts
+## E26 How many years a new hip lasts
 
 Read: full texts of Bayliss and others, The Lancet, 2017 ([PMC](https://pmc.ncbi.nlm.nih.gov/articles/PMC5522532/)), and Evans and others, The Lancet, 2019 ([PMC](https://pmc.ncbi.nlm.nih.gov/articles/PMC6376618/)), and the summary of Pentland and others, The Lancet, 2026 ([PubMed](https://pubmed.ncbi.nlm.nih.gov/41763743/)). Pentland's paper itself is not free to read.
 
