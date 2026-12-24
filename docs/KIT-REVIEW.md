@@ -56,7 +56,8 @@ test for everything that could be closed.
 
 - A cryptographer has to look at the code before anyone uses it for answers that are not public.
 - No kit can tell whether a desk counts honestly, or adds the noise it agreed to. One false table is enough
-  to make a total say anything.
+  to make its region's total say anything. Our main page compares nine regions and leaves out one that doesn't
+  fit. A small lie still gets through there, and in a single region there is nothing to compare.
 - A hospital that has published must not be left out of a second round. The old tables minus the new total
   would be its table. The kit warns of that. Only a longer method, with one more step for everybody, could
   prevent it.

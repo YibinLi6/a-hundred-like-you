@@ -202,6 +202,8 @@ Added up from 3 desks in 1 region
 
   everyone         76 of 100         217 of 285 people   likely range 70 to 81
   now=not at all   34 of 100           19 of 56 people   likely range 22 to 48
+
+From one region nobody can see whether a desk made its numbers up.
 ```
 
 The likely range is where the figure would most likely land if many more people had answered (the
@@ -363,9 +365,12 @@ It does **not** protect against these:
 - **False keys in the list.** That is why every desk has to compare the list number with every other
   desk itself.
 - **A desk that makes numbers up.** The signature shows who published a table. It can't show that the
-  table is true, and one false table is enough to make the total say anything. A hidden table can hold any
-  number, also less than nobody, and the desk that publishes last can work out what all the others have
-  together. `verify` notices only what contradicts the desks' own figures, if they give any.
+  table is true, and one false table is enough to make its region's total say anything. A hidden table can
+  hold any number, also less than nobody, and the desk that publishes last can work out what all the others
+  have together. `verify` notices only what contradicts the desks' own figures, if they give any. Whoever
+  adds up several regions can compare them first, because honest ones differ by little. `combine` doesn't do
+  that, and says so. Our main site compares its nine regions and leaves out one that doesn't fit. A small
+  lie still gets through there.
 - **A desk that publishes rubbish.** Then nothing cancels, and the region can't be added up. `verify`
   notices that, unless a table has only a few cells. But nobody can prove which desk it was, because
   every hidden table looks like rubbish. All have to start again with new keys and a new list.

@@ -9,7 +9,7 @@
 .thrice > div { border-top: var(--line) solid var(--ink); padding-top: .55rem; }
 .thrice dt { font: 640 1.1875rem/1.2 var(--display); }
 .thrice b { display: block; width: fit-content; margin: .3rem 0 .1rem; white-space: nowrap; }
-.thrice span { font: 400 1.125rem/1.3 var(--text); }
+.thrice span { display: block; font: 400 1.125rem/1.3 var(--text); }
 .thrice .idle { visibility: hidden; }
 .thrice > div:nth-child(3) b { color: var(--accent); }
 .thrice > .long { grid-column: 1 / -1; border: 0; padding-top: .4rem; font: 400 1.125rem/1.3 var(--text); }
@@ -18,10 +18,10 @@
 
 .court > #without-one { grid-area: without; align-self: end; margin-top: 1rem; font: 640 1.1875rem/1.2 var(--display); }
 .regions { grid-area: regions; display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 0 .25rem; margin: 0 -.5rem; }
-.regions button { display: grid; grid-template: "share" auto "who" auto "name" 2.3em / minmax(0, 1fr); justify-items: center; width: 100%; padding: .35rem .25rem; font: 640 var(--t-small)/1.1 var(--display); text-align: center; }
+.regions button { display: grid; grid-template: "share" auto "who" auto "name" minmax(2.3em, auto) / minmax(0, 1fr); justify-items: center; width: 100%; padding: .35rem .25rem; font: 640 var(--t-small)/1.1 var(--display); text-align: center; }
 .regions b { grid-area: share; font: 640 var(--t-sub)/1.1 var(--display); letter-spacing: -.015em; }
 .regions .who { grid-area: who; position: relative; width: 100%; }
-.regions canvas { display: block; width: 100%; height: clamp(6rem, 22.5svh, 15rem); }
+.regions canvas { display: block; width: 100%; height: clamp(6rem, min(79svh - 28.5rem, 22.5svh), 15rem); } /* lower on a low screen, so that all of it stays in sight */
 .regions .name { grid-area: name; align-self: center; }
 .regions .stamp { position: absolute; left: 50%; top: 55%; transform: translate(-50%, -50%) rotate(-7deg); padding: .15rem .55rem .25rem; background: var(--ink); color: var(--ground); font: 640 var(--t-small)/1.1 var(--display); white-space: nowrap; }
 .regions .stamp:empty { display: none; }
@@ -35,6 +35,7 @@
 @media (max-width: 62rem) {
   .court { grid-template: "asked" auto "figures" auto "without" 1fr "regions" auto / minmax(0, 1fr); gap: 1rem 0; }
   .regions { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .75rem .25rem; }
+  .regions canvas { height: 8.5rem; }
 }
 @media (max-width: 44rem) {
   .court { margin-top: .75rem; }
@@ -42,7 +43,7 @@
   .thrice { gap: 0 .75rem; }
   .thrice dt { min-height: 2.4em; font-size: 1.0625rem; }
   .thrice b { font-size: clamp(1.125rem, 6vw, 1.5rem); }
-  .thrice span { display: block; font-size: 1rem; }
+  .thrice span { font-size: 1rem; }
   /* Beside each other the person and the number need less height, so all nine and what becomes of them fit into one look. */
   .regions { grid-template-columns: repeat(auto-fit, minmax(max(6.25rem, 30%), 1fr)); gap: .25rem; margin: 0 -.25rem; }
   .regions button { grid-template: "who share" auto "name name" auto / 3.25rem minmax(0, 1fr); align-items: center; justify-items: start; padding: .3rem .25rem; font-size: 1.0625rem; text-align: left; }
