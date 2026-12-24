@@ -169,7 +169,7 @@ test("a letter to a desk has what they told and each goal it hasn't answered, an
   assert.equal(first, `${ALONE} ${KNEEL} ${STAIRS}`, "one more would be more than the desk reads at once");
   assert.equal(offers.take([first]).length, 1);
   offers.settle("recovery", first, [{ ref: "H04", goals: [] }, { ref: "H13", goals: ["knee-kneel"] }, { ref: "H05", goals: ["knee-stairs"] }]);
-  assert.deepEqual(["knee-kneel", "knee-stairs", "knee-night"].map((id) => offers.answer("recovery", id)), [["H13"], ["H05"], undefined], "each card belongs to its goal");
+  assert.deepEqual(["knee-kneel", "knee-stairs", "knee-night"].map((id) => offers.answer("recovery", id)), [["H04", "H13"], ["H04", "H05"], undefined], "a card belongs to the goals it names, and to all of them when it names none");
   assert.equal(letter("recovery", "knee-kneel"), undefined, "what else they told doesn't open it again");
   assert.equal(letter("recovery", ...three), "When can people drive again after a new knee? How do people sleep best in the first weeks after a new knee?", "now what had to wait");
   assert.ok(letter("evidence", "knee-kneel"), "the other desk has not been asked");

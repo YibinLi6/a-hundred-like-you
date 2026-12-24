@@ -53,19 +53,19 @@ export function offers({ agents, stage, ask, write, read, keepRoom }) {
     el("div", {}, title, el("div", { class: "row" }, what, yes, no, other)), el("div", { class: "slips" }, giver(), slips));
 
   let isPlace = false, isTime = false;
-  let isLater = false; // she would rather write something now, or read
+  let isLater = false; // she would rather write something now
   let isWhole = false; // she wants to see the slips, whatever they cover
   let isGoing = false; // they were sent, and nobody has answered yet
+  let isWaiting = false; // it comes up when she has read on
   let timer = 0;
   let drawn = [], drawnIn = null; // the ids of the offers that can be read there, and in which language. No tap sends any other
   let since = Infinity; // when they came up
   let heard = "", unsay = () => {}; // those that a screen reader was told about, once in each language
 
   function draw() {
-    const all = agents.offers ?? [];
-    const mayStand = () => isTime && !isLater && all.length > 0;
-    if (element.hidden && mayStand() && letterInSight()) isLater = true;
-    const hidden = !(isPlace && (isGoing || mayStand()));
+    const all = agents.offers ?? [], isReady = isTime && !isLater && all.length > 0;
+    isWaiting = isReady && element.hidden && isReading();
+    const hidden = !(isPlace && (isGoing || (isReady && !isWaiting)));
     if ((hidden || isGoing) && element.contains(document.activeElement)) element.parentElement.focus({ preventScroll: true });
     element.hidden = hidden;
     element.parentElement?.classList.toggle("handing", isGoing && !hidden);
@@ -73,8 +73,8 @@ export function offers({ agents, stage, ask, write, read, keepRoom }) {
     if (hidden || isGoing || (language === drawnIn && String(ids) === String(drawn))) return;
     [drawn, drawnIn] = [ids, language];
     isWhole = false;
-    const { say, question, to } = offerOf(all);
-    fill(title, say.map((sentence, i) => [i > 0 && SPACE, el("span", {}, sentence)]));
+    const { say, question, whose, to } = offerOf(all);
+    fill(title, say.map((sentence, i) => [i > 0 && SPACE, el("span", { class: sentence === whose && "whose" }, sentence)]));
     fill(short, question);
     fill(yes, all.length > 1 ? t`Ask both` : t`Ask`);
     fill(slips, all.map(({ site, ...offer }) => {
@@ -109,11 +109,12 @@ export function offers({ agents, stage, ask, write, read, keepRoom }) {
     unsay = read([words, t`The buttons for this are at the end of the page.`]);
   }
 
-  /** A letter on the page has a button for the same, and somebody reads there just now (letters.js). */
-  const letterInSight = () => [...document.querySelectorAll(".waits")].some((one) => {
-    const { top, bottom, height } = one.getBoundingClientRect();
-    return height > 0 && bottom > 0 && top < innerHeight;
-  });
+  /** Whether the part of the page on what might help is in sight. A letter waits there that can ask, too, or what came back. */
+  function isReading() {
+    const { top, bottom } = document.getElementById("help").getBoundingClientRect();
+    return top < .75 * innerHeight && bottom > .25 * innerHeight;
+  }
+  addEventListener("scroll", () => { if (isWaiting && !isReading()) draw(); }, { passive: true });
 
   function wear(look) {
     for (const name of LOOKS.at(-1)) element.classList.toggle(name, look.includes(name));
@@ -157,9 +158,9 @@ export function offers({ agents, stage, ask, write, read, keepRoom }) {
     element,
     /** A number stands on the stage. */
     stands,
-    /** The visitor has asked somebody by themselves, and has something to read. Until the next number the guide offers nothing. */
+    /** The visitor has asked by themselves. What comes back is there to be read before the guide offers anything else. */
     rest() {
-      isLater = true;
+      element.hidden = true;
       draw();
     },
     /** The page went to another place. */
