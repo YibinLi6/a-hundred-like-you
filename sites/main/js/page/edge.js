@@ -16,6 +16,8 @@ const BY_THEMSELVES = ".arrive, .listening, .about, #answer .look > :not(.also, 
 const TOGETHER = ".btn, .degrees";
 /** These move as a whole: what gets printed as it stands, and a list with its title. Where people stand above a question, they get the room instead (answer.css). */
 const AS_ONE = ".paper, .fridge-paper, .signs section, #pain .look";
+/** A button of words is as high as a finger, and reaches so many pixels over what stands above and below it. */
+const REACH = 18;
 /** So many milliseconds without a new word have to pass. While a number counts up, nothing is measured. */
 const QUIET = 100;
 /** Letters as high as this many pixels are a picture. "999" says what it says when its foot is missing, and must not go. */
@@ -55,7 +57,7 @@ function across(edge, element) {
 const isInLine = (element) => !element.matches(".foot") && !/absolute|fixed/.test(getComputedStyle(element).position);
 const areBesideEachOther = (one, other) => {
   const a = one.getBoundingClientRect(), b = other.getBoundingClientRect();
-  return a.height > 0 && b.height > 0 && a.top < b.bottom - 1 && b.top < a.bottom - 1 && isInLine(other);
+  return Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > REACH && isInLine(other);
 };
 
 /** What can move down for an element without leaving something behind that stands beside it. */
