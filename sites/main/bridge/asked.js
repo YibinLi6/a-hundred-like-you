@@ -41,6 +41,7 @@ const NEARLY = {
   // With a new knee, getting up from the floor is closer to kneeling.
   stand: { knee: /\btoilets?\b/g, hip: /\bget(?:ting)? (?:back )?up (?:\w+ ){0,2}floor\b|\btoilets?\b/g },
   limp: /\b(?:sticks?|canes?)\b/g,
+  result: /\bregret\w*/g,
   work: /\b(?:back|return\w*) to (?:(?!usual|normal)\w+ ){0,2}(?:work|job)\b|\b(?:jobs?|diy|decorating)\b/g,
   giveway: /\b(?:fall(?:s|ing)?|fell)\b/g,
   // Those with a new knee were asked about the way down, those with a new hip about the way up.
@@ -64,6 +65,16 @@ const POINTS_BACK = /\b(?:do|does|did|doing|done|manage\w*|back to|with|about) (
 const kindOf = (id) => id.slice(id.indexOf("-") + 1);
 const unique = (found) => [...new Set(found.map(({ id }) => id))];
 
+/** The sentences of a text, those of them that ask something, and what they ask from where they begin to. */
+export function questionsOf(text) {
+  const sentences = text.split(/(?<=[.!?])\s+|\n+/);
+  const [first, others] = [true, false].map((so) => sentences.filter((one) => HOW_MANY.test(one) === so));
+  const questions = [...first, ...others.filter((one) => /\?\s*$/.test(one) || WONDERS.test(one))];
+  // "I can't believe how much better I feel" is no question, unless nothing else is.
+  const asking = questions.length ? questions : sentences.filter((one) => START.test(one));
+  return { sentences, asking, parts: asking.map((one) => one.slice(Math.max(0, one.search(START)))) };
+}
+
 /**
  * :param request: what somebody wrote, in English
  * :param joint: "knee" or "hip"
@@ -75,12 +86,7 @@ const unique = (found) => [...new Set(found.map(({ id }) => id))];
  */
 export function askedIn(request, joint, words) {
   const text = SAME.reduce((same, [form, plain]) => same.replace(form, plain), joinLittleOrNo(request, "little"));
-  const sentences = text.split(/(?<=[.!?])\s+|\n+/);
-  const [first, others] = [true, false].map((so) => sentences.filter((one) => HOW_MANY.test(one) === so));
-  const questions = [...first, ...others.filter((one) => /\?\s*$/.test(one) || WONDERS.test(one))];
-  // "I can't believe how much better I feel" is no question, unless nothing else is.
-  const asking = questions.length ? questions : sentences.filter((one) => START.test(one));
-  const parts = asking.map((one) => one.slice(Math.max(0, one.search(START))));
+  const { sentences, asking, parts } = questionsOf(text);
   const found = [parts, asking, sentences].map((texts) => ({ texts, ...inTexts(texts, joint, words) }));
   // "How many can do it without pain?" is about what "it" is, if the story says that.
   const isInTheStory = (one) => one.isAside && POINTS_BACK.test(asking.join(" ")) && !found.at(-1).isAside;

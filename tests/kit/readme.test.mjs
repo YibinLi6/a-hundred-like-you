@@ -10,6 +10,7 @@ import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { catalogueHash } from "../../kit/lib/catalogue.js";
 import { addressOf, serveSite } from "../../tools/serve.mjs";
+import { quiet } from "../programs.mjs";
 
 const KIT = fileURLToPath(new URL("../../kit/", import.meta.url));
 const README = readFileSync(path.join(KIT, "README.md"), "utf8");
@@ -23,7 +24,7 @@ before(() => {
   home = mkdtempSync(path.join(tmpdir(), "readme-"));
   cpSync(KIT, home, { recursive: true, filter: (file) => !file.startsWith(path.join(KIT, "try")) });
   // The example makes a temporary folder. In here it goes away with the rest.
-  const env = { ...process.env, TEMP: home, TMP: home, TMPDIR: home };
+  const env = quiet({ TEMP: home, TMP: home, TMPDIR: home });
   let listNumber = "";
   for (const command of blocks("sh").flatMap((block) => block.trim().split("\n"))) {
     const { status, stdout, stderr } = spawnSync(command.replace("LIST NUMBER", listNumber), { cwd: home, env, shell: true, encoding: "utf8" });
@@ -94,7 +95,7 @@ async function runPage(site) {
   writeFileSync(path.join(home, "page.mjs"), blocks("js")[0].replace("https://desks.example", addressOf(server)));
   try {
     return await new Promise((resolve) => {
-      execFile(process.execPath, ["page.mjs"], { cwd: home }, (error, out, problem) => resolve({ out, problem }));
+      execFile(process.execPath, ["page.mjs"], { cwd: home, env: quiet() }, (error, out, problem) => resolve({ out, problem }));
     });
   } finally {
     server.closeAllConnections();
@@ -121,7 +122,7 @@ test("the JavaScript in it uses nothing that was changed or cut short", async ()
 const facts = JSON.parse(readFileSync(new URL("../../shared/catalogue/facts.json", import.meta.url), "utf8"));
 
 test("the reasons for a desk are what facts.json says", () => {
-  const [, years, share, hospitals] = README.match(/In its files for (\w+) years, that is (\d+) of 100 people, and\s+everybody at the (\d+) hospitals with fewer than 30\./);
+  const [, years, share, hospitals] = README.match(/In its files for (\w+) years,\s+that is (\d+) of 100 people, and\s+everybody at the (\d+) hospitals with fewer than 30\./);
   assert.deepEqual([years, Number(share), Number(hospitals)], [facts.years.text, facts["blanked-share"].value, facts["desks-under-30"].value]);
   assert.equal(facts["blanked-under-30"].value, 100, "everybody");
   assert.deepEqual(README.match(/operations up to (\w+ \d+) came out in (\w+ \d+)\./).slice(1), [facts["years-to"].text, facts["files-newest-published"].text]);

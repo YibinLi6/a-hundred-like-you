@@ -46,7 +46,7 @@ export const GUIDE_WORDS = {
 };
 
 /** What went wrong with an AI and may be over in a moment. The same words can go again. */
-const PASSING = new Set(["relay-busy", "relay-no-answer", "relay-unavailable", "relay-unreachable", "provider", "offline", "limit", "time", "empty", "unknown"]);
+const PASSING = new Set(["relay-busy", "relay-no-answer", "relay-unavailable", "relay-unreachable", "provider", "offline", "limit", "time", "empty", "files", "unknown"]);
 /** After so many milliseconds somebody who waits hears what for, and later that it takes a while. */
 const SOON = 200, SLOW = 9000;
 /** In a narrower message box, with its button, there is no room for all of `box`. In pixels. */
@@ -266,14 +266,17 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
     else if (turn.error) {
       const again = PASSING.has(turn.error.code) && el("button", { class: "btn small", type: "button", onClick: () => send(text, { with: sendWith, saying }) }, say.again);
       show(turn.parts, { ways: [again, waysOn(turn)] });
-      // Nothing came of it, so the words go back into the box, to be changed and sent again.
-      if (!again && !turn.ok && !turn.byWords && !box.value) {
-        box.value = text;
-        fitToText(box);
-      }
+      if (!again && !turn.ok && !turn.byWords) putBack(text);
     }
     await onTurn(turn, text);
     return turn;
+  }
+
+  /** Nothing came of these words, so they stand in the box again, to be changed and sent once more. */
+  function putBack(text) {
+    if (box.value) return;
+    box.value = text;
+    fitToText(box);
   }
 
   box.addEventListener("input", () => fitToText(box));
@@ -292,7 +295,7 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
     if (held) return;
     box.value = "";
     fitToText(box);
-    send(text);
+    send(text).then(({ stopped }) => { if (stopped) putBack(text); });
   });
 
   // --- Everything said so far ---------------------------------------------------------------------

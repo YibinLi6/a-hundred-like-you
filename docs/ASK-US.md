@@ -137,16 +137,22 @@ as yours. Our tool counts in the browser, too, so no word of the request reaches
 
 A few finished sentences, in English. Every figure stands with what became of the others: how many
 could with more difficulty, and how many could not. What your visitor doesn't say, we don't guess. Most
-replies have 700 to 1000 characters, and none gets shorter because you ask for one sentence.
+replies have 700 to 1000 characters. If yours has to be short, write "Please answer in one short sentence."
+behind the question. Then you get two sentences and the link, about 400 characters.
 
 | When the request | the reply |
 | --- | --- |
 | says all five things | has the figure for just that group |
 | leaves something out | has the figure for a wider group, and says what was not known and what it would change, such as "With a disability as well, 12 of 100." |
 | asks about several things | has a figure for each, up to four |
-| asks something that people were not asked, such as golf | has the closest figure there is, and says that it is only that |
+| asks something that people were not asked, such as golf | has the closest figure there is, in two sentences, and says that it is only that |
 | asks something that nobody counted, such as the risk of dying | says so, and has no figure |
+| asks when somebody can drive or fly, what is safe or what helps | says that this is not counted, and has the link to our desk that knows it |
+| asks how soon people can do something again, such as kneel | says that this is not counted, and has the figure for about six months later |
+| is about a child | says that children are not counted, and has no figure |
 | asks something else, such as the cost, or whether to have the operation | has the figure for how it went overall, and says that no figure was found for the rest |
+| tells of a danger, such as a hot, swollen calf | says whom to call, and has no figure |
+| asks about us, such as who runs this or what we keep | says so in a few sentences |
 | is about another operation, such as a new wrist | says that only hips and knees are counted |
 | is in another language | has a figure for everybody, and says that it could not read who the person is |
 
