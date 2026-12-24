@@ -5,7 +5,7 @@ import test from "node:test";
 import { faultsOf, goTo, lettersOf } from "../helpers/looks.mjs";
 import { gate } from "../helpers/model.mjs";
 import { catalogue, facts, THEIRS, visitWith } from "../helpers/visits.mjs";
-import { boxes, caption, openPage, ready, scene, textOf } from "../helpers/window.mjs";
+import { boxes, caption, openPage, ready, scene, textOf, write } from "../helpers/window.mjs";
 import { answered } from "./walk.mjs";
 
 const GOALS = [
@@ -230,7 +230,7 @@ export function looks(world) {
       setup: () => page.locator("#ai").click(),
       asked: () => page.locator("#asked").click(),
       request: async () => {
-        await page.locator("#guide-box").fill(words);
+        await write(page, words);
         await page.keyboard.press("Enter");
       },
       "guide-all": async () => {
@@ -328,11 +328,10 @@ export function looks(world) {
       const kept = visitWith(ids.slice(0, 2), { start });
       kept.visit.taps = visitWith(ids, { start, taps: { sex: "woman", disability: "yes" } }).visit.taps;
       const page = await openPage(t, world.sites, { kept, place: { scene: "sheet" } });
-      let shown = 0; // which side of the switch
       for (const id of ids) {
         await goTo(page, { scene: "answer", question: id });
         await answered(page);
-        shown = 0;
+        let shown = 0; // which side of the switch
         for (const [size, enough] of [...Object.entries(least), ...Object.entries(least).slice(0, 4)]) {
           const [width, height] = size.split("x").map(Number), at = `${id} at ${size}, ${start ? "already true" : "not yet"}, ${shown ? "from everyone" : "to everyone"}`;
           await page.setViewportSize({ width, height });

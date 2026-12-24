@@ -3,18 +3,19 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ask, askDesk, FROM_RECORDS, inView, isBuilt, MORE, PAGES, setUpAnAi, sites, visit, when, WIDE } from "../helpers/browser.mjs";
-import { NEEDS_DATA, readSources } from "../helpers/sites.mjs";
+import { readSources } from "../helpers/sites.mjs";
 
 test("another site gets a card word for word, with its source and a link that leads to it", when, async () => {
   const { evidence, recovery } = await readSources();
   await visit("another site", WIDE, async (page) => {
     for (const [site, name, cards, ref] of [["recovery", "first_weeks", recovery, "H21"], ["evidence", "find_evidence", evidence, "E01"]]) {
-      const desk = `${sites.addresses[site]}/`, { says, appliesTo, source } = cards.find((card) => card.ref === ref);
-      const { replies, ...rest } = await page.evaluate(askDesk, [desk, name, { joint: "knee", about: "kneeling" }]);
-      assert.deepEqual(Object.keys(rest), ["next"], "a small model copies whatever else there is");
+      const desk = `${sites.addresses[site]}/`, { says, appliesTo, source, also } = cards.find((card) => card.ref === ref);
+      const { replies, ...others } = await page.evaluate(askDesk, [desk, name, { joint: "knee", about: "kneeling" }]);
+      assert.deepEqual(Object.keys(others), ["next"], "a small model copies whatever else there is");
       const reply = replies.find((one) => one.startsWith(`${says} `));
       assert.ok(reply, `${ref} is not among the replies:\n${replies.join("\n")}`);
-      assert.equal(reply.slice(says.length), `${site === "evidence" ? ` Who it is about: ${appliesTo}` : ""} Source: ${source}, on [A Hundred Like You](${desk}#${ref}).`);
+      const rest = site === "evidence" ? ` Who it is about: ${appliesTo} Source: ${source}` : ` Source: ${source}, and ${also.length} others`;
+      assert.equal(reply.slice(says.length), `${rest}, on [A Hundred Like You](${desk}#${ref}).`);
       const nothing = await page.evaluate(askDesk, [desk, name, { joint: "knee", about: "zebra" }]);
       assert.equal(nothing.next, "There is no card on this. Say so.");
     }
@@ -22,6 +23,12 @@ test("another site gets a card word for word, with its source and a link that le
     assert.ok(await inView(page, "#H21 h3"));
   });
 });
+
+// The card on washing tells first how to dress.
+test("another site hears what is nearest to its question first", when, () => visit("another site", WIDE, async (page) => {
+  const { replies: [reply] } = await page.evaluate(askDesk, [`${sites.addresses.recovery}/`, "first_weeks", { about: "Can I take a bath at home in the first weeks?" }]);
+  assert.match(reply, /^The NHS says not to sit in a bath until .+ Source: .+, and 2 others, on \[A Hundred Like You\]\(.+#H12\)\.$/);
+}));
 
 test("our own main page gets the references, because it shows the cards itself", FROM_RECORDS, async () => {
   await visit("our main page", WIDE, async (page) => {
@@ -36,7 +43,6 @@ test("our own main page gets the references, because it shows the cards itself",
 test("another site can read what a bridge shares and with whom, without running it", when, async () => {
   for (const name of ["the evidence desk", "the recovery desk", "a large hospital's desk", "our main page"].filter(isBuilt)) {
     const [site, place] = PAGES[name] ?? MORE[name], address = `${sites.addresses[site]}${place}`;
-    if (site === "main" && NEEDS_DATA) continue;
     const [page, code] = await visit("another site", WIDE, (page) => page.evaluate(async (address) => {
       const manifest = await fetch(`${address}bridge/agent-manifest.json`), { actions } = await manifest.json();
       return Promise.all([`${address}bridge/action-bridge.html`, new URL(actions.module, manifest.url)].map(async (file) => (await fetch(file)).text()));

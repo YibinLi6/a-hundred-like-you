@@ -44,7 +44,7 @@ export const USAGE = { prompt_tokens: 900, completion_tokens: 40, total_tokens: 
 const delta = (d, finish = null) => ({ id: "x", object: "chat.completion.chunk", model: "m", choices: [{ index: 0, delta: d, finish_reason: finish }] });
 
 // reply: { text?, calls?: [[name, args]], reasoning? }
-export const shapes = {
+const shapes = {
   // gemma and glm: OpenAI chat completions, reasoning in its own field.
   chat({ text = "", calls = [], reasoning = "" }, streamed) {
     const whole = calls.map(([name, args], i) => ({ id: `tc${i}`, type: "function", function: { name, arguments: JSON.stringify(args) } }));

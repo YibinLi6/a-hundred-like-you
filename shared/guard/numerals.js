@@ -5,10 +5,10 @@
 // How long something takes is a claim as well: "You can drive after 6 weeks".
 
 import {
-  A_FEW, A_OR_ONE, ABOUT, AFTER, EVERYDAY, LATER, LATER_IN_HAN, ONE_IN_POLISH, ORDINARY_BEFORE, THINGS, THINGS_IN_HAN, TIME_FIRST, TIMES, TIMES_IN_HAN, WITHIN,
+  A_FEW, A_HALF, A_OR_ONE, ABOUT, AFTER, EVERYDAY, LATER, LATER_IN_HAN, ONE_IN_POLISH, ORDINARY_BEFORE, THINGS, THINGS_IN_HAN, TIME_FIRST, TIMES, TIMES_IN_HAN, WITHIN,
 } from "./languages.js";
 import { ORDINALS } from "./number-words.js";
-import { DIGITS, END, END_OF_DIGITS, HAN, inDigits, NUMBER, oneOf, RANGE, START, TO, valueOf, valuesOf } from "./numbers.js";
+import { DIGITS, END, END_OF_DIGITS, HAN, HAN_NUMBER, inDigits, NUMBER, oneOf, RANGE, START, TO, valueOf, valuesOf } from "./numbers.js";
 
 // All of these are for a text in digits, which is in lower case.
 const NEAR = `(?:${oneOf(ABOUT)}\\s+)?`;
@@ -16,8 +16,8 @@ const FEW = "few"; // stands for the number in "after a few weeks"
 const TIME = Object.keys(TIMES).map((unit) => ({
   unit,
   find: new RegExp([
-    `${START}(?<a>${RANGE}|${oneOf(A_OR_ONE)})(?:st|nd|rd|th|[.ºª])?(?:\\s+de\\s+|[\\s-]*)${oneOf(TIMES[unit])}${END}`,
-    `(?<han>(?:${HAN})+(?:${TO}(?:${HAN})+)?)\\s*(?:${TIMES_IN_HAN[unit] ?? "(?!)"})`,
+    `${START}(?<a>${RANGE}|${oneOf(A_OR_ONE)})(?:st|nd|rd|th|[.ºª])?(?:\\s+${oneOf(A_HALF)})?(?:\\s+de\\s+|[\\s-]*|['’])${oneOf(TIMES[unit])}${END}`,
+    `(?<han>${HAN_NUMBER}(?:${TO}(?:${HAN})+)?)\\s*(?:${TIMES_IN_HAN[unit] ?? "(?!)"})`,
     ...(TIME_FIRST[unit] ? [`${START}${oneOf(TIME_FIRST[unit])}\\s+(?<last>${DIGITS})${END}`] : []),
     `${START}${oneOf(TIMES[unit])}\\s+(?<span>${DIGITS}${TO}${DIGITS})${END}`, // "weeks 6 to 12"
     `${START}(?<nth>${ORDINALS.map(({ written }) => written).join("|")})\\s+${oneOf(TIMES[unit])}${END}`,
@@ -28,6 +28,8 @@ const TIME = Object.keys(TIMES).map((unit) => ({
 const NTH = ORDINALS.map(({ value, written }) => ({ value, is: new RegExp(`^(?:${written})$`, "u") }));
 const valuesAt = ({ han, a, last, span, nth, few }) => (few ? [FEW] : nth ? NTH.filter(({ is }) => is.test(nth)).map(({ value }) => value) : valuesOf(han ?? a ?? last ?? span ?? ""));
 const IS_AFTER = new RegExp(`${START}(?:${oneOf(AFTER)}\\s+${NEAR}|au\\s+bout\\s+d['’])$`, "u");
+const HAS_A_HALF = new RegExp(`(?:\\s${oneOf(A_HALF)}|[个個]半)`, "u"); // "bir buçuk yıl"
+const AND_A_HALF = new RegExp(`^(?:\\s+${oneOf(A_HALF)}${END}|半)`, "u"); // "a year and a half"
 const IS_LATER = new RegExp(`^\\s*(?:${oneOf(LATER)}${END}|${LATER_IN_HAN})`, "u");
 const PLAIN = new RegExp(EVERYDAY.join("|"), "gu");
 // ".9" is a number too. In "H05" and "COVID-19" the digits belong to a name.
@@ -43,10 +45,11 @@ const placesOf = (pattern, text) => [...text.matchAll(pattern)].map((match) => (
 /** The text with blanks in these places. */
 export const without = (places, text) => places.reduce((left, { start, end }) => left.slice(0, start) + " ".repeat(end - start) + left.slice(end), text);
 
-// "One day" is no time. "1 day" and "after a day" are.
+// "One day" is no time. "1 day", "after a day" and "a day and a half" are.
 const timesIn = (read, text, place) => TIME.flatMap(({ unit, find }) => placesOf(find, read).map(({ start, end, groups }) => {
   const values = valuesAt(groups);
-  return { start, end, unit, values: values.length ? values : [1] };
+  const more = HAS_A_HALF.test(read.slice(start, end)) || AND_A_HALF.test(read.slice(end)) ? 0.5 : 0;
+  return { start, end, unit, values: (values.length ? values : [1]).map((value) => (value === FEW ? value : value + more)) };
 })).filter(({ start, end, values }) => values.some((value) => value !== 1) || /\p{Nd}/u.test(text[place(start, start + 1).start])
   || IS_AFTER.test(read.slice(0, start)) || IS_LATER.test(read.slice(end)));
 

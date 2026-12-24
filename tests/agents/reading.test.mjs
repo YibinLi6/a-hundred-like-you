@@ -34,7 +34,7 @@ test("the language is told from few words, and in doubt not at all", () => {
 
 test("languages that look alike are both named as likely", () => {
   assert.deepEqual(languagesOf("I want to walk"), ["en"]);
-  assert.ok(languagesOf("la mia mamma no puede").length >= 1);
+  assert.deepEqual(languagesOf("la mia mamma no puede"), ["es", "it"]);
   assert.deepEqual(languagesOf(""), []);
 });
 

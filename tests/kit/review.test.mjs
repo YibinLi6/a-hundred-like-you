@@ -3,7 +3,7 @@
 
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, readdirSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync } from "node:fs";
 import { after, before, test } from "node:test";
 import { fromTableFile } from "../../kit/lib/bytes.js";
 import { chanceIfRandom } from "../../kit/lib/random.js";

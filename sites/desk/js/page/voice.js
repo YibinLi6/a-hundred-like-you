@@ -7,7 +7,7 @@ import { SETUP_WORDS } from "../../ui/setup.js";
 import { HAS_FREE_AI, SITES } from "../../bridge/sites.js"; // written by build.mjs
 import { openDesk } from "../site.js";
 import { unfold } from "./fold.js";
-import { speak } from "./speak.js";
+import { isOnPhone, speak } from "./speak.js";
 import { showTogether } from "./together.js";
 
 const WORDS = {
@@ -33,7 +33,7 @@ const REQUEST_WORDS = {
   to: ({ name, kind, host }) => [name, WHOSE[kind], host],
 };
 const ASKED_WORDS = { sites: { whose: ({ whose }) => WHOSE[whose] } };
-const INSTEAD = `Ask on A Hundred Like You instead${HAS_FREE_AI ? ": an AI is on there" : ""}`;
+const INSTEAD = `Ask on A Hundred Like You instead${HAS_FREE_AI ? ": an AI is on there" : ""}`, INSTEAD_SHORT = "On A Hundred Like You";
 /** Where an answer stands, and where one can look when there is none. */
 const THERE = {
   main: { read: "Look on A Hundred Like You", look: "Look on A Hundred Like You" },
@@ -92,7 +92,7 @@ export async function openVoice() {
     // An AI may see that it is about some of the people where our word lists don't.
     const toAll = answer?.ask && !asked && isNew(answer.ask) ? [{ label: "Ask A Hundred Like You", text: answer.ask.text }] : [];
     const next = [...toAll, ...(questionsLeft.length ? questionsLeft : more.filter(isNew).slice(0, 1)), ...others];
-    if (error?.code === "no-ai") return [...next.filter(({ people }) => people !== thisHospital), { label: INSTEAD, people: thisHospital }];
+    if (error?.code === "no-ai") return [...next.filter(({ people }) => people !== thisHospital), { label: INSTEAD, short: INSTEAD_SHORT, people: thisHospital }];
     if (!asked) return next;
     const { who, request, state, url } = asked, { read, look } = THERE[who];
     const there = who === "main" ? { label: look, people: shown.length ? `#${shown[0]}` : "" } : { label: url ? read : look, url: url ?? `${SITES[who]}/` };
@@ -113,7 +113,8 @@ export async function openVoice() {
     if (isIntersecting) soon = setTimeout(load, 500); // An address may lead further down, and then the button goes.
   }).observe(guide.element.querySelector(".to-begin"));
 
-  function button({ label, text, place, url, people, desk, request }) {
+  function button({ short, text, place, url, people, desk, request, ...way }) {
+    const label = isOnPhone() && short ? short : way.label;
     if (text) return el("button", { class: "btn small", type: "button", onClick: () => guide.send(text) }, label);
     if (desk) return el("button", { class: "btn small", type: "button", onClick: () => guide.send(request, { with: (words, options) => agents.send(words, { ...options, to: desk }) }) }, label);
     return el("a", { class: "btn small", href: place ? `#${place}` : url ?? onMainPage(people) }, label);
