@@ -92,13 +92,13 @@ export const onlyAsks = (text, codes) => here(codes).some((code) => {
   return (!contentWords(rest).length || (isBackground(rest) && !namesSomebody(rest))) && !reading(text, code).mentions("without");
 });
 
-const FIGURES = ["willI", "howMany", "doThey", "likeMe", "andX"], ANYWHERE = 3; // of them. The others only ask in a question
+const FIGURES = ["willI", "howMany", "doThey", "others", "likeMe", "andX"], ANYWHERE = 3; // of them. The others only ask in a question
 // What they can name, as in the ids of the catalogue. Said of a wish, some of these words would mean too much.
 const THINGS = ["kneel", "pain", "sudden", "night", "wash", "transport", "walk", "stand", "limp", "work", "giveway", "socks", "shop", "stairs", "better", "result", "wound", "again", "readmitted", "urine", "bleeding", "allergy"];
 /**
- * How a question asks for a figure: "howMany", "willI" for somebody's own chances, "doThey", "likeMe" when only the
- * words for the people tell ("Kneeling, for somebody like me?"), or "andX" ("What about stairs?"). Null when it asks for
- * something else, such as what helps.
+ * How a question asks for a figure: "howMany", "willI" for somebody's own chances, "doThey", "others" and "likeMe" when
+ * only the words for the people tell ("Kneeling, for somebody like me?"), or "andX" ("What about stairs?"). Null when it
+ * asks for something else, such as what helps.
  *
  * :param isQuestion: false for a remark, in which nobody asks with words such as "like me"
  * :return: { how, about, things, uncounted, isBare }. about is the question without the words that only say whose figure it
@@ -108,11 +108,16 @@ const THINGS = ["kneel", "pain", "sudden", "night", "wash", "transport", "walk",
 export function figureIn(question, codes, isQuestion) {
   for (const code of here(codes)) {
     const read = reading(question, code), about = without("likeMe", question, code), named = reading(about, code);
-    const isThere = (line) => (line === "andX" ? isShortFor(read, question) : read.mentions(line) || named.mentions(line)); // "Did any like me kneel?"
+    const hasMark = /[?？]/.test(question);
+    const isThere = (line) => {
+      if (line === "andX") return isShortFor(read, question);
+      if (line === "others" && !hasMark) return read.says(line); // "No se puede levantar" tells what somebody can't do
+      return read.mentions(line) || named.mentions(line); // "Did any like me kneel?"
+    };
     const how = FIGURES.find((line, i) => (i < ANYWHERE || isQuestion) && isThere(line));
     if (!how || read.mentions("notAFigure") || read.mentions("alike")) continue;
     const things = THINGS.filter((line) => named.mentions(line)), uncounted = firstOf("uncounted", question, [code]) || (things.length ? "" : firstOf("theirs", question, [code]));
-    const isBare = !uncounted && onlyAsks(["howMany", "willI", "doThey"].reduce((text, line) => without(line, text, code), about), [code]);
+    const isBare = !uncounted && onlyAsks(["howMany", "willI", "doThey", "others"].reduce((text, line) => without(line, text, code), about), [code]);
     return { how, about, things, uncounted, isBare, isOfAll: read.mentions("everybody") };
   }
   return null;

@@ -50,8 +50,63 @@ export default {
   behind: `solo/solamente/apenas @n | nada más que @n | @n … no pudo/pudieron/pueden/puede/podían | eso/esto es todo | los/las/el/a otros/otras/demás/resto | otros/otras/restantes @n | la mayoría no/ni | bueno o malo | malo o bueno | bien o mal | mucho o poco
     es/son/parece/parecen/me … poco/pocos/pocas/poquísimo/poquísimos | muy/tan/demasiado/qué poco/pocos/pocas/mal/malo | no es/son mucho/muchos/muchas | esperaba/pensaba/creía/creí … más/mejor/otra | decepci*/desanim*/desalenta*/triste/deprim*/esperanza*
     antes de la/operarse operación/cirugía | que antes | por qué tan`,
-  alike: `cuántos años tenían/tienen/tiene/tenía | qué edad/edades | mi/su misma edad | mayores/jóvenes que yo | parecen/parecían/parecidos/parecidas a mí | se parecen | gente/personas/son/eran como yo | quién/quiénes son/eran | hombres o mujeres | mujeres o hombres
-    cómo … elegido/eligieron/escogido/escogieron/seleccionado | en común | eran/son mayores/jóvenes/hombres/mujeres | a cuántas/cuánta personas/gente/pacientes | cuántas personas … preguntado/preguntaron/contestaron/respondieron | son/eran/personas/gente/pacientes como mi/ella/él`,
+  alike: `cuántos años tenían/tienen/tiene/tenía/tendrían | qué edad/edades | mi/su misma edad | son/eran de mi/nuestra/su edad | mayores/jóvenes que yo | en qué … parecen/parecidos/parecidas | quién/quiénes son/eran/serían | a quién/quiénes se refiere/refieren | hombres o mujeres | mujeres o hombres
+    cómo … elegido/eligieron/escogido/escogieron/seleccionado | en común | eran/son mayores/jóvenes/hombres/mujeres | a cuántas/cuánta personas/gente/pacientes | cuántas personas … preguntado/preguntaron/contestaron/respondieron | los/las han elegido/escogido
+    esa/esta/esas/estas gente/personas … inventada/inventadas/verdad/reales/existe/existen | estaban/estaba/tenían/tenía/eran tan … como yo | alguno/alguna tenía | tenían/tienen/tenía lo mismo | el mismo problema que | también son/eran/tienen/tenían/pesan/viven/vivían | pesan/pesaban como/igual/tanto
+    contestaron/contestaban/respondieron/dijeron lo/las mismo/mismas | viven/vivían/son/eran … ingleses/inglesas/inglaterra/españa | de dónde … sacado | por qué dice … como yo | podría estar entre | pacientes recientes | recientes o de | qué clase/tipo de gente/personas/pacientes | cómo son/eran esas/esos/estas/estos/las/los
+    igual de mal/malos/malas que | tan mal/malos/malas como | en qué nos/me/se parecemos/parezco/parecen/basan | todos/todas hombres/mujeres/mayores/jóvenes | quiere decir/usted … como yo/tú/usted | quién/quiénes entra/entran | de dónde salen/son/vienen/sacan | cuántos/cuántas son/eran en | tenían/tenía/tienen también
+    otras enfermedades | del mismo hospital | es/son gente/personas de`,
+  // Who asks how many can do something, see figureIn() in asks.js
+  likeMe: `como yo/nosotros/nosotras/él/ella/ellos/ellas/mí/mi/usted/tú | como mi/su madre/padre/marido/mujer/hermano/hermana/suegra/suegro/vecina/vecino/tía/tío/abuela/abuelo/hijo/hija | como a mí/él/ella | parecid* a mí/mi/ella/él/nosotros/la/lo | que se parecen/parezcan/parece a mí/ella/él
+    en mi/su/nuestra/nuestro/misma/esta/igual situación/caso/estado/lugar/condición/condiciones | en la misma situación | en las mismas condiciones | igual/igualmente/mismo/misma que yo/él/ella | de mi/su/nuestra edad/quinta/peso/tamaño/generación | a mi/su/esta/nuestra edad | con mis/sus/mi/su/mucha años/edad/peso | casos así
+    en casos como`,
+  everybody: "a todos/todas | todo el mundo | todas las personas | todos los que/demás/operados/pacientes",
+  howMany: `cuántos/cuántas/cuánta/cuánto/porcentaje/proporción/porciento | por ciento | qué parte/tanto | probabilidad/probabilidades/posibilidad/posibilidades | número de | de cada diez/cien/ciento/10/100 | es/será/resulta frecuente/corriente/común/normal/habitual/raro | a menudo | riesgo de | qué riesgo/riesgos
+    tasa/tasas/estadística*/cifra/cifras | qué frecuencia | qué probable`,
+  willI: `voy/va/vamos/van a poder | podré/podrá/podremos/podría/podrían | volveré/volverá/volveremos a | conseguiré/conseguirá/lograré/logrará/aguantaré/aguantará/dormiré/dormirá/andaré/andará/caminaré/caminará/subiré/subirá/bajaré/bajará | me/le/nos dolerá/quitará/pasará/curará/infectará | se me/le quitará/pasará/curará/infectará/irá
+    dejará de | me/le/nos tendrán que | posibilidades/probabilidades/opciones … tengo/tiene/hay | me/le va a doler/pasar/quitar/infectar | se me/le va a pasar/quitar/infectar/curar`,
+  doThey: `hay alguien/quien/algún/alguno/alguna/algunos que | hay gente/personas/muchos/muchas/otros … que | qué tal les/le | alguno/alguna/algunos/algunas/alguien … puede/pudo/pueden/pudieron/vuelve/volvió/consigue/consiguió/logra/logró | a los/las demás/otros/otras/que … les/le/se | hay quien/quienes`,
+  andX: "y/pero/e | qué tal/hay | lo mismo con/para",
+  notAFigure: `cuándo/dónde/cuál/cuáles | por/para qué | cómo hago/hacer/puedo/podría/debo/tengo/evitar/levantarme/subo/subir | cómo se hace | cuánto tiempo/tarda/tardan/dura/duran/durará/peso/debo/puedo/cuesta/cuestan/falta | cuánto se tarda/tarde/tardará/tardaría
+    cuántos/cuántas días/semanas/meses/años/horas/minutos/pasos/pastillas/preguntas/hospitales/ejercicios/veces/kilos/puntos/noches/sesiones/escalones | cuántos/cuántas más/otros/otras | cada cuánto | recomienda*/consej*/truco/trucos | qué/cuál/algo … ayuda/ayudan/ayudó/ayudaría | me/le/les/nos ayuda/ayudan/ayudaría/ayudó
+    ayuda/ayudan/ayudar más/a/para/con | qué … hago/hacer/necesito/debo | debo/debería | tengo/hay/tiene que | me/nos permiten/dejan/mandan | permitido/prohibido | fecha/cita/turno | lista de espera | quiere decir | significa | qué tan seguro/fiable/fiables | mi pensión | conviene | despierto/despierta/dormido/dormida durante
+    durante la operación | de qué año | mojar/moje/mojarse/mojarme/mojarla | aprender/aprende/aprendo/aprendieron | primer/primera/primeros/primeras noche/noches/día/días/semana/semanas/mes`,
+  uncounted: `golf/nadar/nadan/nadando/natación/piscina/bici/bicicleta/bailar/bailan/baile/bailando/conducir/conducen/conduzca*/volante/volar/avión/petanca/tenis/fútbol/correr/corren/esquí/esquiar/esquían/esquiando/pesca/pescar/moto/cazar/yoga | relaciones íntimas/sexuales | las relaciones | relaciones con mi/su/el/la | vida sexual/íntima
+    monte/montaña/montañas/senderismo | viajar/viaje/viajes/extranjero | nieto/nieta/nietos/nietas | de lado | sobre el lado/costado | cruzar/cruzan/cruce … piernas | escalera de mano/tijera | cargar/cargan/llevar/levantar … peso/pesos/garrafa*/bolsas/cajas | cavar/cavan/huerto/huerta/jardín/jardinería/podar/sembrar
+    analgésic*/pastilla/pastillas/calmante*/medicación/medicinas | trombo/trombos/trombosis/coágulo*/embolia* | hinchad*/hinchazón/inflama* | entumecid*/acorchad*/adormecid* | dormida la/una/esa | sin sensibilidad | rígid*/rigidez/tiesa/tieso/doblar/flexionar/estirar | empleo/remunerado/jubil*
+    se le/les/me sale/salga/salió la cadera/prótesis | luxa*/dislocad* | al/el perro | dejando/dejar/dejan/dejado/sin/necesit*/usa*/usan/soltar/soltado … bastón/muleta/muletas/andador`,
+  regret: "arrepent*/arrepient* | ojalá no | lament* … operad*/operar*/hecho",
+  theirs: "bastón/muleta/muletas/andador/tiesa/tieso/torpe/corazón/peso/pesa/pesad*/caída/caídas/caer/caerse/cae/caen",
+  whoRuns: `quién/quiénes/alguien/gente/personas/persona/ordenador/enfermera/real/reales/verdad/hospital/hospitales/trabaja*/existen/hay/inventado/inventados/manda/responsable/detrás … mostrador/mostradores/ventanilla/ventanillas/mesas/puestos/oficinas/puntos/desk/desks
+    mostrador/mostradores/ventanilla/ventanillas/mesas/puestos/oficinas/desk/desks … quién/quiénes/real/reales/verdad/atiende*/lleva/existen/inventad*/hospital/hospitales/persona*/ordenador*/vuestr*/suyos/suyas
+    hospital/hospitales/clínica/clínicas/director/dirección … sabe/saben/permiso/participa*/metid*/acuerdo/enterad*/consient*/contestan/responden | alguien/persona/personas/gente del/de hospital/hospitales | quién/quiénes/cualquiera/puede/pueden/ustedes … tabla/tablas/cifras … hospital/hospitales | quién … tabla/tablas
+    tabla/tablas … hospital/hospitales | hospitales de verdad/reales | mostrador/mostradores/ventanilla/ventanillas/puestos/mesas … sanidad/empresa/empresas | quién contesta/responde/habla/hay ahí/allí/al/detrás/en | persona/alguien al otro/de verdad | de quién son esas/esos/estas/estos | lo lleva/llevan el/los hospital/hospitales
+    propio/propios/propia hospital/hospitales | hospital/hospitales … hizo/hicieron/hecho/montado/creado/creó/lleva/llevan/gestiona* | hecho/hicieron/montado/creado/inventado … vosotros/ustedes/hospital/hospitales`,
+  allergy: "alerg*/alérg*",
+  bleeding: "sangr*/hemorragia*",
+  urine: "orinar/orina/pis/sonda/vejiga",
+  readmitted: "reingres* | ingresar/ingresad*/ingreso otra vez | ingresar/ingresad*/ingreso de nuevo | volver/vuelven/vuelto/volvieron al hospital",
+  again: `reoper*/reinterv* | volver/vuelven/vuelvan/vuelto/volvieron … operar*/abrir*/intervenir* | operar*/abrir*/operación/operad*/quirófano otra vez | operar*/abrir*/operación/operad*/quirófano de nuevo | otra vez … operar*/abrir*/quirófano/operad* | de nuevo … operar*/abrir*/quirófano/operad*
+    segunda/otra/repetir/repetido … operación/intervención | en quirófano`,
+  wound: "herida/heridas/cicatriz/cicatrices/infec*/pus | puntos de sutura",
+  result: "content*/satisfech*/resultado/resultados | merece/vale la pena | cambia/cambió la vida",
+  better: "mejor/mejores/mejoría/mejora/mejoran/mejorar/mejorado",
+  socks: "calcetín/calcetines/medias/zapatos/cordones",
+  stairs: "escalera/escaleras/escalón/escalones/peldaño/peldaños",
+  shop: "compra/compras/comprar/súper/supermercado/mercado/tienda/tiendas/recados",
+  giveway: "falla/fallan/fallar*/fallarles/dobla/doblan/firme | se le/me/les va/van la rodilla/pierna | la rodilla aguanta",
+  work: "faena/faenas/tarea/tareas/limpiar/limpia/limpian/fregar/friega*/barrer/planchar/quehaceres | lo de siempre | hacer la casa | cosas de casa",
+  limp: "cojear/cojea/cojeo/cojean/cojera/cojo/coja/cojos/cogea/cogeo/renquea* | camina/caminan/camino/anda/andan/ando derecho/derecha/derechos/recto/recta",
+  stand: "silla/sillas/sillón/sofá/butaca/asiento",
+  walk: "andar/andan/anda/ande/caminar/camina/caminan/caminando/andando/paseo/pasear/pasean | cuarto de hora | a pie",
+  transport: "autobús/autobuses/bus/coche/coches/taxi/tren/metro/tranvía/carro",
+  wash: "lavar/lavarse/lavarme/lavan/secar/secarse/secarme/secan/bañar/bañarse/bañarme/ducha/duchar/ducharse/asear/asearse/aseo",
+  night: "dormir/duermen/duerme/duermo/dormido/noche/noches/desvel*/despierte/despiertan/cama",
+  pain: "dolor/dolores/duele/duelen/duela/duelan/doler/dolerá/dolerle/dolía/molestia/molestias",
+  kneel: "arrodill*/agachar/agacharse/agacharme/agachan/hincar*/hinca | de rodillas | en rodillas",
+  others: `la gente/mayoría | los/las demás/otros/otras/que | otros/otras/alguno/alguna/algunos/algunas/alguien/muchos/muchas/ninguno/ninguna/nadie/cualquiera | uno | un/una hombre/mujer/señor/señora/persona
+    se puede/pueden/queda/quedan/levanta/levantan/vuelve/vuelven/quita/va/infecta/infectan/pasa/cura/consigue/logra/nota/siente/arregla/acaba | les/le fue/cuesta/va/queda/pasa/pasaba/cambia/deja/dejan/duele | suele/suelen/siguen | personas/gente/señoras/señores/hombres/mujeres/pacientes/operados/operadas
+    pueden/vuelven/consiguen/logran/acaban/notan/duermen/caminan/andan/suben/bajan`,
   coward: "soy/es/estoy/está/parezco/sea/ser … cobarde/tonto/tonta/ridícul*/egoísta/quejica/exagerad* | cobarde | una tontería … miedo/preocup*",
   afraid: "tengo/tiene/tenemos/da/dan/con … miedo/pánico/terror/pavor | asustad*/aterrad*/aterroriz* | me asusta/aterra | muerto/muerta de miedo",
 

@@ -22,7 +22,7 @@ const suffixOf = (id) => id.slice(id.indexOf("-") + 1);
 export function figureAsked({ finder, joint, partners, scene }, words) {
   const asked = finder.asksForAFigure(words), isNext = asked?.how === "andX"; // "And stairs?" While they still tell their goals, that is one more
   if (!asked || (isNext && ADDING.includes(scene))) return null;
-  if (["asksAboutDying", "asksADoctor", "asksWhetherToOperate"].some((kind) => finder[kind](words)) || finder.asks("hospital", words) || partners?.placeIn?.(words)) return null;
+  if (["asksAboutDying", "asksADoctor", "asksWhetherToOperate"].some((kind) => finder[kind](words)) || ["hospital", "desks", "whoRuns"].some((kind) => finder.asks(kind, words)) || partners?.placeIn?.(words)) return null;
   const theirs = finder.jointIn(words) ?? joint ?? undefined, isForecast = asked.how === "willI", regret = finder.wordsFor("regret", words);
   const isAGoal = (id) => finder.byId.get(id).kind !== "worry";
   if (regret) return { ids: [], isForecast, never: { name: regret, instead: overallOf(theirs) } }; // "My sister regrets it. How common is that?"

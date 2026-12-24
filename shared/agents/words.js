@@ -257,7 +257,9 @@ export class Words {
     const all = sentencesIn(text).map((one) => [one, figureIn(one, this.#codes, isShort || isQuestion(one))]), found = all.flatMap(([, asked]) => asked ?? []);
     const isBare = all.every(([one, asked]) => asked?.isBare || (!asked && this.onlyAsks(one)));
     const [first] = found.filter(({ how }) => how !== "andX").concat(found);
-    return first ? { ...first, isBare } : null;
+    if (!first) return null;
+    const things = first.things.length || first.uncounted ? first.things : found.flatMap((one) => one.things); // "And stairs? How many manage them?"
+    return { ...first, things, isBare };
   }
 
   /** Their own words for something in shared/agents/asks, or "": "regrets" for the line regret. */

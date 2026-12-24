@@ -232,7 +232,7 @@ export function knownAnswer(visit, { named, askedAt, whichAi }) {
   const figure = figureSaid(visit);
   if (figure) return figure;
   if (startsWithGoals(visit)) return null;
-  const who = asks("alike") && !asks("compare") && figureMeant(visit, "", named);
+  const who = asks("alike") && !["compare", "desks", "whoRuns"].some(asks) && figureMeant(visit, "", named);
   if (who) return say.alike(who); // "Are they from my hospital, too?" is no question for its desk
   const [wanted, ...others] = plainlyWanted(visit, words);
   // One of several questions may be for a desk.

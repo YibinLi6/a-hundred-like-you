@@ -285,6 +285,9 @@
       "¿Cuándo puedo volver a beber alcohol?"
     ],
     "page": [
+      "¿Volveré a trabajar en el campo?",
+      "¿Podré viajar después de la operación?",
+      "¿Podré volver a arrodillarme?",
       "¿Qué puede hacer por mí?",
       "¿Qué puedo hacer aquí?",
       "¿Qué es esto?",
@@ -297,8 +300,6 @@
       "¿Esto cuesta dinero?"
     ],
     "wish": [
-      "¿Podré volver a arrodillarme?",
-      "¿Podré viajar después de la operación?",
       "Quiero volver a hacer senderismo.",
       "Quiero poder ponerme en cuclillas.",
       "Quiero volver a bailar con mis amigas.",
@@ -320,8 +321,7 @@
       "Quiero ducharme sin ayuda.",
       "Me gustaría jugar a la petanca otra vez.",
       "Quiero viajar en tren para ver a mi hija.",
-      "Ya no puedo fregar el suelo de rodillas.",
-      "¿Volveré a trabajar en el campo?"
+      "Ya no puedo fregar el suelo de rodillas."
     ],
     "remark": [
       "No puedo dormir por la noche.",
