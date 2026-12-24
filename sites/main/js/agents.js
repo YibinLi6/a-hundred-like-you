@@ -8,6 +8,7 @@ import { languageNamed } from "../agents/language.js";
 import { isAdvice, notHarmless } from "../agents/no-advice.js";
 import { referencesIn } from "../guard/references.js";
 import { visitActions } from "./actions.js";
+import { AskedBack, settled } from "./asked-back.js";
 import { hospitalHint, hospitalMeant, requestForHospital } from "./hospital-desk.js";
 import { learnLife } from "./life.js";
 import { Neighbours } from "./neighbours.js";
@@ -32,7 +33,10 @@ const KEEP = "Keep"; // the word on the page's button, which the guide may name 
 const PATIENCE = { free: 5_000, own: 12_000 };
 const NOTHING_NEW = { emergency: "no", joint: "not said", goals: [], unasked: [], also: [] }; // then the words count
 
-/** It has one more event than the others: "offers", when the guide offers to ask something else. */
+/**
+ * It has two more events than the others: "offers", when the guide offers to ask something else, and "asks-back", when
+ * there is news about what a desk asks back.
+ */
 export class VisitAgents extends Agents {
   #visit;
   #neighbours;
@@ -44,6 +48,8 @@ export class VisitAgents extends Agents {
   #guessed = null; // the code of the hospital that only their words named so far
   #notMeant = new Set(); // hospitals they said they did not mean
   #whichAi = ""; // the answer, when the last message asks which AI this is or who pays for it
+  #hasRoom = true; // whether the page can pass on what a desk asks back
+  #isAnswer = false; // whether the last message was the visitor's answer to that
   unsaid = null; // what the page says once the joint is known
 
   /** base is the address of the page's folder, partners an open Partners. neighbours are the other teams' websites. */
@@ -125,7 +131,13 @@ export class VisitAgents extends Agents {
     this.#visit = visit;
     this.#neighbours = neighbours;
     this.#offers = new Offers(visit);
+    /** What our recovery desk asks back, and what came of it. */
+    this.askedBack = new AskedBack({ visit, offers: this.#offers, agents: this });
     this.on("said", ({ who, parts }) => { if (who === "guide") this.#named = parts.flatMap(({ ref }) => ref ?? []); });
+    this.on("partner-reply", ({ site, request }) => {
+      const entry = this.log.findLast(({ kind, to, what }) => kind === "partner" && to === site?.host && what === request);
+      if (entry && !entry.asks) this.askedBack.notice(entry, { hasRoom: this.#hasRoom });
+    });
     this.on("change", () => this.#tellOffers());
     visit.on("change", ({ what }) => {
       if (what === "scene") this.#named = [];
@@ -166,13 +178,15 @@ export class VisitAgents extends Agents {
 
   /**
    * Asks what the visitor said yes to: offers, or questions for other teams' websites (Partners.neighbours), by
-   * their ids. Returns what send() returns.
+   * their ids. `hasRoom` says whether what a desk asks back can stand where its cards will be. Returns what send() returns.
    */
-  async ask(ids, options = {}) {
+  async ask(ids, { hasRoom = true, ...options } = {}) {
     const theirs = ids.every((id) => this.#offers.has(id)) ? [] : await this.#neighbours.agreed(ids);
     const taken = this.busy ? [] : this.#offers.take(ids);
     const ours = taken.map(({ desk, request }) => ({ tool: desk, host: this.#visit.partners.desk(desk).host, request }));
+    this.#hasRoom = hasRoom;
     const { unanswered, ...turn } = await this.askSites([...ours, ...theirs], options);
+    this.#hasRoom = true;
     this.#offers.putBack(taken.filter(({ request }) => unanswered.some((one) => one.request === request)));
     this.#tellOffers();
     return turn;
@@ -195,8 +209,8 @@ export class VisitAgents extends Agents {
     return { ...super.snapshot(), offers: this.#offers.snapshot() };
   }
 
-  restore({ offers, ...rest }) {
-    super.restore(rest);
+  restore({ offers, log = [], ...rest }) {
+    super.restore({ ...rest, log: settled(log) });
     this.#offers.restore(offers);
   }
 
@@ -240,10 +254,17 @@ export class VisitAgents extends Agents {
     const { finder } = this.#visit;
     await Promise.all([prepare(this.#visit, words), learnLife(finder, words)]);
     this.#whichAi = finder.asksAboutThePage(questionBesides(this.#visit) || words) === "ai" ? await this.aboutTheAi(finder.language).catch(() => "") : "";
+    this.#isAnswer = await this.askedBack.hear(words);
   }
 
   #known() {
-    return knownAnswer(this.#visit, { named: this.#named, askedAt: this.#askedAt, whichAi: this.#whichAi });
+    return this.#isAnswer ? this.#afterAnswer() : knownAnswer(this.#visit, { named: this.#named, askedAt: this.#askedAt, whichAi: this.#whichAi });
+  }
+
+  // As the bubble of the desk says it now.
+  #afterAnswer() {
+    const { finder, partners } = this.#visit, say = sentencesIn(finder.language), { card, isSilent } = this.askedBack.entry.asks;
+    return isSilent ? say.noAnswer(named(partners.desk("recovery"), finder.language).short) : card ? say.takeToo : say.notNeeded;
   }
 
   // What comes of the question that stood next to a goal, now that the goal is on the page: our own sentence, or words

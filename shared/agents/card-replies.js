@@ -13,6 +13,8 @@ const NO_MORE = "Answer with this reply, word for word.";
 /** The search finds words, and only the agent that reads the question can tell whether a card is about it. */
 const ONE_CARD = `${ONE} If it does not answer the question, say that this desk has no card on it.`;
 const SOME = `Answer with the reply that fits the question, ${COPY}. Add a second or third one only if the question needs it. If none of them answers it, say that this desk has no card on it.`;
+/** For a desk that asks something back. Its visitor answers the other agent, which can come back with that. */
+const THEN_ASK = "Then end with the question, word for word.";
 const NOBODY = "No person and no doctor sits at this desk. An AI looks for the cards that fit a question.";
 
 /** The desk's search with as much room for a request as at our main site. */
@@ -22,8 +24,8 @@ export function withRoom(action) {
 }
 
 /**
- * Makes what answers other sites at the bridge of a desk: it takes { joint, about } and resolves to
- * { replies, next }.
+ * Makes what answers other sites at the bridge of a desk: it takes { joint, about, ask_back } and resolves to
+ * { replies, question, next }. There is a question when the desk asks something back (asks-back.js).
  *
  * :param search, about: what the desk's search is called, and what the desk says about itself
  * :param home: the address of the desk's page
@@ -51,15 +53,16 @@ export function repliesFor({ search, about, home, say, nearest = (card) => card 
     const own = words.asksWhetherToOperate(request) ? about.notOurs : itself;
     if (own) return { replies: [`${own} See ${link()}.`], next: ONE };
 
-    const found = (...given) => { [cards] = given; };
-    const look = () => searchAction({ ...search, found, share: true }).execute({ joint, about: request });
+    let question = null;
+    const found = (...given) => { [cards, { question }] = given; };
+    const look = () => searchAction({ ...search, found, share: true }).execute({ joint, about: request, ask_back: asked.ask_back });
     await look();
     if (!cards.length && request !== whole) { // "When can she do that again?" needs the story
       request = whole;
       await look();
     }
     if (!cards.length) return { replies: [`${NO_CARD} ${whatItHas}`], next: ONE };
-    const replies = cards.map((card) => reply(nearest(card, { words, request })));
-    return { replies, next: replies.length > 1 ? SOME : ONE_CARD };
+    const replies = cards.map((card) => reply(nearest(card, { words, request }))), next = replies.length > 1 ? SOME : ONE_CARD;
+    return question ? { replies, question: search.back.QUESTIONS[question].asks, next: `${next} ${THEN_ASK}` } : { replies, next };
   };
 }

@@ -734,6 +734,11 @@ export class Visit extends Emitter {
     this.#layOut();
   }
 
+  /** A card has come for an answer of the visitor's, so its question belongs on the sheet, unless they have taken it off there. */
+  bringToSheet(id) {
+    if (!this.#paper.wishes.has(id)) this.#paper.wish(id, true);
+  }
+
   /** The visitor takes one of `sheet.questions` off the sheet, by its id. It goes to `sheet.more`. */
   takeOffSheet(id) {
     this.#paper.wish(id, false);

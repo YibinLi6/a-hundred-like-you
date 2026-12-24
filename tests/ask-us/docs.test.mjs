@@ -82,6 +82,14 @@ test("our other desks take as many characters as the page says", async () => {
   assert.equal(longest(outcomeAction({ share: true })), Number(most));
 });
 
+test("what the page says of a question from our recovery desk is what that desk asks, and what it takes for an answer", async () => {
+  const { cardFor, QUESTIONS } = await load("shared/agents/asks-back.js");
+  const [, question, answer] = /such as "([^"]+\?)" It asks only when[^"]+"([^"]+\.)" This line/.exec(others.replace(/\s+/g, " "));
+  assert.equal(question, QUESTIONS.stairs.asks);
+  assert.equal(cardFor(answer), QUESTIONS.stairs.yes.card);
+  assert.ok(blocksIn(others).at(-1).text.endsWith(`"${answer}"`));
+});
+
 test("every file that the page names is there", () => {
   const files = [...page.matchAll(/\]\((\.\.?\/[^)#]+)/g)].map(([, file]) => file);
   assert.ok(files.length > 5);

@@ -248,6 +248,8 @@ export function sheet(page) {
       stage.stand(stand);
       calm();
       fill(taken);
+      const { card } = voice.agents.askedBack.entry?.asks ?? {};
+      if (card) visit.bringToSheet(card);
       visit.draftSheet();
       for (const work of [count(), readRest(), page.partners().catch(() => {}), document.fonts.ready]) work.then(draftSoon);
     },

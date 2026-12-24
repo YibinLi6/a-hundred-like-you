@@ -62,6 +62,9 @@ export default {
   noAnswer: (site) => `${site} did not answer, so I don't know what it would say. Please try again in a moment, or open its page yourself.`,
   tooMuch: (site) => `${site} wanted more of the AI than a question is worth, so I stopped it. You can open its page yourself.`,
   noHospital: "You picked no hospital, so nobody was asked. Ask me again when you want to pick one.",
+  // After an answer to what the recovery desk asks back.
+  takeToo: "Then take this card, too.",
+  notNeeded: "Then you don't need that card.",
 
   // The desks, as captions call them, and what they or somebody else's website say. card is a title with
   // its reference.

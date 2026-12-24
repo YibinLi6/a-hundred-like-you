@@ -133,6 +133,9 @@ svg { overflow: visible; }
 /* When a phone enlarges the page to 150%, the two links get a line of their own. */
 @media (max-width: 18rem) { .call .at-once { flex-wrap: wrap; padding-top: .35rem; } }
 @media (max-width: 14rem) { .call .at-once a { padding-block: .2rem .4rem; } .call .at-once .back { display: none; } } /* and with letters twice as large only one stays */
+/* What the desk asks back, with its two answers, in a line of its own above the other ways on. */
+.asks-back { flex: 1 0 100%; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; }
+.asks-back p { margin-right: .75rem; font: 640 clamp(1.25rem, 1rem + 1.6vw, 1.5rem)/1.15 var(--display); }
 @media (scripting: none) { #guide, #ai { display: none; } }
 
 /* On paper: dark on white, the signs on a page of their own, and nothing to press. */
