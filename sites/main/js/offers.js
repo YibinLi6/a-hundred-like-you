@@ -67,15 +67,15 @@ const LONGEST = 200;
 
 const GOAL = "goal:"; // in front of a goal, among the things that somebody can be asked about
 const suffixOf = (id) => id.slice(id.indexOf("-") + 1);
-const goalKey = (id) => `${GOAL}${suffixOf(id)}`;
+const goalKey = (id) => `${GOAL}${id}`;
 const requestsFor = (id) => ABOUT_GOALS[id] ?? ABOUT_GOALS[suffixOf(id)];
 
-/** Without a page, only as data. What can be asked about is one of KINDS, or a goal: "alone", "goal:kneel". */
+/** Without a page, only as data. What can be asked about is one of KINDS, or a goal: "alone", "goal:knee-kneel". */
 export class Offers {
   #visit;
   #told = new Map(); // what they told about their life > their words for it
   #settled = new Set(); // what is being asked about just now, or what the visitor would rather not ask
-  #answers = new Map(); // "evidence goal:kneel" > the cards that this desk has sent about it, by their references
+  #answers = new Map(); // "evidence goal:knee-kneel" > the cards that this desk has sent about it, by their references
   #made = new Map(); // id > { desk, request, about }, an offer that was made
 
   constructor(visit) {

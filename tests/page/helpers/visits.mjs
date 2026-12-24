@@ -13,7 +13,7 @@ export const THEIRS = { id: 1, at: "2026-12-22T09:30:00.000Z", kind: "partner", 
 
 const DESKS = await Promise.all(["evidence", "recovery"].map(async (desk) => [desk, await readJson(inRoot("sites", desk, "cards.json"))]));
 /** What our two desks have sent when both were asked about these questions: for each its cards, by their references. */
-const answersOn = (ids) => DESKS.flatMap(([desk, cards]) => ids.map((id) => [`${desk} goal:${id.slice(id.indexOf("-") + 1)}`, cards.filter(({ goals, when }) => goals.includes(id) && when !== "urgent").map(({ ref }) => ref)]));
+const answersOn = (ids) => DESKS.flatMap(([desk, cards]) => ids.map((id) => [`${desk} goal:${id}`, cards.filter(({ goals, when }) => goals.includes(id) && when !== "urgent").map(({ ref }) => ref)]));
 
 /** What the visitor tapped for these questions. `start` is where they are now: 0 for the worst answer, -1 for the best. */
 function tapsFor(ids, { start = 0, ...own } = {}) {

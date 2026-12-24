@@ -214,6 +214,15 @@ test("two things that are one question go out once, and the answer is to both", 
   assert.deepEqual([offers.open, offers.letter("recovery", ["knee-stairs"]), offers.answer("recovery", "knee-stairs")], [[], null, ["H05"]]);
 });
 
+test("after a change of the joint, the same goal is another question", () => {
+  const visit = { ...visitOf("knee", "knee-stairs") }, offers = new Offers(visit), ask = "What helps people with stairs after a new knee?";
+  assert.equal(offers.letter("evidence", ["knee-stairs"]).request, ask);
+  offers.settle("evidence", ask, [{ ref: "E09", goals: ["knee-stairs"] }]);
+  Object.assign(visit, visitOf("hip", "hip-stairs"));
+  assert.equal(offers.answer("evidence", "hip-stairs"), undefined);
+  assert.deepEqual([offers.letter("evidence", ["hip-stairs"]).request, offers.open.length], ["What helps people with stairs after a new hip?", 1]);
+});
+
 test("what somebody taps changes no request", async () => {
   const both = await Promise.all([0, 1].map(async (which) => {
     const { visit, requests } = await visiting(KNEEL, { told: [["alone", "I live alone"], ["works", "my job"]] });
