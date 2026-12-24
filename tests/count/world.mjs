@@ -4,6 +4,7 @@
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { fromTableFile, partsOf, toTableFile } from "../../kit/lib/bytes.js";
 import { agesFile } from "../../tools/ages.mjs";
 import { buildDesks } from "../../tools/build-desks.mjs";
 import { epochFile } from "../../tools/epoch.mjs";
@@ -52,6 +53,22 @@ export class World {
    */
   break(address, fault) {
     this.faults.set(address, fault);
+  }
+
+  /**
+   * Lets one desk publish another table, so that its region adds up to something else. The files are in order: our list
+   * has the hash of the new one, as it would if the desk had published this in the first place.
+   *
+   * :param region: { id, desks, counts } as Count.table has it, honest
+   * :param wanted: the counts that the region has afterwards
+   */
+  async lie({ id, desks, counts }, question, wanted) {
+    const address = `http://${id}.test/bundles/${question}.bin`, bytes = new Uint8Array(await (await this.fetch(address)).arrayBuffer()), was = await sha256(bytes);
+    const table = fromTableFile(partsOf(bytes, desks, counts.length)[0]);
+    bytes.set(toTableFile(table.map((number, cell) => number + wanted[cell] - counts[cell])));
+    const now = await sha256(bytes);
+    this.break(address, () => bytes);
+    this.break("http://main.test/epoch.json", (epoch) => Buffer.from(Buffer.from(epoch).toString().replace(was, now)));
   }
 
   repair() {

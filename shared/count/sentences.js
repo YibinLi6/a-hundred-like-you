@@ -81,8 +81,8 @@ export const sayPeople = ({ people }) => (people === 1 ? t`1 person` : t`${peopl
  *   `already`, `still`, `note`, `unused` and `close` are "" when there is nothing to say.
  */
 export function sayAnswer(question, answer) {
-  const regions = sayRegions(answer.regions);
   const step = answer.chosen === "everyone" ? answer.everyone : answer.steps[answer.chosen];
+  const regions = sayRegions(answer.regions, step.match);
   if (step.people === 0) return { regions, aloud: t`${regions} So there is nothing to count at the moment.` };
 
   const likeYou = answer.chosen !== "everyone";
@@ -244,23 +244,42 @@ export function saySame(question, trait, value, spread) {
   }[value];
 }
 
-/** What one region just did: "The North East has answered." Or why it is left out. */
-export function sayRegion({ name, ok, reason, wrongDesks = [] }) {
+/**
+ * What one region just did: "The North East has answered." Or why it is left out.
+ *
+ * :param match: the group that is on show, for a region that says something else about it than all the others
+ */
+export function sayRegion({ name, ok, reason, wrongDesks = [], apart = [] }, match = null) {
   const region = capital(t(WITHOUT_ARTICLE.includes(name) ? name : `the ${name}`));
   if (ok) return t`${region} has answered.`;
   if (reason === "late") return t`${region} is left out: it did not answer in time.`;
   if (reason === "missing") return t`${region} is left out: it could not be reached.`;
   if (reason === "nonsense") return t`${region} is left out: the sum of its numbers makes no sense.`;
+  if (reason === "apart") return sayApart(region, apart, match);
   if (wrongDesks.length === 0 || wrongDesks.length > 3) return t`${region} is left out: its numbers are not the ones it published.`;
   return t`${region} is left out: the numbers of ${list(wrongDesks.map((desk) => desk.name))} are not the ones published there.`;
 }
 
-function sayRegions({ answered, asked, leftOut }) {
-  if (leftOut.length === 0) return t`All ${inWords(asked)} regions answered.`;
+/** Where its figure doesn't fit the others: for the people on show if it is so for them, and otherwise for some others. */
+function sayApart(region, apart, match) {
+  if (apart.length === 0) return t`${region} is left out, because its numbers don't fit those of all other regions.`;
+  const here = match && apart.find((some) => isSame(some.match, match));
+  const [there, elsewhere] = [here ?? apart[0]].flatMap((some) => [some.there, some.elsewhere]).map((share) => sayFigure({ share }));
+  return here
+    ? t`${region} is left out, because its figures don't fit: ${there} there, ${elsewhere} in all other regions together.`
+    : t`${region} is left out, because its figures for some people don't fit: ${there} there, ${elsewhere} in all other regions together.`;
+}
+
+const isSame = (one, other) => Object.keys({ ...one, ...other }).every((trait) => one[trait] === other[trait]);
+
+function sayRegions({ answered, asked, compared, leftOut }, match) {
+  const tooFew = compared || answered === 0 ? "" : t`With so few regions, nobody can see if one is wrong.`;
+  if (leftOut.length === 0) return together(asked === 1 ? t`One region answered.` : t`All ${inWords(asked)} regions answered.`, tooFew);
   if (answered === 0 && leftOut.every(({ reason }) => reason === "changed")) return t`Our numbers may be changing right now, so none of them is used. Ask again in a minute, or load the page again.`;
   if (answered === 0) return t`None of the regions can be reached right now. Check your connection and try again.`;
-  const others = answered === 1 ? t`One region answered.` : t`The other ${inWords(answered)} regions answered.`;
-  return together(...leftOut.map(sayRegion), others);
+  const others = leftOut.some(({ reason }) => reason === "apart") ? t`Only the other ${inWords(answered)} regions are counted.`
+    : answered === 1 ? t`One region answered.` : t`The other ${inWords(answered)} regions answered.`;
+  return together(...leftOut.map((region) => sayRegion(region, match)), others, tooFew);
 }
 
 /** A hospital in the middle of a sentence: "the Royal Wolverhampton". The article is for English only. */

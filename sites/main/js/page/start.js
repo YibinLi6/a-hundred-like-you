@@ -157,9 +157,9 @@ export async function start({ stage, arrive, base, hospital = null }) {
       return { place: { scene: "answer", question: next.question }, say: t`Next: ${short(visit.questions.get(next.question))}` };
     },
 
-    /** What each region of desks last said. */
+    /** What each region of desks last said. One whose numbers don't fit for one goal stays marked as left out, whatever it says about the next. */
     heardFrom(region) {
-      regions.set(region.id, region);
+      if (regions.get(region.id)?.reason !== "apart") regions.set(region.id, region);
       this.voice.asked.update();
     },
     asked({ withNames = false } = {}) {

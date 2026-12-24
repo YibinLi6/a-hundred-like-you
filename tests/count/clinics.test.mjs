@@ -7,6 +7,7 @@ import { after, before, test } from "node:test";
 import { answerFrom } from "../../kit/lib/answer.js";
 import { FORMAT } from "../../kit/lib/region.js";
 import { Count, widened } from "../../shared/count/count.js";
+import { sayAnswer } from "../../shared/count/say.js";
 import { Clinics, sha256 } from "../kit/clinics.mjs";
 
 let noisy, exact;
@@ -125,6 +126,7 @@ test("a region whose random numbers don't cancel is left out, although every has
     assert.deepEqual(count.change("read"), { people: 0, better: 0, same: 0, worse: 0 });
     await count.table("steps");
     assert.equal(count.answer("steps").regions.answered, 1, "its other tables are sound");
+    assert.equal(sayAnswer(count.catalogue.questions.find(({ id }) => id === "steps"), count.answer("steps")).regions, "One region answered. With so few regions, nobody can see if one is wrong.");
   } finally {
     clinics.remove();
   }
