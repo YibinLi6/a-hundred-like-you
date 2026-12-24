@@ -1359,6 +1359,7 @@ const sentences = {
   "Your hospital's own advice comes first.": "请以您自己医院的建议为准。", // not read yet
   "Made on {1} at {2}.": "{1}制作，网址{2}。", // not read yet
   "And one for the fridge.": "冰箱上也贴一张。", // not read yet
+  "And one for the fridge": "冰箱上也贴一张", // not read yet
   "This page did not load.": "这一页没有加载出来。", // not read yet
   "One for the fridge, too": "也做一张贴在冰箱上", // not read yet
 
