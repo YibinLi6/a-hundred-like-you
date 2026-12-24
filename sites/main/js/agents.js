@@ -43,6 +43,7 @@ export class VisitAgents extends Agents {
   #isCalm = false; // the visitor has said that nothing urgent is happening
   #guessed = null; // the code of the hospital that only their words named so far
   #notMeant = new Set(); // hospitals they said they did not mean
+  #whichAi = ""; // the answer, when the last message asks which AI this is or who pays for it
   unsaid = null; // what the page says once the joint is known
 
   /** base is the address of the page's folder, partners an open Partners. neighbours are the other teams' websites. */
@@ -82,7 +83,7 @@ export class VisitAgents extends Agents {
       toolNotes,
       offer: { guide: (tools, used) => (neighbours.isOn ? [errandStep(used)?.tool].filter(Boolean) : toolsFor(visit, ours(tools), { used, named: this.#named })) },
       insist: { guide: (used, said) => (neighbours.isOn ? errandStep(used) : toolNeeded(visit, { used, said, named: this.#named })) },
-      known: { guide: () => (neighbours.isOn ? neighbours.says : knownAnswer(visit, { named: this.#named, askedAt: this.#askedAt })) },
+      known: { guide: () => (neighbours.isOn ? neighbours.says : this.#known()) },
       instead: {
         guide: (said, { isStruck }) => {
           const { finder, text: visitorText } = visit;
@@ -99,7 +100,7 @@ export class VisitAgents extends Agents {
           ? { after: PATIENCE[this.mode], tool: "website_propose_goals", input: NOTHING_NEW, say: sentencesIn(visit.finder.language).slow } : null),
       },
       prepare: async (words) => {
-        await Promise.all([prepare(visit, words), learnLife(visit.finder, words)]);
+        await this.#learn(words);
         await neighbours.read(words);
         introduce();
         this.#offers.notice(words);
@@ -217,6 +218,17 @@ export class VisitAgents extends Agents {
     return name && code !== "en" ? `The visitor writes in ${name}. Answer in ${name}.` : "";
   }
 
+  // Fetches what code needs to understand these words, and to answer them if it can.
+  async #learn(words) {
+    const { finder } = this.#visit;
+    await Promise.all([prepare(this.#visit, words), learnLife(finder, words)]);
+    this.#whichAi = finder.asksAboutThePage(words) === "ai" ? await this.aboutTheAi(finder.language).catch(() => "") : "";
+  }
+
+  #known() {
+    return knownAnswer(this.#visit, { named: this.#named, askedAt: this.#askedAt, whichAi: this.#whichAi });
+  }
+
   /** Takes what the visitor typed, with or without AI. Returns what Agents.send returns. */
   async send(text, options = {}) {
     if (this.busy) return super.send(text, options);
@@ -265,15 +277,15 @@ export class VisitAgents extends Agents {
    */
   async withoutAi(words, code) {
     const visit = this.#visit, before = visit.goals.length;
-    await Promise.all([prepare(visit, words), learnLife(visit.finder, words)]);
+    await this.#learn(words);
     this.#offers.notice(words);
     const asksADesk = isForADesk(visit); // before the words are goals
-    const desks = asksADesk && !knownAnswer(visit, { named: this.#named, askedAt: this.#askedAt }) ? toolsWanted(visit).flatMap((tool) => (tool in SEARCH && visit.partners?.desk(tool)) || []) : [];
+    const desks = asksADesk && !this.#known() ? toolsWanted(visit).flatMap((tool) => (tool in SEARCH && visit.partners?.desk(tool)) || []) : [];
     if (desks.length) return desks.map(({ host, kind }) => ({ host, request: requestForDesk(visit, kind) }));
     const { understood, why, say } = visit.matchWords(words), isSetUp = code !== "no-ai";
     const { byWords, noAi, needsAi, askLater, setOneUp, nothingNew, thereAlready } = sentencesIn(visit.finder.language);
     if (visit.goals.length > before) return joined([asksADesk ? needsAi : isSetUp ? byWords : noAi, this.#keepRest()]);
-    const known = knownAnswer(visit, { named: this.#named, askedAt: this.#askedAt });
+    const known = this.#known();
     if (known) return known;
     if (asksADesk || (why === "no-match" && visit.finder.asksSomething(words))) return joined([needsAi, isSetUp ? askLater : setOneUp]);
     if (understood) return isSetUp ? nothingNew : joined([noAi, thereAlready]);

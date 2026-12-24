@@ -103,11 +103,12 @@ function forOnePerson(desk, typed) {
 }
 
 /** Whose desk this is, where its figures come from, who reads along, and whether to have the operation. */
-function aboutItself(desk, typed) {
+async function aboutItself(desk, typed) {
   const { words } = desk, about = aboutDesk(desk);
   if (words.asksWhetherToOperate(typed)) return { say: about.notOurs, ways: [peopleWay("What to ask your surgeon")] };
   const what = words.asksAboutThePage(typed) ?? (words.asks("privacy", typed) ? "privacy" : null);
   if (!what) return null;
+  if (what === "ai" && desk.aboutTheAi) return { say: await desk.aboutTheAi() };
   return { say: about[what], ways: what === "source" ? [{ label: "What these figures can't say", place: "limits-title" }, peopleWay("Check our work", "check/")] : [] };
 }
 
