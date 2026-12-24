@@ -119,7 +119,7 @@ test("every desk says how few of those operated on are in the records, and leads
     assert.deepEqual(page.lead.slice(0, 2), held.length
       ? [`The records hold about ${held.map(([joint, count], i) => `${grouped(count)}${i === 0 ? " people" : ""} with a new ${joint}`).join(" and ")}, ${outOf} They told the NHS what they could do before, and again about six months after.`, NO_VERDICT]
       : ["People operated on here told the NHS what they could do before the operation, and again about six months after.", `The records hold fewer than 30 people with a new knee and fewer than 30 with a new hip, ${outOf} That is too few to say something fair. That is why the desks add up.`], code);
-    assert.ok(page.limits.includes("The records hold only some of the operations. What we know about the others"), `${code}: ${page.limits.join(" ")}`);
+    assert.ok(page.limits.includes("Only people who answered both times are counted. Nobody knows how it went for the others."), `${code}: ${page.limits.join(" ")}`);
     assert.ok(page.more.includes(`NHS England counted ${all} new hips and knees at this hospital in these years. The records hold ${grouped(people)} of them. For the others, a form is missing or could not be matched, or it was not the first operation on that joint. Across England, the records hold ${facts["counted-share"].text} first operations.`), `${code}: ${page.more.join(" ")}`);
     assert.ok(page.unseen.endsWith("/check/#unseen"), `${code}: ${page.unseen}`);
   }
