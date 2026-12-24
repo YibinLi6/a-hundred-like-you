@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { before, beforeEach, test } from "node:test";
 import { answerFrom } from "../../kit/lib/answer.js";
 import { openRegion } from "../../kit/lib/open.js";
-import { Count } from "../../shared/count/count.js";
+import { Count, widened } from "../../shared/count/count.js";
 import { sayAnswer, sayOwn } from "../../shared/count/say.js";
 import { sayChance } from "../../shared/count/say-chance.js";
 import { inRoot, readJson, sha256 } from "../../tools/files.mjs";
@@ -51,6 +51,17 @@ test("known answers come out exactly", { skip }, async () => {
     assert.deepEqual([id, step.can, step.people], [id, can, people]);
     if (levels) assert.deepEqual(step.levels, levels);
   }
+});
+
+test("a range is wider than for chance alone, by as much as our research found, and ends at none and at all", { skip }, async () => {
+  const count = await open(), points = (await readJson(inRoot("research", "results", "ranges.json"))).points_wider;
+  for (const [id, about] of KNOWN) {
+    const { layout, counts } = await count.table(id);
+    const [forChance, shown] = [answerFrom(layout, counts, about), count.answer(id, about)].map(({ everyone, steps }) => [everyone, ...steps]);
+    assert.deepEqual(shown.map(({ low, high }) => [low, high]), forChance.map(({ low, high }) => [Math.max(0, low - points / 100), Math.min(1, high + points / 100)]), id);
+  }
+  assert.deepEqual(widened({ people: 400, low: 0.001, high: 0.999 }), { people: 400, low: 0, high: 1 });
+  assert.deepEqual(widened({ people: 0, low: null, high: null }), { people: 0, low: null, high: null }, "nobody has no range");
 });
 
 test("every question with the answer before lists its answers from worst to best, as change() needs it", async () => {

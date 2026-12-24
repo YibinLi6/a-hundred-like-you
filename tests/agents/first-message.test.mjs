@@ -22,6 +22,7 @@ function newVisit() {
 }
 
 const textOf = (parts) => parts.map((part) => part.text).join("");
+const SENTENCE = /\p{L}.{10,}[.。]$/u; // a Chinese one is short
 
 for (const [lang, messages] of Object.entries(FIRST)) {
   for (const [words, expected] of messages) {
@@ -30,7 +31,7 @@ for (const [lang, messages] of Object.entries(FIRST)) {
       const turn = await send(words);
       assert.equal(turn.urgent, undefined);
       assert.equal(turn.byWords, true);
-      assert.ok(textOf(turn.parts).length > 20, "there is a sentence for the visitor");
+      assert.match(textOf(turn.parts), SENTENCE, "there is a sentence for the visitor");
       assert.deepEqual(heard.captions.map(({ parts, final }) => [textOf(parts), final]), [[turn.text, true]]);
       assert.deepEqual(heard.busy, [true, false]);
       assert.equal(agents.busy, false);
@@ -55,7 +56,7 @@ for (const [lang, messages] of Object.entries(FIRST)) {
 
     const second = await agents.goOn();
     assert.equal(second.urgent, undefined);
-    assert.ok(second.text.length > 20);
+    assert.match(second.text, SENTENCE);
     assert.deepEqual(visit.goals.map((goal) => goal.question).sort(), expected);
     assert.deepEqual(agents.transcript.map(({ who }) => who), ["visitor", "page", "page"], "their words stand there once");
     assert.equal(visit.words.length, 1);
@@ -114,17 +115,17 @@ test("an empty message, and one while the guide is busy, get a sentence", async 
   assert.equal(agents.busy, false);
 });
 
-test("the page only asks them to keep what fits when it found something new", async () => {
+test("the page only asks them to check it when it found something new", async () => {
   const words = "Quiero volver a arrodillarme en el jardín. Me van a operar de la rodilla.";
   const { visit, agents, send } = newVisit();
-  assert.match((await send(words)).text, /^No hay ninguna IA .+ Quédese con lo que sea correcto/);
+  assert.equal((await send(words)).text, "Sin IA: he comparado palabras. Compruébelo.");
   const again = await send(words);
-  assert.match(again.text, /^No hay ninguna IA /);
-  assert.doesNotMatch(again.text, /Quédese/);
+  assert.match(again.text, /^Sin IA: /);
+  assert.doesNotMatch(again.text, /Compruébelo/);
   assert.equal(visit.goals.length, 1);
   // The same when an AI failed after its words had already led to a goal.
   assert.match(await agents.withoutAi(words, "late"), /^He buscado palabras clave .+ nada nuevo\.$/);
-  assert.match(await agents.withoutAi(`${words} Y quiero dormir toda la noche sin dolor.`, "late"), /^He buscado palabras clave en lo que ha escrito\. Quédese/);
+  assert.match(await agents.withoutAi(`${words} Y quiero dormir toda la noche sin dolor.`, "late"), /^He buscado palabras clave en lo que ha escrito\. Compruébelo\.$/);
 });
 
 test("the visitor can stop while the page still looks for signs", async () => {

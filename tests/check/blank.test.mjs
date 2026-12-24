@@ -106,8 +106,9 @@ test("they only fall as well if the press comes before the pictures", { skip }, 
   const page = await openPage(t, world.site, { hash: "#blank", still: false, before });
   await page.locator("#blank [data-give]").click({ force: true });
   const [seen] = await Promise.all([numbersOnTheWay(page), letGo()]);
-  assert.ok(seen.length > 20 && seen[0].every((blank, size) => blank > EXPECTED[size] * 0.9), `it begins with everybody who is blank: ${seen[0]}`);
+  assert.ok(seen[0].every((blank, size) => blank > EXPECTED[size] * 0.9), `it begins with everybody who is blank: ${seen[0]}`);
   assert.deepEqual(seen.at(-1), NOBODY);
+  assert.ok(new Set(seen.map(String)).size > 2, "there is a way, and no jump. How many steps one sees depends on the computer");
   onlyFall(seen);
 });
 

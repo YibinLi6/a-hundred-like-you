@@ -213,7 +213,7 @@ const NEXT = { now: ["0"], disability: ["yes", "no"], conditions: ["2+", "0"], s
  *              about, this is a wider group
  *   of100, others   of 100 of them, how many did what the question is about, and what became of the others
  *   people     how many they are
- *   range      from and to: where the figure would most likely land with many more people
+ *   range      from and to: where the figure would most likely be in another year
  *   everyone   of 100 of all people who answered
  *   next       what one more fact would change: [{ group, of100 }]
  *   desks      how many desks were added up
