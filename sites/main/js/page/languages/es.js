@@ -356,10 +356,10 @@ const sentences = {
 
   // The same at four ages.
   "What was it at my age?": "¿Cómo les fue a personas de mi edad?", // not read yet
-  "Under 60": "Menos de 60 años", // not read yet
-  "60 to 69": "De 60 a 69 años", // not read yet
-  "70 to 79": "De 70 a 79 años", // not read yet
-  "80 or over": "80 años o más", // not read yet
+  "Under 60": "Menos de 60", // not read yet
+  "60 to 69": "De 60 a 69", // not read yet
+  "70 to 79": "De 70 a 79", // not read yet
+  "80 or over": "80 o más", // not read yet
   "Fewer than {1} people": "Menos de {1} personas", // not read yet
   "At each age there are fewer than {1} such people. That is too few for a fair figure.": "En cada edad hay menos de {1} de estas personas. Son muy pocas para dar una cifra fiable.", // not read yet
   "These four are counted from NHS England's files, not by the desks.": "Estas cuatro cifras están contadas a partir de los archivos de NHS England, y no por nuestras páginas sobre los hospitales.", // not read yet
@@ -1483,6 +1483,7 @@ const fromMe = {
   "¿Cuál es mi propio riesgo": "¿Cuál es el riesgo de mi {1}",
   "Esto es lo que espero volver a hacer. ¿Qué parte es realista en mi caso?": "Esto es lo que mi {1} espera volver a hacer. ¿Qué parte es realista en su caso?",
   "en mi caso": "en el caso de mi {1}",
+  "personas de mi edad": "personas de la edad de mi {1}",
 };
 
 export default { region: "es-ES", madeBy, sentences, asked, forWhom, asMe, asTheirs, fromMe };

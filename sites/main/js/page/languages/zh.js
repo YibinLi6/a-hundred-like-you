@@ -352,8 +352,8 @@ const sentences = {
   "The true figure is probably a few points higher. Some people seem to have described the pain they had before the operation.": "真实的数字很可能还要多几人。有些人说的似乎是手术前的疼痛。",
 
   // The same at four ages.
-  "What was it at my age?": "在我这个年龄，情况怎么样？", // not read yet
-  "Under 60": "60岁以下", // not read yet
+  "What was it at my age?": "和我同龄的人怎么样？", // not read yet
+  "Under 60": "不到60岁", // not read yet
   "60 to 69": "60至69岁", // not read yet
   "70 to 79": "70至79岁", // not read yet
   "80 or over": "80岁及以上", // not read yet

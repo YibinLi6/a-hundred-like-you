@@ -156,6 +156,11 @@ for (const language of languages) {
     for (const { ref, ask } of cards) if (!/I will be helping/.test(ask)) assert.doesNotMatch(inThe(language, fromMe(t(ask), "mother"), ref), KNOWN[code].me);
   });
 
+  test(`${code}: a daughter who asks for her mother reads "at my mother's age"`, () => {
+    const heading = fromMe(t("What was it at my age?"), "mother");
+    assert.doesNotMatch(inThe(language, heading, "the four ages"), KNOWN[code].me);
+  });
+
   test(`${code}: every exchange of words for somebody else has a sentence to stand in`, () => {
     const all = Object.values(lines).flatMap(formsOf).map(([, text]) => text);
     for (const words of ["forWhom", "asMe", "asTheirs", "fromMe"].flatMap((name) => Object.keys(language[name]))) assert.ok(all.some((text) => text.includes(words)), words);
