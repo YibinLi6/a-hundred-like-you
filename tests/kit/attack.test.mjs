@@ -157,7 +157,7 @@ test("noise that hides next to nobody does not pass in silence", (t) => {
 
   const weak = new Clinics().publishAll({ noise: 1 });
   t.after(weak.remove);
-  assert.match(weak.must(...weak.bundling()), /somebody who knows everybody else's answers still guesses right 81 of 100 times\nwhether one person took part, if that person answered all 3 questions\./);
+  assert.match(weak.must(...weak.bundling()), /somebody who knows everybody else's answers still guesses right 81 of 100 times\nwhether one person took part, if that person answered all 3 questions, and 89 of 100 times at\na desk that gives figures of its own\./);
   assert.match(README, /`bundle` tells you how often this guess is right with your own questions/);
 });
 
@@ -215,7 +215,7 @@ test("the documents say which figures a desk holds back, that they are no secret
   assert.match(README, new RegExp(`\\*\\*So \`publish\` holds some figures back\\.\\*\\* If only ${FEW} people or fewer gave an answer that counts, or only ${FEW} or fewer gave another one, the desk gives no figure`));
   assert.match(README, /\*\*What is held back is not a secret\.\*\*.* The exact total minus the figures of all other clinics can show how many it was: with three clinics sometimes for certain, with ten or more hardly\. The clinic's other figures can show it, too, if several questions count the same column\./);
   assert.match(README, /`--records-are-public` holds nothing back\. Use it only if anybody can already read these answers one by one/);
-  assert.match(FOR_HOSPITALS, /The kit still holds it back if fewer than 30 patients answered, or if it shows five or fewer\./);
+  assert.match(FOR_HOSPITALS, /Without noise, all have to agree, and the kit holds it back if fewer than 30 patients answered, or if five or fewer are on one side\./);
   const report = documentAt("docs/KIT-REVIEW.md");
   assert.match(report, /Now the kit holds a figure back if only five people or fewer are on one side of it\./);
   assert.match(report, /- With only a few desks, the exact total can still show what one of them holds back\./);
