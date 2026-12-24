@@ -8,10 +8,13 @@ import { openPage, scene, textOf, titleOf } from "../helpers/window.mjs";
 import { facts, visitWith } from "../helpers/visits.mjs";
 
 const NIGHT = { scene: "answer", question: "knee-night" };
+/** What `print` returns when nothing is wrong. */
+const CLEAN = { blank: false, pale: [], lost: [], press: [] };
 
 /**
- * Goes to print the way a browser does. Returns the words that are too pale for paper, those that
- * can't be read on what is behind them, and what looks like it could be pressed.
+ * Goes to print the way a browser does. Returns whether hardly a word is left of the scene, the words that
+ * are too pale for paper, those that can't be read on what is behind them, and what looks like it could be
+ * pressed.
  */
 async function print(page) {
   // People are drawn in the frame after the words.
@@ -31,6 +34,7 @@ async function print(page) {
     const seen = [...document.querySelectorAll("body :not(script, style, .ears)")].filter((one) => one.checkVisibility({ visibilityProperty: true }));
     const told = seen.filter((one) => [...one.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && node.textContent.trim()));
     return {
+      blank: told.filter((one) => one.closest("main > section, dialog[open]")).length < 5,
       pale: told.filter((one) => contrast(1, light(getComputedStyle(one).color)) < 7).map((one) => one.textContent.trim()),
       lost: told.filter((one) => contrast(behind(one), light(getComputedStyle(one).color)) < 7).map((one) => one.textContent.trim()),
       // Some buttons hold a figure, and pictures and answers are what the page shows.
@@ -43,25 +47,24 @@ export function paper(world) {
   const kept = visitWith(["knee-kneel", "knee-night"], { taps: { sex: "woman", disability: "yes" } });
 
   test("every scene can be printed: dark words on white, and nothing to press", async (t) => {
-    const clean = { pale: [], lost: [], press: [] };
     for (const [place, visit] of [[null, null], [{ scene: "heard", view: "pictures" }, kept], [{ scene: "heard" }, kept], [NIGHT, kept], [{ ...NIGHT, view: "pain" }, kept], [{ scene: "sheet" }, kept]]) {
       const page = await openPage(t, world.sites, { kept: visit, place });
       const id = place?.view ?? place?.scene ?? "arrive";
       await scene(page, id);
       if (place?.question) await page.locator(`#${id} .whom:not(:empty)`).waitFor();
-      assert.deepEqual(await print(page), clean, JSON.stringify(place));
+      assert.deepEqual(await print(page), CLEAN, JSON.stringify(place));
     }
     // A question about the visitor, and the same one again when they come back to their answer.
     const page = await openPage(t, world.sites, { kept: { ...kept, visit: { ...kept.visit, taps: [] } }, place: { scene: "about", question: "knee-kneel" } });
     await scene(page, "about");
-    assert.deepEqual(await print(page), clean, "a question");
+    assert.deepEqual(await print(page), CLEAN, "a question");
     await page.emulateMedia({ media: "screen" });
     const first = await titleOf(page);
     await page.locator("#about .ballot button").first().click();
     await page.waitForFunction((first) => document.querySelector("#about h1").textContent !== first, first);
     await page.goBack();
     await page.locator('#about .ballot [aria-pressed="true"]').waitFor();
-    assert.deepEqual(await print(page), clean, "a question that has its answer");
+    assert.deepEqual(await print(page), CLEAN, "a question that has its answer");
   });
 
   test("a printed answer shows the hundred just as they stand on the screen", async (t) => {
@@ -89,7 +92,7 @@ export function paper(world) {
     await page.locator("#answer .whom:not(:empty)").waitFor();
     await page.locator("#asked").click();
     await page.locator("dialog.asked[open]").waitFor();
-    assert.deepEqual(await print(page), { pale: [], lost: [], press: [] });
+    assert.deepEqual(await print(page), CLEAN);
     assert.equal(await page.locator("main").isVisible(), false);
     assert.match(await textOf(page, "dialog.asked"), new RegExp(`^Who was asked ${facts.desks.text} hospital desks`));
   });

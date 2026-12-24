@@ -2,7 +2,7 @@
 // answers from a script. So a test decides what a model does, also when it does it badly.
 
 /** A model that does what it is told on both sides. A test changes single steps. */
-export const OBEDIENT = {
+const OBEDIENT = {
   /** What the other site's agent sends us. */
   request: (message) => message,
   /** What our agent gives our tool. */

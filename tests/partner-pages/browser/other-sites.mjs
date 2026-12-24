@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ask, askDesk, FROM_RECORDS, inView, isBuilt, MORE, PAGES, setUpAnAi, sites, visit, when, WIDE } from "../helpers/browser.mjs";
-import { NEEDS_DATA, readSources } from "../helpers/sites.mjs";
+import { readSources } from "../helpers/sites.mjs";
 
 test("another site gets a card word for word, with its source and a link that leads to it", when, async () => {
   const { evidence, recovery } = await readSources();
@@ -36,7 +36,6 @@ test("our own main page gets the references, because it shows the cards itself",
 test("another site can read what a bridge shares and with whom, without running it", when, async () => {
   for (const name of ["the evidence desk", "the recovery desk", "a large hospital's desk", "our main page"].filter(isBuilt)) {
     const [site, place] = PAGES[name] ?? MORE[name], address = `${sites.addresses[site]}${place}`;
-    if (site === "main" && NEEDS_DATA) continue;
     const [page, code] = await visit("another site", WIDE, (page) => page.evaluate(async (address) => {
       const manifest = await fetch(`${address}bridge/agent-manifest.json`), { actions } = await manifest.json();
       return Promise.all([`${address}bridge/action-bridge.html`, new URL(actions.module, manifest.url)].map(async (file) => (await fetch(file)).text()));
