@@ -288,9 +288,11 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
     if (!agents.busy && agents.mode !== "none") begin();
     else if (!agents.busy) slow = setTimeout(begin, SOON);
     allowed = Boolean(saying);
-    const turn = await sendWith(text, { onCaption: (parts) => show(parts) });
+    let ours = shown; // what this message has put there, or has found there
+    const turn = await sendWith(text, { onCaption: (parts) => { show(parts); ours = shown; } });
     allowed = false;
-    if (turn.stopped) hush();
+    // A stopped one takes that away again, and not what the page has said meanwhile, such as "The AI is off."
+    if (turn.stopped && (shown === ours || !doing.hidden)) hush();
     else if (turn.error) {
       const again = PASSING.has(turn.error.code) && el("button", { class: "btn small", type: "button", onClick: () => send(text, { with: sendWith, saying }) }, say.again);
       show(turn.parts, { ways: [again, waysOn(turn)] });
