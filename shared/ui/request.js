@@ -29,8 +29,8 @@ export const REQUEST_WORDS = {
   refuse: t`Don't do it`,
 };
 
-/** A request with more letters than this is set smaller. */
-const LONG = 90;
+/** The more characters a request has, the smaller it is set, so that the buttons below it stay in the window. */
+const sizeOf = ({ length }) => (length > 140 ? "t-label" : length > 90 ? "t-head" : "t-say");
 // Two questions in a row look like one that did not take the answer, and a double click would
 // answer both. So the panel is gone for a moment in between.
 const BETWEEN = 600; // ms
@@ -50,7 +50,7 @@ export function mountRequest({ agents, words = {}, other = {} }) {
 
   function draw({ kind, site, request, title, why }) {
     const partner = kind === "partner";
-    const words = el("blockquote", { class: request.length > LONG ? "t-head" : "t-say", dir: "auto" }, request);
+    const words = el("blockquote", { class: sizeOf(request), dir: "auto" }, request);
     fill(sheet.title, partner ? title ?? say.title : say.action);
     if (why) sheet.element.setAttribute("aria-describedby", "request-why");
     else sheet.element.removeAttribute("aria-describedby");

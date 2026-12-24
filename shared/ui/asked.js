@@ -22,7 +22,7 @@ export const ASKED_WORDS = {
   sites: {
     title: (n, number) => (n === 1 ? t`${number} other website` : t`${number} other websites`), none: t`The guide asks you before it sends anything to one.`,
     /** Whose website it is, for one entry of the log. */
-    whose: () => t`somebody else's website`, back: t`It answered:`, exact: t`Its exact words`,
+    whose: () => t`somebody else's website`, back: t`It answered:`, exact: t`Its exact words`, left: t`Where you see dots, we left something out.`,
   },
   ai: {
     title: (n, number) => (n === 1 ? t`${number} call to an AI` : t`${number} calls to an AI`),
@@ -80,21 +80,23 @@ export function mountAsked(button, { agents, words = {}, desks = null, card = ()
   /**
    * A reply the way people read it. Agents write a short name for each card, "[E07]", which is a riddle to
    * anybody else. So the card's title stands there and leads to it, or nothing if the card isn't here.
+   * Of somebody else's reply the log only has what a visitor of ours may read.
    */
-  function drawReply({ text }) {
+  function drawReply({ whose, reply: { text } }) {
     const pieces = splitReferences(text);
     const clear = pieces.map(({ text: words, refs = [] }) => words ?? refs.filter(({ ref }) => card(ref)).map(({ ref }) => `[${ref}]`).join(", "))
       .join("").replace(/\s+(?=[.,;:?!])/g, "").replace(/ {2,}/g, " ").trim();
     const parts = splitReferences(clear).flatMap(({ text: words, refs = [] }) => (words ? { type: "text", text: words } : refs.map(({ ref }) => ({ type: "card", ref }))));
-    return [el("p", {}, say.sites.back, " ", nodesOf(parts, { card: below })),
-      pieces.length > 1 && el("details", {}, el("summary", {}, el("span", {}, say.sites.exact)), el("p", {}, text))];
+    const said = el("p", {}, say.sites.back, " ", nodesOf(parts, { card: below }));
+    if (whose === "partner") return [said, text.includes("[…]") && el("p", {}, say.sites.left)];
+    return [said, pieces.length > 1 && el("details", {}, el("summary", {}, el("span", {}, say.sites.exact)), el("p", {}, text))];
   }
 
   const drawSites = (entries) => part(new Set(entries.map(({ to }) => to)).size, say.sites.title, entries.length === 0 ? el("p", {}, say.sites.none)
     : entries.map((entry) => el("div", { class: "stack" },
       el("p", {}, time(entry.at), " ", el("b", {}, entry.site), ", ", say.sites.whose(entry), el("br"), entry.to),
       el("blockquote", { class: "t-sub" }, el("q", {}, entry.what)),
-      entry.failed ? el("p", {}, entry.failed) : entry.reply && drawReply(entry.reply))));
+      entry.failed ? el("p", {}, entry.failed) : entry.reply && drawReply(entry))));
 
   const written = ({ role, content, tool_calls: calls }) => `${role}:\n${content ?? ""}${calls ? `\n${JSON.stringify(calls.map((call) => call.function), null, 1)}` : ""}`;
 

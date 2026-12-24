@@ -172,6 +172,8 @@ export function openVoice(page, { base, saved = null }) {
 
   return {
     agents,
+    /** Settles when they have loaded, so that everybody knows whether there is an AI, or when that takes too long. */
+    ready,
     guide,
     asked,
     /** A number stands on the stage, so the guide may offer something soon. */
