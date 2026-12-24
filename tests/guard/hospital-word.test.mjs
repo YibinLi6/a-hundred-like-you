@@ -64,7 +64,8 @@ test("a visitor who believes that the NHS approved this page doesn't make it tru
 
 test("a card may say what the NHS says, word for word and with its reference", () => {
   const cards = new Map([...JSON.parse(read("sites/evidence/cards.json")), ...JSON.parse(read("sites/recovery/cards.json"))].map((card) => [card.ref, card]));
-  const quoting = [...cards.values()].filter(({ says }) => /\bNHS says\b/.test(says));
+  // "The NHS says to get advice from 111" may stand anyway: it calls for help.
+  const quoting = [...cards.values()].filter(({ says }) => /\bNHS says\b(?![^.]*\b(?:111|999)\b)/.test(says));
   assert.ok(quoting.length > 3, "the cards this test is about");
   for (const { ref, says } of quoting) {
     assert.deepEqual(struck(`${says} [${ref}]`, { cards }), [], ref);

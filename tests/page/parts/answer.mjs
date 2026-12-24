@@ -117,9 +117,9 @@ export function answer(world) {
     const page = await openPage(t, world.sites, { ...EXAMPLE, width: 390, height: 844 });
     await answered(page);
     const says = (words) => page.locator("#guide .caption").evaluate((caption, words) => {
-      caption.hidden = !words;
-      for (const part of caption.children) part.hidden = !part.matches(".sub");
-      caption.querySelector(".sub").textContent = words;
+      const line = caption.querySelector(".sub");
+      caption.hidden = line.hidden = !words;
+      line.textContent = words;
     }, words);
     const line = "That is on the page already.", three = `No AI is set up, so I matched your words one by one. I may have missed something. ${line}`;
     for (const [view, ...parts] of [["#answer", ".next .btn", ".switch"], ["#pain", ".next .btn"]]) {
