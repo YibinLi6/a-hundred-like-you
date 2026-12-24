@@ -5,9 +5,10 @@ import assert from "node:assert/strict";
 import { after, test } from "node:test";
 import { answerAbout, CITEGUARD, citeGuard, NOT_THERE, THEIRS } from "./helpers/citeguard.mjs";
 import { close, frames, overBridges, putOnline } from "./helpers/web.mjs";
-import { load } from "./helpers/source.mjs";
+import { load, read as source } from "./helpers/source.mjs";
 
 const { lookUp, readReply } = await load("shared/agents/withdrawn.js");
+const { replies: REAL } = JSON.parse(source("tests/agents/fixtures/citeguard-replies.json"));
 const [KNEELING, CAFFEINE, CITES] = ["10.2522/ptj.20070374", "10.3390/jcm15103585", "10.1001/jamanetworkopen.2021.0254"], NOW = Date.parse("2026-12-24T12:00:00.000Z");
 after(close);
 
@@ -22,6 +23,14 @@ test("a study that stands, one that has been withdrawn, and one that cites a wit
   assert.equal(read({ isRetracted: true, crossrefChecked: false }).isHalf, false, "it has been withdrawn, whatever the other one says");
   const { works, bad } = readReply(answerAbout(CITES), CITES);
   assert.deepEqual([works, bad], [85, 1]);
+});
+
+test("the real one's answers, as they came: a famous withdrawn paper, a study of ours, and one that cites a withdrawn work", () => {
+  assert.deepEqual(REAL.map(({ doi, reply }) => { const { isWithdrawn, isHalf, works, bad } = readReply(reply, doi); return [doi, isWithdrawn, isHalf, works, bad]; }), [
+    ["10.1016/S0140-6736(97)11096-0", true, false, 18, 0], ["10.7759/cureus.43814", false, false, 5, 0], ["10.1177/0269215515576811", false, false, 36, 1],
+  ]);
+  for (const { doi, reply } of REAL) assert.equal(readReply(reply, doi).at, Math.min(Date.parse(reply.paper.checkedAt), Date.now()));
+  assert.deepEqual(Object.keys(answerAbout(KNEELING).paper), Object.keys(REAL[0].reply.paper), "our stand-in's answers have the same fields");
 });
 
 test("when only one of the two registers has answered, it says so", () => {

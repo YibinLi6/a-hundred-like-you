@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { CITEGUARD, citeGuard, NOT_THERE, THEIRS } from "../../agents/helpers/citeguard.mjs";
 import { openIn } from "../../agents/helpers/neighbour.mjs";
-import { hears, listen } from "../helpers/ears.mjs";
+import { hears, listen, tabTo } from "../helpers/ears.mjs";
 import { visitWith } from "../helpers/visits.mjs";
 import { openPage, ready, scene, textOf } from "../helpers/window.mjs";
 import { pagesOf } from "./sheet.mjs";
@@ -224,6 +224,18 @@ export function studies(world) {
     await scene(page, "sheet");
     await page.waitForFunction(() => document.querySelector("#sheet .looked").textContent);
     assert.deepEqual([await onPaper(page), await says(page)], [SAYS.en.found, `${SAYS.en.found} The page says so, too.`]);
+  });
+
+  test("in a low window it comes into sight for whoever goes there by keys, before and after", async (t) => {
+    const { page } = await open(t, { width: 1280, height: 600 }), print = page.locator("#sheet .takes .btn").first();
+    await page.evaluate(() => scrollTo(0, 500));
+    await print.focus();
+    await tabTo(page, "Ask CiteGuard");
+    await page.keyboard.press("Enter");
+    await settled(page);
+    const [top, bottom, bar] = await page.evaluate(() => { const { top, bottom } = document.activeElement.getBoundingClientRect(); return [top, bottom, document.getElementById("guide").getBoundingClientRect().top]; });
+    assert.ok(top >= 0 && bottom <= bar, `what was found stands from ${top} to ${bottom}, and the bar begins at ${bar}`);
+    await tabTo(page, "Change something");
   });
 
   test("without a study behind the questions nobody is asked anything", async (t) => {

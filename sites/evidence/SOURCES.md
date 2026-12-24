@@ -306,6 +306,8 @@ Read: summaries of Jame Bozorgi and others, Occupational Therapy International, 
 
 Left out: the summary of the trial from Iran gives no figures for the difference. It also says that nobody knows whether the other group used aids (sentence 8).
 
+Jepson cites a trial that was withdrawn in 2024 (see E11). What this card says of Jepson is about its own 44 people.
+
 ## E16 Sleep was on average no better at 1 month, but a little better at 6
 
 Read: full text of Colomina Morales and others, Journal of Clinical Medicine, 2026 ([PubMed](https://pubmed.ncbi.nlm.nih.gov/42194545/), [full text](https://pmc.ncbi.nlm.nih.gov/articles/PMC13207377/)). Summary of Pilc and others, Clinical Orthopaedics and Related Research, 2025 ([PubMed](https://pubmed.ncbi.nlm.nih.gov/39255465/)).

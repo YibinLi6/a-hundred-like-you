@@ -8,6 +8,7 @@ anything with the teams. Words in quotation marks are theirs.
 
 - Three other sites asked ours, and the figures arrived as we had sent them. None of the three needs a key:
   two pay for their visitors' AI, and one uses no AI.
+- One site looked up our studies on 24 December, and showed us a withdrawn trial that we hadn't known of.
 - 32 tools looked at our sites, one of them the organisers' own. Below is what each one said, the bad marks
   too, with our answer.
 - We changed ten things: nine because of them, and one that we found ourselves with the program that one of
@@ -93,6 +94,25 @@ no AI at all.
 
 It said "PASSED" in less than a second and showed our reply in full: 12 of 100 could kneel with little or
 no difficulty, 30 more could with more difficulty, and 58 could not.
+
+## What CiteGuard found in our studies
+
+[CiteGuard](https://citeguard-desk.netlify.app/) is a site that ours can ask. It looks up whether a study has
+been withdrawn, which a journal does when the results can't be relied on. It uses two public registers of
+research, OpenAlex and Crossref, and no AI. Only the numbers of the studies go there.
+
+On 24 December 2026 it looked up all 61 studies behind our evidence cards. It answered about every one, each
+time in less than a second. None has been withdrawn. But two of them cite the same trial, and that one was
+withdrawn in August 2024.
+
+- One is a review from 2021, behind our card on exercise after a new hip. It counts that trial, but not among
+  the 8 that our card is about. The card says so now.
+- The other is a small trial from 2016, behind our card on help with washing and dressing. What our card says
+  of it is about its own 44 people.
+
+To see it yourself, open the [evidence desk](https://evidence.like-you.workers.dev/#standing) and press "Ask
+CiteGuard". On our main page the same button stands beside the page for your appointment, and on each card of
+the evidence desk.
 
 ## What we changed because of them
 

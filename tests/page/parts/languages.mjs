@@ -410,7 +410,7 @@ export function languages(world) {
       await page.locator("#found .leaf a, #found .leaf button").first().focus();
       desks.come();
       await page.waitForFunction((line) => [...document.querySelectorAll("#found .leaf > .by-ai")].every((one) => one.textContent.startsWith(line)), language.byAi[0]);
-      assert.ok(time < 5000, `the answer came after ${time} ms`); // without the translation at all it would be 8 seconds and more
+      assert.ok(time < 7000, `the answer came after ${time} ms`); // without the translation at all it would be 8 seconds and more. A busy computer has needed 5.5
       assert.ok(english.length >= 2 && english.every((words) => words === language.inEnglish), english.join(" | "));
       assert.equal(desks.asked.length, 2, "each desk was asked for it once");
       assert.deepEqual(await strange(page), []);

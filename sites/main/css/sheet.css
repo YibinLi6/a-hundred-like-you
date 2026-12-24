@@ -4,9 +4,10 @@
    What stands outside of a @media rule is the printed page. */
 
 .table { display: grid; grid-template-columns: minmax(0, 54rem) minmax(17rem, 1fr); gap: 4rem; align-items: start; padding: .8125rem var(--side) 2.5rem; }
-/* It stays in sight beside the paper. Where it is higher than the window, that is true of Print, and of the last
-   ones while somebody goes through them with the keyboard. At the end of the last paper everybody sees those. */
+/* It stays in sight beside the paper. Where it is higher than the window, that is true of Print, and of what stands
+   below while somebody goes through it with the keyboard. At the end of the last paper everybody sees the last ones. */
 .sheet .side { position: sticky; top: 2rem; }
+.sheet .side:has(> .still-stands :focus-visible) { top: min(2rem, calc(100svh - var(--bar, 0px) - var(--to-studies, 0px) - 1rem)); }
 .sheet .side:has(> .beneath :focus-visible) { top: min(2rem, calc(100svh - var(--bar, 0px) - var(--high, 0px) - 1rem)); }
 .copy { grid-column: 1; }
 .copy h2.t-say { margin-bottom: 1.5rem; }

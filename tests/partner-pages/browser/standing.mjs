@@ -7,6 +7,7 @@ import { describe, test } from "node:test";
 import { inRoot } from "../../../tools/files.mjs";
 import { CITEGUARD, citeGuard, THEIRS } from "../../agents/helpers/citeguard.mjs";
 import { openIn } from "../../agents/helpers/neighbour.mjs";
+import { hears, listen } from "../../page/helpers/ears.mjs";
 import { FINGER, PHONE, visit, when, WIDE } from "../helpers/browser.mjs";
 
 const read = (file) => JSON.parse(readFileSync(inRoot("sites", "evidence", file), "utf8"));
@@ -19,17 +20,17 @@ const REVIEW = "Saueressig and others, JAMA Network Open, 2021", TRIAL = "Jepson
 const LANGUAGES = {
   "the evidence desk": {
     title: `Has one of our ${ALL} studies been withdrawn?`, offer: "A journal withdraws a study when its results can't be relied on. CiteGuard, another team's website, can look it up. Only the numbers of the studies go there.",
-    ask: "Ask CiteGuard", looking: /^CiteGuard has looked up (\d+) of (\d+)\. (10\..+)$/, none: `None of our ${ALL} studies has been withdrawn.`, looked: `CiteGuard, another team's website, looked on ${day("en-GB")}.`,
+    ask: "Ask CiteGuard", none: `None of our ${ALL} studies has been withdrawn.`, looked: `CiteGuard, another team's website, looked on ${day("en-GB")}.`,
     cites: (name, works) => `${name}: one of the ${works} works that it cites has been withdrawn.`, alone: "That alone does not make a study wrong.",
   },
   "the evidence desk in Spanish": {
     title: `¿Se ha retirado alguno de los ${ALL} estudios que citamos?`, offer: "Una revista retira un estudio cuando no es posible fiarse de sus resultados. CiteGuard, la página web de otro equipo, puede consultarlo. Allí solo se envían los números de los estudios.",
-    ask: "Preguntar a CiteGuard", looking: /^CiteGuard ha consultado (\d+) de (\d+)\. (10\..+)$/, none: `Ninguno de los ${ALL} estudios que citamos ha sido retirado.`, looked: `CiteGuard, la página web de otro equipo, lo consultó el ${day("es-ES")}.`,
+    ask: "Preguntar a CiteGuard", none: `Ninguno de los ${ALL} estudios que citamos ha sido retirado.`, looked: `CiteGuard, la página web de otro equipo, lo consultó el ${day("es-ES")}.`,
     cites: (name, works) => `${name}: uno de los ${works} trabajos que cita ha sido retirado.`, alone: "Eso por sí solo no significa que un estudio esté mal.",
   },
   "the evidence desk in Chinese": {
     title: `我们引用的${ALL}项研究中，有被撤回的吗？`, offer: "如果一项研究的结果不可靠，期刊会把它撤回。另一个团队的网站CiteGuard可以查。发给它的只有这些研究的编号。",
-    ask: "问CiteGuard", looking: /^(?<all>\d+)项中，CiteGuard已经查了(\d+)项。 (10\..+)$/, none: `我们引用的${ALL}项研究都没有被撤回。`, looked: `CiteGuard是另一个团队的网站，它在${day("zh-CN")}查过。`,
+    ask: "问CiteGuard", none: `我们引用的${ALL}项研究都没有被撤回。`, looked: `CiteGuard是另一个团队的网站，它在${day("zh-CN")}查过。`,
     cites: (name, works) => `${name}：它引用的${works}篇论文中，有一篇已被撤回。`, alone: "仅凭这一点，不能说明一项研究是错的。",
   },
 };
@@ -78,8 +79,8 @@ describe("whether the studies behind the evidence desk's cards still stand", whe
     const below = () => page.locator("#others").evaluate((one) => Math.round(one.getBoundingClientRect().top + scrollY)), before = await below(), seen = [];
     await ask(page, "Ask CiteGuard").dblclick();
     for (let i = 0; i < 12; i++) {
-      const found = LANGUAGES["the evidence desk"].looking.exec(await says(page));
-      if (found) seen.push([Number(found[1]), Number(found[2])]);
+      const found = /^CiteGuard has looked up (\d+) of (\d+)\. 10\./.exec(await says(page));
+      if (found) seen.push(found.slice(1).map(Number));
       assert.equal(await below(), before);
       await page.waitForTimeout(100);
     }
@@ -153,6 +154,17 @@ describe("whether the studies behind the evidence desk's cards still stand", whe
     assert.equal(await says(page), "CiteGuard can't be reached right now. That says nothing about the studies.");
     assert.deepEqual([await sheetsIn(page), await ask(page, "Ask CiteGuard").isVisible(), await page.locator("#asked").isVisible()], [[0, 0, ALL], true, false], "no number has gone out");
   }, { ...FINGER, isSilent: true }));
+
+  test("it is said that it looks, and what it has found, each once", () => at("the evidence desk", WIDE, async (page) => {
+    await listen(page);
+    await page.reload({ waitUntil: "networkidle" });
+    await page.locator("#guide form").waitFor();
+    await ask(page, "Ask CiteGuard").focus();
+    await page.evaluate(() => { globalThis.said.length = 0; });
+    await page.keyboard.press("Enter");
+    await settled(page);
+    await hears(page, "…: …", "says: CiteGuard is looking.", `says: None of our # studies has been withdrawn. ${LANGUAGES["the evidence desk"].looked} …`);
+  }, { site: { wait: 10 } }));
 
   test("on paper it stands only once there is something to tell", () => at("the evidence desk", WIDE, async (page) => {
     await page.emulateMedia({ media: "print" });

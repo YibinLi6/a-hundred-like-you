@@ -74,7 +74,10 @@ export function sheet(page) {
       el("button", { class: "btn line", type: "button", onClick: () => page.places.go({ scene: "sheet", view: "fridge" }) }, t`One for the fridge, too`),
       again));
   fill(section, el("div", { class: "table" }, paper, side, copy), frame, stand);
-  new ResizeObserver(() => side.style.setProperty("--high", `${side.offsetHeight}px`)).observe(side);
+  new ResizeObserver(() => {
+    side.style.setProperty("--high", `${side.offsetHeight}px`);
+    side.style.setProperty("--to-studies", `${studies.element.offsetTop + studies.element.offsetHeight}px`);
+  }).observe(side);
 
   /**
    * Finds out what fits on one page. Before the type gets small, the third question of a goal goes,
@@ -248,7 +251,7 @@ export function sheet(page) {
 
   visit.on("change", ({ what }) => {
     if (what === "studies") settled = on.flatMap(({ ids }) => ids);
-    if (what === "sheet" && !busy && !section.hidden) redraw();
+    if ((what === "sheet" || what === "translation") && !busy && !section.hidden) redraw(); // after a reload the paper is here before what the cards say in its language
   });
   voice.agents.on("offers", () => { if (visit.sheet && !section.hidden) redraw(); }); // a word of theirs that a desk knows about. On the way to this scene there is no sheet yet
   return {
