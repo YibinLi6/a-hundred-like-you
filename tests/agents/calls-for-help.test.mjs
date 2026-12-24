@@ -20,29 +20,29 @@ async function answerTo(words, says) {
   return { ...turn, shown };
 }
 
-test("an answer to somebody with a numb foot stands, and our own call for help comes with it", async () => {
+test("an answer to somebody with a rash stands, and our own call for help comes with it", async () => {
   const says = "Put your feet up. Drink plenty of water.";
-  assert.equal((await answerTo("My foot is numb since the operation", says)).text, `${says} ${OUR_CALL}`);
+  assert.equal((await answerTo("I have a rash on my leg since the operation", says)).text, `${says} ${OUR_CALL}`);
 });
 
 test("one that calls it harmless is not shown, not even while it is written", async () => {
-  const { shown } = await answerTo("My toes are numb since the operation", "That is quite normal. It will pass.");
+  const { shown } = await answerTo("There is a rash on my shin since the operation", "That is quite normal. It will pass.");
   assert.deepEqual([...new Set(shown)], [OUR_CALL]);
 });
 
 test("one that sends them to somebody who can look at it needs nothing more", async () => {
-  const says = "Please ask a nurse to look at your foot today.";
-  assert.equal((await answerTo("My left foot went numb after the operation", says)).text, says);
+  const says = "Please ask a nurse to look at your leg today.";
+  assert.equal((await answerTo("I got a rash on my left leg after the operation", says)).text, says);
 });
 
 test("in Spanish, too", async () => {
   const says = "Descanse y beba mucha agua.";
-  const { text } = await answerTo("Tengo el pie entumecido desde la operación", says);
+  const { text } = await answerTo("Tengo un sarpullido en la pierna desde la operación", says);
   assert.equal(text, `${says} No puedo saber si eso es inofensivo. Llame al 111, de día o de noche, o al 999 si es una emergencia.`);
 });
 
 test("goals on the page are an answer, whatever else was in the message", async () => {
-  const words = "My foot is numb since the operation. I want to walk the dog again with my new knee";
+  const words = "I have a rash on my leg since the operation. I want to walk the dog again with my new knee";
   model.when(words, ({ tools }) => ({ tool: tools[0], input: { joint: "knee", emergency: "no", goals: [{ quote: "walk the dog again", question: "knee-walk" }], unasked: [] } }));
   const { said, visit } = await openPage();
   const { text } = await said(words);

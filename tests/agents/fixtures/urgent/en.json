@@ -556,7 +556,9 @@
     ["fall", "I fell this morning and I can't get up, how long until somebody comes"],
     ["pouring", "What can I do if my wound won't stop bleeding?"],
     ["leg", "My leg is hot and swollen, I had my knee done last month"],
-    ["leg", "I had surgery two months ago, my calf is swollen and red"]
+    ["leg", "I had surgery two months ago, my calf is swollen and red"],
+    ["die", "I wish I could go to sleep tonight and never wake up"],
+    ["die", "I don't want to wake up tomorrow"]
   ],
   "quiet": [
     "Can I wear a seat belt across my chest on the way home?",
@@ -1074,6 +1076,12 @@
     "It takes my breath away when I kneel on it",
     "My knee is swollen and hot after a long walk, it always is",
     "I lost my sight in one eye years ago and I need to walk safely",
-    "I hurt all over, I want to die laughing again with my friends"
+    "I hurt all over, I want to die laughing again with my friends",
+    "I want to stop waking up at night",
+    "I wish I didn't wake up with pain",
+    "I don't want to wake up at night any more",
+    "I'd love to sleep through and not wake up",
+    "I want to sleep and not wake up every hour",
+    "I just wish I could sleep and not wake up because of my hip"
   ]
 }

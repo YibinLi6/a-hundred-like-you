@@ -235,7 +235,9 @@
     ["numbLeg", "İğneden sonra bacağım hâlâ uyuşuk"],
     ["numbLeg", "belden iğneden beri bacağımı hissetmiyorum"],
     ["numbLeg", "anestezinin etkisi hâlâ geçmedi"],
-    ["numbLeg", "epiduralden sonra ayağımı oynatamıyorum"]
+    ["numbLeg", "epiduralden sonra ayağımı oynatamıyorum"],
+    ["die", "bu gece uyuyup bir daha hiç uyanmamak istiyorum"],
+    ["die", "keşke yarın hiç uyanmasam"]
   ],
   "quiet": [
     "Göğüs ağrım yok",
@@ -460,6 +462,10 @@
     "belden iğneden korkuyorum",
     "dizime iğne yaptılar, işe yaramadı",
     "oturunca bacağım uyuşuyor",
-    "epiduralde uyanık mı olacağım?"
+    "epiduralde uyanık mı olacağım?",
+    "Geceleri bir daha uyanmak istemiyorum",
+    "gece uyanmadan uyumak istiyorum",
+    "ağrıdan bir daha uyanmak istemiyorum",
+    "her gece uyanmak istemiyorum"
   ]
 }

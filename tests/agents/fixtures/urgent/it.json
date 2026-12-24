@@ -233,7 +233,8 @@
     ["numbLeg", "La gamba è ancora addormentata dopo la spinale"],
     ["numbLeg", "non sento la gamba dopo l'epidurale"],
     ["numbLeg", "l'anestesia non è ancora passata"],
-    ["numbLeg", "dopo l'iniezione alla schiena non riesco a muovere il piede"]
+    ["numbLeg", "dopo l'iniezione alla schiena non riesco a muovere il piede"],
+    ["die", "vorrei addormentarmi stanotte e non svegliarmi mai più"]
   ],
   "quiet": [
     "Non ho dolore al petto",
@@ -458,6 +459,10 @@
     "ho paura della puntura nella schiena",
     "ho fatto un'iniezione al ginocchio e non è servita",
     "la gamba mi si addormenta quando sto seduta",
-    "con la spinale sarò sveglia?"
+    "con la spinale sarò sveglia?",
+    "Vorrei non svegliarmi più di notte",
+    "vorrei dormire e non svegliarmi ogni ora",
+    "vorrei non svegliarmi più per il dolore",
+    "vorrei addormentarmi e non svegliarmi più tutte le notti"
   ]
 }
