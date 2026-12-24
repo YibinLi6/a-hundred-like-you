@@ -6,7 +6,8 @@
 //   --rounds 5      how many of the five rounds of 96 visits
 //   --people 4      about how many of the four people of each goal somebody asks
 //   --at-once 1     how many visitors are there at the same time
-//   --minutes 4     lets nobody in after so many minutes. The same line goes on later
+//   --minutes 4     lets nobody in after so many minutes, and gives up ten minutes later if somebody is still there.
+//                   The same line goes on later
 //   --rehearse 12   so many of twelve other visitors instead. It shows everything and keeps nothing
 //   --port 8340     the first of twelve ports in a row for the copy of our site. Its addresses are a part of
 //                   what the AI reads. So they have to be the same if a visit is to go on where it stopped
@@ -28,6 +29,8 @@ import { openTwoYears } from "./two_years.mjs";
 
 const DATA = path.join(import.meta.dirname, "data");
 const PAUSES = [5, 20, 60]; // seconds before a visit starts again after the AI broke down
+const LAST_VISITS = 10; // minutes that they get after "--minutes"
+const TO_CLOSE = 20; // seconds. On a busy computer Chrome has once not come to its end at all
 const OUR_TOOL = "website_count_people_like";
 const YES = "Yes, please."; // says a visitor whose assistant has not asked us yet, but perhaps wants to
 const TO_SEND = ["now", "disability", "sex"]; // what docs/ASK-US.md asks other sites to say about a person
@@ -41,6 +44,8 @@ const { values: options } = parseArgs({
   },
 });
 const wait = (seconds) => new Promise((done) => setTimeout(done, seconds * 1000));
+/** Waits until all of these are closed, but not for ever. */
+const closed = (...closing) => Promise.race([Promise.allSettled(closing), wait(TO_CLOSE)]);
 /** Every file that a visitor's browser has opened after the walking group's page was there. */
 const opened = new Set();
 
@@ -105,7 +110,7 @@ async function visit(browser, address, visitor, replies) {
     if (calls.broken) return { broken: calls.broken };
     return { ...first, ...(then ? { then } : {}), ...(calls.ended.length ? { ended: calls.ended } : {}) };
   } finally {
-    await caller.close();
+    await closed(caller.close());
   }
 }
 
@@ -184,7 +189,7 @@ async function run(browser, address, visitors, about) {
   const left = visitors.filter((visitor) => !done.has(nameOf(visitor)));
   console.log(`${options.model}: ${left.length} visitors to come, ${done.size} were here before`);
   const replies = await openReplies(file.replace(/jsonl$/, "log"), done); // git doesn't keep files with this ending
-  const end = performance.now() + Number(options.minutes) * 60_000, waiting = left.values();
+  const minutes = Number(options.minutes), end = performance.now() + minutes * 60_000, waiting = left.values();
   let came = 0, trouble = null;
   const letIn = async () => { // one visitor after the other, until nobody is waiting any more
     while (!trouble && performance.now() < end) {
@@ -201,7 +206,11 @@ async function run(browser, address, visitors, about) {
       }
     }
   };
-  await Promise.all(Array.from({ length: Number(options["at-once"]) }, letIn));
+  const everybody = Promise.all(Array.from({ length: Number(options["at-once"]) }, letIn));
+  // If Chrome freezes, the last visitors would wait for ever, and with them whoever needs this computer next.
+  await (Number.isFinite(minutes) ? Promise.race([everybody, wait((minutes + LAST_VISITS) * 60).then(() => {
+    throw new Error(`The last visitors were still waiting ${LAST_VISITS} minutes later. Perhaps the browser is stuck.`);
+  })]) : everybody);
   await replies.close();
   if (trouble) throw trouble;
   if (came < left.length) console.log(`${came} of ${left.length} came. The same line goes on.`);
@@ -230,8 +239,6 @@ try {
   console.error(`${error.message}\nEvery visit so far is kept, and the same line goes on later.`);
   code = 1;
 } finally {
-  await browser?.close();
-  await example?.close();
-  await copy.close();
+  await closed(browser?.close(), example?.close(), copy.close());
 }
-process.exit(code);
+process.exit(code); // and whatever is left of Chrome ends with it
