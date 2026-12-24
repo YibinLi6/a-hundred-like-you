@@ -13,10 +13,12 @@ export default async function buildEvidence({ out, ...built }) {
     aliases: ["evidence_desk", "research"],
     pageActions: ["find_evidence"],
     bridgeActions: [],
+    relay: built.origins.relay || null,
     links: JSON.parse(await readFile(new URL("links.json", import.meta.url), "utf8")),
   });
-  // The bridge gives our own main page another answer than the rest of the web.
-  await writeFile(path.join(out, "bridge", "main-page.js"), `export const MAIN_PAGE = ${JSON.stringify(built.origins.main)};\n`);
+  // The bridge gives our own main page another answer than the rest of the web. And the page says from the
+  // start whether our free AI is on.
+  await writeFile(path.join(out, "bridge", "main-page.js"), `export const MAIN_PAGE = ${JSON.stringify(built.origins.main)};\nexport const HAS_FREE_AI = ${Boolean(built.origins.relay)};\n`);
   await writePage({ out, ...built });
   await dropBuildFiles(out);
 }

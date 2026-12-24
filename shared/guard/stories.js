@@ -3,9 +3,12 @@
 // so every such sentence is made up. "Studies prove it" and "doctors agree" are made up as well,
 // unless a card stands next to them, and so is whatever is said about a danger, unless the sentence
 // is about asking or knowing: "Your surgeon can tell you the risks". A question claims nothing.
+//
+// Nor does a hospital, the NHS or a doctor stand behind this page: "This comes straight from the
+// hospital's own records", "Your surgeon says so". What a visitor heard from theirs may be said again.
 
 import { readAs } from "../agents/phrases.js";
-import { rulesFor } from "./in-words.js";
+import { hide, rulesFor } from "./in-words.js";
 
 const SENTENCE = /[^.!?…。！？\n]+[.!?…。！？]*/gu;
 const CLAUSE = /[^,;:，；：–—]+/gu;
@@ -17,8 +20,9 @@ function clauseAround(sentence, place) {
 }
 
 /**
- * Finds them whoever wrote them. Returns [{ start, end, kind: "story", "source" or "risk", key }].
- * What is about a danger has isTopic: next to a figure of the page it is what was counted.
+ * Finds them whoever wrote them. Returns [{ start, end, kind: "story", "source", "word" or "risk", key }].
+ * What is about a danger has isTopic: next to a figure of the page it is what was counted. What
+ * somebody is said to say has isHeard, and its key is only who: "word:surg".
  */
 export function findStories(text) {
   if (!/\p{L}/u.test(text)) return [];
@@ -26,15 +30,22 @@ export function findStories(text) {
   return [...text.matchAll(SENTENCE)].filter(([sentence]) => !/[?？]/.test(sentence)).flatMap(({ 0: sentence, index }) => {
     const { text: read, at } = readAs(sentence);
     const isTalk = languages.some(({ talk }) => read.search(talk) >= 0);
-    return languages.flatMap(({ without, story, source, danger }) => {
+    return languages.flatMap(({ without, story, source, danger, vouched, heard, denied, judged }) => {
       const loud = without(read);
+      const end = index + sentence.trimEnd().length;
       const found = Object.entries({ story, source }).flatMap(([kind, find]) => {
         const match = [...loud.matchAll(find)][0];
-        return match ? [{ start: index + at[match.index], end: index + sentence.trimEnd().length, kind, key: `${kind}:${match.groups.made}` }] : [];
+        return match ? [{ start: index + at[match.index], end, kind, key: `${kind}:${match.groups.made}` }] : [];
       });
+      const said = read.replace(denied, hide);
+      for (const find of [vouched, heard]) for (const { index: from, groups: { made } } of [...said.matchAll(find)].slice(0, 1)) {
+        const isHeard = find === heard;
+        const who = made.match(judged.place)?.[0].slice(0, 4); // "cerrahım" and "cerrahınız" are one surgeon
+        found.push({ start: index + clauseAround(sentence, at[from]).start, end, kind: "word", key: `word:${isHeard ? who : made}`, isHeard });
+      }
       if (!isTalk) for (const { index: from, groups: { made } } of loud.matchAll(danger)) {
-        const { start, end } = clauseAround(sentence, at[from]);
-        found.push({ start: index + start, end: index + end, kind: "risk", key: `risk:${made}`, isTopic: true });
+        const clause = clauseAround(sentence, at[from]);
+        found.push({ start: index + clause.start, end: index + clause.end, kind: "risk", key: `risk:${made}`, isTopic: true });
       }
       return found;
     });

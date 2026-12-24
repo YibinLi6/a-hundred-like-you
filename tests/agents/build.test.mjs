@@ -18,7 +18,7 @@ const run = promisify(execFile);
 const OFFICIAL = path.join(rootPath, "vendor/skills/agentify-website");
 const DESKS = JSON.parse(read("data/desks.json"));
 const LONGEST_NAME = DESKS.map(({ name }) => name).sort((one, other) => other.length - one.length)[0];
-const [EVIDENCE, RECOVERY] = ["http://localhost:8261/evidence", "http://localhost:8262/recovery"];
+const [EVIDENCE, RECOVERY, PEOPLE] = ["http://localhost:8261/evidence", "http://localhost:8262/recovery", "http://localhost:8260/people_like"];
 
 const SITES = {
   hundred: {
@@ -28,7 +28,10 @@ const SITES = {
   people_like: { file: "sites/main/agents/people_like.hocon", fill: { site: "http://localhost:8260/" }, page: [], bridge: ["count_people_like"] },
   evidence: { file: "sites/evidence/agents/evidence.hocon", page: ["find_evidence"], bridge: [] },
   recovery: { file: "sites/recovery/agents/recovery.hocon", page: ["first_weeks"], bridge: [] },
-  desk: { file: "sites/desk/agents/desk.hocon", fill: { hospital: LONGEST_NAME }, page: ["how_did_it_go"], bridge: [] },
+  desk: {
+    file: "sites/desk/agents/desk.hocon", page: ["how_did_it_go"], bridge: [],
+    fill: { hospital: LONGEST_NAME, people_url: PEOPLE, evidence_url: EVIDENCE, recovery_url: RECOVERY }, labels: { [PEOPLE]: "A Hundred Like You", [EVIDENCE]: "The evidence desk", [RECOVERY]: "The recovery desk" },
+  },
 };
 const compile = (name) => {
   const { file, fill, labels, page, bridge } = SITES[name];
@@ -86,7 +89,7 @@ for (const name of Object.keys(SITES)) {
     test(`${name}: sites with an older runtime can ask it, too`, () => {
       const { config } = compile(name);
       assert.equal(config.tools.length, 1);
-      assert.deepEqual(config.tools[0].tools, []);
+      assert.deepEqual(config.tools[0].tools, Object.keys(SITES[name].labels ?? {}), "besides its partners it lists no tool");
       assert.match(config.tools[0].instructions, /website_[a-z_]+/, "the agent still knows the name of its action");
     });
   }
@@ -163,12 +166,12 @@ test("the module that the manifests name lists every action they name", () => {
 });
 
 test("a manifest for every hospital takes seconds, not a process each", async () => {
-  const text = read(SITES.desk.file);
+  const { file, fill, labels } = SITES.desk, text = read(file);
   const started = performance.now();
   await Promise.all(DESKS.map(async ({ code, name }) => {
     const out = path.join(temp, "desks", code);
     await mkdir(out, { recursive: true });
-    await publishAgents({ out, up: "../", brand: name, network: { name: "desk", text, fill: { hospital: name } }, pageActions: ["how_did_it_go"], bridgeActions: [], bridgeModule: "../../bridge/bridge-actions.js" });
+    await publishAgents({ out, up: "../", brand: name, network: { name: "desk", text, fill: { ...fill, hospital: name }, labels }, pageActions: ["how_did_it_go"], bridgeActions: [], bridgeModule: "../../bridge/bridge-actions.js" });
   }));
   assert.ok(performance.now() - started < 20_000);
   const { networks, actions, linking } = JSON.parse(await readFile(path.join(temp, "desks", "RRF", "agent-manifest.json"), "utf8"));

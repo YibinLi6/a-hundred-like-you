@@ -2,6 +2,7 @@
 export default {
   "warning signs": "do kogo … dzwonić/zadzwonić | kiedy … dzwonić/lekarza/pogotowie/sor | pogotowie/sor/gorączk*/dreszcze | objaw*/sygnał* ostrzegawcz*/alarmow* | poszło/idzie nie tak | wypad*/zwichn*",
   "living alone": "mieszkam/mieszka/żyję/żyje/jestem/będę … sama/sam/samotnie | nikt … domu/pomoże/pomóc/mnie | wdow*",
+  "help at home": "pomoc/pomocy w domu | kto … pomoże/pomaga/pomóc … domu | kto … zajmie/zaopiekuje/zajmuje … mną | potrzebuję/potrzebny/potrzebna kogoś/ktoś … mną/domu/noc",
   "getting ready": "przygotować/przygotowa*/przygotuj*/przygotowan* | co … kupić/potrzebuję/potrzebne … domu/domu",
   "looking after": "opiekować/opiekuję/opiekun*/opieka/opieki | pomagać/pomóc/pomagam żonie/mężowi/mamie/tacie/ojcu/matce | zająć/zajmę/zajmuję się mamą/tatą/mężem/żoną/matką/ojcem/nią/nim",
   "how long in hospital": "ile/jak … szpitalu/szpitala | dni w szpitalu | wypis*/wypuszcz* | kiedy … do domu",

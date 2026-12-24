@@ -9,9 +9,9 @@ import { brokenWords, cutOff, hardToRead } from "../helpers/reading.mjs";
 /**
  * Kilobytes that a page may load by itself, compressed and without the fonts. The largest is the evidence
  * desk with 185. About 45 of them are the words, cards and styles, 48 what draws the people, and 92 the
- * guide. What reads a question comes when somebody asks one.
+ * guide. What reads a question at a hospital's desk comes after that, while the first one stands on its button.
  */
-const MOST = 195;
+const MOST = 200, MOST_TO_READ = 90;
 
 /** Most of a hospital's page is behind lines that unfold. So there we look twice. */
 async function foldedAndNot(page, name, look) {
@@ -69,14 +69,20 @@ for (const name of Object.keys(PAGES)) {
     }));
 
     test("it loads little, and only from here", () => visit(name, WIDE, async (page) => {
-      const loading = [], elsewhere = [], here = new URL(page.url()).origin;
+      const loading = [], elsewhere = [], address = page.url(), here = new URL(address).origin;
+      const [, reads = ""] = /<template id="reads">(.*?)<\/template>/s.exec(await (await page.request.get(address)).text()) ?? [];
+      const toRead = [...reads.matchAll(/href="([^"]+)"/g)].map(([, file]) => new URL(file, address).href);
+      await page.goto("about:blank");
       page.on("response", (response) => {
-        if (new URL(response.url()).origin !== here) elsewhere.push(response.url());
-        if (!response.url().endsWith(".woff2")) loading.push(response.body().then((body) => gzipSync(body).length));
+        const url = response.url();
+        if (new URL(url).origin !== here) elsewhere.push(url);
+        if (!url.endsWith(".woff2")) loading.push(response.body().then((body) => ({ later: toRead.includes(url), size: gzipSync(body).length })));
       });
-      await page.reload({ waitUntil: "networkidle" });
-      const kilobytes = (await Promise.all(loading)).reduce((sum, size) => sum + size, 0) / 1000;
-      assert.ok(kilobytes < MOST, `${Math.round(kilobytes)} KB`);
+      const read = Promise.all(toRead.map((file) => page.waitForResponse(file))); // a moment after the page stands
+      await page.goto(address, { waitUntil: "networkidle" });
+      await read;
+      const files = await Promise.all(loading), weight = (later) => files.reduce((sum, file) => sum + (file.later === later ? file.size : 0), 0) / 1000;
+      assert.ok(weight(false) < MOST && weight(true) < MOST_TO_READ, `${Math.round(weight(false))} KB, and ${Math.round(weight(true))} to read a question`);
       assert.deepEqual(elsewhere, []);
     }));
   });

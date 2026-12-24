@@ -5,7 +5,7 @@ import { chanceOf, shareOf } from "../../count/say-chance.js";
 import { sayOwn } from "../../count/sentences.js";
 import { el } from "../../ui/dom.js";
 import { t, together } from "../../ui/translate.js";
-import { shortName } from "../hospital-names.js";
+import { shortName } from "../../agents/hospital-names.js";
 
 const UNKNOWN = t`We can't tell right now what would be usual there. Without that, this number says little.`;
 const OURS = t`The hospital does not run this desk and has not checked it. It is built from records NHS England publishes.`;

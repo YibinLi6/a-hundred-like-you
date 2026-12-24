@@ -13,7 +13,7 @@ const { languageOf } = await load("shared/agents/language.js");
 const { isTranslationOf } = await load("shared/agents/translation.js");
 const { callsForHelp } = await load("shared/agents/help.js");
 const { learn, sentencesIn } = await load("sites/main/js/sentences.js");
-const { shortName } = await load("sites/main/js/hospital-names.js");
+const { shortName } = await load("shared/agents/hospital-names.js");
 
 const LANGUAGES = ["en", "es", "fr", "de", "it", "pt", "pl", "ro", "tr", "zh"];
 const HOSPITAL = DESKS.find(({ code }) => code === "RVR");

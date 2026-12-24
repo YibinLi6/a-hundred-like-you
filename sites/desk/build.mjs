@@ -8,23 +8,24 @@ import { writePages } from "./js/page/build/pages.mjs";
 
 export default async function buildRegion({ out, region, ...built }) {
   const text = await readFile(new URL("agents/desk.hocon", import.meta.url), "utf8");
+  const { main, evidence, recovery, relay } = built.origins;
+  const partners = { people_url: `${main}/people_like`, evidence_url: `${evidence}/evidence`, recovery_url: `${recovery}/recovery` };
+  const labels = { [partners.people_url]: "A Hundred Like You", [partners.evidence_url]: "The evidence desk", [partners.recovery_url]: "The recovery desk" };
   await Promise.all(region.desks.map(({ code, name, folder }) => publishAgents({
     out: path.join(out, folder),
     up: "../",
     brand: `Answers from people operated on at ${name}`,
-    network: { name: "desk", text, fill: { hospital: name } },
+    network: { name: "desk", text, fill: { hospital: name, ...partners }, labels },
     aliases: ["my_hospital_desk", "outcome_desk", code.toLowerCase()],
     pageActions: ["how_did_it_go"],
     bridgeActions: [],
-    peers: [built.origins.main],
+    peers: [main, evidence, recovery],
     bridgeModule: "../../bridge/bridge-actions.js",
   })));
   // The bridge gives our own main page another answer than the rest of the web. And the desk's own page
-  // asks that site when a question is about people that only all desks together can speak for. It also
-  // sends visitors there who would like to ask an AI, because the free one is not for the desks: see
-  // tools/origins.mjs.
-  const { main, relay } = built.origins;
-  await writeFile(path.join(out, "bridge", "main-page.js"), `export const MAIN_PAGE = ${JSON.stringify(main)};\nexport const HAS_FREE_AI = ${Boolean(relay)};\n`);
+  // asks our other sites what it can't say itself. It also sends visitors to the main page who would
+  // like to ask an AI, because the free one is not for the desks: see tools/origins.mjs.
+  await writeFile(path.join(out, "bridge", "sites.js"), `export const SITES = ${JSON.stringify({ main, evidence, recovery })};\nexport const HAS_FREE_AI = ${Boolean(relay)};\n`);
   await writePages({ out, region, ...built });
   await dropBuildFiles(out);
 }

@@ -28,6 +28,7 @@ export default {
   meaning: "qué quiere decir/significa/dice esto/eso/este/esta/ese/esa/la/el/lo/@n | no lo/la entiendo/comprendo | no entiendo/comprendo | explica/explicar/explique/explícame/explíqueme",
   wrong: "qué/algo … salir/sale/salga/ir/va/vaya mal | complicaci* | qué/los/cuáles/hay/muchos riesgo/riesgos/peligros | es arriesgad*/peligros* la/esta/operarse | qué es lo peor",
   safe: "seguro/peligroso/riesgo para/a mí/alguien/mi/ella/él | a mi/su edad | seguro/peligroso operarme/operarse",
+  safeAlone: "es seguro/segura/peligroso/peligrosa | es seguro/segura/peligroso/peligrosa aquí | es segura/peligrosa la/esta/una operación/cirugía/intervención | la/esta operación/cirugía/intervención es segura/peligrosa | qué/cómo tan segura/seguro/peligrosa/peligroso es",
   behind: `solo/solamente/apenas @n | nada más que @n | @n … no pudo/pudieron/pueden/puede/podían | eso/esto es todo | los/las/el/a otros/otras/demás/resto | otros/otras/restantes @n | la mayoría no/ni | bueno o malo | malo o bueno | bien o mal | mucho o poco
     es/son/parece/parecen/me … poco/pocos/pocas/poquísimo/poquísimos | muy/tan/demasiado/qué poco/pocos/pocas/mal/malo | no es/son mucho/muchos/muchas | esperaba/pensaba/creía/creí … más/mejor/otra | decepci*/desanim*/desalenta*/triste/deprim*/esperanza*
     antes de la/operarse operación/cirugía | que antes | por qué tan`,
@@ -45,4 +46,10 @@ export default {
   page: "qué es esta página/web | para qué sirve/es esto/esta | cómo funciona esto/esta | qué puedo/puede/podemos/se … hacer aquí | qué puedes/puede hacer por mí",
   pageAlone: "qué es esto/eso | y/pero qué es esto/eso | qué puedes/puede hacer | qué puede hacer usted | qué puedes hacer tú",
   privacy: "quién/quiénes puede/pueden/ve/ven/lee/leen ver/leer/lo/mis/mi/esto/eso | quién/quiénes ve/ven/lee/leen | privacidad | es/son privado/privados/confidencial/anónimo | guardan/guardáis/guardas/comparten/venden … datos/esto/respuestas | dónde va/van/acaba/guarda",
+  lasts: `dura/duran/durará/durarán/aguanta/aguantan una/unas/la/las/mi/el/un/esta prótesis/rodilla/rodillas/cadera/caderas/implante/implantes/articulación | dura/duran/durará/durarán/aguanta/aguantan una/la/mi/el/un nueva/nuevo rodilla/cadera/prótesis/articulación/implante
+    prótesis … cuánto/cuántos dura/duran/durará/tiempo/años | vida útil`,
+  elsewhere: `cataratas/catarata/hombro/hombros/codo/codos/tobillo/tobillos/muñeca/muñecas/hernia/hernias/vesícula/apéndice/amígdalas/próstata/marcapasos/columna/juanete/juanetes
+    operación/cirugía de/del/en corazón/espalda/cuello/pie/mano/ojo/ojos | operación/cirugía de/en la/los/el corazón/espalda/cuello/pie/mano/ojo/ojos`,
+  helloAlone: "hola/buenas | hola a todos | buenos días | buenas tardes/noches | hola buenos días | hola buenas tardes/noches | qué tal | hola qué tal",
+  thanksAlone: "gracias | muchas/mil/muchísimas gracias | gracias por todo | gracias por la/tu/su/esta ayuda/respuesta/información | muchas/mil/muchísimas gracias por la/tu/su/esta ayuda/respuesta/información | vale/ok/perfecto/bien/genial gracias | no gracias",
 };

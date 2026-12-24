@@ -59,6 +59,9 @@ const NOBODY = { id: "nobody" };
 /** What people do says nothing about whom to count. "People who can't kneel" does. */
 const DO = /^ (?:(?:else|here|there|also|still|really|actually) )*(?:can|cant|cannot|could|couldnt|do|dont|did|didnt|does|doesnt|struggle\w*|manage\w*|find|finds|found|get|gets|got|feel|feels|felt|are|were|will|wont)\b/;
 
+/** "Person can hardly kneel." So a model writes about the one who asked it. */
+const THE_PERSON = /^(?:the |this )?person$/;
+
 /** "How many can kneel, if they could hardly do it before?", or "if they can't do it now". But "What if I can't kneel afterwards?" is about later. */
 export const IF_TODAY = /\bif (?:they|he|she|i|we|you|people|it) (?:(?:could (?:only|hardly|barely|not)|couldnt|had (?:no|some|great|a little|a lot of) (?:trouble|difficulty)|was)\b.*\bbefore\b|(?:cant|cannot|can (?:only|hardly|barely|not|no longer)|ha(?:ve|s) (?:no|some|great|a little|a lot of) (?:trouble|difficulty)|is|are)\b.*\b(?:now|today|at the moment|currently|any more|anymore)\b)/;
 
@@ -125,7 +128,7 @@ export class Cast {
   #whoIs({ found, is, list, about, ahead, rest }, part) {
     const main = list.find(({ beside }) => !beside)?.who;
     const beside = BESIDE.test(ahead);
-    if (is.group) return [main ?? PEOPLE_ASKED, { beside: Boolean(main) || beside, does: !main && DO.test(rest) }];
+    if (is.group) return [main ?? PEOPLE_ASKED, { beside: Boolean(main) || beside, does: !main && DO.test(rest) && (part.asks || !THE_PERSON.test(ahead + found)) }];
     if (is.word) {
       if (SAME_ONE.test(ahead) && (main ?? about)) return [main ?? about, { beside: true }];
       return [this.#named(is.word, found), { beside: beside && !GOES_ON.test(rest) }];

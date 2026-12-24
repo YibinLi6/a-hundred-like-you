@@ -30,6 +30,8 @@ export default {
   meaning: "veut/veulent dire | ça/cela/que signifie/signifient | ne comprends/comprend pas | comprends/comprend pas | expliquez/explique/expliquer",
   wrong: "quoi/qu/ce/peut/quelque … mal tourner/passer/se | ça/cela … tourne/passe/passer/tourner mal | complication* | quels/les/des/il/y/a risque/risques/dangers | c est risqué/dangereux | opération risquée/dangereuse | est ce risqué/dangereux | le pire",
   safe: "dangereux/sûr/risqué/risque pour moi/elle/lui/quelqu/mon/ma | à mon/son âge",
+  safeAlone: `est ce/il sûr/sans | est ce sans danger/risque | c est sûr/dangereux/risqué | est ce que c est sûr/dangereux/risqué/sans | est ce que c est sans danger/risque
+    l/cette opération est elle sûre/dangereuse/risquée | est ce que l/cette opération est sûre/dangereuse/risquée | l/cette opération est sûre/dangereuse/risquée`,
   behind: `seulement/juste @n | @n seulement/seulement | que @n | c est tout | les/et autres | et/le reste | @n autres | peuvent/pouvaient/ont/pu pas/plus | la plupart … pas | bien ou mal | bon ou mauvais | mauvais ou bon | beaucoup ou peu | c est vraiment/très/trop/bien/si peu | si/très/trop/vraiment peu
     pas beaucoup/terrible/énorme/énormément | espérais/pensais/croyais/attendais … plus/mieux/davantage | déçu*/décevant/décourag*/déprim*/triste/désespér*/espoir | avant l opération | qu avant | pourquoi si`,
   alike: `quel âge/âges | quels âges | mon/même/leur âge | vieux/âgés/jeunes que moi | comme moi | me ressemblent/ressemblaient | en quoi | qui sont/étaient ces/ils/les/ce/elles | hommes ou femmes | femmes ou hommes
@@ -46,4 +48,10 @@ export default {
   page: "à quoi ça/cela/sert sert/cette/ce | comment ça/cela marche/fonctionne | comment fonctionne ce/cette/ça | que puis je faire ici | que peut on faire ici | que je peux faire ici | que pouvez vous faire | que peux tu faire | c est quoi ce/cette/ça site/page",
   pageAlone: "qu est ce que c est | c est quoi | c est quoi ça | qu est ce que c est que ça/cette/ce | qu est ce que c est que cette/ce page/site | qu est ce que c est ici",
   privacy: "qui peut/voit/lit/verra/a voir/lire/ce/mes/ça/cela/accès | qui voit/lit | confidentialité | confidentiel/confidentiels/anonyme/privé/privés | gardez/conservez/enregistrez/partagez/vendez vous | où vont/va mes/ce/ça",
+  lasts: `dure/durent/durera/dureront/tient/tiennent/tiendra une/la/les/ma/un/le/l/des/cette/mon prothèse/prothèses/genou/genoux/hanche/hanches/articulation/implant | dure/durent/durera/dureront/tient/tiennent/tiendra une/la/ma/un/le/mon nouvelle/nouveau prothèse/genou/hanche/articulation
+    prothèse … dure/durera/tient/tiendra t | durée de vie`,
+  elsewhere: `cataracte/épaule/épaules/coude/coudes/cheville/chevilles/poignet/poignets/hernie/vésicule/appendicite/amygdales/prostate/pacemaker/colonne/hallux
+    opération/chirurgie du/des cœur/dos/cou/pied/pieds/yeux/cerveau | opération/chirurgie de la/l main/œil`,
+  helloAlone: "bonjour/bonsoir/salut/coucou | bonjour/bonsoir à tous | bonjour/bonsoir madame/monsieur | ça va | bonjour ça va | comment allez vous | bonjour comment allez vous",
+  thanksAlone: "merci | merci beaucoup/bien/infiniment/énormément | un grand merci | mille mercis | merci à vous/toi | merci pour votre/ton/cette/tout/l/la aide/réponse/ça/information | merci beaucoup pour votre/ton/cette/tout/l/la aide/réponse/ça/information | ok/parfait/super/bien/génial/non merci",
 };

@@ -3,7 +3,7 @@
 // epoch.json before anybody sees it.
 
 import { readReference } from "../guard/references.js";
-import { hospitalsIn, nameWords, placeIn, shortName } from "./hospital-names.js";
+import { hospitalsIn, nameWords, placeIn, shortName } from "../agents/hospital-names.js";
 import { neighboursAt } from "./neighbour-list.js";
 
 const DESKS = {

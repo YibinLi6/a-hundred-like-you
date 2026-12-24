@@ -4,8 +4,9 @@ export default {
 
   // Getting ready, and the first weeks
   "warning signs": `who/whom/when/should i/we/she/he/do/should … ring/call/phone/tell/contact | ring/ringing/call/calling/phone/phoning somebody/someone/999/111 | straight away | shiver*/fever*/feverish/temperature | red/hot and hot/red/swollen
-    agony | cant stand on it/that | cant put … weight | worrying/worried about | look out for | watch out for | danger/warning sign/signs | something is/has/gone/went wrong | popped out | out of place`,
+    agony | cant stand on it/that | cant put … weight | worrying/worried about | when … worry/worried/concerned | look out for | watch out for | danger/warning sign/signs | something is/has/gone/went wrong | popped out | out of place`,
   "living alone": "live/lives/living/am/is/be/being alone | on my/her/his/your own | by myself/herself/himself/yourself | home alone | nobody/noone … home/help/there/me | no one … home/help/there/me | widow/widower/widowed | empty house",
+  "help at home": "help … at home | who/someone/somebody/anyone/anybody … help/helps/helping me/us … home | who … look/looks after me/us | need/have/want someone/somebody/anyone/anybody … with/there/overnight | need/have/want someone/somebody/anyone/anybody … at home",
   "getting ready": "home/house/flat/place … ready | ready/prepare/preparing/preparation/preparations … home/house/flat/place | what … need/buy/get … home/house | before i/she/he/we go/goes in | sort … out before",
   "looking after": `look/looks/looking/looked after her/him/them/mum/mom/mam/dad/mother/father/somebody/someone/people
     | look/looks/looking/looked after my/his/her/our/your/a/an/the mum/mom/mother/dad/father/parents/wife/husband/partner/sister/brother/aunt/uncle/gran/nan/grandma/grandad/friend/neighbour/family | care/caring for | carer/carers | help/helping her/him/them/mum/mom/dad | helper/helpers | wife/husband/mum/mom/mother/dad/father/sister/brother … coming/comes home`,
@@ -26,7 +27,7 @@ export default {
   driving: "drive/driving/drove/driver/wheel/clutch/brake/dvla | insurance | back in the car | my car",
   "back to work": "job/work/working/boss/employer/office/shift/shifts/sick/fit note/sick/job | back at/to work/the/my | my work/job/boss/employer | sick/fit note | sick leave | time off",
   kneeling: "kneel/kneeling/kneels/knelt/pray/praying/prayers/garden/gardening/floor | on my/her/his/your knees | hands and knees",
-  recovery: "how long … take/takes/recover/better/normal/over/healed/heal/before | back to normal | get over | recover/recovered/recovery/recovering | check/follow up | checkup | months on/later/after | am i slow",
+  recovery: "how long … take/takes/recover/better/normal/over/healed/heal/before | when … normal/myself/better again | back to normal | get over | recover/recovered/recovery/recovering | check/follow up | checkup | months on/later/after | am i slow",
 
   // What research found
   "full knee": "whole/full/total knee | not … half/partial",
@@ -37,7 +38,7 @@ export default {
   "which hospital": "choose/choosing/choice/pick/picking … hospital/hospitals/where/surgeon | which/another/other/different/better hospital/hospitals | waiting list/lists/time/times | go/going private | wait … long/longer/months/weeks | long … wait/waiting/list | elsewhere | go to another/a different/somewhere else",
   expectations: "disappoint*/regret/regrets/regretted/happy/unhappy/pleased/satisfied/hopes/expect/expects/expecting/expectations/realistic/glad | let down | wish i/they/she/he hadnt",
   "lasting pain": "still … pain/painful/painfull/hurts/hurting/sore/aches/aching | pain/pains/ache … gone/go/going/stopped/stop/lasts/lasting/stays/left | months/year/years later/on/after/after/ago | never went away | wont go away",
-  approach: "approach/anterior/posterior/keyhole/robot/robotic/cement/cemented | from/in the/through back/front/side",
+  approach: "approach/anterior/posterior/keyhole | from/in the/through back/front/side",
   groin: "groin/stab/stabs/stabbing/shooting/twinge/twinges | sharp/sudden pain/pains",
   aids: "gadget/gadgets/grabber/grabbers/reacher/reachers/aid/aids/raised/raiser/perch/handrail/rails | sock aid | occupational therapist/therapy | long handled",
   physiotherapy: "physio/physios/physiotherapist/physiotherapists/exercise/exercises/exercising/rehab/hydrotherapy/lesson/lessons/class/classes/training/practise/practising/practice",

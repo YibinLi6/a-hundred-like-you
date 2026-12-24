@@ -13,14 +13,14 @@
 // of another company is not saved.
 
 import { findsKey } from "../guard/keys.js";
+import { AI_BUTTON } from "./ai-button.js";
 import { el, fill } from "./dom.js";
 import { tell as read } from "./ears.js";
 import { panel } from "./panel.js";
 import { ours, t } from "./translate.js";
 
 export const SETUP_WORDS = {
-  off: t`Set up the AI\u00A0guide`,
-  on: t`AI\u00A0guide: on`,
+  ...AI_BUTTON,
   title: t`Which AI should answer you?`,
   lead: t`Everything on this page also works by tapping, without an AI.`,
   now: {
@@ -54,6 +54,9 @@ export const SETUP_WORDS = {
   ended: ({ local }) => (local ? t`The page no longer uses the AI on this computer.` : t`The key is deleted from this browser.`),
   wait: t`One moment.`,
 };
+
+/** What went wrong with the AI and may be put right here, by the codes in shared/agents/errors.js. */
+export const FOR_SETTINGS = ["key", "credit", "model", "limit", "refused", "time", "local", "relay-used-up", "relay-busy", "relay-unavailable", "relay-unreachable"];
 
 const NOT_LOADED = t`This part could not be loaded. Check your connection, then load the page again.`;
 
