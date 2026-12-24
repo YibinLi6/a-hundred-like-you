@@ -230,7 +230,7 @@ export function walk(world) {
       await page.waitForFunction((words) => JSON.parse(sessionStorage.getItem("hundred-visit")).visit.words.at(-1) === words, words);
       await caption(page);
     };
-    await say("My hip hurts too. Does that matter?");
+    await say("I had my hip done last year. Does that change anything?");
     assert.equal(await titleOf(page), number);
     // Our recovery desk knows that. It is asked only after a yes, and what came would take the number's place.
     await say("My sister had a new hip last year. How long was she in hospital?", () => answerRequest(page, "Don't send"));
