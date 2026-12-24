@@ -97,8 +97,8 @@ NHS England publishes some of the same figures itself, and ours are within 1 poi
 
 ## Who did this before us
 
-- [After my surgery](https://www.york.ac.uk/che/patient-outcome-tool/) (Centre for Health Economics, University of York, 2016) showed "how 100 patients like you felt six months after their operation", for five areas of life.
-- The [decision support tool for joint replacement](https://jointcalc.shef.ac.uk/) (Universities of Sheffield and Bristol) turns your age, weight and health into one score for pain and quality of life, and shows the risks. It goes well with ours.
+- [After my surgery](https://www.york.ac.uk/che/patient-outcome-tool/) (Centre for Health Economics, University of York) showed "how 100 patients like you felt six months after their operation", for five areas of life.
+- The [decision support tool for joint replacement](https://jointcalc.shef.ac.uk/) (Universities of Sheffield and Bristol) says what score for pain and quality of life to expect six months after, from what you tell it about yourself, and shows the risks. It goes well with ours.
 
 What we add: you say in your own words what you want to do again, and the answer is about that one activity. It is counted by desks that never show anybody's record. And any website's agent can ask, not only our page.
 

@@ -12,9 +12,9 @@ A person in England who has been offered a first hip or knee replacement and has
 daughter, husband or friend who helps them. Many are about 70. Many use a phone or an old laptop. Most
 are worried, and some speak little English.
 
-They ask what the leaflets don't answer. Will I kneel in my garden again? Will I sleep? Can I manage the
-stairs on my own? NHS England's decision aid for knee osteoarthritis (July 2022, made with experts in
-explaining risk) drew on the same records as we do. It gives one figure for everybody: 75 of 100 people
+They ask what leaflets seldom answer. Will I kneel in my garden again? Will I sleep? Can I manage the
+stairs on my own? NHS England's decision aid for knee osteoarthritis (July 2022) names the same
+questionnaires among its sources, from an earlier year. It gives one figure for everybody: 75 of 100 people
 felt much better. It doesn't say how many could kneel or climb stairs, or how it went for people who
 started out badly.
 
@@ -30,29 +30,31 @@ like you, it publishes hidden behind random numbers. They cancel out only when a
 added up. Too few alone, enough together.
 
 We made all 256 desks ourselves, from records that NHS England publishes. So anybody can check that the
-hidden sum equals the direct count. What comes next is the point: hospitals can use the same kit for
-answers that nobody publishes, such as another operation, this year's patients, or whether a new knee
-was full or partial.
+hidden sum equals the direct count. What comes next is the point: answers that nobody publishes, such as
+another operation, this year's patients, or whether a new knee was full or partial. The kit is made for
+them, too. But no cryptographer has reviewed it yet, and that has to happen first.
 
 ## Why now, and beyond England
 
 England shows what such answers can do, because NHS England publishes them record by record. In the
 United States hospitals have had to collect the same kind of answers from Medicare patients since July
-2024, before and about a year after a new hip or knee. The first results go public in summer 2027, as one
+2024, before and about a year after a new hip or knee. The first results go public in 2027, as one
 figure for each hospital. A patient will then see how many people gained enough points on a score, and
 still not know whether people like them managed the stairs. The answers will sit in thousands of
 hospitals that can't simply hand them over. That is the gap the kit is made for. Its questions are a
 file, so another questionnaire, another country or another operation needs a new list and no new code.
 
-## Three rules the product never breaks
+## Three rules
 
-1. **AI finds the words. Code does the counting.** No language model writes a number or a medical claim
-   on the page. Agents pass *references* in square brackets, and code fetches, checks and shows what they
-   stand for. A number that an AI makes up is crossed out in front of the visitor.
+1. **AI finds the words. Code does the counting.** Every number comes from a count or from a card with a
+   source. Agents pass *references* in square brackets, and code fetches, checks and shows what they
+   stand for. When an AI makes up a figure or a medical claim all the same, the page crosses out what it
+   recognises, in front of the visitor. Some of it still gets through, and
+   [`ARCHITECTURE.md`](ARCHITECTURE.md#references-and-the-guard-sharedguard) says how much.
 2. **What you tap stays with you.** The AI reads what you type and the goals on your list. Your answers
    about yourself never leave the page: they go to no desk, no server and no AI.
-3. **We show what happened to other people.** We don't say what will happen to you, and never whether to
-   have the operation.
+3. **We show what happened to other people.** We don't say what will happen to you, or whether to have
+   the operation. When an AI does so all the same, the page takes out what it recognises.
 
 ## The visit
 
@@ -135,8 +137,8 @@ reads *February* and *June* instead of *before it* and *3 months*.
 
 ### In another language
 
-Somebody who writes in Spanish or Chinese gets the whole page in that language from then on, and the sheet a
-second time in English, for the surgeon. "English" is one tap away on every screen. The guide itself answers in
+Somebody who writes in Spanish or Chinese gets the page in that language from then on, and the sheet a
+second time in English, for the surgeon. The cards of our two other websites stay in English. "English" is one tap away on every screen. The guide itself answers in
 ten languages. An AI translated the page, and no person has read it yet. The page says so.
 [`LANGUAGES.md`](LANGUAGES.md) says how to correct a sentence and which language comes next.
 
@@ -167,7 +169,7 @@ and wrote.
 
 **It asks other teams, too.** Beside the advice on kneeling stands a question: *My operation is in March. What
 could I sow once I may kneel again?* The page works out the months, and Sow Clock, a website of another team,
-says what can still be sown then. The visitor reads the question before it goes. The answer stands under that
+says what can still be sown then. Nothing goes there without a yes. The answer stands under that
 website's name, and code takes out what it recognises as talk about health, as figures about people or as
 orders. In unusual words some of it can still get through.
 
@@ -177,7 +179,7 @@ at [three other teams' sites](checks/other-teams.md).
 
 ## Without an AI
 
-There is a small amount of AI for every day, for all visitors together, so most of them need no key. When it is
+There is a small amount of AI for every day, for all visitors together, so nobody needs a key to begin. When it is
 used up, the page says so. Then the page works by tapping, and typed English is matched by the words the page
 knows. The figures are the same, because no AI ever counts.
 
