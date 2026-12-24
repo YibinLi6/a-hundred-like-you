@@ -6,6 +6,7 @@
 //   await guide.send("What helps people kneel?");   the same as typing it
 //   guide.say("Tap at least one picture.");         a line from the page itself
 //   guide.hush();                                   takes the caption away
+//   guide.step(button);                             the page's own way on, beside the message box. null takes it away
 //   guide.box(false);                               hides the message box, for a page with its own
 //
 // It knows the Agents class of shared/agents and nothing else about the site.
@@ -48,7 +49,8 @@ export const GUIDE_WORDS = {
 const PASSING = new Set(["relay-busy", "relay-no-answer", "relay-unavailable", "relay-unreachable", "provider", "offline", "limit", "time", "empty", "unknown"]);
 /** After so many milliseconds somebody who waits hears what for, and later that it takes a while. */
 const SOON = 200, SLOW = 9000;
-const NARROW = 560;
+/** In a narrower message box, with its button, there is no room for all of `box`. In pixels. */
+const NARROW = 510;
 
 /**
  * agents   the site's Agents
@@ -74,15 +76,16 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
   const why = el("p", { class: "why", hidden: true });
   const more = el("div", { class: "more-ways" });
   const all = el("button", { class: "words", type: "button", onClick: openAll }, say.all);
-  const hide = el("button", { class: "words", type: "button", onClick: () => hush() }, say.hide);
-  const caption = el("div", { class: "caption", hidden: true }, el("div", {}, before, doing, line, why, more), el("div", { class: "caption-ways" }, all, hide));
+  const hide = () => el("button", { class: "words", type: "button", onClick: hush }, say.hide);
+  const caption = el("div", { class: "caption", hidden: true }, el("div", {}, before, doing, line, why, more), el("div", { class: "caption-ways" }, all, hide()));
+  const step = el("div", { class: "guide-step", hidden: true });
   const box = el("textarea", { id: `${id}-box`, rows: 1, maxlength: 2000, dir: "auto", autocomplete: "off", enterkeyhint: "send", placeholder: say.box, dataset: { agentCheck: "input" } });
   const button = el("button", { class: "btn", type: "submit", dataset: { agentCheck: "send" } }, say.send);
   const form = el("form", { method: "dialog" }, el("label", { class: "ears", for: box.id }, say.box), box, button);
   element.classList.add("guide", "floor");
   element.tabIndex = -1; // see keepFocus
   asks?.classList.add("guide-asks");
-  fill(element, head, caption, form, asks);
+  fill(element, head, caption, step, form, asks);
   countOnce(element);
 
   // --- What stands there --------------------------------------------------------------------------
@@ -168,7 +171,7 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
 
   function hush() {
     clearTimeout(slow);
-    keepFocus(caption);
+    keepFocus(caption, ...step.querySelectorAll(".words"));
     along.remove();
     caption.hidden = true;
   }
@@ -190,11 +193,11 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
 
   // When the width changes, the words fall differently.
   let wide = 0;
-  onResize(element, () => {
+  onResize([element, form], () => {
     keepRoom();
+    label(box, "placeholder", form.clientWidth < NARROW ? say.boxNarrow : say.box);
     if (wide === element.clientWidth) return;
     wide = element.clientWidth;
-    label(box, "placeholder", wide < NARROW ? say.boxNarrow : say.box);
     if (!line.hidden && shown.length) fit();
   });
 
@@ -326,6 +329,12 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
     },
     box(visible) {
       form.hidden = !visible;
+    },
+    /** On a phone it stands between the words and the message box, and "Hide" beside it, so that the bar stays low. */
+    step(button) {
+      if (step.firstChild !== button) fill(step, button, button && hide());
+      step.hidden = !button;
+      keepRoom();
     },
     focus: () => box.focus(),
     /** The page learns at once how high the bar is now, not with the next picture. For whoever measures what is left of it. */

@@ -156,7 +156,7 @@ export function ears(world) {
         "says: You wrote “I live alone”. Shall I ask two of our own websites? The recovery desk: … The evidence desk: … The buttons for this are at the end of the page.",
       ]);
       // The offer still stands there when they come back, and is not said again. Neither is the number: the title has it.
-      await press(/^And the pain\? \d+ of 100 /, ["heading: # of 100 people had less pain than before the operation, about six months after a new knee. For # it was the same, and # had more pain. …"]);
+      await press(/^And the pain\? Of everyone, \d+ of 100 /, ["heading: # of 100 people had less pain than before the operation, about six months after a new knee. For # it was the same, and # had more pain. …"]);
       await press("Back to kneeling", [KNEELING]);
       await press("Skip to the guide", ["complementary: The guide"], { back: true });
       await page.route(`${world.sites.relay}/**`, async (route) => { await page.waitForTimeout(500); await route.continue(); }); // so that there is something to wait for

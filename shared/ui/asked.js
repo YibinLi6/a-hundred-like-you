@@ -9,11 +9,12 @@
 // regions() resolves to [{ name, desks, state, list: [{ name, town, url }] }], and about() returns what
 // is to be said about them. Other sites leave it out.
 
+import { spentIn } from "../agents/spent.js";
 import { splitReferences } from "../guard/references.js";
 import { el, fill, label } from "./dom.js";
 import { panel } from "./panel.js";
 import { nodesOf } from "./parts.js";
-import { COMMA, decimal, langOf, moment, ours, SPACE, t, together } from "./translate.js";
+import { COMMA, decimal, langOf, moment, ours, SPACE, spokenNow, t, together } from "./translate.js";
 
 export const ASKED_WORDS = {
   title: t`Who was asked`,
@@ -37,7 +38,6 @@ export const ASKED_WORDS = {
     said: ({ sent, received }) => t`${sent} characters went out and ${received} came back.`,
     tokens: ({ tokensIn, tokensOut, measured }) => (measured
       ? t`That is ${tokensIn + tokensOut} tokens, the units AI companies charge by.` : t`That is about ${tokensIn + tokensOut} tokens, the units AI companies charge by.`),
-    money: (dollars) => t`The company charged $${decimal(dollars, dollars < 0.01 ? 4 : 2)}.`,
     unanswered: (n, all) => (n === all ? t`No answer came back.` : n === 1 ? t`One of them got no answer.` : t`${n} of them got no answer.`),
     out: t`What went out`, back: t`What came back`,
   },
@@ -109,17 +109,27 @@ export function mountAsked(button, { agents, words = {}, desks = null, card = ()
   const exactly = (text) => el("pre", { tabindex: "0", lang: langOf(text) }, text);
   const written = ({ role, content, tool_calls: calls }) => `${role}:\n${content ?? ""}${calls ? `\n${JSON.stringify(calls.map((call) => call.function), null, 1)}` : ""}`;
 
+  /** Of each AI that has answered: who pays for it, which one it is, and what this visit has taken from it. */
+  function drawUsed(entries) {
+    const lines = el("div", { class: "stack" });
+    import("../agents/which-ai.js").then(({ sayWhichAi, usedIn }) => {
+      fill(lines, usedIn(entries).map((ai) => el("p", {}, sayWhichAi(spokenNow().code, { ai, log: entries }))));
+    }, () => {}); // the rest stands there without it
+    return lines;
+  }
+
   function drawAi(entries) {
-    const { cost } = agents;
+    const spent = spentIn(entries);
     const unanswered = entries.filter(({ failed }) => failed).length;
     return part(entries.length, say.ai.title, el("p", { class: "t-label" }, say.ai.reads),
-      cost.calls > 0 && el("p", {}, together(say.ai.said(cost), say.ai.tokens(cost), cost.money !== null && say.ai.money(cost.money))),
+      spent.answers > 0 && el("p", {}, together(say.ai.said(spent), say.ai.tokens(spent))),
       unanswered > 0 && el("p", { class: "t-label" }, say.ai.unanswered(unanswered, entries.length)),
       entries.map(({ at, agent, to, model, what, tools, size, ms, reply, failed }) => el("details", { class: "asked-call" },
         el("summary", {}, el("b", { class: "t-label" }, t(name(agent))), el("span", {}, time(at), COMMA, ms ? t`${size} characters, ${decimal(ms / 1000, 1)} seconds` : t`${size} characters`)),
         el("p", {}, `${model}, ${to}`),
         el("h4", {}, say.ai.out), exactly([...what.map(written), tools.length > 0 && `tools: ${tools.join(", ")}`].filter(Boolean).join("\n\n")),
-        el("h4", {}, say.ai.back), failed ? el("pre", { tabindex: "0" }, ours(failed)) : exactly([reply?.text, ...(reply?.calls ?? []).map((call) => `${call.name}(${call.arguments})`)].filter(Boolean).join("\n")))));
+        el("h4", {}, say.ai.back), failed ? el("pre", { tabindex: "0" }, ours(failed)) : exactly([reply?.text, ...(reply?.calls ?? []).map((call) => `${call.name}(${call.arguments})`)].filter(Boolean).join("\n")))),
+      drawUsed(entries));
   }
 
   async function draw() {
@@ -133,7 +143,7 @@ export function mountAsked(button, { agents, words = {}, desks = null, card = ()
     draw();
     sheet.open();
   });
-  for (const event of ["cost", "partner-reply", "change"]) agents.on(event, update);
+  for (const event of ["answered", "partner-reply", "change"]) agents.on(event, update);
   update();
   return { update };
 }

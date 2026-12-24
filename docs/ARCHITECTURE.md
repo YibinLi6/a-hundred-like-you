@@ -143,8 +143,9 @@ Traits and their bins, always in this order, `?` meaning not answered:
 
 The order of a question's traits is the order in which they matter. It was chosen on 2022/23, tested
 on 2023/24, and tested again on 2024/25 before anybody had looked at that year
-(`research/unseen-year.md`). Wording is our own. The official wording of the Oxford scores and EQ-5D
-belongs to its owners and is not reproduced.
+(`research/unseen-year.md`). Wording is our own. The official wording of the Oxford scores belongs to
+Oxford University Innovation, and that of EQ-5D to EuroQol. We don't show it. Some of the answers to tap
+are ordinary words that stand there as well, such as "mild" or "most nights".
 
 ## Hidden tables
 
@@ -358,7 +359,10 @@ that looks like it holds a key before it is sent. When the relay can't use a mod
 200 and a plain notice, and the call's trace has `routeKind` `relay-<status>`: `used-up`, `busy`,
 `slow-down`, `no-answer` or `unavailable`. The relay also keeps a daily limit for all visitors
 together, `DAILY_NEURONS` in `worker/wrangler.jsonc`. For that a single counter holds one number, and
-nothing about a visitor.
+nothing about a visitor. How much of the day is left for everybody stands in a header of each answer
+and at `GET /v1/allowance`, where our pages read it, because the runtime hands no other header on. What
+an answer cost stands next to its tokens, as `usage.cost` in US dollars. Prices are in
+`worker/src/models.js` and nowhere else.
 
 ## Cards (`cards.json` at the evidence and recovery desks)
 

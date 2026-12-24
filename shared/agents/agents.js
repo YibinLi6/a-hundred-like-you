@@ -3,7 +3,7 @@
 //
 //   const agents = new Agents({ base, actions, guardData });
 //   agents.askVisitor = async ({ kind, site, request, signal }) => "allow" | "always" | "decline" | "another";
-//   agents.on("step" | "ask-partner" | "partner-reply" | "said" | "cost" | "error" | "relay" | "change", fn);
+//   agents.on("step" | "ask-partner" | "partner-reply" | "said" | "answered" | "error" | "relay" | "change", fn);
 //   await agents.start();
 //   const turn = await agents.send(text, { onCaption(parts, { final }) {} });
 //   const turn = await agents.askSites([{ tool, host, request }], { onCaption }); // after a yes from the visitor
@@ -23,7 +23,7 @@ import { Emitter } from "./emitter.js";
 import { plainFailure, PlainFailure } from "./errors.js";
 import { callsForHelp } from "./help.js";
 import { isEnglish, languageOf, languagesOf } from "./language.js";
-import { learnAdvice, notHarmless } from "./no-advice.js";
+import { isAdvice, learnAdvice, notHarmless } from "./no-advice.js";
 import { offerActions } from "./page-actions.js";
 import { fitArguments, repairReply } from "./repair.js";
 import { withLinks } from "./with-links.js";
@@ -46,6 +46,7 @@ const TIME_LIMIT_ON_THIS_COMPUTER = 300_000;
 const PATIENCE = { theirs: { toLoad: 8_000, toAnswer: 8_000 }, ours: { toLoad: 12_000, toAnswer: 12_000 } };
 const PATIENCE_ON_THIS_COMPUTER = { theirs: { toLoad: 8_000, toAnswer: 90_000 }, ours: { toLoad: 12_000, toAnswer: 90_000 } };
 const TRANSLATION_LIMIT = 6_000; // then the English stays
+const TIME_FOR_THE_SHARE = 3_000; // to hear how much of our free AI is left today
 // Every request says which page it is for: our relay takes no other.
 const OUR_PAGE = "A Hundred Like You";
 const TRANSLATOR = `You translate single sentences of the page "${OUR_PAGE}" for its visitors.`;
@@ -62,14 +63,25 @@ let guard = null;
 let why = null; // the reasons it gives, by their kind
 let hasTheSameNumbers = null;
 let leavesAlone = null;
+let readers = [];
 async function fetchChecks(text) {
   const codes = languagesOf(text);
   const [checks, { CLAIMS }] = await Promise.all([import("../guard/guard.js"), import("../guard/claims.js"), learnAdvice(codes)]);
   await CLAIMS.learn(codes);
-  ({ guard, hasTheSameNumbers, leavesAlone, WHY: why } = checks);
+  ({ guard, hasTheSameNumbers, leavesAlone, READERS: readers, WHY: why } = checks);
 }
 
-const emptyCost = () => ({ calls: 0, sent: 0, received: 0, tokensIn: 0, tokensOut: 0, measured: true, money: null });
+// Each check makes its patterns when it first reads something, and altogether that takes a slow phone seconds. So
+// they read the visitor's words while the AI thinks, one after the other, and the page still follows a finger.
+// The second time a browser makes the patterns fast. Some checks pass over a question.
+async function getReady(words) {
+  const told = words.slice(0, 300).replace(/[?？]/g, ".");
+  for (const read of [...readers, isAdvice, ...readers, isAdvice]) {
+    await new Promise((resolve) => { setTimeout(resolve, 30); });
+    read(told);
+  }
+}
+
 const hostOf = (url) => { try { return new URL(url).host; } catch { return String(url || ""); } };
 const cut = (text, most) => (text.length > most ? `${text.slice(0, most)}…` : text);
 const asParts = (text) => [{ type: "text", text }];
@@ -120,7 +132,6 @@ export class Agents extends Emitter {
   #history = [];
   #turn = null;
   #routes = new Map();
-  #cost = emptyCost();
   #nextEntry = 1;
   #language = null;
   #waiting = ""; // the words behind the last urgent notice, until the visitor goes on
@@ -288,7 +299,7 @@ export class Agents extends Emitter {
    * Sends the visitor's words to the guide. onCaption gets the guide's words while they are
    * written, whole sentences at a time, and once more at the end with { final: true }.
    *
-   * Returns { ok, parts, text, cost } and, when it applies:
+   * Returns { ok, parts, text } and, when it applies:
    *   urgent   { call, say, lines, … } as in urgent.js: the words hold a sign that needs help
    *            now. Nothing was sent. When the visitor wants to go on, goOn() sends them
    *   asked    true when it came to asking another site, also when the visitor said no
@@ -319,7 +330,9 @@ export class Agents extends Emitter {
       if (!turn.words) return this.#tellAll(urgent.say, turn);
       await fetched;
       turn.abort.signal.throwIfAborted();
-      return this.#answer(turn);
+      const answer = this.#answer(turn);
+      getReady(turn.words);
+      return answer;
     });
   }
 
@@ -343,7 +356,7 @@ export class Agents extends Emitter {
   async #inTurn({ signal, ...given }, work) {
     const turn = {
       answered: new Set(), ...given, abort: new AbortController(), agent: "", steps: 0, written: "", shown: "", told: [], links: new Map(), slot: null, again: null,
-      asked: false, declined: false, sent: [], tried: new Set(), settled: false, cost: emptyCost(), broken: null, failure: null, isDown: false, isOver: false,
+      asked: false, declined: false, sent: [], tried: new Set(), settled: false, broken: null, failure: null, isDown: false, isOver: false,
     };
     this.#turn = turn;
     const stop = () => turn.abort.abort(new DOMException("Stopped by the visitor", "AbortError"));
@@ -358,7 +371,7 @@ export class Agents extends Emitter {
       });
     } catch (error) {
       if (!isStopped()) throw error;
-      return { ok: false, stopped: true, parts: [], text: "", cost: turn.cost };
+      return { ok: false, stopped: true, parts: [], text: "" };
     } finally {
       signal?.removeEventListener("abort", stop);
       this.#turn = null;
@@ -384,7 +397,7 @@ export class Agents extends Emitter {
     if (!parts.length) throw new PlainFailure("empty");
     this.#say({ who: "guide", parts });
     turn.onCaption(parts, { final: true });
-    return { ok: true, text, parts, cost: turn.cost, asked: turn.asked };
+    return { ok: true, text, parts, asked: turn.asked };
   }
 
   #guarded(text, { told, links }) {
@@ -401,7 +414,7 @@ export class Agents extends Emitter {
     if (wrong) parts.unshift(...asParts(wrong), ...asParts(" "));
     this.#say({ who: "page", parts });
     turn.onCaption(parts, { final: true });
-    return { ok: true, text: wrong ? `${wrong} ${text}` : text, parts, cost: turn.cost };
+    return { ok: true, text: wrong ? `${wrong} ${text}` : text, parts };
   }
 
   /** Stops the answer that is being written. */
@@ -471,7 +484,7 @@ export class Agents extends Emitter {
     const { text, parts, note } = this.#inEnglish(isCutOff ? { ...report, text: joined([report.text, failure.message]) } : report, turn);
     this.#say({ who: "guide", parts });
     turn.onCaption(parts, { final: true });
-    return { ok: !isCutOff, text, parts, cost: turn.cost, asked: turn.asked, ...(note && { note }), ...(isCutOff && { error: { code: failure.code, message: failure.message } }) };
+    return { ok: !isCutOff, text, parts, asked: turn.asked, ...(note && { note }), ...(isCutOff && { error: { code: failure.code, message: failure.message } }) };
   }
 
   // A text of ours for somebody who writes in another language, when no AI puts it into theirs. What is English in it is
@@ -496,12 +509,12 @@ export class Agents extends Emitter {
     return failure;
   }
 
-  #failed(failure, { onCaption = () => {}, cost, tell = false } = {}) {
+  #failed(failure, { onCaption = () => {}, tell = false } = {}) {
     const error = { code: failure.code, message: failure.message };
     this.emit("error", error);
     if (tell) this.note(failure.message);
     onCaption(asParts(failure.message), { final: true });
-    return { ok: false, parts: asParts(failure.message), text: failure.message, cost: cost || emptyCost(), error };
+    return { ok: false, parts: asParts(failure.message), text: failure.message, error };
   }
 
   /** Something the page itself says. It goes into the transcript. */
@@ -527,15 +540,14 @@ export class Agents extends Emitter {
 
   /** What was said and sent so far, as plain data, to keep over a reload. It holds no key. */
   snapshot() {
-    return { transcript: this.transcript, log: this.log, cost: this.cost, history: this.#engine?.history || this.#history };
+    return { transcript: this.transcript, log: this.log, history: this.#engine?.history || this.#history };
   }
 
   /** Puts a snapshot back. Call it before start(). */
-  restore({ transcript = [], log = [], cost = {}, history = [] }) {
+  restore({ transcript = [], log = [], history = [] }) {
     this.transcript = [...transcript];
     this.log = [...log];
     this.#nextEntry = 1 + Math.max(0, ...log.map((entry) => entry.id));
-    this.#cost = { ...emptyCost(), ...cost };
     this.#history = [...history];
     this.#language = transcript.filter(({ who }) => who === "visitor").reduce((known, { text }) => languageOf(text) ?? known, null);
   }
@@ -642,15 +654,15 @@ export class Agents extends Emitter {
     turn.settled = true;
   }
 
-  // One request to the model, in the log and on the bill. Returns its repaired reply. With
+  // One request to the model, and in the log what it took. Returns its repaired reply. With
   // `brief` it is cut off as soon as it has a caption of so many sentences. The runtime can't send
   // max_tokens, and a limit on tokens would leave nothing over from a model that thinks first.
   // With `within`, a signal, it returns null when that comes first. `stopped` is one that ends it with an
   // error: nobody waits any more for the site whose agent asks.
   async #ask(llm, call, { messages, tools, agent, network, origin, stopped = null, brief = 0, quiet = false, within = null }) {
     const turn = this.#turn;
-    const size = JSON.stringify({ model: call.model, messages, tools }).length;
-    const entry = this.#write({ kind: "model", to: hostOf(llm.baseUrl), agent, network, site: origin, model: call.model, what: messages, tools: tools.map((tool) => tool.function.name), size });
+    const size = JSON.stringify({ model: call.model, messages, tools }).length, own = this.keys.current;
+    const entry = this.#write({ kind: "model", to: hostOf(llm.baseUrl), by: own && { name: own.name, local: own.local }, agent, network, site: origin, model: call.model, what: messages, tools: tools.map((tool) => tool.function.name), size });
     const started = performance.now();
     const enough = new AbortController();
     const stops = [call.signal, turn?.abort.signal, stopped, within].filter(Boolean);
@@ -669,7 +681,8 @@ export class Agents extends Emitter {
       this.#checkRoute(call.parentSpan, reply);
       const repaired = repairReply(reply, tools);
       entry.reply = { text: reply.content, calls: repaired.toolCalls.map((one) => ({ name: one.function.name, arguments: one.function.arguments })) };
-      this.#count(size, reply);
+      entry.usage = reply.usage;
+      this.emit("answered", {});
       return repaired;
     } catch (error) {
       entry.ms ??= Math.round(performance.now() - started);
@@ -816,28 +829,26 @@ export class Agents extends Emitter {
     return state ? told.with(0, { ...told[0], content: `${told[0].content}\n\n${state}` }) : told;
   }
 
-  #count(size, reply) {
-    const received = reply.content.length + reply.toolCalls.reduce((sum, call) => sum + call.function.name.length + call.function.arguments.length, 0);
-    const { prompt_tokens: tokensIn, completion_tokens: tokensOut, cost } = reply.usage || {};
-    for (const total of [this.#turn?.cost, this.#cost].filter(Boolean)) {
-      total.calls += 1;
-      total.sent += size;
-      total.received += received;
-      total.tokensIn += tokensIn ?? Math.ceil(size / 4);
-      total.tokensOut += tokensOut ?? Math.ceil(received / 4);
-      total.measured &&= tokensIn !== undefined;
-      if (Number.isFinite(cost)) total.money = (total.money || 0) + cost;
-    }
-    this.emit("cost", { turn: { ...this.#turn?.cost }, total: this.cost });
+  /**
+   * Who pays for the AI that is on, which one it is, and what this visit has taken from it so far, in the
+   * language with this code. With `left` it also says how much of the day's share everybody has left, and
+   * asks our relay for that.
+   */
+  async aboutTheAi(code = this.language?.code, { left = false } = {}) {
+    const own = this.keys.current, isOurs = !own && (this.mode === "free" || this.#relayEmpty);
+    const ai = own ? { model: own.model, by: own } : isOurs && { model: this.#engine?.top.network.config.llm_config?.model_name, by: null };
+    const [{ sayWhichAi }, share] = await Promise.all([import("./which-ai.js"), isOurs && this.#relayEmpty ? 0 : isOurs && left ? this.#left() : null]);
+    return sayWhichAi(code, { ai, log: this.log, left: share });
   }
 
-  /**
-   * What the visit has cost so far: { calls, sent, received, tokensIn, tokensOut, measured,
-   * money }. sent and received count characters. Tokens are estimates unless measured is
-   * true. money is in US dollars, and null unless the provider said what it charged.
-   */
-  get cost() {
-    return { ...this.#cost };
+  // How many percent of the day's share are left for everybody, or null when the relay doesn't say.
+  async #left() {
+    try {
+      const reply = await fetch(`${this.#manifest.llm_router.base_url}/allowance`, { credentials: "omit", signal: AbortSignal.timeout(TIME_FOR_THE_SHARE) });
+      return (await reply.json()).percent_left ?? null;
+    } catch { // it is no reason to say nothing about the rest
+      return null;
+    }
   }
 
   // --- Other sites ----------------------------------------------------------------------------

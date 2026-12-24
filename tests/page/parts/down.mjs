@@ -78,6 +78,19 @@ export function down(world) {
     assert.match(await textOf(page, "#answer .info"), new RegExp(`Counted from ${facts["example-people"].text} women`));
   });
 
+  test("while one region hangs, another answer about the visitor changes the page at once", async (t) => {
+    const hangs = world.sites.origins.desks.london;
+    const page = await opening(t, { before: (page) => page.context().route((url) => url.origin === hangs, () => {}) }); // it never answers
+    await answered(page); // when its time is up
+    assert.match(await textOf(page, "#answer .info"), /London/);
+    const began = Date.now();
+    await page.locator('#answer .whom [data-trait="sex"]').click();
+    await page.locator("dialog.tries").getByRole("button", { name: "A man" }).click();
+    await page.waitForFunction(() => document.querySelector("#answer .whom").innerText.includes(" men "));
+    assert.ok(Date.now() - began < 6000, `after ${Date.now() - began} ms`); // a region is given 8 seconds
+    assert.match(await textOf(page, "#answer .info"), /London/, "and it still says who is not in it");
+  });
+
   for (const [desk, part, name] of [["evidence", "#help", "evidence"], ["recovery", "#weeks", "recovery"]]) {
     test(`when the ${name} desk can't be reached the page never says that it has nothing`, async (t) => {
       const line = cutOff([world.sites.origins[desk]]);

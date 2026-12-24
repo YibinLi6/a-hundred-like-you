@@ -103,10 +103,9 @@ export function sources(lines) {
  * :param lines: the questions on the sheet, from linesOf()
  * :param known: what facts() gave, or null while it is not there
  * :param pain: how people's pain changed, from count.change(), or null
- * :param note: a line that has to stand above everything else
  * :param whose: for whom it is: "mum", or null for the visitor
  */
-export function saySheet(visit, { lines, known = null, pain = null, note = "", whose = null }) {
+export function saySheet(visit, { lines, known = null, pain = null, whose = null }) {
   const { joint } = visit, goals = goalsOf(visit), asked = goals.filter(({ question }) => question).map(({ question }) => visit.questions.get(question));
   const figures = new Map(asked.map((question) => [question.id, figure(visit, question, whose)]));
   const counted = [...figures.values()].filter(Boolean);
@@ -114,7 +113,6 @@ export function saySheet(visit, { lines, known = null, pain = null, note = "", w
   const advised = withAdvice(lines);
   return {
     space: SPACE, // what the paper puts between two of these sentences
-    note,
     title: fromMe(t`For my appointment`, whose),
     about: ABOUT[joint] ?? t`About a new joint`,
     date: moment(new Date(), { day: "numeric", month: "long", year: "numeric" }),
