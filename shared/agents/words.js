@@ -3,7 +3,7 @@
 // operation only next to an operation, and "blood" is not about bleeding in "blood clot".
 // other-languages.js has fewer words, for nine more languages.
 
-import { desksFor, figureIn, firstOf, isAsked, isJust, knownAsks, learnAsks, onlyAsks, partFor } from "./asks.js";
+import { desksFor, figureIn, firstOf, isAsked, isJust, knownAsks, learnAsks, leftWithout, onlyAsks, partFor, thingsIn } from "./asks.js";
 import { isOnlyTheChoice } from "./background.js";
 import { jointIn, namesOnlyAJoint } from "./joints.js";
 import { HAN } from "./phrases.js";
@@ -257,9 +257,30 @@ export class Words {
     const all = sentencesIn(text).map((one) => [one, figureIn(one, this.#codes, isShort || isQuestion(one))]), found = all.flatMap(([, asked]) => asked ?? []);
     const isBare = all.every(([one, asked]) => asked?.isBare || (!asked && this.onlyAsks(one)));
     const [first] = found.filter(({ how }) => how !== "andX").concat(found);
-    if (!first) return null;
+    // "How soon can I sleep through again, days? Weeks?" asks when.
+    if (!first || (first.how === "andX" && all.some(([one, asked]) => !asked && isQuestion(one)))) return null;
     const things = first.things.length || first.uncounted ? first.things : found.flatMap((one) => one.things); // "And stairs? How many manage them?"
     return { ...first, things, isBare };
+  }
+
+  /** What a text names that people were asked about, or were not, as thingsIn() in asks.js tells it. */
+  named(text) {
+    return thingsIn(text, this.#codes);
+  }
+
+  /** The sentences of a text that ask, or all of them when it is short. */
+  asking(text) {
+    return requestsIn(text);
+  }
+
+  /** The sentences of a text that hold something in shared/agents/asks, questions or not. */
+  sentencesWith(line, text) {
+    return sentencesIn(text).filter((one) => this.wordsFor(line, one));
+  }
+
+  /** A text without its words for something in shared/agents/asks, in the form in which phrases are compared. */
+  without(line, text) {
+    return leftWithout(line, text, this.#codes);
   }
 
   /** Their own words for something in shared/agents/asks, or "": "regrets" for the line regret. */

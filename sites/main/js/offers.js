@@ -9,6 +9,7 @@ import { topicsIn } from "../agents/topics.js";
 import { NEW_JOINT } from "../count/sentences.js";
 import { inEnglish, t, together } from "../ui/translate.js";
 import { KINDS, lifeIn } from "./life.js";
+import { whatElse } from "./what-else.js";
 
 /** A joint, or both while nobody knows which it is: after "before", and after "their own". */
 const JOINTS = {
@@ -31,7 +32,10 @@ const ABOUT_LIFE = {
   works: { desk: "recovery", topic: "back to work", who: t`has a job`, ask: (joint) => t`When can people go back to work after ${joint}?` },
   waits: { desk: "evidence", topic: "which hospital", ask: (joint) => t`Can people choose another hospital when the wait for ${joint} is long?` },
   planned: { desk: "recovery", topic: "getting ready", ask: (joint) => t`What should people get ready at home before ${joint}?` },
+  lasts: { desk: "evidence", topic: "how long it lasts", ask: (joint) => t`How many years does ${joint} last?` },
 };
+/** "How many are still happy after ten years?" Nobody asked them then, but the evidence desk knows how long a new joint lasts. */
+const LASTS = "lasts", ABOUT = [LASTS, ...KINDS];
 
 // For each goal, the desk that can say most about it first. For every one of them the recovery desk has a card.
 // Where the evidence desk has none, nobody is told to ask it.
@@ -84,7 +88,9 @@ export class Offers {
 
   /** Looks for something to ask in what the visitor typed. `also` is what the goal finder noticed there. */
   notice(text, also) {
-    for (const [kind, quote] of lifeIn(this.#visit.finder, text, also)) if (!this.#told.has(kind)) this.#told.set(kind, quote);
+    const { finder } = this.#visit;
+    for (const [kind, quote] of lifeIn(finder, text, also)) if (!this.#told.has(kind)) this.#told.set(kind, quote);
+    if (whatElse(finder, text).years) this.#told.set(LASTS, "");
   }
 
   /**
@@ -143,7 +149,7 @@ export class Offers {
 
   // One for each desk that knows something about what they told.
   #aboutLife() {
-    const open = KINDS.filter((kind) => this.#told.has(kind) && this.#isOpen(kind));
+    const open = ABOUT.filter((kind) => this.#told.has(kind) && this.#isOpen(kind));
     return DESKS.flatMap((desk) => {
       const [first, ...others] = open.filter((kind) => ABOUT_LIFE[kind].desk === desk);
       if (!first) return [];
@@ -213,7 +219,7 @@ export class Offers {
   // What a request is about that the visitor or an AI has put in words.
   #aboutIn(desk, request) {
     const { finder, joint } = this.#visit, topics = topicsIn(request);
-    return [...KINDS.filter((kind) => ABOUT_LIFE[kind].desk === desk && topics.includes(ABOUT_LIFE[kind].topic)), ...finder.readRequest(request, joint ?? undefined).asked.map(goalKey)];
+    return [...ABOUT.filter((kind) => ABOUT_LIFE[kind].desk === desk && topics.includes(ABOUT_LIFE[kind].topic)), ...finder.readRequest(request, joint ?? undefined).asked.map(goalKey)];
   }
 
   snapshot() {
@@ -221,7 +227,7 @@ export class Offers {
   }
 
   restore({ told = [], settled = [], answers = [] } = {}) {
-    this.#told = new Map(told.filter(([kind]) => KINDS.includes(kind)));
+    this.#told = new Map(told.filter(([kind]) => ABOUT.includes(kind)));
     this.#settled = new Set(settled);
     this.#answers = new Map(answers);
   }

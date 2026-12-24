@@ -12,6 +12,7 @@ import { countWhatIsAsked, figureAsked, sayWhatIsAsked } from "./figure-asked.js
 import { fridgeAnswer } from "./fridge-asks.js";
 import { placeNamed, questionForHospital } from "./hospital-desk.js";
 import { overallOf, sentencesIn, worriesOf } from "./sentences.js";
+import { learnWhatElse, sayWhoAnswered, whatElse, withWhatElse } from "./what-else.js";
 
 // Who can answer what finder.asksFor() tells apart.
 const TOOL_FOR = { sheet: "sheet_writer", hospital: "my_hospital_desk", recovery: "recovery", evidence: "evidence" };
@@ -207,17 +208,27 @@ export async function prepareFigure(visit) {
   const { finder, joint } = visit, words = questionIn(visit), asks = (kind) => finder.asks(kind, words);
   if (asks("wrong")) await visit.countEveryone(worriesOf(joint));
   if (["works", "worseOff", "fails"].some(asks)) await visit.countEveryone(overallOf(joint));
-  await countWhatIsAsked(visit, words);
+  await Promise.all([countWhatIsAsked(visit, words), learnWhatElse(finder, words)]);
 }
 
 // What nobody counted, one of our desks may still know something about: "How many still have a numb knee?"
 function sayFigure(visit, words) {
-  const { ids = [], never } = figureAsked(visit, words) ?? {};
-  return ids.length || never?.instead || !toolsWanted(visit, words).length ? sayWhatIsAsked(visit, words) : null;
+  const { finder } = visit, asked = figureAsked(visit, words), { ids = [], never } = asked ?? {}, { notTold, theirs, doubt } = whatElse(finder, words);
+  const say = sentencesIn(finder.language), isForThem = asked || !plainlyWanted(visit, words).length;
+  // "When can I drive with a partial knee?" is for a desk all the same, "How many need it redone?" is a figure we have, and
+  // "Should I wait another year?" is for them to decide.
+  const isForAnother = { redone: () => finder.asksForAFigure(words)?.how === "howMany", waiting: () => finder.asksWhetherToOperate(words) }[notTold]?.();
+  if (notTold && isForThem && !isForAnother) return say[notTold];
+  const said = ids.length || never?.instead || (!doubt && !toolsWanted(visit, words).length) ? sayWhatIsAsked(visit, words) : null;
+  if (said) return said;
+  const onStage = figureMeant(visit, "", []);
+  if (doubt) return sayWhoAnswered(finder, onStage);
+  if (finder.wordsFor("whySix", words) && isForThem) return say.onlyThen;
+  return theirs && onStage && !never ? say.figureOf(onStage, visit.shown(onStage.id).asked) : null;
 }
 
 /** The figure that the last message asks for, as a sentence. Null when it asks for none, or names goals that come first. */
-export const figureSaid = (visit) => (questionBesides(visit) && startsWithGoals(visit) ? null : sayFigure(visit, questionIn(visit)));
+export const figureSaid = (visit) => (questionBesides(visit) && startsWithGoals(visit) ? null : withWhatElse(sayFigure(visit, questionIn(visit)), visit, questionIn(visit)));
 
 /**
  * What the page can answer by itself, as sentences with references, or null. It is the same for
@@ -227,16 +238,18 @@ export const figureSaid = (visit) => (questionBesides(visit) && startsWithGoals(
  * :param askedAt: a Set of the codes of the hospitals whose desks the guide has asked
  * :param whichAi: which AI answers and who pays for it, if they ask that: see Agents.aboutTheAi
  */
-export function knownAnswer(visit, { named, askedAt, whichAi }) {
+export const knownAnswer = (visit, context) => withWhatElse(answerByCode(visit, context), visit, questionIn(visit));
+
+function answerByCode(visit, { named, askedAt, whichAi }) {
   const { finder, questions } = visit;
   const words = questionIn(visit);
   const asks = (kind) => finder.asks(kind, words);
   const say = { ...sentencesIn(finder.language), whichAi };
   const fridge = fridgeAnswer(words);
   if (fridge && !(visit.goals.length ? wishesMore(visit, words) : findsGoals(visit))) return fridge;
-  const figure = figureSaid(visit);
+  const isFirst = startsWithGoals(visit), figure = questionBesides(visit) && isFirst ? null : sayFigure(visit, words);
   if (figure) return figure;
-  if (startsWithGoals(visit)) return null;
+  if (isFirst) return null;
   const who = asks("alike") && !["compare", "desks", "whoRuns"].some(asks) && figureMeant(visit, "", named);
   if (who) return say.alike(who); // "Are they from my hospital, too?" is no question for its desk
   const [wanted, ...others] = plainlyWanted(visit, words);
@@ -257,11 +270,18 @@ export function knownAnswer(visit, { named, askedAt, whichAi }) {
   if (finder.asksAboutDying(words) || asks("safe")) return say.nobodyCounted;
   if (finder.asksWhetherToOperate(words)) return say.notOurs;
   const about = finder.asksAboutThePage(words);
-  if (about) return say[ABOUT_THE_PAGE[about]];
+  if (about && !(about === "source" && whatElse(finder, words).told)) return say[ABOUT_THE_PAGE[about]]; // "My neighbour says … Is that true?" is about the neighbour
   if (namesMore(visit, words)) return null;
   if (asks("coward")) return say.noCoward;
   if (asks("afraid")) return say.afraid;
-  return aboutTheFigure(visit, { words, named, say, asks }) ?? (finder.isAboutTheChoice(words) ? say.notOurs : null);
+  return aboutTheFigure(visit, { words, named, say, asks }) ?? (isAboutTheChoice(finder, words) ? say.notOurs : null);
+}
+
+// "What would you do?" And not "Should I lose weight first?", or "Should I give up hope when it still hurts after two months?"
+function isAboutTheChoice(finder, words) {
+  if (!finder.isAboutTheChoice(words)) return false;
+  const { things, uncounted } = finder.named(words);
+  return whatElse(finder, words).choice || !(topicsIn(words).length || things.length || uncounted);
 }
 
 const sayRisks = (visit, say) => (worriesOf(visit.joint).every((id) => `everyone:${id}` in visit.numbers()) ? say.risks(visit.joint, visit.leftOutOf(worriesOf(visit.joint))) : say.noneReadable);
