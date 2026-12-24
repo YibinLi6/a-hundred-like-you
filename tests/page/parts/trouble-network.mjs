@@ -2,7 +2,9 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
-import { caption, openPage, ready, scene, textOf } from "../helpers/window.mjs";
+import { gate } from "../helpers/model.mjs";
+import { visitWith } from "../helpers/visits.mjs";
+import { caption, openPage, ready, scene, textOf, write } from "../helpers/window.mjs";
 
 const KNEEL = "I want to kneel in my garden again, it's my knee.";
 const FAILED = /ERR_FAILED|Failed to (load|fetch)/;
@@ -49,6 +51,21 @@ export function troubleNetwork(world) {
       assert.equal(await textOf(page, "#ai"), "AI guide: on");
     });
   }
+
+  // The AI is off, and code asks our desks. Whom the page may ask is known only when all files of the guide are there. It
+  // waits a few seconds for them, and on a slow line a question then got "No AI is set up", which a desk could have answered.
+  test("with the AI off, a question on a slow line still goes to the desk", async (t) => {
+    const { open, step } = gate();
+    const page = await openPage(t, world.sites, {
+      kept: visitWith(["knee-night"], { off: true }), place: { scene: "answer", question: "knee-night" },
+      before: (page) => page.route("**/runtime/engine.js", async (route) => { await step(); await route.continue().catch(() => {}); }),
+    });
+    await write(page, "What helps me sleep after the operation?");
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(() => /is reading what you wrote|No AI is set up/.test(document.getElementById("guide").textContent));
+    open();
+    await page.locator("dialog.request[open]").getByRole("button", { name: "Send it" }).waitFor();
+  });
 
   // The page has come, they write, and the line is gone in the moment when their words go. Whoever were told to load the
   // page again would have to write it all again.
