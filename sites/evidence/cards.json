@@ -575,7 +575,7 @@
     "situations": ["before", "after"],
     "topics": ["how long it lasts", "years", "lifetime", "wear out", "worn out", "revision", "second operation", "done again", "loose"],
     "appliesTo": "54,276 people in British GP records. They got a full new knee between 1991 and 2011, at 50 or older, and were 70 on average.",
-    "limits": "These are estimates from records. They count second operations, not pain. The younger you are, the higher the chance: up to 1 in 3 for men in their early 50s. Partial knees are done again more often. In Finland about 70 of 100 were in place after 25 years, against 82 of 100 full ones.",
+    "limits": "These are estimates: only 152 people were followed for 20 years. They count second operations, not pain. The younger you are, the higher the chance: up to 1 in 3 for men in their early 50s. Partial knees are done again more often. In Finland 70 of 100 lasted 25 years, against 82 of 100 full ones.",
     "kind": "study without comparison",
     "people": 54276,
     "year": 2017,
@@ -588,6 +588,30 @@
       { "source": "Evans and others, The Lancet", "year": 2019, "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6381229/", "basis": "full text" }
     ],
     "ask": "How long is my kind of new knee likely to last at my age, and what happens if it wears out?",
+    "checked": "2026-12-24"
+  },
+  {
+    "ref": "E26",
+    "title": "How long a new hip lasts",
+    "says": "Most new hips last 20 years or more: about 85 of 100 were still in place by then in a large British study. For the kinds used today it is about 94 in eight national registers. Of people who had it done at 70 or older, about 5 of 100 ever need it done again.",
+    "joints": ["hip"],
+    "goals": ["hip-again"],
+    "situations": ["before", "after"],
+    "topics": ["how long it lasts", "years", "lifetime", "wear out", "worn out", "revision", "second operation", "done again", "loose"],
+    "appliesTo": "63,158 people in British GP records. They got a new hip between 1991 and 2011, at 50 or older, and were 69 on average.",
+    "limits": "These are estimates: only 444 people were followed for 20 years. In Finland, with many older kinds, 70 of 100 lasted that long. They count second operations, not pain. Men in their early 50s need more: about 3 in 10. Several authors of the study of today's kinds were paid by makers of new joints.",
+    "kind": "study without comparison",
+    "people": 63158,
+    "year": 2017,
+    "source": "Bayliss and others, The Lancet",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5522532/",
+    "strength": "one large study of records",
+    "basis": "full text",
+    "also": [
+      { "source": "Pentland and others, The Lancet", "year": 2026, "url": "https://pubmed.ncbi.nlm.nih.gov/41763743/", "basis": "abstract" },
+      { "source": "Evans and others, The Lancet", "year": 2019, "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6376618/", "basis": "full text" }
+    ],
+    "ask": "How long is my kind of new hip likely to last at my age, and what happens if it wears out?",
     "checked": "2026-12-24"
   }
 ]

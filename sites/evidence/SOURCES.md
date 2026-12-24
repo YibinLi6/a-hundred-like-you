@@ -10,7 +10,7 @@ For every card of the evidence desk this page says what we read, when, and where
 
 **Whom the page draws.** The people on whom the main statement of the card rests, and not everyone in a review. Only where the groups were drawn by lot does the page set those apart who were to get what was tested. In most trials a few of them did not get it after all.
 
-**Who has a stake.** We read what the authors declare about their own interests, wherever PubMed or the paper gives it. Going by that, only two authors of the study on E10 have a stake in what they tested, and the card says so. Several authors of the newer study on E26 have been paid by firms that make new joints, and that card says so too.
+**Who has a stake.** We read what the authors declare about their own interests, wherever PubMed or the paper gives it. Going by that, only two authors of the study on E10 have a stake in what they tested, and the card says so. Several authors of the newer study on E26 were paid by makers of new joints, and that card says so too.
 
 **What a title may say.** A title or a first sentence says that something "helped" only where people were put into groups by lot. Everywhere else it says what was seen, and not what caused it.
 
@@ -438,14 +438,35 @@ Read: full texts of Bayliss and others, The Lancet, 2017 ([PMC](https://pmc.ncbi
 | Done at 70 or older: about 5 of 100 ever need it done again | Bayliss, summary, Findings: about 5% for people over 70. The Discussion, first paragraph, puts it between 1% and 6% for people of 70 and over |
 | 54,276 people in British GP records, a full new knee between 1991 and 2011, 70 years on average | Results, first paragraph: 54,276 people, from 1 January 1991 to 31 December 2011, 70.1 years on average. "Data Sources": the records of 433 GP practices in the UK |
 | At 50 or older | Discussion, second paragraph on the limits of the study: people under 50 were left out |
-| Estimates from records | Results, first paragraph: on average people were followed for 5.2 years, and at most for 22.5. What happens by 20 years is worked out from all of them |
+| Estimates: only 152 people were followed for 20 years | Table 3, last line: 152 people were left. The share is worked out from everybody, and on average they were followed for 5.2 years (Results, first paragraph). With a correction for people who went missing from the records it is 86.2% |
 | Second operations, not pain | Discussion, first paragraph on the limits of the study: how long the joint stays in place is only one part of how somebody does |
 | Up to 1 in 3 for men in their early 50s | Results, third paragraph: 35.0% for men of 50 to 54 (30.9 to 39.1). Discussion, first paragraph: "up to one in three" |
 | Partial knees in Finland: about 70 of 100 after 25 years, against 82 of 100 full ones | Evans, Results, the two paragraphs on the registers: 69.8% of partial knees (67.6 to 72.1), so about 70 of 100, and 82.3% of full ones (81.3 to 83.2), so about 82. The figures for 25 years come from Finland alone |
 
-Other sources fit these figures. In the register of Finland 90.1% of full knees were in place after 20 years (Evans, Results). The NHS says that a new knee can last for [25 years](https://www.nhs.uk/tests-and-treatments/knee-replacement/what-is-a-knee-replacement/).
+Other sources fit these figures. In the register of Finland, with 88,532 knees, 90.1% of full ones were in place after 20 years (Evans, Results). The NHS says that a new knee can last for [25 years](https://www.nhs.uk/tests-and-treatments/knee-replacement/what-is-a-knee-replacement/).
 
 Left out: the older studies from single hospitals in Evans. They give better figures than the registers, and Evans trusts the registers more. We also left out the register's figures for makes and brands.
+
+## E26 How long a new hip lasts
+
+Read: full texts of Bayliss and others, The Lancet, 2017 ([PMC](https://pmc.ncbi.nlm.nih.gov/articles/PMC5522532/)), and Evans and others, The Lancet, 2019 ([PMC](https://pmc.ncbi.nlm.nih.gov/articles/PMC6376618/)), and the summary of Pentland and others, The Lancet, 2026 ([PubMed](https://pubmed.ncbi.nlm.nih.gov/41763743/)). Pentland's paper itself is not free to read.
+
+| On the card | Where it stands, and what the source says |
+|---|---|
+| About 85 of 100 were still in place after 20 years | Bayliss, Results, second paragraph: 85% after 20 years (83.2 to 86.6). After 10 years it was 95.6% |
+| About 94 for the kinds used today, in eight national registers | Pentland, Methods 1 and 3, and Findings 3: 93.6% after 20 years (92.3 to 94.7), so about 94, from eight national registers with 1,899,034 hips. The kinds are those with the newer hard plastic or ceramic parts |
+| Done at 70 or older: about 5 of 100 ever need it done again | Bayliss, summary, Findings: about 5% for people over 70. At exactly 70 it was up to 7.7%, highest for men with a new hip (Results, third paragraph) |
+| 63,158 people in British GP records, a new hip between 1991 and 2011, 69 years on average | Results, first paragraph: 63,158 people, from 1 January 1991 to 31 December 2011, 69.4 years on average, so 69. "Data Sources": the records of 433 GP practices in the UK |
+| At 50 or older | Discussion, second paragraph on the limits of the study: people under 50 were left out |
+| Estimates: only 444 people were followed for 20 years | Table 2, last line: 444 people were left. The share is worked out from everybody, and on average they were followed for 5.8 years (Results, first paragraph). With a correction for people who went missing from the records it is 81.2% |
+| In Finland, with many older kinds, 70 of 100 lasted 20 years | Evans, Results, the paragraph on the registers: 70.2% after 20 years, from Finland alone. Discussion: many of these kinds are hardly used any more |
+| Second operations, not pain | Bayliss, Discussion, first paragraph on the limits of the study |
+| About 3 in 10 for men in their early 50s | Bayliss, Results, third paragraph: 29.6% for men of 50 to 54 (26.6 to 32.6), so about 3 in 10 |
+| Several authors were paid by makers of new joints | PubMed, "Conflict of interest statement", below the summary of Pentland. It lists fees, royalties or paid lectures from such firms for several of the authors. The study itself had no funding |
+
+Evans and others gave this answer in 2019: 57.9% of new hips last 25 years. That figure was much quoted, and it is not on the card. It comes from Finland alone, and from kinds that were put in before 2003. The study of 2026 looked only at the kinds used today.
+
+Left out: what Pentland foresees for 25 and 30 years (92.8% and 92.1%). Nobody has had these kinds for that long, so this is a forecast. The National Joint Registry says that hips put in more recently are done again less often than earlier ones, in its [summary for 2026](https://reports.njrcentre.org.uk/AR-Executive-Summary). It gives no figure for 20 years there.
 
 ## Our own searches
 
