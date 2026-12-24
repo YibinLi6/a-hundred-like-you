@@ -418,6 +418,7 @@ svg, canvas, img { display: block; }
   .talk li { grid-template-columns: minmax(0, 1fr); gap: 0; font-size: 1.3125rem; }
 }
 @media (max-width: 40rem) and (max-height: 45rem) { .caption { --caption-lines: 3; } }
+@media (max-width: 40rem) { :root:not(:lang(en)) .guide textarea::placeholder { font-size: min(1em, 8.6vw); } } /* "Pregunte a la guía" is longer than "Ask the guide" */
 /* On a low screen the address comes before the words, so that nobody says yes who hasn't seen who gets them.
    The desk stands on the slip. Whose words they are is in the title. */
 @media (max-width: 40rem) and (max-height: 45rem), (max-width: 62rem) and (max-height: 30rem) {

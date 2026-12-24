@@ -20,7 +20,6 @@ body[data-watch="off"] #watch-link { display: none; }
 @media (max-width: 40rem) {
   #how-link, #watch-link { width: min-content; text-underline-offset: .18em; }
   :root:not(:lang(en)) #asked { max-width: 6.5em; } /* "256 páginas," in one line, as "256 desks," */
-  :root:not(:lang(en)) .guide textarea::placeholder { font-size: min(1em, 8.6vw); } /* "Pregunte a la guía" is longer than "Ask the guide" */
 }
 /* Below this there is room for one of the two. How it works is right below the people. */
 @media (max-width: 52rem) { body:not([data-watch="off"]) #how-link { display: none; } }
