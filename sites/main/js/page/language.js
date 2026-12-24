@@ -58,7 +58,7 @@ export function ownLanguage() {
     const { visit, places } = page;
     let wanted = ENGLISH, readAt = null; // the scene on which somebody can read the line
 
-    async function turnTo(code, { byMessage = false } = {}) {
+    async function turnTo(code, { byMessage = false, isKnown = false } = {}) {
       wanted = memory.language = code; // from now on no message turns the page
       let language;
       if (code !== ENGLISH) {
@@ -79,14 +79,16 @@ export function ownLanguage() {
       root.lang = code;
       turn();
       tellStyles();
-      places.again();
+      const { scene, view } = places.now;
+      line.hidden = !language || isKnown;
+      fill(line, language && together(language.madeBy, byMessage && URGENT));
+      readAt = byMessage ? null : view ?? scene; // whoever has tapped reads it right there
+      keepRoom();
+      places.again(); // now that the line has taken its room
       offer();
       const urgent = document.getElementById("say-urgent");
       fill(urgent, language && URGENT);
-      line.hidden = urgent.hidden = !language;
-      fill(line, language && together(language.madeBy, byMessage && URGENT));
-      readAt = null;
-      keepRoom();
+      urgent.hidden = !language;
     }
 
     button.addEventListener("click", () => turnTo(now === ENGLISH ? other : ENGLISH));
@@ -98,6 +100,7 @@ export function ownLanguage() {
       if (readAt !== (view ?? scene)) line.hidden = true;
     });
     onResize(line, keepRoom);
-    if (OFFERS[memory.language] && memory.language !== ENGLISH) return turnTo(memory.language);
+    // After a reload in the middle of a visit nobody has to read that line a second time.
+    if (OFFERS[memory.language] && memory.language !== ENGLISH) return turnTo(memory.language, { isKnown: places.now.scene !== "arrive" });
   };
 }

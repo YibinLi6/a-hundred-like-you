@@ -1114,6 +1114,7 @@ const sentences = {
   "{1}:": "{1}:",
   "two of our own websites": "dos páginas web nuestras",
   "two other websites": "otras dos páginas web",
+  "another website": "otra página web", // not read yet
   "our own website about what research has found": "una página web nuestra sobre lo que dicen los estudios",
   "our own website about the first weeks at home": "una página web nuestra sobre las primeras semanas en casa",
   "our own website, not run by the hospital": "una página web nuestra, no del hospital",

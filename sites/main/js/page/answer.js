@@ -61,7 +61,7 @@ export function answer(page) {
   const first = el("div", { class: "first" }, look, info, sum.element);
   fill(section, first, below);
 
-  const high = heights({ look, stand, next, words: [title, pain.element, beside] });
+  const high = heights({ look, stand, next, beside, words: [title, pain.element, beside] });
 
   visit.on("change", ({ what }) => {
     if (section.hidden) return;
@@ -85,7 +85,7 @@ export function answer(page) {
     });
     if (crowded !== question) freeRoom();
     for (const part of [title, info]) part.style.removeProperty("--spare");
-    let needs = measure();
+    let needs = high.makeRoom(measure);
     if (!crowded && LAPTOP.matches && (first.classList.contains("loss") || needs.some(({ people }) => people < LOW))) {
       crowded = question;
       first.classList.add("much");
@@ -115,10 +115,12 @@ export function answer(page) {
   }
 
   let words = null; // writes the answer that stands there
-  let wide = innerWidth;
+  const sizeOf = ({ clientWidth, clientHeight }) => `${clientWidth}x${clientHeight}`;
+  let size = sizeOf(document.documentElement);
   addEventListener("resize", () => {
-    if (innerWidth === wide && !LAPTOP.matches) return; // only the bars of a phone's browser
-    wide = innerWidth;
+    const before = size;
+    size = sizeOf(document.documentElement);
+    if (size === before) return; // only the bars of a phone's browser
     freeRoom();
     if (words && !section.hidden) holdingFocus(words);
   });

@@ -30,6 +30,7 @@ export function heard(page) {
   const under = el("p", { class: "t-lead" });
   const bands = el("ul", { class: "bands" });
   const foot = el("div", { class: "foot" });
+  const next = el("button", { class: "btn", type: "button", onClick: goOn });
   const below = el("button", { class: "words", type: "button", hidden: true, onClick: down }); // "1 more below"
   const stand = el("div", { class: "stand", dataset: { stand: "" } });
   fill(section, el("div", { class: "head" }, title, under), bands, foot, stand);
@@ -46,7 +47,27 @@ export function heard(page) {
     scrollBy({ top: next.getBoundingClientRect().bottom - foot.getBoundingClientRect().top, behavior: calm() ? "instant" : "smooth" });
     next.querySelector("button").focus({ preventScroll: true });
   }
-  onResize(section, look);
+
+  let hasNext = false; // whether there is anything to go on with
+  /**
+   * The way on is always in sight. On a large screen the foot is, however long the list. Where there is no
+   * room for that only the guide's bar is, so there the bar has the button.
+   */
+  function putNext() {
+    const { guide } = page.voice, isFocused = document.activeElement === next;
+    if (hasNext && page.stage.free && getComputedStyle(foot).position !== "sticky") guide.step(next);
+    else {
+      guide.step(null);
+      if (hasNext && foot.firstChild !== next) foot.prepend(next);
+    }
+    if (isFocused) next.focus({ preventScroll: true });
+  }
+  function settle() {
+    if (section.hidden) return;
+    putNext();
+    look();
+  }
+  onResize(section, settle);
 
   function band(goal) {
     const question = visit.questions.get(goal.question);
@@ -96,6 +117,7 @@ export function heard(page) {
   }
 
   function askJoint() {
+    hasNext = false;
     fill(title, t`Is it a knee or a hip?`);
     fill(under);
     fill(bands);
@@ -124,23 +146,28 @@ export function heard(page) {
     const at = tapped ?? document.activeElement, goal = at.closest(".band")?.dataset.goal;
     const part = at.closest(".switch") ? null : goal ? `[data-goal="${CSS.escape(goal)}"]` : ".foot";
     write();
-    if (at.isConnected) return;
+    if (at === document.activeElement) return;
     const place = part && section.querySelector(part), buttons = [...place?.querySelectorAll("button") ?? []];
     const same = buttons.find(({ textContent }) => textContent === at.textContent);
     (same ?? place?.querySelector(".keep button, :scope > button") ?? title).focus({ preventScroll: true });
   }
 
   function draw() {
-    if (!visit.joint) return askJoint();
+    if (visit.joint) list();
+    else askJoint();
+    settle();
+  }
+
+  function list() {
     const kept = visit.goals.filter((goal) => goal.state !== "dropped"), questions = kept.filter(({ question }) => question).map(({ question }) => visit.questions.get(question));
     fill(title, titleFor(visit.goals));
     fill(under, questions.length > 0 && (visit.goals.length === 1 ? t`Under it is what people were asked.` : t`Under each is what people were asked.`));
     const loose = broughtBy(page, (card) => !card.goal);
     fill(bands, visit.goals.map(band), loose && el("li", { class: "band more" }, loose));
-    fill(foot, kept.length > 0 && el("button", { class: "btn", type: "button", onClick: goOn }, whatNext(questions)),
-      el("button", { class: kept.length > 0 ? "btn line" : "btn", type: "button", onClick: () => page.places.go({ scene: "heard", view: "pictures" }) }, t`Something else`),
+    hasNext = kept.length > 0;
+    fill(next, whatNext(questions));
+    fill(foot, el("button", { class: hasNext ? "btn line" : "btn", type: "button", onClick: () => page.places.go({ scene: "heard", view: "pictures" }) }, t`Something else`),
       below, questions.length > 0 && questions.every(({ traits }) => traits.length === 0) && el("p", {}, noQuestions(questions.length > 1)));
-    look();
   }
 
   let watching = null;
@@ -155,15 +182,18 @@ export function heard(page) {
     title: t`Here is what I heard`,
     show() {
       page.stage.arrive();
-      page.stage.stand(stand);
       watching ??= visit.on("change", ({ what }) => { if (["goals", "joint", "cards"].includes(what)) holdingFocus(draw); });
       addEventListener("scroll", look, { passive: true });
+      addEventListener("resize", settle);
       draw();
+      page.stage.stand(stand); // now that the bar has its height
     },
     leave() {
       watching?.();
       watching = null;
       removeEventListener("scroll", look);
+      removeEventListener("resize", settle);
+      page.voice.guide.step(null);
     },
   };
 }

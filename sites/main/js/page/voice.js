@@ -207,6 +207,7 @@ export function openVoice(page, { base, saved = null }) {
       offer.moved(place);
       // When the visitor goes on by tapping, the last caption is old news.
       if (before && !agents.busy && !turning) guide.hush();
+      guide.keepRoom(); // the scene comes next, and its first picture has to fit
     },
   };
 }
