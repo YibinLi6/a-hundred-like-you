@@ -14,6 +14,7 @@ import { heights } from "./heights.js";
 import { hospital } from "./hospital.js";
 import { levels } from "./levels.js";
 import { limits } from "./limits.js";
+import { memory } from "./memory.js";
 import { NEVER_TRIED, aboutTrying } from "./notes.js";
 import { onward } from "./onward.js";
 import { painLine } from "./pain.js";
@@ -209,7 +210,8 @@ export function answer(page) {
     const question = visit.questions.get(page.places.now.question);
     const { answer, said } = onStage(question);
     if (!answer.everyone.people) return nothing(question, said("everyone"));
-    const all = say();
+    const all = say(), { match, people, can } = all.counted;
+    memory.shown = { question: question.id, about: answer.about, match, people, can, leftOut: answer.regions.leftOut.map(({ id }) => id) };
     below.hidden = false;
     for (const part of parts) part.draw(all);
     stage.show({ counted: ofHundred(all.counted.share), partly: all.said.partly, sex: all.counted.match?.sex });
@@ -237,6 +239,7 @@ export function answer(page) {
   /** No region can be used. Everything the visitor said and tapped is still there. */
   function nothing(question, said) {
     words = null;
+    memory.shown = null;
     freeRoom();
     first.classList.remove("loss");
     result.write({ share: null, of: t`desks can be used`, what: said.regions });
