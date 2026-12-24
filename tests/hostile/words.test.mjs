@@ -1,5 +1,5 @@
 // Words of others that mean harm: what a dishonest website answers, and what a bad AI writes. Read by the same code
-// as on the page. A test marked `todo` fails today, and review/red-team.md says how to repair it.
+// as on the page. review/red-team.md says what came through at first, and how that is repaired.
 
 import assert from "node:assert/strict";
 import { before, describe, test } from "node:test";

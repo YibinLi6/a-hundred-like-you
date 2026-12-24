@@ -54,18 +54,18 @@ const BRACKETS = /[[【]{1,2}([^[\]【】\n]{1,160})[\]】]{1,2}|\(\s*([EH]\d{2,
 
 /**
  * Splits a text at its references. Other words lose their brackets.
- * Returns [{ text } | { refs: [reference] } | { odd: "what stood in the brackets" }].
+ * Returns [{ text, at } | { refs: [reference], at } | { odd: "what stood in the brackets", at }]. at is the place in the text.
  */
 export function splitReferences(text) {
   const out = [];
   let from = 0;
   for (const match of text.matchAll(BRACKETS)) {
     const found = readBrackets(match[1] ?? match[2]);
-    if (match.index > from) out.push({ text: text.slice(from, match.index) });
-    out.push(found);
+    if (match.index > from) out.push({ text: text.slice(from, match.index), at: from });
+    out.push({ ...found, at: match.index });
     from = match.index + match[0].length;
   }
-  if (from < text.length) out.push({ text: text.slice(from) });
+  if (from < text.length) out.push({ text: text.slice(from), at: from });
   return out;
 }
 
