@@ -74,6 +74,12 @@ function nodesOf(sentence) {
   return [start, ...rest];
 }
 
+/** Makes a box for text as high as what is written in it. Its style sheet says how low and how high it may be. */
+export function fitToText(box) {
+  box.style.height = "";
+  box.style.height = `${box.scrollHeight + box.offsetHeight - box.clientHeight}px`; // with its borders
+}
+
 /** "7,430": numbers the way people in England write them. In a sentence of translate.js they need no help. */
 export const number = (value) => Number(value).toLocaleString("en-GB");
 

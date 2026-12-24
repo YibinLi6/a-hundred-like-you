@@ -30,6 +30,12 @@ const watchPeople = (page) => page.addInitScript(() => {
 });
 
 export function first(world) {
+  /** Adds up in window.jumps how far things have moved by themselves. */
+  const watchJumps = (page) => page.addInitScript(() => {
+    window.jumps = 0;
+    new PerformanceObserver((list) => { for (const { value } of list.getEntries()) window.jumps += value; }).observe({ type: "layout-shift", buffered: true });
+  });
+
   test("the first screen is light and nothing on it jumps, and the browser hears of all its scripts at once", async (t) => {
     const asked = [], sizes = new Map();
     const weight = (files) => files.reduce((sum, file) => sum + (sizes.get(file) ?? 0), 0) / 1000;
@@ -40,11 +46,9 @@ export function first(world) {
         // The host sends text packed.
         sizes.set(response.url(), /\.(woff2|bin|png)$/.test(response.url()) ? body.length : gzipSync(body).length);
       });
-      await page.addInitScript(() => {
-        window.jumps = 0;
-        new PerformanceObserver((list) => { for (const { value } of list.getEntries()) window.jumps += value; }).observe({ type: "layout-shift", buffered: true });
-      });
+      await watchJumps(page);
     } });
+    const phone = await openPage(t, world.sites, { width: 390, height: 844, before: watchJumps });
     await page.waitForTimeout(1500);
     // js/main.js runs as soon as the first look is there, and asks for the rest before it does anything else.
     const look = asked.slice(0, asked.findIndex((file) => file.endsWith("/js/page/start.js")));
@@ -54,8 +58,53 @@ export function first(world) {
     const { main } = world.sites.origins, html = await (await fetch(`${main}/`)).text(); // with the rest in a template
     const named = [...html.replace(/<template[\s\S]*?<\/template>/, "").matchAll(/(?:src|href)="([^"]+\.js)"/g)].map(([, file]) => `${main}/${file}`);
     assert.deepEqual(look.filter((file) => file.endsWith(".js") && !named.includes(file)), [], "the browser learns of these only from other scripts");
-    const jumps = await page.evaluate(() => window.jumps);
-    assert.ok(jumps < 0.02, `the page jumped by ${jumps}`);
+    for (const [where, jumps] of Object.entries({ "in a window": await page.evaluate(() => window.jumps), "on a phone": await phone.evaluate(() => window.jumps) })) {
+      assert.ok(jumps < 0.02, `the page jumped by ${jumps} ${where}`);
+    }
+  });
+
+  test("the box grows with the words and nothing above it moves, also where the browser can't do it by itself", async (t) => {
+    /** Where everything stands on the page, and what of the words is in sight. */
+    const look = (page) => page.evaluate(() => {
+      const box = document.getElementById("say"), style = getComputedStyle(box);
+      const place = (selector) => { const { top, bottom } = document.querySelector(selector).getBoundingClientRect(); return [top, bottom].map((edge) => Math.round(edge + scrollY)); };
+      return {
+        above: ["#arrive .kicker", "#arrive h1", "#arrive .maker", "#ask label"].map(place), box: place("#say"), people: place("#arrive .stand"),
+        below: ["#ask .btn", "#arrive .joints", "#arrive .examples"].map(place),
+        lines: (box.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom)) / parseFloat(style.lineHeight),
+        hidden: box.scrollHeight - box.clientHeight, isButtonInSight: document.querySelector("#ask .btn").getBoundingClientRect().bottom <= innerHeight,
+      };
+    });
+    /** A browser that doesn't know `field-sizing`. */
+    const older = async (page) => {
+      await page.addInitScript(() => { const { supports } = CSS; CSS.supports = (name, ...value) => name !== "field-sizing" && supports.call(CSS, name, ...value); });
+      await page.route("**/arrive.css", async (route) => { const response = await route.fetch(); await route.fulfill({ response, body: (await response.text()).replace("field-sizing: content;", "") }); });
+    };
+    for (const before of [undefined, older]) {
+      for (const [width, height] of [[1440, 900], [1366, 768], [1366, 641], [1280, 600], [820, 1180], [390, 844], [360, 640], [844, 390]]) {
+        const page = await openPage(t, world.sites, { width, height, before }), at = `at ${width} by ${height}${before ? ", an older browser" : ""}`;
+        const example = await page.locator("[data-example]").first().textContent(), empty = await look(page);
+        await page.locator("#say").fill(example);
+        await page.waitForTimeout(100);
+        const told = await look(page), more = told.box[1] - empty.box[1];
+        const spare = height < 400 ? 10 : 1; // on a phone on its side people stand beside the box and give it a few pixels
+        assert.ok(told.hidden <= 0, `${at}: ${told.hidden} pixels of the first example can't be seen`);
+        assert.deepEqual([told.above, told.box[0]], [empty.above, empty.box[0]], at);
+        for (const [i, edge] of told.people.entries()) assert.ok(Math.abs(edge - empty.people[i]) <= spare, `${at} people were at ${empty.people} and are at ${told.people}`);
+        for (const [i, [top]] of told.below.entries()) assert.ok(Math.abs(top - empty.below[i][0] - more) <= spare, `${at}: ${top - empty.below[i][0]} pixels down for ${more}`);
+        if (height === 641 || height === 600) assert.equal(more, 0, `${at} it has room enough from the beginning`);
+        assert.ok(told.isButtonInSight, `the button ${at}`);
+
+        await page.locator("#say").fill(`${example} `.repeat(6));
+        await page.waitForTimeout(100);
+        const long = await look(page);
+        assert.ok(long.lines > 4.9 && long.lines < 5.1, `${at}: ${long.lines} lines of a long text`);
+        await page.locator("#say").fill("");
+        await page.waitForTimeout(100);
+        for (const [i, [top]] of (await look(page)).below.entries()) assert.ok(Math.abs(top - empty.below[i][0]) <= 1, `${at}, empty again: ${top} instead of ${empty.below[i][0]}`);
+        await page.context().close();
+      }
+    }
   });
 
   test("an address with the id of a question works like a tap on its picture", async (t) => {
@@ -274,7 +323,7 @@ export function first(world) {
   test("the button for the AI can be tapped before the page is whole", async (t) => {
     const { before, letGo } = holdBack("**/js/page/start.js");
     const page = await opening(t, world.sites, before);
-    await page.getByRole("button", { name: "Set up the AI guide" }).click();
+    await page.getByRole("button", { name: "AI guide" }).click();
     letGo();
     await page.getByRole("dialog", { name: "Which AI should answer you?" }).waitFor();
   });

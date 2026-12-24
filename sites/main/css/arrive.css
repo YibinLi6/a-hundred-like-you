@@ -1,7 +1,7 @@
 /* The first screen. The hundred leave a place free among them, and there the page asks its question
    (data-gap, js/page/stage.js). On phones they stand between the headline and the question. */
 
-.arrive .first { --peek: 4.75rem; --poster: clamp(4.25rem, 17.5svh - 3.75rem, 6.125rem); grid-template: "kicker kicker" auto "title title" auto "lead maker" auto "stand stand" minmax(auto, 1fr) "yours yours" auto / minmax(0, 1fr) auto; column-gap: 1.5rem; align-items: start; min-height: calc(min(100svh, 64rem) - var(--head) - var(--peek)); padding-top: .125rem; } /* so much of the next section shows */
+.arrive .first { --peek: 4.75rem; --poster: clamp(4.25rem, 17.5svh - 3.75rem, 6.125rem); grid-template: "kicker kicker" auto "title title" auto "lead maker" auto "stand stand" minmax(auto, 1fr) "yours yours" auto / minmax(0, 1fr) auto; column-gap: 1.5rem; align-items: start; min-height: calc(min(100svh, 64rem) - var(--head) - var(--peek) + var(--more, 0px)); padding-top: .125rem; } /* so much of the next section shows */
 .kicker { grid-area: kicker; margin-bottom: clamp(.25rem, 2.1svh - .6875rem, .5rem); }
 /* The longest line is 11.9 times as wide as its letters are high, or 8.4 times when the headline has
    three lines. Once the page has turned into another language, js/page/language.js says how wide they are
@@ -13,11 +13,13 @@
 .maker { grid-area: maker; align-self: last baseline; }
 .maker a { padding-block: 1rem; white-space: nowrap; }
 /* The crowd goes on below the edge by a share of its place, so the front row is cut off. */
-.arrive .stand { --cut: .3; grid-area: stand; align-self: stretch; min-height: 0; margin-top: clamp(.75rem, 4.2svh - .75rem, 1.625rem); }
+.arrive .stand { --cut: .3; grid-area: stand; align-self: stretch; min-height: 0; margin-block: clamp(.75rem, 4.2svh - .75rem, 1.625rem) var(--more, 0px); }
 
 .arrive .ask { position: relative; grid-area: stand; justify-self: center; align-self: end; width: 30.5rem; padding: clamp(.75rem, 4.2svh - .75rem, 1.625rem) 0 1.125rem; }
 .arrive .ask label { display: block; padding: 0; text-wrap: balance; }
-.arrive .ask textarea { display: block; width: 100%; height: clamp(4.75rem, 16.7svh - 3.375rem, 6rem); min-height: 4.75rem; margin-top: .7rem; padding: .5rem .9rem; border: var(--line) solid var(--ink); background: #FFF; color: #1D1B2E; font: 400 1.3125rem/1.45 var(--text); resize: vertical; }
+/* The box grows with the words, up to five lines. What stands above it keeps its place, and so do the
+   hundred: only what comes below it moves down by so much (--more, js/page/arrive.js). */
+.arrive .ask textarea { --pad: .5rem; display: block; width: 100%; field-sizing: content; min-height: clamp(4.75rem, 16.7svh - 3.375rem, 6rem); max-height: calc(5lh + 2 * (var(--pad) + var(--line))); margin-top: .7rem; padding: var(--pad) .9rem; border: var(--line) solid var(--ink); background: #FFF; color: #1D1B2E; font: 400 1.3125rem/1.45 var(--text); resize: none; }
 .arrive .help { margin: .6rem 0 .8rem; font-size: var(--t-small); line-height: 1.35; }
 .arrive .joints { display: flex; flex-wrap: wrap; align-items: center; gap: .625rem; margin-top: .8rem; }
 .arrive .joints span { margin-inline-end: .25rem; font-size: var(--t-small); }
@@ -58,10 +60,10 @@
   .arrive .three { display: inline; }
   .arrive .two { display: none; }
   .maker { margin-top: .4rem; }
-  .arrive .stand { --cut: .25; margin-top: .75rem; }
+  .arrive .stand { --cut: .25; margin-block: .75rem 0; }
   .arrive .ask { grid-area: ask; justify-self: stretch; width: auto; padding: 1.1rem 0 0; }
   .arrive .ask label { font-size: var(--t-label); }
-  .arrive .ask textarea { height: 4rem; min-height: 4rem; margin-top: .6rem; padding: .4rem .75rem; font-size: 1.25rem; }
+  .arrive .ask textarea { --pad: .4rem; min-height: 4rem; margin-top: .6rem; padding-inline: .75rem; font-size: 1.25rem; }
   .arrive .help { margin: .5rem 0 .7rem; }
   .arrive .first .examples { display: block; padding: 1.75rem 0 0; }
   .arrive .first .examples h2 { font-size: var(--t-label); }
@@ -85,17 +87,24 @@
   .arrive .first { --poster: clamp(3.875rem, 17.5svh - 3.75rem, 6.125rem); }
   .arrive .ask { display: grid; grid-template-columns: max-content 1fr; align-items: center; width: 39rem; padding-bottom: .75rem; }
   .arrive .ask > :not(.btn, .joints) { grid-column: 1 / -1; }
-  .arrive .ask textarea { height: 4.5rem; min-height: 4.5rem; padding-block: .35rem; line-height: 1.3; }
+  .arrive .ask textarea { --pad: .35rem; min-height: 4.5rem; line-height: 1.3; }
   .arrive .ask .btn { min-height: var(--touch); padding-block: .95rem 1rem; }
   .arrive .joints { flex-wrap: nowrap; justify-self: end; margin-top: 0; }
 }
-/* Even less height: the question stands beside the headline. */
+/* Even less height: the question stands beside the headline, and shows three lines from the beginning.
+   Whatever it needs more goes into the row of the last words beside it, so that the headline stays. */
 @media (min-width: 40.01rem) and (max-height: 39rem) and (min-aspect-ratio: 5/4) {
-  .arrive .first { --ask: clamp(20.5rem, 36vw, 27.5rem); --peek: 2rem; grid-template: "kicker ask" auto "title ask" auto "lead ask" auto "maker ask" auto "stand stand" minmax(6.5rem, 1fr) "yours yours" auto / minmax(0, 1fr) var(--ask); column-gap: 2.5rem; padding-top: 0; }
+  .arrive .first { --ask: clamp(20.5rem, 36vw, 27.5rem); --peek: 2rem; grid-template: "kicker ask" minmax(min-content, 0) "title ask" minmax(min-content, 0) "lead ask" minmax(min-content, 0) "maker ask" auto "stand stand" minmax(6.5rem, 1fr) "yours yours" auto / minmax(0, 1fr) var(--ask); column-gap: 2.5rem; padding-top: 0; }
+  .arrive .stand { margin-bottom: 0; }
+  .maker { align-self: start; }
   .arrive h1 { --wide: var(--three, 8.4); font-size: min(10.7svh, calc((100vw - 2 * var(--side) - 2.5rem - var(--ask)) / var(--wide))); line-height: .92; }
   .arrive .three { display: inline; }
   .arrive .two { display: none; }
   .arrive .ask { grid-area: ask; justify-self: stretch; align-self: start; width: auto; padding: 0; }
+  .arrive .ask textarea { --pad: .35rem; min-height: calc(3lh + 2 * (var(--pad) + var(--line))); margin-top: .5rem; line-height: 1.3; }
+  .arrive .help { margin: .45rem 0 .6rem; }
+  .arrive .ask .btn { min-height: var(--touch); padding-block: .95rem 1rem; }
+  .arrive .joints { margin-top: .625rem; }
 }
 /* A phone on its side: people stand below the headline only, and the explanation comes later. */
 @media (min-width: 40.01rem) and (max-height: 30rem) {
@@ -103,9 +112,9 @@
   .kicker { margin-bottom: .2rem; font-size: 1.3125rem; }
   .arrive h1 { font-size: min(14svh, calc((100vw - 2 * var(--side) - 2.5rem - var(--ask)) / var(--wide))); }
   .maker { margin-top: .2rem; }
-  .arrive .first .stand { margin-inline-end: 0; }
+  .arrive .first .stand { margin-inline-end: 0; margin-bottom: var(--more, 0px); }
   .arrive .ask label { font-size: var(--t-label); }
-  .arrive .ask textarea { height: 4rem; min-height: 4rem; margin-top: .4rem; }
+  .arrive .ask textarea { min-height: 4rem; margin-top: .4rem; }
   .arrive .help { margin: .35rem 0 .5rem; line-height: 1.25; }
   .arrive .ask .btn { min-height: var(--touch); padding-block: .9rem 1rem; }
   .arrive .joints { margin-top: .5rem; }

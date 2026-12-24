@@ -33,6 +33,7 @@ export class Stage {
   #forward = null; // { like, sex } while some people stand in front of the others
   #room = null; // where they may stand on their canvas: { top, height, width } in pixels
   #shown = null; // { counted, partly }: how many show that they do it, and with more trouble. Null as long as nobody shows anything
+  #news = null; // stands for new words that nobody has seen yet, and is null as soon as they are on the screen
   /** Is called each time people may have got another place, because the words or the bar have changed. */
   onFit = () => {};
 
@@ -128,7 +129,7 @@ export class Stage {
    */
   show({ counted, partly = 0, sex = null }) {
     const last = this.#shown, room = this.#room, others = sex !== this.#cast;
-    this.fit();
+    this.#begin();
     const elsewhere = last !== null && Object.keys(room).some((side) => Math.abs(room[side] - this.#room[side]) >= 1);
     const change = (others || elsewhere) && !calm();
     if (change) this.#fade();
@@ -168,7 +169,14 @@ export class Stage {
     this.#element.hidden = !place;
     if (!place) return;
     this.#watch.observe(place);
+    this.#begin();
+  }
+
+  /** New words, or a new number: people are where these leave them room before anybody sees it, also if the page is still putting the words together. */
+  #begin() {
+    const news = this.#news = {};
     this.fit();
+    requestAnimationFrame(() => requestAnimationFrame(() => { if (this.#news === news) this.#news = null; }));
   }
 
   /** Whether the guide's bar stays in sight, wherever somebody scrolls. In a very low window it doesn't. */
@@ -194,6 +202,10 @@ export class Stage {
     return { from, to };
   }
 
+  /**
+   * People stand where there is room for them now. When it is only the room that has changed, because the
+   * bar has grown or the window has become lower, they glide there and go on with what they do.
+   */
   fit() {
     if (!this.#stand?.isConnected) return;
     const place = this.#stand.getBoundingClientRect(), { left, right, top, bottom: end } = place;
@@ -211,7 +223,7 @@ export class Stage {
     // higher. When a gap closes, people come from above, and the crowd itself sees to it that they are quick.
     const words = [this.#together ? 0 : this.#room.top, width - right - ELBOWS, left - ELBOWS].map((side) => `${Math.max(0, Math.round(side))}px`);
     this.#element.style.clipPath = `inset(${words[0]} ${words[1]} 0 ${words[2]})`;
-    this.crowd.area({ top: Math.round(this.#room.top), left: Math.round(left), right: Math.round(width - right), bottom: -Math.round(cut * (bottom - top)), ...this.#gap(place) }, { walk: this.#together });
+    this.crowd.area({ top: Math.round(this.#room.top), left: Math.round(left), right: Math.round(width - right), bottom: -Math.round(cut * (bottom - top)), ...this.#gap(place) }, { walk: this.#together, now: this.#news !== null });
     this.onFit();
   }
 }

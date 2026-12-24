@@ -122,6 +122,19 @@ export function movement(world) {
     }
   });
 
+  test("when an offer of the guide takes room from people who still kneel down, nobody gets up for it", async (t) => {
+    for (const [width, height] of [[1440, 900], [390, 844]]) {
+      const page = await openPage(t, world.sites, { ...EXAMPLE, kept: visitWith(["knee-kneel"], { taps: HER, told: [] }), width, height, still: false, before: watchPaints });
+      await answered(page);
+      await page.evaluate(() => { window.paints.length = 0; });
+      await offer(page).waitFor();
+      await untilStill(page);
+      const [{ from, to }, ...more] = await movements(page);
+      assert.ok(to - from <= 5000 && more.length === 0, `they moved for ${Math.round(to - from)} ms at ${width} by ${height}, and ${more.length} more times`);
+      await page.close();
+    }
+  });
+
   test("while people walk to a new place, the answers above it stay clear", async (t) => {
     const kept = visitWith(["hip-socks"]);
     kept.visit.taps = [];
@@ -151,10 +164,10 @@ export function movement(world) {
     await page.locator("#guide-box").fill(words);
     await page.keyboard.press("Enter");
     await page.locator("#guide .along").waitFor();
-    const running = () => page.locator("#guide").evaluate((bar) => bar.getAnimations({ subtree: true }).filter(({ playState }) => playState === "running").length);
-    assert.ok(await running() > 0);
-    await page.waitForTimeout(5000);
-    assert.equal(await running(), 0);
+    // It begins anew when the next one starts to work. So this judges how long one run is, and then waits for the last.
+    const runs = await page.locator("#guide").evaluate((bar) => bar.getAnimations({ subtree: true }).map(({ effect }) => effect.getComputedTiming().endTime));
+    assert.ok(runs.length > 0 && Math.max(...runs) <= 5000, `it runs for ${runs} ms`);
+    await page.waitForFunction(() => document.getElementById("guide").getAnimations({ subtree: true }).every(({ playState }) => playState !== "running"));
     letGo({ text: "" });
   });
 }
