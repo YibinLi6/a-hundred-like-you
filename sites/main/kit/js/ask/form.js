@@ -17,7 +17,7 @@ export class Form {
    */
   constructor(find, { count, desks, home, changed }) {
     this.#find = find; this.#questions = count.catalogue.questions; this.#home = home;
-    this.#desks = desks.toSorted((a, b) => nameOf(a).localeCompare(nameOf(b)));
+    this.#desks = [...desks].sort((a, b) => nameOf(a).localeCompare(nameOf(b)));
     find("whose").append(switchOf({
       label: "Whom to ask", options: [{ value: false, name: "One hospital" }, { value: true, name: "All of England" }], chosen: false,
       pick: (all) => {

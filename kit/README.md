@@ -38,11 +38,11 @@ host. Anyone can add the tables up, in a web page too, and anyone can check them
 
 NHS England does that, without names. A desk has three things that a public file can't have:
 
-- **It needs no blanks.** To protect people, NHS England blanks out their age and sex where five or
-  fewer people of a hospital share them. In its files for three years, that is 13 of 100 people, and
-  everybody at the 11 hospitals with fewer than 30. It is the right thing to do with a public file.
-  A hidden table can count every one of them. But the exact total is public, and next to a public file
-  about the same people it can undo the blanks.
+- **It needs no blanks, if the total is a little blurred.** To protect people, NHS England blanks out
+  their age and sex where five or fewer people of a hospital share them. In its files for three years,
+  that is 13 of 100 people, and everybody at the 11 hospitals with fewer than 30. It is the right thing
+  to do with a public file. A hidden table can count every one of them. But an exact total next to a
+  public file about the same people can undo the blanks.
 - **It is quicker.** The files about operations up to March 2025 came out in April 2026. A desk can
   publish next week.
 - **It knows more.** The files don't say, for example, whether a new knee was full or partial. The
@@ -401,9 +401,9 @@ pass. In our own regions none does, and we can live with that only because the r
 yours are not, plan with noise, or with one trait at most.
 
 **A group can be large enough and still give everybody in it away**: when all of them gave the same answer.
-In one of our regions, eight people had a disability, had very little trouble washing before their operation,
-and great difficulty afterwards. All eight had said that they felt anxious or low. Whoever knows one of them
-that well now knows this, too. `bundle` names the questions with such groups.
+Say a total shows eight people who were alike before and after their operation, and all eight had said that they
+felt anxious or low. Whoever knows one of them that well now knows this, too. Our own regions, made from public
+records, have such groups. `bundle` names the questions with them.
 
 **A desk is missing on the closing day.** Without its table the random numbers don't cancel. First ask that
 desk itself, by phone, whether it has run `publish` with this list. Don't leave that to the person who packs.

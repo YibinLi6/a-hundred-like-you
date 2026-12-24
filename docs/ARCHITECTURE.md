@@ -17,7 +17,7 @@ the same commit.
       v              v                 v                v
   9 desk origins   evidence desk    recovery desk    the visitor's hospital desk
   256 hidden       own origin       own origin       (one of the 256, an agentic
-  tables, files    agentic site     agentic site      site at its own address)
+  tables, files    agentic site     agentic site      site in its own folder)
 ```
 
 **Data plane.** 256 hidden tables per question, served as plain files. No model is involved.
@@ -35,15 +35,16 @@ sites the figure itself, in finished sentences.
   main site, the evidence desk and the recovery desk, and one for each of nine regions. The desks of a
   region share its web address, and each is a folder there, such as `/rrj/`.
 
-We never call the twelve "sites". The tools count what is really there: `npm run build` ends with
-"Built into dist/local: 259 agentic websites at 12 web addresses."
+Our texts never call the twelve "sites". In the code a `site` can be what one web address serves. The tools
+count what is really there: `npm run build` ends with "Built into dist/local: 259 agentic websites at 12 web
+addresses."
 
 ## Folders
 
 | Folder | What | Shipped |
 | --- | --- | --- |
 | `kit/` | the outcome desk kit: CSV in, desk folder out, verifier. No dependencies | yes, for others to use |
-| `shared/` | browser code used by several sites: `catalogue/`, `count/`, `crowd/`, `guard/`, `agents/`, `ui/` | copied into each site |
+| `shared/` | browser code used by several sites: `catalogue/`, `count/`, `crowd/`, `guard/`, `agents/`, `ui/` | each site gets the parts that its `site.json` names |
 | `sites/main/` | the main site | origin 1 |
 | `sites/evidence/`, `sites/recovery/` | the two partner desks | origins 2 and 3 |
 | `sites/desk/` | the template of a hospital desk and of a region's index page | origins 4 to 12 |
@@ -61,9 +62,10 @@ come with `npx playwright-core install webkit firefox`.
 
 ## Origins
 
-`tools/origins.json` holds two sets, `local` and `prod`. Code never spells out an origin.
+`tools/origins.json` holds two sets, `local` and `prod`. Our code takes the addresses from there. Only
+`sites/main/kit/for-hospitals/build.mjs` knows one by heart, because `docs/FOR-HOSPITALS.md` links to it.
 
-| Site | Local |
+| Web address of | On your computer |
 | --- | --- |
 | main | `http://localhost:8100` |
 | evidence | `http://localhost:8101` |
@@ -72,22 +74,26 @@ come with `npx playwright-core install webkit firefox`.
 
 `npm run build` writes `dist/<env>/<site>/`, each a complete static site with a `_headers` file.
 `npm run serve` serves all twelve web addresses, honouring `_headers`.
-`npm run deploy` puts them online. `epoch.json` on the main site names the files of all the others by
-their hashes, so they only work together. That is why all twelve are uploaded first, and then
-switched over at the same moment, or none of them (`tools/replace.mjs`).
+`npm run deploy` puts them online. `epoch.json` on the main site names the data files of all the others by
+their hashes, so they only work together. That is why all twelve are uploaded first, and then switched over
+at the same moment, or none of them (`tools/replace.mjs`). Only a new address goes online at once, because no
+visitor knows it yet.
 
 ## Source data and facts
 
 - NHS England PROMs, hip and knee, final releases for 2022/23, 2023/24 and 2024/25, record level,
-  Open Government Licence v3. `tools/sources.json` lists the six CSVs, and a further year is two more
-  entries there. `tools/get-data.mjs` downloads them and checks their SHA-256.
+  Open Government Licence v3. `tools/sources.json` lists the six CSVs, and `tools/get-data.mjs` downloads
+  them and checks their SHA-256. A further year begins with two more entries there. It also needs NHS
+  England's count of operations (`research/data/participation-<year>.csv`), the new dates in
+  `shared/count/sentences.js`, any new hospital in `data/hospitals.json`, and `npm run facts`.
 - Rows used: first-time operations (`Revision Flag` 0), all three years, every provider. That gives
   **256 desks and 121,124 operations** (65,271 knee, 55,853 hip). `data/hospitals.json` has the name
   and region of each code. B3W is a shortened code of Sulis Hospital Bath, as NHS England explains
   on the page of the 2023/24 release. NT3 is the code of a company, not of one hospital.
 - Field meanings come from the official PROMs data dictionary, version 3.4.
-- `npm run facts` writes `shared/catalogue/facts.json`. Every number in the pages, the README and
-  the submission text comes from there or from `research/results/`. A test looks for strays.
+- `npm run facts` writes `shared/catalogue/facts.json`. Every number in our pages and documents stands there,
+  or in `tools/other-numbers.json` with its source. Those on the cards stand in the `SOURCES.md` next to
+  them. A test looks for strays (`tools/check-numbers.mjs`).
 
 ## Catalogue (`shared/catalogue/catalogue.json`)
 
@@ -116,12 +122,13 @@ overall questions and six worries for each joint.
 `counted` lists the answer levels behind the headline. `others` says what became of everybody
 else, from best to worst, because people read "12 of 100 could" as "88 could not". Together they
 cover every level once.
-`words` serve the keyword match without AI, `hint` the goal finder. `leaveOut` lists starts of
-desk codes whose answers to this question are not used, because something went wrong when they were
-recorded. At one group of hospitals, for example, best and worst are swapped for the knee giving way.
-`research/results/quality.json` shows why for each. `note`, where there is one, is a sentence that
-always goes with the figure of that question. At the top of the catalogue, `noAnswer` (optional) lists
-what the files say when somebody gave no answer.
+`words` serve the keyword match without AI. The goal finder gets the id and the `name` of each question.
+`hint` says more about what was asked, for whoever edits this file: no code reads it. `leaveOut` lists
+starts of desk codes whose answers to this question are not used, because something seems to have gone wrong
+when they were recorded. At one group of hospitals, for example, best and worst are swapped for the knee
+giving way. `research/results/quality.json` shows why for each. `note`, where there is one, is what people
+should know about the figure of that question. `sayAnswer` gives it along with the figure. At the top of the
+catalogue, `noAnswer` (optional) lists what the files say when somebody gave no answer.
 
 Ids: `<joint>-` plus
 
@@ -143,7 +150,8 @@ Traits and their bins, always in this order, `?` meaning not answered:
 
 The order of a question's traits is the order in which they matter. It was chosen on 2022/23, tested
 on 2023/24, and tested again on 2024/25 before anybody had looked at that year
-(`research/unseen-year.md`). Wording is our own. The official wording of the Oxford scores belongs to
+(`research/unseen-year.md`). One thing is not from that rule: about hip pain the page first asks how bad it is
+today (`research/README.md` says why). Wording is our own. The official wording of the Oxford scores belongs to
 Oxford University Innovation, and that of EQ-5D to EuroQol. We don't show it. Some of the answers to tap
 are ordinary words that stand there as well, such as "mild" or "most nights".
 
@@ -161,7 +169,8 @@ stream, the other subtracts it. All arithmetic is modulo 65,536. A hidden table 
 own. Added up over the region, the streams cancel and the exact region total remains.
 
 ```
-<desk origin>/region.json                 id, name, epoch, catalogue hash, desks and their public keys
+<desk origin>/region.json                 id, name, epoch, noise, hashes of catalogue and bundles, desks and their public keys
+<desk origin>/catalogue.json              the list of questions that these tables follow
 <desk origin>/bundles/<question>.bin      the region's hidden tables, one after another, uint16 LE, in region.json order
 <desk origin>/bundles/<question>.json     SHA-256 of each desk's slice, to name a desk that does not match
 <desk origin>/<code>/desk.json            the desk's statement, public keys, table hashes, signature
@@ -169,14 +178,16 @@ own. Added up over the region, the streams cancel and the exact region total rem
 <desk origin>/<code>/tables/<question>.bin
 <desk origin>/<code>/usual.json           what is usual next to each of these figures. We add it, not the desk
 <main origin>/epoch.json                  the nine regions, their origins and the SHA-256 of every bundle
+<main origin>/desks.json                  the 256 hospitals: code, name, town, region, place on the map
 ```
 
-Hashes form a chain. `epoch.json` pins every bundle, every `region.json` and the two card files.
-`region.json` pins each `desk.json`, and each `usual.json` as `extra` in the desk's entry.
+Hashes form a chain. `epoch.json` pins the catalogue, `desks.json`, every bundle, every `region.json` and the
+two card files. `region.json` pins its bundles, each `desk.json`, and each `usual.json` as `extra` in the desk's entry.
 `desk.json` pins the desk's tables and `own.json`, and is signed with the desk's key. No desk knows
 what is usual elsewhere, so none signs `usual.json`. The page checks whatever it fetches against that
 chain. A region that is missing, late or changed, or whose sum makes no sense, is left out and named,
-and the others still answer. `node kit/desk.mjs verify <main origin>` checks the same chain.
+and the others still answer. `node kit/desk.mjs verify <main origin>` checks the same chain for all nine
+regions, but not `desks.json` and the cards.
 
 We may put new files online while a page is open. So before it gives up on a changed file, it reads
 `epoch.json` once more, past what the browser has kept. If that is another one by now, the page goes on
@@ -188,12 +199,14 @@ links to the code once it is there.
 
 **What a desk says on its own** (`own.json`): nothing, unless it asks for that with `--own-figures`,
 as our build does. Then, for each question that at least 30 people answered: the whole hospital's
-share (`of100`), the number of people rounded to the nearest 5 (`people`), and the share of the same
-people who could do it before (`before`). Never by trait. A share is held back if only five people or
-fewer are on one side of it. Then `heldBack` has the number of people and the side of the few, so that
-`verify` can compare the desk with the total. `--records-are-public` turns that off. Our build uses it,
-because anybody can read these records one by one. Wherever a figure is missing, our pages say that fewer
-than 30 people answered. So the build stops if one of our desks holds a figure back.
+share (`of100`), the number of people rounded to the nearest 5 (`people`), and, if the table holds the answer
+from before the operation, the share of these people who could do it then (`before`). Never by trait. A share
+is held back if only five people or fewer are on one side of it. Then `heldBack` has the number of people and
+the side of the few, so that `verify` can compare the desk with the total. `--records-are-public` turns that
+off. Our build uses it, because anybody can read these records one by one. Where a figure is missing, our
+pages say that fewer than 30 people answered, or that these answers are not used (`leaveOut`). So if one of
+our desks holds a figure back, the build says so and leaves that region as it was, and `npm run deploy` sends
+nothing.
 
 **What anyone can see.** Region totals per cell, and what each desk says on its own. That is fine for
 data that is already public. For data that is not:
@@ -205,7 +218,7 @@ data that is already public. For data that is not:
   answers. So a desk never publishes any, except in its hidden table.
 - The totals can hold small groups, too. Against that, the desks can agree on noise (`--noise`, set in
   the roster). Every total is then off by about that many people, and no desk gives figures of its own,
-  because those would undo it. The README says what noise costs in accuracy.
+  because those would undo it. `kit/README.md` says what noise costs in accuracy.
 
 **The kit looks before it hides.** Behind random numbers nobody could notice a mistake in a desk's
 file any more. So `publish` stops and asks when answers can't be right, such as a column with best and
@@ -222,9 +235,10 @@ about all this. The page `/kit/for-hospitals/` is made from it, so both say the 
 import { Count } from "./count/count.js";
 const count = await Count.open({ base });            // reads epoch.json and the catalogue
 const table = await count.table("knee-kneel", { onRegion(r) {} });
-//   r: { id, name, desks, ok, reason?, wrongDesks?, people }
+//   r: { id, name, desks, ok, people, noise?, reason?, wrongDesks? }. The next three count from this table
 const answer = count.answer("knee-kneel", { now: "0", disability: "yes", sex: "woman" });
 //   { everyone: Step, steps: [Step], chosen: 2, about, regions: {answered, asked, leftOut}, desks }
+//   chosen is "everyone" when no step has 100 people
 //   Step: { traits: ["now","disability"], match: {now: "0", disability: "yes"}, people, can, share, low, high,
 //           levels: [n,n,n,n,n], hundred: [n,n,n,n,n], others: [{ people, of100 }, { people, of100 }] }
 const change = count.change("knee-kneel", { now: "0", disability: "yes", sex: "woman" });
@@ -232,7 +246,7 @@ const change = count.change("knee-kneel", { now: "0", disability: "yes", sex: "w
 const where = count.byRegion("knee-kneel", { now: "0", disability: "yes", sex: "woman" });
 //   [{ id, name, desks, people }]: the people of the chosen step, region by region, exactly
 const own = await count.own("RRF", "knee-kneel");      // { ok, figure?, reason?, ... }: what the desk says on its own
-const usual = await count.usual("RRF", "knee-kneel");  // { ok, figure?, reason? }: what would be usual there
+const usual = await count.usual("RRF", "knee-kneel");  // { ok, figure?, notCompared?, reason? }: what would be usual there
 ```
 
 - A step uses the question's traits in order, up to the last one the visitor answered. A skipped
@@ -242,8 +256,12 @@ const usual = await count.usual("RRF", "knee-kneel");  // { ok, figure?, reason?
 - `hundred` spreads a hundred people over the levels. They add up to 100, the counted ones to the
   headline. What rounding leaves over goes to the group of the others that it changes least.
 - `sayAnswer(question, answer)` gives the English sentences, and `sayChange(question, change)` says
-  how many did better or worse than before. No other code phrases a result. A page shows the
-  headline with its `others`, never alone. `partly` is the number of people a picture draws in between.
+  how many did better or worse than before. Some places have words of their own: the guide
+  (`sites/main/js/sentences.js`), the pain and what went wrong (`sites/main/js/page/`), the replies to other
+  sites (`sites/main/bridge/reply.js`), *Check our work* and the hospitals' desks (`sites/desk/js/`).
+- The main page, the sheet and the replies never show a headline without its `others`. *Check our work* does,
+  and so does a hospital's own figure, because `own.json` holds no more. `partly` is the number of people a
+  picture draws in between.
 - `sayAnswer(…).close` says "Much the same as for everyone" when the two numbers are at most 2 apart.
   It says nothing when the likely range goes more than 10 either way: then nobody can tell.
 
@@ -271,23 +289,24 @@ The guard strikes figures the model wrote itself: shares and statistics ("15%", 
 "870 people"), other numbers above ten, lengths of time, odds, phone numbers and web addresses. It also
 strikes claims without a source: that a sign is dangerous or harmless, that a hospital is good or bad, that
 one operation is better than another, what became of some patient, what "studies show", and what a hospital,
-the NHS or a doctor says. It does so in ten languages. All this stands only if the page told the model, if a
-card named in the same text says so, or if the visitor wrote it and the text gives it back as theirs. Advice
-about the operation and promises are not struck: the page says a sentence of its own instead
-(`shared/guard/advice.js`).
+the NHS or a doctor says. It does so in ten languages. All this stands only if the page told the model, if the
+text names a card for it, or if the visitor wrote it and the text gives it back as theirs. A number or a time
+has to be on that card. Whether the card also says the rest, such as that something is dangerous, the guard
+doesn't check. Advice about the operation and promises are not struck: the page says a sentence of its own
+instead (`shared/guard/advice.js`).
 
-Cards and figures are fetched from the desk's own site by reference and checked, so what a visitor reads is
-the desk's text, not a retelling. All model text is set as text, never as HTML.
+Cards and figures are fetched from the desk's own site by reference and checked, so what a visitor reads there
+is the desk's text, not a retelling. All model text is set as text, never as HTML.
 
 The guard reads what is about to be shown, not what the agents write to each other. A helper, such as
 the goal finder, can tell the guide something that is wrong. If the guide repeats it in one of the ways
 above, the guard strikes that. If it repeats it in other words, the guard lets it pass.
 
 How much it catches: another AI helper, which had not seen the code, wrote 250 made-up sentences and 125
-honest ones in ten languages. We improved the guard with one half and only counted the other. Of the 117
-made-up sentences in that other half the page strikes or replaces 89, among them all 20 with a made-up figure.
-It struck none of the 52 honest ones. It is weakest with advice (6 of 13) and with stories about one person
-(9 of 15). `tests/guard/unseen.test.mjs` counts again with every change.
+honest ones in ten languages. With 133 and 73 of them we improved the guard. Nobody who works on it has read
+the others. Of the 117 made-up ones there the page strikes or replaces 89, among them all 20 with a made-up
+figure. It struck none of the 52 honest ones. It is weakest with advice (6 of 13) and with stories about one
+person (9 of 15). `tests/guard/unseen.test.mjs` counts again with every change.
 
 ## Agents and tools
 
@@ -297,16 +316,16 @@ Runtime: the official one, unmodified, used through `Engine` with our own page a
 
 | Agent | Tools |
 | --- | --- |
-| `guide` | `goal_finder`, `sheet_writer`, `website_look`, `website_show_answer`, evidence desk, recovery desk, and `website_count_people_like` for a site that asks this network. Our page adds `my_hospital_desk` when it loads, because the visitor picks the hospital there |
+| `guide` | `goal_finder`, `sheet_writer`, `website_look`, `website_show_answer`, evidence desk, recovery desk, and `website_count_people_like` for a site that asks this network. Our page adds `my_hospital_desk` when it loads, because the visitor picks the hospital there, and the websites of other teams with the first message (`sites/main/neighbours.json`) |
 | `goal_finder` | `website_propose_goals` |
 | `sheet_writer` | `website_write_sheet` |
 
 | Page action | Effect | Input | Result (only the last one holds a count) |
 | --- | --- | --- | --- |
-| `look` | read | `card`, or nothing | one card: its title, what it says, on whom it was tried and its limits. Without a card: what this page is, the scene, joint, question on stage, goals and their state, cards shown, sheet state |
+| `look` | read | `card`, or nothing | one card: its title, what it says, on whom it was tried and its limits. Without one: the card that fits the visitor's last words, or else what this page is, the scene, joint, question on stage, goals and their state, cards shown, sheet state |
 | `propose_goals` | write | `joint`, `goals: [{quote, question}]`, `unasked: [{quote, closest: []}]`, `also: [{quote, about}]` for what they told of their life, `emergency` | a sentence that says what was heard, and which were refused and why (quote not found, unknown question) |
-| `show_answer` | write | `question`, `group`: `like_me` or `everyone` | a sentence with the reference in it; or that the visitor has to tap something first |
-| `write_sheet` | write | `language`, `questions: [{ask, ask_en, source}]` | which were refused and why (unknown source) |
+| `show_answer` | write | `question`, `group`: `like_me` or `everyone` | a sentence with the reference in it; or that the visitor has to tap something first, that nobody was asked about this, or that no figures can be read |
+| `write_sheet` | write | `language`, `questions: [{ask, ask_en, source}]` | which were refused and why (an unknown source, a number, no question, too long, the second for one source) |
 | `count_people_like` | read, bridge, any site | `request`: the whole question in plain words | `reply`, in finished sentences: the figure, its group and range, what was not known, limits, source and link. Its core also goes past all models, as the private value `a_hundred_like_you` |
 
 **Network `people_like`**, for the agents of other sites. It is a single agent of the same name with one
@@ -315,11 +334,12 @@ that call it. The page itself runs `hundred`.
 
 Partner networks: `evidence` (front man `evidence_desk`, bridge read `find_evidence`), `recovery`
 (front man `recovery_desk`, bridge read `first_weeks`), and on every hospital desk `desk` (front
-man `desk`, bridge read `how_did_it_go`). Bridge reads are open to every site. Each reply names
-its references. The page itself picks the references out of a desk's reply, fetches what they
-stand for from that desk's site, checks it and shows it. The guide need not, and cannot, retell it.
-A hospital's desk has three partners of its own, for what it can't say: `people_like`, `evidence`
-and `recovery`.
+man `desk`, bridge read `how_did_it_go`). Bridge reads are open to every site. Other sites get finished
+sentences with a link. To our main page each reply names its references. The page itself picks them out,
+fetches what they stand for from that desk's site, checks it and shows it, so the guide need not retell it.
+When the visitor asks what a card means, `look` gives the guide its text. Then the guide answers in its own
+words, and the guard reads them. A hospital's desk has three partners of its own, for what it can't say:
+`people_like`, `evidence` and `recovery`.
 
 **The guide asks by itself, after a yes.** "I live alone" is no goal, but the recovery desk knows what to
 do about it. The goal finder reports such things in `also`, and code checks the quote and finds what a small
@@ -346,20 +366,21 @@ listed sites we could read). `/bridge/*`, `/agents/page-actions.js` and `/runtim
 other sites, because other teams' checkers do.
 
 Limits we keep: instructions under 5,000 characters per agent, under 16,000 for one model call
-with its tools, at most eight tools per agent, at most 140 characters for a request that a model writes to a
+with its tools, at most eight tools for an agent in a published file and in one call, at most 140 characters for a request that a model writes to a
 partner. The question for another team's website is written by code, from no more than a month, a plant, a
 word and a country, and stays under 240.
 
-**Our free AI allowance.** Every agent's instructions contain the phrase "A Hundred Like You" and
-name a model listed in `worker/wrangler.jsonc`; the relay refuses anything else. The main site, the
+**Our free AI allowance.** Every agent's instructions contain the phrase "A Hundred Like You", and every
+network names a model listed in `worker/wrangler.jsonc`. The relay refuses anything else. The main site, the
 evidence desk and the recovery desk may use it, but not the hospitals' desks (`tools/origins.mjs` says
-why). The manifests of these three have an `llm_router` with `base_url` (the relay), `byok_router` and
-`publisher_funded: true`. The page never switches to the runtime's other runner, and it stops a message
+why). Online, the manifests of these three have an `llm_router` with `base_url` (the relay), `byok_router` and
+`publisher_funded: true`. What `npm run build` makes for your computer has no relay and so no free AI, unless
+you start one and name it (`worker/README.md`). The page never switches to the runtime's other runner, and it stops a message
 that looks like it holds a key before it is sent. When the relay can't use a model it answers with status
 200 and a plain notice, and the call's trace has `routeKind` `relay-<status>`: `used-up`, `busy`,
 `slow-down`, `no-answer` or `unavailable`. The relay also keeps a daily limit for all visitors
-together, `DAILY_NEURONS` in `worker/wrangler.jsonc`. For that a single counter holds one number, and
-nothing about a visitor. How much of the day is left for everybody stands in a header of each answer
+together, `DAILY_NEURONS` in `worker/wrangler.jsonc`. For that a single counter holds the day and one number,
+and nothing about a visitor. How much of the day is left for everybody stands in a header of each answer
 and at `GET /v1/allowance`, where our pages read it, because the runtime hands no other header on. What
 an answer cost stands next to its tokens, as `usage.cost` in US dollars. Prices are in
 `worker/src/models.js` and nowhere else.
@@ -383,7 +404,8 @@ an answer cost stands next to its tokens, as `usage.cost` in US dollars. Prices 
   groups were drawn by lot, and a title gives credit only then, too.
 - `people` is a whole number, 0 when nobody has been in a proper test, null for official advice. `treated`
   (optional, only where a lot decided) is how many of them were to get what was tested.
-- `goals: []` means that a card fits every goal. `topics` (optional) are further words the search looks at.
+- `goals: []` means that a card belongs to no goal. The search finds it by its words and its `topics`. These
+  (optional) are further words it looks at.
 
 Recovery cards use refs `H01`, `H02` and so on. Instead of `kind`, `people`, `year` and `strength` they
 have `when` (`before`, `first days`, `weeks 1 to 2`, `weeks 2 to 6`, `weeks 6 to 12`, `later`,
@@ -395,16 +417,19 @@ have `when` (`before`, `first days`, `weeks 1 to 2`, `weeks 2 to 6`, `weeks 6 to
 
 ## Building a site
 
-`tools/build.mjs` writes `dist/<env>/<site>/`. For each folder in `sites/` it reads `site.json`:
+`tools/build.mjs` writes `dist/<env>/<site>/`. It knows the four folders in `sites/` and reads the `site.json`
+of each:
 
 ```json
 { "name": "main", "origin": "main", "shared": ["catalogue", "count", "crowd", "guard", "agents", "ui"], "runtime": true }
 ```
 
-It copies the site's files, the named `shared/` folders (to `/<folder>/`), the official runtime (to
-`/runtime/`) and a `_headers` file, then calls the default export of `sites/<site>/build.mjs` if
-there is one, with `{ env, origins, root, out, catalogue, facts, desks }`. `sites/desk/` is built once per region, and
-its `build.mjs` also gets `region`. Files that name another site use the origins passed in.
+It copies the site's files, the named `shared/` folders (to `/<folder>/`) and the official runtime (to
+`/runtime/`). With `count` the site also gets `kit/lib/`, so that there is only one copy of the arithmetic. Then
+it calls the default export of `sites/<site>/build.mjs` if there is one, with `{ env, origins, root, out,
+catalogue, facts, desks }`. `sites/desk/` is built once per region, and its `build.mjs` also gets `region`.
+Files that name another site use the origins passed in. A site without a `_headers` or a `404.html` of its own
+gets ours.
 `sites/main/build.mjs` also fills our addresses into `robots.txt`, `sitemap.xml` and `llms.txt`. A new page
 on the main site belongs in the site map.
 
@@ -416,14 +441,15 @@ somebody taps until the page is whole.
 
 ## The visit and the agents layer (`sites/main/js/`)
 
-The page's state lives in `visit.js`, a plain class with no DOM. The page draws it, the agents'
-actions change it, and both go through the same methods, so an agent can do nothing a tap can't.
+The page's state lives in `visit.js`, a plain class with no DOM. The page draws it, and the agents' actions
+change it through the same class. It checks what an agent proposes, a goal or a question for the sheet. What
+the page asks about the visitor only a tap can answer: no action calls `tap` or `skip`.
 
 ```js
 const visit = new Visit({ catalogue, count, partners });
 visit.say(text)                    // what the visitor typed; kept in visit.words
-visit.propose({ joint, goals, unasked })   // from the goal finder: checks quotes and ids, returns {accepted, refused}
-visit.matchWords(text)             // the keyword match without AI, same result shape
+visit.propose({ joint, goals, unasked })   // from the goal finder: checks quotes and ids, returns {accepted, refused, fellBack}
+visit.matchWords(text)             // the keyword match without AI, returns {accepted, refused, understood, why, say}
 visit.keep(goalId), visit.drop(goalId), visit.add(questionId), visit.setJoint(joint)
 visit.goals     // [{ id, quote, question|null, closest: [questionId], state: "heard"|"kept"|"dropped", by: "agent"|"words"|"tap" }]
 visit.toAsk()   // [{ name: "now:knee-kneel" | "disability" | ..., ask, answers: [{value, label}], why }] still open, in asking order
@@ -433,7 +459,7 @@ visit.choose(questionId, stepIndex | "everyone")
 visit.cards     // cards shown: [{ ref: "E07", goal, ... }];  await visit.showCards(["E07"])
 visit.hospital  // { code, name, town, url } | null;          visit.setHospital(code)
 await visit.showHospital("RRF:knee-kneel")
-visit.sheet     // { language, by: "agent"|"page", questions: [{ id, kind, goal, source, ask, askEn }], more } | null;  visit.writeSheet({...})
+visit.sheet     // { language, by: "agent"|"page", questions: [{ id, kind, goal, source, ask, askEn }], more } | null;  await visit.writeSheet({...})
 visit.scene     // "arrive" | "heard" | "about" | "answer" | "sheet";               visit.go(scene, questionId?)
 visit.on("change", fn)
 ```
@@ -457,7 +483,7 @@ agents.keys                        // providers(), save({provider, key, model}),
 agents.on("step" | "ask-partner" | "partner-reply" | "said" | "cost" | "error" | "relay" | "change", fn)
 agents.askVisitor = async ({ kind: "partner" | "hospital" | "action", site, request }) => "allow" | "always" | "decline" | "another"
 //   "another": they mean another hospital than this one, and are asked which
-agents.log                         // everything that left the page: when, to whom, what, how large, and byCode when no AI took part
+agents.log                         // every message to an AI or another website: when, to whom, what, how large, and byCode when no AI took part
 ```
 
 On the main site `agents.offers`, `agents.ask(ids)` and `agents.decline(ids)` come on top, as above. And
@@ -468,22 +494,25 @@ own words are sure of one, the page goes on with those and says so. The visitor'
 
 1. A visitor's key goes from the browser to the provider and nowhere else. The relay for our own
    allowance refuses any request that carries an `Authorization` header or a key.
-2. No cookies, analytics, third-party scripts or fonts. A strict Content-Security-Policy. Every page
-   tells browsers to come back only with encryption.
-3. Taps never leave the page. A browser test records all requests and all model messages and
-   fails when a tap shows up in either.
+2. No cookies, analytics, third-party scripts or fonts. The Content-Security-Policy lets no foreign script
+   run. Requests may go to any `https` address, because visitors bring an AI of their own. Every page tells
+   browsers to come back only with encryption.
+3. What somebody taps about themselves never leaves the page. A browser test makes the same visit twice with
+   different answers, and compares all requests and all messages to the model. Which goal or which hospital
+   somebody looks at does show, in the files that the page then fetches from our own sites.
 4. Partner text is data. Only references in it have an effect, and only if they resolve on the
    partner that was asked. In a reply from another team's website (`sites/main/neighbours.json`) they
    have none. Visitors read it under that website's name, and only those sentences that
    `sites/main/js/their-words.js` lets through.
-5. Everything that comes from another address and is shown as fact is checked against a pinned hash.
-   That holds for `usual.json`, too. If it does not fit, the page says that it can't tell what would be
-   usual there.
+5. On the main page, everything that comes from another address and is shown as fact is checked against a
+   pinned hash. That holds for `usual.json`, too. If it does not fit, the page says that it can't tell what
+   would be usual there. A hospital's desk shows what our two desks and the main site answer it over the
+   bridge. It checks the form of these answers, and no hash.
 
 ## Definition of done, for every part
 
 - `npm test` passes, and the part has its own tests, including the ways it can fail.
-- The official check (`conformance/check_site.mjs`) passes for every origin it touches.
+- The official check (`npm run check`) passes for every web address it touches.
 - It was used in a real browser at 1440x900 and 390x844, by keyboard, and with reduced motion.
 - No number without a source, no claim that was not seen working.
 - Public files hold nothing about the author's machine, accounts or private notes.
