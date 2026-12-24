@@ -26,7 +26,7 @@ Below that it answers what everybody asks next: **why 12 and not 30?** It counts
 No key needed.
 
 1. Open [the site](https://a-hundred.like-you.workers.dev) and tap the first example, "I live alone. I want to kneel in my garden again and sleep through the night." An agent finds the questions that people were really asked, and quotes the words it heard.
-2. Tap **Yes, go on** and answer four questions. A hundred people show how it went. Then ask the guide *Why is my number lower?*, and it counts again: for everyone, for women, for those who started where you do.
+2. Tap **Yes, go on** and answer four questions. A hundred people show how it went. Then ask the guide *Why is my number lower?*, and it counts again: for everyone, for those who started where you do, for women.
 3. After a moment the guide says that it has noticed *I live alone*, and offers to ask two more of our websites. Read the exact words, then press **Ask both**. One of them asks something back.
 4. Open **256 desks, 2 websites** at the top. It lists every website that was asked, every word that left the page, and what the AI read and wrote.
 5. On [Check our work](https://a-hundred.like-you.workers.dev/check/), add the desks of a region one by one until the noise is gone. Let a hospital lie, and see its region go out. Then play the AI and try to make it lie.

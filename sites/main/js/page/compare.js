@@ -8,12 +8,17 @@ import { calm, el, fill, onResize } from "../../ui/dom.js";
 import { t } from "../../ui/translate.js";
 import { forWhom, fromMe } from "./wording.js";
 
+/** Whether the figure of people like the visitor is another one than everyone's. If their range has everyone's in it, nobody can tell. */
+export function isAnother({ answer: { steps, everyone }, step }) {
+  const { share, low, high } = steps[step];
+  return Math.abs(ofHundred(share) - ofHundred(everyone.share)) > CLOSE && !(everyone.share >= low && everyone.share <= high);
+}
+
 /** What this part begins with: why, or how it was at each age for whoever has told us nothing about themselves. */
-export function firstTitle(page, { answer, step }) {
-  const mine = answer.steps[step], { everyone } = answer;
+export function firstTitle(page, shown) {
+  const { answer: { steps, everyone }, step } = shown, mine = steps[step];
   if (!mine) return fromMe(t`What was it at my age?`, page.whose);
-  const isClose = Math.abs(ofHundred(mine.share) - ofHundred(everyone.share)) <= CLOSE;
-  return isClose ? t`How was it for others?` : t`Why ${sayNumber(mine.share)} and not ${sayNumber(everyone.share)}?`;
+  return isAnother(shown) ? t`Why ${sayNumber(mine.share)} and not ${sayNumber(everyone.share)}?` : t`How was it for others?`;
 }
 
 /**

@@ -60,6 +60,7 @@ export function sentencesOn(question, code) {
         against: () => [of(first), atEveryone, own.butOf(who(second), ref(second))],
         mixed: () => [own.asEveryone, second ? own.butOfBoth(who(first), ref(first), who(second), ref(second)) : own.butOf(who(first), ref(first))],
         same: () => [own.asEveryone, own.littleDifference],
+        chance: () => [main.comparisonOf(question), own.chance],
         few: () => [main.tooFew, first && of(first)],
         untold: () => [own.untold],
       }[kind]();
@@ -71,28 +72,30 @@ export function sentencesOn(question, code) {
      *
      * :param ends: the one or two groups that are named, by their value: see Groups.ends
      * :param isNamed: whether the visitor named the first of them
-     * :param isHardly: whether the figure of that age is much the same as everyone's
+     * :param away: how far these figures lie apart: "hardly", "chance" or null, from apart() in groups.js. Then nobody asks
+     *   what caused that
      * :param hasAll: whether each age has a figure
      * :param ending, before: the last word and the first, by their names in languages/
-     * :param likeYou: for the page alone, { isHardly } when these groups have a figure among the people who are like the
-     *   visitor otherwise. Those come first then. isHardly is as above, but next to all people like them
+     * :param likeYou: for the page alone, { away } when these groups have a figure among the people who are like the visitor
+     *   otherwise. Those come first then. away is as above, for their figures
      */
-    by: (fact, { ends, isNamed = false, isHardly = false, hasAll = true, ending = null, before = null, likeYou = null }) => {
+    by: (fact, { ends, isNamed = false, away = null, hasAll = true, ending = null, before = null, likeYou = null }) => {
       const [one, other] = ends.map((value) => ({ fact, value }));
       const atAges = (kind) => Object.keys(GROUPS[AGE]).map((value) => ref({ fact, value }, kind));
       const told = () => {
-        if (fact === AGE && !isNamed && hasAll) return [own.ages(main.could(question), ...atAges())];
-        if (!other || (isNamed && (fact === AGE || fact === NOW))) return [of(one), own.everyone(all), isHardly && own.hardly];
-        if (fact === AGE || fact === NOW) return [of(one), own.was(who(other), ref(other))];
-        return [own.both(who(one), ref(one), could(one), who(other), ref(other))];
+        if (fact === AGE && !isNamed && hasAll) return [own.ages(main.could(question), ...atAges()), own[away]];
+        if (!other || (isNamed && (fact === AGE || fact === NOW))) return [of(one), own.everyone(all), own[away]];
+        if (fact === AGE || fact === NOW) return [of(one), own.was(who(other), ref(other)), own[away]];
+        return [own.both(who(one), ref(one), could(one), who(other), ref(other)), own[away]];
       };
       const toldAlike = () => {
-        if (fact === AGE && !isNamed) return [own.agesLikeYou(main.could(question), ...atAges("count"))];
-        if (fact === AGE) return [own.of(own.whoLikeYou(one.value), ref(one, "count"), could(one)), own.everyoneLikeYou(`[count:${id}]`), likeYou.isHardly && own.hardly];
+        if (fact === AGE && !isNamed) return [own.agesLikeYou(main.could(question), ...atAges("count")), own[likeYou.away]];
+        if (fact === AGE) return [own.of(own.whoLikeYou(one.value), ref(one, "count"), could(one)), own.everyoneLikeYou(`[count:${id}]`), own[likeYou.away]];
         const isAlone = before || ending; // that is enough to read at once
-        return [own.bothLikeYou(who(one), ref(one, "count"), could(one), who(other), ref(other, "count")), !isAlone && own.ofEveryone(who(one), ref(one), who(other), ref(other))];
+        return [own.bothLikeYou(who(one), ref(one, "count"), could(one), who(other), ref(other, "count")), own[likeYou.away], !isAlone && own.ofEveryone(ref(one), ref(other))];
       };
-      return joined([own[before] ?? main[before], ...(likeYou ? toldAlike() : told()), own[ending]].filter(Boolean));
+      const hasCause = !(likeYou ?? { away }).away; // nobody asks what caused a difference that is none
+      return joined([own[before] ?? main[before], ...(likeYou ? toldAlike() : told()), (hasCause || ending !== "noCause") && own[ending]].filter(Boolean));
     },
 
     /** Whether the people like the visitor can come first in this language. */

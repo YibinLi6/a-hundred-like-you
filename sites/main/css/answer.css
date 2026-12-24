@@ -120,6 +120,7 @@
 @media (max-width: 48rem) {
   .compared:empty { min-height: calc(var(--rows, 0) * (5.9rem + 7.3vw) + 22.5rem - 26vw); }
   .compared:empty:lang(es) { min-height: calc(var(--rows, 0) * (5.9rem + 7.3vw) + 25.5rem - 26vw); } /* its names are longer */
+  .compared:empty:lang(zh) { min-height: calc(var(--rows, 0) * (5.9rem + 7.3vw) + 19rem - 26vw); }
 }
 .part .t-lead { max-width: 34em; margin-top: 1rem; }
 .part h2 + .t-label { max-width: 34em; margin-top: 1rem; line-height: 1.25; }

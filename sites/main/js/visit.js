@@ -460,7 +460,7 @@ export class Visit extends Emitter {
     await this.count.table(questionId, { onRegion, again });
     const answer = this.count.answer(questionId, this.#aboutMe(question));
     const choice = this.#choices.get(questionId);
-    const step = answer.steps[choice?.step] ? choice.step : answer.chosen;
+    const step = choice?.step <= answer.chosen ? choice.step : answer.chosen; // a narrower one has too few people, now that a region is missing
     const asked = group || choice?.group || "like_me";
     this.#answers.set(questionId, { answer, step, asked, group: step === "everyone" ? "everyone" : asked });
     this.#changed("answer");
