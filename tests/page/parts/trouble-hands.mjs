@@ -190,6 +190,20 @@ export function troubleHands(world) {
     assert.match(await textOf(page, "#ask"), /too long .* is missing/);
   });
 
+  // On a small phone that line comes up below the edge of the window, and nobody sees it there.
+  test("on a small phone the line about a text that is too long is in sight, and so is the button", async (t) => {
+    const page = await openPage(t, world.sites, { width: 360, height: 640, permissions: ["clipboard-read", "clipboard-write"] });
+    await page.evaluate((words) => navigator.clipboard.writeText(words), "My knee has hurt since the summer. ".repeat(60));
+    await page.locator("#say").focus();
+    await page.keyboard.press("Control+V");
+    await page.locator("#say-long").waitFor();
+    await page.waitForTimeout(300); // the page makes room for the box a moment later
+    for (const one of ["#say-long", "#ask [type=submit]"]) {
+      const { y, height } = await page.locator(one).boundingBox();
+      assert.ok(y >= 0 && y + height <= 640, `${one} stands from ${y} to ${y + height}`);
+    }
+  });
+
   test("a picture that only one joint has leaves no empty line when it is the other joint", async (t) => {
     const page = await openPage(t, world.sites);
     await page.getByRole("button", { name: "My knee" }).click();
