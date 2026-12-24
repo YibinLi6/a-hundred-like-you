@@ -6,7 +6,10 @@
 //
 //   worked        a job that is over: then `works` doesn't count
 //   quiet         what only sounds like one of them
-//   who, month    parts of the others
+//   who, month    parts of the others. month is a list from January on
+//   now, nextMonth, notMonth, operation, joint
+//                 for months.js: words for the month it is, and for the next one, what only sounds like
+//                 a month, the operation, and what else is about it, such as kneeling again
 //
 // ../agents/phrases.js explains how the phrases are written.
 
@@ -45,7 +48,11 @@ function quoteFrom(sentence, kind, codes) {
   return text.length <= LONGEST ? text : `${text.slice(0, text.lastIndexOf(" ", LONGEST) + 1 || LONGEST).trim()}…`;
 }
 
-const wordsHere = ({ language }) => PHRASES.among(language === null ? PHRASES.codes : [language]); // all of them, while it is not clear
+/** The languages whose phrases count for what somebody wrote. While theirs is not clear, all that are here do. */
+export const wordsHere = ({ language }) => PHRASES.among(language === null ? PHRASES.codes : [language]);
+
+/** The phrases of a language, by the names of their lines. */
+export const lifeLines = (code) => PHRASES.get(code);
 
 const namesAGoal = (words, quote) => ["knee", "hip"].some((joint) => {
   const { goals, unasked } = words.match(quote, joint);

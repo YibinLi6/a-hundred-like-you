@@ -2,7 +2,12 @@
 export default {
   quiet: "bahçe*/ev*/köpe*/kedi*/çiçek*/torun* … bak* | işimi gör* | işime yara* | tek başıma yürü* | yalnız yürü*",
   who: "kızım/kızlarım/oğlum/oğullarım/eşim/karım/kocam/kardeşim/ablam/abim/annem/gelinim/damadım/torunum/komşum/arkadaşım/ailem/çocuklarım/birisi",
-  month: "ocak*/şubat*/mart*/nisan*/mayıs*/haziran*/temmuz*/ağustos*/eylül*/ekim*/kasım*/aralık*",
+  month: ["ocak*", "şubat*", "mart*", "nisan*", "mayıs*", "haziran*", "temmuz*", "ağustos*", "eylül*", "ekim*", "kasım*", "aralık*"],
+  notMonth: "ekim yap*/zaman*/iş*/alan*/dikim | ocak başı*",
+  now: "şimdi*/bugün*/bugünlerde | şu an/anda/sıralar/aralar | bu/gelecek/önümüzdeki hafta* | bu ay/ayda | ameliyat* önce",
+  nextMonth: "gelecek/önümüzdeki ay/ayda",
+  operation: "ameliyat*/operasyon*/protez*",
+  joint: "diz/dizi*/dizler*/kalça*/iyileş* | diz çök*",
 
   alone: "yalnız/başıma/başına yaşı*/yaşa*/oturuyor*/kalıyor*/kaldım | yalnızım/dulum/dul | evde yalnız*/kimse/kimsem | evde … yalnızım/kimse yok | kimsem yok | yardım edecek kimse*/kim*/biri yok | yardım edecek kimse*",
   caring: "eşime/karıma/kocama/anneme/babama/ona/onlara/kardeşime/ablama/oğluma/kızıma/kayınvalideme/hastaya … bak*/ilgilen* | eşimin/annemin/babamın/kocamın/karımın … bakımı*/bakıcı* | bakıcısıyım | bana muhtaç/bağlı/bağımlı",
@@ -13,6 +18,6 @@ export default {
     raporluyum | dükkânım/dükkanım | hemşireyim/öğretmenim/garsonum/aşçıyım/şoförüm/kuaförüm/çiftçiyim/ustayım/temizlikçiyim/postacıyım/kasiyerim/satıcıyım/terziyim/marangozum`,
   worked: "emekli*/eskiden/çalışıyordum/idim",
   waits: "bekleme liste*/sıra* | aylardır/yıllardır/haftalardır … bekl* | aydır/yıldır/haftadır … bekl* | sıra bekl* | bekliyorum … aydır/yıldır/aylardır/yıllardır | hâlâ/hala bekliyor* | erteliyor*/ertelendi/erteleniyor*/ertelediler/iptal",
-  planned: "ameliyat* … @month/planlandı/gelecek/haftaya/önümüzdeki | @month … ameliyat* | ameliyat … tarih*/gün* | haftaya/önümüzdeki/gelecek … ameliyat*",
+  planned: "ameliyat* … @month/planlandı/gelecek/haftaya/önümüzdeki | @month … ameliyat* | ameliyat … tarih*/gün* | haftaya/önümüzdeki/gelecek … ameliyat* | protez* … planlandı | yeni diz*/kalça* … planlandı/planlanıyor",
   tablets: "alerjim/alerjisi/alerjik/alerji | kullanamıyorum/içemiyorum … ilaç*/morfin*/ağrı | morfin*/kodein*/narkoz*/anestezi*/anestetik*/ilaç*/ağrı kesici* … kötü/kustur*/kustu*/dokun*/kullanam*/içem* | morfin*/kodein*/narkoz*/anestezi*/anestetik* … kötü/kustur*/kustu*/dokun*",
 };

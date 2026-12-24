@@ -8,10 +8,11 @@ import { referencesIn } from "../guard/references.js";
 import { visitActions } from "./actions.js";
 import { hospitalHint, hospitalMeant, requestForHospital } from "./hospital-desk.js";
 import { learnLife } from "./life.js";
+import { Neighbours } from "./neighbours.js";
 import { Offers } from "./offers.js";
 import { showReply } from "./replies.js";
 import { requestForDesk } from "./requests.js";
-import { findsGoals, knownAnswer, latestWords, toolNeeded, toolsFor } from "./route.js";
+import { deskAskedFor, findsGoals, knownAnswer, latestWords, toolNeeded, toolsFor } from "./route.js";
 import { learn, named, sentencesIn, withTheTaps, worriesOf } from "./sentences.js";
 
 // Without an example to copy: a small model sends the example.
@@ -32,6 +33,7 @@ const NOTHING_NEW = { emergency: "no", joint: "not said", goals: [], unasked: []
 /** It has one more event than the others: "offers", when the guide offers to ask something else. */
 export class VisitAgents extends Agents {
   #visit;
+  #neighbours;
   #offers;
   #offered = "[]"; // the offers, as the page last heard of them
   #named = []; // the references in the guide's last answer, until the visitor goes on
@@ -40,8 +42,25 @@ export class VisitAgents extends Agents {
   #guessed = null; // the code of the hospital that only their words named so far
   #notMeant = new Set(); // hospitals they said they did not mean
 
-  /** base is the address of the page's folder, partners an open Partners. */
-  constructor({ visit, base = new URL("./", document.baseURI).href, partners = visit.partners }) {
+  /** base is the address of the page's folder, partners an open Partners. neighbours are the other teams' websites. */
+  constructor({ visit, base = new URL("./", document.baseURI).href, partners = visit.partners, neighbours = new Neighbours(visit, { base }) }) {
+    const toolNotes = { ...TOOL_NOTES }, slots = { guide: ["my_hospital_desk"] };
+    const requests = {
+      my_hospital_desk: (request) => requestForHospital(visit, request),
+      evidence: (request) => requestForDesk(visit, "evidence", request, neighbours.rest || undefined),
+      recovery: (request) => neighbours.requestTo("recovery") ?? requestForDesk(visit, "recovery", request, neighbours.rest || undefined),
+    };
+    // An errand to a neighbour goes first, and then to one of our desks, if the rest of the message asks for it.
+    const errandStep = (used) => neighbours.next(used) ?? deskAskedFor(visit, neighbours.rest, used);
+    // Their list comes with the first message, so only then the guide gets to know them.
+    const introduce = () => {
+      for (const [tool, note] of Object.entries(neighbours.tools).filter(([tool]) => !(tool in toolNotes))) {
+        toolNotes[tool] = note;
+        slots.guide.push(tool);
+        requests[tool] = (request) => neighbours.requestTo(tool) ?? request;
+      }
+    };
+    const ours = (tools) => tools.filter((tool) => !(tool in neighbours.tools));
     super({
       base,
       actions: visitActions(visit, { isCalm: () => this.#isCalm, notice: (also) => this.#offers.notice(latestWords(visit), also) }),
@@ -57,10 +76,10 @@ export class VisitAgents extends Agents {
         goal_finder: () => `${visit.joint ? `It is about the ${visit.joint}.\n` : ""}The visitor wrote:\n"""\n${latestWords(visit)}\n"""`,
         sheet_writer: () => `${forTheSheet(visit)}\nWrite the questions in ${this.language ? `${this.language.name} (${this.language.code})` : "the visitor's language"}.`,
       },
-      toolNotes: TOOL_NOTES,
-      offer: { guide: (tools, used) => toolsFor(visit, tools, { used, named: this.#named }) },
-      insist: { guide: (used, said) => toolNeeded(visit, { used, said, named: this.#named }) },
-      known: { guide: () => knownAnswer(visit, { named: this.#named, askedAt: this.#askedAt }) },
+      toolNotes,
+      offer: { guide: (tools, used) => (neighbours.isOn ? [errandStep(used)?.tool].filter(Boolean) : toolsFor(visit, ours(tools), { used, named: this.#named })) },
+      insist: { guide: (used, said) => (neighbours.isOn ? errandStep(used) : toolNeeded(visit, { used, said, named: this.#named })) },
+      known: { guide: () => (neighbours.isOn ? neighbours.says : knownAnswer(visit, { named: this.#named, askedAt: this.#askedAt })) },
       instead: {
         guide: (said, { isStruck }) => {
           const { finder, text: visitorText } = visit;
@@ -71,33 +90,32 @@ export class VisitAgents extends Agents {
           return isAdvice(said, { asked: finder.isAboutTheChoice(latestWords(visit)), language: finder.language, visitorText }) ? notOurs : null;
         },
       },
-      requests: {
-        my_hospital_desk: (request) => requestForHospital(visit, request),
-        evidence: (request) => requestForDesk(visit, "evidence", request),
-        recovery: (request) => requestForDesk(visit, "recovery", request),
-      },
+      requests,
       whenSlow: {
         goal_finder: () => (findsGoals(visit, { onlyStrong: true })
           ? { after: PATIENCE[this.mode], tool: "website_propose_goals", input: NOTHING_NEW, say: sentencesIn(visit.finder.language).slow } : null),
       },
       prepare: async (words) => {
         await Promise.all([prepare(visit, words), learnLife(visit.finder, words)]);
+        await neighbours.read(words);
+        introduce();
         this.#offers.notice(words);
       },
-      slots: { guide: ["my_hospital_desk"] },
-      linkFor: async (slot, { asked }) => this.#hospitalFor({ asked }),
+      slots,
+      linkFor: async (slot, { asked }) => neighbours.networkOf(slot) ?? this.#hospitalFor({ asked }),
       linkHint: () => hospitalHint(visit, { notMeant: this.#notMeant }),
-      siteOf: (host) => {
-        const site = named(partners?.siteOf(host, visit.hospital) ?? { kind: "partner", name: host }, visit.finder.language);
+      siteOf: (host, hint) => {
+        const site = neighbours.siteOf(host, hint) ?? named(partners?.siteOf(host, visit.hospital) ?? { kind: "partner", name: host }, visit.finder.language);
         return site.kind === "hospital" && site.code === this.#guessed ? { ...site, guessed: true } : site;
       },
-      onPartnerReply: (reply) => {
+      onPartnerReply: async (reply) => {
         if (reply.site?.kind === "hospital") this.#settleHospital(reply);
         else if (reply.site && !reply.failed) this.#offers.settle(reply.site.kind, reply.request);
-        return showReply(visit, reply);
+        return neighbours.tell(reply, await showReply(visit, reply));
       },
     });
     this.#visit = visit;
+    this.#neighbours = neighbours;
     this.#offers = new Offers(visit);
     this.on("said", ({ who, parts }) => { if (who === "guide") this.#named = parts.flatMap(({ ref }) => ref ?? []); });
     this.on("change", () => this.#tellOffers());
@@ -123,10 +141,16 @@ export class VisitAgents extends Agents {
     });
   }
 
-  /** Asks what the visitor said yes to: offers, by their ids. Returns what send() returns. */
+  /**
+   * Asks what the visitor said yes to: offers, or questions for other teams' websites (Partners.neighbours), by
+   * their ids. Returns what send() returns.
+   */
   async ask(ids, options = {}) {
+    const isOffer = (id) => this.#offers.open.some((offer) => offer.id === id);
+    const theirs = ids.every(isOffer) ? [] : await this.#neighbours.agreed(ids);
     const taken = this.busy ? [] : this.#offers.take(ids);
-    const { unanswered, ...turn } = await this.askSites(taken.map(({ desk, request }) => ({ tool: desk, host: this.#visit.partners.desk(desk).host, request })), options);
+    const ours = taken.map(({ desk, request }) => ({ tool: desk, host: this.#visit.partners.desk(desk).host, request }));
+    const { unanswered, ...turn } = await this.askSites([...ours, ...theirs], options);
     this.#offers.putBack(taken.filter(({ request }) => unanswered.some((one) => one.request === request)));
     this.#tellOffers();
     return turn;
@@ -194,6 +218,11 @@ export class VisitAgents extends Agents {
     this.#isCalm = options.goOn === true;
     const turn = await super.send(text, options);
     if (turn.urgent) visit.reword(turn.urgent.rest);
+    if (this.#neighbours.finish()) {
+      // The goals came on stage just now, after the answer. It has to stay in sight there.
+      if (turn.ok) options.onCaption?.(turn.parts, { final: true });
+      return turn;
+    }
     if (visit.goals.length || things() > before || !turn.ok || turn.urgent || turn.byWords || turn.asked || callsForHelp(turn.text)) return turn;
     // The AI answered and put nothing on the page. If the words leave no doubt, the page does.
     if (!visit.matchWords().understood) return turn;

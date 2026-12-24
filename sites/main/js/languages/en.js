@@ -70,7 +70,7 @@ export default {
   // What to sow depends on the month, and the month on when somebody may kneel or work in the garden again.
   whenIsIt: "In which month is the operation?",
   whichMonth: "Which month do you mean?",
-  byThen: (planned, then) => `After an operation in ${planned}, that is ${then}.`,
+  byThen: (planned, then) => `After an operation in ${planned}, people can try kneeling in ${then} at the earliest.`,
   askAgain: { knee: "When can people try kneeling on a new knee?", hip: "When can people do gardening again with a new hip?" },
 
   helpNow: "If anyone is in danger right now, call 999 (outside the UK, your own emergency number), or 111 if you are not sure. If you need someone to talk to, call Samaritans on 116 123, free, day and night.",
