@@ -2,7 +2,7 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
-import { askHere } from "../helpers/offers.mjs";
+import { answerRequest, askHere } from "../helpers/offers.mjs";
 import { questions, visitWith } from "../helpers/visits.mjs";
 import { answerWith, caption, openPage, ready, scene, textOf, titleOf, wayOn } from "../helpers/window.mjs";
 import { answered } from "./walk.mjs";
@@ -129,7 +129,7 @@ export function whosePart(world) {
   });
 
   test("the AI reads that it is about mum in what the visitor typed, and nowhere else", async (t) => {
-    const first = "Mum can't get her socks on because of her hip", then = "Is there anything else about socks that we should ask about?", { model } = world.sites;
+    const first = "Mum can't get her socks on because of her hip", again = "Could you say that again for us?", then = "Is there anything else about socks that we should ask about?", { model } = world.sites;
     const requests = [];
     const page = await openPage(t, world.sites, { before: (page) => page.context().on("request", (request) => requests.push(`${request.url()} ${request.postData() ?? ""}`)) });
     await page.locator("#say").fill(first);
@@ -138,12 +138,18 @@ export function whosePart(world) {
     await wayOn(page).click();
     assert.equal(await textOf(page, "#about .theirs"), "Answer for your mum. It's for me");
     await tapThrough(page);
-    await page.locator("#guide textarea").fill(then);
-    await page.keyboard.press("Enter");
-    await page.locator("dialog.request").getByRole("button", { name: "Send it" }).click(); // that is for our recovery desk
-    await caption(page);
-    const read = [first, then].flatMap((words) => model.askedAbout(words)).map(({ messages }) => JSON.stringify(messages));
-    assert.ok(read.length >= 2);
+    // The guide's AI reads the whole talk for the one, and the AI of our recovery desk only the other one, after a yes.
+    for (const words of [again, then]) {
+      await page.locator("#guide textarea").fill(words);
+      await page.keyboard.press("Enter");
+      if (words === then) await answerRequest(page);
+      await caption(page);
+    }
+    const read = [first, again, then].flatMap((words) => {
+      const calls = model.askedAbout(words).map(({ messages }) => JSON.stringify(messages));
+      assert.ok(calls.length > 0, words);
+      return calls;
+    });
     for (const text of [...read, ...requests]) assert.doesNotMatch(text.replaceAll(first, ""), /\b(?:your|my) mum\b|forMe/i);
   });
 }
