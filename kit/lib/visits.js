@@ -114,12 +114,12 @@ function daysIn(text) {
  *   which time it was, and the two texts in it that are meant. Rows from other times are not read
  * :return: the sheet with one row for each patient. A column "Stairs" is there three times: as "Stairs, before"
  *   and "Stairs, after", and as "Stairs" with the first of the two that is not empty. That is for what stays
- *   the same, such as a date of birth, and may stand in one of the rows only. `together` says what became of
- *   the rows: { patients, both, other, twice, nobody, same }. `same` is a set of the columns in which hardly
- *   any patient has two different values
+ *   the same, such as a date of birth, and may stand in one of the rows only. `headings` lists what is worth
+ *   choosing: "Stairs" itself is in it only if hardly any patient has two different values there. `together`
+ *   says what became of the rows: { patients, both, other, twice, nobody }
  */
 export function onePerPatient(sheet, { patient, column, before, after }) {
-  const who = positionOf(sheet, patient), when = positionOf(sheet, column);
+  const who = positionOf(sheet, patient, true), when = positionOf(sheet, column, true);
   const found = new Map(), twice = new Set(), headings = [...sheet.columns.keys()];
   let other = 0, nobody = 0;
   for (const row of sheet.rows) {
@@ -150,7 +150,8 @@ export function onePerPatient(sheet, { patient, column, before, after }) {
   }));
   const pairs = people.filter((both) => both.before && both.after);
   const isSame = (at) => pairs.filter((both) => !isBlank(both.before[at]) && !isBlank(both.after[at]) && both.before[at] !== both.after[at]).length * 100 <= pairs.length * (100 - NEARLY_ALL);
-  return { ...sheet, columns, rows, together: { patients: people.length, both: pairs.length, other, twice: twice.size, nobody, same: new Set(headings.filter((_, at) => isSame(at))) } };
+  const worth = headings.flatMap((heading, at) => (at === when ? [] : isSame(at) ? [heading] : [`${heading}, before`, `${heading}, after`]));
+  return { ...sheet, columns, rows, headings: worth, together: { patients: people.length, both: pairs.length, other, twice: twice.size, nobody } };
 }
 
 /** What became of the rows, in sentences for a person. `together` is what onePerPatient says about them. */

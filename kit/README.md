@@ -80,14 +80,14 @@ them were not held back any more after the operation.
 You may have the answers already. Since 1 July 2024, hospitals in Medicare's Inpatient Quality Reporting
 program have to ask patients before and after a planned first hip or knee replacement with a hospital stay:
 in the 90 days before surgery, and again 300 to 425 days after it. That goes for patients of 65 or over in
-fee-for-service Medicare, and at least half of their answers have to be complete. More about it is on
+fee-for-service Medicare, and for at least half of them the answers have to be complete. More about it is on
 [this page](https://www.aaos.org/registries/quality-collaborations/iqr-resources) of the American Academy of
 Orthopaedic Surgeons and in [these
 slides](https://www.aahks.org/wp-content/uploads/2024/11/Health-Policy-Fellow-Update-PRO-PM-AAHKS-Plate-10-29-24.pdf)
 of the American Association of Hip and Knee Surgeons. With this kit, hospitals can count such answers together,
 and tell the next patient how it went for people like them.
 
-Here are three made-up US hospitals with new knees, a year after surgery:
+Here are three made-up US hospitals, and how their patients were about a year after they got a new knee:
 
 ```console
 $ node examples/knees-us/run.mjs
@@ -105,8 +105,8 @@ row for each survey and a date of birth instead of an age, and one of them write
 - **The questions are not in it.** The three topics also come up in the questionnaire
   [KOOS, JR.](https://www.hss.edu/files/hss-koos-jr.pdf), which nobody may change. Ask your patients with the
   original.
-- **Real answers of this kind are not public.** For those we suggest at least ten hospitals and
-  [noise](#noise-for-data-that-is-not-public). The example has neither, to keep it short.
+- **Real answers of this kind are not public.** For those we suggest at least ten hospitals, and
+  [noise](#noise-for-data-that-is-not-public) protects people as well. The example has neither, to keep it short.
 
 ## From a CSV to a published region
 
@@ -223,10 +223,11 @@ from a folder or from its web address. Making the list and packing the region, s
 `desk.mjs`. The files are the same, so one region can have desks of both kinds. But stay with one of the two for
 a whole edition, because each keeps its own note of what it published.
 
-It does less than `desk.mjs`. Your file has to be in UTF-8, use the words of the catalogue, and have no line with
-sums. If yours is different, open it on our [kit page](https://a-hundred.like-you.workers.dev/kit/#your-file) together
-with your group's catalogue. The page writes a small `answers.csv` that this desk can read. The desk in Python doesn't
-notice when best and worst are swapped in a column, and it gives no figures of a desk's own.
+It does less than `desk.mjs`. Your file has to be in UTF-8, use the words of the catalogue, and have one row for
+each patient and no line with sums. If yours is different, open it on our [kit
+page](https://a-hundred.like-you.workers.dev/kit/#your-file) together with your group's catalogue. The page writes a
+small `answers.csv` that this desk can read. The desk in Python doesn't notice when best and worst are swapped in a
+column, and it gives no figures of a desk's own.
 
 Its first version was written from our documents alone, without a look at our code. What the documents lacked
 then is in [PROTOCOL.md](PROTOCOL.md) now, for all who want to write a program of their own.
@@ -324,7 +325,8 @@ on the day of surgery. The kit reads dates such as 2024-07-31, 7/31/2024, 31/7/2
 31-JUL-2024. The kit page finds all of this by itself and writes it into `words.json` for you.
 
 Are before and after in two files? Copy one below the other in Excel first, and add a column that says which
-is which.
+is which. Such a column also helps if your file only has the date of each survey. If that date is in `G2` and
+the day of surgery in `E2`, this makes it: `=IF(G2<=E2,"before",IF(G2-E2<300,"too early","after"))`.
 
 ### After a change
 
@@ -693,7 +695,8 @@ only to try things out. Whoever runs the page could keep a copy of the keys.
 
 ## Licence
 
-Apache License 2.0, see [LICENSE](LICENSE). The answers of the eye clinics are made up and free to use.
+Apache License 2.0, see [LICENSE](LICENSE). The answers of the eye clinics and of the three US hospitals are
+made up and free to use.
 
 `examples/veins` contains information from NHS Digital, now part of NHS England, licensed under the
 current version of the [Open Government
