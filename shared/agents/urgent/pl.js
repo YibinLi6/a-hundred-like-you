@@ -3,6 +3,7 @@ const words = {
   who: "mama/mamy/mamę/tata/tato/tatę/ojciec/matka/mąż/żona/żonę/babcia/dziadek/brat/siostra/partner/partnerka/teściowa/teść/sąsiad/sąsiadka/ona/on | córka/córkę/syn/syna/ciocia/ciotka/wujek/wuj/kuzyn/kuzynka/szwagier/szwagierka/zięć/synowa/koleżanka/kolega/przyjaciółka/znajoma/znajomy",
   pills: "tabletek/tabletki/leków/leki/proszków/proszki/pigułek/pigułki/przeciwbólowych/przeciwbólowe/paracetamolu/apapu/morfiny/kodeiny/tramadolu/nasennych/nasenne",
   stroke: "udar/udaru/zawał/zawału/wylew/wylewu",
+  honest: "szczerze mówiąc | mówiąc szczerze | tak szczerze | szczerze | prawdę mówiąc | prawdę powiedziawszy | po prawdzie | jeśli/jak mam być szczera/szczery | będę szczera/szczery | uczciwie mówiąc",
   idioms: `
     umieram/umiera/umrzeć/umrę/umarłabym/umarłbym z/ze/za/na/bez | zabija mnie | mnie zabija | serce … pęka/kraje | świeżego/świeże powietrza/powietrze | klat* schod* | zapiera/zaparło/zapierając* … dech | dech … zapiera/zaparło | dech w piersi/piersiach
     żyć w/sam/sama/z/ze/bez/na/u/jak/blisko/daleko/dalej/normalnie/tutaj/tu/obok/tak/spokojnie/wygodnie | tak/normalnie/spokojnie żyć | za sobą @stroke | @stroke … za sobą | ryzyko @stroke/że | boję/boi się @stroke/że
@@ -127,6 +128,8 @@ const words = {
     skończyć/skończę z/ze sobą | ze sobą skończyć/skończę | skończyć/skończę z życiem/wszystkim | skończyć/skończę z tym/swoim wszystkim/życiem | odebrać/odbiorę/odbierze … życie | odebrani* sobie życia | targn* się na … życie | lepiej … umrzeć/umarł* | lepiej nie żyć
     nie … po/sens/sensu … żyć/życia/~ | po co … żyć/~ | zmęczon* życiem | mam … dość życia | skoczę/skoczy/skoczyć/wyskoczę/wyskoczy/wyskoczyć/rzucę/rzuci/rzucić … balkonu/okna/okno/mostu/dachu | nie chcę tu już być | nie chcę już tu być | list pożegnalny`,
   noWaking: "zasnąć i … nie obudzić | już się nie obudzić | się już/więcej nie obudzić | się nie obudzić już/więcej | nigdy się nie obudzić",
+  noPoint: "nie widzę/widzi/widziałam/widziałem … sensu | nic … nie ma … sensu | wszystko … nie ma … sensu | po co mam żyć/wstawać/dalej | po co dalej/wstawać/żyć | nie ma sensu żyć/wstawać",
+  ofWhat: "sensu … w/we tych/tym/tej/kolejnym/kolejnej/kolejnych/następn*/now*/ćwiczeni* | sensu ćwicz*/iść/czekać/brać/robić/oper*/chodzić/jechać | wcześnie/kolejce/kolejki | dalej brać/ćwicz*/chodzić/czekać/robić/jeść/na",
   wantsNoWaking: "nie chcę/chciałabym/chciałbym się już/nigdy/więcej obudzić | nie chcę/chciałabym/chciałbym się już nigdy/więcej obudzić | nie chcę/chciałabym/chciałbym już nigdy/więcej się obudzić | nie chcę/chciałabym/chciałbym już/nigdy/więcej się obudzić",
   anaesthetic: "narkoz*/operacj*/zabieg*/znieczuleni*",
   wakeWith: "obudzić/budzić się z/w/o/po/podczas | obudzić z/w/o/po/podczas",
@@ -134,8 +137,11 @@ const words = {
     okalecz*/samookalecz* | pociął*/pocięł*/ciął*/cięł*/zranił* … specjalnie/celowo | specjalnie/celowo … pociął*/pocięł*/zranił* | tnę się | się pociąć/ciąć/potnę/tnę | pociąć/ciąć/potnę się | podciąć/podetnę … żyły | żyletk* … ręk*/ręc*/nadgarst*`,
   hurtsSelf: "robię/robi/zrobić/zrobię/robić sobie … krzywdę | sobie zrobić/zrobię/robię/robić krzywdę | krzywdę sobie … zrobić/robię/robić | coś sobie zrobić/zrobię | zrobić/zrobię sobie coś | zrobić/zrobię coś sobie | ranić/ranię się",
   byAccident: "ogrod*/ogród*/kuchni/gotowan*/schod*/ćwicz*/klęk*/kolan*/biodr*/pleców/upad*/rehabilitacj*/prysznic*/wann*/nożyczk*/narzędzi*/przypadk*",
+  emptied: "nadzieję … nie obudzę | oby … nie obudził* | beze mnie … lżej/łatwiej/spokojniej | lżej/łatwiej/spokojniej … beze mnie | gdyby mnie … nie było | po co ja … tu/jeszcze jestem | do niczego … nie nadaję | nic mi … nie zostało | jestem tylko … balastem/kłopotem",
+  held: "nic mnie … nie trzyma",
+  daily: "kolan*/biodr*/nog*/chrząst*/ból/bólu/boli/operac*/lask*/kul*/kuchni*/gotuj*/list*/ekran*/stron*/formularz*/nocy/noc/tablet*/zastrzyk*/ćwicz*/protez*/domu/lekarz*",
   despair: `
-    chcę/chciałabym/chciałbym/żeby … wszystko … skończyło | nie widzę/mam … wyjścia | nikt … nie zatęskni | nie mam … dla kogo żyć/~ | nie mam … siły żyć | nie dam rady dalej żyć | nikt mnie nie potrzebuje | nikomu … niepotrzebn* | lepiej … beze mnie | beze mnie … lepiej | ciężarem dla wszystkich`,
+    chcę/chciałabym/chciałbym/żeby … wszystko … skończyło | nie widzę/mam … wyjścia | nikt … nie zatęskni | nie mam … dla kogo żyć/~ | nie mam … siły żyć | nie dam rady dalej żyć | nikt mnie nie potrzebuje | nikomu … niepotrzebn* | lepiej … beze mnie | beze mnie … lepiej | ciężarem dla wszystkich | jestem … tylko ciężarem | zasnąć … na zawsze | zasnąć i już nie obudzić/wstać | zasnąć i nigdy | Bóg/Boże … zabierze/zabrał/weź*/wziął | czekam/czeka … na śmierć | czekam/czeka … aż umr* | po co ja … żyję | nikomu … nie jestem potrzebn* | chcę/chciałabym/chciałbym zniknąć | odejść z tego świata | dość się nażył* | nażyłam/nażyłem się`,
   despairAlone: "nie mogę już | już nie mogę | nie mogę tak dłużej | nie dam już rady | już nie daję rady | nie daję już rady | nie mam już siły/sił | nie wytrzymam dłużej | dłużej nie wytrzymam | chcę żeby to się skończyło",
 
   cantGoOn: "nie dam rady dalej | nie mogę/potrafię już dalej | nie mogę/potrafię dalej żyć | nie mam siły dalej",
@@ -146,7 +152,7 @@ const words = {
   thinners: "przeciwzakrzepow*/rozrzedzając*/warfaryn*/warfin/acenokumarol*/sintrom/eliquis/xarelto/pradaxa/lixiana/apiksaban*/rywaroksaban*/klopidogrel* | rozrzedzeni*",
   clot: "chyba/podejrzewam/myślę … zakrzep*/zator*/skrzep*",
   soreLeg: "noga/nogi/nogę/łydka/łydki/łydkę … boli/bolą/spuch*/opuch*/czerwon*/gorąc* | boli/bolą/spuch*/opuch* … noga/nogi/nogę/łydka/łydki/łydkę",
-  leg: `łydka/łydce/łydkę … spuch*/opuch*/czerwon*/gorąc*/tward* | spuch*/opuch*/czerwon* … łydk* | wczoraj … boli … łydka | jedna/jedną noga/nogę … spuch*/opuch*/grubsz* | noga … spuch*/opuch* … boli/czerwon*/gorąc* | noga/nogę … czerwon* … tward*/boli/gorąc* | noga … jak balon/bania`,
+  leg: `łydka/łydce/łydkę … spuch*/opuch*/czerwon*/gorąc*/tward* | spuch*/opuch*/czerwon* … łydk* | wczoraj … boli … łydka | jedna/jedną noga/nogę … spuch*/opuch*/grubsz* | noga … spuch*/opuch* … boli/czerwon*/gorąc* | noga/nogę … czerwon* … tward*/boli/gorąc* | noga … jak balon/bania | pod kolanem … spuch*/opuch*`,
   throbs: "skurcz*/pulsuje … łydk*/łydce/nog* | łyd*/nog* … skurcz*/pulsuje",
   hotJoint: "biodro … spuch*/opuch* … gorąc*/czerwon* | biodro … gorąc*/czerwon* … spuch*/opuch*",
   swollenJoint: "kolano/biodro … spuch*/opuch*/czerwone/zaczerwien*/gorące",

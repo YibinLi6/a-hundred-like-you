@@ -17,11 +17,13 @@ const address = (url) => el("a", { href: url, target: "_blank", rel: "noopener n
  * colours   what everybody wears: clothes(scene)
  * title     the element for the name, by its level: "h2", or "p" where it is no headline
  * isNew     whether they come in now
+ * says      what the one behind it says, as an element
  * over      what goes over the desk
  */
-export const deskOf = ({ kind, name, url, whose = null }, { colours, title, isNew = false }, ...over) => el("section", { class: isNew ? "from-site coming" : "from-site", dataset: { kind } },
+export const deskOf = ({ kind, name, url, whose = null }, { colours, title, isNew = false, says = null }, ...over) => el("section", { class: isNew ? "from-site coming" : "from-site", dataset: { kind } },
   el("div", { class: "clerk" }, reaching({ who: CLERKS[kind], colours, atDesk: true }), el("div", { class: "sign" },
     el(title, { class: "t-label" }, name),
     whose && el("p", { class: "whose" }, whose),
     el("p", {}, address(url)))),
+  says,
   el("div", { class: "leaves" }, over));

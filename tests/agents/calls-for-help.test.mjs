@@ -53,8 +53,8 @@ test("goals on the page are an answer, whatever else was in the message", async 
 test("when an answer has to go, what it says about calling stays", async () => {
   await learn("en");
   const { notOurs } = sentencesIn("en");
-  assert.equal((await answerTo("What happens on the day itself?", "You should have the operation. If your chest hurts, call 999.")).text, `${notOurs} If your chest hurts, call 999.`);
-  assert.equal((await answerTo("What happens the day before?", "Take two paracetamol and call 111.")).text, OUR_CALL);
+  assert.equal((await answerTo("What is the new joint made of?", "You should have the operation. If your chest hurts, call 999.")).text, `${notOurs} If your chest hurts, call 999.`);
+  assert.equal((await answerTo("What happens to the old joint?", "Take two paracetamol and call 111.")).text, OUR_CALL);
 });
 
 test("whoever has read the notice and goes on is not told a second time", async () => {

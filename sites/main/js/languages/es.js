@@ -94,12 +94,13 @@ export default {
   noAnswer: (site) => `No ha llegado ninguna respuesta, así que no sé qué diría. Vuelva a intentarlo dentro de un momento o abra la página por su cuenta: ${site}.`,
   tooMuch: (site) => `Esa página quería usar la IA más de lo que vale una pregunta, así que la he parado. Puede abrirla por su cuenta: ${site}.`, // not read yet
   noHospital: "No ha elegido ningún hospital, así que no se ha preguntado a nadie. Vuelva a preguntármelo cuando quiera elegir uno.",
+  takeToo: "Entonces llévese también esta ficha.",
+  notNeeded: "Entonces no necesita esa ficha.",
 
   desks: { evidence: "Nuestra página sobre la investigación médica", recovery: "Nuestra página sobre la recuperación", hospital: (place) => `Nuestra página sobre ${place}` },
   says: (site) => `${site} dice:`,
   othersSay: (site) => `${site}, una página web que no es nuestra, dice:`,
   nothingThere: (site) => `${site} no tiene nada sobre esto.`,
-  noCard: (site, card) => `${site} no tiene ninguna ficha sobre esto. La más cercana es ${card}.`,
 
   whenIsIt: "¿En qué mes es la operación?",
   whichMonth: "¿A qué mes se refiere?",
@@ -113,6 +114,7 @@ export default {
   whoAmI: "Soy un programa de ordenador, una IA, no una persona ni un médico. Puedo mostrarle cómo les fue a otras personas y ayudarle a escribir las preguntas para su cirujano.",
   whoSees: "Cuando la IA está activada, lee lo que usted escribe y los objetivos de su lista. Sus respuestas sobre usted nunca salen de esta página, y le pregunto antes de enviar algo a otra página web.",
   aboutDesks: "Para cada hospital hay una pequeña página nuestra que habla por las personas operadas allí. Cuando usted mira un objetivo, todas cuentan juntas.",
+  whoRuns: (all) => `Ningún hospital gestiona todavía la suya. Las hemos hecho nosotros${all ? `, las ${all},` : " todas"} a partir de una lista pública, así que sabemos lo que hay en cada tabla. Cuando los hospitales gestionen las suyas, nadie podrá leer ni una sola de esas tablas, y nosotros tampoco.`,
   slow: "La IA va lenta en este momento, así que me he guiado por las palabras que conozco.",
   noAi: "Sin IA: he comparado palabras.",
   needsAi: "Sin una IA no puedo responder a eso.",
@@ -157,6 +159,8 @@ export default {
   keep: () => "Quédese con lo que sea correcto.",
   nothingHeard: "No he encontrado ningún objetivo en eso, así que dígame: ¿qué quiere volver a poder hacer? Si alguien necesita ayuda ahora mismo, llame al 999, o al 111 si tiene dudas.",
   thereAlready: "Eso ya está en la página.",
+  ofEveryone: "Eso vale para todas las personas.",
+  thenLikeYou: "Para personas como usted, responda a las preguntas sobre usted en la página, tocando las respuestas.",
   tapFirst: "Responda primero a las preguntas sobre usted en la página, tocando las respuestas. Esas respuestas nunca salen de esta página.",
   sheetReady: "Su hoja está en la página. Léala, cambie lo que quiera e imprímala.",
   whatAgain: "¿Qué quiere volver a poder hacer?",

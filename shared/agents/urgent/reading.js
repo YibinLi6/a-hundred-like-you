@@ -4,8 +4,8 @@
 // An everyday phrase takes away its own words, and never the rest of a message: "I've had a bad knee for years,
 // and today I'm out of breath" is about today. So what takes a sign away has to stand in the same clause.
 //
-// Some lines have a job of their own: idioms (it means something else altogether), quiet (it only
-// sounds like a sign), no, noAfter, turn (a new thought starts), goesOn (those of them that explain
+// Some lines have a job of their own: honest ("to be honest" goes before anything is read, for "getting up to be
+// honest" is no getting up to do something), idioms (it means something else altogether), quiet (it only sounds like a sign), no, noAfter, turn (a new thought starts), goesOn (those of them that explain
 // what stands before), past, lately, asks, asksAfter, howTo and maybe (it is a question or a fear).
 //
 // A strict reading leaves nearly all of that out. "How do I stop this chest pain?" is a question, and
@@ -13,7 +13,7 @@
 // there a phrase counts unless somebody plainly says no ("no chest pain", with nothing but the small
 // words of the line `between` in between), or tells an old story about somebody else.
 
-import { HAN, inClauses, lastWordsOf, patternOf, plain } from "../phrases.js";
+import { HAN, inClauses, Line, plain } from "../phrases.js";
 
 const SENTENCE = /(?<=[.!?…])\s+|(?<=[。！？])|\n+/u;
 const DENIED_WITHIN = 3; // words between "no" and what it is about. In Chinese it stands right before
@@ -24,28 +24,17 @@ const DATE = 4; // words, at most, in a clause that says only when: "about three
 /** The sentences of a text, as they were typed. */
 export const sentencesIn = (text) => String(text ?? "").split(SENTENCE).filter((sentence) => plain(sentence));
 
-const made = new WeakMap(); // the patterns of a language, made when they are first needed
+const made = new WeakMap(); // the lines of a language, made when they are first needed
 
-// phrasesIn gives the phrases for a pattern, or null when there are none.
-function patternFor(words, key, phrasesIn) {
+// A line by its name, or null when the language has none. With an index, only that one of a line that is a list.
+function lineOf(words, name, index = "") {
   if (!made.has(words)) made.set(words, new Map());
-  const patterns = made.get(words);
-  if (!patterns.has(key)) {
-    const phrases = phrasesIn(), source = phrases && patternOf(phrases, words);
-    patterns.set(key, source ? new RegExp(HAN.test(source) ? source : `(?<=^| )(?:${source})(?= |$)`, "gu") : null);
+  const lines = made.get(words), key = `${name} ${index}`;
+  if (!lines.has(key)) {
+    const phrases = index === "" ? words[name] : words[name][index];
+    lines.set(key, phrases?.length ? new Line(phrases, words) : null);
   }
-  return patterns.get(key);
-}
-
-// With an index, only that one of a line that is a list.
-const phrasesOf = (words, line, index = "") => patternFor(words, `${line} ${index}`, () => (index === "" ? words[line] : words[line][index]));
-
-// The gaps that allow only small words make the pattern of a line long, and it takes a while to make one. Most
-// messages are about a knee and hold not one of the words that these phrases end in, so those are looked for first.
-function mayStandIn(text, words, line) {
-  const isLong = () => typeof words[line] === "string" && /…,?\w/.test(words[line]);
-  const last = patternFor(words, `${line} ends`, () => (isLong() ? lastWordsOf(words[line]) : null));
-  return !last || text.search(last) >= 0;
+  return lines.get(key);
 }
 
 const isWithin = (one, other) => one !== other && other.from <= one.from && other.to >= one.to && other.to - other.from > one.to - one.from;
@@ -77,8 +66,17 @@ export class Reading {
     this.#isStrict = isStrict;
     // A fear among the idioms ("afraid of a stroke") stays for an ordinary reading: the line asks knows what it means.
     const isAsked = (phrase) => !isStrict && this.#has("asks", phrase);
-    const without = (text, line) => (phrasesOf(words, line) ? text.replace(phrasesOf(words, line), (phrase, ...rest) => (isAsked(phrase) ? phrase : gapsOf(phrase, rest))) : text);
-    this.text = (isStrict ? ["idioms"] : ["idioms", "quiet"]).reduce(without, sentences.map(inClauses).join(" . "));
+    const without = (text, line) => {
+      const pattern = lineOf(words, line)?.for(text);
+      return pattern ? text.replace(pattern, (phrase, ...rest) => (isAsked(phrase) ? phrase : gapsOf(phrase, rest))) : text;
+    };
+    this.text = (isStrict ? ["idioms"] : ["idioms", "quiet"]).reduce(without, sentences.map((sentence) => this.#plainly(inClauses(sentence))).join(" . "));
+  }
+
+  // A sentence without "to tell you the truth" and the like, and without the commas around it.
+  #plainly(sentence) {
+    const honest = lineOf(this.#words, "honest")?.for(sentence);
+    return honest && sentence.search(honest) >= 0 ? sentence.replace(honest, "").split("/").map((clause) => clause.trim().replace(/ +/g, " ")).filter(Boolean).join(" / ") : sentence;
   }
 
   // Where the phrases of a line stand: [{ from, to, gaps }], in the whole text unless another one is given.
@@ -89,11 +87,8 @@ export class Reading {
   }
 
   #findIn(text, line, index) {
-    if (!mayStandIn(text, this.#words, line)) return [];
-    const pattern = phrasesOf(this.#words, line, index);
-    const places = [];
+    const pattern = lineOf(this.#words, line, index)?.for(text), places = [];
     if (!pattern) return places;
-    pattern.lastIndex = 0;
     for (let match; (match = pattern.exec(text)); pattern.lastIndex = match.index + 1) {
       places.push({ from: match.index, to: match.index + match[0].length, gaps: match.slice(1).filter(Boolean) });
     }
@@ -116,11 +111,10 @@ export class Reading {
 
   /** Whether a phrase of a line is all there is, but for fillers. A comma makes no difference: "OK, thanks". */
   isAll(line) {
-    const { [line]: phrases, fillers } = this.#words;
-    if (!phrases) return false;
-    const whole = patternOf(phrases, this.#words), space = HAN.test(whole) ? "" : " ", filler = fillers && `(?:${patternOf(fillers)})`;
-    const [before, after] = filler ? [`(?:${filler}${space})*?`, `(?:${space}${filler})*?`] : ["", ""];
-    return new RegExp(`^${before}(?:${whole})${after}$`, "u").test(this.text.replaceAll(" / ", space));
+    const phrases = lineOf(this.#words, line), space = phrases?.inSigns ? "" : " ", text = this.text.replaceAll(" / ", space), whole = phrases?.sourceFor(text);
+    if (!whole) return false;
+    const filler = lineOf(this.#words, "fillers")?.sourceFor(text), [before, after] = filler ? [`(?:(?:${filler})${space})*?`, `(?:${space}(?:${filler}))*?`] : ["", ""];
+    return new RegExp(`^${before}(?:${whole})${after}$`, "u").test(text);
   }
 
   /**
@@ -194,7 +188,7 @@ export class Reading {
   }
 
   #isSmall(text) {
-    const between = phrasesOf(this.#words, "between");
+    const between = lineOf(this.#words, "between")?.for(text);
     return !/[^\s/]/u.test(between ? text.replace(between, "") : text);
   }
 

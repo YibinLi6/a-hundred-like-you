@@ -830,7 +830,7 @@ const sentences = {
   "How do people put on socks and shoes after {1}?": "{1}后，人们怎么穿袜子和鞋？",
   "What helps people put on socks and tights after {1}?": "{1}后，什么有助于穿短袜和长袜？",
   "How long does it take to get over {1}?": "{1}后，要多久才能恢复？",
-  "What helps people feel better overall after {1}?": "{1}后，什么有助于整体感觉更好？", // not read yet
+  "How do people get on without {1}?": "不{1}的话，人们过得怎么样？", // not read yet
   "What helps people be pleased with {1}?": "{1}后，什么有助于对结果满意？", // not read yet
   "What should people do when {1} is slow to get better?": "{1}后，恢复得慢该怎么办？", // not read yet
   "What protects people from another operation on {1}?": "{1}后，什么有助于避免再做一次手术？", // not read yet
@@ -886,6 +886,35 @@ const sentences = {
   "Two other websites have answered.": "另外两个网站已经回答。", // not read yet
   "{1} other websites have answered.": "另外{1}个网站已经回答。", // not read yet
   "Card {1} of {2}": "第{1}张卡片，共{2}张", // not read yet
+  // What the recovery desk asks back. A tap sends the one sentence that stands there.
+  "Will somebody be with you at home in the first days?": "头几天，家里会有人陪您吗？", // not read yet
+  "Do you have stairs at home?": "您家里有楼梯吗？", // not read yet
+  "Do you have a job to go back to?": "您以后还要回去上班吗？", // not read yet
+  "Do you drive a car yourself?": "您自己开车吗？", // not read yet
+  "The recovery desk asks: {1}": "我们的康复网页问：{1}", // not read yet
+  "Yes sends only these words: {1}": "点“是”，只会发出这句话：{1}", // not read yet
+  "No sends only these: {1}": "点“否”，只会发出这句话：{1}", // not read yet
+  "No sends nothing.": "点“否”，什么也不会发出去。", // not read yet
+  "Somebody will be there at home in the first days.": "头几天家里会有人。", // not read yet
+  "Nobody will be there at home in the first days.": "头几天家里没有别人。", // not read yet
+  "There are stairs at home.": "家里有楼梯。", // not read yet
+  "There is a job to go back to.": "以后还要回去上班。", // not read yet
+  "There is a car to drive again.": "以后还要开车。", // not read yet
+  "Then take this card, too.": "那请把这张卡片也带上。", // not read yet
+  "Then you don't need the card on stairs.": "那您不需要关于楼梯的卡片。", // not read yet
+  "Then you don't need the card on going back to work.": "那您不需要关于重新上班的卡片。", // not read yet
+  "Then you don't need the card on driving.": "那您不需要关于开车的卡片。", // not read yet
+  "The recovery desk wanted to know whether somebody will be at home in the first days.": "我们的康复网页想知道，头几天家里会不会有人。", // not read yet
+  "The recovery desk wanted to know whether there are stairs at home.": "我们的康复网页想知道，家里有没有楼梯。", // not read yet
+  "The recovery desk wanted to know whether there is a job to go back to.": "我们的康复网页想知道，以后还要不要回去上班。", // not read yet
+  "The recovery desk wanted to know whether there is a car to drive again.": "我们的康复网页想知道，以后还要不要开车。", // not read yet
+  "Your guide passed it on.": "您的助手把这个问题转给了您。", // not read yet
+  "This page passed it on.": "本页把这个问题转给了您。", // not read yet
+  "Your guide kept it back: you had written “{1}”.": "您的助手没有转给您，因为您写过“{1}”。", // not read yet
+  "This page kept it back: you had written “{1}”.": "本页没有转给您，因为您写过“{1}”。", // not read yet
+  "This page kept it back: one question is enough.": "本页没有转给您，因为问一个问题就够了。", // not read yet
+  "This page kept it back: there was no good place for it.": "本页没有转给您，因为当时没有合适的地方。", // not read yet
+  "This page kept it back: you had stopped.": "本页没有转给您，因为您已经按了停止。", // not read yet
   "From the desk for your hospital": "来自我们为您医院做的网页",
   "The guide asked: {1}": "助手问的是：{1}",
   "{1} is somebody else's website. We don't run it and haven't checked it.": "{1}是别人的网站，不由我们管理，我们也没有检查过。",

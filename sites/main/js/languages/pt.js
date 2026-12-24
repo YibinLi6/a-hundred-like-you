@@ -94,12 +94,13 @@ export default {
   noAnswer: (site) => `Esse site não respondeu, por isso não sei o que diria. Tente de novo daqui a pouco ou abra a página dele: ${site}.`,
   tooMuch: (site) => `Esse site queria usar a IA mais do que vale uma pergunta, por isso parei-o. Pode abrir a página dele: ${site}.`, // not read yet
   noHospital: "Não escolheu nenhum hospital, por isso não se perguntou a ninguém. Volte a perguntar-me quando quiser escolher um.",
+  takeToo: "Então leve também esta ficha.",
+  notNeeded: "Então não precisa dessa ficha.",
 
   desks: { evidence: "O balcão dos estudos", recovery: "O balcão da recuperação", hospital: (place) => `O balcão de ${place}` },
   says: (site) => `${site} diz:`,
   othersSay: (site) => `${site}, um site que não é nosso, diz:`,
   nothingThere: (site) => `${site} não tem nada sobre isto.`,
-  noCard: (site, card) => `${site} não tem nenhuma ficha sobre isto. A mais próxima é ${card}.`,
 
   whenIsIt: "Em que mês é a operação?",
   whichMonth: "A que mês se refere?",
@@ -113,6 +114,7 @@ export default {
   whoAmI: "Sou um programa de computador, uma IA, não uma pessoa nem um médico. Posso mostrar-lhe como correu com outras pessoas e ajudar a escrever as perguntas para o seu cirurgião.",
   whoSees: "Quando a IA está ligada, lê o que escreve e os objetivos da sua lista. As suas respostas sobre si nunca saem desta página, e pergunto-lhe antes de enviar alguma coisa para outro site.",
   aboutDesks: "Cada balcão é um pequeno site nosso que fala pelas pessoas operadas num hospital. Quando vê um objetivo, contam todos em conjunto.",
+  whoRuns: (all) => `Ainda nenhum hospital gere o seu. Fomos nós que os fizemos${all ? `, os ${all},` : " todos"} a partir de uma lista pública, por isso sabemos o que está em cada tabela. Quando os hospitais gerirem o seu, ninguém poderá ler uma única dessas tabelas, nem nós.`,
   slow: "A IA está lenta neste momento, por isso guiei-me pelas palavras que conheço.",
   noAi: "Sem IA: só comparei palavras.",
   needsAi: "Sem uma IA não consigo responder a isso.",
@@ -157,6 +159,8 @@ export default {
   keep: () => 'Toque em "Keep" no que estiver certo.',
   nothingHeard: "Não encontrei aí nada para contar: o que gostaria de voltar a conseguir fazer? Se alguém precisa de ajuda agora mesmo, ligue para o 999, ou para o 111 se não tiver a certeza.",
   thereAlready: "Isso já está na página.",
+  ofEveryone: "Isto vale para todas as pessoas.",
+  thenLikeYou: "Para pessoas numa situação como a sua, responda às perguntas sobre si na página, tocando nas respostas.",
   tapFirst: "Responda primeiro às perguntas sobre si na página, tocando nas respostas. Essas respostas nunca saem desta página.",
   sheetReady: "A sua folha está na página. Leia-a, mude o que quiser e imprima-a.",
   whatAgain: "O que gostaria de voltar a conseguir fazer?",
