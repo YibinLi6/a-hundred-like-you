@@ -9,6 +9,7 @@ import { HAN } from "./phrases.js";
 import { languageOf, languagesOf } from "./language.js";
 import { OTHER_LANGUAGES } from "./other-languages.js";
 import { clauses, contentWords, fold, withoutOpening } from "./quotes.js";
+import { withoutSlips } from "./slips.js";
 import { withoutPassing } from "./telling.js";
 import { learnTopics, topicsIn } from "./topics.js";
 import { isAnAnswer, nearestToAWish } from "./wishes.js";
@@ -41,23 +42,23 @@ const MORE = {
 // How people say it when they use none of these words.
 const PLACES = "(?:road|street|lane|block|park|lake|village|prom|promenade|pier|beach|bank|hill|hills|fields?|corridor|path|track|drive|mall|corner|mailbox|letterbox|post office|bus stop|gate|front|town|allotment)";
 const OTHERWISE = {
-  kneel: /\b(?:namaz|salah|salat|sajda\w*|sujood|sujud|prostrat(?:e my|e him|e her|ing|ion)\w*|genuflect\w*|all fours|tiling|(?:lay|laying|fit|fitting) (?:\w+ )?(?:floors?|flooring|carpets?|tiles))\b|\b(?:get|getting|down|up|off) (?:\w+ ){0,3}ground\b|\bget(?:ting)? back up\b/,
-  pain: /\bwhy (?:it|they) hurts?\b/,
+  kneel: /\b(?:namaz|salah|sajda\w*|sujood|sujud|prostrat(?:e my|e him|e her|ing|ion)\w*|genuflect\w*|all fours|tiling|(?:lay|laying|fit|fitting) (?:\w+ )?(?:floors?|flooring|carpets?|tiles))\b|\b(?:sit|sitting) (?:\w+ )?on (?:the )?(?:floor|carpet|rug|mat)\b|\b(?:get|getting|down|up|off) (?:\w+ ){0,3}ground\b|\bget(?:ting)? back up\b(?! (?:on|onto|into|the|there|to)\b)/,
+  pain: /\bwhy (?:it|they) hurts?\b|\bwithout (?:\w+ ){0,2}(?:pain|hurting|agony|wincing)\b/,
   night: /\b(?:lie|lying|lay|laying|turn|turning|roll|rolling) (?:\w+ ){0,2}?(?:(?:on|onto) (?:my|his|her|either|that|the) (?:\w+ )?side|over in bed)\b|\b(?:slept|sleeps|insomnia|kip|nod off)\b|\b(?:up|awake) half the night\b/,
   wash: /\b(?:bathtub|the tub|wet room|washes|have a (?:good |long |hot )?soak|(?:in|into|out of|over) the tub)\b/,
   transport: /\b(?:tube|trams?|underground|subway|metro|cab|minibus|passenger seat|matatu|okada|rickshaw|trains|buses)\b/,
-  walk: new RegExp(`\\b(?:keep(?:ing)? up(?! with (?:the )?(?:payments?|bills?|housework|exercises?|jobs?))|on foot|fells|the fell|munros?|trek\\w*|tramping|trails?|ramblers?|uphill|downhill|hill ?walk\\w*|two feet|own steam)\\b|\\bclimb\\w* (?:\\w+ ){0,3}(?:hills?|temple|fells?|peak)\\b|\\b(?:get|getting|go|going|make it|manage|managing|pop|popping|up|down|along|across|end of|far as|back from) (?:\\w+ ){0,3}?(?:the|my|our) (?:\\w+ )?${PLACES}\\b|\\b(?:get|getting|make it|walk\\w*) (?:\\w+ ){0,2}?to the (?:toilet|loo|commode|bathroom)\\b`),
+  walk: new RegExp(`\\b(?:keep(?:ing)? up(?! with (?:the )?(?:payments?|bills?|housework|exercises?|jobs?))|on foot|fells|the fell|munros?|trek\\w*|tramping|trails?|(?:\\w+day )?walkers|ramblers?|(?:up|climb\\w*) (?:\\w+ )?(?:ski?dd?aw|snowdon|helvellyn|ben \\w+|sri pada|the (?:mountains?|munros?))|uphill|downhill|hill ?walk\\w*|two feet|own steam)\\b|\\bclimb\\w* (?:\\w+ ){0,3}(?:hills?|temple|fells?|peak)\\b|\\b(?:get|getting|go|going|make it|manage|managing|pop|popping|up|down|along|across|end of|far as|back from) (?:\\w+ ){0,3}?(?:the|my|our) (?:\\w+ )?${PLACES}\\b|\\b(?:get|getting|make it|walk\\w*) (?:\\w+ ){0,2}?to the (?:toilet|loo|commode|bathroom)\\b`),
   stand: /\b(?:gets|got|straighten\w*|helped|haul\w*|heav\w*|lever\w*|push\w*) (?:(?:me|him|her|my|him|your|them)\w* )?up\b(?! (?:the|a|them|those|these|that|to|with|on|in|at|for|by|and (?:walk|go)|\d)\b)|\b(?:off|on and off|up from) (?:the|a|my) (?:\w+ )?(?:toilet|loo|commode|pew|bench|seat)\b/,
   limp: /\b(?:walk\w*|round|about|waddl\w*) (?:\w+ ){0,4}?like (?:a|an|my) (?:\w+ )?(?:penguin|duck|crab|cowboy|drunk\w*|pirate|robot|zombie|gran\w*|old \w+)\b/,
-  work: /\b(?:off work|self employed|for a living|my shifts?|(?:whole|full|double|long|\w+ hour) shifts?|(?:weeks|months|time) off|mow|mowing|(?:do|doing|to|at) (?:the )?milking|lambing|tiling|plastering|roofing|mop|mopping|sweeping|washing up|do the dishes|hang(?:ing)? (?:out )?the washing|at the (?:stove|sink|cooker)|(?:make|change|making|changing) the beds?)\b/,
+  work: /\b(?:off work|self employed|for a living|my shifts?|(?:whole|full|double|long|\w+ hour) shifts?|(?:weeks|months|time) off|mow|mowing|(?:do|doing|to|at) (?:the )?milking|lambing|tiling|plastering|roofing|mop|mopping|sweeping|washing up|do the dishes|do all (?:the )?works?|look after (?:my|the) (?:goats|cows|sheep|cattle|hens|chickens|pigs|horses|animals|farm|shop|stall)|back on the (?:boat|farm|site|tools|job)|the milking|will milk|hang(?:ing)? (?:out )?the washing|at the (?:stove|sink|cooker)|(?:make|change|making|changing) the beds?)\b/,
   giveway: /\b(?:goes|going|went|go) (?:on me|from under|out from under)\b|\b(?:knee|hip|leg|joint|it) (?:\w+ ){0,2}?(?:packs? (?:in|up)|gives? out|gave out|giving out|lets go|locks?|locking|locked)\b|\b(?:cant|wont|cannot|canna|cannae|doesnt|not) (?:\w+ )?hold (?:me|him|her)\b|\b(?:unsteady|balance|wobbles?|wobbling|topple|toppling)\b|\b(?:keeps?|kept|scared of|afraid of|frightened of|fear of|worried about) (?:\w+ )?(?:falling|tripping|stumbling|going over|going down)\b|\bbeen down (?:\w+ ){1,2}times\b|\bif (?:he|she|i) (?:goes|go) (?:down|over)\b|\b(?:catch|steady) (?:my|him|her)self\b/,
   shop: /\b(?:aldi|lidl|tesco\w*|asda|sainsbur\w*|morrisons|waitrose|walmart|costco|kroger|publix|woolworths|woolies|coles|the messages|do a big shop|corner shop|high street|carry (?:my|the) (?:\w+ )?bags)\b/,
-  stairs: /\b(?:no lift|kerbs?|curbs?|escalators?|banisters?|bannisters?|up to bed|(?:first|second|third|fourth|1st|2nd|3rd|4th|top) floor|upstairs)\b/,
+  stairs: /\b(?:no lift|kerbs?|curbs?|escalators?|banisters?|bannisters?|up to bed|(?:first|second|third|fourth|1st|2nd|3rd|4th|top) floor|(?:two|three|four|2|3|4) up|up and down with)\b/,
   socks: /\b(?:trousers|underwear|knickers|underpants|shoelaces?|slippers on|toe nails?|(?:reach|touch|see|get to|cut) my (?:feet|toes|nails)|dress (?:my|him|her)self)\b/,
   sudden: /\b(?:electric shocks?|twinges?|catches me|jabs?|jabbing|like (?:a )?lightning)\b/,
   better: /\b(?:feel|feeling|be|being) (?:\w+ )?(?:normal|like (?:myself|me|my old self)|myself|my old self|human)\b|\bback to normal\b/,
   result: /\bregret(?:s|ted|ting)?\b/,
-  again: /\b(?:go|gone|going|goes|went|been) back in(?:to theatre)? (?:twice|again|to fix)\b|\btook it out\b|\b(?:redone|redoing)\b|\bwear(?:s|ing)? out\b|\bcome loose\b|\bloosen\w*\b|\bdone (?:twice|again)\b/,
+  again: /\bwill (?:it|they|this) last\b|\b(?:go|gone|going|goes|went|been) back in(?:to theatre)? (?:twice|again|to fix)\b|\btook it out\b|\b(?:redone|redoing)\b|\bwear(?:s|ing)? out\b|\bcome loose\b|\bloosen\w*\b|\bdone (?:twice|again)\b/,
 };
 
 // Words that count only in some company (only), or not in some (not). A weak word gives way
@@ -116,7 +117,8 @@ const COMPANY = {
   blood: { only: /\b(?:los\w+|loss|much|lots?|need\w*|given?|transfus\w*) (?:\w+ ){0,3}blood\b|blood (?:loss|transfusion|everywhere|coming|on|through)/ },
   allergic: { not: /allergic to (?:the |my |his |her )?(?:dogs?|cats?|horses?|nuts?|peanuts?|pollen|grass|dust|feathers?|wasps?|bees?|shellfish|eggs?|milk|hospitals?|exercise)\b/ },
   bed: { weak: true, not: /(?:in|into|out of|beside|by|next to|over|under|from) (?:\w+ )?bed/ },
-  night: { not: /hospital|\bwards?\b/ }, // and not "afterwards"
+  sleep: { not: /\b(?:put|puts|putting) (?:\w+ ){0,2}to sleep\b/ },
+  night: { not: /hospital|clock in the night|\bwards?\b/ }, // and not "afterwards"
   nights: { not: /hospital|\bwards?\b|some nights/ },
   "get up": { not: /get up (?:(?:and|or) down )?(?:(?:the|them|those|these|that|my|our|a|an|this) )?(?:\w+ )?(?:stairs?|steps?|hills?|ladders?|bank|fell|mountain|street|road|tree|loft|there|flight)\b|get up (?:in|at|during|early|late|into|onto|to|\d)/ },
   toilet: { weak: true, only: /(?:off|from|onto|on|use|using|low) (?:\w+ ){0,2}toilet|^(?:the )?toilet|toilet (?:seat|without|alone|on my own|by)/ },
@@ -146,11 +148,12 @@ const NEVER_ASKED = [
   { find: /\bladders?\b|climb(?:ing)? (?:a |the |up )?(?:mountain|hill|tree)|爬山|登山|爬梯子/, closest: ["stairs", "walk"] },
   { find: /\b(?:yoga|pilates|gym|squat|squatting|crouch|crouching|cuclillas|sentadillas|agachar(?:me|se))\b|蹲|瑜[伽珈]/, closest: { knee: ["kneel"], hip: ["socks"] } },
   { find: /\b(?:drive|driving|conducir|manejar|conduire|autofahren|auto fahren|guidare|conduzir|dirigir|prowadzic|conduc)\b|araba kullan|[开開][车車]/, closest: ["transport"] },
-  { find: /\b(?:fly|flying|flight to|(?<=\b(?:a|the|by|my|our|next) )plane|aeroplane|holiday|avion|volar|viaj(?:ar|e|es|o)|vacaciones)\b|[飞飛][机機]|旅[游遊行]|度假|出[国國]/, closest: ["transport", "walk"] },
-  { find: /\b(?:sex(?! only)|make love|intimate|intimacy|sexo|tener relaciones|hacer el amor)\b|性生活|同房/, closest: ["pain", "night"] },
+  { find: /\b(?:fly|flying(?! (?:around|about|round))|flight to|(?<=\b(?:a|the|by|my|our|next) )plane|aeroplane|holiday|avion|volar|viaj(?:ar|e|es|o)|vacaciones)\b|[飞飛][机機]|旅[游遊行]|度假|出[国國]/, closest: ["transport", "walk"] },
+  { find: /\b(?:sex(?! only)|make love|intimate|intimacy|love life|marital|cuddl\w*|be(?:ing)? with (?:my|your|his|her) (?:husband|wife|partner)|(?:husband|wife|partner) (?:\w+ ){0,2}in bed|sexo|tener relaciones|hacer el amor)\b|性生活|同房/, closest: ["pain", "night"] },
   { find: /cross my legs|sit cross|cruzar las piernas|[盘盤]腿|二郎腿/, closest: ["pain", "stand"] },
   { find: /\b(?:carry(?! on\b)|carrying(?! on\b)|lifting|lift(?= (?:my|her|his|our|their|the|a|an|up|him|them|it|heavy|things|weights|boxes|shopping|bags|anything|something|some|grand\w*|children|kids|babies)\b)|(?<=\b(?:to|can|cant|cannot|couldnt|could|i|and|or|still|again|ever) )lift|en brazos|levantar (?:peso|cosas)|cargar)\b|抱(?:着|著|起|得?[动動])?(?:小|外)?[孙孫孩娃]|[提搬](?:重|[东東]西)/, closest: ["shop", "work"] },
   { find: /\b(?:clots?|dvt|thrombosis)\b/, closest: ["readmitted"] },
+  { find: /\bheels\b/, not: /my heels|heels? (?:hurt|is|are|pain)/, closest: ["walk", "stand"] },
   { find: DYING, not: /an(?:a|)esthetic (?:\w+ ){0,2}(?:still|coming|wear|wore|worn)/, closest: [] },
   { find: DIE, closest: [] },
   { find: /\b(?:kneel|kneeling|pray|praying|arrodill\w*|de rodillas|rezar)\b|跪|拜佛|[祷禱]告/, joint: "hip", closest: ["socks", "stand"] },
@@ -168,7 +171,7 @@ const JOINTS = {
     written: /колен|колін|膝|무릎|घुटन[ाेो]|ਗੋਡ[ਾੇਿ]|হাঁটু|ઘૂંટણ|ઢીંચણ|முழங்கால|گھٹن[اےو]|ركب[ةتن]|زانو|γόνατ|γονάτ/u,
   },
   hip: {
-    folded: /\bhips?\b(?! hop)|\bthr\b|\bcaderas?\b|\bhanches?\b|\bhuft\w*|\b(?:l|un|all|dell|nell|sull)?ancas?\b|\bquadril\b|\bbiodr\w*|\bsold(?:ul|ului|uri)\b|\bheup(?:en)?\b|\bkalca\w*/,
+    folded: /\bhips?\b(?! hop)|\b(?:a|my|her|his|had|left|right|total|after|since|post|for) thr\b|\bthr (?:surgery|op|operation|recovery)\b|\bcaderas?\b|\bhanches?\b|\bhuft\w*|\b(?:l|un|all|dell|nell|sull)?ancas?\b|\bquadril\b|\bbiodr\w*|\bsold(?:ul|ului|uri)\b|\bheup(?:en)?\b|\bkalca\w*/,
     written: /бедр|тазобедр|стегн|[髋髖]|股関節|고관절|कूल्ह|ਚੂਲ[ਾੇ]|নিতম্ব|થાપ[ાો]|இடுப்பு|کولہ|ورك|لگن|[șş]old|ισχί/iu,
   },
 };
@@ -240,9 +243,10 @@ export class Words {
 
   /** The joint a text is about, in any language we know the word in, or null. */
   jointIn(text) {
-    const folded = fold(text).text.replace(NOT_THE_JOINT, " ");
+    const plain = fold(text).text, folded = (this.english ? withoutSlips(plain) : plain).replace(NOT_THE_JOINT, " ");
     const written = String(text).normalize("NFC");
-    const [knee, hip] = [JOINTS.knee, JOINTS.hip].map((words) => words.folded.test(folded) || words.written.test(written));
+    const isShort = /\bTHR\b/.test(written) && /\p{Ll}/u.test(written); // for a total hip replacement. "thr hill" is a slip
+    const [knee, hip] = [JOINTS.knee, JOINTS.hip].map((words) => words.folded.test(folded) || words.written.test(written) || (isShort && words === JOINTS.hip));
     if (knee && hip) {
       const operated = /(?:new|replace\w*|replacement of the|operat\w* on (?:my|the|her|his)) (?:left |right )?(knee|hip)|(knee|hip) (?:replac|operat|surg)/.exec(folded);
       return operated ? operated[1] || operated[2] : null;
@@ -470,7 +474,7 @@ export class Words {
     for (const clause of clauses(text)) {
       const quote = withoutOpening(clause).text;
       answers = (answers || /[.!?\n]\s*$/.test(text.slice(0, clause.start))) && isAnAnswer(fold(clause.text).text);
-      const said = isEnglish ? withoutPassing(fold(clause.text).text) : clause.text;
+      const said = isEnglish ? withoutPassing(withoutSlips(fold(clause.text).text)) : clause.text;
       const { ids, strong } = this.questionsIn(said, joint, language);
       if (this.isAboutTheChoice(clause.text) && !strong) continue;
       const closest = this.neverAsked(said, joint, { weak: !strong }) ?? (openly && isEnglish && !ids.length ? this.#nearestToAWish(said, joint, answers) : null);

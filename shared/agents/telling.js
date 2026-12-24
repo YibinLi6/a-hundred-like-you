@@ -17,6 +17,7 @@ const PASSING = [
   /\b(?:dont|doesnt|didnt|do not|does not|did not|not|never|arent|isnt) (?:really |even )?(?:want|wanting|need|needing|like|liked|looking|asking|trying|expecting|fancy|bothered) (?:to|for|about)\b.*$/g,
   /\b(?:hated|will not miss|wont miss|not (?:\w+ ){1,3}miss)\b.*$/g,
   /^.*\b(?:is|are|was|were|im|s|its|theyre) (?:perfectly |absolutely |quite |all |still |just )?(?:fine|ok|okay|grand|alright|all right|no bother|no problem|no trouble|easy|easier)\b/g,
+  /^(?:\w+ ){0,3}\w+s (?:fine|ok|okay|no bother|no problem)$/g,
   /\b(?:i|he|she|we|they|who|mum|mom|dad|husband|wife|brother|sister|friend|neighbour|neighbor|uncle|aunt\w*) (?:can |could |does |do )?still (?:can |could )?(?:(?:go|goes|do|does|play|plays|walk|walks|drive|drives|swim|swims|work|works|run|runs|cycle|cycles|dance|dances|ride|rides|cook|cooks|manage|manages|garden|gardens|get|gets)\b)(?! (?:pain|stiff|sore|stuck|cramp\w*|a lot)\b).*$/g,
   /\b(?:sleeps|sleeping|slept|i sleep|walks|walking|eats) (?:fine|well|ok|okay|alright|all right|like a)\b/g,
   /^(?:i|he|she|we) (?:still )?(?:do|does) (?:all |most of )?(?:the|my own|my|his own|her own) (?:own )?(?:cooking|cleaning|housework|shopping|washing|ironing|driving)$/g,
