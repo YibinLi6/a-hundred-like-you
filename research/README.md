@@ -167,8 +167,8 @@ should be treated with caution.
 ## Answers that look wrong
 
 These answers don't fit what the same people say on the rest of the form. We don't know why. **It says nothing about care at
-these hospitals.** The page leaves all of them out, in all years. [faults.md](faults.md) describes each one for NHS England,
-with a way to see it for yourself.
+these hospitals.** The page leaves all of them out, in all years. [faults.md](faults.md) describes each one, with a way to see
+it for yourself.
 
 | Which answers | Where | What we see |
 | --- | --- | --- |
