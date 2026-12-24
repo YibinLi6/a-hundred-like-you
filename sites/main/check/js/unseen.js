@@ -7,7 +7,7 @@ import { rowsOf } from "../../crowd/layout.js";
 import { random, shuffle } from "../../crowd/people.js";
 import { calm, el, fill } from "../../ui/dom.js";
 import { VISITOR } from "./example.js";
-import { Frames, progress, smooth } from "./frames.js";
+import { Frames, progress, smooth, watch } from "./frames.js";
 
 const COLOURS = { ground: "#8FC6E8", ink: "#1D1B2E", accent: "#D7301F", quiet: "#6FACD3", wear: ["#FFFFFF", "#F9C22E", "#1F5FA8", "#1D1B2E"] };
 const KNEELING = ["kneel", "kneelOne"];
@@ -45,7 +45,7 @@ export class Unseen {
     const order = [...spread, ...shuffle(Array.from({ length: unseen }, (_, i) => seen + i), random(6))];
     this.#people = cast(7, VISITOR.sex).map((person, i) => ({ who: person, seen: i < seen, first: spread.includes(i), turn: order.indexOf(i), late: chance(), pose: KNEELING[i % KNEELING.length], down: 0, from: 0, to: 0, start: 0 }));
     this.#show(this.#choices[1]);
-    new ResizeObserver(([{ contentRect }]) => this.#fit(contentRect)).observe(this.#parts.crowd);
+    watch(this.#parts.crowd, ([{ contentRect }]) => this.#fit(contentRect));
   }
 
   #press(choice) {

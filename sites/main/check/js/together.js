@@ -6,7 +6,7 @@ import { FEWEST_PEOPLE, answerFrom, ofHundred } from "../../kit/lib/answer.js";
 import { calm, el, fill, number } from "../../ui/dom.js";
 import { arrange } from "./arrange.js";
 import { Cells } from "./cells.js";
-import { Frames, progress, smooth } from "./frames.js";
+import { Frames, progress, smooth, watch } from "./frames.js";
 import { Grid } from "./grid.js";
 import { Picture } from "./picture.js";
 import { fails, relabel, wait, works } from "./press.js";
@@ -21,6 +21,14 @@ const RHYTHM = 520;
 const QUIET = 420;
 const COME = 760;
 const GO = 200;
+
+/** The letters that the picture is measured with, and how long the tables wait for them at most, in milliseconds. */
+const LETTERS = ["600 20px Jost", "400 20px Atkinson"], PATIENCE = 1500;
+/** The experiment can do without them, so a font that fails or never comes doesn't stop it. */
+const letters = () => Promise.race([
+  Promise.allSettled(LETTERS.map((font) => document.fonts.load(font))),
+  new Promise((resolve) => { setTimeout(resolve, PATIENCE); }),
+]);
 
 export class Together {
   #published;
@@ -59,7 +67,8 @@ export class Together {
     this.#grid = new Grid(section.querySelector("[data-grid]"), this.#tag);
     this.#parts.next.addEventListener("click", () => this.#next());
     this.#parts.more.addEventListener("click", () => this.#more());
-    new ResizeObserver(() => this.#fit()).observe(this.#parts.scene);
+    watch(this.#parts.scene, () => this.#fit());
+    document.fonts.addEventListener("loadingdone", () => this.#fit()); // for letters that came late
   }
 
   /**
@@ -72,7 +81,7 @@ export class Together {
     const latest = (this.#latest = Symbol(questionId));
     wait(next, more);
     try {
-      const [desks] = await Promise.all([this.#published.tables(regionId, questionId), ...["600 20px Jost", "400 20px Atkinson"].map((font) => document.fonts.load(font))]);
+      const [desks] = await Promise.all([this.#published.tables(regionId, questionId), letters()]);
       if (latest !== this.#latest) return;
       this.#desks = desks;
       this.region = this.#published.regions.find(({ id }) => id === regionId);

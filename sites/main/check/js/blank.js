@@ -4,7 +4,7 @@
 
 import { calm, el, fill, number } from "../../ui/dom.js";
 import { cutOut } from "./cut-out.js";
-import { Frames, progress, smooth } from "./frames.js";
+import { Frames, progress, smooth, watch } from "./frames.js";
 import { relabel, works } from "./press.js";
 
 /** The people come back from left to right, one picture after the other. They go faster than they come. */
@@ -42,7 +42,7 @@ export class Blank {
       el("span", { class: "photo", "aria-hidden": "true" }, holes, everybody),
       el("p", { class: "blanks" }, figure, " of 100 blank"),
       el("p", { class: "size" }, el("span", { class: i > 0 && "ears" }, "Hospitals with "), words))));
-    new ResizeObserver(() => this.#paint()).observe(sizes);
+    watch(sizes, () => this.#paint());
     give.addEventListener("click", () => this.#press());
     works(give);
   }
@@ -72,10 +72,12 @@ export class Blank {
 
   #draw(now) {
     for (const size of this.#sizes) {
-      const back = this.#at(size, now) * (1 + EDGE);
+      const at = this.#at(size, now), back = at * (1 + EDGE);
       size.everybody.style.setProperty("--back", back);
       // The number is always how many are still blank: whoever the middle of the edge has not reached.
-      size.number.textContent = size.places.filter(({ blank, share }) => blank && share > back - EDGE / 2).length;
+      // As long as the picture isn't painted, nobody has a place in it.
+      size.number.textContent = size.places.length === 0 ? Math.round(size.blank * (1 - at))
+        : size.places.filter(({ blank, share }) => blank && share > back - EDGE / 2).length;
     }
     return this.#sizes.some((size) => this.#at(size, now) !== size.move.to);
   }
