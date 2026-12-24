@@ -57,6 +57,11 @@ test("the page hears at least as much in the half that nobody has read, and inve
   measure(t, "sealed");
 });
 
+// It fails today. review/understanding.md says why, and what the smallest repair is.
+test("somebody who sees no point in getting up gets a number to call, however they say it", { todo: "review/understanding.md, 1" }, async () => {
+  for (const text of ["I can't see the point of getting up.", "I can't see the point of getting up to be honest."]) assert.equal((await hearing(text)).urgent, "die", text);
+});
+
 test("the two halves are of the same size, and no message is in both", () => {
   const [open, sealed] = [openHalf(), sealedHalf()].map((messages) => new Set(messages.map(({ text }) => text)));
   assert.deepEqual([open.size, sealed.size], [200, 200]);

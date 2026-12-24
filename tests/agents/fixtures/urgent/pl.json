@@ -240,7 +240,9 @@
     ["numbLeg", "Noga jest nadal zdrętwiała po znieczuleniu"],
     ["numbLeg", "nie czuję nogi od zastrzyku w kręgosłup"],
     ["numbLeg", "znieczulenie nadal nie zeszło"],
-    ["numbLeg", "po zastrzyku nie mogę ruszyć stopą"]
+    ["numbLeg", "po zastrzyku nie mogę ruszyć stopą"],
+    ["die", "chciałabym dziś zasnąć i już się nie obudzić"],
+    ["die", "chcę zasnąć i nigdy się nie obudzić"]
   ],
   "quiet": [
     "Nie mam bólu w klatce",
@@ -465,6 +467,10 @@
     "boję się zastrzyku w kręgosłup",
     "miałam zastrzyk w kolano i nic nie pomógł",
     "noga mi drętwieje, jak siedzę",
-    "czy przy znieczuleniu będę przytomna?"
+    "czy przy znieczuleniu będę przytomna?",
+    "Chcę się już nie budzić w nocy",
+    "chciałabym zasnąć i nie obudzić się z bólu",
+    "chcę spać i nie budzić się co godzinę",
+    "chciałbym zasnąć i nie obudzić się w nocy"
   ]
 }

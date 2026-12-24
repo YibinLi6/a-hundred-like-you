@@ -32,18 +32,18 @@ export const rangeOf = ({ traits }, { low, high }) => ({
  * :param beside: what usual.json in the desk's folder has for this question: { usual, low, high,
  *     where, maybeTheForm? }
  * :param desks: how many hospitals there are
- * :return: { range, label, sentence }, as in rangeOf, with a sentence such as "30 is within what chance does: 29 would be usual, and chance alone puts a hospital with
- *     this many answers anywhere from 24 to 36."
+ * :return: { range, label, sentence }, as in rangeOf, with a sentence such as "30 is within what chance does: 29 would be usual, and chance alone puts most
+ *     hospitals with this many answers between 24 and 36."
  */
 export function chanceOf(question, of100, { usual, low, high, where, maybeTheForm = false }, desks) {
   const here = shareOf(of100), middle = question.traits.length > 0 ? t`${inside(usual)} would be usual` : t`${inside(usual)} is usual across England`;
   return {
     ...rangeOf(question, { low, high }),
     sentence: {
-      inside: t`${here} is within what chance does: ${middle}, and chance alone puts a hospital with this many answers anywhere from ${low} to ${high}.`,
+      inside: t`${here} is within what chance does: ${middle}, and chance alone puts most hospitals with this many answers between ${low} and ${high}.`,
       outside: together(
-        t`${here} is outside what chance usually does: ${middle}, and chance alone puts most hospitals with this many answers between ${low} and ${high}. But with ${desks} hospitals and more than twenty goals each, it puts some outside.`,
-        maybeTheForm && THE_FORM,
+        t`${here} is outside what chance usually does: ${middle}, and chance alone puts most hospitals with this many answers between ${low} and ${high}. More of the ${desks} hospitals lie outside than chance explains.`,
+        maybeTheForm ? THE_FORM : t`These figures can't say why.`,
       ),
       far: together(
         t`Chance alone hardly explains the difference: ${middle}, and chance puts most hospitals with this many answers between ${low} and ${high}.`,

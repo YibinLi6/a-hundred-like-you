@@ -66,7 +66,7 @@ export default {
   thanBefore: ["pentru {n} din 100 a fost mai bine decât înainte de operație", "pentru {n} a fost la fel", "pentru {n} a fost mai rău", "pentru {n} din 100 a fost la fel ca înainte de operație", "pentru nimeni nu a fost mai rău"],
   worseFirst: (joint) => [`au spus că problemele ${JOINT[joint].at} erau la fel ca înainte sau mai mari`, "{n} au spus că erau mult mai mici"],
 
-  within: (usual, low, high) => `Asta intră în ce face întâmplarea: ${usual}, iar numai din întâmplare un spital cu atâtea răspunsuri ajunge între ${low} și ${high}.`,
+  within: (usual, low, high) => `Asta intră în ce face întâmplarea: ${usual}, iar numai din întâmplare cele mai multe spitale cu atâtea răspunsuri ajung între ${low} și ${high}.`,
   outside: (usual, low, high) => `Asta este puțin în afara a ce face de obicei întâmplarea: ${usual}, iar numai din întâmplare cele mai multe spitale cu atâtea răspunsuri ajung între ${low} și ${high}, dar nu toate.`,
   far: (usual, low, high) => `Întâmplarea singură abia dacă explică diferența: ${usual}, iar din întâmplare cele mai multe spitale cu atâtea răspunsuri ajung între ${low} și ${high}.`,
   usual: (n, alike) => `${alike ? "la oamenii care au pornit la fel" : "în toată Anglia"} obișnuit este ${n} din 100`,
@@ -92,6 +92,7 @@ export default {
   missing: (regions) => `Aici nu sunt numărate ${regions}: cifrele de acolo nu pot fi citite acum.`,
   notSent: (site) => `Nu s-a trimis nimic, așa că nu știu ce ar spune acel site. Mă puteți întreba din nou sau puteți deschide singur pagina lui: ${site}.`,
   noAnswer: (site) => `Acel site nu a răspuns, așa că nu știu ce ar spune. Încercați din nou peste puțin timp sau deschideți singur pagina lui: ${site}.`,
+  tooMuch: (site) => `Acel site voia să folosească AI-ul mai mult decât merită o întrebare, așa că l-am oprit. Puteți deschide singur pagina lui: ${site}.`, // not read yet
   noHospital: "Nu ați ales niciun spital, așa că nu a fost întrebat nimeni. Întrebați-mă din nou când vreți să alegeți unul.",
 
   desks: { evidence: "Punctul de informare despre studii", recovery: "Punctul de informare despre recuperare", hospital: (place) => `Punctul de informare pentru ${place}` },

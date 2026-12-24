@@ -76,7 +76,7 @@ export function sowing(world) {
       }
 
       const answer = async () => {
-        await page.locator("#found blockquote").waitFor();
+        for (const theirs of ["blockquote", "h3"]) await page.locator(`#found ${theirs}`).waitFor(); // after a reload the card comes later
         assert.equal(await titleOf(page), "Two other websites have answered.");
         assert.equal(await textOf(page, "#found blockquote"), LIST);
         assert.match(await textOf(page, "#found .quoted"), /^Sow Clock is somebody else's website\. We don't run it and haven't checked it\. .+ The guide asked: What does your catalog say can be sown outdoors in May .+ first harvest\.$/);

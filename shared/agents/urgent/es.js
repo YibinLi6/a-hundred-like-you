@@ -111,7 +111,7 @@ const words = {
     quitarme/quitarse la vida | quitarme/quitarse de en medio | acabar con mi/su vida | acabar con todo | no … sentido … vivir/viva/vivo/viviendo | no tiene/veo/encuentro/le sentido ~ | no merece/vale la pena vivir/seguir | para qué … vivir/viviendo/vivo/viva | para qué ~
     tirarme/tirarse/lanzarme/arrojarme/saltar por/desde/de/al/a el/la/un/una/las balcón/ventana/puente/azotea/tejado/vías/tren | tirarme/tirarse/lanzarme/arrojarme/saltar al/del tren/metro/vacío/balcón/puente/tejado | voy/va a tirar/lanzar por/desde/de/al el/la/un/una balcón/ventana/puente/azotea/tejado | voy/va a tirar/lanzar al tren/metro | carta/nota de despedida/suicidio | ahorcarme/ahorcarse | me ahorco/ahorcaría | pegarme/pegarse un tiro`,
   noWaking: "dormirme y no … despert* | no … despertar/despertarme nunca/más/jamás | ojalá no … despert*/despierte | no despertarme mañana",
-  wakeWith: "anestesia/operación/quirófano/cirugía | despertarme/despertar con/por/a/cada/temprano/tan/en/durante/tantas/de",
+  wakeWith: "anestesia/operación/quirófano/cirugía | despertarme/despertar con/por/a/cada/temprano/tan/en/durante/tantas/de | despertarme/despertar más por/con/de/cada/a/en/tan/durante | despertara/despertase/despertaran/despierte/despierten el/la/los/las/por/con/cada/de/tanto/a",
   despairAlone: "quiero que se acabe/termine todo | quiero que todo se acabe/termine | ya no puedo más | no puedo más | no puedo seguir | no puedo seguir así | no aguanto más | ya no aguanto más",
   harm: `
     ganas/quiero/pienso/quería … cortarme | cortarme las venas | me corto los/las brazos/muñecas/piernas/venas | autolesion* | me hago cortes | me he hecho cortes | me corté las venas/muñecas | cuchilla … brazo/brazos/muñeca/muñecas
