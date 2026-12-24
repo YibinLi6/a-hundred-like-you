@@ -4,6 +4,8 @@
 
 const ALL = ["en", "es", "fr", "de", "it", "pt", "pl", "ro", "tr", "zh"];
 const PATIENCE = 3000; // ms to wait for a file
+const SLICE = 15; // ms of work, then the page has its turn: it draws, and hears a tap
+const PAUSE = 30; // ms for the page while nobody waits for the work
 
 /** Lets the page draw, and hear a tap, before the next piece of work. A timer would do that late where nobody looks. */
 export const breathe = () => new Promise((goOn) => {
@@ -11,6 +13,30 @@ export const breathe = () => new Promise((goOn) => {
   port1.onmessage = () => { port1.close(); goOn(); };
   port2.postMessage(null);
 });
+/** The same while nobody waits for the work. An idle moment would do, but a slow phone has none while the people on our page move. */
+export const pause = () => new Promise((goOn) => { setTimeout(goOn, PAUSE); });
+
+/** Works a little at a time. step() does something and says whether there is more, and rest() ends when it may go on. */
+export async function inSlices(step, rest) {
+  for (let from = performance.now(); step();) {
+    if (performance.now() - from < SLICE) continue;
+    await rest();
+    from = performance.now();
+  }
+}
+
+let ahead = 0;
+/** Work that has the right of way: getting ready to read the visitor's words goes before getting ready to read an answer. */
+export async function goesFirst(work) {
+  ahead += 1;
+  try {
+    return await work();
+  } finally {
+    ahead -= 1;
+  }
+}
+/** Whether whoever can wait should do so. */
+export const isBehind = () => ahead > 0;
 
 export class LanguageFiles {
   #files;
