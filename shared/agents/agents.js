@@ -493,6 +493,8 @@ export class Agents extends Emitter {
     if (turn.agreed) await this.#options.prepare(""); // or withoutAi() has done it
     const isFault = failure.code !== "no-ai", isOpen = ({ request }) => requests.some((one) => one.request === request);
     turn.told = turn.told.filter((report) => !isOpen(report)); // that they did not answer is no longer true
+    // Whom this page may ask stands in its manifest. Somebody can write before it has come, and with no AI on nothing else waits for it.
+    if (!isFault && !this.#manifest) await this.#toBeHere().catch(() => {});
     const allowed = [];
     for (const one of requests) {
       const isSent = turn.sent.some(({ to, what }) => to === one.host && what === one.request);

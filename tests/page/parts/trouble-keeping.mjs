@@ -118,8 +118,7 @@ export function troubleKeeping(world) {
     const asked = await textOf(page, "dialog.asked");
     assert.match(asked, /1 other website /);
     assert.match(asked, new RegExp(`New knee: ${words.replace("?", "\\?")} The page was loaded again before an answer came\\.`));
-    assert.match(asked, new RegExp(`${length} calls to an AI`));
-    assert.match(asked, /One of them got no answer\./);
+    assert.match(asked, length > 1 ? new RegExp(`${length} calls to an AI .*One of them got no answer\\.`) : /1 call to an AI .*No answer came back\./);
   });
 
   // They have looked at "Check our work", come back by its link, and tapped "Start again", because others use this computer.
