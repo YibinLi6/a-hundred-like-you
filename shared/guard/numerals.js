@@ -81,6 +81,12 @@ export function hasTheSameNumbers(translation, text) {
   return ours.every((value) => value === 1 || Math.max(often(all, value), often([...theirs, ...inHan], value)) >= often(ours, value)) && theirs.every((value) => known.has(value));
 }
 
+/** Every number in a text, those in a time as well: [{ start, end, value }]. */
+export function allNumbers(text) {
+  const { text: read, place } = inDigits(text);
+  return placesOf(ANY, read).map((found) => ({ ...place(found.start, found.end), value: valueOf(found.text) }));
+}
+
 /** Numbers that are no time: [{ start, end, value, isEveryday }]. Those of everyday talk are here only if a card that is named for them has to have them. */
 export function findNumbers(text) {
   const { text: read, place } = inDigits(text);

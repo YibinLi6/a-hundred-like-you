@@ -669,7 +669,7 @@
     "when": "weeks 6 to 12",
     "topics": ["fly", "flying", "flight", "plane", "airport", "airport alarm", "holiday", "travel", "long journey", "long trip", "public transport", "abroad"],
     "appliesTo": "People in England after a planned new knee or hip.",
-    "limits": "Long trips can cause a blood clot, more so if you are over 60. If a trip can't wait, get up or stop about every hour, walk a little and drink water. No study has settled this, and surgeons differ, so ask yours before you book. Tell your airline and insurer. A new joint can set off airport alarms.",
+    "limits": "Long trips can cause a blood clot, more so if you are over 60. If a trip can't wait, get up or stop about every hour, walk a little and drink water. No study shows how long to wait. Surgeons differ, so ask yours before you book. Tell your airline and insurer. A new joint can set off airport alarms.",
     "source": "Royal National Orthopaedic Hospital, guide to hip and knee replacement",
     "url": "https://www.rnoh.nhs.uk/patients-and-visitors/patient-information-guides/patients-guide-hip-and-knee-joint-replacement-surgery",
     "basis": "official advice",
@@ -687,7 +687,7 @@
   {
     "ref": "H25",
     "title": "Sex after the operation",
-    "says": "The NHS says to avoid sex for 6 to 8 weeks after a new hip. After a new knee, one hospital's page says 4 to 6 weeks, once you feel ready and without straining the knee. Others set no time and say to wait until it is comfortable.",
+    "says": "The NHS says to avoid sex for 6 to 8 weeks after a new hip. After a new knee, one hospital's page says 4 to 6 weeks, once you feel ready and without straining the knee. Another hospital sets no time for a new knee: sex is safe, it says, unless it hurts or your surgeon says otherwise.",
     "joints": ["knee", "hip"],
     "goals": [],
     "situations": ["after"],

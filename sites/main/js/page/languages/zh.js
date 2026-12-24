@@ -1212,7 +1212,7 @@ const sentences = {
   "The AI got stuck on this one. Please ask again in other words.": "AI这次卡住了。请换个说法再问一次。",
   "The AI gave no answer. Please try again.": "AI没有给出回答。请再试一次。",
   "The page could not load all of its own files. Check your connection and try again.": "本页没能加载自己的全部文件。请检查网络连接，然后再试一次。", // not read yet
-  "Something went wrong with the AI. Please try again. Everything also works by tapping.": "AI出了点问题。请再试一次。只靠点选，所有功能也都能用。",
+  "Something went wrong with the AI. Please try again, or go on by tapping.": "AI出了点问题。请再试一次，或用点选的方式继续。",
   "Our free AI can't be reached just now. You can go on by tapping, or add your own key.": "现在连接不上我们的免费AI。您可以用点选的方式继续，或填写自己的密钥。",
   "Our free AI allowance for today is used up. You can go on by tapping, or add your own key.": "我们今天的免费AI额度用完了。您可以用点选的方式继续，或填写自己的密钥。",
   "Our free AI is busy just now. Please try again in a minute, go on by tapping, or add your own key.": "我们的免费AI现在很忙。请过一分钟再试，用点选的方式继续，或填写自己的密钥。",
@@ -1336,7 +1336,7 @@ const sentences = {
   "A new hip in {1}": "{1}换髋关节", // not read yet
   "Chest pain, trouble breathing, a bad fall, can't stop shivering, or something feels seriously wrong": "胸口痛、呼吸困难、摔得很重、一直发抖停不下来，或觉得出了严重的问题", // not read yet
   "Leg throbs or swells more, more pain, wound leaks, fever, the knee gives way, or anything else that can't wait": "腿一跳一跳地痛或更肿、更痛、伤口渗液、发烧、膝关节突然发软，或其他不能等的情况", // not read yet
-  "Chest pain, trouble breathing, a bad fall, can't stop shivering, sudden very bad hip pain, can't stand on that leg, or it looks shorter or turned": "胸口痛、呼吸困难、摔得很重、一直发抖停不下来、髋关节突然剧痛、那条腿撑不住身体，或腿看起来变短、歪了", // not read yet
+  "Chest pain, trouble breathing, a bad fall, can't stop shivering, sudden very bad hip pain, can't stand on that leg, or it looks shorter or turned": "胸口痛、呼吸困难、摔得很重、一直发抖停不下来、髋关节突然剧痛、那条腿撑不住身体，或腿看起来变短或歪了", // not read yet
   "Hip or leg throbs or swells more, more pain, wound leaks, fever, or anything else that can't wait": "髋部或腿一跳一跳地痛或更肿、更痛、伤口渗液、发烧，或其他不能等的情况", // not read yet
   "Leg throbs or swells more, more pain, wound leaks, fever, or anything else that can't wait": "腿一跳一跳地痛或更肿、更痛、伤口渗液、发烧，或其他不能等的情况", // not read yet
   "Recovery desk": "康复网页", // not read yet

@@ -4,7 +4,7 @@
 import { inWords, placeName } from "../../count/sentences.js";
 import { el } from "../../ui/dom.js";
 import { askingFor } from "../../ui/guide.js";
-import { capital, list, ours, spokenNow, t, together } from "../../ui/translate.js";
+import { capital, ENGLISH, list, ours, spokenNow, t, together } from "../../ui/translate.js";
 import { DESKS, SAY, short } from "./wording.js";
 
 /** Whose website it is, by its kind (see Partners.siteOf). An address alone tells nobody that. */
@@ -23,6 +23,12 @@ export const nameOf = (site) => (site.kind === "partner" ? site.name : capital(i
 export const askedOne = (site) => [nameOf(site), WHOSE[site.kind], site.host];
 /** For whoever is to say yes: that they may not be able to read the answer. A hospital's desk sends numbers, and the page has the words for them. */
 export const inWhichLanguage = (sites) => (sites.every(({ kind, languages = ["en"] }) => kind === "hospital" || languages.includes(spokenNow().code)) ? null : t`The answer may be in English.`);
+
+/** Where to read on at a website of ours: on its page in the language that this page is in, if all of it can be read in that. */
+export function pageOf({ url, languages = [] }) {
+  const { code } = spokenNow();
+  return code !== ENGLISH.code && languages.includes(code) ? new URL(code, url).href : url;
+}
 
 /** The websites that these offers go to, each of them once. */
 const sitesOf = (offers) => [...new Map(offers.map(({ site }) => [site.host, site])).values()];
