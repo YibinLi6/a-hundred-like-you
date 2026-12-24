@@ -15,7 +15,8 @@ import { inRoot, isStarted, readJson, writeJson } from "../tools/files.mjs";
  * What the sites are built from. Some of their pages tell what is in docs and research, and that is also about
  * 2024/25. In the test nobody opens these pages, and "--rehearse" lists every file that is opened.
  */
-const NEEDED = ["docs", "kit", "research", "shared", "sites", "tools", "vendor", "worker/src", "tests/sites.mjs", "package.json"];
+const NEEDED = ["docs", "examples", "kit", "research", "shared", "sites", "tools", "vendor", "worker/src",
+  "tests/sites.mjs", "package.json"];
 const STAYS = [".private", "dist"]; // its own keys, and the desks that it has built before
 const HOME = inRoot("dist", "two-years");
 const inCopy = (...parts) => path.join(HOME, ...parts);
