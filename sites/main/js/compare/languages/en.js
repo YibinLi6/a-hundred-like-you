@@ -34,11 +34,12 @@ export default {
   everyone: (all) => `Of everyone, it was ${all}.`,
   ages: (could, a, b, c, d) => `Of 100 people under 60, ${a} ${could}. Between 60 and 69 it was ${b}, between 70 and 79 it was ${c}, and from 80 on it was ${d}.`,
   hardly: "That is hardly a difference.",
+  chance: "Chance alone could make that difference.",
 
   // The same for the visitor alone, where there are enough people like them: first those who are like them in all they
   // told, but for this one thing. A language without these has the ones above for everybody.
   bothLikeYou: (who, n, could, others, m) => `Among people like you otherwise, ${n} of 100 ${who} ${could}, and ${m} of 100 ${others}.`,
-  ofEveryone: (who, n, others, m) => `Of everyone, it was ${n} of 100 ${who} and ${m} of 100 ${others}.`,
+  ofEveryone: (n, m) => `Of everyone, it was ${n} and ${m}.`,
   whoLikeYou: (age) => AGED_LIKE_YOU[age],
   everyoneLikeYou: (all) => `Of all people like you, it was ${all}.`,
   agesLikeYou: (could, a, b, c, d) => `Of 100 people like you under 60, ${a} ${could}. Between 60 and 69 it was ${b}, between 70 and 79 it was ${c}, and from 80 on it was ${d}.`,
@@ -54,7 +55,7 @@ export default {
   butOf: (who, n) => `But of 100 ${who}, it was ${n}.`,
   butOfBoth: (who, n, others, m) => `But of 100 ${who}, it was ${n}, and of 100 ${others}, ${m}.`,
   asEveryone: "For people like you it was much the same as for everyone.",
-  littleDifference: "What you have in common with them made little difference here.",
+  littleDifference: "Counted by one thing at a time, it was much the same, too.",
   untold: "You have said nothing about yourself for this, so the figure on the page is everyone's.",
   oneForAll: (all) => `For this question nobody is told apart by anything they said, so there is one figure for everyone: ${all} of 100.`,
 

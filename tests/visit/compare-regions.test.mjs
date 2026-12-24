@@ -114,3 +114,23 @@ test("when a region comes in later, the answer and the rows change together", { 
   assert.equal(visit.comparison.canCount(question, "age"), true);
   holds(now, []);
 });
+
+test("a group that somebody chose isn't kept when a region is missing and fewer than 100 people are left in it", { skip }, async () => {
+  const id = "hip-pain", open = () => Count.open({ base: "http://main.test/", fetch: world.fetch, patience: 1500 });
+  const visit = new Visit({ catalogue, count: await open(), partners: null });
+  visit.setJoint("hip");
+  visit.add(id);
+  for (const { name } of visit.toAsk()) name.startsWith("now:") ? visit.tap(name, "4") : visit.skip(name);
+  await visit.answer(id);
+  const { step, answer } = visit.shown(id);
+  visit.choose(id, "everyone"); // there and back on the switch
+  visit.choose(id, step);
+  // They come back after a reload, and one region doesn't answer
+  world.break(`http://south-east.test/bundles/${id}.bin`, "missing");
+  const later = new Visit({ catalogue, count: await open(), partners: null });
+  await later.restore(visit.snapshot());
+  await later.answer(id);
+  const now = later.shown(id), were = answer.steps[step].people, are = now.answer.steps[step].people;
+  assert.ok(were >= ENOUGH_PEOPLE && are < ENOUGH_PEOPLE, `${were} people, then ${are}`);
+  assert.deepEqual([now.step, now.group], ["everyone", "everyone"]);
+});

@@ -68,7 +68,7 @@ async function ask(page, words) {
 }
 
 export function comparePart(world) {
-  test("the rows lead from everyone to the people like the visitor, one thing in common after the other", async (t) => {
+  test("the rows: everyone, then all with one thing in common with the visitor, as they were asked, and last the people like them", async (t) => {
     const asked = [];
     const page = await openPage(t, world.sites, { kept: visitWith(["knee-kneel"], HERS), before: (page) => page.on("request", (request) => asked.push(new URL(request.url()).pathname)) });
     const ofOurs = () => asked.filter((path) => /\/js\/compare\/|\/compared\.js$|\/compare\.css$/.test(path));
@@ -79,12 +79,12 @@ export function comparePart(world) {
     assert.equal(await page.evaluate(() => document.activeElement.textContent), `Why ${LIKE_HER.of100} and not ${EVERYONE.of100}?`);
     await counted(page);
     assert.deepEqual(await rows(page), [
-      ["Everyone", EVERYONE.of100], ["Women", WOMEN.of100], ["People with a disability", WITH_DISABILITY.of100],
-      ["People who could not kneel down and get up again before the operation", AS_BEFORE.of100], ["People like you", LIKE_HER.of100],
+      ["Everyone", EVERYONE.of100], ["People who could not kneel down and get up again before the operation", AS_BEFORE.of100],
+      ["People with a disability", WITH_DISABILITY.of100], ["Women", WOMEN.of100], ["People like you", LIKE_HER.of100],
     ]);
     assert.deepEqual(await pressed(page), ["People like you"]);
     const said = await textOf(page, "#compare");
-    assert.ok(said.includes("Nobody can say what caused it. These people only had this in common with you."), said);
+    assert.ok(said.includes("Nobody can say what caused it. Compare each row with the first one."), said);
     assert.ok(ofOurs().length > 2, "it comes with the answer");
   });
 
@@ -107,6 +107,31 @@ export function comparePart(world) {
     await page.locator("#compare .set", { hasText: "Everyone" }).dblclick({ delay: 60 }); // an unsure hand
     assert.match(await titleOf(page), new RegExp(`^${EVERYONE.of100} of 100 people could `));
     assert.deepEqual(await pressed(page), ["Everyone"]);
+  });
+
+  test("what stands below the rows fits how far they lie apart, and when chance could do it nobody asks why", async (t) => {
+    const openFor = async (id, taps) => {
+      const page = await openPage(t, world.sites, at(visitWith([id], { taps }), id));
+      await answered(page);
+      await counted(page);
+      return page;
+    };
+    // 579 people like the visitor. Their range has everyone's figure in it.
+    const few = await openFor("hip-pain", { "now:hip-pain": "2", disability: "yes", anxious: null }), [[, all], ...others] = await rows(few), mine = others.at(-1)[1];
+    assert.ok(mine - all > 2, `${mine} and ${all}`);
+    assert.equal(await textOf(few, "#compare h2"), "How was it for others?");
+    assert.match(await textOf(few, "#compare .compared"), /Nobody can say what caused the difference\. Compare each row with the first one\. The fewer people there are, the more chance moves a figure\./);
+    assert.match(await ask(few, "Why is my number higher than everyone's?"), new RegExp(`^${mine} of 100 people like you [^.]+\\. Of everyone, it was ${all} of 100\\. Chance alone could make that difference\\.`));
+
+    const pair = await openFor("knee-kneel", { "now:knee-kneel": "3", disability: "yes", sex: null });
+    await countBy(pair, "disability");
+    assert.deepEqual((await rows(pair)).map(([, number]) => number), ["3 yes any", "3 no any"].map((group) => kneeling(group).of100));
+    assert.match(await textOf(pair, "#compare .compared"), /Chance alone could make that difference\. The fewer people there are, the more chance moves a figure\./);
+
+    const same = await openFor("knee-wound", {}), of100 = ages["knee-wound"].any.map((group) => share(group).of100);
+    assert.deepEqual((await rows(same)).map(([, number]) => number), of100);
+    assert.ok(Math.max(...of100) - Math.min(...of100) <= 2, String(of100));
+    assert.match(await textOf(same, "#compare .compared"), /That is hardly a difference\. These four are counted from NHS England's files, not by the desks\./);
   });
 
   test("a few words count it again: by women and men, by how it was before, by age", async (t) => {
@@ -278,7 +303,7 @@ export function comparePart(world) {
       await counted(page);
       await print(page);
       const said = await textOf(page, "#compare");
-      assert.ok(said.startsWith(`Why ${LIKE_HER.of100} and not ${EVERYONE.of100}? `) && said.endsWith("These people only had this in common with you."), `${width}: ${said}`);
+      assert.ok(said.startsWith(`Why ${LIKE_HER.of100} and not ${EVERYONE.of100}? `) && said.endsWith("Compare each row with the first one."), `${width}: ${said}`);
       assert.equal(await page.locator("#compare .by").isVisible(), false);
     }
   });

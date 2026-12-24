@@ -25,9 +25,10 @@ export default {
   everyone: (all) => `Unter allen waren es ${all} von 100.`,
   ages: (could, a, b, c, d) => `${a} von 100 Menschen unter 60 ${could}. Zwischen 60 und 69 waren es ${b}, zwischen 70 und 79 waren es ${c}, und ab 80 waren es ${d}.`,
   hardly: "Das ist kaum ein Unterschied.",
+  chance: "Dieser Unterschied könnte auch reiner Zufall sein.",
 
   bothLikeYou: (who, n, could, others, m) => `Unter denen, die sonst angefangen haben wie Sie: ${n} von 100 ${closed(who)} ${could}, und unter 100 ${closed(others)} waren es ${m}.`,
-  ofEveryone: (who, n, others, m) => `Unter allen waren es ${n} von 100 ${closed(who)} und ${m} von 100 ${others}.`,
+  ofEveryone: (n, m) => `Unter allen waren es ${n} und ${m}.`,
   whoLikeYou: (age) => `${WHO.age[age]}, ${ALIKE}`,
   everyoneLikeYou: (all) => `Unter allen, ${ALIKE}, waren es ${all} von 100.`,
   agesLikeYou: (could, a, b, c, d) => `${a} von 100 Menschen unter 60, ${ALIKE}, ${could}. Zwischen 60 und 69 waren es ${b}, zwischen 70 und 79 waren es ${c}, und ab 80 waren es ${d}.`,
@@ -41,7 +42,7 @@ export default {
   butOf: (who, n) => `Aber unter 100 ${closed(who)} waren es ${n}.`,
   butOfBoth: (who, n, others, m) => `Aber unter 100 ${closed(who)} waren es ${n}, und unter 100 ${closed(others)} waren es ${m}.`,
   asEveryone: `Bei denen, ${ALIKE}, war es fast wie bei allen.`,
-  littleDifference: "Was Sie mit ihnen gemeinsam haben, machte hier wenig Unterschied.",
+  littleDifference: "Auch wenn man jeweils nur nach einer Sache zählt, war es fast gleich.",
   untold: "Dazu haben Sie nichts über sich gesagt, deshalb gilt die Zahl auf der Seite für alle.",
   oneForAll: (all) => `Bei dieser Frage unterscheidet die Menschen nichts von dem, was sie gesagt haben. Deshalb gibt es eine einzige Zahl für alle: ${all} von 100.`,
 
