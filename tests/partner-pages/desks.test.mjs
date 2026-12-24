@@ -222,8 +222,8 @@ test("the range that is usual, and what we say about it, comes from the records,
   for (const { code, page } of desks) {
     const reason = sources.limits.do_not_compare[code], here = page.questions.filter(({ whose }) => whose === "here");
     if (reason) {
-      const words = [`For this hospital we can't say what would be usual. ${reason} ${RECORDS_ONLY}`, "Here, too, we can't say what would be usual, for the reason above."];
-      assert.deepEqual(page.reason.filter((one) => one.includes("say what would be usual")), words.slice(0, new Set(here.map(({ id }) => id.split("-")[0])).size), code);
+      const words = `For this hospital we can't say what would be usual. ${reason} ${RECORDS_ONLY}`;
+      assert.deepEqual(page.reason.filter((one) => one.includes("say what would be usual")), here.length ? [words] : [], code);
     }
     const explained = here.filter(({ notes }) => notes[0].includes(WHAT_IS_USUAL)), first = here.filter(({ list }, i) => list.endsWith("-title") && here.findIndex((one) => one.list === list) === i);
     assert.deepEqual(explained.map(({ id }) => id), reason ? [] : first.map(({ id }) => id), `${code}: what is usual is explained with the first figure for each joint`);
@@ -337,7 +337,7 @@ test("the problems people reported are a list of their own on the page of every 
 test("a hospital reads how many people NHS England had to blank out, and sees them", when, () => {
   for (const { code, own, page: { ownDesk: { words, drawn, early } } } of desks) {
     const { people, blanked } = again.get(code), all = blanked === people;
-    assert.ok(words.some((one) => one.startsWith(`NHS England's files hold ${grouped(people)} people from this hospital. They leave out the age and sex of ${all ? "all" : grouped(blanked)} of them, so that nobody is recognised. That is right`)), `${code}: ${words.join(" ")}`);
+    assert.ok(words.some((one) => one.startsWith(`NHS England's files leave out the age and sex of ${all ? "all" : `${grouped(blanked)} of the`} ${grouped(people)} people from this hospital, so that nobody is recognised. `)), `${code}: ${words.join(" ")}`);
     assert.equal(words[0], `${people > 100 ? "A hundred" : `The ${people}`} people from this hospital as the public file shows them, blank where age and sex are left out.`, code);
     const count = Math.min(people, 100), blank = Number(drawn.blank);
     assert.deepEqual([drawn.of, drawn.count], [String(count), String(count)], code);

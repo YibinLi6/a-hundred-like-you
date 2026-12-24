@@ -1,5 +1,5 @@
 // Did the figures hold? For each goal, the figure the page would have told people in a year that
-// nobody had looked at, against what came true. One large picture to read, and a small one of every goal.
+// nobody here had looked at, against what came true. One large picture to read, and a small one of every goal.
 
 import { sceneOf } from "../../crowd/draw.js";
 import { calm, el, fill, number } from "../../ui/dom.js";

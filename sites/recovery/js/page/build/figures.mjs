@@ -32,9 +32,9 @@ export function drawFigures(names) {
     sheet: html`<svg class="ears" aria-hidden="true">${[...drawn].map(([name, { shapes }]) => html`<g id="person-${name}">${shapes}</g>`)}</svg>`,
     /** In a narrow place she gets smaller and still stands on the line. */
     onLine: (name) => html`<svg viewBox="0 0 ${ROOM.width} ${ROOM.height}" preserveAspectRatio="xMinYMax" aria-hidden="true"><use href="#person-${name}"/></svg>`,
-    /** As large as the picture itself. She is 10em tall in all of them. */
+    /** As large as the picture itself. She is 1em tall in all of them. */
     onCard(name) {
-      const [left, top, right, bottom] = drawn.get(name).bounds, em = (units) => (units / SIZE * 10).toFixed(2);
+      const [left, top, right, bottom] = drawn.get(name).bounds, em = (units) => (units / SIZE).toFixed(3);
       return html`<svg class="picture" viewBox="${left} ${top} ${right - left} ${bottom - top}" style="width:${em(right - left)}em;height:${em(bottom - top)}em" aria-hidden="true"><use href="#person-${name}"/></svg>`;
     },
   };

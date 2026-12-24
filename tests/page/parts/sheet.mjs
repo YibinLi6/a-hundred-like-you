@@ -180,7 +180,7 @@ export function sheet(world) {
   test("somebody who lives alone gets that question, with one line of the recovery desk's advice", async (t) => {
     const page = await openPage(t, world.sites, { kept: visitWith(["knee-kneel", "knee-night"], { words: ["I live alone and want to kneel and sleep"], cards: ["H04"], taps: HER }), place: SHEET });
     await whole(page, 2);
-    assert.match((await line(page, "H04").innerText()).replace(/\s+/g, " "), /^The first weeks I live alone\. What must be in place before you send me home, and who will arrange it\? The NHS says it is good to have an adult there to help for at least 24 hours after the operation\. Leave this out$/);
+    assert.match((await line(page, "H04").innerText()).replace(/\s+/g, " "), /^The first weeks I live alone\. What must be in place before you send me home, and who will arrange it\? The NHS says it is good to have an adult there to help for at least the first 24 hours after surgery\. Leave this out$/);
     assert.equal(await page.locator("#sheet .table .asks li .fine").count(), 1);
   });
 

@@ -1,0 +1,21 @@
+/* What unfolds with a tap and folds with one more: a line between two rules, with a plus at its end that
+   becomes a minus. The hospital desks, the evidence desk and the recovery desk have the same copy of this file. */
+.fold { border-block: var(--line) solid; }
+.fold + .fold { border-top: 0; }
+.fold > summary { position: relative; display: block; min-height: var(--touch); padding: .75rem 2.5rem .7rem 0; cursor: pointer; }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary::before, .fold > summary::after { content: ""; position: absolute; top: calc(50% - var(--line) / 2); right: .125rem; width: 1.25rem; border-top: var(--line) solid; }
+.fold:not([open]) > summary::after { transform: rotate(90deg); }
+.fold[open] > summary::before, .fold[open] > summary::after { top: 1.7rem; }
+
+/* The other sources of a card. */
+.also summary { width: max-content; padding: .3rem 0; cursor: pointer; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .18em; }
+.also li { padding: .3rem 0; }
+@media (pointer: coarse) { .also summary { padding: .85rem 0; } .also li { padding: .8rem 0; } }
+
+/* On paper all is unfolded. */
+@media print {
+  .fold > summary::before, .fold > summary::after, .also summary { display: none; }
+  .also li { padding: .2rem 0; }
+  details::details-content { content-visibility: visible; }
+}

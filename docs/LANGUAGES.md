@@ -23,6 +23,9 @@ line. Whoever reads that language next looks for this mark.
 - When the guide wants to ask another website, the visitor reads the question in their own language,
   and below it the English words that would go out.
 - The sheet has two pages: one in their language, and the same in English for the surgeon.
+- Our websites about research and about the first weeks at home can be read in Spanish and Chinese, too. They offer
+  it in the same way, and the guide there answers in the words of these pages. A link from the main page leads to
+  them in the language that the main page is in at that moment, whatever the browser asks for.
 
 ## The languages
 
@@ -61,14 +64,19 @@ The cards of these two websites are translated, too. Each file lies beside the E
 [`cards.es.json`](../sites/recovery/cards.es.json) and [`cards.zh.json`](../sites/recovery/cards.zh.json) about the
 first weeks at home, [`cards.es.json`](../sites/evidence/cards.es.json) and
 [`cards.zh.json`](../sites/evidence/cards.zh.json) about research. A line has the English text as it stands on the
-card, a colon, and the same text in the other language, with as many sentences. An AI wrote them and no person has
-checked them yet. The page says so on every card, and shows the English with one tap. Three things to know:
+card, a colon, and the same text in the other language, with as many sentences. An AI wrote them. In December 2026 a
+second AI, from another company, and an agent of ours, an AI as well, read all 55 cards in both languages against
+the English, and 134 places were changed. No person has checked them yet. The page says so on every card, and shows
+the English with one tap. Three things to know:
 
 - Never add or leave out a number, a "not" or whom to call. `npm test` holds each sentence against its English one.
 - The question at the end of a card goes on the visitor's list, and it has to fit somebody who asks for their
   mother as well. So the Spanish questions are worded for both.
 - The signs that need a call at once stand on our page before any website is asked. So they are in its own file as
   well, and have to say the same in both.
+
+What else these two websites say is in one file for both, [`es.js`](../sites/evidence/js/page/build/words/es.js) and
+[`zh.js`](../sites/evidence/js/page/build/words/zh.js). A sentence that our main page says as well is taken from there.
 
 If you have only ten minutes for the Chinese page, read
 [these thirty sentences](../research/languages/zh-to-check.md). They matter most.
@@ -87,6 +95,7 @@ need people. If one of these languages is yours, please correct us.
 - On the cards of our two websites about research and about the first weeks at home: the names of studies and
   leaflets, so that you find them. A card that has changed since it was translated is in English, too, until somebody
   translates it again. The page says so before a visitor agrees to ask for it.
+- The notes on where each of these cards comes from.
 - What goes to other websites.
 - The websites of the hospitals' desks.
 - What the page says before it has loaded: that it is still on its way, or that it needs JavaScript.
@@ -102,7 +111,10 @@ need people. If one of these languages is yours, please correct us.
 4. Add the language to every line in the two `plan.json` with the lines for the fridge, and translate the cards into
    a `cards.<code>.json` at the same two websites. Tell `tests/cards/translations.test.mjs` how the language says
    "not" and "only". Until then the lines and the cards stand there in English.
-5. Run `npm test`. It names what is missing.
+5. To give these two websites a page in the language, translate the file `sites/evidence/js/page/build/words/es.js`
+   as well. Then name the language in `OFFERS` in `languages.mjs` one folder up, in `sites/evidence/css/both.css`
+   and in `tests/partner-pages/languages.test.mjs`.
+6. Run `npm test`. It names what is missing.
 
 This is enough for the languages that the guide already speaks. For a new one, the guide needs a file, too,
 its lines in `shared/agents/which-ai.js`, and above all its own words for signs that can't wait:

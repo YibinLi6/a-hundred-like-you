@@ -889,24 +889,24 @@ const sentences = {
   "After a new knee: signs that need a call at once": "换膝关节后：需要马上打电话的信号",
   "After a new hip: signs that need a call at once": "换髋关节后：需要马上打电话的信号",
   "Call {1} or go to A&E if": "如果出现下面的情况，请拨打{1}或去急诊（A&E）",
-  "it gets hard to breathe, or you are breathing very fast": "呼吸变得困难，或呼吸非常快", // not read yet
-  "your leg hurts or swells and you feel short of breath": "腿痛或腿肿，并且觉得气短", // not read yet
-  "your hip or leg hurts or swells and you feel short of breath": "髋部或腿疼痛、肿胀，并且觉得气短", // not read yet
+  "it gets hard to breathe, or you are breathing very fast": "呼吸变得困难，或呼吸非常快",
+  "your leg hurts or swells and you feel short of breath": "腿痛或腿肿，并且觉得气短",
+  "your hip or leg hurts or swells and you feel short of breath": "髋部或腿疼痛或肿胀，并且觉得气短",
   "your chest or upper back hurts": "胸口或上背部疼痛",
   "your heart is beating very fast, or you have passed out": "心跳非常快，或晕倒过",
-  "you have a very high or very low temperature, or can't stop shivering": "体温非常高或非常低，或止不住地发抖", // not read yet
-  "your new hip suddenly hurts very badly, with or without a fall": "新换的髋关节突然剧烈疼痛（不管有没有摔倒）", // not read yet
+  "you have a very high or very low temperature, or can't stop shivering": "体温非常高或非常低，或止不住地发抖",
+  "your new hip suddenly hurts very badly, with or without a fall": "新换的髋关节突然剧烈疼痛（不管有没有摔倒）",
   "your leg suddenly looks shorter, or turned in or out": "腿突然看起来变短了，或向内、向外歪了",
-  "you can't move the hip, or can no longer walk or put weight on the leg, even without a fall": "髋关节动不了，或不能走路了，或那条腿撑不住身体，即使没有摔倒过", // not read yet
+  "you can't move the hip, can't walk any more, or can't put weight on the leg, even without a fall": "髋关节动不了，或不能走路了，或那条腿撑不住身体，即使没有摔倒过",
   "you have very bad hip pain after a fall or an injury": "摔倒或受伤后，髋关节剧烈疼痛",
   "your hip or leg tingles or has lost feeling after a fall or an injury": "摔倒或受伤后，髋部或腿发麻，或失去知觉",
-  "your leg looks bent or twisted after a fall or an injury": "摔倒或受伤后，腿看起来弯了或扭歪了", // not read yet
-  "you are confused or not making sense, or your speech is slurred": "神志不清、说话没有条理，或口齿不清",
+  "your leg looks bent or twisted after a fall or an injury": "摔倒或受伤后，腿看起来弯了或扭歪了",
+  "you are confused or not making sense, or your speech is slurred": "神志不清、说胡话，或口齿不清",
   "your skin turns blue, pale or blotchy (on black or brown skin, look at the palms or soles)": "皮肤发青发紫、苍白或出现斑块（肤色较深的人，请看手掌或脚底）",
   "you have a rash that does not fade when you press it": "身上有皮疹，按压时不褪色",
   "you feel unwell and think that something is seriously wrong": "感觉很不舒服，并觉得出了严重的问题",
-  "It could be a blood clot in the lungs, a broken bone, or an infection that has spread. Older people can have such an infection without a fever. Don't drive yourself. Ask someone to take you, or ask 999 for an ambulance. Take your medicines with you.": "这可能是肺部有血栓、骨折，或感染已经扩散。年纪大的人有这种感染时，可能并不发烧。不要自己开车。请别人送您去，或打999叫救护车。带上您的药。", // not read yet
-  "It could be a blood clot in the lungs or an infection that has spread. Older people can have such an infection without a fever. It could also be a broken bone, or a new hip that has slipped out of place. Don't drive yourself. Ask someone to take you, or ask 999 for an ambulance. If you can't stand on the leg, call 999. Take your medicines with you.": "这可能是肺部有血栓，或感染已经扩散。年纪大的人有这种感染时，可能并不发烧。也可能是骨折，或新换的髋关节脱位了。不要自己开车。请别人送您去，或打999叫救护车。如果那条腿撑不住身体，请拨打999。带上您的药。", // not read yet
+  "It could be a blood clot in the lungs, a broken bone, or an infection that has spread. Older people can have such an infection without a fever. Don't drive yourself. Ask someone to take you, or ask 999 for an ambulance. Take your medicines with you.": "这可能是肺部有血栓、骨折，或感染已经扩散。年纪大的人有这种感染时，可能并不发烧。不要自己开车。请别人送您去，或打999叫救护车。带上您的药。",
+  "It could be a blood clot in the lungs or an infection that has spread. Older people can have such an infection without a fever. It could also be a broken bone, or a new hip that has slipped out of place. Don't drive yourself. Ask someone to take you, or ask 999 for an ambulance. If you can't stand on the leg, call 999. Take your medicines with you.": "这可能是肺部有血栓，或感染已经扩散。年纪大的人有这种感染时，可能并不发烧。也可能是骨折，或新换的髋关节脱位了。不要自己开车。请别人送您去，或打999叫救护车。如果那条腿撑不住身体，请拨打999。带上您的药。",
   "Call {1} if": "如果出现下面的情况，请拨打{1}",
   "you have fallen and can't get up": "您摔倒了，起不来",
   "you have fallen and may have hurt your head, neck, back or hip": "您摔倒了，可能伤到了头、颈、背或髋部",
@@ -915,7 +915,7 @@ const sentences = {
   "your leg throbs or cramps": "腿一跳一跳地痛，或抽筋",
   "your hip or leg throbs or cramps": "髋部或腿一跳一跳地痛，或抽筋",
   "one leg, often the calf, swells more than before, feels hot, or turns red, blue or darker (harder to see on black or brown skin)": "一条腿（常常是小腿肚）比之前更肿、摸起来发热，或变红、变青、颜色变深（肤色较深时不容易看出来）",
-  "you have a high temperature, or feel hot, cold or shivery, but are not very ill": "发烧，或觉得发热、发冷、打寒战，但没有感到病得很重", // not read yet
+  "you have a high temperature, or feel hot, cold or shivery, but are not very ill": "发烧，或觉得发热、发冷或打寒战，但没有感到病得很重",
   "the wound leaks or has pus coming out": "伤口渗液或流脓",
   "redness, soreness, swelling or pain in the knee gets worse or does not get better": "膝关节发红、酸痛、肿胀或疼痛，越来越重或没有好转",
   "redness, soreness, swelling or pain in the hip or leg gets worse or does not get better": "髋部或腿发红、酸痛、肿胀或疼痛，越来越重或没有好转",
@@ -923,10 +923,10 @@ const sentences = {
   "you are coughing up blood": "咳血",
   "It could be an infection or a blood clot. You can also use 111 online.": "这可能是感染或血栓。您也可以使用网上的111服务。",
   "the knee locks, gives way or clicks painfully": "膝关节卡住、突然发软，或一动就响并且疼痛",
-  "you can't move the knee or put any weight on it": "膝关节动不了，或完全撑不住身体",
+  "you can't move the knee, or can't put any weight on it": "膝关节动不了，或完全撑不住身体",
   "the knee is very painful, badly swollen or has changed shape": "膝关节非常痛、肿得厉害或变了形",
   "you have had a fall and are hurt or feel unwell": "您摔倒后受了伤，或感觉不舒服",
-  "you have knocked your head without falling, and you take blood thinners": "您没有摔倒，但撞到了头，并且正在用抗凝血药（防血栓的药）", // not read yet
+  "you have knocked your head without falling, and you take blood thinners": "您没有摔倒，但撞到了头，并且正在用抗凝血药（防血栓的药）",
   "you are not sure whether to call 999": "您不确定该不该拨打999",
   "They can tell you where to get help.": "他们会告诉您可以去哪里求助。",
   "They can tell you where to get help. Call 111 too if you are not sure whether to call 999.": "他们会告诉您可以去哪里求助。如果您不确定该不该拨打999，也请拨打111。",
@@ -1181,6 +1181,7 @@ const sentences = {
   "Show its models": "显示它的模型",
   "Tap the one to use:": "请点要用的那一个：",
   "That program has no model yet. Get one there first.": "那个程序还没有模型。请先在那里下载一个。",
+  "All its models run on Ollama's servers and not on your computer, so none is offered here.": "它的模型都在Ollama的服务器上运行，不在您的电脑上，所以这里一个也不列出。",
   "Please choose the model, by the name that program uses for it.": "请选择模型，用那个程序里的名称。",
   "Stop using it": "停止使用",
   "Go on without an AI": "不用AI继续",
@@ -1334,7 +1335,7 @@ const sentences = {
   "A new hip in {1}": "{1}换髋关节", // not read yet
   "Chest pain, trouble breathing, a bad fall, can't stop shivering, or something feels seriously wrong": "胸口痛、呼吸困难、摔得很重、一直发抖停不下来，或觉得出了严重的问题", // not read yet
   "Leg throbs or swells more, more pain, wound leaks, fever, the knee gives way, or anything else that can't wait": "腿一跳一跳地痛或更肿、更痛、伤口渗液、发烧、膝关节突然发软，或其他不能等的情况", // not read yet
-  "Chest pain, trouble breathing, a bad fall, can't stop shivering, sudden very bad hip pain, can't stand on it, or the leg looks shorter or turned": "胸口痛、呼吸困难、摔得很重、一直发抖停不下来、髋关节突然剧痛、那条腿撑不住身体，或腿看起来变短、歪了", // not read yet
+  "Chest pain, trouble breathing, a bad fall, can't stop shivering, sudden very bad hip pain, can't stand on that leg, or it looks shorter or turned": "胸口痛、呼吸困难、摔得很重、一直发抖停不下来、髋关节突然剧痛、那条腿撑不住身体，或腿看起来变短或歪了", // not read yet
   "Hip or leg throbs or swells more, more pain, wound leaks, fever, or anything else that can't wait": "髋部或腿一跳一跳地痛或更肿、更痛、伤口渗液、发烧，或其他不能等的情况", // not read yet
   "Leg throbs or swells more, more pain, wound leaks, fever, or anything else that can't wait": "腿一跳一跳地痛或更肿、更痛、伤口渗液、发烧，或其他不能等的情况", // not read yet
   "Recovery desk": "康复网页", // not read yet
