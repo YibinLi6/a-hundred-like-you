@@ -3,7 +3,7 @@
 
 import { callsForHelp } from "../agents/help.js";
 import { languagesOf } from "../agents/language.js";
-import { HAN, patternOf, plain } from "../agents/phrases.js";
+import { HAN, matchesOf, patternOf, plain, quick } from "../agents/phrases.js";
 import { CLAIMS } from "./claims.js";
 import { findTimes, without } from "./numerals.js";
 import { PROMISES } from "./promises.js";
@@ -38,7 +38,7 @@ function rulesOf(code) {
   const gap = HAN.test(words.should) ? "" : " ";
   const end = gap && "(?= |$)";
   const line = (name) => (words[name] ? `(?:${patternOf(words[name], words)})` : "(?!)");
-  const whole = (...sources) => new RegExp(gap ? `(?<=^| )(?:${sources.join("|")})${end}` : sources.join("|"), "gu");
+  const whole = (...sources) => quick(new RegExp(gap ? `(?<=^| )(?:${sources.join("|")})${end}` : sources.join("|"), "gu"));
 
   // All small words at once or none, so that "you will be able to see" stays about seeing.
   let count = 0;
@@ -59,7 +59,7 @@ function rulesOf(code) {
   const other = `${notPage}(?!${line("mere")}${end})`;
   const tells = (name) => (words[name] ? [`${line(name)}${gap}${small()}${other}${gap ? "[a-z0-9]+" : "[^/~]"}`] : []);
   // "Please just do it." An order in Chinese has no space before it.
-  const order = (name, before = POLITE) => new RegExp(gap ? `(?<=^|/ )(?:${before} )*${line(name)}${end}` : line(name), "gu");
+  const order = (name, before = POLITE) => quick(new RegExp(gap ? `(?<=^|/ )(?:${before} )*${line(name)}${end}` : line(name), "gu"));
   return {
     order: order("order"),
     tip: order("tip"),
@@ -150,7 +150,7 @@ export function advises(text, { asked = false, language = null, visitorText = ""
       const [others, before] = called < 0 ? [loud, loud] : [clauses.filter((clause) => !callsForHelp(clause)), clauses.slice(0, called)].map(loudIn);
       // "I hear that you want to wait, but have it done." "No, you will walk again."
       const isTakenBack = (left) => left.split(but).at(-1).search(no) >= 0 || [not, open].some((one) => left.split(turn).at(-1).search(one) >= 0);
-      const says = (pattern, words = loud) => [...words.matchAll(pattern)].some(({ 0: made, index }) => !isTakenBack(words.slice(0, index + opens.exec(made)[0].length)));
+      const says = (pattern, words = loud) => matchesOf(words, pattern).some(({ 0: made, index }) => !isTakenBack(words.slice(0, index + opens.exec(made)[0].length)));
       if (isQuestion) return says(push); // "Why wait?"
       if (says(never) || says(should, others.replace(around, "~")) || says(order, others) || (says(better) && !isByHelp)) return true;
       return !hasSource && (says(card) || ([tip, act, must, hurry].some((one) => says(one)) && !isByHelp) || (says(wait, before) && !calls(at - 1)) || (loud.replace(doubt, "~").includes(A_TIME) && says(byThen)));

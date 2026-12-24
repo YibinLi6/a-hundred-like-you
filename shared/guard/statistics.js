@@ -2,11 +2,12 @@
 // It finds them whoever wrote them. guard.js decides which ones to strike. Shares in words, such
 // as "half of them", are in in-words.js.
 
+import { matchesOf } from "../agents/phrases.js";
 import {
   ALL_BUT, AS_OR_MORE, BEFORE_GROUP, CASES, CHANCES, DOUBLES, GROUP_FIRST, LIKELY, ORDINARY_AFTER, ORDINARY_BEFORE, PEOPLE, PERCENT_AFTER,
   PERCENT_BEFORE, PERCENT_SIGNS, SHARE_WORDS, TIMES_OVER, TWICE, WEAK_SHARE_WORDS,
 } from "./languages.js";
-import { ARTICLE, DIGITS, END, HAN, HAN_NUMBER, inDigits, NUMBER, oneOf, RANGE, START, TO, valueOf, valuesOf } from "./numbers.js";
+import { ARTICLE, DIGITS, END, HAN, HAN_NUMBER, inDigits, NUMBER, oneOf, RANGE, START, TO, valueOf, valuesOf, whenNeeded as make } from "./numbers.js";
 
 const PERSON = oneOf(PEOPLE);
 const COUNTED = `(?:\\s+(?:${PERSON}|${oneOf(CASES)}))?`;
@@ -20,8 +21,6 @@ const UNIT = `\\s*(?:(?:of\\s+)?(?:an?|the|your)\\s+)?${oneOf(ORDINARY_AFTER)}${
 const WORDS_BETWEEN = "\\s+(?:\\p{L}+\\s+){0,3}?";
 
 // For a text in digits, which is in lower case.
-const make = (source) => new RegExp(source, "gu");
-
 const RULES = [
   { kind: "percent", find: make(`${START}(?<a>${RANGE})\\s*-?(?:${oneOf(PERCENT_SIGNS)}|${oneOf(PERCENT_AFTER)}(?!\\p{L}))`) },
   { kind: "percent", find: make(`(?<a>${HAN_NUMBER})\\s*${oneOf(PERCENT_SIGNS)}`) }, // "八十七%"
@@ -97,11 +96,14 @@ const keyOf = (rule, match) => {
 /** Finds statistics. Returns [{ start, end, kind, key }], in order and without overlaps. */
 export function findStatistics(text) {
   const { text: read, place } = inDigits(text);
-  const found = RULES.flatMap((rule) => [...read.matchAll(rule.find)].filter((match) => !isOrdinary(rule, match, read)).map((match) => ({
+  const found = RULES.flatMap((rule) => matchesOf(read, rule.find(read)).filter((match) => !isOrdinary(rule, match, read)).map((match) => ({
     ...place(match.index, match.index + match[0].length), kind: rule.kind, key: keyOf(rule, match),
   })));
   return merged(found);
 }
+
+/** What makes its patterns, one for each. */
+export const STATISTICS_IN_PIECES = RULES.map(({ find }) => (text) => text.search(find(text)));
 
 /** Places in a text, in order. Those that overlap become one, of the kind that starts first. */
 export function merged(places) {
