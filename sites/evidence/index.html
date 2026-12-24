@@ -25,6 +25,7 @@
 <link rel="stylesheet" href="ui/ui.css">
 <link rel="stylesheet" href="css/fold.css">
 <link rel="stylesheet" href="css/evidence.css">
+<link rel="stylesheet" href="css/others.css">
 <style>{{filters}}</style>
 <script type="module" src="js/page/evidence.js"></script>
 <template id="rest"><link rel="modulepreload" href="js/page/voice.js"></template>
@@ -43,7 +44,7 @@
   <div class="opening">
     <div>
       <h1 class="t-title">What might help, and how sure is anyone?</h1>
-      <p class="t-lead">Research on new hips and knees: who took&nbsp;part, what was found, and what it doesn't show.</p>
+      <p class="t-lead">Research on new hips and knees: who took&nbsp;part, what was found, and what it doesn't show. <a class="to-others" href="#others">Other websites can ask this desk, too.</a></p>
       <fieldset class="choices joints">
         <legend class="ears">Show the cards for</legend>
         {{joints}}
@@ -62,6 +63,8 @@
     <h2 class="t-title" id="choosing-title">How we choose</h2>
     <ul class="t-text">{{choosing}}</ul>
   </section>
+
+  {{others}}
 
   <section class="ways" aria-labelledby="ways-title">
     <h2 class="t-poster" id="ways-title">How did it go for people like you?</h2>

@@ -3,10 +3,12 @@
 
 import { readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { sentencesOf } from "../../../../../shared/agents/caption.js";
 import { aiButton } from "../../../../desk/js/page/build/ai.mjs";
 import { fill, html } from "../../../../desk/js/page/build/html.mjs";
 import { copySame } from "../../../../desk/js/page/build/same.mjs";
 import { writeNotes } from "../../../../evidence/js/page/build/notes.mjs";
+import { othersPart } from "../../../../evidence/js/page/build/others.mjs";
 import { callPart, cardPart, pictureOf, signsPart } from "./cards.mjs";
 import { drawFigures, peopleFile } from "./figures.mjs";
 import { bound, dayOf } from "./words.mjs";
@@ -48,12 +50,19 @@ export async function writePage({ out, origins, facts }) {
   `),
     signs: urgent.map(signsPart),
     ...whose(all),
+    others: othersPart({ main: origins.main, address: `${origins.recovery}/recovery`, ...example(cards.find(({ ref }) => ref === "H12")) }),
   }));
   await writeNotes({ out, desk: "recovery", origins, ground: "#1A5595", ink: "#FFF6E0" });
   await writeFile(path.join(out, "people.svg"), peopleFile({ count: 23, width: 1312, height: 150 }));
   await copySame(out);
   await rm(path.join(out, "js", "page", "build"), { recursive: true });
 }
+
+/** A question of another website and what it gets, as bridge/bridge-actions.js says it: only the sentence that it is about. */
+const example = ({ ref, limits, source, also }) => ({
+  ref, asks: "When may I have a bath after a new hip?",
+  answer: `${sentencesOf(limits).find((sentence) => sentence.includes(" bath "))} Source: ${source}, and ${also.length} others`,
+});
 
 /**
  * Whose advice it is, in one sentence, and when we read it. Fourteen names in a row were a whole window on a

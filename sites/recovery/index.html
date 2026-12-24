@@ -25,6 +25,7 @@
 <link rel="stylesheet" href="ui/ui.css">
 <link rel="stylesheet" href="css/fold.css">
 <link rel="stylesheet" href="css/recovery.css">
+<link rel="stylesheet" href="css/others.css">
 <script type="module" src="js/page/recovery.js"></script>
 <template id="rest"><link rel="modulepreload" href="js/page/voice.js"></template>
 </head>
@@ -46,7 +47,7 @@
 <main id="main" tabindex="-1">
   <div class="opening">
     <h1 class="t-poster">The first weeks at home.</h1>
-    <p class="t-lead">What official advice in England says about a new hip or knee, in the order it happens. Your hospital's own instructions come first.</p>
+    <p class="t-lead">What official advice in England says about a new hip or knee, in the order it happens. Your hospital's own instructions come first. <a class="to-others" href="#others">Other websites can ask this desk, too.</a></p>
   </div>
   <nav id="weeks" aria-label="The weeks">
     <ol class="weeks">{{weeks}}</ol>
@@ -79,6 +80,8 @@
       <li>We are not doctors, and this desk doesn't know you. If something worries you, ask your hospital or your GP, or <a href="tel:111">call 111</a>.</li>
     </ul>
   </section>
+
+  {{others}}
 
   <section class="ways" aria-labelledby="ways-title">
     <h2 class="t-poster" id="ways-title">And after six months?</h2>

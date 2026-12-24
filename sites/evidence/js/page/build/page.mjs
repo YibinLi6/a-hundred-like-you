@@ -10,6 +10,7 @@ import { copySame } from "../../../../desk/js/page/build/same.mjs";
 import { bound, dayOf } from "../../../../recovery/js/page/build/words.mjs";
 import { cardPart } from "./card.mjs";
 import { writeNotes } from "./notes.mjs";
+import { othersPart } from "./others.mjs";
 
 /** The goals as people say them, and the questions of the catalogue behind each. */
 const GOALS = [
@@ -52,12 +53,16 @@ export async function writePage({ out, origins, facts }) {
     filters: [...JOINTS, ...GOALS, found].map(({ id }) => html`:has(#${id}:checked) .card:not(.${id}){display:none}`),
     cards: cards.map((card, i) => cardPart(card, [...card.joints.map((joint) => `for-${joint}`), ...goalsOf(card)], { open: i === 0 })),
     choosing: choosing(cards).map((line) => html`<li>${line}</li>`),
+    others: othersPart({ main: origins.main, address: `${origins.evidence}/evidence`, ...example(cards.find(({ ref }) => ref === "E06")) }),
   });
   await writeFile(path.join(out, "index.html"), page);
   await writeNotes({ out, desk: "evidence", origins, ground: "#FA7F46", ink: "#14121F" });
   await copySame(out);
   await rm(path.join(out, "js", "page", "build"), { recursive: true });
 }
+
+/** A question of another website and what it gets, as bridge/bridge-actions.js says it. */
+const example = ({ ref, says, appliesTo, source }) => ({ ref, asks: "Do walking lessons help after a new knee?", answer: `${says} Who it is about: ${appliesTo} Source: ${source}` });
 
 function choosing(cards) {
   const studies = cards.filter(({ basis }) => ["full text", "abstract"].includes(basis));
