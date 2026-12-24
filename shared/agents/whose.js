@@ -44,6 +44,9 @@ const SAME_ONE = /\b(?:is|am|im|was|been|be|hes|shes|as)(?: \w+)? $/;
 /** In "I was wondering" and "I help my aunt" the person who writes is not the one it is about. */
 const ASKER = /^ (?:(?:just|also|really|only|would|was|am|should|must|do|have|been|now|do not|dont) )*(?:wonder\w*|ask\w*|writ\w*|hop(?:e|ing)|know|think|suppose|believe|guess|curious|clarify|mention|say|add|appreciate|popp\w*|check\w*|heard|hear|read|saw|see|looks? after|cares? for|help|worry|worried|(?:want|like|love|need|trying) to (?:know|ask|hear|say|find))\b/;
 const DIED = /\b(?:died|dead|passed(?: away| on)?|lost (?:my|her|his|our))\b/;
+/** "Her husband does the shopping", "my wife puts them on for me": whoever helps is not the one it is about. */
+const WORKS = /^ (?:(?:always|usually|often|now|still|has to|must|will) )*(?:does|do|helps?|puts?|goes|carries|carry|buys?|fetch(?:es)?|brings?|washes|dresses|pushes|drives|looks? after|cares? for)\b/;
+const FOR_THEM = new RegExp(`\\b(?:for|helps?|after) (?:me|him|us|her(?! (?:${[...KIND.keys()].join("|")})\\b))\\b`);
 const GOES_ON = /^ (?:who|that|is|has|cant?|cannot|needs|wants)\b/;
 /** "Her" without a thing that is hers. */
 const ALONE = /^(?:$| (?:is|has|can|cant|and|or|to|that|about|with|at|in|on|how|when|because|so|any|too|again|she|shes|shed|he|hes|hed)\b)/;
@@ -73,21 +76,25 @@ export const IF_TODAY = new RegExp(`\\b(?:if|when|given that) (?:they|he|she|i|w
 /** Everybody in a request, and which of them it asks about. */
 export class Cast {
   #known = []; // everybody mentioned so far, the latest last
-  #mentions = new Map(); // part > [{ start, end, who, beside, does }]
+  #mentions = new Map(); // part > [{ start, end, who, beside, does, helps }]
   #before = new Map(); // part > whom the words before it are about, or null
   #gone = new Set(); // people who died
   #along = new Set(); // people only mentioned beside the one it is about: "a woman with a disabled son"
+  #carers = new Set(); // people who do things for them: "her husband helps her"
   #called = new Map(); // name > the person it was first said of: "a friend of mine, Margaret"
+  #able; // tells whether a part says what somebody can do today
 
   /**
    * :param request: the whole request, as it was written
-   * :param parts: [{ text, joined, asks }], the smallest things it says, folded and in order.
+   * :param parts: [{ text, joined, asks, isLast, fits, goesOn }], the smallest things it says, folded and in order.
    *   `joined` is what stands before it, such as "," or "and". `asks` is true in a sentence that
-   *   asks how many people do something
+   *   asks how many people do something, `isLast` for the last part of a sentence, `fits` or
+   *   `goesOn` for a part about the activity that was asked for
    * :param able: able(part) gives the place where a part says what somebody can do today, as
    *   [start, end], or null
    */
   constructor(request, parts, able) {
+    this.#able = able;
     const names = [...parts.map(({ text }) => NAME_FIRST.exec(text)?.[0]), ...Array.from(request.matchAll(NAME_INSIDE), ([name]) => fold(name).text)];
     const pattern = mentionsWith(names.filter((name) => name && !isCommon(name)));
     let about = null;
@@ -97,7 +104,8 @@ export class Cast {
       const died = DIED.exec(part.text);
       const who = died && this.#mentions.get(part).findLast(({ start }) => start < died.index + died[0].length)?.who;
       if (who && who !== ME) this.#gone.add(who);
-      about = this.#mentions.get(part).findLast(({ beside }) => !beside)?.who ?? about;
+      const main = this.#mentions.get(part).findLast(({ beside }) => !beside);
+      if (main && !(main.helps && part.isLast)) about = main.who;
     }
     const had = parts.map((part) => this.#ownerAt(part, HAD_IT));
     /** The person the request asks about: { id, sex }. Null when several could be meant, undefined when nobody is named. */
@@ -121,11 +129,14 @@ export class Cast {
       // "A friend of mine, Margaret": one person.
       const same = list.length ? list.at(-1).end === start - 1 && list.at(-1).who : part.text === found && part.joined === "," && latest;
       if (is.word && !KIND.has(is.word) && same && same !== ME && !this.#called.has(is.word)) this.#called.set(is.word, same);
+      const works = Boolean(is.word) && WORKS.test(place.rest) && !this.#able(part), isCarer = works && FOR_THEM.test(place.rest);
+      const helps = isCarer || (works && Boolean(part.fits || part.goesOn));
       const [who, { beside = false, does = false } = {}] = this.#whoIs(place, part);
       if (!who) continue;
-      if (beside && list.some((one) => one.who === PEOPLE_ASKED)) this.#along.add(who);
-      else if (!beside) this.#along.delete(who);
-      list.push({ start, end: start + found.length, who, beside, does });
+      if (helps || (beside && list.some((one) => one.who === PEOPLE_ASKED))) this.#along.add(who);
+      else if (!beside) [this.#along, this.#carers].forEach((all) => all.delete(who));
+      if (isCarer) this.#carers.add(who);
+      list.push({ start, end: start + found.length, who, beside, does, helps });
     }
     return list;
   }
@@ -210,18 +221,21 @@ export class Cast {
     };
     const getting = parts.filter(({ text }) => GETS.test(text) && !HAD_IT.test(text));
     if (getting.some(({ text }) => BOTH.test(text))) return null;
+    const described = parts.flatMap((part) => { const place = able(part); return [at(part, OWN_JOINT), place && this.#ownerOf(part, ...place)]; }).filter((who) => !had.includes(who));
     const rules = [
       parts.map((part) => at(part, LIKE)),
       getting.map((part) => this.#ownerAt(part, GETS)),
       parts.map((part) => at(part, ASKED)),
-      parts.flatMap((part) => { const place = able(part); return [at(part, OWN_JOINT), place && this.#ownerOf(part, ...place)]; }).filter((who) => !had.includes(who)),
-      parts.flatMap((part) => this.#mentions.get(part).filter(({ beside }) => !beside).map(({ who }) => who)),
+      described,
+      parts.flatMap((part) => this.#mentions.get(part).filter(({ beside, helps }) => !beside && !helps).map(({ who }) => who)),
       this.#known.filter((who) => !this.#along.has(who)),
     ];
     for (const rule of rules) {
       const found = new Set(rule.filter((who) => who && who !== PEOPLE_ASKED && who !== NOBODY && !who.helper && !this.#gone.has(who)));
       // "Her partner worries": that is still about her.
       for (const who of found) if (found.has(who.holder)) found.delete(who);
+      // "Her husband helps her, but can hardly do it himself."
+      if (rule === described && [...found].some((who) => this.#carers.has(who))) return null;
       if (found.size > 0) return found.size === 1 ? [...found][0] : null;
     }
     return undefined;

@@ -529,6 +529,28 @@ test("whoever it is hard for is the one it is about", () => {
   assert.deepEqual(read("New hip. How many can climb the stairs? Person: a woman. It is very hard for her.", "hip-stairs").facts, { now: "1", sex: "woman" });
 });
 
+// Whoever does it for them is not the one it is about. "Her husband does the shopping" once made her a man.
+const HELPERS = {
+  "knee-shop": [
+    ["Her husband does the shopping.", { sex: "woman" }],
+    ["His wife has to do it for him.", { sex: "man" }],
+    ["My husband helps me with it.", {}],
+    ["Now: son does it. Disability: yes.", { disability: "yes" }],
+    ["My mother does the shopping with great difficulty.", { now: "1", sex: "woman" }],
+    ["My mother does the shopping. She has diabetes.", { sex: "woman", conditions: "1" }],
+  ],
+  "knee-kneel": [
+    ["Her husband looks after her. Can't do it.", { sex: "woman" }],
+    ["Her husband helps her but can hardly do it himself.", {}],
+    ["Her husband helps her and she can hardly do it.", { now: "1", sex: "woman" }],
+    ["My mum looks after my dad and can hardly kneel.", { now: "1", sex: "woman" }],
+    ["My father does the gardening and can hardly kneel.", { now: "1", sex: "man" }],
+  ],
+};
+for (const [id, all] of Object.entries(HELPERS)) {
+  for (const [said, wanted] of all) test(`helpers: ${said}`, () => assert.deepEqual(read(`${AFTER_THE_QUESTION[id] ?? "New knee. How many can shop on their own?"} ${said}`, id).facts, wanted));
+}
+
 // In a list the beginning goes for all: "can't climb the stairs or kneel".
 lines("now", "knee-kneel", [
   ["How many can kneel after a new knee? She can't climb the stairs or kneel.", "0"],
