@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>For your data protection lead: A Hundred Like You</title>
-<meta name="description" content="Two pages for the people in a hospital who have to say yes: what we have not done, what leaves the building, and what a data protection officer asks.">
+<meta name="description" content="Three pages for the people in a hospital who have to say yes: what we have not done, what they get out of it, what leaves the building, and what a data protection officer asks.">
 <meta name="theme-color" content="#4A1638">
 <link rel="icon" href="../../ui/icon.svg" type="image/svg+xml">
 <link rel="preload" href="../../ui/fonts/jost-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -22,9 +22,13 @@
     <div class="about">
       <h1>{{title}}</h1>
       {{about}}
-      <button class="btn line" type="button" hidden data-print>Print this on two pages</button>
+      <button class="btn line" type="button" hidden data-print>Print this on three pages</button>
     </div>
     <section class="not-done">{{notDone}}</section>
+  </div>
+  <div class="paper why">
+    <section class="gain">{{gain}}</section>
+    <section class="nhs">{{nhs}}</section>
   </div>
   <section class="paper steps">{{steps}}</section>
   <section class="leaves">{{leaves}}</section>

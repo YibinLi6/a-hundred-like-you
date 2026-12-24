@@ -41,7 +41,7 @@ The hospital knows all of that, and may not show it. Alone it couldn't say much 
 
 So every hospital has a desk here: an agentic website with a page, a manifest and an agent of its own. A desk hides its table under random numbers that cancel out only when a whole region is added up. On its own each table is noise. **Too few alone, enough together.** With answers that aren't public, hospitals would also blur the total a little. Then nobody has to be blanked out.
 
-**Couldn't NHS England add this up itself?** For this list, yes. It holds every answer, and could publish the sums of the nine regions with nobody blanked out. We use the list because anyone can check us against it. The desks are for answers that nobody holds in one place: another operation, this year's patients, a country without such a list.
+**Couldn't NHS England add this up itself?** For this list, yes. It holds every answer. It could publish the sums of the nine regions, a little blurred, with nobody blanked out. We use the list because anyone can check us against it. The desks are for answers that no public list has: another operation, this year's patients, a country without such a list.
 
 **This is a working rehearsal, and we play all the hospitals.** We built the 256 desks from the public file, blanks and all. No hospital runs one or approves of them, and every desk says so. That is what lets anyone check the idea: the hidden sums equal a direct count in all 56,925 cells. A hospital that wants to go further can try [the kit](kit/) with its own answers. No cryptographer has reviewed the code yet, and that has to happen before it is used for answers that aren't public. [What its data protection officer would ask](docs/FOR-HOSPITALS.md) is written down.
 
