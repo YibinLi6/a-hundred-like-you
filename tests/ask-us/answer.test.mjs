@@ -176,7 +176,7 @@ test("without a goal it says how it went overall", when, async () => {
 
 test("a request without a goal that is known hears first that the figure is about how it went overall", when, async () => {
   const first = /^This is how it went for others overall\. No figure was found here for anything else in the request\. About six months after a new (?:knee|hip), \d+ of 100 people said/;
-  for (const request of ["Should I have the operation?", "How long is the waiting list for a new hip?", "Which hospital is best for a new knee?", "What does a hip replacement cost?", "How do people get on the list for a new knee?",
+  for (const request of ["Should I have the operation?", "How long is the waiting list for a new hip?", "What does a hip replacement cost?", "How do people get on the list for a new knee?",
     "New knee. Question: should she have it? Now: not said. Person: a woman. Disability: not said.", "How did others get on with a new hip? Should she have one?", "How does it go for people after a new knee, and what does it cost?"]) {
     const said = await answer(request);
     assert.match(inFull(said), first, request);

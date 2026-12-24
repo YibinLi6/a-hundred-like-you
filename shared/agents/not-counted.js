@@ -3,9 +3,9 @@
 // word for word, so such a figure would stand there as the answer. The reply says instead what is not counted
 // here, and leads to the card of the desk that knows it.
 
-import { HOW_MANY, WONDERS } from "../agents/question-start.js";
-import { clauses } from "../agents/quotes.js";
-import { questionsOf } from "./asked.js";
+import { questionsOf } from "./for-others.js";
+import { HOW_MANY, WONDERS } from "./question-start.js";
+import { clauses } from "./quotes.js";
 
 const DESKS = { recovery: "The recovery desk has the official advice", evidence: "The evidence desk knows what research found" };
 

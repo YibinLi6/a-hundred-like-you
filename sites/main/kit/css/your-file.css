@@ -72,3 +72,10 @@
 .together p.said { margin-bottom: .5rem; }
 .answers button[disabled] { opacity: .6; }
 @media (max-width: 30rem) { .together li, .meanings li { grid-template-columns: minmax(0, 1fr); } }
+
+/* A file with a row for each survey: which rows are from before, and which from after. */
+.visits { margin-bottom: 1.75rem; padding: 1rem; background: var(--quiet); }
+.visits .two { margin-top: .75rem; }
+.visits label { display: grid; grid-template-columns: 6rem minmax(0, 1fr); align-items: center; gap: .25rem 1rem; }
+.visits .words { margin-top: .25rem; }
+@media (max-width: 30rem) { .visits label { grid-template-columns: minmax(0, 1fr); } }

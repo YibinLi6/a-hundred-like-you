@@ -9,6 +9,7 @@
 // steps of the old visit out of the history, but they lead to the first scene from then on.
 
 import { calm } from "../../ui/dom.js";
+import { report } from "../early.js";
 
 const sectionOf = ({ scene, view }) => view || scene;
 const same = (a, b) => sectionOf(a) === sectionOf(b) && a.part === b.part && a.question === b.question && a.round === b.round && a.ask === b.ask && String(a.refs) === String(b.refs);
@@ -98,7 +99,13 @@ export class Places {
   }
 
   #draw(scene, place) {
-    scene.show(place);
+    try {
+      scene.show(place);
+    } catch (error) {
+      if (scene === this.#scenes.arrive) throw error;
+      report(error);
+      return this.go({ scene: "arrive" }, { replace: true }); // no empty page. From there a tap leads back to their goals
+    }
     document.title = scene.title ? `${scene.title} | A Hundred Like You` : "A Hundred Like You";
   }
 

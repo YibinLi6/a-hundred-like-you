@@ -56,12 +56,13 @@ export class VisitAgents extends Agents {
     };
     // An errand to a neighbour goes first, and then to one of our desks, if the rest of the message asks for it.
     const errandStep = (used) => neighbours.next(used) ?? deskAskedFor(visit, neighbours.rest, used);
-    // Their list comes with the first message, so only then the guide gets to know them.
+    // Their list comes with the first message, so only then the guide gets to know them. They get what code has
+    // found to ask them, and never what an AI would like to say.
     const introduce = () => {
       for (const [tool, note] of Object.entries(neighbours.tools).filter(([tool]) => !(tool in toolNotes))) {
         toolNotes[tool] = note;
         slots.guide.push(tool);
-        requests[tool] = (request) => neighbours.requestTo(tool) ?? request;
+        requests[tool] = () => neighbours.requestTo(tool);
       }
     };
     const ours = (tools) => tools.filter((tool) => !(tool in neighbours.tools));

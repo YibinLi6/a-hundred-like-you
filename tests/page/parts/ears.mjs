@@ -103,6 +103,28 @@ export function ears(world) {
     assert.equal(await page.evaluate(() => document.activeElement.computedName), "women, change this");
   });
 
+  // Today the guide's long question is read out while the desks are still counting, and the number only after it.
+  test("at the second question, too, the number is said before the guide asks anything", { todo: "fault 1 in review/everybody.md" }, async (t) => {
+    const page = await openPage(t, world.sites, { kept: visitWith(GOALS, { told: [["alone", "I live alone"]] }), place: SCENES["an answer"].place, before: async (page) => {
+      await listen(page);
+      await page.route("**/bundles/knee-night.bin", async (route) => { await new Promise((goOn) => setTimeout(goOn, 1500)); await route.continue(); });
+    } });
+    await offer(page).waitFor();
+    await page.waitForTimeout(1000);
+    await page.evaluate(() => void globalThis.said.splice(0));
+    await page.getByRole("button", { name: "Next: sleep" }).first().click();
+    const spoken = await page.waitForFunction(() => { const lines = said.filter((line) => line.startsWith("says: ")); return lines.length > 1 && lines; });
+    assert.match((await spoken.jsonValue())[0], /^says: About six months after a new knee, \d+ of 100 people like you/);
+  });
+
+  // Today they are told that the buttons are at the end of the page. On a laptop the first one there is "What exactly?", the next one "No".
+  test("whoever is told of an offer finds a button that says how to get to a yes", { todo: "fault 2 in review/everybody.md" }, async (t) => {
+    const page = await openPage(t, world.sites, { width: 1280, height: 800, kept: visitWith(GOALS, { told: [["alone", "I live alone"]] }), place: SCENES["an answer"].place });
+    await offer(page).waitFor();
+    const names = await offer(page).getByRole("button").evaluateAll((all) => all.filter((one) => one.checkVisibility()).map((one) => one.computedName));
+    assert.ok(names.some((name) => /\b(yes|ask)\b/i.test(name)), names.join(", "));
+  });
+
   test("lines for ears only stand in whole words, or a screen reader would read letters", async (t) => {
     const page = await openPage(t, world.sites, { width: 360, height: 640, kept: visitWith(GOALS), place: SCENES["an answer"].place });
     await answered(page);

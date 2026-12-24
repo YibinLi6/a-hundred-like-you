@@ -144,12 +144,16 @@ behind the question. Then you get two sentences and the link, about 400 characte
 | --- | --- |
 | says all five things | has the figure for just that group |
 | leaves something out | has the figure for a wider group, and says what was not known and what it would change, such as "With a disability as well, 12 of 100." |
-| asks about several things | has a figure for each, up to four |
+| asks about several things, or for men and women side by side | has a figure for each, up to four |
+| names an age, such as "over 80" | has the figure for people of all ages, and says that their age is no part of it |
 | asks something that people were not asked, such as golf | has the closest figure there is, in two sentences, and says that it is only that |
 | asks something that nobody counted, such as the risk of dying | says so, and has no figure |
 | asks when somebody can drive or fly, what is safe or what helps | says that this is not counted, and has the link to our desk that knows it |
 | asks how soon people can do something again, such as kneel | says that this is not counted, and has the figure for about six months later |
 | is about a child | says that children are not counted, and has no figure |
+| asks about one hospital, such as Wigan | has the link to our page about it, and no figure |
+| asks which hospital is best | says that hospitals are not ranked, and has no figure |
+| goes on from an earlier one, such as "And for women?" | says that every request stands alone, and has no figure |
 | asks something else, such as the cost, or whether to have the operation | has the figure for how it went overall, and says that no figure was found for the rest |
 | tells of a danger, such as a hot, swollen calf | says whom to call, and has no figure |
 | asks about us, such as who runs this or what we keep | says so in a few sentences |
@@ -162,8 +166,10 @@ behind the question. Then you get two sentences and the link, about 400 characte
   advice.
 - It doesn't know when somebody may drive or fly, or what is safe. Our desk for the first weeks does.
 - It counts people in England who had a hip or a knee replaced for the first time, and who answered
-  both before the operation and about six months after. Those who did badly may have answered less,
-  or more. We can't tell.
+  both before the operation and about six months after. That is about one in four, and nobody knows
+  how the others did. People who needed help with the form did worse than others who started out
+  alike. If the missing people had done that much worse, a typical figure for everyone would be lower
+  by about 6 of 100.
 - It has no figures by age. At most it says that people of 80 or over managed something less often.
 - It remembers nothing. Your assistant can ask us once for each message of your visitor, so everything
   belongs in one request.
@@ -206,8 +212,9 @@ Then add this line after the first two of step 3, with only the places you use:
 With these lines Gemma 4 26B chose the right place 16 times out of 16, and Granite 4.0 H Micro 14 times.
 With an earlier version of them, Qwen 3.5 4B did in 46 of 48 tries.
 
-Keep each question below 200 characters. A longer one can fail there. And leave out the places that you
-don't need, because every line costs your AI a little.
+Each of them takes up to 4000 characters, as `people_like` does. One short sentence is better all the
+same: the less there is around a question, the surer it finds the right card. And leave out the places that
+you don't need, because every line costs your AI a little.
 
 ## How well it works
 

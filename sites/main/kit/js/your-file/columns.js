@@ -13,6 +13,7 @@ const MOST_TO_SHOW = 40; // nobody wants to say what more than so many words mea
 
 export const NUMBER = /^-?\d+([.,]\d+)?$/;
 const WHOLE = /^(0|[1-9]\d*)$/;
+const IS_DATE = /^(\d{1,2}[-./]\d{1,2}[-./]\d{4}|\d{4}[-./]\d{1,2}[-./]\d{1,2})(\D|$)/;
 export const valueOf = (text) => Number(text.replace(",", "."));
 /** What people write when there is no answer. Everything else counts as one, unless the visitor says otherwise. */
 const NO_ANSWER = /^(\?+|-+|\.|n\/?a|n\.a\.|#n\/a|null|nan|missing|unknown|not (answered|known|given|stated|recorded)|no answer|declined|refused|k\. ?a\.|keine angabe|unbekannt|fehlt|sin respuesta|no contesta|desconocido|sans réponse|inconnu)?$/i;
@@ -89,6 +90,7 @@ export function problemWith({ name, kind, values }) {
       : `Everyone has the same value in "${name}", so it sets nobody apart.`;
   }
   if (kind !== "many") return null;
+  if (values.every(({ text }) => IS_DATE.test(text))) return `"${name}" holds dates, and hardly two people share one. Choose an age, or put the dates into a few groups first.`;
   return `"${name}" has ${values.length.toLocaleString("en-GB")} different values. A desk counts answers that many people share, so put these into a few groups first, or choose another column.`;
 }
 
@@ -151,7 +153,7 @@ export function answersAfter({ after, before, order = [] }) {
   const values = isSameQuestion(after, before) ? withThoseBefore(after, before) : after.values;
   if (order.length === 0) return values;
   const placeOf = ({ text }) => (order.includes(text) ? order.indexOf(text) : order.length);
-  return values.toSorted((one, other) => placeOf(one) - placeOf(other));
+  return [...values].sort((one, other) => placeOf(one) - placeOf(other));
 }
 
 function withThoseBefore(after, before) {
@@ -192,6 +194,12 @@ const only = (list) => (list.length === 1 ? list[0] : null);
 const wordsIn = (text) => text.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
 const timeOf = (text) => (AFTER.test(text) ? "after" : BEFORE.test(text) ? "before" : null);
 const TIMES = /^(after|post|follow|up|later|afterwards|before|pre|baseline|first|initial|op|surgery|t0|t1|q1|q2|nachher|vorher)$/;
+
+/** The column with the same words from the other time, such as "Knee stairs, before" for "Knee stairs, after", or null. */
+export function twinOf(heading, headings) {
+  const time = timeOf(heading), wordsOf = (text) => wordsIn(text).filter((word) => !TIMES.test(word)).join(" ");
+  return time && only(headings.filter((other) => timeOf(other) && timeOf(other) !== time && wordsOf(other) === wordsOf(heading)));
+}
 
 /** "Stairs before op" and "Stairs, before": the same words, at the same time. Numbers have to be the same, too: 3 months are not 6. */
 function isMuchTheSame(one, other) {

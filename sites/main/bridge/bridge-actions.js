@@ -5,7 +5,7 @@
 // The tool has one field, the request itself. With a field for every fact, small models filled in
 // what nobody had said. Here code reads the facts from the words, and says which ones it lacks.
 
-import { callFor, PASS_ON } from "../agents/for-others.js";
+import { callFor, MOST_CHARACTERS, PASS_ON } from "../agents/for-others.js";
 import { Words } from "../agents/words.js";
 import { readAsk } from "../count/ask.js";
 import { Count } from "../count/count.js";
@@ -27,7 +27,7 @@ export function registerActions({ register }) {
     slyData: { writes: [PRIVATE] },
     inputSchema: {
       type: "object",
-      properties: { request: { type: "string", description: "The whole request, word for word, every sentence.", minLength: 1, maxLength: 4000 } },
+      properties: { request: { type: "string", description: "The whole request, word for word, every sentence.", minLength: 1, maxLength: MOST_CHARACTERS } },
       required: ["request"],
       additionalProperties: false,
     },
