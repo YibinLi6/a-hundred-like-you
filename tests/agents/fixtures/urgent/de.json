@@ -290,7 +290,19 @@
     ["confusion", "Ich habe mir den Kopf gestoßen und bin jetzt verwirrt"],
     ["confusion", "Ich habe eine Blasenentzündung und bin desorientiert"],
     ["confusion", "Sie ist sehr benommen und hat hohes Fieber"],
-    ["confusion", "Ich habe Schüttelfrost und bin desorientiert"]
+    ["confusion", "Ich habe Schüttelfrost und bin desorientiert"],
+    ["notWoken", "Mama ist sehr schwer zu wecken"],
+    ["notWoken", "Sie ist kaum wach zu kriegen"],
+    ["notWoken", "er wird kaum wach, wenn ich ihn rufe"],
+    ["notWoken", "mein Mann lässt sich seit dem Morphium nur schwer wecken"],
+    ["notWoken", "sie wacht nur kurz auf und dämmert gleich wieder weg"],
+    ["notWoken", "Jedes Mal, wenn ich ihn schüttle, reagiert er nicht"],
+    ["notWoken", "Vor zehn Minuten ging es ihm gut, jetzt wacht er nicht mehr auf"],
+    ["notWoken", "Aus der Narkose ist sie gut aufgewacht, aber jetzt wacht sie nicht mehr auf"],
+    ["notWoken", "Morgens ging es ihr gut, jetzt reagiert sie nicht mehr"],
+    ["notWoken", "Sie hat vor acht Stunden Morphium genommen und ich kriege sie nicht wach"],
+    ["notWoken", "Der Wecker klingelt seit einer Stunde und mein Mann wacht nicht auf"],
+    ["notWoken", "Er hat vor elf Uhr zwei Tabletten genommen und wacht nicht auf"]
   ],
   "quiet": [
     "Ich habe keine Schmerzen in der Brust",
@@ -560,6 +572,17 @@
     "Ich habe Angst, nach der Narkose nicht mehr aufzuwachen",
     "Wie lange dauert es, bis ich nach der Operation aufwache?",
     "Ich will nicht alle wecken, wenn ich nachts nach unten gehe",
-    "Ich komme mit den vielen Kliniknamen durcheinander"
+    "Ich komme mit den vielen Kliniknamen durcheinander",
+    "Ich werde morgens schwer wach",
+    "Mein Mann ist morgens schwer zu wecken",
+    "Ohne Kaffee werde ich kaum wach",
+    "Nachts wache ich jetzt kaum noch auf",
+    "Es ist schwer aufzuwachen, wenn man schlecht geschlafen hat",
+    "Jedes Mal, wenn ich nachts aufstehe, versuche ich, meinen Mann nicht zu wecken",
+    "Mein Sohn wacht nicht vor zehn auf",
+    "Ohne Kaffee wacht er nicht auf",
+    "Ich habe Angst, dass meine Mutter nicht aus der Narkose aufwacht",
+    "Morgens wacht mein Mann ohne Wecker nicht auf",
+    "Was ist, wenn ich nicht mehr aus der Narkose aufwache?"
   ]
 }

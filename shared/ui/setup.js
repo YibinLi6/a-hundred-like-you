@@ -22,7 +22,7 @@ import { ours, spokenNow, t, together } from "./translate.js";
 export const SETUP_WORDS = {
   ...AI_BUTTON,
   title: t`Which AI should answer you?`,
-  lead: t`Everything on this page also works by tapping, without an AI.`,
+  lead: t`You can use this page without an AI, too, by tapping.`,
   now: { none: t`No AI is on. The page matches your words one by one.` },
   free: {
     title: t`Our free AI`, about: t`It runs on our account and costs you nothing.`,

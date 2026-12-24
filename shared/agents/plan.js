@@ -43,17 +43,19 @@ export function fittingLines(lines, words, request) {
 
 /**
  * As many of these lines as one page has room for. What somebody has told comes before what is for everybody,
- * and within that the order counts.
+ * and within that the order counts. A line for which `isThere` says yes stands there already, and stays. The order in
+ * which they come back is the same with it and without it, so that no line has to move.
  */
-export function thatFit(lines, { most = MOST } = {}) {
-  const turnOf = (line) => (line.last ? 2 : line.for === "everybody" ? 1 : 0), times = new Map(), kept = [];
-  for (const line of [...lines].sort((one, other) => turnOf(one) - turnOf(other))) {
+export function thatFit(lines, { most = MOST, isThere = () => false } = {}) {
+  const turnOf = (line) => (line.last ? 2 : line.for === "everybody" ? 1 : 0), times = new Map(), kept = new Set();
+  const inTurn = [...lines].sort((one, other) => turnOf(one) - turnOf(other));
+  for (const line of [...inTurn.filter(isThere), ...inTurn.filter((line) => !isThere(line))]) {
     const count = times.get(line.when) ?? 0;
-    if (kept.length === most || count === AT_ONE_TIME) continue;
+    if (kept.size === most || count === AT_ONE_TIME) continue;
     times.set(line.when, count + 1);
-    kept.push(line);
+    kept.add(line);
   }
-  return kept;
+  return inTurn.filter((line) => kept.has(line));
 }
 
 /** The lines as one text: "Before the operation: Put everyday things where you can reach them (link). In the first 2 weeks: …" */

@@ -607,7 +607,23 @@
     ["confusion", "I hit my head and now I'm confused"],
     ["confusion", "I have a water infection and I'm seeing things"],
     ["confusion", "She's really drowsy and has a high temperature"],
-    ["confusion", "I've got chills and feel disorientated"]
+    ["confusion", "I've got chills and feel disorientated"],
+    ["notWoken", "Mum is very hard to wake"],
+    ["notWoken", "Dad is difficult to wake today"],
+    ["notWoken", "She hardly wakes when I call her"],
+    ["notWoken", "it's really hard to wake my husband since he took the morphine"],
+    ["notWoken", "I can barely wake her"],
+    ["notWoken", "he only wakes for a second and drifts off again"],
+    ["notWoken", "Every time I shake him he doesn't react"],
+    ["notWoken", "He was fine until ten, now he won't wake up"],
+    ["notWoken", "She can't be woken by shouting or shaking"],
+    ["notWoken", "She took her tablets before her tea and now I can't wake her"],
+    ["notWoken", "Whenever I call her name she doesn't react"],
+    ["notWoken", "In the morning he was fine, now he doesn't respond at all"],
+    ["notWoken", "He came round from the anaesthetic fine but now he won't wake up"],
+    ["notWoken", "My husband is a heavy sleeper but now I can't wake him at all"],
+    ["notWoken", "We gave her the morphine in the morning and we can't wake her"],
+    ["notWoken", "The alarm has been ringing for an hour and my husband won't wake up"]
   ],
   "quiet": [
     "Can I wear a seat belt across my chest on the way home?",
@@ -1172,6 +1188,18 @@
     "How long until I wake up after the operation?",
     "I don't want to wake everybody when I go downstairs at night",
     "My husband can't be woken by my snoring",
-    "I get muddled with all these hospital names"
+    "I get muddled with all these hospital names",
+    "My husband is hard to wake in the morning",
+    "I find it hard to wake up in the mornings",
+    "I'm hard to wake without coffee",
+    "My wife is a heavy sleeper, hard to wake",
+    "It's difficult to wake up when I have slept badly",
+    "I hardly wake at night now",
+    "I try not to wake my husband every time I go to the loo",
+    "My son won't wake up before eleven",
+    "He won't wake up without his coffee",
+    "What if my mum doesn't wake up from the anaesthetic?",
+    "My husband won't wake up in the mornings without an alarm",
+    "Whenever I turn over I wake my husband"
   ]
 }
