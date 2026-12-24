@@ -244,7 +244,7 @@ export function mountSetup(button, { agents, words = {}, tell = () => {}, rest =
 
   const name = () => {
     const on = agents.mode !== "none";
-    if (coming && !on) return; // nobody can tell yet
+    if (coming && !on && !agents.off) return; // nobody can tell yet
     fill(button, on ? say.on : say.off);
     button.toggleAttribute("data-on", on);
   };

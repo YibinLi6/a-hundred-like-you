@@ -145,14 +145,14 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
     caption.classList.toggle("in-full", isWhole || help);
     if (isWhole || (help && !before.firstChild)) return;
     const style = getComputedStyle(line), most = parseFloat(style.lineHeight) * (Number(style.getPropertyValue("--caption-lines")) || 2) + 2;
-    if (line.scrollHeight <= most) return;
+    if (line.offsetHeight <= most) return;
     const pieces = shown.flatMap((node) => (typeof node === "string" || node instanceof Sentence ? String(node).split(/(?<=\s)/) : [node]));
     const rest = el("button", { type: "button", onClick: openAll }, say.more);
     let fits = 0, tooMany = pieces.length;
     while (tooMany - fits > 1) {
       const some = Math.floor((fits + tooMany) / 2);
       fill(line, pieces.slice(0, some), "… ", rest);
-      if (line.scrollHeight <= most) fits = some;
+      if (line.offsetHeight <= most) fits = some;
       else tooMany = some;
     }
     const words = pieces.map((piece) => piece.textContent ?? piece), kept = pieces.slice(0, cutAt(words, fits));

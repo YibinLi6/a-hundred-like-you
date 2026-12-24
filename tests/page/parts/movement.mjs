@@ -164,10 +164,10 @@ export function movement(world) {
     await page.locator("#guide-box").fill(words);
     await page.keyboard.press("Enter");
     await page.locator("#guide .along").waitFor();
-    const running = () => page.locator("#guide").evaluate((bar) => bar.getAnimations({ subtree: true }).filter(({ playState }) => playState === "running").length);
-    assert.ok(await running() > 0);
-    await page.waitForTimeout(5000);
-    assert.equal(await running(), 0);
+    // It begins anew when the next one starts to work. So this judges how long one run is, and then waits for the last.
+    const runs = await page.locator("#guide").evaluate((bar) => bar.getAnimations({ subtree: true }).map(({ effect }) => effect.getComputedTiming().endTime));
+    assert.ok(runs.length > 0 && Math.max(...runs) <= 5000, `it runs for ${runs} ms`);
+    await page.waitForFunction(() => document.getElementById("guide").getAnimations({ subtree: true }).every(({ playState }) => playState !== "running"));
     letGo({ text: "" });
   });
 }

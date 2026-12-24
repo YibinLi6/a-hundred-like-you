@@ -428,17 +428,29 @@ test("whoever is kneeling down when their room changes goes on with it, and it t
 
 test("the page keeps moving with a hundred people on their feet", { skip, timeout: 60_000 }, async (t) => {
   const page = await open(t);
-  const rates = await page.evaluate(async () => {
-    const rate = async (numbers) => {
+  // How fast a frame is painted depends on the computer. How much there is to paint doesn't.
+  const moves = await page.evaluate(async () => {
+    const { prototype } = CanvasRenderingContext2D;
+    let painted = 0;
+    for (const name of ["fill", "stroke", "drawImage"]) {
+      const own = prototype[name];
+      prototype[name] = function (...given) { painted++; return own.apply(this, given); };
+    }
+    const move = async (numbers) => {
       crowd.known(1); crowd.finish();
-      frames = 0; const begun = performance.now();
+      frames = painted = 0; const begun = performance.now();
       await crowd.show(numbers);
-      return (frames * 1000) / (performance.now() - begun);
+      return { rate: (frames * 1000) / (performance.now() - begun), work: painted / frames };
     };
     crowd.finish(); await crowd.scene("kneel");
-    return [await rate({ counted: 100 }), await rate({ counted: 30, partly: 70 })];
+    return [await move({ counted: 100 }), await move({ counted: 30, partly: 70 })];
   });
-  for (const rate of rates) assert.ok(rate > 25, `${rates.map(Math.round)} frames a second`);
+  const said = moves.map(({ rate, work }) => `${Math.round(work)} shapes in a frame, ${Math.round(rate)} frames a second`).join(" and ");
+  t.diagnostic(said);
+  // Somebody who moves has some twenty shapes. Whoever stands still already or still has to be one finished picture.
+  for (const { work } of moves) assert.ok(work < 1800, said);
+  // Two processors without a graphics card manage about twenty, with nothing else to do.
+  for (const { rate } of moves) assert.ok(rate > 10, said);
 });
 
 test("the demo page shows every figure and every line, and serves nothing but itself and the crowd", { skip, timeout: 60_000 }, async (t) => {
