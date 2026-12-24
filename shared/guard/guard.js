@@ -74,7 +74,7 @@ function visitorsOwn(visitorText) {
   const whole = plain(text);
   // They may have asked about their mother: "Can my mum kneel again?" tells no story, but is theirs.
   const isIn = (key) => key.startsWith("story:") && ` ${whole} `.includes(` ${key.slice("story:".length)} `);
-  return { said: (key) => keys.has(key) || isIn(key), link: (link) => text.includes(link), phone: (phone) => digits.includes(digitsOf(phone)) };
+  return { said: (key) => keys.has(key) || isIn(key), heard: words.some(({ isHeard }) => isHeard), link: (link) => text.includes(link), phone: (phone) => digits.includes(digitsOf(phone)) };
 }
 
 // The people behind all our figures were asked about six months after the operation.
@@ -150,7 +150,9 @@ function strikes(whole, names, own, sources, beside) {
   const isAsked = ({ end }) => IS_ASKED.test(text.slice(end));
   // "[count:knee-bleeding] of 100 people had bleeding" says what was counted.
   const isCounted = ({ start, end, isTopic }) => isTopic && ((beside.before && !ENDS.test(text.slice(0, start))) || (beside.after && !ENDS.test(text.slice(end))));
-  const mayStand = (item) => sources.says(item) || isCounted(item) || (NEEDS_A_CARD.has(item.kind) && isAsked(item)) || (own.said(item.key) && (item.isHeard || isGivenAsTheirs(text, item)));
+  // What their own surgeon said may be said again. In another language only the sentence shows whose it is.
+  const isTheirs = (item) => (item.isHeard && own.said(item.key)) || ((own.said(item.key) || (item.isHeard && own.heard)) && isGivenAsTheirs(text, item));
+  const mayStand = (item) => sources.says(item) || isCounted(item) || (NEEDS_A_CARD.has(item.kind) && isAsked(item)) || isTheirs(item);
   const struck = found.filter((item) => !mayStand(item));
   const rest = without(found, text); // "95" in "You wrote 95%" is no other number
   for (const time of findTimes(rest)) if (!sources.time(time) && !IS_ASKED.test(rest.slice(time.end))) struck.push({ ...time, kind: "time" });
