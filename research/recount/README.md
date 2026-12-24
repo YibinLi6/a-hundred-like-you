@@ -24,6 +24,7 @@ It takes under a minute. For the hidden tables (`cells.py`) run `npm run build` 
 | `cells.py` | Do the hidden tables of the 256 desks add up to what is in the files? |
 | `unseen.py` | The test on the year nobody had looked at, done again |
 | `ranges.py` | "Give or take: 11 to 14": is it wide enough for people at one hospital, and for the year after? |
+| `hospitals.py` | What each of the 256 desks calls usual, and whether chance is all that lies behind a difference |
 | `compare.py` | Every other count in the catalogue, `facts.json` and `research/README.md`, held against ours |
 
 Each writes a file of the same name into `results/`.
