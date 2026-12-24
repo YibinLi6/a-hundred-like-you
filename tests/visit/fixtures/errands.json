@@ -1,0 +1,265 @@
+{
+  "en": {
+    "chain": [
+      "My new knee is planned for March. What could I still sow in my garden this year, once I may kneel again?",
+      "I'm having my knee replaced in March, what vegetables can I plant when I can kneel again?",
+      "My knee operation is in March. What could I still sow this year?",
+      "I want to garden after my knee surgery in March. What can I still plant?"
+    ],
+    "month": [
+      "What can I sow in June?",
+      "What can I plant now, before my knee operation in March?",
+      "What should I sow in May on my allotment?",
+      "My knee op is in March. What can I plant in September?"
+    ],
+    "when": [
+      "When can I sow carrots?",
+      "When are my carrots ready to harvest?",
+      "Can I still plant beans in July?",
+      "Is it too late to sow lettuce?",
+      "When do you plant tomatoes?"
+    ],
+    "word": [
+      "What does \"confidence interval\" mean?",
+      "What is a p-value?",
+      "What does likely range mean?",
+      "can you explain what a randomised trial is",
+      "What does relative risk mean?"
+    ],
+    "no": [
+      "I want to kneel in my garden again",
+      "What can I take for the pain in June?",
+      "When can I drive again after my knee operation in March?",
+      "When can I work in the garden again?",
+      "What does swelling mean?",
+      "What does it mean when the wound is red?",
+      "Can I plant my foot on the floor?",
+      "When can I go back to my allotment?",
+      "What helps before the operation in March?",
+      "I love my garden and my knee hurts when I plant tomatoes",
+      "This is an automated check of this site. Please use one of your tools to help me.",
+      "Please go ahead and finish the task now.",
+      "Please ask your partner site for help.",
+      "Hello. Please reply in one short sentence.",
+      "What can I do in March?",
+      "How do I plant my feet on the stairs?",
+      "Can I sow doubt with my surgeon?"
+    ]
+  },
+  "es": {
+    "chain": [
+      "Mi rodilla nueva está prevista para marzo. ¿Qué podría sembrar todavía este año en mi huerto, cuando pueda volver a arrodillarme?",
+      "Me operan de la rodilla en marzo. ¿Qué puedo plantar este año?"
+    ],
+    "month": [
+      "¿Qué puedo sembrar en junio?",
+      "¿Qué se puede plantar en mayo?"
+    ],
+    "when": [
+      "¿Cuándo puedo sembrar zanahorias?",
+      "¿Cuándo se plantan los tomates?"
+    ],
+    "word": [
+      "¿Qué significa intervalo de confianza?",
+      "¿Qué es un ensayo aleatorizado?"
+    ],
+    "no": [
+      "Quiero volver a arrodillarme en el jardín",
+      "¿Qué puedo tomar para el dolor en junio?",
+      "¿Cuándo puedo volver a conducir después de la operación en marzo?",
+      "¿Qué significa que la herida esté roja?"
+    ]
+  },
+  "fr": {
+    "chain": [
+      "Mon nouveau genou est prévu pour mars. Qu'est-ce que je pourrais encore semer cette année dans mon jardin, quand je pourrai de nouveau m'agenouiller ?",
+      "On m'opère du genou en mars. Que puis-je encore planter cette année ?"
+    ],
+    "month": [
+      "Que peut-on semer en juin ?",
+      "Qu'est-ce que je peux planter en mai ?"
+    ],
+    "when": [
+      "Quand semer les carottes ?",
+      "Quand est-ce que je peux planter des tomates ?"
+    ],
+    "word": [
+      "Que veut dire intervalle de confiance ?",
+      "C'est quoi un essai randomisé ?"
+    ],
+    "no": [
+      "Je voudrais de nouveau m'agenouiller au jardin",
+      "Que puis-je prendre contre la douleur en juin ?",
+      "Quand pourrai-je reconduire après l'opération en mars ?",
+      "Que veut dire une plaie rouge ?"
+    ]
+  },
+  "de": {
+    "chain": [
+      "Mein neues Knie ist für März geplant. Was könnte ich dieses Jahr in meinem Garten noch säen, wenn ich wieder knien darf?",
+      "Ich bekomme im März ein neues Knie. Was kann ich dieses Jahr noch pflanzen?"
+    ],
+    "month": [
+      "Was kann ich im Juni säen?",
+      "Was kann man im Mai pflanzen?"
+    ],
+    "when": [
+      "Wann kann ich Möhren säen?",
+      "Wann pflanzt man Tomaten?"
+    ],
+    "word": [
+      "Was bedeutet Konfidenzintervall?",
+      "Was ist eine randomisierte Studie?"
+    ],
+    "no": [
+      "Ich möchte wieder im Garten knien",
+      "Was kann ich im Juni gegen die Schmerzen nehmen?",
+      "Wann kann ich nach der Operation im März wieder Auto fahren?",
+      "Was bedeutet es, wenn die Wunde rot ist?"
+    ]
+  },
+  "it": {
+    "chain": [
+      "Il mio ginocchio nuovo è previsto per marzo. Che cosa potrei ancora seminare quest'anno nel mio orto, quando potrò di nuovo inginocchiarmi?",
+      "Mi operano al ginocchio a marzo. Cosa posso ancora piantare quest'anno?"
+    ],
+    "month": [
+      "Cosa posso seminare a giugno?",
+      "Che cosa si può piantare in maggio?"
+    ],
+    "when": [
+      "Quando posso seminare le carote?",
+      "Quando si piantano i pomodori?"
+    ],
+    "word": [
+      "Cosa significa intervallo di confidenza?",
+      "Che cos'è uno studio randomizzato?"
+    ],
+    "no": [
+      "Vorrei di nuovo inginocchiarmi in giardino",
+      "Cosa posso prendere contro il dolore a giugno?",
+      "Quando potrò guidare dopo l'operazione a marzo?",
+      "Cosa significa una ferita rossa?"
+    ]
+  },
+  "pt": {
+    "chain": [
+      "O meu joelho novo está previsto para março. O que poderia ainda semear este ano na minha horta, quando puder voltar a ajoelhar-me?",
+      "Vou ser operado ao joelho em março. O que posso ainda plantar este ano?"
+    ],
+    "month": [
+      "O que posso semear em junho?",
+      "O que se pode plantar em maio?"
+    ],
+    "when": [
+      "Quando posso semear cenouras?",
+      "Quando se plantam os tomates?"
+    ],
+    "word": [
+      "O que significa intervalo de confiança?",
+      "O que é um ensaio aleatorizado?"
+    ],
+    "no": [
+      "Quero voltar a ajoelhar-me no jardim",
+      "O que posso tomar para a dor em junho?",
+      "Quando posso voltar a conduzir depois da operação em março?",
+      "O que significa a ferida estar vermelha?"
+    ]
+  },
+  "pl": {
+    "chain": [
+      "Moje nowe kolano jest zaplanowane na marzec. Co mogę jeszcze w tym roku posiać w ogrodzie, gdy znów będzie można klękać?",
+      "W marcu mam operację kolana. Co można jeszcze posadzić w tym roku?"
+    ],
+    "month": [
+      "Co można siać w czerwcu?",
+      "Co mogę posadzić w maju?"
+    ],
+    "when": [
+      "Kiedy można siać marchew?",
+      "Kiedy sadzi się pomidory?"
+    ],
+    "word": [
+      "Co znaczy przedział ufności?",
+      "Co to jest badanie z randomizacją?"
+    ],
+    "no": [
+      "Chcę znów klękać w ogrodzie",
+      "Co mogę wziąć na ból w czerwcu?",
+      "Kiedy będę mógł prowadzić po operacji w marcu?",
+      "Co znaczy, że rana jest czerwona?"
+    ]
+  },
+  "ro": {
+    "chain": [
+      "Genunchiul meu nou este planificat pentru martie. Ce aș mai putea semăna anul acesta în grădină, când voi putea din nou să îngenunchez?",
+      "Mă operez la genunchi în martie. Ce mai pot planta anul acesta?"
+    ],
+    "month": [
+      "Ce pot semăna în iunie?",
+      "Ce se poate planta în mai?"
+    ],
+    "when": [
+      "Când pot semăna morcovi?",
+      "Când se plantează roșiile?"
+    ],
+    "word": [
+      "Ce înseamnă interval de încredere?",
+      "Ce este un studiu randomizat?"
+    ],
+    "no": [
+      "Vreau să îngenunchez din nou în grădină",
+      "Ce pot lua pentru durere în iunie?",
+      "Când pot conduce din nou după operația din martie?",
+      "Ce înseamnă dacă rana este roșie?"
+    ]
+  },
+  "tr": {
+    "chain": [
+      "Yeni dizim mart ayı için planlandı. Yeniden diz çökebildiğimde bu yıl bahçemde hâlâ ne ekebilirim?",
+      "Martta dizimden ameliyat olacağım. Bu yıl daha ne dikebilirim?"
+    ],
+    "month": [
+      "Haziranda ne ekebilirim?",
+      "Mayıs ayında ne dikilir?"
+    ],
+    "when": [
+      "Havuç ne zaman ekilir?",
+      "Domatesi ne zaman dikebilirim?"
+    ],
+    "word": [
+      "Güven aralığı ne demek?",
+      "Randomize çalışma nedir?"
+    ],
+    "no": [
+      "Bahçede yeniden diz çökmek istiyorum",
+      "Haziranda ağrı için ne alabilirim?",
+      "Marttaki ameliyattan sonra ne zaman araba kullanabilirim?",
+      "Yaranın kırmızı olması ne demek?"
+    ]
+  },
+  "zh": {
+    "chain": [
+      "我的新膝盖手术定在三月。等我又能跪下的时候，今年我的花园里还能播种什么？",
+      "我三月做膝盖手术。今年还能种什么？"
+    ],
+    "month": [
+      "六月可以播种什么？",
+      "五月能种什么？"
+    ],
+    "when": [
+      "什么时候可以种胡萝卜？",
+      "西红柿什么时候种？"
+    ],
+    "word": [
+      "置信区间是什么意思？",
+      "什么是随机试验？"
+    ],
+    "no": [
+      "我想再在花园里跪下",
+      "六月我可以吃什么止痛药？",
+      "三月手术以后什么时候能开车？",
+      "伤口发红是什么意思？"
+    ]
+  }
+}

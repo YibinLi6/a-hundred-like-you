@@ -38,10 +38,11 @@ function topicsOf({ finder, questions, joint }, text) {
 /**
  * :param desk: "evidence" or "recovery"
  * :param request: what the guide's model would ask, if one chose the desk
+ * :param said: what the visitor wrote about it, if that is not their whole last message
  */
-export function requestForDesk(visit, desk, request = "") {
+export function requestForDesk(visit, desk, request = "", said = visit.words.at(-1)) {
   const { finder, joint } = visit;
-  const words = oneLine(visit.words.at(-1) ?? "");
+  const words = oneLine(said ?? "");
   const topics = topicsOf(visit, words);
   const asks = (text) => finder.asksFor(text).includes(desk);
   // "New knee: When can I drive again?" "New knee, kneel down and get up again: What helps?"

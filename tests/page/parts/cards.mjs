@@ -92,11 +92,11 @@ export function cards(world) {
     }
   });
 
-  test("on a phone nobody has more than nine screens to go", async (t) => {
-    const page = await openPage(t, world.sites, { ...PHONE, ...at("hip-walk") });
+  test("on a phone nobody has more than eight and a half screens to go", async (t) => {
+    const page = await openPage(t, world.sites, { ...PHONE, ...at("knee-work") }); // the longest one
     await withCards(page);
     await page.locator("#wrong").waitFor();
     const screens = await page.evaluate(() => document.documentElement.scrollHeight / innerHeight);
-    assert.ok(screens <= 9, `${screens.toFixed(1)} screens`);
+    assert.ok(screens <= 8.5, `${screens.toFixed(1)} screens`);
   });
 }

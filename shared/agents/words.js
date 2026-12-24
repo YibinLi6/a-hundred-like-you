@@ -37,6 +37,7 @@ const MORE = {
 
 // Words that count only in some company (only), or not in some (not). A weak word gives way
 // to any other match in the same clause: "walk round the garden" is about walking.
+const IN_CASE = /\b(?:im|den|dem|der|diesem|jedem|einem|jeden|keinen|diesen|einen|welchem) fall\b|\bfalls (?:ich|sie|er|es|man|wir|ihr|du|die|der|das|ein|eine|mein|meine|jemand|notig|etwas|nicht)\b/; // in German
 const COMPANY = {
   again: { only: /operat|surg|replac|theatre/ },
   better: { weak: true, not: /better (?:off|not|to)|had better|know better/ },
@@ -51,7 +52,8 @@ const COMPANY = {
   grandchildren: { weak: true },
   grandkids: { weak: true },
   trust: { only: /trust (?:my|her|his|the knee|this|that|it|your)/ },
-  fall: { not: /fall asleep|fall ill/ },
+  fall: { not: new RegExp(`fall asleep|fall ill|${IN_CASE.source}`) },
+  falls: { not: IN_CASE },
   falling: { not: /falling asleep/ },
   stick: { weak: true },
   cane: { weak: true },
@@ -77,8 +79,10 @@ const COMPANY = {
 const PAINS = new Set(["pain", "sudden"]);
 const ELSEWHERE = /\b(?:chest|heart|(?:my|her|his|the) back|back (?:pain|aches?|hurts?)|backache|neck|head|headaches?|shoulders?|stomach|tummy|arms?|hands?|wrists?)\b/;
 
-// Nobody counted this here, in any language we know words of.
-const DYING = /\b(?:die|dying(?! to\b)|died|death|survive|anaesthetic|anesthetic|morir\w*|muer(?:e|en|o|te|tes|tos?)|fallec\w*|mourir|meurt|meurent|mort(?:e|s|alite)?|deces|sterb\w*|stirbt|tod|todes\w*|mori(?:re|ro)|muoi\w*|morr(?:er|o|e|em)\w*|umrz\w*|umier\w*|smierc\w*|zgon\w*|muri(?:m|t)?|mor|moare|moarte\w*|olum(?!lu|suz)\w*|olmek\w*|olecek\w*)\b|死|去世|[过過]世/;
+// Nobody counted this here, in any language we know words of. In German "die" is only an article, "plane"
+// a plan and "falls" an if, so that such words count where an English sentence would have them.
+const DIE = /(?<=\b(?:to|could|can|might|may|would|should|i|you|he|she|they|we|it|people|patients|persons?|anyone|anybody|someone|somebody|ever|never|not|cant|dont|doesnt|didnt|did|does|do|many|women|men|mum|mom|dad|mother|father|husband|wife|who|often|or) )die\b|\bdie(?= (?:from|of|on|during|after|if|when|because|under|within|young|early|sooner|anyway|in (?:the |my |her |his |their )?(?:operation|surgery|hospital|theatre|sleep))\b|$)/;
+const DYING = /\b(?:dies|dying(?! to\b)|died|deaths?|mortality|fatalit(?:y|ies)|(?<=\b(?:be|is|are|was|were|it|this|that) )fatal|surviv(?:e|es|ed|al|ing)|anaesthetic|anesthetic|morir\w*|muer(?:e|en|o|te|tes|tos?)|fallec\w*|mourir|meurt|meurent|mort(?:e|s|alite)?|deces|sterb\w*|stirbt|tod|todes\w*|mori(?:re|ro)|muoi\w*|morr(?:er|o|e|em)\w*|umrz\w*|umier\w*|smierc\w*|zgon\w*|muri(?:m|t)?|mor|moare|moarte\w*|olum(?!lu|suz)\w*|olmek\w*|olecek\w*)\b|死|去世|[过過]世/;
 
 // Things people often ask about that the NHS never did, and the nearest questions it did.
 const NEVER_ASKED = [
@@ -92,15 +96,16 @@ const NEVER_ASKED = [
   { find: /\bladders?\b|climb(?:ing)? (?:a |the |up )?(?:mountain|hill|tree)/, closest: ["stairs", "walk"] },
   { find: /\b(?:yoga|pilates|gym|squat|squatting|crouch|crouching)\b/, closest: { knee: ["kneel"], hip: ["socks"] } },
   { find: /\b(?:drive|driving|conducir|conduire|autofahren|auto fahren|guidare|conduzir|dirigir|prowadzic|conduc)\b|araba kullan|[开開][车車]/, closest: ["transport"] },
-  { find: /\b(?:fly|flying|flight to|plane|aeroplane|holiday)\b/, closest: ["transport", "walk"] },
+  { find: /\b(?:fly|flying|flight to|(?<=\b(?:a|the|by|my|our|next) )plane|aeroplane|holiday)\b/, closest: ["transport", "walk"] },
   { find: /\b(?:sex|make love|intimate|intimacy)\b/, closest: ["pain", "night"] },
   { find: /cross my legs|sit cross/, closest: ["pain", "stand"] },
-  { find: /\b(?:carry|carrying|lift|lifting)\b/, closest: ["shop", "work"] },
+  { find: /\b(?:carry|carrying|lifting|lift(?= (?:my|her|his|our|their|the|a|an|up|him|them|it|heavy|things|weights|boxes|shopping|bags|anything|something|some|grand\w*|children|kids|babies)\b)|(?<=\b(?:to|can|cant|cannot|couldnt|could|i|and|or|still|again|ever) )lift)\b/, closest: ["shop", "work"] },
   { find: /\b(?:clots?|dvt|thrombosis)\b/, closest: ["readmitted"] },
   { find: DYING, closest: [] },
+  { find: DIE, closest: [] },
   { find: /\b(?:kneel|kneeling|pray|praying)\b/, joint: "hip", closest: ["socks", "stand"] },
   { find: /\b(?:garden|gardening|allotment|weeding)\b/, joint: "hip", closest: ["work", "stand"], weak: true },
-  { find: /\bgive way|gives way|giving way|\b(?:fall|falling|falls)\b(?! asleep)/, joint: "hip", closest: ["walk", "stairs"] },
+  { find: /\bgive way|gives way|giving way|\bfalling\b(?! asleep)|\bfalls?\b(?! asleep)/, not: IN_CASE, joint: "hip", closest: ["walk", "stairs"] },
   { find: /\b(?:grandchildren|grandkids|grandson|granddaughter)\b/, joint: "hip", closest: ["stand", "walk"], weak: true },
   { find: /\b(?:socks?|tights|stockings|shoes?|laces|dressed|toenails?)\b/, joint: "knee", closest: ["wash"] },
 ];
@@ -150,6 +155,12 @@ export const toldIn = (text) => sentencesIn(text).flatMap((sentence) => (QUESTIO
   ? clauses(sentence).slice(0, -1).map((clause) => clause.text).filter((clause) => !QUESTION.test(clause))
   : [sentence]));
 const requestsIn = (text) => sentencesIn(text).filter((sentence) => QUESTION.test(sentence) || text.trim().length <= SHORT);
+
+/** The sentences of a text that ask something, also inside: "I'd like to know what I can sow." */
+export const askedIn = (text) => sentencesIn(text).filter((sentence) => isQuestion(sentence) || text.trim().length <= SHORT);
+
+/** Whether a text speaks of dying, or of the anaesthetic. */
+export const speaksOfDying = (text) => [DIE, DYING].some((find) => find.test(fold(text).text));
 
 export class Words {
   /** The code of the language the texts are in. Null counts as English. */
@@ -265,7 +276,7 @@ export class Words {
 
   /** True for a question about dying, or about the anaesthetic. */
   asksAboutDying(text) {
-    return requestsIn(text).some((question) => DYING.test(fold(question).text));
+    return requestsIn(text).some(speaksOfDying);
   }
 
   isAboutTheChoice(text) {
@@ -312,7 +323,7 @@ export class Words {
 
   #neverAskedEntry(clause, joint, weak) {
     const folded = fold(clause).text;
-    return NEVER_ASKED.find((item) => (!item.joint || item.joint === joint) && (weak || !item.weak) && item.find.test(folded));
+    return NEVER_ASKED.find((item) => (!item.joint || item.joint === joint) && (weak || !item.weak) && item.find.test(folded) && !item.not?.test(folded));
   }
 
   // The word in a clause that names what nobody was asked about: "dancing".
@@ -371,7 +382,10 @@ export class Words {
     const apart = String(text).replace(/(knee|hip) (?=[a-z])/gi, "$1, ");
     const ids = inFull.length ? inFull : joints.flatMap((one) => this.idsIn(apart, one)).filter(fits);
     if (ids.length) return { asked: [...new Set(ids)], unasked: [] };
-    for (const language of new Set([this.language, "en", ...Object.keys(OTHER_LANGUAGES)])) {
+    // Words of one language mean something else in another: "car" is French for "because".
+    const { code } = languageOf(text) ?? {};
+    const languages = code === "en" || OTHER_LANGUAGES[code] ? [code] : new Set([this.language, "en", ...Object.keys(OTHER_LANGUAGES)]);
+    for (const language of languages) {
       const found = joints.map((one) => this.match(text, one, language));
       const asked = found.flatMap(({ goals }) => goals.map(({ question }) => question));
       const unasked = asked.length ? [] : found.flatMap((one, i) => one.unasked.map(({ quote, closest }) => ({ topic: this.#topicOf(quote, joints[i]), closest })));

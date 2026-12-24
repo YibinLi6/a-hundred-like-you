@@ -11,7 +11,7 @@ main { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: c
 #how-link, #watch-link { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .28em; }
 #how-link:not([hidden]) ~ #asked { display: none; }
 body[data-watch="off"] #watch-link { display: none; }
-/* The AI's button says less once an AI is there. The room for its longer words stays, so nothing slides. */
+/* The AI's button says more once it is known whether an AI is there. The room for its longest words is kept, so nothing slides. */
 @media (min-width: 40.01rem) {
   #how-link:not([hidden]) ~ #ai { text-align: right; }
   #how-link:not([hidden]) ~ #ai::after { content: "Set up the AI guide"; display: block; height: 0; overflow: hidden; visibility: hidden; }
@@ -133,7 +133,7 @@ body[data-watch="off"] #watch-link { display: none; }
 /* Sent. The slips stay where they are, and beside them it says who is reading them. */
 .guide.handing { display: grid; grid-template: "head head" auto "who slips" 1fr "stop slips" auto / minmax(0, 25rem) minmax(0, 1fr); column-gap: 2.5rem; min-height: var(--kept); }
 .guide.handing > * { grid-area: head; }
-.guide.handing > .caption { grid-area: who; padding-top: 1rem; }
+.guide.handing > .caption { grid-area: who; margin-bottom: 0; padding-block: 1rem 0; }
 .guide.handing > form { grid-area: stop; justify-self: start; display: block; padding: 0 0 1.125rem; }
 .guide.handing > .offer { grid-area: slips; display: block; align-self: center; }
 .guide.handing :is(.caption-ways, textarea, .offer > :first-child) { display: none; }

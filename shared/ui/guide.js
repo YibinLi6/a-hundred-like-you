@@ -12,7 +12,7 @@
 
 import { callsForHelp } from "../agents/help.js";
 import { cutAt, endsSentence } from "./cut.js";
-import { calm, el, fill, label } from "./dom.js";
+import { calm, el, fill, fitToText, label } from "./dom.js";
 import { tell } from "./ears.js";
 import { countOnce } from "./once.js";
 import { panel } from "./panel.js";
@@ -46,7 +46,6 @@ export const GUIDE_WORDS = {
 const PASSING = new Set(["relay-busy", "relay-no-answer", "relay-unavailable", "relay-unreachable", "provider", "offline", "limit", "time", "empty", "unknown"]);
 /** After this many milliseconds we say that it takes a while. */
 const SLOW = 9000;
-const TALLEST = 160;
 const NARROW = 560;
 
 /**
@@ -149,14 +148,14 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
     caption.classList.toggle("in-full", isWhole || help);
     if (isWhole || (help && !before.firstChild)) return;
     const style = getComputedStyle(line), most = parseFloat(style.lineHeight) * (Number(style.getPropertyValue("--caption-lines")) || 2) + 2;
-    if (line.scrollHeight <= most) return;
+    if (line.offsetHeight <= most) return;
     const pieces = shown.flatMap((node) => (typeof node === "string" || node instanceof Sentence ? String(node).split(/(?<=\s)/) : [node]));
     const rest = el("button", { type: "button", onClick: openAll }, say.more);
     let fits = 0, tooMany = pieces.length;
     while (tooMany - fits > 1) {
       const some = Math.floor((fits + tooMany) / 2);
       fill(line, pieces.slice(0, some), "… ", rest);
-      if (line.scrollHeight <= most) fits = some;
+      if (line.offsetHeight <= most) fits = some;
       else tooMany = some;
     }
     const words = pieces.map((piece) => piece.textContent ?? piece), kept = pieces.slice(0, cutAt(words, fits));
@@ -258,19 +257,14 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
       // Nothing came of it, so the words go back into the box, to be changed and sent again.
       if (!again && !turn.ok && !turn.byWords && !box.value) {
         box.value = text;
-        grow();
+        fitToText(box);
       }
     }
     await onTurn(turn, text);
     return turn;
   }
 
-  function grow() {
-    box.style.height = "";
-    box.style.height = `${Math.min(TALLEST, box.scrollHeight)}px`;
-  }
-
-  box.addEventListener("input", grow);
+  box.addEventListener("input", () => fitToText(box));
   box.addEventListener("keydown", (event) => {
     // While somebody writes Japanese, say, Enter may only choose a word. Safari marks that with 229.
     if (event.key !== "Enter" || event.shiftKey || event.isComposing || event.keyCode === 229) return;
@@ -285,7 +279,7 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
     if (!text) return box.focus();
     if (held) return;
     box.value = "";
-    grow();
+    fitToText(box);
     send(text);
   });
 

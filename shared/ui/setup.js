@@ -248,9 +248,15 @@ export function mountSetup(button, { agents, words = {}, tell = () => {}, rest =
 
   const name = () => {
     const on = agents.mode !== "none";
+    if (coming && !on && !agents.off) return; // nobody can tell yet
     fill(button, on ? say.on : say.off);
     button.toggleAttribute("data-on", on);
   };
+  function known() {
+    coming = false;
+    name();
+    state();
+  }
   const open = () => {
     state();
     build();
@@ -258,15 +264,10 @@ export function mountSetup(button, { agents, words = {}, tell = () => {}, rest =
   };
   button.addEventListener("click", open);
   agents.on("change", ({ mode }) => {
-    name();
-    if (!mode) return;
-    coming = false;
-    state();
+    if (mode) known();
+    else name();
   });
-  agents.on("error", () => {
-    coming = false;
-    state();
-  });
+  agents.on("error", known);
   agents.on("relay", ({ state: relay }) => {
     usedUp ||= relay === "used-up";
     name();

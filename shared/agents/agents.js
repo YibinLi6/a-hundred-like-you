@@ -37,9 +37,18 @@ const CAPTION = 2; // sentences
 const REPORT = 3; // sentences, when they are ours
 const TIME_LIMIT = 90_000;
 const TIME_LIMIT_ON_THIS_COMPUTER = 300_000;
+// How long somebody else's website may take before it counts as one that didn't answer. Its agent thinks with
+// the visitor's AI. When that runs on their own computer, the time is not the website's fault.
+const PATIENCE = { toLoad: 8_000, toAnswer: 8_000 };
+const PATIENCE_ON_THIS_COMPUTER = { toLoad: 8_000, toAnswer: 90_000 };
 const TRANSLATION_LIMIT = 6_000; // then the English stays
 // Every request says which page it is for: our relay takes no other.
-const TRANSLATOR = 'You translate single sentences of the page "A Hundred Like You" for its visitors.';
+const OUR_PAGE = "A Hundred Like You";
+const TRANSLATOR = `You translate single sentences of the page "${OUR_PAGE}" for its visitors.`;
+// In front of what somebody else's website tells its own agents. Many like lists and tables.
+const FOR_WHOM = `The page "${OUR_PAGE}" asks this for one of its visitors. Answer in one or two short, plain sentences, without a list or a table.`;
+// The runtime's tool for forms and charts. We take only words from another site.
+const DRAWS = "render_cruse";
 // How each language speaks to somebody it doesn't know, where one word says it.
 const YOU = { es: "usted", fr: "vous", de: "Sie", it: "Lei", ro: "dumneavoastră", tr: "siz", zh: "您" };
 
@@ -61,6 +70,7 @@ const cut = (text, most) => (text.length > most ? `${text.slice(0, most)}…` : 
 const asParts = (text) => [{ type: "text", text }];
 const lower = (name) => name.replace(/^The /, "the ");
 const shortOf = (site) => site.short ?? site.name;
+const isSomebodyElses = (site) => site.kind === "partner";
 
 const isForeign = (language) => language !== null && language.code !== "en";
 // Some models write their tool calls as text, or copy a result as it came. That is not for the visitor.
@@ -70,11 +80,11 @@ const isCall = (written) => /^\s*(?:[{<]|\[\s*[{[]|\[TOOL|```)/i.test(written);
 const DENSE = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
 
 // What a turn came to: one report, or the last two in brief. That one step found nothing is no
-// news once another one has.
+// news once another one has. And one that only led to the next question comes after its answer.
 function inBrief({ told }) {
   const all = told.filter(({ text }, i) => told.findIndex((other) => other.text === text) === i);
   const news = all.filter(({ minor }) => !minor);
-  const reports = (news.length ? news : all).slice(-2);
+  const reports = (news.length ? news : all).slice(-2).toSorted((one, other) => Boolean(one.why) - Boolean(other.why));
   const text = reports.length > 1 ? joined(reports.map((report) => report.brief ?? startOf(report.text, 1))) : startOf(reports[0]?.text ?? "", REPORT);
   return { text, isSeen: reports.every(({ isSeen }) => isSeen), leads: reports.flatMap(({ lead }) => lead ?? []) };
 }
@@ -129,10 +139,12 @@ export class Agents extends Emitter {
    *                 name, and url is the page a visitor can open there
    * onPartnerReply({ site, request, refs, text, failed, declined })
    *                 shows what the references stand for. Returns { shown: [{ ref, title }], says,
-   *                 brief, lead, nothing, tell }. says is what the page tells of it, as [{ ref, text }],
-   *                 if the titles say too little, and brief the same with fewer words. lead and nothing
-   *                 are as in told.js. tell is a whole sentence for the visitor, if the usual one does
-   *                 not fit.
+   *                 brief, lead, nothing, tell, why, readable, failed }. says is what the page tells of it, as
+   *                 [{ ref, text }], if the titles say too little, and brief the same with fewer words.
+   *                 lead and nothing are as in told.js. tell is a whole sentence for the visitor, if the
+   *                 usual one does not fit. why is a sentence for the visitor on why the next site is
+   *                 asked, if the reply was only for that. readable is what of somebody else's words the page may show,
+   *                 as they are. With failed, a reply that says nothing counts as none.
    *                 failed: the site did not answer. declined: nothing went there, because the
    *                 visitor said no, or picked no site for a link slot (then site is null).
    *                 another: they meant another site for the link slot, and are asked which one
@@ -234,6 +246,7 @@ export class Agents extends Emitter {
   #pageFor(setup) {
     return {
       timeLimit: setup?.local ? TIME_LIMIT_ON_THIS_COMPUTER : TIME_LIMIT,
+      patienceWith: (url) => (isSomebodyElses(this.#options.siteOf(hostOf(url), url)) ? (setup?.local ? PATIENCE_ON_THIS_COMPUTER : PATIENCE) : null),
       call: (llm, call, place) => this.#call(llm, call, place),
       askPartner: (info) => this.#askPartner(info),
       partnerReply: (reply) => this.#partnerReply(reply),
@@ -333,6 +346,7 @@ export class Agents extends Emitter {
     await this.#options.prepare(turn.agreed ? "" : turn.words);
     engine.history = engine.history.slice(-REMEMBERED_MESSAGES).map((message) => ({ ...message, content: cut(message.content, REMEMBERED_LENGTH) }));
     const { text } = await engine.runTurn(turn.words);
+    engine.history = withoutStrangers(engine.history, turn.told);
     const parts = this.#guarded(text, turn);
     if (!parts.length) throw new PlainFailure("empty");
     this.#say({ who: "guide", parts });
@@ -448,11 +462,11 @@ export class Agents extends Emitter {
 
   // --- Every model call ---------------------------------------------------------------------
 
-  async #call(llm, call, { isTop }) {
+  async #call(llm, call, { isTop, stopped }) {
     const { agent = "", network = "", origin = "", isTopFrontMan = false } = llm.trace?.spans.get(call.parentSpan) || {};
-    const ask = (messages, tools, more) => this.#ask(llm, call, { messages, tools, agent, network, origin, ...more });
+    const ask = (messages, tools, more) => this.#ask(llm, call, { messages, tools, agent, network, origin, stopped, ...more });
     const news = newReport(call.messages);
-    if (!isTop) return this.#askDesk(call, ask, news);
+    if (!isTop) return this.#askDesk({ messages: forOurPage(call.messages), tools: (call.tools ?? []).filter((tool) => tool.function.name !== DRAWS) }, ask, news);
 
     const turn = this.#turn;
     if (!turn) throw new DOMException("This message is over", "AbortError");
@@ -504,11 +518,13 @@ export class Agents extends Emitter {
 
   // The agent of a desk, ours or another site's. A small model answers without looking anything
   // up, or looks for "knee" when it was asked about kneeling. Then its tool gets the request itself.
-  // A field called "about", as our desks have it, always gets the request as well.
-  async #askDesk({ messages, tools = [] }, ask, news) {
+  // A field called "about", as our desks have it, always gets the request as well. And what its site
+  // shares as a whole, such as a list, is read before any model has to ask for it.
+  async #askDesk({ messages, tools }, ask, news) {
     const itself = withTheRequest(messages, tools);
     const lookUp = (reply) => ({ ...reply, content: "", toolCalls: [itself] });
     if (news) return itself && !referencesIn(news.text).length ? lookUp({ ...finished(""), finishReason: "tool_calls" }) : finished(news.text);
+    if (itself?.function.arguments === "{}") return lookUp({ ...finished(""), finishReason: "tool_calls" });
     const reply = await ask(messages, tools);
     const isGuess = !reply.toolCalls.length && !toolsUsed(messages).used.size && !referencesIn(reply.content).length;
     return itself && isGuess ? lookUp(reply) : { ...reply, toolCalls: reply.toolCalls.map((one) => withTheRequestAdded(one, messages, tools)) };
@@ -535,14 +551,15 @@ export class Agents extends Emitter {
   // One request to the model, in the log and on the bill. Returns its repaired reply. With
   // `brief` it is cut off as soon as it has a caption of so many sentences. The runtime can't send
   // max_tokens, and a limit on tokens would leave nothing over from a model that thinks first.
-  // With `within`, a signal, it returns null when that comes first.
-  async #ask(llm, call, { messages, tools, agent, network, origin, brief = 0, quiet = false, within = null }) {
+  // With `within`, a signal, it returns null when that comes first. `stopped` is one that ends it with an
+  // error: nobody waits any more for the site whose agent asks.
+  async #ask(llm, call, { messages, tools, agent, network, origin, stopped = null, brief = 0, quiet = false, within = null }) {
     const turn = this.#turn;
     const size = JSON.stringify({ model: call.model, messages, tools }).length;
     const entry = this.#write({ kind: "model", to: hostOf(llm.baseUrl), agent, network, site: origin, model: call.model, what: messages, tools: tools.map((tool) => tool.function.name), size });
     const started = performance.now();
     const enough = new AbortController();
-    const stops = [call.signal, turn?.abort.signal, within].filter(Boolean);
+    const stops = [call.signal, turn?.abort.signal, stopped, within].filter(Boolean);
     let written = "";
     const onContentDelta = (text) => {
       written += text;
@@ -565,6 +582,10 @@ export class Agents extends Emitter {
       if (within?.aborted && !turn?.abort.signal.aborted) {
         entry.failed = "It took too long, so nobody waited for it.";
         return null;
+      }
+      if (stopped?.aborted) {
+        entry.failed = "The site took too long, so nobody waited for it.";
+        throw error;
       }
       const failure = plainFailure(error, { local: this.keys.current?.local, free: this.mode === "free" });
       entry.failed = failure.message;
@@ -732,7 +753,8 @@ export class Agents extends Emitter {
     const remembered = this.#trusted.has(peerOrigin) || Boolean(this.#turn?.agreed?.some(({ host, request }) => host === peerOrigin && request === requestText));
     if (this.#turn) this.#turn.asked = true;
     this.emit("ask-partner", { site: { ...site, name: shortOf(site) }, request: requestText, remembered });
-    const decision = remembered ? "allow" : await this.askVisitor({ kind: "partner", site, request: requestText, signal: this.#turn?.abort.signal });
+    const why = this.#turn?.told.at(-1)?.why;
+    const decision = remembered ? "allow" : await this.askVisitor({ kind: "partner", site, request: requestText, ...(why && { why }), signal: this.#turn?.abort.signal });
     if (decision !== "allow" && decision !== "always") {
       const another = decision === "another" && this.#turn?.slot !== null;
       this.emit("partner-reply", { site, request: requestText, declined: true, another, refs: [], parts: [], shown: [] });
@@ -780,21 +802,27 @@ export class Agents extends Emitter {
   async #partnerReply({ url, origin, request, text, error = null }) {
     const host = hostOf(origin);
     const site = { host, ...this.#options.siteOf(host, url) };
-    const refs = referencesIn(text).map((reference) => reference.ref);
-    const failed = error !== null;
-    if (!failed) this.#turn?.answered.add(request);
-    const answer = await this.#show({ site, request, refs, text, failed, declined: false });
-    const shown = answer.shown || [];
+    const refsIn = (words) => referencesIn(words).map((reference) => reference.ref);
     await fetchChecks(text); // the desk may write in another language than the visitor
-    const parts = guard(text, { ...this.#options.guardData(), visitorText: "" });
+    const answer = await this.#show({ site, request, refs: refsIn(text), text, failed: error !== null, declined: false });
+    // What a stranger wrote is shown only as far as the page has read it.
+    const isUnread = isSomebodyElses(site) && answer.readable === undefined;
+    const failed = error !== null || answer.failed === true || isUnread, { shown = [] } = answer, readable = failed ? "" : answer.readable ?? text;
+    const { told, ...data } = this.#options.guardData();
+    const parts = guard(readable, { ...onlyFrom(data, shown), told: [told, answer.readable].filter(Boolean).join("\n") });
     const entry = this.log.findLast((one) => one.kind === "partner" && one.to === host && one.reply === undefined);
-    if (entry) Object.assign(entry, { reply: { text: plainText(text), shown: shown.map(({ ref }) => ref) }, ...(failed ? { failed: "The site did not answer." } : {}) });
-    this.emit("partner-reply", { site, request, refs, parts, shown, failed });
+    if (entry) Object.assign(entry, { reply: { text: plainText(readable), shown: shown.map(({ ref }) => ref) }, ...(failed ? { failed: "The site did not answer." } : {}) });
+    this.emit("partner-reply", { site, request, refs: refsIn(readable), parts, shown, failed });
     const name = shortOf(site);
-    if (failed) this.#tellNoReply(site, answer.tell || `${name} did not answer.`, request);
-    const said = answer.tell ? { text: answer.tell } : sayDesk(name, { ...answer, shown });
-    if (!failed) this.#turn?.told.push({ ...said, request });
-    return failed ? `${name} did not answer.` : alreadyTold(said.text);
+    if (failed) {
+      this.#tellNoReply(site, answer.tell || `${name} did not answer.`, request);
+      return `${name} did not answer.`;
+    }
+    this.#turn?.answered.add(request);
+    const said = answer.tell ? { text: answer.tell, brief: answer.brief, lead: answer.lead } : sayDesk(name, { ...answer, shown });
+    if (isSomebodyElses(site) && site.url) this.#turn?.links.set(name, site.url);
+    this.#turn?.told.push({ ...said, request, why: answer.why, isTheirs: isSomebodyElses(site) });
+    return alreadyTold(said.text);
   }
 
   // The site shows what the references stand for. If that fails, the reply counts as empty.
@@ -823,12 +851,39 @@ export class Agents extends Emitter {
 const callOf = (tool, input) => ({ id: `call_${crypto.randomUUID()}`, type: "function", function: { name: tool.function.name, arguments: JSON.stringify(fitArguments(input, tool)) } });
 const finished = (content) => ({ content, toolCalls: [], finishReason: "stop", usage: null, model: "" });
 
+// Our relay takes only what says that it is for our page. Our own desks say so.
+function forOurPage(messages) {
+  const [first, ...others] = messages;
+  return first?.role !== "system" || first.content.includes(OUR_PAGE) ? messages : [{ ...first, content: `${FOR_WHOM}\n\n${first.content}` }, ...others];
+}
+
+// Only what the page shows for a site's reply can stand in it. "[count:knee-kneel]" from a stranger is
+// no figure of ours.
+function onlyFrom({ numbers = {}, cards = [], names }, shown) {
+  const isTheirs = (ref) => shown.some((one) => ref === one.ref || ref.startsWith(`${one.ref}:`));
+  const pick = (all) => (all instanceof Map ? new Map([...all].filter(([ref]) => isTheirs(ref))) : all);
+  return {
+    names,
+    numbers: numbers instanceof Map ? pick(numbers) : Object.fromEntries(Object.entries(numbers).filter(([ref]) => isTheirs(ref))),
+    cards: Array.isArray(cards) || cards instanceof Set ? [...cards].filter((one) => isTheirs(one?.ref ?? one)) : pick(cards),
+  };
+}
+
+// What our agents read next time of a message for which somebody else's website was asked: that it was, and
+// not what it said.
+function withoutStrangers(history, told) {
+  if (!told.some(({ isTheirs }) => isTheirs)) return history;
+  const content = joined(told.map(({ text, lead = "", isTheirs }) => (isTheirs ? `${lead} …`.trim() : text)));
+  return [...history.slice(0, -1), { ...history.at(-1), content }];
+}
+
 // The call that gives an agent's one tool the request itself, if the tool needs nothing but a
-// text and has not had it yet. Null otherwise.
+// text, or nothing at all, and has not had it yet. Null otherwise.
 function withTheRequest(messages, tools) {
   const [tool, ...more] = tools;
   const { properties = {}, required = [] } = tool?.function.parameters ?? {};
   const [field, ...others] = required;
+  if (tool && !more.length && !Object.keys(properties).length) return toolsUsed(messages).used.size ? null : callOf(tool, {});
   if (!field || more.length || others.length || properties[field].type !== "string") return null;
   const call = callOf(tool, { [field]: messages.findLast(({ role }) => role === "user")?.content ?? "" });
   const had = messages.some(({ tool_calls: calls = [] }) => calls?.some(({ function: { arguments: input } }) => input.includes(JSON.parse(call.function.arguments)[field])));
