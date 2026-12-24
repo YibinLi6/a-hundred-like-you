@@ -514,7 +514,10 @@ export class Visit extends Emitter {
     const { language } = this.finder;
     const numbers = {};
     const put = (ref, step) => { numbers[ref] = inHundred(step, language); };
-    for (const [id, everyone] of this.#everyones) put(`everyone:${id}`, everyone);
+    for (const [id, everyone] of this.#everyones) {
+      put(`everyone:${id}`, everyone);
+      everyone.others.forEach(({ of100 }, i, { length }) => put(`everyone:${id}:${i === length - 1 ? "rest" : "partly"}`, { share: of100 / 100 }));
+    }
     for (const { ref, figure, usual } of this.figures) {
       if (figure) put(ref, { share: figure.of100 / 100 });
       if (usual) Object.assign(numbers, { [`${ref}:usual`]: inHundred({ share: usual.usual / 100 }, language), [`${ref}:low`]: String(usual.low), [`${ref}:high`]: String(usual.high) });

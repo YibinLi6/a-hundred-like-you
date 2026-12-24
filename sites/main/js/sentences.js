@@ -139,6 +139,12 @@ export function sentencesIn(code) {
      */
     worksFor: (questions, leftOut) => joined([...questions.map((question) => about(question, (say, could, when) => say.everyone(`[everyone:${question.id}]`, could, when))), missing(leftOut), own.notAForecast]),
 
+    /** The same for somebody who asks how many were worse. In one sentence, so that nobody gets the good half alone. */
+    worseAfter: (questions, leftOut) => joined([...questions.map((question) => about(question, (say, could, when) => {
+      const others = say.others(question).map((text, i, { length }) => text.replace("{n}", `[everyone:${question.id}:${i === length - 1 ? "rest" : "partly"}]`));
+      return inOne([say.everyone(`[everyone:${question.id}]`, could, when).replace(/[.。]$/, ""), ...others]);
+    })), missing(leftOut)]),
+
     /** What can go wrong, and how often. While nobody has said which joint it is, for both. `leftOut` as above. */
     risks: (joint, leftOut) => {
       const of = (one) => Object.fromEntries(WORRIES.map((worry) => [worry, `[everyone:${one}-${worry}]`]));

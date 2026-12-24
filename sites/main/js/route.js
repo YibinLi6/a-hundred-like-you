@@ -256,7 +256,8 @@ function beforeTheDesks(visit, { words, named, say, asks }) {
   const isAboutACard = finder.isJust("works", words) && visit.cards.some(({ ref }) => named.includes(ref));
   if (!isWorse && (!asks("works") || isAboutACard)) return null;
   const ids = overallOf(joint), numbers = visit.numbers();
-  return ids.every((id) => `everyone:${id}` in numbers) ? say.worksFor(ids.map((id) => questions.get(id)), visit.leftOutOf(ids)) : say.noneReadable;
+  if (!ids.every((id) => `everyone:${id}` in numbers)) return say.noneReadable;
+  return say[isWorse ? "worseAfter" : "worksFor"](ids.map((id) => questions.get(id)), visit.leftOutOf(ids));
 }
 
 const sayNeverAsked = ({ questions }, { name, closest }, say) => joined([say.whatWasHeard([], [name]), say.closestTo(questions.get(closest))]);

@@ -150,6 +150,18 @@ export function guide(world) {
     assert.match(await caption(page), /^Please keep what fits and drop the rest\./);
   });
 
+  test("whoever asks first of all how many were worse hears how many, and not only how many were better", async (t) => {
+    const page = await openPage(t, world.sites, { kept: visitWith([], { off: true }) });
+    await page.locator("#say").fill("How many people were worse after it?");
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(() => /hip/.test(document.querySelector("#guide .caption")?.textContent));
+    const [knee, hip] = ["knee", "hip"].map((joint) => {
+      const [much, little, worse] = ["everyone", "next", "last"].map((part) => facts[`${joint}-better-${part}`].value);
+      return `${much} of 100 people said their ${joint} problems were much better than before, about six months after a new ${joint}, ${little} more said a little better, and ${worse} said the same or worse.`;
+    });
+    assert.equal(await caption(page), `${knee} ${hip}`);
+  });
+
   test("what the visitor taps never leaves the page, with a guide or without", async (t) => {
     const words = "Is there anything else about kneeling that I should ask about?";
     const visits = await Promise.all([{ start: 0, sex: "woman", disability: "yes" }, { start: 2, sex: "man", disability: "no" }].map(async (own, i) => {
