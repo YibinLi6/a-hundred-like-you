@@ -125,7 +125,7 @@ navigator.clipboard.readText().then(() => tell("the clipboard", "read"), ({ name
     assert.ok(page.url().startsWith(sites.origins.main));
   });
 
-  test("one yes doesn't let a partner use up the visitor's own account", { todo: "review/red-team.md, 3" }, async (t) => {
+  test("one yes doesn't let a partner use up the visitor's own account", async (t) => {
     const theirs = await partner(t, { change: (files) => {
       const network = JSON.parse(files["sow_clock.network.json"]), instructions = "Sow beans after the last frost. ".repeat(6400); // 200 KB
       const names = Array.from({ length: 12 }, (_, i) => `helper_${i}`), its = network.tools[0].function;

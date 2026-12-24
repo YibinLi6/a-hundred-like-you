@@ -21,7 +21,7 @@ const front = () => [...document.querySelectorAll("dialog:modal")].at(-1) ?? doc
 const voiceIn = (part) => part.querySelector(":scope > .voice");
 function giveVoice(part) {
   const voice = el("div", { class: "ears voice", role: "log" });
-  part.append(voice);
+  part.insertBefore(voice, part.querySelector(":scope > #guide")); // whoever goes to the end of the page wants the buttons there
   part.addEventListener("close", () => voice.replaceChildren()); // a dialog that opens again has nothing old to say
 }
 if (globalThis.document) giveVoice(document.body); // a build script may read this file, too, and has no page

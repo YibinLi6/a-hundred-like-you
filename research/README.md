@@ -215,8 +215,8 @@ asks only about trouble caused by the joint. After a new knee, 89 of 100 people 
 also had no other problem washing or dressing. *What we do:* The page names the knee or hip, in the question and in the answer.
 
 **People who can already do it may lose it.** Before their knee operation, 2,325 people could kneel down and get up again with
-little or no difficulty. Six months later, 35 of 100 of them could not, or not as easily. A share on its own hides that. *What
-we do:* When someone can already do it, the page says how many people like them still could, and how many could not.
+little or no difficulty. Six months later, 35 of 100 of them no longer could. A share on its own hides that. *What we do:* When
+someone can already do it, the page says how many people like them still could, and how many could not.
 
 **A better start can get a lower figure.** An answer about today is not used when fewer than 100 people like you gave it. In
 "Have little or no pain in the knee" (knee), someone who feels anxious or low and has no other condition is shown 74 of 100 if
@@ -300,8 +300,9 @@ How each thing was done:
   at most, so we kept ours.
 - **Full models**: a logistic regression with a penalty chosen by cross-validation, and gradient boosted trees.
 - **Between hospitals**: the Paule-Mandel estimate of the true variance of each hospital's gap from what its matched patients
-  would be expected to report, with a Q-profile interval. The limits for one hospital are binomial, at 99.8%, around that
-  expectation.
+  would be expected to report, with a Q-profile interval. One hospital has two limits around that expectation, both binomial.
+  Inside the one at 95% the page says "within what chance does". Outside the one at 99.8% it says that chance alone hardly
+  explains the difference.
 - **Swapped answers**: for each question, hospital and year we fit the share of forms with the scale turned round. What to
   expect comes from the person's answers about their health in general, or, for the other questions, from the twelve about the
   joint. We count it from 30 on twice the log likelihood ratio.
