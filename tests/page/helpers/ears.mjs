@@ -38,7 +38,8 @@ export async function hears(page, ...lines) {
 }
 
 /** The control that has the focus: its name, and what somebody who looks for it would complain about. Null for none. */
-export const atFocus = (page) => page.evaluate(() => {
+export const atFocus = (page) => page.evaluate(async () => {
+  await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))); // nobody sees what the page puts right before then
   const one = document.activeElement, bar = document.getElementById("guide");
   if (one === document.body) return null;
   const { outlineStyle, outlineWidth } = getComputedStyle(one), box = one.getBoundingClientRect(), lines = [];
