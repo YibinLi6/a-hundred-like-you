@@ -7,8 +7,9 @@ import { el, fill, number } from "../../ui/dom.js";
 import { countOnce } from "../../ui/once.js";
 import { Blank } from "./blank.js";
 import { Change } from "./change.js";
-import { GOAL } from "./example.js";
+import { ATTACK, GOAL } from "./example.js";
 import { five } from "./five.js";
+import { Hospital } from "./hospital.js";
 import { hostile } from "./hostile.js";
 import { Leaving } from "./leaving.js";
 import { Lie } from "./lie.js";
@@ -102,6 +103,8 @@ start("[data-no-recipe]", async () => {
   });
   recipe(find("[data-recipe]"), about);
 }, "[data-recipe] dl");
+
+start("#hospital [data-status]", async () => new Hospital(find("#hospital"), await (await counting).table(ATTACK.goal)), "#hospital .court");
 
 start("#lie [data-verdict]", async () => {
   const [count, partners] = await Promise.all([counting, partnering]);

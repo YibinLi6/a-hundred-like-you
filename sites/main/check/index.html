@@ -27,6 +27,7 @@
 <link rel="stylesheet" href="css/blank.css">
 <link rel="stylesheet" href="css/change.css">
 <link rel="stylesheet" href="css/count.css">
+<link rel="stylesheet" href="css/hospital.css">
 <link rel="stylesheet" href="css/lie.css">
 <link rel="stylesheet" href="css/tap.css">
 <link rel="stylesheet" href="css/reading.css">
@@ -40,7 +41,7 @@
   <section class="try together" id="together" aria-labelledby="together-title">
     <header class="top">
       <span><a class="home" href="../"><img src="../ui/icon.svg" alt="A Hundred Like You" width="32" height="32"></a> Check our work</span>
-      <span>1 of 5</span>
+      <span>Step 1 of 6</span>
       <a href="#blank">Next<span class="ears">: what the public file has to leave out</span></a>
     </header>
     <h1 class="t-title" id="together-title" tabindex="-1">Too few alone,<br>enough together.</h1>
@@ -147,7 +148,7 @@
   <section class="try change" id="change" aria-labelledby="change-title">
     <header class="top">
       <span>Check our work</span>
-      <span>2 of 5</span>
+      <span>Step 2 of 6</span>
       <a href="#count">Next<span class="ears">: count it yourself</span></a>
     </header>
     <h2 class="t-title" id="change-title" tabindex="-1">Change<br>one number.</h2>
@@ -198,8 +199,8 @@
   <section class="try count" id="count" aria-labelledby="count-title">
     <header class="top">
       <span>Check our work</span>
-      <span>3 of 5</span>
-      <a href="#lie">Next<span class="ears">: make the AI lie</span></a>
+      <span>Step 3 of 6</span>
+      <a href="#hospital">Next<span class="ears">: let a hospital lie</span></a>
     </header>
     <h2 class="t-title" id="count-title" tabindex="-1">Count it<br>yourself.</h2>
     <div class="do">
@@ -239,10 +240,38 @@
     <p class="ears" role="status" data-aloud></p>
   </section>
 
+  <section class="try hospital" id="hospital" aria-labelledby="hospital-title">
+    <header class="top">
+      <span>Check our work</span>
+      <span>Step 4 of 6</span>
+      <a href="#lie">Next<span class="ears">: make the AI lie</span></a>
+    </header>
+    <h2 class="t-title" id="hospital-title" tabindex="-1">Let a<br>hospital lie.</h2>
+    <div class="do">
+      <p class="t-text" data-status>The sums of the regions are on their way.</p>
+      <div class="press">
+        <button class="btn soon" type="button" data-lie aria-disabled="true">Let a hospital lie</button>
+      </div>
+    </div>
+    <div class="court">
+      <p class="t-text">How many people with a disability who could not use a car or a bus, and felt anxious or low, could do it after a new knee?</p>
+      <dl class="thrice">
+        <div><dt>If nobody lies</dt><dd data-true></dd></div>
+        <div class="idle"><dt>With the lie</dt><dd data-lied></dd></div>
+        <div class="idle"><dt>What the page says</dt><dd data-says></dd></div>
+        <div class="idle long"><dt class="ears">And below its figure</dt><dd><q data-sentence></q></dd></div>
+      </dl>
+      <p id="without-one">How many of 100 it would be without each region</p>
+      <ul class="regions" data-regions aria-labelledby="without-one"></ul>
+    </div>
+    <p class="note"><b>What still gets through:</b> a hospital that knows how the page compares can lie a little less. For half of all visitors the figure then moves by no more than <span data-fact="liar-points-half"></span> points. At worst it is <span data-fact="liar-points-most"></span>, and more in small groups. And when the page does notice a lie, it still can't tell which hospital it was.</p>
+    <p class="ears" role="status" data-aloud></p>
+  </section>
+
   <section class="try lie" id="lie" aria-labelledby="lie-title">
     <header class="top">
       <span>Check our work</span>
-      <span>4 of 5</span>
+      <span>Step 5 of 6</span>
       <a href="#tap">Next<span class="ears">: see what a tap sends</span></a>
     </header>
     <h2 class="t-title" id="lie-title" tabindex="-1">Make the<br>AI lie.</h2>
@@ -298,7 +327,7 @@
   <section class="try tap" id="tap" aria-labelledby="tap-title">
     <header class="top">
       <span>Check our work</span>
-      <span>5 of 5</span>
+      <span>Step 6 of 6</span>
       <a href="#read">Next<span class="ears">: how good are the figures?</span></a>
     </header>
     <h2 class="t-title" id="tap-title" tabindex="-1">See what<br>a tap sends.</h2>
