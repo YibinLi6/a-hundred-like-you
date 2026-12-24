@@ -36,6 +36,10 @@ export function readReply(reply, doi, now = Date.now()) {
   };
 }
 
+/** What came back, for the log, in one line of our own for each study: "10.2522/ptj.20070374: not withdrawn." */
+export const linesOf = (found) => [...found].map(([doi, { isWithdrawn, isHalf, bad, works }]) => (
+  `${doi}: ${isWithdrawn ? "withdrawn" : "not withdrawn"}${bad > 0 ? `, but ${bad} of the ${works} works that it cites` : ""}${isHalf ? ", by one of two registers" : ""}.`)).join(" ");
+
 /**
  * Asks about these studies, one after the other, over one bridge. Returns a Map from the DOI to what readReply() has
  * read. Those without an answer are not in it, so it is empty when nobody can be reached.

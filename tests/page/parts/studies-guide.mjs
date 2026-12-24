@@ -36,8 +36,10 @@ const button = (page, name = SAYS.en.button) => page.locator("#guide .caption").
 export function studiesInTheGuide(world) {
   async function open(t, options = {}) {
     const { page, went } = await openWith(t, world, { ...KNEELING, ...options });
-    if (!options.place) await scene(page, "answer");
-    await page.locator("#card-E01").waitFor({ state: "attached" });
+    if (!options.place) {
+      await scene(page, "answer");
+      await page.locator("#card-E01").waitFor({ state: "attached" });
+    }
     if (!options.isWithoutAi) await page.locator("#ai[data-on]").waitFor();
     return { page, went };
   }

@@ -9,7 +9,7 @@ how to start it.
 | `build.mjs`, or `npm run build` | builds all our websites into `dist/` |
 | `serve.mjs`, or `npm run serve` | serves them on this computer, the way the real host does |
 | `check-sites.mjs`, or `npm run check` | puts them through the challenge's own check, in a fresh copy or, with `-- --live`, as they are online |
-| `check-neighbours.mjs` | says whether a visitor of ours can ask the websites of other teams today. They are listed in `sites/main/neighbours.json` |
+| `check-neighbours.mjs` | says whether a visitor of ours can ask the websites of other teams today. They are listed in `sites/main/neighbours.json`. With `--studies` it has CiteGuard, one of them, look up all studies behind our cards |
 | `facts.mjs`, or `npm run facts` | works out the numbers in our texts and writes `shared/catalogue/facts.json`. `noise-facts.mjs` adds what noise costs |
 | `pictures.mjs`, or `npm run pictures` | takes all still pictures again: what a link to us shows in a chat, those in the README, and the one for our entry. `pictures/` holds the posters, which are pages, and the visits to our real pages |
 | `deploy.mjs`, or `npm run deploy` | puts the websites online, all of them at the same moment |

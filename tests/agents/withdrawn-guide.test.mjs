@@ -6,7 +6,7 @@ import { after, test } from "node:test";
 import { load } from "./helpers/source.mjs";
 import { close, frames, model, openPage, overBridges } from "./helpers/web.mjs";
 
-const { nameOf, studiesBehind } = await load("sites/main/js/studies.js");
+const { nameOf, studiesBehind } = await load("shared/agents/studies.js");
 after(close);
 
 const OFFER = "CiteGuard, another team's website, can look up whether a study has been withdrawn, and only the numbers of the studies go there. Shall I ask it?";

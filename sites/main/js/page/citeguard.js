@@ -5,9 +5,6 @@
 /** What the log says of a site without an answer, as for all others. */
 const NO_ANSWER = "The site did not answer.";
 
-/** One line of our own for each study, for the log: "10.2522/ptj.20070374: not withdrawn". */
-const lineOf = ([doi, { isWithdrawn, isHalf, bad, works }]) => `${doi}: ${isWithdrawn ? "withdrawn" : "not withdrawn"}${bad > 0 ? `, but ${bad} of the ${works} works that it cites` : ""}${isHalf ? ", by one of two registers" : ""}.`;
-
 export function citeGuard(page) {
   const { visit } = page;
   const silent = new Set(); // the links of the studies that it gave no answer about when it was asked last
@@ -23,7 +20,7 @@ export function citeGuard(page) {
     let entry = null, found = new Map(), links = new Map(); // DOI > link
     try {
       const partners = await page.partners(), desks = [...new Set(studies.map(({ desk }) => desk))];
-      const [{ lookUp }, one, ...lists] = await Promise.all([import("../../agents/withdrawn.js"), partners.citeGuard(), ...desks.map((desk) => partners.studies(desk))]);
+      const [{ linesOf, lookUp }, one, ...lists] = await Promise.all([import("../../agents/withdrawn.js"), partners.citeGuard(), ...desks.map((desk) => partners.studies(desk))]);
       const numbers = Object.assign({}, ...lists), { site } = one;
       links = new Map(studies.map(({ url }) => [numbers[url], url]));
       found = await lookUp([...links.keys()], {
@@ -42,10 +39,11 @@ export function citeGuard(page) {
           changed();
         },
       });
+      if (entry && found.size > 0) entry.reply = { text: linesOf(found), shown: [] };
     } catch { /* without our own lists nobody can be asked, and that is the same to the visitor */ }
     for (const { url } of studies) silent.add(url);
     for (const doi of found.keys()) silent.delete(links.get(doi));
-    if (entry) Object.assign(entry, found.size > 0 ? { reply: { text: [...found].map(lineOf).join(" "), shown: [] } } : { failed: NO_ANSWER });
+    if (entry && !entry.reply) entry.failed = NO_ANSWER;
     asked.update();
     now = null;
     visit.learnOf([...found].map(([doi, said]) => [links.get(doi), said]));

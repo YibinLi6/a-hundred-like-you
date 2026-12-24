@@ -6,7 +6,7 @@ import { test } from "node:test";
 import { load, read } from "../agents/helpers/source.mjs";
 import { shelves, sourcesOf } from "./shelf.mjs";
 
-const { isStudy, studiesBehind } = await load("sites/main/js/studies.js");
+const { isStudy, studiesBehind } = await load("shared/agents/studies.js");
 const numbers = Object.fromEntries(shelves.map(({ desk }) => [desk, JSON.parse(read(`sites/${desk}/studies.json`))]));
 
 test("every study that a card links to has its number there, and nothing else has", () => {

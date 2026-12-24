@@ -6,6 +6,7 @@
 
 import { Emitter } from "../agents/emitter.js";
 import { fold } from "../agents/quotes.js";
+import { studiesBehind } from "../agents/studies.js";
 import { Words } from "../agents/words.js";
 import { sayFigure } from "../count/say.js";
 import { findsKey } from "../guard/keys.js";
@@ -16,7 +17,6 @@ import { readFinding } from "./proposal.js";
 import { learn, sentencesIn } from "./sentences.js";
 import { since } from "./since.js";
 import { Paper, pickQuestions, readyQuestions } from "./sheet-questions.js";
-import { studiesBehind } from "./studies.js";
 
 export const SCENES = ["arrive", "heard", "about", "answer", "sheet"];
 /** Everything after these is about one question, and so about one joint. */

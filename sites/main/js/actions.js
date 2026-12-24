@@ -4,6 +4,7 @@
 // instruction, a count or a tap.
 
 import { findCards } from "../agents/cards.js";
+import { nameOf } from "../agents/studies.js";
 import { PERIOD } from "../count/say.js";
 import { readReference } from "../guard/references.js";
 import { LOOK, PROPOSE_GOALS, SHOW_ANSWER, WRITE_SHEET } from "./action-list.js";
@@ -11,7 +12,6 @@ import { isOnlyLife } from "./life.js";
 import { findsGoals, latestWords, toolsWanted } from "./route.js";
 import { sentencesIn } from "./sentences.js";
 import { since } from "./since.js";
-import { nameOf } from "./studies.js";
 
 // What was heard, in two sentences a visitor can be told.
 function heard(goals, visit) {

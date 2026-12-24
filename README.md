@@ -66,6 +66,8 @@ The hospital desks are not in the guide's network when the page loads. The visit
 
 It asks other teams, too. "What could I sow once I may kneel again?" is a question for [Sow Clock](https://wbavon.github.io/sow-clock/), a website that isn't ours. Nothing goes there without the visitor's yes, and the answer stands under that website's name.
 
+"Has this study been withdrawn?" is a question for [CiteGuard](https://citeguard-desk.netlify.app/), which isn't ours either. After one tap it looks up the studies behind our cards. Only their numbers go there, and no AI takes part.
+
 What several websites say becomes one thing: a page for the fridge, with what to do in the months around the operation. After one yes, our two desks, Sow Clock and the desks of 256 hospitals fill it in together, each line with the name of who said it, and no AI is needed.
 
 And others can ask us. Any agentic website can ask ours how it went for people like its own visitor, without a key: [docs/ASK-US.md](docs/ASK-US.md). We tried it at [three other teams' sites](docs/checks/other-teams.md), and our figures arrived as we had sent them.

@@ -13,7 +13,7 @@ const { Words } = await load("shared/agents/words.js");
 const { visitActions } = await load("sites/main/js/actions.js");
 const { pageState } = await load("sites/main/js/agents.js");
 const { learn, sentencesIn } = await load("sites/main/js/sentences.js");
-const { studiesBehind } = await load("sites/main/js/studies.js");
+const { studiesBehind } = await load("shared/agents/studies.js");
 const { StudiesAsked } = await load("sites/main/js/studies-asks.js");
 
 const ASKED = JSON.parse(read("tests/visit/fixtures/studies.json")), LANGUAGES = Object.keys(ASKED);

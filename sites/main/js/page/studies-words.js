@@ -1,9 +1,9 @@
 // What CiteGuard, another team's website, has said about the studies behind some questions or behind one card. All of
 // it is in our own words: of theirs we only read whether, how many and when (../../agents/withdrawn.js).
 
+import { nameOf, studiesBehind } from "../../agents/studies.js";
 import { el } from "../../ui/dom.js";
 import { moment, t, together } from "../../ui/translate.js";
-import { nameOf, studiesBehind } from "../studies.js";
 
 /** A study's name as a link to it. */
 export const source = (one) => el("a", { href: one.url, target: "_blank", rel: "noopener noreferrer", lang: "en" }, nameOf(one));

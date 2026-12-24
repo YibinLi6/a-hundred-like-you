@@ -113,6 +113,13 @@ export default {
   "Of the {1} studies that lead a card we read {2} in full. Of the other {3} we read only the summary. The words on the cards are ours. {4} say where in the source each statement stands.": "De los {1} estudios que encabezan una ficha, leímos {2} enteros. De los otros {3} solo leímos el resumen. Las palabras de las fichas son nuestras. {4} dicen en qué parte de la fuente está cada afirmación.",
   "A trial with fewer than {1} people is called small here. A difference is called clear only if chance alone would hardly make one like it.": "Aquí llamamos pequeño a un ensayo clínico con menos de {1} personas. Solo llamamos clara a una diferencia si es difícil que el azar por sí solo dé una igual.",
   "We searched on {1}. A search can miss something. So we say that we found no test, and not that there is none.": "Buscamos el {1}. En una búsqueda se puede escapar algo. Por eso decimos que no encontramos ninguna prueba, y no que no exista ninguna.",
+  "Has one of our {1} studies been withdrawn?": "¿Se ha retirado alguno de los {1} estudios que citamos?",
+  "A journal withdraws a study when its results can't be relied on.": "Una revista retira un estudio cuando no es posible fiarse de sus resultados.",
+  "None of our {1} studies has been withdrawn.": "Ninguno de los {1} estudios que citamos ha sido retirado.",
+  "One of our {1} studies has been withdrawn.": "Uno de los {1} estudios que citamos ha sido retirado.",
+  "{1} of our {2} studies have been withdrawn.": "{1} de los {2} estudios que citamos han sido retirados.",
+  "It found none that has been withdrawn.": "No encontró ninguno que haya sido retirado.",
+  "This study has been withdrawn: {1}. Don't rely on it.": "Este estudio ha sido retirado: {1}. No se fíe de él.",
   "How did it go for people like you?": "¿Cómo les fue a personas como usted?",
   "These cards say what was tried. {1} hospital desks can tell you together how it went for people who started out like you.": "Estas fichas dicen qué se ha probado. Nuestras páginas sobre {1} hospitales pueden decirle juntas cómo les fue a personas que empezaron como usted.",
 

@@ -1,10 +1,10 @@
 // Whether the studies behind our cards still stand. CiteGuard can look that up after one tap (citeguard.js): beside the
 // page for the appointment for all the questions on it, on each card of the evidence desk, and where the guide offers it.
 
+import { studiesBehind } from "../../agents/studies.js";
 import { el, fill } from "../../ui/dom.js";
 import { tell } from "../../ui/ears.js";
 import { SPACE, t, together } from "../../ui/translate.js";
-import { studiesBehind } from "../studies.js";
 import { CARD, QUESTIONS, sayStudies, source, whoFound } from "./studies-words.js";
 
 const OUT_OF_REACH = t`CiteGuard can't be reached right now. That says nothing about the studies.`;

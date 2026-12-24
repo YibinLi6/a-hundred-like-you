@@ -19,6 +19,7 @@ const WORDS = {
   },
 };
 
+/** Opens the guide, and returns the desk's agents. */
 export async function openVoice() {
   const [agents] = await Promise.all([openDesk({ hasFreeAi: HAS_FREE_AI, language: document.documentElement.lang, wordsIn }), speakLikeThePage()]);
   let found = [];
@@ -39,4 +40,5 @@ export async function openVoice() {
       return [pageIn(agents.language?.code, refs[0])];
     },
   });
+  return agents;
 }

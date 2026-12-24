@@ -5,10 +5,10 @@
 
 import { joined } from "../agents/caption.js";
 import { fold } from "../agents/quotes.js";
+import { nameOf, studiesBehind } from "../agents/studies.js";
 import { askedIn, toldIn } from "../agents/words.js";
 import { latestWords, wishesMore } from "./route.js";
 import { sentencesIn } from "./sentences.js";
-import { nameOf, studiesBehind } from "./studies.js";
 
 // A yes to the offer, in the languages of the guide, as fold() writes them. It has to be the whole message: "Yes, but what
 // is that?" is none, and a thank you alone is none either.
