@@ -75,11 +75,11 @@ test("the garden club is as small as the page says, and the toolkit's build has 
 });
 
 test("our other desks take as many characters as the page says", async () => {
-  const [, most] = /Keep each question below (\d+) characters/.exec(others);
-  const { searchAction } = await load("shared/agents/card-desk.js"), { outcomeAction } = await load("sites/desk/js/outcome.js");
+  const [, most] = /Each of them takes up to (\d+) characters/.exec(others);
+  const { searchAction } = await load("shared/agents/card-desk.js"), { withRoom } = await load("shared/agents/card-replies.js"), { outcomeAction } = await load("sites/desk/js/outcome.js");
   const longest = ({ inputSchema }) => inputSchema.properties.about.maxLength;
-  assert.equal(longest(searchAction({ share: true })), Number(most));
-  assert.ok(longest(outcomeAction({ share: true })) >= Number(most));
+  assert.equal(longest(withRoom(searchAction({ share: true }))), Number(most));
+  assert.equal(longest(outcomeAction({ share: true })), Number(most));
 });
 
 test("every file that the page names is there", () => {

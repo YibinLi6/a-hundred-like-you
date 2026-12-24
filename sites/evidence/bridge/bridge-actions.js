@@ -4,7 +4,7 @@
 // what we tell it, so it gets replies that are finished.
 
 import { searchAction } from "../agents/card-desk.js";
-import { repliesFor } from "../agents/card-replies.js";
+import { repliesFor, withRoom } from "../agents/card-replies.js";
 import { about, search } from "../js/search.js";
 import { MAIN_PAGE } from "./main-page.js"; // written by build.mjs
 
@@ -19,5 +19,5 @@ const answerOthers = repliesFor({
 });
 
 export function registerActions({ register }) {
-  register({ ...action, ...SHARED, execute: (request, { callerOrigin }) => (callerOrigin === MAIN_PAGE ? action.execute(request) : answerOthers(request)) });
+  register({ ...withRoom(action), ...SHARED, execute: (request, { callerOrigin }) => (callerOrigin === MAIN_PAGE ? action.execute(request) : answerOthers(request)) });
 }

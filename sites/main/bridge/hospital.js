@@ -2,9 +2,8 @@
 // goes out without what is usual and what chance can do. Each hospital has a page of ours with all of that.
 // So whoever asks about one gets the address of its page.
 
-import { sayHospital } from "../agents/for-others.js";
+import { questionsOf, sayHospital } from "../agents/for-others.js";
 import { hospitalsIn, nameWords } from "../agents/hospital-names.js";
-import { questionsOf } from "./asked.js";
 
 const KIND = /\b(?:hospitals?|infirmary|trust|clinic|treatment centre)\b/i;
 /** The list of names is long. So it is only fetched for a request with a name in it. */

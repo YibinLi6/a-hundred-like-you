@@ -38,7 +38,7 @@ export function outcomeAction({ outcome, found = () => {}, share = false, sites 
       type: "object",
       properties: {
         joint: { type: "string", enum: ["knee", "hip", "not said"], description: "knee, hip, or not said." },
-        about: { type: "string", description: "The question as you got it, word for word.", maxLength: 300 },
+        about: { type: "string", description: "The question as you got it, word for word.", maxLength: share ? 4000 : 300 }, // as many as our other sites take
       },
       required: ["about"],
       additionalProperties: false,

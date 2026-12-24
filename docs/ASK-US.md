@@ -210,8 +210,9 @@ Then add this line after the first two of step 3, with only the places you use:
 With these lines Gemma 4 26B chose the right place 16 times out of 16, and Granite 4.0 H Micro 14 times.
 With an earlier version of them, Qwen 3.5 4B did in 46 of 48 tries.
 
-Keep each question below 200 characters. A longer one can fail there. And leave out the places that you
-don't need, because every line costs your AI a little.
+Each of them takes up to 4000 characters, as `people_like` does. One short sentence is better all the
+same: the less there is around a question, the surer it finds the right card. And leave out the places that
+you don't need, because every line costs your AI a little.
 
 ## How well it works
 

@@ -15,7 +15,8 @@ test("every card can be found, and comes with its own words, whom it is about, i
     const { replies, next, ...others } = await ask(title, { joint: joints.length === 1 ? joints[0] : undefined });
     assert.deepEqual(others, {}, "a small model copies whatever else there is");
     assert.ok(replies.includes(`${says} Who it is about: ${appliesTo} Source: ${source}, on ${LINK}#${ref}).`), `${ref}\n${replies.join("\n")}`);
-    assert.ok(replies.length > 1 ? next.startsWith("Answer with the reply that fits the question, word for word") : next === ONE, next);
+    assert.ok(replies.length > 1 ? next.startsWith("Answer with the reply that fits the question, word for word") : next.startsWith(ONE), next);
+    assert.match(next, /(?:If it does not answer the question|If none of them answers it), say that this desk has no card on it\.$/, "only the agent can tell whether a card is about the question");
   }
 });
 

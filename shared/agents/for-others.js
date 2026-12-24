@@ -1,7 +1,28 @@
 // What every desk of ours tells the agent of another website, whatever the desk is about. Whoever asks
 // there does not see our page, so some of what our pages do by themselves has to be in the answer.
 
+import { HOW_MANY, START, WONDERS } from "./question-start.js";
 import { urgentSign } from "./urgent.js";
+
+/** As many characters as one request may have. Some agents send a whole letter, with the question in it. */
+export const MOST_CHARACTERS = 4000;
+const SHORT = 200; // characters
+
+/** The sentences of a text, those of them that ask something, and what they ask from where they begin to. */
+export function questionsOf(text) {
+  const sentences = text.split(/(?<=[.!?])\s+|\n+/);
+  const [first, others] = [true, false].map((so) => sentences.filter((one) => HOW_MANY.test(one) === so));
+  const questions = [...first, ...others.filter((one) => /\?\s*$/.test(one) || WONDERS.test(one))];
+  // "I can't believe how much better I feel" is no question, unless nothing else is.
+  const asking = questions.length ? questions : sentences.filter((one) => START.test(one));
+  return { sentences, asking, parts: asking.map((one) => one.slice(Math.max(0, one.search(START)))) };
+}
+
+/** What a long text asks. Searched as a whole, it would lead to everything that the story around it names. */
+export function whatItAsks(text) {
+  if (text.length <= SHORT) return text;
+  return questionsOf(text).asking.join(" ") || text;
+}
 
 /** To "Who sees what I ask?" A desk's bridge runs in the browser of whoever asks. `who` is how that desk calls itself. */
 export const privacyOf = (who) => `${who} answers in your own browser and sends your question nowhere. What the website you are on does with it, only that website can say.`;
