@@ -35,15 +35,18 @@ def plain(value):
         return value
 
 
-# The same row in the files of two years, or twice in one. Compared are all columns but the year, and only rows that say
-# enough to be recognised: the same hospital, and all twelve answers before and after with both points on the health scale
-seen = defaultdict(list)
+# The same row in the files of two years, or twice in one. Compared is everything that a patient or a hospital wrote. NHS
+# England works out its predicted scores anew each year, and hides age and sex year by year, so these columns don't count.
+# Only rows that say enough to be recognised: all twelve answers before and after, and both points on the health scale
+seen, shown = defaultdict(list), defaultdict(int)
 for joint in JOINTS:
     for year in YEARS:
         with open(RAW / f"{joint}{year}.csv", encoding="utf-8-sig", newline="") as handle:
             for row in csv.DictReader(handle):
                 side = f"{joint.capitalize()} Replacement "
-                key = tuple(plain(value) for name, value in row.items() if name != "Year")
+                if row["Gender"] != "*":
+                    shown[year, joint, row["Provider Code"], row["Age Band"], row["Gender"]] += 1
+                key = tuple(plain(value) for name, value in row.items() if name not in ("Year", "Age Band", "Gender") and "Predicted" not in name)
                 told = [row[f"{side}{when}-Op Q {item}"] for when in ("Pre", "Post") for item in OXFORD[joint]]
                 scale = [row[f"{when}-Op Q EQ VAS"] for when in ("Pre", "Post")]
                 if "9" not in told and "" not in told and "999" not in scale:
@@ -56,6 +59,12 @@ codes = defaultdict(int)
 for where in within:
     codes[where[0][1]] += len(where) - 1
 out["the same row twice in one year"] = {"rows too many": sum(codes.values()), "at": dict(sorted(codes.items(), key=lambda item: -item[1])[:5])}
+
+# Whose age and sex are blanked out: people who are so few of their age band and sex at a hospital. How few are still shown?
+# First and repeat operations count together there: apart, there would be groups of one to five in sight
+sizes = np.array(sorted(shown.values()))
+out["the smallest groups of one age band and sex at a hospital that are still shown, by people"] = {
+    str(size): int((sizes == size).sum()) for size in range(1, 9)}
 
 # Who drops out of a figure, and why: kneeling
 q = Question("knee-kneel")

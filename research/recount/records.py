@@ -231,6 +231,13 @@ def wilson(hits, n, z=1.959963984540054):
     return middle - half, middle + half
 
 
+def give_or_take(hits, n):
+    """The range that stands beside a figure on the page: Wilson's, one and a half points wider on each side, rounded
+    outward. range_rule.py is where the one and a half comes from."""
+    low, high = wilson(hits, n)
+    return max(0, math.floor(100 * low - 1.5 + 1e-9)), min(100, math.ceil(100 * high + 1.5 - 1e-9))
+
+
 def of100(share):
     """To the nearest whole person, a half upwards. Python's own round() takes a half to the even number."""
     return math.floor(100 * share + 0.5)

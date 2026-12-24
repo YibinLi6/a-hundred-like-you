@@ -1,30 +1,13 @@
 {
  "looked at": {
   "catalogue": 170,
-  "facts": 143,
+  "facts": 264,
   "research/README.md": 72
  },
  "different": {
   "catalogue": [],
-  "facts": [
-   {
-    "what": "hip-pain-before",
-    "says": 0,
-    "counted": 1
-   }
-  ],
-  "research/README.md": [
-   {
-    "what": "knee-pain: everyone",
-    "says": 60,
-    "counted": 59
-   },
-   {
-    "what": "hip-work: everyone",
-    "says": 84,
-    "counted": 85
-   }
-  ]
+  "facts": [],
+  "research/README.md": []
  },
  "before rounding": {
   "knee-kneel": {

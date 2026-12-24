@@ -30,6 +30,21 @@ def number(year, code, column):
 
 out = {}
 
+# 0. Whose hospital stands in a record? NHS England's notes count forms under the hospital that handed them out, and
+# operations under the one that operated. A record can't stand under a hospital more often than what it is counted by
+more = {"operations": "Total HES Procedures", "first forms handed out there": "Total Pre-Op Qs", "second forms sent back": "Total Q2s returned to date"}
+blocks = 0
+beyond = dict.fromkeys(more, 0)
+for joint in ("knee", "hip"):
+    everybody = people(joint, first_only=False)
+    keys, records_there = np.unique(np.char.add(np.char.add(everybody["file"], " "), everybody["code"]), return_counts=True)
+    blocks += len(keys)
+    for key, many in zip(keys, records_there):
+        year, code = key.split()
+        for title, column in more.items():
+            beyond[title] += bool(many > number(year, code, f"{joint.capitalize()} Replacement - {column}"))
+out["hospitals with more records than"] = {"looked at, by joint and year": blocks, **beyond}
+
 # 1. From 100 operations to the records
 flow = {"operated on": "Total HES Procedures", "filled in the first form": "Total Pre-Op Qs",
         "were sent the second": "Total Q2s sent to date", "sent it back": "Total Q2s returned to date"}

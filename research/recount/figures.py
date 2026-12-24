@@ -9,7 +9,7 @@ import csv
 
 import numpy as np
 
-from records import GOALS, JOINTS, NONE, QUESTIONS, ROOT, YEARS, Question, of100, people, save, wilson
+from records import GOALS, JOINTS, NONE, QUESTIONS, ROOT, YEARS, Question, give_or_take, of100, people, save, wilson
 
 rows = []
 
@@ -72,9 +72,11 @@ figure("Of 100 of them, could kneel with little or no difficulty", where, "12 of
 figure("30 more could, but with more difficulty", where, "30 of 100", per100(levels[1] + levels[2], n), "answer 1 or 2",
        exact(levels[1] + levels[2], n))
 figure("58 could not", where, "58 of 100", per100(levels[0], n), "answer 0", exact(levels[0], n))
-low, high = wilson(can, n)
-figure("Give or take", "answer, PRODUCT", "11 to 14", f"{int(np.floor(100 * low))} to {int(np.ceil(100 * high))}",
-       "95% range of Wilson, the lower end rounded down and the upper end up", f"{100 * low:.2f} to {100 * high:.2f}")
+low, high = (100 * end for end in wilson(can, n))
+figure("Give or take", "answer, PRODUCT", "10 to 15", "{} to {}".format(*give_or_take(can, n)),
+       "95% range of Wilson, one and a half points wider on each side, the lower end rounded down and the upper end up. "
+       "Until 24 December the page said 11 to 14, which is the range without the one and a half",
+       f"{low:.2f} to {high:.2f}, then {low - 1.5:.2f} to {high + 1.5:.2f}")
 
 # Everyone, and the goals that visitors tap most
 SAYS = {"knee-kneel": 30, "knee-pain": 59, "knee-night": 62, "knee-wash": 89, "knee-transport": 74, "knee-walk": 83,
@@ -90,6 +92,11 @@ for name, says in SAYS.items():
     e = everyone[name]
     figure(f"Everyone: {name}", "answer, /check/, desks", f"{says} of 100", per100(e["can"], e["people"]),
            "all first operations with an answer after, answer 3 or 4", exact(e["can"], e["people"]))
+for name, title, says in (("knee-kneel", "could kneel", "31, 30, 28"), ("knee-pain", "had little or no knee pain", "61, 59, 58")):
+    q = Question(name)
+    shares = [np.divide(*q.count(q.used & (q.people["file"] == year))[1::-1]) for year in YEARS]
+    figure(f"Everyone, year by year: of 100, how many {title}", "How sure is this?", says, ", ".join(str(of100(share)) for share in shares),
+           "the same, one year's file at a time", ", ".join(f"{100 * share:.2f}" for share in shares))
 levels, n = everyone["knee-kneel"]["answers"], everyone["knee-kneel"]["people"]
 figure("Everyone: 41 more could kneel, but with more difficulty", "home page, answer", "41 of 100",
        per100(levels[1] + levels[2], n), "answer 1 or 2", exact(levels[1] + levels[2], n))
@@ -151,6 +158,9 @@ figure("People like them at their own hospital, typical patient", "home page, RE
 typical = np.median(np.concatenate(england))
 figure("People like them in all of England, typical patient", "home page, README", "about 4,600",
        f"about {round(typical / 100) * 100:,}", "the same", f"{typical:,.0f}")
+share = (np.concatenate(own) >= 100).mean()
+figure("Of 100 people, how many find 100 others like them at their own hospital", "/check/", "13 of 100", f"{of100(share)} of 100",
+       "the same, 100 or more", f"{100 * share:.1f}")
 
 out = {"figures": rows, "everyone": everyone, "change": change}
 save("figures", out)

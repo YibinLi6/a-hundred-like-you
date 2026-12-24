@@ -114,11 +114,11 @@
   {
    "what": "Give or take",
    "where": "answer, PRODUCT",
-   "says": "11 to 14",
-   "counted": "11 to 14",
+   "says": "10 to 15",
+   "counted": "10 to 15",
    "same": true,
-   "how": "95% range of Wilson, the lower end rounded down and the upper end up",
-   "before rounding": "11.86 to 13.16"
+   "how": "95% range of Wilson, one and a half points wider on each side, the lower end rounded down and the upper end up. Until 24 December the page said 11 to 14, which is the range without the one and a half",
+   "before rounding": "11.86 to 13.16, then 10.36 to 14.66"
   },
   {
    "what": "Everyone: knee-kneel",
@@ -337,6 +337,24 @@
    "before rounding": "44,429 of 55,346 = 80.27"
   },
   {
+   "what": "Everyone, year by year: of 100, how many could kneel",
+   "where": "How sure is this?",
+   "says": "31, 30, 28",
+   "counted": "31, 30, 28",
+   "same": true,
+   "how": "the same, one year's file at a time",
+   "before rounding": "30.81, 29.71, 28.43"
+  },
+  {
+   "what": "Everyone, year by year: of 100, how many had little or no knee pain",
+   "where": "How sure is this?",
+   "says": "61, 59, 58",
+   "counted": "61, 59, 58",
+   "same": true,
+   "how": "the same, one year's file at a time",
+   "before rounding": "61.30, 59.15, 58.02"
+  },
+  {
    "what": "Everyone: 41 more could kneel, but with more difficulty",
    "where": "home page, answer",
    "says": "41 of 100",
@@ -495,6 +513,15 @@
    "same": true,
    "how": "the same",
    "before rounding": "4,632"
+  },
+  {
+   "what": "Of 100 people, how many find 100 others like them at their own hospital",
+   "where": "/check/",
+   "says": "13 of 100",
+   "counted": "13 of 100",
+   "same": true,
+   "how": "the same, 100 or more",
+   "before rounding": "12.7"
   }
  ],
  "everyone": {

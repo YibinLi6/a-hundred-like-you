@@ -23,12 +23,24 @@
   "hip": 652
  },
  "the same row in two years": {
-  "first operations": 3,
-  "repeat operations": 1
+  "first operations": 40,
+  "repeat operations": 9
  },
  "the same row twice in one year": {
-  "rows too many": 0,
-  "at": {}
+  "rows too many": 1,
+  "at": {
+   "RRJ": 1
+  }
+ },
+ "the smallest groups of one age band and sex at a hospital that are still shown, by people": {
+  "1": 0,
+  "2": 0,
+  "3": 0,
+  "4": 0,
+  "5": 0,
+  "6": 495,
+  "7": 472,
+  "8": 427
  },
  "knee-kneel": {
   "first operations": 65271,

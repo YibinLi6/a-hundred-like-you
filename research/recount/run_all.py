@@ -6,7 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-SCRIPTS = ["codes", "figures", "published", "cells", "unseen", "ranges", "range_rule", "hospitals", "missing", "age", "rows", "compare"]
+SCRIPTS = ["codes", "figures", "published", "cells", "unseen", "ranges", "range_rule", "hospitals", "missing", "age", "rows", "claims"]
 
 
 def run(name):
@@ -16,6 +16,7 @@ def run(name):
 
 with ThreadPoolExecutor(3) as pool:
     results = list(pool.map(run, SCRIPTS))
+results.append(run("compare"))  # it holds what the others found against the project's results
 for name, code, said in results:
     print(f"=== {name}.py\n{said}")
 failed = [name for name, code, _ in results if code and not (name == "cells" and not (HERE.parents[1] / "dist").exists())]
