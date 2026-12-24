@@ -9,13 +9,14 @@ import { plain } from "../agents/phrases.js";
 import { fold } from "../agents/quotes.js";
 import { findShares } from "./in-words.js";
 import { findJudgements, isACall } from "./judgements.js";
-import { HOW_LONG_AGO, HOW_OLD, THEY_SAID } from "./languages.js";
+import { HOW_LONG_AGO, HOW_OLD, SAYS_WHOSE } from "./languages.js";
 import { findNumbers, findTimes, lengthOf, valuesIn, without } from "./numerals.js";
 import { plainText } from "./plain-text.js";
 import { quotesIn, settleQuotes } from "./quoted.js";
 import { DIGITS, inDigits, START } from "./numbers.js";
 import { referencesIn, splitReferences } from "./references.js";
 import { findStatistics, merged } from "./statistics.js";
+import { saysOf } from "./their-figure.js";
 import { findStories } from "./stories.js";
 
 export { leavesAlone } from "./alone.js";
@@ -109,8 +110,8 @@ const inFull = (text) => text
   .replace(/\b(\d+ (day|week|month|year)s?\b[^.]*? \d)(?= (?:after|for|with) |\.)/g, "$1 $2s");
 const figuresOn = (card) => figuresIn(textsOn(card).map(inFull).join("\n"));
 
-// Where a figure may come from: the cards that are named as its source, what the visitor typed, and what the page told
-// the model to say. Of a share only the title of a named card may be told again, in any language.
+// Where a figure may come from: the cards that are named as its source, and what the page told the model to say. (The
+// visitor's own words are read in the same way.) Of a share only the title of a named card may be told again, in any language.
 function sourcesOf(named, { typed = "", told = "", isOurs = true, isCited = false }) {
   const figures = [...named.map(figuresOn), figuresIn(typed), figuresIn(told)];
   const has = (kind, key) => figures.some((one) => one[kind].has(key));
@@ -129,10 +130,10 @@ function sourcesOf(named, { typed = "", told = "", isOurs = true, isCited = fals
 }
 
 // The sources for each place in a text. A sentence that names a card has the figures of that card, and those of the page
-// only if one of our own counts stands in it, too. Or "Yes, the NHS says you can drive after 9 days [H19]" would stand
-// because the visitor had asked about 9 days, or because another card has them.
-function sourcesIn(text, { cards, typed, told }) {
-  const anywhere = sourcesOf(cardsIn(text, cards), { typed, told });
+// only if one of our own counts stands in it, too. Or "The NHS says you can drive after 3 months [H19]" would stand
+// because another card has them.
+function sourcesIn(text, { cards, told }) {
+  const anywhere = sourcesOf(cardsIn(text, cards), { told });
   let from = 0;
   const sentences = sentencesOf(text).map((sentence) => {
     const named = cardsIn(sentence, cards), isOurs = referencesIn(sentence).some(({ kind }) => kind !== "card");
@@ -176,24 +177,32 @@ function withoutCalls(item, text, all) {
 
 const TO_THE_START = /[^.!?…。！？\n]*$/u;
 const TO_THE_END = /^[^.!?…。！？\n]*/u;
-const SAYS_WHOSE = new RegExp(`(?<![\\p{L}\\p{N}])(?:${THEY_SAID.join("|")})`, "u");
 const [IS_AGO, IS_AGE] = [HOW_LONG_AGO, HOW_OLD].map(({ before, after }) => {
   const [ends, starts] = [new RegExp(`(?<!\\p{L})(?:${before.join("|")})$`, "u"), new RegExp(`^(?:${after.join("|")})(?!\\p{Script=Latin})`, "u")];
   return (text, { start, end }) => ends.test(fold(text.slice(0, start)).text) || starts.test(fold(text.slice(end)).text);
 });
 
-// "95% of women can kneel" is no fact because the visitor wrote it. Their number may only
-// stand as theirs: in quotation marks, or in a sentence that says who said it.
-function isGivenAsTheirs(text, { start, end }) {
-  // What was found can reach to the end of its sentence, so past the quotation mark there may be a full stop.
-  if (quotesIn(text).some((quote) => quote.start < start && start < quote.end && !/[\p{L}\p{N}]/u.test(text.slice(quote.end, end)))) return true;
-  return SAYS_WHOSE.test(fold(TO_THE_START.exec(text.slice(0, start))[0] + text.slice(start, end) + TO_THE_END.exec(text.slice(end))[0]).text);
+// The sentence around a place in a text, and the place in it.
+function sentenceAt(text, { start, end }) {
+  const before = TO_THE_START.exec(text.slice(0, start))[0];
+  return { sentence: before + text.slice(start, end) + TO_THE_END.exec(text.slice(end))[0], start: before.length, end: before.length + end - start };
 }
 
-// Beside a card, a figure of theirs may also say how long ago something was, or how old they are.
-function isAboutThem(text, item) {
-  const isAge = item.unit === "year" || !(item.unit || item.isEveryday);
-  return (item.unit && IS_AGO(text, item)) || (isAge && (IS_AGE(text, item) || /岁|歲|yaş/.test(text.slice(item.start, item.end))));
+// "95% of women can kneel" is no fact because the visitor wrote it. Their number may only
+// stand as theirs: in quotation marks, or in a sentence that says who said it.
+// What was found can reach to the end of its sentence, so past the quotation mark there may be a full stop.
+const isQuoted = (text, { start, end }) => quotesIn(text).some((quote) => quote.start < start && start < quote.end && !/[\p{L}\p{N}]/u.test(text.slice(quote.end, end)));
+const isGivenAsTheirs = (text, item) => isQuoted(text, item) || SAYS_WHOSE.test(fold(sentenceAt(text, item).sentence).text);
+
+const isAge = (text, item) => (item.unit === "year" || !(item.unit || item.isEveryday)) && (IS_AGE(text, item) || /岁|歲|yaş/.test(text.slice(item.start, item.end)));
+
+// "Driving is fine after 9 days" makes a fact of a time that only the visitor has named, with a card beside it or
+// without. In a sentence with a card, or with a claim that has to go, it may only stand as theirs.
+function isMadeAFact(text, item, isCited, claims) {
+  if (isAge(text, item) || isQuoted(text, item)) return false;
+  const { sentence, ...place } = sentenceAt(text, item), says = saysOf(sentence, { ...item, ...place }), from = item.start - place.start;
+  const isInAClaim = isCited || claims.some(({ start, end }) => start < from + sentence.length && from < end);
+  return says === "fine" || (isInAClaim && !says && !IS_AGO(text, item));
 }
 
 const IS_ASKED = /^[^.!?…。！？\n]*[?？]/u; // "Can I drive after 6 weeks?" and "Is it safe?" claim nothing
@@ -215,15 +224,16 @@ function strikes(whole, names, own, sourcesAt, beside) {
   // What their own surgeon said may be said again. In another language only the sentence shows whose it is.
   const isTheirs = (item) => (item.isHeard && own.said(item.key)) || ((own.said(item.key) || (item.isHeard && own.heard)) && isGivenAsTheirs(text, item));
   const mayStand = (item) => sourcesAt(item.start).says(item) || isCounted(item) || (NEEDS_A_CARD.has(item.kind) && isAsked(item)) || isTheirs(item);
-  const struck = found.filter((item) => !mayStand(item));
+  const claims = found.filter((item) => !mayStand(item)), struck = [...claims];
   // "95" in "You wrote 95%" is no other number. But "The NHS says you can drive after 9 days" has a time in it.
   const rest = without(found.filter(({ kind }) => !NEEDS_A_CARD.has(kind)), text);
   const isWrong = (kind, item) => {
-    const sources = sourcesAt(item.start);
-    if (sources[kind](item) || (item.isEveryday && !sources.isCited)) return false;
-    return !(own[kind](item) && (isGivenAsTheirs(text, item) || isAboutThem(text, item)));
+    const { isCited, [kind]: isGiven } = sourcesAt(item.start);
+    if (isGiven(item)) return false;
+    if (own[kind](item)) return !isAsked(item) && isMadeAFact(text, item, isCited, claims);
+    return isCited || !(item.isEveryday || (kind === "time" && isAsked(item)));
   };
-  for (const time of findTimes(rest)) if (isWrong("time", time) && (sourcesAt(time.start).isCited || !IS_ASKED.test(rest.slice(time.end)))) struck.push({ ...time, kind: "time" });
+  for (const time of findTimes(rest)) if (isWrong("time", time)) struck.push({ ...time, kind: "time" });
   for (const number of findNumbers(rest)) if (isWrong("number", number)) struck.push({ ...number, kind: "number" });
   for (const match of [...whole.matchAll(LINK), ...whole.matchAll(BARE_LINK)]) if (!own.link(match[0])) struck.push({ start: match.index, end: match.index + match[0].length, kind: "link" });
   for (const match of whole.matchAll(PHONE)) if (!own.phone(match[0])) struck.push({ start: match.index, end: match.index + match[0].length, kind: "phone" });
@@ -238,7 +248,8 @@ function strikes(whole, names, own, sourcesAt, beside) {
  *                   figure may be in it too: { "RRF:knee-kneel": 81 }
  * data.cards        the references the page can show: an array, a Set or a Map. With a Map from
  *                   references to cards, a figure in a sentence that names a card has to be on it
- * data.visitorText  everything the visitor typed; a statistic of theirs may be repeated as theirs
+ * data.visitorText  everything the visitor typed; a statistic of theirs may be repeated as theirs, and a
+ *                   time of theirs where nothing is said to be fine then
  * data.names        what stands as it is, with its figures and in quotation marks: the titles of
  *                   cards and the names of questions
  * data.told         what the page told the model to say. Its sentences stand as they are, like
@@ -277,7 +288,7 @@ export function guard(text, { numbers = {}, cards = [], visitorText = "", names 
   };
 
   const settled = settleQuotes(plainText(text), { visitorText, names });
-  const sourcesAt = sourcesIn(settled, { cards, typed: String(visitorText ?? ""), told: String(told ?? "") });
+  const sourcesAt = sourcesIn(settled, { cards, told: String(told ?? "") });
   const onCards = cardsIn(settled, cards).flatMap(textsOn).join("\n");
   const whole = [...names, ...toldWhole(settled, told), ...toldWhole(withoutReferences(settled), onCards)];
   const pieces = splitReferences(settled);

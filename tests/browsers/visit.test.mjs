@@ -27,7 +27,7 @@ const { values: options } = parseArgs({ options: { url: { type: "string" }, in: 
 const facts = await readJson(inRoot("shared", "catalogue", "facts.json"));
 
 const BROWSERS = {
-  chrome: { name: "Chrome", launch: () => openChrome() },
+  chrome: { name: "Chrome", launch: () => openChrome({ online: Boolean(options.url) }) },
   webkit: { name: "Safari's engine", launch: () => webkit.launch() },
   firefox: { name: "Firefox", launch: () => firefox.launch() },
 };

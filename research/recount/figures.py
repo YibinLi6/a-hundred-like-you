@@ -1,4 +1,4 @@
-"""The figures that visitors and judges see most, each counted again.
+"""The figures that visitors see most, each counted again.
 
 `says` is typed in from the page or document that is named, before anything was compared. `counted` comes from the files.
 Prints a table and writes results/figures.json. The test on the unseen year, the hospitals and the hidden tables have
