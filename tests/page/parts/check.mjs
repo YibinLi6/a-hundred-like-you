@@ -104,6 +104,7 @@ export function checkPart(world) {
   test("what differs between the requests of two visits is what they give away, and the check page names all of it", async (t) => {
     const visit = async ({ goal, hospital, language, taps, words }) => {
       const requests = new Set();
+      world.sites.model.when(words, () => ({ text: "Most people ask how it feels." })); // the same for both, so that no file differs by what an AI has said
       const page = await openPage(t, world.sites, {
         kept: visitWith([goal], { hospital, taps }), place: { scene: "answer", question: goal },
         before: async (page) => {
