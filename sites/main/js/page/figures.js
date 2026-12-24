@@ -7,7 +7,9 @@ import { el } from "../../ui/dom.js";
 
 export { SCENES };
 
-const picture = (svg, { width, height, name = null }) => el("img", { src: `data:image/svg+xml,${encodeURIComponent(svg)}`, alt: "", width, height, class: name, draggable: "false" });
+const addressOf = (svg) => `data:image/svg+xml,${encodeURIComponent(svg)}`;
+const image = (src, { width, height, name = null }) => el("img", { src, alt: "", width, height, class: name, draggable: "false" });
+const picture = (svg, options) => image(addressOf(svg), options);
 
 /** The four colours of a scene as custom properties, for a part of the page that is in that world. */
 export function colours(scene) {
@@ -42,17 +44,22 @@ export function hundred({ id, scene, joint }, { counted, partly, width, height }
   return picture(crowd({ scene, joint, question: id, counted, partly, width, height }), { width, height });
 }
 
+/** Those that have been drawn. The page for the appointment needs each several times, in two languages, and again for every question that comes. */
+const tallies = new Map();
+
 /**
  * A hundred single figures for paper: black for those who are counted, striped for the next `partly` of
  * them, an outline for the others. No greys and nobody in front of anybody else, so that a poor printer
  * can't spoil it.
  */
 export function tally(counted, { partly = 0, perRow, name = null }) {
-  const cell = 14, tall = 38, rows = 100 / perRow;
-  const pen = new SvgPen(cell * perRow, tall * rows, { digits: 2 });
+  const cell = 14, tall = 38, rows = 100 / perRow, width = cell * perRow, height = tall * rows, key = `${counted} ${partly} ${perRow}`;
+  if (tallies.has(key)) return image(tallies.get(key), { width, height, name });
+  const pen = new SvgPen(width, height, { digits: 2 });
   for (let i = 0; i < 100; i++) {
     const tones = { ...SCENES.arrive, ground: "#000000", quiet: i < counted ? "#000000" : i < counted + partly ? HATCH : "#FFFFFF" };
     drawPerson(pen, { who: i, pose: "stand", x: ((i % perRow) + 0.5) * cell, y: (Math.floor(i / perRow) + 1) * tall - 1.5, size: 33, quiet: true, edge: true, colours: tones });
   }
-  return picture(pen.toString(), { width: pen.width, height: pen.height, name });
+  tallies.set(key, addressOf(pen.toString()));
+  return image(tallies.get(key), { width, height, name });
 }
