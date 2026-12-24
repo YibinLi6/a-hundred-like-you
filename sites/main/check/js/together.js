@@ -230,7 +230,7 @@ export class Together {
       const inside = this.#inside;
       this.#grid.tell(null, (cell) => ({ big: number(this.#sum.of(cell, inside)), lines: ["is all this square says so far. Until every desk is in, it means nothing."] }));
     }
-    if (!moving) aloud.textContent = status.textContent;
+    if (!moving && aloud.textContent !== status.textContent) aloud.textContent = status.textContent; // not once more after every change of the window
     this.#buttons(whole);
   }
 
@@ -288,7 +288,9 @@ export class Together {
     const missing = this.#missing.length;
     relabel(next, whole ? "Take one away" : this.#seen ? "Put it back" : missing < 2 ? "Add the last desk" : "Add the next desk");
     relabel(more, this.#seen ? "Start again" : "All but the last");
-    more.style.visibility = !this.#seen && missing < 3 ? "hidden" : "visible";
+    const goes = !this.#seen && missing < 3;
+    if (goes && document.activeElement === more) next.focus({ preventScroll: true });
+    more.style.visibility = goes ? "hidden" : "visible";
     [...desks.children].forEach((item, desk) => item.firstChild.setAttribute("aria-pressed", this.#sum.wants(desk)));
   }
 

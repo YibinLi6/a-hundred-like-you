@@ -58,7 +58,7 @@ To see them in place, write your first message on the page in Chinese.
 
 | | English | 中文 |
 |---|---|---|
-| 24 | Shall I ask two of our own websites? | 要我去问我们自己的两个网站吗？ |
+| 24 | Shall I ask two other websites? They are ours too. | 要我去问另外两个网站吗？它们也是我们自己的。 |
 | 25 | May the guide send this? Only these words go there. | 助手可以发送这个吗？只有这些字会发到那里。 |
 | 26 | This is somebody else's website. We don't run it and haven't checked it. | 别人的网站，不由我们管理，我们也没有检查过。 |
 
@@ -69,4 +69,4 @@ To see them in place, write your first message on the page in Chinese.
 | 27 | For my appointment. What matters to me, and how it went for others after about six months. | 我看医生用的问题单。我在意的事，以及别人大约六个月后怎么样。 |
 | 28 | What is my own risk of these? | 这些问题，我自己的风险有多大？ |
 | 29 | These are other people's results, not a forecast for me. | 这些是别人的结果，不是对我的预测。 |
-| 30 | It is only on this screen. Nobody else has it, and this page sends it nowhere. | 它只在这个屏幕上。别人没有，本页也不会把它发到任何地方。 |
+| 30 | It is only on this screen, and this page sends it nowhere. | 它只在这个屏幕上，本页不会把它发到任何地方。 |

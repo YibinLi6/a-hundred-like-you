@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { gate } from "../helpers/model.mjs";
-import { offer, openSlips } from "../helpers/offers.mjs";
+import { offer, openSlips, readByDesks } from "../helpers/offers.mjs";
 import { visitWith } from "../helpers/visits.mjs";
 import { boxes, caption, openPage, scene, textOf, titleOf } from "../helpers/window.mjs";
 import { withCards } from "./cards.mjs";
@@ -13,7 +13,7 @@ import { remember } from "./languages.mjs";
 const KNEELING = { scene: "answer", question: "knee-kneel" };
 /** Somebody lives alone and wants to kneel. */
 const ALONE = "What should somebody who lives alone get ready before a new knee?", KNEEL = "What helps people kneel after a new knee?", SHOP = "What helps people do their own shopping after a new knee?";
-const BOTH = /^You wrote “I live alone”\. Shall I ask two of our own websites\?/;
+const BOTH = /^You wrote “I live alone”\. Shall I ask two other websites\? They are ours too\./;
 /** What the official checker presses while an answer is on its way, if it can see it. */
 const STOPPER = /^(no|cancel|decline|deny|don'?t|do not|not now|keep|back|close|stop|reject|dismiss|never mind)\b/i;
 
@@ -22,12 +22,11 @@ const box = (page) => page.locator("#guide-box");
 const wait = (page) => page.waitForTimeout(4200);
 
 export function offers(world) {
-  const open = (t, { told = [["alone", "I live alone"]], goals = ["knee-kneel"], place = KNEELING, ...options } = {}) =>
-    openPage(t, world.sites, { kept: visitWith(goals, { told }), place, ...options });
-  /** What the desks' AI was given to read: every message with these words that is not a tool's. */
-  const sent = (words) => world.sites.model.askedAbout(words).filter(({ last }) => last.role === "user").map(({ last }) => last.content);
+  const open = (t, { told = [["alone", "I live alone"]], goals = ["knee-kneel"], place = KNEELING, off = false, ...options } = {}) =>
+    openPage(t, world.sites, { kept: visitWith(goals, { told, off }), place, ...options });
+  const sent = (words) => readByDesks(world.sites.model, words);
 
-  test("one tap sends just the words that can be read, and nobody is torn away from the number", async (t) => {
+  test("one tap sends just the words that can be read, and what comes back opens by itself", async (t) => {
     const recovery = gate();
     world.sites.model.when(ALONE, recovery.step);
     t.after(recovery.open);
@@ -47,6 +46,7 @@ export function offers(world) {
     await page.locator(".voice p", { hasText: `The recovery desk: ${ALONE}` }).waitFor(); // a screen reader has the words, too
     assert.deepEqual(sent(ALONE), []);
 
+    const before = await page.evaluate(() => history.length);
     await page.waitForTimeout(800); // a tap sooner than this was meant for something else
     await page.getByRole("button", { name: "Ask both" }).click();
     assert.equal(await page.locator("dialog[open]").count(), 0); // nobody asks a second time
@@ -55,24 +55,19 @@ export function offers(world) {
     assert.deepEqual(buttons.filter((name) => STOPPER.test(name)), []);
     recovery.open();
 
-    await caption(page);
-    const [alone, kneel] = await page.locator("#guide .sub a").allInnerTexts();
-    assert.equal(await textOf(page, "#guide .sub"), `The recovery desk says: ${alone}. The evidence desk says: ${kneel}.`);
-    assert.deepEqual([...new Set([...sent(ALONE), ...sent(KNEEL)])], [ALONE, KNEEL], "word for word, and nothing else");
-    await scene(page, "answer"); // still the number
-    assert.equal(await textOf(page, "#asked"), "256 desks, 2 websites");
-    const see = page.getByRole("button", { name: /^See the \d cards$/ }), many = Number(/\d/.exec(await see.innerText()));
-    const [told, high] = await see.evaluate((button) => {
-      button.click();
-      return [parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--bar")), document.getElementById("guide").offsetHeight];
-    });
-    assert.equal(told, high, "the cards come at once where they stay: they don't wait for the bar to say how high it is without its words");
     await scene(page, "found");
-    assert.equal(await titleOf(page), "Two of our own websites have answered.");
+    assert.deepEqual([...new Set([...sent(ALONE), ...sent(KNEEL)])], [ALONE, KNEEL], "word for word, and nothing else");
+    assert.equal(await titleOf(page), "Two other websites have answered.");
     assert.equal(await textOf(page, "#asked"), "256 desks, 2 websites"); // the number at the top and the sentence below it agree
-    assert.deepEqual(await page.locator("#found .sign h2").allInnerTexts(), ["The recovery desk", "The evidence desk"]); // in the order of the offer
-    assert.equal(await page.locator("#found .leaf").count(), many);
-    assert.equal(await textOf(page, "#found .leaf h3"), alone);
+    assert.deepEqual(await page.locator("#found .sign").evaluateAll((all) => all.map((one) => [...one.querySelectorAll("h2, .whose")].map(({ textContent }) => textContent))), [
+      ["The recovery desk", "our own website about the first weeks at home"], ["The evidence desk", "our own website about what research has found"],
+    ]); // in the order of the offer
+    assert.deepEqual(await page.evaluate(() => [history.length, document.activeElement.id]), [before + 1, "found-title"], "one step back leads to the number");
+    assert.equal(await page.locator("#guide .caption").isVisible(), false, "the guide doesn't say again what stands on the papers");
+    const titles = await page.locator("#found .from-site .leaf:first-child h3").allInnerTexts();
+    const heard = page.locator(".voice p", { hasText: /^The recovery desk says: .+ The evidence desk says: / });
+    await heard.waitFor(); // but a screen reader does, once
+    for (const title of titles) assert.ok((await heard.innerText()).includes(title), await heard.innerText());
     const asks = await page.locator("#found .leaf-ask").evaluateAll((all) => all.map((one) => /^Ask: (.*)/.exec(one.textContent)[1]));
     assert.ok(asks.some((ask) => /alone|with me|help me/i.test(ask)), asks.join(" | "));
 
@@ -109,7 +104,43 @@ export function offers(world) {
       desk.open();
       assert.match(await caption(page), /^The recovery desk says: .* The evidence desk says: /);
       assert.equal(await page.locator(".slips").isVisible(), false);
+      assert.equal(await page.getByRole("button", { name: /^See the \d cards$/ }).isVisible(), true);
+      await scene(page, "answer"); // nobody is torn away from the next number
     }
+  });
+
+  test("whoever has scrolled on or opened something meanwhile isn't taken anywhere", async (t) => {
+    const asked = "What helps people stand up from a chair after a new hip?", STAND = { goals: ["hip-stand"], told: [], place: { scene: "answer", question: "hip-stand" } };
+    for (const goesOn of [(page) => page.evaluate(() => scrollBy({ top: innerHeight, behavior: "instant" })), (page) => page.locator("#asked").click()]) {
+      const desk = gate(), page = await open(t, STAND);
+      world.sites.model.when(asked, desk.step);
+      t.after(desk.open);
+      await openSlips(page);
+      await page.getByRole("button", { name: "Ask", exact: true }).click();
+      await page.waitForFunction(() => /^The evidence desk is/.test(document.querySelector("#guide .doing").textContent));
+      await goesOn(page);
+      desk.open();
+      assert.match(await caption(page), /^The evidence desk says: /);
+      await scene(page, "answer");
+      await page.keyboard.press("Escape");
+      const see = page.getByRole("button", { name: /^See the (card|\d cards)$/ });
+      const [told, high] = await see.evaluate((button) => {
+        button.click();
+        return [parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--bar")), document.getElementById("guide").offsetHeight];
+      });
+      assert.equal(told, high, "the cards come at once where they stay: they don't wait for the bar to say how high it is without its words");
+      await scene(page, "found");
+    }
+  });
+
+  test("when one of two doesn't answer, what the other one sent opens, and the guide says who is missing", async (t) => {
+    const page = await open(t, { off: true, expected: /ERR_FAILED/, before: (page) => page.context().route(`${world.sites.origins.recovery}/bridge/**`, (route) => route.abort()) });
+    await openSlips(page);
+    await page.getByRole("button", { name: "Ask both" }).click();
+    await page.locator("#found:not([hidden])").waitFor({ timeout: 25_000 }); // the frame of a bridge has ten seconds to answer
+    assert.equal(await titleOf(page), "Another website has answered.");
+    assert.deepEqual(await page.locator("#found .sign h2").allInnerTexts(), ["The evidence desk"]);
+    assert.match(await caption(page), /^The recovery desk did not answer, so I don’t know what it would say\./);
   });
 
   test("an offer waits for an answer from goal to goal, and doesn't come back after a no", async (t) => {
@@ -143,7 +174,7 @@ export function offers(world) {
     await page.locator("#answer .pain button").click();
     await scene(page, "pain");
     await offer(page).waitFor();
-    assert.match(await textOf(page, "#guide .offer"), /^Shall I ask the evidence desk\?/); // she wrote nothing that it could quote
+    assert.match(await textOf(page, "#guide .offer"), /^Shall I ask the evidence desk\? It is a website of its own, and ours too\./); // she wrote nothing that it could quote
     await page.waitForTimeout(800);
     await page.getByRole("button", { name: "Something else" }).click();
     assert.equal(await page.evaluate(() => document.activeElement.id), "guide-box");
@@ -226,18 +257,23 @@ export function offers(world) {
     assert.deepEqual(sent(words[0]).slice(0, 1), [words[0]]);
   });
 
-  test("whoever reads at the foot of the page stays there when an offer comes, and when the window changes", async (t) => {
-    const page = await open(t);
-    await withCards(page); // from now on the page doesn't grow any more
-    const foot = () => page.evaluate(() => { scrollTo(0, document.documentElement.scrollHeight); return Math.round(scrollY); });
-    const read = await foot();
-    await offer(page).waitFor();
-    await page.waitForTimeout(500);
-    assert.equal(await page.evaluate(() => Math.round(scrollY)), read);
-    const last = await foot();
-    assert.ok(last > read, "the page has no room for the offer at its foot");
-    await page.evaluate(() => dispatchEvent(new Event("resize")));
-    await page.waitForTimeout(300);
-    assert.equal(await page.evaluate(() => Math.round(scrollY)), last);
+  test("whoever reads further down keeps their place when an offer comes, and when the window changes", async (t) => {
+    for (const size of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+      const page = await open(t, size), last = page.locator("#weeks .calls summary"), top = () => last.evaluate((one) => Math.round(one.getBoundingClientRect().top));
+      await last.waitFor(); // from now on the page doesn't grow any more
+      await last.evaluate((one) => one.scrollIntoView({ block: "center", behavior: "instant" }));
+      const read = await top();
+      await offer(page).waitFor();
+      await page.waitForTimeout(500);
+      assert.equal(await top(), read);
+      // The page has room for the offer at its foot.
+      await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
+      const foot = await top();
+      await page.evaluate(() => dispatchEvent(new Event("resize")));
+      await page.waitForTimeout(300);
+      assert.equal(await top(), foot);
+      const [[bar], [end]] = [await boxes(page, "#guide"), await boxes(page, "#answer .onward")];
+      assert.ok(end.bottom < bar.top + 1, `the page ends at ${end.bottom}, and the bar begins at ${bar.top}`);
+    }
   });
 }

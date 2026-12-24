@@ -38,7 +38,7 @@ export const HELP = `Turns a desk's answers into hidden tables, ready to upload.
   --accept-unknown  go on when more than 5 of 100 answers in a column are not in the catalogue, or
                     when none of a file's rows is one to count
   --accept-odd      go on when some answers don't look right: best and worst swapped, nearly all of
-                    them missing, or everybody's the same
+                    them missing, everybody's the same, or what looks like several rows for one patient
   --accept-large    go on when so many people here are alike that the region's total could go wrong.
                     Only if you have asked the others how many people the whole region has.
   --statement       one or two sentences on who runs this desk and where the answers come from
@@ -73,7 +73,7 @@ export async function run(args) {
   await refuseAgain(secret, roster, folder, values);
 
   const words = values.words ? parseWords(await readText(values.words, "The file with your own words"), catalogue) : null;
-  const sheets = await readAnswers(values.answers, catalogue, secret.code, words);
+  const sheets = await readAnswers(values.answers, catalogue, secret.code, words, { acceptsOdd: values["accept-odd"] });
   if (!values["accept-unknown"]) refuseUnknown(sheets);
   if (!values["accept-odd"]) refuseOdd(sheets);
   const counts = countAll(catalogue, sheets, secret.code);

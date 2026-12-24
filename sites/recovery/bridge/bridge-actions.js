@@ -4,18 +4,21 @@
 // what we tell it, and may build on it, such as what can be sown by the time that somebody may kneel
 // again. So it gets replies that are finished.
 
-import { searchAction } from "../agents/card-desk.js";
+import { openPlan, openShelf, searchAction } from "../agents/card-desk.js";
 import { answersFrom } from "../agents/cards.js";
 import { repliesFor } from "../agents/card-replies.js";
+import { planAction } from "../agents/plan.js";
 import { about, search } from "../js/search.js";
 import { MAIN_PAGE } from "./main-page.js"; // written by build.mjs
 
 /** What we share, and with whom. It is written out here for those who read this file and don't run it, such as a search engine. */
 const SHARED = { name: "first_weeks", effect: "read", callerOrigins: ["*"] };
+const PLAN = { name: "plan_months", effect: "read", callerOrigins: ["*"] };
 
+const home = new URL("../", import.meta.url).href;
 const action = searchAction({ ...search, share: true });
 const answerOthers = repliesFor({
-  search, about, home: new URL("../", import.meta.url).href,
+  search, about, home,
   say({ says, source, also = [] }) {
     const others = also.length ? `, and ${also.length === 1 ? "one other" : `${also.length} others`}` : "";
     return `${says} Source: ${source}${others}`;
@@ -26,4 +29,5 @@ const answerOthers = repliesFor({
 
 export function registerActions({ register }) {
   register({ ...action, ...SHARED, execute: (request, { callerOrigin }) => (callerOrigin === MAIN_PAGE ? action.execute(request) : answerOthers(request)) });
+  register({ ...planAction({ name: "The recovery desk", home, main: MAIN_PAGE, openPlan, openShelf }), ...PLAN });
 }
