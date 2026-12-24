@@ -61,8 +61,8 @@ export function first(world) {
     const look = asked.slice(0, asked.findIndex((file) => file.endsWith("/js/page/start.js")));
     assert.ok(look.length > 20 && weight(look) < 200, `the first look weighs ${weight(look)} KB in ${look.length} files`);
     // The agents, their guard and the catalogue come once there is something to look at. A library that slips in would show here.
-    // 21 KB of it are what tells a call for help: the page has to know it before the first message.
-    assert.ok(weight([...sizes.keys()]) < 680, `with the agents and the catalogue it weighs ${weight([...sizes.keys()])} KB`);
+    // 25 KB of it are what tells a call for help: the page has to know it before the first message.
+    assert.ok(weight([...sizes.keys()]) < 684, `with the agents and the catalogue it weighs ${weight([...sizes.keys()])} KB`);
     const { main } = world.sites.origins, html = await (await fetch(`${main}/`)).text(); // with the rest in a template
     const named = [...html.replace(/<template[\s\S]*?<\/template>/, "").matchAll(/(?:src|href)="([^"]+\.js)"/g)].map(([, file]) => `${main}/${file}`);
     assert.deepEqual(look.filter((file) => file.endsWith(".js") && !named.includes(file)), [], "the browser learns of these only from other scripts");
