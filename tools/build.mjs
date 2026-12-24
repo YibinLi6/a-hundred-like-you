@@ -16,6 +16,7 @@ import { parseArgs } from "node:util";
 import { agesFile } from "./ages.mjs";
 import { sayWebsites } from "./agentic.mjs";
 import { buildDesks } from "./build-desks.mjs";
+import { emptyComments } from "./comments.mjs";
 import { epochFile } from "./epoch.mjs";
 import { alone, bringUpToDate, exists, inRoot, isStarted, readJson } from "./files.mjs";
 import { headersFile } from "./headers.mjs";
@@ -146,6 +147,7 @@ class Work {
       const { default: buildSite } = await import(pathToFileURL(script).href);
       await buildSite({ env: this.env, origins: this.origins, root: inRoot(), out, ...shared, ...(region ? { region } : {}) });
     }
+    await emptyComments(out);
     await preload(out);
     await completeHeads(out, region?.origin ?? this.origins[folder]);
     if (!(await exists(path.join(out, "_headers")))) await writeFile(path.join(out, "_headers"), headersFile());

@@ -9,7 +9,7 @@ import { plain } from "../agents/phrases.js";
 import { fold } from "../agents/quotes.js";
 import { findShares } from "./in-words.js";
 import { findJudgements, isACall } from "./judgements.js";
-import { HOW_LONG_AGO, HOW_OLD, SAYS_WHOSE } from "./languages.js";
+import { HOW_OLD, SAYS_WHOSE, THEIR_DATES } from "./languages.js";
 import { findNumbers, findTimes, lengthOf, valuesIn, without } from "./numerals.js";
 import { plainText } from "./plain-text.js";
 import { quotesIn, settleQuotes } from "./quoted.js";
@@ -177,7 +177,7 @@ function withoutCalls(item, text, all) {
 
 const TO_THE_START = /[^.!?…。！？\n]*$/u;
 const TO_THE_END = /^[^.!?…。！？\n]*/u;
-const [IS_AGO, IS_AGE] = [HOW_LONG_AGO, HOW_OLD].map(({ before, after }) => {
+const [IS_THEIR_DATE, IS_AGE] = [THEIR_DATES, HOW_OLD].map(({ before, after }) => {
   const [ends, starts] = [new RegExp(`(?<!\\p{L})(?:${before.join("|")})$`, "u"), new RegExp(`^(?:${after.join("|")})(?!\\p{Script=Latin})`, "u")];
   return (text, { start, end }) => ends.test(fold(text.slice(0, start)).text) || starts.test(fold(text.slice(end)).text);
 });
@@ -198,11 +198,12 @@ const isAge = (text, item) => (item.unit === "year" || !(item.unit || item.isEve
 
 // "Driving is fine after 9 days" makes a fact of a time that only the visitor has named, with a card beside it or
 // without. In a sentence with a card, or with a claim that has to go, it may only stand as theirs.
-function isMadeAFact(text, item, isCited, claims) {
+function isMadeAFact(text, item, sources, claims) {
   if (isAge(text, item) || isQuoted(text, item)) return false;
-  const { sentence, ...place } = sentenceAt(text, item), says = saysOf(sentence, { ...item, ...place }), from = item.start - place.start;
-  const isInAClaim = isCited || claims.some(({ start, end }) => start < from + sentence.length && from < end);
-  return says === "fine" || (isInAClaim && !says && !IS_AGO(text, item));
+  const { sentence, ...place } = sentenceAt(text, item), from = item.start - place.start;
+  const card = sources.isCited && sources, says = saysOf(sentence, { ...item, ...place }, card);
+  const isInAClaim = card || claims.some(({ start, end }) => start < from + sentence.length && from < end);
+  return says === "fine" || (isInAClaim && !says && !IS_THEIR_DATE(text, item));
 }
 
 const IS_ASKED = /^[^.!?…。！？\n]*[?？]/u; // "Can I drive after 6 weeks?" and "Is it safe?" claim nothing
@@ -230,7 +231,7 @@ function strikes(whole, names, own, sourcesAt, beside) {
   const isWrong = (kind, item) => {
     const { isCited, [kind]: isGiven } = sourcesAt(item.start);
     if (isGiven(item)) return false;
-    if (own[kind](item)) return !isAsked(item) && isMadeAFact(text, item, isCited, claims);
+    if (own[kind](item)) return !isAsked(item) && isMadeAFact(text, item, sourcesAt(item.start), claims);
     return isCited || !(item.isEveryday || (kind === "time" && isAsked(item)));
   };
   for (const time of findTimes(rest)) if (isWrong("time", time)) struck.push({ ...time, kind: "time" });
