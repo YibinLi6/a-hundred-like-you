@@ -276,6 +276,8 @@ export async function start({ stage, arrive, base, hospital = null }) {
   page.places.start();
   // The browser's Back button can bring this page back as it was, with a visit that was cleared since.
   addEventListener("pageshow", ({ persisted }) => { if (persisted && memory.isOld) location.reload(); });
+  // With the other joint come other questions. The old rounds keep their numbers, because steps in the history lead to them.
+  visit.on("change", ({ what }) => { if (what === "joint") page.rounds = page.rounds.map(() => []); });
   visit.on("change", keep);
   page.voice.agents.on("said", keep);
   page.voice.agents.on("offers", keep); // a "No" to an offer counts after a reload, too

@@ -162,6 +162,29 @@ export function walk(world) {
     await scene(page, "heard");
   });
 
+  test("whoever says in the middle of the questions that it is the other joint is asked no old one again", async (t) => {
+    const kept = visitWith(["knee-kneel", "knee-night"], { state: "heard", off: true });
+    kept.visit.taps = [];
+    const page = await openPage(t, world.sites, { kept, place: { scene: "heard" } });
+    const nth = (words) => page.waitForFunction((words) => document.querySelector("#about:not([hidden]) .nth")?.textContent === words, words);
+    await page.getByRole("button", { name: "Next: 4 short questions" }).click();
+    for (const [i, answer] of ["No, not at all", "Every night"].entries()) {
+      await nth(`${i + 1} of 4`);
+      await page.getByRole("button", { name: answer }).click();
+    }
+    await nth("3 of 4");
+    await write(page, "Sorry, it's my hip, not my knee.");
+    await page.locator("#guide-box").press("Enter");
+    await scene(page, "heard");
+    for (const old of ["3 of 4", "2 of 4", "1 of 4"]) {
+      await page.evaluate(() => new Promise((there) => { addEventListener("popstate", () => setTimeout(there), { once: true }); history.back(); }));
+      assert.equal(await textOf(page, "#about .nth"), "1 of 3", `where ${old} was`);
+      assert.ok(questions.get("hip-night").nowQuestion.startsWith(await titleOf(page)), await titleOf(page));
+    }
+    await page.getByRole("button", { name: "Every night" }).click();
+    await nth("2 of 3");
+  });
+
   test("cards about the first joint are on no page of the other one", async (t) => {
     const taps = { "now:hip-stairs": questions.get("hip-stairs").levels[0] };
     const kept = visitWith(["knee-kneel", "knee-stairs"], { off: true, taps, cards: ["E01", "E08"] });
