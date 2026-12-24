@@ -1,6 +1,6 @@
 # Can my mother use it?
 
-About nine in ten people who get a new hip or knee are sixty or older. Some don't see a page well, and some can't use a mouse. So the whole visit, from the first sentence to the printed page, has to work in three more ways. Each of them has a test that we run after every change:
+About nine in ten people in the NHS files are sixty or older, as far as the files tell their age. Some don't see a page well, and some can't use a mouse. So the whole visit, from the first sentence to the printed page, has to work in three more ways. Each of them has a test that we run after every change:
 
 - **With the keyboard alone.** [A test](../tests/page/parts/ears.mjs) makes the visit with Tab, Shift and Tab, and Enter. Every button it comes to is in sight, with a thick ring around it. After each step the keyboard is where the new text begins. It is the same in the panels, and where the page says to call 999.
 - **Read out by a screen reader.** The same test writes down what Chrome hands to a screen reader. The number, what became of the others, and each offer of the guide are said once, one after the other. The hundred drawn people are one sentence. Every button says what it does.
