@@ -2,6 +2,8 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
+import { openSlips } from "../helpers/offers.mjs";
+import { visitWith } from "../helpers/visits.mjs";
 import { caption, openPage, ready, scene, textOf } from "../helpers/window.mjs";
 
 const KNEEL = "I want to kneel in my garden again, it's my knee.";
@@ -62,6 +64,19 @@ export function troubleNetwork(world) {
     await page.locator("#guide .caption").getByRole("button", { name: "Try again" }).click({ timeout: 3000 });
     await scene(page, "heard");
     assert.match(await caption(page), /^I heard “kneel in my garden again”\./);
+  });
+
+  // Somebody has only tapped so far, so what checks the words of an AI has not been needed yet. They say yes to an offer on
+  // a train that enters a tunnel. "Asking the evidence desk" stood there for good, without a box to write in.
+  test("whoever says yes to an offer while the line is gone reads what is wrong, and one tap asks again", async (t) => {
+    const page = await openPage(t, world.sites, { kept: visitWith(["knee-stand"], { told: [] }), place: { scene: "answer", question: "knee-stand" }, expected: /ERR_INTERNET_DISCONNECTED|Failed to (load|fetch)/ });
+    await openSlips(page);
+    await page.context().setOffline(true);
+    await page.locator("#guide .offer .yes").click();
+    assert.match(await caption(page), /^The page could not load all of its own files\. /);
+    await page.context().setOffline(false);
+    await page.locator("#guide .caption").getByRole("button", { name: "Try again" }).click();
+    await scene(page, "found");
   });
 
   // They have written two lines, slowly, and one part of the page did not come. "Load it again" gives them an empty box.

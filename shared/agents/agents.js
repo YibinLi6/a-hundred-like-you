@@ -383,6 +383,9 @@ export class Agents extends Emitter {
       return await work(turn).catch((error) => {
         if (isStopped()) throw error;
         return this.#withoutAi(turn.failure || this.#plain(error), turn);
+      }).catch((error) => {
+        if (isStopped()) throw error;
+        return this.#failed(this.#plain(error), { ...turn, tell: true }); // code can need a file, too
       });
     } catch (error) {
       if (!isStopped()) throw error;
@@ -468,10 +471,11 @@ export class Agents extends Emitter {
   async #withoutAi(failure, turn) {
     // The turn goes on, but whatever the AI was at is over. Its signal may have been used for that.
     Object.assign(turn, { isOver: true, abort: new AbortController(), failure: null });
+    if (!guard) return this.#failed(failure, { ...turn, tell: true }); // the line is gone, and nothing is shown that nobody has checked
     const agreed = turn.agreed ?? turn.sent.map(({ to, what }) => ({ host: to, request: what }));
     const open = agreed.filter(({ host, request }) => !turn.answered.has(request) && !turn.tried.has(request) && this.#options.bridgeOf(this.#siteAt(host)));
     if (open.length || turn.answered.size || turn.declined) return this.#byCode(open, failure, turn);
-    const said = !turn.agreed && !turn.tried.size && guard && await this.withoutAi(turn.words, failure.code);
+    const said = !turn.agreed && !turn.tried.size && await this.withoutAi(turn.words, failure.code);
     if (!said) return this.#failed(failure, { ...turn, tell: true });
     if (Array.isArray(said)) return this.#byCode(said, failure, turn);
     // The visitor should know why it was not the AI. That none is set up is no fault.
