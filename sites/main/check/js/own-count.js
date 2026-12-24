@@ -27,6 +27,7 @@ const megabytes = (bytes) => `${(bytes / 1e6).toFixed(1)}\u00a0MB`;
 const nameOf = ({ joint, year }) => `${joint} ${year}`;
 
 export class OwnCount {
+  #section;
   #parts;
   #count;
   #sources; // the files our numbers come from, as numbers.json lists them
@@ -50,6 +51,7 @@ export class OwnCount {
    * :param seen: the figure that the reader saw last on the main page, from your-figure.js, or null
    */
   constructor(section, { count, sources, seen }) {
+    this.#section = section;
     this.#parts = Object.fromEntries(["status", "choose", "small", "files", "sources", "cloth", "shades", "known", "differences", "aloud"].map((name) => [name, section.querySelector(`[data-${name}]`)]));
     this.#count = count;
     this.#sources = sources;
@@ -66,7 +68,7 @@ export class OwnCount {
     if (seen) status.prepend(sayBefore(seen), " ");
     known.hidden = !seen;
     small.textContent = `Our copies, ${megabytes(total(sources.map(({ copy }) => copy), "bytes"))}.`;
-    this.#catchDrops(section);
+    this.#catchDrops();
     this.#showSources();
     works(choose);
   }
@@ -81,6 +83,8 @@ export class OwnCount {
     this.#started = performance.now();
     this.#wrong = [];
     this.#setBusy(true);
+    // On a phone the button is always in sight, but the words that say what comes of it may have been scrolled away.
+    if (this.#parts.status.getBoundingClientRect().top < 0) this.#section.scrollIntoView();
     this.#say(files.length > 0 ? "Counting in your browser." : "Fetching our copies and counting them in your browser.");
     // The hidden tables come in while the files are being counted.
     for (const { id } of this.#count.catalogue.questions) this.#count.table(id);
@@ -123,9 +127,13 @@ export class OwnCount {
     return true;
   }
 
-  /** What all files of one joint add up to for one question: { region id: [people in each square] } */
-  #sumOf(question, joint) {
-    const files = [...this.#files.values()].filter((file) => file.joint === joint).map(({ counts }) => counts[question]);
+  /**
+   * What all files of one joint add up to for one question: { region id: [people in each square] }. With "blanked"
+   * these are only the people whose sex was blanked out, and nobody for a question that doesn't ask for it.
+   */
+  #sumOf(question, joint, what = "counts") {
+    const files = [...this.#files.values()].filter((file) => file.joint === joint).map((file) => file[what][question]);
+    if (!files[0]) return {};
     return Object.fromEntries(Object.keys(files[0]).map((region) => [region, files[0][region].map((_, cell) => files.reduce((sum, file) => sum + file[region][cell], 0))]));
   }
 
@@ -175,7 +183,8 @@ export class OwnCount {
   }
 
   /** The reader can drop files anywhere on the page. */
-  #catchDrops(section) {
+  #catchDrops() {
+    const section = this.#section;
     const hasFiles = (event) => event.dataTransfer?.types.includes("Files");
     addEventListener("dragover", (event) => {
       if (!hasFiles(event)) return;
@@ -234,7 +243,7 @@ export class OwnCount {
     choose.setAttribute("aria-disabled", busy);
     if (busy || !this.#isDone) return;
     relabel(choose, "Choose a file");
-    small.textContent = "It stays on this device.";
+    small.textContent = `${this.#seen ? "An original, if you don't trust our copies. " : ""}It stays on this device.`;
   }
 
   #finish() {
@@ -250,11 +259,11 @@ export class OwnCount {
     const words = [...this.#wrong, ...(again?.words ?? []), ...this.#sayOwn(own)];
     if (missing.length > 0) words.push(`Our ${missing.length === 1 ? "copy" : "copies"} of ${list(missing.map(nameOf))} can't be loaded right now. Get the ${missing.length === 1 ? "original" : "originals"} from NHS England instead.`);
     if (this.#seen && !again && results.length > 0) words.push("Until then, the figure you saw can't be counted again.");
-    if (again && compared > 0) words.push(`In ${seconds} seconds, your browser also compared ${number(compared)} numbers with the desks' tables, and ${equal === compared ? "all" : number(equal)} are equal.`);
+    if (again && compared > 0) words.push(equal === compared ? `All ${number(compared)} sums of the desks agree, too.` : `Of ${number(compared)} sums of the desks, ${number(equal)} agree.`);
     else if (isExact) words.push(`Counted in your browser in ${seconds} seconds${compared > 0 ? " and compared with the desks' tables" : ""}.`);
     else if (compared > 0) words.push("As long as a year is missing, the numbers can't be equal, but none may be larger than ours.");
     words.push(...this.#sayOut(results, compared));
-    if (own.length === 0 && (again || (isExact && compared > 0))) words.push(this.#invitation());
+    if (own.length === 0 && !again && isExact && compared > 0) words.push(this.#invitation());
     if (results.length > 0 && compared === 0) this.#isDone = false; // the next press asks the regions again
 
     this.#say(this.#head(again?.head ?? this.#sayTotal(compared, equal, isExact)), " ", words.flatMap((some) => [some, " "]));
@@ -267,7 +276,7 @@ export class OwnCount {
   #countAgain() {
     if (!this.#seen || this.#missing(this.#seen.question.joint).length > 0) return null;
     const { id, joint } = this.#seen.question;
-    return countAgain(this.#seen, { catalogue: this.#count.catalogue, sums: this.#sumOf(id, joint), regions: this.#count.regions });
+    return countAgain(this.#seen, { catalogue: this.#count.catalogue, sums: this.#sumOf(id, joint), blanked: this.#sumOf(id, joint, "blanked"), regions: this.#count.regions });
   }
 
   /** The regions that nothing could be compared with. */

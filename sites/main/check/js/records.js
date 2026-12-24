@@ -9,6 +9,9 @@ export class WrongFile extends Error {}
 const HOSPITAL = "Provider Code";
 const OPERATION = "Procedure";
 const YEAR = "Year";
+const SEX = "Gender";
+/** What stands in these files where NHS England has blanked something out. A sex that nobody wrote down looks different. */
+const BLANK = "*";
 
 /**
  * Reads one of the files.
@@ -40,6 +43,12 @@ export function readRecords(text, name) {
   const years = new Set(records.map((record) => record[column(YEAR)]));
   if (years.size > 1) throw new WrongFile(`"${name}" has more than one year in it. Use the files as NHS England publishes them, one for each year.`);
   return { joint, year: [...years][0], records, column };
+}
+
+/** Only those records of a file in which NHS England has blanked out whether somebody is a woman or a man. */
+export function blankedOut({ records, column, ...file }) {
+  const sex = column(SEX);
+  return { ...file, column, records: records.filter((record) => record[sex] === BLANK) };
 }
 
 /**

@@ -7,7 +7,7 @@ import path from "node:path";
 import { before, test } from "node:test";
 import { answerFrom } from "../../kit/lib/answer.js";
 import { layoutOf } from "../../kit/lib/layout.js";
-import { countAlike, countAnswers, readRecords, WrongFile } from "../../sites/main/check/js/records.js";
+import { blankedOut, countAlike, countAnswers, readRecords, WrongFile } from "../../sites/main/check/js/records.js";
 import { buildDesks } from "../../tools/build-desks.mjs";
 import { inRoot, readJson } from "../../tools/files.mjs";
 import { REGIONS } from "../../tools/regions.mjs";
@@ -69,6 +69,16 @@ test("for every group that the main page can show, the files alone give the same
     }
   }
   assert.ok(groups > 3000, `${groups} groups`);
+});
+
+test("who was blanked out is told from people whose sex nobody wrote down", { skip }, () => {
+  const { column: which, keep } = catalogue.rows;
+  const some = FILES.map((name) => ({ all: files[name], blanked: blankedOut(files[name]) }));
+  const firstTime = ({ records, column }) => records.filter((record) => keep.includes(record[column(which)])).length;
+  assert.equal(some.reduce((sum, { blanked }) => sum + firstTime(blanked), 0), facts.blanked.value);
+  const unknown = ({ records, column }) => records.filter((record) => !["1", "2"].includes(record[column("Gender")])).length;
+  assert.ok(some.some(({ all, blanked }) => unknown(all) > blanked.records.length), "there are such people");
+  for (const { all, blanked } of some) assert.deepEqual([blanked.joint, blanked.year], [all.joint, all.year]);
 });
 
 test("what is said about a file fits the file", { skip }, () => {

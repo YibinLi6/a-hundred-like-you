@@ -94,7 +94,7 @@ test("what stands above the list always fits it: files that another part of the 
   assert.ok(asked.length > 300, `${asked.length} files`);
   await page.waitForFunction((all) => document.querySelectorAll("#tap [data-list] code").length >= all, asked.length);
   assert.deepEqual((await page.locator("#tap [data-list] code").allInnerTexts()).toSorted(), asked.toSorted(), "every file the servers were asked for, and no other");
-  assert.equal(await status(page), "One tap. Since the first one, this page has asked for the files below. None of your answers is in that. Now ask another website what helps with kneeling.");
+  assert.equal(await status(page), "One tap. Since then, this page has asked for the files below. None of your answers is in that. Now ask another website what helps with kneeling.");
   assert.equal(await textOf(page, "#tap [data-aloud]"), await status(page));
   await tap(page, "disability yes");
   assert.match(await status(page), /^2 taps\. Since the first one, this page has asked for the files below\./);
