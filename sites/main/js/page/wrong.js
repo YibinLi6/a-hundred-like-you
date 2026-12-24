@@ -6,7 +6,7 @@ import { el, fill } from "../../ui/dom.js";
 import { t } from "../../ui/translate.js";
 import { facts, forEveryone } from "./facts.js";
 import { colours, hundred, line } from "./figures.js";
-import { forWhom, wentWrong } from "./wording.js";
+import { forWhom, smooth, wentWrong } from "./wording.js";
 
 /** How tall people are in the lines, and how far from one to the next, in pixels. */
 const SIZE = 56, PITCH = 16;
@@ -55,7 +55,7 @@ export function wrong(page) {
     fill(ill, el("h3", { class: "t-head" }, t`What went wrong for some`),
       el("p", {}, t`Of 100 people. One person can be in more than one line.`),
       el("ul", { role: "list", "aria-label": t`Of 100 people` }, lines.map((one) => { from += one.count; return row(one, from - one.count); })));
-    fill(risk, whose ? t`Ask the surgeon for your ${t(whose)}'s own risk.` : t`Ask your surgeon for your own risk.`);
+    fill(risk, whose ? smooth(t`Ask the surgeon for your ${t(whose)}'s own risk.`) : t`Ask your surgeon for your own risk.`);
     element.hidden = false;
     gather();
   }

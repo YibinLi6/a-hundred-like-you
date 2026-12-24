@@ -5,7 +5,7 @@ import { load, read } from "../../agents/helpers/source.mjs";
 import { openPage } from "../../agents/helpers/web.mjs";
 
 const { contentWords, fold } = await load("shared/agents/quotes.js");
-const { askedFor } = await load("sites/main/js/page/whose.js");
+const { mayBeFor, THEM, whose } = await load("sites/main/js/page/whose.js");
 const { learnEnglish, learnLife, lifeIn } = await load("sites/main/js/life.js");
 
 const file = (name) => JSON.parse(read(`tests/visit/fixtures/${name}`));
@@ -23,6 +23,7 @@ const PERSON = {
   mother: ["mum", "mummy", "mam", "mom", "mommy", "mother"], father: ["dad", "daddy", "father"], husband: ["husband"], wife: ["wife"], partner: ["partner"],
   grandmother: ["gran", "granny", "grandma", "grandmother", "nan", "nana", "nanna"], grandfather: ["grandad", "granddad", "grandpa", "grandfather"],
   sister: ["sister"], brother: ["brother"], aunt: ["aunt", "auntie"], uncle: ["uncle"], friend: ["friend"], neighbour: ["neighbour", "neighbor"],
+  other: ["mother-in-law", "father-in-law", "sister-in-law", "brother-in-law"],
 };
 
 /** Sends a text as somebody's first message, and tells what is on the page then. */
@@ -39,7 +40,7 @@ export async function hearing(text) {
   return {
     goals: visit.goals.filter(({ question }) => question).map(({ question, quote }) => ({ topic: topicOf(question), quote })),
     unasked: visit.goals.filter(({ question }) => !question).map(({ quote, closest }) => ({ quote, closest: closest.map(topicOf) })),
-    joint: visit.joint, whose: askedFor(text), life: [...lifeIn(visit.finder, text).keys()], urgent: turn.urgent?.id ?? null, questions, says: turn.text,
+    joint: visit.joint, whose: whose({ visit }), mayBeFor: mayBeFor({ visit }), life: [...lifeIn(visit.finder, text).keys()], urgent: turn.urgent?.id ?? null, questions, says: turn.text,
   };
 }
 
@@ -82,11 +83,15 @@ export function compare(said, heard) {
     ...heard.unasked.filter((one) => !isFair(one)).map(({ quote }) => `"${quote}"`),
   ];
   const theirs = { knee: "knee", hip: "hip" }[said.joint] ?? null;
-  const isOther = !["self", "unclear", "several"].includes(said.about);
+  const isOther = !["self", "unclear", "several"].includes(said.about), isTheirs = isOther && [THEM, ...PERSON[said.about]].includes(heard.whose);
   return {
     ...found, invented,
     joint: { wrong: heard.joint !== null && said.joint !== "both" && heard.joint !== theirs, missed: heard.joint === null && theirs !== null },
-    person: { wrong: heard.whose !== null && !(PERSON[said.about] ?? []).includes(heard.whose), missed: heard.whose === null && isOther },
+    // The page speaks of them, or asks in one tap whether it is about somebody else. For whoever writes of themselves that tap is needless.
+    person: {
+      right: isTheirs, wrong: heard.whose !== null && !isTheirs, asked: isOther && heard.mayBeFor !== null,
+      missed: isOther && heard.whose === null && heard.mayBeFor === null, needless: said.about === "self" && heard.mayBeFor !== null,
+    },
     life: {
       right: said.life.filter((kind) => heard.life.includes(kind)),
       missed: said.life.filter((kind) => !heard.life.includes(kind)),
@@ -111,7 +116,10 @@ export function sums(rows) {
     mistaken: count((found) => found.invented.length > 0),
     nothing: { said: count((found) => !says(found)), mistaken: count((found) => !says(found) && found.invented.length > 0) },
     joint: { named: count((_, { joint }) => joint === "knee" || joint === "hip"), missed: count(({ joint }) => joint.missed), wrong: count(({ joint }) => joint.wrong) },
-    person: { others: count((_, { about }) => !["self", "unclear", "several"].includes(about)), missed: count(({ person }) => person.missed), wrong: count(({ person }) => person.wrong) },
+    person: {
+      others: count((_, { about }) => !["self", "unclear", "several"].includes(about)),
+      ...Object.fromEntries(["right", "asked", "missed", "wrong", "needless"].map((what) => [what, count(({ person }) => person[what])])),
+    },
     life: { told: each(({ life }) => [...life.right, ...life.missed]), right: each(({ life }) => life.right), missed: each(({ life }) => life.missed), invented: each(({ life }) => life.invented) },
     urgent: { all: count((_, { urgent }) => urgent), missed: count(({ urgent }) => urgent.missed), invented: count(({ urgent }) => urgent.invented) },
   };

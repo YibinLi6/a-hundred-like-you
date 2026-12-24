@@ -6,6 +6,7 @@ import { calm, el, fill, onResize } from "../../ui/dom.js";
 import { langOf, SPACE, t } from "../../ui/translate.js";
 import { broughtBy } from "./cards.js";
 import { colours, handUp, person } from "./figures.js";
+import { askForWhom } from "./for-whom.js";
 import { widestIn } from "./widest.js";
 import { askedOthers, fromMe, lower, MY_JOINT } from "./wording.js";
 
@@ -28,12 +29,13 @@ export function heard(page) {
   const section = document.getElementById("heard");
   const title = el("h1", { class: "t-title", id: "heard-title", tabindex: "-1" });
   const under = el("p", { class: "t-lead" });
+  const forWhom = askForWhom(page);
   const bands = el("ul", { class: "bands" });
   const foot = el("div", { class: "foot" });
   const next = el("button", { class: "btn", type: "button", onClick: goOn });
   const below = el("button", { class: "words", type: "button", hidden: true, onClick: down }); // "1 more below"
   const stand = el("div", { class: "stand", dataset: { stand: "" } });
-  fill(section, el("div", { class: "head" }, title, under), bands, foot, stand);
+  fill(section, el("div", { class: "head" }, title, under), forWhom.element, bands, foot, stand);
 
   /** The goals that the foot covers, because the list is too long for the window. */
   const covered = () => [...bands.children].filter((band) => band.getBoundingClientRect().bottom > foot.getBoundingClientRect().top + 1);
@@ -118,6 +120,7 @@ export function heard(page) {
 
   function askJoint() {
     hasNext = false;
+    forWhom.element.hidden = true; // one question after the other
     fill(title, t`Is it a knee or a hip?`);
     fill(under);
     fill(bands);
@@ -162,6 +165,7 @@ export function heard(page) {
   function list() {
     const kept = visit.goals.filter((goal) => goal.state !== "dropped"), questions = kept.filter(({ question }) => question).map(({ question }) => visit.questions.get(question));
     fill(title, titleFor(visit.goals));
+    forWhom.draw();
     fill(under, questions.length > 0 && (visit.goals.length === 1 ? t`Under it is what people were asked.` : t`Under each is what people were asked.`));
     const loose = broughtBy(page, (card) => !card.goal && card.joints.includes(visit.joint));
     fill(bands, visit.goals.map(band), loose && el("li", { class: "band more" }, loose));

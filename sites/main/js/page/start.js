@@ -69,8 +69,9 @@ export async function start({ stage, arrive, base, hospital = null }) {
     rounds: saved?.rounds ?? [],
     /** How many messages there were when a hospital was last chosen, or found to be the wrong one. */
     hospitalAt: saved?.hospitalAt ?? 0,
-    /** Whether the visitor has said that it is about themselves, whatever their words sound like. */
+    /** Whether the visitor has said that it is about themselves, whatever their words sound like, or for whom it is: "mum". */
     forMe: saved?.forMe ?? false,
+    forThem: saved?.forThem ?? null,
     /** The page for the fridge: the month they chose, the request and what came back. See fridge-page.js. */
     fridge: saved?.fridge ?? {},
     keepFridge(news) {
@@ -81,8 +82,10 @@ export async function start({ stage, arrive, base, hospital = null }) {
     get whose() {
       return whose(this);
     },
-    itIsForMe() {
-      this.forMe = true;
+    /** A tap says so: null for the visitor, or "mum". */
+    itIsFor(person) {
+      this.forMe = !person;
+      this.forThem = person;
       keep();
     },
 
@@ -247,7 +250,7 @@ export async function start({ stage, arrive, base, hospital = null }) {
 
   function keep() {
     const { agents } = page.voice;
-    memory.keep({ mark, visit: visit.snapshot(), agents: agents.snapshot(), rounds: page.rounds, hospitalAt: page.hospitalAt, forMe: page.forMe, fridge: page.fridge });
+    memory.keep({ mark, visit: visit.snapshot(), agents: agents.snapshot(), rounds: page.rounds, hospitalAt: page.hospitalAt, forMe: page.forMe, forThem: page.forThem, fridge: page.fridge });
   }
 
   // The page was loaded again while an AI was reading. Nobody has answered, so the words go back into the box, and count as not said.
@@ -264,6 +267,12 @@ export async function start({ stage, arrive, base, hospital = null }) {
     openAfresh();
     return new Promise(() => {}); // this page is over
   }
+  // What reads their own words comes while they write them, and not with the first screen. What they wrote before a
+  // reload has to be read before anything is drawn, because that says whose knee it is.
+  const learn = () => learnEnglish(visit.finder);
+  if (visit.text) await learn();
+  else if (document.getElementById("say").value) learn(); // they began before the page was whole
+  else document.addEventListener("input", learn, { once: true });
   const [toGuide, toHow] = ["guide-link", "how-link"].map((id) => document.getElementById(id));
   const comeback = comingBack(page);
   const first = { section: arrive.section, title: "", show() { stage.arrive(); stage.stand(arrive.stand); comeback(visit.goals.length > 0); } };
@@ -291,10 +300,6 @@ export async function start({ stage, arrive, base, hospital = null }) {
   page.voice.agents.on("said", keep);
   page.voice.agents.on("sent", keep); // "Who was asked" knows of it after a reload, too, whether or not an answer came
   page.voice.agents.on("offers", keep); // a "No" to an offer counts after a reload, too
-  // What reads their own words comes while they write them, and not with the first screen.
-  const learn = () => learnEnglish(visit.finder);
-  if (visit.text || document.getElementById("say").value) learn(); // before a reload, or before the page was whole
-  else document.addEventListener("input", learn, { once: true });
   // Early, so that the desks are there when the guide wants to ask one.
   (hospital === null ? page.partners() : comesFrom(hospital)).catch(() => {}).then(() => visit.restored).finally(() => {
     isRestored = true;

@@ -5,14 +5,15 @@ import test from "node:test";
 import { Count } from "../../shared/count/count.js";
 import { sayAnswer } from "../../shared/count/say.js";
 import * as sentences from "../../shared/count/sentences.js";
-import { inEnglish } from "../../shared/ui/translate.js";
+import { inEnglish, t } from "../../shared/ui/translate.js";
 import { inRoot, readJson } from "../../tools/files.mjs";
 import { load } from "../agents/helpers/source.mjs";
 import { World } from "../count/world.mjs";
 import { NEEDS_DATA } from "../needs.mjs";
 
-const { asMe, forWhom, fromMe, SAY } = await load("sites/main/js/page/wording.js");
-const { askedFor, whose } = await load("sites/main/js/page/whose.js");
+const { asMe, forWhom, fromMe, SAY, smooth } = await load("sites/main/js/page/wording.js");
+const { mayBeFor, THEM, whose } = await load("sites/main/js/page/whose.js");
+const { askedFor, mayAskFor } = await load("sites/main/js/openly/whose.js");
 const catalogue = await readJson(inRoot("shared", "catalogue", "catalogue.json"));
 
 /** Everybody in the word of the visitor, never in one that we would choose. */
@@ -34,13 +35,37 @@ const ABOUT = {
   neighbour: ["my neighbour can't do her shopping any more"],
   neighbor: ["My neighbor can't do her shopping"],
   "mother-in-law": ["my mother-in-law can't climb stairs", "My mother in law wants to garden"],
+  // Nobody has said who it is, or the page has no word for it.
+  [THEM]: ["Jo can't kneel at the altar rail any more, it's her knee", "She refuses to use the stick and her hip is worse every week", "It's for one of my clients. Getting him on and off the bus takes two of us", "A lady of 88 I look after has stopped going to bingo", "he used to be first up the hill, now his knee won't let him"],
+};
+/** What people tell of somebody else says "I" and "my" as well: whoever helps, pays, drives and worries. */
+const TOLD_BY_OTHERS = {
+  dad: ["I do Dad's garden now because he can't get up again once he's down there", "Dad's 81. I bought him a chair for the shower and he won't sit in it", "I drive my dad to the club on Fridays, he can't get out of the car without me"],
+  wife: ["the wife can't get in the bath. I've put a rail up, she wants her bath back not a rail"],
+  mum: ["I live in Leeds and mum is in Cork. Her knee is so bad she's stopped going to Mass"],
+  husband: ["my husband's 74 and he can't stand long enough to shave. I hold on to him"],
+};
+/** Two people and two pairs of knees, or somebody else and the visitor: nobody can tell whom it is about. */
+const OPEN = {
+  mum: ["I want to be able to look after my mum, she can't get out of bed", "Look after my mum, she can't get out of bed", "My mum can't get her socks on and neither can I"],
+  husband: ["My husband has to do the shopping", "My husband doesn't drive. Getting to the shops by bus", "My husband is a great help. Kneeling", "I live with my husband. He can't lift me", "for my husband I want to be able to cook"],
+  wife: ["My wife has to put my socks on", "My wife is going to help. Stairs.", "My wife can't sleep because of my snoring"],
+  partner: ["My partner needs me to be mobile"],
+  friend: ["A friend had it done and can't kneel. Will I be able to?"],
+  [THEM]: ["Mum and dad can't walk far", "My mum and my dad both need new knees"],
 };
 /** The visitor's own knee, or it can be. */
 const OWN = ["My husband will help me, I want to kneel", "I want to kneel in my garden again", "kneel in my garden again", "sleep through the night", "I want to walk my daughter down the aisle", "I want to dance with my wife again", "dance with my wife", "My wife says I snore; I can't sleep because of my hip", "My mum had a new knee and it went badly. I want to walk without pain", "I can't keep up with my husband on walks", "My wife has to put my socks on", "My husband has to do the shopping", "My husband wants me to walk with him", "My friend had a new hip and is walking again. I would love to", "dance at my granddaughter's wedding", "My wife and I want to go dancing", "My husband died, and I live alone. I can't do my shopping", "go for walks with my partner", "visit my sister, she lives up three flights of stairs", "I want to be able to look after my mum, she can't get out of bed", "carry my mum's shopping", "My mum needs me, so I have to be able to lift her", "My husband can't help me. I want to climb stairs", "My friend can kneel, I can't", "Mum and dad can't walk far", "My mum and my dad both need new knees", "Look after my mum, she can't get out of bed", "I want to help my husband in the garden", "keep up with my husband", "cook for my husband again", "Get my own socks on. My wife is fed up with doing it", "I live alone and want to kneel", "Mi mamá no puede ponerse los calcetines", "Meine Mutter kann nicht mehr knien", "I want to walk to my mum's house", "walk to my mum's", "", "My mum can't get her socks on and neither can I", "Mum used to garden and I want to garden too", "lift my mum", "play with my grandchildren on the floor", "My partner needs me to be mobile", "My husband doesn't drive. Getting to the shops by bus", "My wife is going to help. Stairs.", "My friend told me it hurts for months", "My husband is a great help. Kneeling", "I live with my husband. He can't lift me", "A friend had it done and can't kneel. Will I be able to?", "I'm 71 and live alone. I want to kneel in my garden again and sleep through the night. Is a new knee worth it?", "I'd love to dance at my granddaughter's wedding in June. They say I need a new hip.", "My wife can't sleep because of my snoring", "walk with my wife who can't walk fast", "Walk to the pub with my brother", "keep my mum company", "be there for my mum", "for my husband I want to be able to cook", "my friends all dance", "sit in the cinema with my sister"];
 
 test("the words of a goal say whose it is, and in doubt it is the visitor's", () => {
-  for (const [person, texts] of Object.entries(ABOUT)) for (const text of texts) assert.equal(askedFor(text), person, text);
+  for (const [person, texts] of [ABOUT, TOLD_BY_OTHERS].flatMap(Object.entries)) for (const text of texts) assert.equal(askedFor(text), person, text);
   for (const text of OWN) assert.equal(askedFor(text), null, text);
+});
+
+test("where the words leave it open, the page can ask, and it doesn't ask whoever has said it", () => {
+  for (const [person, texts] of Object.entries(OPEN)) for (const text of texts) assert.deepEqual([askedFor(text), mayAskFor(text)], [null, person], text);
+  const open = new Set(Object.values(OPEN).flat()), clear = [...OWN, ...[ABOUT, TOLD_BY_OTHERS].flatMap(Object.values).flat()].filter((text) => !open.has(text));
+  for (const text of clear) assert.equal(mayAskFor(text), null, text);
 });
 
 test("long messages are read at once, whatever is in them", () => {
@@ -52,12 +77,18 @@ test("long messages are read at once, whatever is in them", () => {
 });
 
 test("only what belongs to a goal counts, and the visitor has the last word", () => {
-  const visit = (words, quotes, state = "kept") => ({ words, goals: quotes.map((quote) => ({ quote, state })) });
+  const finder = { english: true, openly: { askedFor, mayAskFor } };
+  const visit = (words, quotes, state = "kept") => ({ words, goals: quotes.map((quote) => ({ quote, state })), finder });
   assert.equal(whose({ visit: visit(["Mum can't get her socks on"], ["get her socks on"]) }), "mum");
   assert.equal(whose({ visit: visit(["Mum can't get her socks on"], ["get her socks on"]), forMe: true }), null);
   assert.equal(whose({ visit: visit(["It's about my mum.", "She can't get her socks on"], ["get her socks on"]) }), "mum", "said before the goal");
   assert.equal(whose({ visit: visit(["kneel in my garden", "Can my mum help me after the operation?"], ["kneel in my garden"]) }), null, "asked later, about something else");
   assert.equal(whose({ visit: visit([], []) }), null);
+  const open = visit(["Mum can't get her socks on and neither can I"], ["get her socks on"]);
+  assert.deepEqual([whose({ visit: open }), mayBeFor({ visit: open })], [null, "mum"], "nobody is taken for their mum before they say so");
+  assert.equal(whose({ visit: open, forThem: "mum" }), "mum");
+  assert.equal(whose({ visit: open, forMe: true }), null);
+  assert.equal(whose({ visit: visit(["Dad can't kneel"], ["kneel"]), forThem: "mum" }), "dad", "what they write later says it better than a tap from before");
 });
 
 /** The same sentence about the visitor again. */
@@ -98,11 +129,16 @@ test("every sentence about people like the visitor can be about people like thei
       const mine = asMe(before[i], "mum"), me = asMe(before[i]);
       assert.doesNotMatch(`${mine} ${me}`, /\byour?\b/i, id);
       assert.doesNotMatch(mine, /\bme\b|\bI (?!said)/, id);
+      assert.doesNotMatch(`${text} ${mine} ${me}`, /\blike (?:you|I) said\b/, id);
+      const [theirs, onSheet] = [forWhom, asMe].map((change) => change(before[i], THEM));
+      assert.doesNotMatch(`${theirs} ${onSheet}`, /\b(?:your|my) them\b|\bthem(?:'s| (?:can|has|have|is))\b|\bthey (?:has|is)\b/i, id);
     });
   }
   assert.ok([...seen].some((text) => /^Your mum can do this now\. Afterwards, \d+ of 100 people like your mum could not/.test(text)));
   assert.ok([...seen].some((text) => /^Your mum has little or no trouble with this now\./.test(text)));
   assert.ok(seen.size > 2000);
+  assert.equal(forWhom("You can do this now. Afterwards, 12 of 100 people like you could not.", THEM), "They can do this now. Afterwards, 12 of 100 people like them could not.");
+  assert.equal(forWhom("You have little or no trouble with this now.", THEM), "They have little or no trouble with this now.");
 });
 
 test("the questions for the surgeon can be about somebody else", async () => {
@@ -122,4 +158,9 @@ test("the questions for the surgeon can be about somebody else", async () => {
   assert.equal(fromMe("I said: “walk my dog”. Is that realistic for me, and when?", "dad"), "I said: “walk my dog”. Is that realistic for my dad, and when?");
   assert.equal(fromMe("For my appointment", "mother-in-law"), "For my mother-in-law's appointment");
   assert.equal(fromMe("Can my mum kneel?", "mum"), "Can my mum kneel?", "what is about them already stays");
+  for (const ask of asks) assert.doesNotMatch(fromMe(ask, THEM), /\bmy them\b|\bthem's\b|\bif them\b|\bthey (?:has|is|wants|needs|lives)\b/i, ask);
+  assert.equal(fromMe("Which exercises matter most for what I want to do, and whom can I call if I get stuck?", THEM), "Which exercises matter most for what they want to do, and whom can they call if they get stuck?");
+  assert.equal(fromMe("I live alone. My stairs are steep, and my own bed is upstairs.", THEM), "They live alone. The stairs are steep, and their own bed is upstairs.");
+  assert.equal(fromMe("My knee", THEM), "Their knee");
+  assert.equal(inEnglish(smooth(t`Tap what your ${t(THEM)} wants to do again`)), "Tap what they want to do again");
 });

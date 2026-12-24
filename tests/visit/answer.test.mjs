@@ -6,6 +6,7 @@ import { test } from "node:test";
 import { read } from "../agents/helpers/source.mjs";
 import { catalogue, dice, load, openVisit, PUBLISHED, tapAll } from "./helpers/world.mjs";
 
+const { learnEnglish } = await load("sites/main/js/life.js");
 const { learn, sentencesIn } = await load("sites/main/js/sentences.js");
 const { readyQuestions } = await load("sites/main/js/sheet-questions.js");
 const KNEE = "I'm 71 and live alone. I want to kneel in my garden again and sleep through the night. Is a new knee worth it?";
@@ -257,6 +258,7 @@ test("of the advice that is for no goal, the question about what the visitor tol
   const forMe = [["I live on my own. I want to kneel again.", alone], ["I live alone, but my daughter will help me. I want to kneel again.", alone], ["My husband will help me. I want to kneel again.", null]];
   for (const [words, first] of [...forOthers, ...forMe]) {
     const { visit } = await withGoals(words), isHelper = forOthers.some(([theirs]) => theirs === words);
+    await learnEnglish(visit.finder); // it knows whose hip or knee it is
     for (const cards of [advice, advice.toReversed()]) {
       const asked = readyQuestions({ goals: visit.goals, cards, figures: [], finder: visit.finder, told: visit.text }).filter(({ kind }) => kind === "weeks").map(({ source }) => source);
       if (first) assert.equal(asked[0], first, words);

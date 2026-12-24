@@ -19,7 +19,7 @@ import { NEVER_TRIED, aboutTrying } from "./notes.js";
 import { onward } from "./onward.js";
 import { painLine } from "./pain.js";
 import { whom } from "./whom.js";
-import { forWhom, fromMe, lower } from "./wording.js";
+import { forWhom, fromMe, lower, smooth } from "./wording.js";
 import { wrong } from "./wrong.js";
 
 /** No answer waits longer than this for the last people to come in, in milliseconds. */
@@ -187,7 +187,7 @@ export function answer(page) {
     sides.hidden = alone || Boolean(mine.close);
     beside.hidden = sides.hidden && !mine.close;
     if (!sides.hidden) {
-      const alike = page.whose ? t`Like your ${t(page.whose)}` : t`People like you`;
+      const alike = page.whose ? smooth(t`Like your ${t(page.whose)}`) : t`People like you`;
       for (const [button, name, side] of [[like, alike, step], [everyone, t`Everyone`, "everyone"]]) {
         const number = lower(said(side).number);
         fill(button, el("span", {}, name, " "), el("b", {}, number));

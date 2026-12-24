@@ -8,6 +8,7 @@
 //   wishes.js    a wish that no list has a word for
 //   jobs.js      a job that somebody has now
 //   slips.js     slips of the keyboard
+//   whose.js     whose hip or knee it is
 
 import { jointIn } from "../../agents/joints.js";
 import { clauses, fold, withoutOpening } from "../../agents/quotes.js";
@@ -15,6 +16,7 @@ import { asksOpenly, COMPANY, ELSEWHERE, isQuestion, NEVER_ASKED, PAINS, phrase,
 import { tellsOfAJob } from "./jobs.js";
 import { withoutSlips } from "./slips.js";
 import { isOnlyTold, withoutPassing } from "./telling.js";
+import { askedFor, mayAskFor } from "./whose.js";
 import { isAnAnswer, nearestToAWish } from "./wishes.js";
 
 // More words for the questions than the lists have.
@@ -211,6 +213,16 @@ export default class Openly {
   /** Whether a sentence of a text tells of a job that they have now. */
   tellsOfAJob(sentence, text) {
     return tellsOfAJob(fold(sentence).text, undefined, fold(text).text);
+  }
+
+  /** Whom a text asks for: "mum", or null when it is about whoever wrote it, or can be. */
+  askedFor(text) {
+    return askedFor(text);
+  }
+
+  /** Whom it may ask for, where only a question can tell. */
+  mayAskFor(text) {
+    return mayAskFor(text);
   }
 
   // How well a folded clause fits a question: "strong", "weak" or null.
