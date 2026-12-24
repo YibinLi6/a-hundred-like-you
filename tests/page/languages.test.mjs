@@ -253,7 +253,7 @@ function* everythingSaid(count) {
       const spread = count.spread(id, trait);
       for (const { value } of spread.bins) if (value !== "?") yield [`${id}, others with the same ${trait}`, sentences.saySame(question, trait, value, spread)];
     }
-    for (const own of [{ ok: false, reason: "late" }, { ok: false, reason: "missing" }, { ok: false, reason: "changed" }, { ok: true, leftOut: true }, { ok: true }, { ok: true, figure: { of100: 0, people: 1234 } }, { ok: true, figure: { of100: 1, before: 0, people: 40 } }, { ok: true, figure: { of100: 40, before: 1, people: 40 } }]) {
+    for (const own of [{ ok: false, reason: "late" }, { ok: false, reason: "missing" }, { ok: false, reason: "changed" }, { ok: true, leftOut: true }, { ok: true }, { ok: true, figure: { of100: 0, people: 1234 } }, { ok: true, figure: { of100: 1, before: 0, people: 40 } }, { ok: true, figure: { of100: 40, before: 1, people: 40 } }, { ok: true, figure: { of100: 36, giveOrTake: 4, people: 245 } }, { ok: true, fewerThan: 130 }]) {
       yield [`${id} at one hospital`, sentences.sayOwn(question, { name: HOSPITAL, ...own })];
     }
     for (const of100 of [0, 3, 55, 100]) for (const usual of [0, 44, 100]) for (const where of ["inside", "outside", "far"]) for (const maybeTheForm of [undefined, true]) {
