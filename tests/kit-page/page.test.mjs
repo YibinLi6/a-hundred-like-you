@@ -558,7 +558,9 @@ test("when the page opens it says nothing by itself, and after a press it says w
   const speaking = () => page.locator("[role=status]:not([aria-live=off])").evaluateAll((all) => all.map((one) => one.textContent.trim()).filter(Boolean));
   assert.deepEqual(await speaking(), ["Drop it here.", "Nothing yet."]); // they are in the page before any script runs, so nobody hears them come
   await page.getByRole("button", { name: "None", exact: true }).click();
-  assert.ok((await speaking()).length > 2);
+  const said = await speaking();
+  assert.ok(said.length > 2);
+  assert.ok(said.some((words) => /^Totals are exact\..*only if all agree/s.test(words)), "both sentences about the noise are heard together");
 });
 
 test("a part that can't load says so, and the others go on", { skip }, async (t) => {
