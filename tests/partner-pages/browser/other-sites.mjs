@@ -58,7 +58,6 @@ test("another site can read what a bridge shares and with whom, without running 
   }
 });
 
-// Where no card is about something, the search may still name the closest ones.
 test("another site hears that there is no card on something whenever our own main page does", FROM_RECORDS, async () => {
   const requests = [["recovery", "first_weeks"], ["evidence", "find_evidence"]].flatMap(([site, name]) => ["kneeling", "dancing", "zebra"].map((about) => [`${sites.addresses[site]}/`, name, { joint: "knee", about }]));
   const askAll = (from) => visit(from, WIDE, async (page) => {

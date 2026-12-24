@@ -5,7 +5,7 @@ import { test } from "node:test";
 import { load, read } from "./helpers/source.mjs";
 
 const { findCards } = await load("shared/agents/cards.js");
-const { learnTopics, topicsIn, TOPICS } = await load("shared/agents/topics.js");
+const { HELPERS, learnTopics, topicsIn, TOPICS } = await load("shared/agents/topics.js");
 const { Words } = await load("shared/agents/words.js");
 await learnTopics();
 
@@ -20,9 +20,10 @@ function first(text, letter) {
   return findCards(CARDS[letter], words, { joint: words.jointIn(text) ?? undefined, about: text })[0]?.ref;
 }
 
-test("every topic we have words for stands on a card", () => {
+test("every topic we have words for stands on a card, and there are words for every topic of a card", () => {
   const onCards = new Set([...CARDS.H, ...CARDS.E].flatMap(({ topics }) => topics));
   assert.deepEqual(TOPICS.filter((topic) => !onCards.has(topic)), []);
+  assert.deepEqual([...onCards].filter((topic) => !TOPICS.includes(topic)), ["risks"], "asks.js has the words for that one");
 });
 
 test("how long the operation takes is not how long the recovery takes", () => {
@@ -35,7 +36,7 @@ test("each language has words for the same topics", async () => {
   for (const code of LANGUAGES) {
     const { default: own } = await load(`shared/agents/topics/${code}.js`);
     assert.deepEqual(TOPICS.filter((topic) => !special.includes(topic) && !own[topic]), [], code);
-    assert.deepEqual(Object.keys(own).filter((topic) => !TOPICS.includes(topic)), [], code);
+    assert.deepEqual(Object.keys(own).filter((line) => !HELPERS.has(line) && !TOPICS.includes(line.replace(/ not$/, ""))), [], code);
   }
 });
 

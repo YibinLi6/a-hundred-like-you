@@ -69,7 +69,6 @@ export default {
   says: (site) => `${site} says:`,
   othersSay: (site) => `${site}, somebody else's website, says:`,
   nothingThere: (site) => `${site} has nothing on this.`,
-  noCard: (site, card) => `${site} has no card on this. The closest is ${card}.`,
 
   // What to sow depends on the month, and the month on when somebody may kneel or work in the garden again.
   whenIsIt: "In which month is the operation?",

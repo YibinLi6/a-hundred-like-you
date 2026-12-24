@@ -2,7 +2,7 @@
 // may give: E cards from the evidence desk, H cards from the recovery desk, a hospital's own
 // figures from its own desk. The rest of the reply is read by nobody but the visitor.
 
-import { answersFrom, NO_CARD } from "../agents/cards.js";
+import { answersFrom } from "../agents/cards.js";
 import { topicsIn } from "../agents/topics.js";
 import { readReference } from "../guard/references.js";
 import { sentencesIn, speaks } from "./sentences.js";
@@ -12,7 +12,7 @@ const MOST_CARDS = 4;
 const MOST_FIGURES = 2;
 
 /** Shows what a reply stands for, or says why there is none. Returns { shown, says, brief, lead, nothing, tell } as in Agents. */
-export async function showReply(visit, { site, request, refs, text, failed, isTooMuch, declined, another }) {
+export async function showReply(visit, { site, request, refs, failed, isTooMuch, declined, another }) {
   const { language } = visit.finder, say = sentencesIn(language);
   if (another) return {}; // the next question is which one
   if (!site) return { tell: say.noHospital };
@@ -20,22 +20,18 @@ export async function showReply(visit, { site, request, refs, text, failed, isTo
   if (isTooMuch) return { tell: say.tooMuch(site.short) };
   if (failed) return { tell: topicsIn(request).includes("how long it lasts") ? say.lasts : say.noAnswer(site.short) };
   if (site.kind === "hospital") return showFigures(visit, site, { request, refs });
-  const reply = await showCards(visit, site, { request, refs, text });
+  const reply = await showCards(visit, site, { request, refs });
   return speaks(language) ? { ...reply, lead: say.says(site.short), nothing: say.nothingThere(site.short) } : reply;
 }
 
-async function showCards(visit, site, { request, refs, text }) {
+async function showCards(visit, site, { request, refs }) {
   const letter = LETTERS[site.kind];
   const { shown } = await visit.showCards(refs.filter((ref) => letter && readReference(ref)?.kind === "card" && ref.startsWith(letter)).slice(0, MOST_CARDS));
   const cards = shown.map((ref) => visit.cards.find((card) => card.ref === ref));
   const titles = cards.map(({ ref, title }) => ({ ref, title }));
-  if (!cards.length || !text.startsWith(NO_CARD)) {
-    // The titles of the evidence desk are findings, except for one. Those of the recovery desk only name a topic.
-    if (site.kind !== "recovery" && !/\bcan't tell\b/.test(cards[0]?.title)) return { shown: titles };
-    return { shown: titles, says: answersFrom(cards, visit.finder, request), brief: answersFrom(cards, visit.finder, request, { isBrief: true }) };
-  }
-  const [{ ref, title }] = cards;
-  return { shown: titles, tell: sentencesIn(visit.finder.language).noCard(site.short, `"${title}" [${ref}]`) };
+  // The titles of the evidence desk are findings, except for one. Those of the recovery desk only name a topic.
+  if (site.kind !== "recovery" && !/\bcan't tell\b/.test(cards[0]?.title)) return { shown: titles };
+  return { shown: titles, says: answersFrom(cards, visit.finder, request), brief: answersFrom(cards, visit.finder, request, { isBrief: true }) };
 }
 
 async function showFigures(visit, site, { request, refs }) {

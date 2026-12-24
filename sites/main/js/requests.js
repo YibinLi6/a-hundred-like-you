@@ -5,6 +5,7 @@
 
 import { sentencesOf } from "../agents/caption.js";
 import { isPersonal } from "../agents/personal.js";
+import { asSaid } from "../agents/topics.js";
 import { sentencesIn } from "./sentences.js";
 
 const LONGEST = 140; // characters, as in shared/agents/agents.js
@@ -30,7 +31,7 @@ function goalMeant(visit) {
 // What a text is about, in words of ours: "driving, living alone".
 function topicsOf({ finder, questions, joint }, text) {
   const topics = finder.topicsIn(text);
-  if (topics.length) return topics;
+  if (topics.length) return topics.map(asSaid);
   const { asked, unasked } = finder.readRequest(text, joint ?? undefined);
   return [...asked.map((id) => questions.get(id).name.toLowerCase()), ...unasked.map(({ topic }) => `"${topic}"`)].filter((name) => !isPersonal(name));
 }

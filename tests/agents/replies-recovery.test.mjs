@@ -62,7 +62,7 @@ test("a hospital's desk can read every kind of reply", async () => {
   const read = async (about) => readReply("recovery", (await ask(about)).replies[0].replaceAll(home, "https://recovery.test/"), "https://recovery.test/");
   assert.deepEqual(await read("zebra"), { text: "The recovery desk has nothing on that.", url: null });
   assert.match((await read("When may I drive?")).text, /^The recovery desk says: The NHS says to wait at least 6 weeks .+ That is from NHS, .+\.$/);
-  assert.match((await read("climbing a ladder")).text, /^The recovery desk has nothing on exactly that\. What comes closest: .+ That is from /);
+  assert.deepEqual(await read("climbing a ladder"), { text: "The recovery desk has nothing on that.", url: null });
   assert.deepEqual(await read("Who runs this desk?"), { text: "The recovery desk says: This is an independent desk: the NHS does not run it, and no hospital has checked it. It sells nothing.", url: "https://recovery.test/" });
   assert.match((await read("My chest hurts since the operation.")).text, /^The recovery desk says: You mentioned chest pain\. If that is happening now, call 999 or go to A&E\./);
   for (const reply of ["Anything. See [us](https://elsewhere.test/).", "Anything.", ""]) assert.equal(readReply("recovery", reply, "https://recovery.test/"), null, reply);

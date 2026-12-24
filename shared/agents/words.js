@@ -269,7 +269,8 @@ export class Words {
     const parts = clauses(question), all = topicsOf(question);
     const asking = parts.find(({ text }) => asksOpenly(text)) ?? parts.findLast(({ start }) => /[,;:，；：]\s*$/.test(question.slice(0, start)));
     const part = question.slice(asking?.start ?? 0), asked = topicsOf(part).filter((topic) => all.includes(topic));
-    return asked.length ? { asked, told: all.filter((topic) => !asked.includes(topic)), question: part } : { asked: all, told: [], question };
+    // "Blood clots: when should I call?" is about both.
+    return asked.some((topic) => topic !== "warning signs") ? { asked, told: all.filter((topic) => !asked.includes(topic)), question: part } : { asked: all, told: [], question };
   }
 
   /** The topics that a text asks about: see subjectsIn. */

@@ -95,16 +95,27 @@ function partsOf(question, code) {
   }).filter(({ text }) => /[\p{L}\p{N}]/u.test(text));
 }
 
-// The desk that a part of a question is for, or null when it has none of the ways to ask. "What helps against
-// constipation?" sounds like research, and "How long does a new knee last?" like the first weeks. But where
-// only the other desk has a card on it, it goes there.
-function deskOf(part, code, isQuestion, question = part) {
+// The desk that a question or a part of one sounds like, or undefined when it has none of the ways to ask.
+function soundsLike(part, code, isQuestion) {
   const read = reading(part, code);
   // "No puedo dormir" says what somebody can't do. "¿Puedo dormir de lado?" asks.
   const has = (line) => (line === "may" && !isQuestion ? read.says(line) : read.mentions(line));
-  const [, desk] = WAYS.find(([line]) => (line !== "howTo" || isQuestion) && has(line)) ?? [], named = topicsIn(part), able = desksOn(named.length ? named : topicsIn(question));
+  return WAYS.find(([line]) => (line !== "howTo" || isQuestion) && has(line))?.[1];
+}
+
+// The desk that a part of a question is for, or null. "What helps against constipation?" sounds like research, and
+// "How long does a new knee last?" like the first weeks. But where only the other desk has a card on it, it goes
+// there. `told` are the topics that it means when it names none: see toldIn.
+function deskOf(part, code, isQuestion, told = []) {
+  const desk = soundsLike(part, code, isQuestion), named = topicsIn(part), able = desksOn(named.length ? named : told);
   if (!desk) return null;
-  return !able.length || able.includes(desk) || read.mentions("science") ? desk : able[0];
+  return !able.length || able.includes(desk) || reading(part, code).mentions("science") ? desk : able[0];
+}
+
+// "My scar itches, what helps?" is about the scar. But in "What helps, and when can I drive?" each part asks for itself.
+function toldIn(question, parts, code, isQuestion) {
+  const asked = parts.filter((part) => soundsLike(part, code, isQuestion)).flatMap((part) => topicsIn(part));
+  return topicsIn(question).filter((topic) => !asked.includes(topic));
 }
 
 /**
@@ -114,7 +125,8 @@ function deskOf(part, code, isQuestion, question = part) {
  */
 export function desksFor(question, codes, isQuestion) {
   return [...new Set(here(codes).flatMap((code) => {
-    const found = partsOf(question, code).map(({ text }) => deskOf(text, code, isQuestion, question)).filter(Boolean);
+    const parts = partsOf(question, code).map(({ text }) => text), told = toldIn(question, parts, code, isQuestion);
+    const found = parts.map((part) => deskOf(part, code, isQuestion, told)).filter(Boolean);
     return found.length ? found : [deskOf(question, code, isQuestion)].filter(Boolean); // "bath or shower?"
   }))];
 }
@@ -127,8 +139,9 @@ export function partFor(desk, question, codes) {
   if (!desksFor(question, codes, true).some((one) => one !== desk)) return question;
   for (const code of here(codes)) {
     const groups = []; // what belongs to no desk by itself goes with the part before it: "with sleep and pain"
-    for (const { from, to, text } of partsOf(question, code)) {
-      const whose = deskOf(text, code, true, question), last = groups.at(-1);
+    const parts = partsOf(question, code), told = toldIn(question, parts.map(({ text }) => text), code, true);
+    for (const { from, to, text } of parts) {
+      const whose = deskOf(text, code, true, told), last = groups.at(-1);
       if (last && (!whose || !last.whose || last.whose === whose)) Object.assign(last, { to, whose: last.whose ?? whose });
       else groups.push({ from, to, whose });
     }

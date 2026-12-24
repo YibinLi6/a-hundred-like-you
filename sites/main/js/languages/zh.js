@@ -97,7 +97,6 @@ export default {
   says: (site) => `${site}说：`,
   othersSay: (site) => `${site}（不是我们的网站）说：`,
   nothingThere: (site) => `${site}没有这方面的内容。`,
-  noCard: (site, card) => `${site}没有这方面的卡片。最接近的是${card}。`,
 
   whenIsIt: "手术在几月？",
   whichMonth: "您指的是哪个月？",

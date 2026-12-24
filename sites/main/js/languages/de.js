@@ -99,7 +99,6 @@ export default {
   says: (site) => `${site} sagt:`,
   othersSay: (site) => `${site}, eine Website, die nicht von uns ist, sagt:`,
   nothingThere: (site) => `${site} hat dazu nichts.`,
-  noCard: (site, card) => `${site} hat dazu keine Karte. Am nächsten kommt ${card}.`,
 
   whenIsIt: "In welchem Monat ist die Operation?",
   whichMonth: "Welchen Monat meinen Sie?",

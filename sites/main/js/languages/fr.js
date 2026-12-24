@@ -100,7 +100,6 @@ export default {
   says: (site) => `${site} dit :`,
   othersSay: (site) => `${site}, un site qui n'est pas le nôtre, dit :`,
   nothingThere: (site) => `${site} n'a rien à ce sujet.`,
-  noCard: (site, card) => `${site} n'a pas de fiche à ce sujet. La plus proche est ${card}.`,
 
   whenIsIt: "En quel mois a lieu l'opération ?",
   whichMonth: "De quel mois s'agit-il ?",

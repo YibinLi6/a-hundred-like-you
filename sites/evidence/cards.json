@@ -550,7 +550,7 @@
     "joints": ["knee", "hip"],
     "goals": ["knee-better", "hip-better", "knee-result", "hip-result"],
     "situations": ["before"],
-    "topics": ["without the operation"],
+    "topics": ["without the operation", "risks"],
     "appliesTo": "329 people with bad arthritis who could have had a new joint: 100 knees and 109 hips in Denmark, and 120 hips in Finland. The knee trial left out people whose pain was above 6 out of 10.",
     "limits": "Of the 24 problems, 8 were at the knee. In the Danish hip trial there was no such gap, but most problems were known ones of a new hip. Of those who tried exercise first, 32 of 100 had a new knee within 2 years. For hips it was 21 of 100 within half a year in Denmark, and 38 within a year in Finland.",
     "kind": "randomised trial",

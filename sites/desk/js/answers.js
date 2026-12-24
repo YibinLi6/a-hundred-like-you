@@ -247,6 +247,8 @@ function theChoice(desk, typed) {
 
 /** Whatever it was: what this desk knows, and who knows the rest. */
 function nothing(desk, typed) {
+  const [knows] = desksOn(desk.words.topicsIn(typed)); // "What anaesthetic do they use?" There is a card on that.
+  if (knows) return { say: `${ONLY_HERE} ${OTHER_DESKS[knows].knows}`, ways: [askWay(desk, knows, typed)], isSure: false };
   const ask = (who, label, short) => ({ label, short, desk: who, request: generalRequest(desk, who, typed) });
   return {
     say: `${NOTHING} Others know more:`,

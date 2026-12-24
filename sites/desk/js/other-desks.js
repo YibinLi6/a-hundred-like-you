@@ -4,6 +4,7 @@
 
 import { isPersonal } from "../agents/personal.js";
 import { askBridge, SEARCH } from "../agents/bridge.js";
+import { asSaid } from "../agents/topics.js";
 
 /**
  * knows     what this desk says about them
@@ -27,13 +28,6 @@ export const OTHER_DESKS = {
 
 const LONGEST = 140; // characters, as in shared/agents/agents.js
 const MOST_TOPICS = 3;
-/** The topics that need other words to stand in a sentence. */
-const AS_SAID = {
-  "which hospital": "choosing a hospital", "how long in hospital": "how long one stays in hospital", "told not to": "what one is told not to do", "looking after": "looking after somebody",
-  "without the operation": "doing without the operation", further: "walking further", "more help": "getting more help", passenger: "riding in a car", "pass water": "passing water", clots: "blood clots",
-  "giving way": "a leg giving way", stick: "walking with a stick", groin: "a sharp pain in the groin", approach: "from the front or the side", goals: "setting goals", "how long it lasts": "how long new joints last",
-  "partial knee": "a partial knee", "full knee": "a full knee",
-};
 const NEW_JOINT = { knee: "a new knee", hip: "a new hip" };
 // How their replies are made stands in shared/agents/card-replies.js.
 const NO_CARD = "There is no card on this.";
@@ -58,7 +52,7 @@ export function requestFor(desk, who, typed) {
 
 /** A question in words of ours. Of the text it takes no more than the joint. */
 export const generalRequest = ({ words }, who, typed, topics = []) =>
-  OTHER_DESKS[who].request(topics.map((topic) => AS_SAID[topic] ?? topic).join(" and "), NEW_JOINT[words.jointIn(typed)] ?? "a new hip or knee");
+  OTHER_DESKS[who].request(topics.map(asSaid).join(" and "), NEW_JOINT[words.jointIn(typed)] ?? "a new hip or knee");
 
 /**
  * What a reply of theirs holds, in words for this page: { text, url }, with the card's own sentences,

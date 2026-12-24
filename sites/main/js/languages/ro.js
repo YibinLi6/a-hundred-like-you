@@ -99,7 +99,6 @@ export default {
   says: (site) => `${site} spune:`,
   othersSay: (site) => `${site}, un site care nu este al nostru, spune:`,
   nothingThere: (site) => `${site} nu are nimic despre asta.`,
-  noCard: (site, card) => `${site} nu are nicio fișă despre asta. Cea mai apropiată este ${card}.`,
 
   whenIsIt: "În ce lună este operația?",
   whichMonth: "La ce lună vă referiți?",

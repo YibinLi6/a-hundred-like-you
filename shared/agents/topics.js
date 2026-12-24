@@ -19,7 +19,8 @@ import { LanguageFiles } from "./language-files.js";
 import { HAN, patternOf, plain } from "./phrases.js";
 
 const SAID = new LanguageFiles(en, (code) => import(`./topics/${code}.js`), (code) => `The words for the desks' topics in "${code}" did not load, so an AI has to put them into English.`);
-const HELPERS = new Set(["quiet", "none", "elsewhere", "us", "joint"]);
+/** The lines that are no topics. */
+export const HELPERS = new Set(["quiet", "none", "elsewhere", "us", "joint"]);
 const NOT = " not";
 const isTopic = (line) => !HELPERS.has(line) && !line.endsWith(NOT);
 
@@ -35,8 +36,12 @@ const DESKS = {
   physiotherapy: ALSO_RECOVERY, insomnia: ALSO_RECOVERY, limping: ALSO_RECOVERY, "lasting pain": ALSO_RECOVERY, "more help": ALSO_RECOVERY, "public transport": ALSO_RECOVERY,
   stairs: EITHER, kneeling: EITHER, driving: EITHER, "back to work": EITHER, shopping: EITHER, shower: EITHER, "a bath": EITHER, "getting dressed": EITHER, aids: EITHER, precautions: EITHER, further: EITHER, sleeping: EITHER, "a fall": EITHER, "giving way": EITHER,
 };
+
+/** Whether a topic often only tells when, where or with what: "The tablets make me dizzy". */
+export const isAside = (topic) => ASIDE.includes(topic);
+
 /** Whoever tells one of these after the operation wants to know what to do, without a question: "My leg is swollen." */
-export const TROUBLES = ["swelling", "wound", "bleeding", "constipation", "pass water", "feeling sick", "allergy", "numb skin"];
+export const TROUBLES = ["swelling", "wound", "bleeding", "constipation", "pass water", "feeling sick", "allergy", "numb skin", "clicking", "a warm joint"];
 
 /** These only say with which kind of joint it is, which is no question yet. */
 export const SETTINGS = ["partial knee", "full knee"];
@@ -69,6 +74,15 @@ function patternsOf(code) {
 
 /** All topics that have words of their own. */
 export const TOPICS = Object.keys(en).filter(isTopic);
+
+const AS_SAID = {
+  "which hospital": "choosing a hospital", "how long in hospital": "how long one stays in hospital", "told not to": "being told never to kneel", "looking after": "looking after somebody",
+  "without the operation": "doing without the operation", further: "walking further", "more help": "getting more help", passenger: "riding in a car", "pass water": "passing water", clots: "blood clots",
+  "giving way": "a leg giving way", stick: "walking with a stick", groin: "a sharp pain in the groin", approach: "from the front or the side", goals: "setting goals", "how long it lasts": "how long new joints last",
+  "partial knee": "a partial knee", "full knee": "a full knee", precautions: "movements to avoid",
+};
+/** A topic in words that can stand in a sentence of ours: "What should somebody know about walking further?" */
+export const asSaid = (topic) => AS_SAID[topic] ?? topic;
 
 /** Fetches the words of the languages a text may be in. It never fails. */
 export const learnTopics = (codes) => SAID.learn(codes);

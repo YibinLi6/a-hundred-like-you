@@ -100,11 +100,11 @@ test("a card names the call that can't wait for its topic", () => {
   // A clot in the leg can reach the lungs, so a card about one of them names the signs of the other.
   const lungs = /\bcall 999 or go to A&E if [^.]*hard to breathe[^.]*chest|hard to breathe[^.]*chest[^.]*\bcall 999 or go to A&E\b/i;
   const soonest = {
-    clot: lungs,
+    clots: lungs,
     swelling: lungs,
     bleeding: /\bcall 999 or go to A&E if [^.]*bleed heavily, can't stop a bleed or vomit blood[^.]*\. Call 999 after a fall if you may have hurt your head\. Call 111 if [^.]*black poo\b/i,
-    bladder: /can't pass water at all, call 111 straight away/i,
-    dislocation: /\b999 or go to A&E\b.*leg suddenly looks shorter or turned|leg suddenly looks shorter or turned.*\b999 or go to A&E\b/i,
+    "pass water": /can't pass water at all, call 111 straight away/i,
+    precautions: /\b999 or go to A&E\b.*leg suddenly looks shorter or turned|leg suddenly looks shorter or turned.*\b999 or go to A&E\b/i,
   };
   for (const [topic, needed] of Object.entries(soonest)) {
     const about = recovery.cards.filter(({ topics }) => topics.includes(topic));

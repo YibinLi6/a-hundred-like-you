@@ -2,7 +2,8 @@
 // the desk's agent only chooses among cards that exist and fit.
 
 import { sentencesOf } from "./caption.js";
-import { hasNoCard, isElsewhere, SETTINGS, topicsIn } from "./topics.js";
+import { plain } from "./phrases.js";
+import { hasNoCard, isAside, isElsewhere, SETTINGS, topicsIn } from "./topics.js";
 
 const MOST = 4;
 
@@ -35,13 +36,15 @@ const IN_THEATRE = ["the operation itself", "the anaesthetic"];
 
 const isForJoint = (joint) => ({ joints }) => !joint || !joints?.length || joints.includes(joint);
 
-// Only a topic or a goal leads to a card. A word that both have in common, such as "England" or "weeks", says
-// nothing, and a wrong card is worse than none.
+// Only a topic or a goal leads to a card, or its title. A word that both have in common, such as "England" or
+// "weeks", says nothing, and a wrong card is worse than none.
 function pick(cards, words, { joint, about }) {
   if (isElsewhere(about) && !words.jointIn(about)) return [];
   const named = words.byId.has(about) ? { asked: [], told: [], question: about } : words.subjectsIn(about);
   if (!named.asked.length && hasNoCard(named.question)) return [];
   if (words.asksAboutDying(named.question) && named.asked.every((topic) => IN_THEATRE.includes(topic))) return [];
+  // "How risky is a new knee?" The words for that are in asks/.
+  if (!named.asked.length && words.asks("wrong", named.question)) named.asked = ["risks"];
   const wanted = suffixesOf(words.readRequest(named.question, joint).asked);
   const rank = (fitOf) => {
     const found = cards.filter(isForJoint(joint)).map((card) => ({ card, fit: fitOf(card) })).sort((one, other) => other.fit - one.fit);
@@ -64,9 +67,10 @@ function pick(cards, words, { joint, about }) {
  *   Each brings the card about it along, right after the one that fits best
  */
 export function findCards(cards, words, { joint, about = "", situations = [] }) {
-  const [best, ...others] = pick(cards, words, { joint, about });
+  const said = plain(about), titled = cards.filter(({ title }) => title && said.includes(plain(title)));
+  const [best, ...others] = [...titled, ...pick(cards, words, { joint, about })];
   const theirs = situations.map((one) => cards.filter(isForJoint(joint)).find((card) => card.situations?.[0] === one));
-  return [...new Set([best, ...theirs, ...others])].filter(Boolean);
+  return [...new Set([best, ...theirs, ...others])].filter(Boolean).slice(0, MOST + theirs.length);
 }
 
 // These sentences say nothing without the one before them.
@@ -99,15 +103,19 @@ function markElsewhere(sentences, joint) {
 }
 
 // How much each sentence of a card has to do with a request. Whoever asks when wants to hear a time first:
-// "until your doctor says that it is safe" is one, too, but "after 48 hours" is a better one.
+// "until your doctor says that it is safe" is one, too, but "after 48 hours" is a better one. When one may shower
+// counts less for somebody who asks for a bath.
 function weigh(card, { words, request }) {
   const { asked, told } = words.subjectsIn(request), named = [...asked, ...told], asksWhen = words.asks("may", request) || /^(?:can|could|may)\b/i.test(request);
-  const worthOf = (text) => {
-    const there = topicsIn(text);
-    const isAbout = named.reduce((sum, topic, i) => sum + (there.includes(topic) ? (i === 0 ? 3 : 1.5) : 0), 0);
-    return isAbout + (asksWhen ? (SAYS_WHEN.test(text) ? 3 : SAYS_UNTIL.test(text) ? 1 : 0) : 0);
+  const worthOf = (text, there) => {
+    const isAbout = named.reduce((sum, topic, i) => sum + (there.includes(topic) ? (i === 0 ? 3 : isAside(topic) ? 1 : 1.5) : 0), 0);
+    const time = !asksWhen ? 0 : SAYS_WHEN.test(text) ? 3 : SAYS_UNTIL.test(text) ? 1 : 0;
+    return isAbout + (time && there.length && !isAbout ? time - 1 : time);
   };
-  const read = (field, weight) => markElsewhere(sentencesOf(card[field] ?? "").map((text) => ({ text, warns: WARNS.test(text), worth: worthOf(text) * weight })), words.jointIn(request));
+  const read = (field, weight) => markElsewhere(sentencesOf(card[field] ?? "").map((text) => {
+    const there = topicsIn(text);
+    return { text, warns: WARNS.test(text), isOnIt: there.includes(asked[0]), worth: worthOf(text, there) * weight };
+  }), words.jointIn(request));
   // What it says about its limits is worth less, and only what somebody asked about, or goes on with it.
   const limits = read("limits", 0.7).map((one, i, all) => ({ ...one, isLimit: true, worth: one.worth || (all[i - 1]?.worth ? 0 : -1) }));
   return { says: read("says", 1), limits };
@@ -121,17 +129,20 @@ function answerOn(card, { words, request, isBrief, isAlone }) {
   if (isUrgent && isAlone) return card.says;
   const all = isUrgent ? says : [...says, ...limits];
   const mostOf = (sentences) => Math.max(0, ...sentences.map(({ worth, isElsewhere }) => (isElsewhere ? 0 : worth)));
-  const inLimits = mostOf(limits) > mostOf(says) || mostOf(says) === 0;
+  // Where some sentences are on what was asked first, an answer has one of them, and they may all be in the limits.
+  const onIt = all.filter(({ isOnIt, isElsewhere }) => isOnIt && !isElsewhere);
+  const inLimits = onIt.length ? onIt.every(({ isLimit }) => isLimit) : mostOf(limits) > mostOf(says) || mostOf(says) === 0;
   // "Swelling is normal at first" never stands without the swelling that is not.
   const saysOnlyNormal = (some) => some.some(({ text }) => /\bnormal\b/.test(text)) && says.some(({ warns }) => warns) && !some.some(({ warns }) => warns);
   // Nor what helped without what speaks against it: "But the group with a new knee had more problems".
   const isHalf = (some) => saysOnlyNormal(some) || HALF.test(all[all.indexOf(some.at(-1)) + 1]?.text);
   const most = (some) => (isBrief ? BRIEF : HALF.test(some.at(-1).text) ? BALANCED : some.some(({ warns }) => warns) ? WITH_A_WARNING : ANSWER);
   const isTooLong = (some) => lengthOf(some) > most(some) || (!isAlone && some.length > SENTENCES);
-  // A card is read from its start, unless something speaks for another place. There signs that need a
-  // call are always told from the first one on.
+  // A card is read from its start, unless something speaks for another place: a sentence that is worth it, or that
+  // the next one goes on from. There signs that need a call are always told from the first one on.
   const start = all.findIndex(({ isElsewhere }) => !isElsewhere);
-  const mayStart = (one, i) => i === start || (!isUrgent && one.worth > 0 && !GOES_ON.test(one.text) && (!one.isLimit || inLimits));
+  const isWorthIt = (i) => all[i].worth > 0 || (all[i + 1]?.worth > 0 && GOES_ON.test(all[i + 1].text));
+  const mayStart = (one, i) => i === start || (!isUrgent && isWorthIt(i) && !GOES_ON.test(one.text) && (!one.isLimit || inLimits));
   // The sentence of an advice that is far nearer to the request than the others comes first: often there is
   // only room for one. What a study found stays in its order.
   const waitsFor = ([first, ...others]) => {
@@ -145,7 +156,7 @@ function answerOn(card, { words, request, isBrief, isAlone }) {
     if (!mayStart(first, from)) continue;
     for (let to = from + 1; to <= all.length && !all[to - 1].isElsewhere; to += 1) {
       const some = all.slice(from, to);
-      if (isHalf(some) || (best && isTooLong(some))) continue;
+      if (isHalf(some) || (best && isTooLong(some)) || (!isUrgent && onIt.length && !some.some(({ isOnIt }) => isOnIt))) continue;
       if (!best || worthOf(some) > worthOf(best) || isTooLong(best)) best = some;
     }
   }

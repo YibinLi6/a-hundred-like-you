@@ -100,7 +100,6 @@ export default {
   says: (site) => `${site} şöyle diyor:`,
   othersSay: (site) => `Bize ait olmayan ${site} sitesi şöyle diyor:`,
   nothingThere: (site) => `${site}: bu konuda bir bilgi yok.`,
-  noCard: (site, card) => `${site}: bu konuda bir kart yok. En yakını ${card}.`,
 
   whenIsIt: "Ameliyat hangi ayda?",
   whichMonth: "Hangi ayı kastediyorsunuz?",

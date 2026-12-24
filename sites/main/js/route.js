@@ -3,6 +3,7 @@
 // that. The visitor's own words mostly settle it, so code reads them first.
 
 import { joined } from "../agents/caption.js";
+import { isPersonal } from "../agents/personal.js";
 import { fold } from "../agents/quotes.js";
 import { desksOn, topicsIn, TROUBLES } from "../agents/topics.js";
 import { readReference, referencesIn } from "../guard/references.js";
@@ -96,8 +97,9 @@ function byTopic(visit, words) {
   const isAFigure = !goals.length || ["went", "wrong", "able"].some((kind) => finder.asks(kind, words));
   if (!telling && isAFigure && finder.match(finder.subjectsIn(words).question, joint || "knee").goals.some(({ strong }) => strong)) return [];
   if (finder.asks("went", words) && neverAsked(visit, words)) return [];
-  // "How big is the scar?" "Is a half knee better?" The desk for such things says itself that it has nothing on this.
-  const instead = finder.asksWhatNoCardTells(words) ? topicsIn(words) : [];
+  // "How big is the scar?" "Is a half knee better?" The desk for such things says itself that it has nothing on this,
+  // if it may read these words. In ours it would tell of the scar what nobody asked.
+  const instead = finder.asksWhatNoCardTells(words) && !isPersonal(words, finder.language) ? topicsIn(words) : [];
   const [desk = topics.length ? "evidence" : undefined] = desksOn(telling ? [telling] : [...topics, ...instead]);
   return desk ? [desk] : [];
 }

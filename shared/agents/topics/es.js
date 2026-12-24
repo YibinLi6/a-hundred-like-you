@@ -49,6 +49,7 @@ export default {
   flying: "volar/vuelo/vuelos/vuela/avión/aviones/aeropuerto/aeropuertos/aerolínea/aerolíneas/vacaciones/crucero/cruceros/extranjero",
   "the alarm at the airport": "detector/detectores/arco/arcos de/del/en metal/metales/aeropuerto/seguridad/el | detector/detectores | pitar/pita/pitará/pitaré/pite/pitan/suena/sonar/sonará … detector/aeropuerto/control/alarma/arco | control/controles de seguridad | alarma/alarmas … aeropuerto/control/detector | aeropuerto … alarma/alarmas/pita/pitar/pitará/detector",
   "long trips": `viaje/viajes/viajar/viajo/viajando/viajaré/excursión/excursiones/caravana/autocaravana | trayecto/trayectos/carretera | horas … sentada/sentado/coche/carro/tren/autobús/autocar | coche/carro/tren/autobús/autocar … horas/largo`,
+  "long trips not": "viaje/viajes/viajar/viajo/viajando/viajaré en avión",
   stairs: `escalera/escaleras/escalón/escalones/peldaño/peldaños/barandilla/barandillas/pasamanos/salvaescaleras/bordillo/bordillos | qué pie/pierna | pierna/pie buena/bueno/mala/malo/operada/operado … primero/primera/antes | primero/primera/antes … pierna/pie buena/bueno/mala/malo/operada
     primer/primero/segundo/tercer/tercero/cuarto/quinto/sexto/último piso | primera/segunda/tercera/cuarta/quinta planta | piso/planta de arriba | planta/piso alta/alto | dormir/duermo/subir/subo/dormitorio/habitación/baño … arriba | ascensor/ascensores | sin elevador`,
   "stairs not": "qué pierna/pie … pantalón/pantalones/vestir*/calcetín/calcetines/zapato/pongo/meto | boca arriba | pierna/piernas/pie/pies … arriba | hacia arriba",
@@ -88,8 +89,10 @@ export default {
   running: "correr/corro/corra/corriendo/trotar/footing/running/maratón/maratones/saltar/salto/saltos/brincar/carrera/carreras",
   sport: `deporte/deportes/deportiva/deportivas/deportivo/golf/tenis/pádel/bádminton/petanca/bolos/fútbol/futbol/baloncesto/básquet/basquetbol/voleibol/balonmano/esquí/esquiar/patinar/patinaje/aeróbic/pilates/yoga/gimnasio/gym/surf/judo/kárate/boxeo/remo/remar/atletismo | tai chi | entrenar/entreno`,
 
-  "numb skin": `entumecid*/adormecid*/acorchad*/insensible/insensibles/insensibilidad/hormigueo/hormigueos/cosquilleo/chasquido/chasquidos/chasquea/clic/clics/crujido/crujidos/cruje/crujen/crujir/ruido/ruidos/chirría/sensibilidad | piel/zona/pierna/pie/rodilla/cicatriz/muslo … dormida/dormido
-    dormida/dormido … piel/zona/pierna/rodilla/cicatriz | no siento/noto … piel/pierna/pie/cicatriz/rodilla/lado | sensación/sensaciones rara/raras/extraña/extrañas | rodilla/cadera/pierna/cicatriz/piel/está/sigue/noto/siento … caliente/calor | rodilla/cadera … suena/suenan/rara/raro/extraña/ajena | me suena la/mi rodilla/cadera`,
+  "numb skin": `entumecid*/adormecid*/acorchad*/insensible/insensibles/insensibilidad/hormigueo/hormigueos/cosquilleo/sensibilidad | piel/zona/pierna/pie/rodilla/cicatriz/muslo … dormida/dormido | dormida/dormido … piel/zona/pierna/rodilla/cicatriz
+    no siento/noto … piel/pierna/pie/cicatriz/rodilla/lado | sensación/sensaciones rara/raras/extraña/extrañas | rodilla/cadera … rara/raro/extraña/ajena`,
+  clicking: "chasquido/chasquidos/chasquea/clic/clics/crujido/crujidos/cruje/crujen/crujir/ruido/ruidos/chirría | rodilla/cadera … suena/suenan | me suena la/mi rodilla/cadera",
+  "a warm joint": "rodilla/cadera/pierna/cicatriz/piel/está/sigue/noto/siento … caliente/calor | caliente/calor … rodilla/cadera/cicatriz",
   "numb skin not": "despierta/despierto o dormida/dormido | dormida/dormido o despierta/despierto | estar/estaré/estoy/esté/quedo/quedarme dormida/dormido",
   "the operation itself": `cuánto dura/durará/tarda/tardará/tardan/dura/lleva … operación/cirugía/intervención | operación/cirugía/intervención … cuánto dura/tarda | cuántas horas | quirófano | durante la/mi operación/cirugía/intervención | día de la operación/cirugía/intervención | cómo es/hacen/va la/una operación/cirugía/intervención | cómo se/te/me/le/nos hace/hacen/pone/ponen/coloca/colocan/cambia/cambian la/una/el prótesis/cadera/rodilla/operación/cirugía/intervención
     qué … hacen/hará/harán/hace … operación/cirugía/intervención/cirujano | oír/oiré/oigo/veré/ver/notaré/sentiré … operación/sierra/taladro/martillo/martillazos`,
@@ -150,7 +153,7 @@ export default {
   goals: "aplicación/aplicaciones/app/apps/objetivo/objetivos/meta/metas/afición/aficiones/podómetro/cuentapasos",
   "more help": `más … ayuda/fisioterapia/fisio/sesiones/rehabilitación/apoyo/fisioterapeuta | sigo sin | no mejoro/mejora/mejoramos/avanzo/progreso/recupero | no … a mejor | me/le han/ha/dieron … alta … no/sigo/todavía | volver/vuelvo/ir/voy al/a cirujano/médico/traumatólogo/especialista/fisio/cabecera/la
     pedir/pido/pedirle ayuda | a quién acudo/acudir/recurro/recurrir | derivar/derive/deriven/derivarme/derivación | tengo/tiene/tenemos/tendría derecho | derecho a … fisio/fisioterapia/rehabilitación/ayuda | qué derechos`,
-  "more help not": "volver/vuelvo/ir/voy a la/a cama/playa/piscina/compra/oficina/normalidad/calle/ducha/tienda",
+  "more help not": "volver/vuelvo/ir/voy a la/a cama/playa/piscina/compra/oficina/normalidad/calle/ducha/tienda | que mas ayuda | que es lo que mas ayuda | lo que mas ayuda | mas … ayuda a",
 
   // These come after the others that are named with them. The first ones tell most.
   stick: `bastón/bastones | sin … muleta/muletas/andador/caminador/andadera | cuánto/cuándo/hasta … muleta/muletas/andador/caminador/andadera | dejar/dejo/deje/dejaré/quitar/quito/soltar/suelto/abandonar/librarme … muleta/muletas/andador/caminador | una muleta | una sola muleta`,
