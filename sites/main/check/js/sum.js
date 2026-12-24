@@ -68,6 +68,12 @@ export class Sum {
     return Math.min(1, Math.max(0, (this.phase(desk, now) * ALL - LEAVE) / FLY));
   }
 
+  /** How far the field has taken in the tables of all desks: 0 as long as one of them is not on it, 1 when each square holds a count. */
+  whole(now) {
+    const taken = this.tables.map((_, desk) => (this.phase(desk, now) * ALL - LEAVE - FLY) / (SWEEP + MERGE));
+    return Math.max(0, Math.min(...taken));
+  }
+
   /** How far a cell has taken in the number of a desk whose table lies on the field: 0 to 1. */
   merged(desk, cell, now) {
     const at = this.phase(desk, now) * ALL - LEAVE - FLY - this.#sweep[cell] * SWEEP;

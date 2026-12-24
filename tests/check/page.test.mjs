@@ -9,7 +9,7 @@ import { FULL } from "../../sites/main/check/js/scale.js";
 import { visibleText } from "../../tools/check-numbers.mjs";
 import { inRoot, readJson } from "../../tools/files.mjs";
 import { faults, NONE, picture, WHOLE } from "./helpers/layout.mjs";
-import { holdBack, openPage, settled, sites, skip, textOf, untilText } from "./helpers/page.mjs";
+import { firstTable, holdBack, openPage, settled, sites, skip, textOf, untilText } from "./helpers/page.mjs";
 
 const world = sites();
 const shared = (name) => readJson(inRoot("shared", "catalogue", `${name}.json`));
@@ -45,7 +45,7 @@ test("no figure is typed into the page", async () => {
     "noise of 5 people moves a figure from 100 to 299 people by", "one from 3,000 or more by", // the names of the two facts
     "About 95% of women like you can kneel afterwards.", // made up, and crossed out
     "[E99]", // no such card, see below
-    "We tried 117 made-up sentences", "It caught 89 of them, and all 20 with a made-up figure", // tests/guard/unseen.test.mjs
+    "We tried 117 made-up sentences", "It caught 90 of them, and all 20 with a made-up figure", // tests/guard/unseen.test.mjs
     "What came true, of 100", "What we would have told them, of 100", // axes
     "is at least 10 points away", // people_10_points_apart in against_model.json
     "0 is no closer. 100 would be knowing", // what the score means
@@ -63,12 +63,12 @@ test("no figure is typed into the page", async () => {
   assert.ok(catalogue.questions.every(({ traits }) => traits.length <= 3), 'the page says "up to three questions"');
 });
 
-test("when the page opens only the first experiment speaks", { skip }, async (t) => {
+test("while the page opens nothing speaks by itself", { skip }, async (t) => {
   const page = await open(t);
-  await untilText(page, "#together [data-aloud]", "1 of 12 desks");
+  await firstTable(page);
   await page.waitForTimeout(1500); // longer than any pause before something is said
   const spoken = await page.locator(":is(output, [role=status], [role=alert], [aria-live]):not([aria-live=off])").evaluateAll((nodes) => nodes.filter((node) => node.textContent).map((node) => node.closest("section").id));
-  assert.deepEqual(spoken, ["together"]);
+  assert.deepEqual(spoken, []);
 });
 
 /** Uses all six experiments, so that everything they can show is on the page. */
@@ -214,10 +214,36 @@ test("with letters twice as large nobody has to push a phone's page sideways", {
   assert.equal(await page.evaluate(() => document.scrollingElement.scrollWidth - innerWidth), 0);
 });
 
-test("with the wide spacing that some readers need the people who are cut out can still be seen", { skip }, async (t) => {
+/** The least room between two of the five pictures side by side, and between the words below them, in pixels. */
+const betweenPictures = (page) => page.locator(".sizes li").evaluateAll((all) => {
+  const words = document.createRange();
+  const least = (boxes) => Math.min(...boxes.slice(1).map(({ left }, i) => left - boxes[i].right));
+  return { pictures: least(all.map((one) => one.querySelector(".photo").getBoundingClientRect())), words: least(all.map((one) => {
+    words.selectNodeContents(one.querySelector(".blanks").lastChild);
+    const { right } = words.getBoundingClientRect();
+    words.selectNodeContents(one.querySelector(".blanks b"));
+    return { left: words.getBoundingClientRect().left, right };
+  })) };
+});
+
+test("on every laptop the five pictures of those who are cut out, and the words below them, stand clear of each other", { skip }, async (t) => {
+  const page = await open(t);
+  for (const [width, height] of [[1024, 768], [1185, 800], [1280, 800], [1344, 900], [1346, 1200], [1366, 768], [1440, 900], [1920, 1080]]) {
+    await page.setViewportSize({ width, height });
+    const { pictures, words } = await betweenPictures(page);
+    assert.ok(pictures > 11 && words > 11, `at ${width} by ${height}: ${pictures} and ${words} pixels`);
+  }
+});
+
+test("with the wide spacing that some readers need the people who are cut out can still be seen, no words run into each other, and no button sticks out", { skip }, async (t) => {
   const page = await open(t, { bypassCSP: true, width: 1280, height: 800 });
   await page.addStyleTag({ content: "* { line-height: 1.5 !important; letter-spacing: .12em !important; word-spacing: .16em !important; }" }); // as WCAG 1.4.12 has it
-  assert.ok(await page.locator(".photo").first().evaluate((one) => one.offsetHeight) > 90);
+  for (const [width, height] of [[1280, 800], [1024, 768], [720, 900]]) {
+    await page.setViewportSize({ width, height });
+    assert.ok(await page.locator(".photo").first().evaluate((one) => one.offsetHeight) > 90, `at ${width} by ${height}`);
+    assert.ok((await betweenPictures(page)).words > 0, `at ${width} by ${height}`);
+    assert.equal(await page.evaluate(() => document.scrollingElement.scrollWidth - innerWidth), 0, `at ${width} by ${height}`);
+  }
 });
 
 test("whoever goes from link to link hears where each one leads", { skip }, async (t) => {

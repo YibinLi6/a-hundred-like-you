@@ -101,7 +101,7 @@ export class Grid {
     this.#point(-1);
   }
 
-  /** How the counts show: "" not at all, "coming" in a sweep, "clear", "going" all at once. */
+  /** How the counts show: "" not at all, "coming" or "going" in a sweep, "clear". */
   show(state) {
     this.#node.className = `grid ${state}`;
   }

@@ -67,9 +67,9 @@ pain, so that this figure is probably too low.
 | Where | It said | It says now | Why |
 | --- | --- | --- | --- |
 | Beside every figure | "Give or take", with 11 to 14 for our example | 10 to 15 | The old range held for 79 of 100 people of a later year, the new one for 96 |
-| Under every goal | "Those who did badly may have answered less, or more. We can't tell." | "People who needed help with the form did worse than others who started out alike. If the missing people had done that much worse, it would be 25 of 100 for everyone, and not 30." | Nobody could tell whether it is about one point or thirty |
+| Under every goal | "Those who did badly may have answered less, or more. We can't tell." | "People who needed help with the form did worse than others who started out alike. If the missing people did worse by as much, the number for everyone would be 25 of 100, not 30." | Nobody could tell whether it is about one point or thirty |
 | Under most goals | "We don't ask about age, because it changes little here." | What the figure was at four ages | For 18 of 100 visitors the figure for their own age is 3 points or more away from the one they see, and for 6 it is 5 or more |
-| One hospital's figure | "Chance alone puts a hospital with this many answers anywhere from 26 to 31." | "Chance alone puts most hospitals with this many answers between 26 and 31." | These are the limits for 95 of 100 hospitals, not for all |
+| One hospital's figure | "Chance alone puts a hospital with this many answers anywhere from 26 to 31." | "By chance alone, most hospitals with this many answers would get 26 to 31." | These are the limits for 95 of 100 hospitals, not for all |
 | The same | "With 256 hospitals and more than twenty goals each, it puts some outside." | "More of the 256 hospitals lie outside than chance explains. These figures can't say why." | Chance would put 3 of 100 figures outside. It is 17 |
 | The same, on the main page | "About 1,265 people answered there." | "About 1,265 people answered there, not only people like you." | It stands below the figure for people like the visitor, and is about others |
 | Answer, README, hospitals | "Many people go on improving after that." | "The records say nothing about later." | The records end after six months, and no source was named |
@@ -127,6 +127,39 @@ number is the old range, the second the new one:
 
 The project tried the same range with a program of its own (`research/ranges.py`) and came to the same numbers.
 
+## "Why 12 and not 30?"
+
+*Added later on the same day by another AI. It wrote neither this part of the page nor the review above, but it had worked on
+this project's research before.*
+
+Below an answer, the page counts the same figure again for other people: for women and men, for each age, for everybody who has
+one thing in common with the visitor. I looked at this part before it went online.
+
+**The counts hold.** The page's own code gave me every row that a visitor can bring up with a tap, for all 40 questions: 84,650
+rows about 6,769 groups of people. I counted these groups again from the six files, with a program that has no code in common
+with the page or with the scripts above. Two things I took from the project: which region a hospital is in, and whose answers to
+a question are left out. The people, how many of them could, and the figure: no row is different. Neither is any of 956 groups
+with several things in common, such as women under 60 with a disability, which I drew by lot. And when a region does not answer,
+every row leaves out the same hospitals as the answer above it. The program is [`compared.py`](../research/recount/compared.py).
+`run_all.py` runs it, too.
+
+**These things were not right, and they are mended:**
+
+| It said | It says now | Why |
+| --- | --- | --- |
+| 30, 23, 22, 18, 12: the rows sorted by size | 30, 18, 22, 23, 12: in the order in which people were asked. And below them: "Compare each row with the first one." | Sorted, they read like steps that add up. 424 of 901 such comparisons went down or up like a staircase from everyone to the visitor. Now 83 do |
+| 78 and 74 of 100, and "Nobody can say what caused the difference" | "Chance alone could make that difference." | The usual test says so. I held each such sentence against an exact test, and none was wrong |
+| 71 of 100 after severe hip pain and 76 after none, and "Chance alone could make that difference" | 71 after severe pain and 86 after very mild pain, and not a word about chance | It was true of the first two groups, because only 119 people had had no pain. But the groups between them had 76, 81 and 86, and that is more than chance |
+| "Nobody can say what caused the difference", even after 12, 12, 12 and 12 | "That is hardly a difference." | There is nothing to explain where all figures lie at most two points apart |
+| "That is the largest difference here" | Both are named if the second is at most two points behind | So it was in 178 of 841 cases |
+| "What you have in common with them made little difference here." | "Counted by one thing at a time, it was much the same, too." | It named a cause, and these figures can't |
+| "Nobody here was asked about living alone" | "People were asked whether they live alone, but this page doesn't count by that." | The form does ask it |
+| "Age made little difference to this figure", to whoever asked if they are too old | "This page can count the figure for each age." | Of 100 people under 60, 56 sleep without pain after a new knee, and from 80 on it is 68. The research had found something narrower: among people who started out alike, age changes little |
+| A group of 95 people, if somebody had chosen it and came back while a region did not answer | Everyone's figure | The page promises no group of fewer than 100 |
+
+I read one example of each kind of sentence that the guide can say here, in English. I did not check the other languages, and I
+did not see this part in a browser.
+
 ## What stays open
 
 1. **How it went for those who are missing.** These files can't say. The number under each goal shows how much hangs on it.
@@ -135,9 +168,9 @@ The project tried the same range with a program of its own (`research/ranges.py`
    to their fingerprint.
 3. **Kneeling and knee pain.** Both went down each year, and nobody knows all the reasons. There the range held for only 71 and 73 of
    100 people. The page says so under both.
-4. **The four ages have no range.** The page says how many people each figure rests on. For a typical one chance moves it by about 2
-   points either way, but for the smallest groups by nearly 10. I would add: "The fewer people there are, the more chance moves a
-   figure."
+4. **The four ages have no range.** For a typical one chance moves the figure by about 2 points either way, but for the smallest
+   groups by nearly 10. The page says how many people each figure rests on, and since this review: "With few people, chance can
+   change a number a lot."
 5. **Somebody could still sort the hospitals.** There is no list, and the pages say that this is no ranking. But the 256 files are
    public. Nearly half of what such a list would show is chance, and a typical hospital could stand on 70 of 100 places.
 6. **"None of these conditions" also counts people who skipped the list of illnesses.** The form can't tell the two apart. The

@@ -143,7 +143,7 @@ const words = {
   despair: `
     veux/voudrais/voudrait/aimerais que … tout … s'arrête/arrête/finisse/termine/fini | marre/fatigué*/assez de vivre/~ | marre/fatigué*/assez de la/cette vie | vois/voit plus/pas … issue/d'issue | aucune issue
     mieux sans moi | plus rien … vivre | personne n'a plus besoin de moi | plus personne n'a besoin de moi | suis … un poids/fardeau pour tous/tout | suis qu'un poids/fardeau | suis … une charge pour tous/tout | pense/pensé/penser/songe/songé/parlé … en finir | plus goût à vivre/rien | plus goût à la vie | m'endormir … pour toujours/de bon | dormir pour toujours | Dieu/Seigneur … prenne/rappelle/reprenne/prendre/rappeler/reprendre | attends/attend la mort | attends/attend de mourir | plus que la mort | à quoi je sers | veux/voudrais disparaître | veux/voudrais/voudrait/veut partir pour de bon | quitter ce monde | plus … raison de vivre | si je n'étais plus là`,
-
+ dieAlone: "mourir | être mort/morte | me tuer | me suicider | me pendre | suicide | le suicide | en finir | en finir avec la vie | mettre fin à mes jours | me donner la mort | ne plus me/se réveiller | ne pas me réveiller | ne plus être là | ne plus vivre | arrêter de vivre",
   cantGoOn: "peux/peut plus continuer | peux/peut plus tenir",
   withWhat: "continuer/tenir à/avec/comme/ainsi/mes/mon/ma/le/la/les/de/sans/ce/cette/debout",
   bleeding: `selles/caca … noir*/sang/goudron`,

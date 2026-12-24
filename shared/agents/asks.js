@@ -18,6 +18,8 @@
 //                           illness, and what to do about their other medicines
 //   food                    what they may eat or drink. Next to a topic of our cards it doesn't count
 //   works, worseOff, fails  whether the operation does any good, whether it can leave one worse off, how many fail
+//   chances                 "What are my chances?", and no word on what for
+//   died                    somebody close to them has died
 //   tooOld                  whether somebody is too old or too young for it
 //   ranking                 which hospital or surgeon is the best
 //   desks                   what our desks are
@@ -36,13 +38,20 @@
 //   no, noAfter             before or after one of the line "may", they make a remark of it
 //   quiet, and, n, …        parts of the others, or how to read them. What is quiet doesn't count
 //
-// A line that ends in Alone counts only when it is all they wrote: "What is this?" The words of the line
-// fillers may stand around it: "OK, so what is this then?"
+// A line that ends in Alone counts only when it is all they wrote: "What is this?" Three lines tell what makes no
+// difference to that:
+//
+//   fillers                 small words, which may stand around it: "OK, so what is this then?"
+//   openings                what may stand before it: "By the way, what is this?" "One more thing: …"
+//   smallTalk               what else people say first, up to a comma or in a sentence of its own: "Great, thanks."
+//                           "Really?" "Can I ask something?" Their parts are oneMore, mayI, canTell
+//                           ("can you tell me") and wantToAsk ("I'd like to know")
 
 import { isBackground, namesSomebody } from "./background.js";
 import { LanguageFiles } from "./language-files.js";
 import { HAN, Line, patternOf, plain, readAs, shareIn, vocabularyOf } from "./phrases.js";
 import { contentWords } from "./quotes.js";
+import { remembering } from "./remember.js";
 import { desksOn, linesIn, topicsIn } from "./topics.js";
 import { Reading } from "./urgent/reading.js";
 
@@ -52,24 +61,29 @@ const PHRASES = new LanguageFiles(undefined, (code) => import(`./asks/${code}.js
 // remarks, too, so it only counts in a real question.
 const WAYS = [["evidence", "evidence"], ["may", "recovery"], ["howTo", "recovery"]];
 
-/** Fetches the phrases of these languages and the English ones, or all there are. Before that nobody asks anything. It never fails. */
+/** Fetches the phrases of these languages, or all there are. Before that nobody asks anything. It never fails. */
 export const learnAsks = (codes) => PHRASES.learn(codes);
 
 /** The languages whose phrases are here. */
 export const knownAsks = () => PHRASES.codes;
 
-let english = null; // all words of the English tables
+const vocabularies = new Map(); // language > all words of its tables
 /**
- * Whether more than half of the words of a text are in our English tables. "Bandage on or off" has none of the small
- * words that tell a language: see language.js.
+ * Whether more than half of the words of a text are in our tables for a language, once those are here. "Bandage on or
+ * off" and "escaleras" have none of the small words that tell a language: see language.js.
  */
-export function soundsEnglish(text) {
-  if (!PHRASES.get("en")) return false;
-  english ??= vocabularyOf([...Object.values(PHRASES.get("en")), ...linesIn("en")]);
-  return shareIn(english, text) > 0.5;
+export function isMostlyIn(code, text) {
+  const said = PHRASES.get(code);
+  if (!said) return false;
+  if (!vocabularies.has(code)) vocabularies.set(code, vocabularyOf([...Object.values(said), ...linesIn(code)]));
+  return shareIn(vocabularies.get(code), text) > 0.5;
 }
 
-const reading = (question, code) => new Reading([question], PHRASES.get(code));
+const readings = new Map(); // language > what makes a question ready to look for phrases in it
+function reading(question, code) {
+  if (!readings.has(code)) readings.set(code, remembering((one) => new Reading([one], PHRASES.get(code))));
+  return readings.get(code)(question);
+}
 const here = (codes) => codes.filter((code) => PHRASES.get(code));
 
 /** Whether a question is nothing but one of the short ones of a line: "Does it work?" */
@@ -103,6 +117,11 @@ export function firstOf(line, text, codes) {
   return found ? text.slice(at[found.index], at[found.index + found[0].length - 1] + 1) : "";
 }
 
+// "No entiendo." and "And then?" are made of the same small words, and yet somebody wants something.
+const wantsMore = (sentence, codes) => ["meaning", "help", ...(/[?？]\s*$/.test(sentence) ? ["next"] : [])].some((line) => isAsked(line, sentence, codes));
+/** Whether a sentence is small talk, which neither asks nor tells anything: "Great, thanks." "Can I ask something else?" */
+export const isSmallTalk = (sentence, codes) => here(codes).some((code) => reading(sentence, code).isSmallTalk) && !wantsMore(sentence, codes);
+
 /** Whether a text only asks, without a word on what it is about: "What helps most after the operation?" */
 export const onlyAsks = (text, codes) => here(codes).some((code) => {
   const rest = without("bare", text, code);
@@ -127,7 +146,8 @@ const THINGS = ["kneel", "pain", "sudden", "night", "wash", "transport", "walk",
 // Which of them a text names, and what it names that nobody was asked about, in its own words ("golf"), or "".
 function namedIn(text, code) {
   const read = reading(without("likeMe", text, code), code), things = THINGS.filter((line) => read.mentions(line));
-  return { things, uncounted: firstOf("uncounted", text, [code]) || (things.length ? "" : firstOf("theirs", text, [code])) };
+  const rest = things.length ? without("where", text, code) : text; // "Will I kneel in my garden again?" is about kneeling
+  return { things, uncounted: firstOf("uncounted", rest, [code]) || (things.length ? "" : firstOf("theirs", text, [code])) };
 }
 
 /** The same in the first of these languages in which a text names anything. */
@@ -156,6 +176,8 @@ export function figureIn(question, codes, isQuestion) {
     const how = FIGURES.find((line, i) => (i < ANYWHERE || isQuestion) && isThere(line));
     if (!how || read.mentions("notAFigure") || read.mentions("alike")) continue;
     const { things, uncounted } = namedIn(question, code);
+    // "Can I kneel after a month?" asks for leave, and "How many can do without a stick by then?" names what nobody counted.
+    if (read.mentions("early") && (uncounted || ["willI", "canI"].includes(how))) continue;
     const isBare = !uncounted && how !== "canI" && onlyAsks(["howMany", "willI", "doThey", "others", "doIt"].reduce((text, line) => withoutAsking(line, text, code), about), [code]);
     return { how, about, things, uncounted, isBare, isOfAll: read.mentions("everybody") };
   }

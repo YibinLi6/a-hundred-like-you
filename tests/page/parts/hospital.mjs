@@ -6,7 +6,7 @@ import test from "node:test";
 import { sayChance } from "../../../shared/count/say-chance.js";
 import { faultsOf } from "../helpers/looks.mjs";
 import { facts, questions, visitWith } from "../helpers/visits.mjs";
-import { boxes, openPage, textOf } from "../helpers/window.mjs";
+import { answerWith, boxes, openPage, textOf } from "../helpers/window.mjs";
 import { answered } from "./walk.mjs";
 
 const KNEEL = "knee-kneel";
@@ -180,7 +180,7 @@ export function hospitalPart(world) {
       await page.keyboard.press("Enter");
       await page.locator("#heard .foot .btn").first().click();
       while (await page.locator("#about:not([hidden])").count()) {
-        await page.locator("#about .ballot button").first().click();
+        await answerWith(page);
         await page.waitForTimeout(150);
       }
       await answered(page);

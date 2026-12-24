@@ -181,10 +181,11 @@ export function sheet(world) {
     assert.equal(before.length, new Set(before).size);
     for (const id of [before[0], "risks"]) {
       const words = await line(page, id).locator(".asks li p, p").first().innerText();
-      await line(page, id).getByRole("button", { name: `Leave this out: ${words}` }).click();
+      await line(page, id).getByRole("button", { name: `Leave this out: ${words}` }).press("Enter");
       assert.deepEqual(await idsOn(page), before.filter((one) => one !== id));
-      // The button moved with its question, and so did the keyboard.
-      assert.match(await page.evaluate(() => document.activeElement.textContent), /more you could ask$|^Put it on$/);
+      // The button moved with its question, and so did the keyboard. While nobody has opened the others, the line there says that it is gone.
+      const isOpen = await page.locator("#sheet .table details").evaluate(({ open }) => open);
+      assert.match(await page.evaluate(() => document.activeElement.computedName), isOpen ? /^Put it on: / : /^Left out\. \d+ more you could ask$/);
       await page.reload();
       await ready(page);
       await whole(page, 2);

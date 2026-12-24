@@ -38,6 +38,7 @@
 .fridge-calls p { padding: calc(.8 * var(--u)) 0; font-size: calc(1.05 * var(--u)); line-height: 1.25; }
 .fridge-calls > div + div { box-shadow: -1px 0 #FFF; }
 .fridge-paper .origin { margin-top: calc(.6 * var(--u)); font-size: calc(var(--fine) - .0625 * var(--u)); line-height: 1.35; }
+.origin span { white-space: nowrap; } /* there are hyphens in our address, and no line ends behind one */
 .fridge-paper { --fine: calc(.875 * var(--u)); }
 
 /* As large as a printed page. */
@@ -101,6 +102,7 @@
   .fridge-door .origin { margin-top: calc(.5 * var(--u)); font-size: max(.75rem, calc(.8125 * var(--u))); }
 
   .fridge-words { grid-area: 1 / 2; padding: 0; }
+  .fridge-words h1:lang(zh) { font-size: clamp(3rem, (100vw - 2 * var(--side) - 4.25rem - 61 * var(--u)) / 4.9, 3.75rem); } /* "也贴一张。" takes one line of the column */
   .which-month { max-width: none; }
   .fridge-below { display: none; }
   /* The person takes what room there is, and the hand lies on the fridge. */
@@ -154,7 +156,7 @@
   .fridge-words h1 { font-size: 13vw; }
 }
 
-/* First the name of a website stands at the end of its lines. Then they come in from the right, one after the
+/* First the name of a website stands at the end of its lines. Then they come in from under it, one after the
    other, and settle on the lines that are drawn there. The times are those of fridge-page.js. */
 @media screen and (prefers-reduced-motion: no-preference) {
   .comes { --at: calc(.35s + var(--nth) * .15s); position: relative; }
@@ -163,7 +165,7 @@
   .comes::after { content: ""; position: absolute; grid-area: 1 / 2; inset: auto 0 0; border-bottom: calc(.09 * var(--u)) solid #999; animation: written .2s linear forwards; animation-delay: calc(var(--at) + .35s); }
   .comes.count::after { grid-column: 1; }
   @keyframes name { from { opacity: 0; transform: translateX(1.5rem); } }
-  @keyframes comes { from { transform: translateX(100vw); } }
+  @keyframes comes { from { transform: translateX(100%); clip-path: inset(0 100% 0 0); } to { transform: none; clip-path: inset(0); } }
   @keyframes written { to { opacity: 0; } }
 }
 

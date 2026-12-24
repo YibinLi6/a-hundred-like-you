@@ -118,7 +118,8 @@ function figureInShort(one) {
  * :param intro: a sentence to say first
  * :param missing: what else is not known: "joint", "goal", or "question" when only the story
  *   around the question names what the figure is about
- * :param notHere: other things the request said that no figure here uses, such as "age"
+ * :param notHere: other things the request said that no figure here uses, such as "age", and "now" for a figure
+ *   that is only the closest one
  * :param unread: true when the request is in a language that code can't check
  * :param isMixed: true when it also asks about something that nobody was asked about
  * :param isCut: true when it asks about more than there are figures here
@@ -136,7 +137,7 @@ export function sayRead({ read, intro = "", missing = [], notHere = [], unread =
   // Of two figures for one question, one for women and one for men, only the last brings its note along.
   const noteOf = (one) => (one === counted.findLast(({ question }) => question === one.question) ? one.question.note : "");
   const tooFew = unique(counted.flatMap(({ question, answer, facts }) => question.traits.filter((trait) => facts[trait] && !stepOf(answer).traits.includes(trait))));
-  const notUsed = unique([...notHere, ...counted.flatMap(({ facts }) => Object.keys(facts))]).filter((trait) => counted.every(({ question }) => !question.traits.includes(trait)));
+  const notUsed = unique([...notHere, ...counted.flatMap(({ facts }) => Object.keys(facts))]).filter((trait) => counted.every(({ question, isClosest }) => (isClosest && trait === "now") || !question.traits.includes(trait)));
   // Whoever asks about people over 80 must not take a figure for everybody as theirs. So this stands in every reply.
   const leftOut = [
     tooFew.length ? `Too few people were the same in this, so it is left out: ${list(tooFew.map((trait) => TOPIC[trait]))}.` : "",

@@ -178,7 +178,7 @@ function visit(visitor, screen) {
   const on = `on ${SCREENS[screen].name}`;
 
   test(`from the first screen to the sheet, ${on}`, async (t) => {
-    const { page, step } = await openWindow(t, visitor, screen), next = page.getByRole("button", { name: /^Next: \d short questions?$/ }); // on a phone it stands in the guide's bar
+    const { page, step } = await openWindow(t, visitor, screen), next = page.getByRole("button", { name: /^Yes, go on: \d short questions?$/ }); // on a phone it stands in the guide's bar
     await step("first screen", async () => {
       await page.goto(`${at.main}/`);
       await page.waitForFunction(isCrowded);
@@ -190,8 +190,9 @@ function visit(visitor, screen) {
     });
     await step("three taps", async () => {
       await next.click();
-      for (const answer of ["No, not at all", "Yes", "A woman"]) await page.locator("#about .ballot").getByRole("button", { name: answer, exact: true }).click();
-      await says(page, "#answer h1", new RegExp(`^\\s*${facts.example.value}\\s*of 100 people like you could kneel`));
+      // With a key: clicks that come so soon after each other in one place count as one (shared/ui/once.js).
+      for (const answer of ["No, not at all", "Yes", "A woman"]) await page.locator("#about .ballot").getByRole("button", { name: answer, exact: true }).press("Enter");
+      await says(page, "#answer h1", new RegExp(`^\\s*${facts.example.value}\\s*of 100 people like you\\b[^.]* could kneel`));
     });
     await step("an offer", async () => {
       await openSlips(page);
@@ -202,7 +203,7 @@ function visit(visitor, screen) {
     });
     await step("turned", () => turn(page, screen));
     await step("everyone", async () => {
-      await page.locator("#answer").getByRole("button", { name: /^Everyone/ }).click();
+      await page.locator("#answer .switch").getByRole("button", { name: /^Everyone/ }).click();
       await says(page, "#answer h1", new RegExp(`^\\s*${facts["knee-kneel-everyone"].value}\\s*of 100 people`));
     });
     await step("who was asked", async () => {
@@ -233,12 +234,12 @@ function visit(visitor, screen) {
       await page.keyboard.press("Enter");
       await says(page, "h1:focus", "I heard");
     });
-    await press(/^Next: \d short questions?$/, "Can you kneel down");
+    await press(/^Yes, go on: \d short questions?$/, "Can you kneel down");
     await press("No, not at all", "disability");
     await press("Yes", "a woman or a man");
-    await press("A woman", /of 100 people like you could kneel/);
+    await press("A woman", /of 100 people like you\b[^.]* could kneel/);
     await press(/^And the pain\?/, "less pain than before");
-    await press("Back to kneeling", /of 100 people like you could kneel/);
+    await press("Back to kneeling", /of 100 people like you\b[^.]* could kneel/);
     await press("Make a page for my appointment", "For my appointment");
     await step("print", async () => {
       await tabTo(page, "Print");

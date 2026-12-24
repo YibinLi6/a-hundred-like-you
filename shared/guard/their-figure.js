@@ -2,6 +2,7 @@
 // answer makes a fact of them. Here such a sentence is told from an honest one: "You'd like to drive after 9 days",
 // "9 days is too early". The words for it are in promises.js: from fine to idle.
 
+import { matchesOf } from "../agents/patterns.js";
 import { ANOTHER_TIME, A_TIME, CLAUSE, readIn, rulesFor } from "./advice.js";
 import { SAYS_WHOSE } from "./languages.js";
 import { allNumbers, findTimes } from "./numerals.js";
@@ -45,7 +46,7 @@ function marked(sentence, figure, card) {
  */
 export function saysOf(sentence, figure, card) {
   const { text, isGiven } = marked(sentence, figure, card), clauses = text.split(CLAUSE);
-  const rules = rulesFor(sentence).map((rule) => ({ ...rule, words: readIn(clauses, rule.read).replace(MAYBE, "~") }));
+  const rules = rulesFor(sentence).map((rule) => Object.create(rule, { words: { value: readIn(clauses, rule.read).replace(MAYBE, "~") } }));
   const has = (words, ...lines) => rules.some((rule) => lines.some((name) => words.search(rule[name]) >= 0));
   // "You can walk 20 minutes" may be how it is today. "You can shower after 24 hours" isn't.
   const isWait = figure.unit && (!figure.isEveryday || (figure.unit === "hour" && figure.values.some((value) => value >= 12)));
@@ -56,15 +57,15 @@ export function saysOf(sentence, figure, card) {
     // What stands after "and" or "but" may speak of a time in front of it: "You said 9 days, and that is fine". But
     // not of "the 9 days before the operation".
     if (!clause.includes(A_TIME) && (clause.includes(ANOTHER_TIME) || !words.replace(doubt, "~").includes(A_TIME))) return false;
-    if (has(left, "no", "not", "doubt", "whether") || /[不没沒未別别無无][^ ]{0,3}$/u.test(left) || has(right, "doubt", ...(isNotLast ? ["no", "not", "whether"] : [])) || (!isLine && has(said + right, "soft"))) return false;
+    if (has(left, "no", "not", "open", "doubt", "whether") || /[不没沒未別别無无][^ ]{0,3}$/u.test(left) || has(right, "doubt", ...(isNotLast ? ["no", "not", "open", "whether"] : [])) || (!isLine && has(said + right, "soft"))) return false;
     // "It is not fine" is denied, and "nobody has to wait longer than 9 days" isn't.
     return has(said.split(" ")[0], "denial") || !(isLine ? found.slice(1).some((gap) => gap && has(gap.trim(), "no", "not")) : has(said, "not"));
   };
-  if (rules.some((rule) => ["fine", ...(isWait ? ["one", "byThen"] : [])].some((line) => [...rule.words.matchAll(rule[line])].some((found) => isFine(rule, found, line === "fine"))))) return "fine";
+  if (rules.some((rule) => ["fine", ...(isWait ? ["one", "byThen"] : [])].some((line) => matchesOf(rule.words, rule[line]).some((found) => isFine(rule, found, line === "fine"))))) return "fine";
 
   const isNo = (words) => rules.some(({ doubt, denial, idle }) => [doubt, ...(isWait ? [denial] : [])].some((no) => words.replace(idle, "~").search(no) >= 0));
   // "Ask whether 9 days is enough", and not "after 9 days, look how it goes".
-  const isLeftToOthers = (words) => rules.some(({ asks, whether, isNotLast }) => words.search(asks) >= 0 || [...words.matchAll(whether)].some(({ index }) => isNotLast || index < words.indexOf(A_TIME)));
+  const isLeftToOthers = (words) => rules.some(({ asks, whether, isNotLast }) => words.search(asks) >= 0 || matchesOf(words, whether).some(({ index }) => isNotLast || index < words.indexOf(A_TIME)));
   const isTakenBack = (words) => !SO_LONG.test(words) && (isNo(words) || isLeftToOthers(words));
   const read = rules.map(({ words, clause }) => words.replace(BOTH, "$1 $2").replace(TOPIC, "$1").split(clause));
   const own = read.flat().filter((words) => words.includes(A_TIME));

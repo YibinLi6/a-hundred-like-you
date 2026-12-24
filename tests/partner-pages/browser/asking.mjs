@@ -6,7 +6,7 @@ import { ask, FROM_RECORDS, goWithoutAi, hear, isBuilt, isRegions, PHONE, press,
 
 test("without an AI the guide finds what the words are about", when, async () => {
   for (const [name, words, title, says] of [
-    ["the evidence desk", "Does anything help me to kneel after a new knee?", /kneel/i, "No AI is on"],
+    ["the evidence desk", "Does anything help me to kneel after a new knee?", /^After a full new knee/, "No AI is on"],
     ["the recovery desk", "When may I drive again?", /^Driving again/, "No AI is on"],
     ["a large hospital's desk", "How many could kneel after a new knee?", /^Kneel down/, /\d+ of 100 people operated on here could kneel down/],
   ].filter(([name]) => isBuilt(name))) {
@@ -14,11 +14,12 @@ test("without an AI the guide finds what the words are about", when, async () =>
       if (!isRegions(name)) await goWithoutAi(page);
       await ask(page, words);
       await page.locator(".caption", { hasText: says }).waitFor();
-      // The evidence desk shows only what it found. The other two mark it.
+      // The evidence desk shows only what it found, and the window begins with the card that fits best. The other two mark it.
       const found = await page.waitForFunction(() => {
         const all = [...document.querySelectorAll(".card")], shown = all.filter((card) => card.checkVisibility());
-        const one = document.querySelector(":target") ?? (shown.length < all.length && shown[0]), top = one && one.getBoundingClientRect().top;
-        return one && top > -2 && top < innerHeight / 2 && (one.querySelector(".name") ?? one.querySelector("h2, h3")).textContent;
+        const topOf = (card) => card.getBoundingClientRect().top;
+        const one = document.querySelector(":target") ?? (shown.length < all.length && shown.find((card) => topOf(card) > -2));
+        return one && topOf(one) > -2 && topOf(one) < innerHeight / 2 && (one.querySelector(".name") ?? one.querySelector("h2, h3")).textContent;
       });
       assert.match(await found.jsonValue(), title);
       assert.equal(await page.evaluate(() => document.activeElement.id), "guide-box", `${name}: the focus is not where they were writing`);
@@ -30,7 +31,7 @@ test("the recovery desk asks one thing back, once, and a tap on the answer leads
   for (const [name, viewport, typed, asks, answer, says, card] of [
     ["the recovery desk", WIDE, "I live alone. What do I need?", "Do you have stairs at home? Yes No", "Yes", "Then take this card, too.", "H08"],
     ["the recovery desk", PHONE, "I live alone. What do I need?", "Do you have stairs at home? Yes No", "No", "Then you don’t need the card on stairs.", "H04"],
-    ["the recovery desk", PHONE, "What should I get ready at home?", "Will somebody be with you at home in the first days? Yes No", "No", "Then take this card, too.", "H04"],
+    ["the recovery desk", PHONE, "How do I manage the stairs?", "Will somebody be with you at home in the first days? Yes No", "No", "Then take this card, too.", "H04"],
     ["the recovery desk in Spanish", PHONE, "Vivo sola. ¿Qué necesito?", "¿Tiene escaleras en casa? Sí No", "Sí", "Entonces llévese también esta ficha.", "H08"],
   ]) await visit(name, viewport, async (page) => {
     const question = page.locator("#guide .asks-back"), at = `${name}, ${viewport.width} wide, "${typed}"`;
@@ -38,12 +39,14 @@ test("the recovery desk asks one thing back, once, and a tap on the answer leads
     await ask(page, typed);
     await question.waitFor();
     assert.equal((await question.innerText()).replace(/\s+/g, " "), asks, at);
+    await page.getByRole("group", { name: asks.replace(/(?<=\?) .+/, ""), exact: true }).waitFor(); // or whoever comes with the Tab key hears "No, button", and not to what
     await press(page, answer);
     await hear(page, says);
+    const isNew = !says.includes("don’t need");
     assert.deepEqual(await page.evaluate(() => {
-      const { id, open } = document.querySelector(":target"), { top } = document.querySelector(":target").getBoundingClientRect();
-      return [id, open, top > -2 && top < innerHeight / 2];
-    }), [card, true, true], at);
+      const one = document.querySelector(":target"), { top } = one.getBoundingClientRect();
+      return [one.id, one.open, top > -2 && top < innerHeight / 2, one.querySelector("summary") === document.activeElement];
+    }), [card, true, true, isNew], `${at}: a new card has the focus, too, because whoever listens doesn't see where the page has gone`);
     await ask(page, "How do I get ready before the operation?");
     await page.locator(":target#H03, :target#H02").waitFor();
     assert.equal(await question.count(), 0, `${at}: one question is enough`);
@@ -51,7 +54,7 @@ test("the recovery desk asks one thing back, once, and a tap on the answer leads
 });
 
 test("it is the recovery desk's agent that decides whether anything is asked back", when, () => visit("the recovery desk", WIDE, async (page) => {
-  const typed = "I live alone and sleep downstairs. What do I need?";
+  const typed = "I live alone with a small dog. What do I need?";
   sites.model.when(typed, ({ last }) => (last.role === "tool" ? null : { tool: "website_first_weeks", input: { joint: "not said", about: typed, ask_back: "nothing" } }));
   await ask(page, typed);
   await page.locator(":target#H04").waitFor();

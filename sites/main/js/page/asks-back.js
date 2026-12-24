@@ -17,7 +17,8 @@ export function bubble(page) {
   let isHeard = false;
   agents.askedBack.isInSight = () => element.offsetHeight > 0;
 
-  const button = (words, look, which) => el("button", { class: look, type: "button", onClick: () => agents.askedBack.answer(which) }, words);
+  const button = (words, look, which) => el("button", { class: look, type: "button", "aria-describedby": `${which}-sends`, dataset: { careful: "" }, onClick: () => agents.askedBack.answer(which) }, words);
+  const sends = (which, words) => el("span", { id: `${which}-sends` }, words); // whoever comes with the Tab key hears it at the button
   const out = ({ says }) => wordsOf({ request: says, says: t(says) });
   const inTurn = (...sentences) => sentences.filter(Boolean).flatMap((sentence, i) => [i > 0 && SPACE, el("span", {}, sentence)]);
 
@@ -27,7 +28,7 @@ export function bubble(page) {
     const says = state === "yes" || (state === "no" && no) ? t`Then take this card, too.` : state === "no" ? t(without) : null;
     const whole = () => el("div", { class: "question" }, el("p", { class: "t-sub" }, t(asks)),
       el("p", {}, inTurn(isSilent && OUT_OF_REACH.recovery, page.whose && t`Answer for your ${t(page.whose)}.`,
-        t`Yes sends only these words: ${out(yes)}`, no ? t`No sends only these: ${out(no)}` : t`No sends nothing.`)),
+        sends("yes", t`Yes sends only these words: ${out(yes)}`), sends("no", no ? t`No sends only these: ${out(no)}` : t`No sends nothing.`))),
       el("div", { class: "row" }, button(t`Yes`, "btn small", "yes"), button(t`No`, "btn small line", "no")));
 
     hadDots ||= state === "open";

@@ -1,12 +1,12 @@
 // Experiment 1. The desks of one region add their hidden tables together, one by one. Until the
 // last one is in the sum is noise. With it the noise is gone, and what is left are the counts.
 
-import { sayAnswer } from "../../count/say.js";
+import { sayAnswer, sayFigure } from "../../count/say.js";
 import { FEWEST_PEOPLE, answerFrom, ofHundred } from "../../kit/lib/answer.js";
 import { calm, el, fill, number } from "../../ui/dom.js";
 import { arrange } from "./arrange.js";
 import { Cells } from "./cells.js";
-import { Frames, progress, smooth, watch } from "./frames.js";
+import { Frames, watch } from "./frames.js";
 import { Grid } from "./grid.js";
 import { Picture } from "./picture.js";
 import { fails, relabel, wait, works } from "./press.js";
@@ -17,10 +17,6 @@ import { sayError, theRegion } from "./words.js";
 
 /** Between two desks when several are added in one go. Slow enough to follow, and never a flicker. */
 const RHYTHM = 520;
-/** The field is dark for a moment before the counts come up in it. They go faster than they come. */
-const QUIET = 420;
-const COME = 760;
-const GO = 200;
 
 /** The letters that the picture is measured with, and how long the tables wait for them at most, in milliseconds. */
 const LETTERS = ["600 20px Jost", "400 20px Atkinson"], PATIENCE = 1500;
@@ -47,12 +43,13 @@ export class Together {
   /** The desks taken out since then, the last one first. */
   #out = [];
   #turn = -1;
-  /** Since when the sum is complete, or since when it is not any more. */
-  #wholeSince = null;
-  #brokenSince = null;
+  /** Whether every table lies on the field. */
+  #whole = false;
   #said = "";
   /** Which table was asked for last. */
   #latest;
+  /** Whether somebody has pressed something here, or chosen another table. The first one comes by itself, and whoever listens should not hear it in the middle of another sentence. */
+  #isAsked = false;
 
   /**
    * :param section: the element of the experiment
@@ -65,6 +62,7 @@ export class Together {
     this.#picture = new Picture(section.querySelector("canvas"));
     this.#tag = new Tag(this.#parts.scene);
     this.#grid = new Grid(section.querySelector("[data-grid]"), this.#tag);
+    section.addEventListener("click", () => { this.#isAsked = true; }, true);
     this.#parts.next.addEventListener("click", () => this.#next());
     this.#parts.more.addEventListener("click", () => this.#more());
     watch(this.#parts.scene, () => this.#fit());
@@ -78,6 +76,7 @@ export class Together {
    */
   async open(regionId, questionId) {
     const { status, next, more, aloud } = this.#parts;
+    this.#isAsked ||= this.#latest !== undefined;
     const latest = (this.#latest = Symbol(questionId));
     wait(next, more);
     try {
@@ -90,7 +89,6 @@ export class Together {
       this.#forget();
       this.#people();
       this.#fit();
-      this.#draw(performance.now());
       this.#move([0], true);
       works(next, more);
     } catch (error) {
@@ -117,7 +115,7 @@ export class Together {
   #next() {
     const missing = this.#missing;
     if (missing.length > 0) this.#move([this.#out[0] ?? missing[0]], true);
-    else if (this.#wholeSince !== null) this.#move([this.#any()], false);
+    else if (this.#whole) this.#move([this.#any()], false);
   }
 
   /** The small button: all but the last desk in, or back to the first one. */
@@ -175,7 +173,7 @@ export class Together {
       Object.assign(item.style, { transform: `translate(${x - room.w / 2}px, ${y - room.h + 14}px)`, width: `${room.w}px`, height: `${room.h - 8}px` });
     });
     this.#said = "";
-    this.#frames.wake();
+    if (this.#draw(performance.now())) this.#frames.wake(); // at once, because a canvas that gets a new size is empty
   }
 
   /** The last words are the longest. Their room is kept free, so that the picture below never jumps. */
@@ -184,35 +182,25 @@ export class Together {
     status.style.minHeight = "";
     if (narrow) return;
     fill(status, ...this.#sentence(this.#desks.length, true));
-    status.style.minHeight = `${status.offsetHeight}px`;
+    status.style.minHeight = `${Math.ceil(status.getBoundingClientRect().height)}px`;
     status.replaceChildren(...now);
   }
 
   #draw(now) {
     const sum = this.#sum;
-    const settled = this.#desks.filter((_, desk) => sum.phase(desk, now) === 1).length;
-    const whole = settled === this.#desks.length;
-    if (whole && this.#wholeSince === null) [this.#wholeSince, this.#brokenSince] = [now, null];
-    if (!whole && this.#wholeSince !== null) [this.#wholeSince, this.#brokenSince] = [null, now];
+    // A desk is in as soon as its table lies on the field, and out as soon as it is taken away.
+    const settled = this.#desks.filter((_, desk) => sum.wants(desk) && sum.flown(desk, now) === 1).length;
+    this.#whole = settled === this.#desks.length;
 
+    // Where the last table goes into the sum the noise is gone, and the count comes up in the same moment.
+    const clear = sum.whole(now), state = clear === 1 ? "clear" : clear === 0 ? "" : this.#whole ? "coming" : "going";
     this.#picture.draw(now);
-    const { clear, state } = this.#clearness(now);
     this.#section.style.setProperty("--clear", clear);
     this.#section.dataset.counts = state;
     this.#grid.show(state);
-    const moving = sum.moving(now) || state === "coming" || state === "going" || (whole && state === "");
-    this.#say(settled, whole, moving);
+    const moving = sum.moving(now);
+    this.#say(settled, this.#whole, moving);
     return moving;
-  }
-
-  /** How clearly the counts show at this time: they come after a moment of quiet, and go at once. */
-  #clearness(now) {
-    if (this.#wholeSince !== null) {
-      const come = calm() ? 1 : progress(now, this.#wholeSince + QUIET, COME);
-      return { clear: smooth(come), state: come === 0 ? "" : come < 1 ? "coming" : "clear" };
-    }
-    const go = calm() || this.#brokenSince === null ? 1 : progress(now, this.#brokenSince, GO);
-    return { clear: 1 - go, state: go < 1 ? "going" : "" };
   }
 
   /** The words and the numbers. They change only when there is something new to say. */
@@ -230,7 +218,7 @@ export class Together {
       const inside = this.#inside;
       this.#grid.tell(null, (cell) => ({ big: number(this.#sum.of(cell, inside)), lines: ["is all this square says so far. Until every desk is in, it means nothing."] }));
     }
-    if (!moving && aloud.textContent !== status.textContent) aloud.textContent = status.textContent; // not once more after every change of the window
+    if (!moving && this.#isAsked && aloud.textContent !== status.textContent) aloud.textContent = status.textContent; // not once more after every change of the window
     this.#buttons(whole);
   }
 
@@ -254,23 +242,22 @@ export class Together {
     return { big: who, lines: [story, ...(people === 0 ? [] : [row])] };
   }
 
-  /** What the main page would say if this region were all there is. */
+  /** What the main page would say of everyone if this region were all there is. */
   get #answer() {
     const { question, layout } = this.question;
-    const answer = answerFrom(layout, this.#counts);
-    const { number: of100, did } = sayAnswer(question, { ...answer, about: {}, regions: { answered: 1, asked: 1, leftOut: [] } });
-    return { of100, did, people: answer.everyone.people, can: answer.everyone.can };
+    const answer = answerFrom(layout, this.#counts), { everyone } = answer;
+    const { did } = sayAnswer(question, { ...answer, about: {}, regions: { answered: 1, asked: 1, leftOut: [] } });
+    return { figure: sayFigure(everyone), did, people: everyone.people, can: everyone.can };
   }
 
   #sentence(settled, whole) {
     const all = this.#desks.length;
     const where = theRegion(this.region.name);
     if (whole) {
-      const { of100, did, people, can } = this.#answer;
+      const { figure, did, people, can } = this.#answer;
       return [
-        "The last desk is in and the noise is gone. ",
-        el("span", {}, `In the yellow columns, ${number(can)}\u00a0of\u00a0${number(people)}\u00a0people: `), // in one line
-        el("b", { class: "t-sub" }, `${of100} of 100 ${did}.`),
+        `The last desk is in and the noise is gone. Yellow\u00a0columns: ${number(can)}\u00a0of\u00a0${number(people)}\u00a0people. `, // "yellow columns" and the figures each in one line
+        el("b", { class: "t-sub" }, `Of everyone in ${where}, ${figure} ${did}.`), // or it seems to be about people like the visitor
       ];
     }
     if (this.#seen) {

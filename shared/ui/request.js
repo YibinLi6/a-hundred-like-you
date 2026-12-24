@@ -47,7 +47,7 @@ export function mountRequest({ agents, words = {}, other = {} }) {
     decision = chosen;
     sheet.close();
   };
-  const button = (label, chosen, look = "btn line") => el("button", { class: look, type: "button", onClick: () => decide(chosen) }, label);
+  const button = (label, chosen, look = "btn line") => el("button", { class: look, type: "button", dataset: { careful: "" }, onClick: () => decide(chosen) }, label);
   const party = ([name, whose, address], { id = null, more = null } = {}) => el("p", {},
     el("span", { id }, el("b", { class: "t-label" }, name), el("br"), whose, address && [el("br"), el("span", { class: "address" }, address)]), more && [el("br"), more]);
 

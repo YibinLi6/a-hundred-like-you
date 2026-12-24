@@ -63,7 +63,7 @@ describe("what a hospital's desk doesn't know", FROM_RECORDS, () => {
     await page.click("#asked");
     const list = (await page.locator("dialog[open]").innerText()).replace(/\s+/g, " ");
     assert.ok(list.includes("The recovery desk, our own website, for the first weeks") && list.includes(GETTING_READY), list);
-    assert.ok(list.includes(`, ${GETTING_READY.length} characters`) && list.includes("No AI took part."), list);
+    assert.ok(list.includes("No AI took part."), list);
   }));
 
   test("who says yes for today is not asked again, but only for that desk", () => visit(LARGE, WIDE, async (page) => {
@@ -76,7 +76,8 @@ describe("what a hospital's desk doesn't know", FROM_RECORDS, () => {
     await press(page, "Ask the recovery desk");
     await hear(page, "The recovery desk says:");
     await ask(page, "Do exercises before the operation help?");
-    await press(page, "Ask the evidence desk");
+    // With a key: so soon after the last one, a click in the same place would count as one with it (once.js).
+    await page.getByRole("button", { name: "Ask the evidence desk", exact: true }).press("Enter");
     assert.equal((await consent(page))[0], "Shall I ask the evidence desk?");
   }));
 

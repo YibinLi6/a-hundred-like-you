@@ -72,7 +72,7 @@ While the AI reads, the two halves of the crowd walk towards each other and meet
 ### "I heard two things"
 
 Each thing stands there in the visitor's own words, with the question the NHS asked under it. Code checks
-that the words are really theirs. *Keep* or *Not this*.
+that the words are really theirs. Everything is in already: one tap leads on, and *Not this* takes a thing out.
 
 If nobody was ever asked about something, such as dancing at a wedding, the page says so and offers the
 closest question. The wish itself goes on the page for the appointment.
@@ -89,17 +89,25 @@ answer stays on this page."
 ### The answer
 
 > **12 of 100 people like you** could kneel down and get up again with little or no difficulty, about six
-> months after a new knee. 30 more could, but with more difficulty. 58 could not. Some people never try.
+> months after a new knee. 30 more could, but with more difficulty. 58 could not. Some never try it.
 
 Twelve people in colour kneel and plant tulips, thirty pale ones kneel, and the others stand.
 
 - **Who that is.** "Counted from 10,068 women with a disability who could not kneel down and get up again
   before the operation." Every underlined word can be tapped and changed.
-- **How sure.** "Give or take: 10 to 15. One in four who had the operation is counted."
+- **How sure.** "Give or take: 10 to 15. We know the result of one operation in four."
 - **Everyone.** One tap, and 30 kneel. Then back.
 - **The pain.** Nearly everybody had it before the operation, so it stands under every answer: 88 of 100
   had less than before.
-- **Your age.** We don't ask about it. Below, the same people stand once more at each of four ages, and
+- **Why 12 and not 30?** Below the hundred, the figure is counted again: for everyone, for people who
+  could not kneel before either, for people with a disability, for women, and last for people like the
+  visitor. A tap puts one of these groups on the stage. The page calls nothing a cause. It says: "Nobody
+  can say what caused it. Compare each row with the first one." Sorted by size, the rows would look like
+  steps that add up, so they stand in the order in which the visitor was asked. On a phone they wait
+  behind one line.
+- **And for men? Over 80?** The guide counts again for whomever somebody asks about, with an AI or without,
+  and goes there with them.
+- **Your age.** We don't ask about it. The same part shows the same people at each of four ages, and
   everybody finds themselves there.
 - **If you can do it now,** the page says that first, and then how many could not afterwards, or not as
   well.
@@ -118,6 +126,10 @@ One sheet of paper for the visitor and the surgeon: the goals in the visitor's w
 questions with room to write down the answers, and where each figure comes from. Visitors who write in
 another language get each question in that language and in English. If our two desks haven't been asked about
 these goals, one part of the page offers it, and their questions come onto the sheet. That part isn't printed.
+
+Behind those questions stand studies. *Ask CiteGuard* has another team's website look up whether one of them has
+been withdrawn. Only the numbers of the studies go there. The page says what came back, and the question of a
+withdrawn study leaves the sheet.
 
 ### A page for the fridge
 
@@ -164,6 +176,11 @@ the answer the guide says: *You wrote "I live alone". Shall I ask two other webs
 letters show the words that would go, one for the recovery desk and one for the evidence desk. Nothing goes
 without a yes. When both have answered, the visitor sees them hand over their cards. Whoever has read on
 meanwhile isn't taken there, and finds a button.
+
+**And one of them asks something back.** The recovery desk has a card on stairs, but it can't know whether somebody
+has any: *Do you have stairs at home?* Our guide has read the visitor's words, so it passes the question on only
+when the answer isn't there already. *Yes* sends "There are stairs at home." and brings the card. *No* sends nothing.
+
 *Who was asked* keeps the whole list: which desks, what was sent, what came back, and how much the AI read
 and wrote.
 
@@ -216,13 +233,14 @@ don't know something, we say so.
 
 - These people answered both times and could be matched to their hospital record: about one in four of
   those operated on. Nobody knows how the others did. People who needed help with the form did worse than
-  others who started out alike. If the missing people had done that much worse, it would be 25 of 100 for
-  everyone who was asked about kneeling, and not 30. The page says this number for each goal
+  others who started out alike. If the missing people did worse by as much, the number for everyone who was
+  asked about kneeling would be 25 of 100, not 30. The page says this number for each goal
   ([`who_answers.json`](../research/results/who_answers.json)). In a study of 2009/10, younger people, people
   from poorer areas and people who are not white answered less often.
 - The answers are from about six months after surgery. The records say nothing about later.
-- Nobody here was left without surgery, so this can't say what waiting would do.
-- We don't ask about age. The page shows what the figure was at four ages. Where the files don't tell
+- Everybody here had the operation. So this can't say what happens if you wait.
+- We don't ask about age. The page shows what the figure was at four ages, as long as all regions are
+  counted. Where the files don't tell
   the age, it says of how many people that is so.
 - It was the first time that this joint was replaced. The records don't say whether a knee was full or
   partial.

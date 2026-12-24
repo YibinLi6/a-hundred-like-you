@@ -5,6 +5,7 @@ import { calm, el, fill } from "../../ui/dom.js";
 import { tell } from "../../ui/ears.js";
 import { panel } from "../../ui/panel.js";
 import { SPACE, t, together } from "../../ui/translate.js";
+import { since } from "../since.js";
 import { asListed, nearMisses } from "./spelling.js";
 import { ownWords } from "./usual.js";
 
@@ -76,13 +77,15 @@ function hospitalSearch(page, { id, onPick }) {
     },
     /**
      * Begins with a place the visitor has named in a message, so that one tap is enough. It is still
-     * they who choose. Returns the buttons with the names.
+     * they who choose. Returns the buttons with the names, or null when they have typed something else by then.
      */
     async heard(place) {
       box.value = place;
+      const isStill = since(() => box.value);
       await look();
+      if (!isStill()) return null;
       const names = [...found.children];
-      if (box.value === place && names.length > 0) fill(status, wrote(place), said || (names.length === 1 ? t`Is it this one?` : t`Is it one of these?`));
+      if (names.length > 0) fill(status, wrote(place), said || (names.length === 1 ? t`Is it this one?` : t`Is it one of these?`));
       return names;
     },
   };
@@ -109,7 +112,7 @@ export function hospital(page) {
   const says = el("div");
   const own = el("div", { class: "own" }, name, why, says);
   const element = el("section", { class: "part pair", id: "hospital" },
-    el("div", {}, el("h2", { class: "t-title", tabindex: "-1" }, t`Your hospital`), el("p", { class: "t-lead" }, t`Every hospital has its own desk. Ask yours what it can say alone.`)),
+    el("div", {}, el("h2", { class: "t-title", tabindex: "-1" }, t`Your hospital`), el("p", { class: "t-lead" }, t`See how it went at your hospital. Most have a page here.`)),
     el("div", {}, search.element, own));
   let question = null;
   let guessed = null; // { place, code }: what the visitor wrote, and the hospital the page took from it
@@ -203,8 +206,9 @@ export function askForHospital(page, { heard, signal }) {
     if (!heard) return search.clear();
     // The focus goes to the only one that fits. Among several it stays above them, where no phone puts
     // its keyboard over the names.
-    search.heard(heard).then(([first, ...others]) => {
-      if (!others.length) (first ?? sheet.body.querySelector("input")).focus();
+    search.heard(heard).then((names) => {
+      if (!names || !sheet.element.isConnected) return;
+      if (names.length < 2) (names[0] ?? sheet.body.querySelector("input")).focus();
       tell(search.says);
     });
   });

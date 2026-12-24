@@ -2,8 +2,10 @@
 // sown, and which line stands in which month. No AI has a part in any of it. page/fridge-page.js shows it.
 
 import { MOST, thatFit } from "../agents/plan.js";
+import { topicsIn } from "../agents/topics.js";
 import { NEW_JOINT } from "../count/sentences.js";
 import { inEnglish, list, t, together } from "../ui/translate.js";
+import { lifeIn, ruledOut } from "./life.js";
 import { monthAfter } from "./months.js";
 
 /** What somebody told about their life, for whoever hasn't heard their words. life.js finds it. */
@@ -30,6 +32,23 @@ export function requestFor({ joint, life = [], goals = [] }) {
   const wanted = goals.map((id) => GOALS[suffixOf(id)]).filter(Boolean), wantsStairs = goals.some((id) => suffixOf(id) === "stairs");
   const told = life.filter((kind) => !(kind === "upstairs" && wantsStairs)).map((kind) => LIFE[kind]).filter(Boolean);
   return together(t`What should somebody do before and after ${NEW_JOINT[joint]}, month by month?`, told.length > 0 && t`They ${list(told)}.`, wanted.length > 0 && t`They want ${list(wanted)}.`);
+}
+
+/**
+ * What a request may say of a visitor: { life, goals }, for requestFor().
+ *
+ * Whoever writes of stairs may have some at home. Once they have said that there are none, in their words or with a No to
+ * the desk's question, stairs only count if they tell of some or want to climb them. A question says neither: "My mum is
+ * 82. Can she still climb stairs?" Nor does the goal that the page adds for it, so that it can show the number.
+ *
+ * :param goals: the goals they have kept
+ * :param asks: what our recovery desk has asked them back, as in asked-back.js, if it has
+ */
+export function knownOf({ finder, text }, goals, asks = null) {
+  const life = [...lifeIn(finder, text).keys()], hasNone = (asks?.question === "stairs" && asks.state === "no") || ruledOut(finder, text, "upstairs") !== null;
+  if (!hasNone && !life.includes("upstairs") && topicsIn(text).includes("stairs")) life.push("upstairs");
+  const isTheirs = ({ question, quote, by }) => !hasNone || suffixOf(question) !== "stairs" || Boolean(quote) || by !== "agent";
+  return { life, goals: goals.filter(isTheirs).map(({ question }) => question) };
 }
 
 /** Of what a gardener kneels for, the best known first. By their names in Sow Clock's catalogue. */

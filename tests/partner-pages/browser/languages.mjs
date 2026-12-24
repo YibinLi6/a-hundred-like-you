@@ -8,11 +8,11 @@ import { ask, FINGER, hear, inView, PHONE, press, visit, when, WIDE } from "../h
 const DESKS = {
   "the evidence desk": {
     card: "E13", box: { es: "¿Qué ayuda?", zh: "问问什么可能有帮助" }, english: "Ask what might help",
-    // A question, the card that answers it, and how the answer begins.
+    // A question, the card that answers it, and how the answer begins: a new knee is a full one, unless somebody says otherwise.
     asked: {
-      en: ["Does anything help me to kneel after a new knee?", "E01", "One kneeling lesson helped after a partial new knee."],
-      es: ["¿Qué me ayuda a arrodillarme con una rodilla nueva?", "E01", "Una sola clase para arrodillarse ayudó después de una prótesis parcial de rodilla."],
-      zh: ["换了膝关节以后，怎样才能跪下？", "E01", "换了部分膝关节后，上一节跪地练习课有帮助。"],
+      en: ["Does anything help me to kneel after a new knee?", "E02", "After a full new knee, kneeling lessons still need a proper test."],
+      es: ["¿Qué me ayuda a arrodillarme con una rodilla nueva?", "E02", "Clases para arrodillarse con una prótesis total de rodilla: todavía falta un buen estudio."],
+      zh: ["换了膝关节以后，怎样才能跪下？", "E02", "换了整个膝关节后，跪地练习课还缺一项像样的试验。"],
     },
   },
   "the recovery desk": {

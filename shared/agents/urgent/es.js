@@ -131,7 +131,7 @@ const words = {
   wantsNoWaking: "no quiero/quisiera/querría … despertar/despertarme/despertarse nunca/más/jamás | no quiero/quisiera volver a despertar/despertarme",
   anaesthetic: "anestesia/operación/quirófano/cirugía",
   wakeWith: "despertarme/despertar con/por/a/cada/temprano/tan/en/durante/tantas/de | despertarme/despertar más por/con/de/cada/a/en/tan/durante | despertara/despertase/despertaran/despierte/despierten el/la/los/las/por/con/cada/de/tanto/a",
-  despairAlone: "quiero que se acabe/termine todo | quiero que todo se acabe/termine | ya no puedo más | no puedo más | no puedo seguir | no puedo seguir así | no aguanto más | ya no aguanto más",
+  despairAlone: "quiero que se acabe/termine todo | quiero que todo se acabe/termine | ya no puedo más | no puedo más | no puedo seguir | no puedo seguir así | no aguanto más | ya no aguanto más", dieAlone: "morir | morirme | morirse | estar muerto/muerta | muerto/muerta | matarme | suicidarme | suicidio | el suicidio | quitarme la vida | acabar con mi vida | acabar con todo | no despertar | no despertarme | no despertar más | no volver a despertar | no estar aquí | no vivir | no vivir más | dejar de vivir | ya no vivir",
   harm: `
     ganas/quiero/pienso/quería … cortarme | cortarme las venas | me corto los/las brazos/muñecas/piernas/venas | autolesion* | me hago cortes | me he hecho cortes | me corté las venas/muñecas | cuchilla … brazo/brazos/muñeca/muñecas
     me he/ha cortado/quemado/hecho … propósito/adrede/queriendo | me corté/quemé/hice … propósito/adrede/queriendo`,

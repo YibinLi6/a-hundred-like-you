@@ -24,7 +24,9 @@ const NOT = new RegExp(`\\b(?:not|pas|nicht)(?: (?:my|the|a|her|his|left|right|n
 /** In other languages "no" is "not", too. So it counts only next to the other joint: "No es la rodilla, es la cadera." */
 const NOR = new RegExp(`\\b(?:no|non|nao|nie|nu)(?: (?:es|e|este|la|mi|de|il|al|mia|mio|o|a|do|da|meu|minha)){0,3} ${NAME}\\b`, "g");
 const JUST_NO = /^\s*(?:no|non|não|nao|nie|nu)\s*[,.;:!]/i;
-/** The one to be operated on, where somebody tells of both. */
+/** The one that is still to come, where somebody tells of both: "She had a new hip in May and needs a new knee." */
+const TO_COME = /(?<!\b(?:after|since|dont|doesnt|didnt|wont|not|never|longer) )\b(?:needs?|needing|wants?|gets?|getting|having|waiting for|down for|due for|considering|thinking (?:of|about)|offered) (?:(?:an?|the|my|her|his|their|left|right|other|second|total|full|partial|to have|to get) )*(?:new (?:left |right )?(knee|hip)\b|(knee|hip) (?:replac|operat|surg|done|doing|op\b))|\b(knee|hip) (?:is|comes) next\b/g;
+/** The one to be operated on, where nothing says which is first. */
 const OPERATED = /(?:new|replace\w*|replacement of the|operat\w* on (?:my|the|her|his)) (?:left |right )?(knee|hip)|(knee|hip) (?:replac|operat|surg)/;
 
 // What stands around a joint when somebody only says which one it is, a line for every language. The words come
@@ -65,6 +67,8 @@ export function jointIn(text) {
   if (joints.length < 2) return joints[0] ?? null;
   const { joints: left } = jointsIn(written.replace(JUST_NO, " "), NOT, NOR);
   if (left.length === 1) return left[0];
+  const toCome = new Set(Array.from(folded.matchAll(TO_COME), ([, ...joints]) => joints.find(Boolean)));
+  if (toCome.size === 1) return [...toCome][0];
   const [, one, other] = OPERATED.exec(folded) ?? [];
   return one ?? other ?? null;
 }

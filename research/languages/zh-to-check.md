@@ -38,7 +38,7 @@ To see them in place, write your first message on the page in Chinese.
 | 11 * | 30 more could, but with more difficulty. 58 could not. | 另有30人能做到，但困难更大。58人做不到。 |
 | 12 | And the pain? Of everyone, 88 of 100 had less than before. | 那疼痛呢？所有人里，每100人中有88人痛得比手术前轻。 |
 | 13 | Counted from 10,068 women with a disability who could not kneel down and get up again before the operation. | 统计了10,068位手术前不能跪下再站起来的有残疾的女性。 |
-| 14 | Give or take: 10 to 15. One in four who had the operation is counted. | 大致在10到15之间。每四个做过手术的人中，有一个被统计在内。 |
+| 14 | Give or take: 10 to 15. We know the result of one operation in four. | 大致在10到15之间。每四台手术里，我们只知道一台的结果。 |
 | 15 | It is what happened to other people, not a forecast for you. | 这是其他人的情况，不是对您的预测。 |
 | 16 | What went wrong for some: trouble with the wound, trouble passing water, a reaction to a drug, back in hospital | 有些人遇到的问题：伤口出问题、小便有问题、对药物有不良反应、又住过院 |
 | 17 | The hospital does not run this desk and has not checked it. | 这个网页不是医院做的，医院也没有检查过。 |

@@ -114,8 +114,8 @@ test("what the text says without a number is what the files say", async () => {
   const { in_the_files: seen, returned } = who.hospitals_with_many_and_with_few;
   const [low, high] = returned.kneeling["10_more_in_100"].same_hospital_from_year_to_year.range;
   assert.ok(low < 0 && high > 0, "and that can be chance");
-  const { four_groups: four } = seen.our_example;
-  assert.ok(four.at(-1).points >= four[0].points, "the answer would be lower at hospitals where we see more people. It isn't.");
+  const { four_groups: four, highest_less_lowest: { points: higher, range: atLeast } } = seen.our_example;
+  assert.ok(atLeast[0] > 0 && higher < 5, "It is a little higher there.");
   const quarter = four.reduce((sum, { people }) => sum + people, 0) / 4;
   assert.ok(four.length === 4 && four.every(({ people }) => Math.abs(people / quarter - 1) < 0.02), "four groups, each with a quarter of the people");
 
@@ -186,6 +186,8 @@ test("a statistician's questions stand there as our research answers them", { sk
 
 test("the two tables show every goal's score as it stands in the file, best first", { skip }, async (t) => {
   const page = await open(t);
+  const heads = await page.locator("#against thead tr").evaluateAll((all) => all.map((row) => row.innerText.replace(/\s+/g, " ").trim()));
+  assert.deepEqual(heads, Array(2).fill("Score for each goal Our count Full model"), "or a score looks like so many people out of a hundred");
   for (const [i, joint] of ["knee", "hip"].entries()) {
     const rows = await page.locator("#against table").nth(i).locator("tbody tr").evaluateAll((all) => all.map((row) => [...row.cells].map((cell) => cell.innerText.trim())));
     const own = questions.filter((question) => question.kind === "goal" && question.joint === joint);
@@ -253,8 +255,9 @@ test("the people we don't see: the reader says how many of them could kneel, and
   }
 });
 
-test("where we see more people, the answer to our example is not lower, and the table says so", { skip }, async (t) => {
+test("where we see more people, the answer to our example is a little higher, and the table and the text say so", { skip }, async (t) => {
   const page = await open(t);
+  assert.match(await textOf(page, "#unseen .tell"), /would be lower at hospitals where we see more people\. It is a little higher there\./);
   const rows = await page.locator("#unseen [data-groups] tr").evaluateAll((all) => all.map((row) => [...row.cells].slice(1).map((cell) => cell.innerText.trim())));
   const { four_groups: four } = who.hospitals_with_many_and_with_few.in_the_files.our_example;
   assert.deepEqual(rows, [four.map(({ of_100: of }) => String(Math.round(of))), four.map(({ points }) => String(Math.round(points)))]);

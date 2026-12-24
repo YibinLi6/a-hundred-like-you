@@ -6,7 +6,8 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-SCRIPTS = ["codes", "figures", "published", "cells", "unseen", "ranges", "range_rule", "hospitals", "missing", "age", "rows", "claims", "next_year"]
+SCRIPTS = ["codes", "figures", "published", "cells", "unseen", "ranges", "range_rule", "hospitals", "missing", "age", "groups",
+           "compared", "rows", "claims", "next_year"]
 IS_BUILT = (HERE.parents[1] / "dist" / "local" / "main" / "epoch.json").exists()
 LEFT_OUT = [] if IS_BUILT else ["cells", "hospitals"]  # they look at the hospitals' pages, which the build makes
 

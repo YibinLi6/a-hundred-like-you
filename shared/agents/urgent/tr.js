@@ -144,7 +144,7 @@ const words = {
   despair: `
     her şey* … bitsin/bitse/bitmesini | her şey* … sona ersin | çıkış yolu/yolum yok/göremiyor*/kalmadı | bensiz … iyi*/rahat* | yaşayacak/dayanacak gücüm yok/kalmadı | kimsenin bana ihtiyacı yok | herkese yük oluyorum/oldum/yüküm | ölse/ölsem … iyi/kurtul* | uyanmak istemediğini/istemediğimi | sonsuza … uyu* | Allah/Rabbim … canımı/yanına/beni al* | ölümü/ölmeyi bekli* | sadece/herkese … yüküm | yok olmak/kaybolmak istiyorum | hiçbir işe yaramıyorum`,
   despairAlone: "artık dayanamıyorum | dayanamıyorum | dayanamıyorum artık | artık yapamıyorum | yapamıyorum artık | bitsin artık | artık bitsin | devam edemiyorum",
-
+ dieAlone: "ölmek | ölüp gitmek | ölü olmak | kendimi öldürmek | kendimi asmak | intihar | intihar etmek | canıma kıymak | hayatıma son vermek | hayatımı bitirmek | bir daha uyanmamak | uyanmamak | hiç uyanmamak | yaşamamak | artık yaşamamak",
   cantGoOn: "artık devam edem* | devam edecek gücüm yok/kalmadı",
   withWhat: "böyle/işe/işime/spora/tedaviye/yürümeye/çalışmaya/bahçe*/egzersiz*/diz*/kalça* … devam | devam … böyle/işe/tedaviye/diz*/kalça*",
   bleeding: "dışkı*/kaka* … siyah/kan/kanlı/katran",

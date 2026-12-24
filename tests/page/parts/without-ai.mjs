@@ -41,7 +41,7 @@ export function withoutAi(world) {
       const goal = width > 1000 ? "knee-limp" : "knee-stand", { model } = world.sites;
       const page = await open(t, goal, { told: [["tablets", "I can't take ibuprofen"]], width, height });
       await openSlips(page);
-      assert.match(await textOf(page, "#guide .offer"), /^You wrote “I can't take ibuprofen”\. Shall I ask two other websites\? They are ours too\./);
+      assert.match(await textOf(page, "#guide .offer"), width > 1000 ? /^You wrote “I can't take ibuprofen”\. Shall I ask two other websites\? They are ours too, each with its own subject\./ : /^You wrote “I can't take ibuprofen”\. Shall I ask two other websites\? They are ours too\. [^,]/);
       const words = await askBoth(page);
       assert.match(words.join(" | "), /^What should somebody who can't take some painkillers do before a new knee\? \| What helps people .* after a new knee\?$/);
       assert.equal(await page.locator("dialog[open]").count(), 0, "nobody asks a second time");
@@ -52,7 +52,7 @@ export function withoutAi(world) {
       assert.deepEqual(words.map((one) => model.askedAbout(one).length), [0, 0], "no AI read them");
 
       const list = await listOf(page);
-      for (const one of words) assert.ok(list.includes(`${one} No AI took part. ${BY_CODE} It answered:`) && list.includes(`, ${one.length} characters`), list);
+      for (const one of words) assert.ok(list.includes(`${one} No AI took part. ${BY_CODE} It answered:`), list);
     });
 
     test(`with no AI on, a typed question for a desk goes there after a yes, at ${width}x${height}`, async (t) => {
@@ -123,7 +123,7 @@ export function withoutAi(world) {
       if (speaks && !isGone) assert.equal(english, "");
       if (!speaks) assert.equal(titles.reduce((rest, title) => rest.replace(title, ""), english).replace(/[\s().]/g, ""), "");
       const list = await listOf(page);
-      if (speaks) assert.match(list, /localhost:\d+, \d+ caracteres .* No ha intervenido ninguna IA\. /);
+      if (speaks) assert.match(list, /localhost:\d+ .* No ha intervenido ninguna IA\. /);
     });
   }
 

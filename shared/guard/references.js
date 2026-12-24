@@ -4,6 +4,9 @@
 //   [partly:knee-kneel] [rest:knee-kneel]                          what became of the others
 //   [everyone:knee-kneel:partly] [everyone:knee-kneel:rest]        the same, among everyone
 //   [better:knee-kneel] [same:knee-kneel] [worse:knee-kneel]       next to their own answer before
+//   [everyone:knee-kneel:woman]                                    the same for one group: all women
+//   [count:knee-kneel:woman]                                       and the women who are like the visitor otherwise
+//   [everyone:knee-kneel:woman:80-or-over]                         and for those who have several things in common
 //   [E07] [H03]                                                    a card of a partner desk
 //   [RRF:knee-kneel]                                               one hospital's own figure
 //   [RRF:knee-kneel:usual] [RRF:knee-kneel:low] [RRF:...:high]     what is usual there, and chance
@@ -12,7 +15,9 @@
 // meant is clear, so it is read. Whether it is true is decided later, by looking it up.
 
 const QUESTION = "(?:knee|hip)-[a-z]+";
-const NUMBER = new RegExp(`^(?:(?:count|everyone|people|partly|rest|better|same|worse):(${QUESTION})|everyone:(${QUESTION}):(?:partly|rest))$`, "i");
+/** What people have in common who are a group of their own. sites/main/js/compare/groups.js counts them. */
+const GROUP = "(?:woman|man|(?:no-)?disability|(?:not-)?anxious|(?:not-)?long|before-[0-4]|illnesses-[0-2]|under-60|60-to-69|70-to-79|80-or-over)";
+const NUMBER = new RegExp(`^(?:(?:count|everyone|people|partly|rest|better|same|worse):(${QUESTION})|everyone:(${QUESTION}):(?:partly|rest)|(?:count|everyone):(${QUESTION}):${GROUP}|everyone:(${QUESTION})(?::${GROUP}){2,4})$`, "i");
 const BARE_QUESTION = new RegExp(`^${QUESTION}$`, "i");
 const CARD = /^([EH])(\d{1,3})$/i;
 const HOSPITAL = new RegExp(`^([A-Z0-9]{3,6}):(${QUESTION})(:(?:usual|low|high))?$`, "i");
@@ -24,8 +29,8 @@ export function readReference(raw) {
   const text = String(raw ?? "").trim().replace(/\s*:\s*/g, ":");
   let found = NUMBER.exec(text);
   if (found) {
-    const [ref, question, among] = found.map((part) => part?.toLowerCase());
-    return { kind: "number", ref, question: question ?? among };
+    const [ref, ...questions] = found.map((part) => part?.toLowerCase());
+    return { kind: "number", ref, question: questions.find(Boolean) };
   }
   if (BARE_QUESTION.test(text)) return { kind: "number", ref: `count:${text.toLowerCase()}`, question: text.toLowerCase() };
   found = CARD.exec(text);

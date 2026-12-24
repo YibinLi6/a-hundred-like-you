@@ -10,7 +10,7 @@ import { deskOf } from "./desk.js";
 
 /** What goes out. The desks read English. Whoever reads another language has to know what the words mean before they go. */
 export const wordsOf = ({ request, says }) => (spokenNow() === ENGLISH ? el("q", {}, request)
-  : [el("q", {}, says), SPACE, el("span", { class: "sent" }, t`It goes out in English:`, SPACE, el("q", { lang: ENGLISH.code }, request))]);
+  : [el("q", { class: "whole-words" }, says), SPACE, el("span", { class: "sent" }, t`It goes out in English:`, SPACE, el("q", { lang: ENGLISH.code }, request))]);
 
 const ASK = { evidence: t`Ask the evidence desk`, recovery: t`Ask the recovery desk` };
 export const OUT_OF_REACH = { evidence: t`The evidence desk can't be reached right now.`, recovery: t`The recovery desk can't be reached right now.` };
@@ -24,7 +24,7 @@ export const OUT_OF_REACH = { evidence: t`The evidence desk can't be reached rig
 export function letters({ agents, ask, onAsk, onAnswer }) {
   const picture = el("div", { class: "given waits" }), foot = el("div", { class: "row" });
   const element = el("div", { class: "letters" }, picture, foot);
-  const button = el("button", { class: "btn", type: "button", onClick: send });
+  const button = el("button", { class: "btn", type: "button", dataset: { careful: "" }, onClick: send });
   let open = []; // the letters that can be read there, one for each desk: [{ id, request, says, site }]
   let asked = []; // the ids of those that were sent last. One that is still open got no answer
   let isAsking = false;

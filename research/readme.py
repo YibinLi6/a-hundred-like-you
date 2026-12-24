@@ -38,7 +38,9 @@ def in_short():
   was {typical["off_by"]} points off. Chance alone would leave {typical["chance_would_leave"]}.
 - **The counting is right.** NHS England publishes some of the same figures for {TESTED_ON} and {LAST}. Ours are within
   {apart:.0f} point{"s" * (round(apart) != 1)} of them. An AI that had not seen the project counted the figures again with [programs
-  of its own](recount/), and they were the same. [Its review](../review/statistician.md) says what stays open.
+  of its own](recount/), and they were the same. One that had worked on this folder did so for "Why 12 and not 30?", where the
+  page counts other people, too: [every row was the same](recount/compared.py). [Their
+  review](../review/statistician.md) says what stays open.
 - **They describe a group, not you.** For pain, knowing how somebody starts out hardly helps to tell how it will go for one person.
 - **We see {100 - unseen} of 100 people who had the operation.** At hospitals where we see more, the figures are no lower. But
   how the others did, nobody can tell from these records.
@@ -375,7 +377,7 @@ How each thing was done:
 - **Full models**: a logistic regression with a penalty chosen by cross-validation, and gradient boosted trees.
 - **Between hospitals**: the Paule-Mandel estimate of the true variance of each hospital's gap from what its matched patients
   would be expected to report, with a Q-profile interval. One hospital has two limits around that expectation, both binomial. Inside
-  the one at 95% the page says "within what chance does". Outside the one at {100 * LIMITS:g}% it says that chance alone hardly
+  the one at 95% the page says that the figure is nothing unusual. Outside the one at {100 * LIMITS:g}% it says that chance alone hardly
   explains the difference.
 - **Swapped answers**: for each question, hospital and year we fit the share of forms with the scale turned round. What to
   expect comes from the person's answers about their health in general, or, for the other questions, from the twelve about the

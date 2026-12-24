@@ -342,7 +342,7 @@ test("what is usual at a hospital comes from its usual.json, and only as our bui
   const count = await open();
   const { figure } = await count.own("RRF", KNEEL), here = USUAL.RRF.figures[KNEEL];
   assert.deepEqual(await count.usual("RRF", KNEEL), { ok: true, figure: here });
-  assert.match(sayChance(count.catalogue.questions[0], figure.of100, here, DESKS).sentence, /^\d+ is within what chance does: 28 would be usual/);
+  assert.match(sayChance(count.catalogue.questions[0], figure.of100, here, DESKS).sentence, /^28 would be usual\. By chance alone, .+, so \d+ is nothing unusual\.$/);
   assert.deepEqual(await count.usual("RRF", "knee-stairs"), { ok: true, figure: null }, "a question without a figure");
   assert.deepEqual(await count.usual("R0A", KNEEL), { ok: true, figure: null, notCompared: USUAL.R0A.notCompared });
 

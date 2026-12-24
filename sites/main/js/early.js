@@ -26,6 +26,8 @@ addEventListener("pageshow", () => { leaving = false; });
 
 document.addEventListener("click", (event) => {
   const tapped = event.target.closest("a, #arrive button, #language, #ai"), box = document.getElementById("say");
+  // Whoever goes to the box after a tap wants to write, and nothing may take them away from it later.
+  if (event.target === box && held && !held.matches("[type=submit], #language")) forget();
   if (!tapped) return;
   if (tapped.matches("a")) return forget(); // it needs no script
   event.preventDefault();
@@ -78,16 +80,26 @@ export function offer(code) {
   const button = document.getElementById("language");
   button.hidden = !code;
   if (!code) return;
-  const words = OFFERS[code].map((text) => Object.assign(document.createElement("span"), { textContent: text }));
+  const [full, brief] = OFFERS[code], words = [full, brief].map((text) => Object.assign(document.createElement("span"), { textContent: text }));
   words[1].className = "brief";
   button.lang = code;
-  button.setAttribute("aria-label", OFFERS[code][0]);
+  // On a phone one sees only the brief one. Whoever speaks to the phone says what they see, and whoever listens needs the full one.
+  button.setAttribute("aria-label", brief === full ? full : `${brief}, ${full}`);
   button.replaceChildren(...words);
 }
 
-// The button is there with the first picture. If it came later, our name beside it would break in two, and push down everything below.
-if (document.getElementById("language")) offer(rather);
-else document.addEventListener("DOMContentLoaded", () => offer(rather));
+/** Where our free AI answers, the page is built with "AI guide: on". Whoever turned it off never reads that. */
+function sayOff() {
+  const button = document.getElementById("ai");
+  if (!button.hasAttribute("data-on") || !memory.read()?.agents?.off) return;
+  button.removeAttribute("data-on");
+  button.textContent = "Set up the AI\u00A0guide";
+}
+
+// Both buttons are there with the first picture. If one came later, our name beside it would break in two, and push down everything below.
+const fillHeader = () => { offer(rather); sayOff(); };
+if (document.getElementById("language")) fillHeader();
+else document.addEventListener("DOMContentLoaded", fillHeader);
 
 // In a browser that is too old, waiting helps nobody.
 if (isTooOld && document.getElementById("trouble")) giveUp();

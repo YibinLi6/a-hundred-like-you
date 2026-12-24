@@ -7,7 +7,6 @@ import { isEnglish, languageOf } from "../agents/language.js";
 import { contentWords, findExact, fold, hasWord } from "../agents/quotes.js";
 import { topicsIn } from "../agents/topics.js";
 import { readReference } from "../guard/references.js";
-import { askedFor } from "./page/whose.js";
 import { sentencesIn, speaks } from "./sentences.js";
 
 const MOST = 9;
@@ -61,7 +60,7 @@ export function readyQuestions({ goals, cards, figures, finder, told }) {
   const inEnglish = (line) => ({ ...line, ask: ownWords(line, "en") });
   const asked = goals.filter((goal) => goal.question);
   // "I will be helping at home" is a question of those who help, and not of somebody who has a helper.
-  const helps = askedFor(told) !== null || topicsIn(told).includes("looking after");
+  const helps = Boolean(finder.english && finder.openly?.askedFor(told)) || topicsIn(told).includes("looking after");
   const isTheirs = ({ ask, situations }) => ask && (helps || !situations?.includes("carer"));
   const fromCards = (desk, kind) => shareOut(cards.filter((card) => card.desk === desk && isTheirs(card)), asked, finder, told)
     .map(({ card, goal }) => ({ id: card.ref, kind, goal, source: card.ref, about: card.title, asked: true, ask: card.ask }));

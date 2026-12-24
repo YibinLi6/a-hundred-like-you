@@ -45,7 +45,7 @@ const OTHERS = {
 };
 
 // How the age mattered, where it did.
-const FEWER = { young: "60岁以下的人这个数字稍低一些", old: "80岁及以上的人这个数字稍低一些" };
+const BY_AGE = { young: "，60岁以下的人这个数字稍低一些", old: "，80岁及以上的人这个数字稍低一些", each: "，本页可以按年龄分别统计这个数字", none: "" };
 
 export default {
   label: { knee: "换膝关节", hip: "换髋关节" },
@@ -74,7 +74,7 @@ export default {
   topics: { now: "手术前的情况", disability: "有没有残疾", conditions: "其他疾病", sex: "性别", long: "问题持续了多久", anxious: "是否焦虑或情绪低落" },
   sameAnswers: (n, topics) => `这是${n}位在以下方面和您回答相同的人：${topics}。`,
   everybody: (n, joint) => `这是所有换过${JOINT[joint]}并回答了这个问题的人，共${n}人。`,
-  ages: ({ joint, fewer }) => `换${JOINT[joint]}的人大多在60到79岁之间，${FEWER[fewer] ?? "年龄对这个数字影响不大"}。`,
+  ages: ({ joint, byAge }) => `换${JOINT[joint]}的人大多在60到79岁之间${BY_AGE[byAge]}。`,
 
   wentWrong: ({ when, joint, wound, urine, allergy, bleeding, readmitted, again }) =>
     `${when}，每100人中有${wound}人说伤口出过问题，${urine}人小便有问题，${allergy}人用药后有过敏或其他反应，${bleeding}人出过血；${readmitted}人又住过院，${again}人已经在同一个${JOINT[joint]}上又做过手术。`,
@@ -121,7 +121,7 @@ export default {
   inEnglish: "这段内容是英文。没有AI，我无法翻译。",
   byWords: "我在您写的内容里找了关键词。",
   check: "请核对一下。",
-  keepRest: "请保留正确的，去掉其余的。",
+  leaveOut: "请去掉不对的，然后继续。",
   nothingNew: "我在您写的内容里找了关键词，没有找到新的内容。",
   noGoal: "我没有从中找到目标。请点选对您重要的事，或换一种说法。",
   otherFigure: "那个数字是怎么算出来的，从这里没法知道。",
@@ -131,6 +131,7 @@ export default {
   abroad: "这里只统计由英格兰的NHS付费的手术，所以看不出在别的国家怎么样。",
   partial: "记录里没有说明哪些膝关节只换了一部分，所以这里没法统计。您的外科医生知道说的是哪一种。",
   both: "本页统计的是手术，所以做过两次的人可能在这里出现两次。记录里没有说明是哪些人。",
+  otherJoint: "没有问过大家别的关节疼不疼。这些数字说的是做了手术的那个关节。",
   redone: "这里只统计第一次手术，所以看不出新关节再换一次会怎么样。",
   paid: "这里只统计由NHS付费的手术，不管是在哪里做的。",
   waiting: "这里统计的人都做了手术，所以看不出如果再等一等会怎么样。",
@@ -138,6 +139,7 @@ export default {
   ifTheyDidWorse: (worse, everyone) => `如果他们差的程度和填表时需要帮忙的人一样，那么所有人里，每100人中有${worse}人，而不是${everyone}人。`,
   howSure: "更多说明见本页的“这个数字有多可靠”。",
   nobodyCounted: "这里没有人统计过这个。您的外科医生可以告诉您，以您的健康状况，风险有多大。",
+  sorry: "请您节哀。",
   lasts: "当时没有问过人们新关节能用多久。您的外科医生可以告诉您目前所知的情况。",
   notOurs: "这由您和您的外科医生决定。本页只显示其他人后来怎么样。",
   noRanking: "本页没有关于个别外科医生的信息，也不给医院排名。请告诉我您去的是哪家医院，我可以去问问在那里做手术的人后来怎么样。",
@@ -168,7 +170,7 @@ export default {
   closest: (question, could) => `最接近的问题是：有多少人${could}？`,
   whichJoint: "是膝关节，还是髋关节（胯部）？",
   choice: "做不做手术由您和您的外科医生决定。",
-  keep: () => "请保留正确的内容。",
+  ifRight: "如果没错，请继续。",
   nothingHeard: "我没有从中找到可以统计的内容，您希望能重新做什么？如果现在有人需要帮助，请拨打999；如果不确定，请拨打111。",
   thereAlready: "这已经在页面上了。",
   ofEveryone: "这是所有人的情况。",

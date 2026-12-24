@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { load } from "./helpers/source.mjs";
 
-const { inClauses, Line, patternOf, plain, shareIn, vocabularyOf } = await load("shared/agents/phrases.js");
+const { inClauses, Line, long, makeNext, matchesOf, patternOf, plain, quick, shareIn, vocabularyOf } = await load("shared/agents/phrases.js");
 const { Reading } = await load("shared/agents/urgent/reading.js");
 
 const LINES = {
@@ -47,6 +47,24 @@ test("a phrase can be all somebody wrote, with some words before it and with fil
   const chinese = { lost: "怎么办", fillers: "那/呢" };
   assert.ok(isAll("那怎么办呢？", chinese));
   assert.ok(!isAll("楼梯怎么办？", chinese));
+});
+
+test("some words may stand before such a phrase, and small talk only up to a comma", () => {
+  const words = { lost: "what to do | thanks bye", fillers: "ok/please", openings: "by the way | one more thing", smallTalk: "great/thanks | can i ask something" };
+  const isAll = (text) => new Reading([text], words).isAll("lost"), isSmallTalk = (text) => new Reading([text], words).isSmallTalk;
+  for (const text of ["By the way what to do?", "OK, one more thing: what to do please?", "Great, thanks, what to do?", "OK great, by the way, what to do?", "Can I ask something, what to do?", "Thanks, bye", "Great, thanks, bye"]) assert.ok(isAll(text), text);
+  for (const text of ["Great what to do", "What to do by the way", "What to do, great", "My knee, what to do?", "Great, my knee, what to do?", "Great, thanks"]) assert.ok(!isAll(text), text);
+  for (const text of ["Great, thanks.", "OK", "OK, can I ask something, please?", "One more thing:"]) assert.ok(isSmallTalk(text), text);
+  for (const text of ["Great knee", "Thanks, my knee", "What to do?", "?"]) assert.ok(!isSmallTalk(text), text);
+  const chinese = (text) => new Reading([text], { lost: "怎么办", openings: "那/那么 | 另外" }).isAll("lost");
+  assert.ok(chinese("那么，另外怎么办？") && !chinese("膝盖怎么办？"));
+});
+
+test("however many small words stand in a row, they are read in no time", () => {
+  const words = { lost: "what to do", fillers: "hi/all", openings: "hi all", smallTalk: "hi all | all hi" }, row = "hi all ".repeat(300), start = performance.now();
+  assert.ok(new Reading([`${row}what to do`], words).isAll("lost"));
+  assert.ok(new Reading([row], words).isSmallTalk && !new Reading([`${row}knee`], words).isSmallTalk);
+  assert.ok(performance.now() - start < 2000);
 });
 
 test("a comma is kept only where it is asked for", () => {
@@ -94,6 +112,26 @@ test("for that it only makes a pattern of the few phrases whose words are there"
   assert.equal(line.sourceFor("when can i drive a car again"), patternOf("drive/driving … again"));
   assert.equal(line.sourceFor("i was swimming in the sea"), patternOf("swim*"));
   assert.equal(line.sourceFor("ask the nurse"), patternOf("a/the/your doctor/nurse"));
+});
+
+test("a long pattern finds what it would find anywhere else, in every text from its start", () => {
+  const texts = ["", "a knee, a new knee and 👩‍🦽 a hip", "膝盖和髋", "nothing"], sources = ["a (?<new>new )?(?:knee|hip)", "(?:)", "(?=k)|髋|\\p{Emoji_Presentation}", "~+"];
+  for (const source of sources) {
+    const pattern = quick(new RegExp(source, "gu"));
+    for (const text of [...texts, ...texts]) {
+      pattern.lastIndex = 3; // left there by whoever used it before
+      const [found, all] = [matchesOf(text, pattern), [...text.matchAll(new RegExp(source, "gu"))]].map((some) => some.map(({ 0: words, index, groups }) => ({ words, index, ...groups })));
+      assert.deepEqual(found, all, `${source} in "${text}"`);
+    }
+  }
+});
+
+test("a long pattern can be made before it is needed, one at a time and each of them once", () => {
+  while (makeNext()) ; // those of the files that are here already
+  const made = [], marked = ["knee", "hip"].map((word) => long(Object.assign(new RegExp(word), { [Symbol.search]: () => made.push(word) })));
+  assert.deepEqual(marked.map(({ source }) => source), ["knee", "hip"], "it is the same pattern afterwards");
+  assert.deepEqual([made.length, makeNext(), made.length, makeNext(), makeNext()], [0, true, 1, true, false]);
+  assert.deepEqual(made, ["knee", "hip"]);
 });
 
 test("a vocabulary tells how many words of a text it has", () => {

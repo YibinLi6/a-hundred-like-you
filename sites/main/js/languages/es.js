@@ -48,7 +48,7 @@ const OTHERS = {
 };
 
 // How the age mattered, where it did.
-const FEWER = { young: "entre los menores de 60 años esta cifra era un poco más baja", old: "a partir de los 80 años esta cifra era un poco más baja" };
+const BY_AGE = { young: ", y entre los menores de 60 años esta cifra era un poco más baja", old: ", y a partir de los 80 años esta cifra era un poco más baja", each: ", y esta página puede contar la cifra para cada edad", none: "" };
 
 export default {
   label: { knee: "Prótesis de rodilla", hip: "Prótesis de cadera" },
@@ -76,7 +76,7 @@ export default {
   topics: { now: "cómo era antes de la operación", disability: "tener o no una discapacidad", conditions: "otras enfermedades", sex: "ser mujer u hombre", long: "desde cuándo tenían el problema", anxious: "sentir ansiedad o desánimo" },
   sameAnswers: (n, topics) => `Son ${n} personas que respondieron lo mismo que usted sobre esto: ${topics}.`,
   everybody: (n, joint) => `Son todas las personas con una prótesis ${JOINT[joint].of} que respondieron a esta pregunta: ${n}.`,
-  ages: ({ joint, fewer }) => `La mayoría de quienes recibieron una prótesis ${JOINT[joint].of} tenían entre 60 y 79 años, y ${FEWER[fewer] ?? "la edad cambiaba poco esta cifra"}.`,
+  ages: ({ joint, byAge }) => `La mayoría de quienes recibieron una prótesis ${JOINT[joint].of} tenían entre 60 y 79 años${BY_AGE[byAge]}.`,
 
   wentWrong: ({ when, joint, wound, urine, allergy, bleeding, readmitted, again }) =>
     `${when}, ${wound} de cada 100 personas dijeron haber tenido problemas con la herida, ${urine} problemas para orinar, ${allergy} una reacción a un medicamento y ${bleeding} sangrado; ${readmitted} habían vuelto al hospital y ${again} habían tenido otra operación en ${JOINT[joint].same}.`,
@@ -123,7 +123,7 @@ export default {
   inEnglish: "Esto está en inglés. Sin una IA no puedo traducirlo.",
   byWords: "He buscado palabras clave en lo que ha escrito.",
   check: "Compruébelo.",
-  keepRest: "Quédese con lo que sea correcto y quite lo demás.",
+  leaveOut: "Quite lo que no sea correcto y siga adelante.",
   nothingNew: "He buscado palabras clave en lo que ha escrito y no he encontrado nada nuevo.",
   noGoal: "No he encontrado ningún objetivo en eso. Toque lo que le importa o dígalo con otras palabras.",
   otherFigure: "Desde aquí nadie puede decir cómo se calculó la otra cifra.",
@@ -133,6 +133,7 @@ export default {
   abroad: "Aquí solo se cuentan operaciones que pagó el NHS de Inglaterra, así que esta página no puede decir cómo es en otro país.",
   partial: "Los registros no dicen qué prótesis de rodilla eran parciales, así que aquí nadie puede contarlo. Su cirujano sabe de cuál se trata.",
   both: "Esta página cuenta operaciones, así que alguien con dos prótesis puede aparecer dos veces. Los registros no dicen quién es.",
+  otherJoint: "A nadie se le preguntó si también le duele otra articulación. Las cifras son de la articulación operada.",
   redone: "Aquí solo se cuentan las primeras operaciones, así que esta página no puede decir cómo va cuando una prótesis se cambia otra vez.",
   paid: "Aquí solo se cuentan operaciones que pagó el NHS, se hicieran donde se hicieran.",
   waiting: "Aquí todas las personas se operaron, así que esta página no puede decir qué pasaría si se espera.",
@@ -140,6 +141,7 @@ export default {
   ifTheyDidWorse: (worse, everyone) => `Si les hubiera ido peor en la misma medida que a quienes necesitaron ayuda con el formulario, serían ${worse} de cada 100 entre todas las personas, y no ${everyone}.`,
   howSure: "El apartado \"¿Es fiable esta cifra?\" de esta página explica más.",
   nobodyCounted: "Nadie contó eso aquí. Su cirujano puede decirle cuál es el riesgo para alguien con su salud.",
+  sorry: "Lo siento mucho.",
   lasts: "A nadie se le preguntó cuánto dura una prótesis. Su cirujano puede decirle lo que se sabe.",
   notOurs: "Eso lo deciden usted y su cirujano. Esta página solo muestra cómo les fue a otras personas.",
   noRanking: "Esta página no sabe nada de cirujanos concretos y no clasifica hospitales. Dígame cuál es su hospital y puedo preguntar cómo les fue a las personas operadas allí.",
@@ -169,7 +171,7 @@ export default {
   closest: (question, could) => `La pregunta más cercana: ¿cuántas personas ${could}?`,
   whichJoint: "¿Se trata de la rodilla o de la cadera?",
   choice: "Si debe operarse o no lo deciden usted y su cirujano.",
-  keep: () => "Quédese con lo que sea correcto.",
+  ifRight: "Si es así, siga adelante.",
   nothingHeard: "No he encontrado ningún objetivo en eso, así que dígame: ¿qué quiere volver a poder hacer? Si alguien necesita ayuda ahora mismo, llame al 999, o al 111 si tiene dudas.",
   thereAlready: "Eso ya está en la página.",
   ofEveryone: "Eso vale para todas las personas.",

@@ -7,7 +7,7 @@ import { describe, test } from "node:test";
 import { inRoot } from "../../../tools/files.mjs";
 import { CITEGUARD, citeGuard, THEIRS } from "../../agents/helpers/citeguard.mjs";
 import { openIn } from "../../agents/helpers/neighbour.mjs";
-import { hears, listen } from "../../page/helpers/ears.mjs";
+import { hears, listen, saidAfterName } from "../../page/helpers/ears.mjs";
 import { FINGER, PHONE, visit, when, WIDE } from "../helpers/browser.mjs";
 
 const read = (file) => JSON.parse(readFileSync(inRoot("sites", "evidence", file), "utf8"));
@@ -155,11 +155,12 @@ describe("whether the studies behind the evidence desk's cards still stand", whe
     assert.deepEqual([await sheetsIn(page), await ask(page, "Ask CiteGuard").isVisible(), await page.locator("#asked").isVisible()], [[0, 0, ALL], true, false], "no number has gone out");
   }, { ...FINGER, isSilent: true }));
 
-  test("it is said that it looks, and what it has found, each once", () => at("the evidence desk", WIDE, async (page) => {
+  test("it is said what goes there, that it looks, and what it has found, each once", () => at("the evidence desk", WIDE, async (page) => {
     await listen(page);
     await page.reload({ waitUntil: "networkidle" });
     await page.locator("#guide form").waitFor();
     await ask(page, "Ask CiteGuard").focus();
+    assert.equal(await saidAfterName(page), LANGUAGES["the evidence desk"].offer, "whoever comes with the Tab key hears what goes there");
     await page.evaluate(() => { globalThis.said.length = 0; });
     await page.keyboard.press("Enter");
     await settled(page);

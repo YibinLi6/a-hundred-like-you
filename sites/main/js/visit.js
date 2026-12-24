@@ -7,6 +7,7 @@
 import { Emitter } from "../agents/emitter.js";
 import { fold } from "../agents/quotes.js";
 import { studiesBehind } from "../agents/studies.js";
+import { learnCards } from "../agents/topics.js";
 import { Words } from "../agents/words.js";
 import { sayFigure } from "../count/say.js";
 import { findsKey } from "../guard/keys.js";
@@ -98,6 +99,7 @@ export class Visit extends Emitter {
     this.sheet = null;
     this.scene = "arrive";
     this.question = null; // the question on stage
+    this.comparison = null; // the same figures for other people, once somebody has asked for them: see compared()
   }
 
   #changed(what) {
@@ -139,6 +141,14 @@ export class Visit extends Emitter {
     this.#changed("joint");
     if (!BEFORE_THE_QUESTIONS.includes(this.scene)) this.go("heard"); // there they see what became of their goals
     return true;
+  }
+
+  /** What reads the visitor's own English can come after their first words. Then a joint that nobody saw in them is looked for once more. */
+  lookAgain(text) {
+    const joint = this.#joint ?? this.finder.jointIn(text);
+    if (joint === this.#joint) return;
+    this.#useJoint(joint);
+    this.#changed("joint");
   }
 
   /** Keeps another text in place of what was typed last, or none. */
@@ -315,7 +325,8 @@ export class Visit extends Emitter {
     const { goals, unasked } = this.#goalsIn(text, this.#joint || "knee");
     const refused = [];
     const accepted = new Map();
-    for (const finding of [...goals, ...unasked]) {
+    // "How many people die?" is no wish. It gets its answer from route.js.
+    for (const finding of [...goals, ...unasked.filter(({ quote }) => !this.finder.asksAboutDying(quote))]) {
       const { goal, why } = this.#take({ quote: finding.quote, question: finding.question, closest: finding.closest, by: "words" });
       if (goal) accepted.set(goal.id, goal);
       else refused.push({ quote: finding.quote, why });
@@ -446,7 +457,9 @@ export class Visit extends Emitter {
   /**
    * Counts the people like the visitor for one question. Returns the Answer of
    * shared/count, or { missing: [names] } while taps are open. The count for everyone
-   * (group "everyone") needs no taps. Without a group it shows the one the visitor chose
+   * (group "everyone") needs no taps. As long as some are open there is nobody like the
+   * visitor in it, whatever they said at another goal: they may have gone on to "My mum is
+   * 82. Can she still climb stairs?" Without a group it shows the one the visitor chose
    * last, or "like_me". onRegion hears from each region as it answers. `again` asks the
    * regions once more that did not. Without it nobody waits for them a second time.
    */
@@ -457,9 +470,9 @@ export class Visit extends Emitter {
     if (missing.length && group !== "everyone") return { missing };
     if (!this.count) throw new Error("The desks' tables are not open yet. Please wait a moment and try again.");
     await this.count.table(questionId, { onRegion, again });
-    const answer = this.count.answer(questionId, this.#aboutMe(question));
+    const answer = this.count.answer(questionId, missing.length ? {} : this.#aboutMe(question));
     const choice = this.#choices.get(questionId);
-    const step = answer.steps[choice?.step] ? choice.step : answer.chosen;
+    const step = choice?.step <= answer.chosen ? choice.step : answer.chosen; // a narrower one has too few people, now that a region is missing
     const asked = group || choice?.group || "like_me";
     this.#answers.set(questionId, { answer, step, asked, group: step === "everyone" ? "everyone" : asked });
     this.#changed("answer");
@@ -518,6 +531,14 @@ export class Visit extends Emitter {
     return Object.fromEntries(names.map((what, i) => [what, { people: change[what], of100: hundred[i] }]));
   }
 
+  /** Loads what counts a figure again for other people (compare/), and what it says in the visitor's language. */
+  async compared() {
+    const { Comparison } = await import("./compare/comparison.js");
+    this.comparison ??= new Comparison(this);
+    await this.comparison.learn(this.finder.language);
+    return this.comparison;
+  }
+
   /** The numbers behind the references, for the guard. For the page only. */
   numbers() {
     const { language } = this.finder;
@@ -539,6 +560,7 @@ export class Visit extends Emitter {
       numbers[`people:${id}`] = howMany(mine, language);
       for (const [what, { of100 }] of Object.entries(this.beyond(id))) put(`${what}:${id}`, { share: of100 / 100 });
     }
+    for (const [ref, step] of this.comparison?.figures(this.#everyones) ?? []) put(ref, step);
     return numbers;
   }
 
@@ -692,8 +714,10 @@ export class Visit extends Emitter {
       await this.count.table(questionId, { again });
       const { everyone, regions } = this.count.answer(questionId);
       if (!everyone.people) return known;
-      const all = { ...everyone, leftOut: namesOf(regions) };
+      const all = { ...everyone, leftOut: namesOf(regions) }, shown = this.#answers.get(questionId);
       this.#everyones.set(questionId, all);
+      // A region has come in since. All figures of a question on the page are about the same people, so the one on the stage is counted again.
+      if (shown && String(namesOf(shown.answer.regions)) !== String(all.leftOut)) await this.answer(questionId, { group: shown.asked });
       return all;
     } catch {
       return known; // the page says what it can without it
@@ -704,6 +728,14 @@ export class Visit extends Emitter {
   leftOutOf(ids) {
     const inAnswer = (id) => { const answer = this.#answers.get(id)?.answer; return answer?.everyone.people && namesOf(answer.regions); };
     return [...new Set(ids.flatMap((id) => inAnswer(id) || this.#everyones.get(id)?.leftOut || []))];
+  }
+
+  /**
+   * Whether a question can be counted for each age. The file with the ages has all regions in it. So while one of them is
+   * left out of the figure on the page, there are none: they would be about other people.
+   */
+  hasAges(id) {
+    return this.leftOutOf([id]).length === 0;
   }
 
   /** Every card and figure the page can show, for the guard. */
@@ -749,8 +781,8 @@ export class Visit extends Emitter {
    * Returns { accepted: [{ ask, askEn, source, goal }], refused: [{ ask, why }] }.
    */
   async writeSheet(proposal = {}) {
+    const [{ guard }] = await Promise.all([import("../guard/guard.js"), learnCards()]); // an agent writes it, so the guard is here by now
     if (!this.#isStillAsked()) return { accepted: [], refused: [{ ask: "", why: `The visitor has said meanwhile that it is their ${this.#joint}.` }] };
-    const { guard } = await import("../guard/guard.js"); // an agent writes it, so the guard is here by now
     const result = this.#paper.write(proposal, this.#ready(), { typed: this.text, theirs: this.finder.language, guard, finder: this.finder });
     if (result.accepted.length) this.#layOut();
     return result;
