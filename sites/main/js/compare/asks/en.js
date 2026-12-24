@@ -30,7 +30,7 @@ export default {
   // Why the figure is what it is
   why: `why … mine is/are/was/so/lower/worse/that/this | why is/are/s mine | why isnt/arent mine | why … my/our/her/his/their/the/this/that own/figure/number/result/chance/chances/odds/percentage/rate/score/numbers/figures/results/share
       why is/are/was/s it/that/this/they so/only/just/as/lower/less/fewer/worse/different/below/higher/better/not | why is/are there so/such few/little/a | why is/was/s it/that/this/they … for me/us/her/him/them | why is … lower/less/fewer/worse/different/below/higher than/from/for
-      why so/such/this/that few/low/little/bad/poor/small/much/different/high/a | why am/are/is/was i/we/he/she … below/behind/under/lower/worse/different/less/unlucky/far/bad/special | why do/does/did/are/can/could/should … people like me/us/her/him/them/mine
+      why so/such/this/that few/low/little/bad/poor/small/much/different/high/a | why am/are/is/was i/we/he/she … below/behind/under/lower/low/worse/different/less/unlucky/far/bad/poor/special | why do/does/did/are/can/could/should … people like me/us/her/him/them/mine
       why do/are/can/did/does/is/could others/other/they/everyone/everybody/people/most/more/fewer/so … better/more/less/worse/higher/fewer/easily/could/manage/do/can/well
       why only/just @number/a/one/so/few | why not @number/everyone/everybody/all/higher | why … not/isnt it/there/they/more more/higher/everyone | why isnt it/that/mine | why are there only/just
       why @number | why is/was/are it/that/mine/s @number | why it/that/mine is/was @number | why … @number and/but/not/instead/rather/when/if … @number | why … @number of/out/in … hundred/100
@@ -40,11 +40,13 @@ export default {
       what is/s it about me/us/her/him | whats it about me/us/her/him | what … about me … makes/make/made/different/lower/worse | what … counts/count/goes/works/speaks/going against me/us/her/him/them | what … wrong with me/us/her/him | what have/did i … done/do wrong
       what/whats … brings/bring/brought/bringing/pulls/pull/pulled/pulling/drags/drag/dragging/keeps/makes/make/made/puts … down/lower/low/worse | what lowers/lowered`,
   aboutIt: "that/thats/it/its/this/so/only/just … low/lower/less/few/fewer/little/bad/awful/worse/terrible/different/much | than everyone/others/most",
-  whyAlone: `why | why me | why us | why so | how come | why is that/it/this | why that/this | why is that so | why the difference | why such a difference | whats the reason | what is the reason | what are the reasons | any idea why
+  whyAlone: `is/was it/that/this my/our/her/his own fault | is/was it/that/this my/our/her/his fault | did/have i/we/she/he do/done something/anything wrong | what did/have i/we/she/he do/done wrong | am i to blame
+      why | why me | why us | why so | how come | why is that/it/this | why that/this | why is that so | why the difference | why such a difference | whats the reason | what is the reason | what are the reasons | any idea why
       why so few/low/little/bad/poor/small | how so | for what reason | what does that come from | where does that come from | but why | explain that/it/this/please | explain | how is that possible | how can that be | what explains that/it/this`,
   number: "0/1/2/3/4/5/6/7/8/9/10/11/12/13/14/15/16/17/18/19/2*/3*/4*/5*/6*/7*/8*/9*/twelve/thirty/half",
   few: `only/just/merely/barely _ | only a _ | so few/low/little/bad/poor/small | that/thats/its/thats very/really/awfully/so/pretty low/few/little/awful/terrible/bad/not many | not many | not much`,
-  compare: `compared/compare … with/to/against … everyone/everybody/others/average/rest/most … how/where … i/we/me/people/mine/my/she/he
+  compare: `am/are/is i/we/she/he … worse/better/lower/below/behind/different/unusual … than/from … others/most/everyone/everybody/average/rest/people | how do/does/did i/we/she/he compare
+      compared/compare … with/to/against … everyone/everybody/others/average/rest/most … how/where … i/we/me/people/mine/my/she/he
       people like me/her/him/us … compare/compared/against/than/versus/vs … everyone/everybody/others/average/rest | compare/compared … me/her/him/us/people … with/to/against … everyone/everybody/others/other/average/rest/most
       how … i/me/we/she/he … compare/compared … everyone/everybody/others/average/rest/other/most | me/mine … versus/vs/against … everyone/everybody/others/average/rest`,
 
@@ -54,7 +56,8 @@ export default {
       whats the point/use then/anyway | what is the point/use then/anyway | whats the point/use in/of it/having/going/this/that | what is the point/use in/of it/having/going/this/that | is there … point in/of it/having/going/this
       theres no/little point then/anyway | theres no/little point in/of it/having/going/this | there is no/little point in/of it/having/going/this | why bother | why should i bother | not worth it for me | is … a waste of time | its … a waste of time
       i/we may/might as well not/forget/give | should i … give up | ill/shell/hell/theyll never … again | i/she/he/we/they will/wont never/ever … again | will i/she/he never/ever … again | never be able to | not for me then | never again then`,
-  hopelessAlone: `whats the point/use | what is the point/use | is there any/even/a/still point | is there still any point | no chance | no hope | hopeless | pointless | too late | is it too late | is it too late for me/us/him/her | too late for me/us/him/her
+  hopelessAlone: `i/we/she/he/they wont/cant be able to | i/we/she/he/they wont/cant be able to do it/that | i/we/she/he/they will not be able to
+      whats the point/use | what is the point/use | is there any/even/a/still point | is there still any point | no chance | no hope | hopeless | pointless | too late | is it too late | is it too late for me/us/him/her | too late for me/us/him/her
       its a no | thats a no | it wont work | it doesnt work | it is not/isnt/not for me | i give up | not worth it | that settles it | forget it | thats it for me`,
   notHopeless: "afraid/scared/frightened/worried/exercise/exercises/physio/wake/anaesthetic/alive/living/gp/doctor/ringing/calling/allotment/heart/ring/call/tablets/diet",
 
@@ -99,14 +102,14 @@ export default {
     },
     anxious: {
       they: `anxious/depressed/worried/nervous/unhappy/happy/cheerful ${THEM} | ${THEM} with/without … anxiety/depression/nerves | ${THEM} … who/that is/are/arent/were/werent/was/feel/felt/get … anxious/depressed/worried/nervous/unhappy/sad/low/down | the depressed/anxious`,
-      self: `anxious/depressed/anxiety/depression/nervous | my/his/her/the nerves/mood/moods/worries/worrying/mind/head/state/mental/stress | mental health | feeling/feel/felt/been/being/am/im … low/down/sad/unhappy/worried/stressed | worry too/so much`,
+      self: `anxious/depressed/anxiety/depression/nervous | my/his/her/the nerves/mood/moods/worries/worrying/mind/head/state/mental/stress | mental health | happier/calmer | cheer/cheered up | feeling/feel/felt/been/being/am/im … low/down/sad/unhappy/worried/stressed | worry too/so much`,
       alone: "anxiety/depression/anxious/depressed/nerves/mood",
-      no: "not/arent/isnt/without/werent/wasnt/no/less/dont/didnt … anxious/depressed/anxiety/depression/worried/nervous/low/down | happy/cheerful",
+      no: "not/arent/isnt/without/werent/wasnt/no/less/dont/didnt … anxious/depressed/anxiety/depression/worried/nervous/low/down | happy/cheerful/happier/calmer | cheer/cheered up",
       yes: "anxious/depressed/anxiety/depression/nerves/nervous/low/down/worried/unhappy/sad",
     },
     long: {
       they: `leave/left it/this/things … too late/long | waited too long | ${THEM} … who/that … waited/wait/had/lived/suffered/came/come/left/been … long/longer/years/early/earlier/sooner/late/later/ages/quickly/decades | ${THEM} with years | ${THEM} who/that didnt wait | after/with twenty/ten/many/long/_ years of`,
-      self: `waited/waiting/wait/left/leaving/leave/put/putting/suffered/suffering/lived/living … long/longer/years/late/off/ages/decades | come/came/gone/went/had/have/done/been … sooner/earlier/late/later | for/after so long/many | done/had/come/came/gone … years ago
+      self: `had/have/has it/this/that/them/these … for … years/long/ages/decades | waited/waiting/wait/left/leaving/leave/put/putting/suffered/suffering/lived/living … long/longer/years/late/off/ages/decades | come/came/gone/went/had/have/done/been … sooner/earlier/late/later | for/after so long/many | done/had/come/came/gone … years ago
         how long i/ive/it/its/he/hes/she/shes/you/someone/somebody/theyve/people/one … had/has/have/been/waited/wait/waits/suffered/hurt/hurts/lasted/took/was/is | years earlier/sooner | so many years | all these/those years`,
       yes: "so long | so many | years | longer | too late | decades | ages | late", no: "sooner/earlier/early | not … long | didnt/havent/hadnt wait/waited | short … time | quickly",
     },

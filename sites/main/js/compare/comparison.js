@@ -63,7 +63,7 @@ export class Comparison {
   asked(words) {
     const { finder } = this.#visit, { language } = finder;
     if (this.#read.words !== words || this.#read.language !== language) {
-      const asked = comparisonIn(words, language), isElsewhere = asked?.isBare && !asked.few && finder.topicsIn(words).length > 0; // "It's swollen. Why?"
+      const asked = comparisonIn(words, language), isElsewhere = asked?.nextTo && !asked.few && finder.topicsIn(asked.nextTo).length > 0; // "It's swollen. Why?"
       this.#read = { words, language, asked: isElsewhere ? null : asked };
     }
     return this.#read.asked;
