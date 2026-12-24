@@ -32,6 +32,7 @@ export const WHY = {
   phone: "a phone number nobody checked",
   story: "a story nobody told this page",
   source: "a study or an expert without a source",
+  word: "the word of a hospital or a doctor without a source",
   risk: "a claim about risk without a source",
   calm: "a sign called harmless without a source",
   likely: "a chance without a source",
@@ -66,11 +67,13 @@ const madeUp = (text) => [...findStatistics(text), ...findShares(text), ...findS
 // What the visitor may read back because they wrote it first.
 function visitorsOwn(visitorText) {
   const text = String(visitorText ?? "");
-  const keys = new Set(madeUp(text).map((item) => item.key));
+  // "My surgeon says I can't kneel, is that so?" tells what the surgeon said although it asks.
+  const words = findStories(text.replace(/[?？]/g, ".")).filter(({ kind }) => kind === "word");
+  const keys = new Set([...madeUp(text), ...words].map((item) => item.key));
   const digits = digitsOf(text);
-  const words = plain(text);
+  const whole = plain(text);
   // They may have asked about their mother: "Can my mum kneel again?" tells no story, but is theirs.
-  const isIn = (key) => key.startsWith("story:") && ` ${words} `.includes(` ${key.slice("story:".length)} `);
+  const isIn = (key) => key.startsWith("story:") && ` ${whole} `.includes(` ${key.slice("story:".length)} `);
   return { said: (key) => keys.has(key) || isIn(key), link: (link) => text.includes(link), phone: (phone) => digits.includes(digitsOf(phone)) };
 }
 
@@ -78,7 +81,7 @@ function visitorsOwn(visitorText) {
 const OUR_TIME = "6 month";
 const keysIn = (text) => findStatistics(text).map((item) => item.key);
 
-const NEEDS_A_CARD = new Set(["source", "risk", "likely", "compare"]);
+const NEEDS_A_CARD = new Set(["source", "word", "risk", "likely", "compare"]);
 
 // The cards a text names as its source, and what is written on one.
 const cardsIn = (text, cards) => referencesIn(text).filter(({ kind, ref }) => kind === "card" && has(cards, ref)).map(({ ref }) => (cards instanceof Map && cards.get(ref)) || {});
@@ -147,7 +150,7 @@ function strikes(whole, names, own, sources, beside) {
   const isAsked = ({ end }) => IS_ASKED.test(text.slice(end));
   // "[count:knee-bleeding] of 100 people had bleeding" says what was counted.
   const isCounted = ({ start, end, isTopic }) => isTopic && ((beside.before && !ENDS.test(text.slice(0, start))) || (beside.after && !ENDS.test(text.slice(end))));
-  const mayStand = (item) => sources.says(item) || isCounted(item) || (NEEDS_A_CARD.has(item.kind) && isAsked(item)) || (own.said(item.key) && isGivenAsTheirs(text, item));
+  const mayStand = (item) => sources.says(item) || isCounted(item) || (NEEDS_A_CARD.has(item.kind) && isAsked(item)) || (own.said(item.key) && (item.isHeard || isGivenAsTheirs(text, item)));
   const struck = found.filter((item) => !mayStand(item));
   const rest = without(found, text); // "95" in "You wrote 95%" is no other number
   for (const time of findTimes(rest)) if (!sources.time(time) && !IS_ASKED.test(rest.slice(time.end))) struck.push({ ...time, kind: "time" });
