@@ -13,12 +13,12 @@ export class LanguageFiles {
   #tried = new Set();
 
   /**
-   * english   the English words, or null when they are fetched like the others
+   * english   the English words, null when nothing needs any, or undefined when they are fetched like the others
    * load      fetches those of another language: (code) => import(`./claims/${code}.js`)
    * missing   says in the console what it means when a file didn't come: (code) => "…"
    */
   constructor(english, load, missing) {
-    this.#files = new Map(english ? [["en", english]] : []);
+    this.#files = new Map(english === undefined ? [] : [["en", english]]);
     this.#load = load;
     this.#missing = missing;
   }

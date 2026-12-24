@@ -6,9 +6,9 @@ import { load } from "./helpers/source.mjs";
 
 const { LanguageFiles } = await load("shared/agents/language-files.js");
 
-function open(files, { english = "hello" } = {}) {
+function open(files, { english = "hello", isFetched = false } = {}) {
   const asked = [];
-  const words = new LanguageFiles(english, async (code) => {
+  const words = new LanguageFiles(isFetched ? undefined : english, async (code) => {
     asked.push(code);
     if (!files[code]) throw new Error("Failed to fetch");
     return { default: files[code] };
@@ -58,11 +58,18 @@ test("a file that doesn't come leaves a line in the console, and the next messag
 });
 
 test("English is fetched like the others where it is not here from the start", async () => {
-  const { words, asked } = open({ en: "good morning", es: "hola" }, { english: null });
+  const { words, asked } = open({ en: "good morning", es: "hola" }, { isFetched: true });
   assert.deepEqual([words.codes, words.get("en")], [[], undefined]);
   await words.learn(["en"]);
   await words.learn(["en", "es"]);
   assert.deepEqual([asked(), words.codes, words.get("en")], [["en", "es"], ["en", "es"], "good morning"]);
+});
+
+test("where English needs no words, nobody asks for a file that isn't there", async () => {
+  const { words, asked } = open({ es: "hola" }, { english: null }); // a desk, whose cards are in English
+  await words.learn(["en"]);
+  await words.learn(["en", "es"]);
+  assert.deepEqual([asked(), words.get("en"), words.get("es")], [["es"], null, "hola"]);
 });
 
 test("a slow file is waited for once, and is there when it comes after all", async () => {

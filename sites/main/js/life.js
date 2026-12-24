@@ -20,8 +20,8 @@ import { Reading } from "../agents/urgent/reading.js";
 import { toldIn } from "../agents/words.js";
 import { ABOUT_THEIR_LIFE } from "./action-list.js";
 
-const PHRASES = new LanguageFiles(null, (code) => import(`./life/${code}.js`), (code) => `The words for what people tell about their life in "${code}" did not load, so an AI has to notice it.`);
-const READERS = new LanguageFiles(null, (code) => import(`./openly/${code}.js`), () => "What reads the visitor's own words did not load, so they are read like a request from another website.");
+const PHRASES = new LanguageFiles(undefined, (code) => import(`./life/${code}.js`), (code) => `The words for what people tell about their life in "${code}" did not load, so an AI has to notice it.`);
+const READERS = new LanguageFiles(undefined, (code) => import(`./openly/${code}.js`), () => "What reads the visitor's own words did not load, so they are read like a request from another website.");
 
 /** What the page knows a question for, the most important first. */
 export const KINDS = ["alone", "caring", "upstairs", "tablets", "helped", "drives", "works", "waits", "planned"];
