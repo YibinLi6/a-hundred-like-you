@@ -13,7 +13,7 @@
 // there a phrase counts unless somebody plainly says no ("no chest pain", with nothing but the small
 // words of the line `between` in between), or tells an old story about somebody else.
 
-import { HAN, inClauses, Line, plain } from "../phrases.js";
+import { HAN, inClauses, Line, plain, Said } from "../phrases.js";
 
 const SENTENCE = /(?<=[.!?…])\s+|(?<=[。！？])|\n+/u;
 const DENIED_WITHIN = 3; // words between "no" and what it is about. In Chinese it stands right before
@@ -52,42 +52,51 @@ function gapsOf(phrase, rest) {
   return made;
 }
 
+/** A sentence as it is read, for whoever reads the same one more than once. */
+export const inSaid = (sentence) => new Said(inClauses(sentence));
+
 const wordsIn = (text) => (HAN.test(text) ? text.length / 2 : text.split(" ").filter((word) => word && word !== "/").length);
 
 export class Reading {
   #words;
   #isStrict;
+  #said; // the text, taken apart for the lines that it is compared with
   #commas; // where the clauses end
   #found = new Map(); // line > where it stands in the whole text. Many signs ask for the same lines
 
-  /** sentences: one, or two that follow each other. words: from one of the language files. */
-  constructor(sentences, words, { isStrict = false } = {}) {
+  /**
+   * sentences: one, or two that follow each other. words: from one of the language files. folded: what gives a sentence
+   * as a Said of inClauses(), for whoever reads the same one more than once.
+   */
+  constructor(sentences, words, { isStrict = false, folded = inSaid } = {}) {
     this.#words = words;
     this.#isStrict = isStrict;
     // A fear among the idioms ("afraid of a stroke") stays for an ordinary reading: the line asks knows what it means.
     const isAsked = (phrase) => !isStrict && this.#has("asks", phrase);
-    const without = (text, line) => {
-      const pattern = lineOf(words, line)?.for(text);
-      return pattern ? text.replace(pattern, (phrase, ...rest) => (isAsked(phrase) ? phrase : gapsOf(phrase, rest))) : text;
+    const without = (said, line) => {
+      const pattern = lineOf(words, line)?.for(said), text = pattern && said.text.replace(pattern, (phrase, ...rest) => (isAsked(phrase) ? phrase : gapsOf(phrase, rest)));
+      return pattern && text !== said.text ? new Said(text) : said;
     };
-    this.text = (isStrict ? ["idioms"] : ["idioms", "quiet"]).reduce(without, sentences.map((sentence) => this.#plainly(inClauses(sentence))).join(" . "));
+    const all = sentences.map((sentence) => this.#plainly(folded(sentence)));
+    this.#said = (isStrict ? ["idioms"] : ["idioms", "quiet"]).reduce(without, all.length === 1 ? all[0] : new Said(all.map(({ text }) => text).join(" . ")));
+    this.text = this.#said.text;
   }
 
   // A sentence without "to tell you the truth" and the like, and without the commas around it.
-  #plainly(sentence) {
-    const honest = lineOf(this.#words, "honest")?.for(sentence);
-    return honest && sentence.search(honest) >= 0 ? sentence.replace(honest, "").split("/").map((clause) => clause.trim().replace(/ +/g, " ")).filter(Boolean).join(" / ") : sentence;
+  #plainly(said) {
+    const honest = lineOf(this.#words, "honest")?.for(said), sentence = said.text;
+    return honest && sentence.search(honest) >= 0 ? new Said(sentence.replace(honest, "").split("/").map((clause) => clause.trim().replace(/ +/g, " ")).filter(Boolean).join(" / ")) : said;
   }
 
   // Where the phrases of a line stand: [{ from, to, gaps }], in the whole text unless another one is given.
   #find(line, text, index) {
     if (text !== undefined) return this.#findIn(text, line, index);
-    if (!this.#found.has(line)) this.#found.set(line, this.#findIn(this.text, line));
+    if (!this.#found.has(line)) this.#found.set(line, this.#findIn(this.#said, line));
     return this.#found.get(line);
   }
 
-  #findIn(text, line, index) {
-    const pattern = lineOf(this.#words, line, index)?.for(text), places = [];
+  #findIn(said, line, index) {
+    const pattern = lineOf(this.#words, line, index)?.for(said), places = [], text = said.text ?? said;
     if (!pattern) return places;
     for (let match; (match = pattern.exec(text)); pattern.lastIndex = match.index + 1) {
       places.push({ from: match.index, to: match.index + match[0].length, gaps: match.slice(1).filter(Boolean) });

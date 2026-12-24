@@ -48,6 +48,9 @@ export default {
     così/molto/troppo/davvero/proprio poco/pochi | non è/sono molto/molti/tanto/tanti | speravo/pensavo/credevo … più/meglio/di | delus*/deludente/scoraggia*/deprim*/triste/speranza/speranze | prima dell/di operazione/intervento/operarsi | di/che prima | perché così`,
   alike: `quanti anni avevano/hanno/avevo/aveva | che/quale età | mia/stessa/loro età | vecchi/anziani/giovani di me | come/simili/uguali me/a | somigliano/assomigliano | in che/cosa modo/senso | in cosa | chi sono/erano queste/quelle/questi/quelli/le/loro/i | uomini o donne | donne o uomini
     come … scelti/scelte/selezionati/selezionate/scelto | in comune | erano/sono … uomini/donne/anziani/giovani | quanto me | a quante persone/pazienti | quante persone … chiesto/risposto/intervistat* | sono/erano/persone/pazienti come mia/mio/lei/lui`,
+  whether: `giusto/giusta/adatto/adatta/adatti/indicato/indicata/consigliato/consigliata/meglio/bene/buono/buona/ideale per/a me/lei/lui/noi/mia/mio/qualcuno/chi | fa/farebbe/è per me/lei/lui/noi | adatto/adatta/candidato/candidata per/a | cosa/scelta/momento giusta/giusto/migliore | giusta/giusto/migliore cosa/scelta/momento
+    buona/cattiva idea | faccio/fa/farei/farebbe/facciamo bene/meglio/male a | devo/deve/dovrei/dovrebbe farlo/farla/operarmi/operarsi | ha/avrebbe senso | mi/si opero/opera o`,
+  opinion: "cosa/che farebbe/faresti/fareste/consiglia/consigli/consigliate/pensa/pensi/ne/suggerisce/mi | lei/voi/tu cosa farebbe/fareste/faresti | al mio/suo/nostro posto | che ne pensa/pensi/dice/dici | mi consiglia/consigli/consigliate",
   coward: "sono/sia/è/essere/faccio … vigliacc*/codard*/stupid*/ridicol*/sciocc*/egoist*/fifon*/esagerat* | vigliacc*/codard* | sto esagerando",
   afraid: "ho/ha/abbiamo/fa/fanno/avere/tanta/molta … paura/terrore/panico | paura di/dell/della | spaventat*/terrorizzat*/atterrit* | mi spaventa/terrorizza",
 

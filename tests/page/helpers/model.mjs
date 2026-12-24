@@ -10,6 +10,7 @@ const ARGUMENTS = {
   website_find_evidence: (words) => ({ joint: "not said", about: words }),
   website_first_weeks: (words) => ({ joint: "not said", about: words }),
   website_how_did_it_go: (words) => ({ joint: "not said", about: words }),
+  website_compare: () => ({ by: "why theirs is different" }),
   website_write_sheet: () => ({ language: "en", questions: [] }),
   website_show_answer: () => ({ question: "" }),
   website_look: () => ({}),
