@@ -294,6 +294,15 @@ export function offers(world) {
     assert.deepEqual(sent(words[0]).slice(0, 1), [words[0]]);
   });
 
+  test("a tap on a row of \"Why 12 and not 30?\" leads up to its hundred, also while an offer stands in the bar", async (t) => {
+    const page = await open(t, { off: true, still: false }), row = page.locator("#compare .set").nth(1);
+    await offer(page).waitFor();
+    await row.waitFor();
+    await page.evaluate(() => document.getElementById("compare").scrollIntoView({ block: "start", behavior: "instant" }));
+    await row.click();
+    await page.waitForFunction(() => scrollY === 0, null, { timeout: 5000 });
+  });
+
   test("whoever reads further down keeps their place when an offer comes, and when the window changes", async (t) => {
     for (const size of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
       const page = await open(t, size), last = page.locator("#weeks .calls summary"), top = () => last.evaluate((one) => one.getBoundingClientRect().top);
