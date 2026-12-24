@@ -16,6 +16,7 @@
     "check": "node tools/check-sites.mjs",
     "pictures": "node tools/pictures.mjs",
     "deploy": "node tools/deploy.mjs",
+    "pretest": "node tests/needs.mjs",
     "test": "node --test \"tests/**/*.test.{js,mjs}\"",
     "posttest": "node tests/needs.mjs"
   },
