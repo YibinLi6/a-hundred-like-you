@@ -37,8 +37,8 @@ export function offers({ agents, stage, ask, write, read, keepRoom }) {
   const title = el("p", { class: "sub", id: "offer-title" });
   const slips = el("ul");
   const button = (name, look, act) => el("button", { class: look, type: "button", onClick: () => { if (performance.now() - since > FRESH) act(); } }, name);
-  const short = el("span", {}); // the question itself, where there is only room for one row
-  const what = button([el("span", {}, t`What exactly?`), short, el("small", { class: "ears" }, SPACE, t`Hear the words and say yes or no.`)], "btn small what", () => {
+  const short = el("span", { class: "in-short" }); // the question itself, where there is only room for one row
+  const what = button([el("span", { class: "in-full" }, t`What exactly?`), short, el("small", { class: "ears" }, SPACE, t`Hear the words and say yes or no.`)], "btn small what", () => {
     isWhole = true;
     since = performance.now();
     fit();
@@ -77,9 +77,9 @@ export function offers({ agents, stage, ask, write, read, keepRoom }) {
     if (hidden || isGoing || (language === drawnIn && String(ids) === String(drawn))) return;
     [drawn, drawnIn] = [ids, language];
     isWhole = false;
-    const { say, whose, brief, to } = offerOf(all);
+    const { say, whose, about, brief, to } = offerOf(all);
     fill(title, say.map((sentence, i) => [i > 0 && SPACE, el("span", { class: sentence === whose && "whose" }, sentence)]));
-    fill(short, brief);
+    fill(short, el("span", { class: "about" }, about), SPACE, brief);
     fill(yes, all.length > 1 ? t`Ask both` : t`Ask`);
     fill(slips, all.map(({ site, ...offer }) => {
       const [name, whose] = to(site);

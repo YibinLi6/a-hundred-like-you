@@ -162,7 +162,7 @@ export function ears(world) {
 
     await tabTo(page, "Skip to the guide", { back: true });
     await page.keyboard.press("Enter");
-    await tabTo(page, /^(What exactly|Shall I ask two other websites|Ask two other websites)\? Hear the words and say yes or no\.$/);
+    await tabTo(page, /^(What exactly|“I live alone” Shall I ask about it)\? Hear the words and say yes or no\.$/);
     await page.keyboard.press("Enter");
     await page.waitForTimeout(800); // a tap in the first moment does not count (offers.js)
     await tabTo(page, "Ask both");
