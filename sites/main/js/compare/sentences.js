@@ -11,7 +11,7 @@ import { AGE, GROUPS } from "./groups.js";
 import english from "./languages/en.js";
 
 /** The languages that have a file in languages/. In all others the English is said, and an AI translates it. */
-export const LANGUAGES = ["es", "zh"];
+export const LANGUAGES = ["es", "zh", "fr", "de", "it", "pt", "pl", "ro", "tr"];
 const learnt = new LanguageFiles(english, (code) => import(`./languages/${code}.js`), (code) => `What is said about other people in "${code}" did not load, so an AI has to translate it.`);
 
 /** Loads the sentences for a language, if there are any: "es" or null, from Words.language. */
@@ -31,7 +31,7 @@ export function sentencesOn(question, code) {
   const who = ({ fact, value, step }) => own.who(question, fact, value, { isTheirs: Boolean(step) });
   // "could kneel down and get up again ...". Of people of whom was just said that they could not: "could afterwards ..."
   // In some languages men do something in other words than women: "solos", not "solas".
-  const could = ({ fact, value }) => ((words) => (value === "man" && own.ofMen?.(words)) || words)((fact === NOW && own.afterwards?.(question)) || main.could(question));
+  const could = ({ fact, value }) => ((words) => own.bySex?.(words, value) ?? words)((fact === NOW && own.afterwards?.(question)) || main.could(question));
   const of = (group) => own.of(who(group), ref(group), could(group));
   const listed = (topics) => (topics.length > 1 && main.join?.(topics, main.and)) || [topics.slice(0, -1).join(", "), topics.at(-1)].filter(Boolean).join(` ${main.and} `);
   const topicOf = (fact) => (fact === AGE ? own.age : main.topics[fact]), theirTopics = listed(question.traits.map(topicOf));
