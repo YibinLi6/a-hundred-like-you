@@ -22,6 +22,7 @@
 .paper h1 { font-size: calc(3 * var(--u)); line-height: .95; letter-spacing: -.03em; }
 .paper h1:focus { outline: none; }
 .paper :is(h2, h3) { font-size: calc(1.75 * var(--u)); }
+:root:lang(zh) .paper h3::first-letter { font-family: Jost, var(--others); } /* the mark in front of a goal: see ui.css */
 .paper .gist { padding: calc((1.1 - .5 * var(--close)) * var(--u)) 0 calc(.6 * var(--u)); font-size: calc(1.3125 * var(--u)); letter-spacing: -.01em; text-wrap: pretty; }
 .paper :is(.fine, footer) { font-size: var(--fine, max(var(--u), var(--notes, 9pt))); line-height: calc(1.35 - .1 * var(--close)); }
 .paper :is(section, footer) { padding: calc((.9 - .3 * var(--close)) * var(--u)) 0 calc((1.1 - .45 * var(--close)) * var(--u)); border-top: var(--line) solid #000; }

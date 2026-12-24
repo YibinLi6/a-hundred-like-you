@@ -114,6 +114,9 @@ h1, h2, h3, h4 { font-family: var(--display); font-weight: 640; line-height: 1.0
 :root:lang(zh) { text-spacing-trim: trim-start; }
 :root:lang(zh) :is(q, q > span:first-child, blockquote, [data-example])::before { font-family: Jost; }
 :root:lang(zh) :is(h1, h2, h3, h4, .t-poster, .t-title, .t-say, .t-head, .t-sub, .t-label, .btn, .switch button) { line-height: 1.2; }
+/* What is English on a Chinese page has English marks, such as the sheet for the surgeon. */
+:where(:root:lang(zh) [lang|="en"]) { --display: Jost, var(--others); --text: Atkinson, var(--others); font-family: var(--text); }
+:where(:root:lang(zh) :is(h1, h2, h3, h4, .t-poster, .t-title, .t-say, .t-head, .t-sub, .t-label, .btn, .switch button) [lang|="en"]) { font-family: var(--display); }
 p, li, dd { text-wrap: pretty; }
 b, strong { font-weight: 700; }
 button, input, textarea, select { font: inherit; color: inherit; letter-spacing: inherit; border-radius: 0; margin: 0; }
