@@ -2,6 +2,9 @@
 // words, and find the plain cases without one. The catalogue has the English words. `elsewhere` names
 // the parts of the body whose pain is not the joint's. The patterns read text as fold() leaves it: no
 // capitals, accents or punctuation.
+//
+// One wish is one goal. `kneelToo` is about kneeling only when nothing else is named: whoever walks to
+// the allotment or to church wants to walk. And "work in my garden" is not about usual work.
 
 const words = (list) => new RegExp(`\\b(?:${list})\\b`);
 const signs = (list) => new RegExp(list); // for scripts without spaces
@@ -9,15 +12,15 @@ const signs = (list) => new RegExp(list); // for scripts without spaces
 export const OTHER_LANGUAGES = {
   es: {
     goals: {
-      kneel: words("arrodill\\w*|de rodillas|jardin\\w*|huerto|rezar"),
+      kneel: words("arrodill\\w*|de rodillas"),
       pain: words("dolor\\w*|duelen?|doler"),
-      night: words("dorm\\w*|duerm\\w*|noches?|sueno"),
+      night: words("(?<!escaleras? (?:\\w+ ){0,3})dorm\\w*|duerm\\w*|noches?|sueno"), // "subir la escalera para dormir" is about the stairs
       wash: words("duch\\w*|banar(?:me|se)|lavar(?:me|se)|asear\\w*"),
       transport: words("coche|carro|autobus|bus|tren|metro"),
-      walk: words("camin\\w*|andar|pase(?:ar|o|os)|perr[oa]|excursion\\w*|senderismo|caminatas?"),
+      walk: words("camin\\w*|anda(?:r|ndo)|pase(?:ar|o|os)|perr[oa]|excursion\\w*|senderismo|caminatas?"),
       stand: words("silla|sillon|sofa|vater|inodoro|(?:ponerme|ponerse) de pie|levantar(?:me|se)"),
       limp: words("coje\\w*|cojo|coja|baston"),
-      work: words("trabaj\\w*|tareas (?:de (?:la )?casa|del hogar)|limpiar|cocinar|fregar|barrer|planchar"),
+      work: words("trabaj\\w*(?! (?:\\w+ ){0,4}(?:jardin|huerto)\\b)|tareas (?:de (?:la )?casa|del hogar)|limpiar|cocinar|fregar|barrer|planchar"),
       giveway: words("me falla|se me dobla|se me va la rodilla|caer(?:me|se)"),
       shop: words("compras?|supermercado|tiendas?|mercado"),
       stairs: words("escaleras?|escalon\\w*|peldano\\w*"),
@@ -27,11 +30,12 @@ export const OTHER_LANGUAGES = {
       wound: words("infeccion\\w*|herida|cicatriz"),
       allergy: words("alergi\\w*"),
     },
+    kneelToo: words("jardin\\w*|huerto|rezar"),
     elsewhere: words("pecho|espalda|cuello|cabeza|hombros?|estomago|barriga|brazos?|manos?"),
   },
   fr: {
     goals: {
-      kneel: words("[mst]?agenouill\\w*|a genoux|jardin\\w*|potager|prier"),
+      kneel: words("[mst]?agenouill\\w*|a genoux"),
       pain: words("douleurs?|douloureu\\w*|souffr\\w*|(?:jai|avoir|fait|font) mal"),
       night: words("dorm\\w*|nuits?|sommeil"),
       wash: words("(?:me|se) laver|douch\\w*|bain"),
@@ -39,29 +43,30 @@ export const OTHER_LANGUAGES = {
       walk: words("marcher|marche a pied|promen\\w*|balad\\w*|chien\\w*|randonn\\w*"),
       stand: words("chaise|fauteuil|(?:me|se) (?:re)?lever|canape"),
       limp: words("boiter|(?:je|il|elle) boite|canne"),
-      work: words("travail\\w*|menage|cuisin\\w*|bricol\\w*"),
+      work: words("travail\\w*(?! (?:\\w+ ){0,4}(?:jardin|potager)\\b)|menage|cuisin\\w*|bricol\\w*"),
       giveway: words("derob\\w*|me lache|tomber"),
       shop: words("courses|magasins?|supermarche"),
-      stairs: words("escaliers?|marches|etages?"),
+      stairs: words("l?escaliers?|marches|etages?"),
       socks: words("chaussettes?|collants?|chaussures?|lacets|[ms]?habiller"),
       sudden: words("elancements?|coups? de poignard"),
       again: words("(?:deuxieme|autre) operation|reoper\\w*"),
       wound: words("infections?|cicatrice|plaie"),
       allergy: words("allergi\\w*"),
     },
+    kneelToo: words("jardin\\w*|potager|prier"),
     elsewhere: words("poitrine|dos|cou|tete|epaules?|ventre|estomac|bras|mains?"),
   },
   de: {
     goals: {
-      kneel: words("hinknien|(?:wieder|zu|nicht|mehr|beim|kann|konnen|konnte|konnten) knien|^knien$|knien (?:kann|konnen|konnte|konnten|mochte|will|nach)|garten\\w*|beten"),
+      kneel: words("hinknien|(?:wieder|zu|nicht|mehr|beim|kann|konnen|konnte|konnten) knien|^knien$|knien (?:kann|konnen|konnte|konnten|mochte|will|nach)"),
       pain: words("\\w*schmerz\\w*|(?:tut|tun) (?:\\w+ )?weh|weh(?:tut| tut)"),
       night: words("schlaf(?!f)\\w*|durchschlaf\\w*|nachts?|nachte"),
       wash: words("(?:mich|sich) waschen|dusch\\w*|badewanne"),
       transport: words("auto|bus|zug|strassenbahn"),
       walk: words("spazier\\w*|zu fuss|(?:weit|lange|wieder|besser) (?:laufen|gehen)|wander\\w*|hund\\w*|gassi"),
       stand: words("stuhl|sessel|aufstehen|sofa|couch"),
-      limp: words("hink\\w*|humpel\\w*|gehstock"),
-      work: words("arbeit\\w*|haushalt|hausarbeit|putzen|kochen"),
+      limp: words("hink(?!nie)\\w*|humpel\\w*|gehstock"),
+      work: words("(?<!\\bgarten (?:\\w+ ){0,3})arbeit\\w*(?! (?:\\w+ ){0,3}garten\\b)|haushalt|hausarbeit|putzen|kochen"),
       giveway: words("(?:ein|weg)?knickt\\w*|(?:ein|weg)knicken|nachgibt|hinfallen|sturzen"),
       shop: words("einkauf\\w*|supermarkt"),
       stairs: words("treppen?\\w*|stufen?"),
@@ -71,11 +76,12 @@ export const OTHER_LANGUAGES = {
       wound: words("infektion\\w*|wunde\\w*|narbe"),
       allergy: words("allergi\\w*"),
     },
+    kneelToo: words("garten\\w*|beten"),
     elsewhere: words("\\w*brust\\w*|\\w*rucken\\w*|nacken\\w*|\\w*kopf\\w*|schulter\\w*|bauch\\w*|arme?|hande?"),
   },
   it: {
     goals: {
-      kneel: words("inginocchi\\w*|in ginocchio|giardin\\w*|orto|pregare"),
+      kneel: words("inginocchi\\w*|in ginocchio"),
       pain: words("dolor[ei]\\w*|fa(?:nno)? male"),
       night: words("dorm\\w*|nott[ei]|sonno"),
       wash: words("lavar(?:mi|si)|doccia|vasca"),
@@ -83,7 +89,7 @@ export const OTHER_LANGUAGES = {
       walk: words("cammin\\w*|passeggi\\w*|cane|escursion\\w*"),
       stand: words("sedia|alzar(?:mi|si)|poltrona|divano"),
       limp: words("zoppic\\w*|bastone"),
-      work: words("lavor\\w*|faccende|pulire|cucinare"),
+      work: words("lavor\\w*(?! (?:\\w+ ){0,4}(?:giardino|orto)\\b)|faccende|pulire|cucinare"),
       giveway: words("ced(?:e|ere|imento)|cadere"),
       shop: words("spesa|supermercato|negoz\\w*|mercato"),
       stairs: words("scal[ae]|scalin[io]|gradin[io]"),
@@ -93,11 +99,12 @@ export const OTHER_LANGUAGES = {
       wound: words("infezion[ei]|ferita|cicatrice"),
       allergy: words("allergi\\w*"),
     },
+    kneelToo: words("giardin\\w*|orto|pregare"),
     elsewhere: words("petto|schiena|collo|testa|spall[ae]|stomaco|pancia|bracci[ao]|man[io]"),
   },
   pt: {
     goals: {
-      kneel: words("ajoelh\\w*|de joelhos|jardi\\w*|horta|rezar"),
+      kneel: words("ajoelh\\w*|de joelhos"),
       pain: words("dor(?:es)?|doi|doem|dolorid\\w*"),
       night: words("dorm\\w*|noites?|sono"),
       wash: words("lavar (?:me|se)|banho|duche|chuveiro"),
@@ -105,7 +112,7 @@ export const OTHER_LANGUAGES = {
       walk: words("caminh\\w*|andar|passe(?:ar|io|ios)|cao|cachorr\\w*"),
       stand: words("cadeira|sofa|poltrona|levantar (?:me|se)"),
       limp: words("coxe\\w*|mancar|mancando|bengala"),
-      work: words("trabalh\\w*|limpar|cozinhar"),
+      work: words("trabalh\\w*(?! (?:\\w+ ){0,4}(?:jardim|horta)\\b)|limpar|cozinhar"),
       giveway: words("ceder?|falha|cair"),
       shop: words("compras|supermercado|lojas?|mercado"),
       stairs: words("escadas?|degraus?"),
@@ -115,11 +122,12 @@ export const OTHER_LANGUAGES = {
       wound: words("infe[c]+\\w*|ferida|cicatriz"),
       allergy: words("alergi\\w*"),
     },
+    kneelToo: words("jardi\\w*|horta|rezar"),
     elsewhere: words("peito|costas|pescoco|cabeca|ombros?|barriga|estomago|bracos?|maos?"),
   },
   pl: {
     goals: {
-      kneel: words("klek\\w*|uklek\\w*|klecz\\w*|ogrod\\w*|modlic"),
+      kneel: words("klek\\w*|uklek\\w*|klecz\\w*"),
       pain: words("bol\\w*"),
       night: words("spac|spie|noc\\w*|wyspac"),
       wash: words("umyc|myc sie|prysznic\\w*|kapiel\\w*|kapac"),
@@ -127,7 +135,7 @@ export const OTHER_LANGUAGES = {
       walk: words("chodz(?!i o\\b)\\w*|spacer\\w*|pies|psem|psa"),
       stand: words("krzesl\\w*|fotel\\w*|wsta(?:c|wac)|kanap\\w*"),
       limp: words("kulec|kuleje|utyka\\w*|lask[aei]"),
-      work: words("prac[aeyo]\\w*|sprzat\\w*|gotowa\\w*"),
+      work: words("prac[aeyo]\\w*(?! (?:\\w+ ){0,3}ogro\\w*)|sprzat\\w*|gotowa\\w*"),
       giveway: words("ucieka mi kolano|upasc|przewroc\\w*"),
       shop: words("zakup\\w*|sklep\\w*"),
       stairs: words("schod\\w*|pietr\\w*"),
@@ -137,11 +145,12 @@ export const OTHER_LANGUAGES = {
       wound: words("infekcj\\w*|zakazeni\\w*|rana|rany|blizn\\w*"),
       allergy: words("alergi\\w*|uczuleni\\w*"),
     },
+    kneelToo: words("ogrod\\w*|modlic"),
     elsewhere: words("klat\\w*|piers\\w*|plec\\w*|szyj\\w*|glow\\w*|rami\\w*|brzuch\\w*|reka|reke|rece"),
   },
   ro: {
     goals: {
-      kneel: words("ingenunch\\w*|in genunchi|gradin\\w*"),
+      kneel: words("ingenunch\\w*|in genunchi"),
       pain: words("durer[ei]\\w*|doare"),
       night: words("dorm\\w*|noapte\\w*|nopti\\w*|somn\\w*"),
       wash: words("ma spal|spal singura?|fac (?:dus|baie)"),
@@ -149,7 +158,7 @@ export const OTHER_LANGUAGES = {
       walk: words("merg|mers\\w*|plimb\\w*|cain\\w*|umbl\\w*"),
       stand: words("scaun\\w*|fotoliu\\w*|canape\\w*"),
       limp: words("schiopat\\w*|baston"),
-      work: words("munc\\w*|lucrez|curatenie|gatesc|gatit"),
+      work: words("(?:munc\\w*|lucrez)(?! (?:\\w+ ){0,4}gradina\\b)|curatenie|gatesc|gatit"),
       giveway: words("cedeaza|sa cad"),
       shop: words("cumparatur\\w*|magazin\\w*|piata"),
       stairs: words("scar[ai]\\w*|scarile|trept\\w*|etaj\\w*"),
@@ -159,11 +168,12 @@ export const OTHER_LANGUAGES = {
       wound: words("infecti\\w*|rana|cicatric\\w*"),
       allergy: words("alergi\\w*"),
     },
+    kneelToo: words("gradin\\w*"),
     elsewhere: words("piept\\w*|spate\\w*|gat|cap|capul|umar\\w*|burta|stomac\\w*|brat\\w*|main\\w*|mana"),
   },
   tr: {
     goals: {
-      kneel: words("diz cok\\w*|dizlerimin uzerine|bahce\\w*|namaz\\w*|secde\\w*"),
+      kneel: words("diz cok\\w*|dizlerimin uzerine|namaz\\w*|secde\\w*"),
       pain: words("agri\\w*|aciyor|aci|acisiz"),
       night: words("uyu\\w*|uyku\\w*|gece\\w*"),
       wash: words("yikan\\w*|dus al\\w*|banyo\\w*"),
@@ -171,7 +181,7 @@ export const OTHER_LANGUAGES = {
       walk: words("yuru\\w*|kopeg\\w*|kopek\\w*|gez\\w*"),
       stand: words("sandalye\\w*|koltuk\\w*|ayaga kalk\\w*"),
       limp: words("topalla\\w*|baston\\w*"),
-      work: words("calis\\w*|ev isleri\\w*|temizlik\\w*"),
+      work: words("(?<!\\bbahce\\w* (?:\\w+ ){0,3})calis\\w*|ev isleri\\w*|temizlik\\w*"),
       giveway: words("bosal\\w*|dusmek\\w*"),
       shop: words("alisveris\\w*|market\\w*"),
       stairs: words("merdiven\\w*|basamak\\w*"),
@@ -181,19 +191,20 @@ export const OTHER_LANGUAGES = {
       wound: words("enfeksiyon\\w*|yara(?!r|maz|yac|di\\b|mis)\\w*"),
       allergy: words("alerji\\w*"),
     },
+    kneelToo: words("bahce\\w*"),
     elsewhere: words("gogus\\w*|gogs\\w*|sirt\\w*|boyn\\w*|basim\\w*|omuz\\w*|omz\\w*|karn\\w*|mide\\w*|kolum|kollarim"),
   },
   zh: {
     goals: {
-      kneel: signs("跪|花[园園]|[园園][艺藝]|菜[园園地]|[种種][花菜]|祈[祷禱]|[祷禱]告|拜佛|磕[头頭]"),
+      kneel: signs("跪|拜佛|磕[头頭]"),
       pain: signs("痛|疼"),
-      night: signs("睡|晚上|夜[里裡裏间間晚]|半夜|失眠"),
+      night: signs("(?<!上[楼樓].{0,3})睡|晚上|夜[里裡裏间間晚]|半夜|失眠"),
       wash: signs("洗澡|淋浴|洗漱|[冲沖][凉涼]|洗身|擦身"),
       transport: signs("[坐乘上下][车車]|公交|公[车車]|巴士|汽[车車]|地[铁鐵]|火[车車]"),
       walk: signs("走路|散步|步行|[遛溜]狗|走[远遠]|走走|走到|走得|走不|走[动動]|徒步|逛街|逛公[园園]"),
       stand: signs("椅子|凳子?|站起[来來]|站不起|起身|沙[发發]"),
       limp: signs("瘸|跛|拐杖|拄拐"),
-      work: signs("工作|家[务務]|上班|[做烧燒煮][饭飯]|做菜|打[扫掃]|[干幹]活|[农農]活"),
+      work: signs("工作|家[务務]|上班|[做烧燒煮][饭飯]|做菜|打[扫掃]|(?<!(?:跪|花[园園]|菜[园園地]).{0,8})[干幹]活|[农農]活"), // "跪下来干活" is about kneeling
       giveway: signs("打[软軟]|(?:膝|腿|[关關][节節])[^ ]{0,5}[软軟](?!骨)|不[稳穩]|站不住"),
       shop: signs("[买買]菜|[购購]物|超市|[买買][东東]西"),
       stairs: signs("[楼樓]梯|上[楼樓]|下[楼樓]|台[阶階]|爬[楼樓]"),
@@ -203,6 +214,7 @@ export const OTHER_LANGUAGES = {
       wound: signs("感染|[伤傷]口"),
       allergy: signs("[过過]敏"),
     },
+    kneelToo: signs("花[园園]|[园園][艺藝]|菜[园園地]|[种種][花菜]|祈[祷禱]|[祷禱]告"),
     elsewhere: signs("胸|背|[头頭]|肩|肚子|胃|手(?![术術])|牙"),
   },
 };

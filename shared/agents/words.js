@@ -376,7 +376,7 @@ export class Words {
     const other = (language ?? "en") === "en" ? null : OTHER_LANGUAGES[language] ?? {};
     const isElsewhere = PAINS.has(suffixOf(id)) && (other ? other.elsewhere : ELSEWHERE)?.test(folded) && !this.jointIn(clause);
     if (isElsewhere) return null;
-    if (other) return other.goals?.[suffixOf(id)]?.test(folded) ? "strong" : null;
+    if (other) return other.goals?.[suffixOf(id)]?.test(folded) ? "strong" : suffixOf(id) === "kneel" && other.kneelToo?.test(folded) ? "weak" : null;
     let best = null;
     for (const { word, find } of this.lists.get(id) || []) {
       if (!find.test(folded)) continue;
