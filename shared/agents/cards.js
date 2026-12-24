@@ -31,6 +31,8 @@ function fitOfGoals(card, wanted) {
   return both && (goals.size > FEW_GOALS ? 4 : 6) + (both - 1) * 2;
 }
 
+// Whoever lives alone reads about that before "What do I need ready?", whatever else they tell.
+const ALONE = "living alone";
 // How likely somebody is to die of it stands on no card: "Will I die on the table?"
 const IN_THEATRE = ["the operation itself", "the anaesthetic"];
 
@@ -53,6 +55,7 @@ function pick(cards, words, { joint, about }) {
     return found.filter(({ fit }) => fit >= least).slice(0, MOST).map(({ card }) => card);
   };
   if (!named.asked.length) return rank((card) => fitOfGoals(card, wanted));
+  named.told = [...named.told].sort((one, other) => (other === ALONE) - (one === ALONE));
   return rank((card) => { const fit = fitOfTopics(card, named); return fit && fit + (fitOfGoals(card, wanted) ? 0.1 : 0); });
 }
 
