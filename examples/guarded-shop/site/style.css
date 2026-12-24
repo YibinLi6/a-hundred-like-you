@@ -1,0 +1,16 @@
+body { max-width: 72rem; margin: 2rem auto 4rem; padding: 0 1rem; font: 1.15rem/1.55 system-ui, sans-serif; color: #2c2420; background: #faf6f0; }
+h1, h2 { margin: 1.5rem 0 1rem; line-height: 1.2; color: #8a3b1c; }
+table { width: 100%; margin: 1.5rem 0; border-collapse: collapse; }
+th, td { padding: .5rem; border-bottom: 1px solid #ddd0c0; text-align: left; }
+/* On a wide screen the true price stands beside the one that was made up. */
+.side-by-side { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); gap: 0 4rem; }
+#shown { padding: 1rem 1.25rem; border-radius: 1rem; font-size: 1.35rem; background: #f6ece0; }
+/* The runtime takes its colours from these. The last rules keep its chat readable. */
+#agent-app { --ns-fg: #2c2420; --ns-primary: #8a3b1c; --ns-accent: #8a3b1c; --ns-border: #ddd0c0; --ns-bg: #fff; --ns-panelbg: #fff; --ns-msgbg: #f6ece0; --ns-muted: #6b5d52; }
+#agent-app.ns-composed-app [data-ns-slot="chat"] { height: 40rem; }
+#agent-app .ns-chat { background: #fff; }
+#agent-app .ns-msg { font-size: 1.05rem; overflow-wrap: break-word; }
+#agent-app .ns-consent { background: #fffbeb; }
+#agent-app .ns-consent-actions { flex-wrap: wrap; }
+select { max-width: 100%; font: inherit; }
+s { color: #a11; }

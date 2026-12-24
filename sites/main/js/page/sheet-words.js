@@ -1,6 +1,7 @@
 // What the sheet for the appointment says, from top to bottom. `paper.js` draws it, and `take.js`
 // writes the same as plain text.
 
+import { cardFor } from "../../agents/cards.js";
 import { PERIOD, sayAnswer, sayChange } from "../../count/sentences.js";
 import { canSay, capital, inEnglish, moment, ours, SPACE, spokenNow, t, together } from "../../ui/translate.js";
 import { forEveryone } from "./facts.js";
@@ -59,11 +60,12 @@ export function linesOf(visit, whose) {
   for (const one of [...questions, ...more]) {
     const { id, kind, goal, source } = one, on = questions.includes(one), isEnglish = one.ask === one.askEn;
     const askEn = inEnglish(fromMe(one.askEn, whose)), ask = isEnglish ? askEn : language === code ? String(fromMe(ours(one.ask), whose)) : one.ask;
+    const card = visit.cards.find(({ ref }) => ref === source);
     const same = kind === "goal" && lines.find((line) => line.kind === kind && line.ask === ask && line.on === on);
     if (same) {
       same.ids.push(id);
       same.goals.push(goal);
-    } else lines.push({ id, ids: [id], kind, on, goals: goal ? [goal] : [], ask, askEn, lang: isEnglish ? "en" : language, card: visit.cards.find(({ ref }) => ref === source) ?? null });
+    } else lines.push({ id, ids: [id], kind, on, goals: goal ? [goal] : [], ask, askEn, lang: isEnglish ? "en" : language, card: card ? cardFor(card, visit.joint) : null });
   }
   const wish = new Map(visit.snapshot().sheet.wishes).get(RISKS), risks = fromMe(SAY.risks, whose);
   lines.push({ id: RISKS, ids: [RISKS], kind: RISKS, on: wish !== false, goals: [], ask: String(risks), askEn: inEnglish(risks), lang: code, card: null });
