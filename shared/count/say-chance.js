@@ -32,8 +32,8 @@ export const rangeOf = ({ traits }, { low, high }) => ({
  * :param beside: what usual.json in the desk's folder has for this question: { usual, low, high,
  *     where, maybeTheForm? }
  * :param desks: how many hospitals there are
- * :return: { range, label, sentence }, as in rangeOf, with a sentence such as "29 would be usual. By chance alone, most hospitals with this many answers
- *     would get 24 to 36, so 30 is nothing unusual."
+ * :return: { range, label, sentence }, as in rangeOf, with a sentence such as "29 would be usual. By
+ *     chance alone, most hospitals with this many answers would get 24 to 36, so 30 is nothing unusual."
  */
 export function chanceOf(question, of100, { usual, low, high, where, maybeTheForm = false }, desks) {
   const here = shareOf(of100), middle = question.traits.length > 0 ? t`${inside(usual)} would be usual` : t`${inside(usual)} is usual across England`;
