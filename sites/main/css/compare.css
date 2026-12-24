@@ -48,6 +48,14 @@
   @keyframes count-in { from { transform: scaleX(0); } }
 }
 
+/* On a laptop the title and all five rows stand above the guide's words at once. */
+@media (min-width: 48.01rem) and (max-height: 50rem) {
+  .compared { margin-top: 1rem; }
+  .set { padding-block: .45rem .5rem; }
+  .set b:not(.wordy) { font-size: 4.6rem; }
+  .set .name { padding-bottom: .3rem; font-size: 1.5rem; }
+}
+
 /* A phone: the name and the number above the people, who stand in two lines, and in four on the smallest. */
 @media (max-width: 48rem) {
   .compared { margin-top: 1.25rem; }

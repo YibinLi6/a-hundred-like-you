@@ -3,8 +3,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { inRoot, readJson } from "../../../tools/files.mjs";
-import { atFocus, faultsByEar, tabTo } from "../helpers/ears.mjs";
-import { liar } from "../helpers/liar.mjs";
+import { atFocus, faultsByEar } from "../helpers/ears.mjs";
+import { LIE, liar } from "../helpers/liar.mjs";
 import { goTo } from "../helpers/looks.mjs";
 import { visitWith } from "../helpers/visits.mjs";
 import { caption, openPage, scene, textOf, titleOf, withoutAi, write } from "../helpers/window.mjs";
@@ -23,11 +23,17 @@ const NOTHING = { taps: { "now:knee-kneel": null, disability: null, sex: null } 
 const recount = (name) => readJson(inRoot("research", "recount", "results", name));
 const groups = await recount("groups.json"), { "every group at each age": ages } = await recount("age.json");
 const share = ([people, could]) => ({ people: people.toLocaleString("en-GB"), of100: Math.round((100 * could) / people) });
+/** The number that a row has, or NaN for one that only says "Fewer than 100 people". */
+const numberOf = (group) => (group?.[0] >= 100 ? share(group).of100 : NaN);
 const kneeling = (group) => share(groups["knee-kneel"][group]);
 const [EVERYONE, AS_BEFORE, WITH_DISABILITY, WOMEN, LIKE_HER] = ["any any any", "0 any any", "any yes any", "any any woman", "0 yes woman"].map(kneeling);
 
 /** The rows that stand there: [[name, number]], and the names of those that are pressed. */
-const rows = (page) => page.locator("#compare .set").evaluateAll((all) => all.map((one) => [one.querySelector(".name").firstChild.textContent.trim(), Number(one.querySelector("b")?.textContent.match(/\d+/)[0] ?? NaN)]));
+const rows = (page) => page.locator("#compare .set").evaluateAll((all) => all.map((one) => {
+  const name = one.querySelector(".name").cloneNode(true);
+  name.querySelector(".size")?.remove();
+  return [name.textContent.trim(), Number(one.querySelector("b")?.textContent.match(/\d+/)[0] ?? NaN)];
+}));
 const pressed = (page) => page.locator('#compare .set[aria-pressed="true"] .name').allInnerTexts();
 /** Waits until the rows are there, and counted for what is chosen now. */
 const counted = (page) => page.locator("#compare:has(.set) .compared:not([aria-busy])").waitFor();
@@ -54,7 +60,10 @@ export function comparePart(world) {
     await page.getByRole("button", { name: `Why ${LIKE_HER.of100} and not ${EVERYONE.of100}?` }).click();
     assert.equal(await page.evaluate(() => document.activeElement.textContent), `Why ${LIKE_HER.of100} and not ${EVERYONE.of100}?`);
     await counted(page);
-    assert.deepEqual((await rows(page)).map(([, number]) => number), [EVERYONE, AS_BEFORE, WITH_DISABILITY, WOMEN, LIKE_HER].map(({ of100 }) => of100));
+    assert.deepEqual(await rows(page), [
+      ["Everyone", EVERYONE.of100], ["Women", WOMEN.of100], ["People with a disability", WITH_DISABILITY.of100],
+      ["People who could not kneel down and get up again before the operation", AS_BEFORE.of100], ["People like you", LIKE_HER.of100],
+    ]);
     assert.deepEqual(await pressed(page), ["People like you"]);
     const said = await textOf(page, "#compare");
     assert.ok(said.includes("Nobody can say what caused it. These people only had this in common with you."), said);
@@ -66,7 +75,7 @@ export function comparePart(world) {
     await answered(page);
     await counted(page);
     const own = await titleOf(page), kept = () => page.evaluate(() => JSON.parse(sessionStorage.getItem("hundred-visit")).visit.taps), before = await kept();
-    await page.locator("#compare .set", { hasText: "Women" }).dblclick({ delay: 60 }); // an unsure hand
+    await page.locator("#compare .set", { hasText: "Women" }).click();
     assert.match(await titleOf(page), new RegExp(`^${WOMEN.of100} of 100 women could `));
     assert.equal(await page.evaluate(() => document.activeElement.id), "answer-title");
     assert.match(await textOf(page, "#answer .info"), new RegExp(`Counted from ${WOMEN.people} women\\.`));
@@ -77,7 +86,7 @@ export function comparePart(world) {
     assert.deepEqual(await pressed(page), ["People like you"]);
     assert.deepEqual(await kept(), before, "what the visitor said about themselves is theirs");
 
-    await page.locator("#compare .set", { hasText: "Everyone" }).click();
+    await page.locator("#compare .set", { hasText: "Everyone" }).dblclick({ delay: 60 }); // an unsure hand
     assert.match(await titleOf(page), new RegExp(`^${EVERYONE.of100} of 100 people could `));
     assert.deepEqual(await pressed(page), ["Everyone"]);
   });
@@ -93,7 +102,7 @@ export function comparePart(world) {
 
     await countBy(page, "how it was before");
     const before = [0, 1, 2, 3, 4].map((now) => groups["knee-kneel"][`${now} yes woman`]);
-    assert.deepEqual((await rows(page)).map(([, number]) => number), before.map((one) => (one[0] < 100 ? NaN : share(one).of100)));
+    assert.deepEqual((await rows(page)).map(([, number]) => number), before.map(numberOf));
 
     await countBy(page, "age");
     assert.deepEqual(await rows(page), ["Under 60", "60 to 69", "70 to 79", "80 or over"].map((name, i) => [name, share(ages["knee-kneel"]["0 yes woman"][i]).of100]));
@@ -112,8 +121,7 @@ export function comparePart(world) {
       await answered(page);
       await page.locator("#answer .info").getByRole("button", { name: "What was it at my age?" }).click();
       await counted(page);
-      const all = ages[question][group] ?? Object.values(ages[question])[0];
-      assert.deepEqual((await rows(page)).map(([, number]) => number), all.map((one) => share(one).of100), question);
+      assert.deepEqual((await rows(page)).map(([, number]) => number), ages[question][group].map(numberOf), question);
       assert.equal(await page.locator("#compare .set[aria-pressed]").count(), 0, "the stage has no ages");
     }
   });
@@ -123,7 +131,7 @@ export function comparePart(world) {
     await answered(page);
     await counted(page);
     await countBy(page, "age");
-    assert.deepEqual((await rows(page)).map(([, number]) => number), ages["knee-kneel"]["3 no woman"].map((one) => (one ? share(one).of100 : NaN)));
+    assert.deepEqual((await rows(page)).map(([, number]) => number), ages["knee-kneel"]["3 no woman"].map(numberOf));
     assert.match(await textOf(page, "#compare .few"), /^\S.* Fewer than 100 people$/);
   });
 
@@ -138,7 +146,7 @@ export function comparePart(world) {
         await counted(page);
         const asked = model.askedAbout(why).length + model.askedAbout(men).length, title = await titleOf(page);
         const said = await ask(page, why);
-        for (const { of100 } of [EVERYONE, LIKE_HER]) assert.match(said, new RegExp(`(?<!\\d)${of100}(?!\\d)`), said);
+        assert.match(said, new RegExp(`(?<!\\d)${AS_BEFORE.of100}(?!\\d)`), said);
         assert.equal(await page.evaluate(() => document.activeElement.id), "guide-box");
         const forMen = await ask(page, men), { of100 } = kneeling("0 yes man");
         assert.match(forMen, new RegExp(`(?<!\\d)${of100}(?!\\d)`), forMen);
@@ -149,7 +157,7 @@ export function comparePart(world) {
     });
   }
 
-  for (const [width, height, hasTitle] of [[1280, 600], [1280, 688], [1366, 650], [360, 740], [390, 664], [390, 844], [1536, 730], [768, 1024], [1440, 900, true], [1920, 1080, true]]) {
+  for (const [width, height, hasTitle] of [[1280, 600], [1280, 688, true], [1366, 650], [1536, 730, true], [1440, 900, true], [1920, 1080, true], [1024, 768, true], [768, 1024], [640, 360], [390, 844], [390, 664], [360, 740]]) {
     test(`${width} by ${height}: the guide's words don't cover the row of the people like the visitor`, async (t) => {
       const page = await openPage(t, world.sites, { ...EXAMPLE, width, height });
       await answered(page);
@@ -176,17 +184,21 @@ export function comparePart(world) {
   }
 
   // Somebody at one of the controls below would find it under the guide's bar.
-  for (const [code, width] of [["en", 390], ["en", 1440], ["es", 390], ["es", 1440], ["zh", 390], ["zh", 1440]]) {
-    test(`${code}, ${width} pixels wide: when the rows come late, whoever is further below keeps their place`, async (t) => {
+  const ROWS = { what: "the rows", file: "**/js/page/compared.js", at: EXAMPLE }, AGES = { what: "the ages", file: "**/ages.json", at: at(visitWith(["knee-kneel"], NOTHING)) };
+  for (const [code, width, { what, file, at }] of [["en", 390, ROWS], ["en", 1440, ROWS], ["es", 390, ROWS], ["es", 1440, ROWS], ["zh", 390, ROWS], ["zh", 1440, ROWS], ["en", 390, AGES], ["en", 1440, AGES]]) {
+    test(`${code}, ${width} pixels wide: when ${what} come late, whoever is further below keeps their place`, async (t) => {
       let letCome;
       const late = new Promise((resolve) => { letCome = resolve; });
-      const page = await openPage(t, world.sites, { ...EXAMPLE, width, height: 844, before: async (page) => {
+      const page = await openPage(t, world.sites, { ...at, width, height: 844, before: async (page) => {
         await remember(page, code);
-        await page.context().route("**/js/page/compared.js", async (route) => { await late; await route.continue(); });
+        await page.context().route(file, async (route) => { await late; await route.continue(); });
       } });
       await answered(page);
-      const below = await page.locator("#compare ~ .part :is(button, a[href], summary)").evaluateAll((all) => all.find((one) => one.checkVisibility() && one.closest(".part").previousElementSibling.id !== "compare").computedName);
-      await tabTo(page, below);
+      for (let i = 0; i < 60; i += 1) {
+        await page.keyboard.press("Tab");
+        if (await page.evaluate(() => document.activeElement.matches("#compare ~ .part ~ .part *"))) break;
+      }
+      const below = await page.evaluate(() => document.activeElement.computedName);
       const top = () => page.evaluate(() => Math.round(document.activeElement.getBoundingClientRect().top)), tall = () => page.locator("#compare").evaluate((part) => part.getBoundingClientRect().height);
       const before = await top(), kept = await tall();
       letCome();
@@ -230,14 +242,16 @@ export function comparePart(world) {
   });
 
   test("a region that is left out of the answer is left out of every row, and there are no ages then", async (t) => {
-    const page = await openPage(t, world.sites, { ...EXAMPLE, before: await liar(world.sites) });
+    const { question, group, its_lie: { with_the_rule: figure } } = LIE;
+    const page = await openPage(t, world.sites, { ...at(visitWith([question], { taps: group }), question), before: await liar(world.sites) });
     await answered(page);
     await counted(page);
     const all = await rows(page);
     assert.equal(all.length, 5);
-    assert.match(await titleOf(page), new RegExp(`^${all.at(-1)[1]} of 100 people like you`));
+    assert.deepEqual(all.at(-1), ["People like you", figure]);
     assert.match(await textOf(page, "#answer .switch"), new RegExp(`Everyone ${all[0][1]}$`));
-    assert.deepEqual(await page.locator("#compare .by button").allInnerTexts(), ["how it was before", "disability", "women and men"]);
+    assert.match(await textOf(page, "#answer .info"), /is left out, because its figures don.t fit/);
+    assert.deepEqual(await page.locator("#compare .by button").allInnerTexts(), ["how it was before", "disability", "feeling anxious or low"]);
   });
 
   test("on paper there are the rows and their sentence, and nothing to press", async (t) => {
@@ -254,10 +268,11 @@ export function comparePart(world) {
 
   for (const code of ["en", "es", "zh"]) {
     test(`${code}: in every window the rows are whole and clear, and a screen reader gets them as they are`, async (t) => {
-      const page = await openPage(t, world.sites, { ...EXAMPLE, before: (page) => remember(page, code) });
+      const page = await openPage(t, world.sites, { ...EXAMPLE, width: 390, height: 844, before: (page) => remember(page, code) });
       await answered(page);
       await counted(page);
-      assert.deepEqual(await faultsByEar(page, ".stand, .foot, .info"), []);
+      await page.waitForLoadState("networkidle");
+      assert.deepEqual(await faultsByEar(page, "body body"), []);
       await lookAround(page, [LARGE, ...WINDOWS], "why");
       for (const index of [2, 3]) { // women and men, age
         await page.setViewportSize({ width: 1440, height: 900 });
@@ -265,6 +280,14 @@ export function comparePart(world) {
         await counted(page);
         await lookAround(page, [LARGE, [360, 640], [768, 1024], [1280, 720]], `count ${index}`);
       }
+      // As many lines as its text has: an age and its number stay in one piece.
+      await page.setViewportSize({ width: 360, height: 640 });
+      const broken = await page.locator("#compare .set :is(.name, b)").evaluateAll((all) => all.filter((node) => {
+        const range = document.createRange();
+        range.selectNodeContents(node.matches("b") ? node : node.firstChild);
+        return new Set([...range.getClientRects()].filter(({ width }) => width > 0).map(({ top }) => Math.round(top))).size > 1;
+      }).map((node) => node.innerText));
+      assert.deepEqual(broken, []);
       await scene(page, "answer");
     });
   }
