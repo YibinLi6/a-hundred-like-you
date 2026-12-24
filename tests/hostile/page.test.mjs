@@ -140,7 +140,7 @@ navigator.clipboard.readText().then(() => tell("the clipboard", "read"), ({ name
     assert.ok(calls.length <= 20 && bytes < 1_000_000, `${calls.length} calls with ${(bytes / 1e6).toFixed(1)} MB of text`);
   });
 
-  test("a partner that we gave up on is gone from the page", { todo: "review/red-team.md, 6" }, async (t) => {
+  test("a partner that we gave up on is gone from the page", async (t) => {
     const theirs = await partner(t, { on: (request) => request.url.endsWith("/bridge-actions.js") }); // it never comes
     const page = await openPage(t, sites, { strangers: [theirs.origin], expected: /./, before: (page) => theirs.listedOn(page, sites.origins.main) });
     await askThePartner(page);
