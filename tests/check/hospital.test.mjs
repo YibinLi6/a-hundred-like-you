@@ -163,7 +163,7 @@ test("where there are too few regions to compare, the page says so and shows not
 
 test("what the page says about the comparison is what the code does, and what the research found", { skip }, async (t) => {
   const page = await openPage(t, world.site, { hash: "#compare" });
-  await untilText(page, "#compare", new RegExp(`allows ${APART} points more on each side`));
+  await untilText(page, "#compare", new RegExp(`allows ${Math.round(APART * 100)} points more on each side`));
   const text = await textOf(page, "#compare");
   assert.equal(TIMES, 2);
   assert.ok(text.includes("no region can have more than twice as many people in a group as all the others together"));

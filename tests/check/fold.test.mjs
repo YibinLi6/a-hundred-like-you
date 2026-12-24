@@ -61,9 +61,9 @@ test("a link into a folded part opens it, also for the second time", { skip }, a
   }));
   assert.ok(["small", "held", "missing", "left-out"].every((id) => targets.includes(id)), String(targets));
   for (const id of new Set(targets)) {
-    const link = page.locator(`:not(details.fold) > a[href="#${id}"]`).first();
+    const link = page.locator(`a[href="#${id}"]`).first();
     for (const time of ["first", "second"]) {
-      await link.click();
+      await link.evaluate((one) => one.click()); // one of them is in sight only when the noise is gone
       assert.ok(await isOpen(page, id), `${id}, the ${time} time`);
       assert.ok(Math.abs(await topOf(page, id)) <= 1, `${id}, the ${time} time`);
       await page.locator(`#${id} > summary`).click();

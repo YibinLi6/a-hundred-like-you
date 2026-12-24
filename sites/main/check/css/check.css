@@ -11,12 +11,13 @@
 .try h1:focus, .try h2:focus { outline: none; }
 .top > span { display: flex; align-items: center; gap: .75rem; padding: 1rem 0; }
 .top .home { padding: .375rem; margin: -.725rem -.375rem; }
+.top .home::before { content: none; } /* our sign is wide enough for a finger */
 .top > a { min-width: 2.75rem; text-align: end; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .28em; }
 /* The three things in this row are short enough to stay on one line. On a phone the first one may need two: at the
    top of the page our sign stands before it. */
 #main .top > * { max-width: none; white-space: nowrap; }
 @media (max-width: 44rem) {
-  #main .top > :first-child { white-space: normal; }
+  #main .top > :first-child { gap: .5rem; white-space: normal; }
   .top .long { display: none; }
 }
 @media (max-width: 22rem) { .try > :is(h1, h2) { font-size: 2.3rem; } }
