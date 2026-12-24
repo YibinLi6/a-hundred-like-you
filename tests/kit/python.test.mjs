@@ -88,7 +88,8 @@ function csvOf(desk, joint) {
   const separator = pick([",", ";", "\t"], desk);
   const line = (values) => values.map((value) => (/[",;\t]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value)).join(separator);
   const people = EVERYBODY.filter((person) => person.Desk === desk && person.joint === joint);
-  return [COLUMNS, ...people.map((person) => COLUMNS.map((column) => person[column]))].map(line).join("\r\n");
+  const elsewhere = (person) => ({ ...person, Desk: person.Kind === "first" ? desk : "ELSEWHERE" }); // a row that doesn't count may be another desk's
+  return [COLUMNS, ...people.map(elsewhere).map((person) => COLUMNS.map((column) => person[column]))].map(line).join("\r\n");
 }
 
 /** Every cell of a question's table by name, in the order of the protocol: "no / 2+ / alone / yes". */
@@ -248,6 +249,28 @@ test("both programs stop before a desk publishes the same people in a second edi
   }
 });
 
+test("both programs stop at a row that counts, but belongs to another desk", { skip }, async () => {
+  for (const desk of ["NORTH", "east"]) {
+    const lines = csvOf(desk, "knee").split("\r\n"), own = lines.find((line) => line.startsWith(desk));
+    write(`${desk}/strangers.csv`, [...lines, own.replace(desk, "WEST")].join("\r\n"));
+    const { status, said } = await run(DESKS[desk], "publish", "--private", `${desk}/desk.private.json`, "--roster", "roster.json", "--catalogue", "catalogue.json", "--answers", `knee=${desk}/strangers.csv`, "--answers", `hip=${desk}/hip.csv`, "--site", "site");
+    assert.equal(status, 1, said);
+    assert.match(said, /1 rows of .* belong to other desks|has rows of another desk than east/);
+    assert.doesNotMatch(said, /List number/);
+  }
+});
+
+test("the desk in Python stops when only some questions say which file they read", { skip }, async () => {
+  const { questions: [walk], ...rest } = JSON.parse(CATALOGUE_TEXT), mixed = { ...rest, questions: [{ ...walk, joint: "knee" }, { ...walk, id: "sit" }] };
+  write("mixed/catalogue.json", mixed);
+  write("mixed/roster.json", { ...ROSTER, catalogue: sha256(JSON.stringify(mixed)) });
+  writeKeys("mixed/desk.private.json", ROSTER.desks[0]);
+  write("mixed/knee.csv", blocks("csv")[0]);
+  const { status, said } = await run("python", "publish", "--private", "mixed/desk.private.json", "--roster", "mixed/roster.json", "--catalogue", "mixed/catalogue.json", "--answers", "knee=mixed/knee.csv", "--site", "mixed/site");
+  assert.equal(status, 1);
+  assert.match(said, /Stopped\. Some questions have a joint, and some have none\. Those without one would count nobody\./);
+});
+
 test("the desk in Python says what to do with a file in Windows letters, and shows nothing of what is in it", { skip }, async () => {
   const saved = `Before,After\nno,yes\nmüde,no\n`;
   write("windows/catalogue.json", CATALOGUE_TEXT);
@@ -341,6 +364,7 @@ test("every value of the example in the protocol comes out the same with nothing
   const [north] = ROSTER.desks;
   isThere(`fingerprint of NORTH is\n\`${sha256(`${north.agree}.${north.sign}`).slice(0, 20).match(/.{4}/g).join(" ")}\``, "NORTH's fingerprint");
   for (const text of [PKCS_START, PKCS_MIDDLE]) isThere(`\`${text}\``, "a part of a private key");
+  isThere(`\nall ${keyPair("NORTH", "agree").pkcs8.length} bytes is\n\`${sha256(keyPair("NORTH", "agree").pkcs8)}\``, "the hash of a private key");
   for (const { code, agree, sign } of ROSTER.desks) {
     for (const [use, listed] of Object.entries({ agree, sign })) {
       isThere(`${`${code} ${use}`.padEnd(12)} ${numberOf(code, use)}\n`, "a private number");

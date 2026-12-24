@@ -205,7 +205,7 @@ from. Texts must match the CSV letter by letter. All of them need quotation mark
 | `best` | Only if `counted` holds the bad answers, such as "still in severe pain". The best of the levels, which is the first or the last of them. `publish` needs it to notice when best and worst are swapped. |
 | `traits` | What makes two people alike for this question, the most important first. The list may be empty. |
 | `name`, `can` | Words for people: "Read a newspaper", "could read a newspaper easily or with a little difficulty". |
-| `joint` | Only if your answers come in several files with different columns, such as knees and hips. It says which file the question belongs to. Tell `publish` which file is which: `--answers knee=knees.csv`. |
+| `joint` | Only if your answers come in several files with different columns, such as knees and hips. It says which file the question belongs to. Then every question needs one. Tell `publish` which file is which: `--answers knee=knees.csv`. |
 | `leaveOut` | Only if you know that some desks' answers to this question are unusable. A list of their codes, or how the codes start. At least three desks have to be left, or none, and two questions about the same answers have to leave out the same desks. Otherwise a total, or the difference of two, would be one desk's own table, so `roster` and `publish` refuse it. |
 
 **`traits`** describes the traits by name. There are three kinds. All of them have `bins`, the

@@ -252,6 +252,8 @@ def read_answers(files, catalogue, code):
     """The rows that count, by joint. A file is given as file.csv, or as knee=file.csv if the questions say so."""
     rows = {question.get("joint"): [] for question in catalogue["questions"]}
     rule, seen = catalogue.get("rows", {}), []
+    need(None not in rows or len(rows) == 1,
+         "Some questions have a joint, and some have none. Those without one would count nobody.")
     for file in files:
         joint, _, name = (None, None, file) if None in rows else file.partition("=")
         need(joint in rows, f"Say what is in {file}, such as --answers {next(iter(rows))}={file}")
@@ -259,8 +261,8 @@ def read_answers(files, catalogue, code):
         need((joint, content) not in seen, f"{name} is there twice. Everybody in it would count twice.")
         seen.append((joint, content))
         for row in read_csv(name, content):
-            need(row.get(rule.get("deskColumn"), code) == code, f"{name} has rows of another desk than {code}.")
             if "column" not in rule or row[rule["column"]] in rule["keep"]:
+                need(row.get(rule.get("deskColumn"), code) == code, f"{name} has rows of another desk than {code}.")
                 rows[joint].append(row)
     return rows
 
@@ -388,7 +390,9 @@ def check_desk(mine, region, private, site):
         editions.add(read_json(last)["epoch"])
     need(len(editions) == 1, f"{code} has published another edition before. If the same people are counted in both,\n"
          "anybody can take one total away from the other. What changed is left, such as one hospital's table or\n"
-         "one patient's answers. For other people, use a list with an id of its own, new keys and a new folder.")
+         "one patient's answers. It is safe for other people, if the list has an id of its own. It is safe, too, if\n"
+         "the old edition was given up because a desk never published, and that desk told you so itself. Both\n"
+         "times, use new keys and a new folder.")
     return me
 
 
@@ -502,7 +506,7 @@ def show_region(site, to_csv):
                    "people": total[cell]} for cell in total]
     if to_csv:
         with open(to_csv, "w", encoding="utf-8", newline="") as file:
-            table = csv.DictWriter(file, ["question", *catalogue["traits"], "answer", "people"])
+            table = csv.DictWriter(file, ["question", *catalogue.get("traits", ()), "answer", "people"])
             table.writeheader()
             table.writerows(lines)
         print(f"\nEvery cell of the totals is in {to_csv}")
