@@ -92,9 +92,15 @@ export function compare(page, { draw, toPart }) {
       body.removeAttribute("aria-busy");
       keepingPlace(element, () => {
         body.classList.remove("to-come");
-        fill(body, el("p", {}, t`These figures can't be loaded right now. Check your connection.`, " ", el("button", { class: "words", type: "button", onClick: show }, t`Try again`)));
+        fill(body, el("p", {}, t`These figures can't be loaded right now. Check your connection.`, " ", el("button", { class: "words", type: "button", onClick: again }, t`Try again`)));
       });
     }
+  }
+
+  /** The button is gone then, so the title gets the focus. */
+  function again() {
+    title.focus({ preventScroll: true });
+    show();
   }
 
   /**
