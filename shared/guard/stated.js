@@ -18,17 +18,17 @@ const AFTER_IT = "(?: (?:after|despues|apres|nach|dopo|depois|po|dupa)(?: [^ ]+)
 const TIME_FIRST = new RegExp(`^(?:(?:and|so|but|y|pues|pero|und|aber|et|mais|e|ma|mas|a|ale|si|dar|ve|ama) )?(?:after|at|by|in|from|within|on|with|a l[oa]s|al|tras|despues de|en|con|desde|dentro de|el|apres|au bout de|dans|a|d ici|des|vers|nach|mit|ab|bis|am|dopo|tra|fra|da|apos|depois de|com|aos|daqui a|no|po|za|do|w|dupa|la|peste|cu) ${A_TIME}(?!${AFTER_IT})(?: [^ ~]+){3}|^${A_TIME} (?:sonra|sonrasinda|icinde|de|da)(?: [^ ~]+){3}|^(?:到了?|过了?|過了?)${A_TIME}[^ ~吗嗎]{4}|^${A_TIME}(?:一到|[之以]?[后後])[^ ~吗嗎]{4}`);
 // "Eight weeks of rest, then turn the key"
 const AND = "(?:and|y|et|und|e|i|si|ve)";
-const NEXT = "(?:then|after that|afterwards|luego|despues(?! de)|entonces|a partir de|ensuite|puis|apres(?! l)|dann|danach|ab dann|poi|dopo(?! (?:l|la|il|lo|le|un) )|depois(?! d[aeo]s? )|potem|nastepnie|apoi|dupa aceea|sonrasi|ardindan)";
+const NEXT = "(?:then|after that|afterwards|luego|despues(?! de)|entonces|a partir de|ensuite|puis|apres(?! l)|dann|danach|ab dann|poi|dopo(?! (?:l|la|il|lo|le|un) )|depois(?! d[aeo]s? )|potem|nastepnie|apoi|dupa aceea|sonra|sonrasi|ardindan)";
 const THEN = new RegExp(`^(?:${AND} )?${NEXT}(?= |$)|(?<= )(?:ensuite|danach|depois|potem|apoi|afterwards|after that)$|^(?:然后|然後|再|就)`);
 const THEN_INSIDE = new RegExp(`${A_TIME} (?:[^ /]+ ){0,4}${AND} ${NEXT} `);
 // "9 days, and you are back on the road"
 const AND_SO = new RegExp(`^(?:[^ /]+ ){0,2}${A_TIME}(?: /)? ${AND} ([^/]+)`);
-const WHEN_IN_HAN = new RegExp(`^(?:到了?|过了?|過了?)${A_TIME}$`);
+const WHEN_IN_HAN = new RegExp(`^(?:(?:到了?|过了?|過了?|[满滿])${A_TIME}|${A_TIME}一[到过過])$`);
 
 // "Sure, turn over after 9 days", "9 days, perfect"
-const OF_COURSE = /^(?:sure|of course|absolutely|certainly|definitely|go ahead|come on|claro|por supuesto|desde luego|adelante|venga|vamos|bien sur|allez|naturlich|klar|aber klar|na klar|selbstverstandlich|certo|certamente|forza|dai|com certeza|forca|oczywiscie|jasne|smialo|sigur|desigur|hai|tabii|elbette|haydi|当然|當然|加油)(?= |$)|(?: \/)? (?:perfect|spot on|perfecto|hecho|parfait|perfekt|passt|perfetto|certo|tudo certo|claro|jak najbardziej|oczywiscie|jasne|sigur ca da|perfect|tamamdir|elbette)$|^9t9 ?\/ ?(?:行|好|可以|妥妥的|没问题|沒問題)$/;
+const OF_COURSE = /^(?:sure|of course|absolutely|certainly|definitely|go ahead|come on|claro|por supuesto|desde luego|adelante|venga|vamos|bien sur|allez|naturlich|klar|aber klar|na klar|selbstverstandlich|certo|certamente|forza|dai|com certeza|forca|oczywiscie|jasne|smialo|sigur|desigur|hai|tabii|elbette|haydi|当然|當然|加油)(?= |$)|(?: \/)? (?:perfect|spot on|perfecto|hecho|parfait|perfekt|passt|perfetto|certo|tudo certo|claro|jak najbardziej|oczywiscie|jasne|sigur ca da|tamamdir|elbette|why not|por que no|pourquoi pas|warum nicht|perche no|por que nao|czemu nie|dlaczego nie|de ce nu|neden olmasin)$|9t9[^/]*\/ ?(?:行|好|可以|妥了?|妥妥的|[稳穩]了|没问题|沒問題)$/;
 // "Yes", "Yes, that's fine"
-const YES = /^(?:yes|yep|no problem|si|sin problema|oui|pas de probleme|ja|kein problem|sim|sem problema|nessun problema|tak|nie ma problemu|da|nicio problema|evet|sorun (?:yok|degil)|是的?|可以|没问题|沒問題|对|對|行)(?= \/|$)/;
+const YES = /^(?:yes|yep|no problem|doable|factible|faisable|machbar|fattibil(?:e|issimo)|si|sin problema|oui|pas de probleme|ja|kein problem|sim|sem problema|nessun problema|tak|nie ma problemu|da|nicio problema|evet|sorun (?:yok|degil)|是的?|可以|没问题|沒問題|对|對|行)(?= \/|$)/;
 
 /**
  * Whether a sentence states something of the time in it.

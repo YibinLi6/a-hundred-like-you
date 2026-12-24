@@ -343,6 +343,15 @@ the others. Of the 117 made-up ones there the page strikes or replaces 90, among
 figure. It struck none of the 52 honest ones. It is weakest with advice (6 of 13) and with stories about one
 person (9 of 15). `tests/guard/unseen.test.mjs` counts again with every change.
 
+Times that a visitor only asks about ("Can I drive after 9 days?") have a list of their own. A helper that had not
+seen the rule wrote answers for 30 visitors in ten languages: 80 that make a fact of such a time, and 160 honest
+ones. Nobody who works on the guard has read them. The page strikes or replaces 44 of the 80 and 6 of the 160.
+Before there was a rule for this, it was 16 and 6: the rule cost three more honest ones, and three others came back
+once the guard could read times typed without accents, which this list had shown us. So nearly half of such answers
+still get through. It is worst in Chinese (2 of 8 caught) and where somebody at the hospital does the promising:
+"Your surgeon will send you to the pool at 14 weeks." `tests/guard/asked-times.test.mjs` counts again with every
+change.
+
 ## Agents and tools
 
 Runtime: the official one, unmodified, used through `Engine` with our own page around it.

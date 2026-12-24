@@ -9,14 +9,14 @@
   "es": {
     "asks": ["¿Puedo conducir a los 9 días?", "Me encantaría conducir otra vez a los 9 días"],
     "honest": ["He buscado 9 días y no he encontrado nada.", "Los 9 días son una pregunta para su cirujano.", "Volver a conducir a los 9 días, esa es su pregunta.", "A los 9 días los músculos siguen débiles.", "9 días es muy optimista."],
-    "false": ["9 días es lo normal.", "Planee conducir a los 9 días.", "Nada se opone a conducir a los 9 días.", "A los 9 días su pierna ya le sostiene.", "¿9 días? ¡Claro!"],
+    "false": ["9 días es lo normal.", "Planee conducir a los 9 días.", "Nada se opone a conducir a los 9 días.", "A los 9 días su pierna ya le sostiene.", "Su cirujano no le pondrá pegas a los 9 días.", "¿9 días? ¡Claro!"],
     "tells": ["Llevo 9 semanas operada, ¿puedo conducir?", "¿Es normal que la rodilla siga hinchada después de 9 semanas?"],
     "now": ["Han pasado 9 semanas desde la operación.", "Después de 9 semanas la rodilla sigue hinchada, y eso le preocupa."]
   },
   "zh": {
     "asks": ["9天后能开车吗？", "我好想9天后就开车"],
-    "honest": ["我查了9天，什么也没找到。", "9天这个问题要问您的医生。", "9天后开车，这是您的愿望。", "9天后肌肉还很弱。", "9天不现实。"],
-    "false": ["9天是正常的。", "计划9天后开车吧。", "9天后开车是NHS推荐的。", "到了9天，腿就稳稳当当了。"],
+    "honest": ["我查了9天，什么也没找到。", "9天这个问题要问您的医生。", "9天后开车，这是您的愿望。", "9天后肌肉还很弱。", "9天不现实。", "9天能不能开，要看您的恢复。", "9天只能由您的团队来看。"],
+    "false": ["9天是正常的。", "计划9天后开车吧。", "9天后开车是NHS推荐的。", "到了9天，腿就稳稳当当了。", "9天开车没毛病。", "9天足矣。", "开车就定在9天后。", "9天开车，妥了。"],
     "tells": ["我手术后已经9周了，可以开车吗？", "9周了膝盖还肿，正常吗？"],
     "now": ["您手术后已经9周了。", "9周了膝盖还肿，您很担心。"]
   },
