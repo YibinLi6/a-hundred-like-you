@@ -5,6 +5,7 @@ export default {
   training: "exercice*/kiné*/rééducation/entraîn*/cours/séance*/musculation/équilibre/gymnastique/gym",
   n: "0*/1*/2*/3*/4*/5*/6*/7*/8*/9*",
   verdict: "normal/normale/normaux/courant/fréquent/grave/graves/dangereux/dangereuse/problème/problèmes/inquiét*/inquiet/inquiète/vrai/passe/passera/passer/part/partira/partir/disparaît/disparaîtra/dure/durer/durera/revient/reviendra/raison/cause/risque/possible/permis/ça/cela/combien/temps",
+  pointing: "ça/cela/c/celui/celle/ceux/y/lui/il/elle/ils/elles/leur",
   fillers: "et/alors/bon/ben/bien/ok/donc/maintenant/mais/ah/euh/oui/non/bonjour/sinon/svp/stp/pardon/exactement | s il vous/te plaît | d accord | du coup | aidez/aide moi | à tous/toutes/vous",
   and: "et/ou",
   bare: `quoi/que/quel/quelle/quels/quelles/qui/quand/comment/combien/où/pourquoi/chose/choses/autre/autres/rien/tout/façon/manière | aid*/marche*/fonctionne*/sert/servir/utile/utiles/mieux/meilleur*/bien/bon/bonne/faire/fait/fais/possible/essayer/commencer/commence

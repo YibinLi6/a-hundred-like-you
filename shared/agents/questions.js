@@ -7,9 +7,15 @@ import { languageOf, languagesOf } from "./language.js";
 import { HAN } from "./phrases.js";
 import { clauses, fold } from "./quotes.js";
 
-const QUESTION = /[?？؟]\s*$|^\s*(?:what|whats|how|which|who|whos|whose|where|when(?! (?:i|we|she|he|they|it|my|her|his|the|mum|mom|dad)\b)|why|can|could|may|must|is|are|was|were|am|does|do|did|has|have|will|would|should|tell|show|find|explain)\b/i;
+const QUESTION = /[?？؟]\s*$|^\s*(?:what|whats|how|which|who|whos|whose|where|when(?! (?:i|we|she|he|they|it|my|her|his|the|mum|mom|dad)\b)|why|can|could|may|must|is|are|was|were|am|does|do|did|has|have|will|would|should|tell|show|find|explain|any (?=.* (?:in|for|to|with|if)\b))\b/i;
 // "It still puffs up, is that normal"
 const AFTER_A_COMMA = /[,;:]\s+(?:and |but |so |then )?(?:(?:what|how|why)\b|(?:can|could|should|do|does|will|would|is|are|am|may|must) (?:i|we|she|he|they|it|you|this|that|the|there|my)\b)/i;
+// "Front crawl ok", "a numb patch beside the scar, normal": a verdict at the end asks for one, but not "I'm ok" and
+// "back to normal". Whoever forgot something asks what to do.
+const WANTS_A_VERDICT = /(?<!\b(?:i|i['’]?m|it['’]?s|that['’]?s|am|is|are|was|were|be|being|been|feel|feels|feeling|felt|look|looks|to|not|all|quite|perfectly|now|doing|going|than|as|more|less|the|a|my) )\b(?:normal|ok|okay|allowed|safe|worth it|possible|anything to worry about|too (?:soon|early|late|much))\s*[.!]?\s*$/i;
+const FORGOT = /^\s*(?:i |i['’]ve |ive )?(?:forgot|forgotten|missed) (?:my|a|an|the|to take)\b/i;
+// "Physio or exercises at home, which is better" and "I always forget which foot goes first"
+const CHOOSES = /, which (?:(?:is|are) (?:better|best|safer|right|worse)|one|of|leg|foot|side|way)\b|\b(?:muddled|confused|mixed up|forget|forgotten|forgot|remember|unsure|not sure|no idea|don['’]?t know|wonder|wondering)(?: about)? (?:when|how|who|which|where|why|what(?! (?:to do|else)\b)|if|whether) \w/i;
 // "Still struggling, can I get more physio" and "I don't know when I may drive"
 const INSIDE = /\b(?:can|could|should|do|does|will|would|is|are|what|(?:know|wonder|wondering|tell|say|ask|sure|idea|about|out|and|or) when|how|who|which|where|why) (?:i|we|she|he|they|it|you|this|that|the|there|to)\b/;
 
@@ -60,7 +66,7 @@ function asksElsewhere(sentence) {
 }
 
 /** Whether a sentence is a question by its question mark, or by the way it begins. */
-export const asksOpenly = (sentence) => QUESTION.test(sentence) || AFTER_A_COMMA.test(sentence) || asksElsewhere(sentence);
+export const asksOpenly = (sentence) => [QUESTION, AFTER_A_COMMA, WANTS_A_VERDICT, FORGOT, CHOOSES].some((one) => one.test(sentence)) || asksElsewhere(sentence);
 
 /** The same, and also for one that has its question inside: "I'd like to know what I can sow." */
 export const isQuestion = (sentence) => asksOpenly(sentence) || INSIDE.test(fold(sentence).text);

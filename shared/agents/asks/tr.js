@@ -4,6 +4,7 @@ export default {
   training: "egzersiz*/fizik/fizyoterapi*/rehabilitasyon*/antrenman*/ders/dersi/dersler/jimnastik/denge/ağırlık*",
   n: "0*/1*/2*/3*/4*/5*/6*/7*/8*/9*",
   verdict: "normal/olağan/sık/tehlikeli/ciddi/kötü/sorun/problem/endişe*/merak/doğru/geçer/geçecek/geçiyor/kalıcı/sürer/sürecek/döner/neden/sebep/risk/mümkün/serbest/mi/mı/mu/mü/bu",
+  pointing: "bu/bunu/buna/bunun/bundan/şu/onu/ona/onun/böyle/öyle",
   fillers: "ve/peki/tamam/lütfen/ama/ya/ee/evet/hayır/merhaba/şimdi/yani/acaba/pardon/tam | o zaman | yardım edin/et | bana yardım edin/et | herkese",
   and: "ve/veya | ya da",
   bare: `ne/neler/nesi/hangi/hangisi/kim/nasıl/nerede/neden/niçin/kaç/bir/şey/şeyler/başka/her/yol/yolu | yardım*/yara*/fayda*/işe/iyi/gelir/daha/en/yapabilir*/yapmalı*/yapayım/yaparım/yapılır/mümkün/dene*/başla*/gerek*/lazım/bil*/olur/olabilir | ilk/zaman/önce/sonra/şimdi/erken/çabuk/hızlı/çok

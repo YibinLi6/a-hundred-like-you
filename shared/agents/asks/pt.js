@@ -4,6 +4,7 @@ export default {
   training: "exercíci*/fisio*/reabilita*/treino/treinar/aula/aulas/pesos/ginástica/equilíbrio/praticar",
   n: "0*/1*/2*/3*/4*/5*/6*/7*/8*/9*",
   verdict: "normal/normais/frequente/grave/graves/perigoso/perigosa/problema/problemas/preocup*/verdade/passa/passará/passar/desaparece/embora/dura/durar/tempo/volta/voltará/motivo/causa/risco/possível/permitido/é",
+  pointing: "isso/isto/aquilo/esse/essa/este/esta/ele/ela/lhe/assim",
   fillers: "e/ok/então/bem/bom/mas/ah/sim/não/olá/agora/pois/desculpe/exatamente | por favor | está bem | ajude/ajuda me | ajuda | a todos/todas/si",
   and: "e/ou",
   bare: `que/quê/qual/quais/quem/quando/como/quanto/quanta/quantos/quantas/onde/porquê/porque/algo/alguma/nada/tudo/outra/outras/coisa/coisas/maneira/forma | ajud*/funciona*/resulta/serve/útil/melhor*/bem/bom/boa/fazer/faço/faz/possível/tentar/começar/começo/preciso

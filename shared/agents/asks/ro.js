@@ -4,6 +4,7 @@ export default {
   training: "exerciți*/fizioterap*/kinetoterap*/recuperare/antrenament*/gimnastică/lecți*/greutăți/echilibru*",
   n: "0*/1*/2*/3*/4*/5*/6*/7*/8*/9*",
   verdict: "normal/normală/obișnuit/frecvent/grav/gravă/periculos/periculoasă/problemă/probleme/îngrijor*/adevărat/trece/treacă/dispare/durează/dura/revine/motiv/cauză/risc/posibil/permis/e/este",
+  pointing: "asta/aceasta/acesta/acest/această/el/ea/îl/îi/lui/ei/așa",
   fillers: "și/ok/bine/deci/păi/dar/ah/da/nu/bună/acum/atunci/scuze/exact | vă/te rog | ajutați/ajută mă | ajutor | la toți/toată",
   and: "și/sau",
   bare: `ce/care/cine/când/cum/cât/câtă/câți/câte/unde/ceva/nimic/tot/alt*/lucru/lucruri/mod | ajut*/funcționeaz*/folos*/util*/bine/bun*/face/fac/facem/făcut/posibil/încerc*/încep*/nevoie/trebuie/întâmpl*/ști/știu/pot/poate/putem/aș | primele/timp/repede/devreme/înainte/după/acum/apoi/mai/mult/foarte

@@ -4,6 +4,7 @@ export default {
   training: "übung*/physio*/krankengymnastik/reha/training/trainieren/kurs/kurse/kraftsport/gymnastik/gleichgewicht*/gewichte",
   n: "0*/1*/2*/3*/4*/5*/6*/7*/8*/9*",
   verdict: "normal/üblich/häufig/schlimm/gefährlich/ernst/bedenklich/problem/probleme/sorgen/wahr/richtig/stimmt/weg/vorbei/vergeht/vergehen/geht/gehen/bleibt/bleiben/kommt/zurück/grund/ursache/risiko/erlaubt/möglich/noch",
+  pointing: "das/dies/dieses/es/ihn/ihm/er/dagegen/davon/dafür/damit/daran/darauf/denen/so",
   fillers: "und/ok/okay/also/gut/na/ja/nein/bitte/jetzt/dann/denn/aber/ach/äh/hallo/eigentlich/nun/so/tja/mal/genau/überhaupt | helfen sie mir | hilf mir | hilfe | ihnen/alle/zusammen",
   and: "und/oder",
   bare: `was/welche*/wer/wem/wen/wann/wie/wo/warum/wieso/etwas/nichts/alles/andere*/sache/sachen/dinge/möglichkeiten | hilft/hilf/helfen/geholfen/hilfreich/wirkt/wirken/nützt/nutzt/nützen/bringt/bringen/nützlich/besser/beste*/am/gut/gute/tun/tue/tut/machen/mache/macht

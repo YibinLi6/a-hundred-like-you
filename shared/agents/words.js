@@ -3,7 +3,7 @@
 // operation only next to an operation, and "blood" is not about bleeding in "blood clot".
 // other-languages.js has fewer words, for nine more languages.
 
-import { desksFor, isAsked, isJust, knownAsks, learnAsks, onlyAsks, partFor, pointsBack } from "./asks.js";
+import { desksFor, hasNoSubject, isAsked, isJust, knownAsks, learnAsks, onlyAsks, partFor, pointsBack } from "./asks.js";
 import { isOnlyTheChoice } from "./background.js";
 import { jointIn, namesOnlyAJoint } from "./joints.js";
 import { HAN } from "./phrases.js";
@@ -136,9 +136,11 @@ const OF_OURS = /\b\d+ (?:of|in|out of|von|de|su|z|din) (?:every )?100\b|\b(?:yo
 // The recovery desk has a card on this. "Does somebody come to my home and help?" is not about who is
 // talking here, and "Can I have it if I live alone?" is not for a doctor.
 const isOnTheirOwn = (text) => topicsIn(text).some((topic) => topic === "living alone" || topic === "help at home");
+// How somebody gets along. What they want to do with it comes before the comma.
+const WITH_WHAT = ["crutches", "stick"];
 // What to eat only a doctor can tell, also with one of these on their mind: "Can I drink wine with my tablets?"
 // Next to another topic food is not what they ask about: "How do I carry my breakfast with crutches?"
-const EATING_AND = new Set(["painkillers", "pain", "feeling sick", "clots", "stitches", "wound", "bleeding", "swelling", "sleeping", "insomnia", "recovery", "strength", "physiotherapy", "exercise before the operation", "full knee", "partial knee"]);
+const EATING_AND = new Set(["painkillers", "pain", "feeling sick", "clots", "stitches", "wound", "bleeding", "swelling", "bruising", "sleeping", "insomnia", "recovery", "strength", "physiotherapy", "exercise before the operation", "full knee", "partial knee"]);
 const SHORT = 60; // characters; so short a message is a request even without a question mark
 // "I live alone" asks for nothing. "First days at home" does.
 const ABOUT_US = /\b(?:i|im|ive|id|me|my|we|our|us|he|she|his|her|hes|shes|mum|mom|dad|husband|wife)\b/;
@@ -269,6 +271,8 @@ export class Words {
     const parts = clauses(question), all = topicsOf(question);
     const asking = parts.find(({ text }) => asksOpenly(text)) ?? parts.findLast(({ start }) => /[,;:，；：]\s*$/.test(question.slice(0, start)));
     const part = question.slice(asking?.start ?? 0), asked = topicsOf(part).filter((topic) => all.includes(topic));
+    // "There are steps at the door, how do I do them with crutches?"
+    if (asked.every((topic) => WITH_WHAT.includes(topic)) && isAsked("pointing", part, this.#codes)) return { asked: all, told: [], question };
     // "Blood clots: when should I call?" is about both.
     return asked.some((topic) => topic !== "warning signs") ? { asked, told: all.filter((topic) => !asked.includes(topic)), question: part } : { asked: all, told: [], question };
   }
@@ -333,12 +337,13 @@ export class Words {
     // "How are they like me?" is about the figures, whatever else is in it.
     const isOurs = (request) => isSheet(request) || this.asksWhetherToOperate(request) || this.asksAboutThePage(request) || this.asksADoctor(request) || ["privacy", "alike"].some((kind) => isAsked(kind, request, codes));
     const open = requestsIn(text).filter((request) => !isOurs(request));
-    // "It hurts so much at night. What can I do?" Which desk has a card on it is in what they told.
-    const [knows] = this.asksOneThing(text) ? desksOn(this.topicsIn(text)) : [];
+    // "It hurts so much at night. What can I do?" Which desks have a card on it is in what they told.
+    const able = this.asksOneThing(text) ? desksOn(this.topicsIn(text)) : [];
     const found = new Set(open.flatMap((request) => {
       const isHospital = isAsked("hospital", request, codes);
       const asked = desksFor(request, codes, !isHospital && !this.#isRemark(request));
-      const desks = asked.length && knows && !topicsIn(request).length ? [knows] : asked;
+      const isOpen = asked.length && able.length && !topicsIn(request).length;
+      const desks = isOpen && !(asked.includes("evidence") && able.includes("evidence")) ? [able[0]] : asked;
       if (!desks.length && isQuestion(request) && isOnTheirOwn(request)) return ["recovery"];
       return isHospital && !desks.length ? ["hospital"] : desks;
     }));
@@ -383,7 +388,7 @@ export class Words {
     // "Somebody said that nobody can kneel. Is that right?" is about what they told, and so is "My knee's the size of a
     // melon, is that right?" But "You say 37 of 100. Is that right?" is about ours.
     const last = (request) => clauses(request).at(-1)?.text ?? request;
-    const isAboutTheirs = (request) => isOnTheirOwn(request) || (last(request).trim() !== text.trim() && !OF_OURS.test(fold(text).text) && pointsBack(last(request), this.#codes) && this.topicsIn(text).length > 0);
+    const isAboutTheirs = (request) => isOnTheirOwn(request) || (last(request).trim() !== text.trim() && !OF_OURS.test(fold(text).text) && hasNoSubject(last(request), this.#codes) && this.topicsIn(text).length > 0);
     const requests = requestsIn(text).filter((request) => !isAboutTheirs(request));
     return ABOUT_THE_PAGE.find((kind) => requests.some((request) => isAsked(kind, request, this.#codes))) ?? null;
   }

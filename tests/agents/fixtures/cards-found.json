@@ -424,7 +424,8 @@
         "Is it alright to sit in a low armchair?",
         "How do I stop my hip popping out?",
         "What movements must I avoid?",
-        "Can I pick something up off the floor?"
+        "Can I pick something up off the floor?",
+        "Can I sit cross-legged on the floor to meditate?"
       ],
       "H16 E12": [
         "How long do I have to follow the hip rules?"
@@ -561,9 +562,6 @@
         "What are the odds it has to be redone?",
         "How long do artificial hips last?",
         "Do metal hips wear out?"
-      ],
-      "none H16": [
-        "Can I sit cross-legged on the floor to meditate?"
       ],
       "none": [
         "Can I have both hips done together?",

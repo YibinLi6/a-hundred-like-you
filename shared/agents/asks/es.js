@@ -5,6 +5,7 @@ export default {
   n: "0*/1*/2*/3*/4*/5*/6*/7*/8*/9*",
   verdict: `normal/normales/habitual/frecuente/grave/graves/peligroso/peligrosa/malo/mala/problema/problemas/preocup*/verdad/cierto/pasa/pasará/pasar/quita/quitará/quitar/desaparece/desaparecerá/irá/vuelve/volverá/sigue/seguirá/razón/causa/motivo/posible/permitido/riesgo
     malos/malas/raro/rara/hablo/hablar/llamo/llamar/acudo/acudir/dirijo/igual/igualmente/recupero/derecho/enfermo/preocuparme/quite/irse/curarse/se/me/te/nos/estar/estoy/esté/hacerlo/hacerla/volver/vuelvo/ir/voy | podré/podrá/podremos/puedo/empezar/empiezo/nuevo/vuelva/hago`,
+  pointing: "eso/esto/ese/esa/este/esta/esos/esas/estos/estas/lo/le/les/ello/ella/ellos/ellas/asi",
   fillers: "y/pues/bueno/bien/vale/ok/entonces/ahora/pero/ah/eh/hola/sí/no/venga/perdón/exactamente | por favor | a ver | ayúdeme/ayúdame/ayuda/ayúdenme | a todos/todas/usted/ti",
   and: "y/e/o/u",
   bare: `qué/cuál/cuáles/quién/quiénes/cuándo/cuánto/cuánta/cuántos/cuántas/cómo/dónde/algo/nada/todo/otra/otro/cosa/cosas/manera/forma/modo | ayud*/funciona*/sirve*/mejor*/bien/bueno/buena/útil/útiles/hac*/hago/haga/importa/posible/probar/empezar/empiezo/empieza

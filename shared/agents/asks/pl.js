@@ -4,6 +4,7 @@ export default {
   training: "ćwiczeni*/ćwiczyć/fizjoterap*/rehabilitac*/trening*/gimnastyk*/lekcj*/równowag*/ciężark*",
   n: "0*/1*/2*/3*/4*/5*/6*/7*/8*/9*",
   verdict: "normalne/normalna/normalny/częste/groźne/niebezpieczne/poważne/problem/problemem/martwić/martwi/prawda/minie/mija/przejdzie/przechodzi/trwa/trwać/potrwa/wróci/wraca/powód/przyczyna/ryzyko/możliwe/dozwolone/jak/długo/czy",
+  pointing: "to/tego/tym/temu/on/ona/ono/jej/mu/ją/go/nim/tak",
   fillers: "i/a/ok/no/więc/dobrze/dobra/proszę/ale/ach/tak/nie/cześć/teraz/to/przepraszam/dokładnie/właściwie | pomóż/pomóżcie mi | pomocy | proszę o pomoc | wszystkim",
   and: "i/oraz/albo/lub",
   bare: `co/jaki*/jaka/który*/która/kto/kiedy/jak/ile/gdzie/dlaczego/czy/coś/nic/wszystko/inne*/inny*/rzecz*/sposób/sposoby | pomaga*/pomóc/pomoże/pomogło/działa*/skutkuj*/skuteczn*/warto/lepiej/lepsz*/najlep*/dobr*/dobrze/robić/zrobić/robię/można/mogę/może/możliwe/spróbować

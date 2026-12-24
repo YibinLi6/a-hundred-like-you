@@ -29,6 +29,7 @@
 //   hello, thanks           nothing but that: see Words.isOnly
 //   bare                    words that say nothing about a subject, as in "What helps most?"
 //   verdict                 the same in a question that points at what was told: "Is that normal?" "Will it go away?"
+//   pointing                words such as "it" and "that", which mean what was told: "Any truth in that?"
 //   no, noAfter             before or after one of the line "may", they make a remark of it
 //   quiet, and, n, …        parts of the others, or how to read them. What is quiet doesn't count
 //
@@ -80,8 +81,17 @@ export const onlyAsks = (text, codes) => here(codes).some((code) => {
   return (!contentWords(rest).length || (isBackground(rest) && !namesSomebody(rest))) && !reading(text, code).mentions("without");
 });
 
-/** Whether a question is about what was told before it: "Is that normal?" "How long will it go on?" */
-export const pointsBack = (question, codes) => here(codes).some((code) => onlyAsks(without("verdict", question, code), [code]));
+// How many words of its own a question may have that means what was told: "Is it a waste of a morning?"
+const FEW = 2, FEW_SIGNS = 4;
+
+/** Whether a question has no subject of its own: "Is that normal?" "How long will it go on?" */
+export const hasNoSubject = (question, codes) => here(codes).some((code) => onlyAsks(without("verdict", question, code), [code]));
+
+/** The same, and also for one that points at what was told before it: "Do I change it or leave it be?" */
+export const pointsBack = (question, codes) => hasNoSubject(question, codes) || here(codes).some((code) => {
+  const few = HAN.test(question) ? FEW_SIGNS : FEW;
+  return reading(question, code).mentions("pointing") && contentWords(without("bare", without("verdict", question, code), code)).length <= few;
+});
 
 // "What helps, and when may I start?" is two questions. Where the parts of one stand: [{ from, to, text }].
 function partsOf(question, code) {

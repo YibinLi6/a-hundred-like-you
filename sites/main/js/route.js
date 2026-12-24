@@ -81,7 +81,7 @@ function isForThePage(visit, words) {
   const { finder, joint } = visit, asks = (kind) => finder.asks(kind, words);
   if (finder.asksWhetherToOperate(words) || FOR_THE_PAGE.some(asks)) return true;
   if (!hasACard(visit, words)) return finder.isAboutTheChoice(words) || [...ON_A_FIGURE, ...WITHOUT_A_CARD].some(asks);
-  const isTrouble = TROUBLES.includes(finder.topicsIn(words)[0]); // "My knee clicks when I walk. Is that normal?"
+  const isTrouble = [...TROUBLES, "groin", "lasting pain"].includes(finder.topicsIn(words)[0]); // "My knee clicks when I walk. Is that normal?"
   return !isTrouble && finder.match(words, joint || "knee").goals.length > 0 && ON_A_FIGURE.some(asks);
 }
 
@@ -91,7 +91,8 @@ function isForThePage(visit, words) {
 function byTopic(visit, words) {
   const { finder, joint, goals } = visit, topics = finder.topicsIn(words);
   // Without a question, a trouble after the operation asks for help. But a knee swells before it, too.
-  if (!finder.isRequest(words) && !(goals.length && topics.some((topic) => topic !== "swelling" && TROUBLES.includes(topic)))) return [];
+  const asksByItself = (topic) => (topic !== "swelling" && TROUBLES.includes(topic)) || topic === "told not to" || topic === "more help";
+  if (!finder.isRequest(words) && !(goals.length && topics.some(asksByItself))) return [];
   if (isForThePage(visit, words) || finder.asksAboutThePage(words) || finder.asks("privacy", words) || finder.asksADoctor(words) || finder.asksAboutDying(words)) return [];
   const telling = topics.find((topic) => topic === "told not to" || topic === "without the operation");
   const isAFigure = !goals.length || ["went", "wrong", "able"].some((kind) => finder.asks(kind, words));

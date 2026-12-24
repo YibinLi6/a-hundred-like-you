@@ -32,8 +32,8 @@ const ASIDE = ["looking after", "living alone", "more help", "lasting pain", "pa
 // the recovery desk: the evidence desk knows of pain only what helps when it stays.
 const EVIDENCE = ["evidence"], RECOVERY = ["recovery"], EITHER = ["recovery", "evidence"], ALSO_RECOVERY = ["evidence", "recovery"];
 const DESKS = {
-  "told not to": EVIDENCE, "exercise before the operation": EVIDENCE, "without the operation": EVIDENCE, "which hospital": EVIDENCE, expectations: EVIDENCE, approach: EVIDENCE, groin: EVIDENCE, strength: EVIDENCE, balance: EVIDENCE, goals: EVIDENCE, "how long it lasts": EVIDENCE,
-  physiotherapy: ALSO_RECOVERY, insomnia: ALSO_RECOVERY, limping: ALSO_RECOVERY, "lasting pain": ALSO_RECOVERY, "more help": ALSO_RECOVERY, "public transport": ALSO_RECOVERY,
+  "told not to": EVIDENCE, "exercise before the operation": EVIDENCE, "without the operation": EVIDENCE, "which hospital": EVIDENCE, "public transport": EVIDENCE, expectations: EVIDENCE, approach: EVIDENCE, groin: EVIDENCE, strength: EVIDENCE, balance: EVIDENCE, goals: EVIDENCE, "how long it lasts": EVIDENCE,
+  physiotherapy: ALSO_RECOVERY, insomnia: ALSO_RECOVERY, limping: ALSO_RECOVERY, "lasting pain": ALSO_RECOVERY, "more help": ALSO_RECOVERY,
   stairs: EITHER, kneeling: EITHER, driving: EITHER, "back to work": EITHER, shopping: EITHER, shower: EITHER, "a bath": EITHER, "getting dressed": EITHER, aids: EITHER, precautions: EITHER, further: EITHER, sleeping: EITHER, "a fall": EITHER, "giving way": EITHER,
 };
 
@@ -41,7 +41,7 @@ const DESKS = {
 export const isAside = (topic) => ASIDE.includes(topic);
 
 /** Whoever tells one of these after the operation wants to know what to do, without a question: "My leg is swollen." */
-export const TROUBLES = ["swelling", "wound", "bleeding", "constipation", "pass water", "feeling sick", "allergy", "numb skin", "clicking", "a warm joint"];
+export const TROUBLES = ["swelling", "bruising", "wound", "bleeding", "constipation", "pass water", "feeling sick", "allergy", "numb skin", "clicking", "a warm joint"];
 
 /** These only say with which kind of joint it is, which is no question yet. */
 export const SETTINGS = ["partial knee", "full knee"];

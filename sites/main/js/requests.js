@@ -5,7 +5,7 @@
 
 import { sentencesOf } from "../agents/caption.js";
 import { isPersonal } from "../agents/personal.js";
-import { asSaid } from "../agents/topics.js";
+import { asSaid, isElsewhere } from "../agents/topics.js";
 import { sentencesIn } from "./sentences.js";
 
 const LONGEST = 140; // characters, as in shared/agents/agents.js
@@ -48,6 +48,7 @@ export function requestForDesk(visit, desk, request = "", said = visit.words.at(
   const asks = (text) => finder.asksFor(text).includes(desk);
   const { label, labelled } = sentencesIn(finder.language);
   const withLabel = (text) => {
+    if (isElsewhere(text)) return text; // a new knee has nothing to do with "When can I lift things after a hernia?"
     const about = [joint && !finder.jointIn(text) && label[joint], !topics.length && finder.onlyAsks(text) && goalMeant(visit)].filter(Boolean);
     return about.length ? labelled(about, text) : text;
   };
