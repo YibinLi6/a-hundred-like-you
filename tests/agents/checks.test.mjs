@@ -48,3 +48,19 @@ test("what is ready is ready at once the next time", async () => {
   await checks.whenReady();
   assert.deepEqual([made, checks.areReady()], [before, true]);
 });
+
+test("what reads the visitor's words is made ready first, and the checks go on after it", async () => {
+  const { goesFirst } = await load("shared/agents/language-files.js"), wait = (ms) => new Promise((goOn) => { setTimeout(goOn, ms); });
+  await checks.fetchChecks("¿Puedo volver a arrodillarme en el jardín?");
+  const before = made;
+  await goesFirst(async () => {
+    checks.getReady();
+    await wait(150);
+    assert.deepEqual([made, checks.areReady()], [before, false], "they wait");
+  });
+  await wait(150);
+  assert.ok(made > before, "they went on by themselves");
+  const some = made;
+  await goesFirst(() => checks.whenReady()); // an answer is here, and somebody waits for it
+  assert.ok(made > some && checks.areReady());
+});

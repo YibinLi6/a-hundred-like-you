@@ -16,7 +16,7 @@
 // ../agents/phrases.js explains how the phrases are written.
 
 import { firstGuess, languagesOf } from "../agents/language.js";
-import { breathe, LanguageFiles } from "../agents/language-files.js";
+import { breathe, goesFirst, inSlices, LanguageFiles, pause } from "../agents/language-files.js";
 import { makeNext } from "../agents/phrases.js";
 import { clauses, findExact, findNearest } from "../agents/quotes.js";
 import { urgentSign } from "../agents/urgent.js";
@@ -55,25 +55,20 @@ function goOn({ openly }) {
 }
 
 /**
- * Gets ready to read while the visitor still writes, a little whenever the browser has nothing else to do. A message is first
- * of all read for urgent signs, so that comes first here, too, with a sentence of ours in the language of the page.
+ * Gets ready to read while the visitor still writes, a little at a time. A message is first of all read for urgent signs,
+ * so that comes first here, too, with a sentence of ours in the language of the page.
  */
-export async function practise(words) {
-  const rest = globalThis.requestIdleCallback ?? ((next) => setTimeout(next, 20)), code = words.language ?? "en"; // Safari has no idle moments
-  const next = () => { if (goOn(words)) rest(next); };
+export const practise = (words) => goesFirst(async () => {
+  const code = words.language ?? "en";
   await learn(code);
-  rest(() => { urgentSign(sentencesIn(code).needsAi, code); rest(next); });
-}
+  await pause();
+  urgentSign(sentencesIn(code).needsAi, code);
+  await pause();
+  await inSlices(() => goOn(words), pause);
+});
 
-const SLICE = 20; // ms of work after which the page has its turn: it draws, and hears a tap
 /** What is left of that once the message is here. */
-export async function getReady(words) {
-  for (let from = performance.now(); goOn(words);) {
-    if (performance.now() - from < SLICE) continue;
-    await breathe();
-    from = performance.now();
-  }
-}
+export const getReady = (words) => inSlices(() => goOn(words), breathe);
 
 /** Fetches the phrases of these languages. */
 export const learnLines = (codes) => PHRASES.learn(codes);
