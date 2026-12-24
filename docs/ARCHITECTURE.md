@@ -355,6 +355,17 @@ visitor reads the exact words before they go, and no model can put more about so
 at most two such requests at once. `agents.offers` lists them, `agents.ask(ids)` sends them, and
 `agents.decline(ids)` drops them for good.
 
+**When no AI answers, code finds the goals.** `shared/agents/words.js` goes through a message clause by clause. Its lists
+say which words name a question, and in which company. How somebody says it decides the rest. `telling.js` leaves out
+what is only told, such as the bus they came with. `wishes.js` hears a wish that no list has a word for, and `jobs.js` a
+job they have now. `slips.js` mends typing mistakes first. These four are for English. The wider phrases count only in what
+visitors say of themselves, because they see what was heard and can take it off. A request from another website is read by
+the strict lists. How far it gets: ten AI helpers who did not know our questions wrote 400 first messages, and others
+wrote down what a careful reader hears in them. In the half that nobody who works on it has read, it hears two of three
+things that people want, and in one message of five also something that nobody said. `tests/visit/understanding.test.mjs`
+counts again with every change, and its bar may only rise. `review/understanding.md` has the figures and what is still
+misheard, and `node tests/visit/helpers/hear.mjs "I want to kneel"` shows what it hears in any sentence.
+
 **When no AI answers, code asks our two desks.** No agent takes part then, on either side. The page opens the
 bridge of the evidence or the recovery desk in a hidden frame, as an agent of any site would, and calls its
 one read (`shared/agents/bridge.js`). It sends the words that the visitor has read, and nothing else. This
