@@ -49,6 +49,11 @@ all of it, change `madeBy` at the top of the file as well. The page shows that l
 What people could do after the operation is said by the guide, too. So it stands in the guide's file,
 [`sites/main/js/languages/es.js`](../sites/main/js/languages/es.js), and nowhere else.
 
+The lines on the page for the fridge come from two other websites of ours, and they stand there in every language:
+in [`sites/recovery/plan.json`](../sites/recovery/plan.json) and
+[`sites/evidence/plan.json`](../sites/evidence/plan.json). Each has to fit on one line, and it may say no more than
+the words of the card in `from`.
+
 If you have only ten minutes for the Chinese page, read
 [these thirty sentences](../research/languages/zh-to-check.md). They matter most.
 
@@ -77,7 +82,9 @@ need people. If one of these languages is yours, please correct us.
 2. Offer it in `OFFERS` in `sites/main/js/early.js`.
 3. Say in `tests/page/languages.test.mjs` how the language says "12 of 100" and "you", and in
    `tests/page/parts/languages.mjs` what its first screens say.
-4. Run `npm test`. It names what is missing.
+4. Add the language to every line in the two `plan.json` with the lines for the fridge. Until then they stand there
+   in English.
+5. Run `npm test`. It names what is missing.
 
 This is enough for the languages that the guide already speaks. For a new one, the guide needs a file, too,
 and above all its own words for signs that can't wait: `shared/agents/urgent/`.
