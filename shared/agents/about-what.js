@@ -46,6 +46,34 @@ export const isJoining = (word) => JOINING.has(word);
 /** "Now", "Great", "Cannot": words that nobody is called. */
 export const isCommon = (word) => JOINING.has(word) || PLAIN.has(word);
 
+export const kindOf = ({ id }) => id.slice(id.indexOf("-") + 1);
+
+/** Words for each activity, in the forms that people use about today: "she kneels". */
+const ABOUT = {
+  kneel: /\bkneel\w*|\bknelt\b/, shop: /\bshop\w*|\bgrocer\w*/, stairs: /\bstairs?\b|\bsteps\b|\bclimb\w*|\b(?:up|down)stairs\b/,
+  // "Can only get in and out with difficulty", after a question about cars. Out of bed would be something else.
+  socks: /\bsocks?\b|\bstockings?\b|\btights\b/, wash: /\bwash\w*|\bbath(?!room)\w*|\bshower\w*/, transport: /\bcars?\b|\bbus(?:es)?\b|\btrains?\b|\btaxis?\b|\btransport\b|\bget(?:s|ting)? (?:in out|on off)\b(?! of\b)/,
+  limp: /\blimp\w*/, giveway: /\b(?:gives?|giving|gave|given) (?:way|out)\b|\bbuckl\w*/, sudden: /\b(?:sudden|sharp|stabbing|shooting)\b/,
+  pain: /\bpain\w*|\bhurts?\b|\bach\w+/, night: /\bbed\b|\bnights?\b|\bsleep\w*|\bwak(?:es?|ing)\b|\bwoken?\b|\bawake\b/, stand: /\bstand\w*|\b(?:get|gets|getting) up\b|\bchairs?\b/,
+  work: /\b(?:house)?work\w*|\bchores\b|\bcleaning\b/, walk: /\bwalk\w*|\bhouse\b|\bhousebound\b|\bindoors\b|\bsteps\b/,
+};
+/** Getting in and out of a car was asked, and not who can drive one. */
+const DRIVING = /\bdriv(?:e|es|ing)\b(?: (?:(?:a|the|my|her|his|their) )?cars?\b)?/g;
+/** Pain in another place says nothing about the joint: "her back pain is severe", "severe pain in the other hip". */
+const HURTS = "(?:pains?|painful|ach(?:es?|ing)|hurts?|hurting|sore)";
+const ELSEWHERE = Object.fromEntries([["knee", "hips?"], ["hip", "knees?"]].map(([joint, other]) => {
+  const place = `(?:back(?! of\\b)|spine|neck|shoulders?|arms?|elbows?|hands?|wrists?|fingers?|thumbs?|foot|feet|ankles?|toes?|chest|stomach|tummy|head|tooth|teeth|other (?:knee|hip|leg)|${other})`;
+  return [joint, new RegExp(`\\b${place} (?:(?:is|are|really|very|often|always|\\w+ly) )*${HURTS}\\b|\\b${HURTS} (?:(?:in|from|of|with) )?(?:(?:my|her|his|the|a|an) )?(?:(?:lower|upper|left|right) )?${place}\\b`)];
+}));
+const PAINS = new Set(["pain", "stand", "work", "night", "sudden"]);
+export const isElsewhere = (text, question) => PAINS.has(kindOf(question)) && ELSEWHERE[question.joint].test(text);
+/** Whether a text names the activity that a question asks about. */
+export function namesIt(text, question, words) {
+  const kind = kindOf(question), said = kind === "transport" ? text.replace(DRIVING, "") : text;
+  if (isElsewhere(said, question)) return false;
+  return words.fit(question.id, said, "en") !== null || (ABOUT[kind]?.test(said) ?? false);
+}
+
 /** What the pain and the trouble with it are called, where the question is how bad something is. */
 const PAIN = "pains?(?! (?:relief|killers?|reliev\\w*|medic\\w*|tablets?|management|clinic))|painful(?:ly)?|hurt\\w*|ach(?:es?|ing|y)|sore(?:ness)?|discomfort|uncomfortable|agony";
 const TROUBLE = `${PAIN}|difficult\\w*|trouble|effort|hard|harder|tough|struggl\\w*|bother\\w*`;
