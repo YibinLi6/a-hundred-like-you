@@ -116,7 +116,7 @@ export function itemsOf(text) {
     .replace(/(^|[.;!?|\n]\s*)(?:before(?: (?:(?:the|an?|my|her|his|their) )?(?:operation|op|surgery|replacement))?|start(?:ing (?:point|position))?|baseline):\s+(had\b(?! to\b))?/gi, (all, start, had) => (/\bnow\b(?! and\b)/i.test(text) ? all : `${start}Now: ${had ? "has" : ""}`))
     .replace(/(^|[.;!?|\n]\s*)now:\s+had\b(?! to\b)/gi, "$1Now: has")
     .replace(/(^|[.;!?|\n]\s*)((?:for|about|regarding|concerning|considering|given|take) (?:an?|my|our|the|some(?:one|body)|people|women|men|patients)\b[^.:;?!|\n]{3,200}):\s+(?=(?:how|what|which|can|could|will|would|do|does|is|are)\b)/gi, "$1$2. ") // "For a man who can't kneel: how many can?"
-    .replace(I_CANT, "can't").replace(OR_ONLY, ` ${LITTLE_OR_NO}`).replace(OWN_WORDS, "").replace(/\b(sudden),? (?=sharp\b)/gi, "$1 ").replace(/\b(?:rarely|seldom|hardly ever) or never\b/gi, "never").replace(/\b(?:only )?sometimes(?: now)?,? or just at first\b/gi, AT_FIRST)
+    .replace(ASKED_BY, "$1 asks").replace(I_CANT, "can't").replace(OR_ONLY, ` ${LITTLE_OR_NO}`).replace(OWN_WORDS, "").replace(/\b(sudden),? (?=sharp\b)/gi, "$1 ").replace(/\b(?:rarely|seldom|hardly ever) or never\b/gi, "never").replace(/\b(?:only )?sometimes(?: now)?,? or just at first\b/gi, AT_FIRST)
     .replace(/\b(?:held|holds?|holding) (?:(?:me|us|her|him|them|you) )?back\b/gi, "limited")
     .replace(/\b(?:every ?day|daily|day[- ]to[- ]day) (?:life|living|activit(?:y|ies)|tasks|routines?|things)\b/gi, "usual work")
     .replace(BOTH_WORK, "$1 ")
@@ -153,6 +153,9 @@ const ANSWER = "(?:yes|no|none|not|nil|absent|present|true|false|negative|positi
 /** "Is she anxious? No." "Disability? Not known." Such a question says nothing about them, only its answer does. */
 const OF_THEM = "(?:is|are|was|does|do|did|has|have) (?:she|he|they|you|(?:the|this|my|your|her|his) [\\p{L}]+) (?:[\\p{L}'’]+ ){0,4}?|(?:(?:any|other|some|her|his|known|existing|health|medical|long[- ]term|registered|feels?|feeling|has|have|having|a|an|or|and|current|considers? (?:her|him|them)sel(?:f|ves)) )*";
 const ASKED_OF_THEM = new RegExp(`(?<=^|[.;!?|\\n]\\s*)(${OF_THEM})((?:${TRAIT}(?:,? (?:or|and) |, | ?\\/ ?)?)+(?: (?:level|status|symptoms|at all|too|now|today|currently))*)\\s*\\?+\\s*(${ANSWER}\\b[^.;:!?|\\n]{0,40}(?=[.;!|\\n]|$))?`, "giu");
+const NOTHING_ELSE = new RegExp(`^(?:(?:and|so|ok|okay),? )?(?:${OF_THEM})(?:${TRAIT}(?:,? (?:or|and) | ?\\/ ?)?)+(?: (?:at all|too|now|today|currently))*\\s*\\?$`, "iu");
+/** Whether a "no" behind a question says no to all of it: "Does she have a disability?", but not "Do you know if she has one?" */
+export const isPlainlyAsked = (question) => NOTHING_ELSE.test(question) && !/\b(?:if|whether|know|sure|tell|mind|want|no|not|never|without)\b|n['’]t\b/i.test(question);
 const withAnswers = (text) => text.replace(ASKED_OF_THEM, (_, who, trait, answer) => (answer ? `${who}${trait}: ${answer}` : `${who}? `));
 /** Where a sentence ends. "It is hard: she can't kneel" says two things, "Anxious: she isn't" and "Now: she can't" one. */
 const ENDS = /([.!?;|\n]+)|(?<!\b(?:disab\w*(?: \w+)?|now|today|currently|person|patient)):\s+(?=(?:i|my|he|she|his|her|we|our)\b)(?!(?:i|he|she|we) (?:(?:am|is|are|has|have|do|does)(?:n['’]?t| not)?(?: (?:one|any|that|none|two|three|four|several|\d))?|says? (?:yes|no))\s*(?:[.,;!?|\n]|$))/i;
@@ -165,6 +168,8 @@ const OWN_WORDS = /,?\s*\b(?:(?:in|over|during) the (?:last|past) (?:four|4|few)
 const OR_ONLY = /,? or (?:limped )?only (?:on one or two (?:nights|days) in four weeks|now and then)\b/gi;
 /** One of its answers is "No, I can't". Behind "Can he wash himself now?" that isn't about whoever writes. */
 const I_CANT = /(?<=[?:.]\s+(?:no(?: now)?,? )?)i can(?:not|['’]?t)(?=(?: now)?\s*(?:[,.;|\n]|$))/gi;
+/** "Asked by a disabled woman about her husband." */
+const ASKED_BY = /(?<=^|[.;!?|\n]\s*)(?:asked|requested|sent|written) by ((?:an?|the|my|our) (?:[\p{L}'’-]+ ){0,4}?[\p{L}'’-]+)(?=\s*[.;|\n]| (?:about|for|on behalf of) )/giu;
 /** "Usual work and housework" is one thing, too. */
 const BOTH_WORK = /\b((?:house)?work|chores|cleaning|cooking|jobs?) (?:and|or) (?=(?:(?:the|my|her|his|their|your|usual|normal|daily|everyday) )*(?:(?:house)?work|chores|cleaning|cooking|jobs?)\b)/gi;
 
