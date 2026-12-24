@@ -6,7 +6,7 @@ import { rowsOf } from "../../../crowd/layout.js";
 import { OUTSIDE } from "../colours.js";
 import { between, Frames, progress, smooth } from "../frames.js";
 
-const UNSURE = { ...OUTSIDE, quiet: "#FFFFFF" };
+const UNSURE = { ...OUTSIDE, quiet: "#FFFFFF", shade: null }; // empty shapes
 const CHANGE = 700;
 
 export class Blur {

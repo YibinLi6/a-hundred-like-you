@@ -70,16 +70,19 @@ const aboutSame = (last, now) => `More than half of the answers seem to be the s
 Anyone who has both can take one total away from the other, and only what changed is left.
 ${whatIsLeft(changedDesks(last, now))}`;
 
+/** How many of the questions one person can answer at most: all those about one operation. So many tables of a region they are in. */
+export const mostAnswers = (questions) => Math.max(...[...Map.groupBy(questions, ({ joint }) => joint).values()].map(({ length }) => length));
+
 /** A little noise hides next to nobody, and the total does not look any different then. */
 function aboutNoise(noise, questions) {
-  const most = Math.max(...[...Map.groupBy(questions, ({ joint }) => joint).values()].map(({ length }) => length)); // all about one operation
+  const most = mostAnswers(questions), guess = (tables) => `${ofHundred(guessesRight(noise, tables))} of 100 times`;
   return `
 If these answers are not public anyway, think about this before you put the folder online. README.md
 says more, under "Noise, for data that is not public".
 
-With this noise, somebody who knows everybody else's answers still guesses right ${ofHundred(guessesRight(noise, most))} of 100 times
-whether one person took part, if that person answered ${most === 1 ? "the question" : `all ${most} questions`}. Tossing a coin is right 50 of
-100 times.
+With this noise, somebody who knows everybody else's answers still guesses right ${guess(most)}
+whether one person took part, if that person answered ${most === 1 ? "the question" : `all ${most} questions`}, and ${guess(2 * most)} at
+a desk that gives figures of its own. Tossing a coin is right 50 of 100 times.
 `;
 }
 

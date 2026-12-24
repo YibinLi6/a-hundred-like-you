@@ -40,6 +40,8 @@ for (const key of ["arm", "out", "fore", "in"]) { LAG[K[key + "R"]] = 0.2; LAG[K
 
 /** So long people take to glide to another place when only their room has changed, in milliseconds. */
 export const GLIDE = 300;
+/** So long the picture of somebody takes to come into sight, or to go. */
+const SHOWING = 400;
 
 /** Even speed with a gentle start and stop. */
 const cruise = (t) => { const e = 0.14, v = 1 / (1 - e); return t < e ? (v * t * t) / (2 * e) : t > 1 - e ? 1 - (v * (1 - t) ** 2) / (2 * e) : v * (t - e / 2); };
@@ -83,7 +85,9 @@ export class Actor {
     this.goal = this.next = null; // where to: { x, y, z, k, tone, pale, pose, hold, via, under, joined }, and where to after that
     this.from = null; this.part = 0; this.early = null; // where they set off, how much of the way is done, and since when they change colour if that is not when they set off
     this.hold = null; this.holds = ""; this.grip = 1; // the things around the person, from which stance, how much is there
-    this.moving = this.stays = this.fresh = false; this.gesture = this.print = null; // `print` is a ready picture for while they stand still
+    this.moving = this.waits = this.stays = this.fresh = false; this.gesture = null; // `waits`: it is not yet their turn to move
+    this.print = null; // a ready picture of them, for as long as they look like that. With `old` it is about to be made again
+    this.fade = null; // while they come into sight at another place: how they were seen before (`past`), since when the new picture is there, and how much of it one sees (`part`)
     this.slip = null; // while they glide: how far from their place they are seen, { x, y, k }, since when, and how much of that is `left`
   }
 
@@ -96,7 +100,7 @@ export class Actor {
 
   /** `time` is how long a change on the spot takes. */
   go(goal, start, { time = 900, early = null, within: [least, most] = [0, Infinity] } = {}) {
-    this.next = null; this.early = early;
+    this.next = this.fade = null; this.early = early; this.waits = false;
     const far = hypot(goal.x - this.x, (goal.y - this.y) * 1.6) / goal.k;
     this.stays = far < 1 && this.goal?.name === goal.name; // only the colours change
     this.from = { x: this.x, y: this.y, z: this.z, k: this.k, tone: this.tone, pale: this.pale, grip: this.grip, pose: Float64Array.from(this.pose), via: this.goal?.via, under: this.under };
@@ -108,6 +112,9 @@ export class Actor {
     if (this.holds === goal.name) this.hold = goal.hold;
   }
 
+  /** Are they on their way, or about to be seen elsewhere? */
+  get busy() { return this.moving || Boolean(this.next || this.fade); }
+
   /** The steps somebody stands on. New ones rise before they get there, old ones sink when they leave. */
   get under() {
     const { goal, from, moving, part } = this;
@@ -118,12 +125,13 @@ export class Actor {
   }
 
   /** The stage has moved under them: they and their way are so many pixels further down on it, until they get a new goal. */
-  shift(by) { this.#carry(0, by); }
+  shift(by) { this.#carry(0, by); this.#leaves(by); }
   #carry(right, down, grown = 1) {
     const { from, goal, next } = this;
-    for (const thing of [this, goal, goal?.under, from, from?.under, next?.goal, next?.goal.under]) if (thing) { thing.x += right; thing.y += down; thing.z += down; thing.k *= grown; }
-    this.print = null;
+    for (const thing of [this, goal, goal?.under, from, from?.under, next?.goal, next?.goal?.under]) if (thing) { thing.x += right; thing.y += down; thing.z += down; thing.k *= grown; }
   }
+  /** The picture of them before that still fades goes on where it was seen. */
+  #leaves(by) { const past = this.fade?.past; if (past) { past.y += by; past.z += by; } }
 
   /**
    * Their place is elsewhere now, and `goal` says where. Nobody gets up for that. They go on with what they
@@ -132,6 +140,8 @@ export class Actor {
   glide(goal, now, by = 0) {
     const last = this.next?.goal ?? this.goal, { x, y, k } = this.seen();
     this.#carry(goal.x - last.x, goal.y - last.y, goal.k / last.k);
+    this.#leaves(by);
+    if (this.print) this.print.old = true;
     if (this.next) this.next.goal = goal;
     else if (last.name !== goal.name && (!this.moving || this.part > 0)) this.send(goal, now); // with more or less room some do it in another way
     else {
@@ -143,17 +153,28 @@ export class Actor {
   }
 
   /** Where they are seen, or a `thing` of theirs, as long as they are not where they belong: { x, y, z, k }. */
-  seen({ x, y, z, k } = this) {
-    if (!this.slip) return { x, y, z, k };
-    const part = this.slip.left ** 3, grown = 1 + (this.slip.k - 1) * part, down = this.slip.y * part;
-    return { x: this.x + this.slip.x * part + (x - this.x) * grown, y: this.y + down + (y - this.y) * grown, z: z + down, k: k * grown };
+  seen({ x, y, z, k } = this, slip = this.slip) {
+    if (!slip) return { x, y, z, k };
+    const part = slip.left ** 3, grown = 1 + (slip.k - 1) * part, down = slip.y * part;
+    return { x: this.x + slip.x * part + (x - this.x) * grown, y: this.y + down + (y - this.y) * grown, z: z + down, k: k * grown };
   }
 
   /** Is there at once. */
   settle(goal = this.goal) {
     const { x, y, z, k, tone, pale = 0, hold, name } = goal;
-    Object.assign(this, { goal, x, y, z, k, tone, pale, hold, holds: name, grip: 1, moving: false, gesture: null, next: null, slip: null });
+    Object.assign(this, { goal, x, y, z, k, tone, pale, hold, holds: name, grip: 1, moving: false, waits: false, gesture: null, next: null, slip: null, print: null, fade: null });
     this.pose.set(goal.pose);
+  }
+
+  /**
+   * Stops where they are. From the time `start` on they are at their goal, but nobody sees them get there: the
+   * picture of them there comes into sight, and the one of before goes. Without a goal they only go.
+   */
+  appear(goal, start) { Object.assign(this, { moving: false, waits: false, gesture: null, next: { goal, start, fades: true } }); }
+  #turn(now) {
+    const { goal } = this.next, past = this.fade?.part < 0.5 ? this.fade.past : { ...this.seen(), print: this.print, under: this.under, name: this.goal.name };
+    if (goal) this.settle(goal); else this.next = null;
+    this.fade = { past, stays: past.x === goal?.x && past.y === goal.y && past.name === goal.name, leaves: !goal, since: goal ? null : now, part: 0 };
   }
 
   /** Moves on to the time `now`. True while there is something new to paint. */
@@ -164,6 +185,17 @@ export class Actor {
       slip.left = 1 - (now - slip.start) / GLIDE;
       if (slip.left <= 0) this.slip = null;
     }
+    if (this.next?.fades) { // there has to be a picture of them first
+      if (now < this.next.start || !this.print) return true;
+      this.#turn(now);
+    }
+    if (this.fade) {
+      const { since, leaves } = this.fade;
+      this.fade.part = since === null ? 0 : (now - since) / SHOWING;
+      if (this.fade.part < 1) return true;
+      this.fade = null;
+      return !leaves;
+    }
     if (this.gesture) return this.#gesture(now);
     if (!this.moving) return slip !== null;
     if (this.next && now >= this.next.start) this.go(this.next.goal, this.next.start, this.next);
@@ -171,6 +203,8 @@ export class Actor {
     this.tone = from.tone + (goal.tone - from.tone) * dyed;
     this.pale = from.pale + ((goal.pale ?? 0) - from.pale) * dyed;
     this.part = min(1, t);
+    this.waits = t <= 0 && dyed <= 0;
+    if (!this.waits) this.print = null;
     if (t <= 0) return true;
     if (t >= 1) {
       const { next, slip } = this;

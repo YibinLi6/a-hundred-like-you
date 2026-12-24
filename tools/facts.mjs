@@ -16,6 +16,7 @@ import { sayAnswer } from "../shared/count/say.js";
 import { buildDesks } from "./build-desks.mjs";
 import { exists, filesIn, inRoot, isStarted, readJson, writeJson } from "./files.mjs";
 import { noiseFacts } from "./noise-facts.mjs";
+import { ownNoiseFacts } from "./own-noise-facts.mjs";
 import { ageOf, deskOf, firstOperations, peopleAt, sources } from "./records.mjs";
 import { originsOf, sitesOf } from "./origins.mjs";
 import { REGIONS } from "./regions.mjs";
@@ -46,7 +47,7 @@ export async function makeFacts() {
   await addResearch(add);
   await addSizes(add, catalogue, desks);
   await addOfficialCheck(add, inRoot("docs", "checks", "official-check.json"));
-  for (const { id, value, text, how } of await noiseFacts(catalogue, desks, counts)) add(id, value, how, text);
+  for (const measure of [noiseFacts, ownNoiseFacts]) for (const { id, value, text, how } of await measure(catalogue, desks, counts)) add(id, value, how, text);
   return facts;
 }
 

@@ -301,10 +301,11 @@ export function sayOwn(question, own) {
     }[own.reason]);
   }
   if (own.leftOut) return only(t`The answers to this question from ${hospital} are not used, because something seems to have gone wrong when they were recorded.`);
-  if (!own.figure) return only(t`Fewer than ${FEWEST_PEOPLE} people operated on at ${hospital} answered this. That is too few to say something fair. It is why the desks add up.`);
+  if (!own.figure) return only(t`Fewer than ${own.fewerThan ?? FEWEST_PEOPLE} people operated on at ${hospital} answered this. That is too few to say something fair. It is why the desks add up.`);
   const { figure } = own;
   const number = sayNumber(figure.of100 / 100);
-  const sentence = t`About six months after ${NEW_JOINT[question.joint]}, ${number} of 100 people operated on at ${hospital} ${t(question.can, number)}.`;
+  const blurred = figure.giveOrTake && t`Give or take ${figure.giveOrTake}. This hospital blurs its figures a little, so that nobody can be picked out.`;
+  const sentence = together(t`About six months after ${NEW_JOINT[question.joint]}, ${number} of 100 people operated on at ${hospital} ${t(question.can, number)}.`, blurred);
   const before = figure.before === undefined ? "" : t`Before the operation it was ${sayNumber(figure.before / 100)} of 100.`;
   const from = t`About ${figure.people} people answered there.`;
   return { number: capital(t`${number}`), sentence, before, from, aloud: together(sentence, before, from) };

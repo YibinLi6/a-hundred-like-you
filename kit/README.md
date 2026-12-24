@@ -231,7 +231,8 @@ It does less than `desk.mjs`. Your file has to be in UTF-8, have one row for eac
 catalogue, and have no line with sums. If yours is different, open it on our
 [kit page](https://a-hundred.like-you.workers.dev/kit/#your-file) together with your group's catalogue.
 The page writes a small `answers.csv` that this desk can read. The desk in Python doesn't notice when a patient has
-two rows, or when best and worst are swapped in a column, and it gives no figures of a desk's own.
+two rows, or when best and worst are swapped in a column. It gives no figures of a desk's own, but it opens
+regions in which other desks do, with noise or without.
 
 An AI wrote its first version from our documents alone, without a look at our code. What the documents lacked
 then is in [PROTOCOL.md](PROTOCOL.md) now, for all who want to write a program of their own.
@@ -388,10 +389,10 @@ It does **not** protect against these:
 The method is a known one. Its name is secure aggregation, and this paper describes it well:
 Bonawitz and others, [Practical Secure Aggregation for Privacy-Preserving Machine
 Learning](https://doi.org/10.1145/3133956.3133982), 2017. This kit is a small version of it for
-tables that are published once. **No cryptographer has reviewed the code yet.** An AI model has read it
-the way a cryptographer would, and we closed the holes that it found. `docs/KIT-REVIEW.md` in our
-repository lists them. Have a person review the code before you use it for answers that are not public,
-and ask whoever is responsible for data protection. We wrote [three pages for
+tables that are published once. **No cryptographer has reviewed the code yet.** One AI has reviewed it,
+another has attacked our desks, and we closed what we could. `docs/KIT-REVIEW.md` in our repository says
+what they found, and what is still open. Have a person review the code before you use it for answers that
+are not public, and ask whoever is responsible for data protection. We wrote [three pages for
 them](https://a-hundred.like-you.workers.dev/kit/for-hospitals/).
 
 ## Noise, for data that is not public
@@ -439,7 +440,9 @@ What else to know about noise:
   agreed. If 3 of 12 desks did so, noise of 5 would be 4.3. With more desks, a few of them matter less.
 - Everyone can see how much noise was agreed. It is part of what each desk signs, and the likely
   range gets wider to match.
-- Desks in a region with noise can't give figures of their own. Those would undo it.
+- **A desk can speak for itself all the same.** Its own figures are blurred, too, and each says how far
+  it can be off. That costs its patients something: noise of 7 with such figures protects like noise
+  of 5 without. So settle [who wants to speak](#own-figures-with-noise) before you settle the noise.
 - The same edition always has the same noise. A new edition draws new noise. So start one only when
   there are new answers.
 
@@ -534,7 +537,8 @@ whoever objects before the desk publishes.
 ## A desk's own figures
 
 Normally a desk says nothing about itself. With `--own-figures`, `publish` also writes them into
-`own.json`, for everybody to read. For each question that at least 30 people answered there, it holds:
+`own.json`, for everybody to read. In a region with noise they are [blurred, too](#own-figures-with-noise).
+Without noise, `own.json` holds this for each question that at least 30 people answered there:
 
 | Field | Meaning |
 | --- | --- |
@@ -573,8 +577,53 @@ table is the place for such counts.
 **Rounding does not make a desk's figures secret.** At a small desk, often only one or two exact results
 fit them. And they say something about the others, too. When all other desks of a region give their
 figures, what is left of the exact totals shows roughly how the last desk did, even if that one said
-nothing. So use this only for answers that are public anyway, or if every desk of the region agrees.
-In a region with noise, `publish` refuses it, because such figures would undo the noise.
+nothing. So without noise, use this only for answers that are public anyway, or if every desk of the
+region agrees.
+
+### Own figures with noise
+
+Exact figures of one desk would undo the noise that the region agreed on. So there, `--own-figures` blurs them.
+Each count behind them gets noise of its own, as much as a cell of the total. `own.json` says how much
+that is, and holds this for each question:
+
+| Field | Meaning |
+| --- | --- |
+| `people` | How many people answered, blurred and rounded to the nearest 5. |
+| `of100` | How many of 100 gave one of the `counted` answers, blurred. |
+| `giveOrTake` | How far `of100` can be from the exact figure. It is no further off 95 of 100 times. |
+
+So a hospital can say "36 of 100, give or take 4". Never show `of100` without its `giveOrTake`. It is only
+about the noise. How much chance moves a figure comes on top, as above.
+
+There is no `before`. Nothing is held back for being about a few people, because the noise hides them. The kit
+leaves a figure out if fewer than 30 people would be behind it, or if the noise could move it by more than 20
+of 100. It decides that from the blurred numbers, so a gap tells nobody anything more.
+
+**Own figures cost your patients something.** Each one is another number that they are in. So it gets easier
+to find out whether one of them took part. This table goes with [the one above](#noise-for-data-that-is-not-public),
+where no desk gives figures of its own:
+
+| Noise | How often somebody guesses right, if the person's desk gives own figures | Epsilon | Such a figure is off by, for 100 to 299 people | 300 to 999 | So many of our 256 desks could give any |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 5 | 74 of 100 times | 5.8 | 1.6 | 0.7 | 240 |
+| 7 | 67 of 100 times | 3.9 | 2.2 | 0.9 | 233 |
+| 10 | 62 of 100 times | 2.6 | 3.1 | 1.3 | 226 |
+| 20 | 56 of 100 times | 1.2 | 5.0 | 2.5 | 191 |
+
+**Noise of 7 with own figures protects like noise of 5 without.** If somebody had two operations and gave the
+same answers both times, noise of 5 lets the guess be right 90 of 100 times with own figures, and 81
+without. `publish` works that out for your own questions, before it writes anything.
+
+**Each desk can decide this alone.** Its own figures cost its own patients something, and nobody else's.
+
+**A desk that stays silent gives little away.** If all others speak, the total minus their figures is about
+the silent one. In our own data that showed the result of one hospital to within 2.2 of 100 without noise, in
+the middle case. With noise of 5 it was 8.6 of 100, and whoever simply took the result of the whole region
+for it was nearer, to within 3 of 100. Its patients lose nothing by it.
+
+**Decide before you see the figures.** Whoever speaks only when the noise is kind paints a wrong picture. And
+know two limits. Nobody can see whether a desk has really blurred its own figures. And nobody can be less than
+nobody, so a figure about a very rare answer is a little too high on average.
 
 ## The files
 

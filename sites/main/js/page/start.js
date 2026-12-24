@@ -9,6 +9,7 @@ import { Visit } from "../visit.js";
 import { about } from "./about.js";
 import { comingBack } from "./again.js";
 import { answer } from "./answer.js";
+import { appointment } from "./appointment.js";
 import { found, isHere } from "./found.js";
 import { fridge } from "./fridge.js";
 import { hospitalIn } from "./from-hospital.js";
@@ -18,7 +19,6 @@ import { memory } from "./memory.js";
 import { pain } from "./pain.js";
 import { pictures } from "./pictures.js";
 import { Places } from "./places.js";
-import { sheet } from "./sheet.js";
 import { openVoice } from "./voice.js";
 import { whose } from "./whose.js";
 import { short } from "./wording.js";
@@ -48,9 +48,10 @@ function openAfresh() {
  * page sent the visitor here, if one did.
  */
 export async function start({ stage, arrive, base, hospital = null }) {
+  const saved = memory.read();
+  if (saved) import("./sheet.js").catch(() => {}); // they may have been there when they loaded the page again
   const count = await patiently(() => Count.open({ base }));
   const visit = new Visit({ catalogue: count.catalogue, count });
-  const saved = memory.read();
   const regions = new Map(); // region id > what it last said, once it was asked
   const mark = saved?.mark ?? String(Math.random());
   let opening = null;
@@ -269,7 +270,7 @@ export async function start({ stage, arrive, base, hospital = null }) {
   page.places = new Places({
     visit, fit, named,
     scenes: {
-      arrive: first, listening: listening(page), pictures: pictures(page), heard: heard(page), about: about(page), answer: answer(page), pain: pain(page), found: found(page), sheet: sheet(page), fridge: fridge(page),
+      arrive: first, listening: listening(page), pictures: pictures(page), heard: heard(page), about: about(page), answer: answer(page), pain: pain(page), found: found(page), sheet: appointment(page), fridge: fridge(page),
     },
     onGo: (place, before, byGuide) => {
       page.voice.moved(place, before, byGuide);

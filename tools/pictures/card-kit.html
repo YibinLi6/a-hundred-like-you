@@ -19,7 +19,7 @@ import { tables } from "./tables.js";
 
 const DARK = "#4A1638", PINK = "#F5A9BD";
 const INSIDE = { ...SCENES.arrive, ground: DARK, dark: "#14121F", accent: "#F9C22E", wear: ["#F9C22E", "#FFF6E0", "#F5A9BD", "#D7301F"] };
-const OUTSIDE = { ...SCENES.arrive, ground: PINK, quiet: "#E38FA7" };
+const OUTSIDE = { ...SCENES.arrive, ground: PINK, quiet: "#E38FA7", shade: SCENES.wash.shade };
 
 poster(async (pen, { width, height, top }) => {
   const { paint } = await tables("desks-london"), size = (height - top) * 1.12, edge = width * .46, y = height + size * .16;

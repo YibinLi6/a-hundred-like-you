@@ -410,9 +410,11 @@ test("the calculator shows what noise costs", { skip }, async (t) => {
   await page.getByRole("button", { name: "None" }).click();
   const without = await width();
   assert.equal(await text(page, "worth"), "The answer is as sharp as it can be.");
+  assert.match(await text(page, "own"), /only if all agree/);
   await page.getByRole("button", { name: "20", exact: true }).click();
   assert.ok(await width() > without);
   assert.match(await text(page, "hides"), /off by about 20 people/);
+  assert.match(await text(page, "own"), /For its patients it is then \d+ of 100 times\.$/);
 });
 
 test("a real call goes to a hospital's desk on another site, and both messages are shown word for word", { skip }, async (t) => {
@@ -556,7 +558,9 @@ test("when the page opens it says nothing by itself, and after a press it says w
   const speaking = () => page.locator("[role=status]:not([aria-live=off])").evaluateAll((all) => all.map((one) => one.textContent.trim()).filter(Boolean));
   assert.deepEqual(await speaking(), ["Drop it here.", "Nothing yet."]); // they are in the page before any script runs, so nobody hears them come
   await page.getByRole("button", { name: "None", exact: true }).click();
-  assert.ok((await speaking()).length > 2);
+  const said = await speaking();
+  assert.ok(said.length > 2);
+  assert.ok(said.some((words) => /^Totals are exact\..*only if all agree/s.test(words)), "both sentences about the noise are heard together");
 });
 
 test("a part that can't load says so, and the others go on", { skip }, async (t) => {
