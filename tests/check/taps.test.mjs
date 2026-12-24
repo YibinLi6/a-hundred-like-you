@@ -42,6 +42,17 @@ test("three taps change the figure, and not one request leaves the page", { skip
   assert.deepEqual(world.site.asked.slice(before), [], "the servers agree");
 });
 
+test("whoever listens hears the figure after every tap, and then what came back", { skip }, async (t) => {
+  const page = await open(t), aloud = () => textOf(page, "#tap [data-aloud]");
+  for (const answer of EXAMPLE) {
+    await tap(page, answer);
+    await untilText(page, "#tap [data-aloud]", NOTHING_LEFT);
+    assert.ok((await aloud()).startsWith(`${await figure(page)} of 100 people `), await aloud());
+  }
+  await page.click("#tap [data-ask]");
+  await untilText(page, "#tap [data-aloud]", /^Back came \d+ cards\. The first: .+\. One message has left this page\./);
+});
+
 /** Lets the frame of the other website hand on every message that reaches it. */
 const listenIn = (origin, heard) => async (page) => {
   await page.context().exposeBinding("handOn", (_, message) => { heard.push(message); });
