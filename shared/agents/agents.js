@@ -467,11 +467,13 @@ export class Agents extends Emitter {
   // A text of ours for somebody who writes in another language, when no AI puts it into theirs. What is English in it is
   // marked, and a sentence of the site says why it is.
   #inEnglish({ text, isSeen, leads }, turn) {
-    const pieces = isForeign(this.#language) && !isSeen ? inLanguages(text, leads) : [];
-    if (pieces.every(({ isReady }) => isReady)) return { text, parts: this.#guarded(text, turn) };
+    const whole = this.#guarded(text, turn), pieces = isForeign(this.#language) && !isSeen ? inLanguages(text, leads) : [];
+    if (pieces.every(({ isReady }) => isReady)) return { text, parts: whole };
     const note = this.inEnglish();
+    if (whole.some(({ type }) => type === "struck")) return { text: joined([text, note]), parts: [...whole, ...asParts(` ${note}`)], note };
+    // The guard found nothing wrong with the whole. A piece alone can lack the source that stands in the next one.
     const parts = pieces.flatMap(({ text: piece, isReady }) => [
-      ...this.#guarded(piece, turn).map((part) => (part.type === "text" && !isReady ? { ...part, lang: "en" } : part)),
+      ...this.#guarded(piece, turn).map((part) => (part.text && !part.url ? { type: "text", text: part.text, ...(!isReady && { lang: "en" }) } : part)),
       ...asParts(gapAfter(piece)),
     ]);
     return { text: joined([text, note]), parts: [...parts, ...asParts(note)], note };

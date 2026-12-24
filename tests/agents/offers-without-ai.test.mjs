@@ -266,6 +266,7 @@ test("somebody who writes in Spanish reads the English cards marked as English, 
   await learn("es");
   const { inEnglish } = sentencesIn("es");
   assert.deepEqual([turn.ok, turn.note, turn.text.endsWith(inEnglish)], [true, inEnglish, true], turn.text);
+  assert.deepEqual(turn.parts.filter(({ type }) => type === "struck"), [], "the source stands behind it, if not in the same language");
   const english = turn.parts.filter(({ lang }) => lang === "en").map(({ text }) => text).join(" ");
   assert.match(english, /kneel/i);
   for (const { text, lang } of turn.parts) assert.ok(lang || !/\b(the|and|with)\b/i.test(text ?? ""), `not marked: ${text}`);
