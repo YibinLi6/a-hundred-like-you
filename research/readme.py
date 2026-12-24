@@ -147,10 +147,11 @@ def what_people_ask():
 low, by about {low[0]:.0f} point for knees and {low[1]:.0f} for hips. But not all of it is the operation: people have one when
 the pain is bad, and for some it would have eased anyway.
 
-**Why doesn't it ask my age?** What you can do now already says most of what your age would. Asking for it would add {adds}
-points of skill at most. In our example, a woman with a disability who can't kneel, the page says {example["all"]} of 100. For
-those under 60 it was {example["under 60"]}, and for those aged 80 or over {example["80 or over"]}. Some goals have an age group
-that does less well than the figure says. See [what could mislead you](#what-could-mislead-you-and-what-the-page-does).
+**Why doesn't it ask my age?** Asking for it would add {adds} points of skill at most. But for some people it matters. In our
+example, a woman with a disability who can't kneel, the page says {example["all"]} of 100. For those under 60 it was
+{example["under 60"]}, and for those aged 80 or over {example["80 or over"]}. So below each answer the page shows what it was at
+four ages, and nobody has to tell us theirs. Some goals have an age group that does less well than the figure says. See [what
+could mislead you](#what-could-mislead-you-and-what-the-page-does).
 
 **Why not just count my own hospital?** It has too few people like you. The typical patient would find
 {alone["typical_number_at_own_hospital"]} there, and about {round(alone["typical_number_in_england"], -2):,} in all of England.

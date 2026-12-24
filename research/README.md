@@ -107,10 +107,11 @@ From the second test:
 With a new hip it was 89, 9 and 2. The mistakes we can see make these figures too low, by about 1 point for knees and 3 for
 hips. But not all of it is the operation: people have one when the pain is bad, and for some it would have eased anyway.
 
-**Why doesn't it ask my age?** What you can do now already says most of what your age would. Asking for it would add 0.4 points
-of skill at most. In our example, a woman with a disability who can't kneel, the page says 12 of 100. For those under 60 it was
-10, and for those aged 80 or over 15. Some goals have an age group that does less well than the figure says. See [what could
-mislead you](#what-could-mislead-you-and-what-the-page-does).
+**Why doesn't it ask my age?** Asking for it would add 0.4 points of skill at most. But for some people it matters. In our
+example, a woman with a disability who can't kneel, the page says 12 of 100. For those under 60 it was 10, and for those aged 80
+or over 15. So below each answer the page shows what it was at four ages, and nobody has to tell us theirs. Some goals have an
+age group that does less well than the figure says. See [what could mislead
+you](#what-could-mislead-you-and-what-the-page-does).
 
 **Why not just count my own hospital?** It has too few people like you. The typical patient would find 28 there, and about 4,600
 in all of England.
