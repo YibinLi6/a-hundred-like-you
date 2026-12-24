@@ -9,7 +9,7 @@
 // wants to ask in its own way: { hospital: ({ request, signal }) => "allow" | "decline" }.
 
 import { el, fill } from "./dom.js";
-import { giver, taker } from "./handover.js";
+import { FLOOR, giver, NEIGHBOUR, taker } from "./handover.js";
 import { panel } from "./panel.js";
 import { t } from "./translate.js";
 
@@ -60,7 +60,7 @@ export function mountRequest({ agents, words = {}, other = {} }) {
         ? el("div", { class: "handover" },
           el("div", { class: "from" }, giver(), party(say.from)),
           el("div", { class: "slip" }, words, el("p", { class: "t-lead" }, say.only)),
-          el("div", { class: "to" }, taker(), party(say.to(site), { id: "request-to", more: site.guessed && button(say.another, "another", "words") })))
+          el("div", { class: "to" }, taker(site.kind === "partner" ? { who: NEIGHBOUR, desk: FLOOR.wear[2] } : {}), party(say.to(site), { id: "request-to", more: site.guessed && button(say.another, "another", "words") })))
         : words,
       el("div", { class: "row" }, partner
         ? [button(say.send, "allow", "btn"), button(say.decline, "decline"), button(say.always, "always")]

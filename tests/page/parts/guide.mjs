@@ -269,11 +269,12 @@ export function guide(world) {
   // The runtime can ask other people's websites, too. Then the page says that they are not ours.
   test("a website of somebody else's is shown as one", async (t) => {
     const kept = visitWith(["knee-kneel"]);
-    const entry = { at: "2026-12-23T10:00:00.000Z", kind: "partner", to: "clock.example", site: "A clock for gardeners", whose: "partner", what: "What can be sown in June?", size: 25 };
+    const entry = { at: "2026-12-23T10:00:00.000Z", kind: "partner", to: "clock.example", site: "A clock for gardeners", whose: "partner", url: "https://clock.example/page/", what: "What can be sown in June?", size: 25 };
     kept.agents.log = ["Beans.", "[…] Beans."].map((text, i) => ({ ...entry, id: i + 1, reply: { text, shown: [] } }));
     const page = await openPage(t, world.sites, { kept, place: KNEELING });
     await page.locator("#asked").click();
     assert.match(await textOf(page, "dialog.asked"), /1 other website \d\d:\d\d A clock for gardeners, somebody else's website\. We don't run it and haven't checked it\. clock\.example What can be sown in June\? It answered: Beans\. \d\d:\d\d /);
+    assert.equal(await page.locator("dialog.asked").getByRole("link", { name: "A clock for gardeners" }).first().getAttribute("href"), "https://clock.example/page/");
     const [whole, cut] = await page.locator("dialog.asked .stack .stack").allInnerTexts();
     assert.match(whole, /It answered: Beans\.$/);
     assert.match(cut, /It answered: … Beans\.\s+Where you see dots, we left something out\.$/);

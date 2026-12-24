@@ -181,7 +181,7 @@ export function weeks(page) {
       const steps = all.filter((card) => card.when !== "urgent").sort((one, other) => ORDER.indexOf(one.when) - ORDER.indexOf(other.when));
       const urgent = all.find((card) => card.when === "urgent");
       if (urgent) fill(calls, el("summary", {}, t`After the operation: when to call 999 or 111`), recoveryCard(urgent));
-      return [el("div", { class: "weeks" }, steps.map((card) => recoveryCard(card, { fold })), garden.element), urgent && calls];
+      return [el("div", { class: "weeks" }, steps.map((card) => recoveryCard(card, { fold })), garden.beside(steps)), urgent && calls];
     },
   });
   return {

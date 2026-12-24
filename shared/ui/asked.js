@@ -94,7 +94,7 @@ export function mountAsked(button, { agents, words = {}, desks = null, card = ()
 
   const drawSites = (entries) => part(new Set(entries.map(({ to }) => to)).size, say.sites.title, entries.length === 0 ? el("p", {}, say.sites.none)
     : entries.map((entry) => el("div", { class: "stack" },
-      el("p", {}, time(entry.at), " ", el("b", {}, entry.site), ", ", say.sites.whose(entry), el("br"), entry.to),
+      el("p", {}, time(entry.at), " ", el("b", {}, entry.url ? el("a", { href: entry.url }, entry.site) : entry.site), ", ", say.sites.whose(entry), el("br"), entry.to),
       el("blockquote", { class: "t-sub" }, el("q", {}, entry.what)),
       entry.failed ? el("p", {}, entry.failed) : entry.reply && drawReply(entry))));
 
