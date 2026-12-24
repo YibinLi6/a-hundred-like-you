@@ -783,6 +783,11 @@ export class Agents extends Emitter {
     return [...this.#trusted];
   }
 
+  /** The visitor doesn't want to be asked again before something goes to that site. */
+  trust(host) {
+    this.#trusted.add(host);
+  }
+
   /** From now on the visitor is asked again before anything goes to that site. */
   askAgain(host) {
     this.#trusted.delete(host);

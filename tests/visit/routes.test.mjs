@@ -7,7 +7,7 @@ import { catalogue, DESKS, load, openVisit, tapAll } from "./helpers/world.mjs";
 
 const { findsGoals, knownAnswer, toolNeeded, toolsFor } = await load("sites/main/js/route.js");
 const { hospitalHint, hospitalMeant, requestForHospital } = await load("sites/main/js/hospital-desk.js");
-const { hospitalsIn, nameWords, placeIn, shortName } = await load("sites/main/js/hospital-names.js");
+const { hospitalsIn, nameWords, placeIn, shortName } = await load("shared/agents/hospital-names.js");
 const { learn, sentencesIn } = await load("sites/main/js/sentences.js");
 const { Words } = await load("shared/agents/words.js");
 const { OTHER_LANGUAGES } = await load("shared/agents/other-languages.js");

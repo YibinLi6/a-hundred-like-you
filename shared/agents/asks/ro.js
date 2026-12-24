@@ -25,6 +25,7 @@ export default {
   meaning: "ce înseamnă/semnifică | ce vrea să zică/spună | nu înțeleg | explică*/explicați*/explica",
   wrong: "ce/ceva … merge/meargă/mers/ieși prost/rău/greșit | complicați* | ce/care/sunt/mari riscuri/riscurile/pericole | e/este riscant*/periculoas* operația | operația … riscantă/periculoasă | cel/ce mai rău",
   safe: "sigur/periculos/riscant/risc pentru mine/ea/el/mama/tata | la vârsta mea/ei/lui",
+  safeAlone: "e/este sigur/sigură/periculos/periculoasă | e/este sigur/sigură/periculos/periculoasă aici | e/este sigură/periculoasă/riscantă operația/intervenția | operația/intervenția e/este sigură/periculoasă/riscantă | cât de sigur/sigură/periculos/periculoasă/riscant/riscantă e/este | cât de sigură/periculoasă/riscantă e/este operația/intervenția",
   behind: `doar/numai/abia @n | @n … nu | asta e/este tot/totul | ceilalți/celelalte/restul/alți/alții | cei mai mulți | majoritatea … nu | bine sau rău | rău sau bine | bun sau rău | mult sau puțin | e/este/pare/sunt/mi … puțin/puțini | foarte/atât/așa/prea puțin/puțini | nu e/este/sunt mult/mulți/prea
     speram/credeam/așteptam … mult/mulți/mai/altceva | dezamăg*/descuraj*/deprim*/trist*/speranț* | înainte de operație/operația | decât/ca înainte | de ce așa/atât`,
   alike: `ce vârstă/vârste | câți ani aveau/au | de vârsta mea | aceeași vârstă | bătrâni/tineri/vârstă decât mine | ca mine/și | la fel ca mine | seamănă cu mine | în ce fel/sens | cine sunt/erau acești/aceste/cei/oamenii/ei/ele | bărbați sau femei | femei sau bărbați | cum … ales/aleși/selectat/selectați | în comun`,
@@ -39,4 +40,10 @@ export default {
   page: "ce este/e aceasta/această/acest/pagina pagină/pagina/site/asta | cum funcționează asta/aceasta/pagina/această | la ce folosește/servește | ce pot/putem/se … face aici | ce poți/puteți face pentru mine",
   pageAlone: "ce este/e asta/aceasta/aici | ce/și este/e/ce asta | ce poți/puteți face | ce poți/puteți să faci/faceți",
   privacy: "cine poate/vede/citește/are vedea/citi/ce/asta/acces/răspunsurile | cine vede/citește | confidențial*/privat*/anonim* | păstrați/salvați/vindeți/împărtășiți … date/datele/răspunsurile | unde ajung/ajunge/merg",
+  lasts: `ține/țin/rezistă/durează/rezista o/un/noua/noul/proteza proteză/proteza/genunchi/genunchiul/șold/șoldul/implant/articulație/articulația | ține/țin/rezistă/durează proteza/protezele/implantul/implanturile | va ține/rezista/dura o/un/noua/noul/proteza/implantul
+    proteza/protezele … ține/țin/rezistă/durează/rezista | durata de viață`,
+  elsewhere: `cataract*/umăr/umărul/umărului/umeri/cot/cotul/cotului/gleznă/glezna/gleznei/încheietura/încheieturii/hernie/hernia/hernii/apendicită/apendicit*/amigdal*/prostat*/pacemaker/coloana/coloanei/monturi
+    operați*/intervenți* de/la/pe inimă/spate/ochi/picior/mână/gât/creier`,
+  helloAlone: "bună/salut/salutare/servus/noroc | bună ziua/dimineața/seara | ce mai faci/faceți | bună ce mai faci/faceți",
+  thanksAlone: "mulțumesc/mersi/mulțumim/merci | mulțumesc/mersi/mulțumim mult/frumos | vă/îți mulțumesc/mulțumim | vă/îți mulțumesc/mulțumim mult/frumos | mulțumesc/mersi pentru ajutor/răspuns/răspunsuri/informații/tot | ok/bine/perfect/nu mulțumesc/mersi",
 };
