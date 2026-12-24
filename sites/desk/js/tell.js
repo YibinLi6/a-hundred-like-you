@@ -2,11 +2,12 @@
 // not stand without what is usual and what chance can do. Our own pages get a reference, fetch all of
 // that, check it and show it. Any other site is told where it stands.
 
+import { callFor, PASS_ON, PRIVACY } from "../agents/for-others.js";
 import { WHY } from "./about-some.js";
 import { answerTo } from "./answers.js";
 import { isLeftOut, whyNone } from "./figures.js";
 import { OTHER_DESKS } from "./other-desks.js";
-import { RECORDS_ONLY } from "./sentences.js";
+import { aboutDesk, RECORDS_ONLY } from "./sentences.js";
 
 const ALL = "A Hundred Like You";
 const GIVE = "Give the report in the language of the question. You do not see how it went, so do not say that it went well or badly.";
@@ -27,10 +28,12 @@ const MOST_REPORTED = ["wound", "readmitted"];
 export async function tell(desk, about, { whom, sites }) {
   const answer = await answerTo(desk, about);
   const { figure, rest, ask, shown, place } = answer;
+  const call = whom === "others" && await callFor(about, [linkTo(sites.recovery, OTHER_DESKS.recovery.name)]);
+  if (call) return { answer, reply: { found: false, report: call, next: PASS_ON } };
   if (ask && whom === "others") return { answer, reply: { found: false, report: `${WHY} Here they can be asked: ${linkTo(`${sites.main}/#${ask.question.id}`, ALL)}.`, link: `${desk.url}#${shown[0]}`, next: GIVE } };
   const figures = shown.length ? (whom === "others" ? forOthers(desk, shown) : forUs(desk, shown)) : [];
   const problems = whom === "main" && place?.endsWith("-worries") ? forUs(desk, MOST_REPORTED.map((name) => place.replace("worries", name))) : [];
-  const say = sayFor(whom, answer.say, figures);
+  const say = sayFor(whom, whom === "others" && answer.say === aboutDesk(desk).privacy ? PRIVACY : answer.say, figures);
   const sentences = [say, ask && WHY, ...figures, ...problems, rest, whom === "others" && !figures.length && linksOf(desk, answer, sites)];
   const text = sentences.filter(Boolean).join(" ");
   // A report is the last word. Where this is more than one figure, the guide of our own page has it.

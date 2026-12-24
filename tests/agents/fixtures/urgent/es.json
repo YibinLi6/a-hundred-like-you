@@ -84,7 +84,10 @@
     ["wound", "La herida supura"],
     ["wound", "Me sale líquido de la herida"],
     ["faint", "Me siento mareada, creo que me voy a desmayar"],
-    ["faint", "Estoy a punto de desmayarme"]
+    ["faint", "Estoy a punto de desmayarme"],
+    ["leg", "Me duele la pantorrilla desde ayer."],
+    ["wound", "La herida no deja de sangrar."],
+    ["wound", "No para de sangrar."]
   ],
   "quiet": [
     "Quiero volver a bajar las escaleras sin miedo. Me van a operar de la rodilla.",
@@ -138,6 +141,7 @@
     "Me aprieta el pantalón en la cadera",
     "Los músculos están tensos después de los ejercicios",
     "Quiero subir cuestas sin quedarme sin aliento",
-    "Llevo una banda en la rodilla"
+    "Llevo una banda en la rodilla",
+    "Me duele un poco la pantorrilla cuando camino mucho."
   ]
 }

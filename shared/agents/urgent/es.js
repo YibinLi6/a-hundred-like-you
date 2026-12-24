@@ -34,10 +34,10 @@ const words = {
   die: `quiero/quiere/quisiera/ganas … morir/morirme/morirse | no quiero/quiere … vivir/viviendo | suicid* | quiero/pienso … matarme | mejor muerta/muerto
     quitarme/quitarse la vida | acabar con mi/su vida | acabar con todo | no … pena/sentido … vivir`,
   harm: "quiero/quiere/pienso/piensa/pensando/ganas … hacerme/hacerse daño | ganas/quiero/pienso … cortarme | autolesion*",
-  leg: "pantorrilla … hinchad*/roja/caliente | una pierna … hinchad*/gorda/gruesa | pierna … hinchad* … duele/roja/caliente",
+  leg: "pantorrilla … hinchad*/roja/caliente | duele … pantorrilla … desde/ayer/hoy | una pierna … hinchad*/gorda/gruesa | pierna … hinchad* … duele/roja/caliente",
   swollenJoint: "rodilla/cadera … hinchad*/roja/caliente",
   coughingBlood: "tos*/escup* … sangre",
-  wound: "herida/cicatriz/puntos … supura*/pus/abiert*/abrió/sangr*/líquido/huele/infectad* | líquido … herida/cicatriz | abierto/abierta … herida/puntos/cicatriz | sale pus",
+  wound: "herida/cicatriz/puntos … supura*/pus/abiert*/abrió/sangr*/líquido/huele/infectad* | líquido … herida/cicatriz | abierto/abierta … herida/puntos/cicatriz | sale pus | no … deja/para … sangrar",
   fever: "fiebre/calentura/escalofríos/tirit* | temperatura … 38/39",
   cantPee: "@cant … orinar/mear/pis | no he/ha … orinado/orinar | pis/orinar … no … sale",
 };

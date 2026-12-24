@@ -35,7 +35,7 @@ const words = {
 
   // 999
   chest: `
-    chest pain* | chest … hurt*/ache*/tight*/heavy/burn*/squeez*
+    chest pain* | hurt*/ache*/aching in my/the/his/her chest | chest … hurt*/ache*/tight*/heavy/burn*/squeez*
     pain*/ache/tight*/pressure/weight/crushing/squeez*/holding/clutching/sitting/band/belt/vice/elephant … chest`,
   upperBack: "upper back … hurt*/pain* | pain … upper back",
   breath: `
@@ -91,7 +91,8 @@ const words = {
   clot: "think*/sure/reckon* … clot/dvt",
   swollen: "swollen/swelling/swells/puff*/bigger/twice",
   leg: `
-    calf/calves … @swollen/hot/red | @swollen/hot/red … calf | one leg/side … @swollen/hotter/redder
+    calf/calves … @swollen/hot/red | @swollen/hot/red … calf | calf … hurt*/pain*/ache*/aching/sore … since/yesterday/today
+    one leg/side … @swollen/hotter/redder
     leg … @swollen … painful/hurts/hot/red/sore | leg … hot/red/painful/sore … swollen/swelling | painful/sore … swollen … leg`,
   throbs: "throb*/cramp*",
   woundIs: "wound/scar/cut/stitches/staples/dressing",

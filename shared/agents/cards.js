@@ -10,11 +10,12 @@ const MOST = 4;
 /** What a desk says when it has no card on a request. Our main page reads it, too. */
 export const NO_CARD = "There is no card on this.";
 
-// These words say nothing about the topic: every card here is about people with a new joint. For work
-// as a job there is a topic of its own.
+// These words say nothing about the topic: every card here is about people with a new joint, and most of
+// them were in hospital. For work as a job there is a topic of its own. "Plane" looks too much like "plan".
 const NO_TOPIC = new Set(`knee knees hip hips replacement replacements replaced operation op surgery people person help helps helped before after
   what which who when where why how many much time times long back even actually really still good better best first start thing things anything something
-  day days week weeks work works worked need needs needed home few last lasts safe one ones matter matters someone somebody anyone anybody everyone everybody`.split(/\s+/));
+  day days week weeks work works worked need needs needed home few last lasts safe one ones matter matters someone somebody anyone anybody everyone everybody
+  hospital hospitals ask asks asking tell tells come comes coming came plane planes`.split(/\s+/));
 // Somebody who tells this wants to hear about it first, whatever else they ask.
 const ABOUT_THEM = new Set(["living alone", "help at home", "looking after"]);
 const BEFORE = "before the operation";
@@ -23,7 +24,7 @@ const BEFORE = "before the operation";
 const SETTINGS = new Set([BEFORE, "partial knee", "full knee"]);
 const OF_SETTINGS = new Set(["partial", "half", "full", "total", "whole"]);
 // A question which of two is better has a subject, too, although none of its words tells it.
-const COMPARES = /\b(?:better|safer|worse) than\b|\bwhich (?:\w+ ){0,3}(?:better|best|safer|safest)\b/i;
+const COMPARES = /\b(?:better|safer|worse) than\b|\bwhich (?:\w+ ){0,3}(?:better|best|safer|safest)\b|\b(?:partial|half)\b.*\b(?:or|versus|vs|and)\b.*\b(?:full|total|whole)\b|\b(?:full|total|whole)\b.*\b(?:or|versus|vs|and)\b.*\b(?:partial|half)\b/i;
 const FEW_GOALS = 4; // a card with more is about everything
 
 // "drive" and "driving", but not "council" and "counting".
@@ -54,8 +55,9 @@ const isForJoint = (joint) => ({ joints }) => !joint || !joints?.length || joint
 function pick(cards, { joint, about, questions }) {
   const asked = tellingWords(about).filter((word) => !OF_SETTINGS.has(word));
   const named = topicsIn(about), subjects = named.filter((topic) => !SETTINGS.has(topic)), settings = named.filter((topic) => SETTINGS.has(topic));
-  const wanted = suffixesOf(questions);
-  const hasSubject = wanted.size > 0 || subjects.length > 0 || asked.length > 0 || COMPARES.test(about);
+  // "Is a partial knee better?" does not ask who felt better.
+  const compares = COMPARES.test(about), wanted = suffixesOf(compares ? questions?.filter((id) => !/-(?:better|result)$/.test(id)) : questions);
+  const hasSubject = compares || wanted.size > 0 || subjects.length > 0 || asked.length > 0;
   // Exercise before the operation is not what somebody means who asks about exercise.
   const isTooEarly = ({ topics }) => topics?.includes(BEFORE) && !named.includes(BEFORE);
   const hits = (text) => hitsIn(text, asked);
@@ -94,10 +96,14 @@ export function findCards(cards, words, { joint, about = "", situations = [] }) 
   return [...new Set([best, ...theirs, ...others])].filter(Boolean);
 }
 
-/** The cards on what comes closest to something no card is about: on walking, for "dancing". */
+/**
+ * The cards on what comes closest to something no card is about: on walking, for "dancing". A stay in
+ * hospital is close to nothing else, and neither is a card on painkillers.
+ */
 export function closestCards(cards, words, { joint, about = "" }) {
   const { unasked } = words.readRequest(about, joint);
-  return pick(cards, { joint, about: "", questions: unasked.flatMap(({ closest }) => closest.slice(0, 1)) });
+  const questions = unasked.flatMap(({ closest }) => closest.slice(0, 1)).filter((id) => !id.endsWith("-pain"));
+  return pick(cards.filter(({ topics }) => !topics?.includes("hospital stay")), { joint, about: "", questions });
 }
 
 // These sentences say nothing without the one before them.
