@@ -35,11 +35,12 @@ const sentences = {
   "{1} you say yes,{2} meet{3} a hundred{4} people like you.": "{1}，{2}先见见{3}一百个{4}像您这样的人。",
   "Before": "点头之前",
   "After {1} hip and knee operations in England, people told the NHS what they could do again.": "英格兰{1}例换髋和换膝手术之后，人们告诉了NHS，自己能重新做些什么。",
-  "This isn't the NHS. {1}": "我们不是NHS。{1}",
+  "This isn't the NHS. {1} {2}": "我们不是NHS。{1}{2}",
   "Who made it?": "我们是谁？",
   "What do you want to do again?": "您希望能重新做什么？",
   "Write in any language. An AI reads what you type.": "用哪种语言写都行。您写的内容由人工智能（AI）来读。",
   "No AI: the page looks for words it knows. What you type stays here.": "没有AI：本页只能找它认识的词。您写的内容留在这里。",
+  "Write it here, or tap My knee or My hip.": "请写在这里，或直接点“我的膝关节”或“我的髋关节”。", // not read yet
   "Find people like me": "找像我这样的人",
   "Or tap": "或直接点",
   "My knee": "我的膝关节",
@@ -413,6 +414,7 @@ const sentences = {
   "{1} cards": "{1}张卡片",
   "One in four who had the operation is counted.": "每四个做过手术的人中，有一个被统计在内。",
   "How sure is this?": "这个数字有多可靠？",
+  "Check it yourself": "自己核对（英文）", // not read yet
   "Give or take: {1} to {2}.": "大致在{1}到{2}之间。",
   "Read this aloud": "读给我听",
   "Stop reading": "停止朗读",
@@ -659,7 +661,8 @@ const sentences = {
 
   "And the pain?": "那疼痛呢？",
   "Pain?": "疼痛呢？",
-  "{1} had less than before.": "{1}痛得比手术前轻。",
+  "Of everyone, {1} had less than before.": "所有人里，{1}痛得比手术前轻。", // not read yet
+  "{1} people like you had less than before.": "像您这样的人里，{1}痛得比手术前轻。", // not read yet
   "had less pain than before the operation": "的疼痛比手术前轻了",
   "Then these are people who started out like you.": "这样，这里统计的就是手术前情况和您相似的人。",
   "Counted from {1} people who said before and after how bad the pain was.": "统计了{1}人，他们在手术前和手术后都说过痛得有多厉害。",

@@ -13,11 +13,15 @@
 .arrive .lead { grid-area: lead; max-width: none; font-size: clamp(1.25rem, 1.875vw - .25rem, 1.4375rem); text-wrap: balance; margin-top: clamp(.5rem, 3.1svh - .8125rem, .9375rem); }
 .maker { grid-area: maker; align-self: last baseline; }
 .maker a { padding-block: 1rem; white-space: nowrap; }
+.maker span { display: block; }
+:root:not(:lang(en)) .maker span { display: none; } /* another language says it at the box, and more of it (js/page/language.js) */
 /* The crowd goes on below the edge by a share of its place, so the front row is cut off. */
 .arrive .stand { --cut: .3; grid-area: stand; align-self: stretch; min-height: 0; margin-block: clamp(.75rem, 4.2svh - .75rem, 1.625rem) var(--more, 0px); }
 
 .arrive .ask { position: relative; grid-area: stand; justify-self: center; align-self: end; width: 30.5rem; padding: clamp(.75rem, 4.2svh - .75rem, 1.625rem) 0 1.125rem; }
 .arrive .ask label { display: block; padding: 0; text-wrap: balance; }
+/* Nothing was in the box. What to do stands right below it, and is as high as the line that it takes the place of. */
+#say-nothing { margin-top: 0; padding: .25rem .9rem .35rem; background: var(--ink); color: var(--ground); }
 /* The box grows with the words, up to five lines. What stands above it keeps its place, and so do the
    hundred: only what comes below it moves down by so much (--more, js/page/arrive.js). */
 .arrive .ask textarea { --pad: .5rem; display: block; width: 100%; field-sizing: content; min-height: clamp(4.75rem, 16.7svh - 3.375rem, 6rem); max-height: calc(5lh + 2 * (var(--pad) + var(--line))); margin-top: .7rem; padding: var(--pad) .9rem; border: var(--line) solid var(--ink); background: #FFF; color: #1D1B2E; font: 400 1.3125rem/1.45 var(--text); resize: none; }
@@ -61,6 +65,7 @@
   .arrive .three { display: inline; }
   .arrive .two { display: none; }
   .maker { margin-top: .4rem; }
+  .maker span { display: inline-block; }
   .arrive .stand { --cut: .25; margin-block: .75rem 0; }
   .arrive .ask { grid-area: ask; justify-self: stretch; width: auto; padding: 1.1rem 0 0; }
   .arrive .ask label { font-size: var(--t-label); }
@@ -98,6 +103,7 @@
   .arrive .first { --ask: clamp(20.5rem, 36vw, 27.5rem); --peek: 2rem; grid-template: "kicker ask" minmax(min-content, 0) "title ask" minmax(min-content, 0) "lead ask" minmax(min-content, 0) "maker ask" auto "stand stand" minmax(6.5rem, 1fr) "yours yours" auto / minmax(0, 1fr) var(--ask); column-gap: 2.5rem; padding-top: 0; }
   .arrive .stand { margin-bottom: 0; }
   .maker { align-self: start; }
+  .maker span { display: inline-block; }
   .arrive h1 { --wide: var(--three, 8.4); font-size: min(10.7svh, calc((100vw - 2 * var(--side) - 2.5rem - var(--ask)) / var(--wide))); line-height: .92; }
   .arrive .three { display: inline; }
   .arrive .two { display: none; }

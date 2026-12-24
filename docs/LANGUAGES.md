@@ -73,7 +73,7 @@ need people. If one of these languages is yours, please correct us.
 1. Copy `sites/main/js/page/languages/es.js` and translate what stands behind each colon. Say in `madeBy` who
    made the translation and who has read it. `es-whose.js` next to it finds out for whom somebody asks
    ("mi madre"). A language can begin without one.
-2. Offer it in `OFFERS` in `sites/main/js/page/language.js`.
+2. Offer it in `OFFERS` in `sites/main/js/early.js`.
 3. Say in `tests/page/languages.test.mjs` how the language says "12 of 100" and "you", and in
    `tests/page/parts/languages.mjs` what its first screens say.
 4. Run `npm test`. It names what is missing.

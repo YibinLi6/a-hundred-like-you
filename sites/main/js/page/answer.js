@@ -50,6 +50,7 @@ export function answer(page) {
   const regions = el("p");
   const toHelp = el("button", { class: "words", type: "button", onClick: () => toPart("help") });
   const toLimits = el("button", { class: "words", type: "button", onClick: () => toPart("limits") }, t`How sure is this?`);
+  const toCheck = el("a", { class: "words", href: "check/" }, t`Check it yourself`); // that page finds the question in this tab
   const down = el("p", { class: "down" });
   const reader = aloud();
   const both = wrong(page); // what went well, what went wrong
@@ -221,7 +222,7 @@ export function answer(page) {
       aside: aboutTrying(question) && NEVER_TRIED, loss: said.still,
     });
     counted.draw(question, said);
-    fill(sure, together(said.unused, giveOrTake(group), COUNTED, toLimits));
+    fill(sure, together(said.unused, giveOrTake(group), COUNTED, toLimits, toCheck));
     fill(regions, answer.regions.leftOut.length > 0 && together(said.regions, askAgain("words")));
   }
 

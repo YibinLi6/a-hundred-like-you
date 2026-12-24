@@ -2,6 +2,8 @@
 // before the scripts that answer. So a tap waits here: its button shows that it counts, and is pressed as
 // soon as js/main.js has made the page whole. Of several taps the last one counts.
 
+import { memory } from "./page/memory.js";
+
 const NOT_LOADED = "The page could not load all of its parts. Please check your connection.";
 /** After so many milliseconds somebody who waits hears why, and later that the page may be stuck. */
 const SLOW = 600, STUCK = 12000;
@@ -19,9 +21,9 @@ document.addEventListener("click", (event) => {
   if (tapped.matches("a")) return forget(); // it needs no script
   event.preventDefault();
   event.stopPropagation();
-  if (tapped.type === "submit" && !box.value.trim()) { // there is nothing to send yet
+  if (tapped.type === "submit" && !box.value.trim()) {
     forget();
-    return box.focus();
+    return nothingToSend();
   }
   held?.classList.remove("held");
   tapped.classList.add("held");
@@ -42,6 +44,39 @@ document.addEventListener("keydown", (event) => {
   event.preventDefault();
   event.target.form.querySelector("[type=submit]").click();
 });
+
+/** The box is empty. What to do stands right below it, in the place of the line there, until somebody writes. */
+export function nothingToSend() {
+  const box = document.getElementById("say"), [usual, instead] = ["say-help", "say-nothing"].map((id) => document.getElementById(id));
+  const isEmpty = (empty) => { usual.hidden = empty; instead.hidden = !empty; };
+  isEmpty(true);
+  box.addEventListener("input", () => isEmpty(false), { once: true });
+  box.focus();
+}
+
+/** The languages with a file in page/languages/, and how the button at the top offers them: in full, and on a phone. */
+export const OFFERS = { en: ["English", "EN"], es: ["En español", "ES"], zh: ["中文", "中文"] };
+
+/** The one that this visitor may rather read than English: what this tab has turned into before, or what their browser asks for. */
+export const rather = [memory.language, ...navigator.languages.map((one) => one.slice(0, 2))].find((code) => code !== "en" && OFFERS[code]);
+
+/** Offers a language at the top of the page, or none. */
+export function offer(code) {
+  const button = document.getElementById("language");
+  button.hidden = !code;
+  if (!code) return;
+  const words = OFFERS[code].map((text) => Object.assign(document.createElement("span"), { textContent: text }));
+  words[1].className = "brief";
+  button.lang = code;
+  button.setAttribute("aria-label", OFFERS[code][0]);
+  button.replaceChildren(...words);
+}
+
+// The button is there with the first picture. If it came later, our name beside it would break in two, and push down everything below.
+if (!new URLSearchParams(location.search).has("example")) { // the example was recorded in English
+  if (document.getElementById("language")) offer(rather);
+  else document.addEventListener("DOMContentLoaded", () => offer(rather));
+}
 
 /** The page is whole: what was tapped last happens now. */
 export function release() {

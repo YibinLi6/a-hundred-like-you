@@ -1,6 +1,7 @@
 // Starts the experiments of "Check our work". Each one stands alone: if one fails, the others work.
 
 import { Count } from "../../count/count.js";
+import { memory } from "../../js/page/memory.js";
 import { PlainError } from "../../kit/lib/plain-error.js";
 import { el, fill, number } from "../../ui/dom.js";
 import { Blank } from "./blank.js";
@@ -51,9 +52,10 @@ two(find("[data-two]"));
 start("#together [data-status]", async () => {
   const published = await Published.open();
   const together = new Together(find("#together"), published);
-  offerOtherTables(published, together);
+  const question = theirQuestion(published) ?? GOAL;
+  offerOtherTables(published, together, question);
   if (published.source) showSource(published.source);
-  await together.open(REGION, GOAL);
+  await together.open(REGION, question);
 });
 
 start("[data-five]", async () => five({ table: find("[data-five]"), sure: find("[data-sure]") }, await (await counting).table(GOAL), REGION));
@@ -119,13 +121,23 @@ function showSource(address) {
   }
 }
 
+/**
+ * Whoever comes from an answer on the main page checks that one. This tab still knows it. An address with it
+ * would stay in the browser's history, where others could read what somebody asked about.
+ */
+function theirQuestion({ catalogue }) {
+  const last = memory.read()?.visit?.question;
+  return catalogue.questions.find(({ id }) => id === last)?.id;
+}
+
 /** The first experiment works with every region and every question, not only with the ones we chose. */
-function offerOtherTables({ regions, catalogue }, together) {
+function offerOtherTables({ regions, catalogue }, together, question) {
   const form = find("[data-other-table]");
   find("[data-all-desks]").textContent = number(regions.reduce((total, region) => total + region.desks, 0));
   fill(form.elements.region, regions.map(({ id, name, desks }) => el("option", { value: id }, `${name}, ${desks} desks`)));
   fill(form.elements.question, [["knee", "Knee"], ["hip", "Hip"]].map(([joint, label]) => el("optgroup", { label },
-    catalogue.questions.filter((question) => question.joint === joint).map(({ id, name }) => el("option", { value: id }, name)))));
+    catalogue.questions.filter((one) => one.joint === joint).map(({ id, name }) => el("option", { value: id }, name)))));
+  form.elements.question.value = question;
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     find("#together").scrollIntoView();
