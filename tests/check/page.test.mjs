@@ -30,6 +30,11 @@ async function open(t, options) {
   return page;
 }
 
+test("for all nine regions the page has the same range as the main page", { skip }, async (t) => {
+  const page = await open(t);
+  await untilText(page, "[data-sure]", new RegExp(`with all nine between ${facts["example-low"].value} and ${facts["example-high"].value}\\.$`));
+});
+
 test("no figure is typed into the page", async () => {
   let text = visibleText(await readFile(inRoot("sites", "main", "check", "index.html"), "utf8")).replace(/\s+/g, " ");
   const typed = [
