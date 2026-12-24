@@ -26,7 +26,7 @@ export class Partners {
   #epoch;
   #desks = new Map();
   #names = new Map(); // code > the words of a hospital's name and town
-  #cards = {};
+  #files = {};
 
   /** `count` is an open Count. It knows the hospitals and checks their figures. */
   static async open({ base = "./", count }) {
@@ -55,22 +55,32 @@ export class Partners {
 
   /** All cards of the "evidence" or the "recovery" desk. */
   cards(desk) {
-    this.#cards[desk] ??= this.#load(desk).catch((error) => {
-      delete this.#cards[desk]; // so that the next request tries again
-      throw error;
-    });
-    return this.#cards[desk];
+    return this.#file("cards", desk);
   }
 
-  async #load(desk) {
-    const pinned = () => this.#epoch.cards?.[desk];
-    if (!pinned()) throw new Error("This desk has no cards yet.");
+  /** What one of them says to do in the months around the operation: the lines of its plan.json. */
+  plan(desk) {
+    return this.#file("plans", desk);
+  }
+
+  #file(kind, desk) {
+    const name = `${kind} ${desk}`;
+    this.#files[name] ??= this.#load(kind, desk).catch((error) => {
+      delete this.#files[name]; // so that the next request tries again
+      throw error;
+    });
+    return this.#files[name];
+  }
+
+  async #load(kind, desk) {
+    const pinned = () => this.#epoch[kind]?.[desk];
+    if (!pinned()) throw new Error(`This desk has no ${kind} yet.`);
     const bytes = await get(pinned().url), hash = hex(await crypto.subtle.digest("SHA-256", bytes));
-    // We may put new cards online while a page is open. Then epoch.json is another one, too.
+    // We may put new ones online while a page is open. Then epoch.json is another one, too.
     if (hash !== pinned().sha256) await this.#readEpoch({ cache: "reload" });
-    if (hash !== pinned()?.sha256) throw new Error("The cards are not the ones the desk published.");
+    if (hash !== pinned()?.sha256) throw new Error(`The ${kind} are not the ones the desk published.`);
     const file = JSON.parse(new TextDecoder().decode(bytes));
-    return Array.isArray(file) ? file : file.cards;
+    return Array.isArray(file) ? file : file[kind === "plans" ? "lines" : "cards"];
   }
 
   async #readEpoch(options) {

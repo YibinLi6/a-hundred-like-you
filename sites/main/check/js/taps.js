@@ -20,6 +20,7 @@ export class Taps {
   #taps = 0;
   #since = Infinity; // the time of the first tap
   #asked = null; // the last question to the evidence desk: { state, cards }, with the state "asking", "answered" or "failed"
+  #news = ""; // what the last tap or the desk has changed, for whoever only hears the page
 
   /**
    * :param count: a Count
@@ -76,10 +77,12 @@ export class Taps {
     const asked = (this.#asked = { state: "asking", cards: [] });
     const isOver = () => asked !== this.#asked; // the reader has started again, and an answer now would belong to nothing
     this.#since = Math.min(this.#since, performance.now());
+    this.#news = "";
     this.#showList();
     try {
       asked.cards = await this.#cardsFromDesk(isOver);
       asked.state = "answered";
+      if (!isOver() && asked.cards.length > 0) this.#news = `${this.#cameBack(asked.cards)}${asked.cards[0].title}.`;
     } catch {
       asked.state = "failed";
     }
@@ -128,6 +131,7 @@ export class Taps {
   #showFigure() {
     const { number: figure, of, did, from } = sayAnswer(this.#question, this.#count.answer(GOAL, this.#about));
     fill(this.#parts.figure, el("b", { class: "t-number fact" }, figure), el("p", { class: "t-label" }, `${of} ${did}.`), el("p", {}, from));
+    this.#news = `${figure} ${of} ${did}.`;
   }
 
   #showList() {
@@ -140,7 +144,7 @@ export class Taps {
     list.parentElement.classList.toggle("sent", sites.length > 0);
     fill(list, sites.length === 0 ? el("li", { class: "t-title" }, "Nothing.") : sites.map((site) => this.#sayOne(site)));
     const words = this.#sayAll(sites);
-    if (status.textContent !== words) status.textContent = aloud.textContent = words; // every single file calls this
+    for (const [part, text] of [[status, words], [aloud, `${this.#news} ${words}`.trim()]]) if (part.textContent !== text) part.textContent = text; // every single file calls this
   }
 
   /** What stands above the list. It has to fit whatever is in there. */
@@ -158,6 +162,8 @@ export class Taps {
     return `${taps}. Since ${isOne ? "then" : "the first one"}, this page has asked for the files below. None of your answers is in that. Now ask another website what helps with kneeling.`;
   }
 
+  #cameBack = (cards) => `Back came ${cards.length} cards. The first: `;
+
   #isDesk({ host }) {
     return host === new URL(this.#partners.addressOf("E01")).host;
   }
@@ -169,6 +175,6 @@ export class Taps {
     return el("li", {},
       el("p", { class: "t-sub" }, this.#isDesk(site) ? `To ${DESK}, another website at ${host}` : `To ${host}`),
       words.length > 0 ? words.map((text) => el("p", {}, el("code", {}, breakable(text)), ` ${text.length} characters`)) : files.map((file) => el("code", {}, file)),
-      cards.length > 0 && el("p", {}, `Back came ${cards.length} cards. The first: `, el("a", { href: this.#partners.addressOf(cards[0].ref) }, cards[0].title)));
+      cards.length > 0 && el("p", {}, this.#cameBack(cards), el("a", { href: this.#partners.addressOf(cards[0].ref) }, cards[0].title)));
   }
 }

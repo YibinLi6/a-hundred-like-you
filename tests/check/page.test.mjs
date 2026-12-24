@@ -32,7 +32,7 @@ async function open(t, options) {
 
 test("for all nine regions the page has the same range as the main page", { skip }, async (t) => {
   const page = await open(t);
-  await untilText(page, "[data-sure]", new RegExp(`with all nine between ${facts["example-low"].value} and ${facts["example-high"].value}\\.$`));
+  await untilText(page, "[data-sure]", new RegExp(`, and all nine between ${facts["example-low"].value} and ${facts["example-high"].value}\\.$`));
 });
 
 test("no figure is typed into the page", async () => {
@@ -67,7 +67,7 @@ test("when the page opens only the first experiment speaks", { skip }, async (t)
   const page = await open(t);
   await untilText(page, "#together [data-aloud]", "1 of 12 desks");
   await page.waitForTimeout(1500); // longer than any pause before something is said
-  const spoken = await page.locator("[role=status], [role=alert], [aria-live]").evaluateAll((nodes) => nodes.filter((node) => node.textContent).map((node) => node.closest("section").id));
+  const spoken = await page.locator(":is(output, [role=status], [role=alert], [aria-live]):not([aria-live=off])").evaluateAll((nodes) => nodes.filter((node) => node.textContent).map((node) => node.closest("section").id));
   assert.deepEqual(spoken, ["together"]);
 });
 
@@ -198,12 +198,34 @@ test("the links to our source code appear as soon as its address is published", 
     faults.set(epoch, (bytes) => Buffer.from(JSON.stringify({ ...JSON.parse(bytes), source })));
     return (await open(t)).locator("[data-source]").evaluateAll((all) => all.map((link) => (link.checkVisibility() ? link.href : "hidden")));
   };
-  const files = ["blob/HEAD/docs/KIT-REVIEW.md", "blob/HEAD/review/attack.md", "blob/HEAD/tests/kit/python.test.mjs",
+  const files = ["blob/HEAD/docs/KIT-REVIEW.md", "blob/HEAD/review/attack.md", "tree/HEAD/research/recount", "blob/HEAD/tests/kit/python.test.mjs",
     ...["unseen-year.md", "unseen_year.py", "results/unseen_year.json"].map((file) => `commits/HEAD/research/${file}`), "tree/HEAD/research"];
   for (const file of files) await assert.doesNotReject(stat(inRoot(...file.split("/").slice(2))), `${file} is not in our source code`);
   assert.deepEqual(await linksWith(undefined), Array(files.length + 1).fill("hidden"));
   const source = "https://example.org/somebody/a-hundred-like-you";
   assert.deepEqual((await linksWith(source)).toSorted(), [source, ...files.map((file) => `${source}/${file}`)].toSorted());
+});
+
+test("with letters twice as large nobody has to push a phone's page sideways", { skip }, async (t) => {
+  const page = await open(t, { ...PHONE, letters: 32 });
+  assert.equal(await page.evaluate(() => document.scrollingElement.scrollWidth - innerWidth), 0);
+});
+
+test("in the colours of the system the words over the table wait until it is whole, and don't lie on the legend", { skip }, async (t) => {
+  const page = await open(t);
+  await page.emulateMedia({ forcedColors: "active" });
+  const shows = () => page.locator("#together .heads").evaluate((heads) => getComputedStyle(heads).opacity);
+  assert.equal(await shows(), "0");
+  await page.click("#together [data-more]");
+  await untilText(page, "#together [data-aloud]", "11 of 12 desks");
+  await page.click("#together [data-next]");
+  await untilText(page, "#together [data-aloud]", "The last desk is in");
+  assert.equal(await shows(), "1");
+});
+
+test("each of the two formulas has a button that says what it copies", { skip }, async (t) => {
+  const page = await open(t);
+  for (const who of ["who could not kneel before", "who could afterwards"]) assert.equal(await page.getByRole("button", { name: `Copy the formula for ${who}`, exact: true }).count(), 1);
 });
 
 test("whoever asked for less movement sees none", { skip }, async (t) => {

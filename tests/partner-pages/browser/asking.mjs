@@ -21,6 +21,7 @@ test("without an AI the guide finds what the words are about", when, async () =>
         return one && top > -2 && top < innerHeight / 2 && (one.querySelector(".name") ?? one.querySelector("h2, h3")).textContent;
       });
       assert.match(await found.jsonValue(), title);
+      assert.equal(await page.evaluate(() => document.activeElement.id), "guide-box", `${name}: the focus is not where they were writing`);
     });
   }
 });

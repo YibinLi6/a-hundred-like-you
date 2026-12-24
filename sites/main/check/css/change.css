@@ -40,6 +40,7 @@
 .without :is(th, td) { padding: .6rem 1rem .65rem 0; text-align: left; font-weight: 400; }
 .without :is(th, td):last-child { padding-right: 0; text-align: right; }
 .without thead th { font-size: var(--t-small); }
+@media (max-width: 14rem) { .without, .without thead th { font-size: 1rem; } .without :is(th, td) { padding-right: .5rem; } } /* letters twice as large */
 .without tbody th, .without b { font: 640 var(--t-label)/1.1 var(--display); letter-spacing: -.01em; }
 .without b { color: var(--accent); white-space: nowrap; }
 
