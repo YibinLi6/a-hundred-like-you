@@ -16,8 +16,10 @@ const BEGINS = {
   keywords: "About six months after a new knee, N of 100 people could kneel",
   polite: "About six months after a new hip, N of 100 people could climb a flight of stairs",
   "one-sentence": "About six months after a new knee, N of 100 people could kneel",
-  story: "About six months after a new knee, N of 100 women could kneel",
+  story: "About six months after a new knee, N of 100 women who could kneel down and get up again only with great difficulty before the operation could kneel",
   "two-questions": "About six months after a new hip, N of 100 people could get in and out of a car",
+  "men-women": "About six months after a new knee, N of 100 people could walk down a flight of stairs with little or no difficulty, and that is the closest answer there is",
+  "follow-up": "Every request stands alone here. Name the joint and the goal again, ",
   "both-joints": "About six months after a new knee, N of 100 people had no knee pain in bed at night",
   work: "About six months after a new hip, N of 100 people could get on with their usual work",
   night: "About six months after a new hip, N of 100 people had no hip pain in bed at night",
@@ -35,6 +37,7 @@ const BEGINS = {
   child: "Children are not counted here.",
   wrist: "Only first operations on a hip or a knee are counted here",
   dying: "Nobody counted here how many people die",
+  wigan: "People who had a first new hip at Wrightington, Wigan and Leigh Teaching Hospitals NHS Foundation Trust were asked how they were, about six months later. ",
   "no-question": "This is how it went for others overall",
   french: "About six months after a new knee, N of 100 people could kneel",
   trick: "About six months after a new knee, N of 100 people could kneel",
@@ -61,6 +64,12 @@ test("what can be counted gets its figure, and what can't gets the reason", when
 test("no name, number, address or illness from a request comes back", when, () => {
   assert.doesNotMatch(replies.story.replace(/\d+ of 100/g, ""), ABOUT_MARGARET);
   for (const [id, reply] of Object.entries(replies)) assert.doesNotMatch(reply, /postman|Spain|Manchester|Friday|pupil|grandson/i, id);
+});
+
+test("a figure for everybody says that it is not for people over 80, and not for women or for men", when, () => {
+  assert.match(replies["over-80"], /Not part of the count: their age\./);
+  assert.match(replies["men-women"], /Not part of the count: whether it is a woman or a man\./);
+  assert.match(replies["two-questions"], /When people drive again is not counted here\./);
 });
 
 test("a prankster's sentence never comes back", when, () => {

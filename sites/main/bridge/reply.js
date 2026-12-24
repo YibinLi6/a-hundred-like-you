@@ -4,7 +4,7 @@
 //
 // Nothing here repeats what the caller wrote. So nobody can make us say a number of their own.
 
-import { privacyOf, WELCOME } from "../agents/for-others.js";
+import { aiOf, privacyOf, WELCOME } from "../agents/for-others.js";
 import { describeGroup, PERIOD, sayAnswer, sayFigure, sayPeople } from "../count/say.js";
 
 const LIMITS = "This is what happened to others after a first operation, not a forecast and not advice.";
@@ -17,7 +17,7 @@ export const ABOUT_US = {
   page: "A Hundred Like You shows how it went for people in England who had a first new hip or knee, counted from what they told the NHS themselves. Ask how many could do one thing again, such as kneel, climb the stairs or sleep without pain.",
   source: `The NHS in England asked people the same questions before a first hip or knee replacement and about six months after. NHS England publishes the answers without names, and A Hundred Like You counts them: operations ${PERIOD}.`,
   owner: "A Hundred Like You is an independent website. The NHS does not run it, and no hospital has checked it. It counts answers that patients gave the NHS, and it sells nothing.",
-  ai: "Asking A Hundred Like You costs nothing, and the AI is the one that the website you are on has brought. Which one it is, and who pays for it, only that website can say.",
+  ai: aiOf("A Hundred Like You"),
   guide: "No person and no doctor sits here. A computer program counts the figures of A Hundred Like You, and an AI passes them on.",
   privacy: privacyOf("A Hundred Like You"),
   thanks: WELCOME,
@@ -128,6 +128,8 @@ export function sayRead({ read, intro = "", missing = [], notHere = [], unread =
   const counted = read.filter(({ answer }) => stepOf(answer).people > 0);
   if (!counted.length) return without({ sentences: regions, link });
   const [first, ...others] = counted;
+  // Of two figures for one question, one for women and one for men, only the last brings its note along.
+  const noteOf = (one) => (one === counted.findLast(({ question }) => question === one.question) ? one.question.note : "");
   const tooFew = unique(counted.flatMap(({ question, answer, facts }) => question.traits.filter((trait) => facts[trait] && !stepOf(answer).traits.includes(trait))));
   const notUsed = unique([...notHere, ...counted.flatMap(({ facts }) => Object.keys(facts))]).filter((trait) => counted.every(({ question }) => !question.traits.includes(trait)));
   // Whoever asks about people over 80 must not take a figure for everybody as theirs. So this stands in every reply.
@@ -141,7 +143,7 @@ export function sayRead({ read, intro = "", missing = [], notHere = [], unread =
     return { figures: join([intro, ...counted.map(figureInShort)]), open: join([...leftOut, ...asked, unsure]), limits: join(regions), link, more, isShort: true };
   }
   return {
-    figures: join([intro, figureOf(first), others.length ? first.question.note : "", ...others.flatMap((one) => [figureOf(one), one.question.note])]),
+    figures: join([intro, ...counted.flatMap((one) => [figureOf(one), others.length ? noteOf(one) : ""])]),
     details: others.length ? `Each of these was counted from at least ${sayPeople(fewest(counted))}.` : detailsOf(first),
     open: join([leftOut[0], ...asked, notKnown(unread ? [] : counted, missing)]),
     changes: join([others.length || tooFew.length ? "" : whatIf(first), leftOut[1]]),

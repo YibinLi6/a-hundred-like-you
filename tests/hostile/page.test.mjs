@@ -159,13 +159,16 @@ describe("a page of somebody else", { concurrency: 2, skip }, () => {
     return page;
   }
 
-  test("it gets nothing but our reading actions out of each bridge, whatever it sends and how often", async (t) => {
+  test("it gets nothing but reading actions out of each bridge, whatever it sends and how often", async (t) => {
     const page = await stranger(t), { main, evidence, recovery, desks } = sites.origins;
-    const about = "kneeling", shared = {
-      [`${main}/`]: ["count_people_like"], [`${evidence}/`]: ["find_evidence", "plan_months"], [`${recovery}/`]: ["first_weeks", "plan_months"], [`${desks["north-west"]}/rrf/`]: ["how_did_it_go"],
+    const kneeling = { about: "kneeling" }, months = { about: "What should somebody do before and after a new knee, month by month? They want to kneel." };
+    const bridges = {
+      [`${main}/`]: { count_people_like: { request: "kneeling" } },
+      [`${evidence}/`]: { find_evidence: kneeling, plan_months: months },
+      [`${recovery}/`]: { first_weeks: kneeling, plan_months: months },
+      [`${desks["north-west"]}/rrf/`]: { how_did_it_go: kneeling },
     };
-    const calls = [[`${main}/`, "count_people_like", { request: about }], ...[evidence, recovery].map((desk) => [`${desk}/`, "plan_months", { about }]), ...Object.entries(shared).slice(1).map(([site, [name]]) => [site, name, { about }])];
-    for (const [site, name, args] of calls) {
+    for (const [site, name, args] of Object.entries(bridges).flatMap(([site, actions]) => Object.entries(actions).map((action) => [site, ...action]))) {
       const found = await page.evaluate(async ({ url, name, args }) => {
         const protocol = "nsdeploy-actions-v1", { origin } = new URL(url), frame = document.createElement("iframe"), heard = [], waits = new Map();
         addEventListener("message", ({ source, data }) => { if (source === frame.contentWindow) heard.push(JSON.stringify(data)); });
@@ -196,10 +199,9 @@ describe("a page of somebody else", { concurrency: 2, skip }, () => {
         return { early, offered: catalogue.map((one) => `${one.name}: ${one.effect}`), wrong: [...wrong, again].filter(Boolean), good: good.ok, said: JSON.stringify(good.value ?? good.error) };
       }, { url: `${site}bridge/action-bridge.html`, name, args });
       assert.deepEqual(found.early, [JSON.stringify({ protocol: "nsdeploy-actions-v1", type: "ready" })], site);
-      assert.deepEqual(found.offered, shared[site].map((one) => `${one}: read`), site);
+      assert.deepEqual(found.offered, Object.keys(bridges[site]).map((one) => `${one}: read`), site);
       assert.deepEqual(found.wrong, [], site);
-      const usual = name === "plan_months" ? /Before the operation: |has nothing for the months/ : /kneel/i;
-      assert.ok(found.good && usual.test(found.said), `${site} ${found.said.slice(0, 200)}`);
+      assert.ok(found.good && /kneel/i.test(found.said), `${site} ${found.said.slice(0, 200)}`);
     }
   });
 

@@ -92,8 +92,8 @@ test("a page names its picture for a chat by its whole address", { skip }, () =>
 });
 
 test("epoch.json names the files of the other sites by their hashes", { skip }, () => {
-  const { regions, cards, desks } = JSON.parse(read("main", "epoch.json"));
-  assert.equal(desks, sha256(inOut("main", "desks.json")));
+  const { regions, cards, desks, ages } = JSON.parse(read("main", "epoch.json"));
+  assert.deepEqual([desks, ages], ["desks.json", "ages.json"].map((file) => sha256(inOut("main", file))));
   for (const { id, origin, sha256: hash, bundles } of regions) {
     assert.equal(origin, originsOf("prod").desks[id]);
     assert.equal(hash, sha256(inOut(`desks-${id}`, "region.json")));
@@ -106,7 +106,7 @@ test("epoch.json says where our code is, once it is public", { skip }, async () 
   const { source = null } = originsOf("prod");
   assert.equal(JSON.parse(read("main", "epoch.json")).source, source);
   if (source) assert.match(source, /^https:\/\/\S+[^/]$/, "the page adds what comes after it, with a slash in front");
-  const given = { data: await buildDesks(), out: path.join(home, "out"), catalogue: await readJson(inRoot("shared", "catalogue", "catalogue.json")) };
+  const given = { data: await buildDesks(), out: path.join(home, "out"), catalogue: await readJson(inRoot("shared", "catalogue", "catalogue.json")), ages: "{}" };
   const file = await epochFile({ ...given, origins: { ...originsOf("prod"), source: "https://code.example/a-hundred" } });
   assert.equal(JSON.parse(file).source, "https://code.example/a-hundred");
 });

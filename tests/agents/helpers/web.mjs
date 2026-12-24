@@ -167,6 +167,8 @@ export async function close() {
  *   each event about a partner, and said() returns the turn
  */
 export async function openPage({ answers = {}, own = false, none = false, kept = null } = {}) {
+  globalThis.sessionStorage?.clear(); // newer versions of Node have one, and it would still hold the last visitor's AI
+  globalThis.location = new URL(`${PAGE}/`);
   const { visit, partners } = await openVisit();
   const agents = new VisitAgents({ visit, base: `${PAGE}/` }), asked = [], heard = [];
   agents.askVisitor = async ({ kind, site, request, why }) => {
@@ -179,4 +181,13 @@ export async function openPage({ answers = {}, own = false, none = false, kept =
   await agents.start();
   if (none) agents.manifest.llm_router.publisher_funded = false;
   return { visit, agents, partners, asked, heard, said: (words, options) => agents.send(words, options) };
+}
+
+/** A visitor opens the own page of one of our desks, "evidence" or "recovery", with an AI on their computer. Returns its agents. */
+export async function openDesk(name) {
+  globalThis.location = new URL(`${ORIGINS[name]}/`);
+  const desk = await (await import(`${ORIGINS[name]}/js/site.js`)).openDesk();
+  await desk.keys.save({ provider: "local", address: `${model.url}/v1`, model: "scripted" });
+  await desk.start();
+  return desk;
 }

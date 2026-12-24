@@ -65,6 +65,7 @@ export default {
 
   between: [", ", ", ", "."],
   thanBefore: ["100 kişiden {n} kişide durum ameliyattan öncesine göre daha iyiydi", "{n} kişide aynıydı", "{n} kişide daha kötüydü", "100 kişiden {n} kişide durum ameliyattan önceki gibiydi", "kimsede daha kötü değildi"],
+  worseFirst: (joint) => [`${JOINT[joint].word} sorunlarının eskisiyle aynı ya da daha kötü olduğunu söyledi`, "{n} kişi çok daha iyi dedi"],
 
   within: (usual, low, high) => `Bu, rastlantının yaptığının içinde: ${usual} ve bu kadar yanıtı olan bir hastane yalnızca rastlantıyla ${low} ile ${high} arasında kalır.`,
   outside: (usual, low, high) => `Bu, rastlantının genelde yaptığının biraz dışında: ${usual} ve bu kadar yanıtı olan hastaneler yalnızca rastlantıyla genellikle ${low} ile ${high} arasında kalır, ama hepsi değil.`,
@@ -137,6 +138,9 @@ export default {
   heardBut: (words, others) => `Şunu duydum: ${words}, ama ${others} kimseye sorulmadı.`,
   nobodyAsked: (others) => `${others} kimseye sorulmadı.`,
   notAsked: "Bu kimseye sorulmadı.",
+  onlyThere: { kneel: "diz çöküp çökemedikleri", giveway: "dizlerinin boşalıp boşalmadığı", sudden: "ani ve keskin ağrılarının olup olmadığı", socks: "çoraplarını kendilerinin giyip giyemediği" },
+  notWith: (joint, topics) => `Yeni ${JOINT[joint].word} takılanlara ${topics} sorulmadı.`,
+  whatElse: "Sizin için başka ne önemli?",
   closest: (question, could) => `En yakın soru: Kaç kişi ${could}?`,
   whichJoint: "Dizinizle mi, kalçanızla mı ilgili?",
   choice: "Ameliyat olup olmamaya siz ve cerrahınız karar verirsiniz.",

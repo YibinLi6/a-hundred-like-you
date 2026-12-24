@@ -1,14 +1,21 @@
 // Finds the phrases of one language in what somebody typed. It knows when a phrase is denied,
 // asked about, or long past. phrases.js says how the phrases are written.
 //
-// Some lines have a job of their own: quiet (it only sounds like a sign), no, noAfter, turn (a
-// new thought starts), past, asks and maybe (it is a question or a fear).
+// Some lines have a job of their own: idioms (it means something else altogether), quiet (it only
+// sounds like a sign), no, noAfter, turn (a new thought starts), past, lately, asks, asksAfter, howTo
+// and maybe (it is a question or a fear).
+//
+// A strict reading leaves nearly all of that out. "How do I stop this chest pain?" is a question, and
+// "my chest hurts when I breathe, I had surgery last month" names a month, and both need help now. So
+// there a phrase counts unless somebody plainly says no ("no chest pain", with nothing but the small
+// words of the line `between` in between), or tells an old story about somebody else.
 
 import { HAN, inClauses, patternOf, plain } from "../phrases.js";
 
 const SENTENCE = /(?<=[.!?…])\s+|(?<=[。！？])|\n+/u;
 const DENIED_WITHIN = 3; // words between "no" and what it is about. In Chinese it stands right before
 const DOUBTED_WITHIN = 4;
+const DATED_WITHIN = 4; // words between an operation and its date
 
 /** The sentences of a text, as they were typed. */
 export const sentencesIn = (text) => String(text ?? "").split(SENTENCE).filter((sentence) => plain(sentence));
@@ -34,13 +41,14 @@ const wordsIn = (text) => (HAN.test(text) ? text.length / 2 : text.split(" ").fi
 
 export class Reading {
   #words;
+  #isStrict;
 
   /** sentences: one, or two that follow each other. words: from one of the language files. */
-  constructor(sentences, words) {
+  constructor(sentences, words, { isStrict = false } = {}) {
     this.#words = words;
-    const quiet = phrasesOf(words, "quiet");
-    const text = sentences.map(inClauses).join(" . ");
-    this.text = quiet ? text.replace(quiet, "~") : text;
+    this.#isStrict = isStrict;
+    const without = (text, line) => (phrasesOf(words, line) ? text.replace(phrasesOf(words, line), "~") : text);
+    this.text = (isStrict ? ["idioms"] : ["idioms", "quiet"]).reduce(without, sentences.map(inClauses).join(" . "));
   }
 
   // Where the phrases of a line stand in a text: [{ from, to, gaps }].
@@ -78,24 +86,70 @@ export class Reading {
     return new RegExp(`^${before}(?:${whole})${after}$`, "u").test(this.text.replaceAll(" / ", space));
   }
 
-  /** Whether a line is there and meant. With `doubt`, "what if" and "could" before it count as a question. */
+  /**
+   * Whether a line is there and meant. With `doubt`, "what if", "could" and "how do I prevent" before it make
+   * it a question. A strict reading knows no such doubt.
+   */
   says(line, { doubt = false } = {}) {
-    return this.#find(line).some((place) => this.#isMeant(place, doubt));
+    return this.#find(line).some((place) => (this.#isStrict ? this.#isMeantStrictly(place) : this.#isMeant(place, doubt)));
+  }
+
+  #has(line, text) {
+    return this.#find(line, text).length > 0;
   }
 
   #isMeant({ from, to, gaps }, doubt) {
     const [start, end] = this.#thought(from, to);
     const before = this.text.slice(start, from);
     const after = this.text.slice(to, end);
-    const has = (line, text) => this.#find(line, text).length > 0;
     const endsWith = (line, text, most) => this.#find(line, text).some((place) => wordsIn(text.slice(place.to)) <= most);
-    const inGaps = (line) => gaps.some((gap) => has(line, gap.trim()));
+    const inGaps = (line) => gaps.some((gap) => this.#has(line, gap.trim()));
+    const isInThought = (place) => place.from <= end && place.to > start; // "when I was a girl" is a turn too
     return !endsWith("no", before.slice(before.lastIndexOf("/") + 1), HAN.test(before) ? 0 : DENIED_WITHIN)
-      && !this.#find("noAfter", after).some((place) => wordsIn(after.slice(0, place.from)) === 0)
-      && !this.#find("past").some((place) => place.from <= end && place.to > start) // "when I was a girl" is a turn too
-      && !has("asks", before)
-      && !(doubt && (endsWith("maybe", before, DOUBTED_WITHIN) || inGaps("maybe")))
+      && !this.#isRightBehind("noAfter", after) && !this.#isRightBehind("asksAfter", after)
+      && !this.#find("past").some(isInThought)
+      && !this.#find("lately").some((place) => isInThought(place) && !this.#isDateOfOperation(place))
+      && !this.#has("asks", before)
+      && !(doubt && (endsWith("maybe", before, DOUBTED_WITHIN) || inGaps("maybe") || this.#has("howTo", before)))
       && !inGaps("no") && !inGaps("asks");
+  }
+
+  #isMeantStrictly({ from, to, gaps }) {
+    const [start, end] = this.#thought(from, to);
+    const before = this.text.slice(start, from), after = this.text.slice(to, end);
+    const comma = after.indexOf(" / ");
+    const clause = this.text.slice(start + before.lastIndexOf("/") + 1, comma < 0 ? end : to + comma);
+    return !this.#isDenied(before) && !this.#isRightBehind("noAfter", after) && !gaps.some((gap) => this.#endsInNo(gap.trim()))
+      && !(this.#has("who", clause) && this.#has("longAgo", clause)); // "my father had chest pains in 1998"
+  }
+
+  /** "no chest pain", "I don't have any chest pain", "no fever or chest pain". Not "I don't know why my chest hurts". */
+  #isDenied(before) {
+    if (this.#endsInNo(before.slice(before.lastIndexOf("/") + 1))) return true;
+    const or = this.#find("or", before).at(-1);
+    if (!or || !this.#isSmall(before.slice(or.to))) return false;
+    const list = before.slice(0, or.from), no = this.#find("no", list).at(-1);
+    return Boolean(no) && !this.#has("wonders", list.slice(no.from));
+  }
+
+  #endsInNo(text) {
+    return this.#find("no", text).some((place) => this.#isSmall(text.slice(place.to)));
+  }
+
+  #isSmall(text) {
+    const between = phrasesOf(this.#words, "between");
+    return !/[^\s/]/u.test(between ? text.replace(between, "") : text);
+  }
+
+  #isRightBehind(line, after) {
+    return this.#find(line, after).some((place) => wordsIn(after.slice(0, place.from)) === 0);
+  }
+
+  // "I had surgery last month, now my calf is swollen": the month is the one of the operation.
+  #isDateOfOperation({ from, to }) {
+    const before = this.text.slice(this.text.slice(0, from).search(/[^/.]*$/), from), after = this.text.slice(to).match(/^[^/.]*/)[0];
+    return this.#find("dated", before).some((place) => wordsIn(before.slice(place.to)) <= DATED_WITHIN)
+      || this.#find("dated", after).some((place) => wordsIn(after.slice(0, place.from)) <= DATED_WITHIN);
   }
 
   // The thought a phrase belongs to: from the last "but" or "and" before it to the next one.

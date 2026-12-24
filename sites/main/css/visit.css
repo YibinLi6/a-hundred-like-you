@@ -11,7 +11,7 @@
 .ill a { align-self: stretch; display: flex; align-items: flex-end; padding: .7rem 0 .8rem; text-wrap: balance; }
 .ill a::after { content: ""; position: absolute; inset: 0; } /* a tap on the people counts, too */
 .ill img { display: block; max-width: 100%; height: auto; }
-.ill b { padding-bottom: .5rem; font: 640 2.125rem/1 var(--display); }
+.ill b { padding-bottom: .5rem; font: 640 2.125rem/1 var(--display); white-space: nowrap; }
 #wrong > .both ~ .t-lead { margin-top: 2rem; }
 #wrong > .t-head { margin-top: 1rem; }
 @media (hover: hover) { .ill a:hover { text-decoration-thickness: 4px; } }

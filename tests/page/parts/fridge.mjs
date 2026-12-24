@@ -110,6 +110,19 @@ export function fridge(world) {
     return { page, asked };
   }
 
+  test("below the last answer, and only there, the way to it stands beside the one to the page for the appointment", async (t) => {
+    const { page } = await open(t, { place: { scene: "answer", question: "knee-kneel" } }), band = page.locator("#answer:not(.asking) .onward");
+    const link = band.getByRole("button", { name: SAYS.en.open }), onto = (name) => band.getByRole("button", { name });
+    await onto("Next: sleep").waitFor();
+    assert.equal(await link.count(), 0);
+    await onto("Next: sleep").click();
+    await onto("Make a page for my appointment").waitFor();
+    await link.click();
+    await scene(page, "fridge");
+    await page.goBack();
+    await link.waitFor();
+  });
+
   for (const code of Object.keys(SAYS)) for (const [name, size] of [["a laptop", LAPTOP], ["a phone", PHONE]]) {
     test(`${code}, on ${name}: from the page for the surgeon to a full page for the fridge, with one yes`, async (t) => {
       const says = SAYS[code], { page, asked } = await open(t, { code, place: { scene: "sheet" }, ...size });

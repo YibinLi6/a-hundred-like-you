@@ -121,6 +121,13 @@
 .groups { margin-block: .75rem 2rem; }
 #limits h3 { margin-top: 2rem; }
 #limits .t-head + p { margin-top: .75rem; font-size: 1.3125rem; }
+/* The group on stage at each age. All four look alike: 10 and 14 are close, and no bar or colour should say more. */
+.ages { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 1.25rem; margin-block: 1.25rem 1rem; }
+.ages > div { min-height: 8.4rem; padding-top: .8rem; border-top: var(--line) solid var(--ink); font-size: 1.3125rem; line-height: 1.3; }
+.ages dt { font-weight: 700; }
+.ages b { font: 640 2.75rem/1.1 var(--display); letter-spacing: -.03em; }
+.ages .wordy { font-size: 1.5rem; }
+.ages .few { margin-top: .6rem; }
 .groups button { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem 1.5rem; width: 100%; min-height: var(--touch); padding: .7rem 0 .8rem; border-top: var(--line) solid var(--ink); text-align: start; font-size: 1.3125rem; line-height: 1.3; }
 .groups span { flex: 1 1 9.75rem; }
 .groups b { flex: none; font: 640 1.5rem/1 var(--display); }
@@ -187,14 +194,15 @@
 .own h3:focus { outline: none; }
 
 /* What comes next, as wide as the page. */
-.onward { margin-top: 5.5rem; background: var(--ground); color: var(--ink); --ring: var(--ink); }
+.onward { display: flex; flex-wrap: wrap; align-items: flex-end; margin-top: 5.5rem; background: var(--ground); color: var(--ink); --ring: var(--ink); }
 .part:has(.calls[open]) + .onward { margin-top: 0; }
-.onward button { display: flex; align-items: flex-end; justify-content: space-between; gap: 2rem; width: 100%; min-height: 17rem; padding: 0 var(--side); }
-.onward button:focus-visible { outline-offset: -12px; }
+.onward > :first-child { flex: 1 1 24rem; display: flex; align-items: flex-end; justify-content: space-between; gap: 2rem; min-height: 17rem; padding: 0 var(--side); }
+.onward > :first-child:focus-visible { outline-offset: -12px; }
+.onward > .btn { margin: 0 var(--side) 3rem; }
 .onward span { padding: 2.5rem 0 3rem; }
 .onward img { width: 18rem; height: auto; }
 .onward.paper-next { --ground: #FFF; --ink: #1D1B2E; }
-@media (hover: hover) { .onward button:hover span { text-decoration: underline; text-decoration-thickness: 5px; text-underline-offset: .15em; } }
+@media (hover: hover) { .onward > :hover span { text-decoration: underline; text-decoration-thickness: 5px; text-underline-offset: .15em; } }
 /* Without its colour it would look like a title, and not like something to press. */
 @media (forced-colors: active) { .onward { border-top: var(--line) solid; } .onward span { text-decoration: underline; text-decoration-thickness: 5px; text-underline-offset: .15em; } }
 
@@ -262,7 +270,7 @@
   .levels li { grid-template-columns: minmax(0, 1fr) auto; padding-top: .75rem; }
   .levels li > span { grid-column: 1 / -1; padding-bottom: .25rem; }
   .levels img { max-width: 100%; }
-  .onward button { flex-direction: column; align-items: flex-start; }
+  .onward > :first-child { flex-direction: column; align-items: flex-start; flex-basis: 100%; }
   .onward span { padding-bottom: 0; }
   .onward img { align-self: flex-end; width: 13rem; }
 }
@@ -363,9 +371,14 @@
   .part .t-lead { margin-top: .75rem; }
   .cards { margin-top: 1.25rem; }
   .ruled li { padding-block: .8rem .9rem; }
+  .ages { grid-template-columns: minmax(0, 1fr); }
+  .ages > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 1rem; min-height: 5.1rem; padding-block: .6rem .7rem; }
+  .ages dd { grid-area: 1 / 2 / span 2; }
+  .ages dd.t-small { grid-area: 2 / 1; }
   .calls { margin-top: 1.25rem; }
   .onward { margin-top: 2.75rem; }
-  .onward.paper-next button { min-height: 0; padding-bottom: 2.25rem; }
+  .onward.paper-next > :first-child { min-height: 0; padding-bottom: 1.5rem; }
+  .onward > .btn { margin-bottom: 2.25rem; }
 }
 @media (min-width: 23.01rem) and (max-width: 40rem) { .pain { margin-block: -.4rem -.35rem; } } /* a finger needs more room than one line of words */
 @media (max-width: 24.3rem) {
