@@ -8,7 +8,7 @@ const PASSING = [
   new RegExp(`\\b(?:sit|sits|sitting|sat|sleep|sleeps|sleeping|slept|doz\\w+|nap|naps|napping|wait|waits|waiting|natter\\w*|chat\\w*|liv\\w+|spend\\w*|spent|stuck|offer\\w*|bring\\w*|brought|puts?|putting) (?:\\w+ ){0,4}?(?:in|on|at|by|from|me|him|her|us|outside) (?:(?:the|a|an|my|his|her|our|their|that|this|old|same) ){0,2}(?:\\w+ )?${PLACE}\\b(?: downstairs)?`, "g"),
   /\b(?:drive|drives|drove|driving) (?:a|the) (?:\w+ )?(?:cab|taxi|van|lorry|bus|truck|coach|tractor|hgv)(?: for a living)?\b/g,
   /\b(?:bloke|man|woman|lady|girl|boy|neighbou?rs?|friend|people|flat|couple|(?:mr|mrs|miss|ms) \w+) (?:\w+ )?(?:up|down)stairs\b/g,
-  new RegExp(`\\b(?:slip\\w*|slid|fell|fallen|tripp\\w*) (?:\\w+ ){0,4}?(?:in|on|at|by|off|getting|over|down) (?:\\w+ ){0,4}?${PLACE}\\b`, "g"),
+  new RegExp(`\\b(?:slip\\w*|slid|fell|fallen|tripp\\w*|(?:went|goes|gone) (?:over|down)) (?:\\w+ ){0,4}?(?:in|on|at|by|off|getting|over|down) (?:\\w+ ){0,4}?${PLACE}\\b`, "g"),
   // Work and dates that have a night in them.
   /\b(?:work|works|worked|working|do|does|on) (?:\w+ )?(?:nights|night shifts?)\b|\b(?:last|the other|opening|first|quiz|bingo|movie|stag|hen|monday|tuesday|wednesday|thursday|friday|saturday|sunday) nights?\b|\bnights? (?:shifts?|out|school|classes|nurse|bus)\b|\b(?:at|in|down) (?:\w+ ){1,3}every night\b/g,
   // What works well, what was never a trouble, and what they don't want.
@@ -36,6 +36,21 @@ const PASSING = [
 // "I can't sit in the car" is a trouble, and "I want to sleep in a bed" a wish.
 const MATTERS = /\b(?:cant|cannot|can not|couldnt|unable|want|wants|wish|hope|love to|like to|again|without|struggl\w*|hard|difficult|hurts?|pain\w*|get|gets|getting)\b/;
 const ONLY_A_PLACE = 3; // the patterns before this one leave what matters alone
+
+// Somebody does something or something is: "a girl pulled out in front of a bus", "I take the minibus". "The stairs at home" tells nothing.
+const TELLS = /\b(?:i|we|he|she|they|it|you|there|who|im|ive|hes|shes|its|theres|theyre|weve|theyve|is|are|was|were|has|had|have|does|did|says|said|tells|told|comes|came|goes|went|lives|takes|took|gets|got|makes|made|puts|sells|sits|sat|stands|stood|works|wants|uses|\w{3,}ed)\b/;
+// A wish, a trouble, a fear or a question. Then the bus is not only a place.
+const SIGN = new RegExp(`\\b(?:${[
+  "want\\w*|wanna|wish\\w*|hop(?:e|es|ing)|like to|love to|would|id|hed|shed|wed|dream\\w*|miss|misses|missing|longs?|longing|rather|looking forward|prefer|must|need\\w*|let me|so (?:i|he|she|we|they) can",
+  "again|back|able|without|on (?:my|his|her) own|by (?:my|him|her)self|alone|myself|properly|finally|proper",
+  "cant|cannot|can not|couldnt|could not|wont|dont|doesnt|didnt|not|no|never|no longer|nor|hardly|barely|scarcely|nothing|nobody|isnt|wasnt|hasnt|havent|hadnt|arent|canna|cannae",
+  "struggl\\w*|hard|harder|difficult\\w*|hurts?|hurting|pain\\w*|sore|ache\\w*|aching|agony|kill\\w*|murder|worst|worse|nightmare|dread\\w*|hat(?:e|es|ing)|stuck|stiff\\w*|swell\\w*|swollen|limp\\w*|hobbl\\w*|bad|terrible|awful|horrible|embarrass\\w*|ashamed|afraid|scared|terrified|frighten\\w*|worr\\w*|fear\\w*|careful\\w*|tired|exhaust\\w*",
+  "stopp?\\w*|gave up|given up|giving up|giv(?:e|es) up|used to|only|nearly|almost|last time|slow\\w*|too|half ?way|minutes?|hours?|forever|ages|twice|three times|every time|each time|one at a time|sideways|backwards?|bottom|crawl\\w*|haul\\w*|drag\\w*|cling\\w*|hang(?:ing)? on|hold(?:ing)? (?:on|onto)|hands and knees|stick|crutch\\w*|frame|rail|wheelchair|help\\w*|since|until|till|til|had to|a lot of|lots of|all day|all night|(?:whole|full) (?:day|night|shift)|steep|far|heavy|high|low|long|old type|for a living|loves?|tries|trying|tried|carefully",
+  "can|could|will|how|when|where|what|which|if|whether|may|might|should",
+].join("|")})\\b`);
+
+/** Whether a folded clause only tells what is or was, in a sentence without a wish or a trouble: "I take the minibus to the end point". */
+export const isOnlyTold = (clause, sentence) => TELLS.test(clause) && !SIGN.test(sentence);
 
 /** A folded clause without what it tells in passing. */
 export function withoutPassing(clause) {

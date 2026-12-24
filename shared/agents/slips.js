@@ -4,16 +4,17 @@
 const OURS = new Set(`kneel kneeling knee knees garden gardening allotment praying floor ground carpet grandchildren painful hurts hurting aching sleep sleeping asleep
   night nights awake washing shower transport travel travelling walk walking walks hiking stand standing chair toilet sofa limp limping hobble stick housework cleaning
   cooking shopping supermarket groceries stairs steps upstairs downstairs socks tights shoes laces dressed trousers toenails dance dancing swimming running cycling
-  bowling football cricket driving drive holiday climbing climb carry carrying lift without again able cannot the get and can want`.split(/\s+/));
+  bowling football cricket driving drive holiday climbing climb carry carrying lift without again able cannot the get and can want weed weeding nails trousers
+  cant dont doesnt didnt wont couldnt wouldnt isnt wasnt`.split(/\s+/));
 // Words that are one slip away from ours and are meant: nobody who writes "wall" wants to walk.
 const MEANT = new Set(`shes stars stirs star stair step sand sanding stands strand stranded stock stuck stick sick seep sleek slip steep sheep wall walls waking want wants wand wane
   dive diving derive driver drivers drove dancer dancers dane dresser lace shoe sock tight hurt huts hurst lit list limo lump lumps lie flood floors grounds caret care cart
   char chars chai chain cooling cooing coking paying playing staying shipping sopping stopping bale ale abe wat wan tie tea toe tee ten thee them then they that than he hen her
   gate gets got gut gem gel bet an ad any ant cab cat cap car con caning came cane men knew knows keel kneed toenail toiled fight fights flights flight nigh sights light lights lifts left
-  shows showed drives deriving soda lip lips loft wasnt isnt arent hasnt hadnt werent cant wont dont stan bowing prying keeling lumping sower laced dace
+  shows showed drives deriving soda lip lips loft arent hasnt hadnt werent stan font wed wedding weddings wedded weeds wheel seed won cent canny bowing prying keeling lumping sower laced dace
   life gift clim climbs limps tights stand walked walker talks`.split(/\s+/));
 // Spelled as it sounds, or a word of three letters with a key beside the right one.
-const BY_EAR = { mi: "my", neel: "kneel", neeling: "kneeling", nealing: "kneeling", kneal: "kneel", nee: "knee", nees: "knees", hio: "hip", hpi: "hip", stiars: "stairs", stares: "stairs", excersise: "exercise" };
+const BY_EAR = { mi: "my", cyaan: "cant", caan: "cant", cyah: "cant", waan: "want", haffi: "have to", neel: "kneel", neeling: "kneeling", nealing: "kneeling", kneal: "kneel", nee: "knee", nees: "knees", hio: "hip", hpi: "hip", stiars: "stairs", stares: "stairs", excersise: "exercise" };
 
 const ROWS = ["qwertyuiop", "asdfghjkl", "zxcvbnm"];
 const placeOf = (key) => ROWS.map((row, y) => [row.indexOf(key), y]).find(([x]) => x >= 0);
