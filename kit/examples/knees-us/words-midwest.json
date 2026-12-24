@@ -1,0 +1,22 @@
+{
+  "visits": { "patient": "MRN", "column": "Survey", "before": "Pre-op", "after": "Post-op 1 year" },
+  "ages": {
+    "Age": { "born": "DOB", "on": "Surgery Date" }
+  },
+  "columns": {
+    "Stairs, before": "Knee Stairs, before",
+    "Stairs, after": "Knee Stairs, after",
+    "Chair, before": "Knee Chair, before",
+    "Chair, after": "Knee Chair, after",
+    "Floor, before": "Knee Floor, before",
+    "Floor, after": "Knee Floor, after"
+  },
+  "answers": {
+    "Stairs, before": { "9999": "" },
+    "Stairs, after": { "9999": "" },
+    "Chair, before": { "9999": "" },
+    "Chair, after": { "9999": "" },
+    "Floor, before": { "9999": "" },
+    "Floor, after": { "9999": "" }
+  }
+}

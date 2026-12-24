@@ -58,6 +58,7 @@
 @media (forced-colors: active) {
   .steps i, .two output { forced-color-adjust: none; }
   .grid .at, .alike { outline: 4px solid Highlight; }
+  .grid:not(.coming, .clear, .going) .heads { opacity: 0; } /* a colour that nobody sees doesn't exist there, and they would lie on the legend */
   .grid:is(.coming, .clear, .going) .counts { forced-color-adjust: none; background: Mark; color: MarkText; } /* so "the yellow columns" are yellow there too */
 }
 

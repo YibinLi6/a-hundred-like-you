@@ -57,7 +57,7 @@ const forTheRecoveryDesk = (request) => [{ host: "recovery.localhost", request }
 
 test("a question for one of the desks is not taken for the wish that is on the page already: it goes there", async () => {
   const { heard: [first, second, third] } = await inTurn("I want to kneel in my garden again after a new knee.", "When can I kneel again?", "I want to kneel again.");
-  assert.match(first, /^I looked for key words in what you wrote\. Please keep what fits/);
+  assert.equal(first, "I looked for key words in what you wrote. Please check.");
   assert.deepEqual(second, forTheRecoveryDesk("New knee: When can I kneel again?"));
   assert.equal(third, "I looked for key words in what you wrote and found nothing new.");
 });

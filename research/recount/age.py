@@ -36,7 +36,7 @@ for q in (kneel, Question("hip-shop")):
     out["age not given, of 100"][q.joint] = 100 * float((age_of(q.people) == NONE).mean())
 
 # Every figure that the page can show: how far is the one for the visitor's own age group?
-cells, goals = [], {}
+cells, goals, room = [], {}, {"all four ages": 0, "their own age": 0, "visitors": 0}
 for name in GOALS:
     q = Question(name)
     age, everybody = age_of(q.people), np.ones(len(q.used), dtype=bool)
@@ -47,6 +47,10 @@ for name in GOALS:
         shown = q.can[group].mean()
         moved[who] = q.can[who] - shown
         shown_early = q.can[group & early].mean()
+        sizes = np.array([(group & (age == k)).sum() for k in range(4)])
+        room["visitors"] += int((age[who] != NONE).sum())
+        room["all four ages"] += int((age[who] != NONE).sum()) if sizes.min() >= 100 else 0
+        room["their own age"] += sum(int((age[who] == k).sum()) for k in range(4) if sizes[k] >= 100)
         for k in range(4):
             own, visitors = group & (age == k), int((age[who] == k).sum())
             if own.sum() < 100 or not visitors:
@@ -66,6 +70,8 @@ out["5 points or more in the first two years"] = {
     "of 100 visitors": 100 * float(visitors[found].sum() / visitors[~np.isnan(before)].sum()), "gap then": float(np.average(abs(before[found]), weights=visitors[found])),
     "gap in the third year, same direction": float(np.average((np.sign(before) * after)[found], weights=visitors[found]))}
 out["next to what the page shows, points"] = goals
+# If the four ages stood below the figure, each only with 100 people or more
+out["of 100 visitors, how many would find"] = {title: 100 * room[title] / room["visitors"] for title in ("all four ages", "their own age")}
 
 # People of 80 or over who can't do their shopping now
 shop = Question("hip-shop")

@@ -14,6 +14,9 @@ import { brokenWords, cutOff, hardToRead } from "../helpers/reading.mjs";
  */
 const MOST = 225, MOST_TO_READ = 105;
 
+/** Pages that nobody can write to. */
+const NO_GUIDE = ["the notes of the evidence desk", "a region"];
+
 /** Most of a hospital's page is behind lines that unfold. So there we look twice. */
 async function foldedAndNot(page, name, look) {
   await look();
@@ -45,6 +48,16 @@ for (const name of Object.keys(PAGES)) {
       })));
     }
 
+    for (const [who, viewport, change] of [
+      ["with letters twice as large on a phone", PHONE, async (page) => (await page.context().newCDPSession(page)).send("Page.setFontSizes", { fontSizes: { standard: 32, fixed: 32 } })],
+      ["with the wide spacing that some readers need", WIDE, (page) => page.addStyleTag({ content: "* { line-height: 1.5 !important; letter-spacing: .12em !important; word-spacing: .16em !important; }" })], // as WCAG 1.4.12 has it
+    ]) {
+      test(`${who} no word is cut off`, () => visit(name, viewport, async (page) => {
+        await change(page);
+        await foldedAndNot(page, name, async () => assert.deepEqual(await page.evaluate(cutOff), []));
+      }));
+    }
+
     test("on paper: dark words on white, and nothing to press", () => visit(name, PAPER, async (page) => {
       await page.emulateMedia({ media: "print" });
       await page.addStyleTag({ content: "*, ::before, ::after { background: none !important; }" }); // browsers don't print it
@@ -68,6 +81,14 @@ for (const name of Object.keys(PAGES)) {
         });
         assert.ok(stop.inside && stop.marked, `stop ${i + 2}: ${JSON.stringify(stop)}`);
       }
+    }));
+
+    test("the message box is a few keys away", { skip: NO_GUIDE.includes(name) }, () => visit(name, WIDE, async (page) => {
+      const isThere = () => page.evaluate(() => document.activeElement.id === "guide-box");
+      await page.locator("#guide-box").waitFor();
+      await page.getByRole("link", { name: "Skip to the message box" }).press("Enter");
+      for (let keys = 0; keys < 2 && !(await isThere()); keys += 1) await page.keyboard.press("Tab"); // a hospital's desk has a question to begin with first
+      assert.ok(await isThere());
     }));
 
     test("it loads little, and only from here", () => visit(name, WIDE, async (page) => {

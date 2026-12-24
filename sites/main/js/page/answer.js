@@ -4,7 +4,7 @@
 
 import { sayAnswer } from "../../count/sentences.js";
 import { ofHundred } from "../../kit/lib/answer.js";
-import { calm, el, fill } from "../../ui/dom.js";
+import { calm, el, fill, label } from "../../ui/dom.js";
 import { t, together } from "../../ui/translate.js";
 import { adding } from "./adding.js";
 import { aloud } from "./aloud.js";
@@ -97,7 +97,7 @@ export function answer(page) {
     const spare = (part, name) => part.style.setProperty("--spare", `${Math.max(...needs.map((need) => need[name])) - needs.at(-1)[name]}px`);
     spare(title, "title");
     high.tell();
-    if (LAPTOP.matches && heightOf(stand) > least + .5) spare(info, "info"); // where it is what holds people down
+    if (LAPTOP.matches && heightOf(stand) > least) spare(info, "info"); // where it is what holds people down
   }
   let crowded = null; // the question with so much to say that its answer is laid out another way
   function freeRoom() {
@@ -188,7 +188,9 @@ export function answer(page) {
     if (!sides.hidden) {
       const alike = page.whose ? t`Like your ${t(page.whose)}` : t`People like you`;
       for (const [button, name, side] of [[like, alike, step], [everyone, t`Everyone`, "everyone"]]) {
-        fill(button, el("span", {}, name, " "), el("b", {}, lower(said(side).number)));
+        const number = lower(said(side).number);
+        fill(button, el("span", {}, name, " "), el("b", {}, number));
+        label(button, "aria-label", t`${name}: ${number} of 100`); // "Everyone 30" could be thirty of them
         button.setAttribute("aria-pressed", String(side === chosen));
       }
     }
