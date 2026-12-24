@@ -36,7 +36,7 @@ export function answer(world) {
     // A screen reader gets it as sentences.
     assert.match(await textOf(page, ".voice p"), new RegExp(`^About six months after a new knee, ${value("example")} of 100 people like you could .+ ${value("example-next")} more could, .+ ${value("example-last")} could not\\.$`));
 
-    await page.getByRole("button", { name: /^Everyone/ }).click();
+    await page.locator("#answer .switch").getByRole("button", { name: /^Everyone/ }).click();
     assert.deepEqual(await others(page), [`${value("knee-kneel-next")} more could, but with more difficulty.`, `${value("knee-kneel-last")} could not. Some people never try.`]);
     assert.equal(await textOf(page, "#answer .pain"), everyonesPain, "it says whom it counts, on both sides of the switch");
   });
@@ -56,9 +56,9 @@ export function answer(world) {
       const [[words], [people]] = await Promise.all([boxes(one, "#answer .who"), boxes(one, "#answer .stand")]);
       assert.ok(words.top > 0 && words.bottom <= people.top, `the words end at ${words.bottom}, and the people begin at ${people.top}`);
     }
-    await page.getByRole("button", { name: /^Everyone/ }).click();
+    await page.locator("#answer .switch").getByRole("button", { name: /^Everyone/ }).click();
     assert.equal(await who(page), "", "everyone is nobody in particular");
-    await page.getByRole("button", { name: /^People like you/ }).click();
+    await page.locator("#answer .switch").getByRole("button", { name: /^People like you/ }).click();
     await page.setViewportSize({ width: 1280, height: 720 });
     assert.equal(await who(page), "");
     assert.match(await textOf(page, "#answer .info"), /^Counted from [\d,]+ women with a disability who /);

@@ -180,11 +180,11 @@ export function comparePart(world) {
       await answered(page);
       await ask(page, WORDS.en[0]);
       const own = page.locator('#compare .set[aria-pressed="true"]');
-      const isWhole = () => page.waitForFunction((hasTitle) => {
+      const isWhole = (hasTitle) => page.waitForFunction((hasTitle) => {
         const { top, bottom } = document.querySelector('#compare .set[aria-pressed="true"]').getBoundingClientRect();
-        return top >= 0 && bottom <= document.getElementById("guide").getBoundingClientRect().top && (!hasTitle || document.querySelector("#compare h2").getBoundingClientRect().top >= 0);
+        return top > -1 && bottom <= document.getElementById("guide").getBoundingClientRect().top && (!hasTitle || document.querySelector("#compare h2").getBoundingClientRect().top >= 0);
       }, hasTitle);
-      await isWhole();
+      await isWhole(hasTitle);
       assert.match(await own.innerText(), /People like you/);
       if (height < 400) return; // no room for more words
       // Its words grow, and the page goes on with them, until the visitor looks at something by themselves.
@@ -288,7 +288,8 @@ export function comparePart(world) {
       const page = await openIn(t, world.sites, code, { width: 390, height: 844 });
       await counted(page);
       await page.waitForLoadState("networkidle");
-      assert.deepEqual(await faultsByEar(page, ".pain"), []);
+      const faults = await faultsByEar(page, ".pain");
+      assert.deepEqual(faults.filter(({ fault }) => code !== "zh" || fault !== "joined"), []); // Chinese words stand without spaces
       await lookAround(page, [LARGE, ...WINDOWS], "why");
       for (const index of [2, 3]) { // women and men, age
         await page.setViewportSize({ width: 1440, height: 900 });

@@ -55,7 +55,7 @@ export function checkPart(world) {
     await page.goBack();
     await ready(page);
     await answered(page);
-    await page.getByRole("button", { name: /^Everyone/ }).click();
+    await page.locator("#answer .switch").getByRole("button", { name: /^Everyone/ }).click();
     assert.equal(await onStage(page), everyones);
     assert.ok((await goOn(page)).startsWith(`You saw ${everyones} for "${NAME}".`));
     assert.ok((await count(page)).startsWith(`${everyones}, the same again. That is ${facts["knee-kneel-can"].text} of ${facts["knee-kneel-people"].text} people who had a new knee`));
