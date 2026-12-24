@@ -50,7 +50,7 @@ export function asksForVerdict({ words, hospitals }, text) {
 /** The ids of questions in the order in which this desk has something to say to them: a figure, too few answers, answers left out. */
 const bestFirst = (desk, ids) => {
   const rank = (id) => (desk.figures[id] ? 0 : isLeftOut(desk, id) ? 2 : 1);
-  return ids.toSorted((one, other) => rank(one) - rank(other));
+  return [...ids].sort((one, other) => rank(one) - rank(other));
 };
 
 /** The questions that ask how it went as a whole: those of one joint, or one for each. */

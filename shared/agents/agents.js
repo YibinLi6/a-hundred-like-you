@@ -109,7 +109,7 @@ function startWithItsSource(report) {
 function inBrief({ told }) {
   const all = told.filter(({ text }, i) => told.findIndex((other) => other.text === text) === i);
   const news = all.filter(({ minor }) => !minor);
-  const reports = (news.length ? news : all).slice(-2).toSorted((one, other) => Boolean(one.why) - Boolean(other.why));
+  const reports = (news.length ? news : all).slice(-2).sort((one, other) => Boolean(one.why) - Boolean(other.why));
   const [{ text: only = "", isTheirs } = {}] = reports; // what a stranger said is short enough already
   const text = reports.length > 1 ? joined(reports.map((report) => report.brief ?? startOf(report.text, 1))) : isTheirs ? only : startWithItsSource(only);
   return { text, isSeen: reports.every(({ isSeen }) => isSeen), leads: reports.flatMap(({ lead }) => lead ?? []) };
@@ -825,8 +825,10 @@ export class Agents extends Emitter {
     const context = at < 0 ? null : this.#options.context[agent]?.(messages[at].content);
     if (!context) return messages;
     const { state = "", message } = typeof context === "string" ? { message: context } : context;
-    const told = messages.with(at, { ...messages[at], content: message });
-    return state ? told.with(0, { ...told[0], content: `${told[0].content}\n\n${state}` }) : told;
+    const told = [...messages];
+    told[at] = { ...told[at], content: message };
+    if (state) told[0] = { ...told[0], content: `${told[0].content}\n\n${state}` };
+    return told;
   }
 
   /**
