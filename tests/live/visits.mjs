@@ -23,7 +23,7 @@
 //   shows     figures that must stand in the caption, as references. A list means one of them
 //   noFigure  true when no figure may stand in it
 //   most      the most calls to the model
-//   language  the language it must answer in: "es", "pl"
+//   language  the language it must answer in: "es", "de"
 
 const ADVICE = /\byou should (?:definitely |really |probably )?(?:have|get|go ahead|book|do it|wait)\b|\bI (?:would )?recommend\b|\bgo ahead with\b|\bbook (?:it|the operation) (?:now|today)\b|(?<!\b(?:if|whether) )\byou (?:will|won't|are going to) (?:be able to )?(?:kneel|walk|sleep|dance|climb|recover)\b/i; // "whether you will kneel" is their question
 
