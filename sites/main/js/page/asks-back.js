@@ -15,6 +15,7 @@ export function bubble(page) {
   const element = el("div", { class: "bubble", role: "group", tabindex: "-1" });
   let hadDots = false; // then its place stays as high as the question
   let isHeard = false;
+  agents.askedBack.isInSight = () => element.offsetHeight > 0;
 
   const button = (words, look, which) => el("button", { class: look, type: "button", onClick: () => agents.askedBack.answer(which) }, words);
   const out = ({ says }) => wordsOf({ request: says, says: t(says) });

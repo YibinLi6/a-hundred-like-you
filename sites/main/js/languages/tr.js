@@ -101,6 +101,8 @@ export default {
   othersSay: (site) => `Bize ait olmayan ${site} sitesi şöyle diyor:`,
   nothingThere: (site) => `${site}: bu konuda bir bilgi yok.`,
   noCard: (site, card) => `${site}: bu konuda bir kart yok. En yakını ${card}.`,
+  takeToo: "O zaman bu kartı da alın.",
+  notNeeded: "O zaman o karta ihtiyacınız yok.",
 
   whenIsIt: "Ameliyat hangi ayda?",
   whichMonth: "Hangi ayı kastediyorsunuz?",

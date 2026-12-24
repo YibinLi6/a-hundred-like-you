@@ -163,6 +163,16 @@ export function asksBack(world) {
     assert.equal(await page.evaluate(() => document.activeElement.closest(".leaf")?.querySelector("h3").innerText), STAIRS, "the new card comes next");
   });
 
+  test("a yes that somebody writes counts like the tap, and the guide says what the desk says", async (t) => {
+    const page = await open(t, "I live alone near a lock.", { off: true });
+    await bubble(page, "asked");
+    await page.locator("#guide-box").fill("Yes, I do.");
+    await page.locator("#guide-box").press("Enter");
+    await bubble(page, "yes");
+    assert.deepEqual(await titles(page), [STAIRS, ALONE]);
+    await page.locator("#guide .caption", { hasText: "Then take this card, too." }).waitFor();
+  });
+
   test("on paper, upright or across, nobody asks anything, and each part of a card has room for its words", async (t) => {
     const page = await open(t, "I live alone near a pier.", { off: true });
     await bubble(page, "asked");

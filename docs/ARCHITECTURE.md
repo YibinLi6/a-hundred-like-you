@@ -385,6 +385,8 @@ our guide has read what the visitor wrote. Neither has both, and that stays so.
    wrote those words, and that they can be about it.
 3. When they have answered it already, the guide keeps it back. Otherwise it stands in the desk's bubble, with the words
    that a "Yes" sends. Code sends these over the bridge, and one more card comes. A "No" that brings no card stays here.
+   A mere "yes" or "no" that somebody types while the question stands there counts like the tap
+   (`sites/main/js/yes-or-no.js`).
 
 Without an AI, or after 4 seconds, the page passes the question on. There is one question for a visit.
 `sites/main/js/asked-back.js` does all this, the entry in `agents.log` holds it in `asks`, and the list of who was asked

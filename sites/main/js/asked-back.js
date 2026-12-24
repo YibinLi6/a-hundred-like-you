@@ -8,6 +8,7 @@ import { isPersonal } from "../agents/personal.js";
 import { findClose, findExact, fold } from "../agents/quotes.js";
 import { referencesIn } from "../guard/references.js";
 import { lifeIn } from "./life.js";
+import { yesOrNo } from "./yes-or-no.js";
 
 /** So long a question waits for the guide, in milliseconds. After that the page passes it on. */
 const FOR_THE_GUIDE = 4_000;
@@ -61,6 +62,8 @@ export class AskedBack {
   #offers;
   #agents;
   #ask;
+  /** Whether the visitor has the question before them. The page knows. */
+  isInSight = () => false;
 
   constructor({ visit, offers, agents, ask = askBridge }) {
     this.#visit = visit;
@@ -114,6 +117,17 @@ export class AskedBack {
     const wants = [...finder.match(quote, joint ?? "knee").goals, ...theirs];
     const tells = [...lifeIn(finder, quote).keys()].some((kind) => !told.includes(kind)) || (/\d/.test(quote) && isPersonal(quote));
     return (!wants.length || wants.some(isAbout([...same, ...near]))) && !(tells && quote.match(WORD).length <= SHORT);
+  }
+
+  /**
+   * The visitor has written or said something. A mere "yes" or "no" counts like the tap, while the question stands before
+   * them and our guide has asked nothing since. Returns whether it was their answer.
+   */
+  async hear(words) {
+    const lastSaid = this.#agents.transcript.findLast(({ who }) => who !== "visitor")?.parts.at(-1)?.text ?? "";
+    const which = this.entry?.asks.state === "asked" && this.isInSight() && !/[?？]\W*$/.test(lastSaid) ? yesOrNo(words) : null;
+    if (which) await this.answer(which);
+    return which !== null;
   }
 
   /**

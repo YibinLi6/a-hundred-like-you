@@ -49,6 +49,7 @@ export class VisitAgents extends Agents {
   #notMeant = new Set(); // hospitals they said they did not mean
   #whichAi = ""; // the answer, when the last message asks which AI this is or who pays for it
   #hasRoom = true; // whether the page can pass on what a desk asks back
+  #isAnswer = false; // whether the last message was the visitor's answer to that
   unsaid = null; // what the page says once the joint is known
 
   /** base is the address of the page's folder, partners an open Partners. neighbours are the other teams' websites. */
@@ -252,10 +253,17 @@ export class VisitAgents extends Agents {
     const { finder } = this.#visit;
     await Promise.all([prepare(this.#visit, words), learnLife(finder, words)]);
     this.#whichAi = finder.asksAboutThePage(words) === "ai" ? await this.aboutTheAi(finder.language).catch(() => "") : "";
+    this.#isAnswer = await this.askedBack.hear(words);
   }
 
   #known() {
-    return knownAnswer(this.#visit, { named: this.#named, askedAt: this.#askedAt, whichAi: this.#whichAi });
+    return this.#isAnswer ? this.#afterAnswer() : knownAnswer(this.#visit, { named: this.#named, askedAt: this.#askedAt, whichAi: this.#whichAi });
+  }
+
+  // As the bubble of the desk says it now.
+  #afterAnswer() {
+    const { finder, partners } = this.#visit, say = sentencesIn(finder.language), { card, isSilent } = this.askedBack.entry.asks;
+    return isSilent ? say.noAnswer(named(partners.desk("recovery"), finder.language).short) : card ? say.takeToo : say.notNeeded;
   }
 
   /** Takes what the visitor typed, with or without AI. Returns what Agents.send returns. */

@@ -100,6 +100,8 @@ export default {
   othersSay: (site) => `${site}, una página web que no es nuestra, dice:`,
   nothingThere: (site) => `${site} no tiene nada sobre esto.`,
   noCard: (site, card) => `${site} no tiene ninguna ficha sobre esto. La más cercana es ${card}.`,
+  takeToo: "Entonces llévese también esta ficha.",
+  notNeeded: "Entonces no necesita esa ficha.",
 
   whenIsIt: "¿En qué mes es la operación?",
   whichMonth: "¿A qué mes se refiere?",

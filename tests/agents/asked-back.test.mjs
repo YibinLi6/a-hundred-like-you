@@ -10,13 +10,13 @@ after(close);
 const ASKS = "Do you have stairs at home?", ANSWER = "There are stairs at home.";
 
 /**
- * Somebody lives alone, writes `more`, and says yes to what the guide offers to ask the recovery desk.
+ * Somebody lives alone, says it with `alone`, writes `more`, and says yes to what the guide offers to ask the recovery desk.
  *
  * :param guide: what the guide's AI writes when it is asked whether the visitor has told this already
  * :param states: every state of the question, in order
  */
-async function ask(more, { guide = "ASK", hasRoom, ...options } = {}) {
-  const page = await openPage(options), { agents, visit } = page, states = [], words = `I live alone. ${more}`;
+async function ask(more, { guide = "ASK", hasRoom, alone = "I live alone.", ...options } = {}) {
+  const page = await openPage(options), { agents, visit } = page, states = [], words = `${alone} ${more}`;
   model.when(more, ({ tools, words: read }) => (tools.length === 0 && read.includes(ASKS) ? guide instanceof Function ? guide(read) : { text: guide } : null));
   agents.on("asks-back", ({ entry }) => states.push(entry.asks.state));
   await agents.send(words);
@@ -41,6 +41,37 @@ test("the desk asks, the guide passes it on, and a yes sends only the words that
   // Neither side has what the other knows: no request to the desk's agent has a word of the visitor's own in it.
   const read = model.askedAbout(offer.request).filter(({ tools }) => tools.includes("website_first_weeks"));
   assert.ok(read.length > 0 && read.every(({ messages }) => !JSON.stringify(messages).includes("boats")), "the desk has read the request alone");
+});
+
+test("a yes or a no in words counts like the tap while the question stands there, and no AI has to read it", async () => {
+  for (const [more, words, options, state, refs, says] of [
+    ["My knee is worn out, and I like to paint foxes.", "Yes, I do.", {}, "yes", ["H04", "H08"], "Then take this card, too."],
+    ["My knee is worn out, and I like to paint hares.", "No.", {}, "no", ["H04"], "Then you don't need that card."],
+    ["My knee is worn out, and I like to paint moles.", "yes", { none: true }, "yes", ["H04", "H08"], "Then take this card, too."],
+    ["Me duele la rodilla y me gusta pintar gatos.", "Sí", { alone: "Vivo solo." }, "yes", ["H04", "H08"], "Entonces llévese también esta ficha."],
+  ]) {
+    const { agents, asks, cards } = await ask(more, options), before = overBridges.length;
+    assert.equal(asks.state, "asked", more);
+    agents.askedBack.isInSight = () => true;
+    const turn = await agents.send(words);
+    assert.deepEqual([turn.ok, turn.text, agents.askedBack.entry.asks.state, cards()], [true, says, state, refs], more);
+    assert.deepEqual(overBridges.slice(before).map(({ args }) => args.about), state === "yes" ? [ANSWER] : [], more);
+    assert.equal(model.askedAbout(words).length, 0, more);
+  }
+});
+
+test("a yes to something else, and an answer with more in it, are for the guide to read", async () => {
+  const { agents } = await ask("My knee is worn out, and I like to paint crows."), { askedBack } = agents;
+  const isRead = async (words) => {
+    model.when(words, ({ tools }) => (tools.length ? { text: "Shall I write the questions for your appointment?" } : null));
+    await agents.send(words);
+    return [model.askedAbout(words).length > 0, askedBack.entry.asks.state];
+  };
+  assert.deepEqual(await isRead("Yes please"), [true, "asked"], "they have gone on to another part of the page");
+  askedBack.isInSight = () => true;
+  assert.deepEqual(await isRead("Yes"), [true, "asked"], "the guide has asked something since");
+  agents.note("The sheet is ready.");
+  assert.deepEqual(await isRead("Yes, but only three steps"), [true, "asked"]);
 });
 
 test("a no goes nowhere when no card belongs to it, and nobody is asked a second thing", async () => {
@@ -110,7 +141,8 @@ test("when the desk can't be reached with the answer, the visitor can tap again"
   assert.equal(asks.state, "asked");
   await t.test("nobody answers", async (off) => {
     takeOffline(off, "recovery");
-    await agents.askedBack.answer("yes");
+    agents.askedBack.isInSight = () => true;
+    assert.match((await agents.send("Yes")).text, /^The recovery desk did not answer, so I don't know what it would say/);
     const { state, isSilent } = agents.askedBack.entry.asks;
     assert.deepEqual([state, isSilent, cards()], ["asked", true, ["H04"]]);
     assert.ok(agents.log.at(-1).failed);

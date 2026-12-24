@@ -9,6 +9,7 @@ const { QUESTIONS } = await load("shared/agents/asks-back.js");
 const { AskedBack } = await load("sites/main/js/asked-back.js");
 const { learnLife } = await load("sites/main/js/life.js");
 const { Offers } = await load("sites/main/js/offers.js");
+const { yesOrNo } = await load("sites/main/js/yes-or-no.js");
 
 /** Somebody wrote this, a desk asks a question back, and `guide` is what our guide says to it. Without a guide there is no AI. */
 async function askedBack(question, wrote, guide = null, { keep = [], restored = null } = {}) {
@@ -91,4 +92,12 @@ test("a second question of a visit is never passed on", async () => {
   const earlier = { what: "…", asks: { question: "home", state: "no", by: "guide" } };
   const { state, why, read } = await askedBack("stairs", "I like to paint boats. My knee hurts.", "ASK", { restored: earlier });
   assert.deepEqual([state, why, read.length], ["dropped", "enough", 0]);
+});
+
+test("a yes and a no are known in the languages of our guide, and whatever is longer is neither", () => {
+  for (const [answer, all] of [
+    ["yes", ["Yes", "yes, I do.", "Yes please", "Yeah", "Yes, there are.", "Yes, somebody will.", "Sí, tengo", "Oui.", "Ja", "Sim", "Tak", "Da", "Evet, var", "是的。", "有", "会"]],
+    ["no", ["No.", "No, I don’t", "Nope", "No, there aren't.", "No one will", "No tengo", "Non", "Nein", "Não tenho", "Nie", "Nu am", "Hayır", "Yok", "没有", "不会。"]],
+    [null, ["Yes?", "No thanks", "No, only three steps", "Yes, but how do I get up them?", "No, I live alone", "No, my daughter will", "Ja, aber nur drei Stufen", "没有楼梯", "It is", "Know", ""]],
+  ]) for (const words of all) assert.equal(yesOrNo(words), answer, words);
 });

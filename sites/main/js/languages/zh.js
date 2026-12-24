@@ -98,6 +98,8 @@ export default {
   othersSay: (site) => `${site}（不是我们的网站）说：`,
   nothingThere: (site) => `${site}没有这方面的内容。`,
   noCard: (site, card) => `${site}没有这方面的卡片。最接近的是${card}。`,
+  takeToo: "那请把这张卡片也带上。",
+  notNeeded: "那您不需要那张卡片。",
 
   whenIsIt: "手术在几月？",
   whichMonth: "您指的是哪个月？",
