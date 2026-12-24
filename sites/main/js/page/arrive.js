@@ -1,7 +1,7 @@
 // Scene 1: what do you want to do again? The scene itself is in index.html, so it can be read before
 // any script is there. Until the page is whole, js/early.js keeps what is tapped.
 
-import { fill } from "../../ui/dom.js";
+import { fill, fitToText } from "../../ui/dom.js";
 import { t } from "../../ui/translate.js";
 
 const WITHOUT_AI = t`No AI: the page looks for words it knows. What you type stays here.`;
@@ -12,6 +12,26 @@ export function arrive() {
   const form = section.querySelector("form");
   const box = form.elements.say;
   const help = document.getElementById("say-help"), withAi = t(help.textContent);
+
+  // The box grows with the words. Only what comes below it moves down, by --more (arrive.css), and the button
+  // that sends the words stays in the window. Where somebody has scrolled away from it, the page stays.
+  const send = form.querySelector("[type=submit]");
+  let more = 0;
+  function makeRoom() {
+    const before = more;
+    more = Math.max(0, box.offsetHeight - parseFloat(getComputedStyle(box).minHeight));
+    section.style.setProperty("--more", `${more}px`);
+    const { offsetTop, height } = visualViewport, { bottom } = send.getBoundingClientRect();
+    if (more > before && bottom - more + before <= offsetTop + height) send.scrollIntoView({ block: "nearest", behavior: "instant" });
+  }
+  new ResizeObserver(makeRoom).observe(box);
+  addEventListener("resize", makeRoom); // in another window the empty box has another height
+  if (!CSS.supports("field-sizing", "content")) box.addEventListener("input", () => fitToText(box));
+  /** Other words stand in the box, and nobody has typed them. */
+  const write = (words) => {
+    box.value = words;
+    box.dispatchEvent(new Event("input", { bubbles: true }));
+  };
 
   return {
     section,
@@ -25,12 +45,12 @@ export function arrive() {
       form.addEventListener("submit", (event) => {
         event.preventDefault();
         const words = box.value;
-        if (words.trim()) page.say(words).then(() => { box.value = ""; });
+        if (words.trim()) page.say(words).then(() => write(""));
         else box.focus();
       });
       for (const button of section.querySelectorAll("[data-example]")) {
         button.addEventListener("click", () => {
-          box.value = button.textContent;
+          write(button.textContent);
           form.requestSubmit();
         });
       }
