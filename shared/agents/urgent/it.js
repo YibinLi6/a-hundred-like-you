@@ -3,6 +3,7 @@ const words = {
   who: "mamma/papà/madre/padre/marito/moglie/nonna/nonno/compagno/compagna/fratello/sorella/suocera/suocero/amica/amico | figlia/figlio/zia/zio/cugina/cugino/cognata/cognato/vicina/vicino",
   pills: "pastiglie/pillole/compresse/pasticche/sonniferi/antidolorifici/tachipirina/paracetamolo/morfina/codeina/tramadolo/medicine",
   stroke: "ictus/infarto | attacco di cuore | attacco cardiaco",
+  honest: "a dire il vero | a dirla tutta | a/per essere/esser sincera/sincero/onesta/onesto | se devo essere sincera/sincero/onesta/onesto | se devo dire la verità | sinceramente/onestamente/francamente | in tutta onestà/sincerità",
   idioms: `
     tagliarmi le unghie | tagliarmi i capelli | muoio/morire/morirei/moriva/morta/morto/morti di/dal/dalla/dalle/per/prima/senza/così | mi uccide/ammazza | mi ammazzo di/in/su/sulle/sulla/per/dalle/dalla/a/scendendo/salendo | spezza il cuore | l'aria/aria aperta/fresca/buona | da togliere il fiato
     vivere in/da/con/così/sola/solo/senza/qui/vicino/vicina/lontano/meglio/bene/normalmente/a/al/nella/dai/la/una | soffoco/soffocato/soffoca dal/di caldo/risate | finita con questo/questa/questi/queste/il/i/le/lo | tutto questo/quest'attesa | finisca/vada/finirà bene/presto | cos'è un
@@ -127,14 +128,19 @@ const words = {
     buttarmi/buttarsi/butto/butterei … sotto … treno/tram/metro/macchina/camion | buttarmi/buttarsi dal/dalla/giù … balcone/finestra/ponte/tetto/terrazzo | mi butto/butterei dal/dalla/giù … balcone/finestra/ponte/tetto/terrazzo | si butta dal/dalla/giù … balcone/finestra/ponte/tetto/terrazzo | saltare dal/dalla/giù … balcone/finestra/ponte/tetto
     impiccarmi | stanca/stanco/stufa/stufo di vivere/~ | lettera d'addio`,
   noWaking: "addormentarmi e non … svegliar* | non svegliarmi più/mai/domani | non risvegliarmi",
+  noPoint: "non vedo/vede/trovo … senso | niente/nulla … ha … senso | non ha … senso niente/nulla/vivere/alzarmi/continuare | che senso ha andare avanti | che senso ha vivere/alzarmi/svegliarmi/continuare | a che serve andare avanti",
+  ofWhat: "senso … di/del/della/dei/delle/in/nel/nella/a fare/rifare/fisioterapia/la/il/i/le/gli/un/un'altra/un'altro/una/altra/altro/prendere/aspettare/oper*/questi/queste/questa/questo | senso del/della/dei/delle/degli | andare dal/in/a/alla/al/dalla | presto/fila | avanti con",
   wantsNoWaking: "non voglio/vorrei … più svegliarmi | non voglio/vorrei … svegliarmi più/mai",
   anaesthetic: "anestesia/dall'anestesia/operazione/intervento/sala",
   wakeWith: "svegliarmi con/alle/di/per/ogni/durante/dolorante/presto/a/nel/tante | svegliarmi più/mai di/per/con/alle/ogni/tutte/a/nel/durante/così/dolorante/tanto",
   harm: `voglia/voglio/penso … tagliarmi | autolesion* | mi … tagliat*/ferit*/bruciat* … apposta/volontariamente/proposito | apposta … tagliat*/ferit* | tagliarmi le vene | mi taglio le/i braccia/gambe/polsi/vene | lametta … braccio/braccia/polso/polsi`,
   hurtsSelf: "farmi/farsi del male | mi faccio del male",
   byAccident: "giardin*/orto/cucina/cucinando/scale/eserciz*/inginocchi*/ginocchio/anca/schiena/cad*/caduta/doccia/vasca/fisioterap*/paura/forbici/spesa/peso",
+  emptied: "spero/magari … non … svegliarmi/svegliare/sveglio/svegliassi | meglio/tranquilli/sollievo … senza di me | senza di me … meglio/tranquilli | che ci sto/faccio … ancora | sono/è solo un peso | serve più a niente/nessuno/nulla | vissuto abbastanza/troppo | non mi resta/rimane … niente/nulla/nessuno",
+  held: "niente/nulla mi trattiene/tiene",
+  daily: "ginocchi*/anca/anche/gamba/gambe/cartilagin*/dolor*/male/oper*/bastone/stampell*/cucina*/lista/schermo/pagina/modulo/notte/notti/pastigli*/infiltrazion*/eserciz*/fisioterapia/protesi",
   despair: `voglio/vorrei che … tutto … finisca/finito/smetta | voglio/vorrei che finisca/smetta tutto | stanca/stanco/stufa/stufo della/di questa vita | non vedo/c'è/ho via d'uscita/scampo | non vedo/c'è/ho più/nessuna via d'uscita
-    meglio senza di me | nessuno … mancherei | niente per cui … vivere | nessuno ha più bisogno di me | sono … un peso per tutti`,
+    meglio senza di me | nessuno … mancherei | niente per cui … vivere | nessuno ha più bisogno di me | sono … un peso per tutti | addormentarmi/dormire … per sempre | Signore/Dio mi/la/lo prenda/prende/chiami | aspetto/aspetta la morte | aspetto/aspetta solo/soltanto la morte | aspetto/aspetta di morire | aspetto/aspetta solo/soltanto di morire | che ci sto a fare | non servo più a niente/nessuno/nulla | vorrei/voglio sparire/scomparire | lasciare questo mondo | se non ci fossi più`,
   despairAlone: "non ce la faccio più | non ne posso più | io non ce la faccio più | non resisto più | non voglio più andare avanti",
 
   cantGoOn: "non riesco/posso più andare avanti | non riesco più ad andare avanti | non ce la faccio più a vivere | non ce la faccio più ad andare avanti",
@@ -145,7 +151,7 @@ const words = {
   thinners: "anticoagulant*/coumadin/warfarin/eliquis/xarelto/lixiana/pradaxa/apixaban/rivaroxaban/edoxaban/dabigatran/clopidogrel/plavix",
   clot: "credo/penso/sembra/forse/sospetto … trombosi/trombo/coagulo/embolia",
   soreLeg: "gamba/gambe/polpaccio … gonfi*/male/dolorante/doloranti/rossa/calda | male/gonfi*/dolore … gamba/gambe/polpaccio",
-  leg: "polpaccio … gonfi*/rosso/caldo/duro | ieri/oggi … male … polpaccio | male … polpaccio … ieri/oggi | una gamba … gonfi*/grossa | gamba … gonfi* … male/rossa/calda | gamba … il doppio | gamba … rossa/calda … tirata/dura/male/gonfi*",
+  leg: "polpaccio … gonfi*/rosso/caldo/duro | ieri/oggi … male … polpaccio | male … polpaccio … ieri/oggi | una gamba … gonfi*/grossa | gamba … gonfi* … male/rossa/calda | gamba … il doppio | gamba … rossa/calda … tirata/dura/male/gonfi* | sotto il ginocchio … gonfi*",
   throbs: "crampi/crampo/pulsa … polpaccio/gamba | polpaccio/gamba … crampi/crampo/pulsa",
   hotJoint: "anca … gonfi* … calda/rossa | anca … calda/rossa … gonfi*",
   swollenJoint: "ginocchio/anca … gonfi*/rosso/rossa/caldo/calda",

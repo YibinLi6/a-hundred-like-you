@@ -256,7 +256,7 @@
   {"on":"hip-pain","asked":"Gran is nearly 90, would they even operate?","answers":["=ages","=notOurs","=nobodyCounted"]},
   {"on":"hip-pain","asked":"Are there people of 85 in this?","answers":["=ages","=whereFrom"]},
   {"on":"hip-pain","asked":"She's got diabetes. Is it riskier for her?","answers":["=nobodyCounted"]},
-  {"on":"hip-pain","asked":"How many wish they'd never had it done?","answers":["=works","E21","=figure"]},
+  {"on":"hip-pain","asked":"How many wish they'd never had it done?","answers":["=regret"]},
   {"on":"hip-pain","asked":"What if I'm one of the unlucky ones?","answers":["=works","=figure","=risks"]},
   {"on":"hip-pain","asked":"Could I end up in a wheelchair?","answers":["=figure","=works","=nobodyCounted","=risks"]},
   {"on":"hip-pain","asked":"What are the odds of it going well?","answers":["=works","=figure"]},

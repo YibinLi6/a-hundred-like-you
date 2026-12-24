@@ -3,7 +3,7 @@
 // operation only next to an operation, and "blood" is not about bleeding in "blood clot".
 // other-languages.js has fewer words, for nine more languages.
 
-import { desksFor, hasNoSubject, isAsked, isJust, knownAsks, learnAsks, onlyAsks, partFor, pointsBack, soundsEnglish } from "./asks.js";
+import { desksFor, figureIn, firstOf, hasNoSubject, isAsked, isJust, knownAsks, learnAsks, onlyAsks, partFor, pointsBack, soundsEnglish } from "./asks.js";
 import { isOnlyTheChoice } from "./background.js";
 import { jointIn, namesOnlyAJoint } from "./joints.js";
 import { HAN } from "./phrases.js";
@@ -24,25 +24,26 @@ const MORE = {
   pain: ["painkiller", "painkillers", "throbbing", "pain free"],
   night: ["sleepless", "good night s rest"],
   wash: ["wash myself", "clean myself"],
-  stand: ["armchair", "settee", "out of a chair", "out of my chair", "rise from"],
+  stand: ["armchair", "settee", "out of a chair", "out of my chair", "rise from", "rising from", "from a seat", "out of a seat"],
   walk: ["wander", "on my feet", "walk far", "go far", "get far", "walker", "footpath", "postbox", "post box", "get about", "getting about", "out and about", "round the block", "a mile", "miles", "few steps", "out of the house", "out of my house", "leave the house", "leave my house", "housebound"],
-  limp: ["limps", "waddle"],
+  limp: ["limps", "waddle", "hobble", "hobbles", "hobbling"],
   work: ["chores", "vacuum", "ironing", "decorating", "back to work", "my work"],
   giveway: ["gave way", "lets me down", "let me down", "collapse", "falls"],
   shop: ["grocery", "food shopping"],
+  transport: ["cars", "buses", "trains", "taxi", "taxis"],
   stairs: ["staircase", "stairwell", "no lift", "without a lift"],
   socks: ["put my shoes on", "toenail", "boots", "bend down", "reach my feet", "reach my toes", "touch my toes"],
   sudden: ["stabs", "stab", "jolt", "jolts", "sudden pain", "sudden pains", "sharp pain", "sharp pains"],
   urine: ["pass water", "passing water", "urinate", "urinating", "urination"],
   readmitted: ["back into hospital"],
-  again: ["another replacement", "operated on again", "operation again"],
+  again: ["another replacement", "operated on again", "operation again", "re operated", "reoperated", "re operation", "redo", "redoing", "redone"],
 };
 
 // Words that count only in some company (only), or not in some (not). A weak word gives way
 // to any other match in the same clause: "walk round the garden" is about walking.
 const IN_CASE = /\b(?:im|den|dem|der|diesem|jedem|einem|jeden|keinen|diesen|einen|welchem) fall\b|\bfalls (?:ich|sie|er|es|man|wir|ihr|du|die|der|das|ein|eine|mein|meine|jemand|notig|etwas|nicht)\b/; // in German
 const COMPANY = {
-  again: { only: /operat|surg|replac|theatre/ },
+  again: { only: /(?:operat\w*|surgery|replace\w*|theatre|under|open\w*)(?: \w+){0,3} again\b/ }, // and not "My surgeon said I can kneel again"
   // Which of two operations or hospitals is better is another question than how people feel.
   better: { weak: true, not: /better (?:off|not|to)|had better|know better|better than (?!(?:before|now|ever|expected|i|we|you|he|she|they|it|that)\b)|\bwhich (?:\w+ ){0,3}better|\b(?:robot\w*|keyhole|(?:un)?cement\w*|resurfacing|approach|implants?|surgeons?|hospitals?) (?:\w+ )?better/ },
   stockings: { not: /(?:compression|surgical|support|pressure|embolism|ted|flight) stockings/ },
@@ -51,7 +52,7 @@ const COMPANY = {
   improvement: { weak: true },
   happy: { weak: true, only: /happy with|happy about|be happy/ },
   success: { weak: true },
-  knees: { only: /(?:on|onto|off|down on) (?:my |his |her |their |your |both |the )?knees/ },
+  knees: { only: /(?:on|onto|off|down on) (?:my |his |her |their |there |your |both |the )?knees/ },
   floor: { only: /(?:on|off|onto|to|from) the floor/ },
   garden: { weak: true },
   grandchildren: { weak: true },
@@ -74,7 +75,7 @@ const COMPANY = {
   bed: { weak: true, not: /(?:in|into|out of) (?:\w+ )?bed/ },
   night: { not: /hospital|\bwards?\b/ }, // and not "afterwards"
   nights: { not: /hospital|\bwards?\b|some nights/ },
-  "get up": { not: /get up (?:(?:and|or) down )?(?:(?:the|those|these|my|a) )?(?:stairs|steps|hill)|get up (?:in|at|during)/ },
+  "get up": { not: /get up (?:(?:and|or) down )?(?:(?:the|those|these|my|a) )?(?:stairs|steps|hill)|get up (?:in|at|during)|get up (?:a |the )?ladder/ },
   toilet: { weak: true },
   pain: { weak: true }, painful: { weak: true }, hurt: { weak: true }, hurts: { weak: true }, hurting: { weak: true },
   ache: { weak: true }, aching: { weak: true }, sore: { weak: true }, painkillers: { weak: true }, "pain free": { weak: true },
@@ -104,8 +105,8 @@ const NEVER_ASKED = [
   { find: /\bladders?\b|climb(?:ing)? (?:a |the |up )?(?:mountain|hill|tree)|爬[^ ]{0,3}山|登山|爬梯子/, closest: ["stairs", "walk"] },
   { find: /\b(?:yoga|pilates|gym|squat|squatting|crouch|crouching|cuclillas|sentadillas|agach\w*)\b|蹲|瑜[伽珈]/, closest: { knee: ["kneel"], hip: ["socks"] } },
   { find: /\b(?:drive|driving|conducir|manejar|conduire|autofahren|auto fahren|guidare|conduzir|dirigir|prowadzic|conduc)\b|araba kullan|[开開](?:不了)?[车車]/, closest: ["transport"] },
-  { find: /\b(?:fly|flying|flight to|(?<=\b(?:a|the|by|my|our|next) )plane|aeroplane|holiday|avion|volar|viaj(?:ar|e|es|o)|vacaciones)\b|[飞飛][机機]|旅[游遊行]|度假|出[国國]/, closest: ["transport", "walk"] },
-  { find: /\b(?:sex|make love|intimate|intimacy|sexo|tener relaciones|hacer el amor)\b|性生活|同房/, closest: ["pain", "night"] },
+  { find: /\b(?:fly|flying|flight to|(?<=\b(?:a|the|by|my|our|next) )plane|aeroplane|holiday|cruise|avion|volar|viaj(?:ar|e|es|o)|vacaciones)\b|[飞飛][机機]|旅[游遊行]|度假|出[国國]/, closest: ["transport", "walk"] },
+  { find: /\b(?:sex|love life|make love|intimate|intimacy|sexo|tener relaciones|hacer el amor)\b|性生活|同房/, closest: ["pain", "night"] },
   { find: /cross my legs|sit cross|cruzar las piernas|[盘盤][^ ]{0,3}腿|二郎腿/, closest: ["pain", "stand"] },
   { find: /\b(?:carry|carrying|lifting|lift(?= (?:my|her|his|our|their|the|a|an|up|him|them|it|heavy|things|weights|boxes|shopping|bags|anything|something|some|grand\w*|children|kids|babies)\b)|(?<=\b(?:to|can|cant|cannot|couldnt|could|i|and|or|still|again|ever) )lift|en brazos|levantar (?:peso|cosas)|cargar)\b|抱(?:着|著|起|[不得]?[动動了])?(?:小|外)?[孙孫孩娃]|[提搬拎扛](?:[不得][动動了起])?(?:重|[东東]西|菜)|(?:[东東]西|菜)[也都就]?[提搬拎扛]不/, closest: ["shop", "work"] },
   { find: /\b(?:clots?|dvt|thrombosis)\b/, closest: ["readmitted"] },
@@ -120,7 +121,8 @@ const NEVER_ASKED = [
 ];
 
 // Whether to have it, and whether it is worth it, are not goals. The guide answers those.
-const ABOUT_THE_CHOICE = /\bwill (?:a |the |this |my |her |his )?(?:new )?(?:knee|hip|operation|surgery|it|that|this) (?:change|help|fix|make|give|let|do|be)\b|\bknow (?:what|if|whether)\b|\bwhat to (?:think|do)\b|\bnot sure\b|\bworth\b|\bshould (?:i|we|she|he|they|mum|mom|dad|my \w+)\b(?! (?:\w+ )?(?:ask|bring|expect|know|wear|eat|tell|say|prepare|practi[cs]e)\b)|good idea|right (?:thing|decision|choice)|\brecommend\w*(?! (?:me )?(?:an?|some|any|the|good) (?!(?:\w+ )?(?:knee|hip|operation|surgery|replacement)\b))|\bgo ahead\b(?! and\b| with (?!(?:it|this|that|surgery|(?:an?|the|my|her|his) (?:new )?(?:knee|hip|operation|op|surgery|replacement))\b))|what would you do|\bwould you (?:have|get|do) (?:it|the|a|this)\b|\bi should (?:have|get|do) (?:it|the|a|this)\b|\bdo i (?:really |even |actually )?need (?:it|(?:an?|the|this) (?:new )?(?:knee|hip|operation|op|replacement)|surgery)\b|\bam i (?:too|not too) (?:old|young|late|early)\b|\bsay (?:yes|no) to (?:it|the|this|surgery)\b|\bme opero\b|\bdebo (?:operar|poner)\w*|\b(?:necesito|tengo que|hace falta) (?:que me )?oper\w*|\bnecesito (?:la|esta|una) (?:operacion|protesis|(?:rodilla|cadera) nueva)\b|\bdemasiado (?:mayor|viej[oa]|joven|pronto|tarde)\b|\besper(?:ar|o) (?:otro|un|unos|mas)\b|\b(?:vale|merece) la pena\b|\bh(?:ago|acer|acerle) caso\b|\b(?:imprescindible|necesario|obligatorio) (?:que me )?oper\w*|\bdeberia\b|\bconviene\b|vaut (?:la peine|le coup|il)|\bdois je\b|\bdevrais\b|\blohnt\b|\bsoll(?:te)? ich\b|\bne vale\b|\bdovrei\b|vale a pena|\bdeveria\b|\bdevo (?:fazer|ser|operar)\w*|\bwarto\b|\bpowin\w*|\bmerita\b|\bar trebui\b|\bdeger mi\b|\bolmali\b|值得|[应應][该該]|(?:[该該]不[该該]|要不要|需不需要|需要|用不用|有必要|是不是[该該要]|一定要|必[须須]|非[要得])[做动動开開换換]|[做换換]不[做换換]|非[做换換]不可|(?:胖|超重|[岁歲][数數]大|年[纪紀]大).{0,6}(?:可以|能)[^ ]{0,2}[做动動换換开開]|[听聽](?:医生|醫生|大夫|他|她)的|岁.{0,6}(?:太早|太年[轻輕]|太晚|太老)|[现現]在[做换換].{0,8}(?:[还還]是|再[做换換])|[做换換][还還]是不|再等(?:[一几幾半些]|等)/;
+const ABOUT_THE_CHOICE = /\bwill (?:a |the |this |my |her |his )?(?:new )?(?:knee|hip|operation|surgery|it|that|this) (?:change|help|fix|make|give|let|do|be)\b|\bknow (?:what|if|whether)\b|\bwhat to (?:think|do)\b|\bnot sure\b|\bworth\b|\bshould (?:i|we|she|he|they|mum|mom|dad|my \w+)\b(?! (?:\w+ )?(?:ask|bring|expect|know|wear|eat|tell|say|prepare|practi[cs]e)\b)|good idea|right (?:thing|decision|choice)|\brecommend\w*(?! (?:me )?(?:an?|some|any|the|good) (?!(?:\w+ )?(?:knee|hip|operation|surgery|replacement)\b))|\bgo ahead\b(?! and\b| with (?!(?:it|this|that|surgery|(?:an?|the|my|her|his) (?:new )?(?:knee|hip|operation|op|surgery|replacement))\b))|what would you do|\bwould you (?:have|get|do) (?:it|the|a|this)\b|\bi should (?:have|get|do) (?:it|the|a|this)\b|\bdo i (?:really |even |actually )?need (?:it|(?:an?|the|this) (?:new )?(?:knee|hip|operation|op|replacement)|surgery)\b|\bam i (?:too|not too) (?:old|young|late|early)\b|\bsay (?:yes|no) to (?:it|the|this|surgery)\b|\bme opero\b|\bdebo (?:operar|poner)\w*|\b(?:necesito|tengo que|hace falta) (?:que me )?oper\w*|\bnecesito (?:la|esta|una) (?:operacion|protesis|(?:rodilla|cadera) nueva)\b|\bdemasiado (?:mayor|viej[oa]|joven|pronto|tarde)\b|\besper(?:ar|o) (?:otro|un|unos|mas)\b|\b(?:vale|merece) la pena\b|\bh(?:ago|acer|acerle) caso\b|\b(?:imprescindible|necesario|obligatorio) (?:que me )?oper\w*|\bdeberia\b|\bconviene\b|vaut (?:la peine|le coup|il)|\bdois je\b|\bdevrais\b|\bje dois (?:me faire oper|accepter l.?oper)\w*|\bme fasse oper\w*|\blohnt\b|\bsoll(?:te)? ich\b|\bne vale\b|\bdovrei\b|vale a pena|\bdeveria\b|\bdevo (?:fazer|ser|operar)\w*|\bwarto\b|\bpowin\w*|\bmerita\b|\bar trebui\b|\bdeger mi\b|\bolmali\b|值得|[应應][该該]|(?:[该該]不[该該]|要不要|需不需要|需要|用不用|有必要|是不是[该該要]|一定要|必[须須]|非[要得])[做动動开開换換]|[做换換]不[做换換]|非[做换換]不可|(?:胖|超重|[岁歲][数數]大|年[纪紀]大).{0,6}(?:可以|能)[^ ]{0,2}[做动動换換开開]|[听聽](?:医生|醫生|大夫|他|她)的|岁.{0,6}(?:太早|太年[轻輕]|太晚|太老)|[现現]在[做换換].{0,8}(?:[还還]是|再[做换換])|[做换換][还還]是不|再等(?:[一几幾半些]|等)/;
+const NAMES_THE_OPERATION = /oper|surg|cirug|chirurg|replac|ameliyat|zabieg|\bop\b|\bnew (?:knee|hip|joint)|\b(?:have|get|do|having|getting|doing) it\b|\bgo (?:ahead|for it)\b|手[术術]|[换換]|[开開]刀/;
 
 // The same question in other languages: "¿Le ayudará una cadera nueva?" But "What will help after
 // the operation?" is one for the evidence desk.
@@ -268,7 +270,10 @@ export class Words {
     const inAll = (places) => [...new Set(byRank(places.flatMap((i) => topicsOf(sentences[i]))))];
     const asked = inAll(asking), told = inAll(others), question = asking.map((i) => sentences[i]).join(" ");
     if (asked.length) return { asked, told: told.filter((topic) => !asked.includes(topic)), question };
-    return asking.every((i) => pointsBack(sentences[i], this.#codes) && !hasNoCard(sentences[i])) ? { asked: told, told: [], question: text } : { asked: [], told: [], question };
+    // "My knee is swollen. Should I have the operation?" is about the choice. "We booked a cottage. Should we cancel?" isn't.
+    const isOnTheChoice = (one) => NAMES_THE_OPERATION.test(fold(one).text) && this.asksWhetherToOperate(one);
+    const isOnWhatTheyTold = (one) => pointsBack(one, this.#codes) && !hasNoCard(one) && !isOnTheChoice(one);
+    return asking.every((i) => isOnWhatTheyTold(sentences[i])) ? { asked: told, told: [], question: text } : { asked: [], told: [], question };
   }
 
   // "My knee is stiff, how do I get into the car?" The part of a question that asks comes first, when it names a
@@ -310,6 +315,30 @@ export class Words {
     if (this.english) return ABOUT_US.test(text);
     const isVeryShort = HAN.test(text) ? text.length <= VERY_SHORT_IN_SIGNS : text.split(" ").length <= VERY_SHORT;
     return !isVeryShort || ABOUT_US_ELSEWHERE.test(text) || !topicsIn(request).length || (["knee", "hip"].some((joint) => this.match(request, joint).goals.length > 0) && !topicsIn(request).includes("crutches"));
+  }
+
+  /**
+   * How a text asks for a figure, as figureIn() in asks.js tells it, or null. "How many people like me can kneel?" does,
+   * and "When can people like me kneel?" doesn't.
+   */
+  asksForAFigure(text) {
+    const isShort = text.trim().length <= SHORT && !this.asks("wish", text);
+    const all = sentencesIn(text).map((one) => [one, figureIn(one, this.#codes, isShort || isQuestion(one))]), found = all.flatMap(([, asked]) => asked ?? []);
+    const isBare = all.every(([one, asked]) => asked?.isBare || (!asked && this.onlyAsks(one)));
+    const [first] = found.filter(({ how }) => how !== "andX").concat(found);
+    if (!first) return null;
+    const things = first.things.length || first.uncounted ? first.things : found.flatMap((one) => one.things); // "And stairs? How many manage them?"
+    return { ...first, things, isBare };
+  }
+
+  /** Their own words for something in shared/agents/asks, or "": "regrets" for the line regret. */
+  wordsFor(line, text) {
+    return firstOf(line, text, this.#codes);
+  }
+
+  /** Whether a text is put as a question, by its mark or by how it begins: "When can I drive". */
+  isPutAsAQuestion(text) {
+    return sentencesIn(text).some(asksOpenly);
   }
 
   /** Whether there is no more than one question in a text. */

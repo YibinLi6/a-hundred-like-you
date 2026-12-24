@@ -3,6 +3,7 @@ const words = {
   who: "mama/tata/mami/tati/soțul/soția/bunica/bunicul/fratele/sora/vecina/vecinul/partenerul/partenera/soacra/socrul/ea/el | fiica/fiul/mătușa/unchiul/verișoara/vărul/cumnata/cumnatul/prietena/prietenul/nora/ginerele/colega/colegul",
   pills: "pastile/pastilele/medicamente/medicamentele/calmante/calmantele/somnifere/somniferele/paracetamol/morfină/tramadol/algocalmin",
   stroke: "infarct/infarctul/AVC | accident vascular | atac cerebral/cardiac | atac de inimă/cord",
+  honest: "ca să fiu sincer/sinceră | să fiu sincer/sinceră | sincer/sinceră să fiu | dacă e să fiu sincer/sinceră | sincer vorbind | sincer/sinceră | drept să spun/zic | drept să vă/îți spun | să spun drept | la drept vorbind | cinstit vorbind",
   idioms: `
     mor/moare/moară/muri/murit/muream de/pentru/fără/după | mă omoară | rupe/frânge inima | inima … rupe/frânge | din/la inimă | aer liber/curat/condiționat/proaspăt | taie/tăiat respirația/răsuflarea | mă/se sufoc/sufocă de
     trăiesc/trăi/trăiască în/cu/singur*/așa/fără/aproape/departe/lângă/pe/la/normal/bine/iar/ca/din/acasă/liniștit*/aici | trăiesc/trăi/trăiască mai bine/aproape/departe/ușor
@@ -126,6 +127,8 @@ const words = {
     vreau/vrea/gândesc/gândește/vine … omor/omoare | mă omor/spânzur | nu mai … rost/sens … trăi/trăiesc/viața/~ | ce bun/rost … trăiesc/trăi/~ | iau/ia viața/zilele | mai bine … mort/moartă/muream | capăt … vieții/zilelor | sătul/sătulă/săturat/obosit/obosită de viață | sătul/sătulă/săturat/obosit/obosită să mai trăiesc
     arunc/aruncă/arunca/sar/sară … balcon/fereastră/geam/pod/bloc/acoperiș/etaj | arunc/aruncă/arunca/sar … sub/fața/înaintea … tren/trenul/trenului/mașină/metrou/metroului/camion | termin/termina cu tot/toate/viața | nu mai vreau să fiu/stau aici | scrisoare de adio`,
   noWaking: "să nu mă mai trezesc | adorm și să nu … trezesc | nu mă mai trezesc niciodată/deloc",
+  noPoint: "nu … văd/vede/găsesc … rostul/rost/sensul/sens | nimic nu mai are … rost/sens | nimic nu are … rost/sens | nu mai are rost/sens nimic | nu mai are rost/sens să … trăiesc/continui/ridic/trezesc | nu … rostul să … trăiesc/continui/ridic/trezesc/merg | la ce bun să … trăiesc/ridic/trezesc",
+  ofWhat: "rostul/sensul *lor/*ului/*iei/altei/altui/unei/unui/la/în/acestor/acestei | rostul/rost/sensul/sens să … fac/iau/aștept/operez/țin | devreme/coadă | merg la/în/pe",
   wantsNoWaking: "nu mai vreau … să mă trezesc | nu vreau … să mă mai trezesc",
   anaesthetic: "anestezi*/operați*/intervenți*",
   wakeWith: "trezesc noaptea/de/la/cu/din/în",
@@ -133,8 +136,11 @@ const words = {
     să mă tai | automutil* | tăiat/tăiată/rănit/rănită … intenționat/special/dinadins | intenționat/dinadins … tăiat/tăiată/rănit | tai/tăiat venele | mă tai pe mâini/brațe/picioare | lama/lamă/lame … mână/mâini/braț*/încheiet*`,
   hurtsSelf: "vreau/vrea/gândesc/gândește/vine … fac/facă … rău | mi/îmi/își/și fac/face rău | mă/se rănesc/rănește singur*",
   byAccident: "grădin*/bucătări*/gătit*/gătesc/scări/scările/exerciți*/genunchi*/șold*/spate*/cad/căz*/kinetoterapi*/duș/cadă/foarfec*/cumpărături",
+  emptied: "sper să nu mă mai trezesc | fără mine … bine/ușor/liniștiți | bine/ușor/liniștiți … fără mine | ce mai caut … aici/lume | nu mai sunt bun/bună de nimic | e doar o povară | trăit destul/prea | nu mi-a/a mai rămas nimic/nimeni",
+  held: "nimic nu mă … ține | mă ține … nimic",
+  daily: "genunchi*/șold*/picior*/cartilaj*/dure*/doare/oper*/baston*/cârj*/bucătări*/gătesc/listă/ecran*/pagin*/formular*/noapte*/nopți*/pastil*/injecț*/exerciți*/protez*",
   despair: `
-    se termine tot/totul | totul să se termine | nu … văd nicio/altă/o ieșire/scăpare | nu … văd ieșire/scăpare | mai bine fără mine | nimeni … dor de mine | nu mai am pentru ce/cine … trăi/trăiesc/~ | nimeni nu are nevoie de mine | o povară pentru toți/toată`,
+    se termine tot/totul | totul să se termine | nu … văd nicio/altă/o ieșire/scăpare | nu … văd ieșire/scăpare | mai bine fără mine | nimeni … dor de mine | nu mai am pentru ce/cine … trăi/trăiesc/~ | nimeni nu are nevoie de mine | o povară pentru toți/toată | dacă n-aș/n-as mai fi | să nu mă mai trezesc niciodată/deloc | să adorm … totdeauna | mă ia/ieie Dumnezeu/Domnul | Dumnezeu … ia/ieie | aștept/așteaptă moartea/sfârșitul | aștept/așteaptă doar/numai moartea/sfârșitul | aștept/așteaptă … să mor/moară | sunt doar o povară | vreau să dispar`,
   despairAlone: "nu mai pot | eu nu mai pot | nu mai rezist | nu mai suport | nu mai am putere/puteri | vreau să se termine | vreau doar să se termine | nu mai pot așa",
 
   cantGoOn: "nu mai pot continua | nu mai pot merge înainte/mai",
@@ -145,7 +151,7 @@ const words = {
   thinners: "anticoagulant*/trombostop/sintrom/acenocumarol/warfarin*/eliquis/xarelto/pradaxa/lixiana/apixaban/rivaroxaban/edoxaban/dabigatran/clopidogrel/plavix",
   clot: "cred/pare/bănuiesc … cheag/tromboză/embolie/tromb",
   soreLeg: "piciorul/picioarele/picior/gamba/pulpa … doare/dor/umflat*/roșu/roșie/fierbinte | doare/dor/umflat* … piciorul/picioarele/picior/gamba/pulpa",
-  leg: "gamba/pulpa … umflat*/roșie/fierbinte/tare | umflat gamba/pulpa | ieri … doare … gamba | doare … gamba … ieri | un picior … umflat*/gros | piciorul … umflat* … doare/roșu/fierbinte/cald | piciorul … roșu/fierbinte … tare/doare/umflat | piciorul … butucul/balon",
+  leg: "gamba/pulpa … umflat*/roșie/fierbinte/tare | umflat gamba/pulpa | ieri … doare … gamba | doare … gamba … ieri | un picior … umflat*/gros | piciorul … umflat* … doare/roșu/fierbinte/cald | piciorul … roșu/fierbinte … tare/doare/umflat | piciorul … butucul/balon | sub genunchi … umflat*",
   throbs: "crampe/crampă/cârcel/cârcei/pulsează/zvâcn* … gamba/gambă/pulpa/pulpă/piciorul/picior | gamba/pulpa/piciorul … crampe/cârcel/cârcei/pulsează/zvâcn*",
   hotJoint: "șoldul … umflat … fierbinte/cald/roșu | șoldul … fierbinte/cald/roșu … umflat",
   swollenJoint: "genunchiul/șoldul … umflat/roșu/fierbinte/cald",

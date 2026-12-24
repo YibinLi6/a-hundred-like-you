@@ -6,6 +6,7 @@
 import { sentencesOf } from "../agents/caption.js";
 import { isPersonal } from "../agents/personal.js";
 import { asSaid, isElsewhere } from "../agents/topics.js";
+import { questionBesides } from "./route.js";
 import { sentencesIn } from "./sentences.js";
 
 const LONGEST = 140; // characters, as in shared/agents/agents.js
@@ -39,9 +40,10 @@ function topicsOf({ finder, questions, joint }, text) {
 /**
  * :param desk: "evidence" or "recovery"
  * :param request: what the guide's model would ask, if one chose the desk
- * :param said: what the visitor wrote about it, if that is not their whole last message
+ * :param said: what the visitor wrote about it. Without it, that is their last message, or the question in it that
+ *   came next to a goal
  */
-export function requestForDesk(visit, desk, request = "", said = visit.words.at(-1)) {
+export function requestForDesk(visit, desk, request = "", said = questionBesides(visit) || visit.words.at(-1)) {
   const { finder, joint } = visit;
   const words = oneLine(said ?? "");
   const topics = topicsOf(visit, words);

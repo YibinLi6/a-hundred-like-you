@@ -232,7 +232,7 @@ export class Visit extends Emitter {
    * Returns { accepted: [goal], refused: [{ quote, why }], fellBack }.
    * fellBack is true when nothing was usable and the key words were used instead.
    */
-  propose({ joint = null, goals = [], unasked = [] } = {}) {
+  propose({ joint = null, goals = [], unasked = [], words = this.words.at(-1) ?? "" } = {}) {
     const { text, finder } = this;
     const { knowsLanguage } = finder;
     const offered = joint === "knee" || joint === "hip" ? joint : null;
@@ -271,15 +271,14 @@ export class Visit extends Emitter {
     }
 
     // What a small model overlooked, if the words leave no doubt.
-    const latest = this.words.at(-1) || "";
     if (accepted.size && knowsLanguage) {
-      for (const { question, quote, strong } of this.#goalsIn(latest, work).goals) {
+      for (const { question, quote, strong } of this.#goalsIn(words, work).goals) {
         const isHeard = (goal) => goal.question === question || (goal.closest.includes(question) && overlap(goal.quote, quote));
         if (strong && !this.#goals.some(isHeard)) take({ quote, question, by: "words" });
       }
     }
     if (accepted.size) return { accepted: this.#heard(accepted), refused, fellBack: false };
-    const byWords = this.matchWords(latest);
+    const byWords = this.matchWords(words);
     return { accepted: byWords.accepted, refused: [...refused, ...byWords.refused], fellBack: byWords.accepted.length > 0 };
   }
 

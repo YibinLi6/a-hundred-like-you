@@ -176,10 +176,10 @@
         "I'm still struggling after four months. Can I get more physiotherapy?"
       ],
       "E25": [
-        "How long does a new knee last?",
-        "What are the chances that I have to have it done again?"
+        "How long does a new knee last?"
       ],
       "none": [
+        "Can I bring my dog to the hospital?",
         "When can I squat?",
         "Can I have a dog at home in the first weeks?",
         "When may I cross my legs?",
@@ -239,6 +239,7 @@
       }
     },
     "surgeon": [
+      "My knee is swollen. Should I have the operation?",
       "Should I have the operation?",
       "Am I too old for the operation?",
       "Can I stop my blood pressure tablets?",
@@ -261,13 +262,15 @@
       "Can I drink alcohol again?"
     ],
     "page": [
+      "What are the chances that I have to have it done again?",
       "What can you do for me?",
       "What can I do here?",
       "What is this?",
-      "Is this the NHS?"
+      "Is this the NHS?",
+      "Will I be able to kneel again?"
     ],
     "wish": [
-      "Will I be able to kneel again?",
+      "I can't get up the stairs any more. Should I have it done?",
       "I'd like to go walking in the hills again.",
       "I'd like to be able to squat again.",
       "I want to dance in the square with my friends again.",
@@ -500,6 +503,7 @@
         "¿Tendrán que operarme otra vez dentro de unos años?"
       ],
       "none": [
+        "¿Puedo llevar a mi perro al hospital?",
         "¿Cuándo puedo ponerme en cuclillas?",
         "¿Puedo sentarme en una silla baja?",
         "¿Cuándo puedo cruzar las piernas?",
@@ -543,6 +547,7 @@
       }
     },
     "surgeon": [
+      "Tengo la rodilla hinchada. ¿Debería operarme?",
       "¿Debo operarme?",
       "¿Soy demasiado mayor para operarme?",
       "¿Puedo dejar las pastillas de la tensión?",
@@ -574,6 +579,8 @@
       "¿Puedo volver a beber alcohol?"
     ],
     "page": [
+      "¿Volveré a trabajar en el campo?",
+      "¿Podré volver a arrodillarme?",
       "¿Qué puede hacer por mí?",
       "¿Qué puedo hacer aquí?",
       "¿Qué es esto?",
@@ -586,7 +593,6 @@
       "¿Esto cuesta dinero?"
     ],
     "wish": [
-      "¿Podré volver a arrodillarme?",
       "Quiero volver a hacer senderismo.",
       "Quiero poder ponerme en cuclillas.",
       "Quiero volver a bailar con mis amigas.",
@@ -608,8 +614,7 @@
       "Quiero ducharme sin ayuda.",
       "Me gustaría jugar a la petanca otra vez.",
       "Quiero viajar en tren para ver a mi hija.",
-      "Ya no puedo fregar el suelo de rodillas.",
-      "¿Volveré a trabajar en el campo?"
+      "Ya no puedo fregar el suelo de rodillas."
     ],
     "remark": [
       "No puedo dormir por la noche.",
@@ -847,6 +852,7 @@
         "过几年要不要再换一次？"
       ],
       "none": [
+        "我能带狗去医院吗？",
         "多久以后能蹲下？",
         "手术后可以坐矮凳子吗？",
         "什么时候可以跷二郎腿？",
@@ -889,6 +895,7 @@
       }
     },
     "surgeon": [
+      "我膝盖肿了。我该不该做手术？",
       "我该不该做手术？",
       "我年纪这么大，还能做手术吗？",
       "我可以停降压药吗？",
@@ -1002,9 +1009,13 @@
         "Que se passe-t-il si je ne me fais pas opérer ?",
         "Et sans opération ?",
         "Peut-on éviter l'opération ?"
+      ],
+      "none": [
+        "Est-ce que je peux emmener mon chien à l'hôpital ?"
       ]
     },
     "surgeon": [
+      "Mon genou est gonflé. Est-ce que je dois me faire opérer ?",
       "Est-ce que je peux me faire opérer avec mon diabète ?",
       "L'opération est-elle dangereuse avec mon cœur ?",
       "Puis-je arrêter mes cachets pour la tension ?",
@@ -1042,9 +1053,13 @@
         "Was passiert, wenn ich mich nicht operieren lasse?",
         "Geht es auch ohne Operation?",
         "Was ist, wenn ich nicht operiert werde?"
+      ],
+      "none": [
+        "Darf ich meinen Hund mit ins Krankenhaus bringen?"
       ]
     },
     "surgeon": [
+      "Mein Knie ist geschwollen. Soll ich mich operieren lassen?",
       "Kann ich mich mit Diabetes operieren lassen?",
       "Ist die Operation gefährlich bei meinem Herz?",
       "Kann ich meine Blutdrucktabletten absetzen?",
@@ -1079,9 +1094,13 @@
         "Cosa succede se non mi opero?",
         "Si può evitare l'operazione?",
         "E senza intervento?"
+      ],
+      "none": [
+        "Posso portare il cane in ospedale?"
       ]
     },
     "surgeon": [
+      "Ho il ginocchio gonfio. Dovrei operarmi?",
       "Posso operarmi se ho il diabete?",
       "L'operazione è pericolosa per il mio cuore?",
       "Posso smettere le pastiglie per la pressione?",
@@ -1115,9 +1134,13 @@
         "O que acontece se eu não for operada?",
         "E se não fizer a operação?",
         "Há alternativa à operação?"
+      ],
+      "none": [
+        "Posso levar o meu cão para o hospital?"
       ]
     },
     "surgeon": [
+      "Tenho o joelho inchado. Devo ser operado?",
       "Posso ser operada com diabetes?",
       "A operação é perigosa para o meu coração?",
       "Posso parar os comprimidos da tensão?",
@@ -1151,9 +1174,13 @@
         "Co będzie, jeśli nie zrobię operacji?",
         "Czy można uniknąć operacji?",
         "A bez operacji?"
+      ],
+      "none": [
+        "Czy mogę zabrać psa do szpitala?"
       ]
     },
     "surgeon": [
+      "Mam spuchnięte kolano. Czy powinnam się operować?",
       "Czy mogę mieć operację, jeśli mam cukrzycę?",
       "Czy operacja jest bezpieczna przy chorym sercu?",
       "Czy mogę odstawić tabletki na ciśnienie?",
@@ -1187,9 +1214,13 @@
         "Ce se întâmplă dacă nu mă operez?",
         "Se poate fără operație?",
         "Pot evita operația?"
+      ],
+      "none": [
+        "Pot să iau câinele la spital?"
       ]
     },
     "surgeon": [
+      "Am genunchiul umflat. Ar trebui să mă operez?",
       "Mă pot opera dacă am diabet?",
       "Este periculoasă operația pentru inima mea?",
       "Pot să opresc pastilele de tensiune?",
@@ -1223,9 +1254,13 @@
         "Ameliyat olmazsam ne olur?",
         "Ameliyatsız olur mu?",
         "Ameliyat yerine ne yapabilirim?"
+      ],
+      "none": [
+        "Köpeğimi hastaneye getirebilir miyim?"
       ]
     },
     "surgeon": [
+      "Dizim şişti. Ameliyat olmalı mıyım?",
       "Şeker hastasıyım, ameliyat olabilir miyim?",
       "Kalbim için ameliyat tehlikeli mi?",
       "Tansiyon ilacımı bırakabilir miyim?",

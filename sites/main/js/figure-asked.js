@@ -1,0 +1,85 @@
+// "How many people like me can kneel again?" Whoever asks for a figure that we have gets it from the page, at once and
+// without an AI. Words such as "people like me" only say whose figure it is. What it is about is the thing they name.
+
+import { joined } from "../agents/caption.js";
+import { overallOf, sentencesIn } from "./sentences.js";
+
+// A question that has another one in it: whoever gets down on their knees gets up again, too. And nearly every one of
+// them has the pain in it: "stand up without it hurting".
+const COVERS = { kneel: ["stand", "shop"], limp: ["walk", "stairs"], stairs: ["walk", "stand"], giveway: ["stand", "walk"], again: ["better"], wound: ["better"], result: ["better", "work"] };
+const PAIN = "pain";
+const MOST = 2; // questions in one answer
+const ADDING = ["arrive", "heard"];
+const suffixOf = (id) => id.slice(id.indexOf("-") + 1);
+
+/**
+ * What somebody wants the figure for, or null when they ask for something else:
+ *   ids          questions of the catalogue. While nobody has said which joint it is, the same one for both
+ *   never        what nobody was asked about, as { name, closest }. For regret { name, instead }: who was no better off
+ *   isForecast   they ask what will become of them: "Will I kneel again?"
+ *   isOfAll      they ask how it went for everyone
+ */
+export function figureAsked({ finder, joint, partners, scene }, words) {
+  const asked = finder.asksForAFigure(words), isNext = asked?.how === "andX"; // "And stairs?" While they still tell their goals, that is one more
+  if (!asked || (isNext && ADDING.includes(scene))) return null;
+  if (["asksAboutDying", "asksADoctor", "asksWhetherToOperate"].some((kind) => finder[kind](words)) || ["hospital", "desks", "whoRuns"].some((kind) => finder.asks(kind, words)) || partners?.placeIn?.(words)) return null;
+  const theirs = finder.jointIn(words) ?? joint ?? undefined, isForecast = asked.how === "willI", regret = finder.wordsFor("regret", words);
+  const isAGoal = (id) => finder.byId.get(id).kind !== "worry";
+  if (regret) return { ids: [], isForecast, never: { name: regret, instead: overallOf(theirs) } }; // "My sister regrets it. How common is that?"
+  // "How many play golf again?" Whoever hears how many can walk hears the figure of something else.
+  if (asked.uncounted) return { ids: [], isForecast, never: { name: asked.uncounted, closest: finder.readRequest(words, theirs).asked.find(isAGoal) } };
+  const named = [...finder.readRequest(asked.about, theirs).asked, ...asked.things.flatMap((thing) => (theirs ? [theirs] : ["knee", "hip"]).map((one) => `${one}-${thing}`))];
+  const known = [...new Set(named)].filter((id) => finder.byId.has(id));
+  const all = known.length ? known : finder.readRequest(words, theirs).asked; // "Kneeling. How many can?"
+  const covered = new Set(all.flatMap((id) => COVERS[suffixOf(id)] ?? []));
+  if (all.some((id) => suffixOf(id) !== PAIN && !covered.has(suffixOf(id)))) covered.add(PAIN);
+  const ids = all.filter((id) => !covered.has(suffixOf(id)));
+  if (ids.length) return new Set(ids.map(suffixOf)).size > (theirs ? MOST : 1) ? null : { ids, never: null, isForecast, isOfAll: asked.isOfAll };
+  const [never] = isNext ? [] : finder.readRequest(words, theirs).unasked;
+  return never ? { ids, isForecast, never: { name: never.topic, closest: never.closest[0] } } : null;
+}
+
+/** Whether a question can be answered for people like the visitor: they have told how it is for them. */
+const isAboutThem = (visit, id) => visit.joint === visit.questions.get(id).joint && visit.questions.get(id).traits.length > 0 && !visit.toAsk(id).length;
+
+/**
+ * Counts what somebody asks for, before the page says it. The goal they name is on the page then, and next to an
+ * answer the page turns to this one, as when an agent shows it.
+ */
+export async function countWhatIsAsked(visit, words) {
+  const asked = figureAsked(visit, words);
+  if (!asked) return;
+  if (ADDING.includes(visit.scene)) visit.matchWords(words);
+  const ids = asked.never?.instead ?? asked.ids, [id] = ids, question = visit.questions.get(id);
+  try {
+    if (visit.scene === "answer" && asked.ids.length === 1 && visit.question !== id && question.kind !== "worry" && visit.joint === question.joint) {
+      visit.add(id, { by: "agent" });
+      await visit.answer(id, { group: isAboutThem(visit, id) ? "like_me" : "everyone" });
+      visit.go("answer", id);
+    }
+    const isThere = (one) => visit.shown(one)?.asked === "like_me";
+    await Promise.all(ids.map((one) => (!isAboutThem(visit, one) ? visit.countEveryone([one]) : isThere(one) || visit.answer(one))));
+  } catch {
+    // The tables can't be read right now, and the page says that it has no figures.
+  }
+}
+
+/** What the page says to that, or null when it can't tell. The same for every visitor, whatever they tapped. */
+export function sayWhatIsAsked(visit, words) {
+  const { questions, finder, joint } = visit, asked = figureAsked(visit, words), say = sentencesIn(finder.language);
+  if (!asked) return null;
+  const { ids, never, isForecast } = asked;
+  const numbers = visit.numbers(), areThere = (all) => all.every((id) => `everyone:${id}` in numbers);
+  if (never) {
+    const { name, closest, instead } = never;
+    const nearest = closest ? say.closestTo(questions.get(closest)) : instead && areThere(instead) ? say.worseAfter(instead.map((id) => questions.get(id)), visit.leftOutOf(instead)) : "";
+    return joined([say.whatWasHeard([], [name]), nearest]);
+  }
+  const about = ids.map((id) => questions.get(id)), ofEveryone = ids.length === 1 && (asked.isOfAll || finder.asks("compare", words));
+  const isTheirs = ({ id }) => isAboutThem(visit, id) && `count:${id}` in numbers;
+  if (about.every(isTheirs)) return ofEveryone ? joined([say.comparisonOf(about[0]), say.notAForecast]) : say.counted(about, isForecast);
+  if (!areThere(ids)) return say.noneReadable;
+  if (about.some(isTheirs)) return joined(about.map((question) => say.figureOf(question, isTheirs(question) ? "like_me" : "everyone")));
+  if (ofEveryone) return joined([say.figureOf(about[0], "everyone"), say.notAForecast]); // "How did everybody get on?"
+  return say.ofAll(about, { joint: finder.jointIn(words) ?? joint, leftOut: visit.leftOutOf(ids) });
+}

@@ -3,6 +3,7 @@ const words = {
   who: "Mama/Mutter/Papa/Vater/Mann/Frau/Oma/Opa/Großmutter/Großvater/Nachbarin/Nachbar/Partnerin/Partner/Freundin/Bruder/Schwester | Tochter/Sohn/Tante/Onkel/Schwiegermutter/Schwiegervater/Freund/Kollegin/Kollege/Cousine/Cousin",
   pills: "Tabletten/Pillen/*tabletten/Schmerzmittel/Schlafmittel/Paracetamol/Ibuprofen/Morphin/Tramadol/Medikamente",
   stroke: "Schlaganfall/Herzinfarkt/Herzanfall/Hirnschlag",
+  honest: "ehrlich gesagt | um ehrlich zu sein | um ganz ehrlich zu sein | wenn ich ehrlich/ganz bin | wenn ich ganz ehrlich bin | offen gesagt/gestanden | ganz/mal ehrlich | ehrlicherweise/ehrlich | um die Wahrheit zu sagen",
   idioms: `
     so nicht mehr leben | mit … Schmerzen/*schmerzen leben | sterben/sterbe/stirbt/gestorben für/vor/an/am/aus/fast | vor … sterben | bringt mich um | bringt mich noch um | ersticke in/an | zum Ersticken heiß | erstickt vor/an Lachen
     hat/habe/hatte einen @stroke gehabt/überstanden/überlebt/hinter/erlitten | hatte einen @stroke | hat/habe schon einen @stroke | Risiko für einen/@stroke | Risiko eines @stroke | Angst vor einem/dem @stroke | alle möglichen/Arten/Sorten | Schluss machen mit den/der/dem/meinen
@@ -124,8 +125,10 @@ const words = {
   die: `
     will/möchte/würde …nur sterben | will/möchte/mag … nicht mehr leben | nicht mehr leben will/möchte/mag | will/möchte/denke/werde … umbringen/umzubringen | bring/bringe ich mich um | bring/bringe mich um | lebensmüde | Selbstmord*/Suizid*/Selbsttötung/Freitod/Freitodes
     Leben nehmen/genommen | Leben zu nehmen | Leben beenden | Leben zu beenden | Leben ein Ende | aus dem Leben scheiden | Schluss mit allem | Schluss mit dem/meinem Leben | wäre … lieber/besser/nur/am tot | lieber/besser/eher tot | am liebsten tot | wünschte … tot | will/möchte … tot sein | keinen Sinn … leben | wozu/wofür … leben/weiterleben
-    lieber/eher sterben | will/möchte/mag nicht mehr da/hier sein | mich aufhängen/erschießen | vor den/einen/die Zug/Bus/Laster/Auto/Straßenbahn werfen/schmeißen/springen/legen/schmeiße/werfe | vor den Zug | vom/von … Dach/Brücke/Balkon springen/stürzen/springe/stürze | springen/springe/springt … vom/von … Dach/Brücke/Balkon | aus dem Fenster springen/stürzen/springe/stürze/springt | springen/springe/springt … aus dem Fenster | Abschiedsbrief`,
+    lieber/eher sterben | will/möchte/mag nicht mehr da/hier sein | mich aufhängen/erschießen | vor den/einen/die Zug/Bus/Laster/Auto/Straßenbahn werfen/schmeißen/springen/legen/schmeiße/werfe | vor den Zug | vom/von … Dach/Brücke/Balkon springen/stürzen/springe/stürze | springen/springe/springt … vom/von … Dach/Brücke/Balkon | aus dem Fenster springen/stürzen/springe/stürze/springt | springen/springe/springt … aus dem Fenster | Abschiedsbrief | wäre/wär/wärs ich/er/sie … tot | wäre/wär/wärs tot`,
   noWaking: "einschlafen und nicht/nie/nimmer … aufwachen | nie mehr/wieder aufwachen | nicht mehr/wieder aufwachen",
+  noPoint: "sehe/seh/sieht … keinen … Sinn | sehe/seh/sieht in nichts … Sinn | hat alles keinen … Sinn | hat das/es alles … keinen Sinn | nichts hat/macht … Sinn | macht/ergibt … alles keinen Sinn",
+  ofWhat: "Sinn … in/an/hinter der/den/dem/einem/einer/diesen/dieser/diesem/meinen/meiner/weiteren/noch | Sinn … darin … zur/zum/die/den/das/noch/so | keinen Sinn in/an/hinter | früh",
   wantsNoWaking: "will/möchte/mag/wünschte/wünsche … nicht/nie mehr/wieder aufwachen",
   anaesthetic: "Narkose/OP/Operation/Eingriff",
   wakeWith: "aufwachen aus/vor/um/mit/wegen/nachts/während/mitten | nachts/Nacht nicht mehr/wieder/immer aufwachen | nachts/Nacht … nicht mehr/wieder aufwachen",
@@ -133,20 +136,23 @@ const words = {
     mir/sich … etwas/was antun/anzutun | mich/sich ritz* | ritze/ritzen mich | selbstverletz* | mich/sich … absichtlich … geschnitten/verletzt/geritzt | absichtlich … geschnitten/verletzt/geritzt | mir … Pulsadern/Handgelenke | habe mich geritzt | Rasierklinge/Klinge … Arm/Arme/Handgelenk/Handgelenke | verletze/schneide/ritze/verbrenne mich … absichtlich/bewusst | verletzt/schneidet sich … absichtlich/bewusst`,
   hurtsSelf: "mich/sich selbst verletz* | verletze/verletzen/verletzt mich/sich selbst | mich/mir selbst wehtun/weh/wehzutun",
   byAccident: "Garten*/Küche/Kochen/Treppe*/Übung*/Knien/Hinknien/Knie/Hüfte/Rücken/fall*/Sturz/stürz*/Physio*/Dusche/Badewanne/Schere/Werkzeug",
+  emptied: "hoffe/hoffentlich … nicht mehr … aufwache/aufwachen/wach/auf | einschlafen und nicht/nie | lohnt … für mich … nichts mehr/~ | nur noch eine Last | ohne mich … leichter/ruhiger | leichter/ruhiger … ohne mich | zu nichts mehr nütze/nutze/gut | lange/lang genug gelebt | genug gelebt | mir bleibt … nichts mehr | was soll/mach/mache/tu ich hier/eigentlich noch | wozu bin ich … noch",
+  held: "nichts mehr … hält mich | hält mich … nichts | mich hält … nichts",
+  daily: "Knie*/Hüft*/Bein*/Knorpel/Schmerz*/weh/Operation*/operier*/OP/Stock/Krücke*/Rollator/Küche/koch*/Liste/angemeldet/eingeben/Seite/Formular/Nacht/nachts/Tablette*/Spritze*/Übung*/übrig/ab",
   despair: `
     will/möchte/wünschte … dass alles aufhört/endet/vorbei | dass alles … aufhört | will/möchte/wünschte … alles … ein Ende | keinen/kein Ausweg | besser ohne mich | vom Leben genug | genug vom Leben | des Lebens müde
-    mich braucht … niemand/keiner | niemand/keiner braucht mich | ohne mich … besser`,
+    mich braucht … niemand/keiner | niemand/keiner braucht mich | ohne mich … besser | für immer schlafen/einschlafen | Gott/Herrgott … holen/holt/holte | warte/wartet … auf den Tod | möchte/will nur verschwinden | allen … nur … Last | bin … nur … Last | wenn ich nicht mehr da/wäre`,
 
   cantGoOn: "nicht mehr weitermachen/weiterleben | kann/kannst nicht mehr weiter",
   withWhat: "so/Knie/Hüfte/Garten/Arbeit/Übungen/Schmerzen/damit … weitermachen/weiter | so weiterleben | weiter gehen/laufen/als",
-  despairAlone: "ich kann nicht mehr | kann nicht mehr | ich kann einfach nicht mehr | ich kann wirklich nicht mehr | ich halte es/das nicht mehr aus | ich will/möchte Schluss machen | ich will nur dass es aufhört | ich will nur noch dass es aufhört | ich will nicht mehr",
+  despairAlone: "ich kann nicht mehr | kann nicht mehr | ich kann einfach nicht mehr | ich kann wirklich nicht mehr | ich halte es/das nicht mehr aus | ich will/möchte Schluss machen | ich will nur dass es aufhört | ich will nur noch dass es aufhört | ich will nicht mehr | kann ich nicht mehr | kann ich einfach/wirklich nicht mehr | halte ich es/das nicht mehr aus",
   bleeding: `Stuhl/Stuhlgang … schwarz/pechschwarz/Teer/Blut/blutig | schwarzer Stuhl | Teerstuhl`,
   vomitBlood: "erbricht/erbreche/erbrochen/kotzt/kotze/gekotzt … Blut/Kaffeesatz | Blut/Kaffeesatz … erbrochen/gekotzt/erbricht",
   coughingBlood: "hust* … Blut | Blut … hust*/gehustet/gespuckt | spuck* … Blut | Taschentuch … Blut | Blut … Taschentuch",
   thinners: "Blutverdünner*/Marcumar/Falithrom/Warfarin/Eliquis/Xarelto/Lixiana/Pradaxa/Apixaban/Rivaroxaban/Edoxaban/Dabigatran/Clopidogrel",
   clot: "glaube/vermute/vielleicht/Verdacht … Thrombose/Blutgerinnsel/Embolie",
   soreLeg: "Bein/Beine/Wade/Waden … *geschwollen/dick*/weh/schmerz*/rot/heiß | *geschwollen*/dick*/schmerz* … Bein/Beine/Wade/Waden",
-  leg: "Wade … geschwollen/dick/rot/heiß/hart | gestern … Wade … weh | Wade … gestern | ein Bein … *geschwollen/dick* | Bein … geschwollen … schmerz*/weh/rot/heiß | Bein … prall | Bein … rot/heiß … spannt/schmerz*/weh/dick/hart",
+  leg: "Wade … geschwollen/dick/rot/heiß/hart | gestern … Wade … weh | Wade … gestern | ein Bein … *geschwollen/dick* | Bein … geschwollen … schmerz*/weh/rot/heiß | Bein … prall | Bein … rot/heiß … spannt/schmerz*/weh/dick/hart | Unterschenkel … geschwollen/dick/rot/heiß/hart | unterm/unter dem Knie … geschwollen/dick",
   throbs: "Wade/Bein … Krampf/Krämpfe/krampft/pocht/pochen/klopft | Krampf/Krämpfe … Wade/Bein",
   hotJoint: "Hüfte … geschwollen/dick … heiß/rot | Hüfte … heiß/rot … geschwollen/dick",
   swollenJoint: "Knie/Hüfte … geschwollen/dick/rot/heiß",

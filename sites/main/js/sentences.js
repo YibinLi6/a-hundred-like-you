@@ -78,6 +78,14 @@ export function sentencesIn(code) {
     return compose(say, say.could(question), say.when(question));
   };
 
+  // The groups of a figure, each as its reference in a clause. people as in behind().
+  const groupsOf = ({ id }, people) => (pairs) => pairs.filter(([what]) => !people || people[what]?.people > 0).map(([what, text]) => text.replace("{n}", `[${what}:${id}]`));
+  // "30 more could, but with more difficulty", "58 could not"
+  const othersIn = (say, question, groups) => groups(say.others(question).map((text, i, { length }) => [i === length - 1 ? "rest" : "partly", text]));
+  const figureOf = (question, group = "like_me") => about(question, (say, could, when) => (group === "everyone"
+    ? say.everyone(`[everyone:${question.id}]`, could, when)
+    : say.likeYou(`[count:${question.id}]`, could, when)));
+
   return {
     ...own,
 
@@ -85,9 +93,27 @@ export function sentencesIn(code) {
     labelled: (about, text) => own.labelled?.(about, text) ?? `${about.join(", ")}: ${text}`,
 
     /** "[count:knee-kneel] of 100 people like you could kneel down and get up again, about ..." */
-    figureOf: (question, group = "like_me") => about(question, (say, could, when) => (group === "everyone"
-      ? say.everyone(`[everyone:${question.id}]`, could, when)
-      : say.likeYou(`[count:${question.id}]`, could, when))),
+    figureOf,
+
+    /**
+     * What somebody hears who asks how many could do something: one question with what became of the others, or two.
+     *
+     * :param isForecast: they ask what will become of them
+     * :param people: as in behind()
+     */
+    counted: ([question, second], isForecast = false, people = null) => {
+      const others = second || isForecast ? [] : othersIn(own.could(question) ? own : english, question, groupsOf(question, people));
+      return joined([figureOf(question), second ? figureOf(second) : "", others.length ? inOne(others) : "", isForecast ? own.notAForecast : ""]);
+    },
+
+    /**
+     * The same for everyone, while the visitor has not told enough for anybody to be like them.
+     *
+     * :param joint: the joint they mean, or null when there is a figure for each
+     * :param leftOut: the names of the regions that are not in these figures, from Visit.leftOutOf
+     */
+    ofAll: (questions, { joint, leftOut }) => joined([...questions.map((question) => figureOf(question, "everyone")), missing(leftOut),
+      ...(!joint && questions.length > 1 ? [own.ofEveryone, own.whichJoint] : questions.some(({ traits }) => traits.length) ? [own.ofEveryone, own.thenLikeYou] : [])]),
 
     /** How the figure of people like the visitor compares with everyone's. */
     comparisonOf: (question) => about(question, (say, could) => say.compared(`[count:${question.id}]`, could, `[everyone:${question.id}]`)),
@@ -101,9 +127,7 @@ export function sentencesIn(code) {
      */
     behind: (question, people = null) => {
       const say = own.could(question) ? own : english;
-      const texts = say.others(question);
-      const groups = (pairs) => pairs.filter(([what]) => !people || people[what]?.people > 0).map(([what, text]) => text.replace("{n}", `[${what}:${question.id}]`));
-      const others = groups(texts.map((text, i) => [i === texts.length - 1 ? "rest" : "partly", text]));
+      const groups = groupsOf(question, people), others = othersIn(say, question, groups);
       if (!question.traits.includes("now") || (people && !people.same)) return others.length ? inOne(others) : "";
       const [better, same, worse, onlySame, noneWorse] = say.thanBefore;
       const hasBetter = !people || people.better.people > 0;
@@ -204,6 +228,8 @@ export function withTheTaps(visit, text) {
   for (const question of visit.counted()) {
     if (text === say.behind(question)) return say.behind(question, visit.beyond(question.id));
     if (text === say.alike(question)) return say.alike(question, visit.shown(question.id));
+    const counted = say.counted([question]);
+    if (text.includes(counted)) return text.replace(counted, () => say.counted([question], false, visit.beyond(question.id)));
   }
   return text;
 }
