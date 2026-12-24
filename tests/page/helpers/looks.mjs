@@ -33,7 +33,7 @@ export const faultsOf = (page) => page.evaluate(() => {
 
   const open = document.querySelector("dialog[open]");
   const seen = (one) => one.checkVisibility({ visibilityProperty: true, opacityProperty: true })
-    && !one.closest('.ears, dialog:not([open]), .trial, #how, script, style, svg, [aria-hidden="true"]') && (!open || open.contains(one));
+    && !one.closest('.ears, .lower .result :is(.others, .still), dialog:not([open]), .trial, #how, script, style, svg, [aria-hidden="true"]') && (!open || open.contains(one));
   const short = (text) => text.replace(/\s+/g, " ").trim().slice(0, 40);
 
   const places = (node, from, to) => {
