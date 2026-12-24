@@ -226,7 +226,9 @@ It does **not** protect against these:
 - **False keys in the list.** That is why every desk has to compare the list number with every other
   desk itself.
 - **A desk that makes numbers up.** The signature shows who published a table. It can't show that the
-  table is true.
+  table is true, and one false table is enough to make the total say anything. A hidden table can hold any
+  number, also less than nobody, and the desk that publishes last can work out what all the others have
+  together. `verify` notices only what contradicts the desks' own figures, if they give any.
 - **A desk that publishes rubbish.** Then nothing cancels, and the region can't be added up. `verify`
   notices that, unless a table has only a few cells. But nobody can prove which desk it was, because
   every hidden table looks like rubbish. All have to start again with new keys and a new list.

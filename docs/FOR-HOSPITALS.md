@@ -79,7 +79,7 @@ There is [no one rule](https://www.gov.uk/government/publications/ukhsa-official
 
 ### Who is responsible for what?
 
-Each hospital for its own answers, counts and key. Nobody holds everyone's answers, and whoever puts the tables together can't open a single one, as long as each year is published only once. But you decide together what is counted, and how. That may make you joint controllers, who need an arrangement about who does what ([Article 26](https://www.legislation.gov.uk/eur/2016/679/article/26)).
+Each hospital for its own answers, counts and key. Nobody holds everyone's answers, and whoever puts the tables together can't open a single one, as long as each year is published only once. One false table can make the total say anything, and nobody sees whose it is. You decide together what is counted, and how. That may make you joint controllers, who need an arrangement about who does what ([Article 26](https://www.legislation.gov.uk/eur/2016/679/article/26)).
 
 ### How long does it last?
 

@@ -4,9 +4,12 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, rmSync } from "node:fs";
 import { after, before, test } from "node:test";
-import { fromTableFile } from "../../kit/lib/bytes.js";
+import { FEWEST_PEOPLE, ofHundred } from "../../kit/lib/answer.js";
+import { fromTableFile, toTableFile } from "../../kit/lib/bytes.js";
 import { catalogueHash } from "../../kit/lib/catalogue.js";
 import { addUp, toCounts } from "../../kit/lib/hide.js";
+import { openRegion } from "../../kit/lib/open.js";
+import { countedBehind } from "../../kit/lib/own.js";
 import { withFewPeople, withOneAnswer } from "../../kit/lib/totals.js";
 import { Clinics, CLINICS } from "./clinics.mjs";
 
@@ -95,4 +98,35 @@ test("a group that is large enough but gave only one answer is named, because ev
   assert.deepEqual(withOneAnswer([total({ [worseAndAnxious]: 5 })], 5), [total({ [worseAndAnxious]: 5 })], "unless a region chose another number");
   assert.match(clinics.must(...clinics.bundling(), "--smallest", "2"), /^In (\d) of 3 totals, .*\n.*\n.*\n\nIn \d of 3 totals, everybody in some groups of 2 people or more gave the same answer: ".*"\.\nWhoever knows that somebody belongs to such a group/m);
   assert.match(README, /A group can be large enough and still give everybody in it away/);
+});
+
+test("a false table that contradicts the desks' own figures is noticed", async (t) => {
+  // All three clinics give figures of their own. West then says that everybody in the whole region can read
+  // easily. The number of people stays the same in every group, so nothing looks odd in the sum itself.
+  const open = new Clinics().publishAll({ "own-figures": true });
+  t.after(open.remove);
+  const { layout, counts } = await (await openRegion(async (file) => new Uint8Array(open.read("site", file)))).total("read");
+  const table = fromTableFile(open.read("site", "west", "tables", "read.bin")), levels = layout.levels.length, best = layout.counted.at(-1);
+  counts.forEach((people, cell) => {
+    table[cell] -= people;
+    table[cell - (cell % levels) + best] += people;
+  });
+  open.write("site/west/tables/read.bin", toTableFile(table));
+  await open.resign("site", "west");
+  open.repack("site");
+  assert.match(open.must("combine", "site", "--question", "read"), /everyone +100 of 100/, "one desk of three decided that");
+  const { status, out } = open.run("verify", "site");
+  assert.equal(status, 1);
+  assert.match(out, /^ {2}PROBLEM +"read": added up, 285 of 285 people gave an answer that counts\. By the desks' own figures it can only be 2\d\d to 2\d\d\. At least one desk's hidden table holds something else than it says in the open\.$/m);
+  assert.match(README, /one false table is enough to make the total say anything/);
+  assert.match(FOR_HOSPITALS, /One false table can make the total say anything/);
+});
+
+test("no honest desk is ever accused, however its figures were rounded", () => {
+  for (let people = FEWEST_PEOPLE; people <= 250; people += 1) {
+    for (let can = 0; can <= people; can += 1) {
+      const limit = countedBehind({ read: { people: Math.round(people / 5) * 5, of100: ofHundred(can / people) } }, "read");
+      assert.ok(limit.least <= can && can <= limit.most, `${can} of ${people} people, but the check allows only ${limit.least} to ${limit.most}`);
+    }
+  }
 });
