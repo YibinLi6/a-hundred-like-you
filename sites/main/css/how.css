@@ -49,10 +49,10 @@
 
 /* And the other way round. What our guide says comes back on a note of its own. */
 .guided > .t-say { margin-top: 4.5rem; }
-.guided > .t-say + .btn { justify-self: start; margin-top: 4.5rem; }
+.guided > .t-say + .row { align-items: center; gap: .25rem 2rem; margin-top: 4.5rem; }
 .back { grid-template: "who question taker desk" auto "who reply reply desk" 1fr / 15.75rem minmax(0, 1fr) var(--tall) 12rem; row-gap: 1rem; margin-top: 2rem; }
 .back .who { grid-area: who; display: flex; justify-content: space-between; }
-.back .who b { width: min-content; }
+.back .who b { width: min-content; word-break: keep-all; } /* one word per line, also in Chinese */
 .back .giver { height: 14.5rem; }
 .back .taker { grid-area: taker; }
 .back .desk { grid-area: desk; padding-inline-start: 1.5rem; }
@@ -119,7 +119,7 @@
   .notes li .taker { grid-area: desk; }
   .notes li p { grid-area: name; align-self: end; padding: 0; }
   .guided > .t-say { margin-top: 2.5rem; }
-  .guided > .t-say + .btn { align-self: start; margin-top: 0; }
+  .guided > .t-say + .row { margin-top: 0; }
   .back { grid-template: "who who" auto "question question" auto "desk taker" auto "reply reply" auto / minmax(0, 1fr) var(--tall); gap: 0; }
   .back .who { justify-content: start; align-items: end; gap: 1.25rem; margin-bottom: 1.25rem; }
   .back .who b { order: 1; }

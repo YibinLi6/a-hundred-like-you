@@ -25,9 +25,10 @@ export default {
   everyone: (all) => `Din toți oamenii au fost ${all} din 100.`,
   ages: (could, a, b, c, d) => `Din 100 de oameni sub 60 de ani, ${a} ${could}. Între 60 și 69 de ani au fost ${b}, între 70 și 79 de ani au fost ${c}, iar de la 80 de ani în sus au fost ${d}.`,
   hardly: "Aproape că nu este nicio diferență.",
+  chance: "Diferența aceasta poate veni doar din întâmplare.",
 
   bothLikeYou: (who, n, could, others, m) => `Printre oamenii care în rest au pornit ca dumneavoastră, din 100 de ${who}, ${n} ${could}, iar din 100 de ${others}, ${m}.`,
-  ofEveryone: (who, n, others, m) => `Din toți oamenii au fost ${n} din 100 de ${who} și ${m} din 100 de ${others}.`,
+  ofEveryone: (n, m) => `Din toți oamenii au fost ${n} și ${m}.`,
   whoLikeYou: (age) => `${WHO.age[age]} ${ALIKE}`,
   everyoneLikeYou: (all) => `Din toți oamenii ${ALIKE} au fost ${all} din 100.`,
   agesLikeYou: (could, a, b, c, d) => `Din 100 de oameni sub 60 de ani ${ALIKE}, ${a} ${could}. Între 60 și 69 de ani au fost ${b}, între 70 și 79 de ani au fost ${c}, iar de la 80 de ani în sus au fost ${d}.`,
@@ -41,7 +42,7 @@ export default {
   butOf: (who, n) => `Dar din 100 de ${who}, au fost ${n}.`,
   butOfBoth: (who, n, others, m) => `Dar din 100 de ${who}, au fost ${n}, iar din 100 de ${others}, ${m}.`,
   asEveryone: `La oamenii ${ALIKE} a fost aproape la fel ca la toți.`,
-  littleDifference: "Ce aveți în comun cu ei schimba puțin aici.",
+  littleDifference: "Numărând după câte un singur lucru, a fost tot aproape la fel.",
   untold: "Nu ați spus nimic despre dumneavoastră aici, de aceea cifra de pe pagină este pentru toți.",
   oneForAll: (all) => `La această întrebare oamenii nu se deosebesc prin nimic din ce au spus, de aceea există o singură cifră pentru toți: ${all} din 100.`,
 

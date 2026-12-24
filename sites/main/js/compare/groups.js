@@ -32,7 +32,29 @@ export const WHY = "why";
 export const FACTS = Object.keys(GROUPS);
 
 export const inHundred = ({ share }) => ofHundred(share);
-export const isClose = (one, other) => Math.abs(inHundred(one) - inHundred(other)) <= CLOSE;
+const isClose = (one, other) => Math.abs(inHundred(one) - inHundred(other)) <= CLOSE;
+
+/**
+ * Whether chance alone could set two shares as far apart as they are: the usual test, at 95 of 100. The range on the page is
+ * wider. It also has in it what one year differs from the next, and that is more than chance.
+ *
+ * :param isPart: whether the people of the first one are among those of the second
+ */
+function couldBeChance(one, other, isPart) {
+  const both = isPart ? other.share : (one.can + other.can) / (one.people + other.people);
+  return (one.share - other.share) ** 2 <= 1.96 ** 2 * both * (1 - both) * (1 / one.people + (isPart ? -1 : 1) / other.people);
+}
+
+/**
+ * What there is to say about how far some figures lie apart: "hardly" when no two of them are more than two of a hundred
+ * apart, "chance" when chance alone could set them as far apart as they are, or null. isPart is as above, for two figures.
+ */
+export function apart(steps, { isPart = false } = {}) {
+  const pairs = steps.flatMap((one, i) => steps.slice(i + 1).map((other) => [one, other]));
+  if (!pairs.length) return null;
+  if (pairs.every(([one, other]) => isClose(one, other))) return "hardly";
+  return pairs.every(([one, other]) => isClose(one, other) || couldBeChance(one, other, isPart)) ? "chance" : null;
+}
 
 const isEnough = (step) => step?.people >= ENOUGH_PEOPLE;
 /** Several things that people have in common, always in the same order. */
@@ -148,43 +170,46 @@ export class Groups {
    *   "few"       too few people are like them. first is what differs most among the things they told
    *   "same"      the figure is much the same as everyone's, and so is each fact alone
    *   "mixed"     it is much the same, but not for each fact alone: first and second are those that differ most, either way
+   *   "chance"    it is another one, but chance alone could do that. There are few people like them then
    *   "alone"     they told one thing, so first is all there is
-   *   "both"      two facts differ equally much, and nothing differs more
+   *   "both"      first and second differ much the same, and nothing differs more
    *   "against"   first differs most in the direction of their figure, and second even more in the other one
    *   "largest"   first is the largest difference
    */
   explain(question, { answer, step, tooFew }) {
     const { everyone } = answer, mine = answer.steps[step];
-    const all = inHundred(everyone), apart = (one) => inHundred(one.step) - all;
+    const all = inHundred(everyone), away = (one) => inHundred(one.step) - all;
     const found = (kind, first = null, second = null) => ({ kind, first, second });
     if (!question.traits.length) return found("one");
     const largestOf = (facts, way) => facts.reduce((most, one) => (way(one) > way(most ?? one) ? one : most ?? one), null);
-    const isAway = (one) => one && Math.abs(apart(one)) > CLOSE;
+    const isAway = (one) => one && Math.abs(away(one)) > CLOSE;
     if (!mine) {
       const told = Object.fromEntries(Object.entries(answer.about).filter(([fact, value]) => question.traits.includes(fact) && value !== "?"));
       if (!Object.keys(told).length || !tooFew) return found("untold");
-      const first = largestOf(this.oneByOne(question, { match: told }), (one) => Math.abs(apart(one)));
+      const first = largestOf(this.oneByOne(question, { match: told }), (one) => Math.abs(away(one)));
       return found("few", isAway(first) ? first : null);
     }
     const facts = this.oneByOne(question, mine), total = inHundred(mine) - all, up = Math.sign(total);
-    const highest = largestOf(facts, apart), lowest = largestOf(facts, (one) => -apart(one));
+    const highest = largestOf(facts, away), lowest = largestOf(facts, (one) => -away(one));
     if (Math.abs(total) <= CLOSE) {
       const [first, second] = [lowest, highest].filter(isAway);
       return first ? found("mixed", first, second === first ? null : second ?? null) : found("same");
     }
+    if (couldBeChance(mine, everyone, true)) return found("chance");
     const [first, other] = up > 0 ? [highest, lowest] : [lowest, highest];
     if (facts.length < 2) return found("alone", first);
-    if (Math.abs(apart(other)) > Math.abs(apart(first))) return found("against", first, other);
-    const second = facts.find((one) => one !== first && apart(one) === apart(first));
-    return second ? found("both", first, second) : found("largest", first);
+    if (Math.abs(away(other)) > Math.abs(away(first))) return found("against", first, other);
+    const second = largestOf(facts.filter((one) => one !== first), (one) => up * away(one));
+    return isAway(second) && isClose(first.step, second.step) ? found("both", first, second) : found("largest", first);
   }
 
   /**
    * The rows of a comparison, for the page alone: [{ match, step, isEveryone, isTheirs }]. A step is null when fewer than 100
    * people have all of `match` in common.
    *
-   * :param by: "why" for everyone, then each single thing that people have in common with the visitor, one step after the
-   *   other towards the people like them. Or a fact, but not the age: a row for each of its values
+   * :param by: "why" for everyone, then each single thing that people have in common with the visitor, in the order in which
+   *   the visitor was asked, and last the people like them. Sorted by size, they would look like steps that add up. Or a
+   *   fact, but not the age: a row for each of its values
    * :param match: somebody who has several things in common, instead of `by`
    * :param ofAll: whether the rows of a fact are of everybody, and not only of the people who were like the visitor otherwise
    * :param shown: what Visit.shown returned. While it shows everyone, they are of everybody, too
@@ -198,8 +223,8 @@ export class Groups {
       return [first, ...each(Object.entries(inOrder(match))), ...(isMine ? [] : [{ match, step: this.whole(question, match) }]), ...last];
     }
     if (by === WHY) {
-      const way = mine ? Math.sign(mine.share - everyone.share) : 0, steps = mine ? each(Object.entries(inOrder(mine.match))).filter((one) => one.step) : [];
-      return [first, ...(steps.length > 1 ? steps.sort((a, b) => way * (a.step.share - b.step.share)) : []), ...last];
+      const single = mine ? each(Object.entries(inOrder(mine.match))).filter((one) => one.step) : [];
+      return [first, ...(single.length > 1 ? single : []), ...last];
     }
     const { [by]: _, ...others } = (group === "everyone" || ofAll ? null : mine?.match) ?? {};
     return Object.keys(GROUPS[by]).map((value) => {

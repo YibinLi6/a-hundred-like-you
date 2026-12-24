@@ -5,7 +5,7 @@
 
 import { callsForHelp } from "../agents/help.js";
 import { languagesOf } from "../agents/language.js";
-import { HAN, patternOf, readAs } from "../agents/phrases.js";
+import { HAN, matchesOf, patternOf, quick, readAs } from "../agents/phrases.js";
 import { CLAIMS } from "./claims.js";
 import { NUMBER_WORDS } from "./number-words.js";
 
@@ -31,7 +31,7 @@ function rulesOf(code) {
   const words = CLAIMS.get(code);
   const gap = HAN.test(words.share) ? "" : " ";
   const line = (name) => (words[name] ? `(?:${patternOf(words[name], words)})` : "(?!)");
-  const whole = (source) => new RegExp(gap ? `(?<=^| )(?:${source})(?= |$)` : source, "gu");
+  const pattern = (source) => new RegExp(gap ? `(?<=^| )(?:${source})(?= |$)` : source, "gu"), whole = (source) => quick(pattern(source));
   const some = (names, most) => `(?:(?:${names.map(line).join("|")})${gap}){0,${most}}`;
   const any = (...names) => `(?:${names.map(line).join("|")})`;
   const numbers = (few) => `(?<!(?:^| )(?:${NOT_COUNTED}) )(?<made>(?:(?:${few}) (?:${OR} )?)?(?:${few}))`;
@@ -66,7 +66,7 @@ function rulesOf(code) {
     us: Object.entries(words.us.trim().split(/\s*[|\n]\s*/).reduce((left, phrase) => {
       const last = phrase.split(" ").at(-1);
       return { ...left, [last]: [...(left[last] ?? []), phrase] };
-    }, {})).map(([last, phrases]) => ({ last: whole(patternOf(last, words)), finds: phrases.map((phrase) => whole(patternOf(phrase, words))) })),
+    }, {})).map(([last, phrases]) => ({ last: pattern(patternOf(last, words)), finds: phrases.map((phrase) => pattern(patternOf(phrase, words))) })),
     ...Object.fromEntries(["own", "fine", "unless"].map((name) => [name, whole(line(name))])),
     given: whole(any("outsider", "hands")),
     hands: whole(line("hands")),
@@ -125,7 +125,7 @@ export function findShares(text) {
       const loud = without(read);
       const ways = isTalk ? rules : [...rules, ...often]; // "People often ask that" is no claim
       const isFree = (kind, from, { length }) => kind === "risk" && isWarning(sentence, read.slice(0, from + length));
-      const places = (way, kind) => [...loud.matchAll(way)].filter(({ index: from, groups: { made } }) => !isFree(kind, from, made)).map(({ index: from, groups: { made } }) => ({
+      const places = (way, kind) => matchesOf(loud, way).filter(({ index: from, groups: { made } }) => !isFree(kind, from, made)).map(({ index: from, groups: { made } }) => ({
         start: index + at[from], end: index + at[from + made.length - 1] + 1, kind, key: `${kind}:${made}`,
       }));
       return [...places(risk, "risk"), ...ways.flatMap((way) => places(way, "share"))].filter(({ start }) => !AFTER_FIGURE.test(text.slice(0, start)));

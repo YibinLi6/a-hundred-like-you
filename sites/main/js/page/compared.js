@@ -1,6 +1,6 @@
 // The rows of "Why 12 and not 30?" (compare.js): groups of people one below the other, each with its number and with its
-// hundred side by side. They lead from everyone to the people like the visitor, one thing in common after the other. A tap
-// on a few words counts again by something else: by how it was before the operation, by women and men, by age.
+// hundred side by side. First everyone, then all who have one thing in common with the visitor, and last the people like
+// them. A tap on a few words counts again by something else: by how it was before the operation, by women and men, by age.
 //
 // All of that is added up here in the page, from the tables that are here already. Only the desks' tables don't hold age.
 // So the figures for the four ages come from a file of their own (tools/ages.mjs), and this part says so.
@@ -10,9 +10,9 @@ import { cast, drawPerson, SCENES, SvgPen } from "../../crowd/draw.js";
 import { ENOUGH_PEOPLE, ofHundred } from "../../kit/lib/answer.js";
 import { calm, el, fill, label } from "../../ui/dom.js";
 import { capital, t, together } from "../../ui/translate.js";
-import { AGE, WHY } from "../compare/groups.js";
+import { AGE, apart, WHY } from "../compare/groups.js";
 import { sayGroup } from "../compare/on-stage.js";
-import { firstTitle, keepingPlace } from "./compare.js";
+import { firstTitle, isAnother, keepingPlace } from "./compare.js";
 import { addStyles } from "./styles.js";
 import { forWhom, fromMe } from "./wording.js";
 
@@ -28,6 +28,9 @@ const COUNTED_BY = {
 };
 /** In the order of AGES in count/ages.js. */
 const AGED = [t`Under 60`, t`60 to 69`, t`70 to 79`, t`80 or over`];
+
+/** What stands below rows that lie no further apart than this, as apart() in groups.js calls it. */
+const NO_CAUSE = { hardly: t`That is hardly a difference.`, chance: t`Chance alone could make that difference.` };
 
 /** With fewer people than this, chance moves a figure by some points. Then each row tells how many they are. */
 const FEW = 1000;
@@ -61,7 +64,7 @@ export async function compared(page, { part, title, body, stage }) {
     return isThere ? open : { by: hasWhy ? WHY : AGE };
   }
 
-  /** The rows as they are shown: [{ name, step, tap?, isOn }]. `unknown` is of how many of 100 people the files don't tell the age. */
+  /** The rows as they are shown: [{ name, step, tap?, isOn }]. `unknown`, for the ages, is of how many of 100 people the files don't tell it. */
   async function read(question, shown, { by, match, ofAll }) {
     const { answer, step, group } = shown, mine = group === "everyone" || ofAll ? null : answer.steps[step];
     if (by === AGE && !match) {
@@ -102,23 +105,25 @@ export async function compared(page, { part, title, body, stage }) {
       if (row.isEveryone || row.isTheirs) visit.choose(question.id, row.isEveryone ? "everyone" : step);
       stage(row.isEveryone || row.isTheirs ? null : { step: row.step, said: sayGroup(question, answer, row.step) });
     };
-    const hasFew = unknown !== undefined || all.some((row) => row.step && row.step.people < FEW), first = firstTitle(page, shown);
+    const isAges = by === AGE && !match, hasFew = all.some((row) => row.step && row.step.people < FEW), first = firstTitle(page, shown);
     body.classList.toggle("to-come", isWaiting);
     fill(title, match ? t`How was it for others?` : by === WHY ? first : fromMe(COUNTED_BY[by][0], page.whose));
     fill(about, isLikeYou && forWhom(t`People like you otherwise`, page.whose));
     const now = JSON.stringify([question.id, by, match, isLikeYou]);
     if (now !== last) rows.classList.remove("seen"); // so they come in once more
     last = isWaiting ? "" : now;
-    fill(rows, all.map((row, i) => draw({ ...row, tap: row.canStand && tap(row), isOn: isOn(row) }, i, hasFew)));
-    const chance = hasFew && t`The fewer people there are, the more chance moves a figure.`;
-    const why = [t`Nobody can say what caused it.`, forWhom(t`These people only had this in common with you.`, page.whose)];
-    fill(honest, by === AGE ? chance : by === WHY && !match ? why.flatMap((line) => [el("span", {}, line), " "]) : t`Nobody can say what caused the difference.`);
-    fill(small, by === AGE ? together(t`These four are counted from NHS England's files, not by the desks.`, t`For ${unknown} of 100 people with ${NEW_JOINT[question.joint]}, the files don't tell the age.`) : chance);
-    const more = [...question.traits, AGE].filter((fact) => (fact !== by || match) && visit.comparison.canCount(question, fact)), isWhy = by === WHY && !match;
+    fill(rows, all.map((row, i) => draw({ ...row, tap: row.canStand && tap(row), isOn: isOn(row) }, i, hasFew || isAges)));
+    const isWhy = by === WHY && !match, chance = t`The fewer people there are, the more chance moves a figure.`;
+    const noCause = NO_CAUSE[apart(all.flatMap((row) => row.step ?? []))], cause = isWhy && isAnother(shown) ? t`Nobody can say what caused it.` : t`Nobody can say what caused the difference.`;
+    fill(honest, el("span", {}, noCause ?? (isAges ? chance : cause)), (isWhy || match) && all.length > 2 && [" ", el("span", {}, t`Compare each row with the first one.`)]);
+    const source = isAges && together(t`These four are counted from NHS England's files, not by the desks.`, t`For ${unknown} of 100 people with ${NEW_JOINT[question.joint]}, the files don't tell the age.`);
+    const hasChance = hasFew && (noCause || !isAges); // or the line above has said it already
+    fill(small, (hasChance || source) && together(hasChance && chance, source));
+    const more = [...question.traits, AGE].filter((fact) => (fact !== by || match) && visit.comparison.canCount(question, fact));
     const words = (text, what) => el("button", { class: "words", type: "button", onClick: () => count({ question: question.id, by: what }) }, text);
     fill(others, answer.steps[step] && !isWhy && words(first, WHY), more.length > 0 && el("span", {}, t`Count again by`), more.map((fact) => words(COUNTED_BY[fact][1], fact)));
     if (!rows.isConnected) fill(body, about, rows, honest, small, others);
-    requestAnimationFrame(() => { if (rows.getBoundingClientRect().top < innerHeight * 0.8) seen(); });
+    requestAnimationFrame(() => { if (rows.offsetParent && rows.getBoundingClientRect().top < innerHeight * 0.8) seen(); });
   }
 
   return {
@@ -127,7 +132,7 @@ export async function compared(page, { part, title, body, stage }) {
       const mine = ++run, shown = visit.shown(question.id), view = wanted(question, shown);
       body.setAttribute("aria-busy", "true");
       const coming = read(question, shown, view);
-      if (!rows.isConnected && view.by === AGE && !view.match) keepingPlace(part, () => write(question, staged, shown, view, { all: AGED.map((name) => ({ name, step: { people: FEW, share: 0.1 } })), unknown: 10 }, true));
+      if (!rows.isConnected && view.by === AGE && !view.match) keepingPlace(part, () => write(question, staged, shown, view, { all: AGED.map((name, i) => ({ name, step: { people: FEW, share: (i + 1) / 10 } })), unknown: 10 }, true));
       const told = await coming;
       if (mine !== run) return;
       body.removeAttribute("aria-busy");

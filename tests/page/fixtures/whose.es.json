@@ -20,7 +20,13 @@
       "Mi madre vive conmigo y no puede bajar las escaleras",
       "Hola, mi madre quiere volver a bailar",
       "Mi pobre madre ya no puede dormir por la noche",
-      "MI MADRE NO PUEDE CAMINAR"
+      "MI MADRE NO PUEDE CAMINAR",
+      "A mi madre la operan de la rodilla en marzo. Vive sola. Quiere arrodillarse en su jardín y dormir toda la noche.",
+      "A mi madre la van a operar de la cadera",
+      "Mi madre se opera de la rodilla en marzo",
+      "Mi madre va a operarse de la rodilla",
+      "Van a operar a mi madre de la rodilla",
+      "Operan a mi madre en marzo. Quiere subir escaleras"
     ],
     "mum": [
       "Mi mamá ya no puede ponerse los calcetines",
@@ -29,14 +35,17 @@
     ],
     "father": [
       "Mi padre necesita una prótesis de rodilla. Quiere volver a pasear",
-      "la rodilla mala de mi padre no le deja dormir"
+      "la rodilla mala de mi padre no le deja dormir",
+      "A mi padre lo operan de la rodilla",
+      "A mi padre le operan de la rodilla"
     ],
     "dad": [
       "Mi papá cojea mucho"
     ],
     "husband": [
       "Mi marido cojea",
-      "A mi esposo le cuesta subir las escaleras"
+      "A mi esposo le cuesta subir las escaleras",
+      "Mi marido se opera en mayo de la cadera, quiere volver a jugar al golf"
     ],
     "wife": [
       "Mi mujer tiene dolor en la cadera por la noche",
@@ -45,7 +54,8 @@
     ],
     "grandmother": [
       "Mi abuela de 85 años no puede levantarse de la silla",
-      "A nuestra abuela le gustaría volver a arrodillarse en misa"
+      "A nuestra abuela le gustaría volver a arrodillarse en misa",
+      "Mi abuela entra en quirófano el lunes, es la cadera"
     ],
     "mother-in-law": [
       "Pregunto por mi suegra. No puede arrodillarse"
@@ -85,6 +95,11 @@
     "Mum can't get her socks on",
     "estar ahí para mi madre",
     "Mi marido no conduce, tengo que ir en autobús",
-    "Mi madre me necesita, tengo que poder levantarla"
+    "Mi madre me necesita, tengo que poder levantarla",
+    "A mi madre la operaron y le fue mal. Quiero caminar sin dolor",
+    "A mi hermana la operaron y está encantada. ¿Merece la pena?",
+    "Me operan en marzo. A mi marido lo operaron el año pasado",
+    "A mi madre la cuido yo, y tengo mal la cadera",
+    "Me van a operar y a mi marido lo veo preocupado"
   ]
 }
