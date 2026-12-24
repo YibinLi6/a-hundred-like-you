@@ -22,9 +22,10 @@ export default {
   everyone: (all) => `Sur l'ensemble des personnes, c'était ${all} sur 100.`,
   ages: (could, a, b, c, d) => `Sur 100 personnes de moins de 60 ans, ${a} ${could}. Entre 60 et 69 ans, c'était ${b}, entre 70 et 79 ans, ${c}, et à partir de 80 ans, ${d}.`,
   hardly: "Il n'y a presque pas de différence.",
+  chance: "Le hasard seul pourrait expliquer cette différence.",
 
   bothLikeYou: (who, n, could, others, m) => `Parmi les personnes qui ont commencé comme vous pour tout le reste, sur 100 ${who}, ${n} ${could}, et sur 100 ${others}, ${m}.`,
-  ofEveryone: (who, n, others, m) => `Sur l'ensemble des personnes, c'était ${n} sur 100 ${who} et ${m} sur 100 ${others}.`,
+  ofEveryone: (n, m) => `Sur l'ensemble des personnes, c'était ${n} et ${m}.`,
   whoLikeYou: (age) => `${WHO.age[age]} qui ont commencé comme vous`,
   everyoneLikeYou: (all) => `Sur l'ensemble des personnes qui ont commencé comme vous, c'était ${all} sur 100.`,
   agesLikeYou: (could, a, b, c, d) => `Sur 100 personnes de moins de 60 ans qui ont commencé comme vous, ${a} ${could}. Entre 60 et 69 ans, c'était ${b}, entre 70 et 79 ans, ${c}, et à partir de 80 ans, ${d}.`,
@@ -38,7 +39,7 @@ export default {
   butOf: (who, n) => `Mais sur 100 ${who}, c'était ${n}.`,
   butOfBoth: (who, n, others, m) => `Mais sur 100 ${who}, c'était ${n}, et sur 100 ${others}, ${m}.`,
   asEveryone: "Pour les personnes qui ont commencé comme vous, c'était à peu près comme pour tout le monde.",
-  littleDifference: "Ce que vous avez en commun avec elles changeait peu ce chiffre.",
+  littleDifference: "En comptant selon un seul point à la fois, c'était aussi à peu près pareil.",
   untold: "Vous n'avez rien dit sur vous pour cette question, le chiffre de la page est donc celui de tout le monde.",
   oneForAll: (all) => `Pour cette question, rien de ce que les gens ont dit ne les distingue, il y a donc un seul chiffre pour tous : ${all} sur 100.`,
 

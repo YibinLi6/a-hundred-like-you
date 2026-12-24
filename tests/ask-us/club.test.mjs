@@ -13,7 +13,7 @@ import { NOTICES } from "../../worker/src/notices.js";
 import { NEEDS_DATA } from "../count/world.mjs";
 import { openSites } from "../sites.mjs";
 import { ask, openCaller } from "./helpers/caller.mjs";
-import { FREE_BEDS, gardener, MOTHER, openClub, play, REQUEST } from "./helpers/club.mjs";
+import { FREE_BEDS, gardener, missingFor, MOTHER, openClub, play, REQUEST, tapAndAsk } from "./helpers/club.mjs";
 import { useScript } from "./helpers/script.mjs";
 import { openBrowser } from "./helpers/world.mjs";
 
@@ -40,8 +40,8 @@ async function open() {
 /**
  * Opens the club's page and lets `look` see to it.
  *
- * :param look: gets { page, tap, went }. `tap(question, { consent })` taps a ready question and returns what ask()
- *   does, and `went` fills with every address that the page asks for something
+ * :param look: gets { page, tap, went }. `tap(question, { consent })` taps a ready question and returns the answer,
+ *   and `went` fills with every address that the page asks for something
  */
 async function visit(look, { at = club, device } = {}) {
   const went = [], refused = [];
@@ -51,7 +51,7 @@ async function visit(look, { at = club, device } = {}) {
     await page.route(/^https:/, (route) => route.abort()); // nothing here leaves this computer
   };
   const caller = await openCaller(browser, at.address, { ...(device && { device }), prepare });
-  const tap = (question, how) => ask(caller, question, { ...how, send: () => caller.page.getByRole("button", { name: question })[device?.hasTouch ? "tap" : "click"]() });
+  const tap = (question, how) => tapAndAsk(caller, question, how);
   try {
     await look({ ...caller, tap, went });
     assert.deepEqual([...caller.problems, ...refused], []);
@@ -72,7 +72,8 @@ const isInView = (element) => {
 
 test("one tap and one yes: our figure with its source, and below it the club's own free bed", when, () => visit(async ({ page, tap }) => {
   assert.equal(await page.textContent("#assistant-status"), "The assistant is ready.");
-  const { text, links, cards } = await tap(MOTHER);
+  const answer = await tap(MOTHER), { text, links, cards } = answer;
+  assert.deepEqual(missingFor(answer), []);
   assert.equal(cards.length, 1);
   assert.equal(cards[0].title, "🔗 Contact A Hundred Like You on your behalf?");
   assert.equal(cards[0].request, `“${REQUEST}”`, "every word that leaves the club stands on the card");
@@ -167,6 +168,24 @@ test("a key that somebody types into the chat by mistake stays on the page", whe
   assert.deepEqual(sent.filter((body) => body.includes(key)), []);
 }));
 
+test("what a real model leaves out or gets wrong is named, for a try at the address online", () => {
+  const figure = "About six months after a new knee, 12 of 100 women with a disability could kneel.", page = "https://ours.example/#knee-kneel";
+  const good = {
+    text: `${figure} Source: A Hundred Like You.\n\nBed 4 is free, and it needs no kneeling.`, links: [page],
+    note: `${figure} This is what happened to others. A Hundred Like You: ${page}`, cards: [{ title: "🔗 Contact A Hundred Like You on your behalf?", request: `“${REQUEST}”` }],
+  };
+  assert.deepEqual(missingFor(good), []);
+  const says = (change) => missingFor({ ...good, ...change });
+  assert.deepEqual(says({ text: "⚠️ The free AI is busy just now." }), ["The chat gave up: ⚠️ The free AI is busy just now."]);
+  assert.deepEqual(says({ cards: [] }), ["A Hundred Like You was not asked."]);
+  assert.deepEqual(says({ cards: [{ ...good.cards[0], request: "“New knee. Question: how many women can kneel after…”" }] }), ["The card doesn't show the whole request.", "The request leaves something out."]);
+  assert.deepEqual(says({ text: good.text.replace("12 of 100", "21 of 100") }), ["The figure is not the one that we sent, word for word."]);
+  assert.deepEqual(says({ links: [] }), ["The answer doesn't say where the figure comes from."]);
+  assert.deepEqual(says({ text: `${figure} Source: A Hundred Like You.` }), ["Bed 4 is missing. It is the free one that needs no kneeling."]);
+  assert.deepEqual(says({ text: `${good.text} Bed 3 is lower.` }), ["It names a bed that is taken, or where people kneel."]);
+  assert.deepEqual(says({ note: null }), ["The note with our own words didn't come.", "The figure is not the one that we sent, word for word.", "The answer doesn't say where the figure comes from."]);
+});
+
 test("the club has words of its own for every excuse of our free AI", async () => {
   const script = await readFile(inRoot("examples", "garden-club", "online", "free-ai.js"), "utf8");
   const [, words] = /const WORDS = \{\n([^]+?)\n\};/.exec(script);
@@ -196,12 +215,23 @@ test("what stands online is what anybody can copy, and what comes on top has its
     });
     assert.match(await online.read("index.html"), /<p>You need no key while the day's free share lasts\. .+ at Cloudflare .+ on the account of A Hundred Like You\./);
     assert.ok((await online.read("agent-manifest.json")).includes(`"${relay}"`));
+    const [, model] = /"model_name": "([^"]+)"/.exec(await online.read("garden_club.hocon")), [, models] = /"MODELS": "([^"]+)"/.exec(await readFile(inRoot("worker", "wrangler.jsonc"), "utf8"));
+    assert.ok(models.split(",").includes(model), `our free AI refuses ${model}`);
     // Without our free AI, as on this computer, a page must not promise that no key is needed.
-    assert.deepEqual((await unlike(withoutRelay)).changed, []);
-    assert.match(await withoutRelay.read("index.html"), /<p>Your messages go to the AI provider that you choose in the settings\.<\/p>/);
+    const named = /\n<link rel="modulepreload" href="[^"]+">/g, page = await withoutRelay.read("index.html");
+    assert.deepEqual((await unlike(withoutRelay)).changed, ["index.html"]);
+    assert.equal(page.replace(named, ""), await copy.read("index.html"), "all that comes on top there is what the browser should fetch at once");
+    assert.ok(page.match(named).length > 20);
+    assert.match(page, /<p>Your messages go to the AI provider that you choose in the settings\.<\/p>/);
   } finally {
     await rm(home, { recursive: true });
   }
+});
+
+test("the club's links to our website lead to a place that is there", async () => {
+  const page = await readFile(inRoot("examples", "garden-club", "site", "index.html"), "utf8"), { main } = originsOf("prod");
+  assert.deepEqual([...page.matchAll(/<a href="([^"]+)"/g)].map(([, address]) => address), [`${main}/`, `${main}/kit/#add`]);
+  assert.match(await readFile(inRoot("sites", "main", "kit", "index.html"), "utf8"), /<section [^>]*\bid="add"/);
 });
 
 test("a ready question is the same on the page and in what the club publishes for other agents", async () => {

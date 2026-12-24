@@ -42,6 +42,18 @@ const PASSING = [
   /\b(?:hes|shes|he is|she is|he was|she was|he s|she s|they were|theyre) (?:already |now |all |well )?back (?:at|on|to|in|doing|playing|walking|running|dancing|driving)\b(?! (?:the list|hospital|bed|pain|tablets|painkillers|square)).*$/g,
   /\b(?:was|were) (?:up|back|out|walking|dancing|running|playing|driving|on) .*\b(?:by|within|after|in|at) (?:easter|christmas|spring|summer|autumn|\w+ (?:weeks|months)|no time)\b.*$/g,
   /\boutside (?:the |a |our )?(?:\w+ )?(?:shops?|supermarket|lidl|aldi|tesco|asda|sainsburys|morrisons|spar|chemist|cafe|pub|bank)\b|\b(?:tesco|asda|sainsburys|grocery|shopping|supermarket) (?:order|delivery|van|app)\b/g,
+  // What brought it on: "an old running injury", "did it skiing", "too much football", "squash wrecked my hips", "wear and tear".
+  /\b(?:(?!(?:after|since|before|from|following|despite)\b)\w+ ){0,2}(?:injury|injuries|accident|crash)\b/g,
+  /^(?:(?:just|its|from|after) )*(?:too much|(?:\d+ )?years of|a lifetime of|a life of) (?!pain|trouble|for\b|to\b)(?!.*\b(?:want|again|cant|cannot|miss|love|able|hurts?|pain\w*|struggl\w*|hard|difficult|stop|give)\b).*$/g,
+  /(?<!\b(?:will|would|does|do|it|can|could|may|might|not|they) )\b(?:did|done|hurt|injured|twisted|tore|damaged|bust|busted|broke|knackered|buggered|smashed) (?:it|them|(?:(?:my|me|his|her|the|both) )+(?:\w+ )?(?:knees?|hips?|legs?|joints?|ankle|back)) (?:\w+ ){0,2}?\w{3,}ing\b.*$/g,
+  /^(?!.*\b(?:want|again|like to|love to|hope|cant|back|miss)\b).*\b(?:ruined|wrecked|destroyed|finished|knackered|buggered|did for|wore out|did (?:this|it) to|caused) (?:it|this|me$|him$|her$|(?:(?:my|me|his|her|both|the) )+(?:\w+ )?(?:knees?|hips?|joints?)\b)/g,
+  /\b(?:fell|fallen|came|knocked|thrown|kicked) (?:me |him |her )?off (?:my|a|an|the|his|her|our) (?!.*\b(?:want|again|like to|love to|hope|cant|back|miss)\b).*$/g,
+  /^(?:(?:just|its|only|due to|from|normal|general|plain|years of|a bit of|a lot of) )*wear$|^tear$/g,
+  // An age, where somebody writes from, and sayings: "pushing eighty", "jump the queue", "I can't stand hospitals".
+  /\b(?:pushing|hitting|going on|approaching|nearing) (?:\d\d|fifty|sixty|seventy|eighty|ninety)\b/g,
+  /^(?:(?:im|i am|we are|just) )?(?:visiting|writing|over|here) from\b.*$/g,
+  /\b(?:sail\w* through\b.*|(?:jump|skip|beat)\w* the queue|play\w* (?:it safe|up(?! front)|the (?:percentages|odds|waiting game|long game))|stand\w* by (?:me|him|her|you)|climb\w* the walls(?! (?:of|at|in)\b)|danc\w* a?round (?:it|that|the (?:question|subject|issue))|swim\w* in (?:paperwork|debt)|fish\w* for (?:answers|information|compliments)|walk\w* (?:on eggshells|out on|all over)|jump\w* through hoops|kick\w* (?:the bucket|myself|the habit))\b/g,
+  /\b(?:cant|cannot|couldnt) stand (?:my|hospitals?|doctors?|surgeons?|needles?|injections?|blood|people|him|her|them|it|the (?:thought|idea|sight|smell|noise|waiting|pain|food|surgeon|doctor))\b.*$/g,
   // What they did for a living once.
   /\bused to work (?:in|at|as|for|on|with)\b.*$/g,
   /\bworked (?:as|in|at|for|on|with)\b.*$/g,
@@ -105,7 +117,7 @@ const hasSign = once((sentence) => SIGN.test(sentence.replace(STILL_WORKS, "i ")
  */
 export const isOnlyTold = (clause, sentence, all = sentence, isForThem = false) => TELLS.test(clause) && !hasSign(sentence) && !(isForThem && REGULARLY.test(sentence)) && !isShort(all);
 
-/** A folded clause without what it tells in passing. */
-export function withoutPassing(clause) {
-  return PASSING.reduce((left, find, i) => (i < ONLY_A_PLACE && MATTERS.test(left) ? left : left.replace(find, " ")), clause).replace(/ +/g, " ").trim();
+/** A folded clause without what it tells in passing. Whoever answers "sitting on the low chairs at school", and no more, means the chairs. */
+export function withoutPassing(clause, isAnswer = false) {
+  return PASSING.reduce((left, find, i) => (i < ONLY_A_PLACE && (isAnswer || MATTERS.test(left)) ? left : left.replace(find, " ")), clause).replace(/ +/g, " ").trim();
 }

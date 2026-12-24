@@ -367,8 +367,10 @@ const sentences = {
   "{1}, like you": "{1}, como usted", // not read yet
   "People like you otherwise": "Personas como usted en todo lo demás", // not read yet
   "Nobody can say what caused it.": "Nadie puede decir a qué se debe.", // not read yet
-  "These people only had this in common with you.": "Estas personas solo tenían esto en común con usted.", // not read yet
+  "Compare each row with the first one.": "Compare cada fila con la primera.", // not read yet
   "Nobody can say what caused the difference.": "Nadie puede decir a qué se debe la diferencia.", // not read yet
+  "That is hardly a difference.": "Apenas hay diferencia.", // not read yet
+  "Chance alone could make that difference.": "Esa diferencia podría deberse solo al azar.", // not read yet
   "The fewer people there are, the more chance moves a figure.": "Cuantas menos personas hay, más influye el azar en la cifra.", // not read yet
   "Count again by": "Contar otra vez por", // not read yet
   "How it was before the operation": "Cómo estaban antes de la operación", // not read yet

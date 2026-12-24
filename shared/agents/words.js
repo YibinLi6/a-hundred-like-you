@@ -6,7 +6,7 @@
 // These are the rules for what somebody asks: a request from another website, or a question at a desk. What visitors of
 // our main page write of themselves has rules of its own, in js/openly/ there.
 
-import { desksFor, figureIn, firstOf, hasNoSubject, isAsked, isJust, isMostlyIn, knownAsks, learnAsks, leftWithout, onlyAsks, partFor, pointsBack, thingsIn } from "./asks.js";
+import { desksFor, figureIn, firstOf, hasNoSubject, isAsked, isJust, isMostlyIn, isSmallTalk, knownAsks, learnAsks, leftWithout, onlyAsks, partFor, pointsBack, thingsIn } from "./asks.js";
 import { isOnlyTheChoice } from "./background.js";
 import { jointIn, namesOnlyAJoint } from "./joints.js";
 import { HAN } from "./phrases.js";
@@ -197,6 +197,8 @@ const ABOUT_US = /\b(?:i|im|ive|id|me|my|we|our|us|he|she|his|her|hes|shes|mum|m
 // very short and has none of these, nor a goal or a wish: "pétanque avec une prothèse de genou".
 const ABOUT_US_ELSEWHERE = /\b(?:me|mis?|no|yo|nos|estoy|tengo|vivo|duermo|ando|sigo|je|j|m|mon|ma|mes|ne|n|pas|ich|mir|mich|mein\w*|nicht|kein\w*|mi[ao]|ho|non|sono|meu|minha|nao|estou|tenho|moj\w*|mnie|nie|mam|jestem|imi|mea|nu|am|sunt|benim|bana|degil|\w+(?:yorum|iyor))\b|[我他她没沒不了疼痛]/;
 const VERY_SHORT = 7, VERY_SHORT_IN_SIGNS = 14; // words
+// "No more crutches" is a wish, and asks for no card on them.
+const DOES_WITHOUT = /^(?:to )?(?:no more|(?:be |do |walk )?without|not (?:need|use)|bin|chuck|ditch|dump|burn|throw away|get rid of)\b(?!.* (?:when|how)$)/;
 
 // Age, home, what the doctor found and the operation itself tell us about the person. They
 // are not goals either.
@@ -283,9 +285,13 @@ export class Words {
     await fetch(codes.length ? codes : undefined);
   }
 
-  /** Whether a text has a question or a short remark of one kind in it. asks.js lists the kinds. */
+  /**
+   * Whether a text has a question or a short remark of one kind in it. asks.js lists the kinds. "Hmm." is such a remark
+   * on a figure, but only small talk in "Hmm. When can I drive?"
+   */
   asks(kind, text) {
-    return requestsIn(text).some((request) => isAsked(kind, request, this.#codes));
+    const rest = this.#withoutStart(text);
+    return requestsIn(rest !== text && this.asksSomething(rest) ? rest : text).some((request) => isAsked(kind, request, this.#codes));
   }
 
   /** Whether every sentence of a text is of one kind and nothing else: "Hello. Good morning!" */
@@ -298,6 +304,22 @@ export class Words {
   isJust(kind, text) {
     const sentences = sentencesIn(text);
     return sentences.length === 1 && isJust(kind, sentences[0], this.#codes);
+  }
+
+  /** Whether a text only leads up to something, and nobody can answer it yet: "Great, thanks. Can I ask something else?" */
+  onlyLeadsUp(text) {
+    const sentences = sentencesIn(text);
+    return sentences.length > 0 && sentences.every((one) => this.#leadsUp(one));
+  }
+
+  #leadsUp(sentence) {
+    return isSmallTalk(sentence, this.#codes) || isJust("help", sentence, this.#codes); // "Can you help me?"
+  }
+
+  // A text from the first sentence on that does more: "When can I drive?" in "Thanks. Can I ask something? When can I drive?"
+  #withoutStart(text) {
+    const all = sentencesIn(text), first = all.length > 1 ? all.findIndex((one) => !this.#leadsUp(one)) : 0;
+    return first > 0 ? all.slice(first).join(" ") : text;
   }
 
   /** Whether a text only asks, without a word on what it is about: "What helps most?" */
@@ -368,9 +390,10 @@ export class Words {
   #isRemark(request) {
     if (isQuestion(request)) return false;
     const { text } = fold(request);
-    if (this.english) return ABOUT_US.test(text);
+    const isAWish = () => ["knee", "hip"].some((joint) => this.match(request, joint).goals.length > 0);
+    if (this.english) return ABOUT_US.test(text) || (DOES_WITHOUT.test(text) && isAWish());
     const isVeryShort = HAN.test(text) ? text.length <= VERY_SHORT_IN_SIGNS : text.split(" ").length <= VERY_SHORT;
-    return !isVeryShort || ABOUT_US_ELSEWHERE.test(text) || isAsked("wish", request, this.#codes) || !topicsIn(request).length || (["knee", "hip"].some((joint) => this.match(request, joint).goals.length > 0) && !topicsIn(request).includes("crutches"));
+    return !isVeryShort || ABOUT_US_ELSEWHERE.test(text) || isAsked("wish", request, this.#codes) || !topicsIn(request).length || (isAWish() && !topicsIn(request).includes("crutches"));
   }
 
   /**
@@ -441,9 +464,9 @@ export class Words {
    * who can answer it, "compare" and "meaning" when it asks whether what the page shows is much,
    * or what it means. Every question goes to one of them.
    */
-  asksFor(text) {
+  asksFor(message) {
+    const codes = this.#codes, text = this.#withoutStart(message);
     if (this.#tellsWhatItIsAbout(text)) return ["recovery"];
-    const codes = this.#codes;
     // "What can I ask you?" is about the page, and not about the surgeon.
     const isSheet = (sentence) => isAsked("sheet", sentence, codes) && !["page", "next"].some((kind) => isAsked(kind, sentence, codes));
     // "How are they like me?" is about the figures, whatever else is in it.
