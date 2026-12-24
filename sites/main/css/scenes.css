@@ -192,6 +192,9 @@
   /* The widest word (see widest.js) has to fit. */
   .about h1 { font-size: min(1.75rem, (100vw - 2 * var(--side)) / var(--widest)); line-height: 1.06; }
   .about .ballot { margin-top: .75rem; }
+  /* In Spanish, too, the last answer below the list of illnesses ends above the guide's bar. */
+  .conditions, .about:has(.conditions) .ballot { margin-top: .5rem; }
+  .conditions li { padding-block: .25rem; }
   .about .promise { margin-top: .5rem; line-height: 1.35; }
   .about .stand { align-self: stretch; margin-top: .25rem; }
   .about .same { margin-top: .5rem; }
@@ -280,6 +283,7 @@
 /* The signs that can't wait are the paper itself. */
 .leaf .signs { --ground: #FFF; --ink: #1D1B2E; margin: 0; padding: 0; }
 .leaf .signs + .by-ai { margin-top: .75rem; }
+@media (max-width: 40rem) and (max-height: 45rem) { .leaf .signs section { margin-top: .75rem; padding-top: .75rem; } } /* so that 999 is in sight on a low phone */
 @media (min-width: 60.01rem) { .leaf .signs section { grid-template-columns: 15rem minmax(0, 1fr); column-gap: 2rem; } }
 
 /* A single paper has the room for larger letters. */

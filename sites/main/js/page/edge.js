@@ -1,7 +1,8 @@
-// The guide's bar covers the end of the window. When a scene opens, a line of words that lies across the bar's edge
-// looks like a fault. So the part of the page that this line belongs to moves down until the line begins behind the bar.
-// Above it everything is whole then, and the paper goes on behind it, so everybody sees that there is more. Nothing
-// moves farther than one line or one button is high. And nothing moves for somebody who has begun to scroll.
+// The guide's bar covers the end of the window, and so does the row of buttons above it that stays in sight below a long
+// list. When a scene opens, a line of words that lies across their edge looks like a fault. So the part of the page that
+// this line belongs to moves down until the line begins behind them. Above everything is whole then, and the paper goes
+// on behind, so everybody sees that there is more. Nothing moves farther than what was cut is high. And nothing moves
+// for somebody who has begun to scroll.
 
 import { onResize } from "../../ui/dom.js";
 
@@ -9,10 +10,16 @@ import { onResize } from "../../ui/dom.js";
 const SPARE = 2;
 /** What moves can bring something else to the edge, such as a line in the column beside it. */
 const TRIES = 4;
-/** These arrange their own first look (answer.css, scenes.css, arrive.css). */
-const BY_THEMSELVES = ".arrive, .pictures, .listening, .about, .look, .stand, .ears";
-/** What gets printed as it stands moves as a whole. */
-const AS_ONE = ".paper, .fridge-paper";
+/** These arrange their own first look (answer.css, scenes.css, arrive.css), but not what waits below the switch on a low phone. */
+const BY_THEMSELVES = ".arrive, .pictures, .listening, .about, #answer .look > :not(.also, .pain), .stand, .ears";
+/** Nobody should take the first answers to a question for all there are. So they are in sight together, or not at all. */
+const TOGETHER = ".btn, .degrees";
+/** These move as a whole: what gets printed as it stands, and a list with its title. Where people stand above a question, they get the room instead (answer.css). */
+const AS_ONE = ".paper, .fridge-paper, .signs section, #pain .look";
+/** So many milliseconds without a new word have to pass. While a number counts up, nothing is measured. */
+const QUIET = 100;
+/** Letters as high as this many pixels are a picture. "999" says what it says when its foot is missing, and must not go. */
+const HUGE = 56;
 
 const pen = document.createElement("canvas").getContext("2d"), range = document.createRange();
 
@@ -35,27 +42,28 @@ function across(edge, element) {
     if (node.nodeType === Node.TEXT_NODE) {
       range.selectNodeContents(node);
       return [...range.getClientRects()].filter((box) => liesAcross(box, edge)).map((box) => lettersIn(node, box))
-        .filter((letters) => liesAcross(letters, edge)).map(({ top }) => ({ element, top }));
+        .filter((letters) => liesAcross(letters, edge) && letters.bottom - letters.top < HUGE).map(({ top }) => ({ element, top }));
     }
     if (node.nodeType !== Node.ELEMENT_NODE) return [];
     const box = node.getBoundingClientRect(), isBox = box.height > 0; // display: contents has none, but its parts have
     if (isBox && !(liesAcross(box, edge) && isSeen(node))) return [];
-    return isBox && node.matches(".btn") ? [{ element: node, top: box.top }] : across(edge, node);
+    return isBox && node.matches(TOGETHER) ? [{ element: node, top: box.top }] : across(edge, node);
   });
 }
 
+/** Whether an element has a place of its own among the others, and is not laid over them. */
+const isInLine = (element) => !/absolute|fixed/.test(getComputedStyle(element).position);
 const areBesideEachOther = (one, other) => {
   const a = one.getBoundingClientRect(), b = other.getBoundingClientRect();
-  return a.height > 0 && b.height > 0 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+  return a.height > 0 && b.height > 0 && a.top < b.bottom - 1 && b.top < a.bottom - 1 && isInLine(other);
 };
 
 /** What can move down for an element without leaving something behind that stands beside it. */
 function partOf(element, scene) {
   let part = element.closest(AS_ONE) ?? element;
   while (part !== scene) {
-    const { display, position } = getComputedStyle(part), next = part.parentElement;
-    const isOnItsOwn = !/^(?:inline|contents|table-)/.test(display) && !/absolute|fixed/.test(position);
-    if (isOnItsOwn && [...next.children].every((other) => other === part || !areBesideEachOther(part, other))) return part;
+    const next = part.parentElement, isBlock = !/^(?:inline|contents|table-)/.test(getComputedStyle(part).display);
+    if (isBlock && isInLine(part) && [...next.children].every((other) => other === part || !areBesideEachOther(part, other))) return part;
     part = next;
   }
   return null;
@@ -84,8 +92,12 @@ export function edge(bar) {
   function settle() {
     if (!isAtTop || !scene || scene.hidden) return;
     goBack();
-    const { top } = bar.getBoundingClientRect();
-    if (top >= innerHeight) return; // on a phone on its side it stands at the end of the page
+    for (const cover of [...scene.querySelectorAll(".foot"), bar]) clear(cover);
+  }
+
+  function clear(cover) {
+    const { top } = cover.getBoundingClientRect(), stays = /sticky|fixed/.test(getComputedStyle(cover).position);
+    if (!stays || top >= innerHeight) return; // on a phone on its side the bar stands at the end of the page
     for (let i = 0; i < TRIES; i += 1) {
       const far = new Map(); // of two lines in one part, the higher one says how far
       for (const { element, top: from } of across(top, scene)) {
@@ -97,13 +109,22 @@ export function edge(bar) {
     }
   }
 
+  let due = 0;
+  /** Words can change without the scene becoming any higher, such as those beside a longer column. */
+  const words = new MutationObserver(() => {
+    clearTimeout(due);
+    if (isAtTop) due = setTimeout(settle, QUIET);
+  });
+
   addEventListener("scroll", () => { if (scrollY > SPARE) isAtTop = false; }, { passive: true });
   addEventListener("resize", settle);
-  onResize([bar, ...document.querySelectorAll(".scene")], settle);
+  onResize([bar, ...document.querySelectorAll(".top, #turned, .scene")], settle);
 
   return (opened) => {
     scene = opened;
     isAtTop = scrollY <= SPARE;
+    words.disconnect();
+    if (scene) words.observe(scene, { childList: true, characterData: true, subtree: true });
     settle();
   };
 }

@@ -62,7 +62,7 @@ main { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: c
 /* On paper the script puts a picture of the people there. The words stand above and below it. */
 @media screen {
   .stand > canvas { display: none; }
-  [data-down] { margin-top: calc(var(--was) + var(--down)) !important; } /* the bar would cut a line of it (edge.js) */
+  [data-down]:not(.look) { margin-top: calc(var(--was) + var(--down)) !important; } /* the bar would cut a line of it (edge.js) */
 }
 @media print {
   :root { --side: 0px; }

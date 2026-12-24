@@ -2,11 +2,12 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
-import { faultsOf, goTo, lettersOf } from "../helpers/looks.mjs";
+import { cutByBar, faultsOf, goTo, lettersOf } from "../helpers/looks.mjs";
 import { gate } from "../helpers/model.mjs";
 import { letter } from "../helpers/offers.mjs";
 import { catalogue, facts, THEIRS, visitWith } from "../helpers/visits.mjs";
 import { boxes, caption, openPage, ready, scene, textOf, write } from "../helpers/window.mjs";
+import { remember, turned } from "./languages.mjs";
 import { answered } from "./walk.mjs";
 
 const GOALS = [
@@ -91,6 +92,58 @@ export function looks(world) {
       await lookCloser(page, name);
     });
   }
+
+  // The page for the fridge is a paper like the sheet, and what stands on the first page is not the guide's.
+  const { arrive, ...behindTheBar } = { ...SCENES, fridge: { scene: "sheet", view: "fridge" } };
+  for (const [name, place] of Object.entries(behindTheBar)) {
+    test(`when "${name}" opens, the guide's bar cuts no line of words and no button in two, in any language`, async (t) => {
+      await Promise.all(["en", "es", "zh"].map(async (code) => {
+        const [desk, ofHospital] = place.refs?.[0].split(":") ?? [];
+        const kept = visitWith(GOALS, { cards: ["E01", "E02", "H01", "H21"], log: [THEIRS], ...(ofHospital && { hospital: desk, figures: place.refs }) });
+        if (name === "about") kept.visit.taps = [];
+        if (name === "knee or hip") kept.visit.joint = null;
+        const page = await openPage(t, world.sites, { kept, place, before: (page) => remember(page, code) });
+        await turned(page, code);
+        await scene(page, place.view ?? place.scene);
+        if (name === "answer") await answered(page);
+        if (name === "pain") await page.locator("#pain .whom:not(:empty)").waitFor();
+        if (name === "sheet") await letter(page, "#sheet .other-sites").waitFor();
+        if (place.refs) await page.locator("#found h2").first().waitFor();
+        for (const [width, height] of [[1440, 900], [1280, 720], [390, 844], [360, 640]]) {
+          await page.setViewportSize({ width, height });
+          await page.waitForTimeout(300);
+          await settled(page);
+          assert.deepEqual(await cutByBar(page), [], `${code}, ${width} by ${height}`);
+          if (name !== "pain" || width > 1000) continue;
+          const [[answers], [bar]] = [await boxes(page, "#pain .degrees"), await boxes(page, "#guide")];
+          assert.ok(answers.bottom <= bar.top || answers.top >= bar.top - 1, `${code}, ${width} by ${height}: the answers stand from ${answers.top} to ${answers.bottom}, the bar begins at ${bar.top}`);
+        }
+        await page.mouse.wheel(0, 200);
+        await page.waitForFunction(() => scrollY > 100);
+        const high = await page.evaluate(() => document.documentElement.scrollHeight);
+        await page.evaluate(() => dispatchEvent(new Event("resize")));
+        await page.waitForTimeout(150);
+        assert.equal(await page.evaluate(() => document.documentElement.scrollHeight), high, "nothing moves for somebody who has begun to scroll");
+      }));
+    });
+  }
+
+  test("on a phone the question with a list of illnesses shows all its answers above the bar, in any language", async (t) => {
+    await Promise.all(["en", "es", "zh"].map(async (code) => {
+      const kept = visitWith(["knee-stairs"]);
+      kept.visit.taps = [];
+      const page = await openPage(t, world.sites, { width: 390, height: 844, kept, place: { scene: "about", question: "knee-stairs" }, before: (page) => remember(page, code) });
+      await turned(page, code);
+      while (!await page.locator("#about .conditions").isVisible()) {
+        const title = await textOf(page, "#about h1");
+        await page.locator("#about .ballot button").first().click();
+        await page.waitForFunction((title) => document.querySelector("#about h1").innerText.replace(/\s+/g, " ").trim() !== title, title);
+      }
+      await settled(page);
+      const [[ballot], [bar]] = [await boxes(page, "#about .ballot"), await boxes(page, "#guide")];
+      assert.ok(ballot.top > 0 && ballot.bottom < bar.top, `${code}: the answers end at ${ballot.bottom}, and the bar begins at ${bar.top}`);
+    }));
+  });
 
   for (const [width, height] of PHONES) {
     test(`a whole visit with letters twice as large, ${width} by ${height}`, async (t) => {

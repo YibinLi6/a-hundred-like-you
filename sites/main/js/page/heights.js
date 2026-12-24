@@ -14,9 +14,10 @@ const ONE_COLUMN = matchMedia("(max-width: 40rem), (max-width: 48rem) and (min-h
 
 /**
  * Tells the stylesheet how far down people begin, how high the next step is, and what stands between the two.
- * `words` are the parts above the people and the next step. `beside` is the one with the switch, in the view that has one.
+ * `words` are the parts above the people and the next step. `beside` is the one with the switch, in the view that has one,
+ * and `answers` are the buttons of a question that stands there instead.
  */
-export function heights({ look, stand, next, beside = null, words }) {
+export function heights({ look, stand, next, beside = null, answers = null, words }) {
   const root = document.documentElement; // as high as the window is at least, whatever the bars of a phone's browser do
   const also = document.createElement("div"); // where the last steps put what became of the others, and who is like the visitor. Who listens has it in the heading
   also.className = "also";
@@ -28,6 +29,10 @@ export function heights({ look, stand, next, beside = null, words }) {
     look.style.setProperty("--above", `${people.top + scrollY}px`);
     look.style.setProperty("--between", `${beside ? beside.offsetHeight : last.top - people.bottom}px`);
     look.style.setProperty("--last", `${last.height}px`);
+    if (!answers) return;
+    const { top, bottom } = look.getBoundingClientRect();
+    look.style.setProperty("--top", `${top + scrollY}px`);
+    look.style.setProperty("--after", `${bottom - answers.getBoundingClientRect().bottom}px`);
   }
 
   /**
