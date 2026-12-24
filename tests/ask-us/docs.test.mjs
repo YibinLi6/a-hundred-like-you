@@ -12,17 +12,11 @@ import { inRoot, readJson } from "../../tools/files.mjs";
 import { originsOf, sitesOf } from "../../tools/origins.mjs";
 import { load } from "../agents/helpers/source.mjs";
 import { NEEDS_DATA, openMain } from "./helpers/main.mjs";
+import { allLabels, asking, blocksIn, clubsLine, clubsTools, labels, noReply, note, others, page, peers, steps } from "./helpers/page.mjs";
 
 const read = async (...file) => (await readFile(inRoot(...file), "utf8")).replaceAll("\r\n", "\n");
-const page = await read("docs", "ASK-US.md");
-const [steps, others] = [page.slice(0, page.indexOf("## What comes back")), page.slice(page.indexOf("## Our other desks"))];
-
-/** The blocks to copy: [{ kind, text }]. */
-const blocksIn = (text) => [...text.matchAll(/^```(\w+)\n([\s\S]*?)\n```$/gm)].map(([, kind, block]) => ({ kind, text: block }));
 /** The paragraphs of the quotes: what a visitor writes, then what comes back. */
 const quotes = [...page.matchAll(/^> (.+)$/gm)].map(([, line]) => line);
-/** What every site copies, and then what only the garden club has: its tools, and its own last line. */
-const [peers, labels, clubsTools, asking, noReply, note, clubsLine] = blocksIn(steps).filter(({ kind }) => kind !== "sh").map(({ text }) => text);
 let bridge;
 /** What our bridge answers a request. */
 const ask = async (request) => (await bridge.ask(request)).reply;
@@ -38,6 +32,7 @@ async function example(name) {
 
 test("every block of the three steps stands in both example sites, letter for letter", async () => {
   assert.deepEqual(blocksIn(steps).map(({ kind }) => kind), ["json", "hocon", "hocon", "text", "text", "sh", "hocon", "text"]);
+  assert.deepEqual(blocksIn(others).map(({ kind }) => kind), ["hocon", "text"], "what the section on our other desks has to copy");
   for (const name of ["garden-club", "walking-group"]) {
     const { manifest, hocon } = await example(name);
     assert.ok(manifest.includes(peers), `${name}:\n${peers}`);
@@ -158,8 +153,7 @@ test("every address of ours is one that we publish", () => {
   const found = page.match(/https:\/\/[a-z.-]*like-you\.workers\.dev/g);
   assert.ok(found.length > 10);
   for (const address of found) assert.ok(ours.includes(address), address);
-  const [labels] = blocksIn(others);
-  for (const [, address] of others.matchAll(/^\| .* \| `(\S+)` \|$/gm)) assert.ok(labels.text.includes(`"${address}"`), `${address} has no name to copy`);
+  for (const [, address] of others.matchAll(/^\| .* \| `(\S+)` \|$/gm)) assert.ok(allLabels.includes(`"${address}"`), `${address} has no name to copy`);
 });
 
 test("the table has the results of the last live test", async () => {

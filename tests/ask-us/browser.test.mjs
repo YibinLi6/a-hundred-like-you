@@ -9,6 +9,8 @@ import { PERIOD } from "../../shared/count/say.js";
 import { inRoot } from "../../tools/files.mjs";
 import { NEEDS_DATA } from "../count/world.mjs";
 import { openSites } from "../sites.mjs";
+import { ONE } from "./at-once.mjs";
+import { openAssistant } from "./helpers/assistant.mjs";
 import { ask, openCaller } from "./helpers/caller.mjs";
 import { useScript } from "./helpers/script.mjs";
 import { openBrowser, openExample } from "./helpers/world.mjs";
@@ -81,6 +83,12 @@ test("facts given: the right figure with its group, limits, source and link", wh
   assert.equal(cards.length, 1);
   assert.match(cards[0].title, /Contact A Hundred Like You on your behalf\?/);
   assert.match(cards[0].request, /^“?Doreen is 74, has a disability/, "the visitor sees what is sent");
+});
+
+test("at-once.mjs gives a model what the page gives it, letter for letter", when, async () => {
+  const { calls: [{ messages, tools }] } = await visit(DOREEN);
+  const { messages: here, tools: offered } = await (await openAssistant({ ...ONE, chat: (call) => call }))(DOREEN);
+  assert.deepEqual([here, offered.map((tool) => tool.function.name)], [messages, tools]);
 });
 
 test("facts missing: a true figure for all women, and what is not known", when, async () => {
