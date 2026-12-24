@@ -164,7 +164,7 @@ export function fridge(world) {
       assert.deepEqual(asked, [], "nobody is asked before the yes");
       assert.match(await textOf(page, ".fridge-calls"), /^999 .+ 111 /, "but this stands there");
 
-      await doing(page, says.ask).click();
+      await doing(page, says.ask).press("Enter"); // in Spanish it stands on a phone where the last click was: see shared/ui/once.js
       await settled(page, code);
       assert.equal(await lead(page), says.filled);
       matches(await onPaper(page), says.rows);
@@ -256,6 +256,23 @@ export function fridge(world) {
     await page.reload();
     await settled(page);
     assert.deepEqual(await onPaper(page), rows, "the month is still there after a reload");
+  });
+
+  // In Spanish and Chinese the page turns after a reload, and is drawn once more. That came before the lines of our desks, and for a moment only the gardener's stood there.
+  test("after a reload nothing stands there until all of it is back, even if the page is drawn once more", async (t) => {
+    const { page } = await filled(t);
+    let free;
+    const held = new Promise((done) => { free = done; });
+    await page.context().route("**/plan.json", async (route) => {
+      await held;
+      await route.fallback();
+    });
+    await Promise.all([page.waitForRequest("**/plan.json"), page.reload()]);
+    await page.getByRole("combobox", { name: "Month of the operation" }).selectOption({ label: "I don't know yet" });
+    assert.deepEqual([await linesOnPaper(page), await doing(page, "Print").count()], [[], 0]);
+    free();
+    await settled(page);
+    assert.equal((await linesOnPaper(page)).length, 10);
   });
 
   test("with one goal less the page is empty again, because the words that go out are others", async (t) => {
