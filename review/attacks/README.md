@@ -5,8 +5,8 @@ key of anybody. Everything happens in temporary folders that are gone at the end
 
 ## Without any download
 
-Ten real hospitals from `kit/examples/veins` play the desks with the kit's own commands. Where a program uses our own
-nine regions, it takes the totals that are in `research/results/`.
+The programs play ten hospitals themselves, with the public file in `kit/examples/veins` and the kit's own commands.
+Where a program uses our own nine regions, it takes the totals that are in `research/results/`.
 
 | Run | What it shows |
 | --- | --- |
@@ -24,10 +24,10 @@ nine regions, it takes the totals that are in `research/results/`.
 | `node review/attacks/noise.mjs` | how well noise hides one person, and what a second round does to it |
 | `node review/attacks/what-held.mjs` | attacks on the hiding itself that did not work |
 
-## On our real desks
+## On all of our desks
 
-These attack the 256 desks as they are online. Run `npm ci`, `npm run data` and `npm run build` first. The records are
-public, so each program can say whether it was right.
+These attack the 256 desks that we built ourselves from public records, as they are online. Run `npm ci`,
+`npm run data` and `npm run build` first. Because the records are public, each program can say whether it was right.
 
 | Run | What it shows |
 | --- | --- |
