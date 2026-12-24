@@ -140,9 +140,14 @@ function isForThePage(visit, words) {
 // "I live alone" only tells about them when it stands next to what they want to do again.
 const ASKS_FOR_HELP = [...TROUBLES.filter((topic) => topic !== "swelling"), "told not to", "more help"];
 const ASKS_ALONE = ["living alone", "a fall"];
+// "I limp" is what should change. "I still limp after eight weeks" asks what to do, and no study says that.
+const STILL = /\b(?:still|todavia|aun|sigo|sigue|encore|toujours|noch|ancora|ainda|continuo|nadal|wciaz|ciagle|inca|tot|hala|halen)\b|[还還仍]/;
+const FOR_WEEKS = /\b(?:weeks?|months?|semanas?|mes(?:es)?|semaines?|mois|wochen?|monaten?|settiman\w*|mesi|tygodni\w*|miesi\w*|saptaman\w*|luni|hafta\w*|ay(?:dir|lar\w*)?)\b|[周週]|星期|[礼禮]拜|[个個]月/;
+const isStillThere = (words, topic) => { const { text } = fold(words); return topic === "limping" && STILL.test(text) && FOR_WEEKS.test(text); };
 function asksByTelling(visit, words, topics) {
   const { goals, unasked } = visit.finder.match(words, visit.joint || "knee"), isAlone = !goals.length && !unasked.length;
-  return topics.some((topic) => (ASKS_FOR_HELP.includes(topic) && (isAlone || visit.goals.length > 0)) || (isAlone && ASKS_ALONE.includes(topic)));
+  const asksForHelp = (topic) => ASKS_FOR_HELP.includes(topic) || isStillThere(words, topic);
+  return topics.some((topic) => (asksForHelp(topic) && (isAlone || visit.goals.length > 0)) || (isAlone && ASKS_ALONE.includes(topic)));
 }
 
 // "Can I get sick pay?" "Can mum be left alone?" "My leg is swollen." No line of asks/ knows these ways to ask, but
@@ -159,6 +164,7 @@ function byTopic(visit, words) {
   // if it may read these words. In ours it would tell of the scar what nobody asked.
   const instead = finder.asksWhatNoCardTells(words) && !isPersonal(words, finder.language) ? topicsIn(words) : [];
   const [desk = topics.length ? "evidence" : undefined] = desksOn(telling ? [telling] : [...topics, ...instead]);
+  if (isStillThere(words, topics[0])) return ["recovery"];
   return desk ? [desk] : [];
 }
 
@@ -405,7 +411,9 @@ function answerByCode(visit, { named, askedAt, whichAi }) {
   if (finder.asksAboutDying(words) || asks("safe")) return say.nobodyCounted;
   if (finder.asksWhetherToOperate(words)) return say.notOurs;
   const about = asksAboutThePage(visit, words);
-  if (about && !(about === "source" && whatElse(finder, words).told)) return say[ABOUT_THE_PAGE[about]]; // "My neighbour says … Is that true?" is about the neighbour
+  // "My neighbour says … Is that true?" is about the neighbour, and "… Is that true, and where are your numbers from?" about us.
+  const isOnTheirs = about === "source" && whatElse(finder, words).told && finder.asksAboutThePage(words.replace(IS_IT_TRUE, " ")) !== "source";
+  if (about && !isOnTheirs) return say[ABOUT_THE_PAGE[about]];
   if (namesMore(visit, words)) return null;
   if (asks("coward")) return say.noCoward;
   if (asks("afraid")) return say.afraid;
