@@ -12,7 +12,7 @@ const MEANT = new Set(`shes stars stirs star stair step sand sanding stands stra
   gate gets got gut gem gel bet an ad any ant cab cat cap car con caning came cane men knew knows keel kneed toenail toiled fight fights flights flight nigh sights light lights lifts left
   life gift clim climbs limps tights stand walked walker talks`.split(/\s+/));
 // Spelled as it sounds, or a word of three letters with a key beside the right one.
-const BY_EAR = { neel: "kneel", neeling: "kneeling", nealing: "kneeling", kneal: "kneel", nee: "knee", nees: "knees", hio: "hip", hpi: "hip", stiars: "stairs", stares: "stairs", excersise: "exercise" };
+const BY_EAR = { mi: "my", neel: "kneel", neeling: "kneeling", nealing: "kneeling", kneal: "kneel", nee: "knee", nees: "knees", hio: "hip", hpi: "hip", stiars: "stairs", stares: "stairs", excersise: "exercise" };
 
 const ROWS = ["qwertyuiop", "asdfghjkl", "zxcvbnm"];
 const placeOf = (key) => ROWS.map((row, y) => [row.indexOf(key), y]).find(([x]) => x >= 0);
@@ -38,8 +38,8 @@ function isOneSlip(typed, word) {
 
 const known = new Map();
 function mend(word) {
-  if (word.length < 3 || OURS.has(word) || MEANT.has(word)) return word;
   if (Object.hasOwn(BY_EAR, word)) return BY_EAR[word];
+  if (word.length < 3 || OURS.has(word) || MEANT.has(word)) return word;
   if (!known.has(word)) {
     if (known.size > 2000) known.clear();
     known.set(word, [...OURS].find((ours) => Math.abs(ours.length - word.length) <= 1 && isOneSlip(word, ours)) ?? word);

@@ -14,7 +14,7 @@ const PASSING = [
   // What works well, what was never a trouble, and what they don't want.
   /\b(?:dont|doesnt|didnt|do not|does not|did not|not|never|no) (?:\w+ ){0,2}?(?:trouble|problems?|bother|bothered|issues?|difficulty|difficulties)\b.*$/g,
   /\b(?:dont|doesnt|didnt|do not|does not|did not|isnt|not|never) (?:really |even |actually |that |much |all that )?(?:hurt|hurts|hurting|ache|sore|painful|miss|care|bother|mind)\b.*$/g,
-  /\b(?:dont|doesnt|didnt|do not|does not|did not|not|never|arent|isnt) (?:really |even )?(?:want|wanting|need|needing|like|liked|looking|asking|trying|expecting|fancy|bothered) (?:to|for|about)\b.*$/g,
+  /\b(?:dont|doesnt|didnt|do not|does not|did not|not|never|arent|isnt) (?:really |even )?(?:want|wanting|need|needing|like|liked|looking|asking|trying|expecting|fancy|bothered) (?:to|for|about)\b(?! be (?:a |such a )?burd).*$/g,
   /\b(?:hated|will not miss|wont miss|not (?:\w+ ){1,3}miss)\b.*$/g,
   /^.*\b(?:is|are|was|were|im|s|its|theyre) (?:perfectly |absolutely |quite |all |still |just )?(?:fine|ok|okay|grand|alright|all right|no bother|no problem|no trouble|easy|easier)\b/g,
   /^(?:\w+ ){0,3}\w+s (?:fine|ok|okay|no bother|no problem)$/g,
@@ -22,6 +22,9 @@ const PASSING = [
   /\b(?:sleeps|sleeping|slept|i sleep|walks|walking|eats) (?:fine|well|ok|okay|alright|all right|like a)\b/g,
   /^(?:i|he|she|we) (?:still )?(?:do|does) (?:all |most of )?(?:the|my own|my|his own|her own) (?:own )?(?:cooking|cleaning|housework|shopping|washing|ironing|driving)$/g,
   /\b(?:he|she|they|who|mum|mom|dad|husband|wife|daughter|son) (?:does|do|did|doing|is doing) (?:all |most )?(?:of )?(?:the|my|his|her|our) (?:\w+ )?(?:cooking|cleaning|housework|shopping|washing up|washing|ironing|driving|garden|commode)\b/g,
+  /^(?:\w+ ){1,8}(?:no problem|no bother|no trouble|no issue|easily)\b(?! with\b)/g,
+  // Somebody else at the wheel.
+  /\b(?:drives?|drove|driving) (?:me|us|him|her|them|over|round|past)\b.*$/g,
   // What they did for a living once.
   /\bworked (?:as|in|at|for|on|with)\b.*$/g,
   // A death, or something dead. Whether one dies of the operation is another question.
