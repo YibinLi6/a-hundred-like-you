@@ -7,6 +7,15 @@ export default {
     malos/malas/raro/rara/hablo/hablar/llamo/llamar/acudo/acudir/dirijo/igual/igualmente/recupero/derecho/enfermo/preocuparme/quite/irse/curarse/se/me/te/nos/estar/estoy/esté/hacerlo/hacerla/volver/vuelvo/ir/voy | podré/podrá/podremos/puedo/empezar/empiezo/nuevo/vuelva/hago`,
   pointing: "eso/esto/ese/esa/este/esta/esos/esas/estos/estas/lo/le/les/ello/ella/ellos/ellas/asi",
   fillers: "y/pues/bueno/bien/vale/ok/entonces/ahora/pero/ah/eh/hola/sí/no/venga/perdón/exactamente | por favor | a ver | ayúdeme/ayúdame/ayuda/ayúdenme | a todos/todas/usted/ti",
+  openings: `además/también/primero/finalmente/perdone/perdona/disculpe/disculpa/oiga/oye/mire/mira/dígame/dime/oh/ay | por cierto/último | @canTell | @canTell si | sabe/sabes | sabe/sabes si | me pregunto | me pregunto si | @wantToAsk | @wantToAsk si | para estar seguro/segura | algo más
+    @oneMore cosa/pregunta/duda | una/otra cosa/pregunta/duda más/rápida | tengo @oneMore pregunta/duda | tengo una/otra pregunta/duda más/rápida`,
+  smallTalk: `@helloAlone | @thanksAlone | perfecto/genial/estupendo/claro/entendido/entiendo/comprendo/interesante/cierto/fantástico/excelente/listo/adiós/espere/espera | muy/qué bien/bueno/interesante/útil/amable/claro/curioso/raro/triste | qué alivio/pena/lástima/sorpresa | de acuerdo
+    está bien/claro | ya veo/entiendo/está | lo entiendo/comprendo | tiene sentido | eso/esto ayuda | es interesante/útil/bueno/cierto/verdad/claro | eso/esto es interesante/útil/bueno/cierto/verdad/claro | no lo sabía | bueno saberlo | es bueno saberlo | un momento/segundo/momentito | espere/espera un momento/segundo
+    de verdad/veras | en serio | ah sí | es así | @mayI algo/esto/eso | @mayI algo más | @mayI una/otra pregunta/cosa | @mayI una/otra pregunta/cosa más/rápida`,
+  oneMore: "una/otra/última/primera/siguiente | una/la última/otra/pequeña | solo/sólo una/otra | solo/sólo una última/pequeña",
+  canTell: "puede/puedes/podría/podrías decirme | me puede/puedes/podría/podrías decir",
+  wantToAsk: "quería/quisiera/querría/quiero saber/preguntar/preguntarle/preguntarte | me gustaría saber/preguntar/preguntarle/preguntarte",
+  mayI: "puedo/podría preguntar/preguntarle/preguntarte/hacer/hacerle/hacerte | le/te puedo/podría preguntar/hacer",
   and: "y/e/o/u",
   bare: `qué/cuál/cuáles/quién/quiénes/cuándo/cuánto/cuánta/cuántos/cuántas/cómo/dónde/algo/nada/todo/otra/otro/cosa/cosas/manera/forma/modo | ayud*/funciona*/sirve*/mejor*/bien/bueno/buena/útil/útiles/hac*/hago/haga/importa/posible/probar/empezar/empiezo/empieza
     tard*/dura/necesit*/pasa/pasar/pasará/saber/sabe/debo/debería/tengo/hay/puede/pueden/podría/podemos/suele/suelen/normalmente | primeros/primeras/tiempo/pronto/antes/después/ahora/luego/más/menos/mucho/muy/poco/ya/todavía/aún/realmente/verdad/primero/día/días/vez/veces | gente/personas/alguien/otros/otras

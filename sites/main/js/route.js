@@ -207,7 +207,7 @@ function mayBeForADesk(visit, words, message) {
  * :param message: the whole message that the words are from
  */
 export function toolsWanted(visit, words = questionIn(visit), message = words === questionIn(visit) ? latestWords(visit) : words) {
-  if (!mayBeForADesk(visit, words, message)) return [];
+  if (visit.finder.onlyLeadsUp(words) || !mayBeForADesk(visit, words, message)) return [];
   const tools = plainlyWanted(visit, words);
   return tools.length ? tools : byTopic(visit, words);
 }
