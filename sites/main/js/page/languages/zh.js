@@ -350,8 +350,18 @@ const sentences = {
   "People aged 80 or over managed this less often.": "80岁及以上的人能做到的较少。",
   "The true figure is probably about one point higher. Some people seem to have misread this question.": "真实的数字很可能还要多一人左右。有些人似乎看错了这个问题。",
   "The true figure is probably a few points higher. Some people seem to have described the pain they had before the operation.": "真实的数字很可能还要多几人。有些人说的似乎是手术前的疼痛。",
-  "We don't ask about age, because it changes little here.": "我们不问年龄，因为它在这里影响很小。",
-  "Under 60 it was 10 of 100, and at 80 or over 15 of 100.": "60岁以下，每100人中有10人；80岁及以上，每100人中有15人。",
+
+  // The same at four ages.
+  "What was it at my age?": "在我这个年龄，情况怎么样？", // not read yet
+  "Under 60": "60岁以下", // not read yet
+  "60 to 69": "60至69岁", // not read yet
+  "70 to 79": "70至79岁", // not read yet
+  "80 or over": "80岁及以上", // not read yet
+  "Fewer than {1} people": "不到{1}人", // not read yet
+  "At each age there are fewer than {1} such people. That is too few for a fair figure.": "每个年龄段这样的人都不到{1}人。人数太少，得不出可靠的数字。", // not read yet
+  "These four are counted from NHS England's files, not by the desks.": "这四个数字是直接从NHS England的文件里数出来的，不是由各家医院的网页算出来的。", // not read yet
+  "For {1} of 100 people with {2}, the files don't tell the age.": "{2}的人，每100人中有{1}人的年龄在文件里查不到。", // not read yet
+  "These figures can't be loaded right now. Check your connection.": "现在无法加载这些数字。请检查网络连接。", // not read yet
 
   // The same goals in two or three words, for "Siguiente: dormir".
   "kneeling": "跪下",

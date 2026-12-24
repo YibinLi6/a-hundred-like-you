@@ -353,8 +353,18 @@ const sentences = {
   "People aged 80 or over managed this less often.": "Las personas de 80 años o más lo conseguían con menos frecuencia.",
   "The true figure is probably about one point higher. Some people seem to have misread this question.": "La cifra real es probablemente más o menos un punto más alta. Parece que algunas personas entendieron mal esta pregunta.",
   "The true figure is probably a few points higher. Some people seem to have described the pain they had before the operation.": "La cifra real es probablemente unos puntos más alta. Parece que algunas personas describieron el dolor que tenían antes de la operación.",
-  "We don't ask about age, because it changes little here.": "No preguntamos la edad, porque aquí cambia poco.",
-  "Under 60 it was 10 of 100, and at 80 or over 15 of 100.": "Con menos de 60 años eran 10 de cada 100, y con 80 o más, 15 de cada 100.",
+
+  // The same at four ages.
+  "What was it at my age?": "¿Cómo les fue a personas de mi edad?", // not read yet
+  "Under 60": "Menos de 60 años", // not read yet
+  "60 to 69": "De 60 a 69 años", // not read yet
+  "70 to 79": "De 70 a 79 años", // not read yet
+  "80 or over": "80 años o más", // not read yet
+  "Fewer than {1} people": "Menos de {1} personas", // not read yet
+  "At each age there are fewer than {1} such people. That is too few for a fair figure.": "En cada edad hay menos de {1} de estas personas. Son muy pocas para dar una cifra fiable.", // not read yet
+  "These four are counted from NHS England's files, not by the desks.": "Estas cuatro cifras están contadas a partir de los archivos de NHS England, y no por nuestras páginas sobre los hospitales.", // not read yet
+  "For {1} of 100 people with {2}, the files don't tell the age.": "De {1} de cada 100 personas con {2}, los archivos no dicen la edad.", // not read yet
+  "These figures can't be loaded right now. Check your connection.": "Ahora mismo no se pueden cargar estas cifras. Compruebe su conexión.", // not read yet
 
   // The same goals in two or three words, for "Siguiente: dormir".
   "kneeling": "arrodillarse",
