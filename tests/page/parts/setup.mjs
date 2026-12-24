@@ -406,6 +406,25 @@ export function setup(world) {
     assert.deepEqual(await holders("a-model-of-another-company"), []);
   });
 
+  test("a model that Ollama runs on its own servers is not offered as one on this computer", async (t) => {
+    const program = "http://localhost:11434";
+    let names = ["gemma4:cloud", "qwen3:4b", "gpt-oss:120b-cloud", "cloudy:1b"];
+    const { page } = await open(t, world, { strangers: [program], before: (page) => page.route(`${program}/v1/models`, (route) => route.fulfill({
+      json: { data: names.map((id) => ({ id })) }, headers: { "Access-Control-Allow-Origin": "*" },
+    })) });
+    await page.locator("#ai").click();
+    const offered = async (says) => {
+      await page.getByRole("button", { name: "Show its models" }).click();
+      await page.locator(".setup .choices p", { hasText: says }).waitFor();
+      return page.locator(".setup .choices button").allInnerTexts();
+    };
+    assert.deepEqual(await offered("Tap the one to use:"), ["qwen3:4b", "cloudy:1b"]);
+    names = names.filter((name) => name.endsWith("cloud"));
+    assert.deepEqual(await offered("All its models run on Ollama's servers and not on your computer, so none is offered here."), []);
+    names = [];
+    assert.deepEqual(await offered("That program has no model yet. Get one there first."), []);
+  });
+
   test("no company is chosen until the visitor or the key names it", async (t) => {
     const { page, holders } = await open(t, world);
     await page.locator("#ai").click();
