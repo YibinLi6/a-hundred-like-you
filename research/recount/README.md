@@ -23,6 +23,7 @@ It takes under a minute. For the hidden tables (`cells.py`) run `npm run build` 
 | `published.py` | Do we land on the figures that NHS England publishes itself? |
 | `cells.py` | Do the hidden tables of the 256 desks add up to what is in the files? |
 | `unseen.py` | The test on the year nobody had looked at, done again |
+| `ranges.py` | "Give or take: 11 to 14": is it wide enough for people at one hospital, and for the year after? |
 | `compare.py` | Every other count in the catalogue, `facts.json` and `research/README.md`, held against ours |
 
 Each writes a file of the same name into `results/`.
