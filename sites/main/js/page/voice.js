@@ -183,7 +183,7 @@ export function openVoice(page, { base, saved = null }) {
 
   function bring(refs) {
     const goesOn = isOnStage();
-    sent = goesOn ? [...new Set([...sent, ...refs])].toSorted((one, other) => isReply(other) - isReply(one)) : refs;
+    sent = goesOn ? [...new Set([...sent, ...refs])].sort((one, other) => isReply(other) - isReply(one)) : refs;
     page.show(sent, { replace: goesOn });
   }
 
