@@ -66,10 +66,10 @@ const footer = (page) => textOf(page, "#sheet .table .paper footer").then((text)
 /** The small sheets, one for each study: "stands", "gone", or "" for one that nobody has looked up. */
 const sheetsIn = (page) => page.locator("#sheet .sheets span").evaluateAll((all) => all.map(({ className }) => className));
 const asksOn = (page) => page.locator("#sheet .table .paper").first().locator(".asks > ul > li").evaluateAll((all) => all.map(({ dataset }) => dataset.id));
-/** Waits until CiteGuard has answered, or won't any more. */
+/** Waits until CiteGuard has answered, or won't any more. After a reload the box is not there at once. */
 const settled = (page) => page.waitForFunction(() => {
   const all = document.querySelector("#sheet .still-stands");
-  return !all.style.minHeight && !all.hidden;
+  return all && !all.style.minHeight && !all.hidden;
 }, null, { timeout: 20_000 });
 
 export function studies(world) {
