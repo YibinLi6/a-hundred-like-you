@@ -32,7 +32,7 @@ const SPANISH = {
   headline: "Antes de decir que sí, conozca a cien personas como usted.",
   figure: /^\d+ de cada 100 personas como usted /,
   byAi: ["Traducción de una IA. Ninguna persona la ha revisado.", "Leer en inglés"], original: ["Este es el original, en inglés.", "Leer la traducción"],
-  inEnglish: "Esta ficha está en inglés.", maybe: "La respuesta puede estar en inglés.",
+  inEnglish: "Esta ficha está en inglés.", saysSo: "Esto está en inglés. Sin una IA no puedo traducirlo.", maybe: "La respuesta puede estar en inglés.",
   words: "Quiero volver a arrodillarme en mi jardín y dormir toda la noche. Es la rodilla.", alone: "Vivo sola", askBoth: "Preguntar a las dos",
   whenToCall: "¿Cuándo tengo que llamar a un médico después de la operación?",
   sheet: ["Para mi cita", "Lo que me importa", "de cada 100 personas como yo", "Lo que quiero preguntar"],
@@ -47,7 +47,7 @@ const CHINESE = {
   headline: "点头之前，先见见 一百个像您这样的人。", // the line ends between the two
   figure: /^每100个像您这样的人中，有 ?\d+ ?人能/,
   byAi: ["由人工智能（AI）翻译，还没有人检查过。", "看英文原文"], original: ["这是英文原文。", "看中文翻译"],
-  inEnglish: "这张卡片是英文的。", maybe: "回答可能是英文的。",
+  inEnglish: "这张卡片是英文的。", saysSo: "这段内容是英文。没有AI，我无法翻译。", maybe: "回答可能是英文的。",
   words: "我想再跪在花园里种花，晚上睡个整觉。是膝盖。", alone: "我一个人住", askBoth: "两个都问",
   whenToCall: "手术后什么时候要给医生打电话？",
   sheet: ["我看医生用的问题单", "我在意的事", "每100个像我这样的人中，有", "我想问的问题"],
@@ -423,6 +423,51 @@ export function languages(world) {
       assert.deepEqual(await strange(page), []);
       const [title] = await page.locator("#found .leaf h3").allInnerTexts();
       assert.equal(await page.evaluate(() => document.activeElement.textContent), title, "whoever was reading that paper goes on with its title");
+    });
+
+    /** Lets the translation come. A line in one of these cards stays where it is in the window, although everything around it gets another height. */
+    async function turnsInPlace(page, desks, cards, line) {
+      const topOf = () => line.evaluate((one) => one.getBoundingClientRect().top), highOf = () => page.evaluate(() => document.documentElement.scrollHeight);
+      const words = await line.innerText(), top = await topOf(), high = await highOf();
+      desks.come();
+      await page.waitForFunction(([cards, words]) => [...document.querySelectorAll(cards)].every((card) => card.textContent.includes(words)), [cards, language.byAi[0]]);
+      await page.waitForTimeout(400); // by then the guide's bar has its new height, too
+      assert.notEqual(await line.innerText(), words);
+      assert.notEqual(await highOf(), high, "the page is as high as it was, so this proves nothing");
+      assert.ok(Math.abs(await topOf() - top) <= 1, `"${words}" went from ${top} to ${await topOf()}`);
+    }
+    const LATE = { ...PHONE, place: { scene: "answer", question: "knee-kneel" } };
+
+    test(`${code}: what somebody reads on a phone stays where it is when the papers turn, and the guide no longer says that they are in English`, async (t) => {
+      // Before anybody has scrolled, then with the last paper on the phone, and further down on it.
+      for (const [nth, beside] of [[0, "h3"], [-1, "h3"], [-1, ":scope > p:not(.by-ai)"]]) {
+        let desks;
+        const page = await openPage(t, world.sites, {
+          ...LATE, kept: visitWith(["knee-kneel", "knee-night"], { told: [["alone", language.alone]], off: true }),
+          before: async (page) => { await remember(page, code); desks = await late(page, code); },
+        });
+        await turned(page, code);
+        await openSlips(page);
+        await page.getByRole("button", { name: language.askBoth }).click();
+        await scene(page, "found");
+        await page.waitForFunction((words) => document.querySelector("#guide .sub").textContent === words, language.saysSo);
+        const line = page.locator("#found .leaf").nth(nth).locator(beside).last();
+        if (nth) await line.evaluate((one) => scrollBy({ top: one.getBoundingClientRect().top - innerHeight / 3, behavior: "instant" }));
+        await turnsInPlace(page, desks, "#found .leaf:not(:has(.signs))", line);
+        assert.equal(await page.locator("#guide .caption").isVisible(), false, "the papers say all there is to say");
+        assert.deepEqual(await strange(page), []);
+      }
+    });
+
+    test(`${code}: a card far below the number stays where it is on a phone when all of them turn`, async (t) => {
+      let desks;
+      const page = await openPage(t, world.sites, { ...LATE, locale, kept: visitWith(["knee-kneel"], { asked: ["knee-kneel"] }), before: async (page) => { desks = await late(page, code); } });
+      await withCards(page);
+      await page.locator("#language").click();
+      await turned(page, code);
+      const title = page.locator(CARDS).last().locator("h3");
+      await title.evaluate((one) => scrollBy({ top: one.getBoundingClientRect().top - innerHeight / 3, behavior: "instant" }));
+      await turnsInPlace(page, desks, CARDS, title);
     });
 
     test(`${code}: the page turns with one tap, and the cards on it when their translation comes`, async (t) => {

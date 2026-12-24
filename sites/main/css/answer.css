@@ -155,6 +155,10 @@
 /* Who has translated a card, and the way to the original. It stands on every card, so it is quiet (original.js). */
 .by-ai { font-size: 1.25rem; line-height: 1.35; }
 .by-ai .words { margin-block: -.9rem; font-size: inherit; }
+/* A translation that comes late takes the place of the line that says "in English". Each keeps room for the other. */
+.by-ai[data-other] { display: grid; }
+.by-ai[data-other] > span, .by-ai[data-other]::after { grid-area: 1 / 1; }
+.by-ai[data-other]::after { content: attr(data-other); visibility: hidden; }
 .card { padding-bottom: 2.75rem; }
 .card p { margin-top: .9rem; font-size: 1.3125rem; }
 .card p.t-label { font: 640 var(--t-label)/1.15 var(--display); }

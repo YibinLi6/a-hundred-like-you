@@ -137,19 +137,32 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
     caption.hidden = false;
     doing.hidden = true;
     line.hidden = false;
-    shown = nodesOf(inTheirLanguage(parts), { card });
     fill(before, first);
     isWhole = whole;
     fill(more, ways);
+    setWords(parts);
+    caption.scrollTop = 0; // a browser remembers how far down somebody was in the words before
+  }
+
+  function setWords(parts) {
+    said = parts;
+    shown = nodesOf(inTheirLanguage(parts), { card });
     fill(why, whyOf(parts));
     fit();
-    caption.scrollTop = 0; // a browser remembers how far down somebody was in the words before
+  }
+
+  /** Puts other parts in the place of these, and leaves the buttons beside them as they are. If these are gone nothing happens. */
+  function reword(parts, others) {
+    if (said !== parts || line.hidden || caption.hidden) return;
+    keepFocus(line);
+    if (others.length) setWords(others);
+    else hush();
   }
 
   // A caption never covers more of the page than a few lines (--caption-lines), or a third of the window where
   // that keeps a sentence whole. What does not fit is one tap away. But where somebody is told to call for help,
   // every number stands there at once: on a button above, or the words are not cut.
-  let shown = [], isWhole = false;
+  let said = [], shown = [], isWhole = false; // the parts that stand there, and what they look like
 
   function fit() {
     fill(line, shown);
@@ -360,6 +373,7 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
     element,
     send,
     show,
+    reword,
     working,
     hush,
     /** A line from the page itself. It goes into the list too. */
