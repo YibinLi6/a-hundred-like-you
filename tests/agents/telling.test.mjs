@@ -57,6 +57,8 @@ test("how somebody wants to feel names nothing that they would do, and is about 
 test("what others write is read by the strict lists: nobody there can take a wrong guess off again", () => {
   const asked = (text) => finder.readRequest(text, "knee").asked;
   assert.deepEqual([heard("I'd like to walk without a stick."), asked("walk without a stick")], [["walk", "limp"], ["knee-walk"]]);
+  // Whoever asks one of our desks about singing hears what the desk is for, and no figure on walking.
+  assert.deepEqual([heard("I love singing in a choir."), finder.readRequest("singing in a choir", "knee").unasked], [["(I love singing in a choir)"], []]);
   // In doubt a stranger's sentence is about our field, and is struck out.
   assert.deepEqual([heard("The blood is not going to the bone."), asked("Your blood needs no tablets.")], [[], ["knee-bleeding"]]);
 });

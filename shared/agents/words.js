@@ -173,7 +173,7 @@ const NEVER_ASKED = [
   { find: /\b(?:carry(?! (?:on|with (?:you|me|him|her|us))\b)|carrying(?! on\b)|lifting|lift(?= (?:my|her|his|our|their|the|a|an|up|him|them|it|heavy|things|weights|boxes|shopping|bags|anything|something|some|grand\w*|children|kids|babies)\b)|(?<=\b(?:to|can|cant|cannot|couldnt|could|i|and|or|still|again|ever) )lift(?! (?:is|does|was|at|in)\b)|back (?:my|the|our|her) (?:grand\w+|baby|child|twins)|en brazos|levantar (?:peso|cosas)|cargar)\b|抱(?:着|著|起|得?[动動])?(?:小|外)?[孙孫孩娃]|[提搬](?:重|[东東]西)/, not: /carry\w* (?:\w+ ){0,3}(?:shopping|groceries|bags|vegetables|veg|messages)\b/, closest: ["shop", "work"] },
   { find: /\b(?:clots?|dvt|thrombosis)\b/, closest: ["readmitted"] },
   { find: /\b(?:go|goes|going|get|gets|getting) (?:anywhere|nowhere|out (?:any ?more|much|now|at all|of the house))\b|\bleave the house\b|\bhousebound\b|\bstuck (?:indoors|at home|in the house)\b/, closest: ["walk", "transport"] },
-  { find: /\b(?:bingo|choir|darts|snooker|carnival|cinema|opera|concerts?|festivals?|fishing|angling|camping|caravan\w*|motorbikes?|motorcycles?|mopeds?|scooter riding|riding (?:\w+ )?scooter|boating|canoe\w*|kayak\w*|rowing|(?:go|going|get|getting|back) (?:\w+ )?to (?:the )?(?:pub|club|church|chapel|mass|temple|mosque|gurdwara|synagogue|match|games?|races))\b/, closest: ["walk", "transport"], weak: true },
+  { find: /\b(?:bingo|choir|darts|snooker|carnival|cinema|opera|concerts?|festivals?|fishing|angling|camping|caravan\w*|motorbikes?|motorcycles?|mopeds?|scooter riding|riding (?:\w+ )?scooter|boating|canoe\w*|kayak\w*|rowing|(?:go|going|get|getting|back) (?:\w+ )?to (?:the )?(?:pub|club|church|chapel|mass|temple|mosque|gurdwara|synagogue|match|games?|races))\b/, closest: ["walk", "transport"], weak: true, isTold: true },
   { find: /\bheels\b/, not: /my heels|heels? (?:hurt|is|are|pain)/, closest: ["walk", "stand"] },
   { find: DYING, not: /an(?:a|)esthetic (?:\w+ ){0,2}(?:still|coming|wear|wore|worn)/, closest: [] },
   { find: DIE, closest: [] },
@@ -476,9 +476,9 @@ export class Words {
     return best;
   }
 
-  /** The nearest questions for something nobody was asked about, or null when it was not that. */
-  neverAsked(clause, joint, { weak = true } = {}) {
-    const entry = this.#neverAskedEntry(clause, joint, weak);
+  /** The nearest questions for something nobody was asked about, or null when it was not that. `openly` as in match(). */
+  neverAsked(clause, joint, { weak = true, openly = true } = {}) {
+    const entry = this.#neverAskedEntry(clause, joint, weak, openly);
     if (!entry) return null;
     const closest = Array.isArray(entry.closest) ? entry.closest : entry.closest[joint] || [];
     return closest.map((suffix) => `${joint}-${suffix}`).filter((id) => this.byId.has(id));
@@ -497,15 +497,15 @@ export class Words {
     return this.lists.get(id).every(({ find }) => !find.test(folded) || find.exec(folded).index > does);
   }
 
-  #neverAskedEntry(clause, joint, weak) {
+  #neverAskedEntry(clause, joint, weak, openly = true) {
     const folded = fold(clause).text;
-    return NEVER_ASKED.find((item) => (!item.joint || item.joint === joint) && (weak || !item.weak) && item.find.test(folded) && !item.not?.test(folded));
+    return NEVER_ASKED.find((item) => (!item.joint || item.joint === joint) && (weak || !item.weak) && (openly || !item.isTold) && item.find.test(folded) && !item.not?.test(folded));
   }
 
   // The word in a clause that names what nobody was asked about: "dancing".
   #topicOf(clause, joint) {
     const { text, at } = fold(clause);
-    const { index, 0: found } = this.#neverAskedEntry(clause, joint, true).find.exec(text);
+    const { index, 0: found } = this.#neverAskedEntry(clause, joint, true, false).find.exec(text);
     const start = text.lastIndexOf(" ", index) + 1;
     const end = `${text} `.indexOf(" ", index + found.length - 1);
     return clause.slice(at[start], (at[end] ?? clause.length) || clause.length).replace(/[\s\p{P}]+$/u, "");
@@ -545,8 +545,8 @@ export class Words {
       const found = this.questionsIn(said, joint, language, { openly }), { strong } = found;
       const ids = isStory ? found.ids.filter((id) => !IN_A_STORY.has(suffixOf(id))) : found.ids;
       if (this.isAboutTheChoice(clause.text) && !strong) continue;
-      const closest = (isStory ? null : this.neverAsked(said, joint, { weak: !strong })) ?? (openly && isEnglish && !ids.length ? this.#nearestToAWish(said, joint, answers) : null);
-      const wish = closest && this.#neverAskedEntry(said, joint, !strong), isKnown = named.has(wish);
+      const closest = (isStory ? null : this.neverAsked(said, joint, { weak: !strong, openly })) ?? (openly && isEnglish && !ids.length ? this.#nearestToAWish(said, joint, answers) : null);
+      const wish = closest && this.#neverAskedEntry(said, joint, !strong, openly), isKnown = named.has(wish);
       if (wish) named.add(wish);
       if (closest && !(strong && ids.some((id) => !closest.includes(id) && !(isEnglish && this.#isOnTheWay(id, said, joint))))) {
         if (!isKnown) unasked.push({ quote, closest });
