@@ -23,6 +23,8 @@ const ORIGINS = { main: PAGE, evidence: "http://evidence.localhost", recovery: "
 const PROTOCOL = "nsdeploy-actions-v1";
 
 const sites = new Map(); // the address of a folder > { fileAt, version, isSilent }
+/** What the bridges of all sites were asked to do: { site, name, args }. The page's words reach another site only there. */
+export const overBridges = [];
 const siteAt = (address) => [...sites].find(([folder]) => address.startsWith(folder))?.[1];
 const until = (signal) => new Promise((_, reject) => { signal?.addEventListener("abort", () => reject(signal.reason), { once: true }); });
 
@@ -80,6 +82,7 @@ class Frame {
     const entry = this.entries.find((one) => one.name === name && one.effect === "read");
     if (!entry) throw new Error("Action is not exposed to this caller.");
     validateData(entry.inputSchema, args);
+    overBridges.push({ site: new URL(this.src).host, name, args });
     return entry.execute(args, { requestId, callerOrigin: PAGE, slyData: {} });
   }
 
@@ -87,7 +90,9 @@ class Frame {
     this.port?.close();
   }
 }
-Object.assign(document, { cookie: "", createElement: () => new Frame(), body: { append: (frame) => setTimeout(() => frame.load().catch(console.error)) } });
+// Everything else on the page, such as what a screen reader says. Nobody looks at it here.
+const part = () => ({ setAttribute() {}, addEventListener() {}, append: (one) => setTimeout(() => one?.load?.().catch(console.error)) });
+Object.assign(document, { cookie: "", createElement: (tag) => (tag === "iframe" ? new Frame() : part()), body: part() });
 
 // --- The sites ----------------------------------------------------------------------------------------------
 
@@ -133,6 +138,13 @@ export function putOnline(site, { isSilent = false } = {}) {
   sites.set(site.folder, { fileAt: site.fileAt, version: ++version, isSilent });
 }
 
+/** For the rest of a test nobody answers at one of our own desks, nor sends any file. */
+export function takeOffline(t, ...desks) {
+  const taken = desks.map((desk) => sites.get(`${ORIGINS[desk]}/`));
+  for (const site of taken) site.isSilent = true;
+  t.after(() => { for (const site of taken) site.isSilent = false; });
+}
+
 /** Call it when the tests of a file are over. */
 export async function close() {
   relay.closeAllConnections();
@@ -141,14 +153,15 @@ export async function close() {
 }
 
 /**
- * A visitor opens the main page. Our free allowance is the AI, unless `own` gives them one on their computer.
+ * A visitor opens the main page. Our free allowance is the AI, unless `own` gives them one on their computer, or
+ * `none` says that there is no free one and they have none.
  *
  * :param answers: what they say when asked whether a request may go out: { "the site's name": "decline" }. The
  *   others get a yes
  * :return: { visit, agents, partners, asked, heard, said(words) }. asked holds each question of the page, heard
  *   each event about a partner, and said() returns the turn
  */
-export async function openPage({ answers = {}, own = false } = {}) {
+export async function openPage({ answers = {}, own = false, none = false } = {}) {
   const { visit, partners } = await openVisit();
   const agents = new VisitAgents({ visit, base: `${PAGE}/` }), asked = [], heard = [];
   agents.askVisitor = async ({ kind, site, request, why }) => {
@@ -158,5 +171,6 @@ export async function openPage({ answers = {}, own = false } = {}) {
   for (const name of ["ask-partner", "partner-reply", "error"]) agents.on(name, (detail) => heard.push([name, detail]));
   if (own) await agents.keys.save({ provider: "local", address: `${model.url}/v1`, model: "scripted" });
   await agents.start();
+  if (none) agents.manifest.llm_router.publisher_funded = false;
   return { visit, agents, partners, asked, heard, said: (words, options) => agents.send(words, options) };
 }

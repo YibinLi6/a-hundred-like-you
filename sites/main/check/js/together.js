@@ -6,9 +6,10 @@ import { FEWEST_PEOPLE, answerFrom, ofHundred } from "../../kit/lib/answer.js";
 import { calm, el, fill, number } from "../../ui/dom.js";
 import { arrange } from "./arrange.js";
 import { Cells } from "./cells.js";
-import { Frames, progress, smooth } from "./frames.js";
+import { Frames, progress, smooth, watch } from "./frames.js";
 import { Grid } from "./grid.js";
 import { Picture } from "./picture.js";
+import { fails, relabel, wait, works } from "./press.js";
 import { isNarrow, unitNow } from "./squares.js";
 import { ALL, Sum } from "./sum.js";
 import { Tag } from "./tag.js";
@@ -20,6 +21,14 @@ const RHYTHM = 520;
 const QUIET = 420;
 const COME = 760;
 const GO = 200;
+
+/** The letters that the picture is measured with, and how long the tables wait for them at most, in milliseconds. */
+const LETTERS = ["600 20px Jost", "400 20px Atkinson"], PATIENCE = 1500;
+/** The experiment can do without them, so a font that fails or never comes doesn't stop it. */
+const letters = () => Promise.race([
+  Promise.allSettled(LETTERS.map((font) => document.fonts.load(font))),
+  new Promise((resolve) => { setTimeout(resolve, PATIENCE); }),
+]);
 
 export class Together {
   #published;
@@ -58,7 +67,8 @@ export class Together {
     this.#grid = new Grid(section.querySelector("[data-grid]"), this.#tag);
     this.#parts.next.addEventListener("click", () => this.#next());
     this.#parts.more.addEventListener("click", () => this.#more());
-    new ResizeObserver(() => this.#fit()).observe(this.#parts.scene);
+    watch(this.#parts.scene, () => this.#fit());
+    document.fonts.addEventListener("loadingdone", () => this.#fit()); // for letters that came late
   }
 
   /**
@@ -69,9 +79,9 @@ export class Together {
   async open(regionId, questionId) {
     const { status, next, more, aloud } = this.#parts;
     const latest = (this.#latest = Symbol(questionId));
-    next.disabled = more.disabled = true;
+    wait(next, more);
     try {
-      const [desks] = await Promise.all([this.#published.tables(regionId, questionId), ...["600 20px Jost", "400 20px Atkinson"].map((font) => document.fonts.load(font))]);
+      const [desks] = await Promise.all([this.#published.tables(regionId, questionId), letters()]);
       if (latest !== this.#latest) return;
       this.#desks = desks;
       this.region = this.#published.regions.find(({ id }) => id === regionId);
@@ -80,13 +90,15 @@ export class Together {
       this.#forget();
       this.#people();
       this.#fit();
-      next.disabled = more.disabled = false;
+      this.#draw(performance.now());
       this.#move([0], true);
+      works(next, more);
     } catch (error) {
       if (latest !== this.#latest) return;
       fill(status, `${sayError(error)} `, el("a", { href: "#other-tables" }, "Another region"), " may work.");
       aloud.textContent = status.textContent;
-      next.disabled = more.disabled = !this.#sum;
+      fails(next, more);
+      if (this.#sum) works(next, more);
     }
   }
 
@@ -128,19 +140,18 @@ export class Together {
     this.#turn = -1;
   }
 
-  /** Sends desks in or out, `rhythm` milliseconds apart, from the next frame on. */
+  /** Sends desks in or out, `rhythm` milliseconds apart. It shows at once: the next press may come before the next frame. */
   #move(desks, into, rhythm = 0) {
-    requestAnimationFrame((now) => {
-      desks.forEach((desk, i) => {
-        if (this.#sum.wants(desk) === into) return;
-        this.#sum.move(desk, into, calm() ? now - ALL : now + i * rhythm);
-        this.#out = this.#out.filter((other) => other !== desk);
-        if (!into && this.#seen) this.#out.unshift(desk);
-      });
-      this.#grid.wait();
-      this.#said = "";
-      this.#frames.wake();
+    const now = performance.now();
+    desks.forEach((desk, i) => {
+      if (this.#sum.wants(desk) === into) return;
+      this.#sum.move(desk, into, calm() ? now - ALL : now + i * rhythm);
+      this.#out = this.#out.filter((other) => other !== desk);
+      if (!into && this.#seen) this.#out.unshift(desk);
     });
+    this.#grid.wait();
+    this.#said = "";
+    if (this.#draw(now)) this.#frames.wake();
   }
 
   // --- What there is to see ---------------------------------------------------------------------
@@ -275,10 +286,8 @@ export class Together {
   #buttons(whole) {
     const { next, more, desks } = this.#parts;
     const missing = this.#missing.length;
-    if (whole) next.textContent = "Take one away";
-    else if (this.#seen) next.textContent = "Put it back";
-    else next.textContent = missing < 2 ? "Add the last desk" : "Add the next desk";
-    more.textContent = this.#seen ? "Start again" : "All but the last";
+    relabel(next, whole ? "Take one away" : this.#seen ? "Put it back" : missing < 2 ? "Add the last desk" : "Add the next desk");
+    relabel(more, this.#seen ? "Start again" : "All but the last");
     more.style.visibility = !this.#seen && missing < 3 ? "hidden" : "visible";
     [...desks.children].forEach((item, desk) => item.firstChild.setAttribute("aria-pressed", this.#sum.wants(desk)));
   }

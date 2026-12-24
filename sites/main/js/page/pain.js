@@ -2,12 +2,13 @@
 // every other goal has one line about it, and one tap turns the hundred to it. It is everyone's figure
 // until the visitor says how bad their own pain is. That is one more tap, and no duty.
 
-import { sayAnswer, sayChange, sayFigure } from "../../count/sentences.js";
+import { sayAmong, sayAnswer, sayChange, sayFigure } from "../../count/sentences.js";
 import { ofHundred } from "../../kit/lib/answer.js";
 import { calm, el, fill } from "../../ui/dom.js";
-import { t, together } from "../../ui/translate.js";
+import { SPACE, t, together } from "../../ui/translate.js";
 import { aloud } from "./aloud.js";
-import { headline, inFigures } from "./headline.js";
+import { headline } from "./headline.js";
+import { heights } from "./heights.js";
 import { nameOf, toldBy, whom } from "./whom.js";
 import { forWhom, SAY, short } from "./wording.js";
 
@@ -46,7 +47,7 @@ export function painLine(page) {
     const { less = null } = tables.get(pain.id) ? told(page, pain) : {};
     element.classList.toggle("later", !less); // without a number there is no line, but its room is kept
     const some = t`${{ text: less ? sayFigure(less) : t`${0} of 100` }} had less than before.`;
-    fill(words, el("i", { class: "roomy" }, t`And the pain?`, " "), el("i", { class: "tight" }, t`Pain?`, " "), el("span", {}, some.with(({ text }) => el("b", {}, text))));
+    fill(words, el("i", { class: "roomy" }, t`And the pain?`, SPACE), el("i", { class: "tight" }, t`Pain?`, SPACE), el("span", {}, some.with(({ text }) => el("b", {}, text))));
   }
 
   return { element, draw };
@@ -62,14 +63,14 @@ export function pain(page) {
   const then = el("p");
   const question = el("div", { class: "sides" }, ask, degrees, then);
   const stand = el("div", { class: "stand", dataset: { stand: "" } });
-  const back = el("button", { class: "btn", type: "button", onClick: () => history.back() });
+  const back = el("button", { class: "btn", type: "button", onClick: () => history.back() }), next = el("div", { class: "next" }, back);
   const counted = whom(page, { id: "pain", onTry: tell });
   const everyone = el("p");
   const listen = el("p", { class: "down" });
   const reader = aloud();
-  fill(section, el("div", { class: "first" },
-    el("div", { class: "look" }, title.element, question, stand, el("div", { class: "go" }, el("div", { class: "next" }, back))),
-    el("div", { class: "info" }, counted.element, everyone, listen)));
+  const look = el("div", { class: "look" }, title.element, question, stand, el("div", { class: "go" }, next));
+  fill(section, el("div", { class: "first" }, look, el("div", { class: "info" }, counted.element, everyone, listen)));
+  const high = heights({ look, stand, next, words: [title.element] });
   let run = 0;
 
   /** How bad the visitor's own pain is. The answer behind this view takes it in, too. */
@@ -94,12 +95,13 @@ export function pain(page) {
     }
     // Somebody without pain can't have less of it. Then the sentence says how it stayed.
     const group = answer.steps[answer.chosen] ?? answer.everyone, share = ofHundred((less ?? group).share);
+    const of = forWhom(sayAmong(less ?? group, likeYou), page.whose);
     const [, others] = sayChange(about, change);
     const both = less
       ? { what: t`${t`had less pain than before the operation`}, ${said.when}.`, more: [others, t`${{ text: said.number }} ${said.did}.`].filter(Boolean) }
       : { what: t`${said.did}, ${said.when}.`, more: said.others.map(({ text }) => text).filter(Boolean) };
-    title.write({ share, of: said.of, ...both });
-    const sentence = together(...inFigures(share), said.of, both.what, ...both.more);
+    title.write({ share, of, ...both });
+    const sentence = together(of, both.what, ...both.more);
     title.tell(sentence);
 
     // Once the picture shows people with the same pain, the sentence that says so has the other answers behind it.
@@ -114,6 +116,7 @@ export function pain(page) {
     counted.draw(about, nobody ? { from: t`Counted from ${change.people} people who said before and after how bad the pain was.` } : said);
     fill(everyone, likeYou && t`Everyone: ${sayChange(about, visit.count.change(about.id))[0]}`);
     fill(listen, reader.button(sentence));
+    high.tell();
     stage.show({ counted: share, sex: null });
     page.voice.stands();
   }

@@ -52,6 +52,7 @@ const FEWER = { young: "chez les moins de 60 ans ce chiffre était un peu plus b
 
 export default {
   label: { knee: "Prothèse du genou", hip: "Prothèse de hanche" },
+  labelled: (about, text) => `${about.join(", ")} : ${text}`,
   could: ({ id, joint }) => COULD[id.slice(joint.length + 1)]?.(JOINT[joint]),
   when: ({ kind, joint }) => `${kind === "worry" ? "interrogées " : ""}environ six mois après la pose d'une prothèse ${JOINT[joint].of}`,
   others: ({ id, joint }) => OTHERS[id.slice(joint.length + 1)] ?? NOT_SO,
@@ -115,6 +116,7 @@ export default {
   needsAi: "Sans IA, je ne peux pas répondre à cela.",
   askLater: "Reposez-moi la question plus tard, s'il vous plaît.",
   setOneUp: "Vous pouvez en configurer une ou continuer en touchant les boutons.",
+  inEnglish: "C'est en anglais. Sans IA, je ne peux pas le traduire.",
   byWords: "J'ai cherché des mots clés dans ce que vous avez écrit.",
   keepRest: "Gardez ce qui convient et retirez le reste.",
   nothingNew: "J'ai cherché des mots clés dans ce que vous avez écrit et n'ai rien trouvé de nouveau.",

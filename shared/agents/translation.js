@@ -41,12 +41,20 @@ function piecesOf(text, leads) {
   });
 }
 
+/** A text cut where it changes between English and the visitor's language: [{ text, isReady }]. What is ready is in theirs. */
+export function inLanguages(text, leads = []) {
+  return piecesOf(text, leads).reduce((all, { text: next, isReady }) => {
+    const last = all.at(-1);
+    return last?.isReady === isReady ? all.with(-1, { isReady, text: joined([last.text, next]) }) : [...all, { isReady, text: next }];
+  }, []);
+}
+
 /**
  * What of a text has to be put into the visitor's language: { head, english, marks, tail }, or null when
  * nothing has. head and tail are ready. So is what stands in the middle of the English as a mark: [1] is
  * the first of `marks`. The visitor's own words in quotation marks are such, too.
  *
- * :param leads: what is ready in any case, such as "El mostrador de estudios dice:"
+ * :param leads: what is ready in any case, such as "Nuestra página sobre la investigación médica dice:"
  */
 export function toTranslate(text, leads = []) {
   const pieces = piecesOf(text, leads);

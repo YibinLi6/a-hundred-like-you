@@ -2,7 +2,7 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { ask, consent, FINGER, goWithoutAi, hear, isBuilt, isRegions, PHONE, press, visit, when } from "../helpers/browser.mjs";
+import { ask, consent, FINGER, goWithoutAi, isBuilt, isRegions, PHONE, press, visit, when } from "../helpers/browser.mjs";
 
 const SMALLER = { width: 360, height: 640 }, LOW = { width: 320, height: 568 };
 const DESKS = {
@@ -42,7 +42,7 @@ for (const [name, questions] of Object.entries(DESKS)) {
         if (!isRegions(name)) await goWithoutAi(page);
         for (const [typed, says] of questions) {
           await ask(page, typed);
-          await hear(page, says);
+          await page.locator("body > .voice p", { hasText: says }).waitFor({ state: "attached" }); // in the bar the end of it may be cut
           await page.waitForTimeout(400); // the buttons come right after the words
           const { buttons, share, cut, covered } = await bar(page), at = `${viewport.width} x ${viewport.height}, "${typed}"`;
           assert.ok(buttons <= 3, `${at}: ${buttons} buttons`);

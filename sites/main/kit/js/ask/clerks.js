@@ -18,7 +18,7 @@ export class Clerks {
     this.#element = element; this.#still = still;
     this.#canvas = element.appendChild(Object.assign(document.createElement("canvas"), { ariaHidden: "true" }));
     this.#frames = new Frames((now) => this.#draw(now));
-    new ResizeObserver(() => this.#frames.wake()).observe(element);
+    this.#frames.watch(element);
   }
 
   /** Everyone waits again. :param all: whether all of them are asked, or only the one in the middle */

@@ -72,6 +72,19 @@ export class Places {
     if (place) this.go(place, { replace: true });
   }
 
+  /** The page has turned into another language, and its words have another length now. */
+  again() {
+    const scene = this.#scenes[sectionOf(this.#now)];
+    scene.leave?.();
+    this.#onGo(this.#now);
+    this.#draw(scene, this.#now);
+  }
+
+  #draw(scene, place) {
+    scene.show(place);
+    document.title = scene.title ? `${scene.title} | A Hundred Like You` : "A Hundred Like You";
+  }
+
   #show(place) {
     const before = this.#now;
     const scene = this.#scenes[sectionOf(place)];
@@ -83,8 +96,7 @@ export class Places {
     this.#visit.go(place.scene, place.question ?? null);
     this.#going = false;
     this.#onGo(place, before);
-    scene.show(place);
-    document.title = scene.title ? `${scene.title} | A Hundred Like You` : "A Hundred Like You";
+    this.#draw(scene, place);
     if (place.part) return this.#look(place, { from: before });
     if (!before) return;
     scrollTo({ top: 0, behavior: "instant" });

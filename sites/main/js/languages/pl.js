@@ -121,6 +121,7 @@ export default {
   needsAi: "Bez AI nie odpowiem na to pytanie.",
   askLater: "Proszę zapytać mnie później jeszcze raz.",
   setOneUp: "Można ją ustawić albo dalej korzystać ze strony, dotykając przycisków.",
+  inEnglish: "To jest po angielsku. Bez AI tego nie przetłumaczę.",
   byWords: "Wpisany tekst został przeszukany pod kątem słów kluczowych.",
   keepRest: "Proszę zostawić to, co pasuje, i usunąć resztę.",
   nothingNew: "W tekście nie ma nowych słów kluczowych.",

@@ -116,6 +116,7 @@ export default {
   needsAi: "Yapay zekâ olmadan bunu yanıtlayamam.",
   askLater: "Lütfen bana daha sonra yeniden sorun.",
   setOneUp: "Bir yapay zekâ ayarlayabilir ya da dokunarak devam edebilirsiniz.",
+  inEnglish: "Bu metin İngilizce. Yapay zekâ olmadan onu çeviremem.",
   byWords: "Yazdıklarınızda anahtar sözcükler aradım.",
   keepRest: "Uyanları tutun, gerisini çıkarın.",
   nothingNew: "Yazdıklarınızda anahtar sözcükler aradım ve yeni bir şey bulamadım.",

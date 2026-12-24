@@ -60,6 +60,9 @@ function remember(node, what, write) {
   write();
 }
 
+/** Whether a node shows a sentence, and not a text of its own. */
+export const shows = (node) => writes.has(node);
+
 /** Writes every sentence again where it stands, in the language that the page speaks now. */
 export function turn() {
   for (const reference of shown) {

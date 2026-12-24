@@ -4,12 +4,11 @@
 
 import { isPersonal } from "../agents/personal.js";
 import { topicsIn } from "../agents/topics.js";
-import { askBridge } from "./bridge.js";
+import { askBridge, SEARCH } from "../agents/bridge.js";
 
 /**
  * knows     what this desk says about them
  * label     for a button that asks them something they can help with
- * action    what their bridge calls its search
  * request   what to ask when the visitor's own words must not go there, or are about something else
  */
 export const OTHER_DESKS = {
@@ -17,14 +16,12 @@ export const OTHER_DESKS = {
     name: "The recovery desk",
     knows: "The recovery desk has official advice on getting ready and on the weeks after.",
     label: "Ask the recovery desk",
-    action: "first_weeks",
     request: (topics, joint) => `What should somebody know about ${topics || "getting ready and the first weeks"} with ${joint}?`,
   },
   evidence: {
     name: "The evidence desk",
     knows: "The evidence desk knows what research found about what helps.",
     label: "Ask the evidence desk",
-    action: "find_evidence",
     request: (topics, joint) => `What helps with ${topics || "daily life"} after ${joint}?`,
   },
 };
@@ -76,8 +73,7 @@ export function readReply(who, reply, address) {
 
 /** Asks one of them, and returns what readReply makes of it. This throws when no answer comes. */
 export async function askDesk({ who, address, request, signal }) {
-  const { name, action } = OTHER_DESKS[who];
-  const { replies = [], report = "" } = await askBridge({ address, label: name, action, args: { about: request }, signal });
+  const { replies = [], report = "" } = await askBridge({ address, label: OTHER_DESKS[who].name, action: SEARCH[who], args: { about: request }, signal });
   const answer = readReply(who, replies[0] ?? report, address);
   if (!answer) throw new Error("The answer can't be read.");
   return answer;

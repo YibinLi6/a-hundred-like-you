@@ -3,7 +3,7 @@
 // asked has no world and no number, so its band has no colour.
 
 import { calm, el, fill } from "../../ui/dom.js";
-import { t } from "../../ui/translate.js";
+import { SPACE, t } from "../../ui/translate.js";
 import { broughtBy } from "./cards.js";
 import { colours, handUp, person } from "./figures.js";
 import { widestIn } from "./widest.js";
@@ -66,7 +66,7 @@ export function heard(page) {
       person(question, { size: 190 }),
       el("div", { class: "said" },
         el("h2", { style: { "--widest": widestIn(goal.quote || words) } }, words),
-        el("p", {}, when && [when, " "], el("b", {}, what)),
+        el("p", {}, when && [when, SPACE], el("b", {}, what)),
         broughtBy(page, (card) => card.goal === goal.id)),
       choice);
   }
@@ -78,7 +78,7 @@ export function heard(page) {
       handUp({ size: 190 }),
       el("div", { class: "said" },
         el("h2", { style: { "--widest": widestIn(goal.quote || words) } }, words),
-        el("p", {}, el("b", {}, t`Nobody was asked about this, so there is no number for it.`), " ", t`It goes on the page for the appointment, as a question for the surgeon.`)),
+        el("p", {}, el("b", {}, t`Nobody was asked about this, so there is no number for it.`), SPACE, t`It goes on the page for the appointment, as a question for the surgeon.`)),
       choice,
       closest.length > 0 && el("div", { class: "closest" }, el("p", {}, closest.length === 1 ? t`The closest question is` : t`The closest questions are`),
         closest.map((question) => el("button", {
@@ -89,7 +89,10 @@ export function heard(page) {
   function sayJoint(joint) {
     visit.setJoint(joint);
     const { agents, guide } = page.voice;
-    if (!agents.busy) guide.hush(); // it asked the same, or said something before that
+    if (agents.busy) return;
+    if (agents.unsaid) guide.say(agents.unsaid);
+    else guide.hush(); // it asked the same, or said something before that
+    agents.unsaid = null;
   }
 
   function askJoint() {

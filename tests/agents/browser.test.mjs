@@ -145,6 +145,15 @@ const askOffers = (page, ids, { stopAfter = 0 } = {}) => page.evaluate(async ({ 
   return { turn, events: JSON.parse(JSON.stringify(events)), log: agents.log.slice(from).filter(({ kind }) => kind === "partner"), left: agents.offers.map(({ id }) => id) };
 }, { ids, stopAfter });
 
+/** From now on the page writes down what it has the bridges of other sites do, whoever asks: an agent or code. */
+const recordBridges = (context) => context.addInitScript(() => {
+  window.over = [];
+  const usual = MessagePort.prototype.postMessage;
+  MessagePort.prototype.postMessage = function (data, ...more) {
+    if (data?.type === "execute") window.over.push({ name: data.name, args: data.args });
+    return usual.call(this, data, ...more);
+  };
+});
 const everyRequest = (model) => model.askedAbout("");
 const isGuide = ({ messages }) => messages[0].content.startsWith("You are the guide");
 const refsIn = (parts) => parts.flatMap(({ type, ref }) => (type === "card" ? ref : []));
@@ -157,10 +166,16 @@ describe("the agents in a browser", { skip, concurrency: 3, timeout: 300_000 }, 
     ];
     const visits = [];
     for (const which of [0, -1]) {
-      const { page, model, sent, said } = await open(t);
+      let isRefused = false;
+      const { page, model, sent, said } = await open(t, { step: (call) => (isRefused ? { status: 401 } : sensible(call)), before: recordBridges });
       const turns = [await said(GOALS)];
       await tapThrough(page, which);
       for (const words of script) turns.push(await said(words));
+      // At the end the AI is gone, and code asks what is still on offer.
+      isRefused = true;
+      const [left] = await offered(page), { turn, log } = await askOffers(page, [left]);
+      turns.push(turn);
+      assert.deepEqual(log.map(({ what, byCode }) => [what, byCode]), [[left, "instead"]]);
       const state = await page.evaluate(() => {
         const { visit, partners } = window.dev;
         const { answer } = visit.shown("knee-kneel");
@@ -172,6 +187,7 @@ describe("the agents in a browser", { skip, concurrency: 3, timeout: 300_000 }, 
         turns, state,
         sent: [...new Set(sent.map(({ what }) => plain(what)))].filter((line) => !line.includes("blob:")).sort(),
         read: everyRequest(model).map(({ messages, tools }) => plain(JSON.stringify({ messages, tools }))),
+        over: (await page.evaluate(() => window.over)).map((one) => JSON.stringify(one)).sort(),
       });
     }
     const [first, second] = visits;
@@ -188,6 +204,8 @@ describe("the agents in a browser", { skip, concurrency: 3, timeout: 300_000 }, 
     assert.notEqual(first.state.numbers["count:knee-kneel"], second.state.numbers["count:knee-kneel"]);
     assert.deepEqual(first.read, second.read);
     assert.deepEqual(first.sent, second.sent);
+    assert.ok(first.over.length > script.length / 2);
+    assert.deepEqual(first.over, second.over);
 
     // No figure at all is in what an AI reads, also none that is the same for everybody.
     const known = [GOALS, ...script, ...(await cardTexts(t))];
@@ -252,17 +270,38 @@ describe("the agents in a browser", { skip, concurrency: 3, timeout: 300_000 }, 
     assert.deepEqual(second.left, []);
   });
 
-  test("when the AI fails, the visitor reads why, and can ask the same again", async (t) => {
+  test("when the AI fails, both desks answer without it, and what goes over their bridges is what the visitor read", async (t) => {
     let isRefused = false;
-    const { page, said } = await open(t, { step: (call) => (isRefused ? { status: 401 } : sensible(call)) });
+    const { page, model, sent, said } = await open(t, { step: (call) => (isRefused ? { status: 401 } : sensible(call)), before: recordBridges });
+    await said(GOALS);
+    await tapThrough(page, 0);
+    const both = await offered(page);
+    isRefused = true;
+    const before = sent.length, { turn, events, log, left } = await askOffers(page, both);
+    assert.deepEqual([turn.ok, turn.error, left], [true, undefined, []], JSON.stringify(turn));
+    assert.ok(["H", "E"].every((letter) => refsIn(turn.parts).some((ref) => ref.startsWith(letter))), JSON.stringify(turn.parts));
+    assert.deepEqual((await page.evaluate(() => window.over)).sort((one, other) => one.name.localeCompare(other.name)), [{ name: "find_evidence", args: { about: both[1] } }, { name: "first_weeks", args: { about: both[0] } }]);
+    assert.deepEqual(log.map(({ what, byCode, failed }) => [what, byCode, failed]), both.map((words) => [words, "instead", undefined]));
+    assert.deepEqual(events.filter(([name]) => name === "asked the visitor"), []);
+    // Over the network only files are fetched, and the words of nobody.
+    for (const { url, what } of sent.slice(before)) assert.ok(url.startsWith(model.url) || !both.some((words) => decodeURIComponent(what).includes(words.slice(0, 20))), what);
+    const typed = await said("What helps people kneel after a new knee?");
+    assert.deepEqual([typed.ok, refsIn(typed.parts).length > 0], [true, true], "a typed question goes the same way");
+  });
+
+  test("when neither the AI nor a bridge answers, the visitor reads why, and can ask the same again", async (t) => {
+    let isRefused = false, isDown = false;
+    const { page, said } = await open(t, {
+      step: (call) => { isDown = isRefused; return isRefused ? { status: 401 } : sensible(call); },
+      before: (context) => context.route(/\/bridge\//, (route) => (isDown ? route.abort() : route.continue())),
+    });
     await said(GOALS);
     await tapThrough(page, 0);
     const both = await offered(page);
     isRefused = true;
     const { turn, left } = await askOffers(page, both);
-    assert.deepEqual([turn.ok, turn.error.code, left], [false, "key", both], JSON.stringify(turn));
-    assert.equal((await said("What helps people kneel after a new knee?")).error.code, "key", "nor is it the desk's fault when the visitor asked");
-    isRefused = false;
+    assert.deepEqual([turn.ok, turn.error?.code, left], [false, "key", both], JSON.stringify(turn));
+    isRefused = isDown = false;
     assert.equal((await askOffers(page, both)).turn.ok, true);
   });
 
@@ -331,7 +370,7 @@ describe("the agents in a browser", { skip, concurrency: 3, timeout: 300_000 }, 
     assert.ok(everyRequest(model).slice(before.asked).every(isGuide), "only the guide was asked, for the request the visitor then read");
     assert.ok(everyRequest(model).length - before.asked <= 1);
     assert.deepEqual(sent.slice(before.sent).filter(({ url }) => url.startsWith(ORIGINS.recovery) && /bridge|\?/.test(url)), []);
-    assert.match((await said("¿Qué necesito en casa las primeras semanas?")).text, /^No se ha enviado nada, .*: El mostrador de recuperación\.$/);
+    assert.match((await said("¿Qué necesito en casa las primeras semanas?")).text, /^No se ha enviado nada, .*: Nuestra página sobre la recuperación\.$/);
 
     await page.evaluate(() => window.dev.visit.setHospital(null));
     assert.equal((await said("How did it go at my own hospital?")).text, "You picked no hospital, so nobody was asked. Ask me again when you want to pick one.");

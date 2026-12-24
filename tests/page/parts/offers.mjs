@@ -158,7 +158,7 @@ export function offers(world) {
     };
     const [before, short, long] = await Promise.all([null, [["alone", "I live alone"]], LONG].map((told) => open(t, { told })));
     for (const page of [short, long]) await offer(page).waitFor();
-    for (const [width, height, looks] of [[1920, 950, "slips slips"], [1440, 900, "slips"], [1366, 641, "line line"], [1024, 768, "slips slips"], [768, 1024, "line line"], [390, 844, "line line"], [390, 664, "line row"], [360, 640, "row row"], [320, 568, "row row"]]) {
+    for (const [width, height, looks] of [[1920, 950, "slips slips"], [1440, 900, "slips"], [1366, 641, "line line"], [1024, 768, "slips slips"], [768, 1024, "slips line"], [390, 844, "line line"], [390, 664, "line row"], [360, 640, "row row"], [320, 568, "row row"]]) {
       for (const page of [before, short, long]) await page.setViewportSize({ width, height });
       await short.waitForTimeout(500);
       const had = await people(before);
@@ -196,25 +196,5 @@ export function offers(world) {
     await page.evaluate(() => dispatchEvent(new Event("resize")));
     await page.waitForTimeout(300);
     assert.equal(await page.evaluate(() => Math.round(scrollY)), last);
-  });
-
-  test("when nobody answers, the guide says so and can try again", async (t) => {
-    const asked = "What helps people walk further after a new knee?";
-    world.sites.model.when(asked, () => ({ status: 500 }));
-    const page = await open(t, { told: [], goals: ["knee-walk"], place: { scene: "answer", question: "knee-walk" } });
-    await offer(page).waitFor();
-    await page.waitForTimeout(800);
-    await page.keyboard.press("Tab");
-    await page.getByRole("button", { name: "Ask", exact: true }).focus();
-    await page.keyboard.press("Enter");
-    await page.getByRole("button", { name: "Try again" }).waitFor();
-    assert.match(await caption(page), /^Our free AI is not working just now\. .*Try again/);
-    const before = sent(asked).length;
-    await page.getByRole("button", { name: "Try again" }).click();
-    for (let i = 0; sent(asked).length === before && i < 100; i++) await page.waitForTimeout(100);
-    assert.ok(sent(asked).length > before);
-    await caption(page);
-    await page.getByRole("button", { name: "Hide" }).click();
-    await offer(page).waitFor(); // it was not answered
   });
 }

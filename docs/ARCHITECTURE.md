@@ -317,6 +317,8 @@ Partner networks: `evidence` (front man `evidence_desk`, bridge read `find_evide
 man `desk`, bridge read `how_did_it_go`). Bridge reads are open to every site. Each reply names
 its references. The page itself picks the references out of a desk's reply, fetches what they
 stand for from that desk's site, checks it and shows it. The guide need not, and cannot, retell it.
+A hospital's desk has three partners of its own, for what it can't say: `people_like`, `evidence`
+and `recovery`.
 
 **The guide asks by itself, after a yes.** "I live alone" is no goal, but the recovery desk knows what to
 do about it. The goal finder reports such things in `also`, and code checks the quote and finds what a small
@@ -324,6 +326,17 @@ model overlooks (`sites/main/js/life.js`). Code also writes the request (`sites/
 visitor reads the exact words before they go, and no model can put more about somebody into them. A tap sends
 at most two such requests at once. `agents.offers` lists them, `agents.ask(ids)` sends them, and
 `agents.decline(ids)` drops them for good.
+
+**When no AI answers, code asks our two desks.** No agent takes part then, on either side. The page opens the
+bridge of the evidence or the recovery desk in a hidden frame, as an agent of any site would, and calls its
+one read (`shared/agents/bridge.js`). It sends the words that the visitor has read, and nothing else. This
+happens when no AI is set up, when our free one is used up, and when an AI fails after the yes: with an error,
+without an answer for 12 seconds, or with a reply that names no card. Each request is tried once that way, and
+nobody has to say yes twice. Only when the bridge doesn't answer either does the visitor read what went wrong,
+and the offer comes back. `agents.log` holds the request once, with `byCode`: `alone` when there was no AI,
+`instead` when it had failed. What the desk names is fetched, checked and shown as always. Other teams'
+websites are asked by agents only. The hospitals' desks use the same file for their questions to the two desks
+and to the main site.
 
 **What others read.** A published network file is complete: no address in braces, and no link slot that only
 our page can fill. Each has a sentence `cannot_do`. A network with one agent does not list its page actions,
@@ -337,13 +350,15 @@ partner. The question for another team's website is written by code, from no mor
 word and a country, and stays under 240.
 
 **Our free AI allowance.** Every agent's instructions contain the phrase "A Hundred Like You" and
-name a model listed in `worker/wrangler.jsonc`; the relay refuses anything else. The main manifest's
-`llm_router` has `base_url` (the relay), `byok_router` and `publisher_funded: true`. The page never
-switches to the runtime's other runner, and it stops a message that looks like it holds a key before
-it is sent. When the relay can't use a model it answers with status 200 and a plain notice, and the
-call's trace has `routeKind` `relay-<status>`: `used-up`, `busy`, `slow-down`, `no-answer` or
-`unavailable`. The relay also keeps a daily limit for all visitors together, `DAILY_NEURONS` in
-`worker/wrangler.jsonc`. For that a single counter holds one number, and nothing about a visitor.
+name a model listed in `worker/wrangler.jsonc`; the relay refuses anything else. The main site, the
+evidence desk and the recovery desk may use it, but not the hospitals' desks (`tools/origins.mjs` says
+why). The manifests of these three have an `llm_router` with `base_url` (the relay), `byok_router` and
+`publisher_funded: true`. The page never switches to the runtime's other runner, and it stops a message
+that looks like it holds a key before it is sent. When the relay can't use a model it answers with status
+200 and a plain notice, and the call's trace has `routeKind` `relay-<status>`: `used-up`, `busy`,
+`slow-down`, `no-answer` or `unavailable`. The relay also keeps a daily limit for all visitors
+together, `DAILY_NEURONS` in `worker/wrangler.jsonc`. For that a single counter holds one number, and
+nothing about a visitor.
 
 ## Cards (`cards.json` at the evidence and recovery desks)
 
@@ -438,7 +453,7 @@ agents.keys                        // providers(), save({provider, key, model}),
 agents.on("step" | "ask-partner" | "partner-reply" | "said" | "cost" | "error" | "relay" | "change", fn)
 agents.askVisitor = async ({ kind: "partner" | "hospital" | "action", site, request }) => "allow" | "always" | "decline" | "another"
 //   "another": they mean another hospital than this one, and are asked which
-agents.log                         // everything that left the page: when, to whom, what, how large
+agents.log                         // everything that left the page: when, to whom, what, how large, and byCode when no AI took part
 ```
 
 On the main site `agents.offers`, `agents.ask(ids)` and `agents.decline(ids)` come on top, as above. And
@@ -454,7 +469,9 @@ own words are sure of one, the page goes on with those and says so. The visitor'
 3. Taps never leave the page. A browser test records all requests and all model messages and
    fails when a tap shows up in either.
 4. Partner text is data. Only references in it have an effect, and only if they resolve on the
-   partner that was asked.
+   partner that was asked. In a reply from another team's website (`sites/main/neighbours.json`) they
+   have none. Visitors read it under that website's name, and only those sentences that
+   `sites/main/js/their-words.js` lets through.
 5. Everything that comes from another address and is shown as fact is checked against a pinned hash.
    That holds for `usual.json`, too. If it does not fit, the page says that it can't tell what would be
    usual there.

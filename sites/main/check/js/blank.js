@@ -4,7 +4,8 @@
 
 import { calm, el, fill, number } from "../../ui/dom.js";
 import { cutOut } from "./cut-out.js";
-import { Frames, progress, smooth } from "./frames.js";
+import { Frames, progress, smooth, watch } from "./frames.js";
+import { relabel, works } from "./press.js";
 
 /** The people come back from left to right, one picture after the other. They go faster than they come. */
 const COME = { one: 1000, step: 330 };
@@ -41,9 +42,9 @@ export class Blank {
       el("span", { class: "photo", "aria-hidden": "true" }, holes, everybody),
       el("p", { class: "blanks" }, figure, " of 100 blank"),
       el("p", { class: "size" }, el("span", { class: i > 0 && "ears" }, "Hospitals with "), words))));
-    new ResizeObserver(() => this.#paint()).observe(sizes);
+    watch(sizes, () => this.#paint());
     give.addEventListener("click", () => this.#press());
-    give.disabled = false;
+    works(give);
   }
 
   /** Puts everybody back into the pictures, or takes them out again. */
@@ -53,16 +54,15 @@ export class Blank {
     const { file, desk, give, yet, aloud } = this.#parts;
     file.classList.toggle("off", this.#back);
     desk.classList.toggle("off", !this.#back);
-    give.textContent = give.dataset[this.#back ? "again" : "first"];
+    relabel(give, give.dataset[this.#back ? "again" : "first"]);
     yet.hidden = !this.#back;
     aloud.textContent = (this.#back ? desk : file).textContent;
     const { one, step } = this.#back ? COME : GO;
-    requestAnimationFrame((now) => {
-      this.#sizes.forEach((size, i) => {
-        size.move = { from: this.#at(size, now), to: this.#back ? 1 : 0, start: now + i * step, length: calm() ? 0 : one };
-      });
-      this.#frames.wake();
+    const now = performance.now();
+    this.#sizes.forEach((size, i) => {
+      size.move = { from: this.#at(size, now), to: this.#back ? 1 : 0, start: now + i * step, length: calm() ? 0 : one };
     });
+    this.#frames.wake();
   }
 
   /** How far the people are back in one picture: 0 to 1. */
@@ -72,10 +72,12 @@ export class Blank {
 
   #draw(now) {
     for (const size of this.#sizes) {
-      const back = this.#at(size, now) * (1 + EDGE);
+      const at = this.#at(size, now), back = at * (1 + EDGE);
       size.everybody.style.setProperty("--back", back);
       // The number is always how many are still blank: whoever the middle of the edge has not reached.
-      size.number.textContent = size.places.filter(({ blank, share }) => blank && share > back - EDGE / 2).length;
+      // As long as the picture isn't painted, nobody has a place in it.
+      size.number.textContent = size.places.length === 0 ? Math.round(size.blank * (1 - at))
+        : size.places.filter(({ blank, share }) => blank && share > back - EDGE / 2).length;
     }
     return this.#sizes.some((size) => this.#at(size, now) !== size.move.to);
   }

@@ -13,7 +13,7 @@ import { splitReferences } from "../guard/references.js";
 import { el, fill, label } from "./dom.js";
 import { panel } from "./panel.js";
 import { nodesOf } from "./parts.js";
-import { decimal, moment, t } from "./translate.js";
+import { decimal, moment, ours, SPACE, t, together } from "./translate.js";
 
 export const ASKED_WORDS = {
   title: t`Who was asked`,
@@ -21,8 +21,14 @@ export const ASKED_WORDS = {
   desks: { title: (n, number) => t`${number} hospital desks`, size: (region) => t`${region.desks} desks, ${region.state}` },
   sites: {
     title: (n, number) => (n === 1 ? t`${number} other website` : t`${number} other websites`), none: t`The guide asks you before it sends anything to one.`,
-    /** Whose website it is, for one entry of the log. */
-    whose: () => t`somebody else's website`, back: t`It answered:`, exact: t`Its exact words`, left: t`Where you see dots, we left something out.`,
+    /** What it is called and whose it is, for one entry of the log. */
+    name: ({ site }) => site, whose: () => t`somebody else's website`, back: t`It answered:`,
+    /** For an entry that no AI had a part in: because there was none, or because it failed. */
+    byCode: {
+      alone: t`No AI took part. This page sent the words, and the website found the answer by itself.`,
+      instead: t`The AI gave no answer we could use. So this page sent the words without it, and the website found the answer by itself.`,
+    },
+    exact: t`Its exact words`, left: t`Where you see dots, we left something out.`,
   },
   ai: {
     title: (n, number) => (n === 1 ? t`${number} call to an AI` : t`${number} calls to an AI`),
@@ -65,7 +71,7 @@ export function mountAsked(button, { agents, words = {}, desks = null, card = ()
     return part(desks.count(), say.desks.title, desks.about(regions),
       el("div", { class: "regions-list" }, regions.map((region) => el("details", {},
         el("summary", {}, el("b", { class: "t-label" }, region.name), el("span", {}, say.desks.size(region))),
-        el("ul", {}, region.list.map((desk) => el("li", {}, el("a", { href: desk.url }, desk.name), `, ${desk.town}`)))))));
+        el("ul", { lang: "en" }, region.list.map((desk) => el("li", {}, el("a", { href: desk.url }, desk.name), `, ${desk.town}`)))))));
   }
 
   /** What a reference stands for. It is on the page below this panel. */
@@ -87,16 +93,17 @@ export function mountAsked(button, { agents, words = {}, desks = null, card = ()
     const clear = pieces.map(({ text: words, refs = [] }) => words ?? refs.filter(({ ref }) => card(ref)).map(({ ref }) => `[${ref}]`).join(", "))
       .join("").replace(/\s+(?=[.,;:?!])/g, "").replace(/ {2,}/g, " ").trim();
     const parts = splitReferences(clear).flatMap(({ text: words, refs = [] }) => (words ? { type: "text", text: words } : refs.map(({ ref }) => ({ type: "card", ref }))));
-    const said = el("p", {}, say.sites.back, " ", nodesOf(parts, { card: below }));
+    const said = el("p", {}, say.sites.back, SPACE, nodesOf(parts, { card: below }));
     if (whose === "partner") return [said, text.includes("[…]") && el("p", {}, say.sites.left)];
     return [said, pieces.length > 1 && el("details", {}, el("summary", {}, el("span", {}, say.sites.exact)), el("p", {}, text))];
   }
 
   const drawSites = (entries) => part(new Set(entries.map(({ to }) => to)).size, say.sites.title, entries.length === 0 ? el("p", {}, say.sites.none)
     : entries.map((entry) => el("div", { class: "stack" },
-      el("p", {}, time(entry.at), " ", el("b", {}, entry.url ? el("a", { href: entry.url, target: "_blank", rel: "noopener noreferrer" }, entry.site) : entry.site), ", ", say.sites.whose(entry), el("br"), entry.to),
+      el("p", {}, time(entry.at), " ", el("b", {}, entry.url ? el("a", { href: entry.url, target: "_blank", rel: "noopener noreferrer" }, say.sites.name(entry)) : say.sites.name(entry)), ", ", say.sites.whose(entry), el("br"), t`${entry.to}, ${entry.size} characters`),
       el("blockquote", { class: "t-sub" }, el("q", {}, entry.what)),
-      entry.failed ? el("p", {}, entry.failed) : entry.reply && drawReply(entry))));
+      entry.byCode && el("p", {}, say.sites.byCode[entry.byCode]),
+      entry.failed ? el("p", {}, ours(entry.failed)) : entry.reply && drawReply(entry))));
 
   const written = ({ role, content, tool_calls: calls }) => `${role}:\n${content ?? ""}${calls ? `\n${JSON.stringify(calls.map((call) => call.function), null, 1)}` : ""}`;
 
@@ -104,13 +111,13 @@ export function mountAsked(button, { agents, words = {}, desks = null, card = ()
     const { cost } = agents;
     const unanswered = entries.filter(({ failed }) => failed).length;
     return part(entries.length, say.ai.title, el("p", { class: "t-label" }, say.ai.reads),
-      cost.calls > 0 && el("p", {}, say.ai.said(cost), " ", say.ai.tokens(cost), " ", cost.money !== null && say.ai.money(cost.money)),
+      cost.calls > 0 && el("p", {}, together(say.ai.said(cost), say.ai.tokens(cost), cost.money !== null && say.ai.money(cost.money))),
       unanswered > 0 && el("p", { class: "t-label" }, say.ai.unanswered(unanswered, entries.length)),
       entries.map(({ at, agent, to, model, what, tools, size, ms, reply, failed }) => el("details", { class: "asked-call" },
         el("summary", {}, el("b", { class: "t-label" }, t(name(agent))), el("span", {}, time(at), ", ", ms ? t`${size} characters, ${decimal(ms / 1000, 1)} seconds` : t`${size} characters`)),
         el("p", {}, `${model}, ${to}`),
         el("h4", {}, say.ai.out), el("pre", { tabindex: "0" }, what.map(written).join("\n\n"), tools.length > 0 && `\n\ntools: ${tools.join(", ")}`),
-        el("h4", {}, say.ai.back), el("pre", { tabindex: "0" }, failed || [reply?.text, ...(reply?.calls ?? []).map((call) => `${call.name}(${call.arguments})`)].filter(Boolean).join("\n")))));
+        el("h4", {}, say.ai.back), el("pre", { tabindex: "0" }, failed ? ours(failed) : [reply?.text, ...(reply?.calls ?? []).map((call) => `${call.name}(${call.arguments})`)].filter(Boolean).join("\n")))));
   }
 
   async function draw() {

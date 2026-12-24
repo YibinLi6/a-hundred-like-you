@@ -6,13 +6,13 @@ import { Count } from "../../shared/count/count.js";
 import { sayAnswer } from "../../shared/count/say.js";
 import * as sentences from "../../shared/count/sentences.js";
 import { inEnglish } from "../../shared/ui/translate.js";
-import { askedFor, whose } from "../../sites/main/js/page/whose.js";
 import { inRoot, readJson } from "../../tools/files.mjs";
 import { load } from "../agents/helpers/source.mjs";
 import { World } from "../count/world.mjs";
 import { NEEDS_DATA } from "../needs.mjs";
 
 const { asMe, forWhom, fromMe, SAY } = await load("sites/main/js/page/wording.js");
+const { askedFor, whose } = await load("sites/main/js/page/whose.js");
 const catalogue = await readJson(inRoot("shared", "catalogue", "catalogue.json"));
 
 /** Everybody in the word of the visitor, never in one that we would choose. */
@@ -82,7 +82,11 @@ test("every sentence about people like the visitor can be about people like thei
   for (const { id, said, onPage } of everythingSaid(count)) {
     assert.deepEqual(forWhom(said, null), said);
     const { fromParts, ...asText } = said; // the page has them in the sentence itself
-    for (const change of [forWhom, asMe]) assert.deepEqual(inEnglish(change(onPage, "mum")), change(asText, "mum"), id);
+    for (const change of [forWhom, asMe]) {
+      const { among, ...page } = inEnglish(change(onPage, "mum")), { of, ...text } = change(asText, "mum");
+      assert.deepEqual(page, text, id);
+      assert.equal(among, `${text.number} ${of}`, id);
+    }
     const about = texts(forWhom(said, "mum")), before = texts(said);
     assert.equal(about.length, before.length);
     about.forEach((text, i) => {

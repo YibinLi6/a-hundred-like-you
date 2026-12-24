@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { faultsOf, goTo, lettersOf } from "../helpers/looks.mjs";
 import { gate } from "../helpers/model.mjs";
-import { catalogue, facts, visitWith } from "../helpers/visits.mjs";
+import { catalogue, facts, THEIRS, visitWith } from "../helpers/visits.mjs";
 import { boxes, caption, openPage, ready, scene, textOf, write } from "../helpers/window.mjs";
 import { answered } from "./walk.mjs";
 
@@ -22,6 +22,7 @@ const SCENES = {
   answer: { scene: "answer", question: "knee-kneel" },
   pain: { scene: "answer", view: "pain", question: "knee-kneel" },
   found: { scene: "answer", view: "found", refs: ["E01"], question: "knee-kneel" },
+  "another team's words": { scene: "answer", view: "found", refs: ["H21", "reply:1"], question: "knee-kneel" },
   hospital: { scene: "answer", view: "found", refs: ["RTG:knee-kneel"], question: "knee-kneel" },
   "a small hospital": { scene: "answer", view: "found", refs: ["NT215:knee-kneel"], question: "knee-kneel" },
   sheet: { scene: "sheet" },
@@ -72,13 +73,16 @@ export function looks(world) {
   for (const [name, place] of Object.entries(SCENES)) {
     test(`in every window the words of "${name}" are whole and clear, and its controls easy to hit`, async (t) => {
       const [code, ofHospital] = place.refs?.[0].split(":") ?? [];
-      const kept = visitWith(name === "arrive" ? [] : GOALS, { cards: ["E01", "E02", "H01"], ...(ofHospital && { hospital: code, figures: place.refs }) });
+      const kept = visitWith(name === "arrive" ? [] : GOALS, { cards: ["E01", "E02", "H01", "H21"], log: [THEIRS], ...(ofHospital && { hospital: code, figures: place.refs }) });
       if (name === "about") kept.visit.taps = [];
       if (name === "knee or hip") kept.visit.joint = null;
       const page = await openPage(t, world.sites, { kept, place });
       await scene(page, place.view ?? place.scene);
-      if (name === "answer") await answered(page);
-      if (place.refs) await page.locator("#found .card h2").first().waitFor();
+      if (name === "answer") {
+        await answered(page);
+        await page.locator("#weeks .sowing").waitFor(); // the last one to come
+      }
+      if (place.refs) await page.locator("#found h2").first().waitFor();
       await lookAround(page, [LARGE, ...WINDOWS], name);
       await lookCloser(page, name);
     });
@@ -112,17 +116,21 @@ export function looks(world) {
     });
   }
 
-  test("an offer of the guide is whole and clear in every window, as it comes and with its slips", async (t) => {
-    const page = await openPage(t, world.sites, { width: 390, height: 844, kept: visitWith(GOALS, { told: [["alone", "I live alone"]] }), place: SCENES.answer });
-    await page.locator("#guide .offer").waitFor();
-    await lookAround(page, [LARGE, ...WINDOWS], "an offer");
-    await lookCloser(page, "an offer");
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.waitForTimeout(800);
-    await page.getByRole("button", { name: "What exactly?" }).click();
-    await lookAround(page, [LARGE, ...WINDOWS], "its slips");
-    await lookCloser(page, "its slips");
-  });
+  // One question stands beside the desk it goes to. Of two each says itself where it goes.
+  for (const [what, told, windows] of [["two questions", [["alone", "I live alone"]], WINDOWS], ["one question", [], [[260, 563], ...PHONES, [1280, 720]]]]) {
+    test(`an offer of ${what} is whole and clear, as it comes and with its slips`, async (t) => {
+      const page = await openPage(t, world.sites, { width: 390, height: 844, kept: visitWith(GOALS, { told }), place: SCENES.answer });
+      await page.locator("#guide .offer").waitFor();
+      assert.equal(await page.locator("#guide .slips li").count(), told.length + 1);
+      await lookAround(page, [LARGE, ...windows], "an offer");
+      await lookCloser(page, "an offer");
+      await page.setViewportSize({ width: 390, height: 664 }); // there its slips come with one more tap
+      await page.waitForTimeout(800);
+      await page.locator("#guide .offer .what").click();
+      await lookAround(page, [LARGE, ...windows], "its slips");
+      await lookCloser(page, "its slips");
+    });
+  }
 
   test("the visitor's own words fit into every window, also when they are long", async (t) => {
     for (const words of ["I want to dance at my granddaughter's wedding", "Ich will wieder Spaziergänge mit meinen Urgroßenkelkindern machen"]) {

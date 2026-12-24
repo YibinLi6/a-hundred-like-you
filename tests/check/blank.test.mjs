@@ -6,7 +6,7 @@ import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { inRoot, readJson } from "../../tools/files.mjs";
 import { NEEDS_DATA } from "../needs.mjs";
-import { openPage, sites, skip, textOf, untilText } from "./helpers/page.mjs";
+import { holdBack, openPage, sites, skip, textOf, untilText } from "./helpers/page.mjs";
 
 const world = sites();
 const facts = await readJson(inRoot("shared", "catalogue", "facts.json"));
@@ -17,7 +17,7 @@ const NOBODY = SIZES.map(() => 0);
 
 async function open(t, options) {
   const page = await openPage(t, world.site, { hash: "#blank", ...options });
-  await page.waitForSelector("#blank [data-give]:not([disabled])");
+  await page.waitForSelector("#blank [data-give]:not(.soon)");
   return page;
 }
 /** Waits until the five numbers are these. They follow the pictures, and those follow the press. */
@@ -79,23 +79,36 @@ test("one press gives everybody back, the next one shows the public file again",
   await untilNumbers(page, EXPECTED);
 });
 
+/** The five numbers from frame to frame, from the moment they are there until nobody is blank any more. */
+const numbersOnTheWay = (page) => page.evaluate(() => new Promise((done) => {
+  const seen = [];
+  const look = () => {
+    const now = [...document.querySelectorAll("#blank .blanks b")].map((node) => Number(node.textContent));
+    if (now.length > 0) seen.push(now);
+    if ((now.length === 0 || now.some((blank) => blank > 0)) && seen.length < 2000) requestAnimationFrame(look); else done(seen);
+  };
+  look();
+}));
+const onlyFall = (seen) => assert.ok(seen.every((now, i) => i === 0 || now.every((blank, size) => blank <= seen[i - 1][size])), "no number ever rises");
+
 test("on the way the numbers only fall, and only one picture after the other", { skip }, async (t) => {
   const page = await open(t, { still: false });
-  const seen = await page.evaluate(() => new Promise((done) => {
-    const seen = [];
-    const look = () => {
-      const now = [...document.querySelectorAll("#blank .blanks b")].map((node) => Number(node.textContent));
-      seen.push(now);
-      if (now.some((blank) => blank > 0) && seen.length < 2000) requestAnimationFrame(look); else done(seen);
-    };
-    document.querySelector("#blank [data-give]").click();
-    look();
-  }));
+  const [seen] = await Promise.all([numbersOnTheWay(page), page.locator("#blank [data-give]").dispatchEvent("click")]);
   assert.deepEqual(seen[0], EXPECTED);
   assert.deepEqual(seen.at(-1), NOBODY);
-  assert.ok(seen.every((now, i) => i === 0 || now.every((blank, size) => blank <= seen[i - 1][size])), "no number ever rises");
+  onlyFall(seen);
   const over = SIZES.map((_, size) => seen.findIndex((now) => now[size] === 0));
   assert.deepEqual(over, over.toSorted((a, b) => a - b));
+});
+
+test("they only fall as well if the press comes before the pictures", { skip }, async (t) => {
+  const { before, letGo } = holdBack("**/catalogue/facts.json");
+  const page = await openPage(t, world.site, { hash: "#blank", still: false, before });
+  await page.locator("#blank [data-give]").click({ force: true });
+  const [seen] = await Promise.all([numbersOnTheWay(page), letGo()]);
+  assert.ok(seen.length > 20 && seen[0].every((blank, size) => blank > EXPECTED[size] * 0.9), `it begins with everybody who is blank: ${seen[0]}`);
+  assert.deepEqual(seen.at(-1), NOBODY);
+  onlyFall(seen);
 });
 
 test("by keyboard: the button works with Enter and with the space bar, and keeps the focus", { skip }, async (t) => {

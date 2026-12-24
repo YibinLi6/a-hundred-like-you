@@ -77,7 +77,7 @@
   {
     "number": "122 people",
     "source": "Hassaballa and others, a study of kneeling after a new knee: see card E03 in sites/evidence/SOURCES.md",
-    "in": ["shared/catalogue/catalogue.json", "docs/ASK-US.md"]
+    "in": ["shared/catalogue/catalogue.json", "docs/ASK-US.md", "sites/main/js/page/languages/"]
   },
   {
     "number": "50 and 200 people",
@@ -157,7 +157,12 @@
   {
     "number": "1,000 people",
     "source": "A size we chose: where the group of the largest hospitals begins in tools/facts.mjs (SIZES)",
-    "in": ["sites/main/index.html"]
+    "in": ["sites/main/index.html", "sites/main/js/page/languages/"]
+  },
+  {
+    "number": "188,755 people",
+    "source": "Office for National Statistics, Census 2021, England: people aged 65 or over whose main language is not English and who speak it not well or not at all (research/results/languages.json)",
+    "in": ["docs/LANGUAGES.md"]
   },
   {
     "number": "32 of 100",

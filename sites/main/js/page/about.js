@@ -4,9 +4,12 @@
 import { NEW_JOINT, saySame } from "../../count/sentences.js";
 import { el, fill, label } from "../../ui/dom.js";
 import { tell } from "../../ui/ears.js";
-import { t, together } from "../../ui/translate.js";
+import { SPACE, t, together } from "../../ui/translate.js";
+import { widestWord } from "./widest.js";
 import { forWhom, inTwo, SAY } from "./wording.js";
 
+/** How close the letters of a question stand, in em. See .t-say in ui.css. */
+const CLOSE = .03;
 /** So long the next question waits for people to step forward, in milliseconds. */
 const STEP = 60;
 
@@ -30,7 +33,7 @@ export function about(page) {
   const back = el("button", { class: "words", type: "button", onClick: () => history.back() }, t`Back`);
   const because = el("p", { class: "because", id: "because" }, MORE);
   const asksWhy = el("button", { class: "words", type: "button", "aria-controls": because.id, onClick: () => unfold(because.hidden) }, t`Why these?`);
-  const reason = el("span", {}, REASON, " ", asksWhy, " ");
+  const reason = el("span", {}, REASON, SPACE, asksWhy, " ");
   const same = el("p", { class: "same t-label" });
   const stand = el("div", { class: "stand", dataset: { stand: "" } });
   fill(section, el("div", { class: "first" },
@@ -108,6 +111,7 @@ export function about(page) {
     fill(count, t`${place.ask + 1} of ${asks.length}`);
     say();
     const { ask: asked, rest } = inTwo(ask);
+    title.style.setProperty("--widest", widestWord(asked, CLOSE));
     fill(title, asked);
     fill(more,
       conditions && el("ul", { class: "conditions" }, conditions.map((item) => el("li", {}, t(item)))),

@@ -17,7 +17,7 @@ export class Desks {
     this.#element = element; this.#still = still;
     this.#canvas = element.appendChild(Object.assign(document.createElement("canvas"), { ariaHidden: "true" }));
     this.#frames = new Frames((now) => this.#draw(now));
-    new ResizeObserver(() => this.#frames.wake()).observe(element);
+    this.#frames.watch(element);
   }
 
   /** Puts a hidden table on the visitor's board, or takes it off with null. */

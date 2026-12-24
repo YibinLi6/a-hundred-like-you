@@ -15,7 +15,7 @@ const NOTHING_LEFT = "nothing has left this page";
 /** Opens the page and waits until all it loads by itself is there. */
 async function open(t, options) {
   const page = await openPage(t, world.site, { hash: "#tap", ...options });
-  await page.waitForSelector("#tap [data-ask]:not([disabled])");
+  await page.waitForSelector("#tap [data-ask]:not(.soon)");
   await page.waitForLoadState("networkidle");
   return page;
 }

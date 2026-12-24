@@ -9,7 +9,9 @@ import { sha256, toTableFile } from "../../kit/lib/bytes.js";
 import { el, fill, number } from "../../ui/dom.js";
 import { Cells } from "./cells.js";
 import { GOAL, VISITOR } from "./example.js";
+import { watch } from "./frames.js";
 import { Grid } from "./grid.js";
+import { relabel, works } from "./press.js";
 import { Published, SITE } from "./published.js";
 import { FULL } from "./scale.js";
 import { isNarrow, squares, unitNow } from "./squares.js";
@@ -51,7 +53,7 @@ export class Change {
     this.#grid = new Grid(this.#parts.grid, { show: (_, words) => fill(this.#parts.number, words), hide: () => fill(this.#parts.number, this.#sayNumber()) }, (cell) => this.#press(cell));
     this.#parts.change.addEventListener("click", () => this.#press(this.#changed ?? this.#any()));
     this.#parts.desk.addEventListener("change", () => this.#choose(this.#parts.desk.value).then((isLast) => isLast && this.#speak()));
-    new ResizeObserver(() => this.#fit()).observe(this.#parts.squares);
+    watch(this.#parts.squares, () => this.#fit());
     addEventListener("resize", () => this.#fit()); // the squares also depend on the window's height
   }
 
@@ -65,7 +67,7 @@ export class Change {
     this.regionOf = new Map(desks.map(({ code, region }) => [code, region]));
     this.#figures();
     await this.#choose(desks.find(({ region }) => region === FIRST_REGION).code);
-    this.#parts.change.disabled = false;
+    works(this.#parts.change);
   }
 
   /**
@@ -168,7 +170,7 @@ export class Change {
     const { status, change, now, published, found } = this.#parts;
     const desk = this.#desk;
     this.#draw();
-    change.textContent = this.#changed === null ? "Change one for me" : "Put it back";
+    relabel(change, this.#changed === null ? "Change one for me" : "Put it back");
     const result = await this.#recount();
     const [was, is] = await Promise.all([sha256(toTableFile(desk.table)), sha256(toTableFile(this.#table))]);
     if (turn !== this.#turn) return false;

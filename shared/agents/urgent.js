@@ -47,7 +47,7 @@ function find(text, languages, signs = SIGNS) {
 
 function notice({ id, call, or, alone }, { names, say }) {
   const what = alone ? [say.alone] : [say.start, say[`${call}${or ? ` or ${or}` : ""}`]];
-  return [...what, say.end].join(" ").replace("{sign}", names[id]);
+  return [...what, say.end].join(say.between ?? " ").replace("{sign}", names[id]);
 }
 
 // The text without the sentences about wanting to die or to harm oneself.

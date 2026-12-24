@@ -12,6 +12,11 @@
 .sentence { flex: 1; min-width: 0; container-type: inline-size; }
 .sentence .t-say { display: block; font-size: min(calc(var(--t-say) * .93), calc(97cqi / var(--wide, 9.8))); white-space: nowrap; }
 .rest { display: block; max-width: 17.5em; margin-top: .4rem; font: 560 2rem/1.1 var(--display); letter-spacing: -.015em; text-wrap: pretty; }
+/* Some languages say the hundred before the number. Then they have a line of their own above it, and the
+   sentence goes on beside the number. */
+.among:empty, .among:not(:empty) ~ .sentence .t-say { display: none; }
+.among:not(:empty) { flex: 0 0 100%; font-size: min(calc(var(--t-say) * .93), calc(97cqi / var(--wide, 9.8))); }
+.result:has(.among:not(:empty)) { container-type: inline-size; flex-wrap: wrap; row-gap: .75rem; }
 /* What became of everybody else, each group on a line of its own. */
 .others { display: block; margin-top: .6rem; font: 560 1.5rem/1.25 var(--display); letter-spacing: -.01em; }
 .others > span { display: block; text-wrap: pretty; }
@@ -19,6 +24,7 @@
 .still { display: block; margin-top: .7rem; padding: .55rem .9rem .7rem; background: var(--ink); color: var(--ground); font: 600 1.75rem/1.14 var(--display); letter-spacing: -.012em; text-wrap: balance; }
 .still:empty { display: none; }
 .loss .rest { max-width: none; font-size: 1.75rem; line-height: 1.1; }
+:root:lang(zh) .rest { line-height: 1.2; }
 /* With the width for it, it stands beside what the others could win. */
 @media (min-width: 60.01rem) {
   .loss .sentence { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.5rem; }
@@ -105,17 +111,20 @@
 .levels b { padding-bottom: .55rem; font: 640 2.125rem/1 var(--display); }
 .levels .counts span { font-weight: 700; }
 .levels + .t-head { margin-top: 1.5rem; }
-/* The wider groups behind the number, each with its size and its figure. A tap shows one on the stage. */
+/* The wider groups behind the number, each with its size and its figure. A tap shows one on the stage. The figure
+   stands below the words when it would leave them no room beside it, as "12 de cada 100" can. */
 .groups { margin-block: .75rem 2rem; }
 #limits h3 { margin-top: 2rem; }
 #limits .t-head + p { margin-top: .75rem; font-size: 1.3125rem; }
-.groups button { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; width: 100%; min-height: var(--touch); padding: .7rem 0 .8rem; border-top: var(--line) solid var(--ink); text-align: start; font-size: 1.3125rem; line-height: 1.3; }
+.groups button { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem 1.5rem; width: 100%; min-height: var(--touch); padding: .7rem 0 .8rem; border-top: var(--line) solid var(--ink); text-align: start; font-size: 1.3125rem; line-height: 1.3; }
+.groups span { flex: 1 1 9.75rem; }
 .groups b { flex: none; font: 640 1.5rem/1 var(--display); }
 .groups button[aria-pressed="true"] { --out: min(1rem, var(--side)); margin-inline: calc(-1 * var(--out)); width: calc(100% + 2 * var(--out)); padding-inline: var(--out); background: var(--ink); color: var(--ground); --ring: var(--ground); }
 @media (forced-colors: active) { .groups button[aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; --ring: CanvasText; } }
 @media (hover: hover) { .groups button[aria-pressed="false"]:hover span { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; } }
 
 .cards { margin-top: 2rem; }
+.in-english { margin-bottom: .75rem; }
 .card { padding-bottom: 2.75rem; }
 .card p { margin-top: .9rem; font-size: 1.3125rem; }
 .card p.t-label { font: 640 var(--t-label)/1.15 var(--display); }
@@ -184,22 +193,30 @@
 /* Without its colour it would look like a title, and not like something to press. */
 @media (forced-colors: active) { .onward { border-top: var(--line) solid; } .onward span { text-decoration: underline; text-decoration-thickness: 5px; text-underline-offset: .15em; } }
 
-/* One column: the number and what it says, the people, and only then where the number comes from. The
-   first look ends with the switch, and the next step peeps out from behind the guide's bar, so that nobody
-   takes this for the end of the page. */
+/* One column: the number and what it says, the people, and only then where the number comes from.
+   The guide's bar cuts neither the switch nor the next step in two. Both stand above it as long as people get half as
+   much height as the window is wide, or 20rem. If not, the next step waits below its edge, and the switch does, too,
+   where people would not even get 8.5rem. Each condition is a difference, made so large that clamp() leaves nothing of
+   it or all. How far down people begin, how high the next step is and what stands between, is measured (heights.js).
+   More height than 64vw is no use to a hundred people. */
 @media (max-width: 78rem) {
   .answer .first { display: block; min-height: 0; padding-top: 0; --gap: 1.75rem; }
-  .look { display: grid; grid-template: "result" auto "pain" auto "stand" minmax(8.5rem, 1fr) "sides" auto "next" auto / minmax(0, 1fr); min-height: calc(100svh - var(--bar, 0px) - var(--head) + 2.6rem); }
+  .look { display: grid; grid-template: "result" auto "pain" auto "stand" var(--people) "sides" auto "next" auto / minmax(0, 1fr);
+    --free: calc(100svh - var(--bar, 0px) - var(--above, 0px));
+    --both: calc(var(--free) - var(--between, 0px) - var(--last, 0px) - .4rem);
+    --next-waits: clamp(0px, (min(50vw, 20rem) - var(--both)) * 999, var(--last, 0px));
+    --all-wait: clamp(0px, (8.5rem + var(--between, 0px) + .75rem - var(--free)) * 999, var(--between, 0px) + .75rem);
+    --people: max(8.5rem, min(var(--both), 64vw) + var(--next-waits) + var(--all-wait)); }
   .go { display: contents; }
   .rest { max-width: none; }
-  .sides { padding-top: .5rem; }
+  .sides { padding-top: .4rem; }
   .sides .switch { width: fit-content; }
   .sides .switch button { justify-content: flex-start; column-gap: .4rem; padding: .85rem .8rem .95rem; font-size: 1.25rem; }
-  .answer .next { min-width: 0; padding: .75rem 0 0; }
+  .answer .next { min-width: 0; padding: .4rem 0 0; }
 }
 /* On phones, and on tablets held upright, the words stand below the number and not beside it. */
 @media (max-width: 48rem), (max-width: 60rem) and (max-aspect-ratio: 5/4), (max-width: 70rem) and (max-height: 30rem) {
-  .result { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: .6rem 1rem; }
+  .result { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: .5rem 1rem; }
   .result .t-number { font-size: clamp(8.5rem, 26vw, 13rem); }
   .sentence { display: contents; }
   .sentence .t-say { margin-bottom: -.12em; font-size: clamp(1.75rem, 5vw, 2.75rem); white-space: normal; text-wrap: balance; }
@@ -208,6 +225,8 @@
   .still { grid-column: 1 / -1; margin: 0; padding: .35rem .75rem .5rem; font-size: clamp(1.25rem, 2.8vw, 1.5rem); text-wrap: pretty; }
   .loss .rest { font-size: clamp(1.4375rem, 3.6vw, 2.125rem); }
   .loss .t-number { font-size: clamp(7.25rem, 26vw, 13rem); }
+  .among { grid-column: 1 / -1; }
+  .among:not(:empty) ~ .sentence .rest { grid-column: auto; }
   .pain button { padding: .45rem 0 .3rem; font-size: clamp(1.25rem, 2.8vw, 1.5rem); }
   .answer .stand { margin-top: 0; }
   .adding .rest { min-height: 3.3em; } /* the sum below it stays where it is, however long the region's name */
@@ -218,6 +237,9 @@
   .signs section { grid-template-columns: minmax(0, 1fr); row-gap: .75rem; }
   .signs section b { font-size: min(5.5rem, 44vw); } /* 999 is whole, also with large letters */
   .signs li { font-size: 1.3125rem; }
+  /* Other languages have longer words. With letters twice as large they need the room of the dash. */
+  :root:not(:lang(en)) .signs li { padding-inline-start: min(1.6rem, 7.2vw); font-size: min(1.3125rem, 10.9vw); }
+  :root:not(:lang(en)) .signs li::before { width: min(.55em, 3.2vw); }
   .levels li { grid-template-columns: minmax(0, 1fr) auto; padding-top: .75rem; }
   .levels li > span { grid-column: 1 / -1; padding-bottom: .25rem; }
   .levels img { max-width: 100%; }
@@ -280,7 +302,8 @@
   .sentence .t-say { font-size: 1.5rem; }
   .loss .rest { font-size: 1.5rem; }
 }
-/* The view about pain has a question instead of the switch. The way back stays in sight above it. */
+/* The view about pain has a question instead of the switch. The way back stands above it, and in sight if people have
+   10rem without its place. */
 @media (min-width: 78.01rem) and (max-height: 50rem) {
   #pain .first:not(:has(.sides[hidden])) { grid-template-areas: "result sides" "go sides" "stand sides" "stand info"; }
   #pain .stand { margin-inline-end: 1rem; }
@@ -289,7 +312,7 @@
   #pain .look { grid-template-columns: minmax(0, 1fr) auto; }
 }
 @media (max-width: 48rem), (max-width: 60rem) and (max-aspect-ratio: 5/4) {
-  #pain .look { grid-template: "result" auto "stand" minmax(10rem, 1fr) "next" auto "sides" auto / minmax(0, 1fr); min-height: calc(100svh - var(--bar, 0px) - var(--head) + 7rem); }
+  #pain .look { --people: max(10rem, min(var(--free) - .25rem, (10rem + var(--last, 0px) + .5rem - var(--free)) * 999)); grid-template: "result" auto "stand" minmax(var(--people), 1fr) "next" auto "sides" auto / minmax(0, 1fr); min-height: calc(100svh - var(--bar, 0px) - var(--head) + 7rem); }
   #pain .look:has(.sides[hidden]) { min-height: calc(100svh - var(--bar, 0px) - var(--head) - 1rem); }
   #pain .sides { padding-top: 1.75rem; }
 }
@@ -301,8 +324,12 @@
   #pain .look:is(*, :has(.sides[hidden])) { min-height: 0; }
   #pain .sides { padding-top: 1.5rem; }
 }
-/* Where a tap can call. */
-@media (hover: none) and (pointer: coarse) { .signs .dial { display: inline-block; } }
+/* Where a tap can call. A field with a number in it dials, as in the notice (ui.css). */
+@media (hover: none) and (pointer: coarse) {
+  .signs .dial { display: inline-block; }
+  .signs section b:has(a) { margin: .06em 0 .08em; font-size: min(5.5rem, 40vw); }
+  .signs b a { display: block; padding: .1em .08em .12em; background: var(--ink); color: var(--ground); text-decoration: none; }
+}
 /* On a phone the switch is as wide as the page, and the answers come up from below. Most sentences about
    the others fit on one line by a hair. */
 @media (max-width: 40rem) {
@@ -333,7 +360,7 @@
   .aside { display: none; }
 }
 @media (max-width: 40rem) and (max-height: 36rem) {
-  .look { grid-template: "result" auto "stand" minmax(8rem, 1fr) "pain" auto "sides" auto "next" auto / minmax(0, 1fr); }
+  .look { grid-template: "result" auto "stand" var(--people) "pain" auto "sides" auto "next" auto / minmax(0, 1fr); }
 }
 @media (min-width: 19.01rem) and (max-width: 22rem) { .sides .switch button { flex-direction: column; align-items: flex-start; gap: 0; } }
 /* A phone on which somebody has made the page larger: one thing below the other. */

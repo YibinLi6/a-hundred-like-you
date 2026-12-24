@@ -2,6 +2,7 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { inEnglish } from "../../shared/ui/translate.js";
 import { catalogue, read } from "../agents/helpers/source.mjs";
 import { load, openVisit, tapAll } from "./helpers/world.mjs";
 
@@ -58,7 +59,7 @@ test("it asks one desk about what they told and the other about their goal", asy
 test("the site of an offer has the name the visitor's language gives it", async () => {
   const { agents } = await visiting("Quiero volver a arrodillarme en el jardín. Es la rodilla.");
   await learn("es");
-  assert.deepEqual(agents.offers.map(({ site }) => [site.short, site.name]), [["El mostrador de estudios", "The evidence desk"]]);
+  assert.deepEqual(agents.offers.map(({ site }) => [site.short, site.name]), [["Nuestra página sobre la investigación médica", "The evidence desk"]]);
 });
 
 test("two things for one desk go into one question, and a third waits", async () => {
@@ -95,11 +96,15 @@ test("a request says which joint, as soon as somebody knows", async () => {
   assert.deepEqual(requests(), ["What should somebody who lives alone get ready before a new hip?"]);
 });
 
-test("there is nothing to offer without an AI, or before the desks are known", async () => {
-  const { visit, agents, partners } = await visiting(KNEEL);
+test("it offers the same without an AI, because its two desks answer by code, too", async () => {
+  const { agents } = await visiting(KNEEL, { told: [["alone", "I live alone"]] }), before = inEnglish(agents.offers);
   agents.ai = "none";
-  assert.deepEqual(agents.offers, []);
-  Object.assign(agents, { ai: "free" });
+  assert.equal(before.length, 2);
+  assert.deepEqual(inEnglish(agents.offers), before);
+});
+
+test("there is nothing to offer before the desks are known", async () => {
+  const { visit, agents, partners } = await visiting(KNEEL);
   visit.partners = null;
   assert.deepEqual(agents.offers, []);
   visit.partners = partners;
