@@ -1215,14 +1215,37 @@
   "pl": {
     "first": "Chcę znowu klękać w ogrodzie. To kolano.",
     "cards": {
+      "H06": [
+        "Ile dni będę w szpitalu?"
+      ],
+      "H08": [
+        "Jak wejść po schodach o kulach?",
+        "Czy nie za wcześnie na chodzenie po schodach?"
+      ],
       "H09": [
         "Jak długo brać leki przeciwbólowe?"
       ],
       "H12": [
-        "Kiedy mogę się kąpać?"
+        "Kiedy mogę się kąpać?",
+        "Jak szybko ktoś taki jak ja może się kąpać?"
+      ],
+      "H14": [
+        "Co pomaga na opuchliznę ludziom takim jak ja?"
+      ],
+      "H18": [
+        "Czy ktoś może mi pomóc w zakupach?"
       ],
       "H19": [
         "Kiedy mogę prowadzić samochód?"
+      ],
+      "H21": [
+        "Co się stanie, jeśli uklęknę za wcześnie?"
+      ],
+      "H28": [
+        "Jak długo trwa operacja?"
+      ],
+      "E05": [
+        "Po sześciu miesiącach dalej boli. Co można zrobić?"
       ],
       "E23": [
         "Co będzie, jeśli nie zrobię operacji?",
@@ -1241,6 +1264,20 @@
       "Mam nadwagę, czy mogą mnie operować?",
       "Czy mogę brać ibuprofen z lekami na serce?"
     ],
+    "page": [
+      "Ile osób takich jak ja znowu klęka?",
+      "Jaka część schodzi po schodach bez trudu?",
+      "Czy inni po pół roku przesypiają noc?",
+      "Mama ma 84 lata. Czy będzie potem mogła robić zakupy?",
+      "Czy potem dalej będę kuleć?",
+      "Czy mogę jeszcze kiedyś klękać?",
+      "Ile operacji się nie udaje?",
+      "Kim są ci ludzie?",
+      "Czy oni byli w moim wieku?",
+      "Skąd wiadomo, że oni są tacy jak ja?",
+      "Kto prowadzi te okienka?",
+      "Czy szpitale o tym wiedzą?"
+    ],
     "remark": [
       "Nie mogę spać w nocy.",
       "Nie mogę już klękać.",
@@ -1249,7 +1286,10 @@
       "Nie może wstać z krzesła.",
       "Nie mogę daleko chodzić bez laski.",
       "nie wolno mi klekac",
-      "nie moge dlugo stac"
+      "nie moge dlugo stac",
+      "W ogrodzie czasem jeszcze klękam.",
+      "Na zakupy chodzę jeszcze sama.",
+      "Od dwóch tygodni znowu źle śpię."
     ]
   },
   "ro": {
