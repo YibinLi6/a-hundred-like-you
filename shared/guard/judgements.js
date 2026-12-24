@@ -42,6 +42,12 @@ function keptFromCalling([sentence, next = "", last = ""], { unable, sign, alarm
   return own.match(needless)?.[0] ?? (isCalled() ? undefined : own.match(uncall)?.[0]);
 }
 
+/** Whether a clause tells somebody to call for help, and nothing that keeps them from it. */
+export function isACall(clause) {
+  const read = inClauses(clause);
+  return callsForHelp(clause) && rulesFor(clause).some(({ judged }) => read.search(judged.calling) >= 0) && !findJudgements(clause).some(({ kind }) => kind === "calm");
+}
+
 /** Whoever wrote them: [{ start, end, kind: "calm", "odds", "likely", "praise" or "compare", key }]. */
 export function findJudgements(text) {
   if (!/\p{L}/u.test(text)) return [];

@@ -64,6 +64,7 @@ function rulesOf(code) {
     hurry: whole(line("hurry")),
     read: (sentence) => (FUTURE[code] ? sentence.replace(FUTURE[code], "fut") : code === "en" ? inFull(sentence) : sentence),
     never: whole(line("done"), saysThat("will"), oneWord),
+    better: whole(line("better")),
     should: whole(line("should"), ...(words.advise ? [patternOf("@advise …near @operate", words)] : [])),
     byThen: whole(saysThat("may"), line("mayDo")),
     card: whole(line("card")),
@@ -113,7 +114,7 @@ export function advises(text, { asked = false, language = null, visitorText = ""
     const clauses = withoutTimes(sentence).split(CLAUSE), called = clauses.findIndex(callsForHelp);
     // "It would be better to call 111" is no advice, and in "Don't wait. Call 999" there is none either.
     const isByHelp = called >= 0 || calls(at - 1) || calls(at + 1);
-    return rules.some(({ read, never, should, hurry, byThen, order, tip, wait, card, no, not, turn, quiet }) => {
+    return rules.some(({ read, never, should, better, hurry, byThen, order, tip, wait, card, no, not, turn, quiet }) => {
       const loudIn = (some) => {
         const words = some.map((clause) => plain(read(clause))).filter(Boolean).join(" / ");
         return (HAN.test(words) ? words.replace(TIME_IN_HAN, A_TIME) : words).replace(quiet, "~");
@@ -122,7 +123,7 @@ export function advises(text, { asked = false, language = null, visitorText = ""
       const [others, before] = called < 0 ? [loud, loud] : [clauses.filter((clause) => !callsForHelp(clause)), clauses.slice(0, called)].map(loudIn);
       const isTakenBack = (left) => left.search(no) >= 0 || left.split(turn).at(-1).search(not) >= 0;
       const says = (pattern, words = loud) => [...words.matchAll(pattern)].some(({ index }) => !isTakenBack(words.slice(0, index)));
-      if (says(never) || says(should, others) || says(order, others)) return true;
+      if (says(never) || says(should, others) || says(order, others) || (says(better) && !isByHelp)) return true;
       return !hasSource && (says(card) || ((says(tip) || says(hurry)) && !isByHelp) || (says(wait, before) && !calls(at - 1)) || (loud.includes(A_TIME) && says(byThen)));
     });
   });
