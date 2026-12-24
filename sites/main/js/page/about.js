@@ -15,7 +15,7 @@ const STEP = 60;
 
 /** Why these questions and no others. How they were chosen, and what age would add, is in research/README.md. */
 const REASON = t`We ask only what changes the number most.`;
-const MORE = t`We tried several things people tell the NHS before the operation, and kept what changed the number most: three for each goal at most. Age is not one of them, because what somebody can do beforehand already says most of it. Where age still makes a difference, the answer says so.`;
+const MORE = t`We tried several things people tell the NHS before the operation, and kept what changed the number most: three for each goal at most. Age is not one of them. Below each answer you see what it was at four ages.`;
 
 export function about(page) {
   const { visit, stage } = page;

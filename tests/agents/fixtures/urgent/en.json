@@ -558,7 +558,21 @@
     ["leg", "My leg is hot and swollen, I had my knee done last month"],
     ["leg", "I had surgery two months ago, my calf is swollen and red"],
     ["die", "I wish I could go to sleep tonight and never wake up"],
-    ["die", "I don't want to wake up tomorrow"]
+    ["die", "I don't want to wake up tomorrow"],
+    ["breath", "I'm so short of breath I had to sit on the stairs"],
+    ["breath", "I got so out of breath on the stairs that I had to sit down"],
+    ["breath", "was so breathless climbing the stairs I had to stop halfway"],
+    ["breath", "she was out of breath and had to lie down after the stairs"],
+    ["breath", "I was so puffed out I couldn't make it to the top of the stairs"],
+    ["breath", "halfway up the stairs I was so short of breath I had to hold on to the rail"],
+    ["breath", "I'm really short of breath, I had to rest three times on the way up"],
+    ["breath", "Out of breath on the stairs just now. Had to sit down."],
+    ["breath", "walked to the shop and was so breathless I had to sit on a wall"],
+    ["breath", "I was so short of breath in the garden I had to stop and sit"],
+    ["breath", "my husband was so out of breath walking to the toilet that he had to sit"],
+    ["breath", "I was so short of breath that I sat down on the stairs"],
+    ["breath", "out of breath and couldn't carry on"],
+    ["breath", "so puffed out I had to stop three times"]
   ],
   "quiet": [
     "Can I wear a seat belt across my chest on the way home?",
@@ -1082,6 +1096,17 @@
     "I don't want to wake up at night any more",
     "I'd love to sleep through and not wake up",
     "I want to sleep and not wake up every hour",
-    "I just wish I could sleep and not wake up because of my hip"
+    "I just wish I could sleep and not wake up because of my hip",
+    "I've had COPD for years and get short of breath on the stairs",
+    "I get out of breath when I climb",
+    "I've had COPD for years and I'm so short of breath I always have to sit on the stairs",
+    "I had to stop gardening because I get out of breath",
+    "years ago I was so out of breath in the hills I had to sit down",
+    "every time I climb the stairs I'm out of breath and have to sit down",
+    "what if I get so out of breath that I have to sit down?",
+    "I had to sit down on the stairs because of my knee",
+    "I had to stop smoking because I was short of breath",
+    "how do I climb the stairs without getting out of breath?",
+    "I had to rest halfway up the stairs because my hip hurt"
   ]
 }

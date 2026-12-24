@@ -51,6 +51,7 @@ const wordsIn = (text) => (HAN.test(text) ? text.length / 2 : text.split(" ").fi
 export class Reading {
   #words;
   #isStrict;
+  #found = new Map(); // line > where it stands in the whole text. Many signs ask for the same lines
 
   /** sentences: one, or two that follow each other. words: from one of the language files. */
   constructor(sentences, words, { isStrict = false } = {}) {
@@ -62,8 +63,14 @@ export class Reading {
     this.text = (isStrict ? ["idioms"] : ["idioms", "quiet"]).reduce(without, sentences.map(inClauses).join(" . "));
   }
 
-  // Where the phrases of a line stand in a text: [{ from, to, gaps }].
-  #find(line, text = this.text, index) {
+  // Where the phrases of a line stand: [{ from, to, gaps }], in the whole text unless another one is given.
+  #find(line, text, index) {
+    if (text !== undefined) return this.#findIn(text, line, index);
+    if (!this.#found.has(line)) this.#found.set(line, this.#findIn(this.text, line));
+    return this.#found.get(line);
+  }
+
+  #findIn(text, line, index) {
     if (!mayStandIn(text, this.#words, line)) return [];
     const pattern = phrasesOf(this.#words, line, index);
     const places = [];

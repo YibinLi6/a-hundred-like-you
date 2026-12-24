@@ -399,13 +399,13 @@
    "how": "answer 3 or 4 before, any answer after"
   },
   {
-   "what": "Of 100 of them, could not afterwards, or not as easily",
+   "what": "Of 100 of them, no longer could",
    "where": "research/README",
    "says": "35 of 100",
-   "counted": "40 of 100",
-   "same": false,
-   "how": "a lower answer after than before, which is what the sentence says. 35 is right for 'could no longer do it with little or no difficulty'",
-   "before rounding": "924 of 2,325 = 39.74"
+   "counted": "35 of 100",
+   "same": true,
+   "how": "answer 3 or 4 before, and none of these after. Until 24 December the notes said 'could not, or not as easily'. By these words it is 40: a lower answer after than before",
+   "before rounding": "818 of 2,325 = 35.18"
   },
   {
    "what": "Everyone: knee-better",

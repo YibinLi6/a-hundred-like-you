@@ -170,7 +170,8 @@ behind the question. Then you get two sentences and the link, about 400 characte
   how the others did. People who needed help with the form did worse than others who started out
   alike. If the missing people had done that much worse, a typical figure for everyone would be lower
   by about 6 of 100.
-- It has no figures by age. At most it says that people of 80 or over managed something less often.
+- It has no figures by age. We don't ask about age on our page either. Below each answer there stands what
+  it was at four ages, for the same people.
 - It remembers nothing. Your assistant can ask us once for each message of your visitor, so everything
   belongs in one request.
 - Use `people_like`, not `hundred`. That one is the guide on our own page.

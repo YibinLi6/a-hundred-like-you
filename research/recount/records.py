@@ -10,6 +10,7 @@ import json
 import math
 import re
 from functools import lru_cache
+from itertools import product
 from pathlib import Path
 
 import numpy as np
@@ -222,6 +223,18 @@ def page_groups(q, learn):
         _, _, used = told(q, kinds[:, k], learn)
         groups.setdefault(tuple(steps[:used]), []).append(place[kind == k])
     return {key: np.concatenate(who) for key, who in groups.items()}
+
+
+# The names that the catalogue gives to the answers. "any" is somebody who skipped the question.
+ANSWERS = {"now": {answer: str(answer) for answer in range(5)}, "sex": {2: "woman", 1: "man"}, "conditions": {0: "0", 1: "1", 2: "2+"},
+           **{trait: {1: "yes", 2: "no"} for trait in ("disability", "anxious", "long")}}
+
+
+def groups_by_name(q):
+    """Each group a visitor can land in, whatever they tap or skip, as (name, who is in it), such as "0 yes woman"."""
+    for tapped in product(*({**ANSWERS[trait], NONE: "any"}.items() for trait in q.traits)):
+        match = {trait: value for trait, (value, _) in zip(q.traits, tapped) if value != NONE}
+        yield " ".join(name for _, name in tapped) or "any", q.like(**match)
 
 
 def wilson(hits, n, z=1.959963984540054):

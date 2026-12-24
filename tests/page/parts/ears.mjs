@@ -151,9 +151,10 @@ export function ears(world) {
     } });
     await offer(page).waitFor();
     assert.equal(await page.evaluate(() => [...document.body.children].filter((one) => one.checkVisibility()).at(-1).id), "guide", "at the end of the page are the buttons, not what was said last");
+    await page.locator("#answer .next .btn", { hasText: "Next: sleep" }).focus();
     await page.waitForTimeout(600);
     await page.evaluate(() => { globalThis.said.length = 0; });
-    await page.getByRole("button", { name: "Next: sleep" }).press("Enter");
+    await page.keyboard.press("Enter");
     await page.waitForTimeout(2000);
     await hears(page, ADDING);
     slow.open();

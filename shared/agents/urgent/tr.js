@@ -42,10 +42,12 @@ const words = {
     göğs*/göğüs … @aches/sıkış*/baskı*/ağırlık/acıyor/bant/kemer/yanıyor/yanma*/batıyor/batma*/saplan* | kaburga* … sıkış*/baskı*/ağırlık/bant | @aches … sol kol* | @aches … kol* … çene* | @aches … çene* … kol*`,
   upperBack: "kürek* … @aches | sırtımın/sırtının üst* … @aches",
   breath: `
-    zor nefes | nefes/soluk … alam*/darlığı/daral*/zor* | nefesim/nefesi … daral* | hızlı … nefes/soluyor | nefes … hızlı | düzgün/iyi/rahat/normal nefes almıyor* | tıkandım/tıkandı/tıkanıyorum | hava alamıyor* | yatınca/uzanınca/gece … boğuluyor* | boğuluyor* … yatınca/uzanınca`,
+    zor nefes | nefes/soluk … alam*/darlığı/daral*/zor/zorlan*/zorluk*/zorlaş*/zorluyor* | nefesim/nefesi … daral* | hızlı … nefes/soluyor | nefes … hızlı | düzgün/iyi/rahat/normal nefes almıyor* | tıkandım/tıkandı/tıkanıyorum | hava alamıyor* | yatınca/uzanınca/gece … boğuluyor* | boğuluyor* … yatınca/uzanınca`,
   outOfBreath: "@veryBreathless | nefes nefese/nefeseyim/nefeseyiz | soluk soluğa | nefes*/soluğum daralıyor",
+  wasBreathless: "@outOfBreath | nefesim/nefesi/soluğum/soluğu … yetmedi/daraldı/tıkandı",
+  hadToStop: "oturmak/durmak/dinlenmek/uzanmak/yatmak/tutunmak zorunda kaldı* | oturmam/durmam/dinlenmem/uzanmam/oturması/durması gerekti | mola vermek zorunda kaldı* | çıkamadı*/gidemedi* | devam edemedi* | yarı yolda durdum/kaldım/kaldı",
   veryBreathless: "nefesim/nefesi/soluğum … kesil*/yetmiyor | boğuluyor* | hava yetmiyor | nefessiz kal*",
-  effort: "merdiven*/yokuş*/yürü*/tırman*/koşu*/koşar*/dans*/bahçe*/spor*/egzersiz*/bisiklet*/alışveriş*/sıcak*/çıkarken/çıkınca",
+  effort: "merdiven*/yokuş*/yürü*/tırman*/koşu*/koşar*/dans*/bahçe*/spor*/egzersiz*/bisiklet*/alışveriş*/sıcak*/çıkarken/çıkınca | sigara*",
   attack: `
     @stroke geçiriyor* | @stroke … galiba/sanırım/belki | galiba/sanırım/belki … @stroke | bugün/dün/az/sabah … @stroke geçirdi* | @stroke geçirdi* bugün/dün | @stroke gibi | @stroke mi/mı/mu | @stroke belirti* | kalbi/kalbim … fena/sıkıştı/sıkışıyor/tekledi`,
   face: "ağzı/ağız/yüzü/yüzünün/suratı/dudağı … kaydı/kaymış/çarpıldı/çarpılmış/çarpık/sarktı/sarkıyor/eğri/eğildi | vücud*/yüz*/beden* … yarısı/tarafı … uyuş*/hissetm*/hissedem*/tutmuyor | bir tarafım/tarafı … uyuş*/tutmuyor",

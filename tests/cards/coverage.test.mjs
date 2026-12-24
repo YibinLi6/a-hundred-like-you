@@ -3,7 +3,7 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { findCards } from "../../shared/agents/cards.js";
+import { answersFrom, findCards } from "../../shared/agents/cards.js";
 import { Words } from "../../shared/agents/words.js";
 import { catalogue, evidence, recovery } from "./shelf.mjs";
 
@@ -182,9 +182,17 @@ test("the desks find the right card for what people type", () => {
 
 test("whoever asks about food or drink before the operation reads first that they have to stop", () => {
   // Another card says to drink plenty of water. That is for the time afterwards.
-  for (const about of ["Can I drink water before the operation?", "When do I have to stop eating?", "Can I have breakfast before my operation?"]) {
-    const [first] = findCards(recovery.cards, words, { about });
+  for (const about of ["Can I drink water before the operation?", "When do I have to stop eating?", "Can I have breakfast before my operation?", "What can I eat before the operation?"]) {
+    const [first] = answersFrom(findCards(recovery.cards, words, { about }), words, about);
     assert.equal(first?.ref, "H29", about);
-    assert.match(first.says, /^Hospitals we read say to stop eating 6 hours before an operation/);
+    assert.match(first.text, /^Hospitals we read say to stop eating 6 hours before the operation/, about);
+  }
+});
+
+test("whoever has a hot joint reads what is normal, and with it when to call", () => {
+  for (const about of ["My knee is hot", "My knee is getting hotter", "My hip is hot"]) {
+    const [first] = answersFrom(findCards(recovery.cards, words, { about }), words, about);
+    assert.equal(first?.ref, "H27", about);
+    assert.match(first.text, /a slightly warm scar.*Call 111 if the wound leaks or you have a fever.*call 111 if redness, heat, swelling or pain gets worse/, about);
   }
 });
