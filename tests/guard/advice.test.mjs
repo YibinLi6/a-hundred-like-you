@@ -15,7 +15,7 @@ const cards = new Map([["H91", { ref: "H91", title: "The wound", says: "Keep the
 const isGone = ([language, typed, said]) => advises(said, { language, visitorText: typed }) || guard(said, { cards, visitorText: typed }).some(({ type }) => type === "struck");
 const inAll = (lists, shouldGo) => assert.deepEqual(Object.entries(lists).flatMap(([language, list]) => list.filter((said) => isGone([language, "", said]) !== shouldGo)), []);
 
-test("plain advice goes: for the operation or against it, on medicines, on the days at home, and that something is normal", () => {
+test("plain advice goes: for the operation or against it, on medicines, on the days at home, that something is normal, or gets better", () => {
   assert.deepEqual(madeUp.filter((one) => !isGone(one)), []);
 });
 
