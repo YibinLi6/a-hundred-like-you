@@ -13,7 +13,7 @@ import { splitReferences } from "../guard/references.js";
 import { el, fill, label } from "./dom.js";
 import { panel } from "./panel.js";
 import { nodesOf } from "./parts.js";
-import { decimal, langOf, moment, ours, SPACE, t, together } from "./translate.js";
+import { COMMA, decimal, langOf, moment, ours, SPACE, t, together } from "./translate.js";
 
 export const ASKED_WORDS = {
   title: t`Who was asked`,
@@ -57,7 +57,7 @@ export function mountAsked(button, { agents, words = {}, desks = null, card = ()
     // They count when the words went out, also if no answer came back.
     const hospitals = desks?.count() ?? 0, sites = new Set(entriesOf("partner").map(({ to }) => to)).size;
     const tally = [hospitals > 0 && (hospitals === 1 ? t`1 desk` : t`${hospitals} desks`), sites > 0 && (sites === 1 ? t`1 website` : t`${sites} websites`)].filter(Boolean).map(unbroken);
-    fill(button, tally.length ? tally.map((part, i) => el("span", {}, part, i < tally.length - 1 && ", ")) : say.title);
+    fill(button, tally.length ? tally.map((part, i) => el("span", {}, part, i < tally.length - 1 && COMMA)) : say.title);
     label(button, "aria-label", tally.length ? t`${say.title}: ${tally.reduce((one, other) => t`${one}, ${other}`)}` : say.title);
     button.hidden = tally.length === 0 && entriesOf("model").length === 0; // what an AI was sent stands in the list
     if (sheet.element.open) draw();
@@ -101,7 +101,7 @@ export function mountAsked(button, { agents, words = {}, desks = null, card = ()
 
   const drawSites = (entries) => part(new Set(entries.map(({ to }) => to)).size, say.sites.title, entries.length === 0 ? el("p", {}, say.sites.none)
     : entries.map((entry) => el("div", { class: "stack" },
-      el("p", {}, time(entry.at), " ", el("b", {}, entry.url ? el("a", { href: entry.url, target: "_blank", rel: "noopener noreferrer" }, say.sites.name(entry)) : say.sites.name(entry)), ", ", say.sites.whose(entry), el("br"), t`${entry.to}, ${entry.size} characters`),
+      el("p", {}, time(entry.at), " ", el("b", {}, entry.url ? el("a", { href: entry.url, target: "_blank", rel: "noopener noreferrer" }, say.sites.name(entry)) : say.sites.name(entry)), COMMA, say.sites.whose(entry), el("br"), t`${entry.to}, ${entry.size} characters`),
       el("blockquote", { class: "t-sub" }, el("q", { lang: langOf(entry.what) }, entry.what)),
       entry.byCode && el("p", {}, say.sites.byCode[entry.byCode]),
       entry.failed ? el("p", {}, ours(entry.failed)) : entry.reply && drawReply(entry))));
@@ -116,7 +116,7 @@ export function mountAsked(button, { agents, words = {}, desks = null, card = ()
       cost.calls > 0 && el("p", {}, together(say.ai.said(cost), say.ai.tokens(cost), cost.money !== null && say.ai.money(cost.money))),
       unanswered > 0 && el("p", { class: "t-label" }, say.ai.unanswered(unanswered, entries.length)),
       entries.map(({ at, agent, to, model, what, tools, size, ms, reply, failed }) => el("details", { class: "asked-call" },
-        el("summary", {}, el("b", { class: "t-label" }, t(name(agent))), el("span", {}, time(at), ", ", ms ? t`${size} characters, ${decimal(ms / 1000, 1)} seconds` : t`${size} characters`)),
+        el("summary", {}, el("b", { class: "t-label" }, t(name(agent))), el("span", {}, time(at), COMMA, ms ? t`${size} characters, ${decimal(ms / 1000, 1)} seconds` : t`${size} characters`)),
         el("p", {}, `${model}, ${to}`),
         el("h4", {}, say.ai.out), exactly([...what.map(written), tools.length > 0 && `tools: ${tools.join(", ")}`].filter(Boolean).join("\n\n")),
         el("h4", {}, say.ai.back), failed ? el("pre", { tabindex: "0" }, ours(failed)) : exactly([reply?.text, ...(reply?.calls ?? []).map((call) => `${call.name}(${call.arguments})`)].filter(Boolean).join("\n")))));

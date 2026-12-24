@@ -8,6 +8,7 @@ import { offer, openSlips } from "../helpers/offers.mjs";
 import { visitWith } from "../helpers/visits.mjs";
 import { openPage, ready, scene, textOf, titleOf } from "../helpers/window.mjs";
 import { withCards } from "./cards.mjs";
+import { pagesOf } from "./sheet.mjs";
 import { answered } from "./walk.mjs";
 
 const PHONE = { width: 390, height: 844 };
@@ -189,6 +190,7 @@ export function languages(world) {
         // Each question stands there twice, and the surgeon's copy has the same ones.
         const asked = await page.locator("#sheet .table .paper .asks .english").allInnerTexts();
         assert.ok(asked.length >= 3 && asked.every((ask) => copy.includes(ask.replace(/\s+/g, " "))), asked.join(" | "));
+        for (const format of ["A4", "Letter"]) assert.equal(pagesOf(await page.pdf({ format })), 2, `one page for them and one for the surgeon, on ${format}`);
       });
     }
 

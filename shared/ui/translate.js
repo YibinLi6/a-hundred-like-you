@@ -105,6 +105,9 @@ export const decimal = (number, digits) => new Sentence(({ region }) => [number.
 /** What stands between two sentences. Languages that are written without spaces have "" for it, as `between`. */
 export const SPACE = new Sentence(({ between = " " }) => [between]);
 
+/** What stands between two parts of a line, which are elements. Between two texts it belongs into the sentence. */
+export const COMMA = t(", ");
+
 /** Sentences that stand one after the other. What is empty is left out. */
 export const together = (...sentences) => beside(...sentences.filter(Boolean).flatMap((one, i) => (i > 0 ? [SPACE, one] : one)));
 

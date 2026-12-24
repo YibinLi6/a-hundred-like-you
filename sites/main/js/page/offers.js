@@ -4,7 +4,7 @@
 
 import { el, fill, onResize } from "../../ui/dom.js";
 import { giver, taker } from "../../ui/handover.js";
-import { ENGLISH, SPACE, spokenNow, t } from "../../ui/translate.js";
+import { COMMA, ENGLISH, SPACE, spokenNow, t } from "../../ui/translate.js";
 import { offerOf } from "./asking.js";
 
 /** So long the first number stands on the stage before the guide offers anything, in milliseconds. */
@@ -79,7 +79,7 @@ export function offers({ agents, stage, ask, write, read, keepRoom }) {
       const [name, whose] = to(site);
       // The desks read English. Whoever reads another language has to know what the words mean before they go.
       const words = language === ENGLISH ? el("q", {}, request) : [el("q", {}, says), SPACE, el("span", { class: "sent" }, t`It goes out in English:`, SPACE, el("q", { lang: ENGLISH.code }, request))];
-      return el("li", {}, el("blockquote", { dir: "auto" }, el("b", {}, t`${name}:`, SPACE), words), taker({ who: TAKERS[i] }), el("p", {}, el("b", {}, name), el("i", {}, ","), " ", whose));
+      return el("li", {}, el("blockquote", { dir: "auto" }, el("b", {}, t`${name}:`, SPACE), words), taker({ who: TAKERS[i] }), el("p", {}, el("b", {}, name), el("i", {}, COMMA), whose));
     }));
     if (since < Infinity || element.offsetHeight) comesUp();
   }
