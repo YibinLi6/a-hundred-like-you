@@ -116,6 +116,7 @@ if (isStarted(import.meta)) {
       process.exitCode = 1;
     }
   }
-  const beside = examples.length > 0 ? `, and beside them the example ${examples.map(([name]) => name).join(", ")}` : "";
-  console.log(`\n${await sayWebsites(inRoot("dist", "local"), chosen.map(([name]) => name))}${beside}. Press Ctrl+C to stop.`);
+  const websites = await sayWebsites(inRoot("dist", "local"), chosen.map(([name]) => name)), example = examples.map(([name]) => name).join(", ");
+  const served = !example ? websites : chosen.length > 0 ? `${websites}, and beside them the example ${example}` : `Only the example ${example}`;
+  console.log(`\n${served}. Press Ctrl+C to stop.`);
 }
