@@ -10,6 +10,8 @@ const MOST_TOKENS = 4000; // in one reply, as in ai_ask.py. If the AI thinks bef
 const LONGEST = 100_000; // milliseconds for one reply. The official chat itself gives up after 90 seconds
 const NOT_NOW = [408, 429]; // too slow, too many questions. So a server says no, but not to the question
 const COMPLETE = ["stop", "tool_calls"]; // why a reply ends if nothing is missing
+/** The toolkit makes up such a number for every request from one page to another. The AI gets to read it, too. */
+const MADE_UP = /\b[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\b/g;
 
 /**
  * What the AI has replied in visits that are not over yet.
@@ -52,7 +54,7 @@ export async function connect(page, address, visit, replies) {
   await page.route(address, async (route) => {
     const request = route.request().postDataJSON();
     calls.asked.push(request);
-    const sent = JSON.stringify({ ...request, max_completion_tokens: MOST_TOKENS }), name = sha256(sent);
+    const sent = JSON.stringify({ ...request, max_completion_tokens: MOST_TOKENS }), name = sha256(sent.replace(MADE_UP, ""));
     const before = times.get(name) ?? 0; // one visit may ask the same thing twice
     times.set(name, before + 1);
 

@@ -77,9 +77,12 @@ test("a visit that starts again asks nothing twice, also after the program has s
   for (const words of ["Hi", "Hi", "And now?"]) assert.equal((await later.says(words)).body, HELLO);
   assert.equal(seen.length, 3);
   assert.match((await later.says("Hi")).body, /Something else/); // a third time is new
+  await later.says('{"requestId":"330f63de-e034-4b30-b405-3ca6e195ddda:0"}');
+  await (await openPage("1 1", await openReplies(file))).says('{"requestId":"525b2c9a-b4aa-46f7-9458-b7a8c1d2e3f4:0"}');
+  assert.equal(seen.length, 5); // such a number is another one each time, and the question is the same
   const other = await openPage("1 2", await openReplies(file)); // and so is another visitor
   assert.match((await other.says("Hi")).body, /Something else/);
-  assert.equal(seen.length, 5);
+  assert.equal(seen.length, 6);
 });
 
 test("what is kept of a visit goes when the visit is over", async () => {
