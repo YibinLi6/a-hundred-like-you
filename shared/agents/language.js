@@ -34,8 +34,12 @@ const WORDS = [
 ].map(([code, name, words, letters]) => ({ code, name, small: new Set(words.split(" ")), letters }));
 const LETTERS_COUNT = 2; // a letter that only one of them has says as much as two small words
 
+// Our page puts "New hip:" in front of what somebody wrote. That says nothing about their language.
+const LABEL = /^new (?:hip|knee)(?:, [^:]*)?: /i;
+
 // The languages a text may be in, the likeliest first, with how much speaks for each.
-function ranking(typed) {
+function ranking(text) {
+  const typed = text.replace(LABEL, "");
   const letters = (typed.match(/\p{L}/gu) || []).length;
   if (!letters) return [];
   const most = (pattern) => (typed.match(pattern) || []).length > letters / 3;

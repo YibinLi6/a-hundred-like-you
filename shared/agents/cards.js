@@ -18,7 +18,7 @@ const NO_TOPIC = new Set(`knee knees hip hips replacement replacements replaced 
   hospital hospitals ask asks asking tell tells come comes coming came plane planes take takes taking took normally`.split(/\s+/));
 // Somebody who tells this wants to hear about it first, whatever else they ask.
 const ABOUT_THEM = new Set(["living alone", "help at home", "looking after"]);
-const BEFORE = "before the operation";
+const BEFORE = "before the operation", WITHOUT = "without the operation";
 // These topics say when, or with which kind of joint, and not what somebody wants to know. "Should I lose
 // weight before the operation?" is not for the card on exercise before the operation.
 const SETTINGS = new Set([BEFORE, "partial knee", "full knee"]);
@@ -60,6 +60,9 @@ function pick(cards, { joint, about, questions }) {
   const hasSubject = compares || wanted.size > 0 || subjects.length > 0 || asked.length > 0;
   // Exercise before the operation is not what somebody means who asks about exercise.
   const isTooEarly = ({ topics }) => topics?.includes(BEFORE) && !named.includes(BEFORE);
+  // Somebody who thinks of doing without it has not had it: "Still in pain after 3 months?" is hardly for them.
+  const doesWithout = named.includes(WITHOUT) && cards.some(({ topics }) => topics?.includes(WITHOUT));
+  const isTooLate = ({ situations }) => doesWithout && situations?.length === 1 && situations[0] === "after";
   const hits = (text) => hitsIn(text, asked);
   const found = cards
     .filter(isForJoint(joint))
@@ -69,7 +72,7 @@ function pick(cards, { joint, about, questions }) {
       const worthOf = (topics) => topics.filter((topic) => card.topics?.includes(topic)).reduce((sum, topic) => sum + (ABOUT_THEM.has(topic) ? 14 : 6) + (title.includes(topic) ? 2 : 0), 0);
       const words = hits([...(card.topics || []), ...(card.situations || []), card.when || ""].join(" "));
       const fit = fitOfGoals(card, wanted) + worthOf(subjects) + words * 4 + hits(card.title) * 3;
-      const score = fit + (fit > 0 || !hasSubject ? worthOf(settings) : 0) - (isTooEarly(card) ? 3 : 0);
+      const score = fit + (fit > 0 || !hasSubject ? worthOf(settings) : 0) - (isTooEarly(card) ? 3 : 0) - (isTooLate(card) ? 14 : 0);
       const inText = hits(card.says);
       // A card that says "put weight on the leg" is not about losing weight.
       return { card, score: score > 0 || inText > asked.length / 2 ? score + Math.min(inText, 2) : 0 };

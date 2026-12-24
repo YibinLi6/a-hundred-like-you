@@ -36,7 +36,7 @@ function topicsOf({ finder, questions, joint }, text) {
   const topics = topicsIn(text);
   if (topics.length) return topics;
   const { asked, unasked } = finder.readRequest(text, joint ?? undefined);
-  return [...asked.map((id) => questions.get(id).name.toLowerCase()), ...unasked.map(({ topic }) => topic)].filter((name) => !isPersonal(name));
+  return [...asked.map((id) => questions.get(id).name.toLowerCase()), ...unasked.map(({ topic }) => `"${topic}"`)].filter((name) => !isPersonal(name));
 }
 
 /**

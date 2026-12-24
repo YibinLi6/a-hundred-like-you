@@ -9,7 +9,7 @@ import { HAN } from "./phrases.js";
 import { languageOf, languagesOf } from "./language.js";
 import { OTHER_LANGUAGES } from "./other-languages.js";
 import { clauses, contentWords, fold, withoutOpening } from "./quotes.js";
-import { learnTopics } from "./topics.js";
+import { learnTopics, topicsIn } from "./topics.js";
 
 const suffixOf = (id) => id.slice(id.indexOf("-") + 1);
 /** What people could do, without how hard it was: "could kneel down and get up again". */
@@ -152,6 +152,7 @@ const ABOUT_US = /\b(?:i|im|ive|id|me|my|we|our|us|he|she|his|her|hes|shes|mum|m
 const ABOUT_THE_PERSON = /\bbone on bone\b|\barthritis\b|\bx ?rays?\b|\b(?:doctor|surgeon|consultant|specialist|gp|physio)s? (?:says?|said|thinks?|told|reckons?)\b|\b(?:im|i am|he is|she is|hes|shes) \d+\b|years old|\blives? alone\b|\bliving alone\b|\b(?:need|needs|having|have|has|get|getting|offered|told|waiting for|booked) (?:to have )?(?:a |an |my |his |her |the )?(?:\w+ )?(?:new |second |replacement )?(?:knee|hip|operation|surgery|replacement)\b|\b(?:operar|operan|operacion|operer|operation|operieren|operiert|operare|operar|operacao|operowa\w*|operacj\w*)\b|手术|手術/;
 
 const sentencesIn = (text) => String(text).split(/(?<=[.!?。！？؟])\s*|\n+/).filter((sentence) => /[\p{L}\p{N}]/u.test(sentence));
+const WHAT_IF = /^(?:and |but |so )?(?:what (?:if|happens)|y (?:que )?si|que (?:pasa|pasaria) si|et si|que se passe|e se|cosa succede|was (?:ist|passiert)|und wenn|a (?:co )?jesli|co (?:jesli|sie stanie)|si daca|ce se intampla|dar daca|ya)\b|[如]果|会怎|會怎/;
 // "It's my left hip."
 const AROUND_A_JOINT = /^(?:its?|is|s|my|the|our|her|his|mums?|moms?|dads?|left|right|both|other|one|old|bad|new|knees?|hips?|please)$/;
 const SHORT_IN_SIGNS = 6;
@@ -319,9 +320,10 @@ export class Words {
     return requestsIn(text).some(speaksOfDying);
   }
 
+  /** Whether it is about having the operation or not. "What if I don't have it?" is one for the evidence desk. */
   isAboutTheChoice(text) {
     const folded = fold(text).text;
-    return ABOUT_THE_CHOICE.test(folded) || WILL_IT_HELP.test(folded);
+    return (ABOUT_THE_CHOICE.test(folded) || WILL_IT_HELP.test(folded)) && !(WHAT_IF.test(folded) && topicsIn(text).includes("without the operation"));
   }
 
   /** True for "Should I have it done?", and not for "Should I do exercises before the operation?" */

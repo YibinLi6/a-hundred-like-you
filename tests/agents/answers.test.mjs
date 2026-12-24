@@ -41,6 +41,23 @@ test("what is normal at first never stands without what is not", () => {
   for (const { card, request, said } of EVERY) if (warns.includes(card) && /\bnormal\b/.test(said)) assert.match(said, /\b(?:111|999)\b/, `${card.ref} "${request}": ${said}`);
 });
 
+test("what helped never stands without the 'But' that follows it", () => {
+  const others = JSON.parse(read("sites/evidence/cards.json")), all = [...CARDS, ...(Array.isArray(others) ? others : others.cards)];
+  const halves = all.flatMap((card) => {
+    const onCard = [...sentencesOf(card.says), ...sentencesOf(card.limits)];
+    return onCard.flatMap((sentence, i) => (/^But\b/.test(sentence) && !/^But\b/.test(onCard[i - 1] ?? "But") ? [{ card, first: onCard[i - 1], but: sentence }] : []));
+  });
+  assert.ok(halves.length > 0);
+  for (const { card, first, but } of halves) {
+    for (const request of ["", card.title, first, ...card.topics]) {
+      for (const isBrief of [false, true]) {
+        const { text } = answersFrom([card], new Words(catalogue), request, { isBrief })[0];
+        if (text.includes(first)) assert.ok(text.includes(but), `${card.ref} "${request}": ${text}`);
+      }
+    }
+  }
+});
+
 test("signs that need a call are told from the first one on", () => {
   for (const { card, said } of EVERY.filter((one) => one.card.when === "urgent" && !one.isBrief)) assert.match(said, /^Call 999.* 111 |^Call 999.*Do the same/, card.ref);
 });

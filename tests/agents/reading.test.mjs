@@ -9,7 +9,9 @@ const { isEnglish, languageOf, languagesOf } = await load("shared/agents/languag
 const { clauses, contentWords, findClose, findExact, findNearest, fold, withoutOpening } = await load("shared/agents/quotes.js");
 const { inShort, Words } = await load("shared/agents/words.js");
 const { learnAsks } = await load("shared/agents/asks.js");
+const { learnTopics } = await load("shared/agents/topics.js");
 await learnAsks();
+await learnTopics();
 
 const finder = (language = null) => Object.assign(new Words(catalogue), { language });
 
@@ -36,6 +38,13 @@ test("languages that look alike are both named as likely", () => {
   assert.deepEqual(languagesOf("I want to walk"), ["en"]);
   assert.deepEqual(languagesOf("la mia mamma no puede"), ["es", "it"]);
   assert.deepEqual(languagesOf(""), []);
+});
+
+test("what our page puts in front of a question says nothing about its language", () => {
+  assert.equal(languageOf("New hip: Quando mi tolgono i punti dopo l'operazione?").code, "it");
+  assert.equal(languageOf("New knee, kneel down and get up again: Wann darf ich das wieder?").code, "de");
+  assert.deepEqual(languagesOf("New hip: Quando tolgono i punti?"), [], "too few words to tell");
+  assert.equal(languageOf("New hip: I want to kneel again").code, "en");
 });
 
 test("a short message keeps the language of the ones before", () => {
@@ -145,6 +154,11 @@ test("the joint is told apart, also when both are named", () => {
   }
 });
 
+test("a joint and nothing else is told from a question about it", () => {
+  for (const text of ["my right knee", "It's my left hip.", "both knees please", "Mum's hip", "左膝", "La cadera"]) assert.ok(finder().isOnlyTheJoint(text), text);
+  for (const text of ["knee pain", "My knee gives way", "What about the other knee?", "人工膝关节能用几年？", "How long does a new hip last?"]) assert.ok(!finder().isOnlyTheJoint(text), text);
+});
+
 test("a word that only looks like an English one is none", () => {
   const read = (text, joint) => finder().readRequest(text, joint);
   for (const text of ["Wer bezahlt die Taxifahrt nach Hause?", "Was kostet die Behandlung und wer zahlt das?", "Kann ich die Rosen wieder schneiden?", "Ich plane die Operation für den Sommer", "Falls ich operiert werde, wie lange dauert es?", "Im Fall der Fälle rufe ich Sie an"]) {
@@ -170,6 +184,7 @@ test("questions for the guide are told from wishes", () => {
   ]) assert.deepEqual(words.asksFor(text), what, text);
   for (const text of ["Should I have it done?", "Is it worth it?", "Will a new hip change that?", "What would you do?"]) assert.equal(words.isAboutTheChoice(text), true, text);
   for (const text of ["What should I ask?", "What will help after the operation?", "Can you recommend a tractor?", "I want to walk"]) assert.equal(words.isAboutTheChoice(text), false, text);
+  assert.equal(finder("es").isAboutTheChoice("¿Y si no me opero?"), false, "the evidence desk has a card on that");
   for (const text of ["Who sees what I tap?", "Is this private?", "¿Quién ve lo que escribo?", "Wer sieht das?", "谁能看到我写的？"]) assert.equal(finder().asks("privacy", text), true, text);
   for (const text of ["How many people die?", "¿Cuántas personas mueren?", "Can the anaesthetic kill me? What about the anaesthetic?", "会死吗？"]) assert.equal(words.asksAboutDying(text), true, text);
   assert.equal(words.asksAboutDying("I'm dying to dance again, I have waited for so very long now and I can't wait"), false, "no question");

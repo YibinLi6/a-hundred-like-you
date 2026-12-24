@@ -77,13 +77,14 @@ function startsWithGoals(visit) {
 const isForThePage = ({ finder }, words) => finder.isAboutTheChoice(words) || FOR_THE_PAGE.some((kind) => finder.asks(kind, words));
 
 // "Can I get sick pay?" "Can mum be left alone?" No line of asks/ knows these ways to ask, but there are
-// cards on it. A goal of theirs has a figure, and that comes first.
+// cards on it. A goal of theirs has a figure, and that comes first, but for "My doctor said never kneel".
 function byTopic(visit, words) {
   const { finder, joint } = visit;
   if (!finder.asksSomething(words) || isForThePage(visit, words) || finder.asksAboutThePage(words)) return [];
   if (["wrong", "privacy", "went"].some((kind) => finder.asks(kind, words)) || finder.asksAboutDying(words)) return [];
-  if (finder.match(words, joint || "knee").goals.some(({ strong }) => strong)) return [];
-  const [topic] = topicsIn(words);
+  const topics = topicsIn(words), telling = topics.find((topic) => topic === "told not to" || topic === "without the operation");
+  if (!telling && finder.match(words, joint || "knee").goals.some(({ strong }) => strong)) return [];
+  const topic = telling ?? topics[0];
   return topic ? [FOR_EVIDENCE.has(topic) ? "evidence" : "recovery"] : [];
 }
 
@@ -231,7 +232,7 @@ function beforeTheDesks(visit, { words, named, say, asks }) {
   if (isOnly("lost")) return joined(hasGoals ? [say.choice, say.whatNext] : [say.notOurs, say.whatAgain]);
   if (finder.isOnlyTheJoint(words)) return hasGoals ? say.whatNext : say.whatAgain;
   if (finder.isJust("wrong", words)) return sayRisks(visit, say);
-  if (asks("ranking")) return say.noRanking;
+  if (asks("ranking") || (asks("worse") && visit.partners?.countPlaces?.(words) > 1)) return say.noRanking;
   if (asks("desks")) return say.aboutDesks;
   if (asks("lasts")) return say.lasts;
   if (asks("tooOld") && !topicsIn(words).length) {
@@ -264,6 +265,8 @@ function aboutTheFigure(visit, { words, named, say, asks }) {
   if (cardMeant(visit, named)) return null;
   const there = visit.figures.find(({ ref }) => named.includes(ref));
   const [behind, alike, compare, meaning] = ["behind", "alike", "compare", "meaning"].map(asks);
+  // "Do people sleep better after?"
+  const isTheFigure = asks("went") && visit.finder.readRequest(words, visit.joint ?? undefined).asked.length === 1;
   if (there && (behind || compare || meaning)) return say.atHospital(visit.questions.get(there.question), there);
   // "My neighbour was dancing after 6 weeks. Is that normal?"
   const topic = (behind || compare) && neverAsked(visit, words);
@@ -273,7 +276,7 @@ function aboutTheFigure(visit, { words, named, say, asks }) {
   if (alike) return say.alike(question);
   if (behind) return say.behind(question);
   if (compare) return say.comparisonOf(question);
-  if (!meaning) return null;
+  if (!meaning && !isTheFigure) return null;
   const onlyEveryone = named.includes(`everyone:${question.id}`) && !named.includes(`count:${question.id}`);
   return joined([say.figureOf(question, onlyEveryone ? "everyone" : visit.shown(question.id).asked), say.notAForecast]);
 }
