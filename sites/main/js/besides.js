@@ -6,6 +6,7 @@ import { sentencesOf } from "../agents/caption.js";
 import { clauses, contentWords, fold } from "../agents/quotes.js";
 import { topicsIn } from "../agents/topics.js";
 import { PAINS, suffixOf } from "../agents/words.js";
+import { whatElse } from "./what-else.js";
 
 // What the page can answer by itself, by the names in shared/agents/asks.js. No desk knows more about the first ones.
 const BEFORE_THE_DESKS = ["works", "worseOff", "fails", "ranking", "desks"], AFTER_THEM = ["wrong", "safe"];
@@ -76,9 +77,13 @@ export function halvesOf({ finder, joint, partners, goals: there }, text, asksAD
     return from >= 0 || isAQuestion(sentence) ? ["", sentence] : [sentence, ""];
   };
 
+  // "My surgeon says 9 out of 10 can kneel again. Is that right?" is one question. "My doctor said never to. Is he
+  // right?" names nothing that we have a figure for.
+  const hasAFigure = (sentence) => { const { things, uncounted } = finder.named(sentence); return things.length > 0 || Boolean(uncounted || finder.asksForAFigure(sentence)); };
+  const isPartOfIt = whatElse(finder, text).told ? (sentence) => Boolean(finder.wordsFor("saidSo", sentence)) && hasAFigure(sentence) : () => false;
   const told = [], asked = [], wish = [], context = []; // context: the question, and what they tell besides
   for (const sentence of sentencesOf(text)) {
-    const [before, question] = cut(sentence);
+    const [before, question] = isPartOfIt(sentence) ? ["", sentence] : cut(sentence);
     if (before) told.push(before);
     if (question || !finder.isPutAsAQuestion(before)) context.push(sentence);
     if (question) asked.push(isOnHowLong(question) ? howLong : question);

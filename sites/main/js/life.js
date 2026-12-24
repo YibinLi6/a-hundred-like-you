@@ -5,7 +5,8 @@
 // life/ has one file per language, with the phrases for each of KINDS. Its other lines:
 //
 //   worked        a job that is over: then `works` doesn't count
-//   noDriver      somebody who doesn't drive: then `drives` doesn't
+//   noStairs, noDriver, noJob
+//                 whoever has no stairs at home, doesn't drive, or has no job to go back to
 //   quiet         what only sounds like one of them
 //   who, month    parts of the others. month is a list from January on
 //   now, nextMonth, notMonth, operation, joint
@@ -66,22 +67,28 @@ const saidIn = (text, codes) => {
   const readings = codes.map((code) => new Reading([text], PHRASES.get(code)));
   return (line) => readings.some((reading) => reading.mentions(line));
 };
-// "I don't drive" has the word of a driver in it. But "My wife doesn't drive, so I have to" is one, and so is somebody
-// who can't just now: "With this knee I don't drive any more."
-function isNoDriver(text, codes) {
-  const all = clauses(text).map((clause) => { const says = saidIn(clause.text, codes); return { doesnt: says("noDriver") && !says("joint"), does: says("drives") }; });
-  return all.some(({ doesnt }) => doesnt) && !all.some(({ does, doesnt }) => does && !doesnt);
+const says = (line, text, codes) => saidIn(text, codes)(line);
+// "I don't drive" has the word of a driver in it, and "There are no stairs at home" that of stairs. But somebody who can't
+// just now is a driver: "With this knee I don't drive any more."
+const AGAINST = { upstairs: "noStairs", drives: "noDriver", works: "noJob" };
+const denies = (kind, said) => Boolean(AGAINST[kind]) && said(AGAINST[kind]) && !said("joint");
+/** Whether a sentence says that there is no such thing in their life. "My wife doesn't drive, so I drive" does not. */
+function isDenied(kind, text, codes) {
+  if (!AGAINST[kind] || !says(AGAINST[kind], text, codes)) return false;
+  const all = clauses(text).map((clause) => { const said = saidIn(clause.text, codes), doesnt = denies(kind, said); return { doesnt, does: !doesnt && said(kind) }; });
+  return all.some(({ doesnt }) => doesnt) && !all.some(({ does }) => does);
 }
-const isOver = (kind, text, codes) => (kind === "works" && saidIn(text, codes)("worked")) || (kind === "drives" && isNoDriver(text, codes));
+const isOver = (kind, text, codes) => (kind === "works" && says("worked", text, codes)) || isDenied(kind, text, codes);
 function kindsIn(words, text, codes, all = text) {
-  const says = saidIn(text, codes), tells = (kind) => says(kind) || (kind === "works" && codes.includes("en") && words.openly?.tellsOfAJob(text, all));
+  const said = saidIn(text, codes), tells = (kind) => said(kind) || (kind === "works" && codes.includes("en") && words.openly?.tellsOfAJob(text, all));
   return new Set(KINDS.filter((kind) => tells(kind) && !isOver(kind, text, codes)));
 }
 
 // The visitor's own words for it: the clause that says it, if one does by itself.
+const inShort = (text) => (text.length <= LONGEST ? text : `${text.slice(0, text.lastIndexOf(" ", LONGEST) + 1 || LONGEST).trim()}…`);
 function quoteFrom(words, sentence, kind, codes) {
   const { text } = clauses(sentence).find((clause) => kindsIn(words, clause.text, codes).has(kind)) ?? { text: sentence.trim().replace(/[.!。！]+$/u, "") };
-  return text.length <= LONGEST ? text : `${text.slice(0, text.lastIndexOf(" ", LONGEST) + 1 || LONGEST).trim()}…`;
+  return inShort(text);
 }
 
 /** The languages whose phrases count for what somebody wrote. While theirs is not clear, all that are here do. */
@@ -122,6 +129,19 @@ export function lifeIn(words, text, also = []) {
     found.set(kind, quoteFrom(words, theirs.text, kind, codes));
   }
   return found;
+}
+
+/**
+ * The visitor's own words that rule one of KINDS out, or null: "I'm retired" for a job. What they say of somebody else
+ * doesn't, nor what this knee keeps them from.
+ */
+export function ruledOut(words, text, kind) {
+  const codes = wordsHere(words);
+  // Many dream of a bungalow, and a car may only stand still for now.
+  const isNotSo = { upstairs: (clause) => words.asks("wish", clause), drives: (clause) => says("now", clause, codes) }[kind];
+  const isTheirs = (clause) => denies(kind, saidIn(clause, codes)) && !says("who", clause, codes) && !isNotSo?.(clause);
+  const said = toldIn(text).flatMap((sentence) => clauses(sentence)).find((clause) => isTheirs(clause.text));
+  return said ? inShort(said.text) : null;
 }
 
 // A job and a car are goals and part of somebody's life in the same words.

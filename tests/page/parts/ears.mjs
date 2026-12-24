@@ -245,7 +245,7 @@ export function ears(world) {
       await hears(page,
         `heading: The guide is reading what you wrote: “${WORDS}”`,
         "heading: I heard two things",
-        "says: I heard “kneel in my garden again” and “sleep through the night”. If that is right, go on.");
+        "says: I heard “kneel in my garden again” and “sleep through the night”. Whether to have it is for you and your surgeon to decide.");
       await press("Yes, go on: 4 short questions", ["heading: Question 1 of 4. Can you kneel down and get up again now?"]);
       await press("No, not at all", [`heading: “No, not at all.” ${SAME} Question 2 of 4. In the last four weeks, how often did knee pain bother you in bed at night?`]);
       await press("Every night", [`heading: “Every night.” ${SAME} Question 3 of 4. Do you consider yourself to have a disability?`]);
@@ -260,7 +260,8 @@ export function ears(world) {
       await press("Back to kneeling", [KNEELING]);
       await press("Skip to the guide", ["complementary: The guide"], { back: true });
       await page.route(`${world.sites.relay}/**`, async (route) => { await page.waitForTimeout(500); await route.continue(); }); // so that there is something to wait for
-      await press("Ask both", ["complementary: The guide", "says: Asking the recovery desk and the evidence desk", "heading: Two other websites have answered.", "says: The recovery desk says: … The evidence desk says: …"]);
+      await press("Ask both", ["complementary: The guide", "says: Asking the recovery desk and the evidence desk", "heading: Two other websites have answered.", "says: The recovery desk says: … The evidence desk says: …",
+        "says: The recovery desk asks: Do you have stairs at home?"]);
       await press("Next: sleep", [ADDING, "says: About six months after a new knee, # of 100 people like you had no knee pain in bed at night, or only on one or two nights in four weeks. # had it on some nights. # had it on most nights or every night.",
         `says: Shall I ask the evidence desk? It is a website of its own, and ours too. The evidence desk: … ${YES}`]);
       await press("Make a page for my appointment", ["heading: For my appointment"]);

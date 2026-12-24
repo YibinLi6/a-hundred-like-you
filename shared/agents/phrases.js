@@ -81,12 +81,47 @@ function needsOf(phrase, inSigns) {
   const needed = (one) => { const [start, ...rest] = one.split("*"), [first] = plainly(start).split(" "); return first && (rest.length && !inSigns ? `${first}*` : first); };
   return phrase.split(/\s+/).filter((token) => !/^[…_]|@|~/.test(token)).map((token) => token.split("/").map(needed)).filter((some) => some.every(Boolean)).sort((one, other) => one.length - other.length);
 }
-const has = (text, need, inSigns) => (inSigns ? text.includes(need) : need.endsWith("*") ? ` ${text}`.includes(` ${need.slice(0, -1)}`) : ` ${text} `.includes(` ${need} `));
-
 // Where a line keeps what needs a word: under its first three letters, or its first Chinese sign.
 const keyOf = (need, inSigns) => (inSigns ? need.match(/./u)[0] : need.replace("*", "").slice(0, 3));
-const keysOfWords = remembering((text) => [...new Set(text.split(" ").flatMap((word) => [word.slice(0, 1), word.slice(0, 2), word.slice(0, 3)]))]);
-const keysOfSigns = remembering((text) => [...new Set(text)]);
+const keysOf = (words) => new Set([...words].flatMap((word) => [word.slice(0, 1), word.slice(0, 2), word.slice(0, 3)]));
+
+/** A text that comes from plain() or inClauses(), taken apart once for all the lines that it is compared with. */
+export class Said {
+  #words;
+  #keys;
+  #signs;
+
+  constructor(text) {
+    this.text = text;
+  }
+
+  get words() {
+    return this.#words ??= new Set(this.text.split(" "));
+  }
+
+  /** Where a line may keep a phrase that stands here: see keyOf(). */
+  keys(inSigns) {
+    return inSigns ? this.#signs ??= new Set(this.text) : this.#keys ??= keysOf(this.words);
+  }
+
+  /** Whether it has what a phrase needs: "when", or "swim*" for any word that begins like this. */
+  has(need, inSigns) {
+    if (inSigns) return this.text.includes(need);
+    if (!need.endsWith("*")) return this.words.has(need);
+    const start = need.slice(0, -1);
+    return this.text.startsWith(start) || this.text.includes(` ${start}`);
+  }
+}
+
+const KEPT = 200, kept = new Map(); // texts > what was said. The same few are compared with one line after the other
+function saidIn(text) {
+  if (text instanceof Said) return text;
+  if (!kept.has(text)) {
+    if (kept.size === KEPT) kept.clear();
+    kept.set(text, new Said(text));
+  }
+  return kept.get(text);
+}
 
 /**
  * A line that many texts are compared with. The pattern of a long line is long, and a slow phone needs a while to make
@@ -127,10 +162,10 @@ export class Line {
 
   // Those of its phrases that may stand in a text, as a line again.
   #some(text) {
-    const near = [...this.#always];
-    for (const key of this.#inSigns ? keysOfSigns(text) : keysOfWords(text)) if (this.#places.has(key)) near.push(...this.#places.get(key));
-    if (!near.length) return "";
-    const may = [...new Set(near)].filter((place) => this.#phrases[place].needs.every((any) => any.some((need) => has(text, need, this.#inSigns))));
+    const said = saidIn(text), keys = said.keys(this.#inSigns), near = new Set(this.#always), [fewer, more] = keys.size < this.#places.size ? [keys, this.#places] : [this.#places, keys];
+    for (const key of fewer.keys()) if (more.has(key)) this.#places.get(key).forEach((place) => near.add(place));
+    if (!near.size) return "";
+    const may = [...near].filter((place) => this.#phrases[place].needs.every((any) => any.some((need) => said.has(need, this.#inSigns))));
     return may.sort((one, other) => one - other).map((place) => this.#phrases[place].phrase).join(" | ");
   }
 
@@ -140,7 +175,7 @@ export class Line {
     return some && patternOf(some, this.#words, this.#inSigns);
   }
 
-  /** A pattern that finds the phrases in such a text as whole words, or null. */
+  /** A pattern that finds the phrases in such a text as whole words, or null. It may be a Said. */
   for(text) {
     const some = this.#some(text);
     if (!some) return null;

@@ -2,7 +2,10 @@
 // without an AI. Words such as "people like me" only say whose figure it is. What it is about is the thing they name.
 
 import { joined } from "../agents/caption.js";
+import { asksOpenly } from "../agents/questions.js";
+import { topicsIn } from "../agents/topics.js";
 import { overallOf, sentencesIn } from "./sentences.js";
+import { whatElse } from "./what-else.js";
 
 // A question that has another one in it: whoever gets down on their knees gets up again, too. And nearly every one of
 // them has the pain in it: "stand up without it hurting".
@@ -23,7 +26,7 @@ const suffixOf = (id) => id.slice(id.indexOf("-") + 1);
  *   isOfAll      they ask how it went for everyone
  */
 export function figureAsked({ finder, joint, partners, scene }, words) {
-  const asked = finder.asksForAFigure(words), isNext = asked?.how === "andX"; // "And stairs?" While they still tell their goals, that is one more
+  const asked = finder.asksForAFigure(words) ?? needsAFigure(finder, words), isNext = asked?.how === "andX"; // "And stairs?" While they still tell their goals, that is one more
   if (!asked || (isNext && ADDING.includes(scene))) return null;
   if (MAY_BE_FOR_A_DESK.includes(asked.how) && ["evidence", "recovery"].some((desk) => finder.asksFor(words).includes(desk))) return null;
   if (["asksAboutDying", "asksADoctor", "asksWhetherToOperate"].some((kind) => finder[kind](words)) || ["hospital", "desks", "whoRuns"].some((kind) => finder.asks(kind, words)) || partners?.placeIn?.(words)) return null;
@@ -32,15 +35,32 @@ export function figureAsked({ finder, joint, partners, scene }, words) {
   if (regret) return { ids: [], isForecast, never: { name: regret, instead: overallOf(theirs) } }; // "My sister regrets it. How common is that?"
   // "How many play golf again?" Whoever hears how many can walk hears the figure of something else.
   if (asked.uncounted) return { ids: [], isForecast, never: { name: asked.uncounted, closest: finder.readRequest(words, theirs).asked.find(isAGoal) } };
-  const named = [...finder.readRequest(asked.about, theirs).asked, ...asked.things.flatMap((thing) => (theirs ? [theirs] : ["knee", "hip"]).map((one) => `${one}-${thing}`))];
-  const known = [...new Set(named)].filter((id) => finder.byId.has(id));
-  const all = known.length ? known : finder.readRequest(words, theirs).asked; // "Kneeling. How many can?"
+  const questionsIn = (text, things) => {
+    const ids = [...finder.readRequest(text, theirs).asked, ...things.flatMap((thing) => (theirs ? [theirs] : ["knee", "hip"]).map((one) => `${one}-${thing}`))];
+    return [...new Set(ids)].filter((id) => finder.byId.has(id));
+  };
+  const named = questionsIn(asked.about, asked.things);
+  // "It still wakes me. Is that usual?" But "I'll be in the car by then. Do people still not drive?" is about driving.
+  const pointsBack = !topicsIn(asked.about).length && ["isItTrue", "compare"].some((kind) => finder.asks(kind, asked.about));
+  const all = named.length || isNext ? named : questionsIn(words, pointsBack ? finder.named(words).things : []);
   const covered = new Set(all.flatMap((id) => COVERS[suffixOf(id)] ?? []));
   if (all.some((id) => ![PAIN, BETTER].includes(suffixOf(id)) && !covered.has(suffixOf(id)))) [PAIN, BETTER].forEach((one) => covered.add(one));
   const ids = all.filter((id) => !covered.has(suffixOf(id)));
   if (ids.length) return new Set(ids.map(suffixOf)).size > (theirs ? MOST : 1) ? null : { ids, never: null, isForecast, isOfAll: asked.isOfAll };
   const [never] = isNext ? [] : finder.readRequest(words, theirs).unasked;
   return never ? { ids, isForecast, never: { name: never.topic, closest: never.closest[0] } } : null;
+}
+
+// "My physio says nearly everyone can kneel again, is that true?" "Does the limp go eventually?" No word there asks for a
+// figure, but ours is what they need. "When can I kneel?" has a desk that knows.
+function needsAFigure(finder, words) {
+  const { told, theirs, then } = whatElse(finder, words), isForADesk = finder.asksFor(words).some((what) => !["compare", "meaning"].includes(what));
+  if ((isForADesk && !theirs) || (!told && finder.asks("early", words))) return null; // "Will I be able to climb stairs after a week?"
+  const about = told ? finder.sentencesWith("saidSo", words) : then ? finder.asking(words).filter(asksOpenly) : []; // "Sore knee four months on" asks for help
+  // "The physio" and "a study" say who told them. "My surgeon told me never to kneel" is no figure.
+  if (!about.length || topicsIn(words).includes("told not to") || about.some((one) => finder.wordsFor("notAFigure", finder.without("saidSo", one)))) return null;
+  const [first, all] = [about.join(" "), words].map((text) => finder.named(text)), { things, uncounted } = first.things.length || first.uncounted ? first : all;
+  return things.length || uncounted ? { how: told ? "saidSo" : "anotherTime", about: finder.without("quiet", about.join(" ")), things, uncounted, isOfAll: false } : null;
 }
 
 /** Whether a question can be answered for people like the visitor: they have told how it is for them. */

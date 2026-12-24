@@ -6,7 +6,7 @@
 // These are the rules for what somebody asks: a request from another website, or a question at a desk. What visitors of
 // our main page write of themselves has rules of its own, in js/openly/ there.
 
-import { desksFor, figureIn, firstOf, hasNoSubject, isAsked, isJust, isMostlyIn, knownAsks, learnAsks, onlyAsks, partFor, pointsBack } from "./asks.js";
+import { desksFor, figureIn, firstOf, hasNoSubject, isAsked, isJust, isMostlyIn, knownAsks, learnAsks, leftWithout, onlyAsks, partFor, pointsBack, thingsIn } from "./asks.js";
 import { isOnlyTheChoice } from "./background.js";
 import { jointIn, namesOnlyAJoint } from "./joints.js";
 import { HAN } from "./phrases.js";
@@ -122,13 +122,14 @@ export const NEVER_ASKED = [
   { find: /\b(?:garden|gardening|allotment|weeding|jardin\w*|huerto)\b|花[园園]|[园園][艺藝]|菜[园園地]|[种種](?:不[了成])?[花菜]/, joint: "hip", closest: ["work", "stand"], weak: true },
   { find: /\bgive way|gives way|giving way|\bfalling\b(?! asleep)|\bfalls?\b(?! asleep)|\bme falla\b|\bse me dobla\b|\bcaer(?:me|se)\b|打[软軟]|(?:[髋髖胯腿]|[关關][节節])[^ ]{0,5}[软軟](?!骨)|[摔跌]倒/, not: IN_CASE, joint: "hip", closest: ["walk", "stairs"] },
   { find: /\b(?:grandchildren|grandkids|grandson|granddaughter|niet[oa]s?)\b|[孙孫][子女儿兒]/, joint: "hip", closest: ["stand", "walk"], weak: true },
-  { find: /\b(?:socks?|tights|(?<!(?:compression|surgical|support|pressure|embolism|ted|flight) )stockings|shoes?|laces|dressed|toenails?|calcetin\w*|zapat\w*|cordones|vestir(?:me|se)|pantalon\w*)\b|[袜襪]子|穿(?:不[了上]|[個个])?[鞋衣]|鞋[也都]?穿不|鞋[带帶]|[裤褲]子|[剪修][^ ]{0,4}[趾指]甲/, joint: "knee", closest: ["wash"] },
+  { find: /\b(?:socks?|tights|(?<!(?:compression|surgical|support|pressure|embolism|ted|flight) )stockings|shoes?|laces|dressed|toenails?|calcetin\w*|zapat\w*|cordones|vestir(?:me|se)|pantalon\w*)\b|[袜襪]子|穿(?:不[了上]|[個个])?[鞋衣]|鞋[也都]?穿不|鞋[带帶]|[裤褲]子|[剪修][^ ]{0,4}[趾指]甲/, not: /\bin (?:my|your|his|her|our|their) shoes\b/, joint: "knee", closest: ["wash"] },
 ];
 
 // Whether to have it, and whether it is worth it, are not goals. The guide answers those.
 const ABOUT_THE_CHOICE = /\bwill (?:a |the |this |my |her |his )?(?:new )?(?:knee|hip|operation|surgery|it|that|this) (?:change|help|fix|make|give|let|do|be)\b|\bknow (?:what|if|whether)\b|\bwhat to (?:think|do)\b|\bnot sure\b|\bworth\b|\bshould (?:i|we|she|he|they|mum|mom|dad|my \w+)\b(?! (?:\w+ )?(?:ask|bring|expect|know|wear|eat|tell|say|prepare|practi[cs]e)\b)|good idea|right (?:thing|decision|choice)|\brecommend\w*(?! (?:me )?(?:an?|some|any|the|good) (?!(?:\w+ )?(?:knee|hip|operation|surgery|replacement)\b))|\bgo ahead\b(?! and\b| with (?!(?:it|this|that|surgery|(?:an?|the|my|her|his) (?:new )?(?:knee|hip|operation|op|surgery|replacement))\b))|what would you do|\bwould you (?:have|get|do) (?:it|the|a|this)\b|\bi should (?:have|get|do) (?:it|the|a|this)\b|\bdo i (?:really |even |actually )?need (?:it|(?:an?|the|this) (?:new )?(?:knee|hip|operation|op|replacement)|surgery)\b|\bam i (?:too|not too) (?:old|young|late|early)\b|\bsay (?:yes|no) to (?:it|the|this|surgery)\b|\bme opero\b|\bdebo (?:operar|poner)\w*|\b(?:necesito|tengo que|hace falta) (?:que me )?oper\w*|\bnecesito (?:la|esta|una) (?:operacion|protesis|(?:rodilla|cadera) nueva)\b|\bdemasiado (?:mayor|viej[oa]|joven|pronto|tarde)\b|\besper(?:ar|o) (?:otro|un|unos|mas)\b|\b(?:vale|merece) la pena\b|\bh(?:ago|acer|acerle) caso\b|\b(?:imprescindible|necesario|obligatorio) (?:que me )?oper\w*|\bdeberia\b|\bconviene\b|vaut (?:la peine|le coup|il)|\bdois je\b|\bdevrais\b|\bje dois (?:me faire oper|accepter l.?oper)\w*|\bme fasse oper\w*|\blohnt\b|\bsoll(?:te)? ich\b|\bne vale\b|\bdovrei\b|vale a pena|\bdeveria\b|\bdevo (?:fazer|ser|operar)\w*|\bwarto\b|\bpowin\w*|\bmerita\b|\bar trebui\b|\bdeger mi\b|\bolmali\b|值得|[应應][该該]|(?:[该該]不[该該]|要不要|需不需要|需要|用不用|有必要|是不是[该該要]|一定要|必[须須]|非[要得])[做动動开開换換]|[做换換]不[做换換]|非[做换換]不可|(?:胖|超重|[岁歲][数數]大|年[纪紀]大).{0,6}(?:可以|能)[^ ]{0,2}[做动動换換开開]|[听聽](?:医生|醫生|大夫|他|她)的|岁.{0,6}(?:太早|太年[轻輕]|太晚|太老)|[现現]在[做换換].{0,8}(?:[还還]是|再[做换換])|[做换換][还還]是不|再等(?:[一几幾半些]|等)/;
 // "Would a new hip let me tie my shoes again?" But not "How many years will a new knee do?"
-const WILL_A_NEW_ONE_HELP = /(?<!\b(?:how|what|when|where|why|which|who)\b.{0,20})\b(?:will|would|could) (?:a |the |this |my |her |his )?(?:new (?:knee|hip|joint)|operation|surgery|replacement) (?:change|help|fix|make|give|let|do)\b/;
+const WILL_A_NEW_ONE_HELP = /(?<!\b(?:how|what|when|where|why|which|who)\b.{0,20})\b(?:will|would|can|could) (?:an? |the |this |my |her |his |having )?(?:new (?:knee|hip|joint)|(?:(?:new )?(?:knee|hip) )?(?:operation|surgery|replacement)) (?:change|help|fix|make|give|let|do|stop|mean)\b/;
+const IS_PHYSIO = /\b(?:is|will|would|does) (?:the |more |any )?physio\b/; // "Is physio worth it?", but "The physio says I should"
 const WITHOUT = "without the operation"; // the topic of the one card on it, also for "Is it worth it?"
 const NAMES_THE_OPERATION = /oper|surg|cirug|chirurg|replac|ameliyat|zabieg|\bop\b|\bnew (?:knee|hip|joint)|\b(?:have|get|do|having|getting|doing) it\b|\bgo (?:ahead|for it)\b|手[术術]|[换換]|[开開]刀/;
 
@@ -290,8 +291,7 @@ export class Words {
   // "My knee is swollen. Should I have the operation?" is about the choice, and so is "I can't get my socks on. Will a new
   // hip change that?" But "We booked a cottage. Should we cancel?" isn't.
   #isOnTheChoice(question) {
-    const { text } = fold(question);
-    return WILL_A_NEW_ONE_HELP.test(text) || WILL_IT_HELP.test(text) || (NAMES_THE_OPERATION.test(text) && this.asksWhetherToOperate(question));
+    return this.asksWhetherItHelps(question) || (NAMES_THE_OPERATION.test(fold(question).text) && this.asksWhetherToOperate(question));
   }
 
   // "My knee is stiff, how do I get into the car?" The part of a question that asks comes first, when it names a
@@ -344,9 +344,30 @@ export class Words {
     const all = sentencesIn(text).map((one) => [one, figureIn(one, this.#codes, isShort || isQuestion(one))]), found = all.flatMap(([, asked]) => asked ?? []);
     const isBare = all.every(([one, asked]) => asked?.isBare || (!asked && this.onlyAsks(one)));
     const [first] = found.filter(({ how }) => how !== "andX").concat(found);
-    if (!first) return null;
+    // "How soon can I sleep through again, days? Weeks?" asks when.
+    if (!first || (first.how === "andX" && all.some(([one, asked]) => !asked && isQuestion(one)))) return null;
     const things = first.things.length || first.uncounted ? first.things : found.flatMap((one) => one.things); // "And stairs? How many manage them?"
     return { ...first, things, isBare };
+  }
+
+  /** What a text names that people were asked about, or were not, as thingsIn() in asks.js tells it. */
+  named(text) {
+    return thingsIn(text, this.#codes);
+  }
+
+  /** The sentences of a text that ask, or all of them when it is short. */
+  asking(text) {
+    return requestsIn(text);
+  }
+
+  /** The sentences of a text that hold something in shared/agents/asks, questions or not. */
+  sentencesWith(line, text) {
+    return sentencesIn(text).filter((one) => this.wordsFor(line, one));
+  }
+
+  /** A text without its words for something in shared/agents/asks, in the form in which phrases are compared. */
+  without(line, text) {
+    return leftWithout(line, text, this.#codes);
   }
 
   /** Their own words for something in shared/agents/asks, or "": "regrets" for the line regret. */
@@ -467,12 +488,18 @@ export class Words {
   /** Whether it is about having the operation or not. "What if I don't have it?" is one for the evidence desk. */
   isAboutTheChoice(text) {
     const folded = fold(text).text;
-    return (ABOUT_THE_CHOICE.test(folded) || WILL_IT_HELP.test(folded)) && !(WHAT_IF.test(folded) && topicsIn(text).includes(WITHOUT));
+    return (ABOUT_THE_CHOICE.test(folded) || WILL_IT_HELP.test(folded) || isAsked("whether", text, this.#codes)) && !(WHAT_IF.test(folded) && topicsIn(text).includes(WITHOUT));
+  }
+
+  /** "Will a new hip help mum with her socks?" It is about the choice, though it names a goal. */
+  asksWhetherItHelps(text) {
+    const folded = fold(text).text;
+    return WILL_A_NEW_ONE_HELP.test(folded) || WILL_IT_HELP.test(folded);
   }
 
   /** True for "Should I have it done?", and not for "Should I do exercises before the operation?" */
   asksWhetherToOperate(text) {
-    return this.isAboutTheChoice(text) && isOnlyTheChoice(text);
+    return this.isAboutTheChoice(text) && isOnlyTheChoice(text) && !IS_PHYSIO.test(fold(text).text);
   }
 
   /**

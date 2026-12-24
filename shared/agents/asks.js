@@ -100,6 +100,8 @@ function withoutAsking(line, text, code) {
   const said = plain(text), phrases = lineFor(line, code)?.for(said);
   return phrases ? said.replace(phrases, (...all) => ` ${all.slice(1, all.findIndex((one) => typeof one === "number")).join(" ")} `) : said;
 }
+/** A text without the phrases of a line in any of these languages. */
+export const leftWithout = (line, text, codes) => here(codes).reduce((left, code) => without(line, left, code), text);
 /** The first phrase of a line in a text, as it stands there, or "". */
 export function firstOf(line, text, codes) {
   const { text: folded, at } = readAs(text);
@@ -128,6 +130,16 @@ export const pointsBack = (question, codes) => hasNoSubject(question, codes) || 
 const FIGURES = ["willI", "howMany", "doThey", "canI", "others", "likeMe", "andX"], ANYWHERE = 3; // of them. The others only ask in a question
 // What they can name, as in the ids of the catalogue. Said of a wish, some of these words would mean too much.
 const THINGS = ["kneel", "pain", "sudden", "night", "wash", "transport", "walk", "stand", "limp", "work", "giveway", "socks", "shop", "stairs", "better", "result", "wound", "again", "readmitted", "urine", "bleeding", "allergy"];
+// Which of them a text names, and what it names that nobody was asked about, in its own words ("golf"), or "".
+function namedIn(text, code) {
+  const read = reading(without("likeMe", text, code), code), things = THINGS.filter((line) => read.mentions(line));
+  const rest = things.length ? without("where", text, code) : text; // "Will I kneel in my garden again?" is about kneeling
+  return { things, uncounted: firstOf("uncounted", rest, [code]) || (things.length ? "" : firstOf("theirs", text, [code])) };
+}
+
+/** The same in the first of these languages in which a text names anything. */
+export const thingsIn = (text, codes) => here(codes).map((code) => namedIn(text, code)).find(({ things, uncounted }) => things.length || uncounted) ?? { things: [], uncounted: "" };
+
 /**
  * How a question asks for a figure: "howMany", "willI" and "canI" for somebody's own chances, "doThey", "others" and "likeMe" when
  * only the words for the people tell ("Kneeling, for somebody like me?"), or "andX" ("What about stairs?"). Null when it
@@ -149,9 +161,10 @@ export function figureIn(question, codes, isQuestion) {
       return read.mentions(line) || named.mentions(line); // "Did any like me kneel?"
     };
     const how = FIGURES.find((line, i) => (i < ANYWHERE || isQuestion) && isThere(line));
-    if (!how || ["notAFigure", "early", "alike"].some((line) => read.mentions(line))) continue; // our figures are those of about six months after
-    const things = THINGS.filter((line) => named.mentions(line)), rest = things.length ? without("where", question, code) : question; // "Will I kneel in my garden again?" is about kneeling
-    const uncounted = firstOf("uncounted", rest, [code]) || (things.length ? "" : firstOf("theirs", question, [code]));
+    if (!how || read.mentions("notAFigure") || read.mentions("alike")) continue;
+    const { things, uncounted } = namedIn(question, code);
+    // "Can I kneel after a month?" asks for leave, and "How many can do without a stick by then?" names what nobody counted.
+    if (read.mentions("early") && (uncounted || ["willI", "canI"].includes(how))) continue;
     const isBare = !uncounted && how !== "canI" && onlyAsks(["howMany", "willI", "doThey", "others", "doIt"].reduce((text, line) => withoutAsking(line, text, code), about), [code]);
     return { how, about, things, uncounted, isBare, isOfAll: read.mentions("everybody") };
   }

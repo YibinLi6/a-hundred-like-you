@@ -71,7 +71,7 @@ main { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: c
 @media print {
   :root { --side: 0px; }
   body { display: block; min-height: 0; padding: 0; }
-  #stage, #turned, #how-link, .ask, .examples, .words, .hint, .search, .sowing, #limits .t-lead, #hospital:has(.search:not([hidden]), [aria-busy]), #ages:has([aria-busy]), .onward, .studies.open, figure:not(:has(img, canvas)) { display: none !important; }
+  #stage, #turned, #how-link, .ask, .examples, .words, .hint, .search, .sowing, #limits .t-lead, #hospital:has(.search:not([hidden]), [aria-busy]), .onward, .studies.open, figure:not(:has(img, canvas)) { display: none !important; }
   .first, .look { display: block !important; min-height: 0 !important; }
   .stand { min-height: 0 !important; margin: 1rem 0 !important; }
   .stand > canvas { width: 100%; height: auto; }
