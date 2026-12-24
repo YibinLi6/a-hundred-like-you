@@ -10,6 +10,10 @@
 .arrive h1 > span { display: inline; margin-inline-end: .08em; }
 .arrive h1 > span:lang(zh) { margin-inline-end: 0; } /* a comma follows, with room of its own */
 .arrive .three { display: none; }
+/* Three lines of Chinese are so high that a phone would show neither the button nor when to call 999. So it always has two. */
+.arrive h1:lang(zh) { --wide: var(--two, 10); }
+.arrive h1:lang(zh) .three { display: none; }
+.arrive h1:lang(zh) .two { display: inline; }
 .arrive .lead { grid-area: lead; max-width: none; font-size: clamp(1.25rem, 1.875vw - .25rem, 1.4375rem); text-wrap: balance; margin-top: clamp(.5rem, 3.1svh - .8125rem, .9375rem); }
 /* Whose page this is stands beside the last line above the people, and when to call 999 beside the first. */
 .maker { display: contents; }
@@ -28,6 +32,7 @@
 .arrive .ask textarea { --pad: .5rem; display: block; width: 100%; field-sizing: content; min-height: clamp(4.75rem, 16.7svh - 3.375rem, 6rem); max-height: calc(5lh + 2 * (var(--pad) + var(--line))); margin-top: .7rem; padding: var(--pad) .9rem; border: var(--line) solid var(--ink); background: #FFF; color: #1D1B2E; font: 400 1.3125rem/1.45 var(--text); resize: none; }
 .arrive .help { margin: .6rem 0 .8rem; font-size: var(--t-small); line-height: 1.35; }
 .arrive .joints { display: flex; flex-wrap: wrap; align-items: center; gap: .625rem; margin-top: .8rem; }
+.arrive .joints + .help { margin-block: .9rem 0; } /* when to call 999 or 111: above the button it would push that out of a phone's window */
 .arrive .joints span { margin-inline-end: .25rem; font-size: var(--t-small); white-space: nowrap; }
 .arrive .joints .btn { min-height: var(--touch); padding: .9rem 1.125rem 1rem; white-space: nowrap; }
 
@@ -68,11 +73,13 @@
 }
 /* Phones, and tablets held upright: one column. */
 @media (max-width: 40rem), (max-width: 62rem) and (max-aspect-ratio: 5/4) {
-  .arrive .first { grid-template: "kicker" auto "title" auto "maker" auto "stand" minmax(clamp(5.5rem, 16svh, 14rem), 1fr) "ask" auto "yours" auto "lead" auto / minmax(0, 1fr); padding-bottom: 1.5rem; }
+  .arrive .first { grid-template: "kicker" auto "title" auto "maker" auto "stand" minmax(clamp(5.5rem, var(--band, 16svh), 14rem), 1fr) "ask" auto "yours" auto "lead" auto / minmax(0, 1fr); padding-bottom: 1.5rem; }
   .kicker { margin-bottom: .3rem; font-size: clamp(1.3125rem, 4vw, 1.75rem); }
   .arrive h1 { --wide: var(--three, 8.4); --poster: 14svh; line-height: .92; }
   .arrive .three { display: inline; }
   .arrive .two { display: none; }
+  /* Another language says more, and at the top who translated it. With as many people as here the button would be out of sight. */
+  :root:not(:lang(en)) .arrive .first { --band: 12svh; }
   .maker { display: block; grid-area: maker; margin-top: .4rem; }
   .maker span { display: inline-block; }
   .arrive .stand { --cut: .25; margin-block: .75rem 0; }

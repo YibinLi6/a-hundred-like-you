@@ -57,7 +57,15 @@ const words = {
   slurred: "mówi … niewyraźnie/bełkotliwie | mowa … niewyraźn*/bełkotliw* | bełkocze | plącze … język | nie może mówić",
   nonsense: "nie wie … gdzie/kim jest | mówi/gada bez sensu/ładu | nie poznaje/rozpoznaje mnie/nas/nikogo | gada/mówi/opowiada … bzdury/głupoty/sensu/rzeczy | bredzi",
   confused: "zdezorientowan*/splątan*/majaczy | mówi … dziwnie | dziwnie … mówi/gada",
-  faint: `zemdl*/mdlej* | ciemno przed | stracił*/traci przytomność | nieprzytomn* | @cant … obudzić/dobudzić/wybudzić | nie budzi się | nie reaguje | @who … nie odpowiada | osunął*/osunęł* | się nie budzi | nie … może się obudzić`,
+  // somebody who can't be woken, and waking as an everyday matter or a fear of the anaesthetic
+  cantWake: "nie budzi się | się nie budzi | @cant … obudzić/dobudzić/wybudzić | nie da/daje się … obudzić/dobudzić/wybudzić | nie można/możemy/umiem/potrafimy … obudzić/dobudzić/wybudzić | nikt nie … obudzić/dobudzić/wybudzić | próbuję/próbujemy/próbowałam/próbowałem … obudzić/dobudzić/wybudzić | nie reaguje | @who … nie odpowiada | przestał*/przestała … odpowiadać/reagować | nie otwiera oczu | nie … może się obudzić | nie wybudza się | się nie wybudza | nic … nie budzi | nie odpowiada/reaguje … mówię/wołam/potrząsam/dotykam | się nie obudził*/wybudził* | nie obudził*/wybudził* się",
+  justWaking: "nie mogę się … obudzić | bez budzika/kawy | przed południem/dziewiątą/dziesiątą/jedenastą/9/10/11 | z narkozy/znieczulenia | za każdym razem | co noc/rano | każdej nocy",
+  // these count next to another sign only
+  muddled: "@confused | @nonsense | zdezorientowan*/splątan*/otumanion*/skołowan* | mętlik w głowie | nie wiem/wie … jaki … dzień/miesiąc/rok | nie wiem gdzie jestem | mówi od rzeczy",
+  sorePee: "boli/piecze/pieczenie/ból/szczypie … sikani*/sikam/siusiani*/moczu/siku | sikani*/moczu/siku … boli/piecze/pieczenie/ból/szczypie | krew/krwi/krwią … moczu | mocz* … krew/krwią/mętn* | zapalenie pęcherza | infekcj* dróg/pęcherza",
+  headKnock: "uderzył*/stłukł*/rozbił* … głow*",
+  muddledBy: "zdezorientowan*/splątan* … odkąd/od/po … @strongPill | odkąd/od/po … @strongPill … zdezorientowan*/splątan*",
+  faint: `zemdl*/mdlej* | ciemno przed | stracił*/traci przytomność | nieprzytomn* | osunął*/osunęł*`,
   colour: "usta/warg*/twarz/palce … sin*/nieb*/szar*/blad* | sin*/nieb*/szar*/blad* usta/wargi/twarz/palce | skóra … szar*/blad* | bardzo/strasznie/cała/cały/taka/taki blada/blady/sina/siny | blada/blady jak | sin*/szar*/blad* na twarzy",
   spots: "wysypka/plamy/plamki/kropki",
   pressed: "nacisk*/naciś*/szklank*/szkłem",
@@ -68,7 +76,7 @@ const words = {
   many: "osiem/dziewięć/dziesięć/dwanaście/piętnaście/dwadzieścia/trzydzieści/czterdzieści/pięćdziesiąt/8/9/10/12/14/15/16/18/20/24/25/30/40/50",
   strongPill: "morfin*/oramorph/oksykodon*/oxycontin/tramal*/tramadol*/kodein*/fentanyl*/plaster/plastry/plastra/plastrów | @pills",
   gotIt: "wzięł*/wziął*/zażył*/połkn*/łykn*/nakleił*/przykleił*/podał*",
-  doubled: "podwójn*/dwie/dwa/trzy/potrójn* | dwa razy | dwukrotnie | drugą/druga dawkę/dawka",
+  doubled: "podwójn*/dwie/dwa/trzy/potrójn* | dwa razy | dwukrotnie | drugą/druga dawkę/dawka | więcej … niż",
   mistake: "pomyłk*/pomylił*/omyłk*/błąd/błędu/niechcący/nieuwag* | przez przypadek | bez zastanowienia",
   drowsy: "senn*/ospał* | zasypia*/przysypia* | @cant … oczu | nie … zasnąć | bardzo/strasznie śpiąc*/spać | oczy … zamykają/kleją",
   overdose: `
@@ -158,7 +166,7 @@ const words = {
 };
 const names = {
   ambulance: "potrzebna karetka", numbLeg: "noga, która po zastrzyku pozostaje zdrętwiała lub słaba", numbFoot: "brak czucia w stopie lub nodze po operacji", vomitBlood: "wymioty z krwią", shivering: "dreszcze, które nie mijają, albo bardzo wysoka lub bardzo niska temperatura",
-  noBreath: "ktoś, kto nie oddycha", chest: "ból w klatce piersiowej", breath: "trudności z oddychaniem", attack: "udar lub zawał", throat: "spuchnięte usta, język lub gardło",
+  notWoken: "ktoś, kogo nie można obudzić", noBreath: "ktoś, kto nie oddycha", chest: "ból w klatce piersiowej", breath: "trudności z oddychaniem", attack: "udar lub zawał", throat: "spuchnięte usta, język lub gardło",
   confusion: "splątanie lub niewyraźna mowa", faint: "omdlenie", colour: "sina, szara lub blada skóra albo usta", rash: "plamy, które nie bledną pod naciskiem",
   heart: "bardzo szybkie bicie serca", overdose: "przedawkowanie", pouring: "silne krwawienie lub takie, które nie ustaje", hipOut: "biodro, które mogło wyskoczyć", fall: "groźny upadek", die: "chęć śmierci", harm: "myśl o zrobieniu sobie krzywdy",
   despair: "poczucie, że nie da się dłużej", legAfterFall: "noga, na której nie da się stanąć po upadku", legTurned: "noga, która nagle wygląda na krótszą, wygiętą lub skręconą", hipCantStand: "biodro, na którym nagle nie da się stanąć",

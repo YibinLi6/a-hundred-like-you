@@ -546,7 +546,7 @@ test("a stranger's site gets the same answers from the addresses that the page g
   }, [address, name, args]);
   assert.match((await ask(england, "count_people_like", { request: "How many people can kneel after a new knee?" })).reply, /\d+ of 100 people/);
   const { report } = await ask(desk, "how_did_it_go", { joint: "knee", about: "kneel" });
-  assert.match(report, /\[[A-Z0-9]+:knee-kneel\]/, "a desk sends a reference to its own page");
+  assert.match(report, /\]\(http:\/\/localhost:\d+\/[a-z0-9]+\/#knee-kneel\)/, "a desk sends a link to that place on its own page");
   assert.doesNotMatch(report, /\d+ of 100/, "and no figure without what is usual");
 });
 

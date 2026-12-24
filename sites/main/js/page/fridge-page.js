@@ -16,7 +16,7 @@ import { calm, el, fill } from "../../ui/dom.js";
 import { tell } from "../../ui/ears.js";
 import { capital, inEnglish, list, SPACE, spokenNow, t, together } from "../../ui/translate.js";
 import { operationMonth } from "../errands.js";
-import { isForNow, plantsIn, requestFor, rowsOf, sayPlants, suffixOf } from "../fridge-plan.js";
+import { isForNow, namesOf, plantsIn, requestFor, rowsOf, sayPlants, suffixOf } from "../fridge-plan.js";
 import { learnLife, lifeIn } from "../life.js";
 import { atFridge, inRow } from "./fridge-people.js";
 import { aboutOf, asText, CALLS, dateOf, desksOf, OTHER_TEAM, sayFilled, smallType, SOURCE, timeOf } from "./fridge-words.js";
@@ -134,9 +134,9 @@ export function fridgePage(page, { section, kitchen, words }) {
   }
 
   async function askGarden(one) {
-    const { reply, entry } = await send(one, CATALOGUE, {}, CATALOGUE);
-    entry.reply = { text: `${reply.catalog.map(({ name }) => String(name)).join(", ").slice(0, 400)} […]`, shown: [] };
-    return plantsIn(reply);
+    const { reply, entry } = await send(one, CATALOGUE, {}, CATALOGUE), plants = plantsIn(reply);
+    entry.reply = { text: namesOf(plants), shown: [] };
+    return plants;
   }
 
   /** The answer of people like them. It is counted as for the page with that answer, and nothing about them goes out. */

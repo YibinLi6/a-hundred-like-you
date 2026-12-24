@@ -72,8 +72,8 @@ export function aboutDesks(regions, all) {
     ? files === 1 ? t`For each question, your browser fetched one file, one for each region that answered.` : t`For each question, your browser fetched ${some} files, one for each region that answered.`
     : files === 1 ? t`For each question, your browser fetched one file, one for each region.` : t`For each question, your browser fetched ${some} files, one for each region.`;
   return [
-    el("p", { class: "t-label" }, together(fetched, t`Each is the sum of its desks' hidden tables.`)),
+    el("p", { class: "t-label" }, together(fetched, t`Each holds the hidden tables of all its desks, and your browser added them up.`)),
     el("p", {}, t`You can add up all ${all} yourself on ${el("a", { href: "check/" }, t`Check our work`)}.`),
-    el("p", {}, t`We built all ${all} desks ourselves, from public records. No hospital runs one yet, and ${el("a", { href: "kit/" }, t`any can`)}.`),
+    el("p", {}, t`We built all ${all} desks ourselves, from public records. No hospital runs one yet. ${el("a", { href: "kit/" }, t`Any hospital can try it`)}.`),
   ];
 }

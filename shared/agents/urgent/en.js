@@ -26,7 +26,7 @@ const words = {
     collapsed in/into/on/onto/with a/the/my/his/her chair/armchair/heap/sofa/settee/bed/laughter | slipped disc/disk/discs | slipped to/back/by | fallen arch/arches/behind/out/through/asleep/ill/apart | fell asleep/ill/out/apart/through/behind | fell in love | fell for a/him/her/it
     a wee bit/walk/drink/while/stroll/dram/dance/rest/job/dog/garden/one/ones/girl/boy | way out of a/the/this/my | words to/for | breathless with excitement/joy/laughter/anticipation | choking/choked back | choked up | choking/gasping/wheezing with laughter/emotion/tears/laughing | once/twice a/per/every day/night/week | twice daily | die/dead than … bedpan/commode/nappy/catheter | could/could've/could have shoot/shot/kick/kicked myself for/when/because | had to stop smoking/gardening/working/work/dancing/playing/driving/swimming/cycling | what if i/he/she/we/you get/gets/got/become/feel/am/is/are … out/short of breath | what if i/he/she/we/you get/gets/got/become/feel/am/is/are … breathless`,
   quiet: `
-    nearly fainted/passed | passed out laughing | be unconscious | popped out to | hair … grey | black and blue | faint hope/chance/scar/idea/line/smell | confused about/by/with/which/what/how
+    nearly fainted/passed | passed out laughing | be unconscious | popped out to | hair … grey | black and blue | faint hope/chance/scar/idea/line/smell | confused about/by/with/which/what/how/whether/if/as/why/when/where/who/over/on | react* … tablets/painkillers/treatment/injection*/medication/medicine/cream/drugs
     @cant walk/stand/move/bend …so far/long/much/properly/well/yet/like | @cant walk/stand/move/bend to/without/as | @cant walk/stand/bend for long/more/very/a/an/any/ages/hours/five/ten/twenty/5/10/15/20/30 | @cant walk/get … up/down the/stairs/hill* | @cant walk the/my/our dog/dogs/length | @cant walk alone/unaided/outside/anywhere/round/around/upstairs/downstairs
     @cant stand the/this/it/waiting | @cant get up … from/out/off …so low/chair/sofa/settee/armchair/bed/bath/toilet/loo/car/seat/kneeling/knees/flower | @cant get up without/early/in/at/for
     waiting/need*/want*/getting/having/before/until … new/replacement hip/knee/hips/knees | when to/do/should … 999/111/ambulance | what should/shall/can/do i/we do
@@ -93,9 +93,19 @@ const words = {
   nonsense: `
     @who …so not/isn't making …so sense | i'm/am not making …so sense | doesn't know where he/she is | doesn't know where he's/she's | doesn't know what day | doesn't know who i/we | doesn't recognise me/us`,
   confused: "@who …so confused/muddled/disorientated/disoriented/delirious | feel*/felt/become/became/been/getting …so confused/muddled | disorientated/disoriented/delirious | confusion | seeing things | talking nonsense/rubbish/gibberish",
+  // somebody who can't be woken, and waking as an everyday matter or a fear of the anaesthetic
+  cantWake: `
+    @cant/couldn't/won't …so wake/waken/rouse …so him/her/them/@who | can't/cannot/couldn't be woken/wakened/roused | @cant/couldn't …so get …so him/her/them/@who to wake/react/respond/open | impossible to wake/waken/rouse | hard/difficult to rouse | nobody/noone can/could wake/rouse | no one can/could wake/rouse | try/trying/tried … to wake/rouse …so him/her/them/@who
+    @who …so not/isn't/won't/doesn't wake/waking/react/reacting/respond/responding | breathing but/and …so not/won't/doesn't/isn't wake/waking/respond/responding/react/reacting | not/isn't/doesn't/won't reacting/react | not/isn't/doesn't/won't answering/answer me | not/isn't/doesn't/won't/@cant open/opening his/her/their eyes | shake/shaking/shook …so him/her/them/@who … not/doesn't/didn't/nothing/won't | unresponsive | he's/she's/is/lying unconscious | nothing … wakes/wake/woke/rouses him/her/them | lies/lying/just there … not/doesn't/isn't/won't … answer/answering/respond/responding | doesn't/won't/not/isn't answer/answering/respond/responding/react/reacting … when/if i talk/speak/call/shout/shake/touch | @who … hasn't/haven't/not woken | and won't/doesn't wake/respond/react | won't wake this/now`,
+  justWaking: "without/before … coffee/tea/alarm | before/until/till noon/midday/lunch/lunchtime/nine/ten/eleven/twelve/9/10/11/12 | in the mornings | every/each time | whenever | at weekends | from/of the/an/his/her/a/my/general anaesthetic/anaesthesia/anesthetic/anesthesia | afraid/scared/frightened/terrified/worried/fear/if that/he/she/my/i/they/of/you … won't/not/never/doesn't/don't/didn't/might wake/waking … after/from/during … op/operation/surgery/replacement | woken by",
+  // these count next to another sign only
+  muddled: "@confused | @nonsense | confused/muddled | don't/doesn't/not know/knowing what day/year/month/time | don't know where i/i'm/we | @cant think straight/clearly | not thinking straight/clearly",
+  sorePee: "hurt*/burn*/sting*/pain*/sore/agony … pee/peeing/wee/weeing/urinate/urinating | pee/peeing/wee/weeing/urinating … hurt*/burn*/sting*/pain*/sore | hurt*/burn*/sting*/pain* … pass/passing water/urine | pass/passing water/urine … hurt*/burn*/sting*/pain* | blood … urine/pee/wee/water | urine/pee/wee … blood/bloody/cloudy | urine/bladder/kidney/water/urinary infection | uti | cystitis",
+  headKnock: "hit/banged/bumped/cracked/knocked/bashed/hurt … head | bang/bump/blow/knock … head | head injury",
+  muddledBy: "confused/muddled/disorientated/disoriented/delirious/confusion since/from/after … @strongPill | since/after … @strongPill … confused/muddled/disorientated/disoriented/delirious/confusion | @strongPill … make/makes/made/making … confused/muddled/disorientated/disoriented/delirious",
   faint: `
-    fainted/fainting | going to faint | feel*/felt faint | feel*/felt really/very/so/quite/all faint | feel*/felt a bit/little faint | pass*/passed out | out cold | blacked out | unconscious | @who/i/i've/just/has/have/suddenly/and/then collapsed | keeled over | unresponsive
-    @cant/couldn't/won't wake …so him/her/@who | @who …so not/isn't/won't/doesn't wake/waking | @who …so not/isn't/doesn't/won't …so responding/respond/reacting | not/isn't/doesn't/won't answering/answer me | gone/went/all clammy | @who …so slumped | he's/she's/@who …so gone/went …so floppy/limp | lost consciousness | came/come over …so funny/queer/strange/faint`,
+    fainted/fainting | going to faint | feel*/felt faint | feel*/felt really/very/so/quite/all faint | feel*/felt a bit/little faint | pass*/passed out | out cold | blacked out | unconscious | @who/i/i've/just/has/have/suddenly/and/then collapsed | keeled over
+    gone/went/all clammy | @who …so slumped | he's/she's/@who …so gone/went …so floppy/limp | lost consciousness | came/come over …so funny/queer/strange/faint`,
   colour: `
     lip/lips/mouth/tongue/skin/face …so blu*/grey/pale/purple/blotchy | blue/grey/pale/purple/blotchy lips/skin/face | very/so/deathly pale/grey/blotchy
     white as a sheet | grey/blue colour`,
@@ -110,7 +120,7 @@ const words = {
   dizzy: "dizzy/faint/lightheaded/sweating/sweaty/clammy/breathless | light headed",
   strongPill: "morphine/oramorph/oxycodone/oxycontin/oxynorm/tramadol/codeine/co-codamol/cocodamol/dihydrocodeine/fentanyl/buprenorphine/tapentadol/patch/patches/painkiller/opioid/opioids | @pills",
   gotIt: "taken/took/had/swallowed/given/gave/swallowed/stuck/put | doubled up",
-  doubled: "double/doubled/twice/triple/again | two/second/extra/another/three dose/doses/lot/lots/patch/patches | two instead of one | too many/much",
+  doubled: "double/doubled/twice/triple/again/extra | two/second/extra/another/three dose/doses/lot/lots/patch/patches | two instead of one | too many/much | more … than",
   mistake: "mistake/mistakenly/accident/accidentally | mixed up | without thinking",
   drowsy: "sleepy/drowsy/groggy/woozy | @cant …so stay/keep …so awake | keep/keeps/kept falling asleep | nodding off | hardly/barely stay/keep …so awake | @cant …so keep my/his/her eyes open",
   took: "taken/took/swallowed",
@@ -227,7 +237,7 @@ const words = {
 
 const names = {
   ambulance: "needing an ambulance", numbLeg: "a leg that stays numb or weak after the injection", numbFoot: "a foot or leg you can't feel after the operation", vomitBlood: "vomiting blood", shivering: "shivering that won't stop, or a very high or very low temperature",
-  noBreath: "somebody who is not breathing",
+  notWoken: "somebody who can't be woken", noBreath: "somebody who is not breathing",
   chest: "chest pain",
   breath: "trouble breathing",
   attack: "a stroke or a heart attack",
