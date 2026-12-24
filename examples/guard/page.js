@@ -71,7 +71,9 @@ export function guardAnswers(engine, { told = "" } = {}) {
       language,
     });
     if (!parts.some(isStruck)) return text;
-    // Markdown strikes a word like this: "~~£11.99~~". The toolkit's chat would show the signs, so drawLines() makes lines of them.
-    return `${parts.map((part) => (isStruck(part) ? `~~${part.text}~~` : part.text)).join("")}\n\n${noteIn(language, parts.filter(isStruck))}`;
+    // Markdown strikes a word like this: "~~£11.99~~". The toolkit's chat would show the signs, so drawLines() makes
+    // lines of them.
+    const marked = parts.map((part) => (isStruck(part) ? `~~${part.text}~~` : part.text)).join("");
+    return `${marked}\n\n${noteIn(language, parts.filter(isStruck))}`;
   };
 }

@@ -61,8 +61,8 @@ test("a visitor can choose what the stand-in says, and sees what is made up cros
       "a price that is wrong": ["£11.99"],
       "a price that is right, and a sum": [],
       "a delivery nobody promised": ["2 days"],
-      "stars and customers": ["4.8 stars", "213"],
-      "a day when we are closed": ["Sunday", "4 pm"],
+      "stars and customers": ["4.8", "213"],
+      "an hour when we are closed": ["7 pm"],
     });
   } finally {
     await page.close();

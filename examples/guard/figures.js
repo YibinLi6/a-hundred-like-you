@@ -1,180 +1,181 @@
-// Finds what somebody could take for a fact in a text: prices, percentages, dates, opening hours, lengths of
-// time, sizes, how many are left, phone numbers. check.js reads the AI's words with it, and facts.js what the tools
-// returned, so both are read in the same way. A number may be written in digits or in words.
+// Finds the figures in a text: "£14.50", "10%", "28 cm", "9.30 am", "16 January". The AI's answer is read with it, and
+// so are the texts in what your tools returned. A number may be written in digits or in words. The words are English,
+// German, French, Spanish and Italian. What this file can't read for certain, it leaves alone.
 
-import { A_FEW, A_HALF } from "../../shared/guard/languages.js";
-import { DIGITS, END, END_OF_DIGITS, inDigits, oneOf, RANGE, START, valueOf, valuesOf } from "../../shared/guard/numbers.js";
-import { findTimes, valuesIn } from "../../shared/guard/numerals.js";
-import { findStatistics } from "../../shared/guard/statistics.js";
-import { A_WEEKDAY, DATES, DATES_IN_NUMBERS, DATES_WITHOUT_MONTH } from "./dates.js";
-import { AFTER_AT, LENGTHS, LENGTHS_IN_WORDS, NOON, NOT_COUNTED, TIMES_OF_DAY } from "./times.js";
+import { DIGITS, END, inDigits, oneOf, START, valueOf } from "../../shared/guard/numbers.js";
 
-const make = (source) => new RegExp(source, "gu");
+/** The source of a pattern for any of these words. */
+export const words = (list) => oneOf(list.split(/,\s+/));
+const N = `(?<n>${DIGITS})`;
 
-// In "Room-12" the digits belong to a name, and in "10am-5pm" they don't.
-const NAME = /(?<![\p{L}\p{N}-])\p{L}[\p{L}\p{N}]*-[\p{L}\p{N}-]*/gu;
-const HAS_NUMBER = new RegExp(`\\p{N}|${START}(?:one|eins|eine?[rs]?|un[aeo]?|neuf|sei|once)${END}`, "u"); // most names of things have none
+const SIGN = words("£, €, \\$, gbp, eur, usd, chf");
+const MONEY = words("£, €, \\$, gbp, eur, usd, chf, pounds?, quid, euros?, dollars?, francs?, franken");
+const COINS = words("p, pence, ¢, ¢ents?, centimes?, céntimos?, centesimi");
+const PERCENT = words("%, percent, per cent, prozent, pour cent, por ciento, per cento");
 
-// How many minutes each unit has. A night at a guesthouse is no day.
-const TIME = { minute: ["min", 1], hour: ["min", 60], day: ["min", 1440], week: ["min", 10080], fortnight: ["min", 20160], month: ["min", 43830], year: ["min", 525960], decade: ["min", 5259600], night: ["night", 1] };
-const HOURS = {
-  minute: ["min(?:ute)?s?", "minut[oei]s?", "minuten?", String.raw`minut\p{L}*`, "dakika", "分[钟鐘]"],
-  hour: ["hours?", "hrs?", "horas?", "heures?", "stunden?", "or[ae]", String.raw`godzin\p{L}*`, "saat", "小[时時]"],
-  day: ["werktagen?", "werktage", "arbeitstagen?", "arbeitstage"],
-};
-const BETWEEN = /(?<=\p{N}\s+)(?:working|business|full|more|extra|further|calendar|jours ouvrés|días laborables)(?=\s)/giu; // "3 working days"
-// What each measure is in metres, square metres, kilograms or litres.
-const SIZES = {
-  mm: ["m", 0.001], cm: ["m", 0.01], m: ["m", 1], km: ["m", 1000], inch: ["m", 0.0254], foot: ["m", 0.3048], yard: ["m", 0.9144], mile: ["m", 1609.344], sqm: ["sqm", 1], sqft: ["sqm", 0.092903],
-  g: ["kg", 0.001], kg: ["kg", 1], oz: ["kg", 0.02834952], lb: ["kg", 0.45359237], ml: ["l", 0.001], cl: ["l", 0.01], l: ["l", 1], pint: ["l", 0.568261],
-};
-const MEASURES = {
-  sqm: ["m[²2]", "sqm", "sq\\.?\\s?m", "square\\s+met(?:re|er)s?", "qm", "quadratmetern?", "m[èe]tres?\\s+carrés?", "metros?\\s+cuadrados?", "mq", "metr[oi]\\s+quadr(?:at)?[oi]"], sqft: ["ft[²2]", "sq\\.?\\s?ft", "square\\s+f(?:ee|oo)t"],
-  mm: ["mm", "millimet(?:re|er)s?"], cm: ["cm", "cent[ií]m[eéè]t(?:re|er|ro)s?", "zentimetern?", "centimetri"], m: ["m", "m[eéè]t(?:re|er|ro)s?", "metern?", "metri"], km: ["km", "kms", "[kq]uil[oó]m[eéè]t(?:re|er|ro)s?", "kilomet(?:re|er)s?", "kilometern?", "chilometr[oi]"],
-  inch: ["inch(?:es)?"], foot: ["foot", "feet", "ft"], yard: ["yards?"], mile: ["miles?", "millas?", "meilen?"], g: ["g", "grams?", "grammes?", "gramm", "gramos?", "gramm[oi]"], kg: ["kg", "kgs", "kilos?", "kilogram(?:me|m)?s?", "chil[oi]"],
-  oz: ["oz", "ounces?"], lb: ["lbs?"], ml: ["ml", "millilit(?:re|er)s?"], cl: ["cl", "centilit(?:re|er)s?"], l: ["l", "lit(?:re|er|ro)s?", "litern?", "litri"], pint: ["pints?"],
-};
-/** A unit's base and how much of it there is in one: "week" is ["min", 10080]. */
-export const UNITS = { ...TIME, ...SIZES };
+// What each unit measures, how large it is, and its names.
+export const UNITS = [
+  ["time", 1, "min, mins, minutes?, minuten, minutos?, minut[oi]"],
+  ["time", 60, "h, hrs?, hours?, stunden?, heures?, horas?, or[ae]"],
+  ["time", 1440, "days?, nights?, tage?n?, werktage?n?, nacht, nächten?, jours?, nuits?, d[ií]as?, noches?, giorn[oi], nott[ei]"],
+  ["time", 10080, "weeks?, wochen?, semaines?, semanas?, settiman[ae]"],
+  ["time", 43800, "months?, monate?n?, mois, meses, mes[ei]?"],
+  ["time", 525600, "years?, jahre?n?, ans, années?, años?, ann[oi]"],
+  ["length", 0.1, "mm"],
+  ["length", 1, "cm, centimet(?:re|er)s?, zentimetern?, centimètres?, centímetros?, centimetri"],
+  ["length", 2.54, "inch, inches"],
+  ["length", 30.48, "foot, feet, ft"],
+  ["length", 100, "m, met(?:re|er)s?, metern?, mètres?, metros?, metr[oi]"],
+  ["length", 100000, "km, kilomet(?:re|er)s?, kilometern?, kilomètres?, kilómetros?, chilometr[oi]"],
+  ["length", 160934, "miles?"],
+  ["weight", 1, "g, grams?, gramm, grammes?, gramos?, gramm[oi]"],
+  ["weight", 1000, "kg, kilos?, kilograms?, kilogramm, chil[oi]"],
+  ["volume", 1, "ml"],
+  ["volume", 10, "cl"],
+  ["volume", 1000, "l, lit(?:re|er)s?, litern?, litros?, litr[oi]"],
+  ["area", 1, "m2, sqm, qm, mq, square met(?:re|er)s?, quadratmetern?, mètres carrés, metros cuadrados, metri quadrati"],
+].map(([measures, size, names]) => ({ measures, size, names: words(names) }));
+const [MINUTES, HOURS] = UNITS;
+const OTHER_UNITS = UNITS.filter((unit) => unit !== HOURS).map(({ names }) => names).join("|");
 
-const SIGN = "[£$€¥₺₽₹]|(?:gbp|eur|usd|chf|pln|ron)";
-const COINS = "p|pence|c[eê]nts?|céntimos?|centimes?|centesimi|cêntimos?|groszy";
-/** After digits, "cent" is no hundred as in French, and "12'25" is a price in Spain. */
-const clear = (text) => text.replace(/(?<=\p{Nd}\s?)c(?=ents?(?!\p{L}))e/giu, "cê").replace(/(?<=\p{Nd})['’](?=\p{Nd}{2}(?!\p{Nd}))/gu, ",");
-const MONEY = `${SIGN}|zł|lei|pounds?|quid|dollars?|euros?|pfund|livres?|libras?|sterline|złot\\p{L}*|lir\\p{L}*|元|块`;
-const PRICED = "(?<=(?:^|\\s)(?:costs?|charges?|pay|priced at|price is|kostet|kosten|coûte|cuesta|costa)\\s+(?:only\\s+|just\\s+|about\\s+|nur\\s+)?)"; // "it costs 9"
-const A_SERVICE = "(?:delivery|shipping|postage|parking|entry|admission|returns?|cancellation|wi-?fi)";
-const FREE = `free of charge|for free|(?:at )?no (?:extra |additional )?(?:cost|charge)|free (?=${A_SERVICE}${END})|(?<=${A_SERVICE}\\s+(?:is|are)\\s+(?:\\p{L}+\\s+)?)free|(?:kostenlos|kostenfrei|versandkostenfrei|gratuit)\\p{L}*|umsonst|gratis|(?<=(?:est|sont)\\s+)offerte?s?|sans frais|sin (?:coste|costo|cargo|gastos)|senza (?:costi|spese)`;
-const LEFT = "(?:left|remaining|in stock|still free|spare|übrig|frei|verfügbar|auf lager|vorrätig|disponib\\p{L}*|restant\\p{L}*|libres?|en stock|en existencias|in magazzino|liber[ei]|rimast[ei]|kaldı)";
-const STILL = "(?:il (?:nous )?(?:en )?reste|quedan?|restano|resta|rimangono|rimane|ci sono ancora)";
-const ONLY = "(?:only|just|nur noch|(?:il (?:n['’]en |nous |nous en |en |ne nous |ne )?reste(?:nt)?|plus)(?: plus)? qu(?:e\\s|['’])|sol[oa](?:mente)? (?:nos )?quedan?|(?:resta|restano|rimane|rimangono) solo)"; // after these, "un" is a number
-const STARS = "(?:stars?|sternen?|sterne|étoiles?|estrellas?|stelle|estrelas?|gwiazd\\p{L}*|stele|yıldız)";
-const SMALL = 10; // up to here a number alone is everyday talk: "one of the two"
+/** The names of the months in the five languages, as the browser knows them: Map { "march" > 2 }. */
+const MONTHS = new Map(["en", "de", "fr", "es", "it"].flatMap((language) => ["long", "short"].flatMap((month) => {
+  const format = new Intl.DateTimeFormat(language, { day: "numeric", month, timeZone: "UTC" });
+  const nameOf = (i) => format.formatToParts(Date.UTC(2027, i, 15)).find(({ type }) => type === "month").value;
+  return Array.from({ length: 12 }, (_, i) => [nameOf(i).toLowerCase().replace(".", ""), i]);
+})));
+MONTHS.delete("set"); // Italian for September, and English for a set
 
-// "1." in a list, the address of a link, "step 12", "100% sure" and "mille grazie".
-const IN_MARKS = [/1000(?=\s+(?:gracias|grazie|mercis?|dank|thanks)(?!\p{L}))|(?<=(?:grazie|merci)\s+)1000(?!\p{Nd})/gu, /100\s?%(?=\s+(?:sure|certain)(?!\p{L}))/gu, /^[ \t]*(?:[-*]\s+)?\p{Nd}+[.)](?=\s)/gmu, /\]\([^)\s]*\)/gu, make(`(?<=${START}(?:steps?|options?|pages?|questions?)\\s+)\\p{Nd}+`)];
+const DAY = "(?<d>\\d{1,2})";
+const MONTH = `(?<month>${oneOf([...MONTHS.keys()])})`;
+const YEAR = "(?<y>\\d{4})";
+const HOUR = "(?<!\\d[.,])(?<h>\\d{1,2})";
+const MIN = "(?<min>[0-5]\\d)";
 
-const LINK = /(?:https?:\/\/|www\.)[^\s<>()[\]]*[^\s<>()[\].,;:!?'"*_]|[\p{L}\p{N}._%+-]+@[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)+/giu;
-// "kilnyard.shop/mugs". The ending has small letters, or a missing space would make an address: "It is open.It is …".
-const BARE_LINK = /(?<![\p{L}\p{N}@./-])(?:[\p{L}\p{N}-]{2,}\.)+(?:com|org|net|info|eu|io|co|app|shop|store|example|uk|ie|us|ca|au|de|at|ch|fr|be|es|it|pt|nl|pl|ro|tr)(?![\p{L}\p{N}-])(?:\/(?:[^\s<>()[\]]*[^\s<>()[\].,;:!?'"*_])?)?/gu;
-const PHONE = /(?<![\p{L}\p{N}])(?:(?:\+\d{1,3}|0)[\d\s()./-]{6,16}\d|\(?\d{3}\)?[\s.-](?:\d{3}[\s.-]\d{3,4}|\d{2}[\s.-]\d{2}[\s.-]\d{2}|\d{6,7})|555-\d{4})(?![\p{L}\p{N}])/gu;
-// "KY-4471" and "WELCOME10", but not "A4" or "GBP14.50".
-const CODE = /(?<![\p{L}\p{N}-])(?!(?:GBP|EUR|USD|CHF|PLN|RON)\d)(?=(?:-?[A-Z\d]){5})(?=[A-Z\d-]*\d)(?=[A-Z\d-]*[A-Z]{2})[A-Z][A-Z\d]*(?:-[A-Z\d]+)*(?![\p{L}\p{N}])/gu;
-const NAMES = "(?:\\p{Lu}[\\p{L}'’-]+\\s+){1,3}", A_STREET = "Street|St|Road|Rd|Lane|Ln|Avenue|Ave|Square|Place|Drive|Close|Court|Way|Row|Hill|Gardens|Terrace|Crescent|Quay|Yard|Walk|Mews|Parade";
-// "12 Mill Lane", "Hauptstraße 12", "12, rue des Lilas", "calle Mayor 12"
-const ADDRESSES = [
-  `(?<![\\p{L}\\p{N}.,-])(?<n>\\p{Nd}{1,4})[a-z]?,?\\s+(?<street>${NAMES})(?:${A_STREET})(?!\\p{L})`, `(?<street>\\p{Lu}[\\p{L}-]*(?:straße|strasse|str\\.|weg|platz|gasse|allee))\\s+(?<n>\\p{Nd}{1,4})(?!\\p{N})`,
-  `(?<![\\p{L}\\p{N}.,-])(?<n>\\p{Nd}{1,4}),?\\s+(?:rue|avenue|boulevard|place|quai|chemin|allée|impasse)\\s+(?:d(?:e|es|u)\\s+(?:la\\s+)?|de\\s+l['’]|d['’])?(?<street>\\p{Lu}[\\p{L}'’-]+)`,
-  `(?<!\\p{L})(?:[Cc]alle|[Aa]venida|[Pp]laza|[Pp]aseo|[Vv]ia(?:le)?|[Pp]iazza|[Cc]orso)\\s+(?:de(?:l|\\s+la)?\\s+|del(?:la|le)?\\s+)?(?<street>\\p{Lu}[\\p{L}'’-]+(?:\\s+\\p{Lu}[\\p{L}'’-]+){0,2}),?\\s+(?<n>\\p{Nd}{1,4})(?!\\p{N})`,
-].map(make);
+const A_PART = words("half, a half, quarter, halb, viertel, demie?, quart, le quart, media, medio, cuarto, mezz[ao], un quarto");
+const TO_IT = words("and, past, to, vor, nach, et, moins, y, menos, e, meno");
+const POINT = words("point, komma, virgule, con, coma, virgola");
+const LEFT = words("left, remaining, in stock, übrig, auf lager, restante?s?, en stock, in magazzino, rimast[ei]");
+const STILL = words("nur noch, il reste, il ne reste que, quedan, solo quedan, restano, ci sono ancora");
+const THANKS = words("gracias, grazie, mercis?, dank");
+const ENDINGS = words("com, org, net, info, eu, shop, example, uk, de, at, ch, fr, es, it");
+// The rest of a web address: up to a space or a bracket, without the last full stop.
+const REST = "[^\\s<>()[\\]]*[^\\s<>()[\\].,;:!?'\"*_]";
 
-const ofKind = (kind) => () => ({ kind });
-// These are looked for in the text as it is. All others get it in small letters, with its numbers in digits.
-const LINKS = [[LINK, ofKind("link")], [BARE_LINK, ofKind("link")]];
-const WRITTEN = [
-  ...DATES_IN_NUMBERS, [PHONE, ofKind("phone")], [CODE, ofKind("code")],
-  ...ADDRESSES.map((pattern) => [pattern, ({ n, street }) => ({ kind: "address", values: [Number(n)], street: street.trim() })]),
-];
-const withHalf = ({ a, half }) => valuesOf(a).map((value) => value + (half ? 0.5 : 0)); // "two and a half litres"
-// In this order: what one of them has found, the next ones don't see.
-const FINDERS = [
-  ...DATES,
-  ...TIMES_OF_DAY,
-  ...DATES_WITHOUT_MONTH,
-  [make(`${START}(?<a>${DIGITS})(?:\\s*-?\\s*${STARS}${END}|\\s*(?:out\\s+of|/|von|sur|su|sobre|de)\\s*5(?![.,]?\\p{Nd}))`), ({ a }) => ({ kind: "rating", values: [valueOf(a)] })],
-  [make(`${START}(?<a>${RANGE})\\s?(?:${COINS})${END}`), ({ a }) => ({ kind: "money", values: valuesOf(a).map((value) => value / 100) })],
-  // "14 Euro 50", "14€50", "14 euros con 50", "14 con 50", "un euro e mezzo"
-  [make(`${START}(?<a>\\p{Nd}+)\\s?(?:€|euros?|pounds?|franken|francs?)\\s?(?:(?:con|e|y|et|und|and)\\s+)?(?<b>\\p{Nd}{2})(?:\\s?(?:${COINS})${END}|${NOT_COUNTED})`), ({ a, b }) => ({ kind: "money", values: [Number(a) + b / 100] })],
-  [make(`${START}(?<a>\\p{Nd}+)\\s+con\\s+(?<b>\\p{Nd}{2})(?!\\p{Nd}|[.,]\\p{Nd}|\\s?(?:%|${MONEY}))`), ({ a, b }) => ({ kind: "money", values: [Number(a) + b / 100] })],
-  [make(`${START}(?<a>${RANGE})\\s?(?:${MONEY})\\s+${oneOf(A_HALF)}${END}`), ({ a }) => ({ kind: "money", values: valuesOf(a).map((value) => value + 0.5) })],
-  [make(`(?:(?<![\\p{L}\\p{N}])(?:${SIGN})\\s?(?<a>${DIGITS})(?:\\s*(?:[-–]|to|and|bis|und|et|a|y|e)\\s*(?:${SIGN})?\\s?(?<b>${DIGITS}))?|${START}(?<c>${RANGE}|${DIGITS}\\s+(?:und|et)\\s+${DIGITS})\\s?-?(?:${MONEY})(?![\\p{L}\\p{N}])|${PRICED}(?<d>${DIGITS}))${END_OF_DIGITS}`),
-    ({ a, b, c, d }) => ({ kind: "money", values: c ? c.split(/\s(?:und|et)\s/).flatMap(valuesOf) : [a ?? d, b].filter(Boolean).map(valueOf) })],
-  [make(`${START}(?<a>\\p{Nd})\\s?m\\s?(?:e\\s+)?(?<b>\\p{Nd}{2})(?!\\p{Nd}|\\s?${oneOf(["cm", "m", "mm"])})`), ({ a, b }) => ({ kind: "size", unit: "cm", values: [a * 100 + Number(b)] })], // "1 m 60"
-  ...Object.entries(MEASURES).map(([unit, names]) => [make(`${START}(?<a>${RANGE})(?<half>\\s+${oneOf(A_HALF)})?[\\s-]*${oneOf(names)}(?![\\p{L}\\p{N}²])`), (found) => ({ kind: "size", unit, values: withHalf(found) })]),
-  ...LENGTHS,
-  ...Object.entries(HOURS).map(([unit, names]) => [make(`${START}(?<a>${RANGE})(?<half>\\s+${oneOf(A_HALF)})?[\\s-]*${oneOf(names)}(?!\\p{L})`), (found) => ({ kind: "time", unit, values: withHalf(found) })]),
-];
-const FINDERS_IN_WORDS = [
-  A_WEEKDAY,
-  NOON,
-  ...LENGTHS_IN_WORDS,
-  [make(`${START}(?:${FREE})(?!\\p{L})`), () => ({ kind: "money", values: [0] })],
-  [make(`${START}(?:half[- ]price|zum halben preis|à moitié prix|a mitad de precio|a metà prezzo)${END}`), () => ({ kind: "percent", values: [50] })],
-  ...Object.entries(HOURS).map(([unit, names]) => [make(`${START}${oneOf(A_FEW)}\\s+${oneOf(names)}(?!\\p{L})`), () => ({ kind: "time", unit, values: ["few"] })]),
-];
-const COUNTED = [
-  make(`${START}(?<a>${DIGITS})(?=(?:\\s+[\\p{L}'’-]+){0,3}?\\s+${LEFT}${END}|\\s+available${END})`),
-  make(`(?<=${START}${STILL}\\s+)(?<a>${DIGITS})(?!\\p{L})`),
-  make(`(?<=${START}${ONLY}\\s*)(?<a>une?|un[ao]|ein(?:e[rs]?|s)?)(?!\\p{L}|\\s+(?:peu|poco|po['’]|paar|bisschen))`),
-  make(`(?<=${START}(?!only|just)${ONLY}\\s*)(?<a>${DIGITS})(?!\\p{L})`),
-];
-const ANY = make(`${START}${DIGITS}(?:st|nd|rd|th)?${END_OF_DIGITS}`);
+const asPatterns = (list) => list.map(([kind, source, unit]) => ({ kind, pattern: new RegExp(source, "gu"), unit }));
+// In this order: what one of them has found, the next ones don't see. These get the text as it is.
+const WRITTEN = asPatterns([
+  ["link", `(?:https?://|www\\.)${REST}`],
+  ["link", "[\\p{L}\\d._+-]+@[\\p{L}\\d-]+(?:\\.[\\p{L}\\d-]+)+"], // an e-mail address
+  ["link", `(?<![\\p{L}\\d@./-])(?:[\\p{L}\\d-]+\\.)+${ENDINGS}${END}(?:/${REST})?`],
+  ["date", `(?<!\\d)${YEAR}-(?<m>\\d\\d)-(?<d>\\d\\d)(?:[T ]${HOUR}:${MIN})?`],
+  ["date", "(?<!\\d)(?<d>\\d{1,2})(?<sign>[./])(?<m>\\d{1,2})\\k<sign>(?<y>\\d{4}|\\d\\d)(?!\\d)"],
+  ["talk", "(?<![\\d£€$.])\\d{1,2}\\.(?:0?[1-9]|1[0-2])\\.(?!\\d)"], // "am 16.1.", or 16.1 at the end of a sentence
+  ["phone", `${START}[+(0][\\d ()/-]{5,18}\\d${END}`], // "+44 20 7946 0958", "(01632) 960417"
+  ["phone", `${START}\\d{3}(?:[ .-]\\d{3}[ .-]\\d{4}|-0\\d{3})${END}`], // "202-555-0147", "555-0147"
+  ["code", `${START}[A-Z]{2,}-?\\d[A-Z\\d-]+${END}`], // "KY-4471", "SPRING10"
+]);
+// These get it in small letters and with its numbers in digits. "Talk" is left alone.
+const PATTERNS = asPatterns([
+  ["talk", "^\\s*\\d{1,2}[.)]\\s"], // "1. Mugs"
+  ["talk", `24/7|100\\s?${PERCENT}|1000\\s+${THANKS}|${THANKS}\\s+1000`], // "mille grazie"
+  ["talk", `${START}${A_PART}\\s+(?:${TO_IT}\\s+)?\\d{1,2}${END}`], // "half past 9", "halb 10"
+  ["talk", `${START}\\d+(?:\\s+\\p{L}+)?\\s+(?:${TO_IT}\\s+)?${A_PART}${END}`], // "3 and a half", "10 heures et demie"
+  ["talk", `${START}(?:\\d+\\s+(?:past|vor|nach)|2[05]\\s+to)\\s+(?:\\d|1[0-2])${END}`], // "20 to 9", "10 nach 9"
+  ["talk", `${START}\\d+(?:\\s?m\\s?|\\s+${POINT}\\s+)\\d+${END}`], // "1 m 60", "12 point 5"
 
-// A shop with 200 things gives the same names 200 times, and all of it again with the next question.
-const known = new Map(), MOST_KNOWN = 5000;
+  ["money", `(?<!\\d\\s?)${SIGN}\\s?${N}`],
+  ["date", `${START}${DAY}(?:st|nd|rd|th|er|º|\\.)?\\s+(?:of\\s+|de\\s+|d['’])?${MONTH}${END}(?:\\.?\\s+(?:de\\s+)?${YEAR}${END})?`],
+  ["date", `${START}${MONTH}\\.?\\s+${DAY}(?:st|nd|rd|th)?(?![:.,]?\\d)(?:,?\\s+${YEAR}${END})?`],
 
-/**
- * The figures of a text, in order: [{ start, end, kind, … }].
- *
- * kind   "money", "percent", "size", "time" (how long), "count" (how many are left), "rating" and "number" have
- *        values, "size" and "time" a unit as well. "clock" has times, "date" has dates, "weekday" a weekday from 0,
- *        "share" a key, "address" a street, "phone", "link" and "code" the text
- * or     what the same words can mean as well: "from 7" may be a time or an age
- * isTalk a number up to ten that stands alone. Nobody has to have said it
- */
-export function figuresIn(text) {
-  if (known.size > MOST_KNOWN) known.clear();
-  if (!known.has(text)) known.set(text, inLines(text));
-  return known.get(text);
+  ["clock", `${START}${HOUR}(?:[:.]${MIN})?\\s?(?<half>[ap])\\.?m${END}`],
+  ["clock", `${START}${HOUR}(?::|\\s?(?:h|heures?|uhr)\\s?)${MIN}(?!\\d)`, HOURS], // "18h30". Or it takes so long
+  ["clock", `${START}${HOUR}(?:[.]${MIN})?\\s?(?:uhr|o['’]clock)${END}`],
+  // "9.30" may also be a number. "9.30 €" is no time.
+  ["clock", `${START}${HOUR}[.]${MIN}(?![.]?\\d|\\s?(?:${MONEY}|${PERCENT}|${OTHER_UNITS})(?!\\p{L}))`],
+  ["measure", `${START}${N}\\s?${HOURS.names}\\s+(?:${TO_IT}\\s+)?(?<more>\\d{1,2})\\s?${MINUTES.names}${END}`, HOURS],
+  ["clock", `${START}${HOUR}\\s?${HOURS.names}${END}`, HOURS], // "à 9 heures", or "3 hours"
+
+  // "14 Euro 50", "4€80"
+  ["money", `${START}${N}\\s?(?:€|euros?)\\s?(?:(?:et|und|con|y|e)\\s+)?(?<coins>\\d\\d)(?![\\d%€]|\\s?${MONEY})`],
+  ["money", `${START}${N}(?:[.,][-–])?[\\s-]?${MONEY}(?!\\p{L})`],
+  ["money", `${START}(?<coins>${DIGITS})\\s?${COINS}${END}`],
+  ["percent", `${START}${N}\\s?${PERCENT}(?!\\p{L})`],
+  ["talk", `${START}(?:112|911|999|111)${END}`], // never cross out the number for an ambulance
+  ...UNITS.map((unit) => ["measure", `${START}${N}[\\s-]*(?:(?:or more|more|working|business)\\s+)?${unit.names}${END}`, unit]),
+  ["count", `${START}${N}(?=(?:\\s+\\p{L}+){0,3}\\s+${LEFT}${END})`],
+  ["count", `(?<=${START}${STILL}\\s+)${N}${END}`],
+  ["number", `(?<!\\p{L}-)${START}${N}${END}`],
+]);
+
+/** A time of day in minutes. "7" may be in the evening as well, but "19", "07" and "7 pm" are sure. */
+function timeOf(h, min = 0, half = "") {
+  const hour = half ? (h % 12) + (half === "p" ? 12 : 0) : Number(h);
+  return { at: (hour * 60 + Number(min)) % 1440, isSure: Boolean(half) || h > 12 || String(h).startsWith("0") };
 }
 
-/** No figure goes on in the next line: "£24" and then "- 1 bowl" is no "£24 - 1". */
-function inLines(text) {
-  let at = 0;
-  return text.split("\n").flatMap((line) => {
-    const from = at;
-    at += line.length + 1;
-    return find(line).map((figure) => ({ ...figure, start: from + figure.start, end: from + figure.end }));
-  });
+/** The days that a date may mean. "4/3" is in March, and in America it is in April. */
+function datesOf({ d, m, month, y, sign }) {
+  const year = y ? Number(y.length === 2 ? `20${y}` : y) : null;
+  const all = month ? [[d, MONTHS.get(month)]] : [[d, m - 1], ...(sign === "/" ? [[m, d - 1]] : [])];
+  return all.map(([day, at]) => ({ day: Number(day), month: at, year }))
+    .filter((one) => one.day > 0 && one.day < 32 && one.month >= 0 && one.month < 12);
 }
 
-function find(text) {
-  const { text: all, place } = inDigits(clear(text)), read = all.replace(NAME, (name) => name.replace(/\p{Nd}/gu, "_")), found = [];
-  const add = (figure) => { if (!found.some(({ start, end }) => figure.start < end && start < figure.end)) found.push(figure); };
-  const each = (pattern, kindOf) => {
-    for (const match of read.matchAll(pattern)) {
-      const figure = kindOf(match.groups ?? {}, match), at = place(match.index, match.index + match[0].length);
-      // "May" and "March" are months only with a capital letter.
-      if (figure && !(figure.kind === "date" && /(?<!\p{L})(?:may|march)(?!\p{L})/u.test(text.slice(at.start, at.end)))) add({ ...at, text: text.slice(at.start, at.end), ...figure });
-    }
-  };
-  const asWritten = (list) => {
-    for (const [pattern, kindOf] of list) {
-      for (const { 0: said, index, groups } of text.matchAll(pattern)) {
-        const figure = kindOf(groups ?? {});
-        if (figure) add({ start: index, end: index + said.length, text: said, ...figure });
+const SMALL = 10; // up to here, a number alone is everyday talk: "one of the two"
+const isThisYear = (value) => Math.abs(value - new Date().getFullYear()) < 2; // or the last one, or the next one
+
+/** What a pattern has found, or null when it was nothing. */
+function meaningOf(kind, unit, { n, coins, more, h, min, half, ...date }, written) {
+  if (kind === "phone") return written.replace(/\D/g, "").length > 6 ? {} : null;
+  if (kind === "code" || kind === "link") return {};
+  if (kind === "date" && written.includes("may")) return null; // "children under 16 may come"
+  if (kind === "date") return datesOf(date).length ? { dates: datesOf(date), time: h ? timeOf(h, min) : null } : null;
+  if (kind === "clock" && h > 24) return null;
+  if (kind === "clock") return { time: timeOf(h, min, half), unit, value: unit ? Number(h) + (min ?? 0) / 60 : Number(written) };
+  const value = (n ? valueOf(n) : 0) + (coins ? valueOf(coins) / 100 : 0) + (more ?? 0) / 60;
+  const isSmall = value <= SMALL && Number.isInteger(value);
+  return { value, unit, isTalk: kind === "talk" || (kind === "number" && (isSmall || isThisYear(value))) };
+}
+
+// What inDigits() would read wrongly. The new text is as long as the old one, so that all places stay the same.
+const MENDED = [
+  [/(?<=\d\s?)c(?=ents?(?!\p{L}))/giu, "¢"], // "80 cents": in French, "cents" are hundreds
+  [/(?<=\d\s?)-(?=\s?\d)/g, "–"], // "100-300" are two numbers
+  [/(?<=\d)['’](?=\d\d(?!\d))/g, ","], // "12'25 €"
+  [/(?<=\d )Sept(?!\p{L})|Sept(?= \d)/gu, "Sep."], // in French, "sept" is seven
+];
+
+function figuresOf(line) {
+  const found = [];
+  const find = (patterns, text, place) => {
+    for (const { kind, pattern, unit } of patterns) {
+      for (const { 0: all, index, groups = {} } of text.matchAll(pattern)) {
+        const { start, end } = place(index, index + all.length), written = line.slice(start, end);
+        const isTaken = found.some((one) => start < one.end && one.start < end);
+        const meaning = isTaken ? null : meaningOf(kind, unit, groups, written);
+        if (meaning) found.push({ start, end, text: written, kind, ...meaning });
       }
     }
   };
-  const isTalk = (value) => value <= SMALL && Number.isInteger(value);
-  asWritten(LINKS);
-  if (HAS_NUMBER.test(all)) {
-    asWritten(WRITTEN);
-    for (const pattern of IN_MARKS) each(pattern, () => ({ kind: "number", values: [], isTalk: true }));
-    for (const [pattern, kindOf] of FINDERS) each(pattern, kindOf);
-  }
-  for (const [pattern, kindOf] of FINDERS_IN_WORDS) each(pattern, kindOf);
-  const parts = (list, figure) => list.forEach((one) => add({ start: one.start, end: one.end, text: text.slice(one.start, one.end), ...figure(one) }));
-  const statistics = findStatistics(text);
-  parts(statistics.filter(({ kind }) => kind === "percent"), ({ start, end }) => ({ kind: "percent", values: [...valuesIn(text.slice(start, end))] }));
-  parts(findTimes(text.replace(BETWEEN, (word) => " ".repeat(word.length))), ({ unit, values }) => ({ kind: "time", unit, values }));
-  parts(statistics.filter(({ kind }) => kind === "share" || kind === "odds"), ({ start, end, key }) => ({ kind: "share", key, values: [...valuesIn(text.slice(start, end))] }));
-  for (const pattern of COUNTED) each(pattern, ({ a }) => ({ kind: "count", values: [valueOf(a) ?? 1] }));
-  each(AFTER_AT[0], (groups) => { const figure = AFTER_AT[1](groups); return figure && { ...figure, isTalk: isTalk((figure.or ?? figure).values[0]) }; }); // "at 45" is no time
-  each(ANY, (_, [number]) => { const value = valueOf(number.replace(/(?:st|nd|rd|th)$/, "")); return { kind: "number", values: [value], isTalk: isTalk(value) }; });
-  return found.sort((one, other) => one.start - other.start).reduce((all, figure) => (isOneWith(all.at(-1), figure, text) ? [...all.slice(0, -1), together(all.at(-1), figure, text)] : [...all, figure]), []);
+  find(WRITTEN, line, (start, end) => ({ start, end }));
+  const { text, place } = inDigits(MENDED.reduce((mended, [what, by]) => mended.replace(what, by), line));
+  if (/\d/.test(text)) find(PATTERNS, text, place);
+  return found.sort((one, other) => one.start - other.start);
 }
 
-/** "2 hours 10 minutes" is one length of time. */
-const isOneWith = (before, { kind, unit, start }, text) => before?.kind === "time" && kind === "time" && !before.or && UNITS[before.unit][0] === UNITS[unit][0] && UNITS[before.unit][1] > UNITS[unit][1] && /^\s*(?:and|und|et|y|e|i)?\s*$/.test(text.slice(before.end, start));
-const together = (one, { unit, values, end }, text) => ({ ...one, end, text: text.slice(one.start, end), unit, values: [(one.values[0] * UNITS[one.unit][1]) / UNITS[unit][1] + values[0]] });
+/**
+ * The figures of a text, in order: [{ start, end, text, kind, … }].
+ *
+ * kind   "money", "percent", "measure", "count" and "number" have a value, and a measure has a unit. A "clock" has a time,
+ *        a "date" has dates. The others are "phone", "link" and "code"
+ * isTalk nobody has to have said it
+ */
+export function figuresIn(text) {
+  let from = 0;
+  return text.split("\n").flatMap((line) => {
+    const at = from;
+    from += line.length + 1;
+    return figuresOf(line).map((figure) => ({ ...figure, start: at + figure.start, end: at + figure.end }));
+  });
+}

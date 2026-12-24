@@ -53,18 +53,20 @@ node examples/build.mjs guarded-shop
 
 | In the answer | It stands when |
 | --- | --- |
-| a price, a percentage, a size, a length of time, how many are left | a tool gave that number for that kind of thing: `"left": 3` is no "3 hours" |
-| a date, a weekday, a time of day | a tool gave it, in any form: `2027-01-16` is "Saturday 16 January" |
-| a phone number, a web address, a street with its number, a booking code | a tool gave it |
+| a price, a percentage, a size, a length of time, a number | a tool gave it: `"height_cm": 28` is also "11 inches" |
+| a date, a time of day | a tool gave it, in any form: `2027-01-16` is "16 January", `15:00` is "3 pm" |
+| a phone number, a web address, a booking code | a tool gave it |
 | "about £15", "Two mugs are £29", "with delivery £18.45", "10% less" | it is nearly right, or the sum is |
 | what your visitor wrote | it is said as theirs: "With your £20 …" |
 
-All that your tools returned in this chat counts, and what your `.hocon` file tells the assistant. Does your
-assistant know more, for example the text of your page? Then say so: `guardAnswers(engine, { told: "…" })`. For a page
-in another language, `note` makes the sentence below the answer.
+When the guard is not sure, the figure stands. It reads English, German, French, Spanish and Italian. The reason comes
+in the language of your page (`<html lang="de">`).
 
-Give your numbers names that say what they are, such as `price`, `left`, `days` or `height_cm`. Then the guard can tell
-them apart.
+All that your tools returned in this chat counts, and what your `.hocon` file tells the assistant. Does your
+assistant know more, for example the text of your page? Then say so: `guardAnswers(engine, { told: "…" })`.
+
+Give your numbers names that say what they are, such as `price`, `discount_percent`, `minutes` or `height_cm`. Then the
+guard can tell them apart: 45 minutes are no "£45".
 
 Without the toolkit, take the function itself:
 
@@ -79,13 +81,14 @@ check("The mug is £11.99.", { results: [{ price: 14.5 }] });
 
 ## What it does not do
 
-- **It reads figures and nothing else.** A wrong name, a wrong place, "safe for the dishwasher" or "I have booked it
-  for you" go through.
+- **It reads figures and nothing else.** A wrong name, "safe for the dishwasher" or "I have booked it for you" go
+  through. So do a wrong weekday, "half past nine", "for free" and a number up to ten alone, as in "three shops".
 - **A true number in the wrong place goes through.** If the vase costs £32, so may the mug.
-- **A number up to ten alone goes through**, such as "We have three shops".
-- **It can cross out something true**, when the AI has worked it out in a way that the guard doesn't know.
+- **It can cross out something true.** It knows sums of two or three prices, not longer ones. It can't read a length of
+  time like `PT1H30M`, or a date in three fields.
 - **It guards your own page.** When another website asks your assistant, that runs on their page, without this guard.
-  Nor does it read the forms and cards that an assistant can show in the chat.
+  When your assistant asks another website, their answer counts as given. The guard doesn't read the forms and cards
+  that an assistant can show in the chat, nor the raw words in the toolkit's developer view.
 
 ## Licence
 

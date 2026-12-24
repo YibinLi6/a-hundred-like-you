@@ -16,7 +16,7 @@ const STAND_IN = {
   "a price that is right, and a sum": "The speckled mug costs £14.50. Two of them come to £29.",
   "a delivery nobody promised": "The tall vase is 28 cm high. Order today and it arrives in 2 days.",
   "stars and customers": "Our mugs have 4.8 stars from 213 customers.",
-  "a day when we are closed": "We are open on Saturday from 10 to 1, and on Sunday until 4 pm.",
+  "an hour when we are closed": "We are open on Saturday from 10 to 1, and on Tuesday until 7 pm.",
 };
 const choice = document.querySelector("#says");
 const showIt = () => show(document.querySelector("#shown"), check(STAND_IN[choice.value], { results: [SHELF] }));
