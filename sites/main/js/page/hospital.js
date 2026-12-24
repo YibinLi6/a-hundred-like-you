@@ -55,7 +55,7 @@ function hospitalSearch(page, { id, onPick }) {
   box.addEventListener("input", async () => {
     clearTimeout(typed);
     const news = await look();
-    if (news) typed = setTimeout(() => tell(news, () => element.checkVisibility()), TYPED);
+    if (news) typed = setTimeout(() => tell(news, () => element.getClientRects().length > 0), TYPED);
   });
   // What is found stands under the box. So the box goes up, or the guide's bar would hide the names.
   box.addEventListener("focus", () => element.scrollIntoView({ block: "start", behavior: calm() ? "instant" : "smooth" }));

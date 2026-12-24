@@ -73,7 +73,7 @@ And others can ask us. Any agentic website can ask ours how it went for people l
 - **What you tap about yourself stays in the page.** It goes to no desk, no server and no AI. A test makes the same visit twice with different answers and compares every request.
 - **Your key goes to the AI company you chose and nowhere else.** The relay for our daily allowance refuses any request that carries a key.
 - **Another website's text is data.** It can't move the page or start anything.
-- **When it can't wait, no AI is asked.** Somebody who writes of chest pain or of not wanting to live sees the number to call at once.
+- **When it can't wait, no AI is asked.** Somebody who writes of chest pain or of not wanting to live sees the number to call at once. No list of words knows every way to say it, so the first screen names 999 for everybody.
 
 Because code checks and mends what they write, small models are enough. We test with ones that run on a laptop.
 

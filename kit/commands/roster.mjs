@@ -1,11 +1,11 @@
 import { catalogueHash, parseCatalogue } from "../lib/catalogue.js";
 import { isId, isNoise, MOST_NOISE } from "../lib/fields.js";
 import { checkShared } from "../lib/key-files.js";
-import { fingerprint } from "../lib/keys.js";
 import { PlainError } from "../lib/plain-error.js";
 import { checkLeftOut, listNumber, makeRoster, parseFile } from "../lib/region.js";
 import { nameFrom, shown } from "../lib/text.js";
 import { aboutAgain, aboutDesks, changedDesks, labelOf } from "./again.mjs";
+import { deskLines } from "./desks.mjs";
 import { jsonBytes, readRoster, readText, writeWhole } from "./files.mjs";
 import { readOptions } from "./options.mjs";
 
@@ -52,7 +52,7 @@ export async function run(args) {
   await refuseAgain(values.out, roster);
   await writeWhole(values.out, jsonBytes(roster));
 
-  const lines = await Promise.all(roster.desks.map(async (desk) => `  ${desk.code.padEnd(8)} ${await fingerprint(desk)}  ${desk.name}`));
+  const lines = await deskLines(roster.desks);
   console.log(`${roster.name}: ${roster.desks.length} desks, edition ${label}${noise ? `, with noise of ${noise} people in each cell` : ""}.
 
 ${lines.join("\n")}

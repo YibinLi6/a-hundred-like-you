@@ -52,15 +52,18 @@ export function mountAsked(button, { agents, words = {}, desks = null, card = ()
   const say = { ...ASKED_WORDS, ...words, sites: { ...ASKED_WORDS.sites, ...words.sites }, ai: { ...ASKED_WORDS.ai, ...words.ai } };
   const sheet = panel({ name: "asked", title: say.title });
   const entriesOf = (kind) => agents.log.filter((entry) => entry.kind === kind);
+  const inLog = () => JSON.stringify(agents.log.map(({ id, reply, failed }) => [id, Boolean(reply), failed]));
+  let drawn = ""; // what the list has of the log
 
-  function update() {
+  /** While nothing `isNew`, the list stays as it is: somebody may be reading it, or have a finger on a link. */
+  function update({ isNew = true } = {}) {
     // They count when the words went out, also if no answer came back.
     const hospitals = desks?.count() ?? 0, sites = new Set(entriesOf("partner").map(({ to }) => to)).size;
     const tally = [hospitals > 0 && (hospitals === 1 ? t`1 desk` : t`${hospitals} desks`), sites > 0 && (sites === 1 ? t`1 website` : t`${sites} websites`)].filter(Boolean).map(unbroken);
     fill(button, tally.length ? tally.map((part, i) => el("span", {}, part, i < tally.length - 1 && COMMA)) : say.title);
     label(button, "aria-label", tally.length ? t`${say.title}: ${tally.reduce((one, other) => t`${one}, ${other}`)}` : say.title);
     button.hidden = tally.length === 0 && entriesOf("model").length === 0; // what an AI was sent stands in the list
-    if (sheet.element.open) draw();
+    if (sheet.element.open && isNew) draw();
   }
 
   /** The number is the headline. */
@@ -111,11 +114,12 @@ export function mountAsked(button, { agents, words = {}, desks = null, card = ()
 
   /** Of each AI that has answered: who pays for it, which one it is, and what this visit has taken from it. */
   function drawUsed(entries) {
-    const lines = el("div", { class: "stack" });
-    import("../agents/which-ai.js").then(({ sayWhichAi, usedIn }) => {
-      fill(lines, usedIn(entries).map((ai) => el("p", {}, sayWhichAi(spokenNow().code, { ai, log: entries }))));
-    }, () => {}); // the rest stands there without it
-    return lines;
+    const place = el("p");
+    import("../agents/which-ai.js").then(
+      ({ sayWhichAi, usedIn }) => place.replaceWith(...usedIn(entries).map((ai) => el("p", {}, sayWhichAi(spokenNow().code, { ai, log: entries })))),
+      () => place.remove(), // the rest is true without it
+    );
+    return place;
   }
 
   function drawAi(entries) {
@@ -133,6 +137,7 @@ export function mountAsked(button, { agents, words = {}, desks = null, card = ()
   }
 
   async function draw() {
+    drawn = inLog();
     const kept = [...sheet.body.querySelectorAll("details")].map((one) => one.open);
     const regions = desks?.count() ? await desks.regions() : null;
     fill(sheet.body, regions && drawDesks(regions), drawSites(entriesOf("partner")), drawAi(entriesOf("model")));
@@ -143,7 +148,7 @@ export function mountAsked(button, { agents, words = {}, desks = null, card = ()
     draw();
     sheet.open();
   });
-  for (const event of ["answered", "partner-reply", "change"]) agents.on(event, update);
+  for (const event of ["answered", "partner-reply", "change"]) agents.on(event, () => update({ isNew: inLog() !== drawn }));
   update();
   return { update };
 }

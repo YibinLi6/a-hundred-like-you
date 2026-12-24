@@ -12,9 +12,9 @@ counts, the other takes them away. Each desk signs what it publishes. Whoever ad
 has the total of the region.
 
 **The words.** A **desk** stands for one hospital. A **region** is three desks or more that publish one total. An
-**edition** is one time that they do so, and each needs new keys. A **question** asks patients the same before and
-after treatment. Its **levels** are the possible answers after treatment. A **trait** is something that makes two people
-alike, such as their answer before. Its **bins** are the groups that people are sorted into.
+**edition** is one time that they do so, and each needs new keys. Patients answer a **question** after treatment, and
+most questions before it, too. Its **levels** are the possible answers after treatment. A **trait** is something that
+makes two people alike, such as their answer before. Its **bins** are the groups that people are sorted into.
 
 - [How things are written](#how-things-are-written)
 - [Names and numbers](#names-and-numbers)
@@ -62,11 +62,11 @@ For example, `{ "b": 1.0, "10": "ü", "9": null }` becomes `{"9":null,"10":"ü",
 
 | What | What it can be |
 | --- | --- |
-| `code` of a desk | 1 to 40 letters from A to Z, large or small, digits and hyphens. The first one is not a hyphen. It can't be `bundles` or `Bundles`. In small letters it is the name of the desk's folder. |
+| `code` of a desk | 1 to 40 letters from A to Z, large or small, digits and hyphens. The first one is not a hyphen. In small letters it is the name of the desk's folder, so it can't be `bundles` then. |
 | `id` of a region or a question | 1 to 60 small letters from a to z, digits and hyphens. The first one is not a hyphen. The one of a region also stands for a period, as in `lakes-2027`. The next period gets another one. |
 | `epoch`, the name of an edition | A label, a dot and 32 random hex digits in small letters. The label is written like an `id`. The random part makes sure that no two editions have the same name. |
-| `name` of a desk or a region | 1 to 100 characters that people can see, with one space at a time and none at the ends. One such as `😀` counts as two. |
-| `statement` of a desk | One line that people can see all of. |
+| `name` of a desk or a region | 1 to 100 characters that people can see, with one space at a time and none at the ends. A character above U+FFFF, such as `😀`, counts as two. |
+| `statement` of a desk | A text of any length, without characters that nobody can see. |
 | `noise` | A number from 0 to 100, also one like 2.5. |
 | A table | At most 20,000 cells. One cell of the region's total holds at most 49,151 people. One cell of a desk never holds more than 32,767, and it should stay within the desk's share of the total, see [What to check](#what-to-check). |
 
@@ -148,8 +148,8 @@ before you work out the roster hash.
 
 **`catalogue.json`** holds the questions. The README describes [its fields](README.md#your-own-questions). In a question,
 `name`, `can`, `before`, `best`, `others` and `leaveOut` may be missing, or `null`, which means the same. The other fields
-that may be missing are `rows` and `noAnswer`, the `joint` of a question, and the `column` and the `map` of a trait. These
-must not be `null`.
+that may be missing must not be `null`: the `joint` of a question, `rows` and all fields in it, those of a trait apart
+from `bins`, and `noAnswer`. That one changes no table. It only says which answers a program need not warn about.
 
 A website with several regions has an **`epoch.json`** in its main folder. Its field `regions` is a list, and each
 entry has at least two fields: `origin`, the web address of the folder that a region's `region.json` lies in, and
@@ -161,15 +161,18 @@ This has to be the same at all desks. Otherwise the random numbers cancel, but t
 notices.
 
 1. **The file.** CSV in UTF-8, with or without a byte order mark. Between two values stands a comma, a semicolon or
-   a tab. A value that has one of these in it, or a line end, stands in quotation marks, and a quotation mark
-   inside it is written twice (RFC 4180). The first line has the names of the columns. Spaces around a name
-   don't count, but spaces around an answer do. Empty lines are no rows. A program may also take other files,
-   if the same rows come out of them.
+   a tab, the same one in the whole file. Our programs take the one that cuts most lines into as many values as
+   the first. The other two are ordinary characters then. A value with a separator or a line end in it stands
+   in quotation marks, and a quotation mark inside it is written twice (RFC 4180). The first line has the names
+   of the columns. Spaces around a name don't count, but spaces around an answer do. Empty lines are no rows. A
+   line with sums is nobody, so it must not be there, or the program has to leave it out. A program may also
+   take other files, if the same rows come out of them.
    Stop if a line has more or fewer values than the first one. Stop as well if a column that is needed is not
    there, or is there twice.
 2. **Which rows.** The catalogue may have `rows`. If there is a `column` in it, only those rows count where this
    column holds one of the texts in `keep`. If there is a `deskColumn` in it, and the file has a column of that
-   name, look at the rows that count: if one of them has another desk's code there, stop.
+   name, look at the rows that count. If one of them has anything else there than the exact code of this desk,
+   stop, also if it has nothing.
    A question with a `joint`, such as `knee`, reads only the files that were given for this joint. Then all
    questions need one. If none has a `joint`, each question reads all files.
 3. **Who is in a table.** Everybody whose answer in the column `after` is one of the `levels`. Nobody else.
@@ -183,9 +186,9 @@ notices.
 5. **The cell.** Bins and levels have numbers from 0, in the order of the catalogue. Start with 0. For each trait of
    the question, one after the other, multiply by the number of its bins and add the number of the bin. Then
    multiply by the number of levels and add the number of the level.
-6. **Desks that are left out.** If the code of the desk starts with one of the texts in `leaveOut`, nobody is counted.
-   All cells are 0. The desk hides and publishes this table like any other. Small and large letters are not the
-   same here.
+6. **Desks that are left out.** If the code of the desk starts with one of the texts in `leaveOut`, nobody is counted,
+   and the file need not have the columns of this question. All cells are 0. The desk hides and publishes this
+   table like any other. Small and large letters are not the same here.
 
 ## How a table is hidden
 

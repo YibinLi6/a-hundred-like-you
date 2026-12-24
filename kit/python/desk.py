@@ -311,12 +311,14 @@ def show_counts(rows, catalogue, code):
     strange = {}
     print(f"{'':28}people   before    after")
     for question in catalogue["questions"]:
+        if is_left_out(question, code):
+            print(f"  {question['id']:24}   the catalogue leaves this desk out")
+            continue
         some = rows[question.get("joint")]
         answered = [row for row in some if row[question["after"]] in question["levels"]]
         before, after = (of_100(sum(row[column] in question["counted"] for row in answered), len(answered))
                          if column else "" for column in (question.get("before"), question["after"]))
-        note = "   the catalogue leaves this desk out" if is_left_out(question, code) else ""
-        print(f"  {question['id']:24}{len(answered):8}{before:>9}{after:>9}{note}")
+        print(f"  {question['id']:24}{len(answered):8}{before:>9}{after:>9}")
         strange.update(strange_answers(some, question, catalogue))
     for column, (example, how_many, given) in strange.items():
         print(f'\n  "{column}": {how_many} of {given} answers are not in the catalogue, such as "{shown(example)}".')
@@ -421,8 +423,9 @@ def publish(private, roster, catalogue, answers, site, list_number, statement, a
     number = list_hash(region)[:40]
     if not list_number:
         print(f"\n{shown(region['name'])}: {len(region['desks'])} desks, noise of {region['noise']}\n")
+        width = max(len(desk["code"]) for desk in region["desks"])
         for desk in region["desks"]:
-            print(f"  {desk['code']:8} {fingerprint(desk)}  {shown(desk['name'])}")
+            print(f"  {desk['code']:{width}}  {fingerprint(desk)}  {shown(desk['name'])}")
         print("\nList number:", *re.findall("....", number))
         print("\nNothing is written yet. Only you see the counts above. Do they look right? Once they are hidden,\n"
               "nobody can notice a mistake. This program doesn't notice when best and worst are swapped.\n\n"

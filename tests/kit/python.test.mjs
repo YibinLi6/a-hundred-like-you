@@ -13,6 +13,8 @@ import { fileURLToPath } from "node:url";
 import { folderReader } from "../../kit/commands/places.mjs";
 import { parseCsv } from "../../kit/lib/csv.js";
 import { openRegion } from "../../kit/lib/open.js";
+import { textOf } from "../../kit/lib/text-file.js";
+import { answersFor, tableOf } from "../../sites/main/kit/js/your-file/table.js";
 import { findPython, NEEDS_PYTHON } from "../needs.mjs";
 
 const KIT = fileURLToPath(new URL("../../kit/", import.meta.url));
@@ -89,7 +91,8 @@ function csvOf(desk, joint) {
   const line = (values) => values.map((value) => (/[",;\t]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value)).join(separator);
   const people = EVERYBODY.filter((person) => person.Desk === desk && person.joint === joint);
   const elsewhere = (person) => ({ ...person, Desk: person.Kind === "first" ? desk : "ELSEWHERE" }); // a row that doesn't count may be another desk's
-  return [COLUMNS, ...people.map(elsewhere).map((person) => COLUMNS.map((column) => person[column]))].map(line).join("\r\n");
+  const columns = COLUMNS.filter((column) => joint !== "knee" || !column.startsWith("kneel") || !/^(WE|ISL)/.test(desk)); // they are left out, so they need no column for it
+  return [columns, ...people.map(elsewhere).map((person) => columns.map((column) => person[column]))].map(line).join("\r\n");
 }
 
 /** Every cell of a question's table by name, in the order of the protocol: "no / 2+ / alone / yes". */
@@ -122,7 +125,8 @@ async function makeRegion() {
     const { status, said: first } = await publish(desk, program, "site");
     assert.equal(status, 1, "the first look writes nothing");
     assert.ok(first.includes(listNumber), `${program} shows another list number, or none:\n${first}`);
-    for (const line of said.match(/^  \S+ +([0-9a-f]{4} ){5} .*$/gm)) assert.ok(first.includes(line), `${program} shows a desk in another way than ${line}`);
+    const seen = first.replace(/ +/g, " ");
+    for (const line of said.match(/^ +\S+ +([0-9a-f]{4} ){5} *\S.*$/gm)) assert.ok(seen.includes(line.replace(/ +/g, " ")), `${program} shows a desk in another way than ${line}`);
     const { status: second, said: then } = await publish(desk, program, "site", "--list", listNumber);
     assert.equal(second, 0, then);
   }));
@@ -434,6 +438,18 @@ test("both programs stop when a desk has more than its share in one cell, becaus
       assert.match((await look(program, share + 1, "--accept-large")).said, /List number/);
     }
   }
+});
+
+test("the kit page makes a file for the desk in Python out of one with a title, other words, Windows letters and sums", { skip }, async () => {
+  const people = blocks("csv")[0].trim().split("\n").slice(1).map((line) => line.split(",")), say = { yes: "schön", no: "nein", "": "" };
+  const messy = ["Umfrage 2026;;", "Name;Vorher;Nachher", ...people.map(([was, is], i) => `Person ${i};${say[was]};${say[is]}`), "Summe;7;7"].join("\r\n");
+  const answers = { schön: "yes", nein: "no" }, words = { columns: { Before: "Vorher", After: "Nachher" }, answers: { Before: answers, After: answers } };
+  write("page/answers.csv", answersFor(JSON.parse(CATALOGUE_TEXT), tableOf(textOf(Buffer.from(messy, "latin1")).text), words));
+  write("page/catalogue.json", CATALOGUE_TEXT);
+  write("page/roster.json", ROSTER_TEXT);
+  writeKeys("page/desk.private.json", ROSTER.desks[0]);
+  await must("python", "publish", "--private", "page/desk.private.json", "--roster", "page/roster.json", "--catalogue", "page/catalogue.json", "--answers", "page/answers.csv", "--site", "page/site", "--list", sha256(JSON.stringify(ROSTER)).slice(0, 40));
+  assert.equal(sha256(readFileSync(at("page/site/north/tables/walk.bin"))), SIGNED.tables.walk);
 });
 
 for (const [program, missing] of [["node", false], ["python", skip]]) {
