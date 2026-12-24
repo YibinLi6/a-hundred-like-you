@@ -19,7 +19,7 @@ export class Taps {
   #about = {};
   #taps = 0;
   #since = Infinity; // the time of the first tap
-  #cards = null; // what the evidence desk answered
+  #asked = null; // the last question to the evidence desk: { state, cards }, with the state "asking", "answered" or "failed"
 
   /**
    * :param count: a Count
@@ -31,7 +31,7 @@ export class Taps {
     this.#count = count;
     this.#partners = partners;
     this.#leaving = leaving;
-    this.#parts.ask.addEventListener("click", () => this.#isAsking() || this.#ask());
+    this.#parts.ask.addEventListener("click", () => this.#asked?.state === "asking" || this.#ask());
     this.#parts.again.addEventListener("click", () => this.#restart());
   }
 
@@ -55,6 +55,7 @@ export class Taps {
     this.#taps += 1;
     if (this.#about[name] === value) delete this.#about[name];
     else this.#about[name] = value;
+    if (this.#asked?.state === "failed") this.#asked = null; // that was said, and the reader has gone on
     this.#showAsks();
     this.#showFigure();
     this.#showList();
@@ -64,43 +65,44 @@ export class Taps {
     this.#about = {};
     this.#taps = 0;
     this.#since = Infinity;
-    this.#cards = null;
+    this.#asked = null;
     this.#showAsks();
     this.#showFigure();
     this.#showList();
     this.#parts.asks.querySelector("button").focus();
   }
 
-  /** The button only looks switched off while the desk is asked. If it were, it would lose the focus. */
-  #isAsking() {
-    return this.#parts.ask.getAttribute("aria-disabled") === "true";
+  async #ask() {
+    const asked = (this.#asked = { state: "asking", cards: [] });
+    const isOver = () => asked !== this.#asked; // the reader has started again, and an answer now would belong to nothing
+    this.#since = Math.min(this.#since, performance.now());
+    this.#showList();
+    try {
+      asked.cards = await this.#cardsFromDesk(isOver);
+      asked.state = "answered";
+    } catch {
+      asked.state = "failed";
+    }
+    if (isOver()) return;
+    this.#showList();
+    if (asked.state === "answered") this.#parts.list.scrollIntoView({ block: "nearest", behavior: calm() ? "auto" : "smooth" });
   }
 
   /** Asks the evidence desk for research on the goal, the way the guide does it. */
-  async #ask() {
-    const { ask } = this.#parts;
-    this.#since = Math.min(this.#since, performance.now());
-    this.#cards = null; // what came back the last time says nothing about this time
-    ask.setAttribute("aria-disabled", "true");
-    this.#say("Asking the evidence desk.");
+  async #cardsFromDesk(isOver) {
     const page = new URL("bridge/action-bridge.html", this.#partners.addressOf("E01")).href;
     this.#leaving.portsLeadTo(page);
     const bridge = new ActionBridgeClient(page, DESK);
     try {
       await bridge.connect();
+      if (isOver()) return []; // so that nothing leaves any more
       const { cards } = await bridge.request("execute", {
         name: "find_evidence", args: { joint: this.#question.joint, about: this.#question.name }, requestId: "1", slyData: {},
       });
       // Only the references are used. Titles come from the cards the desk published.
-      this.#cards = (await Promise.all(cards.map(({ reference }) => this.#partners.card(reference.replace(/[[\]]/g, ""))))).filter(Boolean);
-      this.#showList();
-      this.#parts.list.scrollIntoView({ block: "nearest", behavior: calm() ? "auto" : "smooth" });
-    } catch {
-      this.#showList();
-      this.#say("The evidence desk can't be reached right now. Try again in a minute.");
+      return (await Promise.all(cards.map(({ reference }) => this.#partners.card(reference.replace(/[[\]]/g, ""))))).filter(Boolean);
     } finally {
       bridge.dispose();
-      ask.removeAttribute("aria-disabled");
     }
   }
 
@@ -129,33 +131,44 @@ export class Taps {
   }
 
   #showList() {
-    const { list, again } = this.#parts;
+    const { ask, list, again, status, aloud } = this.#parts;
     const sites = this.#leaving.since(this.#since);
-    const taps = this.#taps === 1 ? "One tap" : `${number(this.#taps)} taps`;
+    // The button only looks switched off while the desk is asked. If it were, it would lose the focus.
+    if (this.#asked?.state === "asking") ask.setAttribute("aria-disabled", "true");
+    else ask.removeAttribute("aria-disabled");
     again.hidden = this.#since === Infinity;
     list.parentElement.classList.toggle("sent", sites.length > 0);
-    if (sites.length === 0) {
-      fill(list, el("li", { class: "t-title" }, "Nothing."));
-      this.#say(this.#taps === 0 ? "Tap your answers. The figure changes, and below stands everything that leaves this page."
-        : `${taps}, and nothing has left this page. Now ask another website what helps with kneeling.`);
-    } else {
-      fill(list, sites.map((site) => this.#sayOne(site)));
-      const messages = sites.flatMap(({ words }) => words).length;
-      if (this.#cards) this.#say(messages === 1 ? "One message has left this page. It says what you want to do again. None of your answers is in it."
-        : `${number(messages)} messages have left this page. Each says what you want to do again. None of your answers is in them.`);
-    }
+    fill(list, sites.length === 0 ? el("li", { class: "t-title" }, "Nothing.") : sites.map((site) => this.#sayOne(site)));
+    const words = this.#sayAll(sites);
+    if (status.textContent !== words) status.textContent = aloud.textContent = words; // every single file calls this
   }
 
-  #say(words) {
-    this.#parts.status.textContent = this.#parts.aloud.textContent = words;
+  /** What stands above the list. It has to fit whatever is in there. */
+  #sayAll(sites) {
+    if (this.#asked?.state === "asking") return "Asking the evidence desk.";
+    if (this.#asked?.state === "failed") return "The evidence desk can't be reached right now. Try again in a minute.";
+    const [toDesk, elsewhere] = [true, false].map((want) => sites.filter((site) => this.#isDesk(site) === want).flatMap(({ words }) => words).length);
+    if (elsewhere > 0) return "Below stands what has left this page since your first tap, word for word.";
+    if (toDesk === 1) return "One message has left this page. It says what you want to do again. None of your answers is in it.";
+    if (toDesk > 1) return `${number(toDesk)} messages have left this page. Each says what you want to do again. None of your answers is in them.`;
+    if (this.#taps === 0) return "Tap your answers. The figure changes, and below stands everything that leaves this page.";
+    const taps = this.#taps === 1 ? "One tap" : `${number(this.#taps)} taps`;
+    if (sites.length === 0) return `${taps}, and nothing has left this page. Now ask another website what helps with kneeling.`;
+    // The reader has gone on with another part of the page since then, and that one fetches its files.
+    return `${taps}. Since the first one, this page has asked for the files below, for another part of it. They are the same for everybody. Now ask another website what helps with kneeling.`;
+  }
+
+  #isDesk({ host }) {
+    return host === new URL(this.#partners.addressOf("E01")).host;
   }
 
   /** One line of the list: a website, and every word it was sent. */
-  #sayOne({ host, files, words }) {
-    const isDesk = host === new URL(this.#partners.addressOf("E01")).host;
+  #sayOne(site) {
+    const { host, files, words } = site;
+    const cards = this.#isDesk(site) ? this.#asked?.cards ?? [] : [];
     return el("li", {},
-      el("p", { class: "t-sub" }, isDesk ? `To ${DESK}, another website at ${host}` : `To ${host}`),
+      el("p", { class: "t-sub" }, this.#isDesk(site) ? `To ${DESK}, another website at ${host}` : `To ${host}`),
       words.length > 0 ? words.map((text) => el("p", {}, el("code", {}, breakable(text)), ` ${text.length} characters`)) : files.map((file) => el("code", {}, file)),
-      isDesk && this.#cards?.length > 0 && el("p", {}, `Back came ${this.#cards.length} cards. The first: `, el("a", { href: this.#partners.addressOf(this.#cards[0].ref) }, this.#cards[0].title)));
+      cards.length > 0 && el("p", {}, `Back came ${cards.length} cards. The first: `, el("a", { href: this.#partners.addressOf(cards[0].ref) }, cards[0].title)));
   }
 }
