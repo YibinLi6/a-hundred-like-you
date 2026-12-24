@@ -276,7 +276,7 @@ async function addAiAlone(add) {
   const all = (key, some = rounds) => some.map((one) => one[key]);
   const truth = "what these people reported, in points out of 100, on average over the questions";
   add("ai-alone-ais", ais.length, `AIs that were asked for the numbers of people from a year that nobody had used ${source}`, inWords(ais.length));
-  add("ai-alone-questions", questions.length, `Questions that each of these AIs was asked, about people drawn at random ${source}`);
+  add("ai-alone-questions", questions.length, `Questions in this test, about people drawn at random ${source}`);
   for (const [id, who, figure] of [["people-like-them", "people like them", known.like_them], ["everyone", "everyone", known.everyone]]) {
     const from = `the figure for ${who} from the two years before`;
     add(`ai-alone-${id}-off`, figure.off_by, `How far ${from} was from ${truth} ${source}`, points(figure.off_by));
@@ -307,7 +307,7 @@ const ASKING_US = [
 /** What these AIs say on their own and when they may ask us, from the test in research/ai-asks-us.md. */
 async function addAiAsksUs(add) {
   const { ais } = await readJson(inRoot("research", "results", "ai_asks_us.json")), source = "(research/ai-asks-us.md)";
-  for (const [id, ai] of ASKING_US) {
+  for (const [id, ai] of ASKING_US.filter(([, one]) => ais[one])) { // an AI that nobody has visited has no facts
     const { name, asks_us: us, on_its_own: alone, on_the_way: way, seconds } = ais[ai];
     const lost = Math.round(1000 * (1 - way.asked_and_gave_our_figure / us.answers)) / 10;
     add(`${id}-visits`, us.answers, `Visits to another website, whose assistant is ${name} and may ask us ${source}`);
