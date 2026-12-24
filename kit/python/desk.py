@@ -196,7 +196,7 @@ def check_list(region, catalogue):
         # Two totals of the same answers, one of them without a desk: what lies between them is that desk's table.
         out = [code for code in codes if is_left_out(question, code)]
         same = left_out.setdefault((question.get("joint"), question["after"]), out)
-        need(len(codes) - len(out) >= 3 and same == out,
+        need(len(codes) - len(out) not in (1, 2) and same == out,
              f"{name} leaves out desks in a way that could uncover the table of one of them.")
 
 
