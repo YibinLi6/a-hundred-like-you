@@ -56,7 +56,7 @@ export function thatFit(lines, { most = MOST } = {}) {
   return kept;
 }
 
-/** The lines as one text: "Before the operation: Keep the wound clean and dry (link). In the first 2 weeks: …" */
+/** The lines as one text: "Before the operation: Put everyday things where you can reach them (link). In the first 2 weeks: …" */
 function inOneText(lines, linkOf) {
   const times = WHEN.filter((when) => lines.some((line) => line.when === when));
   return times.map((when) => `${IN_WORDS[when]}: ${lines.filter((line) => line.when === when).map((line) => `${line.do.en.replace(/\.$/, "")} ${linkOf(line)}.`).join(" ")}`).join(" ");
