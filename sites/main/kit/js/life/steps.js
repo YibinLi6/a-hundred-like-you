@@ -26,8 +26,8 @@ const STEPS = [
   {
     id: "publish", name: "Publish", who: "Each clinic",
     stays: "Every clinic counts its own file and hides the counts. The file and the private keys stay.",
-    leaves: "Hidden tables, signed. If all clinics agree, each can also give one figure of its own for each question.",
-    safe: "The kit lets a clinic show a figure about at least 30 people, with its likely range. It holds the figure back if all or nearly all of them said the same. It never shows counts of small groups: whoever knows one of the people could find their other answers. So they stay in the hidden table.",
+    leaves: "Hidden tables, signed. A clinic can also give one figure of its own for each question. With noise, it decides that alone. Without, all have to agree.",
+    safe: "The kit lets a clinic show a figure about at least 30 people, with its likely range. Without noise, it holds the figure back if all or nearly all of them said the same. It never shows counts of small groups: whoever knows one of the people could find their other answers. So they stay in the hidden table.",
   },
   {
     id: "bundle", name: "Pack", who: "One of you",

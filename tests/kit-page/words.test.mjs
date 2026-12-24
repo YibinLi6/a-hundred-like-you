@@ -67,7 +67,7 @@ test("the seven steps are the seven commands of the kit's README", () => {
 });
 
 test("what the page says a clinic can show is what the kit gives, and its README says the same", () => {
-  assert.match(read("sites/main/kit/js/life/steps.js"), new RegExp(`The kit lets a clinic show a figure about at least ${FEWEST_PEOPLE} people, with its likely range\\. It holds the figure back if all or nearly all of them said the same\\.`));
+  assert.match(read("sites/main/kit/js/life/steps.js"), new RegExp(`The kit lets a clinic show a figure about at least ${FEWEST_PEOPLE} people, with its likely range\\. Without noise, it holds the figure back if all or nearly all of them said the same\\.`));
   assert.match(read("kit/README.md"), new RegExp(`one figure for each question, if at least\\s+${FEWEST_PEOPLE} people answered it\\.`));
   assert.match(read("kit/README.md"), /If all of them said the same, everybody knows what each one said\.\s+And close to 0 or 100, only a few people are left/);
 });
@@ -78,9 +78,9 @@ test("the second program that the page speaks of is there, and the kit's README 
   assert.match(read("kit/README.md"), /second_look\.py` in our repository was written\s+from it alone/);
 });
 
-test("there is a fact for each strength of noise the page offers", () => {
+test("there are two facts for each strength of noise the page offers: with and without figures of a clinic's own", () => {
   const [, amounts] = read("sites/main/kit/js/noise/noise.js").match(/AMOUNTS = \[0, ([\d, ]+)\]/);
-  for (const noise of amounts.split(", ")) assert.match(facts[`noise-${noise}-guess`]?.text ?? "", /^\d+ of 100$/, `noise ${noise}`);
+  for (const noise of amounts.split(", ")) for (const id of ["guess", "own-guess"]) assert.match(facts[`noise-${noise}-${id}`]?.text ?? "", /^\d+ of 100$/, `noise ${noise}`);
 });
 
 test("the page asks other sites for what the question needs, and for nothing else about a person", () => {

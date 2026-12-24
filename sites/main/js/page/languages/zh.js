@@ -35,6 +35,7 @@ const sentences = {
   "{1} you say yes,{2} meet{3} a hundred{4} people like you.": "{1}，{2}先见见{3}一百个{4}像您这样的人。",
   "Before": "点头之前",
   "After {1} hip and knee operations in England, people told the NHS what they could do again.": "英格兰{1}例换髋和换膝手术之后，人们告诉了NHS，自己能重新做些什么。",
+  "After {1} operations, people told England's NHS how it went.": "英格兰{1}例手术之后，人们告诉了NHS恢复得怎么样。", // not read yet
   "This isn't the NHS. {1}": "我们不是NHS。{1}",
   "Who made it?": "我们是谁？",
   "In an emergency, call 999.": "紧急情况请拨打999。", // not read yet
@@ -745,6 +746,7 @@ const sentences = {
   "About six months after {1}, {2} of 100 people operated on at {3} {4}.": "{1}约六个月后，在{3}做手术的每100人中，有{2}人{4}。",
   "Before the operation it was {1} of 100.": "手术前，每100人中有{1}人。",
   "About {1} people answered there.": "那里约有{1}人回答了。",
+  "Give or take {1}. This hospital blurs its figures a little, so that nobody can be picked out.": "上下可能相差{1}人。这家医院把数字稍微模糊了一点，这样谁也不会被认出来。", // not read yet
   "About {1} people answered there, not only people like you.": "那里大约有{1}人回答，不只是像您这样的人。", // not read yet
   "of 100 there": "那里每100人中的人数",
   "Under 1": "不到1",
