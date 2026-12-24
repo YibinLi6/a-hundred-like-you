@@ -24,6 +24,7 @@
 .still { display: block; margin-top: .7rem; padding: .55rem .9rem .7rem; background: var(--ink); color: var(--ground); font: 600 1.75rem/1.14 var(--display); letter-spacing: -.012em; text-wrap: balance; }
 .still:empty { display: none; }
 .loss .rest { max-width: none; font-size: 1.75rem; line-height: 1.1; }
+:root:lang(zh) .rest { line-height: 1.2; }
 /* With the width for it, it stands beside what the others could win. */
 @media (min-width: 60.01rem) {
   .loss .sentence { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.5rem; }
