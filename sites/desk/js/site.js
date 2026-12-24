@@ -16,7 +16,7 @@ const SITES = { main: { name: "A Hundred Like You", kind: "people" }, evidence: 
 const TOOL_NOTES = {
   people_like: "A Hundred Like You, another site, where all desks count together. It knows how one thing went for some of the people: women or men, people with a disability, people who could not do it before. Ask how many of them could do one thing.",
   evidence: "The evidence desk, another site. It knows the research on what helps before or after a new hip or knee. Ask about the one thing the visitor asked about.",
-  recovery: "The recovery desk, another site. It knows official advice on getting ready and on the weeks after: stairs, living alone, driving, sleep, pain, the wound. Ask about the one thing the visitor asked about.",
+  recovery: "The recovery desk, another site. It knows what the NHS and some of its hospitals advise on getting ready and on the weeks after: stairs, living alone, driving, sleep, pain, the wound. Ask about the one thing the visitor asked about.",
 };
 
 /** What reads a question and answers it. It comes when somebody turns to the desk. */

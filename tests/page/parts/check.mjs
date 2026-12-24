@@ -35,7 +35,7 @@ const LEAVES = [
   [/\/chat\/completions /, "what you type to the guide and the goals on your list"],
   [/\/bundles\/[\w-]+\.bin /, "Which goals you look at"],
   [/\/(?:region|desk|own|usual)\.json /, "which hospital you choose"],
-  [/\/(?:(?:es|zh)(?:-\w+)?|traditional)\.js /, "which language you read"],
+  [/\/(?:(?:es|zh)(?:-\w+)?|traditional)\.js |\/signs\.(?:es|zh)\.json /, "which language you read"],
 ];
 
 /** "12 of 100", the figure on stage. */
