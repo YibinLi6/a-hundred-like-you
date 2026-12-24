@@ -36,11 +36,11 @@ async function visiting({ cards = ["E01", "E02"], code = "en" } = {}) {
   visit.finder.language = code;
   const studies = new StudiesAsked(visit);
   /** What the guide says by code, and what that leaves for the page to do. As in a turn, it is asked for twice. */
-  const say = (words, { named = [] } = {}) => {
+  const say = (words, { named = [], onStage = [] } = {}) => {
     visit.say(words);
     visit.finder.language = code;
-    const text = studies.answer(named);
-    assert.equal(studies.answer(named), text);
+    const text = studies.answer(named, onStage);
+    assert.equal(studies.answer(named, onStage), text);
     return { text, next: studies.next(text ?? "") };
   };
   const learned = (...said) => visit.learnOf(studiesBehind(visit.cards).slice(0, said.length).map(({ url }, i) => [url, said[i]]));
@@ -110,7 +110,8 @@ test("it means the studies behind what it has just named, or behind what the vis
   const { visit, say } = await visiting({ cards: ["E01", "E07", "E08"] }), ASK = "Can I trust these studies?";
   visit.add("knee-stairs");
   assert.deepEqual(links(say(ASK, { named: ["E07", "H01"] })), behind(visit, "E07"));
-  assert.deepEqual(links(say(ASK, { named: ["H01"] })), behind(visit, "E01", "E07", "E08"), "a card without a study, or one that isn't here, means nothing");
+  assert.deepEqual(links(say(ASK, { named: ["H01"], onStage: ["E08", "H01"] })), behind(visit, "E08"), "a card without a study, or one that isn't here, means nothing");
+  assert.deepEqual(links(say(ASK)), behind(visit, "E01", "E07", "E08"));
   visit.go("answer", "knee-kneel");
   const about = visit.cards.filter(({ goals }) => goals.includes("knee-kneel")).map(({ ref }) => ref);
   assert.ok(about.length > 0 && about.length < 3);

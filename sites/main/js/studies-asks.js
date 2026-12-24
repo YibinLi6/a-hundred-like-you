@@ -46,23 +46,25 @@ export class StudiesAsked {
    * or what is known already. Null when their last message holds another question or a wish as well, or when no study is on
    * the page.
    *
-   * :param named: the references in the guide's last answer
+   * :param hints: lists of references, the first of which with a study in it is meant: those in the guide's last answer, and
+   *   those on stage
    */
-  answer(named) {
+  answer(...hints) {
     const { finder } = this.#visit, words = latestWords(this.#visit), say = sentencesIn(finder.language);
     if (this.#offered && saysYes(words)) return say.isLooking;
     const asked = askedIn(words), told = toldIn(words), about = (kind) => asked.filter((one) => finder.asks(kind, one)), [stands, sound] = ["stands", "sound"].map(about);
     if (stands.length + sound.length === 0 || asked.some((one) => ![...stands, ...sound, ...told].includes(one)) || wishesMore(this.#visit, words)) return null;
-    this.#meant = this.#behind(named);
+    this.#meant = this.#behind(hints);
     if (this.#meant.length === 0) return null;
     const isOpen = this.#meant.some(({ url }) => !this.#visit.saidOf(url));
     return joined([sound.length > 0 ? say.onTheCards : "", isOpen ? say.askCiteGuard : this.told(this.#meant)].filter(Boolean));
   }
 
-  /** Behind the cards that the guide has just named, or behind what is on stage or on the paper, or else behind all cards. */
-  #behind(named) {
+  /** Behind the cards of these lists, or behind those about the question on stage or on the paper, or else behind all cards. */
+  #behind(hints) {
     const { cards, scene, question, sheet } = this.#visit, onPaper = scene === "sheet" ? sheet?.questions.map(({ source }) => source) ?? [] : [];
-    const some = [({ ref }) => named.includes(ref), ({ goals }) => scene === "answer" && goals.includes(question), ({ ref }) => onPaper.includes(ref), () => true];
+    const isIn = (refs) => ({ ref }) => refs.includes(ref);
+    const some = [...hints.map(isIn), ({ goals }) => scene === "answer" && goals.includes(question), isIn(onPaper), () => true];
     return some.map((isMeant) => studiesBehind(cards.filter(isMeant))).find((studies) => studies.length > 0) ?? [];
   }
 

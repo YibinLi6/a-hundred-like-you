@@ -50,6 +50,7 @@ export class VisitAgents extends Agents {
   #studies; // what they ask about the studies behind the cards
   #whichAi = ""; // the answer, when the last message asks which AI this is or who pays for it
   unsaid = null; // what the page says once the joint is known
+  onStage = () => []; // the references of the cards that the page shows large just now
 
   /** base is the address of the page's folder, partners an open Partners. neighbours are the other teams' websites. */
   constructor({ visit, base = new URL("./", document.baseURI).href, partners = visit.partners, neighbours = new Neighbours(visit, { base }) }) {
@@ -251,7 +252,7 @@ export class VisitAgents extends Agents {
   }
 
   #known() {
-    return this.#studies.answer(this.#named) ?? knownAnswer(this.#visit, { named: this.#named, askedAt: this.#askedAt, whichAi: this.#whichAi });
+    return this.#studies.answer(this.#named, this.onStage()) ?? knownAnswer(this.#visit, { named: this.#named, askedAt: this.#askedAt, whichAi: this.#whichAi });
   }
 
   /** Takes what the visitor typed, with or without AI. Returns what Agents.send returns. */
@@ -305,7 +306,7 @@ export class VisitAgents extends Agents {
     const visit = this.#visit, before = visit.goals.length;
     await this.#learn(words);
     this.#offers.notice(words);
-    const onStudies = this.#studies.answer(this.#named); // before "Can I trust it?" is taken for trust in the knee
+    const onStudies = this.#studies.answer(this.#named, this.onStage()); // before "Can I trust it?" is taken for trust in the knee
     if (onStudies) return onStudies;
     const asksADesk = isForADesk(visit); // before the words are goals
     const desks = asksADesk && !this.#known() ? toolsWanted(visit).flatMap((tool) => (tool in SEARCH && visit.partners?.desk(tool)) || []) : [];

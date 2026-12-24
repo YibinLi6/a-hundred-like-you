@@ -14,9 +14,33 @@ import { tapTwice } from "./twice.mjs";
 const { origin } = new URL(CITEGUARD.url), PHONE = { width: 390, height: 844, isMobile: true, hasTouch: true };
 /** What goes out for kneeling and for sleep: the study of the card on kneeling, and the two of the one on pain at night. */
 const [KNEELING, NIGHTS, MORE_NIGHTS] = ["10.2522/ptj.20070374", "10.3390/jcm15103585", "10.1097/CORR.0000000000003196"];
-const BOTH = ["knee-kneel", "knee-night"];
-const day = (region) => new Intl.DateTimeFormat(region, { day: "numeric", month: "long", year: "numeric" }).format(new Date());
-const LOOKED = `CiteGuard, another team's website, looked on ${day("en-GB")}.`;
+export const BOTH = ["knee-kneel", "knee-night"];
+export const day = (region) => new Intl.DateTimeFormat(region, { day: "numeric", month: "long", year: "numeric" }).format(new Date());
+export const LOOKED = `CiteGuard, another team's website, looked on ${day("en-GB")}.`;
+
+/**
+ * Opens the page with a stand-in for CiteGuard. `went` fills with every address of CiteGuard's that the page asks for.
+ *
+ * :param site: what the stand-in does, as citeGuard() takes it. With `isSilent` it never answers
+ */
+export async function openWith(t, world, { code = "en", site = {}, isSilent = false, before = async () => {}, ...options }) {
+  const went = [];
+  const page = await openPage(t, world.sites, { strangers: [origin], ...options, before: async (page) => {
+    if (code !== "en") await page.addInitScript((code) => { if (top === window && !sessionStorage.getItem("hundred-language")) sessionStorage.setItem("hundred-language", code); }, code);
+    page.context().on("request", (request) => { if (request.url().startsWith(origin)) went.push(request.url()); });
+    await openIn(page.context(), citeGuard(site), { isSilent });
+    await before(page);
+  } });
+  await page.waitForFunction((code) => document.documentElement.lang === code, code);
+  return { page, went };
+}
+/** From now on CiteGuard answers as the real one did. */
+export async function comesBack(page) {
+  await page.context().unroute(`${origin}/**`);
+  await openIn(page.context(), citeGuard());
+}
+/** What went out to CiteGuard and what came back, as the page itself remembers it. */
+export const logOf = (page) => page.evaluate((name) => JSON.parse(sessionStorage.getItem("hundred-visit")).agents.log.filter(({ site }) => site === name).map(({ what, reply, failed }) => [what, failed ?? reply.text]), CITEGUARD.name);
 
 const SAYS = {
   en: {
@@ -49,15 +73,8 @@ const settled = (page) => page.waitForFunction(() => {
 }, null, { timeout: 20_000 });
 
 export function studies(world) {
-  /** `went` fills with every address of CiteGuard's that this page asks for. `site` is what the stand-in does, as citeGuard() takes it. */
-  async function open(t, { code = "en", goals = code === "en" ? BOTH : BOTH.slice(0, 1), site = {}, isSilent = false, kept = visitWith(goals, { taps: { sex: "woman", disability: "yes" }, asked: goals }), before = async () => {}, ...options } = {}) {
-    const went = [];
-    const page = await openPage(t, world.sites, { kept, place: { scene: "sheet" }, strangers: [origin], ...options, before: async (page) => {
-      if (code !== "en") await page.addInitScript((code) => { if (top === window && !sessionStorage.getItem("hundred-language")) sessionStorage.setItem("hundred-language", code); }, code);
-      page.context().on("request", (request) => { if (request.url().startsWith(origin)) went.push(request.url()); });
-      await openIn(page.context(), citeGuard(site), { isSilent });
-      await before(page);
-    } });
+  async function open(t, { code = "en", goals = code === "en" ? BOTH : BOTH.slice(0, 1), kept = visitWith(goals, { taps: { sex: "woman", disability: "yes" }, asked: goals }), ...options } = {}) {
+    const { page, went } = await openWith(t, world, { code, kept, place: { scene: "sheet" }, ...options });
     await scene(page, "sheet");
     await ask(page).waitFor();
     return { page, went };
@@ -69,8 +86,6 @@ export function studies(world) {
     await settled(page);
     return { page, went };
   }
-  /** What went out to CiteGuard, as the page itself remembers it. */
-  const log = (page) => page.evaluate((name) => JSON.parse(sessionStorage.getItem("hundred-visit")).agents.log.filter(({ site }) => site === name).map(({ what, reply, failed }) => [what, failed ?? reply.text]), CITEGUARD.name);
 
   for (const code of Object.keys(SAYS)) for (const [name, size] of [["a laptop", {}], ["a phone", PHONE]]) {
     test(`${code}, on ${name}: one tap, and what CiteGuard has found stands beside the paper and on it`, async (t) => {
@@ -99,7 +114,7 @@ export function studies(world) {
   test("only the numbers of the studies go out, and Who was asked has each of them", async (t) => {
     const { page } = await looked(t);
     const sent = [KNEELING, NIGHTS, MORE_NIGHTS];
-    assert.deepEqual(await log(page), [[sent.join(", "), sent.map((doi) => `${doi}: not withdrawn.`).join(" ")]]);
+    assert.deepEqual(await logOf(page), [[sent.join(", "), sent.map((doi) => `${doi}: not withdrawn.`).join(" ")]]);
     assert.equal(await textOf(page, "#asked"), "256 desks, 1 website");
     await page.locator("#asked").click();
     const list = await textOf(page, "dialog.asked[open] section:nth-of-type(2)");
@@ -128,7 +143,7 @@ export function studies(world) {
     for (const [text, ticks] of seen) assert.equal(text, `CiteGuard has looked up ${ticks} of 3.`);
     assert.ok(new Set(seen.map(([text]) => text)).size >= 2, "it counts up");
     await settled(page);
-    assert.equal((await log(page)).length, 1, "a second tap asks nobody again");
+    assert.equal((await logOf(page)).length, 1, "a second tap asks nobody again");
   });
 
   test("a withdrawn study is told first and in plain words, and its question leaves the page", async (t) => {
@@ -142,7 +157,7 @@ export function studies(world) {
     assert.ok((await footer(page)).startsWith(`This study has been withdrawn: ${NAME}. Don't rely on it. Its question is not on this page.`));
     assert.doesNotMatch(await footer(page), /advice from: [^.]*Jenkins/, "nothing on the page comes from it any more");
     for (const format of ["A4", "Letter"]) assert.equal(pagesOf(await page.pdf({ format })), 1, format);
-    assert.match((await log(page))[0][1], /^10\.2522\/ptj\.20070374: withdrawn\. /);
+    assert.match((await logOf(page))[0][1], /^10\.2522\/ptj\.20070374: withdrawn\. /);
     await page.reload();
     await ready(page);
     await page.waitForFunction(() => /has been withdrawn: Jenkins/.test(document.querySelector("#sheet .paper footer")?.textContent));
@@ -154,7 +169,7 @@ export function studies(world) {
     const text = `None of the 3 studies behind these questions has been withdrawn. ${LOOKED} Colomina Morales and others, Journal of Clinical Medicine, 2026: one of the 85 works that it cites has been withdrawn. For 1 of them it could only look in one of two registers of research.`;
     assert.equal(await onPaper(page), text);
     assert.equal(await says(page), `${text} That alone does not make a study wrong. The page says so, too.`);
-    assert.match((await log(page))[0][1], /not withdrawn, by one of two registers\. .+not withdrawn, but 1 of the 85 works that it cites\./);
+    assert.match((await logOf(page))[0][1], /not withdrawn, by one of two registers\. .+not withdrawn, but 1 of the 85 works that it cites\./);
   });
 
   test("without an answer about one of them the page speaks only of the others, and it can be asked again", async (t) => {
@@ -163,13 +178,12 @@ export function studies(world) {
     assert.equal(await says(page), `${one} The page says so, too. It gave no answer about the other 2. That says nothing about them. Ask about the other 2`);
     assert.equal(await onPaper(page), one);
     assert.deepEqual(await sheetsIn(page), ["stands", "", ""]);
-    await page.context().unroute(`${origin}/**`);
-    await openIn(page.context(), citeGuard());
+    await comesBack(page);
     await ask(page, "Ask about the other 2").click();
     await page.waitForFunction(() => document.querySelectorAll("#sheet .sheets .stands").length === 3);
     await settled(page);
     assert.equal(await onPaper(page), SAYS.en.found);
-    assert.deepEqual((await log(page)).map(([what]) => what), [[KNEELING, NIGHTS, MORE_NIGHTS].join(", "), [NIGHTS, MORE_NIGHTS].join(", ")], "nobody asks twice about what is known");
+    assert.deepEqual((await logOf(page)).map(([what]) => what), [[KNEELING, NIGHTS, MORE_NIGHTS].join(", "), [NIGHTS, MORE_NIGHTS].join(", ")], "nobody asks twice about what is known");
   });
 
   test("when CiteGuard doesn't answer, the page says that this means nothing, and its button is there again", async (t) => {
@@ -179,9 +193,8 @@ export function studies(world) {
     assert.ok(Date.now() - from < 8000, "six seconds are enough");
     assert.equal(await says(page), "Has one of the 3 studies behind these questions been withdrawn? CiteGuard can't be reached right now. That says nothing about the studies. Ask CiteGuard");
     assert.equal(await onPaper(page), "");
-    assert.deepEqual(await log(page), [], "its bridge never opened, so no number has gone out");
-    await page.context().unroute(`${origin}/**`);
-    await openIn(page.context(), citeGuard());
+    assert.deepEqual(await logOf(page), [], "its bridge never opened, so no number has gone out");
+    await comesBack(page);
     await ask(page).click();
     await page.waitForFunction(() => document.querySelectorAll("#sheet .sheets .stands").length === 3);
     await settled(page);

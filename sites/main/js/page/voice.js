@@ -69,6 +69,7 @@ export function openVoice(page, { base, saved = null }) {
     partners: { deskNetwork: (hospital) => visit.partners.deskNetwork(hospital), siteOf: (host, hospital) => visit.partners?.siteOf(host, hospital) },
   });
 
+  agents.onStage = () => page.places.now.refs ?? [];
   if (saved) agents.restore(saved);
   const started = agents.start();
   const ready = Promise.race([started.catch(() => {}), new Promise((resolve) => setTimeout(resolve, PATIENCE))]);
