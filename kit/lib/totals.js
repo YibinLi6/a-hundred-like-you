@@ -3,8 +3,10 @@
 //
 // A total is { question, layout, counts }, as openRegion adds it up.
 
-/** NHS England blanks out age and sex where five or fewer people of a hospital share them. So six are enough. */
-export const ENOUGH = 6;
+import { FEW } from "./answer.js";
+
+/** A group in a total is large enough if it has more people than that. */
+export const ENOUGH = FEW + 1;
 /** In fewer cells than this, the answers of other people can look much the same by chance. */
 const FEWEST_CELLS = 30;
 

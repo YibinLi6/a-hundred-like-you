@@ -32,7 +32,7 @@ The times are our guess, because no hospital has done it yet. Only the computer'
 | **Your counts**: how many patients gave which answers | The same people |
 | **Your key**, the small file that hides your counts | Whoever runs this for you, until they delete it |
 
-A figure about your hospital alone stays, too, unless all the hospitals agree to show theirs. Even then the kit gives none for a question that fewer than 30 patients answered.
+A figure about your hospital alone stays, too, unless all the hospitals agree to show theirs. Even then the kit gives none for a question that fewer than 30 patients answered, and none that is about five patients or fewer.
 
 ### What leaves
 

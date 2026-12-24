@@ -5,7 +5,7 @@ import { parseCatalogue } from "../../kit/lib/catalogue.js";
 import { parseCsv } from "../../kit/lib/csv.js";
 import { cellAt, layoutOf, levelsOf } from "../../kit/lib/layout.js";
 import { noiseShare } from "../../kit/lib/noise.js";
-import { checkFigures, ownFigures, peopleBehind } from "../../kit/lib/own.js";
+import { checkFigures, countedBehind, ownFigures, peopleBehind } from "../../kit/lib/own.js";
 import { rowsToCount, tally } from "../../kit/lib/tally.js";
 import { missingYes, unknownAnswers } from "../../kit/lib/unknown.js";
 
@@ -216,7 +216,7 @@ test("a group is shown from 30 people on, and the answer starts with it from 100
   assert.deepEqual(answers.map(({ steps, chosen }) => [steps.length, chosen]), [[0, "everyone"], [1, "everyone"], [1, "everyone"], [1, 0]]);
 
   // A desk's own figures have the same limit, and so has the share of those who could do it before.
-  const own = (...numbers) => ownFigures({ ...CATALOGUE, questions: [question] }, () => people(...numbers), "A");
+  const own = (...numbers) => ownFigures({ ...CATALOGUE, questions: [question] }, () => people(...numbers), "A", { arePublic: true }).figures;
   assert.deepEqual([own(29), own(30), own(29, 1)], [{}, { walk: { people: 30, of100: 100, before: 0 } }, { walk: { people: 30, of100: 100 } }]);
   assert.doesNotThrow(() => checkFigures(own(30)));
   assert.throws(() => checkFigures({ walk: { people: 29, of100: 100 } }), /own\.json holds something else than figures/);
@@ -229,15 +229,48 @@ test("a desk's own figures are rounded, and small groups have none", () => {
   counts[cellAt(layout, [0, 0, 0], 2)] = 42;
   counts[cellAt(layout, [2, 0, 0], 2)] = 10;
   counts[cellAt(layout, [3, 0, 0], 2)] = 9; // did not say how it was before
-  assert.deepEqual(ownFigures(CATALOGUE, () => counts, "A"), { walk: { people: 80, of100: 74, before: 14 } });
+  assert.deepEqual(ownFigures(CATALOGUE, () => counts, "A"), { figures: { walk: { people: 80, of100: 74, before: 14 } }, heldBack: {} });
   counts[cellAt(layout, [0, 0, 0], 2)] = 0;
   counts[cellAt(layout, [0, 0, 0], 0)] = 10;
-  assert.deepEqual(ownFigures(CATALOGUE, () => counts, "A"), {}); // 29 people
+  assert.deepEqual(ownFigures(CATALOGUE, () => counts, "A"), { figures: {}, heldBack: {} }); // 29 people
 
   // What a stranger can tell from them. Every object has a "constructor", and it is no figure.
   assert.deepEqual(peopleBehind({ walk: { people: 80, of100: 74 } }, "walk"), { least: 78, most: 82 });
   assert.deepEqual(peopleBehind({ walk: { people: 80, of100: 74 } }, "constructor"), { least: 0, most: 29 });
   assert.deepEqual(peopleBehind(null, "walk"), { least: 0, most: Infinity });
+});
+
+test("a share that is about five people or fewer is held back. The people count, not the rounded share", () => {
+  const layout = layoutOf(CATALOGUE, WALK);
+  /** What a desk says if `can` of `people` could walk afterwards, and `could` of the `asked` ones before. */
+  const own = ([can, people], [could, asked] = [0, 0], options) => {
+    const counts = new Array(layout.size).fill(0);
+    for (let i = 0; i < people; i += 1) counts[cellAt(layout, [i < could ? 2 : i < asked ? 0 : 3, 0, 0], i < can ? 2 : 0)] += 1;
+    return ownFigures(CATALOGUE, () => counts, "A", options);
+  };
+  const shown = (figure) => ({ figures: { walk: figure }, heldBack: {} }), held = (people, few) => ({ figures: {}, heldBack: { walk: { people, few } } });
+  assert.deepEqual([own([6, 82]), own([76, 82])], [shown({ people: 80, of100: 7 }), shown({ people: 80, of100: 93 })]);
+  for (const can of [0, 1, 5]) assert.deepEqual(own([can, 82]), held(80, "counted"), `${can} of 82 could, and nobody hears whether that is anybody at all`);
+  for (const can of [77, 81, 82]) assert.deepEqual(own([can, 82]), held(80, "others"), `${can} of 82 could`);
+  assert.deepEqual([own([5, 2000]), own([6, 2000])], [held(2000, "counted"), shown({ people: 2000, of100: 0 })], "both are fewer than 1 of 100");
+
+  // The share before treatment goes alone. It counts only the people who said how it was before.
+  const without = { people: 80, of100: 49 };
+  assert.deepEqual([[5, 70], [65, 70], [0, 70]].map((before) => own([40, 82], before)), Array(3).fill(shown(without)));
+  assert.deepEqual([[6, 70], [64, 70]].map((before) => own([40, 82], before)), [shown({ ...without, before: 9 }), shown({ ...without, before: 91 })]);
+
+  assert.deepEqual(own([5, 82], [5, 70], { arePublic: true }), shown({ people: 80, of100: 6, before: 7 }), "records that anybody can read keep nothing back");
+});
+
+test("what a desk holds back still says enough to compare the desk with the total", () => {
+  const few = (side) => ({ walk: { people: 80, few: side } });
+  assert.deepEqual([peopleBehind(few("counted"), "walk"), countedBehind(few("counted"), "walk")], [{ least: 78, most: 82 }, { least: 0, most: 5 }]);
+  assert.deepEqual([peopleBehind(few("others"), "walk"), countedBehind(few("others"), "walk")], [{ least: 78, most: 82 }, { least: 73, most: 82 }]);
+  for (const sound of [undefined, {}, few("counted"), few("others")]) assert.doesNotThrow(() => checkFigures({}, sound));
+  for (const wrong of [null, "walk", ["walk"], { walk: null }, { walk: { people: 80 } }, few("some"), { walk: { people: 29, few: "others" } }, { "a walk": { people: 80, few: "others" } }]) {
+    assert.throws(() => checkFigures({}, wrong), /own\.json holds something else than figures/, JSON.stringify(wrong));
+  }
+  assert.throws(() => checkFigures({ walk: { people: 80, of100: 50 } }, few("counted")), /own\.json holds something else than figures/, "both given and held back");
 });
 
 /** Reads the catalogue with something changed in it. `work` gets the catalogue and its question. */

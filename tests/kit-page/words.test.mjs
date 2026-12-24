@@ -67,7 +67,7 @@ test("the seven steps are the seven commands of the kit's README", () => {
 });
 
 test("what the page calls safe to show is what the kit gives, and its README says the same", () => {
-  assert.match(read("sites/main/kit/js/life/steps.js"), new RegExp(`A figure about at least ${FEWEST_PEOPLE} people, with its likely range, is safe to show, unless all or nearly all of them said the same\\.`));
+  assert.match(read("sites/main/kit/js/life/steps.js"), new RegExp(`A figure about at least ${FEWEST_PEOPLE} people, with its likely range, is safe to show, unless all or nearly all of them said the same\\. The kit holds such a figure back\\.`));
   assert.match(read("kit/README.md"), new RegExp(`one figure for each question, if at least\\s+${FEWEST_PEOPLE} people answered it\\.`));
   assert.match(read("kit/README.md"), /If all of them said the same, everybody knows what each one said\.\s+And close to 0 or 100, only a few people are left/);
 });
