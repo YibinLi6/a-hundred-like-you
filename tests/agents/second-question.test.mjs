@@ -96,6 +96,25 @@ for (const none of [false, true]) {
   });
 }
 
+// These questions hold a wish, too, and they ask when or whether they may. [the message, how many goals it holds]
+const MAY_THEY = [
+  ["I'd like to get back to dancing and to sleep through. Can I lie on my side after two weeks?", 2],
+  ["I want to sleep through again. When can I kneel?", 2],
+  ["Quiero volver a bailar y dormir bien. ¿Puedo dormir de lado a las dos semanas?", 2],
+  ["我想再跳舞，也想睡好觉。两个星期后可以侧睡吗？", 2],
+  ["Je veux de nouveau monter les escaliers. Quand est-ce que je pourrai m'agenouiller ?", 2],
+  ["Ich will wieder durchschlafen. Wann kann ich wieder knien?", 2],
+];
+for (const none of [false, true]) {
+  test(`the wishes are on the page, and then their question goes to the desk, ${none ? "without an AI" : "with an AI"}`, async () => {
+    for (const [words, goals] of MAY_THEY) {
+      const page = await openPage({ none });
+      await page.said(words);
+      assert.deepEqual([page.visit.goals.length, page.asked.length], [goals, 1], words);
+    }
+  });
+}
+
 test("a question that says nothing of its own goes to the desk with what it is about", async () => {
   const page = await openPage(), words = "I can't sleep because of my hip. What can I do about it?";
   await page.said(words);
