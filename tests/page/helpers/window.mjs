@@ -63,6 +63,13 @@ export async function openPage(t, sites, {
 /** Waits until everything behind the first look is there. */
 export const ready = (page) => page.waitForFunction(() => document.getElementById("guide").childElementCount > 0);
 
+/** For `before`: a page that no AI was ever set up for, neither the visitor's nor our own allowance. */
+export const withoutAi = (page) => page.route("**/agent-manifest.json", async (route) => {
+  const response = await route.fetch(), { llm_router: ours, ...json } = await response.json();
+  assert.ok(ours, "there was none to take away");
+  await route.fulfill({ response, json });
+});
+
 /** The heading of the scene that is open. */
 export const titleOf = (page) => page.locator("main > section:not([hidden]) h1:not(.sheet .trial h1)").first().innerText().then(words);
 
@@ -71,6 +78,9 @@ export const scene = (page, id) => page.locator(`main > #${id}:not([hidden])`).w
 
 /** What a reader sees in an element: its text with single spaces. */
 export const textOf = (page, selector) => page.locator(selector).first().innerText().then(words);
+
+/** The way on from what was heard. On a phone it stands in the guide's bar. */
+export const wayOn = (page) => page.locator("#guide .guide-step .btn, #heard .foot .btn:not(.line)");
 
 const words = (text) => text.replace(/\s+/g, " ").trim();
 

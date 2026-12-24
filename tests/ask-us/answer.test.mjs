@@ -38,11 +38,12 @@ for (const question of QUESTIONS) {
   });
 }
 
-test("every reply names its limits, its source and a link without a word about the person", when, async () => {
-  for (const { say, uncounted } of QUESTIONS) {
+test("every figure names its limits and its source, and every reply has a link without a word about the person", when, async () => {
+  const link = "\\[A Hundred Like You\\]\\(http://main\\.test/(?:#(?:hip|knee)-[a-z]+)?\\)";
+  for (const { say, uncounted, closest } of QUESTIONS) {
     const text = await ask(say);
-    if (!uncounted) assert.match(text, /This is what happened to others after a first operation, not a forecast and not advice\./);
-    assert.match(text, new RegExp(`Source: \\[A Hundred Like You\\]\\(http://main\\.test/(?:#(?:hip|knee)-[a-z]+)?\\), counted from NHS England patient questionnaires for operations ${PERIOD}\\.$`), say);
+    if (!uncounted && !closest) assert.match(text, /This is what happened to others after a first operation, not a forecast and not advice\./);
+    assert.match(text, new RegExp(uncounted ? `See ${link}\\.$` : `Source: ${link}, counted from NHS England patient questionnaires for operations ${PERIOD}\\.$`), say);
   }
 });
 
@@ -61,10 +62,12 @@ test("a figure never stands without what became of the others, in the reply and 
   for (const question of count.catalogue.questions) {
     await count.table(question.id);
     const askFor = (about) => count.answer(question.id, about);
-    const said = sayRead({ read: [{ question, answer: askFor({}), facts: {}, unclear: [], ask: askFor }], link: SITE });
+    const read = [{ question, answer: askFor({}), facts: {}, unclear: [], ask: askFor }];
+    const [said, short] = [false, true].map((isShort) => sayRead({ read, link: SITE, isShort }));
     const [headline, ...others] = [`About six months after a new ${question.joint}, {n} of 100 people ${question.can}.`, ...question.others.map(({ text }) => text)].map((text) => text.replace("{n}", "(\\d+|Fewer than 1 of 100)"));
-    for (const text of [inFull(said), inShort(said)]) {
-      const [, ...numbers] = new RegExp(`^${[headline, ...others].join(" ")} (?:That was counted|Not known here|This is what)`, "i").exec(text) ?? [];
+    const inTwoSentences = [headline, `${others.map((text) => text.replace(/\.$/, "")).join(", and ")}.`].join(" ");
+    for (const [text, form] of [[inFull(said), [headline, ...others].join(" ")], [inShort(said), [headline, ...others].join(" ")], [inFull(short), inTwoSentences], [inShort(short), inTwoSentences]]) {
+      const [, ...numbers] = new RegExp(`^${form} (?:That was counted|Not known here|This is what|Source: |A Hundred Like You: |The true figure is)`, "i").exec(text) ?? [];
       const sum = numbers.reduce((all, number) => all + (Number(number) || 0), 0);
       assert.equal(sum, 100, `${question.id}: ${text}`);
     }

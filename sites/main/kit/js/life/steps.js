@@ -52,7 +52,7 @@ export function startSteps(part, run) {
   const [, number] = run.roster.output.match(/^List number: (\S+ \S+)/m);
   const crew = new Crew(find("crew"), number, { still: calm() });
   const total = STEPS.reduce((sum, { id }) => sum + run[id].seconds, 0);
-  find("time").textContent = `A desk is a folder of plain files on the web, one for each clinic. It takes seven short commands and a phone call. The commands took ${total.toFixed(1)} seconds on our computer.`;
+  find("time").textContent = `A desk is a folder of plain files on the web, one for each clinic. It takes seven short commands and a phone call. The commands took ${total.toFixed(1)} seconds on our computer. Your file and your questions take longer: an afternoon, we guess. No hospital has timed it yet.`;
 
   const tabs = STEPS.map(({ id, name }, i) => el("button", { type: "button", role: "tab", id: `step-${id}`, "aria-controls": "step", onclick: () => choose(i) }, name));
   fill(find("steps"), tabs);

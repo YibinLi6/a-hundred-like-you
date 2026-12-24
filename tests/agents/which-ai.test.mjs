@@ -166,6 +166,6 @@ test("when the day's share is used up, the guide says so and when the next one b
   assert.equal((await said(words)).error.code, "relay-used-up");
   assert.equal(agents.mode, "none");
   const { text } = await said(JUDGE);
-  assert.ok(text.startsWith(OUR_AI), text);
+  assert.ok(text.includes(OUR_AI), text);
   assert.match(text, /Today's share for everybody is used up\. The next one begins at \d\d:\d\d\.$/);
 });

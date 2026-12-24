@@ -7,7 +7,7 @@ import { listen } from "../helpers/ears.mjs";
 import { faultsOf, goTo, lettersOf } from "../helpers/looks.mjs";
 import { offer, openSlips } from "../helpers/offers.mjs";
 import { visitWith } from "../helpers/visits.mjs";
-import { openPage, ready, scene, textOf, titleOf } from "../helpers/window.mjs";
+import { caption, openPage, ready, scene, textOf, titleOf, wayOn } from "../helpers/window.mjs";
 import { withCards } from "./cards.mjs";
 import { pagesOf } from "./sheet.mjs";
 import { answered } from "./walk.mjs";
@@ -24,7 +24,7 @@ const GOALS = [
 const SPANISH = {
   code: "es", browser: "es-ES",
   offer: "En español",
-  madeBy: /^Traducción hecha por una IA y repasada por otra\. Ninguna persona la ha revisado todavía\./,
+  madeBy: /^Traducción de una IA\. Ninguna persona la ha revisado\./,
   urgent: /llame al 999.*llame al 111/,
   headline: "Antes de decir que sí, conozca a cien personas como usted.",
   figure: /^\d+ de cada 100 personas como usted /,
@@ -68,7 +68,7 @@ const strange = (page, may = MAY_BE_ENGLISH) => page.evaluate(([words, may]) => 
 }, [ENGLISH, may]);
 
 /** The tab has turned into this language before. */
-const remember = (page, code) => page.addInitScript((code) => { if (top === window && location.host) sessionStorage.setItem("hundred-language", code); }, code);
+export const remember = (page, code) => page.addInitScript((code) => { if (top === window && location.host) sessionStorage.setItem("hundred-language", code); }, code);
 const turned = (page, code) => page.waitForFunction((code) => document.documentElement.lang === code, code);
 /** The files of languages that a window has fetched. */
 function filesOf(page) {
@@ -189,17 +189,53 @@ export function languages(world) {
       await turned(page, code);
       await scene(page, "heard");
       assert.match(await textOf(page, "#turned"), language.madeBy);
-      assert.match(await textOf(page, "#turned"), language.urgent); // on the first screen it stood in English
       assert.deepEqual(await strange(page), []);
       assert.equal(await page.locator("#heard .band").count(), 2);
       await page.locator("#language").click();
       await turned(page, "en");
       assert.equal(await page.locator("#turned").isVisible(), false);
-      assert.match(await textOf(page, "#heard .foot"), /^Next: /);
+      assert.match(await wayOn(page).innerText(), /^Next: /);
       await page.locator("#guide textarea").fill(language.words);
       await page.keyboard.press("Enter");
       await page.waitForTimeout(1500);
       assert.equal(await page.evaluate(() => document.documentElement.lang), "en");
+    });
+
+    // With an AI the words are the poster first, and without one the list is there before the language is.
+    for (const off of [false, true]) test(`${code}: the first message brings the line about the translation on one screen, and it stands on none behind it, ${off ? "without" : "with"} an AI`, async (t) => {
+      const page = await openPage(t, world.sites, { ...PHONE, locale: "en-GB", kept: visitWith([], { off }) }), isThere = () => page.locator("#turned").isVisible();
+      await page.locator("#say").fill(language.words);
+      await page.keyboard.press("Enter");
+      await turned(page, code);
+      await scene(page, "heard");
+      await caption(page);
+      assert.equal(await isThere(), true, "what was heard");
+      const count = Number(/\d+/.exec(await wayOn(page).innerText()));
+      await wayOn(page).click();
+      for (let nth = 1; nth <= count; nth += 1) {
+        await page.waitForFunction((nth) => document.querySelector("#about:not([hidden]) .nth")?.textContent.match(/\d+/)[0] === nth, String(nth));
+        assert.equal(await isThere(), false, `question ${nth} of ${count}`);
+        await page.locator("#about .ballot button").first().click();
+      }
+      await answered(page);
+      assert.equal(await isThere(), false, "the number");
+      for (let i = 0; i <= count && !await page.locator("#heard").isVisible(); i += 1) await page.goBack();
+      await scene(page, "heard");
+      assert.equal(await isThere(), false, "the way back");
+    });
+
+    test(`${code}: who has translated the page is said where it turns, and not a second time beside a number`, async (t) => {
+      const page = await openPage(t, world.sites, { ...PHONE, locale, kept: visitWith(GOALS), place: { scene: "heard" } });
+      await page.locator("#language").click();
+      await turned(page, code);
+      assert.match(await textOf(page, "#turned"), language.madeBy);
+      await wayOn(page).click();
+      await answered(page);
+      assert.equal(await page.locator("#turned").isVisible(), false);
+      await page.reload();
+      await turned(page, code);
+      await answered(page);
+      assert.equal(await page.locator("#turned").isVisible(), false);
     });
 
     for (const [how, size, off] of [["with the AI, on a large screen", { width: 1440, height: 900 }, false], ["without an AI, on a phone", PHONE, true]]) {
@@ -215,7 +251,7 @@ export function languages(world) {
         await page.locator("#examples-strip button").first().click();
         await scene(page, "heard");
         await isFine("what was heard");
-        await page.locator("#heard .foot .btn").first().click();
+        await wayOn(page).click();
         await scene(page, "about");
         while (await page.locator("#about").isVisible()) {
           const title = await titleOf(page);

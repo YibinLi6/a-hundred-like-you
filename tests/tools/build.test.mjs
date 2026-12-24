@@ -7,6 +7,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, before, test } from "node:test";
+import { pathToFileURL } from "node:url";
 import { buildDesks } from "../../tools/build-desks.mjs";
 import { build } from "../../tools/build.mjs";
 import { epochFile } from "../../tools/epoch.mjs";
@@ -19,19 +20,30 @@ const skip = NEEDS_DATA;
 let home;
 let result;
 
+// The parts of shared/ need each other. So the main site here takes from it what the real one takes, and leaves
+// out what the real one leaves out. The others take only the catalogue, which needs nothing, and have a page
+// of their own for an address that is not there, because ours needs more.
+const NOT_HERE = "<!doctype html><title>There is no such page</title>";
 const SITES = {
-  "main/site.json": '{ "name": "main", "origin": "main", "shared": ["ui", "catalogue", "count"], "runtime": true }',
+  "main/site.json": readFileSync(inRoot("sites", "main", "site.json"), "utf8"),
   "main/index.html": "<!doctype html><title>Main</title>",
   "main/build.mjs": `import { writeFile } from "node:fs/promises";
-    export default async ({ env, origins, root, out, catalogue, desks }) => writeFile(out + "/given.json", JSON.stringify({ env, evidence: origins.evidence, root, questions: catalogue.questions.length, desks: desks.length }));`,
+    import { dropBuildFiles } from ${JSON.stringify(pathToFileURL(inRoot("shared", "agents", "build", "publish.mjs")))};
+    export default async ({ env, origins, root, out, catalogue, desks }) => {
+      await dropBuildFiles(out);
+      await writeFile(out + "/given.json", JSON.stringify({ env, evidence: origins.evidence, root, questions: catalogue.questions.length, desks: desks.length }));
+    }`,
   "main/check/index.html": '<!doctype html><title>Check</title><meta property="og:url" content="./"><meta property="og:image" content="card.png">',
   "main/check/build.mjs": "export const numbers = [1, 2, 3];",
-  "evidence/site.json": '{ "name": "evidence", "origin": "evidence", "shared": ["ui"] }',
+  "evidence/site.json": '{ "name": "evidence", "origin": "evidence", "shared": ["catalogue"] }',
   "evidence/cards.json": '{ "cards": [] }',
   "evidence/index.html": "<!doctype html><title>Evidence</title>",
-  "recovery/site.json": '{ "name": "recovery", "origin": "recovery", "shared": ["ui"] }',
+  "evidence/404.html": NOT_HERE,
+  "recovery/site.json": '{ "name": "recovery", "origin": "recovery", "shared": ["catalogue"] }',
+  "recovery/404.html": NOT_HERE,
   "recovery/build.mjs": 'export default () => { throw new Error("card R07 has no source"); }',
-  "desk/site.json": '{ "name": "desk", "origin": "desks", "shared": ["ui"] }',
+  "desk/site.json": '{ "name": "desk", "origin": "desks", "shared": ["catalogue"] }',
+  "desk/404.html": NOT_HERE,
   "desk/build.mjs": `import { mkdir, writeFile } from "node:fs/promises";
     export default async ({ out, region }) => { await writeFile(out + "/index.html", region.name); for (const { folder, name, url } of region.desks) { await mkdir(out + "/" + folder, { recursive: true }); await writeFile(out + "/" + folder + "/index.html", name + " " + url); } };`,
 };

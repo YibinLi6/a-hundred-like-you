@@ -114,7 +114,7 @@ To check our work, once the data and the build are there:
 
 ```sh
 python3 tests/second-look/second_look.py  # opens the tables of two hospitals and counts again, with none of our code: seconds
-npm run check                             # the challenge's own check, at all twelve addresses: needs Chrome
+npm run check                             # the challenge's own check, at all twelve addresses: needs Chrome and the internet, 15 minutes
 npm ci                                    # one package, with which the tests open Chrome
 npm test                                  # everything: about 25 minutes with 4 processors
 ```
@@ -147,7 +147,7 @@ node --test tests/page/taps.test.mjs
 | [`review/`](review/) | the attack on our own desks, with every program that was used, and what others found who read the code and followed these documents |
 | [`worker/`](worker/) | the relay for our daily allowance |
 | [`docs/`](docs/) | [what it does and why](docs/PRODUCT.md), [how the parts fit](docs/ARCHITECTURE.md), [whether your mother can use it](docs/ACCESSIBILITY.md), [a second look at the kit's hiding](docs/KIT-REVIEW.md) |
-| [`examples/`](examples/walking-group/) | a small website of a made-up walking group that asks ours |
+| [`examples/`](examples/) | two small websites of made-up clubs that ask ours. [The smallest](examples/garden-club/) has seven short files |
 | [`data/`](data/) | the 256 hospitals: their names, towns and regions |
 | [`tools/`](tools/) | what downloads, builds, serves, checks and publishes. [Its README](tools/README.md) names every program |
 | [`tests/`](tests/) | the tests, among them whole visits in a real browser |

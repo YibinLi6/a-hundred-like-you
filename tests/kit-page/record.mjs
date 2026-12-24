@@ -6,6 +6,7 @@ import { cpSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { quiet } from "../programs.mjs";
 
 const KIT = fileURLToPath(new URL("../../kit/", import.meta.url));
 
@@ -29,7 +30,7 @@ export function record() {
     let list = "";
     for (const command of commands()) {
       const started = performance.now();
-      const { stdout, stderr } = spawnSync(process.execPath, words(command.replace("LIST NUMBER", list)).slice(1), { cwd: home, encoding: "utf8" });
+      const { stdout, stderr } = spawnSync(process.execPath, words(command.replace("LIST NUMBER", list)).slice(1), { cwd: home, env: quiet(), encoding: "utf8" });
       const seconds = (performance.now() - started) / 1000;
       list = stdout.match(/^List number: (.+)$/m)?.[1].trim() ?? list;
       const step = Object.keys(STEPS).find((name) => STEPS[name](command));

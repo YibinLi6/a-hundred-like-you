@@ -142,11 +142,11 @@
     },
     {
       "checked": "Does the range we state hold in the year after?",
-      "found": "Nearly. 71 of 100 groups fell inside in 2024/25. We would expect 77 and not 95, because the new year has chance of its own. Most of the rest is the small drop of nearly all figures in 2024/25. Once that is taken out, 75 of 100 fall inside."
+      "found": "Nearly always. In 2024/25 it held for 96 of 100 people. One for chance alone held for only 79, because figures also move a little from year to year. So ours is 1.5 points wider on each side, which we chose on 2023/24. By then we had all seen 2024/25, so nobody can call this a test on a year that was unknown. It held least often for \"Kneel down and get up again\" (knee, 71 of 100) and \"Have little or no pain in the knee\" (knee, 73 of 100). These figures went down each year, and the page says so there."
     },
     {
       "checked": "Are people at one hospital so alike that the range is too narrow?",
-      "found": "A little, in large groups. With 3,000 people or more the range should be about 1.2 times as wide. It is then still only a point or two either way. In smaller groups it is about right (1.05 times)."
+      "found": "Not the one we show. One for chance alone would be, in large groups: with 3,000 people or more it should be about 1.2 times as wide. Ours is wider than that. In smaller groups it would be about right (1.05 times)."
     },
     {"checked": "Why 100 people, and not 50 or 200?", "found": "It hardly matters. The average skill on 2024/25 is 7.49, 7.48 and 7.45."},
     {
