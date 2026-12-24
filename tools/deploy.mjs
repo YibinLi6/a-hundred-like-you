@@ -6,6 +6,9 @@
 //   node tools/deploy.mjs --only evidence   one web address only. Repeat it for more.
 //   node tools/deploy.mjs --relay           also the relay for our free AI allowance, from worker/
 //   node tools/deploy.mjs --check           only compares what is online with a fresh build
+//   node tools/deploy.mjs --example garden-club   an example from examples/ instead, at its own web address.
+//                                           Everything else stays as it is. The first time it needs --relay as
+//                                           well, because the relay answers only the web addresses it knows.
 //
 // You need a Cloudflare account that is signed in on this computer. Its name must be the "account"
 // in tools/origins.json, because every website is built with the addresses of the others.
@@ -14,9 +17,9 @@ import path from "node:path";
 import { parseArgs } from "node:util";
 import { inParallel } from "../kit/lib/parallel.js";
 import { sayWebsites } from "./agentic.mjs";
-import { build } from "./build.mjs";
+import { build, buildExamples } from "./build.mjs";
 import { buildDesks } from "./build-desks.mjs";
-import { checkLive, otherEditions } from "./check-live.mjs";
+import { answersAt, checkLive, otherEditions } from "./check-live.mjs";
 import { Cloudflare, workerName } from "./cloudflare.mjs";
 import { inRoot, isStarted } from "./files.mjs";
 import { leftoversIn, readPrivate } from "./leftovers.mjs";
@@ -33,9 +36,10 @@ async function main() {
     check: { type: "boolean", default: false },
     only: { type: "string", multiple: true, default: [] },
     relay: { type: "boolean", default: false },
+    example: { type: "string" },
   } });
-  const origins = originsOf("prod");
-  const all = sitesOf(origins);
+  const origins = originsOf("prod"), { example } = values;
+  const all = example ? theExample(example, origins) : sitesOf(origins);
   const unknown = values.only.filter((name) => !all[name]);
   if (unknown.length > 0) throw new Error(`There is no web address called "${unknown[0]}". There are: ${Object.keys(all).join(", ")}.`);
 
@@ -43,8 +47,9 @@ async function main() {
   const chosen = some((name) => values.only.length === 0 || values.only.includes(name)), rest = some((name) => !chosen[name]);
   const sites = Object.entries(chosen).map(([name, origin]) => ({ name, origin }));
 
-  await buildCleanly(chosen, [...Object.values(all), origins.relay]);
-  if (values.check) return report(await checkLive(chosen, OUT), origins);
+  await buildCleanly(chosen, origins, example);
+  const compare = async (patience) => report(example ? await checkExample(example, origins, patience) : await checkLive(chosen, OUT, { patience }), origins, example);
+  if (values.check) return compare(0);
 
   const host = new Cloudflare(OUT), { origin: relay } = new URL(origins.relay), forRelay = relayOptions(origins);
   if (values["dry-run"]) {
@@ -59,7 +64,20 @@ async function main() {
     console.log(`The relay is at ${relay}. It also needs a secret, once: see step 4 in worker/README.md.`);
   }
   console.log("\nComparing what is online with what was built.");
-  return report(await checkLive(chosen, OUT, { patience: NEW_ADDRESS }), origins);
+  return compare(NEW_ADDRESS);
+}
+
+/** An example as main() takes our websites: { name: origin }. */
+function theExample(name, { examples }) {
+  if (examples[name]) return { [name]: examples[name] };
+  throw new Error(`There is no example called "${name}" with a web address of its own. There are: ${Object.keys(examples).join(", ")}.`);
+}
+
+/** An example is small, so every file of it is compared. It also needs a relay that knows its address. */
+async function checkExample(name, { relay, examples: { [name]: origin } }, patience) {
+  const { checked, problems } = await checkLive({ [name]: origin }, OUT, { patience, sample: 1 });
+  if (!await answersAt(relay, origin, { patience })) problems.push(`${name}: our free AI does not answer at ${origin} yet. Start this again with --relay.`);
+  return { checked, problems };
 }
 
 /** What Cloudflare's tool has to know about the relay that isn't in worker/wrangler.jsonc. */
@@ -71,12 +89,15 @@ async function makeSureTheRestFits(rest) {
   if (others.length > 0) throw new Error(`These websites are online in another edition than this build: ${others.join(", ")}. All of them name each other's files, so the page would leave out what doesn't fit. Start this again without --only, or with${others.map((name) => ` --only ${name}`).join("")} as well.`);
 }
 
-/** Builds everything, because our websites name each other's files, and looks through what is to be sent. */
-async function buildCleanly(sites, addresses) {
-  await buildDesks({ strict: true });
-  const { problems } = await build({ env: "prod" });
+/**
+ * Builds everything, because our websites name each other's files, and looks through what is to be sent. An
+ * example names only their addresses, so it is built alone.
+ */
+async function buildCleanly(sites, origins, example) {
+  if (!example) await buildDesks({ strict: true });
+  const { problems } = await (example ? buildExamples : build)({ env: "prod" });
   if (problems.length > 0) throw new Error(`The build is not complete:\n${indented(problems)}`);
-  const secret = await readPrivate();
+  const secret = await readPrivate(), addresses = [...Object.values({ ...sitesOf(origins), ...origins.examples }), origins.relay];
   const leftovers = [];
   for (const name of Object.keys(sites)) leftovers.push(...await leftoversIn(path.join(OUT, name), secret, addresses));
   const missing = await missingIn(sites, OUT);
@@ -85,14 +106,15 @@ async function buildCleanly(sites, addresses) {
     ...(missing.length > 0 ? [`Something is still missing:\n${indented(missing)}`] : []),
   ];
   if (wrong.length > 0) throw new Error(wrong.join("\n\n"));
-  console.log(`Built: ${await sayWebsites(OUT, Object.keys(sites))}. Nothing that goes online is private, and every link between their pages leads somewhere.`);
+  console.log(`Built: ${example ? `the example ${example}` : await sayWebsites(OUT, Object.keys(sites))}. Nothing that goes online is private, and every link between ${example ? "its" : "their"} pages leads somewhere.`);
 }
 
 const indented = (lines) => [...lines.slice(0, 20), ...(lines.length > 20 ? [`and ${lines.length - 20} more`] : [])].map((line) => `  ${line}`).join("\n");
 
-function report({ checked, problems }, origins) {
+function report({ checked, problems }, { main, examples }, example) {
   if (problems.length > 0) throw new Error(`What is online is not what was built:\n${indented(problems)}`);
-  console.log(`${checked} files were fetched. Every one is the file we built, with the headers we asked for.\n\nNow check it as a stranger: node kit/desk.mjs verify ${origins.main}`);
+  const next = example ? `Now try it as a visitor: open ${examples[example]} and tap the question at the top.` : `Now check it as a stranger: node kit/desk.mjs verify ${main}`;
+  console.log(`${checked} files were fetched. Every one is the file we built, with the headers we asked for.\n\n${next}`);
 }
 
 if (isStarted(import.meta)) {

@@ -3,6 +3,7 @@
 import { Count } from "../../count/count.js";
 import { t } from "../../ui/translate.js";
 import { opensFridge } from "../fridge-asks.js";
+import { learnLife, practise } from "../life.js";
 import { Partners } from "../partners.js";
 import { since } from "../since.js";
 import { Visit } from "../visit.js";
@@ -54,8 +55,6 @@ export async function start({ stage, arrive, base, hospital = null }) {
   if (saved) import("./sheet.js").catch(() => {}); // they may have been there when they loaded the page again
   const count = await patiently(() => Count.open({ base }));
   const visit = new Visit({ catalogue: count.catalogue, count });
-  // The words that a message is read with are a large part of the page. Whoever only taps never needs them.
-  document.addEventListener("input", () => visit.finder.learn(), { once: true });
   const regions = new Map(); // region id > what it last said, once it was asked
   const mark = saved?.mark ?? String(Math.random());
   let opening = null;
@@ -75,8 +74,9 @@ export async function start({ stage, arrive, base, hospital = null }) {
     rounds: saved?.rounds ?? [],
     /** How many messages there were when a hospital was last chosen, or found to be the wrong one. */
     hospitalAt: saved?.hospitalAt ?? 0,
-    /** Whether the visitor has said that it is about themselves, whatever their words sound like. */
+    /** Whether the visitor has said that it is about themselves, whatever their words sound like, or for whom it is: "mum". */
     forMe: saved?.forMe ?? false,
+    forThem: saved?.forThem ?? null,
     /** The page for the fridge: the month they chose, the request and what came back. See fridge-page.js. */
     fridge: saved?.fridge ?? {},
     keepFridge(news) {
@@ -87,8 +87,10 @@ export async function start({ stage, arrive, base, hospital = null }) {
     get whose() {
       return whose(this);
     },
-    itIsForMe() {
-      this.forMe = true;
+    /** A tap says so: null for the visitor, or "mum". */
+    itIsFor(person) {
+      this.forMe = !person;
+      this.forThem = person;
       keep();
     },
 
@@ -253,8 +255,14 @@ export async function start({ stage, arrive, base, hospital = null }) {
 
   function keep() {
     const { agents } = page.voice;
-    memory.keep({ mark, visit: visit.snapshot(), agents: agents.snapshot(), rounds: page.rounds, hospitalAt: page.hospitalAt, forMe: page.forMe, fridge: page.fridge });
+    memory.keep({ mark, visit: visit.snapshot(), agents: agents.snapshot(), rounds: page.rounds, hospitalAt: page.hospitalAt, forMe: page.forMe, forThem: page.forThem, fridge: page.fridge });
   }
+
+  /** What a message is read with is a large part of the page. It comes while they write one, and whoever only taps never needs it. */
+  const learn = () => {
+    visit.finder.learn(visit.text);
+    return learnLife(visit.finder, visit.text).then(() => practise(visit.finder));
+  };
 
   // The page was loaded again while an AI was reading. Nobody has answered, so the words go back into the box, and count as not said.
   const isUnread = saved && history.state?.place?.view === "listening";
@@ -262,6 +270,7 @@ export async function start({ stage, arrive, base, hospital = null }) {
   try {
     if (isUnread) saved.agents.transcript.splice(Math.max(0, saved.agents.transcript.findLastIndex(({ who }) => who === "visitor")));
     if (saved) visit.restore(saved.visit); // cards and the hospital come when their desks answer
+    if (visit.text) await learn(); // before anything is drawn, because what they wrote says whose knee it is
     page.voice = openVoice(page, { base, saved: saved?.agents });
     page.citeGuard = citeGuard(page);
   } catch (error) {
@@ -271,6 +280,8 @@ export async function start({ stage, arrive, base, hospital = null }) {
     openAfresh();
     return new Promise(() => {}); // this page is over
   }
+  if (document.getElementById("say").value) learn(); // they began before the page was whole
+  else document.addEventListener("input", learn, { once: true });
   const [toGuide, toHow] = ["guide-link", "how-link"].map((id) => document.getElementById(id));
   const comeback = comingBack(page);
   const first = { section: arrive.section, title: "", show() { stage.arrive(); stage.stand(arrive.stand); comeback(visit.goals.length > 0); } };

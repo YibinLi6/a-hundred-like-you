@@ -67,6 +67,22 @@ export function wishesMore(visit, words) {
   return goals.some(({ question }) => !isOnPage(visit, question)) || unasked.some(({ quote }) => !quotes.includes(fold(quote).text));
 }
 
+// "She cannot sit cross-legged for her prayers. Will the operation give this back?" The desks answer the
+// question, and only the page can take the goal.
+const tellsAGoal = ({ finder, joint }, words) => Boolean(finder.english && finder.openly?.tellsAGoal(words, joint || "knee"));
+
+// What they ask about the page itself. "The nurse said never cross your legs again. Is that right?" asks about the
+// nurse, as long as nothing stands on the page yet: our source would read like a yes.
+const IS_IT_TRUE = /\bis (?:it|this|that) (?:really |actually )?(?:true|right|correct)\b/i;
+function asksAboutThePage({ finder, goals, words: { length } }, words) {
+  const rest = length > 1 || goals.length ? words : words.replace(IS_IT_TRUE, " ");
+  return finder.asksAboutThePage(/\p{L}/u.test(rest) ? rest : words);
+}
+
+// "What if I never walk again?" How it went for others says more to that than what helps in the first weeks.
+const NEVER_AGAIN = /\bnever\b.*\bagain\b/;
+const fearsForAGoal = (visit, words) => visit.finder.english && NEVER_AGAIN.test(fold(words).text) && findsGoals(visit, { onlyStrong: true });
+
 // Whether the goal finder may find something that is not on the page yet. In English our words
 // tell when somebody only speaks about their goals. In other languages they know too little.
 function mayHoldAGoal(visit, words) {
@@ -91,15 +107,18 @@ function startsWithGoals(visit) {
   if (asksForLeave(visit, words) || (finder.isRequest(words) && tellingTopic(visit, words) && !finder.isAboutTheChoice(words))) return false;
   if (wishesMore(visit, words)) return true;
   if (visit.goals.length) return false;
+  if (tellsAGoal(visit, words) || fearsForAGoal(visit, words)) return true;
   if (finder.asksFor(words).some((what) => what in TOOL_FOR)) return false;
-  if (finder.asks("wrong", words) || finder.asks("privacy", words) || finder.asksAboutDying(words) || finder.asksAboutThePage(words)) return false;
+  if (finder.asks("wrong", words) || finder.asks("privacy", words) || finder.asksAboutDying(words) || asksAboutThePage(visit, words)) return false;
   if (findsGoals(visit)) return true;
   return !finder.english && !isForThePage(visit, words) && !byTopic(visit, words).length && (words.match(/\p{L}/gu) || []).length >= 8;
 }
 
 const hasACard = ({ finder }, words) => desksOn(finder.topicsIn(words)).length > 0;
 // "I want to fly in June. Is that too soon?" A card tells, and no figure.
-const asksForLeave = (visit, words) => visit.finder.asks("leave", words) && hasACard(visit, words);
+// The same goes for the first weeks: "How many people can walk without a stick after a month?"
+const asksEarly = (finder, words) => finder.isPutAsAQuestion(words) && finder.asks("early", words) && !finder.asksForAFigure(words);
+const asksForLeave = (visit, words) => (visit.finder.asks("leave", words) || asksEarly(visit.finder, words)) && hasACard(visit, words);
 
 // With one of these a question is not about whether they will be able to: "Do I put the crutch or the leg down first?"
 const TELLING = ["told not to", "without the operation", "crutches"];
@@ -132,7 +151,7 @@ function asksByTelling(visit, words, topics) {
 function byTopic(visit, words) {
   const { finder, joint, goals } = visit, topics = finder.topicsIn(words);
   if (!finder.isRequest(words) && !asksByTelling(visit, words, topics)) return [];
-  if (isForThePage(visit, words) || finder.asksAboutThePage(words) || finder.asks("privacy", words) || finder.asksADoctor(words) || finder.asksAboutDying(words)) return [];
+  if (isForThePage(visit, words) || asksAboutThePage(visit, words) || finder.asks("privacy", words) || finder.asksADoctor(words) || finder.asksAboutDying(words)) return [];
   const telling = tellingTopic(visit, words), isAFigure = !asksForLeave(visit, words) && (!goals.length || asksForAFigure(visit, words));
   if (!telling && isAFigure && finder.match(finder.subjectsIn(words).question, joint || "knee").goals.some(({ strong }) => strong)) return [];
   if (finder.asks("went", words) && neverAsked(visit, words)) return [];
@@ -159,19 +178,21 @@ const IS_NORMAL = /\bnormal\w*|\busual\b|正常/;
  */
 function mayBeForADesk(visit, words, message) {
   const { finder, joint } = visit, inHalves = (sentence) => {
-    const parts = clauses(sentence), from = asksOpenly(sentence) ? Math.max(0, parts.findIndex(({ text }) => asksOpenly(text))) : parts.length;
-    const start = parts[from]?.start ?? sentence.length;
+    const parts = clauses(sentence), asking = parts.find(({ text }) => asksOpenly(text)), start = asking?.start ?? (asksOpenly(sentence) ? 0 : sentence.length);
     return [sentence.slice(0, start), sentence.slice(start)];
   };
   const told = sentencesOf(message).map((one) => inHalves(one)[0]).join(" "), asked = sentencesOf(words).map((one) => inHalves(one)[1]).filter(Boolean);
   const { goals, unasked } = finder.match(message, joint || "knee"), isCounted = goals.some(({ strong }) => strong);
   if (!asked.length || !(isCounted || unasked.length)) return true;
-  const isOpen = (one) => OPEN.test(fold(one).text);
-  const isOnTheChoice = (one) => finder.asksWhetherToOperate(one) || (finder.asksWhetherItHelps(one) && !isOpen(one)) || (!topicsIn(one).length && (finder.isAboutTheChoice(one) || ["tooOld", "opinion"].some((kind) => finder.asks(kind, one))));
+  // "We've booked a trip, how often should we stop?" "My bedroom's upstairs. Is that a problem?" What they tell besides their
+  // wishes is what such a question is about.
+  const hasASubject = sentencesOf(told).some((one) => !finder.wordsFor("wish", one) && topicsIn(one).some((topic) => topic !== "living alone"));
+  const isOpen = (one) => OPEN.test(fold(one).text), isOnThat = (one) => hasASubject && finder.asksFor(one).length > 0;
+  const isOnTheChoice = (one) => finder.asksWhetherToOperate(one) || (finder.asksWhetherItHelps(one) && !isOpen(one)) || (!topicsIn(one).length && !isOnThat(one) && (finder.isAboutTheChoice(one) || ["tooOld", "opinion"].some((kind) => finder.asks(kind, one))));
   const rest = asked.filter((one) => !isOnTheChoice(one));
   if (rest.some((one) => topicsIn(one).some((topic) => topic !== "expectations") || finder.match(one, joint || "knee").goals.length > 0 || isOpen(one))) return true;
   const isNormal = rest.some((one) => IS_NORMAL.test(fold(one).text)), tells = topicsIn(told).some((topic) => TROUBLES.includes(topic) || (isNormal && topic !== "living alone"));
-  return rest.length > 0 && (tells || Boolean(tellingTopic(visit, told)) || (!isCounted && asksForLeave(visit, message)));
+  return rest.length > 0 && (tells || hasASubject || Boolean(tellingTopic(visit, told)) || (!isCounted && asksForLeave(visit, message)));
 }
 
 /**
@@ -291,13 +312,16 @@ function figureMeant(visit, words, named) {
   return visit.questions.get(ids.find((id) => id && visit.shown(id))) ?? null;
 }
 
-/** Counts what the last message asks the figures for, so that knownAnswer() can say them. */
-export async function prepareFigure(visit) {
-  const { finder, joint } = visit, words = questionIn(visit), asks = (kind) => finder.asks(kind, words);
+/** Counts what the last message asks the figures for, so that knownAnswer() can say them. `named` is as in knownAnswer(). */
+export async function prepareFigure(visit, named = []) {
+  const { finder, joint } = visit;
+  await learnWhatElse(finder, latestWords(visit)); // it tells a question from what stands next to it
+  const words = questionIn(visit), asks = (kind) => finder.asks(kind, words);
   if (asks("wrong")) await visit.countEveryone(worriesOf(joint));
   if (["works", "worseOff", "fails"].some(asks)) await visit.countEveryone(overallOf(joint));
   if (visit.counted().length || figureAsked(visit, words)) await visit.compared().catch(() => {}); // "How many men can?" Without it, nobody hears about men alone
-  await Promise.all([countWhatIsAsked(visit, words), learnWhatElse(finder, words)]);
+  const about = comparisonAsked(visit, named)?.about ?? words; // "Do men get on better?" asks nobody who felt better
+  await countWhatIsAsked(visit, about, questionBesides(visit) && wishIn(visit));
 }
 
 /**
@@ -323,7 +347,7 @@ function sayFigure(visit, words) {
   const say = sentencesIn(finder.language), [topic] = finder.topicsIn(words), wanted = plainlyWanted(visit, words), isForThem = asked || !wanted.length;
   // "When can I drive with a partial knee?" is for a desk all the same, and so is which one lasts longer. "How many need it
   // redone?" is a figure we have, and "Should I wait another year?" is for them to decide.
-  const isForAnother = topic === LASTING || { redone: () => finder.asksForAFigure(words)?.how === "howMany", waiting: () => finder.asksWhetherToOperate(words) }[notTold]?.();
+  const isForAnother = topic === LASTING || { redone: () => finder.asksForAFigure(words)?.how === "howMany", waiting: () => finder.asksWhetherToOperate(words), partial: () => ["kneeling", "physiotherapy"].every((one) => finder.topicsIn(words).includes(one)) }[notTold]?.(); // there is a card on kneeling lessons for a partial knee
   const isForTheRecords = isForThem || (["partial", "abroad"].includes(notTold) && wanted.every((tool) => tool === "evidence")); // "Is a partial knee better?"
   if (notTold && isForTheRecords && !isForAnother) return say[notTold];
   const isCounted = ids.length > 0 && !NOT_COUNTED.includes(topic) && !(topic === LASTING && years); // "Will they have to do it again in a few years?"
@@ -380,7 +404,7 @@ function answerByCode(visit, { named, askedAt, whichAi }) {
   if (asks("privacy")) return say.whoSees;
   if (finder.asksAboutDying(words) || asks("safe")) return say.nobodyCounted;
   if (finder.asksWhetherToOperate(words)) return say.notOurs;
-  const about = finder.asksAboutThePage(words);
+  const about = asksAboutThePage(visit, words);
   if (about && !(about === "source" && whatElse(finder, words).told)) return say[ABOUT_THE_PAGE[about]]; // "My neighbour says … Is that true?" is about the neighbour
   if (namesMore(visit, words)) return null;
   if (asks("coward")) return say.noCoward;

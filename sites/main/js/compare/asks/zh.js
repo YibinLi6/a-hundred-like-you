@@ -105,6 +105,7 @@ export default {
   under: /不到|小于|低于|未满|不满|以下/,
   /** Ages in words, as figures: "八十二岁" is "82岁". */
   digits: (text) => text.replace(/([四五六七八九])十([一二三四五六七八九]?)(?=[多几来]?周?岁)/gu, (_, tens, ones) => `${SIGNS.indexOf(tens)}${ones ? SIGNS.indexOf(ones) : 0}`),
+  thatAge: "这个年纪/这个年龄/这个岁数/这把年纪/这么大/那么大/那个年纪/同龄/一样大/差不多大",
   stick: "拐杖/拐棍/手杖/拄拐/助行器/轮椅",
   illness: "糖尿病/心脏/高血压/血压/哮喘/慢阻肺/癌/中风/帕金森/肾/肝/肺/关节炎",
   noGoal: "更好/更差/最好/最差/更低/更高/拐杖/拐棍/助行器/焦虑/抑郁/健康/帮助/体重",

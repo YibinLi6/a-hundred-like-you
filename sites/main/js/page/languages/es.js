@@ -169,6 +169,9 @@ const sentences = {
   "Question {1} of {2}.": "Pregunta {1} de {2}.",
   "Answer for your {1}.": "Responda por su {1}.",
   "It's for me": "Es para mí",
+  "Is this about you, or somebody else?": "¿Se trata de usted o de otra persona?", // not read yet
+  "It's for somebody else": "Es para otra persona", // not read yet
+  "It's for my {1}": "Es para mi {1}", // not read yet
   "Skip this one": "Saltar esta pregunta",
   "Back": "Atrás",
   "We ask only what changes the number most.": "Solo preguntamos lo que más cambia la cifra.",
@@ -1210,6 +1213,7 @@ const sentences = {
   "a claim about risk without a source": "una afirmación sobre riesgos sin fuente",
   "advice on a medicine, a wound or the first days without a source": "un consejo sobre un medicamento, una herida o los primeros días sin fuente", // not read yet
   "something about your data that no AI can know": "algo sobre sus datos que ninguna IA puede saber", // not read yet
+  "something about this page that isn't true": "algo sobre esta página que no es verdad", // not read yet
   "a sign called harmless without a source": "un síntoma que se da por inofensivo sin fuente",
   "a chance without a source": "una posibilidad sin fuente",
   "praise or blame without a source": "un elogio o una crítica sin fuente",
@@ -1527,6 +1531,7 @@ const sentences = {
   "father-in-law": "suegro",
   "sister-in-law": "cuñada",
   "brother-in-law": "cuñado",
+  "them": "familiar", // not read yet
 };
 
 // How a sentence changes with whoever speaks or is spoken of. On the left what stands in a sentence

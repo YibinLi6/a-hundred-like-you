@@ -24,6 +24,10 @@ function fitOfTopics(card, { asked, told }) {
   }, 0);
 }
 
+// Most people get a full new knee. What is known about a partial one comes after that, unless they name it.
+const FOR_FEW = "partial knee", A_LITTLE = 0.05;
+const lessFor = (card, { asked, told }) => (topicsOf(card).includes(FOR_FEW) && ![...asked, ...told].includes(FOR_FEW) ? A_LITTLE : 0);
+
 // The same for the goals of a card, for a request that has a goal and no topic: "Standing up from a chair".
 const FEW_GOALS = 4; // a card with more is about everything
 function fitOfGoals(card, wanted) {
@@ -56,7 +60,7 @@ function pick(cards, words, { joint, about }) {
   if (!named) return [];
   const wanted = suffixesOf(words.readRequest(named.question, joint).asked);
   const rank = (fitOf) => {
-    const found = cards.filter(isForJoint(joint)).map((card) => ({ card, fit: fitOf(card) })).sort((one, other) => other.fit - one.fit);
+    const found = cards.filter(isForJoint(joint)).map((card) => ({ card, fit: fitOf(card) - lessFor(card, named) })).sort((one, other) => other.fit - one.fit);
     // One that only touches on it would lead a small model astray.
     const least = Math.max(0.1, (found[0]?.fit ?? 0) / 3);
     return found.filter(({ fit }) => fit >= least).slice(0, MOST).map(({ card }) => card);

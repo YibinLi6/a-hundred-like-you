@@ -6,6 +6,7 @@
 import { openPlan, openShelf, searchAction } from "../agents/card-desk.js";
 import { repliesFor, withRoom } from "../agents/card-replies.js";
 import { planAction } from "../agents/plan.js";
+import "../agents/words.js"; // whoever opens this page asks something, so the key words needn't wait for the cards
 import { about, search } from "../js/search.js";
 import { MAIN_PAGE } from "./main-page.js"; // written by build.mjs
 
