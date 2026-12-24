@@ -3,7 +3,7 @@
 // question in ten languages, as folded text has them. A few sound the same in a remark, such as "cuando ando
 // mucho" and "cuando puedo andar", so those stand here with the word that comes after them.
 
-import { languagesOf } from "./language.js";
+import { languageOf, languagesOf } from "./language.js";
 import { HAN } from "./phrases.js";
 import { clauses, fold } from "./quotes.js";
 
@@ -44,7 +44,7 @@ const OTHERS = {
     first: /^(?:(?:pe |cu |la |de |din )?(?:care|cine|unde|cui)\b|(?:pot|poate|se poate|se pot|am voie|trebuie|ajuta|merita|exista|o sa pot|voi putea|ma pot)\b|(?:e|este) (?:normal|bine|rau|periculos|adevarat|posibil|grav)\b)/,
   },
   tr: {
-    inside: /\b(?:mi|mu|miyim|muyum|miyiz|muyuz|misiniz|musunuz|midir|mudur|miydi)\b|\b(?:ne zaman|ne kadar|nasil|neden|nicin|niye|kim|kime|kimi|nerede|nereden|nereye|hangi|hangisi|kac|neler|nedir|ne olur|ne yap\w+)\b|\b(?:bilmek|ogrenmek) ist\w+|\bmerak ediyorum\b/,
+    inside: /\b(?:mi|mu)$|\b(?:miyim|muyum|miyiz|muyuz|misiniz|musunuz|midir|mudur|miydi)\b|\b(?:ne zaman|ne kadar|nasil|neden|nicin|niye|kim|kime|kimi|nerede|nereden|nereye|hangi|hangisi|kac|neler|nedir|ne olur|ne yap\w+)\b|\b(?:bilmek|ogrenmek) ist\w+|\bmerak ediyorum\b/,
   },
   // Chinese says it in the sentence. But "什么都做不了" and "没多久" only tell something.
   zh: {
@@ -55,7 +55,7 @@ const OPENS = /^(?:(?:hola|oiga|perdone|y|pero|entonces|bonjour|et|mais|alors|ha
 
 const isAsking = ({ inside, first }, { text }) => inside.test(text) || (first?.test(text.replace(OPENS, "")) ?? false);
 function asksElsewhere(sentence) {
-  const codes = HAN.test(sentence) ? ["zh"] : languagesOf(sentence), some = Object.keys(OTHERS).filter((code) => !codes.length || codes.includes(code));
+  const { code } = languageOf(sentence) ?? {}, codes = HAN.test(sentence) ? ["zh"] : code ? [code] : languagesOf(sentence), some = Object.keys(OTHERS).filter((code) => !codes.length || codes.includes(code));
   return some.length > 0 && clauses(sentence).map(({ text }) => fold(text)).some((clause) => some.some((code) => isAsking(OTHERS[code], clause)));
 }
 

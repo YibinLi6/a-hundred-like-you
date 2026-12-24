@@ -19,7 +19,7 @@ function fitOfTopics(card, { asked, told }) {
   if (!asked.some((topic) => !SETTINGS.includes(topic) && topicsOf(card).includes(topic))) return 0;
   return [...asked, ...told].reduce((sum, topic, i) => {
     const place = topicsOf(card).indexOf(topic);
-    return place < 0 ? sum : sum + (place === 0 ? MAINLY : ALSO) / (i === 0 ? 1 : i + 2);
+    return place < 0 ? sum : sum + (place === 0 ? MAINLY : ALSO) / (i === 0 ? 1 : i + 1.5);
   }, 0);
 }
 

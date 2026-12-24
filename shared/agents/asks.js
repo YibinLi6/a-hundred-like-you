@@ -98,11 +98,11 @@ function partsOf(question, code) {
 // The desk that a part of a question is for, or null when it has none of the ways to ask. "What helps against
 // constipation?" sounds like research, and "How long does a new knee last?" like the first weeks. But where
 // only the other desk has a card on it, it goes there.
-function deskOf(part, code, isQuestion) {
+function deskOf(part, code, isQuestion, question = part) {
   const read = reading(part, code);
   // "No puedo dormir" says what somebody can't do. "¿Puedo dormir de lado?" asks.
   const has = (line) => (line === "may" && !isQuestion ? read.says(line) : read.mentions(line));
-  const [, desk] = WAYS.find(([line]) => (line !== "howTo" || isQuestion) && has(line)) ?? [], able = desksOn(topicsIn(part));
+  const [, desk] = WAYS.find(([line]) => (line !== "howTo" || isQuestion) && has(line)) ?? [], named = topicsIn(part), able = desksOn(named.length ? named : topicsIn(question));
   if (!desk) return null;
   return !able.length || able.includes(desk) || read.mentions("science") ? desk : able[0];
 }
@@ -114,7 +114,7 @@ function deskOf(part, code, isQuestion) {
  */
 export function desksFor(question, codes, isQuestion) {
   return [...new Set(here(codes).flatMap((code) => {
-    const found = partsOf(question, code).map(({ text }) => deskOf(text, code, isQuestion)).filter(Boolean);
+    const found = partsOf(question, code).map(({ text }) => deskOf(text, code, isQuestion, question)).filter(Boolean);
     return found.length ? found : [deskOf(question, code, isQuestion)].filter(Boolean); // "bath or shower?"
   }))];
 }
@@ -128,7 +128,7 @@ export function partFor(desk, question, codes) {
   for (const code of here(codes)) {
     const groups = []; // what belongs to no desk by itself goes with the part before it: "with sleep and pain"
     for (const { from, to, text } of partsOf(question, code)) {
-      const whose = deskOf(text, code, true), last = groups.at(-1);
+      const whose = deskOf(text, code, true, question), last = groups.at(-1);
       if (last && (!whose || !last.whose || last.whose === whose)) Object.assign(last, { to, whose: last.whose ?? whose });
       else groups.push({ from, to, whose });
     }

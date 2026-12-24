@@ -286,12 +286,13 @@ export class Words {
     return asking.every((i) => pointsBack(sentences[i], this.#codes) && !hasNoCard(sentences[i])) ? { asked: told, told: [], question: text } : { asked: [], told: [], question };
   }
 
-  // "My knee is stiff, how do I get into the car?" The part of a question that asks comes first, when it names a topic.
+  // "My knee is stiff, how do I get into the car?" The part of a question that asks comes first, when it names a
+  // topic. "Bath or shower?" has no such part.
   #subjectsOf(question, topicsOf) {
-    const before = toldIn(question), all = topicsOf(question), asking = before.length && clauses(question).find(({ text }) => !before.includes(text));
-    if (!asking) return { asked: all, told: [], question };
-    const asked = topicsOf(question.slice(asking.start)).filter((topic) => all.includes(topic));
-    return asked.length ? { asked, told: all.filter((topic) => !asked.includes(topic)), question } : { asked: all, told: [], question };
+    const parts = clauses(question), all = topicsOf(question);
+    const asking = parts.find(({ text }) => asksOpenly(text)) ?? parts.findLast(({ start }) => /[,;:，；：]\s*$/.test(question.slice(0, start)));
+    const part = question.slice(asking?.start ?? 0), asked = topicsOf(part).filter((topic) => all.includes(topic));
+    return asked.length ? { asked, told: all.filter((topic) => !asked.includes(topic)), question: part } : { asked: all, told: [], question };
   }
 
   /** The topics that a text asks about: see subjectsIn. */
@@ -409,7 +410,7 @@ export class Words {
   /** Whether only a doctor can tell: what goes with their illness or their medicines, and what they may eat. */
   asksADoctor(text) {
     const isOne = (kind, request) => isAsked(kind, request, this.#codes);
-    return requestsIn(text).some((request) => (isOne("doctor", request) && (isOne("ill", request) || !isOnTheirOwn(request))) || (isOne("food", request) && this.#isOnlyAboutFood(request)));
+    return requestsIn(text).some((request) => (isOne("doctor", request) && (isOne("ill", request) || !isOnTheirOwn(isJust("doctor", request, this.#codes) ? text : request))) || (isOne("food", request) && this.#isOnlyAboutFood(request)));
   }
 
   #isOnlyAboutFood(request) {

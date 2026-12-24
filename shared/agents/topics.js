@@ -14,7 +14,7 @@
 // phrases.js explains how the phrases are written.
 
 import en from "./topics/en.js";
-import { languagesOf } from "./language.js";
+import { languageOf, languagesOf } from "./language.js";
 import { LanguageFiles } from "./language-files.js";
 import { HAN, patternOf, plain } from "./phrases.js";
 
@@ -75,11 +75,11 @@ export const learnTopics = (codes) => SAID.learn(codes);
 
 // The languages to look in, one group after the other until one finds something. Somebody who writes in another
 // language may use an English word: "¿Necesito un fit note?" But "revisión" is no second operation, so the English
-// words come last there. While the language isn't clear, all of them count at once.
+// words come last there. While the language isn't clear, all it may be count at once.
 function groupsFor(text) {
-  const codes = languagesOf(text), own = SAID.codes.filter((code) => codes.includes(code));
-  if (!codes.length) return [SAID.codes];
-  return own.includes("en") ? [own] : [own, ["en"]];
+  const { code } = languageOf(text) ?? {}, may = languagesOf(text), here = (codes) => SAID.codes.filter((one) => codes.includes(one));
+  if (!code) return [may.length ? here([...may, "en"]) : SAID.codes];
+  return (code === "en" ? [["en"]] : [here([code]), here(may).filter((one) => one !== code && one !== "en"), ["en"]]).filter(({ length }) => length);
 }
 
 const has = (line, text) => groupsFor(text).flat().some((code) => patternsOf(code)[line]?.test(plain(text)));
@@ -88,8 +88,9 @@ export const isElsewhere = (text) => has("elsewhere", text);
 /** Whether a text asks for something that no card tells, though there is one on its topic: "How much sick pay will I get?" */
 export const hasNoCard = (text) => has("none", text);
 
-// What is left out keeps its length, so that everything else stays where it was.
-const without = (phrases, text) => (phrases ? text.replace(phrases, (found) => "~".repeat(found.length)) : text);
+// What is left out keeps its length, so that everything else stays where it was. No phrase reaches over it, and
+// only a quiet one leaves the "~" that a phrase may name.
+const without = (phrases, text, mark) => (phrases ? text.replace(phrases, (found) => mark.repeat(found.length)) : text);
 
 /** Topics with the most telling ones first. Those that tell the same stay as they were. */
 export const byRank = (topics) => [...topics].sort((one, other) => rankOf(one) - rankOf(other));
@@ -102,9 +103,9 @@ export function topicsIn(text) {
   const said = plain(text), places = new Map(); // topic > where it stands
   for (const codes of groupsFor(text)) {
     for (const { quiet, finds } of codes.map(patternsOf)) {
-      const rest = without(quiet, said);
+      const rest = without(quiet, said, "~");
       for (const [topic, { find, not }] of Object.entries(finds)) {
-        const found = find.exec(without(not, rest));
+        const found = find.exec(without(not, rest, "."));
         if (found) places.set(topic, Math.min(places.get(topic) ?? Infinity, found.index));
       }
     }

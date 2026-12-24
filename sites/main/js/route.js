@@ -93,7 +93,7 @@ function byTopic(visit, words) {
   if (isForThePage(visit, words) || finder.asksAboutThePage(words) || finder.asks("privacy", words) || finder.asksADoctor(words) || finder.asksAboutDying(words)) return [];
   const telling = topics.find((topic) => topic === "told not to" || topic === "without the operation");
   const isAFigure = !goals.length || ["went", "wrong", "able"].some((kind) => finder.asks(kind, words));
-  if (!telling && isAFigure && finder.match(words, joint || "knee").goals.some(({ strong }) => strong)) return [];
+  if (!telling && isAFigure && finder.match(finder.subjectsIn(words).question, joint || "knee").goals.some(({ strong }) => strong)) return [];
   if (finder.asks("went", words) && neverAsked(visit, words)) return [];
   // "How big is the scar?" "Is a half knee better?" The desk for such things says itself that it has nothing on this.
   const instead = finder.asksWhatNoCardTells(words) ? topicsIn(words) : [];

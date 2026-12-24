@@ -87,7 +87,7 @@ const ASKS_WHEN = {
 };
 const TIME = /\b(?:\d+|several|a few|for) (?:hours?|days?|weeks?|months?|years?)\b|\buntil\b|\bon the day of\b|\bfrom the first steps\b|\bas long as you are told\b/;
 // The card has a time, but not for this.
-const HAS_NO_TIME = { H17: /exerci|ejercicio|锻炼|Übung|eserciz|exercíci|ćwicz|exerciț|egzersiz/i, H10: /change|cambia|换药/i, H15: /./, H16: /./, H04: /./, H05: /./, H03: /./ };
+const HAS_NO_TIME = { H17: /exerci|ejercicio|锻炼|Übung|eserciz|exercíci|ćwicz|exerciț|egzersiz/i, H10: /change|heal|cambia|cura|换药|能好|沾水/i, H15: /./, H16: /./, H04: /./, H05: /./, H03: /./ };
 
 test("who asks when hears a time first", async () => {
   const wrong = [];

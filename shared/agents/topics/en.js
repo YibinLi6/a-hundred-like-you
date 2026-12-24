@@ -14,7 +14,7 @@ export default {
     new/artificial shoulder/elbow/wrist/ankle/thumb/finger/toe/heart/kidney | cataract/cataracts/hysterectomy/gallbladder/gallstones/tonsils/bunion/bunions/hernia/hernias/bypass`,
 
   "warning signs": `warning/danger/alarm sign/signs | red flag/flags | sign/signs/symptom/symptoms of/that/which | need/needs a call | call/ring at once | sign/signs/symptoms should/to/mean | who/whom/when/should/must @us … ring/call/phone/contact/tell
-    who/whom/when/number … ring/call/phone/contact | how … know/tell/spot … popped/slipped/dislocat*/out/loose/moved/infected/infection/clot/wrong/serious | a e | ring/ringing/call/calling/phone/phoning/contact somebody/someone/999/111 | when/must @us … worry/worried/concerned | look/looking/watch/watching out for/after | what … look/watch for/out
+    who/whom/when/number … ring/call/phone/contact | how … know/tell/spot … popped/slipped/dislocat*/out/loose/moved/infected/infection/clot/wrong/serious | a e | ring/ringing/call/calling/phone/phoning/contact somebody/someone/999/111 | when should/would/do/must @us … worry/worried/concerned | when/must @us … worry/worried/concerned | look/looking/watch/watching out for/after | what … look/watch for/out
     emergency/ambulance/casualty/shiver*/fever*/feverish/temperature/chills | a and e | red/hot and hot/red/swollen`,
   "a fall": "if/when/after/had/have/has/having … fall/fell/fallen/falls | fall/fell/fallen/falling over/down/off/out | a/bad fall | trip/tripped/slip/slipped over/up/on",
   "a fall not": "fall/fell/falls/fallen/falling asleep | fall/falls out of place | fall/falling behind/apart",
