@@ -10,4 +10,4 @@ For everybody who asks their computer for less movement, the page stands still. 
 
 **What nobody has tried yet.** No person has walked through it with a real screen reader. We read what Chrome hands over, and we have not heard what NVDA, JAWS or VoiceOver make of it. These tests make the visit in English, and in Chrome. [A shorter visit](../tests/browsers/visit.test.mjs) with the keyboard alone also runs in Firefox and in Safari's engine.
 
-**What could be better.** On a phone a few things stand higher or lower than where they are read out, such as "Back" and "Print". While the guide offers something, its message box is gone until you answer, or press "Something else".
+**What could be better.** In the picture of a hundred, those for whom it did not go well are faint, and with weak eyes they can hardly be seen. The numbers stand beside them in words. Whoever asks their computer for more contrast gets a line around them. On a phone a few things stand higher or lower than where they are read out, such as "Back" and "Print". While the guide offers something, its message box is gone until you answer, or press "Something else".
