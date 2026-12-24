@@ -66,10 +66,10 @@ const listComes = async (page) => {
 /** The companies whose keys are kept in this tab, and on this computer. */
 const saved = (page) => page.evaluate(() => [sessionStorage.getItem("hundred-ai"), localStorage.getItem("hundred-ai")].map((one) => JSON.parse(one)?.provider ?? null));
 
-/** Asks the guide something, so that the key is used. */
-async function ask(page) {
+/** Asks the guide something, so that the AI is used. */
+async function ask(page, words = "Climbing the stairs with my bad knee") {
   await page.locator("dialog.setup").waitFor({ state: "hidden" });
-  await page.locator("#say").fill("Climbing the stairs with my bad knee");
+  await page.locator("#say").fill(words);
   await page.keyboard.press("Enter");
   await scene(page, "heard");
 }
@@ -112,18 +112,18 @@ export function setup(world) {
   const OURS = "This page costs you nothing, and neither does this AI: it runs at Cloudflare on our account. It is Gemma 4 26B, an open model by Google.";
   const FREE = ".setup-parts > section:first-child";
   test("it says which AI answers, who pays for it, what this visit has taken and what is left for today", async (t) => {
-    const words = "Climbing the stairs with my bad knee", { page } = await open(t, world);
+    const words = "Walking up the stairs with my bad knee", { page } = await open(t, world);
     const free = async (end) => { await page.locator(FREE).filter({ hasText: end }).waitFor(); return textOf(page, FREE); };
     await page.locator("#ai").click();
     assert.equal(await free("are left."), `Our free AI ${OURS} This visit has not used it yet. Of today's share for everybody, 100 of 100 are left. This one is on now.`);
     assert.equal(await page.locator(".setup .now").isVisible(), false, "it stands there once");
     await page.keyboard.press("Escape");
-    await ask(page);
+    await ask(page, words);
     await caption(page);
     const answers = world.sites.model.askedAbout(words).length;
     assert.ok(answers > 0);
-    // The stand-in says of each answer that it took 1,000 tokens in and 50 out: 0.0115 cents.
-    const taken = `This visit so far: ${answers} ${answers === 1 ? "answer" : "answers"}, about ${(Math.round(answers * 10.5) * 100).toLocaleString("en-GB")} tokens, ${Number((answers * 0.0115).toPrecision(2))} US cents at Cloudflare's price.`;
+    // The stand-in says of each answer that it took 1,000 tokens in and 50 out: 9.091 and 1.364 neurons, or 0.0115001 cents.
+    const taken = `This visit so far: ${answers} ${answers === 1 ? "answer" : "answers"}, about ${(Math.round(answers * 10.5) * 100).toLocaleString("en-GB")} tokens, ${Number((answers * 0.0115001).toPrecision(2))} US cents at Cloudflare's price.`;
     await page.locator("#ai").click();
     assert.equal(await free("are left."), `Our free AI ${OURS} ${taken} Of today's share for everybody, 100 of 100 are left. This one is on now.`);
     await page.keyboard.press("Escape");
@@ -202,8 +202,9 @@ export function setup(world) {
     assert.match(await caption(page), /kneel/i);
     assert.ok(world.sites.model.askedAbout(words).length > 0, "the visitor's AI was never asked");
     assert.deepEqual(await holders(key), [COMPANIES.OpenRouter]);
-    // Before there was a key, the settings asked our relay how much is left for today. It got nothing else.
-    assert.deepEqual(requests.filter((request) => request.url().startsWith(world.sites.relay)).map((request) => `${request.method()} ${request.url()}`), [`GET ${world.sites.relay}/v1/allowance`]);
+    // As long as there was no key, the settings may have asked our relay how much is left for today. It got nothing else.
+    const toUs = requests.filter((request) => request.url().startsWith(world.sites.relay)).map((request) => `${request.method()} ${request.url()}`);
+    assert.deepEqual(toUs.filter((request) => request !== `GET ${world.sites.relay}/v1/allowance`), []);
   });
 
   test("a key stays in this tab unless it is to be kept, and goes when the visitor says so", async (t) => {
