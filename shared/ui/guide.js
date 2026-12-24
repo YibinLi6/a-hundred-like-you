@@ -36,8 +36,11 @@ export const GUIDE_WORDS = {
   doing: { guide: t`The guide is reading what you wrote` },
   /** Once somebody has brought something, and the one who sent them says it in words. */
   writing: (who) => t`${who} is writing its answer`,
-  /** While another site answers. The request is in the visitor's own words, and stays as it is. */
-  asking: (site, request) => t`Asking ${site.replace(/^The /, "the ")}: ${request}`,
+  /** While another site answers. The request is in the visitor's own words, and stays as it is. A long one was on the card a moment ago. */
+  asking(site, request) {
+    const whom = site.replace(/^The /, "the ");
+    return request.length > 140 ? t`Asking ${whom}` : t`Asking ${whom}: ${request}`;
+  },
   declined: t`You said no, so nothing was sent`,
   slow: t`This one takes a while. You can go on by tapping in the meantime.`,
 };

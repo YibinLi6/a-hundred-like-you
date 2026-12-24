@@ -84,12 +84,13 @@ test("whoever hears that a reply came finds it in the log already", async () => 
   assert.deepEqual(there, [["Sow Clock", ANSWER]]);
 });
 
-test("the answer is said once more when the goals come on stage, because the page puts an old caption away", async () => {
+test("the goals in such a message come on stage before anybody is asked, so the answer is what stands there at last", async () => {
   garden();
-  const { visit, said } = await openPage(), order = [];
+  const { agents, visit, said } = await openPage(), order = [];
   visit.on("change", ({ what }) => { if (what === "scene") order.push(visit.scene); });
+  agents.on("ask-partner", ({ site }) => order.push(site.name));
   const { parts } = await said(WISH, { onCaption: (caption, { final }) => { if (final) order.push(caption); } });
-  assert.deepEqual(order.slice(-2), ["heard", parts]);
+  assert.deepEqual(order, ["heard", "The recovery desk", "Sow Clock", parts]);
 });
 
 test("its agent reads the request and nothing else about the visitor", async () => {

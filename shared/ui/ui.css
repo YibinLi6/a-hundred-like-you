@@ -407,9 +407,24 @@ svg, canvas, img { display: block; }
   /* With a reason above it, the two are smaller, so that the buttons are still on the screen. */
   .request:has(#request-why) .handover { --tall: 5rem; }
   .request:has(#request-why) .panel-body { gap: 1rem; }
+  /* However long the words are, a yes or a no is always in reach. A grid would hold them back in their own row. */
+  .request .panel-body { display: flex; flex-direction: column; }
+  .request .panel-body > .row { display: contents; }
   .talk li { grid-template-columns: minmax(0, 1fr); gap: 0; font-size: 1.3125rem; }
 }
 @media (max-width: 40rem) and (max-height: 45rem) { .caption { --caption-lines: 3; } }
+/* On a low screen the one behind the desk stands next to the name, and who gives the slip is in the title. */
+@media (max-width: 40rem) and (max-height: 45rem), (max-width: 62rem) and (max-height: 26rem) {
+  .handover { --tall: 5rem; grid-template: "words words" auto "to taker" auto "note note" auto / minmax(0, 1fr) auto; }
+  .handover .from { display: none; }
+  .handover .taker { align-self: start; }
+  .handover .to p { justify-self: start; max-width: none; text-align: start; }
+}
+@media (max-width: 62rem) and (min-height: 30rem), (min-width: 40rem) and (max-width: 62rem) and (min-height: 22rem) {
+  .panel.request { scroll-padding-bottom: 6rem; }
+  .request .yes-no { position: sticky; bottom: -2.5rem; margin-block: -.75rem; padding-block: .75rem; background: var(--floor); } /* the panel's own edge, below its padding */
+}
+@media (max-width: 22rem) { .request .yes-no .btn { padding-inline: 1rem; } }
 /* With letters twice as large there is only room for the box. The button comes below it once there is something to send or to stop. */
 @media (max-width: 17.5rem) {
   .guide form { grid-template-columns: minmax(0, 1fr); }

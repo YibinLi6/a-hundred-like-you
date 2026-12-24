@@ -138,6 +138,10 @@
 .folds .words:focus-visible { outline-offset: -8px; }
 .folds .when + details > summary:focus-visible { outline-offset: -4px; }
 .weeks:has(.folds) { row-gap: 0; }
+/* Next to the advice on kneeling: a sentence with a month to choose in it, for the guide (sowing.js). */
+.sowing .t-label { margin-top: 0; }
+.sowing select { height: var(--touch); margin-block: .25rem .5rem; padding: 0 .35em; border: var(--line) solid var(--ink); background: #FFF; color: #1D1B2E; }
+.sowing .btn { margin-top: 1.25rem; }
 /* What to call for after the operation waits behind one line. */
 .calls { margin-top: 2.5rem; border-top: var(--line) solid var(--ink); }
 .calls > summary { display: block; min-height: var(--touch); padding: 1rem 0 1.25rem; font: 600 1.5rem/1.2 var(--display); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; }
