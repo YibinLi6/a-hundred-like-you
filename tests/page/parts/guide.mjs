@@ -147,7 +147,7 @@ export function guide(world) {
     assert.match(await caption(page), /^No AI here: I matched words\.(?! Leave)/);
     await page.locator("#heard .switch button").first().click();
     await page.getByRole("heading", { name: "Here is what I heard" }).waitFor();
-    assert.match(await caption(page), /^Leave out what doesn't fit, then go on\./);
+    assert.match(await caption(page), /^Leave out what doesn’t fit, then go on\./);
   });
 
   test("whoever asks first of all how many were worse hears that number first", async (t) => {
@@ -159,7 +159,7 @@ export function guide(world) {
       const [much, little, worse] = ["everyone", "next", "last"].map((part) => facts[`${joint}-better-${part}`].value);
       return `${worse} of 100 people said their ${joint} problems were the same as before or worse, about six months after a new ${joint}, ${little} more said a little better, and ${much} said much better.`;
     });
-    const [cut] = (await caption(page)).split("…");
+    const [cut] = (await caption(page)).split(/…| more /); // it ends with a whole sentence, or with these three dots
     assert.ok(cut.includes("the same as before or worse") && knee.startsWith(cut), cut);
     await page.getByRole("button", { name: "more", exact: true }).click();
     await page.locator("dialog[open]", { hasText: "said much better." }).waitFor();

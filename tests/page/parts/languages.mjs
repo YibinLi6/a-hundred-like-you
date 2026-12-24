@@ -76,7 +76,7 @@ const strange = (page, may = MAY_BE_ENGLISH) => page.evaluate(([words, may]) => 
 
 /** The tab has turned into this language before. */
 export const remember = (page, code) => page.addInitScript((code) => { if (top === window && location.host) sessionStorage.setItem("hundred-language", code); }, code);
-const turned = (page, code) => page.waitForFunction((code) => document.documentElement.lang === code, code);
+export const turned = (page, code) => page.waitForFunction((code) => document.documentElement.lang === code, code);
 /** The files of languages that a window has fetched. */
 function filesOf(page) {
   const files = [];
@@ -227,7 +227,7 @@ export function languages(world) {
       await page.locator("#language").click();
       await turned(page, "en");
       assert.equal(await page.locator("#turned").isVisible(), false);
-      assert.match(await wayOn(page).innerText(), /^Next: /);
+      assert.match(await wayOn(page).innerText(), /^Yes, go on: /);
       await page.locator("#guide textarea").fill(language.words);
       await page.keyboard.press("Enter");
       await page.waitForTimeout(1500);

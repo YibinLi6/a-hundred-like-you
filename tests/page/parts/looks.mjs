@@ -167,12 +167,20 @@ export function looks(world) {
       await page.keyboard.press("Enter");
       await page.locator(".voice p", { hasText: text.slice(0, 30) }).waitFor({ state: "attached" });
       await caption(page);
+      const cut = [];
       for (const [width, height] of WINDOWS) {
         await lookAround(page, [[width, height]], `a caption of ${text.length} letters`);
-        const { more, over } = await page.locator("#guide .caption").evaluate((all) => ({ more: Boolean(all.querySelector(".sub button")), over: [all.scrollWidth - all.clientWidth, all.scrollHeight - all.clientHeight] }));
-        assert.equal(more, text !== short, `at ${width} by ${height}`);
+        const { more, said, over } = await page.locator("#guide .caption").evaluate((all) => {
+          const line = all.querySelector(".sub"), more = line.querySelector("button")?.textContent ?? "";
+          return { more, said: line.textContent.slice(0, line.textContent.length - more.length), over: [all.scrollWidth - all.clientWidth, all.scrollHeight - all.clientHeight] };
+        });
+        assert.equal(more, said.trim() === text ? "" : "more", `at ${width} by ${height} it says: ${said}`);
         assert.ok(Math.max(...over) <= 0, `${over} pixels of it are out of sight at ${width} by ${height}`);
+        if (more) cut.push([width, height]);
       }
+      // A tall tablet has the room for nearly all of it, and then for the last words, too.
+      if (text === short) assert.deepEqual(cut, []);
+      else assert.ok(cut.length > WINDOWS.length - 5, `it is cut only at ${cut.join(" and ")}`);
     }
   });
 
