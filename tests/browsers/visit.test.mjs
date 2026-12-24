@@ -202,7 +202,7 @@ function visit(visitor, screen) {
     });
     await step("turned", () => turn(page, screen));
     await step("everyone", async () => {
-      await page.locator("#answer").getByRole("button", { name: /^Everyone/ }).click();
+      await page.locator("#answer .switch").getByRole("button", { name: /^Everyone/ }).click();
       await says(page, "#answer h1", new RegExp(`^\\s*${facts["knee-kneel-everyone"].value}\\s*of 100 people`));
     });
     await step("who was asked", async () => {

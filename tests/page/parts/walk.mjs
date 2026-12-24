@@ -47,7 +47,7 @@ export function walk(world) {
     const info = await textOf(page, "#answer .info");
     for (const id of ["example-people", "example-low", "example-high"]) assert.ok(info.includes(facts[id].text), `${id} is not in: ${info}`);
     assert.equal(await textOf(page, "#answer .switch"), `People like you ${facts.example.value} Everyone ${facts["knee-kneel-everyone"].value}`);
-    await page.getByRole("button", { name: /^Everyone/ }).click();
+    await page.locator("#answer .switch").getByRole("button", { name: /^Everyone/ }).click();
     assert.match(await titleOf(page), new RegExp(`^${facts["knee-kneel-everyone"].value} of 100 people`));
     assert.ok((await textOf(page, "#answer .info")).includes(facts["knee-kneel-people"].text));
     assert.match(await textOf(page, "#asked"), new RegExp(`^${facts.desks.text}.desks`));

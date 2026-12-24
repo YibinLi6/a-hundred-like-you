@@ -1,0 +1,193 @@
+// The figure on the page, counted again for other people while the visitor looks: for women and men, for each age, for
+// everybody who has one thing in common with them. Nobody is asked for that. The tables of all the desks are here
+// already.
+//
+// The page loads this when somebody wants it. The guide has it as its tool `compare` (../actions.js), and asks for it
+// by itself when the visitor's words are plain (asks.js). What it says is the same for every visitor, whatever they
+// tapped. Why their figure is lower than everyone's depends on their own answers, so only the page says that: see
+// withTheTaps().
+
+import { OTHER_PEOPLE } from "../action-list.js";
+import { joined } from "../../agents/caption.js";
+import { sentencesIn } from "../sentences.js";
+import { since } from "../since.js";
+import { comparisonIn, learn as learnAsks } from "./asks.js";
+import { AGE, GROUPS, Groups, isClose, WHY } from "./groups.js";
+import { learn, sentencesOn } from "./sentences.js";
+
+const UNASKED = "unasked";
+
+export class Comparison {
+  #visit;
+  #groups;
+  #said = new Map(); // what an AI may read > a function that gives the same for the page alone
+  #open = null;
+  #read = { words: null, asked: null }; // what was read last. A turn asks for it several times
+
+  constructor(visit) {
+    this.#visit = visit;
+    this.#groups = new Groups(visit);
+  }
+
+  /** Loads how people ask for others in a language, and what is said about them, if there is anything: "es" or null. */
+  learn(code) {
+    return Promise.all([learn(code), learnAsks(code)]);
+  }
+
+  /**
+   * What the page shows side by side, or null: { question, by, match, ofAll }. `by` is "why" or one of FACTS in groups.js, match
+   * somebody who has several things in common, and ofAll tells that the groups are of everybody, not only of those who are like
+   * the visitor otherwise.
+   */
+  get open() {
+    return this.#open && { ...this.#open };
+  }
+
+  /** Shows the figure of a question by something else, or nothing any more. `byGuide` tells that the visitor didn't tap on it. */
+  show(open, { byGuide = false } = {}) {
+    this.#open = open;
+    this.#visit.emit("change", { what: "comparison", byGuide });
+  }
+
+  /** The rows for the page, as Groups.rows has them. */
+  rows(question, what) {
+    return this.#groups.rows(question, what, this.#visit.shown(question.id));
+  }
+
+  /** Whether the page can count a question by a fact, as Groups.canCount says it. */
+  canCount(question, fact) {
+    return this.#groups.canCount(question, fact);
+  }
+
+  /** What somebody wants to have compared, as asks.js tells it, or null. */
+  asked(words) {
+    const { language } = this.#visit.finder;
+    if (this.#read.words !== words || this.#read.language !== language) this.#read = { words, language, asked: comparisonIn(words, language) };
+    return this.#read.asked;
+  }
+
+  #sentences(question) {
+    return sentencesOn(question, this.#visit.finder.language);
+  }
+
+  // A sentence for the visitor. What an AI reads is `said`, and what the page says in its place is `forPage`.
+  #tell(said, forPage) {
+    this.#said.set(said, forPage);
+    return said;
+  }
+
+  /** For somebody who has lost hope. The figure of their question is on the page. */
+  hopeFor(question) {
+    const say = this.#sentences(question), { id } = question;
+    return this.#tell(say.hope(), () => (this.#visit.shown(id)?.step === "everyone" ? say.hope("everyone") : say.hope()));
+  }
+
+  /**
+   * Counts a figure again and says what came out.
+   *
+   * :param question: the question of the catalogue. Its table is here
+   * :param asked: as asks.js tells it. namesIt tells whether they named the question, too: "What about sleep for men?"
+   * :return: the sentence, or null when nobody can be compared, because the desks can't be read
+   */
+  async tell(question, { namesIt = false, ...asked }) {
+    const say = this.#sentences(question);
+    if (asked.by === UNASKED) return say.notAsked(asked.value);
+    const { missing, held } = this.#heldOf(question, asked);
+    if (!missing) return this.#tellAll(question, asked);
+    const first = missing === AGE ? say.noAges : say.notBy(missing);
+    if (!held) return namesIt && question.traits.length ? joined([first, sentencesIn(this.#visit.finder.language).figureOf(question, this.#visit.shown(question.id)?.asked ?? "everyone")]) : first;
+    const rest = await this.#tellAll(question, held);
+    return rest && this.#tell(joined([first, rest]), () => joined([first, this.withTheTaps(rest)]));
+  }
+
+  /** The first thing that a question can't be counted by, or null, and what is left of `asked` without it, or null. */
+  #heldOf(question, asked) {
+    const told = Object.entries(asked.match ?? { [asked.by]: asked.value ?? null }), held = told.filter(([fact]) => this.canCount(question, fact));
+    const [missing] = told.find((one) => !held.includes(one)) ?? [];
+    if (!missing) return { missing: null, held: asked };
+    return { missing, held: held.length ? { ...asked, by: held[0][0], value: held[0][1], match: held.length > 1 ? Object.fromEntries(held) : null } : null };
+  }
+
+  async #tellAll(question, { by, value = null, match = null, few = false, isPlain = false, ending = null, before = null }) {
+    const { id } = question, say = this.#sentences(question), groups = this.#groups;
+    const shown = () => this.#visit.shown(id), mine = () => shown()?.answer.steps[shown().step] ?? null;
+    if (match && say.canName) {
+      const { [AGE]: age, ...told } = match;
+      if (age && !await groups.learnAges(question, { match: told })) return null;
+      const name = groups.name(question, match);
+      return this.#tell(say.group(match, name, { ending, before }), () => say.group(match, name, { ending, before, isFew: !groups.whole(question, match) }));
+    }
+    if (isPlain) return sentencesIn(this.#visit.finder.language).comparisonOf(question);
+    if (by === WHY) {
+      const first = few ? say.more() : "", whole = (why) => [first, why].filter(Boolean).join(" ");
+      return this.#tell(whole(say.why()), () => whole(say.why(shown() && groups.explain(question, shown()))));
+    }
+    if (by === AGE && !await groups.learnAges(question, mine())) return null;
+    const ends = groups.ends(question, by, value), isNamed = ends.length > 0 && ends[0] === value;
+    if (!ends.length) return null;
+    const isHardly = by === AGE && isNamed && isClose(groups.everybody(question, by, value), this.#visit.count.answer(id).everyone);
+    const how = { ends, isNamed, isHardly, hasAll: Object.keys(GROUPS[by]).every((one) => groups.everybody(question, by, one)), ending, before };
+    return this.#tell(say.by(by, how), () => say.by(by, { ...how, likeYou: this.#alike(question, by, isNamed ? value : null) }));
+  }
+
+  /**
+   * Whether the people who are like the visitor otherwise can be told apart by a fact: null, or { isHardly }, whether the
+   * figure of an age is much the same as that of all people like them. `value` is the group that somebody has named. How it was
+   * before the operation is told of everybody: there are few people who are like somebody in all but that.
+   */
+  #alike(question, by, value) {
+    const groups = this.#groups, shown = this.#visit.shown(question.id), mine = shown?.answer.steps[shown.step];
+    if (!mine || shown.group === "everyone" || by === "now" || !Object.keys(mine.match).some((fact) => fact !== by) || !this.#sentences(question).canBeLikeYou) return null;
+    const needed = by !== AGE ? groups.ends(question, by, value) : value ? [value] : Object.keys(GROUPS[AGE]);
+    const found = needed.map((one) => groups.otherwise(question, mine, by, one));
+    return found.every(Boolean) ? { isHardly: by === AGE && isClose(found[0], mine) } : null;
+  }
+
+  /**
+   * The guide's tool.
+   *
+   * :param by: as the guide calls it (OTHER_PEOPLE in ../action-list.js). The visitor's own words count more
+   * :param id: the question that is meant, or null
+   * :param show: shows how it went for people like the visitor with a question, as the tool show_answer does
+   * :return: as shared/agents/steps.js wants it
+   */
+  async answer({ by, words }, id, show) {
+    const visit = this.#visit, question = visit.questions.get(id);
+    if (!question) return { shown: false, next: "No figure is on the page yet. Ask the visitor what they want to be able to do again." };
+    const theirs = this.asked(words), asked = theirs?.by ? { ...theirs, namesIt: visit.finder.readRequest(theirs.about, question.joint).asked.includes(id) } : { by: OTHER_PEOPLE[by] ?? WHY };
+    if (!visit.shown(id) && asked.by === WHY) {
+      const first = await show(id);
+      if (!first.shown) return first;
+    }
+    const isStill = since(() => visit.joint), say = sentencesIn(visit.finder.language);
+    if (!visit.shown(id) && !await visit.countEveryone([id])) return { shown: false, report: say.noneReadable };
+    const report = await this.tell(question, asked);
+    if (!isStill()) return { shown: false, report: say.whatNext }; // they have said that it is the other joint
+    if (!report) return { shown: false, report: say.noneReadable };
+    if (visit.shown(id)) {
+      if (visit.scene !== "answer" || visit.question !== id) visit.go("answer", id);
+      const { by, value = null, match = null } = this.#heldOf(question, asked).held ?? { by: WHY }, isByFact = by in GROUPS && !match;
+      this.show({
+        question: id, by: isByFact ? by : WHY, ...(match && { match }),
+        ...(isByFact && { ofAll: !this.#alike(question, by, value) }),
+      }, { byGuide: true });
+    }
+    return { shown: true, question: id, report };
+  }
+
+  /** The figures behind the references to groups, for the guard. `everyones` has the count of everybody, by question. */
+  figures(everyones) {
+    const visit = this.#visit, answers = new Map(visit.counted().map(({ id }) => [id, visit.shown(id)]));
+    return [...new Set([...everyones.keys(), ...answers.keys()])].flatMap((id) => {
+      const shown = answers.get(id);
+      return this.#groups.figures(visit.questions.get(id), shown?.answer ?? everyones.get(id), shown?.answer.steps[shown.step]);
+    });
+  }
+
+  /** A text of the guide as the page shows it: with what depends on the visitor's own answers. */
+  withTheTaps(text) {
+    // One sentence can be the beginning of another one
+    const said = [...this.#said.keys()].filter((one) => text.includes(one)).reduce((longest, one) => (one.length > longest.length ? one : longest), "");
+    return said ? text.replace(said, this.#said.get(said)) : text;
+  }
+}

@@ -30,6 +30,7 @@ first, or they are left out.
 | `hospitals.py` | What each of the 256 desks calls usual, and whether chance is all that lies behind a difference |
 | `missing.py` | Who isn't in the figures, and how far could that move them? |
 | `age.py` | What does age change, for every figure that the page can show? |
+| `groups.py` | "Why 12 and not 30?" The same figure for women, for men, for people with a disability and every other group that the page can count again |
 | `rows.py` | Rows, operations and people: what is left out, and what may be counted twice |
 | `claims.py` | The numbers behind three sentences: how much the start matters, how many had bad pain before, and which questions were misread |
 | `next_year.py` | Writes down the figures for [the test on 2025/26](../NEXT-YEAR.md), rehearses it, and runs it with `--test` |

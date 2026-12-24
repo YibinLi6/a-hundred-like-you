@@ -37,7 +37,7 @@ export async function everySentence() {
   const all = new Map();
   const add = (where, ...texts) => { for (const text of texts.flat()) if (text && !all.has(plain(text))) all.set(plain(text), where); };
 
-  for (const folder of ["shared/ui", "shared/count", "sites/main/js", "sites/main/js/page"]) {
+  for (const folder of ["shared/ui", "shared/count", "sites/main/js", "sites/main/js/compare", "sites/main/js/page"]) {
     for (const name of (await readdir(new URL(`../../../${folder}/`, import.meta.url))).filter((one) => one.endsWith(".js"))) {
       add(`${folder}/${name}`, textsIn(read(`${folder}/${name}`)).filter(({ marked }) => marked).map(({ text }) => text));
     }

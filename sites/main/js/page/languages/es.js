@@ -355,14 +355,48 @@ const sentences = {
   "The true figure is probably about one point higher. Some people seem to have misread this question.": "La cifra real es probablemente más o menos un punto más alta. Parece que algunas personas entendieron mal esta pregunta.",
   "The true figure is probably a few points higher. Some people seem to have described the pain they had before the operation.": "La cifra real es probablemente unos puntos más alta. Parece que algunas personas describieron el dolor que tenían antes de la operación.",
 
-  // The same at four ages.
+  // The same for other people, and at four ages.
+  "Why {1} and not {2}?": "¿Por qué {1} y no {2}?", // not read yet
+  "How was it for others?": "¿Cómo les fue a otras personas?", // not read yet
+  "Back to people like you": "Volver a las personas como usted", // not read yet
+  "everyone": "todas las personas", // not read yet
+  "Back to everyone": "Volver a todas las personas", // not read yet
+  "{1}, like you": "{1}, como usted", // not read yet
+  "People like you otherwise": "Personas como usted en todo lo demás", // not read yet
+  "Nobody can say what caused it.": "Nadie puede decir a qué se debe.", // not read yet
+  "These people only had this in common with you.": "Estas personas solo tenían esto en común con usted.", // not read yet
+  "Nobody can say what caused the difference.": "Nadie puede decir a qué se debe la diferencia.", // not read yet
+  "The fewer people there are, the more chance moves a figure.": "Cuantas menos personas hay, más influye el azar en la cifra.", // not read yet
+  "Count again by": "Contar otra vez por", // not read yet
+  "How it was before the operation": "Cómo estaban antes de la operación", // not read yet
+  "how it was before": "cómo estaban antes", // not read yet
+  "With and without a disability": "Con y sin discapacidad", // not read yet
+  "With and without other illnesses": "Con y sin otras enfermedades", // not read yet
+  "disability": "discapacidad", // not read yet
+  "other illnesses": "otras enfermedades", // not read yet
+  "Women and men": "Mujeres y hombres", // not read yet
+  "women and men": "mujeres y hombres", // not read yet
+  "How long it had been a problem": "Desde cuándo tenían el problema", // not read yet
+  "how long it had been a problem": "desde cuándo tenían el problema", // not read yet
+  "Anxious or low before the operation": "Con ansiedad o desánimo antes de la operación", // not read yet
+  "age": "edad", // not read yet
+  "{1} of 100 {2}": "{1} de cada 100 {2}", // not read yet
+  "could afterwards, with little or no difficulty": "podían hacerlo después, con poca o ninguna dificultad", // not read yet
+  "had little or no trouble with it afterwards": "tenían después poca o ninguna dificultad con eso", // not read yet
+  "had none or only very mild pain afterwards": "después no tenían dolor, o solo muy leve", // not read yet
+  "had it on no more than one or two nights in four weeks afterwards": "después lo tenían como mucho una o dos noches en cuatro semanas", // not read yet
+  "had it on no more than one or two days in four weeks afterwards": "después lo tenían como mucho uno o dos días en cuatro semanas", // not read yet
+  "could walk for more than a quarter of an hour without severe pain afterwards": "podían caminar después más de un cuarto de hora sin un dolor fuerte", // not read yet
+  "had little or none afterwards": "después tenían poco dolor o ninguno", // not read yet
+  "limped only now and then afterwards, or not at all": "después solo cojeaban de vez en cuando, o nada", // not read yet
+  "had little or no pain in the way afterwards": "tenían después poca o ninguna dificultad por el dolor", // not read yet
+  "felt it only now and then afterwards, or not at all": "después solo lo sentían de vez en cuando, o nunca", // not read yet
   "What was it at my age?": "¿Cómo les fue a personas de mi edad?", // not read yet
   "Under 60": "Menos de 60", // not read yet
   "60 to 69": "De 60 a 69", // not read yet
   "70 to 79": "De 70 a 79", // not read yet
   "80 or over": "80 o más", // not read yet
   "Fewer than {1} people": "Menos de {1} personas", // not read yet
-  "At each age there are fewer than {1} such people. That is too few for a fair figure.": "En cada edad hay menos de {1} de estas personas. Son muy pocas para dar una cifra fiable.", // not read yet
   "These four are counted from NHS England's files, not by the desks.": "Estas cuatro cifras están contadas a partir de los archivos de NHS England, y no por nuestras páginas sobre los hospitales.", // not read yet
   "For {1} of 100 people with {2}, the files don't tell the age.": "De {1} de cada 100 personas con {2}, los archivos no dicen la edad.", // not read yet
   "These figures can't be loaded right now. Check your connection.": "Ahora mismo no se pueden cargar estas cifras. Compruebe su conexión.", // not read yet
