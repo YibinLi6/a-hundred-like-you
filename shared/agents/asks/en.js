@@ -188,4 +188,15 @@ export default {
   thanksAlone: `thanks/cheers | thank you | many thanks | thanks a lot | thanks so/very much | thank you so/very much | thanks for this/that/everything | thank you for this/that/everything
     thank you for your/the/this/that/all help/answer/answers/time/information | thank you so/very much for your/the/this/that/all help/answer/answers/time/information | thanks for your/the/this/that/all help/answer/answers/time/information
     ok/okay/great/lovely/perfect/brilliant/good/wonderful thanks | ok/okay/great/lovely/perfect/brilliant/good/wonderful thank you | no thanks | no thank you | thanks/cheers bye/goodbye | thank you bye/goodbye`,
+  study: "study/studies/paper/papers/trial/trials/research/article/articles/findings/card/cards",
+  stands: `@study … retracted/withdrawn/debunked/disproved/disproven/discredited/outdated | @study … out of date | retracted/withdrawn/debunked/disproved/disproven/discredited/outdated … @study
+    is/are/was/were the/this/that/these/those/your/any/all @study … still valid/good/true/right/correct/current/ok/okay | is/are the/this/that/these/those/your/all @study … up to date | do/does the/this/that/these/those/your/all @study … still stand/hold/count/apply`,
+  standsAlone: `has/have it/this/that/they/these/those been retracted/withdrawn/debunked/disproved | has/have any/one been retracted/withdrawn | has/have any/one/some of it/this/them/these/those been retracted/withdrawn
+    is/are/was/were it/this/that/they/these/those retracted/withdrawn | are they/these/those valid/outdated | are they/these/those still valid/current/good/true/right/correct
+    are they/these/those out of date | are they/these/those still up to date | do they/these/those still stand/hold/count`,
+  sound: `is/are/was/were the/this/that/these/those/your/such/all @study … any good/use | is/are/was/were the/this/that/these/those/your/such/all @study … reliable/unreliable/trustworthy/untrustworthy/sound/solid/believable/credible/convincing/fake/faked/rubbish/nonsense/rigged/biased/dodgy/legit/legitimate/genuine/serious/valid/accurate
+    how good/reliable/trustworthy/sound/solid/strong/sure/certain/serious/credible/accurate/convincing is/are … @study/evidence | is/isnt the/this/that/your evidence any/really/very good/reliable/sound/solid/strong/weak/convincing | is/isnt the/this/that/your evidence good/reliable/sound/solid/strong/weak/convincing
+    trust/believe/trusting/believing … @study | rely/relying/depend on … @study | faith in … @study | quality of … @study | are these/those/they good/bad/proper/serious/real/decent/reliable/trustworthy/genuine @study
+    is this/that/it good/bad/proper/serious/real/decent/reliable/genuine @study | is this/that/it a good/bad/proper/serious/real/decent/reliable/genuine @study`,
+  soundAlone: `can/could/should/do i/we trust/believe them/these/those | are they/these/those reliable/trustworthy/believable/credible/genuine | how reliable/trustworthy/credible are they/these/those | can they/these/those be trusted/believed`,
 };

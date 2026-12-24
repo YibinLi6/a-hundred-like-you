@@ -251,7 +251,7 @@
     "goals": ["hip-walk", "hip-stand", "hip-stairs", "hip-work"],
     "situations": ["after"],
     "topics": ["physiotherapy", "strength", "further", "stairs"],
-    "appliesTo": "677 people in 8 trials after a new hip. They compared exercise lessons with the usual care or with very little help.",
+    "appliesTo": "677 people in 8 trials after a new hip. They compared exercise lessons with the usual care or with very little help. Another trial in the same review was withdrawn in 2024. It is not one of these 8.",
     "limits": "This does not mean that you can leave out the exercises your hospital gives you. The walking trial had only 68 people, and the true gain could be anywhere from 24 to 80 metres. Two newer Danish trials, in which half the people had a new hip, found no clear gain from exercises at home.",
     "kind": "review",
     "people": 677,

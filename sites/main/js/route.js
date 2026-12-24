@@ -59,7 +59,7 @@ export function findsGoals(visit, { onlyStrong = false } = {}) {
 const isOnPage = (visit, id) => visit.goals.some(({ question, state }) => question === id && state !== "dropped");
 
 // "I also want to dance again", when dancing is not on the page yet.
-function wishesMore(visit, words) {
+export function wishesMore(visit, words) {
   const { goals, unasked } = visit.finder.wishesIn(words, visit.joint || "knee");
   const quotes = visit.goals.map(({ quote }) => fold(quote ?? "").text);
   return goals.some(({ question }) => !isOnPage(visit, question)) || unasked.some(({ quote }) => !quotes.includes(fold(quote).text));

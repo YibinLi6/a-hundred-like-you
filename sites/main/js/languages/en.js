@@ -105,6 +105,18 @@ export default {
   noCoward: "It is not cowardly to think hard about an operation. I can't say who is right, but I can show you how it went for others, or help you write down what to ask your surgeon.",
   afraid: "Being afraid of an operation is nothing to be ashamed of. I can show you how it went for others, or help you write down what to ask your surgeon.",
 
+  // Whether the studies behind the cards have been withdrawn. CiteGuard, another team's website, can look that up.
+  onTheCards: "Each card says how many people were studied, and what to keep in mind.",
+  askCiteGuard: "CiteGuard, another team's website, can look up whether a study has been withdrawn, and only the numbers of the studies go there. Shall I ask it?",
+  isLooking: "CiteGuard is looking.",
+  notWithdrawn: (n, name) => (n === 1 ? `This study has not been withdrawn: ${name}.` : `${n === 2 ? "Neither" : "None"} of these ${n} studies has been withdrawn.`),
+  withdrawn: (name) => `This study has been withdrawn: ${name}. Don't rely on it.`,
+  lookedOn: (day) => `CiteGuard, another team's website, looked on ${day}.`,
+  citesWithdrawn: (name) => `${name}, cites a work that has been withdrawn, but that alone does not make a study wrong.`,
+  halfLooked: "It could not always look in both registers of research.",
+  noWordOn: (n) => `It gave no answer about ${n} more, and that says nothing about ${n === 1 ? "it" : "them"}.`,
+  noCiteGuard: "CiteGuard can't be reached right now, and that says nothing about the studies.",
+
   and: "and",
   or: "or",
   heard: (words) => `I heard ${words}.`,
