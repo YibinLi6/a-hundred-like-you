@@ -9,7 +9,7 @@ import { bound } from "../../../recovery/js/page/build/words.mjs";
 const doc = (name) => new URL(`../../../../docs/${name}`, import.meta.url);
 
 /** The parts of the document in their order, by the names of their places in index.html. */
-const PLACES = ["notDone", "steps", "leaves", "questions", "ask", "abroad"];
+const PLACES = ["notDone", "gain", "nhs", "steps", "leaves", "questions", "ask", "abroad"];
 /** Where some of its links lead from here. The review comes along as plain text, which every browser shows. */
 const LINKS = { "KIT-REVIEW.md": "kit-review.txt", "https://a-hundred.like-you.workers.dev/kit/": "../" };
 /** What it is written with, inside a line: a link, bold words, and a star that is meant as one. */
