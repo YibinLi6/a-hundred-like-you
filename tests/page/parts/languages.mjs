@@ -9,7 +9,7 @@ import { faultsOf, goTo, lettersOf } from "../helpers/looks.mjs";
 import { askHere, letter, offer, openSlips } from "../helpers/offers.mjs";
 import { visitWith } from "../helpers/visits.mjs";
 import { cards as inEnglish } from "../helpers/spoken.mjs";
-import { caption, openPage, ready, scene, textOf, titleOf, wayOn, write } from "../helpers/window.mjs";
+import { answerWith, caption, openPage, ready, scene, textOf, titleOf, wayOn, write } from "../helpers/window.mjs";
 import { withCards } from "./cards.mjs";
 import { pagesOf } from "./sheet.mjs";
 import { answered } from "./walk.mjs";
@@ -248,7 +248,7 @@ export function languages(world) {
       for (let nth = 1; nth <= count; nth += 1) {
         await page.waitForFunction((nth) => document.querySelector("#about:not([hidden]) .nth")?.textContent.match(/\d+/)[0] === nth, String(nth));
         assert.equal(await isThere(), false, `question ${nth} of ${count}`);
-        await page.locator("#about .ballot button").first().click();
+        await answerWith(page);
       }
       await answered(page);
       assert.equal(await isThere(), false, "the number");
@@ -289,7 +289,7 @@ export function languages(world) {
         while (await page.locator("#about").isVisible()) {
           const title = await titleOf(page);
           await isFine(title);
-          await page.locator("#about .ballot button").nth(1).click();
+          await answerWith(page, 1);
           await page.waitForFunction((title) => document.querySelector("#about").hidden || document.querySelector("#about h1").innerText.replace(/\s+/g, " ").trim() !== title, title);
         }
         await answered(page);

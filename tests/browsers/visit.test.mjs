@@ -190,7 +190,8 @@ function visit(visitor, screen) {
     });
     await step("three taps", async () => {
       await next.click();
-      for (const answer of ["No, not at all", "Yes", "A woman"]) await page.locator("#about .ballot").getByRole("button", { name: answer, exact: true }).click();
+      // With a key: clicks that come so soon after each other in one place count as one (shared/ui/once.js).
+      for (const answer of ["No, not at all", "Yes", "A woman"]) await page.locator("#about .ballot").getByRole("button", { name: answer, exact: true }).press("Enter");
       await says(page, "#answer h1", new RegExp(`^\\s*${facts.example.value}\\s*of 100 people like you could kneel`));
     });
     await step("an offer", async () => {
