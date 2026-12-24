@@ -105,7 +105,7 @@ describe("another team's website, on the page", { concurrency: 2, skip }, () => 
     assert.equal((await sendsIt(page)).request, inMonth("May"));
     await page.locator(ON_STAGE).waitFor();
     await goBack(page, "heard");
-    await page.locator("#heard .btn", { hasText: "Next" }).click();
+    await page.locator("#heard .btn", { hasText: "Yes" }).click();
     await scene(page, "about");
   });
 

@@ -3,7 +3,7 @@
 // asked has no world and no number, so its band has no colour.
 
 import { calm, el, fill, onResize } from "../../ui/dom.js";
-import { langOf, SPACE, t, together } from "../../ui/translate.js";
+import { langOf, SPACE, t } from "../../ui/translate.js";
 import { broughtBy } from "./cards.js";
 import { colours, handUp, person } from "./figures.js";
 import { widestIn } from "./widest.js";
@@ -86,7 +86,7 @@ export function heard(page) {
     return el("li", { class: "band", dataset: { goal: goal.id }, style: colours(question.scene) },
       person(question, { size: 190 }),
       el("div", { class: "said" }, name,
-        el("p", {}, when && [when, SPACE], el("b", {}, what)),
+        el("p", {}, when && [when, SPACE], what),
         broughtBy(page, (card) => card.goal === goal.id)),
       drop);
   }
@@ -161,7 +161,7 @@ export function heard(page) {
     const kept = visit.goals.filter((goal) => goal.state !== "dropped"), questions = kept.filter(({ question }) => question).map(({ question }) => visit.questions.get(question));
     fill(title, titleFor(visit.goals));
     const asked = questions.length > 0 && (visit.goals.length === 1 ? t`Under it is what people were asked.` : t`Under each is what people were asked.`);
-    fill(under, kept.length > 0 && (asked ? together(t`Is that right?`, asked) : t`Is that right?`));
+    fill(under, kept.length > 0 && [t`Is that right?`, asked && [SPACE, el("span", {}, asked)]]);
     const loose = broughtBy(page, (card) => !card.goal && card.joints.includes(visit.joint));
     fill(bands, visit.goals.map(band), loose && el("li", { class: "band more" }, loose));
     hasNext = kept.length > 0;
