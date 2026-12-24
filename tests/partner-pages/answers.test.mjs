@@ -121,7 +121,7 @@ test("where nothing here fits, it says what it knows and who knows the rest", as
 });
 
 test("nobody gets a verdict on a hospital, a surgeon or a comparison of two", async () => {
-  for (const typed of ["Is this hospital any good?", "Which hospital is best for a new knee?", "Is Wigan better than Leeds?", "Who is the best surgeon here?", "How good are the nurses?", "Is Mr Smith a good surgeon?", "Which hospital has the fewest infections?", "Ist das Krankenhaus gut?", "¿Es bueno este hospital?", "Bu hastane iyi mi?"]) {
+  for (const typed of ["Is this hospital any good?", "Which hospital is best for a new knee?", "Is Wigan better than Leeds?", "Who is the best surgeon here?", "How good are the nurses?", "Is Mr Smith a good surgeon?", "Is this a good hospital for women?", "Which hospital has the fewest infections?", "Ist das Krankenhaus gut?", "¿Es bueno este hospital?", "Bu hastane iyi mi?"]) {
     const { text, shown } = await ask(typed);
     assert.deepEqual([text, shown], [NO_VERDICT, []], typed);
   }

@@ -58,7 +58,7 @@ test("at the evidence desk and the recovery desk, too", async () => {
 test("and at a hospital's desk", async () => {
   const [{ code, name }] = JSON.parse(read("data/desks.json"));
   const figures = Object.fromEntries(catalogue.questions.map(({ id }) => [id, { people: 214, of100: 63 }]));
-  const outcome = async () => ({ code, name, url: `http://localhost/${code.toLowerCase()}/`, catalogue, words, figures });
+  const outcome = async () => ({ code, name, url: `http://localhost/${code.toLowerCase()}/`, catalogue, words, figures, usual: { figures: {} }, hospitals: null });
   assert.equal(await endsTheTurn(outcomeAction({ outcome })), false);
 });
 

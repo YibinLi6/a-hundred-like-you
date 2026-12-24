@@ -23,7 +23,7 @@ const MOST_REPORTED = ["wound", "readmitted"];
 export async function tell(desk, about, { whom, sites }) {
   const answer = await answerTo(desk, about);
   const { say, figure, rest, ask, shown, place } = answer;
-  // The names of the questions carry no figure, and so they may stand there without one.
+  if (ask && whom === "others") return { answer, reply: { found: false, report: `${WHY} Here they can be asked: ${linkTo(`${sites.main}/#${ask.question.id}`, ALL)}.`, link: `${desk.url}#${shown[0]}`, next: GIVE } };
   const figures = shown.length ? (whom === "others" ? forOthers(desk, shown) : forUs(desk, shown)) : [];
   const problems = whom === "main" && place?.endsWith("-worries") ? forUs(desk, MOST_REPORTED.map((name) => place.replace("worries", name))) : [];
   const sentences = [say, ask && WHY, ...figures, ...problems, rest, whom === "others" && !figures.length && linksOf(desk, answer, sites)];

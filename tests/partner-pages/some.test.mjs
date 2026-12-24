@@ -130,7 +130,7 @@ test("there is something new to ask until everything has been asked", async () =
 });
 
 test("a question about everybody or about something else is none of these", async () => {
-  for (const typed of ["How many could kneel?", "How did kneeling go?", "How did it go for people with a new hip?", "Is this a good hospital for women?", "Who runs this desk?", "How old are the people?", "How many disabled women could dance again?", ""]) {
+  for (const typed of ["How many could kneel?", "How did kneeling go?", "How did it go for people with a new hip?", "Who runs this desk?", "How old are the people?", "How many disabled women could dance again?", ""]) {
     assert.equal(await planOf(typed), null, typed);
   }
 });

@@ -67,9 +67,12 @@ export function overallOf(desk, joint) {
  * :param joint: "knee", "hip" or undefined
  */
 export function questionsFor(desk, about, joint = jointIn(desk, about)) {
+  // This is how our main page asks: "How many people operated on here could kneel down and ..., after a new knee?"
+  const ours = desk.catalogue.questions.find((question) => about.includes(question.can) && question.joint === joint);
+  if (ours) return { ids: [ours.id], asked: true };
   const { words } = desk, { asked, unasked } = words.readRequest(about, joint);
   // "Is keyhole surgery better?" has a word for how it went overall, but is about something else.
-  const isElse = words.english && asked.every((id) => words.byId.get(id).kind === "overall") && !isGeneral(about, desk);
+  const isElse = words.english && !isGeneral(about, desk) && asked.every((id) => words.byId.get(id).kind === "overall");
   if (asked.length && !isElse) return { ids: bestFirst(desk, asked).slice(0, 2), asked: true };
   if (unasked.length) return { ids: unasked.flatMap(({ closest }) => closest).slice(0, 1), asked: false };
   if (!isGeneral(about, desk)) return { ids: [], asked: false };
