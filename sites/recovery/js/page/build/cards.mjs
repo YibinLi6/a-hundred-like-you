@@ -13,6 +13,7 @@ const PICTURES = {
   wound: "bareFoot", clot: "holdKnee", washing: "towel", sleep: "sleep", swelling: "deckChair",
   toilet: "clasped", precautions: "sit", walking: "walkStick", housework: "restBroom",
   driving: "atStop", job: "bag", kneeling: "kneelReach", recovery: "chat", "first steps": "guided",
+  flying: "wave",
 };
 export const pictureOf = ({ ref, topics }) => {
   const topic = topics.find((topic) => Object.hasOwn(PICTURES, topic));

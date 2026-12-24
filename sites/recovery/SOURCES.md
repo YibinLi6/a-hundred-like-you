@@ -367,9 +367,25 @@ Read: Royal National Orthopaedic Hospital, [guide](https://www.rnoh.nhs.uk/patie
 | Often on the day of the operation | Arthritis UK, hip page, "After the operation": often on the same day. Knee page, "Getting mobile": this can be the same day |
 | Small steps, lift your feet, don't twist on the new joint | Royal National Orthopaedic Hospital, "Tracking your progress", on turning round. Arthritis UK, knee page, "Walking": several small steps and no twist |
 | Less weight for a while, above all when the same joint has been done again | Royal National Orthopaedic Hospital, "Revision surgery", once for hips and once for knees: some people are told to keep their weight off it for a time. The guide also says "unless you have been told otherwise" |
-| Little feeling in the leg for a day or two, and you could fall | Arthritis UK, knee page, "Getting mobile", on a spinal anaesthetic or a nerve block |
+| Little feeling in the leg for a day or two, and you could fall | Arthritis UK, knee page, "Getting mobile": very little feeling for the first day or two after a spinal anaesthetic or a nerve block, so beware of falls |
 
 Left out: how many hours after the operation the first steps come. Hospitals name very different times. The NHS pages themselves say nothing about weight on the leg.
+
+## H24 Flying, and long trips by car or train
+
+Read: Royal National Orthopaedic Hospital, [guide](https://www.rnoh.nhs.uk/patients-and-visitors/patient-information-guides/patients-guide-hip-and-knee-joint-replacement-surgery). North Bristol NHS Trust, [hip leaflet](https://www.nbt.nhs.uk/our-services/a-z-services/orthopaedic-planned-elective/orthopaedic-planned-patient-information-leaflets/preparation-your-short-stay-hip-replacement). Newcastle upon Tyne Hospitals, [knee](https://www.newcastle-hospitals.nhs.uk/resources/knee-replacement-surgery/) and [hip](https://www.newcastle-hospitals.nhs.uk/resources/total-hip-replacement/). Royal Orthopaedic Hospital in Birmingham, [Travel, surgery and deep vein thrombosis](https://roh.nhs.uk/services-information/other-info/before-surgery/travel-surgery-and-dvt). NHS, [DVT (deep vein thrombosis)](https://www.nhs.uk/conditions/deep-vein-thrombosis-dvt/). Oputa and others, "How Soon Can I Fly?", Cureus 2023, [a survey, full text](https://pmc.ncbi.nlm.nih.gov/articles/PMC10508977/).
+
+| On the card | Where it stands, and what the page says |
+|---|---|
+| At least 6 weeks before you fly | Royal National Orthopaedic Hospital, "When can I fly?": short flights after 6 to 8 weeks. North Bristol, hip leaflet, "Returning to full activities": if possible no air travel in the first six weeks |
+| About 3 months for a flight of more than 4 hours | Royal National Orthopaedic Hospital, the same place: long flights after 12 weeks. Newcastle, both pages, "Flying": three months. Royal Orthopaedic Hospital, "Travel advice before and after surgery": 3 months for hip and knee before any journey of more than 4 hours |
+| The danger of a blood clot, on long trips by car or train too | NHS, DVT, "Who is more likely to get DVT": after surgery, and on journeys of more than 4 hours by plane, car or train |
+| One leg throbs or swells: urgent GP appointment or 111. Hard to breathe, or your chest hurts: 999 or A&E | NHS, DVT, the list of symptoms and the two boxes under it. The same words as on H14 |
+| No study has settled this. Surgeons said anything from 2 weeks to 6 months | Oputa, "Results", "Surgeons": 44 hip surgeons and 48 knee surgeons at 14 British hospital trusts named 14 to 180 days, which is 2 weeks to about 6 months. The middle answer was 45 days for short flights and 90 days for long ones. "Discussion": the authors found no firm evidence for any waiting time |
+| Move about every hour or so, and drink water | NHS, DVT, "How to prevent DVT" and "Going on a long journey" |
+| Tell the airline, the travel insurer and the airport staff | Royal National Orthopaedic Hospital, "When can I fly?", last sentence. Newcastle, "Flying", second paragraph, on metal detectors |
+
+Left out: one page that names a shorter time for long flights. Arthritis UK's page on new knees says six weeks. We went with the three hospitals that say three months. Also left out: travel socks, which Birmingham says may be advised, and the rules of single airlines, because they change. In the survey, 5 of 14 airlines did not take people in the first 7 to 14 days.
 
 ## The pages, with the dates they give for themselves
 

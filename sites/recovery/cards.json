@@ -631,5 +631,30 @@
     ],
     "ask": "How much weight may I put on the leg, and who will be with me for the first steps?",
     "checked": "2026-12-24"
+  },
+  {
+    "ref": "H24",
+    "title": "Flying, and long trips by car or train",
+    "says": "Before you fly, hospitals we read say to wait at least 6 weeks after a new knee or hip. For a flight of more than 4 hours they say about 3 months, because of the danger of a blood clot. If one leg throbs or swells, ask for an urgent GP appointment or call 111. If it is suddenly hard to breathe, or your chest hurts, call 999 or go to A&E.",
+    "joints": ["knee", "hip"],
+    "goals": ["knee-transport", "hip-transport"],
+    "situations": ["after"],
+    "when": "weeks 6 to 12",
+    "topics": ["fly", "flying", "flight", "plane", "airport", "airport alarm", "holiday", "travel", "long journey", "long trip", "train", "abroad"],
+    "appliesTo": "People in England after a planned new knee or hip.",
+    "limits": "No study has settled this, and surgeons in one survey said anything from 2 weeks to 6 months. Long trips by car or train can cause a clot too, so move about every hour or so and drink water. Tell the airline, your travel insurer and the airport staff, because a new joint can set off the alarm.",
+    "source": "Royal National Orthopaedic Hospital, guide to hip and knee replacement",
+    "url": "https://www.rnoh.nhs.uk/patients-and-visitors/patient-information-guides/patients-guide-hip-and-knee-joint-replacement-surgery",
+    "basis": "official advice",
+    "also": [
+      { "source": "North Bristol NHS Trust, Preparation for your short stay hip replacement", "url": "https://www.nbt.nhs.uk/our-services/a-z-services/orthopaedic-planned-elective/orthopaedic-planned-patient-information-leaflets/preparation-your-short-stay-hip-replacement", "basis": "official advice" },
+      { "source": "Newcastle upon Tyne Hospitals, Knee replacement surgery", "url": "https://www.newcastle-hospitals.nhs.uk/resources/knee-replacement-surgery/", "basis": "official advice" },
+      { "source": "Newcastle upon Tyne Hospitals, Total hip replacement", "url": "https://www.newcastle-hospitals.nhs.uk/resources/total-hip-replacement/", "basis": "official advice" },
+      { "source": "Royal Orthopaedic Hospital, Travel, surgery and deep vein thrombosis", "url": "https://roh.nhs.uk/services-information/other-info/before-surgery/travel-surgery-and-dvt", "basis": "official advice" },
+      { "source": "NHS, DVT (deep vein thrombosis)", "url": "https://www.nhs.uk/conditions/deep-vein-thrombosis-dvt/", "basis": "official advice" },
+      { "source": "Oputa and others, Cureus 2023, survey of British surgeons", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10508977/", "basis": "full text" }
+    ],
+    "ask": "When may I fly, or sit for hours in a car or a train, and do I need anything against blood clots?",
+    "checked": "2026-12-24"
   }
 ]
