@@ -41,6 +41,13 @@ test("a key stays in this tab, or on this computer when the visitor wants that",
   assert.deepEqual([setup.current, setup.secret()], [null, null]);
 });
 
+test("a key goes also while the page can't load its agents again", async () => {
+  const setup = new Setup(async () => { if (!setup.current) throw new Error("There is no line."); });
+  await setup.save({ provider: "openrouter", key: KEY });
+  await setup.forget();
+  assert.equal(setup.current, null);
+});
+
 test("what the page may show never holds the key", async () => {
   const setup = new Setup();
   const shown = [await setup.save({ provider: "openrouter", key: KEY }), setup.current, await setup.providers()];

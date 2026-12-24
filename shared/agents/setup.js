@@ -111,7 +111,9 @@ export class Setup {
   /** Forgets the key and the choice, here and on this computer. */
   async forget() {
     this.#keep(null);
-    await this.#onChange();
+    try {
+      await this.#onChange();
+    } catch { /* The agents could not load again. The next message tries it once more, and the key is gone all the same. */ }
   }
 
   // --- Signing in instead of pasting a key ---------------------------------------------

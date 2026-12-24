@@ -30,4 +30,9 @@ export default {
   turn: "și/dar/ci",
   that: "că/dacă/sau/nici/când/cum/să/ca/care/pentru",
   quiet: "faceți/fă o programare/listă/notiță/întrebare/poză/plimbare/pauză | merită/bine/recomand … vadă/uite/examineze/verifice … medic*/doctor*/asistent*/chirurg* | merită/bine/recomand … medic*/doctor*/asistent*/chirurg* … vadă/uite/examineze/verifice | nu vă/ți/te faceți/face griji/teme/temeți | fără griji | nicio grijă/problemă | recomand/sfătuiesc/recomandăm/merită … întreb*/discut*/vorbi* | recomand/sfătuiesc/recomandăm/sugerez/bine … merge*/vede*/vadă/consult*/arăta* … medic*/doctor*/chirurg*/farmacist* | din/după ce ați/ai spus/scris | din/după ce mi ați/ai spus/scris | aștepta/așteptați/așteaptă/aștepți până la … programare/programarea/control/consultație | aștepta/așteptați/așteaptă/aștepți următoarea/următorul/programarea",
+  // "Driving is fine after 9 days"
+  fine: "realist | ar trebui să puteți/poți/poată | nu/nimeni/niciodată … mult de 9t9 | nu trebuie/e/este … așteptați/aștepta/aștepți | posibil/posibilă/suficient/suficiente/permis/permisă/acceptabil/rezonabil/ajung | în regulă | este/e/pare/fi … sigur/sigură/ok | permite/permit | așteptați/aștepta 9t9 | așteptați/aștepta cel puțin 9t9 | fără probleme/problemă/riscuri/risc/pericol | nicio problemă | niciun risc/pericol | nu este/e/există nicio problemă | nu este/e/există niciun risc/pericol | nu este/e/sunt … problemă/probleme/risc/pericol | nu este/e prea devreme",
+  one: "se poate/pot | oricine/toți poate/pot",
+  doubt: "în loc de 9t9 | cele/aceste 9t9 dinaintea/dinainte/înainte/până | prea devreme/puțin/puține/scurt/scurtă | încă/devreme/puține/scurt/scurtă/atenție/odihn* | nu 9t9 | nu după/la 9t9 | întreb*/vedem/vedea/ști/uit* … dacă/ce/când/cum/despre/la",
+  wish: "vreți/vrei/voiați/doriți/dorești/plănuiți/plănuiești/sperați/speri/intenționați/intenționezi/întrebați/întrebi | ați/ai dori/vrea/întrebat | întrebarea/planul/ideea/dorința/obiectivul dumneavoastră/ta/tău",
 };
