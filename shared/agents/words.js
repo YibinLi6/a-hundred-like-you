@@ -14,7 +14,7 @@ import { isOnlyTold, withoutPassing } from "./telling.js";
 import { learnTopics, topicsIn } from "./topics.js";
 import { isAnAnswer, nearestToAWish } from "./wishes.js";
 
-const sentenceAround = (text, { start, end }) => `${/[^.!?\n]*$/.exec(text.slice(0, start))[0]}${text.slice(start, end)}${/^[^.!?\n]*/.exec(text.slice(end))[0]}`;
+const sentenceAround = (text, { start, end }) => `${/[^.!?\n]*$/.exec(text.slice(0, start))[0]}${text.slice(start, end)}${/^[^.!?\n]*\??/.exec(text.slice(end))[0]}`.trim();
 const suffixOf = (id) => id.slice(id.indexOf("-") + 1);
 /** What people could do, without how hard it was: "could kneel down and get up again". */
 export const inShort = ({ can }) => can.replace(/ (?:easily or )?with (?:little or no|a little) difficulty$/, "");
@@ -520,7 +520,8 @@ export class Words {
       const plain = isEnglish ? withoutSlips(fold(clause.text).text) : clause.text;
       answers = (answers || /[.!?\n]\s*$/.test(text.slice(0, clause.start))) && isAnAnswer(plain);
       const said = isEnglish ? withoutPassing(plain) : plain;
-      const isStory = isEnglish && !answers && isOnlyTold(said, withoutSlips(fold(sentenceAround(text, clause)).text));
+      const sentence = sentenceAround(text, clause);
+      const isStory = isEnglish && !answers && !isQuestion(sentence) && isOnlyTold(said, withoutSlips(fold(sentence).text));
       const found = this.questionsIn(said, joint, language), { strong } = found;
       const ids = isStory ? found.ids.filter((id) => !IN_A_STORY.has(suffixOf(id))) : found.ids;
       if (this.isAboutTheChoice(clause.text) && !strong) continue;
