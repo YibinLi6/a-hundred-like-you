@@ -10,9 +10,10 @@ test("the first screen shows how sure anyone is, as people", when, async () => {
     const { top, bottom } = await page.locator(".card .people canvas").first().evaluate((crowd) => crowd.getBoundingClientRect().toJSON());
     assert.ok(top > 0 && bottom < await room(page));
   });
+  // A phone has room for the choices and for the first line, which says it in words.
   await visit("the evidence desk", PHONE, async (page) => {
-    const { top } = await page.locator(".card .people canvas").first().evaluate((crowd) => crowd.getBoundingClientRect().toJSON());
-    assert.ok(top < await room(page));
+    const { bottom } = await page.locator(".card .sure").first().evaluate((words) => words.getBoundingClientRect().toJSON());
+    assert.ok(bottom < await room(page));
   }, FINGER);
 });
 
@@ -47,9 +48,13 @@ test("a choice shows its cards, and a link to a card shows it in any case", when
   await page.keyboard.press("Space");
   const sleeping = await shownCards(page);
   assert.ok(sleeping.length > 0 && sleeping.length < all.length);
-  const other = all.find((id) => !sleeping.includes(id));
+  await page.check("#all", { force: true });
+  await page.check("#for-hip", { force: true });
+  const hips = await shownCards(page), other = all.find((id) => !hips.includes(id));
+  assert.ok(hips.length > sleeping.length && hips.length < all.length);
+  assert.equal(await page.locator("#count").textContent(), `A new hip: ${hips.length} cards`);
   await page.evaluate((id) => { location.hash = id; }, other);
-  assert.ok((await shownCards(page)).includes(other));
+  assert.deepEqual(await shownCards(page), all);
 }));
 
 test("when to call stays in view, wherever one reads", when, async () => {

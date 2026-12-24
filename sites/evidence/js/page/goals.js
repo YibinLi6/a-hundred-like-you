@@ -1,15 +1,16 @@
-// The list of goals. Which cards show is up to the style sheet, by the goal that is ticked. This says
+// The choices of a joint and of a goal. Which cards show is up to the style sheet, by what is ticked. This says
 // how many there are, and makes sure that a card somebody is led to is among them.
 
 import { unfold } from "./fold.js";
 
 const byId = (id) => document.getElementById(id);
-const goals = document.querySelector(".goals");
+const isShown = (card) => card.offsetParent !== null;
+const tick = (...ids) => { for (const id of ids) byId(id).checked = true; };
 
 /** Says to a screen reader how many cards a choice leaves. */
 export function countCards() {
-  goals.addEventListener("change", ({ target }) => {
-    const count = [...document.querySelectorAll(".card")].filter((card) => target.id === "all" || card.classList.contains(target.id)).length;
+  document.querySelector(".opening").addEventListener("change", ({ target }) => {
+    const count = [...document.querySelectorAll(".card")].filter(isShown).length;
     byId("count").textContent = `${target.labels[0].textContent}: ${count} ${count === 1 ? "card" : "cards"}`;
   });
 }
@@ -19,13 +20,13 @@ export function showFound(refs) {
   for (const card of document.querySelectorAll(".card")) card.classList.toggle("found", refs.includes(card.id));
   unfold(refs[0]);
   byId("found").parentElement.hidden = false;
-  byId("found").checked = true;
+  tick("found", "both");
 }
 
-/** Goes to a card. If the ticked goal hides it, all cards show again. */
+/** Goes to a card. If what is ticked hides it, all cards show again. */
 export function showCard(ref) {
   const card = byId(ref);
-  if (card.offsetParent === null) byId("all").checked = true;
+  if (!isShown(card)) tick("all", "both");
   card.scrollIntoView();
 }
 

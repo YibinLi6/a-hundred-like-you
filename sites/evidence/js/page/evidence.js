@@ -1,5 +1,5 @@
 // The page of the evidence desk. Its cards are in the page already. This draws the people who took part once
-// their card is unfolded, keeps the list of goals and the address in step, and opens the guide.
+// their card is unfolded, keeps the choices and the address in step, and opens the guide.
 
 import { openGuide } from "./early.js";
 import { unfoldOnPaper } from "./fold.js";

@@ -1,6 +1,6 @@
-// Writes the page of the evidence desk. All cards are in it before any script runs, and the list of
-// goals works without one too: it is a set of radio buttons, and the style sheet hides the cards
-// that are about something else.
+// Writes the page of the evidence desk. All cards are in it before any script runs, and the choices of a
+// joint and of a goal work without one too: they are radio buttons, and the style sheet hides the cards that
+// are about something else.
 
 import { readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -26,6 +26,11 @@ const GOALS = [
   { id: "deciding", name: "Making up my mind", questions: ["better", "result", "again"] },
 ];
 
+const JOINTS = [{ id: "for-knee", name: "A new knee" }, { id: "for-hip", name: "A new hip" }];
+
+/** Choices as radio buttons. The one that hides nothing is ticked before anybody chooses. */
+const choices = (group, all) => all.map(({ id, name, more, ticked }) => html`<label${more}><input type="radio" name="${group}" id="${id}"${ticked && html` checked`}><span>${name}</span></label>`);
+
 /** The goals a card is about. A goal that no choice leads to is a mistake in GOALS. */
 function goalsOf(card) {
   const questions = card.goals.map((goal) => goal.replace(/^(knee|hip)-/, ""));
@@ -37,18 +42,15 @@ function goalsOf(card) {
 export async function writePage({ out, origins, facts }) {
   const at = (name) => new URL(`../../../${name}`, import.meta.url);
   const cards = JSON.parse(await readFile(at("cards.json"), "utf8"));
-  const choice = (id, name, more) => html`<label${more}><input type="radio" name="goal" id="${id}"${id === "all" && html` checked`}><span>${name}</span></label>`;
+  const found = { id: "found", name: "Your question", more: html` hidden` };
   const page = fill(await readFile(at("index.html"), "utf8"), {
     main: origins.main,
     ai: aiButton(Boolean(origins.relay)),
     desks: facts.desks.text,
-    goals: [
-      choice("all", `All ${cards.length} cards`),
-      GOALS.map(({ id, name }) => choice(id, name)),
-      choice("found", "Your question", html` hidden`),
-    ],
-    filters: [...GOALS.map(({ id }) => id), "found"].map((id) => html`:has(#${id}:checked) .card:not(.${id}){display:none}`),
-    cards: cards.map((card, i) => cardPart(card, goalsOf(card), { open: i === 0 })),
+    joints: choices("joint", [...JOINTS, { id: "both", name: "Both", ticked: true }]),
+    goals: choices("goal", [{ id: "all", name: "Everything", ticked: true }, ...GOALS, found]),
+    filters: [...JOINTS, ...GOALS, found].map(({ id }) => html`:has(#${id}:checked) .card:not(.${id}){display:none}`),
+    cards: cards.map((card, i) => cardPart(card, [...card.joints.map((joint) => `for-${joint}`), ...goalsOf(card)], { open: i === 0 })),
     choosing: choosing(cards).map((line) => html`<li>${line}</li>`),
   });
   await writeFile(path.join(out, "index.html"), page);

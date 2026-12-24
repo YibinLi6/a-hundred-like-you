@@ -33,12 +33,12 @@ const onOneLine = (text) => text.replaceAll(" ", "\u00a0");
  * A card is a line that unfolds. All cards unfolded would be 55 phone screens, and nobody saw at a glance
  * what has been tested well and what hasn't.
  */
-export function cardPart(card, goals, { open = false } = {}) {
+export function cardPart(card, about, { open = false } = {}) {
   const { ref, title, says, appliesTo, limits, ask, strength, people } = card;
   const each = people > MOST ? 10 ** Math.ceil(Math.log10(people / MOST)) : 1, figures = Math.round(people / each);
   const [who, but] = NAMES[card.basis] ?? NAMES.study;
   const look = people === null ? "advice" : people === 0 ? "nobody" : figures <= FEW ? "few" : figures <= SOME ? "some" : "many";
-  return html`<details class="card fold ${look} ${goals.join(" ")}" id="${ref}"${open && html` open`}>
+  return html`<details class="card fold ${look} ${about.join(" ")}" id="${ref}"${open && html` open`}>
   <summary>
     <h2 class="t-label">${bound(title)}</h2>
     <span class="sure">${sentence(strength)}${people > 0 && html` ${onOneLine(`${grouped(people)} people`)}.`}</span>

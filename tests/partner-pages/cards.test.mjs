@@ -35,7 +35,7 @@ function readEvidence(document, text, texts) {
     ref: node.id, words: text(node), raw: node.textContent, sure: text(node.querySelector(".sure")), caption: text(node.querySelector("figcaption, .none")), classes: [...node.classList],
     links: [...node.querySelectorAll("a:not([href^='tel:'])")].map((a) => a.href), calls: texts(node, "a[href^='tel:']"), people: node.querySelector(".people") ? { ...node.querySelector(".people").dataset } : null,
   }));
-  return { cards, words: text(document.body), raw: document.querySelector("main").textContent, choices: [...document.querySelectorAll(".goals input:not([hidden])")].map(({ id }) => id), styles: text(document.querySelector("style")) };
+  return { cards, words: text(document.body), raw: document.querySelector("main").textContent, choices: [...document.querySelectorAll(".choices input")].map(({ id }) => id), styles: text(document.querySelector("style")) };
 }
 
 function readRecovery(document, text, texts) {
@@ -151,8 +151,10 @@ test("a number to call stands out on a card, and a phone can dial it", when, () 
 
 test("every choice on the evidence desk leads to cards", when, () => {
   assert.ok(evidence.choices.length > 10);
-  for (const id of evidence.choices.filter((id) => !["all", "found"].includes(id))) {
-    assert.ok(evidence.cards.some(({ classes }) => classes.includes(id)), `nothing for ${id}`);
+  for (const [i, { joints }] of sources.evidence.entries()) assert.deepEqual(evidence.cards[i].classes.filter((name) => name.startsWith("for-")), joints.map((joint) => `for-${joint}`));
+  const chosen = evidence.choices.filter((id) => !["all", "both", "found"].includes(id));
+  for (const id of chosen) {
+    for (const joint of ["for-knee", "for-hip"]) assert.ok(evidence.cards.some(({ classes }) => [id, joint].every((one) => classes.includes(one))), `nothing for ${id}, ${joint}`);
     assert.ok(evidence.styles.includes(`:has(#${id}:checked) .card:not(.${id})`), `choosing ${id} changes nothing`);
   }
 });
