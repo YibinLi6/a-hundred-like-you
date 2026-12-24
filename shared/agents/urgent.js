@@ -28,12 +28,19 @@ async function phrasesIn(likely, first) {
 /** The words of a language for signs, for doubts and for what is past, when they are here. */
 export const signWords = (code) => PHRASES.get(code)?.words;
 
-const isInTwo = (when) => when.includes(" "); // it may take two sentences to say
+// What each sign needs, taken apart: { isInTwo, lines: [{ mark, line }] }. isInTwo: it may take two sentences to say.
+const NEEDS = new Map(SIGNS.map((sign) => [sign, sign.when.map((when) => ({
+  isInTwo: when.includes(" "),
+  lines: when.split(/[ ,]/).map((line) => (/^\w/.test(line) ? { mark: "", line } : { mark: line[0], line: line.slice(1) })),
+}))]));
 
-function holds(when, reading, { doubt, isAll }) {
-  const isThere = { "-": (line) => !reading.mentions(line), "+": (line) => reading.mentions(line), "=": (line) => isAll && reading.isAll(line) };
-  return when.split(/[ ,]/).every((line) => isThere[line[0]]?.(line.slice(1)) ?? reading.says(line, { doubt }));
-}
+const IS_THERE = {
+  "": (line, reading, { doubt }) => reading.says(line, { doubt }),
+  "-": (line, reading) => !reading.mentions(line),
+  "+": (line, reading) => reading.mentions(line),
+  "=": (line, reading, { isAll }) => isAll && reading.isAll(line),
+};
+const holds = ({ lines }, reading, how) => lines.every(({ mark, line }) => IS_THERE[mark](line, reading, how));
 
 // Somebody frightened doesn't type as the phrases are written down. So each text is read in more ways than one:
 // - as it is
@@ -67,9 +74,9 @@ function find(text, languages, signs = SIGNS) {
   for (const language of languages) {
     const strictly = readingsOf(sentences, language, true), readings = readingsOf(sentences, language, false);
     const isAll = sentences.length === 1;
-    const sign = signs.find(({ when, doubt, isStrict }) => {
-      const { alone, pairs } = isStrict ? strictly : readings;
-      return when.some((one) => [...alone, ...(isInTwo(one) ? pairs : [])].some((reading) => holds(one, reading, { doubt, isAll })));
+    const sign = signs.find((one) => {
+      const { alone, pairs } = one.isStrict ? strictly : readings, how = { doubt: one.doubt, isAll };
+      return NEEDS.get(one).some((need) => alone.some((reading) => holds(need, reading, how)) || (need.isInTwo && pairs.some((reading) => holds(need, reading, how))));
     });
     if (sign) return { sign, language };
   }

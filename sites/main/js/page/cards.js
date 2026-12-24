@@ -1,6 +1,6 @@
 // What our two other websites have sent about a goal: research on what might help, and official advice for the
 // first weeks. Nothing of it is here before the visitor has asked for it. In the place of the research a letter waits
-// until then, for one tap (letters.js). Only the signs that need a call are open to everybody.
+// until then, for one tap (letters.js). Only the signs that need a call are open to everybody, from a file of our own.
 //
 // The desks write in English. What stands in t() here is shown in the visitor's language if somebody has
 // translated the card, and otherwise as it is, marked as English. A line above the cards says so.
@@ -123,6 +123,16 @@ export function signs(card, { large = false } = {}) {
     row(t`Not sure?`, el("p", {}, t(card.limits)), el("p", {}, source(card))));
 }
 
+let loading = null;
+/** The signs for a new knee and for a new hip: signs.json, which the build makes from the recovery desk's cards. */
+function openSigns() {
+  loading ??= fetch(new URL("../../signs.json", import.meta.url)).then((file) => file.json()).catch(() => {
+    loading = null;
+    return [];
+  });
+  return loading;
+}
+
 export function help(page) {
   const { visit, voice } = page, { agents } = voice;
   const list = el("div", { class: "cards" });
@@ -180,13 +190,12 @@ export function weeks(page) {
   agents.transcript.forEach(listen);
   agents.on("said", listen);
 
-  let signsFor = null; // the joint whose signs stand there. Without the desk there are none, and the next answer tries again
+  let signsFor = null; // the joint whose signs stand there. If they can't be loaded, the next answer tries again
   async function drawSigns({ joint }) {
     if (signsFor === joint) return;
     signsFor = joint;
-    const all = await page.partners().then((partners) => partners.cards("recovery")).catch(() => []);
+    const urgent = (await openSigns()).find(({ joints }) => joints.includes(joint));
     if (signsFor !== joint) return;
-    const urgent = all.find((card) => card.when === "urgent" && card.joints.includes(joint));
     calls.hidden = !urgent;
     if (urgent) fill(calls, el("summary", {}, t`After the operation: when to call 999 or 111`), signs(urgent));
     else signsFor = null;

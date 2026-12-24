@@ -42,8 +42,10 @@ const words = {
   breath: `
     nicht/kaum … atmen | nicht … zu Atem | atmet/atme/Atmung … schnell/schwer | atmet/atme nicht richtig/gut | Atmen fällt/ist … schwer/schwerer/schlimmer | Atmen tut weh | nach/um Luft | röchelt/japst | ersticke wenn/sobald/fast | erstickt gerade/fast`,
   outOfBreath: "@veryBreathless | außer Atem/Puste | kurzatmig",
+  wasBreathless: "@outOfBreath | keine/kaum Luft",
+  hadToStop: "musste … setzen/hinsetzen/stehenbleiben/hinlegen/ausruhen/anhalten/festhalten | musste … stehen bleiben | musste … Pause/Pausen | setzen/hinsetzen/stehenbleiben/hinlegen/ausruhen/anhalten/festhalten musste | stehen bleiben musste | Pause/Pausen machen musste | nicht weiter/weitergehen/weiterlaufen konnte | konnte nicht weiter/weitergehen/weiterlaufen | setzte mich/sich | keine/kaum Luft … musste … setzen/hinsetzen/stehenbleiben/hinlegen/ausruhen | keine/kaum Luft … setzen/hinsetzen/stehenbleiben/hinlegen/ausruhen musste",
   veryBreathless: "keine/kaum/schlecht/wenig Luft | kaum/keine noch/richtige Luft | nicht genug/genügend Luft | Atemnot/Luftnot | ersticke/Erstickungsanfall/Erstickungsgefühl",
-  effort: "Treppe*/bergauf/Bergaufgehen/Berg/Hügel/Steigung/Gehen/gehe/Laufen/laufe/Spazier*/spazieren/Tanz*/tanze/Rad*/Sport/Schwimm*/Gartenarbeit/Anstrengung/anstreng*/Hitze/*steigen",
+  effort: "Treppe*/bergauf/Bergaufgehen/Berg/Hügel/Steigung/Gehen/gehe/Laufen/laufe/Spazier*/spazieren/Tanz*/tanze/Rad*/Sport/Schwimm*/Gartenarbeit/Anstrengung/anstreng*/Hitze/*steigen | Rauch*/rauche*",
   attack: "gerade/glaube/denke/vermute/vielleicht … @stroke | wie ein @stroke | hat/habe einen @stroke | hat/habe gerade/eben einen @stroke | gerade … @stroke gehabt | heute/gestern/vorhin … @stroke | ist/wäre/sei das/es ein @stroke | das/es ist/wäre/sei/könnte ein @stroke | Anzeichen/Symptome für einen/eines @stroke",
   face: "Mund/Gesicht/Mundwinkel … schief/hängt/hängen/verzogen/gelähmt | schief*/hängende* Mund/Mundwinkel/Gesicht | Gesichtshälfte | halbe/eine/linke/rechte Körperseite/Körperhälfte/Gesichtshälfte/Körper … taub/gelähmt/kraftlos | taub/gelähmt … Körperseite/Körperhälfte",
   limp: `
