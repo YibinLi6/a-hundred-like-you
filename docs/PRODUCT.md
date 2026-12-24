@@ -102,7 +102,8 @@ Twelve people in colour kneel and plant tulips, thirty pale ones kneel, and the 
 
 Below that the visitor finds how easily it went, what else went well and what went wrong, research on what
 might help, their own hospital's figure with what would be usual there, and official advice on the first
-weeks at home. *Read this aloud* reads the answer.
+weeks at home. *Read this aloud* reads the answer, with a voice that is on the visitor's own computer. A
+voice on the internet would get to know what they tapped.
 
 ### A page for the appointment
 

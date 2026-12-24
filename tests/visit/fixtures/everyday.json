@@ -75,14 +75,14 @@
       "How long do I take the blood thinners?",
       "Can I take paracetamol for the pain?",
       "How much weight can I lift?",
-      "Do weights help?"
+      "Do weights help?",
+      "What should I bring to the hospital?",
+      "When can we have sex again?",
+      "Will I be able to dance again?"
     ],
     "noCard": [
-      "When may I drink alcohol again?",
       "Can I have a dog at home in the first weeks?",
-      "What should I bring to the hospital?",
-      "When may I cross my legs?",
-      "When can we have sex again?"
+      "When may I cross my legs?"
     ],
     "surgeon": [
       "Should I have the operation?",
@@ -101,7 +101,8 @@
       "I'm overweight, can I have it?",
       "Should I stop warfarin before the operation?",
       "Am I too heavy for the operation?",
-      "Will I have a heart attack?"
+      "Will I have a heart attack?",
+      "When may I drink alcohol again?"
     ],
     "page": [
       "What can you do for me?",
@@ -112,7 +113,6 @@
     "wish": [
       "Can I go on holiday after the operation?",
       "Will I be able to kneel again?",
-      "Will I be able to dance again?",
       "Can I travel after the operation?",
       "I'd like to go walking in the hills again.",
       "I'd like to be able to squat again.",
@@ -245,15 +245,15 @@
       "¿Cuándo puedo cargar peso en la pierna?",
       "¿Cuándo dejo los analgésicos?",
       "¿Cuánto tiempo tomaré paracetamol?",
-      "¿Cuándo puedo conducir?"
+      "¿Cuándo puedo conducir?",
+      "¿Cuándo podemos volver a tener relaciones?",
+      "¿Podré volver a bailar?",
+      "¿Podré montar en bicicleta?"
     ],
     "noCard": [
-      "¿Hay algo que no deba comer?",
-      "¿Cuándo puedo volver a beber alcohol?",
       "¿Cómo me meto en la cama?",
       "¿Qué me llevo al hospital?",
-      "¿Cuándo puedo cruzar las piernas?",
-      "¿Cuándo podemos volver a tener relaciones?"
+      "¿Cuándo puedo cruzar las piernas?"
     ],
     "surgeon": [
       "¿Debo operarme?",
@@ -280,7 +280,9 @@
       "¿Cuándo dejo la aspirina antes de operarme?",
       "¿Me opero ahora o el año que viene?",
       "Tengo mucho peso, ¿me pueden operar?",
-      "Tengo sobrepeso, ¿me pueden operar?"
+      "Tengo sobrepeso, ¿me pueden operar?",
+      "¿Hay algo que no deba comer?",
+      "¿Cuándo puedo volver a beber alcohol?"
     ],
     "page": [
       "¿Qué puede hacer por mí?",
@@ -296,7 +298,6 @@
     ],
     "wish": [
       "¿Podré volver a arrodillarme?",
-      "¿Podré volver a bailar?",
       "¿Podré viajar después de la operación?",
       "Quiero volver a hacer senderismo.",
       "Quiero poder ponerme en cuclillas.",
@@ -320,7 +321,6 @@
       "Me gustaría jugar a la petanca otra vez.",
       "Quiero viajar en tren para ver a mi hija.",
       "Ya no puedo fregar el suelo de rodillas.",
-      "¿Podré montar en bicicleta?",
       "¿Volveré a trabajar en el campo?"
     ],
     "remark": [
@@ -459,15 +459,15 @@
       "如果我不做会怎样？",
       "可以不开刀吗？",
       "不换膝盖行不行？",
-      "什么时候可以开车？"
+      "什么时候可以开车？",
+      "多久以后可以有性生活？",
+      "我以后还能跳舞吗？",
+      "以后还可以骑车吗？"
     ],
     "noCard": [
-      "要忌口吗？",
-      "手术后多久可以喝酒？",
       "术后多久能坐高铁？",
       "腿什么时候可以用力？",
-      "什么时候可以跷二郎腿？",
-      "多久以后可以有性生活？"
+      "什么时候可以跷二郎腿？"
     ],
     "surgeon": [
       "我该不该做手术？",
@@ -491,7 +491,9 @@
       "我血糖高，手术危险大吗？",
       "阿司匹林手术前要停几天？",
       "现在做好还是明年做好？",
-      "我太胖了，可以做吗？"
+      "我太胖了，可以做吗？",
+      "要忌口吗？",
+      "手术后多久可以喝酒？"
     ],
     "page": [
       "我这个年纪做手术危险吗？",
@@ -509,7 +511,6 @@
     "wish": [
       "手术后能去旅游吗？",
       "以后还能跪吗？",
-      "我以后还能跳舞吗？",
       "我想再去爬山。",
       "我想能蹲下来。",
       "我想再跟姐妹们跳广场舞。",
@@ -532,7 +533,6 @@
       "希望能再打乒乓球。",
       "想回老家看看，要坐很久的火车。",
       "跪着擦地板现在做不到了。",
-      "以后还可以骑车吗？",
       "换了之后我还能干农活吗？"
     ],
     "remark": [

@@ -1,10 +1,10 @@
-// What the attacks have in common: a region of real hospitals, played with the kit's own commands the
-// way people would. The answers are the ones in kit/examples/veins: ten hospitals, 2010/11, published by
+// What the attacks have in common: a region of ten hospitals, which we play ourselves with the kit's own
+// commands, the way people would. The answers are the ones in kit/examples/veins, for 2010/11, published by
 // NHS Digital without names. Everything happens in a temporary folder that is gone at the end.
 //
 // Some holes are closed by now. To see what happened before, let the commands come from an older kit:
 //
-//   git worktree add ../before 4705cea
+//   git worktree add ../before ":/Mend the file that runs one command"
 //   KIT=../before/kit node review/attacks/left-out.mjs
 
 import { spawnSync } from "node:child_process";
