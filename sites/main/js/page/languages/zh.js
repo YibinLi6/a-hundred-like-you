@@ -992,6 +992,8 @@ const sentences = {
   "Which hospitals could I choose from, and how long is the wait at each?": "我可以选哪些医院？每家要等多久？",
   "What could happen if I waited, or tried exercise first?": "如果我再等一等，或先试试锻炼，可能会怎么样？",
   "What can I do if my own exercises are not enough, and who can send me for more help?": "如果自己锻炼还不够，我还能做什么？谁可以帮我转介，得到更多帮助？",
+  "How long is the kind of new knee you use likely to last at my age, and what happens if it wears out?": "在我这个年龄，您用的这种人工膝关节大概能用多少年？如果磨损了怎么办？", // not read yet
+  "How long is the kind of new hip you use likely to last at my age, and what happens if it wears out?": "在我这个年龄，您用的这种人工髋关节大概能用多少年？如果磨损了怎么办？", // not read yet
   "Which number should I call, day or night, if something worries me after the operation?": "手术后如果有什么事让我担心，不管白天还是晚上，应该打哪个电话？",
   "What should I have ready at home, and which aids can I borrow?": "家里我应该准备好什么？可以借哪些辅助用具？",
   "I live alone. What must be in place before you send me home, and who will arrange it?": "我一个人住。让我回家之前，必须安排好什么？由谁来安排？",
@@ -1013,6 +1015,13 @@ const sentences = {
   "This is what my job asks of my legs. When could I go back, and what should change at first?": "我的工作对腿的要求是这样的。我什么时候可以回去工作？刚开始应该改变什么？",
   "How soon may I try to kneel on the new knee, and how will I know that it is ready?": "多久以后我可以试着用新换的膝关节跪下？怎么知道可以了？",
   "How will we know that I am on track, and what do we do if I'm not?": "怎么知道我恢复得顺不顺利？如果不顺利，该怎么办？",
+  "How much weight may I put on the leg, and who will be with me for the first steps?": "我动过手术的腿可以承受多少重量？走头几步时，谁会陪在我身边？", // not read yet
+  "When may I fly, or sit for hours in a car or a train, and do I need anything against blood clots?": "我什么时候可以坐飞机，或者坐几个小时的汽车、火车？需要用什么来预防血栓吗？", // not read yet
+  "When may I have sex again, and is there any position I should avoid?": "我什么时候可以恢复性生活？有没有应该避免的姿势？", // not read yet
+  "Which sports may I go back to, and when? Which should I leave out?": "我可以重新做哪些运动？什么时候可以开始？哪些最好不要做？", // not read yet
+  "How long may the skin stay numb and the joint feel warm or click, and when should I call you?": "皮肤发麻、关节发热或有响声，多长时间内算正常？什么时候我应该给您打电话？", // not read yet
+  "How long will the operation take, and can I be asleep or drowsy for it?": "手术要做多久？手术时我可以睡着，或者半睡半醒吗？", // not read yet
+  "When must I stop eating and drinking, and which of my medicines may I take that day?": "我从什么时候起不能再吃东西、喝水？平时吃的药，哪些当天可以吃？", // not read yet
 
   // --- The guide's bar at the foot of the page ----------------------------------------------------
 
