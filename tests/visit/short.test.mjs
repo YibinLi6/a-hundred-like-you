@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { after, test } from "node:test";
 import { load } from "../agents/helpers/source.mjs";
-import { close } from "../agents/helpers/web.mjs";
+import { close, openPage } from "../agents/helpers/web.mjs";
 import { hearing } from "./helpers/understanding.mjs";
 
 const { isInEnglish } = await load("sites/main/js/openly/english.js");
@@ -309,4 +309,26 @@ test("what goes well is no goal, and neither is a word said in fun", async () =>
     ["He walks easily", [], 0], ["The stairs I manage easily", [], 0], ["Walking is no bother, it's the stairs", ["stairs"]], ["I can stand and do the ironing, no bother", [], 0], ["We can manage the stairs, no trouble, but not the bath", ["wash"]],
     ["sleeping well", ["night"]], ["He sleeps fine", [], 0], ["My wife would kill me", [], 0], ["I can only do the stairs holding on with both hands", ["stairs"]],
   ]);
+});
+
+// The page opens in English, and many answer it with two words and no more. Without an AI only these lists hear them.
+const BARE = {
+  es: { shop: ["ir a comprar", "ir a la compra", "hacer la compra", "ir de compras", "ir al supermercado"], stairs: ["subir escaleras"], walk: ["ir a la montaña"], kneel: ["jugar con mis nietos"], "": ["bailar", "ir a misa", "ponerme los calcetines"] },
+  fr: { shop: ["faire les courses", "aller au marché"], stairs: ["monter les escaliers"], night: ["dormir toute la nuit"], kneel: ["jouer avec mes petits-enfants"], "": ["mettre mes chaussettes", "aller à la messe"] },
+  de: { shop: ["einkaufen gehen", "auf den Markt gehen"], stairs: ["Treppen steigen"], night: ["durchschlafen"], kneel: ["wieder knien", "mit meinen Enkeln spielen"], "": ["tanzen", "Socken anziehen", "in die Kirche gehen"] },
+  it: { shop: ["fare la spesa", "andare al mercato"], stairs: ["salire le scale"], kneel: ["giocare con i nipotini"], transport: ["prendere la metro"], "": ["ballare", "andare a messa"] },
+  pt: { shop: ["ir às compras", "ir à feira"], stairs: ["subir escadas"], kneel: ["brincar com os meus netos"], transport: ["andar de metro"], "": ["calçar as meias", "ir à igreja"] },
+  pl: { shop: ["chodzić na zakupy"], stairs: ["wejść po schodach"], kneel: ["bawić się z wnukami"], "": ["tańczyć", "zakładać skarpetki"] },
+  ro: { shop: ["să merg la piață", "să fac cumpărături"], stairs: ["să urc scările"], kneel: ["să mă joc cu nepoții"], transport: ["să merg cu metroul"], "": ["să merg la biserică"] },
+  tr: { shop: ["alışverişe gitmek", "pazara gitmek"], stairs: ["merdiven çıkmak"], kneel: ["torunlarımla oynamak"], transport: ["metroya binmek"], "": ["çorap giymek", "camiye gitmek"] },
+  zh: { shop: ["去买菜", "去买东西"], stairs: ["上楼梯"], kneel: ["陪孙子玩"], transport: ["坐地铁"], "": ["去教堂", "打麻将"] },
+};
+for (const [code, cases] of Object.entries(BARE)) test(`${code}: a wish of two or three words is heard, turns the page into its language and goes to no desk`, async () => {
+  for (const [goal, texts] of Object.entries(cases)) for (const text of texts) {
+    const { agents, visit } = await openPage({ none: true }), asked = [];
+    agents.askVisitor = async ({ request }) => { asked.push(request); return "decline"; };
+    await agents.send(text);
+    // What nobody was asked about is kept in their own words.
+    assert.deepEqual([visit.goals.map(({ question, quote }) => question?.replace("knee-", "") ?? `"${quote}"`), visit.finder.language, asked], [[goal || `"${text}"`], code, []], text);
+  }
 });

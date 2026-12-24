@@ -13,6 +13,7 @@ import { HAN, long } from "./phrases.js";
 import { firstGuess, languageOf, likeliestOf } from "./language.js";
 import { OTHER_LANGUAGES } from "./other-languages.js";
 import { clauses, contentWords, fold, withoutOpening } from "./quotes.js";
+import { isTheWayToTheShops } from "./to-the-shops.js";
 import { asksOpenly, isQuestion } from "./questions.js";
 import { byRank, desksOn, hasNoCard, learnTopics, topicsIn } from "./topics.js";
 
@@ -95,7 +96,8 @@ export const COMPANY = {
   garden: { weak: true },
   grandchildren: { weak: true },
   grandkids: { weak: true },
-  trust: { only: /trust (?:my|her|his|the knee|this|that|it|your)/ },
+  // "I can't trust it on the stairs" is about the knee, and "Can I trust that?" about what the page shows.
+  trust: { only: /trust (?:(?:my|her|his|your)(?! (?:\w+ )?(?:surgeons?|doctors?|consultant|hospital|gp|physio\w*|nurses?|numbers?|figures?|page|site|results?|answers?)\b)|(?:the|this|that) (?:\w+ )?(?:knee|leg|hip|joint|side)\b|(?:it|this|that) (?:on|to|with|again|when|going|outside|down|up|any ?more|yet|not)\b)|\b(?:cant|cannot|couldnt|dont|doesnt|didnt|wont|never|not|longer|hardly|barely) (?:\w+ ){0,2}trust it\b/ },
   fall: { not: new RegExp(`fall asleep|fall ill|${IN_CASE.source}`) },
   falls: { not: IN_CASE },
   falling: { not: /falling asleep/ },
@@ -159,7 +161,12 @@ export const NEVER_ASKED = [
   { find: /\bladders?\b|climb(?:ing)? (?:a |the |up )?(?:mountain|hill|tree)|爬[^ ]{0,3}山|登山|爬梯子/, closest: ["stairs", "walk"] },
   { find: /\b(?:yoga|pilates|gym|squat|squatting|crouch|crouching|cuclillas|sentadillas|agach\w*)\b|蹲|瑜[伽珈]/, closest: { knee: ["kneel"], hip: ["socks"] } },
   { find: /\b(?:drive|driving|conducir|manejar|conduire|autofahren|auto fahren|guidare|conduzir|dirigir|prowadzic|conduc)\b|araba kullan|[开開](?:不了)?[车車]/, closest: ["transport"] },
-  { find: /\b(?:fly|flying|flight to|(?<=\b(?:a|the|by|my|our|next) )plane|aeroplane|holiday|cruise|avion|volar|viaj(?:ar|e|es|o)|vacaciones)\b|[飞飛][机機]|旅[游遊行]|度假|出[国國]/, closest: ["transport", "walk"] },
+  { find: /\b(?:fly|flying|flight to|(?<=\b(?:a|the|by|my|our|next) )plane|aeroplane|holiday|cruise|avion|volar|viaj(?:ar|e|es|o)|vacaciones|voyag(?:e|er|es)|(?:ver)?reisen|viaggi(?:o|are)?|podroz\w*|calator\w*|seyahat\w*)\b|[飞飛][机機]|旅[游遊行]|度假|出[国國]/, closest: ["transport", "walk"] },
+  // English has a longer list for such wishes, in openly/wishes.js of the main page.
+  { find: /\b(?:a (?:la )?(?:misa|iglesia|messe)|a leglise|in die kirche|zur (?:kirche|messe)|(?:a|in) (?:messa|chiesa)|a (?:missa|igreja)|do kosciola|na msze|la biserica|camiye)\b|教堂|[寺庙廟]/, closest: ["walk", "transport"] },
+  { find: /\b(?:al (?:cine|teatro|cinema)|au (?:cinema|theatre)|ins (?:kino|theater|konzert)|a teatro|ao (?:cinema|teatro)|do (?:kina|teatru)|la (?:cinema|teatru)|sinemaya|tiyatroya|pescar(?:e)?|pesca|peche(?:r)?|angeln|lowic|wedkowac|na ryby|pescui\w*|balik tut\w*)\b|看(?:[电電]影|[戏戲])|[钓釣][鱼魚]/, closest: ["walk", "transport"] },
+  { find: /\b(?:(?:salir|quedar) con (?:\w+ )?amig[oa]s|sortir avec (?:\w+ )?amie?s|mit (?:\w+ )?freund\w* (?:aus|weg|treff)\w*|uscire con (?:\w+ )?amic\w*|sair com (?:\w+ )?amig[oa]s|wychodzic z (?:\w+ )?przyjac\w*|ies cu (?:\w+ )?priet\w*|arkadas\w* (?:\w+ )?cik\w*)\b|朋友[^ ]{0,2}(?:出去|聚)/, closest: ["walk", "stand"] },
+  { find: /麻[将將]|打牌|下棋/, closest: ["stand", "walk"] },
   { find: /\b(?:sex(?! only)|love life|make love|intimate|intimacy|sexo|tener relaciones|hacer el amor)\b|性生活|同房/, closest: ["pain", "night"] },
   { find: /cross my legs|sit cross|cruzar las piernas|[盘盤][^ ]{0,3}腿|二郎腿/, closest: ["pain", "stand"] },
   { find: /\b(?:carry|carrying|lifting|lift(?= (?:my|her|his|our|their|the|a|an|up|him|them|it|heavy|things|weights|boxes|shopping|bags|anything|something|some|grand\w*|children|kids|babies)\b)|(?<=\b(?:to|can|cant|cannot|couldnt|could|i|and|or|still|again|ever) )lift|en brazos|levantar (?:peso|cosas)|cargar)\b|抱(?:着|著|起|[不得]?[动動了])?(?:小|外)?[孙孫孩娃]|[提搬拎扛](?:[不得][动動了起])?(?:重|[东東]西|菜)|(?:[东東]西|菜)[也都就]?[提搬拎扛]不/, closest: ["shop", "work"] },
@@ -167,12 +174,12 @@ export const NEVER_ASKED = [
   { find: DYING, closest: [] },
   { find: DIE, closest: [] },
   { find: ANAESTHETIC, closest: [] },
-  { find: /\b(?:kneel|kneeling|pray|praying|arrodill\w*|de rodillas|rezar)\b|跪|拜佛|[祷禱]告/, joint: "hip", closest: ["socks", "stand"] },
+  { find: /\b(?:kneel|kneeling|pray|praying|arrodill\w*|de rodillas|rezar|\w?agenouill\w*|a genoux|hinknien|knien|inginocchi\w*|in ginocchio|ajoelh\w*|de joelhos|u?klek\w*|klecz\w*|ingenunch\w*|in genunchi|diz cok\w*|namaz\w*|secde\w*)\b|跪|拜佛|[祷禱]告/, joint: "hip", closest: ["socks", "stand"] },
   { find: /\ball fours\b|\bcrawl(?:ing)?\b|(?<=\b(?:on|onto|off|from) (?:the|a|my|our|his|her) )(?:carpet|rug|playmat)\b/, not: /trip|slip|stumbl|stain|caught|catch|\bfall|\bfell\b|walk|into bed|traffic|swim|\bfront\b|\bpool\b|\bstrokes?\b|\bskin\b/, joint: "hip", closest: ["socks", "stand"] },
-  { find: /\b(?:garden|gardening|allotment|weeding|jardin\w*|huerto)\b|花[园園]|[园園][艺藝]|菜[园園地]|[种種](?:不[了成])?[花菜]/, joint: "hip", closest: ["work", "stand"], weak: true },
-  { find: /\bgive way|gives way|giving way|\bfalling\b(?! asleep)|\bfalls?\b(?! asleep)|\bme falla\b|\bse me dobla\b|\bcaer(?:me|se)\b|打[软軟]|(?:[髋髖胯腿]|[关關][节節])[^ ]{0,5}[软軟](?!骨)|[摔跌]倒/, not: IN_CASE, joint: "hip", closest: ["walk", "stairs"] },
-  { find: /\b(?:grandchildren|grandkids|grandson|granddaughter|niet[oa]s?)\b|[孙孫][子女儿兒]/, joint: "hip", closest: ["stand", "walk"], weak: true },
-  { find: /\b(?:socks?|tights|(?<!(?:compression|surgical|support|pressure|embolism|ted|flight) )stockings|shoes?|laces|dressed|toenails?|calcetin\w*|zapat\w*|cordones|vestir(?:me|se)|pantalon\w*)\b|[袜襪]子|穿(?:不[了上]|[個个])?[鞋衣]|鞋[也都]?穿不|鞋[带帶]|[裤褲]子|[剪修][^ ]{0,4}[趾指]甲/, not: /\bin (?:my|your|his|her|our|their) shoes\b/, joint: "knee", closest: ["wash"] },
+  { find: /\b(?:garden|gardening|allotment|weeding|jardin\w*|huerto|potager|garten\w*|giardin\w*|orto|jardim|horta|ogrod\w*|gradin\w*|bahce\w*)\b|花[园園]|[园園][艺藝]|菜[园園地]|[种種](?:不[了成])?[花菜]/, joint: "hip", closest: ["work", "stand"], weak: true },
+  { find: /\bgive way|gives way|giving way|\bfalling\b(?! asleep)|\bfalls?\b(?! asleep)|\bme falla\b|\bse me dobla\b|\bcaer(?:me|se)\b|\b(?:se derob\w*|tomber|\w*knicken|hinfallen|sturzen|cadere|cair|przewroc\w*|upasc|sa cad|dusmek\w*)\b|打[软軟]|(?:[髋髖胯腿]|[关關][节節])[^ ]{0,5}[软軟](?!骨)|[摔跌]倒/, not: IN_CASE, joint: "hip", closest: ["walk", "stairs"] },
+  { find: /\b(?:grandchildren|grandkids|grandson|granddaughter|niet[oa]s?|petite?s? (?:enfants|fils|filles?)|enkel\w*|nipot\w*|net[oa]s?|wnu\w*|nepot\w*|torun\w*)\b|[孙孫][子女儿兒]/, joint: "hip", closest: ["stand", "walk"], weak: true },
+  { find: /\b(?:socks?|tights|(?<!(?:compression|surgical|support|pressure|embolism|ted|flight) )stockings|shoes?|laces|dressed|toenails?|calcetin\w*|zapat\w*|cordones|vestir(?:me|se|mi|si)|pantalon\w*|chaussettes?|chaussures?|lacets|enfiler|socken|strumpf\w*|schuhe?|schnursenkel|anziehen|calzin[io]|calze|scarp[ae]|meias|sapatos?|calcar|skarpet\w*|buty|butow|ubrac|ubierac|sosete\w*|pantof\w*|imbrac\w*|cora[pb]\w*|ayakkabi\w*|giyin\w*)\b|[袜襪]子|穿(?:不[了上]|[個个])?[鞋衣]|鞋[也都]?穿不|鞋[带帶]|[裤褲]子|[剪修][^ ]{0,4}[趾指]甲/, not: /\bin (?:my|your|his|her|our|their) shoes\b/, joint: "knee", closest: ["wash"] },
 ];
 
 // Whether to have it, and whether it is worth it, are not goals. The guide answers those.
@@ -620,6 +627,14 @@ export class Words {
     return best;
   }
 
+  // Where a folded text first names walking or the shopping: see to-the-shops.js.
+  #waysOf(joint, language) {
+    const other = (language ?? "en") === "en" ? null : OTHER_LANGUAGES[language]?.goals ?? {};
+    const firstOf = (id) => (folded) => (this.lists.get(id) ?? []).map(({ find }) => find.exec(folded)).filter(Boolean).sort((one, two) => one.index - two.index)[0] ?? null;
+    const [walks, shops] = ["walk", "shop"].map((goal) => (other ? (folded) => other[goal]?.exec(folded) ?? null : firstOf(`${joint}-${goal}`)));
+    return { walks, shops };
+  }
+
   /** The nearest questions for something nobody was asked about, or null when it was not that. */
   neverAsked(clause, joint, { weak = true } = {}) {
     const entry = this.#neverAskedEntry(clause, joint, weak);
@@ -672,7 +687,9 @@ export class Words {
         unasked.push({ quote, closest });
         continue;
       }
+      const isOnlyTheWay = ids.includes(`${joint}-shop`) && isTheWayToTheShops(fold(clause.text).text, this.#waysOf(joint, language), fold(text).text);
       for (const question of ids) {
+        if (isOnlyTheWay && suffixOf(question) === "walk") continue;
         const known = goals.get(question);
         if (!known || (strong && !known.strong)) goals.set(question, { question, quote, strong });
       }

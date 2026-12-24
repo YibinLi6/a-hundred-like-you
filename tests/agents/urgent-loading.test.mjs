@@ -77,7 +77,7 @@ test("a file that does not come leaves a line in the console, and the message go
 test("a short message that could be several languages is read in all of them, except the broken one", async () => {
   const warn = mock.method(console, "warn", () => {});
   try {
-    assert.equal((await urgentSign("dolore al petto")).lines[0].lang, "it");
+    assert.equal((await urgentSign("fitte al petto")).lines[0].lang, "it");
   } finally {
     warn.mock.restore();
   }

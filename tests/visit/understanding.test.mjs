@@ -20,9 +20,10 @@ import { compare, hearing, openHalf, sealedHalf, sums } from "./helpers/understa
 // a message says about the joint, about their life, and whether somebody needs help today. A false alarm is a number to
 // call that nobody needs. There is one more of them in the sealed half, and two in the open one, since the page knows
 // more signs of an emergency: it notices 11 more people who need help today. An infection of 2022 reads like one of today.
+// The exam lost one thing heard, 161 and not 162, when "walk to the shops" became one wish: the readers note two there.
 const BAR = {
-  open: { heard: 221, invented: 6, mistaken: 5, wrongJoint: 1, wrongPerson: 0, forThem: 42, noticed: 48, needless: 4, life: 53, inventedLife: 1, urgent: 20, falseAlarms: 2 },
-  sealed: { heard: 162, invented: 48, mistaken: 33, wrongJoint: 0, wrongPerson: 0, forThem: 35, noticed: 48, needless: 4, life: 27, inventedLife: 7, urgent: 10, falseAlarms: 2 },
+  open: { heard: 223, invented: 6, mistaken: 5, wrongJoint: 1, wrongPerson: 0, forThem: 42, noticed: 48, needless: 4, life: 53, inventedLife: 1, urgent: 20, falseAlarms: 2 },
+  sealed: { heard: 161, invented: 46, mistaken: 31, wrongJoint: 0, wrongPerson: 0, forThem: 35, noticed: 48, needless: 4, life: 27, inventedLife: 7, urgent: 10, falseAlarms: 2 },
 };
 const AT_LEAST = ["heard", "forThem", "noticed", "life", "urgent"];
 // What doesn't reach the bar today. It has a test of its own below, and must not get worse than this.

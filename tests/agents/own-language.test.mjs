@@ -48,10 +48,16 @@ test("a few English words bring the English ones and no other language, though t
 });
 
 test("a word that could be in any language is looked for in the one of the browser first", async () => {
-  assert.deepEqual(await after("escaleras", "es-MX"), ["en", "es", "de", "pl", "zh"]);
+  assert.deepEqual(await after("escalones", "es-MX"), ["en", "es", "de", "pl", "zh"]);
+});
+
+test("a doing that only one language has a word for brings that one, whatever the browser speaks", async () => {
+  assert.deepEqual(await after("durchschlafen", "en-GB"), ["en", "es", "de", "pl", "zh"]);
+  assert.deepEqual(await after("subir escaleras", "en-GB"), ["en", "es", "de", "pl", "zh"]);
+  assert.deepEqual(await after("merdiven", "en-GB"), ["en", "es", "de", "pl", "tr", "zh"]);
 });
 
 test("only a word that fits no language brings them all, and then it is understood", async () => {
-  assert.equal((await after("merdiven")).length, 10);
-  assert.deepEqual(topicsIn("merdiven"), ["stairs"]);
+  assert.equal((await after("basamak")).length, 10);
+  assert.deepEqual(topicsIn("basamak"), ["stairs"]);
 });

@@ -4,7 +4,7 @@
 // people type as it does in what an AI writes.
 
 import { joined, sentencesOf } from "../agents/caption.js";
-import { clauses } from "../agents/quotes.js";
+import { clauses, fold } from "../agents/quotes.js";
 import { facts } from "./page/facts.js";
 import { sentencesIn } from "./sentences.js";
 
@@ -14,6 +14,14 @@ const NOT_TOLD = ["ownWords", "partial", "both", "redone", ABROAD, "paid", "wait
 const SPANS = new Set(["day", "week", "fortnight", "month", "year"]), LONGEST = 40; // years. More is somebody's age
 const isTheirAnswer = ({ unit, values }) => unit === "month" && values.length === 1 && values[0] === 6; // when people were asked
 const FIGURE = /\[(count|everyone):([a-z-]+)\]/;
+
+// "Can I trust this knee on the stairs?" and "No me fío de la rodilla" doubt a leg, and no figure. But "Can I trust this for
+// a new knee?" and "¿Son fiables las cifras de rodilla?" ask about ours. The words are folded, in ten languages.
+const LEG = new RegExp("(?<!\\b(?:for|after|about|with|para|pour|apres|fur|nach|per|dopo|depois|dla|po|pentru|dupa|icin) (?:\\w+ ){0,2})\\b(?:knees?|legs?|hips?|joints?|rodillas?|piernas?|cadera|genoux?|jambes?|hanche|knien?|beine?n?|hufte|ginocchi[oa]|gamb[ae]|anca|joelhos?|pernas?|quadril|kolan\\w*|nog[aeiio]\\w*|biodr\\w*|genunchi\\w*|picior\\w*|sold\\w*|diz\\w*|baca[gk]\\w*|kalca\\w*)\\b|[膝腿髋髖胯]|\\btrust (?:it|this|that) (?:on|to|with|again|not|when|going|outside|down|up)\\b");
+const OF_FIGURES = /number|figure|percent|stat[isz]|result|answer|\bdat[aeio]s?\b|numer|cifr|chiffre|donnee|repon|zahl|\bdaten|angabe|antwort|rispost|\bdados|respost|respond|contest|liczb|\bdan[ey]|odpowied|raspun|rakam|\bsayi|\bveri|cevap|yanit|%|[数數][字据據]|[统統][计計]|回答|回[复復]/;
+const isAboutTheLeg = (sentence) => { const { text } = fold(sentence); return LEG.test(text) && !OF_FIGURES.test(text); };
+/** Whether somebody asks what our figures are worth when most people did not answer. */
+const doubtsTheFigures = (finder, words) => finder.sentencesWith("doubt", words).some((one) => !isAboutTheLeg(one));
 
 // The guard's readers of shares and times. They come with the first message, as all of the guard does, so that the page
 // opens fast. Until then nothing is found.
@@ -50,7 +58,7 @@ export function whatElse(finder, words) {
     theirs,
     then: [...said, ...(asking.length ? asking : [words])].some(isThen),
     years: finder.asks("inYears", words) || times.some(({ unit, values }) => unit === "year" && Math.max(...values) >= 2),
-    doubt: finder.wordsFor("doubt", words) !== "",
+    doubt: doubtsTheFigures(finder, words),
     notTold: NOT_TOLD.find(found) ?? "",
     choice: finder.isAboutTheChoice(words) && clauses(words).some(({ text }) => finder.asksWhetherToOperate(text)),
   };
@@ -59,7 +67,7 @@ export function whatElse(finder, words) {
 /** Fetches what the page has to know for whatElse(). It never fails: without it a figure of theirs is passed over, or ours is left out. */
 export async function learnWhatElse(finder, words) {
   readers ??= await fetchReaders();
-  if (!finder.wordsFor("doubt", words)) return;
+  if (!doubtsTheFigures(finder, words)) return;
   known = await facts().catch(() => null);
 }
 
