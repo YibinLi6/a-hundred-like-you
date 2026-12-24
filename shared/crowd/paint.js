@@ -1,7 +1,7 @@
 // How a whole crowd is painted, those further back first. On the screen, in SVG and on paper alike.
 import { FRAME, joints } from "./body.js";
 import { figure } from "./figure.js";
-import { tints } from "./people.js";
+import { SKIN, tints } from "./people.js";
 import { SvgPen } from "./pen.js";
 
 const S = new Float64Array(FRAME);
@@ -21,16 +21,18 @@ export function between(from, to, t) {
   return mixed;
 }
 
-const strong = new WeakMap();
+const WHITE = "#FFFFFF", BLACK = "#000000", strong = new WeakMap();
 /**
  * The same scene with its three groups further apart, for people who need more contrast. On a dark
  * ground there is a lot of room above it, and the light ones must not outshine the counted ones. There
- * nothing darker can be told from the ground, so the plain figures have a light line around them.
+ * nothing darker can be told from the ground, so those in the shade have a light line around them.
  */
 export function bolder(scene) {
   if (!strong.has(scene)) {
-    const [r, g, b] = rgb(scene.ground), dark = 0.3 * r + 0.59 * g + 0.11 * b < 128, pale = blend(scene.pale, "#FFFFFF", dark ? 0.35 : 0.65);
-    strong.set(scene, { ...scene, quiet: blend(scene.quiet, "#000000", dark ? 0.35 : 0.4), pale, ...(dark && { line: pale }) });
+    const [r, g, b] = rgb(scene.ground), dark = 0.3 * r + 0.59 * g + 0.11 * b < 128, pale = blend(scene.pale, WHITE, dark ? 0.35 : 0.65), deeper = (colour, by = dark ? 0.35 : 0.44) => blend(colour, BLACK, by);
+    // Faces that are lighter than the clothes around them get lighter still. The brown ones on a light ground get darker, and their clothes only half as much.
+    const shade = scene.shade.map((colour, i) => (dark || i < 6 ? (i % 3 ? deeper(colour) : blend(colour, WHITE, 0.4)) : deeper(colour, i > 6 ? 0.2 : 0.44)));
+    strong.set(scene, { ...scene, quiet: deeper(scene.quiet), pale, shade, ...(dark && { line: pale }) });
   }
   return strong.get(scene);
 }
@@ -38,13 +40,41 @@ export function bolder(scene) {
 /** The gaps stay visible when people are small, and stay thin when they are large. */
 export const gapAt = (scale) => Math.min(2.2, Math.max(1.5, 1.1 / scale));
 
-const colours = new WeakMap(); // person -> { scene, tint }
-/** The colours of a person in a scene, worked out once. */
-export function tintsOf(who, scene) {
+const colours = new WeakMap(); // person -> { scene, own, shade, half }
+/** The colours of a person in a scene, worked out once: their `own`, or those in the `shade` or in `half` light. */
+export function tintsOf(who, scene, light = "own") {
   let known = colours.get(who);
-  if (known?.scene !== scene) colours.set(who, (known = { scene, tint: tints(who, scene) }));
-  return known.tint;
+  if (known?.scene !== scene) colours.set(who, (known = { scene, own: tints(who, scene) }));
+  return (known[light] ??= LIGHTS[light](who, known.own, scene));
 }
+
+/** Somebody's colours, all in one plain tone. */
+const plain = (own, tone) => ({ ...Object.fromEntries(Object.keys(own).map((key) => [key, tone])), ground: own.ground, bloom: [tone] });
+
+/** Somebody in few tones: one for the face, two for the clothes above the waist, and the `rest` for everything else. */
+function few(who, own, face, tones, rest) {
+  const [top, more] = who.dye[0] % 2 ? [...tones].reverse() : tones;
+  return { ...plain(own, rest), skin: face, lens: face, stocking: who.bare ? face : rest, hair: blend(rest, own.hair, 0.25), top, inner: more, trim: more, hat: more, pattern: more, bottom: who.top.kind === "sari" ? more : rest };
+}
+/** Light, brown and dark skin have colours of their own in the shade. */
+const kindOf = (who) => 3 * (SKIN.indexOf(who.skin) >> 1);
+
+const LIGHTS = {
+  /**
+   * Whoever is not counted stands in the shade. They keep their hair, their hat, their glasses and the cut of their
+   * clothes, in a few tones near the ground. Trousers, skirts and whatever they sit on have the plain tone.
+   */
+  shade(who, own, { quiet, shade, line }) {
+    if (!shade) return plain(own, quiet);
+    const [face, ...tones] = shade.slice(kindOf(who), kindOf(who) + 3);
+    return { ...few(who, own, face, tones, quiet), line: line ?? tones[1], ground: line ?? own.ground };
+  },
+  /** Whoever does it with more trouble stands in half light, all in the light tone and what lies next to it. */
+  half(who, own, { ground, pale, shade }) {
+    const tint = shade && isColour(pale) ? { ...few(who, own, blend(shade[kindOf(who)], WHITE, 0.35), [blend(pale, ground, 0.16), blend(pale, WHITE, 0.16)], pale), line: blend(pale, BLACK, 0.45) } : plain(own, pale);
+    return { ...tint, glass: own.ground };
+  },
+};
 
 function settle(pen, item, d) {
   const scale = item.k * item.who.tall;
@@ -53,34 +83,35 @@ function settle(pen, item, d) {
   return gapAt(scale * d > 0.6 ? scale : scale * d);
 }
 
-function drawEdge(pen, item, tint, d) {
-  const gap = settle(pen, item, d);
-  figure(pen, item.who, S, tint, { gap, hold: item.hold, silhouette: tint.ground, edge: true });
+/** Everybody has a thin edge in the colour of the ground, or whoever stands in the shade in that of the scene's `line`. */
+function drawEdge(pen, item, tint, d, { line = tint.ground }) {
+  const gap = settle(pen, item, d), { tone, pale = 0 } = item;
+  figure(pen, item.who, S, tint, { gap, hold: item.hold, silhouette: part(line, tint.ground, Math.max(tone, pale)), edge: true });
 }
 
 /** One of two colours, or something between them. The ends stay as they are, also if they are no colours. */
 const part = (a, b, t) => (t <= 0.02 ? a : t >= 0.98 ? b : blend(a, b, t));
 
-/**
- * The colours of somebody whose own ones show only in part. `tone` is how much of them, the rest is
- * one plain tone for the whole person: the quiet one, or with `pale` the light one of those who find
- * it harder. The gaps stay open, so that one can see the arms and legs, and how they manage.
- */
-export function faint(tint, scene, { tone = 0, pale = 1 } = {}) {
-  const plain = part(scene.quiet, scene.pale, pale), window = part(scene.quiet, tint.ground, pale), mixed = { ground: tint.ground, bloom: tint.bloom.map((colour) => part(plain, colour, tone)) };
-  for (const key in tint) mixed[key] ??= part(key === "glass" ? window : plain, tint[key], tone);
-  return mixed;
+/** Somebody's colours between two lights. */
+function mixed(from, to, t) {
+  if (t <= 0.02 || t >= 0.98) return t < 0.5 ? from : to;
+  const all = { ground: to.ground, bloom: to.bloom.map((colour) => blend(from.bloom[0], colour, t)) };
+  for (const key in to) all[key] ??= part(from[key], to[key], t);
+  return all;
 }
+
+/** Somebody is in the shade, or by `pale` on the way to half light, or by `tone` on the way to their own colours. */
+const lit = (who, scene, { tone, pale = 0 }) => (tone >= 0.98 ? tintsOf(who, scene) : mixed(pale >= 0.98 ? tintsOf(who, scene, "half") : mixed(tintsOf(who, scene, "shade"), tintsOf(who, scene, "half"), pale), tintsOf(who, scene), tone));
 
 /** The colours of somebody who is a flat shape. On paper the shape is empty, with a dark `line` around it. */
 export const flat = (tint, { line }) => (line ? { ...tint, ground: line } : tint);
 
-/** With neither colours nor the light tone people are a flat shape. */
+/** In a scene without `shade` whoever is not counted is a flat shape. */
 function paintPerson(pen, item, tint, d, scene) {
-  const { hold, tone, pale = 0, joined } = item;
-  if (tone < 0.02 && pale < 0.02) return figure(pen, item.who, S, flat(tint, scene), { gap: settle(pen, item, d), hold, silhouette: scene.quiet, edge: !joined });
-  if (!joined) drawEdge(pen, item, tint, d);
-  figure(pen, item.who, S, tone < 0.98 ? faint(tint, scene, { tone, pale }) : tint, { gap: settle(pen, item, d), hold });
+  const { who, hold, tone, pale = 0, joined } = item;
+  if (tone < 0.02 && pale < 0.02 && !scene.shade) return figure(pen, who, S, flat(tint, scene), { gap: settle(pen, item, d), hold, silhouette: scene.quiet, edge: !joined });
+  if (!joined) drawEdge(pen, item, tint, d, scene);
+  figure(pen, who, S, lit(who, scene, item), { gap: settle(pen, item, d), hold });
 }
 
 /** What people stand on has its own place, so that it stays there while they walk. */

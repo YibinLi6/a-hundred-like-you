@@ -9,11 +9,12 @@
 //   const { svg, width, height } = row("kneel", { count: 13, pitch: 16, size: 60 });   a line beside words
 //   element.innerHTML = picture({ scene: "kneel", counted: 12, partly: 30, width: 700, height: 160, mono: true });
 //
-// Those who do it with more trouble are `partly`: all in the light tone of the scene. With `mono`, for
-// paper without colour, people are black, hatched or an empty outline.
+// Those who do it with more trouble are `partly`, in half light. Whoever is not counted is `quiet` and stands
+// in the shade. With `mono`, for paper without colour, people are black, hatched or an empty outline.
 //
 // `x`, `y` is the ground between the feet and `size` the height of an average person, both in the
 // units your pen is set to. `colours` is a scene, or your own { ground, quiet, pale, accent, ink, wear: [4] }.
+// Without the nine colours of a `shade` whoever is quiet is a flat shape in that one tone.
 import { HEAD, L, PALM, R, FRAME, joints, mix } from "./body.js";
 import { figure } from "./figure.js";
 import { hundred, random, shuffle } from "./people.js";
@@ -22,7 +23,7 @@ import { SCENES, sceneOf } from "./scenes.js";
 import { HATCH, HOLE, SvgPen } from "./pen.js";
 import { rowsOf } from "./layout.js";
 import { COUNT, arrange, costume } from "./stage.js";
-import { faint, flat, gapAt, paintCrowd, tintsOf } from "./paint.js";
+import { flat, gapAt, paintCrowd, tintsOf } from "./paint.js";
 
 export { HATCH, POSES, SCENES, SvgPen, sceneOf };
 
@@ -44,17 +45,17 @@ const S = new Float64Array(FRAME);
 
 /**
  * Draws one person. `who` is a number from 0 to 99, or a person from `cast`. `from` and `t` draw a
- * moment between two poses. `quiet: true` draws a plain silhouette, `pale: true` everything in the
- * scene's light tone, `edge: true` a thin edge in the ground colour, for people who overlap. Returns
- * where the hands and the head are, so that you can put something into them.
+ * moment between two poses. `quiet: true` puts them into the shade, `pale: true` into half light, and
+ * `edge: true` draws a thin edge in the ground colour, for people who overlap. Returns where the hands
+ * and the head are, so that you can put something into them.
  */
 export function drawPerson(pen, { who = 0, pose = "stand", from, t = 1, facing = "right", x = 0, y = 0, size = 160, colours = SCENES.arrive, quiet = false, pale = false, edge = false, seed = 7 } = {}) {
   const person = typeof who === "number" ? cast(seed)[who % COUNT] : who, now = stance(pose, facing), k = (size / 100) * person.tall, base = pen.getTransform();
-  const angles = from && t < 1 ? mix(stance(from, facing).pose, now.pose, t) : now.pose, own = tintsOf(person, colours), tint = quiet ? flat(own, colours) : pale ? faint(own, colours) : own, gap = gapAt(k * base.a), hold = now.hold;
+  const angles = from && t < 1 ? mix(stance(from, facing).pose, now.pose, t) : now.pose, shape = quiet && !colours.shade, tint = shape ? flat(tintsOf(person, colours), colours) : tintsOf(person, colours, quiet ? "shade" : pale ? "half" : "own"), gap = gapAt(k * base.a), hold = now.hold;
   joints(person.body, angles, S);
   pen.setTransform(base.a * k, 0, 0, base.d * k, base.e + x * base.a, base.f + y * base.d);
-  if (edge && !quiet) figure(pen, person, S, tint, { gap, hold, silhouette: tint.ground, edge });
-  figure(pen, person, S, tint, { gap, hold, silhouette: quiet ? colours.quiet : null, edge });
+  if (edge && !shape) figure(pen, person, S, tint, { gap, hold, silhouette: tint.ground, edge });
+  figure(pen, person, S, tint, { gap, hold, silhouette: shape ? colours.quiet : null, edge });
   pen.setTransform(base.a, base.b, base.c, base.d, base.e, base.f);
   const at = (joint) => ({ x: x + S[joint * 3] * k, y: y + S[joint * 3 + 1] * k });
   return { right: at(R + PALM), left: at(L + PALM), head: at(HEAD) };
@@ -62,7 +63,7 @@ export function drawPerson(pen, { who = 0, pose = "stand", from, t = 1, facing =
 
 /**
  * Draws `count` people in `rows`, the first `doing` of them in colour and in `pose`, from the left of
- * the front row on. The others are plain silhouettes in the pose `rest`. `pose` and `rest` are names,
+ * the front row on. The others stand in the shade in the pose `rest`. `pose` and `rest` are names,
  * or lists of names to choose from; without `rest` people stand about, each in their own way.
  */
 export function drawPeople(pen, { count = COUNT, doing = count, pose, rest, rows = 2, x = 0, y = 0, width, height, colours = SCENES.arrive, seed = 7, sex } = {}) {
@@ -76,8 +77,8 @@ export function drawPeople(pen, { count = COUNT, doing = count, pose, rest, rows
 /**
  * `count` people close together in a line, as { svg, width, height }: for a small row beside words.
  * `from` is the number of the first one, `pitch` the distance from one to the next. They do what the
- * scene is about, with `partly: true` with more trouble and in the light tone, or with
- * `counted: false` they stand there as plain silhouettes. `mono` is for black and white print. The
+ * scene is about, with `partly: true` with more trouble and in half light, or with
+ * `counted: false` they stand there in the shade. `mono` is for black and white print. The
  * picture is as wide and high as they need, so that nobody is cut off. It is never wider than
  * count * pitch + 1.2 * size.
  */
