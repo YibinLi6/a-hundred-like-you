@@ -49,7 +49,7 @@ const OTHERS = {
 };
 
 // How the age mattered, where it did.
-const FEWER = { young: "60 yaşın altında bu sayı biraz daha düşüktü", old: "80 yaş ve üzerinde bu sayı biraz daha düşüktü" };
+const BY_AGE = { young: " ve 60 yaşın altında bu sayı biraz daha düşüktü", old: " ve 80 yaş ve üzerinde bu sayı biraz daha düşüktü", each: " ve bu sayfa bu sayıyı her yaş için ayrı ayrı sayabilir", none: "" };
 
 export default {
   label: { knee: "Diz protezi", hip: "Kalça protezi" },
@@ -77,7 +77,7 @@ export default {
   topics: { now: "ameliyattan önce nasıl olduğu", disability: "engelli olup olmamak", conditions: "başka hastalıklar", sex: "kadın ya da erkek olmak", long: "sorunun ne zamandır sürdüğü", anxious: "kaygılı ya da keyifsiz hissetmek" },
   sameAnswers: (n, topics) => `Bunlar, şu konularda sizinle aynı yanıtları veren ${n} kişi: ${topics}.`,
   everybody: (n, joint) => `Bunlar, yeni ${JOINT[joint].word} takılan ve bu soruyu yanıtlayan herkes: ${n} kişi.`,
-  ages: ({ joint, fewer }) => `Yeni ${JOINT[joint].word} takılanların çoğu 60 ile 79 yaş arasındaydı ve ${FEWER[fewer] ?? "yaş bu sayıyı az değiştiriyordu"}.`,
+  ages: ({ joint, byAge }) => `Yeni ${JOINT[joint].word} takılanların çoğu 60 ile 79 yaş arasındaydı${BY_AGE[byAge]}.`,
 
   wentWrong: ({ when, joint, wound, urine, allergy, bleeding, readmitted, again }) =>
     `${when} 100 kişiden ${wound} kişi yarayla ilgili sorun, ${urine} kişi idrarla ilgili sorun, ${allergy} kişi bir ilaca tepki, ${bleeding} kişi kanama bildirdi; ${readmitted} kişi yeniden hastaneye yatmış, ${again} kişi aynı ${JOINT[joint].from} yeniden ameliyat olmuştu.`,
@@ -124,7 +124,7 @@ export default {
   inEnglish: "Bu metin İngilizce. Yapay zekâ olmadan onu çeviremem.",
   byWords: "Yazdıklarınızda anahtar sözcükler aradım.",
   check: "Lütfen kontrol edin.",
-  keepRest: "Uyanları tutun, gerisini çıkarın.",
+  leaveOut: "Uymayanları çıkarın, sonra devam edin.",
   nothingNew: "Yazdıklarınızda anahtar sözcükler aradım ve yeni bir şey bulamadım.",
   noGoal: "Bunda bir hedef bulamadım. Sizin için önemli olana dokunun ya da başka sözcüklerle söyleyin.",
   otherFigure: "Öteki sayının nasıl hesaplandığını buradan kimse söyleyemez.",
@@ -141,6 +141,7 @@ export default {
   ifTheyDidWorse: (worse, everyone) => `Onlarda durum, formda yardım gerekenlerdeki kadar daha kötü olsaydı, herkes arasında 100 kişiden ${everyone} değil, ${worse} kişi olurdu.`,
   howSure: "Bu sayfadaki \"How sure is this?\" bölümü daha fazlasını anlatır.",
   nobodyCounted: "Bunu burada kimse saymadı. Sizin sağlık durumunuzdaki biri için riski cerrahınız söyleyebilir.",
+  sorry: "Başınız sağ olsun.",
   lasts: "Yeni bir eklemin ne kadar dayandığı kimseye sorulmadı. Cerrahınız bu konuda bilinenleri söyleyebilir.",
   notOurs: "Buna siz ve cerrahınız karar verirsiniz. Bu sayfa yalnızca başkalarında nasıl olduğunu gösterir.",
   noRanking: "Bu sayfa tek tek cerrahlar hakkında bir şey bilmez ve hastaneleri sıralamaz. Hastanenizin hangisi olduğunu söylerseniz, orada ameliyat olanlar için nasıl geçtiğini sorabilirim.",
@@ -170,7 +171,7 @@ export default {
   closest: (question, could) => `En yakın soru: Kaç kişi ${could}?`,
   whichJoint: "Dizinizle mi, kalçanızla mı ilgili?",
   choice: "Ameliyat olup olmamaya siz ve cerrahınız karar verirsiniz.",
-  keep: () => 'Doğru olanlarda "Keep" düğmesine dokunun.',
+  ifRight: "Doğruysa devam edin.",
   nothingHeard: "Bunda sayılacak bir şey bulamadım: yeniden ne yapabilmek istiyorsunuz? Şu anda birinin yardıma ihtiyacı varsa 999'u arayın, emin değilseniz 111'i.",
   thereAlready: "Bu zaten sayfada.",
   ofEveryone: "Bu, herkes içindir.",

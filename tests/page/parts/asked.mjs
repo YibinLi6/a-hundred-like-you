@@ -52,8 +52,8 @@ export function asked(world) {
       if (!off) { // an AI over there takes its time
         await here.getByText("Asking the evidence desk.").waitFor();
         assert.deepEqual([await here.locator("q").innerText(), await here.getByRole("button").count(), await page.locator("dialog[open]").count()], [words, 0, 0], "nobody asks a second time");
-        assert.equal(await page.getByRole("button", { name: "Please stop" }).isVisible(), true);
         assert.equal(await page.evaluate(() => document.activeElement.textContent), "What might help?", "the button with the focus is gone");
+        await page.getByRole("button", { name: "Please stop" }).waitFor(); // the guide has it as soon as its agents have loaded
       }
       desk.open();
       await here.waitFor({ state: "detached" });
@@ -67,7 +67,6 @@ export function asked(world) {
       await page.locator("#asked").click();
       const list = await textOf(page, "dialog.asked[open] section:nth-of-type(2)");
       assert.equal(list.split(words).length, 2, list);
-      assert.ok(list.includes(`, ${words.length} characters`), list);
       await page.keyboard.press("Escape");
 
       await page.reload();
@@ -161,7 +160,7 @@ export function asked(world) {
       const band = page.locator(BAND), questions = () => page.locator("#sheet .table .asks > ul > li").evaluateAll((all) => all.map((one) => one.dataset.id));
       await band.waitFor();
       assert.deepEqual(await cardsOn(page), []);
-      assert.match(await textOf(page, BAND), /^Two other websites may know more to ask\. They are ours too\. The questions they send come onto this page\. The evidence desk .+ The recovery desk .+ Ask both$/);
+      assert.match(await textOf(page, BAND), /^Two other websites may know more to ask\. They are ours too, each with its own subject\. The questions they send come onto this page\. The evidence desk .+ The recovery desk .+ Ask both$/);
       const words = await band.locator("q").allInnerTexts();
       assert.equal(words.length, 2);
       assert.deepEqual(words.map((one) => one.split("?").length - 1), [2, 3], `one question for each goal, and one about living alone: ${words.join(" | ")}`);

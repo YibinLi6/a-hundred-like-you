@@ -34,6 +34,11 @@ test("what the page knows already is not asked, and no AI has to read anything",
     ["home", "Vivo solo. Me duele la rodilla.", "Vivo solo"],
     ["driving", "I want to drive again. It's my knee.", "I want to drive again"],
     ["job", "I work in a shop, and my knee hurts.", "I work in a shop"],
+    // Or there is no such thing in their life.
+    ["stairs", "I live alone in a bungalow. I want to kneel again, it's my knee.", "I live alone in a bungalow"],
+    ["stairs", "我一个人住平房。我的膝盖疼。", "我一个人住平房"],
+    ["job", "I'm retired and I love my garden. My knee hurts.", "I'm retired"],
+    ["driving", "I never learned to drive. My knee hurts.", "I never learned to drive"],
   ]) {
     const { state, by, because: words, read } = await askedBack(question, wrote, "ASK", { keep });
     assert.deepEqual([state, by, words, read.length], ["kept", "page", because, 0], wrote);
@@ -42,16 +47,16 @@ test("what the page knows already is not asked, and no AI has to read anything",
 
 test("our guide keeps back what they have answered in words that the page doesn't know", async () => {
   for (const [question, wrote, because, said = because] of [
-    ["stairs", "I live alone in a bungalow. I want to kneel again, it's my knee.", "I live alone in a bungalow"],
-    ["stairs", "I live alone in a bungalow. I want to kneel again, it's my knee.", "in a bungalow", "“in a bungalow”"],
-    ["stairs", "I sleep on the sofa downstairs until it's better. It's my knee.", "I sleep on the sofa downstairs", "I sleep on the sofa downstairs."],
-    ["stairs", "There are 14 steps up to my flat. My hip hurts.", "There are 14 steps"],
-    ["stairs", "我一个人住平房。我的膝盖疼。", "我一个人住平房"],
-    ["stairs", "Vivo solo en una casa de una planta. Me duele la rodilla.", "una casa de una planta"],
+    ["stairs", "I live alone on a houseboat. I want to kneel again, it's my knee.", "I live alone on a houseboat"],
+    ["stairs", "I live alone on a houseboat. I want to kneel again, it's my knee.", "on a houseboat", "“on a houseboat”"],
+    ["stairs", "My bed is in the front room until it's better. It's my knee.", "My bed is in the front room", "My bed is in the front room."],
+    ["stairs", "My front door is at street level. My hip hurts.", "My front door is at street level"],
+    ["stairs", "我一个人住，家里都在同一层。我的膝盖疼。", "家里都在同一层"],
+    ["stairs", "Vivo solo y todo está al mismo nivel. Me duele la rodilla.", "todo está al mismo nivel"],
     ["home", "My husband and I love our garden. My hip hurts.", "My husband and I"],
-    ["job", "I'm retired and I love my garden. My knee hurts.", "I'm retired"],
+    ["job", "I'm a lady of leisure now, and I love my garden. My knee hurts.", "I'm a lady of leisure now"],
     ["driving", "My son drives me everywhere. My knee hurts.", "My son drives me everywhere"],
-    ["driving", "I never learned to drive. My knee hurts.", "I never learned to drive"],
+    ["driving", "I've always taken the bus. My knee hurts.", "I've always taken the bus"],
   ]) {
     const { state, by, because: words } = await askedBack(question, wrote, said);
     assert.deepEqual([state, by, words], ["kept", "guide", because], wrote);

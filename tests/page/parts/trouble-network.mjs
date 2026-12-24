@@ -48,7 +48,7 @@ export function troubleNetwork(world) {
       await page.locator("#say").fill(KNEEL);
       await page.locator("#say").press("Enter");
       await scene(page, "heard");
-      assert.match(await caption(page), /^I heard “kneel in my garden again”\. Please keep it if that is right\./);
+      assert.match(await caption(page), /^I heard “kneel in my garden again”\. If that is right, go on\./);
       assert.equal(await textOf(page, "#ai"), "AI guide: on");
     });
   }

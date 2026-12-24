@@ -2,7 +2,7 @@
 
 import { t } from "../../ui/translate.js";
 import { kneelingFrom } from "../months.js";
-import { fromMe } from "./wording.js";
+import { fromMe, smooth } from "./wording.js";
 
 /**
  * What the guide is asked, as if the visitor had typed it. ../errands.js has to understand these words.
@@ -12,7 +12,7 @@ import { fromMe } from "./wording.js";
  */
 export const sowingQuestion = (month, whose = null) => [
   fromMe(t`My operation is in ${month}.`, whose),
-  whose ? t`What could my ${t(whose)} sow once kneeling is allowed again?` : t`What could I sow once I may kneel again?`,
+  whose ? smooth(t`What could my ${t(whose)} sow once kneeling is allowed again?`) : t`What could I sow once I may kneel again?`,
 ];
 
 /**

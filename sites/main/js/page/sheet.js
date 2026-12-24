@@ -53,12 +53,13 @@ export function sheet(page) {
   let lines = []; // every question there is
   let on = []; // those on the paper
   let settled = []; // the ids of those that were on it when CiteGuard answered. They don't go because that needs a line
-  let known = null, pain = null; // what is the same for everyone: the facts, and how pain changed
+  let known = null; // the facts, which are the same for everyone
+  const tables = new Set(); // the questions about pain whose tables are here
   let busy = false;
   const isAbroad = () => spokenNow().code !== "en";
   /** What the papers say: the visitor's own, and the surgeon's if there is one. */
   const sheets = (some) => {
-    const says = saySheet(visit, { lines: some, known, pain, whose: page.whose });
+    const says = saySheet(visit, { lines: some, known, pain: pain(), whose: page.whose });
     return isAbroad() ? [says, forSurgeon(says)] : [says];
   };
   // Where there is no room beside the paper, what takes it along stands above it, and the rest below.
@@ -167,7 +168,7 @@ export function sheet(page) {
       if (open.length === 0) return;
       const isOne = open.length === 1;
       fill(theirs, isOne ? t`${nameOf(open[0].site)} may know more to ask.` : t`Two other websites may know more to ask.`);
-      fill(whose, isOne ? t`It is a website of its own, and ours too. The questions it sends come onto this page.` : t`They are ours too. The questions they send come onto this page.`);
+      fill(whose, isOne ? t`It is a website of its own, and ours too. The questions it sends come onto this page.` : t`They are ours too, each with its own subject. The questions they send come onto this page.`);
       letter.draw(open, FLOOR);
     }
     paper.querySelector(".asks").after(desks);
@@ -231,13 +232,24 @@ export function sheet(page) {
     if (isLate || !isWhole) tell(isWhole ? t`The numbers are here now.` : MISSING, () => !section.hidden);
   }
 
-  /** What is the same for everyone. Whoever has pain as a goal has their own figure for it. */
+  /** The question about pain for their joint. Null for whoever has it as a goal, with a figure of their own, or has no pain to lose. */
+  function painToTell() {
+    const id = `${visit.joint}-pain`, isGoal = visit.goals.some(({ question, state }) => question === id && state !== "dropped");
+    return !visit.joint || isGoal || visit.tapped(`now:${id}`) === "4" ? null : id;
+  }
+
+  /** How that changed for others. It is worked out whenever the sheet is drawn: the joint can be another one since its tables were asked for. */
+  function pain() {
+    const id = painToTell(), now = visit.tapped(`now:${id}`);
+    return tables.has(id) ? visit.count.change(id, now ? { now } : {}) : null;
+  }
+
+  /** What the sheet has besides the goals. */
   async function readRest() {
-    const { joint } = visit, id = `${joint}-pain`;
-    if (!joint) return;
+    if (!visit.joint) return;
     known = await facts().catch(() => null);
-    const isGoal = visit.goals.some(({ question, state }) => question === id && state !== "dropped"), now = visit.tapped(`now:${id}`);
-    pain = isGoal || now === "4" ? null : await visit.count.table(id, { again: false }).then(() => visit.count.change(id, now ? { now } : {})).catch(() => null);
+    const id = painToTell();
+    if (id) await visit.count.table(id, { again: false }).then(() => tables.add(id), () => {});
   }
 
   let isDue = false;
@@ -258,6 +270,7 @@ export function sheet(page) {
       stage.arrive();
       stage.stand(stand);
       calm();
+      studies.giveBack();
       fill(taken);
       const { card } = voice.agents.askedBack.entry?.asks ?? {};
       if (card) visit.bringToSheet(card);

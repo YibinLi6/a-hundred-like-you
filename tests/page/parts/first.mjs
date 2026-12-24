@@ -4,7 +4,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { gzipSync } from "node:zlib";
-import { boxes, openPage, ready, scene, textOf, titleOf } from "../helpers/window.mjs";
+import { spaceOut } from "../helpers/looks.mjs";
+import { boxes, caption, openPage, ready, scene, textOf, titleOf } from "../helpers/window.mjs";
 import { questions, visitWith } from "../helpers/visits.mjs";
 
 const FIRST = "Before you say yes, meet a hundred people like you.";
@@ -73,11 +74,7 @@ export function first(world) {
 
   test("with the wide spacing that some readers need the whole title is in the window", async (t) => {
     const page = await openPage(t, world.sites);
-    await page.evaluate(() => {
-      const spacing = new CSSStyleSheet(); // as WCAG 1.4.12 has it
-      spacing.replaceSync("* { line-height: 1.5 !important; letter-spacing: .12em !important; word-spacing: .16em !important; }");
-      document.adoptedStyleSheets = [...document.adoptedStyleSheets, spacing];
-    });
+    await spaceOut(page);
     for (const [width, height] of [[1280, 800], [390, 844]]) {
       await page.setViewportSize({ width, height });
       await page.waitForFunction(() => {
@@ -190,8 +187,9 @@ export function first(world) {
       const example = page.locator("#arrive [data-example]").nth(i), words = await example.textContent();
       await example.click();
       await scene(page, "heard");
-      assert.ok(world.sites.model.askedAbout(words).length > 0, words);
-      const [goal] = await page.evaluate(() => JSON.parse(sessionStorage.getItem("hundred-visit")).visit.goals);
+      await caption(page);
+      const { visit: { goals: [goal] }, agents: { transcript } } = await page.evaluate(() => JSON.parse(sessionStorage.getItem("hundred-visit")));
+      assert.equal(transcript.find(({ who }) => who === "visitor").text, words);
       assert.equal(goal.question, question, words);
       assert.ok(words.includes(goal.quote), goal.quote);
     }
@@ -475,6 +473,23 @@ export function first(world) {
     assert.match(await textOf(page, "#heard"), /kneel/i);
   });
 
+  test("what reads the visitor's own words comes when they begin to write, and is there when they send them", async (t) => {
+    const asked = [], ours = () => asked.filter((file) => /\/js\/(openly|life)\//.test(file)).map((file) => file.split("/js/")[1]).sort();
+    const watched = async (page) => page.on("request", (request) => asked.push(request.url()));
+    const page = await opening(t, world.sites, watched, undefined, { kept: visitWith([], { off: true }) });
+    await ready(page);
+    await page.waitForLoadState("networkidle");
+    assert.deepEqual(ours(), [], "they weigh on the first screen");
+    const box = page.locator("#say");
+    await box.press("I");
+    await page.waitForFunction(() => performance.getEntriesByType("resource").some(({ name }) => name.endsWith("/js/openly/en.js")));
+    await box.fill("I can't wlak teh dog with my nee");
+    await box.press("Enter");
+    await scene(page, "heard");
+    assert.match(await textOf(page, "#heard"), /walk/i);
+    assert.deepEqual(ours(), ["life/en.js", "openly/en.js", "openly/english.js", "openly/jobs.js", "openly/slips.js", "openly/telling.js", "openly/whose.js", "openly/wishes.js"]);
+  });
+
   test("somebody who goes on reading after an early tap is left alone", async (t) => {
     const { before, letGo } = holdBack("**/js/main.js");
     const page = await opening(t, world.sites, before);
@@ -486,6 +501,22 @@ export function first(world) {
     assert.equal(await titleOf(page), FIRST);
     assert.equal(await page.locator("#trouble").isVisible(), false);
     assert.ok((await boxes(page, "#how"))[0].top < 100, "the page jumped back up");
+  });
+
+  test("whoever goes to the box after an early tap writes on, and nothing opens over it", async (t) => {
+    for (const name of ["AI guide", "My knee"]) {
+      const { before, letGo } = holdBack("**/js/page/start.js");
+      const page = await opening(t, world.sites, before), box = page.locator("#say");
+      await page.getByRole("button", { name }).click();
+      assert.equal(await page.locator(".held").count(), 1);
+      await box.click();
+      await box.pressSequentially("I want to kn");
+      letGo();
+      await ready(page);
+      await page.waitForTimeout(700);
+      await box.pressSequentially("eel");
+      assert.deepEqual([await box.inputValue(), await titleOf(page), await page.locator("dialog[open], .held").count()], ["I want to kneel", FIRST, 0], `after a tap on ${name}`);
+    }
   });
 
   test("a page whose first scripts are missing says so by itself", async (t) => {
@@ -514,9 +545,12 @@ export function first(world) {
     await scene(page, "pictures");
   });
 
-  test("the button for the AI can be tapped before the page is whole", async (t) => {
-    const { before, letGo } = holdBack("**/js/page/start.js");
+  test("the button for the AI says from the start whether one is on, and can be tapped before the page is whole", async (t) => {
+    const { before, letGo } = holdBack("**/js/page/start.js"), kept = visitWith([], { off: true });
+    const off = await opening(t, world.sites, before, undefined, { kept });
+    await off.waitForFunction(() => document.getElementById("ai").textContent === "Set up the AI\u00A0guide", null, { timeout: 3000 });
     const page = await opening(t, world.sites, before);
+    assert.equal(await textOf(page, "#ai"), "AI guide: on");
     await page.getByRole("button", { name: "AI guide" }).click();
     letGo();
     await page.getByRole("dialog", { name: "Which AI should answer you?" }).waitFor();

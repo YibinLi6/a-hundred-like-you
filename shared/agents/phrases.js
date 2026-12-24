@@ -15,6 +15,10 @@
 // A line can be a list, too, when it matters which of its phrases stands somewhere: ["january/jan", …].
 
 import { fold, PLAIN } from "./quotes.js";
+import { quick } from "./patterns.js";
+import { remembering } from "./remember.js";
+
+export { matchesOf, quick } from "./patterns.js"; // whoever compares texts with phrases needs these, too
 
 export const HAN = /\p{Script=Han}/u;
 // "l'opération" is two words, and many type "l operation". In "can't" it is one.
@@ -28,8 +32,45 @@ const BEFORE = "(?:[^ /.~]+ ){0,5}?";
 
 const CLAUSE = /[,;:()、，；：]+|\s[-–—]+\s|[–—]/u;
 
+const madeLater = new WeakSet();
+/**
+ * An object whose parts are made when somebody first asks for them: whenAsked({ name: () => part }). A text needs only
+ * some of a language's patterns, and stepsOf() can make them ahead, one at a time.
+ */
+export function whenAsked(parts) {
+  const all = {};
+  for (const [name, make] of Object.entries(parts)) {
+    Object.defineProperty(all, name, { enumerable: true, configurable: true, get() {
+      const part = make();
+      Object.defineProperty(all, name, { enumerable: true, value: part });
+      return part;
+    } });
+  }
+  madeLater.add(all);
+  return all;
+}
+
+/** Makes all parts of such an object, and theirs, one with each step. */
+export function* stepsOf(all) {
+  for (const name of Object.keys(all)) {
+    const part = all[name];
+    yield;
+    if (madeLater.has(part)) yield* stepsOf(part);
+  }
+}
+
+const LONG = new Set(); // patterns that nobody has needed yet
+/** Marks a pattern that takes a slow phone a while to make, so that whoever has time can make it before it is needed. */
+export const long = (pattern) => { LONG.add(pattern); return pattern; };
+/** Makes one of them. False when there is none left. */
+export function makeNext() {
+  const [pattern] = LONG;
+  if (pattern) quick(pattern);
+  return LONG.delete(pattern);
+}
+
 /** A text as phrases are compared with it, and where each of its characters stood: { text, at }. */
-export const readAs = (text) => fold(text.replace(ELISION, " "));
+export const readAs = remembering((text) => fold(text.replace(ELISION, " ")), () => PLAIN["們"]); // traditional.js brings that sign, with the first Chinese words
 export const plain = (text) => readAs(text).text;
 /** A sentence as it is read when its commas count: "dont drive / call 999". */
 export const inClauses = (sentence) => sentence.split(CLAUSE).map(plain).filter(Boolean).join(" / ");
@@ -48,7 +89,8 @@ const isInSigns = (text, words) => HAN.test(text) || HAN.test(words[text.match(/
 /** The source of a pattern for the phrases of a line. words are the other lines, for @ to point to. */
 export function patternOf(line, words = {}, inSigns = isInSigns(textOf(line), words)) {
   const space = inSigns ? "" : " ";
-  const word = (one) => (one === "~" ? one : one.startsWith("@") ? patternOf(words[one.slice(1)], words) : one.split("*").map(plainly).join("[a-z0-9]*"));
+  const whole = (one) => (inSigns && /^[a-z0-9]+$/.test(one) ? `(?<![a-z0-9])${one}(?![a-z0-9])` : one); // the "app" in "有什么app" is not the one in "happens"
+  const word = (one) => (one === "~" ? one : one.startsWith("@") ? patternOf(words[one.slice(1)], words) : whole(one.split("*").map(plainly).join("[a-z0-9]*")));
   const patternFor = (tokens) => tokens.reduce((made, token) => {
     if (token === "…") return made + (space ? GAP : GAP_OF_SIGNS);
     if (token.startsWith("…")) {
@@ -174,13 +216,22 @@ export class Line {
     return some && patternOf(some, this.#words, this.#inSigns);
   }
 
+  /**
+   * The same, with a pattern of its own for each phrase that can stand there. The longest words come first, because no
+   * space shows where a Chinese one ends.
+   */
+  sourcesFor(text) {
+    const some = this.#some(text), longestFirst = (words) => words.split("/").sort((one, other) => other.length - one.length).join("/");
+    return some ? some.split(" | ").map((phrase) => patternOf(phrase.split(/\s+/).map(longestFirst).join(" "), this.#words, this.#inSigns)) : [];
+  }
+
   /** A pattern that finds the phrases in such a text as whole words, or null. It may be a Said. */
   for(text) {
     const some = this.#some(text);
     if (!some) return null;
     if (!this.#made.has(some)) {
       const source = patternOf(some, this.#words, this.#inSigns);
-      this.#made.set(some, new RegExp(this.#inSigns ? source : `(?<= |^)(?:${source})(?= |$)`, "gu"));
+      this.#made.set(some, quick(new RegExp(this.#inSigns ? source : `(?<= |^)(?:${source})(?= |$)`, "gu")));
     }
     const pattern = this.#made.get(some);
     pattern.lastIndex = 0;

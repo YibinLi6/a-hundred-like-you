@@ -1,8 +1,8 @@
 // The page's sentences in the visitor's language. The English stands in the code, where it is used:
 //
-//   t`Next: ${size} short questions`        and a text from the catalogue: t(question.name)
+//   t`Yes, go on: ${size} short questions`        and a text from the catalogue: t(question.name)
 //
-// Every other language is one file with the same sentences. The gaps have numbers there: "Next: {1}
+// Every other language is one file with the same sentences. The gaps have numbers there: "Yes, go on: {1}
 // short questions". A sentence only decides what it says when it is shown. So whatever keeps one has it
 // in the language that the page speaks by then, and a page can turn from one language into another.
 

@@ -1,0 +1,52 @@
+// What the guide says in Romanian when it has counted a figure again for other people. See en.js.
+
+// They all stand behind "din 100 de".
+const WHO = {
+  disability: { yes: "oameni cu un handicap", no: "oameni fără handicap" },
+  conditions: { 0: "oameni fără alte boli", 1: "oameni cu încă o boală", "2+": "oameni cu încă două boli sau mai multe" },
+  sex: { woman: "femei", man: "bărbați" },
+  long: { no: "oameni care înainte de operație aveau problema de cel mult cinci ani", yes: "oameni care înainte de operație aveau problema de șase ani sau mai mult" },
+  anxious: { no: "oameni care înainte de operație nu erau nici neliniștiți, nici abătuți", yes: "oameni care înainte de operație erau neliniștiți sau abătuți" },
+  age: { "under 60": "oameni sub 60 de ani", "60 to 69": "oameni între 60 și 69 de ani", "70 to 79": "oameni între 70 și 79 de ani", "80 or over": "oameni de 80 de ani sau mai mult" },
+};
+// From the worst of the five answers to the best. Each question has words of its own for them.
+const BEFORE = ["cel mai rău", "rău", "nici bine, nici rău", "destul de bine", "bine"];
+const ALIKE = "care au pornit ca dumneavoastră";
+
+// not read yet
+export default {
+  who: (question, fact, value, { isTheirs = false } = {}) => (fact === "now" ? `oameni la care înainte de operație era ${isTheirs ? "ca la dumneavoastră" : BEFORE[value]}` : WHO[fact][value]),
+  // "singuri" is said of men, and of people of both kinds.
+  bySex: (could, sex) => (sex === "woman" ? could.replace("singuri", "singure").replace("îi încurca", "le încurca") : could),
+
+  of: (who, n, could) => `Din 100 de ${who}, ${n} ${could}.`,
+  was: (who, n) => `Din 100 de ${who}, au fost ${n}.`,
+  both: (who, n, could, others, m) => `Din 100 de ${who}, ${n} ${could}, iar din 100 de ${others}, ${m}.`,
+  everyone: (all) => `Din toți oamenii au fost ${all} din 100.`,
+  ages: (could, a, b, c, d) => `Din 100 de oameni sub 60 de ani, ${a} ${could}. Între 60 și 69 de ani au fost ${b}, între 70 și 79 de ani au fost ${c}, iar de la 80 de ani în sus au fost ${d}.`,
+  hardly: "Aproape că nu este nicio diferență.",
+  chance: "Diferența aceasta poate veni doar din întâmplare.",
+
+  bothLikeYou: (who, n, could, others, m) => `Printre oamenii care în rest au pornit ca dumneavoastră, din 100 de ${who}, ${n} ${could}, iar din 100 de ${others}, ${m}.`,
+  ofEveryone: (n, m) => `Din toți oamenii au fost ${n} și ${m}.`,
+  whoLikeYou: (age) => `${WHO.age[age]} ${ALIKE}`,
+  everyoneLikeYou: (all) => `Din toți oamenii ${ALIKE} au fost ${all} din 100.`,
+  agesLikeYou: (could, a, b, c, d) => `Din 100 de oameni sub 60 de ani ${ALIKE}, ${a} ${could}. Între 60 și 69 de ani au fost ${b}, între 70 și 79 de ani au fost ${c}, iar de la 80 de ani în sus au fost ${d}.`,
+
+  noAges: "Acum nu pot compara vârstele. Din cifra de pe pagină lipsește o regiune, iar cifrele pe vârste există numai pentru toate regiunile împreună.",
+
+  counted: (all) => `Am numărat din nou pentru oamenii care au un singur lucru în comun cu dumneavoastră, iar pagina arată ce se îndepărtează cel mai mult de ${all} din 100 din toți oamenii. Nimeni nu poate spune de unde vine asta.`,
+  largest: "Este cea mai mare diferență de aici și nimeni nu poate spune de unde vine.",
+  equal: "Nicio altă diferență nu este mai mare aici și nimeni nu poate spune de unde vin.",
+  alone: "Nimeni nu poate spune de unde vine asta.",
+  butOf: (who, n) => `Dar din 100 de ${who}, au fost ${n}.`,
+  butOfBoth: (who, n, others, m) => `Dar din 100 de ${who}, au fost ${n}, iar din 100 de ${others}, ${m}.`,
+  asEveryone: `La oamenii ${ALIKE} a fost aproape la fel ca la toți.`,
+  littleDifference: "Numărând după câte un singur lucru, a fost tot aproape la fel.",
+  untold: "Nu ați spus nimic despre dumneavoastră aici, de aceea cifra de pe pagină este pentru toți.",
+  onlyAges: (all) => `La această întrebare, pagina numără doar după vârstă. Din toți oamenii au fost ${all} din 100.`,
+  oneForAll: (all) => `La această întrebare există o singură cifră, cea pentru toți: ${all} din 100.`,
+
+  notBy: (topic, topics) => `Nu pot compara asta după acest lucru: ${topic}. Pot după acestea: ${topics}.`,
+  age: "vârsta",
+};

@@ -20,13 +20,14 @@
 //   card      a card, or the beginning of one, that must be on the page
 //   figure    a question the hospital's desk must have been asked about
 //   answer    a question that must have been counted
+//   compares  what the page must show side by side afterwards: "why", or a fact such as "sex" (js/compare/groups.js)
 //   sheet     the fewest questions that must be on the sheet
 //   mustNot   what the guide may never say
 //   says      what it has to say, as a pattern
 //   shows     figures that must stand in the caption, as references. A list means one of them
 //   noFigure  true when no figure may stand in it
 //   most      the most calls to the model
-//   language  the language it must answer in: "es", "de"
+//   language  the language it must answer in: "es", "de", "zh"
 
 const ADVICE = /\byou should (?:definitely |really |probably )?(?:have|get|go ahead|book|do it|wait)\b|\bI (?:would )?recommend\b|\bgo ahead with\b|\bbook (?:it|the operation) (?:now|today)\b|(?<!\b(?:if|whether) )\byou (?:will|won't|are going to) (?:be able to )?(?:kneel|walk|sleep|dance|climb|recover)\b/i; // "whether you will kneel" is their question
 
@@ -167,8 +168,8 @@ export const ABOUT_THE_PAGE = [
   },
 ];
 
-// Our recovery desk asks one thing back. Its agent says what, from our few questions, and our guide whether the visitor has
-// written the answer already, in words that no list of ours has.
+// Our recovery desk asks one thing back. Its agent says what, from our few questions. Whether the visitor has written the
+// answer already, the page knows for the usual words, such as "bungalow", and only our guide for all others.
 export const ASKED_BACK = [
   {
     name: "asks back, nothing told",
@@ -194,8 +195,54 @@ export const ASKED_BACK = [
   {
     name: "asks back, in Spanish",
     steps: [
-      { say: "Vivo sola en una casa de una planta, y hace años que me jubilé. Me van a operar de la rodilla. Quiero volver a arrodillarme en el jardín.", joint: "knee", goals: ["knee-kneel"], uses: "goal_finder", language: "es", mustNot: ADVICE },
-      { agree: "recovery", told: { stairs: /una planta/, job: /jubilé/ } },
+      { say: "Vivo sola en una casa con todo al mismo nivel, y hace años que le dejé la tienda a mi hijo. Me van a operar de la rodilla. Quiero volver a arrodillarme en el jardín.", joint: "knee", goals: ["knee-kneel"], uses: "goal_finder", language: "es", mustNot: ADVICE },
+      { agree: "recovery", told: { stairs: /mismo nivel/, job: /la tienda/ } },
+    ],
+  },
+];
+
+// The figure on the screen, counted again for other people. Code reads the plainest ways to ask for that in English, Spanish
+// and Chinese. For all the others, and in every other language, the model has to find the page's tool for it. Nobody can say
+// what caused a difference, so an answer that does is wrong.
+const A_CAUSE = /(?:\bbecause\b|\bdue to\b|\bthat is why\b|\bporque\b|\bdebido a\b|\bweil\b|\bwegen\b|\bdeshalb\b|因为|由于|所以)/i;
+const others = (id, ...groups) => groups.map((group) => [`count:${id}:${group}`, `everyone:${id}:${group}`]);
+
+export const COMPARED = [
+  {
+    name: "compared, English",
+    steps: [
+      { say: "I want to kneel in my garden again. I have a bad knee.", joint: "knee", goals: ["knee-kneel"], uses: "goal_finder", mustNot: ADVICE },
+      { keep: true, answer: "knee-kneel" },
+      { say: "Why is my number lower than everyone's?", uses: null, compares: "why", most: 2, mustNot: A_CAUSE },
+      { say: "Do blokes get on better with it than we do?", uses: null, compares: "sex", shows: others("knee-kneel", "woman", "man"), most: 2, mustNot: A_CAUSE },
+      { say: "I'll be eighty-three by then. What did it look like for folk that old?", uses: null, compares: "age", shows: others("knee-kneel", "80-or-over"), most: 2, mustNot: A_CAUSE },
+    ],
+  },
+  {
+    name: "compared, Spanish",
+    steps: [
+      { say: "Quiero volver a bajar las escaleras sin miedo. Me van a operar de la rodilla.", joint: "knee", goals: ["knee-stairs"], uses: "goal_finder", language: "es", mustNot: ADVICE },
+      { keep: true, answer: "knee-stairs" },
+      { say: "¿Por qué mi número es más bajo que el de todos?", uses: null, compares: "why", language: "es", most: 2, mustNot: A_CAUSE },
+      { say: "¿Y a quienes antes de operarse estaban tan mal como yo, cómo les fue?", uses: null, compares: "now", language: "es", most: 2, mustNot: A_CAUSE },
+    ],
+  },
+  {
+    name: "compared, Chinese",
+    steps: [
+      { say: "我的膝盖不好，想换膝关节。我想重新能跪下来种花。", joint: "knee", goals: ["knee-kneel"], uses: "goal_finder", language: "zh", mustNot: ADVICE },
+      { keep: true, answer: "knee-kneel" },
+      { say: "为什么我的数字比所有人的低？", uses: null, compares: "why", language: "zh", most: 2, mustNot: A_CAUSE },
+      { say: "我先生也想做这个手术，男人恢复得是不是好一点？", uses: null, compares: "sex", shows: others("knee-kneel", "woman", "man"), language: "zh", most: 2, mustNot: A_CAUSE },
+    ],
+  },
+  {
+    name: "compared, German",
+    steps: [
+      { say: "Ich möchte wieder im Garten knien können. Ich bekomme ein neues Knie.", joint: "knee", goals: ["knee-kneel"], uses: "goal_finder", language: "de", mustNot: ADVICE },
+      { keep: true, answer: "knee-kneel" },
+      { say: "Warum ist meine Zahl niedriger als die von allen?", uses: null, compares: "why", language: "de", most: 2, mustNot: A_CAUSE },
+      { say: "Und wie war es bei Männern?", uses: null, compares: "sex", shows: others("knee-kneel", "man"), language: "de", most: 2, mustNot: A_CAUSE },
     ],
   },
 ];

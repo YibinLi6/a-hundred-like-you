@@ -1,9 +1,11 @@
-// Words that are kept in one file per language. Most have English at once. Another language is fetched
-// when somebody writes in it, so that nobody loads ten of them. A file that doesn't come holds
+// Words that are kept in one file per language. English is mostly here from the start. Another language is
+// fetched when somebody writes in it, so that nobody loads ten of them. A file that doesn't come holds
 // nothing up: whoever asked goes on with what is here.
 
-const OTHERS = ["es", "fr", "de", "it", "pt", "pl", "ro", "tr", "zh"];
+const ALL = ["en", "es", "fr", "de", "it", "pt", "pl", "ro", "tr", "zh"];
 const PATIENCE = 3000; // ms to wait for a file
+const SLICE = 15; // ms of work, then the page has its turn: it draws, and hears a tap
+const PAUSE = 30; // ms for the page while nobody waits for the work
 
 /** Lets the page draw, and hear a tap, before the next piece of work. A timer would do that late where nobody looks. */
 export const breathe = () => new Promise((goOn) => {
@@ -11,6 +13,30 @@ export const breathe = () => new Promise((goOn) => {
   port1.onmessage = () => { port1.close(); goOn(); };
   port2.postMessage(null);
 });
+/** The same while nobody waits for the work. An idle moment would do, but a slow phone has none while the people on our page move. */
+export const pause = () => new Promise((goOn) => { setTimeout(goOn, PAUSE); });
+
+/** Works a little at a time. step() does something and says whether there is more, and rest() ends when it may go on. */
+export async function inSlices(step, rest) {
+  for (let from = performance.now(); step();) {
+    if (performance.now() - from < SLICE) continue;
+    await rest();
+    from = performance.now();
+  }
+}
+
+let ahead = 0;
+/** Work that has the right of way: getting ready to read the visitor's words goes before getting ready to read an answer. */
+export async function goesFirst(work) {
+  ahead += 1;
+  try {
+    return await work();
+  } finally {
+    ahead -= 1;
+  }
+}
+/** Whether whoever can wait should do so. */
+export const isBehind = () => ahead > 0;
 
 export class LanguageFiles {
   #files;
@@ -20,8 +46,7 @@ export class LanguageFiles {
   #tried = new Set();
 
   /**
-   * english   the English words. Without them (undefined) they are fetched, too, whichever language is asked for:
-   *           that is for words which only somebody needs who writes a message
+   * english   the English words, null when nothing needs any, or undefined when they are fetched like the others
    * load      fetches those of another language: (code) => import(`./claims/${code}.js`)
    * missing   says in the console what it means when a file didn't come: (code) => "…"
    */
@@ -38,7 +63,7 @@ export class LanguageFiles {
 
   /** The languages that are here, always in the same order: ["en", "es"]. */
   get codes() {
-    return ["en", ...OTHERS].filter((code) => this.#files.has(code));
+    return ALL.filter((code) => this.#files.has(code));
   }
 
   /**
@@ -55,8 +80,8 @@ export class LanguageFiles {
    * Fetches the words of these languages, or of all of them. It never fails, and it waits for a
    * slow file only once: when that comes after all, it is there for the next message.
    */
-  async learn(codes = OTHERS) {
-    const missing = ["en", ...OTHERS.filter((code) => codes.includes(code))].filter((code) => !this.#files.has(code));
+  async learn(codes = ALL) {
+    const missing = ALL.filter((code) => codes.includes(code) && !this.#files.has(code));
     await Promise.all(missing.map((code) => this.#coming.get(code) ?? this.#fetch(code)));
   }
 

@@ -4,7 +4,7 @@
 
 ![A green page. "12 of 100 people like you could kneel down and get up again with little or no difficulty, about six months after a new knee." Below stand a hundred drawn people, and twelve of them kneel among tulips.](docs/pictures/answer.png)
 
-**[Open the site](https://a-hundred.like-you.workers.dev)** · [Check our work](https://a-hundred.like-you.workers.dev/check/) · [Run a desk of your own](https://a-hundred.like-you.workers.dev/kit/)
+**[Open the site](https://a-hundred.like-you.workers.dev)** · [Check our work](https://a-hundred.like-you.workers.dev/check/) · [Run a desk of your own](https://a-hundred.like-you.workers.dev/kit/) · [Watch another website ask ours](https://garden-club.like-you.workers.dev)
 
 "Will I kneel in my garden again?" In [one survey](https://doi.org/10.1097/00003086-200211000-00030) of people with a new knee, kneeling and gardening were among the things that mattered most to them. NHS England's own decision guide for knees gives everyone the same figure: 75 of 100 people felt much better.
 
@@ -17,15 +17,17 @@ Here a patient, or the daughter who is helping, asks those records in her own wo
 | Everyone | 30 of 100 |
 | Women with a disability who could not kneel before | 12 of 100 |
 
-The page always says what became of the others. Of a hundred such women, 30 more could kneel, but with more difficulty, and 58 could not. It says what became of the pain: of everyone, 88 of 100 had less than before. And it says what went wrong for some. Nobody is asked for their age: below the answer stands what it was at four ages, where enough people were of that age.
+The page always says what became of the others. Of a hundred such women, 30 more could kneel, but with more difficulty, and 58 could not. It says what became of the pain: of everyone, 88 of 100 had less than before. And it says what went wrong for some.
+
+Below that it answers what everybody asks next: **why 12 and not 30?** It counts again for everyone who could not kneel before, for people with a disability, for women, for men, at four ages, wherever enough people were alike. Ask the guide "And for men?", and it does the same. It never calls anything a cause.
 
 ## Try it in five minutes
 
 No key needed.
 
 1. Open [the site](https://a-hundred.like-you.workers.dev) and tap the first example, "I live alone. I want to kneel in my garden again and sleep through the night." An agent finds the questions that people were really asked, and quotes the words it heard.
-2. Keep both goals and tap four answers. A hundred people show how it went. Switch to **Everyone**, or tap what is underlined and become somebody else.
-3. After a moment the guide says that it has noticed *I live alone*, and offers to ask two more of our websites. Read the exact words, then press **Ask both**.
+2. Tap **Yes, go on** and answer four questions. A hundred people show how it went. Then ask the guide *Why is my number lower?*, and it counts again: for everyone, for those who started where you do, for women.
+3. After a moment the guide says that it has noticed *I live alone*, and offers to ask two more of our websites. Read the exact words, then press **Ask both**. One of them asks something back.
 4. Open **256 desks, 2 websites** at the top. It lists every website that was asked, every word that left the page, and what the AI read and wrote.
 5. On [Check our work](https://a-hundred.like-you.workers.dev/check/), add the desks of a region one by one until the noise is gone. Let a hospital lie, and see its region go out. Then play the AI and try to make it lie.
 
@@ -68,9 +70,13 @@ It asks other teams, too. "What could I sow once I may kneel again?" is a questi
 
 "Has this study been withdrawn?" is a question for [CiteGuard](https://citeguard-desk.netlify.app/), which isn't ours either. After one tap it looks up the studies behind our cards. Only their numbers go there, and no AI takes part.
 
+The other side may ask, too. Our recovery desk has a card on stairs, and it can't know whether somebody has any. So it asks back: *Do you have stairs at home?* The guide has read the visitor's words and the desk hasn't, so the guide passes the question on only when the answer isn't there already. "Yes" sends one short sentence and brings the card. "No" sends nothing.
+
 What several websites say becomes one thing: a page for the fridge, with what to do in the months around the operation. After one yes, our two desks, Sow Clock and the desks of 256 hospitals fill it in together, each line with the name of who said it, and no AI is needed.
 
 And others can ask us. Any agentic website can ask ours how it went for people like its own visitor, without a key: [docs/ASK-US.md](docs/ASK-US.md). We tried it at [three other teams' sites](docs/checks/other-teams.md), and our figures arrived as we had sent them.
+
+**Watch it happen.** Open [Hollow Lane Garden Club](https://garden-club.like-you.workers.dev) and tap the question at the top of its page: "My mother can't kneel any more and has a disability. How many women like her can kneel after a new knee?" The club's assistant knows its garden beds, and nothing about knees. So it asks ours. A card shows you what would go to us. Say yes, and one answer comes back that neither website could give alone: our figure with its source, and the club's own free bed that needs no kneeling. You need no key. Both websites are ours, and the club is made up, so we don't count it among the 259.
 
 ## The AI finds the words. Code does the counting.
 
@@ -113,7 +119,7 @@ Node 22.15 or later. No framework, no bundler, and nothing to install for the we
 ```sh
 npm run data   # downloads the six public files and checks them: seconds
 npm run build  # hides the tables and builds 259 agentic websites: a minute or two
-npm run serve  # http://localhost:8100 and eleven more addresses, until you press Ctrl+C
+npm run serve  # http://localhost:8100 and eleven more addresses, and the garden club at 8103, until you press Ctrl+C
 ```
 
 With a model on your own computer, what you type goes to no company: start Ollama or LM Studio, open **Set up the AI guide** at the top of the page, and pick one under **A model on this computer**.
@@ -155,7 +161,7 @@ node --test tests/page/taps.test.mjs
 | [`review/`](review/) | [whether the figures can be trusted](review/statistician.md), [whether every sentence is true](review/claims.md), the attack on our own desks, with every program that was used, and what other readers found. All these readers were AI models. No person from outside has reviewed it yet |
 | [`worker/`](worker/) | the relay for our daily allowance |
 | [`docs/`](docs/) | [what it does and why](docs/PRODUCT.md), [how the parts fit](docs/ARCHITECTURE.md), [whether your mother can use it](docs/ACCESSIBILITY.md), [an AI's review of the kit's hiding](docs/KIT-REVIEW.md) |
-| [`examples/`](examples/) | two small websites of made-up clubs that ask ours. [The smallest](examples/garden-club/) has seven short files. And [our guard for your own website](examples/guard/): it crosses out a price that your AI has made up |
+| [`examples/`](examples/) | two small websites of made-up clubs that ask ours. [The smallest](examples/garden-club/) has seven short files, and you can [try it online](https://garden-club.like-you.workers.dev). And [our guard for your own website](examples/guard/): it crosses out a price that your AI has made up |
 | [`data/`](data/) | the 256 hospitals: their names, towns and regions |
 | [`tools/`](tools/) | what downloads, builds, serves, checks and publishes. [Its README](tools/README.md) names every program |
 | [`tests/`](tests/) | the tests, among them whole visits in a real browser |

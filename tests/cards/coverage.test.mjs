@@ -10,7 +10,7 @@ import { catalogue, evidence, recovery } from "./shelf.mjs";
 const JOINTS = ["knee", "hip"];
 const questions = catalogue.questions;
 const words = new Words(catalogue);
-await words.learn();
+await words.learn("", "en-GB");
 
 /** Most cards of a desk that the main page shows for one goal, besides the urgent one. */
 const SHOWN = 3;

@@ -43,7 +43,7 @@ export const SHARE_WORDS = [
   "de cada", "sobre", "de entre", "por cada", "por", "sur", "sur les", "pour",
   "von", "von je", "aus", "auf", "pro", "su", "su ogni", "ogni",
   "em", "em cada", "a cada", "op", "op de", "op elke", "van de", "van elke",
-  "na", "na każde", "z", "ze", "din", "din fiecare", "la", "av", "av hver", "av de", "ud af", "af",
+  "na", "na każde", "z", "ze", "din", "din o", "dintr-o", "din fiecare", "la", "av", "av hver", "av de", "ud af", "af",
   "из", "из каждых", "із", "з", "στους", "στα", "στις", "dari", "trên", "trong", "o bob", "mewn",
   "من", "من كل", "من أصل", "من بين", "از", "از هر",
 ];
@@ -75,6 +75,12 @@ export const ALL_BUT = [
   "tutt[ie] tranne", "tutt[ie] meno", "tod[oa]s exceto", "wszys[ct]\\p{L}* oprócz", "wszys[ct]\\p{L}* poza", "toți în afară de", "toate în afară de",
 ];
 
+// "A dozen in every hundred", "a handful out of a hundred".
+export const SOME = [
+  "dozens?", "handful", "couple", "few", "several", "some", "docenas?", "puñado", "un par(?! un)", "(?:veinte|dece|treinte|cuarente|cincuente)nas?", "un[ao]s(?:\\s+(?:cuant|poc)[ao]s)?", "algun[ao]s", "poc[ao]s", "(?:dou|di|ving|tren)[zt]?aines?", "poignée", "quelques(?:-un[es]+)?", "dutzend", "handvoll", "paar", "einige", "wenige",
+  "dozzin[ae]", "(?:dec|vent|trent)in[ae]", "manciata", "paio", "alcun[ei]", "poch[ei]", "dúzias?", "dezenas?", "punhado", "algumas", "alguns", "pouc[ao]s", String.raw`tuzin\p{L}*`, String.raw`garstk\p{L}*`, String.raw`kilk\p{L}*`, String.raw`duzin\p{L}*`, "mână", "câteva", "câțiva", String.raw`düzine\p{L}*`,
+];
+
 // "3 times safer", "twice as many", "half the risk".
 export const TIMES_OVER = ["times", "veces", "fois", "mal", "volte", "vezes", "razy", "ori", "kat(?:ı)?", "keer"];
 export const TWICE = [
@@ -93,8 +99,18 @@ export const LIKELY = [
 ];
 // "Your chances double", "it halves the risk".
 export const DOUBLES = [
-  "doubl(?:ent|es?|ed|ing)", "tripl(?:ent|es?|ed|ing)", "halv(?:es?|ed|ing)", String.raw`(?:reduc|rédui|riduc|reduz)\p{L}*\s+(?:a la mitad|de moitié|della metà|[àa] metade|pela metade)`, String.raw`(?:duplic|dobl|dobr|tripl|triplic|raddoppi|dimezz)\p{L}*`, String.raw`divis(?:e|é)\p{L}*`, String.raw`(?:verdoppel|halbier|verdreifach)\p{L}*`,
+  "doubl(?:ent|es?|ed|ing|é)", "tripl(?:ent|es?|ed|ing|é)", "quadrupl\\p{L}*", "halv(?:es?|ed|ing)", String.raw`(?:reduc|rédui|riduc|reduz)\p{L}*\s+(?:a la mitad|de moitié|della metà|[àa] metade|pela metade)`, String.raw`(?:duplic|tripl|triplic|raddoppi|dimezz)\p{L}*`, String.raw`divis(?:e|é)\p{L}*`, String.raw`(?:verdoppel|halbier|verdreifach)\p{L}*`,
   String.raw`(?:podwaj|podwoi|potraj|potroi)\p{L}*`, String.raw`(?:dubl|înjumătăț|tripl)\p{L}*`, String.raw`(?:ikiye|üçe)\s+katl\p{L}*`, String.raw`yarıya\s+in\p{L}*`,
+];
+export const DOUBLES_OR_BENDS = String.raw`dob[lr]\p{L}*`; // "doblar la rodilla"
+// "The number of people who can kneel has doubled", "double the number".
+export const HOW_MANY = [
+  "numbers?", "share", "proportion", "count", "figures?", "número", "cifra", "proporción", "nombre", "chiffre", "la part", "zahl(?:en)?", "anzahl", "anteil", "numero", "quota", "cifre", "proporção", String.raw`liczb\p{L}*`, "odsetek",
+  String.raw`număr\p{L}*`, String.raw`proporți\p{L}*`, String.raw`sayı\p{L}*`, String.raw`oran\p{L}*`,
+];
+export const PAINS = [
+  "pain", "stiffness", "swelling", "dolor", "rigidez", "hinchazón", "douleurs?", "raideur", "gonflement", "schmerz(?:en)?", "steifheit", "schwellung", "dolore", "rigidità", "gonfiore", "dor", "dores", "inchaço",
+  "ból", "bólu", "sztywność", "obrzęk", "durerea?", "rigiditatea?", "umflătura", String.raw`ağrı\p{L}*`, String.raw`şişlik\p{L}*`,
 ];
 export const CHANCES = [
   "chances?", "risks?", "odds", "likelihood", "probability", "danger", "probabilidad(?:es)?", "posibilidad(?:es)?", "riesgos?", "probabilités?", "risques?", "chancen?", "risik(?:o|en)", "wahrscheinlichkeit", "probabilità", "possibilità", "rischi[o]?",
@@ -142,7 +158,7 @@ export const TIMES = {
   fortnight: ["fortnights?", "quincenas?", "quinzaines?", "quinzenas?"],
   week: ["weeks?", "wks?", "semanas?", "semaines?", "wochen?", "settiman[ae]", String.raw`tygodni\p{L}*`, "tydzień", "săptămân[iă]", String.raw`hafta\p{L}*`, "weken"],
   month: ["months?", "mes(?:es)?", "mois", "monat(?:en?)?", "mes[ei]", "mês", String.raw`miesi[ąę]c\p{L}*`, "lun[iă]", "ay(?:da|dan|dır|ı|ın|lık)?", "maanden"],
-  year: ["years?", "yrs?", "años?", "ans?", "jahr(?:en?)?", "ann[oi]", "anos?", "lat(?:a|ach)?", String.raw`(?<=(?:pół|1\.5)\s+)roku`, "ani", String.raw`(?:yıl|yaş|sene)\p{L}*`, "jaar"],
+  year: ["years?", "yrs?", "años?", "ans", String.raw`(?<=(?<!\p{Nd})1\s|un\s)an`, "jahr(?:en?)?", "ann[oi]", "anos?", "lat(?:a|ach)?", String.raw`(?<=(?:pół|1\.5)\s+)roku`, "ani", String.raw`(?:yıl|yaş|sene)\p{L}*`, "jaar"],
   decade: ["decades?", "décadas?", "décennies?", "jahrzehnten?", "decenni[o]?", String.raw`dekad\p{L}*`, String.raw`deceni\p{L}*`],
 };
 // "Two and a half years", "a year and a half".
@@ -192,6 +208,7 @@ export const THINGS = [
   "perguntas?", "cartões", "passos?", "coisas?", "respostas?", "vragen",
   ...["pyta[nń]", "cel", "kart", "krok", "stron", "rzecz", "odpowied", "întreb[ăa]r", "obiectiv", "cartonaș", "răspuns", "soru", "hedef", "adım", "sayfa", "cevap"].map((stem) => String.raw`${stem}\p{L}*`),
   "pași", "pagini", "lucruri", String.raw`şey\p{L}*`,
+  "glass(?:es)?", "cups?", "vasos?", "tazas?", "verres?", "tasses?", "glas", "gläser", "tassen?", "bicchier[ei]", "tazz[ae]", "copos?", "xícaras?", "chávenas?", ...["szklan", "filiżan", "pahar", "cești", "bardak", "fincan"].map((stem) => String.raw`${stem}\p{L}*`),
 ];
 export const THINGS_IN_HAN = "[点點米步页頁次句]|公里|厘米|[个個](?:问题|問題|目标|目標|字)|[张張]卡";
 export const ORDINARY_AFTER = [...Object.values(TIMES).flat(), ...THINGS];
@@ -200,6 +217,7 @@ export const ORDINARY_BEFORE = [
   "steps?", "pages?", "questions?", "parts?", "cards?", "goals?", "numbers?", String.raw`no\.`, "taps?", "paso", "página", "pregunta",
   "tarjeta", "meta", "objetivo", "étape", "carte", "objectif", "schritt", "frage", "seite", "karte", "ziel",
   "passo", "domanda", "pagina", "scheda", "obiettivo", "pergunta", "cartão", "krok", "pytanie", "strona", "karta", "cel", "pasul", "întrebarea", "cartonașul", "obiectivul", "stage", "scene", "chapter", "week", "day",
+  "labels?", "envelopes?", "box", "folder", "sobre", "caja", "étiquette", "enveloppe", "umschlag", "busta", "etichetta", "envelope", "caixa", "kopert[aę]", "plicul", "zarf", "标签", "標籤", "信封",
 ];
 
 const MONTHS = [
@@ -209,8 +227,38 @@ const MONTHS = [
   "aug(?:ust\\p{L}*)?", "agosto", "août", "sierp\\p{L}*", "ağustos", "sept?(?:emb\\p{L}*|iembre)?", "sett?embre", "setembro", "wrze\\p{L}*", "eylül", "o[ck]t(?:[ou]b\\p{L}*|ober)?", "ottobre", "outubro", "paźdz\\p{L}*", "ekim",
   "nov(?:emb\\p{L}*|iembre)?", "noiembrie", "listopad\\p{L}*", "kasım", "dec(?:emb\\p{L}*)?", "de[zc]emb\\p{L}*", "dez", "dic(?:iembre|embre)?", "décembre", "grud\\p{L}*", "aralık",
 ].join("|");
+const DAY_WORDS = [
+  "dated?", "today", "tomorrow", "yesterday", "letters?", "appointments?", "hoy", "mañana", "ayer", "fecha", "carta", "cita", "aujourd['’]hui", "demain", "hier", "lettre", "heute", "morgen", "gestern", "datum", "brief", "termin",
+  "oggi", "domani", "ieri", "lettera", "appuntamento", "hoje", "amanhã", "ontem", "consulta", "dziś", "dzisiaj", "jutro", "wczoraj", "list", "azi", "astăzi", "mâine", "bugün", "yarın", "dün",
+  ...["wizyt", "scrisoar", "programar", "tarih", "mektup", "mektub", "randevu"].map((stem) => String.raw`${stem}\p{L}*`),
+].join("|");
+const DAY_AND_MONTH = String.raw`(?:(?:[12]?\d|3[01])\/(?:1[0-2]|0?[1-9])|(?:1[0-2]|0?[1-9])\/(?:[12]?\d|3[01]))(?![\p{Nd}/]|\s+(?:of|de|von|di|z|din)(?!\p{L}))`; // "12/24", "24/12"
+/** "It is 11/12 today", "dated 12/24", "see you on 14/02". */
+export const DATED = [
+  String.raw`(?<=(?:(?<!\p{L})(?:${DAY_WORDS})(?!\p{L})|今天|明天|昨天|日期|信|[预預][约約])[^.!?。！？\p{Nd}]{0,20})${DAY_AND_MONTH}`,
+  String.raw`(?<=(?<!\p{L})(?:on|el|le|am|vom|em|il|dnia|pe)\s)${DAY_AND_MONTH}`,
+  String.raw`(?<![\p{Nd}/])${DAY_AND_MONTH}(?=[^.!?。！？\p{Nd}]{1,6}(?<!\p{L})(?:${DAY_WORDS})(?!\p{L}))`,
+].join("|");
+// "You rated your pain 6/10."
+export const RATED = [
+  "rate[ds]?", "scored?", "gave", "give", "puso", "puntuó", "valoró", "dio", "noté", "donné", "mis", "bewertet", "gaben", "gegeben", "dato", "valutato", "deu", "avaliou", "dat", "notat",
+  ...["ocenił", "verdi", "puan"].map((stem) => String.raw`${stem}\p{L}*`),
+];
+// "Your team won 3:1", "a map of 1:50", "the letters are twice as big".
+export const ELSEWHERE = [
+  "text", "print", "buttons?", "pictures?", "photos?", "film", "video", "screen", "width", "wide", "recipe", "texto", "foto", "imagen", "pantalla", "receta", "texte", "image", "écran", "recette", "bild", "bildschirm", "rezept", "testo", "immagine", "schermo", "ricetta", "imagem", "ecrã", "receita",
+  "won", "wins?", "lost", "beat", "match", "game", "goals?", "scored?", "map", "letters?", "font", "ganó", "ganaron", "ganado", "perdió", "partido", "gol(?:es)?", "mapa", "letras?", "gagné", "perdu", "carte", "lettres?", "gewonnen", "gewann", "verloren", "spiel",
+  "landkarte", "schrift", "buchstaben", "vinto", "perso", "partita", "mappa", "lettere", "caratteri", "ganhou", "perdeu", "jogo", "câștigat", "pierdut", "meciul", "hart[ăa]", "literele",
+  ...["wygra", "przegra", "mecz", "map", "liter", "czcion", "kazan", "maç", "harita", "harf", "yazı"].map((stem) => String.raw`${stem}\p{L}*`),
+];
 // Dates, school years, times of day and numbers to call. Nobody mistakes them for a figure.
 export const EVERYDAY = [
+  DATED,
+  // "At twenty to eleven"
+  String.raw`(?<=(?<!\p{L})(?:at|until|till|by|from|before|after)\s)(?:5|10|20|25)\s+(?:to|past)\s+\p{Nd}{1,2}(?=\s*(?:[.,;:!?)]|$))`,
+  // "Open from 10 to 12", "24 h/24 et 7 j/7", "24 ore su 24"
+  String.raw`(?<=(?<!\p{L})(?:from|between|de|dalle|od|von|das|de la|entre)\s)\p{Nd}{1,2}\s+(?:to|and|a|à|alle|do|bis|às|la|y|et|und)\s+\p{Nd}{1,2}(?=\s*(?:[.,;:!?)]|$))`,
+  String.raw`24\s?h\p{L}*\.?\s?/\s?24`, String.raw`7\s?[jd]\p{L}*\.?\s?/\s?7`, "24 ore su 24", "7/24",
   `\\p{Nd}{1,2}(?:st|nd|rd|th|er|\\.|º)?\\s+(?:(?:de|of|di)\\s+)?(?:${MONTHS})(?!\\p{L})`, `(?<!\\p{L})(?:${MONTHS})\\s+\\p{Nd}{1,2}(?!\\p{Nd})`,
   String.raw`\p{Nd}{1,2}[/.-]\p{Nd}{1,2}[/.-]\p{Nd}{2,4}`, String.raw`(?<!\p{Nd}|\p{Nd}[.,])(?:19|20)\p{Nd}{2}(?:\s?[/–-]\s?\p{Nd}{2,4})?(?!\p{Nd})`, String.raw`\p{Nd}+\s*月(?:\s*\p{Nd}+\s*[日号號])?`,
   String.raw`\p{Nd}{1,2}[:h]\p{Nd}{2}(?!\p{Nd})`, String.raw`\p{Nd}{1,2}(?:[.:]\p{Nd}{2})?\s?(?:[ap]\.?m(?!\p{L})\.?|uhr|o['’]clock)`, String.raw`(?<!\p{L})(?:ore|d[ií]a)\s+\p{Nd}{1,2}(?!\p{Nd})`, "24/7", String.raw`(?<!\p{Nd})(?:999|111|112|911|116\s?123)(?!\p{Nd})`,

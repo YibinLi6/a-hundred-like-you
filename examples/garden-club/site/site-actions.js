@@ -2,10 +2,10 @@
 // action in it, which the assistant calls as website_list_beds.
 
 export const BEDS = [
-  { bed: 1, work: "On the ground. You kneel or bend down.", yearly: "£20", free: true },
-  { bed: 2, work: "On the ground. You kneel or bend down.", yearly: "£20", free: false },
-  { bed: 3, work: "As high as a bench. You sit on the edge.", yearly: "£24", free: false },
-  { bed: 4, work: "As high as a table. You stand, or sit in a wheelchair.", yearly: "£28", free: true },
+  { bed: 1, work: "On the ground. You kneel or bend down.", highInCm: 0, yearly: "£20", free: true },
+  { bed: 2, work: "On the ground. You kneel or bend down.", highInCm: 0, yearly: "£20", free: false },
+  { bed: 3, work: "As high as a bench. You sit on the edge.", highInCm: 45, yearly: "£24", free: false },
+  { bed: 4, work: "As high as a table. You stand, or sit in a wheelchair.", highInCm: 75, yearly: "£28", free: true },
 ];
 
 export function registerActions(actions) {

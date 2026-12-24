@@ -12,7 +12,15 @@ export async function openSlips(page) {
   await page.waitForTimeout(800);
   if (await page.locator(".slips").isVisible()) return;
   await offer(page).locator(".what").click();
+  await page.waitForTimeout(1600); // the yes stands where the finger was
+}
+
+/** Answers when the guide shows what it would send. A tap sooner than this was meant for something else. */
+export async function answerRequest(page, name = "Send it") {
+  const button = page.locator("dialog.request[open]").getByRole("button", { name });
+  await button.waitFor();
   await page.waitForTimeout(800);
+  await button.click();
 }
 
 /** What the AI of our two desks was given to read with these words in it, but for what its own tools brought it. */
@@ -22,8 +30,8 @@ export const readByDesks = (model, words) => model.askedAbout(words)
 /** The letters in a part of the page, with their one button. */
 export const letter = (page, part) => page.locator(`${part} .letters`);
 
-/** Says yes to them, and waits for what comes back. */
+/** Says yes to them, and waits for what comes back. With a key: a click counts there only a second after the last one in the same place (once.js). */
 export async function askHere(page, part) {
-  await letter(page, part).getByRole("button").click();
+  await letter(page, part).getByRole("button").press("Enter");
   await letter(page, part).waitFor({ state: "detached" });
 }

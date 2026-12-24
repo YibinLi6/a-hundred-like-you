@@ -18,6 +18,7 @@ const ASKS = /^(?:how|what|which|who|when|where|whether|if|will|would|does|do|di
 const NOBODY = [
   [/^(can|could|will|would) (?:I|he|she|they|we|you)\b/i, "How many $1"],
   [/\b(like|as) (?:me|him|her|us|you)\b/gi, "$1 them"],
+  [/\b(?:my|your)self\b/gi, "themselves"], [/\b(?:my|your)\b/gi, "their"],
 ];
 const askingHowMany = (question) => NOBODY.reduce((same, [person, nobody]) => same.replace(person, nobody), question);
 /** "They can't kneel" would be about others. */
@@ -34,35 +35,40 @@ export function unfold(request) {
   for (let i = 0; i < rest.length; i += 2) said.set(rest[i].toLowerCase(), sentence(rest[i + 1]));
   if (!said.has("question")) return request;
   const [, question, told] = /^([^?]*\?)\s+([^?]+)$/.exec(said.get("question")) ?? [null, said.get("question")]; // "How many can kneel? She can't."
+  const [, disabled, beyond] = /^(.*?[.;!?])\s+(\S.*)$/s.exec(said.get("disability") ?? "") ?? [null, said.get("disability")]; // "No. Her husband has one."
   return [
     sentence(before),
-    TROUBLED.test(said.get("disability")) ? said.get("disability") : null, // before the question: it may be about something else
+    TROUBLED.test(disabled) ? `Disability: ${disabled}` : null, // before the question: it may be about something else
     question && askingHowMany(ASKS.test(question) ? question : `How many ${question}`).replace(/[.?!]*$/, "?"),
     now(said.get("now")),
     told,
-    said.get("person"),
-    disability(said.get("disability")),
+    said.has("person") ? `Person: ${said.get("person")}` : null, // so "her husband" behind it is somebody else
+    disability(disabled),
+    beyond,
   ].filter(Boolean).join(" ");
 }
+
+/** Our replies say how it was before: "had no trouble", "could easily kneel". Behind "Now:" that is today. */
+const TODAY = [[/^had\b(?! to\b)/i, "has"], [/\bcould\b(?! not\b)/gi, "can"]];
 
 /**
  * What stands behind "Now:" counts more than anything else about today. So every part of it says so.
  * Not "Now can't climb them": that would read like somebody called Now.
  */
-const now = (said) => said?.replace(THEY, "").split(/(?<=[.;!?])\s+/).map((one) => one.split(/,\s+/).map((part) => part.replace(/[.;!?]*$/, " now")).join(", ")).join(". ").concat(".");
+const now = (said) => said && TODAY.reduce((same, [past, today]) => same.replace(past, today), said.replace(THEY, "")).split(/(?<=[.;!?])\s+/)
+  .map((one) => `${one.split(/,\s+/).map((part) => part.replace(/[.;!?]*$/, " now")).join(", ")}${one.endsWith("?") ? "?" : "."}`).join(" ");
 
-/**
- * "Disability: asthma" doesn't say that somebody has one. Only the word itself does, and what says yes
- * or no: some models write "present" or "none". Others tell there what somebody can't do.
- */
+/** Some models write "present" or "none" behind "Disability:". Others tell there what it is, or what somebody can't do. */
 const TROUBLED = /\b(?:can['’]?t|cannot|can (?:only|hardly|barely)|unable|(?:great|severe) (?:difficulty|trouble)|very (?:hard|difficult|painful(?:ly)?)|hurts)\b/i;
-const YES = /^(?:(?:yes|present|true|positive)\b|(?:very )?(?:slight|mild|minor|some|moderate|significant|considerable|severe|registered)(?=[.,;]|$))/i;
+const DEGREE = "(?:very )?(?:slight|mild|minor|some|moderate|significant|considerable|severe|registered)";
+const YES = new RegExp(`^(?:(?:yes|present|true|positive)\\b|${DEGREE}(?: to ${DEGREE})?(?=\\s*[.,;(]|\\s[-–]\\s|$))`, "i");
 const NO = /^(?:no|none|absent|false|negative|not (?:any|present))\b(?! (?:\w+ )?(?:one|info|detail|mention|idea|data|answer|said|stated|reported|recorded|given|specified))/i;
 function disability(said = "") {
+  if (!said || (TROUBLED.test(said) && !NO.test(said) && !YES.test(said))) return undefined;
   if (/\bdisab|\bhandicap/i.test(said)) return TROUBLED.test(said) ? undefined : said;
   const answer = NO.test(said) ? "no" : YES.test(said) || /\bimpairment/i.test(said) ? "yes" : null;
-  if (!answer) return undefined;
-  const [, more] = /^[^.,;]*[.,;]\s*(\S.*)$/s.exec(said) ?? []; // "yes, anxious or low: no"
+  if (!answer) return `Disability: ${said}`; // agents/facts.js tells which words say that there is one
+  const [, more] = /^[^.,;(]*[.,;(]\s*(\S.*)$/s.exec(said) ?? []; // "yes, anxious or low: no"
   return `Disability: ${answer}.${more && !TROUBLED.test(said) ? ` ${more}` : ""}`;
 }
 

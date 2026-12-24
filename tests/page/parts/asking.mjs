@@ -2,7 +2,7 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
-import { boxes, caption, openPage, scene, textOf, titleOf, wayOn, withoutAi } from "../helpers/window.mjs";
+import { answerWith, boxes, caption, openPage, scene, textOf, titleOf, untilNextClick, wayOn, withoutAi } from "../helpers/window.mjs";
 import { visitWith } from "../helpers/visits.mjs";
 import { remember } from "./languages.mjs";
 import { answered } from "./walk.mjs";
@@ -32,11 +32,11 @@ export function asking(world) {
   test("the button on the list says how many questions come, and so many come", async (t) => {
     for (const [goals, count] of [[["knee-urine"], 1], [["knee-kneel"], 3], [["knee-kneel", "knee-night"], 4], [["hip-socks", "hip-stairs", "hip-pain"], 6]]) {
       const page = await openPage(t, world.sites, { kept: fresh(goals), ...LIST });
-      assert.equal(await wayOn(page).innerText(), `Next: ${count} short ${count === 1 ? "question" : "questions"}`);
+      assert.equal(await wayOn(page).innerText(), `Yes, go on: ${count} short ${count === 1 ? "question" : "questions"}`);
       await wayOn(page).click();
       for (let i = 1; i <= count; i += 1) {
         await page.waitForFunction((nth) => document.querySelector("#about .nth").textContent === nth, `${i} of ${count}`);
-        await page.locator("#about .ballot button").first().click();
+        await answerWith(page);
       }
       await answered(page);
       await page.goBack();
@@ -47,7 +47,7 @@ export function asking(world) {
   test("what needs no question says why, and what nobody was asked about leads to the page for the appointment", async (t) => {
     for (const [goals, reason] of [[["knee-wound"], "this number was"], [["knee-wound", "knee-bleeding"], "these numbers were"]]) {
       const page = await openPage(t, world.sites, { kept: fresh(goals), ...LIST });
-      assert.equal(await wayOn(page).innerText(), "Next: how it went");
+      assert.equal(await wayOn(page).innerText(), "Yes, show me how it went");
       assert.match(await textOf(page, "#heard .foot"), new RegExp(`No questions this time\\. Whatever people said before the operation, ${reason} much the same\\.$`));
       await wayOn(page).click();
       await answered(page);
@@ -75,6 +75,7 @@ export function asking(world) {
           await below.click();
           if (left === 0) await below.waitFor({ state: "hidden" });
           else await page.waitForFunction((text) => document.querySelector("#heard .foot .words").textContent === text, `${left} more below`);
+          await untilNextClick(page);
         }
         const [last] = await boxes(page, "#heard .band:last-child"), [under] = await boxes(page, "#heard .foot");
         assert.ok(last.bottom <= under.top + 1, name);
@@ -87,8 +88,8 @@ export function asking(world) {
       const page = await openPage(t, world.sites, { width: 390, height: 844, ...PHONE, kept: fresh(GOALS.slice(0, n)), ...LIST });
       const [bar] = await boxes(page, "#guide"), bands = await boxes(page, "#heard .band");
       assert.ok(bands.slice(0, 2).every((box) => inWindow(box, bar.top)), `${n} goals`);
-      if (n > 2) assert.ok(bands[2].top < bar.top - 60 && bands.at(-1).bottom > bar.top, `${n} goals: the third is cut where everybody can see it`);
-      assert.equal(await wayOn(page).innerText(), `Next: ${[3, 4, 6, 8][n - 1]} short questions`);
+      assert.ok((await boxes(page, "#heard .band h2")).every((box) => inWindow(box, bar.top)), `${n} goals: the last one is there, or its first words show that the list goes on`);
+      assert.equal(await wayOn(page).innerText(), `Yes, go on: ${[3, 4, 6, 8][n - 1]} short questions`);
       await page.locator("#heard .foot").scrollIntoViewIfNeeded();
       assert.deepEqual(await page.locator("#heard .foot .btn").allInnerTexts(), ["Something else"]);
     }
@@ -132,11 +133,11 @@ export function asking(world) {
       const page = await openPage(t, world.sites, { width, height, kept: fresh(GOALS), ...LIST });
       await page.getByRole("button", { name: "Not this" }).last().focus();
       const names = [];
-      while (!names.at(-1)?.startsWith("Next") && names.length < 5) {
+      while (!names.at(-1)?.startsWith("Yes") && names.length < 5) {
         await page.keyboard.press("Tab");
         names.push(await page.evaluate(() => document.activeElement.innerText));
       }
-      assert.deepEqual(names, width > 1000 ? ["Next: 8 short questions"] : ["Something else", "Next: 8 short questions"]);
+      assert.deepEqual(names, width > 1000 ? ["Yes, go on: 8 short questions"] : ["Something else", "Yes, go on: 8 short questions"]);
       await page.keyboard.press("Enter");
       await scene(page, "about");
     }
@@ -151,10 +152,10 @@ export function asking(world) {
       const [button] = await boxes(page, ":focus");
       assert.ok(inWindow(button, height), `${width}x${height}: ${JSON.stringify(button)}`);
     }
-    for (let left = GOALS.length; left > 0; left -= 1) await page.getByRole("button", { name: "Not this" }).first().click();
-    assert.equal(await wayOn(page).filter({ hasText: "Next" }).count(), 0, "there is nothing to go on with");
+    for (let left = GOALS.length; left > 0; left -= 1) await page.getByRole("button", { name: "Not this" }).first().press("Enter");
+    assert.equal(await wayOn(page).filter({ hasText: "Yes" }).count(), 0, "there is nothing to go on with");
     await page.getByRole("button", { name: "Put it back" }).first().click();
-    assert.equal(await page.locator("#guide .guide-step .btn").innerText(), "Next: 3 short questions");
+    assert.equal(await page.locator("#guide .guide-step .btn").innerText(), "Yes, go on: 3 short questions");
   });
 
   test("whoever goes through the list by keyboard always sees where they are", async (t) => {
@@ -185,7 +186,7 @@ export function asking(world) {
     await page.keyboard.press("Enter");
     assert.equal(await more.isVisible(), false);
     await why.click();
-    await page.locator("#about .ballot button").first().click();
+    await answerWith(page);
     await page.waitForFunction(() => document.querySelector("#about .nth").textContent === "2 of 3");
     assert.equal(await textOf(page, "#about .promise"), STAYS);
     assert.equal(await more.isVisible(), false);

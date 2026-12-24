@@ -4,6 +4,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { inRoot, readJson } from "../../tools/files.mjs";
+import { handOn } from "../page/helpers/hands.mjs";
 import { holdBack, openPage, sites, skip, textOf, untilText } from "./helpers/page.mjs";
 
 const world = sites();
@@ -28,6 +29,7 @@ test("three taps change the figure, and not one request leaves the page", { skip
   const page = await open(t);
   const before = world.site.asked.length;
   assert.equal(await figure(page), String(facts["knee-kneel-everyone"].value));
+  assert.match(await textOf(page, "#tap [data-figure]"), /^\d+ of 100 people overall could kneel /, "nobody takes it for the figure of people like them");
   const figures = new Set([await figure(page)]);
   for (const answer of EXAMPLE) {
     await tap(page, answer);
@@ -35,6 +37,7 @@ test("three taps change the figure, and not one request leaves the page", { skip
     figures.add(await figure(page));
   }
   assert.equal(await figure(page), String(facts.example.value));
+  assert.match(await textOf(page, "#tap [data-figure]"), /^\d+ of 100 people like you could kneel /);
   assert.ok(figures.size > 2, "the figure follows the taps");
   assert.match(await status(page), /^3 taps, and nothing has left this page\./);
   assert.equal(await list(page), "Nothing.");
@@ -51,6 +54,22 @@ test("whoever listens hears the figure after every tap, and then what came back"
   }
   await page.click("#tap [data-ask]");
   await untilText(page, "#tap [data-aloud]", /^Back came \d+ cards\. The first: .+\. One message has left this page\./);
+});
+
+test("whoever pushes the page on between two answers in the same place has given both, wherever the push begins", { skip }, async (t) => {
+  // The finger begins at the answer. The wheel is turned above this step, before the page moves and after.
+  for (const [isFinger, options, height] of [[true, { width: 390, height: 844, isMobile: true, hasTouch: true }, 420], [false, { width: 1440, height: 900 }, 620]]) {
+    const page = await open(t, options);
+    const middle = (answer) => page.locator(`#tap [data-answer="${answer}"]`).evaluate((button) => { const { x, y, width, height } = button.getBoundingClientRect(); return { x: x + width / 2, y: y + height / 2 }; });
+    await page.evaluate((by) => scrollBy({ top: by, behavior: "instant" }), (await middle("disability yes")).y - height);
+    const place = await middle("disability yes"), hand = await handOn(page, { isFinger });
+    await hand.press(place, 0);
+    await hand.push(isFinger ? place : { x: 100, y: 40 }, (await middle("sex woman")).y - place.y, 200);
+    await page.waitForFunction(({ x, y }) => document.elementFromPoint(x, y).closest("[data-answer]")?.dataset.answer === "sex woman", place);
+    if (!isFinger) assert.equal(await page.evaluate(() => document.elementFromPoint(100, 40).closest("#tap")), null);
+    await hand.press(place, isFinger ? 750 : 600);
+    await untilText(page, "#tap [data-status]", `2 taps, and ${NOTHING_LEFT}.`);
+  }
 });
 
 test("a finger that taps twice takes nothing back", { skip }, async (t) => {

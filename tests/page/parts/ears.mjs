@@ -11,7 +11,7 @@ import { answered } from "./walk.mjs";
 
 const WORDS = "I live alone. I want to kneel in my garden again and sleep through the night. Is a new knee right for me?";
 const SAME = "Of 100 people who had a new knee, # said the same before the operation.";
-const ADDING = `heading: Adding up ${facts.desks.text} hospital desks`;
+const ADDING = `heading: Adding up ${facts.desks.text} hospitals`;
 /** Where the buttons of an offer are, for whoever hears it somewhere else on the page. */
 const YES = "To say yes or no, use the link “Skip to the guide” at the top of the page.";
 /** The title of an answer that was counted before. It says as much as the sentence that comes after the counting. */
@@ -158,7 +158,7 @@ export function ears(world) {
     await page.waitForTimeout(2000);
     await hears(page, ADDING);
     slow.open();
-    await hears(page, "says: About six months after a new knee, # of 100 people like you had no knee pain in bed at night, …", `says: You wrote “I live alone”. Shall I ask two other websites? They are ours too. … ${YES}`);
+    await hears(page, "says: About six months after a new knee, # of 100 people like you had no knee pain in bed at night, …", `says: You wrote “I live alone”. Shall I ask two other websites? They are ours too. … ${YES}`); // on a phone there is no room for more
 
     await tabTo(page, "Skip to the guide", { back: true });
     await page.keyboard.press("Enter");
@@ -245,28 +245,29 @@ export function ears(world) {
       await hears(page,
         `heading: The guide is reading what you wrote: “${WORDS}”`,
         "heading: I heard two things",
-        "says: I heard “kneel in my garden again” and “sleep through the night”. Please keep what fits.");
-      await press("Next: 4 short questions", ["heading: Question 1 of 4. Can you kneel down and get up again now?"]);
+        "says: I heard “kneel in my garden again” and “sleep through the night”. Whether to have it is for you and your surgeon to decide.");
+      await press("Yes, go on: 4 short questions", ["heading: Question 1 of 4. Can you kneel down and get up again now?"]);
       await press("No, not at all", [`heading: “No, not at all.” ${SAME} Question 2 of 4. In the last four weeks, how often did knee pain bother you in bed at night?`]);
       await press("Every night", [`heading: “Every night.” ${SAME} Question 3 of 4. Do you consider yourself to have a disability?`]);
       await press("Yes", [`heading: “Yes.” ${SAME} Question 4 of 4. Are you a woman or a man?`]);
       await press("A woman", [
         ADDING,
         `says: About six months after a new knee, ${facts.example.value} of 100 people like you could kneel down and get up again with little or no difficulty. # more could, but with more difficulty. # could not.`,
-        `says: You wrote “I live alone”. Shall I ask two other websites? They are ours too. The recovery desk: … The evidence desk: … ${YES}`,
+        `says: You wrote “I live alone”. Shall I ask two other websites? They are ours too, each with its own subject. The recovery desk: … The evidence desk: … ${YES}`,
       ]);
       // The offer still stands there when they come back, and is not said again. Neither is the number: the title has it.
       await press(/^And the pain\? Of everyone, \d+ of 100 /, ["heading: # of 100 people had less pain than before the operation, about six months after a new knee. For # it was the same, and # had more pain. …"]);
       await press("Back to kneeling", [KNEELING]);
       await press("Skip to the guide", ["complementary: The guide"], { back: true });
       await page.route(`${world.sites.relay}/**`, async (route) => { await page.waitForTimeout(500); await route.continue(); }); // so that there is something to wait for
-      await press("Ask both", ["complementary: The guide", "says: Asking the recovery desk and the evidence desk", "heading: Two other websites have answered.", "says: The recovery desk says: … The evidence desk says: …"]);
+      await press("Ask both", ["complementary: The guide", "says: Asking the recovery desk and the evidence desk", "heading: Two other websites have answered.", "says: The recovery desk says: … The evidence desk says: …",
+        "says: The recovery desk asks: Do you have stairs at home?"]);
       await press("Next: sleep", [ADDING, "says: About six months after a new knee, # of 100 people like you had no knee pain in bed at night, or only on one or two nights in four weeks. # had it on some nights. # had it on most nights or every night.",
         `says: Shall I ask the evidence desk? It is a website of its own, and ours too. The evidence desk: … ${YES}`]);
       await press("Make a page for my appointment", ["heading: For my appointment"]);
       // By way of their goals they come to the same answers once more. The offer that nobody has answered comes back in silence.
       await press("Change something", ["heading: I heard two things"]);
-      await press("Next: how it went", [KNEELING]);
+      await press("Yes, show me how it went", [KNEELING]);
       await press("Next: sleep", ["heading: # of 100 people like you had no knee pain in bed at night, or only on one or two nights in four weeks, about six months after a new knee. # had it on some nights. # had it on most nights or every night."]);
       await press("Make a page for my appointment", ["heading: For my appointment"]);
       await press("Print", []);

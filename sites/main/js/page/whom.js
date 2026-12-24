@@ -2,9 +2,11 @@
 // was counted. What it takes from the visitor is underlined. A tap on it opens the answers to that
 // question, so that somebody who hesitated between two can try the other and watch the hundred change.
 
+import { groupOf } from "../../count/sentences.js";
 import { calm, el, fill } from "../../ui/dom.js";
 import { SPACE, t } from "../../ui/translate.js";
-import { inTwo, lower } from "./wording.js";
+import { since } from "../since.js";
+import { inTwo, lower, smooth } from "./wording.js";
 
 /** The answers keep this distance from the edge of the window, and nearly touch the sentence. In pixels. */
 const EDGE = 12, BELOW = 6;
@@ -15,6 +17,16 @@ export const nameOf = (question, trait) => (trait === "now" ? `now:${question.id
 /** What the visitor has said that the count of a question uses, such as { now: "0", disability: "yes" }. */
 export function toldBy(visit, question) {
   return Object.fromEntries(question.traits.map((trait) => [trait, visit.tapped(nameOf(question, trait))]).filter(([, value]) => value));
+}
+
+/**
+ * Who is like the visitor, in so few words that they stand beside the number on a phone: "women with a disability who
+ * started out the same". The sentence below the people says how they started out. Null while nothing is known.
+ */
+export function inShort(question, { match: { now, anxious, long, ...are } }) {
+  const began = Boolean(now || anxious || long), people = groupOf(question, { match: are }).with(({ text }) => text);
+  if (!began && Object.keys(are).length === 0) return null;
+  return began ? t`${people} who started out the same` : people;
 }
 
 /** What the visitor was asked about a trait, with all the answers to choose from. */
@@ -53,7 +65,7 @@ export function whom(page, { id, onTry }) {
   function open(trait) {
     const name = nameOf(question, trait), { ask, rest: more, answers } = asked(visit.catalogue, question, trait);
     fill(title, ask);
-    fill(rest, page.whose && [t`Answer for your ${t(page.whose)}.`, SPACE], more);
+    fill(rest, page.whose && [smooth(t`Answer for your ${t(page.whose)}.`), SPACE], more);
     rest.hidden = !rest.textContent;
     fill(ballot, answers.map(({ value, label }) => el("button", { type: "button", "aria-pressed": String(visit.tapped(name) === value), onClick: () => choose(trait, name, value) }, label)));
     tries.showModal();
@@ -62,8 +74,10 @@ export function whom(page, { id, onTry }) {
   }
 
   async function choose(trait, name, value) {
+    const isStill = since(() => page.places.now);
     tries.close();
     if (visit.tapped(name) !== value) await onTry(name, value);
+    if (!isStill()) return;
     // On a phone the figure is above the sentence, and what has changed is worth seeing.
     scrollTo({ top: 0, behavior: calm() ? "instant" : "smooth" });
     // The sentence is a new one. When too few people gave this answer, the phrase is not in it.

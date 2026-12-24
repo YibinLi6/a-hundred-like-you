@@ -2,6 +2,7 @@
 // without an AI. Words such as "people like me" only say whose figure it is. What it is about is the thing they name.
 
 import { joined } from "../agents/caption.js";
+import { asksOpenly } from "../agents/questions.js";
 import { topicsIn } from "../agents/topics.js";
 import { overallOf, sentencesIn } from "./sentences.js";
 import { whatElse } from "./what-else.js";
@@ -14,6 +15,9 @@ const MOST = 2; // questions in one answer
 const ADDING = ["arrive", "heard"];
 /** Whether somebody asks what will become of them: "Will I kneel again?" And not how many can. */
 export const isAForecast = (asked) => ["willI", "canI"].includes(asked?.how);
+// Ways to ask that also stand in a question for one of our desks: "Has anybody tested whether lessons help?" "How do
+// people get their shopping home?" There the desk has more to say.
+const MAY_BE_FOR_A_DESK = ["doThey", "others", "likeMe"];
 const suffixOf = (id) => id.slice(id.indexOf("-") + 1);
 
 /**
@@ -26,20 +30,24 @@ const suffixOf = (id) => id.slice(id.indexOf("-") + 1);
 export function figureAsked({ finder, joint, partners, scene }, words) {
   const asked = finder.asksForAFigure(words) ?? needsAFigure(finder, words), isNext = asked?.how === "andX"; // "And stairs?" While they still tell their goals, that is one more
   if (!asked || (isNext && ADDING.includes(scene))) return null;
+  if (MAY_BE_FOR_A_DESK.includes(asked.how) && ["evidence", "recovery"].some((desk) => finder.asksFor(words).includes(desk))) return null;
   if (["asksAboutDying", "asksADoctor", "asksWhetherToOperate"].some((kind) => finder[kind](words)) || ["hospital", "desks", "whoRuns"].some((kind) => finder.asks(kind, words)) || partners?.placeIn?.(words)) return null;
   const theirs = finder.jointIn(words) ?? joint ?? undefined, isForecast = isAForecast(asked), regret = finder.wordsFor("regret", words);
   const isAGoal = (id) => finder.byId.get(id).kind !== "worry";
   if (regret) return { ids: [], isForecast, never: { name: regret, instead: overallOf(theirs) } }; // "My sister regrets it. How common is that?"
   // "How many play golf again?" Whoever hears how many can walk hears the figure of something else.
   if (asked.uncounted) return { ids: [], isForecast, never: { name: asked.uncounted, closest: finder.readRequest(words, theirs).asked.find(isAGoal) } };
+  const joints = theirs ? [theirs] : ["knee", "hip"];
   const questionsIn = (text, things) => {
-    const ids = [...finder.readRequest(text, theirs).asked, ...things.flatMap((thing) => (theirs ? [theirs] : ["knee", "hip"]).map((one) => `${one}-${thing}`))];
+    const ids = [...finder.readRequest(text, theirs).asked, ...things.flatMap((thing) => joints.map((one) => `${one}-${thing}`))];
     return [...new Set(ids)].filter((id) => finder.byId.has(id));
   };
   const named = questionsIn(asked.about, asked.things);
   // "It still wakes me. Is that usual?" But "I'll be in the car by then. Do people still not drive?" is about driving.
   const pointsBack = !topicsIn(asked.about).length && ["isItTrue", "compare"].some((kind) => finder.asks(kind, asked.about));
-  const all = named.length || isNext ? named : questionsIn(words, pointsBack ? finder.named(words).things : []);
+  const around = named.length || isNext ? named : questionsIn(words, pointsBack ? finder.named(words).things : []);
+  // "Will I be able to do the flower beds?" has words that we only know from what people want to do again.
+  const all = around.length || !isForecast ? around : joints.flatMap((one) => finder.match(words, one).goals).flatMap(({ question, strong }) => (strong && isAGoal(question) ? [question] : []));
   const covered = new Set(all.flatMap((id) => COVERS[suffixOf(id)] ?? []));
   if (all.some((id) => ![PAIN, BETTER].includes(suffixOf(id)) && !covered.has(suffixOf(id)))) [PAIN, BETTER].forEach((one) => covered.add(one));
   const ids = all.filter((id) => !covered.has(suffixOf(id)));
@@ -52,8 +60,8 @@ export function figureAsked({ finder, joint, partners, scene }, words) {
 // figure, but ours is what they need. "When can I kneel?" has a desk that knows.
 function needsAFigure(finder, words) {
   const { told, theirs, then } = whatElse(finder, words), isForADesk = finder.asksFor(words).some((what) => !["compare", "meaning"].includes(what));
-  if (isForADesk && !theirs) return null;
-  const about = told ? finder.sentencesWith("saidSo", words) : then ? finder.asking(words) : [];
+  if ((isForADesk && !theirs) || (!told && finder.asks("early", words))) return null; // "Will I be able to climb stairs after a week?"
+  const about = told ? finder.sentencesWith("saidSo", words) : then ? finder.asking(words).filter(asksOpenly) : []; // "Sore knee four months on" asks for help
   // "The physio" and "a study" say who told them. "My surgeon told me never to kneel" is no figure.
   if (!about.length || topicsIn(words).includes("told not to") || about.some((one) => finder.wordsFor("notAFigure", finder.without("saidSo", one)))) return null;
   const [first, all] = [about.join(" "), words].map((text) => finder.named(text)), { things, uncounted } = first.things.length || first.uncounted ? first : all;
@@ -64,13 +72,16 @@ function needsAFigure(finder, words) {
 const isAboutThem = (visit, id) => visit.joint === visit.questions.get(id).joint && visit.questions.get(id).traits.length > 0 && !visit.toAsk(id).length;
 
 /**
- * Counts what somebody asks for, before the page says it. The goal they name is on the page then, unless an agent hears
- * it later, and next to an answer the page turns to this one, as when an agent shows it.
+ * Counts what somebody asks for, before the page says it. The goal they name is on the page then, and next to an
+ * answer the page turns to this one, as when an agent shows it.
+ *
+ * :param besides: what else they wrote, with goals of its own: "I want to sleep through. And how many can walk a mile?"
+ * :param isHeardLater: whether an agent hears the goal first, and puts it on the page
  */
-export async function countWhatIsAsked(visit, words, { isHeardLater = false } = {}) {
+export async function countWhatIsAsked(visit, words, { besides = "", isHeardLater = false } = {}) {
   const asked = figureAsked(visit, words);
   if (!asked) return;
-  if (ADDING.includes(visit.scene) && !isHeardLater) visit.matchWords(words);
+  if (ADDING.includes(visit.scene) && !isHeardLater) visit.matchWords(`${besides}\n${words}`.trim());
   const ids = asked.never?.instead ?? asked.ids, [id] = ids, question = visit.questions.get(id);
   try {
     if (visit.scene === "answer" && asked.ids.length === 1 && visit.question !== id && question.kind !== "worry" && visit.joint === question.joint) {

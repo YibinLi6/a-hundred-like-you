@@ -16,6 +16,7 @@
 import { languageOf, languagesOf } from "./language.js";
 import { breathe, LanguageFiles } from "./language-files.js";
 import { Line, plain } from "./phrases.js";
+import { remembering } from "./remember.js";
 
 const SAID = new LanguageFiles(undefined, (code) => import(`./topics/${code}.js`), (code) => `The words for the desks' topics in "${code}" did not load, so only an AI can tell what a message is about.`);
 /** The lines that are no topics. */
@@ -76,18 +77,21 @@ export const linesIn = (code) => Object.values(SAID.get(code) ?? {});
 export const allTopics = () => (SAID.get("en") ? Object.keys(linesOf("en").finds) : []);
 
 const AS_SAID = {
-  "which hospital": "choosing a hospital", "how long in hospital": "how long one stays in hospital", "told not to": "being told never to kneel", "looking after": "looking after somebody",
-  "without the operation": "doing without the operation", further: "walking further", "more help": "getting more help", passenger: "riding in a car", "pass water": "passing water", clots: "blood clots",
-  "giving way": "a leg giving way", stick: "walking with a stick", groin: "a sharp pain in the groin", approach: "from the front or the side", goals: "setting goals", "how long it lasts": "how long new joints last",
-  "partial knee": "a partial knee", "full knee": "a full knee", precautions: "movements to avoid",
+  "which hospital": "choosing a hospital", "how long in hospital": "how long people stay in hospital", "told not to": "being told never to kneel", "looking after": "looking after somebody",
+  "exercise before the operation": "getting fitter beforehand", "without the operation": "doing without the operation", further: "walking further", "more help": "getting more help",
+  passenger: "getting into a car as a passenger", "pass water": "passing water", clots: "blood clots", "giving way": "a leg giving way", stick: "walking with a stick", groin: "pain in the groin",
+  approach: "the way in, from the front or the back,", goals: "setting goals", "how long it lasts": "how long new joints last", "partial knee": "having half the knee replaced", "full knee": "having the full knee replaced",
+  precautions: "movements to avoid", shower: "having a shower", "back to work": "going back to work", aids: "gadgets",
 };
-/** A topic in words that can stand in a sentence of ours: "What should somebody know about walking further?" */
+/**
+ * A topic in words that can stand in a sentence of ours: "What should somebody know about walking further?" The visitor
+ * reads it before it goes, and a desk knows the topic by these words, too.
+ */
 export const asSaid = (topic) => AS_SAID[topic] ?? topic;
 
 /**
- * Fetches the words of the languages a text may be in, and the English ones, which our cards are written in. Before that
- * no text is about anything. It takes them apart, too, one language after the other: on a slow phone each takes a
- * moment. It never fails.
+ * Fetches the words of the languages a text may be in, or of all. Before that no text is about anything. It takes them
+ * apart, too, one language after the other: on a slow phone each takes a moment. It never fails.
  */
 export async function learnTopics(codes) {
   await SAID.learn(codes);
@@ -96,6 +100,9 @@ export async function learnTopics(codes) {
     linesOf(code);
   }
 }
+
+/** The words that our cards are read with. Those are in English, whatever language somebody writes in. */
+export const learnCards = () => learnTopics(["en"]);
 
 // The languages to look in, one group after the other until one finds something. Somebody who writes in another
 // language may use an English word: "¿Necesito un fit note?" But "revisión" is no second operation, so the English
@@ -107,11 +114,12 @@ function groupsFor(text) {
   return [...groups, ["en"]].map(here).filter(({ length }) => length);
 }
 
-const has = (line, text) => groupsFor(text).flat().some((code) => linesOf(code)[line]?.for(plain(text))?.test(plain(text)));
+const howMany = () => SAID.codes.length; // languages. With another one a text can be read anew
+const says = (line) => remembering((text) => groupsFor(text).flat().some((code) => linesOf(code)[line]?.for(plain(text))?.test(plain(text))), howMany);
 /** Whether a text is about an operation on another part of the body. It may name a knee or a hip, too. */
-export const isElsewhere = (text) => has("elsewhere", text);
+export const isElsewhere = says("elsewhere");
 /** Whether a text asks for something that no card tells, though there is one on its topic: "How much sick pay will I get?" */
-export const hasNoCard = (text) => has("none", text);
+export const hasNoCard = says("none");
 
 // What is left out keeps its length, so that everything else stays where it was. No phrase reaches over it, and
 // only a quiet one leaves the "~" that a phrase may name.
@@ -127,10 +135,12 @@ export const byRank = (topics) => [...topics].sort((one, other) => rankOf(one) -
  * The topics that a sentence or a few words name, as the cards call them, the most telling one first and then as
  * they stand there. For a message of several sentences there is Words.topicsIn, which knows what is asked.
  */
-export function topicsIn(text) {
-  const said = plain(text), places = new Map(); // topic > where it stands
+export const topicsIn = remembering((text) => {
+  const places = new Map(); // topic > where it stands
+  let said = plain(text);
   for (const codes of groupsFor(text)) {
-    for (const { quiet, finds } of codes.map(linesOf)) {
+    const lines = codes.map(linesOf);
+    for (const { quiet, finds } of lines) {
       const rest = without(quiet, said, "~");
       for (const [topic, { find, not }] of Object.entries(finds)) {
         const told = without(not, rest, "."), found = find.for(told)?.exec(told);
@@ -138,10 +148,12 @@ export function topicsIn(text) {
       }
     }
     if (places.size) break;
+    // "O que pode correr mal?" is what can go wrong. In Spanish "correr" is only to run.
+    said = lines.reduce((left, { quiet }) => without(quiet, left, "~"), said);
   }
   if (places.has("lasting pain")) places.delete("pain"); // that is about the first days
   // The card on what many are told is about kneeling: "They said I mustn't drive yet" is about driving.
   if (!places.has("kneeling") && [...places.keys()].some((topic) => topic !== TOLD && !SETTINGS.includes(topic))) places.delete(TOLD);
   const all = allTopics();
-  return byRank([...places.keys()].sort((one, other) => places.get(one) - places.get(other) || all.indexOf(one) - all.indexOf(other)));
-}
+  return Object.freeze(byRank([...places.keys()].sort((one, other) => places.get(one) - places.get(other) || all.indexOf(one) - all.indexOf(other))));
+}, howMany);

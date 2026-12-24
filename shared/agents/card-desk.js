@@ -9,6 +9,7 @@ import { languageNamed } from "./language.js";
 import { isAdvice, notHarmless, notOurs } from "./no-advice.js";
 import { plain } from "./phrases.js";
 import { withReference } from "./told.js";
+import { learnCards } from "./topics.js";
 import { referencesIn } from "../guard/references.js";
 
 async function readJson(path) {
@@ -31,6 +32,7 @@ export const openShelf = once(async () => {
   const [file, catalogue] = await Promise.all([readJson("../cards.json"), readJson("../catalogue/catalogue.json")]);
   const words = once(async () => {
     const { Words } = await import("./words.js").catch(() => { throw new Error("The desk's search could not be loaded. Please try again."); });
+    await learnCards();
     return new Words(catalogue);
   });
   return { cards: Array.isArray(file) ? file : file.cards, words };

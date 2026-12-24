@@ -35,10 +35,16 @@ async function endsTheTurn({ name, inputSchema, execute }) {
 test("on the main page, whatever the check can call leads to a second request", async () => {
   const { visit } = await openVisit({ words: [FIRST] });
   const actions = Object.fromEntries(visitActions(visit).map((action) => [action.name, action]));
-  const behind = { goal_finder: "propose_goals", sheet_writer: "write_sheet", website_look: "look", website_show_answer: "show_answer" };
+  const behind = { goal_finder: "propose_goals", sheet_writer: "write_sheet", website_look: "look", website_show_answer: "show_answer", website_compare: "compare" };
   const offered = toolsFor(visit, Object.keys(behind), { used: new Set(), named: [] });
   assert.ok(offered.length > 0);
   for (const tool of offered) assert.equal(await endsTheTurn(actions[behind[tool]]), false, tool);
+});
+
+test("asked to compare while no figure is on the page, it has nothing to say, whatever it is asked", async () => {
+  const { visit } = await openVisit({ words: [FIRST] }), compare = visitActions(visit).find(({ name }) => name === "compare");
+  assert.equal(await endsTheTurn(compare), false);
+  for (const asked of [{}, { by: "the moon", question: "g7" }, { by: "age", question: "" }]) assert.ok((await compare.execute(asked)).next, JSON.stringify(asked));
 });
 
 test("at the evidence desk and the recovery desk, too", async () => {

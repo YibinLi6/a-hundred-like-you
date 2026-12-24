@@ -38,7 +38,9 @@ def in_short():
   was {typical["off_by"]} points off. Chance alone would leave {typical["chance_would_leave"]}.
 - **The counting is right.** NHS England publishes some of the same figures for {TESTED_ON} and {LAST}. Ours are within
   {apart:.0f} point{"s" * (round(apart) != 1)} of them. An AI that had not seen the project counted the figures again with [programs
-  of its own](recount/), and they were the same. [Its review](../review/statistician.md) says what stays open.
+  of its own](recount/), and they were the same. One that had worked on this folder did so for "Why 12 and not 30?", where the
+  page counts other people, too: [every row was the same](recount/compared.py). [Their
+  review](../review/statistician.md) says what stays open.
 - **They describe a group, not you.** For pain, knowing how somebody starts out hardly helps to tell how it will go for one person.
 - **We see {100 - unseen} of 100 people who had the operation.** At hospitals where we see more, the figures are no lower. But
   how the others did, nobody can tell from these records.

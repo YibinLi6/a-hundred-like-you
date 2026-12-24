@@ -5,7 +5,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { gate } from "../helpers/model.mjs";
 import { visitWith } from "../helpers/visits.mjs";
-import { caption, openPage, scene, textOf, write } from "../helpers/window.mjs";
+import { caption, openPage, ready, scene, textOf, titleOf, untilNextClick, write } from "../helpers/window.mjs";
+import { answered } from "./walk.mjs";
 
 const COMPANIES = {
   Otari: "https://api.otari.ai", OpenRouter: "https://openrouter.ai", Anthropic: "https://api.anthropic.com", OpenAI: "https://api.openai.com",
@@ -21,6 +22,15 @@ const answering = ({ model }) => async (request) => {
   const answer = await fetch(model.url, { method: "POST", body: request.postData() });
   return { status: answer.status, contentType: answer.headers.get("content-type"), body: await answer.text() };
 };
+
+/** Somebody says yes on the company's website: it sends them back with a code, and takes the code for a key. */
+async function signsIn(request) {
+  const { origin, searchParams } = new URL(request.url()), from = searchParams.get("redirect_uri") ?? searchParams.get("callback_url");
+  if (!from) return { status: 200, contentType: "application/json", body: JSON.stringify({ access_token: NOT_A_REAL_KEY, key: NOT_A_REAL_KEY }) };
+  const back = new URL(from);
+  for (const [name, value] of Object.entries({ code: "only-once", state: searchParams.get("state"), iss: origin })) back.searchParams.set(name, value);
+  return { status: 302, headers: { Location: back.href } };
+}
 
 /**
  * Opens the page. The test itself answers for every company, so nothing leaves this computer.
@@ -140,7 +150,7 @@ export function setup(world) {
   });
 
   test("when today's share is used up, it says when the next one begins", async (t) => {
-    const words = "What is it like to clean the windows with a new hip, they said?";
+    const words = "Say it again in short words, please."; // neither the page nor our desks have an answer to that
     const { page } = await open(t, world, { kept: visitWith(["knee-kneel"]), place: { scene: "answer", question: "knee-kneel" } });
     world.sites.model.when(words, () => ({ status: 429, says: "3036: you have used up your daily free allocation of 10,000 neurons" }));
     await write(page, words);
@@ -239,7 +249,7 @@ export function setup(world) {
 
   // The page once said that the AI is off, or that the key is deleted. Then the same AI got their words once more.
   for (const [change, flowers, says] of [
-    ["Go on without an AI", "dahlias", /^The AI is off\. The page matches your words one by one\./],
+    ["Go on without an AI", "dahlias", /^No AI here: I matched words\. Please check\./],
     ["Stop using it", "lilies", /^The key is deleted from this browser\./],
     ["Save and use it with Groq", "asters", /^The AI guide is on: Groq, /],
   ]) test(`"${change}", while an AI reads: it gets nothing more, and the page says so`, async (t) => {
@@ -262,7 +272,11 @@ export function setup(world) {
     await page.locator("#ai").click();
     if (change === "Save and use it with Groq") await typeKey();
     await press(change);
-    await scene(page, "pictures");
+    // What they have just said is said, whoever reads it. Without an AI the page looks for the words it knows.
+    const isOff = change === "Go on without an AI";
+    await scene(page, isOff ? "heard" : "pictures");
+    if (isOff) assert.match(await textOf(page, "#heard .band"), /^kneel Can you kneel down and get up again\?/);
+    assert.equal(await page.locator("#say").inputValue(), isOff ? "" : words);
     if (await panel.isVisible()) await page.keyboard.press("Escape");
     reading.open();
     await page.waitForTimeout(1200);
@@ -300,20 +314,12 @@ export function setup(world) {
   }
 
   test("a key from signing in stays in this tab, too, and the copies that the runtime made are gone", async (t) => {
-    // Somebody says yes: the company sends them back with a code, and takes the code for a key.
-    const company = async (request) => {
-      const { origin, searchParams } = new URL(request.url()), from = searchParams.get("redirect_uri") ?? searchParams.get("callback_url");
-      if (!from) return { status: 200, contentType: "application/json", body: JSON.stringify({ access_token: NOT_A_REAL_KEY, key: NOT_A_REAL_KEY }) };
-      const back = new URL(from);
-      for (const [name, value] of Object.entries({ code: "only-once", state: searchParams.get("state"), iss: origin })) back.searchParams.set(name, value);
-      return { status: 302, headers: { Location: back.href } };
-    };
     // Under the name "localhost" the runtime also puts a new key into a cookie. We clear it at once, but a file that
     // the page fetches from us in that moment takes it along. On the web there is no such cookie. Any other name
     // stands for the web here.
     for (const host of ["localhost", "web.localhost"]) for (const name of ["Otari", "OpenRouter"]) {
       // Our relay doesn't know the other name, and tells it nothing about today's share.
-      const { page, holders } = await open(t, world, { company, host, expected: /Failed to load resource|\/v1\/allowance' from origin 'http:\/\/web\.localhost/ });
+      const { page, holders } = await open(t, world, { company: signsIn, host, expected: /Failed to load resource|\/v1\/allowance' from origin 'http:\/\/web\.localhost/ });
       await page.locator("#ai").click();
       await page.getByRole("button", { name: `Sign in with ${name}` }).click();
       await page.getByText(`You are signed in with ${name}. The guide can answer now.`).first().waitFor();
@@ -322,6 +328,29 @@ export function setup(world) {
       assert.deepEqual(await page.context().cookies(), []);
       await ask(page);
       if (host !== "localhost") assert.deepEqual(await holders(NOT_A_REAL_KEY), [COMPANIES[name]]);
+    }
+  });
+
+  test("whoever signs in in the middle of a visit comes back to where they were, and so does Back", async (t) => {
+    for (const name of ["Otari", "OpenRouter"]) {
+      const { page } = await open(t, world, { company: signsIn, kept: visitWith(["knee-kneel", "knee-night"]), place: { scene: "answer", question: "knee-night" } });
+      await answered(page);
+      const title = await titleOf(page);
+      await page.locator("#ai").click();
+      await page.getByRole("button", { name: `Sign in with ${name}` }).click();
+      await page.getByText(`You are signed in with ${name}. The guide can answer now.`).first().waitFor();
+      for (const goOn of [async () => {}, () => page.reload()]) {
+        await goOn();
+        await ready(page);
+        await answered(page);
+        assert.equal(await titleOf(page), title, name);
+        assert.equal(new URL(page.url()).search, "");
+      }
+      await page.getByRole("button", { name: "Make a page for my appointment" }).first().click();
+      await scene(page, "sheet");
+      await page.goBack();
+      await answered(page);
+      assert.equal(await titleOf(page), title, name);
     }
   });
 
@@ -352,7 +381,11 @@ export function setup(world) {
 
   test("nor does closing the panel and opening it again", async (t) => {
     const { page, holders } = await open(t, world, { before: holdTheList }), key = `test-key-${NOT_A_REAL_KEY}`;
-    const openPanel = async () => { await page.locator("#ai").click(); await page.locator("dialog.setup").waitFor(); };
+    const openPanel = async () => {
+      await untilNextClick(page);
+      await page.locator("#ai").click();
+      await page.locator("dialog.setup").waitFor();
+    };
     await openPanel();
     await page.waitForFunction(() => globalThis.lists?.length === 1);
     await listComes(page);

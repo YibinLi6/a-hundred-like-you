@@ -48,7 +48,7 @@ const OTHERS = {
 };
 
 // How the age mattered, where it did.
-const FEWER = { young: "poniżej 60 lat ta liczba była trochę niższa", old: "od 80 lat ta liczba była trochę niższa" };
+const BY_AGE = { young: ", a poniżej 60 lat ta liczba była trochę niższa", old: ", a od 80 lat ta liczba była trochę niższa", each: ", a ta strona może policzyć tę liczbę dla każdego wieku", none: "" };
 
 // "w marcu", for an operation in a month. The months as they are called: "marzec".
 const IN_MONTH = {
@@ -82,7 +82,7 @@ export default {
   topics: { now: "jak było przed operacją", disability: "niepełnosprawność lub jej brak", conditions: "inne choroby", sex: "płeć", long: "jak długo trwał ten problem", anxious: "niepokój lub przygnębienie" },
   sameAnswers: (n, topics) => `To ${n} osób, które tak samo odpowiedziały na te pytania: ${topics}.`,
   everybody: (n, joint) => `To wszystkie osoby z nowym ${{ knee: "kolanem", hip: "biodrem" }[joint]}, które odpowiedziały na to pytanie: ${n}.`,
-  ages: ({ joint, fewer }) => `Większość osób z nowym ${{ knee: "kolanem", hip: "biodrem" }[joint]} miała od 60 do 79 lat, a ${FEWER[fewer] ?? "wiek niewiele zmieniał tę liczbę"}.`,
+  ages: ({ joint, byAge }) => `Większość osób z nowym ${{ knee: "kolanem", hip: "biodrem" }[joint]} miała od 60 do 79 lat${BY_AGE[byAge]}.`,
 
   wentWrong: ({ when, joint, wound, urine, allergy, bleeding, readmitted, again }) =>
     `${when} ${wound} na 100 osób zgłosiło problemy z raną, ${urine} problemy z oddawaniem moczu, ${allergy} reakcję na lek, a ${bleeding} krwawienie; ${readmitted} było znów w szpitalu, a ${again} miało kolejną operację tego samego ${JOINT[joint].of}.`,
@@ -129,7 +129,7 @@ export default {
   inEnglish: "To jest po angielsku. Bez AI tego nie przetłumaczę.",
   byWords: "Wpisany tekst został przeszukany pod kątem słów kluczowych.",
   check: "Proszę to sprawdzić.",
-  keepRest: "Proszę zostawić to, co pasuje, i usunąć resztę.",
+  leaveOut: "Proszę usunąć to, co nie pasuje, i przejść dalej.",
   nothingNew: "W tekście nie ma nowych słów kluczowych.",
   noGoal: "Nie znajduję w tym celu. Proszę dotknąć tego, co ważne, albo napisać to innymi słowami.",
   otherFigure: "Nikt stąd nie powie, jak policzono tamtą liczbę.",
@@ -146,6 +146,7 @@ export default {
   ifTheyDidWorse: (worse, everyone) => `Gdyby u nich było gorzej o tyle, co u osób, którym ktoś pomagał z formularzem, byłoby to ${worse} na 100 wśród wszystkich, a nie ${everyone}.`,
   howSure: "Więcej jest na tej stronie w części \"How sure is this?\".",
   nobodyCounted: "Tego nikt tu nie policzył. Chirurg może powiedzieć, jakie jest ryzyko przy takim stanie zdrowia.",
+  sorry: "Bardzo mi przykro.",
   lasts: "Nikogo nie pytano, jak długo wytrzymuje nowy staw. Chirurg może powiedzieć, co o tym wiadomo.",
   notOurs: "O tym decyduje pacjent razem z chirurgiem. Ta strona pokazuje tylko, jak było u innych.",
   noRanking: "Ta strona nic nie wie o poszczególnych chirurgach i nie układa rankingu szpitali. Proszę podać swój szpital, a mogę zapytać, jak poszło osobom tam operowanym.",
@@ -175,7 +176,7 @@ export default {
   closest: (question, could) => `Najbliższe pytanie: ile osób ${could}?`,
   whichJoint: "Chodzi o kolano czy o biodro?",
   choice: "O tym, czy się operować, decyduje pacjent razem z chirurgiem.",
-  keep: () => 'Proszę kliknąć "Keep" przy tym, co się zgadza.',
+  ifRight: "Jeśli to się zgadza, proszę przejść dalej.",
   nothingHeard: "Nie ma w tym nic do policzenia: co ma znów być możliwe? Jeśli ktoś teraz potrzebuje pomocy, proszę zadzwonić pod 999, albo pod 111, jeśli nie ma pewności.",
   thereAlready: "To już jest na stronie.",
   ofEveryone: "To dotyczy wszystkich.",

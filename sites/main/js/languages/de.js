@@ -48,7 +48,7 @@ const OTHERS = {
 };
 
 // How the age mattered, where it did.
-const FEWER = { young: "bei den unter 60-Jährigen war diese Zahl etwas niedriger", old: "ab 80 Jahren war diese Zahl etwas niedriger" };
+const BY_AGE = { young: ", und bei den unter 60-Jährigen war diese Zahl etwas niedriger", old: ", und ab 80 Jahren war diese Zahl etwas niedriger", each: ", und diese Seite kann diese Zahl für jedes Alter einzeln zählen", none: "" };
 
 export default {
   label: { knee: "Neues Knie", hip: "Neue Hüfte" },
@@ -76,7 +76,7 @@ export default {
   topics: { now: "wie es vor der Operation war", disability: "eine Behinderung oder keine", conditions: "andere Krankheiten", sex: "ob Frau oder Mann", long: "wie lange es das Problem schon gab", anxious: "ob sie ängstlich oder niedergeschlagen waren" },
   sameAnswers: (n, topics) => `Das sind ${n} Menschen, die hierzu dasselbe geantwortet haben wie Sie: ${topics}.`,
   everybody: (n, joint) => `Das sind alle mit ${{ knee: "einem neuen Knie", hip: "einer neuen Hüfte" }[joint]}, die diese Frage beantwortet haben: ${n} Menschen.`,
-  ages: ({ joint, fewer }) => `Die meisten Menschen mit ${{ knee: "einem neuen Knie", hip: "einer neuen Hüfte" }[joint]} waren zwischen 60 und 79 Jahre alt, und ${FEWER[fewer] ?? "das Alter änderte an dieser Zahl wenig"}.`,
+  ages: ({ joint, byAge }) => `Die meisten Menschen mit ${{ knee: "einem neuen Knie", hip: "einer neuen Hüfte" }[joint]} waren zwischen 60 und 79 Jahre alt${BY_AGE[byAge]}.`,
 
   wentWrong: ({ when, joint, wound, urine, allergy, bleeding, readmitted, again }) =>
     `${when} berichteten ${wound} von 100 Menschen von Problemen mit der Wunde, ${urine} von Problemen beim Wasserlassen, ${allergy} von einer Reaktion auf ein Medikament und ${bleeding} von Blutungen; ${readmitted} waren wieder im Krankenhaus gewesen, und ${again} waren ${JOINT[joint].same} noch einmal operiert worden.`,
@@ -123,7 +123,7 @@ export default {
   inEnglish: "Das ist auf Englisch. Ohne KI kann ich es nicht übersetzen.",
   byWords: "Ich habe in Ihrem Text nach Stichwörtern gesucht.",
   check: "Bitte prüfen Sie es.",
-  keepRest: "Behalten Sie, was passt, und entfernen Sie den Rest.",
+  leaveOut: "Lassen Sie weg, was nicht passt, und gehen Sie dann weiter.",
   nothingNew: "Ich habe in Ihrem Text nach Stichwörtern gesucht und nichts Neues gefunden.",
   noGoal: "Darin habe ich kein Ziel gefunden. Tippen Sie an, was Ihnen wichtig ist, oder sagen Sie es mit anderen Worten.",
   otherFigure: "Von hier aus kann niemand sagen, wie die andere Zahl zustande kam.",
@@ -140,6 +140,7 @@ export default {
   ifTheyDidWorse: (worse, everyone) => `Wenn es ihnen um so viel schlechter ginge wie Menschen, die Hilfe beim Formular brauchten, wären es unter allen ${worse} von 100 und nicht ${everyone}.`,
   howSure: "Wie sicher das ist, steht genauer auf dieser Seite im Abschnitt \"How sure is this?\".",
   nobodyCounted: "Das hat hier niemand gezählt. Ihr Chirurg kann Ihnen sagen, wie hoch das Risiko für jemanden mit Ihrer Gesundheit ist.",
+  sorry: "Das tut mir sehr leid.",
   lasts: "Wie lange ein neues Gelenk hält, wurde niemand gefragt. Ihr Chirurg kann Ihnen sagen, was man darüber weiß.",
   notOurs: "Das entscheiden Sie zusammen mit Ihrem Chirurgen. Diese Seite zeigt nur, wie es anderen ging.",
   noRanking: "Über einzelne Chirurgen weiß diese Seite nichts, und sie stellt keine Rangliste der Krankenhäuser auf. Nennen Sie mir Ihr Krankenhaus, dann kann ich fragen, wie es den dort Operierten ging.",
@@ -169,7 +170,7 @@ export default {
   closest: (question, could) => `Am nächsten kommt diese Frage: Wie viele ${could}?`,
   whichJoint: "Geht es um das Knie oder um die Hüfte?",
   choice: "Ob Sie sich operieren lassen, entscheiden Sie zusammen mit Ihrem Chirurgen.",
-  keep: () => 'Tippen Sie auf "Keep" bei allem, was stimmt.',
+  ifRight: "Wenn das stimmt, gehen Sie weiter.",
   nothingHeard: "Darin habe ich nichts zum Zählen gefunden: Was möchten Sie wieder tun können? Wenn jemand sofort Hilfe braucht, rufen Sie 999 an, oder 111, wenn Sie nicht sicher sind.",
   thereAlready: "Das steht schon auf der Seite.",
   ofEveryone: "Das gilt für alle zusammen.",
