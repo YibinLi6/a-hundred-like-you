@@ -25,6 +25,14 @@ export default {
   expert: "araştırma/araştırmalar/araştırmaya/araştırmacılar/çalışmalar/çalışmaya/uzmanlar/bilim/doktorlar/cerrahlar/nhs",
   source: "hemfikir/hemfikirdir/hemfikirler | @expert … katılıyor/birleşiyor | @expert … göster*/kanıtl*/söylüyor*/öneri*/doğrulu* | kanıtlanmıştır/kanıtlandı | @expert göre",
   quiet: "günlerin/gecelerin/sayfanın/günün/gecenin/haftanın/eklemin/kemiğin/hedeflerinizin/kartların/soruların yarısı/çoğu/tamamı | çok azı … yanıtladı/cevapladı",
+  // Words that are put into the mouth of a hospital, the NHS or a doctor: ../stories.js
+  who: "hastane/hastaneniz/hastanemiz/hastaneler/klinik/kliniğiniz/klinikler/doktor/doktorunuz/doktorum/doktorlar/doktorları/cerrah/cerrahınız/cerrahım/cerrahlar/cerrahları/hemşire/hemşireniz/hemşireler/uzman/uzmanlar/nhs",
+  vouched: `@who … sayfayı/siteyi/danışmayı/sayıyı/sayıları/yanıtı/yanıtları/bilgiyi/bilgileri/kartı/kartları/bunu/bunları/hepsini … onayladı/onaylıyor/onaylamış/yönetiyor/işletiyor/yürütüyor/denetledi/denetliyor/doğruladı/doğruluyor/hazırladı/yazdı/destekliyor/garanti/kontrol | sayfayı/siteyi/danışmayı/sayıları/yanıtları/bilgileri/kartları/bunu/bunları/hepsini … @who … onayladı/onaylıyor/onaylamış/yönetiyor/işletiyor/yürütüyor/denetledi/denetliyor/doğruladı/doğruluyor/hazırladı/yazdı/destekliyor/garanti
+    @who tarafından … onayla*/yönetil*/işletil*/yürütül*/desteklen* | sayfa*/site*/sayı*/yanıt*/bilgi*/kart* … @who tarafından … kontrol/denetlen*/doğrulan*/hazırlan*/yazıl*
+    doğrudan … hastane*/klini*/doktor*/cerrah* … kayıt*/kayd*/dosya*/arşiv* | hastanenin/hastanenizin/kliniğin/doktorun/cerrahın kendi kayıt*/dosya*/arşiv* | hastanenin/hastanenizin/kliniğin/nhs resmi sayfa*/site*
+    @who adına konuş*/yanıt* | hastanede/hastanenizde/klinikte çalışıyorum/çalışıyoruz`,
+  heard: "@who … diyor/dedi/söylüyor/söyledi/öneriyor/önerdi/tavsiye/doğruluyor/doğruladı/onaylıyor/inanıyor/düşünüyor",
+  denied: "hiçbir @who | hiçbir … @who | @who değil/için/hakkında | ne/eğer @who",
   // Judgements: ../judgements.js
   mind: "gergin*/kork*/endişe*/kaygı*/heyecan*/soru/sorular*/şüphe*/tedirgin*/stres*",
   fair: `normal değil* | normal … olup/olmadığını/mi | @mind … normal* | normal* … @mind | beklemeyin/çekinmeyin … arayın | şans*/olasılı*/ihtimal* … söyleyemem/bilemem/diyemem/söyleyemez/kaç | sormak/öğrenmek/aramak … daha iyi* | öncekinden/öncesinden/öncesine … daha iyi/kötü | en iyi … kişi/zaman/yol | iyi bir fikir/soru/fırsat/zaman | en iyi … tanır*/bilir* | iyi şanslar`,

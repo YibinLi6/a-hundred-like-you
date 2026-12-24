@@ -1,6 +1,7 @@
 // Stands in for a website of another team: the files that such a site publishes, at the address and in the shape
-// of the two we ask (sites/main/neighbours.json). The words in them are ours, not theirs. Its agent thinks with
-// the AI of whoever asks, so what it answers is up to the test's model.
+// of the two we ask (sites/main/neighbours.json). The words in them are ours, but what it lets others read is as
+// little as with the real one. Its agent thinks with the AI of whoever asks, so what it answers is up to the
+// test's model. What the real one answered stands in tests/visit/fixtures/their-replies.json.
 
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -15,13 +16,19 @@ const agent = (name, does, tools) => ({
 });
 const listed = (action) => ({ name: `website_${action}`, toolbox: `website_${action}` });
 
+// Two of the real one's 19 plants. It counts in weeks after the last spring frost, and a minus is before it.
+const CATALOG = [
+  { id: "bush-bean", name: "Bush bean", kind: "Tender", indoorWeeksBefore: null, transplantWeeksAfter: null, directWeeksAfter: [1, 2], daysToHarvest: [50, 65] },
+  { id: "kale", name: "Kale", kind: "Hardy", indoorWeeksBefore: [4, 6], transplantWeeksAfter: [-2, 0], directWeeksAfter: [-4, -2], daysToHarvest: [50, 70] },
+];
+
 // `reads` are what it shares with other sites: { name: { takes, gives } }. `own` are for its own page.
 const SHAPES = {
   // Its agents name the reads they may use, and one has a helper. From other sites that helper could only
   // guess, because the one read it has is not shared.
   sow_clock: {
     own: ["get_site_state"],
-    reads: { get_crop_catalog: { takes: {}, gives: { crops: [{ crop: "Bush bean", sow: "May to July" }, { crop: "Kale", sow: "April to June" }] } } },
+    reads: { get_crop_catalog: { takes: {}, gives: { catalog: CATALOG, today: "2026-12-23" } } },
     agents: [
       agent("gardener", "Tells what can be sown when.", ["planner", "website_get_site_state", "website_get_crop_catalog"]),
       agent("planner", "Knows the visitor's plan.", ["website_get_site_state"]),
