@@ -9,7 +9,7 @@ import { onResize } from "../../ui/dom.js";
 /** So many pixels can be missing before anybody sees that a line is cut. */
 const SPARE = 2;
 /** What moves can bring something else to the edge, such as a line in the column beside it. */
-const TRIES = 4;
+const TRIES = 6;
 /** These arrange their own first look (answer.css, scenes.css, arrive.css), but not what waits below the people or below the switch on a low phone. */
 const BY_THEMSELVES = ".arrive, .listening, .about .first > :not(.same, .promise), #answer .look > :not(.also, .pain), .stand, .ears";
 /** Nobody should take the first answers to a question for all there are. So they are in sight together, or not at all. */

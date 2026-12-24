@@ -75,6 +75,7 @@ export function fridgePage(page, { section, kitchen, words }) {
 
   const plans = {}; // the lines of our desks, as they published them
   let partners = null, clock = null, now = null; // who can be asked, and what would go out: see asking()
+  let isReady = false; // whether all of that is here, and what stood on the paper before a reload, too. The page can turn into another language meanwhile, and is drawn once more
   let waiting = new Set(), open = new Set(); // who has been asked and has not answered, and whose lines are not on the paper yet
   let writing = null; // whose lines come in just now
   let late = null; // whose place is kept until they answer, or null when somebody is asked again: other lines have it by then, and the last one gives way
@@ -245,7 +246,7 @@ export function fridgePage(page, { section, kitchen, words }) {
 
   /** `news` is whose turn it is. Their lines come in from the right, one after the other. */
   function draw(news = null) {
-    now = asking();
+    now = isReady ? asking() : null;
     const it = says();
     drawPaper(it, news);
     drawSide(it);
@@ -403,6 +404,7 @@ export function fridgePage(page, { section, kitchen, words }) {
     fill(taken);
     draw();
     await prepare().catch(() => {});
+    isReady = true;
     if (!section.hidden) draw();
   }
 
