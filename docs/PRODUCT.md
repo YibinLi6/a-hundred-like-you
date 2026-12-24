@@ -112,9 +112,9 @@ another language get each question in that language and in English.
 
 ### In another language
 
-Somebody who writes in Spanish gets the whole page in Spanish from then on, and the sheet a second time in
-English, for the surgeon. "English" is one tap away on every screen. The guide itself answers in ten languages.
-One AI translated the page and another one read it, but no person yet, and the page says so.
+Somebody who writes in Spanish or Chinese gets the whole page in that language from then on, and the sheet a
+second time in English, for the surgeon. "English" is one tap away on every screen. The guide itself answers in
+ten languages. An AI translated the page, and no person has read it yet. The page says so.
 [`LANGUAGES.md`](LANGUAGES.md) says how to correct a sentence and which language comes next.
 
 ### When it can't wait

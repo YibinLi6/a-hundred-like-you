@@ -34,7 +34,7 @@ export class Stage {
     this.#canvas = canvas; this.#places = places; this.#cells = cells; this.#still = still;
     this.#pen = canvas.getContext("2d");
     this.#frames = new Frames((now) => this.#draw(now));
-    new ResizeObserver(() => this.#frames.wake()).observe(canvas);
+    this.#frames.watch(canvas);
   }
 
   /**

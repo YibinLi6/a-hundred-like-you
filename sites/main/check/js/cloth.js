@@ -2,6 +2,7 @@
 // question, and one tiny square for each number. The knee is its left half, the hip its right half.
 
 import { el, fill } from "../../ui/dom.js";
+import { watch } from "./frames.js";
 import { Grid } from "./grid.js";
 import { Tag } from "./tag.js";
 
@@ -38,7 +39,7 @@ export class Cloth {
     const blocks = el("div");
     node.append(this.#canvas, this.#names, blocks);
     this.#grid = new Grid(blocks, new Tag(node));
-    new ResizeObserver(() => this.#fit()).observe(node);
+    watch(node, () => this.#fit());
   }
 
   /** What the colours mean, from the lightest to the darkest. */
@@ -59,6 +60,7 @@ export class Cloth {
 
   /** Once everything is counted: what can be said about each block, and rings around what differs. */
   finish() {
+    if (!this.#at) return; // the browser has drawn nothing yet. When it does, #fit says it all
     this.#grid.tell(null, this.#explain);
     this.#rings();
   }

@@ -124,7 +124,7 @@ export function looks(world) {
       assert.equal(await page.locator("#guide .slips li").count(), told.length + 1);
       await lookAround(page, [LARGE, ...windows], "an offer");
       await lookCloser(page, "an offer");
-      await page.setViewportSize({ width: 390, height: 844 });
+      await page.setViewportSize({ width: 390, height: 664 }); // there its slips come with one more tap
       await page.waitForTimeout(800);
       await page.locator("#guide .offer .what").click();
       await lookAround(page, [LARGE, ...windows], "its slips");

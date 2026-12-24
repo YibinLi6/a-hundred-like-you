@@ -17,6 +17,16 @@ export class Frames {
       if (this.#draw(now)) this.wake();
     });
   }
+
+  /**
+   * Draws as soon as `element` has a size, and again whenever it gets another one. The watching begins in a
+   * frame. Otherwise it could begin while the browser tells other elements their sizes, one after the other,
+   * because what was waiting for a file goes on in between. This one might then be told a frame later, and a
+   * browser reports that as an error.
+   */
+  watch(element) {
+    requestAnimationFrame(() => new ResizeObserver(() => this.wake()).observe(element));
+  }
 }
 
 const within = (t) => Math.min(1, Math.max(0, t));

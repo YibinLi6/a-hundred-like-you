@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { before, test } from "node:test";
 import { inRoot, readJson } from "../../tools/files.mjs";
-import { openPage, sites, skip, textOf, untilText } from "./helpers/page.mjs";
+import { canPause, openPage, sites, skip, textOf, untilText } from "./helpers/page.mjs";
 
 const world = sites();
 const facts = await readJson(inRoot("shared", "catalogue", "facts.json"));
@@ -61,6 +61,14 @@ test("one press counts our copies, and every number of all the desks is equal", 
   const asked = world.site.asked.slice(start);
   assert.equal(asked.filter((line) => COPIES.test(line)).length, SOURCES.length);
   assert.deepEqual(asked.filter((line) => !COPIES.test(line) && !/^GET http:\/\/localhost:\d+\/(?:region\.json|bundles\/[a-z-]+\.bin|desks\.json|check\/js\/[a-z-]+\.js)$/.test(line)), []);
+});
+
+test("it counts to the end although the browser has drawn nothing yet, as in a tab that nobody looks at", { skip }, async (t) => {
+  const page = await open(t, { before: async (window) => { await canPause(window); await window.addInitScript(() => globalThis.pause()); } });
+  assert.match(await countCopies(page), allEqual("Counted in your browser"));
+  assert.equal(await textOf(page, "#count [data-choose]"), "Choose a file", "the button works again");
+  await page.evaluate(() => globalThis.goOn());
+  await page.waitForSelector("#count .bands li"); // now it is drawn, too
 });
 
 test("the originals are listed under the addresses our numbers come from", { skip }, async (t) => {

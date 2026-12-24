@@ -37,8 +37,8 @@ test("the figures we publish about the guard are those of the guard as it is", (
   const published = {
     "docs/ARCHITECTURE.md": `Of the ${all} made-up sentences in that other half the page strikes or replaces ${caught}, among them all ${figure.of} with a made-up figure. `
       + `It struck none of the ${fine.length} honest ones. It is weakest with advice (${advice.caught} of ${advice.of}) and with stories about one person (${story.caught} of ${story.of}).`,
-    "sites/main/check/index.html": `We tried ${all} made-up sentences that nobody who worked on this check had read. It caught ${caught} of them, and all ${figure.of} with a made-up figure. `
-      + "Advice in unusual words and stories about one person get through most often.",
+    "sites/main/check/index.html": `We tried ${all} made-up sentences that its makers had not read. It caught ${caught} of them, and all ${figure.of} with a made-up figure. `
+      + "Advice and stories about one person get through most often.",
   };
   for (const [path, words] of Object.entries(published)) assert.ok(oneLine(read(path)).includes(words), `${path} should say: ${words}`);
 });

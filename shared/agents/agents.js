@@ -23,7 +23,7 @@ import { Emitter } from "./emitter.js";
 import { plainFailure, PlainFailure } from "./errors.js";
 import { callsForHelp } from "./help.js";
 import { isEnglish, languageOf, languagesOf } from "./language.js";
-import { learnAdvice } from "./no-advice.js";
+import { learnAdvice, notHarmless } from "./no-advice.js";
 import { offerActions } from "./page-actions.js";
 import { fitArguments, repairReply } from "./repair.js";
 import { withLinks } from "./with-links.js";
@@ -684,10 +684,17 @@ export class Agents extends Emitter {
     return callsForHelp(caption) || !isForeign(this.language) || !isEnglish(withoutQuotes(caption));
   }
 
-  // What the site says instead of these words, or null when they may stand.
+  // What the site says instead of these words, or null when they may stand. That somebody should call
+  // for help is never lost with the rest.
   #instead(said, turn) {
-    const isStruck = (kind) => this.#guarded(said, turn).some((part) => part.type === "struck" && (!kind || part.why === why[kind]));
-    return this.#options.instead[turn.agent]?.(said, { isStruck }) ?? null;
+    const insteadOf = (text) => {
+      const isStruck = (kind) => this.#guarded(text, turn).some((part) => part.type === "struck" && (!kind || part.why === why[kind]));
+      return this.#options.instead[turn.agent]?.(text, { isStruck }) ?? null;
+    };
+    const [instead, calls] = [insteadOf(said), sentencesOf(said).filter(callsForHelp)];
+    if (!instead || !calls.length || callsForHelp(instead)) return instead;
+    const fine = calls.filter((sentence) => !insteadOf(sentence));
+    return fine.length ? joined([instead, ...fine]) : notHarmless(this.#language?.code);
   }
 
   // The guide's own words, as a caption, or what the site says instead.

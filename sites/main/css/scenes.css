@@ -222,7 +222,10 @@
 /* The sender stands on the first card. */
 .found .cards { margin-top: 0; padding: 0 var(--side); }
 .found .cards > :first-child { margin-top: 0; }
+.found .in-english { padding-top: .75rem; border-top: var(--line) solid var(--ink); }
 .found-end { padding: 2.5rem var(--side) 3rem; }
+/* A short card leaves the band of colour below it a finger's breadth above the guide's bar, which looks like a mistake. */
+@media (min-width: 40.01rem) { .found:has(> .onward:not([hidden])) .cards { min-height: calc(100svh - var(--bar, 0px) - var(--head) - 12.45rem); } }
 .found .card h2 { max-width: 17em; }
 .found .card p { font-size: var(--t-lead); }
 .found .card p.t-label { font-size: var(--t-label); }
@@ -252,8 +255,11 @@
 @media (max-width: 62rem) {
   .own-figure:has(.stand) { grid-template: auto auto minmax(15rem, 1fr) auto auto / minmax(0, 1fr); row-gap: 1rem; }
 }
-/* "Mi rodilla" and "Mi cadera" are longer than "My knee". */
-@media (min-width: 19.01rem) and (max-width: 25rem) { :root:not(:lang(en)) .switch.huge button { font-size: 8vw; } }
+/* "Mi rodilla" and "Mi cadera" are longer than "My knee", and the five signs of "我的膝关节" are longer still. */
+@media (min-width: 19.01rem) and (max-width: 25rem) {
+  :root:not(:lang(en)) .switch.huge button { font-size: 8vw; }
+  :root:lang(zh) .switch.huge button { font-size: 7.2vw; }
+}
 @media (max-width: 19rem) {
   :root:not(:lang(en)) :is(.pictures .switch, .switch.huge) { grid-auto-flow: row; }
   :root:not(:lang(en)) :is(.pictures .switch, .switch.huge) button + button { border-inline-start: 0; border-top: var(--line) solid var(--ink); }
