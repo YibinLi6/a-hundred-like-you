@@ -155,13 +155,29 @@ export async function start({ stage, arrive, base, hospital = null }) {
     },
   };
 
-  /** The place that can be shown when somebody wants this one. */
-  function fit(place) {
-    const { scene, view, question, part } = place;
+  /** The same question for the visitor's joint, or null when nobody was asked it about that one. */
+  const forTheirs = (id) => (visit.joint ? visit.finder.forJoint(id, visit.joint) : visit.questions.has(id) ? id : null);
+
+  /** Whether a question about the visitor still counts for something: for `question`, or without one for a goal they keep. */
+  function isOfUse({ name }, question) {
+    const [trait, id] = name.split(":");
+    const about = question ? [question] : page.goals.map((goal) => goal.question);
+    return about.some((one) => (id ? one === id : visit.questions.get(one).traits.includes(trait)));
+  }
+
+  /**
+   * The place that can be shown when somebody wants this one. The browser's buttons lead to places from before
+   * the visitor left a goal out, or said that it is the other joint.
+   */
+  function fit(wanted) {
+    const { scene, view, part } = wanted, question = wanted.question ? forTheirs(wanted.question) : undefined;
+    if (question === null) return fit({ scene: "heard" });
+    const place = { ...wanted, question };
     if (view === "listening" && !page.voice.agents.busy && !page.hearing) return { scene: "arrive" };
     if (view === "found" && isRestored && !isHere(page, place.refs)) return fit({ scene, question });
     if (view) return place;
-    if (scene === "answer" && !visit.questions.has(question)) return { scene: "heard" };
+    if (scene === "heard" && visit.joint && !visit.goals.length) return { scene, view: "pictures" };
+    if (scene === "answer" && !question) return fit({ scene: "heard" });
     if (scene === "answer") {
       if (!visit.toAsk(question).length) return { scene, question };
       // Before the visitor has tapped, nobody can be like them. The guide can still show everyone.
@@ -169,7 +185,11 @@ export async function start({ stage, arrive, base, hospital = null }) {
       return everyone ? { scene, question, everyone } : fit({ scene: "about", question });
     }
     if (scene !== "about") return part ? { scene, part } : { scene };
-    if (place.ask !== undefined) return page.rounds[place.round]?.[place.ask] ? place : { scene: "heard" };
+    if (place.ask !== undefined) {
+      const ask = page.rounds[place.round]?.[place.ask];
+      if (ask && isOfUse(ask, question)) return place;
+      return fit(question || page.goals.length ? { scene, question } : { scene: "heard" });
+    }
     const asks = visit.toAsk(question ?? null);
     if (asks.length) return { scene, round: page.rounds.push(asks) - 1, ask: 0, question };
     return page.goals.length ? { scene: "answer", question: question ?? page.goals[0].question } : { scene: "sheet" };

@@ -489,6 +489,32 @@ export function first(world) {
     await page.getByRole("button", { name: "Go on where you were" }).waitFor();
   });
 
+  test("a scene that can't be drawn leads to the first screen too, and never leaves an empty page", async (t) => {
+    const kept = { ...visitWith(["knee-kneel"]), rounds: [[{ name: "disability" }]] }; // an older version may have kept it another way
+    const page = await openPage(t, world.sites, { kept, place: { scene: "about", round: 0, ask: 0 }, expected: /TypeError/ });
+    assert.equal(await titleOf(page), FIRST);
+    await page.getByRole("button", { name: "Go on where you were" }).click();
+    await scene(page, "heard");
+    assert.match(await textOf(page, "#heard"), /Kneel down and get up again/);
+  });
+
+  test("what went wrong is said in every scene, and the guide's bar doesn't hide it", async (t) => {
+    const page = await openPage(t, world.sites, {
+      kept: visitWith(["knee-kneel"]), place: { scene: "answer", question: "knee-kneel" }, expected: /broken on purpose/,
+      before: (page) => page.addInitScript(() => {
+        const real = HTMLFormElement.prototype.addEventListener;
+        HTMLFormElement.prototype.addEventListener = function (...all) {
+          if (this.id === "ask") throw new Error("broken on purpose"); // the last thing that the page does before it is whole
+          real.apply(this, all);
+        };
+      }),
+    });
+    await scene(page, "answer");
+    await page.getByText("The page could not load all of its parts. Please check your connection.").waitFor();
+    await page.getByRole("link", { name: "Load it again" }).click({ trial: true });
+    await page.locator("#guide-box").click({ trial: true });
+  });
+
   /** The page as soon as its first look stands, whatever comes after it. */
   async function opening(t, sites, before, expected, options) {
     const page = await openPage(t, sites, { before, expected, whole: false, ...options });

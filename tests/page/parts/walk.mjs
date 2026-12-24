@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { tabTo } from "../helpers/ears.mjs";
-import { openPage, ready, scene, textOf, titleOf } from "../helpers/window.mjs";
+import { openPage, ready, scene, textOf, titleOf, write } from "../helpers/window.mjs";
 import { facts, questions, visitWith } from "../helpers/visits.mjs";
 
 const KNEELING = { scene: "answer", question: "knee-kneel" };
@@ -107,6 +107,69 @@ export function walk(world) {
     await page.getByRole("button", { name: "Not this" }).click();
     await on.click();
     await scene(page, "pictures");
+  });
+
+  test("a goal left out takes its questions along, wherever the browser's own buttons lead", async (t) => {
+    const kept = visitWith(["knee-kneel", "knee-night"], { state: "heard" });
+    kept.visit.taps = [];
+    const page = await openPage(t, world.sites, { kept, place: { scene: "heard" } });
+    const asks = async (nth, words) => {
+      await page.waitForFunction((nth) => document.querySelector("#about:not([hidden]) .nth")?.textContent === nth, nth);
+      assert.ok((await titleOf(page)).startsWith(words), await titleOf(page));
+    };
+    const [kneeling, sleeping] = ["knee-kneel", "knee-night"].map((id) => questions.get(id).nowQuestion.split(/(?<=\?)/)[0]);
+    await page.getByRole("button", { name: "Next: 4 short questions" }).click();
+    await asks("1 of 4", kneeling);
+    await page.getByRole("button", { name: "No, not at all" }).click();
+    await asks("2 of 4", sleeping);
+    for (const id of ["about", "heard"]) {
+      await page.goBack();
+      await scene(page, id);
+    }
+    await page.getByRole("button", { name: "Not this" }).last().click();
+    await page.goForward();
+    await asks("1 of 4", kneeling);
+    assert.equal(await textOf(page, '#about .ballot [aria-pressed="true"]'), "No, not at all");
+    await page.goForward();
+    await asks("1 of 2", "Do you consider yourself to have a disability?");
+
+    await page.goBack();
+    await page.goBack();
+    await scene(page, "heard");
+    await page.getByRole("button", { name: "Not this" }).click();
+    for (const goOn of ["goForward", "reload"]) {
+      await page[goOn]();
+      await ready(page);
+      await scene(page, "heard");
+      assert.match(await textOf(page, "#heard"), /Left out: Kneel down and get up again Put it back Left out: Sleep without pain Put it back/);
+    }
+  });
+
+  test("whoever types that it is the other joint sees their goals for that one, and nothing leads back to the first", async (t) => {
+    const page = await openPage(t, world.sites, { kept: visitWith(["knee-kneel", "knee-stairs"], { off: true }), place: KNEELING });
+    await answered(page);
+    await page.getByRole("button", { name: "Next: stairs" }).first().click();
+    await page.waitForFunction(() => /stairs/.test(document.querySelector("#answer h1").textContent));
+    await write(page, "Sorry, it's my hip, not my knee.");
+    await page.locator("#guide-box").press("Enter");
+    await scene(page, "heard");
+    // Kneeling was tapped, and nobody with a new hip was asked about it.
+    assert.deepEqual(await page.locator("#heard .band h2").allInnerTexts(), [questions.get("hip-stairs").name]);
+    await page.goBack();
+    await scene(page, "about");
+    assert.ok(questions.get("hip-stairs").nowQuestion.startsWith(await titleOf(page)), "the way back leads to an answer about the knee");
+    await page.goBack();
+    await scene(page, "heard");
+  });
+
+  test("where the other joint leaves no goal, the pictures for that joint are there", async (t) => {
+    const page = await openPage(t, world.sites, { kept: visitWith(["knee-kneel"], { off: true }), place: KNEELING });
+    await answered(page);
+    await write(page, "It's my hip.");
+    await page.locator("#guide-box").press("Enter");
+    await scene(page, "pictures");
+    assert.equal(await textOf(page, '#pictures .switch [aria-pressed="true"]'), "My hip");
+    assert.ok(await page.locator('.tile[data-id="hip-socks"]').isVisible());
   });
 
   test("an answer that still needs a tap asks for it first", async (t) => {
