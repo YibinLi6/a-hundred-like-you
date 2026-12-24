@@ -182,8 +182,9 @@ from a folder or from its web address. Making the list and packing the region, s
 a whole edition, because each keeps its own note of what it published.
 
 It does less than `desk.mjs`. It doesn't notice when best and worst are swapped in a column, and it gives no
-figures of a desk's own. It was written from our documents, before its writer had seen our code. That both
-find the same total shows that others can join with a program of their own. [PROTOCOL.md](PROTOCOL.md) says how.
+figures of a desk's own. Its first version was written from our documents alone, without a look at our code.
+What the documents lacked then is in [PROTOCOL.md](PROTOCOL.md) now, for all who want to write a program of
+their own.
 
 ## Your own questions
 

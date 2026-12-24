@@ -364,18 +364,21 @@ function writeKeys(file, { code, name }) {
 
 test("both programs stop when a desk has more than its share in one cell, because a total can start again at 0", { skip }, async () => {
   write("large/catalogue.json", CATALOGUE_TEXT);
-  write("large/roster.json", ROSTER_TEXT);
   writeKeys("large/desk.private.json", ROSTER.desks[0]);
-  for (const program of ["node", "python"]) {
-    const look = (people, ...more) => {
+  for (const [noise, room, share] of [[0, "49,151", 16_383], [100, "48,151", 16_050]]) {
+    write(`large/roster-${noise}.json`, { ...ROSTER, noise });
+    const look = (program, people, ...more) => {
       write(`large/${people}.csv`, `Before,After\nyes,no\nno,no${"\nno,yes".repeat(people)}`);
-      return run(program, "publish", "--private", "large/desk.private.json", "--roster", "large/roster.json", "--catalogue", "large/catalogue.json", "--answers", `large/${people}.csv`, "--site", "large/site", ...more);
+      return run(program, "publish", "--private", "large/desk.private.json", "--roster", `large/roster-${noise}.json`, "--catalogue", "large/catalogue.json", "--answers", `large/${people}.csv`, "--site", "large/site", ...more);
     };
-    assert.match((await look(16_383)).said, /List number/, "three desks share 49,151");
-    const { said } = await look(16_384);
-    assert.match(said, /16,384 people[\s\S]* 16,383\b[\s\S]*nobody would notice[\s\S]*\s49,151 people/);
-    assert.doesNotMatch(said, /List number/);
-    assert.match((await look(16_384, "--accept-large")).said, /List number/);
+    for (const program of ["node", "python"]) {
+      assert.match((await look(program, share)).said, /List number/, `three desks share ${room}`);
+      const { said } = await look(program, share + 1);
+      const [people, most] = [share + 1, share].map((number) => number.toLocaleString("en-GB"));
+      assert.match(said, new RegExp(`\\b${people} people[^]* ${most}\\b[^]*nobody would notice[^]*\\s${room} people`));
+      assert.doesNotMatch(said, /List number/);
+      assert.match((await look(program, share + 1, "--accept-large")).said, /List number/);
+    }
   }
 });
 

@@ -4,8 +4,8 @@ This page is for people who write a program of their own that joins a region, or
 use the kit you don't need it. [README.md](README.md) is enough for that.
 
 Two programs work by it: `desk.mjs` in JavaScript, and [`python/desk.py`](python/desk.py). One region can have
-desks of both. The second was written from our documents, before its writer had seen the code of the first.
-Where these documents were not enough, the answer is on this page now.
+desks of both. The first version of the second one was written from our documents alone. Where they were not
+enough or wrong, the answer is on this page now.
 
 **In short.** Every two desks of a region make the same random numbers out of their keys. One adds them to its
 counts, the other takes them away. Each desk signs what it publishes. Whoever adds up the tables of all desks
@@ -487,7 +487,8 @@ These are 18 people. 13 of them said yes after the operation, and that is 72 of 
 - **How the noise is drawn.** The random bytes are the same, but the two programs turn them into draws in
   different ways. The same answers from both would have different noise, and whoever has both tables could
   see through some of it. Use one program for one edition.
-- **What it asks before it publishes.** `desk.mjs` also notices when best and worst are swapped in a column.
+- **What it notices before it publishes.** `desk.mjs` also stops when best and worst seem to be swapped in a
+  column, when nearly all answers are missing, and when all of them are the same.
 - **What it can do.** `desk.py` makes no list of desks, packs no region and gives no figures of a desk's own. For the
   list and for packing, one person of the region uses `desk.mjs`.
 
