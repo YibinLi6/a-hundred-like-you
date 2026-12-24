@@ -75,7 +75,7 @@
 .info .words { padding: .95rem 0; font: inherit; }
 .info :not(.down) > .words { margin-block: -1rem; } /* in a sentence it does not push the lines apart */
 .info :not(.down) > .words::before { content: none; }
-.info .words + .words:lang(zh) { margin-inline-start: .75em; } /* Chinese has no space between two sentences */
+.info .words:has(+ .words):lang(zh) { margin-inline-end: .75em; } /* Chinese has no space between two sentences. Behind the first, so that the second begins a new line at its edge. */
 /* While the desks are added up, the answer is written already, but nobody sees it yet. So everything has
    its place, and a screen reader need not wait. */
 .adding { display: none; position: absolute; top: 0; inset-inline: var(--side); padding-top: .75rem; }
@@ -144,7 +144,9 @@
 @media (hover: hover) { .groups button[aria-pressed="false"]:hover span { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; } }
 
 .cards { margin-top: 2rem; }
-.in-english { margin-bottom: .75rem; }
+/* Who has translated a card, and the way to the original. It stands on every card, so it is quiet (original.js). */
+.by-ai { font-size: 1.25rem; line-height: 1.35; }
+.by-ai .words { margin-block: -.9rem; font-size: inherit; }
 .card { padding-bottom: 2.75rem; }
 .card p { margin-top: .9rem; font-size: 1.3125rem; }
 .card p.t-label { font: 640 var(--t-label)/1.15 var(--display); }

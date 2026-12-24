@@ -4,7 +4,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { build } from "../../../tools/build.mjs";
-import { sitesOf } from "../../../tools/origins.mjs";
+import { sitesOf, withFreeAi } from "../../../tools/origins.mjs";
 import { addressOf, serveSite } from "../../../tools/serve.mjs";
 import { serveRelay } from "../../../worker/dev.mjs";
 import { originsFrom } from "../../sites.mjs";
@@ -28,7 +28,7 @@ export async function openSites() {
     // The servers start before there is anything to serve: their addresses belong into the pages.
     for (const name of Object.keys(sitesOf(originsFrom(String)))) servers.set(name, await serveSite(path.join(out, name), 0));
     const origins = originsFrom((name) => addressOf(servers.get(name)));
-    servers.set("relay", await serveRelay({ port: 0, origin: origins.main, modelUrl: model.url }));
+    servers.set("relay", await serveRelay({ port: 0, origin: withFreeAi(origins).join(), modelUrl: model.url }));
     const relay = addressOf(servers.get("relay"));
     const { problems } = await build({ origins: { ...origins, relay: `${relay}/v1` }, out });
     if (problems.length > 0) throw new Error(`The sites could not be built.\n${problems.join("\n")}`);

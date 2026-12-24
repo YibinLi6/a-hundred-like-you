@@ -57,12 +57,10 @@ test("the 1 of a probability is no first week", async () => {
   assert.deepEqual(scaled, plain);
 });
 
-const reported = { todo: "reported in review/outside-developer.md" };
-
-test("how high should a chair be after a new hip? The card that warns against low chairs says it", reported, () => {
+test("how high should a chair be after a new hip? The card that warns against low chairs says it", () => {
   assert.ok(from(answers.chair).includes("H16"), from(answers.chair).join());
 });
 
-test("the risk of dying within 90 days, and a new wrist, get no card", reported, () => {
+test("the risk of dying within 90 days, and a new wrist, get no card", { todo: "still wrong" }, () => {
   for (const id of ["dying", "wrist"]) assert.match(answers[id].replies.join("\n"), NO_CARD, id);
 });

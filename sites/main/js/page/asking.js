@@ -4,8 +4,8 @@
 import { inWords, placeName } from "../../count/sentences.js";
 import { el } from "../../ui/dom.js";
 import { askingFor } from "../../ui/guide.js";
-import { capital, list, ours, t, together } from "../../ui/translate.js";
-import { DESKS, SAY } from "./wording.js";
+import { capital, list, ours, spokenNow, t, together } from "../../ui/translate.js";
+import { DESKS, SAY, short } from "./wording.js";
 
 /** Whose website it is, by its kind (see Partners.siteOf). An address alone tells nobody that. */
 export const WHOSE = {
@@ -21,6 +21,9 @@ export const nameOf = (site) => (site.kind === "partner" ? site.name : capital(i
 
 /** The one who is asked, for the card: their name, whose website it is, and its address. */
 export const askedOne = (site) => [nameOf(site), WHOSE[site.kind], site.host];
+/** For whoever is to say yes: that they may not be able to read the answer. A hospital's desk sends numbers, and the page has the words for them. */
+export const inWhichLanguage = (sites) => (sites.every(({ kind, languages = ["en"] }) => kind === "hospital" || languages.includes(spokenNow().code)) ? null : t`The answer may be in English.`);
+
 /** The websites that these offers go to, each of them once. */
 const sitesOf = (offers) => [...new Map(offers.map(({ site }) => [site.host, site])).values()];
 
@@ -33,18 +36,20 @@ function reminder(quote) {
 }
 
 /**
- * What the guide says when it offers to send these requests: { say, whose, brief, to(site) }. `say` holds its
- * sentences, `whose` is the one of them that tells whose websites they are, `brief` the question where there is only
- * room for a line, and to(site) has the name of a site and whose website it is.
+ * What the guide says when it offers to send these requests: { say, more, about, brief, to(site) }. `say` holds its
+ * sentences, and `more` what is good to know before a yes: whose websites they are, and in which language they may
+ * answer. Where there is only room for two short lines, `about` is what they are about, in the visitor's words or as the
+ * name of a goal, and `brief` the question. to(site) has the name of a site and whose website it is.
  */
 export function offerOf(offers) {
   const quotes = [...new Set(offers.map(({ quote }) => quote).filter(Boolean))].map((quote) => t`“${reminder(quote)}”`);
   const sites = sitesOf(offers), isOne = sites.length === 1, areOurs = sites.every(({ kind }) => kind !== "partner");
   const whose = areOurs && (isOne ? t`It is a website of its own, and ours too.` : t`They are ours too.`);
   return {
-    say: [quotes.length && t`You wrote ${list(quotes)}.`, t`Shall I ask ${isOne ? inSentence(sites[0]) : t`two other websites`}?`, whose].filter(Boolean),
-    whose,
-    brief: t`Shall I ask ${isOne ? t`another website` : t`two other websites`}?`,
+    say: [quotes.length && t`You wrote ${list(quotes)}.`, t`Shall I ask ${isOne ? inSentence(sites[0]) : t`two other websites`}?`].filter(Boolean),
+    more: [whose, inWhichLanguage(sites)].filter(Boolean),
+    about: quotes[0] ?? capital(short(offers[0].goal)),
+    brief: t`Shall I ask about it?`,
     to: (site) => [nameOf(site), WHOSE[site.kind]],
   };
 }

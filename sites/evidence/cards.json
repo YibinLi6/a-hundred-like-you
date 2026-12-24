@@ -82,7 +82,7 @@
     "situations": ["after"],
     "topics": ["physiotherapy"],
     "appliesTo": "337 people in Denmark, 168 with a new knee and 169 with a new hip. Of these, 223 got exercises, and the others went back to daily life. People in nursing homes or trained by home care were left out.",
-    "limits": "The Danish trials don't show knees and hips apart, and the others still had advice. The older gain in pain rests on 103 people. Training at home, with some help, did about as well as lessons in a clinic. Ask before you leave your exercises out, and ask for lessons if daily tasks stay hard.",
+    "limits": "The Danish trials don't show knees and hips apart, and the others still had advice. The older trials on pain had only 103 people. Training at home, with some help, did about as well as lessons in a clinic. Ask before you leave your exercises out, and ask for lessons if daily tasks stay hard.",
     "kind": "randomised trial",
     "people": 337,
     "treated": 223,
@@ -150,8 +150,8 @@
   },
   {
     "ref": "E07",
-    "title": "Training an even walk showed no clear gain after a new knee",
-    "says": "After 6 months, people who trained an even walk with an app used the new knee no more in walking than the others. The report does not say whether anyone's limp went. The app and sensors in the shoes showed whether they put the same weight on both legs.",
+    "title": "Training to walk evenly showed no clear gain after a new knee",
+    "says": "An app and sensors in the shoes showed people whether they put the same weight on both legs. After 6 months, those who had trained this way used the new knee in walking about as much as the others, not more. The report does not say whether anyone's limp went.",
     "joints": ["knee"],
     "goals": ["knee-limp"],
     "situations": ["after"],
@@ -222,7 +222,7 @@
   {
     "ref": "E10",
     "title": "A plan around people's own goals got them going sooner",
-    "says": "With a plan built around their own goals, half the people were back at the things they had chosen within 52 days. Without it, that took 75 days. The NHS still says no heavy housework for 3 months after a new knee.",
+    "says": "With a plan built around their own goals, half the people were back at the things they had chosen within 52 days. Without it, half the people needed 75 days. The NHS still says no heavy housework for 3 months after a new knee.",
     "joints": ["knee"],
     "goals": ["knee-work"],
     "situations": ["before", "after", "working"],
@@ -296,7 +296,7 @@
   {
     "ref": "E13",
     "title": "How the surgeon reaches the hip may matter for a limp",
-    "says": "A year after a new hip, people limped a little less if the surgeon had gone in from the back and not from the side. From the back, more hips may slip out of place, and from the side, a few more may get infected. That was about 12 against 5 in 1,000 people for slipping, and about 9 against 7 for infections.",
+    "says": "A year after a new hip, people limped a little less if the surgeon went in from the back and not from the side. From the back, more hips may slip out of place, and from the side, a few more may get infected. Of 1,000 hips done from the back, about 12 slipped and 7 got infected; from the side, about 5 slipped and 9 got infected.",
     "joints": ["hip"],
     "goals": ["hip-limp"],
     "situations": ["before"],
@@ -320,7 +320,7 @@
   {
     "ref": "E14",
     "title": "Hip pain that stays or comes suddenly: the NHS says have it checked",
-    "says": "About 14 of 100 people had troublesome pain 6 to 12 months after a new hip. NICE tells GPs to send people with new or worse pain to a specialist. If a new hip suddenly hurts very badly or you can't stand on it, call 999 or go to A&E.",
+    "says": "About 14 of 100 people had troublesome pain 6 to 12 months after a new hip. NICE tells GPs to send people with new or worse pain to a specialist. If a new hip suddenly hurts very badly or you can't stand on that leg, call 999 or go to A&E.",
     "joints": ["hip"],
     "goals": ["hip-pain", "hip-sudden"],
     "situations": ["after"],
@@ -341,7 +341,7 @@
       { "source": "NHS, Broken hip", "year": 2026, "url": "https://www.nhs.uk/conditions/broken-hip/", "basis": "official advice" },
       { "source": "Royal National Orthopaedic Hospital, guide to hip and knee replacement", "year": 2025, "url": "https://www.rnoh.nhs.uk/patients-and-visitors/patient-information-guides/patients-guide-hip-and-knee-joint-replacement-surgery", "basis": "official advice" }
     ],
-    "ask": "If my new hip still hurts or gives me sudden sharp pains, who will look for the cause?",
+    "ask": "If my new hip still hurts after some months, who will look for the cause?",
     "checked": "2026-12-24"
   },
   {
@@ -396,7 +396,7 @@
   {
     "ref": "E17",
     "title": "After 6 weeks, about 6 in 10 were driving again, and 4 in 10 not yet",
-    "says": "In a British study, about 6 in 10 drivers drove again 6 weeks after a new hip or knee. The NHS says to wait at least 6 weeks after a new hip or knee, 3 after a partial knee, and ask your doctor first. In the study it was 57 of 100 with a new hip and 61 with a full new knee.",
+    "says": "In a British study, about 6 in 10 drivers drove again 6 weeks after a new hip or knee. The NHS says to wait at least 6 weeks, or at least 3 after a partial knee, and ask your doctor first. In the study it was 57 of 100 with a new hip and 61 with a full new knee.",
     "joints": ["knee", "hip"],
     "goals": ["knee-transport", "hip-transport"],
     "situations": ["driving", "after"],
@@ -426,7 +426,7 @@
   {
     "ref": "E18",
     "title": "We found no test of what helps with shopping bags or buses",
-    "says": "We found no trial of what helps with shopping bags or buses. The NHS says to carry no shopping for 3 months after a new knee, and nothing heavy after a new hip until you are told.",
+    "says": "We found no trial of what helps with shopping bags or buses. The NHS says to carry no shopping for 3 months after a new knee. After a new hip, carry nothing heavy until your hospital says that you can.",
     "joints": ["knee", "hip"],
     "goals": ["knee-shop", "hip-shop", "knee-transport", "hip-transport"],
     "situations": ["after"],
@@ -452,13 +452,13 @@
   {
     "ref": "E19",
     "title": "With a plan for it, people were back at work 1 to 2 weeks sooner",
-    "says": "People were back at work about 2 weeks sooner than before. That was after four hospitals began to send them to the health service at their work. It then took about 75 days with a new hip, and about 93 days with a new knee.",
+    "says": "People were back at work about 2 weeks sooner than before. That was after four hospitals began to send them to the health service at their work. After the change it took about 75 days with a new hip, and about 93 days with a new knee.",
     "joints": ["knee", "hip"],
     "goals": ["knee-work", "hip-work"],
     "situations": ["working", "before", "after"],
     "topics": ["back to work"],
     "appliesTo": "1,204 people with a job at 4 hospitals in Finland, 25 to 62 years old. Not everyone who was operated on after the change got the new help.",
-    "limits": "The two groups had their operations in different years, so other things may have changed too. Part of the plan was a shorter sick note. Compared with other parts of Finland, it was about 10 days sooner for hips and 7 for knees. A large British trial of such help had not reported when we looked.",
+    "limits": "The two groups were operated on in different years, so other things may have changed too. Part of the plan was a shorter sick note. Compared with other parts of Finland, it was about 10 days sooner for hips and 7 for knees. A large British trial of such help had not published results when we looked.",
     "kind": "comparison without random groups",
     "people": 1204,
     "year": 2026,
@@ -475,7 +475,7 @@
   },
   {
     "ref": "E20",
-    "title": "Exercise before surgery: a gain while you wait, and less after it",
+    "title": "Exercise before surgery: a gain while you wait, a smaller one after it",
     "says": "People who exercised before a new knee or hip managed better while they waited. It also helped a little for about 3 months after a new knee, but after a new hip the reviews do not agree. From 6 months on there was no clear difference with knees, and reviews do not agree about pain.",
     "joints": ["knee", "hip"],
     "goals": ["knee-pain", "knee-walk", "knee-stand", "knee-stairs", "hip-pain", "hip-walk", "hip-stand", "hip-stairs"],
@@ -500,8 +500,8 @@
   },
   {
     "ref": "E21",
-    "title": "Talking about what to expect helped hopes match results",
-    "says": "In a Dutch trial, an extra talk about realistic hopes helped hopes match results a year after a new knee. With the talk 70 of 100 were very pleased, and without it 59 of 100, but that could be chance. In Canada, people whose hopes had not been met were less often pleased with their new knee.",
+    "title": "After a talk about what to expect, hopes fitted the result better",
+    "says": "In a Dutch trial, an extra talk about what to expect brought hopes and results closer together a year after a new knee. With the talk 70 of 100 were very pleased, and without it 59 of 100, but that could be chance. In Canada, fewer of the people whose hopes had not been met were pleased with their new knee.",
     "joints": ["knee"],
     "goals": ["knee-result", "knee-better"],
     "situations": ["before"],
@@ -526,13 +526,13 @@
   {
     "ref": "E22",
     "title": "In England you can usually choose your hospital",
-    "says": "When your GP sends you to a specialist, you usually have a legal right to choose the hospital. If you have to wait more than 18 weeks, you can ask to go to one that may start sooner.",
+    "says": "When your GP sends you to a specialist, you usually have a legal right to choose the hospital. If you have to wait more than 18 weeks, you can ask to go to one where you may be treated sooner.",
     "joints": ["knee", "hip"],
     "goals": ["knee-result", "hip-result", "knee-better", "hip-better"],
     "situations": ["before"],
     "topics": ["which hospital"],
     "appliesTo": "People in England who are referred for planned treatment on the NHS.",
-    "limits": "There are exceptions, for example if you are already being treated for this, or if no other hospital can start sooner. Nothing here says which hospital is best.",
+    "limits": "There are exceptions, for example if you are already being treated for this, or if no other hospital can treat you sooner. Nothing here says which hospital is best.",
     "kind": "official advice",
     "people": null,
     "year": 2024,

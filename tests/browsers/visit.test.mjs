@@ -27,7 +27,7 @@ const { values: options } = parseArgs({ options: { url: { type: "string" }, in: 
 const facts = await readJson(inRoot("shared", "catalogue", "facts.json"));
 
 const BROWSERS = {
-  chrome: { name: "Chrome", launch: () => openChrome() },
+  chrome: { name: "Chrome", launch: () => openChrome({ online: Boolean(options.url) }) },
   webkit: { name: "Safari's engine", launch: () => webkit.launch() },
   firefox: { name: "Firefox", launch: () => firefox.launch() },
 };
@@ -196,8 +196,8 @@ function visit(visitor, screen) {
     await step("an offer", async () => {
       await openSlips(page);
       await page.locator("#guide .offer").getByRole("button", { name: /^Ask( both)?$/ }).click();
-      await says(page, "#found:not([hidden]) .card", "Ask:"); // it opens by itself
-      await page.locator("#found").getByRole("button", { name: "Go back" }).click();
+      await says(page, "#found:not([hidden]) .leaf", "Ask:"); // it opens by itself
+      await page.locator("#found").getByRole("button", { name: "Go back" }).first().click();
       await page.locator("#answer:not([hidden])").waitFor();
     });
     await step("turned", () => turn(page, screen));

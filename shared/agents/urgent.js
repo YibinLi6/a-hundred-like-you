@@ -28,19 +28,21 @@ async function phrasesIn(likely, first) {
 /** The words of a language for signs, for doubts and for what is past, when they are here. */
 export const signWords = (code) => PHRASES.get(code)?.words;
 
-// What each sign needs, taken apart: { isInTwo, lines: [{ mark, line }] }. isInTwo: it may take two sentences to say.
-const NEEDS = new Map(SIGNS.map((sign) => [sign, sign.when.map((when) => ({
-  isInTwo: when.includes(" "),
-  lines: when.split(/[ ,]/).map((line) => (/^\w/.test(line) ? { mark: "", line } : { mark: line[0], line: line.slice(1) })),
-}))]));
+// What each sign needs, taken apart: { isInTwo, lines: [{ mark, line, besides }] }. isInTwo: it may take two sentences
+// to say. The lines with a minus go with the first line that has no mark, which is the sign itself.
+const NEEDS = new Map(SIGNS.map((sign) => [sign, sign.when.map((when) => {
+  const all = when.split(/[ ,]/).map((line) => (/^\w/.test(line) ? { mark: "", line } : { mark: line[0], line: line.slice(1) }));
+  const itself = all.find(({ mark }) => mark === ""), besides = all.filter(({ mark }) => mark === "-").map(({ line }) => line);
+  return { isInTwo: when.includes(" "), lines: all.filter(({ mark }) => mark !== "-").map((one) => (one === itself ? { ...one, besides } : one)) };
+})]));
 
 const IS_THERE = {
-  "": (line, reading, { doubt }) => reading.says(line, { doubt }),
-  "-": (line, reading) => !reading.mentions(line),
-  "+": (line, reading) => reading.mentions(line),
-  "=": (line, reading, { isAll }) => isAll && reading.isAll(line),
+  "": ({ line, besides }, reading, { doubt }) => reading.says(line, { doubt, besides }),
+  "+": ({ line }, reading) => reading.mentions(line),
+  "!": ({ line }, reading) => !reading.mentions(line),
+  "=": ({ line }, reading, { isAll }) => isAll && reading.isAll(line),
 };
-const holds = ({ lines }, reading, how) => lines.every(({ mark, line }) => IS_THERE[mark](line, reading, how));
+const holds = ({ lines }, reading, how) => lines.every((line) => IS_THERE[line.mark](line, reading, how));
 
 // Somebody frightened doesn't type as the phrases are written down. So each text is read in more ways than one:
 // - as it is

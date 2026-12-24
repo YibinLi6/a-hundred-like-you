@@ -89,9 +89,9 @@ export class Offers {
   }
 
   /**
-   * What the guide offers: [{ id, desk, request, says, quote }], at most one for each desk. What the visitor told
-   * comes first, then the goal on stage. An offer's id is its request, so that no tap can send other words.
-   * `says` is the request as a sentence of the page.
+   * What the guide offers: [{ id, desk, request, says, quote, goal }], at most one for each desk. What the visitor
+   * told comes first, then the goal on stage. An offer's id is its request, so that no tap can send other words.
+   * `says` is the request as a sentence of the page, and `goal` the id and the name of the goal that it is about.
    */
   get open() {
     const offers = this.#aboutLife();
@@ -162,7 +162,9 @@ export class Offers {
     const goal = kept.find((one) => one.question === question) ?? kept[0];
     if (!goal || !this.#isOpen(goalKey(goal.question))) return null;
     const [desk, ask] = requestsFor(goal.question).find(([one]) => !taken.includes(one)) ?? [];
-    return desk ? this.#offer(desk, ask(...JOINTS[questions.get(goal.question).joint]), [goalKey(goal.question)]) : null;
+    if (!desk) return null;
+    const { id, name, joint } = questions.get(goal.question);
+    return { ...this.#offer(desk, ask(...JOINTS[joint]), [goalKey(id)]), goal: { id, name } };
   }
 
   #offer(desk, says, about) {

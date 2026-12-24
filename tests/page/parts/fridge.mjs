@@ -41,9 +41,10 @@ const SAYS = {
     filled: "Three websites and 256 hospital desks filled it in. Sow Clock is another team's.",
     out: "Only this goes to them: “What should somebody do before and after a new knee, month by month? They live alone and have to use stairs. They want to kneel and to sleep at night.” Sow Clock only gets asked for its list of plants. It is another team's website.",
     rows: [
-      ["February before it", "Ask someone to stay the first night or longer.", "Put everyday things where you can reach them."],
+      ["February before it", "Ask someone to stay the first night or longer."],
       ["March first 2 weeks", "Stairs: good leg up first, new knee down first.", "At night, no pillow under the new knee.", "Take pain relief as told, before it hurts a lot."],
       ["April weeks 2 to 6", "Bad nights are common. Later there are fewer.", "Walk every day, as far as is comfortable."],
+      ["May weeks 6 to 12", "Go to your check-up. Tell them if pain stays."],
       ["June after 3 months", "Doctor says yes? Try to kneel on something soft.", "After the last frost, sow beans, sunflowers and basil."],
       ["September after 6 months", /^\d+ of 100 people like me could kneel down and get up again with little or no difficulty\. \d+ more could, but with more difficulty\.$/],
     ],
@@ -52,13 +53,13 @@ const SAYS = {
     open: "Una también para la nevera", title: "Y una para la nevera.", ask: "Preguntar a tres páginas web", again: "Volver a preguntar", print: "Imprimir",
     filled: "La han rellenado tres páginas web y nuestras páginas sobre 256 hospitales. Sow Clock es de otro equipo.",
     out: "Solo se les envía esto: «¿Qué debe hacer una persona antes y después de una prótesis de rodilla, mes a mes? Esta persona vive sola y tiene que usar escaleras. Quiere arrodillarse y dormir por la noche.» Se envía en inglés: “What should somebody do before and after a new knee, month by month? They live alone and have to use stairs. They want to kneel and to sleep at night.” A Sow Clock solo se le pide su lista de plantas. Es una página web de otro equipo.",
-    rows: [["Febrero antes"], ["Marzo primeras 2 semanas"], ["Abril semanas 2 a 6"], ["Junio a los 3 meses", "¿El médico lo permite? Arrodíllese en algo blando.", "Ya sin heladas, siembre judías, girasoles y albahaca."], ["Septiembre a los 6 meses", /^\d+ de cada 100 personas como yo /]],
+    rows: [["Febrero antes"], ["Marzo primeras 2 semanas"], ["Abril semanas 2 a 6"], ["Mayo semanas 6 a 12"], ["Junio a los 3 meses", "¿El médico lo permite? Arrodíllese en algo blando.", "Ya sin heladas, siembre judías, girasoles y albahaca."], ["Septiembre a los 6 meses", /^\d+ de cada 100 personas como yo /]],
   },
   zh: {
     open: "也做一张贴在冰箱上", title: "冰箱上也贴一张。", ask: "问三个网站", again: "再问一次", print: "打印",
     filled: "由三个网站和256家医院的网页填写。Sow Clock是另一个团队的。",
     out: "发给它们的只有这些：“换膝关节之前和之后，每个月应该做什么？这个人的情况：一个人住和要走楼梯。这个人想要：跪下和夜里睡好觉。” 发出去的是英文：“What should somebody do before and after a new knee, month by month? They live alone and have to use stairs. They want to kneel and to sleep at night.” 只向Sow Clock要它的植物清单。它是另一个团队的网站。",
-    rows: [["二月 手术前"], ["三月 前2周"], ["四月 第2到6周"], ["六月 3个月后", "医生同意了吗？在软的东西上试着跪一跪。", "最后一次霜冻之后，播种豆角、向日葵和罗勒。"], ["九月 6个月后", /^每100个像我这样的人中，有\d+人/]],
+    rows: [["二月 手术前"], ["三月 前2周"], ["四月 第2到6周"], ["五月 第6到12周"], ["六月 3个月后", "医生同意了吗？在软的东西上试着跪一跪。", "最后一次霜冻之后，播种豆角、向日葵和罗勒。"], ["九月 6个月后", /^每100个像我这样的人中，有\d+人/]],
   },
 };
 
@@ -216,11 +217,11 @@ export function fridge(world) {
     const { page } = await filled(t), month = page.getByRole("combobox", { name: "Month of the operation" });
     assert.equal(await month.locator("option:checked").innerText(), `March ${new Date().getMonth() > 2 ? new Date().getFullYear() + 1 : new Date().getFullYear()}`, "the one they told");
     await month.selectOption({ label: "I don't know yet" });
-    assert.deepEqual((await onPaper(page)).map(([time]) => time), ["Before it", "At first 2 weeks", "Weeks 2 to 6", "3 months", "6 months"]);
+    assert.deepEqual((await onPaper(page)).map(([time]) => time), ["Before it", "At first 2 weeks", "Weeks 2 to 6", "Weeks 6 to 12", "3 months", "6 months"]);
     assert.ok((await linesOnPaper(page)).includes("In May or June, sow beans, sunflowers and basil."));
     await month.selectOption(await month.locator("option", { hasText: "September" }).getAttribute("value"));
     const rows = await onPaper(page);
-    assert.deepEqual(rows.map(([time]) => time), ["August before it", "September first 2 weeks", "October weeks 2 to 6", "December after 3 months", "March after 6 months", "May after 8 months"]);
+    assert.deepEqual(rows.map(([time]) => time), ["August before it", "September first 2 weeks", "October weeks 2 to 6", "November weeks 6 to 12", "December after 3 months", "March after 6 months", "May after 8 months"]);
     assert.deepEqual(rows.at(-1).slice(1), ["After the last frost, sow beans, sunflowers and basil."]);
     await page.reload();
     await settled(page);
@@ -279,6 +280,26 @@ export function fridge(world) {
     await page.reload();
     await settled(page);
     assert.deepEqual(settledAt, await where(), "a line settles where it stands when nothing moves");
+  });
+
+  // Once the others filled the page. Then the last one came, and a line went away that somebody had begun to read.
+  test("whoever comes late finds a place, and no line goes off the paper for it", async (t) => {
+    await Promise.all([CLOCK.origin, world.sites.origins.evidence].map(async (origin) => {
+      const { page } = await open(t, { still: false, kept: FULL(), before: (page) => page.context().route((url) => url.origin === origin, async (route) => {
+        await new Promise((done) => { setTimeout(done, 600); }); // for each of its files
+        await route.fallback();
+      }) });
+      await doing(page, "Ask three websites").waitFor();
+      await page.evaluate(() => {
+        globalThis.came = new Set();
+        new MutationObserver(() => { for (const line of document.querySelectorAll(".fridge-door li:not(.blank) > p")) came.add(line.textContent); }).observe(document.querySelector(".fridge-door"), { childList: true, characterData: true, subtree: true });
+      });
+      await doing(page, "Ask three websites").click();
+      await settled(page);
+      assert.deepEqual((await page.evaluate(() => [...came])).toSorted(), (await linesOnPaper(page)).toSorted(), `${origin} is late`);
+      assert.equal(await page.locator(".fridge-door li:not(.blank)").count(), 10);
+      assert.equal((await sources(page)).length, 4, "each of them has a line");
+    }));
   });
 
   test("by ear: every row is a heading with a list, and a sentence says when the lines have come", async (t) => {

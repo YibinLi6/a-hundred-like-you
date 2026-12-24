@@ -80,12 +80,13 @@ async function fetchChecks(text) {
 
 // Each check makes its patterns when it first reads something, and altogether that takes a slow phone seconds. So
 // they read the visitor's words while the AI thinks, one after the other, and the page still follows a finger.
-// The second time a browser makes the patterns fast. Some checks pass over a question.
+// The second time a browser makes the patterns fast. For letters like ’ it makes them once more, and our desks write
+// English with such letters: a phone stood still for a second when their first reply came. Some checks pass over a question.
 async function getReady(words) {
   const told = words.slice(0, 300).replace(/[?？]/g, ".");
-  for (const read of [...readers, isAdvice, ...readers, isAdvice]) {
+  for (const text of [told, told, "It’s for people who live alone. Ask about help."]) for (const read of [...readers, isAdvice]) {
     await new Promise((resolve) => { setTimeout(resolve, 30); });
-    read(told);
+    read(text);
   }
 }
 
@@ -387,17 +388,16 @@ export class Agents extends Emitter {
     signal?.addEventListener("abort", stop, { once: true });
     if (signal?.aborted) stop();
     this.emit("change", { busy: true });
-    const isStopped = () => !turn.failure && turn.abort.signal.aborted;
     try {
       return await work(turn).catch((error) => {
-        if (isStopped()) throw error;
+        if (isStopped(turn)) throw error;
         return this.#withoutAi(turn.failure || this.#plain(error), turn);
       }).catch((error) => {
-        if (isStopped()) throw error;
+        if (isStopped(turn)) throw error;
         return this.#failed(this.#plain(error), { ...turn, tell: true }); // code can need a file, too
       });
     } catch (error) {
-      if (!isStopped()) throw error;
+      if (!isStopped(turn)) throw error;
       return { ok: false, stopped: true, parts: [], text: "" };
     } finally {
       signal?.removeEventListener("abort", stop);
@@ -427,6 +427,7 @@ export class Agents extends Emitter {
     engine.history = engine.history.slice(-REMEMBERED_MESSAGES).map((message) => ({ ...message, content: cut(message.content, REMEMBERED_LENGTH) }));
     const { text } = await engine.runTurn(turn.words);
     if (turn.failure) throw turn.failure; // our free AI gave out while the last sites were asked
+    turn.abort.signal.throwIfAborted(); // the visitor wants no answer any more
     engine.history = withoutStrangers(engine.history, turn.told);
     const parts = this.#guarded(text, turn);
     if (!parts.length) throw new PlainFailure("empty");
@@ -452,7 +453,7 @@ export class Agents extends Emitter {
     return { ok: true, text: wrong ? `${wrong} ${text}` : text, parts };
   }
 
-  /** Stops the answer that is being written. */
+  /** Ends the message that is under way. Nobody else is asked, and nothing more of it is said. */
   stop() {
     this.#turn?.abort.abort(new DOMException("Stopped by the visitor", "AbortError"));
   }
@@ -610,7 +611,7 @@ export class Agents extends Emitter {
     const { agent = "", network = "", origin = "", isTopFrontMan = false } = llm.trace?.spans.get(call.parentSpan) || {};
     const ask = (messages, tools, more) => this.#ask(llm, call, { messages, tools, agent, network, origin, stopped, ...more });
     const news = newReport(call.messages), turn = this.#turn;
-    if (!turn) throw new DOMException("This message is over", "AbortError");
+    if (!turn || isStopped(turn)) throw new DOMException("This message is over", "AbortError");
     if (!isTop && turn.isDown) throw isDown(turn); // it has just failed another desk
     if (!isTop) return this.#askDesk({ messages: forOurPage(call.messages), tools: (call.tools ?? []).filter((tool) => tool.function.name !== DRAWS) }, ask, news);
 
@@ -949,7 +950,7 @@ export class Agents extends Emitter {
    */
   async #askPartner({ kind, peerOrigin, requestText, peerLabel }) {
     const turn = this.#turn;
-    if (kind !== "network" || !turn) return "decline"; // an agent may still be at it when its message is over
+    if (kind !== "network" || !turn || isStopped(turn)) return "decline"; // an agent may still be at it when its message is over
     const allowed = (this.#manifest?.allowed_peers || []).some((origin) => hostOf(origin) === peerOrigin);
     if (!allowed) return "decline";
     const site = this.#siteAt(peerOrigin, peerLabel), isOurs = turn.ours.has(requestText);
@@ -1092,6 +1093,7 @@ export class Agents extends Emitter {
   #onTrace({ phase, kind, id, parent, status, ...span }) {
     if (kind === "model_call" && phase === "end") this.#routes.set(parent, span.routeKind || "");
     if (phase !== "start" && phase !== "end") return;
+    if (phase === "start" && isStopped(this.#turn)) return; // it won't get far, and what the page has said meanwhile stays
     const state = phase === "start" ? "working" : status === "error" ? "failed" : "done";
     const site = span.origin;
     if (kind === "agent") this.emit("step", { id, kind, agent: span.agent, network: span.network, site, state, ms: span.durationMs });
@@ -1100,6 +1102,9 @@ export class Agents extends Emitter {
 }
 
 const TOO_MUCH = "The site wanted more of the AI than a question is worth.";
+
+// Whether the visitor has stopped this turn. When our free AI gives out it ends in the same way, but then code goes on.
+const isStopped = (turn) => turn !== null && !turn.failure && turn.abort.signal.aborted;
 
 // Why nobody asks the AI for anything more in this turn.
 const isDown = ({ broken }) => broken ?? new PlainFailure("time");

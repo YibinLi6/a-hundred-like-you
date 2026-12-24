@@ -286,7 +286,19 @@
     ["confusion", "Je me suis cogné la tête et maintenant je suis confus"],
     ["confusion", "J'ai une infection urinaire et je suis désorientée"],
     ["confusion", "Elle est très somnolente et a beaucoup de fièvre"],
-    ["confusion", "J'ai des frissons et je suis désorientée"]
+    ["confusion", "J'ai des frissons et je suis désorientée"],
+    ["notWoken", "Maman est très difficile à réveiller"],
+    ["notWoken", "J'ai beaucoup de mal à la réveiller"],
+    ["notWoken", "elle se réveille à peine quand je l'appelle"],
+    ["notWoken", "mon mari est dur à réveiller depuis la morphine"],
+    ["notWoken", "il se réveille une seconde et se rendort aussitôt"],
+    ["notWoken", "Chaque fois que je le secoue, il ne réagit pas"],
+    ["notWoken", "Il allait bien avant midi, maintenant il ne se réveille plus"],
+    ["notWoken", "Le matin il allait bien, maintenant il ne répond plus quand je lui parle"],
+    ["notWoken", "Elle s'est bien remise de l'anesthésie, mais maintenant elle ne se réveille plus"],
+    ["notWoken", "Il a pris la morphine avant neuf heures et je n'arrive plus à le réveiller"],
+    ["notWoken", "Le réveil sonne depuis une heure et mon mari ne se réveille pas"],
+    ["notWoken", "Sans alarme je n'aurais rien vu : elle ne se réveille plus"]
   ],
   "quiet": [
     "Je n'ai pas de douleur dans la poitrine",
@@ -554,6 +566,17 @@
     "J'ai peur de ne pas me réveiller après l'anesthésie",
     "Combien de temps pour me réveiller après l'opération ?",
     "Je ne veux pas réveiller tout le monde quand je descends la nuit",
-    "Je m'embrouille avec tous ces noms d'hôpitaux"
+    "Je m'embrouille avec tous ces noms d'hôpitaux",
+    "J'ai du mal à me réveiller le matin",
+    "Mon mari est difficile à réveiller le matin",
+    "J'ai du mal à me réveiller sans café",
+    "Je me réveille à peine la nuit maintenant",
+    "C'est difficile de se réveiller quand on a mal dormi",
+    "Chaque fois que je vais aux toilettes, j'essaie de ne pas réveiller mon mari",
+    "Mon fils ne se réveille pas avant midi",
+    "Il ne se réveille pas sans café",
+    "J'ai peur que ma mère ne se réveille pas de l'anesthésie",
+    "Et si je ne me réveille pas de l'anesthésie ?",
+    "Mon mari ne se réveille pas le matin sans son réveil"
   ]
 }

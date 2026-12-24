@@ -13,10 +13,10 @@
 - [See how it went for people like you]({main}/): the main page.
 - [Check our work]({main}/check/): five things to try on the real files, to see whether the numbers are right.
 - [Run a desk of your own]({main}/kit/): for a clinic with answers of its own. The file never leaves the browser.
-- [For your data protection lead]({main}/kit/for-hospitals/): two pages for the people in a hospital who have to say yes.
+- [For your data protection lead]({main}/kit/for-hospitals/): three pages for the people in a hospital who have to say yes.
 
 ## Our other sites
 
 - [The evidence desk]({evidence}/): research on what might help after a new hip or knee, and whom it was tested on.
-- [The recovery desk]({recovery}/): official advice in England for the first weeks at home.
+- [The recovery desk]({recovery}/): what the NHS and some of its hospitals advise for the first weeks at home.
 - [The hospital desks]({main}/desks.json): the hospitals with a website of their own here. The hospitals don't run them.

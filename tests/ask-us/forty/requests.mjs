@@ -1,6 +1,6 @@
 // Forty requests as the agents of other websites would word them. Everybody in them is made up. The NHS number
-// begins with 999, and nobody is ever given such a number. review/outside-developer.md has what was wrong with
-// the answers. What is still wrong is a test that says "todo" here, with the right answer.
+// begins with 999, and nobody is ever given such a number. An answer that is still wrong has a test here that says
+// "todo", with the right answer.
 
 export const REQUESTS = [
   // to the letter, short, long, polite

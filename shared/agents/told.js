@@ -4,7 +4,7 @@
 import { joined } from "./caption.js";
 
 /** A sentence with the reference it comes from, before the full stop: "… after 3 months [H21]." */
-export const withReference = (text, ref) => `${text.replace(/\.$/, "")} [${ref}].`;
+export const withReference = (text, ref) => `${text.replace(/[.。]$/, "")} [${ref}]${/\p{Script=Han}/u.test(text) ? "。" : "."}`;
 
 /** What an agent reads when it goes on after something the visitor was told. */
 export const alreadyTold = (text) => `The visitor has been told: ${text}`;
@@ -20,7 +20,7 @@ const isInDoubt = ({ title }) => IN_DOUBT.test(title);
  * any. In brief there is only room for the second one if it does.
  *
  * :param name: how a caption calls the desk
- * :param shown: the cards the page shows, the best one first
+ * :param shown: the cards the page shows, the best one first. `said` is a title in the visitor's language, if there is one
  * :param says: what the site picked, [{ ref, text }], if it did. brief is the same in brief
  * :param lead: what stands in front, in the visitor's language: "Nuestra página sobre la investigación médica dice:"
  * :param nothing: the sentence for a desk without cards on this, in the visitor's language
@@ -31,6 +31,6 @@ export function sayDesk(name, { shown = [], says, brief = says, lead, nothing = 
   if (says?.length) return { text: say(says), brief: say(brief), lead };
   const [first, ...others] = shown;
   const balance = others.find((card) => isInDoubt(card) !== isInDoubt(first));
-  const titles = (cards) => say(cards.filter(Boolean).map(({ ref, title }) => ({ ref, text: title })));
+  const titles = (cards) => say(cards.filter(Boolean).map(({ ref, title, said = title }) => ({ ref, text: said })));
   return { text: titles([first, balance ?? others[0]]), brief: titles([first, balance]), lead };
 }

@@ -265,7 +265,8 @@ export function offers(world) {
     }
     // One row: the question itself is what opens the slips.
     await long.waitForTimeout(800);
-    await long.getByRole("button", { name: "Shall I ask two other websites?" }).click();
+    assert.equal(await textOf(long, "#guide .offer .what"), "“I have lived on my own for eleven years, since…” Shall I ask about it? Hear the words and say yes or no."); // it says about what
+    await offer(long).locator(".what").click();
     assert.match(await textOf(long, "#guide .offer .sub"), /^You wrote “I have lived on my own for eleven years, since…”\. Shall I ask/); // enough to know which sentence is meant
     const words = await long.locator(".slips q").allInnerTexts();
     assert.equal(words.length, 2);

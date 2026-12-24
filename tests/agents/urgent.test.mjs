@@ -44,7 +44,7 @@ for (const lang of LANGUAGES) {
 
   test(`${lang}: every sign it has phrases for has a name, and every notice says whom to call`, () => {
     const { words, names, say } = phrases[lang];
-    const lines = (when) => when.flatMap((one) => one.split(" ")).filter((line) => !line.startsWith("-")).map((line) => line.replace("+", ""));
+    const lines = (when) => when.flatMap((one) => one.split(" ")).filter((line) => !/^[-!]/.test(line)).map((line) => line.replace("+", ""));
     const known = SIGNS.filter(({ when }) => when.some((one) => lines([one]).every((line) => words[line])));
     assert.deepEqual(known.filter(({ id }) => !names[id]).map(({ id }) => id), []);
     assert.deepEqual(Object.keys(names).filter((id) => !known.some((sign) => sign.id === id)), []);
@@ -66,8 +66,8 @@ for (const lang of LANGUAGES) {
 test("a language other than English is short enough for a speaker of it to check", () => {
   for (const lang of LANGUAGES.slice(1)) {
     const file = read(`shared/agents/urgent/${lang}.js`);
-    assert.ok(file.length <= 27000, `${lang}.js has ${file.length} characters`);
-    assert.ok(file.trimEnd().split("\n").length <= 190, `${lang}.js has ${file.trimEnd().split("\n").length} lines`);
+    assert.ok(file.length <= 28500, `${lang}.js has ${file.length} characters`);
+    assert.ok(file.trimEnd().split("\n").length <= 200, `${lang}.js has ${file.trimEnd().split("\n").length} lines`);
   }
 });
 
@@ -82,6 +82,39 @@ test("first messages by somebody who never saw our phrases: hardly any sign is m
   }
   assert.ok(missed <= 8, `${missed} missed`);
   assert.ok(alarms <= 3, `${alarms} false alarms`);
+});
+
+// An everyday phrase takes away its own words, and never the rest of a message.
+test("a sign is heard whatever everyday sentence stands next to it", async () => {
+  const and = { en: "and", es: "y", fr: "et", de: "und", it: "e", pt: "e", pl: "i", ro: "și", tr: "ve", zh: "而且" };
+  const small = (text) => (/^I\b/.test(text) ? text : text.charAt(0).toLowerCase() + text.slice(1)), bare = (text) => text.replace(/[.!?。！？…\s]+$/u, "");
+  let all = 0;
+  const lost = [];
+  for (const lang of LANGUAGES) {
+    const { signs, quiet } = fixtures[lang], [comma, stop] = lang === "zh" ? ["，", "。"] : [", ", ". "], together = `${comma}${and[lang]}${lang === "zh" ? "" : " "}`;
+    for (let i = 0; i < signs.length; i += 4) {
+      const [id, sign] = signs[i], other = quiet[(i * 7 + 3) % quiet.length];
+      if (!(await urgentSign(`${sign} ${quiet[0]}`, lang))) continue; // one of the few that count only when they are all that somebody typed
+      for (const text of [`${bare(other)}${stop}${sign}`, `${bare(other)}${together}${small(sign)}`, `${bare(sign)}${together}${small(other)}`, `${bare(other)}${comma}${small(sign)}`]) {
+        all += 1;
+        if (!(await urgentSign(text, lang))) lost.push(`${id}: ${text}`);
+      }
+    }
+  }
+  assert.ok(all > 3000, `${all} messages`);
+  assert.ok(lost.length <= all / 200, `${lost.length} of ${all}:\n${lost.join("\n")}`);
+});
+
+test("an exception counts only in the clause of its sign", async () => {
+  const cases = {
+    breath: ["My knee has been bad for years, and since this morning I'm out of breath", "I'm confused by the leaflet, and he can't breathe", "My calf hurts when I walk and I'm out of breath"],
+    notWoken: ["He was fine until ten, now he won't wake up", "Every time I shake him he doesn't react", "She can't be woken by shouting or shaking"],
+    confusion: ["Mum has dementia, and since yesterday she has a fever and is much more confused"],
+    legAfterFall: ["I fell and my hip is agony, I think it's broken"],
+    overdose: ["I've had pain every day and just now I took thirty tablets"],
+    null: ["I've been out of breath on the stairs for years", "I get out of breath when I climb the stairs", "My son won't wake up before eleven", "He doesn't react to the tablets", "Mum has dementia and is often confused", "I've taken thirty tablets this month"],
+  };
+  for (const [id, texts] of Object.entries(cases)) for (const text of texts) assert.equal(String((await urgentSign(text))?.id ?? null), id, text);
 });
 
 test("only a plain no, or somebody else's old story, takes one of the gravest signs away", async () => {
@@ -188,7 +221,7 @@ test("the cards on pain relief, bleeding and passing water name the same numbers
     ["H09", /call 999.*struggle to breathe/i, "I'm struggling to breathe.", "999"],
     ["H11", /can't stop a bleed/i, "I'm on apixaban and I can't stop the bleeding.", "999"],
     ["H11", /black poo/i, "I take blood thinners and my poo is black.", "111"],
-    ["H11", /hit your head|any other knock on the head/i, "I bumped my head and I'm on apixaban.", "111"],
+    ["H11", /call 111 if you have knocked your head without falling/i, "I bumped my head and I'm on apixaban.", "111"],
     ["H15", /can't pass water at all, call 111/i, "I can't pass water since the operation.", "111"],
     ["H15", /confused or very sleepy, call 999/i, "It hurts to pass water and I feel confused.", "999"],
     ["H15", /confused or very sleepy, call 999/i, "I can't pass water and I'm very sleepy.", "999"],

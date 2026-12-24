@@ -1,5 +1,5 @@
 // Puts our agentic websites through the challenge's own check, vendor/conformance/check_site.mjs,
-// which is what the judges run. It builds a fresh copy into a temporary folder and serves it on free
+// which the organisers run, too. It builds a fresh copy into a temporary folder and serves it on free
 // ports, so it never gets in the way of "npm run serve" or of another build. Afterwards nothing is
 // left of it.
 //

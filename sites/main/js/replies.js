@@ -2,6 +2,7 @@
 // may give: E cards from the evidence desk, H cards from the recovery desk, a hospital's own
 // figures from its own desk. The rest of the reply is read by nobody but the visitor.
 
+import { joined, sentencesOf } from "../agents/caption.js";
 import { answersFrom } from "../agents/cards.js";
 import { topicsIn } from "../agents/topics.js";
 import { readReference } from "../guard/references.js";
@@ -24,14 +25,21 @@ export async function showReply(visit, { site, request, refs, failed, isTooMuch,
   return speaks(language) ? { ...reply, lead: say.says(site.short), nothing: say.nothingThere(site.short) } : reply;
 }
 
+/** What a card says, in the guide's language if all of it has come in that one, too. Otherwise it stays as it is. */
+function inTheirLanguage(visit, text) {
+  const theirs = sentencesOf(text).map((sentence) => visit.translationOf(sentence));
+  return theirs.every(Boolean) ? joined(theirs) : text;
+}
+
 async function showCards(visit, site, { request, refs }) {
   const letter = LETTERS[site.kind];
   const { shown } = await visit.showCards(refs.filter((ref) => letter && readReference(ref)?.kind === "card" && ref.startsWith(letter)).slice(0, MOST_CARDS));
-  const cards = shown.map((ref) => visit.cards.find((card) => card.ref === ref));
-  const titles = cards.map(({ ref, title }) => ({ ref, title }));
+  const cards = shown.map((ref) => visit.cards.find((card) => card.ref === ref)), say = (words) => inTheirLanguage(visit, words);
+  const titles = cards.map(({ ref, title }) => ({ ref, title, said: say(title) }));
+  const answers = (options) => answersFrom(cards, visit.finder, request, options).map((answer) => ({ ...answer, text: say(answer.text) }));
   // The titles of the evidence desk are findings, except for one. Those of the recovery desk only name a topic.
   if (site.kind !== "recovery" && !/\bcan't tell\b/.test(cards[0]?.title)) return { shown: titles };
-  return { shown: titles, says: answersFrom(cards, visit.finder, request), brief: answersFrom(cards, visit.finder, request, { isBrief: true }) };
+  return { shown: titles, says: answers(), brief: answers({ isBrief: true }) };
 }
 
 async function showFigures(visit, site, { request, refs }) {
