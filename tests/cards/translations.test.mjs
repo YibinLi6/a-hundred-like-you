@@ -11,7 +11,7 @@ import { test } from "node:test";
 import { sentencesOf } from "../../shared/agents/caption.js";
 import { textsOn } from "../../shared/agents/card-texts.js";
 import { toTranslate } from "../../shared/agents/translation.js";
-import { findNumbers, findTimes, hasTheSameNumbers, lengthOf } from "../../shared/guard/numerals.js";
+import { findTimes, hasTheSameNumbers, lengthOf, valuesIn } from "../../shared/guard/numerals.js";
 import { shelves } from "./shelf.mjs";
 
 /** The words of a language that a test has to know. */
@@ -53,11 +53,26 @@ const PLACES = {
 };
 const TO_CALL = /(?<!\d)(?:999|111|116 123)(?!\d)/g;
 
-const read = (path) => JSON.parse(readFileSync(new URL(`../../${path}`, import.meta.url), "utf8"));
+/** Two words of ours only look like a time or a number: the hours of a job, and "doze", which is twelve in Portuguese. "The early 50s" are a number. */
+const read = (english) => english.replace("other hours", "").replace("or doze", "").replace("50s", "50");
+/** How somebody counts in Chinese, where nothing else tells that it is a number. */
+const IN_HAN = { 2: "两", 3: "三", 4: "四", 5: "五", 6: "六", 7: "七", 8: "八", 9: "九", 10: "十" };
+/** "Several weeks" has no number, and is no month in any language. */
+const UNITS = { minute: [/minuto/, /分钟/], hour: [/hora/, /小时/], night: [/noche/, /晚|夜/], day: [/d[ií]a/, /天/], week: [/semana/, /周|星期/], month: [/mes/, /月/], year: [/año/, /年|岁/] };
+/** All that takes so many of something: "6 weeks". A single one is left out, because "one" is often an article. */
+const timesIn = (text) => findTimes(text).flatMap(({ unit, values }) => values.filter((value) => value > 1).map((value) => ({ value, long: lengthOf(value, unit) })));
+function hasTheSameTimes(other, text) {
+  const ours = timesIn(text), theirs = timesIn(other), has = (list, long) => list.some((one) => one.long === long);
+  // English can leave a unit out where others need it: "after 1 to 3 days with a new hip, and after 1 to 4 with a new knee", "over 60".
+  const isBare = (value) => valuesIn(text).has(value) && !ours.some((one) => one.value === value);
+  return ours.every(({ long }) => has(theirs, long)) && theirs.every(({ value, long }) => has(ours, long) || isBare(value));
+}
+
+const fileOf = (path) => JSON.parse(readFileSync(new URL(`../../${path}`, import.meta.url), "utf8"));
 const page = Object.fromEntries(await Promise.all(Object.keys(KNOWN).map(async (code) => [code, (await import(`../../sites/main/js/page/languages/${code}.js`)).default.sentences])));
 
 for (const { desk, cards } of shelves) for (const [index, [code, known]] of Object.entries(KNOWN).entries()) {
-  const lines = read(`sites/${desk}/cards.${code}.json`), name = `${desk}, ${code}`;
+  const lines = fileOf(`sites/${desk}/cards.${code}.json`), name = `${desk}, ${code}`;
   /** Every text of every card that has a line here: [where it stands, the English text, the other one]. */
   const all = cards.flatMap((card) => textsOn(card).filter((text) => Object.hasOwn(lines, text)).map((text) => [card.ref, text, lines[text]]));
   /** The same sentence by sentence. */
@@ -75,11 +90,10 @@ for (const { desk, cards } of shelves) for (const [index, [code, known]] of Obje
 
   test(`${name}: as many sentences as in English, and each has its numbers and its times`, () => {
     each(all, (ref, text, other) => sentencesOf(other).length === sentencesOf(text).length);
-    const timesIn = (text) => [...new Set(findTimes(text).flatMap(({ unit, values }) => values.map((value) => lengthOf(value, unit))))].sort();
-    const countsIn = (text) => [...new Set(findNumbers(text).filter(({ isEveryday }) => !isEveryday).map(({ value }) => value))].sort();
-    each(pairs, (ref, text, other) => hasTheSameNumbers(other, text));
-    each(pairs, (ref, text, other) => String(timesIn(other)) === String(timesIn(text)));
-    each(pairs, (ref, text, other) => String(countsIn(other)) === String(countsIn(text)));
+    each(pairs, (ref, text, other) => hasTheSameNumbers(other, code === "zh" ? read(text).replace("December", "12 December") : read(text)));
+    each(pairs, (ref, text, other) => { const theirs = valuesIn(other); return [...valuesIn(read(text))].every((value) => value < 2 || theirs.has(value) || other.includes(IN_HAN[value])); }); // those in words, too
+    each(pairs, (ref, text, other) => hasTheSameTimes(other, read(text)));
+    for (const [unit, says] of Object.entries(UNITS)) each(pairs.filter(([, text]) => new RegExp(`\\b${unit}s?\\b`).test(read(text))), (ref, text, other) => says[index].test(other));
   });
 
   test(`${name}: whom to call, who says it and where it was tried stay the same`, () => {

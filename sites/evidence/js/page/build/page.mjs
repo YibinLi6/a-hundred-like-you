@@ -72,7 +72,7 @@ function choosing(cards) {
   return [
     "We look for proper tests first. In a proper test, chance decides who gets the help and who doesn't. Where we found none, the card says so.",
     "Whom it was tried on and what it doesn't show are part of every card. They always stay with it.",
-    html`Of the ${studies.length} studies that lead a card we read ${whole} in full. Of the other ${studies.length - whole}, only the summary is free to read. The words on the cards are ours. <a href="sources">Our notes</a> say where in the source each statement stands.`,
+    html`Of the ${studies.length} studies that lead a card we read ${whole} in full. Of the other ${studies.length - whole} we read only the summary. The words on the cards are ours. <a href="sources">Our notes</a> say where in the source each statement stands.`,
     html`Contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" rel="noreferrer">Open Government Licence v3.0</a>.`,
     bound("A trial with fewer than 150 people is called small here. A difference is called clear only if chance alone would hardly make one like it."),
     `We searched on ${dayOf(day)}. A search can miss something. So we say that we found no test, and not that there is none.`,

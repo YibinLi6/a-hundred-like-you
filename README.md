@@ -57,7 +57,7 @@ There are 259 agentic websites at 12 web addresses. They run on the official bro
 | Goal finder | our page | finds the questions that people were asked in what somebody wrote, and names what nobody asked |
 | Sheet writer | our page | writes the questions for the appointment, each with its source |
 | Evidence desk | its own website | knows the research, and whom each study was about |
-| Recovery desk | its own website | knows the official advice for the first weeks at home |
+| Recovery desk | its own website | knows what the NHS and some of its hospitals advise for the first weeks at home |
 | Hospital desk | one of 256 websites | speaks for the people operated on there |
 
 The hospital desks are not in the guide's network when the page loads. The visitor names a hospital, and the guide links to its desk while they talk.
@@ -148,7 +148,7 @@ node --test tests/page/taps.test.mjs
 | [`sites/`](sites/) | the main site, the evidence desk, the recovery desk and the template of the hospital desks |
 | [`shared/`](shared/) | the list of questions, the counting, the guard, the drawn people, the agents |
 | [`research/`](research/) | how the matching was chosen and tested, the faults we found in the records, and [the second count](research/recount/) |
-| [`review/`](review/) | [whether the figures can be trusted](review/statistician.md), the attack on our own desks, with every program that was used, and what other readers found. All these readers were AI models. No person from outside has reviewed it yet |
+| [`review/`](review/) | [whether the figures can be trusted](review/statistician.md), [whether every sentence is true](review/claims.md), the attack on our own desks, with every program that was used, and what other readers found. All these readers were AI models. No person from outside has reviewed it yet |
 | [`worker/`](worker/) | the relay for our daily allowance |
 | [`docs/`](docs/) | [what it does and why](docs/PRODUCT.md), [how the parts fit](docs/ARCHITECTURE.md), [whether your mother can use it](docs/ACCESSIBILITY.md), [an AI's review of the kit's hiding](docs/KIT-REVIEW.md) |
 | [`examples/`](examples/) | two small websites of made-up clubs that ask ours. [The smallest](examples/garden-club/) has seven short files |

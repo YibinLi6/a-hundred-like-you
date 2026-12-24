@@ -720,7 +720,7 @@ export class Visit extends Emitter {
   /** The page's language learns what the desks' cards say in it. Nobody is asked for that who has not sent a card. */
   async #translateCards() {
     const language = this.#spoken;
-    if (language) Object.assign(language.sentences, await this.partners?.translated(language.code).catch(() => null));
+    if (language?.sentences) Object.assign(language.sentences, await this.partners?.translated(language.code).catch(() => null));
   }
 
   #layOut() {

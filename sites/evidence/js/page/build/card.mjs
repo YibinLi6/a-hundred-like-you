@@ -24,7 +24,7 @@ const NAMES = {
   "official advice": ["Whom it is for", "Its limits"],
   "our own search": ["Where we looked", "What it doesn't show"],
 };
-const READ = { "full text": "We read all of it.", abstract: "Only its summary is free to read.", "official advice": "", "our own search": "" };
+const READ = { "full text": "We read all of it.", abstract: "We read only its summary.", "official advice": "", "our own search": "" };
 
 const grouped = (number) => number.toLocaleString("en-GB");
 const sentence = (text) => `${text[0].toUpperCase()}${text.slice(1)}.`;

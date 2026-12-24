@@ -143,11 +143,14 @@ test("what comes back is what the table says, row by row", { skip: NEEDS_DATA },
   for (const check of Object.values(holds)) await check();
 });
 
-test("a short reply is as short as the page says", { skip: NEEDS_DATA }, async () => {
-  const [, wish] = /has to be short, write "([^"]+)"/.exec(page);
+test("a short reply is as short as the page says, and has the same figure", { skip: NEEDS_DATA }, async () => {
+  const [, wish] = /has to be short, begin the request with "([^"]+)"/.exec(page.replace(/\s+/g, " "));
   const [, about] = /two sentences and the link, about (\d+) characters/.exec(page);
-  const { length } = await ask(`How many people can kneel after a new knee? ${wish}`);
-  assert.ok(Math.abs(length - Number(about)) < 80, `${length} characters`);
+  const form = "New knee. Question: how many can kneel? Now: with great difficulty. Person: a woman. Disability: yes.";
+  const reply = await ask(`${wish} ${form}`);
+  assert.ok(Math.abs(reply.length - Number(about)) < 80, `${reply.length} characters`);
+  const [figure] = /\d+ of 100/.exec(reply), [inFull] = /\d+ of 100/.exec(await ask(form));
+  assert.equal(figure, inFull);
 });
 
 test("every address of ours is one that we publish", () => {
