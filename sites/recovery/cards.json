@@ -606,5 +606,30 @@
     ],
     "ask": "How will we know that I am on track, and what do we do if I'm not?",
     "checked": "2026-12-23"
+  },
+  {
+    "ref": "H23",
+    "title": "Your first steps, and putting weight on the leg",
+    "says": "After most new knees and hips you may put your weight on the leg from the first steps, with crutches or a frame. Staff help you out of bed and walk with you, often on the day of the operation. Take small steps, lift your feet, and don't twist on the new joint when you turn.",
+    "joints": ["knee", "hip"],
+    "goals": ["knee-walk", "hip-walk", "knee-stand", "hip-stand"],
+    "situations": ["after"],
+    "when": "first days",
+    "topics": ["first steps", "weight on the leg", "full weight", "stand up", "out of bed", "crutches", "frame"],
+    "appliesTo": "People in England after a planned new knee or hip.",
+    "limits": "Some people are told to put less weight on it for a while, above all when the same joint has been done again. After an injection in the back or the leg, you may feel little in the leg for a day or two, and you could fall. What your own hospital tells you comes first.",
+    "source": "Royal National Orthopaedic Hospital, guide to hip and knee replacement",
+    "url": "https://www.rnoh.nhs.uk/patients-and-visitors/patient-information-guides/patients-guide-hip-and-knee-joint-replacement-surgery",
+    "basis": "official advice",
+    "also": [
+      { "source": "North Bristol NHS Trust, Preparation for your short stay hip replacement", "url": "https://www.nbt.nhs.uk/our-services/a-z-services/orthopaedic-planned-elective/orthopaedic-planned-patient-information-leaflets/preparation-your-short-stay-hip-replacement", "basis": "official advice" },
+      { "source": "North Bristol NHS Trust, Preparation for your short stay knee replacement", "url": "https://www.nbt.nhs.uk/our-services/a-z-services/orthopaedic-planned-elective/orthopaedic-planned-patient-information-leaflets/preparation-your-short-stay-knee-replacement", "basis": "official advice" },
+      { "source": "Arthritis UK, Hip replacement surgery", "url": "https://www.arthritis-uk.org/information-and-support/understanding-arthritis/arthritis-treatments/surgery/hip-replacement-surgery/", "basis": "official advice" },
+      { "source": "Arthritis UK, Knee replacement surgery", "url": "https://www.arthritis-uk.org/information-and-support/understanding-arthritis/arthritis-treatments/surgery/knee-replacement-surgery/", "basis": "official advice" },
+      { "source": "NHS, Recovering from a knee replacement", "url": "https://www.nhs.uk/tests-and-treatments/knee-replacement/recovery/", "basis": "official advice" },
+      { "source": "NHS, Recovering from a hip replacement", "url": "https://www.nhs.uk/tests-and-treatments/hip-replacement/recovering-from-a-hip-replacement/", "basis": "official advice" }
+    ],
+    "ask": "How much weight may I put on the leg, and who will be with me for the first steps?",
+    "checked": "2026-12-24"
   }
 ]

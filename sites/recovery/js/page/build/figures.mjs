@@ -15,6 +15,7 @@ const SIZE = 250;
 /** Pictures with more than her in them. All others are a pose of shared/crowd/. */
 const TOGETHER = {
   helped: [{ who: WHO, pose: "rise", x: ROOM.x }, { who: HELPER, pose: "give", facing: "left", x: ROOM.x + 135 }],
+  guided: [{ who: HELPER, pose: "give", x: ROOM.x - 105 }, { who: WHO, pose: "walkFrame", x: ROOM.x }],
 };
 
 /** Draws each picture once. `sheet` belongs into the page, and the other two show a picture from it. */

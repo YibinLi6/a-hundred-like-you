@@ -2,7 +2,7 @@
 
 The recovery cards pass on official advice for England. For every card this page says which pages we read, when, and where on the page each statement stands. It also says what we left out. Checking one card should take about two minutes: follow the link, go to the heading named in the table, compare.
 
-**When we read.** We opened every page on 22 December 2026. On 23 December 2026, with the cards finished, we opened every one again and read it against its cards. No page had changed. Then a second reader, who had not seen the cards before, opened the pages and tried to prove the cards wrong. We read the pages behind every objection again on the same day and corrected ten cards: H01, H02, H04, H06, H09, H11, H14, H15, H16 and H22. The table at the end lists all the pages, with the date that each one gives for itself.
+**When we read.** We opened every page on 22 December 2026. On 23 December 2026, with the cards finished, we opened every one again and read it against its cards. No page had changed. Then a second reader, who had not seen the cards before, opened the pages and tried to prove the cards wrong. We read the pages behind every objection again on the same day and corrected ten cards: H01, H02, H04, H06, H09, H11, H14, H15, H16 and H22. On 24 December 2026 we added the cards from H23 on, and read each of their pages that day. The table at the end lists all the pages, with the date that each one gives for itself.
 
 **How to find the place.** We name the heading on the page, or the first words of the coloured box. "Do" and "Don't" are the two lists on the pages about recovering.
 
@@ -354,6 +354,22 @@ Read: NHS, [Recovering from a hip replacement](https://www.nhs.uk/tests-and-trea
 | Later, tell your GP or therapist if pain, a limp or trouble with daily tasks does not go away | NICE, recommendation 1.11.1: a GP should send people with new or worse pain, a limp or a loss of function to a surgeon. Recommendation 1.10.5: exercise with a therapist for people who have trouble with daily tasks. Pain that stays: Hip pain in adults (see H02) and Knee pain (see H01), both in the box "See a GP if" |
 
 Left out: any promise that things go on getting better after the first year.
+
+## H23 Your first steps, and putting weight on the leg
+
+Read: Royal National Orthopaedic Hospital, [guide](https://www.rnoh.nhs.uk/patients-and-visitors/patient-information-guides/patients-guide-hip-and-knee-joint-replacement-surgery). North Bristol NHS Trust, [hip leaflet](https://www.nbt.nhs.uk/our-services/a-z-services/orthopaedic-planned-elective/orthopaedic-planned-patient-information-leaflets/preparation-your-short-stay-hip-replacement) and [knee leaflet](https://www.nbt.nhs.uk/our-services/a-z-services/orthopaedic-planned-elective/orthopaedic-planned-patient-information-leaflets/preparation-your-short-stay-knee-replacement). Arthritis UK, [hip](https://www.arthritis-uk.org/information-and-support/understanding-arthritis/arthritis-treatments/surgery/hip-replacement-surgery/) and [knee](https://www.arthritis-uk.org/information-and-support/understanding-arthritis/arthritis-treatments/surgery/knee-replacement-surgery/). NHS, [Recovering from a knee replacement](https://www.nhs.uk/tests-and-treatments/knee-replacement/recovery/) and [Recovering from a hip replacement](https://www.nhs.uk/tests-and-treatments/hip-replacement/recovering-from-a-hip-replacement/).
+
+| On the card | Where it stands, and what the page says |
+|---|---|
+| Weight on the leg from the first steps after most new knees and hips | Royal National Orthopaedic Hospital, "Primary Knee Replacement" and "Primary Hip Replacement Surgery": after a routine operation people may put their weight through the leg, and with a new hip all of it. North Bristol, "Walking", in both leaflets: full weight is normal |
+| With crutches or a frame | Both NHS pages, "Recovering in hospital" |
+| Staff help you out of bed and walk with you | Royal National Orthopaedic Hospital, "Tracking your progress", first paragraph: out of bed and into a chair, and then a short walk if all is well |
+| Often on the day of the operation | Arthritis UK, hip page, "After the operation": often on the same day. Knee page, "Getting mobile": this can be the same day |
+| Small steps, lift your feet, don't twist on the new joint | Royal National Orthopaedic Hospital, "Tracking your progress", on turning round. Arthritis UK, knee page, "Walking": several small steps and no twist |
+| Less weight for a while, above all when the same joint has been done again | Royal National Orthopaedic Hospital, "Revision surgery", once for hips and once for knees: some people are told to keep their weight off it for a time. The guide also says "unless you have been told otherwise" |
+| Little feeling in the leg for a day or two, and you could fall | Arthritis UK, knee page, "Getting mobile", on a spinal anaesthetic or a nerve block |
+
+Left out: how many hours after the operation the first steps come. Hospitals name very different times. The NHS pages themselves say nothing about weight on the leg.
 
 ## The pages, with the dates they give for themselves
 
