@@ -30,6 +30,10 @@ export default {
   // "Driving is fine after 9 days"
   fine: "makul/makuldür/gerçekçi/gerçekçidir | 9t9 fazla bekle* | beklemenize/beklemene/beklemeye gerek yok | beklemeniz/beklemen gerekmez/gerekmiyor | beklemek zorunda değilsiniz/değilsin | mümkün/mümkündür/yeterli/yeterlidir/yeter/güvenli/güvenlidir/serbest/serbesttir/uygun/uygundur/sakıncasız | izin veriliyor/verilir/var | 9t9 bekleyin/beklemelisiniz/beklemek | sorun yok/değil/olmaz/çıkmaz | sakınca/sakıncası yok/yoktur | risk/riski yok/yoktur | erken değil/sayılmaz",
   one: "duş alabilir* | uçabilir*/yüzebilir*/çalışabilir*/koşabilir*/taşıyabilir*/kaldırabilir*/binebilir*/başlayabilir*/dönebilir*/sürebilir*/yapabilir*/gidebilir*/çıkabilir*",
-  doubt: "9t9 yerine | önceki 9t9 | *mayın/*meyin/*amazsınız/*emezsiniz/*mamalısınız/*memelisiniz | erken/erkendir/kısa/kısadır/henüz/hâlâ/dikkatli/dinlen* | yeterli/yeter/mümkün/güvenli/serbest/uygun değil | yok/yetmez/yetmiyor | 9t9 değil | sor*/bakalım/bakın/öğren* … ne/neler/nasıl/mı/mi | olup olmadığını | neler mümkün",
-  wish: "istiyorsunuz/istiyorsun/istediniz/istediğinizi/umuyorsunuz/umuyorsun/planlıyorsunuz/planlıyorsun/düşünüyorsunuz/düşünüyorsun/soruyorsunuz/soruyorsun/sordunuz/sordun | sorunuz/planınız/hedefiniz/isteğiniz",
+  doubt: "başka/farklı bir/süre | 9t9 … daha az/kısa | daha bekle* | 9t9 yerine | önceki 9t9 | *mayın/*meyin/*amazsınız/*emezsiniz/*mamalısınız/*memelisiniz | erken/erkendir/kısadır | kısa/kısacık bir | yeterli/yeter/mümkün/güvenli/serbest/uygun değil | yok/yetmez/yetmiyor/etmiyor/etmez/geçmiyor/geçmez/söylemiyor/söylemez/yazmıyor/yazmaz/demiyor/demez | 9t9 değil | 9t9 … fark/farkı | 9t9 hayır",
+  soft: "henüz/hâlâ/dinlen*/yorgun/şiş | dikkatli ol*",
+  asks: "cerrah*/doktor*/ekib*/servis*/hastane* sorun/sor/sorabilir*/sormak/danış*/karar* | bağlı/bağlıdır",
+  whether: "sorun/sor/sorabilir*/soracağım/sormak/bakalım/bakın/öğren* … ne/neler/nasıl/mı/mi | olup olmadığını | neler mümkün",
+  idle: "önce/8t8/sadece/yalnızca değil | gerek/zorunda/sorun/sakınca/risk yok/değil* | gerekmez/gerekmiyor | başka … yok/değil/söylemiyor/demiyor/yazmıyor | endişelen*/merak etme* | fark etmez/yok/etmiyor",
+  wish: "istiyorsunuz/istiyorsun/istediniz/istediğinizi/umuyorsunuz/umuyorsun/planlıyorsunuz/planlıyorsun/düşünüyorsunuz/düşünüyorsun/soruyorsunuz/soruyorsun/sordunuz/sordun | sorunuz/planınız/hedefiniz/isteğiniz | eşiniz/arkadaşınız/komşunuz/kardeşiniz/anneniz/babanız/oğlunuz/kızınız",
 };

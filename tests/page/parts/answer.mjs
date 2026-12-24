@@ -186,7 +186,7 @@ export function answer(world) {
     await answered(page);
     assert.equal(await textOf(page, "#answer .close"), `Much the same as for everyone: ${facts["hip-stand-everyone"].text}.`);
     assert.equal(await page.locator("#answer .switch").isVisible(), false);
-    assert.equal(await page.locator("#answer .next button").isVisible(), true);
+    assert.equal(await page.locator("#answer .next .btn").isVisible(), true);
   });
 
   test("on a phone the guide's bar cuts neither the switch nor the next step nor the way back in two, whatever it says, and people keep their room", async (t) => {
@@ -257,7 +257,7 @@ export function answer(world) {
     assert.ok(pauses > 500 && pauses <= 1500, `the sum pauses for ${pauses} ms`);
     assert.ok(time < 5000, `the sum ran for ${Math.round(time)} ms`); // nothing here moves for longer, on a slow computer either
 
-    await page.locator("#answer .next button").click();
+    await page.locator("#answer .next .btn").click();
     await answered(page);
     const second = await read(page);
     assert.ok(second.steps.length > 0 && second.pauses < pauses / 2, `the second sum pauses for ${second.pauses} ms`);

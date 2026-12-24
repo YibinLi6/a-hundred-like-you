@@ -118,12 +118,18 @@ const THEY_SAID = [
 ];
 export const SAYS_WHOSE = new RegExp(`(?<![\\p{L}\\p{N}])(?:${THEY_SAID.join("|")})`, "u");
 
-// "Your operation was 3 weeks ago", "is in 3 weeks", "At 72 you can still have it": with these beside it, a figure tells something about the visitor.
+// "Your operation was 3 weeks ago", "your appointment in 2 weeks", "At 72 you can still have it": with these beside it, a figure tells something about the visitor.
 const WORDS = "(?: [a-z]+){0,3}";
-export const HOW_LONG_AGO = {
+const EVENT = String.raw`(?:appointments?|wedding|holidays?|vacation|trip|journey|flight|cruise|birthday|party|cita|boda|vacaciones|viaje|vuelo|cumpleanos|rendez vous|mariage|vacances|voyage|vol|anniversaire|termin|hochzeit|urlaub|reise|flug|geburtstag|appuntamento|matrimonio|vacanz[ae]|viaggio|volo|compleanno|consulta|casamento|ferias|viagem|voo|aniversario|wizyt[aey]|slub\w*|wakacje|urlop|podroz|urodziny|programare\w*|nunt\w+|vacant\w+|calatori\w+|zbor\w*|randevu\w*|dugun\w*|tatil\w*|yolculu\w+|ucus\w*)`;
+// "Your trip in 3 weeks", and not "a short trip after 3 weeks".
+const THEN = "(?: (?!after|within|for|despues|tras|apres|nach|dopo|apos|depois|po |dupa)[a-z]+){0,3}";
+const EVENT_IN_HAN = "(?:预约|預約|婚礼|婚禮|假期|旅行|航班|机票|機票|生日|复诊|複診)";
+export const THEIR_DATES = {
   before: ["hace", "d?il y a", "(?<!nicht )vor", "ha", "acum", "you ?a?re(?: now)?", `your${WORDS} is(?: only| just)? in`, `su${WORDS} es (?:en|dentro de)`, `votre${WORDS} est dans`, `ihre?${WORDS} ist in`, `(?:sua|suo)${WORDS} e (?:tra|fra)`,
-    `(?:sua|seu)${WORDS} e (?:daqui a|em|dentro de)`, `(?:pani|pana)${WORDS} jest za`, `(?:operatia|nunta)${WORDS} este peste`],
-  after: ["ago", "fa", "atras", "temu", "once", "前(?![不别別])", "后(?:您|你)?(?:要|会|将)?(?:做|动)?手术"],
+    `(?:sua|seu)${WORDS} e (?:daqui a|em|dentro de)`, `(?:pani|pana)${WORDS} jest za`, `(?:operatia|nunta)${WORDS} este peste`,
+    EVENT + THEN, `\\p{Script=Han}*${EVENT_IN_HAN}\\p{Script=Han}{0,3}`, "(?:hurts?|hurting|had|been|pain)(?: [a-z]+){0,4} for", "since", "desde hace", "depuis", "seit", "od", "da", "doare(?: de)?", "(?:[疼痛青肿腫麻]了?|出门|出門|旅游|旅遊)"],
+  after: ["ago", "fa", "atras", "temu", "once", "前(?![不别別])", "后(?:您|你)?(?:要|会|将)?(?:做|动)?手术", `(?:[a-z]+ ){0,2}(?:until|till|before|hasta|para|avant|bis|al|prima|ate|do|pana|sonraki)(?: [a-z]+){0,2} ${EVENT}`,
+    "(?:left|to go|until(?: [a-z]+){0,2} operation)", `[后後]的?\\p{Script=Han}{0,4}${EVENT_IN_HAN}`, "of pain", "(?:sin|without|sans|ohne|senza|sem|bez|fara) [a-z]+", "(?:de|di) (?:dolor|douleur|dolore|dor|durere)", "schmerzen", "bolu", "agri"],
 };
 export const HOW_OLD = { before: ["at", "aged", "you ?a?re", "con", "tienes?", "a(?: los)?", "avez", "mit", "sie sind", "ha", "aos", "com", "tem", "w wieku", "ma pani?", "la", "aveti"], after: ["old", "alt"] };
 

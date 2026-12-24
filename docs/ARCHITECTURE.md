@@ -301,8 +301,9 @@ strikes claims without a source: that a sign is dangerous or harmless, that a ho
 one operation is better than another, what became of some patient, what "studies show", and what a hospital,
 the NHS or a doctor says. It does so in ten languages. All this stands only if the page told the model, if the
 text names a card for it, or if the visitor wrote it and the text gives it back as theirs. A number or a time in
-a sentence that names a card has to be on that card. One that only the visitor has named may stand there as what
-they said, want or asked, or as too early. It goes where the guard sees that something is said to be fine, safe,
+a sentence that names a card has to be on that card. One that only the visitor has named may stand there if the
+sentence takes it back: with a no, as too early, by leaving it to their team, or by naming the card's own time
+beside what they said, want or asked. It goes where the guard sees that something is said to be fine, safe,
 allowed, enough or possible then, with a card or without (`shared/guard/their-figure.js`). It doesn't see it in all
 words. Whether the card also says the rest, such as that something is dangerous, the guard doesn't check. Advice
 about the operation and promises are not struck: the page says a sentence of its own instead
@@ -481,6 +482,10 @@ Files that name another site use the origins passed in. A site without a `_heade
 gets ours.
 `sites/main/build.mjs` also fills our addresses into `robots.txt`, `sitemap.xml` and `llms.txt`. A new page
 on the main site belongs in the site map.
+
+Then it empties the lines of our scripts and styles that are nothing but a comment (`tools/comments.mjs`): about a
+sixth of their weight. No line moves, so an error on a page points to the right line here. The runtime stays as
+the organisers wrote it, and the kit and "Check our work" keep their comments, because we ask visitors to read them.
 
 Then it names in every page the files that its scripts import (`tools/preload.mjs`), so that a browser
 fetches them all at once instead of learning of them one after the other. The main page keeps most of

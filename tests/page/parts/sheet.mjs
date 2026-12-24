@@ -5,6 +5,7 @@ import test from "node:test";
 import { lettersOf } from "../helpers/looks.mjs";
 import { boxes, openPage, ready, scene, textOf } from "../helpers/window.mjs";
 import { facts, questions, visitWith } from "../helpers/visits.mjs";
+import { remember } from "./languages.mjs";
 
 const SHEET = { scene: "sheet" };
 const KNEE = ["knee-kneel", "knee-night", "knee-walk", "knee-stairs", "knee-work", "knee-pain"];
@@ -78,6 +79,24 @@ export function sheet(world) {
       await page.close();
     }
   });
+
+  for (const code of ["en", "es", "zh"]) {
+    test(`${code}: in a low window Print stays beside the sheet while somebody reads it, and the last button comes at the end`, async (t) => {
+      const page = await openPage(t, world.sites, { width: 1280, height: 600, kept: visitWith(["knee-kneel", "knee-night"], { taps: HER }), place: SHEET, before: (page) => (code === "en" ? null : remember(page, code)) });
+      await whole(page, code === "en" ? 2 : 4); // in other languages the same sheet stands there in English, too
+      const inSight = async (part, what) => {
+        const [[button], [bar]] = [await boxes(page, part), await boxes(page, "#guide")];
+        assert.ok(button.top >= 0 && button.bottom <= bar.top + 1, `${what}: ${button.top} to ${button.bottom}, and the bar begins at ${bar.top}`);
+      };
+      for (const height of [600, 720, 768]) {
+        await page.setViewportSize({ width: height === 768 ? 1366 : 1280, height });
+        await page.evaluate(() => scrollTo(0, 500));
+        await inSight("#sheet .takes .btn", `Print at ${height}`);
+        await page.evaluate(() => { const end = [...document.querySelectorAll("#sheet .table .paper")].at(-1).getBoundingClientRect().bottom; scrollBy(0, end - document.getElementById("guide").getBoundingClientRect().top); });
+        await inSight("#sheet .again button", `the last button at ${height}`);
+      }
+    });
+  }
 
   test("the longest sheet fits on one page, and one that needs a second says so before it is printed", async (t) => {
     // Six things somebody can do already: every one of them has more to say about it.

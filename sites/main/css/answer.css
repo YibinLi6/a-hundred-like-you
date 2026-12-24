@@ -43,6 +43,13 @@
 .answer .next { grid-area: next; flex: none; min-width: min(calc(var(--figure, 0px) + var(--gap)), 100% - 31rem); padding-inline-end: 1.75rem; }
 /* A label of two lines is no higher than one of one line, or people would lose that room. */
 .next .btn { display: inline-flex; align-items: center; max-width: 15.5rem; padding-block: .3125rem .375rem; line-height: 1.05; text-align: start; }
+/* The page for the fridge, too. Most phones have a free place for it beside the button, a larger screen has none. */
+.next .too { display: none; }
+@media (min-width: 23.4rem) and (max-width: 40rem) {
+  .answer .next:has(.too) { display: flex; align-items: center; gap: .625rem; }
+  .next:has(.too) .btn { flex: none; }
+  .next .too { display: block; min-height: var(--touch); font: 560 1.0625rem/1.15 var(--display); text-align: start; text-wrap: balance; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; }
+}
 .pain { grid-area: pain; }
 .pain.later { visibility: hidden; }
 .pain button { min-height: var(--touch); padding: .05rem 0 .15rem; font: 560 1.5rem/1.25 var(--display); letter-spacing: -.01em; text-wrap: balance; } /* two lines are no higher than the next step, or people would lose that room, too */
