@@ -109,16 +109,18 @@ async function play(browser, address, visit) {
       }
       const started = Date.now();
       if (step.agree) {
-        const { asks, log } = await page.evaluate(async (desk) => {
+        // A visitor says yes to what they want, and not to what somebody has only guessed from their words.
+        const wants = visit.steps.flatMap(({ goals = [] }) => goals);
+        const { asks, log } = await page.evaluate(async ({ desk, wants }) => {
           const { agents, visit } = window.dev, known = agents.log.length;
-          for (const goal of visit.goals) if (goal.state === "heard") visit.keep(goal.id);
+          for (const goal of visit.goals) if (goal.state === "heard" && wants.includes(goal.question)) visit.keep(goal.id);
           const offer = agents.offers.find(({ site }) => site.kind === desk);
           if (!offer) throw new Error("The guide offers nothing.");
           await agents.ask([offer.id]);
           const asking = () => agents.log.find(({ asks }) => asks)?.asks ?? null;
           while (asking()?.state === "open") await new Promise((resolve) => { setTimeout(resolve, 50); });
           return { asks: asking(), log: agents.log.slice(known) };
-        }, step.agree);
+        }, { desk: step.agree, wants });
         const { tokensIn, tokensOut, measured } = spentIn(log), { ok, problems, facts } = judgeAskedBack({ step, asks, log });
         steps.push({ say: `(yes to the ${step.agree} desk)`, ok, problems, seconds: (Date.now() - started) / 1000, tokensIn, tokensOut, measured, ...facts, log: log.map(brief) });
         continue;
