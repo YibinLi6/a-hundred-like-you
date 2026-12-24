@@ -149,8 +149,8 @@ Traits and their bins, always in this order, `?` meaning not answered:
 | `long` | yes no ? | joint a problem for six years or more |
 
 The order of a question's traits is the order in which they matter. It was chosen on 2022/23, tested
-on 2023/24, and tested again on 2024/25 before anybody had looked at that year
-(`research/unseen-year.md`). One thing is not from that rule: about hip pain the page first asks how bad it is
+on 2023/24, and tested again on 2024/25, a year that nobody here had looked at before
+(`research/unseen-year.md`; for that you have only our word). One thing is not from that rule: about hip pain the page first asks how bad it is
 today (`research/README.md` says why). Wording is our own. The official wording of the Oxford scores belongs to
 Oxford University Innovation, and that of EQ-5D to EuroQol. We don't show it. Some of the answers to tap
 are ordinary words that stand there as well, such as "mild" or "most nights".
@@ -215,11 +215,11 @@ nothing.
 **What anyone can see.** Region totals per cell, and what each desk says on its own. That is fine for
 data that is already public. For data that is not:
 
-- A figure about at least 30 people, with its likely range, is safe to show. Nobody can tell from it
+- A desk can show a figure about at least 30 people, with its likely range. Nobody can tell from that alone
   who said what, unless all or nearly all of them said the same. The kit holds such a figure back. A
   figure also tells a little about the other desks, so they have to agree.
-- Counts of small groups are not safe. Whoever knows one of the people could find the rest of their
-  answers. So a desk never publishes any, except in its hidden table.
+- A desk never publishes counts of small groups, except in its hidden table. Whoever knows one of the
+  people could find the rest of their answers.
 - The totals can hold small groups, too. Against that, the desks can agree on noise (`--noise`, set in
   the roster). Every total is then off by about that many people, and no desk gives figures of its own,
   because those would undo it. `kit/README.md` says what noise costs in accuracy.

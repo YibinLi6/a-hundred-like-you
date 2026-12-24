@@ -99,14 +99,25 @@ test("never more than ten lines, and whoever has something for them has a place"
 });
 
 test("whoever answers late finds a place, and no line goes off the page for it", async () => {
-  const idsOf = (rows) => rows.flatMap((row) => row.lines).map(({ id }) => id);
+  const mixed = (all) => (all.length < 2 ? [all] : all.flatMap((one) => mixed(all.filter((other) => other !== one)).map((others) => [one, ...others])));
+  const ORDERS = mixed(["recovery", "evidence", "garden", "hospitals"]);
   for (const request of ["What should somebody do after a new knee? They want to kneel.", "What should somebody do before and after a new knee? They live alone, have to use stairs, have to drive and have to go back to work. They want to kneel, to sleep at night and to walk further."]) {
     const lines = await fitting(request);
-    for (const month of [null, 3, 9]) for (const [first, second] of [["garden", "hospitals"], ["hospitals", "garden"]]) {
-      const withThose = (some) => idsOf(rowsOf({ month, lines, garden: some.includes("garden") ? GARDEN : null, count: some.includes("hospitals") ? COUNT : null, late: new Set(["garden", "hospitals"].filter((who) => !some.includes(who))) }));
-      const steps = [withThose([]), withThose([first]), withThose([first, second])];
-      assert.deepEqual(steps.map((step) => step.length), [steps[2].length - 2, steps[2].length - 1, steps[2].length], `${request} ${month} ${first}`);
-      steps.slice(1).forEach((step, i) => assert.deepEqual(steps[i].filter((id) => !step.includes(id)), [], `${request} ${month} ${first}`));
+    for (const month of [null, 3, 9]) for (const order of ORDERS) {
+      const come = [];
+      let there = [];
+      for (const who of order) {
+        come.push(who);
+        const rows = rowsOf({
+          month, lines: lines.filter((line) => come.includes(line.who)), garden: come.includes("garden") ? GARDEN : null, count: come.includes("hospitals") ? COUNT : null,
+          late: new Set(order.filter((one) => !come.includes(one))), there: new Set(there),
+        });
+        const now = rows.flatMap((row) => row.lines), said = `${request} ${month} ${come}`;
+        assert.ok(now.some((line) => line.who === who), `${said}: no place for whoever came last`);
+        assert.deepEqual(now.filter(({ id }) => there.includes(id)).map(({ id }) => id), there, `${said}: a line had to move`);
+        assert.ok(now.length <= MOST && rows.every((row) => row.lines.length <= AT_ONE_TIME + 1), `${said}: ${now.length} lines`);
+        there = now.map(({ id }) => id);
+      }
     }
   }
 });

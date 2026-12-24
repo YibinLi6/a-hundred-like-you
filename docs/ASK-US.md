@@ -137,8 +137,8 @@ as yours. Our tool counts in the browser, too, so no word of the request reaches
 
 A few finished sentences, in English. Every figure stands with what became of the others: how many
 could with more difficulty, and how many could not. What your visitor doesn't say, we don't guess. Most
-replies have 700 to 1000 characters. If yours has to be short, write "Please answer in one short sentence."
-behind the question. Then you get two sentences and the link, about 400 characters.
+replies have 700 to 1000 characters. If yours has to be short, begin the request with "Please answer in one
+short sentence." Then you get two sentences and the link, about 500 characters.
 
 | When the request | the reply |
 | --- | --- |
@@ -178,7 +178,8 @@ behind the question. Then you get two sentences and the link, about 400 characte
 
 ## Our other desks
 
-These answer with research, official advice, or a link to one hospital's results.
+These answer with research, with advice from the NHS and some of its hospitals, or with a link to one
+hospital's results.
 
 | Question | Address |
 | --- | --- |

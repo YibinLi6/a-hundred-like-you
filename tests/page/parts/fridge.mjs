@@ -297,6 +297,7 @@ export function fridge(world) {
       await settled(page);
       assert.deepEqual((await page.evaluate(() => [...came])).toSorted(), (await linesOnPaper(page)).toSorted(), `${origin} is late`);
       assert.equal(await page.locator(".fridge-door li:not(.blank)").count(), 10);
+      assert.equal((await sources(page)).length, 4, "each of them has a line");
     }));
   });
 
