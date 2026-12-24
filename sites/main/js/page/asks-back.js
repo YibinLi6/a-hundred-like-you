@@ -9,13 +9,6 @@ import { SPACE, t } from "../../ui/translate.js";
 import { sayAskedBack } from "./asking.js";
 import { OUT_OF_REACH, wordsOf } from "./letters.js";
 
-/** After a "No" that brings no card. */
-const NOT_NEEDED = {
-  stairs: t`Then you don't need the card on stairs.`,
-  job: t`Then you don't need the card on going back to work.`,
-  driving: t`Then you don't need the card on driving.`,
-};
-
 /** The bubble of the one question of a visit: { element, draw() }. */
 export function bubble(page) {
   const { agents } = page.voice;
@@ -28,9 +21,9 @@ export function bubble(page) {
   const inTurn = (...sentences) => sentences.filter(Boolean).flatMap((sentence, i) => [i > 0 && SPACE, el("span", {}, sentence)]);
 
   function draw() {
-    const { entry } = agents.askedBack, { question, state, isSilent } = entry.asks, { asks, yes, no } = QUESTIONS[question];
+    const { entry } = agents.askedBack, { question, state, isSilent } = entry.asks, { asks, yes, no, without } = QUESTIONS[question];
     const isAt = element.contains(document.activeElement), heard = t`The recovery desk asks: ${t(asks)}`;
-    const says = state === "yes" || (state === "no" && no) ? t`Then take this card, too.` : state === "no" ? NOT_NEEDED[question] : null;
+    const says = state === "yes" || (state === "no" && no) ? t`Then take this card, too.` : state === "no" ? t(without) : null;
     const whole = () => el("div", { class: "question" }, el("p", { class: "t-sub" }, t(asks)),
       el("p", {}, inTurn(isSilent && OUT_OF_REACH.recovery, page.whose && t`Answer for your ${t(page.whose)}.`,
         t`Yes sends only these words: ${out(yes)}`, no ? t`No sends only these: ${out(no)}` : t`No sends nothing.`)),

@@ -63,7 +63,7 @@ export async function everySentence() {
   }
 
   // What the recovery desk asks back, and what goes out for an answer.
-  add("shared/agents/asks-back.js", Object.values(QUESTIONS).flatMap(({ asks, yes, no }) => [asks, yes.says, no?.says]));
+  add("shared/agents/asks-back.js", Object.values(QUESTIONS).flatMap(({ asks, yes, no, without }) => [asks, yes.says, no?.says, without]));
 
   // What the agents and our free AI say when something went wrong, and what the guard gives as its reason.
   const saidIn = (path) => textsIn(read(path)).map(({ text }) => text).filter((text) => /^[A-Z][^{]* .*\.$|on this computer$/.test(text) || /^[A-Z].*\{1\}.*\.$/.test(text));

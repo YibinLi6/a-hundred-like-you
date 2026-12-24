@@ -9,17 +9,26 @@ import { topicsIn } from "./topics.js";
 /**
  * asks      the question
  * told      the topics (topics.js) under which a request says it already
- * yes, no   { says, card }: the answer that goes back to the desk, and the card that comes for it. An answer that would
- *           bring no card is left out, and doesn't have to go back
+ * yes, no   { says, card }: the answer that goes back to the desk, and the card that comes for it
+ * without   what we say after a "No" that brings no card. It doesn't have to go back
  */
 export const QUESTIONS = {
   home: {
     asks: "Will somebody be with you at home in the first days?", told: ["living alone", "looking after"],
     yes: { says: "Somebody will be there at home in the first days.", card: "H05" }, no: { says: "Nobody will be there at home in the first days.", card: "H04" },
   },
-  stairs: { asks: "Do you have stairs at home?", told: ["stairs"], yes: { says: "There are stairs at home.", card: "H08" } },
-  job: { asks: "Do you have a job to go back to?", told: ["back to work"], yes: { says: "There is a job to go back to.", card: "H20" } },
-  driving: { asks: "Do you drive a car yourself?", told: ["driving"], yes: { says: "There is a car to drive again.", card: "H19" } },
+  stairs: {
+    asks: "Do you have stairs at home?", told: ["stairs"],
+    yes: { says: "There are stairs at home.", card: "H08" }, without: "Then you don't need the card on stairs.",
+  },
+  job: {
+    asks: "Do you have a job to go back to?", told: ["back to work"],
+    yes: { says: "There is a job to go back to.", card: "H20" }, without: "Then you don't need the card on going back to work.",
+  },
+  driving: {
+    asks: "Do you drive a car yourself?", told: ["driving"],
+    yes: { says: "There is a car to drive again.", card: "H19" }, without: "Then you don't need the card on driving.",
+  },
 };
 const IDS = Object.keys(QUESTIONS);
 /**
@@ -43,7 +52,7 @@ export const cardFor = (request) => IDS.flatMap((id) => answersOf(QUESTIONS[id])
  *     belong there, nothing is asked. Without an agent, or when it wants to know what the request says, the first one counts
  */
 export function questionFor(request, cards, wish) {
-  if (!/[?？]/.test(request) || cards.some(({ when }) => when === "urgent")) return null; // an answer to a question gets no other one
+  if (cards.some(({ when }) => when === "urgent")) return null;
   const topics = topicsIn(request), isThere = (ref) => cards.some((card) => card.ref === ref);
   const isKnown = (id) => QUESTIONS[id].told.some((topic) => topics.includes(topic)) || answersOf(QUESTIONS[id]).some(({ card }) => isThere(card));
   const open = IDS.filter((id) => topics.some((topic) => BESIDE[topic]?.includes(id)) && !isKnown(id));

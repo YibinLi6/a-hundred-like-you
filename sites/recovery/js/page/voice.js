@@ -1,12 +1,14 @@
-// The recovery desk's agent on its own page. After an answer the card it is about comes into view.
+// The recovery desk's agent on its own page. After an answer the card it is about comes into view, and once in a visit the
+// desk asks something back. All its cards are here, so for that answer nobody has to look for one.
 
+import { QUESTIONS } from "../../agents/asks-back.js";
 import { el } from "../../ui/dom.js";
 import { t } from "../../ui/translate.js";
 import { HAS_FREE_AI } from "../../bridge/main-page.js"; // written by build.mjs
 import { openDesk } from "../site.js";
 import { unfold } from "./fold.js";
 import { pageIn, speakLikeThePage, wordsIn } from "./language.js";
-import { speak } from "./speak.js";
+import { isOnPhone, speak } from "./speak.js";
 
 const WORDS = {
   box: t`Ask about the first weeks, in any language`,
@@ -21,9 +23,31 @@ const WORDS = {
 
 export async function openVoice() {
   const [agents] = await Promise.all([openDesk({ hasFreeAi: HAS_FREE_AI, language: document.documentElement.lang, wordsIn }), speakLikeThePage()]);
-  let found = [];
+  let found = [], hasAsked = false;
   agents.on("shown", ({ cards }) => { found = cards; });
-  speak({
+
+  function leadTo(ref) {
+    const writing = document.activeElement;
+    location.hash = ref; // marks it
+    writing.focus({ preventScroll: true }); // Chrome takes the focus away with every new address
+    unfold(ref); // also when it was marked before, and folded since
+    document.getElementById(ref).scrollIntoView();
+  }
+
+  /** What the desk asks back, in the language of its answer, with a button for a yes and one for a no. */
+  function asksBack() {
+    if (!agents.question || hasAsked) return null;
+    hasAsked = true;
+    const { asks, yes, no, without } = QUESTIONS[agents.question], say = (text) => agents.inTheirs(text);
+    const button = (words, answer) => el("button", { class: "btn small", type: "button", onClick: () => {
+      if (answer) leadTo(answer.card);
+      guide.say(say(answer ? "Then take this card, too." : without));
+    } }, say(words));
+    agents.note(say(asks));
+    return el("div", { class: "asks-back" }, el("p", {}, say(asks)), button("Yes", yes), button("No", no));
+  }
+
+  const guide = speak({
     agents,
     words: WORDS,
     card(ref) {
@@ -34,14 +58,13 @@ export async function openVoice() {
       const [first, ...others] = found;
       found = [];
       if (turn.stopped || !first) return [];
-      const writing = document.activeElement;
-      location.hash = first.ref; // marks it
-      writing.focus({ preventScroll: true }); // Chrome takes the focus away with every new address
-      unfold(first.ref); // also when it was marked before, and folded since
-      document.getElementById(first.ref).scrollIntoView();
+      leadTo(first.ref);
+      const translated = pageIn(agents.language?.code, first.ref);
+      const question = translated ? null : asksBack(); // in their own language they can be asked there
+      if (question && isOnPhone()) return [question]; // there is no room for more
       // An answer in words has links to the other cards already.
       const more = turn.byWords ? others.map(({ ref, title }) => el("a", { class: "btn small", href: `#${ref}` }, agents.inTheirs(title))) : [];
-      return [pageIn(agents.language?.code, first.ref), ...more];
+      return [question, translated, ...more];
     },
   });
 }

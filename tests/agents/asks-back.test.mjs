@@ -25,9 +25,11 @@ test("every answer that goes back to the desk brings a card that is for both joi
     const { joints, when } = byRef.get(card);
     assert.deepEqual([[...joints].sort(), when === "urgent"], [["hip", "knee"], false], says);
     assert.equal(cardFor(says), card);
-    assert.equal(askedAbout(says), null, `${says} is an answer, and gets no other question`);
   }
-  for (const { told } of Object.values(QUESTIONS)) for (const topic of told) assert.ok(TOPICS.includes(topic), topic);
+  for (const { told, no, without } of Object.values(QUESTIONS)) {
+    for (const topic of told) assert.ok(TOPICS.includes(topic), topic);
+    assert.equal(Boolean(no), !without, "after every answer there is something to say");
+  }
 });
 
 test("a question and what goes out for it say nothing about anybody's health, and are short", () => {
@@ -46,7 +48,6 @@ test("without its agent the desk asks what it doesn't know yet, and only when th
   assert.equal(questionFor(told, [byRef.get("H04")]), null, "there is nothing left to ask");
   assert.equal(questionFor(ALONE, [byRef.get("H04"), byRef.get("H08")]), "job", "the card on stairs is there already");
   assert.equal(questionFor("When should I call for help?", [byRef.get("H01")]), null, "nobody is asked anything beside signs that can't wait");
-  assert.equal(askedAbout("Stairs with a new knee"), null, "what is no question gets none back");
 });
 
 test("a question belongs to what they asked, or none is asked", () => {
@@ -88,7 +89,10 @@ test("the desk's answer ends with the question, and an answer to it brings exact
     const answer = await execute({ joint: "not said", about: says });
     assert.deepEqual([answer.cards.map(({ reference }) => reference), questionIn(answer.report)], [[`[${card}]`], null], says);
   }
-  assert.equal(questionIn((await execute({ joint: "knee", about: "zebra?" })).report), null, "where no card fits, nothing is asked");
+  const nothing = async (about, why) => assert.equal(questionIn((await execute({ joint: "knee", about })).report), null, why);
+  await nothing("zebra?", "where no card fits, nothing is asked");
+  await nothing("Living alone with a new knee", "what is no question gets none back");
+  await nothing("There are stairs at home. What should somebody who lives alone get ready before a new knee?", "there is no second round");
 });
 
 test("the questions stand in the desk's answer in our words, whatever else is in it", () => {

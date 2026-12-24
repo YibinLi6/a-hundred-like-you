@@ -376,8 +376,8 @@ our guide has read what the visitor wrote. Neither has both, and that stays so.
 
 1. The desk's agent reads the request and names in `ask_back` what else it would like to know. Code makes one of four
    questions of it, such as "Do you have stairs at home?", or none (`shared/agents/asks-back.js`). It is asked only when
-   an answer brings one more card. It is never about health, and never stands beside a card that can't wait. It ends the
-   desk's answer.
+   it belongs to the request and an answer brings one more card. It is never about health, and never stands beside a
+   card that can't wait. It ends the desk's answer.
 2. Our guide gets the question and what the visitor wrote, in one short call beside the conversation
    (`agents.aside()`). It copies the words that answer the question, or it writes ASK. Code checks that the visitor
    wrote those words, and that they can be about it.
@@ -386,7 +386,9 @@ our guide has read what the visitor wrote. Neither has both, and that stays so.
 
 Without an AI, or after 4 seconds, the page passes the question on. There is one question for a visit.
 `sites/main/js/asked-back.js` does all this, the entry in `agents.log` holds it in `asks`, and the list of who was asked
-says it in words. Other websites get the question at the end of the reply, and can come back with the answer.
+says it in words. Other websites get the question at the end of the reply, and can come back with the answer. On the
+desk's own page its agent has read what the visitor wrote, so it decides alone. The question stands below its answer
+there, and a tap leads to the card, which is on that page already.
 
 **When no AI answers, code asks our two desks.** No agent takes part then, on either side. The page opens the
 bridge of the evidence or the recovery desk in a hidden frame, as an agent of any site would, and calls its

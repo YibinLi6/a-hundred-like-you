@@ -141,7 +141,8 @@ export function searchAction({ name, description, about: field, facts, back = nu
         : isLetter ? inTurn(questions.map((about) => findCards(cards, words, { ...wanted, about }).slice(0, OF_EACH))) : findCards(cards, words, wanted);
       const fits = fitting.length > 0;
       const picked = fits ? fitting : closestCards(cards, words, wanted);
-      const question = (fits && back?.questionFor(request, picked, wish)) || null;
+      // Whoever answers us is asked nothing more, and neither is a site that only sends key words.
+      const mayAsk = fits && !answer && (!share || /[?？]/.test(request)), question = (mayAsk && back?.questionFor(request, picked, wish)) || null;
       found(picked, fits, { words, request, question });
       const report = (text) => (share ? { report: text } : {});
       const link = ({ ref }) => (share ? { link: new URL(`../#${ref}`, import.meta.url).href } : {});
@@ -157,11 +158,13 @@ export function searchAction({ name, description, about: field, facts, back = nu
 
 /**
  * The agents of such a desk, for its own page. Besides everything Agents offers:
- * cards   all cards of the desk
- * shown   the cards the last answer is about, best first; event "shown" when that changes
+ * cards     all cards of the desk
+ * shown     the cards the last answer is about, best first; event "shown" when that changes
+ * question  what the desk would ask back after that answer, by its id in asks-back.js, or null
  */
 export class CardDesk extends Agents {
   #shelf;
+  #back = null;
   #about = {};
   #hasFreeAi = false;
   #off = wantsNoAi();
@@ -181,8 +184,9 @@ export class CardDesk extends Agents {
     let desk = null;
     // The visitor's last words, what we have for them, and what the agent found.
     let last = { typed: "", words: null, fitting: [], known: null, asked: false, found: [], fits: true };
-    const found = (cards, fits) => {
+    const found = (cards, fits, { question }) => {
       Object.assign(last, { found: cards, fits });
+      desk.question = question;
       desk.show(cards.map((card) => card.ref));
     };
     // The agent picks cards, and the desk says what stands on them. A small model retells a
@@ -195,7 +199,10 @@ export class CardDesk extends Agents {
       const say = (text) => desk.inTheirs(text), sayAbout = (some) => sayCards(some, { ...(topicsOnly ? last : { fits: last.fits }), say });
       if (cards.length) return sayAbout(cards);
       // It has read the cards that were found, and none is about this.
-      if (last.found.length && sentencesOf(said).some((sentence) => HAS_NONE.test(plain(sentence)))) return sayCards(last.found, { fits: false, say });
+      if (last.found.length && sentencesOf(said).some((sentence) => HAS_NONE.test(plain(sentence)))) {
+        desk.question = null; // it belongs to cards that fit
+        return sayCards(last.found, { fits: false, say });
+      }
       // An answer that names no card may be about anything. What stands on the cards it found is about this.
       if (last.found.length && (last.fits || isStruck())) return sayAbout(last.found);
       if (isStruck()) return isStruck("calm") ? notHarmless(desk.language?.code) : say(SAYS.noCard);
@@ -218,6 +225,7 @@ export class CardDesk extends Agents {
       guardData: () => ({ cards: new Map(desk.cards.map((card) => [card.ref, card])), visitorText: desk.typed, names: desk.cards.map((card) => card.title), told: last.said }),
     });
     desk.#shelf = await openShelf();
+    desk.#back = search.back ?? null;
     desk.#about = about;
     desk.#hasFreeAi = hasFreeAi;
     desk.#ofThePage = language === "en" ? null : languageNamed(language);
@@ -226,6 +234,7 @@ export class CardDesk extends Agents {
   }
 
   shown = [];
+  question = null; // its agent decides that with its search, and code without one
 
   /** As in Agents. Our free AI counts from the start, so the first message waits for the agents. */
   get mode() {
@@ -272,6 +281,7 @@ export class CardDesk extends Agents {
 
   /** Sends the visitor's words, and shows the cards the answer names. */
   async send(text, options) {
+    this.question = null;
     const turn = await super.send(text, options);
     const named = turn.parts.filter((part) => part.type === "card").map((part) => part.ref);
     if (named.length) this.show(named);
@@ -303,6 +313,7 @@ export class CardDesk extends Agents {
     const { fitting, known } = await this.#haveFor(typed).catch(() => ({}));
     if (!fitting || known) return known ?? null;
     this.show(fitting.map((card) => card.ref));
+    this.question = (fitting.length && this.#back?.questionFor(typed, fitting)) || null;
     return this.inTheirs(!fitting.length ? SAYS.nothing : code === "no-ai" ? SAYS.byWords : SAYS.meanwhile);
   }
 }
