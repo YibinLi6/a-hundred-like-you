@@ -14,6 +14,7 @@ import { load } from "./load.js";
 import { OwnCount } from "./own-count.js";
 import { Partners } from "./partners.js";
 import { keepPlace } from "./place.js";
+import { fails } from "./press.js";
 import { Published, SITE } from "./published.js";
 import { drawModels, MODELS, reading } from "./reading.js";
 import { recipe } from "./recipe.js";
@@ -27,10 +28,11 @@ const REGION = "north-east";
 const find = (selector) => document.querySelector(selector);
 
 const started = [];
-/** Starts one part of the page. If it fails, `place` says why, and the other parts go on. */
+/** Starts one part of the page. If it fails, `place` says why, the buttons of an experiment stay off, and the other parts go on. */
 const start = (place, work) => started.push(work().catch((error) => {
-  const aloud = find(place).closest(".try")?.querySelector("[data-aloud]");
-  for (const node of [find(place), aloud]) if (node) node.textContent = sayError(error);
+  const experiment = find(place).closest(".try");
+  for (const node of [find(place), experiment?.querySelector("[data-aloud]")]) if (node) node.textContent = sayError(error);
+  if (experiment) fails(...experiment.querySelectorAll(".soon"));
 }));
 
 const letPlaceGo = keepPlace();

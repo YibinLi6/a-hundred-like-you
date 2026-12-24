@@ -9,6 +9,7 @@ import { trustedScriptUrl } from "../../runtime/trusted-types.js";
 import { el, fill, list, number } from "../../ui/dom.js";
 import { Cells } from "./cells.js";
 import { Cloth } from "./cloth.js";
+import { relabel, works } from "./press.js";
 import { capital } from "./words.js";
 
 /** So many files are counted at the same time. With more, a phone could run out of memory. */
@@ -61,7 +62,7 @@ export class OwnCount {
     small.textContent = `Our copies, ${megabytes(total(sources.map(({ copy }) => copy), "bytes"))}.`;
     this.#catchDrops(section);
     this.#showSources();
-    choose.disabled = false;
+    works(choose);
   }
 
   /**
@@ -204,7 +205,7 @@ export class OwnCount {
     const { choose, small } = this.#parts;
     choose.setAttribute("aria-disabled", busy);
     if (busy || !this.#copiesDone) return;
-    choose.textContent = "Choose a file";
+    relabel(choose, "Choose a file");
     small.textContent = "It stays on this device.";
   }
 

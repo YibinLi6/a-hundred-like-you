@@ -18,6 +18,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../ui/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../ui/icon-180.png">
+<script type="module" async blocking="render" src="js/press.js"></script>
 <link rel="preload" href="../ui/fonts/jost-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../ui/fonts/atkinson-latin-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../ui/ui.css">
@@ -45,8 +46,8 @@
     <div class="do">
       <p class="t-text" data-status>Hospital desks each hold a table of answers. The tables are on their way.</p>
       <div class="press">
-        <button class="btn" type="button" data-next disabled>Add the next desk</button>
-        <button class="words" type="button" data-more disabled>All but the last</button>
+        <button class="btn soon" type="button" data-next aria-disabled="true">Add the next desk</button>
+        <button class="words soon" type="button" data-more aria-disabled="true">All but the last</button>
       </div>
     </div>
     <div class="scene" data-scene>
@@ -72,7 +73,7 @@
         <p class="t-text off" data-desk>With a desk of its own, a hospital could count everyone. Its table gives nothing away: on its own, it is noise. If the region then blurs its sum a little, nobody has to be blanked out. Our <span data-fact="desks"></span> desks can't show that yet. We made them from the public file, so the same people are missing.</p>
       </div>
       <div class="press">
-        <button class="btn" type="button" data-give data-first="Give each hospital a desk" data-again="Back to the public file" disabled>Give each hospital a desk</button>
+        <button class="btn soon" type="button" data-give data-first="Give each hospital a desk" data-again="Back to the public file" aria-disabled="true">Give each hospital a desk</button>
         <small data-yet hidden>Our desks can't do this yet: we made them from the public file.</small>
       </div>
     </div>
@@ -152,7 +153,7 @@
     <div class="do">
       <p class="t-text" data-status>The desks' files are on their way.</p>
       <div class="press">
-        <button class="btn" type="button" data-change disabled>Change one for me</button>
+        <button class="btn soon" type="button" data-change aria-disabled="true">Change one for me</button>
       </div>
     </div>
     <div class="bench">
@@ -203,7 +204,7 @@
     <div class="do">
       <p class="t-text" data-status>One press counts NHS England's files for <span data-fact="years"></span> years, here in your browser, and compares every number with what the desks' tables add up to.</p>
       <div class="press">
-        <button class="btn" type="button" data-choose disabled>Count the files</button>
+        <button class="btn soon" type="button" data-choose aria-disabled="true">Count the files</button>
         <small data-small></small>
         <input type="file" data-files multiple accept=".csv,text/csv" hidden>
       </div>
@@ -301,7 +302,7 @@
     <div class="do">
       <p class="t-text" data-status>Tap your answers. The figure changes, and below stands everything that leaves this page.</p>
       <div class="press">
-        <button class="btn" type="button" data-ask disabled>Ask the evidence desk</button>
+        <button class="btn soon" type="button" data-ask aria-disabled="true">Ask the evidence desk</button>
         <button class="words" type="button" data-again hidden>Start again</button>
       </div>
     </div>
