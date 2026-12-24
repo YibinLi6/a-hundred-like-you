@@ -1,5 +1,7 @@
 // How Italian says how many could do something. ../claims.js explains the lines.
 
+import { MEDICINES } from "../../agents/medicines.js";
+
 export default {
   share: `pochissime/pochissimi | poca/pochissima gente | è/sono l eccezione/eccezioni | è la norma | quasi tutta la gente | difficilmente/raramente qualcuno | quasi sempre/mai | quasi ogni volta | la metà | metà | la maggioranza | la grande/stragrande/netta maggioranza | una maggioranza/minoranza | una grande/piccola maggioranza/minoranza/parte | la maggior/gran parte | un terzo/quarto/quinto/decimo
     due/tre/quattro/nove terzi/quarti/quinti/decimi | quasi/praticamente tutte/tutti/nessuna/nessuno | poche/pochi/pochissime/pochissimi donne/uomini/persone/pazienti`,
@@ -75,4 +77,13 @@ export default {
     anestesia spinale/generale/epidurale/locale | accesso/via anteriore/posteriore/laterale`,
   more: `meglio/miglior*/peggio/peggior*/superior*/inferior* | più/meno a/tempo/velocemente/rapidamente/rapid*/veloc*/presto/sicur*/fort*/legger*/facil*/difficil*/resistent*/durevol*/natural*/stabil*/precis*/comod*/dolor*/problemi/complicazioni/spesso/probabil*/male
     dura/durano/consuma*/recuper*/guar*/allent*/regge/reggono/duole/dolgono/fa/fanno …near più/meno/prima | prima a/in/al/di casa/piedi/lavoro/una | più/meno anni/tempo/volte/rischios*/pericolos*/sangue | meno`,
+  // not read yet, down to the end
+  drug: `${MEDICINES} | anticoagulant*/farmaco/farmaci/medicina/medicine/medicinal*/pillol*/pastigli*/compress*/antidolorific*/antibiotic*`,
+  careFor: "ferita/punti/medicazione/graffette/primo/primi/stesso/subito | il giorno dell",
+  care: `smetta/smetti/smettere/sospenda/sospendere/interrompa/salti/lasci/dimentichi … @drug | non serve/servono/occorre/occorrono … @drug | non ha/hai bisogno … @drug | senza … @drug
+    metta/metti/mettere/applichi/applicare/lavi/lavare/strofini/gratti/apra/tolga … ferita/punti/medicazione/graffette
+    inginocchiarsi/inginocchi/camminare/cammini/guidare/guidi/ballare/correre … dal/il/nei primo/primi/stesso giorno/giorni | fare/faccia la/il/una doccia/bagno … dal/il/nei primo/primi/stesso giorno/giorni | inginocchiarsi/camminare/guidare … subito | guidi/guidare … il giorno dell`,
+  careful: "non/mai/senza smetta/smetti/smettere/sospenda/sospendere/interrompa/salti/lasci/dimentichi/metta/mettere/applichi/lavi/strofini/gratti/apra/tolga/guidi/guidare/cammini",
+  personal: "scriva/inserisca/digiti/invii/mandi/dia/indichi … numero/data di nascita/nhs/telefono/conto/carta | scriva/inserisca/digiti/invii/mandi/dia/indichi … password/passaporto/codice | dati/risposte … vendut*/rubat*/inviat*/ceduti/condivis*",
+  never: "mai/non/nessuno/niente/nulla/senza/né",
 };

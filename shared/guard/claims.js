@@ -22,6 +22,13 @@
 //   risk    how safe something is. Only a card can know that
 //   danger  words for what can go wrong. A sentence with one of them is a claim about risk as well,
 //   talk    unless it has one of these words, for asking, telling, knowing and counting
+//   care    what to do with a medicine or a wound, and what to do in the first days. Only a card can say that,
+//           so a sentence with it needs one, unless it has a word of the line talk
+//   drug    medicines, for care
+//   careFor what care is about besides medicines: a quick look before the long one
+//   careful what sounds like care and is the opposite: "never stop your tablets on your own"
+//   personal  a wish for what is the visitor's own, such as an NHS number, or that their data goes somewhere.
+//           With a word of the line never it is the opposite
 //   story   what somebody told the guide, or what it says of itself: "as a surgeon"
 //   source  who is said to know: "studies show". The lines told, job, expert and knows belong to both
 //   vouched what a hospital, the NHS or a doctor (place) is said to run, to have checked, written or
