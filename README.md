@@ -81,7 +81,7 @@ Because code checks and mends what they write, small models can do it, but not e
 
 ## Are the figures any good?
 
-We wrote down the rule and the test first, and committed both. Then we opened the answers of the newest year, which nobody here had looked at. For that you have only our word. For a typical goal the page's figure was **0.9 points off, where chance alone makes 0.6** ([the plan and what came out](research/unseen-year.md)). Furthest off was kneeling, the question of our own example: 2.5 points.
+We wrote down the rule and the test first, and committed both. Then we opened the answers of the newest year, which nobody here had looked at. For that you have only our word. For a typical goal the page's figure was **0.9 points off, where chance alone makes 0.6** ([the plan and what came out](research/unseen-year.md)). Furthest off was kneeling, the question of our own example: 2.5 points. In our [comparison with AIs](docs/WITHOUT-US.md) it is 1.3, where chance makes 0.8, because those are 96 single groups, some of them small.
 
 An AI that had not seen the project counted the figures again from the raw files, with none of our code. They came out the same, but the range beside them was too narrow, so it is wider now. [Its review](review/statistician.md) says what else had to change and what stays open, and anybody can run its count.
 
