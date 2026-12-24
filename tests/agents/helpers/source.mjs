@@ -10,9 +10,12 @@ import { fileURLToPath } from "node:url";
 
 const root = new URL("../../../", import.meta.url);
 const SHARED = ["agents", "catalogue", "count", "crowd", "guard", "ui"];
+/** The build writes this file for the main site: where our two desks with cards are. */
+const WRITTEN = { of: /\/sites\/main\/bridge\//, name: "./sites.js", text: 'export const SITES = { evidence: "http://evidence.test", recovery: "http://recovery.test" };' };
 
 registerHooks({
   resolve(specifier, context, next) {
+    if (specifier === WRITTEN.name && WRITTEN.of.test(context.parentURL)) return { url: `data:text/javascript,${WRITTEN.text}`, format: "module", shortCircuit: true };
     if (specifier.startsWith(".") && context.parentURL) {
       const wanted = new URL(specifier, context.parentURL);
       const inSite = /\/(?:sites\/[a-z]+|shared)\/([a-z]+)\/(.+)$/.exec(wanted.pathname);
