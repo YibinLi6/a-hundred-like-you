@@ -9,7 +9,7 @@ export const facts = await readJson(inRoot("shared", "catalogue", "facts.json"))
 
 const { real: { good: [listed] } } = await readJson(inRoot("tests", "visit", "fixtures", "their-replies.json"));
 /** What another team's website once answered, as the log of who was asked keeps it. "reply:1" brings it on stage. */
-export const THEIRS = { id: 1, kind: "partner", site: "Sow Clock", url: "https://wbavon.github.io/sow-clock/", what: listed.asked, reply: { text: listed.reply } };
+export const THEIRS = { id: 1, at: "2026-12-22T09:30:00.000Z", kind: "partner", to: "https://wbavon.github.io", site: "Sow Clock", whose: "partner", url: "https://wbavon.github.io/sow-clock/", what: listed.asked, size: listed.asked.length, ms: 4200, reply: { text: listed.reply } };
 
 /** What the visitor tapped for these questions. `start` is where they are now: 0 for the worst answer, -1 for the best. */
 function tapsFor(ids, { start = 0, ...own } = {}) {

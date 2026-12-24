@@ -14,9 +14,9 @@ const FRESH = 700;
 /** Where an offer may stand: beside a number, and beside the sheet that the answers go to. */
 const isPlaceFor = ({ scene, view }) => (scene === "answer" && (!view || view === "pain")) || (scene === "sheet" && !view);
 /** An offer that comes by itself leaves the page this share of the window, */
-const PAGE = .6;
+const PAGE = 2 / 3;
 /** and the people this share of the place they had above the message box, */
-const SHARE = .55;
+const SHARE = .56;
 /** but, if they had as much, no less than this, in pixels. */
 const CROWD = 88;
 /** The looks of an offer, from the highest to the lowest: with the slips, without them, and in one row as high as the message box. */
