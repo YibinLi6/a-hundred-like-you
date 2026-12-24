@@ -92,11 +92,6 @@ export class Offers {
     return this.#told.get(kind);
   }
 
-  /** All their words about their life that mean something here. */
-  get told() {
-    return [...this.#told.values()];
-  }
-
   /**
    * What the guide offers: [{ id, desk, request, says, quote, goal }], at most one for each desk. What the visitor
    * told comes first, then the goal on stage. An offer's id is its request, so that no tap can send other words.

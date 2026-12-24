@@ -54,6 +54,23 @@ test("somebody who asks which signs to look out for gets the card, not a notice"
   }
 });
 
+test("it asks one thing back, and an answer to that brings one card and no other question", async () => {
+  const first = await ask("What should somebody who lives alone get ready before a new knee?");
+  assert.equal(first.question, "Do you have stairs at home?");
+  assert.match(first.next, /Then end with the question, word for word\.$/);
+  assert.ok(first.replies[0].endsWith(`${LINK}#H04).`), first.replies[0]);
+  for (const about of ["There are stairs at home.", "Yes, they have stairs at home."]) {
+    const second = await ask(about);
+    assert.deepEqual([Object.keys(second), second.replies.length, second.replies[0].endsWith(`${LINK}#H08).`)], [["replies", "next"], 1, true], about);
+  }
+  assert.equal((await ask("When can I drive?", { back: "job" })).question, "Do you have a job to go back to?", "its own agent says what it wants to know");
+  assert.equal((await ask("When can I drive?", { back: "nothing" })).question, undefined);
+  for (const about of ["My chest hurts since the operation.", "When should I call for help after a knee operation?", "zebra?", "Who runs this desk?", "Should I have the operation?"]) {
+    const { replies, question, next } = await ask(about);
+    assert.deepEqual([replies.length > 0, question, /Then end with/.test(next)], [true, undefined, false], about);
+  }
+});
+
 test("a letter of our main page with several questions brings a card on each of them", async () => {
   assert.ok(await eachGoalHasACard("recovery", { ask, cards, main }) > 300);
 });

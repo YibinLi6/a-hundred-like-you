@@ -4,8 +4,10 @@
 
 import { QUESTIONS, questionIn } from "../agents/asks-back.js";
 import { askBridge, SEARCH } from "../agents/bridge.js";
+import { isPersonal } from "../agents/personal.js";
 import { findClose, findExact, fold } from "../agents/quotes.js";
 import { referencesIn } from "../guard/references.js";
+import { lifeIn } from "./life.js";
 
 /** So long a question waits for the guide, in milliseconds. After that the page passes it on. */
 const FOR_THE_GUIDE = 4_000;
@@ -13,21 +15,30 @@ const FOR_THE_GUIDE = 4_000;
 const FOR_THE_DESK = 12_000;
 /** What the guide gets to read of the visitor's words, and what it may quote of them, in characters. */
 const LAST_WORDS = 1_500, QUOTE = 120;
+/** "I live alone" and "I'm 71 and live alone" say no more than that, in so few words. "I live alone in a bungalow" does. */
+const SHORT = 5, WORD = /\p{Script=Han}|[\p{L}\p{N}'’]+/gu;
 
-/** What answers each question: the kinds of things that people tell (life.js), and the end of a goal's id that is about the same. */
-const ABOUT = {
+/**
+ * What a visitor may have said that answers each question.
+ *
+ * told   what they told about their life, by its kinds in life.js
+ * goals  what they want to do again, by the end of a goal's id. Once they have said yes to such a goal, it says it, too
+ * near   a goal that may say it, and only an AI can tell: housework is no job
+ */
+const ANSWERS = {
   home: { told: ["alone", "helped"] },
-  stairs: { told: ["upstairs"], goal: "-stairs" },
-  job: { told: ["works"], goal: "-work" },
-  driving: { told: ["drives"], goal: "-transport" },
+  stairs: { told: ["upstairs"], goals: ["stairs"] },
+  job: { told: ["works"], near: ["work"] },
+  driving: { told: ["drives"], near: ["transport"] },
 };
 
-const TASK = `You are the guide of the page "A Hundred Like You". Another website wants to ask our visitor something. Nobody should be asked what they have told already, so read what they wrote.
-If their words answer the question, or show that it does not matter to them, copy only those words, letter by letter.
+const TASK = `You are the guide of the page "A Hundred Like You". Another website has answered a request, and wants to ask our visitor one thing back. Nobody should be asked what they have told already, so read what they wrote.
+If their words answer the question, or show that it does not matter to them, copy only those words, letter by letter. Their age answers nothing.
 If not, or if you are not sure, write only: ASK`;
-const toRead = (question, words) => `The question: "${QUESTIONS[question].asks}"\n\nThe visitor wrote:\n"""\n${words.slice(-LAST_WORDS)}\n"""`;
+const toRead = (request, question, words) => `The request: "${request}"\nThe question: "${QUESTIONS[question].asks}"\n\nThe visitor wrote:\n"""\n${words.slice(-LAST_WORDS)}\n"""`;
 
 const isIn = (one, other) => fold(other).text.includes(fold(one).text);
+const isAbout = (ends) => ({ question, closest = [] }) => [question, ...closest].some((id) => ends.some((end) => id?.endsWith(`-${end}`)));
 const isWaiting = ({ state }) => state === "open" || state === "sent";
 
 /**
@@ -40,18 +51,21 @@ const isWaiting = ({ state }) => state === "open" || state === "sent";
  *            "sent"     their answer is on its way to the desk
  *            "yes", "no"    that was the answer, and `card` came for it. Without a card nothing went out
  *            "dropped"  it was not passed on. `why` is "enough" after another question, or "no place" where it could stand
- * by         who has decided it: "guide", or "page" when there was no AI, or none in time
+ * by         who has decided it: "guide", or "page" when it knew the answer, or when there was no AI, none in time, or
+ *            nothing that it could mean
  * isSilent   the desk could not be reached with the answer
  */
 export class AskedBack {
   #visit;
   #offers;
   #agents;
+  #ask;
 
-  constructor({ visit, offers, agents }) {
+  constructor({ visit, offers, agents, ask = askBridge }) {
     this.#visit = visit;
     this.#offers = offers;
     this.#agents = agents;
+    this.#ask = ask;
   }
 
   /** The entry with the one question of this visit, or null. */
@@ -70,27 +84,35 @@ export class AskedBack {
     if (!question) return;
     if (!hasRoom || this.entry) return this.#now(entry, { question, state: "dropped", why: this.entry ? "enough" : "no place" });
     this.#now(entry, { question, state: "open" });
-    this.#now(entry, await this.#decide(question));
+    this.#now(entry, await this.#decide(question, entry.what));
   }
 
-  async #decide(question) {
-    const { words, goals, text } = this.#visit, { told, goal = "-" } = ABOUT[question];
-    const known = told.map((kind) => this.#offers.wordsFor(kind)).find(Boolean);
+  async #decide(question, request) {
+    const { words, text, goals } = this.#visit, answers = ANSWERS[question];
+    const known = answers.told.map((kind) => this.#offers.wordsFor(kind)).find(Boolean)
+      ?? goals.filter(isAbout(answers.goals ?? [])).find(({ quote, state }) => quote && state === "kept")?.quote;
     if (known) return { state: "kept", by: "page", because: known };
-    const said = words.length > 0 ? await this.#agents.aside({ agent: "guide", task: TASK, words: toRead(question, text), within: FOR_THE_GUIDE }) : null;
-    if (said === null) return { state: "asked", by: "page" };
-    const because = this.#quoteIn(said);
-    // What they want to do again is no answer, unless it is about the same. And of the rest the desk knows already.
-    const others = [...goals.filter((one) => one.quote && !one.question?.endsWith(goal)).map(({ quote }) => quote), ...this.#offers.told];
-    return because && !others.some((one) => isIn(one, because) || isIn(because, one)) ? { state: "kept", by: "guide", because } : { state: "asked", by: "guide" };
+    const said = words.length > 0 ? await this.#agents.aside({ agent: "guide", task: TASK, words: toRead(request, question, text), within: FOR_THE_GUIDE }) : null;
+    if (said && /^\W*ask\b/i.test(said)) return { state: "asked", by: "guide" };
+    const because = said && this.#quoteIn(said);
+    return because && this.#canAnswer(question, because) ? { state: "kept", by: "guide", because } : { state: "asked", by: "page" };
   }
 
   // The visitor's words that the guide has copied, or null. Only what they really wrote counts.
   #quoteIn(said) {
     const { text } = this.#visit, copied = /["“«„]([^"”»“]+)["”»“]/.exec(said)?.[1] ?? said;
-    if (/^\W*ask\b/i.test(said)) return null;
     const quote = (findExact(copied, text) ?? findClose(copied, text))?.text.trim();
     return quote && quote.length <= QUOTE && fold(quote).text.length > 3 ? quote : null;
+  }
+
+  // What they want to do again is about something else, whatever a small model makes of it. So are a few words that only
+  // say what else our own words know about their life, or how old they are.
+  #canAnswer(question, quote) {
+    const { finder, joint, goals } = this.#visit, { told, goals: same = [], near = [] } = ANSWERS[question];
+    const theirs = goals.filter((goal) => goal.quote && (isIn(goal.quote, quote) || isIn(quote, goal.quote)));
+    const wants = [...finder.match(quote, joint ?? "knee").goals, ...theirs];
+    const tells = [...lifeIn(finder, quote).keys()].some((kind) => !told.includes(kind)) || (/\d/.test(quote) && isPersonal(quote));
+    return (!wants.length || wants.some(isAbout([...same, ...near]))) && !(tells && quote.match(WORD).length <= SHORT);
   }
 
   /**
@@ -103,7 +125,7 @@ export class AskedBack {
     this.#now(entry, { state: "sent", isSilent: false });
     const site = this.#visit.partners.desk("recovery"), sent = this.#agents.notes(site, says);
     try {
-      const { report } = await askBridge({ address: site.url, label: site.name, action: SEARCH.recovery, args: { about: says }, signal: AbortSignal.timeout(FOR_THE_DESK) });
+      const { report } = await this.#ask({ address: site.url, label: site.name, action: SEARCH.recovery, args: { about: says }, signal: AbortSignal.timeout(FOR_THE_DESK) });
       const { shown } = referencesIn(report).some(({ ref }) => ref === card) ? await this.#visit.showCards([card]) : { shown: [] };
       if (!shown.length) throw new Error("The desk has sent something else.");
       sent.reply = { text: report, shown };
