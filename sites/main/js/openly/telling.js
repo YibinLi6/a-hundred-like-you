@@ -27,7 +27,7 @@ const PASSING = [
   /^(?:\w+ ){1,8}(?:no problem|no bother|no trouble|no issue|easily)\b(?! with\b)/g,
   /\b(?:dont|doesnt|didnt|do not|does not|did not|not|never|no) (?:\w+ ){0,2}?(?:trouble|problems?|bother|bothered|issues?|difficulty|difficulties)\b.*$/g,
   /\b(?:dont|doesnt|didnt|do not|does not|did not|isnt|not|never) (?:really |even |actually |that |much |all that )?(?:hurt|hurts|hurting|ache|sore|painful|miss|care|bother|mind)\b.*$/g,
-  /\b(?:dont|doesnt|didnt|do not|does not|did not|not|never|arent|isnt) (?:really |even )?(?:want|wanting|need|needing|like|liked|looking|asking|trying|expecting|fancy|bothered) (?:to|for|about)\b(?! be (?:a |such a )?burd).*$/g,
+  /\b(?:dont|doesnt|didnt|do not|does not|did not|not|never|arent|isnt) (?:really |even )?(?:want|wanting|need|needing|like|liked|looking|asking|trying|expecting|fancy|bothered) (?:to|for|about)\b(?! be (?:a |such a )?burd)(?!(?<= want to) (?:be on|use|need|have|carry) (?:a|the|my|his|her) (?:\w+ )?(?:stick|cane|crutches|frame|walker|rollator)\b).*$/g,
   /(?<!\b(?:to|and|just|would|be|finally|id) )\b(?:have|has|had|feel|feels|theres|there is|got) (?:absolutely |really |almost |hardly any )?no pain\b/g,
   /\b(?:hated|will not miss|wont miss|not (?:\w+ ){1,3}miss)\b.*$/g,
   /^.*\b(?:is|are|was|were|im|s|its|theyre) (?:perfectly |absolutely |quite |all |still |just )?(?:fine|ok|okay|grand|alright|all right|no bother|no problem|no trouble|easy|easier)\b/g,

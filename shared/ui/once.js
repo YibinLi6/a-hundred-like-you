@@ -6,8 +6,10 @@ const SOON = 500; // ms between two taps of a finger
 // A stiff hand needs longer. So long a second one counts only if the same button is still there, with the same words on it:
 const SLOW = 1000; // ms for a finger,
 const QUICK = 600; // ms for a mouse. Whoever knows the way clicks the next answer soon, and has to get it
-const CAREFUL = "[data-careful]"; // but a button that sends something, stops it, clears it or takes it back waits the whole second for a mouse, too
+const CAREFUL = "[data-careful]"; // but a button that sends something, stops it, clears it or takes it back always waits the whole second
 const NEAR = 30; // px
+/** With these a visitor pushes the page on, by a mouse's wheel or with a finger. When the page moves by itself, none of them comes. */
+const PUSHES = ["wheel", "pointercancel"];
 
 const CONTROL = "a, button, input, label, select, summary, textarea, [role=button]";
 /** What somebody presses who taps there: { control, words }. The control is a button, a link, or null for nothing of that kind. */
@@ -22,12 +24,14 @@ export function countOnce(element) {
     event.preventDefault();
     event.stopImmediatePropagation();
   };
-  let last = { at: -Infinity, x: 0, y: 0, control: null, words: "" }, isSoon = false, isSlow = false;
+  let last = { at: -Infinity, x: 0, y: 0, control: null, words: "", isOver: false }, isSoon = false, isSlow = false;
+  // Whoever pushes the page on is done with their last press. The next one means what has come to that place by then.
+  for (const push of PUSHES) addEventListener(push, () => { last.isOver = true; }, { capture: true, passive: true });
   // The browser counts the quick clicks of a mouse by itself, but not the taps of a finger.
   element.addEventListener("pointerdown", ({ pointerType, timeStamp, clientX, clientY }) => {
     const since = timeStamp - last.at, isNear = Math.hypot(clientX - last.x, clientY - last.y) < NEAR, isMouse = pointerType === "mouse";
     isSoon = isNear && since < SOON && !isMouse;
-    isSlow = isNear && since < SLOW && (!isMouse || since < QUICK || Boolean(pressedAt(clientX, clientY).control?.matches(CAREFUL)));
+    isSlow = isNear && since < SLOW && ((!last.isOver && (!isMouse || since < QUICK)) || Boolean(pressedAt(clientX, clientY).control?.matches(CAREFUL)));
     if (!isSlow) return;
     const { control, words } = pressedAt(last.x, last.y);
     isSlow = control !== last.control || words !== last.words;

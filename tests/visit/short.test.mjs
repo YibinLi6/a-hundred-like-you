@@ -176,7 +176,8 @@ test("what others have to do for somebody is what they would do themselves", asy
   await holds([
     ["My son does my shopping now.", ["shop"]], ["the lad next door walks our dog these days", ["walk"]], ["They have to lift me into the car.", ["transport"]], ["My husband puts my tights on for me", [], 1],
     ["I pay someone to do the hoovering", ["work"]], ["My wife has to button my shirt for me", [], 1],
-    ["My son does my head in", [], 0], ["My daughter has to feed her own kids", [], 0], ["My wife does the night shift now", [], 0],
+    ["some lad does my gutters", ["work"]], ["the neighbour cuts my hedge", [], 1],
+    ["My son does my head in", [], 0], ["my mum cuts my hair", [], 0], ["My daughter has to feed her own kids", [], 0], ["My wife does the night shift now", [], 0],
   ]);
 });
 
@@ -213,4 +214,77 @@ test("a bath instead of a shower is a wish, and no question about our proof", as
 
 test("where it aches and nothing else is said, it is about pain", async () => {
   await holds([["it aches all day", ["pain"]], ["The tablets don't work any more.", ["pain"]], ["I want to come off the morphine", ["pain"]], ["my hip aches when I climb the stairs", ["stairs"]]]);
+});
+
+test("a job is said once, and what they want beside it as well", async () => {
+  await holds([["I paint houses", ["work"]], ["Stand for all my classes", ["work"], 1]]);
+});
+
+test("a place somebody dreams of is a wish, and a figure they want to look at is none", async () => {
+  await holds([
+    ["Lisbon", [], 1], ["Machu Picchu at 71", [], 1], ["go to Vienna", [], 1], ["I want to see the Taj Mahal", [], 1], ["My name is Ruth and I want to see Prague.", [], 1], ["see my team win", [], 1],
+    ["I live in Portugal", [], 0], ["I want to see the figures", [], 0], ["I want to see my doctor", [], 0],
+  ]);
+});
+
+test("to see to something is a doing, and so is what they do on a certain day", async () => {
+  await holds([["see to my tomatoes", [], 1], ["Refereeing on Sundays", [], 1], ["bring the logs in", [], 1], ["Dad's hip is gone. He mends clocks.", [], 1], ["Saturday", [], 0], ["see to it", [], 0], ["bring it up with the surgeon", [], 0]]);
+});
+
+test("what they leave out is no goal, unless it is what they can't do", async () => {
+  await holds([
+    ["Judo, not the gym", [], 1], ["Rowing (on the river, not the machine in the garden)", [], 1], ["It's the bus I want, not the car", ["transport"]],
+    ["I can do the flat, not the stairs", ["stairs"]], ["I can't do a thing. Not the stairs, not the garden.", ["kneel", "stairs"]],
+  ]);
+});
+
+test("whoever lifts somebody else does not ask for their own chair or bath", async () => {
+  await holds([
+    ["I can't get my wife out of the bath any more", [], 1], ["I need to be able to turn my husband over in bed", [], 1], ["bath the twins", [], 1], ["change nappies", [], 1],
+    ["I can't get out of the bath", ["wash"]], ["I can't get him to rest", [], 0],
+  ]);
+});
+
+test("a house without a lift is about the stairs, and a lift home is a ride", async () => {
+  await holds([["no lift in our block", ["stairs"]], ["The lift is out again and I'm on the third floor", ["stairs"]], ["the lift at the hospital was broken", [], 0]]);
+  assert.deepEqual((await hearing("no lift home")).goals, []);
+});
+
+test("a day on one's feet is work, and nothing that hurts is no pain", async () => {
+  await holds([["a whole shift on my feet", ["work"]], ["get back on my feet", ["walk"]], ["nothing really hurts", [], 0], ["nothing hurts", [], 0], ["everything hurts", ["pain"]]]);
+});
+
+test("no longer to be slow, or on a stick, is a wish as well", async () => {
+  await holds([
+    ["stop keeping everybody waiting", [], 1], ["not hold my friends back", [], 1], ["my mum quit bowling", [], 1], ["he quit smoking", [], 0],
+    ["I don't want to be on a stick at her wedding", ["limp"]], ["I want off the morphine", ["pain"]], ["want off the list", [], 0],
+  ]);
+});
+
+test("a laugh, a tent to put up and a ring to give are wishes, and to squat is no trouble with the bladder", async () => {
+  await holds([
+    ["put up a fence", [], 1], ["have a giggle with the girls", [], 1], ["have fun", [], 1], ["propose to my boyfriend", [], 1], ["midnight mass", [], 1], ["crouch to pee", [], 1], ["my vegetable patch", ["kneel"]],
+    ["put up with the neighbours", [], 0], ["put up a fight", [], 0], ["have a look at me", [], 0],
+  ]);
+});
+
+test("a row of doings counts each, also without commas", async () => {
+  await holds([
+    ["swiming gardning holidays", ["kneel"], 2], ["Walking Cycling Dancing", ["walk"], 2], ["walk to church", ["walk"]], ["walking football", [], 1], ["play golf again", ["walk"]],
+  ]);
+});
+
+test("to be me again is to feel better, and to be steady is about a leg that gives way", async () => {
+  await holds([["be me again", ["better"]], ["feel like I did ten years ago", ["better"]], ["feel steady", ["giveway"]], ["my old knee back", [], 1], ["lose weight", [], 1], ["lose my leg", [], 0], ["I need to lose weight before they operate", [], 0]]);
+});
+
+test("what they get somewhere, make it to, like best or want to have is a wish", async () => {
+  await holds([
+    ["grandma wants to make it to the bingo hall", [], 1], ["I can't get his pram up the ramp", [], 1], ["I should like to have friends round", [], 1], ["What I like is the cattle market on a Monday", [], 1], ["get back in the choir", [], 1],
+    ["will I make it to Easter", [], 0], ["I want to have an answer", [], 0], ["get my results out of them", [], 0],
+  ]);
+});
+
+test("what is hard is heard without the word, too", async () => {
+  await holds([["it's hauling the nets in after that has me beaten", [], 1], ["to climb out of the pit is war", [], 1], ["It hurts when I press", [], 0], ["it hurts when I climb the stairs", ["stairs"]], ["make my own bed", ["work"]]]);
 });

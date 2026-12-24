@@ -21,9 +21,10 @@ const filledIn = (visit, text) => referencesIn(text).reduce((all, { ref }) => al
 
 /**
  * A visit in which a test says how it went: of({ now, disability, sex }) is how many of a hundred people with these facts
- * could. There are 1,000 of each kind, unless `people` says something else.
+ * could. There are 1,000 of each kind, unless `people` says something else. With `isEarly` the page shows everyone, because it
+ * hasn't asked yet: `taps` are answers from another goal.
  */
-async function visitTo(id, of, { taps = {}, people = () => 1000, words = [] } = {}) {
+async function visitTo(id, of, { taps = {}, people = () => 1000, words = [], isEarly = false } = {}) {
   const { visit, count } = await openVisit({ words }), question = visit.questions.get(id), layout = layoutOf(catalogue, question);
   const cells = new Array(layout.size).fill(0);
   const fill = (bins, facts) => {
@@ -40,9 +41,11 @@ async function visitTo(id, of, { taps = {}, people = () => 1000, words = [] } = 
   for (const { name } of visit.toAsk()) {
     const value = taps[name.split(":")[0]];
     if (value) visit.tap(name, value);
-    else visit.skip(name);
+    else if (!isEarly) visit.skip(name);
   }
-  await actionsOf(visit).show_answer({ question: id });
+  if (isEarly) await visit.answer(id, { group: "everyone" });
+  else await actionsOf(visit).show_answer({ question: id });
+  if (isEarly) await visit.compared();
   return visit;
 }
 
@@ -149,6 +152,23 @@ test("why: a question that counts by nothing that people said has only their age
   for (const by of ["why theirs is different", "women and men"]) assert.equal(await hears(by), "For this question this page counts by nothing but age. Of everyone, it was 4 of 100.", by);
   visit.leftOutOf = () => ["London"];
   for (const by of ["why theirs is different", "women and men"]) assert.equal(await hears(by), "For this question there is only one figure, for everyone: 4 of 100.", by);
+});
+
+// --- Before the page has asked --------------------------------------------------------------------------------
+
+test("while the page hasn't asked about a goal, nobody is like the visitor there, whatever they said at another one", async () => {
+  // Three answers for kneeling, and then: "My mum is 82. Can she still climb stairs after it?" The page shows everyone.
+  const visit = await visitTo(KNEEL, byAll, { taps: { disability: "yes", sex: "woman" }, isEarly: true }), comparison = await visit.compared(), question = visit.questions.get(KNEEL);
+  const { answer, step, group, tooFew } = visit.shown(KNEEL), numbers = visit.numbers();
+  assert.deepEqual([answer.steps, step, group, tooFew], [[], "everyone", "everyone", false]);
+  assert.deepEqual([numbers[`count:${KNEEL}`], numbers[`partly:${KNEEL}`]], ["50", "50"], "every figure is of the same people");
+  assert.deepEqual(comparison.rows(question, { by: "why" }).map(({ isEveryone }) => isEveryone), [true]);
+  assert.deepEqual(comparison.rows(question, { by: "sex" }).map(({ match, isTheirs }) => [match.sex, isTheirs]), [["woman", false], ["man", false]]);
+  assert.equal(await shownFor(visit, "why theirs is different"), "You have said nothing about yourself for this, so the figure on the page is everyone's.");
+  assert.match(filledIn(visit, comparison.withTheTaps(comparison.hopeFor(question))), /^50 of 100 people could kneel .* 50 more could, but with more difficulty\./);
+  for (const { name } of visit.toAsk()) visit.tap(name, HERS[name.split(":")[0]]);
+  await visit.answer(KNEEL);
+  assert.deepEqual(visit.shown(KNEEL).answer.steps.at(-1).match, HERS, "and once it has asked, there is");
 });
 
 // --- One fact, whoever asks -----------------------------------------------------------------------------------
