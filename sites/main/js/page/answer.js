@@ -26,7 +26,7 @@ import { wrong } from "./wrong.js";
 /** No answer waits longer than this for the last people to come in, in milliseconds. */
 const PATIENCE = 2600;
 /** With less height than this it is hard to see what a hundred people do, in pixels. */
-const LOW = 200;
+const LOW = 180;
 /** Windows as wide as this have another layout for that (answer.css). */
 const LAPTOP = matchMedia("(min-width: 78.01rem)");
 

@@ -31,7 +31,15 @@
   .loss :is(.t-say, .rest) { grid-column: 1 / -1; }
   .still { align-self: end; font-size: 1.5rem; }
 }
-@media (min-width: 78.01rem) { .wordy .rest { font-size: 1.75rem; } .wordy .others { font-size: 1.375rem; } }
+@media (min-width: 78.01rem) {
+  .wordy .rest { font-size: 1.75rem; }
+  .wordy .others { font-size: 1.375rem; }
+  /* How many more could, and how many could not, is as important as the number itself. The words are as large as fits on
+     one line for each (--fit, see headline.js), and what stands behind a comma is small. */
+  .first:not(.loss) .others { --large: 2.75rem; --small: 1.375rem; margin-top: .4rem; font-size: max(1.5rem, var(--fit)); line-height: 1.1; }
+  .first:not(.loss) .others b { font-size: var(--large); line-height: .9; } /* digits need no more, and people get the room */
+  .first:not(.loss) .others :is(.then, .aside) { font-size: var(--small); }
+}
 .sides { grid-area: sides; padding-top: .5rem; }
 .close { text-wrap: balance; }
 .sides .switch { grid-auto-flow: column; }
@@ -99,6 +107,7 @@
   .answer .first { grid-template-rows: repeat(3, auto) minmax(11rem, 1fr); padding-top: 0; }
   .rest { font-size: 1.75rem; max-width: 20em; }
   .others { margin-top: .4rem; font-size: 1.375rem; }
+  .first:not(.loss) .others { --large: 2.25rem; }
   .sides { padding-top: .25rem; }
   .info { margin-bottom: calc(var(--spare, 0px) - .375rem); padding-top: .35rem; line-height: 1.3; } /* a whole number of 1/64 pixels, or both sides of the switch would be rounded to different heights */
   .hint { margin-block: .15rem .3rem; }
