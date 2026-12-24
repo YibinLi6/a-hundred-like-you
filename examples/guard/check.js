@@ -48,15 +48,16 @@ function isGiven(figure, facts) {
   const some = (kinds, isIt) => facts.some((fact) => kinds.includes(fact.kind) && isIt(fact));
   const is = (known) => fits(value, known, isAbout), digits = (one) => one.replace(/\D/g, "");
   const isNumber = () => facts.some((fact) => fact.value !== undefined && is(fact.value));
+  const isIn = (known, one) => one.measures === unit.measures && is((known * one.size) / unit.size); // 350 may be ml or g
   const isMeasure = () => some(["measure"], (fact) => isSameMeasure(figure, fact))
-    || some(["any"], (fact) => UNITS.some(({ measures, size }) => measures === unit.measures && is((fact.value * size) / unit.size)));
+    || some(["any", "count"], (fact) => UNITS.some((one) => isIn(fact.value, one)));
   const isTime = () => some(["clock"], (fact) => isSameTime(time, fact.time, isAbout))
     || some(["any", "part"], (fact) => timesOf(fact.value).some((one) => isSameTime(time, one, isAbout)));
   switch (kind) {
     case "money": return some(["money", "any"], (fact) => is(fact.value) || (fact.value >= 100 && is(fact.value / 100))); // 1450 pence
-    case "percent": return some(["percent", "any", "money"], (fact) => is(fact.value) || is(100 * fact.value)); // 0.1 is 10%
+    case "percent": return some(["percent", "any", "count", "money"], (fact) => is(fact.value) || is(100 * fact.value)); // 0.1 is 10%
     case "measure": return isMeasure();
-    case "count": return some(["any"], (fact) => is(fact.value));
+    case "count": return some(["any", "count"], (fact) => is(fact.value));
     case "clock": return isTime() || (unit ? isMeasure() : isNumber());
     case "date": return some(["date"], (fact) => fact.dates.some((known) => dates.some((said) => isSameDay(said, known))));
     case "phone": return some(["text"], (fact) => digits(fact.text).includes(digits(text).slice(-7)));

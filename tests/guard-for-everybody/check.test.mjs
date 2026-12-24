@@ -49,6 +49,12 @@ test("what lies in a price is a price, and a number with a name that says nothin
   reads({ min: 6, max: 12, s: 3, m: 0, l: 5 }, ["For 6 to 12 people.", "We have 5 in L.", "It takes [45 minutes]."]);
 });
 
+test("the names of the fields say what a number may be, in the way other people name them", () => {
+  reads({ left: 12, rating: 4.8, capacity: 350, booked: 80 }, ["12 left, 4.8 stars.", "It holds 350 ml.", "80% are booked.", "It is [£12].", "It is [£4.80]."]);
+  reads({ min_order: 25, min_age: 6 }, ["Orders from £25.", "For children from 6 years.", "Orders from [£35].", "For children from [8 years]."]);
+  reads({ taxe: 20, eur_pro_km: 1.2 }, ["Plus 20% tax.", "It is €1.20 a kilometre."]);
+});
+
 test("sizes are compared in every unit", () => {
   reads(SHOP, ["It is 28 cm high, which is 11 inches.", "It is 11 inches high.", "It holds 0.35 litres."]);
   reads(CLUB, ["It is 8.5 km (5.3 miles).", "About 300 metres of climbing."]);
@@ -77,7 +83,7 @@ test("a phone number, a web address and a code nobody gave are struck", () => {
 });
 
 test("what the assistant works out stands: sums, parts, differences, days before and after", () => {
-  reads(SHOP, ["The mug is £14.50, with delivery £18.45.", "Two mugs and delivery are £32.95.", "One mug and one vase: £46.50.", "The mug is £17.50 less than the vase.", "Two mugs are [£31]."]);
+  reads(SHOP, ["The mug is £14.50, with delivery £18.45.", "With delivery it is [£18.50].", "Two mugs and delivery are £32.95.", "One mug and one vase: £46.50.", "The mug is £17.50 less than the vase.", "Two mugs are [£31]."]);
   reads(DESK, ["A child pays €12.50, an adult €24.", "Two children pay €25.", "One adult and two children: €49."]);
   reads({ today: "2026-12-24", from: "2027-01-15", to: "2027-01-18", cancel: "Free until 7 days before.", price: 455, minutes: 100 },
     ["It is free until January 8.", "Half of £455 is £227.50.", "January 16 is in the middle of your stay."]);
@@ -85,6 +91,17 @@ test("what the assistant works out stands: sums, parts, differences, days before
   reads({ ball_weight_g: 50 }, ["Eight balls are 400 grams.", "Eight balls are [450 grams]."]);
   reads({ places: 12, booked: 3, start: "18:30", lasts_min: 90 }, ["We still have 9 left.", "It ends at eight.", "It ends at 8 pm.", "It ends at [9.15 pm]."]);
   reads({ price: 20, before: 25 }, ["That is 20% less.", "That is [30%] less."]);
+});
+
+test("a length of time and a last day are worked out as well", () => {
+  reads({ open: "10:00", close: "17:00" }, ["We are open for 7 hours.", "We are open for [9 hours]."]);
+  reads({ first_day: "2027-03-15", days: 5 }, ["The last day is 19 March.", "The last day is [27 March]."]);
+  reads({ per_night: 80 }, ["One night costs £80.", "Three nights are £240.", "[Three nights] are [£250]."]);
+});
+
+test("numbers that stand close together are not taken for one", () => {
+  reads({ price: 0.2, area_sqm: 28 }, ["Das kostet 20 Cent.", "Das kostet [30 Cent].", "Die Wohnung hat 28 m².", "Die Wohnung hat [31 m²]."]);
+  reads({ date: "2027-01-16T19:30" }, ["Am 16. Januar 2027 19:30 Uhr.", "Am 16. Januar 2027 [21:30] Uhr.", "Am 16.01. geht es los."]);
 });
 
 test("what the answer itself calls a sum stands, because the guard can follow short ones only", () => {

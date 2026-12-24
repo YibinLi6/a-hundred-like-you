@@ -15,6 +15,10 @@ const PRICE = isAny(`price, prices, cost, costs, fee, fees, charge, fare, tax, d
   preise, kosten, gebuhr, kurtaxe, prix, tarif, frais, taxe, precio, tarifa, coste, tasa, prezzo, costo, tariffa, tassa`);
 const PERCENT = isAny("percent, percentage, pct, prozent");
 const PER = isAny("per, pro, je, par, por"); // { "perKm": 1.2 } is no length
+// What is a number of things, or of stars, is no price. It may be anything else.
+const COUNT = isAny(`left, stock, available, places, seats, capacity, booked, quantity, qty, count, copies, pages, people, guests, rooms,
+  id, rating, stars, reviews, bestand, plaetze, platze, anzahl, belegt, personen, seiten, sterne, bewertung, bewertungen, restant,
+  nombre, personnes, avis, plazas, existencias, cantidad, personas, opiniones, posti, disponibili, quantita, persone, recensioni`);
 const UNIT = isAny(`ms, seconds, min, mins, minutes, hrs, hours, days, nights, weeks, months, years, mm, cm, m, km, inches, feet, miles,
   metres, g, grams, kg, kilos, ml, cl, l, litres, sqm, minuten, std, stunden, tage, werktage, wochen, monate, heures, jours, nuits,
   semaines, metros, minutos, horas, dias, noches, semanas, metri, minuti, giorni, notti, settimane`);
@@ -27,6 +31,7 @@ function meaningsOf(name) {
   const isUnit = units.length === 1 && (all.length > 1 || units[0].length > 3) && !/\d/.test(name);
   if (has(PERCENT)) return [{ kind: "percent" }];
   if (has(PRICE) && !isUnit) return [{ kind: "money" }];
+  if (has(COUNT) && !has(PER) && !(isUnit && units[0].length > 1)) return [{ kind: "count" }];
   if (has(PRICE) || has(PER) || !isUnit) return [{ kind: "any" }];
   const measure = { kind: "measure", unit: UNITS.find((one) => new RegExp(`^${one.names}$`, "u").test(units[0])) };
   // "min" may be the least, and one letter a size: { "min_order": 25, "stock_m": 3 }
@@ -60,8 +65,9 @@ const LONGEST_NAME = 5; // a text with more words is no name
  *
  * :param value: an object, a list, a number or a text. A text that holds JSON is opened
  * :return: a list of { kind, … }. Kinds are "money", "percent", "measure", "clock" and "date" as in figures.js, "text",
- *   "part" for a part of a date and the length of a list, and "any" for a number that may be anything. Each fact has the
- *   names that belong to it, such as "speckled" and "mug", and the object beside which it stands
+ *   "part" for a part of a date and the length of a list, "count" for a number that is no price, and "any" for one that
+ *   may be anything. Each fact has the names that belong to it, such as "speckled" and "mug", and the object beside
+ *   which it stands
  */
 export function factsIn(value, name = "", names = [], beside = null) {
   const own = [...new Set([...names, ...wordsOf(name)])].filter((word) => word.length > 2);

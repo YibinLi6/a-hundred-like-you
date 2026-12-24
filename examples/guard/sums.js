@@ -21,8 +21,8 @@ function together(facts) {
 }
 
 /** Whether a figure is a known one, or rounds to it: 4.76 is "4.8". With "about", 14.50 is "15". */
-export function fits(said, known, isAbout = false) {
-  const places = (String(said).split(".")[1] ?? "").length, off = Math.abs(said - known);
+export function fits(said, known, isAbout = false, places = (String(said).split(".")[1] ?? "").length) {
+  const off = Math.abs(said - known);
   if (isAbout && off <= Math.max(0.1 * known, 0.5)) return true;
   return off < 1e-6 * Math.max(1, said) || (places > 0 && off <= 0.5 / 10 ** places);
 }
@@ -59,7 +59,7 @@ function sumsOf(prices, others, { start }, { facts, said, theirs, figures }) {
   const numbers = [...near, ...theirs].filter(({ kind, value }) => value > 1 && kind !== "money" && kind !== "percent");
   const counts = unique([2, ...valuesOf(numbers), 12]); // two of us, and the months of a year
   const times = counts.filter((value) => value <= LARGEST_COUNT && Number.isInteger(value)).slice(0, MOST_COUNTS);
-  const packs = valuesOf(ofKind(facts, "any", "measure")).filter((value) => value > 1);
+  const packs = valuesOf(ofKind(facts, "any", "count", "measure")).filter((value) => value > 1);
   const each = [1, ...times].flatMap((often) => prices.map((price) => ({ price, sum: price * often })));
   const twos = pairs(each).filter(([one, other]) => one.price !== other.price).map(([one, other]) => one.sum + other.sum);
   const parts = valuesOf(facts).filter((value) => value > 0 && value < 1).map((value) => 100 * value); // 0.1 is 10%
@@ -82,19 +82,20 @@ function money(figure, known) {
   return [1, 100].some((pence) => { // a tool that has 1450 may mean £14.50
     const inPounds = (list) => valuesOf(list).map((price) => price / pence);
     const sums = sumsOf(first([...cited, ...inPounds(found)]), first(inPounds(others)), figure, known);
-    return sums.some((sum) => fits(figure.value, sum, figure.isAbout));
+    return sums.some((sum) => fits(figure.value, sum, figure.isAbout, 2)); // to the penny: £14.50 is not £14.46
   });
 }
 
 /** "20% off": the old price and the new one. Or 87 of 120 seats. */
 function percent({ value, isAbout }, { facts }) {
-  const shares = together(ofKind(facts, "money", "any")).map(valuesOf).map((two) => (100 * Math.min(...two)) / Math.max(...two));
+  const shares = together(ofKind(facts, "money", "any", "count")).map(valuesOf).map((two) => (100 * Math.min(...two)) / Math.max(...two));
   return shares.flatMap((share) => [share, 100 - share]).some((share) => fits(value, share, isAbout) || value === Math.round(share));
 }
 
 /** "3 are left": 12 places, and 9 of them booked. Or 22 lessons: twice a week for eleven weeks. */
 function number({ value, isAbout }, { facts, said, theirs }) {
-  const small = (list) => list.filter((one) => one.value > 1 && !["money", "percent"].includes(one.kind)), any = ofKind(facts, "any");
+  const any = ofKind(facts, "any", "count"), isCount = (one) => one.value > 1 && !["money", "percent"].includes(one.kind);
+  const small = (list) => list.filter(isCount);
   return together(any).map(valuesOf).some((two) => fits(value, apart(two), isAbout) || two[0] * two[1] === value)
     || pairs(valuesOf(small(said))).some(([one, other]) => one * other === value)
     || any.some((fact) => small([...said, ...theirs]).some((one) => fact.value - one.value === value));
