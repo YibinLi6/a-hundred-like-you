@@ -103,7 +103,11 @@ test("what comes back is what the table says, row by row", { skip: NEEDS_DATA },
   const holds = {
     "says all five things": async () => assert.match(await ask(page.match(/it sends\s+`([^`]+)`/)[1]), /12 of 100 women with a disability who could not kneel/),
     "leaves something out": async () => assert.match(await ask("How many women can kneel after a new knee?"), /of 100 women could kneel[\s\S]*Not known here: /),
-    "asks about several things": async () => assert.equal(figures(await ask("How many people can climb the stairs, sleep without pain, do their shopping and get in and out of a car after a new hip?")).length, 4),
+    "asks about several things, or for men and women side by side": async () => {
+      assert.equal(figures(await ask("How many people can climb the stairs, sleep without pain, do their shopping and get in and out of a car after a new hip?")).length, 4);
+      assert.match(await ask("Who kneels better after a new knee, men or women?"), /\d+ of 100 women could kneel [^]* \d+ of 100 men could kneel /);
+    },
+    'names an age, such as "over 80"': async () => assert.match(await ask("How many people over 80 can climb the stairs after a new hip?"), /\d+ of 100 people could climb [^]*Not part of the count: their age\./),
     "asks something that people were not asked, such as golf": async () => assert.match(await ask("How many people can play golf after a new hip?"), /that is the closest answer there is, because nobody was asked about exactly that/),
     "asks something that nobody counted, such as the risk of dying": async () => assert.deepEqual(figures(await ask("What is the risk of dying after a new hip?")), []),
     "asks when somebody can drive or fly, what is safe or what helps": async () => {
@@ -115,6 +119,9 @@ test("what comes back is what the table says, row by row", { skip: NEEDS_DATA },
     },
     "asks how soon people can do something again, such as kneel": async () => assert.match(await ask("When can people kneel again after a new knee?"), /^How long that takes is not counted here\. About six months after a new knee, \d+ of 100 people could kneel/),
     "is about a child": async () => assert.match(await ask("My daughter is 12. How many children can run after a new hip?"), /^Children are not counted here\. (?!.*\d of 100)/),
+    "asks about one hospital, such as Wigan": async () => assert.match(await ask("How many people could kneel after a new knee at Wigan?"), /^People who had a first new knee at Wrightington, (?!.*\d of 100).+: \[A Hundred Like You\]\(http:\/\/north-west\.test\/rrf\/#knee-kneel\)\.$/),
+    "asks which hospital is best": async () => assert.match(await ask("Which hospital is best for a new hip?"), /^Hospitals and surgeons are not ranked here\. (?!.*\d of 100)/),
+    'goes on from an earlier one, such as "And for women?"': async () => assert.match(await ask("And for women?"), /^Every request stands alone here\. (?!.*\d of 100)/),
     "asks something else, such as the cost, or whether to have the operation": async () => {
       for (const request of ["What does a new hip cost?", "Should my mother have a new hip?"]) assert.match(await ask(request), /^This is how it went for others overall\. No figure was found here for anything else in the request\./);
     },

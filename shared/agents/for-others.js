@@ -50,3 +50,25 @@ export async function callFor(question, links = []) {
   if (!sign) return null;
   return [...sign.lines.map(({ text }) => text), !sign.alone && links.length > 0 && `More on this: ${links.join(", ")}.`].filter(Boolean).join(" ");
 }
+
+/**
+ * To a question about one hospital: where its figure stands. A small model soon makes a verdict out of a
+ * number, and a result out of "how kneeling went there". So none is sent, and the reply says what the page
+ * is and is not before it comes to the link.
+ *
+ * :param name: the whole name of the hospital
+ * :param question: what it is about, from the catalogue
+ * :param none: "few" or "records" when there is no figure from there: too few answers, or wrong records
+ * :param isUsualKnown: whether the page says what is usual, too
+ * :return: { sentences, lead }. The link to that figure on the hospital's page belongs right behind `lead`
+ */
+export function sayHospital({ name, question: { joint, can }, none = null, isUsualKnown = true }) {
+  const asked = `People who had a first new ${joint} at ${name} were asked about it about six months later.`;
+  const page = "A Hundred Like You has a page about that. The hospital does not run the page, and it says nothing about how good the care is.";
+  if (none) return { sentences: [asked, NONE[none], page], lead: "It shows what people across England said" };
+  return { sentences: [asked, page], lead: `How many of them ${can}${isUsualKnown ? ", and what is usual elsewhere" : ""}` };
+}
+const NONE = {
+  few: "Too few of them answered this to say something fair.",
+  records: "Their answers to this are not used, because something seems to have gone wrong when they were recorded. That says nothing about care.",
+};

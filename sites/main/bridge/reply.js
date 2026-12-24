@@ -128,6 +128,8 @@ export function sayRead({ read, intro = "", missing = [], notHere = [], unread =
   const counted = read.filter(({ answer }) => stepOf(answer).people > 0);
   if (!counted.length) return without({ sentences: regions, link });
   const [first, ...others] = counted;
+  // Of two figures for one question, one for women and one for men, only the last brings its note along.
+  const noteOf = (one) => (one === counted.findLast(({ question }) => question === one.question) ? one.question.note : "");
   const tooFew = unique(counted.flatMap(({ question, answer, facts }) => question.traits.filter((trait) => facts[trait] && !stepOf(answer).traits.includes(trait))));
   const notUsed = unique([...notHere, ...counted.flatMap(({ facts }) => Object.keys(facts))]).filter((trait) => counted.every(({ question }) => !question.traits.includes(trait)));
   // Whoever asks about people over 80 must not take a figure for everybody as theirs. So this stands in every reply.
@@ -141,7 +143,7 @@ export function sayRead({ read, intro = "", missing = [], notHere = [], unread =
     return { figures: join([intro, ...counted.map(figureInShort)]), open: join([...leftOut, ...asked, unsure]), limits: join(regions), link, more, isShort: true };
   }
   return {
-    figures: join([intro, figureOf(first), others.length ? first.question.note : "", ...others.flatMap((one) => [figureOf(one), one.question.note])]),
+    figures: join([intro, ...counted.flatMap((one) => [figureOf(one), others.length ? noteOf(one) : ""])]),
     details: others.length ? `Each of these was counted from at least ${sayPeople(fewest(counted))}.` : detailsOf(first),
     open: join([leftOut[0], ...asked, notKnown(unread ? [] : counted, missing)]),
     changes: join([others.length || tooFew.length ? "" : whatIf(first), leftOut[1]]),
