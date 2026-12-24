@@ -79,7 +79,11 @@
     ["wound", "A ferida está a deitar líquido"],
     ["wound", "A cicatriz está a deitar pus"],
     ["faint", "Sinto que vou desmaiar"],
-    ["faint", "Estou quase a desmaiar"]
+    ["faint", "Estou quase a desmaiar"],
+    ["chest", "Dói-me o peito."],
+    ["leg", "Desde ontem dói-me a barriga da perna."],
+    ["wound", "Não para de sangrar."],
+    ["coughingBlood", "Tusso sangue."]
   ],
   "quiet": [
     "Não tenho dor no peito",
@@ -132,6 +136,7 @@
     "Os músculos estão tensos depois dos exercícios",
     "As calças apertam na anca",
     "A subir ladeiras falta-me o fôlego",
-    "Uso uma faixa no joelho"
+    "Uso uma faixa no joelho",
+    "Dói-me um pouco a barriga da perna quando ando muito."
   ]
 }

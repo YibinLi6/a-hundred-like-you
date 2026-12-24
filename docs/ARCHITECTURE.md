@@ -284,8 +284,8 @@ above, the guard strikes that. If it repeats it in other words, the guard lets i
 
 How much it catches: another AI helper, which had not seen the code, wrote 250 made-up sentences and 125
 honest ones in ten languages. We improved the guard with one half and only counted the other. Of the 117
-made-up sentences in that other half the page strikes or replaces 88, among them all 20 with a made-up figure.
-It struck none of the 52 honest ones. It is weakest with advice (5 of 13) and with stories about one person
+made-up sentences in that other half the page strikes or replaces 89, among them all 20 with a made-up figure.
+It struck none of the 52 honest ones. It is weakest with advice (6 of 13) and with stories about one person
 (9 of 15). `tests/guard/unseen.test.mjs` counts again with every change.
 
 ## Agents and tools
@@ -331,12 +331,12 @@ at most two such requests at once. `agents.offers` lists them, `agents.ask(ids)`
 bridge of the evidence or the recovery desk in a hidden frame, as an agent of any site would, and calls its
 one read (`shared/agents/bridge.js`). It sends the words that the visitor has read, and nothing else. This
 happens when no AI is set up, when our free one is used up, and when an AI fails after the yes: with an error,
-without an answer for 12 seconds, or with a reply that names no card. Each request is tried once that way, and
-nobody has to say yes twice. Only when the bridge doesn't answer either does the visitor read what went wrong,
-and the offer comes back. `agents.log` holds the request once, with `byCode`: `alone` when there was no AI,
-`instead` when it had failed. What the desk names is fetched, checked and shown as always. Other teams'
-websites are asked by agents only. The hospitals' desks use the same file for their questions to the two desks
-and to the main site.
+without an answer for 12 seconds (90 for a model on the visitor's own computer), or with a reply that names no
+card. Each request is tried once that way, and nobody has to say yes twice. Only when the bridge doesn't
+answer either does the visitor read what went wrong, and the offer comes back. `agents.log` holds the request
+once, with `byCode`: `alone` when there was no AI, `instead` when it had failed. What the desk names is
+fetched, checked and shown as always. Other teams' websites are asked by agents only. The hospitals' desks use
+the same file for their questions to the two desks and to the main site.
 
 **What others read.** A published network file is complete: no address in braces, and no link slot that only
 our page can fill. Each has a sentence `cannot_do`. A network with one agent does not list its page actions,

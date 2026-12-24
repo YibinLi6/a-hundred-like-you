@@ -3,8 +3,9 @@
 // operation only next to an operation, and "blood" is not about bleeding in "blood clot".
 // other-languages.js has fewer words, for nine more languages.
 
-import { desksFor, isAsked, knownAsks, learnAsks, onlyAsks, partFor } from "./asks.js";
+import { desksFor, isAsked, isJust, knownAsks, learnAsks, onlyAsks, partFor } from "./asks.js";
 import { isOnlyTheChoice } from "./background.js";
+import { HAN } from "./phrases.js";
 import { languageOf, languagesOf } from "./language.js";
 import { OTHER_LANGUAGES } from "./other-languages.js";
 import { clauses, contentWords, fold, withoutOpening } from "./quotes.js";
@@ -158,7 +159,11 @@ const ABOUT_US = /\b(?:i|im|ive|id|me|my|we|our|us|he|she|his|her|hes|shes|mum|m
 // are not goals either.
 const ABOUT_THE_PERSON = /\bbone on bone\b|\barthritis\b|\bx ?rays?\b|\b(?:doctor|surgeon|consultant|specialist|gp|physio)s? (?:says?|said|thinks?|told|reckons?)\b|\b(?:im|i am|he is|she is|hes|shes) \d+\b|years old|\blives? alone\b|\bliving alone\b|\b(?:need|needs|having|have|has|get|getting|offered|told|waiting for|booked) (?:to have )?(?:a |an |my |his |her |the )?(?:\w+ )?(?:new |second |replacement )?(?:knee|hip|operation|surgery|replacement)\b|\b(?:operar|operan|operacion|operer|operation|operieren|operiert|operare|operar|operacao|operowa\w*|operacj\w*)\b|手术|手術/;
 
-const sentencesIn = (text) => String(text).split(/(?<=[.!?。！？؟])\s*|\n+/).filter((sentence) => sentence.trim());
+const sentencesIn = (text) => String(text).split(/(?<=[.!?。！？؟])\s*|\n+/).filter((sentence) => /[\p{L}\p{N}]/u.test(sentence));
+const WHAT_IF = /^(?:and |but |so )?(?:what (?:if|happens)|y (?:que )?si|que (?:pasa|pasaria) si|et si|que se passe|e se|cosa succede|was (?:ist|passiert)|und wenn|a (?:co )?jesli|co (?:jesli|sie stanie)|si daca|ce se intampla|dar daca|ya)\b|[如]果|会怎|會怎/;
+// "It's my left hip."
+const AROUND_A_JOINT = /^(?:its?|is|s|my|the|our|her|his|mums?|moms?|dads?|left|right|both|other|one|old|bad|new|knees?|hips?|please)$/;
+const SHORT_IN_SIGNS = 6;
 const asksOpenly = (sentence) => QUESTION.test(sentence) || WONDERS.test(fold(sentence).text);
 const isQuestion = (sentence) => asksOpenly(sentence) || ASKS_INSIDE.test(fold(sentence).text);
 
@@ -244,6 +249,12 @@ export class Words {
     return sentences.length > 0 && sentences.every((sentence) => isAsked(kind, sentence, this.#codes));
   }
 
+  /** Whether a text is nothing but a short question of one kind: "Does it work?" */
+  isJust(kind, text) {
+    const sentences = sentencesIn(text);
+    return sentences.length === 1 && isJust(kind, sentences[0], this.#codes);
+  }
+
   /** Whether a text only asks, without a word on what it is about: "What helps most?" */
   onlyAsks(text) {
     return onlyAsks(text, this.#codes);
@@ -254,6 +265,21 @@ export class Words {
     return sentencesIn(text).some(isQuestion);
   }
 
+  /** Whether there is no more than one question in a text. */
+  asksOneThing(text) {
+    return sentencesIn(text).filter(isQuestion).length < 2;
+  }
+
+  /** Whether a text names a joint and says nothing else: "it's my left knee". */
+  isOnlyTheJoint(text) {
+    const words = fold(text).text.split(" ").filter(Boolean);
+    const isShort = HAN.test(text) ? text.length <= SHORT_IN_SIGNS : words.length <= 3 || words.every((word) => AROUND_A_JOINT.test(word));
+    return isShort && this.jointIn(text) !== null && !this.asksFor(text).length && ["knee", "hip"].every((joint) => {
+      const { goals, unasked } = this.match(text, joint);
+      return !goals.length && !unasked.length;
+    });
+  }
+
   /**
    * What a text asks for, first things first: "sheet", "hospital", "recovery" and "evidence" for
    * who can answer it, "compare" and "meaning" when it asks whether what the page shows is much,
@@ -262,7 +288,8 @@ export class Words {
   asksFor(text) {
     if (this.#tellsWhatItIsAbout(text)) return ["recovery"];
     const codes = this.#codes;
-    const isSheet = (sentence) => isAsked("sheet", sentence, codes);
+    // "What can I ask you?" is about the page, and not about the surgeon.
+    const isSheet = (sentence) => isAsked("sheet", sentence, codes) && !["page", "next"].some((kind) => isAsked(kind, sentence, codes));
     // "How are they like me?" is about the figures, whatever else is in it.
     const isOurs = (request) => isSheet(request) || this.asksWhetherToOperate(request) || this.asksAboutThePage(request) || this.asksADoctor(request) || ["privacy", "alike"].some((kind) => isAsked(kind, request, codes));
     const open = requestsIn(text).filter((request) => !isOurs(request));
@@ -331,9 +358,10 @@ export class Words {
     return requestsIn(text).some(speaksOfDying);
   }
 
+  /** Whether it is about having the operation or not. "What if I don't have it?" is one for the evidence desk. */
   isAboutTheChoice(text) {
     const folded = fold(text).text;
-    return ABOUT_THE_CHOICE.test(folded) || WILL_IT_HELP.test(folded);
+    return (ABOUT_THE_CHOICE.test(folded) || WILL_IT_HELP.test(folded)) && !(WHAT_IF.test(folded) && topicsIn(text).includes("without the operation"));
   }
 
   /** True for "Should I have it done?", and not for "Should I do exercises before the operation?" */

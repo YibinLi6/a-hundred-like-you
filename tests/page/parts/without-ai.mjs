@@ -55,7 +55,7 @@ export function withoutAi(world) {
       const see = page.getByRole("button", { name: /^See the (card|\d cards)$/ }), many = Number(/\d/.exec(await see.innerText())?.[0] ?? 1);
       await see.click();
       await scene(page, "found");
-      assert.equal(await page.locator("#found .card").count(), many);
+      assert.equal(await page.locator("#found .leaf").count(), many);
     });
 
     test(`with no AI on, a typed question for a desk goes there after a yes, at ${width}x${height}`, async (t) => {
@@ -69,7 +69,7 @@ export function withoutAi(world) {
       assert.ok((await textOf(page, "dialog.request .to")).startsWith(desk));
       await card.getByRole("button", { name: "Send it" }).click();
       await scene(page, "found");
-      assert.match(await textOf(page, "#found .card h2"), title);
+      assert.match(await textOf(page, "#found .leaf h3"), title);
       assert.ok((await caption(page)).startsWith(`${desk} says: `));
       await inWindow(page, "#guide .sub, #guide .caption .btn", height);
     });

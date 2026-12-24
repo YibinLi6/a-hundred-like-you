@@ -32,7 +32,7 @@ const INFECTION = /infe[ck]|zakaz|enfeks|iltihap|感染/;
 const CLOTS = /\bclot|\bdvt\b|thromb|trombo|coagul|caillot|phlebit|gerinnsel|zakrzep|skrzep|cheag|pihti|血栓|血块|血塊/;
 const BACK_IN_HOSPITAL = /readmi|back (?:in|into|to) (?:the )?hospital/;
 /** Problems that the forms have no question for, besides clots. */
-const NOT_COUNTED = /\bnerve|paralys|\bstrokes?\b|heart attack|disloca|fractur|sepsis|pneumonia|amputat|\bloosen|\bnumb|\bstiff/;
+const NOT_COUNTED = /\bnerve|paralys|\bstrokes?\b|heart attack|disloca|fractur|sepsis|pneumonia|amputat|\bloosen|\bnumb(?!er)|\bstiff/;
 const WILL_IT_WORK = /\b(?:will|would|does|could|might) (?:it|this|that) (?:all )?(?:work|help|be (?:ok|okay|alright|all right|a success))\b|\bmy (?:chances?|odds)\b|\bend up (?:worse|better)\b|\bwhat if it (?:doesnt|does not|fails)\b/;
 const HOW_LIKELY = /\bhow (?:likely|often|common)\b|\bchances? (?:of|that)\b|\bwill i (?:need|get|have) (?:another|a second|any)\b/;
 const NO_FIGURE = /\b(?:no|without|missing|hidden|blank|why (?:are|is) there (?:not|no)(?: any)?) (?:figures?|numbers?|data|answers|results)\b|\bfewer than 30\b|\btoo few\b/;

@@ -15,7 +15,7 @@ import { Offers } from "./offers.js";
 import { showReply } from "./replies.js";
 import { requestForDesk } from "./requests.js";
 import { deskAskedFor, findsGoals, isForADesk, knownAnswer, latestWords, toolNeeded, toolsFor, toolsWanted } from "./route.js";
-import { learn, named, sentencesIn, withTheTaps, worriesOf } from "./sentences.js";
+import { learn, named, overallOf, sentencesIn, withTheTaps, worriesOf } from "./sentences.js";
 
 // Without an example to copy: a small model sends the example.
 const TOOL_NOTES = {
@@ -291,6 +291,7 @@ async function prepare(visit, words) {
   await Promise.all([learn(finder.language), finder.learn(words)]);
   if (finder.asksFor(words).includes("sheet")) await visit.gather();
   if (finder.asks("wrong", words)) await visit.countEveryone(worriesOf(joint));
+  if (["works", "worseOff"].some((kind) => finder.asks(kind, words))) await visit.countEveryone(overallOf(joint));
 }
 
 const cardsOf = (visit) => new Map([...visit.references().map((ref) => [ref, null]), ...visit.cards.map((card) => [card.ref, card])]);

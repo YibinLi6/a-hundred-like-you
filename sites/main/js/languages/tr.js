@@ -122,6 +122,7 @@ export default {
   nothingNew: "Yazdıklarınızda anahtar sözcükler aradım ve yeni bir şey bulamadım.",
   noGoal: "Bunda bir hedef bulamadım. Sizin için önemli olana dokunun ya da başka sözcüklerle söyleyin.",
   nobodyCounted: "Bunu burada kimse saymadı. Sizin sağlık durumunuzdaki biri için riski cerrahınız söyleyebilir.",
+  lasts: "Yeni bir eklemin ne kadar dayandığı kimseye sorulmadı. Cerrahınız bu konuda bilinenleri söyleyebilir.",
   notOurs: "Buna siz ve cerrahınız karar verirsiniz. Bu sayfa yalnızca başkalarında nasıl olduğunu gösterir.",
   noRanking: "Bu sayfa tek tek cerrahlar hakkında bir şey bilmez ve hastaneleri sıralamaz. Hastanenizin hangisi olduğunu söylerseniz, orada ameliyat olanlar için nasıl geçtiğini sorabilirim.",
   noCoward: "Bir ameliyatı iyice düşünmek korkaklık değildir. Kimin haklı olduğunu söyleyemem, ama başkalarında nasıl olduğunu gösterebilir ya da cerrahınıza ne soracağınızı yazmanıza yardım edebilirim.",

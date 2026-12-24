@@ -20,7 +20,7 @@ const ARABIC = [["ur", "Urdu", /[ٹڈڑںےہ]/u], ["fa", "Persian", /[پچژگ�
 const CYRILLIC = [["uk", "Ukrainian", /[іїєґ]/iu], ["bg", "Bulgarian", /(?:^|\s)(?:съм|искам|да)(?=\s)/iu], ["ru", "Russian", /\p{Script=Cyrillic}/u]];
 
 const WORDS = [
-  ["en", "English", "i a the and my can cant cannot want with her she he have had was would again this that get dont im its any id ive wants could about is are of to for what how after no now helps people they say need new me knee hip in on at it be do if you your so just but by when since not there been from mum dad hes shes before all won don up out will die"],
+  ["en", "English", "i a the and my can cant cannot want with her she he have had was would again this that get dont im its any id ive wants could about is are as good of to for what how after no now helps people they say need new me knee hip in on at it be do if you your so just but by when since not there been from mum dad hes shes before all won don up out will die"],
   ["es", "Spanish", "el la los las que de y a quiero puedo mi una un con sin me por para volver no es como esta del al muy mas mis le hay tengo personas cada despues rodilla cadera madre mama padre tia abuela se su sus lo ser estar puede poder he ha si porque cuando donde pero nos soy estoy desde quisiera gustaria vez ella mucho noche tiene anos operacion quien quienes cual cuanto cuantos cuantas quiere decir significa protesis operar operarme veces pienso morirme matarme suicidarme", /[¿¡ñ]|(?<!\p{L})(?:qué|cuál|cuándo|cuánt|cómo|dónde|quién)/iu],
   ["pt", "Portuguese", "o a os as que de e eu quero posso minha meu uma um com sem me para voltar nao como do da muito mais depois tenho pessoas esta dor joelho anca perna mae pai avo se no na nos nas ao ele ela mas ou vou ser ja sou estou tem foi isto isso queria gostava desde quando outra vez noite pela pelo das anos operacao ate conduzir deitar obrigada obrigado quem quais quantos quantas onde porque quer dizer significa protese operar", /[ãõ]/i],
   ["fr", "French", "le la les que de et je veux peux mon ma mes une un avec sans pour ne pas est comment du au tres plus qui ce apres jai personnes sur il elle ses dans sest eu ans cette genou hanche jambe mere pere tante oncle se ces nous vous lui mais ou si suis peut a voudrais depuis quand encore fait operation cest tout dois faire merci beaucoup quoi quel quelle quels quelles combien pourquoi veut dire signifie prothese"],
@@ -34,8 +34,12 @@ const WORDS = [
 ].map(([code, name, words, letters]) => ({ code, name, small: new Set(words.split(" ")), letters }));
 const LETTERS_COUNT = 2; // a letter that only one of them has says as much as two small words
 
+// Our page puts "New hip:" in front of what somebody wrote. That says nothing about their language.
+const LABEL = /^new (?:hip|knee)(?:, [^:]*)?: /i;
+
 // The languages a text may be in, the likeliest first, with how much speaks for each.
-function ranking(typed) {
+function ranking(text) {
+  const typed = text.replace(LABEL, "");
   const letters = (typed.match(/\p{L}/gu) || []).length;
   if (!letters) return [];
   const most = (pattern) => (typed.match(pattern) || []).length > letters / 3;

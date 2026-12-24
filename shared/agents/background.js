@@ -37,6 +37,10 @@ const CHOICE = `
 `;
 const SIGNS = "我您你他她的今年岁歲了个個一二三四五六七八九十百零人位住独獨居自己做动動要会會给給换換装裝植入膝盖蓋髋髖关關节節手术術置新人工医醫生大夫说說建议議让讓叫们們母亲親妈媽爸父奶爷爺老婆公丈夫妻子姐妹哥弟是在等排队隊名单單预預约約左右侧侧侧側边邊条條腿下上个周星期月日号號打算准备備需必须須得";
 const CHOICE_SIGNS = "应應该該值得吗嗎吧呢好主意决決定不还還再先要是否能可以合适適划算去那有开開刀到底比较較现現早晚点點迟遲太些急真听聽才这這非明后後想知道胖超重数數纪紀血压壓高糖尿病心脏臟";
+// Who says and does things in a hospital. "When will my surgeon see me?" is about them.
+const SOMEBODY = `doctor/doctors/gp/surgeon/surgeons/consultant/consultants/nurse/nurses/physio/physios | cirujan*/médico/médica/médicos/enfermer* | chirurg*/médecin*/docteur*/infirmi* | arzt/ärzt*/pfleger*/krankenschwester*
+  medico/medici/infermier*/dottor* | cirurgi*/enfermeir* | lekarz*/pielęgniar* | medic*/asistent* | doktor*/cerrah*/hemşire*`;
+const NAMES_SOMEBODY = new RegExp(`(?<= |^)(?:${patternOf(SOMEBODY)})(?= |$)|医生|大夫|护士`, "u");
 const ONE = new RegExp(`^(?:${patternOf(WORDS)}|[${SIGNS}]|\\d+)$`, "u");
 const ONE_OF_A_CHOICE = new RegExp(`^(?:${patternOf(CHOICE)}|[${CHOICE_SIGNS}])$`, "u");
 
@@ -45,6 +49,9 @@ export function isBackground(quote) {
   const words = contentWords(plain(quote));
   return words.length > 0 && words.every((word) => ONE.test(word));
 }
+
+/** True when somebody of the hospital stands in a text: "surgeon". */
+export const namesSomebody = (text) => NAMES_SOMEBODY.test(plain(text));
 
 /** False when a question names anything besides the operation, such as "Should I use a stick?" */
 export const isOnlyTheChoice = (question) => contentWords(plain(question)).every((word) => ONE.test(word) || ONE_OF_A_CHOICE.test(word));

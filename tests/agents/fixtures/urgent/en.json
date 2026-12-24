@@ -235,7 +235,9 @@
     ["wound", "my stitches have come open"],
     ["faint", "I feel faint"],
     ["faint", "I feel like I'm going to pass out"],
-    ["faint", "I came over all faint when I stood up"]
+    ["faint", "I came over all faint when I stood up"],
+    ["chest", "It hurts in my chest."],
+    ["leg", "My calf hurts since yesterday."]
   ],
   "quiet": [
     "Can I wear a seat belt across my chest on the way home?",
@@ -375,6 +377,8 @@
     "I have a faint hope that I can dance again",
     "There's a faint scar",
     "My calf muscles are weak",
-    "I want to keep it close to my chest"
+    "I want to keep it close to my chest",
+    "My knee hurts but my chest is fine.",
+    "My calf hurts a bit when I walk uphill."
   ]
 }

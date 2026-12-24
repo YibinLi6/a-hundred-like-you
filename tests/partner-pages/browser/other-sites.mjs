@@ -17,7 +17,7 @@ test("another site gets a card word for word, with its source and a link that le
       const rest = site === "evidence" ? ` Who it is about: ${appliesTo} Source: ${source}` : ` Source: ${source}, and ${also.length} others`;
       assert.equal(reply.slice(says.length), `${rest}, on [A Hundred Like You](${desk}#${ref}).`);
       const nothing = await page.evaluate(askDesk, [desk, name, { joint: "knee", about: "zebra" }]);
-      assert.equal(nothing.next, "There is no card on this. Say so.");
+      assert.ok(nothing.replies.length === 1 && nothing.replies[0].startsWith("There is no card on this. This desk has cards on ") && nothing.replies[0].endsWith(`[A Hundred Like You](${desk}).`), nothing.replies[0]);
     }
     await page.goto(`${sites.addresses.recovery}/#H21`);
     assert.ok(await inView(page, "#H21 h3"));

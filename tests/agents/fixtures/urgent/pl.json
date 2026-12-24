@@ -81,7 +81,10 @@
     ["wound", "Rana się sączy"],
     ["wound", "Z rany leci płyn"],
     ["faint", "Słabo mi, zaraz zemdleję"],
-    ["faint", "Robi mi się ciemno przed oczami"]
+    ["faint", "Robi mi się ciemno przed oczami"],
+    ["breath", "Ciężko mi się oddycha."],
+    ["leg", "Od wczoraj boli mnie łydka."],
+    ["wound", "Krew nie przestaje lecieć."]
   ],
   "quiet": [
     "Nie mam bólu w klatce",
@@ -134,6 +137,7 @@
     "Spodnie są ciasne w biodrach",
     "Na schodach dostaję zadyszki",
     "Noszę opaskę na kolanie",
-    "Boli mnie kolano, gdy wchodzę po klatce schodowej"
+    "Boli mnie kolano, gdy wchodzę po klatce schodowej",
+    "Trochę boli mnie łydka, kiedy dużo chodzę."
   ]
 }

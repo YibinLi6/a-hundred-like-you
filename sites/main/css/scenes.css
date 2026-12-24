@@ -207,39 +207,149 @@
 .listening h1:is(.t-head, .t-sub) { max-width: 30em; }
 .listening .stand { --cut: .3; margin-top: 1.5rem; }
 
-/* --- What another site sent back ------------------------------------------------------------------- */
+/* --- What other websites sent back -----------------------------------------------------------------
+
+   The second half of the offer's picture, as high as the window: the visitor on the left, those behind their desks
+   on the right, and the papers between them. Whoever stands there stays in sight while the papers go by. The desks
+   come in from beyond the edge of the window, because they stand on other websites. */
+
+.given { --high: calc(100svh - var(--bar, 0px) - var(--head)); --desk: #F9C22E; --words: #1D1B2E; flex: 1; display: grid; grid-template-columns: 14.5rem minmax(0, 1fr); min-height: var(--high); padding: 0 var(--side); }
+.on-yellow { --desk: #1D1B2E; --words: #FFF; }
+.asker { display: flex; flex-direction: column; justify-content: space-between; }
+.asker h1 { margin-inline-end: .75rem; font-size: 1.875rem; line-height: 1.06; text-wrap: wrap; }
+.asker .btn { margin-top: 1rem; }
+.visitor { position: sticky; bottom: var(--bar, 0px); }
+.visitor img { width: auto; height: min(30rem, var(--high) - 13rem); margin-inline-start: auto; }
+.over { display: flex; flex-direction: column; gap: .75rem; }
+.over .in-english { margin: 0; font-size: 1.25rem; line-height: 1.35; }
+.from-site { flex: 1 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) 17.25rem; }
+.leaves { grid-area: 1 / 1; display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; overflow: clip; }
+.clerk { grid-area: 1 / 2; align-self: end; position: sticky; bottom: var(--bar, 0px); margin-inline-end: calc(-1 * var(--side)); }
+.clerk img { position: relative; width: auto; height: 13rem; margin-inline-start: -.5rem; }
+.sign { padding: .75rem 1.25rem 1rem; margin-inline-start: 1.25rem; background: var(--desk); color: var(--words); }
+.sign::before { content: ""; display: block; height: 1rem; margin: -.75rem -1.25rem .75rem -2rem; border-bottom: .25rem solid var(--ground); background: var(--desk); }
+.sign p { margin-top: .25rem; font-size: 1.25rem; line-height: 1.2; }
+[data-kind="hospital"] .sign h2 { font-size: 1.375rem; } /* a name can be long */
+
+.leaf { display: flex; flex-direction: column; padding: 1.125rem 1.625rem .75rem; font-size: 1.25rem; line-height: 1.42; }
+.leaf:not(.quoted) { --ground: #FFF; --ink: #1D1B2E; background: var(--ground); color: var(--ink); }
+.leaf-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 1.5rem; margin-bottom: .375rem; }
+.leaf h3 { font-size: 2.25rem; }
+.leaf-head p { font: 600 1.25rem/1.35 var(--display); text-align: end; }
+.leaf-head span { display: block; }
+.leaf > .leaf-ask { margin: .625rem -1.625rem 0; padding: .5rem 1.625rem .625rem; background: #F9C22E; font: 640 1.5rem/1.15 var(--display); letter-spacing: -.01em; }
+.leaf-foot { flex: 1; display: grid; grid-template-columns: 1fr 1fr; align-content: center; gap: 0 2rem; margin-top: .75rem; line-height: 1.35; }
+.leaf-foot.brief { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+.leaf-foot.brief > div { display: none; }
+.leaf-foot .words { margin-block: -.9rem; font-size: 1.25rem; }
+.leaf-usual { display: grid; grid-template-columns: 19rem minmax(0, 1fr); gap: 0 2rem; margin: .5rem 0 .75rem; }
+
+/* Not our desk and not our paper, so both are only an outline. The largest word is whose they are. */
+[data-kind="partner"] .sign, [data-kind="partner"] .sign::before { border: var(--line) solid var(--ink); border-inline-end: 0; background: none; color: var(--ink); }
+[data-kind="partner"] .sign { border-top: 0; }
+.quoted { justify-content: space-between; gap: .75rem; padding: 1.125rem 1.625rem 1.25rem; box-shadow: inset 0 0 0 var(--line) var(--ink); }
+.quoted > p:first-child a { display: block; width: fit-content; margin-block: -.5rem; padding-block: .5rem; font: 640 2.25rem/1.15 var(--display); letter-spacing: -.02em; }
+.quoted q span { white-space: nowrap; }
+
+/* The signs that can't wait are the paper itself. */
+.leaf .signs { --ground: #FFF; --ink: #1D1B2E; margin: 0; padding: 0; }
+@media (min-width: 60.01rem) { .leaf .signs section { grid-template-columns: 15rem minmax(0, 1fr); column-gap: 2rem; } }
+
+/* A single paper has the room for larger letters. */
+@media (min-width: 60.01rem) {
+  [data-papers="1"] .leaf { padding: 1.625rem 2rem 1rem; font-size: 1.5rem; }
+  [data-papers="1"] :is(.leaf h3, .quoted > p:first-child a) { font-size: 3rem; }
+  [data-papers="1"] .leaf > .leaf-ask { margin: .875rem -2rem 0; padding: .75rem 2rem .875rem; font-size: 1.875rem; }
+  [data-papers="1"] .leaf-foot { margin-top: 1.25rem; font-size: 1.375rem; }
+  [data-papers="1"] .quoted .t-sub { font-size: var(--t-head); }
+  [data-papers="1"] .quoted .t-label { font-size: var(--t-sub); }
+  [data-papers="1"] .quoted .t-lead { font-size: var(--t-label); }
+}
+
+/* First the hands come over the desks, then the papers, and at last the visitor's hand. */
+@media (prefers-reduced-motion: no-preference) {
+  .coming { --late: 0s; }
+  .coming + .coming { --late: .1s; }
+  .coming .clerk img { animation: reach .28s var(--late) ease-out both; }
+  .coming .leaf { animation: hand-over .55s calc(.2s + var(--late)) cubic-bezier(.3, .5, .2, 1) both; }
+  .visitor.coming img { animation: take .3s .62s ease-out both; }
+}
+@keyframes reach { from { transform: translateX(5rem); } }
+@keyframes hand-over { from { transform: translateX(100%); } }
+@keyframes take { from { transform: translateX(-1.75rem); } }
+
+/* Too narrow for all of the picture: those behind their desks stay. */
+@media (max-width: 78rem) {
+  .given { grid-template: auto 1fr / minmax(0, 1fr); }
+  .asker > div:first-child { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding-bottom: .75rem; }
+  .asker h1 { flex: 1 1 5em; } /* with large letters the button gets a line of its own */
+  .asker .btn { flex: none; margin-top: 0; }
+  .visitor { display: none; }
+}
+/* And on a phone they stand above their papers, small. The papers unroll from there. */
+@media (max-width: 60rem) {
+  .given { padding: 0 .75rem; }
+  .asker { padding-inline: calc(var(--side) - .75rem); }
+  .asker h1 { font-size: 1.5rem; }
+  .from-site { display: block; }
+  .clerk { position: static; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; margin: 0 0 .25rem; overflow-x: clip; }
+  .clerk img { order: 1; height: 4.5rem; margin-inline-start: -.5rem; }
+  .sign { margin: 0; padding: .5rem 1rem; }
+  .sign::before { content: none; }
+  [data-kind="partner"] .sign { border: var(--line) solid var(--ink); }
+  .leaf, .quoted { padding: 1rem 1rem .75rem; }
+  .leaf-head { display: flex; flex-direction: column-reverse; }
+  .leaf-head p { display: flex; justify-content: space-between; }
+  .leaf h3 { font-size: 1.75rem; }
+  .quoted > p:first-child a { display: inline; font: inherit; letter-spacing: 0; } /* the name stands right above */
+  .leaf > .leaf-ask { margin-inline: -1rem; padding-inline: 1rem; }
+  .leaf-foot, .leaf-foot.brief, .leaf-usual { grid-template-columns: minmax(0, 1fr); row-gap: .75rem; }
+  .coming .leaf { animation: none; }
+}
+@media (max-width: 60rem) and (prefers-reduced-motion: no-preference) {
+  .coming .leaves { animation: unroll .55s calc(.2s + var(--late)) ease-out backwards; }
+}
+
+/* On paper there is nobody who holds it, and nothing to tap. */
+@media print {
+  .given, .from-site { display: block; min-height: 0; padding: 0; }
+  .asker { padding: 0; }
+  .asker .btn, .visitor, .clerk img { display: none; }
+  .clerk { position: static; margin: 1.5rem 0 .5rem; }
+  .sign, [data-kind="partner"] .sign { margin: 0; padding: 0; border: 0; background: none; color: var(--ink); }
+  .sign::before { content: none; }
+  .leaf > .leaf-ask { background: none; }
+  .leaf { border: var(--line) solid var(--ink); box-shadow: none; break-inside: avoid; }
+  .leaf-foot.brief > div { display: block; }
+}
+@media (forced-colors: active) { .leaf, .sign, .sign::before { border: var(--line) solid; } }
+@media (forced-colors: active) and (min-width: 60.01rem) {
+  .sign, .sign::before { border-inline-end: 0; }
+  .sign { border-top: 0; }
+}
+@keyframes unroll { from { clip-path: inset(0 0 100%); } to { clip-path: inset(0 0 calc(100% - 100svh)); } }
 
 .found-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 1rem 1.25rem; padding: 0 var(--side); }
-.sender { grid-row: span 2; align-self: end; }
+.sender { align-self: end; }
 .sender img { width: auto; height: min(7rem, 30vw); transform: scaleX(-1); } /* with large letters the words beside it need the room */
-.found-head .t-label, .found-head .btn { grid-row: span 2; }
 @media (max-width: 40rem) {
   .found-head { grid-template: 1fr auto / auto minmax(0, 1fr); gap: .5rem 1rem; }
-  .found-head .t-label, .found-head .btn { grid-area: auto / 2; }
-  .found-head .t-label { align-self: end; }
+  .sender { grid-row: span 2; }
+  .found-head h1 { align-self: end; }
   .found-head .btn { justify-self: start; margin-bottom: .75rem; }
 }
-/* The sender stands on the first card. */
 .found .cards { margin-top: 0; padding: 0 var(--side); }
-.found .cards > :first-child { margin-top: 0; }
-.found .in-english { padding-top: .75rem; border-top: var(--line) solid var(--ink); }
 .found-end { padding: 2.5rem var(--side) 3rem; }
-/* A short card leaves the band of colour below it a finger's breadth above the guide's bar, which looks like a mistake. */
-@media (min-width: 40.01rem) { .found:has(> .onward:not([hidden])) .cards { min-height: calc(100svh - var(--bar, 0px) - var(--head) - 12.45rem); } }
-.found .card h2 { max-width: 17em; }
-.found .card p { font-size: var(--t-lead); }
-.found .card p.t-label { font-size: var(--t-label); }
-/* The words of another team's website. */
-.found blockquote { max-width: 28em; text-wrap: pretty; }
-.found blockquote span { white-space: nowrap; }
+.found .onward { margin-top: 0; }
+.lone { flex: 1; display: flex; flex-direction: column; }
 /* A hospital's figure is short, so there is room below it for the hundred. With too few answers for a
    figure there is nobody to show. */
 .found .cards:has(.stand) { flex: 1; display: grid; }
 .own-figure { display: grid; grid-template-columns: minmax(0, 1fr) 25rem; gap: .75rem 2rem; }
 .own-figure:has(.stand) { grid-template-rows: auto minmax(12rem, 1fr); padding-bottom: 0; }
-.own-figure h2 { text-wrap: pretty; } /* it is too long to be balanced */
+.own-figure h2 { max-width: 17em; text-wrap: pretty; } /* it is too long to be balanced */
 .own-figure:has(.stand) h2 { max-width: 24em; font-size: min(var(--t-say), 2.5rem); }
-.own-figure p { margin-top: .75rem; }
+.own-figure div > p { font-size: var(--t-lead); }
 .own-figure .stand { grid-column: 1 / -1; min-height: 0; margin-inline: calc(-1 * var(--side)); }
 @media (min-width: 62.01rem) and (max-width: 78rem) { .own-figure { grid-template-columns: minmax(0, 1fr) 20rem; } }
 /* In a narrow or a low window what is usual there comes right after the figure, and what explains both
@@ -271,6 +381,9 @@
   .tile { flex-direction: column; }
   .tile span { --beside: 2rem; }
   .found-head { grid-template: auto / minmax(0, 1fr); padding-bottom: 1rem; }
-  .found-head .sender { display: none; }
-  .found-head .t-label, .found-head .btn { grid-area: auto; margin: 0; }
+  .found-head .sender, .clerk img { display: none; }
+  .given { padding: 0; }
+  .asker { padding-inline: var(--side); }
+  .leaf h3 { font-size: 15vw; }
+  .found-head .btn { margin: 0; }
 }

@@ -175,8 +175,9 @@ svg, canvas, img { display: block; }
 /* The row at the head of every page: its name on the left, one or two things on the right. */
 .top { position: relative; z-index: 3; display: flex; justify-content: space-between; align-items: baseline; gap: 1rem 2rem; padding: 1.5rem var(--side) 0; font: 600 1.25rem/1.45 var(--display); }
 .top > :first-child { margin-inline-end: auto; }
-.top a, .top button { display: inline-block; min-width: 48px; padding: 1rem 0; font: inherit; text-decoration: none; } /* some names are short in Chinese */
+.top a, .top button { display: inline-block; padding: 1rem 0; font: inherit; text-decoration: none; }
 .top button { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .28em; }
+.top :is(a, button)::before { content: ""; display: block; width: 48px; } /* some names are short in Chinese. A min-width would let the long ones be torn */
 @media (hover: hover) { .top a:hover, .top button:hover { text-decoration: underline; text-decoration-thickness: 4px; text-underline-offset: .28em; } }
 
 /* On a phone, where three of them do not fit, each stands in two short lines. */
@@ -501,6 +502,7 @@ svg, canvas, img { display: block; }
   .choices [aria-pressed="true"], .switch button[aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; --ring: CanvasText; }
   .switch button[aria-pressed="true"] { --ring: HighlightText; } /* its ring is on its own ground */
   .guide, .reader, .panel.half { border-top: var(--line) solid; } /* the page behind them has the same colour */
+  .handover img { forced-color-adjust: none; background: var(--ground); } /* they keep the ground they were drawn on, or a white shirt is gone */
 }
 /* On paper: dark words on white, whatever the page looks like, because browsers leave out what is
    behind the words. And nothing to press. When a panel is open, it is what somebody wants on paper.

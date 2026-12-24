@@ -7,7 +7,7 @@ import { Visit } from "../visit.js";
 import { about } from "./about.js";
 import { comingBack } from "./again.js";
 import { answer } from "./answer.js";
-import { found } from "./found.js";
+import { found, isHere } from "./found.js";
 import { hospitalIn } from "./from-hospital.js";
 import { heard } from "./heard.js";
 import { listening } from "./listening.js";
@@ -159,6 +159,7 @@ export async function start({ stage, arrive, base, example = null, hospital = nu
   function fit(place) {
     const { scene, view, question, part } = place;
     if (view === "listening" && !page.voice.agents.busy && !page.hearing) return { scene: "arrive" };
+    if (view === "found" && !isHere(page, place.refs)) return fit({ scene, question });
     if (view) return place;
     if (scene === "answer" && !visit.questions.has(question)) return { scene: "heard" };
     if (scene === "answer") {

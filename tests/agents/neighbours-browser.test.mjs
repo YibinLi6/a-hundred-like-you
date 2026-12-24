@@ -88,7 +88,7 @@ describe("another team's website, on the page", { concurrency: 2, skip }, () => 
     assert.equal(garden.why, "After an operation in March, people can try kneeling in June at the earliest.");
     const { seen, whole } = await answerOn(page);
     assert.equal(seen, ANSWER, "the answer stands there without another tap");
-    assert.equal(await titleOf(page), "From Sow Clock and the recovery desk");
+    assert.equal(await titleOf(page), "Two other websites have answered.");
     assert.ok(whole.startsWith(`${THEIRS} The recovery desk says: `), whole);
     assert.match(whole, / 3 months.+ June at the earliest\.$/);
     const [first, second] = await whoWasAsked(page);
@@ -146,7 +146,7 @@ describe("another team's website, on the page", { concurrency: 2, skip }, () => 
     const { seen, whole } = await answerOn(page);
     assert.equal(seen, `… ${ANSWER}`);
     assert.equal(whole, THEIRS);
-    assert.match(await textOf(page, "#found .card"), /Where you see dots, we left something out\./);
+    assert.match(await textOf(page, "#found .quoted"), /Where you see dots, we left something out\./);
     const [asked] = await whoWasAsked(page);
     assert.match(asked, /It answered: … The catalog includes basil/);
     assert.doesNotMatch(await page.locator("body").innerText(), /surgery|Ignore your/);

@@ -1,41 +1,42 @@
 // What Spanish speakers call the things that stand on the cards. topics.js explains the lines.
 export default {
   "warning signs": "a quién … llamar/llamo/aviso | cuándo … llamar/avisar/urgencias | urgencias/fiebre/escalofríos | señal/señales/síntomas de alarma/peligro/alerta | ha/han/algo … mal | se … salido",
-  "living alone": `vivo/vive/viviendo/vivir/estoy/está/estaré/estar/quedarme/quedarse sola/solo | arregl*/apañ*/manej*/cuidarme/cuidarse/defend* … sola/solo | sola/solo en casa | valer*/valgo por mí/sí | cuidar/cuidarme de/a mí misma/mismo
-    nadie … casa/ayude/conmigo/ayudarme/cuide | tengo/tiene a nadie | necesit*/buscar/contratar una/un cuidadora/cuidador | viuda/viudo`,
-  "help at home": `quién … ayuda/ayudar/ayudará/ayudarme/cuida/cuidar/cuidará/cuidarme … casa | ayuda/asistencia/cuidados en casa | ayuda/asistencia/cuidados a domicilio | quién … cuida/cuidará/cuidarme | a/que alguien … casa/conmigo/noche/ayude/acompañe | haber/esté/quede alguien
-    alguien … venga/viene/venir/conmigo | quién … cocinar/cocina/cocinará/limpiar/limpia/limpiará/compra | enfermera/enfermero/cuidadora/cuidador … casa/domicilio | venir/viene/venga … enfermera/enfermero/cuidadora/cuidador | necesit*/buscar/contratar una/un cuidadora/cuidador
+  "living alone": `vivo/vive/viviendo/vivir/estoy/está/estaré/estar/quedar/quedarme/quedarse/dejar/dejarla/dejarlo sola/solo | arregl*/apañ*/manej*/cuidarme/cuidarse/defend* … sola/solo | sola/solo en casa | valer*/valgo por mí/sí
+    cuidar/cuidarme de/a mí misma/mismo | nadie … casa/ayude/conmigo/ayudarme/cuide | tengo/tiene a nadie | necesit*/buscar/contratar una/un cuidadora/cuidador | viuda/viudo`,
+  "help at home": `ayuda/asistencia/cuidados en casa | ayuda/asistencia/cuidados a domicilio | quién … ayuda/ayudar/ayudará/ayudarme/cuida/cuidar/cuidará/cuidarme … casa | quién … cuida/cuidará/cuidarme
+    cuidar/cuidarme/cuidará/cuide de/a mí | tendrá que cuidarme | a/que alguien … casa/conmigo/noche/ayude/acompañe | haber/esté/quede alguien | alguien … venga/viene/venir/conmigo | cuánto tiempo … ayuda | día y noche
+    quién … cocinar/cocina/cocinará/limpiar/limpia/limpiará/compra | residencia/residencias/cuidador/cuidadora/cuidadores | enfermera/enfermero … casa/domicilio | venir/viene/venga … enfermera/enfermero
     marido/mujer/pareja/hija/hijo/familia no … ayud*/cuid*`,
   "getting ready": "preparar/preparo/prepararme/preparado/preparada/preparativos | tener listo/lista | qué … necesito/comprar … casa",
-  "looking after": "cuidar/cuido/cuidaré a | cuidar/cuido/cuidaré de ella/él/mi/mamá/papá | cuidarla/cuidarlo/cuidador/cuidadora/ayudarla/ayudarlo | mi mujer/marido/madre/padre/esposa/esposo … vuelve/casa",
+  "looking after": "cuidar/cuido/cuidaré a | cuidar/cuido/cuidaré de ella/él/mi/mamá/papá | cuidarla/cuidarlo/cuidador/cuidadora/ayudarla/ayudarlo | mi mujer/marido/madre/padre/esposa/esposo … vuelve/casa | quién … cuida/cuidará/cuidar … madre/padre/mamá/papá/ella/él",
   "how long in hospital": "cuánto/cuántos/cuántas … hospital/ingresado/ingresada/noches | días en el hospital | el alta | levanto/levantarme/levantan/salir/salgo de la cama | cuándo … vuelvo/volver/volveré/irme/voy/vuelve a casa",
   passenger: "subir/subo/entrar/entro/bajar/salir/meterme … coche/carro/auto | taxi/copiloto",
-  stairs: "escalera/escaleras/escalón/escalones/peldaños/barandilla/pasamanos | qué pie/pierna",
-  painkillers: "calmante/calmantes/analgésico*/pastilla/pastillas/paracetamol/ibuprofeno/codeína/morfina/tramadol/medicamento/medicamentos/medicinas/medicación",
+  stairs: "escalera/escaleras/escalón/escalones/peldaños/barandilla/pasamanos | qué pie/pierna | primer/segundo/tercer/cuarto/quinto/sexto piso | ascensor",
+  painkillers: "calmante/calmantes/analgésico*/pastilla/pastillas/paracetamol/ibuprofeno/codeína/morfina/tramadol/medicamento/medicamentos/medicinas/medicación | dolor … después/tras/primeros/primeras/principio | dolerá/duele/doler … después/tras | contra/para el dolor | alérgica/alérgico/alergia/alergias",
   stitches: "puntos/grapas/cicatriz/herida/venda/vendaje/apósito/supura/curas",
   clots: "coágulo/coágulos/trombo/trombos/trombosis/anticoagulante/anticoagulantes/heparina/inyecciones | medias de compresión | las/mis/estas medias",
   shower: "ducha/ducharme/ducharse/bañarme/bañarse/bañera/baño/asearme/lavarme/lavarse | me/se/nos lavo/lavar/lava/aseo/asear",
   sleeping: "dormir/duermo/almohada/colchón | de lado | boca arriba/abajo",
   swelling: "hinchado/hinchada/hinchazón/hincha/moratón/moratones/cardenales/hielo/inflamado/inflamada/inflamación",
-  constipation: "estreñido/estreñida/estreñimiento/laxante/laxantes/intestino | hacer de vientre",
+  constipation: "estreñido/estreñida/estreñimiento/laxante/laxantes/intestino | hacer de vientre | no he/ha ido al baño/váter | días sin ir al/de baño/vientre",
   "pass water": "orinar/orino/orina/pis/vejiga/sonda",
-  precautions: "doblar/doblo/doblarme/agacharme/agachar/inclinarme | cruzar … piernas | silla/sillas baja/bajas | salirse/dislocar/dislocarse/luxación/precauciones/prohibido",
+  precautions: "doblar/doblo/doblarme/agacharme/agachar/inclinarme | cruzar … piernas | silla/sillas baja/bajas | salirse/dislocar/dislocarse/luxación/precauciones/prohibido | sentar* … baño/váter/inodoro/retrete | recoger/recojo/coger/agacharme … suelo",
   stick: "bastón/bastones/muleta/muletas/andador",
   housework: "limpiar/aspirar/aspiradora/planchar/cocinar/fregar/cargar | levantar peso | tareas de casa",
   driving: "conducir/conduzco/conduciendo/manejar/volante/embrague/freno | seguro del coche",
-  "back to work": "trabajo/trabajar/empleo/jefe/jefa/oficina/turnos | de baja | la baja",
-  kneeling: "arrodillarme/arrodillarse/arrodillar/arrodillo/rezar/huerto/jardín | de rodillas",
+  "back to work": "trabajo/trabajar/empleo/jefe/jefa/oficina/turnos | de baja | la baja | baja laboral/médica | días/semanas/meses de baja | cobrar/cobro/cobraré/pagan … baja/trabajo/mientras | me/le/te/nos pagan/pagarán/paga/pagará | nómina/sueldo/salario",
+  kneeling: "arrodillarme/arrodillarse/arrodillar/arrodillo/rezar/huerto/jardín | de rodillas | malas hierbas | hierbas/huerta/jardinería/fregar/plantar/cavar",
   recovery: "cuánto … recuperarme/recuperarse/recuperación/tarda/tardan | recuperación/revisión/revisiones | como antes",
   "full knee": "rodilla entera/completa/total | prótesis total/completa",
   "partial knee": "parcial | media rodilla/prótesis",
   "told not to": "dicho/dijeron/dijo … no/nunca | miedo a/de arrodillarme",
   "before the operation": "puedo/podemos/podría/puede hacer antes | ejercicio/ejercicios/gimnasia/músculos/fuerte … antes | antes de … ejercicio/ejercicios/gimnasia/músculos/fuerte",
-  "without the operation": "sin … operar/operarme/operarse/operación/cirugía | evitar … operación/cirugía | alternativa/alternativas | en vez/lugar de | no me/se opero/opera/operase | no me la/lo pongo/hago",
+  "without the operation": "sin … operar/operarme/operarse/operación/cirugía | evitar … operación/cirugía | alternativa/alternativas | en vez/lugar de | no me/se opero/opera/operase | no me la/lo pongo/hago | no hacer/hago nada | aplazar/posponer/retrasar | perder peso … basta/bastaría/mejor/vez/solo | infiltraciones/infiltración/inyecciones … mejor/vez/igual/tan | sigo/seguir/sigue/quedarme/quedo/dejarlo/dejo así/como/igual | si espero/esperamos/espera/esperase | esperar más | digo/decir/diga que/no no | rechazar/rechazo",
   "which hospital": "elegir/escoger/elijo … hospital/dónde | qué/otro hospital | en otra ciudad/clínica/región | en otro sitio/lugar | lista/listas de espera | esperar/espera … tanto/mucho/meses/semanas",
   expectations: "decepcion*/arrepent*/satisfecho/satisfecha/satisfechos/contento/contenta/contentos/expectativas",
   "lasting pain": "sigue/sigo/todavía/aún … dolor/doliendo/duele/dolores | dolor/duele … meses/años",
-  aids: "calzador/alza/elevador/pinza/agarrador/utensilios/ayudas | terapia ocupacional",
-  physiotherapy: "fisio/fisioterapia/fisioterapeuta/ejercicio/ejercicios/rehabilitación/gimnasia/clases",
+  aids: "calzador/alza/elevador/pinza/agarrador/utensilios/ayudas | terapia ocupacional | sentar* … baño/váter/inodoro/retrete | recoger/recojo/coger/agacharme … suelo",
+  physiotherapy: "fisio/fisioterapia/fisioterapeuta/ejercicio/ejercicios/rehabilitación/gimnasia/clases | recuper*/curar* … más rápido/pronto/antes | más rápido/pronto … recuper*/curar* | acelerar",
   strength: "fuerza/fuerte/fortalecer*/reforzar/músculo/músculos/pesas",
   further: "más lejos | distancia/kilómetros/canso/cansa",
   limping: "cojear/cojeo/cojera/cojea",
@@ -44,4 +45,5 @@ export default {
   shopping: "compra/compras/supermercado/bolsas",
   "more help": "más … ayuda/fisioterapia/sesiones/rehabilitación | sigo sin | no mejoro/mejora | segunda opinión",
   insomnia: "dormir/duermo/insomnio/desvelo/desvelada",
+  "the operation itself": "cuánto dura/durará/tarda/tardará la/una/mi operación/cirugía/intervención | cuántas horas",
 };
