@@ -3,6 +3,7 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
+import { handOn } from "../helpers/hands.mjs";
 import { gate } from "../helpers/model.mjs";
 import { offer, openSlips } from "../helpers/offers.mjs";
 import { questions, visitWith } from "../helpers/visits.mjs";
@@ -31,8 +32,46 @@ const SLOWLY = {
   "a slow second tap": { options: PHONE, twice: (page, target) => tapTwice(page, target) },
   "a second click after 400 ms": { options: {}, twice: (page, target) => tapTwice(page, target, 400, mouse) },
 };
-/** The same where the second one would send something, stop it, clear it or take it back. */
-const CAREFULLY = { ...SLOWLY, "a second click after 850 ms": { options: {}, twice: (page, target) => tapTwice(page, target, 850, mouse) } };
+/** The same where the second one would send something, stop it, clear it or take it back. Nobody can have read that so soon, whatever they did in between. */
+const CAREFULLY = {
+  ...SLOWLY,
+  "a second click after 850 ms": { options: {}, twice: (page, target) => tapTwice(page, target, 850, mouse) },
+  "a slow second tap behind a push of the page": { options: PHONE, twice: async (page, target) => {
+    await page.waitForTimeout(1100);
+    const { x, y, width, height } = await target.boundingBox(), place = { x: x + Math.min(width / 2, 60), y: y + height / 2 }, hand = await handOn(page, { isFinger: true });
+    await hand.press(place, 0);
+    await hand.push({ x: 195, y: 300 }, 60, 200);
+    await hand.press(place, 750);
+  } },
+};
+
+/** A hand that presses one thing and then another in the same place: `again` is when it does so, in milliseconds after the first time. */
+const AGAIN = {
+  "a finger": { options: PHONE, isFinger: true, again: 750 },
+  "a mouse": { options: { width: 390, height: 844 }, isFinger: false, again: 600 },
+};
+const KNEEL = "knee-kneel", SLEEP = "knee-night";
+/**
+ * The pictures for the knee. At `place` stands the first of our two, and the other one when the page has gone on by `by`.
+ * `hasCome` waits for that. `picked` waits for two presses, and says what is picked then.
+ */
+async function pictures(t, world, { options, isFinger }) {
+  const page = await openPage(t, world.sites, options);
+  await page.getByRole("button", { name: "My knee", exact: true }).press("Enter");
+  await scene(page, "pictures");
+  await page.evaluate(() => { window.presses = 0; addEventListener("click", () => { window.presses += 1; }, true); });
+  const middle = (id) => page.locator(`.tile[data-id="${id}"]`).evaluate((tile) => { const { x, y, width, height } = tile.getBoundingClientRect(); return { x: x + width / 2, y: y + height / 2 }; });
+  const place = await middle(KNEEL), below = await middle(SLEEP);
+  assert.equal(below.x, place.x, "they stand one below the other");
+  return {
+    page, place, by: below.y - place.y, hand: await handOn(page, { isFinger }),
+    hasCome: () => page.waitForFunction(([id, { x, y }]) => document.elementFromPoint(x, y).closest(".tile")?.dataset.id === id, [SLEEP, place]),
+    picked: async () => {
+      await page.waitForFunction(() => window.presses === 2);
+      return page.locator('.tile[aria-pressed="true"]').evaluateAll((all) => all.map(({ dataset }) => dataset.id));
+    },
+  };
+}
 
 /** A visit in which the short questions are still to come. */
 function withoutTaps(goals) {
@@ -88,6 +127,35 @@ export function twice(world) {
     await scene(page, "pictures");
     await page.waitForTimeout(300);
     assert.deepEqual(await page.locator('.tile[aria-pressed="true"]').evaluateAll((all) => all.map((one) => one.dataset.id)), ["knee-night"]);
+  });
+
+  for (const [name, how] of Object.entries(AGAIN)) {
+    test(`whoever picks something, pushes the page on with ${name} and picks the next thing in the same place gets both`, async (t) => {
+      const { hand, place, by, hasCome, picked } = await pictures(t, world, how);
+      await hand.press(place, 0);
+      await hand.push(place, by, 200);
+      await hasCome();
+      await hand.press(place, how.again);
+      assert.deepEqual(await picked(), [KNEEL, SLEEP]);
+    });
+
+    test(`when the page has moved by itself, a second press with ${name} in the same place still belongs to the first`, async (t) => {
+      const { page, hand, place, by, hasCome, picked } = await pictures(t, world, how);
+      await hand.push(place, 40, -1000); // what they did before the first press says nothing about the second
+      await hand.press(place, 0);
+      await page.evaluate((by) => scrollBy({ top: by, behavior: "instant" }), by);
+      await hasCome();
+      await hand.press(place, how.again);
+      assert.deepEqual(await picked(), [KNEEL]);
+    });
+  }
+
+  test("a shaking finger that slips between two taps still picks what it has picked", async (t) => {
+    const { hand, place, picked } = await pictures(t, world, AGAIN["a finger"]);
+    await hand.press(place, 0);
+    await hand.push(place, 20, 100);
+    await hand.press(place, 450);
+    assert.deepEqual(await picked(), [KNEEL]);
   });
 
   for (const [name, { options, twice }] of Object.entries(CAREFULLY)) test(`${name} on what the guide offers sends nothing that nobody has read, and stops nothing`, async (t) => {
