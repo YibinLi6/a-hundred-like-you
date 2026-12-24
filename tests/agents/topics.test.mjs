@@ -55,6 +55,23 @@ test("everyday words find the card that answers them", () => {
   ]) assert.equal(first(text, ref[0]), ref, text);
 });
 
+test("a number or somebody's age names no topic", () => {
+  const all = (text, letter, joint) => { const words = new Words(catalogue); words.hear(text); return findCards(CARDS[letter], words, { joint, about: text }).map(({ ref }) => ref); };
+  // A card is for "weeks 6 to 12", and another one says how many years a joint lasts.
+  assert.deepEqual(all("My grandson is 12 and gets a new hip. When can he play football again?", "H", "hip"), ["H26"]);
+  assert.deepEqual(all("a number from 0 to 1", "H"), []);
+  assert.ok(!all("New hip. How many can put on their socks? A man, 66 years old.", "E", "hip").includes("E26"));
+  assert.deepEqual(all("Can a 68-year-old woman ride a bicycle after a new hip?", "E", "hip"), []);
+  for (const text of ["How many years will it last?", "How long does a new hip last?", "¿Cuántos años dura una prótesis de cadera?", "人工髋关节能用几年？", "Combien d'années dure une prothèse ?"]) assert.equal(all(text, "E", "hip")[0], "E26", text);
+});
+
+test("the card on sex goes to nobody who did not name it", () => {
+  const SEX = CARDS.H.find(({ topics }) => topics.includes("sex")).ref;
+  const found = (text, joint = "hip") => { const words = new Words(catalogue); words.hear(text); return findCards(CARDS.H, words, { joint, about: text }).map(({ ref }) => ref); };
+  for (const text of ["What should I avoid in weeks 6 to 12?", "When can I ride a bike again?", "Which positions are safe in bed?", "What is normal after 6 weeks?", "Is it comfortable to sit?"]) assert.ok(!found(text).includes(SEX), `${text} ${found(text)}`);
+  for (const text of ["When can we have sex again?", "When can we make love?", "¿Cuándo puedo volver a tener relaciones?", "多久可以同房？", "Quand puis-je refaire l'amour ?", "Wann darf ich wieder Sex haben?", "Quando posso avere di nuovo rapporti?", "Quando posso ter relações?", "Kiedy mogę znów uprawiać seks?", "Când pot avea din nou relații sexuale?", "Cinsel ilişki ne zaman olabilir?"]) assert.equal(found(text)[0], SEX, text);
+});
+
 test("small talk has no topic", () => {
   for (const text of ["She is my rock", "That is all right", "Is it normal to feel low?", "Am I alone in feeling this?", "Thank you, that helps", "Gracias por todo", "Das ist nett von Ihnen", "谢谢你"]) assert.deepEqual(topicsIn(text), [], text);
 });

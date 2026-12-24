@@ -79,7 +79,7 @@ export default {
   whereFrom: "The NHS in England asked people the same questions before a first hip or knee replacement and about six months after. NHS England publishes the answers without names, and this page counts them: operations from April 2022 to March 2025.",
   whoseIsIt: "This is not the NHS: it is an independent page, and no hospital runs it or has checked it. It counts answers that patients gave the NHS, and it sells nothing.",
   whoAmI: "I am a computer program, an AI, not a person and not a doctor. I can show you how it went for others, and help you write the questions for your surgeon.",
-  whoSees: "The AI reads what you type and the goals on your list. Your answers about yourself never leave this page, and I ask you before anything goes to another website.",
+  whoSees: "When the AI is on, it reads what you type and the goals on your list. Your answers about yourself never leave this page, and I ask you before anything goes to another website.",
   aboutDesks: "Each desk is a small website of ours that speaks for the people operated on at one hospital. When you look at a goal, they all count together.",
   slow: "The AI is slow right now, so I went by the words I know.",
   noAi: "No AI is set up, so I matched your words one by one. I may have missed something.",
