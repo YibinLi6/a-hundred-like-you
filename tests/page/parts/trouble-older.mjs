@@ -41,10 +41,12 @@ export function troubleOlder(world) {
     const page = await openPage(t, world.sites, { ...ALONE, before: asInChrome109 });
     await openSlips(page);
     await page.getByRole("button", { name: "Ask both" }).click();
-    await page.locator("#guide .sub", { hasText: "The evidence desk says:" }).waitFor();
-    await caption(page);
-    assert.match(await textOf(page, "#guide .sub"), /^The recovery desk says: .+\. The evidence desk says: .+\./);
+    await scene(page, "found");
+    assert.equal(await titleOf(page), "Two other websites have answered.");
     await page.locator("#guide-box").waitFor(); // they can write again
+    await page.locator("#found").getByRole("button", { name: "Go back" }).first().click();
+    await scene(page, "answer");
+    for (const part of ["#help", "#weeks"]) await page.locator(`${part} article`).first().waitFor();
   });
 
   // An iPhone 7. The page looks whole and does nothing: after a tap it says that the rest is on its way, and

@@ -11,17 +11,26 @@ registerHooks({
   resolve: (specifier, context, next) => (specifier === "./main-page.js" ? { url: WRITTEN, format: "module", shortCircuit: true } : next(specifier, context)),
 });
 
-/** Resolves to { cards, home, ask(about, { joint, from }) }, where home is the address of the desk's page in its links. */
+/**
+ * Resolves to { cards, home, ask(about, { joint, from }), plan(about, { from }) }, where home is the address of the
+ * desk's page in its links, and plan asks what to do in the months around the operation. Here the page is in a folder,
+ * and the way to it can be long. So the links get a web address instead, and a reply is as long on every computer.
+ */
 export async function openBridge(desk) {
   const file = JSON.parse(read(`sites/${desk}/cards.json`));
-  globalThis.fetch = async (url) => new Response(read(String(url).endsWith("cards.json") ? `sites/${desk}/cards.json` : "shared/catalogue/catalogue.json"));
+  globalThis.fetch = async (url) => {
+    const [own] = /(?:cards|plan)\.json$/.exec(String(url)) ?? [];
+    return new Response(read(own ? `sites/${desk}/${own}` : "shared/catalogue/catalogue.json"));
+  };
   const actions = [], { registerActions } = await load(`sites/${desk}/bridge/bridge-actions.js`);
   registerActions({ register: (action) => actions.push(action) });
-  const [{ execute }] = actions;
+  const [{ execute }, months] = actions, folder = new URL(`../../../sites/${desk}/`, import.meta.url).href, home = `https://${desk}.like-you.test/`;
+  const atHome = (reply) => JSON.parse(JSON.stringify(reply).replaceAll(folder, home));
   return {
     cards: Array.isArray(file) ? file : file.cards,
-    home: new URL(`../../../sites/${desk}/`, import.meta.url).href,
-    ask: (about, { joint, from = HOME } = {}) => execute({ about, joint }, { callerOrigin: from }),
+    home,
+    ask: async (about, { joint, from = HOME } = {}) => atHome(await execute({ about, joint }, { callerOrigin: from })),
+    plan: async (about, { from = HOME } = {}) => atHome(await months.execute({ about }, { callerOrigin: from })),
     main: MAIN,
   };
 }

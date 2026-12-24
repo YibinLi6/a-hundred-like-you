@@ -4,7 +4,7 @@
 import { el, fill, list, number } from "../../../ui/dom.js";
 import { columnsIn, looksTheSame, slipsIn } from "../kit.js";
 import { askInList, askWith, doubtAbout, peopleIn, tell } from "./asking.js";
-import { columnsOf, guessOwn, isNoAnswer, NUMBER, valueOf } from "./columns.js";
+import { columnsOf, guessOwn, isNoAnswer, NUMBER, twinOf, valueOf } from "./columns.js";
 import { doubtsIn } from "./doubts.js";
 
 /** More unknown answers than this, and it is another column, or one that has to be put into groups first. */
@@ -82,7 +82,9 @@ export class Theirs {
 
   #selectColumn(name) {
     const pick = ({ target }) => {
-      this.#own.set(name, target.value === NOTHING ? null : this.#columns[target.value].name);
+      const chosen = target.value === NOTHING ? null : this.#columns[target.value].name;
+      this.#own.set(name, chosen);
+      if (chosen) this.#chooseTwin(name, chosen);
       this.#meanings.set(name, new Map());
       this.#scales.delete(name);
       for (const each of this.#known.keys()) this.#ask(each); // one column can't stand for two, so the others may be concerned
@@ -90,6 +92,15 @@ export class Theirs {
     };
     return el("span", { class: "select" }, el("select", { "aria-label": `Your column for ${name}`, onchange: pick }, el("option", { value: NOTHING }, "Choose a column"),
       this.#columns.map((column, i) => el("option", { value: i, selected: column.name === this.#own.get(name) }, column.name))));
+  }
+
+  /** Whoever has found the column with the answers from after has found the one from before, too, or the other way round. */
+  #chooseTwin(name, chosen) {
+    const { after, before } = this.catalogue.questions.find((question) => question.before && [question.after, question.before].includes(name)) ?? {};
+    const other = name === after ? before : after, twin = other && twinOf(chosen, this.#columns.map((column) => column.name));
+    if (!twin || this.#own.get(other) !== null || [...this.#own.values()].includes(twin)) return;
+    this.#own.set(other, twin);
+    this.#place.querySelector(`[aria-label="${CSS.escape(`Your column for ${other}`)}"]`).value = this.#columns.findIndex((column) => column.name === twin);
   }
 
   /** Everything that stands in the visitor's column, with the number of people. */
@@ -161,14 +172,15 @@ export class Theirs {
   }
 
   #askAboutScale(name) {
-    const { counted, levels } = this.catalogue.questions.find(({ after, before }) => [after, before].includes(name));
+    const { counted, levels } = this.catalogue.questions.find(({ after, before }) => [after, before].includes(name)), { answers } = this.#known.get(name);
     return askWith(`The catalogue has the numbers from ${levels[0]} to ${levels.at(-1)} here, and ${list(counted)} ${counted.length > 1 ? "count" : "counts"}. Does each number mean the same in your file?`,
       [["Yes, the same", true], ["No, they mean something else", false]],
       { given: () => this.#scales.get(name), give: (isSame) => {
         for (const other of this.#alikeTo(name)) {
           if (other !== name && this.#scales.has(other)) continue;
+          // What the catalogue's own numbers were said to mean goes with the scale. The rest stays, such as a 9999.
+          if (!isSame || this.#scales.get(other) === false) answers.forEach((answer) => this.#meanings.get(other).delete(answer));
           this.#scales.set(other, isSame);
-          this.#meanings.set(other, new Map());
           this.#ask(other);
         }
         this.#parts.get(name).asked.querySelector(`[aria-pressed="true"]`).focus();
