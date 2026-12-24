@@ -91,10 +91,10 @@ export async function tellOthers({ joint: named, ...desk }, about, sites) {
   if (ask) return tell(false, `At most hospitals too few people are like that to say it without giving somebody away. How it went for people like that across England: ${linkTo(`${sites.main}/#${ask.question.id}`)}.`, `${url}#${shown[0]}`);
   if (!shown.length) return tell(false, withLinks(desk, answer, sites), url);
 
-  const say = readElsewhere(answer.say, name), { sentences, lead } = sayHospital({ name, ...figuresOf(desk, isAboutBoth(about) ? forBoth(shown, words) : shown) });
+  const say = readElsewhere(answer.say, name), there = figuresOf(desk, isAboutBoth(about) ? forBoth(shown, words) : shown), { sentences, lead } = sayHospital({ name, ...there });
   const first = [...(left ? [left.says] : []), ...(words.english ? saysFirst(asked, joint, shown).filter((one) => / here\.$/.test(one)) : [])].map(notHere);
   const isAll = say === EVERYBODY || (words.english && SOME.test(asked));
-  const report = [say === EVERYBODY ? "" : say, ...first, ...sentences, isAll && EVERYBODY, `${lead}: ${linkTo(`${url}#${shown[0]}`)}.`, card];
+  const report = [say === EVERYBODY ? "" : say, ...first, ...sentences, isAll && EVERYBODY, `${lead}: ${linkTo(`${url}#${shown[0]}`)}.`, there.off && sayBlurred(there.off), card];
   return tell(true, report.filter(Boolean).join(" "), `${url}#${shown[0]}`);
 }
 
@@ -102,15 +102,18 @@ export async function tellOthers({ joint: named, ...desk }, about, sites) {
 const forBoth = (shown, words) => shown.flatMap((id) => [id, id.replace(/^\w+/, (joint) => OTHER[joint])]).filter((id) => words.byId.has(id));
 const OTHER = { knee: "hip", hip: "knee" };
 
-/** Which of the questions the page has a figure for, or why it has none. */
+/** Which of the questions the page has a figure for, or why it has none. `off` is how far a blurred one can be off. */
 function figuresOf(desk, shown) {
   const { words, figures, usual } = desk, known = shown.filter((id) => figures[id]).slice(0, MOST_FIGURES), ids = known.length ? known : shown.slice(0, 1);
   return {
     questions: ids.map((id) => words.byId.get(id)),
     none: known.length ? null : isLeftOut(desk, ids[0]) ? "records" : "few",
     isUsualKnown: known.length > 0 && known.every((id) => usual.figures[id]),
+    off: Math.max(0, ...known.map((id) => figures[id].giveOrTake ?? 0)),
   };
 }
+
+const sayBlurred = (off) => `The hospital blurs its figures a little, so that nobody can be picked out: give or take ${off} of 100.`;
 
 /** "How it went here: Kneel down …" Whoever reads that elsewhere has to hear where. */
 const labelElsewhere = (label, name) => (label.startsWith("Problems people reported") ? `${label} at ${name}`

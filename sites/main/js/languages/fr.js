@@ -90,7 +90,7 @@ export default {
   notUsed: (place) => `Les réponses des personnes opérées à ${place} ne sont pas utilisées ici, car il y a eu une erreur quand elles ont été enregistrées.`,
   unreadable: "Les chiffres de cet hôpital ne peuvent pas être lus pour l'instant. Réessayez dans un moment.",
   noneReadable: "Aucun chiffre ne peut être lu pour l'instant. Réessayez dans un moment.",
-  missing: (regions) => `C'est sans compter ${regions} : les chiffres de là-bas ne peuvent pas être lus pour l'instant.`,
+  missing: (regions) => `C'est sans compter ${regions} : les chiffres de là-bas ne peuvent pas être utilisés pour l'instant.`,
   notSent: (site) => `Rien n'a été envoyé, je ne sais donc pas ce que ce site dirait. Vous pouvez me le redemander ou ouvrir vous-même sa page : ${site}.`,
   noAnswer: (site) => `Ce site n'a pas répondu, je ne sais donc pas ce qu'il dirait. Réessayez dans un moment ou ouvrez vous-même sa page : ${site}.`,
   tooMuch: (site) => `Ce site voulait utiliser l'IA plus que ne le vaut une question, je l'ai donc arrêté. Vous pouvez ouvrir vous-même sa page : ${site}.`, // not read yet

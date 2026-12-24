@@ -5,6 +5,7 @@ import { readFile } from "node:fs/promises";
 import { cast, drawPeople, drawPerson, HATCH, icon, picture, POSES, posesOf, row, SCENES, SvgPen } from "../../shared/crowd/draw.js";
 import { GESTURES } from "../../shared/crowd/motion.js";
 import { costume } from "../../shared/crowd/stage.js";
+import { lights } from "./lights.mjs";
 
 const names = Object.keys(SCENES);
 
@@ -94,13 +95,32 @@ test("in a line of sleepers every face shows, and where there is no room for bed
   assert.equal(high({ pitch: 3 }), standing);
 });
 
-test("a picture shows as many people as it says, in colour or in black and white", () => {
-  for (const [counted, others] of [[0, 100], [13, 87], [30, 70], [100, 0]]) {
-    const svg = picture({ scene: "kneel", counted, width: 700, height: 160 });
-    sound(svg, `${counted}`);
-    assert.equal(svg.split(`fill="${SCENES.kneel.quiet}"`).length - 1, others);
-    assert.ok(svg.includes(`aria-label="A hundred people. ${counted} are kneeling`));
+test("a picture shows as many people as it says: in their own colours, in half light, and in the shade", () => {
+  for (const scene of names.filter((name) => SCENES[name].partly[0] !== "about" && !SCENES[name].joined)) for (const [counted, partly] of [[0, 0], [13, 0], [12, 30], [30, 70], [100, 0]]) {
+    const svg = picture({ scene, counted, partly, width: 700, height: 160 }), about = `${scene}, ${counted} and ${partly}`;
+    sound(svg, about);
+    assert.deepEqual(lights(svg, SCENES[scene]), { own: counted, half: partly, shade: 100 - counted - partly }, about);
+    assert.ok(svg.includes(`aria-label="A hundred people. ${counted} `), about);
   }
+});
+
+test("whoever is not counted keeps their face, their hair and the cut of their clothes, all in the tones of the shade", () => {
+  for (const scene of names) for (const [i, one] of cast().entries()) {
+    const pen = new SvgPen(200, 200), who = costume(one, scene), { ground, quiet, shade } = SCENES[scene];
+    drawPerson(pen, { who, pose: "stand", x: 100, y: 190, colours: SCENES[scene], quiet: true, edge: true });
+    const tones = new Set([...pen.toString().matchAll(/(?:fill|stroke)="(#\w+)"/g)].map(([, tone]) => tone)), about = `${scene}, person ${i}`;
+    assert.deepEqual([...tones].filter((tone) => ![ground, quiet, ...shade].includes(tone)), [], about);
+    assert.equal([shade[0], shade[3], shade[6]].filter((face) => tones.has(face)).length, 1, `${about}: one face`);
+    assert.ok(who.hat || ["bald", "none"].includes(who.hair.style) || shade.slice(9).some((hair) => tones.has(hair)), `${about}: no hair`);
+  }
+  const looks = new Set(cast().map((who) => { const pen = new SvgPen(200, 200); drawPerson(pen, { who, pose: "stand", x: 100, y: 190, colours: SCENES.kneel, quiet: true }); return pen.toString(); }));
+  assert.ok(looks.size > 95, `only ${looks.size} of a hundred look different`);
+});
+
+test("without a shade of its own whoever is quiet is a flat shape", () => {
+  const pen = new SvgPen(200, 200);
+  drawPerson(pen, { who: 3, x: 100, y: 190, colours: { ...SCENES.kneel, shade: null }, quiet: true, edge: true });
+  assert.deepEqual([...pen.toString().matchAll(/fill="(#\w+)"/g)].map(([, tone]) => tone), [SCENES.kneel.quiet]);
 });
 
 test("on paper without colour people are black, hatched, or an empty outline", () => {
@@ -117,7 +137,7 @@ test("on paper without colour people are black, hatched, or an empty outline", (
 
 test("single figures for counting on paper can be black, hatched or empty, too", () => {
   const pen = new SvgPen(60, 40);
-  ["#000000", HATCH, "#FFFFFF"].forEach((quiet, i) => drawPerson(pen, { who: i, x: 10 + i * 20, y: 38, size: 33, quiet: true, edge: true, colours: { ...SCENES.arrive, ground: "#000000", quiet } }));
+  ["#000000", HATCH, "#FFFFFF"].forEach((quiet, i) => drawPerson(pen, { who: i, x: 10 + i * 20, y: 38, size: 33, quiet: true, edge: true, colours: { ...SCENES.arrive, shade: null, ground: "#000000", quiet } }));
   const svg = pen.toString();
   sound(svg, "three figures");
   assert.equal(svg.split('stroke="#000000" stroke-width="0.95"').length - 1, 1, "one of them has slanting lines");
@@ -130,7 +150,7 @@ test("the print in a newspaper and the seats in a bus stay visible on paper", ()
 
 test("a hundred people as SVG stay small enough to put into a page", () => {
   const size = (options) => picture({ scene: "kneel", counted: 13, width: 700, height: 160, ...options }).length;
-  assert.ok(size() < 330_000, `${size()} characters`);
+  for (const counted of [0, 13, 100]) assert.ok(size({ counted }) < 750_000, `${counted}: ${size({ counted })} characters`);
   for (const scene of names) { const most = size({ scene, partly: 87, mono: true }); assert.ok(most < 1_000_000, `${scene} on paper: ${most} characters`); }
 });
 
@@ -140,7 +160,7 @@ test("a few people can be drawn beside a text, and other things with them", () =
   pen.fillStyle = "#123456"; pen.fillRect(10, 20, 30, 40);
   const svg = pen.toString();
   sound(svg, "sixty people");
-  assert.equal(svg.split(`fill="${SCENES.kneel.quiet}"`).length - 1, 30);
+  assert.deepEqual(lights(svg, SCENES.kneel), { own: 30, half: 0, shade: 30 });
   assert.ok(svg.includes('<path fill="#123456" d="M10 20l30 0l0 40l-30 0l0-40"/>'));
 });
 

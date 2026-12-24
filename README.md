@@ -27,7 +27,7 @@ No key needed.
 2. Keep both goals and tap four answers. A hundred people show how it went. Switch to **Everyone**, or tap what is underlined and become somebody else.
 3. After a moment the guide says that it has noticed *I live alone*, and offers to ask two more of our websites. Read the exact words, then press **Ask both**.
 4. Open **256 desks, 2 websites** at the top. It lists every website that was asked, every word that left the page, and what the AI read and wrote.
-5. On [Check our work](https://a-hundred.like-you.workers.dev/check/), add the desks of a region one by one until the noise is gone. Then play the AI and try to make it lie.
+5. On [Check our work](https://a-hundred.like-you.workers.dev/check/), add the desks of a region one by one until the noise is gone. Let a hospital lie, and see its region go out. Then play the AI and try to make it lie.
 
 There is a small amount of AI for every day, for all visitors together. When that is used up, the page says so, and the five steps still work. Then code does the agents' part: it matches your words in step 1, and in step 3 it asks our two desks, where code finds the answer. Without an AI you can't talk freely with the guide, or ask other teams' agents. A key of your own or a model on your computer brings the agents back.
 
@@ -45,7 +45,7 @@ So every hospital has a desk here: an agentic website with a page, a manifest an
 
 **This is a working rehearsal, and we play all the hospitals.** We built the 256 desks from the public file, blanks and all. No hospital runs one or approves of them, and every desk says so. That is what lets anyone check the idea: the hidden sums equal a direct count in all 56,925 cells. A hospital that wants to go further can try [the kit](kit/) with its own answers. No cryptographer has reviewed the code yet, and that has to happen before it is used for answers that aren't public. [What its data protection officer would ask](docs/FOR-HOSPITALS.md) is written down.
 
-**We had our own desks attacked, by an AI.** It found no way through the hiding. But it showed that exact totals can give people away, that one dishonest hospital can make a total say anything, and that one of our instructions could open the table of a hospital that is late. We closed what we could. [The rest is written down](review/attack.md), and every attack is a program that you can run.
+**We had our own desks attacked, by an AI.** It found no way through the hiding. But it showed that exact totals can give people away, that one dishonest hospital could make our page say anything, and that one of our instructions could open the table of a hospital that is late. We closed what we could. The page now compares the nine regions and leaves out one that doesn't fit, but a small lie still gets through. [The rest is written down](review/attack.md), and every attack is a program that you can run.
 
 ## Agents that ask each other
 
@@ -153,7 +153,7 @@ node --test tests/page/taps.test.mjs
 | [`review/`](review/) | [whether the figures can be trusted](review/statistician.md), [whether every sentence is true](review/claims.md), the attack on our own desks, with every program that was used, and what other readers found. All these readers were AI models. No person from outside has reviewed it yet |
 | [`worker/`](worker/) | the relay for our daily allowance |
 | [`docs/`](docs/) | [what it does and why](docs/PRODUCT.md), [how the parts fit](docs/ARCHITECTURE.md), [whether your mother can use it](docs/ACCESSIBILITY.md), [an AI's review of the kit's hiding](docs/KIT-REVIEW.md) |
-| [`examples/`](examples/) | two small websites of made-up clubs that ask ours. [The smallest](examples/garden-club/) has seven short files |
+| [`examples/`](examples/) | two small websites of made-up clubs that ask ours. [The smallest](examples/garden-club/) has seven short files. And [our guard for your own website](examples/guard/): it crosses out a price that your AI has made up |
 | [`data/`](data/) | the 256 hospitals: their names, towns and regions |
 | [`tools/`](tools/) | what downloads, builds, serves, checks and publishes. [Its README](tools/README.md) names every program |
 | [`tests/`](tests/) | the tests, among them whole visits in a real browser |

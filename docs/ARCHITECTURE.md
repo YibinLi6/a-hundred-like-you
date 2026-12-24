@@ -190,8 +190,8 @@ Hashes form a chain. `epoch.json` pins the catalogue, `desks.json`, `ages.json`,
 bundles, each `desk.json`, and each `usual.json` as `extra` in the desk's entry. `desk.json` pins the
 desk's tables and `own.json`, and is signed with the desk's key. No desk knows what is usual elsewhere,
 so none signs `usual.json`. The page checks whatever it fetches against that chain. A region that is
-missing, late or changed, or whose sum makes no sense, is left out and named, and the others still
-answer. `node kit/desk.mjs verify <main origin>` checks the same chain for all nine regions, but not
+missing, late or changed, whose sum makes no sense, or whose numbers don't fit those of all the others,
+is left out and named, and the others still answer. `node kit/desk.mjs verify <main origin>` checks the same chain for all nine regions, but not
 `desks.json`, `ages.json`, the cards and the lines for the fridge.
 
 We may put new files online while a page is open. So before it gives up on a changed file, it reads
@@ -205,25 +205,27 @@ links to the code once it is there.
 **What a desk says on its own** (`own.json`): nothing, unless it asks for that with `--own-figures`,
 as our build does. Then, for each question that at least 30 people answered: the whole hospital's
 share (`of100`), the number of people rounded to the nearest 5 (`people`), and, if the table holds the answer
-from before the operation, the share of these people who could do it then (`before`). Never by trait. A share
-is held back if only five people or fewer are on one side of it. Then `heldBack` has the number of people and
-the side of the few, so that `verify` can compare the desk with the total. `--records-are-public` turns that
-off. Our build uses it, because anybody can read these records one by one. Where a figure is missing, our
-pages say that fewer than 30 people answered, or that these answers are not used (`leaveOut`). So if one of
-our desks holds a figure back, the build says so and leaves that region as it was, and `npm run deploy` sends
-nothing.
+from before the operation, the share of these people who could do it then (`before`). Never by trait. Without
+noise, a share is held back if only five people or fewer are on one side of it. Then `heldBack` has the number
+of people and the side of the few, so that `verify` can compare the desk with the total. With noise, each share is
+blurred instead (see below). `--records-are-public` holds nothing back. Our build uses it, because anybody can
+read these records one by one. Where a figure is missing, our pages say that fewer than 30 people answered, or
+that these answers are not used (`leaveOut`). So if one of our desks holds a figure back, the build says so and
+leaves that region as it was, and `npm run deploy` sends nothing.
 
 **What anyone can see.** Region totals per cell, and what each desk says on its own. That is fine for
 data that is already public. For data that is not:
 
 - A desk can show a figure about at least 30 people, with its likely range. Nobody can tell from that alone
   who said what, unless all or nearly all of them said the same. The kit holds such a figure back. A
-  figure also tells a little about the other desks, so they have to agree.
+  figure also tells a little about the other desks, so they have to agree. All that is without noise.
 - A desk never publishes counts of small groups, except in its hidden table. Whoever knows one of the
   people could find the rest of their answers.
 - The totals can hold small groups, too. Against that, the desks can agree on noise (`--noise`, set in
-  the roster). Every total is then off by about that many people, and no desk gives figures of its own,
-  because those would undo it. `kit/README.md` says what noise costs in accuracy.
+  the roster). Every total is then off by about that many people. A desk can still speak for itself:
+  `--own-figures` blurs its figures as much, and each says how far it can be off (`giveOrTake`). That costs
+  its own patients something, and nobody else's: noise of 7 with own figures protects like noise of 5
+  without. `kit/README.md` says what noise costs in accuracy.
 
 **The kit looks before it hides.** Behind random numbers nobody could notice a mistake in a desk's
 file any more. So `publish` stops and asks when answers can't be right, such as a column with best and
@@ -243,7 +245,7 @@ const count = await Count.open({ base });            // reads epoch.json and the
 const table = await count.table("knee-kneel", { onRegion(r) {} });
 //   r: { id, name, desks, ok, people, noise?, reason?, wrongDesks? }. The next three count from this table
 const answer = count.answer("knee-kneel", { now: "0", disability: "yes", sex: "woman" });
-//   { everyone: Step, steps: [Step], chosen: 2, about, regions: {answered, asked, leftOut}, desks }
+//   { everyone: Step, steps: [Step], chosen: 2, about, regions: {answered, asked, compared, leftOut}, desks }
 //   chosen is "everyone" when no step has 100 people
 //   Step: { traits: ["now","disability"], match: {now: "0", disability: "yes"}, people, can, share, low, high,
 //           levels: [n,n,n,n,n], hundred: [n,n,n,n,n], others: [{ people, of100 }, { people, of100 }] }
@@ -258,6 +260,11 @@ const usual = await count.usual("RRF", "knee-kneel");  // { ok, figure?, notComp
 - A step uses the question's traits in order, up to the last one the visitor answered. A skipped
   trait is left out of the match, and the next one still counts.
 - The page starts at the narrowest step with at least 100 people. Steps under 30 are not offered.
+- Before the regions are added up, `compare.js` compares each one with all the others. Without it, no share
+  that the page shows of a group of at least 100 people may lie more than 5 points outside the range that
+  chance explains, and no region may have more than twice as many people in a group as all the others
+  together. A region that breaks this is left out of the question (`reason: "apart"`), as long as five
+  stay. No region of today breaks it ([how it was chosen](../research/README.md#if-one-hospital-lies)).
 - `share` is the fraction whose answer is one of `counted`. `low` and `high` are the 95% Wilson interval,
   1.5 points wider on each side, because figures also move from one year to the next. A page rounds them
   outwards. Tried on a later year, this range held for 96 of 100 people ([ranges.py](../research/ranges.py)).
@@ -485,7 +492,8 @@ on the main site belongs in the site map.
 
 Then it empties the lines of our scripts and styles that are nothing but a comment (`tools/comments.mjs`): about a
 sixth of their weight. No line moves, so an error on a page points to the right line here. The runtime stays as
-the organisers wrote it, and the kit and "Check our work" keep their comments, because we ask visitors to read them.
+the organisers wrote it, and the kit, "Check our work" and `count/compare.js`, to which it links, keep their comments, because we
+ask visitors to read them.
 
 Then it names in every page the files that its scripts import (`tools/preload.mjs`), so that a browser
 fetches them all at once instead of learning of them one after the other. The main page keeps most of

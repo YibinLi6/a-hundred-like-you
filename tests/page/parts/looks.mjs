@@ -504,7 +504,7 @@ export function looks(world) {
   for (const joint of ["knee", "hip"]) {
     test(`the hundred stay large in the answer to every question about a ${joint}`, async (t) => {
       const ids = catalogue.questions.filter((question) => question.joint === joint).map(({ id }) => id);
-      const longest = { disability: "yes", anxious: "yes", conditions: "2+", long: "6+" };
+      const longest = { disability: "yes", anxious: "yes", conditions: "2+", long: "yes" };
       // Somebody who can do it already hears two things at once.
       for (const start of [0, -1]) {
         const kept = visitWith(ids.slice(0, 6), { start });

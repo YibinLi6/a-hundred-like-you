@@ -16,6 +16,7 @@ import { sayAnswer } from "../shared/count/say.js";
 import { buildDesks } from "./build-desks.mjs";
 import { exists, filesIn, inRoot, isStarted, readJson, writeJson } from "./files.mjs";
 import { noiseFacts } from "./noise-facts.mjs";
+import { ownNoiseFacts } from "./own-noise-facts.mjs";
 import { ageOf, deskOf, firstOperations, peopleAt, sources } from "./records.mjs";
 import { originsOf, sitesOf } from "./origins.mjs";
 import { REGIONS } from "./regions.mjs";
@@ -46,7 +47,7 @@ export async function makeFacts() {
   await addResearch(add);
   await addSizes(add, catalogue, desks);
   await addOfficialCheck(add, inRoot("docs", "checks", "official-check.json"));
-  for (const { id, value, text, how } of await noiseFacts(catalogue, desks, counts)) add(id, value, how, text);
+  for (const measure of [noiseFacts, ownNoiseFacts]) for (const { id, value, text, how } of await measure(catalogue, desks, counts)) add(id, value, how, text);
   return facts;
 }
 
@@ -253,6 +254,21 @@ async function addResearch(add) {
   const then = "if everybody who is not in the records had done as much worse than people who started out alike as those who had help with the second form";
   for (const [id, { it_would_be: share }] of Object.entries(supposed)) add(`${id}-if-worse`, share, `Everyone's figure for "${id}", ${then} (research/who_answers.py)`, `${share} of 100`);
   add("points-if-worse", lower, `How much lower everyone's figure for a typical goal would be, in points out of 100, ${then} (research/who_answers.py)`, `about ${Math.round(lower)}`);
+
+  const { rule, the_lie_of_the_review: { its_lie: lie, ...reviewed }, one_lying_desk: liar, two_lying_desks: liars } = await results("one_liar.json");
+  const inOurAttack = "In our attack a desk of the North East said that all good results of its region came from people who could not use a car or bus, with a disability, and anxious or low";
+  add("liar-told", lie.without_the_rule, `${inOurAttack}. What the page told such a visitor then, where it should have been ${reviewed.of_100} of 100 (research/one_liar.py)`, `${lie.without_the_rule} of 100`);
+  add("liar-truth", reviewed.of_100, "What the page tells the same visitor when nobody lies (research/one_liar.py)", `${reviewed.of_100} of 100`);
+  add("liar-found", lie.with_the_rule, "What it tells them now that this region is left out (research/one_liar.py)", `${lie.with_the_rule} of 100`);
+  add("liar-most", reviewed.at_most, "The most that a desk can make the page say there if it knows the rule (research/one_liar.py)", `${reviewed.at_most} of 100`);
+  add("liar-least", reviewed.at_least, "The least that a desk can make the page say there if it knows the rule (research/one_liar.py)", `${reviewed.at_least} of 100`);
+  add("liar-points-rule", rule.points_wider, "How many points more than chance one region may move a figure before it is left out (research/one_liar.py)");
+  add("liar-points-half", liar["for 50 of 100 visitors at most"], "By how many points one lying desk can still move the figure of half of the visitors, over all goals (research/one_liar.py)", grouped(Math.round(liar["for 50 of 100 visitors at most"])));
+  add("liar-points-most", liar.most, "The same for the group where it is most, of all that the page starts with (research/one_liar.py)", grouped(Math.round(liar.most)));
+  const small = liar.by_people_in_the_group["30 to 99"].most;
+  add("liar-points-small", small, "The same for the group where it is most, of the smaller ones that a visitor can open (research/one_liar.py)", grouped(Math.round(small)));
+  add("liars-points-half", liars["for 50 of 100 visitors at most"], "By how many points two desks in two regions can move the figure of half of the visitors if they lie together (research/one_liar.py)", grouped(Math.round(liars["for 50 of 100 visitors at most"])));
+  add("liars-points-most", liars.most, "The same for the group where it is most, of all that the page starts with (research/one_liar.py)", grouped(Math.round(liars.most)));
 
   const { typical_goal: goal } = await results("hospitals.json");
   const points = (number) => `about ${Math.round(number)}`;

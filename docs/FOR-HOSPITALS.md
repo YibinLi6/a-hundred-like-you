@@ -49,7 +49,7 @@ The times are our guess, because no hospital has done it yet. Only the computer'
 | **Your counts**: how many patients gave which answers | The same people |
 | **Your key**, the small file that hides your counts | Whoever runs this for you, until they delete it |
 
-A figure about your hospital alone stays, too, unless all the hospitals agree to show theirs. The kit still holds it back if fewer than 30 patients answered, or if it shows five or fewer.
+A figure about your hospital alone stays, too, unless you show it. With noise it is blurred: "36 of 100, give or take 4". You decide alone, and staying silent gives little away. But showing it costs your patients something: noise of 7 then protects only like noise of 5. Without noise, all have to agree, and the kit holds it back if fewer than 30 patients answered, or if five or fewer are on one side.
 
 ### What leaves
 
@@ -96,7 +96,7 @@ There is [no one rule](https://www.gov.uk/government/publications/ukhsa-official
 
 ### Who is responsible for what?
 
-Each hospital for its own answers, counts and key. Nobody holds everyone's answers, and whoever puts the tables together can't open a single one, as long as each year is published only once. One false table can make the total say anything, and nobody sees whose it is. You decide together what is counted, and how. That may make you joint controllers, who need an arrangement about who does what ([Article 26](https://www.legislation.gov.uk/eur/2016/679/article/26)).
+Each hospital for its own answers, counts and key. Nobody holds everyone's answers, and whoever puts the tables together can't open a single one, as long as each year is published only once. One false table can make its region's total say anything, and nobody sees whose it is. Whoever adds up several regions can compare them first. Our page does that and leaves out a region that doesn't fit, but a small lie still gets through. You decide together what is counted, and how. That may make you joint controllers, who need an arrangement about who does what ([Article 26](https://www.legislation.gov.uk/eur/2016/679/article/26)).
 
 ### How long does it last?
 

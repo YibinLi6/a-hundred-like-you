@@ -9,6 +9,7 @@ import { Visit } from "../visit.js";
 import { about } from "./about.js";
 import { comingBack } from "./again.js";
 import { answer } from "./answer.js";
+import { appointment } from "./appointment.js";
 import { edge } from "./edge.js";
 import { found, isHere } from "./found.js";
 import { fridge } from "./fridge.js";
@@ -19,7 +20,6 @@ import { memory } from "./memory.js";
 import { pain } from "./pain.js";
 import { pictures } from "./pictures.js";
 import { Places } from "./places.js";
-import { sheet } from "./sheet.js";
 import { openVoice } from "./voice.js";
 import { whose } from "./whose.js";
 import { fromMe, short } from "./wording.js";
@@ -49,9 +49,10 @@ function openAfresh() {
  * page sent the visitor here, if one did.
  */
 export async function start({ stage, arrive, base, hospital = null }) {
+  const saved = memory.read();
+  if (saved) import("./sheet.js").catch(() => {}); // they may have been there when they loaded the page again
   const count = await patiently(() => Count.open({ base }));
   const visit = new Visit({ catalogue: count.catalogue, count });
-  const saved = memory.read();
   const regions = new Map(); // region id > what it last said, once it was asked
   const mark = saved?.mark ?? String(Math.random());
   let opening = null;
@@ -158,16 +159,16 @@ export async function start({ stage, arrive, base, hospital = null }) {
       return { place: { scene: "answer", question: next.question }, say: t`Next: ${short(visit.questions.get(next.question))}` };
     },
 
-    /** What each region of desks last said. */
+    /** What each region of desks last said. One whose numbers don't fit for one goal stays marked as left out, whatever it says about the next. */
     heardFrom(region) {
-      regions.set(region.id, region);
+      if (regions.get(region.id)?.reason !== "apart") regions.set(region.id, region);
       this.voice.asked.update();
     },
     asked({ withNames = false } = {}) {
       const asked = count.regions.map(({ id }) => regions.get(id)).filter(Boolean); // not in the order in which they answered
       if (!withNames) return asked;
       return count.desks().catch(() => []).then((desks) => asked.map((region) => ({
-        name: t(region.name), desks: region.desks, ok: region.ok, state: region.ok ? t`added up` : t`left out`, list: desks.filter((desk) => desk.region === region.id),
+        name: t(region.name), desks: region.desks, ok: region.ok, reason: region.reason, state: region.ok ? t`added up` : t`left out`, list: desks.filter((desk) => desk.region === region.id),
       })));
     },
 
@@ -270,7 +271,7 @@ export async function start({ stage, arrive, base, hospital = null }) {
   page.places = new Places({
     visit, fit, named,
     scenes: {
-      arrive: first, listening: listening(page), pictures: pictures(page), heard: heard(page), about: about(page), answer: answer(page), pain: pain(page), found: found(page), sheet: sheet(page), fridge: fridge(page),
+      arrive: first, listening: listening(page), pictures: pictures(page), heard: heard(page), about: about(page), answer: answer(page), pain: pain(page), found: found(page), sheet: appointment(page), fridge: fridge(page),
     },
     onGo: (place, before, byGuide) => {
       page.voice.moved(place, before, byGuide);
