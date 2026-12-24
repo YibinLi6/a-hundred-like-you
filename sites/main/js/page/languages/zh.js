@@ -1143,10 +1143,9 @@ const sentences = {
   "AI settings": "AI设置",
   "Which AI should answer you?": "让哪个AI来回答您？",
   "Everything on this page also works by tapping, without an AI.": "本页的所有功能，不用AI、只靠点选也能用。",
-  "On now: {1}, {2}.": "现在用的是：{1}，{2}。",
   "No AI is on. The page matches your words one by one.": "现在没有用AI。本页自己一个词一个词地比对您写的内容。",
-  "Our free allowance": "我们的免费额度",
-  "We pay for a small number of answers a day, for everyone together.": "每天有少量回答由我们付费，大家共用。",
+  "Our free AI": "我们的免费AI", // not read yet
+  "It runs on our account and costs you nothing.": "它用的是我们的账户，您不用花钱。", // not read yet
   "This one is on now.": "现在用的就是这个。",
   "It is used up for today.": "今天的已经用完了。",
   "Use it": "使用这个",
@@ -1170,6 +1169,9 @@ const sentences = {
   "Choose the company": "选择公司",
   "No key yet? Choose a company, and a link shows where to get one.": "还没有密钥？选一家公司，就会出现获取密钥的链接。",
   "Get a key from {1}": "从{1}获取密钥",
+  "Unless you write another model, the guide uses {1}, an open one by {2}.": "如果您不填别的模型，助手就用{2}的开放模型{1}。", // not read yet
+  "Unless you write another model, the guide uses {1} by {2}.": "如果您不填别的模型，助手就用{2}的{1}。", // not read yet
+  "In our tests a visit took about {1} calls: the AI read {2} tokens and wrote {3}.": "在我们的测试中，一次访问大约向AI发送{1}次：AI读了{2}个词元（token），写了{3}个。", // not read yet
   "free tier": "有免费额度",
   "billing may be required": "可能需要付费",
   "Keep it on this computer after I close the page": "关闭本页后，仍保存在这台电脑上",

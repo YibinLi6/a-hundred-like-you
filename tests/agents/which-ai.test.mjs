@@ -140,11 +140,15 @@ test("what is left of the day comes from our relay, and nobody asks it for a vis
   assert.match(await agents.aboutTheAi("en", { left: true }), /Of today's share for everybody, 100 of 100 are left\.$/, "the relay of these tests");
   relaySays(() => Response.json({ percent_left: 7 }));
   assert.match(await agents.aboutTheAi("en", { left: true }), /, 7 of 100 are left\.$/);
-  relaySays(() => Response.json({ percent_left: 0 }));
-  assert.match(await agents.aboutTheAi("en", { left: true }), /Today's share for everybody is used up\. The next one begins at \d\d:\d\d\.$/);
   for (const silent of [() => { throw new TypeError("Failed to fetch"); }, () => new Response("Out of order", { status: 500 })]) {
     relaySays(silent);
     assert.equal(await agents.aboutTheAi("en", { left: true }), `${OUR_AI} This visit has not used it yet.`);
+  }
+  relaySays(() => Response.json({ percent_left: 0 }));
+  assert.equal(agents.mode, "free");
+  for (const again of [false, true]) {
+    assert.match(await agents.aboutTheAi("en", { left: true }), /Today's share for everybody is used up\. The next one begins at \d\d:\d\d\.$/);
+    assert.equal(agents.mode, "none", `nobody has to send a message to find out, again: ${again}`);
   }
   assert.equal(asked.length, 4);
   const own = await openPage({ own: true });

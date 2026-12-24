@@ -105,7 +105,63 @@ export function setup(world) {
     }) });
     await page.getByRole("button", { name: "Set up the AI guide" }).click();
     await page.locator(COMPANY).waitFor();
-    assert.doesNotMatch(await textOf(page, "dialog.setup"), /free allowance/);
+    assert.doesNotMatch(await textOf(page, "dialog.setup"), /free AI|our account/);
+  });
+
+  // One text for the settings, the list and the guide: see which-ai.js.
+  const OURS = "Nothing here costs you anything: the AI runs at Cloudflare on our account. It is Gemma 4 26B, an open model by Google.";
+  const FREE = ".setup-parts > section:first-child";
+  test("it says which AI answers, who pays for it, what this visit has taken and what is left for today", async (t) => {
+    const words = "Climbing the stairs with my bad knee", { page } = await open(t, world);
+    const free = async (end) => { await page.locator(FREE).filter({ hasText: end }).waitFor(); return textOf(page, FREE); };
+    await page.locator("#ai").click();
+    assert.equal(await free("are left."), `Our free AI ${OURS} This visit has not used it yet. Of today's share for everybody, 100 of 100 are left. This one is on now.`);
+    assert.equal(await page.locator(".setup .now").isVisible(), false, "it stands there once");
+    await page.keyboard.press("Escape");
+    await write(page, words);
+    await page.keyboard.press("Enter");
+    await scene(page, "heard");
+    await caption(page);
+    const answers = world.sites.model.askedAbout(words).length;
+    assert.ok(answers > 0);
+    // The stand-in says of each answer that it took 1,000 tokens in and 50 out: 0.0115 cents.
+    const taken = `This visit so far: ${answers} ${answers === 1 ? "answer" : "answers"}, about ${(Math.round(answers * 10.5) * 100).toLocaleString("en-GB")} tokens, ${Number((answers * 0.0115).toPrecision(2))} US cents at Cloudflare's price.`;
+    await page.locator("#ai").click();
+    assert.equal(await free("are left."), `Our free AI ${OURS} ${taken} Of today's share for everybody, 100 of 100 are left. This one is on now.`);
+    await page.keyboard.press("Escape");
+    await page.locator("#asked").click();
+    await page.locator("dialog.asked").getByText("This visit so far").waitFor();
+    assert.ok((await textOf(page, "dialog.asked")).endsWith(` ${OURS} ${taken}`), "the list ends with it, too");
+  });
+
+  test("when today's share is used up, it says when the next one begins", async (t) => {
+    const words = "What is it like to clean the windows with a new hip, they said?", { page } = await open(t, world);
+    world.sites.model.when(words, () => ({ status: 429, says: "3036: you have used up your daily free allocation of 10,000 neurons" }));
+    await write(page, words);
+    await page.keyboard.press("Enter");
+    assert.match(await caption(page), /Our free AI allowance for today is used up\./);
+    await page.locator("#guide .more-ways").getByRole("button", { name: "AI settings" }).click();
+    await page.locator(FREE).filter({ hasText: "is used up" }).waitFor();
+    assert.match(await textOf(page, FREE), /^Our free AI Nothing here costs you anything: .* Today's share for everybody is used up\. The next one begins at \d\d:\d\d\.$/);
+    assert.equal(await textOf(page, ".setup .now"), "No AI is on. The page matches your words one by one.");
+  });
+
+  test("before a key is saved, it names the model that will answer and says how large a visit is", async (t) => {
+    const { page } = await open(t, world), form = () => textOf(page, ".setup form");
+    await page.locator("#ai").click();
+    await page.locator(COMPANY).waitFor();
+    assert.doesNotMatch(await form(), /model, the guide uses/);
+    const visit = "In our tests a visit took about 12 calls: the AI read 13,000 tokens and wrote 700.";
+    for (const [name, model] of [["Groq", "gpt-oss-120b, an open one by OpenAI"], ["OpenAI", "GPT-5.5 by OpenAI"], ["OpenRouter", "Gemma 4 31B, an open one by Google"]]) {
+      await page.locator(COMPANY).selectOption({ label: name });
+      assert.ok((await form()).includes(`Unless you write another model, the guide uses ${model}. ${visit}`), `${name}: ${await form()}`);
+    }
+    await page.locator('.setup input[name="model"]').fill("another/model");
+    await page.locator(KEY).fill(`test-key-${NOT_A_REAL_KEY}`);
+    await page.locator(SAVE).click();
+    await page.locator("dialog.setup").waitFor({ state: "hidden" });
+    await page.locator("#ai").click();
+    await page.locator(".setup .now").filter({ hasText: "Its name is another/model." }).waitFor();
   });
 
   test("a key goes to its company and nowhere else", async (t) => {
@@ -163,7 +219,8 @@ export function setup(world) {
     assert.deepEqual(await saved(page), ["groq", null]);
     await page.locator("#ai").click();
     assert.equal(await page.locator(KEY).inputValue(), "");
-    assert.match(await textOf(page, ".setup .now"), /^On now: Groq, .+ Stop using it$/);
+    await page.locator(".setup .now").filter({ hasText: "has not used it yet" }).waitFor();
+    assert.equal(await textOf(page, ".setup .now"), "This page costs you nothing, and the AI runs on your own account at Groq, where you pay if it costs anything. It is gpt-oss-120b, an open model by OpenAI. This visit has not used it yet. Stop using it");
     await page.getByRole("button", { name: "Stop using it" }).click();
     await page.waitForFunction(() => document.activeElement.id === "setup-title");
     assert.deepEqual(await saved(page), [null, null]);
