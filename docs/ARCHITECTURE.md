@@ -205,7 +205,8 @@ with the new files. It keeps its own words, so it does that only if the tables s
 (`shared/count/edition.js`).
 
 `epoch.json` can have a `source`, too: the address of the public repository. *Check our work* shows its
-links to the code once it is there.
+links to the code once it is there. And it has `examples`: the addresses of the websites in `examples/`
+that are online. *How it works* and the kit page link to the garden club.
 
 **What a desk says on its own** (`own.json`): nothing, unless it asks for that with `--own-figures`,
 as our build does. Then, for each question that at least 30 people answered: the whole hospital's
@@ -368,9 +369,9 @@ that call it. The page itself runs `hundred`.
 **The same figure for other people.** "Why is mine lower than everyone's?" "And for men?" "What about people over
 80?" The tables hold the answer, and code gives it (`sites/main/js/compare/`), with an AI and without one. In English,
 Spanish and Chinese it understands the question itself, before any model is asked. Otherwise the guide calls `compare`
-and learns only that there is an answer: the figures in it are references, and it isn't told whom of the groups the
-visitor belongs to. The page goes to "Why 12 and not 30?", where each group stands in a row of its own, and a tap puts
-these people on the stage. What the visitor said about themselves stays as it is.
+and gets finished sentences. The figures in them are references. It can read that two groups of everyone hardly differ,
+but not to which of them the visitor belongs. The page goes to "Why 12 and not 30?", where each group stands in a row
+of its own, and a tap puts these people on the stage. What the visitor said about themselves stays as it is.
 
 Three rules hold for all of it. Nothing is called a cause. No figure is about fewer than 100 people. And every row is
 counted over the same regions as the answer beside it. `ages.json` can't leave a region out, so there are no ages

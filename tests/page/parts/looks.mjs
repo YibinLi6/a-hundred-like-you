@@ -84,6 +84,7 @@ export async function lookCloser(page, what) {
   await lettersOf(page, 32);
   await lookAround(page, PHONES, `${what} with large letters`);
   await page.locator("main > section:not([hidden]) details, dialog[open] details").evaluateAll((all) => { for (const one of all) one.open = true; });
+  await page.locator(".folded").evaluateAll((all) => { for (const one of all) one.classList.remove("folded"); });
   await lookAround(page, PHONES, `${what} with large letters and unfolded`);
   await lettersOf(page, 16);
 }
@@ -134,6 +135,7 @@ export function looks(world) {
           const [[answers], [bar]] = [await boxes(page, "#pain .degrees"), await boxes(page, "#guide")];
           assert.ok(answers.bottom <= bar.top || answers.top >= bar.top - 1, `${code}, ${width} by ${height}: the answers stand from ${answers.top} to ${answers.bottom}, the bar begins at ${bar.top}`);
         }
+        if (await page.evaluate(() => document.documentElement.scrollHeight - innerHeight) < 20) return; // the whole scene is in sight
         await page.mouse.wheel(0, 200);
         await page.waitForFunction(() => scrollY > 10); // some scenes are hardly higher than the window
         const high = await page.evaluate(() => document.documentElement.scrollHeight);
@@ -413,6 +415,45 @@ export function looks(world) {
     }
   });
 
+  test("below what was heard people show at least their heads above the guide's bar, or nothing, and whoever scrolls sees them whole", async (t) => {
+    for (const goals of [["knee-kneel"], ["knee-kneel", "knee-night"], ["knee-kneel", "knee-night", "knee-walk"]]) {
+      const page = await openPage(t, world.sites, { kept: visitWith(goals, { state: "heard" }), place: { scene: "heard" } });
+      for (const [width, height] of [[1440, 900], [1366, 768], [1366, 650], [768, 1024], [390, 844], [360, 640]]) {
+        await page.setViewportSize({ width, height });
+        await page.waitForTimeout(400);
+        const { heads, feet, bar, ground } = await page.evaluate(() => {
+          const stage = document.getElementById("stage"), { top, bottom } = stage.getBoundingClientRect(), topOf = (part) => document.querySelector(part).getBoundingClientRect();
+          return { heads: top + parseFloat(/inset\(([\d.]+)/.exec(stage.style.clipPath)?.[1] ?? 0), feet: bottom, bar: topOf("#guide").top, ground: topOf("#heard .stand").bottom };
+        });
+        const at = `${goals.length} goals at ${width} by ${height}: heads at ${heads}, feet at ${feet}, the bar at ${bar}, the ground ends at ${ground}`;
+        assert.ok(heads >= bar - 1 || bar - heads >= 44, at);
+        assert.ok(feet >= Math.min(ground, bar + .2 * (bar - heads)) - 1, `${at}. Somebody ends in mid-air`);
+      }
+      await page.close();
+    }
+  });
+
+  test("\"Is it a knee or a hip?\" comes with its two answers, then whom it is for, and the guide's bar covers none of them", async (t) => {
+    for (const [code, words] of Object.entries({ en: "Mum can't get her socks on", es: "Mi madre no puede ponerse los calcetines", zh: "我妈妈自己穿不了袜子" })) {
+      const page = await openPage(t, world.sites, { width: 360, height: 640, kept: visitWith([], { off: true }), before: (page) => remember(page, code) });
+      if (code !== "en") await turned(page, code);
+      await page.locator("#say").fill(words);
+      await page.keyboard.press("Enter");
+      await scene(page, "heard");
+      for (const [width, height] of [[360, 640], [390, 844], [1366, 650], [1440, 900]]) {
+        await page.setViewportSize({ width, height });
+        await page.waitForTimeout(400);
+        const at = `${code}, ${width} by ${height}`, rows = await Promise.all(["h1", ".huge button", ".for-whom p", ".for-whom button"].map((part) => boxes(page, `#heard ${part}`)));
+        const [title, joints, question, whom] = rows.map((row) => ({ top: Math.min(...row.map(({ top }) => top)), bottom: Math.max(...row.map(({ bottom }) => bottom)) })), [bar] = await boxes(page, "#guide");
+        assert.ok(title.bottom <= joints.top + 1 && joints.bottom <= Math.min(question.top, whom.top) + 1, `${at}: ${JSON.stringify([title, joints, question, whom])}`);
+        assert.ok(whom.bottom <= bar.top + 1, `${at}: the buttons end at ${whom.bottom}, the bar begins at ${bar.top}`);
+      }
+      const order = await page.locator("#heard").evaluate((scene) => [...scene.querySelectorAll("h1, .huge, .for-whom")].map((one) => one.className || one.tagName));
+      assert.ok(order.findIndex((one) => /huge/.test(one)) < order.findIndex((one) => /for-whom/.test(one)), `by ear: ${order}`);
+      await page.close();
+    }
+  });
+
   test("whoever comes back to the first screen sees at once how to go on, and nothing moves when they want to start again", async (t) => {
     const page = await openPage(t, world.sites, { kept: visitWith(["knee-kneel"]), place: SCENES.arrive });
     const inSight = async (name) => {
@@ -567,9 +608,10 @@ export function looks(world) {
       probe.style.cssText = "forced-color-adjust: none; color: HighlightText; background: Highlight";
       return [...document.querySelectorAll('[aria-pressed="true"]:not(.tile)')].filter((one) => one.checkVisibility()).map((one) => `${one.textContent}: ${look(one) === look(probe)}`);
     });
+    await page.locator("#compare .set").first().waitFor();
     await page.locator("#answer .whom [role=button]").first().click();
-    const three = await chosen();
-    assert.ok(three.length === 3 && three.every((one) => one.endsWith(": true")), three.join("\n")); // the switch, the wider groups, and the answer that led here
+    const four = await chosen();
+    assert.ok(four.length === 4 && four.every((one) => one.endsWith(": true")), four.join("\n")); // the switch, the same people in a row among others and among the wider groups, and the answer that led here
     await page.keyboard.press("Escape");
     await page.locator("#ai").click();
     const open = await page.locator("#guide-box, .setup .field :is(input, select)").evaluateAll((all) => all.filter((one) => parseFloat(getComputedStyle(one).borderTopWidth) < 2).map((one) => one.id || one.name));

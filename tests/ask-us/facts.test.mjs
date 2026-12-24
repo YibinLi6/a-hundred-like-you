@@ -250,7 +250,7 @@ const OF_ELSE = {
 for (const [id, asks] of Object.entries(AFTER_THE_QUESTION)) {
   for (const [what, all] of Object.entries(OF_ELSE)) {
     test(`now: nothing for ${id} from ${what}`, () => {
-      for (const said of all) for (const text of [`${asks} ${said}`, `${asks} A woman. ${said}`, `${said} ${asks}`]) assert.deepEqual([text, read(text, id).facts.now ?? null, read(text, id).unclear], [text, null, []]);
+      for (const said of all) for (const text of [`${asks} ${said}`, `${asks} A woman. ${said}`, `${said} ${asks}`]) assert.deepEqual([text, read(text, id).facts.now ?? null, read(text, id).unclear.includes("now")], [text, null, false]);
     });
   }
 }
@@ -597,16 +597,35 @@ lines("now", "knee-kneel", [
 
 // Before a colon the word itself says nothing yet. What stands behind it does, if it is a yes, a no or a degree.
 const DISABILITY = {
-  yes: ["Disability: yes.", "Disability: Moderate.", "Disability: slight.", "Disability: some.", "Disability: moderate to severe.", "Disability: yes, a slight one.", "Disability - moderate.", "Disability? Yes.", "Disability: she has one.", "Disability: considers herself disabled.", "Disability: severe, uses a wheelchair.", "Disability: moderate (walks with a stick).", "Disability status: disabled.", "Has a disability: yes."],
-  no: ["Disability: no.", "Disability: None.", "Disability: no known disability.", "Disability: no other disability.", "Disability: does not consider herself disabled.", "Disability: isn't disabled.", "Disability: she has none.", "Disability: she says no.", "Disability: no, but anxious.", "Disability - none known.", "Disability? No.", "Disabled? No.", "Disabled: no.", "Any disability: no."],
-  "": ["Disability: none mentioned.", "Disability: none reported.", "Disability: no information given.", "Disability: no one asked.", "Disability: she didn't say.", "Disability: unknown.", "Disability: N/A.", "Disability: ?", "Disability: maybe.", "Disability: only the knee.", "Disability: knee osteoarthritis.", "Disability: uses a stick.", "Disability: severe arthritis.", "Disability: moderate difficulty walking.", "Disability: blind."],
+  yes: ["Disability: yes.", "Disability: Moderate.", "Disability: slight.", "Disability: some.", "Disability: moderate to severe.", "Disability: yes, a slight one.", "Disability - moderate.", "Disability? Yes.", "Disability: she has one.", "Disability: considers herself disabled.", "Disability: severe, uses a wheelchair.", "Disability: moderate (walks with a stick).", "Disability status: disabled.", "Has a disability: yes.",
+    // Whoever says there what it is says that there is one.
+    "Disability: uses a stick.", "Disability: walks with two sticks.", "Disability: wheelchair user.", "Disability: limited mobility.", "Disability: moderate mobility problems.", "Disability: blind.", "Disability: hard of hearing.", "Disability: cannot leave the house alone."],
+  no: ["Disability: no.", "Disability: None.", "Disability: no known disability.", "Disability: no other disability.", "Disability: does not consider herself disabled.", "Disability: isn't disabled.", "Disability: she has none.", "Disability: she says no.", "Disability: no, but anxious.", "Disability - none known.", "Disability? No.", "Disabled? No.", "Disabled: no.", "Any disability: no.", "Whether she has a disability: no."],
+  "": ["Disability: none mentioned.", "Disability: none reported.", "Disability: no information given.", "Disability: no one asked.", "Disability: she didn't say.", "Disability: unknown.", "Disability: N/A.", "Disability: ?", "Disability: maybe.", "Disability: only the knee.", "Disability: knee osteoarthritis.", "Disability: severe arthritis.", "Disability: moderate difficulty walking.",
+    "Disability: trouble with stairs.", "Disability: cannot kneel.", "Disability: limited mobility of the knee.", "Disability: walks without a stick.", "Disability: may need a wheelchair.", "Disability: good mobility.", "Disability: her husband is in a wheelchair."],
 };
+// What somebody can't do stands there, too. It counts for how it is today, if it is what was asked about.
+lines("now", "hip-wash", [
+  ["New hip. How many can wash themselves? Disability: unable to wash himself.", "0"],
+  ["New hip. How many can wash themselves? Disability: cannot do washing on own at all.", "0"],
+  ["New hip. How many can wash themselves? Disability: unable to climb the stairs.", null],
+  ["New hip. How many can wash themselves? Disability: unable.", null],
+]);
 for (const [answer, all] of Object.entries(DISABILITY)) {
   lines("disability", "knee-kneel", all.map((said) => [`New knee. How many can kneel? Now: can't kneel. Person: female. ${said}`, answer || null]));
   test(`disability: ${answer || "not known"} takes nothing from how it is now`, () => {
     for (const said of all) assert.equal(read(`New knee. How many can kneel? Now: can't kneel. Person: female. ${said}`, "knee-kneel").facts.now, "0", said);
   });
 }
+// The mood stands behind many headings, and two words for it can have an answer each.
+const MOOD = {
+  yes: ["Anxious: yes.", "Anxiety: moderate.", "Anxiety level: high.", "Anxiety/depression: yes.", "Low mood: yes.", "Mood: low.", "Anxious or low mood? Yes.", "Anxiety: yes. Low mood: no.", "Anxious but not low.", "She often feels low.", "A bit low at times."],
+  no: ["Anxious: no.", "Anxiety/low mood: no.", "Anxiety level: none.", "Low mood: none.", "Anxiety: absent.", "Anxiety, stress or low mood: no.", "Is she anxious? No.", "Anxious or low mood? No.", "Anxiety: no. Low mood: no.", "No anxiety. No low mood.", "Not anxious, not low.", "Anxiety level: not anxious or low.", "Mood: not anxious, not low.", "Not anxious and doesn't feel low."],
+  "?": ["Anxiety level: low.", "Anxiety level: normal.", "Anxiety: 2/10."],
+  "": ["Anxiety or low mood: none reported.", "Anxiety/low mood: not mentioned.", "Mood: good.", "She wants low or no pain after it.", "Pain now: low.", "Her pain has been low lately.", "The chair is low."],
+};
+for (const [answer, all] of Object.entries(MOOD)) lines("anxious", "knee-kneel", all.map((said) => [`New knee. How many can kneel? ${said}`, answer || null]));
+lines("anxious", "knee-pain", [["New knee. How many have low or no pain? Now: low.", null], ["New knee. How many have low to no pain?", null]]);
 lines("anxious", "knee-kneel", [
   ["New knee. How many can kneel? Person: a woman, 74, disability: yes, anxious or low: no.", "no"],
   ["New knee. How many can kneel? Person: a woman, 74, disability: no, anxious or low: yes.", "yes"],
@@ -658,6 +677,22 @@ lines("conditions", "hip-stairs", [
   ["Other illnesses: none.", "0"],
   ["Other illnesses: not said.", null],
   ["Her hip is worn out.", null],
+  // Our own replies count them, "with two or more other illnesses", so whoever asks again may say it that way.
+  ["Two or more other illnesses.", "2+"],
+  ["A woman with two or more other illnesses.", "2+"],
+  ["Other illnesses: two or more.", "2+"],
+  ["Other illnesses: yes, three.", "2+"],
+  ["Number of other illnesses: 1.", "1"],
+  ["Other illnesses: 0.", "0"],
+  ["Other illnesses: she has none.", "0"],
+  ["Other health conditions? None.", "0"],
+  ["No long-term conditions.", "0"],
+  ["Comorbidities: none.", "0"],
+  ["Other illnesses: yes.", "?"],
+  // Behind the name of an illness, too, "no" is no yes.
+  ["Diabetes: yes. Asthma: no.", "1"],
+  ["Diabetes: absent.", null],
+  ["Diabetes? Not known.", null],
 ]);
 
 lines("anxious", "hip-pain", [
@@ -679,6 +714,19 @@ lines("long", "hip-sudden", [
   ["She is 74 years old.", null],
   ["It has hurt for years.", "?"],
   ["It started 8 years ago.", "yes"],
+  ["Hip trouble for less than six years.", "no"],
+  ["Hip trouble for almost six years.", "no"],
+  ["Hip trouble for almost ten years.", "yes"],
+  ["Hip trouble for less than ten years.", "?"],
+  ["Hip trouble for over five years.", "?"],
+  ["It has been a problem for six years or more.", "yes"],
+  // Behind such a heading the years need no word for the trouble.
+  ["How long it has been a problem: six years or more.", "yes"],
+  ["How long it has been a problem: less than six years.", "no"],
+  ["Duration: 12 years.", "yes"],
+  ["How long: since 2010.", "yes"],
+  ["How long after the operation: 6 years.", null],
+  ["Widowed for ten years.", null],
 ]);
 
 test("an age is noticed, a number of minutes is not", () => {

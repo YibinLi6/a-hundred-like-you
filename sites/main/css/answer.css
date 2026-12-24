@@ -122,6 +122,11 @@
   .compared:empty:lang(es) { min-height: calc(var(--rows, 0) * (5.9rem + 7.3vw) + 25.5rem - 26vw); } /* its names are longer */
   .compared:empty:lang(zh) { min-height: calc(var(--rows, 0) * (5.9rem + 7.3vw) + 19rem - 26vw); }
 }
+.unfold { display: none; }
+@media screen and (max-width: 40rem) {
+  .folded .unfold { display: block; }
+  .folded .compared { display: none; }
+}
 .part .t-lead { max-width: 34em; margin-top: 1rem; }
 .part h2 + .t-label { max-width: 34em; margin-top: 1rem; line-height: 1.25; }
 .ruled { margin-top: 1.5rem; }
@@ -190,9 +195,10 @@ div.withdrawn > p + p { margin-top: .35rem; }
 .sowing .btn { margin-top: 1.25rem; }
 /* What to call for after the operation waits behind one line. */
 .calls { margin-top: 2.5rem; border-top: var(--line) solid var(--ink); }
-.calls > summary { display: block; min-height: var(--touch); padding: 1rem 0 1.25rem; font: 600 1.5rem/1.2 var(--display); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; }
+.calls > summary, .unfold { min-height: var(--touch); padding: 1rem 0 1.25rem; font: 600 1.5rem/1.2 var(--display); text-align: start; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; }
+.calls > summary { display: block; }
 .calls > summary::-webkit-details-marker { display: none; }
-@media (hover: hover) { .calls > summary:hover { text-decoration-thickness: 4px; } }
+@media (hover: hover) { :is(.calls > summary, .unfold):hover { text-decoration-thickness: 4px; } }
 /* Signs that need a call: the page's colours turned round, as wide as the page, the numbers largest. */
 .signs { --ground: var(--ink-here); --ink: var(--ground-here); --ring: var(--ink); margin: 1rem calc(-1 * var(--side)) 0; padding: 3rem var(--side) 3.5rem; background: var(--ground); color: var(--ink); }
 .signs section { display: grid; grid-template-columns: 18rem minmax(0, 1fr); column-gap: 3.5rem; margin-top: 1.75rem; padding-top: 1.25rem; border-top: var(--line) solid var(--ink); }
@@ -380,7 +386,7 @@ div.withdrawn > p + p { margin-top: .35rem; }
   #pain .look { grid-template-columns: minmax(0, 1fr) auto; }
 }
 @media (max-width: 48rem), (max-width: 60rem) and (max-aspect-ratio: 5/4) {
-  #pain .look { --people: calc(max(7rem, min(var(--free) - .25rem, max(10rem, (10rem + var(--last, 0px) + .5rem - var(--free)) * 999))) + var(--down, 0px)); grid-template: "result" auto "stand" minmax(var(--people), 1fr) "next" auto "sides" auto / minmax(0, 1fr); min-height: calc(100svh - var(--bar, 0px) - var(--top, var(--head)) + var(--after, 7rem) - .5rem + var(--down, 0px)); }
+  #pain .look { --people: calc(max(7rem, min(var(--free) - .125rem, max(10rem, (10rem + var(--last, 0px) + .5rem - var(--free)) * 999))) + var(--down, 0px)); grid-template: "result" auto "stand" minmax(var(--people), 1fr) "next" auto "sides" auto / minmax(0, 1fr); min-height: calc(100svh - var(--bar, 0px) - var(--top, var(--head)) + var(--after, 7rem) - .5rem + var(--down, 0px)); }
   #pain .look:has(.sides[hidden]) { min-height: calc(100svh - var(--bar, 0px) - var(--head) - 1rem); }
   #pain .sides { padding-top: 1rem; }
 }
@@ -424,7 +430,7 @@ div.withdrawn > p + p { margin-top: .35rem; }
 }
 @media (min-width: 22.01rem) and (max-width: 23.4rem) { .sides .switch button { font-size: 1.1875rem; } }
 /* Each side in one line, in Spanish, too. */
-@media (min-width: 23.41rem) and (max-width: 24.3rem) { :root:lang(es) .sides .switch button { font-size: 1.1875rem; } }
+@media (min-width: 23.41rem) and (max-width: 25rem) { :root:lang(es) .sides .switch button { font-size: 1.1875rem; } }
 @media (min-width: 24.31rem) and (max-width: 26rem) { :root:lang(es) .sides .switch button { padding-inline: .65rem; } }
 /* On a small phone every line of words costs people their height. What is left out here stands below. */
 @media (max-width: 23.5rem) {

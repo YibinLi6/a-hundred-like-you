@@ -86,7 +86,7 @@ export async function compared(page, { part, title, body, stage }) {
     if (!step) return el("li", { class: "few" }, el("div", { class: "set" }, el("span", { class: "name" }, name), " ", el("span", { class: "size" }, t`Fewer than ${ENOUGH_PEOPLE} people`)));
     const of100 = ofHundred(step.share), { text } = inFigures(of100), size = hasFew && sayPeople(step);
     const looks = [
-      el("span", { class: "name" }, name, size && el("span", { class: "size" }, " ", size)), el("b", { class: of100 % 100 === 0 && "wordy" }, text),
+      el("span", { class: "name" }, name, size && el("span", { class: "size" }, " ", size)), " ", el("b", { class: of100 % 100 === 0 && "wordy" }, text),
       el("span", { class: "side-by-side" }, Array.from({ length: LINES }, () => el("i"))),
     ];
     const said = t`${name}: ${text} of 100`; // "Everyone 30" could be thirty of them
@@ -95,19 +95,21 @@ export async function compared(page, { part, title, body, stage }) {
     return el("li", { style: { "--i": i, "--n": of100, ...(match.sex && { "--people": `var(--${match.sex})` }) } }, set);
   }
 
+  const titleOf = (shown, { by, match }) => (match ? t`How was it for others?` : by === WHY ? firstTitle(page, shown) : fromMe(COUNTED_BY[by][0], page.whose));
+
   let run = 0, last = "";
   /** Writes everything anew. `isWaiting` only keeps the room for what will stand there. */
   function write(question, staged, shown, { by, match, ofAll }, { all, unknown }, isWaiting = false) {
     const { answer, step, group } = shown;
     const isLikeYou = group !== "everyone" && !ofAll && by !== WHY && !match && (by === AGE || Object.keys(answer.steps[step]?.match ?? {}).some((fact) => fact !== by));
-    const isOn = (row) => (staged ? sameGroup(staged.step.match, row.match) : group === "everyone" ? Boolean(row.isEveryone) : Boolean(row.isTheirs));
+    const isOn = (row) => (staged ? sameGroup(staged.step.match, row.match ?? {}) : group === "everyone" ? Boolean(row.isEveryone) : Boolean(row.isTheirs));
     const tap = (row) => () => {
       if (row.isEveryone || row.isTheirs) visit.choose(question.id, row.isEveryone ? "everyone" : step);
       stage(row.isEveryone || row.isTheirs ? null : { step: row.step, said: sayGroup(question, answer, row.step) });
     };
-    const isAges = by === AGE && !match, hasFew = all.some((row) => row.step && row.step.people < FEW), first = firstTitle(page, shown);
+    const isAges = by === AGE && !match, hasFew = all.some((row) => row.step && row.step.people < FEW);
     body.classList.toggle("to-come", isWaiting);
-    fill(title, match ? t`How was it for others?` : by === WHY ? first : fromMe(COUNTED_BY[by][0], page.whose));
+    fill(title, titleOf(shown, { by, match }));
     fill(about, isLikeYou && forWhom(t`People like you otherwise`, page.whose));
     const now = JSON.stringify([question.id, by, match, isLikeYou]);
     if (now !== last) rows.classList.remove("seen"); // so they come in once more
@@ -121,9 +123,9 @@ export async function compared(page, { part, title, body, stage }) {
     fill(small, (hasChance || source) && together(hasChance && chance, source));
     const more = [...question.traits, AGE].filter((fact) => (fact !== by || match) && visit.comparison.canCount(question, fact));
     const words = (text, what) => el("button", { class: "words", type: "button", onClick: () => count({ question: question.id, by: what }) }, text);
-    fill(others, answer.steps[step] && !isWhy && words(first, WHY), more.length > 0 && el("span", {}, t`Count again by`), more.map((fact) => words(COUNTED_BY[fact][1], fact)));
+    fill(others, answer.steps[step] && !isWhy && words(firstTitle(page, shown), WHY), more.length > 0 && el("span", {}, t`Count again by`), more.map((fact) => words(COUNTED_BY[fact][1], fact)));
     if (!rows.isConnected) fill(body, about, rows, honest, small, others);
-    requestAnimationFrame(() => { if (rows.getBoundingClientRect().top < innerHeight * 0.8) seen(); });
+    requestAnimationFrame(() => { if (rows.offsetParent && rows.getBoundingClientRect().top < innerHeight * 0.8) seen(); });
   }
 
   return {
@@ -140,9 +142,11 @@ export async function compared(page, { part, title, body, stage }) {
     },
   };
 
-  /** Counts by something else. The words that were tapped are gone then, so the title gets the focus. */
+  /** Counts by something else. The words that were tapped are gone then, so the title gets the focus, and says by then what is counted now. */
   function count(what) {
     visit.comparison.show(what);
+    fill(title, titleOf(visit.shown(what.question), what));
+    body.classList.add("to-come");
     title.closest("section").scrollIntoView({ behavior: calm() ? "instant" : "smooth", block: "start" });
     title.focus({ preventScroll: true });
   }

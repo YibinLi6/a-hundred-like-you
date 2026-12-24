@@ -180,7 +180,8 @@ function withoutGoals(language, words) {
  *   few      they say that the figure is low
  *   isPlain  they only want both figures side by side
  *   hope     they have lost hope, so they hear how many could, and nothing is compared
- *   about    the words without those that only sound like a goal: in "Do men do better?" nobody asks who felt much better
+ *   about    the words without those that only sound like a goal: in "Do men do better?" nobody asks who felt much better.
+ *            For what nobody was asked about there are none: "Does my job matter?" doesn't ask about everyday work
  *
  * :param code: the language they write in, or null while nobody knows. In another one the same words can mean something
  *   else: "male" is Italian for "badly"
@@ -188,7 +189,7 @@ function withoutGoals(language, words) {
 export function comparisonIn(words, code = null) {
   for (const one of code === null ? learnt.codes : [code]) {
     const language = learnt.get(one), asked = language && readIn(language, words);
-    if (asked) return { ...asked, about: withoutGoals(language, words) };
+    if (asked) return { ...asked, about: asked.by === UNASKED ? "" : withoutGoals(language, words) };
   }
   return null;
 }

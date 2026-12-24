@@ -18,11 +18,14 @@ const learnt = new LanguageFiles(english, (code) => import(`./languages/${code}.
 export const learn = (code) => learnt.learn(LANGUAGES.filter((one) => one === code));
 
 const NOW = "now";
-/** What nobody was asked about, and somebody still can tell the visitor something about. */
+/** What the records don't tell, and somebody still can tell the visitor something about. */
 const FOR_A_DOCTOR = ["weight", "smoking", "drinking"];
 
-/** The sentences on one question, for somebody who writes in a language: "es", or null while it is not known. */
-export function sentencesOn(question, code) {
+/**
+ * The sentences on one question, for somebody who writes in a language: "es", or null while it is not known. hasAges tells
+ * that there are figures for each age: only while no region is left out.
+ */
+export function sentencesOn(question, code, { hasAges = true } = {}) {
   // A question that is new in the catalogue has no words in the other languages yet.
   const isHere = sentencesIn(code).could(question) && learnt.get(code);
   const own = isHere || english, main = sentencesIn(isHere ? code : "en"), { id } = question;
@@ -34,7 +37,8 @@ export function sentencesOn(question, code) {
   const could = ({ fact, value }) => ((words) => own.bySex?.(words, value) ?? words)((fact === NOW && own.afterwards?.(question)) || main.could(question));
   const of = (group) => own.of(who(group), ref(group), could(group));
   const listed = (topics) => (topics.length > 1 && main.join?.(topics, main.and)) || [topics.slice(0, -1).join(", "), topics.at(-1)].filter(Boolean).join(` ${main.and} `);
-  const topicOf = (fact) => (fact === AGE ? own.age : main.topics[fact]), theirTopics = listed(question.traits.map(topicOf));
+  const topicOf = (fact) => (fact === AGE ? own.age : main.topics[fact]), theirTopics = listed([...question.traits, ...(hasAges ? [AGE] : [])].map(topicOf));
+  const ofAll = () => (hasAges ? own.onlyAges(all) : own.oneForAll(all)); // nothing else that people said tells them apart
   // "30 more could, but with more difficulty." The first half of what became of the others. After a worry there is none.
   const more = () => {
     const [close, ...rest] = main.others(question);
@@ -50,7 +54,7 @@ export function sentencesOn(question, code) {
      * :param found: what Groups.explain returned, for the page alone
      */
     why: (found = null) => {
-      if (!question.traits.length) return own.oneForAll(all);
+      if (!question.traits.length) return ofAll();
       if (!found) return own.counted(all);
       const { kind, first, second } = found, atEveryone = own.everyone(all);
       const said = {
@@ -84,7 +88,7 @@ export function sentencesOn(question, code) {
       const atAges = (kind) => Object.keys(GROUPS[AGE]).map((value) => ref({ fact, value }, kind));
       const told = () => {
         if (fact === AGE && !isNamed && hasAll) return [own.ages(main.could(question), ...atAges()), own[away]];
-        if (!other || (isNamed && (fact === AGE || fact === NOW))) return [of(one), own.everyone(all), own[away]];
+        if (!other) return [of(one), own.everyone(all), own[away]];
         if (fact === AGE || fact === NOW) return [of(one), own.was(who(other), ref(other)), own[away]];
         return [own.both(who(one), ref(one), could(one), who(other), ref(other)), own[away]];
       };
@@ -108,22 +112,26 @@ export function sentencesOn(question, code) {
      * How it went for people who have several things in common: "women over 80".
      *
      * :param name: what they are called in a reference
+     * :param away: how far their figure lies from everyone's, as above
      * :param isFew: whether there are fewer than 100 of them, for the page alone
      */
-    group: (match, name, { ending = null, before = null, isFew = false } = {}) => {
+    group: (match, name, { ending = null, before = null, away = null, isFew = false } = {}) => {
       const who = own.whoAll(question, match), can = could({ fact: NOW in match ? NOW : null, value: match.sex });
       const told = isFew ? own.tooFew(who) : own.of(who, `[everyone:${id}:${name}]`, can);
-      return joined([own[before] ?? main[before], told, own.everyone(all), !isFew && own[ending]].filter(Boolean));
+      return joined([own[before] ?? main[before], told, own.everyone(all), !isFew && own[away], !isFew && (!away || ending !== "noCause") && own[ending]].filter(Boolean));
     },
 
     /** That there are no figures for each age while a region is left out. */
     noAges: own.noAges,
 
     /** That a question can't be counted by a fact, and what it can be counted by. */
-    notBy: (fact) => (question.traits.length ? own.notBy(topicOf(fact), theirTopics) : own.oneForAll(all)),
+    notBy: (fact) => (question.traits.length ? own.notBy(topicOf(fact), theirTopics) : ofAll()),
 
-    /** That nobody was asked about something, such as weight, and what they were asked about. */
-    notAsked: (what) => joined([own.notAsked(own.unasked[what], theirTopics || null), ...(FOR_A_DOCTOR.includes(what) ? [own.askThem] : [])]),
+    /** That the records say nothing about something, such as weight, and what the page can count by instead. */
+    notTold: (what) => {
+      if (what === "onTheirOwn") return own.onTheirOwn;
+      return joined([own.notTold(own.untoldOf[what]), FOR_A_DOCTOR.includes(what) && own.askThem, question.traits.length > 0 && own.countsBy(theirTopics)].filter(Boolean));
+    },
 
     /** For somebody who has lost hope: how many could, how many more with some trouble, and that it is no forecast. */
     hope: (group = "like_me") => joined([main.figureOf(question, group), more(), main.notAForecast]),
