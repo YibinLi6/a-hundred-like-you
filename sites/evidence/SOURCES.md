@@ -405,7 +405,7 @@ Read: summaries of Skou and others, New England Journal of Medicine, 2015 ([PubM
 | 24 against 6 more serious health problems, in groups of 50 people | Skou 2015, Results 4: 24 and 6 serious events. The size of the groups is not printed. It follows from "13 patients (26%)" (Results 2) |
 | Of the 24 problems, 8 were at the knee | The register, "Serious Adverse Events Related to the Index Knee": 8 against 1. Its list of serious events holds every serious illness within the year, such as pneumonia and cancer |
 | 32 of 100 who tried exercise first had a new knee within 2 years | Skou 2018, Results 2: 16 people (32%) |
-| For hips, 21 of 100 within 6 months in Denmark, and 38 within a year in Finland | Frydendal, Results 3: 12 people (21%) at 6 months. Talonpoika, Results 2: 23 people (38%) during the study, which ran for 12 months |
+| For hips, 21 of 100 within half a year in Denmark, and 38 within a year in Finland | Frydendal, Results 3: 12 people (21%) at 6 months. Talonpoika, Results 2: 23 people (38%) during the study, which ran for 12 months |
 | In the Danish hip trial there was no such gap, but most problems were known ones of a new hip | Frydendal, Results 4 |
 
 The Finnish trial is a proper test, with groups drawn by lot. But it was done at one hospital, and the other group did its exercises alone. Its summary says nothing about serious problems. In all three trials people knew whether they had been operated on, and that can colour their answers.
