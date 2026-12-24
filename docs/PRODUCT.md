@@ -110,6 +110,13 @@ One sheet of paper for the visitor and the surgeon: the goals in the visitor's w
 questions with room to write down the answers, and where each figure comes from. Visitors who write in
 another language get each question in that language and in English.
 
+### In another language
+
+Somebody who writes in Spanish gets the whole page in Spanish from then on, and the sheet a second time in
+English, for the surgeon. "English" is one tap away on every screen. The guide itself answers in ten languages.
+One AI translated the page and another one read it, but no person yet, and the page says so.
+[`LANGUAGES.md`](LANGUAGES.md) says how to correct a sentence and which language comes next.
+
 ### When it can't wait
 
 If somebody writes of chest pain, a leaking wound or not wanting to live, no AI is asked first. The number
@@ -131,6 +138,11 @@ the answer the guide says: *You wrote "I live alone". Shall I ask two of our own
 the words that would go, one for the recovery desk and one for the evidence desk. Nothing goes without a yes.
 *Who was asked* keeps the whole list: which desks, what was sent, what came back, and how much the AI read
 and wrote.
+
+**It asks other teams, too.** Beside the advice on kneeling stands a question: *My operation is in March. What
+could I sow once I may kneel again?* The page works out the months, and Sow Clock, a website of another team,
+says what can still be sown then. The visitor reads the question before it goes. The answer stands under that
+website's name, and code takes out whatever it says about health, figures about people, or orders.
 
 **Other websites can ask ours.** Any agent can put the same question to `people_like` for its own visitor,
 without a key. Our code counts in that visitor's browser. [`ASK-US.md`](ASK-US.md) says how, and
