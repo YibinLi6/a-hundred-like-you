@@ -54,6 +54,7 @@ main:focus, #cards:focus { outline: none; }
 .card dl > :nth-child(3) { grid-area: ask; margin-top: 1.25rem; }
 .card .source { grid-area: source; display: flex; gap: 0 1rem; align-items: baseline; margin-top: 1rem; }
 .source dd { display: flex; flex-wrap: wrap; gap: 0 1.25rem; align-items: baseline; }
+@media (pointer: coarse) { .source dd > a { padding-block: .85rem; } }
 .card dt { font: 640 var(--t-label)/1.2 var(--display); letter-spacing: -.01em; }
 .card dd { margin-top: .3rem; }
 
