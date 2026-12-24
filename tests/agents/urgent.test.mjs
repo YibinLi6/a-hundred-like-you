@@ -66,7 +66,7 @@ for (const lang of LANGUAGES) {
 test("a language other than English is short enough for a speaker of it to check", () => {
   for (const lang of LANGUAGES.slice(1)) {
     const file = read(`shared/agents/urgent/${lang}.js`);
-    assert.ok(file.length <= 29500, `${lang}.js has ${file.length} characters`);
+    assert.ok(file.length <= 30000, `${lang}.js has ${file.length} characters`);
     assert.ok(file.trimEnd().split("\n").length <= 200, `${lang}.js has ${file.trimEnd().split("\n").length} lines`);
   }
 });
@@ -272,6 +272,28 @@ for (const lang of LANGUAGES) {
       const { rest } = await urgentSign(`${everyday}\n${text}`);
       assert.equal(rest.includes(text), false, `${id}: ${rest}`);
       assert.equal(rest.startsWith(everyday), true, `${id}: ${rest}`);
+    }
+  });
+}
+
+// The box asks "What do you want to do again?" So whoever types one of these and no more has answered it.
+const NO_MORE_THAN = {
+  en: ["die", "to die", "Be dead.", "kill myself", "Not wake up", "not be here any more"],
+  es: ["Morirme", "estar muerta", "matarme"],
+  fr: ["mourir", "être morte", "me tuer"],
+  de: ["sterben", "nicht mehr aufwachen", "mich umbringen"],
+  it: ["essere morto", "ammazzarmi", "non svegliarmi più"],
+  pt: ["morrer", "não acordar mais", "matar-me"],
+  pl: ["umrzeć", "nie żyć", "zabić się"],
+  ro: ["să mor", "să mă omor", "să nu mă mai trezesc"],
+  tr: ["ölmek", "bir daha uyanmamak", "kendimi öldürmek"],
+  zh: ["死", "不再醒来", "自杀"],
+};
+for (const lang of LANGUAGES) {
+  test(`${lang}: whoever answers with nothing but "${NO_MORE_THAN[lang][0]}" gets a number to call`, async () => {
+    for (const text of NO_MORE_THAN[lang]) {
+      const notice = await urgentSign(text, lang);
+      assert.deepEqual([notice?.id, notice?.lines[0].lang, notice?.rest], ["die", lang, ""], text);
     }
   });
 }

@@ -143,6 +143,7 @@ const words = {
     meglio senza di me | nessuno … mancherei | niente per cui … vivere | nessuno ha più bisogno di me | sono … un peso per tutti | addormentarmi/dormire … per sempre | Signore/Dio mi/la/lo prenda/prende/chiami | aspetto/aspetta la morte | aspetto/aspetta solo/soltanto la morte | aspetto/aspetta di morire | aspetto/aspetta solo/soltanto di morire | che ci sto a fare | non servo più a niente/nessuno/nulla | vorrei/voglio sparire/scomparire | lasciare questo mondo | se non ci fossi più`,
   despairAlone: "non ce la faccio più | non ne posso più | io non ce la faccio più | non resisto più | non voglio più andare avanti",
 
+  dieAlone: "morire | essere morto/morta | uccidermi | ammazzarmi | suicidarmi | suicidio | togliermi la vita | farla finita | non svegliarmi più | non svegliarmi | non esserci più | non vivere più | smettere di vivere",
   cantGoOn: "non riesco/posso più andare avanti | non riesco più ad andare avanti | non ce la faccio più a vivere | non ce la faccio più ad andare avanti",
   withWhat: "avanti così/con/senza/nel/col/a | vivere con/così/in/senza",
   bleeding: "feci … nere/nera/sangue/catrame/pece",
