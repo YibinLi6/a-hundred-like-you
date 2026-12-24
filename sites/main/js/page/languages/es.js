@@ -1320,6 +1320,7 @@ const sentences = {
   "Our free AI gave no answer that time. Please try again, or go on by tapping.": "Esta vez nuestra IA gratuita no ha dado ninguna respuesta. Vuelva a intentarlo, por favor, o siga tocando los botones.",
   "Our free AI is not working just now. You can go on by tapping, or add your own key.": "Nuestra IA gratuita no funciona en este momento. Puede seguir tocando los botones, o añadir su propia clave.",
   "The site did not answer.": "Esa página no respondió.",
+  "The site wanted more of the AI than a question is worth.": "Esa página quería usar la IA más de lo que vale una pregunta.", // not read yet
   "It took too long, so nobody waited for it.": "Tardó demasiado, así que no se esperó más.",
   "The page was loaded again before an answer came.": "La página se volvió a cargar antes de que llegara una respuesta.", // not read yet
 
