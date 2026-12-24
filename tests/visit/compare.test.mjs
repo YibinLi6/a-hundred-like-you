@@ -144,8 +144,11 @@ test("why: with fewer than 100 people like them it says so, and still what diffe
   assert.doesNotMatch(said, /NOTHING FOR/);
 });
 
-test("why: a question that tells nobody apart has one figure for everyone", async () => {
-  assert.equal(await shownFor(await visitTo("knee-again", () => 4), "why theirs is different", "knee-again"), "For this question nobody is told apart by anything they said, so there is one figure for everyone: 4 of 100.");
+test("why: a question that counts by nothing that people said has only their age, and while a region is missing not even that", async () => {
+  const visit = await visitTo("knee-again", () => 4), hears = (by) => shownFor(visit, by, "knee-again");
+  for (const by of ["why theirs is different", "women and men"]) assert.equal(await hears(by), "For this question this page counts by nothing but age. Of everyone, it was 4 of 100.", by);
+  visit.leftOutOf = () => ["London"];
+  for (const by of ["why theirs is different", "women and men"]) assert.equal(await hears(by), "For this question there is only one figure, for everyone: 4 of 100.", by);
 });
 
 // --- One fact, whoever asks -----------------------------------------------------------------------------------
@@ -265,10 +268,37 @@ test("an age that has no figure of its own is never named with one", async () =>
   assert.doesNotMatch(await shownFor(visit, "age"), /NOTHING FOR/);
 });
 
-test("what nobody was told apart by for a question is said plainly, with what they were", async () => {
-  assert.equal(await shownFor(await visitTo(KNEEL, byAll, { taps: HERS }), "other illnesses"),
-    "I can't compare this by other illnesses, only by how it was before the operation, having a disability or not and being a woman or a man.");
-  assert.equal(await shownFor(await visitTo("knee-again", () => 4), "women and men", "knee-again"), "For this question nobody is told apart by anything they said, so there is one figure for everyone: 4 of 100.");
+test("what a question can't be counted by is said plainly, with all that it can", async () => {
+  const visit = await visitTo(KNEEL, byAll, { taps: HERS });
+  assert.equal(await shownFor(visit, "other illnesses"), "I can't compare this by other illnesses, only by how it was before the operation, having a disability or not, being a woman or a man and their age.");
+  visit.leftOutOf = () => ["London"]; // then there are no ages
+  assert.equal(await shownFor(visit, "other illnesses"), "I can't compare this by other illnesses, only by how it was before the operation, having a disability or not and being a woman or a man.");
+});
+
+test("what the records say nothing about is said so, and so is what they do tell but this page leaves out", async () => {
+  const visit = await visitTo(KNEEL, byAll, { taps: HERS }), counts = "For this question this page counts by how it was before the operation, having a disability or not, being a woman or a man and their age.";
+  const hears = async (words, question = "") => (visit.say(words), shownFor(visit, "why theirs is different", question));
+  assert.equal(await hears("Would it be better if I lost weight?"), `The records behind these figures say nothing about people's weight. Your surgeon or your GP is the one to ask. ${counts}`);
+  assert.equal(await hears("I live alone, does that matter?"), "People were asked whether they live alone, but this page doesn't count by that.");
+  // "job" names another goal, everyday work. An AI may take it for that, too.
+  for (const question of ["", "knee-work"]) assert.equal(await hears("Does my job matter?", question), `The records behind these figures say nothing about the work people do or the money they have. ${counts}`);
+  assert.deepEqual([visit.question, visit.comparison.open.question], [KNEEL, KNEEL]);
+  assert.equal(await shownFor(await visitTo("knee-again", () => 4, { words: ["Does smoking matter?"] }), "age", "knee-again"), "The records behind these figures say nothing about smoking. Your surgeon or your GP is the one to ask.");
+});
+
+test("of everyone, too, a difference that is hardly one is called that, also for an AI, and nobody asks what caused it", async () => {
+  const visit = await visitTo(KNEEL, () => 40), HARDLY = "That is hardly a difference.";
+  visit.count.ages = async () => ({ ages: ["under 60", "60 to 69", "70 to 79", "80 or over"].map((id) => ({ id, people: 1000, can: 400, share: 0.4 })), unknown: 12 });
+  for (const [words, by, figures] of [
+    ["Does it depend on how it was before?", "how it was before", 2], ["Is it because I'm a woman?", "women and men", 2], ["Is it because of my age?", "age", 4],
+    ["Is it because I'm 82?", "age", 2], ["Is it because I couldn't kneel at all before?", "how it was before", 2], ["What about women over 80?", "age", 2],
+  ]) {
+    visit.say(words);
+    const { report } = await actionsOf(visit).compare({ by, question: "" }), said = filledIn(visit, visit.comparison.withTheTaps(report));
+    assert.ok(report.endsWith(HARDLY) && said.endsWith(HARDLY), `${words} ${said}`);
+    assert.equal(said.match(/\b40\b/g).length, figures, `${words} ${said}`);
+    assert.doesNotMatch(said, /Nobody can say/, words);
+  }
 });
 
 // --- For every question and every fact -------------------------------------------------------------------------

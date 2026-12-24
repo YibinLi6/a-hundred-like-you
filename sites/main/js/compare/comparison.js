@@ -67,7 +67,7 @@ export class Comparison {
   }
 
   #sentences(question) {
-    return sentencesOn(question, this.#visit.finder.language);
+    return sentencesOn(question, this.#visit.finder.language, { hasAges: this.canCount(question, AGE) });
   }
 
   // A sentence for the visitor. What an AI reads is `said`, and what the page says in its place is `forPage`.
@@ -91,7 +91,7 @@ export class Comparison {
    */
   async tell(question, { namesIt = false, ...asked }) {
     const say = this.#sentences(question);
-    if (asked.by === UNASKED) return say.notAsked(asked.value);
+    if (asked.by === UNASKED) return say.notTold(asked.value);
     const { missing, held } = this.#heldOf(question, asked);
     if (!missing) return this.#tellAll(question, asked);
     const first = missing === AGE ? say.noAges : say.notBy(missing);
@@ -109,13 +109,13 @@ export class Comparison {
   }
 
   async #tellAll(question, { by, value = null, match = null, few = false, isPlain = false, ending = null, before = null }) {
-    const { id } = question, say = this.#sentences(question), groups = this.#groups;
+    const { id } = question, say = this.#sentences(question), groups = this.#groups, { everyone } = this.#visit.count.answer(id);
     const shown = () => this.#visit.shown(id), mine = () => shown()?.answer.steps[shown().step] ?? null;
     if (match && say.canName) {
       const { [AGE]: age, ...told } = match;
       if (age && !await groups.learnAges(question, { match: told })) return null;
-      const name = groups.name(question, match);
-      return this.#tell(say.group(match, name, { ending, before }), () => say.group(match, name, { ending, before, isFew: !groups.whole(question, match) }));
+      const name = groups.name(question, match), step = groups.whole(question, match), how = { ending, before, away: step && apart([step, everyone], { isPart: true }) };
+      return this.#tell(say.group(match, name, how), () => say.group(match, name, { ...how, isFew: !step }));
     }
     if (isPlain) return sentencesIn(this.#visit.finder.language).comparisonOf(question);
     if (by === WHY) {
@@ -125,8 +125,9 @@ export class Comparison {
     if (by === AGE && !await groups.learnAges(question, mine())) return null;
     const ends = groups.ends(question, by, value), isNamed = ends.length > 0 && ends[0] === value;
     if (!ends.length) return null;
-    const away = by === AGE && isNamed ? apart([groups.everybody(question, by, value), this.#visit.count.answer(id).everyone], { isPart: true }) : null;
-    const how = { ends, isNamed, away, hasAll: Object.keys(GROUPS[by]).every((one) => groups.everybody(question, by, one)), ending, before };
+    const stepOf = (one) => groups.everybody(question, by, one), all = Object.keys(GROUPS[by]).map(stepOf), hasAll = all.every(Boolean);
+    const told = by === AGE && !isNamed && hasAll ? all : ends.map(stepOf);
+    const how = { ends, isNamed, hasAll, ending, before, away: told.length > 1 ? apart(told) : apart([...told, everyone], { isPart: true }) };
     return this.#tell(say.by(by, how), () => say.by(by, { ...how, likeYou: this.#alike(question, by, isNamed ? value : null) }));
   }
 

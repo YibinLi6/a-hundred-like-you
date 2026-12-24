@@ -54,16 +54,19 @@ export default {
   asEveryone: "像您这样的人和所有人差不多。",
   littleDifference: "每次只按一个方面来数，结果也差不多。",
   untold: "关于这个问题，您没有说过自己的情况，所以页面上是所有人的数字。",
-  oneForAll: (all) => `这个问题没有按人们说过的任何情况分开统计，所以所有人只有一个数字：每100人中有${all}人。`,
+  onlyAges: (all) => `这个问题，本页只能按年龄分开统计。在所有人中，每100人有${all}人。`,
+  oneForAll: (all) => `这个问题只有一个数字，是所有人合在一起的：每100人中有${all}人。`,
 
   notBy: (topic, topics) => `这个问题不能按${topic}来比较，只能按${topics}来比较。`,
   age: "年龄",
-  notAsked: (what, topics) => (topics ? `关于${what}，当时没有问过人们，只问过${topics}。` : `关于${what}，当时没有问过人们。`),
+  countsBy: (topics) => `这个问题，本页可以按${topics}来分开统计。`,
+  notTold: (what) => `这些数字所依据的记录里，没有提到${what}。`,
+  untoldOf: { weight: "人们的体重", smoking: "吸烟", drinking: "喝酒", job: "人们的工作或收入", skin: "人们的肤色或信仰" },
   askThem: "可以问您的外科医生或家庭医生。",
-  unasked: { weight: "体重", smoking: "吸烟", drinking: "喝酒", onTheirOwn: "是不是一个人住", job: "工作或收入", skin: "肤色或信仰" },
+  onTheirOwn: "当时问过人们是不是一个人住，但本页没有按这一点来统计。",
 
   noCause: "没有人能说清这个差别是什么原因。",
   noPromise: "这是不同的人后来的情况，不代表您会因此有什么变化。",
-  noStick: "当时没有问过人们用不用拐杖，只问过有没有残疾。",
+  noStick: "当时没有问过人们用不用拐杖，但问过有没有残疾。",
   howManyIllnesses: "本页只知道人们有几种疾病，不知道是哪些。",
 };

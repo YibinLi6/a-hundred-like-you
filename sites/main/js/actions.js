@@ -110,7 +110,8 @@ export function visitActions(visit, { isCalm = () => false, notice = () => {} } 
       const comparison = await visit.compared(), words = questionIn(visit), { asked } = visit.finder.readRequest(words, visit.joint ?? undefined);
       // "Geht es Männern besser?" Somebody who compares doesn't ask who felt much better than before.
       const isOnlyBetter = asked.length > 0 && asked.every((one) => one.endsWith("-better"));
-      const { id } = questionMeant(visit, question, comparison.asked(words)?.about ?? (isOnlyBetter ? "" : words));
+      const about = comparison.asked(words)?.about; // "" for "Does my job matter?": that means the figure on the page, whatever an AI takes it for
+      const { id } = questionMeant(visit, about === "" ? "" : question, about ?? (isOnlyBetter ? "" : words));
       return comparison.answer({ by, words }, id, (one) => showAnswer.execute({ question: one }));
     },
   };
