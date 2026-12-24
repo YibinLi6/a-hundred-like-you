@@ -36,6 +36,7 @@ test("it speaks of itself in its own words, and leaves the choice to them", asyn
   assert.deepEqual(await said("Should I have the operation?"), [`That is for you and your surgeon to decide. This desk only shows what research found. See ${LINK}).`]);
   assert.deepEqual(await said("¿Debo operarme?"), await said("Should I have the operation?"));
   assert.deepEqual(await said("Who can see what I ask?"), [`This desk answers in your own browser and sends your question nowhere. What the website you are on does with it, only that website can say. See ${LINK}).`]);
+  assert.deepEqual(await said("Which AI is this, and who pays for it?"), [`This desk costs nothing and has no AI of its own: the website you are on has brought it. Which one it is, and who pays for it, only that website can say. See ${LINK}).`]);
   assert.deepEqual(await said("Are you a doctor?"), [`No person and no doctor sits at this desk. An AI looks for the cards that fit a question. See ${LINK}).`]);
 });
 

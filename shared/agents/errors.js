@@ -12,6 +12,7 @@ const SAY = {
   refused: "The AI provider refused the request. Try again, or choose another model in the AI settings.",
   provider: "The AI provider has a problem right now. Please try again in a moment.",
   offline: "The page could not reach the AI provider. Check your internet connection and try again.",
+  "relay-used-up": "Our free AI allowance for today is used up. You can go on by tapping, or add your own key.",
   "relay-unreachable": "Our free AI can't be reached just now. You can go on by tapping, or add your own key.",
   local: "The page could not reach the AI on this computer. Check that it is running and that it allows this page to use it.",
   time: "The AI took too long. Try again, or choose a faster model in the AI settings.",

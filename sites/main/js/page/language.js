@@ -3,6 +3,7 @@
 // out (shared/agents/language.js). Somebody who reads English fetches none of these files.
 
 import { el, fill, onResize, turn } from "../../ui/dom.js";
+import { tell } from "../../ui/ears.js";
 import { speak, t, together } from "../../ui/translate.js";
 import { offer, OFFERS, rather } from "../early.js";
 import { memory } from "./memory.js";
@@ -12,6 +13,8 @@ const ENGLISH = "en";
 
 /** It stands wherever somebody can write, so no sign has to be found in their words for it. */
 const URGENT = t`Chest pain, trouble breathing or a bad fall: call ${999}. Anything else that can't wait: call ${111}.`;
+/** For whoever listens and has turned the page back. It is never said in another language. */
+const IN_ENGLISH = "This page is in English now.";
 
 /** How the letters of .t-poster stand, in em. See ui.css. */
 const CLOSE = .035;
@@ -43,8 +46,15 @@ export function ownLanguage() {
   return function open(page) {
     const { visit, places } = page;
     let wanted = ENGLISH, readAt = null; // the scene on which somebody can read the line
+    let unsaid = null; // what whoever listens still has to hear about it
 
-    async function turnTo(code, { byMessage = false, isKnown = false } = {}) {
+    /** Not before their message has led somewhere: the title there gets the focus, and would cut it off. */
+    function sayIt() {
+      if (unsaid) tell(unsaid);
+      unsaid = null;
+    }
+
+    async function turnTo(code, { byMessage = false, isKnown = false, isReload = false } = {}) {
       wanted = memory.language = code; // from now on no message turns the page
       let language;
       if (code !== ENGLISH) {
@@ -76,18 +86,22 @@ export function ownLanguage() {
       const urgent = document.getElementById("say-urgent");
       fill(urgent, language && URGENT);
       urgent.hidden = !language;
+      if (!isReload) unsaid = language ? together(language.madeBy, URGENT) : IN_ENGLISH;
+      if (!byMessage || scene !== "arrive") sayIt();
     }
 
     button.addEventListener("click", () => turnTo(now === ENGLISH ? other : ENGLISH));
     visit.on("change", ({ what }) => {
       const { language } = visit.finder, { scene, view } = places.now;
       if (what === "words" && !memory.language && language !== ENGLISH && OFFERS[language]) turnTo(language, { byMessage: true });
-      if (what !== "scene" || line.hidden || view === "listening") return;
+      if (what !== "scene" || view === "listening") return;
+      sayIt();
+      if (line.hidden) return;
       readAt ??= view ?? scene;
       if (readAt !== (view ?? scene)) line.hidden = true;
     });
     onResize(line, keepRoom);
     // After a reload in the middle of a visit nobody has to read that line a second time.
-    if (OFFERS[memory.language] && memory.language !== ENGLISH) return turnTo(memory.language, { isKnown: places.now.scene !== "arrive" });
+    if (OFFERS[memory.language] && memory.language !== ENGLISH) return turnTo(memory.language, { isReload: true, isKnown: places.now.scene !== "arrive" });
   };
 }
