@@ -33,7 +33,7 @@ const sentences = {
   "{1} you say yes,{2} meet{3} a hundred{4} people like you.": "{1} de decir que sí,{2} conozca{3} a cien{4} personas como usted.",
   "Before": "Antes",
   "After {1} hip and knee operations in England, people told the NHS what they could do again.": "Después de {1} operaciones de cadera y rodilla en Inglaterra, la gente contó al NHS qué podía volver a hacer.",
-  "This isn't the NHS. {1} {2}": "No somos el NHS. {1} {2}",
+  "This isn't the NHS. {1}": "No somos el NHS. {1}",
   "Who made it?": "¿Quiénes somos?",
   "In an emergency, call 999.": "En una emergencia, llame al 999.", // not read yet
   "What do you want to do again?": "¿Qué quiere volver a hacer?",

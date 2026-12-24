@@ -44,7 +44,8 @@
 .next .btn { display: inline-flex; align-items: center; max-width: 15.5rem; padding-block: .3125rem .375rem; line-height: 1.05; text-align: start; }
 .pain { grid-area: pain; }
 .pain.later { visibility: hidden; }
-.pain button { min-height: var(--touch); padding: .6rem 0 .7rem; font: 560 1.5rem/1.25 var(--display); letter-spacing: -.01em; }
+.pain button { min-height: var(--touch); padding: .6rem 0 .7rem; font: 560 1.5rem/1.25 var(--display); letter-spacing: -.01em; text-wrap: balance; }
+.pain b { white-space: nowrap; }
 .pain span { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; }
 .pain i { font-style: normal; }
 .pain .tight { display: none; }
