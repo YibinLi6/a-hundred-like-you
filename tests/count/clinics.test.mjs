@@ -7,7 +7,6 @@ import { after, before, test } from "node:test";
 import { answerFrom } from "../../kit/lib/answer.js";
 import { FORMAT } from "../../kit/lib/region.js";
 import { Count } from "../../shared/count/count.js";
-import { sayOwn } from "../../shared/count/say.js";
 import { Clinics, sha256 } from "../kit/clinics.mjs";
 
 let noisy, exact;
@@ -103,11 +102,13 @@ test("a hospital's own figure counts only with the signature of its desk, even i
   assert.ok((await forged.own("SOUTH", "read")).ok);
 });
 
-test("a figure that a desk holds back is missing, and nobody hears that fewer than 30 people answered", async () => {
-  const count = await open(exact), own = await count.own("NORTH", "infection"), infection = count.catalogue.questions.find(({ id }) => id === "infection");
-  assert.deepEqual([own.ok, own.figure, own.isHeldBack], [true, null, true]);
-  assert.match(sayOwn(infection, own).aloud, /^The desk for north clinic gives no figure here, because it would be about five people or fewer, and somebody might recognise them\./);
-  assert.equal((await count.own("NORTH", "read")).isHeldBack, false);
+test("a figure that a desk holds back is missing like one about too few people, and the total has everybody", async () => {
+  const count = await open(exact), infections = ["north", "south", "west"].map((clinic) => exact.json("site", clinic, "own.json").heldBack.infection);
+  assert.deepEqual(infections.map(({ few }) => few), ["counted", "counted", "counted"], "five or fewer at each of them");
+  assert.deepEqual(await count.own("NORTH", "infection"), { code: "NORTH", name: "north clinic", url: "http://eyes.test/north/", ok: true, figure: null });
+  await count.table("infection");
+  const { people, can } = count.answer("infection").everyone;
+  assert.deepEqual([people, can], [296, 6]);
 });
 
 test("a region whose random numbers don't cancel is left out, although every hash fits", async () => {

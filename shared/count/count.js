@@ -162,10 +162,10 @@ export class Count {
   /**
    * What one hospital's desk says on its own, checked all the way from epoch.json to its signature.
    *
-   * :return: { code, name, url, ok: true, figure, isHeldBack } where figure is { people, of100, before? }.
-   *   It is null if fewer than 30 people answered there, or, with `leftOut: true`, if the catalogue leaves
-   *   this hospital's answers out. It is null, too, if the desk holds it back because it would be about a few
-   *   people only. When the desk can't be used: { ..., ok: false, reason: "late" | "missing" | "changed" }.
+   * :return: { code, name, url, ok: true, figure } where figure is { people, of100, before? }. It is
+   *   null if fewer than 30 people answered there, or, with `leftOut: true`, if the catalogue leaves
+   *   this hospital's answers out. (A desk can also hold a figure back. Ours don't: the build looks.)
+   *   When the desk can't be used: { ..., ok: false, reason: "late" | "missing" | "changed" }.
    */
   async own(code, questionId) {
     const question = questionOf(this.catalogue, questionId);
@@ -178,9 +178,9 @@ export class Count {
         const statement = await this.#edition.json(new URL("desk.json", url), listed.sha256);
         if (!(await signatureFits(statement, listed.sign))) throw new Unusable("changed");
         await checkStatement(statement);
-        const { figures, heldBack } = await this.#edition.json(new URL("own.json", url), statement.own);
-        checkFigures(figures, heldBack);
-        return { ...told, ok: true, figure: figures?.[questionId] ?? null, isHeldBack: Object.hasOwn(heldBack ?? {}, questionId) };
+        const { figures } = await this.#edition.json(new URL("own.json", url), statement.own);
+        checkFigures(figures);
+        return { ...told, ok: true, figure: figures?.[questionId] ?? null };
       } catch (error) {
         return { ...told, ok: false, reason: reasonOf(error) };
       }
