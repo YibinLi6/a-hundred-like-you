@@ -162,7 +162,7 @@ async function links(root) {
   }
 }
 
-/** Draws whatever comes near, one drawing in a frame, and everything that is still missing when the page is printed. */
+/** Draws whatever comes near, one drawing in a frame, and everything that is still missing when the page is printed or gone through with the keys. */
 export function how(root) {
   links(root).catch(report);
   const empty = new Set(root.querySelectorAll("[data-draw]")), near = [];
@@ -181,4 +181,13 @@ export function how(root) {
   }, { rootMargin: "60% 0%" });
   for (const place of empty) watch.observe(place);
   addEventListener("beforeprint", () => empty.forEach(draw));
+  // Whoever goes by keys can be faster than that, and a drawing that comes later pushes away what has the focus.
+  const drawAll = () => {
+    const at = document.activeElement;
+    if (!empty.size || !root.contains(at) || !at.matches(":focus-visible")) return;
+    empty.forEach(draw);
+    at.scrollIntoView({ block: "nearest" });
+  };
+  root.addEventListener("focusin", drawAll);
+  drawAll();
 }
