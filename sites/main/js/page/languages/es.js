@@ -1144,6 +1144,8 @@ const sentences = {
   "a study or an expert without a source": "un estudio o una persona experta sin fuente",
   "the word of a hospital or a doctor without a source": "palabras atribuidas a un hospital o a un médico, sin fuente",
   "a claim about risk without a source": "una afirmación sobre riesgos sin fuente",
+  "advice on a medicine, a wound or the first days without a source": "un consejo sobre un medicamento, una herida o los primeros días sin fuente", // not read yet
+  "something about your data that no AI can know": "algo sobre sus datos que ninguna IA puede saber", // not read yet
   "a sign called harmless without a source": "un síntoma que se da por inofensivo sin fuente",
   "a chance without a source": "una posibilidad sin fuente",
   "praise or blame without a source": "un elogio o una crítica sin fuente",
