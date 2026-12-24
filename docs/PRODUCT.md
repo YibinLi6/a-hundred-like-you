@@ -146,8 +146,8 @@ website's name, and code takes out what it recognises as talk about health, as f
 orders. In unusual words some of it can still get through.
 
 **Other websites can ask ours.** Any agent can put the same question to `people_like` for its own visitor,
-without a key. Our code counts in that visitor's browser. [`ASK-US.md`](ASK-US.md) says how, and
-[other teams' sites](checks/other-teams.md) already did.
+without a key. Our code counts in that visitor's browser. [`ASK-US.md`](ASK-US.md) says how. We tried it
+at [three other teams' sites](checks/other-teams.md).
 
 ## Without an AI
 

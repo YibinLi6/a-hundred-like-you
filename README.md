@@ -62,7 +62,7 @@ The hospital desks are not in the guide's network when the page loads. The visit
 
 It asks other teams, too. "What could I sow once I may kneel again?" is a question for [Sow Clock](https://wbavon.github.io/sow-clock/), a website that isn't ours. The visitor reads the question before it goes, and the answer stands under that website's name.
 
-And others can ask us. Any agentic website can ask ours how it went for people like its own visitor, without a key: [docs/ASK-US.md](docs/ASK-US.md). [Three other teams' sites already did](docs/checks/other-teams.md).
+And others can ask us. Any agentic website can ask ours how it went for people like its own visitor, without a key: [docs/ASK-US.md](docs/ASK-US.md). We tried it at [three other teams' sites](docs/checks/other-teams.md), and our figures arrived as we had sent them.
 
 ## The AI finds the words. Code does the counting.
 
