@@ -79,8 +79,8 @@ for (const [name, options] of [["without an AI", { none: true }], ["with one", {
     const { said } = await withFigure(HERS, options);
     for (const [words, starts, ends] of [
       ["Only 12? Why so few?", /more could, but with more difficulty\./, /\.$/],
-      ["Is it because I'm a woman?", /^(?:Among people like you otherwise, \d+ of 100 women could kneel .*, and \d+ of 100 men|Of 100 women, \d+ could kneel .*, and of 100 men, \d+)\./, /Nobody can say what caused the difference\.$/],
-      ["Would it be better if I lost the stick?", /^Nobody here was asked about a stick, only whether they have a disability\. (?:Among people like you otherwise, \d+ of|Of) 100 people without a disability/, /not what would change for you\.$/],
+      ["Is it because I'm a woman?", /^(?:Among people like you otherwise, \d+ of 100 women could kneel .*, and \d+ of 100 men|Of 100 women, \d+ could kneel .*, and of 100 men, \d+)\./, /(?:Nobody can say what caused the difference|That is hardly a difference)\.$/],
+      ["Would it be better if I lost the stick?", /^Nobody here was asked whether they use a stick, but they were asked whether they have a disability\. (?:Among people like you otherwise, \d+ of|Of) 100 people without a disability/, /not what would change for you\.$/],
       ["I'm 82, does that matter?", /^Of 100 people (?:like you )?aged 80 or over, \d+ could kneel/, /\.$/],
       ["So it's hopeless for me?", /^\d+ of 100 people like you could kneel .* more could, but with more difficulty\./, /That is how it went for others, not what will happen to you\.$/],
     ]) {
@@ -94,9 +94,10 @@ for (const [name, options] of [["without an AI", { none: true }], ["with one", {
 
 test("a question about what nobody was asked, or about women over 80, is answered at once and brings no new goal", async () => {
   for (const [ask, answer] of [
-    ["Would it be better if I lost weight?", /^Nobody here was asked about their weight, only about how it was before the operation, having a disability or not and being a woman or a man\. Your surgeon or your GP is the one to ask\.$/],
-    ["Would it be better if I lost the stick?", /Nobody here was asked about a stick/],
-    ["What about women over 80?", /^Of 100 women aged 80 or over, .+ Of everyone, it was \d+\.$/],
+    ["Would it be better if I lost weight?", /^The records behind these figures say nothing about people's weight\. Your surgeon or your GP is the one to ask\. For this question this page counts by how it was before the operation, having a disability or not, being a woman or a man and their age\.$/],
+    ["Does my job matter?", /^The records behind these figures say nothing about the work people do or the money they have\. For this question this page counts by how it was before the operation, /],
+    ["Would it be better if I lost the stick?", /Nobody here was asked whether they use a stick/],
+    ["What about women over 80?", /^Of 100 women aged 80 or over, .+ Of everyone, it was \d+\.(?: That is hardly a difference\.| Chance alone could make that difference\.)?$/],
     ["Is it hopeless?", /That is how it went for others, not what will happen to you\.$/],
   ]) for (const options of [{}, { none: true }]) {
     const { said, visit } = await withFigure(HERS, options), goals = visit.goals.map(({ question }) => question), before = model.askedAbout(ask).length;
@@ -111,7 +112,7 @@ test("a question about what nobody was asked, or about women over 80, is answere
 
 test("one that names another goal and a group turns the page to that goal and says what it can't be compared by", async () => {
   const { said, visit } = await withFigure(), text = read(await said("What about sleep for men?"));
-  assert.match(text, /^I can't compare this by being a woman or a man, only by how it was before the operation and having a disability or not\. .*\d+ of 100/);
+  assert.match(text, /^I can't compare this by being a woman or a man, only by how it was before the operation, having a disability or not and their age\. .*\d+ of 100/);
   assert.doesNotMatch(text, /~~|\[/);
   assert.equal(visit.question, "knee-night");
 });
@@ -128,7 +129,7 @@ test("whoever asks whether others do better hears about the figure on the page, 
   // In a language in which only an AI understands the question, its tool does the same.
   const { said, visit } = await withFigure(), ask = "Und wie ist das bei Männern, geht es denen nach der Operation besser?";
   model.when(ask, ({ last, tools }) => (last.role !== "tool" && tools.includes("website_compare") ? { tool: "website_compare", input: { by: "women and men", question: "knee-kneel" } } : { text: "Das ist alles." }));
-  assert.match(read(await said(ask)), /^\d+ von 100 Frauen konnten sich .* hinknien .* unter 100 Männern waren es \d+\.$/);
+  assert.match(read(await said(ask)), /^\d+ von 100 Frauen konnten sich .* hinknien .* unter 100 Männern waren es \d+\.(?: Das ist kaum ein Unterschied\.)?$/);
   assert.deepEqual([visit.question, visit.comparison.open.by], ["knee-kneel", "sex"]);
 });
 

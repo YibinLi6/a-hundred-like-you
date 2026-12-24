@@ -76,7 +76,7 @@ export default {
   topics: { now: "com'era prima dell'operazione", disability: "avere o no una disabilità", conditions: "altre malattie", sex: "essere donna o uomo", long: "da quanto tempo durava il problema", anxious: "sentirsi in ansia o giù" },
   sameAnswers: (n, topics) => `Sono ${n} persone che hanno risposto come lei su questi punti: ${topics}.`,
   everybody: (n, joint) => `Sono tutte le persone con ${{ knee: "un ginocchio nuovo", hip: "un'anca nuova" }[joint]} che hanno risposto a questa domanda: ${n}.`,
-  ages: ({ joint, fewer }) => `La maggior parte di chi ha avuto ${{ knee: "un ginocchio nuovo", hip: "un'anca nuova" }[joint]} aveva fra 60 e 79 anni, e ${FEWER[fewer] ?? "l'età cambiava poco questa cifra"}.`,
+  ages: ({ joint, fewer }) => `La maggior parte di chi ha avuto ${{ knee: "un ginocchio nuovo", hip: "un'anca nuova" }[joint]} aveva fra 60 e 79 anni, e ${FEWER[fewer] ?? "questa pagina può contare questa cifra per ogni età"}.`,
 
   wentWrong: ({ when, joint, wound, urine, allergy, bleeding, readmitted, again }) =>
     `${when}, ${wound} persone su 100 hanno riferito problemi con la ferita, ${urine} problemi urinari, ${allergy} una reazione a un farmaco e ${bleeding} sanguinamenti; ${readmitted} erano tornate in ospedale e ${again} avevano avuto un'altra operazione ${JOINT[joint].same}.`,

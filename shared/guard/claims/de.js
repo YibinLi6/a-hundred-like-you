@@ -4,17 +4,19 @@ import { MEDICINES } from "../../agents/medicines.js";
 
 export default {
   share: `ist/sind die Ausnahme/Regel | kaum ein/eine/einer Mensch/Patient/Patientin/Frau/Mann | selten jemand | fast/beinahe/nahezu immer/nie/jedes | die Hälfte | die/eine Mehrheit/Mehrzahl/Minderheit | die/eine große/überwiegende/überwältigende/deutliche/kleine Mehrheit/Mehrzahl/Minderheit | die meisten/allermeisten | der/ein Großteil | ein großer/kleiner Teil
-    ein/das Drittel/Viertel/Fünftel/Zehntel | zwei/drei/vier/neun Drittel/Viertel/Fünftel/Zehntel | dreiviertel | fast/beinahe/nahezu alle/keine/keiner/jeder/jede/niemand | kaum jemand/einer/eine | wenige/wenigen Frauen/Männer/Menschen/Leute/Personen/Patienten/Patientinnen`,
+    ein/das Drittel/Viertel/Fünftel/Zehntel | zwei/drei/vier/neun Drittel/Viertel/Fünftel/Zehntel | dreiviertel | fast/beinahe/nahezu alle/keine/keiner/jeder/jede/niemand | kaum jemand/einer/eine | wenige/wenigen Frauen/Männer/Menschen/Leute/Personen/Patienten/Patientinnen | das Doppelte/Dreifache von/wie/dessen/als | doppelt/dreimal so viel/oft/hoch wie`,
   of: "der/des/die/das/den/von/Ihrer/Ihre/Ihres/deiner/deine/dieser/diese/dieses/einer/eines/am/meiner",
-  thing: `Tag*/Nacht/Nächte/Morgen/Abend*/Woche*/Monat*/Jahr*/Zeit*/Stunde*/Minute*/Mal/Male/Weg* | Seite*/Blatt*/Ziel*/Karte*/Frage*/Antwort*/Wort*/Wörter/Satz*/Sätze/Liste*/Text*/Punkt*/Schritt*/Stufe* | Gelenk*/Knie*/Hüfte*/Knochen*/Bein*/Fuß*/Gewicht*/Körper*
+  thing: `Papier* | Tag*/Nacht/Nächte/Morgen/Abend*/Woche*/Monat*/Jahr*/Zeit*/Stunde*/Minute*/Mal/Male/Weg* | Seite*/Blatt*/Ziel*/Karte*/Frage*/Antwort*/Wort*/Wörter/Satz*/Sätze/Liste*/Text*/Punkt*/Schritt*/Stufe* | Gelenk*/Knie*/Hüfte*/Knochen*/Bein*/Fuß*/Gewicht*/Körper*
     Glas/Tasse/Tablette*/Dosis/Preis* | Studie*/Krankenhaus/Krankenhäuser/Klinik* | davon`,
   few: "wenige/wenigen/wenigsten | nur/bloß ein paar | nur einige",
-  many: "viele/vielen/mehrere/etliche/zahlreiche/zahllose/unzählige/Dutzende/Hunderte/Tausende/Millionen/Unmengen | eine Menge",
+  many: "eine Handvoll | Handvoll | ein paar/Dutzend | viele/vielen/mehrere/etliche/zahlreiche/zahllose/unzählige/Dutzende/Hunderte/Tausende/Millionen/Unmengen | eine Menge | Dutzend | das Doppelte/Dreifache | die doppelte/dreifache Zahl/Anzahl/Menge",
   people: "Frauen/Frau/Männer/Mann/Menschen/Mensch/Leute/Personen/Person/Patienten/Patient/Patientinnen/Patientin/Teilnehmer/Betroffenen/Operierten | Frauen/Frau/Männer/Mann/Menschen/Leute/Personen/Patienten/Patientinnen wie Sie/Ihnen/du/dir/ihr/er/ihm",
   them: "von ihnen/uns/denen/diesen | derer | der Operierten/Betroffenen/Befragten",
   all: "alle/jede/jeder/keine/keiner/niemand",
   every: "alle/jede/jeder/keine/kein @people",
   can: "kann/können/konnte/konnten/könnte/könnten/schafft/schaffen/schaffte/schafften/darf/dürfen/wird/werden",
+  goes: "möglich/unmöglich/machbar/schwer/schwerer/schwierig/leicht/leichter/einfach/Problem/klappt/klappte/funktioniert/funktionierte/gelingt/gelang",
+  forMany: "für/bei viele/vielen/mehrere/mehreren/wenige/wenigen/etliche/etlichen/zahlreiche/zahlreichen | für/bei ein/einem/eine/einer Dutzend/Menge/Reihe",
   again: "knien/kniet/kniete/knieten/hinknien/hinzuknien/niederknien | geht/gehen/ging/gingen/laufen/läuft/lief/liefen | schläft/schlafen/schlief/schliefen | tanzt/tanzen/tanzten | steigt/steigen/stiegen | erholt/erholen/erholten/genesen | fährt/fahren/fuhren",
   felt: "ist/sind/war/waren zufrieden*/glücklich*/froh/schmerzfrei/besser/begeistert | ist/sind/war/waren sehr zufrieden | geht/ging es besser/gut | bereu*/stirbt/sterben/starb/starben/scheitert/scheitern/scheiterten",
   fare: "hat/haben/hatte/hatten weniger/mehr/keine/Schmerzen/Probleme | sagt/sagen/sagte/sagten/fühlt/fühlen/fühlte/fühlten/würde/würden | empfehlen/empfiehlt | @felt",
@@ -22,7 +24,7 @@ export default {
   alike: "half", // helped
   risk: `nichts passieren/schiefgehen | nichts mehr/schlimmes/ernstes passieren/schiefgehen | seien Sie unbesorgt/versichert/beruhigt | schlafen Sie ruhig | ohne/ohne jedes/jegliches Risiko/Gefahr | nichts zu befürchten | keine Sorgen machen | kein/keine/geringes/niedriges/hohes/kleines/großes/minimales Risiko/Risiken/Gefahr | Risiko/Gefahr ist gering/klein/niedrig/hoch/groß/minimal/null | Risiko/Gefahr ist sehr/ziemlich/äußerst gering/klein/niedrig/hoch/groß | risikofrei/risikolos/gefahrlos
     ist/sind sicher/ungefährlich/gefährlich/harmlos/selten/riskant | ist/sind sehr/ganz/völlig/absolut/äußerst/ziemlich sicher/ungefährlich/gefährlich/harmlos/selten/riskant`,
-  usually: "meistens/meist/normalerweise/gewöhnlich/üblicherweise/häufig/oft/selten | in der Regel | im Normalfall/Allgemeinen",
+  usually: "meistens/meist/normalerweise/gewöhnlich/üblicherweise/häufig/oft/selten | in der Regel | im Normalfall/Allgemeinen | üblich/verbreitet/unüblich/ungewöhnlich/gängig",
   ever: "immer/nie/niemals",
   others: "andere/anderen",
   you: "Sie/du/er/ich/wir",
@@ -34,7 +36,7 @@ export default {
   expert: "Studie/Studien/Untersuchung/Untersuchungen/Forschung/Forscher/Wissenschaftler/Wissenschaft/Experten/Fachleute/Ärzte/Chirurgen/NHS",
   knows: "einig | sagt/sagen/zeigt/zeigen/zeigte/zeigten/beweist/beweisen/belegt/belegen/bestätigt/bestätigen/empfiehlt/empfehlen/gezeigt/bewiesen/ergab/ergaben/ergeben/fand/fanden/gefunden",
   source: "@expert … @knows | ist/sind bewiesen/erwiesen/belegt | ist/sind wissenschaftlich/klinisch/medizinisch bewiesen/erwiesen/belegt | laut @expert | laut einer/der/dem/den/neuen/vielen @expert",
-  quiet: "was eine/die Studie/Untersuchung … gefunden/herausgefunden/zeigt/sagt/ergab/ergeben | dem/Ihrem/einem @expert | keine Studie/Studien/Untersuchung | Ihre/Ihren Ärzte/Ärzten/Chirurgen | wenn/ob … sicher/harmlos | zu/wie/so wenige/wenig/viele/vielen | nicht alle/jede/jeder | die andere Hälfte | nur wenige Minuten/Tage/Wochen/Worte/Schritte",
+  quiet: "was eine/die Studie/Untersuchung … gefunden/herausgefunden/zeigt/sagt/ergab/ergeben | dem/Ihrem/einem @expert | keine Studie/Studien/Untersuchung | Ihre/Ihren Ärzte/Ärzten/Chirurgen | wenn/ob … sicher/harmlos | zu/wie/so wenige/wenig/viele/vielen | nicht alle/jede/jeder | die andere Hälfte | nur wenige Minuten/Tage/Wochen/Worte/Schritte | wichtig/Ziel/Wunsch/Sorge/Thema/Traum … @forMany | @forMany … wichtig/wichtiger/wichtigste/Ziel/Wunsch/Sorge/Thema/Traum/schwerste/schlimmste/erste/größte/Frage",
   // Words that are put into the mouth of a hospital, the NHS or a doctor: ../stories.js
   ours: "Seite/Website/Auskunft/Zahl/Zahlen/Antwort/Antworten/Ergebnis/Ergebnisse/Angaben/Karte/Karten/Informationen/Liste/Listen",
   helper: "Assistent/Assistentin/Pflegekraft/Schwester/Pfleger/Stimme/Sprecher/Sprecherin/Berater/Beraterin",

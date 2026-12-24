@@ -118,6 +118,7 @@ h1, h2, h3, h4 { font-family: var(--display); font-weight: 640; line-height: 1.0
 :where(:root:lang(zh) [lang|="en"]) { --display: Jost, var(--others); --text: Atkinson, var(--others); font-family: var(--text); }
 :where(:root:lang(zh) :is(h1, h2, h3, h4, .t-poster, .t-title, .t-say, .t-head, .t-sub, .t-label, .btn, .switch button) [lang|="en"]) { font-family: var(--display); }
 p, li, dd { text-wrap: pretty; }
+p:is(.t-say, .t-head, .t-sub, .t-label) { text-wrap: balance; } /* no large line of two words at the end */
 b, strong { font-weight: 700; }
 button, input, textarea, select { font: inherit; color: inherit; letter-spacing: inherit; border-radius: 0; margin: 0; }
 button { cursor: pointer; border: 0; background: none; padding: 0; text-align: start; touch-action: manipulation; }
