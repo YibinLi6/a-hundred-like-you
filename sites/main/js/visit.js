@@ -118,9 +118,10 @@ export class Visit extends Emitter {
     if (!typed || findsKey(typed)) return false;
     this.words.push(typed);
     this.finder.hear(typed);
-    // A tap counts more than a knee in a story. "It's my hip" is as good as a tap.
+    // What was tapped, answered or kept counts more than a knee in a story. "It's my hip" is as good as a tap.
     const joint = this.finder.jointIn(typed), isPlain = this.finder.isOnlyTheJoint(typed);
-    const isAnother = joint !== null && joint !== this.#joint && (isPlain || !this.#jointByTap);
+    const isSettled = this.#joint !== null && (this.#jointByTap || this.#taps.size > 0 || this.#goals.some(({ state }) => state === "kept"));
+    const isAnother = joint !== null && joint !== this.#joint && (isPlain || !isSettled);
     if (isAnother) this.#useJoint(joint);
     this.#jointByTap ||= isPlain;
     this.#changed("words");

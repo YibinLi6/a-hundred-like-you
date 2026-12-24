@@ -81,6 +81,19 @@ test("other words about a joint don't turn round what was tapped", async () => {
   }
 });
 
+test("nor what was kept: whoever tells of another joint keeps their number", async () => {
+  for (const words of ["My sister had a new hip last year. How long was she in hospital?", "My hip hurts too. Does that matter?", "Does limping hurt my hip?", "My husband had his hip done and he is dancing again", "And the hip?"]) {
+    const { visit } = await withGoals("I want to kneel in my garden again after my new knee");
+    tapAll(visit);
+    await visit.answer("knee-kneel");
+    visit.go("answer", "knee-kneel");
+    visit.say(words);
+    assert.deepEqual([visit.joint, visit.scene, visit.question, asked(visit)], ["knee", "answer", "knee-kneel", ["knee-kneel"]], words);
+    visit.say("No, it's my hip that needs doing, not my knee");
+    assert.equal(visit.joint, "hip", "a plain word counts");
+  }
+});
+
 test("while the goals are on the page, or the pictures, somebody who says the joint stays there", async () => {
   for (const scene of ["arrive", "heard"]) {
     const { visit } = await withGoals(STAIRS);
