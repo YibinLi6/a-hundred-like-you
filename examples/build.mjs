@@ -8,7 +8,7 @@
 //   --router address   a model that needs no key, such as one on this computer. Without this,
 //                      visitors use their own AI.
 //   --model name       the model to use there
-//   --out folder       where to build it. Without this, dist/ in the example's folder.
+//   --out folder       where to build it. Without this, dist/examples/, next to our own sites.
 //
 // The files in site/ of an example hold the real address of A Hundred Like You. So what stands there is what
 // you would write into your own site.
@@ -26,7 +26,7 @@ const REAL = originsOf("prod").main;
 const HOCON = { "garden-club": "garden_club.hocon", "walking-group": "walking_group.hocon" };
 
 /** Builds an example and returns the folder it is in. */
-export async function build({ example, ask = originsOf("local").main, router = null, model = null, out = path.join(HERE, example, "dist") }) {
+export async function build({ example, ask = originsOf("local").main, router = null, model = null, out = path.join(HERE, "../dist/examples", example) }) {
   const address = new URL(ask).origin, hocon = path.join(out, HOCON[example]), manifest = path.join(out, "agent-manifest.json");
   await rm(out, { recursive: true, force: true });
   await cp(path.join(HERE, example, "site"), out, { recursive: true });
