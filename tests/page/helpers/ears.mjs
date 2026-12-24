@@ -96,6 +96,7 @@ export async function tabTo(page, name, { back = false } = {}) {
  *   titles    it has no title or several, or a heading leaves out a level
  *   name      a control or a picture has no name
  *   joined    two words of a name are read out as one, because the space between them got lost
+ *   spoken    the words on a control are not in its name, so nobody can press it by saying them
  *   pictures  the drawn people are read out one by one
  *   order     on a phone something stands above what is read out before it
  *
@@ -104,6 +105,16 @@ export async function tabTo(page, name, { back = false } = {}) {
 export const faultsByEar = (page, elsewhere) => page.evaluate((elsewhere) => {
   const faults = [], scene = document.querySelector("main > section:not([hidden])");
   const wordsOf = (text) => text.trim().split(/\s+/), start = (one) => wordsOf(one.textContent).join(" ").slice(0, 40) || one.computedName;
+  const plain = (text) => wordsOf(text.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, "")).join(" ");
+  const seenOn = (one) => {
+    const nodes = document.createTreeWalker(one, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT), seen = [];
+    while (nodes.nextNode()) {
+      const { data, parentElement: at, localName } = nodes.currentNode;
+      if (localName === "wbr") seen.push(" "); // where an address may break, its name has a space
+      else if (data && !at.closest(".ears") && at.checkVisibility({ visibilityProperty: true })) seen.push(data);
+    }
+    return seen.join("");
+  };
   const isRead = (one) => one.checkVisibility({ visibilityProperty: true }) && !one.closest('[aria-hidden="true"], [inert], .trial');
   const all = (selector) => [...scene.querySelectorAll(selector)].filter(isRead);
   const HEADINGS = "h1, h2, h3, h4", CONTROLS = "button, a[href], input, textarea, select, summary", PICTURES = 'svg, canvas, img:not([alt=""]), [role="img"]';
@@ -117,6 +128,7 @@ export const faultsByEar = (page, elsewhere) => page.evaluate((elsewhere) => {
     const name = wordsOf(one.computedName), text = wordsOf(one.textContent);
     if (!name[0]) faults.push({ fault: "name", html: one.outerHTML.slice(0, 120) });
     if (text.some((word, i) => i > 0 && name.includes(text[i - 1] + word)) || JOINED.test(one.computedName)) faults.push({ fault: "joined", name: one.computedName });
+    if (one.matches(CONTROLS) && !plain(one.computedName).includes(plain(seenOn(one)))) faults.push({ fault: "spoken", name: one.computedName, words: seenOn(one) });
   }
   if (pictures.length > 10) faults.push({ fault: "pictures", count: pictures.length });
 
