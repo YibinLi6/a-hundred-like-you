@@ -10,7 +10,8 @@ lines](#run-it-yourself) make it all again, this page included.
   points off. Chance alone would leave 0.6.
 - **The counting is right.** NHS England publishes some of the same figures for 2023/24 and 2024/25. Ours are within 1 point of
   them. An AI that had not seen the project counted the figures again with [programs of its own](recount/), and they were the
-  same. [Its review](../review/statistician.md) says what stays open.
+  same. One that had worked on this folder did so for "Why 12 and not 30?", where the page counts other people, too: [every row
+  was the same](recount/compared.py). [Their review](../review/statistician.md) says what stays open.
 - **They describe a group, not you.** For pain, knowing how somebody starts out hardly helps to tell how it will go for one
   person.
 - **We see 24 of 100 people who had the operation.** At hospitals where we see more, the figures are no lower. But how the
