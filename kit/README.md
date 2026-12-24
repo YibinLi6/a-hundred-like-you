@@ -392,11 +392,13 @@ Normally a desk says nothing about itself. With `--own-figures`, `publish` also 
 | `before` | How many of 100 of the same people could do it before treatment. It is only there if the question has a trait with that answer, such as `now`. |
 
 **What a real clinic can safely say about itself** is this: one figure for each question, if at least
-30 people answered it. Such a figure is about all of them together, so nobody can tell from it who said
-what. There is one exception. If all of them said the same, everybody knows what each one said. So look
-for 0 and 100 first. `publish` shows you the figures and writes nothing as long as you leave `--list`
-out. Put the likely range next to each figure, because with 30 people chance alone moves it a lot.
-`likelyRange` in `lib/answer.js` works it out.
+30 people answered it. Such a figure is about all of them together, so nobody can tell from it who
+said what. There are two exceptions. If all of them said the same, everybody knows what each one said.
+And close to 0 or 100, only a few people are left on one side. Of 35 people, "3 of 100" is exactly
+one. The kit does not hold such figures back, so look for them first, and leave `--own-figures` out if
+your rule would hide so few people. `publish` shows you the figures and writes nothing as long as you
+leave `--list` out. Put the likely range next to each figure, because with 30 people chance alone
+moves it a lot. `likelyRange` in `lib/answer.js` works it out.
 
 **Never publish counts of small groups**, such as drivers with both diabetes and glaucoma. Where only a
 few people are alike, somebody who knows one of them could find the rest of their answers. The hidden

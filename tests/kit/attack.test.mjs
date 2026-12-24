@@ -163,3 +163,8 @@ test("the documents say what a public file about the same people makes of an exa
   assert.match(README, /- \*\*A public file about the same people\.\*\* It shows who is in each group, record by record/);
   assert.match(FOR_HOSPITALS, /on who knows whom, and on what else is public about the same patients/);
 });
+
+test("a desk's own figure close to 0 or 100 can be about one person, and the README says so", () => {
+  assert.deepEqual(countedBehind({ read: { people: 35, of100: 3 } }, "read"), { least: 1, most: 1 });
+  assert.match(README, /Of 35 people, "3 of 100" is exactly one\. The kit does not hold such figures back/);
+});
