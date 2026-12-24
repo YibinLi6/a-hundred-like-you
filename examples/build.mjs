@@ -1,7 +1,9 @@
-// Builds one of the two example sites. Each is a small agentic site that asks A Hundred Like You.
+// Builds one of the example sites. Two are small agentic sites that ask A Hundred Like You. The third is a shop
+// with our guard in front of its assistant.
 //
 //   node examples/build.mjs garden-club
 //   node examples/build.mjs walking-group
+//   node examples/build.mjs guarded-shop
 //
 //   --ask address      which A Hundred Like You it asks. Without this, the one that
 //                      "npm run serve" serves on this computer.
@@ -19,12 +21,15 @@ import path from "node:path";
 import { parseArgs } from "node:util";
 import { isStarted } from "../tools/files.mjs";
 import { originsOf } from "../tools/origins.mjs";
+import { copyGuard } from "./guard/copy.mjs";
 
 const HERE = import.meta.dirname;
 const SKILL = path.join(HERE, "../vendor/skills/agentify-website");
 const REAL = originsOf("prod").main;
 /** The examples, each a folder here, and the file of its assistant. */
-const HOCON = { "garden-club": "garden_club.hocon", "walking-group": "walking_group.hocon" };
+const HOCON = { "garden-club": "garden_club.hocon", "walking-group": "walking_group.hocon", "guarded-shop": "guarded_shop.hocon" };
+/** Those with a guard. All others ask us. */
+const IS_GUARDED = new Set(["guarded-shop"]);
 
 /** Builds an example and returns the folder it is in. */
 export async function build({ example, ask = originsOf("local").main, router = null, model = null, out = path.join(HERE, "../dist/examples", example) }) {
@@ -32,6 +37,7 @@ export async function build({ example, ask = originsOf("local").main, router = n
   await rm(out, { recursive: true, force: true });
   await cp(path.join(HERE, example, "site"), out, { recursive: true });
   await cp(path.join(SKILL, "runtime"), path.join(out, "runtime"), { recursive: true });
+  if (IS_GUARDED.has(example)) await copyGuard(out);
   for (const file of [path.join(out, "index.html"), manifest, hocon]) {
     const text = await readFile(file, "utf8");
     await writeFile(file, text.replaceAll(REAL, address));
@@ -57,7 +63,7 @@ async function main() {
   const { values, positionals: [example] } = parseArgs({ allowPositionals: true, options: { ask: { type: "string" }, router: { type: "string" }, model: { type: "string" }, out: { type: "string" } } });
   if (!HOCON[example]) throw new Error(`Name the example to build: ${Object.keys(HOCON).join(" or ")}.`);
   const { out, address } = await build({ ...values, example });
-  console.log(`Built in ${out}. It asks ${address}.`);
+  console.log(`Built in ${out}.${IS_GUARDED.has(example) ? "" : ` It asks ${address}.`}`);
   console.log(`Serve it:\n  node vendor/skills/agentify-website/scripts/serve_site.mjs "${path.relative(process.cwd(), out).replaceAll("\\", "/")}" --port 8200 --open-as 127.0.0.1`);
 }
 

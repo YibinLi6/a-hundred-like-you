@@ -7,6 +7,7 @@ import { sentencesOf } from "../agents/caption.js";
 import { callsIn } from "../agents/help.js";
 import { plain } from "../agents/phrases.js";
 import { fold } from "../agents/quotes.js";
+import { BARE_LINK, LINK, PHONE } from "./contacts.js";
 import { findShares } from "./in-words.js";
 import { findJudgements, isACall } from "./judgements.js";
 import { THEY_SAID } from "./languages.js";
@@ -42,10 +43,6 @@ export const WHY = {
   compare: "a comparison without a source",
 };
 
-const LINK = /(?:https?:\/\/|www\.)[^\s<>()[\]]+|(?<![\p{L}\p{N}@])[\p{L}\p{N}._%+-]+@[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)+/giu;
-// "nhs.uk/knee". The ending has small letters, or a missing space would make an address: "your knee.It is better".
-const BARE_LINK = /(?<![\p{L}\p{N}@./-])(?:[\p{L}\p{N}-]{2,}\.)+(?:com|org|net|info|gov|edu|eu|uk|de|es|fr|it|pl|pt|ro|tr|cn)(?![\p{L}\p{N}-])(?:\/[^\s<>()[\]]*)?/gu;
-const PHONE = /(?<![\p{L}\p{N}])(?:\+\d{1,3}|0)[\d\s().-]{8,16}\d(?![\p{L}\p{N}])/gu;
 const PART_OF = new RegExp(`${START}${DIGITS}\\s*(?:in|out\\s+of|of|/|de\\s+cada|sur|von|su|em\\s+cada|na|din)\\s*$`, "u");
 // "9[count:knee-kneel]" would show another figure.
 const GLUED = { before: /\p{N}[\p{N}.,]*$/u, after: /^[.,]?\p{N}+/u };
