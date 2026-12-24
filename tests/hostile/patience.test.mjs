@@ -10,7 +10,11 @@ after(close);
 
 const NO_ANSWER = /^Sow Clock did not answer/, usual = globalThis.setTimeout;
 const pause = (time) => new Promise((resolve) => { usual(resolve, time); });
-const hurry = (t) => t.mock.method(globalThis, "setTimeout", (work, ms = 0, ...more) => usual(work, ms / 20, ...more)).mock;
+/** :param isTime: our limits of some seconds don't run out before it is true, however long a busy computer takes to get there */
+const hurry = (t, isTime = () => true) => t.mock.method(globalThis, "setTimeout", (work, ms = 0, ...more) => {
+  const timer = usual(() => { if (ms < 1_000 || isTime()) work(...more); else timer.refresh(); }, ms / 20);
+  return timer;
+}).mock;
 
 /** Its AI uses every tool that it is offered, and tells about beans when it has read something. */
 model.when("What does your catalog say", ({ tools, last }) => {
@@ -18,13 +22,13 @@ model.when("What does your catalog say", ({ tools, last }) => {
   return { calls: tools.map((tool) => ({ tool, input: { about: "beans" } })) };
 });
 
-test("when its answer never comes, its hidden page goes, and nothing more is done for it", async (t) => {
+test("when its answer never comes, its hidden page goes, and nothing more is done for it", { timeout: 60_000 }, async (t) => {
   putOnline(keeper());
   const { agents, said } = await openPage();
   await said("What can I sow in June?"); // so that its files are here, and only its answer is missing
-  const clock = hurry(t);
+  const before = overBridges.length, clock = hurry(t, () => overBridges.length > before);
   putOnline(keeper({ execute: "() => new Promise(() => {})" }));
-  const before = overBridges.length, { text } = await said("What can I sow in June?");
+  const { text } = await said("What can I sow in June?");
   assert.match(text, NO_ANSWER);
   assert.equal(overBridges.length, before + 1, "it was at work");
   assert.equal(frames.size, 0);
