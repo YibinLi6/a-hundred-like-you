@@ -22,17 +22,20 @@ export function between(from, to, t) {
 }
 
 const WHITE = "#FFFFFF", BLACK = "#000000", strong = new WeakMap();
+const brightness = (colour) => { const [r, g, b] = rgb(colour); return 0.3 * r + 0.59 * g + 0.11 * b; };
 /**
  * The same scene with its three groups further apart, for people who need more contrast. On a dark
  * ground there is a lot of room above it, and the light ones must not outshine the counted ones. There
- * nothing darker can be told from the ground, so those in the shade have a light line around them.
+ * nothing darker can be told from the ground, so those in the shade have a light line around them. Where
+ * they are lighter than the ground anyway, that line is all they need.
  */
 export function bolder(scene) {
   if (!strong.has(scene)) {
-    const [r, g, b] = rgb(scene.ground), dark = 0.3 * r + 0.59 * g + 0.11 * b < 128, pale = blend(scene.pale, WHITE, dark ? 0.35 : 0.65), deeper = (colour, by = dark ? 0.35 : 0.44) => blend(colour, BLACK, by);
+    const { ground, quiet } = scene, dark = brightness(ground) < 128, light = brightness(quiet) > brightness(ground);
+    const pale = blend(scene.pale, WHITE, light ? 0.2 : dark ? 0.35 : 0.65), deeper = (colour, by = dark ? 0.35 : 0.44) => blend(colour, BLACK, by);
     // Faces that are lighter than the clothes around them get lighter still. The dark ones on a light ground get darker, and their clothes only half as much.
-    const shade = scene.shade.map((colour, i) => (i > 8 ? (dark ? colour : deeper(colour)) : dark || i < 6 ? (i % 3 ? deeper(colour) : blend(colour, WHITE, 0.4)) : deeper(colour, i > 6 ? 0.2 : 0.44)));
-    strong.set(scene, { ...scene, quiet: deeper(scene.quiet), pale, shade, ...(dark && { line: pale }) });
+    const shade = light ? scene.shade : scene.shade.map((colour, i) => (i > 8 ? (dark ? colour : deeper(colour)) : dark || i < 6 ? (i % 3 ? deeper(colour) : blend(colour, WHITE, 0.4)) : deeper(colour, i > 6 ? 0.2 : 0.44)));
+    strong.set(scene, { ...scene, quiet: light ? blend(quiet, WHITE, 0.12) : deeper(quiet), pale, shade, ...(dark && { line: pale }) });
   }
   return strong.get(scene);
 }

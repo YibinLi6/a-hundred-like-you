@@ -43,14 +43,25 @@ test("where somebody walks or climbs to is no second goal: the garden, a church,
   });
 });
 
-test("two wishes stay two, and a job, the housework and the shopping are wishes of their own", () => {
+test("two wishes stay two, and a job and the housework are wishes of their own", () => {
   holds(["kneel", "work"], {
     en: ["I want to go back to work and to kneel again", "I want to go back to work and kneel in the garden", "I need to kneel for my work", "I'm a tiler, I have to kneel at work", "I want to do the housework and kneel"],
     es: ["Quiero volver a trabajar y arrodillarme otra vez", "Tengo que arrodillarme en el trabajo"], zh: ["我想回去工作，还想跪下来", "我工作时要跪着"], fr: ["Je veux reprendre le travail et m'agenouiller"],
     de: ["Ich möchte wieder arbeiten gehen und knien können"], it: ["Voglio tornare al lavoro e inginocchiarmi"], pt: ["Quero voltar ao trabalho e ajoelhar-me"], pl: ["Chcę wrócić do pracy i klękać"], ro: ["Vreau să mă întorc la muncă și să îngenunchez"],
   });
   holds(["kneel", "night"], { zh: ["我一个人住，想重新在花园里跪下来干活，也想晚上能睡个整觉。"], en: ["I want to kneel to work in my garden and to sleep through the night"] });
-  holds(["shop", "walk"], { en: ["I want to walk to the shops"], es: ["Quiero ir andando a la tienda"], zh: ["我想走路去超市"] });
+});
+
+test("whoever walks to the shops wants to do the shopping, unless they say how far, or walk for its own sake, too", () => {
+  holds(["shop"], {
+    en: ["I want to walk to the shops", "I can't walk to the corner shop any more", "I'd like to walk to Tesco and carry my bags home", "I want to walk as far as the shops"],
+    es: ["Quiero ir andando a la tienda", "Quiero caminar hasta el supermercado"], zh: ["我想走路去超市", "我想走路去买菜"], fr: ["Je veux marcher jusqu'au magasin"], de: ["Ich möchte wieder zu Fuß einkaufen gehen"],
+    it: ["Vorrei andare a piedi al mercato"], pt: ["Quero caminhar até ao supermercado"], pl: ["Chcę chodzić do sklepu"], ro: ["Vreau să merg pe jos la magazin"], tr: ["Markete yürümek istiyorum"],
+  });
+  holds(["shop", "walk"], {
+    en: ["I want to walk to the shops, it's a mile", "I want to walk to the shops without stopping", "I want to walk to the shops and in the hills", "I want to walk and do my own shopping", "I want to walk the dog to the shop"],
+    es: ["Quiero ir andando a la tienda, son dos kilómetros", "Quiero caminar y hacer la compra"], zh: ["我想走路去超市，有两公里", "想走远一点，也想自己买菜"], de: ["Ich möchte spazieren gehen und einkaufen"], pl: ["Chcę chodzić na spacery i na zakupy"],
+  });
 });
 
 test("whoever works in their own garden doesn't tell of a job", () => {

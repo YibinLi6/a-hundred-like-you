@@ -32,7 +32,7 @@ const BY_THE_PAGE = {
     ["I'd love to walk the dog again, it's my hip. Where do your numbers come from?", ["hip-walk"], "whereFrom"],
     ["I just want one night's sleep without my knee waking me. Do you keep what I type?", ["knee-night"], "whoSees"],
     ["I want to sleep through the night again. It's my hip. Are you a real person?", ["hip-night"], "whoAmI"],
-    ["I want to walk to the shops again with my knee, and is it safe at 82?", ["knee-walk", "knee-shop"], "nobodyCounted"],
+    ["I want to walk to the shops again with my knee, and is it safe at 82?", ["knee-shop"], "nobodyCounted"],
     ["I want to garden again, my knee is worn out. Could I die in the operation?", ["knee-kneel"], "nobodyCounted"],
     ["I can't put my socks on because of my hip. Should I have the operation?", ["hip-socks"], "choice"],
   ],
@@ -96,6 +96,25 @@ for (const none of [false, true]) {
   });
 }
 
+// These questions hold a wish, too, and they ask when or whether they may. [the message, how many goals it holds]
+const MAY_THEY = [
+  ["I'd like to get back to dancing and to sleep through. Can I lie on my side after two weeks?", 2],
+  ["I want to sleep through again. When can I kneel?", 2],
+  ["Quiero volver a bailar y dormir bien. ¿Puedo dormir de lado a las dos semanas?", 2],
+  ["我想再跳舞，也想睡好觉。两个星期后可以侧睡吗？", 2],
+  ["Je veux de nouveau monter les escaliers. Quand est-ce que je pourrai m'agenouiller ?", 2],
+  ["Ich will wieder durchschlafen. Wann kann ich wieder knien?", 2],
+];
+for (const none of [false, true]) {
+  test(`the wishes are on the page, and then their question goes to the desk, ${none ? "without an AI" : "with an AI"}`, async () => {
+    for (const [words, goals] of MAY_THEY) {
+      const page = await openPage({ none });
+      await page.said(words);
+      assert.deepEqual([page.visit.goals.length, page.asked.length], [goals, 1], words);
+    }
+  });
+}
+
 test("a question that says nothing of its own goes to the desk with what it is about", async () => {
   const page = await openPage(), words = "I can't sleep because of my hip. What can I do about it?";
   await page.said(words);
@@ -148,6 +167,8 @@ test("but whether something else is worth it a desk can tell", async () => {
 const WISHES = [
   ["Will I ever kneel again with a new knee?", "knee-kneel"], ["Can I climb the stairs again after a new hip?", "hip-stairs"], ["Will my mum be able to climb stairs again with a new hip? She lives alone.", "hip-stairs"],
   ["¿Podré volver a bajar las escaleras con una rodilla nueva?", "knee-stairs"], ["换了膝盖以后，我还能跪下来种花吗？", "knee-kneel"],
+  ["Est-ce que je pourrai de nouveau m'agenouiller avec un nouveau genou ?", "knee-kneel"], ["Potrò inginocchiarmi di nuovo con un ginocchio nuovo?", "knee-kneel"], ["Vou conseguir ajoelhar-me outra vez com um joelho novo?", "knee-kneel"], ["O să mai pot îngenunchea cu un genunchi nou?", "knee-kneel"],
+  ["Werde ich mit einem neuen Knie wieder knien können?", "knee-kneel"], ["Czy będę mogła znowu klękać z nowym kolanem?", "knee-kneel"], ["Yeni bir dizle yine diz çökebilecek miyim?", "knee-kneel"],
 ];
 for (const none of [false, true]) {
   test(`a first message such as "Will I kneel again?" puts the goal on the page and says how many can, ${none ? "without an AI" : "after one call to the AI"}`, async () => {
@@ -159,13 +180,32 @@ for (const none of [false, true]) {
   });
 }
 
+const HOW_MANY = [
+  "How many people like me can kneel again?", "¿Cuántas personas como yo pueden volver a arrodillarse?", "像我这样的人有多少能再跪下？",
+  "Combien de personnes comme moi peuvent de nouveau s'agenouiller ?", "Quante persone come me riescono di nuovo a inginocchiarsi?", "Quantas pessoas como eu conseguem ajoelhar-se outra vez?", "Câți oameni ca mine pot să îngenuncheze din nou?",
+  "Wie viele Menschen wie ich können wieder knien?", "Ile osób takich jak ja może znowu klękać?", "Benim gibi kaç kişi yine diz çökebiliyor?",
+];
 test("whoever asks how many can has the figure at once, and no AI is asked", async () => {
-  for (const words of ["How many people like me can kneel again?", "¿Cuántas personas como yo pueden volver a arrodillarse?", "像我这样的人有多少能再跪下？"]) {
+  for (const words of HOW_MANY) {
     const page = await openPage(), before = model.askedAbout("").length, { text } = await page.said(words);
     assert.deepEqual([goalsOf(page.visit), requestsOf(page), model.askedAbout("").length - before], [["knee-kneel"], [], 0], words);
     assert.match(text, /\[everyone:knee-kneel\]/, words);
   }
 });
+
+const SORE_TOO = [
+  "My hip hurts too. Does that matter?", "También me duele la cadera. ¿Eso importa?", "我的髋也疼，有关系吗？", "Ma hanche me fait mal aussi. Est-ce que ça compte ?", "Mi fa male anche l'anca. Conta qualcosa?",
+  "Também me dói a anca. Isso importa?", "Mă doare și șoldul. Contează?", "Meine Hüfte tut auch weh. Spielt das eine Rolle?", "Biodro też mnie boli. Czy to ma znaczenie?", "Kalçam da ağrıyor. Bunun bir önemi var mı?",
+];
+for (const none of [false, true]) {
+  test(`"My hip hurts too. Does that matter?" as a first message goes to no desk, ${none ? "without an AI" : "after one call to the AI"}`, async () => {
+    for (const words of SORE_TOO) {
+      const page = await openPage({ none }), before = model.askedAbout("").length, { text } = await page.said(words);
+      assert.deepEqual([requestsOf(page), model.askedAbout("").length - before], [[], none ? 0 : 1], words);
+      assert.ok(text.includes(sentencesIn(page.visit.finder.language).otherJoint), `${words}\n  -> ${text}`);
+    }
+  });
+}
 
 test("being told never to kneel again is no wish, and the desk is asked", async () => {
   const page = await openPage();

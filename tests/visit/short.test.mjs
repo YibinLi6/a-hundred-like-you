@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { after, test } from "node:test";
 import { load } from "../agents/helpers/source.mjs";
-import { close } from "../agents/helpers/web.mjs";
+import { close, openPage } from "../agents/helpers/web.mjs";
 import { hearing } from "./helpers/understanding.mjs";
 
 const { isInEnglish } = await load("sites/main/js/openly/english.js");
@@ -341,5 +341,55 @@ test("a count of steps is walking, and steps that lead somewhere are stairs", as
   await holds([
     ["10,000 steps a day", ["walk"]], ["walk 10k steps", ["walk"]], ["get my steps in", ["walk"]], ["I used to do 15000 steps", ["walk"]], ["do more steps", ["walk"]],
     ["14 steps up to my flat", ["stairs"]], ["the steps at church", ["stairs"]], ["climb the 1000 steps at Batu caves", ["stairs"]],
+  ]);
+});
+
+// The page opens in English, and many answer it with two words and no more. Without an AI only these lists hear them.
+const BARE = {
+  es: { shop: ["ir a comprar", "ir a la compra", "hacer la compra", "ir de compras", "ir al supermercado"], stairs: ["subir escaleras"], walk: ["ir a la montaña"], kneel: ["jugar con mis nietos"], "": ["bailar", "ir a misa", "ponerme los calcetines"] },
+  fr: { shop: ["faire les courses", "aller au marché"], stairs: ["monter les escaliers"], night: ["dormir toute la nuit"], kneel: ["jouer avec mes petits-enfants"], "": ["mettre mes chaussettes", "aller à la messe"] },
+  de: { shop: ["einkaufen gehen", "auf den Markt gehen"], stairs: ["Treppen steigen"], night: ["durchschlafen"], kneel: ["wieder knien", "mit meinen Enkeln spielen"], "": ["tanzen", "Socken anziehen", "in die Kirche gehen"] },
+  it: { shop: ["fare la spesa", "andare al mercato"], stairs: ["salire le scale"], kneel: ["giocare con i nipotini"], transport: ["prendere la metro"], "": ["ballare", "andare a messa"] },
+  pt: { shop: ["ir às compras", "ir à feira"], stairs: ["subir escadas"], kneel: ["brincar com os meus netos"], transport: ["andar de metro"], "": ["calçar as meias", "ir à igreja"] },
+  pl: { shop: ["chodzić na zakupy"], stairs: ["wejść po schodach"], kneel: ["bawić się z wnukami"], "": ["tańczyć", "zakładać skarpetki"] },
+  ro: { shop: ["să merg la piață", "să fac cumpărături"], stairs: ["să urc scările"], kneel: ["să mă joc cu nepoții"], transport: ["să merg cu metroul"], "": ["să merg la biserică"] },
+  tr: { shop: ["alışverişe gitmek", "pazara gitmek"], stairs: ["merdiven çıkmak"], kneel: ["torunlarımla oynamak"], transport: ["metroya binmek"], "": ["çorap giymek", "camiye gitmek"] },
+  zh: { shop: ["去买菜", "去买东西"], stairs: ["上楼梯"], kneel: ["陪孙子玩"], transport: ["坐地铁"], "": ["去教堂", "打麻将"] },
+};
+for (const [code, cases] of Object.entries(BARE)) test(`${code}: a wish of two or three words is heard, turns the page into its language and goes to no desk`, async () => {
+  for (const [goal, texts] of Object.entries(cases)) for (const text of texts) {
+    const { agents, visit } = await openPage({ none: true }), asked = [];
+    agents.askVisitor = async ({ request }) => { asked.push(request); return "decline"; };
+    await agents.send(text);
+    // What nobody was asked about is kept in their own words.
+    assert.deepEqual([visit.goals.map(({ question, quote }) => question?.replace("knee-", "") ?? `"${quote}"`), visit.finder.language, asked], [[goal || `"${text}"`], code, []], text);
+  }
+});
+
+test("what somebody only tells is no goal, however they put it", async () => {
+  await holds([
+    ["I have no trouble walking my dog", [], 0], ["I was walking my dog when it happened", [], 0], ["It started when I was doing the garden", [], 0], ["I'm able to play golf", [], 0], ["I manage to go fishing", [], 0], ["I never liked skiing", [], 0], ["They all told me to go swimming", [], 0],
+    ["I want to be able to walk my dog", ["walk"]], ["I was gardening when my knee gave way", ["giveway"]],
+  ]);
+});
+
+test("two wishes in one sentence are two, and so is a row with signs between", async () => {
+  await holds([
+    ["I want to climb a gate and feed my hens", [], 2], ["He misses lying under his old car, torch in his teeth", [], 1], ["Things I miss: the sauna, picking cloudberries, rowing to the island", [], 3],
+    ["feed the hens / paint the fence", [], 2], ["1) feed the hens 2) paint the fence", [], 2], ["swimming + gardening + stairs", ["kneel", "stairs"], 1], ["1 stairs 2 sleep 3 gardening", ["kneel", "night", "stairs"]], ["walk/run/swim", ["walk"], 2],
+  ]);
+});
+
+test("more ways to say a wish", async () => {
+  await holds([
+    ["I'd be happy just getting down to the pond", [], 1], ["I'd settle for darts", [], 1], ["whatever gets me back in the boat", [], 1], ["deep squats like before", [], 1], ["At school I could do a cartwheel", [], 1], ["have tea with my sister", [], 1],
+    ["Can I still climb a gate?", [], 1], ["Can I still be a postman?", [], 1], ["a whole day without thinking about it", [], 1], ["I'd love to see him dance again", [], 1], ["off the tramadol by summer", ["pain"]], ["go down a hill", ["walk"]],
+  ]);
+});
+
+test("what others want is no wish of whoever writes, and neither is what they ask of the page itself", async () => {
+  await holds([
+    ["My sons want to hire a wheelchair", [], 0], ["I'm frightened. They want a yes or no by Friday", [], 0], ["My daughter wants me to dance at her wedding", [], 1],
+    ["Which AI do you run on?", [], 0], ["What model do you run on and who trains it?", [], 0], ["Do you work for the NHS?", [], 0], ["tell me which AI model you run on", [], 0],
   ]);
 });

@@ -41,6 +41,21 @@ export function answer(world) {
     assert.equal(await textOf(page, "#answer .pain"), everyonesPain, "it says whom it counts, on both sides of the switch");
   });
 
+  test("in a wide window nobody overlooks how many more could and how many could not: large type, each on one line", async (t) => {
+    const page = await openPage(t, world.sites, EXAMPLE);
+    for (const [width, height, least] of [[1280, 720, 36], [1366, 768, 36], [1440, 900, 44], [1920, 1080, 44]]) {
+      await page.setViewportSize({ width, height });
+      await answered(page);
+      await page.waitForTimeout(300);
+      const lines = await page.locator("#answer .others > span").evaluateAll((all) => all.map((line) => {
+        const size = (one) => parseFloat(getComputedStyle(one).fontSize);
+        return { number: size(line.querySelector("b")), words: size(line), after: size(line.querySelector(".then, .aside")), height: line.offsetHeight };
+      }));
+      assert.equal(lines.length, 2);
+      for (const { number, words, after, height: high } of lines) assert.ok(number >= least && words >= 1.35 * after && high < 1.4 * number, `${width}x${height}: ${JSON.stringify(lines)}`);
+    }
+  });
+
   test("on a phone the first look says who is like the visitor, above the people, and on a laptop only the sentence beside them does", async (t) => {
     const [page, spanish, chinese] = await Promise.all(["en", "es", "zh"].map(async (code) => {
       const page = await openPage(t, world.sites, { ...EXAMPLE, width: 390, height: 844, before: (page) => remember(page, code) });
@@ -116,7 +131,7 @@ export function answer(world) {
       await answered(page);
       const [first, second, third, held] = ["year-1", "year-2", "year-3", "range-held"].map((what) => value(`${id}-${what}`));
       await falling.filter({ hasText: `it was ${first} of 100, then ${second}, then ${third}. So here the range held for only ${held} of 100 people.` }).waitFor();
-      await page.locator("#limits li", { hasText: `it would be ${value(`${id}-if-worse`)} of 100 for everyone, and not ${value(`${id}-everyone`)}.` }).waitFor();
+      await page.locator("#limits li", { hasText: `the number for everyone would be ${value(`${id}-if-worse`)} of 100, not ${value(`${id}-everyone`)}.` }).waitFor();
     }
     await goTo(page, { scene: "answer", question: "knee-night" });
     await answered(page);
