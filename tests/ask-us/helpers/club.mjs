@@ -8,6 +8,7 @@ import { buildOnline } from "../../../examples/build.mjs";
 import { addressOf, serveSite } from "../../../tools/serve.mjs";
 import { serveRelay } from "../../../worker/dev.mjs";
 import { startModel } from "../../page/helpers/model.mjs";
+import { ask } from "./caller.mjs";
 
 export const MOTHER = "My mother can't kneel any more and has a disability. How many women like her can kneel after a new knee?";
 export const FREE_BEDS = "Which free beds need no kneeling?";
@@ -47,6 +48,33 @@ export function play({ tools, words, messages }) {
   const results = messages.slice(messages.findLastIndex(({ role }) => role === "user")).filter(({ role }) => role === "tool").map(({ content }) => ({ text: content, ...parsed(content) }));
   const { tool, text, arguments: input = {} } = (tools.includes("website_list_beds") ? gardener : counter)(words, results);
   return tool ? { tool, input } : { text };
+}
+
+/** Taps a ready question of the club's page, says yes on the card, and returns what ask() returns. */
+export const tapAndAsk = (caller, question, how) => ask(caller, question, { ...how, send: () => caller.page.getByRole("button", { name: question }).click() });
+
+/**
+ * What the visitor misses who has tapped the question about the mother and said yes. A real model writes in its own
+ * words, so this asks only for what has to be there.
+ *
+ * :param: what tapAndAsk() returned
+ * :return: a list of sentences, empty when all of it is there
+ */
+export function missingFor({ text, links, note, cards }) {
+  if (/^⚠/.test(text)) return [`The chat gave up: ${text}`];
+  if (cards.length === 0) return ["A Hundred Like You was not asked."];
+  const [{ title, request }] = cards, [core = "", page = ""] = (note ?? "").split(" A Hundred Like You: "), figure = core.split(" This is what happened")[0];
+  const checks = {
+    "The card doesn't say who is asked.": /Contact A Hundred Like You/.test(title),
+    "The card doesn't show the whole request.": !/(?:…|\.\.\.)”?$/.test(request),
+    "The request leaves something out.": [/knee/i, /kneel/i, /can('|’)?t|cannot|not able|unable/i, /woman|female|mother/i, /disab/i].every((part) => part.test(request)),
+    "The note with our own words didn't come.": figure !== "",
+    "The figure is not the one that we sent, word for word.": figure !== "" && text.includes(figure),
+    "The answer doesn't say where the figure comes from.": /A Hundred Like You/.test(text) && page !== "" && links.includes(page),
+    "Bed 4 is missing. It is the free one that needs no kneeling.": /\bbed(?: number)? 4\b/i.test(text),
+    "It names a bed that is taken, or where people kneel.": !/\bbeds?(?: number)? [123]\b/i.test(text),
+  };
+  return Object.keys(checks).filter((says) => !checks[says]);
 }
 
 const stop = (server) => new Promise((resolve) => {

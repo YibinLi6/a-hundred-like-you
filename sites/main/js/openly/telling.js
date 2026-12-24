@@ -19,7 +19,7 @@ const PASSING = [
   /\b(?:they|he|she|we|i|who|somebody|someone) (?:\w+ )?(?:carry|carries|carried|bring|brings|brought|fetch|fetches|fetched|do|does|did|get|gets|got) (?:it|them|that|those|everything) for (?:me|him|her|us|them)\b/g,
   /\bstill (?:jumping|playing|dancing|running|riding|cycling|swimming|walking|climbing|skiing|golfing|bowling|gardening|digging)\b(?!.*\b(?:pain\w*|hurts?|but|sore|stiff\w*|struggl\w*|stick|frame)\b).*$/g,
   // Work and dates that have a night in them.
-  /\b(?:work|works|worked|working|do|does|on) (?:\w+ )?(?:nights|night shifts?)\b|\b(?:last|the other|opening|first|quiz|bingo|movie|stag|hen|monday|tuesday|wednesday|thursday|friday|saturday|sunday) nights?\b|\bnights? (?:shifts?|out|school|classes|nurse|bus)\b|\b(?:at|in|down) (?:\w+ ){1,3}every night\b/g,
+  /\b(?:work|works|worked|working|do|does|on) (?:\w+ )?(?:nights|night shifts?)\b|\b(?:last|the other|opening|first|monday|tuesday|wednesday|thursday|friday|saturday|sunday) nights?\b|\bnights? (?:shifts?|school|classes|nurse|bus)\b|\b(?:at|in|down) (?:\w+ ){1,3}every night\b/g,
   /\bstep by step\b/g,
   // What works well, what was never a trouble, and what they don't want.
   /^(?:\w+ ){1,8}(?:no problem|no bother|no trouble|no issue|easily)\b(?! with\b)/g,

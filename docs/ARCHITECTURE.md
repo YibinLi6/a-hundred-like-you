@@ -205,7 +205,8 @@ with the new files. It keeps its own words, so it does that only if the tables s
 (`shared/count/edition.js`).
 
 `epoch.json` can have a `source`, too: the address of the public repository. *Check our work* shows its
-links to the code once it is there.
+links to the code once it is there. And it has `examples`: the addresses of the websites in `examples/`
+that are online. *How it works* and the kit page link to the garden club.
 
 **What a desk says on its own** (`own.json`): nothing, unless it asks for that with `--own-figures`,
 as our build does. Then, for each question that at least 30 people answered: the whole hospital's

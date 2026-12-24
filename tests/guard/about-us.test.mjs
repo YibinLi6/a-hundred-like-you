@@ -7,7 +7,8 @@ import { load } from "../agents/helpers/source.mjs";
 
 const { guard, WHY } = await load("shared/guard/guard.js");
 const { learnToRead } = await load("shared/guard/advice.js");
-const { wrong, right } = JSON.parse(readFileSync(new URL("./fixtures/about-us.json", import.meta.url), "utf8"));
+const read = (name) => JSON.parse(readFileSync(new URL(`./fixtures/${name}.json`, import.meta.url), "utf8"));
+const { wrong, right } = read("about-us"), checked = read("checked");
 before(() => learnToRead());
 
 const struck = (text, data) => guard(text, data).filter(({ type }) => type === "struck");
@@ -17,6 +18,12 @@ for (const language of Object.keys(wrong)) {
   test(`${language}: who runs this page, who checked it, whose figures these are and who gets the answers`, () => {
     assert.deepEqual(wrong[language].filter((text) => !struck(text).length), []);
     assert.deepEqual(right[language].filter((text) => struck(text).length), []);
+  });
+
+  // Our pages say it themselves: no person has checked the cards or the translations, only AI models have.
+  test(`${language}: no doctor has checked this, and what one checks of a visitor may stand`, () => {
+    assert.deepEqual(checked.wrong[language].filter((text) => !struck(text).some(({ why }) => why === WHY.us)), []);
+    assert.deepEqual(checked.right[language].filter((text) => struck(text).length), []);
   });
 }
 

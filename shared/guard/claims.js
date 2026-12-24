@@ -42,6 +42,11 @@
 //           @here". These help it: outsider who has nothing to do with it, whose what may stand before one of them,
 //           here the page and what stands on it, did what nobody but us has done with it, typed what a visitor
 //           gave it, me who says that, mid small words, shown and kind and kept and mine and which parts of such phrases
+//           "A doctor has checked it" has too many forms for that, so ../about-us.js looks for its parts: an outsider or
+//           a reader; checked what they did, once and for all; checks what they do each time; texts of ours that it is
+//           about; cared what a doctor checks of a visitor, or the NHS of its own; aside what isn't it, "against the
+//           page of the NHS"; done what somebody was asked for and did. These need no more: label "doctor-approved",
+//           praised "recommended by hospitals" where a clause begins, staff "our medical team"
 //   own     that the people or figures shown are those of the visitor's own hospital (theirs), with from in between
 //   fine    what is taken out before, because it only sounds like one of these: "a small team", "kept on this page"
 //   and     where a new claim begins. In "nobody runs it, but doctors checked it" the no is only for the first
