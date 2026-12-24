@@ -1,5 +1,7 @@
 # Hollow Lane Garden Club
 
+**[Try it online](https://garden-club.like-you.workers.dev):** tap the question at the top of the page. You need no key.
+
 The smallest website that asks [A Hundred Like You](https://a-hundred.like-you.workers.dev/): seven short
 files, and the [agentify-website toolkit](https://github.com/cognizant-ai-labs/agentic-web) as it is. The
 club is made up, and its page says so.
@@ -31,20 +33,25 @@ forms in the chat. Open http://127.0.0.1:8200/, put the key of your AI provider 
 and ask.
 
 To try it with a copy of A Hundred Like You on your own computer, run `npm run data`, `npm run build` and
-`npm run serve` first. Then `node examples/build.mjs garden-club` builds the club so that it asks that copy, and
-tells you how to serve it.
+`npm run serve`. Then the club is at http://localhost:8103/ and asks that copy.
 
 ## The files
 
 | File | What it is |
 | --- | --- |
 | `index.html`, `style.css` | The page. The assistant goes into `#agent-app` |
-| `site.js` | Fills the table of beds and starts the assistant |
+| `site.js` | Draws the beds, starts the assistant, and asks a ready question when somebody taps it |
 | `site-actions.js` | The beds, and the one action that lets the assistant read them |
 | `garden_club.hocon` | What the assistant is told, with the lines from [docs/ASK-US.md](../../docs/ASK-US.md) |
 | `agent-manifest.json`, `links.json` | The name, the model's address, and the one website it may ask |
+
+The two ready questions stand in `index.html` for visitors, and in `agent-manifest.json` for other agents.
 
 **What comes from us and what is the club's own.** Under "How to work" the first line is the club's, and so
 is the last one, which brings in the free beds. The three between them are ours, word for word. We tried the
 first two of ours with real models, in the [walking group](../walking-group/). The last of ours and the club's
 own have only been tried with a script in place of the model, so see what yours makes of them.
+
+**What only our copy online has.** There the free AI of A Hundred Like You answers, so that nobody needs a key.
+What that takes is in [`online/`](online/), and [`build.mjs`](../build.mjs) adds it: the words for a day when the
+free AI is used up, and a page for an address where there is nothing. You need none of it.

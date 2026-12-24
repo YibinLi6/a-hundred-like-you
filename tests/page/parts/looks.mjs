@@ -2,7 +2,7 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
-import { cutByBar, faultsOf, goTo, lettersOf } from "../helpers/looks.mjs";
+import { cutByBar, faultsOf, goTo, lettersOf, spaceOut } from "../helpers/looks.mjs";
 import { gate } from "../helpers/model.mjs";
 import { letter } from "../helpers/offers.mjs";
 import { catalogue, facts, THEIRS, visitWith } from "../helpers/visits.mjs";
@@ -170,9 +170,12 @@ export function looks(world) {
         await lettersOf(page, 32);
         await page.addInitScript(() => { window.printed = 0; window.print = () => { window.printed += 1; }; });
       } });
-      /** Taps a button, and looks at the scene that comes, by the words in its title. What comes next can stand in the guide's bar. */
+      /**
+       * Presses a button, and looks at the scene that comes, by the words in its title. What comes next can stand in the guide's bar.
+       * With a key, because a test is quicker than anybody, and the page takes a second click in the same place for one with the first (once.js).
+       */
       const tap = async (name, title) => {
-        await page.locator("main, #guide .guide-step").getByRole("button", { name }).first().click();
+        await page.locator("main, #guide .guide-step").getByRole("button", { name }).first().press("Enter");
         await page.locator("h1:focus", { hasText: title }).waitFor();
         await lookAround(page, [[width, height]], `"${title}"`);
       };
@@ -191,6 +194,22 @@ export function looks(world) {
       assert.equal(await page.evaluate(() => window.printed), 1);
     });
   }
+
+  test("with the wide spacing that some readers need nobody has to push a phone's page sideways, and the names at the top are whole", async (t) => {
+    const page = await openPage(t, world.sites, { width: 390, height: 844, kept: visitWith(GOALS, { log: [THEIRS] }), place: SCENES.answer });
+    await answered(page);
+    await page.locator("#ai", { hasText: "AI guide: on" }).waitFor();
+    const tops = (await boxes(page, ".top > *")).filter(({ width }) => width > 0).map(({ top }) => top);
+    assert.deepEqual([tops.length, Math.max(...tops) - Math.min(...tops) < 4], [3, true], "without it all three stand side by side");
+    await spaceOut(page);
+    for (const [width, height] of [[390, 844], [360, 640]]) {
+      await page.setViewportSize({ width, height });
+      const faults = await faultsOf(page), isName = ({ words }) => /desks|website|guide/.test(words);
+      assert.deepEqual(faults.filter((one) => one.fault === "wide" || one.fault === "over" || (one.fault === "broken" && isName(one))), [], `at ${width} by ${height}`);
+    }
+    await page.setViewportSize({ width: 320, height: 568 });
+    assert.ok((await boxes(page, "#answer .switch button")).every(({ left, right }) => left >= 0 && right <= 320), "on the smallest phone the switch breaks its words");
+  });
 
   // One question stands beside the desk it goes to. Of two each says itself where it goes.
   for (const [what, told, windows] of [["two questions", [["alone", "I live alone"]], WINDOWS], ["one question", [], [[260, 563], ...PHONES, [1280, 720]]]]) {
@@ -279,10 +298,11 @@ export function looks(world) {
   });
 
   test("the visitor's words are the poster: a sentence is a line, lines don't touch, and people listen", async (t) => {
-    // Wishes: an AI reads those. A question such as "Will I be able to kneel again?" the page answers at once.
+    // Wishes: an AI reads those. A question such as "Will I be able to kneel again?" the page answers at once. And more than
+    // 70 letters: fewer get larger ones, and then the sentences follow each other in one line.
     const said = {
-      "They've offered me a new knee. I want to kneel in my garden again.": ["They've offered me a new knee.", "I want to kneel in my garden again."],
-      "Dr. Smith says I need a new hip. I want to put on my socks again.": ["Dr. Smith says I need a new hip.", "I want to put on my socks again."],
+      "They've offered me a new knee. I'd like to kneel in my own garden again.": ["They've offered me a new knee.", "I'd like to kneel in my own garden again."],
+      "Dr. Smith says I need a new hip. I'd like to put on my own socks again.": ["Dr. Smith says I need a new hip.", "I'd like to put on my own socks again."],
       "I'm 72. I live alone. I garden. I walk the dog. I climb stairs. I kneel. I dance. Will all of that come back after the operation?": null,
     };
     for (const [words, lines] of Object.entries(said)) {

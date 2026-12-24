@@ -1,0 +1,52 @@
+{
+  "en": {
+    "next": "What's next?",
+    "asked": {"When can I drive again?": "recovery", "What helps with swelling?": "recovery", "What can go wrong?": null, "What does that mean for my mother?": null},
+    "first": ["OK. ", "Okay, ", "OK, so ", "Oh OK. ", "Great, ok. ", "Right, ", "Right then, ", "So ", "And ", "But ", "Well, ", "Now, ", "Sorry, one more thing: ", "One more thing. ", "Another question: ", "Quick question: ", "I've got another question. ", "Hi, ", "Good morning. ", "Thanks. ", "Great, thanks. ", "Thank you, that helps. ", "Fine, but ", "Yes, but ", "Tell me, ", "Can you tell me: ", "By the way, ", "By the way ", "Just to be sure: ", "Actually, ", "Hmm. ", "Wait. ", "I see. ", "Got it. ", "Fair enough. ", "That makes sense. ", "How interesting! ", "What a relief. ", "Really? ", "Is that so? ", "Excuse me, ", "All right, ", "Can I ask something? ", "May I ask one more thing? ", "Sorry, can I ask you a question? ", "Can you help me? "]
+  },
+  "es": {
+    "next": "¿Qué hago ahora?",
+    "asked": {"¿Cuándo puedo volver a conducir?": "recovery", "¿Qué ayuda contra la hinchazón?": "recovery", "¿Qué puede salir mal?": null, "¿Qué quiere decir esto para mi madre?": null},
+    "first": ["Vale, ", "Vale. ", "Bueno, ", "Y ", "Pero ", "Entonces ", "Perdone, una cosa más: ", "Otra pregunta: ", "Una pregunta: ", "Tengo una pregunta. ", "Hola, ", "Buenos días. ", "Gracias. ", "Muchas gracias. ", "Gracias, eso ayuda. ", "De acuerdo. ", "Oiga, ", "Dígame, ", "Por cierto, ", "Por cierto ", "Entiendo. ", "Sí, pero ", "A ver, ", "OK, ", "Perfecto. ", "Tiene sentido. ", "¡Qué interesante! ", "¡Qué alivio! ", "¿De verdad? ", "¿Puedo preguntar algo? ", "¿Le puedo hacer una pregunta? ", "Una última cosa: ", "¿Me puede decir si "]
+  },
+  "fr": {
+    "next": "Que faire maintenant ?",
+    "asked": {"Quand est-ce que je pourrai reconduire ?": "recovery", "Qu'est-ce qui aide contre le gonflement ?": "recovery", "Qu'est-ce qui peut mal tourner ?": null, "Qu'est-ce que ça veut dire pour ma mère ?": null},
+    "first": ["D'accord. ", "D'accord, ", "OK. ", "Bon, ", "Et ", "Mais ", "Alors, ", "Pardon, encore une chose : ", "Autre question : ", "Une question : ", "J'ai une question. ", "Bonjour, ", "Merci. ", "Merci beaucoup. ", "Merci, ça m'aide. ", "Très bien. ", "Dites-moi, ", "Au fait, ", "Au fait ", "Je comprends. ", "Oui, mais ", "Excusez-moi, ", "Donc, ", "Parfait. ", "C'est intéressant. ", "Quel soulagement ! ", "Vraiment ? ", "Ah bon ? ", "Puis-je vous demander quelque chose ? ", "Je peux poser une question ? "]
+  },
+  "de": {
+    "next": "Was mache ich jetzt?",
+    "asked": {"Wann darf ich wieder Auto fahren?": "recovery", "Was hilft gegen die Schwellung?": "recovery", "Was kann schiefgehen?": null, "Was bedeutet das für meine Mutter?": null},
+    "first": ["Gut. ", "Gut, ", "OK. ", "Okay, ", "Also, ", "Und ", "Aber ", "Entschuldigung, noch etwas: ", "Noch eine Frage: ", "Noch was: ", "Ich habe eine Frage. ", "Hallo, ", "Guten Tag. ", "Danke. ", "Vielen Dank. ", "Danke, das hilft. ", "In Ordnung. ", "Sagen Sie, ", "Übrigens, ", "Ach so. ", "Verstehe. ", "Ja, aber ", "Moment. ", "Alles klar. ", "Super, danke. ", "Wie interessant! ", "Was für ein Glück! ", "Wirklich? ", "Echt? ", "Darf ich etwas fragen? ", "Kann ich Sie was fragen? "]
+  },
+  "it": {
+    "next": "Cosa faccio adesso?",
+    "asked": {"Quando posso tornare a guidare?": "recovery", "Cosa aiuta contro il gonfiore?": "recovery", "Cosa può andare storto?": null, "Cosa significa questo per mia madre?": null},
+    "first": ["Va bene. ", "Va bene, ", "OK. ", "Bene. ", "E ", "Ma ", "Allora ", "Scusi, un'altra cosa: ", "Un'altra domanda: ", "Una domanda: ", "Ho una domanda. ", "Buongiorno, ", "Ciao, ", "Grazie. ", "Grazie mille. ", "Grazie, questo mi aiuta. ", "D'accordo. ", "Senta, ", "Mi dica, ", "A proposito, ", "A proposito ", "Capisco. ", "Sì, ma ", "Perfetto. ", "Dunque, ", "Che sollievo! ", "Davvero? ", "Posso chiedere una cosa? ", "Posso farle una domanda? ", "Mi sa dire se "]
+  },
+  "pt": {
+    "next": "O que faço agora?",
+    "asked": {"Quando posso voltar a conduzir?": "recovery", "O que ajuda contra o inchaço?": "recovery", "O que pode correr mal?": null, "O que significa isto para a minha mãe?": null},
+    "first": ["Está bem. ", "Está bem, ", "OK. ", "Certo. ", "E ", "Mas ", "Então ", "Desculpe, mais uma coisa: ", "Outra pergunta: ", "Uma pergunta: ", "Tenho uma pergunta. ", "Olá, ", "Bom dia. ", "Obrigado. ", "Muito obrigada. ", "Obrigada, isso ajuda. ", "Diga-me, ", "Já agora, ", "Já agora ", "Entendo. ", "Sim, mas ", "Perfeito. ", "Pronto. ", "Faz sentido. ", "Que alívio! ", "A sério? ", "Posso perguntar uma coisa? ", "Posso fazer uma pergunta? ", "Pode dizer-me se "]
+  },
+  "pl": {
+    "next": "Co mam teraz robić?",
+    "asked": {"Kiedy mogę znowu prowadzić samochód?": "recovery", "Co pomaga na opuchliznę?": "recovery", "Co może pójść źle?": null, "Co to znaczy dla mojej mamy?": null},
+    "first": ["Dobrze. ", "Dobrze, ", "OK. ", "No dobrze. ", "A ", "Ale ", "Więc ", "Przepraszam, jeszcze jedno: ", "Jeszcze jedno pytanie: ", "Mam pytanie: ", "Mam jeszcze jedno pytanie. ", "Dzień dobry, ", "Dziękuję. ", "Dziękuję, to pomaga. ", "W porządku. ", "Proszę powiedzieć, ", "Proszę mi powiedzieć: ", "A propos, ", "Rozumiem. ", "Tak, ale ", "Świetnie. ", "No więc ", "Jak miło! ", "Naprawdę? ", "Czy mogę o coś zapytać? ", "Mogę zadać pytanie? "]
+  },
+  "ro": {
+    "next": "Ce fac acum?",
+    "asked": {"Când pot să conduc din nou?": "recovery", "Ce ajută la umflătură?": "recovery", "Ce poate merge prost?": null, "Ce înseamnă asta pentru mama mea?": null},
+    "first": ["Bine. ", "Bine, ", "OK. ", "În regulă. ", "Și ", "Dar ", "Deci ", "Scuze, încă ceva: ", "Altă întrebare: ", "O întrebare: ", "Am o întrebare. ", "Bună ziua, ", "Mulțumesc. ", "Mulțumesc, asta ajută. ", "Spuneți-mi, ", "Apropo, ", "Apropo ", "Aha, ", "Înțeleg. ", "Da, dar ", "Perfect. ", "Atunci, ", "Ce interesant! ", "Serios? ", "Pot să întreb ceva? ", "Pot să vă întreb ceva? ", "Îmi puteți spune dacă "]
+  },
+  "tr": {
+    "next": "Şimdi ne yapacağım?",
+    "asked": {"Ne zaman araba kullanabilirim?": "recovery", "Şişliğe ne iyi gelir?": "recovery", "Ne ters gidebilir?": null, "Bu annem için ne anlama geliyor?": null},
+    "first": ["Tamam. ", "Tamam, ", "Peki, ", "Peki. ", "Ve ", "Ama ", "Yani ", "Pardon, bir şey daha: ", "Bir soru daha: ", "Bir sorum var: ", "Bir sorum daha var. ", "Merhaba, ", "Teşekkürler. ", "Söyler misiniz, ", "Bu arada, ", "Bu arada ", "Anladım. ", "Evet, ama ", "Harika. ", "Şey, ", "O zaman ", "Affedersiniz, ", "Ne güzel! ", "Gerçekten mi? ", "Öyle mi? ", "Bir şey sorabilir miyim? "]
+  },
+  "zh": {
+    "next": "接下来怎么办？",
+    "asked": {"多久可以开车？": "recovery", "腿肿怎么办？": "recovery", "会出什么问题？": null, "这对我妈妈意味着什么？": null},
+    "first": ["那么，", "那", "好的。", "好，", "好的，", "可是", "但是，", "对不起，还有一件事：", "还有一个问题：", "我有个问题。", "我想问一下，", "我想问一下", "请问，", "请问", "你好，", "谢谢。", "谢谢，很有帮助。", "另外，", "顺便问一下，", "哦，", "明白了。", "是的，但是", "所以", "行。", "不好意思，", "OK，", "太好了！", "真的吗？", "我可以问个问题吗？", "能问一下吗？"]
+  }
+}
