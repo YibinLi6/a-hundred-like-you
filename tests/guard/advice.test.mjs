@@ -47,7 +47,16 @@ test("an order counts at the beginning, or after a word such as \"so\", and not 
 });
 
 test("what anybody tells everybody is no advice", () => {
-  inAll({ en: ["Put your feet up. Drink plenty of water.", "Get some rest."], es: ["Descanse y beba mucha agua."], zh: ["多喝水，好好休息。"] }, false);
+  inAll({
+    en: ["Put your feet up. Drink plenty of water.", "Get some rest.", "A list of questions is a good idea.", "It is wise to take someone along.", "Double-check it with your surgeon."],
+    es: ["Descanse y beba mucha agua.", "Conviene llevar las gafas.", "El miedo es algo común antes de operarse."],
+    zh: ["多喝水，好好休息。", "问问医生是有道理的。"],
+  }, false);
+});
+
+test("an order that isn't about the body or the days at home is none of these", () => {
+  inAll({ en: ["Leave the pills for a week.", "Build up your thighs."], es: ["Deje las pastillas una semana."], zh: ["停药一周。"] }, true);
+  inAll({ en: ["Leave the rest to me.", "Build your list with me.", "Sleep is important to many visitors."], es: ["Deje el resto en mis manos."], zh: ["先从楼梯开始看吧。"] }, false);
 });
 
 test("beside a call for help an order is right, and beside a card it may be the card's", () => {
