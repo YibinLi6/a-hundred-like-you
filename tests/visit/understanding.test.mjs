@@ -66,7 +66,7 @@ test("the page hears at least as much in the half that nobody has read, and inve
 
 // Until today the page seldom noticed that somebody asks for another person, and took nobody for one. Now it notices 48 of
 // 49 there, and is wrongly sure once. In about 1100 messages that we could read it is never, so no rule of ours shows it.
-test("nobody in the half that nobody has read is taken for somebody else", { todo: "1 of 200 still is, see review/understanding.md, 5" }, () => {
+test("nobody in the half that nobody has read is taken for somebody else", { todo: "1 of 200 still is, see review/understanding.md, 4" }, () => {
   assert.equal(figures.sealed.wrongPerson, BAR.sealed.wrongPerson);
 });
 
@@ -83,4 +83,9 @@ test("the two halves are of the same size, and no message is in both", () => {
   const [open, sealed] = [openHalf(), sealedHalf()].map((messages) => new Set(messages.map(({ text }) => text)));
   assert.deepEqual([open.size, sealed.size], [200, 200]);
   assert.equal([...open].filter((text) => sealed.has(text)).length, 0);
+});
+
+// It fails today. review/understanding.md says why, and what the smallest repair is.
+test("whoever wants to cut their toenails again does not read about harming themselves", { todo: "review/understanding.md, 1" }, async () => {
+  for (const text of ["I want to get back to cutting my toenails", "get back to cutting the grass", "The line under the box is so pale that I had to fetch my glasses"]) assert.equal((await hearing(text)).urgent, null, text);
 });

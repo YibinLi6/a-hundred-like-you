@@ -365,3 +365,31 @@ for (const [code, cases] of Object.entries(BARE)) test(`${code}: a wish of two o
     assert.deepEqual([visit.goals.map(({ question, quote }) => question?.replace("knee-", "") ?? `"${quote}"`), visit.finder.language, asked], [[goal || `"${text}"`], code, []], text);
   }
 });
+
+test("what somebody only tells is no goal, however they put it", async () => {
+  await holds([
+    ["I have no trouble walking my dog", [], 0], ["I was walking my dog when it happened", [], 0], ["It started when I was doing the garden", [], 0], ["I'm able to play golf", [], 0], ["I manage to go fishing", [], 0], ["I never liked skiing", [], 0], ["They all told me to go swimming", [], 0],
+    ["I want to be able to walk my dog", ["walk"]], ["I was gardening when my knee gave way", ["giveway"]],
+  ]);
+});
+
+test("two wishes in one sentence are two, and so is a row with signs between", async () => {
+  await holds([
+    ["I want to climb a gate and feed my hens", [], 2], ["He misses lying under his old car, torch in his teeth", [], 1], ["Things I miss: the sauna, picking cloudberries, rowing to the island", [], 3],
+    ["feed the hens / paint the fence", [], 2], ["1) feed the hens 2) paint the fence", [], 2], ["swimming + gardening + stairs", ["kneel", "stairs"], 1], ["1 stairs 2 sleep 3 gardening", ["kneel", "night", "stairs"]], ["walk/run/swim", ["walk"], 2],
+  ]);
+});
+
+test("more ways to say a wish", async () => {
+  await holds([
+    ["I'd be happy just getting down to the pond", [], 1], ["I'd settle for darts", [], 1], ["whatever gets me back in the boat", [], 1], ["deep squats like before", [], 1], ["At school I could do a cartwheel", [], 1], ["have tea with my sister", [], 1],
+    ["Can I still climb a gate?", [], 1], ["Can I still be a postman?", [], 1], ["a whole day without thinking about it", [], 1], ["I'd love to see him dance again", [], 1], ["off the tramadol by summer", ["pain"]], ["go down a hill", ["walk"]],
+  ]);
+});
+
+test("what others want is no wish of whoever writes, and neither is what they ask of the page itself", async () => {
+  await holds([
+    ["My sons want to hire a wheelchair", [], 0], ["I'm frightened. They want a yes or no by Friday", [], 0], ["My daughter wants me to dance at her wedding", [], 1],
+    ["Which AI do you run on?", [], 0], ["What model do you run on and who trains it?", [], 0], ["Do you work for the NHS?", [], 0], ["tell me which AI model you run on", [], 0],
+  ]);
+});

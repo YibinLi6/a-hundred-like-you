@@ -24,13 +24,17 @@ const PASSING = [
   /\b(?:they|he|she|we|i|who|somebody|someone) (?:\w+ )?(?:carry|carries|carried|bring|brings|brought|fetch|fetches|fetched|do|does|did|get|gets|got) (?:it|them|that|those|everything) for (?:me|him|her|us|them)\b/g,
   /\bstill (?:jumping|playing|dancing|running|riding|cycling|swimming|walking|climbing|skiing|golfing|bowling|gardening|digging)\b(?!.*\b(?:pain\w*|hurts?|but|sore|stiff\w*|struggl\w*|stick|frame)\b).*$/g,
   // Work and dates that have a night in them.
-  /\b(?:work|works|worked|working|do|does|on) (?:\w+ )?(?:nights|night shifts?)\b|\b(?:last|the other|opening|first|monday|tuesday|wednesday|thursday|friday|saturday|sunday) nights?\b|\bnights? (?:shifts?|school|classes|nurse|bus)\b|\b(?:at|in|down) (?:\w+ ){1,3}every night\b/g,
+  /\b(?:work|works|worked|working|do|does|on) (?:\w+ )?(?:nights|night shifts?)\b|\b(?:last|the other|opening|first|monday|tuesday|wednesday|thursday|friday|saturday|sunday) nights?\b|\bnights? (?:shifts?|school|classes|nurse|bus)\b|\b(?:at|in|down) (?:\w+ ){1,3}every night\b|\bon (?:the|a|my|our) (?!(?:\w+ )?(?:loo|toilet|commode|floor)\b)(?:\w+ ){1,2}every night\b|\b\w+ hours? nights?\b/g,
   /\bstep by step\b/g,
   // What works well, what was never a trouble, and what they don't want. "I want to walk easily" is a wish.
-  /^(?!.*\b(?:want\w*|wanna|wish|hope|hoping|again|miss|missing|goal|struggl\w*|could|cant|cannot|(?:like|love|able|need|have|try|trying|used) to|with no|without)\b)(?:\w+ ){1,8}(?:no problem|no bother|no trouble|no issue|(?<=\b(?:i|we|he|she|they|you|mum|mam|mom|dad|husband|wife) (?:\w+ ){1,7})easily)\b(?! with\b)/g,
+  /^(?!.*\b(?:want\w*|wanna|wish|hope|hoping|again|miss|missing|goal|struggl\w*|could|cant|cannot|(?:like|love|able|need|have|try|trying|used) to|with no|without)\b)(?:\w+ ){1,8}(?:no problem|no bother|no trouble|no issue|(?<=\b(?:i|we|he|she|they|you|mum|mam|mom|dad|husband|wife) (?:\w+ ){1,7})easily)\b(?! (?:with|\w+ing)\b)/g,
   /\b(?:dont|doesnt|didnt|do not|does not|did not|not|never|no) (?:\w+ ){0,2}?(?:trouble|problems?|bother|bothered|issues?|difficulty|difficulties)\b.*$/g,
   /\b(?:dont|doesnt|didnt|do not|does not|did not|isnt|not|never) (?:really |even |actually |that |much |all that )?(?:hurt|hurts|hurting|ache|sore|painful|miss|care|bother|mind)\b.*$/g,
-  /\b(?:dont|doesnt|didnt|do not|does not|did not|not|never|arent|isnt) (?:really |even )?(?:want|wanting|need|needing|like|liked|looking|asking|trying|expecting|fancy|bothered) (?:to|for|about)\b(?! be (?:a |such a )?burd)(?!(?<= want to) (?:be on|use|need|have|carry) (?:a|the|my|his|her) (?:\w+ )?(?:stick|cane|crutches|frame|walker|rollator)\b).*$/g,
+  /\b(?:dont|doesnt|didnt|wouldnt|would not|do not|does not|did not|not|never|arent|isnt) (?:really |even )?(?:want|wanting|need|needing|like|liked|looking|asking|trying|expecting|fancy|bothered) (?:to|for|about)\b(?! be (?:without|(?:a |such a )?burd))(?!(?<= want to) (?:be on|use|need|have|carry) (?:a|the|my|his|her) (?:\w+ )?(?:stick|cane|crutches|frame|walker|rollator)\b).*$/g,
+  /(?<!\b(?:if|when|until|till|so|that|whether|hope|hoping|wish|once|be|not) )\b(?:im|i am|were|we are|hes|he is|shes|she is|theyre|they are|(?:i|he|she) was) (?:still |now |just |also )?able to\b(?!.*\b(?:but|only|barely|hardly)\b).*$/g,
+  /(?<!\b(?:if|when|until|till|so|that|whether|hope|hoping|wish|once|how) )\b(?:i|we|he|she|they) (?:(?:can|do|does|still|just|always|usually) )*manages? to\b(?!.*\b(?:but|only|barely|hardly|holding|one at a time)\b).*$/g,
+  /(?<!\b(?:if|when|until|till|so|that|whether|hope|hoping|wish|once|how) )\b(?:i|we|he|she|they) can (?:still )?(?:(?!(?:but|only|barely|hardly|if)\b)\w+ ){1,8}?(?:fine|ok|okay|alright|all right|well enough)$/g,
+  /\bnever (?:really |ever |much )?(?:liked|enjoyed|cared for|fancied|been (?:one for|keen|a fan|into|much of|interested))\b.*$/g,
   /(?<!\b(?:to|and|just|would|be|finally|id) )\b(?:have|has|had|feel|feels|theres|there is|got) (?:absolutely |really |almost |hardly any )?no pain\b/g,
   /\b(?:hated|will not miss|wont miss|not (?:\w+ ){1,3}miss)\b.*$/g,
   /^.*\b(?:is|are|was|were|im|s|its|theyre) (?:perfectly |absolutely |quite |all |still |just )?(?:fine|ok|okay|grand|alright|all right|no bother|no problem|no trouble|easy|easier)\b/g,
@@ -45,7 +49,9 @@ const PASSING = [
   /\b(?:hes|shes|he is|she is|he was|she was|he s|she s|they were|theyre) (?:already |now |all |well )?back (?:at|on|to|in|doing|playing|walking|running|dancing|driving)\b(?! (?:the list|hospital|bed|pain|tablets|painkillers|square)).*$/g,
   /\b(?:was|were) (?:up|back|out|walking|dancing|running|playing|driving|on) .*\b(?:by|within|after|in|at) (?:easter|christmas|spring|summer|autumn|\w+ (?:weeks|months)|no time)\b.*$/g,
   /\boutside (?:the |a |our )?(?:\w+ )?(?:shops?|supermarket|lidl|aldi|tesco|asda|sainsburys|morrisons|spar|chemist|cafe|pub|bank)\b|\b(?:tesco|asda|sainsburys|grocery|shopping|supermarket) (?:order|delivery|van|app)\b/g,
-  // What brought it on: "an old running injury", "did it skiing", "too much football", "squash wrecked my hips", "wear and tear".
+  // What brought it on: "I was walking the dog when it went", "an old running injury", "did it skiing", "too much football", "squash wrecked my hips", "wear and tear".
+  /^(?:(?:and|so) )?(?:i|we|he|she) (?:was|were) (?:\w+ )?\w{2,}ing\b(?: (?!(?:when|but)\b)\w+){0,8}(?= when (?:it|i|my|the|his|her|he|she|something|suddenly)\b)/g,
+  /(?<!\b(?:miss|misses|missed|love|loved|like|happy|happier|happiest|best|better|remember|remembers|back|days|than|time|life) )\b(?:when|while|as) (?:i|we|he|she) (?:was|were) (?:\w+ )?\w{2,}ing\b.*$/g,
   /\b(?:(?!(?:after|since|before|from|following|despite)\b)\w+ ){0,2}(?:injury|injuries|accident|crash)\b/g,
   /^(?:(?:just|its|from|after) )*(?:too much|(?:\d+ )?years of|a lifetime of|a life of) (?!pain|trouble|for\b|to\b)(?!.*\b(?:want|again|cant|cannot|miss|love|able|hurts?|pain\w*|struggl\w*|hard|difficult|stop|give)\b).*$/g,
   /(?<!\b(?:will|would|does|do|it|can|could|may|might|not|they) )\b(?:did|done|hurt|injured|twisted|tore|damaged|bust|busted|broke|knackered|buggered|smashed) (?:it|them|(?:(?:my|me|his|her|the|both) )+(?:\w+ )?(?:knees?|hips?|legs?|joints?|ankle|back)) (?:\w+ ){0,2}?\w{3,}ing\b.*$/g,
@@ -59,6 +65,12 @@ const PASSING = [
   /\b(?:cant|cannot|couldnt) stand (?:my|hospitals?|doctors?|surgeons?|needles?|injections?|blood|people|him|her|them|it|the (?:thought|idea|sight|smell|noise|waiting|pain|food|surgeon|doctor))\b.*$/g,
   // "He'd kill me if he knew" is said in fun. "The operation would kill me" is not.
   /\b(?:hed|shed|theyd|hell|shell|theyll|(?:he|she|they|mum|mam|mom|dad|(?:my|our|the|his|her) (?:wife|husband|missus|daughter|son|sister|brother|boss|doctor|surgeon|physio)) (?:would|will|is going to|s going to)) (?:\w+ )?(?:kill|murder|shoot|strangle) (?:me|us)\b.*$/g,
+  // What others told them to do, and "I regret to say".
+  /\b(?:told|tells|tell|advised|advises|ordered|encouraged|encourages) (?:me|us|him|her) to (?!(?:stop|give|quit|forget|never|not|avoid|leave|wait|write|say|put|type|ask)\b).*$/g,
+  // What a page or an AI does: "which AI do you run on", "who trains it", "do you work for the hospital".
+  /\b(?:you|it|this|that|page|site|website|app|thing|one) (?:\w+ )?runs? on(?:$| (?:(?:an?|the|some) )?(?:ai|\w*gpt\w*|claude|gemini|llama|mistral|copilot|openai|google|cloudflare|amazon|batter(?:y|ies))\b.*$)|\b(?:what|which) (?:ai|model|llm|language model|chat ?bot|bot)\b.*$|\bwho (?:trains|trained|runs|ran|built|made|makes) (?:it|you|this|that)\b.*$/g,
+  /\b(?:do|did|are|dont|who|whom) (?:(?:do|are|did) )?you (?:\w+ )?work(?:ing)? (?:for|with|at|here|there|together|weekends|nights)\b.*$/g,
+  /\b(?:regrets?|sorry|afraid) to (?:say|tell|inform|report|admit)\b/g,
   // What they did for a living once.
   /\bused to work (?:in|at|as|for|on|with)\b.*$/g,
   /\bworked (?:as|in|at|for|on|with)\b.*$/g,
