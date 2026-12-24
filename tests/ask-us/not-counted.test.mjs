@@ -133,7 +133,7 @@ test("without a hip, a knee or an operation nothing leads to our other desks", w
 test("two questions in one: the figure for one of them, and the reply names the other", when, async () => {
   const reply = await ask("How many people can get in and out of a car after a new hip, and when can they drive again?");
   assert.match(reply, /^About six months after a new hip, \d+ of 100 people could get in and out of a car .+\n\nWhen people drive again is not counted here\. Not known here: /);
-  assert.ok(reply.endsWith(` The recovery desk has the official advice: ${linkTo("H19")}`), reply);
+  assert.ok(reply.endsWith(` The recovery desk has advice from the NHS and some of its hospitals: ${linkTo("H19")}`), reply);
   const other = await ask("When can she fly after a new knee, and how many people can kneel?");
   assert.match(other, /^About six months after a new knee, \d+ of 100 women could kneel .+[\s\S]+When people fly again is not counted here\./);
 });

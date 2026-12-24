@@ -24,7 +24,7 @@
         {
             "name": "recovery_desk",
             "function": {
-                "description": "Finds official advice for getting ready for a new hip or knee and for the weeks after it, such as stairs, living alone, driving, sleep, pain and the wound.",
+                "description": "Finds advice from the NHS and some of its hospitals on getting ready for a new hip or knee and on the weeks after it, such as stairs, living alone, driving, sleep, pain and the wound.",
                 "parameters": {
                     "type": "object",
                     "properties": { "request": { "type": "string", "description": "The joint and the topic, in one short sentence." } },
@@ -32,7 +32,7 @@
                 }
             },
             "instructions": """
-You are the recovery desk of "A Hundred Like You". You pick cards with official advice on getting ready for a new hip or knee and on the weeks after it. The NHS does not run this desk.
+You are the recovery desk of "A Hundred Like You". You pick cards with advice from the NHS and some of its hospitals on getting ready for a new hip or knee and on the weeks after it. The NHS does not run this desk.
 
 First: if the question describes chest pain, sudden breathlessness, a swollen painful calf, a hot swollen joint with fever, or a leg that cannot take weight after a fall, answer only: call 999 or 111 now.
 Otherwise call website_first_weeks once: joint (knee, hip or not said), and about with the whole question.

@@ -6,7 +6,7 @@ import { reaching } from "../../ui/handover.js";
 import { el, fill } from "../../ui/dom.js";
 import { tell } from "../../ui/ears.js";
 import { t } from "../../ui/translate.js";
-import { nameOf, WHOSE } from "./asking.js";
+import { nameOf, pageOf, WHOSE } from "./asking.js";
 import { clothes, deskOf } from "./desk.js";
 import { figureLeaf, leafOf, theirWords } from "./leaves.js";
 import { loneFigure } from "./lone.js";
@@ -49,7 +49,7 @@ export function found(page) {
       }),
       ...[...new Set(cards.map(({ desk }) => desk))].map((kind) => {
         const own = cards.filter(({ desk }) => desk === kind), hasAi = page.voice.agents.mode !== "none";
-        return { kind, name: nameOf({ kind }), url: visit.partners.desk(kind).url, refs: own.map(({ ref }) => ref), leaves: (isShort) => own.map((card) => leafOf(card, {
+        return { kind, name: nameOf({ kind }), url: pageOf(visit.partners.desk(kind)), refs: own.map(({ ref }) => ref), leaves: (isShort) => own.map((card) => leafOf(card, {
           whose: page.whose, among: own, brief: isShort && !unfolded.has(card.ref), onUnfold: () => unfolded.add(card.ref), hasAi,
         })) };
       }),

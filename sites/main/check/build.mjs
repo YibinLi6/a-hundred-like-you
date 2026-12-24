@@ -11,7 +11,7 @@ import { GOAL, VISITOR } from "./js/example.js";
 import { countAnswers, readRecords } from "./js/records.js";
 import { RESULTS } from "./js/results.js";
 
-/** What we wrote down before the test on a year that nobody had looked at, and before the one that comes next. */
+/** What we wrote down before the test on a year that nobody here had looked at, and before the one that comes next. */
 const PLANS = { "unseen-year": "research/unseen-year.md", "next-year": "research/NEXT-YEAR.md" };
 /** The tests of the AI models. As long as they are not there, the page does without them. */
 const MODELS = "models";

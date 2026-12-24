@@ -9,9 +9,10 @@ import { mountAsked } from "../../ui/asked.js";
 import { el } from "../../ui/dom.js";
 import { mountGuide } from "../../ui/guide.js";
 import { FOR_SETTINGS, mountSetup } from "../../ui/setup.js";
+import { t } from "../../ui/translate.js";
 import { urgentNotice } from "../../ui/urgent.js";
 
-const SET_UP = "Set up the AI guide", SETTINGS = "AI settings", READER = "An AI reads what you type.";
+const SET_UP = t`Set up the AI guide`, SETTINGS = t`AI settings`, READER = t`An AI reads what you type.`;
 const phone = matchMedia("(max-width: 40rem)"), low = matchMedia("(max-height: 37.5rem)");
 export const isOnPhone = () => phone.matches;
 /** On a phone more buttons than these would push the answer, or each other, out of sight. */

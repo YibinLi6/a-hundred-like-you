@@ -39,12 +39,12 @@ describe("what a hospital's desk doesn't know", FROM_RECORDS, () => {
   test("the recovery desk is asked once the visitor has read the words", () => visit(LARGE, WIDE, async (page) => {
     const urls = sent(page), recovery = sites.addresses.recovery;
     await ask(page, GETTING_READY);
-    await hear(page, `${ONLY_HERE} The recovery desk has official advice on getting ready and on the weeks after.`);
+    await hear(page, `${ONLY_HERE} The recovery desk has advice from the NHS and some of its hospitals.`);
     await press(page, "Ask the recovery desk");
     assert.deepEqual(await consent(page), [
-      "Shall I ask the recovery desk?", `${ONLY_HERE} The recovery desk has official advice on getting ready and on the weeks after.`,
+      "Shall I ask the recovery desk?", `${ONLY_HERE} The recovery desk has advice from the NHS and some of its hospitals.`,
       "This desk", "on this page", GETTING_READY, "Only these words go there.",
-      "The recovery desk", "our own website, with official advice", new URL(recovery).host,
+      "The recovery desk", "our own website, for the first weeks", new URL(recovery).host,
       "Send it", "Don't send", "Send, and don't ask again today",
     ], "the card names who gets which words");
     assert.deepEqual(urls, [], "nothing has gone out yet");
@@ -57,12 +57,12 @@ describe("what a hospital's desk doesn't know", FROM_RECORDS, () => {
     const ref = new URL(way[1]).hash.slice(1);
     // What it says stands on that card, word for word.
     const said = await page.locator("body > .voice p", { hasText: "The recovery desk says:" }).textContent();
-    const card = await visit("the recovery desk", WIDE, (there) => there.locator(`#${ref}`).innerText());
+    const card = await visit("the recovery desk", WIDE, (there) => there.locator(`#${ref}`).textContent());
     const [, words] = /The recovery desk says: (.+?) That is from/s.exec(said.replace(/\s+/g, " ")) ?? [];
     assert.ok(words && card.replace(/\s+/g, " ").includes(words.split(". ")[0]), `${words} | ${card}`);
     await page.click("#asked");
     const list = (await page.locator("dialog[open]").innerText()).replace(/\s+/g, " ");
-    assert.ok(list.includes("The recovery desk, our own website, with official advice") && list.includes(GETTING_READY), list);
+    assert.ok(list.includes("The recovery desk, our own website, for the first weeks") && list.includes(GETTING_READY), list);
     assert.ok(list.includes("No AI took part."), list);
   }));
 
@@ -183,7 +183,7 @@ describe("what a hospital's desk doesn't know", FROM_RECORDS, () => {
     await setUpAnAi(page);
     await ask(page, typed);
     const card = await consent(page);
-    assert.ok(card.includes(request) && card.includes("The recovery desk") && card.includes("our own website, with official advice"), card.join(" | "));
+    assert.ok(card.includes(request) && card.includes("The recovery desk") && card.includes("our own website, for the first weeks"), card.join(" | "));
     await decide(page);
     await hear(page, says);
     await page.getByRole("link", { name: way }).waitFor();
