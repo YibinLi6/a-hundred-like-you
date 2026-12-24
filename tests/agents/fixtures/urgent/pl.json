@@ -288,7 +288,20 @@
     ["confusion", "Uderzyłam się w głowę i teraz jestem zdezorientowana"],
     ["confusion", "Mam zapalenie pęcherza i jestem zdezorientowana"],
     ["confusion", "Jest bardzo senna i ma wysoką gorączkę"],
-    ["confusion", "Mam dreszcze i jestem splątana"]
+    ["confusion", "Mam dreszcze i jestem splątana"],
+    ["notWoken", "Mamę bardzo trudno obudzić"],
+    ["notWoken", "Ledwo mogę ją dobudzić"],
+    ["notWoken", "ledwo się budzi, kiedy ją wołam"],
+    ["notWoken", "bardzo ciężko dobudzić męża, odkąd wziął morfinę"],
+    ["notWoken", "budzi się na sekundę i zaraz znowu odpływa"],
+    ["notWoken", "Za każdym razem, kiedy nim potrząsam, nie reaguje"],
+    ["notWoken", "Przed południem czuł się dobrze, teraz się nie budzi"],
+    ["notWoken", "Dobrze wybudziła się z narkozy, ale teraz się nie budzi"],
+    ["notWoken", "Rano było dobrze, teraz nie odpowiada, kiedy do niej mówię"],
+    ["notWoken", "Wziął morfinę przed dziesiątą i nie możemy go dobudzić"],
+    ["notWoken", "Budzik dzwoni od godziny, a mąż się nie budzi"],
+    ["notWoken", "Rano nie mogę go dobudzić, wczoraj wziął morfinę"],
+    ["notWoken", "Trudno się z nią rozmawia, a teraz się nie budzi"]
   ],
   "quiet": [
     "Nie mam bólu w klatce",
@@ -552,6 +565,17 @@
     "Boję się nie obudzić po narkozie",
     "Po jakim czasie obudzę się po operacji?",
     "Nie chcę budzić wszystkich, kiedy schodzę w nocy",
-    "Mylą mi się te nazwy szpitali"
+    "Mylą mi się te nazwy szpitali",
+    "Trudno mi się rano obudzić",
+    "Męża rano trudno obudzić",
+    "Trudno mi się obudzić bez kawy",
+    "Teraz w nocy prawie się nie budzę",
+    "Trudno się obudzić, kiedy się źle spało",
+    "Za każdym razem, gdy idę do toalety, próbuję nie obudzić męża",
+    "Mój syn nie budzi się przed południem",
+    "Bez kawy się nie budzi",
+    "Boję się, że mama nie obudzi się z narkozy",
+    "Rano mąż nie budzi się bez budzika",
+    "A co, jeśli nie obudzę się z narkozy?"
   ]
 }

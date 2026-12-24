@@ -1,9 +1,12 @@
 // Finds the phrases of one language in what somebody typed. It knows when a phrase is denied,
 // asked about, or long past. phrases.js says how the phrases are written.
 //
+// An everyday phrase takes away its own words, and never the rest of a message: "I've had a bad knee for years,
+// and today I'm out of breath" is about today. So what takes a sign away has to stand in the same clause.
+//
 // Some lines have a job of their own: idioms (it means something else altogether), quiet (it only
-// sounds like a sign), no, noAfter, turn (a new thought starts), past, lately, asks, asksAfter, howTo
-// and maybe (it is a question or a fear).
+// sounds like a sign), no, noAfter, turn (a new thought starts), goesOn (those of them that explain
+// what stands before), past, lately, asks, asksAfter, howTo and maybe (it is a question or a fear).
 //
 // A strict reading leaves nearly all of that out. "How do I stop this chest pain?" is a question, and
 // "my chest hurts when I breathe, I had surgery last month" names a month, and both need help now. So
@@ -16,6 +19,7 @@ const SENTENCE = /(?<=[.!?…])\s+|(?<=[。！？])|\n+/u;
 const DENIED_WITHIN = 3; // words between "no" and what it is about. In Chinese it stands right before
 const DOUBTED_WITHIN = 4;
 const DATED_WITHIN = 4; // words between an operation and its date
+const DATE = 4; // words, at most, in a clause that says only when: "about three years ago, …"
 
 /** The sentences of a text, as they were typed. */
 export const sentencesIn = (text) => String(text ?? "").split(SENTENCE).filter((sentence) => plain(sentence));
@@ -46,11 +50,25 @@ function mayStandIn(text, words, line) {
 
 const isWithin = (one, other) => one !== other && other.from <= one.from && other.to >= one.to && other.to - other.from > one.to - one.from;
 
+// What is left of an everyday phrase: the words that stood in its gaps. "I saw him fall and there was blood" is not
+// all about the sight of blood. rest: what String.replace gives behind the match, the gaps first.
+function gapsOf(phrase, rest) {
+  const space = HAN.test(phrase) ? "" : " ";
+  let left = phrase, made = "~";
+  for (const gap of rest.slice(0, rest.findIndex((one) => typeof one === "number"))) {
+    if (!gap) continue;
+    left = left.slice(left.indexOf(gap) + gap.length);
+    made += `${gap}${left.startsWith(" /") ? " /" : ""}${space}~`;
+  }
+  return made;
+}
+
 const wordsIn = (text) => (HAN.test(text) ? text.length / 2 : text.split(" ").filter((word) => word && word !== "/").length);
 
 export class Reading {
   #words;
   #isStrict;
+  #commas; // where the clauses end
   #found = new Map(); // line > where it stands in the whole text. Many signs ask for the same lines
 
   /** sentences: one, or two that follow each other. words: from one of the language files. */
@@ -59,7 +77,7 @@ export class Reading {
     this.#isStrict = isStrict;
     // A fear among the idioms ("afraid of a stroke") stays for an ordinary reading: the line asks knows what it means.
     const isAsked = (phrase) => !isStrict && this.#has("asks", phrase);
-    const without = (text, line) => (phrasesOf(words, line) ? text.replace(phrasesOf(words, line), (phrase) => (isAsked(phrase) ? phrase : "~")) : text);
+    const without = (text, line) => (phrasesOf(words, line) ? text.replace(phrasesOf(words, line), (phrase, ...rest) => (isAsked(phrase) ? phrase : gapsOf(phrase, rest))) : text);
     this.text = (isStrict ? ["idioms"] : ["idioms", "quiet"]).reduce(without, sentences.map(inClauses).join(" . "));
   }
 
@@ -108,9 +126,30 @@ export class Reading {
   /**
    * Whether a line is there and meant. With `doubt`, "what if", "could" and "how do I prevent" before it make
    * it a question. A strict reading knows no such doubt.
+   *
+   * besides: lines that take the meaning away, but only in the same clause. "My knee has been bad for years, and now I'm
+   * out of breath" is not about being out of breath for years. "Out of breath when I climb the stairs" is one clause.
    */
-  says(line, { doubt = false } = {}) {
-    return this.#find(line).some((place) => (this.#isStrict ? this.#isMeantStrictly(place) : this.#isMeant(place, doubt)));
+  says(line, { doubt = false, besides = [] } = {}) {
+    return this.#find(line).some((place) => (this.#isStrict ? this.#isMeantStrictly(place) : this.#isMeant(place, doubt)) && !this.#hasBeside(besides, place));
+  }
+
+  #hasBeside(lines, { from, to }) {
+    if (!lines.length) return false;
+    const [first, last] = this.#clause(from, to, ...this.#thought(from, to, { goesOn: true }));
+    return lines.some((line) => this.#find(line).some((place) => place.from < last && place.to > first));
+  }
+
+  // The clause of a thought that a phrase stands in: from comma to comma. A comma before "dass" is none.
+  #clause(from, to, start, end) {
+    this.#commas ??= [...this.text.matchAll(/ \/ /g)].map(({ index }) => index).filter((at) => !this.#isRightBehind("goesOn", this.text.slice(at + 3)));
+    return [Math.max(start, ...this.#commas.filter((at) => at < from)), Math.min(end, ...this.#commas.filter((at) => at >= to))];
+  }
+
+  // Whether a phrase has a clause nearly to itself: "years ago, I fainted at work". Not "she had a stroke in 2016, …".
+  #isAlone({ from, to }) {
+    const clause = this.text.slice(...this.#clause(from, to, 0, this.text.length)), length = wordsIn(clause);
+    return !clause.includes("~") && length <= DATE && length - wordsIn(this.text.slice(from, to)) <= 1;
   }
 
   #has(line, text) {
@@ -123,21 +162,20 @@ export class Reading {
     const after = this.text.slice(to, end);
     const endsWith = (line, text, most) => this.#find(line, text).some((place) => wordsIn(text.slice(place.to)) <= most);
     const inGaps = (line) => gaps.some((gap) => this.#has(line, gap.trim()));
-    const isInThought = (place) => place.from <= end && place.to > start; // "when I was a girl" is a turn too
+    const [near, far] = this.#clause(from, to, start, end), inClause = this.text.slice(near, from);
+    const isInThought = (place) => place.from <= end && place.to > start && ((place.from <= far && place.to > near) || this.#isAlone(place)); // "when I was a girl" is a turn too
     return !endsWith("no", before.slice(before.lastIndexOf("/") + 1), HAN.test(before) ? 0 : DENIED_WITHIN)
       && !this.#isRightBehind("noAfter", after) && !this.#isRightBehind("asksAfter", after)
       && !this.#find("past").some(isInThought)
       && !this.#find("lately").some((place) => isInThought(place) && !this.#isDateOfOperation(place))
-      && !this.#has("asks", before)
-      && !(doubt && (endsWith("maybe", before, DOUBTED_WITHIN) || inGaps("maybe") || this.#has("howTo", before)))
+      && !this.#has("asks", inClause)
+      && !(doubt && (endsWith("maybe", inClause, DOUBTED_WITHIN) || inGaps("maybe") || this.#has("howTo", inClause)))
       && !inGaps("no") && !inGaps("asks");
   }
 
   #isMeantStrictly({ from, to, gaps }) {
     const [start, end] = this.#thought(from, to);
-    const before = this.text.slice(start, from), after = this.text.slice(to, end);
-    const comma = after.indexOf(" / ");
-    const clause = this.text.slice(start + before.lastIndexOf("/") + 1, comma < 0 ? end : to + comma);
+    const before = this.text.slice(start, from), after = this.text.slice(to, end), clause = this.text.slice(...this.#clause(from, to, start, end));
     return !this.#isDenied(before) && !this.#isRightBehind("noAfter", after) && !gaps.some((gap) => this.#endsInNo(gap.trim()))
       && !(this.#has("who", clause) && this.#has("longAgo", clause)); // "my father had chest pains in 1998"
   }
@@ -171,10 +209,12 @@ export class Reading {
       || this.#find("dated", after).some((place) => wordsIn(after.slice(0, place.from)) <= DATED_WITHIN);
   }
 
-  // The thought a phrase belongs to: from the last "but" or "and" before it to the next one.
-  #thought(from, to) {
+  // The thought a phrase belongs to: from the last "but" or "and" before it to the next one. With goesOn, a "when"
+  // or "because" after it doesn't end it.
+  #thought(from, to, { goesOn = false } = {}) {
     const turns = [...this.#find("turn"), ...[...this.text.matchAll(/ \. /g)].map((match) => ({ from: match.index, to: match.index + match[0].length }))];
     const start = Math.max(0, ...turns.filter((turn) => turn.to <= from).map((turn) => turn.to));
-    return [start, Math.min(this.text.length, ...turns.filter((turn) => turn.from >= to).map((turn) => turn.from))];
+    const isEnd = (turn) => turn.from >= to && !(goesOn && this.#has("goesOn", this.text.slice(turn.from, turn.to)));
+    return [start, Math.min(this.text.length, ...turns.filter(isEnd).map((turn) => turn.from))];
   }
 }

@@ -279,7 +279,18 @@
     ["confusion", "Bati com a cabeça e agora estou confusa"],
     ["confusion", "Tenho uma infeção urinária e estou desorientada"],
     ["confusion", "Está muito sonolenta e tem febre alta"],
-    ["confusion", "Tenho calafrios e estou desorientada"]
+    ["confusion", "Tenho calafrios e estou desorientada"],
+    ["notWoken", "A mãe está muito difícil de acordar"],
+    ["notWoken", "Custa-me muito acordá-la"],
+    ["notWoken", "mal acorda quando a chamo"],
+    ["notWoken", "é dificílimo acordar o meu marido desde que tomou a morfina"],
+    ["notWoken", "acorda um segundo e volta logo a adormecer"],
+    ["notWoken", "Cada vez que o abano, não reage"],
+    ["notWoken", "Antes das dez estava bem, agora não acorda"],
+    ["notWoken", "Recuperou bem da anestesia, mas agora não acorda"],
+    ["notWoken", "De manhã estava bem, agora não responde quando a chamo"],
+    ["notWoken", "Antes do almoço tomou morfina e não conseguimos acordá-lo"],
+    ["notWoken", "O despertador toca há uma hora e o meu marido não acorda"]
   ],
   "quiet": [
     "Não tenho dor no peito",
@@ -543,6 +554,17 @@
     "Tenho medo de não acordar depois da anestesia",
     "Quanto tempo demoro a acordar depois da operação?",
     "Não quero acordar toda a gente quando desço à noite",
-    "Baralho-me com tantos nomes de hospitais"
+    "Baralho-me com tantos nomes de hospitais",
+    "Custa-me acordar de manhã",
+    "O meu marido é difícil de acordar de manhã",
+    "Custa-me acordar sem café",
+    "Agora mal acordo de noite",
+    "É difícil acordar quando se dorme mal",
+    "Cada vez que vou à casa de banho tento não acordar o meu marido",
+    "O meu filho não acorda antes das onze",
+    "Sem café ele não acorda",
+    "Tenho medo que a minha mãe não acorde da anestesia",
+    "De manhã o meu marido não acorda sem despertador",
+    "E se eu não acordar da anestesia?"
   ]
 }
