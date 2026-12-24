@@ -76,7 +76,7 @@ export function standing() {
 
   function tellAll() {
     const all = studies.length, looked = studies.filter(({ doi }) => found.has(doi)), open = all - looked.length;
-    const of = ({ doi }) => found.get(doi), gone = looked.filter((one) => of(one).isWithdrawn), cited = looked.filter((one) => of(one).bad > 0), half = looked.filter((one) => of(one).isHalf).length;
+    const of = ({ doi }) => found.get(doi), gone = looked.filter((one) => of(one).isWithdrawn), cited = looked.filter((one) => !of(one).isWithdrawn && of(one).bad > 0), half = looked.filter((one) => of(one).isHalf).length;
     button.hidden = all > 0 && open === 0;
     if (looked.length === 0) return fill(says, el("p", {}, t`CiteGuard can't be reached right now. That says nothing about the studies.`));
     fill(button, open === 1 ? t`Ask about the other one` : t`Ask about the other ${open}`);

@@ -108,7 +108,7 @@ withdrawn in August 2024.
 - One is a review from 2021, behind our card on exercise after a new hip. It counts that trial, but not among
   the 8 that our card is about. The card says so now.
 - The other is a small trial from 2016, behind our card on help with washing and dressing. What our card says
-  of it is about its own 44 people.
+  of it is about the people in that small trial.
 
 To see it yourself, open the [evidence desk](https://evidence.like-you.workers.dev/#standing) and press "Ask
 CiteGuard". On our main page the same button stands beside the page for your appointment, and on each card of

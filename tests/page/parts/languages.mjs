@@ -451,6 +451,27 @@ export function languages(world) {
       assert.deepEqual(await strange(page), []);
     });
 
+    test(`${code}: after a reload the page for the surgeon is the same as before, with its line of advice, however late the desk's cards come in it`, async (t) => {
+      const page = await openPage(t, world.sites, { kept: visitWith(["knee-kneel"], { cards: ["H04"], told: [["alone", language.alone]] }), place: { scene: "sheet" }, before: (page) => remember(page, code) });
+      const papers = page.locator("#sheet .table .paper"), advice = papers.first().locator(".asks li .fine");
+      const isDrawn = async () => {
+        await turned(page, code);
+        await papers.first().locator("img.deep").first().waitFor();
+      };
+      await isDrawn();
+      await advice.waitFor();
+      await page.waitForLoadState("networkidle");
+      const before = await papers.allInnerTexts(), desks = await late(page, code);
+      await page.reload();
+      await ready(page);
+      await isDrawn();
+      assert.equal(await advice.count(), 0, "in English it would be of no use");
+      desks.come();
+      await advice.waitFor();
+      await page.waitForFunction((count) => document.querySelectorAll("#sheet .table .paper").length === count, before.length);
+      assert.deepEqual(await papers.allInnerTexts(), before);
+    });
+
     test(`${code}: the offer says so before the yes where a desk has cards without a translation, and fetches none before it`, async (t) => {
       const files = [];
       const page = await openPage(t, world.sites, {
