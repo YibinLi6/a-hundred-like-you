@@ -4,7 +4,7 @@
 
 import { Count } from "../../count/count.js";
 import { sayFigure, sayRegion } from "../../count/say.js";
-import { drawPerson, SvgPen } from "../../crowd/draw.js";
+import { drawPerson, SCENES, SvgPen } from "../../crowd/draw.js";
 import { sha256, toTableFile } from "../../kit/lib/bytes.js";
 import { PlainError } from "../../kit/lib/plain-error.js";
 import { el, fill, number } from "../../ui/dom.js";
@@ -20,7 +20,7 @@ import { capital, sayNobody, sayOthers, sayRegions, theRegion } from "./words.js
 
 /** The first desk shown. Any of the others can be chosen. */
 const FIRST_REGION = "london";
-const COLOURS = { ground: "#8F1D22", ink: "#FFF6E0", accent: "#F9C22E", quiet: "#6B1217", wear: ["#FFF6E0", "#F9C22E", "#F4A9BC", "#1D1B2E"] };
+const COLOURS = { ground: "#8F1D22", ink: "#FFF6E0", accent: "#F9C22E", quiet: "#6B1217", shade: SCENES.chair.shade, wear: ["#FFF6E0", "#F9C22E", "#F4A9BC", "#1D1B2E"] };
 /** All that stands on a large screen besides the squares, in pixels at the normal text size. */
 const AROUND = 610;
 const FIGURE = { width: 96, height: 150, size: 128 };

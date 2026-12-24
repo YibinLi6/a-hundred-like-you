@@ -27,10 +27,22 @@ const LARGEST_PART = 10;
  * :param desks: how many desks share the work
  * :param edition: { epoch, roster }, as editionOf returns it
  */
-export async function noiseShare(noise, desks, secret, { epoch, roster }, question, cells) {
-  const rate = noise ** 2 / 2 / desks;
+export function noiseShare(noise, desks, secret, edition, question, cells) {
+  return drawn("noise", noise ** 2 / desks, secret, edition, question, cells);
+}
+
+/**
+ * The noise in one of a desk's own figures: a draw for the people who gave an answer that counts, and one for all
+ * others. Nobody else adds any to these, so each has all of the noise that was agreed, and not a share of it. It is
+ * drawn apart from the noise in the tables. Otherwise the desk's part in there could be worked out from its figures.
+ */
+export const ownNoise = (noise, secret, edition, question) => drawn("own", noise ** 2, secret, edition, question, 2);
+
+/** Whole numbers with this variance, and 0 on average. `use` keeps those of a table and of a figure apart. */
+async function drawn(use, variance, secret, { epoch, roster }, question, cells) {
+  const rate = variance / 2;
   const parts = Math.max(1, Math.ceil(rate / LARGEST_PART));
-  const numbers = await numbersFrom(secret, epoch, ["outcome-desk/1", "noise", roster, question], cells * parts * 6);
+  const numbers = await numbersFrom(secret, epoch, ["outcome-desk/1", use, roster, question], cells * parts * 6);
   let next = 0;
   const draw = () => {
     let sum = 0;

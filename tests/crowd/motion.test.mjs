@@ -59,11 +59,14 @@ test("when the stage moves under people everybody stays where they are seen, wha
     "walks": (actor) => { actor.send(other[60], 0); actor.update(300); },
     "walks and knows where to go next": (actor) => { actor.send(other[60], 0); actor.send(shown[60], 700); actor.update(300); },
     "stands on steps": (actor) => actor.settle(arrange({ name: "stairs", joint: "knee", mode: "show", front: 80 }, people, order, { x: 0, y: 0, w: 1440, h: 490 }, 7)[60]),
+    "is about to come into sight elsewhere": (actor) => { actor.print = {}; actor.appear(other[60], 500); },
+    "is coming into sight elsewhere": (actor) => { actor.print = {}; actor.appear(other[60], 0); actor.update(300); },
+    "is about to go": (actor) => { actor.print = {}; actor.appear(null, 500); },
   };
   for (const [what, begin] of Object.entries(doing)) {
     const [here, there] = [standing(60), standing(60)];
     // Two goals of their own, because a shift moves the goal as well.
-    for (const actor of [here, there]) { actor.goal = { ...actor.goal }; begin(actor); if (actor.goal) actor.goal = { ...actor.goal, under: actor.goal.under && { ...actor.goal.under } }; if (actor.next) actor.next = { ...actor.next, goal: { ...actor.next.goal } }; }
+    for (const actor of [here, there]) { actor.goal = { ...actor.goal }; begin(actor); if (actor.goal) actor.goal = { ...actor.goal, under: actor.goal.under && { ...actor.goal.under } }; if (actor.next) actor.next = { ...actor.next, goal: actor.next.goal && { ...actor.next.goal } }; }
     there.shift(-49);
     for (const now of [300, 600, 690]) {
       for (const actor of [here, there]) actor.update(now);
@@ -71,6 +74,7 @@ test("when the stage moves under people everybody stays where they are seen, wha
       assert.ok(Math.abs(b.y - a.y + 49) < 1e-9 && Math.abs(there.z - here.z + 49) < 1e-9, `${what}, ${now} ms: ${a.y} and ${b.y}`);
       assert.deepEqual({ ...b, y: 0 }, { ...a, y: 0 }, what);
       if (here.under) assert.ok(Math.abs(there.under.y - here.under.y + 49) < 1e-9, "the steps stay under them");
+      if (here.fade) assert.ok(Math.abs(there.fade.past.y - here.fade.past.y + 49) < 1e-9, `${what}: so does the picture of them that fades`);
     }
     there.send(other[60], 700); for (let now = 700; there.moving; now += 16) there.update(now);
     assert.deepEqual([there.x, there.y], [other[60].x, other[60].y], `${what}: a new goal is where it is`);
@@ -123,6 +127,52 @@ test("where another amount of room asks for another pose, people change it on th
   assert.deepEqual([actor.x, actor.slip, ...actor.pose], [x + 130, null, ...asked[60].pose]);
   actor.glide(asked[20], 3000); actor.settle(asked[20]);
   assert.deepEqual(actor.seen(), { x, y: asked[20].y, z: asked[20].z, k: asked[20].k }, "whoever is put somewhere is there");
+});
+
+test("whoever comes into sight elsewhere never walks there: the picture of them before goes, and the one of them there comes", () => {
+  const actor = standing(60), from = actor.seen(), before = {}, { x, y } = other[60];
+  assert.notDeepEqual([from.x, from.y], [x, y]);
+  actor.appear(other[60], 100);
+  for (const now of [90, 120]) assert.ok(actor.update(now) && actor.x === from.x, `${now} ms: there is no picture of them yet`);
+  actor.print = before;
+  actor.update(130);
+  assert.deepEqual([actor.x, actor.y, actor.moving, actor.busy], [x, y, false, true], "they are there");
+  assert.ok(actor.fade.past.x === from.x && actor.fade.past.y === from.y && actor.fade.past.print === before && actor.print === null, "and are still seen where they were");
+  assert.ok(actor.update(900) && actor.fade.part === 0, "until there is a picture of them there, too");
+  actor.print = {}; actor.fade.since = 900; // the crowd says so
+  let now = 900;
+  for (let part = 0; actor.busy; now += 16) {
+    assert.ok(actor.update(now) && (!actor.fade || actor.fade.part >= part), `${now} ms`);
+    part = actor.fade?.part;
+  }
+  assert.ok(now > 1280 && now < 1340 && !actor.update(now), `after ${now} ms there is nothing left to paint`);
+});
+
+test("whoever goes fades where they are, also in the middle of a step", () => {
+  const actor = standing(60);
+  actor.send(other[60], 0); actor.update(700);
+  const { x, y } = actor.seen(), pose = [...actor.pose];
+  actor.appear(null, 800); actor.print = {};
+  let now = 700;
+  for (; actor.update(now); now += 16) assert.deepEqual([actor.x, actor.y, ...actor.pose], [x, y, ...pose], `${now} ms`);
+  assert.ok(now > 1180 && now < 1240, `they are gone after ${now} ms`);
+});
+
+test("whoever is sent elsewhere while they come into sight doesn't flash", () => {
+  for (const [at, isOld] of [[100, true], [300, false]]) {
+    const actor = standing(60), [before, there] = [{}, {}];
+    actor.print = before; actor.appear(other[60], 0); actor.update(0);
+    actor.print = there; actor.fade.since = 0; actor.update(at);
+    actor.appear(asked[60], at); actor.update(at + 1);
+    assert.equal(actor.fade.past.print, isOld ? before : there, `after ${at} ms the clearer one of the two pictures goes on`);
+  }
+});
+
+test("whoever waits for their turn can be a picture, and whoever moves can't", () => {
+  const actor = standing(5);
+  actor.print = {}; actor.send(shown[5], 500);
+  actor.update(400); assert.ok(actor.waits && actor.print);
+  actor.update(600); assert.ok(!actor.waits && !actor.print);
 });
 
 test("those in the middle show at once that they belong together, and move later", () => {

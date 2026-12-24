@@ -263,7 +263,8 @@ export function answer(page) {
   function ways(question) {
     const back = both.wayBack(question);
     const way = page.places.now.everyone ? { place: { scene: "about", question: question.id }, say: fromMe(t`Find people like me`, page.whose) } : !back && page.after(question.id);
-    return [back, way && el("button", { class: back ? "btn line" : "btn", type: "button", onClick: () => page.places.go(way.place) }, way.say)];
+    const fridge = way?.place.scene === "sheet" && el("button", { class: "too", type: "button", onClick: () => page.places.go({ scene: "sheet", view: "fridge" }) }, t`And one for the fridge`);
+    return [back, way && el("button", { class: back ? "btn line" : "btn", type: "button", onClick: () => page.places.go(way.place) }, way.say), fridge];
   }
 
   function toPart(name) {
