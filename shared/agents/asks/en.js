@@ -53,6 +53,8 @@ export default {
   doctor: `can/could/may/will/would/should @us … have/get it/the/an/this/a/surgery … @ill | @ill … can/could/may/will/would @us … have/get it/the/an/this/surgery/operated | safe … with/if/despite … @ill | too fat/heavy/ill/weak/frail/overweight … for/to
     can/could/may/should/shall/do/must @us … stop/stopping/skip/change/halve/leave … @ill … tablet*/pill/pills/medicine*/medication/drugs | stop/skip/leave … warfarin/apixaban/aspirin/insulin/metformin/statins/steroids/hrt
     take/taking/have/use … with/on/if … @ill/warfarin/apixaban/aspirin/insulin/metformin/steroids`,
+  food: `what/which/when/how/can/could/may/must/should/do/does/is/am/are/anything/something/nothing/allowed … eat/eating/eaten/drink/drinking/foods/alcohol/wine/beer/coffee/tea/breakfast/grapefruit/vitamin/vitamins/supplement/supplements
+    diet/diets/fasting/vitamins/supplements/alcohol | what/which/special/certain/any/kind food | kind of food | have/need/got to fast | should/must/do @us fast | empty stomach`,
   behind: `only/just/mere/merely @n | @n … cant/cannot/couldnt/dont/didnt/wont | that/this/it all | the best it/there/you | not/isnt/arent … many/much/great/brilliant/lot | is/are/thats/its/seems/sounds/looks … few/low/poor | not very good/high
     why/so/very/too/that/how few/low | the/all others/rest | and others | other/remaining @n/ones/people | everyone/everybody else | ones who/that couldnt/cant/didnt/dont/did/could | most … cant/cannot/couldnt/dont/didnt
     good or bad | bad or good | isnt/not bad/good | before the operation/op/surgery | could/did/were they … before | than before

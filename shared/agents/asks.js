@@ -15,6 +15,7 @@
 //   wrong, safe             what can go wrong, and whether it is safe for somebody like them
 //   doctor                  what only a doctor can tell who knows them: whether they can have it with their
 //                           illness, and what to do about their other medicines
+//   food                    what they may eat or drink. Next to a topic of our cards it doesn't count
 //   lasts                   how long a new joint lasts, which nobody counted
 //   works, worseOff         whether the operation does any good, and whether it can leave one worse off
 //   tooOld                  whether somebody is too old or too young for it
