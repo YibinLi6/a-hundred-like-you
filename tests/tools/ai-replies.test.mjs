@@ -98,7 +98,7 @@ test("what is kept of a visit goes when the visit is over", async () => {
   assert.equal(existsSync(file), false);
 });
 
-test("a reply that broke off, a busy server and one that is gone are not kept, and the visit has to start again", async () => {
+test("a reply that broke off, a busy server and one that is gone end the visit, and nothing is kept", async () => {
   const broken = {
     "Its reply broke off.": streams(chunk({ content: "Hel" })),
     "429: Too many.": refuses(429, "Too many."),
@@ -110,6 +110,10 @@ test("a reply that broke off, a busy server and one that is gone are not kept, a
     say = how;
     await says("Hi");
     assert.deepEqual([calls.broken, calls.no, replies.of("1 1")], [why, null, []]);
+
+    say = streams(HELLO); // it is back, but this visit starts again, so nothing more is asked for it
+    const before = seen.length;
+    assert.deepEqual([(await says("Hi")).status, seen.length, replies.of("1 1")], [503, before, []]);
   }
 });
 

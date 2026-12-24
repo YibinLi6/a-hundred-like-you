@@ -46,12 +46,16 @@ export async function openReplies(file, done = new Set()) {
  * :param address: where the page sends its questions to the AI
  * :param replies: from openReplies
  * :return: { asked, ended, broken, no }, and all of it changes while the visit goes on. `asked` is what was sent to the
- *   AI, and `ended` why replies ended that are not complete. `broken` says how the AI broke down, if it did, so that the
- *   visit has to start again, and `no` what its server says if asking again won't help
+ *   AI, and `ended` why replies ended that are not complete. `broken` says how the AI broke down, if it did. Then nothing
+ *   more is asked, and the visit has to start again. `no` is what its server says if asking again won't help
  */
 export async function connect(page, address, visit, replies) {
   const calls = { asked: [], ended: [], broken: null, no: null }, times = new Map();
   await page.route(address, async (route) => {
+    const reply = (status, contentType, body) => (
+      route.fulfill({ status, contentType, headers: { "Access-Control-Allow-Origin": "*" }, body })
+    );
+    if (calls.broken) return reply(503, "text/plain", calls.broken);
     const request = route.request().postDataJSON();
     calls.asked.push(request);
     const sent = JSON.stringify({ ...request, max_completion_tokens: MOST_TOKENS }), name = sha256(sent.replace(MADE_UP, ""));
@@ -70,7 +74,7 @@ export async function connect(page, address, visit, replies) {
     } else {
       calls[status >= 500 || NOT_NOW.includes(status) ? "broken" : "no"] = `${status}: ${messageIn(text)}`;
     }
-    await route.fulfill({ status, contentType: type, headers: { "Access-Control-Allow-Origin": "*" }, body: text });
+    return reply(status, type, text);
   });
   return calls;
 }
