@@ -24,9 +24,10 @@ export const browser = await chromium.launch({ channel: "chrome", args: [FOR_EAR
  * :param strangers: other sites that the test answers for
  * :param before: called with the window before the page opens
  * :param whole: whether to wait for everything behind the first look, otherwise for nothing at all
+ * :param restored: whether to wait for the cards and the hospital of `kept`, too. Their desks send them later
  */
 export async function openPage(t, sites, {
-  path = "", width = 1440, height = 900, kept = null, place = null, still = true, expected = /$^/, strangers = [], before = async () => {}, whole = true, ...options
+  path = "", width = 1440, height = 900, kept = null, place = null, still = true, expected = /$^/, strangers = [], before = async () => {}, whole = true, restored = true, ...options
 } = {}) {
   const context = await browser.newContext({ viewport: { width, height }, reducedMotion: still ? "reduce" : "no-preference", locale: "en-GB", ...options });
   const page = await context.newPage();
@@ -55,6 +56,8 @@ export async function openPage(t, sites, {
   page.setDefaultTimeout(12_000);
   await page.goto(`${sites.origins.main}/${path}`, { waitUntil: whole ? "load" : "commit" });
   if (whole) await ready(page);
+  const { cards = [], hospital = null } = kept?.visit ?? {};
+  if (whole && restored && (cards.length || hospital)) await page.waitForLoadState("networkidle");
   return page;
 }
 

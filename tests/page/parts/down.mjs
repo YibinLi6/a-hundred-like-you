@@ -104,6 +104,48 @@ export function down(world) {
     });
   }
 
+  /** Before the reload a card, a hospital and its figure stood on the page. */
+  const kept = visitWith(["knee-kneel"], { taps: { sex: "woman", disability: "yes" }, cards: ["E01"], hospital: "RTG", figures: ["RTG:knee-kneel"] });
+
+  test("silent desks hold up no reload", async (t) => {
+    const began = Date.now(), silent = ({ origin, pathname }) => origin === world.sites.origins.evidence || pathname === "/desks.json";
+    const page = await opening(t, { before: (page) => page.context().route(silent, () => {}) }, { kept, restored: false });
+    await answered(page);
+    assert.ok(Date.now() - began < 8000, `after ${Date.now() - began} ms`); // so long the page waits for a desk
+  });
+
+  test("what a desk had sent comes back on stage as soon as the desk answers", async (t) => {
+    let answer;
+    const silent = new Promise((resolve) => { answer = resolve; });
+    const page = await opening(t, { before: (page) => page.context().route((url) => url.origin === world.sites.origins.evidence, async (route) => {
+      await silent;
+      return route.continue().catch(() => {});
+    }) }, { kept, place: { ...KNEELING, view: "found", refs: ["E01"] }, restored: false });
+    await scene(page, "found");
+    assert.equal(await titleOf(page), "One moment.");
+    answer();
+    await page.locator("#found .leaf").waitFor();
+    assert.equal(await titleOf(page), "One of our own websites has answered.");
+  });
+
+  test("whoever waits for a desk that can't be reached lands on their answer", async (t) => {
+    const page = await opening(t, cutOff([world.sites.origins.evidence]), { kept, place: { ...KNEELING, view: "found", refs: ["E01"] } });
+    await answered(page);
+    assert.match(await titleOf(page), /^\d+ of 100 people like you could kneel/);
+  });
+
+  test("one reload without the list of hospitals does not forget theirs", async (t) => {
+    let down = true;
+    const page = await opening(t, { before: (page) => page.context().route((url) => url.pathname === "/desks.json", (route) => (down ? route.abort() : route.continue())) }, { kept });
+    await answered(page);
+    assert.equal(await page.locator("#hospital .own").isVisible(), false);
+    down = false;
+    await page.reload();
+    await answered(page);
+    await page.locator("#hospital").scrollIntoViewIfNeeded();
+    await page.locator("#hospital .own h3").getByText("Derby").waitFor();
+  });
+
   test("the sheet is whole without the partner desks", async (t) => {
     const { evidence, recovery } = world.sites.origins;
     const page = await opening(t, cutOff([evidence, recovery]), { place: { scene: "sheet" } });

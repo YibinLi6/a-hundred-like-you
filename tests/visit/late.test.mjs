@@ -3,11 +3,12 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { load, openVisit, tapAll } from "./helpers/world.mjs";
+import { catalogue, load, openVisit, tapAll } from "./helpers/world.mjs";
 
 const { visitActions } = await load("sites/main/js/actions.js");
 const { knownAnswer } = await load("sites/main/js/route.js");
 const { sentencesIn, worriesOf } = await load("sites/main/js/sentences.js");
+const { Visit } = await load("sites/main/js/visit.js");
 
 /** Holds back what a method of `site` answers. Returns a function that lets it go. */
 function late(site, method) {
@@ -54,6 +55,47 @@ test("cards of two desks don't wait for each other", async () => {
   visit.showCards(["E07", "H03"]);
   for (let turns = 0; turns < 200 && !visit.cards.length; turns += 1) await new Promise((resolve) => setTimeout(resolve, 5));
   assert.deepEqual(visit.cards.map(({ ref }) => ref), ["H03"]);
+});
+
+/** What the page keeps of a visit with a card, a hospital and a sheet, and the visit itself. */
+async function beforeAReload() {
+  const world = await withKneeling(), { visit } = world;
+  await visit.showCards(["E07", "H03"]);
+  visit.setHospital("RRF");
+  await visit.showHospital("RRF:knee-kneel");
+  visit.draftSheet();
+  visit.go("answer", "knee-kneel");
+  return { ...world, kept: JSON.stringify(visit.snapshot()) };
+}
+const refsOf = (visit) => [visit.cards, visit.figures].map((all) => all.map(({ ref }) => ref));
+
+test("after a reload the visit is there at once, and what its desks send comes when they answer", async () => {
+  const { visit, count, partners, kept } = await beforeAReload();
+  const later = new Visit({ catalogue, count }); // no desk has answered yet, and nobody knows their addresses
+  later.restore(JSON.parse(kept));
+  assert.deepEqual([later.scene, later.question, later.goals], ["answer", "knee-kneel", visit.goals]);
+  assert.deepEqual([later.hospital, ...refsOf(later), later.sheet.questions.map(({ kind }) => kind)], [null, [], [], ["goal"]]);
+  assert.equal(JSON.stringify(later.snapshot()), kept, "another reload before that loses nothing");
+  const heardOf = [];
+  later.on("change", ({ what }) => heardOf.push(what));
+  later.partners = partners;
+  await later.restored;
+  assert.deepEqual([later.hospital, ...refsOf(later), later.sheet], [visit.hospital, ...refsOf(visit), visit.sheet]);
+  assert.deepEqual([...new Set(heardOf)].sort(), ["cards", "figures", "hospital", "partners", "sheet"]);
+});
+
+test("one reload while a desk can't be reached forgets nothing", async () => {
+  const { visit, count, partners, kept } = await beforeAReload(), { card, figure } = partners;
+  partners.card = async () => { throw new Error("no network"); };
+  partners.figure = async () => ({ ok: false, reason: "late" });
+  const later = new Visit({ catalogue, count, partners });
+  await later.restore(JSON.parse(kept));
+  assert.deepEqual([later.hospital?.code, ...refsOf(later)], ["RRF", [], []]);
+  assert.equal(JSON.stringify(later.snapshot()), kept);
+  Object.assign(partners, { card, figure });
+  const last = new Visit({ catalogue, count, partners });
+  await last.restore(JSON.parse(JSON.stringify(later.snapshot())));
+  assert.deepEqual(refsOf(last), refsOf(visit));
 });
 
 /** Somebody has asked the guide how it went with the stairs, and the desks still count. */

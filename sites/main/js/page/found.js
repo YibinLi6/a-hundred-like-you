@@ -4,6 +4,7 @@
 
 import { CLERKS, FLOOR, reaching } from "../../ui/handover.js";
 import { el, fill } from "../../ui/dom.js";
+import { tell } from "../../ui/ears.js";
 import { t } from "../../ui/translate.js";
 import { nameOf } from "./asking.js";
 import { onlyInEnglish } from "./cards.js";
@@ -16,14 +17,16 @@ import { onward } from "./onward.js";
 export const replyRef = ({ id }) => `reply:${id}`;
 export const isReply = (ref) => ref.startsWith("reply:");
 
-/** Whether any of this is still here. After a reload a desk can be out of reach, and its cards with it. */
-export const isHere = ({ visit, voice }, refs) => [...visit.cards, ...visit.figures].some(({ ref }) => refs.includes(ref)) || voice.agents.log.some((entry) => refs.includes(replyRef(entry)));
+/** Those of these that are here. After a reload a desk can be slow or out of reach, and its cards with it. */
+const hereOf = ({ visit, voice }, refs) => [...visit.references(), ...voice.agents.log.map(replyRef)].filter((ref) => refs.includes(ref));
+export const isHere = (page, refs) => hereOf(page, refs).length > 0;
 
 /** Everybody wears what they wore in the offer. On yellow a yellow jacket would be gone, and a yellow desk. */
 const clothes = (scene) => (scene === "arrive" ? SCENES.arrive : { ...FLOOR, ground: SCENES[scene].ground });
 
 /** Who has answered, in one sentence. `n` websites, and whether all of them are ours. */
 function sayWho(n, ours) {
+  if (n === 0) return t`One moment.`;
   if (n === 1) return ours ? t`One of our own websites has answered.` : t`Another website has answered.`;
   if (n === 2) return ours ? t`Two of our own websites have answered.` : t`Two other websites have answered.`;
   return t`${n} other websites have answered.`;
@@ -74,29 +77,37 @@ export function found(page) {
       el("p", {}, address(sender.url)))),
     el("div", { class: "leaves" }, sender.leaves(isShort)));
 
-  return {
-    section,
-    title: t`What came back`,
-    show({ scene, refs, question }) {
-      const senders = sendersOf(refs), [{ own }] = senders, isLone = senders.length === 1 && Boolean(own);
-      const goal = visit.questions.get(isLone ? own.question : question), world = goal?.scene ?? "arrive";
-      if (goal) page.stage.worldOf(goal);
-      else page.stage.arrive();
-      const picture = isLone ? lone.element : given;
-      if (section.firstChild !== picture) fill(section, picture, end, next.element);
-      next.element.hidden = isLone || scene !== "answer";
-      end.hidden = isLone || scene === "answer";
-      if (isLone) return lone.show(own, world);
-      if (scene === "answer") next.draw({ question: goal });
-      page.stage.stand(null);
-      const colours = clothes(world);
-      given.classList.toggle("on-yellow", world === "arrive");
-      given.dataset.papers = refs.length;
-      fill(title, sayWho(senders.length, senders.every(({ kind }) => kind !== "partner")));
-      visitor.classList.toggle("coming", senders.some(isNew));
-      fill(visitor, reaching({ colours }));
-      fill(over, onlyInEnglish(page, visit.cards.filter(({ ref }) => refs.includes(ref))), senders.map((sender) => desk(sender, colours, senders.length > 1)));
-      refs.forEach((ref) => handed.add(ref));
-    },
-  };
+  let drawn = ""; // the references of what is on stage
+
+  function show({ scene, refs, question }) {
+    drawn = String(hereOf(page, refs));
+    const senders = sendersOf(refs), own = senders[0]?.own, isLone = senders.length === 1 && Boolean(own);
+    const goal = visit.questions.get(isLone ? own.question : question), world = goal?.scene ?? "arrive";
+    if (goal) page.stage.worldOf(goal);
+    else page.stage.arrive();
+    const picture = isLone ? lone.element : given;
+    if (section.firstChild !== picture) fill(section, picture, end, next.element);
+    next.element.hidden = isLone || scene !== "answer";
+    end.hidden = isLone || scene === "answer";
+    if (isLone) return lone.show(own, world);
+    if (scene === "answer") next.draw({ question: goal });
+    page.stage.stand(null);
+    const colours = clothes(world);
+    given.classList.toggle("on-yellow", world === "arrive");
+    given.dataset.papers = refs.length;
+    fill(title, sayWho(senders.length, senders.every(({ kind }) => kind !== "partner")));
+    visitor.classList.toggle("coming", senders.some(isNew));
+    fill(visitor, reaching({ colours }));
+    fill(over, onlyInEnglish(page, visit.cards.filter(({ ref }) => refs.includes(ref))), senders.map((sender) => desk(sender, colours, senders.length > 1)));
+    for (const { refs: theirs } of senders) theirs.forEach((ref) => handed.add(ref));
+  }
+
+  // After a reload they come back one by one.
+  visit.on("change", ({ what }) => {
+    if (section.hidden || !["cards", "figures"].includes(what) || String(hereOf(page, page.places.now.refs)) === drawn) return;
+    show(page.places.now);
+    tell(section.querySelector("h1").textContent, () => !section.hidden);
+  });
+
+  return { section, title: t`What came back`, show };
 }

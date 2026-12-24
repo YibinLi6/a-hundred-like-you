@@ -3,6 +3,7 @@
 import { Count } from "../../count/count.js";
 import { t } from "../../ui/translate.js";
 import { Partners } from "../partners.js";
+import { since } from "../since.js";
 import { Visit } from "../visit.js";
 import { about } from "./about.js";
 import { comingBack } from "./again.js";
@@ -37,6 +38,7 @@ export async function start({ stage, arrive, base, example = null, hospital = nu
   const saved = example ? null : memory.read();
   const regions = new Map(); // region id > what it last said, once it was asked
   let opening = null;
+  let isRestored = !saved; // whether what the desks had sent before a reload is here again, or can't be had
 
   const page = {
     visit,
@@ -159,7 +161,7 @@ export async function start({ stage, arrive, base, example = null, hospital = nu
   function fit(place) {
     const { scene, view, question, part } = place;
     if (view === "listening" && !page.voice.agents.busy && !page.hearing) return { scene: "arrive" };
-    if (view === "found" && !isHere(page, place.refs)) return fit({ scene, question });
+    if (view === "found" && isRestored && !isHere(page, place.refs)) return fit({ scene, question });
     if (view) return place;
     if (scene === "answer" && !visit.questions.has(question)) return { scene: "heard" };
     if (scene === "answer") {
@@ -175,10 +177,14 @@ export async function start({ stage, arrive, base, example = null, hospital = nu
     return page.goals.length ? { scene: "answer", question: question ?? page.goals[0].question } : { scene: "sheet" };
   }
 
-  /** Whoever comes from a hospital's page has chosen that hospital. A code that we don't know changes nothing. */
+  /**
+   * Whoever comes from a hospital's page has chosen that hospital, unless they choose another one before the
+   * list of hospitals is there. A code that we don't know changes nothing.
+   */
   async function comesFrom(code) {
+    const isStill = since(() => visit.snapshot().hospital);
     const desk = (await page.partners()).hospital(code.toUpperCase());
-    if (desk && !example) visit.setHospital(desk.code);
+    if (desk && isStill() && !example) visit.setHospital(desk.code);
   }
 
   /** Where an address leads. The id of a question works like a tap on its picture. */
@@ -204,11 +210,7 @@ export async function start({ stage, arrive, base, example = null, hospital = nu
   }
 
   try {
-    if (saved) {
-      // Cards and the hospital come back from their desks.
-      if (saved.visit.cards.length || saved.visit.hospital) await page.partners().catch(() => {});
-      await visit.restore(saved.visit);
-    }
+    if (saved) visit.restore(saved.visit); // cards and the hospital come when their desks answer
     page.voice = openVoice(page, { base, saved: saved?.agents });
   } catch (error) {
     // A visit that an older version of this page kept may be unreadable. Then the visitor starts again.
@@ -238,6 +240,10 @@ export async function start({ stage, arrive, base, example = null, hospital = nu
   page.voice.agents.on("said", keep);
   page.voice.agents.on("offers", keep); // a "No" to an offer counts after a reload, too
   // Early, so that the desks are there when the guide wants to ask one.
-  (hospital === null ? page.partners() : comesFrom(hospital)).catch(() => {});
+  (hospital === null ? page.partners() : comesFrom(hospital)).catch(() => {}).then(() => visit.restored).finally(() => {
+    isRestored = true;
+    const { now } = page.places;
+    if (now.view === "found") page.places.go(now, { replace: true }); // or on to the scene behind it
+  });
   return page;
 }
