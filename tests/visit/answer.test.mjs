@@ -333,14 +333,13 @@ test("the sheet is in the visitor's language, or in the one they asked for", asy
   assert.equal(visit.sheet.language, "es", "for somebody who does not read English");
 });
 
-test("the best cards are fetched for goals that have none", async () => {
-  const { visit } = await withGoals();
-  await visit.gather();
-  const refs = visit.cards.map(({ ref }) => ref);
-  assert.ok(refs.includes("E07") && refs.includes("E11"), refs.join(" "));
-  const before = refs.length;
-  await visit.gather();
-  assert.equal(visit.cards.length, before);
+test("a sheet has nothing from another website that nobody has asked", async () => {
+  const { visit } = await withGoals(), theirs = () => visit.sheet.questions.filter(({ kind }) => kind !== "goal").map(({ source }) => source);
+  visit.draftSheet();
+  assert.deepEqual([visit.cards, theirs()], [[], []]);
+  await visit.showCards(["E07"]);
+  visit.draftSheet();
+  assert.deepEqual(theirs(), ["E07"], "and what was asked for is on it");
 });
 
 test("every question of the catalogue can be asked, tapped and counted", async () => {

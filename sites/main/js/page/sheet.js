@@ -200,9 +200,6 @@ export function sheet(page) {
     pain = isGoal || now === "4" ? null : await visit.count.table(id).then(() => visit.count.change(id, now ? { now } : {})).catch(() => null);
   }
 
-  /** The two partner desks have questions worth asking, also about goals whose answer nobody has looked at yet. */
-  const gather = () => page.partners().then(() => visit.gather()).catch(() => {}); // the sheet is whole without them
-
   visit.on("change", ({ what }) => { if (what === "sheet" && !busy && !section.hidden) redraw(); });
   return {
     section,
@@ -215,7 +212,7 @@ export function sheet(page) {
       calm();
       fill(taken);
       visit.draftSheet();
-      for (const work of [count(), readRest(), gather(), document.fonts.ready]) work.then(() => { if (!section.hidden) visit.draftSheet(); });
+      for (const work of [count(), readRest(), document.fonts.ready]) work.then(() => { if (!section.hidden) visit.draftSheet(); });
     },
   };
 }

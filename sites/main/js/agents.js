@@ -289,7 +289,6 @@ export class VisitAgents extends Agents {
 async function prepare(visit, words) {
   const { finder, joint } = visit;
   await Promise.all([learn(finder.language), finder.learn(words)]);
-  if (finder.asksFor(words).includes("sheet")) await visit.gather();
   if (finder.asks("wrong", words)) await visit.countEveryone(worriesOf(joint));
   if (["works", "worseOff"].some((kind) => finder.asks(kind, words))) await visit.countEveryone(overallOf(joint));
 }
