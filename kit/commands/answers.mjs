@@ -101,13 +101,19 @@ function byFile(sheets, problemsOf) {
 /** Texts below each other, each line of them so many spaces from the left. */
 const indented = (texts, spaces) => texts.join("\n").replace(/^/gm, " ".repeat(spaces));
 
+function aboutOwnWords({ columns, answers }) {
+  const some = [[columns, "column"], [answers, "answer"]].filter(([count]) => count > 0).map(([count, what]) => howMany(count, what));
+  if (some.length === 0) return "The file with your own words changes nothing here.";
+  return `${some.join(" and ")} ${columns + answers === 1 ? "goes" : "go"} by your own words.`;
+}
+
 /** What was read: a line for each file, and below it what is good to know about it. */
 export const aboutFiles = (sheets) => sheets.map(({ name, read, rows, asked, leftOut, separator, isWindows, sums, renamed, unknown, noYes, odd }) => {
   const remarks = [
     ...(isWindows ? ["It is not saved as UTF-8, so its letters are read as Windows letters. Look at words with é or ö."] : []),
     ...(separator === "commas" ? [] : [`Its values are separated by ${separator}.`]),
     ...sums.map(({ row, word }) => `Row ${row} begins with ${shown(word)} and has only numbers behind it. It holds sums and is no person, so it is left out.`),
-    ...(renamed ? [`${howMany(renamed.columns, "column")} and ${howMany(renamed.answers, "answer")} go by the names in your own words.`] : []),
+    ...(renamed ? [aboutOwnWords(renamed)] : []),
     ...(leftOut.length === 0 ? [] : [aboutLeftOut(asked, leftOut)]),
     ...unknown.map((entry) => `${aboutUnknown(entry)} ${entry.unknown === 1 ? "It counts" : "They count"} as no answer.`),
     ...noYes.map(aboutNoYes),

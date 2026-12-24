@@ -30,6 +30,7 @@ const sentences = {
   "Set up the AI guide": "设置AI助手",
   "AI guide: on": "AI助手：已开",
   "Load it again": "重新加载",
+  "If this page looks bare, some of its parts did not come. {1}": "如果本页看起来不完整，说明有些部分没有加载出来。{1}", // not read yet
   "Thinking about a new hip or knee?": "正在考虑换髋关节或膝关节吗？",
   "{1} you say yes,{2} meet{3} a hundred{4} people like you.": "{1}，{2}先见见{3}一百个{4}像您这样的人。",
   "Before": "点头之前",
@@ -41,6 +42,7 @@ const sentences = {
   "Write in any language. An AI reads what you type.": "用哪种语言写都行。您写的内容由人工智能（AI）来读。",
   "No AI: the page looks for words it knows. What you type stays here.": "没有AI：本页只能找它认识的词。您写的内容留在这里。",
   "Write it here, or tap My knee or My hip.": "请写在这里，或直接点“我的膝关节”或“我的髋关节”。", // not read yet
+  "Your text is too long for this box, so its end is missing. Please begin with what you want to do again.": "您写的文字太长，结尾没有放进来。请先写您想重新做到的事。", // not read yet
   "Find people like me": "找像我这样的人",
   "Or tap": "或直接点",
   "My knee": "我的膝关节",
@@ -674,8 +676,9 @@ const sentences = {
 
   // --- How sure the number is ---------------------------------------------------------------------
 
-  "With many more people the figure would most likely land between {1} and {2}.": "如果统计的人多得多，这个数字很可能在{1}到{2}之间。",
-  "This is about chance only, not about who answered.": "这里只考虑了偶然因素，没有考虑是哪些人回答了问题。",
+  "Counted in another year, the figure would most likely be between {1} and {2}.": "如果统计的是另一年的手术，这个数字很可能在{1}到{2}之间。", // not read yet
+  "We tried such ranges on a later year, and they held for 96 of 100 people. They can't say anything about people who did not answer.": "我们用后来的一年检验过这样的范围，每100人中有96人符合。对没有回答的人，它说明不了什么。", // not read yet
+  "This has gone down a little each year. Of everyone it was {1} of 100, then {2}, then {3}. So here the range held for only {4} of 100 people.": "这个数字每年都下降一点。所有人里，每100人中有{1}人，后来是{2}人，再后来是{3}人。所以在这里，符合这个范围的人比较少：每100人中有{4}人。", // not read yet
   "It is what happened to other people, not a forecast for you.": "这是其他人的情况，不是对您的预测。",
   "About one in four who had the operation are counted. The others did not answer both times, or could not be matched to their hospital record. Those who did badly may have answered less, or more. We can't tell.": "做过手术的人中，大约每四个有一个被统计在内。其他人没有两次都回答，或者他们的回答对不上医院的记录。恢复得不好的人可能回答得较少，也可能较多。我们不知道。",
   "It is about six months after the operation. Many people go on improving after that.": "这是手术约六个月后的情况。很多人在那之后还会继续好转。",
@@ -1226,7 +1229,7 @@ const sentences = {
   "The AI took too long. Try again, or choose a faster model in the AI settings.": "AI用的时间太长。请再试一次，或在“AI设置”里选一个更快的模型。",
   "The AI got stuck on this one. Please ask again in other words.": "AI这次卡住了。请换个说法再问一次。",
   "The AI gave no answer. Please try again.": "AI没有给出回答。请再试一次。",
-  "The page could not load all of its own files. Please reload it.": "本页没能加载自己的全部文件。请重新加载。",
+  "The page could not load all of its own files. Check your connection and try again.": "本页没能加载自己的全部文件。请检查网络连接，然后再试一次。", // not read yet
   "Something went wrong with the AI. Please try again. Everything also works by tapping.": "AI出了点问题。请再试一次。只靠点选，所有功能也都能用。",
   "Our free AI can't be reached just now. You can go on by tapping, or add your own key.": "现在连接不上我们的免费AI。您可以用点选的方式继续，或填写自己的密钥。",
   "Our free AI allowance for today is used up. You can go on by tapping, or add your own key.": "我们今天的免费AI额度用完了。您可以用点选的方式继续，或填写自己的密钥。",

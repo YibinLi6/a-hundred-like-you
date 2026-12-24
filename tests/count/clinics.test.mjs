@@ -6,7 +6,7 @@ import { cpSync } from "node:fs";
 import { after, before, test } from "node:test";
 import { answerFrom } from "../../kit/lib/answer.js";
 import { FORMAT } from "../../kit/lib/region.js";
-import { Count } from "../../shared/count/count.js";
+import { Count, widened } from "../../shared/count/count.js";
 import { Clinics, sha256 } from "../kit/clinics.mjs";
 
 let noisy, exact;
@@ -36,18 +36,19 @@ function open(clinics, site = "site", times = 1) {
   return Count.open({ base: "http://main.test/", fetch });
 }
 
-test("noise makes the likely range wider, just as for the kit's own command", async () => {
+test("noise makes the likely range wider, just as for the kit's own command, and the change from year to year comes on top", async () => {
   const about = { now: "not at all" }, count = await open(noisy), { layout, counts } = await count.table("read");
-  const { everyone, steps } = count.answer("read", about);
+  const all = ({ everyone, steps }) => [everyone, ...steps], byKit = all(answerFrom(layout, counts, about, 8)), [everyone] = byKit;
   const printed = noisy.must("combine", "site", "--question", "read", "--with", "now=not at all").matchAll(/(\d+) of ([\d,]+) people +likely range (\d+) to (\d+)/g);
-  assert.deepEqual([everyone, ...steps].map(({ can, people, low, high }) => [can, people, Math.floor(low * 100), Math.ceil(high * 100)]), [...printed].map(([, ...numbers]) => numbers.map(Number)));
+  assert.deepEqual(byKit.map(({ can, people, low, high }) => [can, people, Math.floor(low * 100), Math.ceil(high * 100)]), [...printed].map(([, ...numbers]) => numbers.map(Number)));
+  assert.deepEqual(all(count.answer("read", about)), byKit.map(widened));
   const without = answerFrom(layout, counts).everyone, width = ({ low, high }) => high - low;
   assert.ok(width(everyone) > width(without)); // Not each end by itself: the noise may take the share to 100 of 100, and the range ends there.
 });
 
 test("the noise of several regions adds up, though less than the people do", async () => {
   const count = await open(noisy, "site", 3), { layout, counts } = await count.table("read");
-  const { low, high } = answerFrom(layout, counts, {}, 8 * Math.sqrt(3)).everyone, { everyone } = count.answer("read");
+  const { low, high } = widened(answerFrom(layout, counts, {}, 8 * Math.sqrt(3)).everyone), { everyone } = count.answer("read");
   assert.deepEqual([everyone.low, everyone.high], [low, high]);
 });
 

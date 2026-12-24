@@ -2,7 +2,7 @@
 // keyboard, it is quiet until somebody does something, and no figure is typed into it.
 
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readFile, stat } from "node:fs/promises";
 import { test } from "node:test";
 import { isDeepStrictEqual } from "node:util";
 import { FULL } from "../../sites/main/check/js/scale.js";
@@ -29,6 +29,11 @@ async function open(t, options) {
   ].every((selector) => document.querySelector(selector)));
   return page;
 }
+
+test("for all nine regions the page has the same range as the main page", { skip }, async (t) => {
+  const page = await open(t);
+  await untilText(page, "[data-sure]", new RegExp(`with all nine between ${facts["example-low"].value} and ${facts["example-high"].value}\\.$`));
+});
 
 test("no figure is typed into the page", async () => {
   let text = visibleText(await readFile(inRoot("sites", "main", "check", "index.html"), "utf8")).replace(/\s+/g, " ");
@@ -193,9 +198,12 @@ test("the links to our source code appear as soon as its address is published", 
     faults.set(epoch, (bytes) => Buffer.from(JSON.stringify({ ...JSON.parse(bytes), source })));
     return (await open(t)).locator("[data-source]").evaluateAll((all) => all.map((link) => (link.checkVisibility() ? link.href : "hidden")));
   };
-  assert.deepEqual(await linksWith(undefined), Array(7).fill("hidden"));
+  const files = ["blob/HEAD/docs/KIT-REVIEW.md", "blob/HEAD/review/attack.md", "blob/HEAD/tests/kit/python.test.mjs",
+    ...["unseen-year.md", "unseen_year.py", "results/unseen_year.json"].map((file) => `commits/HEAD/research/${file}`), "tree/HEAD/research"];
+  for (const file of files) await assert.doesNotReject(stat(inRoot(...file.split("/").slice(2))), `${file} is not in our source code`);
+  assert.deepEqual(await linksWith(undefined), Array(files.length + 1).fill("hidden"));
   const source = "https://example.org/somebody/a-hundred-like-you";
-  assert.deepEqual(await linksWith(source), [`${source}/blob/HEAD/docs/KIT-REVIEW.md`, `${source}/blob/HEAD/review/attack.md`, ...["unseen-year.md", "unseen_year.py", "results/unseen_year.json"].map((file) => `${source}/commits/HEAD/research/${file}`), source, `${source}/tree/HEAD/research`]);
+  assert.deepEqual((await linksWith(source)).toSorted(), [source, ...files.map((file) => `${source}/${file}`)].toSorted());
 });
 
 test("with letters twice as large nobody has to push a phone's page sideways", { skip }, async (t) => {

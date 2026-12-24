@@ -32,8 +32,10 @@ export const faultsOf = (page) => page.evaluate(() => {
   if (root.scrollWidth > root.clientWidth) tell("wide", `by ${root.scrollWidth - root.clientWidth} pixels`);
 
   const open = document.querySelector("dialog[open]");
-  const seen = (one) => one.checkVisibility({ visibilityProperty: true, opacityProperty: true })
-    && !one.closest('.ears, .lower .result :is(.others, .still), dialog:not([open]), .trial, #how, script, style, svg, [aria-hidden="true"]') && (!open || open.contains(one));
+  /** Only a screen reader gets to know it. Some of the page's words are like that in one window and not in another. */
+  const isForEars = (one) => Boolean(one) && (getComputedStyle(one).clipPath === "inset(50%)" || isForEars(one.parentElement));
+  const seen = (one) => one.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && !isForEars(one)
+    && !one.closest('dialog:not([open]), .trial, #how, script, style, svg, [aria-hidden="true"]') && (!open || open.contains(one));
   const short = (text) => text.replace(/\s+/g, " ").trim().slice(0, 40);
 
   const places = (node, from, to) => {
@@ -56,9 +58,9 @@ export const faultsOf = (page) => page.evaluate(() => {
     const size = parseFloat(getComputedStyle(parent).fontSize);
     // Lines may end at a space and behind a hyphen, a dash or a slash, and in Chinese between any two signs.
     for (const { 0: word, index } of node.data.matchAll(/[^\s\-\u2010-\u2014/\p{Script=Han}\u3000-\u303F\uFF00-\uFFEF]+/gu)) {
-      if (/^localhost:\d+/.test(word)) continue; // how long this one is depends on the port that was free, and nobody else reads it
       const [first, last] = [places(node, index, index + 1)[0], places(node, index + word.length - 1, index + word.length)[0]];
-      if (first && last && last.top - first.top > size / 2) tell("broken", word);
+      // The websites of a test are at "localhost:42675". A real address has dots to break at (handed.mjs looks at those).
+      if (first && last && last.top - first.top > size / 2 && !/^localhost:\d+$/.test(word)) tell("broken", word);
     }
     for (const { left, right, top, bottom } of places(node, 0, node.length)) {
       const middle = (top + bottom) / 2; // the height of small letters, not of the line

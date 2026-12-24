@@ -31,7 +31,9 @@
 
 .foot { padding-block: 1rem 1.5rem; display: grid; gap: .75rem; }
 .foot .row { align-items: center; gap: .5rem 1.25rem; }
-.three:not(.is-done) .foot .row { visibility: hidden; } /* its room is kept, so that nothing moves when it comes */
+.next { display: grid; } /* one after the other in the same place, so that nothing moves */
+.next > * { grid-area: 1 / 1; }
+.three:not(.is-done) .next > .row, .three.is-done .next > p { visibility: hidden; }
 
 .at { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 

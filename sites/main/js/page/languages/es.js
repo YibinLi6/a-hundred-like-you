@@ -16,7 +16,7 @@
 import { asked } from "./es-whose.js";
 
 /** Who made this translation, and who has read it. It stands at the top of the page, so it has to stay true. */
-const madeBy = "Traducción hecha por una IA y repasada por otra. Ninguna persona la ha revisado todavía.";
+const madeBy = "Traducción de una IA. Ninguna persona la ha revisado.";
 
 const sentences = {
   // --- The first screen ---------------------------------------------------------------------------
@@ -29,6 +29,7 @@ const sentences = {
   "Set up the AI guide": "Configurar la IA",
   "AI guide: on": "IA activada",
   "Load it again": "Volver a cargarla",
+  "If this page looks bare, some of its parts did not come. {1}": "Si esta página se ve incompleta, es que no han llegado todas sus partes. {1}", // not read yet
   "Thinking about a new hip or knee?": "¿Está pensando en una prótesis de cadera o de rodilla?",
   "{1} you say yes,{2} meet{3} a hundred{4} people like you.": "{1} de decir que sí,{2} conozca{3} a cien{4} personas como usted.",
   "Before": "Antes",
@@ -40,6 +41,7 @@ const sentences = {
   "Write in any language. An AI reads what you type.": "En cualquier idioma. Una IA lo lee.",
   "No AI: the page looks for words it knows. What you type stays here.": "Sin IA: la página busca palabras que conoce. Lo que usted escribe se queda aquí.",
   "Write it here, or tap My knee or My hip.": "Escríbalo aquí, o toque Mi rodilla o Mi cadera.", // not read yet
+  "Your text is too long for this box, so its end is missing. Please begin with what you want to do again.": "Su texto es demasiado largo y le falta el final. Empiece, por favor, por lo que quiere volver a hacer.", // not read yet
   "Find people like me": "Buscar personas como yo",
   "Or tap": "O toque",
   "My knee": "Mi rodilla",
@@ -723,8 +725,9 @@ const sentences = {
 
   // --- How sure the number is ---------------------------------------------------------------------
 
-  "With many more people the figure would most likely land between {1} and {2}.": "Con muchas más personas, lo más probable es que la cifra quedara entre {1} y {2}.",
-  "This is about chance only, not about who answered.": "Esto habla solo del azar, no de quién respondió.",
+  "Counted in another year, the figure would most likely be between {1} and {2}.": "Si se contara en otro año, lo más probable es que la cifra quedara entre {1} y {2}.", // not read yet
+  "We tried such ranges on a later year, and they held for 96 of 100 people. They can't say anything about people who did not answer.": "Probamos márgenes así con un año posterior, y se cumplieron para 96 de cada 100 personas. No pueden decir nada sobre quienes no respondieron.", // not read yet
+  "This has gone down a little each year. Of everyone it was {1} of 100, then {2}, then {3}. So here the range held for only {4} of 100 people.": "Esta cifra ha bajado un poco cada año. Entre todas las personas fueron {1} de cada 100, luego {2} y luego {3}. Por eso aquí el margen se cumplió solo para {4} de cada 100 personas.", // not read yet
   "It is what happened to other people, not a forecast for you.": "Es lo que les pasó a otras personas, no un pronóstico para usted.",
   "About one in four who had the operation are counted. The others did not answer both times, or could not be matched to their hospital record. Those who did badly may have answered less, or more. We can't tell.": "Se cuenta más o menos a una de cada cuatro personas operadas. Las demás no respondieron las dos veces, o no se pudieron unir sus respuestas con su historial del hospital. Puede que quienes quedaron mal respondieran menos, o más. No podemos saberlo.",
   "It is about six months after the operation. Many people go on improving after that.": "Es el resultado unos seis meses después de la operación. Muchas personas siguen mejorando después.",
@@ -1278,7 +1281,7 @@ const sentences = {
   "The AI took too long. Try again, or choose a faster model in the AI settings.": "La IA ha tardado demasiado. Vuelva a intentarlo, o elija un modelo más rápido en los ajustes de la IA.",
   "The AI got stuck on this one. Please ask again in other words.": "La IA se ha atascado con esto. Vuelva a preguntar con otras palabras, por favor.",
   "The AI gave no answer. Please try again.": "La IA no ha dado ninguna respuesta. Vuelva a intentarlo, por favor.",
-  "The page could not load all of its own files. Please reload it.": "La página no ha podido cargar todos sus archivos. Vuelva a cargarla, por favor.",
+  "The page could not load all of its own files. Check your connection and try again.": "La página no ha podido cargar todos sus archivos. Compruebe su conexión y vuelva a intentarlo.", // not read yet
   "Something went wrong with the AI. Please try again. Everything also works by tapping.": "Algo ha fallado con la IA. Vuelva a intentarlo, por favor. Todo funciona también tocando los botones.",
   "Our free AI can't be reached just now. You can go on by tapping, or add your own key.": "Ahora mismo no se puede conectar con nuestra IA gratuita. Puede seguir tocando los botones, o añadir su propia clave.",
   "Our free AI allowance for today is used up. You can go on by tapping, or add your own key.": "Nuestro cupo gratuito de IA se ha agotado por hoy. Puede seguir tocando los botones, o añadir su propia clave.",

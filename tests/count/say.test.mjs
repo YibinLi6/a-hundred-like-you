@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { before, test } from "node:test";
 import { answerFrom } from "../../kit/lib/answer.js";
 import { cellAt, layoutOf } from "../../kit/lib/layout.js";
-import { Count } from "../../shared/count/count.js";
+import { Count, widened } from "../../shared/count/count.js";
 import { PERIOD, sayAnswer, sayChange, sayFigure, sayOwn, sayPeople, sayRegion, saySame } from "../../shared/count/say.js";
 import { sources } from "../../tools/records.mjs";
 import { NEEDS_DATA } from "../needs.mjs";
@@ -30,7 +30,13 @@ function madeUp(id, levels, about = {}, theirs = about) {
   const counts = new Array(layout.size).fill(0);
   const group = layout.traits.map(({ name, bins }) => Math.max(0, bins.indexOf(theirs[name])));
   levels.forEach((people, level) => { counts[cellAt(layout, group, level)] = people; });
-  return { ...answerFrom(layout, counts, about), about, regions: ALL_IN };
+  return { ...counted(layout, counts, about), about, regions: ALL_IN };
+}
+
+/** What Count.answer makes of these counts, with the range that is told. */
+function counted(layout, counts, about) {
+  const { everyone, steps, chosen } = answerFrom(layout, counts, about);
+  return { everyone: widened(everyone), steps: steps.map(widened), chosen };
 }
 
 /** Everything a visitor can be told: every question, with every answer they can give, for every group they can choose. */
@@ -81,14 +87,14 @@ test("the answer of the product's example, word for word", { skip: NEEDS_DATA },
       " who ", { trait: "now", text: "could not kneel down and get up again" }, " before the operation.",
     ],
     unused: "",
-    range: "With many more people the figure would most likely land between 11 and 14.",
+    range: "Counted in another year, the figure would most likely be between 10 and 15.",
     everyone: "Everyone: 30 of 100.",
     close: "",
     regions: "All nine regions answered.",
     aloud: "About six months after a new knee, 12 of 100 people like you could kneel down and get up again with little or no difficulty. "
       + "30 more could, but with more difficulty. 58 could not. "
       + "Counted from 10,068 women with a disability who could not kneel down and get up again before the operation. "
-      + "With many more people the figure would most likely land between 11 and 14. "
+      + "Counted in another year, the figure would most likely be between 10 and 15. "
       + `Of everyone who had a new knee, it was 30 of 100. ${note}`,
   });
 });
@@ -223,12 +229,12 @@ test("shares below 1 and above 99 of 100 are never said as none or all", () => {
   const rare = sayAnswer(question("knee-again"), madeUp("knee-again", [3, 4997]));
   assert.equal(rare.number, "Fewer than 1");
   assert.equal(rare.sentence, "About six months after a new knee, fewer than 1 of 100 people had already had another operation on the same knee.");
-  assert.equal(rare.range, "With many more people the figure would most likely land between 0 and 1.");
+  assert.equal(rare.range, "Counted in another year, the figure would most likely be between 0 and 2.");
   const nobody = sayAnswer(question("knee-again"), madeUp("knee-again", [0, 400]));
   assert.equal(nobody.number, "Fewer than 1");
   const nearlyAll = sayAnswer(question("hip-result"), madeUp("hip-result", [3000, 900, 95, 4, 1]));
   assert.equal(nearlyAll.sentence, "About six months after a new hip, more than 99 of 100 people called the result good, very good or excellent.");
-  assert.equal(nearlyAll.range, "With many more people the figure would most likely land between 99 and 100.");
+  assert.equal(nearlyAll.range, "Counted in another year, the figure would most likely be between 98 and 100.");
   assert.equal(sayFigure({ share: 0.004 }), "fewer than 1 of 100");
   assert.equal(sayFigure({ share: 0.12 }), "12 of 100");
   assert.equal(sayPeople({ people: 10068 }), "10,068 people");
@@ -281,7 +287,7 @@ test("an answer that too few people gave is left out, and the visitor hears why"
 test("what belongs with a question's figure is said with it", { skip: NEEDS_DATA }, () => {
   const said = sayAnswer(question("hip-pain"), count.answer("hip-pain", {}));
   assert.equal(said.note, question("hip-pain").note);
-  assert.match(said.aloud, /land between \d+ and \d+\. The true figure is probably a few points higher\. [^.]* before the operation\.$/, "at the end");
+  assert.match(said.aloud, /be between \d+ and \d+\. The true figure is probably a few points higher\. [^.]* before the operation\.$/, "at the end");
   const plain = catalogue.questions.find(({ note }) => !note);
   assert.equal(sayAnswer(plain, count.answer(plain.id, {})).note, "");
 });
@@ -292,20 +298,21 @@ test("a figure close to everyone's says so, but only where the group is large en
     const layout = layoutOf(catalogue, question(id)), counts = new Array(layout.size).fill(0);
     levels.forEach((people, level) => { counts[cellAt(layout, [0, 0, 0], level)] = people; });
     [counts[cellAt(layout, [5, 0, 0], 0)], counts[cellAt(layout, [5, 0, 0], 4)]] = [of * 70, of * 30];
-    const about = { now: "0" }, answer = { ...answerFrom(layout, counts, about), about, regions: ALL_IN };
+    const about = { now: "0" }, answer = { ...counted(layout, counts, about), about, regions: ALL_IN };
     return sayAnswer(question(id), { ...answer, chosen: 0 });
   };
   assert.equal(close("knee-kneel", [690, 0, 0, 0, 310]).close, "Much the same as for everyone: 30 of 100.");
-  assert.match(close("knee-kneel", [690, 0, 0, 0, 310]).aloud, /between 28 and 34\. Much the same as for everyone: 30 of 100\. Some people never try\./);
+  assert.match(close("knee-kneel", [690, 0, 0, 0, 310]).aloud, /between 26 and 36\. Much the same as for everyone: 30 of 100\. Some people never try\./);
   assert.equal(close("knee-kneel", [670, 0, 0, 0, 330]).close, "", "three apart");
-  assert.match(close("knee-kneel", [670, 0, 0, 0, 330]).aloud, /between 30 and 36\. Of everyone who had a new knee, it was 30 of 100\./);
-  assert.deepEqual([close("knee-kneel", [70, 0, 0, 0, 30]).close, close("knee-kneel", [56, 0, 0, 0, 24]).close], ["Much the same as for everyone: 30 of 100.", ""], "100 people can tell, 80 can't");
+  assert.match(close("knee-kneel", [670, 0, 0, 0, 330]).aloud, /between 28 and 38\. Of everyone who had a new knee, it was 30 of 100\./);
+  assert.deepEqual([close("knee-kneel", [490, 0, 0, 0, 210]).close, close("knee-kneel", [420, 0, 0, 0, 180]).close], ["Much the same as for everyone: 30 of 100.", ""], "700 people can tell, 600 can't");
 
   let said = 0;
   for (const { entry, about, chosen, step, said: { number, everyone, range, close: text } } of everythingSaid()) {
     const [[own], [all], [low, high]] = [number, everyone, range].map(numbersIn);
-    const canTell = chosen !== "everyone" && Math.max(own - low, high - own) <= 9, isNear = Math.abs(own - all) <= 2;
-    if (text) assert.ok(isNear && chosen !== "everyone" && Math.max(own - low, high - own) <= 11, `${entry.id} ${JSON.stringify(about)} ${step.people}: ${number}, ${range} ${text}`);
+    // Rounded outwards, a range of up to 10 points is printed with 11 at most.
+    const canTell = chosen !== "everyone" && high - low <= 10, isNear = Math.abs(own - all) <= 2;
+    if (text) assert.ok(isNear && chosen !== "everyone" && high - low <= 11, `${entry.id} ${JSON.stringify(about)} ${step.people}: ${number}, ${range} ${text}`);
     if (text) said += 1;
     else assert.ok(!(canTell && isNear), `${entry.id} ${JSON.stringify(about)} ${step.people}: ${number}, ${range} ${everyone}`);
   }

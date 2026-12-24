@@ -230,6 +230,31 @@ test("a hospital with other words works with its group's catalogue, and the kit 
   assert.equal(await page.locator('[aria-label="Afterwards"]').count(), 1);
 });
 
+test("numbers and capital letters are no proof that two hospitals mean the same", { skip }, async (t) => {
+  const page = await open(t, { expected: REFUSED });
+  const scale = (id, after, levels, counted) => ({ id, after, levels, counted, traits: [] });
+  const catalogue = { questions: [scale("pain", "Pain after", ["0", "1", "2", "3"], ["0", "1"]), scale("stairs", "Stairs after", ["no trouble", "some trouble"], ["no trouble"])] };
+  const own = `Pain after,Stairs after\n${"3,No trouble\n3,No Trouble\n2,Some trouble\n0,Some trouble\n1,no trouble\n".repeat(10)}`;
+  await page.setInputFiles("[data-picker]", [fileOf("catalogue.json", JSON.stringify(catalogue)), fileOf("own.csv", own)]);
+  await until(page, "opened", "50 people, 2 columns");
+  await until(page, "leaves", "4 questions about your file are still open."); // the scale, and three spellings
+  await page.getByRole("group", { name: "3 answers differ from the catalogue's only in capital letters" }).getByRole("button", { name: "Yes, all the same" }).click();
+  const numbers = page.getByRole("group", { name: "The catalogue has the numbers from 0 to 3 here, and 0 and 1 count. Does each number mean the same in your file?" });
+  await numbers.getByRole("button", { name: "Yes, the same" }).click();
+  await until(page, "leaves", "2 tables, one for each question. This one has 4 squares");
+  assert.match(await text(page, "mine"), /^40 of 100\s+20 of 50 people/);
+
+  await numbers.getByRole("button", { name: "No, they mean something else" }).click();
+  await until(page, "leaves", "4 questions about your file are still open.");
+  assert.equal(await page.locator("[data-mine]").textContent(), "", "no figure as long as the scale may run the other way");
+  for (const number of [0, 1, 2, 3]) await page.getByLabel(`What "${number}" means`, { exact: true }).selectOption({ label: String(3 - number) });
+  await until(page, "mine", "30 of 50 people");
+  await until(page, "choices", "In your group's words: 0 20, 1 10, 2 10, 3 10.");
+  await page.selectOption('[aria-label="Question"]', { label: "Stairs after" });
+  await until(page, "mine", "30 of 50 people");
+  assert.deepEqual(JSON.parse(await saved(page, "words.json")).answers["Pain after"], { 0: "3", 1: "2", 2: "1", 3: "0" });
+});
+
 test("the answers can be put in order, from best to worst", { skip }, async (t) => {
   const page = await open(t, { expected: REFUSED });
   await page.setInputFiles("[data-picker]", fileOf("own.csv", `Sex,Stairs after\n${"f,some trouble\nm,some trouble\nf,some trouble\nm,cannot do it\nf,cannot do it\nm,no trouble\n".repeat(10)}`));
