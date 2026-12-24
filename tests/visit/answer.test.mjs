@@ -143,6 +143,26 @@ test("cards come from the desk that owns them, and only as it published them", a
   }
 });
 
+test("what the cards say in another language comes from their desk, too, and only as it published it", async () => {
+  const cards = JSON.parse(PUBLISHED.get("http://localhost/evidence/cards.json")), { title, says } = [cards].flat()[0];
+  const address = "http://localhost/evidence/cards.es.json", EPOCH = "http://localhost/epoch.json", epoch = PUBLISHED.get(EPOCH);
+  const sentences = says.match(/[^.?]+[.?]/g).map((sentence) => sentence.trim()), theirs = sentences.map((_, i) => `Frase ${i + 1}.`);
+  const file = JSON.stringify({ [title]: "Una clase", [says]: theirs.join(" ") });
+  assert.ok(sentences.length > 1);
+  PUBLISHED.set(address, file);
+  PUBLISHED.set(EPOCH, JSON.stringify({ ...JSON.parse(epoch), "cards.es": { evidence: { url: address, sha256: createHash("sha256").update(file).digest("hex") } } }));
+  try {
+    const { partners } = await withGoals();
+    assert.deepEqual(await partners.translated("evidence", "es"), { [title]: "Una clase", [says]: theirs.join(" "), ...Object.fromEntries(sentences.map((sentence, i) => [sentence, theirs[i]])) });
+    assert.deepEqual([await partners.translated("evidence", "zh"), await partners.translated("recovery", "es")], [null, null], "nobody has sent these");
+    PUBLISHED.set(address, file.replace("Una clase", "Lo cura todo"));
+    await assert.rejects((await withGoals()).partners.translated("evidence", "es"), /not the ones the desk published/);
+  } finally {
+    PUBLISHED.delete(address);
+    PUBLISHED.set(EPOCH, epoch);
+  }
+});
+
 test("a hospital's figure stands next to England's, also when too few answered there", async () => {
   const { visit } = await withGoals(), everyone = ["everyone:knee-kneel", "everyone:knee-kneel:partly", "everyone:knee-kneel:rest"];
   assert.equal(await visit.showHospital("RRF:knee-kneel"), null, "no hospital was chosen");

@@ -6,8 +6,8 @@ lines](#run-it-yourself) make it all again, this page included.
 
 ## In short
 
-- **We tested the figures twice, the second time on a year nobody had looked at.** For a typical goal the page was 0.9 points
-  off. Chance alone would leave 0.6.
+- **We tested the figures twice, the second time on a year that nobody here had looked at.** For a typical goal the page was 0.9
+  points off. Chance alone would leave 0.6.
 - **The counting is right.** NHS England publishes some of the same figures for 2023/24 and 2024/25. Ours are within 1 point of
   them. An AI that had not seen the project counted the figures again with [programs of its own](recount/), and they were the
   same. [Its review](../review/statistician.md) says what stays open.
@@ -25,7 +25,7 @@ lines](#run-it-yourself) make it all again, this page included.
 1. **Chosen on 2022/23.** What the page asks for each goal was chosen on that year alone, by [a fixed rule](#for-statisticians).
 2. **Tested on 2023/24.** Everyone operated on in that year got the figure the page would have shown them, counted from 2022/23.
    Then we compared it with what they reported.
-3. **Tested again on 2024/25, which nobody had looked at.** Before anybody opened the answers of that year, we wrote down the
+3. **Tested again on 2024/25, which nobody here had looked at.** Before we opened the answers of that year, we wrote down the
    test and what would count as a failure. Then we ran it once. [The plan and what came out](unseen-year.md) are in one file.
 4. **Counted from all three.** Only then did the new year go into the page. It now counts 121,124 first operations from April
    2022 to March 2025.
@@ -263,8 +263,8 @@ Nothing on the page. It is explained here.
 
 ## For statisticians
 
-**How do we know that nobody had looked?** You have our word. What you can check is the order in the history of this repository.
-The plan, the script and the result came one after the other, each in a commit of its own. This shows the three:
+**How do you know that nobody here had looked?** You have only our word. What you can check is the order in the history of this
+repository. The plan, the script and the result came one after the other, each in a commit of its own. This shows the three:
 
 ```sh
 git log --reverse --diff-filter=A --format="%ad  %s" -- research/unseen-year.md research/unseen_year.py research/results/unseen_year.json
@@ -347,7 +347,7 @@ Only two are not made again. `late_forms.json` needs two older files, and `late_
 | `direct_counts.json` | every table, counted straight from the files, to test the hidden sums against |
 | `rule.json` | how the questions were chosen, and the first test |
 | `against_model.json` | our rule next to two full statistical models, in the first test |
-| `unseen_year.json` | the second test, on the year nobody had looked at |
+| `unseen_year.json` | the second test, on the year that nobody here had looked at |
 | `years_together.json` | what the page shows now, how the three years differ, and why it counts all of them |
 | `ranges.json` | how wide the range beside a figure is, and how often it held in a later year |
 | `than_before.json` | better, the same or worse than before the operation, for every goal |

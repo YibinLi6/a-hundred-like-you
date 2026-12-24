@@ -1,9 +1,9 @@
-// The questions of a hospital's page are lines that unfold. Somebody who taps on nothing can still read
-// every figure, and somebody who was sent to one question finds its line unfolded.
+// The questions of a hospital's page and the cards of our two other desks are lines that unfold. Somebody
+// who taps on nothing still sees what there is, and somebody who was sent to one finds its line unfolded.
 
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
-import { ask, FINGER, FROM_RECORDS, inView, isHospitals, MORE, PAGES, PHONE, sites, visit, WIDE } from "../helpers/browser.mjs";
+import { ask, FINGER, FROM_RECORDS, goWithoutAi, inView, isHospitals, MORE, PAGES, PAPER, PHONE, sites, visit, when, WIDE } from "../helpers/browser.mjs";
 
 const LARGE = "a large hospital's desk", LEFT_OUT = "a hospital with answers left out";
 /** What is unfolded: a question by its name, any other line by its class. */
@@ -106,6 +106,44 @@ describe("the lines of a hospital's page", FROM_RECORDS, () => {
       const [figure, , low, high] = words.match(/\d+/g).map(Number);
       for (const [at, is] of [[seen.figure, figure], [seen.low, low], [seen.high, high]]) assert.ok(Math.abs(at - is) < 1.5, `${words}: ${JSON.stringify(seen)}`);
     }
+  }));
+});
+
+/** Each desk with cards: how many phone screens it may have, its first card, another one, and a question that leads there. */
+const WITH_CARDS = {
+  "the evidence desk": { most: 12, first: "E01", other: "E16", asked: "What helped people sleep better?" },
+  "the recovery desk": { most: 19, first: "H03", other: "H19", asked: "When may I drive again?" },
+};
+for (const [name, { most, first, other, asked }] of Object.entries(WITH_CARDS)) describe(`the cards of ${name}`, when, () => {
+  test(`at most ${most} phone screens for somebody who taps on nothing, and the first card is unfolded`, () => visit(name, PHONE, async (page) => {
+    const screens = await page.evaluate(() => document.documentElement.scrollHeight / innerHeight);
+    assert.ok(screens <= most, `${screens.toFixed(1)} screens`);
+    assert.deepEqual(await unfolded(page), [first]);
+  }, FINGER));
+
+  test("an address, a link and an answer unfold a card", async () => {
+    await visit(name, PHONE, async (page) => {
+      await page.goto(`${page.url()}#${other}`);
+      await page.locator(`#${other}[open]`).waitFor();
+      assert.ok(await inView(page, `#${other} > summary`));
+    }, FINGER);
+    await visit(name, PHONE, async (page) => {
+      await goWithoutAi(page);
+      await ask(page, asked);
+      await page.locator(`#${other}[open]`).waitFor();
+      assert.ok(await inView(page, `#${other} > summary`));
+    }, FINGER);
+  });
+
+  test("without scripts a tap unfolds a card", () => visit(name, PHONE, async (page) => {
+    await page.locator(`#${other} > summary`).tap();
+    assert.ok(await page.locator(`#${other} dl`).isVisible());
+  }, { ...FINGER, javaScriptEnabled: false }));
+
+  test("on paper every card is unfolded, and afterwards the page is as it was", () => visit(name, PAPER, async (page) => {
+    await page.evaluate(() => addEventListener("beforeprint", () => { window.folded = document.querySelectorAll(".fold:not([open])").length; }));
+    await page.pdf();
+    assert.deepEqual([await page.evaluate(() => window.folded), await unfolded(page)], [0, [first]]);
   }));
 });
 

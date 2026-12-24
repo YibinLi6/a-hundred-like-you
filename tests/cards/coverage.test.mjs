@@ -67,7 +67,7 @@ test("each joint has one urgent card, with the signs and the numbers of nhs.uk",
   const ofJoint = {
     knee: { "999 or go to A&E": [/leg looks bent or twisted/], 111: [/gives way/, /locks/, /put any weight on it/, /changed shape/] },
     hip: {
-      "999 or go to A&E": [/suddenly hurts very badly, with or without a fall/, /leg suddenly looks shorter, or turned/, /walk or put weight on the leg/, /hip pain after a fall or an injury/, /lost feeling/],
+      "999 or go to A&E": [/suddenly hurts very badly, with or without a fall/, /leg suddenly looks shorter, or turned/, /can't walk any more, or can't put weight on the leg/, /hip pain after a fall or an injury/, /lost feeling/],
       "urgent GP appointment or call 111": [/swollen and hot/],
     },
   };
@@ -104,7 +104,7 @@ test("a card names the call that can't wait for its topic", () => {
     swelling: lungs,
     bleeding: /\bcall 999 or go to A&E if [^.]*bleed heavily, can't stop a bleed or vomit blood[^.]*\. Call 999 after a fall if you may have hurt your head\. Call 111 if [^.]*black poo\b/i,
     bladder: /can't pass water at all, call 111 straight away/i,
-    dislocation: /\b999 or go to A&E\b.*leg suddenly looks shorter or turned|leg suddenly looks shorter or turned.*\b999 or go to A&E\b/i,
+    dislocation: /\b999 or go to A&E\b.*\bthat leg\. The same goes if it suddenly looks shorter or turned|leg suddenly looks shorter or turned.*\b999 or go to A&E\b/i,
   };
   for (const [topic, needed] of Object.entries(soonest)) {
     const about = recovery.cards.filter(({ topics }) => topics.includes(topic));
@@ -185,7 +185,7 @@ test("whoever asks about food or drink before the operation reads first that the
   for (const about of ["Can I drink water before the operation?", "When do I have to stop eating?", "Can I have breakfast before my operation?", "What can I eat before the operation?"]) {
     const [first] = answersFrom(findCards(recovery.cards, words, { about }), words, about);
     assert.equal(first?.ref, "H29", about);
-    assert.match(first.text, /^Hospitals we read say to stop eating 6 hours before the operation/, about);
+    assert.match(first.text, /^Hospital pages we read say to stop eating 6 hours before the operation/, about);
   }
 });
 

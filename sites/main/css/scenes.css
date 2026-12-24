@@ -259,7 +259,6 @@
 .visitor { position: sticky; bottom: var(--bar, 0px); }
 .visitor img { width: auto; height: min(30rem, var(--high) - 13rem); margin-inline-start: auto; }
 .over { display: flex; flex-direction: column; gap: .75rem; }
-.over .in-english { margin: 0; font-size: 1.25rem; line-height: 1.35; }
 .from-site { flex: 1 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) 17.25rem; }
 .leaves { grid-area: 1 / 1; display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; overflow: clip; }
 .clerk { grid-area: 1 / 2; align-self: end; position: sticky; bottom: var(--bar, 0px); margin-inline-end: calc(-1 * var(--side)); }
@@ -279,6 +278,7 @@
 .leaf-foot { flex: 1; display: grid; grid-template-columns: 1fr 1fr; align-content: center; gap: 0 2rem; margin-top: .75rem; line-height: 1.35; }
 .leaf-foot.brief { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
 .leaf-foot.brief > div { display: none; }
+.leaf-foot .by-ai { grid-column: 1 / -1; }
 .leaf-foot .words { margin-block: -.9rem; font-size: 1.25rem; }
 .leaf-usual { display: grid; grid-template-columns: 19rem minmax(0, 1fr); gap: 0 2rem; margin: .5rem 0 .75rem; }
 
@@ -291,6 +291,7 @@
 
 /* The signs that can't wait are the paper itself. */
 .leaf .signs { --ground: #FFF; --ink: #1D1B2E; margin: 0; padding: 0; }
+.leaf .signs + .by-ai { margin-top: .75rem; }
 @media (min-width: 60.01rem) { .leaf .signs section { grid-template-columns: 15rem minmax(0, 1fr); column-gap: 2rem; } }
 
 /* A single paper has the room for larger letters. */
@@ -328,7 +329,7 @@
 /* And on a phone they stand above their papers, small. The papers unroll from there. */
 @media (max-width: 60rem) {
   .given { padding: 0 .75rem; }
-  .asker { padding-inline: calc(var(--side) - .75rem); }
+  .asker { padding: .5rem calc(var(--side) - .75rem) 0; } /* at the top "AI guide" may stand in a second line, right above the button */
   .asker h1 { font-size: 1.5rem; }
   .from-site { display: block; }
   .clerk { position: static; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; margin: 0 0 .25rem; overflow-x: clip; }
@@ -380,6 +381,7 @@
   .leaf > .leaf-ask { background: none; }
   .leaf { border: var(--line) solid var(--ink); box-shadow: none; break-inside: avoid; }
   .leaf-foot.brief > div { display: block; }
+  .leaf-foot .words, .by-ai .words { display: none; }
 }
 @media (forced-colors: active) { .leaf, .sign, .sign::before { border: var(--line) solid; } }
 @media (forced-colors: active) and (min-width: 60.01rem) {
