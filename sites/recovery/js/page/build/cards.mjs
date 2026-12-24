@@ -51,10 +51,10 @@ export function cardPart(card, picture, { open = false } = {}) {
 }
 
 const link = ({ source, url }) => html`<a href="${url}">${source}</a>`;
+const sources = ({ source, url, also = [] }) => html`${link({ source, url })}${alsoPart(also.map(link))}`;
 
-function sources({ source, url, also = [] }) {
-  return html`${link({ source, url })}${also.length > 0 && html`<details class="also"><summary>${also.length} more<span class="ears"> sources</span></summary><ul>${also.map((one) => html`<li>${link(one)}</li>`)}</ul></details>`}`;
-}
+/** The other sources of a card, which unfold: some have nine. */
+export const alsoPart = (links) => links.length > 0 && html`<details class="also"><summary>${links.length} more<span class="ears"> sources</span></summary><ul>${links.map((link) => html`<li>${link}</li>`)}</ul></details>`;
 
 /**
  * What the signs of the first list are about. Everyone looks for their own, and twelve in a row are

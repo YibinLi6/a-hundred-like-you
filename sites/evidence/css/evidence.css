@@ -23,7 +23,8 @@ main:focus, #cards:focus { outline: none; }
 /* A card is a line: what was found, and how sure anyone can be. Unfolded, everyone who took part stands below
    it, and what there is to say below them. On a usual screen all of a card is in view at once, so the source is
    a footnote and not a column. */
-#cards, .card { scroll-margin-top: 1rem; }
+#cards { scroll-margin-top: 1rem; }
+.card { scroll-margin-top: .5rem; }
 /* The first line is there whichever cards show. */
 #cards::before { content: ""; display: block; margin: 0 var(--side); border-top: var(--line) solid; }
 .card { --columns: minmax(0, 1.7fr) minmax(0, 1fr) minmax(0, 1fr); margin: 0 var(--side); border-top: 0; }
@@ -42,7 +43,7 @@ main:focus, #cards:focus { outline: none; }
 .card figure, .none { grid-area: people; margin-bottom: 1.375rem; }
 .card figcaption { padding-top: .6rem; }
 .people canvas { height: 100%; } /* people.js makes it wider than its place, for knees and hands at both ends */
-.card .people { height: 12rem; border-bottom: var(--line) solid; }
+.card .people { height: 11.5rem; border-bottom: var(--line) solid; }
 .few .people { height: 11rem; }
 .nobody .people { height: 6.5rem; } /* an empty floor */
 /* A large crowd and the line it stands on go over the whole window. */
@@ -52,6 +53,7 @@ main:focus, #cards:focus { outline: none; }
 .card dl > :nth-child(2) { grid-area: limits; }
 .card dl > :nth-child(3) { grid-area: ask; margin-top: 1.25rem; }
 .card .source { grid-area: source; display: flex; gap: 0 1rem; align-items: baseline; margin-top: 1rem; }
+.source dd { display: flex; flex-wrap: wrap; gap: 0 1.25rem; align-items: baseline; }
 .card dt { font: 640 var(--t-label)/1.2 var(--display); letter-spacing: -.01em; }
 .card dd { margin-top: .3rem; }
 
@@ -102,7 +104,11 @@ main:focus, #cards:focus { outline: none; }
   .card dl { display: grid; grid-template: "who limits" auto "ask limits" 1fr "source source" auto / minmax(0, 1fr) minmax(0, 1fr); gap: .6rem 2.5rem; margin-top: .75rem; }
   .card dl > * { margin: 0 !important; }
   .card .source { display: flex; }
+  .source dd { display: block; }
+  .source dd > :last-child { display: none; } /* a link to our notes is of no use there */
+  .source li { display: inline; }
+  .source li::after { content: "; "; }
+  .source li:last-child::after { content: "."; }
   .people canvas { height: auto; }
-  details::details-content { content-visibility: visible; }
 }
 @media (forced-colors: active) { .choices :checked + span { forced-color-adjust: none; background: Highlight; color: HighlightText; } }

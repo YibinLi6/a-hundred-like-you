@@ -8,11 +8,11 @@ export function unfold(id) {
   for (let line = document.getElementById(id)?.closest(".fold"); line; line = line.parentElement.closest(".fold")) line.open = true;
 }
 
-/** Nobody can tap on paper. Cards are unfolded there, all that show. */
+/** Nobody can tap on paper. Cards and their sources are unfolded there, all that show. */
 export function unfoldOnPaper() {
   let folded = [];
   addEventListener("beforeprint", () => {
-    folded = [...document.querySelectorAll(".fold:not([open])")];
+    folded = [...document.querySelectorAll("details:not([open])")];
     for (const line of folded) line.open = true;
   });
   addEventListener("afterprint", () => { for (const line of folded) line.open = false; });

@@ -2,6 +2,7 @@
 // doesn't show.
 
 import { html } from "../../../../desk/js/page/build/html.mjs";
+import { alsoPart } from "../../../../recovery/js/page/build/cards.mjs";
 import { bound, withCalls } from "../../../../recovery/js/page/build/words.mjs";
 
 /** Up to this many people everyone is drawn. Beyond, a figure stands for ten, a hundred and so on. */
@@ -73,5 +74,5 @@ function sources({ ref, source, year, url, basis, also = [] }) {
   if (!(basis in READ)) throw new Error(`Nothing here says how much was read when a card's basis is "${basis}".`);
   // Every study has a year. Some official pages give none.
   const link = ({ source, year, url }) => html`<a href="${url}">${bound(source)}</a>${year && html`, ${year}`}`;
-  return html`${link({ source, year, url })}. ${READ[basis]}${also.length > 0 && html` Also ${also.map((one, i) => html`${i > 0 && "; "}${link(one)}`)}.`} <a href="sources#${ref}">Our notes</a>`;
+  return html`<span>${link({ source, year, url })}. ${READ[basis]}</span>${alsoPart(also.map(link))}<a href="sources#${ref}">Our notes</a>`;
 }

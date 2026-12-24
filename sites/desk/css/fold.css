@@ -8,5 +8,14 @@
 .fold:not([open]) > summary::after { transform: rotate(90deg); }
 .fold[open] > summary::before, .fold[open] > summary::after { top: 1.7rem; }
 
-/* On paper nothing unfolds. */
-@media print { .fold > summary::before, .fold > summary::after { display: none; } }
+/* The other sources of a card. */
+.also summary { width: max-content; padding: .3rem 0; cursor: pointer; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .18em; }
+.also li { padding: .3rem 0; }
+@media (pointer: coarse) { .also summary { padding: .85rem 0; } .also li { padding: .8rem 0; } }
+
+/* On paper all is unfolded. */
+@media print {
+  .fold > summary::before, .fold > summary::after, .also summary { display: none; }
+  .also li { padding: .2rem 0; }
+  details::details-content { content-visibility: visible; }
+}
