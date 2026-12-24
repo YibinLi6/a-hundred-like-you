@@ -45,6 +45,9 @@ export default {
     tão/muito/demasiado/que pouco/poucos | não é/são muito/muitos | esperava/pensava/achava/julgava … mais/melhor/que | desilu*/dececion*/decepcion*/desanima*/triste/deprimente/esperança/esperanças | antes da operação/cirurgia | do que antes | porque/porquê tão`,
   alike: `quantos anos tinham/têm/tinha | que idade/idades | minha/mesma idade | velhos/novos/jovens que eu | velhos/novos/jovens do que eu | como/igual/iguais/parecidos/parecidas eu/comigo/a | parecem se comigo | se parecem | em que aspeto/aspecto/sentido/medida/são | quem são/eram estas/estes/essas/esses/as/os/elas/eles | homens ou mulheres | mulheres ou homens
     como … escolheram/escolhidas/escolhidos/selecionados/selecionadas | em comum | eram/são … homens/mulheres/velhos/novos | a quantas pessoas/doentes/pacientes | quantas pessoas … perguntaram/responderam/participaram | são/eram/pessoas/doentes/pacientes como a/o minha/meu`,
+  whether: `certo/certa/indicado/indicada/adequado/adequada/melhor/bom/boa/ideal/apropriad*/aconselhável para mim/ela/ele/nós/alguém | é/seria/será para mim/ela/ele/nós | boa/má/bom ideia/opção/escolha | altura/momento/hora certa/certo/ideal/boa/bom | bom/boa altura/momento
+    devo/devia/deveria/tenho/preciso/tem/deve … operar*/operado/operada/operação/cirurgia | compensa | faz/fará/faria sentido | candidato/candidata a/à/para | operar me/se ou`,
+  opinion: "o que faria/farias/fariam/aconselha/aconselhas/acha/achas/pensa/recomenda/me | que me aconselha/recomenda | no meu/seu/nosso lugar | na minha posição",
   coward: "sou/é/estou/seja/ser … cobarde/covarde/medricas/tola/tolo/ridícul*/parva/parvo/egoísta/exagerad* | cobarde/covarde | estou a exagerar",
   afraid: "tenho/tem/temos/com/muito/mete/dá … medo/pavor/pânico/terror | medo de/da/do | assustad*/apavorad*/aterrorizad* | me assusta | assusta me",
 
