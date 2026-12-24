@@ -1,6 +1,7 @@
 // What the sheet for the appointment says, from top to bottom. `paper.js` draws it, and `take.js`
 // writes the same as plain text.
 
+import { sentencesFor } from "../../agents/cards.js";
 import { PERIOD, sayAnswer, sayChange } from "../../count/sentences.js";
 import { canSay, capital, inEnglish, moment, ours, SPACE, spokenNow, t, together } from "../../ui/translate.js";
 import { forEveryone } from "./facts.js";
@@ -81,17 +82,20 @@ export function linesOf(visit, whose) {
 }
 
 /**
- * The first sentence of the recovery desk's advice, for one question of those on the sheet: the one that
- * is about how the visitor lives, or else the first.
+ * One sentence of the recovery desk's advice, for one question of those on the sheet: the one that is
+ * about how the visitor lives, or else the first.
  */
 export function withAdvice(lines) {
   const theirs = lines.filter(({ kind, card }) => kind === "weeks" && card?.says);
   return theirs.find(({ goals }) => goals.length === 0) ?? theirs[0] ?? null;
 }
-/** Without a translation it would be of no use to somebody who reads another language. */
-function advice({ card }) {
-  const [first] = card.says.match(/^.*?[.?](?=\s|$)/s);
-  return canSay(first) ? t(first) : "";
+/**
+ * The first that is for the visitor's joint: a card for both may begin "With a new knee". Without a
+ * translation it would be of no use to somebody who reads another language.
+ */
+function advice({ card }, joint) {
+  const [first] = sentencesFor(card.says, joint);
+  return first && canSay(first) ? t(first) : "";
 }
 
 /** Where questions and advice come from, as one line, or "". */
@@ -129,7 +133,7 @@ export function saySheet(visit, { lines, known = null, pain = null, whose = null
       wrong: all.wrong.map(({ id, count }) => ({ count, what: lower(wentWrong(id)) })),
     },
     toAsk: t`What I want to ask`,
-    asks: lines.map((line) => ({ ...line, advice: line === advised ? advice(line) : "" })),
+    asks: lines.map((line) => ({ ...line, advice: line === advised ? advice(line, joint) : "" })),
     forecast: fromMe(SAY.forecast, whose),
     key: counted.length > 0 ? t`Black figures are the first number, striped ones the next, empty ones the others.` : "",
     source: counted.length > 0 ? t`Counted from answers NHS England publishes about first operations ${PERIOD}. Only people who answered both times are in it.` : "",

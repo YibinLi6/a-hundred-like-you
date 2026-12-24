@@ -151,6 +151,8 @@ function markElsewhere(sentences, joint) {
     return { ...one, isElsewhere };
   });
 }
+/** What a card's text says to somebody with this joint, sentence by sentence. */
+export const sentencesFor = (text, joint) => markElsewhere(sentencesOf(text).map((one) => ({ text: one })), joint).filter(({ isElsewhere }) => !isElsewhere).map((one) => one.text);
 
 // How much each sentence of a card has to do with a request. That it is about driving says nothing
 // on a card about driving, but a bath does on the card about washing and dressing.

@@ -5,7 +5,7 @@ import { test } from "node:test";
 import { load, read } from "./helpers/source.mjs";
 
 const { learnAsks } = await load("shared/agents/asks.js");
-const { answersFrom, findCards } = await load("shared/agents/cards.js");
+const { answersFrom, findCards, sentencesFor } = await load("shared/agents/cards.js");
 const { sentencesOf } = await load("shared/agents/caption.js");
 const { learnTopics, topicsIn } = await load("shared/agents/topics.js");
 const { Words } = await load("shared/agents/words.js");
@@ -73,6 +73,18 @@ test("what a card says about the other joint is left out", () => {
   assert.doesNotMatch(text, /knee/);
   assert.match(text, /new hip/);
   assert.doesNotMatch(ask("When can people carry shopping again after a new knee?").find(({ ref }) => ref === "H18").text, /hip/);
+});
+
+// The paper for the appointment has room for one sentence of a card.
+test("the first thing a card says to somebody with one joint is not about the other", () => {
+  const first = (ref, joint) => sentencesFor(CARDS.find((card) => card.ref === ref).says, joint)[0];
+  assert.match(first("H18", "hip"), /^With a new hip/);
+  assert.match(first("H18", "knee"), /^With a new knee/);
+  assert.match(first("H25", "knee"), /^After a new knee/);
+  for (const { ref, joints } of CARDS) for (const joint of joints) {
+    const text = first(ref, joint), names = (one) => new RegExp(`\\b${one}s?\\b`, "i").test(text);
+    assert.ok(text && (names(joint) || !names(joint === "knee" ? "hip" : "knee")), `${ref}, ${joint}: ${text}`);
+  }
 });
 
 test("it is the part of the card that they asked about", () => {
