@@ -509,7 +509,7 @@ export function languages(world) {
       });
       await turned(page, code);
       await page.locator("#sheet .table .paper img.deep").first().waitFor();
-      const { ask } = CARD.get("E01"), { [ask]: theirs } = await readJson(inRoot("sites", "evidence", `cards.${code}.json`));
+      const { ask } = CARD.get("E02"), { [ask]: theirs } = await readJson(inRoot("sites", "evidence", `cards.${code}.json`));
       await page.waitForFunction((words) => document.querySelector("#sheet .table .paper .asks").textContent.includes(words), theirs);
       const [sheet, copy] = await page.locator("#sheet .paper").allInnerTexts();
       assert.ok(sheet.includes(ask) && copy.includes(ask) && !copy.includes(theirs), "in both languages for the visitor, and in English for the surgeon");
