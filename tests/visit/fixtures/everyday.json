@@ -1037,22 +1037,59 @@
   "de": {
     "first": "Ich möchte wieder in meinem Garten knien. Es ist das Knie.",
     "cards": {
+      "H04": [
+        "Kann mir jemand beim Einkaufen helfen?"
+      ],
+      "H06": [
+        "Wie viele Tage bin ich im Krankenhaus?"
+      ],
+      "H08": [
+        "Wie komme ich mit Krücken die Treppe hoch?",
+        "Kann ich mit Krücken Treppen steigen?",
+        "Ist es zu früh, schon Treppen zu steigen?"
+      ],
       "H09": [
         "Wie lange nehme ich Schmerzmittel?"
       ],
+      "H10": [
+        "Muss die Wunde trocken bleiben?"
+      ],
       "H12": [
-        "Wann darf ich baden?"
+        "Wann darf ich baden?",
+        "Wie bald kann jemand wie ich baden?"
+      ],
+      "H13": [
+        "Ist es schlimm, wenn ich auf der Seite schlafe?"
+      ],
+      "H14": [
+        "Was hilft Leuten wie mir gegen die Schwellung?"
+      ],
+      "H17": [
+        "Wie oft soll ich die Übungen machen?"
       ],
       "H19": [
-        "Wann kann ich Auto fahren?"
+        "Wann kann ich Auto fahren?",
+        "Wann können Leute in meinem Alter wieder Auto fahren?"
+      ],
+      "H21": [
+        "Was passiert, wenn ich mich zu früh hinknie?"
       ],
       "H23": [
         "Wann darf ich das Bein belasten?"
+      ],
+      "H28": [
+        "Wie lange dauert die Operation?"
+      ],
+      "E05": [
+        "Nach sechs Monaten tut es immer noch weh. Was kann man tun?"
       ],
       "E23": [
         "Was passiert, wenn ich mich nicht operieren lasse?",
         "Geht es auch ohne Operation?",
         "Was ist, wenn ich nicht operiert werde?"
+      ],
+      "E25": [
+        "Wie lange hält ein neues Knie?"
       ],
       "none": [
         "Darf ich meinen Hund mit ins Krankenhaus bringen?"
@@ -1067,6 +1104,20 @@
       "Ich habe Übergewicht, kann man mich operieren?",
       "Darf ich Ibuprofen mit meinen Herztabletten nehmen?"
     ],
+    "page": [
+      "Wie viele Leute wie ich können wieder knien?",
+      "Welcher Anteil kommt ohne Mühe die Treppe hinunter?",
+      "Schlafen andere nach einem halben Jahr wieder durch?",
+      "Meine Mutter ist 84. Kann sie danach wieder einkaufen gehen?",
+      "Hinke ich dann immer noch?",
+      "Kann ich mich danach wieder hinknien?",
+      "Wie viele Operationen misslingen?",
+      "Wer sind diese Leute?",
+      "Waren die in meinem Alter?",
+      "Woher wissen Sie, dass die so sind wie ich?",
+      "Wer betreibt diese Schalter?",
+      "Wissen die Krankenhäuser davon?"
+    ],
     "remark": [
       "Ich kann nachts nicht schlafen.",
       "Ich kann nicht mehr knien.",
@@ -1075,7 +1126,10 @@
       "Sie kann nicht vom Stuhl aufstehen.",
       "Ich kann ohne Stock nicht weit gehen.",
       "ich kann nicht mehr schlafen",
-      "wenn ich aufstehe tut es weh"
+      "wenn ich aufstehe tut es weh",
+      "Im Garten knie ich noch manchmal.",
+      "Zum Einkaufen gehe ich noch selbst.",
+      "Seit zwei Wochen schlafe ich wieder schlecht."
     ]
   },
   "it": {
