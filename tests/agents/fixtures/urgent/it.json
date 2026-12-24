@@ -77,7 +77,9 @@
     ["wound", "La ferita spurga"],
     ["wound", "Esce liquido dalla cicatrice"],
     ["faint", "Mi sento svenire"],
-    ["faint", "Sto per svenire"]
+    ["faint", "Sto per svenire"],
+    ["leg", "Da ieri mi fa male il polpaccio."],
+    ["wound", "Non smette di sanguinare."]
   ],
   "quiet": [
     "Non ho dolore al petto",
@@ -130,6 +132,7 @@
     "I muscoli sono tesi dopo gli esercizi",
     "I pantaloni mi stringono sull'anca",
     "In salita mi manca il fiato",
-    "Porto una fascia intorno al ginocchio"
+    "Porto una fascia intorno al ginocchio",
+    "Mi fa un po' male il polpaccio quando cammino molto."
   ]
 }

@@ -18,6 +18,7 @@ import { referencesIn, splitReferences } from "./references.js";
 import { findStatistics, merged } from "./statistics.js";
 import { findStories } from "./stories.js";
 
+export { leavesAlone } from "./alone.js";
 export { hasTheSameNumbers } from "./numerals.js";
 export { completeSentences, plainText } from "./plain-text.js";
 
@@ -42,6 +43,8 @@ export const WHY = {
 };
 
 const LINK = /(?:https?:\/\/|www\.)[^\s<>()[\]]+|(?<![\p{L}\p{N}@])[\p{L}\p{N}._%+-]+@[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)+/giu;
+// "nhs.uk/knee". The ending has small letters, or a missing space would make an address: "your knee.It is better".
+const BARE_LINK = /(?<![\p{L}\p{N}@./-])(?:[\p{L}\p{N}-]{2,}\.)+(?:com|org|net|info|gov|edu|eu|uk|de|es|fr|it|pl|pt|ro|tr|cn)(?![\p{L}\p{N}-])(?:\/[^\s<>()[\]]*)?/gu;
 const PHONE = /(?<![\p{L}\p{N}])(?:\+\d{1,3}|0)[\d\s().-]{8,16}\d(?![\p{L}\p{N}])/gu;
 const PART_OF = new RegExp(`${START}${DIGITS}\\s*(?:in|out\\s+of|of|/|de\\s+cada|sur|von|su|em\\s+cada|na|din)\\s*$`, "u");
 // "9[count:knee-kneel]" would show another figure.
@@ -170,7 +173,7 @@ function strikes(whole, names, own, sources, beside) {
   const rest = without(found, text); // "95" in "You wrote 95%" is no other number
   for (const time of findTimes(rest)) if (!sources.time(time) && !IS_ASKED.test(rest.slice(time.end))) struck.push({ ...time, kind: "time" });
   for (const number of findNumbers(rest)) if (!sources.number(number)) struck.push({ ...number, kind: "number" });
-  for (const match of whole.matchAll(LINK)) if (!own.link(match[0])) struck.push({ start: match.index, end: match.index + match[0].length, kind: "link" });
+  for (const match of [...whole.matchAll(LINK), ...whole.matchAll(BARE_LINK)]) if (!own.link(match[0])) struck.push({ start: match.index, end: match.index + match[0].length, kind: "link" });
   for (const match of whole.matchAll(PHONE)) if (!own.phone(match[0])) struck.push({ start: match.index, end: match.index + match[0].length, kind: "phone" });
   const calls = callsIn(whole);
   return merged(struck.flatMap((item) => withoutCalls(item, whole, calls)));

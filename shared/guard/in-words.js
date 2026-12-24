@@ -23,7 +23,7 @@ const GROUP_BEFORE = "of|every|each|in|per|the|among|from|for|de|cada|entre|sobr
 const MOST_OF_ALL = /(?<!(?:^| )(?:for|by|among|to|with|in|from|and|but|than)) most$/;
 export const hide = (words, ...groups) => (groups.at(-1)?.kept ? words : "~".repeat(words.length));
 
-const JUDGED = ["fair", "calm", "sign", "alarm", "soothe", "unable", "calling", "odds", "likely", "place", "good", "than", "outdo", "sort", "more"];
+const JUDGED = ["fair", "calm", "alarm", "mark", "soothe", "unable", "calling", "medic", "odds", "likely", "place", "good", "than", "outdo", "sort", "more"];
 
 function rulesOf(code) {
   const words = CLAIMS.get(code);
@@ -52,7 +52,7 @@ function rulesOf(code) {
     denied: whole(`(?<kept>${line("meant")})|${line("denied")}`),
     danger: whole(`(?<made>${line("danger")})`),
     talk: whole(line("talk")),
-    judged: { ...Object.fromEntries(JUDGED.map((name) => [name, whole(line(name))])), needless: orNobody("needless"), uncall: orNobody("uncall") },
+    judged: { ...Object.fromEntries(JUDGED.map((name) => [name, whole(line(name))])), sign: whole(any("sign", "mark")), needless: orNobody("needless"), uncall: orNobody("uncall") },
     risk: whole(`(?<made>${line("risk")})`),
     often: [
       `(?<made>${any("people", "others")}${between}${any("usually", "ever")})${gap}${some(["small"], 3)}${any("can", "again", "fare")}`,

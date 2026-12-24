@@ -121,6 +121,7 @@ export default {
   nothingNew: "Am căutat cuvinte-cheie în ce ați scris și nu am găsit nimic nou.",
   noGoal: "Nu am găsit niciun obiectiv în asta. Atingeți ce este important pentru dumneavoastră sau spuneți cu alte cuvinte.",
   nobodyCounted: "Nimeni nu a numărat asta aici. Chirurgul vă poate spune care este riscul pentru cineva cu sănătatea dumneavoastră.",
+  lasts: "Nimeni nu a fost întrebat cât ține o proteză. Chirurgul vă poate spune ce se știe despre asta.",
   notOurs: "Asta decideți dumneavoastră împreună cu chirurgul. Pagina aceasta arată doar cum a fost pentru alții.",
   noRanking: "Această pagină nu știe nimic despre un anumit chirurg și nu face un clasament al spitalelor. Spuneți-mi care este spitalul dumneavoastră și pot întreba cum a fost pentru persoanele operate acolo.",
   noCoward: "Nu este lașitate să vă gândiți bine înainte de o operație. Nu pot spune cine are dreptate, dar vă pot arăta cum a fost pentru alții sau vă pot ajuta să notați ce să întrebați chirurgul.",

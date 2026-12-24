@@ -3,7 +3,7 @@
 // One tap sends just these words, so nobody is asked a second time. They stay in sight until the answer.
 
 import { el, fill, onResize } from "../../ui/dom.js";
-import { giver, taker } from "../../ui/handover.js";
+import { CLERKS, giver, taker } from "../../ui/handover.js";
 import { COMMA, ENGLISH, SPACE, spokenNow, t } from "../../ui/translate.js";
 import { offerOf } from "./asking.js";
 
@@ -21,8 +21,6 @@ const SHARE = .56;
 const CROWD = 88;
 /** The looks of an offer, from the highest to the lowest: with the slips, without them, and in one row as high as the message box. */
 const LOOKS = [[], ["brief"], ["brief", "briefest"]];
-/** Those who reach for a slip, one of our hundred behind each desk. */
-const TAKERS = [26, 41];
 
 /**
  * agents   the agents of the visit, with what they offer
@@ -75,11 +73,11 @@ export function offers({ agents, stage, ask, write, read, keepRoom }) {
     fill(title, say.map((sentence, i) => [i > 0 && SPACE, el("span", {}, sentence)]));
     fill(short, say.at(-1));
     fill(yes, all.length > 1 ? t`Ask both` : t`Ask`);
-    fill(slips, all.map(({ request, says, site }, i) => {
+    fill(slips, all.map(({ request, says, site }) => {
       const [name, whose] = to(site);
       // The desks read English. Whoever reads another language has to know what the words mean before they go.
       const words = language === ENGLISH ? el("q", {}, request) : [el("q", {}, says), SPACE, el("span", { class: "sent" }, t`It goes out in English:`, SPACE, el("q", { lang: ENGLISH.code }, request))];
-      return el("li", {}, el("blockquote", { dir: "auto" }, el("b", {}, t`${name}:`, SPACE), words), taker({ who: TAKERS[i] }), el("p", {}, el("b", {}, name), el("i", {}, COMMA), whose));
+      return el("li", {}, el("blockquote", { dir: "auto" }, el("b", {}, t`${name}:`, SPACE), words), taker({ who: CLERKS[site.kind], ...(site.kind === "partner" && { desk: null }) }), el("p", {}, el("b", {}, name), el("i", {}, COMMA), whose));
     }));
     if (since < Infinity || element.offsetHeight) comesUp();
   }

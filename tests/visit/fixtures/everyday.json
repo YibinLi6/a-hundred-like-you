@@ -48,7 +48,6 @@
       "How many days will I be in hospital?",
       "When can I go home?",
       "What do I need at home?",
-      "What should I bring to the hospital?",
       "When can I hoover again?",
       "When can I lift something heavy?",
       "When can I carry shopping again?",
@@ -57,7 +56,6 @@
       "What helps against constipation?",
       "How long do I take painkillers?",
       "How long do I wear the stockings?",
-      "When may I cross my legs?",
       "What kind of chair do I need?",
       "How do I get into the car?",
       "How soon can I fly?",
@@ -68,7 +66,6 @@
       "Can I choose my hospital?",
       "Six months later it still hurts. What can be done?",
       "When can I squat?",
-      "When can we have sex again?",
       "What if I don't have the operation?",
       "What happens if I don't have it?",
       "What if I don't have the strength for the stairs?",
@@ -82,7 +79,10 @@
     ],
     "noCard": [
       "When may I drink alcohol again?",
-      "Can I have a dog at home in the first weeks?"
+      "Can I have a dog at home in the first weeks?",
+      "What should I bring to the hospital?",
+      "When may I cross my legs?",
+      "When can we have sex again?"
     ],
     "surgeon": [
       "Should I have the operation?",
@@ -191,7 +191,6 @@
       "¿Cuántos días estaré en el hospital?",
       "¿Cuándo podré irme a casa?",
       "¿Qué necesito en casa?",
-      "¿Qué me llevo al hospital?",
       "¿Me las arreglaré sola después de la operación?",
       "¿Quién me ayuda en casa?",
       "¿Cuándo puedo pasar la aspiradora?",
@@ -202,7 +201,6 @@
       "¿Qué ayuda contra el estreñimiento?",
       "¿Cuánto tiempo tomaré analgésicos?",
       "¿Cuánto tiempo llevo las medias?",
-      "¿Cuándo puedo cruzar las piernas?",
       "¿Qué silla necesito?",
       "¿Cómo entro en el coche?",
       "¿Cuándo puedo volar?",
@@ -215,7 +213,6 @@
       "¿Puedo elegir el hospital?",
       "A los seis meses todavía me duele. ¿Qué se puede hacer?",
       "¿Cuándo puedo ponerme en cuclillas?",
-      "¿Cuándo podemos volver a tener relaciones?",
       "¿A los cuántos días me levanto de la cama?",
       "En casa tengo escaleras, ¿cómo lo hago?",
       "¿La herida se puede mojar en la ducha?",
@@ -253,7 +250,10 @@
     "noCard": [
       "¿Hay algo que no deba comer?",
       "¿Cuándo puedo volver a beber alcohol?",
-      "¿Cómo me meto en la cama?"
+      "¿Cómo me meto en la cama?",
+      "¿Qué me llevo al hospital?",
+      "¿Cuándo puedo cruzar las piernas?",
+      "¿Cuándo podemos volver a tener relaciones?"
     ],
     "surgeon": [
       "¿Debo operarme?",
@@ -416,7 +416,6 @@
       "便秘怎么办？",
       "止痛药要吃多久？",
       "弹力袜要穿多久？",
-      "什么时候可以跷二郎腿？",
       "应该坐什么样的椅子？",
       "怎么上下汽车？",
       "术后多久能坐飞机？",
@@ -430,7 +429,6 @@
       "可以自己选医院吗？",
       "半年了还是疼，有什么办法？",
       "多久以后能蹲下？",
-      "多久以后可以有性生活？",
       "做完手术几天可以下床？",
       "回家后楼梯怎么办？",
       "刀口什么时候能沾水？",
@@ -467,7 +465,9 @@
       "要忌口吗？",
       "手术后多久可以喝酒？",
       "术后多久能坐高铁？",
-      "腿什么时候可以用力？"
+      "腿什么时候可以用力？",
+      "什么时候可以跷二郎腿？",
+      "多久以后可以有性生活？"
     ],
     "surgeon": [
       "我该不该做手术？",

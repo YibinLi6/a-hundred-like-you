@@ -54,7 +54,7 @@ const words = {
   coughingBlood: "tos*/escup* … sangre",
   clot: "creo/parece/seguro/sospecho/noto … trombo/coágulo/trombosis",
   leg: `pantorrilla/gemelo … hinchad*/roja/caliente/duro/dura | hinchad* … pantorrilla/gemelo | una pierna … hinchad*/gorda/gruesa | pierna … hinchad* … duele/roja/caliente | pierna … roja/caliente … hinchad* | pierna operada … hinchad*
-    pierna … más hinchada/gorda que`,
+    pierna … más hinchada/gorda que | duele … pantorrilla … desde/ayer/hoy`,
   throbs: "calambre*/palpita* | me/le late la pierna/pantorrilla",
   hotJoint: "cadera … hinchad* … caliente | cadera … caliente … hinchad*",
   swollenJoint: "rodilla/cadera … hinchad*/roja/caliente",

@@ -8,7 +8,8 @@
 //   fair    what only sounds like one of these: "a good person to ask", "whether that is normal"
 //   mind    feelings and questions. Those may be called normal
 //   calm    what makes a sign look small. It counts together with a sign
-//   sign    signs of the body. "Swelling is normal at first, but call 111 if" may stand
+//   sign    what a body feels and shows. "Some pain is normal, but call 111 if" may stand
+//   mark    more of them, for alone.js: swelling, a wound, a numb foot
 //   alarm   signs that need a call whatever else is said
 //   soothe  what does so without naming one: "that is perfectly normal"
 //   needless  that nobody has to call for help: "no need to see a doctor". A "no" turns only what

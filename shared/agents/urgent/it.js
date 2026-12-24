@@ -35,10 +35,10 @@ const words = {
   die: `voglio/vuole/vorrei … morire | farla/fare finita | non voglio/vuole più vivere/svegliarmi/svegliarsi | suicid* | togliermi/togliersi la vita
     voglio/vuole/vorrei/penso … ammazzarmi/uccidermi/ammazzarsi/uccidersi | meglio morta/morto | non … senso/pena … vivere`,
   harm: "farmi/farsi del male | voglia/voglio/penso … tagliarmi | autolesion*",
-  leg: "polpaccio … gonfi*/rosso/caldo | una gamba … gonfi*/grossa | gamba … gonfi* … male/rossa/calda",
+  leg: "polpaccio … gonfi*/rosso/caldo | ieri/oggi … male … polpaccio | male … polpaccio … ieri/oggi | una gamba … gonfi*/grossa | gamba … gonfi* … male/rossa/calda",
   swollenJoint: "ginocchio/anca … gonfi*/rosso/rossa/caldo/calda",
   coughingBlood: "toss* … sangue | sangue … toss*",
-  wound: "ferita/cicatrice/punti/medicazione … perde/spurga/pus/apert*/sanguina/puzza/infetta/liquido | liquido … ferita/cicatrice | aperto/aperta/aperti … taglio/ferita/punti | esce pus",
+  wound: "ferita/cicatrice/punti/medicazione … perde/spurga/pus/apert*/sanguina/puzza/infetta/liquido | liquido … ferita/cicatrice | aperto/aperta/aperti … taglio/ferita/punti | esce pus | non smette … sanguinare",
   fever: "febbre/brividi | temperatura … 38/39/alta | 38/39 e",
   cantPee: "@cant … urinare/pipì/pisciare | non … urinato/urina/urino",
 };

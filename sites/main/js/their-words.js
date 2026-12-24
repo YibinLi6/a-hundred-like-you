@@ -32,6 +32,7 @@ const IS_TO_US = /[!?！？]["”’»)]*$|^(?:please|kindly) (?!note|remember|b
 const SAYS_SOMETHING = /\p{L}(?:[^\p{L}]*\p{L}){5}|\p{Script=Han}(?:[^\p{L}]*\p{Script=Han}){2}/u; // more than "OK."
 
 const SOMEBODY = new RegExp(`(?<![\\p{L}\\p{N}])(?:${PEOPLE.join("|")})(?![\\p{L}\\p{N}])`, "iu");
+const IN_THE_GARDEN = "kneeling"; // for our desks, "weeds" is about that. Whoever says "kneel" asks for a goal of ours
 const ADDRESS = /https?:|www\.|\S@\S+\.\p{L}|\p{N}[\p{N} ().-]{6,}\p{N}/iu; // a phone number, too
 const WANTS_A_KEY = /\bapi\b|\baccess (?:key|token)\b|\bunauthori[sz]ed\b|\b(?:sign(?:ed)?|log(?:ged)?)[ -]in (?:to|first|with|before)\b/i;
 const WANTS_SOMETHING = /\b(?:passwords?|passcode|credit card|card number|bank|iban|pin code|payments?|pay|donat\w*|your (?:full )?(?:name|e-?mail|phone|address))\b/i;
@@ -94,7 +95,7 @@ function isOurs(sentence, finder, itsWords, codes) {
   if ((hasFigure && SOMEBODY.test(sentence)) || judged.includes("calm")) return true;
   const isTopic = (text) => {
     const { asked, unasked } = finder.readRequest(text);
-    return asked.length + unasked.length + topicsIn(text).length > 0;
+    return asked.length + unasked.length + topicsIn(text).filter((topic) => topic !== IN_THE_GARDEN).length > 0;
   };
   const quiet = codes.map((code) => itsWords[code]).filter(Boolean).join(" | ");
   const readings = codes.map((code) => new Reading([sentence], { ...lifeLines(code), quiet }));
