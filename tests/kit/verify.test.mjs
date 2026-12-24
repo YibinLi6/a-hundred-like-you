@@ -6,6 +6,7 @@ import { cpSync } from "node:fs";
 import { after, before, test } from "node:test";
 import { fromTableFile, toTableFile } from "../../kit/lib/bytes.js";
 import { addressOf, serveSite } from "../../tools/serve.mjs";
+import { quiet } from "../programs.mjs";
 import { CLINICS, Clinics, sha256 } from "./clinics.mjs";
 
 let clinics;
@@ -35,7 +36,7 @@ test("a sound region passes, from a folder and from the web", async () => {
   try {
     // This process has to stay free to answer the command's requests, so it can't wait for it.
     const run = (...args) => new Promise((resolve) => {
-      execFile(process.execPath, ["kit/desk.mjs", ...args], (error, stdout) => resolve({ status: error?.code ?? 0, stdout }));
+      execFile(process.execPath, ["kit/desk.mjs", ...args], { env: quiet() }, (error, stdout) => resolve({ status: error?.code ?? 0, stdout }));
     });
     const verified = await run("verify", addressOf(server));
     assert.equal(verified.status, 0);

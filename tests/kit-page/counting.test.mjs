@@ -17,6 +17,7 @@ import { answersFor, tableOf } from "../../sites/main/kit/js/your-file/table.js"
 import { textOf } from "../../kit/lib/text-file.js";
 import { rangeFor, worth } from "../../sites/main/kit/js/noise/range.js";
 import { openPractice } from "../../sites/main/kit/js/three/practice.js";
+import { quiet } from "../programs.mjs";
 import { messyFile } from "./make-messy.mjs";
 import { EXAMPLE } from "./refresh.mjs";
 
@@ -146,7 +147,7 @@ after(() => rmSync(home, { recursive: true }));
 
 /** Runs one of the kit's commands in the folder of this test. */
 function desk(...args) {
-  const { status, stdout, stderr } = spawnSync(process.execPath, [DESK, ...args], { cwd: home, encoding: "utf8" });
+  const { status, stdout, stderr } = spawnSync(process.execPath, [DESK, ...args], { cwd: home, env: quiet(), encoding: "utf8" });
   assert.equal(status, 0, stderr || stdout);
   return stdout;
 }

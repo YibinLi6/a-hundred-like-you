@@ -10,6 +10,7 @@ import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { catalogueHash } from "../../kit/lib/catalogue.js";
 import { addressOf, serveSite } from "../../tools/serve.mjs";
+import { quiet } from "../programs.mjs";
 
 const KIT = fileURLToPath(new URL("../../kit/", import.meta.url));
 const README = readFileSync(path.join(KIT, "README.md"), "utf8");
@@ -23,7 +24,7 @@ before(() => {
   home = mkdtempSync(path.join(tmpdir(), "readme-"));
   cpSync(KIT, home, { recursive: true, filter: (file) => !file.startsWith(path.join(KIT, "try")) });
   // The example makes a temporary folder. In here it goes away with the rest.
-  const env = { ...process.env, TEMP: home, TMP: home, TMPDIR: home };
+  const env = quiet({ TEMP: home, TMP: home, TMPDIR: home });
   let listNumber = "";
   for (const command of blocks("sh").flatMap((block) => block.trim().split("\n"))) {
     const { status, stdout, stderr } = spawnSync(command.replace("LIST NUMBER", listNumber), { cwd: home, env, shell: true, encoding: "utf8" });
@@ -94,7 +95,7 @@ async function runPage(site) {
   writeFileSync(path.join(home, "page.mjs"), blocks("js")[0].replace("https://desks.example", addressOf(server)));
   try {
     return await new Promise((resolve) => {
-      execFile(process.execPath, ["page.mjs"], { cwd: home }, (error, out, problem) => resolve({ out, problem }));
+      execFile(process.execPath, ["page.mjs"], { cwd: home, env: quiet() }, (error, out, problem) => resolve({ out, problem }));
     });
   } finally {
     server.closeAllConnections();

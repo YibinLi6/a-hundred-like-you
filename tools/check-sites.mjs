@@ -100,7 +100,8 @@ export class Checks {
 
   async #report(url) {
     if (this.#isStopped) return {};
-    const env = { ...process.env, TMPDIR: this.home, TEMP: this.home, TMP: this.home };
+    // Behind a proxy, Node has a warning of its own to say, and it would stand before the check's words.
+    const env = { ...process.env, NODE_NO_WARNINGS: "1", TMPDIR: this.home, TEMP: this.home, TMP: this.home };
     const child = spawn(process.execPath, [this.check, url, ...(this.isLive ? [] : ["--local-site"]), "--json"], { env, stdio: ["ignore", "pipe", "pipe"] });
     this.#running.add(child);
     const said = { stdout: "", stderr: "" };
