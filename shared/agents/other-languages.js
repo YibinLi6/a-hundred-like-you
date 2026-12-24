@@ -35,7 +35,7 @@ export const OTHER_LANGUAGES = {
       pain: words("douleurs?|douloureu\\w*|souffr\\w*|(?:jai|avoir|fait|font) mal"),
       night: words("dorm\\w*|nuits?|sommeil"),
       wash: words("(?:me|se) laver|douch\\w*|bain"),
-      transport: words("voiture|bus|train|metro"),
+      transport: words("voiture|bus|train(?! de\\b)|metro"), // "en train de" is about no train
       walk: words("marcher|marche a pied|promen\\w*|balad\\w*|chien\\w*|randonn\\w*"),
       stand: words("chaise|fauteuil|(?:me|se) (?:re)?lever|canape"),
       limp: words("boiter|(?:je|il|elle) boite|canne"),

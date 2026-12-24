@@ -2,7 +2,13 @@
 export default {
   quiet: "lucrez/muncesc/ocup/grijă … grădină/grădina/casă/casa/câine/pisică/nepoți/nepoată/nepot | merg/plimb/plimba … singură/singur",
   who: "fiica/fiicele/fiul/fiii/soțul/soția/partenerul/partenera/sora/fratele/mama/nepoata/nepotul/vecina/vecinul/prietena/prietenul/familia/copiii/nora/ginerele/cineva",
-  month: "ianuarie/februarie/martie/aprilie/mai/iunie/iulie/august/septembrie/octombrie/noiembrie/decembrie",
+  month: ["ianuarie", "februarie", "martie", "aprilie", "luna/în/din/lui/spre mai | 0*/1*/2*/3*/4*/5*/6*/7*/8*/9* mai", "iunie",
+    "iulie", "august", "septembrie", "octombrie", "noiembrie", "decembrie"],
+  notMonth: "în/din mai mult*/puțin*/bine",
+  now: "acum/azi/astăzi/momentan | săptămâna asta/aceasta/viitoare | luna asta/aceasta | în acest moment | înainte de operație/intervenție",
+  nextMonth: "luna viitoare",
+  operation: "operați*/intervenți*/protez*/operez/operează/opereze/operat/operată",
+  joint: "genunchi*/șold*/îngenunch*/vindecată/vindecat",
 
   alone: "trăiesc/trăiește/locuiesc/locuiește/stau/stă … singură/singur | sunt/este/rămas singură/singur | singură/singur acasă | nimeni … acasă/casă/ajute/ajuta | nu am/are pe nimeni | n-am/n-are pe nimeni | nu am nimeni | văduvă/văduv",
   caring: "îngrijesc/îngrijește … mama/tata/soția/soțul/părinții/mamă/soție/soț/sora/fratele/copil | grijă de mama/tata/soția/soțul/părinți/ea/el/copil/sora/fratele | ocup de mama/tata/soția/soțul/părinți/ea/el | îngrijitoare/îngrijitor | depinde/depind de mine | nevoie de mine",
@@ -13,6 +19,6 @@ export default {
     am … magazin/afacere/firmă | sunt/este asistentă/asistent/profesoară/profesor/învățătoare/vânzătoare/vânzător/bucătăreasă/bucătar/ospătar/ospătăriță/șofer/zidar/poștaș/poștăriță/coafeză/frizer/agricultor/electrician/instalator/tâmplar/croitoreasă`,
   worked: "pensionară/pensionar/pensie/eram/era/lucram/lucra/munceam/fost/fostă",
   waits: "listă/lista/liste de așteptare | aștept/așteaptă/așteptăm … luni/ani/an/săptămâni/mult | încă aștept | tot aștept | amână/amânat/amânată/anulat/anulată",
-  planned: "operația/operație/intervenția/operez/operează … @month/programată/stabilită/săptămâni/săptămână/zile/viitoare | data operației/intervenției | programare/dată … operație/intervenție",
+  planned: "operația/operație/intervenția/operez/operează … @month/programată/stabilită/săptămâni/săptămână/zile/viitoare | data operației/intervenției | programare/dată … operație/intervenție | genunchiul/șoldul nou … programat/planificat/prevăzut | genunchiul/șoldul meu/ei/lui nou … programat/planificat/prevăzut | proteza … programată/planificată/prevăzută",
   tablets: "nu pot/poate lua | nu suport/tolerez … calmante*/morfin*/codein*/medicament*/ibuprofen* | alergică/alergic | alergie/alergii | morfina/morfină/codeina/anestezia/anestezie/calmantele/ibuprofenul/medicamentele … rău/greață/vomitat/groaznic/teribil | rău/groaznic după anestezie",
 };

@@ -3,6 +3,7 @@
 
 import { factsIn, saysAge } from "../agents/facts.js";
 import { languageOf } from "../agents/language.js";
+import { speaksOfDying } from "../agents/words.js";
 import { askedIn } from "./asked.js";
 import { unfold } from "./form.js";
 import { forDesk, sayRead, without } from "./reply.js";
@@ -10,7 +11,6 @@ import { forDesk, sayRead, without } from "./reply.js";
 const JOINTS = ["knee", "hip"];
 /** So many still came through two small models whole. More would be too long to read, too. */
 const MOST_FIGURES = 4;
-const DYING = /\b(?:die|dies|died|dying|deaths?|fatal|mortality|surviv\w*)\b/i;
 const OPERATION = /\b(?:operat\w*|ops?|surger(?:y|ies)|replac\w*|joints?)\b/i;
 const ELSEWHERE = /\b(?:shoulders?|elbows?|ankles?|wrists?|spine|spinal|strokes?|heart attacks?|bypass|cancer|chemo\w*|cataracts?|hernia|amputat\w*|transplants?)\b/i;
 /** "After a new hip or knee" is about both. */
@@ -34,7 +34,7 @@ export async function answerRequest(asked, { count, words, site }) {
 
   const unread = (languageOf(request)?.code ?? "en") !== "en";
   const { ids, closest, beside, isMixed } = questionsIn(request, joint, { words, unread });
-  if (!ids.length && DYING.test(request)) {
+  if (!ids.length && speaksOfDying(request)) {
     return without({ sentences: ["Nobody counted here how many people die.", "A surgeon can say what the risk is for one person."], link: site });
   }
   const named = joint || both || OPERATION.test(request);

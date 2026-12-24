@@ -100,7 +100,7 @@ export default {
 
   whenIsIt: "Em que mês é a operação?",
   whichMonth: "A que mês se refere?",
-  byThen: (planned, then) => `Depois de uma operação em ${planned}, isso é em ${then}.`,
+  byThen: (planned, then) => `Depois de uma operação em ${planned}, só a partir de ${then} se pode experimentar ajoelhar.`,
   askAgain: { knee: "Quando se pode experimentar ajoelhar com um joelho novo?", hip: "Quando se pode voltar a fazer jardinagem com uma anca nova?" },
 
   helpNow: "Se alguém está em perigo agora, ligue para o 999 (fora do Reino Unido, para o seu número de emergência), ou para o 111 se não tiver a certeza. Se precisa de falar com alguém, ligue para os Samaritans, 116 123, grátis, dia e noite.",
