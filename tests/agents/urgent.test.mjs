@@ -221,7 +221,7 @@ test("the cards on pain relief, bleeding and passing water name the same numbers
     ["H09", /call 999.*struggle to breathe/i, "I'm struggling to breathe.", "999"],
     ["H11", /can't stop a bleed/i, "I'm on apixaban and I can't stop the bleeding.", "999"],
     ["H11", /black poo/i, "I take blood thinners and my poo is black.", "111"],
-    ["H11", /hit your head|any other knock on the head/i, "I bumped my head and I'm on apixaban.", "111"],
+    ["H11", /call 111 if you have knocked your head without falling/i, "I bumped my head and I'm on apixaban.", "111"],
     ["H15", /can't pass water at all, call 111/i, "I can't pass water since the operation.", "111"],
     ["H15", /confused or very sleepy, call 999/i, "It hurts to pass water and I feel confused.", "999"],
     ["H15", /confused or very sleepy, call 999/i, "I can't pass water and I'm very sleepy.", "999"],
