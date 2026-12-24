@@ -18,7 +18,7 @@ const SAY = {
   time: "The AI took too long. Try again, or choose a faster model in the AI settings.",
   stuck: "The AI got stuck on this one. Please ask again in other words.",
   empty: "The AI gave no answer. Please try again.",
-  files: "The page could not load all of its own files. Please reload it.",
+  files: "The page could not load all of its own files. Check your connection and try again.",
   unknown: "Something went wrong with the AI. Please try again. Everything also works by tapping.",
 };
 
@@ -34,9 +34,10 @@ export class PlainFailure extends Error {
 const BY_STATUS = { 400: "refused", 401: "key", 402: "credit", 403: "key", 404: "model", 408: "time", 413: "refused", 422: "refused", 429: "limit" };
 
 function codeOf(error, { local, free }) {
-  if (error?.name === "TimeoutError") return "time";
+  const isLate = error?.name === "TimeoutError";
   // Our own allowance: the visitor has no account to check and no model to choose.
-  if (free && /^LLM_(?:HTTP|NETWORK)_ERROR$/.test(error?.code)) return "relay-unreachable";
+  if (free && (isLate || /^LLM_(?:HTTP|NETWORK)_ERROR$/.test(error?.code))) return "relay-unreachable";
+  if (isLate) return "time";
   if (error?.code === "LLM_HTTP_ERROR") {
     if (/model/i.test(error.body) && /not (?:found|exist)|does not exist|unknown|invalid model|no such/i.test(error.body)) return "model";
     if (/credit|billing|balance|quota/i.test(error.body) && error.status !== 429) return "credit";
