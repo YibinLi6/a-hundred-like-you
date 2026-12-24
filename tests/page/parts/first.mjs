@@ -93,7 +93,7 @@ export function first(world) {
       const place = (selector) => { const { top, bottom } = document.querySelector(selector).getBoundingClientRect(); return [top, bottom].map((edge) => Math.round(edge + scrollY)); };
       return {
         above: ["#arrive .kicker", "#arrive h1", "#arrive .maker", "#ask label"].map(place), box: place("#say"), people: place("#arrive .stand"),
-        below: ["#ask .btn", "#arrive .joints", "#arrive .examples"].map(place),
+        below: ["#ask .btn", "#arrive .joints", "#examples-strip"].map(place),
         lines: (box.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom)) / parseFloat(style.lineHeight),
         hidden: box.scrollHeight - box.clientHeight, isButtonInSight: document.querySelector("#ask .btn").getBoundingClientRect().bottom <= innerHeight,
       };

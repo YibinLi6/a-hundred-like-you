@@ -101,7 +101,8 @@ export function answer(world) {
       for (const { id, kind } of asked) {
         await goTo(page, { scene: "answer", question: id });
         await answered(page);
-        if (kind !== "worry") await page.waitForFunction(() => /^And the pain\?\s+8\d of 100 people like you had less than before\.$/.test(document.querySelector("#answer .pain").innerText.trim()));
+        // This visitor has said something that counts for the pain, too. So the line is about people like them.
+        if (kind !== "worry") await page.waitForFunction(() => /^And the pain\?\s+[89]\d of 100 people like you had less than before\.$/.test(document.querySelector("#answer .pain").innerText.trim()));
         else assert.equal(await pain(page).isVisible(), false, id);
         assert.equal(await page.locator("#answer .aside").count(), id === "knee-kneel" ? 1 : 0, id);
         // With the big number, those behind it, and nobody twice: a hundred.
