@@ -87,6 +87,7 @@ const sentences = {
   "Play the AI and try to make it lie": "Haga usted de IA e intente que mienta (en inglés)",
   "Your website can ask, too.": "Su página web también puede preguntar.",
   "How to ask us": "Cómo preguntarnos (en inglés)",
+  "See a made-up garden club do it": "Así lo hace un club de jardinería inventado (en inglés)", // not read yet
   "Another website": "Otra página web",
   "How many people can kneel after a new knee?": "¿Cuántas personas pueden arrodillarse con una prótesis de rodilla?",
   "{1} on this page": "{1} en esta página",

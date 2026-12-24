@@ -162,13 +162,13 @@ function leaving(place) {
 
 const DRAW = { before: (place) => bed(place, "awake", t`Someone sits up in bed, awake.`), after: (place) => bed(place, "sleep", t`The same person is asleep.`), field, photo, notes, back, home, lesson, leaving };
 
-/** Our other sites, as the list says that pins what they publish. A site without an address stays out. */
+/** Our other sites, as the list says that pins what they publish, and the garden club that asks us. A site without an address stays out. */
 async function links(root) {
-  const { cards, source } = await (await fetch("epoch.json")).json();
-  const at = { evidence: new URL("/", cards.evidence.url), recovery: new URL("/", cards.recovery.url), source };
+  const { cards, source, examples } = await (await fetch("epoch.json")).json();
+  const at = { ...examples, evidence: new URL("/", cards.evidence.url), recovery: new URL("/", cards.recovery.url), source };
   for (const link of root.querySelectorAll("[data-site]")) if (at[link.dataset.site]) {
     link.href = at[link.dataset.site];
-    link.closest("li").hidden = false;
+    (link.closest("li") ?? link).hidden = false;
   }
 }
 
