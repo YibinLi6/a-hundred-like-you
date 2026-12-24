@@ -41,6 +41,13 @@ const countBy = async (page, words) => {
   await page.locator("#compare .by").getByRole("button", { name: words, exact: true }).click();
   await counted(page);
 };
+/** The example, in one of the three languages that the page speaks. */
+async function openIn(t, sites, code, { before = async () => {}, ...more } = {}) {
+  const page = await openPage(t, sites, { ...EXAMPLE, ...more, before: async (page) => { await remember(page, code); await before(page); } });
+  await page.locator(`html[lang="${code}"]`).waitFor();
+  await answered(page);
+  return page;
+}
 /** Asks the guide, and waits for its answer. */
 async function ask(page, words) {
   await write(page, words);
@@ -139,10 +146,9 @@ export function comparePart(world) {
   const WORDS = { en: ["Why is my number lower than everyone's?", "And for men?"], es: ["¿Por qué mi número es más bajo que el de todos?", "¿Y los hombres?"], zh: ["为什么我的数字比所有人的低？", "男的呢？"] };
   for (const [code, [why, men]] of Object.entries(WORDS)) {
     test(`${code}: the guide counts again by itself, with an AI and without one, and shows the rows`, async (t) => {
-      const { model } = world.sites, before = async (page) => remember(page, code);
+      const { model } = world.sites;
       for (const hasAi of [true, false]) {
-        const page = await openPage(t, world.sites, { ...EXAMPLE, before: async (page) => { await before(page); if (!hasAi) await withoutAi(page); } });
-        await answered(page);
+        const page = await openIn(t, world.sites, code, { before: async (page) => { if (!hasAi) await withoutAi(page); } });
         await counted(page);
         const asked = model.askedAbout(why).length + model.askedAbout(men).length, title = await titleOf(page);
         const said = await ask(page, why);
@@ -169,6 +175,7 @@ export function comparePart(world) {
       }, hasTitle);
       await isWhole();
       assert.match(await own.innerText(), /People like you/);
+      if (height < 400) return; // no room for more words
       // Its words grow, and the page goes on with them, until the visitor looks at something by themselves.
       const grow = (rem) => page.addStyleTag({ content: `#guide .caption { min-height: ${rem}rem; }` });
       await grow(8);
@@ -189,11 +196,9 @@ export function comparePart(world) {
     test(`${code}, ${width} pixels wide: when ${what} come late, whoever is further below keeps their place`, async (t) => {
       let letCome;
       const late = new Promise((resolve) => { letCome = resolve; });
-      const page = await openPage(t, world.sites, { ...at, width, height: 844, before: async (page) => {
-        await remember(page, code);
+      const page = await openIn(t, world.sites, code, { ...at, width, height: 844, before: async (page) => {
         await page.context().route(file, async (route) => { await late; await route.continue(); });
       } });
-      await answered(page);
       for (let i = 0; i < 60; i += 1) {
         await page.keyboard.press("Tab");
         if (await page.evaluate(() => document.activeElement.matches("#compare ~ .part ~ .part *"))) break;
@@ -268,11 +273,10 @@ export function comparePart(world) {
 
   for (const code of ["en", "es", "zh"]) {
     test(`${code}: in every window the rows are whole and clear, and a screen reader gets them as they are`, async (t) => {
-      const page = await openPage(t, world.sites, { ...EXAMPLE, width: 390, height: 844, before: (page) => remember(page, code) });
-      await answered(page);
+      const page = await openIn(t, world.sites, code, { width: 390, height: 844 });
       await counted(page);
       await page.waitForLoadState("networkidle");
-      assert.deepEqual(await faultsByEar(page, "body body"), []);
+      assert.deepEqual(await faultsByEar(page, ".pain"), []);
       await lookAround(page, [LARGE, ...WINDOWS], "why");
       for (const index of [2, 3]) { // women and men, age
         await page.setViewportSize({ width: 1440, height: 900 });

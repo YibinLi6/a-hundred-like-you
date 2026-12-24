@@ -85,7 +85,7 @@ export function compare(page, { draw, toPart }) {
     const bar = guide.getBoundingClientRect(), air = parseFloat(getComputedStyle(document.documentElement).fontSize), foot = (bar.height ? Math.min(bar.top, innerHeight) : innerHeight) - air;
     const start = element.getBoundingClientRect().top - parseFloat(getComputedStyle(element).scrollMarginTop);
     const end = (body.querySelector(".sets") ?? title).getBoundingClientRect().bottom - foot, own = body.querySelector('.set[aria-pressed="true"]');
-    const by = Math.max(start, Math.min(end, own ? own.getBoundingClientRect().top - air : end));
+    const by = Math.max(start, Math.min(end, own ? own.getBoundingClientRect().top : end));
     if (isFirst || by > 1) scrollBy({ top: by, behavior: calm() ? "instant" : "smooth" });
   }
   const guide = document.getElementById("guide");
