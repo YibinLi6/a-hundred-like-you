@@ -12,6 +12,10 @@ import { FOR_SETTINGS, mountSetup } from "../../ui/setup.js";
 import { urgentNotice } from "../../ui/urgent.js";
 
 const SET_UP = "Set up the AI guide", SETTINGS = "AI settings", READER = "An AI reads what you type.";
+const phone = matchMedia("(max-width: 40rem)"), low = matchMedia("(max-height: 37.5rem)");
+export const isOnPhone = () => phone.matches;
+/** On a phone more buttons than these would push the answer, or each other, out of sight. */
+const mostWays = () => (!phone.matches ? Infinity : low.matches ? 2 : 3);
 
 const byId = (id) => document.getElementById(id);
 const button = (look, onClick, words) => el("button", { class: look, type: "button", onClick }, words);
@@ -69,15 +73,17 @@ export function speak({ agents, words, asked: askedWords, setup: setupWords, off
     if (ways.length > 0) guide.show(turn.parts, { ways });
   }
 
-  /** What belongs to an answer, and the settings where they help on. */
+  /** What belongs to an answer, the most useful first, and the settings where they help on. */
   function waysAfter(turn) {
-    const ways = onTurn(turn), code = turn.error?.code;
-    if (FOR_SETTINGS.includes(code)) ways.push(button("btn small line", setup.open, SETTINGS));
-    if (code === "no-ai" && offers) {
+    const ways = onTurn(turn).filter(Boolean), code = turn.error?.code, last = [];
+    if (FOR_SETTINGS.includes(code)) last.push(button("btn small line", setup.open, SETTINGS));
+    // When an AI has failed, "Try again" stands in front of these.
+    const room = mostWays() - last.length - (turn.error && code !== "no-ai" ? 1 : 0);
+    if (code === "no-ai" && offers && !agents.off && ways.length < room) {
       offers = false;
       ways.push(button("btn small", setup.open, SET_UP));
     }
-    return ways;
+    return [...ways.slice(0, room), ...last];
   }
 
   // The agents are loaded when somebody turns to the guide or its settings, or comes back from signing in to an AI.
