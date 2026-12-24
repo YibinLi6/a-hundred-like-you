@@ -42,8 +42,12 @@ test("what stands before a \"but\" takes nothing back", () => {
 });
 
 test("an order counts at the beginning, or after a word such as \"so\", and not in a list", () => {
-  inAll({ en: ["Rest the leg for a while.", "It has worked hard, so rest the leg.", "You should rest it.", "I'd rest it."], es: ["Descanse la pierna."], zh: ["多休息。"] }, true);
+  inAll({ en: ["Rest the leg for a while.", "It has worked hard, so rest the leg.", "You should rest it.", "I'd rest it."], es: ["Descanse la pierna."], zh: ["把腿抬高。"] }, true);
   inAll({ en: ["The answers are about kneeling, walk, rest and stairs.", "You should ask your surgeon.", "I'd ask the ward.", "Show this page to your surgeon."], es: ["Debería preguntar a su cirujano."], zh: ["您应该问问医生。"] }, false);
+});
+
+test("what anybody tells everybody is no advice", () => {
+  inAll({ en: ["Put your feet up. Drink plenty of water.", "Get some rest."], es: ["Descanse y beba mucha agua."], zh: ["多喝水，好好休息。"] }, false);
 });
 
 test("beside a call for help an order is right, and beside a card it may be the card's", () => {
