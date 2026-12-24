@@ -241,8 +241,9 @@ messages, so take this as a first look.
 
 With an earlier version of the lines in step 3, Llama 3.2 3B got only 1 of 20 right. It broke off
 requests in the middle, and mostly told its visitors that it didn't know, although it had our reply. So
-try your model before you offer this. [`tests/ask-us/live.mjs`](../tests/ask-us/live.mjs) does that for a
-model on your own computer.
+try your model before you offer this. [`tests/ask-us/live.mjs`](../tests/ask-us/live.mjs) puts the twenty
+questions to a model on your own computer. The first table comes from that script. Of the smaller tries, in the
+second table, with Llama and with our other desks, we kept no record.
 
 ## Two complete examples
 
