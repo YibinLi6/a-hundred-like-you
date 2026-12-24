@@ -1,4 +1,4 @@
-/* Two pages to read, to print and to hand over. As on the page about the kit, dark is inside the
+/* Three pages to read, to print and to hand over. As on the page about the kit, dark is inside the
    hospital and pink is outside. Cream is for reading, as on "Check our work". */
 
 :root { --room: 4rem; --gap: 2.25rem; }
@@ -6,23 +6,25 @@ main:focus { outline: none; }
 .paper { --ground: #FFF6E0; --ink: #1D1B2E; background: var(--ground); color: var(--ink); --ring: var(--ink); }
 .first, .paper, .whom, .abroad { padding: var(--room) var(--side) calc(1.125 * var(--room)); }
 .first { padding-top: calc(.5 * var(--room)); }
+.paper + .paper { padding-top: 0; }
 .on-paper { display: none; }
 .whole { white-space: nowrap; }
 
 h1, h2 { font: 640 var(--t-title)/.95 var(--display); letter-spacing: -.035em; }
-.not-done h2 { font: 640 var(--t-head)/1.02 var(--display); letter-spacing: -.02em; }
-h3, .not-done b, .steps b { font: 640 var(--t-sub)/1.08 var(--display); letter-spacing: -.015em; }
+:is(.not-done, .why) h2 { font: 640 var(--t-head)/1.02 var(--display); letter-spacing: -.02em; }
+h3, :is(.not-done, .gain, .steps) b { font: 640 var(--t-sub)/1.08 var(--display); letter-spacing: -.015em; }
 .leaves h2 { font: 600 var(--t-lead)/1.45 var(--display); letter-spacing: 0; }
 .leaves h3 { font: 640 var(--t-poster)/.92 var(--display); letter-spacing: -.035em; }
 .about p, .abroad p { font: 400 var(--t-lead)/1.45 var(--text); }
 
 :is(p, ul, table) + *, h3 + * { margin-top: .875rem; }
 .about p, .about .btn { margin-top: 1.375rem; }
-.not-done ul, .steps table, .leaves table, .questions table, .whom ul, .abroad p { margin-top: 1.5rem; }
-.not-done li { padding: 1rem 0 1.375rem; border-top: var(--line) solid var(--ink); }
-.not-done b { display: block; margin-bottom: .5rem; }
+:is(.not-done, .gain) ul, .steps table, .leaves table, .questions table, .whom ul, .abroad p { margin-top: 1.5rem; }
+:is(.not-done, .gain) li { padding: 1rem 0 1.375rem; border-top: var(--line) solid var(--ink); }
+:is(.not-done, .gain) b { display: block; margin-bottom: .5rem; }
 .questions > .part { padding-top: 1.125rem; border-top: var(--line) solid var(--ink); break-inside: avoid; }
-.whom li + li { margin-top: .625rem; }
+.nhs h2 + p { margin-top: 1rem; }
+:is(.nhs, .whom) li + li { margin-top: .625rem; }
 
 table { width: 100%; border-collapse: collapse; }
 th, td { padding: .7rem 0; text-align: start; vertical-align: top; font-weight: 400; text-wrap: pretty; }
@@ -50,6 +52,7 @@ tbody tr { border-top: 1px solid var(--ink); break-inside: avoid; }
 @media print, (min-width: 62.01rem) {
   .first { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); column-gap: 5rem; }
   .not-done { padding-top: .75rem; }
+  .why { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); column-gap: 5rem; }
   .steps tbody { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 
   .leaves { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
@@ -72,7 +75,7 @@ tbody tr { border-top: 1px solid var(--ink); break-inside: avoid; }
 }
 
 @media screen and (max-width: 62rem) {
-  .not-done { margin-top: 3.5rem; }
+  .not-done, .nhs { margin-top: 3.5rem; }
   .leaves .part:nth-of-type(2), .whom .part { padding-top: 3rem; }
   .questions > .part { margin-top: 2.25rem; }
   .leaves tr > * + * { padding-inline-start: 1.25rem; }
@@ -86,31 +89,34 @@ tbody tr { border-top: 1px solid var(--ink); break-inside: avoid; }
   .questions td::before { content: attr(data-name) ": "; font-weight: 700; }
 }
 
-/* On paper it is two sheets, A4 or Letter. The columns are as wide as they need to be for that. Some lines stay
+/* On paper it is three sheets, A4 or Letter. The columns are as wide as they need to be for that. Some lines stay
    free on either sheet, because the same words take a little more room on one computer than on another. */
 @media print {
   @page { margin: 9mm 13mm; }
   :root { --side: 0px; --line: 1.5px; --room: .6rem; --gap: 1.5rem; --t-title: 1.9rem; --t-head: 1.9rem; --t-sub: 1.45rem; --t-poster: 1.9rem; --t-lead: 1.3125rem; --t-small: 1.3125rem; }
-  html { font-size: 9.2px; }
+  html { font-size: 10.2px; }
   body, .about p, .abroad p { line-height: 1.26; }
   h1 { font-size: 2.9rem; }
   a { text-decoration-thickness: 1px; }
   .top, .leaves h2 { display: none; }
   .on-paper { display: block; margin-top: .6rem; }
-  .first, .whom, .abroad { column-gap: 2.75rem; }
+  .first, .why, .whom, .abroad { column-gap: 2.75rem; }
   .about p { margin-top: .6rem; }
-  :is(p, ul, table) + *, h3 + *, .not-done ul, .steps table, .steps table + p, .leaves table, .questions table, .whom ul { margin-top: .45rem; }
-  .not-done li, .questions > .part, .steps tr { padding: .4rem 0 .45rem; }
-  .not-done b { margin-bottom: .15rem; }
+  :is(p, ul, table) + *, h3 + *, :is(.not-done, .gain) ul, .steps table, .steps table + p, .leaves table, .questions table, .whom ul { margin-top: .45rem; }
+  :is(.not-done, .gain) li, .questions > .part, .steps tr { padding: .4rem 0 .45rem; }
+  :is(.not-done, .gain) b { margin-bottom: .15rem; }
   th, td { padding-block: .28rem; }
   .steps tbody { grid-template-columns: 1fr 1fr 1.65fr 1.5fr 1fr; }
   .steps td:nth-child(2) { margin-top: .25rem; }
+  .leaves { break-inside: avoid; }
   .leaves .part { padding-top: .6rem; }
   .leaves .part:nth-of-type(1) { padding-inline-end: 1.375rem; }
   .leaves .part:nth-of-type(2) { padding-inline-start: 1.375rem; }
   .questions { row-gap: .35rem; }
   .whom { grid-template-columns: 1fr 2fr; }
   .whom .part { padding-top: .35rem; }
-  .whom li + li { margin-top: .2rem; }
+  .nhs h2 + p { margin-top: .45rem; }
+  :is(.nhs, .whom) li + li { margin-top: .2rem; }
+  .questions > h2 { break-after: avoid; }
   .abroad { grid-template-columns: 1fr 3.5fr; }
 }
