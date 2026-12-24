@@ -10,7 +10,8 @@
 Python 3.10 or later, and one package: pip install cryptography
 
 ../PROTOCOL.md describes every file, byte by byte. This program was written from our documents and from the
-files that the JavaScript in ../lib writes, but without opening that code. So each can check the other.
+files that the JavaScript in ../lib writes. Its writer opened that code only when this one had added up whole
+regions, so that each can check the other. review/python-desk.md in our repository says what changed then.
 """
 import argparse
 import base64
@@ -23,9 +24,10 @@ import os
 import re
 import struct
 import sys
+import unicodedata
 import urllib.request
 from collections import Counter
-from itertools import product
+from itertools import islice, product
 from pathlib import Path
 
 from cryptography.exceptions import InvalidSignature
@@ -132,7 +134,9 @@ def private_key(pair):
 
 
 def public_key(text):
-    return ec.EllipticCurvePublicKey.from_encoded_point(ec.SECP256R1(), to_bytes(text))
+    point = to_bytes(text)
+    need(len(point) == 65 and to_text(point) == text, "A public key is not written the way that all desks write it.")
+    return ec.EllipticCurvePublicKey.from_encoded_point(ec.SECP256R1(), point)
 
 
 def sign(key, statement):
@@ -173,21 +177,27 @@ def cells(catalogue, question):
 def check_list(region, catalogue):
     """Both files come from somebody else, so look at them before anything in them is used."""
     desks, left_out = region["desks"], {}
-    codes = [desk["code"] for desk in desks]
+    codes, names = [desk["code"] for desk in desks], [desk["name"] for desk in desks]
     need(region["format"] == FORMAT, f"The list of desks is not in the format {FORMAT}.")
     need(len(codes) >= 3, "A region needs at least 3 desks. With two, each could work out the other's table.")
     need(all(map(CODE.fullmatch, codes)), "A code in the list of desks is not one: letters, digits and hyphens.")
-    for field in "code", "name", "agree", "sign":
-        need(len({desk[field].lower() for desk in desks}) == len(desks), f"Two desks have the same {field}.")
+    need(all(name.isprintable() and len(name) <= 100 for name in names),
+         "A name in the list of desks is too long, or has signs in it that nobody can see.")
+    for marks in codes, names, [desk[key] for desk in desks for key in ("agree", "sign")]:
+        alike = {unicodedata.normalize("NFKC", mark).lower() for mark in marks}
+        need(len(alike) == len(marks), "Two desks have the same code, the same name or the same key.")
     need(type(region["noise"]) in (int, float) and 0 <= region["noise"] <= 100, "Noise is a number from 0 to 100.")
     need(sha256(compact(catalogue)) == region["catalogue"], "The list of desks was made for other questions.")
     for question in catalogue["questions"]:
-        need(re.fullmatch("[a-z0-9][a-z0-9-]*", question["id"]), "The id of a question is not one.")
+        name, traits = question["id"], [catalogue["traits"][trait] for trait in question["traits"]]
+        need(re.fullmatch("[a-z0-9][a-z0-9-]*", name), "The id of a question is not one.")
+        size = len(question["levels"]) * math.prod(len(trait["bins"]) for trait in traits)
+        need(size <= 20_000, f"The table for {name} has more than 20,000 cells.")
         # Two totals of the same answers, one of them without a desk: what lies between them is that desk's table.
         out = [code for code in codes if is_left_out(question, code)]
         same = left_out.setdefault((question.get("joint"), question["after"]), out)
         need(len(codes) - len(out) >= 3 and same == out,
-             f"{question['id']} leaves out desks in a way that could uncover the table of one of them.")
+             f"{name} leaves out desks in a way that could uncover the table of one of them.")
 
 
 # Counting
@@ -200,9 +210,14 @@ class Row(dict):
 def read_csv(name, content):
     text = content.decode("utf-8-sig")
     need(text.strip(), f"{name} is empty.")
-    first = text.strip().splitlines()[0]
-    separator = max(",;\t", key=lambda sign: len(next(csv.reader([first], delimiter=sign))))
-    lines = csv.reader(io.StringIO(text, newline=""), delimiter=separator, strict=True)
+
+    def fit(separator):
+        """A name of a column can hold a comma, too. The right separator makes the lines below just as long."""
+        lines = filter(None, csv.reader(io.StringIO(text, newline=""), delimiter=separator))
+        first, *others = (len(line) for line in islice(lines, 50))
+        return others.count(first) if first > 1 else -1, first
+
+    lines = csv.reader(io.StringIO(text, newline=""), delimiter=max("\t;,", key=fit), strict=True)
     columns, *lines = (line for line in lines if line)
     columns = [column.strip() for column in columns]
     need(len(set(columns)) == len(columns), f"{name} has two columns with the same name.")
@@ -232,26 +247,31 @@ def group_of(row, trait, question):
     if "countOf" in trait:
         yes = sum(row[column] == trait["equals"] for column in trait["countOf"])
         return str(yes) if str(yes) in trait["bins"] else trait["bins"][-1]
-    if "column" in trait:
-        return next((group for group, answers in trait["map"].items() if row[trait["column"]] in answers), "?")
-    return row[question["before"]] if row[question["before"]] in trait["bins"] else "?"
+    answer = row[trait.get("column") or question["before"]]
+    if "map" in trait:
+        return next((group for group, answers in trait["map"].items() if answer in answers), "?")
+    return answer if answer in trait["bins"] else "?"
 
 
 def count(rows, question, catalogue):
     """The table of a question, one number for each cell."""
     traits = [catalogue["traits"][trait] for trait in question["traits"]]
     people = Counter((*(group_of(row, trait, question) for trait in traits), row[question["after"]]) for row in rows)
-    return [people[cell] for cell in cells(catalogue, question)]
+    table = [people[cell] for cell in cells(catalogue, question)]
+    need(max(table) <= 32_767, f"{question['id']} has more people in one cell than the format can hold.")
+    return table
 
 
 def strange_answers(rows, question, catalogue):
     """Answers that the catalogue doesn't name count as none. By column: an example, how many, and of how many."""
-    named = {question["after"]: question["levels"], question.get("before"): question["levels"]}
+    named, none = {question["after"]: [*question["levels"]]}, {"", "?", *catalogue.get("noAnswer", ())}
     for trait in (catalogue["traits"][name] for name in question["traits"]):
-        if "column" in trait:
-            named[trait["column"]] = sum(trait["map"].values(), [])
+        if "countOf" not in trait:
+            groups = trait.get("map", {"": trait["bins"]})
+            named.setdefault(trait.get("column") or question["before"], []).extend(sum(groups.values(), []))
+            none.update(groups.get("?", ()))
     for column, answers in named.items():
-        given = [row[column] for row in rows if column and row[column] not in ("", *catalogue.get("noAnswer", ()))]
+        given = [row[column] for row in rows if row[column] not in none]
         strange = [answer for answer in given if answer not in answers]
         if strange:
             yield column, (strange[0], len(strange), len(given))
@@ -333,6 +353,8 @@ def keys(code, name, out):
 def publish(private, roster, catalogue, answers, site, list_number, statement, accept_unknown):
     mine, region, catalogue = map(read_json, (private, roster, catalogue))
     check_list(region, catalogue)
+    need(Path(site).resolve() not in Path(private).resolve().parents,
+         f"{private} lies inside {site}, the folder that gets published. Move it somewhere else first.")
     code, agree, signing = mine["code"], mine["agree"], mine["sign"]
     me = next((desk for desk in region["desks"] if desk["code"] == code), {})
     need((me.get("agree"), me.get("sign")) == (agree["public"], signing["public"]),
@@ -411,7 +433,7 @@ def open_region(site):
             need(sha256(table) == says["tables"][name], f"The table of {code} for {name} is not the one it signed.")
             total = [(so_far + cell) % ROUND for so_far, cell in zip(total, struct.unpack(f"<{size}H", table))]
         totals[name] = [cell - ROUND if cell > MOST_PEOPLE else cell for cell in total]
-        need(min(totals[name]) >= -12 * region["noise"],
+        need(min(totals[name]) >= (-10 * region["noise"] - 10 if region["noise"] else 0),
              f"The sum for {name} makes no sense. At least one desk has hidden its table in another way.")
     return region, catalogue, totals
 
