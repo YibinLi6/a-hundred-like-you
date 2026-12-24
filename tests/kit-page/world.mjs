@@ -5,15 +5,15 @@ import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { chromium } from "playwright-core";
 import { build } from "../../tools/build.mjs";
 import { inRoot } from "../../tools/files.mjs";
 import { sitesOf } from "../../tools/origins.mjs";
 import { addressOf, serveSite } from "../../tools/serve.mjs";
+import { openChrome } from "../chrome.mjs";
 import { NEEDS_DATA } from "../needs.mjs";
 import { originsFrom } from "../sites.mjs";
 
-export const browser = NEEDS_DATA ? null : await chromium.launch({ channel: "chrome" }).catch(() => null);
+export const browser = NEEDS_DATA ? null : await openChrome().catch(() => null);
 export const skip = NEEDS_DATA || (browser ? false : "needs Google Chrome");
 
 /**

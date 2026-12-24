@@ -46,6 +46,7 @@ const TIME_LIMIT_ON_THIS_COMPUTER = 300_000;
 const PATIENCE = { theirs: { toLoad: 8_000, toAnswer: 8_000 }, ours: { toLoad: 12_000, toAnswer: 12_000 } };
 const PATIENCE_ON_THIS_COMPUTER = { theirs: { toLoad: 8_000, toAnswer: 90_000 }, ours: { toLoad: 12_000, toAnswer: 90_000 } };
 const TRANSLATION_LIMIT = 6_000; // then the English stays
+const TIME_TO_LOAD = 8_000; // for our own agents, when somebody writes before they are here
 const TIME_FOR_THE_SHARE = 3_000; // to hear how much of our free AI is left today
 // Every request says which page it is for: our relay takes no other.
 const OUR_PAGE = "A Hundred Like You";
@@ -109,7 +110,7 @@ function startWithItsSource(report) {
 function inBrief({ told }) {
   const all = told.filter(({ text }, i) => told.findIndex((other) => other.text === text) === i);
   const news = all.filter(({ minor }) => !minor);
-  const reports = (news.length ? news : all).slice(-2).toSorted((one, other) => Boolean(one.why) - Boolean(other.why));
+  const reports = (news.length ? news : all).slice(-2).sort((one, other) => Boolean(one.why) - Boolean(other.why));
   const [{ text: only = "", isTheirs } = {}] = reports; // what a stranger said is short enough already
   const text = reports.length > 1 ? joined(reports.map((report) => report.brief ?? startOf(report.text, 1))) : isTheirs ? only : startWithItsSource(only);
   return { text, isSeen: reports.every(({ isSeen }) => isSeen), leads: reports.flatMap(({ lead }) => lead ?? []) };
@@ -127,6 +128,7 @@ export class Agents extends Emitter {
   #engine = null;
   #manifest = null;
   #opening = null;
+  #isStarted = false;
   #relayEmpty = false;
   #trusted = new Set(); // sites the visitor said yes to for the rest of the visit
   #history = [];
@@ -206,6 +208,7 @@ export class Agents extends Emitter {
 
   /** Loads the site's agents. Returns { mode, signIn } where signIn reports a finished sign-in. */
   async start() {
+    this.#isStarted = true;
     const signIn = await this.keys.finishSignIn();
     if (signIn?.ok) this.#open(); // with the new key, whatever was open before
     await this.#opened();
@@ -217,6 +220,11 @@ export class Agents extends Emitter {
     if (this.keys.current) return "own";
     const router = this.#manifest?.llm_router;
     return router?.publisher_funded && router.base_url && !this.#relayEmpty ? "free" : "none";
+  }
+
+  /** Whether the visitor wants no AI at all. A site can have a switch for that. */
+  get off() {
+    return false;
   }
 
   get busy() {
@@ -385,7 +393,15 @@ export class Agents extends Emitter {
     return this.send(this.#waiting, { ...options, goOn: true });
   }
 
+  // Whether there is an AI stands in the site's manifest. If that did not come with the page, it is asked for once
+  // more, or waited for a little longer: nobody hears that no AI is set up only because their line is slow.
+  async #toBeHere() {
+    const late = new Promise((_, reject) => { setTimeout(() => reject(new PlainFailure("relay-unreachable")), TIME_TO_LOAD); });
+    await Promise.race([this.#opened(), late]);
+  }
+
   async #answer(turn) {
+    if (this.#isStarted && !this.#manifest && !this.keys.current && !this.off) await this.#toBeHere();
     if (this.mode === "none") throw new PlainFailure("no-ai");
     const engine = await this.#opened();
     await this.#options.prepare(turn.agreed ? "" : turn.words);
@@ -825,8 +841,10 @@ export class Agents extends Emitter {
     const context = at < 0 ? null : this.#options.context[agent]?.(messages[at].content);
     if (!context) return messages;
     const { state = "", message } = typeof context === "string" ? { message: context } : context;
-    const told = messages.with(at, { ...messages[at], content: message });
-    return state ? told.with(0, { ...told[0], content: `${told[0].content}\n\n${state}` }) : told;
+    const told = [...messages];
+    told[at] = { ...told[at], content: message };
+    if (state) told[0] = { ...told[0], content: `${told[0].content}\n\n${state}` };
+    return told;
   }
 
   /**
