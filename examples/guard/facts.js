@@ -15,11 +15,12 @@ const NAMES = setsOf({
   rating: "rating stars score",
   size: "size height width depth diameter weight distance",
   time: "duration runtime",
-  count: "left stock available availability places seats spaces spots quantity qty remaining inventory vacancies",
+  count: "left stock available availability quantity qty remaining inventory vacancies vacant",
   label: "id sku code ref reference ean isbn index zip postcode version",
   any: "value amount total subtotal sum number figure result length discount",
 });
-export const COUNTS = NAMES.count;
+const PLACES = setOf("places seats spaces spots slots tickets rooms tables beds units pieces pcs"); // { "places": 4 }, but not { "rooms": [{ "sleeps": 4 }] }
+export const COUNTS = new Set([...NAMES.count, ...PLACES]);
 const IN_COINS = setOf("pence cents minor"), MAY_BE_IN_COINS = setOf("amount total subtotal"); // 1450 may be 14.50
 const HOURS = setOf("open opens opening close closes closing start starts end ends from to until till hours time times");
 const UNIT = new Map(Object.entries({
@@ -35,13 +36,15 @@ function meaning(path) {
     if (has(words, NAMES.money)) return { kind: "money" };
     const unit = UNIT.get(words.findLast((word, i) => UNIT.has(word) && (word.length > 3 || i === words.length - 1))); // "walk_min", but not "min_order"
     if (unit) return { kind: UNITS[unit][0] === "min" || unit === "night" ? "time" : "size", unit };
-    const kind = words.at(-1) === "free" ? "count" : ["percent", "rating", "size", "time", "count", "label"].find((one) => has(words, NAMES[one])); // "seats_free", but not "free_from"
+    const kind = words.at(-1) === "free" || (name === path.at(-1) && has(words, PLACES)) ? "count" : ["percent", "rating", "size", "time", "count", "label"].find((one) => has(words, NAMES[one])); // "seats_free", but not "free_from"
     if (kind) return { kind };
   }
   return { kind: !path.length || has(wordsOf(path.at(-1)), NAMES.any) ? "any" : "number" };
 }
 
 const parsed = (text) => { try { return /^\s*[[{]/.test(text) ? JSON.parse(text) : null; } catch { return null; } };
+/** The toolkit wraps what a tool returned: { action, requestId, status, result }. */
+const isWrapped = (value) => Boolean(value?.requestId) && value.result !== undefined;
 export const weekdayOf = ({ day, month, year }) => new Date(Date.UTC(year, month, day)).getUTCDay();
 const LONGEST_NAME = 60; // a longer text is no name
 const IS_A_NAME = setOf("name title label type kind size colour color variant model product item category");
@@ -64,6 +67,7 @@ export function factsIn(value, path = [], names = [], beside = null) {
     const own = wordsOf(path.at(-1) ?? ""), all = [...new Set([...names, ...path.flatMap(wordsOf)])].filter((word) => word.length > 2 && !/\p{N}/u.test(word) && !SAYS_NOTHING.has(word));
     return (typeof value === "number" ? numberFacts(value, path) : textFacts(value, path)).map((fact) => ({ ...fact, own, names: all, beside }));
   }
+  if (isWrapped(value)) return factsIn(value.result);
   if (Array.isArray(value)) return [{ kind: "length", values: [value.length], own: [], names: [] }, ...value.flatMap((one) => factsIn(one, path, names, value))];
   if (!value || typeof value !== "object") return [];
   const texts = Object.entries(value).filter(([, one]) => typeof one === "string" && one.length < LONGEST_NAME), best = texts.filter(([name]) => has(wordsOf(name), IS_A_NAME));
@@ -131,7 +135,8 @@ function dateFacts({ dates, times = [], zone }) {
 const LONGEST_STAY = 14;
 /** { start: "2027-02-15", end: "2027-02-19" } has the days between as well, if they are few. A whole season is no list of days. */
 function daysBetween(facts) {
-  const all = facts.filter(({ dates: [{ year, month }] }) => year && month !== null).map((fact) => ({ fact, at: Date.UTC(fact.dates[0].year, fact.dates[0].month, fact.dates[0].day) / 864e5 }));
+  const full = facts.filter(({ dates: [{ year, month }] }) => year && month !== null).map((fact) => ({ fact, at: Date.UTC(fact.dates[0].year, fact.dates[0].month, fact.dates[0].day) / 864e5 }));
+  const all = full.filter(({ at }, i) => full.findIndex((one) => one.at === at) === i);
   if (all.length !== 2) return [];
   const [{ fact, at: first }, { at: last }] = all.sort((one, other) => one.at - other.at);
   return Array.from({ length: last - first > LONGEST_STAY ? 0 : Math.max(0, last - first - 1) }, (_, i) => {

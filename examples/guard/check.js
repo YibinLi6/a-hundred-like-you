@@ -28,14 +28,14 @@ const isDate = (said, known) => said.day === known.day && ["month", "year"].ever
  * The facts that may stand behind a figure of this kind. A number whose name we don't know, such as "portions", is no
  * price. It may be one when no tool marks its prices, when it has a decimal point, or when the sentence says its name.
  */
-function sourcesOf(kind, facts, words) {
-  const own = facts.filter((fact) => fact.kind === kind), isOnlyWay = ["money", "count"].includes(kind) && !own.length;
+function sourcesOf(kind, facts, { words, isPlain }) {
+  const own = facts.filter((fact) => fact.kind === kind), isOnlyWay = kind === "money" && !own.length;
   const isMeant = (fact) => isOnlyWay || (kind === "money" && !Number.isInteger(fact.values[0])) || fact.own.some((name) => words.some((word) => isSameWord(word, name)));
-  return [...own, ...facts.filter((fact) => fact.kind === "any" || (fact.kind === "number" && isMeant(fact)))];
+  return [...own, ...facts.filter((fact) => fact.kind === "any" || (fact.kind === "number" && isMeant(fact)) || (isPlain && fact.kind === "length"))];
 }
 
 /** Whether the tools have given this figure, as it is or in another unit. */
-function isGiven(figure, facts, { words, isAbout }) {
+function isGiven(figure, facts, { words, isAbout, isPlain }) {
   if (figure.or && isGiven(figure.or, facts, { words, isAbout })) return true;
   const { kind, values = [], unit } = figure, of = (wanted) => facts.filter((fact) => fact.kind === wanted);
   const isOneOf = (value, list) => list.some((known) => known.values.some((one) => fits(value, one, isAbout)));
@@ -47,7 +47,7 @@ function isGiven(figure, facts, { words, isAbout }) {
   if (kind === "code") return of("text").some(({ text }) => text.includes(figure.text.toLowerCase()));
   if (kind === "address") return isGiven({ kind: "number", values }, facts, {}) && of("text").some(({ text }) => text.includes(figure.street.toLowerCase()));
   if (kind === "number" || kind === "share") return of(kind).some(({ key }) => key && key === figure.key) || (values.length > 0 && values.every((value) => isOneOf(value, facts.filter((fact) => NUMBERS.includes(fact.kind)))));
-  const sources = sourcesOf(kind, facts, words);
+  const sources = sourcesOf(kind, facts, { words, isPlain });
   if (kind === "percent" && values.every((value) => sources.some(({ values: [known] }) => known > 0 && known < 1 && fits(value, known * 100, isAbout)))) return true; // 0.2 is 20%
   if (!unit) return values.every((value) => isOneOf(value, sources));
   const [base, factor] = UNITS[unit], isHere = (fact) => !fact.unit || UNITS[fact.unit][0] === base;
@@ -91,7 +91,7 @@ export function check(text, { results = [], visitor = "", told = "", language = 
   const isOfAnother = (figure) => {
     if (!["money", "count", "size"].includes(figure.kind) || figures.filter(({ kind, sentence }) => kind === figure.kind && sentence === figure.sentence).length > 1) return false;
     const of = namedBy(figure.words, facts.filter(({ kind }) => kind === figure.kind), true);
-    return of.length > 0 && !isGiven(figure, of, figure);
+    return of.length > 0 && !isGiven(figure, [...of, ...facts.filter(({ kind }) => kind === "length")], figure);
   };
   let struck = figures.filter((figure) => !figure.isTalk && (!isGiven(figure, facts, figure) || isOfAnother(figure)) && !isTheirs(figure) && !isClosed(figure));
 
@@ -100,7 +100,7 @@ export function check(text, { results = [], visitor = "", told = "", language = 
     before = struck.length;
     const said = figures.filter((figure) => !struck.includes(figure));
     // "That is £18.45 with delivery": the mug may be named in another sentence, or only by the visitor.
-    struck = struck.filter((figure) => ![figure.words, wordsOf(text), ...(figure.kind === "money" ? [wordsOf(`${text} ${visitor}`)] : [])].some((words) => isWorkedOut(figure, { facts, said, theirs, words, isToThem: figure.isToThem })));
+    struck = struck.filter((figure) => ![figure.words, wordsOf(text), ...(figure.kind === "money" ? [wordsOf(`${text} ${visitor}`)] : [])].some((words) => isWorkedOut(figure, { facts, said, theirs, words })));
   }
 
   const parts = [];

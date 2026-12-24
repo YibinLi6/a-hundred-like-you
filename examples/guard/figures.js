@@ -3,12 +3,12 @@
 // returned, so both are read in the same way. A number may be written in digits or in words.
 
 import { A_FEW, A_HALF } from "../../shared/guard/languages.js";
-import { DIGITS, END, END_OF_DIGITS, inDigits, NUMBER, oneOf, RANGE, START as WORD_START, valueOf, valuesOf } from "../../shared/guard/numbers.js";
+import { DIGITS, END, END_OF_DIGITS, inDigits, NUMBER, oneOf, RANGE, START, valueOf, valuesOf } from "../../shared/guard/numbers.js";
 import { findTimes, valuesIn } from "../../shared/guard/numerals.js";
 import { findStatistics } from "../../shared/guard/statistics.js";
 
 // In "Room-12" the digits belong to a name, and in "10am-5pm" they don't.
-const START = `(?<!(?<![\\p{L}\\p{N}-])\\p{L}[\\p{L}\\p{N}-]*-)${WORD_START}`;
+const NAME = /(?<![\p{L}\p{N}-])\p{L}[\p{L}\p{N}]*-[\p{L}\p{N}-]*/gu;
 const LANGUAGES = ["en", "es", "fr", "de", "it", "pt", "pl", "ro", "tr"];
 /** The names of months or weekdays: [name, 0 to 11 or 0 to 6]. The browser knows them in every language. */
 const namesOf = (part, count, dayOf) => LANGUAGES.flatMap((code) => ["long", ...(code === "en" ? ["short"] : [])].flatMap((style) => {
@@ -99,13 +99,14 @@ const WRITTEN = [
 // In this order: what one of them has found, the next ones don't see.
 const FINDERS = [
   [make(`${START}(?:(?<w>${WEEKDAY})[,.]?\\s+(?:the\\s+|den\\s+|dem\\s+)?)?(?<d>${DAY})(?:\\s*(?:[-–]|to|and|bis|und|et|y|e)\\s*(?<d2>${DAY}))?\\s+(?:(?:of|de|di)\\s+|d['’])?(?<m>${MONTH})${END}(?:,?\\s+(?:de\\s+)?(?<y>\\p{Nd}{4})(?!\\p{Nd}))?`), day],
-  [make(`${START}(?:(?<w>${WEEKDAY})[,.]?\\s+)?(?<m>${MONTH})\\s+(?:the\\s+)?(?<d>${DAY})(?![\\p{Nd}:]|[.,]\\p{Nd})(?:,?\\s+(?<y>\\p{Nd}{4})(?!\\p{Nd}))?`), day],
+  [make(`${START}(?<m>${MONTH})\\s+(?<d>${DAY})\\s*(?:[-–]|to|and|or)\\s*(?<d2>${DAY})(?!:?\\p{Nd}|[.,]\\p{Nd}|\\s+\\p{L}+s${END})`), (found) => (Number.parseInt(found.d, 10) < Number.parseInt(found.d2, 10) ? day(found) : null)],
+  [make(`${START}(?:(?<w>${WEEKDAY})[,.]?\\s+)?(?<m>${MONTH})\\s+(?:the\\s+)?(?<d>${DAY})(?!:?\\p{Nd}|[.,]\\p{Nd})(?:,?\\s+(?<y>\\p{Nd}{4})(?!\\p{Nd}))?`), day],
   [make("(?<!\\p{Nd})(?<m>\\p{Nd}{1,2})\\s*月\\s*(?<d>\\p{Nd}{1,2})\\s*[日号號]"), ({ m, d }) => ({ kind: "date", dates: [{ day: Number(d), month: Number(m) - 1, year: null }] })],
-  [make("(?<=(?:on|from|until|by|before|after) the )(?<d>\\p{Nd}{1,2})(?:st|nd|rd|th)(?!\\p{L})(?!\\s+(?:floor|century|time|one))"), ({ d }) => ({ kind: "date", dates: [{ day: Number(d), month: null, year: null }] })],
   [make(`${START}(?<w>${WEEKDAY}),?\\s+(?:the\\s+|den\\s+|dem\\s+)?(?<d>\\p{Nd}{1,2})(?:(?:st|nd|rd|th)(?!\\p{L})|\\.(?!\\s*\\p{Nd}))`), day],
+  [make(`(?<=${START}the )(?<d>\\p{Nd}{1,2})(?:st|nd|rd|th)(?!\\p{L})(?!\\s+(?:floor|century|time|one|birthday|anniversary|place|edition|hole|row|street|avenue))`), ({ d }) => ({ kind: "date", dates: [{ day: Number(d), month: null, year: null }] })],
   [make(`${START}${WEEKDAY}s?${END}`), (_, [name]) => ({ kind: "weekday", weekday: WEEKDAYS.get(name) ?? WEEKDAYS.get(name.replace(/s$/, "")) })],
   [make(`${START}half\\s+past\\s+(?<h>\\p{Nd}{1,2}|one)${END}`), ({ h }) => clock(minutesOf(valueOf(h), 30))],
-  [make(`${START}quarter\\s+(?<way>past|to)\\s+(?<h>\\p{Nd}{1,2}|one)${END}`), ({ way, h }) => clock(minutesOf((valueOf(h) + (way === "to" ? 11 : 0)) % 12, way === "to" ? 45 : 15))],
+  [make(`${START}(?:an?\\s+)?quarter\\s+(?<way>past|to)\\s+(?<h>\\p{Nd}{1,2}|one)${END}`), ({ way, h }) => clock(minutesOf((valueOf(h) + (way === "to" ? 11 : 0)) % 12, way === "to" ? 45 : 15))],
   [make(`${START}(?<m>5|10|20|25)\\s+(?:minutes\\s+)?(?<way>past|to)\\s+(?<h>\\p{Nd}{1,2})(?![.,:]?\\p{Nd}|\\s*[%£$€]|\\s+\\p{L}+s${END})`), ({ m, way, h }) => {
     if (way === "past") return clock(minutesOf(h, m));
     return Number(m) > Number(h) ? either(clock(minutesOf((Number(h) + 11) % 12, 60 - m)), clock(minutesOf(m), minutesOf(h)) ?? undefined) : null;
@@ -130,13 +131,17 @@ const FINDERS = [
     ({ a, b, c, e }) => ({ kind: "money", values: c ? valuesOf(c) : [a ?? e, b].filter(Boolean).map(valueOf) })],
   ...Object.entries(MEASURES).map(([unit, names]) => [make(`${START}(?<a>${RANGE})(?<half>\\s+${oneOf(A_HALF)})?[\\s-]*${oneOf(names)}${END}`), ({ a, half }) => ({ kind: "size", unit, values: valuesOf(a).map((value) => value + (half ? 0.5 : 0)) })]),
   [make(`${START}(?<half>half)\\s+an?\\s+hour${END}`), () => ({ kind: "time", unit: "minute", values: [30] })],
-  [make(`${START}an?\\s+hour\\s+and\\s+a\\s+half${END}`), () => ({ kind: "time", unit: "minute", values: [90] })],
+  [make(`${START}(?:an?|1|one)\\s+hour\\s+and\\s+a\\s+(?<part>half|quarter)${END}`), ({ part }) => ({ kind: "time", unit: "minute", values: [part === "half" ? 90 : 75] })],
+  [make(`${START}(?:an?|1|one)\\s+hour\\s+(?:and\\s+)?(?<m>\\p{Nd}{1,2})\\s+min(?:ute)?s?${END}`), ({ m }) => ({ kind: "time", unit: "minute", values: [60 + Number(m)] })],
   [make(`(?<=${START}(?:takes?|in|within|after|about|lasts?|for|under)\\s+)(?:an?|1|one)\\s+hour${END}`), () => ({ kind: "time", unit: "hour", values: [1] })],
   ...Object.entries(HOURS).map(([unit, names]) => [make(`${START}${oneOf(A_FEW)}\\s+${oneOf(names)}(?!\\p{L})`), () => ({ kind: "time", unit, values: ["few"] })]),
   ...Object.entries(HOURS).map(([unit, names]) => [make(`${START}(?<a>${RANGE})(?<half>\\s+${oneOf(A_HALF)})?[\\s-]*${oneOf(names)}(?!\\p{L})`), ({ a, half }) => ({ kind: "time", unit, values: valuesOf(a).map((value) => value + (half ? 0.5 : 0)) })]),
 ];
 const COUNTED = make(`${START}(?<a>${NUMBER})(?=(?:\\s+[\\p{L}'’-]+){0,3}?\\s+${LEFT}${END}|\\s+available${END})`);
 const ANY = make(`${START}${DIGITS}(?:st|nd|rd|th)?${END_OF_DIGITS}`);
+
+// A shop with 200 things gives the same names 200 times, and all of it again with the next question.
+const known = new Map(), MOST_KNOWN = 5000;
 
 /**
  * The figures of a text, in order: [{ start, end, kind, … }].
@@ -148,7 +153,23 @@ const ANY = make(`${START}${DIGITS}(?:st|nd|rd|th)?${END_OF_DIGITS}`);
  * isTalk a number up to ten that stands alone. Nobody has to have said it
  */
 export function figuresIn(text) {
-  const { text: read, place } = inDigits(text), found = [];
+  if (known.size > MOST_KNOWN) known.clear();
+  if (!known.has(text)) known.set(text, inLines(text));
+  return known.get(text);
+}
+
+/** No figure goes on in the next line: "£24" and then "- 1 bowl" is no "£24 - 1". */
+function inLines(text) {
+  let at = 0;
+  return text.split("\n").flatMap((line) => {
+    const from = at;
+    at += line.length + 1;
+    return find(line).map((figure) => ({ ...figure, start: from + figure.start, end: from + figure.end }));
+  });
+}
+
+function find(text) {
+  const { text: all, place } = inDigits(text), read = all.replace(NAME, (name) => name.replace(/\p{Nd}/gu, "_")), found = [];
   const add = (figure) => { if (!found.some(({ start, end }) => figure.start < end && start < figure.end)) found.push(figure); };
   const each = (pattern, kindOf) => {
     for (const match of read.matchAll(pattern)) {

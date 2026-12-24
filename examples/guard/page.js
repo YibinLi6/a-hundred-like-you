@@ -7,6 +7,8 @@
 // page. The others come with the first question.
 
 const guarded = new WeakSet();
+/** The other files. The browser asks for them only once. */
+const load = () => Promise.all([import("./check.js"), import("./show.js")]).then((files) => Object.assign({}, ...files));
 const IS_RECEIPT = /^Browser action receipts/; // the toolkit's note of what a booking or an order came to
 const isStruck = ({ type }) => type === "struck";
 /** The name under which the toolkit offers an agent to another one. */
@@ -36,6 +38,8 @@ export function guardAnswers(engine, { told = "" } = {}) {
         if (role === "system") instructions.add(content);
         if (role === "tool" && !agents.has(name)) results.add(content);
       }
+      // To read a long list takes a moment. The AI has to think now, so nobody waits for it.
+      load().then(({ check }) => check("", { results: [...results] }), () => {});
       return ask(call);
     };
   };
@@ -45,11 +49,9 @@ export function guardAnswers(engine, { told = "" } = {}) {
     if (!engine.history.length) results.clear(); // a new chat
     if (!engine.top) await engine.loadTop();
     watch(engine.top.llm);
-    const loading = Promise.all([import("./check.js"), import("./show.js")]).then((files) => Object.assign({}, ...files));
-    loading.catch(() => {}); // it is awaited below, after the answer
     const result = await answer(...question);
     try {
-      result.text = checked(result.text, await loading);
+      result.text = checked(result.text, await load());
     } catch (error) {
       console.error("The guard failed", error);
       result.text += "\n\nThe figures in this answer could not be checked.";
