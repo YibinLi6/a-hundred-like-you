@@ -5,6 +5,7 @@
 import { groupOf } from "../../count/sentences.js";
 import { calm, el, fill } from "../../ui/dom.js";
 import { SPACE, t } from "../../ui/translate.js";
+import { since } from "../since.js";
 import { inTwo, lower, smooth } from "./wording.js";
 
 /** The answers keep this distance from the edge of the window, and nearly touch the sentence. In pixels. */
@@ -73,8 +74,10 @@ export function whom(page, { id, onTry }) {
   }
 
   async function choose(trait, name, value) {
+    const isStill = since(() => page.places.now);
     tries.close();
     if (visit.tapped(name) !== value) await onTry(name, value);
+    if (!isStill()) return;
     // On a phone the figure is above the sentence, and what has changed is worth seeing.
     scrollTo({ top: 0, behavior: calm() ? "instant" : "smooth" });
     // The sentence is a new one. When too few people gave this answer, the phrase is not in it.

@@ -770,8 +770,8 @@ export class Visit extends Emitter {
    * Returns { accepted: [{ ask, askEn, source, goal }], refused: [{ ask, why }] }.
    */
   async writeSheet(proposal = {}) {
-    if (!this.#isStillAsked()) return { accepted: [], refused: [{ ask: "", why: `The visitor has said meanwhile that it is their ${this.#joint}.` }] };
     const [{ guard }] = await Promise.all([import("../guard/guard.js"), learnCards()]); // an agent writes it, so the guard is here by now
+    if (!this.#isStillAsked()) return { accepted: [], refused: [{ ask: "", why: `The visitor has said meanwhile that it is their ${this.#joint}.` }] };
     const result = this.#paper.write(proposal, this.#ready(), { typed: this.text, theirs: this.finder.language, guard, finder: this.finder });
     if (result.accepted.length) this.#layOut();
     return result;

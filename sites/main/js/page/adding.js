@@ -4,6 +4,7 @@
 
 import { calm, el, fill } from "../../ui/dom.js";
 import { t } from "../../ui/translate.js";
+import { since } from "../since.js";
 import { forWhom } from "./wording.js";
 
 /** Each region has its moment, in milliseconds. After the first answer everybody knows how it works. */
@@ -21,12 +22,14 @@ export function adding() {
   // A screen reader gets the answer itself, as soon as it is there.
   const element = el("div", { class: "adding", "aria-hidden": "true" }, line, total);
   let known = false; // whether the visitor has seen this before
+  let begun = 0; // how many answers were waited for so far
 
   return {
     element,
 
     /** The tables are on their way from `desks` desks. */
     begin(desks) {
+      begun += 1;
       fill(line, t`Adding up ${desks} hospitals, region by region.`);
       fill(total);
     },
@@ -35,11 +38,11 @@ export function adding() {
      * Adds the regions up. `regions` is what Count.byRegion returned, and `like` says whether these are
      * people like the visitor, or like the one they ask for (`whose`, see whose.js). `onStep` hears of the
      * share found so far. Resolves when the answer may take over, at once for somebody who asked for less
-     * movement.
+     * movement, or who waits for another answer by now.
      */
     async run(regions, { like, desks, whose = null, onStep = () => {} }) {
       if (calm()) return;
-      const all = regions.reduce((sum, { people }) => sum + people, 0);
+      const isStill = since(() => begun), all = regions.reduce((sum, { people }) => sum + people, 0);
       let found = 0;
       for (const { name, people } of regions) {
         found += people;
@@ -47,6 +50,7 @@ export function adding() {
         fill(total, forWhom(like ? t`${found} people like you so far` : t`${found} people so far`, whose));
         onStep(found / all);
         await pause(known ? LATER : FIRST);
+        if (!isStill()) return;
       }
       const alone = Math.round(all / desks);
       if (known || !like || alone >= TOO_FEW) return;
