@@ -365,8 +365,10 @@ const sentences = {
   "{1}, like you": "和您一样：{1}", // not read yet
   "People like you otherwise": "其他方面和您一样的人", // not read yet
   "Nobody can say what caused it.": "没有人能说清是什么原因。", // not read yet
-  "These people only had this in common with you.": "这些人只是在这一点上和您一样。", // not read yet
+  "Compare each row with the first one.": "请把每一行和第一行比。", // not read yet
   "Nobody can say what caused the difference.": "没有人能说清这个差别是什么原因。", // not read yet
+  "That is hardly a difference.": "几乎没有差别。", // not read yet
+  "Chance alone could make that difference.": "单凭偶然也可能有这样的差别。", // not read yet
   "The fewer people there are, the more chance moves a figure.": "人数越少，数字就越容易受偶然因素影响。", // not read yet
   "Count again by": "换一种方式再数一遍：", // not read yet
   "How it was before the operation": "手术前的情况", // not read yet
