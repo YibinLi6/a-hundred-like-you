@@ -635,7 +635,7 @@
   {
     "ref": "H24",
     "title": "Flying, and long trips by car or train",
-    "says": "Before you fly, hospitals we read say to wait at least 6 weeks after a new knee or hip. For a flight of more than 4 hours they say about 3 months, because of the danger of a blood clot. If one leg throbs or swells, ask for an urgent GP appointment or call 111. If it is suddenly hard to breathe, or your chest hurts, call 999 or go to A&E.",
+    "says": "Two hospitals we read say to wait at least 6 weeks before you fly after a new knee or hip. For a flight of more than 4 hours, three say about 3 months, because of the danger of a blood clot. If one leg throbs or swells, ask for an urgent GP appointment or call 111. If it is suddenly hard to breathe, or your chest hurts, call 999 or go to A&E.",
     "joints": ["knee", "hip"],
     "goals": ["knee-transport", "hip-transport"],
     "situations": ["after"],

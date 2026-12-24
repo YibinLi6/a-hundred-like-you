@@ -377,15 +377,15 @@ Read: Royal National Orthopaedic Hospital, [guide](https://www.rnoh.nhs.uk/patie
 
 | On the card | Where it stands, and what the page says |
 |---|---|
-| At least 6 weeks before you fly | Royal National Orthopaedic Hospital, "When can I fly?": short flights after 6 to 8 weeks. North Bristol, hip leaflet, "Returning to full activities": if possible no air travel in the first six weeks |
-| About 3 months for a flight of more than 4 hours | Royal National Orthopaedic Hospital, the same place: long flights after 12 weeks. Newcastle, both pages, "Flying": three months. Royal Orthopaedic Hospital, "Travel advice before and after surgery": 3 months for hip and knee before any journey of more than 4 hours |
+| Two hospitals: at least 6 weeks before you fly | Royal National Orthopaedic Hospital, "When can I fly?", for hips and knees: short flights after 6 to 8 weeks. North Bristol, hip leaflet, "Returning to full activities": if possible no air travel in the first six weeks. It makes no difference between short and long flights |
+| Three hospitals: about 3 months for a flight of more than 4 hours | Royal National Orthopaedic Hospital, the same place: long flights after 12 weeks. Newcastle, both pages, "Flying": three months. Royal Orthopaedic Hospital, "Travel advice before and after surgery": 3 months for hip and knee before any journey of more than 4 hours |
 | The danger of a blood clot, on long trips by car or train too | NHS, DVT, "Who is more likely to get DVT": after surgery, and on journeys of more than 4 hours by plane, car or train |
 | One leg throbs or swells: urgent GP appointment or 111. Hard to breathe, or your chest hurts: 999 or A&E | NHS, DVT, the list of symptoms and the two boxes under it. The same words as on H14 |
 | No study has settled this. Surgeons said anything from 2 weeks to 6 months | Oputa, "Results", "Surgeons": 44 hip surgeons and 48 knee surgeons at 14 British hospital trusts named 14 to 180 days, which is 2 weeks to about 6 months. The middle answer was 45 days for short flights and 90 days for long ones. "Discussion": the authors found no firm evidence for any waiting time |
 | Move about every hour or so, and drink water | NHS, DVT, "How to prevent DVT" and "Going on a long journey" |
 | Tell the airline, the travel insurer and the airport staff | Royal National Orthopaedic Hospital, "When can I fly?", last sentence. Newcastle, "Flying", second paragraph, on metal detectors |
 
-Left out: one page that names a shorter time for long flights. Arthritis UK's page on new knees says six weeks. We went with the three hospitals that say three months. Also left out: travel socks, which Birmingham says may be advised, and the rules of single airlines, because they change. In the survey, 5 of 14 airlines did not take people in the first 7 to 14 days.
+Left out: a page that is not from a hospital and names a shorter time for long flights. Arthritis UK's page on new knees says six weeks. We went with the three hospitals. Also left out: travel socks, which Birmingham says may be advised, and the rules of single airlines, because they change. In the survey, 5 of 14 airlines did not take people in the first 7 to 14 days.
 
 ## H25 Sex after the operation
 
