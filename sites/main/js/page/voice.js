@@ -9,7 +9,7 @@ import { tell } from "../../ui/ears.js";
 import { mountGuide } from "../../ui/guide.js";
 import { mountRequest } from "../../ui/request.js";
 import { FOR_SETTINGS, mountSetup } from "../../ui/setup.js";
-import { inEnglish, SPACE, t } from "../../ui/translate.js";
+import { inEnglish, SPACE, spokenNow, t } from "../../ui/translate.js";
 import { urgentNotice } from "../../ui/urgent.js";
 import { readReference } from "../../guard/references.js";
 import { joined } from "../../agents/caption.js";
@@ -98,7 +98,14 @@ export function openVoice(page, { base, saved = null }) {
 
   const offer = offers({ agents, stage: page.stage, ask: askOffered, write: () => guide.focus(), read: (words) => tell(words), keepRoom: () => guide.keepRoom() });
   const guide = mountGuide(document.getElementById("guide"), { agents, words: { doing: DOING, asking }, card, waysOn, onTurn, ready, asks: offer.element, quiet: () => page.isTheirPoster });
-  const setup = mountSetup(document.getElementById("ai"), { agents, tell: (text) => guide.say(text), rest: (off) => agents.rest(off) });
+  let isLeft = false; // the visitor switched the AI off while it was at work
+  const setup = mountSetup(document.getElementById("ai"), {
+    agents, tell: (text) => guide.say(text),
+    rest: (off) => {
+      isLeft = off && agents.busy;
+      agents.rest(off);
+    },
+  });
   mountRequest({ agents, words: { to: askedOne }, other: { hospital: ({ request, signal }) => askForHospital(page, { heard: request, signal }) } });
   const desksIn = (regions) => regions.reduce((sum, { desks }) => sum + desks, 0);
   const asked = mountAsked(document.getElementById("asked"), {
@@ -120,6 +127,11 @@ export function openVoice(page, { base, saved = null }) {
   agents.on("step", ({ kind, state }) => { if (kind === "agent" && state === "working") page.listen(visit.words.at(-1)); });
 
   function onTurn(turn) {
+    // Whoever switches the AI off while it reads their first words has said them all the same. Now the page looks for words it
+    // knows. The signs that need help now were looked for before the AI began.
+    const unread = isLeft && turn.stopped && page.hearing;
+    isLeft = false;
+    if (unread) return guide.send(unread, { with: (words, options) => agents.send(words, { ...options, goOn: true }) });
     turning = true;
     follow(turn);
     turning = false;
@@ -131,29 +143,45 @@ export function openVoice(page, { base, saved = null }) {
       urgent.open(turn.urgent);
       return;
     }
-    const { answers, parts } = turn;
+    const { answers, parts, note } = turn;
     if (!answers) {
       page.afterTurn(turn);
       if (turn.studies) byGuide(page, turn, turn.error && waysOn(turn));
       else if (later.length > 0 && turn.ok && !turn.error) guide.show(parts, { ways: [toCards(later)] });
       else if (isOnStage() && sent.some(isReply)) guide.hush(); // it stands there large, and whole
+      if (note) late = { parts, say: () => translated(parts, note) };
       return;
     }
     const came = answers.filter(({ refs }) => refs.length > 0), refs = [...new Set(came.flatMap((one) => one.refs))];
     if (!turn.ok || !refs.length) return;
-    // For titles that nobody has translated.
-    const note = refs.some((ref) => String(card(ref).title) === inEnglish(card(ref).title)) && turn.note;
-    if (turn.isHere) {
-      page.show(refs);
+    if (turn.isHere) page.show(refs);
+    const isWhole = turn.isHere || came.length === answers.length;
+    function say() {
+      const why = refs.some((ref) => String(card(ref).title) === inEnglish(card(ref).title)) && note; // for titles that nobody has translated
       // What the papers say, the guide shows no second time. Whoever listens hears it once, like everything it says.
       // It only has a word for a desk that sent none.
+      if (!isWhole) return translated(parts, note) ?? parts;
+      if (!turn.isHere) return [...inTitles(came), ...why ? asText(SPACE, why) : []];
       const { noAnswer, nothingThere } = sentencesIn(visit.finder.language);
-      const rest = joined([...answers.filter((one) => !came.includes(one)).map(({ site, failed }) => (failed ? noAnswer : nothingThere)(site.short)), note].filter(Boolean));
-      return rest ? guide.show(asText(rest), { whole: true }) : guide.hush();
+      const rest = joined([...answers.filter((one) => !came.includes(one)).map(({ site, failed }) => (failed ? noAnswer : nothingThere)(site.short)), why].filter(Boolean));
+      return rest ? asText(rest) : [];
     }
-    const everybody = came.length === answers.length;
-    guide.show(everybody ? [...inTitles(came), ...note ? asText(SPACE, note) : []] : parts, { whole: everybody, ways: [toCards(refs)] });
+    const words = say();
+    if (!words.length) return guide.hush();
+    guide.show(words, { whole: isWhole, ways: turn.isHere ? [] : [toCards(refs)] });
+    if (note) late = { parts: words, say };
   }
+
+  // The guide says of a card that it is in English when nobody has translated it. But the translation can come late (visit.js).
+  // Then the card turns, and these words with it.
+  let late = null; // { parts, say }: what the guide shows, and what it says instead by then, or null when it knows nothing better
+  const translated = (parts, why) => (why && spokenNow().sayAgain?.(parts, why, (sentence) => visit.translationOf(sentence))) || null;
+  visit.on("change", ({ what }) => {
+    const words = what === "translation" && late?.say();
+    if (!words) return;
+    guide.reword(late.parts, words);
+    late.parts = words;
+  });
 
   let replies = null; // what the desks send while the guide asks what it offered: [{ site, request, refs, failed }]
 

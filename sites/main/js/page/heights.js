@@ -3,8 +3,8 @@
 
 import { onResize } from "../../ui/dom.js";
 
-/** How the words above the people make room on a low phone, one step after the other: not at all, "low", and "lower" (answer.css). */
-const STEPS = [[], ["low"], ["low", "lower"]];
+/** How the words above the people make room on a low phone, one step after the other: from not at all to "lowest" (answer.css). */
+const STEPS = [[], ["low"], ["low", "lower"], ["low", "lower", "lowest"]];
 /** So high should a hundred people be there with the switch below them in sight: this share of the window's width, and no more pixels than this. */
 const SHARE = .45, ENOUGH = 208;
 /** How high the guide's bar is with nothing but its message box, in rem. */
@@ -14,11 +14,12 @@ const ONE_COLUMN = matchMedia("(max-width: 40rem), (max-width: 48rem) and (min-h
 
 /**
  * Tells the stylesheet how far down people begin, how high the next step is, and what stands between the two.
- * `words` are the parts above the people and the next step. `beside` is the one with the switch, in the view that has one.
+ * `words` are the parts above the people and the next step. `beside` is the one with the switch, in the view that has one,
+ * and `answers` are the buttons of a question that stands there instead.
  */
-export function heights({ look, stand, next, beside = null, words }) {
+export function heights({ look, stand, next, beside = null, answers = null, words }) {
   const root = document.documentElement; // as high as the window is at least, whatever the bars of a phone's browser do
-  const also = document.createElement("div"); // where the last step puts what became of the others. Who listens has it in the heading
+  const also = document.createElement("div"); // where the last steps put what became of the others, and who is like the visitor. Who listens has it in the heading
   also.className = "also";
   also.setAttribute("aria-hidden", "true");
   if (beside) stand.after(also);
@@ -28,6 +29,10 @@ export function heights({ look, stand, next, beside = null, words }) {
     look.style.setProperty("--above", `${people.top + scrollY}px`);
     look.style.setProperty("--between", `${beside ? beside.offsetHeight : last.top - people.bottom}px`);
     look.style.setProperty("--last", `${last.height}px`);
+    if (!answers) return;
+    const { top, bottom } = look.getBoundingClientRect(), end = answers.getBoundingClientRect().bottom; // both before anything moves
+    look.style.setProperty("--top", `${top + scrollY}px`);
+    look.style.setProperty("--after", `${bottom - end}px`);
   }
 
   /**
@@ -43,7 +48,8 @@ export function heights({ look, stand, next, beside = null, words }) {
       const box = BOX * parseFloat(getComputedStyle(root).fontSize);
       if (root.clientHeight - box - above - beside.offsetHeight >= Math.min(SHARE * innerWidth, ENOUGH)) break;
     }
-    also.replaceChildren(...look.classList.contains("lower") ? [...look.querySelectorAll(".result :is(.others, .still)")].map((part) => part.cloneNode(true)) : []);
+    const waits = look.classList.contains("lowest") ? ".who, .others, .still" : look.classList.contains("lower") ? ".others, .still" : "none";
+    also.replaceChildren(...[...look.querySelectorAll(`.result :is(${waits})`)].map((part) => part.cloneNode(true)));
     return needs;
   }
 
