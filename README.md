@@ -29,7 +29,7 @@ No key needed. We pay for a daily amount of AI. When that is used up, the page s
 4. Open **256 desks** at the top. It lists every website that was asked, every word that left the page, and what the AI read and wrote.
 5. On [Check our work](https://a-hundred.like-you.workers.dev/check/), add the desks of a region one by one until the noise is gone. Then play the AI and try to make it lie.
 
-Write in Spanish instead, such as *Quiero volver a arrodillarme en el huerto*, and the whole page follows. The sheet for the appointment comes a second time in English, for the surgeon. The guide itself answers in ten languages. [Who translated it and who has checked it](docs/LANGUAGES.md) is written down.
+Write in Spanish or Chinese instead, such as *Quiero volver a arrodillarme en el huerto* or *我想重新在花园里跪下来干活*, and the whole page follows. The sheet for the appointment comes a second time in English, for the surgeon. The guide itself answers in ten languages. An AI made both translations. [Who has checked them](docs/LANGUAGES.md) is written down.
 
 ## Why 256 desks, when the records are public?
 
