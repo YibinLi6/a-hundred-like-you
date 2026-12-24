@@ -99,7 +99,8 @@ export function twice(world) {
     await page.waitForTimeout(500);
     assert.equal(await isGoing(), true, "it was stopped");
     desk.open();
-    assert.match(await caption(page), /^The recovery desk says: /);
+    await scene(page, "found");
+    assert.equal(await page.locator("#found .sign h2").first().innerText(), "The recovery desk");
   });
 
   test("a slow second tap on Start again clears nothing, and neither does Enter pressed twice", async (t) => {

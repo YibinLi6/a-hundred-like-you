@@ -1,5 +1,5 @@
-// The panel that sets up the AI. A judge with a key of their own goes through it first, and a key may
-// only ever reach the company that the visitor has read on the button.
+// The panel that sets up the AI. Whoever has a key of their own goes through it first, and a key may only
+// ever reach the company that the visitor has read on the button.
 
 import assert from "node:assert/strict";
 import test from "node:test";
