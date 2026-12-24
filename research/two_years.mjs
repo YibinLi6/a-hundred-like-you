@@ -6,7 +6,7 @@
 // It is the same code with fewer records: a copy of the project's folders in dist/two-years, which
 // builds itself there with its own scripts, its own desks and its own keys.
 
-import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { inRoot, isStarted, readJson, writeJson } from "../tools/files.mjs";
@@ -16,18 +16,17 @@ import { inRoot, isStarted, readJson, writeJson } from "../tools/files.mjs";
  * 2024/25. In the test nobody opens these pages, and "--rehearse" lists every file that is opened.
  */
 const NEEDED = ["docs", "kit", "research", "shared", "sites", "tools", "vendor", "worker/src", "tests/sites.mjs", "package.json"];
+const STAYS = [".private", "dist"]; // its own keys, and the desks that it has built before
 const HOME = inRoot("dist", "two-years");
 const inCopy = (...parts) => path.join(HOME, ...parts);
 const fromCopy = (...parts) => import(pathToFileURL(inCopy(...parts)).href);
 
-/** Copies the project without the last year. What was built there before stays, if nothing has changed. */
+/** Copies the project without the last year. Nothing else stays there from another time, so the list above has to be complete. */
 async function copyProject() {
-  await rm(inCopy("data"), { recursive: true, force: true });
+  await mkdir(HOME, { recursive: true });
+  for (const name of await readdir(HOME)) if (!STAYS.includes(name)) await rm(inCopy(name), { recursive: true, force: true });
   await mkdir(inCopy("data", "raw"), { recursive: true });
-  for (const part of NEEDED) {
-    await rm(inCopy(part), { recursive: true, force: true });
-    await cp(inRoot(part), inCopy(part), { recursive: true });
-  }
+  for (const part of NEEDED) await cp(inRoot(part), inCopy(part), { recursive: true });
   const list = await readJson(inRoot("tools", "sources.json"));
   const last = list.files.map(({ year }) => year).sort().at(-1);
   const files = list.files.filter(({ year }) => year !== last);
