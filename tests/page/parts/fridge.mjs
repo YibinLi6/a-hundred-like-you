@@ -159,7 +159,7 @@ export function fridge(world) {
     const { page } = await filled(t, { kept: hers("en", { taps: { sex: "woman" } }) });
     await page.locator("#asked").click();
     const list = await textOf(page, "dialog.asked[open] section:nth-of-type(2)");
-    for (const part of ["The recovery desk", "The evidence desk", "Sow Clock", "They live alone and have to use stairs.", "No AI took part. This page sent the words, and the website found the answer by itself.", "Before the operation: Ask someone to stay the first night or longer", "get_crop_catalog"]) assert.ok(list.includes(part), `${part} is not in: ${list}`);
+    for (const part of ["The recovery desk", "The evidence desk", "Sow Clock", "They live alone and have to use stairs.", "No AI took part. This page sent the words, and the website found the answer by itself.", "Before the operation: Ask someone to stay the first night or longer", "get_crop_catalog", "It answered: beans, sunflowers, basil … Where you see dots, we left something out."]) assert.ok(list.includes(part), `${part} is not in: ${list}`);
     assert.deepEqual(world.sites.model.askedAbout("month by month"), [], "no AI read any of it");
   });
 

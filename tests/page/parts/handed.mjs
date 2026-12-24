@@ -18,10 +18,10 @@ const found = (...refs) => ({
 /** The addresses that the desks will have. They are longer than those on this computer. */
 const ONLINE = { evidence: "https://evidence.like-you.workers.dev", recovery: "https://recovery.like-you.workers.dev" };
 
-/** What moves by itself: { names, end }, the milliseconds until the last of it has come to rest. */
+/** What moves by itself just now. */
 const moves = (page) => page.locator("#found").evaluate((section) => {
   const all = section.getAnimations({ subtree: true }).filter(({ animationName, playState }) => animationName && playState !== "finished");
-  return { names: [...new Set(all.map(({ animationName }) => animationName))].sort(), end: Math.max(0, ...all.map(({ effect }) => effect.getComputedTiming().endTime)) };
+  return [...new Set(all.map(({ animationName }) => animationName))].sort();
 });
 
 export function handed(world) {
@@ -95,17 +95,22 @@ export function handed(world) {
     const { kept, place } = found("H04");
     for (const [width, height, names] of [[1440, 900, ["hand-over", "reach", "take"]], [390, 844, ["reach", "unroll"]]]) {
       const page = await openPage(t, world.sites, { width, height, still: false, kept, place: NUMBER, before: (page) => page.addInitScript(() => {
-        document.addEventListener("animationstart", ({ animationName }) => (window.began ??= []).push(animationName));
+        // How long each takes is noted when it begins. On a slow computer they may be over before the test looks.
+        document.addEventListener("animationstart", ({ animationName, target }) => {
+          (window.began ??= []).push(animationName);
+          const ends = target.getAnimations({ subtree: true }).filter((one) => one.animationName === animationName).map(({ effect }) => effect.getComputedTiming().endTime);
+          window.longest = Math.max(window.longest ?? 0, ...ends);
+        });
       }) });
       await answered(page);
       await goTo(page, place);
       await scene(page, "found");
       await page.waitForFunction((n) => new Set(window.began).size === n, names.length);
       assert.deepEqual([...new Set(await page.evaluate(() => window.began))].sort(), names);
-      const { end } = await moves(page);
+      const end = await page.evaluate(() => window.longest);
       assert.ok(end > 0 && end < 1000, `it takes ${end} ms`);
       await page.waitForTimeout(1000);
-      assert.deepEqual((await moves(page)).names, []);
+      assert.deepEqual(await moves(page), []);
       const began = await page.evaluate(() => window.began.length);
       await page.setViewportSize({ width, height: 2600 });
       await page.setViewportSize({ width, height });
@@ -117,12 +122,12 @@ export function handed(world) {
       await scene(page, "answer");
       await page.goForward();
       await scene(page, "found");
-      assert.deepEqual((await moves(page)).names, [], "it has been handed over before");
+      assert.deepEqual(await moves(page), [], "it has been handed over before");
       await page.close();
     }
     const still = await openPage(t, world.sites, { kept, place });
     await scene(still, "found");
-    assert.deepEqual((await moves(still)).names, []);
+    assert.deepEqual(await moves(still), []);
   });
 
   test("what somebody else wrote stands on no paper of ours", async (t) => {
