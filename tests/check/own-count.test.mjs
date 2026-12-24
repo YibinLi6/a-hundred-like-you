@@ -309,7 +309,7 @@ test("whoever comes from an answer finds their figure there, and it is counted a
     `${facts.example.text}, the same again\\.`,
     `That is ${text(SEEN.can)} of ${text(SEEN.people)} women with a disability who could not kneel down and get up again before the operation\\.`,
     `${text(unknown)} more started out the same, but the files don't say whether they are women or men\\. For nearly all of them NHS England had to blank it out\\.`,
-    `All ${ALL} sums of the desks agree, too\\. That took \\d+\\.\\d seconds\\.`,
+    `All ${ALL} sums of the desks agree, too\\.`,
   ];
   assert.match(await countCopies(page), new RegExp(`^${words.join(" ")}$`));
   assert.equal(await textOf(page, "#count [data-aloud]"), await said(page));
@@ -391,8 +391,10 @@ test("on a small phone the result comes into sight, and nothing hides the links 
   const [head, foot] = await Promise.all(["#count [data-status] b", "#count .press"].map((place) => page.locator(place).boundingBox()));
   assert.ok(head.y >= 0 && head.y + head.height <= foot.y, `the figure is from ${head.y} to ${head.y + head.height}, the foot begins at ${foot.y}`);
   assert.deepEqual(await covered(), [], "afterwards");
-  const stuck = await page.locator("#count *").evaluateAll((all) => all.filter((node) => getComputedStyle(node).position === "sticky").map((node) => node.getBoundingClientRect().height));
-  assert.ok(stuck.length === 1 && stuck[0] < 640 / 4, `what stays at the foot is ${stuck} pixels high`);
+  const stuck = await page.locator("#count *").evaluateAll((all) => all.filter((node) => getComputedStyle(node).position === "sticky").reduce((sum, node) => sum + node.getBoundingClientRect().height, 0));
+  assert.ok(stuck > 0 && stuck < 640 / 4, `what stays at the foot is ${stuck} pixels high`);
+  const lines = await links.locator("xpath=../../h3").evaluateAll((all) => all.map((name) => name.getBoundingClientRect().height));
+  assert.equal(new Set(lines).size, 1, `the names of the files take one line each: ${lines}`);
 });
 
 test("on the size we film, the figure somebody saw and what the files say are one full screen each", { skip }, async (t) => {

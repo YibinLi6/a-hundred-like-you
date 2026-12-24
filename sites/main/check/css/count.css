@@ -52,14 +52,14 @@
 @media (max-width: 44rem) {
   .count { --names: 0rem; --above: 1.35rem; --middle: .75rem; grid-template: "top" auto "title" auto "do" auto "scene" auto "note" auto "press" auto / minmax(0, 1fr); }
   .count .do { display: contents; }
-  .count .do > p { grid-area: do; margin: .75rem var(--side) 0; }
+  .count .do > p { grid-area: do; margin: 1rem var(--side) 0; }
   .count .do a { scroll-margin-bottom: 9rem; }
   .count .press { grid-area: press; z-index: 4; padding: .75rem var(--side) .5rem; border-top: var(--line) solid var(--ink); background: var(--ground); }
   .loom { grid-template-rows: auto 33rem auto; }
   .files { grid-template-columns: repeat(auto-fit, minmax(max(8.25rem, 40%), 1fr)); } /* the two joints side by side, one below the other with very large letters */
   .files ul { grid-template-columns: minmax(0, 1fr); align-content: start; }
   .files li { min-height: 0; }
-  .files li h3 { font-size: 1.1875rem; }
+  .files li h3 { font-size: clamp(1.0625rem, 5.1vw, 1.1875rem); } /* one line, down to a width of 360 */
   .files :is(.ours, .yours) { padding-inline: .6rem; }
   .bands li { width: 100%; font-size: 1rem; }
 }

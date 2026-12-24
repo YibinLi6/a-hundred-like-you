@@ -259,7 +259,7 @@ export class OwnCount {
     const words = [...this.#wrong, ...(again?.words ?? []), ...this.#sayOwn(own)];
     if (missing.length > 0) words.push(`Our ${missing.length === 1 ? "copy" : "copies"} of ${list(missing.map(nameOf))} can't be loaded right now. Get the ${missing.length === 1 ? "original" : "originals"} from NHS England instead.`);
     if (this.#seen && !again && results.length > 0) words.push("Until then, the figure you saw can't be counted again.");
-    if (again && compared > 0) words.push(`${equal === compared ? `All ${number(compared)} sums of the desks agree, too.` : `Of ${number(compared)} sums of the desks, ${number(equal)} agree.`} That took ${seconds} seconds.`);
+    if (again && compared > 0) words.push(equal === compared ? `All ${number(compared)} sums of the desks agree, too.` : `Of ${number(compared)} sums of the desks, ${number(equal)} agree.`);
     else if (isExact) words.push(`Counted in your browser in ${seconds} seconds${compared > 0 ? " and compared with the desks' tables" : ""}.`);
     else if (compared > 0) words.push("As long as a year is missing, the numbers can't be equal, but none may be larger than ours.");
     words.push(...this.#sayOut(results, compared));

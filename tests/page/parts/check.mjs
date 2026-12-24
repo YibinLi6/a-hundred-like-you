@@ -30,12 +30,12 @@ async function count(page) {
   await page.waitForFunction(() => document.querySelector("#count [data-aloud]").textContent, null, { timeout: 60_000 });
   return said(page);
 }
-/** Where something that a visitor chose can leave the main page, and the check page's words for it. */
+/** Where something that the two visitors below chose can leave the main page, and the check page's words for it. */
 const LEAVES = [
   [/\/chat\/completions /, "what you type to the guide and the goals on your list"],
   [/\/bundles\/[\w-]+\.bin /, "Which goals you look at"],
   [/\/(?:region|desk|own|usual)\.json /, "which hospital you choose"],
-  [/\/languages\/[\w-]+\.js /, "which language you read"],
+  [/\/(?:(?:es|zh)(?:-\w+)?|traditional)\.js /, "which language you read"],
 ];
 
 /** "12 of 100", the figure on stage. */
