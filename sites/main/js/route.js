@@ -10,7 +10,7 @@ import { clauses, fold } from "../agents/quotes.js";
 import { desksOn, topicsIn, TROUBLES } from "../agents/topics.js";
 import { readReference, referencesIn } from "../guard/references.js";
 import { halvesOf } from "./besides.js";
-import { countWhatIsAsked, figureAsked, sayWhatIsAsked } from "./figure-asked.js";
+import { countWhatIsAsked, figureAsked, isAForecast, sayWhatIsAsked } from "./figure-asked.js";
 import { fridgeAnswer } from "./fridge-asks.js";
 import { placeNamed, questionForHospital } from "./hospital-desk.js";
 import { overallOf, sentencesIn, worriesOf } from "./sentences.js";
@@ -103,8 +103,10 @@ const asksForLeave = (visit, words) => visit.finder.asks("leave", words) && hasA
 const TELLING = ["told not to", "without the operation", "crutches"];
 const asksForAFigure = ({ finder }, words) => ["went", "wrong", "able"].some((kind) => finder.asks(kind, words));
 function tellingTopic(visit, words) {
-  const topic = visit.finder.topicsIn(words).find((one) => TELLING.includes(one));
-  return topic === "crutches" && asksForAFigure(visit, words) ? undefined : topic;
+  const { finder } = visit, topic = finder.topicsIn(words).find((one) => TELLING.includes(one));
+  if (topic === "crutches" && asksForAFigure(visit, words)) return undefined;
+  // "I'll never kneel again" they have been told. "Will I ever kneel again?" is what they want to know.
+  return topic === "told not to" && isAForecast(finder.asksForAFigure(words)) && !finder.wordsFor("saidSo", words) ? undefined : topic;
 }
 
 function isForThePage(visit, words) {
@@ -282,12 +284,18 @@ function figureMeant(visit, words, named) {
   return visit.questions.get(ids.find((id) => id && visit.shown(id))) ?? null;
 }
 
+/**
+ * "Will I ever kneel again?" is what somebody wants before it is a question. So as long as nothing is on the page, an
+ * agent hears it like any other wish, and the figure stands right behind what it heard.
+ */
+export const isAWish = (visit) => !visit.goals.length && !questionBesides(visit) && startsWithGoals(visit) && figureAsked(visit, latestWords(visit))?.isForecast === true;
+
 /** Counts what the last message asks the figures for, so that knownAnswer() can say them. */
 export async function prepareFigure(visit) {
   const { finder, joint } = visit, words = questionIn(visit), asks = (kind) => finder.asks(kind, words);
   if (asks("wrong")) await visit.countEveryone(worriesOf(joint));
   if (["works", "worseOff", "fails"].some(asks)) await visit.countEveryone(overallOf(joint));
-  await Promise.all([countWhatIsAsked(visit, words), learnWhatElse(finder, words)]);
+  await Promise.all([countWhatIsAsked(visit, words, { isHeardLater: isAWish(visit) }), learnWhatElse(finder, words)]);
 }
 
 // What nobody counted, one of our desks may still know something about: "How many still have a numb knee?" And of the
@@ -331,7 +339,7 @@ function answerByCode(visit, { named, askedAt, whichAi }) {
   const say = { ...sentencesIn(finder.language), whichAi };
   const fridge = fridgeAnswer(words);
   if (fridge && !(visit.goals.length ? wishesMore(visit, words) : findsGoals(visit))) return fridge;
-  const isFirst = startsWithGoals(visit), figure = questionBesides(visit) && isFirst ? null : sayFigure(visit, words);
+  const isFirst = startsWithGoals(visit), figure = isFirst && (questionBesides(visit) || isAWish(visit)) ? null : sayFigure(visit, words);
   if (figure) return figure;
   if (isFirst) return null;
   const who = asks("alike") && !["compare", "desks", "whoRuns"].some(asks) && figureMeant(visit, "", named);

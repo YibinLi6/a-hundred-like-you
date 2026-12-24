@@ -15,7 +15,7 @@ import { Neighbours } from "./neighbours.js";
 import { Offers } from "./offers.js";
 import { showReply } from "./replies.js";
 import { requestForDesk } from "./requests.js";
-import { deskAskedFor, figureSaid, findsGoals, isForADesk, knownAnswer, latestWords, prepareFigure, questionBesides, toolNeeded, toolsFor, toolsWanted, wishIn } from "./route.js";
+import { deskAskedFor, figureSaid, findsGoals, isAWish, isForADesk, knownAnswer, latestWords, prepareFigure, questionBesides, toolNeeded, toolsFor, toolsWanted, wishIn } from "./route.js";
 import { learn, named, sentencesIn, withTheTaps } from "./sentences.js";
 import { StudiesAsked } from "./studies-asks.js";
 
@@ -53,6 +53,7 @@ export class VisitAgents extends Agents {
   #whichAi = ""; // the answer, when the last message asks which AI this is or who pays for it
   #hasRoom = true; // whether the page can pass on what a desk asks back
   #isAnswer = false; // whether the last message was the visitor's answer to that
+  #isWish = false; // whether it was a wish put as a question: "Will I ever kneel again?"
   unsaid = null; // what the page says once the joint is known
   onStage = () => []; // the references of the cards that the page shows large just now
 
@@ -261,6 +262,7 @@ export class VisitAgents extends Agents {
   async #learn(words) {
     const { finder } = this.#visit;
     await Promise.all([prepare(this.#visit, words), learnLife(finder, words)]);
+    this.#isWish = isAWish(this.#visit);
     this.#whichAi = finder.asksAboutThePage(questionBesides(this.#visit) || words) === "ai" ? await this.aboutTheAi(finder.language).catch(() => "") : "";
     this.#isAnswer = await this.askedBack.hear(words);
   }
@@ -280,6 +282,7 @@ export class VisitAgents extends Agents {
   // for the AI. Nothing if a desk can answer, because that one is asked next anyway.
   #besides() {
     const visit = this.#visit, question = questionBesides(visit);
+    if (this.#isWish) return figureSaid(visit); // "Will I ever kneel again?" The goal is on the page, and here is how many do
     const known = question ? this.#known() : null;
     if (known || !question || toolsWanted(visit).length) return known;
     const { needsAi, askLater } = sentencesIn(visit.finder.language);
@@ -338,6 +341,7 @@ export class VisitAgents extends Agents {
     this.#offers.notice(words);
     const onStudies = this.#studies.answer(this.#named, this.onStage()); // before "Can I trust it?" is taken for trust in the knee
     if (onStudies) return onStudies;
+    if (this.#isWish) visit.matchWords(words);
     const figure = figureSaid(visit); // the goal it is about is on the page already
     if (figure) return figure;
     const besides = questionBesides(visit), heard = besides && visit.matchWords(wishIn(visit));

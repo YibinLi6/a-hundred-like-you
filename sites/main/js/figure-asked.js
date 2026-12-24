@@ -12,6 +12,8 @@ const COVERS = { kneel: ["stand", "shop"], limp: ["walk", "stairs"], stairs: ["w
 const PAIN = "pain", BETTER = "better"; // "sleep better"
 const MOST = 2; // questions in one answer
 const ADDING = ["arrive", "heard"];
+/** Whether somebody asks what will become of them: "Will I kneel again?" And not how many can. */
+export const isAForecast = (asked) => ["willI", "canI"].includes(asked?.how);
 const suffixOf = (id) => id.slice(id.indexOf("-") + 1);
 
 /**
@@ -25,7 +27,7 @@ export function figureAsked({ finder, joint, partners, scene }, words) {
   const asked = finder.asksForAFigure(words) ?? needsAFigure(finder, words), isNext = asked?.how === "andX"; // "And stairs?" While they still tell their goals, that is one more
   if (!asked || (isNext && ADDING.includes(scene))) return null;
   if (["asksAboutDying", "asksADoctor", "asksWhetherToOperate"].some((kind) => finder[kind](words)) || ["hospital", "desks", "whoRuns"].some((kind) => finder.asks(kind, words)) || partners?.placeIn?.(words)) return null;
-  const theirs = finder.jointIn(words) ?? joint ?? undefined, isForecast = ["willI", "canI"].includes(asked.how), regret = finder.wordsFor("regret", words);
+  const theirs = finder.jointIn(words) ?? joint ?? undefined, isForecast = isAForecast(asked), regret = finder.wordsFor("regret", words);
   const isAGoal = (id) => finder.byId.get(id).kind !== "worry";
   if (regret) return { ids: [], isForecast, never: { name: regret, instead: overallOf(theirs) } }; // "My sister regrets it. How common is that?"
   // "How many play golf again?" Whoever hears how many can walk hears the figure of something else.
@@ -62,13 +64,13 @@ function needsAFigure(finder, words) {
 const isAboutThem = (visit, id) => visit.joint === visit.questions.get(id).joint && visit.questions.get(id).traits.length > 0 && !visit.toAsk(id).length;
 
 /**
- * Counts what somebody asks for, before the page says it. The goal they name is on the page then, and next to an
- * answer the page turns to this one, as when an agent shows it.
+ * Counts what somebody asks for, before the page says it. The goal they name is on the page then, unless an agent hears
+ * it later, and next to an answer the page turns to this one, as when an agent shows it.
  */
-export async function countWhatIsAsked(visit, words) {
+export async function countWhatIsAsked(visit, words, { isHeardLater = false } = {}) {
   const asked = figureAsked(visit, words);
   if (!asked) return;
-  if (ADDING.includes(visit.scene)) visit.matchWords(words);
+  if (ADDING.includes(visit.scene) && !isHeardLater) visit.matchWords(words);
   const ids = asked.never?.instead ?? asked.ids, [id] = ids, question = visit.questions.get(id);
   try {
     if (visit.scene === "answer" && asked.ids.length === 1 && visit.question !== id && question.kind !== "worry" && visit.joint === question.joint) {
