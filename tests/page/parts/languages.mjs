@@ -188,6 +188,17 @@ export function languages(world) {
       assert.equal(await page.evaluate(() => document.documentElement.lang), "en");
     });
 
+    test(`${code}: on a phone the button for the language is called what stands on it, and then what it means`, async (t) => {
+      const page = await openPage(t, world.sites, { ...PHONE, locale, kept: visitWith(["knee-kneel"]), place: { scene: "answer", question: "knee-kneel" } });
+      await scene(page, "answer");
+      const button = page.locator("#language"), names = () => button.evaluate((one) => [one.innerText.trim(), one.computedName]);
+      const [seen, name] = await names();
+      assert.ok(name.startsWith(seen) && name.endsWith(language.offer), `${seen} is called ${name}`);
+      await button.click();
+      await turned(page, code);
+      assert.deepEqual(await names(), ["EN", "EN, English"]);
+    });
+
     test(`${code}: whoever listens hears once that the page has turned, who translated it and when to call for help`, async (t) => {
       const page = await openPage(t, world.sites, { ...PHONE, locale, before: listen, kept: visitWith([], { off: true }) });
       const heard = async (count) => { // what was said by itself since the last time, once so many lines are there
