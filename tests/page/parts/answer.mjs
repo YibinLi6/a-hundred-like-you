@@ -116,7 +116,7 @@ export function answer(world) {
       await answered(page);
       const [first, second, third, held] = ["year-1", "year-2", "year-3", "range-held"].map((what) => value(`${id}-${what}`));
       await falling.filter({ hasText: `it was ${first} of 100, then ${second}, then ${third}. So here the range held for only ${held} of 100 people.` }).waitFor();
-      await page.locator("#limits li", { hasText: `it would be ${value(`${id}-if-worse`)} of 100 for everyone, and not ${value(`${id}-everyone`)}.` }).waitFor();
+      await page.locator("#limits li", { hasText: `the number for everyone would be ${value(`${id}-if-worse`)} of 100, not ${value(`${id}-everyone`)}.` }).waitFor();
     }
     await goTo(page, { scene: "answer", question: "knee-night" });
     await answered(page);
