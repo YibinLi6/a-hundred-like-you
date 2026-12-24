@@ -258,7 +258,7 @@ export class VisitAgents extends Agents {
   // Fetches what code needs to understand these words, and to answer them if it can.
   async #learn(words) {
     const { finder } = this.#visit;
-    await Promise.all([prepare(this.#visit, words), learnLife(finder, words)]);
+    await Promise.all([prepare(this.#visit, words, this.#named), learnLife(finder, words)]);
     this.#whichAi = finder.asksAboutThePage(questionBesides(this.#visit) || words) === "ai" ? await this.aboutTheAi(finder.language).catch(() => "") : "";
     this.#isAnswer = await this.askedBack.hear(words);
   }
@@ -372,9 +372,9 @@ export class VisitAgents extends Agents {
 }
 
 // Loads what code needs to answer by itself.
-async function prepare(visit, words) {
+async function prepare(visit, words, named) {
   await Promise.all([learn(visit.finder.language), visit.finder.learn(words)]);
-  await prepareFigure(visit);
+  await prepareFigure(visit, named);
 }
 
 const cardsOf = (visit) => new Map([...visit.references().map((ref) => [ref, null]), ...visit.cards.map((card) => [card.ref, card])]);
