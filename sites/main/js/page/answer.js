@@ -211,7 +211,7 @@ export function answer(page) {
     first.classList.toggle("loss", both.some((side) => said(side).still)); // it needs more room, on both sides of the switch
     words = () => keepingRoom(question, both.map((side) => () => write(question, answer, side, people(side), said(side))));
     holdingFocus(words);
-    result.tell(together(mine.sentence, ...mine.others.map(({ text }) => text), mine.still));
+    result.tell(together(mine.sentence, ...mine.others.map(({ text }) => text), mine.still, answer.regions.leftOut.length > 0 && mine.regions)); // whoever sees finds that beside the number
     return { question, answer, chosen, counted: people(chosen), said: mine };
   }
 
