@@ -138,13 +138,16 @@ main { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: c
   .slips:has(li + li) p { display: none; }
   .slips blockquote:is(li + li *, li:has(+ li) *) b { display: inline; }
 }
-/* One column: the words, then the slip, and the buttons in reach of a thumb. */
+/* One column: the words, then the slip, and the buttons in reach of a thumb. They stay in sight: where the window is too
+   low for all of it, the words go on behind them. */
 @media (max-width: 62rem) {
-  .offer { grid-template: "say" auto "slips" auto "row" auto / minmax(0, 1fr); gap: .5rem; max-height: 75svh; padding-block: 1rem; overflow-y: auto; }
+  .offer { max-height: 75svh; padding-block: 1rem; overflow-y: auto; }
+  .offer:not(.brief) { display: flex; flex-direction: column; align-items: stretch; gap: .5rem; padding-bottom: 0; }
   .offer > :first-child { display: contents; }
-  .offer .sub { font-size: 1.3125rem; line-height: 1.25; }
+  .offer .sub { flex: none; font-size: 1.3125rem; line-height: 1.25; }
+  .slips { flex: none; }
   .offer .row { grid-area: row; margin-top: 0; }
-  .slips { grid-area: slips; }
+  .offer:not(.brief) .row { flex: none; order: 1; position: sticky; bottom: 0; margin-top: -.5rem; padding-block: .5rem 1rem; background: var(--floor); }
   .slips ul { gap: .375rem; }
   .slips blockquote { padding: .4rem .75rem .5rem; line-height: 1.25; }
 }

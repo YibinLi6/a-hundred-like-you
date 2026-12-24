@@ -42,7 +42,8 @@ export default {
   asEveryone: "Sizinle benzer durumda başlayanlarda sonuç neredeyse herkesinki gibiydi.",
   littleDifference: "Her seferinde tek bir şeye göre sayınca da sonuç neredeyse aynıydı.",
   untold: "Bunun için kendiniz hakkında bir şey söylemediniz, bu yüzden sayfadaki sayı herkes için.",
-  oneForAll: (all) => `Bu soruda insanlar söyledikleri hiçbir şeye göre ayrılmıyor, bu yüzden herkes için tek bir sayı var: 100 kişiden ${all}.`,
+  onlyAges: (all) => `Bu soruda bu sayfa yalnızca yaşa göre sayıyor. Herkes arasında bu, 100 kişiden ${all} kişiydi.`,
+  oneForAll: (all) => `Bu soruda herkes için tek bir sayı var: 100 kişiden ${all}.`,
 
   notBy: (topic, topics) => `Bunu şuna göre karşılaştıramam: ${topic}. Şunlara göre karşılaştırabilirim: ${topics}.`,
   age: "yaş",

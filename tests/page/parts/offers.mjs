@@ -246,6 +246,23 @@ export function offers(world) {
     });
   }
 
+  test("on a small phone \"Ask both\" and \"No\" stay in sight below the slips, in any language", async (t) => {
+    for (const code of ["en", "es", "zh"]) {
+      const page = await open(t, { off: true, width: 360, height: 640, hasTouch: true, isMobile: true, before: (page) => remember(page, code) });
+      await page.waitForFunction((code) => document.documentElement.lang === code, code);
+      await openSlips(page);
+      for (const [width, height] of [[360, 640], [390, 664], [320, 568]]) {
+        await page.setViewportSize({ width, height });
+        await page.waitForTimeout(400);
+        for (const name of [".yes", ".btn.line"]) assert.deepEqual(await offer(page).locator(name).evaluate((button) => {
+          const { left, right, top, bottom } = button.getBoundingClientRect();
+          return { isWhole: top >= 0 && bottom <= innerHeight, isOnTop: button.contains(document.elementFromPoint((left + right) / 2, (top + bottom) / 2)) };
+        }), { isWhole: true, isOnTop: true }, `${code}, ${name} at ${width} by ${height}`);
+      }
+      await page.close();
+    }
+  });
+
   // A laptop shows both letters and both desks at once, or a visitor sees that websites are asked only after one more click.
   for (const [width, height] of [[1440, 800], [1440, 900], [1680, 903]]) {
     test(`two letters stand there at once at ${width}x${height}, with their desks and the hundred`, async (t) => {
@@ -292,6 +309,15 @@ export function offers(world) {
     await long.getByRole("button", { name: "Ask both" }).click();
     await caption(long);
     assert.deepEqual(sent(words[0]).slice(0, 1), [words[0]]);
+  });
+
+  test("a tap on a row of \"Why 12 and not 30?\" leads up to its hundred, also while an offer stands in the bar", async (t) => {
+    const page = await open(t, { off: true, still: false }), row = page.locator("#compare .set").nth(1);
+    await offer(page).waitFor();
+    await row.waitFor();
+    await page.evaluate(() => document.getElementById("compare").scrollIntoView({ block: "start", behavior: "instant" }));
+    await row.click();
+    await page.waitForFunction(() => scrollY === 0, null, { timeout: 5000 });
   });
 
   test("whoever reads further down keeps their place when an offer comes, and when the window changes", async (t) => {

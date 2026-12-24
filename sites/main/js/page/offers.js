@@ -142,8 +142,8 @@ export function offers({ agents, stage, ask, write, read, keepRoom }) {
     const isFine = (free) => !free || (free.page >= PAGE * innerHeight && free.people >= least && free.controls >= had.controls);
     if (isWhole) wear(LOOKS[0]);
     else LOOKS.find((look) => isFine(wear(look)));
-    if (at > 0 && top < innerHeight) scrollBy({ top: topOf() - top, behavior: "instant" });
-    else if (scrollY !== at) scrollTo({ top: at, behavior: "instant" }); // at its foot the page was shorter for a moment
+    const by = at > 0 && top < innerHeight ? topOf() - top : at - scrollY; // at its foot the page was shorter for a moment
+    if (by) scrollBy({ top: by, behavior: "instant" }); // by nothing it would still stop a page that glides somewhere
   }
   addEventListener("resize", fit);
   let soon = 0; // one look for everything that changes in a frame

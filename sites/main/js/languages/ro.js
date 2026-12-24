@@ -76,7 +76,7 @@ export default {
   topics: { now: "cum era înainte de operație", disability: "dacă au sau nu un handicap", conditions: "alte boli", sex: "femeie sau bărbat", long: "de cât timp exista problema", anxious: "dacă erau neliniștiți sau abătuți" },
   sameAnswers: (n, topics) => `Sunt ${n} oameni care au dat aceleași răspunsuri ca dumneavoastră despre: ${topics}.`,
   everybody: (n, joint) => `Sunt toți oamenii cu un ${{ knee: "genunchi", hip: "șold" }[joint]} nou care au răspuns la această întrebare: ${n}.`,
-  ages: ({ joint, fewer }) => `Cei mai mulți oameni cu un ${{ knee: "genunchi", hip: "șold" }[joint]} nou aveau între 60 și 79 de ani, iar ${FEWER[fewer] ?? "vârsta schimba puțin această cifră"}.`,
+  ages: ({ joint, fewer }) => `Cei mai mulți oameni cu un ${{ knee: "genunchi", hip: "șold" }[joint]} nou aveau între 60 și 79 de ani, iar ${FEWER[fewer] ?? "această pagină poate număra această cifră pentru fiecare vârstă"}.`,
 
   wentWrong: ({ when, joint, wound, urine, allergy, bleeding, readmitted, again }) =>
     `${when}, ${wound} din 100 de oameni au spus că au avut probleme cu rana, ${urine} probleme urinare, ${allergy} o reacție la un medicament și ${bleeding} sângerări; ${readmitted} ajunseseră din nou în spital, iar ${again} fuseseră operați din nou ${JOINT[joint].same}.`,

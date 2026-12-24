@@ -44,7 +44,8 @@ export default {
   asEveryone: `Bei denen, ${ALIKE}, war es fast wie bei allen.`,
   littleDifference: "Auch wenn man jeweils nur nach einer Sache zählt, war es fast gleich.",
   untold: "Dazu haben Sie nichts über sich gesagt, deshalb gilt die Zahl auf der Seite für alle.",
-  oneForAll: (all) => `Bei dieser Frage unterscheidet die Menschen nichts von dem, was sie gesagt haben. Deshalb gibt es eine einzige Zahl für alle: ${all} von 100.`,
+  onlyAges: (all) => `Bei dieser Frage zählt diese Seite nur nach dem Alter. Unter allen waren es ${all} von 100.`,
+  oneForAll: (all) => `Bei dieser Frage gibt es nur eine einzige Zahl, die für alle: ${all} von 100.`,
 
   notBy: (topic, topics) => `Danach kann ich das nicht vergleichen: ${topic}. Danach geht es: ${topics}.`,
   age: "das Alter",

@@ -6,7 +6,7 @@ import { ask, FROM_RECORDS, goWithoutAi, hear, isBuilt, isRegions, PHONE, press,
 
 test("without an AI the guide finds what the words are about", when, async () => {
   for (const [name, words, title, says] of [
-    ["the evidence desk", "Does anything help me to kneel after a new knee?", /kneel/i, "No AI is on"],
+    ["the evidence desk", "Does anything help me to kneel after a new knee?", /^After a full new knee/, "No AI is on"],
     ["the recovery desk", "When may I drive again?", /^Driving again/, "No AI is on"],
     ["a large hospital's desk", "How many could kneel after a new knee?", /^Kneel down/, /\d+ of 100 people operated on here could kneel down/],
   ].filter(([name]) => isBuilt(name))) {
@@ -14,11 +14,12 @@ test("without an AI the guide finds what the words are about", when, async () =>
       if (!isRegions(name)) await goWithoutAi(page);
       await ask(page, words);
       await page.locator(".caption", { hasText: says }).waitFor();
-      // The evidence desk shows only what it found. The other two mark it.
+      // The evidence desk shows only what it found, and the window begins with the card that fits best. The other two mark it.
       const found = await page.waitForFunction(() => {
         const all = [...document.querySelectorAll(".card")], shown = all.filter((card) => card.checkVisibility());
-        const one = document.querySelector(":target") ?? (shown.length < all.length && shown[0]), top = one && one.getBoundingClientRect().top;
-        return one && top > -2 && top < innerHeight / 2 && (one.querySelector(".name") ?? one.querySelector("h2, h3")).textContent;
+        const topOf = (card) => card.getBoundingClientRect().top;
+        const one = document.querySelector(":target") ?? (shown.length < all.length && shown.find((card) => topOf(card) > -2));
+        return one && topOf(one) > -2 && topOf(one) < innerHeight / 2 && (one.querySelector(".name") ?? one.querySelector("h2, h3")).textContent;
       });
       assert.match(await found.jsonValue(), title);
       assert.equal(await page.evaluate(() => document.activeElement.id), "guide-box", `${name}: the focus is not where they were writing`);

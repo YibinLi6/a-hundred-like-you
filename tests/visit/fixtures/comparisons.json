@@ -179,7 +179,8 @@
       "What if I'd had it done years ago?"
     ],
     "now=0 noCause": [
-      "Is it because I can't kneel now?"
+      "Is it because I can't kneel now?",
+      "Is it because I couldn't kneel at all?"
     ],
     "now=3": [
       "How did people do who could still kneel before?"
@@ -189,7 +190,13 @@
       "What about people who were worse before?",
       "and those who could kneel before?",
       "Does it depend on how it was before?",
-      "what about those who were better before"
+      "what about those who were better before",
+      "How did people get on who were as bad as me?",
+      "What about people as bad as I am?",
+      "What about people who were in the same state as me?",
+      "And people whose knee was as bad as mine?",
+      "and people in my condition?",
+      "Did people as stiff as I was do any better?"
     ],
     "now=3 noPromise": [
       "What if I could still kneel a little?"
@@ -197,7 +204,8 @@
     "now=0": [
       "Of those who could not kneel before, how many could afterwards?",
       "How many who couldn't kneel before can now?",
-      "How many people can kneel after a new knee if they could not do it at all before?"
+      "How many people can kneel after a new knee if they could not do it at all before?",
+      "Does it matter that I couldn't kneel at all?"
     ],
     "now noCause": [
       "Is it because my knee was so bad before?"
@@ -214,7 +222,8 @@
       "how old were they",
       "What was it at my age?",
       "What about younger people?",
-      "how was it at each age"
+      "how was it at each age",
+      "And people like me but younger?"
     ],
     "age=80 or over": [
       "I'm 82, does that matter?",
@@ -396,7 +405,17 @@
       "Will I be better than before?",
       "My balance is hopeless",
       "Exercises at home are a waste of time.",
-      "Is there anybody who couldn't pass water after the operation?"
+      "Is there anybody who couldn't pass water after the operation?",
+      "Is it as bad as I think?",
+      "Is the operation as bad as people say?",
+      "Is the pain as bad as they say?",
+      "My other knee is as bad as this one. What now?",
+      "What if I can't kneel at all afterwards?",
+      "What if I couldn't kneel at all after the operation?",
+      "I'm as bad as my mother was.",
+      "Is it as bad as it looks?",
+      "How bad will the pain be?",
+      "What about people like me?"
     ]
   },
   "es": {
@@ -562,11 +581,15 @@
     "now": [
       "¿Importa cómo estaba antes?",
       "¿Y las personas que estaban peor antes?",
-      "¿Depende de cómo era antes?"
+      "¿Depende de cómo era antes?",
+      "¿Y a los que estaban tan mal como yo?",
+      "¿Cómo les fue a las personas que estaban igual de mal que yo?",
+      "¿Y la gente en mi estado?"
     ],
     "now=0": [
       "De los que antes no podían arrodillarse, ¿cuántos podían después?",
-      "¿Y las personas que no podían arrodillarse antes?"
+      "¿Y las personas que no podían arrodillarse antes?",
+      "¿Importa que no pudiera arrodillarme nada?"
     ],
     "now=3 noPromise": [
       "¿Y si todavía pudiera arrodillarme un poco?"
@@ -678,7 +701,10 @@
       "¿Podré volver a trabajar?",
       "No puedo dormir por el dolor",
       "¿Me puede ayudar?",
-      "¿Puedo conducir con el bastón?"
+      "¿Puedo conducir con el bastón?",
+      "¿Es tan malo como dicen?",
+      "¿Está tan mal como parece?",
+      "¿Y si después no puedo arrodillarme nada?"
     ],
     "age=70 to 79": [
       "Mi madre tiene setenta y ocho años. ¿Cómo les fue a otras personas de su edad?"
@@ -837,11 +863,15 @@
     ],
     "now": [
       "手术前的情况有影响吗？",
-      "手术前更差的人呢？"
+      "手术前更差的人呢？",
+      "和我一样严重的人怎么样？",
+      "像我这么严重的人呢？",
+      "情况和我一样差的人后来怎么样？"
     ],
     "now=0": [
       "手术前不能跪下的人，后来多少人能跪下？",
-      "以前跪不下的人呢？"
+      "以前跪不下的人呢？",
+      "我以前完全不能跪，这有影响吗？"
     ],
     "now=3 noPromise": [
       "如果我还能跪一点呢？"
@@ -969,7 +999,10 @@
       "那我就放心了",
       "睡觉呢？",
       "为什么有这么多网页？",
-      "为什么要问我这些？"
+      "为什么要问我这些？",
+      "有他们说的那么严重吗？",
+      "严重吗？",
+      "手术后要是完全不能跪了怎么办？"
     ],
     "age=70 to 79": [
       "我72岁了"

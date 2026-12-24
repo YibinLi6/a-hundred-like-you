@@ -41,7 +41,8 @@ export default {
   asEveryone: "Pour les personnes qui ont commencé comme vous, c'était à peu près comme pour tout le monde.",
   littleDifference: "En comptant selon un seul point à la fois, c'était aussi à peu près pareil.",
   untold: "Vous n'avez rien dit sur vous pour cette question, le chiffre de la page est donc celui de tout le monde.",
-  oneForAll: (all) => `Pour cette question, rien de ce que les gens ont dit ne les distingue, il y a donc un seul chiffre pour tous : ${all} sur 100.`,
+  onlyAges: (all) => `Pour cette question, cette page ne compte que selon l'âge. Sur l'ensemble des personnes, c'était ${all} sur 100.`,
+  oneForAll: (all) => `Pour cette question, il n'y a qu'un seul chiffre, celui de l'ensemble des personnes : ${all} sur 100.`,
 
   notBy: (topic, topics) => `Je ne peux pas comparer cela selon ce point : ${topic}. Je peux le faire selon ceux-ci : ${topics}.`,
   age: "l'âge",

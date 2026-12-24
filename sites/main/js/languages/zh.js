@@ -74,7 +74,7 @@ export default {
   topics: { now: "手术前的情况", disability: "有没有残疾", conditions: "其他疾病", sex: "性别", long: "问题持续了多久", anxious: "是否焦虑或情绪低落" },
   sameAnswers: (n, topics) => `这是${n}位在以下方面和您回答相同的人：${topics}。`,
   everybody: (n, joint) => `这是所有换过${JOINT[joint]}并回答了这个问题的人，共${n}人。`,
-  ages: ({ joint, fewer }) => `换${JOINT[joint]}的人大多在60到79岁之间，${FEWER[fewer] ?? "年龄对这个数字影响不大"}。`,
+  ages: ({ joint, fewer }) => `换${JOINT[joint]}的人大多在60到79岁之间，${FEWER[fewer] ?? "本页可以按年龄分别统计这个数字"}。`,
 
   wentWrong: ({ when, joint, wound, urine, allergy, bleeding, readmitted, again }) =>
     `${when}，每100人中有${wound}人说伤口出过问题，${urine}人小便有问题，${allergy}人用药后有过敏或其他反应，${bleeding}人出过血；${readmitted}人又住过院，${again}人已经在同一个${JOINT[joint]}上又做过手术。`,

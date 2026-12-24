@@ -54,16 +54,19 @@ export default {
   asEveryone: "Para las personas como usted fue casi igual que para todas.",
   littleDifference: "Contando por una sola cosa cada vez, también fue casi igual.",
   untold: "No ha dicho nada sobre usted para esto, así que la cifra de la página es la de todas las personas.",
-  oneForAll: (all) => `En esta pregunta no se distingue a las personas por nada de lo que dijeron, así que hay una sola cifra para todas: ${all} de cada 100.`,
+  onlyAges: (all) => `En esta pregunta, esta página solo cuenta por edad. Entre todas las personas fueron ${all} de cada 100.`,
+  oneForAll: (all) => `En esta pregunta hay una sola cifra, la de todas las personas: ${all} de cada 100.`,
 
   notBy: (topic, topics) => `No puedo comparar esto por ${topic}, solo por esto: ${topics}.`,
   age: "la edad",
-  notAsked: (what, topics) => (topics ? `Aquí a nadie se le preguntó ${what}, solo esto: ${topics}.` : `Aquí a nadie se le preguntó ${what}.`),
+  countsBy: (topics) => `En esta pregunta, esta página cuenta por esto: ${topics}.`,
+  notTold: (what) => `Los registros en los que se basan estas cifras no dicen nada sobre ${what}.`,
+  untoldOf: { weight: "el peso de las personas", smoking: "el tabaco", drinking: "el alcohol", job: "el trabajo de las personas ni sobre el dinero que tienen", skin: "el color de piel de las personas ni sobre su fe" },
   askThem: "Pregúnteselo a su cirujano o a su médico de cabecera.",
-  unasked: { weight: "cuánto pesaba", smoking: "si fumaba", drinking: "si bebía alcohol", onTheirOwn: "si vivía con alguien", job: "en qué trabajaba ni cuánto ganaba", skin: "por el color de su piel ni por su fe" },
+  onTheirOwn: "A las personas se les preguntó si vivían solas, pero esta página no cuenta por eso.",
 
   noCause: "Nadie puede decir a qué se debe la diferencia.",
   noPromise: "Así les fue a personas distintas; no es lo que cambiaría para usted.",
-  noStick: "Aquí a nadie se le preguntó si usaba bastón, solo si tenía una discapacidad.",
+  noStick: "Aquí a nadie se le preguntó si usaba bastón, pero sí si tenía una discapacidad.",
   howManyIllnesses: "Esta página solo sabe cuántas enfermedades tenían, no cuáles.",
 };

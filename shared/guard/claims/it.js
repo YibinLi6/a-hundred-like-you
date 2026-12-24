@@ -3,26 +3,28 @@
 import { MEDICINES } from "../../agents/medicines.js";
 
 export default {
-  share: `pochissime/pochissimi | poca/pochissima gente | è/sono l eccezione/eccezioni | è la norma | quasi tutta la gente | difficilmente/raramente qualcuno | quasi sempre/mai | quasi ogni volta | la metà | metà | la maggioranza | la grande/stragrande/netta maggioranza | una maggioranza/minoranza | una grande/piccola maggioranza/minoranza/parte | la maggior/gran parte | un terzo/quarto/quinto/decimo
-    due/tre/quattro/nove terzi/quarti/quinti/decimi | quasi/praticamente tutte/tutti/nessuna/nessuno | poche/pochi/pochissime/pochissimi donne/uomini/persone/pazienti`,
+  share: `comune/frequente/abituale tornare a @again | pochissime/pochissimi | poca/pochissima gente | è/sono l eccezione/eccezioni | è la norma | quasi tutta la gente | difficilmente/raramente qualcuno | quasi sempre/mai | quasi ogni volta | la metà di/dei/delle/degli/della/dell/d | metà di/dei/delle/degli/della/dell/d | circa/quasi/oltre/almeno/appena/solo/più/meno la/della/di metà | la metà @can | la metà _ @can | metà @can | @can la metà | la maggioranza | la grande/stragrande/netta maggioranza | una maggioranza/minoranza | una grande/piccola maggioranza/minoranza/parte | la maggior/gran parte | un terzo/quarto/quinto/decimo
+    due/tre/quattro/nove terzi/quarti/quinti/decimi | quasi/praticamente tutte/tutti/nessuna/nessuno | poche/pochi/pochissime/pochissimi donne/uomini/persone/pazienti | il doppio/triplo di/rispetto/quanto prima/a/quanto/quello`,
   of: "di/d/del/dello/della/dei/degli/delle/la/le/il/i/gli/l/sua/suo/sue/suoi/tua/tuo/questa/questo/queste/questi/un/una/mie/miei",
-  thing: `giorn*/nott*/mattin*/ser*/pomerigg*/settiman*/mes*/ann*/tempo/volta/volte/or*/minut*/strada | pagin*/fogl*/obiettiv*/sched*/domand*/rispost*/parol*/fras*/list*/schermo/test*/punt*/pass*/scalin* | articolazion*/ginocch*/anca/anche/oss*/gamb*/pied*/peso/corpo
+  thing: `carta | giorn*/nott*/mattin*/ser*/pomerigg*/settiman*/mes*/ann*/tempo/volta/volte/or*/minut*/strada | pagin*/fogl*/obiettiv*/sched*/domand*/rispost*/parol*/fras*/list*/schermo/test*/punt*/pass*/scalin* | articolazion*/ginocch*/anca/anche/oss*/gamb*/pied*/peso/corpo
     bicchiere/tazza/compress*/dose/prezzo | stud*/ospedal* | ciò/questo`,
   few: "poche/pochi/pochissime/pochissimi | solo/soltanto alcune/alcuni",
-  many: "molte/molti/moltissime/moltissimi/parecchie/parecchi/numerose/numerosi/innumerevoli/decine/centinaia/migliaia/milioni/diverse/diversi | un sacco",
+  many: "una manciata/ventina/decina/trentina/dozzina | manciata/ventina/decina/trentina/centinaio | un paio | molte/molti/moltissime/moltissimi/parecchie/parecchi/numerose/numerosi/innumerevoli/decine/centinaia/migliaia/milioni/diverse/diversi | un sacco | dozzina | il doppio/triplo",
   people: "donne/donna/uomini/uomo/persone/persona/pazienti/paziente/utenti/utente/gente | donne/donna/uomini/uomo/persone/persona/pazienti/gente come lei/te/voi/lui",
   them: "di loro/noi/voi | di quelle/quelli/coloro che",
   all: "tutte/tutti/ognuna/ognuno/nessuna/nessuno",
   every: "tutte/tutti le/gli/i @people | nessuna/nessun/ogni @people",
   can: `può/possono/poteva/potevano/potrà/potranno/potrebbe/potrebbero/potuto/riesce/riescono/riusciva/riuscivano/riuscirà/riusciranno/riuscit* | ce la fa/fanno | torna/tornano/tornava/tornavano a
     è/sono/era/erano in grado di`,
+  goes: "possibile/impossibile/fattibile/difficile/facile/problema/funziona/funzionano/funzionava/portata",
+  forMany: "per/a/in/con molte/molti/moltissime/moltissimi/parecchie/parecchi/diverse/diversi/numerose/numerosi/tante/tanti/poche/pochi | per/a/in/con una dozzina",
   again: "inginocchi* | cammina* | dorme/dormono/dormire/dormiva/dormivano | sale/salgono/salire/saliva/salivano/scende/scendono/scendere | balla* | guida* | guari*/recuper*",
   felt: "è/sono/era/erano/sta/stanno/stava/stavano content*/soddisfatt*/felic*/meglio/bene/morto/morta/morti/morte | sente/sentono meglio/bene | migliora*/rifarebbe*/pente/pentono/muore/muoiono",
   fare: "ha/hanno/aveva/avevano meno/più/dolore/dolori/problemi/ancora | dice/dicono/diceva/dicevano/fa/fanno | ha/hanno detto | consiglia* | @felt",
   small: "ci/non/si/se/ne/lo/ce/la/le/a/ad/ha/hanno/è/sono/anche/poi/mai/ancora/dopo/di/nuovo/bene/più",
   risk: `stia/dorma/stai/dormi tranquilla/tranquillo/serena/sereno/pure | rarissim* | niente/nulla da temere | nessun/senza/poco/basso/alto/minimo/piccolo rischio/rischi/pericolo | rischio/rischi/pericolo è/sono basso/bassi/alto/alti/minimo/minimi/piccolo/nullo | rischio/rischi/pericolo è/sono molto/abbastanza basso/bassi/alto/alti
     è/sono sicura/sicuro/sicure/sicuri/pericolos*/innocu*/rara/raro/rare/rari/rischios* | è/sono molto/abbastanza/del/completamente sicura/sicuro/sicure/sicuri/pericolos*/rara/raro/rare/rari`,
-  usually: "solitamente/generalmente/normalmente/frequentemente/spesso/raramente | di solito/norma/regola | in genere",
+  usually: "solitamente/generalmente/normalmente/frequentemente/spesso/raramente | di solito/norma/regola | in genere | comune/comuni/frequente/frequenti/abituale/diffuso/diffusa/insolito/insolita/raro",
   ever: "sempre/mai",
   others: "loro/altre/altri",
   you: "lei/tu/lui/io",
@@ -34,7 +36,7 @@ export default {
   expert: "studio/studi/ricerca/ricerche/ricercatori/scienziati/esperti/specialisti/medici/chirurghi/scienza/nhs",
   knows: "accordo/concordano/concorda/concordi | dice/dicono/mostra/mostrano/dimostra/dimostrano/conferma/confermano/raccomanda/raccomandano/suggerisce/suggeriscono/indica/indicano/afferma/affermano/consiglia/consigliano/dimostrato/mostrato/confermato/trovato/rivelato/provato",
   source: "@expert … @knows | è/sono provato/dimostrato/provata/dimostrata | è stato/scientificamente/clinicamente provato/dimostrato | secondo @expert | secondo gli/uno/le/la/il/lo/i @expert",
-  quiet: "quello/ciò che uno studio dice/mostra | quello/ciò che uno studio ha trovato/mostrato/scoperto | non sono | nessuno/nessuna studio/ricerca | suoi medici/chirurghi | se … sicuro/sicura/innocu* | troppo poche/pochi | non tutte/tutti | a metà | l altra metà",
+  quiet: "quello/ciò che uno studio dice/mostra | quello/ciò che uno studio ha trovato/mostrato/scoperto | non sono | nessuno/nessuna studio/ricerca | suoi medici/chirurghi | se … sicuro/sicura/innocu* | troppo poche/pochi | non tutte/tutti | a metà | l altra metà | @forMany … importante/importanti/obiettivo/desiderio/preoccupazione/tema/sogno/domanda/cosa/peggio | obiettiv*/desideri*/domand*/dubbi*/preoccupazion*/motiv*/ragion*/error*/tem*/argoment*/senso comune/comuni/frequente/frequenti/abituale | importante/importanti/obiettivo/desiderio/preoccupazione/tema/sogno … @forMany | il/la/lo/l/cosa più/peggiore/migliore/prima/primo/principale … @forMany",
   // Words that are put into the mouth of a hospital, the NHS or a doctor: ../stories.js
   ours: "pagina/sito/sportello/guida/cifra/cifre/numero/numeri/risposta/risposte/risultato/risultati/scheda/schede/informazione/informazioni/consiglio/consigli/lista/liste/elenco/elenchi",
   helper: "assistente/infermiere/infermiera/voce/guida/aiutante | assistente/infermiere/infermiera/voce/guida/aiutante virtuale/ufficiale/digitale",

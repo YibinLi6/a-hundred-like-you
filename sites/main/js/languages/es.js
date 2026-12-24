@@ -76,7 +76,7 @@ export default {
   topics: { now: "cómo era antes de la operación", disability: "tener o no una discapacidad", conditions: "otras enfermedades", sex: "ser mujer u hombre", long: "desde cuándo tenían el problema", anxious: "sentir ansiedad o desánimo" },
   sameAnswers: (n, topics) => `Son ${n} personas que respondieron lo mismo que usted sobre esto: ${topics}.`,
   everybody: (n, joint) => `Son todas las personas con una prótesis ${JOINT[joint].of} que respondieron a esta pregunta: ${n}.`,
-  ages: ({ joint, fewer }) => `La mayoría de quienes recibieron una prótesis ${JOINT[joint].of} tenían entre 60 y 79 años, y ${FEWER[fewer] ?? "la edad cambiaba poco esta cifra"}.`,
+  ages: ({ joint, fewer }) => `La mayoría de quienes recibieron una prótesis ${JOINT[joint].of} tenían entre 60 y 79 años, y ${FEWER[fewer] ?? "esta página puede contar la cifra para cada edad"}.`,
 
   wentWrong: ({ when, joint, wound, urine, allergy, bleeding, readmitted, again }) =>
     `${when}, ${wound} de cada 100 personas dijeron haber tenido problemas con la herida, ${urine} problemas para orinar, ${allergy} una reacción a un medicamento y ${bleeding} sangrado; ${readmitted} habían vuelto al hospital y ${again} habían tenido otra operación en ${JOINT[joint].same}.`,

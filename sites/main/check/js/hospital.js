@@ -36,6 +36,8 @@ export class Hospital {
   /** One for each region: { region, button, share, stamp, canvas, who, pose, was, since }. */
   #people;
   #truth;
+  /** What the button claims first. Its figures are there from the beginning, only hidden, so that nothing moves when they show. */
+  #ahead;
   /** What is claimed now, and what was before: see #claim. */
   #now;
   #before;
@@ -56,7 +58,9 @@ export class Hospital {
     // The same people as in experiment 2, one for each region.
     this.#people = answered.map((region) => this.#person(region, cast()[regions.indexOf(region) * 7 + 12]));
     fill(this.#parts.regions, this.#people.map(({ button }) => el("li", {}, button)));
-    this.#truth = this.#now = this.#before = this.#claim("truth", answered.find(({ id }) => id === ATTACK.region) ?? answered[0]);
+    const first = answered.find(({ id }) => id === ATTACK.region) ?? answered[0];
+    this.#truth = this.#now = this.#before = this.#claim("truth", first);
+    this.#ahead = this.#claim("big", first);
     fill(this.#parts.true, sayCount(this.#truth.believed, sayPeople(this.#truth.believed)));
     this.#draw(performance.now());
     this.#parts.lie.addEventListener("click", () => this.#next());
@@ -138,7 +142,7 @@ export class Hospital {
     if (stage !== this.#stage) this.#arrive(stage, now);
 
     const lied = this.#parts.lied.querySelector("b"), follows = progress(since, 0, FOLLOW);
-    if (lied && follows < 1) lied.textContent = `${between(before.believed.share, believed.share, follows)} of 100`;
+    if (follows < 1) lied.textContent = `${between(before.believed.share, believed.share, follows)} of 100`;
     this.#people.forEach((person, i) => {
       const isLiar = person.region === liar, turn = begin + (isTruth ? 0 : this.#turnOf(i) * NEXT);
       const counts = progress(since, turn, ASIDE / 2), aside = progress(since, turn, ASIDE);
@@ -159,17 +163,19 @@ export class Hospital {
   /** Something new is known: writes it down, and lets everybody react to it. */
   #arrive(stage, now) {
     const { status, lie, lied, says, sentence, regions, aloud } = this.#parts;
-    const { kind, liar, believed, madeUp } = this.#now, isTruth = kind === "truth", isDecided = stage === "decided", isCaught = isDecided && this.#now.sentence !== "";
+    const { kind, liar } = this.#now, isTruth = kind === "truth", isDecided = stage === "decided", isCaught = isDecided && this.#now.sentence !== "";
     this.#stage = stage;
+    status.style.minHeight = `${status.getBoundingClientRect().height}px`; // a shorter sentence keeps the room, so that nothing below it moves
     status.textContent = this.#sayStatus();
     if (isDecided) relabel(lie, BUTTON[kind]);
     // The outcome comes seven seconds after the lie. Nobody should wait for it in silence, and nothing is said twice.
     if (stage !== "compared" && this.#now !== this.#before && aloud.textContent !== status.textContent) aloud.textContent = status.textContent;
-    fill(lied, isTruth ? [] : sayCount(believed, `${number(madeUp)} good results made up`));
+    const figures = isTruth ? this.#ahead : this.#now;
+    fill(lied, sayCount(figures.believed, `${number(figures.madeUp)} good results made up`));
     lied.parentElement.className = isTruth ? "idle" : isCaught ? "caught" : "";
-    fill(says, isTruth || !isDecided ? [] : sayCount(this.#now.says, `${sayPeople(this.#now.says)} in ${sayRegions(this.#now.says.regions)}`));
+    fill(says, sayCount(figures.says, `${sayPeople(figures.says)} in ${sayRegions(figures.says.regions)}`));
     says.parentElement.className = isTruth || !isDecided ? "idle" : "";
-    sentence.textContent = this.#now.sentence;
+    if (figures.sentence) sentence.textContent = figures.sentence;
     sentence.closest("div").classList.toggle("idle", !isCaught);
     regions.classList.toggle("caught", isCaught);
     for (const person of this.#people) {
@@ -194,8 +200,9 @@ export class Hospital {
     pen.globalAlpha = 1;
   }
 
-  /** Gives the canvases as many pixels as the screen has for them. */
+  /** Gives the canvases as many pixels as the screen has for them, and the sentence the room it needs there. */
   #fit() {
+    this.#parts.status.style.minHeight = "";
     for (const { canvas } of this.#people) {
       canvas.width = Math.round(canvas.clientWidth * devicePixelRatio);
       canvas.height = Math.round(canvas.clientHeight * devicePixelRatio);
@@ -209,7 +216,7 @@ export class Hospital {
     const { kind, liar, real, madeUp, believed, without, sentence } = this.#now, place = theRegion(liar.name);
     if (kind === "truth") return "One hospital could make its numbers up, and its table would still look like noise. Press the button and see what becomes of the figure. Or press a region.";
     if (this.#stage === "told") return `A hospital in ${place} makes up ${number(madeUp)} good results. In truth that region has ${number(real.people)} such people, and ${real.can === 0 ? "none" : number(real.can)} of them could.`;
-    if (this.#stage === "compared") return `A hospital in ${place} makes up ${number(madeUp)} good results. The page takes away one region after the other, and counts again.`;
+    if (this.#stage === "compared") return `A hospital in ${place} makes up ${number(madeUp)} good results. The page counts again without each region, one at a time.`;
     const [all, rest] = [believed.share, without[this.#people.findIndex(({ region }) => region === liar)]].map(ofHundred);
     if (sentence) return `Without ${place}, ${all} of 100 becomes ${rest}. No other region changes the figure like that. So the page leaves ${place} out, and says so.`;
     return `A hospital in ${place} makes up only ${number(madeUp)} good results. Without that region, ${all} of 100 becomes ${rest}. Honest regions can differ that much, too, so nobody notices.`;
