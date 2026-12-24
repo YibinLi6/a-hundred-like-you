@@ -134,7 +134,7 @@ const NOW = {
     ["?", denied("(?:every|most|many|some|all) nights?", "often")],
     ["?", TURNED_ROUND],
     ["1", /\b(?:most|many|nearly every|almost every|nearly all|almost all) nights?\b/],
-    ["0", /\b(?:every|each|all) (?:single )?night\b|\bnight after night\b|\bnightly\b/],
+    ["0", /\b(?:every|each|all) (?:single )?night\b|\bnight after night\b|\bnightly\b|\b(?:once|twice|times) (?:a|per|each|every) night\b/],
     ["3", /\b(?:one or two|a couple of|one|two) nights?\b|\bonce or twice\b|\b(?:rarely|occasionally|hardly ever)\b/],
     ["2", /\b(?:some|a few|several) nights\b|\b(?:sometimes|often)\b/],
     ["4", /\bno nights\b|\bnever\b|\bsleeps? (?:well|fine)\b|\b(?:no|without|free of) (?:\w+ )?pain (?:in bed|at night|(?:in|during) the night)\b/],

@@ -41,11 +41,14 @@ export async function openVoice() {
     if (say(asks) === asks && (agents.language?.code ?? "en") !== "en") return null; // we have no words in their language
     hasAsked = true;
     const button = (words, answer) => el("button", { class: "btn small", type: "button", onClick: () => {
-      if (answer) leadTo(answer.card);
+      if (answer) {
+        leadTo(answer.card);
+        document.querySelector(`#${answer.card} summary`).focus({ preventScroll: true }); // the button is about to go, and whoever listens is at the card then
+      }
       guide.say(say(answer ? "Then take this card, too." : without));
     } }, say(words));
     agents.note(say(asks));
-    return el("div", { class: "asks-back" }, el("p", {}, say(asks)), button("Yes", yes), button("No", no));
+    return el("div", { class: "asks-back", role: "group", "aria-labelledby": "asks-back" }, el("p", { id: "asks-back" }, say(asks)), button("Yes", yes), button("No", no));
   }
 
   const guide = speak({

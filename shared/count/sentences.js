@@ -214,13 +214,10 @@ function sayUnused(question, answer, step) {
   }
   const [same] = TOO_FEW[first];
   const topics = others.filter((trait) => trait !== "sex").map((trait) => TOO_FEW[trait][1]);
-  const both = others.includes("sex"); // women and men
-  if (topics.length === 0) {
-    return both ? t`Too few people ${same}, so this figure leaves that answer out and counts women and men together.` : t`Too few people ${same}, so this figure leaves that answer out.`;
-  }
-  return both
-    ? t`Too few people ${same}, so this figure leaves that answer out, and what you said about ${list(topics)} and counts women and men together.`
-    : t`Too few people ${same}, so this figure leaves that answer out, and what you said about ${list(topics)}.`;
+  return together(
+    topics.length === 0 ? t`Too few people ${same}, so we left that answer out.` : t`Too few people ${same}, so we left out that answer and what you said about ${list(topics)}.`,
+    others.includes("sex") && t`The number is for women and men together.`,
+  );
 }
 
 /** The question's traits that the visitor said something about. */

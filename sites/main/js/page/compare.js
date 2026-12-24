@@ -5,6 +5,7 @@
 import { CLOSE, sayNumber } from "../../count/sentences.js";
 import { ofHundred } from "../../kit/lib/answer.js";
 import { calm, el, fill, onResize } from "../../ui/dom.js";
+import { tell } from "../../ui/ears.js";
 import { t } from "../../ui/translate.js";
 import { forWhom, fromMe } from "./wording.js";
 
@@ -31,6 +32,10 @@ export function keepingPlace(part, write) {
   write();
   if (topOf() !== top) scrollBy({ top: topOf() - top, behavior: "instant" });
 }
+
+/** After so long at a title without its rows somebody who listens is told that they are on their way, in milliseconds. With the wait in tell() it is a second. */
+const SILENT = 700;
+const FAILED = t`These figures can't be loaded right now. Check your connection.`;
 
 /** What a visitor does who wants to look at something by themselves. */
 const OWN_WAYS = ["wheel", "touchmove", "pointerdown", "keydown"];
@@ -84,18 +89,32 @@ export function compare(page, { draw, toPart }) {
   const load = () => (coming ??= Promise.all([import("./compared.js"), visit.compared()]).then(([{ compared }]) => compared(page, { part: element, title, body, stage })));
 
   async function show() {
+    body.setAttribute("aria-busy", "true");
+    let isThere = true;
     try {
       rows = await load();
       await rows.draw(question, staged);
     } catch {
+      isThere = false;
       coming = rows = null;
       body.removeAttribute("aria-busy");
       keepingPlace(element, () => {
         body.classList.remove("to-come");
-        fill(body, el("p", {}, t`These figures can't be loaded right now. Check your connection.`, " ", el("button", { class: "words", type: "button", onClick: again }, t`Try again`)));
+        fill(body, el("p", {}, FAILED, " ", el("button", { class: "words", type: "button", onClick: again }, t`Try again`)));
       });
     }
+    if (!isLate || body.hasAttribute("aria-busy")) return;
+    isLate = false;
+    tell(isThere ? t`The numbers are here now.` : FAILED, isAtTitle);
   }
+
+  // Whoever is there before the rows hears that they are on their way, and then how that ended.
+  let isLate = false, silence = 0;
+  const isAtTitle = () => document.activeElement === title;
+  title.addEventListener("focus", () => {
+    clearTimeout(silence);
+    silence = setTimeout(() => tell(t`One moment.`, () => (isLate = isAtTitle() && body.hasAttribute("aria-busy"))), SILENT);
+  });
 
   /** The button is gone then, so the title gets the focus. */
   function again() {

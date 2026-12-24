@@ -5,6 +5,8 @@
 // It keeps names, ages and illnesses out of a request, and fits on the card that a visitor sees
 // before anything is sent. Here it becomes plain sentences, which the rest of this folder reads.
 
+import { fromData } from "./data.js";
+
 const LABELS = ["question", "now", "person", "disability"];
 /** "Now:", also as "- **Now:**" in a list. */
 const LABEL = new RegExp(`(?:^|[\\s/|])[-*•\\s]*(${LABELS.join("|")})\\s*:[*\\s]*`, "gi");
@@ -25,12 +27,12 @@ const askingHowMany = (question) => NOBODY.reduce((same, [person, nobody]) => sa
 const THEY = /^(?:they|we|you)(?: are|['’]re| have|['’]ve)? /i;
 
 /**
- * :param request: what another site's agent asks
+ * :param asked: what another site's agent asks
  * :return: the same in plain sentences, the question before how it is now. A request that is not in
- *   the form comes back as it is
+ *   the form, nor data that says the same, comes back as it is
  */
-export function unfold(request) {
-  const [before, ...rest] = String(request).split(LABEL);
+export function unfold(asked) {
+  const request = fromData(asked), [before, ...rest] = request.split(LABEL);
   const said = new Map();
   for (let i = 0; i < rest.length; i += 2) said.set(rest[i].toLowerCase(), sentence(rest[i + 1]));
   if (!said.has("question")) return request;
