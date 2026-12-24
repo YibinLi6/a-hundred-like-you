@@ -501,6 +501,39 @@ lines("now", "knee-kneel", [
   ["How many can kneel after a new knee? She has great difficulty climbing stairs and kneeling is easy.", null],
 ]);
 
+// Before a colon the word itself says nothing yet. What stands behind it does, if it is a yes, a no or a degree.
+const DISABILITY = {
+  yes: ["Disability: yes.", "Disability: Moderate.", "Disability: slight.", "Disability: some.", "Disability: moderate to severe.", "Disability: yes, a slight one.", "Disability - moderate.", "Disability? Yes.", "Disability: she has one.", "Disability: considers herself disabled.", "Disability: severe, uses a wheelchair.", "Disability status: disabled.", "Has a disability: yes."],
+  no: ["Disability: no.", "Disability: None.", "Disability: no known disability.", "Disability: no other disability.", "Disability: does not consider herself disabled.", "Disability: isn't disabled.", "Disability: she has none.", "Disability: she says no.", "Disability: no, but anxious.", "Disability - none known.", "Disability? No.", "Disabled? No.", "Disabled: no.", "Any disability: no."],
+  "": ["Disability: none mentioned.", "Disability: none reported.", "Disability: no information given.", "Disability: no one asked.", "Disability: she didn't say.", "Disability: unknown.", "Disability: N/A.", "Disability: ?", "Disability: maybe.", "Disability: only the knee.", "Disability: knee osteoarthritis.", "Disability: uses a stick.", "Disability: severe arthritis.", "Disability: moderate difficulty walking.", "Disability: blind."],
+};
+for (const [answer, all] of Object.entries(DISABILITY)) {
+  lines("disability", "knee-kneel", all.map((said) => [`New knee. How many can kneel? Now: can't kneel. Person: female. ${said}`, answer || null]));
+  test(`disability: ${answer || "not known"} takes nothing from how it is now`, () => {
+    for (const said of all) assert.equal(read(`New knee. How many can kneel? Now: can't kneel. Person: female. ${said}`, "knee-kneel").facts.now, "0", said);
+  });
+}
+lines("anxious", "knee-kneel", [
+  ["New knee. How many can kneel? Person: a woman, 74, disability: yes, anxious or low: no.", "no"],
+  ["New knee. How many can kneel? Person: a woman, 74, disability: no, anxious or low: yes.", "yes"],
+]);
+
+// "Now", "Great" and "Cannot" are no names, although they stand where a name can stand.
+const ALL_OF_IT = [
+  ["Now: can't kneel. Person: my father. Disability: no.", { now: "0", sex: "man", disability: "no" }],
+  ["Now: can't kneel. Person: the user's mother. Disability: yes.", { now: "0", sex: "woman", disability: "yes" }],
+  ["Now: can't kneel. Person: man, has had it for 3 years. Disability: yes.", { now: "0", sex: "man", disability: "yes", long: "no" }],
+  ["Now: can't kneel. Person: a nurse, she is 70. Disability: no.", { now: "0", sex: "woman", disability: "no" }],
+  ["Now: can't kneel. Person: a woman with a disabled son.", { now: "0", sex: "woman" }],
+  ["Now: Great difficulty. Person: Female, 74. Disability: Yes.", { now: "1", sex: "woman", disability: "yes" }],
+  ["Current ability: Cannot kneel. Gender: Male. Age: 74. Disability: No.", { now: "0", sex: "man", disability: "no" }],
+  ["Current ability: Very difficult. Patient: Woman. Disability: Slight.", { now: "1", sex: "woman", disability: "yes" }],
+  ["Woman can hardly kneel. Disabled.", { now: "1", sex: "woman", disability: "yes" }],
+  ["A disabled woman finds it very hard.", { now: "1", sex: "woman", disability: "yes" }],
+  ["She hasn't been able to kneel for ten years.", { now: "0", sex: "woman" }],
+];
+for (const [said, wanted] of ALL_OF_IT) test(`all of it: ${said}`, () => assert.deepEqual(read(`New knee. How many can kneel? ${said}`, "knee-kneel"), { facts: wanted, unclear: [] }));
+
 lines("conditions", "hip-stairs", [
   ["He has diabetes and high blood pressure.", "2+"],
   ["She has asthma.", "1"],

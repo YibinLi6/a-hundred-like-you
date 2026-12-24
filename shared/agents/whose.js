@@ -2,6 +2,7 @@
 // knee" has a disability in it, but it is not hers. A fact counts only for the person the request
 // asks about. When several people could be meant, no fact about any of them counts.
 
+import { isCommon } from "./about-what.js";
 import { fold } from "./quotes.js";
 
 const PEOPLE = {
@@ -16,8 +17,8 @@ const KIND = new Map(Object.entries(PEOPLE).flatMap(([kind, words]) => words.spl
 
 /** "Doreen is 74": a word that starts a sentence and does what only people do is a name. */
 const NAME_FIRST = /^(?!(?:how|what|who|where|when|why|which|is|are|can|does|do|will|the|an?|this|that|it|its|there|here|hello|hi|(?:i|he|she|we|they|you)(?:m|s|d|ve|re|ll)?|pain|surgery|life|age|mobility|health|sleep|knees?|hips?|disability|(?:every|some|any|no)(?:thing|one|body)|\w+ing)\b)\w+(?= (?:is|has|had|was|can|cant|cannot|could|couldnt|needs|wants|feels|limps|lives|gets|struggles|suffers|walks|climbs)\b)/;
-/** "for Margaret", but not "in Leeds", "on Friday" or "Parkinson's". */
-const NAME_INSIDE = /(?<=[\p{Ll}\d,;:] )(?<!\b(?:in|at|on|to|from|near|since|until|by|the|every|next|last|this) )(?!(?:I|English|British|German|French|Christmas|Easter|God|Parkinson|(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day|Knee|Hip|Oxford|Doctor|Dr|Mr|Mrs|Ms|Miss)\b)\p{Lu}\p{Ll}{2,}\b(?!['’]s disease)/gu;
+/** "for Margaret", but not "in Leeds", "on Friday" or "Parkinson's". After a colon any word may begin with a capital: "Now: Limps". */
+const NAME_INSIDE = /(?<=[\p{Ll}\d,;] )(?<!\b(?:in|at|on|to|from|near|since|until|by|the|every|next|last|this) )(?!(?:I|English|British|German|French|Christmas|Easter|God|Parkinson|(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day|Knee|Hip|Oxford|Doctor|Dr|Mr|Mrs|Ms|Miss)\b)\p{Lu}\p{Ll}{2,}\b(?!['’]s disease)/gu;
 const VERB = "(?: (?:be|have|like|love|need|want|get|manage|never|still|probably|been)\\b)";
 
 /** Everything in a text that stands for a person. */
@@ -59,8 +60,8 @@ const NOBODY = { id: "nobody" };
 /** What people do says nothing about whom to count. "People who can't kneel" does. */
 const DO = /^ (?:(?:else|here|there|also|still|really|actually) )*(?:can|cant|cannot|could|couldnt|do|dont|did|didnt|does|doesnt|struggle\w*|manage\w*|find|finds|found|get|gets|got|feel|feels|felt|are|were|will|wont)\b/;
 
-/** "Person can hardly kneel." So a model writes about the one who asked it. */
-const THE_PERSON = /^(?:the |this )?person$/;
+/** "Person can hardly kneel", "A disabled woman finds it very hard." So a model writes about the one who asked it. */
+const THE_PERSON = /^(?:(?:a|an|the|this) )?(?:\w+ ){0,2}(?:person|woman|man|lady|gentleman)$/;
 
 /** "How many can kneel, if they could hardly do it before?", or "if they can't do it now". But "What if I can't kneel afterwards?" is about later. */
 export const IF_TODAY = /\bif (?:they|he|she|i|we|you|people|it) (?:(?:could (?:only|hardly|barely|not)|couldnt|had (?:no|some|great|a little|a lot of) (?:trouble|difficulty)|was)\b.*\bbefore\b|(?:cant|cannot|can (?:only|hardly|barely|not|no longer)|ha(?:ve|s) (?:no|some|great|a little|a lot of) (?:trouble|difficulty)|is|are)\b.*\b(?:now|today|at the moment|currently|any more|anymore)\b)/;
@@ -71,6 +72,7 @@ export class Cast {
   #mentions = new Map(); // part > [{ start, end, who, beside, does }]
   #before = new Map(); // part > whom the words before it are about, or null
   #gone = new Set(); // people who died
+  #along = new Set(); // people only mentioned beside the one it is about: "a woman with a disabled son"
   #called = new Map(); // name > the person it was first said of: "a friend of mine, Margaret"
 
   /**
@@ -83,7 +85,7 @@ export class Cast {
    */
   constructor(request, parts, able) {
     const names = [...parts.map(({ text }) => NAME_FIRST.exec(text)?.[0]), ...Array.from(request.matchAll(NAME_INSIDE), ([name]) => fold(name).text)];
-    const pattern = mentionsWith(names.filter(Boolean));
+    const pattern = mentionsWith(names.filter((name) => name && !isCommon(name)));
     let about = null;
     for (const part of parts) {
       this.#before.set(part, about);
@@ -116,7 +118,10 @@ export class Cast {
       const same = list.length ? list.at(-1).end === start - 1 && list.at(-1).who : part.text === found && part.joined === "," && latest;
       if (is.word && !KIND.has(is.word) && same && same !== ME && !this.#called.has(is.word)) this.#called.set(is.word, same);
       const [who, { beside = false, does = false } = {}] = this.#whoIs(place, part);
-      if (who) list.push({ start, end: start + found.length, who, beside, does });
+      if (!who) continue;
+      if (beside && list.some((one) => one.who === PEOPLE_ASKED)) this.#along.add(who);
+      else if (!beside) this.#along.delete(who);
+      list.push({ start, end: start + found.length, who, beside, does });
     }
     return list;
   }
@@ -131,7 +136,9 @@ export class Cast {
     if (is.group) return [main ?? PEOPLE_ASKED, { beside: Boolean(main) || beside, does: !main && DO.test(rest) && (part.asks || !THE_PERSON.test(ahead + found)) }];
     if (is.word) {
       if (SAME_ONE.test(ahead) && (main ?? about)) return [main ?? about, { beside: true }];
-      return [this.#named(is.word, found), { beside: beside && !GOES_ON.test(rest) }];
+      // "The user's mother": it is about her.
+      if (found.endsWith("s") && KIND.has(/^ (\w+)/.exec(rest)?.[1])) return [this.#named(is.word, found), { beside: true }];
+      return [this.#named(is.word, found, /^person $/.test(ahead) || found === part.text), { beside: beside && !GOES_ON.test(rest) }];
     }
     if (is.i) return [this.#seen(ME), { beside: ASKER.test(rest) }];
     if (is.my) return [this.#seen(ME), { beside: found !== "my" || ALONE.test(rest) }];
@@ -155,14 +162,15 @@ export class Cast {
     return this.#seen(who);
   }
 
-  #named(word, found) {
+  /** `isWho` is true where it says who somebody is: "Person: a nurse". That one is no helper. */
+  #named(word, found, isWho = false) {
     if (this.#called.has(word)) return this.#seen(this.#called.get(word));
     const id = SAME[word] ?? word;
     const kind = KIND.get(word);
     // After "her sister" a "she" still means the woman whose sister it is.
     const [, whose] = /^(her|his) /.exec(found) ?? [];
     const holder = whose && this.#meantBy(whose === "her" ? "woman" : "man");
-    const who = this.#seen(this.#known.find((one) => one.id === id) ?? { id, holder, sex: ["woman", "man"].includes(kind) ? kind : null, helper: kind === "helper" });
+    const who = this.#seen(this.#known.find((one) => one.id === id) ?? { id, holder, sex: ["woman", "man"].includes(kind) ? kind : null, helper: kind === "helper" && !/\b(?:retired|former)\b/.test(found) && !(isWho && /^an? /.test(found)) });
     if (holder) this.#seen(holder);
     return who;
   }
@@ -200,7 +208,7 @@ export class Cast {
       parts.map((part) => at(part, ASKED)),
       parts.flatMap((part) => { const place = able(part); return [at(part, OWN_JOINT), place && this.#ownerOf(part, ...place)]; }).filter((who) => !had.includes(who)),
       parts.flatMap((part) => this.#mentions.get(part).filter(({ beside }) => !beside).map(({ who }) => who)),
-      this.#known,
+      this.#known.filter((who) => !this.#along.has(who)),
     ];
     for (const rule of rules) {
       const found = new Set(rule.filter((who) => who && who !== PEOPLE_ASKED && who !== NOBODY && !who.helper && !this.#gone.has(who)));

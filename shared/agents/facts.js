@@ -70,7 +70,7 @@ const TURNED_ROUND = new RegExp(`${HOW_MANY_TIMES}.*${WELL}|${WELL}.*${HOW_MANY_
 
 /** "She can't do heavy housework" and "she can't climb many stairs" leave open what she can do. */
 const PARTLY = "(?:quite|really|always|without|easily|properly|normally|well|comfortably|for long|quickly|(?<!\\bat )all|much|many|every|whole|more than|heav(?:y|ier)|steep|big|tight|low|far|full time|hard floors?|(?:wash|dry) (?:my|her|his) (?:feet|hair|back|legs?))";
-const CANT_PARTLY = new RegExp(`\\b(?:cant|cannot|can not|unable to|not able to|couldnt|no longer)\\b.*\\b${PARTLY}\\b`);
+const CANT_PARTLY = new RegExp(`\\b(?:cant|cannot|can not|unable to|not able to|(?:hasnt|havent) been able to|couldnt|no longer)\\b.*\\b${PARTLY}\\b`);
 const NOT_EASILY = /\b(?:not|never|hardly|nothing|isnt|wasnt|doesnt|dont|far from)\b(?: \w+){0,3} (?:easily|easy|ease)\b/;
 /** "Sometimes severe" isn't how it usually is. */
 const AT_TIMES = /\b(?:sometimes|occasionally)\b.*\b(?:pain\w*|hurts?|severe\w*|bad|moderate|mild)\b|\b(?:pain\w*|hurts?|severe\w*|bad|moderate|mild)\b.*\b(?:sometimes|occasionally|at times|(?:some|bad) days)\b/;
@@ -87,7 +87,7 @@ const DIFFICULTY = [
   ["3", /\b(?:little|slight|minor|mild|minimal|a bit of|a touch of) (?:difficulty|trouble)\b|\ba (?:little|bit) (?:hard|difficult)\b|\bslightly (?:hard|difficult)\b/],
   ["4", /\bno (?:difficulty|difficulties|trouble|problems?)\b|\bwithout (?:any )?(?:difficulty|trouble|problems?)\b|(?<!\b(?:more|less|as|so|how) )\beasily\b|\bwith ease\b/],
   ["2", /\b(?:some|moderate) (?:difficulty|trouble)\b/],
-  ["0", /\b(?:cant|cannot|can not|can no longer|unable|not (?:at all )?able|couldnt|could not|no longer|impossible|not at all|gave up|given up|had to stop)\b/],
+  ["0", /\b(?:cant|cannot|can not|can no longer|unable|not (?:at all )?able|(?:hasnt|havent) been able|couldnt|could not|no longer|impossible|not at all|gave up|given up|had to stop)\b/],
   ["0", STOPS],
   // How hard is it, then? That is for the person to say.
   ["?", /\b(?:difficulty|difficulties|difficult|trouble|struggl\w*|hard|tricky|awkward|painful)\b/],
@@ -293,7 +293,7 @@ export function factsIn(text, question, words) {
   const cast = new Cast(text, parts, able);
   const theirs = parts.filter(({ unknown }) => !unknown);
   // "How many women can do it? Her husband can't": he is not one of those that were asked for.
-  const sex = sexIn(theirs, cast);
+  const sex = sexIn(theirs.filter(({ asks }) => asks), cast);
   if (cast.patient?.sex && sex && cast.patient.sex !== sex) cast.patient = null;
   const found = {
     now: nowIn(theirs, cast, question, words),
@@ -335,8 +335,10 @@ function itemsOf(text) {
     .replace(/\b(?:every )?now and (?:then|again)\b|\bon and off\b/gi, "sometimes")
     .replace(/\banything but\b/gi, "not")
     .replace(/\bcan neither\b/gi, "can't")
+    .replace(/\b(?:anxious|anxiety|depress(?:ed|ion)|low|down) (?:or|and) (?:anxious|anxiety|depress(?:ed|ion)|low|down)(?=\s*:)/gi, "anxious")
+    .replace(/\b(disability(?: status)?|disabled)\s*(?:(?:=|->|[-–])\s+|\?\s*(?=(?:yes|no|none|not)\b))/gi, "$1: ")
     .replace(DEGREE_AFTER, (_, what, when, how) => `${{ none: "no", "a lot": "a lot of" }[how.toLowerCase()] ?? how} ${what}${when}`);
-  const pieces = whole.split(/([.!?;|\n]+)|:\s+(?=(?:i|my|he|she|his|her|we|our)\b)/i);
+  const pieces = whole.split(/([.!?;|\n]+)|(?<!\bdisab\w*(?: \w+)?):\s+(?=(?:i|my|he|she|his|her|we|our)\b)/i);
   return pieces.flatMap((sentence, i) => (i % 2 ? [] : partsOf(sentence, (pieces[i + 1] ?? "").includes("?") || HOW_MANY.test(sentence) || WONDERS.test(sentence))));
 }
 
@@ -377,7 +379,7 @@ function partsOf(sentence, isQuestion) {
     const { text } = fold(pieces[i]), [, named, rest] = LABEL.exec(pieces[i]) ?? [];
     if (named) label = fold(named).text;
     if (saysAnew(fold(rest ?? pieces[i]).text) && !NOW_LABEL.test(label)) label = "";
-    if (text) parts.push({ text, label, asks: HOW_MANY.test(sentence), asksNow: asksNow(sentence), joined: (pieces[i - 1] || "").trim().toLowerCase() });
+    if (text) parts.push({ text, label, heading: named ? fold(named).text : "", asks: HOW_MANY.test(sentence), asksNow: asksNow(sentence), joined: (pieces[i - 1] || "").trim().toLowerCase() });
   }
   parts.forEach((part, i) => {
     part.isLast = i === parts.length - 1;
@@ -433,11 +435,20 @@ function inListWithOr(parts, i) {
   return next !== undefined && ["or", "nor"].includes(next.joined);
 }
 
+/** "Disability: none mentioned", "Disability: uses a stick": before a colon the word says nothing yet. A yes, a no or a degree behind it does. */
+const HOW_MUCH = "(?:very )?(?:slight|mild|minor|some|moderate|significant|considerable|severe|registered)";
+const WHO_SAYS = "(?:(?:i|he|she|they) (?:has|have|says?|said) )?";
+const SAYS_YES = new RegExp(`^${WHO_SAYS}(?:yes|one|present|true|positive)\\b|^${HOW_MUCH}(?: to ${HOW_MUCH})?$|\\bimpairment\\b`);
+const SAYS_NO = new RegExp(`^${WHO_SAYS}(?:no|none|nil|absent|false|negative|not (?:any|present|at all))$|^${WHO_SAYS}(?:no|none)\\b(?! (?:\\w+ )?(?:one|info\\w*|details?|mention\\w*|idea|data|answer|said|stated|reported|recorded|given|specified)\\b)`);
+const behind = (text) => (SAYS_NO.test(text) ? "no" : SAYS_YES.test(text) ? "yes" : null);
+
 /** What a part says about a word: "yes", "no", "?" when it can't be told, or null without the word. */
 function said(part, cast, cue) {
-  const { text, listed } = part;
+  const { heading, listed } = part, isHeading = cue === DISABLED && DISABLED.test(heading);
+  const text = isHeading ? " ".repeat(heading.length) + part.text.slice(heading.length) : part.text; // the places stay the same
   const at = cue.exec(text);
-  if (!at || !cast.isTheirs(part, at.index, at.index + at[0].length)) return null;
+  if (!at) return isHeading && cast.isTheirs(part, 0, heading.length) ? behind(text.trim()) : null;
+  if (!cast.isTheirs(part, at.index, at.index + at[0].length)) return null;
   const before = text.slice(0, at.index);
   const after = text.slice(at.index + at[0].length);
   if (DENIED.test(before) || DENIED_AFTER.test(after)) return "no";

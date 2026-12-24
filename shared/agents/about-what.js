@@ -43,6 +43,8 @@ const PLAIN = listOf(`
   thing things activity task twice once`);
 const DISABLED = /^(?:disab|handicap)/;
 export const isJoining = (word) => JOINING.has(word);
+/** "Now", "Great", "Cannot": words that nobody is called. */
+export const isCommon = (word) => JOINING.has(word) || PLAIN.has(word);
 
 /** What the pain and the trouble with it are called, where the question is how bad something is. */
 const PAIN = "pains?(?! (?:relief|killers?|reliev\\w*|medic\\w*|tablets?|management|clinic))|painful(?:ly)?|hurt\\w*|ach(?:es?|ing|y)|sore(?:ness)?|discomfort|uncomfortable|agony";
