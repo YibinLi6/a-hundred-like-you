@@ -2,7 +2,7 @@
   {
     "ref": "H01",
     "title": "After a new knee: signs that need a call at once",
-    "says": "Call 999 or go to A&E if it is suddenly hard to breathe, your chest hurts, or you think something is seriously wrong. Ask for an urgent GP appointment or call 111 if your leg throbs, cramps or swells more, or you have a fever or feel shivery. Do the same if the wound leaks, or if redness, swelling or pain in the knee gets worse or does not get better. Call 111 if the knee locks, gives way or can't take your weight. Don't drive to A&E yourself.",
+    "says": "Call 999 or go to A&E if it gets hard to breathe, your chest hurts, you can't stop shivering, or something feels seriously wrong. Ask for an urgent GP appointment or call 111 if your leg throbs, cramps or swells more, or you have a fever. Do the same if the wound leaks, or if redness, swelling or pain in the knee gets worse or does not get better. Call 111 if the knee locks, gives way or can't take your weight. Don't drive to A&E yourself.",
     "joints": ["knee"],
     "goals": [],
     "situations": ["after"],
@@ -12,15 +12,18 @@
       {
         "call": "Call 999 or go to A&E",
         "if": [
-          "it is suddenly hard to breathe, or you are breathing very fast",
+          "it gets hard to breathe, or you are breathing very fast",
+          "your leg hurts or swells and you feel short of breath",
           "your chest or upper back hurts",
           "your heart is beating very fast, or you have passed out",
+          "you have a very high or very low temperature, or can't stop shivering",
           "you are confused or not making sense, or your speech is slurred",
           "your skin turns blue, pale or blotchy (on black or brown skin, look at the palms or soles)",
           "you have a rash that does not fade when you press it",
+          "your leg looks bent or twisted after a fall or an injury",
           "you feel unwell and think that something is seriously wrong"
         ],
-        "why": "It could be a blood clot in the lungs, or an infection that has spread. Don't drive yourself. Ask someone to take you, or ask 999 for an ambulance. Take your medicines with you."
+        "why": "It could be a blood clot in the lungs, a broken bone, or an infection that has spread. Older people can have such an infection without a fever. Don't drive yourself. Ask someone to take you, or ask 999 for an ambulance. Take your medicines with you."
       },
       {
         "call": "Call 999",
@@ -35,7 +38,7 @@
         "if": [
           "your leg throbs or cramps",
           "one leg, often the calf, swells more than before, feels hot, or turns red, blue or darker (harder to see on black or brown skin)",
-          "you have a high temperature, or you feel hot, cold or shivery",
+          "you have a high temperature, or feel hot, cold or shivery, but are not very ill",
           "the wound leaks or has pus coming out",
           "redness, soreness, swelling or pain in the knee gets worse or does not get better",
           "you are coughing up blood"
@@ -49,7 +52,7 @@
           "you can't move the knee or put any weight on it",
           "the knee is very painful, badly swollen or has changed shape",
           "you have had a fall and are hurt or feel unwell",
-          "you have hit your head and take blood thinners"
+          "you have knocked your head without falling, and you take blood thinners"
         ],
         "why": "They can tell you where to get help. Call 111 too if you are not sure whether to call 999."
       }
@@ -65,17 +68,18 @@
       { "source": "NHS, Getting back to normal after surgery", "year": 2024, "url": "https://www.nhs.uk/tests-and-treatments/having-surgery/recovery/", "basis": "official advice" },
       { "source": "NHS, Sepsis", "year": 2026, "url": "https://www.nhs.uk/conditions/sepsis/", "basis": "official advice" },
       { "source": "NHS, Knee pain", "year": 2023, "url": "https://www.nhs.uk/symptoms/knee-pain/", "basis": "official advice" },
+      { "source": "NHS, Broken leg", "year": 2025, "url": "https://www.nhs.uk/conditions/broken-leg/", "basis": "official advice" },
       { "source": "NHS, Falls", "year": 2025, "url": "https://www.nhs.uk/conditions/falls/", "basis": "official advice" },
       { "source": "NHS, Head injury and concussion", "year": 2025, "url": "https://www.nhs.uk/conditions/head-injury-and-concussion/", "basis": "official advice" },
       { "source": "NHS, When to call 999", "year": 2023, "url": "https://www.nhs.uk/nhs-services/urgent-and-emergency-care-services/when-to-call-999/", "basis": "official advice" }
     ],
     "ask": "Which number should I call, day or night, if something worries me after the operation?",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   {
     "ref": "H02",
     "title": "After a new hip: signs that need a call at once",
-    "says": "Call 999 or go to A&E if it is suddenly hard to breathe, your chest hurts, or you think something is seriously wrong. Do the same if the hip suddenly hurts very badly and you can't stand on it, or if the leg suddenly looks shorter or turned. After a fall, very bad hip pain alone is enough. Ask for an urgent GP appointment or call 111 if your hip or leg throbs, cramps or swells more, or you have a fever. Do that too if the wound leaks, or redness or pain gets worse. Don't drive to A&E yourself.",
+    "says": "Call 999 or go to A&E if it gets hard to breathe, your chest hurts, you can't stop shivering, or something feels seriously wrong. Do the same if the hip suddenly hurts very badly, with or without a fall, or you can't stand on it. The same goes if the leg suddenly looks shorter or turned. Ask for an urgent GP appointment or call 111 if your hip or leg throbs, cramps or swells more, or you have a fever. Do that too if the wound leaks, or redness or pain gets worse. Don't drive to A&E yourself.",
     "joints": ["hip"],
     "goals": [],
     "situations": ["after"],
@@ -85,12 +89,14 @@
       {
         "call": "Call 999 or go to A&E",
         "if": [
-          "it is suddenly hard to breathe, or you are breathing very fast",
+          "it gets hard to breathe, or you are breathing very fast",
+          "your hip or leg hurts or swells and you feel short of breath",
           "your chest or upper back hurts",
           "your heart is beating very fast, or you have passed out",
-          "your new hip suddenly hurts very badly, with or without a fall, and you can't move it or stand on it",
+          "you have a very high or very low temperature, or can't stop shivering",
+          "your new hip suddenly hurts very badly, with or without a fall",
           "your leg suddenly looks shorter, or turned in or out",
-          "you can no longer walk or put weight on the leg, even without a fall",
+          "you can't move the hip, or can no longer walk or put weight on the leg, even without a fall",
           "you have very bad hip pain after a fall or an injury",
           "your hip or leg tingles or has lost feeling after a fall or an injury",
           "you are confused or not making sense, or your speech is slurred",
@@ -98,7 +104,7 @@
           "you have a rash that does not fade when you press it",
           "you feel unwell and think that something is seriously wrong"
         ],
-        "why": "It could be a blood clot in the lungs or an infection that has spread. It could also be a broken bone, or a new hip that has slipped out of place. Don't drive yourself. Ask someone to take you, or ask 999 for an ambulance. If you can't stand on the leg, call 999. Take your medicines with you."
+        "why": "It could be a blood clot in the lungs or an infection that has spread. Older people can have such an infection without a fever. It could also be a broken bone, or a new hip that has slipped out of place. Don't drive yourself. Ask someone to take you, or ask 999 for an ambulance. If you can't stand on the leg, call 999. Take your medicines with you."
       },
       {
         "call": "Call 999",
@@ -113,10 +119,9 @@
         "if": [
           "your hip or leg throbs or cramps",
           "one leg, often the calf, swells more than before, feels hot, or turns red, blue or darker (harder to see on black or brown skin)",
-          "you have a high temperature, or you feel hot, cold or shivery",
+          "you have a high temperature, or feel hot, cold or shivery, but are not very ill",
           "the wound leaks or has pus coming out",
           "redness, soreness, swelling or pain in the hip or leg gets worse or does not get better",
-          "very bad hip pain starts suddenly, but you can still stand and walk",
           "your hip is swollen and hot, or the skin around it changes colour",
           "you are coughing up blood"
         ],
@@ -126,7 +131,7 @@
         "call": "Call 111",
         "if": [
           "you have had a fall and are hurt or feel unwell",
-          "you have hit your head and take blood thinners",
+          "you have knocked your head without falling, and you take blood thinners",
           "you are not sure whether to call 999"
         ],
         "why": "They can tell you where to get help."
@@ -150,7 +155,7 @@
       { "source": "NHS, When to call 999", "year": 2023, "url": "https://www.nhs.uk/nhs-services/urgent-and-emergency-care-services/when-to-call-999/", "basis": "official advice" }
     ],
     "ask": "Which number should I call, day or night, if something worries me after the operation?",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   {
     "ref": "H03",

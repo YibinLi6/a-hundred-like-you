@@ -12,13 +12,18 @@ The recovery cards pass on official advice for England. For every card this page
 
 ## H01 After a new knee: signs that need a call at once
 
-Read: NHS, [Complications of a knee replacement](https://www.nhs.uk/tests-and-treatments/knee-replacement/complications/), [Pulmonary embolism](https://www.nhs.uk/conditions/pulmonary-embolism/), [DVT](https://www.nhs.uk/conditions/deep-vein-thrombosis-dvt/), [Getting back to normal after surgery](https://www.nhs.uk/tests-and-treatments/having-surgery/recovery/), [Sepsis](https://www.nhs.uk/conditions/sepsis/), [Knee pain](https://www.nhs.uk/symptoms/knee-pain/), [Falls](https://www.nhs.uk/conditions/falls/), [Head injury and concussion](https://www.nhs.uk/conditions/head-injury-and-concussion/), [When to call 999](https://www.nhs.uk/nhs-services/urgent-and-emergency-care-services/when-to-call-999/).
+Read: NHS, [Complications of a knee replacement](https://www.nhs.uk/tests-and-treatments/knee-replacement/complications/), [Pulmonary embolism](https://www.nhs.uk/conditions/pulmonary-embolism/), [DVT](https://www.nhs.uk/conditions/deep-vein-thrombosis-dvt/), [Getting back to normal after surgery](https://www.nhs.uk/tests-and-treatments/having-surgery/recovery/), [Sepsis](https://www.nhs.uk/conditions/sepsis/), [Broken leg](https://www.nhs.uk/conditions/broken-leg/), [Knee pain](https://www.nhs.uk/symptoms/knee-pain/), [Falls](https://www.nhs.uk/conditions/falls/), [Head injury and concussion](https://www.nhs.uk/conditions/head-injury-and-concussion/), [When to call 999](https://www.nhs.uk/nhs-services/urgent-and-emergency-care-services/when-to-call-999/).
 
 | On the card | Where it stands, and what the page says |
 |---|---|
-| 999 or A&E: suddenly hard to breathe, pain in the chest or upper back, very fast heartbeat, passed out | Pulmonary embolism, "When and where to get medical help", box "Call 999 or go to A&E if" |
+| 999 or A&E: it gets hard to breathe, pain in the chest or upper back, very fast heartbeat, passed out | Pulmonary embolism, "When and where to get medical help", box "Call 999 or go to A&E if" |
 | 999 or A&E: breathing very fast, confused or not making sense, slurred speech, skin blue, pale or blotchy (palms or soles on black or brown skin), a rash that does not fade when you press it | Sepsis, box "Call 999 or go to A&E if", the list "An adult or child aged 5 years or over" |
+| 999 or A&E: a very high or very low temperature | Sepsis, the same list, fourth line. It also names feeling hot or cold to the touch, and shivery |
+| 999 or A&E: can't stop shivering | Sepsis, "Symptoms of sepsis in adults", second line, and the shivering in the box |
+| Older people can have such an infection without a fever | Sepsis, "Symptoms of sepsis in adults", the line on temperature: a high one is less common in older people |
 | 999 or A&E: unwell, and you think that something is seriously wrong | Sepsis, the note "Trust your instincts", which asks for medical help at once. The box "Call 999 or go to A&E if" ends with symptoms that worry you |
+| 999 or A&E: the leg hurts or swells and you feel short of breath | Complications and DVT, the box "Call 999 or go to A&E if" on each page |
+| 999 or A&E: the leg looks bent or twisted after a fall or an injury | Broken leg, box "Call 999 or go to A&E if", first line |
 | Don't drive, ask someone or 999, take your medicines | Complications, the note below the box "Call 999 or go to A&E" |
 | 999: fallen and can't get up, or head, neck, back or hip may be hurt | Falls, box "Call 999" |
 | Nobody should lift you, keep warm | Falls, the text in the same box and "If you do not feel able to get up" |
@@ -27,16 +32,18 @@ Read: NHS, [Complications of a knee replacement](https://www.nhs.uk/tests-and-tr
 | Urgent GP appointment or 111: coughing up blood | Pulmonary embolism, box with the same name |
 | 111: knee locks, gives way, clicks painfully, can't move or take weight, very painful, badly swollen, changed shape | Knee pain, "Get advice from 111 now" |
 | 111: fallen and hurt or unwell | Falls, box "Get help from NHS 111" |
-| 111: hit your head while you take blood thinners | Head injury and concussion, box "Get help from NHS 111 if", third line |
+| 111: a knock on the head without a fall, while you take blood thinners | Head injury and concussion, box "Get help from NHS 111 if", third line |
 | 111 if you are not sure about 999 | When to call 999, first box |
 
-Where the pages differ: the page on complications asks for 999 if trouble breathing or chest pain comes with a painful, swollen leg. The page on clots in the lungs asks for 999 without any sign in the leg. The card follows the second, because it calls for help sooner. The page on sepsis also counts a very high temperature and shivering as signs for 999. The page on complications sends them to an urgent GP appointment or 111. The card follows that page, because it was written for people with a new knee.
+Where the pages differ: the page on clots in the lungs asks for 999 when the trouble with breathing comes on suddenly. The page on complications and the page on DVT ask for it with any trouble breathing, if the leg hurts and swells too. After the operation nearly every leg does, so the card says "it gets hard to breathe" and does not ask how fast.
+
+The page on sepsis sends a very high or very low temperature, and feeling shivery, to 999 or A&E. The page on complications sends a high temperature, and feeling hot, cold or shivery, to an urgent GP appointment or 111. The card keeps both. What is very high, very low or can't be stopped is for 999. The rest is for the GP or 111, as long as you are not very ill. Where the line runs between the two is in our words.
 
 The page on DVT speaks of swelling in one leg. After the operation that leg is swollen anyway, so the card says "more than before", as the page on complications does for the knee. The page on getting back to normal wants signs of a clot in the leg to be seen at once and names no number. The card follows the page on DVT, which does.
 
-A fall in which the head may be hurt is for 999, as the page on falls says. The line about 111 is for any other knock to the head.
+A fall in which the head may be hurt is for 999, as the page on falls says. The line about 111 is for a knock on the head without a fall.
 
-"A fever or feel shivery" is our short form for a high temperature, or feeling hot, cold or shivery. That your hospital may have its own number is our own remark.
+"A fever" is our short form for a high temperature, or feeling hot, cold or shivery. "Something feels seriously wrong" is short for the note "Trust your instincts". That your hospital may have its own number is our own remark.
 
 Left out: the signs of sepsis in small children, and swollen veins as a sign of a clot. Bleeding that will not stop is on card H11.
 
@@ -46,24 +53,28 @@ Read: NHS, [Complications of a hip replacement](https://www.nhs.uk/tests-and-tre
 
 | On the card | Where it stands, and what the page says |
 |---|---|
-| 999 or A&E: suddenly hard to breathe, pain in the chest or upper back, very fast heartbeat, passed out | Pulmonary embolism, "When and where to get medical help", box "Call 999 or go to A&E if" |
+| 999 or A&E: it gets hard to breathe, pain in the chest or upper back, very fast heartbeat, passed out | Pulmonary embolism, "When and where to get medical help", box "Call 999 or go to A&E if" |
 | 999 or A&E: breathing very fast, confused or not making sense, slurred speech, skin blue, pale or blotchy (palms or soles on black or brown skin), a rash that does not fade when you press it | Sepsis, box "Call 999 or go to A&E if", the list "An adult or child aged 5 years or over" |
+| 999 or A&E: a very high or very low temperature | Sepsis, the same list, fourth line. It also names feeling hot or cold to the touch, and shivery |
+| 999 or A&E: can't stop shivering | Sepsis, "Symptoms of sepsis in adults", second line, and the shivering in the box |
+| Older people can have such an infection without a fever | Sepsis, "Symptoms of sepsis in adults", the line on temperature: a high one is less common in older people |
 | 999 or A&E: unwell, and you think that something is seriously wrong | Sepsis, the note "Trust your instincts", which asks for medical help at once. The box "Call 999 or go to A&E if" ends with symptoms that worry you |
+| 999 or A&E: the hip or leg hurts or swells and you feel short of breath | Complications, box "Call 999 or go to A&E if". DVT, the same box |
 | 999 or A&E: very bad hip pain after a fall or injury, can't walk or put weight on the leg, tingling or lost feeling after an injury | Hip pain in adults, box "Call 999 or go to A&E" |
-| 999 or A&E: the new hip suddenly hurts very badly and you can't move it or stand on it, or the leg suddenly looks shorter or turned | Royal National Orthopaedic Hospital, "At home after hip replacement surgery", the line that begins with "Signs of dislocation". It wants this seen urgently at an urgent care centre. That the card says 999 or A&E follows nhs.uk: Hip pain in adults, the same box, second line, and Broken hip, where a leg that looks shorter or lies at an odd angle is a sign, with the same box |
+| 999 or A&E: the new hip suddenly hurts very badly, you can't move it or stand on it, or the leg suddenly looks shorter or turned | Royal National Orthopaedic Hospital, "At home after hip replacement surgery", the line that begins with "Signs of dislocation". It wants this seen urgently at an urgent care centre. That the card says 999 or A&E follows nhs.uk: Hip pain in adults, the same box, second line, and Broken hip, where a leg that looks shorter or lies at an odd angle is a sign, with the same box |
 | Don't drive, ask someone or 999, take your medicines | Hip pain in adults, the note below the same box |
 | If you can't stand on the leg, call 999 | Broken hip, the note below the box: call 999 and ask for an ambulance |
 | 999: fallen and can't get up, or head, neck, back or hip may be hurt | Falls, box "Call 999" |
 | Nobody should lift you, keep warm | Falls, the text in the same box and "If you do not feel able to get up" |
 | Urgent GP appointment or 111: throbbing or cramps in the hip or leg, high temperature or hot, cold, shivery, leaking wound or pus, hip or leg getting worse or not better | Complications, box "Ask for an urgent GP appointment or get help from NHS 111" |
-| Urgent GP appointment or 111: very bad pain that starts suddenly while you can still stand and walk, hip swollen and hot, skin changes colour | Hip pain in adults, box with the same name. Its first line is about sudden pain without a fall |
+| Urgent GP appointment or 111: hip swollen and hot, skin changes colour | Hip pain in adults, box with the same name |
 | Urgent GP appointment or 111: one leg, often the calf, swells more, feels hot, or turns red, blue or darker | DVT, "Symptoms of DVT", second and third line, and the box "Ask for an urgent GP appointment or get help from NHS 111 if". Pulmonary embolism, "Symptoms", the sentences below the list: usually the calf, and harder to see on black or brown skin. That the leg can feel hot stands in Getting back to normal, "How to tell if you might have a blood clot" |
 | Urgent GP appointment or 111: coughing up blood | Pulmonary embolism, box with the same name |
 | 111: fallen and hurt or unwell | Falls, box "Get help from NHS 111" |
-| 111: hit your head while you take blood thinners | Head injury and concussion, box "Get help from NHS 111 if", third line |
+| 111: a knock on the head without a fall, while you take blood thinners | Head injury and concussion, box "Get help from NHS 111 if", third line |
 | 111 if you are not sure about 999 | When to call 999, first box |
 
-Where the pages differ: as for H01. On a new hip that slips out of place, none of the NHS pages we read says everything. The page on complications says that it can happen, and that it can hurt, swell or click. For any worry about the hip it names the GP or the care team, and it says nothing about sudden pain. The page on hip pain is not about new hips. It sends sudden, very bad pain without a fall to an urgent GP appointment or 111, and everyone who can't walk or put weight on the leg to 999 or A&E. With a new hip, sudden pain can mean that the joint is out of place. So the card keeps the slower advice only for people who can still stand and walk.
+Where the pages differ: as for H01. On a new hip that slips out of place, none of the NHS pages we read says everything. The page on complications says that it can happen, and that it can hurt, swell or click. For any worry about the hip it names the GP or the care team, and it says nothing about sudden pain. The page on hip pain is not about new hips. It sends sudden, very bad pain without a fall to an urgent GP appointment or 111, and everyone who can't walk or put weight on the leg to 999 or A&E. With a new hip, sudden pain can mean that the joint is out of place: it is the first of the signs that the Royal National Orthopaedic Hospital names, and it wants them seen urgently. So the card sends each of these signs alone to 999 or A&E, sudden, very bad pain too, even if you can still stand.
 
 The card says that the leg "suddenly" looks shorter, because a small difference between the legs can also come from the operation itself. The page on complications and the Royal National Orthopaedic Hospital both say so.
 
