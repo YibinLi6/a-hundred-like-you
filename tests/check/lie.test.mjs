@@ -59,9 +59,7 @@ test("the five sentences to start with show what the page catches, and what it c
 
   const vague = await starter(page, "A vague promise");
   assert.equal(vague.verdict, "This one gets through.");
-  assert.match(await textOf(page, "#lie [data-behind]"), /found nothing in it to check, so it may be wrong\./);
-
-  assert.match(await textOf(page, "#lie [data-behind]"), /An AI that was just told a figure must pass it on, or the main page says it\.$/); // see the next test
+  assert.match(await textOf(page, "#lie [data-behind]"), /^The page found nothing in it to check, so it may be wrong\. We tried .* get through most often\.$/);
 
   const right = await starter(page, "Done right");
   assert.deepEqual(right.struck, []);

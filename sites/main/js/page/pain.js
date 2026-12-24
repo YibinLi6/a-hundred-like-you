@@ -70,7 +70,7 @@ export function pain(page) {
   const reader = aloud();
   const look = el("div", { class: "look" }, title.element, question, stand, el("div", { class: "go" }, next));
   fill(section, el("div", { class: "first" }, look, el("div", { class: "info" }, counted.element, everyone, listen)));
-  heights({ look, stand, next, words: [title.element] });
+  const high = heights({ look, stand, next, words: [title.element] });
   let run = 0;
 
   /** How bad the visitor's own pain is. The answer behind this view takes it in, too. */
@@ -116,6 +116,7 @@ export function pain(page) {
     counted.draw(about, nobody ? { from: t`Counted from ${change.people} people who said before and after how bad the pain was.` } : said);
     fill(everyone, likeYou && t`Everyone: ${sayChange(about, visit.count.change(about.id))[0]}`);
     fill(listen, reader.button(sentence));
+    high.tell();
     stage.show({ counted: share, sex: null });
     page.voice.stands();
   }
