@@ -68,7 +68,7 @@ test("the README names the size that the guard adds to a page, and the number of
     const [first, later] = [true, false].map((isFirst) => size(files.filter(({ name }) => (name === "page.js") === isFirst)));
     const readme = (await readFile(path.join(GUARD, "README.md"), "utf8")).replace(/\s+/g, " ");
     assert.ok(readme.includes(`Your page grows by ${first} KB, and it loads ${later} KB more with the first question (gzip).`), `${first} KB, then ${later} KB`);
-    assert.ok(readme.includes("with nine files and the licence") && files.length === 9, `${files.length} files`);
+    assert.ok(readme.includes("with ten files and the licence") && files.length === 10, `${files.length} files`);
   });
 });
 
