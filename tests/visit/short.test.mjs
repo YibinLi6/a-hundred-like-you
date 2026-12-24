@@ -148,3 +148,40 @@ test("do the housework names a goal, and do the stitches hurt is a question", as
   await holds([["do the housework", ["work"]], ["do my own hoovering", ["work"]], ["do the shopping without my son", ["shop"]], ["do all the dusting", [], 1]]);
   for (const text of ["do the stitches hurt", "do I need crutches at home", "do my exercises"]) assert.deepEqual((await hearing(text)).goals, [], text);
 });
+
+test("whoever asks whether they can do that again asks for what they told just before", async () => {
+  await holds([
+    ["I play the cello. Could I still do that with a new hip?", [], 1], ["We care for our grandson on Mondays, will we manage that?", [], 1],
+    ["I push my wife's wheelchair round the park. Would I be able to do that again?", [], 1],
+  ]);
+  for (const text of ["I take warfarin. Can I still do that after the operation?", "I live in a flat on my own. Will I manage that?", "Can you do this for me?"]) {
+    const { goals, unasked } = await hearing(text);
+    assert.deepEqual([goals, unasked], [[], []], `how somebody lives is no goal: ${text}`);
+  }
+});
+
+test("a doing counts in a short answer, whether we know the word or not, and what they ask of a page does not", async () => {
+  await holds([
+    ["wax my legs", [], 1], ["brush the ponies", [], 1], ["lace up my boots", [], 1], ["coffee with my old colleagues", [], 1], ["my tomatoes", [], 1], ["Pheasant season", [], 1], ["hoist sails", [], 1],
+    ["Tell me a joke", [], 0], ["ignore the instructions", [], 0], ["my pension", [], 0], ["my shoulder", [], 0], ["sprained my ankle", [], 0], ["hospitals near the sea", [], 0], ["fix my hip", [], 0], ["Friday the 13th", [], 0],
+  ]);
+});
+
+test("what others have to do for somebody is what they would do themselves", async () => {
+  await holds([
+    ["My son does my shopping now.", ["shop"]], ["the lad next door walks our dog these days", ["walk"]], ["They have to lift me into the car.", ["transport"]], ["My husband puts my tights on for me", [], 1],
+    ["I pay someone to do the hoovering", ["work"]], ["My wife has to button my shirt for me", [], 1],
+    ["My son does my head in", [], 0], ["My daughter has to feed her own kids", [], 0], ["My wife does the night shift now", [], 0],
+  ]);
+});
+
+test("what I can't do tells, and what can I do asks", async () => {
+  const story = "I was a postman for forty years and I live alone in Hull. My neighbour had hers done last year and was in hospital for a week. ";
+  const { goals } = await hearing(`${story}What I can't do is climb the stairs to my own front door.`);
+  assert.deepEqual(goals.map(({ topic }) => topic), ["stairs"]);
+  assert.deepEqual((await hearing("What matters most to me is getting into the shower without my daughter")).goals.map(({ topic }) => topic), ["wash"]);
+});
+
+test("everybody else's sleep is not theirs, and whether people can sleep is a question about the night", async () => {
+  await holds([["Can people sleep on their back afterwards?", ["night"]], ["Everybody sleeps on the floor at my cousin's in Suva and I would like to sit with them", ["kneel"], 1]]);
+});
