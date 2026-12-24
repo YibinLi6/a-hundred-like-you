@@ -42,6 +42,7 @@ test("everyday words find the card that answers them", () => {
   for (const [ref, text] of [
     ["H01", "Who do I ring if the knee is hot and I'm shivery?"], ["H06", "How long will they keep me in for a new hip?"], ["H07", "How do I get into a car after the operation?"],
     ["H08", "Which leg goes first on the stairs?"], ["H09", "What painkillers will I get?"], ["H10", "When do the staples come out?"], ["H12", "When can I have a shower?"], ["H15", "I can't wee since the operation"],
+    ["H01", "When should I worry?"], ["H04", "Who can help me at home?"], ["H04", "Do I need somebody with me at night?"], ["H04", "Brauche ich jemanden bei mir?"], ["H22", "When will I feel normal again?"],
     ["H16", "How far can I bend with my new hip?"], ["H17", "Should I use a stick at first?"], ["H19", "When can I drive again?"], ["H20", "When can I go back to my job?"], ["H21", "Is it safe to kneel on a new knee?"],
     ["E04", "Does physio work after a new knee?"], ["E10", "Is there anything that gets people back to their hobbies sooner?"], ["E16", "Does a new knee help you sleep better?"], ["E20", "Is it worth doing exercises before my knee operation?"], ["E22", "Can I choose another hospital if the wait is too long?"], ["E23", "What happens if I do without the operation?"],
     ["H08", "¿Qué pierna va primero en las escaleras?"], ["H19", "Wann darf ich wieder Auto fahren?"], ["H12", "Quand est-ce que je peux prendre une douche ?"], ["H10", "Quando mi tolgono i punti?"], ["H15", "Estou com prisão de ventre desde a operação."],
