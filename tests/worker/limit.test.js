@@ -129,7 +129,7 @@ test("a new day begins at 00:00 UTC, for the counter and for every copy", async 
 // --- The limit --------------------------------------------------------------------------------
 
 test("the limit is one setting, and without a number that can be read our free AI is off", async () => {
-  assert.equal(readSettings().vars.DAILY_NEURONS, 12_000);
+  assert.equal(readSettings().vars.DAILY_NEURONS, 10_000);
   for (const DAILY_NEURONS of [0, "0", "", undefined, null, "10,000", -5, Infinity]) {
     const { env, seen } = makeEnv(hi, { vars: { DAILY_NEURONS } });
     const heard = listen(env);

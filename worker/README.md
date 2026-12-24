@@ -91,12 +91,9 @@ at 00:00 UTC. A call like ours takes 11 neurons: eight of them had about 1,070 t
 
 | `DAILY_NEURONS` | A day costs, when it is used up | Calls like ours |
 | --- | --- | --- |
-| 12,000 on the free plan | nothing, because Cloudflare stops at 10,000 | 900 |
+| 10,000 on the free plan | nothing | 900 |
 | 50,000 | $0.44 | 4,600 |
 | 100,000 | $0.99 | 9,300 |
-
-On the free plan Cloudflare stops us before our own limit does. So what is left goes down to about
-15 percent there, and then to nothing at once.
 
 To change the limit, change the number and upload the relay again. With `0`, or with something that
 is no number, our free AI is off, and visitors read that it is used up for today. To see that
