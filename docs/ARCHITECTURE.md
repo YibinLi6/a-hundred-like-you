@@ -383,7 +383,7 @@ and `english.js` keeps all of this away from other languages: "mam 68 lat" is Po
 them when somebody begins to write (`learnEnglish` in `sites/main/js/life.js`), so the first screen stays light, and the
 desks never load them. How far it gets: ten AI helpers who did not know our questions wrote 400 first messages, and
 others wrote down what a careful reader hears in them. In the half that nobody who works on it has read, it hears two of
-three things that people want, and in one message of five also something that nobody said.
+three things that people want, and in one message of six also something that nobody said.
 `tests/visit/understanding.test.mjs` counts again with every change, and its bar may only rise.
 `review/understanding.md` has the figures and what is still misheard, and
 `node tests/visit/helpers/hear.mjs "I want to kneel"` shows what it hears in any sentence.
