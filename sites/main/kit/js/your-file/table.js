@@ -41,7 +41,7 @@ export function tableOf(text) {
 
   const empty = lines.length - filled.length;
   if (empty > 0) notes.push(empty === 1 ? "One empty line is left out." : `${number(empty)} empty lines are left out.`);
-  return { headings, rows, notes, tidy: kitReads(text, headings, rows) ? null : toCsv(headings, rows) };
+  return { headings, rows, notes, tidy: kitReads(text, headings, rows) ? null : toCsv({ headings, rows }) };
 }
 
 /** The sign that cuts the first lines most evenly. A tie goes to the rarer sign: commas are also in numbers. */
@@ -155,4 +155,4 @@ function kitReads(text, headings, rows) {
 }
 
 const quoted = (value) => (/[",\r\n]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value);
-const toCsv = (headings, rows) => [headings, ...rows].map((row) => `${row.map(quoted).join(",")}\r\n`).join("");
+export const toCsv = ({ headings, rows }) => [headings, ...rows].map((row) => `${row.map(quoted).join(",")}\r\n`).join("");

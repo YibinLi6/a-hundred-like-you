@@ -3,7 +3,10 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { after, test } from "node:test";
+import { parseCsv } from "../../kit/lib/csv.js";
+import { inTheirWords, parseWords } from "../../kit/lib/words.js";
 import { AGAIN } from "../../sites/main/kit/js/ask/json.js";
+import { answerFrom, layoutOf, rowsToCount, tally } from "../../sites/main/kit/js/kit.js";
 import { tellLoops } from "../loops.mjs";
 import { browser, openWorld, skip } from "./world.mjs";
 
@@ -149,6 +152,98 @@ test("what people only said before can be chosen as well, and the page says how 
   await until(page, "choices", "The catalogue will have the numbers from 3 to 7. If the scale is longer, add the rest there.");
 });
 
+/** Presses "Save" for a file and reads it. */
+async function saved(page, name) {
+  const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: `Save ${name}` }).click()]);
+  return readFile(await download.path(), "utf8");
+}
+const fileOf = (name, content) => ({ name, mimeType: name.endsWith(".json") ? "application/json" : "text/csv", buffer: Buffer.from(content, "latin1") });
+
+test("no figure is shown before the page has asked about a slip and about a 9", { skip }, async (t) => {
+  const page = await open(t, { expected: REFUSED });
+  const people = [...Array(30).fill("0;no trouble"), ...Array(20).fill("2;no trouble"), ...Array(19).fill("3;a lot of trouble"), "3;a lot of truoble", ...Array(10).fill("9;a lot of trouble")];
+  await page.setInputFiles("[data-picker]", fileOf("own.csv", `Pain before;Stairs after\n${people.join("\n")}\nTotal;80\n`));
+  await until(page, "opened", "80 people, 2 columns");
+  await until(page, "notes", 'Line 82 begins with "Total"');
+  await page.selectOption('[aria-label="Afterwards"]', { label: "Pain before (4 answers)" });
+  await page.selectOption('[aria-label="First thing that makes people alike"]', { label: "Stairs after (3 answers)" });
+  await page.getByRole("button", { name: "0 30" }).click();
+  await until(page, "leaves", "2 questions about your file are still open. Answer them first, or the figure may be wrong.");
+  assert.deepEqual([await page.locator("[data-mine]").textContent(), await page.locator("[data-give]").textContent()], ["", ""]);
+
+  const about = (text) => page.getByRole("group", { name: text });
+  await about('10 people have "9", far away from the other numbers. Does it mean that somebody did not answer?').getByRole("button", { name: "Yes, no answer" }).click();
+  await until(page, "leaves", "One question about your file is still open. Answer it first");
+  await about('"a lot of truoble" looks like a slip of "a lot of trouble". Is it the same?').getByRole("button", { name: "Yes, the same" }).click();
+  await until(page, "mine", "30 of 70 people gave an answer that counts");
+  assert.deepEqual(JSON.parse(await saved(page, "words.json")), { columns: {}, answers: { "Pain before": { 9: "" }, "Stairs after": { "a lot of truoble": "a lot of trouble" } } });
+  const catalogue = JSON.parse(await saved(page, "catalogue.json"));
+  assert.ok(!catalogue.noAnswer.includes("9"), "a 9 can be a good number at another clinic, or in the next column");
+  assert.deepEqual(catalogue.traits["stairs-after"].bins, ["no trouble", "a lot of trouble", "?"]);
+
+  await about("far away").getByRole("button", { name: "No, it is a number like the others" }).click();
+  await until(page, "mine", "30 of 80 people");
+});
+
+test("a hospital with other words works with its group's catalogue, and the kit counts the same with the page's file", { skip }, async (t) => {
+  const page = await open(t, { expected: REFUSED });
+  const question = { id: "stairs", name: "Stairs", after: "Stairs after", before: "Stairs before", levels: ["no trouble", "some trouble", "cannot do it"], counted: ["no trouble"], traits: ["now", "age"] };
+  const catalogue = { traits: { now: { bins: ["no trouble", "some trouble", "cannot do it", "?"] }, age: { bins: ["69 or less", "70 or more", "?"], column: "Age", map: { "69 or less": ["61", "65"], "70 or more": ["72", "80"] } } }, questions: [question] };
+  const people = ["61;geht nicht;kein Problem", "65;etwas M\u00fche;kein Problem", "72;geht nicht;etwas M\u00fche", "80;geht nicht;geht nicht", "72;k.A.;kein Problem", "61;geht nicht;kien Problem", "65;etwas M\u00fche;"];
+  const own = `Age;Treppe vorher;Treppe nachher\n${people.join("\n")}\n`;
+
+  // It may come before the own file, and one that is broken is no harm to a file that is open.
+  await page.setInputFiles("[data-picker]", fileOf("catalogue.json", JSON.stringify(catalogue)));
+  await until(page, "problem", "catalogue.json is your group's catalogue. Now drop your own file here.");
+  await page.setInputFiles("[data-picker]", fileOf("klinik.csv", own));
+  await until(page, "opened", "7 people, 3 columns");
+  await until(page, "group", "catalogue.json is your group's catalogue.");
+  await page.setInputFiles("[data-picker]", fileOf("desk.public.json", JSON.stringify({ code: "NORTH" })));
+  await until(page, "group", "desk.public.json is no catalogue that the kit can use. The catalogue has no questions.");
+  await until(page, "leaves", "2 questions about your file are still open."); // the ages have the same name in both
+
+  await page.selectOption('[aria-label="Your column for Stairs before"]', { label: "Treppe nachher" });
+  await page.selectOption('[aria-label="Your column for Stairs after"]', { label: "Treppe nachher" });
+  await until(page, "choices", 'You also chose "Treppe nachher" for "Stairs before". Each column can stand for one only.');
+  await page.selectOption('[aria-label="Your column for Stairs before"]', { label: "Treppe vorher" });
+  const means = async (own, theirs) => page.getByLabel(`What "${own}" means`, { exact: true }).first().selectOption({ label: theirs });
+  await means("kein Problem", "no trouble");
+  await means("etwas M\u00fche", "some trouble");
+  await means("geht nicht", "cannot do it");
+  await until(page, "leaves", "One question about your file is still open."); // a word in both columns is asked about once
+  await means("kien Problem", "no trouble");
+  await until(page, "mine", "of 6 people gave an answer that counts");
+  assert.equal(await page.getByRole("button", { name: "Save catalogue.json" }).count(), 0, "the group has it");
+
+  const words = parseWords(await saved(page, "words.json"), catalogue);
+  assert.deepEqual(words.columns, { "Stairs after": "Treppe nachher", "Stairs before": "Treppe vorher" });
+  assert.equal(words.answers["Stairs before"]["k.A."], "", "no catalogue has every word for no answer");
+  const sheet = inTheirWords({ name: "klinik.csv", ...parseCsv(own) }, words), counts = tally(catalogue, question, [rowsToCount(catalogue, sheet, "KLINIK")]);
+  const { can, people: answered } = answerFrom(layoutOf(catalogue, question), counts).everyone;
+  assert.deepEqual([can, answered], [4, 6]);
+  assert.match(await text(page, "mine"), /^4\s+of 6 people/);
+
+  await page.getByRole("button", { name: "Work without it" }).click();
+  await until(page, "group", "Does your group have a catalogue already?");
+  assert.equal(await page.locator('[aria-label="Afterwards"]').count(), 1);
+});
+
+test("the answers can be put in order, from best to worst", { skip }, async (t) => {
+  const page = await open(t, { expected: REFUSED });
+  await page.setInputFiles("[data-picker]", fileOf("own.csv", `Sex,Stairs after\n${"f,some trouble\nm,some trouble\nf,some trouble\nm,cannot do it\nf,cannot do it\nm,no trouble\n".repeat(10)}`));
+  await until(page, "opened", "60 people");
+  await page.selectOption('[aria-label="Afterwards"]', { label: "Stairs after (3 answers)" });
+  await page.getByRole("button", { name: "no trouble 10" }).click();
+  assert.deepEqual(JSON.parse(await saved(page, "catalogue.json")).questions[0].levels, ["some trouble", "cannot do it", "no trouble"], "the most frequent one first");
+  await page.getByRole("button", { name: "Put them in order" }).click();
+  await until(page, "choices", "Press the best answer first");
+  await page.getByRole("button", { name: "no trouble", exact: true }).click();
+  await page.getByRole("button", { name: "some trouble", exact: true }).click();
+  await until(page, "choices", "From best to worst.");
+  const { levels, counted } = JSON.parse(await saved(page, "catalogue.json")).questions[0];
+  assert.deepEqual([levels, counted], [["no trouble", "some trouble", "cannot do it"], ["no trouble"]]);
+});
+
 test("a file with too many people in one square gets a sentence, and another choice brings the table back", { skip }, async (t) => {
   const page = await open(t, { expected: REFUSED });
   await page.setInputFiles("[data-picker]", { name: "large.csv", mimeType: "text/csv", buffer: Buffer.from(`Pain after,Sex\n${"low,f\nlow,m\nlow,m\n".repeat(12_000)}high,f\n`) });
@@ -211,7 +306,7 @@ test("a file can be dropped anywhere, and what is no table is named for what it 
     for (const kind of ["dragover", "drop"]) document.querySelector("h1").dispatchEvent(new DragEvent(kind, { dataTransfer, bubbles: true, cancelable: true }));
   }, files);
   await drop([{ name: "a.csv", content: "A,B\n1,2\n" }, { name: "b.csv", content: "A,B\n1,2\n" }]);
-  await until(page, "problem", "Please drop one file at a time.");
+  await until(page, "problem", "Please drop one file at a time, or your file together with your group's catalogue.");
   await drop([{ name: "report.csv", content: "%PDF-1.7" }]);
   await until(page, "problem", "This is a PDF.");
   assert.equal(await page.evaluate(() => document.activeElement.dataset.problem), "", "the sentence has the focus");

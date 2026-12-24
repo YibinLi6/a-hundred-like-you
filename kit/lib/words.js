@@ -9,24 +9,28 @@ import { shown } from "./text.js";
 /**
  * Every column that a catalogue reads, and the answers it knows there.
  *
- * :return: a Map from the name of the column to { answers, isOptional }. `answers` is a list, or null for
- *   a column whose values are not answers. A desk's file may lack an optional one
+ * :return: a Map from the name of the column to { answers, none, hasOthers, isOptional }. `answers` is a
+ *   list, or null for a column whose values are not answers. `none` lists what the catalogue itself counts
+ *   as no answer there. With `hasOthers`, a value that is in neither list is no slip: these people are not
+ *   asked for, or have not got what is counted. A desk's file may lack an optional column
  */
-export function columnsIn({ rows = {}, traits = {}, questions }) {
+export function columnsIn({ rows = {}, traits = {}, noAnswer = [], questions }) {
   const columns = new Map();
-  const add = (name, answers) => {
-    const known = columns.get(name)?.answers ?? [];
-    columns.set(name, { answers: [...known, ...answers.filter((answer) => !known.includes(answer))], isOptional: false });
+  const add = (name, answers, { none = [], hasOthers = false } = {}) => {
+    const known = columns.get(name) ?? { answers: [], none: ["", "?", ...noAnswer], hasOthers };
+    const both = (list, more) => [...new Set([...list, ...more])];
+    columns.set(name, { answers: both(known.answers, answers), none: both(known.none, none), hasOthers: known.hasOthers && hasOthers, isOptional: false });
   };
   for (const { after, before, levels, traits: names } of questions) {
     add(after, levels);
     for (const { column, countOf, equals, ...trait } of names.map((name) => traits[name])) {
-      if (countOf) countOf.forEach((each) => add(each, [equals]));
-      else add(column ?? before, Object.entries(valuesOf(trait)).flatMap(([bin, values]) => (bin === "?" ? [] : values)));
+      const { "?": none, ...groups } = countOf ? {} : valuesOf(trait);
+      if (countOf) countOf.forEach((each) => add(each, [equals], { hasOthers: true }));
+      else add(column ?? before, Object.values(groups).flat(), { none });
     }
   }
-  if (rows.column) add(rows.column, rows.keep);
-  if (rows.deskColumn && !columns.has(rows.deskColumn)) columns.set(rows.deskColumn, { answers: null, isOptional: true });
+  if (rows.column) add(rows.column, rows.keep, { hasOthers: true });
+  if (rows.deskColumn && !columns.has(rows.deskColumn)) columns.set(rows.deskColumn, { answers: null, none: [], hasOthers: true, isOptional: true });
   return columns;
 }
 

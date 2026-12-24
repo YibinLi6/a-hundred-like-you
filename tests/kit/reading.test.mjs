@@ -70,7 +70,7 @@ test("slips of the pen are found, and words that only look alike are not", () =>
   const slips = (values, known) => slipsIn(Object.entries(values).map(([text, people]) => ({ text, people })), known).map(({ text, meant }) => `${text} > ${meant}`);
   assert.deepEqual(slips({ "no trouble": 160, "a lot of trouble": 90, "a lot of truoble": 1, "No Trouble": 2, "a litle trouble": 1, "a little trouble": 80 }),
     ["a lot of truoble > a lot of trouble", "No Trouble > no trouble", "a litle trouble > a little trouble"]);
-  assert.deepEqual(slips({ "can do it": 100, "can't do it": 9, typical: 90, atypical: 3, "type I": 90, "type II": 3, "ward 3A": 90, "ward 3B": 3, mild: 90, wild: 1, "10-12": 90, 1012: 1, possible: 90, impossible: 2, "": 3, "-": 2 }), []);
+  assert.deepEqual(slips({ "can do it": 100, "can't do it": 9, typical: 90, atypical: 3, "type I": 90, "type II": 3, "ward 3A": 90, "ward 3B": 3, mild: 90, wild: 1, "10-12": 90, 1012: 1, possible: 90, impossible: 2, 1: 90, "-1": 1, "1.0": 1, "": 3, "-": 2 }), []);
   assert.deepEqual(slips({ "a lot of pain": 50, "a lot of pains": 40 }), [], "forty people don't slip in the same way");
   assert.deepEqual(slips({ "No trouble": 100, "some truoble": 30 }, ["no trouble", "some trouble"]), ["No trouble > no trouble", "some truoble > some trouble"], "unless the catalogue knows how it is spelled");
 });

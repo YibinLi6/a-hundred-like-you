@@ -11,10 +11,10 @@ const ROMAN = /\b[ivx]+$/i;
 
 /** What is left of an answer without capitals, accents, spaces and full stops. */
 const bare = (text) => text.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
-const numbersIn = (text) => (text.match(/\d+/g) ?? []).join(" ");
+const numbersIn = (text) => (text.match(/[-\u2212]?\d+/g) ?? []).join(" ");
 
-/** Whether two answers differ only in capitals, accents, spaces or full stops. */
-export const looksTheSame = (one, other) => bare(one) !== "" && bare(one) === bare(other) && numbersIn(one) === numbersIn(other);
+/** Whether two answers differ only in capitals, accents, spaces or full stops. A number is never a slip: -1 is not 1. */
+export const looksTheSame = (one, other) => /\p{L}/u.test(bare(one)) && bare(one) === bare(other) && numbersIn(one) === numbersIn(other);
 
 /** Whether one of them may well be the other with one wrong letter, or with two that changed places. */
 function isOneLetterOff(one, other) {
