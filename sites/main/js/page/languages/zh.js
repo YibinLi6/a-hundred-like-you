@@ -891,7 +891,7 @@ const sentences = {
   "Call {1} or go to A&E if": "如果出现下面的情况，请拨打{1}或去急诊（A&E）",
   "it gets hard to breathe, or you are breathing very fast": "呼吸变得困难，或呼吸非常快", // not read yet
   "your leg hurts or swells and you feel short of breath": "腿痛或腿肿，并且觉得气短", // not read yet
-  "your hip or leg hurts or swells and you feel short of breath": "髋部或腿疼痛、肿胀，并且觉得气短", // not read yet
+  "your hip or leg hurts or swells and you feel short of breath": "髋部或腿疼痛或肿胀，并且觉得气短", // not read yet
   "your chest or upper back hurts": "胸口或上背部疼痛",
   "your heart is beating very fast, or you have passed out": "心跳非常快，或晕倒过",
   "you have a very high or very low temperature, or can't stop shivering": "体温非常高或非常低，或止不住地发抖", // not read yet
@@ -901,7 +901,7 @@ const sentences = {
   "you have very bad hip pain after a fall or an injury": "摔倒或受伤后，髋关节剧烈疼痛",
   "your hip or leg tingles or has lost feeling after a fall or an injury": "摔倒或受伤后，髋部或腿发麻，或失去知觉",
   "your leg looks bent or twisted after a fall or an injury": "摔倒或受伤后，腿看起来弯了或扭歪了", // not read yet
-  "you are confused or not making sense, or your speech is slurred": "神志不清、说话没有条理，或口齿不清",
+  "you are confused or not making sense, or your speech is slurred": "神志不清、说胡话，或口齿不清",
   "your skin turns blue, pale or blotchy (on black or brown skin, look at the palms or soles)": "皮肤发青发紫、苍白或出现斑块（肤色较深的人，请看手掌或脚底）",
   "you have a rash that does not fade when you press it": "身上有皮疹，按压时不褪色",
   "you feel unwell and think that something is seriously wrong": "感觉很不舒服，并觉得出了严重的问题",
@@ -915,7 +915,7 @@ const sentences = {
   "your leg throbs or cramps": "腿一跳一跳地痛，或抽筋",
   "your hip or leg throbs or cramps": "髋部或腿一跳一跳地痛，或抽筋",
   "one leg, often the calf, swells more than before, feels hot, or turns red, blue or darker (harder to see on black or brown skin)": "一条腿（常常是小腿肚）比之前更肿、摸起来发热，或变红、变青、颜色变深（肤色较深时不容易看出来）",
-  "you have a high temperature, or feel hot, cold or shivery, but are not very ill": "发烧，或觉得发热、发冷、打寒战，但没有感到病得很重", // not read yet
+  "you have a high temperature, or feel hot, cold or shivery, but are not very ill": "发烧，或觉得发热、发冷或打寒战，但没有感到病得很重", // not read yet
   "the wound leaks or has pus coming out": "伤口渗液或流脓",
   "redness, soreness, swelling or pain in the knee gets worse or does not get better": "膝关节发红、酸痛、肿胀或疼痛，越来越重或没有好转",
   "redness, soreness, swelling or pain in the hip or leg gets worse or does not get better": "髋部或腿发红、酸痛、肿胀或疼痛，越来越重或没有好转",

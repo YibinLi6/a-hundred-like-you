@@ -946,7 +946,7 @@ const sentences = {
   "you have a very high or very low temperature, or can't stop shivering": "tiene la temperatura muy alta o muy baja, o no puede parar de tiritar", // not read yet
   "your new hip suddenly hurts very badly, with or without a fall": "de repente la cadera nueva le duele muchísimo, con caída o sin ella", // not read yet
   "your leg suddenly looks shorter, or turned in or out": "de repente la pierna parece más corta, o girada hacia dentro o hacia fuera",
-  "you can't move the hip, or can no longer walk or put weight on the leg, even without a fall": "no puede mover la cadera, o ya no puede caminar ni apoyar peso en la pierna, aunque no se haya caído", // not read yet
+  "you can't move the hip, or can no longer walk or put weight on the leg, even without a fall": "no puede mover la cadera, o ya no puede caminar o apoyar peso en la pierna, aunque no se haya caído", // not read yet
   "you have very bad hip pain after a fall or an injury": "tiene un dolor muy fuerte en la cadera después de una caída o una lesión",
   "your hip or leg tingles or has lost feeling after a fall or an injury": "siente hormigueo o ha perdido sensibilidad en la cadera o la pierna después de una caída o una lesión",
   "your leg looks bent or twisted after a fall or an injury": "la pierna se ve doblada o torcida después de una caída o una lesión", // not read yet
@@ -963,7 +963,7 @@ const sentences = {
   "Ask for an urgent GP appointment or call {1} if": "Pida una cita urgente con su médico de cabecera (GP) o llame al {1} si",
   "your leg throbs or cramps": "siente latidos dolorosos o calambres en la pierna",
   "your hip or leg throbs or cramps": "siente latidos dolorosos o calambres en la cadera o la pierna",
-  "one leg, often the calf, swells more than before, feels hot, or turns red, blue or darker (harder to see on black or brown skin)": "una pierna, a menudo la pantorrilla, se hincha más que antes, está caliente, o se pone roja, azul o más oscura (se ve peor en la piel negra o morena)",
+  "one leg, often the calf, swells more than before, feels hot, or turns red, blue or darker (harder to see on black or brown skin)": "una pierna, a menudo la pantorrilla, se hincha más que antes, está caliente, o se pone roja, azul o más oscura (cuesta más verlo en la piel negra o morena)",
   "you have a high temperature, or feel hot, cold or shivery, but are not very ill": "tiene fiebre, o siente calor, frío o escalofríos, pero no se encuentra muy mal", // not read yet
   "the wound leaks or has pus coming out": "de la herida sale líquido o pus",
   "redness, soreness, swelling or pain in the knee gets worse or does not get better": "el enrojecimiento, las molestias, la hinchazón o el dolor de la rodilla empeoran o no mejoran",
@@ -972,7 +972,7 @@ const sentences = {
   "you are coughing up blood": "tose sangre",
   "It could be an infection or a blood clot. You can also use 111 online.": "Podría ser una infección o un coágulo de sangre. También puede usar el 111 por internet.",
   "the knee locks, gives way or clicks painfully": "la rodilla se bloquea, falla o da chasquidos que duelen",
-  "you can't move the knee or put any weight on it": "no puede mover la rodilla ni apoyar ningún peso en ella",
+  "you can't move the knee or put any weight on it": "no puede mover la rodilla, o no puede apoyar ningún peso en ella",
   "the knee is very painful, badly swollen or has changed shape": "la rodilla duele mucho, está muy hinchada o ha cambiado de forma",
   "you have had a fall and are hurt or feel unwell": "se ha caído y se ha hecho daño o se encuentra mal",
   "you have knocked your head without falling, and you take blood thinners": "se ha dado un golpe en la cabeza sin caerse, y toma anticoagulantes (medicinas para que la sangre no forme coágulos)", // not read yet
@@ -1351,7 +1351,7 @@ const sentences = {
   "A new hip in {1}": "Una prótesis de cadera en {1}", // not read yet
   "Chest pain, trouble breathing, a bad fall, can't stop shivering, or something feels seriously wrong": "Dolor en el pecho, falta de aire, una mala caída, escalofríos que no paran, o la sensación de que pasa algo grave", // not read yet
   "Leg throbs or swells more, more pain, wound leaks, fever, the knee gives way, or anything else that can't wait": "La pierna late o se hincha más, más dolor, la herida supura, fiebre, la rodilla falla, u otra cosa que no pueda esperar", // not read yet
-  "Chest pain, trouble breathing, a bad fall, can't stop shivering, sudden very bad hip pain, can't stand on it, or the leg looks shorter or turned": "Dolor en el pecho, falta de aire, una mala caída, escalofríos que no paran, dolor repentino muy fuerte en la cadera, no poder apoyarla, o pierna más corta o girada", // not read yet
+  "Chest pain, trouble breathing, a bad fall, can't stop shivering, sudden very bad hip pain, can't stand on it, or the leg looks shorter or turned": "Dolor en el pecho, falta de aire, una mala caída, escalofríos que no paran, dolor repentino muy fuerte en la cadera, no poder apoyar la pierna, o verla más corta o girada", // not read yet
   "Hip or leg throbs or swells more, more pain, wound leaks, fever, or anything else that can't wait": "La cadera o la pierna late o se hincha más, más dolor, la herida supura, fiebre, u otra cosa que no pueda esperar", // not read yet
   "Leg throbs or swells more, more pain, wound leaks, fever, or anything else that can't wait": "La pierna late o se hincha más, más dolor, la herida supura, fiebre, u otra cosa que no pueda esperar", // not read yet
   "Recovery desk": "Recuperación", // not read yet
