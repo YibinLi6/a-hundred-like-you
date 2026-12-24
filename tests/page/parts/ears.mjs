@@ -260,7 +260,8 @@ export function ears(world) {
       await press("Back to kneeling", [KNEELING]);
       await press("Skip to the guide", ["complementary: The guide"], { back: true });
       await page.route(`${world.sites.relay}/**`, async (route) => { await page.waitForTimeout(500); await route.continue(); }); // so that there is something to wait for
-      await press("Ask both", ["complementary: The guide", "says: Asking the recovery desk and the evidence desk", "heading: Two other websites have answered.", "says: The recovery desk says: … The evidence desk says: …"]);
+      await press("Ask both", ["complementary: The guide", "says: Asking the recovery desk and the evidence desk", "heading: Two other websites have answered.", "says: The recovery desk says: … The evidence desk says: …",
+        "says: The recovery desk asks: Do you have stairs at home?"]);
       await press("Next: sleep", [ADDING, "says: About six months after a new knee, # of 100 people like you had no knee pain in bed at night, or only on one or two nights in four weeks. # had it on some nights. # had it on most nights or every night.",
         `says: Shall I ask the evidence desk? It is a website of its own, and ours too. The evidence desk: … ${YES}`]);
       await press("Make a page for my appointment", ["heading: For my appointment"]);

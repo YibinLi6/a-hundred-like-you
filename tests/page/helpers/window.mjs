@@ -78,6 +78,12 @@ export const titleOf = (page) => page.locator("main > section:not([hidden]) h1:n
 /** Waits until a scene is open, by its section's id. */
 export const scene = (page, id) => page.locator(`main > #${id}:not([hidden])`).waitFor();
 
+/**
+ * Gives an answer to the short question that is open: the first one, or another by its place. With a key, because a click in
+ * the same place within a second counts as the second one of an unsure hand (shared/ui/once.js), and tests are quick.
+ */
+export const answerWith = (page, nth = 0) => page.locator("#about .ballot button").nth(nth).press("Enter");
+
 /** What a reader sees in an element: its text with single spaces. */
 export const textOf = (page, selector) => page.locator(selector).first().innerText().then(words);
 

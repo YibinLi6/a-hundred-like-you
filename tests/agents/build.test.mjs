@@ -22,7 +22,7 @@ const [EVIDENCE, RECOVERY, PEOPLE] = ["http://localhost:8261/evidence", "http://
 
 const SITES = {
   hundred: {
-    file: "sites/main/agents/hundred.hocon", page: ["look", "propose_goals", "show_answer", "write_sheet"], bridge: ["count_people_like"],
+    file: "sites/main/agents/hundred.hocon", page: ["look", "propose_goals", "show_answer", "compare", "write_sheet"], bridge: ["count_people_like"],
     fill: { questions: questionList(catalogue), evidence_url: EVIDENCE, recovery_url: RECOVERY }, labels: { [EVIDENCE]: "The evidence desk", [RECOVERY]: "The recovery desk" },
   },
   people_like: { file: "sites/main/agents/people_like.hocon", fill: { site: "http://localhost:8260/" }, page: [], bridge: ["count_people_like"] },
@@ -150,7 +150,7 @@ test("the manifests say what the runtime and other sites need", async () => {
   assert.deepEqual(own.llm_router, { base_url: "https://api.otari.ai/api/v1", mock: false, byok_router: "https://api.otari.ai/api/v1" });
   const { manifest: free } = await publishAgents({ ...base, relay: "http://localhost:8290/v1" });
   assert.deepEqual(free.llm_router, { base_url: "http://localhost:8290/v1", mock: false, byok_router: "https://api.otari.ai/api/v1", publisher_funded: true });
-  assert.deepEqual(free.actions.agentTools, ["look", "propose_goals", "show_answer", "write_sheet", "count_people_like"]);
+  assert.deepEqual(free.actions.agentTools, ["look", "propose_goals", "show_answer", "compare", "write_sheet", "count_people_like"]);
   assert.equal(free.peer_policy.mode, "closed");
   assert.deepEqual(free.networks.map(({ name }) => name), ["hundred", "people_like"], "the page runs the first one");
   const names = ["agent-manifest.json", "links.json", "agent-mcp.json", ".well-known/nsdeploy.json", ".well-known/nsdeploy-agent.json", "bridge/agent-manifest.json"];

@@ -4,21 +4,7 @@
 import { el } from "../../ui/dom.js";
 import { t } from "../../ui/translate.js";
 import { later } from "./later.js";
-
-const STYLES = "css/fridge.css";
-
-function addStyles() {
-  const link = el("link", { rel: "stylesheet", href: STYLES });
-  const here = new Promise((done, failed) => {
-    link.addEventListener("load", done, { once: true });
-    link.addEventListener("error", () => failed(new Error(`${STYLES} did not load`)), { once: true });
-  });
-  document.head.append(link);
-  return here.catch((error) => {
-    link.remove();
-    throw error;
-  });
-}
+import { addStyles } from "./styles.js";
 
 export function fridge(page) {
   const { stage } = page;
@@ -26,7 +12,7 @@ export function fridge(page) {
   const kitchen = el("div", { class: "kitchen", style: { "padding-inline": "var(--side)" } }, words);
   const section = el("section", { class: "scene fridge", id: "fridge", hidden: true }, kitchen);
   document.getElementById("sheet").after(section);
-  const rest = later({ section, words, load: () => Promise.all([import("./fridge-page.js"), addStyles()]).then(([{ fridgePage }]) => () => fridgePage(page, { section, kitchen, words })) });
+  const rest = later({ section, words, load: () => Promise.all([import("./fridge-page.js"), addStyles("css/fridge.css")]).then(([{ fridgePage }]) => () => fridgePage(page, { section, kitchen, words })) });
 
   return {
     section,

@@ -139,7 +139,7 @@ export function offers({ agents, stage, ask, write, read, keepRoom }) {
     const isFine = (free) => !free || (free.page >= PAGE * innerHeight && free.people >= least && free.controls >= had.controls);
     if (isWhole) wear(LOOKS[0]);
     else LOOKS.find((look) => isFine(wear(look)));
-    if (top < innerHeight) scrollBy({ top: topOf() - top, behavior: "instant" });
+    if (at > 0 && top < innerHeight) scrollBy({ top: topOf() - top, behavior: "instant" });
     else if (scrollY !== at) scrollTo({ top: at, behavior: "instant" }); // at its foot the page was shorter for a moment
   }
   addEventListener("resize", fit);

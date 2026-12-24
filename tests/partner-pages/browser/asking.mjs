@@ -30,7 +30,7 @@ test("the recovery desk asks one thing back, once, and a tap on the answer leads
   for (const [name, viewport, typed, asks, answer, says, card] of [
     ["the recovery desk", WIDE, "I live alone. What do I need?", "Do you have stairs at home? Yes No", "Yes", "Then take this card, too.", "H08"],
     ["the recovery desk", PHONE, "I live alone. What do I need?", "Do you have stairs at home? Yes No", "No", "Then you don’t need the card on stairs.", "H04"],
-    ["the recovery desk", PHONE, "What should I get ready at home?", "Will somebody be with you at home in the first days? Yes No", "No", "Then take this card, too.", "H04"],
+    ["the recovery desk", PHONE, "How do I manage the stairs?", "Will somebody be with you at home in the first days? Yes No", "No", "Then take this card, too.", "H04"],
     ["the recovery desk in Spanish", PHONE, "Vivo sola. ¿Qué necesito?", "¿Tiene escaleras en casa? Sí No", "Sí", "Entonces llévese también esta ficha.", "H08"],
   ]) await visit(name, viewport, async (page) => {
     const question = page.locator("#guide .asks-back"), at = `${name}, ${viewport.width} wide, "${typed}"`;
@@ -51,7 +51,7 @@ test("the recovery desk asks one thing back, once, and a tap on the answer leads
 });
 
 test("it is the recovery desk's agent that decides whether anything is asked back", when, () => visit("the recovery desk", WIDE, async (page) => {
-  const typed = "I live alone and sleep downstairs. What do I need?";
+  const typed = "I live alone with a small dog. What do I need?";
   sites.model.when(typed, ({ last }) => (last.role === "tool" ? null : { tool: "website_first_weeks", input: { joint: "not said", about: typed, ask_back: "nothing" } }));
   await ask(page, typed);
   await page.locator(":target#H04").waitFor();

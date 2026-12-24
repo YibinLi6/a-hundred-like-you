@@ -6,7 +6,7 @@ import { cutByBar, faultsOf, goTo, lettersOf } from "../helpers/looks.mjs";
 import { gate } from "../helpers/model.mjs";
 import { letter } from "../helpers/offers.mjs";
 import { catalogue, facts, THEIRS, visitWith } from "../helpers/visits.mjs";
-import { boxes, caption, openPage, ready, scene, textOf, write } from "../helpers/window.mjs";
+import { answerWith, boxes, caption, openPage, ready, scene, textOf, write } from "../helpers/window.mjs";
 import { remember, turned } from "./languages.mjs";
 import { answered } from "./walk.mjs";
 
@@ -148,7 +148,7 @@ export function looks(world) {
       await turned(page, code);
       while (!await page.locator("#about .conditions").isVisible()) {
         const title = await textOf(page, "#about h1");
-        await page.locator("#about .ballot button").first().click();
+        await answerWith(page);
         await page.waitForFunction((title) => document.querySelector("#about h1").innerText.replace(/\s+/g, " ").trim() !== title, title);
       }
       await settled(page);

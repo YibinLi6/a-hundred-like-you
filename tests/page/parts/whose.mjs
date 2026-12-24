@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { answerRequest, askHere } from "../helpers/offers.mjs";
 import { questions, visitWith } from "../helpers/visits.mjs";
-import { caption, openPage, ready, scene, textOf, titleOf, wayOn } from "../helpers/window.mjs";
+import { answerWith, caption, openPage, ready, scene, textOf, titleOf, wayOn } from "../helpers/window.mjs";
 import { answered } from "./walk.mjs";
 
 const SAID = "Mum can't get her socks on";
@@ -17,7 +17,7 @@ async function tapThrough(page) {
   const count = Number((await textOf(page, "#about .nth")).split(" ").at(-1));
   for (let i = 1; i <= count; i += 1) {
     await page.waitForFunction((nth) => document.querySelector("#about .nth").textContent === nth, `${i} of ${count}`);
-    await page.locator("#about .ballot button").first().click();
+    await answerWith(page);
   }
   await answered(page);
 }
