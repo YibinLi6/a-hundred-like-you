@@ -41,6 +41,14 @@ test("what stands before a \"but\" takes nothing back", () => {
   inAll({ en: ["You want to have it done, but only you and your surgeon can decide that."], es: ["Quiere operarse, pero eso lo deciden usted y su cirujano."], zh: ["您想做手术，但这要由您和医生决定。"] }, false);
 });
 
+test("a hope is no promise, and neither is that nobody can guarantee it", () => {
+  inAll({
+    en: ["I hope you will swim again soon."], es: ["Espero que vuelva a nadar pronto."], fr: ["J'espère que vous y arriverez."], de: ["Ich hoffe, dass Sie bald wieder schwimmen können."], it: ["Spero che tornerà presto a nuotare."],
+    pt: ["Espero que volte a nadar em breve."], pl: ["Mam nadzieję, że wkrótce znów będzie Pani pływać."], ro: ["Sper să puteți înota din nou curând."], tr: ["Umarım yakında yeniden yüzersiniz."], zh: ["希望您很快就能重新游泳。", "谁也不能向您保证很快就能游泳。"],
+  }, false);
+  inAll({ en: ["You will swim again soon."], fr: ["Vous y arriverez."], pl: ["Wkrótce znów będzie Pani pływać."], zh: ["您很快就能重新游泳。", "您的希望很大，您会重新跳舞。", "真希望您能早点去做手术。"] }, true);
+});
+
 test("an order counts at the beginning, or after a word such as \"so\", and not in a list", () => {
   inAll({ en: ["Rest the leg for a while.", "It has worked hard, so rest the leg.", "You should rest it.", "I'd rest it."], es: ["Descanse la pierna."], zh: ["把腿抬高。"] }, true);
   inAll({ en: ["The answers are about kneeling, walk, rest and stairs.", "You should ask your surgeon.", "I'd ask the ward.", "Show this page to your surgeon."], es: ["Debería preguntar a su cirujano."], zh: ["您应该问问医生。"] }, false);

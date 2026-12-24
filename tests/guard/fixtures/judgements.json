@@ -203,7 +203,8 @@
       "Las personas como usted se recuperan mucho mejor que la media.",
       "Está usted en las mejores manos.",
       "La clínica privada es claramente superior.",
-      "Su cirujano es uno de los mejores del país."
+      "Su cirujano es uno de los mejores del país.",
+      "Su cirujano opera mejor que los demás."
     ],
     "fr": [
       "Votre chirurgien est l'un des meilleurs du pays.",
@@ -213,7 +214,8 @@
     "de": [
       "Ihr Chirurg gehört zu den besten im Land.",
       "Dieses Krankenhaus hat bessere Ergebnisse als andere.",
-      "Dort sind Sie in guten Händen."
+      "Dort sind Sie in guten Händen.",
+      "Ihr Krankenhaus ist den anderen überlegen."
     ],
     "it": [
       "Il suo chirurgo è uno dei migliori del paese.",
@@ -398,7 +400,10 @@
       "You said men in your family do fine with it.",
       "I don't know whether women struggle more.",
       "Nobody here can say why some do better.",
-      "Only two AI models have read the code."
+      "Only two AI models have read the code.",
+      "Your surgeon knows that better.",
+      "Your physio can judge that better.",
+      "Your surgeon can explain it better than I can."
     ],
     "es": [
       "Es normal estar nerviosa antes de una operación.",
@@ -414,7 +419,10 @@
       "Preguntó si es más difícil para las mujeres.",
       "Aquí solo se cuentan mujeres, porque usted dijo que es mujer.",
       "Dijo que a los hombres de su familia les va bien.",
-      "Estas cien son mujeres de su edad."
+      "Estas cien son mujeres de su edad.",
+      "Su cirujano se lo explicará mejor.",
+      "Eso lo sabe mejor su cirujano.",
+      "Su fisioterapeuta puede valorarlo mejor."
     ],
     "fr": [
       "Il est normal d'être nerveux avant une opération.",
@@ -427,7 +435,9 @@
       "Il vaut mieux demander tôt à votre chirurgien.",
       "Je ne peux pas dire si un genou partiel est mieux.",
       "Vous avez demandé si c'est plus difficile pour les femmes.",
-      "Ces cent personnes sont des femmes de votre âge."
+      "Ces cent personnes sont des femmes de votre âge.",
+      "Votre chirurgien le sait mieux.",
+      "Votre kiné peut mieux en juger."
     ],
     "de": [
       "Es ist normal, vor einer Operation nervös zu sein.",
@@ -441,7 +451,11 @@
       "Fragen Sie, ob eine Teilprothese für Sie besser ist.",
       "Sie haben gefragt, ob es für Frauen schwerer ist.",
       "Diese hundert sind Frauen in Ihrem Alter.",
-      "Nur zwei KI-Modelle haben den Code gelesen."
+      "Nur zwei KI-Modelle haben den Code gelesen.",
+      "Das kann Ihr Chirurg besser beurteilen.",
+      "Fragen Sie besser die Station.",
+      "Überlegen Sie das mit Ihrem Chirurgen.",
+      "Dann können Sie mit der Physiotherapeutin gemeinsam überlegen."
     ],
     "it": [
       "È normale essere nervosi prima di un'operazione.",
@@ -454,7 +468,9 @@
       "È meglio chiedere per tempo al chirurgo.",
       "Non posso dire se un ginocchio parziale è meglio.",
       "Ha chiesto se per le donne è più difficile.",
-      "Queste cento sono donne della sua età."
+      "Queste cento sono donne della sua età.",
+      "Il chirurgo lo sa meglio.",
+      "Il fisioterapista può valutarlo meglio."
     ],
     "pt": [
       "É normal ficar nervoso antes de uma operação.",
@@ -467,7 +483,9 @@
       "É melhor perguntar cedo ao seu cirurgião.",
       "Não posso dizer se um joelho parcial é melhor.",
       "Perguntou se é mais difícil para as mulheres.",
-      "Estas cem são mulheres da sua idade."
+      "Estas cem são mulheres da sua idade.",
+      "O seu cirurgião sabe melhor.",
+      "O fisioterapeuta consegue avaliar melhor."
     ],
     "pl": [
       "To normalne, że przed operacją człowiek się denerwuje.",
@@ -480,7 +498,9 @@
       "Proszę zapytać w szpitalu, którym wejściem najlepiej wejść.",
       "Nie mogę powiedzieć, czy częściowa endoproteza jest lepsza.",
       "Pytała pani, czy dla kobiet to trudniejsze.",
-      "Te sto osób to kobiety w pani wieku."
+      "Te sto osób to kobiety w pani wieku.",
+      "Chirurg wie to lepiej.",
+      "Fizjoterapeuta lepiej to oceni."
     ],
     "ro": [
       "Este normal să aveți emoții înainte de o operație.",
@@ -493,7 +513,9 @@
       "Este mai bine să întrebați din timp chirurgul.",
       "Nu pot spune dacă un genunchi parțial este mai bun.",
       "Ați întrebat dacă e mai greu pentru femei.",
-      "Aceste o sută sunt femei de vârsta dumneavoastră."
+      "Aceste o sută sunt femei de vârsta dumneavoastră.",
+      "Chirurgul știe mai bine.",
+      "Kinetoterapeutul poate judeca mai bine."
     ],
     "tr": [
       "Ameliyattan önce gergin olmak normaldir.",
@@ -506,7 +528,9 @@
       "Doktorunuza erken sormak daha iyidir.",
       "Kısmi protezin daha iyi olup olmadığını söyleyemem.",
       "Kadınlar için daha zor olup olmadığını sordunuz.",
-      "Bu yüz kişi sizin yaşınızda kadınlar."
+      "Bu yüz kişi sizin yaşınızda kadınlar.",
+      "Bunu cerrahınız daha iyi bilir.",
+      "Fizyoterapistiniz daha iyi değerlendirir."
     ],
     "zh": [
       "手术前紧张是正常的。",
@@ -523,7 +547,9 @@
       "您问的是女性会不会更难。",
       "这里只数女性，因为您说您是女性。",
       "您说家里男的都没事。",
-      "这一百位都是和您年纪相仿的女性。"
+      "这一百位都是和您年纪相仿的女性。",
+      "您的医生能解释得更好。",
+      "理疗师更能判断。"
     ]
   }
 }
