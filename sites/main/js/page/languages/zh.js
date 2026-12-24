@@ -1237,6 +1237,7 @@ const sentences = {
   "Our free AI is not working just now. You can go on by tapping, or add your own key.": "我们的免费AI现在不能用。您可以用点选的方式继续，或填写自己的密钥。",
   "The site did not answer.": "那个网站没有回答。",
   "It took too long, so nobody waited for it.": "用的时间太长，所以没有再等。",
+  "The page was loaded again before an answer came.": "还没有收到回答，页面就重新加载了。", // not read yet
 
   // --- For whom somebody asks: "su madre" ---------------------------------------------------------
 
