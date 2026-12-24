@@ -120,17 +120,23 @@ export class Reading {
 
   /**
    * Whether a phrase of a line is all there is, but for fillers around it, openings before it and small talk up to a comma:
-   * "Great, by the way, what now?" Else a comma makes no difference: "OK, thanks".
+   * "Great, by the way, what now?" Else a comma makes no difference: "OK, thanks". But when all of it is small talk, only
+   * fillers count: "Dziękuję, to pomaga" thanks for something that helps, and "To pomaga?" asks whether it does.
    */
   isAll(line) {
-    const phrases = lineOf(this.#words, line), space = phrases?.inSigns ? "" : " ", clauses = this.text.split(" / ");
-    for (let i = 0; i < clauses.length; i += 1) {
-      const text = clauses.slice(i).join(space), whole = phrases?.sourceFor(text);
-      if (!whole) return false;
-      const filler = lineOf(this.#words, "fillers")?.sourceFor(text), rest = new RegExp(`(?:${whole})${filler ? `(?:${space}(?:${filler}))*?` : ""}$`, "uy");
-      for (rest.lastIndex of this.#endsOf(["fillers", "openings"], text)) if (rest.test(text)) return true;
-      if (!this.#isTalk(clauses[i])) return false;
-    }
+    const phrases = lineOf(this.#words, line), space = phrases?.inSigns ? "" : " ", clauses = this.text.split(" / "), text = clauses.join(space);
+    if (!phrases?.sourceFor(text)) return false;
+    if (this.isSmallTalk) return this.#isAfter(["fillers"], phrases, text);
+    const first = clauses.findIndex((one) => !this.#isTalk(one));
+    return clauses.slice(0, first + 1).some((_, i) => this.#isAfter(["fillers", "openings"], phrases, clauses.slice(i).join(space)));
+  }
+
+  // Whether a phrase is all there is in a text behind some phrases of these lines, but for fillers.
+  #isAfter(lines, phrases, text) {
+    const whole = phrases.sourceFor(text), filler = lineOf(this.#words, "fillers")?.sourceFor(text), space = phrases.inSigns ? "" : " ";
+    if (!whole) return false;
+    const rest = new RegExp(`(?:${whole})${filler ? `(?:${space}(?:${filler}))*?` : ""}$`, "uy");
+    for (rest.lastIndex of this.#endsOf(lines, text)) if (rest.test(text)) return true;
     return false;
   }
 

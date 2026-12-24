@@ -69,7 +69,7 @@ export class StudiesAsked {
     const { finder } = this.#visit, asked = askedIn(words), told = toldIn(words);
     const saysThey = questions.every((one) => ["stands", "sound"].some((kind) => finder.isJust(kind, one)));
     const others = saysThey ? [...asked, ...told] : asked.filter((one) => !told.includes(one));
-    return others.some((one) => !questions.includes(one) && !finder.isSmallTalk(one) && !finder.isJust("help", one));
+    return others.some((one) => !questions.includes(one) && !finder.onlyLeadsUp(one));
   }
 
   /** Behind the cards of these lists, or behind those about the question on stage or on the paper, or else behind all cards. */

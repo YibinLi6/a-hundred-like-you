@@ -205,11 +205,6 @@ const WHAT_IF = /^(?:and |but |so )?(?:what (?:if|happens)|y (?:que )?si|que (?:
 export const toldIn = (text) => sentencesIn(text).flatMap((sentence) => (asksOpenly(sentence)
   ? clauses(sentence).slice(0, -1).map((clause) => clause.text).filter((clause) => !asksOpenly(clause))
   : [sentence]));
-// A text from the first sentence on that doesn't only lead up to the others: "Thanks. Can I ask something? When can I drive?"
-function withoutStart(text, leadsUp) {
-  const all = sentencesIn(text), first = all.length > 1 ? all.findIndex((one) => !leadsUp(one)) : 0;
-  return first > 0 ? all.slice(first).join(" ") : text;
-}
 const requestsIn = (text) => sentencesIn(text).filter((sentence) => asksOpenly(sentence) || text.trim().length <= SHORT);
 
 /** The sentences of a text that ask something, also inside: "I'd like to know what I can sow." */
@@ -289,7 +284,8 @@ export class Words {
    * on a figure, but only small talk in "Hmm. When can I drive?"
    */
   asks(kind, text) {
-    return requestsIn(withoutStart(text, (one) => isSmallTalk(one, this.#codes))).some((request) => isAsked(kind, request, this.#codes));
+    const rest = this.#withoutStart(text);
+    return requestsIn(rest !== text && this.asksSomething(rest) ? rest : text).some((request) => isAsked(kind, request, this.#codes));
   }
 
   /** Whether every sentence of a text is of one kind and nothing else: "Hello. Good morning!" */
@@ -304,10 +300,20 @@ export class Words {
     return sentences.length === 1 && isJust(kind, sentences[0], this.#codes);
   }
 
-  /** Whether a text neither asks nor tells anything: "Great, thanks. Can I ask something else?" */
-  isSmallTalk(text) {
+  /** Whether a text only leads up to something, and nobody can answer it yet: "Great, thanks. Can I ask something else?" */
+  onlyLeadsUp(text) {
     const sentences = sentencesIn(text);
-    return sentences.length > 0 && sentences.every((sentence) => isSmallTalk(sentence, this.#codes));
+    return sentences.length > 0 && sentences.every((one) => this.#leadsUp(one));
+  }
+
+  #leadsUp(sentence) {
+    return isSmallTalk(sentence, this.#codes) || isJust("help", sentence, this.#codes); // "Can you help me?"
+  }
+
+  // A text from the first sentence on that does more: "When can I drive?" in "Thanks. Can I ask something? When can I drive?"
+  #withoutStart(text) {
+    const all = sentencesIn(text), first = all.length > 1 ? all.findIndex((one) => !this.#leadsUp(one)) : 0;
+    return first > 0 ? all.slice(first).join(" ") : text;
   }
 
   /** Whether a text only asks, without a word on what it is about: "What helps most?" */
@@ -452,8 +458,7 @@ export class Words {
    * or what it means. Every question goes to one of them.
    */
   asksFor(message) {
-    // Nobody is asked for anything yet in "Can I ask something?" and "Can you help me?"
-    const codes = this.#codes, text = withoutStart(message, (one) => isSmallTalk(one, codes) || isJust("help", one, codes));
+    const codes = this.#codes, text = this.#withoutStart(message);
     if (this.#tellsWhatItIsAbout(text)) return ["recovery"];
     // "What can I ask you?" is about the page, and not about the surgeon.
     const isSheet = (sentence) => isAsked("sheet", sentence, codes) && !["page", "next"].some((kind) => isAsked(kind, sentence, codes));

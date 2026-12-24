@@ -136,7 +136,10 @@ test("small talk before a question changes nothing about where it goes, in every
       assert.deepEqual(toolsWanted(visit), desk ? [desk] : [], text);
     };
     for (const [question, desk] of all) goes(question, desk);
-    for (const [i, one] of first.entries()) goes(opened(one, all[i % all.length][0], code), all[i % all.length][1]);
+    for (const [i, one] of first.entries()) {
+      goes(opened(one, all[i % all.length][0], code), all[i % all.length][1]);
+      if (/[.!?。！？]\s*$/.test(one)) goes(one, null); // nobody has asked for anything yet
+    }
   }
 });
 
