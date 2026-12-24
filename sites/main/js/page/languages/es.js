@@ -1139,7 +1139,8 @@ const sentences = {
   "Shall I ask {1}?": "¿Pregunto a {1}?",
   "It is a website of its own, and ours too.": "Es una página web aparte, y también es nuestra.", // not read yet
   "They are ours too.": "También son nuestras.", // not read yet
-  "The buttons for this are at the end of the page.": "Los botones para esto están al final de la página.",
+  "To say yes or no, use the link “{1}” at the top of the page.": "Para decir sí o no, use el enlace «{1}», al principio de la página.", // not read yet
+  "Hear the words and say yes or no.": "Oír las palabras y decir sí o no.", // not read yet
   "What exactly?": "¿Qué exactamente?",
   "Ask": "Preguntar",
   "Ask both": "Preguntar a las dos",
