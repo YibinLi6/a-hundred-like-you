@@ -8,7 +8,7 @@ import { fingerprint, signatureFits, signed } from "../lib/keys.js";
 import { noiseShare } from "../lib/noise.js";
 import { ownFigures } from "../lib/own.js";
 import { PlainError } from "../lib/plain-error.js";
-import { editionOf, folderOf, FORMAT, listNumber } from "../lib/region.js";
+import { checkLeftOut, editionOf, folderOf, FORMAT, listNumber } from "../lib/region.js";
 import { tally } from "../lib/tally.js";
 import { cleanName, howMany } from "../lib/text.js";
 import { aboutFiles, readAnswers, refuseOdd, refuseUnknown } from "./answers.mjs";
@@ -118,6 +118,7 @@ async function checkAgreement(secret, roster, catalogue, { private: privateFile,
   if ((await catalogueHash(catalogue)) !== roster.catalogue) {
     throw new PlainError("This is not the catalogue the region agreed on. With another one the random numbers would not cancel. Use the file that came with the roster. If the questions changed on purpose, make a new roster with the new catalogue.");
   }
+  checkLeftOut(roster, catalogue);
   if (isInside(site, privateFile)) {
     throw new PlainError(`${privateFile} lies inside ${site}, the folder that gets published. Move your private key file somewhere else first.`);
   }
@@ -150,8 +151,9 @@ ${desks.join("\n")}
   List number: ${number}
 
 Is every name in it a real clinic, and is the rest what you agreed on? Then compare the list number
-with every other desk yourself, for example in a video call. Do not leave that to the person who made
-the list. If all of them have the same number, run this again with
+with every other desk yourself, for example in a video call. Read it out. Don't share your screen: the
+counts above are for nobody but you. Do not leave this to the person who made the list. If all of them
+have the same number, run this again with
 
   --list "${number}"`);
 }
@@ -179,7 +181,7 @@ async function claimEdition(privateFile, { epoch, roster }, counts) {
     const secret = await readSecret(privateFile), before = secret.published[epoch];
     if (before === published) return;
     if (before) {
-      throw new PlainError(`${secret.name} has already published something else under this edition (${epoch}): other answers, or another list of desks. Publishing twice under one edition would show what changed in between. Ask for a new roster, which starts a new edition, and have every desk publish again.`);
+      throw new PlainError(`${secret.name} has already published something else under this edition (${epoch}): other answers, or another list of desks. Publishing twice under one edition would show what changed in between. A new edition shows the same, if every desk has published this one: the old total minus the new one. Then let it stand, and say next to the figure what is wrong with it. Ask for a new roster, which starts a new edition, only if some desk has not published yet. After that nobody may publish under this one any more.`);
     }
     secret.published[epoch] = published;
     await writeWhole(privateFile, jsonBytes(secret), { mode: 0o600, flush: true });

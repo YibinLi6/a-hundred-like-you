@@ -33,7 +33,8 @@ NHS England does that, without names. A desk has three things that a public file
 - **It needs no blanks.** To protect people, NHS England blanks out their age and sex where five or
   fewer people of a hospital share them. In its files for three years, that is 13 of 100 people, and
   everybody at the 11 hospitals with fewer than 30. It is the right thing to do with a public file.
-  A hidden table can count every one of them.
+  A hidden table can count every one of them. But the exact total is public, and next to a public file
+  about the same people it can undo the blanks.
 - **It is quicker.** The files about operations up to March 2025 came out in April 2026. A desk can
   publish next week.
 - **It knows more.** The files don't say, for example, whether a new knee was full or partial. The
@@ -95,7 +96,8 @@ answers in its file are not in the catalogue or don't look right. Nothing is wri
 can still be put right. Then every desk does two things itself:
 
 - It makes sure that every name in the list is a real clinic.
-- It reads the list number to every other desk, for example in a video call.
+- It reads the list number to every other desk, for example in a video call. Read it out, and don't share
+  the screen: it also shows the desk's own counts.
 
 Do not skip this step, and do not leave it to the person who made the list. Somebody who gives one
 desk a list with false keys, or with clinics that do not exist, can uncover that desk's tables.
@@ -131,10 +133,11 @@ column that is sound.
 node desk.mjs bundle --roster try/roster.json --catalogue examples/eyes/catalogue.json --site try/site
 ```
 
-This puts the tables of all desks for one question into one file, so that a page can fetch them in
-one go. It also checks everything, and says which desk is missing or wrong. And it tells you what the
-totals could give away once they are online. Once all is well, each desk deletes its
-`desk.private.json`. The next edition gets new keys.
+This puts the tables of all desks for one question into one file, so that a page can fetch them in one
+go. It also checks every signature, every table and every sum, and says which desk is missing or sent
+files that don't fit. It can't tell whether a desk counted honestly. And it tells you what the totals
+could give away once they are online. Once all is well, each desk deletes its `desk.private.json`. The
+next edition gets new keys.
 
 **6. Put the folder `try/site` online**, on any web host. If pages on other sites should read it,
 the host has to send the header `Access-Control-Allow-Origin: *` with the `.json` and `.bin` files.
@@ -178,7 +181,7 @@ from. Texts must match the CSV letter by letter. All of them need quotation mark
 | `traits` | What makes two people alike for this question, the most important first. The list may be empty. |
 | `name`, `can` | Words for people: "Read a newspaper", "could read a newspaper easily or with a little difficulty". |
 | `joint` | Only if your answers come in several files with different columns, such as knees and hips. It says which file the question belongs to. |
-| `leaveOut` | Only if you know that some desks' answers to this question are unusable. A list of their codes, or how the codes start. |
+| `leaveOut` | Only if you know that some desks' answers to this question are unusable. A list of their codes, or how the codes start. At least three desks have to be left, and two questions about the same answers have to leave out the same desks. Otherwise a total, or the difference of two, would be one desk's own table, so `roster` and `publish` refuse it. |
 
 **`traits`** describes the traits by name. There are three kinds. All of them have `bins`, the
 groups that people are sorted into.
@@ -209,30 +212,42 @@ for each question are usually enough.
 
 Somebody who has all published files can read the region's totals, and whatever a desk chooses to
 say about itself. The table of a single desk can't be worked out. That goes for the web host and for
-the person who packs the region, too. It also holds when some desks work together, as long as at
-least two others stay out of it. All they can work out then is what those others have together.
+the person who packs the region, too, as long as all of these answers are published only once. It also
+holds when some desks work together, as long as at least two others stay out of it. All they can work out
+then is what those others have together.
 
 It does **not** protect against these:
 
 - **The totals themselves.** They are public and exact, and a cell may hold a single person. Somebody
   who knows a lot about that person could find the rest of their answers there. Larger regions and
   fewer traits help. So does noise, see below.
+- **A public file about the same people.** It shows who is in each group, record by record, and an exact
+  total adds what the file leaves out or blanks out. Where a whole group gave the same answer, it is the
+  answer of each of these records. With several totals, one find leads to the next, as in a sudoku. The
+  file may also come out later than the total. Fewer traits help, and so does noise.
 - **All other desks together.** If every other desk takes its own table away from the total, the last
-  desk's table is left. With three desks, two are enough for that. For answers that are not public, we
-  suggest at least ten desks that belong to different owners.
+  desk's table is left. With three desks, two are enough for that. A company that handles the
+  questionnaires of several hospitals counts as all of them, because it has their answers. For answers
+  that are not public, we suggest at least ten desks that belong to different owners.
 - **Desks that do not exist.** Somebody could put clinics into the list that they made up, and then
   play all the other desks alone. So every desk has to make sure that each name is a real clinic.
 - **False keys in the list.** That is why every desk has to compare the list number with every other
   desk itself.
 - **A desk that makes numbers up.** The signature shows who published a table. It can't show that the
-  table is true.
+  table is true, and one false table is enough to make the total say anything. A hidden table can hold any
+  number, also less than nobody, and the desk that publishes last can work out what all the others have
+  together. `verify` notices only what contradicts the desks' own figures, if they give any.
 - **A desk that publishes rubbish.** Then nothing cancels, and the region can't be added up. `verify`
   notices that, unless a table has only a few cells. But nobody can prove which desk it was, because
   every hidden table looks like rubbish. All have to start again with new keys and a new list.
+- **Two versions for two readers.** A desk can sign twice, and a web host can show each reader another
+  version, or last year's. Each is sound in itself, so `verify` is content with it. To notice that, compare
+  the SHA-256 of `region.json` with another reader's.
 - **A private file that gets out.** Whoever has it can uncover the tables that this desk published with
   it, also after years. That is why every edition gets new keys, and the old file gets deleted.
-- **Two editions compared.** What changed in between can be read. There is
-  [a simple rule](#starting-a-group-leaving-it-joining-it) that avoids it.
+- **Two editions compared.** What changed in between can be read. A round that was given up because a desk
+  was missing is an edition, too. There is [a simple rule](#starting-a-group-leaving-it-joining-it) that
+  avoids it.
 - **Time.** What is online stays online. If anyone ever builds a large quantum computer, it could
   work out the keys from the roster, and uncover old tables with them.
 
@@ -265,11 +280,12 @@ What it costs and what it gives, measured on the data this kit was made for: 40 
 | 10 | 59 of 100 times | 1.8 | 15.8 | 4.7 | 1.9 | 0.5 |
 | 20 | 54 of 100 times | 0.8 | 25.7 | 9.1 | 3.6 | 1.0 |
 
-The guess is made by somebody who knows the answers of everyone else in the region. Tossing a coin
-is right 50 of 100 times. A person can be in 20 tables here, which makes guessing easier. Epsilon is
-the measure that researchers use for the same thing (differential privacy, with a delta of 0.00001).
-The smaller it is, the better a person is hidden. The other columns show the middle case. In the
-worst 5 of 100 cases, the figure is off by about two to six times as much, or more.
+The guess is made by somebody who knows the answers of everyone else in the region. Tossing a coin is
+right 50 of 100 times. A person can be in 20 tables here, which makes guessing easier. With noise,
+`bundle` tells you how often this guess is right with your own questions. Epsilon is the measure that
+researchers use for the same thing (differential privacy, with a delta of 0.00001). The smaller it is,
+the better a person is hidden. The other columns show the middle case. In the worst 5 of 100 cases,
+the figure is off by about two to six times as much, or more.
 
 So noise works for large groups and ruins small ones. If you need it, use few traits.
 
@@ -323,10 +339,12 @@ still be added up, like regions. For that, keep the questions as they are, and g
 its own, such as `lakes-2026` and `lakes-2027`.
 
 **Before the first step**, the clinics agree on the questions, the period, the noise, a closing day, and
-who makes the list and packs the region. That person needs no special trust. They can't open a table, and
-every desk checks the list itself. Three clinics are the least that works. For answers that are not
-public, we suggest at least ten that belong to different owners. If you are many more, make several
-regions. Then a clinic that is late holds up its own region only.
+who makes the list and packs the region. That person can't open a table, as long as every desk checks the
+list itself, and nobody publishes the same answers twice. But they have all hidden tables before anybody
+else does. So never start a second round only because they say that a desk is missing. Three clinics are
+the least that works. For answers that are not public, we suggest at least ten that belong to different
+owners. If you are many more, make several regions. Then a clinic that is late holds up its own region
+only.
 
 **Before it goes online**, everyone looks at the total. NHS England blanks out age and sex where five or
 fewer people of a hospital share them. Take the same rule: in each cell of the total there is nobody, or
@@ -336,10 +354,19 @@ clinics or [noise](#noise-for-data-that-is-not-public). Questions with two or th
 pass. In our own regions none does, and we can live with that only because the records are public. So if
 yours are not, plan with noise, or with one trait at most.
 
-**A desk is missing on the closing day.** Without its table the random numbers don't cancel. So the
-others make new keys and a new list without it, and publish again. For each of them that is a few
-commands. What they had published under the old list stays hidden, as long as the missing desk does not
-publish under it later. So that desk deletes its private file.
+**A group can be large enough and still give everybody in it away**: when all of them gave the same answer.
+In one of our regions, eight people had a disability, had very little trouble washing before their operation,
+and great difficulty afterwards. All eight had said that they felt anxious or low. Whoever knows one of them
+that well now knows this, too. `bundle` names the questions with such groups.
+
+**A desk is missing on the closing day.** Without its table the random numbers don't cancel. First ask that
+desk itself, by phone, whether it has run `publish` with this list. Don't leave that to the person who packs.
+
+- **It has not.** Then it deletes its private file, so that it can't do so later either. The others make new
+  keys and a new list without it, and publish again. For each of them that is a few commands.
+- **It has, or nobody knows.** Then the others must not start again without it. Whoever has its folder and
+  the first ones of all the others can add them up. If they take the new total away, the table of the missing
+  desk is left, exact to the last person and without any key. So wait for its folder, or give up this period.
 
 **A desk wants to leave.** What is online stays online. It also goes on working, because all files are
 in the region's folder. Do not make a second edition of the same answers without that desk: the old total
@@ -354,6 +381,10 @@ if there are enough of them.
 that would give people away, let the edition stand, say next to the figure what is wrong with it, and do it
 right in the next period.
 
+**A patient wants to be taken out.** Once the total is online, that would do harm: the old total minus the
+new one would be this one person, with all their answers. So ask people before you count them, and leave out
+whoever objects before the desk publishes.
+
 ## A desk's own figures
 
 Normally a desk says nothing about itself. With `--own-figures`, `publish` also writes them into
@@ -366,11 +397,13 @@ Normally a desk says nothing about itself. With `--own-figures`, `publish` also 
 | `before` | How many of 100 of the same people could do it before treatment. It is only there if the question has a trait with that answer, such as `now`. |
 
 **What a real clinic can safely say about itself** is this: one figure for each question, if at least
-30 people answered it. Such a figure is about all of them together, so nobody can tell from it who said
-what. There is one exception. If all of them said the same, everybody knows what each one said. So look
-for 0 and 100 first. `publish` shows you the figures and writes nothing as long as you leave `--list`
-out. Put the likely range next to each figure, because with 30 people chance alone moves it a lot.
-`likelyRange` in `lib/answer.js` works it out.
+30 people answered it. Such a figure is about all of them together, so nobody can tell from it who
+said what. There are two exceptions. If all of them said the same, everybody knows what each one said.
+And close to 0 or 100, only a few people are left on one side. Of 35 people, "3 of 100" is exactly
+one. The kit does not hold such figures back, so look for them first, and leave `--own-figures` out if
+your rule would hide so few people. `publish` shows you the figures and writes nothing as long as you
+leave `--list` out. Put the likely range next to each figure, because with 30 people chance alone
+moves it a lot. `likelyRange` in `lib/answer.js` works it out.
 
 **Never publish counts of small groups**, such as drivers with both diabetes and glaucoma. Where only a
 few people are alike, somebody who knows one of them could find the rest of their answers. The hidden

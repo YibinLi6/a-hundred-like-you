@@ -192,8 +192,8 @@ people who could do it before (`before`). Never by trait.
 data that is already public. For data that is not:
 
 - A figure about at least 30 people, with its likely range, is safe to show. Nobody can tell from it
-  who said what, unless all of them said the same. It also tells a little about the other desks, so
-  they have to agree.
+  who said what, unless all or nearly all of them said the same. It also tells a little about the
+  other desks, so they have to agree.
 - Counts of small groups are not safe. Whoever knows one of the people could find the rest of their
   answers. So a desk never publishes any, except in its hidden table.
 - The totals can hold small groups, too. Against that, the desks can agree on noise (`--noise`, set in

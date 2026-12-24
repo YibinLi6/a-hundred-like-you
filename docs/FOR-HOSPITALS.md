@@ -58,7 +58,7 @@ First see what patients were told. In the national programme they agree to how t
 
 ### Is what we publish personal data?
 
-Your hospital has to judge that. It is the hardest question here. The law asks whether anybody could be recognised by means "reasonably likely to be used" ([UK GDPR, recital 26](https://www.legislation.gov.uk/eur/2016/679/introduction)). For the hidden table, that depends on your key and on the other hospitals. For the total, it depends on how small its groups are, and on who knows whom. Write down what you decide and why, and look again each year. The national data opt-out [doesn't cover](https://standards.nhs.uk/published-standards/compliance-with-national-data-optouts) what has been made anonymous, so that depends on your answer, too.
+Your hospital has to judge that. It is the hardest question here. The law asks whether anybody could be recognised by means "reasonably likely to be used" ([UK GDPR, recital 26](https://www.legislation.gov.uk/eur/2016/679/introduction)). For the hidden table, that depends on your key and on the other hospitals. For the total, it depends on how small its groups are, on who knows whom, and on what else is public about the same patients. Write down what you decide and why, and look again each year. The national data opt-out [doesn't cover](https://standards.nhs.uk/published-standards/compliance-with-national-data-optouts) what has been made anonymous, so that depends on your answer, too.
 
 ### Do we need an impact assessment?
 
@@ -69,25 +69,25 @@ Almost certainly. The law wants one before health data are used on a large scale
 | Who, and how | What helps | What is left |
 | --- | --- | --- |
 | **Somebody who knows a patient.** Where only a few people gave the same answers, the total may show them the rest of that patient's answers. | Before anything goes online, the kit names the questions with small groups. Then ask less about each person, find more hospitals, or add noise: every count is a few too high or too low, at random. | Noise spoils figures about small groups. And with noise of 10 people, somebody who knows everyone else's answers still guesses right 59 of 100 times whether a patient took part. Tossing a coin is right 50 times. |
-| **All the other hospitals together.** They take their own counts from the total, and yours are left. | Ten or more hospitals with different owners. Each one checks that every name on the list is a real hospital. | If all the others work together, nothing stops them. |
+| **All the other hospitals together.** They take their own counts from the total, and yours are left. | Ten or more hospitals with different owners. Each one checks that every name on the list is a real hospital. | Nothing stops all the others together, or one company that handles all their questionnaires. |
 | **Somebody who kept last year's total.** The difference shows what changed. | One total for each year, and nobody's answers in two of them. | You have to keep to that yourselves. |
 | **Somebody who gets hold of your key.** It opens your hidden table. | A new key for each total. The old one is deleted. | Until then, guard it like patients' records. |
 
 ### How small is too small?
 
-There is [no one rule](https://www.gov.uk/government/publications/ukhsa-official-statistics-compliance-documents/data-management-in-official-statistics-policy). In the records we use, NHS England [blanks out](https://files.digital.nhs.uk/4D/CE1856/CSV%20Footnotes%20202324%20pdf%20for%20upload.pdf) age and sex where five or fewer people share them. In its hospital statistics it [hides counts from 1 to 7](https://digital.nhs.uk/data-and-information/data-tools-and-services/data-services/hospital-episode-statistics/disclosure-control-methodology-for-hospital-episode-statistics-and-emergency-care-data-set)\*. The kit names groups of one to five, or up to any number you give it.
+There is [no one rule](https://www.gov.uk/government/publications/ukhsa-official-statistics-compliance-documents/data-management-in-official-statistics-policy). In the records we use, NHS England [blanks out](https://files.digital.nhs.uk/4D/CE1856/CSV%20Footnotes%20202324%20pdf%20for%20upload.pdf) age and sex where five or fewer people share them. In its hospital statistics it [hides counts from 1 to 7](https://digital.nhs.uk/data-and-information/data-tools-and-services/data-services/hospital-episode-statistics/disclosure-control-methodology-for-hospital-episode-statistics-and-emergency-care-data-set)\*. The kit names groups of one to five, or up to any number you give it. A large group tells something, too, if all in it gave the same answer. The kit names those as well.
 
 ### Who is responsible for what?
 
-Each hospital for its own answers, counts and key. Nobody holds everyone's answers, and whoever puts the tables together can't open a single one. But you decide together what is counted, and how. That may make you joint controllers, who need an arrangement about who does what ([Article 26](https://www.legislation.gov.uk/eur/2016/679/article/26)).
+Each hospital for its own answers, counts and key. Nobody holds everyone's answers, and whoever puts the tables together can't open a single one, as long as each year is published only once. One false table can make the total say anything, and nobody sees whose it is. You decide together what is counted, and how. That may make you joint controllers, who need an arrangement about who does what ([Article 26](https://www.legislation.gov.uk/eur/2016/679/article/26)).
 
 ### How long does it last?
 
-The key is needed only until the total has been checked. You can stop after any year. But what is online stays online, because anybody may have kept a copy. So decide as if it were for good. A large quantum computer, if anyone ever builds one, could open old tables.
+The key is needed only until the total has been checked. You can stop after any year. But what is online stays online, because anybody may have kept a copy. So decide as if it were for good. Nobody can be taken out later: a new total without a patient would show exactly that patient's answers. A large quantum computer, if anyone ever builds one, could open old tables.
 
 ### What if something goes wrong?
 
-If a key gets out, tell your data protection officer at once. Unless it is unlikely to put anybody at risk, the law gives you 72 hours to report it ([Article 33](https://www.legislation.gov.uk/eur/2016/679/article/33)). If your counts were wrong, don't publish the same year again, because the two versions would show what changed. Say next to the figure what is wrong with it. If a hospital drops out, the others start again with new keys.
+If a key gets out, tell your data protection officer at once. Unless it is unlikely to put anybody at risk, the law gives you 72 hours to report it ([Article 33](https://www.legislation.gov.uk/eur/2016/679/article/33)). If your counts were wrong, don't publish the same year again, because the two versions would show what changed. Say next to the figure what is wrong with it. If a hospital drops out, ask it whether it has published. If it hasn't, the others start again with new keys. If it has, they must not: the old tables minus the new total would be its own counts.
 
 ## Whom to ask in England
 
@@ -104,9 +104,9 @@ If a key gets out, tell your data protection officer at once. Unless it is unlik
 - [ISB 1523](https://standards.nhs.uk/published-standards/anonymisation-standard-for-publishing-health-and-social-care-data), the national standard for publishing health data without identifying anybody. It applies to public bodies. Ask whether it binds you.
 - [Impact assessment template](https://digital.nhs.uk/data-and-information/information-governance/templates/universal-ig-templates/data-protection-impact-assessment)\*, NHS England.
 - [The eight Caldicott Principles](https://www.gov.uk/government/publications/the-caldicott-principles), National Data Guardian, 2020, and [who does what](https://www.ukcgc.uk/key-relationships), UK Caldicott Guardian Council.
-- [PROMs](https://www.england.nhs.uk/ourwork/insight/proms/)\*, NHS England: who has to collect the answers for hips and knees, and with which companies.
+- [PROMs](https://www.england.nhs.uk/ourwork/insight/proms/)\*, NHS England: who has to collect the answers, and with which companies.
 
-We read these on 23 December 2026. The pages with a star let no programs in, so of those we know only what a search engine shows. If a page says something else than we do, the page is right.
+We read these on 23 December 2026. Pages with a star let no programs in, so we know them only from a search engine. If a page says otherwise, the page is right.
 
 ## Outside England
 

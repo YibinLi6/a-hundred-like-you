@@ -71,7 +71,7 @@ const sentences = {
   "{1} 100 to 299 people": "{1} De 100 a 299 personas",
   "{1} 1,000 people or more": "{1} 1000 personas o más",
   "A desk needs no blanks": "Nuestras páginas no dejan huecos en blanco",
-  "It hides its table under random numbers, and only the sum of a whole region can be read. So nobody has to be left out.": "Cada una esconde su tabla bajo números al azar, y solo se puede leer la suma de toda una región. Así no hay que dejar fuera a nadie.",
+  "It hides its table under random numbers, and only the sum of a whole region can be read. Real hospitals would also blur that sum a little. Then nobody has to be left out.": "Cada una esconde su tabla bajo números al azar, y solo se puede leer la suma de toda una región. Los hospitales de verdad, además, darían esa suma un poco menos exacta. Así no hay que dejar fuera a nadie.",
   "Check our work": "Compruebe nuestro trabajo (en inglés)",
   "This is a rehearsal": "Esto es un ensayo",
   "We made all {1} desks ourselves, from the public list, blanks and all. So anyone can check the sums. No hospital runs its own desk yet, and any hospital can.": "Las {1} páginas las hicimos nosotros a partir de la lista pública, con sus huecos en blanco. Así cualquiera puede comprobar las sumas. Ningún hospital lleva todavía su propia página, y cualquier hospital puede hacerlo.",
