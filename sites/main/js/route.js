@@ -314,12 +314,14 @@ function figureMeant(visit, words, named) {
 
 /** Counts what the last message asks the figures for, so that knownAnswer() can say them. `named` is as in knownAnswer(). */
 export async function prepareFigure(visit, named = []) {
-  const { finder, joint } = visit, words = questionIn(visit), asks = (kind) => finder.asks(kind, words);
+  const { finder, joint } = visit;
+  await learnWhatElse(finder, latestWords(visit)); // it tells a question from what stands next to it
+  const words = questionIn(visit), asks = (kind) => finder.asks(kind, words);
   if (asks("wrong")) await visit.countEveryone(worriesOf(joint));
   if (["works", "worseOff", "fails"].some(asks)) await visit.countEveryone(overallOf(joint));
   if (visit.counted().length || figureAsked(visit, words)) await visit.compared().catch(() => {}); // "How many men can?" Without it, nobody hears about men alone
   const about = comparisonAsked(visit, named)?.about ?? words; // "Do men get on better?" asks nobody who felt better
-  await Promise.all([countWhatIsAsked(visit, about, questionBesides(visit) && wishIn(visit)), learnWhatElse(finder, words)]);
+  await countWhatIsAsked(visit, about, questionBesides(visit) && wishIn(visit));
 }
 
 /**
