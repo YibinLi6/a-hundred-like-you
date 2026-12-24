@@ -888,7 +888,11 @@ const sentences = {
   "Ask the evidence desk": "Preguntar a nuestra página sobre la investigación médica", // not read yet
   "Ask the recovery desk": "Preguntar a nuestra página sobre la recuperación", // not read yet
   "Our other websites can't be reached right now.": "Ahora mismo no se puede conectar con nuestras otras páginas web.", // not read yet
-  "What follows is in English.": "Lo que sigue está en inglés.",
+  "This card is in English.": "Esta ficha está en inglés.", // not read yet
+  "Translated by an AI. No person has checked it.": "Traducción de una IA. Ninguna persona la ha revisado.", // not read yet
+  "Read it in English": "Leer en inglés", // not read yet
+  "This is the original, in English.": "Este es el original, en inglés.", // not read yet
+  "Read the translation": "Leer la traducción", // not read yet
   "Ask the guide, and it tells you what it says.": "Pregunte a la guía, y ella le dirá qué pone.",
   "Tried on:": "Se probó con:",
   "For:": "Para:", // not read yet
@@ -1038,63 +1042,6 @@ const sentences = {
   "It is a website of its own, and ours too. The questions it sends come onto this page.": "Es una página web aparte, y también es nuestra. Las preguntas que envíe se añaden a esta hoja.", // not read yet
   "They are ours too. The questions they send come onto this page.": "También son nuestras. Las preguntas que envíen se añaden a esta hoja.", // not read yet
 
-  // The questions that go with our cards. "Yo" and "mi madre" have to fit into each of them, so they say
-  // neither: "¿podría ...?", "¿se puede ...?".
-  "Could I have a lesson in kneeling after the operation, and who would give it?": "¿Hay clases para aprender a arrodillarse después de la operación, y quién las da?",
-  "What would you advise me about kneeling on a full new knee, and who could help me practise?": "¿Qué aconseja para arrodillarse con una prótesis total de rodilla, y quién podría ayudar a practicarlo?",
-  "Who could watch me try to kneel, so that I know what I can really do?": "¿Quién podría estar delante al probar a arrodillarse, para ver hasta dónde se puede llegar de verdad?",
-  "Which exercises matter most for what I want to do, and whom can I call if I get stuck?": "¿Qué ejercicios ayudan más a conseguir estos objetivos, y a quién se puede llamar si algo no sale?",
-  "If my knee still hurts after 3 months, who will look for the cause, and what can they check?": "Si la rodilla sigue doliendo después de 3 meses, ¿quién buscará la causa, y qué puede comprobar?",
-  "How could I practise walking with a therapist, and how far should I try to walk each week?": "¿De qué manera podría practicar cómo caminar con un fisioterapeuta, y qué distancia debería intentar cada semana?",
-  "If I limp, what is causing it, and who could work on it with me?": "Si queda cojera, ¿a qué se debe, y quién podría ayudar a corregirla?",
-  "What could make walking down stairs safer for me, and who could practise it with me?": "¿Qué haría más seguro bajar las escaleras, y quién podría ayudar a practicarlo?",
-  "If my knee feels as if it might give way, what could cause it and what would you check?": "Si parece que la rodilla puede fallar, ¿cuál podría ser la causa, y qué comprobaría usted?",
-  "These are the things I most want to do again. How could we plan my recovery around them?": "Estas son las cosas que más importa volver a hacer. ¿Cómo podríamos organizar la recuperación en torno a ellas?",
-  "If walking or stairs are still hard after 3 months, what more could I do, and with whom?": "Si después de 3 meses todavía cuesta caminar o subir y bajar escaleras, ¿qué más podría hacer, y con quién?",
-  "Which movements should I avoid with my new hip, for how long, and why?": "¿Qué movimientos debería evitar con la cadera nueva, durante cuánto tiempo, y por qué?",
-  "Which way will you go in to reach my hip? What could that mean for a limp, and for the hip slipping out of place?": "¿Por dónde va a entrar para llegar a la cadera? ¿Qué puede suponer eso para la cojera, y para que la cadera se salga de su sitio?",
-  "If my new hip still hurts or gives me sudden sharp pains, who will look for the cause?": "Si la cadera nueva sigue doliendo o da dolores bruscos y fuertes, ¿quién buscará la causa?",
-  "What could make washing and dressing easier for me in the first weeks, and who could show me before I go home?": "¿Qué haría más fácil lavarse y vestirse en las primeras semanas, y quién podría enseñarlo antes de volver a casa?",
-  "What could I do about pain at night, and which medicines are safe for me?": "¿Qué podría hacer contra el dolor por la noche, y qué medicinas son seguras en mi caso?",
-  "When could I safely drive again, given which leg it is and the medicines I take?": "¿Cuándo podría volver a conducir sin peligro, teniendo en cuenta qué pierna es y qué medicinas hay que tomar?",
-  "How could I get my shopping home in the first weeks, and when is it safe to carry bags?": "¿Cómo podría llevar la compra a casa en las primeras semanas, y cuándo se pueden cargar bolsas sin peligro?",
-  "What in my job should wait, for how long, and who can help me plan the way back with my employer?": "¿Qué tareas del trabajo deberían esperar, cuánto tiempo, y quién puede ayudar a preparar la vuelta con la empresa?",
-  "Which exercises should I start now, and who can show me?": "¿Qué ejercicios debería empezar ya, y quién puede enseñarlos?",
-  "Here is what I hope to do again. Which of these hopes are realistic for me?": "Esto es lo que espero volver a hacer. ¿Qué parte es realista en mi caso?",
-  "Which hospitals could I choose from, and how long is the wait at each?": "¿Entre qué hospitales podría elegir, y cuánto hay que esperar en cada uno?",
-  "What could happen if I waited, or tried exercise first?": "¿Qué podría pasar si esperara, o si probara antes con ejercicio?",
-  "What can I do if my own exercises are not enough, and who can send me for more help?": "¿Qué podría hacer si los ejercicios en casa no bastan, y quién puede conseguir más ayuda?",
-  "How long is the kind of new knee you use likely to last at my age, and what happens if it wears out?": "¿Cuántos años suele durar, a esta edad, el tipo de prótesis de rodilla que usted pone, y qué pasa si se desgasta?", // not read yet
-  "How long is the kind of new hip you use likely to last at my age, and what happens if it wears out?": "¿Cuántos años suele durar, a esta edad, el tipo de prótesis de cadera que usted pone, y qué pasa si se desgasta?", // not read yet
-  "Which number should I call, day or night, if something worries me after the operation?": "¿A qué número hay que llamar, de día o de noche, si algo preocupa después de la operación?",
-  "What should I have ready at home, and which aids can I borrow?": "¿Qué debería tener listo en casa, y qué ayudas técnicas se pueden pedir prestadas?",
-  "I live alone. What must be in place before you send me home, and who will arrange it?": "En casa no vive nadie más. ¿Qué tiene que estar listo antes de volver a casa, y quién lo organiza?",
-  "I will be helping at home. What should I do, what should I leave alone, and who can show me?": "Yo voy a ayudar en casa. ¿Qué debería hacer, qué es mejor no tocar, y quién puede enseñarme?",
-  "What must I be able to do before I go home, and whom do I call if something worries me?": "¿Qué tendría que poder hacer antes de volver a casa, y a quién se puede llamar si algo preocupa?",
-  "How should I get in and out of a car, and how soon could I take a bus?": "¿Cómo debería subir y bajar de un coche, y cuándo podría ir en autobús?",
-  "My stairs at home are like this. How should I go up and down them at first?": "Las escaleras de casa son así. ¿Cómo debería subirlas y bajarlas al principio?",
-  "Which painkillers will I get, which of my own may I still take, and what if they make me feel ill?": "¿Qué calmantes habrá que tomar, cuáles de los de casa se pueden seguir tomando, y qué se puede hacer si sientan mal?", // not read yet
-  "Who will check my wound and take out the stitches, and when?": "¿Quién revisará la herida y quitará los puntos, y cuándo?",
-  "How will you protect me from blood clots, for how long, and when should I call?": "¿Cómo se van a evitar los coágulos de sangre, cuánto tiempo, y cuándo habría que llamar?",
-  "When may I shower, and how do I get socks and shoes on without bending too far?": "¿Cuándo podría volver a ducharse, y cómo se ponen los calcetines y los zapatos sin doblarse demasiado?",
-  "How should I lie in bed at first, and what can I do if pain keeps me awake?": "¿En qué postura habría que dormir al principio, y qué se puede hacer si el dolor no deja dormir?",
-  "How much pain and swelling is normal, and when should I call you?": "¿Cuánto dolor y cuánta hinchazón son normales, y cuándo habría que llamar?",
-  "What should I do if I can't pass water, or if the painkillers make me constipated?": "¿Qué hay que hacer si no se puede orinar, o si los calmantes estriñen?",
-  "Which movements should I avoid, for how long, and what if I forget once?": "¿Qué movimientos debería evitar, cuánto tiempo, y qué pasa si se olvida una vez?",
-  "How far should I walk each week, and when can I put the stick away?": "¿Cuánto debería caminar cada semana, y cuándo se puede dejar el bastón?",
-  "When can I lift, vacuum and carry shopping again?": "¿Cuándo podría volver a levantar peso, pasar la aspiradora y llevar la compra?",
-  "When will I be fit to drive, and how will I know that I can brake hard enough?": "¿Cuándo podría volver a conducir, y cómo se sabe si la pierna frena con fuerza suficiente?",
-  "This is what my job asks of my legs. When could I go back, and what should change at first?": "Esto es lo que el trabajo exige a las piernas. ¿Cuándo podría volver, y qué debería cambiar al principio?",
-  "How soon may I try to kneel on the new knee, and how will I know that it is ready?": "¿Cuándo se puede probar a arrodillarse con la rodilla nueva, y cómo se sabe que está lista?",
-  "How will we know that I am on track, and what do we do if I'm not?": "¿Cómo sabremos que la recuperación va bien, y qué haremos si no es así?",
-  "How much weight may I put on the leg, and who will be with me for the first steps?": "¿Cuánto peso se puede apoyar en la pierna, y quién estará al lado al dar los primeros pasos?", // not read yet
-  "When may I fly, or sit for hours in a car or a train, and do I need anything against blood clots?": "¿Cuándo se puede viajar en avión, o ir varias horas en coche o en tren, y hace falta algo contra los coágulos de sangre?", // not read yet
-  "When may I have sex again, and is there any position I should avoid?": "¿Cuándo se pueden volver a tener relaciones sexuales, y hay alguna postura que convenga evitar?", // not read yet
-  "Which sports may I go back to, and when? Which should I leave out?": "¿Qué deportes se pueden volver a practicar, y cuándo? ¿Cuáles conviene evitar?", // not read yet
-  "How long may the skin stay numb and the joint feel warm or click, and when should I call you?": "¿Cuánto tiempo es normal notar la piel dormida, y calor o chasquidos en la articulación, y cuándo habría que llamar?", // not read yet
-  "How long will the operation take, and can I be asleep or drowsy for it?": "¿Cuánto durará la operación, y se puede pasar durmiendo, del todo o a medias?", // not read yet
-  "When must I stop eating and drinking, which medicines must I stop before, and which may I take that day?": "¿A partir de qué hora no se puede comer ni beber, qué medicinas hay que dejar unos días antes, y cuáles se pueden tomar ese día?", // not read yet
-
   // --- The guide's bar at the foot of the page ----------------------------------------------------
 
   "The guide": "La guía",
@@ -1166,6 +1113,7 @@ const sentences = {
   "{1}:": "{1}:",
   "two other websites": "otras dos páginas web",
   "Shall I ask about it?": "¿Pregunto por eso?", // not read yet
+  "The answer may be in English.": "La respuesta puede estar en inglés.", // not read yet
   "our own website about what research has found": "una página web nuestra sobre lo que dicen los estudios",
   "our own website about the first weeks at home": "una página web nuestra sobre las primeras semanas en casa",
   "our own website, not run by the hospital": "una página web nuestra, no del hospital",
@@ -1286,6 +1234,7 @@ const sentences = {
   "Show its models": "Mostrar sus modelos",
   "Tap the one to use:": "Toque el que quiera usar:",
   "That program has no model yet. Get one there first.": "Ese programa todavía no tiene ningún modelo. Descargue uno allí primero.",
+  "All its models run on Ollama's servers and not on your computer, so none is offered here.": "Todos sus modelos funcionan en los servidores de Ollama y no en su ordenador, así que aquí no se ofrece ninguno.",
   "Please choose the model, by the name that program uses for it.": "Elija el modelo, con el nombre que le da ese programa.",
   "Stop using it": "Dejar de usarla",
   "Go on without an AI": "Seguir sin IA",

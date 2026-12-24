@@ -77,8 +77,8 @@ export function offers({ agents, stage, ask, write, read, keepRoom }) {
     if (hidden || isGoing || (language === drawnIn && String(ids) === String(drawn))) return;
     [drawn, drawnIn] = [ids, language];
     isWhole = false;
-    const { say, whose, about, brief, to } = offerOf(all);
-    fill(title, say.map((sentence, i) => [i > 0 && SPACE, el("span", { class: sentence === whose && "whose" }, sentence)]));
+    const { say, more, about, brief, to } = offerOf(all);
+    fill(title, [...say, ...more].map((sentence, i) => [i > 0 && SPACE, el("span", { class: more.includes(sentence) && "more" }, sentence)]));
     fill(short, el("span", { class: "about" }, about), SPACE, brief);
     fill(yes, all.length > 1 ? t`Ask both` : t`Ask`);
     fill(slips, all.map(({ site, ...offer }) => {
