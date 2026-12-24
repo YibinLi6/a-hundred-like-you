@@ -1,10 +1,10 @@
 # Where the recovery cards come from
 
+**One AI wrote these cards, and another read them against their sources. No doctor has read them yet.** Both are Claude, by Anthropic: the second started fresh, had not seen the cards before, and was asked to prove them wrong.
+
 The recovery cards pass on official advice for England. For every card this page says which pages we read, when, and where on the page each statement stands. It also says what we left out. Checking one card should take about two minutes: follow the link, go to the heading named in the table, compare.
 
-**When we read.** We opened every page on 22 December 2026. On 23 December 2026, with the cards finished, we opened every one again and read it against its cards. No page had changed. Then a second reader, who had not seen the cards before, opened the pages and tried to prove the cards wrong. We read the pages behind every objection again on the same day and corrected ten cards: H01, H02, H04, H06, H09, H11, H14, H15, H16 and H22. On 24 December 2026 we added the cards from H23 on, wrote H04 anew, and read each of their pages that day. Then two new readers checked all the recovery cards once more. Most of what they found were warnings that a card left out. We opened the pages behind every objection ourselves, and changed H01, H02, H07, H09, H10, H11, H12, H14, H19, H21, H23, H24, H25, H27 and H29. The table at the end lists all the pages, with the date that each one gives for itself.
-
-**Who the readers were.** Claude, an AI model by Anthropic, wrote the cards with us. Other runs of the same model were the readers who tried to prove them wrong. No doctor has read the cards yet.
+**When we read.** We opened every page on 22 December 2026. On 23 December 2026, with the cards finished, we opened every one again and read it against its cards. No page had changed. Then a second reader, who had not seen the cards before, opened the pages and tried to prove the cards wrong. We read the pages behind every objection again on the same day and corrected ten cards: H01, H02, H04, H06, H09, H11, H14, H15, H16 and H22. On 24 December 2026 we added the cards from H23 on, wrote H04 anew, and read each of their pages that day. Then two new readers checked all the recovery cards once more. Most of what they found were warnings that a card left out. We opened the pages behind every objection ourselves, and changed H01, H02, H07, H09, H10, H11, H12, H14, H18, H19, H21, H23, H24, H25, H27 and H29. The table at the end lists all the pages, with the date that each one gives for itself.
 
 **How to find the place.** We name the heading on the page, or the first words of the coloured box. "Do" and "Don't" are the two lists on the pages about recovering.
 
@@ -143,7 +143,7 @@ Read: North Bristol NHS Trust, [knee leaflet](https://www.nbt.nhs.uk/our-service
 
 | On the card | Where it stands, and what the page says |
 |---|---|
-| Front seat well back and leant back a little, sit on the edge, slide back, lift both legs in as you turn | North Bristol, knee leaflet, "Driving and car travel", and hip leaflet, "Driving". North Tees, "Getting in and out of a car": the seat all the way back, and leant back slightly |
+| Front seat well back and leant back a little, sit on the edge, slide back, turn and lift both legs in | North Bristol, knee leaflet, "Driving and car travel", and hip leaflet, "Driving". North Tees, "Getting in and out of a car": the seat all the way back, and leant back slightly |
 | With a new hip, keep that leg straight out in front as you sit down | North Bristol, hip leaflet, and North Tees, in the same places |
 | Two NHS trusts explain it this way | The two above |
 | You won't usually be able to drive yourself home | After surgery, "Transport home" |
@@ -170,7 +170,8 @@ Read: Royal National Orthopaedic Hospital, [guide](https://www.rnoh.nhs.uk/patie
 |---|---|
 | Don't wait until the pain is bad | Royal National Orthopaedic Hospital, "Managing pain at home after hip or knee replacement surgery" |
 | With anything against blood clots, ask a pharmacist before you add ibuprofen or aspirin of your own: you could bleed | Anticoagulant medicines, considerations, "Other medicines and remedies": ask a GP, a clinic for these medicines or a pharmacist before you take any other medicine. The page names aspirin from the shop and ibuprofen, and says to take paracetamol for pain |
-| Tell staff if a medicine has ever made you ill | General anaesthetic, "Pre-operative assessment", the list of things to tell the hospital |
+| Tell staff which drugs you are allergic to | General anaesthetic, "Pre-operative assessment", the list of things to tell the hospital |
+| Ask which of your own drugs to stop | General anaesthetic, the same part, on what the hospital tells you: whether to keep taking your usual medicines. Royal National Orthopaedic Hospital, the list of things to do before you come, on the pill and HRT. More on this stands at H29 |
 | Never take more than the label says. If you did, call 111 | Paracetamol for adults and Codeine, the boxes on NHS 111: for everyone who has taken more than the packet or the doctor says |
 | Co-codamol and cold and flu medicines can contain paracetamol too | Codeine, "About codeine": co-codamol is codeine mixed with paracetamol. Paracetamol for adults, "How to take and use common types of paracetamol", the last lines before the next heading |
 | Dizzy, sick or constipated | Royal National Orthopaedic Hospital, the same place as above, on weak opioids. Codeine, "Common side effects" |
@@ -213,12 +214,13 @@ Read: NHS, [After surgery](https://www.nhs.uk/tests-and-treatments/having-surger
 | Any other knock on the head while you take blood thinners: 111, and A&E after a hard one | Head injury and concussion, box "Get help from NHS 111 if", third line. Side effects, the short list: a heavy blow to the head needs help at once |
 | Ask a pharmacist before you add ibuprofen or aspirin of your own | Considerations, "Other medicines and remedies". Why the card says "of your own" stands at H09 |
 | Forgotten dose: ask a pharmacist | Anticoagulant medicines, "How to take anticoagulants" |
+| Ask early if your blood thinners have to stop before the operation | North Bristol NHS Trust, [hip leaflet](https://www.nbt.nhs.uk/our-services/a-z-services/orthopaedic-planned-elective/orthopaedic-planned-patient-information-leaflets/preparation-your-short-stay-hip-replacement), on the check before the operation: they may have to stop for a few days. Most other medicines go on |
 
 Where the pages differ: the page on side effects is from 2024 and names 111 or A&E for all bleeding that is severe or comes back. The newer pages on bleeding from the bottom (2026) and on vomiting blood (2025) send people who bleed a lot or without stopping, and most who vomit blood, to 999 or A&E. The card follows the newer and stricter pages. Someone who has vomited blood, has stopped and feels well may also ask for an urgent GP appointment or call 111. The card leaves that out, because after an operation most people take something that makes bleeding easier. The page on side effects speaks of a heavy blow to the head. The page on head injuries, and the pages on [apixaban](https://www.nhs.uk/medicines/apixaban/) and [rivaroxaban](https://www.nhs.uk/medicines/rivaroxaban/), send anyone who takes such a medicine and has hurt their head to 111. So the card names 111 for every knock.
 
-Left out: how long to wear stockings. The knee page says at least 6 weeks for most people, and the hip page gives no time. Also left out, for want of room: bruises that spread, blood when you pee, and a nosebleed that goes on for more than 10 minutes.
+Left out: how long to wear stockings. The knee page says at least 6 weeks for most people, and the hip page gives no time. Not everyone gets stockings or blood thinners. Also left out, for want of room: bruises that spread, blood when you pee, and a nosebleed that goes on for more than 10 minutes.
 
-## H12 Washing and dressing in the first weeks
+## H12 Washing and getting dressed in the first weeks
 
 Read: Royal National Orthopaedic Hospital, [guide](https://www.rnoh.nhs.uk/patients-and-visitors/patient-information-guides/patients-guide-hip-and-knee-joint-replacement-surgery). NHS, [Getting back to normal after surgery](https://www.nhs.uk/tests-and-treatments/having-surgery/recovery/), [Recovering from a hip replacement](https://www.nhs.uk/tests-and-treatments/hip-replacement/recovering-from-a-hip-replacement/). North Tees and Hartlepool NHS Foundation Trust, [Hip Replacement](https://www.nth.nhs.uk/resources/hip-replacement-2/).
 
@@ -256,8 +258,7 @@ Read: Royal National Orthopaedic Hospital, [guide](https://www.rnoh.nhs.uk/patie
 | Pain, bruising and swelling are normal, some swelling lasts for months | Royal National Orthopaedic Hospital, "Advice on managing knee swelling after knee replacement surgery" and "Why have I still got limb swelling?" |
 | It should go down when you rest with your leg up. If not, or if the calf hurts, get advice at once | The same guide, "Why have I still got limb swelling?" |
 | Whom to call | Both NHS pages on complications, box "Ask for an urgent GP appointment or get help from NHS 111 if" |
-| Hard to breathe, or the chest hurts: 999 or A&E | Pulmonary embolism, box "Call 999 or go to A&E if", first two lines. The two pages on complications have a box with the same name, for people whose leg also hurts and swells. The card asks for the call without that. The same words as on H01 |
-| Don't drive to A&E yourself | Pulmonary embolism, the note below the same box |
+| Hard to breathe, or the chest hurts: 999 or A&E, but don't drive there yourself | Pulmonary embolism, box "Call 999 or go to A&E if", first two lines. The two pages on complications have a box with the same name, for people whose leg also hurts and swells. The card asks for the call without that. The same words as on H01. On driving: Pulmonary embolism, the note below the same box |
 | Ice in a towel, up to 15 minutes, never on bare skin | Royal National Orthopaedic Hospital, "Managing pain at home after hip or knee replacement surgery": up to 15 minutes, several times a day. The line on ice packs under how to get ready: never on the skin. North Bristol and Newcastle (see H24) allow 20 minutes |
 | Ask first with poor blood flow, thin skin or numb skin. Keep the dressing dry | North Bristol, "What to expect when you get home", the lines on ice and the short list after them |
 
@@ -316,7 +317,7 @@ Read: NHS, [Recovering from a knee replacement](https://www.nhs.uk/tests-and-tre
 | On the card | Where it stands, and what the page says |
 |---|---|
 | Nothing heavy for 3 months with a new knee, no vacuuming, no carrying shopping | Recovering from a knee replacement, "Don't", last line: for the first 3 months |
-| With a new hip, wait until you are told | Recovering from a hip replacement, "Don't", last line |
+| With a new hip, nothing heavy until you are told that it is safe | Recovering from a hip replacement, "Don't", last line |
 | Light jobs are fine sooner | Arthritis UK, "Household jobs" |
 | Sit down for them, use a trolley | Royal National Orthopaedic Hospital, "Sit for as many jobs as possible" |
 
@@ -411,9 +412,9 @@ Read: Royal National Orthopaedic Hospital, [guide](https://www.rnoh.nhs.uk/patie
 
 | On the card | Where it stands, and what the page says |
 |---|---|
-| Three hospitals: about 3 months before a long flight | Royal National Orthopaedic Hospital, "When can I fly?", for hips and knees: long flights after 12 weeks. Newcastle, both pages, "Flying": three months. Royal Orthopaedic Hospital, "Travel advice before and after surgery": 3 months after a new hip or knee |
-| One of them says so for any trip of more than 4 hours | Royal Orthopaedic Hospital, the same place: 3 months before any journey of more than 4 hours, and it does not matter how you travel |
-| Two ask for at least 6 weeks before a short flight | Royal National Orthopaedic Hospital, the same place: short flights after 6 to 8 weeks. North Bristol, hip leaflet, "Returning to full activities": if possible no air travel in the first six weeks. It makes no difference between short and long flights, and its knee leaflet says nothing about flying |
+| About 3 months before a long flight | Royal National Orthopaedic Hospital, "When can I fly?", for hips and knees: long flights after 12 weeks. Newcastle, both pages, "Flying": three months. Royal Orthopaedic Hospital, "Travel advice before and after surgery": 3 months after a new hip or knee |
+| One hospital asks for 3 months before any trip of more than 4 hours, by car or train too | Royal Orthopaedic Hospital, the same place: 3 months before any journey of more than 4 hours, and it does not matter how you travel |
+| At least 6 weeks before a short flight | Royal National Orthopaedic Hospital, the same place: short flights after 6 to 8 weeks. North Bristol, hip leaflet, "Returning to full activities": if possible no air travel in the first six weeks. It makes no difference between short and long flights, and its knee leaflet says nothing about flying |
 | Long trips can cause a blood clot, more so if you are over 60 | NHS, DVT, "Who is more likely to get DVT": over 60, after surgery, and on journeys of more than 4 hours by plane, car or train. Royal Orthopaedic Hospital, the list of people at higher risk: over 60 too |
 | One leg throbs or swells: urgent GP appointment or 111. Hard to breathe, or your chest hurts: 999 or A&E | NHS, DVT, the list of symptoms and the two boxes under it. The same words as on H14 |
 | No study has settled this, and surgeons differ | Oputa, "Results", "Surgeons": 44 hip surgeons and 48 knee surgeons at 14 British hospital trusts named 14 to 180 days. The middle answer was 45 days for short flights and 90 days for long ones. "Discussion": the authors found no firm evidence for any waiting time |
@@ -460,7 +461,7 @@ Read: Newcastle upon Tyne Hospitals, [knee](https://www.newcastle-hospitals.nhs.
 
 Left out: whether sport wears a new joint out sooner. We read no study on it.
 
-## H27 Numb skin, clicking and warmth: what is normal
+## H27 Numb skin beside the scar, clicking, warmth: what is normal
 
 Read: Newcastle upon Tyne Hospitals, [knee](https://www.newcastle-hospitals.nhs.uk/resources/knee-replacement-surgery/) and [hip](https://www.newcastle-hospitals.nhs.uk/resources/total-hip-replacement/). Royal National Orthopaedic Hospital, [guide](https://www.rnoh.nhs.uk/patients-and-visitors/patient-information-guides/patients-guide-hip-and-knee-joint-replacement-surgery). NHS, [Knee pain](https://www.nhs.uk/symptoms/knee-pain/), [Complications of a knee replacement](https://www.nhs.uk/tests-and-treatments/knee-replacement/complications/), [Complications of a hip replacement](https://www.nhs.uk/tests-and-treatments/hip-replacement/complications-of-a-hip-replacement/), [Foot drop](https://www.nhs.uk/conditions/foot-drop/), [Broken hip](https://www.nhs.uk/conditions/broken-hip/).
 
@@ -468,8 +469,8 @@ Read: Newcastle upon Tyne Hospitals, [knee](https://www.newcastle-hospitals.nhs.
 |---|---|
 | Numb skin beside the scar is normal, and some of it may stay numb for good | Royal National Orthopaedic Hospital, the parts on nerve damage, for hips and for knees: a numb area around the scar is normal. Newcastle, knee page, "Numb scar": it can be permanent, and the knee works as well with it |
 | Clicking without pain is normal | NHS, Knee pain, the box about 111: clicking without pain is normal. Newcastle, both pages, "Joint clicks": normal, and less with time |
-| A slightly warm scar is normal, often for months | North Tees, [knee page](https://www.nth.nhs.uk/resources/knee-replacement/) and [hip page](https://www.nth.nhs.uk/resources/hip-replacement-2/), "Why is my scar warm?": several months. Newcastle, hip page, "Warm scar": up to six months. Royal National Orthopaedic Hospital, "If I am worried about my wound what should I do?", for hips and knees: slightly red and warm while it heals |
-| The wound leaks, a fever, or redness, heat, swelling or pain gets worse or does not get better: urgent GP appointment or 111 | Both NHS pages on complications, the box about an urgent GP appointment or 111. On heat: NHS, Knee pain, the box about 111, and North Bristol, [knee leaflet](https://www.nbt.nhs.uk/our-services/a-z-services/orthopaedic-planned-elective/orthopaedic-planned-patient-information-leaflets/preparation-your-short-stay-knee-replacement), "What to expect when you get home": a scar or a joint that becomes hot |
+| A slightly warm scar is normal, often for several months | North Tees, [knee page](https://www.nth.nhs.uk/resources/knee-replacement/) and [hip page](https://www.nth.nhs.uk/resources/hip-replacement-2/), "Why is my scar warm?": several months. Newcastle, hip page, "Warm scar": up to six months. Royal National Orthopaedic Hospital, "If I am worried about my wound what should I do?", for hips and knees: slightly red and warm while it heals |
+| The wound leaks or a fever: 111. Redness, heat, swelling or pain gets worse or does not get better: urgent GP appointment or 111 | Both NHS pages on complications, the box about an urgent GP appointment or 111. It names both for all of these. On heat: NHS, Knee pain, the box about 111, and North Bristol, [knee leaflet](https://www.nbt.nhs.uk/our-services/a-z-services/orthopaedic-planned-elective/orthopaedic-planned-patient-information-leaflets/preparation-your-short-stay-knee-replacement), "What to expect when you get home": a scar or a joint that becomes hot |
 | A new knee clicks painfully, locks or gives way: 111 | NHS, Knee pain, the box about 111, fourth line |
 | See a GP if it is hard to lift the front of your foot | Foot drop, the box "See a GP if". The page names a new hip or knee among the causes |
 | A metal-on-metal hip that clicks: GP or hospital | NHS, Complications of a hip replacement, "Metal-on-metal hip replacements" |

@@ -1,10 +1,10 @@
 # Where the evidence cards come from
 
+**One AI wrote these cards, and another read them against their sources. No doctor has read them yet.** Both are Claude, by Anthropic: the second started fresh, had not seen the cards before, and was asked to prove them wrong.
+
 For every card of the evidence desk this page says what we read, when, and where in the source each statement stands. It also says what we left out. Checking one card should take about two minutes: follow the link, go to the place named in the table, compare.
 
 **How we read.** "Full text" means that we had the whole paper in front of us. "Summary" means that we read only the abstract that PubMed shows, because the paper itself is not free to read. We opened every source on 22 December 2026. On 23 December 2026, with the cards finished, we opened every one again and read it against its card. Then a second reader, who had not seen the cards before, opened the sources and tried to prove the cards wrong. On the same day we read the sources behind every objection again, and some newer studies for the first time. We corrected twelve cards (E03, E04, E07, E10, E12, E13, E15, E17, E19, E20, E21 and E23) and added a line to E11. On 24 December 2026 we added E25 and E26. That day we opened every source of the older cards again and let a program compare it, word for word, with our copy from before. Nothing had changed. Then two new readers checked all the evidence cards once more. They found no wrong number, but warnings that some cards left out: what the NHS tells everyone about kneeling, bending, carrying and driving, and about pain that gets worse. We opened those pages and put the warnings on E01, E02, E03, E04, E05, E12, E14, E17 and E18. PubMed is the library of medical research of the United States. PMC is its collection of papers that anyone can read in full.
-
-**Who the readers were.** Claude, an AI model by Anthropic, wrote the cards with us. Other runs of the same model were the readers who tried to prove them wrong. No doctor has read the cards yet.
 
 **How to find the place.** In a full text we name the heading or the table. In a summary we name the part and count its sentences: "Results 2" is the second sentence of the part called "Results". Some summaries have no parts. There, "sentence 4" counts from the start.
 
@@ -267,10 +267,10 @@ Read: full text of Cheng and others, BMJ Open, 2025 ([PubMed](https://pubmed.ncb
 
 | On the card | Where it stands, and what the source says |
 |---|---|
-| About 14 of 100 still had troublesome pain 6 to 12 months after a new hip, and anywhere from 5 to 31 | Results, "Total hip replacement", last paragraph: 13.8% at 6 months (8.5 to 20.1) and 13.7% at 12 months (4.8 to 31.0). Rounded, that is 14, 5 and 31 of 100 |
+| About 14 of 100 people had troublesome pain 6 to 12 months after a new hip, and anywhere from 5 to 31 | Results, "Total hip replacement", last paragraph: 13.8% at 6 months (8.5 to 20.1) and 13.7% at 12 months (4.8 to 31.0). Rounded, that is 14, 5 and 31 of 100 |
 | 143,101 people in 11 studies | Results, first paragraph: 11 studies with 143,101 people who had a new hip |
 | "Troublesome" pain | Methods, "Outcome": the paper says "unfavourable pain", which gathers the different ways in which the studies asked |
-| GPs should send people with new or worse pain to a joint specialist | NICE, recommendation 1.11.1 |
+| GPs should send people with new or worse pain to a specialist | NICE, recommendation 1.11.1: to the surgeons for bones and joints |
 | Have pain checked that stays | Hip pain in adults, the box "See a GP if": pain that keeps coming back or gets worse |
 | A new hip suddenly hurts very badly, or you can't stand on it: 999 or A&E | Royal National Orthopaedic Hospital, "At home after hip replacement surgery": sudden, very bad pain is the first sign that a new hip is out of place, and has to be seen urgently. Hip pain in adults and Broken hip, the boxes "Call 999 or go to A&E if": for everyone who can't put weight on the leg |
 | The hip or leg throbs or swells, the wound leaks, or a fever: urgent GP appointment or 111 | Complications of a hip replacement, box "Ask for an urgent GP appointment or get help from NHS 111 if" |
@@ -321,9 +321,9 @@ Read: full texts of Giannoudis and others, Arthroplasty Today, 2025 ([PubMed](ht
 | 592 drivers, 271 with a new hip and 321 with a full new knee, all on the right side | Giannoudis 2025, abstract, "Results", and "Material and methods", third paragraph: people at one British hospital who said that they drove a car before the operation, January 2019 to July 2023 |
 | After 6 weeks 57 of 100 with a new hip and 61 of 100 with a new knee were driving again, the others not yet | Giannoudis 2025, "Demographic information": 155 of 271 people (57%) and 196 of 321 (61%). The abstract: 116 and 125 people did not drive. Together 351 of 592 were driving, or 59 of 100, so the title says "about 6 in 10" |
 | Nobody checked whether they drove safely | Giannoudis 2025, "Driving status" (people were asked, yes or no), and the paragraph on limits in the Discussion |
-| In a Danish study, 77 of 100 with a new hip and 65 of 100 with a full new knee drove again within 6 weeks | Danielsen, "Driving resumption patterns following hip and knee arthroplasty": 77% (69 to 84) of 134 people and 65% (55 to 74) of 103 people, with the new joint on either side. They were asked 3 to 12 months after the operation ("Data sources") |
+| In a Danish study, 77 of 100 drove within 6 weeks with a new hip, and 65 with a full new knee | Danielsen, "Driving resumption patterns following hip and knee arthroplasty": 77% (69 to 84) of 134 people and 65% (55 to 74) of 103 people, with the new joint on either side. They were asked 3 to 12 months after the operation ("Data sources") |
 | In tests, people took about 6 weeks to brake as fast as before the operation | New hips: Patel, abstract, "Results" and "Conclusions": as fast or slower in the first 3 weeks, and faster at 6 weeks. New knees: Giannoudis 2021, Results 4: moving the foot was slower at 2 and 4 weeks, and not from 6 weeks on. These are 12 studies with 368 people (Results 1) |
-| The NHS says to wait at least 6 weeks, or 3 weeks after a partial new knee, and to check with your doctor first | Both NHS pages, the list "Do": 6 weeks for a new hip and for a full new knee, 3 weeks for a partial one |
+| The NHS says to wait at least 6 weeks after a new hip or knee, 3 after a partial knee, and ask your doctor first | Both NHS pages, the list "Do": 6 weeks for a new hip and for a full new knee, 3 weeks for a partial one |
 | Don't drive if you couldn't do an emergency stop, and ask your insurer first | The leaflet below. Card H19 says the same |
 | Don't drive if a medicine makes you sleepy. Ask your doctor about strong painkillers | Codeine, "Common side effects", the sentence below the list. Drugs and driving, "Prescription medicines": talk to your doctor if you take codeine, tramadol or morphine |
 | Tell the DVLA if you can't drive for 3 months | Surgery and driving, first sentence |
@@ -341,8 +341,8 @@ Read: the summaries of all 25 papers that our own search found ("Shopping and tr
 | On the card | Where it stands, and what the source says |
 |---|---|
 | No trial of what helps | None of the 25 papers tests any help. The search found 25 papers on 22 December 2026, and the same 25 on the two days after it |
-| After a new knee, no shopping to carry for the first 3 months | Recovering from a knee replacement, the list "Don't", last line: nothing heavy for the first 3 months, with carrying shopping as an example |
-| After a new hip, nothing heavy until you are told that it is safe | Recovering from a hip replacement, the list "Don't", last line |
+| The NHS: no shopping to carry for 3 months after a new knee | Recovering from a knee replacement, the list "Don't", last line: nothing heavy for the first 3 months, with carrying shopping as an example |
+| The NHS: nothing heavy after a new hip until you are told | Recovering from a hip replacement, the list "Don't", last line: until you are told that it is safe |
 | 94 of 100 did their food shopping again within 3 months after a new knee | Peters, Table 2, row "Grocery shopping", first column: 1,867 people (94.4%, so 94 of 100). The text above the table says 1,867 of 1,977 |
 | One Dutch hospital, and people who were fairly healthy | Peters, "Patients and setting": healthy or only mildly ill, and nobody with a body mass index above 35 |
 | The study does not say how they got it home | Peters, "Patients and setting" and "Outcomes and measurements": one group of people, who filled in questions after 3 and 6 months. How they carried the shopping, and what helped them, was not asked |

@@ -47,7 +47,7 @@ test("the recovery cards cover the situations and the tasks at home", () => {
     "work": [(card) => card.situations[0] === "working", about(/work/i)],
     "driving": [(card) => card.situations[0] === "driving", about(/driving/i)],
     "sleep": [about(/sleep/i)],
-    "washing and dressing": [about(/washing and dressing/i)],
+    "washing and dressing": [about(/washing and getting dressed/i)],
     "kneeling": [about(/kneeling/i)],
     "the wound": [about(/wound/i)],
     "getting the house ready": [about(/house ready/i)],
@@ -126,7 +126,7 @@ test("a card that doubts exercises or rules never leaves it at that", () => {
   // Read alone, such a title could make somebody stop what their hospital has told them to do.
   const doubts = evidence.cards.filter(({ title }) => /\b(?:exercises?|rules)\b/i.test(title) && /\b(?:not clear|no clear|not all agree)\b/i.test(title));
   assert.ok(doubts.length >= 3);
-  for (const { ref, says, limits } of doubts) assert.match(`${says} ${limits}`, /\bAsk before you leave\b|\bThis does not mean that you\b|\bKeep to your own hospital's rules\b/, ref);
+  for (const { ref, says, limits } of doubts) assert.match(`${says} ${limits}`, /\bAsk before you leave\b|\bThis does not mean that you\b|\b[Kk]eep to your own hospital's rules\b/, ref);
 });
 
 test("the main page finds evidence for every goal, and a card that names the goal comes first", () => {
@@ -185,6 +185,6 @@ test("whoever asks about food or drink before the operation reads first that the
   for (const about of ["Can I drink water before the operation?", "When do I have to stop eating?", "Can I have breakfast before my operation?"]) {
     const [first] = findCards(recovery.cards, words, { about });
     assert.equal(first?.ref, "H29", about);
-    assert.match(first.says, /^Hospitals we read say to stop eating 6 hours before the operation/);
+    assert.match(first.says, /^Hospitals we read say to stop eating 6 hours before an operation/);
   }
 });

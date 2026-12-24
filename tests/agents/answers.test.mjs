@@ -81,7 +81,7 @@ test("it is the part of the card that they asked about", () => {
     ["What do I need ready at home? I live on my own", "H04", /tell your hospital early that you live alone/],
     ["When can I drive again after a new hip?", "H19", /at least 6 weeks/],
     ["Should I use a stick at first?", "H17", /without a stick after about 6 weeks/],
-    ["Bath or shower?", "H12", /Don't sit in a bath.* first shower/],
+    ["Bath or shower?", "H12", /usually shower after 48 hours.* first shower/],
     ["When can I take a shower?", "H12", /after 48 hours/],
     ["The tablets make me dizzy", "H09", /dizzy, sick or constipated/],
     ["I'm constipated", "H15", /ask about a laxative/],
@@ -115,7 +115,7 @@ test("the sentence that is nearest to the question comes first", () => {
 
 test("where the card is not on show, its answer leaves out no caution, and signs that need a call are told in full", () => {
   const alone = (text) => ask(text, { isAlone: true })[0];
-  assert.match(alone("Should I use ice?").text, /^Ice wrapped in a towel .* Never put it on bare skin\. Ask first if you have poor blood flow/);
+  assert.match(alone("Should I use ice?").text, /^Ice wrapped in a towel .* never on bare skin\. Ask first if you have poor blood flow/);
   const urgent = alone("When should I worry?");
   assert.equal(urgent.text, CARDS.find(({ ref }) => ref === urgent.ref).says);
 });
