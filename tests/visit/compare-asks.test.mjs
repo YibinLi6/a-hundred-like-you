@@ -33,6 +33,7 @@ for (const [code, ways] of Object.entries(WAYS)) {
 test("whoever names several things is compared by all of them", () => {
   assert.deepEqual(comparisonIn("How many women with a disability can kneel?").match, { sex: "woman", disability: "yes" });
   assert.deepEqual(comparisonIn("What about women over 80?").match, { sex: "woman", [AGE]: "80 or over" });
+  assert.deepEqual(comparisonIn("My father is eighty-two. What about men his age?").match, { sex: "man", [AGE]: "80 or over" });
   assert.deepEqual(comparisonIn("and for my husband? He can still kneel a little").match, { sex: "man", now: "3" });
 });
 
