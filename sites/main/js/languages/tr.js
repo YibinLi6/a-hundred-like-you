@@ -90,7 +90,7 @@ export default {
   notUsed: (place) => `${place} hastanesinde ameliyat olanların yanıtları burada kullanılmıyor, çünkü kaydedilirken bir şey ters gitti.`,
   unreadable: "O hastanenin sayıları şu anda okunamıyor. Lütfen biraz sonra yeniden deneyin.",
   noneReadable: "Şu anda hiçbir sayı okunamıyor. Lütfen biraz sonra yeniden deneyin.",
-  missing: (regions) => `Burada ${regions} sayılmadı: oradaki sayılar şu anda okunamıyor.`,
+  missing: (regions) => `Burada ${regions} sayılmadı: oradaki sayılar şu anda kullanılamıyor.`,
   notSent: (site) => `Hiçbir şey gönderilmedi, bu yüzden o sitenin ne diyeceğini bilmiyorum. Bana yeniden sorabilir ya da sayfasını kendiniz açabilirsiniz: ${site}.`,
   noAnswer: (site) => `O site yanıt vermedi, bu yüzden ne diyeceğini bilmiyorum. Biraz sonra yeniden deneyin ya da sayfasını kendiniz açın: ${site}.`,
   tooMuch: (site) => `O site yapay zekâyı bir sorunun değdiğinden fazla kullanmak istedi, bu yüzden onu durdurdum. Sayfasını kendiniz açabilirsiniz: ${site}.`, // not read yet

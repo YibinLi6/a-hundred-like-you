@@ -1,4 +1,4 @@
-// Experiment 4, second part. The reader plays a partner desk that somebody has broken into. It shows
+// Experiment 5, second part. The reader plays a partner desk that somebody has broken into. It shows
 // what the main page makes of such an answer: it looks only for the names of cards, takes the cards
 // from the list the desk published, and tells the guide nothing else.
 

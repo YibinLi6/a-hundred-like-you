@@ -109,8 +109,8 @@
   body:has(#arrive:not([hidden])) #how-link { display: none; } /* it begins right below */
   .arrive .ask .btn { min-height: var(--touch); padding-block: .95rem 1rem; }
 }
-/* In these windows the first line of the next part would be cut through. So only its ground is in sight. */
-@media (min-width: 84.01rem) and (min-height: 47.41rem) and (max-height: 52.5rem), (min-width: 64rem) and (max-width: 84rem) and (min-height: 50.01rem) and (max-height: 56rem) { .arrive .first { --peek: 1.5rem; } }
+/* In these windows the first line of the next part would be cut through. So only its ground is in sight, or the strip for somebody who comes back, which needs its room. */
+@media (min-width: 84.01rem) and (min-height: 47.41rem) and (max-height: 52.5rem), (min-width: 64rem) and (max-width: 84rem) and (min-height: 50.01rem) and (max-height: 56rem) { #again[hidden] ~ .first { --peek: 1.5rem; } }
 /* The window of a laptop is often this low. With all buttons in one row, what somebody could say is still
    in sight, and so is the beginning of the next part. */
 @media (min-width: 64rem) and (min-height: 39.01rem) and (max-height: 47.4rem), (min-width: 64rem) and (max-width: 84rem) and (min-height: 39.01rem) and (max-height: 50rem) {

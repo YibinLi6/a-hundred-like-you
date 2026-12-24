@@ -47,6 +47,9 @@ export async function run(args) {
     `Added up from ${desks} desks in ${howMany(counted.length, "region")}${noise ? ", with noise" : ""}`,
     "",
     ...[["everyone", everyone], ...groups].map(([name, step]) => `  ${name.padEnd(width)}  ${inFigures(step)}`),
+    "",
+    counted.length === 1 ? "From one region nobody can see whether a desk made its numbers up."
+      : "These regions are added up, but not compared. If a desk made its numbers up, it doesn't show here.",
   ]);
 }
 
