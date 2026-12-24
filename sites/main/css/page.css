@@ -121,6 +121,11 @@ body[data-watch="off"] #watch-link { display: none; }
   .slips:has(li + li) li { grid-template: "words" auto / minmax(0, 1fr); }
   .slips:has(li + li) .taker { display: none; }
 }
+/* With large letters on a phone the words get the whole width. */
+@media (max-width: 15rem) {
+  .slips li { grid-template: "words" auto "name" auto / minmax(0, 1fr); }
+  .slips .taker { display: none; }
+}
 /* On a small phone the way to the message box is "No". */
 @media (max-width: 23.5rem) { .offer:has(li + li) .words { display: none; } }
 /* Where the slips would cover the people they come with one more tap, and "Ask" with them (offers.js). */
