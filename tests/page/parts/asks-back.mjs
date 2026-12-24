@@ -9,7 +9,7 @@ import { faultsOf, lettersOf } from "../helpers/looks.mjs";
 import { gate } from "../helpers/model.mjs";
 import { openSlips } from "../helpers/offers.mjs";
 import { visitWith } from "../helpers/visits.mjs";
-import { boxes, openPage, scene, textOf } from "../helpers/window.mjs";
+import { boxes, openPage, scene, textOf, write } from "../helpers/window.mjs";
 
 const [ALONE, STAIRS] = await readJson(inRoot("sites", "recovery", "cards.json")).then((cards) => ["H04", "H08"].map((ref) => cards.find((card) => card.ref === ref).title));
 const ASKED = "Do you have stairs at home? Yes sends only these words: There are stairs at home. No sends nothing. Yes No";
@@ -125,6 +125,28 @@ export function asksBack(world) {
     const list = await listOf(page);
     assert.ok(list.includes("The recovery desk wanted to know whether there are stairs at home. Your guide passed it on. You said no, so nothing was sent."), list);
     assert.equal(list.split(/It answered/).length, 3, "both desks were asked once");
+  });
+
+  // Asked how others do on stairs, the page shows the number and has a goal for it. The page for the fridge takes that for none of theirs.
+  test("after a no there is no line on stairs on the page for the fridge either, even if they ask about their mum's", async (t) => {
+    const page = await open(t, "I live alone with a cat called Olive.", { off: true });
+    await bubble(page, "asked");
+    await tap(page, "No");
+    await bubble(page, "no");
+    await page.goBack();
+    await scene(page, "answer");
+    await write(page, "My mum is 82. Can she still climb stairs after it?");
+    await page.locator("#guide-box").press("Enter");
+    await page.locator("#answer .result", { hasText: "could walk down a flight of stairs" }).waitFor();
+    await page.evaluate(() => { location.hash = "#/fridge"; });
+    await scene(page, "fridge");
+    const ask = page.getByRole("button", { name: "Ask two websites" });
+    await ask.waitFor();
+    assert.match(await textOf(page, ".goes-out"), /month by month\? They live alone\. They want to kneel\.”$/);
+    await ask.click();
+    await page.locator(".fridge-side .do").getByRole("button", { name: "Print", exact: true }).waitFor();
+    const lines = await page.locator(".fridge-door .fridge-row li:not(.blank) > p").allInnerTexts();
+    assert.deepEqual([lines.length, lines.filter((line) => /stairs/i.test(line))], [10, []], lines.join("\n"));
   });
 
   test("when the desk's own agent wants to know nothing, or something else, nothing shows that it could", async (t) => {
