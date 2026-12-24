@@ -9,6 +9,7 @@ import { Desks } from "./desks.js";
 import { fileRow } from "./files.js";
 import { answersFor, tableOf, wordsForTheFile } from "./table.js";
 import { Theirs } from "./theirs.js";
+import { Visits } from "./visits.js";
 
 const LARGEST = 100_000_000; // bytes. Above that a browser tab may run out of room.
 const WINDOWS = "The file is not saved as UTF-8, so we read it as Windows text. Please check letters such as é and ö.";
@@ -22,6 +23,15 @@ export function startYourFile(part, { lock, messy }) {
   const find = (name) => part.querySelector(`[data-${name}]`);
   const desks = new Desks(find("desks"), { still: calm() });
   const choices = new Choices(find("choices"), () => count()), theirs = new Theirs(find("choices"), () => count());
+  const visits = new Visits(find("visits"), () => {
+    try {
+      showTable();
+    } catch (error) {
+      if (!(error instanceof PlainError)) throw error;
+      return refuse(error.message);
+    }
+    choose(guess);
+  });
   const picker = find("picker");
   let file, desk; // what is open, and whose it is
   let group = null; // the catalogue that the visitor's group has already, or null while they make one here
@@ -98,10 +108,10 @@ export function startYourFile(part, { lock, messy }) {
     await lock.close();
     try {
       const { text, isWindows } = textOf(bytes), table = tableOf(text);
-      file = { name, table, notes: [...(isWindows ? [WINDOWS] : []), ...table.notes] };
+      file = { name, rows: table.rows.length, isWindows };
+      visits.open(table);
+      showTable();
       desk ??= await YourDesk.open(find("name").value);
-      fill(find("opened"), el("b", {}, name), ` ${number(table.rows.length)} people, ${number(table.headings.length)} columns.`);
-      fill(find("notes"), file.notes.map((note) => el("li", {}, note)));
     } catch (error) {
       if (!(error instanceof PlainError)) throw error;
       return refuse(error.message);
@@ -109,6 +119,13 @@ export function startYourFile(part, { lock, messy }) {
     part.classList.add("is-open");
     find("title").focus({ preventScroll: true });
     await choose(bytes === messy ? messyChoices : guess);
+  }
+
+  /** Says what was read. Rows of the same patient are together then, if the file has a row for each survey. */
+  function showTable() {
+    const { headings, rows, notes } = file.table = visits.table, isLonger = rows.length < file.rows;
+    fill(find("opened"), el("b", {}, file.name), ` ${number(rows.length)} people${isLonger ? ` in ${number(file.rows)} rows` : ""}, ${number(headings.length)} columns.`);
+    fill(find("notes"), [...(file.isWindows ? [WINDOWS] : []), ...notes].map((note) => el("li", {}, note)));
   }
 
   /** Shows what to choose: with the group's catalogue, which columns it means. Without one, everything. */
@@ -168,7 +185,7 @@ export function startYourFile(part, { lock, messy }) {
   }
 
   function showFiles(catalogue, words) {
-    const files = desk.files(), own = wordsForTheFile(catalogue, file.table, words), hasWords = [own.columns, own.answers].some((said) => Object.keys(said).length > 0);
+    const files = desk.files(), own = wordsForTheFile(catalogue, file.table, words), hasWords = Object.values(own).some((said) => Object.keys(said).length > 0);
     fill(find("keep"),
       fileRow({ name: "desk.private.json", about: "Your keys, for trying. Whoever has them can uncover your tables. For real use, let the kit make new ones on your own computer.", text: () => files.private }),
       fileRow({ name: "answers.csv", about: "What a desk needs of your file, and no more: the columns that count, in the words of the catalogue. Give the kit this one.", text: () => answersFor(catalogue, file.table, words), type: "text/csv" }),
