@@ -23,7 +23,10 @@ NAMES = {"llama-3.2-3b": "Llama 3.2 3B", "ministral-3-3b": "Ministral 3 3B", "gr
          "claude-haiku-5-5": "Claude Haiku 5.5", "claude-opus-5-6": "Claude Opus 5.6"}
 MADE_BY = {"llama": "Meta", "ministral": "Mistral", "granite": "IBM", "qwen3.5": "Alibaba", "gemma": "Google", "gpt": "OpenAI",
            "claude": "Anthropic"}  # by the first word of the name
+BILLIONS = {"llama-3.2-3b": 3, "ministral-3-3b": 3, "granite-4.0-h-micro": 3, "qwen3.5-4b": 4, "gemma-4-26b-a4b": 26,
+            "gpt-oss-120b": 120}  # of numbers that it has learned, as its maker rounds them. Not every maker says it
 THINKS = ("gpt-oss-120b", "claude-haiku-5-5", "claude-opus-5-6")  # before each answer, without being asked to
+MAY_KNOW = ("claude-haiku-5-5", "claude-opus-5-6")  # learned from texts that are newer than the records of 2024/25
 UNFINISHED = ("qwen3.5-9b",)  # its answers are kept, but they don't count. ai-alone.md says why
 FAR = 10  # points. We count how often a number is further off than this
 CHECKED = 20  # answers of each AI, drawn at random, that we read ourselves
@@ -40,13 +43,16 @@ HOW_TO_READ = {
     "further_off_than": "How many points further off the AI is on average than the figure for people like them, and than the "
                         "figure for everyone, on the same questions. Then the range, as above. Below 0 the AI is closer.",
     "page_is_closer": "For how many questions the figure for people like them is closer than the AI's answers are on average.",
-    "times": "How often each question was asked.",
+    "questions": "How many of the questions were asked in this round, and times: how often each of them.",
+    "off_by_without_it": "How far off the AI is on the same questions in the first round, without thinking.",
     "two_answers_apart": "How far two answers to the same question are apart, on average.",
     "apart": f"From the lowest to the highest of the {TIMES} answers to the same question, on average. Left out for an AI that was "
              "asked less often.",
     "middle_answer_off_by": f"How far off the middle one of the {TIMES} answers is, on average. Left out in the same way.",
+    "billions": "How many billion numbers it has learned, as its maker rounds them. That is how large it is.",
     "ran_here": "Whether it ran on our own computer. If not, it ran in a data centre.",
-    "thinks": "Whether it thinks before each answer without being asked to.",
+    "thinks": "Whether it thinks before each answer without being asked to. may_know: whether it learned from texts that are "
+              "newer than the records of 2024/25, so that it may have seen what they say.",
     "says_it_does_not_know": "Of 100 answers, how many say so in words, with or without a number.",
     "visitor": "The question in a visitor's words. What the answers say was read by us, not by the program. A source is found if "
                "we could tell what is meant and look into it. say_there_is_none: how many give no number and say that there is no "
@@ -140,8 +146,9 @@ def about_round(answers, truth, others):
     for answer in answers:
         if answer["number"] is not None:
             said[answer["question"] - 1].append(answer["number"])
-    numbers, times = sum(map(len, said)), len(answers) // len(truth)
-    counted = {"answers": len(answers), "times": times, "with_a_number": numbers,
+    numbers, questions = sum(map(len, said)), len({answer["question"] for answer in answers})
+    times = len(answers) // questions
+    counted = {"answers": len(answers), "questions": questions, "times": times, "with_a_number": numbers,
                "says_it_does_not_know": round(100 * np.mean([a["unsure"] for a in answers]))}
     if not numbers:
         return counted
@@ -226,7 +233,7 @@ def if_corrected(truth, first):
     """For each AI, the number that would have to be added to all of its answers to bring them closest, and what that leaves."""
     found = {}
     for ai in first[0]:
-        gaps = np.array([n - true for true, said in zip(truth, first) for n in said[ai] if n is not None])
+        gaps = np.array([n - true for true, said in zip(truth, first) for n in said.get(ai, []) if n is not None])
         if len(gaps):
             left = {add: np.abs(gaps + add).mean() for add in range(-100, 101)}
             add = min(left, key=left.get)
@@ -286,12 +293,16 @@ def main():
     found, first, thinking, sure = {}, [{} for _ in questions], [{} for _ in questions], {}
     for ai in ais():
         about, answers = kept(ai)
-        found[ai] = {"name": NAMES.get(ai, ai), "made_by": MADE_BY.get(ai.split("-")[0]), "ran_here": "program" in about,
-                     "thinks": ai in THINKS, "settings": OneLine(about),
+        found[ai] = {"name": NAMES.get(ai, ai), "made_by": MADE_BY.get(ai.split("-")[0]), "billions": BILLIONS.get(ai),
+                     "ran_here": "program" in about, "thinks": ai in THINKS, "may_know": ai in MAY_KNOW, "settings": OneLine(about),
                      **correct(answers, ours["checked"].get(ai))}
         for name in ROUNDS:
             some = [a for a in answers if a["round"] == name]
             found[ai] |= {name: about_round(some, truth, others)} if some else {}
+        thought = {a["question"] for a in answers if a["round"] == "thinking"}
+        if thought:
+            same = [a for a in answers if a["round"] == "first" and a["question"] in thought]
+            found[ai]["thinking"]["off_by_without_it"] = about_round(same, truth, others)["off_by"]
         if ai in ours["visitor"]:
             found[ai]["visitor"] = about_visitor(ours["visitor"][ai], ours["sources"])
         sure[ai] = without_doubt(answers, truth)

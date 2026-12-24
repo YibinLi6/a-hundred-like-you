@@ -372,6 +372,11 @@ def spelled(number):
     return words[number] if number < len(words) else f"{number:,}"
 
 
+def often(times):
+    """Once, twice, three times."""
+    return ("once", "twice")[times - 1] if times < 3 else f"{spelled(times)} times"
+
+
 def points(share, digits=1):
     """A fraction as points out of 100."""
     return round(100 * float(share), digits or None)

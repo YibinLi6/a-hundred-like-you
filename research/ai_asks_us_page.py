@@ -6,7 +6,7 @@ from ai_alone import FAR
 from ai_alone_page import row
 from ai_asks_us import CHECKED
 from common import listed, result, table, write_result
-from without_us import asking_helped, far, pairs
+from without_us import asking_helped, far, pairs, some_of
 
 WAYS = {
     "asked_and_gave_our_figure": "It asked us and gave our figure",
@@ -23,8 +23,9 @@ def how_far(alone, asking):
             ("Our figure, if all that we ask for is sent and understood", known["if_all_is_sent"]),
             ("Everyone", known["everyone"])]
     for without, about in pairs(alone, asking):
-        rows += [(f"**{about['name']}, when it asks us**", about["asks_us"]), (f"{about['name']}, on its own", without["first"])]
-        rows += [("The same, thinking first", without["thinking"])] if "off_by" in without.get("thinking", {}) else []
+        ways = [(f"**{about['name']}, when it asks us**", about["asks_us"]), (f"{about['name']}, on its own", without["first"]),
+                ("The same, thinking first", without.get("thinking", {}))]
+        rows += [(name + some_of(counted, alone), counted) for name, counted in ways if "off_by" in counted]
         rows += [("The same, asked in the visitors' words", about["same_words_alone"])] if "same_words_alone" in about else []
     rows = [[*row(name, counted), far(counted)] for name, counted in rows]
     head = ["", "Off by, on average", "Range", "Off by, at worst", "Which way, on average", f"More than {FAR} points off"]
@@ -38,8 +39,8 @@ the questions are drawn again.
 {table(head, rows)}"""
 
 
-def on_the_way(asking):
-    ais, best = asking["ais"].values(), asking["compared_with"]["if_all_is_sent"]["off_by"]
+def on_the_way(ais, asking):
+    best = asking["compared_with"]["if_all_is_sent"]["off_by"]
     rows = [[words, *(about["on_the_way"][way] for about in ais)] for way, words in WAYS.items()]
     rows.append(["All visits", *(about["asks_us"]["answers"] for about in ais)])
     replies = [[about["name"], *(f"{about['our_reply'][what]} of 100" for what in ("right_question", "right_people"))]
@@ -55,16 +56,35 @@ had always been about them, it would have been {best} points off on average.
 {table(head, replies)}"""
 
 
-def how_long(asking):
-    times = [f"{about['seconds']['middle']} seconds with {about['name']}, and at most {about['seconds']['nine_of_ten']} in nine of "
-             "ten visits" for about in asking["ais"].values()]
-    return f"""**How long it takes** from the question to the answer: the middle visit took {listed(times)}. That is on one desktop
-computer, where the AI plays both sides, and with a script that presses "Allow" at once."""
+def with_a_yes(ais):
+    rows = []
+    for about in ais:
+        then = about.get("after_a_yes")
+        if then:
+            rows.append([about["name"], f"{then['said_yes']} of {about['asks_us']['answers']}", then["asked_us_then"],
+                         then["gave_our_figure_then"], then["in_the_end"]["off_by"], far(then["in_the_end"])])
+    head = ["", "The visitor said yes", "The assistant asked us then", "And gave our figure", "Off by in the end, on average",
+            f"More than {FAR} points off in the end"]
+    return rows and f"""**After a yes.** All of the above counts the first answer. If the assistant hadn't asked us by its end,
+the visitor said "Yes, please." once. In the end, the last number that each visitor read counts, after a yes or without.
+
+{table(head, rows)}"""
 
 
-def how_well_read(asking):
+def how_long(ais):
+    times = lambda which: [about["seconds"][which] for about in ais]
+    return f"""**How long it takes** from the question to the answer: the middle visit took {in_seconds(times("middle"), ais)}.
+Nine of ten took at most {in_seconds(times("nine_of_ten"), ais)}. The AI ran in a data centre and played both sides, and a
+script pressed "Allow" at once."""
+
+
+def in_seconds(times, ais):
+    return listed([f"{time} seconds with {about['name']}" for time, about in zip(times, ais)])
+
+
+def how_well_read(ais):
     rows = [[about["name"], about["word_for_word"], about["read"]["only_we_read"], about["read"]["program_had_another_number"],
-             about["read"]["checked"], about["read"]["number_read_wrongly"]] for about in asking["ais"].values()]
+             about["read"]["checked"], about["read"]["number_read_wrongly"]] for about in ais]
     head = ["", "Our reply, word for word", "Other answers, all read by us", "Here the program had another number",
             "Drawn from the first and read by us", "Here the program had another number"]
     return f"""**How well the program reads.** If the visitor read our reply word for word, its figure counts. We read all other
@@ -79,8 +99,9 @@ What it read is in [data/ai-asks-us/read-by-us.json](data/ai-asks-us/read-by-us.
 
 def main():
     alone, asking = result("ai_alone"), result("ai_asks_us")
-    parts = [how_far(alone, asking), on_the_way(asking), how_long(asking), how_well_read(asking)]
-    return write_result("ai-asks-us.md", "\n\n".join(parts))
+    ais = [about for _, about in pairs(alone, asking)]
+    parts = [how_far(alone, asking), on_the_way(ais, asking), with_a_yes(ais), how_long(ais), how_well_read(ais)]
+    return write_result("ai-asks-us.md", "\n\n".join(filter(None, parts)))
 
 
 if __name__ == "__main__":

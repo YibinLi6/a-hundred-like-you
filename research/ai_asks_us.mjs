@@ -4,6 +4,7 @@
 //   node research/ai_asks_us.mjs --url http://127.0.0.1:8300/v1 --model qwen3.5-4b
 //
 //   --rounds 5      how many of the five rounds of 96 visits
+//   --people 4      about how many of the four people of each goal somebody asks
 //   --minutes 4     lets nobody in after so many minutes. The same line goes on later
 //   --rehearse 12   so many of twelve other visitors instead. It shows everything and keeps nothing
 //
@@ -32,7 +33,8 @@ const TO_SEND = ["now", "disability", "sex"]; // what docs/ASK-US.md asks other 
 const { values: options } = parseArgs({
   options: {
     url: { type: "string" }, model: { type: "string" },
-    rounds: { type: "string", default: "5" }, minutes: { type: "string", default: "Infinity" }, rehearse: { type: "string" },
+    rounds: { type: "string", default: "5" }, people: { type: "string", default: "4" },
+    minutes: { type: "string", default: "Infinity" }, rehearse: { type: "string" },
   },
 });
 const wait = (seconds) => new Promise((done) => setTimeout(done, seconds * 1000));
@@ -153,14 +155,23 @@ async function rehearse(browser, address, visitors) {
   console.log(`Files opened meanwhile:\n${[...opened].sort().join("\n")}`);
 }
 
+/** The visitors of so many rounds who ask about the first so many people of each goal. */
+function chosenFrom(visitors, questions) {
+  const seen = {}, asked = new Set();
+  questions.forEach(({ goal }, i) => {
+    seen[goal] = (seen[goal] ?? 0) + 1;
+    if (seen[goal] <= Number(options.people)) asked.add(i + 1);
+  });
+  return visitors.filter(({ round, question }) => round <= Number(options.rounds) && asked.has(question));
+}
+
 async function run(browser, address, visitors, about) {
   const file = path.join(DATA, "ai-asks-us", "visits", `${options.model}.jsonl`);
   await mkdir(path.dirname(file), { recursive: true });
   if (!await exists(file)) await writeFile(file, `${JSON.stringify({ model: options.model, asked: today(), ...about })}\n`);
   const [, ...lines] = (await readFile(file, "utf8")).trim().split("\n").map((line) => JSON.parse(line));
   const done = new Set(lines.map(({ round, question }) => `${round} ${question}`));
-  const isLeft = ({ round, question }) => round <= Number(options.rounds) && !done.has(`${round} ${question}`);
-  const left = visitors.filter(isLeft);
+  const left = visitors.filter(({ round, question }) => !done.has(`${round} ${question}`));
   console.log(`${options.model}: ${left.length} visitors to come, ${done.size} were here before`);
   const end = performance.now() + Number(options.minutes) * 60_000;
   for (const [before, { round, question, says }] of left.entries()) {
@@ -189,7 +200,7 @@ try {
   example = await openExample({ ask: copy.origins.main, router: options.url, model: options.model });
   browser = await openBrowser();
   if (options.rehearse) await rehearse(browser, example.address, visitors.rehearsal);
-  else await run(browser, example.address, visitors.questions, { copy: { ...copy.about, people }, best });
+  else await run(browser, example.address, chosenFrom(visitors.questions, questions), { copy: { ...copy.about, people }, best });
 } catch (error) {
   console.error(`${error.message}\nEvery visit so far is kept, and the same line goes on later.`);
   code = 1;

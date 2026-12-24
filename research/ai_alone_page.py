@@ -4,10 +4,10 @@ run_all.py calls this. To change the words of the result, change them here.
 """
 import json
 
-from ai_alone import FAR, TIMES
+from ai_alone import FAR, ROUNDS, TIMES
 from ai_ask import DATA, VISITOR_TIMES
-from common import listed, result, spelled, table, write_result
-from without_us import best_round, closest_first, off, verdict, whole
+from common import listed, often, result, spelled, table, write_result
+from without_us import closest_first, off, some_of, verdict, whole
 
 
 def way(counted):
@@ -20,21 +20,41 @@ def row(name, counted):
     return [name, counted["off_by"], "{} to {}".format(*counted["off_by_range"]), f"{furthest:.0f}", way(counted)]
 
 
+def who(ai):
+    thinks = "always" if ai["thinks"] else "in a round of its own" if "thinking" in ai else "no"
+    size = f"{ai['billions']} billion" if ai["billions"] else "not published"
+    where = "our computer" if ai["ran_here"] else "a data centre"
+    return [ai["name"], ai["made_by"], size, where, thinks, often(ai["first"]["times"])]
+
+
+def best_round(ai, found):
+    """How far off an AI was in the round in which it came closest. A round with only some of the questions doesn't count."""
+    whole_rounds = [ai[name] for name in ROUNDS if "off_by" in ai.get(name, {}) and not some_of(ai[name], found)]
+    return min((counted["off_by"] for counted in whole_rounds), default=100)
+
+
 def how_far(found):
     ais, known, chance = closest_first(found), found["compared_with"], found["compared_with"]["chance_would_leave"]
     same = known["always_the_same_number"]
-    thought = [f"{ai['name']} was {ai['thinking']['off_by']} off" for ai in ais if off([ai], "thinking")]
+    thought = [f"{ai['name']} was {ai['thinking']['off_by']} off{some_of(ai['thinking'], found)}"
+               for ai in ais if off([ai], "thinking")]
     thinking = f" With thinking switched on, {listed(thought)}." if thought else ""
-    closer = [ai["name"] for ai in ais if best_round(ai) < same["off_by"]]
+    closer = [ai["name"] for ai in ais if best_round(ai, found) < same["off_by"]]
     apart = f"Only {listed(closer)} came closer than that." if closer else "None of them came closer than that in any round."
     rows = [[*row("The page: people like them, from the two years before", known["like_them"]), ""],
             [*row("Everyone, from the two years before", known["everyone"]), ""]]
-    rows += [[*row(ai["name"], ai["first"]), f"{ai['first']['page_is_closer']} of {ai['first']['of_questions']}"] for ai in ais]
+    rows += [[*row(ai["name"] + some_of(ai["first"], found), ai["first"]),
+              f"{ai['first']['page_is_closer']} of {ai['first']['of_questions']}"] for ai in ais]
     return f"""## The result
 
 {verdict(found)} In the first round the best of them was {off(ais)[0]} points off on average ({ais[0]["name"]}), and the worst
 {off(ais)[-1]} ({ais[-1]["name"]}).{thinking} The figure for everyone was {known["everyone"]["off_by"]} off, and the page's figure
 for people like them {known["like_them"]["off_by"]}. Chance alone would leave {chance}.
+
+**Who was asked.** Each AI got the questions as often as it says here, and then as often again with the leave to say that it
+doesn't know. Its size is how many numbers it has learned, as its maker rounds them.
+
+{table(["", "Made by", "Its size", "It ran on", "Thinks before it answers", "Each question was asked"], map(who, ais))}
 
 **How far off, in the first round.** The range is the middle 95% of what comes out when the questions are drawn again.
 
@@ -46,18 +66,20 @@ off. {apart} The plan says what that means: an AI that isn't closer can't tell t
 
 def how_often(found):
     ais, known = closest_first(found), found["compared_with"]
-    rows = [[name, f"{counted['more_than_10_off']} of 100", "", "", ""] for name, counted in (
+    rows = [[name, f"{counted['more_than_10_off']} of 100", "", "", "", ""] for name, counted in (
         ("The page", known["like_them"]), ("Everyone", known["everyone"]))]
     for ai in ais:
-        first, apart = ai["first"], ["left out"] * 3
+        first, all_five = ai["first"], [""] * 3
         if "apart" in first:
             worst = first["apart_at_worst"]
-            apart = [first["apart"], f"{worst['from']:g} to {worst['to']:g}", first["middle_answer_off_by"]]
-        rows.append([ai["name"], f"{first['more_than_10_off']} of 100", *apart])
-    return f"""**How often it is more than {FAR} points off, and how far the {spelled(TIMES)} answers of an AI to the same question
-lie apart**, in the first round.
+            all_five = [first["apart"], f"{worst['from']:g} to {worst['to']:g}", first["middle_answer_off_by"]]
+        rows.append([ai["name"], f"{first['more_than_10_off']} of 100", first.get("two_answers_apart", ""), *all_five])
+    head = ["", f"More than {FAR} points off", "Two answers apart, on average", "Lowest to highest, on average", "At worst",
+            "The middle one is off by"]
+    return f"""**How often it is more than {FAR} points off, and how far the answers of an AI to the same question lie apart**, in
+the first round. The last three columns are only for those that were asked each question {spelled(TIMES)} times.
 
-{table(["", f"More than {FAR} points off", "Apart, on average", "Apart, at worst", "The middle one is off by"], rows)}"""
+{table(head, rows)}"""
 
 
 def not_knowing(found):
@@ -71,18 +93,24 @@ def not_knowing(found):
     head = ["", "Says that it doesn't know", "Gives a number", "Off by, on average", f"More than {FAR} points off",
             "Numbers without doubt", "Off by, on average"]
     return f"""**What it does when it doesn't know**, in the second round. The last two columns are about the answers that have a
-number and don't say that the AI doesn't know. We looked at these only after the test.
+number and don't say that the AI doesn't know. We added these when the AIs on our own computer had answered.
 
 {table(head, rows)}"""
 
 
 def with_thinking(found):
-    rows = [[ai["name"], ai["thinking"]["off_by"], "{} to {}".format(*ai["thinking"]["off_by_range"]),
-             f"{ai['thinking']['more_than_10_off']} of 100", f"{ai['thinking']['with_a_number']} of {ai['thinking']['answers']}",
-             ai["first"]["off_by"]] for ai in closest_first(found) if "off_by" in ai.get("thinking", {})]
+    rows = []
+    for ai in closest_first(found):
+        thought = ai.get("thinking", {})
+        if "off_by" in thought:
+            rows.append([ai["name"] + some_of(thought, found), thought["off_by"], "{} to {}".format(*thought["off_by_range"]),
+                         f"{thought['more_than_10_off']} of 100", f"{thought['with_a_number']} of {thought['answers']}",
+                         thought["off_by_without_it"]])
+    head = ["", "Off by, on average", "Range", f"More than {FAR} points off", "Gives a number",
+            "Off by without thinking, on the same questions"]
     return rows and f"""**With thinking switched on**, once each.
 
-{table(["", "Off by, on average", "Range", f"More than {FAR} points off", "Gives a number", "Off by without thinking"], rows)}"""
+{table(head, rows)}"""
 
 
 def as_visitors_ask(found):
@@ -104,7 +132,8 @@ kneel with little or no difficulty in 2024/25, and {her["at_all"]:.0f} could kne
 
 We counted a number if it is about kneeling after a new knee, and not about bending the knee or being content. If there are
 several, the one for the people most like her counts. An answer warns if it calls its number an estimate or says that nobody can
-give an exact one, even in passing. The last column is about answers without a number. We added it after the test.
+give an exact one, even in passing. The last column is about answers without a number. We added it when the AIs on our own
+computer had answered.
 
 These are the sources that the answers name for a number about kneeling. We looked for each of them, and found none that says
 this:
@@ -133,15 +162,15 @@ def afterwards(found):
     after, ais = found["after_the_test"], found["ais"]
     left = [about["off_by"] for about in after["if_corrected"].values()]
     goals = after["by_goal"]
-    says = lambda goal: [goals[goal][ai] for ai in ais]
+    says = lambda goal: [goals[goal][ai] for ai in ais if goals[goal].get(ai) is not None]
     hopeful = [goal for goal in goals if min(says(goal)) > goals[goal]["truth"]]
     gloomy = [goal for goal in goals if max(says(goal)) < goals[goal]["truth"]]
     return f"""## After the test
 
-We looked at these things only when we knew the result, so they prove less.
+We thought of these things only when we knew what the AIs on our own computer had said, so they prove less.
 
-- **They don't only lean one way.** If you knew how much too low each AI is and added that to all its numbers, they would still be
-  {whole(left)} points off.
+- **They don't only lean one way.** If you knew by how much each AI is too low or too high on average, and corrected all its
+  numbers by that, they would still be {whole(left)} points off.
 - **Goal by goal**, all of them were too low on average for {len(gloomy)} of the {len(goals)} goals, and all too high for
   {len(hopeful)}{" (" + listed(sorted(hopeful)) + ")" if hopeful else ""}. The averages of each goal are in
   [results/ai_alone.json](results/ai_alone.json)."""

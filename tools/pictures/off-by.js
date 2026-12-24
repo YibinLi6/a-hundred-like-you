@@ -4,15 +4,15 @@
 const INK = "#1D1B2E", WHITE = "#FFFFFF", LINE = "#D3C8B0";
 const OURS = "#D7301F"; // what we counted, and what an AI says after it has asked us
 const NEAR = 10; // points out of 100. The white field in the middle ends there
-const TIMES = 5; // each question was asked so often, so a figure of ours gets as many dots
-const FURTHEST = 97; // points. No answer was further off
+const TIMES = 5; // most AIs were asked each question so often, so a figure of ours gets as many dots
 
 /** Between 0 and 1, always the same, and never two neighbours at the same height. */
 const spread = (i) => (i * .6180339887 + .5) % 1;
 
 /**
  * What the two tests found, as strips: { label, off, far, gaps, ours }. `gaps` says for each answer how
- * many points it was too high or too low.
+ * many points it was too high or too low. A round in which an AI got only some of the questions is left out,
+ * because it can't be compared with the others.
  *
  * :return: { ours, everyone, ais: [{ name, maker, alone, thinking, asking }] }, the closest AI first. An AI
  *   has no `thinking` or no `asking` if it wasn't tried
@@ -23,20 +23,21 @@ export async function readStrips() {
     off: counted.off_by, far: counted.more_than_10_off, ...more,
     gaps: alone.questions.flatMap((question, i) => numbersFor(question, i).filter((number) => number !== null).map((number) => number - question.truth)),
   });
+  const isWhole = (counted) => counted?.questions === alone.questions.length;
   const always = (key, more) => strip(alone.compared_with[key], (question) => Array(TIMES).fill(question[key]), more);
-  const ais = Object.entries(alone.ais).map(([ai, { name, made_by: maker, first, thinking }]) => ({
+  const ais = Object.entries(alone.ais).filter(([, { first }]) => isWhole(first)).map(([ai, { name, made_by: maker, first, thinking }]) => ({
     name, maker,
     alone: strip(first, (question) => question[ai], { label: "on its own" }),
-    thinking: thinking?.off_by ? strip(thinking, (question) => [question.with_thinking[ai]], { label: "thinking first" }) : null,
-    asking: asking.ais[ai] ? strip(asking.ais[ai].asks_us, (question, i) => asking.questions[i][ai], { label: "asking us", ours: true }) : null,
+    thinking: isWhole(thinking) ? strip(thinking, (question) => [question.with_thinking[ai]], { label: "thinking first" }) : null,
+    asking: isWhole(asking.ais[ai]?.asks_us) ? strip(asking.ais[ai].asks_us, (question, i) => asking.questions[i][ai], { label: "asking us", ours: true }) : null,
   }));
   return { ours: always("like_them", { ours: true }), everyone: always("everyone"), ais: ais.sort((a, b) => a.alone.off - b.alone.off) };
 }
 
-/** Several strips as one. */
-export function together(strips, label) {
-  const gaps = strips.flatMap((strip) => strip.gaps), average = (numbers) => numbers.reduce((sum, number) => sum + number, 0) / numbers.length;
-  return { label, gaps, off: average(gaps.map(Math.abs)), far: Math.round(100 * average(gaps.map((gap) => (Math.abs(gap) > NEAR ? 1 : 0)))) };
+/** The strips of several AIs as one. Each AI counts the same, however often it was asked. */
+export function together(strips) {
+  const average = (numbers) => numbers.reduce((sum, number) => sum + number, 0) / numbers.length;
+  return { gaps: strips.flatMap(({ gaps }) => gaps), off: average(strips.map(({ gaps }) => average(gaps.map(Math.abs)))), ours: strips[0].ours };
 }
 
 /** Writes in the fonts of our pages. `name` is for the names and the large numbers. */
@@ -61,7 +62,8 @@ export function writer(pen) {
  * :param off: where the number of points ends. `far` is the same for how many of 100 are more than 10 off
  */
 export function drawBands(pen, bands, { left, right, from, to, top, bottom, text, names, numbers, dot, off, far }) {
-  const say = writer(pen), middle = (from + to) / 2, point = (to - from) / 2 / FURTHEST, line = text * 1.24;
+  const furthest = Math.max(...bands.flatMap(({ strips }) => strips).flatMap(({ gaps }) => gaps.map(Math.abs))) + 3;
+  const say = writer(pen), middle = (from + to) / 2, point = (to - from) / 2 / furthest, line = text * 1.24;
   const heights = bands.map(({ about, strips }) => Math.max(strips.length, about ? 1.45 : 1)), all = heights.reduce((sum, height) => sum + height, 0);
   const strip = (bottom - top) / all, above = top - text * .65;
   const box = (x, y, width, height, colour) => { pen.fillStyle = colour; pen.fillRect(x, y, width, height); };

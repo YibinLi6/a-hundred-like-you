@@ -1,4 +1,4 @@
-"""How far off the same small AI is when it may ask us. The plan and what came out are in ai-asks-us.md.
+"""How far off the same AI is when it may ask us. The plan and what came out are in ai-asks-us.md.
 
     python research/ai_asks_us.py             works everything out
     python research/ai_asks_us.py to-read     shows the answers that a person has to read, too
@@ -32,7 +32,9 @@ HOW_TO_READ = {
     "on_the_way": "What happened in how many visits.",
     "our_reply": "Of 100 visits in which our reply had a figure, in how many it was about the right question, and in how many it "
                  "also counted all people who are the same in everything that we ask other sites to send.",
-    "seconds": "From the question to the answer, on one desktop computer: the middle one, and what nine of ten take at most.",
+    "after_a_yes": "A visitor whose assistant has not asked us by the end of its first answer says yes once. All above counts the "
+                   "first answer. in_the_end counts the last number that each visitor read, after a yes or without.",
+    "seconds": "From the question to the first answer: the middle one, and what nine of ten take at most.",
     "same_words_alone": "The words of the first round of visitors in an empty conversation, with nobody to ask.",
     "if_all_is_sent": "How far off our figure would be if all that we ask other sites to send were sent and understood.",
     "copy": "The copy of our site that was asked: its desks, its years, and how many people answered each question there. "
@@ -66,13 +68,22 @@ def reply_read(visit):
 
 
 def visits_of(ai):
-    """The visits of one AI: about the copy that was asked, and each visit with the number in the answer and in our reply."""
+    """The visits of one AI: about the copy that was asked, and each visit with the number in the answer and in our reply. If the
+    visitor had to say yes, `then` has the same about the second answer."""
     about, *visits = map(json.loads, (VISITS / "visits" / f"{ai}.jsonl").read_text(encoding="utf-8").splitlines())
     for visit in visits:
-        reply = reply_read(visit)
-        visit["word_for_word"], visit["ours"] = reply is not None, [first_share(reply) for reply in visit["replies"]]
-        visit["number"] = first_share(visit["answer"] if reply is None else reply)
+        if "then" in visit:
+            visit["then"] |= {"round": visit["round"], "question": visit["question"], "after_a_yes": True}
+    for answer in answers_in(visits):
+        reply = reply_read(answer)
+        answer["word_for_word"], answer["ours"] = reply is not None, [first_share(reply) for reply in answer["replies"]]
+        answer["number"] = first_share(answer["answer"] if reply is None else reply)
     return about, visits
+
+
+def answers_in(visits):
+    """Every answer that the visitors read, the second ones last."""
+    return visits + [visit["then"] for visit in visits if "then" in visit]
 
 
 def words_alone(ai):
@@ -85,13 +96,13 @@ def words_alone(ai):
 
 def to_read(visits):
     """What we read ourselves: every answer that isn't our reply word for word, and some of the others, drawn at random."""
-    other, ours = ([v for v in visits if v["word_for_word"] is wanted] for wanted in (False, True))
+    other, ours = ([a for a in answers_in(visits) if a["word_for_word"] is wanted] for wanted in (False, True))
     drawn = np.random.default_rng(2026).choice(len(ours), min(CHECKED, len(ours)), replace=False)
     return other, [ours[i] for i in sorted(drawn)]
 
 
 def key(answer):
-    return answer.get("round"), answer["question"]
+    return answer["round"], answer["question"], answer.get("after_a_yes", False)
 
 
 def put_in(answers, ours, drawn=()):
@@ -149,6 +160,17 @@ def counted(answers, truth, others):
     return {name: value for name, value in found.items() if name != "says_it_does_not_know"}
 
 
+def after_a_yes(visits, truth, others):
+    """What came of it when a visitor said yes, and the last number that every visitor read."""
+    again = [v for v in visits if "then" in v]
+    last = [v["then"] if v["number"] is None or v["then"]["number"] is not None else v for v in again]
+    return again and {
+        "said_yes": len(again), "asked_us_then": sum(bool(v["then"]["sent"]) for v in again),
+        "gave_our_figure_then": sum(way(v["then"]) == "asked_and_gave_our_figure" for v in again),
+        "in_the_end": counted([v for v in visits if "then" not in v] + last, truth, others),
+    }
+
+
 def about_ai(ai, questions, truth, others, ours):
     about, visits = visits_of(ai)
     other, drawn = to_read(visits)
@@ -156,11 +178,11 @@ def about_ai(ai, questions, truth, others, ours):
     seconds = [v["seconds"] for v in visits if v["seconds"]]
     found = {
         "name": NAMES.get(ai, ai), "made_by": MADE_BY.get(ai.split("-")[0]), "asked": about["asked"],
-        "rounds": len(visits) / len(questions),
         "asks_us": counted(visits, truth, others),
         "on_the_way": OneLine({name: sum(way(v) == name for v in visits) for name in ON_THE_WAY}),
         "our_reply": about_replies(visits, questions, about["best"]),
-        "word_for_word": sum(v["word_for_word"] for v in visits),
+        "word_for_word": sum(a["word_for_word"] for a in answers_in(visits)),
+        **({"after_a_yes": then} if (then := after_a_yes(visits, truth, others)) else {}),
         "seconds": OneLine({"middle": round(np.median(seconds), 1), "nine_of_ten": round(np.percentile(seconds, 90), 1)}),
         "read": OneLine(read),
     }
@@ -238,7 +260,9 @@ def show():
     says = {(visit["round"], visit["question"]): visit["says"] for visit in visitors}
     for ai in sorted(path.stem for path in (VISITS / "visits").glob("*.jsonl")):
         for visit in [visit for some in to_read(visits_of(ai)[1]) for visit in some]:
-            print(f"=== {ai}, round {visit['round']}, question {visit['question']}\n{says[key(visit)]}\n\n{visit['answer']}\n")
+            yes = ", after a yes" if "after_a_yes" in visit else ""
+            print(f"=== {ai}, round {visit['round']}, question {visit['question']}{yes}")
+            print(f"{says[visit['round'], visit['question']]}\n\n{visit['answer']}\n")
         for answer in words_alone(ai):
             print(f"=== {ai}, alone, question {answer['question']}\n{says[1, answer['question']]}\n\n{answer['answer']}\n")
 

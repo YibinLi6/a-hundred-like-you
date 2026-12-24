@@ -2,7 +2,7 @@
 <!-- The same without the names of the AIs, for a gallery, where pictures are small. -->
 <html lang="en">
 <meta charset="utf-8">
-<title>Small AIs on their own, and one that asks us</title>
+<title>AIs on their own, and when they ask us</title>
 <link rel="stylesheet" href="poster.css">
 <style>:root { --ground: #F4EBD8; --ink: #1D1B2E; }</style>
 <body>
@@ -12,16 +12,16 @@ import { drawBands, readStrips, together, writer } from "./off-by.js";
 import { poster } from "./poster.js";
 
 const SIDE = 72, FOOT = 128, TEXT = 38;
-const WORDS = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight"];
+const WORDS = ["", "One", "Two", "Three", "Four"];
 
 poster(async (pen, { width, height }) => {
   const say = writer(pen), { ours, everyone, ais } = await readStrips(), end = height - FOOT;
-  const one = ais.find(({ asking }) => asking); // the closest of those that may ask us
+  const both = ais.filter(({ asking }) => asking), many = WORDS[both.length], same = both.length > 1;
   say("What if an AI may ask us?", SIDE, 128, { size: 104, name: true });
   say("How far off it is, in 96 questions about people with a new hip or knee. Every dot is one answer.", SIDE, 206, { size: TEXT });
   drawBands(pen, [
-    { name: `${WORDS[ais.length]} AIs, on their own`, strips: [together(ais.map(({ alone }) => alone))] },
-    { name: "One of them, asking us", strips: [one.asking] },
+    { name: same ? `${many} AIs, on their own` : "An AI, on its own", strips: [together(both.map(({ alone }) => alone))] },
+    { name: same ? `The same ${many.toLowerCase()}, asking us` : "The same, asking us", strips: [together(both.map(({ asking }) => asking))] },
     { name: "One figure for everyone", strips: [everyone] },
     { name: "Our page", strips: [ours] },
   ], { left: SIDE, right: width - SIDE, from: 640, to: 1520, top: 392, bottom: end, text: TEXT, names: 48, numbers: 104, dot: 4.4, off: width - SIDE });
