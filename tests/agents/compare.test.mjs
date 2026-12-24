@@ -39,6 +39,13 @@ test("why theirs is lower: they read the figures of what they have in common, at
   assert.deepEqual(visit.comparison.open, { question: "knee-kneel", by: "why" });
 });
 
+test("whoever asks whether they are too old hears that each age can be counted, unless a region is missing", async () => {
+  const { said, visit } = await withFigure(), hears = async () => read(await said("Am I too old for it?"));
+  assert.match(await hears(), /Most people who had a new knee were between 60 and 79, and this page can count the figure for each age\.$/);
+  visit.leftOutOf = () => ["London"];
+  assert.match(await hears(), /Most people who had a new knee were between 60 and 79\.$/);
+});
+
 test("what the AI reads later about it is the same for two people who answered differently", async () => {
   const later = [];
   for (const [taps, words] of [[HERS, "Thanks. And something else, please."], [HIS, "Thanks. And something else, please."]]) {

@@ -156,9 +156,12 @@ function readIn(language, words) {
   }
 
   const isPlain = all.some((said) => said.has("compare"));
-  const isRemark = (said) => said.length <= REMARK || said.has("aboutIt"), isAlone = all.some((said) => said.isAll("whyAlone") && all.every((other) => other === said || isRemark(other)));
   if (isPlain) return { by: "why", isPlain };
-  return isAlone || all.some((said) => said.has("why")) ? { by: "why", few: all.some((said) => said.has("few")) } : null;
+  const few = all.some((said) => said.has("few")), isRemark = (said) => said.length <= REMARK || said.has("aboutIt");
+  if (all.some((said) => said.has("why"))) return { by: "why", few };
+  const isAlone = (parts) => parts.some((said) => said.isAll("whyAlone") && parts.every((other) => other === said || isRemark(other)));
+  const clauses = () => all.flatMap(({ text }) => inClauses(text).split(" / ")).map((text) => new Said(text, language)); // "Only 12, why?"
+  return isAlone(all) || isAlone(clauses()) ? { by: "why", few, isBare: true } : null;
 }
 
 const patterns = new Map();
@@ -178,6 +181,7 @@ function withoutGoals(language, words) {
  *   match    all of it, when they name several things: { sex: "woman", disability: "yes" }
  *   ending, before   sentences that belong to their way of asking (languages/): that nobody knows a cause, or that nobody was asked about a stick
  *   few      they say that the figure is low
+ *   isBare   they only ask "Why?", perhaps next to a short remark, and that can be about something else: "It's swollen. Why?"
  *   isPlain  they only want both figures side by side
  *   hope     they have lost hope, so they hear how many could, and nothing is compared
  *   about    the words without those that only sound like a goal: in "Do men do better?" nobody asks who felt much better.
