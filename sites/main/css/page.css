@@ -7,6 +7,7 @@ body { position: relative; min-height: 100svh; display: flex; flex-direction: co
 main { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: column; outline: none; }
 .scene { flex: 1; display: flex; flex-direction: column; --ground-here: var(--ground); --ink-here: var(--ink); } /* for a part with the colours turned round */
 .scene h1:focus { outline: none; }
+.unloaded { display: grid; justify-items: start; gap: 1.25rem; margin-top: 1.25rem; } /* a scene that did not load */
 #turned { margin-bottom: .75rem; } /* in which language the page is now */
 @media (max-width: 40rem) { #turned { padding-block: .5rem .5625rem; } }
 /* Before the visit begins, how it works is of more use than who was asked. */
