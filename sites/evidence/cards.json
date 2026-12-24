@@ -587,7 +587,7 @@
       { "source": "National Joint Registry, summary of the yearly report", "year": 2026, "url": "https://reports.njrcentre.org.uk/AR-Executive-Summary", "basis": "abstract" },
       { "source": "Evans and others, The Lancet", "year": 2019, "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6381229/", "basis": "full text" }
     ],
-    "ask": "How long is my kind of new knee likely to last at my age, and what happens if it wears out?",
+    "ask": "How long is the kind of new knee you use likely to last at my age, and what happens if it wears out?",
     "checked": "2026-12-24"
   },
   {
@@ -611,7 +611,7 @@
       { "source": "Pentland and others, The Lancet", "year": 2026, "url": "https://pubmed.ncbi.nlm.nih.gov/41763743/", "basis": "abstract" },
       { "source": "Evans and others, The Lancet", "year": 2019, "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6376618/", "basis": "full text" }
     ],
-    "ask": "How long is my kind of new hip likely to last at my age, and what happens if it wears out?",
+    "ask": "How long is the kind of new hip you use likely to last at my age, and what happens if it wears out?",
     "checked": "2026-12-24"
   }
 ]
