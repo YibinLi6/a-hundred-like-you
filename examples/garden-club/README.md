@@ -43,7 +43,7 @@ To try it with a copy of A Hundred Like You on your own computer, run `npm run d
 | `garden_club.hocon` | What the assistant is told, with the lines from [docs/ASK-US.md](../../docs/ASK-US.md) |
 | `agent-manifest.json`, `links.json` | The name, the model's address, and the one website it may ask |
 
-**What comes from us and what is the club's own.** The first line under "How to work" is the club's, and so is the
-last one, which brings in the free beds. The two between them are ours, word for word. We tried those two with
-real models, in the [walking group](../walking-group/). The club's last line has only been tried with a script in
-place of the model, so see what yours makes of it.
+**What comes from us and what is the club's own.** Under "How to work" the first line is the club's, and so
+is the last one, which brings in the free beds. The three between them are ours, word for word. We tried the
+first two of ours with real models, in the [walking group](../walking-group/). The last of ours and the club's
+own have only been tried with a script in place of the model, so see what yours makes of them.
