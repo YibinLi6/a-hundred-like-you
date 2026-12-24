@@ -361,13 +361,17 @@ test("a file can be dropped anywhere, and what is no table is named for what it 
     for (const { name, content } of files) dataTransfer.items.add(new File([content], name));
     for (const kind of ["dragover", "drop"]) document.querySelector("h1").dispatchEvent(new DragEvent(kind, { dataTransfer, bubbles: true, cancelable: true }));
   }, files);
+  const isSaid = () => page.locator("[data-leaves]").evaluate((one) => one.ariaLive !== "off");
+  assert.equal(await isSaid(), true);
   await drop([{ name: "a.csv", content: "A,B\n1,2\n" }, { name: "b.csv", content: "A,B\n1,2\n" }]);
   await until(page, "problem", "Please drop one file at a time, or your file together with your group's catalogue. Are before and after in two files?");
+  assert.equal(await isSaid(), false, "whoever listens hears what is wrong, and not Nothing yet before it");
   await drop([{ name: "report.csv", content: "%PDF-1.7" }]);
   await until(page, "problem", "This is a PDF.");
   assert.equal(await page.evaluate(() => document.activeElement.dataset.problem), "", "the sentence has the focus");
   await drop([{ name: "answers.csv", content: `Age,Pain after\n${"61,low\n62,high\n".repeat(40)}` }]);
   await until(page, "opened", "80 people, 2 columns");
+  assert.equal(await isSaid(), true);
   assert.equal(await page.locator('[aria-label="Afterwards"]').evaluate((select) => select.selectedOptions[0].textContent), "Pain after (2 answers)");
   await drop([{ name: "nonsense.csv", content: "just words" }]);
   await until(page, "problem", "We found only one column.");

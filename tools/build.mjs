@@ -1,9 +1,9 @@
 // Builds all our agentic websites into dist/<env>/. There is one folder for each of our twelve web
-// addresses, and any static host can serve it.
+// addresses, and any static host can serve it. An example with a web address of its own gets a folder, too.
 //
 //   node tools/build.mjs [--env local|prod] [--strict] [--relay http://localhost:8290/v1]
 //
-// --relay gives the main site our free AI allowance on this computer: see worker/dev.mjs.
+// --relay gives them our free AI allowance on this computer: see worker/dev.mjs.
 //
 // What is missing or can't be built is named and left out, and the rest is still built.
 // With --strict that ends with an error, and so does a link to a file that nobody has made. It also
@@ -13,6 +13,7 @@ import { cp, mkdir, readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
+import { buildOnline } from "../examples/build.mjs";
 import { agesFile } from "./ages.mjs";
 import { sayWebsites } from "./agentic.mjs";
 import { buildDesks } from "./build-desks.mjs";
@@ -59,6 +60,32 @@ export async function build({ env = "local", origins = originsOf(env), out = inR
     return { built: work.built, problems: work.problems };
   });
 }
+
+/**
+ * Builds the examples that have a web address of their own, such as the made-up garden club. They are no
+ * part of build(), because they stand beside our websites and are not counted among them.
+ *
+ * :param: as for build()
+ * :return: { built, problems }, as from build()
+ */
+export async function buildExamples({ env = "local", origins = originsOf(env), out = inRoot("dist", env), strict = false } = {}) {
+  return alone(`${out}.lock`, async () => {
+    const examples = origins.examples ?? {}, staging = `${out}.new`, built = [], problems = [];
+    for (const example of Object.keys(examples)) {
+      try {
+        await buildOnline({ example, origins, out: path.join(staging, example) });
+        built.push(sayFiles(example, await bringUpToDate(path.join(out, example), [path.join(staging, example)])));
+      } catch (error) {
+        problems.push(`${example}: ${error.message}`);
+      }
+    }
+    await rm(staging, { recursive: true, force: true });
+    if (strict && problems.length === 0) problems.push(...await missingIn(examples, out));
+    return { built, problems };
+  });
+}
+
+const sayFiles = (name, { files, changed }) => `${name.padEnd(22)} ${String(files).padStart(5)} files, ${changed} of them new or changed`;
 
 class Work {
   built = [];
@@ -153,8 +180,7 @@ class Work {
     if (!(await exists(path.join(out, "_headers")))) await writeFile(path.join(out, "_headers"), headersFile());
     if (!(await exists(path.join(out, "404.html")))) await cp(inRoot("tools", "not-found.html"), path.join(out, "404.html"));
 
-    const { files, changed } = await bringUpToDate(path.join(this.out, name), [also, out].filter(Boolean));
-    this.built.push(`${name.padEnd(22)} ${String(files).padStart(5)} files, ${changed} of them new or changed`);
+    this.built.push(sayFiles(name, await bringUpToDate(path.join(this.out, name), [also, out].filter(Boolean))));
   }
 }
 
@@ -171,11 +197,12 @@ async function main() {
   if (values.relay) origins.relay = values.relay;
   if (values.strict) await buildDesks({ strict: true });
   const { built, problems } = await build({ env: values.env, origins, strict: values.strict });
-  problems.push(...await unknownSites());
-  console.log(built.join("\n"));
+  const examples = await buildExamples({ env: values.env, origins, strict: values.strict });
+  problems.push(...examples.problems, ...await unknownSites());
+  console.log([...built, ...examples.built].join("\n"));
   if (problems.length > 0) console.log(`\nNot everything is there:\n${problems.map((problem) => `  ${problem}`).join("\n")}`);
   const websites = await sayWebsites(inRoot("dist", values.env), Object.keys(sitesOf(origins)));
-  console.log(`\nBuilt into dist/${values.env}: ${websites}. ${values.env === "local" ? 'Run "npm run serve" to see them.' : ""}`.trimEnd());
+  console.log(`\nBuilt into dist/${values.env}: ${websites}, and beside them the example ${Object.keys(origins.examples).join(", ")}. ${values.env === "local" ? 'Run "npm run serve" to see them.' : ""}`.trimEnd());
   if (values.strict && problems.length > 0) process.exitCode = 1;
 }
 

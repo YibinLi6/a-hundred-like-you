@@ -3,13 +3,13 @@
 
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, before, test } from "node:test";
 import { pathToFileURL } from "node:url";
 import { buildDesks } from "../../tools/build-desks.mjs";
-import { build } from "../../tools/build.mjs";
+import { build, buildExamples } from "../../tools/build.mjs";
 import { epochFile } from "../../tools/epoch.mjs";
 import { inRoot, readJson } from "../../tools/files.mjs";
 import { originsOf, sitesOf } from "../../tools/origins.mjs";
@@ -182,9 +182,32 @@ test("a strict build follows every link, once all sites are there", { skip }, as
   assert.deepEqual((await run({ strict: true })).problems, [`main/check/index.html asks for ${originsOf("prod").main}/check/card.png, which is not there`]);
 });
 
-test("every region has a web address of its own", () => {
+test("an example with a web address of its own is built beside our websites, not among them", async () => {
+  const folder = mkdtempSync(path.join(tmpdir(), "examples-")), out = path.join(folder, "out");
+  const files = ({ built, problems }) => [built.map((line) => line.replace(/ +\d+ files, /, ": ")), problems];
+  try {
+    mkdirSync(path.join(out, "main"), { recursive: true });
+    writeFileSync(path.join(out, "main", "index.html"), "ours");
+    const { built: [first], problems } = await buildExamples({ env: "prod", out, strict: true });
+    assert.deepEqual(problems, []);
+    assert.match(first, /^garden-club +(\d+) files, \1 of them new or changed$/);
+    assert.deepEqual(files(await buildExamples({ env: "prod", out, strict: true })), [["garden-club: 0 of them new or changed"], []]);
+    assert.deepEqual([readdirSync(folder), readdirSync(out), readdirSync(path.join(out, "main"))], [["out"], ["garden-club", "main"], ["index.html"]]);
+
+    const origins = { ...originsOf("prod"), examples: { "rose-club": "https://rose-club.example", ...originsOf("prod").examples } };
+    const [built, wrong] = files(await buildExamples({ origins, out }));
+    assert.deepEqual(wrong, ['rose-club: There is no example called "rose-club". There are: garden-club, walking-group, guarded-shop.']);
+    assert.deepEqual(built, ["garden-club: 0 of them new or changed"], "one that fails doesn't stop the next");
+  } finally {
+    rmSync(folder, { recursive: true });
+  }
+});
+
+test("every region has a web address of its own, and so has the garden club", () => {
   for (const env of ["local", "prod"]) {
-    const sites = sitesOf(originsOf(env));
+    const { examples } = originsOf(env), sites = sitesOf(originsOf(env));
+    assert.deepEqual(Object.keys(examples), ["garden-club"]);
+    assert.ok(!Object.values(sites).includes(examples["garden-club"]));
     assert.deepEqual(Object.keys(sites), ["main", "evidence", "recovery", ...REGIONS.map(({ id }) => `desks-${id}`)]);
     assert.equal(new Set(Object.values(sites)).size, 12);
     for (const origin of Object.values(sites)) assert.equal(new URL(origin).origin, origin);

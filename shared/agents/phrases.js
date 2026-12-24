@@ -196,6 +196,15 @@ export class Line {
     return some && patternOf(some, this.#words, this.#inSigns);
   }
 
+  /**
+   * The same, with a pattern of its own for each phrase that can stand there. The longest words come first, because no
+   * space shows where a Chinese one ends.
+   */
+  sourcesFor(text) {
+    const some = this.#some(text), longestFirst = (words) => words.split("/").sort((one, other) => other.length - one.length).join("/");
+    return some ? some.split(" | ").map((phrase) => patternOf(phrase.split(/\s+/).map(longestFirst).join(" "), this.#words, this.#inSigns)) : [];
+  }
+
   /** A pattern that finds the phrases in such a text as whole words, or null. It may be a Said. */
   for(text) {
     const some = this.#some(text);

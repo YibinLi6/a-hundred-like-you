@@ -36,8 +36,14 @@
 //   no, noAfter             before or after one of the line "may", they make a remark of it
 //   quiet, and, n, …        parts of the others, or how to read them. What is quiet doesn't count
 //
-// A line that ends in Alone counts only when it is all they wrote: "What is this?" The words of the line
-// fillers may stand around it: "OK, so what is this then?"
+// A line that ends in Alone counts only when it is all they wrote: "What is this?" Three lines tell what makes no
+// difference to that:
+//
+//   fillers                 small words, which may stand around it: "OK, so what is this then?"
+//   openings                what may stand before it: "By the way, what is this?" "One more thing: …"
+//   smallTalk               what else people say first, up to a comma or in a sentence of its own: "Great, thanks."
+//                           "Really?" "Can I ask something?" Their parts are oneMore, mayI, canTell
+//                           ("can you tell me") and wantToAsk ("I'd like to know")
 
 import { isBackground, namesSomebody } from "./background.js";
 import { LanguageFiles } from "./language-files.js";
@@ -108,6 +114,11 @@ export function firstOf(line, text, codes) {
   const [found] = here(codes).flatMap((code) => { const phrases = lineFor(line, code)?.for(folded); return phrases ? [...folded.matchAll(phrases)] : []; });
   return found ? text.slice(at[found.index], at[found.index + found[0].length - 1] + 1) : "";
 }
+
+// "No entiendo." and "And then?" are made of the same small words, and yet somebody wants something.
+const wantsMore = (sentence, codes) => ["meaning", "help", ...(/[?？]\s*$/.test(sentence) ? ["next"] : [])].some((line) => isAsked(line, sentence, codes));
+/** Whether a sentence is small talk, which neither asks nor tells anything: "Great, thanks." "Can I ask something else?" */
+export const isSmallTalk = (sentence, codes) => here(codes).some((code) => reading(sentence, code).isSmallTalk) && !wantsMore(sentence, codes);
 
 /** Whether a text only asks, without a word on what it is about: "What helps most after the operation?" */
 export const onlyAsks = (text, codes) => here(codes).some((code) => {
