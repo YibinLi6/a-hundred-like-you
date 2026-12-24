@@ -6,7 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-SCRIPTS = ["codes", "figures", "published", "cells", "unseen", "ranges", "range_rule", "hospitals", "compare"]
+SCRIPTS = ["codes", "figures", "published", "cells", "unseen", "ranges", "range_rule", "hospitals", "missing", "age", "rows", "compare"]
 
 
 def run(name):

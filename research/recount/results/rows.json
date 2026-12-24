@@ -1,0 +1,85 @@
+{
+ "rows in the files": {
+  "knee": 67521,
+  "hip": 58174,
+  "both": 125695
+ },
+ "first operations": {
+  "knee": 65271,
+  "hip": 55853,
+  "both": 121124
+ },
+ "repeat operations, not counted": 4571,
+ "what the column for repeat operations holds": {
+  "0": 121124,
+  "1": 4571
+ },
+ "first operations without any answer on the second form": {
+  "knee": 13,
+  "hip": 10
+ },
+ "first operations that left out something about the joint afterwards": {
+  "knee": 999,
+  "hip": 652
+ },
+ "the same row in two years": {
+  "first operations": 3,
+  "repeat operations": 1
+ },
+ "the same row twice in one year": {
+  "rows too many": 0,
+  "at": {}
+ },
+ "knee-kneel": {
+  "first operations": 65271,
+  "gave no answer afterwards": 595,
+  "counted": 64676,
+  "no answer before": 341,
+  "sex blanked out": 7757,
+  "disability left out": 1905
+ },
+ "could not kneel, with a disability": {
+  "women": {
+   "people": 10068,
+   "of 100": 12.495033770361541
+  },
+  "men": {
+   "people": 3487,
+   "of 100": 18.32520791511328
+  },
+  "sex blanked out": {
+   "people": 1804,
+   "of 100": 12.915742793791575
+  }
+ },
+ "everyone but the example's own group": {
+  "people": 54608,
+  "of 100": 32.76809258716671
+ },
+ "no answer afterwards, of 100": {
+  "knee-kneel": 0.9115840112760645,
+  "knee-pain": 0.870218014125722,
+  "knee-night": 0.8334482388809732,
+  "knee-wash": 0.8840066798425028,
+  "knee-transport": 0.9023915674648771,
+  "knee-walk": 0.9789952658914371,
+  "knee-stand": 0.9023915674648771,
+  "knee-limp": 0.923840603024314,
+  "knee-work": 0.9008594934963461,
+  "knee-giveway": 0.8426406826921603,
+  "knee-shop": 0.8686859401571908,
+  "knee-stairs": 0.8901349757166275,
+  "hip-pain": 0.4923638837663152,
+  "hip-sudden": 0.8307521529729825,
+  "hip-night": 0.8307521529729825,
+  "hip-wash": 0.49594471201188833,
+  "hip-transport": 0.8611891930603549,
+  "hip-walk": 0.9829373534098437,
+  "hip-stand": 0.891626233147727,
+  "hip-limp": 0.9256441014806724,
+  "hip-work": 0.9256441014806724,
+  "hip-socks": 0.8414946377097023,
+  "hip-shop": 0.8862549907793673,
+  "hip-stairs": 0.9077399602528066
+ }
+}
