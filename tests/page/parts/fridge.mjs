@@ -359,6 +359,15 @@ export function fridge(world) {
     });
   }
 
+  test("on a laptop the small type at the foot is smaller than the lines, which need the room", async (t) => {
+    const { page } = await filled(t);
+    for (const size of [LAPTOP, { width: 1366, height: 768 }, { width: 1920, height: 1080 }]) {
+      await page.setViewportSize(size);
+      const [lines, foot] = await page.evaluate(() => [".fridge-row li:not(.blank) p", ".origin"].map((part) => parseFloat(getComputedStyle(document.querySelector(`.fridge-door ${part}`)).fontSize)));
+      assert.ok(foot < lines && foot >= 12, `${size.width}x${size.height}: ${foot} pixels below lines of ${lines}`);
+    }
+  });
+
   test("only the paper is printed: dark words on white, and the signs that can't wait in white on black", async (t) => {
     const { page } = await filled(t), { blank, pale, lost, press } = await print(page);
     const band = await page.locator(".fridge-door .fridge-calls").evaluate((one) => ({ words: [...one.querySelectorAll("a, p")].map(({ textContent }) => textContent), ground: getComputedStyle(one).backgroundColor, adjust: getComputedStyle(one).printColorAdjust }));
