@@ -1,5 +1,5 @@
 // The pages for the people in a hospital who have to say yes. The page has to say what the document
-// says, the document has to say what the kit does, and on paper both are two sheets.
+// says, the document has to say what the kit does, and on paper it is three sheets.
 
 import assert from "node:assert/strict";
 import { cp, mkdtemp, readFile, rm } from "node:fs/promises";
@@ -85,7 +85,7 @@ test("a star stands behind every page that we could not open, and behind no othe
 });
 
 test("the page about the kit leads there, and the review comes along", async () => {
-  assert.match(await read("sites", "main", "kit", "index.html"), /<a href="for-hospitals\/">Here are two pages for them\.<\/a>/);
+  assert.match(await read("sites", "main", "kit", "index.html"), /<a href="for-hospitals\/">Here are three pages for them\.<\/a>/);
   assert.match(html, /<a href="kit-review\.txt">our report<\/a>/);
   assert.equal(await readFile(path.join(here, "kit-review.txt"), "utf8"), await read("docs", "KIT-REVIEW.md"));
 });
@@ -112,15 +112,15 @@ test("on a phone each cell about a danger says what it is", { skip }, async (t) 
   for (const row of names) assert.deepEqual(row, ["What helps", "What is left"].map((name) => `"${name}: "`));
 });
 
-test("it prints on two sheets, dark on white, in letters that can be read", { skip }, async (t) => {
+test("it prints on three sheets, dark on white, in letters that can be read", { skip }, async (t) => {
   const page = await open(t);
-  // The same words take a little more room on one computer than on another. So it has to be two sheets also
-  // with three lines more on the first one, or on the second.
+  // The same words take a little more room on one computer than on another. So it has to be three sheets also
+  // with three lines more on the first one, or on the last.
   for (const longer of [null, ".first", "main"]) {
     const lines = longer && await page.addStyleTag({ content: `${longer} { border-bottom: calc(3 * 1.26 * var(--t-lead)) solid transparent; }` });
     for (const format of ["A4", "Letter"]) {
       const pdf = await page.pdf({ format });
-      assert.equal(pdf.toString("latin1").match(/\/Type\s*\/Page\b(?!s)/g).length, 2, `${format}, more lines in ${longer}`);
+      assert.equal(pdf.toString("latin1").match(/\/Type\s*\/Page\b(?!s)/g).length, 3, `${format}, more lines in ${longer}`);
     }
     await lines?.evaluate((style) => style.remove());
   }
@@ -142,7 +142,7 @@ test("it prints on two sheets, dark on white, in letters that can be read", { sk
 test("the button prints the page, and is only there when it can", { skip }, async (t) => {
   const page = await open(t);
   await page.evaluate(() => { window.print = () => { document.body.dataset.printed = "yes"; }; });
-  await page.getByRole("button", { name: "Print this on two pages" }).click();
+  await page.getByRole("button", { name: "Print this on three pages" }).click();
   assert.equal(await page.locator("body").getAttribute("data-printed"), "yes");
   const plain = await open(t, { javaScriptEnabled: false });
   assert.equal(await plain.locator("[data-print]").isVisible(), false);

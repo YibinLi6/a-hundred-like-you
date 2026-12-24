@@ -107,7 +107,7 @@ row for each survey and a date of birth instead of an age, and one of them write
   original.
 - **Real answers of this kind are not public.** For those we suggest at least ten hospitals, and
   [noise](#noise-for-data-that-is-not-public) protects people as well. The example has neither, to keep it short.
-  Ask your privacy officer first. What [our two pages for hospitals](https://a-hundred.like-you.workers.dev/kit/for-hospitals/)
+  Ask your privacy officer first. What [our three pages for hospitals](https://a-hundred.like-you.workers.dev/kit/for-hospitals/)
   say about the law is about the United Kingdom.
 
 ## From a CSV to a published region
@@ -386,7 +386,7 @@ Learning](https://doi.org/10.1145/3133956.3133982), 2017. This kit is a small ve
 tables that are published once. **No cryptographer has reviewed the code yet.** An AI model has read it
 the way a cryptographer would, and we closed the holes that it found. `docs/KIT-REVIEW.md` in our
 repository lists them. Have a person review the code before you use it for answers that are not public,
-and ask whoever is responsible for data protection. We wrote [two pages for
+and ask whoever is responsible for data protection. We wrote [three pages for
 them](https://a-hundred.like-you.workers.dev/kit/for-hospitals/).
 
 ## Noise, for data that is not public
