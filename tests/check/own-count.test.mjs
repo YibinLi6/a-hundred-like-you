@@ -5,6 +5,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { before, test } from "node:test";
+import { GOAL as EXAMPLE } from "../../sites/main/check/js/example.js";
 import { inRoot, readJson } from "../../tools/files.mjs";
 import { faults as faultsIn, NONE } from "./helpers/layout.mjs";
 import { canPause, openPage, sites, skip, textOf, untilText } from "./helpers/page.mjs";
@@ -396,12 +397,20 @@ test("in a new tab, after \"Start again\" and on the way back, nothing of a visi
 
 test("what the page asks for is the same for everybody, whatever figure they come from", { skip }, async (t) => {
   const asked = async (options) => {
-    const start = world.site.asked.length;
+    const start = world.site.asked.length, soFar = () => world.site.asked.slice(start).toSorted();
     const page = await open(t, options);
-    await countCopies(page);
+    await page.waitForFunction(() => !document.querySelector(".soon")); // every experiment has what it needs
     await page.waitForLoadState("networkidle");
+    const before = soFar();
+    await countCopies(page);
     await page.close();
-    return world.site.asked.slice(start).toSorted();
+    return { before, all: soFar() };
   };
-  assert.deepEqual(await asked({ before: remember(SEEN) }), await asked());
+  const nobodys = await asked(), tables = (addresses) => new Set(addresses.map((address) => /\/bundles\/(.+)\.bin$/.exec(address)?.[1]).filter(Boolean));
+  assert.deepEqual([...tables(nobodys.before)], [EXAMPLE], "until somebody presses, the page needs its own example, and nothing else");
+  assert.equal(tables(nobodys.all).size, catalogue.questions.length, "one press compares every question");
+  for (const question of [EXAMPLE, "knee-night", "hip-socks"]) {
+    const [people, can] = ["people", "can"].map((what) => facts[`${question}-${what}`].value);
+    assert.deepEqual(await asked({ before: remember({ question, about: { disability: "yes" }, match: {}, people, can, leftOut: [] }) }), nobodys, question);
+  }
 });
