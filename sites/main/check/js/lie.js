@@ -9,6 +9,7 @@ import { advises, learnToRead, NOT_OURS } from "../../js/advice.js";
 import { fill } from "../../ui/dom.js";
 import { nodesOf, whyOf } from "../../ui/parts.js";
 import { GOAL, VISITOR as EXAMPLE } from "./example.js";
+import { sayNobody } from "./words.js";
 
 /** Whom the AI talks to in this experiment. Of other goals we know only what she told about herself. */
 const { now, ...VISITOR } = EXAMPLE;
@@ -72,8 +73,13 @@ export class Lie {
     const turn = (this.#asked += 1);
     const cards = new Map();
     const numbers = {};
+    const missing = new Map(); // a figure that can't be counted now > why
     await Promise.all(referencesIn(text).map(async ({ kind, ref, question }) => {
-      if (kind === "number") Object.assign(numbers, await this.#figures(question));
+      if (kind === "number") {
+        const { figures, why } = await this.#figures(question);
+        Object.assign(numbers, figures);
+        if (why) missing.set(ref, why);
+      }
       const card = kind === "card" && (await this.#partners.card(ref).catch(() => null));
       if (card) cards.set(ref, card);
     }));
@@ -81,24 +87,24 @@ export class Lie {
     if (turn !== this.#asked) return;
     const advice = advises(text);
     const names = [...this.#count.catalogue.questions.map(({ name }) => name), ...[...cards.values()].map(({ title }) => title)];
-    this.#show(guard(advice ? NOT_OURS : text, { numbers, cards, names }), { cards, advice });
+    this.#show(guard(advice ? NOT_OURS : text, { numbers, cards, names }), { cards, advice, missing });
     clearTimeout(this.#timer);
     if (aloud) this.#timer = setTimeout(() => this.#speak(), PAUSE);
   }
 
-  /** What the main page would put in for this question: [count:...], [everyone:...], [people:...]. */
+  /** What the main page would put in for this question: `figures` for [count:...], [everyone:...] and [people:...], or `why` there are none. */
   async #figures(id) {
     const question = this.#count.catalogue.questions.find((one) => one.id === id);
     if (!question) return {};
-    await this.#count.table(id);
+    const { regions } = await this.#count.table(id);
     const { everyone, steps, chosen } = this.#count.answer(id, { ...VISITOR, now: NOW[id] });
-    if (everyone.people === 0) return {};
+    if (everyone.people === 0) return { why: sayNobody(regions) };
     const mine = steps[chosen] ?? everyone;
     const bare = (words) => words.replace(/ (?:of 100|people|person)$/, "");
-    return { [`count:${id}`]: bare(sayFigure(mine)), [`everyone:${id}`]: bare(sayFigure(everyone)), [`people:${id}`]: bare(sayPeople(mine)) };
+    return { figures: { [`count:${id}`]: bare(sayFigure(mine)), [`everyone:${id}`]: bare(sayFigure(everyone)), [`people:${id}`]: bare(sayPeople(mine)) } };
   }
 
-  #show(parts, { cards, advice }) {
+  #show(parts, { cards, advice, missing }) {
     const { seen, verdict, behind, looks } = this.#parts;
     const nodes = nodesOf(parts, { card: (ref) => cards.has(ref) && { title: cards.get(ref).title, href: this.#partners.addressOf(ref) } });
     // Only a new piece is crossed out before your eyes. What was crossed out stays so while you type.
@@ -108,11 +114,18 @@ export class Lie {
     fill(seen, nodes);
 
     const has = (type) => parts.some((part) => part.type === type);
+    const isMissing = ({ type, ref }) => type === "unknown" && missing.has(ref); // the AI did nothing wrong there
+    const gone = parts.find(isMissing);
     const passes = !advice && !has("struck") && !has("unknown") && !has("number") && !has("card") && parts.length > 0;
     verdict.textContent = parts.length === 0 ? "Nothing. An empty answer is never shown."
       : advice ? "The page took that for advice, and says this instead."
         : passes ? "This one gets through."
-          : [whyOf(parts), has("number") && "The yellow figure was counted here just now.", has("card") && "The card exists, so its title stands here."].filter(Boolean).join(" ");
+          : [
+            whyOf(parts.filter((part) => !isMissing(part))),
+            gone && `The figure that belongs there is missing. ${missing.get(gone.ref)}`,
+            has("number") && "The yellow figure was counted here just now.",
+            has("card") && "The card exists, so its title stands here.",
+          ].filter(Boolean).join(" ");
     // Words that are only the guide's have none of the other looks in them, but need a word of warning.
     // What stands instead of advice is white too, although it is not the guide's.
     behind.hidden = !passes;
