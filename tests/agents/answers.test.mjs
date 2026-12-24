@@ -115,7 +115,7 @@ test("the sentence that is nearest to the question comes first", () => {
 
 test("where the card is not on show, its answer leaves out no caution, and signs that need a call are told in full", () => {
   const alone = (text) => ask(text, { isAlone: true })[0];
-  assert.match(alone("Should I use ice?").text, /^Ice wrapped in a towel .* never on bare skin\. Ask first if you have poor blood flow/);
+  assert.match(alone("Should I use ice?").text, /^Ice wrapped in a towel .* never on bare skin\. If you have poor blood flow, thin skin or numb skin, ask first/);
   const urgent = alone("When should I worry?");
   assert.equal(urgent.text, CARDS.find(({ ref }) => ref === urgent.ref).says);
 });
