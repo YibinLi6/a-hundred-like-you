@@ -20,6 +20,7 @@ before(async () => {
   if (skip) return;
   site = await mkdtemp(path.join(tmpdir(), "crowd-page-"));
   await cp(inRoot("shared", "crowd"), path.join(site, "crowd"), { recursive: true });
+  await cp(inRoot("tests", "crowd", "lights.mjs"), path.join(site, "crowd", "lights.js"));
   await writeFile(path.join(site, "index.html"), '<!doctype html><title>Crowd</title><style>body{margin:0}#stage{height:100vh}</style><div id="stage"></div>');
   server = await serveSite(site, 0, { headers: headersFile() }); // with the security policy of the real site
 });
@@ -38,13 +39,13 @@ async function open(t, { width = 1440, height = 900, still = false, options = ""
   t.after(async () => { await context.close(); assert.deepEqual(wrong, []); });
   await page.goto(addressOf(server));
   await page.evaluate(`(async () => {
-    const { Crowd } = await import("/crowd/crowd.js");
+    const [{ Crowd }, { SCENES }, { lights }] = await Promise.all(["crowd", "scenes", "lights"].map((name) => import("/crowd/" + name + ".js")));
     window.frames = 0;
     const next = window.requestAnimationFrame.bind(window);
     window.requestAnimationFrame = (work) => next((now) => { frames++; work(now); });
     await new Promise((onReady) => { window.crowd = new Crowd(stage, { onReady${options} }); });
-    /** How many people are in colour, by looking at the SVG of what is on stage. */
-    window.inColour = () => 100 - crowd.toSVG({ width: 700, height: 160 }).split('fill="' + crowd.palette.quiet + '"').length + 1;
+    /** How many people are in their own colours, by looking at the SVG of what is on stage. */
+    window.inColour = () => lights(crowd.toSVG({ width: 700, height: 160 }), Object.values(SCENES).find(({ ground, quiet }) => ground === crowd.palette.ground && quiet === crowd.palette.quiet)).own;
   })()`);
   return page;
 }
