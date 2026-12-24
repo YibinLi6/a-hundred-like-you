@@ -27,6 +27,7 @@ const megabytes = (bytes) => `${(bytes / 1e6).toFixed(1)}\u00a0MB`;
 const nameOf = ({ joint, year }) => `${joint} ${year}`;
 
 export class OwnCount {
+  #section;
   #parts;
   #count;
   #sources; // the files our numbers come from, as numbers.json lists them
@@ -50,6 +51,7 @@ export class OwnCount {
    * :param seen: the figure that the reader saw last on the main page, from your-figure.js, or null
    */
   constructor(section, { count, sources, seen }) {
+    this.#section = section;
     this.#parts = Object.fromEntries(["status", "choose", "small", "files", "sources", "cloth", "shades", "known", "differences", "aloud"].map((name) => [name, section.querySelector(`[data-${name}]`)]));
     this.#count = count;
     this.#sources = sources;
@@ -66,7 +68,7 @@ export class OwnCount {
     if (seen) status.prepend(sayBefore(seen), " ");
     known.hidden = !seen;
     small.textContent = `Our copies, ${megabytes(total(sources.map(({ copy }) => copy), "bytes"))}.`;
-    this.#catchDrops(section);
+    this.#catchDrops();
     this.#showSources();
     works(choose);
   }
@@ -81,6 +83,8 @@ export class OwnCount {
     this.#started = performance.now();
     this.#wrong = [];
     this.#setBusy(true);
+    // On a phone the button is always in sight, but the words that say what comes of it may have been scrolled away.
+    if (this.#parts.status.getBoundingClientRect().top < 0) this.#section.scrollIntoView();
     this.#say(files.length > 0 ? "Counting in your browser." : "Fetching our copies and counting them in your browser.");
     // The hidden tables come in while the files are being counted.
     for (const { id } of this.#count.catalogue.questions) this.#count.table(id);
@@ -179,7 +183,8 @@ export class OwnCount {
   }
 
   /** The reader can drop files anywhere on the page. */
-  #catchDrops(section) {
+  #catchDrops() {
+    const section = this.#section;
     const hasFiles = (event) => event.dataTransfer?.types.includes("Files");
     addEventListener("dragover", (event) => {
       if (!hasFiles(event)) return;

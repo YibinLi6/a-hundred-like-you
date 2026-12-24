@@ -254,8 +254,9 @@ test("without the list of the hospitals nothing can be counted, the page says so
 // --- The reader's own figure --------------------------------------------------------------------------
 
 const [BEFORE, AFTER, DISABILITY, SEX] = ["Knee Replacement Pre-Op Q Kneeling", "Knee Replacement Post-Op Q Kneeling", "Pre-Op Q Disability", "Gender"];
-/** What NHS England puts where it blanks something out. "0" and "X" are for a sex that nobody knows, and there are a few. */
-const BLANK = "*";
+/** Where the files don't say whether somebody is a woman or a man, NHS England has blanked it out, or nobody wrote it down. */
+const [BLANKED, NOT_WRITTEN_DOWN] = [["*"], ["0", "X"]];
+const UNKNOWN = [...BLANKED, ...NOT_WRITTEN_DOWN];
 /** The example of our main page, the way its answer leaves it in this tab. */
 const ABOUT = { now: "0", disability: "yes", sex: "woman" };
 const SEEN = { question: "knee-kneel", about: ABOUT, match: ABOUT, people: facts["example-people"].value, can: facts["example-can"].value, leftOut: [] };
@@ -302,12 +303,12 @@ test("whoever comes from an answer finds their figure there, and it is counted a
   assert.ok(await page.locator("#count [data-known]").isVisible(), "the page says where it knows that from");
   const hers = { [BEFORE]: ["0"], [DISABILITY]: ["1"] };
   assert.deepEqual(await inFiles({ ...hers, [SEX]: ["2"] }), { people: SEEN.people, can: SEEN.can });
-  const { people: blanked } = await inFiles({ ...hers, [SEX]: [BLANK] });
-  assert.ok(blanked > 1000, "this is what the desks are for");
+  const [{ people: unknown }, { people: blanked }] = await Promise.all([UNKNOWN, BLANKED].map((sexes) => inFiles({ ...hers, [SEX]: sexes })));
+  assert.ok(blanked > 1000 && blanked < unknown, "this is what the desks are for");
   const words = [
     `${facts.example.text}, the same again\\.`,
     `That is ${text(SEEN.can)} of ${text(SEEN.people)} women with a disability who could not kneel down and get up again before the operation\\.`,
-    `${text(blanked)} more started out the same, but NHS England had to blank out whether they are women or men\\. Only their hospitals know\\.`,
+    `${text(unknown)} more started out the same, but the files don't say whether they are women or men\\. For nearly all of them NHS England had to blank it out\\.`,
     `All ${ALL} sums of the desks agree, too\\. That took \\d+\\.\\d seconds\\.`,
   ];
   assert.match(await countCopies(page), new RegExp(`^${words.join(" ")}$`));
@@ -343,16 +344,53 @@ test("the figure for everyone is counted again, too, and nobody is missing in it
   const [people, can] = [facts["knee-kneel-people"], facts["knee-kneel-can"]];
   const words = await countCopies(await open(t, { before: remember({ ...SEEN, match: {}, people: people.value, can: can.value }) }));
   assert.ok(words.startsWith(`${facts["knee-kneel-everyone"].text}, the same again. That is ${can.text} of ${people.text} people who had a new knee and answered this question.`), words);
-  assert.doesNotMatch(words, /blank out/);
+  assert.doesNotMatch(words, /blank|don't say/);
+});
+
+test("how many of the unknown ones NHS England has blanked out is said as it is", { skip }, async (t) => {
+  const desks = await readJson(inRoot("data", "desks.json"));
+  const only = (region) => [...new Set(desks.map((desk) => desk.region))].filter((other) => other !== region);
+  for (const [about, leftOut, said] of [[ABOUT, [], "nearly all"], [{ ...ABOUT, now: "4", disability: "no" }, [], "all"], [{ ...ABOUT, now: "3" }, only("south-west"), null]]) {
+    const isIn = new Set(desks.filter(({ region }) => !leftOut.includes(region)).map(({ code }) => code));
+    const alike = { [BEFORE]: [about.now], [DISABILITY]: [about.disability === "yes" ? "1" : "2"] };
+    const [women, unknown, blanked] = await Promise.all([["2"], UNKNOWN, BLANKED].map((sexes) => inFiles({ ...alike, [SEX]: sexes }, (code) => isIn.has(code))));
+    const share = blanked.people / unknown.people;
+    assert.equal(share === 1 ? "all" : share >= .9 ? "nearly all" : null, said, `${blanked.people} of ${unknown.people}`);
+    const words = await countCopies(await open(t, { before: remember({ ...SEEN, about, match: about, ...women, leftOut }) }));
+    assert.ok(words.includes(`${text(unknown.people)} more started out the same, but the files don't say whether they are women or men. For ${said ?? blanked.people} of them NHS England had to blank it out.`), words);
+  }
 });
 
 test("a group that is too small because NHS England had to blank out who is a woman: the page says so", { skip }, async (t) => {
   const hers = { [BEFORE]: ["3"], [DISABILITY]: ["1"] };
-  const [all, women, blanked] = await Promise.all([hers, { ...hers, [SEX]: ["2"] }, { ...hers, [SEX]: [BLANK] }].map((values) => inFiles(values)));
+  const [all, women, unknown] = await Promise.all([hers, { ...hers, [SEX]: ["2"] }, { ...hers, [SEX]: UNKNOWN }].map((values) => inFiles(values)));
   assert.ok(women.people < 100 && all.people >= 100, "then the main page counts women and men together");
   const words = await countCopies(await open(t, { before: remember({ ...SEEN, about: { ...ABOUT, now: "3" }, match: { now: "3", disability: "yes" }, ...all }) }));
   assert.ok(words.startsWith(`${of100(all)}, the same again. That is ${text(all.can)} of ${text(all.people)} people with a disability who`), words);
-  assert.ok(words.includes(`Only ${women.people} of them are known to be women, too few for a fair figure. For ${blanked.people} more, NHS England had to blank out which of the two they are. Only their hospitals know.`), words);
+  assert.ok(words.includes(`Only ${women.people} of them are known to be women, too few for a fair figure. For ${unknown.people} more, the files don't say whether they are women or men. For nearly all of them NHS England had to blank it out.`), words);
+});
+
+// The result can be long. At the foot of a small phone it would hide the files it is about.
+test("on a small phone the result comes into sight, and nothing hides the links to the originals", { skip }, async (t) => {
+  const page = await open(t, { width: 360, height: 640, hasTouch: true, isMobile: true, before: remember(SEEN) });
+  const links = page.locator("#count [data-sources] a");
+  const inTheMiddle = (link) => link.evaluate((node) => {
+    node.scrollIntoView({ block: "center" });
+    const { left, top, width, height } = node.getBoundingClientRect();
+    return node.contains(document.elementFromPoint(left + width / 2, top + height / 2));
+  });
+  const covered = async () => {
+    const hidden = [];
+    for (const link of await links.all()) if (!(await inTheMiddle(link))) hidden.push(await link.innerText());
+    return hidden;
+  };
+  assert.equal(await links.count(), SOURCES.length);
+  assert.deepEqual(await covered(), [], "before");
+  // Whoever has scrolled down to the files and presses there is taken back to the words that say what comes of it.
+  await countCopies(page);
+  const [head, foot] = await Promise.all(["#count [data-status] b", "#count .press"].map((place) => page.locator(place).boundingBox()));
+  assert.ok(head.y >= 0 && head.y + head.height <= foot.y, `the figure is from ${head.y} to ${head.y + head.height}, the foot begins at ${foot.y}`);
+  assert.deepEqual(await covered(), [], "afterwards");
 });
 
 test("on the size we film, the figure somebody saw and what the files say are one full screen each", { skip }, async (t) => {
