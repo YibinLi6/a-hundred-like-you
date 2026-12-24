@@ -11,8 +11,8 @@ const QUESTION = /[?？؟]\s*$|^\s*(?:what|whats|how|which|who|whos|whose|where|
 // "It still puffs up, is that normal"
 const AFTER_A_COMMA = /[,;:]\s+(?:and |but |so |then )?(?:(?:what|how|why)\b|(?:can|could|should|do|does|will|would|is|are|am|may|must) (?:i|we|she|he|they|it|you|this|that|the|there|my)\b)/i;
 // "Front crawl ok", "a numb patch beside the scar, normal": a verdict at the end asks for one, but not "I'm ok" and
-// "back to normal". Whoever forgot something asks what to do.
-const WANTS_A_VERDICT = /(?<!\b(?:i|i['’]?m|it['’]?s|that['’]?s|am|is|are|was|were|be|being|been|feel|feels|feeling|felt|look|looks|to|not|all|quite|perfectly|now|doing|going|than|as|more|less|the|a|my) )\b(?:normal|ok|okay|allowed|safe|worth it|possible|anything to worry about|too (?:soon|early|late|much))\s*[.!]?\s*$/i;
+// "back to normal", nor a mere "OK." Whoever forgot something asks what to do.
+const WANTS_A_VERDICT = /(?<!^\s*)(?<!\b(?:i|i['’]?m|it['’]?s|that['’]?s|am|is|are|was|were|be|being|been|feel|feels|feeling|felt|look|looks|to|not|all|quite|perfectly|now|doing|going|than|as|more|less|the|a|my) )\b(?:normal|ok|okay|allowed|safe|worth it|possible|anything to worry about|too (?:soon|early|late|much))\s*[.!]?\s*$/i;
 const FORGOT = /^\s*(?:i |i['’]ve |ive )?(?:forgot|forgotten|missed) (?:my|a|an|the|to take)\b/i;
 // "Physio or exercises at home, which is better" and "I always forget which foot goes first"
 const CHOOSES = /, which (?:(?:is|are) (?:better|best|safer|right|worse)|one|of|leg|foot|side|way)\b|\b(?:muddled|confused|mixed up|forget|forgotten|forgot|remember|unsure|not sure|no idea|don['’]?t know|wonder|wondering)(?: about)? (?:when|how|who|which|where|why|what(?! (?:to do|else)\b)|if|whether) \w/i;
@@ -31,7 +31,7 @@ const OTHERS = {
   },
   de: {
     inside: /\b(?:wann|wie (?:lang|lange|viele?|oft|weit|schwer|schnell|hoch|bald)|wieviele?|warum|wieso|weshalb|womit|wofur|wozu|wohin|woher)\b|\bwie (?:komme|kann|soll|geht|mache|macht|muss|darf|bekomme|steige|gehe|ziehe|wasche|schlafe|liege|sitze|pflege|helfe|lauft|fuhlt|bereite)\b|\b(?:will|mochte|wurde)\b.{0,20}\bwissen\b|\bwusste gern\w*|\bfrage mich\b/,
-    first: /^(?:(?:mit |auf |in |fur |ab |bis )?(?:wer|wem|was|welche[rsnm]?)\b|wo\b|(?:darf|kann|konnen|muss|mussen|soll|sollte|sollen|konnte|durfte|werde|wird|werden|ist|sind|gibt|hilft|helfen|bringt|bringen|lohnt|brauche|brauch|braucht|kommt|zahlt|tut|geht|reicht|stimmt|schadet|macht|halt|halten|dauert) (?:ich|man|es|sie|er|wir|das|die|der|jemand|ein\w*|mein\w*|sich)\b|(?:habe|kriege|bekomme) ich\b|hat (?:man|jemand)\b)/,
+    first: /^(?:(?:mit |auf |in |fur |ab |bis )?(?:wer|wem|was|welche[rsnm]?)\b|wo\b|(?:darf|kann|konnen|muss|mussen|soll|sollte|sollen|konnte|durfte|werde|wird|werden|ist|sind|gibt|hilft|helfen|bringt|bringen|lohnt|braucht|kommt|zahlt|tut|geht|reicht|stimmt|schadet|macht|halt|halten|dauert) (?:ich|man|es|sie|er|wir|das|die|der|jemand|ein\w*|mein\w*|sich)\b|(?:habe|kriege|bekomme|brauche|brauch) ich\b|hat (?:man|jemand)\b)/,
   },
   it: {
     inside: /(?<!\b(?:in|tanto|per) )\bquant[oaie]\b(?! prima)|\bquando (?:posso|potro|si puo|si potra|potremo|potra|devo|dovro|mi (?:fanno|danno|tolgono|dimettono|mandano)|torno|tornero|comincio|sara)\b|\bcome (?:posso|si|faccio|devo|mi|evito)\b|\bcosa (?:posso|devo|si|fare|succede|serve|porto|mi|puo|aiuta|bisogna)\b|\b(?:voglio|vorrei|volevo|piacerebbe) sapere\b|\bmi (?:chiedo|domando)\b/,
@@ -39,7 +39,7 @@ const OTHERS = {
   },
   pt: {
     inside: /\bquant[oa]s?\b(?! mais)|\bquando (?:e que|posso|poderei|pode|podemos|vou|devo|volto|se pode|da para|poderemos|podera|tiram|tenho)\b|\bcomo (?:e que|posso|faco|devo|se|evito|cuido|subo|entro|me)\b|\b(?:o que|porque|onde|quem|qual) e que\b|\bsera que\b|\bo que (?:posso|devo|faco|fazer|levo|preciso|acontece|ajuda|tenho)\b|\b(?:quero|queria|gostaria de|gostava de) saber\b|\b(?:me pergunto|pergunto me)\b/,
-    first: /^(?:(?:a |de |com |em |para )?(?:qual|quais|quem)\b|onde\b|por ?que\b|que (?:exercicios|cadeira|tipo|movimentos|roupa)\b|(?:posso|pode|podem|poderei|podera|podemos|devo|deve|tenho (?:de|que)|preciso|e preciso|da para|vale a pena|compensa|ajudam?|servem?|faz mal)\b|ha (?:algum|alguma|alguem|algo|perigo)\b|e (?:normal|melhor|seguro|perigoso|verdade|possivel|mau)\b)/,
+    first: /^(?:(?:a |de |com |em |para )?(?:qual|quais|quem)\b|onde\b|por ?que\b|que (?:exercicios|cadeira|tipo|movimentos|roupa)\b|(?:posso|pode|podem|poderei|podera|podemos|devo|deve|tenho (?:de|que)|(?:e )?preciso(?! de (?:uma?|uns|umas|ajuda)\b)|da para|vale a pena|compensa|ajudam?|servem?|faz mal)\b|ha (?:algum|alguma|alguem|algo|perigo)\b|e (?:normal|melhor|seguro|perigoso|verdade|possivel|mau)\b)/,
   },
   pl: {
     inside: /\bczy\b|\bjak (?:dlugo|czesto|daleko|szybko|duzo|moge|mozna|mam|sie|wejsc|wchodzic|schodzic|spac|przygotowac|dbac|zadbac|uniknac|pomoc|wstac|wstawac|ubrac|zalozyc)\b|\b(?:ile|po jakim|od kiedy|do kiedy|dlaczego|czemu)\b|\bkiedy (?:moge|mozna|bede|bedzie|wroce|zdejm\w*|wyjde|wolno|znow\w*|moglabym|moglbym|powinnam|powinienem|trzeba)\b|\bco (?:moge|mozna|robic|zrobic|zabrac|pomaga|pomoze|mam|powinnam|powinienem|jesli|bedzie|sie stanie|spakowac)\b|\b(?:chce|chcialabym|chcialbym) (?:sie )?(?:do)?wiedziec\b|\bzastanawiam sie\b/,

@@ -29,12 +29,12 @@ export function found(page) {
   const section = document.getElementById("found");
   const title = el("h1", { id: "found-title", tabindex: "-1" });
   const back = () => el("button", { class: "btn small line", type: "button", onClick: () => history.back() }, t`Go back`);
+  // Papers can be several windows long. So the way on is there twice: beside the way back, and large at their end.
+  const next = onward(page), on = el("button", { class: "btn small", type: "button" }), end = el("div", { class: "found-end" }, back());
   const visitor = el("div", { class: "visitor" }), over = el("div", { class: "over" });
-  const given = el("div", { class: "given" }, el("div", { class: "asker" }, el("div", {}, title, back()), visitor), over);
+  const given = el("div", { class: "given" }, el("div", { class: "asker" }, el("div", {}, title, el("div", { class: "found-ways" }, back(), on)), visitor), over);
   const lone = loneFigure(page, back());
   const asksBack = bubble(page);
-  // Papers can be several screens long. At their end the visit goes on: from an answer to the next one.
-  const next = onward(page), end = el("div", { class: "found-end" }, back());
 
   const handed = new Set(); // what came over a desk before. It does not move a second time
   const unfolded = new Set(); // the cards of which all is shown
@@ -51,10 +51,8 @@ export function found(page) {
       }),
       ...[...new Set(cards.map(({ desk }) => desk))].map((kind) => {
         const own = cards.filter(({ desk }) => desk === kind), theirs = own.map(({ ref }) => ref);
-        return { kind, name: nameOf({ kind }), url: pageOf(visit.partners.desk(kind)), refs: theirs, says: kind === "recovery" && isAsking(theirs) && asksBack.element, leaves: (isShort) => own.map((card, i) => {
-          const leaf = leafOf(page, card, {
-            nth: own.length > 1 && t`Card ${i + 1} of ${own.length}`, brief: isShort && !unfolded.has(card.ref), onUnfold: () => unfolded.add(card.ref),
-          });
+        return { kind, name: nameOf({ kind }), url: pageOf(visit.partners.desk(kind)), refs: theirs, says: kind === "recovery" && isAsking(theirs) && asksBack.element, leaves: (isShort) => own.map((card) => {
+          const leaf = leafOf(page, card, { among: own, brief: isShort && !unfolded.has(card.ref), onUnfold: () => unfolded.add(card.ref) });
           leaf.classList.toggle("coming", !handed.has(card.ref) && !isNew({ refs: theirs }));
           return leaf;
         }) };
@@ -85,9 +83,10 @@ export function found(page) {
     const picture = isLone ? lone.element : given;
     if (section.firstChild !== picture) fill(section, picture, end, next.element);
     next.element.hidden = isLone || scene !== "answer";
+    on.hidden = next.element.hidden;
     end.hidden = isLone || scene === "answer";
     if (isLone) return lone.show(own, world);
-    if (scene === "answer") next.draw({ question: goal });
+    if (scene === "answer") next.draw({ question: goal }, on);
     page.stage.stand(null);
     const colours = clothes(world);
     if (isAsking(refs)) asksBack.draw();

@@ -63,6 +63,28 @@ export const SHOW_ANSWER = {
   }, ["question"]),
 };
 
+/** Whom a figure can be counted again for, as the guide calls it, and as js/compare/ does. */
+export const OTHER_PEOPLE = {
+  "why theirs is different": "why",
+  "how it was before": "now",
+  "women and men": "sex",
+  disability: "disability",
+  "other illnesses": "conditions",
+  "feeling anxious or low": "anxious",
+  "how long they had it": "long",
+  age: "age",
+};
+
+export const COMPARE = {
+  name: "compare",
+  description: "Counts the figure on the screen again for other people and shows them side by side.",
+  effect: "write",
+  inputSchema: object({
+    by: text("What the visitor wants to compare. \"why theirs is different\" is for a figure that seems low or high to them.", { enum: Object.keys(OTHER_PEOPLE) }),
+    question: text("The id, such as knee-kneel. Leave it out for the figure on the screen.", { maxLength: 200 }),
+  }, ["by"]),
+};
+
 export const WRITE_SHEET = {
   name: "write_sheet",
   description: "Puts the questions for the appointment on the sheet.",
@@ -86,5 +108,5 @@ const COUNT_PEOPLE_LIKE = {
 
 /** { action: { description, parameters } }, the way a network file says it. */
 export const IN_THE_NETWORK = Object.fromEntries(
-  [LOOK, PROPOSE_GOALS, SHOW_ANSWER, WRITE_SHEET, COUNT_PEOPLE_LIKE].map(({ name, description, inputSchema }) => [name, { description, parameters: inputSchema }]),
+  [LOOK, PROPOSE_GOALS, SHOW_ANSWER, COMPARE, WRITE_SHEET, COUNT_PEOPLE_LIKE].map(({ name, description, inputSchema }) => [name, { description, parameters: inputSchema }]),
 );

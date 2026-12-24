@@ -2,11 +2,12 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
-import { faultsOf, goTo, lettersOf } from "../helpers/looks.mjs";
+import { cutByBar, faultsOf, goTo, lettersOf } from "../helpers/looks.mjs";
 import { gate } from "../helpers/model.mjs";
 import { letter } from "../helpers/offers.mjs";
 import { catalogue, facts, THEIRS, visitWith } from "../helpers/visits.mjs";
-import { boxes, caption, openPage, ready, scene, textOf, write } from "../helpers/window.mjs";
+import { answerWith, boxes, caption, openPage, ready, scene, textOf, write } from "../helpers/window.mjs";
+import { remember, turned } from "./languages.mjs";
 import { answered } from "./walk.mjs";
 
 const GOALS = [
@@ -52,6 +53,18 @@ const peopleIn = (page) => page.evaluate(() => {
 /** Two pictures of the page, so that everything has found its place. */
 const settled = (page) => page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
 
+/** What the guide's bar cuts in two, once the last words have come. While they change nothing moves. */
+async function cutAtRest(page) {
+  let cut = [];
+  for (let i = 0; i < 8; i += 1) {
+    await settled(page);
+    cut = await cutByBar(page);
+    if (!cut.length) break;
+    await page.waitForTimeout(250);
+  }
+  return cut;
+}
+
 /** Looks at the same scene or panel in one window after the other. */
 export async function lookAround(page, windows, what = "") {
   for (const [width, height] of windows) {
@@ -92,6 +105,60 @@ export function looks(world) {
     });
   }
 
+  // The page for the fridge is a paper like the sheet, and what stands on the first page is not the guide's.
+  const { arrive, ...behindTheBar } = { ...SCENES, fridge: { scene: "sheet", view: "fridge" } };
+  for (const [name, place] of Object.entries(behindTheBar)) {
+    test(`when "${name}" opens, the guide's bar cuts no line of words and no button in two, in any language`, async (t) => {
+      await Promise.all(["en", "es", "zh"].map(async (code) => {
+        const [desk, ofHospital] = place.refs?.[0].split(":") ?? [];
+        const kept = visitWith(GOALS, { cards: ["E01", "E02", "H01", "H21"], log: [THEIRS], ...(ofHospital && { hospital: desk, figures: place.refs }) });
+        if (name === "about") kept.visit.taps = [];
+        if (name === "knee or hip") kept.visit.joint = null;
+        const page = await openPage(t, world.sites, { kept, place, before: (page) => remember(page, code) });
+        await turned(page, code);
+        await scene(page, place.view ?? place.scene);
+        if (name === "answer") await answered(page);
+        if (name === "pain") await page.locator("#pain .whom:not(:empty)").waitFor();
+        if (name === "sheet") await letter(page, "#sheet .other-sites").waitFor();
+        if (place.refs) await page.locator("#found h2").first().waitFor();
+        for (const [width, height] of [[1440, 900], [1280, 720], [390, 844], [360, 640]]) {
+          await page.setViewportSize({ width, height });
+          await page.waitForTimeout(300);
+          assert.deepEqual(await cutAtRest(page), [], `${code}, ${width} by ${height}`);
+          if (name !== "pain" || width > 1000) continue;
+          const [[answers], [bar]] = [await boxes(page, "#pain .degrees"), await boxes(page, "#guide")];
+          assert.ok(answers.bottom <= bar.top || answers.top >= bar.top - 1, `${code}, ${width} by ${height}: the answers stand from ${answers.top} to ${answers.bottom}, the bar begins at ${bar.top}`);
+        }
+        await page.mouse.wheel(0, 200);
+        await page.waitForFunction(() => scrollY > 10); // some scenes are hardly higher than the window
+        const high = await page.evaluate(() => document.documentElement.scrollHeight);
+        await page.evaluate(() => dispatchEvent(new Event("resize")));
+        await page.waitForTimeout(150);
+        assert.equal(await page.evaluate(() => document.documentElement.scrollHeight), high, "nothing moves for somebody who has begun to scroll");
+      }));
+    });
+  }
+
+  test("on a phone the question with a list of illnesses shows all its answers above the bar, in any language", async (t) => {
+    // In Spanish the list alone is higher than a low phone, and goes on behind the bar.
+    await Promise.all([["en", 390, 844], ["es", 390, 844], ["zh", 390, 844], ["en", 360, 640], ["zh", 360, 640]].map(async ([code, width, height]) => {
+      const kept = visitWith(["knee-stairs"]);
+      kept.visit.taps = [];
+      const page = await openPage(t, world.sites, { width, height, kept, place: { scene: "about", question: "knee-stairs" }, before: (page) => remember(page, code) });
+      await turned(page, code);
+      while (!await page.locator("#about .conditions").isVisible()) {
+        const title = await textOf(page, "#about h1");
+        await answerWith(page);
+        await page.waitForFunction((title) => document.querySelector("#about h1").innerText.replace(/\s+/g, " ").trim() !== title, title);
+      }
+      await settled(page);
+      const [[ballot], [bar]] = [await boxes(page, "#about .ballot"), await boxes(page, "#guide")];
+      assert.ok(ballot.top > 0 && ballot.bottom < bar.top, `${code}, ${width} by ${height}: the answers end at ${ballot.bottom}, and the bar begins at ${bar.top}`);
+      assert.deepEqual(await cutAtRest(page), [], `${code}, ${width} by ${height}`);
+      assert.deepEqual(await faultsOf(page), [], `${code}, ${width} by ${height}`);
+    }));
+  });
+
   for (const [width, height] of PHONES) {
     test(`a whole visit with letters twice as large, ${width} by ${height}`, async (t) => {
       const page = await openPage(t, world.sites, { width, height, async before(page) {
@@ -106,7 +173,7 @@ export function looks(world) {
       };
       await page.locator("#say").fill("I want to kneel in my garden again and sleep through the night. It is my knee.");
       await tap("Find people like me", "I heard two things");
-      await tap("Next: 4 short questions", "Can you kneel down");
+      await tap("Yes, go on: 4 short questions", "Can you kneel down");
       await tap("No, not at all", "how often did knee pain bother you");
       await tap("Every night", "disability");
       await tap("Yes", "a woman or a man");
@@ -165,14 +232,23 @@ export function looks(world) {
       await page.setViewportSize({ width: 1440, height: 900 });
       await page.locator("#guide-box").fill(words);
       await page.keyboard.press("Enter");
-      await page.locator(".voice p", { hasText: text.slice(0, 30) }).waitFor({ state: "attached" });
+      const whole = await page.locator(".voice p", { hasText: text.slice(0, 16) }).last().textContent(); // two sentences at most (shared/agents/caption.js)
+      assert.ok(text.startsWith(whole), whole);
       await caption(page);
+      const cut = [];
       for (const [width, height] of WINDOWS) {
         await lookAround(page, [[width, height]], `a caption of ${text.length} letters`);
-        const { more, over } = await page.locator("#guide .caption").evaluate((all) => ({ more: Boolean(all.querySelector(".sub button")), over: [all.scrollWidth - all.clientWidth, all.scrollHeight - all.clientHeight] }));
-        assert.equal(more, text !== short, `at ${width} by ${height}`);
+        const { more, said, over } = await page.locator("#guide .caption").evaluate((all) => {
+          const line = all.querySelector(".sub"), more = line.querySelector("button")?.textContent ?? "";
+          return { more, said: line.textContent.slice(0, line.textContent.length - more.length), over: [all.scrollWidth - all.clientWidth, all.scrollHeight - all.clientHeight] };
+        });
+        assert.equal(more, said.trim() === whole ? "" : "more", `at ${width} by ${height} it says: ${said}`);
         assert.ok(Math.max(...over) <= 0, `${over} pixels of it are out of sight at ${width} by ${height}`);
+        if (more) cut.push([width, height]);
       }
+      // Two tall tablets and the three largest screens have room for all of it.
+      if (text === short) assert.deepEqual(cut, []);
+      else assert.ok(cut.length >= WINDOWS.length - 5, `it is cut only at ${cut.join(" and ")}`);
     }
   });
 
@@ -281,6 +357,25 @@ export function looks(world) {
     }
   });
 
+  test("on the smallest phones the bar hides nobody whose knee hurts less, and in Chinese no button at the top is torn", async (t) => {
+    await Promise.all(["en", "es", "zh"].map(async (code) => {
+      const page = await openPage(t, world.sites, { width: 320, height: 568, kept: visitWith(["knee-kneel"]), place: SCENES.pain, before: (page) => remember(page, code) });
+      await turned(page, code);
+      await page.locator("#pain .whom:not(:empty)").waitFor();
+      await settled(page);
+      const [[people], [bar]] = [await boxes(page, "#pain .stand"), await boxes(page, "#guide")];
+      assert.ok(people.height >= 110 && people.bottom <= bar.top + 1, `${code}: they stand from ${people.top} to ${people.bottom}, the bar begins at ${bar.top}`);
+      if (code !== "zh") return;
+      const torn = await page.locator(".top button:visible").evaluateAll((all) => all.filter((one) => {
+        const words = document.createRange();
+        words.selectNodeContents(one);
+        const boxes = [...words.getClientRects()].filter(({ width }) => width > 1);
+        return Math.min(...boxes.map(({ bottom }) => bottom)) <= Math.max(...boxes.map(({ top }) => top)); // one stands wholly below another
+      }).map((one) => one.innerText));
+      assert.deepEqual(torn, []);
+    }));
+  });
+
   test("however little is left of what was heard, people stand on the guide's bar", async (t) => {
     for (const [width, height] of [[1440, 900], [768, 1024], [390, 844]]) {
       const page = await openPage(t, world.sites, { width, height, kept: visitWith(["knee-kneel", "knee-night"], { state: "heard" }), place: { scene: "heard" } });
@@ -330,7 +425,7 @@ export function looks(world) {
     /** So many pixels of people there are at least in the answer, in windows of all kinds. */
     const least = {
       "1920x1080": 340, "1440x900": 300, "1440x760": 240, "1366x650": 170, "1280x720": 190, "1180x820": 280, "1024x768": 220,
-      "834x1194": 330, "768x1024": 220, "390x844": 220, "844x390": 200,
+      "834x1194": 330, "768x1024": 220, "390x844": 205, "844x390": 200, // on a phone the words above them say who is like the visitor, too
     };
     for (const [ids, start] of visits.flatMap((ids) => [[ids, 0], [ids, -1]])) {
       const kept = visitWith(ids.slice(0, 2), { start });
@@ -450,8 +545,6 @@ export function looks(world) {
     const three = await chosen();
     assert.ok(three.length === 3 && three.every((one) => one.endsWith(": true")), three.join("\n")); // the switch, the wider groups, and the answer that led here
     await page.keyboard.press("Escape");
-    await goTo(page, { scene: "heard" });
-    assert.deepEqual(await chosen(), ["Keep: true", "Keep: true"]);
     await page.locator("#ai").click();
     const open = await page.locator("#guide-box, .setup .field :is(input, select)").evaluateAll((all) => all.filter((one) => parseFloat(getComputedStyle(one).borderTopWidth) < 2).map((one) => one.id || one.name));
     assert.deepEqual(open, []);

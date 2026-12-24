@@ -7,7 +7,7 @@ import { askBridge, SEARCH } from "../agents/bridge.js";
 import { isPersonal } from "../agents/personal.js";
 import { findClose, findExact, fold } from "../agents/quotes.js";
 import { referencesIn } from "../guard/references.js";
-import { lifeIn } from "./life.js";
+import { lifeIn, ruledOut } from "./life.js";
 import { yesOrNo } from "./yes-or-no.js";
 
 /** So long a question waits for the guide, in milliseconds. After that the page passes it on. */
@@ -22,7 +22,7 @@ const SHORT = 5, WORD = /\p{Script=Han}|[\p{L}\p{N}'’]+/gu;
 /**
  * What a visitor may have said that answers each question.
  *
- * told   what they told about their life, by its kinds in life.js
+ * told   what they told about their life, by its kinds in life.js, or that there is no such thing in it
  * goals  what they want to do again, by the end of a goal's id. Once they have said yes to such a goal, it says it, too
  * near   a goal that may say it, and only an AI can tell: housework is no job
  */
@@ -92,8 +92,8 @@ export class AskedBack {
   }
 
   async #decide(question, request) {
-    const { words, text, goals } = this.#visit, answers = ANSWERS[question];
-    const known = answers.told.map((kind) => this.#offers.wordsFor(kind)).find(Boolean)
+    const { words, text, goals, finder } = this.#visit, answers = ANSWERS[question];
+    const known = answers.told.map((kind) => this.#offers.wordsFor(kind) ?? ruledOut(finder, text, kind)).find(Boolean)
       ?? goals.filter(isAbout(answers.goals ?? [])).find(({ quote, state }) => quote && state === "kept")?.quote;
     if (known) return { state: "kept", by: "page", because: known };
     const said = words.length > 0 ? await this.#agents.aside({ agent: "guide", task: TASK, words: toRead(request, question, text), within: FOR_THE_GUIDE }) : null;

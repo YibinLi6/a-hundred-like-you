@@ -43,6 +43,10 @@ export default {
   behind: `doar/numai/abia @n | @n … nu | asta e/este tot/totul | ceilalți/celelalte/restul/alți/alții | cei mai mulți | majoritatea … nu | bine sau rău | rău sau bine | bun sau rău | mult sau puțin | e/este/pare/sunt/mi … puțin/puțini | foarte/atât/așa/prea puțin/puțini | nu e/este/sunt mult/mulți/prea
     speram/credeam/așteptam … mult/mulți/mai/altceva | dezamăg*/descuraj*/deprim*/trist*/speranț* | înainte de operație/operația | decât/ca înainte | de ce așa/atât`,
   alike: `ce vârstă/vârste | câți ani aveau/au | de vârsta mea | aceeași vârstă | bătrâni/tineri/vârstă decât mine | ca mine/și | la fel ca mine | seamănă cu mine | în ce fel/sens | cine sunt/erau acești/aceste/cei/oamenii/ei/ele | bărbați sau femei | femei sau bărbați | cum … ales/aleși/selectat/selectați | în comun | câți/câte oameni/pacienți/persoane … întrebat*/răspuns/participat | sunt/erau/oameni/persoane ca mama/tata/soția/soțul/ea/el`,
+  whether: `potrivit/potrivită/potrivite/bun/bună/bine/indicat/indicată/recomandat/recomandată pentru mine/ea/el/noi/mama/tata/cineva | mi/i/ni se potrivește/potrivesc | este/e pentru mine/ea/el/noi | idee/alegere bună/proastă/corectă/potrivită | bună/proastă idee | alegerea/decizia bună/corectă/potrivită | momentul potrivit/bun/cel
+    ar/trebuie/dacă/mai/bine să mă/se/ne operez/opereze/operăm | să mă/se/ne operez/opereze/operăm sau/la/acum | mă/se/ne operez/operează/operăm sau | să fac/facă/facem operația/operatia/operație | are/ar/avea sens | candidat/candidată pentru`,
+  whetherAlone: "să mă operez | să se opereze | operez",
+  opinion: "ce ați/ai/ar face/zice/recomanda/sfătui | ce mă/ne sfătuiți/sfătuiești | ce părere aveți/ai | ce credeți/crezi/ziceți/zici | în locul meu/ei/lui/nostru | dumneavoastră/voi ce ați",
   coward: "sunt/e/este/fiu … laș*/fricoas*/fricos/proast*/prost/ridicol*/egoist*/caraghioas* | laș/lașă/lașitate | exagerez",
   afraid: "mi e/este/i … frică/teamă/groază | îmi e/este frică/teamă/groază | frică/teamă de | speriat*/îngrozit*/panicat*/panică | mă sperie/tem/îngrozește",
 

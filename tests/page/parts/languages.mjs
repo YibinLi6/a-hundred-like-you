@@ -9,7 +9,7 @@ import { faultsOf, goTo, lettersOf } from "../helpers/looks.mjs";
 import { askHere, letter, offer, openSlips } from "../helpers/offers.mjs";
 import { visitWith } from "../helpers/visits.mjs";
 import { cards as inEnglish } from "../helpers/spoken.mjs";
-import { caption, openPage, ready, scene, textOf, titleOf, wayOn, write } from "../helpers/window.mjs";
+import { answerWith, caption, openPage, ready, scene, textOf, titleOf, wayOn, write } from "../helpers/window.mjs";
 import { withCards } from "./cards.mjs";
 import { pagesOf } from "./sheet.mjs";
 import { answered } from "./walk.mjs";
@@ -32,11 +32,11 @@ const SPANISH = {
   headline: "Antes de decir que sí, conozca a cien personas como usted.",
   figure: /^\d+ de cada 100 personas como usted /,
   byAi: ["Traducción de una IA. Ninguna persona la ha revisado.", "Leer en inglés"], original: ["Este es el original, en inglés.", "Leer la traducción"],
-  inEnglish: "Esta ficha está en inglés.", maybe: "La respuesta puede estar en inglés.",
+  inEnglish: "Esta ficha está en inglés.", saysSo: "Esto está en inglés. Sin una IA no puedo traducirlo.", maybe: "La respuesta puede estar en inglés.",
   words: "Quiero volver a arrodillarme en mi jardín y dormir toda la noche. Es la rodilla.", alone: "Vivo sola", askBoth: "Preguntar a las dos",
   whenToCall: "¿Cuándo tengo que llamar a un médico después de la operación?",
   sheet: ["Para mi cita", "Lo que me importa", "de cada 100 personas como yo", "Lo que quiero preguntar"],
-  forMother: { words: "Mi madre ya no puede ponerse los calcetines. Es la cadera.", figure: /^\d+ de cada 100 personas como su madre /, sheet: "Para la cita de mi madre" },
+  forMother: { words: "Mi madre ya no puede ponerse los calcetines. Es la cadera.", figure: /^\d+ de cada 100 personas como su madre /, make: "Hacer una hoja para la cita de mi madre", sheet: "Para la cita de mi madre" },
 };
 
 const CHINESE = {
@@ -47,11 +47,11 @@ const CHINESE = {
   headline: "点头之前，先见见 一百个像您这样的人。", // the line ends between the two
   figure: /^每100个像您这样的人中，有 ?\d+ ?人能/,
   byAi: ["由人工智能（AI）翻译，还没有人检查过。", "看英文原文"], original: ["这是英文原文。", "看中文翻译"],
-  inEnglish: "这张卡片是英文的。", maybe: "回答可能是英文的。",
+  inEnglish: "这张卡片是英文的。", saysSo: "这段内容是英文。没有AI，我无法翻译。", maybe: "回答可能是英文的。",
   words: "我想再跪在花园里种花，晚上睡个整觉。是膝盖。", alone: "我一个人住", askBoth: "两个都问",
   whenToCall: "手术后什么时候要给医生打电话？",
   sheet: ["我看医生用的问题单", "我在意的事", "每100个像我这样的人中，有", "我想问的问题"],
-  forMother: { words: "我妈妈已经穿不上袜子了。是胯部。", figure: /^每100个像您妈妈这样的人中，有 ?\d+ ?人能/, sheet: "我妈妈看医生用的问题单" },
+  forMother: { words: "我妈妈已经穿不上袜子了。是胯部。", figure: /^每100个像您妈妈这样的人中，有 ?\d+ ?人能/, make: "为我妈妈看医生准备一张问题单", sheet: "我妈妈看医生用的问题单" },
 };
 
 /** Words that hardly a sentence of ours does without in English, and that no other language of the page has. */
@@ -76,7 +76,7 @@ const strange = (page, may = MAY_BE_ENGLISH) => page.evaluate(([words, may]) => 
 
 /** The tab has turned into this language before. */
 export const remember = (page, code) => page.addInitScript((code) => { if (top === window && location.host) sessionStorage.setItem("hundred-language", code); }, code);
-const turned = (page, code) => page.waitForFunction((code) => document.documentElement.lang === code, code);
+export const turned = (page, code) => page.waitForFunction((code) => document.documentElement.lang === code, code);
 /** The files of languages that a window has fetched. */
 function filesOf(page) {
   const files = [];
@@ -123,29 +123,36 @@ export function languages(world) {
     }
   });
 
-  test("zh: no button is torn in the middle of a word, only behind a colon", async (t) => {
-    const page = await inside(t, CHINESE, { kept: visitWith(["knee-kneel", "knee-work", "knee-transport"]), place: { scene: "answer", question: "knee-kneel" } });
-    for (const question of ["knee-kneel", "knee-work"]) {
-      await goTo(page, { scene: "answer", question });
-      await answered(page);
+  test("zh: no headline and no button is torn in the middle of a word, and no space is heard where a line may end", async (t) => {
+    const refs = ["H01", "H11", "E17"], LARGE = "main :is(h1, h2, h3, h4, .t-title, .btn):not(.result)";
+    const page = await inside(t, CHINESE, { kept: visitWith(["knee-kneel", "knee-transport"], { off: true, cards: refs }), place: { scene: "answer", question: "knee-kneel" } });
+    const chrome = await page.context().newCDPSession(page), torn = [];
+    for (const place of [{ scene: "answer", question: "knee-kneel" }, { scene: "answer", question: "knee-transport" }, { scene: "answer", view: "found", refs, question: "knee-transport" }, { scene: "sheet" }]) {
+      await goTo(page, place);
+      await page.locator(place.view === "found" ? "#found .leaf" : place.scene === "sheet" ? "#sheet .paper h3" : "#answer .next .btn").first().waitFor();
       for (const [width, height] of WIDTHS) {
         await page.setViewportSize({ width, height });
         await page.waitForTimeout(150);
-        const lines = await page.locator("#answer .next .btn").evaluate((button) => {
-          const lines = [], walker = document.createTreeWalker(button, NodeFilter.SHOW_TEXT), range = document.createRange();
-          for (let node, last = null; (node = walker.nextNode());) for (let i = 0; i < node.length; i++) {
+        // A line may only begin where a piece of the text begins, or behind a mark.
+        torn.push(...await page.locator(LARGE).evaluateAll((all) => all.filter((one) => one.checkVisibility() && !one.closest("[lang|=en]")).flatMap((one) => {
+          const walker = document.createTreeWalker(one, NodeFilter.SHOW_TEXT), range = document.createRange(), torn = [];
+          for (let node, last = -Infinity; (node = walker.nextNode());) for (let i = 0; i < node.length; i++) {
             range.setStart(node, i);
             range.setEnd(node, i + 1);
-            const { top } = range.getBoundingClientRect();
-            if (last === null || top - last > 8) lines.push("");
-            lines.push(lines.pop() + node.data[i]);
-            last = top;
+            const { left, width } = range.getBoundingClientRect();
+            if (width === 0) continue;
+            if (left < last && i > 0 && !/[\s，。：；？！、）”]/.test(node.data[i - 1])) torn.push(`${innerWidth}: ${node.data.slice(0, i)} / ${node.data.slice(i)}`);
+            last = left;
           }
-          return lines;
-        });
-        assert.ok(lines.slice(0, -1).every((line) => line.endsWith("：")), `at ${width} by ${height}: ${lines.join(" / ")}`);
+          return torn;
+        })));
       }
+      const { nodes } = await chrome.send("Accessibility.getFullAXTree");
+      const names = nodes.filter(({ ignored, role }) => !ignored && ["heading", "button"].includes(role?.value)).map(({ name }) => name?.value ?? "");
+      assert.ok(names.some((name) => /\p{Script=Han}{6}/u.test(name)), "there are Chinese names");
+      assert.deepEqual(names.filter((name) => /\p{Script=Han} \p{Script=Han}/u.test(name)), [], JSON.stringify(place));
     }
+    assert.deepEqual(torn, []);
   });
 
   for (const language of [SPANISH, CHINESE]) {
@@ -220,7 +227,7 @@ export function languages(world) {
       await page.locator("#language").click();
       await turned(page, "en");
       assert.equal(await page.locator("#turned").isVisible(), false);
-      assert.match(await wayOn(page).innerText(), /^Next: /);
+      assert.match(await wayOn(page).innerText(), /^Yes, go on: /);
       await page.locator("#guide textarea").fill(language.words);
       await page.keyboard.press("Enter");
       await page.waitForTimeout(1500);
@@ -241,7 +248,7 @@ export function languages(world) {
       for (let nth = 1; nth <= count; nth += 1) {
         await page.waitForFunction((nth) => document.querySelector("#about:not([hidden]) .nth")?.textContent.match(/\d+/)[0] === nth, String(nth));
         assert.equal(await isThere(), false, `question ${nth} of ${count}`);
-        await page.locator("#about .ballot button").first().click();
+        await answerWith(page);
       }
       await answered(page);
       assert.equal(await isThere(), false, "the number");
@@ -282,7 +289,7 @@ export function languages(world) {
         while (await page.locator("#about").isVisible()) {
           const title = await titleOf(page);
           await isFine(title);
-          await page.locator("#about .ballot button").nth(1).click();
+          await answerWith(page, 1);
           await page.waitForFunction((title) => document.querySelector("#about").hidden || document.querySelector("#about h1").innerText.replace(/\s+/g, " ").trim() !== title, title);
         }
         await answered(page);
@@ -325,7 +332,8 @@ export function languages(world) {
       const page = await inside(t, language, { kept: visitWith([{ quote: forMother.words, question: "hip-socks" }]), place: { scene: "answer", question: "hip-socks" } });
       await answered(page);
       assert.match(await titleOf(page), forMother.figure);
-      await goTo(page, { scene: "sheet" });
+      // By its text: where a line may end in it, Playwright hears a space, and Chrome says none.
+      await page.locator("#answer .next button", { hasText: forMother.make }).click();
       await page.locator("#sheet .table .paper img.deep").first().waitFor();
       const [sheet, copy] = await page.locator("#sheet .paper").allInnerTexts();
       assert.ok(sheet.includes(forMother.sheet), sheet);
@@ -416,6 +424,52 @@ export function languages(world) {
       assert.deepEqual(await strange(page), []);
       const [title] = await page.locator("#found .leaf h3").allInnerTexts();
       assert.equal(await page.evaluate(() => document.activeElement.textContent), title, "whoever was reading that paper goes on with its title");
+    });
+
+    /** Lets the translation come. A line in one of these cards stays where it is in the window, although everything around it gets another height. */
+    async function turnsInPlace(page, desks, cards, line) {
+      const topOf = () => line.evaluate((one) => one.getBoundingClientRect().top), highOf = () => page.evaluate(() => document.documentElement.scrollHeight);
+      const words = await line.innerText(), top = await topOf(), high = await highOf();
+      desks.come();
+      await page.waitForFunction(([cards, words]) => [...document.querySelectorAll(cards)].every((card) => card.textContent.includes(words)), [cards, language.byAi[0]]);
+      await page.waitForTimeout(400); // by then the guide's bar has its new height, too
+      assert.notEqual(await line.innerText(), words);
+      assert.notEqual(await highOf(), high, "the page is as high as it was, so this proves nothing");
+      assert.ok(Math.abs(await topOf() - top) <= 1, `"${words}" went from ${top} to ${await topOf()}`);
+    }
+    const LATE = { ...PHONE, place: { scene: "answer", question: "knee-kneel" } };
+
+    test(`${code}: what somebody reads stays where it is when the papers turn, and the guide no longer says that they are in English`, async (t) => {
+      // On a computer before anybody has scrolled, then with the last paper on a phone, and further down on it.
+      for (const [size, nth, beside] of [[{ width: 1280, height: 720 }, 0, "h3"], [PHONE, -1, "h3"], [PHONE, -1, ":scope > p:not(.by-ai)"]]) {
+        let desks;
+        const page = await openPage(t, world.sites, {
+          ...size, place: LATE.place, kept: visitWith(["knee-kneel", "knee-night"], { told: [["alone", language.alone]], off: true }),
+          before: async (page) => { await remember(page, code); desks = await late(page, code); },
+        });
+        await turned(page, code);
+        await openSlips(page);
+        await page.getByRole("button", { name: language.askBoth }).click();
+        await scene(page, "found");
+        await page.waitForFunction((words) => document.querySelector("#guide .sub").textContent === words, language.saysSo);
+        const line = page.locator("#found .leaf").nth(nth).locator(beside).last();
+        if (nth) await line.evaluate((one) => scrollBy({ top: one.getBoundingClientRect().top - innerHeight / 3, behavior: "instant" }));
+        await turnsInPlace(page, desks, "#found .leaf:not(:has(.signs))", line);
+        if (!nth) assert.equal(await page.evaluate(() => scrollY), 0, "nobody has left the top of the page");
+        assert.equal(await page.locator("#guide .caption").isVisible(), false, "the papers say all there is to say");
+        assert.deepEqual(await strange(page), []);
+      }
+    });
+
+    test(`${code}: a card far below the number stays where it is on a phone when all of them turn`, async (t) => {
+      let desks;
+      const page = await openPage(t, world.sites, { ...LATE, locale, kept: visitWith(["knee-kneel"], { asked: ["knee-kneel"] }), before: async (page) => { desks = await late(page, code); } });
+      await withCards(page);
+      await page.locator("#language").click();
+      await turned(page, code);
+      const title = page.locator(CARDS).last().locator("h3");
+      await title.evaluate((one) => scrollBy({ top: one.getBoundingClientRect().top - innerHeight / 3, behavior: "instant" }));
+      await turnsInPlace(page, desks, CARDS, title);
     });
 
     test(`${code}: the page turns with one tap, and the cards on it when their translation comes`, async (t) => {

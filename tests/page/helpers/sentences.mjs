@@ -9,7 +9,7 @@ const SIGNS = { n: "\n", t: "\t" };
 /**
  * :param code: a file of JavaScript
  * :return: [{ text, marked }] in the order in which the texts begin. The gaps have numbers, as in the
- *   files of the languages: "Next: {1} short questions"
+ *   files of the languages: "Yes, go on: {1} short questions"
  */
 export function textsIn(code) {
   const found = [];
