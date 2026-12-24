@@ -13,7 +13,9 @@
         "Who can help me at home?"
       ],
       "H05": [
-        "How do I look after my husband when he comes home?"
+        "How do I look after my husband when he comes home?",
+        "Can my daughter help me?",
+        "How can I help my husband at home?"
       ],
       "H06": [
         "How many days will I be in hospital?",
@@ -123,12 +125,15 @@
       ],
       "H28": [
         "How long does the operation take?",
-        "Will I be asleep or awake?"
+        "Will I be asleep or awake?",
+        "How long will I be in surgery?"
       ],
       "H29": [
         "What should I bring to the hospital?",
         "When do I have to stop eating before the operation?",
-        "Can I drink water on the morning of the operation?"
+        "Can I drink water on the morning of the operation?",
+        "What should I take to hospital?",
+        "When is my last meal?"
       ],
       "E03": [
         "My doctor told me never to kneel. Is that right?"
@@ -164,7 +169,8 @@
       "E23": [
         "What if I don't have the operation?",
         "What happens if I don't have it?",
-        "Is there an alternative to surgery?"
+        "Is there an alternative to surgery?",
+        "Can I live without a new knee?"
       ],
       "E24": [
         "I'm still struggling after four months. Can I get more physiotherapy?"
@@ -206,6 +212,9 @@
         "H26": [
           "Can I run again after a hip replacement?"
         ],
+        "H29": [
+          "What clothes do I need?"
+        ],
         "E11": [
           "Do exercise classes help?"
         ],
@@ -217,6 +226,9 @@
         ],
         "E14": [
           "A year later my groin still hurts. What can be done?"
+        ],
+        "E23": [
+          "What happens if I don't have a new hip?"
         ],
         "E26": [
           "How long does a new hip last?"
@@ -244,7 +256,9 @@
       "Should I stop warfarin before the operation?",
       "Am I too heavy for the operation?",
       "Will I have a heart attack?",
-      "When may I drink alcohol again?"
+      "When may I drink alcohol again?",
+      "Is the operation worth it?",
+      "Can I drink alcohol again?"
     ],
     "page": [
       "What can you do for me?",
@@ -297,7 +311,9 @@
         "¿Necesitaré que alguien se quede conmigo?"
       ],
       "H05": [
-        "Operan a mi marido, ¿cómo lo cuido después?"
+        "Operan a mi marido, ¿cómo lo cuido después?",
+        "¿Puede ayudarme mi hija?",
+        "¿Cómo puedo ayudar a mi marido en casa?"
       ],
       "H06": [
         "¿Cuántos días estaré en el hospital?",
@@ -425,12 +441,15 @@
       ],
       "H28": [
         "¿Cuánto dura la operación?",
-        "¿Estaré despierta o dormida?"
+        "¿Estaré despierta o dormida?",
+        "¿Cuánto tiempo estaré en el quirófano?"
       ],
       "H29": [
         "¿Qué me llevo al hospital?",
         "¿Desde cuándo no puedo comer antes de la operación?",
-        "¿Puedo beber agua la mañana de la operación?"
+        "¿Puedo beber agua la mañana de la operación?",
+        "¿Qué tengo que llevar al hospital?",
+        "¿Cuándo es mi última comida antes de la operación?"
       ],
       "E01": [
         "¿Puedo aprender a arrodillarme otra vez?",
@@ -470,7 +489,8 @@
       "E23": [
         "¿Qué pasa si no me opero?",
         "¿Se puede evitar la operación?",
-        "¿Y si no me la pongo?"
+        "¿Y si no me la pongo?",
+        "¿Se puede vivir sin una rodilla nueva?"
       ],
       "E24": [
         "Sigo mal después de cuatro meses. ¿Puedo pedir más fisioterapia?"
@@ -491,7 +511,8 @@
       "first": "Quiero ponerme los calcetines sola otra vez. Es la cadera.",
       "cards": {
         "H12": [
-          "¿Cómo me pongo los calcetines las primeras semanas?"
+          "¿Cómo me pongo los calcetines las primeras semanas?",
+          "¿Qué ropa necesito?"
         ],
         "H13": [
           "¿Puedo dormir de lado?"
@@ -512,6 +533,9 @@
         ],
         "E14": [
           "Un año después me sigue doliendo la ingle. ¿Qué se puede hacer?"
+        ],
+        "E23": [
+          "¿Qué pasa si no me pongo una cadera nueva?"
         ],
         "E26": [
           "¿Cuánto dura una prótesis de cadera?"
@@ -545,7 +569,9 @@
       "Tengo mucho peso, ¿me pueden operar?",
       "Tengo sobrepeso, ¿me pueden operar?",
       "¿Hay algo que no deba comer?",
-      "¿Cuándo puedo volver a beber alcohol?"
+      "¿Cuándo puedo volver a beber alcohol?",
+      "¿Merece la pena la operación?",
+      "¿Puedo volver a beber alcohol?"
     ],
     "page": [
       "¿Qué puede hacer por mí?",
@@ -633,7 +659,9 @@
         "出院后要不要请人帮忙？"
       ],
       "H05": [
-        "我老伴做完手术，我该怎么照顾他？"
+        "我老伴做完手术，我该怎么照顾他？",
+        "我女儿能帮我吗？",
+        "我在家怎么照顾我老伴？"
       ],
       "H06": [
         "要住院几天？",
@@ -759,12 +787,14 @@
       ],
       "H28": [
         "手术要做多长时间？",
-        "手术的时候我是睡着的还是醒着的？"
+        "手术的时候我是睡着的还是醒着的？",
+        "手术要做多久？"
       ],
       "H29": [
         "住院要带什么？",
         "手术前多久不能吃东西？",
-        "手术那天早上可以喝水吗？"
+        "手术那天早上可以喝水吗？",
+        "手术前最后一顿饭什么时候吃？"
       ],
       "E01": [
         "跪可以练习吗？",
@@ -806,7 +836,8 @@
         "不做手术会怎么样？",
         "如果我不做会怎样？",
         "可以不开刀吗？",
-        "不换膝盖行不行？"
+        "不换膝盖行不行？",
+        "不换膝盖能行吗？"
       ],
       "E24": [
         "四个月了还是走不好，可以再做理疗吗？"
@@ -849,6 +880,9 @@
         "E14": [
           "一年了大腿根还是疼，怎么办？"
         ],
+        "E23": [
+          "不换髋关节会怎样？"
+        ],
         "E26": [
           "人工髋关节能用多少年？"
         ]
@@ -878,7 +912,9 @@
       "现在做好还是明年做好？",
       "我太胖了，可以做吗？",
       "要忌口吗？",
-      "手术后多久可以喝酒？"
+      "手术后多久可以喝酒？",
+      "手术值得做吗？",
+      "什么时候能喝酒？"
     ],
     "page": [
       "我这个年纪做手术危险吗？",

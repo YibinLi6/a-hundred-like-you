@@ -36,7 +36,7 @@ export default {
   worse: "peor/peores/mejor/mejores | es bueno/malo/buena/mala",
   compare: "es/son esto/eso/muy/mucho/muchos/poco/pocos/normal/habitual | esto/eso es mucho/poco/normal/habitual | por encima/debajo de la media",
   meaning: "qué quiere decir/significa/dice esto/eso/este/esta/ese/esa/la/el/lo/@n | no lo/la entiendo/comprendo | no entiendo/comprendo | explica/explicar/explique/explícame/explíqueme",
-  wrong: "qué … salir/sale/salga/ir/va/vaya mal | algo … salir/sale/saliera/salga mal | complicaci* | qué/los/cuáles/hay/muchos riesgo/riesgos/peligros | es arriesgad*/peligros* la/esta/operarse | qué es lo peor",
+  wrong: "qué … salir/sale/salga/ir/va/vaya mal | algo … salir/sale/saliera/salga mal | complicaci* | qué/los/cuáles/hay/muchos riesgo/riesgos/peligros | es/son/sería … arriesgad*/peligros* … la/las/esta/operarse/operar/una/rodilla/cadera/prótesis/operación | qué/cuánto/mucho … arriesgad*/peligros*/riesgo/peligro | cómo de arriesgad*/peligros* | qué es lo peor",
   wrongAlone: "y si sale/va mal | y si algo sale/va mal | y si me/le sale/va mal | qué pasa si sale/va mal | qué pasa si algo sale/va mal",
   safe: "seguro/peligroso/riesgo para/a mí/alguien/mi/ella/él | a mi/su edad | seguro/peligroso operarme/operarse | segura/peligrosa la/esta/una operación/cirugía/intervención con/a/si/para/teniendo | más riesgo/riesgos/arriesgado/arriesgada/peligroso/peligrosa | mayor riesgo",
   safeAlone: "es seguro/segura/peligroso/peligrosa | es seguro/segura/peligroso/peligrosa aquí | es segura/peligrosa la/esta/una operación/cirugía/intervención | la/esta operación/cirugía/intervención es segura/peligrosa | qué/cómo tan segura/seguro/peligrosa/peligroso es",

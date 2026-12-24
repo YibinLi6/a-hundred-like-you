@@ -31,7 +31,7 @@ export default {
   "looking after": `look/looks/looking/looked after her/him/them/mum/mom/mam/dad/mother/father/somebody/someone/people | look/looks/looking/looked after my/his/her/our/your/a/an/the mum/mom/mother/dad/father/parents/wife/husband/partner/sister/brother/aunt/uncle/gran/nan/grandma/grandad/friend/neighbour/family
     get/getting/lift/lifting/move/moving/turn/turning her/him/them/mum/mam/mom/dad up/out/in/into/to/over/down/home/upstairs/downstairs/dressed/washed | wash/washing/dress/dressing/feed/support/supporting her/him/them/mum/mam/mom/dad | care/caring for her/him/them/mum/mom/dad/my/somebody/someone | carer/carers | help/helping her/him/them/mum/mom/dad | help/helping my/our mum/mom/mother/dad/father/parents/wife/husband/partner/sister/brother/aunt/uncle/gran/nan/friend/neighbour
     helper/helpers | wife/husband/mum/mom/mother/dad/father/sister/brother … coming/comes home | how/what can/could i … for/help him/her/them | need/needs/want/wants … from me | what … he/she/mum/mom/dad need/needs
-    mum/mom/mam/dad/daughter/son/wife/husband/partner/sister/brother/friend/friends/neighbour/neighbours/family/children/relative/relatives … help/helping/look/do … me`,
+    can/could/may/should/must/how/what/ways … mum/mom/mam/dad/daughter/son/wife/husband/partner/sister/brother/friend/friends/neighbour/neighbours/family/children/relative/relatives … help/look/do … me`,
   "looking after not": "cant/cannot/wont/isnt/doesnt/not … help/look … me | nobody/noone … help",
 
   "getting ready": `make/makes/making … home/house/flat/place/bathroom/kitchen safe/safer/ready/easier | home/house/flat/place/room … ready/prepared/sorted | ready/prepare/preparing/prepared/preparation/preparations … home/house/flat/place/operation/surgery/op/it

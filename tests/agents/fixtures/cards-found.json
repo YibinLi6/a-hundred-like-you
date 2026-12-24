@@ -1,0 +1,1734 @@
+{
+  "en": {
+    "knee": {
+      "H01": [
+        "What symptoms should have me phoning the hospital?",
+        "How do I tell if something's gone wrong with my new knee?",
+        "What are the danger signs after a knee replacement?",
+        "Is there a number to call if I'm worried at the weekend?",
+        "When is it serious enough for A&E?",
+        "I slipped on the ice"
+      ],
+      "H01 H27": [
+        "My knee locked solid this morning. Who do I speak to?"
+      ],
+      "H03": [
+        "Do I need grab rails and a raised toilet seat?",
+        "What can I do to the house so I don't trip?",
+        "Does the council give you equipment for the bathroom?",
+        "Is it worth filling the freezer first?"
+      ],
+      "H03 H29": [
+        "What do I need to get in before I go for my op?"
+      ],
+      "H04": [
+        "I've nobody at home. How will I cope?",
+        "Do I have to have someone staying with me the first night?",
+        "Can I get a carer for a few weeks after my knee operation?",
+        "Is it ok to be left alone the day after?"
+      ],
+      "H05": [
+        "My husband's having his knee done. What will he need from me?",
+        "Is there any support for people who care for someone after surgery?",
+        "Can my daughter help me?",
+        "How can I help my husband at home?"
+      ],
+      "H05 H08": [
+        "How do I help my wife up the stairs without hurting my back?"
+      ],
+      "H06": [
+        "How long will they keep me in?",
+        "Do I have to stay overnight?",
+        "When do they let you out?",
+        "Could I go home the next day?"
+      ],
+      "H07": [
+        "Can I sit in the front seat on the way home?",
+        "Who's going to drive me home?",
+        "Can I be a passenger straight after?"
+      ],
+      "H08": [
+        "How do you do stairs on crutches?",
+        "Will I manage the stairs when I get home?",
+        "Do I need a second banister put in?",
+        "Can I go up to the toilet, it's on the first floor?"
+      ],
+      "H09": [
+        "What will they give me for the pain?",
+        "I'm allergic to penicillin, who needs to know?",
+        "When can I come off the painkillers?"
+      ],
+      "H09 E05": [
+        "How bad is the pain after the operation?"
+      ],
+      "H09 H14": [
+        "Is it normal to be in a lot of pain in the first week?"
+      ],
+      "H10": [
+        "How do I keep the wound clean?",
+        "Can I take the dressing off myself?",
+        "My wound is weeping a bit, is that alright?",
+        "The plaster's come off, what do I do?"
+      ],
+      "H10 H12": [
+        "Do I need to cover the scar when I wash?"
+      ],
+      "H11": [
+        "How long do I have to wear those white stockings?",
+        "I forgot to take my blood thinner, what now?",
+        "Will I have to wear the tight socks at night?"
+      ],
+      "H12": [
+        "When can I have a proper bath?",
+        "Can I wash my hair over the sink?",
+        "When will I be able to climb into the bath again?"
+      ],
+      "H12 H10": [
+        "Am I allowed to get it wet in the shower?"
+      ],
+      "H13": [
+        "Should I put a pillow under my knee?",
+        "What's the best position for sleeping?"
+      ],
+      "H13 E16": [
+        "I can't get comfy in bed since the op, any ideas?"
+      ],
+      "H14": [
+        "My knee's the size of a melon, is that right?",
+        "How long will it stay swollen?",
+        "Can I use a bag of frozen peas on it?",
+        "Should I keep my foot up on a stool?",
+        "How often should I ice it?",
+        "What brings the swelling down?"
+      ],
+      "H15": [
+        "I haven't been for four days, what can I take?",
+        "Is it normal to be constipated after surgery?",
+        "Do prunes help?"
+      ],
+      "H17": [
+        "When can I chuck the stick?",
+        "How far should I be walking after three weeks?",
+        "Is it bad to walk too much?",
+        "How often do I do my exercises?",
+        "What exercises do I do at home?"
+      ],
+      "H17 E07 H22": [
+        "Why am I still limping after 8 weeks?"
+      ],
+      "H18": [
+        "When can I push the hoover round?",
+        "Is it ok to lift my granddaughter? She's three",
+        "Can I make the beds?",
+        "Can I mow the lawn yet?",
+        "When can I get back to doing the cleaning?"
+      ],
+      "H19": [
+        "How long before I can get behind the wheel?",
+        "Is my car insurance still valid?",
+        "Can I drive after four weeks?",
+        "When am I safe to drive?"
+      ],
+      "H20": [
+        "How much time off work should I book?",
+        "Can I work from home in the first weeks?",
+        "What do I tell my boss?",
+        "I'm a plasterer. When will I be fit for work?"
+      ],
+      "H21": [
+        "Am I allowed to kneel?",
+        "Is it harmful to kneel on a new knee?",
+        "When can I get down on my knees to weed?",
+        "Can I scrub the kitchen floor on my hands and knees?",
+        "Will kneeling break it?"
+      ],
+      "H21 E01": [
+        "How do I get down to pray?"
+      ],
+      "H22": [
+        "How long before I feel like myself again?",
+        "Is it normal to be so tired after 5 weeks?",
+        "When do I see the surgeon again?",
+        "What's recovery like?"
+      ],
+      "H22 E24 E05": [
+        "I'm not getting any better. Who do I talk to?"
+      ],
+      "H23": [
+        "Will I be able to walk straight away?",
+        "How do I get out of bed the first time?",
+        "How much weight can I put through it?"
+      ],
+      "H23 H17": [
+        "How long will I need the frame?"
+      ],
+      "H24": [
+        "We've a holiday booked in Spain, how soon can I go?",
+        "Can I go on a long car journey?",
+        "When can we go on a cruise?",
+        "Can I go on a coach trip with a new knee?"
+      ],
+      "H25": [
+        "How long do we have to wait before having sex?"
+      ],
+      "H26": [
+        "When can I get back to golf?",
+        "Can I play bowls with a new knee?",
+        "When can I go back to the gym?",
+        "Will I be able to run for a bus?",
+        "Can I ski with an artificial knee?"
+      ],
+      "H27": [
+        "Why does my knee click when I walk?",
+        "There's a numb patch next to my scar",
+        "My knee still feels warm, is something wrong?",
+        "It makes a clunking noise, should I worry?",
+        "Will I get the feeling back in the skin?"
+      ],
+      "H28": [
+        "Will I be awake when they do it?",
+        "Is it a spinal or a general?"
+      ],
+      "H28 H29": [
+        "What happens on the day of surgery?"
+      ],
+      "H29": [
+        "What should I pack?",
+        "Do I bring my own tablets into hospital?",
+        "Can I drink water before surgery?",
+        "How long do I have to fast?",
+        "What should I take to hospital?",
+        "When is my last meal?"
+      ],
+      "E01 E02": [
+        "Does practising kneeling help?",
+        "Can a physio teach me to kneel again?"
+      ],
+      "E01 E02 E03": [
+        "Is there any training that makes kneeling easier?"
+      ],
+      "E02 E01": [
+        "I've had a full knee replacement. Is there proof that kneeling exercises work?"
+      ],
+      "E03": [
+        "They told me never to kneel again. Is that true?",
+        "How many people can actually kneel after a new knee?",
+        "The surgeon said I mustn't kneel. Why?"
+      ],
+      "E04": [
+        "Is physio worth bothering with?",
+        "Do the exercises really make a difference?",
+        "Does it matter if I skip my exercises?",
+        "Is home exercise as good as going to a class?"
+      ],
+      "E05 E24": [
+        "What helps with pain that won't go away after a knee replacement?"
+      ],
+      "E05 E24 H22": [
+        "It's been a year and it still hurts. What can be done?"
+      ],
+      "E05 H22": [
+        "How many people still have pain months later?"
+      ],
+      "E06": [
+        "Does walking practice help you go further?"
+      ],
+      "E06 H17": [
+        "What gets people walking further?"
+      ],
+      "E07": [
+        "Can training get rid of a limp?",
+        "Is there anything that helps you walk evenly?"
+      ],
+      "E08": [
+        "What makes stairs easier after a new knee?",
+        "Do leg weights help with going upstairs?",
+        "Does getting stronger help with steps?"
+      ],
+      "E09": [
+        "What stops the knee giving way?",
+        "Does balance training prevent falls?",
+        "I'm scared of falling. Is there something that helps?"
+      ],
+      "E10": [
+        "Does it help to set yourself goals?",
+        "Is there an app that gets you going again?"
+      ],
+      "E15 H12 H03": [
+        "Is there any proof that bathroom aids work?"
+      ],
+      "E16 H13": [
+        "Will I sleep better after a new knee?",
+        "What helps with broken nights?"
+      ],
+      "E17": [
+        "Is there research on when people drive again?"
+      ],
+      "E18": [
+        "What helps people get back on the bus?"
+      ],
+      "E19": [
+        "What gets people back to work faster?"
+      ],
+      "E20": [
+        "Is it worth getting fit before the operation?",
+        "Do exercises beforehand make a difference?",
+        "What can I do while I'm waiting to make it go better?"
+      ],
+      "E21": [
+        "Why are some people unhappy with their new knee?"
+      ],
+      "E21 H22": [
+        "What should I realistically expect from a new knee?"
+      ],
+      "E22": [
+        "Can I have it done somewhere else?",
+        "The waiting list here is ages. Can I go elsewhere?",
+        "How long is the wait for a knee replacement?"
+      ],
+      "E23": [
+        "Could I manage without the operation?",
+        "Are injections as good as a new knee?",
+        "Is exercise as good as surgery?",
+        "Can I live without a new knee?",
+        "Is the operation worth it?",
+        "How risky is a new knee?"
+      ],
+      "E24 H22 E05": [
+        "I'm still struggling after six months. Can I get more physio?"
+      ],
+      "E25": [
+        "Will I need another one in ten years?",
+        "How many years do you get out of a new knee?",
+        "Do they wear out quicker if you're heavy?",
+        "Will it see me out?"
+      ],
+      "none": [
+        "Can my dog sleep on my bed after the op?",
+        "How much does a new knee cost?",
+        "What is my new knee made of?",
+        "Is robotic surgery better?",
+        "Can I sit cross-legged?",
+        "Do they do knee replacements on Saturdays?",
+        "Can I wear high heels again?",
+        "Will the weather affect it?",
+        "Can I keep the old joint?",
+        "What's the wifi like on the ward?",
+        "Will I need antibiotics at the dentist?",
+        "How do I complain about my surgeon?",
+        "Can I climb a ladder?",
+        "Am I allowed a glass of sherry?",
+        "Can I have the flu jab before the operation?",
+        "Should I stop smoking?",
+        "Is it safe at 85?",
+        "What does usual mean?",
+        "How many people is that based on?",
+        "Will I die on the table?",
+        "Can I have it done with a pacemaker?",
+        "I don't know what to do",
+        "Can I drink alcohol again?"
+      ]
+    },
+    "hip": {
+      "H02": [
+        "What are the warning signs that a hip has dislocated?",
+        "When should I ring 111 about my hip?",
+        "How can I tell if the hip has come out?"
+      ],
+      "H02 H22 H05": [
+        "What should we look out for in the first weeks with her new hip?"
+      ],
+      "H03": [
+        "Where can I borrow a high chair or a perching stool?",
+        "Should we move the bed downstairs beforehand?",
+        "How should I prepare my home for coming back with a new hip?"
+      ],
+      "H03 E15": [
+        "What gadgets will I need after a hip replacement?"
+      ],
+      "H04": [
+        "My wife died last year and I'm on my own. Can I still have it done?",
+        "Will the hospital let me go home to an empty flat?",
+        "Can somebody come in and help me wash and dress?"
+      ],
+      "H04 H18": [
+        "Who'll do my shopping and cooking if I live by myself?"
+      ],
+      "H05": [
+        "How can I help my mother when she comes home with her new hip?",
+        "I'm looking after dad after his hip op, any advice?"
+      ],
+      "H06": [
+        "Will I be home the same day?",
+        "How soon are you discharged after a hip replacement?",
+        "How long is the hospital stay for a hip?"
+      ],
+      "H07": [
+        "How do I get in and out of my son's car with a new hip?",
+        "What's the best way to get into a low car?",
+        "Is a taxi ok on the day I leave hospital?"
+      ],
+      "H08": [
+        "Which leg goes first going down?",
+        "My bedroom's upstairs. Is that going to be a problem?",
+        "Is it good leg up first or bad leg?"
+      ],
+      "H09": [
+        "Can I take ibuprofen and paracetamol together?",
+        "Codeine doesn't agree with me. What else is there?",
+        "It hurts like mad at night, what can I take?",
+        "The morphine made me sick last time"
+      ],
+      "H10": [
+        "When do the staples come out?",
+        "Who takes my stitches out?",
+        "How long before the scar heals?"
+      ],
+      "H11": [
+        "How do I stop myself getting a blood clot?",
+        "Do I need to inject myself?",
+        "How long are you on the injections for?"
+      ],
+      "H11 H02": [
+        "What are the signs of a DVT?"
+      ],
+      "H12": [
+        "Can I get in the shower on my own?",
+        "How do I get dressed with a new hip?"
+      ],
+      "H12 E15 H16": [
+        "How do I put my socks on without bending?"
+      ],
+      "H12 H29": [
+        "What should I wear when I come home?",
+        "What clothes do I need?"
+      ],
+      "H13": [
+        "Can I lie on my side?",
+        "Do I have to sleep flat on my back?",
+        "Which side should I lie on in bed?",
+        "Can I turn over in bed?"
+      ],
+      "H14": [
+        "My whole leg's gone black and blue",
+        "Is bruising down to the ankle normal?"
+      ],
+      "H15": [
+        "What can I take to get my bowels moving?",
+        "I can't wee since they took the catheter out",
+        "It stings when I pass water"
+      ],
+      "H16": [
+        "What am I not allowed to do with my new hip?",
+        "Can I cross my ankles?",
+        "Is it alright to sit in a low armchair?",
+        "How do I stop my hip popping out?",
+        "What movements must I avoid?",
+        "Can I pick something up off the floor?"
+      ],
+      "H16 E12": [
+        "How long do I have to follow the hip rules?"
+      ],
+      "H16 H12": [
+        "Can I bend down to tie my shoes?"
+      ],
+      "H17": [
+        "How much walking should I do each day?",
+        "When will I walk without crutches?",
+        "Can I start doing longer walks now?"
+      ],
+      "H18": [
+        "Can I carry my shopping home?",
+        "When can I do the ironing?",
+        "How heavy can I lift?",
+        "Can I stand and cook a meal in the first week?"
+      ],
+      "H19": [
+        "Do I have to tell the DVLA?",
+        "I've an automatic and it's my left hip. Can I drive sooner?"
+      ],
+      "H20": [
+        "Will I need a sick note?",
+        "I work in a shop and stand all day. When can I go back?",
+        "How long are most people off for?"
+      ],
+      "H22": [
+        "When will I be back to normal?",
+        "Do I get a follow-up appointment?",
+        "How long does it take to get over a hip replacement?",
+        "Will I feel worse before I feel better?"
+      ],
+      "H23": [
+        "When do they get you up?",
+        "Can I stand on it the next day?",
+        "Do they give you crutches?",
+        "Can I put my full weight on the new hip?"
+      ],
+      "H24": [
+        "Will my hip set off the alarm at the airport?",
+        "Is it safe to go on a plane after eight weeks?",
+        "Can I sit on a train for three hours?"
+      ],
+      "H25": [
+        "When can we be intimate again?",
+        "Is it safe to make love with a new hip?"
+      ],
+      "H26": [
+        "Can I go swimming when the wound's healed?",
+        "Is tennis out of the question?",
+        "When can I get on my bike?",
+        "When can I go ballroom dancing?"
+      ],
+      "H27": [
+        "Is it normal to have pins and needles in my thigh?"
+      ],
+      "H28": [
+        "How many hours does the operation take?",
+        "Can I choose to be put to sleep?",
+        "Will I hear the drill?",
+        "What do they actually do in a hip replacement?",
+        "How long will I be in surgery?"
+      ],
+      "H29": [
+        "When do I have to stop eating before the op?",
+        "Can I have a cup of tea the morning of the operation?",
+        "What clothes should I take in with me?",
+        "Do I need to take my rings off?"
+      ],
+      "E11": [
+        "Do I really need physio after a new hip?",
+        "Do extra exercise classes help after a hip replacement?"
+      ],
+      "E11 H17": [
+        "Which exercises work best for a hip?"
+      ],
+      "E12": [
+        "Is there any proof the hip precautions work?"
+      ],
+      "E12 H16": [
+        "Do I really have to stick to the no bending rule?",
+        "What if I don't follow the hip rules?"
+      ],
+      "E13": [
+        "Is it better to go in from the front or the back?",
+        "Does keyhole surgery make a difference?",
+        "Does it matter how the surgeon gets to the hip?",
+        "Will I limp less with one type of operation?"
+      ],
+      "E14 E24": [
+        "I keep getting sharp pains in my groin since the hip"
+      ],
+      "E14 H22": [
+        "How common is pain a year after a hip replacement?"
+      ],
+      "E14 H22 E24": [
+        "What can be done about pain that stays after a new hip?"
+      ],
+      "E15": [
+        "Does an occupational therapist help with washing and dressing?"
+      ],
+      "E15 H12": [
+        "Do dressing aids help?"
+      ],
+      "E17": [
+        "How many people are driving after six weeks?"
+      ],
+      "E18": [
+        "Is there research on doing the shopping after a hip replacement?"
+      ],
+      "E19": [
+        "Does anything help you go back to work sooner?"
+      ],
+      "E20": [
+        "Should I strengthen my legs before my hip op?"
+      ],
+      "E22": [
+        "How do I choose a hospital?",
+        "Do I have to go to my local hospital?"
+      ],
+      "E23": [
+        "What if I just carry on as I am?",
+        "What are the alternatives to a hip replacement?",
+        "Will it get worse if I leave it?",
+        "What happens if I don't have a new hip?"
+      ],
+      "E24 H22": [
+        "How do I get referred back to the specialist?",
+        "They've discharged me but I still can't manage. What am I entitled to?"
+      ],
+      "E26": [
+        "How long is a hip replacement good for?",
+        "What are the odds it has to be redone?",
+        "How long do artificial hips last?",
+        "Do metal hips wear out?"
+      ],
+      "none H16": [
+        "Can I sit cross-legged on the floor to meditate?"
+      ],
+      "none": [
+        "Can I have both hips done together?",
+        "Can I use a sunbed?",
+        "Is there a support group near me?",
+        "Can I have an MRI with a metal hip?",
+        "Does turmeric help?",
+        "Can I ride a horse?",
+        "What should I eat to heal faster?",
+        "Do I need to lose weight first?",
+        "Who made this website?",
+        "Thanks, that's very helpful."
+      ]
+    }
+  },
+  "es": {
+    "knee": {
+      "H01": [
+        "¿Con qué síntomas tengo que llamar al hospital?",
+        "¿Cómo sé si algo va mal con la rodilla nueva?",
+        "¿Cuáles son las señales de alarma después de una prótesis de rodilla?",
+        "¿Hay algún teléfono al que llamar si me preocupa algo el fin de semana?",
+        "¿Cuándo es tan grave como para ir a urgencias?",
+        "Me resbalé en el hielo"
+      ],
+      "H01 H27": [
+        "Esta mañana se me ha quedado la rodilla bloqueada. ¿Con quién hablo?"
+      ],
+      "H03": [
+        "¿Me hacen falta barras y un alza para el váter?",
+        "¿El ayuntamiento da ayudas técnicas para el baño?",
+        "¿Merece la pena llenar antes el congelador?"
+      ],
+      "H03 E09": [
+        "¿Qué puedo cambiar en casa para no tropezar?"
+      ],
+      "H03 H29": [
+        "¿Qué tengo que comprar antes de operarme?"
+      ],
+      "H04": [
+        "No tengo a nadie en casa. ¿Cómo me las voy a arreglar?",
+        "¿Tiene que quedarse alguien conmigo la primera noche?",
+        "¿Puedo tener una cuidadora unas semanas después de la operación?",
+        "¿Puedo quedarme sola al día siguiente?"
+      ],
+      "H05": [
+        "A mi marido le operan de la rodilla. ¿Qué va a necesitar de mí?",
+        "¿Hay ayudas para los que cuidamos a alguien después de una operación?",
+        "¿Puede ayudarme mi hija?",
+        "¿Cómo puedo ayudar a mi marido en casa?"
+      ],
+      "H05 H08": [
+        "¿Cómo ayudo a mi mujer a subir la escalera sin hacerme daño en la espalda?"
+      ],
+      "H06": [
+        "¿Cuánto tiempo me van a tener ingresada?",
+        "¿Tengo que quedarme a dormir en el hospital?",
+        "¿Cuándo te dejan salir?",
+        "¿Podría irme a casa al día siguiente?"
+      ],
+      "H07": [
+        "¿Puedo ir delante en el coche a la vuelta?",
+        "¿Quién me va a llevar a casa?",
+        "¿Puedo ir de pasajera enseguida?"
+      ],
+      "H08": [
+        "¿Cómo se suben las escaleras con muletas?",
+        "¿Podré con las escaleras cuando llegue a casa?",
+        "¿Puedo subir al baño, que está en el primer piso?"
+      ],
+      "H08 H03": [
+        "¿Tengo que poner otro pasamanos?"
+      ],
+      "H09": [
+        "¿Qué me darán para el dolor?",
+        "Soy alérgica a la penicilina, ¿a quién se lo digo?",
+        "¿Cuándo puedo dejar las pastillas para el dolor?"
+      ],
+      "H09 E05": [
+        "¿Duele mucho después de la operación?"
+      ],
+      "H09 H14": [
+        "¿Es normal tener mucho dolor la primera semana?"
+      ],
+      "H10": [
+        "¿Cómo mantengo limpia la herida?",
+        "¿Puedo quitarme yo misma el apósito?",
+        "Se me ha despegado la tirita, ¿qué hago?"
+      ],
+      "H10 H12": [
+        "¿Tengo que tapar la cicatriz para ducharme?"
+      ],
+      "H11": [
+        "¿Cuánto tiempo tengo que llevar esas medias blancas?",
+        "Se me olvidó tomar el anticoagulante, ¿y ahora qué?",
+        "¿Tengo que llevar las medias apretadas también por la noche?"
+      ],
+      "H12": [
+        "¿Cuándo puedo darme un baño de verdad?",
+        "¿Puedo lavarme el pelo en el lavabo?",
+        "¿Cuándo podré meterme otra vez en la bañera?"
+      ],
+      "H12 H10": [
+        "¿Puede mojarse en la ducha?"
+      ],
+      "H13": [
+        "¿Me pongo una almohada debajo de la rodilla?",
+        "¿Cuál es la mejor postura para dormir?"
+      ],
+      "H13 E16": [
+        "No encuentro postura en la cama desde la operación, ¿algún consejo?"
+      ],
+      "H14": [
+        "Tengo la rodilla como un melón, ¿es normal?",
+        "¿Cuánto tiempo va a estar hinchada?",
+        "¿Puedo ponerme una bolsa de guisantes congelados?",
+        "¿Tengo que tener el pie en alto en un taburete?",
+        "¿Cada cuánto me pongo hielo?",
+        "¿Qué baja la hinchazón?"
+      ],
+      "H15": [
+        "Llevo cuatro días sin ir al baño, ¿qué puedo tomar?",
+        "¿Es normal estar estreñida después de una operación?",
+        "¿Van bien las ciruelas?"
+      ],
+      "H17": [
+        "¿Cuándo puedo tirar el bastón?",
+        "¿Cuánto debería andar a las tres semanas?",
+        "¿Es malo andar demasiado?",
+        "¿Cuántas veces al día hago los ejercicios?",
+        "¿Qué ejercicios hago en casa?"
+      ],
+      "H17 E07 H22": [
+        "¿Por qué sigo cojeando a las 8 semanas?"
+      ],
+      "H18": [
+        "¿Cuándo puedo pasar la aspiradora?",
+        "¿Puedo coger a mi nieta? Tiene tres años",
+        "¿Puedo hacer las camas?",
+        "¿Puedo cortar ya el césped?",
+        "¿Cuándo puedo volver a limpiar la casa?"
+      ],
+      "H19": [
+        "¿Cuánto tiempo pasa hasta que uno se pone al volante?",
+        "¿Mi seguro del coche sigue siendo válido?",
+        "¿Puedo conducir a las cuatro semanas?",
+        "¿Cuándo es seguro conducir?"
+      ],
+      "H20": [
+        "¿Cuántos días de baja pido?",
+        "¿Puedo trabajar desde casa las primeras semanas?",
+        "¿Qué le digo a mi jefe?",
+        "Soy albañil. ¿Cuándo podré trabajar?"
+      ],
+      "H21": [
+        "¿Me dejan arrodillarme?",
+        "¿Es malo arrodillarse con una rodilla nueva?",
+        "¿Cuándo puedo ponerme de rodillas para quitar hierbas?",
+        "¿Puedo fregar el suelo de la cocina de rodillas?",
+        "¿Se rompe si me arrodillo?"
+      ],
+      "H21 E01": [
+        "¿Cómo me agacho para rezar?"
+      ],
+      "H22": [
+        "¿Cuánto tiempo pasa hasta sentirse como antes?",
+        "¿Es normal estar tan cansada después de 5 semanas?",
+        "¿Cuándo vuelvo a ver al cirujano?",
+        "¿Cómo es la recuperación?"
+      ],
+      "H22 E24 E05": [
+        "No voy a mejor. ¿Con quién hablo?"
+      ],
+      "H23": [
+        "¿Podré andar enseguida?",
+        "¿Cómo salgo de la cama la primera vez?",
+        "¿Cuánto peso puedo apoyar en la pierna?"
+      ],
+      "H23 H17": [
+        "¿Cuánto tiempo necesitaré el andador?"
+      ],
+      "H24": [
+        "Tenemos reservadas unas vacaciones en Italia, ¿cuándo puedo ir?",
+        "¿Puedo hacer un viaje largo en coche?",
+        "¿Cuándo podemos ir de crucero?",
+        "¿Puedo ir de excursión en autocar con la rodilla nueva?"
+      ],
+      "H25": [
+        "¿Cuánto hay que esperar para tener relaciones?"
+      ],
+      "H26": [
+        "¿Cuándo puedo volver al golf?",
+        "¿Puedo jugar a la petanca con una rodilla nueva?",
+        "¿Cuándo puedo volver al gimnasio?",
+        "¿Puedo esquiar con una rodilla artificial?"
+      ],
+      "H27": [
+        "¿Por qué me cruje la rodilla al andar?",
+        "Tengo una zona dormida al lado de la cicatriz",
+        "La rodilla sigue caliente, ¿pasa algo?",
+        "Hace un ruido raro, ¿me preocupo?",
+        "¿Recuperaré la sensibilidad de la piel?"
+      ],
+      "H28": [
+        "¿Estaré despierta mientras me operan?",
+        "¿Es epidural o anestesia general?"
+      ],
+      "H28 H29": [
+        "¿Qué pasa el día de la operación?"
+      ],
+      "H29": [
+        "¿Qué meto en la maleta?",
+        "¿Me llevo mis pastillas al hospital?",
+        "¿Puedo beber agua antes de la operación?",
+        "¿Cuánto tiempo hay que estar en ayunas?",
+        "¿Qué tengo que llevar al hospital?",
+        "¿Cuándo es mi última comida antes de la operación?"
+      ],
+      "E01 E02": [
+        "¿Sirve de algo practicar arrodillarse?",
+        "¿Puede un fisio enseñarme a arrodillarme otra vez?"
+      ],
+      "E01 E02 E03": [
+        "¿Hay algún entrenamiento que ayude a arrodillarse?"
+      ],
+      "E02 E01": [
+        "Me han puesto una prótesis total de rodilla. ¿Está demostrado que los ejercicios para arrodillarse funcionan?"
+      ],
+      "E03": [
+        "Me dijeron que no me arrodillara nunca más. ¿Es verdad?",
+        "¿Cuánta gente puede arrodillarse de verdad con una rodilla nueva?",
+        "El cirujano me ha dicho que no me arrodille. ¿Por qué?"
+      ],
+      "E04": [
+        "¿Merece la pena la fisioterapia?",
+        "¿De verdad sirven los ejercicios?",
+        "¿Pasa algo si no hago los ejercicios?",
+        "¿Hacer ejercicio en casa es tan bueno como ir a clase?"
+      ],
+      "E05 E24": [
+        "¿Qué ayuda con un dolor que no se va después de la prótesis de rodilla?"
+      ],
+      "E05 E24 H22": [
+        "Ha pasado un año y sigue doliendo. ¿Qué se puede hacer?"
+      ],
+      "E05 H22": [
+        "¿Cuánta gente sigue con dolor meses después?"
+      ],
+      "E06": [
+        "¿Practicar la marcha ayuda a llegar más lejos?"
+      ],
+      "E06 H17": [
+        "¿Qué hace que la gente ande más lejos?"
+      ],
+      "E07": [
+        "¿Se quita la cojera entrenando?",
+        "¿Hay algo que ayude a andar derecho?"
+      ],
+      "E08": [
+        "¿Ayudan las pesas para subir escaleras?",
+        "¿Estar más fuerte ayuda con los escalones?"
+      ],
+      "E08 H08": [
+        "¿Qué hace más fáciles las escaleras con una rodilla nueva?"
+      ],
+      "E09": [
+        "¿El entrenamiento del equilibrio evita caídas?",
+        "Me da miedo caerme. ¿Hay algo que ayude?"
+      ],
+      "E09 H17 H01": [
+        "¿Qué evita que la rodilla falle?"
+      ],
+      "E10": [
+        "¿Ayuda ponerse objetivos?",
+        "¿Hay alguna aplicación que ayude a ponerse en marcha?"
+      ],
+      "E15 H12 H03": [
+        "¿Está demostrado que las ayudas para el baño funcionan?"
+      ],
+      "E16 H13": [
+        "¿Dormiré mejor con la rodilla nueva?",
+        "¿Qué ayuda cuando uno se despierta por la noche?"
+      ],
+      "E17": [
+        "¿Hay estudios sobre cuándo se vuelve a conducir?"
+      ],
+      "E18": [
+        "¿Qué ayuda a volver a coger el autobús?"
+      ],
+      "E19": [
+        "¿Qué ayuda a volver antes al trabajo?"
+      ],
+      "E20": [
+        "¿Merece la pena ponerse en forma antes de la operación?",
+        "¿Sirve de algo hacer ejercicio antes?",
+        "¿Qué puedo hacer mientras espero para que salga mejor?"
+      ],
+      "E21": [
+        "¿Por qué hay gente descontenta con la rodilla nueva?"
+      ],
+      "E21 H22": [
+        "¿Qué puedo esperar siendo realista de una rodilla nueva?"
+      ],
+      "E22": [
+        "¿Me pueden operar en otro sitio?",
+        "Aquí la lista de espera es larguísima. ¿Puedo ir a otro lado?",
+        "¿Cuánto hay que esperar para una prótesis de rodilla?"
+      ],
+      "E23": [
+        "¿Podría apañarme sin la operación?",
+        "¿Las infiltraciones son tan buenas como una rodilla nueva?",
+        "¿El ejercicio es tan bueno como la operación?",
+        "¿Se puede vivir sin una rodilla nueva?",
+        "¿Merece la pena la operación?",
+        "¿Es muy arriesgada una rodilla nueva?"
+      ],
+      "E24 H22 E05": [
+        "A los seis meses sigo mal. ¿Puedo tener más fisio?"
+      ],
+      "E25": [
+        "¿Necesitaré otra dentro de diez años?",
+        "¿Cuántos años aguanta una rodilla nueva?",
+        "¿Se gasta antes si uno pesa mucho?",
+        "¿Me durará toda la vida?"
+      ],
+      "none": [
+        "¿Puede dormir el perro en mi cama después de la operación?",
+        "¿Cuánto cuesta una rodilla nueva?",
+        "¿De qué está hecha la rodilla nueva?",
+        "¿Es mejor la cirugía con robot?",
+        "¿Puedo sentarme con las piernas cruzadas?",
+        "¿Operan los sábados?",
+        "¿Podré llevar tacones otra vez?",
+        "¿Le afectará el tiempo?",
+        "¿Me puedo quedar con el hueso viejo?",
+        "¿Hay wifi en la planta?",
+        "¿Necesito antibióticos para el dentista?",
+        "¿Cómo pongo una queja de mi cirujano?",
+        "¿Puedo subirme a una escalera de mano?",
+        "¿Puedo tomarme una copita de vino?",
+        "¿Puedo ponerme la vacuna de la gripe antes de la operación?",
+        "¿Debería dejar de fumar?",
+        "¿Es seguro con 85 años?",
+        "¿En cuántas personas se basa eso?",
+        "¿Me moriré en la operación?",
+        "¿Me pueden operar con un marcapasos?",
+        "No sé qué hacer",
+        "¿Puedo volver a beber alcohol?"
+      ]
+    },
+    "hip": {
+      "H02": [
+        "¿Qué señales hay de que la cadera se ha salido?",
+        "¿Cuándo tengo que llamar al 111 por la cadera?",
+        "¿Cómo noto si se me ha salido la cadera?"
+      ],
+      "H02 H22 H05": [
+        "¿En qué tenemos que fijarnos las primeras semanas con su cadera nueva?"
+      ],
+      "H03": [
+        "¿Dónde me prestan una silla alta?",
+        "¿Bajamos la cama al salón antes de la operación?",
+        "¿Cómo preparo la casa para volver con la cadera nueva?"
+      ],
+      "H03 E15": [
+        "¿Qué aparatos voy a necesitar después de la cadera?"
+      ],
+      "H04": [
+        "Mi mujer murió el año pasado y vivo solo. ¿Me pueden operar igual?",
+        "¿Puede venir alguien a ayudarme a lavarme y vestirme?"
+      ],
+      "H04 H06": [
+        "¿Me mandarán a casa aunque no haya nadie?"
+      ],
+      "H04 H18": [
+        "¿Quién me va a hacer la compra y la comida si vivo sola?"
+      ],
+      "H05": [
+        "¿Cómo puedo ayudar a mi madre cuando vuelva a casa con la cadera nueva?",
+        "Cuido a mi padre después de la operación de cadera, ¿algún consejo?"
+      ],
+      "H06": [
+        "¿Vuelvo a casa el mismo día?",
+        "¿Cuándo dan el alta después de una prótesis de cadera?",
+        "¿Cuántos días de hospital son por una cadera?"
+      ],
+      "H07": [
+        "¿Cómo entro y salgo del coche de mi hijo con la cadera nueva?",
+        "¿Cuál es la mejor manera de subirse a un coche bajo?",
+        "¿Puedo ir en taxi el día que salgo del hospital?"
+      ],
+      "H08": [
+        "¿Qué pierna va primero al bajar?",
+        "Tengo el dormitorio arriba. ¿Va a ser un problema?",
+        "¿Se sube primero la pierna buena o la mala?"
+      ],
+      "H09": [
+        "¿Puedo tomar ibuprofeno y paracetamol juntos?",
+        "La codeína me sienta mal. ¿Qué otra cosa hay?",
+        "Por la noche me duele muchísimo, ¿qué puedo tomar?",
+        "La última vez la morfina me dio náuseas"
+      ],
+      "H10": [
+        "¿Cuándo me quitan las grapas?",
+        "¿Quién me quita los puntos?",
+        "¿Cuánto tarda en cerrar la cicatriz?"
+      ],
+      "H11": [
+        "¿Cómo evito que me dé un trombo?",
+        "¿Me tengo que pinchar yo misma?",
+        "¿Cuánto tiempo hay que ponerse las inyecciones?"
+      ],
+      "H11 H02": [
+        "¿Cuáles son los síntomas de una trombosis?"
+      ],
+      "H12": [
+        "¿Puedo meterme en la ducha yo sola?",
+        "¿Cómo me visto con la cadera nueva?"
+      ],
+      "H12 E15 H16": [
+        "¿Cómo me pongo los calcetines sin doblarme?"
+      ],
+      "H12 H29": [
+        "¿Qué ropa me pongo para volver a casa?",
+        "¿Qué ropa necesito?"
+      ],
+      "H13": [
+        "¿Puedo tumbarme de lado?",
+        "¿Tengo que dormir boca arriba?",
+        "¿De qué lado me acuesto?",
+        "¿Puedo darme la vuelta en la cama?"
+      ],
+      "H14": [
+        "¿Es normal un moratón hasta el tobillo?"
+      ],
+      "H15": [
+        "¿Qué puedo tomar para ir de vientre?",
+        "Me escuece al orinar"
+      ],
+      "H16": [
+        "¿Qué no puedo hacer con la cadera nueva?",
+        "¿Puedo cruzar los tobillos?",
+        "¿Puedo sentarme en un sillón bajo?",
+        "¿Cómo evito que se me salga la cadera?",
+        "¿Qué movimientos debo evitar?",
+        "¿Puedo recoger algo del suelo?"
+      ],
+      "H16 E12": [
+        "¿Cuánto tiempo tengo que seguir las normas de la cadera?"
+      ],
+      "H16 H12": [
+        "¿Puedo agacharme para atarme los zapatos?"
+      ],
+      "H17": [
+        "¿Cuánto hay que andar cada día?",
+        "¿Cuándo andaré sin muletas?",
+        "¿Puedo empezar ya a dar paseos más largos?"
+      ],
+      "H18": [
+        "¿Puedo llevar la compra a casa?",
+        "¿Cuándo puedo planchar?",
+        "¿Cuánto peso puedo levantar?",
+        "¿Puedo estar de pie cocinando la primera semana?"
+      ],
+      "H19": [
+        "¿Tengo que avisar a la DGT?",
+        "Tengo un coche automático y es la cadera izquierda. ¿Puedo conducir antes?"
+      ],
+      "H20": [
+        "¿Necesito un parte de baja?",
+        "Trabajo en una tienda y estoy todo el día de pie. ¿Cuándo puedo volver?",
+        "¿Cuánto tiempo está de baja la gente?"
+      ],
+      "H22": [
+        "¿Cuándo volveré a la normalidad?",
+        "¿Me dan cita para una revisión?",
+        "¿Cuánto se tarda en recuperarse de una prótesis de cadera?",
+        "¿Estaré peor antes de estar mejor?"
+      ],
+      "H23": [
+        "¿Cuándo te levantan?",
+        "¿Puedo ponerme de pie al día siguiente?",
+        "¿Te dan muletas?",
+        "¿Puedo apoyar todo el peso en la cadera nueva?"
+      ],
+      "H24": [
+        "¿Pitará mi cadera en el aeropuerto?",
+        "¿Es seguro volar a las ocho semanas?",
+        "¿Puedo ir tres horas sentada en un tren?"
+      ],
+      "H25": [
+        "¿Cuándo podemos volver a tener intimidad?",
+        "¿Es seguro hacer el amor con una cadera nueva?"
+      ],
+      "H26": [
+        "¿Puedo ir a nadar cuando se cierre la herida?",
+        "¿El tenis queda descartado?",
+        "¿Cuándo puedo montar en bici?",
+        "¿Cuándo puedo ir a bailar sevillanas?"
+      ],
+      "H27": [
+        "¿Es normal tener hormigueo en el muslo?"
+      ],
+      "H28": [
+        "¿Cuántas horas dura la operación?",
+        "¿Puedo elegir que me duerman?",
+        "¿Voy a oír el taladro?",
+        "¿Cómo se hace una prótesis de cadera?",
+        "¿Cuánto tiempo estaré en el quirófano?"
+      ],
+      "H29": [
+        "¿Cuándo tengo que dejar de comer antes de la operación?",
+        "¿Puedo tomar un café la mañana de la operación?",
+        "¿Qué ropa me llevo?",
+        "¿Me tengo que quitar los anillos?"
+      ],
+      "E11": [
+        "¿De verdad necesito fisio después de la cadera?",
+        "¿Ayudan las clases extra de ejercicio después de una cadera nueva?"
+      ],
+      "E11 H17": [
+        "¿Qué ejercicios son los mejores para la cadera?"
+      ],
+      "E12": [
+        "¿Hay pruebas de que las precauciones de la cadera funcionan?"
+      ],
+      "E12 H16": [
+        "¿De verdad tengo que cumplir la norma de no doblarme?",
+        "¿Qué pasa si no sigo las normas de la cadera?"
+      ],
+      "E13": [
+        "¿Es mejor entrar por delante o por detrás?",
+        "¿Cambia algo la cirugía mínimamente invasiva?",
+        "¿Cojearé menos con un tipo de operación que con otro?"
+      ],
+      "E14 E24": [
+        "Desde la operación me dan pinchazos en la ingle"
+      ],
+      "E14 H22": [
+        "¿Es frecuente tener dolor un año después de la prótesis de cadera?"
+      ],
+      "E14 H22 E24": [
+        "¿Qué se puede hacer con un dolor que no se va después de la cadera?"
+      ],
+      "E15": [
+        "¿Ayuda la terapia ocupacional a lavarse y vestirse?"
+      ],
+      "E15 H12": [
+        "¿Sirven de algo los calzadores largos?"
+      ],
+      "E17": [
+        "¿Cuánta gente conduce a las seis semanas?"
+      ],
+      "E18": [
+        "¿Hay estudios sobre hacer la compra después de una cadera nueva?"
+      ],
+      "E19": [
+        "¿Hay algo para reincorporarse antes?"
+      ],
+      "E20": [
+        "¿Debería fortalecer las piernas antes de operarme de la cadera?"
+      ],
+      "E22": [
+        "¿Cómo elijo hospital?",
+        "¿Tengo que ir al hospital que me toca?"
+      ],
+      "E23": [
+        "¿Y si sigo como estoy?",
+        "¿Qué alternativas hay a la prótesis de cadera?",
+        "¿Irá a peor si lo dejo?",
+        "¿Qué pasa si no me pongo una cadera nueva?"
+      ],
+      "E24 H22": [
+        "¿Cómo consigo que me deriven otra vez al especialista?",
+        "Me han dado el alta pero sigo sin poder. ¿A qué tengo derecho?"
+      ],
+      "E26": [
+        "¿Cuánto dura una prótesis de cadera?",
+        "¿Qué probabilidad hay de que haya que cambiarla?",
+        "¿Se desgastan las caderas de metal?"
+      ],
+      "none": [
+        "¿Me pueden hacer las dos caderas a la vez?",
+        "¿Puedo ir al solárium?",
+        "¿Hay algún grupo de apoyo cerca?",
+        "¿Me pueden hacer una resonancia con una cadera de metal?",
+        "¿Va bien la cúrcuma?",
+        "¿Puedo montar a caballo?",
+        "¿Qué debo comer para curarme antes?",
+        "¿Tengo que adelgazar primero?",
+        "¿Quién ha hecho esta página?",
+        "Gracias, me ha ayudado mucho."
+      ]
+    }
+  },
+  "zh": {
+    "knee": {
+      "H01": [
+        "出现什么症状要给医院打电话？",
+        "怎么知道新膝盖是不是出了问题？",
+        "换膝以后有哪些危险信号？",
+        "周末要是担心，该打哪个电话？",
+        "什么情况要去急诊？",
+        "我在冰上滑倒了"
+      ],
+      "H03": [
+        "要不要装扶手和垫高马桶？",
+        "要不要先做好饭冻起来？"
+      ],
+      "H03 E09": [
+        "家里怎么弄才不会绊倒？"
+      ],
+      "H03 H29": [
+        "手术前家里要先买些什么？"
+      ],
+      "H04": [
+        "家里没有别人，我怎么过？",
+        "第一天晚上一定要有人陪吗？",
+        "膝盖手术以后能请几个星期护工吗？",
+        "第二天就让我一个人在家行吗？"
+      ],
+      "H05": [
+        "我老公要做膝盖手术，我要怎么帮他？",
+        "照顾病人的家属能得到什么帮助？",
+        "我女儿能帮我吗？",
+        "我在家怎么照顾我老伴？"
+      ],
+      "H05 H08": [
+        "怎么扶我老婆上楼梯才不会伤到自己的腰？"
+      ],
+      "H06": [
+        "要在医院住多久？",
+        "一定要过夜吗？",
+        "什么时候放我回家？",
+        "第二天能回家吗？"
+      ],
+      "H07": [
+        "回家路上我能坐前排吗？",
+        "出院那天谁开车送我回家？",
+        "做完手术马上就能坐别人的车吗？"
+      ],
+      "H08": [
+        "拄着拐怎么上楼梯？",
+        "回家以后我能上楼吗？",
+        "厕所在二楼，我能上去吗？"
+      ],
+      "H08 H03": [
+        "楼梯另一边要不要再装一个扶手？"
+      ],
+      "H09": [
+        "他们会给我什么止痛的药？",
+        "我对青霉素过敏，要告诉谁？",
+        "什么时候可以停掉止疼药？"
+      ],
+      "H09 E05": [
+        "手术以后疼得厉害吗？"
+      ],
+      "H09 H14": [
+        "第一个星期很疼，正常吗？"
+      ],
+      "H10": [
+        "怎么保持伤口干净？",
+        "我可以自己把纱布揭掉吗？",
+        "我的刀口有点渗水，要紧吗？",
+        "创可贴掉了怎么办？"
+      ],
+      "H10 H12": [
+        "洗澡的时候要把刀口包住吗？"
+      ],
+      "H11": [
+        "那种白色的长袜要穿多久？",
+        "我忘了吃抗凝药，怎么办？",
+        "弹力袜晚上也要穿吗？"
+      ],
+      "H12": [
+        "什么时候能好好泡个澡？",
+        "我能在水池边洗头吗？",
+        "多久以后能进浴缸？"
+      ],
+      "H13": [
+        "膝盖底下要不要垫枕头？",
+        "什么睡姿最好？"
+      ],
+      "H13 E16": [
+        "手术以后在床上怎么躺都不舒服，有什么办法？"
+      ],
+      "H14": [
+        "我的膝盖肿得像西瓜，正常吗？",
+        "会肿多久？",
+        "能用一袋冻豆子敷吗？",
+        "要不要把脚架在凳子上？",
+        "一天要冰敷几次？",
+        "怎样才能消肿？"
+      ],
+      "H15": [
+        "我四天没解大便了，能吃什么？",
+        "手术以后便秘正常吗？",
+        "西梅管用吗？"
+      ],
+      "H17": [
+        "什么时候能扔掉拐杖？",
+        "三个星期以后该走多远？",
+        "走太多会不会不好？",
+        "每天要锻炼几次？",
+        "在家要做哪些锻炼？"
+      ],
+      "H17 E07 H22": [
+        "八个星期了我为什么还一瘸一拐？"
+      ],
+      "H18": [
+        "什么时候能用吸尘器？",
+        "能抱我孙女吗？她三岁",
+        "能铺床吗？",
+        "可以割草了吗？",
+        "什么时候能重新打扫卫生？"
+      ],
+      "H19": [
+        "多久才能摸方向盘？",
+        "我的车险还有效吗？",
+        "四个星期以后能开车吗？",
+        "什么时候开车才安全？"
+      ],
+      "H20": [
+        "该请多长时间的假？",
+        "头几个星期能在家办公吗？",
+        "我怎么跟老板说？",
+        "我是泥瓦匠，什么时候能干活？"
+      ],
+      "H21": [
+        "我可以跪吗？",
+        "跪在新膝盖上有害吗？",
+        "什么时候能跪下来拔草？",
+        "能跪着擦厨房地板吗？",
+        "跪会把它弄坏吗？"
+      ],
+      "H21 E01": [
+        "我怎么跪下来祷告？"
+      ],
+      "H22": [
+        "多久才能觉得跟以前一样？",
+        "五个星期了还这么累，正常吗？",
+        "什么时候再见主刀医生？",
+        "恢复是什么样的过程？"
+      ],
+      "H22 E24 E05": [
+        "我一直没有好转，该找谁？"
+      ],
+      "H23": [
+        "马上就能走路吗？",
+        "第一次怎么下床？",
+        "腿上能放多少重量？"
+      ],
+      "H23 H17": [
+        "助行器要用多久？"
+      ],
+      "H24": [
+        "我们订了去西班牙的旅行，多久能去？",
+        "可以坐长途汽车吗？",
+        "什么时候能坐邮轮？",
+        "换了膝盖能跟团旅游吗？"
+      ],
+      "H25": [
+        "要等多久才能同房？"
+      ],
+      "H26": [
+        "什么时候能再打高尔夫？",
+        "换了膝盖能打门球吗？",
+        "什么时候能回健身房？",
+        "装了人工膝关节能滑雪吗？"
+      ],
+      "H26 E18": [
+        "能跑去追公交车吗？"
+      ],
+      "H27": [
+        "为什么我走路的时候膝盖咔咔响？",
+        "我的疤旁边有一块皮肤是麻的",
+        "我的膝盖还是热热的，是不是有问题？",
+        "里面咯噔咯噔响，要担心吗？",
+        "皮肤的感觉还会回来吗？"
+      ],
+      "H28": [
+        "做手术的时候我是醒着的吗？",
+        "是半麻还是全麻？"
+      ],
+      "H28 H29": [
+        "手术当天会发生什么？"
+      ],
+      "H29": [
+        "我该收拾什么东西？",
+        "要带自己的药去医院吗？",
+        "手术前能喝水吗？",
+        "要空腹多久？",
+        "住院要带什么？",
+        "手术前最后一顿饭什么时候吃？"
+      ],
+      "E01 E02": [
+        "练习跪有用吗？",
+        "理疗师能教我重新跪吗？"
+      ],
+      "E01 E02 E03": [
+        "有没有什么练习能让跪容易一点？"
+      ],
+      "E02 E01": [
+        "我做的是全膝置换。有没有证据说练跪有用？"
+      ],
+      "E03": [
+        "他们说我再也不能跪了，真的吗？",
+        "换了膝盖以后有多少人真的能跪？",
+        "医生不让我跪，为什么？"
+      ],
+      "E04": [
+        "理疗值得做吗？",
+        "锻炼真的有用吗？",
+        "不做锻炼要紧吗？",
+        "在家锻炼跟去上课一样好吗？"
+      ],
+      "E05 E24": [
+        "换膝以后疼痛一直不消，什么有帮助？"
+      ],
+      "E05 E24 H22": [
+        "一年了还是疼，有什么办法？"
+      ],
+      "E05 H22": [
+        "几个月以后还疼的人多吗？"
+      ],
+      "E06": [
+        "练习走路能走得更远吗？"
+      ],
+      "E06 H17": [
+        "什么能帮人走得更远？"
+      ],
+      "E07": [
+        "训练能治好跛脚吗？",
+        "有什么办法能让走路不一瘸一拐？"
+      ],
+      "E08": [
+        "腿上绑沙袋练对上楼有帮助吗？",
+        "腿有劲了上台阶会不会容易些？"
+      ],
+      "E08 H08": [
+        "换了膝盖，怎样上楼梯能轻松一点？"
+      ],
+      "E09": [
+        "平衡训练能防摔倒吗？",
+        "我怕摔跤，有什么办法？"
+      ],
+      "E09 H17 H01": [
+        "怎么才能让膝盖不打软？"
+      ],
+      "E10": [
+        "给自己定目标有用吗？",
+        "有没有手机软件能帮人恢复？"
+      ],
+      "E15 H12 H03": [
+        "浴室里的辅助用具真的有用吗？"
+      ],
+      "E16 H13": [
+        "换了膝盖以后会睡得更好吗？",
+        "夜里老醒，有什么办法？"
+      ],
+      "E17": [
+        "有没有关于什么时候能开车的研究？"
+      ],
+      "E18": [
+        "什么能帮人重新坐公交车？"
+      ],
+      "E19": [
+        "怎样才能快点回去上班？"
+      ],
+      "E20": [
+        "手术前锻炼身体值得吗？",
+        "提前锻炼有没有用？",
+        "等手术的时候我能做些什么？"
+      ],
+      "E21": [
+        "为什么有些人对新膝盖不满意？"
+      ],
+      "E21 H22": [
+        "对新膝盖该有什么样的期望？"
+      ],
+      "E22": [
+        "我可以去别的地方做吗？",
+        "这里排队太久了，能去别的医院吗？",
+        "换膝盖要排队等多久？"
+      ],
+      "E23": [
+        "不做手术行不行？",
+        "打针跟换膝盖一样好吗？",
+        "锻炼能代替手术吗？",
+        "不换膝盖能行吗？",
+        "手术值得做吗？",
+        "换膝盖风险大吗？"
+      ],
+      "E24 H22 E05": [
+        "半年了我还是走不好，能再做理疗吗？"
+      ],
+      "E25": [
+        "十年以后要再换一个吗？",
+        "新膝盖能用多少年？",
+        "人胖的话会不会磨损得更快？",
+        "能用一辈子吗？"
+      ],
+      "none": [
+        "手术以后我的狗能睡我床上吗？",
+        "换一个膝盖多少钱？",
+        "新膝盖是用什么做的？",
+        "机器人手术更好吗？",
+        "星期六做膝关节置换吗？",
+        "还能穿高跟鞋吗？",
+        "天气会影响它吗？",
+        "换下来的骨头能带走吗？",
+        "病房里有无线网吗？",
+        "看牙医要吃抗生素吗？",
+        "怎么投诉我的医生？",
+        "可以喝一点白酒吗？",
+        "手术前能打流感疫苗吗？",
+        "该戒烟吗？",
+        "85岁做安全吗？",
+        "这是根据多少人算出来的？",
+        "我会死在手术台上吗？",
+        "有心脏起搏器能做吗？",
+        "我不知道该怎么办",
+        "什么时候能喝酒？"
+      ]
+    },
+    "hip": {
+      "H02": [
+        "髋关节脱位有什么征兆？",
+        "髋关节的事什么时候该打111？",
+        "怎么知道髋关节是不是脱臼了？"
+      ],
+      "H02 H22 H05": [
+        "她换了髋关节，头几个星期我们要留意什么情况？"
+      ],
+      "H03": [
+        "在哪儿可以借到高椅子？",
+        "要不要先把床搬到楼下？",
+        "换了髋关节回家，屋里该怎么布置？"
+      ],
+      "H03 E15": [
+        "换髋以后要用哪些小工具？"
+      ],
+      "H04": [
+        "我老伴去年走了，就我一个人。还能做这个手术吗？",
+        "有没有人能上门帮我洗澡穿衣服？"
+      ],
+      "H04 H06": [
+        "家里没人，医院肯让我回去吗？"
+      ],
+      "H04 H18": [
+        "我自己住，谁帮我买菜做饭？"
+      ],
+      "H05": [
+        "妈妈换了髋关节回家，我该怎么照顾她？",
+        "我在照顾做完髋关节手术的爸爸，有什么建议？"
+      ],
+      "H06": [
+        "当天能回家吗？",
+        "换髋关节以后多久出院？",
+        "换髋一般住几天院？"
+      ],
+      "H07": [
+        "换了髋关节怎么上下我儿子的车？",
+        "车子很低，怎么坐进去最好？",
+        "出院那天坐出租车行吗？"
+      ],
+      "H08": [
+        "下楼的时候先迈哪条腿？",
+        "我的卧室在楼上，会不会有问题？",
+        "上楼是好腿先上还是坏腿先上？"
+      ],
+      "H09": [
+        "布洛芬和扑热息痛能一起吃吗？",
+        "我吃可待因不舒服，还有别的药吗？",
+        "晚上疼得要命，能吃点什么药？",
+        "上次打吗啡我一直想吐"
+      ],
+      "H10": [
+        "什么时候拆钉子？",
+        "谁来给我拆线？",
+        "疤多久才能长好？"
+      ],
+      "H11": [
+        "怎么才能不长血栓？",
+        "要自己打针吗？",
+        "肚皮上的针要打多久？"
+      ],
+      "H11 H02": [
+        "血栓有什么症状？"
+      ],
+      "H12": [
+        "我能一个人冲澡吗？",
+        "换了髋关节怎么穿衣服？"
+      ],
+      "H12 E15 H16": [
+        "不弯腰怎么穿袜子？"
+      ],
+      "H12 H29": [
+        "出院回家穿什么衣服好？",
+        "需要带什么衣服？"
+      ],
+      "H13": [
+        "能侧着躺吗？",
+        "一定要平躺着睡吗？",
+        "睡觉该朝哪边侧？",
+        "在床上能翻身吗？"
+      ],
+      "H14": [
+        "我整条腿都青一块紫一块",
+        "淤青一直到脚踝，正常吗？"
+      ],
+      "H15": [
+        "吃什么能通便？",
+        "拔了尿管以后我一直尿不出来",
+        "小便的时候刺痛"
+      ],
+      "H16": [
+        "换了髋关节以后哪些事不能做？",
+        "脚踝可以交叉吗？",
+        "可以坐矮沙发吗？",
+        "怎么才能不让髋关节掉出来？",
+        "哪些动作一定要避免？",
+        "能从地上捡东西吗？"
+      ],
+      "H16 E12": [
+        "这些髋关节的规矩要守多久？"
+      ],
+      "H16 H12": [
+        "能弯腰系鞋带吗？"
+      ],
+      "H17": [
+        "每天该走多少路？",
+        "什么时候能不用拐杖走路？",
+        "现在可以走长一点的路了吗？"
+      ],
+      "H18": [
+        "我能自己把菜拎回家吗？",
+        "什么时候能熨衣服？",
+        "能提多重的东西？",
+        "头一个星期能站着做饭吗？"
+      ],
+      "H19": [
+        "要通知车管部门吗，我还不能开车？",
+        "我开的是自动挡，换的是左边的髋。能早点开车吗？"
+      ],
+      "H20": [
+        "需要病假条吗？",
+        "我在商店上班，整天站着。什么时候能回去？",
+        "大多数人歇多久？"
+      ],
+      "H22": [
+        "什么时候能恢复正常？",
+        "会安排复查吗？",
+        "换髋关节要养多久？",
+        "是不是会先变差再变好？"
+      ],
+      "H23": [
+        "他们什么时候让你下床？",
+        "第二天能站起来吗？",
+        "他们会给拐杖吗？",
+        "新髋关节能承受全部体重吗？"
+      ],
+      "H24": [
+        "过机场安检我的髋关节会响吗？",
+        "八个星期以后坐飞机安全吗？",
+        "能坐三个小时火车吗？"
+      ],
+      "H25": [
+        "什么时候能过夫妻生活？",
+        "换了髋关节做爱安全吗？"
+      ],
+      "H26": [
+        "伤口长好以后能去游泳吗？",
+        "网球是不是不能打了？",
+        "什么时候能骑自行车？",
+        "什么时候能跳交谊舞？"
+      ],
+      "H27": [
+        "大腿有针扎的感觉，正常吗？"
+      ],
+      "H28": [
+        "手术要做几个小时？",
+        "可以选择全麻吗？",
+        "会听到电钻的声音吗？",
+        "换髋关节到底是怎么做的？",
+        "手术要做多久？"
+      ],
+      "H29": [
+        "手术前什么时候开始不能吃东西？",
+        "手术那天早上能喝杯茶吗？",
+        "住院要带什么衣服？",
+        "戒指要摘下来吗？"
+      ],
+      "E11": [
+        "换了髋关节真的需要理疗吗？",
+        "换髋以后多上几节锻炼课有用吗？"
+      ],
+      "E11 H17": [
+        "髋关节做什么锻炼最好？"
+      ],
+      "E12": [
+        "髋关节那些规定有证据吗？"
+      ],
+      "E12 H16": [
+        "真的一定要遵守不能弯腰的规定吗？",
+        "不守这些规矩会怎么样？"
+      ],
+      "E13": [
+        "从前面开刀好还是从后面好？",
+        "微创手术有区别吗？",
+        "手术方式不一样，以后瘸得会不会轻一点？"
+      ],
+      "E14 E24": [
+        "换了髋以后大腿根老是一阵一阵地刺痛"
+      ],
+      "E14 H22": [
+        "换髋一年以后还疼的人多吗？"
+      ],
+      "E14 H22 E24": [
+        "换髋以后一直疼，有什么办法？"
+      ],
+      "E15 H12": [
+        "穿衣服的辅助工具有用吗？"
+      ],
+      "E17": [
+        "六个星期以后有多少人开车了？"
+      ],
+      "E18": [
+        "换髋以后去购物，有没有研究？"
+      ],
+      "E19": [
+        "有什么能让人早点回去工作？"
+      ],
+      "E20": [
+        "换髋以前要不要先练练腿力？"
+      ],
+      "E22": [
+        "怎么选医院？",
+        "一定要去本地医院吗？"
+      ],
+      "E23": [
+        "要是我就这样下去会怎么样？",
+        "除了换髋关节还有别的办法吗？",
+        "拖着不做会不会更糟？",
+        "不换髋关节会怎样？"
+      ],
+      "E24 H22": [
+        "怎么才能转诊回专科？"
+      ],
+      "E26": [
+        "人工髋关节能管多少年？",
+        "要重做的可能性有多大？",
+        "金属的髋关节会磨坏吗？"
+      ],
+      "none": [
+        "两边髋关节能一起做吗？",
+        "我家附近有互助小组吗？",
+        "换了金属髋关节能做核磁共振吗？",
+        "吃姜黄有用吗？",
+        "能骑马吗？",
+        "吃什么能好得快？",
+        "要先减肥吗？",
+        "这个网站是谁做的？",
+        "谢谢，很有帮助。"
+      ]
+    }
+  }
+}

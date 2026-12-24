@@ -3,7 +3,7 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { catalogue, load } from "./helpers/source.mjs";
+import { catalogue, load, read as readFile } from "./helpers/source.mjs";
 
 const { isEnglish, languageOf, languagesOf } = await load("shared/agents/language.js");
 const { clauses, contentWords, findClose, findExact, findNearest, fold, withoutOpening } = await load("shared/agents/quotes.js");
@@ -136,6 +136,22 @@ test("a word counts only in the right company", () => {
   assert.deepEqual(finder("de").match("Ich fühle mich ganz schlaff", "knee", "de").goals, [], "limp is not asleep");
 });
 
+test("what somebody can't do any more is heard, whatever words they have for it", () => {
+  // fixtures/goals-said.json has for each language what the sentences below it name. In brackets stands what nobody
+  // was asked about.
+  const wrong = [];
+  for (const [code, said] of Object.entries(JSON.parse(readFile("tests/agents/fixtures/goals-said.json")))) {
+    for (const [wanted, texts] of Object.entries(said)) {
+      for (const text of texts) {
+        const { asked, unasked } = finder(code).readRequest(text, wanted.includes("socks") ? "hip" : "knee");
+        const heard = [...asked.map((id) => id.split("-")[1]), ...unasked.map(({ topic }) => `(${topic})`)].join(", ") || "none";
+        if (heard !== wanted) wrong.push(`"${text}" is about ${wanted}, and heard as ${heard}`);
+      }
+    }
+  }
+  assert.deepEqual(wrong, []);
+});
+
 test("what nobody was asked about is named, with the nearest questions", () => {
   const words = finder("en");
   for (const [text, topic, joint] of [["I want to go dancing", "dancing", "hip"], ["Can I ride a bike?", "ride", "knee"], ["I'd like to swim again", "swim", "hip"], ["Will I be able to run a marathon?", "run", "knee"]]) {
@@ -182,7 +198,7 @@ test("a word that only looks like an English one is none", () => {
     for (const joint of ["knee", "hip"]) assert.deepEqual(read(text, joint), { asked: [], unasked: [] }, text);
   }
   assert.deepEqual(read("Je suis en train de lire un livre à la maison", "knee").asked, []);
-  assert.deepEqual(read("There is no lift in our house", "knee"), { asked: [], unasked: [] });
+  assert.deepEqual(read("There is a lift in our house", "knee"), { asked: [], unasked: [] });
   assert.deepEqual(read("I want to lift my grandson", "knee").unasked.map(({ topic }) => topic), ["lift"]);
   assert.deepEqual(read("I want to go on a plane", "knee").unasked.map(({ topic }) => topic), ["plane"]);
   assert.deepEqual(read("I'm afraid of a fall", "knee").asked, ["knee-giveway"]);
