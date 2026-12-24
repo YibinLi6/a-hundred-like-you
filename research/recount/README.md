@@ -35,7 +35,7 @@ It takes about a minute. For the hidden tables (`cells.py`) run `npm run build` 
 | `compare.py` | Every other count in the catalogue, `facts.json` and `research/README.md`, held against ours |
 | `forty.py` | Prints the table of the forty figures at the end of the review |
 
-Each but the first and the last writes a file of the same name into `results/`.
+Each but the first and the last writes what it found into `results/`.
 
 ## How it was done
 
