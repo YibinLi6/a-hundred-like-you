@@ -28,7 +28,8 @@ before(async () => {
   const data = await buildDesks();
   site = await mkdtemp(path.join(tmpdir(), "count-page-"));
   await cp(inRoot("shared", "count"), path.join(site, "count"), { recursive: true });
-  await cp(inRoot("shared", "ui", "translate.js"), path.join(site, "ui", "translate.js"));
+  const spoken = ["ui/translate.js", "agents/language.js", "agents/quotes.js"]; // what the sentences load beside their own folder
+  for (const file of spoken) await cp(inRoot("shared", file), path.join(site, file));
   await cp(inRoot("shared", "catalogue"), path.join(site, "catalogue"), { recursive: true });
   await cp(inRoot("kit", "lib"), path.join(site, "kit", "lib"), { recursive: true });
   await cp(inRoot("data", "desks.json"), path.join(site, "desks.json"));
