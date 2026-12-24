@@ -85,7 +85,7 @@ export function headline(id) {
       if (words === told) return;
       told = words;
       isRead = false;
-      tell(sentence, () => words === told && !isRead && element.checkVisibility());
+      tell(sentence, () => words === told && !isRead && element.getClientRects().length > 0); // checkVisibility() is missing in Safari before 17.4
     },
   };
 }
