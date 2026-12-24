@@ -6,6 +6,8 @@
 // short questions". A sentence only decides what it says when it is shown. So whatever keeps one has it
 // in the language that the page speaks by then, and a page can turn from one language into another.
 
+import { languageOf } from "../agents/language.js";
+
 /** A language: `region` is how it writes numbers and lists, `sentences` has each one under the English. */
 export const ENGLISH = { code: "en", region: "en-GB", sentences: {} };
 let spoken = ENGLISH;
@@ -17,6 +19,12 @@ export const speak = (language = ENGLISH) => { spoken = language; };
 
 /** The language the page speaks, with everything that its file has. */
 export const spokenNow = () => spoken;
+
+/** For the words of others, as a lang attribute: which language they are in, when that is clear and the page speaks another. */
+export function langOf(text) {
+  const { code } = languageOf(text) ?? {};
+  return code && code !== spoken.code ? code : null;
+}
 
 export class Sentence {
   /**
@@ -96,6 +104,9 @@ export const decimal = (number, digits) => new Sentence(({ region }) => [number.
 
 /** What stands between two sentences. Languages that are written without spaces have "" for it, as `between`. */
 export const SPACE = new Sentence(({ between = " " }) => [between]);
+
+/** What stands between two parts of a line, which are elements. Between two texts it belongs into the sentence. */
+export const COMMA = t(", ");
 
 /** Sentences that stand one after the other. What is empty is left out. */
 export const together = (...sentences) => beside(...sentences.filter(Boolean).flatMap((one, i) => (i > 0 ? [SPACE, one] : one)));

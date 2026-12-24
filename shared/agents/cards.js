@@ -11,10 +11,11 @@ const MOST = 4;
 export const NO_CARD = "There is no card on this.";
 
 // These words say nothing about the topic: every card here is about people with a new joint. For work
-// as a job there is a topic of its own.
+// as a job there is a topic of its own. And no card is about plants, which look like its "plan" and "carry".
 const NO_TOPIC = new Set(`knee knees hip hips replacement replacements replaced operation op surgery people person help helps helped before after
   what which who when where why how many much time times long back even actually really still good better best first start thing things anything something
-  day days week weeks work works worked need needs needed home few last lasts safe one ones matter matters someone somebody anyone anybody everyone everybody`.split(/\s+/));
+  day days week weeks work works worked need needs needed home few last lasts safe one ones matter matters someone somebody anyone anybody everyone everybody
+  plant plants planted planting carrot carrots`.split(/\s+/));
 // Somebody who tells this wants to hear about it first, whatever else they ask.
 const ABOUT_THEM = new Set(["living alone", "help at home", "looking after"]);
 const BEFORE = "before the operation";
@@ -51,11 +52,12 @@ function fitOfGoals(card, wanted) {
 
 const isForJoint = (joint) => ({ joints }) => !joint || !joints?.length || joints.includes(joint);
 
-function pick(cards, { joint, about, questions }) {
+function pick(cards, words, { joint, about, questions }) {
   const asked = tellingWords(about).filter((word) => !OF_SETTINGS.has(word));
   const named = topicsIn(about), subjects = named.filter((topic) => !SETTINGS.has(topic)), settings = named.filter((topic) => SETTINGS.has(topic));
   const wanted = suffixesOf(questions);
-  const hasSubject = wanted.size > 0 || subjects.length > 0 || asked.length > 0 || COMPARES.test(about);
+  // The words of the cards are English. Which ones of another language name a subject, its own list knows.
+  const hasSubject = wanted.size > 0 || subjects.length > 0 || (words.english ? asked.length > 0 : !words.onlyAsks(about)) || COMPARES.test(about);
   // Exercise before the operation is not what somebody means who asks about exercise.
   const isTooEarly = ({ topics }) => topics?.includes(BEFORE) && !named.includes(BEFORE);
   const hits = (text) => hitsIn(text, asked);
@@ -65,8 +67,8 @@ function pick(cards, { joint, about, questions }) {
       const title = named.length ? topicsIn(card.title) : [];
       // A card whose title is about the topic comes before one that only touches on it.
       const worthOf = (topics) => topics.filter((topic) => card.topics?.includes(topic)).reduce((sum, topic) => sum + (ABOUT_THEM.has(topic) ? 14 : 6) + (title.includes(topic) ? 2 : 0), 0);
-      const words = hits([...(card.topics || []), ...(card.situations || []), card.when || ""].join(" "));
-      const fit = fitOfGoals(card, wanted) + worthOf(subjects) + words * 4 + hits(card.title) * 3;
+      const tags = hits([...(card.topics || []), ...(card.situations || []), card.when || ""].join(" "));
+      const fit = fitOfGoals(card, wanted) + worthOf(subjects) + tags * 4 + hits(card.title) * 3;
       const score = fit + (fit > 0 || !hasSubject ? worthOf(settings) : 0) - (isTooEarly(card) ? 3 : 0);
       const inText = hits(card.says);
       // A card that says "put weight on the leg" is not about losing weight.
@@ -89,7 +91,7 @@ function pick(cards, { joint, about, questions }) {
  *   Each brings the card about it along, right after the one that fits best
  */
 export function findCards(cards, words, { joint, about = "", situations = [] }) {
-  const [best, ...others] = pick(cards, { joint, about, questions: words.readRequest(about, joint).asked });
+  const [best, ...others] = pick(cards, words, { joint, about, questions: words.readRequest(about, joint).asked });
   const theirs = situations.map((one) => cards.filter(isForJoint(joint)).find((card) => card.situations?.[0] === one));
   return [...new Set([best, ...theirs, ...others])].filter(Boolean);
 }
@@ -97,7 +99,7 @@ export function findCards(cards, words, { joint, about = "", situations = [] }) 
 /** The cards on what comes closest to something no card is about: on walking, for "dancing". */
 export function closestCards(cards, words, { joint, about = "" }) {
   const { unasked } = words.readRequest(about, joint);
-  return pick(cards, { joint, about: "", questions: unasked.flatMap(({ closest }) => closest.slice(0, 1)) });
+  return pick(cards, words, { joint, about: "", questions: unasked.flatMap(({ closest }) => closest.slice(0, 1)) });
 }
 
 // These sentences say nothing without the one before them.

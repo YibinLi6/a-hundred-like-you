@@ -34,11 +34,11 @@
 @font-face { font-family: "Atkinson room"; font-weight: 400; src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("Arimo"); size-adjust: 98.53%; ascent-override: 96.42%; descent-override: 29.43%; line-gap-override: 0%; }
 @font-face { font-family: "Atkinson room"; font-weight: 700; src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("Arimo Bold"); size-adjust: 99.71%; ascent-override: 95.27%; descent-override: 29.08%; line-gap-override: 0%; }
 
-/* Our fonts have quotation marks and dots for Latin letters. Between Chinese signs they come from the Chinese
-   font, where they are as wide as every other sign, and so do commas and full stops, which move up to them.
-   The apostrophe stays ours: it belongs to the English words on the page. */
-@font-face { font-family: "Han marks"; font-weight: 100 500; src: local("Microsoft YaHei"), local("PingFangSC-Regular"), local("Noto Sans SC"), local("Noto Sans CJK SC"); unicode-range: U+201C-201D, U+2026, U+3001-3011, U+FF01-FF1F; }
-@font-face { font-family: "Han marks"; font-weight: 501 900; src: local("Microsoft YaHei Bold"), local("PingFangSC-Semibold"), local("Noto Sans SC Bold"), local("Noto Sans CJK SC Bold"); unicode-range: U+201C-201D, U+2026, U+3001-3011, U+FF01-FF1F; }
+/* Our fonts have dots and brackets for Latin letters. Between Chinese signs they come from the Chinese font,
+   and so do commas and full stops. The quotation marks stay ours: as wide as a sign, they would push every
+   line in that they begin, because the Chinese font of Windows has no narrow ones. */
+@font-face { font-family: "Han marks"; font-weight: 100 500; src: local("Microsoft YaHei"), local("PingFangSC-Regular"), local("Noto Sans SC"), local("Noto Sans CJK SC"); unicode-range: U+2026, U+3001-3011, U+FF01-FF1F; }
+@font-face { font-family: "Han marks"; font-weight: 501 900; src: local("Microsoft YaHei Bold"), local("PingFangSC-Semibold"), local("Noto Sans SC Bold"), local("Noto Sans CJK SC Bold"); unicode-range: U+2026, U+3001-3011, U+FF01-FF1F; }
 
 /* === Tokens ==================================================================================== */
 
@@ -109,11 +109,13 @@ body { margin: 0; background: var(--ground); color: var(--ink); font: var(--t-bo
 h1, h2, h3, h4, p, ul, ol, dl, dt, dd, figure, blockquote, fieldset, legend { margin: 0; padding: 0; border: 0; }
 ul, ol { list-style: none; }
 h1, h2, h3, h4 { font-family: var(--display); font-weight: 640; line-height: 1.02; letter-spacing: -.02em; text-wrap: balance; }
-/* Chinese signs are as high as a line, so their lines stand further apart. A quotation mark that begins a line
-   doesn't push it in: where the font can't be trimmed, the mark that opens somebody's words is a Latin one. */
+/* Chinese signs are as high as a line, so their lines stand further apart. A bracket that begins a line doesn't
+   push it in, where the font has a narrow one. */
 :root:lang(zh) { text-spacing-trim: trim-start; }
-:root:lang(zh) :is(q, q > span:first-child, blockquote, [data-example])::before { font-family: Jost; }
 :root:lang(zh) :is(h1, h2, h3, h4, .t-poster, .t-title, .t-say, .t-head, .t-sub, .t-label, .btn, .switch button) { line-height: 1.2; }
+/* What is English on a Chinese page has English marks, such as the sheet for the surgeon. */
+:where(:root:lang(zh) [lang|="en"]) { --display: Jost, var(--others); --text: Atkinson, var(--others); font-family: var(--text); }
+:where(:root:lang(zh) :is(h1, h2, h3, h4, .t-poster, .t-title, .t-say, .t-head, .t-sub, .t-label, .btn, .switch button) [lang|="en"]) { font-family: var(--display); }
 p, li, dd { text-wrap: pretty; }
 b, strong { font-weight: 700; }
 button, input, textarea, select { font: inherit; color: inherit; letter-spacing: inherit; border-radius: 0; margin: 0; }

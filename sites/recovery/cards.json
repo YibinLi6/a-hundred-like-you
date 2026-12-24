@@ -480,7 +480,7 @@
     "goals": ["knee-walk", "hip-walk", "knee-limp", "hip-limp", "knee-stand", "hip-stand", "knee-stairs", "hip-stairs", "knee-giveway"],
     "situations": ["after"],
     "when": "weeks 2 to 6",
-    "topics": ["walk", "walking", "stick", "crutches", "crutch", "limp", "exercises", "further"],
+    "topics": ["walk", "walking", "stick", "crutches", "crutch", "limp", "exercises", "physiotherapy", "further"],
     "appliesTo": "People in England with a new knee or hip.",
     "limits": "Some people need longer. Try not to twist a new knee. If it gives way or locks, call 111.",
     "source": "NHS, Recovering from a knee replacement",

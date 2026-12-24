@@ -4,12 +4,17 @@ export default {
   training: "egzersiz*/fizik/fizyoterapi*/rehabilitasyon*/antrenman*/ders/dersi/dersler/jimnastik/denge/ağırlık*",
   n: "0*/1*/2*/3*/4*/5*/6*/7*/8*/9*",
   and: "ve/veya | ya da",
+  bare: `ne/neler/nesi/hangi/hangisi/kim/nasıl/nerede/neden/niçin/kaç/bir/şey/şeyler/başka/her/yol/yolu | yardım*/yara*/fayda*/işe/iyi/gelir/daha/en/yapabilir*/yapmalı*/yapayım/yaparım/yapılır/mümkün/dene*/başla*/gerek*/lazım/bil*/olur/olabilir | ilk/zaman/önce/sonra/şimdi/erken/çabuk/hızlı/çok
+    gerçekten/hâlâ/artık/sık/sürer/kadar/gün/günler/kez/kere | insan*/kişi*/biri/kimse | araştırma*/çalışma*/kanıt*/bilim*/mı/mi/mu/mü/ben/bana/benim | hayat*/günlük
+    | bu/şu/o/var/yok/öneri*/önerir*/tavsiye*/fikir/fikri/siz/size`,
   wish: "istiyor*/isterim/ister/isterdi*/umuyor*/özledim/özledi/özlüyor*/hayal*/yeniden/tekrar/yine",
 
   sheet: "randevu* … soru* | soru* … yaz*/hazırla* | ne sormalı*/sorma*/sormam/sorsam/sorabilir*/sorayım | neler sormalı*/sorabilir*/sorayım | doktora ne/neler",
   hospital: "hastanem*/hastanemiz* | benim/bizim hastane*",
 
-  evidence: `ne/neler/hangi … yardımcı/iyi/yarar/yarıyor/faydalı/geliyor/gelir | iyi gelir/geliyor | işe yarar/yarıyor/yarıyor | @training … işe/faydalı/faydası/yararlı/yarar/değer/yardımcı/gerekli | faydası/faydalı/yararlı/yararı var/mı/mi | kanıt*/kanıtlan*/araştırma*/çalışmalar*/bilimsel* | doğru mu | daha iyi … yoksa/mi/mı | hangisi daha
+  science: "kanıt*/kanıtlan*/araştırma*/çalışmalar*/bilimsel*",
+  without: "ameliyat olmazsam/olmazsa/olmazsak/olmasam/olmasa/olmadan/yerine | ameliyatsız | ameliyattan kaçın*/kurtul* | alternatif*",
+  evidence: `ne/neler/hangi … yardımcı/iyi/yarar/yarıyor/faydalı/geliyor/gelir | iyi gelir/geliyor | işe yarar/yarıyor/yarıyor | @training … işe/faydalı/faydası/yararlı/yarar/değer/yardımcı/gerekli | faydası/faydalı/yararlı/yararı var/mı/mi | @science | @without | doğru mu | daha iyi … yoksa/mi/mı | hangisi daha
     daha hızlı/çabuk | nasıl daha/öğren*/geliştir*/güçlen* … | bekleme listesi*/süresi* | ne kadar bekle* | hastane* … seç*/değiştir* | başka hastane*/bir | kaç kişi … araba/direksiyon*`,
   onEvidence: "@training",
   may: `ne zaman | ne kadar sür*/zaman/süre/sonra/kalır*/kalacağ* | kaç gün/hafta/ay/gece | güvenli/tehlikeli/normal/sakıncalı/zararlı/yasak/serbest mi/mı/midir | sakıncası/zararı/tehlikesi var/olur | izin var/verir*/veriliyor | caiz mi | @can … hemen/artık/şimdi | çok erken | olursa/yaparsam ne | ne olur | kimi aramalı*/arayayım/ara* | aramalı/arasam mıyım/mı/iyi
@@ -27,6 +32,9 @@ export default {
   wrong: "ne/neler … ters/kötü/yanlış | ters/kötü giderse/gidebilir/gider | komplikasyon* | riskleri/risk/riski/riskler/tehlikeleri ne/neler/nedir/var/nelerdir | ameliyat* … riskli/tehlikeli | en kötü",
   safe: "benim/onun/annem/babam için … güvenli/tehlikeli/riskli | bu/benim yaşımda/yaşta/yaşında",
   safeAlone: "güvenli/tehlikeli/riskli mi | bu/ameliyat/o/burası güvenli/tehlikeli/riskli mi | bu ameliyat güvenli/tehlikeli/riskli mi | ne kadar güvenli/tehlikeli/riskli | bu/ameliyat ne kadar güvenli/tehlikeli/riskli",
+  ill: "kalp/kalbim/kalbimle/kalbi/şeker/şekerim/şekeri/diyabet*/tansiyon*/astım*/koah/kanser*/böbrek*/karaciğer*/inme/felç/pil/pilim/epilepsi/sara/kilolu*/kilolar*/obez*/sigara/demans/parkinson/kansızlık/kolesterol | kemik erimesi",
+  doctor: `@ill … ameliyat ol*/edil*/güvenli/tehlikeli/riskli/uygun | ameliyat … @ill … mi/mı/mu/mü/olur/güvenli/riskli/tehlikeli | çok kilolu/şişman/zayıf … ameliyat/için
+    ilaç*/ilac*/hap/haplar*/aspirin*/insülin* … bırak*/kes*/ara | @ill … ilac*/ilaç* … al*/iç*/kullan* | aspirin*/ibuprofen … @ill`,
   behind: `sadece/yalnızca/ancak/topu @n | @n … yapamıyor/yapamamış/yapamadı/çökememiş/çökemiyor | hepsi bu/o | diğer*/gerisi/kalan*/geri kalan*/ötekiler* | çoğu/çoğunluğu … | iyi mi kötü | kötü mü iyi | az mı çok | çok mu az | çok/pek/bayağı/ne az | az değil | çok değil | daha iyi*/fazla* … bekl*/umu*/san*
     hayal kırıklığı* | üzücü/moral*/umutsuz*/umut* | ameliyattan önce* | öncesi*/öncesine/öncekinden | neden/niye bu/böyle/az`,
   alike: `kaç yaş* | yaşları/yaşı ne/kaç/kaçtı | benim yaşım*/yaşıt* | benden yaşlı/genç/büyük/küçük | benim gibi*/bana benz* | ne/hangi bakımdan/açıdan/yönden | bu/bunlar/onlar/o … kim/kimler/kimdi/kimlerdi/kimdir | kadın mı erkek | erkek mi kadın | nasıl seç* | ortak* | ne/neye göre`,

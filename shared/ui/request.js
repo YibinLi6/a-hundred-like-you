@@ -11,7 +11,7 @@
 import { el, fill } from "./dom.js";
 import { FLOOR, giver, NEIGHBOUR, taker } from "./handover.js";
 import { panel } from "./panel.js";
-import { t } from "./translate.js";
+import { langOf, t } from "./translate.js";
 
 export const REQUEST_WORDS = {
   title: t`May the guide send this?`,
@@ -52,7 +52,7 @@ export function mountRequest({ agents, words = {}, other = {} }) {
 
   function draw({ kind, site, request, title, why }) {
     const partner = kind === "partner";
-    const words = el("blockquote", { class: sizeOf(request), id: "request-words", dir: "auto" }, request);
+    const words = el("blockquote", { class: sizeOf(request), id: "request-words", dir: "auto", lang: langOf(request) }, request);
     fill(sheet.title, partner ? title ?? say.title : say.action);
     fill(sheet.body,
       why && el("p", { class: "t-lead", id: "request-why" }, why),
