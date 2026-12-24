@@ -1,18 +1,20 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, before, test } from "node:test";
 import { makeKeys } from "../../kit/lib/keys.js";
-import { checkLive, otherEditions } from "../../tools/check-live.mjs";
+import { answersAt, checkLive, otherEditions } from "../../tools/check-live.mjs";
 import { settingsFor, workerName } from "../../tools/cloudflare.mjs";
 import { relayOptions } from "../../tools/deploy.mjs";
+import { inRoot } from "../../tools/files.mjs";
 import { headersFile } from "../../tools/headers.mjs";
 import { foldersOnlyHere, leftoversIn, readPrivate } from "../../tools/leftovers.mjs";
 import { missingIn } from "../../tools/missing.mjs";
 import { originsOf, sitesOf } from "../../tools/origins.mjs";
 import { addressOf, serveSite } from "../../tools/serve.mjs";
+import { serveRelay } from "../../worker/dev.mjs";
 import relay from "../../worker/src/index.js";
 
 let home;
@@ -100,28 +102,47 @@ test("a site without a front page is found, and so is a file that a page or a sc
 });
 
 test("each Worker has the name in its address", () => {
-  const sites = sitesOf(originsOf("prod"));
+  const origins = originsOf("prod"), sites = { ...sitesOf(origins), ...origins.examples };
   assert.deepEqual(settingsFor("desks-london", sites["desks-london"]), {
     name: "desks-london", compatibility_date: "2026-12-01", workers_dev: true, preview_urls: false, send_metrics: false,
     assets: { directory: "desks-london", not_found_handling: "404-page" },
   });
   const names = Object.values(sites).map(workerName);
-  assert.equal(new Set(names).size, 12);
+  assert.equal(new Set(names).size, 13, "our twelve, and the garden club");
   for (const name of names) assert.match(name, /^[a-z0-9-]{1,63}$/);
 });
 
-test("our free AI answers three of our websites, and no hospital's desk", async () => {
+test("our free AI answers three of our websites and the garden club, and no hospital's desk", async () => {
   const origins = originsOf("prod"), [, name, , setting] = relayOptions(origins);
   assert.equal(name, "hundred-like-you-relay");
   assert.match(setting, /^ALLOWED_ORIGINS:https:/);
   const env = { ALLOWED_ORIGINS: setting.slice(setting.indexOf(":") + 1), MARKER: "A Hundred Like You", MODELS: "a-model" };
   const answers = {};
-  for (const [site, origin] of Object.entries(sitesOf(origins))) {
+  for (const [site, origin] of Object.entries({ ...sitesOf(origins), ...origins.examples })) {
     const { status } = await relay.fetch(new Request(`${origins.relay}/models`, { headers: { Origin: origin } }), env);
     (answers[status] ??= []).push(site);
   }
-  assert.deepEqual(answers[200], ["main", "evidence", "recovery"]);
+  assert.deepEqual(answers[200], ["main", "evidence", "recovery", "garden-club"]);
   assert.equal(answers[403].length, 9, "the desks of the nine regions");
+});
+
+test("a web address that our free AI doesn't know yet is found, and no model is asked for that", async () => {
+  const server = await serveRelay({ port: 0, origin: "https://known.example", modelUrl: "http://127.0.0.1:1" }), address = `${addressOf(server)}/v1`;
+  assert.equal(await answersAt(address, "https://known.example"), true);
+  assert.equal(await answersAt(address, "https://garden-club.example"), false);
+  server.closeAllConnections();
+  await new Promise((resolve) => server.close(resolve));
+  assert.equal(await answersAt(address, "https://known.example"), false, "nor does one that isn't there");
+});
+
+test("an example is sent by its name, and never together with our websites", () => {
+  const says = (...options) => {
+    const { status, stderr } = spawnSync(process.execPath, [inRoot("tools", "deploy.mjs"), "--dry-run", ...options], { encoding: "utf8" });
+    return `${status}: ${stderr.trim()}`;
+  };
+  assert.equal(says("--example", "rose-club"), '1: There is no example called "rose-club" with a web address of its own. There are: garden-club.');
+  assert.equal(says("--example", "garden-club", "--only", "main"), '1: There is no web address called "main". There are: garden-club.');
+  assert.match(says("--only", "garden-club"), /^1: There is no web address called "garden-club"\. There are: main, evidence, recovery, desks-/);
 });
 
 test("what is online is compared with what was built", async () => {
@@ -151,6 +172,11 @@ test("what is online is compared with what was built", async () => {
     put("online/evidence/_headers", "/*\n  X-Content-Type-Options: nosniff\n");
     assert.match((await problems())[0], /^evidence: .* comes with "content-security-policy: null" instead of "default-src 'self'/);
     put("online/evidence/_headers", headersFile());
+
+    put("online/main/js/main.js", "an older script");
+    assert.deepEqual(await problems(), [], "of the files that no other website names, it looks only at some");
+    assert.deepEqual((await checkLive(addresses, at("built"), { sample: 1 })).problems, [`main: ${addresses.main}/js/main.js is not the file we built. An older version may be online.`]);
+    put("online/main/js/main.js", "export {}");
 
     put("online/main/404.html", "the host's own page");
     assert.deepEqual(await problems(), [`main: ${addresses.main}/no-such-page should answer with status 404 and our own page.`]);
