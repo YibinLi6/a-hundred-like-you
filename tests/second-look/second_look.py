@@ -291,6 +291,8 @@ def main():
     parser.add_argument("--region", default="london")
     options = parser.parse_args()
     dist = ROOT / "dist/local"
+    if not (dist / f"desks-{options.region}" / "region.json").exists() or not (ROOT / "data/raw").exists():
+        sys.exit(f'There are no tables of "{options.region}" here. Run "npm run data" and then "npm run build" first.')
     check_aes()
     fits = compare_with_records(dist / f"desks-{options.region}", [code.upper() for code in options.codes])
     noise = look_for_patterns(sorted(dist.glob("desks-*")))

@@ -307,8 +307,8 @@ export class OwnCount {
 
   /** The files, the knee on the left and the hip on the right: where the originals are, and what was counted. */
   #showSources() {
-    const joints = Object.entries(Object.groupBy(this.#sources, ({ joint }) => joint));
-    fill(this.#parts.sources, joints.map(([joint, sources]) => el("ul", { "aria-label": `Files for the ${joint}` }, sources.map((source) => this.#tile(source)))));
+    const joints = [...new Set(this.#sources.map(({ joint }) => joint))];
+    fill(this.#parts.sources, joints.map((joint) => el("ul", { "aria-label": `Files for the ${joint}` }, this.#sources.filter((source) => source.joint === joint).map((source) => this.#tile(source)))));
   }
 
   #tile(source) {

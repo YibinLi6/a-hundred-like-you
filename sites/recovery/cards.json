@@ -661,7 +661,7 @@
     "goals": ["knee-transport", "hip-transport"],
     "situations": ["after"],
     "when": "weeks 6 to 12",
-    "topics": ["fly", "flying", "flight", "plane", "airport", "airport alarm", "holiday", "travel", "long journey", "long trip", "train", "abroad"],
+    "topics": ["fly", "flying", "flight", "plane", "airport", "airport alarm", "holiday", "travel", "long journey", "long trip", "public transport", "abroad"],
     "appliesTo": "People in England after a planned new knee or hip.",
     "limits": "Long trips can cause a blood clot, more so if you are over 60. If one can't wait, get up or stop about every hour, walk a little and drink water. No study has settled this, and surgeons differ, so ask yours before you book. Tell the airline and your insurer. A new joint can set off airport alarms.",
     "source": "Royal National Orthopaedic Hospital, guide to hip and knee replacement",
