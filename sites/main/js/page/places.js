@@ -41,6 +41,7 @@ export class Places {
     this.#onGo = onGo;
     this.#mark = mark;
     addEventListener("popstate", ({ state }) => {
+      for (const over of document.querySelectorAll("dialog[open]")) over.close(); // or it would lie over another scene
       if (state?.place) this.#show(this.#fit(this.#placeOf(state)));
       else setTimeout(() => this.#open()); // after the browser has moved the focus in its own way
     });

@@ -116,6 +116,23 @@ export function troubleHands(world) {
     assert.match(await textOf(page, "#heard .band"), /Can you kneel down and get up again\?/);
   });
 
+  // The list of the desks fills the window. Back changes what lies behind it, unseen, and with the next one they have
+  // left the page.
+  test("the browser's Back closes a panel that lies over the page", async (t) => {
+    const page = await openPage(t, world.sites, { kept: visitWith(GOALS), place: { scene: "heard" } });
+    await page.getByRole("button", { name: /^Next: / }).click();
+    await answered(page);
+    for (const button of ["#asked", "#ai"]) {
+      await page.locator(button).click();
+      await page.locator("dialog[open]").waitFor();
+      await page.goBack();
+      await scene(page, "heard");
+      assert.equal(await page.locator("dialog[open]").count(), 0, button);
+      await page.goForward();
+      await answered(page);
+    }
+  });
+
   test("a picture that only one joint has leaves no empty line when it is the other joint", async (t) => {
     const page = await openPage(t, world.sites);
     await page.getByRole("button", { name: "My knee" }).click();
