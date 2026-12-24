@@ -10,7 +10,7 @@
 // there a phrase counts unless somebody plainly says no ("no chest pain", with nothing but the small
 // words of the line `between` in between), or tells an old story about somebody else.
 
-import { HAN, inClauses, patternOf, plain } from "../phrases.js";
+import { HAN, inClauses, lastWordsOf, patternOf, plain } from "../phrases.js";
 
 const SENTENCE = /(?<=[.!?…])\s+|(?<=[。！？])|\n+/u;
 const DENIED_WITHIN = 3; // words between "no" and what it is about. In Chinese it stands right before
@@ -22,17 +22,26 @@ export const sentencesIn = (text) => String(text ?? "").split(SENTENCE).filter((
 
 const made = new WeakMap(); // the patterns of a language, made when they are first needed
 
-// With an index, only that one of a line that is a list.
-function phrasesOf(words, line, index = "") {
-  const phrases = index === "" ? words[line] : words[line][index];
-  if (!phrases) return null;
+// phrasesIn gives the phrases for a pattern, or null when there are none.
+function patternFor(words, key, phrasesIn) {
   if (!made.has(words)) made.set(words, new Map());
-  const patterns = made.get(words), key = `${line} ${index}`;
+  const patterns = made.get(words);
   if (!patterns.has(key)) {
-    const source = patternOf(phrases, words);
-    patterns.set(key, new RegExp(HAN.test(source) ? source : `(?<=^| )(?:${source})(?= |$)`, "gu"));
+    const phrases = phrasesIn(), source = phrases && patternOf(phrases, words);
+    patterns.set(key, source ? new RegExp(HAN.test(source) ? source : `(?<=^| )(?:${source})(?= |$)`, "gu") : null);
   }
   return patterns.get(key);
+}
+
+// With an index, only that one of a line that is a list.
+const phrasesOf = (words, line, index = "") => patternFor(words, `${line} ${index}`, () => (index === "" ? words[line] : words[line][index]));
+
+// The gaps that allow only small words make the pattern of a line long, and it takes a while to make one. Most
+// messages are about a knee and hold not one of the words that these phrases end in, so those are looked for first.
+function mayStandIn(text, words, line) {
+  const isLong = () => typeof words[line] === "string" && /…,?\w/.test(words[line]);
+  const last = patternFor(words, `${line} ends`, () => (isLong() ? lastWordsOf(words[line]) : null));
+  return !last || text.search(last) >= 0;
 }
 
 const isWithin = (one, other) => one !== other && other.from <= one.from && other.to >= one.to && other.to - other.from > one.to - one.from;
@@ -53,6 +62,7 @@ export class Reading {
 
   // Where the phrases of a line stand in a text: [{ from, to, gaps }].
   #find(line, text = this.text, index) {
+    if (!mayStandIn(text, this.#words, line)) return [];
     const pattern = phrasesOf(this.#words, line, index);
     const places = [];
     if (!pattern) return places;

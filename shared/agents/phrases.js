@@ -34,6 +34,15 @@ export const plain = (text) => readAs(text).text;
 /** A sentence as it is read when its commas count: "dont drive / call 999". */
 export const inClauses = (sentence) => sentence.split(CLAUSE).map(plain).filter(Boolean).join(" / ");
 
+/**
+ * The last word of every phrase of a line, as a line. No phrase stands in a text that has none of them, and that is
+ * much quicker to find out than with the whole pattern of a long line. Null when a phrase ends in a gap.
+ */
+export function lastWordsOf(line) {
+  const last = [line].flat().join(" | ").trim().split(/\s*[|\n]\s*/).map((phrase) => phrase.split(/\s+/).at(-1));
+  return last.some((token) => /^[…_]/.test(token)) ? null : [...new Set(last)].join(" | ");
+}
+
 /** The source of a pattern for the phrases of a line. words are the other lines, for @ to point to. */
 export function patternOf(line, words = {}) {
   const phrases = [line].flat().join(" | ");
