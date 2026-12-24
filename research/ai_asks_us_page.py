@@ -25,7 +25,7 @@ def how_far(alone, asking):
     for without, about in pairs(alone, asking):
         ways = [(f"**{about['name']}, when it asks us**", about["asks_us"]), (f"{about['name']}, on its own", without["first"]),
                 ("The same, thinking first", without.get("thinking", {}))]
-        if some_of(about["asks_us"], alone):  # then the two can't be compared, so this is the same AI on the same people
+        if about["on_its_own"]["questions"] < without["first"]["questions"]:  # not the same people, so here they are as well
             ways.insert(1, (f"{about['name']}, on its own", about["on_its_own"]))
         rows += [(name + some_of(counted, alone), counted) for name, counted in ways if "off_by" in counted]
         rows += [("The same, asked in the visitors' words", about["same_words_alone"])] if "same_words_alone" in about else []
