@@ -99,6 +99,12 @@ for (const width of [1440, 390, 360, 320, 260]) {
   });
 }
 
+test("on a phone with everything twice as large nothing sticks out or lies on something else", { skip }, async (t) => {
+  const page = await open(t, { viewport: { width: 195, height: 422 } });
+  const { broken, ...others } = await page.evaluate(faults, 195), { broken: none, ...right } = NONE; // a date is longer than such a line
+  assert.deepEqual(others, right);
+});
+
 test("on a phone each cell about a danger says what it is", { skip }, async (t) => {
   const page = await open(t, { viewport: { width: 390, height: 844 } });
   const names = await page.locator(".questions tbody tr").evaluateAll((rows) => rows.map((row) => [...row.querySelectorAll("td")].map((cell) => getComputedStyle(cell, "::before").content)));
