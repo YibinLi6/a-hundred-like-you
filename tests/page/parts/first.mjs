@@ -377,12 +377,12 @@ export function first(world) {
 
   test("a phone whose browser asks for another language has its button in the first picture, nothing moves later, and an early tap counts", async (t) => {
     for (const [locale, code, name] of [["es-ES", "es", "En español"], ["zh-CN", "zh", "中文"]]) {
-      for (const [width, height] of [[390, 844], [360, 640], [320, 568]]) {
+      for (const [width, height, taps] of [[390, 844], [360, 640], [320, 568], [390, 844, true]]) {
         const { before, letGo } = holdBack("**/js/main.js");
         const page = await opening(t, world.sites, before, undefined, { width, height, locale });
         const button = page.getByRole("button", { name }), places = () => page.evaluate(() => document.fonts.ready.then(() => [".top", "#arrive h1", "#ask"].map((part) => { const { top, bottom } = document.querySelector(part).getBoundingClientRect(); return [top, bottom]; })));
         await button.waitFor();
-        const early = await places(), taps = width === 390;
+        const early = await places();
         if (taps) await button.click();
         assert.equal(await page.locator("#language.held").count(), taps ? 1 : 0);
         letGo();
@@ -483,10 +483,11 @@ export function first(world) {
       const page = await opening(t, world.sites, async (page) => {
         page.on("console", (message) => { if (message.type() === "error" && !message.text().startsWith("Failed to load resource")) logged.push(message.text()); });
         await page.route(`**/js/${file}`, async (route) => { begin(); await stopped; await route.abort(); });
-      }, /Failed to (load|fetch)|ERR_FAILED/);
+      }, /Failed to (load|fetch)|ERR_FAILED/, { locale: "es-ES" });
       const tell = (event) => page.evaluate((kind) => { dispatchEvent(new PageTransitionEvent(kind, { persisted: true })); }, event);
       const trouble = page.getByText("The page could not load all of its parts. Please check your connection.");
       await begun;
+      await page.locator("#language").waitFor(); // js/early.js is there. It has to notice that somebody leaves
       await tell("beforeunload");
       stop();
       await page.waitForTimeout(500);
