@@ -145,9 +145,9 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
     caption.scrollTop = 0; // a browser remembers how far down somebody was in the words before
   }
 
-  // A caption never covers more of the page than a few lines (--caption-lines). What does not fit is
-  // one tap away. It ends with a whole sentence where that is possible. But where somebody is told to
-  // call for help, every number stands there at once: on a button above, or the words are not cut.
+  // A caption never covers more of the page than a few lines (--caption-lines), or a third of the window where
+  // that keeps a sentence whole. What does not fit is one tap away. But where somebody is told to call for help,
+  // every number stands there at once: on a button above, or the words are not cut.
   let shown = [], isWhole = false;
 
   function fit() {
@@ -190,8 +190,13 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
       if (high() <= most) fits = some;
       else tooMany = some;
     }
-    const words = pieces.map((piece) => piece.textContent ?? piece), kept = pieces.slice(0, cutAt(words, fits));
-    if (endsSentence(words[kept.length - 1])) return fill(line, kept, rest);
+    const put = (count) => fill(line, count < pieces.length ? [pieces.slice(0, count), rest] : shown);
+    const words = pieces.map((piece) => piece.textContent ?? piece), end = cutAt(words, fits, (count) => {
+      put(count);
+      return element.offsetHeight <= document.documentElement.clientHeight / 3;
+    });
+    if (end === pieces.length || endsSentence(words[end - 1])) return put(end);
+    const kept = pieces.slice(0, end);
     const last = kept.at(-1), bare = (text) => text.replace(/[\s.,;:(，、；：（]+$/, "");
     if (last && !last.nodeType) kept.splice(-1, 1, last.changed?.(bare) ?? bare(last)); // words in another language are a sentence of their own
     fill(line, kept, "… ", rest);
