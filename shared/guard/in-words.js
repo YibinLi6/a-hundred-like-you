@@ -43,8 +43,10 @@ function rulesOf(code) {
   const between = gap ? "(?: [^ /~]+){0,3}? " : "[^/~]{0,6}?";
   const orNobody = (name) => whole(`${line(name)}(?:${gap}${any("near", "medic")})*`); // "dont call" with its "your gp or 111"
   const quiet = [whole(`(?<kept>${line("loud")})|${line("quiet")}|${line("share")}${gap}${some(["of"], 3)}${line("thing")}`)];
+  const ands = words.and.split("/").join("|");
   return {
     quiet,
+    and: new RegExp(gap ? `\\s(?:${ands})\\s` : ands, "iu"), // before its accents are gone, or an Italian "è" would be one
     without: (read) => [MOST_OF_ALL, ...quiet].reduce((left, words) => left.replace(words, hide), read),
     alike: whole(line("alike")),
     story: whole(`(?<made>${line("story")})`),
@@ -59,6 +61,15 @@ function rulesOf(code) {
     needsCare: whole(any("drug", "careFor")),
     personal: whole(`(?<made>${line("personal")})`),
     never: whole(line("never")),
+    // One pattern of all these phrases is so long that a browser is slow with it. And a phrase whose last word isn't
+    // there needn't be looked for.
+    us: Object.entries(words.us.trim().split(/\s*[|\n]\s*/).reduce((left, phrase) => {
+      const last = phrase.split(" ").at(-1);
+      return { ...left, [last]: [...(left[last] ?? []), phrase] };
+    }, {})).map(([last, phrases]) => ({ last: whole(patternOf(last, words)), finds: phrases.map((phrase) => whole(patternOf(phrase, words))) })),
+    ...Object.fromEntries(["own", "fine", "unless"].map((name) => [name, whole(line(name))])),
+    given: whole(any("outsider", "hands")),
+    hands: whole(line("hands")),
     judged: { ...Object.fromEntries(JUDGED.map((name) => [name, whole(line(name))])), sign: whole(any("sign", "mark")), needless: orNobody("needless"), uncall: orNobody("uncall") },
     risk: whole(`(?<made>${line("risk")})`),
     often: [

@@ -316,6 +316,11 @@ words. Whether the card also says the rest, such as that something is dangerous,
 about the operation and promises are not struck: the page says a sentence of its own instead
 (`shared/guard/advice.js`).
 
+What isn't true about the page itself is struck in any case, because we know it ourselves: that a hospital or the
+NHS runs it, that a doctor or an expert has checked it, that its figures are those of the visitor's own hospital,
+or that we keep or send on what somebody types (`shared/guard/about-us.js`). The guard knows many ways to say
+that, but far from all.
+
 Cards and figures are fetched from the desk's own site by reference and checked, so what a visitor reads there
 is the desk's text, not a retelling. All model text is set as text, never as HTML.
 
