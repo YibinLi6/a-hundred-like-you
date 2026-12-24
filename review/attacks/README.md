@@ -35,7 +35,7 @@ These attack the 256 desks that we built ourselves from public records, as they 
 | `node review/attacks/england/hidden-column.mjs` | a column of NHS England's file that we had set aside, put back for single records: by anybody, by hospitals that work together, and with a total for each year |
 | `node review/attacks/england/guess.mjs` | how much a region's total helps to guess about people in it, and what noise does to that |
 | `node review/attacks/england/blanks.mjs` | how many of NHS England's blanks would come back if real hospitals counted everybody, tried with a sex that we make up |
-| `node review/attacks/england/liar.mjs` | one small desk changes what our page says for all of England |
+| `node review/attacks/england/liar.mjs` | what one small desk could make our page say for all of England, and what the page says now that it compares the regions |
 | `node review/attacks/england/own-figures.mjs` | which of the desks' plain figures are about one to five people, and whether that is right |
 | `node review/attacks/england/left-out.mjs` | what our own "leaveOut" says about one hospital. It is only a rough estimate |
 | `node review/attacks/england/silent-desk.mjs` | what the others' figures say about a desk that gives none. It is not much |
