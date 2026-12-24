@@ -56,7 +56,7 @@
 .switch.huge { flex: 1 1 100%; }
 .switch.huge button { padding: 3.25rem 2rem 3.5rem; font-size: var(--t-poster); }
 .switch.huge button + button { border-inline-start: var(--line) solid var(--ink); }
-.heard .stand { flex: 1 0 auto; min-height: 17rem; --cut: .25; }
+.heard .stand { flex: 1 0 auto; min-height: 16.5rem; --cut: .25; }
 
 /* --- 3. About you --------------------------------------------------------------------------------- */
 
