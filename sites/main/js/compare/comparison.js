@@ -12,7 +12,7 @@ import { joined } from "../../agents/caption.js";
 import { sentencesIn } from "../sentences.js";
 import { since } from "../since.js";
 import { comparisonIn, learn as learnAsks } from "./asks.js";
-import { AGE, GROUPS, Groups, isClose, WHY } from "./groups.js";
+import { AGE, apart, GROUPS, Groups, WHY } from "./groups.js";
 import { learn, sentencesOn } from "./sentences.js";
 
 const UNASKED = "unasked";
@@ -125,22 +125,24 @@ export class Comparison {
     if (by === AGE && !await groups.learnAges(question, mine())) return null;
     const ends = groups.ends(question, by, value), isNamed = ends.length > 0 && ends[0] === value;
     if (!ends.length) return null;
-    const isHardly = by === AGE && isNamed && isClose(groups.everybody(question, by, value), this.#visit.count.answer(id).everyone);
-    const how = { ends, isNamed, isHardly, hasAll: Object.keys(GROUPS[by]).every((one) => groups.everybody(question, by, one)), ending, before };
+    const away = by === AGE && isNamed ? apart([groups.everybody(question, by, value), this.#visit.count.answer(id).everyone], { isPart: true }) : null;
+    const how = { ends, isNamed, away, hasAll: Object.keys(GROUPS[by]).every((one) => groups.everybody(question, by, one)), ending, before };
     return this.#tell(say.by(by, how), () => say.by(by, { ...how, likeYou: this.#alike(question, by, isNamed ? value : null) }));
   }
 
   /**
-   * Whether the people who are like the visitor otherwise can be told apart by a fact: null, or { isHardly }, whether the
-   * figure of an age is much the same as that of all people like them. `value` is the group that somebody has named. How it was
-   * before the operation is told of everybody: there are few people who are like somebody in all but that.
+   * Whether the people who are like the visitor otherwise can be told apart by a fact: null, or { away }, how far their
+   * figures lie apart, as apart() in groups.js says it. `value` is the group that somebody has named, and an age is held
+   * against all people like them. How it was before the operation is told of everybody: there are few people who are like
+   * somebody in all but that.
    */
   #alike(question, by, value) {
     const groups = this.#groups, shown = this.#visit.shown(question.id), mine = shown?.answer.steps[shown.step];
     if (!mine || shown.group === "everyone" || by === "now" || !Object.keys(mine.match).some((fact) => fact !== by) || !this.#sentences(question).canBeLikeYou) return null;
     const needed = by !== AGE ? groups.ends(question, by, value) : value ? [value] : Object.keys(GROUPS[AGE]);
     const found = needed.map((one) => groups.otherwise(question, mine, by, one));
-    return found.every(Boolean) ? { isHardly: by === AGE && isClose(found[0], mine) } : null;
+    if (!found.every(Boolean)) return null;
+    return { away: by === AGE && value ? apart([found[0], mine], { isPart: true }) : apart(found) };
   }
 
   /**

@@ -8,7 +8,7 @@
 // hospital's own records", "Your surgeon says so". What a visitor heard from theirs may be said again.
 
 import { callsForHelp } from "../agents/help.js";
-import { readAs } from "../agents/phrases.js";
+import { matchesOf, readAs } from "../agents/phrases.js";
 import { hide, isWarning, rulesFor } from "./in-words.js";
 
 const SENTENCE = /[^.!?…。！？\n]+[.!?…。！？]*/gu;
@@ -38,23 +38,23 @@ export function findStories(text) {
       const loud = without(read);
       const end = index + sentence.trimEnd().length;
       const found = Object.entries({ story, source }).flatMap(([kind, find]) => {
-        const match = [...loud.matchAll(find)][0];
+        const [match] = matchesOf(loud, find);
         return match ? [{ start: index + at[match.index], end, kind, key: `${kind}:${match.groups.made}` }] : [];
       });
       const said = read.replace(denied, hide);
-      for (const find of [vouched, heard]) for (const { index: from, groups: { made } } of [...said.matchAll(find)].slice(0, 1)) {
+      for (const find of [vouched, heard]) for (const { index: from, groups: { made } } of matchesOf(said, find).slice(0, 1)) {
         const isHeard = find === heard;
         const who = made.match(judged.place)?.[0].slice(0, 4); // "cerrahım" and "cerrahınız" are one surgeon
         found.push({ start: index + clauseAround(sentence, at[from]).start, end, kind: "word", key: `word:${isHeard ? who : made}`, isHeard });
       }
-      if (!isTalk) for (const { index: from, groups: { made } } of loud.matchAll(danger)) {
+      if (!isTalk) for (const { index: from, groups: { made } } of matchesOf(loud, danger)) {
         const clause = clauseAround(sentence, at[from]);
         if (isWarning(sentence, readAs(sentence.slice(clause.start, at[from + made.length - 1] + 1)).text)) continue;
         found.push({ start: index + clause.start, end: index + clause.end, kind: "risk", key: `risk:${made}`, isTopic: true });
       }
       // Half an order would be another order, so the whole sentence goes.
-      const advice = isTalk || read.search(needsCare) < 0 ? null : [...read.replace(careful, "~").matchAll(care)][0]?.groups.made;
-      const asksFor = isNever ? null : [...read.matchAll(personal)][0]?.groups.made;
+      const advice = isTalk || read.search(needsCare) < 0 ? null : matchesOf(read.replace(careful, "~"), care)[0]?.groups.made;
+      const asksFor = isNever ? null : matchesOf(read, personal)[0]?.groups.made;
       const start = index + sentence.search(/\S/);
       if (advice && !isByHelp()) found.push({ start, end, kind: "care", key: `care:${advice}` });
       if (asksFor) found.push({ start, end, kind: "personal", key: `personal:${asksFor}` });

@@ -102,7 +102,8 @@ Twelve people in colour kneel and plant tulips, thirty pale ones kneel, and the 
 - **Why 12 and not 30?** Below the hundred, the figure is counted again: for everyone, for people who
   could not kneel before either, for people with a disability, for women, and last for people like the
   visitor. A tap puts one of these groups on the stage. The page calls nothing a cause. It says: "Nobody
-  can say what caused it. These people only had this in common with you."
+  can say what caused it. Compare each row with the first one." Sorted by size, the rows would look like
+  steps that add up, so they stand in the order in which the visitor was asked.
 - **And for men? Over 80?** The guide counts again for whomever somebody asks about, with an AI or without,
   and goes there with them.
 - **Your age.** We don't ask about it. The same part shows the same people at each of four ages, and

@@ -4,7 +4,7 @@
 // the visitor's own hospital. We keep nothing that somebody types or taps, and we pass none of it on to a hospital.
 // So a sentence that says otherwise goes, whatever card stands beside it.
 
-import { readAs } from "../agents/phrases.js";
+import { matchesOf, readAs } from "../agents/phrases.js";
 import { hide, rulesFor } from "./in-words.js";
 
 const SENTENCE = /[^.!?…。！？\n]+[.!?…。！？]*/gu;
@@ -35,7 +35,7 @@ export function findAboutUs(text) {
       if (clauses.some(({ clause, isIf }) => isIf && clause.search(given) >= 0)) return [];
       // "Show your surgeon what this page says"
       return clauses.filter(({ clause, isFree, isIf }) => !isFree && !isIf && clause.search(hands) !== 0).map(({ clause }) => clause.replace(fine, hide))
-        .flatMap((clause) => [...us.filter(({ last }) => clause.search(last) >= 0).flatMap(({ finds }) => finds), own].flatMap((find) => [...clause.matchAll(find)].map(([made]) => ({ ...place, key: `us:${made}`, isOfHospital: find === own }))));
+        .flatMap((clause) => [...us.filter(({ last }) => clause.search(last) >= 0).flatMap(({ finds }) => finds), own].flatMap((find) => matchesOf(clause, find).map(([made]) => ({ ...place, key: `us:${made}`, isOfHospital: find === own }))));
     });
   });
 }
