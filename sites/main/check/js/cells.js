@@ -49,7 +49,7 @@ export class Cells {
   read(cell) {
     const bins = {};
     let rest = Math.floor(cell / this.levels);
-    for (const { name, bins: all } of this.layout.traits.toReversed()) {
+    for (const { name, bins: all } of [...this.layout.traits].reverse()) {
       bins[name] = all[rest % all.length];
       rest = Math.floor(rest / all.length);
     }

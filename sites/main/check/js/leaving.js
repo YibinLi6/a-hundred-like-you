@@ -35,12 +35,15 @@ export class Leaving {
 
   /** What left since then, one entry for each website: [{ host, files: [address], words: [text] }]. */
   since(time) {
-    const sites = Map.groupBy(this.#entries.filter((entry) => entry.time >= time), ({ host }) => host);
-    return [...sites].map(([host, entries]) => ({
-      host,
-      files: [...new Set(entries.map(({ address }) => address))],
-      words: entries.map(({ words }) => words).filter((words) => words !== null),
-    }));
+    const left = this.#entries.filter((entry) => entry.time >= time);
+    return [...new Set(left.map(({ host }) => host))].map((host) => {
+      const entries = left.filter((entry) => entry.host === host);
+      return {
+        host,
+        files: [...new Set(entries.map(({ address }) => address))],
+        words: entries.map(({ words }) => words).filter((words) => words !== null),
+      };
+    });
   }
 }
 
