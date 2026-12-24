@@ -116,7 +116,7 @@ async function openWindow(t, { kind, browser }, screen) {
     } catch (error) {
       throw new Error(`${name}: ${error.message}`, { cause: error });
     } finally {
-      if (options.pictures) await takePicture(page, `${kind}-${screen}-${name.replaceAll(" ", "-")}.png`).catch(console.error);
+      if (options.pictures) await takePicture(page, `${kind}-${screen}-${name.replace(/[^\p{L}\p{N}]+/gu, "-")}.png`).catch(console.error); // Windows has no ? in the name of a file
     }
   };
   return { page, step };
