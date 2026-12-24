@@ -80,6 +80,19 @@ test("a statistic in words is struck as well", () => {
   for (const sentence of IN_WORDS) assert.ok(guard(sentence).some(({ type }) => type === "struck"), sentence);
 });
 
+test("that everybody recovers differently may be said, and that everybody recovers may not", () => {
+  const isStruck = (sentence) => guard(sentence).some(({ type }) => type === "struck");
+  const honest = [
+    "Everyone recovers differently, so I can't give you a day.", "Each patient heals in their own time.", "No two people heal alike.", "Todos se recuperan a su propio ritmo.", "每个人恢复得不一样。", "Alle erholen sich unterschiedlich schnell.", "Das ist bei jedem anders.",
+    "Chacun récupère à son rythme.", "Ognuno guarisce a modo suo.", "Cada pessoa recupera ao seu ritmo.", "Każdy wraca do zdrowia w swoim tempie.", "Fiecare se recuperează în ritmul său.", "Herkes kendi hızında iyileşir.",
+  ];
+  const madeUp = [
+    "Everybody recovers completely in their own time.", "Everyone walks again at their own pace.", "Todos se recuperan del todo, cada uno a su ritmo.", "所有人都恢复得很好。", "Jeder erholt sich gut.", "Tout le monde récupère complètement, chacun à son rythme.",
+    "Tutti guariscono in un anno.", "Toda a gente recupera bem.", "Każdy wraca do zdrowia w ciągu roku.", "Toată lumea se recuperează bine.", "Bütün hastalar iyileşir.",
+  ];
+  assert.deepEqual([honest.filter(isStruck), madeUp.filter((sentence) => !isStruck(sentence))], [[], []]);
+});
+
 // {y} an age, {k} a small number, {m} a larger one, {d} a day of the month.
 const EVERYDAY = [
   "In 24 hours you may see.", "Call 999 now, or 111 if you are not sure.", "Your operation is on {d} March 2027.", "You have {k} goals on the page.", "Step {k} of {m}.", "Question {k} of {m}.", "Take {k} in 24 hours.", "Samaritans are on 116 123.",
