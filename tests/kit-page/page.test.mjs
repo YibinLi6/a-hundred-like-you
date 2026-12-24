@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { after, test } from "node:test";
 import { AGAIN } from "../../sites/main/kit/js/ask/json.js";
+import { tellLoops } from "../loops.mjs";
 import { browser, openWorld, skip } from "./world.mjs";
 
 let world, opening;
@@ -25,6 +26,7 @@ async function open(t, { width = 1440, height = 900, still = true, expected = /$
     await context.close();
     assert.deepEqual(errors, []);
   });
+  await tellLoops(page);
   await page.goto(`${world.origins.main}/kit/`);
   await page.waitForSelector("#whom option", { state: "attached" });
   await page.waitForSelector(".door");
@@ -57,7 +59,7 @@ test("by keyboard alone: three presses, and the third brings the answer", { skip
 // A browser reports an error if a page begins to watch the size of an element while others hear of theirs, and
 // the new one lies further out. The drawings here begin whenever their files have come.
 test("a drawing can begin at any moment without an error in the console", { skip }, async (t) => {
-  const page = await open(t);
+  const page = await open(t, { expected: /^ResizeObserver loop/ }); // once, on purpose
   const { atOnce, inAFrame, drawn } = await page.evaluate(async () => {
     const { Frames } = await import("/kit/js/frames.js");
     const box = (around) => Object.assign(around.appendChild(document.createElement("div")), { textContent: "" });

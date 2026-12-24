@@ -15,7 +15,7 @@ const { OTHER_LANGUAGES } = await load("shared/agents/other-languages.js");
 const { learnAsks } = await load("shared/agents/asks.js");
 
 // What asks.js can tell apart.
-const KINDS = ["sheet", "hospital", "went", "worse", "evidence", "onEvidence", "may", "howTo", "onRecovery", "compare", "meaning", "behind", "alike", "wrong", "safe", "coward", "afraid", "owner", "source", "guide", "page", "privacy"];
+const KINDS = ["sheet", "hospital", "went", "worse", "evidence", "onEvidence", "may", "howTo", "onRecovery", "compare", "meaning", "behind", "alike", "wrong", "safe", "ill", "doctor", "without", "science", "bare", "coward", "afraid", "owner", "source", "guide", "page", "privacy"];
 const TOOLS = ["goal_finder", "sheet_writer", "website_look", "website_show_answer", "evidence", "recovery", "my_hospital_desk", "website_count_people_like"];
 await learn("es");
 await learnAsks();

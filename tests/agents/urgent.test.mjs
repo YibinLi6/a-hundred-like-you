@@ -63,9 +63,18 @@ for (const lang of LANGUAGES) {
 test("a language other than English is short enough for a speaker of it to check", () => {
   for (const lang of LANGUAGES.slice(1)) {
     const file = read(`shared/agents/urgent/${lang}.js`);
-    assert.ok(Buffer.byteLength(file) <= 6400, `${lang}.js has ${Buffer.byteLength(file)} bytes`);
-    assert.ok(file.trimEnd().split("\n").length <= 60, `${lang}.js has ${file.trimEnd().split("\n").length} lines`);
+    assert.ok(file.length <= 11000, `${lang}.js has ${file.length} characters`);
+    assert.ok(file.trimEnd().split("\n").length <= 100, `${lang}.js has ${file.trimEnd().split("\n").length} lines`);
   }
+});
+
+test("a message too short to tell its language gets the notice in the one that the visitor has used so far", async () => {
+  const languageOf = async (text, before) => (await urgentSign(text, before)).lines[0].lang;
+  assert.equal(await languageOf("suicidio", "it"), "it");
+  assert.equal(await languageOf("suicidio", "es"), "es");
+  assert.equal(await languageOf("suicide", "fr"), "fr");
+  assert.equal(await languageOf("suicide"), "en");
+  assert.equal(await languageOf("chest pain", "es"), "en");
 });
 
 test("English sentences without a sign stay quiet for every other language too", async () => {

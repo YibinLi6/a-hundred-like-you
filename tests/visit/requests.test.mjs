@@ -33,6 +33,23 @@ test("the joint in front is set as the language sets it", async () => {
 
 test("what they mean goes along when their words don't name it", async () => {
   assert.equal(await asked("What helps?", "evidence"), "New knee, kneel down and get up again: What helps?");
+  const spanish = { first: "Quiero volver a arrodillarme en el huerto. Me operan de la rodilla." };
+  assert.equal(await asked("¿Qué es lo que más ayuda?", "evidence", spanish), "Prótesis de rodilla, quiero volver a arrodillarme en el huerto: ¿Qué es lo que más ayuda?", "in the middle of a line, and so with a small letter");
+  assert.equal(await asked("什么最有帮助？", "evidence", { first: "我想在花园里跪下来种花。我要换膝关节。" }), "换膝关节，我想在花园里跪下来种花：什么最有帮助？");
+});
+
+test("a question that says what it is about goes without the goal, or a desk would answer that", async () => {
+  for (const [words, desk, request, first = KNEE] of [
+    ["What helps against constipation?", "recovery", "New knee: What helps against constipation?"],
+    ["Does losing weight help?", "evidence", "New knee: Does losing weight help?"],
+    ["What if I don't have the operation?", "evidence", "New knee: What if I don't have the operation?"],
+    ["Can't I just take tablets instead?", "evidence", "New knee: Can't I just take tablets instead?"],
+    ["When will my surgeon see me?", "recovery", "New knee: When will my surgeon see me?"],
+    ["¿Cuándo me verá el cirujano?", "recovery", "Prótesis de rodilla: ¿Cuándo me verá el cirujano?", "Quiero volver a arrodillarme en el huerto. Me operan de la rodilla."],
+    ["医生什么时候见我？", "recovery", "换膝关节：医生什么时候见我？", "我想在花园里跪下来种花。我要换膝关节。"],
+    ["¿Qué ayuda contra el estreñimiento?", "recovery", "Prótesis de rodilla: ¿Qué ayuda contra el estreñimiento?", "Quiero volver a arrodillarme en el huerto. Me operan de la rodilla."],
+    ["便秘怎么办？", "recovery", "换膝关节：便秘怎么办？", "我想在花园里跪下来种花。我要换膝关节。"],
+  ]) assert.equal(await asked(words, desk, { first }), request);
 });
 
 test("of two questions each desk gets its own", async () => {

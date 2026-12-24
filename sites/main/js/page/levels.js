@@ -3,7 +3,7 @@
 
 import { sayChange } from "../../count/sentences.js";
 import { othersOf } from "../../kit/lib/layout.js";
-import { el, fill } from "../../ui/dom.js";
+import { el, fill, onResize } from "../../ui/dom.js";
 import { curly } from "../../ui/parts.js";
 import { t, together } from "../../ui/translate.js";
 import { line } from "./figures.js";
@@ -43,6 +43,6 @@ export function levels(page) {
     }));
   }
 
-  new ResizeObserver(() => { if (last && element.offsetParent) draw(last); }).observe(document.documentElement);
+  onResize(document.documentElement, () => { if (last && element.offsetParent) draw(last); });
   return { element, draw };
 }

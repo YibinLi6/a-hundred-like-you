@@ -29,10 +29,17 @@ async function open(t, world, { before = async () => {}, company = refused, ...o
       await before(page);
     },
   });
-  /** Who got to see this key: the origins of all requests that hold it. */
+  /**
+   * Who got to see this key: the origins of all requests that hold it. On this computer, and nowhere else, the runtime
+   * also writes a new key into a cookie (canUseByokCookie in byok.js). Until we have cleared it, it goes along to
+   * the page's own files.
+   */
   const holders = async (key) => {
     const found = new Set();
-    for (const request of requests) if (JSON.stringify([request.url(), request.postData(), await request.allHeaders()]).includes(key)) found.add(new URL(request.url()).origin);
+    for (const request of requests) {
+      const { origin } = new URL(request.url()), { cookie, ...headers } = await request.allHeaders();
+      if (JSON.stringify([request.url(), request.postData(), headers, origin !== world.sites.origins.main && cookie]).includes(key)) found.add(origin);
+    }
     return [...found];
   };
   return { page, holders, requests };
@@ -84,6 +91,17 @@ export function setup(world) {
       }
     });
   }
+
+  test("a copy of the page without a free AI does not offer one", async (t) => {
+    const { page } = await open(t, world, { before: (page) => page.route("**/agent-manifest.json", async (route) => {
+      const response = await route.fetch(), manifest = await response.json();
+      delete manifest.llm_router.publisher_funded;
+      await route.fulfill({ response, json: manifest });
+    }) });
+    await page.getByRole("button", { name: "Set up the AI guide" }).click();
+    await page.locator(COMPANY).waitFor();
+    assert.doesNotMatch(await textOf(page, "dialog.setup"), /free allowance/);
+  });
 
   test("a key goes to its company and nowhere else", async (t) => {
     const { page, holders } = await open(t, world), key = `test-key-${NOT_A_REAL_KEY}`;

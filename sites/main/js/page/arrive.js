@@ -1,7 +1,7 @@
 // Scene 1: what do you want to do again? The scene itself is in index.html, so it can be read before
 // any script is there. Until the page is whole, js/early.js keeps what is tapped.
 
-import { fill, fitToText } from "../../ui/dom.js";
+import { fill, fitToText, onResize } from "../../ui/dom.js";
 import { t } from "../../ui/translate.js";
 
 const WITHOUT_AI = t`No AI: the page looks for words it knows. What you type stays here.`;
@@ -24,9 +24,10 @@ export function arrive() {
     const { offsetTop, height } = visualViewport, { bottom } = send.getBoundingClientRect();
     if (more > before && bottom - more + before <= offsetTop + height) send.scrollIntoView({ block: "nearest", behavior: "instant" });
   }
-  new ResizeObserver(makeRoom).observe(box);
-  addEventListener("resize", makeRoom); // in another window the empty box has another height
   if (!CSS.supports("field-sizing", "content")) box.addEventListener("input", () => fitToText(box));
+  box.addEventListener("input", makeRoom);
+  onResize(box, makeRoom); // its letters may come late
+  addEventListener("resize", makeRoom); // in another window the empty box has another height
   /** Other words stand in the box, and nobody has typed them. */
   const write = (words) => {
     box.value = words;

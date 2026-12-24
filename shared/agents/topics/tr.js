@@ -15,7 +15,7 @@ export default {
   sleeping: "uyu*/yastık*/yastığ*/yatak* | yan/yana yat* | sırt/yüz üstü",
   swelling: "şiş*/morar*/morluk*/buz",
   constipation: "kabız*/müshil*/bağırsak*/dışkı* | büyük tuvalet* | tuvalete çıkamıyorum/gidemiyorum/çıkamadım | büyük abdest*",
-  "pass water": "idrar*/işemek/işeyemiyorum/işerken/işiyorum/çiş*/mesane*/sonda | küçük tuvalet*",
+  "pass water": "küçük tuvalet* | idrar*/işemek/işeyemiyorum/işerken/işiyorum/çiş*/mesane*/sonda",
   precautions: "eğil*/bük* | bacak bacak üstüne | bacaklar* çapraz* | alçak sandalye*/koltuk*/tabure* | çıkık/yasak*/kaçın* | tuvalete/klozete otur* | yerden … al*/kaldır*",
   stick: "baston*/değnek*/değneğ*/yürüteç*/yürüteci*",
   housework: "temizlik*/süpür*/ütü*/yemek | ev iş* | ağır … kaldır*/taşı*",

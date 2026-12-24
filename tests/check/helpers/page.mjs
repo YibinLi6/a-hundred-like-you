@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { after, before } from "node:test";
 import { chromium } from "playwright-core";
+import { tellLoops } from "../../loops.mjs";
 import { NEEDS_DATA } from "../../needs.mjs";
 import { openSite } from "./site.mjs";
 
@@ -59,6 +60,7 @@ export async function openPage(t, site, { hash = "", width = 1440, height = 900,
     assert.deepEqual(wrong, []);
   });
   if (letters !== 16) await (await context.newCDPSession(page)).send("Page.setFontSizes", { fontSizes: { standard: letters, fixed: letters } });
+  await tellLoops(page);
   await prepare(page);
   await page.goto(`${site.url}/check/${hash}`, { waitUntil: until });
   return page;
