@@ -74,19 +74,25 @@ const NAMES_SOMEBODY = [
   "I'd give anything to waltz with my husband once more, he was a lovely dancer", "Take my wife out on the tandem again, she misses it", "My son gets married in the spring and I want to dance at the party with him", "My wife wants to go on a cruise. Knee's shot", "My wife wants her husband back. Knee",
   // Who they are: "a woman of 69" can be the one who writes.
   "Woman of 69, left knee. I want to kneel at the allotment again", "Man 74, stiff hip, can't reach his own socks", "Retired lady of 77, bad hip, want to walk to the shops", "65F, right hip, is running realistic?", "Mum of two, 45, bad hip. Lift the kids", "Nan, 71, both knees", "Husband, father, 72, both hips",
+  "Nan here, 74, both knees. I'd like to get on the carpet with the little ones", "Dad here, 68, bad hip, back on the bike", "Sandra's husband. 70. Golf",
   // Whom they look after.
+  "My mum is 91 and can't be left alone. If I have this knee done who sits with her?", "I have to lift my mother out of bed, she can't stand. Hip is on its way out", "My mother is 88 and there's only me. They want me in for the hip in June",
   "I'm a carer and I can't kneel down to do her shoes any more", "I'm the carer for my mum and my own knees have gone", "I look after my wife, she has MS. I need to climb our stairs without pain", "I'm looking after my husband and the stairs are killing me", "I'm worried about my wife if I have to go in",
   // Who helps them.
   "It's my son who cuts the grass now, I can't push the mower", "It's my husband that does my shoes, I can't bend down", "Will my husband have to do my socks for me?", "Does my wife have to be at home when I come out?", "My husband can't cook and I'm on crutches in March", "Wives and husbands: mine carries me up the stairs, he can't do that forever",
   // Who has been through it, and what others say.
   "My brother's hip operation went wrong. I'm afraid of mine", "My sister had both hers done and says it's marvellous. I'm next", "My mate had his done, he's up ladders again", "Mum's hips went at 60 and now mine", "My wife says I walk like a duck", "Asking for a friend: when can I ride a motorbike again?", "The dog can't have his long walk any more. Left hip",
   "My brother has the same job and his knees are fine", "My sister is over the moon with her new knee. Tell me more", "One of my ladies had it done last year and she's walking miles. I'm next", "My gran is 95 and never had a day's illness",
+  "My sister limps since hers and tells me don't", "My dad has a new hip and he's like a teenager. Worth it at 70?", "My mother in law can't kneel after hers and she's younger than me", "After seeing my dad's knee I'm frightened to go through with it",
+  "My father left it too late and can't get out of his chair now. Is 58 too soon?", "Dad's hip went septic, so I'm in no hurry", "The lady of 90 next door still kneels to weed. Why can't I?", "Mum gave up the farm because of her hips. Don't want to go the same way",
+  "My mother is 92 and still gets down on her knees to pray. Why can't I?", "The step into my sister's bath is too high, she's 70 and hops in like a frog. Left hip", "Mum always said her knees told the weather. Mine just hurt",
   "My sister regrets hers", "My mother never walked again after hers", "Our Keith's had both his done and he walks worse than before", "My aunt never came round from hers", "My friend says women do worse than men. Is that true?",
   "My brother says don't do it", "Six weeks off work, he said. Is that all?", "A new one lasts fifteen years, she told me. And then?", "While I'm laid up who looks after him?", "Everybody in there was somebodys grandad",
   // What they call themselves, and whom they speak to.
   "I'm the dad who can't play football", "Am I the only gran who can't get down on the floor?", "This grandma can't kneel", "Mother, 44, hip dysplasia. Running after toddlers", "Father of the groom wants to dance, right hip",
   "Mam, is it possible to sit on the floor after a knee operation?", "My friend, how long does it take to kneel again?", "It's hard for me to type, sorry. Stairs",
   // What somebody beside them wants, says or needs.
+  "It's my husband really, he wants me to get it done", "The kids want grandma to come to the trampoline park", "My physio told me it would be good for me to write down what matters. Stairs, sleep", "My husband walks ahead now. He used to hold my hand",
   "It's my wife, she nags me about it", "My mother is 91 and I do everything for her", "I'm her carer. Who looks after her while I'm in hospital?", "My husband needs constant care, I'm the one with the hip", "Can my mother visit every day?",
   "Can my dad take over the farm for six weeks?", "My father needs his son back in the shop", "He says he will mind the children, but he can't do plaits", "My partner is having a big party in May, hip",
   // Both of them.
@@ -95,8 +101,9 @@ const NAMES_SOMEBODY = [
 /** And whoever asks for somebody else is still heard at once. */
 const STILL_THEIRS = {
   husband: ["My husband won't ask so I will. It's his knees", "Can my husband be left alone at night after his hip?"],
-  wife: ["My wife fell on the ice on Sunday. It's her hip", "My wife wants to walk to church again"],
-  mum: ["Mum's knee. My sister thinks she's too old for it"],
+  wife: ["My wife fell on the ice on Sunday. It's her hip", "My wife wants to walk to church again", "My wife is 80 and they want to operate on her knee"],
+  mum: ["Mum's knee. My sister thinks she's too old for it", "My mum has a new hip and can't get her socks on", "Mum needs help with the stairs"],
+  father: ["My father has written it all out for me to type"],
   dad: ["It's my dad who can't walk", "Dad has a knee like a football and can't get to the allotment"],
   brother: ["My brother won't admit it but his knee is finished"],
   aunt: ["My aunt is 77 and lives alone. New knee in May. Who helps?"],
