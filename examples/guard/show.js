@@ -7,7 +7,8 @@ export { noteIn };
 const STRUCK = /~~+([^~]+)~~+/;
 // Most screen readers read a word with a line through it like any other. So the words "Crossed out" stand before it,
 // where nobody sees them. Whoever copies the answer copies them as well.
-const ONLY_HEARD = "display:inline-block;width:1px;height:1px;margin-right:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap";
+const ONLY_HEARD = `display: inline-block; width: 1px; height: 1px; margin-right: -1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap`;
 
 function lineThrough(text, language) {
   const line = document.createElement("s"), heard = document.createElement("span");

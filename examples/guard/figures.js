@@ -53,7 +53,7 @@ const HOUR = "(?<!\\d[.,])(?<h>\\d{1,2})";
 const MIN = "(?<min>[0-5]\\d)";
 
 const A_PART = words("half, a half, quarter, halb, viertel, demie?, quart, le quart, media, medio, cuarto, mezz[ao], un quarto");
-const TO_IT = words("and, past, to, vor, nach, et, moins, y, menos, e, meno");
+const TO_IT = words("and, past, to, und, vor, nach, et, moins, y, menos, e, meno");
 const UNTIL = words("–, to, and, until, bis, und, au, et, al, y, e");
 const POINT = words("point, komma, virgule, con, coma, virgola");
 const LEFT = words("left, remaining, in stock, übrig, auf lager, restante?s?, en stock, in magazzino, rimast[ei]");
@@ -83,6 +83,7 @@ const PATTERNS = asPatterns([
   ["talk", `${START}${A_PART}\\s+(?:${TO_IT}\\s+)?\\d{1,2}${END}`], // "half past 9", "halb 10"
   ["talk", `${START}\\d+(?:\\s+\\p{L}+)?\\s+(?:${TO_IT}\\s+)?${A_PART}${END}`], // "3 and a half", "10 heures et demie"
   ["talk", `${START}(?:\\d+\\s+(?:past|vor|nach)|2[05]\\s+to)\\s+(?:\\d|1[0-2])${END}`], // "20 to 9", "10 nach 9"
+  ["talk", `${START}(?:an|eine|une|una|un['’])\\s?${HOURS.names}\\s+(?:${TO_IT}\\s+)?\\d+${END}`], // "an hour and 15 minutes"
   ["talk", `${START}\\d+(?:\\s?m\\s?|\\s+${POINT}\\s+)\\d+${END}`], // "1 m 60", "12 point 5"
 
   ["money", `(?<!\\d\\s?)${SIGN}\\s?${N}`],
@@ -142,8 +143,9 @@ function meaningOf(kind, unit, { n, coins, more, h, min, half, ...date }, writte
 
 // What inDigits() would read wrongly. The new text is as long as the old one, so that all places stay the same.
 const MENDED = [
-  [/(?<=\d\s?)c(?=ents?(?!\p{L}))/giu, "¢"], // "80 cents": in French, "cents" are hundreds
-  [/(?<=\d\s?)-(?=\s?\d)/g, "–"], // "100-300" are two numbers
+  [/(?<=\d\s?)c(?=ents?(?!\p{L}))|(?<=\p{L} )C(?=ent(?!\p{L}))/gu, "¢"], // "80 cents", "fünfzig Cent": in French, they are hundreds
+  [/(?<=\d\s?)-(?=\s?\d)/g, "–"], // "100-300" are two numbers, and so is "140x190"
+  [/(?<=\d\s?)x(?=\s?\d)/g, "×"],
   [/(?<=\d)['’](?=\d\d(?!\d))/g, ","], // "12'25 €"
   [/(?<=\d )Sept(?!\p{L})|Sept(?= \d)/gu, "Sep."], // in French, "sept" is seven
 ];

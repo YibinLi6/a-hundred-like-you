@@ -1,7 +1,7 @@
 // What an AI may work out by itself: "Two mugs are £29", "£18.45 with delivery", "10% less", "that's at 2 pm".
 
 // With enough sums, any price can be reached. So the likeliest come first, and only this many are tried.
-const MOST_SUMS = 500, MOST_PRICES = 8, MOST_COUNTS = 5;
+const MOST_SUMS = 500, MOST_PRICES = 10, MOST_COUNTS = 5;
 const LARGEST_COUNT = 31; // "2 nights at £80", but not "2027 at £80"
 const DAY = 1440; // minutes
 const LONGEST_STAY = 14; // days
@@ -38,10 +38,10 @@ export function isSameMeasure({ value, unit, isAbout }, known) {
   return known.unit.measures === unit.measures && (fits(value, converted, isAbout) || (isNear && known.unit !== unit));
 }
 
-/** The facts that are named in these words, the best named ones first: with "mug" and "speckled" the speckled mug. */
+/** The facts that are named in these words, the best named ones first: with "speckled" and "mugs" the speckled mug. */
 function named(facts, spoken) {
-  const isBegun = (word, name) => word.length > 3 && name.length > 3 && (word.startsWith(name) || name.startsWith(word));
-  const isSpoken = (name) => spoken.some((word) => word === name || isBegun(word, name));
+  const stemOf = (word) => word.replace(/s$/, "").slice(0, 5), stems = new Set(spoken.map(stemOf));
+  const isSpoken = (name) => stems.has(stemOf(name));
   const scoreOf = ({ names }) => names.filter(isSpoken).length / Math.sqrt(names.length || 1);
   return facts.map((fact) => ({ fact, score: scoreOf(fact) }))
     .filter(({ score }) => score > 0 || facts.length < MOST_COUNTS)
@@ -77,8 +77,9 @@ function* sumsOf(prices, others, { start }, { facts, said, theirs }) {
 }
 
 function money(figure, known) {
-  const priced = ofKind(known.facts, "money"), any = ofKind(known.facts, "any"), cited = valuesOf(ofKind(known.said, "money"));
-  const found = named(priced.length ? priced : any, known.spoken), others = priced.length ? any : [];
+  const priced = ofKind(known.facts, "money").filter(({ value }) => value > 0), all = [...priced, ...ofKind(known.facts, "any")];
+  const found = named(priced.length ? priced : all, known.spoken), others = all.filter((fact) => !found.includes(fact));
+  const cited = valuesOf(ofKind(known.said, "money"));
   return [1, 100].some((pence) => { // a tool that has 1450 may mean £14.50
     const first = (list) => unique(list).filter((price) => price > 0).slice(0, MOST_PRICES);
     const inPounds = (list) => valuesOf(list).map((price) => price / pence);
@@ -109,8 +110,9 @@ const timesIn = (list) => ofKind(list, "clock").map(({ time }) => time.at);
 function clock({ time, isAbout }, { facts, said, theirs }) {
   const all = [...facts, ...said, ...theirs], spans = minutesIn(all).filter((span) => span < DAY);
   const known = timesIn(all).flatMap((at) => spans.flatMap((span) => [at + span, at - span]));
-  const lasting = together([...ofKind(facts, "clock"), ...ofKind(facts, "measure", "any")]).filter(([start, length]) => start.time && length.value)
-    .flatMap(([start, length]) => (length.unit ? minutesIn([length]) : [length.value]).map((minutes) => start.time.at + minutes));
+  // { start: "18:30", lasts: 90 }
+  const lasting = together([...ofKind(facts, "clock"), ...ofKind(facts, "any")])
+    .flatMap(([start, length]) => (start.time && length.value ? start.time.at + length.value : []));
   return [...known, ...lasting].some((at) => isSameTime(time, { at, isSure: true }, isAbout));
 }
 
@@ -129,7 +131,9 @@ function measure(figure, { facts, said, theirs }) {
   const { value, unit, isAbout } = figure, all = [...facts, ...said, ...theirs];
   const lengths = [...pairs(timesIn(all)).map(apart), ...pairs(calendarOf(all).days).map((two) => apart(two) * DAY),
     ...pairs(minutesIn(all)).flatMap((two) => [apart(two), two[0] + two[1]])];
-  return said.some((one) => one.unit && isSameMeasure(figure, one))
+  const counts = [1, ...valuesOf(ofKind([...said, ...theirs], "number", "any"))]; // 8 balls of 50 g
+  const several = [...facts, ...said].flatMap((one) => (one.unit ? counts.map((often) => ({ ...one, value: one.value * often })) : []));
+  return several.some((one) => isSameMeasure(figure, one))
     || (unit.measures === "time" && lengths.some((minutes) => fits(value, minutes / unit.size, isAbout)));
 }
 
