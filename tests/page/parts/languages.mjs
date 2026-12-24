@@ -3,6 +3,7 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
+import { listen } from "../helpers/ears.mjs";
 import { faultsOf, goTo, lettersOf } from "../helpers/looks.mjs";
 import { offer, openSlips } from "../helpers/offers.mjs";
 import { visitWith } from "../helpers/visits.mjs";
@@ -152,6 +153,32 @@ export function languages(world) {
       await page.reload();
       await ready(page);
       assert.equal(await page.evaluate(() => document.documentElement.lang), "en");
+    });
+
+    test(`${code}: whoever listens hears once that the page has turned, who translated it and when to call for help`, async (t) => {
+      const page = await openPage(t, world.sites, { ...PHONE, locale, before: listen, kept: visitWith([], { off: true }) });
+      const heard = async (count) => { // what was said by itself since the last time, once so many lines are there
+        await page.waitForFunction((count) => said.filter((line) => line.startsWith("says: ")).length >= count, count);
+        await page.waitForTimeout(900); // for a line too many
+        return (await page.evaluate(() => globalThis.said.splice(0))).filter((line) => line.startsWith("says: "));
+      };
+      const isTheLine = (line) => language.madeBy.test(line.replace("says: ", "")) && language.urgent.test(line);
+      await page.locator("#language").focus();
+      await heard(0);
+      await page.keyboard.press("Enter");
+      const turning = await heard(1);
+      assert.deepEqual(turning.map(isTheLine), [true], turning.join(" | "));
+      await page.keyboard.press("Enter");
+      assert.deepEqual(await heard(1), ["says: This page is in English now."]);
+      // In another tab it is the first message that turns the page. By then a new title stands there, so nothing cuts the line off.
+      const other = await openPage(t, world.sites, { ...PHONE, locale, before: listen, kept: visitWith([], { off: true }) });
+      await other.locator("#say").fill(language.words);
+      await other.keyboard.press("Enter");
+      await scene(other, "heard");
+      await other.locator(".voice p", { hasText: language.urgent }).waitFor();
+      const said = await other.evaluate(() => globalThis.said), title = said.findLastIndex((line) => line.startsWith("heading: ")), at = said.findIndex(isTheLine);
+      assert.ok(at > title, `title ${title}, line ${at}: ${said.join(" | ")}`);
+      assert.equal(said.filter(isTheLine).length, 1);
     });
 
     test(`${code}: the first message turns the page by itself, and whoever goes back to English stays there`, async (t) => {
