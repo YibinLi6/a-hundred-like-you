@@ -255,3 +255,31 @@ test("no longer to be slow, or on a stick, is a wish as well", async () => {
     ["I don't want to be on a stick at her wedding", ["limp"]], ["I want off the morphine", ["pain"]], ["want off the list", [], 0],
   ]);
 });
+
+test("a laugh, a tent to put up and a ring to give are wishes, and to squat is no trouble with the bladder", async () => {
+  await holds([
+    ["put up a fence", [], 1], ["have a giggle with the girls", [], 1], ["have fun", [], 1], ["propose to my boyfriend", [], 1], ["midnight mass", [], 1], ["crouch to pee", [], 1], ["my vegetable patch", ["kneel"]],
+    ["put up with the noise", [], 0], ["put up a fight", [], 0], ["have a look at me", [], 0],
+  ]);
+});
+
+test("a row of doings counts each, also without commas", async () => {
+  await holds([
+    ["swiming gardning holidays", ["kneel"], 2], ["Walking Cycling Dancing", ["walk"], 2], ["walk to church", ["walk"]], ["walking football", [], 1], ["play golf again", ["walk"]],
+  ]);
+});
+
+test("to be me again is to feel better, and to be steady is about a leg that gives way", async () => {
+  await holds([["be me again", ["better"]], ["feel like I did ten years ago", ["better"]], ["feel steady", ["giveway"]], ["my old knee back", [], 1], ["lose weight", [], 1], ["lose my leg", [], 0], ["I need to lose weight before they operate", [], 0]]);
+});
+
+test("what they get somewhere, make it to, like best or want to have is a wish", async () => {
+  await holds([
+    ["grandma wants to make it to the bingo hall", [], 1], ["I can't get his pram up the ramp", [], 1], ["I should like to have friends round", [], 1], ["What I like is the cattle market on a Monday", [], 1], ["get back in the choir", [], 1],
+    ["will I make it to Easter", [], 0], ["I want to have an answer", [], 0], ["get my results out of them", [], 0],
+  ]);
+});
+
+test("what is hard is heard without the word, too", async () => {
+  await holds([["it's hauling the nets in after that has me beaten", [], 1], ["to climb out of the pit is war", [], 1], ["It hurts when I press", [], 0], ["it hurts when I climb the stairs", ["stairs"]], ["make my own bed", ["work"]]]);
+});
