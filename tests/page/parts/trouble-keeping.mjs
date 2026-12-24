@@ -58,7 +58,7 @@ export function troubleKeeping(world) {
       for (const id of ["help", "weeks"]) await page.locator(`#${id} .cards article`).first().waitFor();
       const pdf = (await page.pdf({ format: "A4" })).toString("latin1"), printed = await page.evaluate(() => window.printed);
       // What a lesson did, what it does not show, the advice on kneeling, and a sign to call 999 for.
-      for (const words of ["made kneeling easier a year later", "People judged their own kneeling", "Don't kneel on the new knee until your doctor says you can", "your chest or upper back hurts"]) {
+      for (const words of ["made kneeling easier a year later", "People judged their own kneeling", "not to kneel on a new knee until your doctor says you can", "your chest or upper back hurts"]) {
         assert.ok(printed.includes(words), `"${words}" is not on paper, from a window of ${width} pixels`);
       }
       assert.doesNotMatch(pdf, /<<\/Length 0>> stream/, `a sheet is empty, from a window of ${width} pixels`);
