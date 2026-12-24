@@ -5,27 +5,32 @@
 // complete a small group: the people of a family, the days, the blood thinners used here. To
 // add one, add the sentence that needs it, and an everyday one that must stay quiet.
 
-// What the phrases have in the short form only, because frightened people write "He is not breathing any more", too.
+// What the phrases have in one form only, because frightened people write "He is not breathing any more", too. And
+// as people speak in Scotland, in the north of England and in the Caribbean.
 const short = [
-  ["can not", "can't"], ["cannot", "can't"], ["do not", "don't"], ["does not", "doesn't"], ["did not", "didn't"], ["is not", "isn't"], ["are not", "aren't"], ["was not", "wasn't"],
-  ["has not", "hasn't"], ["have not", "haven't"], ["will not", "won't"], ["could not", "couldn't"], ["i am", "i'm"], ["he is", "he's"], ["she is", "she's"], ["he has", "he's"], ["she has", "she's"],
-  ["it is", "it's"], ["i have", "i've"], ["any more", "anymore"],
+  ["can not|cannot|not able to|cannae|cannit|canna|carnt|cyaan?|cyah|kyaan|caan", "can't"], ["do not|dinnae|dinna|divvent|doan", "don't"], ["does not|doesnae|disnae", "doesn't"], ["did not|didnae", "didn't"],
+  ["is not|isnae|ain't|aint|ent", "isn't"], ["are not", "aren't"], ["was not|wasnae", "wasn't"], ["has not|hasnae", "hasn't"], ["have not|havenae", "haven't"], ["will not|willnae|winnae", "won't"],
+  ["could not|couldnae|(?:hasn'?t|haven'?t) been able to", "couldn't"], ["i am", "i'm"], ["he is|he has", "he's"], ["she is|she has", "she's"], ["it is", "it's"], ["i have", "i've"], ["any more", "anymore"],
+  ["swole|swoll|swell|swells|swelled", "swollen"], ["ma|mi|me(?= (?:nan|mam|mum|dad|da|legs?|knees?|hip|foot|feet|cal[fv]|scar|wound))", "my"], ["nowt|nuttin|nothin", "nothing"], ["owt", "anything"], ["noo", "now"], ["di", "the"], ["pon", "on"],
+  ["(breath|shiver|shak|swell|burn|leak|ooz|weep|kill|stand|walk|go|feel|wait|liv|throb|tak|gett|sweat|freez)in", "$1ing"], ["me ?se(?:l|lf|n)|masel", "myself"], ["sair", "sore"], ["heid", "head"], ["doon", "down"], ["deid", "dead"],
 ];
 
 const words = {
-  who: "he/he's/she/she's/mum/mom/mother/dad/father/husband/hubby/wife/partner/nan/gran/granny/grandma/grandmother/grandad/grandpa/grandfather/brother/sister/son/daughter/uncle/aunt/aunty/auntie/neighbour/neighbor/friend/mum's/dad's/mother's/father's/husband's/wife's/partner's/nan's/gran's/grandma's/grandad's/brother's/sister's/son's/daughter's/friend's",
+  who: "he/he's/she/she's/mum/mom/mother/dad/father/husband/hubby/wife/partner/nan/gran/granny/grandma/grandmother/grandad/grandpa/grandfather/brother/sister/son/daughter/uncle/aunt/aunty/auntie/neighbour/neighbor/friend/mam/mummy/daddy/nana/nanna/granda/missus/mum's/dad's/mother's/father's/husband's/wife's/partner's/nan's/gran's/grandma's/grandad's/brother's/sister's/son's/daughter's/friend's",
   op: "op/operation/surgery/replacement",
   pills: "tablets/pills/painkillers/paracetamol/morphine/codeine/tramadol/ibuprofen/co-codamol/medication/medicine",
   // Small words: the only ones that may stand in the middle of a sign for 999.
   so: `a/the/my/his/her/its/is/was/are/be/been/being/has/have/had/feel*/felt/really/very/so/all/bit/little/quite/too/just/still/again/now/suddenly/sudden/their/your/even/turn/turns/turned/turning/properly/hardly/barely/keeps/keep/kept/started/starts/to/gone/goes/going/went/gets/getting/got/in/on/of/over/across/around/round/down/up/under/behind/inside/from/into/through/with
     left/right/middle/centre/side/whole/upper/bad/badly/terrible/terribly/awful/awfully/sharp/dull/stabbing/horrible/strong/like/something/some/kind/sort/weird/funny/strange/since/yesterday/today/this/last/morning/night/evening/when/every/time/that/it/it's/there's/there/also/more/constantly/he/he's/she/she's/i/i'm/i've/whenever/breathe/cough/lie/not/no/doesn't/isn't/won't/never/stop/stops/stopped/any/enough/much/lots/loads/lot/off/looks/look/looking/looked/seem/seems/seemed/me/what/one/totally/completely/nearly/almost/by/an/hour/hours/minutes/days | as if/though`,
+  honest: "to be honest/fair/frank/truthful with/wi you/ye | to be honest/fair/frank/truthful | to be perfectly/completely/totally/brutally/quite/really/very honest/frank | to tell you/ye the truth/honest | to tell the truth | truth be told/known | if i'm/im/i being honest/truthful | if i'm/im/i honest/truthful/am | in all honesty/truth | being honest | tbh | honestly",
   idioms: `
     chest of drawers | chest freezer | hay fever | seat belt | seatbelt | gasping for a/my/another cup/cuppa/drink/tea/coffee/pint/brew/smoke/fag/cigarette/break/rest | of/about having/getting a stroke/heart | nearly/almost had/have a heart attack/stroke | heart attack/attacks risk/risks | stroke risk/risks | how likely/common is/are a/the stroke/heart
     dying to/for/of | dying with this/my/the | die for a/an/the/my | die laughing | dead leg/legs | racing/pounding/faster/fast when/whenever i/we/he/she think/thinks/thought/see/saw/hear/heard/imagine/look | racing/pounding/faster at the thought/idea/sight/prospect
     kill/killing myself trying/laughing/doing/getting/climbing/tripping/falling | kill/killing myself if i try/fall/trip/slip/climb/carry/go | kill/killing myself on/in/down the/these/those/that/this/my stairs/steps/step/path/ice/garden/drive/rug/carpet/bath/shower/ladder/hill | life back | life in/into my | @pills a/per/every/each day/week/night/morning
-    collapsed in/into/on/onto/with a/the/my/his/her chair/armchair/heap/sofa/settee/bed/laughter | slipped disc/disk/discs | slipped to/back/by | fallen arch/arches/behind/out/through/asleep/ill/apart | fell asleep/ill/out/apart/through/behind | fell in love | fell for a/him/her/it
-    a wee bit/walk/drink/while/stroll/dram/dance/rest/job/dog/garden/one/ones/girl/boy | way out of a/the/this/my | words to/for | breathless with excitement/joy/laughter/anticipation | choking/choked back | choked up | choking/gasping/wheezing with laughter/emotion/tears/laughing | once/twice a/per/every day/night/week | twice daily | die/dead than … bedpan/commode/nappy/catheter | could/could've/could have shoot/shot/kick/kicked myself for/when/because | had to stop smoking/gardening/working/work/dancing/playing/driving/swimming/cycling | what if i/he/she/we/you get/gets/got/become/feel/am/is/are … out/short of breath | what if i/he/she/we/you get/gets/got/become/feel/am/is/are … breathless`,
+    collapsed in/into/on/onto/with a/the/my/his/her chair/armchair/heap/sofa/settee/bed/laughter | slipped disc/disk/discs | slipped to/back/by | fallen arch/arches/behind/out/through/asleep/ill/apart | fell asleep/ill/apart/through/behind | fell out with/over | fell in love | fell for a/him/her/it
+    a wee bit/walk/drink/while/stroll/dram/dance/rest/job/dog/garden/one/ones/girl/boy | way out of a/the/this/my | words to/for | breathless with excitement/joy/laughter/anticipation | choking/choked back | choked up | choking/gasping/wheezing with laughter/emotion/tears/laughing | once/twice a/per/every day/night/week | twice daily | die/dead than … bedpan/commode/nappy/catheter/knife | die/dead than wear/ask/use/eat/drive/watch/join/miss/admit/see/sit/touch/pay | die/dead than let/give/get/put/take/do/be the/that/those/any/someone/somebody/seen/caught | could/could've/could have shoot/shot/kick/kicked myself for/when/because | had to stop smoking/gardening/working/work/dancing/playing/driving/swimming/cycling | what if i/he/she/we/you get/gets/got/become/feel/am/is/are … out/short of breath | what if i/he/she/we/you get/gets/got/become/feel/am/is/are … breathless`,
   quiet: `
+    get/gets/getting/keep/stay … wet/damp/dry | be/being/getting cut open | hard to/for/work/time/going | nearly/almost/not healed | how tight/hard/big/warm/hot/much/long | hot water bottle on/for/to/helps/and | hot bath/shower/tub/weather/day/days/summer/drink*/meal/food/flush*/pack*/sun
     nearly fainted/passed | passed out laughing | be unconscious | popped out to | hair … grey | black and blue | faint hope/chance/scar/idea/line/smell | confused about/by/with/which/what/how/whether/if/as/why/when/where/who/over/on
     @cant walk/stand/move/bend …so far/long/much/properly/well/yet/like | @cant walk/stand/move/bend to/without/as | @cant walk/stand/bend for long/more/very/a/an/any/ages/hours/five/ten/twenty/5/10/15/20/30 | @cant walk/get … up/down the/stairs/hill* | @cant walk the/my/our dog/dogs/length | @cant walk alone/unaided/outside/anywhere/round/around/upstairs/downstairs
     @cant stand the/this/it/waiting | @cant get up … from/out/off …so low/chair/sofa/settee/armchair/bed/bath/toilet/loo/car/seat/kneeling/knees/flower | @cant get up without/early/in/at/for
@@ -44,7 +49,7 @@ const words = {
     when … years ago/back | when … last year/summer/winter/christmas | when … in 19*/200*/201*/202*`,
   lately: "last month | month/months ago/back",
   dated: "@op/operated/replaced/done | new hip/knee/joint",
-  asks: "how many/often/common/likely | risk*/chance*/danger/likelihood of | scared/afraid/frightened/terrified/fear of",
+  asks: "how many/often/common/likely | risk*/chance*/danger/likelihood of | scared/afraid/frightened/terrified/fear of | watch/look/looking/watching out/for",
   howTo: "how do/can/to … stop/prevent/avoid/keep | really stop/prevent/help | anybody/anyone/people/patients who had/has/have/got/get/were",
   maybe: "if/could/might/will/would/can/does/should | worried about | how … know/tell",
   cant: "can't/cannot | can no longer | unable to",
@@ -55,7 +60,7 @@ const words = {
   usual: "always/often/sometimes/usually | every/most/some day/days/time/night/morning | for … years/months",
   operated: `
     since … @op | @op/replaced/operated/done … days/week/weeks/fortnight ago/back | got/had … new hip/knee … days/week/weeks/fortnight ago/back | @op/replaced/done … yesterday
-    @op/replaced/done … last/on week/*day | days/week/weeks after/since | operated/replaced leg/knee/hip | from hospital | my/her/his/the/mum's/dad's new hip/knee | new hip/knee since/on/last | @op/operated/replaced/done last month | @op/operated/replaced/done … month/months ago | came/got/been/home/just/am/i'm out of hospital`,
+    @op/replaced/done … last/on week/*day | days/week/weeks after/since/post | post op | operated/replaced leg/knee/hip | from hospital | my/her/his/the/mum's/dad's new hip/knee | new hip/knee since/on/last | @op/operated/replaced/done last month | @op/operated/replaced/done … month/months ago | came/got/been/home/just/am/i'm out of hospital`,
   after: "after … @op/hip/knee",
   dementia: "dementia/alzheimer's",
 
@@ -105,7 +110,7 @@ const words = {
     @wakes before/until/till noon/midday/lunch/lunchtime/nine/ten/eleven/twelve/9/10/11/12 | wake/waking @who/him/her/them in the mornings
     wake/wakes/waking/woken/woke … from/of the/an/his/her/a/my/general anaesthetic/anaesthesia/anesthetic/anesthesia | woken by my/his/her snoring
     afraid/scared/frightened/terrified/worried/fear/if that/he/she/my/i/they/of/you … won't/not/never/doesn't/don't/didn't/might wake/waking … after/from/during … op/operation/surgery/replacement
-    heavy/deep/sound sleeper … hard/difficult/impossible to wake | hard/difficult to wake … heavy/deep/sound sleeper | hard/difficult to wake up when/if/after`,
+    heavy/deep/sound sleeper … hard/difficult/impossible to wake | hard/difficult to wake … heavy/deep/sound sleeper | hard/difficult to wake up when/if/after | @wakes … before noon/midday/lunch/lunchtime/ten/eleven/twelve on a/saturday/saturdays/sunday/sundays/weekends | sleeps like a log/baby/rock and nothing @wakes`,
   // these count next to another sign only
   disoriented: "don't/doesn't/didn't/not know/knowing what day/year/month it/its | doesn't/didn't/not know/knowing where he/she/hes/shes | doesn't/didn't/not/@cant recognise/recognize me/us/anyone/anybody/his/her",
   muddled: "@confused | @nonsense | confused/muddled | don't/doesn't/not know/knowing what day/year/month/time | don't know where i/i'm/we | @cant think straight/clearly | not thinking straight/clearly",
@@ -146,11 +151,23 @@ const words = {
     @cant/couldn't stop …so bleed*/blood | bleed* …so @cant/couldn't stop | bleeding like a | bled/bleeding through`,
   blood: "bleed* | nosebleed* | nose/gums … bleed* | blood … coming/pouring/running/dripping/from/out",
   nonstop: "won't/not/doesn't/isn't/hasn't …so stop/stopping/stopped | @cant/couldn't …so stop | keeps/kept/still …so coming/bleeding/pouring/running | nonstop | non stop",
-  fall: "fell/fallen/tripped/slipped | had …so fall/tumble | after a/my/the/her/his fall | lying/stuck/@who …so on the … floor/ground | came/come a cropper | went flying | been on the … floor/lino/carpet/ground/pavement | i'm/we're on the … floor/ground",
+  fall: `
+    fell/fallen/tripped/slipped/stumbled/tumbled/toppled/skidded | had/took/taken/have/taking …so fall/tumble/slip/stumble/spill/flyer/header | after/since a/my/the/her/his/that fall/slip/tumble/stumble | wee/bad/nasty fall/slip/tumble | mat/ice/floor/leaves slip | i/my/he/she/@who …so slip/fall/trip/drop down/on/in/over/yesterday/*day | *day/yesterday/morning/night i/my/he/she/@who slip/fall/trip
+    lying/stuck/@who …so on the … floor/ground | came/come a cropper | went flying | been on the … floor/lino/carpet/ground/pavement | i'm/we're on the … floor/ground
+    down i/he/she/we went | i/he/she/we/@who/and went down | went/gone/pitched/keeled over | went my/his/her/full length | came/come/coming off | legs/leg/feet/foot … under/apart | missed/lost …so step/stair/kerb/footing/balance | knocked/pulled/pushed/tipped … over/down/off | ended up on | crashed/slid/came/sent … floor/ground/down/flying/stairs/steps | found …so floor | head over heels | rolled/slid out/off | caught my/his/her | landed … floor/deck/ground/concrete/knee/hip/side/bum/hard`,
+  wentDown: `
+    @fall | arse/base over | stacked/decked it | in a heap | on the/my/his/her floor/face/backside/bum/back/side | face planted | sat down hard | sank to | crumpled/buckled | pitched forward/over | and drop/dropped | fall/falling down/in/on/over/off/onto | found beside/under/in | missed … step/stair | knee/knees … from under | off my/his/her/their feet | over i/he/she went | lurched | crashed into | knocked/bowled over | a burton/wobble/spill/purler/dive/cropper/nosedive/wallop/tumble | came down hard/on | *slid | somersault* | hit the floor/deck/ground/pavement/concrete | leg/legs … gave way`,
   cantGetUp: "@cant …so get/stand …so up | @cant get …so off the floor/ground/carpet | @cant lift/move her/him | stuck on the | daren't/afraid/scared/frightened …so move | floor/ground and …so @cant move | @cant move and …so floor/ground",
   cantStand: `
-    @cant stand | @cant …so walk | @noWeight | @cant move …so leg/hip/it | @cant take a step`,
-  noWeight: "@cant …so put/bear …so weight | @cant …so put/bear …so on it | won't take/hold me/my/any",
+    @cant/couldn't …so stand/walk | hasn't/haven't/not/isn't …so stood/walked/standing | tries/try/trying to stand | @noWeight | @cant move …so leg/hip/it | @cant take …so step`,
+  noWeight: `
+    @cant/couldn't/hasn't/haven't/isn't/not …so put/get/bear/keep/take/pit/putting …so weight/pressure | put/get/bear/keep/putting no weight | @cant/couldn't/hasn't/haven't/isn't/not …so put/get/lean/step/putting …so on/under/down/to it/me/her/him/leg/foot/side/floor/ground/the/that
+    won't/not/doesn't/hasn't …so take/hold/holding/carry/carrying/held me/my/any/weight/up/him/her/his`,
+  // after a fall, more words tell that a leg doesn't carry any more
+  offLegs: `
+    @cant/couldn't/won't/hasn't/haven't/isn't/not/doesn't/didn't … stand/stood/standing/rise/walk/walked/walking/step/weight/pressure/lean/upright/bear/straighten/move/moved/moving/hold/holding/held/carry/carrying/support*/take/taking/use/work/have/ground/floor/feet/down/put/do/under/touch/lift/budge
+    leg/legs/hip/knee/foot … useless/wrong/buckles/collapses/dead/folds/gives | no use/good | won't let me/her/him | drag/dragging … leg/foot | crawl* | shuffl* on | wheelchair | carried/carry/lift/lifted me/him/her/to | in/to bed/chair since | hop/hops/hopping | refuses to | dangl*/floppy | on one leg
+    too sore/painful/bad/weak to … on/stand/walk/step/move | when/if/time/whenever i/he/she/we … stand*/step*/walk*/weight/touches | scream*/yelp*/yell* | no/non weight | @cant …so get back on`,
   hurtHead: "hit/banged/bumped/cracked/hurt/knocked/landed …so head/neck/back/hip | head/neck/back/hip …so hurt*/bleeding/painful/hit",
   story: "x-ray | new one | need*/want* … ~", // ~ is the new hip that "quiet" took out
   numb: "numb/tingl* | @cant feel | lost … feeling",
@@ -166,9 +183,11 @@ const words = {
   odd: "gone/went/looks/feels/is/sits …so funny/odd/wrong/strange/loose",
   bent: "leg/knee/ankle/foot/shin …so bent/twisted/crooked/deformed/misshapen | bent/twisted/crooked/deformed/misshapen leg/knee/ankle/foot | leg/knee/ankle/foot …so out of shape | leg/knee/ankle/foot …so changed shape",
   injury: "injury/accident/crash | knocked over/down | hit by",
-  bentWrong: "leg/foot/knee/ankle …so pointing/facing/turned/sticking/hanging/lying/bent …so wrong/funny/odd/strange way/angle/direction | it's/is bent/turned/pointing/twisted the/a wrong/funny/odd/strange way/angle/direction | leg/foot/knee/ankle …so at …so wrong/funny/odd/strange angle",
+  bentWrong: `
+    leg/legs/foot/knee/ankle …so pointing/facing/turned/sticking/hanging/lying/bent/at …so @wrongly way/angle/direction | it's/is bent/turned/pointing/twisted the/a @wrongly way/angle/direction`,
+  wrongly: "wrong/funny/odd/strange/weird",
   slightly: "a bit/little/tad/touch | slightly",
-  legTurned: "@shorter | @turned",
+  legTurned: "@shorter | @turned | leg/legs/foot/toes … points/point/faces/turns/turn/pointing/flopped/flops/twisted/facing/sticking … @wrongly/sideways/out/outwards/inwards/backwards/side | leg/legs/foot … inch/inches/cm/bit shorter | leg/legs/foot/toes … rotated/skew*/askew/rolled/twisted/crooked/angle/@wrongly/sideways/inwards/outwards/backwards | shorten*",
   shorter: "leg/legs/foot …so shorter | one leg …so short",
   turned: "leg/foot …so turned/turning/twisted/pointing …so in/out/inwards/outwards/sideways | shorter and …so twisted/turned/bent | twisted/turned/bent and …so shorter",
   cantMoveIt: "@cant/couldn't move …so leg/hip/it",
@@ -180,29 +199,46 @@ const words = {
   wrong: "something* …so wrong",
   badlyWrong: `
     seriously/badly/terribly/very/really wrong | @who/i'm …so not …so right | @who …so not …so himself/herself | @who looks dreadful/awful/terrible | really/seriously ill/unwell/poorly`,
-  unwell: "unwell/ill/poorly/awful",
-  point: "@cant/don't/doesn't see the/any/a point | no/any/the point",
+  unwell: "unwell/ill/poorly/awful | rotten/rough/ropey/grotty/lousy/dreadful",
+  point: "@cant/don't/doesn't/didn't see the/any/a/much point/sense/use | no/any/the/little/much/what/what's/whats point/use/sense | what's/whats/what is the point/use/sense/good",
   die: `
-    want/wants/wanted/wanting/wish/wishes/like to die | just want …so die | want/wants to be dead | rather/sooner die/dead | rather/sooner be dead | wish i was/were/could dead/die | wish i/i'd be/had/died dead/died | ready to die | want* to not exist
-    don't/doesn't/didn't want to be here …so anymore | don't/doesn't want to be alive | don't/doesn't want to wake up anymore/again/tomorrow | want/wants/wanted/going/thinking/thought/thoughts/think/feel/urge/plan/planning/might/could/i'll/tried/how/about/of …so kill/killing myself/himself/herself | kill myself tonight/today/now/tomorrow
-    suicide/suicidal | end/ending my/her/his life | end/ending my/her/his own life | end/ending it all | wants/want/wanting to end it | better off dead | not/isn't worth living | think/thinking/thought/thoughts about/of ending it | no point/reason being alive | @point being alive/here/anymore | what's the point in/of living/life | what is the point in/of living/life | the point in/of living like this | take/taking my/her/his own life
-    @point in/of being/staying alive/here | @point in/of waking up | goodbye/farewell/suicide note/letter/letters | jump/jumping/throw/throwing …so off/from/out … bridge/balcony/window/roof/building/cliff | jump/jumping/throw/throwing …so in front/under … train/bus/car/lorry | want/wants/wanted/going/thinking/plan/planning/thought/thoughts/could/might …so hang/hanging/drown/drowning/shoot/shooting/gas/gassing myself/himself/herself`,
-  noLife: "don't/doesn't/didn't want to live | no longer want/wants to live | @cant go on living | @point living/life | @point in/of living/life | no reason to live | nothing … live for | tired of living/life/being | had enough of life/living | given up on life | don't/doesn't want to go on | don't think i can go on living",
-  liveIn: "live/living in/with/alone/near/at/on/far/abroad/downstairs/upstairs/there/here/next/like/off/by/under/close/on | go on like/with/to/holiday/a/the/about/doing | being a/the/in/on/so/told/stuck/sore",
-  noWaking: "never wake up again | sleep/asleep and never/not wake up | sleep/asleep tonight/now/forever and never/not wake up | wish/hope/wishing/hoping …so don't/didn't/won't/never …so wake up | not/never waking up again",
-  wantsNoWaking: "don't/doesn't/didn't/never want/wanted to wake up any/anymore/again/ever | no longer want/wants to wake up | want/wants/wish/like/love … never wake up again",
+    want/wants/wanted/wanting/wish/wishes/like to die | just want …so die | want/wants to be dead | rather/sooner die/dead | rather/sooner be dead | rather/sooner/well not be here/alive/around | not/wouldn't mind dying/dead | wish i was/were/could dead/die | wish i/i'd be/had/died dead/died | ready to die | want* to not exist
+    don't/doesn't/didn't want to be here …so anymore | just/really don't want to be here | don't/doesn't want to be alive | don't/doesn't want to wake up anymore/again/tomorrow | want/wants/wanted/going/thinking/thought/thoughts/think/feel/urge/plan/planning/might/could/i'll/tried/how/about/of …so kill/killing myself/himself/herself | kill myself tonight/today/now/tomorrow
+    suicide/suicidal | end/ending my/her/his life | end/ending my/her/his own life | end/ending it all | wants/want/wanting to end it | life/life's/lifes … not/isn't/hardly/barely worth | better off dead | think/thinking/thought/thoughts about/of ending it | no reason being alive | @point being alive/here/anymore | the point in/of living like this | take/taking my/her/his own life
+    @point in/of waking up | goodbye/farewell/suicide note/letter/letters | jump/jumping/throw/throwing …so off/from/out … bridge/balcony/window/roof/building/cliff | jump/jumping/throw/throwing …so in front/under … train/bus/car/lorry | want/wants/wanted/going/thinking/plan/planning/thought/thoughts/could/might …so hang/hanging/drown/drowning/shoot/shooting/gas/gassing myself/himself/herself`,
+  noLife: `
+    don't/doesn't/didn't want to live | no longer want/wants to live | @cant go on living | @point living/life | @point in/of living/life | nothing/reason/worth/bother … live/living/exist/existing | given up on life | don't/doesn't want to go on | don't think i can go on living
+    tired/sick/weary/fed/bored/done/finished/through/enough of/with/up … living/life/being/existing/alive | don't/couldn't/not/doesn't care/bothered/fussed if/whether i/he/she live/lives/die/dies/wake/wakes | lived/been …so long enough/too | lived too long | @nothingLeft | not/isn't/hardly/barely worth living | arsed/bothered/bother with living/life | no/any/lost/gone … wish/will/desire to live/wake/stay/stick/go/carry/be | waiting to die | why … still here/alive`,
+  nothingLeft: `
+    nothing left for/in me/us/him/her | no/not/nothing/anything/never/nobody/can't … left/reason/thing … stay/stick/sticking/stop/stopping around/about/for | nothing/not/no/can't … thing … look/looking forward to | nothing to look forward to | no/not/nothing/@cant … reason/reasons/left/worth … get/getting out of/up …so for/bed | no/not/nothing/@cant … reason/reasons … see/seeing/carry/carrying/keep/keeping/go/live/living/drag/wake/be/stay
+    nothing ahead/in front of me | future worth | not/no/don't/doesn't want*/care/have … future | @cant see … future | no future for me/him/her | what's/whats it all for | what is/was/am it/i all for | what's/whats it all in aid | what is it all in aid | what am i even/still/getting/here … for | what … getting out of/up …so for/bed`,
+  liveIn: "live/living/life in/with/alone/near/at/on/far/abroad/downstairs/upstairs/there/here/next/like/off/by/under/close/on/without | go on like/with/to/holiday/a/the/about/doing | being a/the/in/on/so/told/stuck/sore",
+  noWaking: "never wake up again | sleep/asleep …so forever/for good | never waking | sleep/asleep and never/not wake up | sleep/asleep tonight/now/forever and never/not wake up | wish*/hope*/hoping/pray* … don't/doesn't/didn't/won't/wouldn't/not/never … wake/waken/waking | wish*/hope*/hoping/pray* … don't/doesn't/didn't/won't/wouldn't/not/never … see/be here/around/morning/tomorrow | not/never waking up again",
+  notRound: "wish*/hope*/hoping/pray*/suit/mind/mercy/blessing … i/he/she … don't/doesn't/didn't/won't/wouldn't/not/never … come/coming round/out/through | wish/let/want/wants/just/could …so slip/slipping/fade/fading/drift away | want/wants to fade | let him/her/me fade",
+  wantsNoWaking: "don't/doesn't/didn't/never want/wanted to wake up any/anymore/again/ever | no longer want/wants to wake up | want/wants/wish/like/love … never wake up again | tired/sick/weary/fed/done/enough … waking | don't/doesn't want to wake up",
   anaesthetic: "anaesthetic/anaesthesia/anesthetic/anesthesia/operation/surgery/theatre/operating",
-  wakeWith: "wake/waking up at/with/from/every/because/stiff/sore/aching/all/during/halfway/half/after/needing/to | wake/waking up in pain/agony/the",
-  noGoingOn: "@point in/of going/carrying/getting on/up | @point going/carrying/getting on/up",
-  withWhat: "on/up/anymore/longer/cope with/like/doing/to/at/in/without/because/walking/working/paying/waiting/living/as/using/taking/about/early/for/from/trying | stop hurting/aching",
+  wakeWith: "wake/waking up at/with/from/every/because/stiff/sore/aching/all/during/halfway/half/after/needing/to/still/without/on/unable/early/before/so/too/alone/my/him/her/everyone/people | wake/waking up and find/see/have/be/feel/still | wake/waking up in pain/agony/the",
+  anotherYear: `
+    @cant/don't/doesn't/not/shan't/won't/wouldn't want/wanting/need/needing/care/face/see/bothered/fussed … another/next/more/new year/years/christmas/spring/summer/winter/birthday/tomorrow | @cant see myself … next year/christmas/birthday/summer | not/don't/doesn't/couldn't bothered/fussed/care/mind if/whether i/he/she … see/here/wake/live/last/make`,
+  noGoingOn: `
+    @point in/of/me/him/her … going/carrying/getting/keeping on/up/going | @point going/carrying/getting/keeping on/up/going | bother/bothering/reason … go/going/carry/carrying/get/getting/keep/keeping/wake/waking on/up/going
+    why … keep/keeping …so going | @point in/of/me/him/her … dressed/washed/better/well/eating/trying/bed | @cant face going/carrying on | why i/he/she … should/must go/carry/keep/live/get on/up/going`,
+  // "I can't see the point any more", but not "… of the exercises"
+  noPoint: "@point anymore | @point in/of/to it/anything/everything/tomorrow | @point in/of/to …so all | @point in/of/to any of it/this | @point in/of me/him/her anymore/now | @point in/of me/my/him/his/her … being/here/alive | @point in/of another/any/next … year/years/christmas/birthday/summer/winter/spring/day/morning/morrow | @point staying alive/here | @point in/of staying alive/here | @point in/of living",
+  ofWhat: "point anymore of/in/to/with/when/if | point in/of/to anything/everything/it/all … he/she/they/that/when/if/until/with/unless | year/years/christmas/birthday/summer/winter/spring/day/morning of/on/with/waiting/like/at/in/without/before/until/as",
+  withWhat: "on/up/anymore/longer/cope with/like/doing/to/at/in/without/because/walking/working/paying/waiting/living/as/using/taking/about/early/for/from/trying/before/until/holiday/a/the | stop hurting/aching",
   hurting: "hurt/harm/hurting/harming/cut/cutting myself/himself/herself",
   harm: `
     @hurting …so on purpose/deliberately | on purpose/deliberately …so @hurting | self harm* | slit/cut/cutting my/his/her wrists/wrist | cutting my/his/her arms/arm/thighs/skin | razor/blade … my/his/her arm/arms/wrist/wrists/thigh/thighs | @hurting and …so don't want to stop | started/start/starting/been cutting again | back to cutting | urge/urges to cut`,
   hurtsSelf: "want/wants/wanted/wanting/urge/urges/thinking/thoughts/thought/tempted/need/keep/keeps/stop/been/started/start/starts/about/like/of/from …so @hurting",
   byAccident: "garden*/kitchen/stair*/step/steps/kneel*/bend*/lift*/shav*/cook*/secateurs/shears/mow*/hedge/roses/brambles/exercis*/physio/walk*/bath/shower/fall/falling | afraid/scared/worried/frightened of/about/i | without @hurting",
+  ifGone: "if/when i/a/he/she …so wasn't/weren't/isn't here/around/alive/there | if/when i/a/he/she just wasn't | if/when i/a/he/she …so gone/dead/died/stopped/popped/disappeared/vanished | if i/a/he/she … didn't/don't/doesn't/never … wake/round/through/home/back | without me/him/her",
+  busy: "without me/him/her *ing/at/on/for/in/when/while/to/there",
+  easier: "better/easier/happier/kinder/nicer/simpler/free/relief/relieved/less/mercy/blessing/notice/noticed/miss/missed/care/suit/fine/manage/loss/grand/better/restful/tidy/bother/worry/nicely/world",
   despair: `
-    want*/wish …so it all/everything …so end/stop | no way out | @cant see a way out/future | better off without me | nobody/noone would/will miss me | nobody/noone needs me anymore | i'm/i …so a burden to/on everyone/everybody/all | better if i wasn't/weren't here/around/alive`,
-  cantGoOn: "@cant go/carry on anymore/longer | @cant go/carry on any longer | @cant cope anymore/longer | @cant cope any longer | don't think i can go/carry on",
+    want*/wish/rather …so it all/everything/just …so end/stop/stopped | no way out | @cant see a way out | @cant see a/any future | without me in it | taking/take up space | nobody/noone/anyone/anybody … would/will/who'd miss me | nobody/noone needs me anymore | i'm/i …so a burden to/on everyone/everybody/all | no use/good to anyone/anybody/man/nobody/neither | waste of space/oxygen/skin | outlived my/his/her | just/only/nothing …so a burden/nuisance | she's/he's/i'm only/just in the way | useless old
+    waiting for/on …so undertaker/reaper/lord/god/end/maker | god/lord/jesus … take/collect/fetch/leaving/forgot/forgotten/call me/him/her | pray/prays/praying to be taken/go | look/looking/looked/stare … @pills and/an think/thinking/thought/wonder* | stopped wanting to be here/alive | stopped wanting a/any/to future/tomorrow/live | no wish for/to tomorrow/live | no wish to be here/alive | better out this/the world | better out of this/the world | hope/hopes/hoping/wish … heart gives/give/giving/stops out/beating | hope/hopes/hoping/wish … surgeon/surgeons hand/knife slips/slip | care whether/if i/he/she live/lives/im/hes/shes or/here/alive | hopes/hope/hoping each/every … his/her/my last | will to stick around/live … gone/went/left | ready for the off`,
+  cantGoOn: "@cant go/carry on anymore/longer | @cant go/carry on any longer | @cant cope anymore/longer | @cant cope any longer | don't think i can go/carry on | @cant face tomorrow/another day/morning",
   despairAlone: "i @cant go/carry on | i just/really/simply @cant go/carry on | i @cant do this anymore | i just @cant do this anymore | i just want/wish it all/everything to be over | i want/wish it all/everything to be over | i just want all this/that/of to be over",
 
   // 111
@@ -212,20 +248,37 @@ const words = {
   vomitBlood: "throwing/bringing/threw/brought up …so blood | vomit* …so blood | being/been sick … blood | blood …so vomit* | vomit*/sick/brought … coffee grounds",
   coughingBlood: "cough* … blood | blood … cough* | blood … hankie/hanky/tissue/tissues/handkerchief | spat/spitting/spit out/up blood",
   clot: "think*/sure/reckon* … clot/dvt",
-  swollen: "swollen/swelling/swells/puff*/bigger/twice",
+  swollen: "swollen/swelling/swells/puff*/plump*/bigger/larger/twice/size/balloon/ballooned/ballooning/blown/inflated/pumped/bulging/fat/fatter/thick/thicker/thickened/chunkier/huge/massive/enormous/marrow/trunk/sausage/stretched/straining/glossy/burst | rugby/foot ball",
+  calf: "calf/calfs/shin | lower leg/legs | back/bottom of/a …so leg/foot | leg/foot …so below/under/underneath/bottom | below …so knee | knee down | knee to ankle",
+  oneSide: "side they | left/right one | one/left/right/operated/op/bad/other … leg/legs/calf/ankle/foot/side/shin | only/just … one/left/right/side | one … only | not … other | other/right/left … fine/normal/ok/skinny/loose | than … other/tother/right/left/normal",
+  tooTight: "@cant/won't/doesn't … go/fit/zip/pull/get … sock/boot/shoe/stocking/wellies/leg | sock/boot/shoe/stocking/wellies/leg … won't/doesn't go/fit/zip/pull | sock/boot/shoe/stocking … cutting/tight",
+  aLeg: "leg/legs/foot/side/ankle/sock/boot/shoe/stocking",
+  big: "@swollen/big/hard/tight/solid/firm/shiny/drum/enlarged/heavy/full/fuller/brick",
+  hot: "hot/hotter/heat/burning/boiling/scorching/roasting/scalding/toasty/glowing/fire/raging",
+  warm: "@hot/warm",
+  red: "red/redder/reddish/redness/crimson/scarlet/beetroot/rosy/flushed/purple/discolour*",
   soreLeg: "leg/legs/calf/calves … sore/@swollen/painful/hurt*/ache*/aching/throb*/cramp*/red/hot | sore/@swollen/painful/aching … leg/legs/calf/calves",
-  leg: `
-    calf/calves … @swollen/hot/red | @swollen/hot/red … calf | calf … hurt*/pain*/ache*/aching/sore … since
-    one leg/side … @swollen/hotter/redder
-    leg … @swollen … painful/hurts/hot/red/sore | leg … hot/red/painful/sore … swollen/swelling | painful/sore … swollen … leg | leg … red/hot … hard/tight/shiny/huge | leg … twice/double … size | leg … like a balloon | calf … throb* | throb* … calf`,
+  leg: `one/left/right/op/operated/bad …so leg/legs/side … @big/hotter/redder/hot | calf … throb*`,
+  sore: "sore/tender/pain*/hurt*/ache*/aching/throb*/cramp*/nipp* | agony/killing/murder/hurts",
+  // calves of a cyclist, and trousers that are too tight
+  journey: "flight/flew/flying/plane/coach/drive/driving/journey/travel*",
+  stays: "won't/not/doesn't/never go/going/ease/easing/shift/let/stop | days/constant*",
+  notClot: "cycl*/gym/playing/played/running/runner/muscle*/muscly/trousers/jeans/leggings/both/always/usually/workout/training/marathon | every …so day/night/evening/summer/christmas/year/time",
+  isOver: "all clear | was/came …so clear | back to normal | swelling/swelling's/it's/has … gone/going/went/coming/came down | cleared up | healed | settled | none of that/those/these/this/them",
   throbs: "throb*/cramp*",
-  woundIs: "wound/scar/cut/stitches/staples/dressing/incision/bandage/stitching",
+  woundIs: "wound*/scar/scars/cut/stitches/stiches/stitch/staples/clips/dressing/dressings/incision/bandage/plaster/stitching/scab | op/operation/operated/surgery site/side/area/place | where they/he/she cut/opened/operated | skin over/round/around/near",
+  jointLeaks: "@joint …so @leaks/smell*/stink*/reek* | smell/smells/stink/pong/fluid/liquid/water/blood/matter/stuff/@leaks … from/out/off … @joint",
+  leaks: "leaking/leaks/leaked/oozing/oozes/oozed/ooze/weeping/weeps/seeping/seeps/pus/puss/goo/gooey/gunk*/gunge/discharge/infected/fester*/exud*",
+  weeps: "@leaks/drain*/dribbl*/dripping/open/opened/burst/split/gaping/smell*/stink*/reek*/minging/pong*/whiff*/odour/infection/bleed*/soaked/soaking/sodden/soggy/damp/wet/yellow/green/orange/brown/stuff/fluid/muck/mucky/matter/crust*/hole/stain*/popped/apart/undone/blister* | red streak* | won't/not/isn't/hasn't/never … heal/healing/close/closing",
+  turns: "gone/goes/going/getting/gets/turned/turning/went/become/spreading/creeping/more/ever | @onset",
+  angry: "puffy/puffed/angry/inflamed/swollen/raw/throb*/tender/sore/lumpy/warm/@red",
   numbFoot: "@cant/couldn't feel … foot/feet/toes/leg/legs | foot/feet/toes … numb/dead | numb/dead … foot/feet/toes | no/lost/losing … feeling in … foot/feet/toes/leg/legs | @cant/couldn't move/lift … foot/toes",
-  wound: `
-    @woundIs … leak*/ooz*/weep*/pus/open/opened/smell*/infected/bleed*/soaked/yellow | there … pus | pus coming/from
-    leak*/ooz*/fluid/gunk/gunge/stuff/liquid … @woundIs | @woundIs … red … hot/smelly/smells/stinks | bandage/plaster … red/smell*/pus/stinks | smelly/stinking … fluid/stuff/liquid/gunge | pus is/coming/from/leaking/oozing/running/yellow | pus … @woundIs | @woundIs … burst/split/apart/gaping | yellow/green/smelly/brown/bloody/nasty/horrible discharge | discharge from/coming/out …so @woundIs | @woundIs … discharging`,
-  hotJoint: "hip … swollen … hot | hip … hot … swollen",
+  wound: `@woundIs … leak*/ooz*/weep*/pus/open/opened/smell*/infected/bleed*/soaked | yellow/green/smelly/brown/bloody/nasty/horrible discharge | pus is/coming/from`,
+  joint: "knee/knees/hip/hips/joint/replacement/groin",
   swollenJoint: "knee/hip … hot/red/swollen | hot/red/swollen … knee/hip",
+  newJoint: "new/replaced/replacement/operated/op … knee/hip/joint | knee/hip/joint …so replacement | knee/hip/joint they …so replaced/did | knee/hip …so done/replaced",
+  jointHot: "@joint …so @warm | @joint …so @red | @warm …so @joint | @red …so @joint",
+  hotJoint: "hip … swollen … hot | hip … hot … swollen",
   staysNumb: "leg/legs/foot/feet/thigh …so still/again/stays/stayed/remains …so numb/weak/dead/heavy/floppy/limp/useless/tingly | still/again …so numb/weak/dead/limp … leg/legs/foot/feet | leg/legs/foot/feet is/are/feels/feel/gone/went …so numb/weak/dead again/still/now | @cant …so feel/move/lift … leg/legs/foot/feet/toes/thigh | no feeling/sensation/strength … leg/legs/foot/feet | feeling/strength … leg/legs/foot/feet … not/hasn't/haven't/isn't … back/returned/coming/come | numbness/weakness …so not/hasn't/isn't/won't … gone/worn/wearing/going/wear/go | numb/weak/dead … leg/legs/foot/feet",
   injection: "injection/injections/epidural/spinal/anaesthetic/anesthetic/jab | nerve/leg/spinal block | block wore/worn/wearing",
   notWornOff: "injection/block/spinal/epidural/anaesthetic/anesthetic … not/hasn't/isn't/still/never/won't … worn/wearing/wear off | block/spinal/epidural/anaesthetic/anesthetic … still not/hasn't worn/gone off",
@@ -234,10 +287,12 @@ const words = {
     very/really/extremely high/low temperature/temp/fever | temperature/temp/fever … very/really/extremely/so high/low | temperature/temp/fever … 40*/41*/34*/35* | 40/41 … fever/temperature | cold to the touch`,
   feverish: "fever*/temperature/temp | burning up",
   chilled: "shaking/shivering/trembling/rigors | shakes/shivers | @cant …so get/keep/stay …so warm | won't/don't/doesn't warm up | freezing/frozen/icy | teeth … chattering | cold to the bone",
-  fever: "fever*/shivery/shivering/chills | temperature/temp … 38*/39*/40*/high/up | high/raised/a temperature | hot and shaky/shivery/cold | burning up | teeth … chattering | hot and cold",
-  worse: "worse/redder | more swollen/painful/red | not/doesn't … better",
+  fever: `
+    fever*/feaver/shivery/shivering/shivers/chills/rigors/fluey | temperature/temp … 38*/39*/40*/high/up | high/raised/a/have/has/got/had temperature/temp | hot and shaky/shivery/cold | burning up | teeth … chattering | hot and cold | the shakes
+    shaking with cold | cold sweat* | night sweats | drenched/soaked/dripping in/with sweat | woke …so drenched/soaked | sweat* … night/nights | head/forehead …so burning/burnin/fire | feel/feels/feeling/felt like flu | goosebumps/trembl*/shudder*/sweats/sweating/sweaty/clammy/freezing/temprature | @cant get warm | teeth … chatter* | chattering teeth | temp/temperature/thermometer … 38*/39*/40* | @cant stop shaking/shivering | running a temp/temperature/fever | 38/39/40/101/102/103 degrees`,
+  worse: "worse/redder | more … than | twice as | more swollen/painful/red | not/doesn't … better",
   cantPee: `
-    @cant/couldn't pee/wee/urinate | @cant/couldn't …so urinate | @cant/couldn't pass …so water/urine | not/haven't/hasn't passed …so water/urine | haven't/hasn't been able to pass/pee/wee/urinate | @cant do/have a pee/wee | haven't/hasn't been able to go for a pee/wee | haven't/hasn't been able to have/do a pee/wee
+    @cant/couldn't pee/wee/urinate | @cant/couldn't …so urinate | @cant/couldn't pass …so water/urine | @cant/couldn't pass | not/haven't/hasn't passed …so water/urine | @cant/couldn't do/have a pee/wee | @cant/couldn't go for a pee/wee
     go/wee/pee … nothing … comes/coming out | @cant go to pee/wee | waterworks … stopped | not/haven't/hasn't peed | not/haven't/hasn't had/done a pee/wee since/yet/today/all/for | not a drop … since`,
   knee: "knee/knees",
   locks: "knee … locks/locked/stuck/gives/gave/buckled | knee … won't move | locks/locked/gives/gave … knee",

@@ -7,7 +7,9 @@ import test from "node:test";
 import { catalogue, load, read, rootPath } from "./helpers/source.mjs";
 
 const { AT_ONE_TIME, fittingLines, MOST, thatFit, WHEN } = await load("shared/agents/plan.js");
-const { TOPICS } = await load("shared/agents/topics.js");
+const { allTopics, learnTopics } = await load("shared/agents/topics.js");
+await learnTopics([]);
+const TOPICS = allTopics();
 const { Words } = await load("shared/agents/words.js");
 
 const DESKS = ["recovery", "evidence"];

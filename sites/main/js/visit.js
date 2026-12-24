@@ -232,7 +232,7 @@ export class Visit extends Emitter {
    * Returns { accepted: [goal], refused: [{ quote, why }], fellBack }.
    * fellBack is true when nothing was usable and the key words were used instead.
    */
-  propose({ joint = null, goals = [], unasked = [] } = {}) {
+  propose({ joint = null, goals = [], unasked = [], words = this.words.at(-1) ?? "" } = {}) {
     const { text, finder } = this;
     const { knowsLanguage } = finder;
     const offered = joint === "knee" || joint === "hip" ? joint : null;
@@ -271,15 +271,14 @@ export class Visit extends Emitter {
     }
 
     // What a small model overlooked, if the words leave no doubt.
-    const latest = this.words.at(-1) || "";
     if (accepted.size && knowsLanguage) {
-      for (const { question, quote, strong } of this.#goalsIn(latest, work).goals) {
+      for (const { question, quote, strong } of this.#goalsIn(words, work).goals) {
         const isHeard = (goal) => goal.question === question || (goal.closest.includes(question) && overlap(goal.quote, quote));
         if (strong && !this.#goals.some(isHeard)) take({ quote, question, by: "words" });
       }
     }
     if (accepted.size) return { accepted: this.#heard(accepted), refused, fellBack: false };
-    const byWords = this.matchWords(latest);
+    const byWords = this.matchWords(words);
     return { accepted: byWords.accepted, refused: [...refused, ...byWords.refused], fellBack: byWords.accepted.length > 0 };
   }
 
@@ -815,7 +814,8 @@ export class Visit extends Emitter {
     this.question = this.questions.has(question) ? question : null;
     for (const what of ["words", "goals", "taps", "hospital", "scene"]) this.#changed(what);
     this.#bringBack();
-    if (sheet && sheet.language !== "en") this.restored = Promise.all([this.restored, learn(sheet.language)]).then(() => this.#layOut());
+    // The questions on the sheet go by what the visitor wrote, too, and that can only be read with the words of its language.
+    if (words.length || sheet) this.restored = Promise.all([this.restored, sheet && learn(sheet.language), words.length && this.finder.learn(this.text)]).then(() => { if (this.sheet) this.#layOut(); });
     return this.restored;
   }
 
