@@ -2,7 +2,8 @@
 // walk far. How many can sleep through the night?" is about the night. The words for each question
 // come from words.js. This file adds where to look, and when a word means something else.
 
-import { HOW_MANY, joinLittleOrNo, START, WONDERS } from "../agents/question-start.js";
+import { questionsOf } from "../agents/for-others.js";
+import { joinLittleOrNo } from "../agents/question-start.js";
 import { clauses, fold } from "../agents/quotes.js";
 
 /** Other forms of a word, and two things that are one: "kneel down and get up again". */
@@ -64,16 +65,6 @@ const POINTS_BACK = /\b(?:do|does|did|doing|done|manage\w*|back to|with|about) (
 
 const kindOf = (id) => id.slice(id.indexOf("-") + 1);
 const unique = (found) => [...new Set(found.map(({ id }) => id))];
-
-/** The sentences of a text, those of them that ask something, and what they ask from where they begin to. */
-export function questionsOf(text) {
-  const sentences = text.split(/(?<=[.!?])\s+|\n+/);
-  const [first, others] = [true, false].map((so) => sentences.filter((one) => HOW_MANY.test(one) === so));
-  const questions = [...first, ...others.filter((one) => /\?\s*$/.test(one) || WONDERS.test(one))];
-  // "I can't believe how much better I feel" is no question, unless nothing else is.
-  const asking = questions.length ? questions : sentences.filter((one) => START.test(one));
-  return { sentences, asking, parts: asking.map((one) => one.slice(Math.max(0, one.search(START)))) };
-}
 
 /**
  * :param request: what somebody wrote, in English
