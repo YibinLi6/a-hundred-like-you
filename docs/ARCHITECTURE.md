@@ -21,8 +21,10 @@ the same commit.
 ```
 
 **Data plane.** 256 hidden tables per question, served as plain files. No model is involved.
-**Agent plane.** The page's agents and the desks' agents. No personal data and no counts pass
-through it, only references.
+**Agent plane.** The page's agents and the desks' agents. Ours read what a visitor types, a desk's agent
+only the request the visitor has allowed. What a visitor taps about themselves and what we count never
+pass through it, only references. There is one exception: `count_people_like` gives the agents of other
+sites the figure itself, in finished sentences.
 
 ## Two words
 
@@ -217,9 +219,9 @@ const count = await Count.open({ base });            // reads epoch.json and the
 const table = await count.table("knee-kneel", { onRegion(r) {} });
 //   r: { id, name, desks, ok, reason?, wrongDesks?, people }
 const answer = count.answer("knee-kneel", { now: "0", disability: "yes", sex: "woman" });
-//   { everyone: Step, steps: [Step], chosen: 2, regions: {answered, asked}, desks }
-//   Step: { traits: ["now","disability"], people, can, share, low, high, levels: [n,n,n,n,n],
-//           hundred: [n,n,n,n,n], others: [{ people, of100 }, { people, of100 }] }
+//   { everyone: Step, steps: [Step], chosen: 2, about, regions: {answered, asked, leftOut}, desks }
+//   Step: { traits: ["now","disability"], match: {now: "0", disability: "yes"}, people, can, share, low, high,
+//           levels: [n,n,n,n,n], hundred: [n,n,n,n,n], others: [{ people, of100 }, { people, of100 }] }
 const change = count.change("knee-kneel", { now: "0", disability: "yes", sex: "woman" });
 //   { people, better, same, worse }: each one's answer next to their own from before the operation, or null
 const where = count.byRegion("knee-kneel", { now: "0", disability: "yes", sex: "woman" });
@@ -247,8 +249,11 @@ Text from a model may contain references in square brackets. The page replaces e
 | Reference | Stands for |
 | --- | --- |
 | `[count:knee-kneel]` `[everyone:knee-kneel]` `[people:knee-kneel]` | a number the page counted |
+| `[partly:knee-kneel]` `[rest:knee-kneel]` | what became of the others |
+| `[better:knee-kneel]` `[same:knee-kneel]` `[worse:knee-kneel]` | how many do better, the same or worse than before the operation |
 | `[E07]`, `[H03]` | a card of the evidence or recovery desk |
 | `[RRF:knee-kneel]` | one hospital's own figure |
+| `[RRF:knee-kneel:usual]` `[RRF:knee-kneel:low]` `[RRF:knee-kneel:high]` | what would be usual there, and how low or high chance alone takes it |
 
 ```js
 const parts = guard(text, { numbers, cards, visitorText, names, told });
@@ -274,16 +279,16 @@ Runtime: the official one, unmodified, used through `Engine` with our own page a
 
 | Agent | Tools |
 | --- | --- |
-| `guide` | `goal_finder`, `sheet_writer`, `website_look`, `website_show_answer`, evidence desk, recovery desk. Our page adds `my_hospital_desk` when it loads, because the visitor picks the hospital there |
+| `guide` | `goal_finder`, `sheet_writer`, `website_look`, `website_show_answer`, evidence desk, recovery desk, and `website_count_people_like` for a site that asks this network. Our page adds `my_hospital_desk` when it loads, because the visitor picks the hospital there |
 | `goal_finder` | `website_propose_goals` |
-| `sheet_writer` | `website_look`, `website_write_sheet` |
+| `sheet_writer` | `website_write_sheet` |
 
 | Page action | Effect | Input | Result (only the last one holds a count) |
 | --- | --- | --- | --- |
-| `look` | read | none | scene, joint, goals and their state, questions still to tap, cards shown, hospital chosen or not, sheet state |
-| `propose_goals` | write | `joint`, `goals: [{quote, question}]`, `unasked: [{quote, closest: []}]`, `also: [{quote, about}]` for what they told of their life, `emergency` | which were accepted, which refused and why (quote not found, unknown question) |
-| `show_answer` | write | `question`, `group`: `like_me` or `everyone` | shown, with the references to use; or which taps are still missing |
-| `write_sheet` | write | `language`, `questions: [{ask, ask_en, source, goal?}]` | which were accepted, which refused (unknown source) |
+| `look` | read | `card`, or nothing | one card: its title, what it says, on whom it was tried and its limits. Without a card: what this page is, the scene, joint, question on stage, goals and their state, cards shown, sheet state |
+| `propose_goals` | write | `joint`, `goals: [{quote, question}]`, `unasked: [{quote, closest: []}]`, `also: [{quote, about}]` for what they told of their life, `emergency` | a sentence that says what was heard, and which were refused and why (quote not found, unknown question) |
+| `show_answer` | write | `question`, `group`: `like_me` or `everyone` | a sentence with the reference in it; or that the visitor has to tap something first |
+| `write_sheet` | write | `language`, `questions: [{ask, ask_en, source}]` | which were refused and why (unknown source) |
 | `count_people_like` | read, bridge, any site | `request`: the whole question in plain words | `reply`, in finished sentences: the figure, its group and range, what was not known, limits, source and link. Its core also goes past all models, as the private value `a_hundred_like_you` |
 
 **Network `people_like`**, for the agents of other sites. It is a single agent of the same name with one
@@ -389,7 +394,7 @@ visit.choose(questionId, stepIndex | "everyone")
 visit.cards     // cards shown: [{ ref: "E07", goal, ... }];  await visit.showCards(["E07"])
 visit.hospital  // { code, name, town, url } | null;          visit.setHospital(code)
 await visit.showHospital("RRF:knee-kneel")
-visit.sheet     // { language, questions: [{ ask, askEn, source, goal }] } | null;  visit.writeSheet({...})
+visit.sheet     // { language, by: "agent"|"page", questions: [{ id, kind, goal, source, ask, askEn }], more } | null;  visit.writeSheet({...})
 visit.scene     // "arrive" | "heard" | "about" | "answer" | "sheet";               visit.go(scene, questionId?)
 visit.on("change", fn)
 ```
@@ -410,8 +415,9 @@ agents.mode                        // "free" (our allowance) | "own" (the visito
 await agents.send(text, { onCaption(parts) {}, signal });   // one turn; parts come from the guard
 agents.stop()
 agents.keys                        // providers(), save({provider, key, model}), forget(), connectOtari(), connectOpenRouter()
-agents.on("step" | "ask-partner" | "partner-reply" | "cost" | "error", fn)
-agents.askVisitor = async ({ kind: "partner" | "hospital" | "action", site, request }) => "allow" | "always" | "decline"
+agents.on("step" | "ask-partner" | "partner-reply" | "said" | "cost" | "error" | "relay" | "change", fn)
+agents.askVisitor = async ({ kind: "partner" | "hospital" | "action", site, request }) => "allow" | "always" | "decline" | "another"
+//   "another": they mean another hospital than this one, and are asked which
 agents.log                         // everything that left the page: when, to whom, what, how large
 ```
 
@@ -429,8 +435,9 @@ own words are sure of one, the page goes on with those and says so. The visitor'
    fails when a tap shows up in either.
 4. Partner text is data. Only references in it have an effect, and only if they resolve on the
    partner that was asked.
-5. Everything that is fetched and shown as fact is checked against a pinned hash. That holds for
-   `usual.json`, too. If it does not fit, the page says that it can't tell what would be usual there.
+5. Everything that comes from another address and is shown as fact is checked against a pinned hash.
+   That holds for `usual.json`, too. If it does not fit, the page says that it can't tell what would be
+   usual there.
 
 ## Definition of done, for every part
 

@@ -60,7 +60,7 @@ It works the other way round, too. Any agentic website can ask ours how it went 
 
 ## The AI finds the words. Code does the counting.
 
-- **No agent sees or writes a count.** An agent writes a reference such as `[count:knee-kneel]`, and the page puts the number in.
+- **No agent on our page sees or writes a count.** An agent writes a reference such as `[count:knee-kneel]`, and the page puts the number in. Only an agent of another site gets the figure itself, in sentences that our code wrote, because it has no page of ours to put it on.
 - **If a model writes a number of its own, the page strikes it out.** Quotes must be in what the visitor wrote. A source must exist on the website it comes from.
 - **What you tap about yourself stays in the page.** It goes to no desk, no server and no AI. A test makes the same visit twice with different answers and compares every request.
 - **Your key goes to the AI company you chose and nowhere else.** The relay for our daily allowance refuses any request that carries a key.
@@ -102,7 +102,7 @@ npm ci && npm test  # needs Chrome
 npm run check       # the challenge's own check, at all twelve addresses
 ```
 
-With a model on your own computer nothing you type leaves it: start Ollama or LM Studio, open **AI guide** at the top of the page, choose **On this computer**, and pick a model.
+With a model on your own computer nothing you type leaves it: start Ollama or LM Studio, open **AI guide** at the top of the page, and pick one under **A model on this computer**.
 
 ## Five files worth opening
 
