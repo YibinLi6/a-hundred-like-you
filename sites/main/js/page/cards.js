@@ -8,13 +8,11 @@
 import { callsForHelp } from "../../agents/help.js";
 import { el, fill } from "../../ui/dom.js";
 import { textOf } from "../../ui/parts.js";
-import { capital, SPACE, spokenNow, t, whole } from "../../ui/translate.js";
+import { asItIs, capital, SPACE, spokenNow, t, whole } from "../../ui/translate.js";
 import { clothes } from "./desk.js";
 import { letters } from "./letters.js";
 import { NARROW } from "./narrow.js";
 import { aboutTrying } from "./notes.js";
-import { asItIs, inTheirLanguage } from "./original.js";
-import { sowing } from "./sowing.js";
 import { onCard } from "./still-stands.js";
 import { source } from "./studies-words.js";
 import { DESKS, fromMe } from "./wording.js";
@@ -43,7 +41,7 @@ export function cardsFor({ visit, voice }, desk, { id, joint }) {
   return visit.cards.filter((card) => card.desk === desk && card.joints.includes(joint) && (sent.includes(card.ref) || card.goals.includes(id) || card.goals.length === 0 || !card.goal));
 }
 
-/** On whom it was tried. Official advice was tried on nobody. It is for somebody. `say` is as in original.js. */
+/** On whom it was tried. Official advice was tried on nobody. It is for somebody. `say` is as in inTheirLanguage. */
 export const triedOn = ({ people, appliesTo }, say) => [say(people === null ? t`For:` : t`Tried on:`), say(SPACE), say(t(appliesTo))];
 export const keepInMind = ({ limits }, say) => el("p", {}, el("b", {}, say(t`Keep in mind:`), say(SPACE)), say(t(limits)));
 
@@ -80,6 +78,13 @@ function shelf(page, desk, draw) {
   };
 }
 
+/**
+ * Draws a card of our desks: draw({ say, first, last }) returns its element, and `say` takes every sentence on it. The
+ * page's language brings along how a card comes to be in it (original.js). `first` and `last` tell about that, where there is
+ * something to tell.
+ */
+export const inTheirLanguage = (card, draw, options) => spokenNow().drawCard?.(card, draw, options) ?? draw({ say: asItIs });
+
 /** One piece of research: what was found, on whom, and what it does not show. `fold` puts all but its head behind a tap. */
 const evidenceCard = (page, card, fold) => inTheirLanguage(card, ({ say, first, last }) => {
   const title = el("h3", { class: "t-head" }, say(t(card.title)));
@@ -104,7 +109,7 @@ export const recoveryCard = (card, { fold = null, hasAi } = {}) => inTheirLangua
 
 /**
  * The signs that can't wait. Somebody who is frightened finds the number first, then what it is for. On a phone
- * a tap on the number calls, because the button below the signs can be some screens away. `say` is as in original.js.
+ * a tap on the number calls, because the button below the signs can be some screens away. `say` is as in inTheirLanguage.
  */
 export function signs(card, { large = false, say = asItIs } = {}) {
   const row = (heading, ...content) => el("section", {}, el(large ? "h3" : "h4", {}, heading), el("div", {}, content));
@@ -198,17 +203,28 @@ export function weeks(page) {
     else signsFor = null;
   }
 
-  const garden = sowing(page);
-  const { draw: drawCards } = shelf(page, "recovery", (question, cards, fold) => {
+  // What could be sown then stands beside the first cards of this desk, and comes along with them. It is one thing more:
+  // where it can't be loaded, nothing else is missing.
+  let garden = null, opening = null, now = null;
+  const openGarden = () => (opening ??= import("./sowing.js").then(({ sowing }) => {
+    garden = sowing(page);
+    garden.draw(now);
+  }, () => { opening = null; }));
+
+  const { draw: drawCards } = shelf(page, "recovery", async (question, cards, fold) => {
     theirs.hidden = cards.length === 0;
     if (theirs.hidden) return;
     const steps = [...cards].sort((one, other) => ORDER.indexOf(one.when) - ORDER.indexOf(other.when));
-    fill(list, el("div", { class: "weeks" }, steps.map((card) => recoveryCard(card, { fold, hasAi: agents.mode !== "none" })), garden.beside(steps)));
+    const row = fill(el("div", { class: "weeks" }), steps.map((card) => recoveryCard(card, { fold, hasAi: agents.mode !== "none" })));
+    fill(list, row);
+    if (!garden) await openGarden();
+    if (garden) row.append(garden.beside(steps));
   });
   return {
     element,
     draw(answer) {
-      garden.draw(answer);
+      now = answer;
+      garden?.draw(answer);
       drawCards(answer);
       drawSigns(answer.question);
     },

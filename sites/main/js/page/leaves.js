@@ -4,8 +4,7 @@
 import { ASKED_WORDS } from "../../ui/asked.js";
 import { el, fill } from "../../ui/dom.js";
 import { beside, capital, SPACE, t } from "../../ui/translate.js";
-import { keepInMind, signs, triedOn } from "./cards.js";
-import { inTheirLanguage } from "./original.js";
+import { inTheirLanguage, keepInMind, signs, triedOn } from "./cards.js";
 import { onCard } from "./still-stands.js";
 import { source } from "./studies-words.js";
 import { ownWords } from "./usual.js";

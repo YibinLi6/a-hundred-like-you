@@ -12,6 +12,12 @@ const DESKS = {
 };
 const PATIENCE = 8000;
 
+/** Which of our two desks a card belongs to, by a reference such as "E07", or null. */
+export function deskOf(ref) {
+  const { kind, ref: own } = readReference(ref) ?? {};
+  return (kind === "card" && Object.keys(DESKS).find((desk) => own.startsWith(DESKS[desk].letter))) || null;
+}
+
 const hex = (bytes) => Array.from(new Uint8Array(bytes), (byte) => byte.toString(16).padStart(2, "0")).join("");
 
 async function get(url, options = {}) {
@@ -45,11 +51,10 @@ export class Partners {
 
   /** The card a reference such as "E07" stands for, from the desk that owns it, or null. */
   async card(ref) {
-    const reference = readReference(ref);
-    const [desk] = Object.entries(DESKS).find(([, { letter }]) => reference?.kind === "card" && reference.ref.startsWith(letter)) || [];
+    const desk = deskOf(ref);
     if (!desk) return null;
-    const cards = await this.cards(desk);
-    const card = cards.find((one) => one.ref === reference.ref);
+    const cards = await this.cards(desk), { ref: own } = readReference(ref);
+    const card = cards.find((one) => one.ref === own);
     return card ? { ...card, desk } : null;
   }
 
@@ -69,20 +74,13 @@ export class Partners {
   }
 
   /**
-   * What the cards say in another language, for the desks that have sent some: { "the English text": "the other one" }. Each
-   * desk translates its own. One that hasn't, or that can't be reached, is left out, and its cards stay in English.
-   *
-   * A text has as many sentences in both languages. So each of them is there alone, too: the sheet has room for one, and
-   * the guide tells those that answer a question.
+   * What the cards of a desk say in another language, as bySentence() gives it. Each desk translates its own. Null when it
+   * has nothing in that language.
    */
-  async translated(code) {
-    const { sentencesOf } = await import("../agents/caption.js");
-    const asked = Object.keys(DESKS).filter((desk) => this.#files[`cards ${desk}`] && this.#epoch[`cards.${code}`]?.[desk]);
-    const files = await Promise.all(asked.map((desk) => this.#file(`cards.${code}`, desk).catch(() => ({}))));
-    return Object.fromEntries(files.flatMap(Object.entries).flatMap(([english, other]) => {
-      const [ours, theirs] = [english, other].map(sentencesOf);
-      return [[english, other], ...(ours.length > 1 && ours.length === theirs.length ? ours.map((sentence, i) => [sentence, theirs[i]]) : [])];
-    }));
+  async translated(desk, code) {
+    if (!this.#epoch[`cards.${code}`]?.[desk]) return null;
+    const [lines, { bySentence }] = await Promise.all([this.#file(`cards.${code}`, desk), import("../agents/by-sentence.js")]);
+    return bySentence(lines);
   }
 
   #file(kind, desk) {
