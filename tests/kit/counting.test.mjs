@@ -240,7 +240,7 @@ test("a desk's own figures are rounded, and small groups have none", () => {
   assert.deepEqual(peopleBehind(null, "walk"), { least: 0, most: Infinity });
 });
 
-test("a share that is about five people or fewer is held back. The people count, not the rounded share", () => {
+test("a share is held back if only five people or fewer are on one side of it. The people count, not the rounded share", () => {
   const layout = layoutOf(CATALOGUE, WALK);
   /** What a desk says if `can` of `people` could walk afterwards, and `could` of the `asked` ones before. */
   const own = ([can, people], [could, asked] = [0, 0], options) => {
