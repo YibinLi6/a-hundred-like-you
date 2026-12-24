@@ -482,7 +482,7 @@ test("where frames come slowly only those walk whom a number is about, and it en
   const said = JSON.stringify({ quick, slow });
   assert.ok(slow.asks.over < 1300 && quick.asks.over > 1300, `nobody walks into a question: ${said}`);
   assert.ok(slow.asks.work < quick.asks.work / 3, said);
-  assert.ok(slow.shows.work < quick.shows.work, said);
+  assert.ok(slow.shows.over > 1300, `those walk whom the number is about: ${said}`);
   assert.ok(unlikely < 200, `in the end ${unlikely} values of the picture are not the same`);
 });
 
