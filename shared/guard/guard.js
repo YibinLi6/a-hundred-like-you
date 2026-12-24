@@ -66,7 +66,9 @@ const has = (refs, ref) => {
 const valueFor = (numbers, ref) => (numbers instanceof Map ? numbers.get(ref) : numbers?.[ref]);
 
 const digitsOf = (text) => text.replace(/\D/g, "");
-const madeUp = (text) => [...findStatistics(text), ...findShares(text), ...findStories(text), ...findJudgements(text)];
+/** What reads a text for the guard, one after the other. Each finds something else. */
+export const READERS = [findStatistics, findShares, findStories, findJudgements];
+const madeUp = (text) => READERS.flatMap((find) => find(text));
 
 // What the visitor may read back because they wrote it first.
 function visitorsOwn(visitorText) {

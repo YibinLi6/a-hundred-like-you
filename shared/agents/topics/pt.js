@@ -1,8 +1,11 @@
 // What Portuguese speakers call the things that stand on the cards. topics.js explains the lines.
 export default {
   "warning signs": "a quem … ligar/ligo/telefonar/avisar | quando … ligar/preocupar/urgência/urgências | urgência/urgências/febre/arrepios/calafrios | sinal/sinais/sintomas … alarme/alerta/perigo | correu/corre/algo mal | saiu do lugar",
-  "living alone": "vivo/vive/moro/mora/estou/estarei/viver/morar sozinho/sozinha/só | ninguém … casa/ajude/ajudar/comigo | viúva/viúvo | deixá la/lo sozinha/sozinho | deixar/ficar/fica sozinha/sozinho",
-  "help at home": "ajuda em casa | quem … ajuda/ajudar/ajudará/ajudarme … casa | quem … cuida/cuidar/cuidará de mim | preciso de alguém … comigo/casa/noite | lar de idosos | lar/residência/cuidador/cuidadora | dia e noite | desenrascar/arranjar … casa/sozinha/sozinho | cuidar/cuidará/tomar de/conta mim/de",
+  "living alone": `vivo/vive/moro/mora/estou/estarei/estar/deixar/ficar/fico/fica/viver/morar sozinho/sozinha/só | deixá la/lo sozinha/sozinho | desenrasc*/safar*/governar* … sozinha/sozinho | sozinha/sozinho em casa | cuidar/tratar de mim
+    ninguém … casa/ajude/ajudar/comigo | preciso/precisar de uma cuidadora | viúva/viúvo`,
+  "help at home": `ajuda/apoio em casa | apoio/ajuda domiciliário/domiciliar | quem … ajuda/ajudar/ajudará/ajudarme … casa | quem … cuida/cuidar/cuidará/trata/tratar de mim | cuidar/cuidará/tomar de/conta mim/de
+    preciso de alguém … comigo/casa/noite | alguém … comigo | alguém … venha/vem/vir … casa | enfermeira/enfermeiro … casa/vir/vem | vir/vem … enfermeira/enfermeiro | lar de idosos | lar/residência/cuidador/cuidadora
+    quem … cozinha/cozinhar/limpa/limpar … mim | marido/mulher/filha/filho/família não … ajudar | desenrascar/arranjar … casa/sozinha/sozinho | dia e noite`,
   "getting ready": "preparar/preparo/prepararme/preparativos | ter … pronto/pronta | o que … preciso/comprar … casa",
   "looking after": "cuidar/cuido/tratar da/do minha/meu mãe/pai/mulher/marido/esposa/esposo/irmã/irmão | cuidar/cuido/tratar dela/dele/deles/delas | cuidador/cuidadora/ajudá | tomar conta | a/o minha/meu mulher/marido/mãe/pai … casa | quem … cuida/cuidará/trata/toma … mãe/pai/mamã/papá/dela/dele",
   "how long in hospital": "quanto/quantos/quantas … hospital/internado/internada/internamento/noites | dias no hospital | alta | quando … volto/voltar/vou para casa",
@@ -41,5 +44,9 @@ export default {
   shopping: "compras/supermercado/sacos",
   "more help": "mais … ajuda/fisioterapia/sessões/reabilitação | continuo sem | não … melhoro/melhora/consigo ainda | segunda opinião",
   insomnia: "dormir/durmo/insónia/insónias/insônia/acordo/acordada/acordado",
+  "how long it lasts": `dura/duram/durará/durarão uma/a/as/um/o/os/minha/meu/esta prótese/próteses/joelho/joelhos/quadril/anca/ancas/articulação/implante | dura/duram/durará uma/a/um/o/minha/meu nova/novo prótese/joelho/quadril/anca/articulação
+    vai durar uma/a/um/o/minha/meu prótese/joelho/quadril/anca/articulação/implante/nova/novo | prótese … dura/durará/durar | vida útil | para sempre | a/toda vida/a toda/vida | trocar/substituir/repetir … anos | daqui a … anos … outra/novo | quantos anos … dura/duram/aguenta/aguentam | dura/duram 5/8/10/12/15/18/20/25/30/40/dez/vinte anos`,
+  sex: "sexo/sexual/sexuais/sexualidade/intimidade/íntimo/íntima/íntimos/íntimas/namorar/transar | fazer/fazermos amor | ter/tenho/termos … relações | relações com o/a/meu/minha marido/mulher/esposo/esposa/parceiro/parceira/companheiro/companheira | vida de casal | vida conjugal",
+  sport: "desporto/desportos/esporte/esportes/nadar/natação/piscina/bruços/bicicleta/bici/ciclismo/pedalar/dançar/dança/danças/baile/golfe/ténis/tênis/padel/badminton/bocha/bowling/futebol/basquete/basquetebol/voleibol/vôlei/esqui/esquiar/patinar/patinagem/correr/corrida/corridas/jogging/maratona/saltar/pular/zumba/aeróbica/pilates/ioga/yoga/ginásio/academia/surf/judo/remo",
   "the operation itself": "quanto tempo dura/demora/leva a/uma/esta operação/cirurgia | quanto dura/demora a/uma operação/cirurgia | quantas horas",
 };

@@ -10,7 +10,7 @@ was harmed. We asked what would happen if they were not.
 **In short.** We found no way through the hiding itself. But exact totals give people away, a mistake can open one
 hospital's table, and one dishonest hospital can make a total say anything. So a hospital can use this for answers
 that it has never published only with noise in the totals, with no second round without a hospital that has published,
-and with a second person who checks its counts. What was small and certain is repaired on this branch.
+and with a second person who checks its counts. What was small and certain is repaired.
 
 ## The four that matter
 
@@ -64,21 +64,18 @@ be taken out later. A new total without a patient would show exactly that patien
 | A hospital signs two versions, or the web host stays with last year's. | Each reader's check is content. Our page notices the host, not the hospital. | A public list of all versions. | "Compare the hash of `region.json` with another reader's." |
 | Whoever runs our websites changes a table. | That took no key. Our page showed the false figure. `verify` found it. | The page checks the signatures itself, and loads more. | "Our page trusts our own website. Check us with `verify`." |
 
-## Sentences that say more than is true
+## Sentences that said more than is true
 
-The kit's README and the two pages for hospitals are corrected on this branch. They had not mentioned a public file
-about the same patients, groups in which all say the same, one company that handles several hospitals, two versions,
-and a patient who objects. These sentences are in files that others look after:
+Some of our own sentences promised too much. They are corrected, in the README, in the architecture and on the pages
+for readers and for hospitals:
 
-- `README.md`: "On its own each table is noise, so nobody has to be blanked out." Better: "On its own each table is
-  noise. The total can still give people away, so real hospitals would blur it a little." The page *Check our work*
-  also says that "nobody would have to be blanked out", and explains the blurring only much further down.
-- `sites/main/kit/js/life/steps.js`: "If one drops out, all start again with new keys." Better: "If one drops out,
-  ask whether it has published. If it has, nobody may start again without it."
-- The same file and `docs/ARCHITECTURE.md`: "Nobody can tell from it who said what, unless all of them said the
-  same." Better: "... unless all or nearly all of them said the same."
-- `README.md`: `count.js` "names the desk that doesn't fit". Better: "names the desk whose table was changed on the
-  way". It can't name one that lied.
+- that nobody has to be blanked out. That holds only if the total is a little blurred.
+- that all hospitals can start again when one drops out. First somebody has to ask whether it has published.
+- that a figure gives nobody away unless all said the same. Nearly all is enough.
+- that our page names a desk that doesn't fit. It names one whose table was changed on the way, and not one that lied.
+
+And our texts for hospitals had not mentioned a public file about the same patients, one company that handles several
+hospitals, two versions of one year, and a patient who objects. Now they do.
 
 ## What held, what is only thought through, and what we did not look at
 
