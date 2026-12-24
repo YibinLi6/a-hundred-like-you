@@ -17,6 +17,7 @@ import { textOf } from "../../kit/lib/text-file.js";
 import { answersFor, tableOf } from "../../sites/main/kit/js/your-file/table.js";
 import { findPython, NEEDS_PYTHON } from "../needs.mjs";
 import { quiet } from "../programs.mjs";
+import { Clinics } from "./clinics.mjs";
 
 const KIT = fileURLToPath(new URL("../../kit/", import.meta.url));
 const python = findPython(), skip = python ? false : NEEDS_PYTHON;
@@ -348,6 +349,16 @@ test("the second program adds the noise that was agreed, and the same noise ever
   const variance = once.reduce((sum, people) => sum + (people - mean) ** 2, 0) / once.length;
   assert.ok(Math.abs(mean) < .05, `on average nobody is added, and here it is ${mean}`);
   assert.ok(Math.abs(Math.sqrt(variance * 6) - 5) < .1, `six shares together make a noise of ${Math.sqrt(variance * 6)}`);
+});
+
+test("the desk in Python opens a region in which other desks give blurred figures of their own", { skip }, async (t) => {
+  const clinics = new Clinics().publishAll({ noise: 5, "own-figures": true }), site = clinics.at("site");
+  t.after(clinics.remove);
+  assert.ok(clinics.json("site/north/own.json").figures.read.giveOrTake > 0);
+  assert.match(await must("python", "open", site, "--csv", "noisy.csv"), /3 desks\. All signatures are right, and all 9 hidden tables are the ones that were signed\./);
+  const { columns, rows } = parseCsv(readFileSync(at("noisy.csv"), "utf8")), { total } = await openRegion(folderReader(site));
+  const peopleIn = (id) => rows.filter((row) => row[columns.get("question")] === id).map((row) => Number(row[columns.get("people")]));
+  for (const id of ["read", "steps", "infection"]) assert.deepEqual(peopleIn(id), [...(await total(id)).counts], id);
 });
 
 // The example in the protocol. Everything that goes in is read from the document, and so is what has to come out.

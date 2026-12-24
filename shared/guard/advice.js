@@ -77,18 +77,24 @@ function rulesOf(code) {
     fine: whole(line("fine")),
     one: whole(code === "tr" ? line("one") : `${line("one")}${gap}${small()}${notPage}${gap ? "[a-z0-9]+" : "[^/~]"}`),
     doubt: whole(line("doubt")),
+    soft: whole(line("soft")),
+    asks: whole(line("asks")),
+    whether: whole(line("whether")),
+    idle: whole(line("idle")),
     denial: whole(`(?!(?:without|sin|sans|ohne|senza|sem|bez|fara|olmadan)${end})(?:${patternOf(CLAIMS.get(code).never)}|${line("not")})`),
     wish: whole(line("wish")),
     isNotLast: ["de", "tr"].includes(code), // "Sie dürfen nach 9 Tagen nicht fahren"
   };
 }
 const made = {}; // the rules of a language, once it was needed
+// They are made from two files. One can be here before the other, or alone if the other didn't load.
+const areBothHere = (code) => Boolean(PROMISES.get(code) && CLAIMS.get(code));
 // The rules for the language a text is in. A few words may not say which: then it is most likely
 // the visitor's, and when nobody knows that either, it may be any.
 export function rulesFor(text, language) {
-  const known = PROMISES.among(languagesOf(text));
-  const likely = known.length || !PROMISES.get(language) ? known : [language, "en"];
-  return (likely.length ? likely : PROMISES.codes).map((code) => (made[code] ??= rulesOf(code)));
+  const known = PROMISES.among(languagesOf(text)).filter(areBothHere);
+  const likely = known.length || !areBothHere(language) ? known : [language, "en"];
+  return (likely.length ? likely : PROMISES.codes.filter(areBothHere)).map((code) => (made[code] ??= rulesOf(code)));
 }
 
 const withoutTimes = (sentence) => findTimes(sentence).filter(({ isEveryday }) => !isEveryday).reverse().reduce((left, { start, end }) => `${left.slice(0, start)} ${A_TIME} ${left.slice(end)}`, sentence);

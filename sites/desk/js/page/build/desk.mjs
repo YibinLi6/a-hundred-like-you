@@ -1,6 +1,7 @@
 // Writes the page of one hospital's desk: who is speaking, its figures joint by joint, and what
 // they can't say. All of it is in the page before any script runs.
 
+import { fewerThan, MOST_OFF } from "../../../../../kit/lib/own-check.js";
 import { WHAT_THE_RANGE_IS } from "../../../../../shared/count/say-chance.js";
 import { bound } from "../../../../recovery/js/page/build/words.mjs";
 import { guidePart } from "./ai.mjs";
@@ -31,7 +32,8 @@ export const inTheseYears = (facts) => bound(`between ${facts["years-from"].text
  *
  * :param desk: an entry of data/desks.json, with the desk's own `figures`, its `statement`, the numbers
  *     of its hidden table for kneeling as `table`, what usual.mjs counted for it, as `usual` what its
- *     usual.json holds, and as `operated` the number of operations there, in the records or not
+ *     usual.json holds, and as `operated` the number of operations there, in the records or not. If its
+ *     figures are blurred, `noise` says by how much, as in its own.json
  * :param region: { name, desks }
  * :param all: how all figures of all desks lie next to what is usual, from usual.mjs
  * :param source: the address of our source code, once there is one
@@ -78,7 +80,7 @@ function limits({ desk, all, speaks, compared, facts, main, source }) {
         ${say("It is about six months after the operation. The records say nothing about later.")}
         ${say("The records don't say whether a knee was full or partial.")}
         ${speaks && say("Hospitals can also differ in how the forms were filled in, and in things about people that the forms don't ask.")}
-        ${speaks && say("The number of people is rounded to the nearest five. A figure from fewer than 30 people is not shown.")}
+        ${speaks && say(desk.noise ? `Every number about the people from here is blurred a little, so that nobody can be picked out. Most figures are no further from the exact one than their “give or take”. A figure that can be off by more than ${MOST_OFF} of 100 is not shown.` : "The number of people is rounded to the nearest five. A figure from fewer than 30 people is not shown.")}
         ${compared && say(`${WHAT_THE_RANGE_IS} We say that chance hardly explains a difference only where it would put no more than 2 of 1,000 hospitals so far out. Statisticians take such a wide limit when they look at many hospitals together, because chance puts some outside a narrow one.`)}
         ${compared && say(`Of the ${grouped(all.figures)} figures we compare on all our desks, ${grouped(all.outside)} lie outside the range. Chance alone would put about ${grouped(Math.round(all.byChance))} there. So some differences are real, and these figures can't say what they come from.`)}
         <li>Anyone can read what this desk publishes: ${speaks && html`<a href="own.json">its figures</a> and `}<a href="desk.json">its signed statement</a>, which names its hidden tables.${compared && html` We add <a href="usual.json">what is usual</a> next to its figures.`}</li>
@@ -105,7 +107,7 @@ function lead(desk, facts) {
     ? html`<p class="t-lead">The records hold about <a href="#${first.joint}">${grouped(first.people)} people with a new ${first.joint}</a>${second && html` and <a href="#${second.joint}">${grouped(second.people)} with a new ${second.joint}</a>`}, ${outOf} They told the NHS what they could do before, and again about six months after.</p>
     <p class="t-lead">${NO_VERDICT}</p>`
     : html`<p class="t-lead">People operated on here told the NHS what they could do before the operation, and again about six months after.</p>
-    <p class="t-lead">The records hold fewer than 30 people with a new knee and fewer than 30 with a new hip, ${outOf} ${TOO_FEW}</p>`;
+    <p class="t-lead">The records hold fewer than ${fewerThan(desk.noise)} people with a new knee and fewer than ${fewerThan(desk.noise)} with a new hip, ${outOf} ${TOO_FEW}</p>`;
   return html`${said}
     ${desk.note && html`<p>${bound(desk.note)}</p>`}`;
 }
@@ -116,7 +118,7 @@ function jointPart({ joint, desk, catalogue, facts, opens }) {
   const speaks = peopleWith(joint, desk) > 0, alone = !speaks && Object.keys(desk.figures).length > 0; // else the page has said so at the top
   return html`<section class="joint" id="${joint}" aria-labelledby="${joint}-title">
   <h2 class="t-head" id="${joint}-title" tabindex="-1">After a new ${joint}${speaks ? "" : ", across England"}</h2>
-  ${alone && html`<p class="t-lead">The records hold fewer than 30 people with a new ${joint} from here. ${TOO_FEW}</p>`}
+  ${alone && html`<p class="t-lead">The records hold fewer than ${fewerThan(desk.noise)} people with a new ${joint} from here. ${TOO_FEW}</p>`}
   ${opens && speaks && desk.usual.notCompared && html`<p>${desk.usual.notCompared}</p>`}
   ${!opens && html`<p>${bound(`Of 100 people${speaks ? " operated on here" : ""}, about six months after.`)}</p>`}
   ${questionsPart({ questions: questions.filter(({ kind }) => kind !== "worry"), desk, speaks, facts, heading: "h3", opens })}

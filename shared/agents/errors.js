@@ -19,7 +19,7 @@ const SAY = {
   stuck: "The AI got stuck on this one. Please ask again in other words.",
   empty: "The AI gave no answer. Please try again.",
   files: "The page could not load all of its own files. Check your connection and try again.",
-  unknown: "Something went wrong with the AI. Please try again. Everything also works by tapping.",
+  unknown: "Something went wrong with the AI. Please try again, or go on by tapping.",
 };
 
 /** An error whose message is meant for the visitor. */

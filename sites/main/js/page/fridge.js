@@ -3,6 +3,7 @@
 
 import { el } from "../../ui/dom.js";
 import { t } from "../../ui/translate.js";
+import { later } from "./later.js";
 import { addStyles } from "./styles.js";
 
 export function fridge(page) {
@@ -11,28 +12,7 @@ export function fridge(page) {
   const kitchen = el("div", { class: "kitchen", style: { "padding-inline": "var(--side)" } }, words);
   const section = el("section", { class: "scene fridge", id: "fridge", hidden: true }, kitchen);
   document.getElementById("sheet").after(section);
-  let opening = null, scene = null;
-
-  /** The first time this fetches the rest. After a failure the next call tries again. */
-  function open() {
-    opening ??= Promise.all([import("./fridge-page.js"), addStyles("css/fridge.css")]).then(([{ fridgePage }]) => (scene = fridgePage(page, { section, kitchen, words })), (error) => {
-      opening = null;
-      throw error;
-    });
-    return opening;
-  }
-
-  async function show() {
-    try {
-      await open();
-    } catch {
-      const again = el("button", { class: "btn", type: "button", onClick: () => { note.remove(); show(); } }, t`Try again`);
-      const note = el("div", {}, el("p", {}, t`This page did not load.`), again);
-      words.append(note);
-      return;
-    }
-    if (!section.hidden) scene.show();
-  }
+  const rest = later({ section, words, load: () => Promise.all([import("./fridge-page.js"), addStyles("css/fridge.css")]).then(([{ fridgePage }]) => () => fridgePage(page, { section, kitchen, words })) });
 
   return {
     section,
@@ -40,8 +20,8 @@ export function fridge(page) {
     show() {
       stage.arrive();
       stage.stand(null);
-      show();
+      rest.show();
     },
-    leave: () => scene?.leave(),
+    leave: rest.leave,
   };
 }
