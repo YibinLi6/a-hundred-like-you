@@ -1,0 +1,47 @@
+// What a desk with cards tells the agent of another website. Its visitor sees only what that agent passes
+// on, and the agent may be a small model. So every reply here is finished: it says what stands on a card
+// and whose advice that is, and ends with a link to it. Such a model only has to choose and to copy.
+
+import { NO_CARD } from "./cards.js";
+import { openShelf, searchAction } from "./card-desk.js";
+import { sentencesOf } from "./caption.js";
+import { callFor, PASS_ON, PRIVACY } from "./for-others.js";
+
+const COPY = "word for word, from its first word to its link";
+const ONE = `Answer with this reply, ${COPY}.`;
+const SOME = `Answer with the reply that fits the question, ${COPY}. Add a second or third one only if the question needs it.`;
+const NOBODY = "No person and no doctor sits at this desk. An AI looks for the cards that fit a question.";
+
+/**
+ * Makes what answers other sites at the bridge of a desk: it takes { joint, about } and resolves to
+ * { replies, next }.
+ *
+ * :param search, about: what the desk's search is called, and what the desk says about itself
+ * :param home: the address of the desk's page
+ * :param say(card): what stands on a card and where it comes from, without a full stop
+ * :param nearest(card, { words, request }): the card with only those of its sentences that a request is about
+ */
+export function repliesFor({ search, about, home, say, nearest = (card) => card }) {
+  const link = (ref = "", label = "A Hundred Like You") => `[${label}](${home}${ref && `#${ref}`})`;
+  const reply = (card) => `${say(card)}, on ${link(card.ref)}.`;
+  const [has] = sentencesOf(about.page), whatItHas = `${has.replace(/\.$/, "")}: ${link()}.`;
+
+  return async (asked) => {
+    let cards = [], fits = false, words, request;
+    const found = (...given) => { [cards, fits, { words, request }] = given; };
+    await searchAction({ ...search, found, share: true }).execute(asked);
+
+    const joint = words.jointIn(request) ?? asked.joint, isTheirs = ({ joints }) => !["knee", "hip"].includes(joint) || joints.includes(joint);
+    const signs = (await openShelf()).cards.filter((card) => card.when === "urgent" && isTheirs(card));
+    const call = await callFor(request, signs.map(({ ref, title }) => link(ref, title)));
+    if (call) return { replies: [call], next: PASS_ON };
+    const itself = { guide: NOBODY, ...about }[words.asksAboutThePage(request)] ?? (words.asks("privacy", request) ? PRIVACY : null);
+    const own = words.asksWhetherToOperate(request) ? about.notOurs : itself;
+    if (own) return { replies: [`${own} See ${link()}.`], next: ONE };
+    if (!cards.length) return { replies: [`${NO_CARD} ${whatItHas}`], next: ONE };
+    // Where no card is about it, the search may name the closest ones. That has to be said with them.
+    if (!fits) return { replies: [`${NO_CARD} What comes closest: ${reply(cards[0])}`], next: ONE };
+    const replies = cards.map((card) => reply(nearest(card, { words, request })));
+    return { replies, next: replies.length > 1 ? SOME : ONE };
+  };
+}

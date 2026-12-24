@@ -31,8 +31,13 @@ export function named(site, code) {
 /** Whether the sentences of a language are here. */
 export const speaks = (code) => learnt.get(code) !== undefined;
 
+const jointsOf = (joint) => (joint ? [joint] : ["knee", "hip"]);
+
 /** The questions behind the answer to "What can go wrong?", for a joint or for both. */
-export const worriesOf = (joint) => (joint ? [joint] : ["knee", "hip"]).flatMap((one) => WORRIES.map((worry) => `${one}-${worry}`));
+export const worriesOf = (joint) => jointsOf(joint).flatMap((one) => WORRIES.map((worry) => `${one}-${worry}`));
+
+/** The questions behind the answer to "Does it work?" */
+export const overallOf = (joint) => jointsOf(joint).map((one) => `${one}-better`);
 
 // The start of a long quote, up to the last whole word.
 function inQuotes(quote) {
@@ -118,6 +123,16 @@ export function sentencesIn(code) {
       if (step && own === english) return joined([`These are ${n} ${describeGroup(question, step)}.`, age]);
       return joined([own.sameAnswers(n, listed(traits.map((trait) => own.topics[trait]), own.and)), age]);
     },
+
+    /** How old the people behind a figure were, for somebody who asks whether they are too old. */
+    agesOf: (question) => own.ages({ joint: question.joint, fewer: fewerWhen(question) }),
+
+    /**
+     * Whether the operation does any good: how many said that they were much better.
+     *
+     * :param questions: that question, for one joint or for both
+     */
+    worksFor: (questions) => joined([...questions.map((question) => about(question, (say, could, when) => say.everyone(`[everyone:${question.id}]`, could, when))), own.notAForecast]),
 
     /** What can go wrong, and how often. While nobody has said which joint it is, for both. */
     risks: (joint) => {

@@ -82,7 +82,11 @@
     ["wound", "Ma plaie suinte"],
     ["wound", "Du liquide coule de la cicatrice"],
     ["faint", "Je me sens défaillir"],
-    ["faint", "Je vais m'évanouir"]
+    ["faint", "Je vais m'évanouir"],
+    ["breath", "Je suis essoufflé au repos."],
+    ["leg", "J'ai mal au mollet depuis hier."],
+    ["wound", "La plaie suppure."],
+    ["wound", "Ça n'arrête pas de saigner."]
   ],
   "quiet": [
     "Je n'ai pas de douleur dans la poitrine",
@@ -136,6 +140,7 @@
     "Mes muscles sont tendus après les exercices",
     "Mon pantalon serre à la hanche",
     "Je suis essoufflé dans les escaliers et les côtes",
-    "Je porte une bande autour du genou"
+    "Je porte une bande autour du genou",
+    "J'ai un peu mal au mollet quand je marche longtemps."
   ]
 }

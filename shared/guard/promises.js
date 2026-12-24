@@ -16,6 +16,10 @@
 //   advise   words that open advice, near words that may follow, and operate: having the operation. In
 //            this order they make "you should soon have it", with whatever small words stand between
 //   should   other advice for or against the operation
+//   thing    the operation and what it puts in: "the operation", "a new knee". The lines should and
+//            operate use it: "there is no way around …near @thing"
+//   due      what may follow it where it comes first: "the operation, you have to have it"
+//   around   what only says when or tells of it: "before the operation". This never makes advice
 //   better   how any advice may begin: "it is best to". Beside a call for help it is right: "It is best
 //            to lie still. Call 999."
 //   hurry    advice not to wait, which only a card may give. Beside a call for help it is right: "Don't

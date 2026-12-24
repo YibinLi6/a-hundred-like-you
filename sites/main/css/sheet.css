@@ -8,8 +8,9 @@
 .sheet .side { position: sticky; top: min(2rem, calc(100svh - var(--bar, 0px) - var(--high, 0px) - 1rem)); }
 .copy { grid-column: 1; }
 .copy h2.t-say { margin-bottom: 1.5rem; }
-.sheet .side > * + * { margin-top: 1.5rem; }
-.sheet .side > p:empty { display: none; }
+.sheet .side > * + *, .takes > * + * { margin-top: 1.5rem; }
+.beneath { display: grid; justify-items: start; gap: 1.5rem; }
+.takes > p:empty { display: none; }
 .do { display: flex; flex-wrap: wrap; gap: .75rem; }
 .again .do { margin-top: 1rem; }
 .sheet .stand { flex: 1; min-height: 20rem; --cut: .3; }
@@ -73,22 +74,24 @@
   .paper details li p:first-child { font: 400 1.25rem/1.35 var(--text); }
 }
 
-/* No room beside the paper: what can be done with it stands above. */
+/* No room beside the paper: what takes it along stands above it in one row, so that the paper is in sight. */
 @media screen and (max-width: 74rem) {
-  .table { grid-template-columns: minmax(0, 54rem); gap: 2rem; }
-  .sheet .side { position: static; order: -1; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-auto-flow: row dense; gap: .75rem 3rem; align-items: center; }
-  .sheet .side > * { grid-column: 2; margin-top: 0; }
-  .sheet .side > :is(.t-title, .do) { grid-column: 1; }
+  .table { grid-template-columns: minmax(0, 54rem); gap: 1.25rem; }
+  .sheet .side { display: contents; }
+  .sheet .beneath { margin: .75rem 0 0; }
+  .takes { order: -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1.5rem; }
+  .takes > * + * { margin-top: 0; }
+  .takes > p:not(.t-title) { flex-basis: 100%; }
 }
 @media screen and (max-width: 58rem) {
   .table { grid-template-columns: minmax(0, 1fr); padding-inline: 0; }
   .copy h2.t-say { margin-inline: var(--side); }
   .table .paper { padding: 1.75rem var(--side); }
-  .sheet .side { display: block; padding: 0 var(--side); }
-  .sheet .side > * + * { margin-top: 1.25rem; }
+  .takes, .beneath { padding: 0 var(--side); }
 }
 @media screen and (max-width: 40rem) {
   .do .btn { padding-inline: 1.25rem; }
+  .takes .t-title { font-size: min(2.25rem, 10vw); }
   .table .paper header { display: block; }
   .table .paper header p { margin-top: .6rem; text-align: start; white-space: normal; }
   .table .paper h1 { font-size: min(2.5rem, 13.5vw); }

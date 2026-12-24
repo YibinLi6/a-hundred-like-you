@@ -214,8 +214,8 @@ export function guide(world) {
     await tell(page, words);
     await question.getByRole("button", { name: "Send, and don't ask again today" }).click();
     await scene(page, "found");
-    assert.equal(await titleOf(page), "From the evidence desk");
-    assert.match(await textOf(page, "#found .card h2"), /kneel/i);
+    assert.equal(await titleOf(page), "One of our own websites has answered.");
+    assert.match(await textOf(page, "#found .leaf h3"), /kneel/i);
     assert.match(await caption(page), /kneel/i);
     assert.ok(sent() > 0);
 
@@ -238,7 +238,7 @@ export function guide(world) {
     await link.click();
     await scene(page, "found");
     assert.equal(await page.locator("dialog.asked[open]").count(), 0);
-    assert.equal(await textOf(page, "#found .card h2"), title);
+    assert.equal(await textOf(page, "#found .leaf h3"), title);
   });
 
   test("a name for a card that nobody knows is left out of a reply", async (t) => {

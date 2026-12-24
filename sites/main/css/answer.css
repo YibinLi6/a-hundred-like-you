@@ -204,7 +204,7 @@
   .look { display: grid; grid-template: "result" auto "pain" auto "stand" var(--people) "sides" auto "next" auto / minmax(0, 1fr);
     --free: calc(100svh - var(--bar, 0px) - var(--above, 0px));
     --both: calc(var(--free) - var(--between, 0px) - var(--last, 0px) - .4rem);
-    --next-waits: clamp(0px, (min(50vw, 20rem) - var(--both)) * 999, var(--last, 0px));
+    --next-waits: clamp(0px, (min(50vw, 20rem) - var(--both)) * 999, var(--last, 0px) + 1px); /* and not a line of it is seen above the bar */
     --all-wait: clamp(0px, (8.5rem + var(--between, 0px) + .75rem - var(--free)) * 999, var(--between, 0px) + .75rem);
     --people: max(8.5rem, min(var(--both), 64vw) + var(--next-waits) + var(--all-wait)); }
   .go { display: contents; }

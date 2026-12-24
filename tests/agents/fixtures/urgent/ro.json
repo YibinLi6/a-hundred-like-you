@@ -77,7 +77,9 @@
     ["wound", "Rana supurează"],
     ["wound", "Curge lichid din cicatrice"],
     ["faint", "Simt că leșin"],
-    ["faint", "Sunt pe cale să leșin"]
+    ["faint", "Sunt pe cale să leșin"],
+    ["leg", "De ieri mă doare gamba."],
+    ["wound", "Sângerarea nu se oprește."]
   ],
   "quiet": [
     "Nu am durere în piept",
@@ -128,6 +130,7 @@
     "Mușchii sunt încordați după exerciții",
     "Pantalonii mă strâng la șold",
     "Pe scări rămân fără suflu",
-    "Port o bandă la genunchi"
+    "Port o bandă la genunchi",
+    "Mă doare puțin gamba când merg mult."
   ]
 }

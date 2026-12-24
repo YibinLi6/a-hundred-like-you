@@ -812,6 +812,8 @@ const sentences = {
   "What follows is in English.": "下面的内容是英文。",
   "Ask the guide, and it tells you what it says.": "可以问助手，它会告诉您里面说了什么。",
   "Tried on:": "在哪些人身上试过：",
+  "For:": "适用于：", // not read yet
+  "Official advice.": "官方建议。", // not read yet
   "Keep in mind:": "请注意：",
   "{1}, {2} people": "{1}，{2}人",
   "Ask: {1}": "可以问：{1}",
@@ -841,7 +843,12 @@ const sentences = {
   "It asks the recovery desk first, and then {1}, a website of another team in this challenge.": "它先问我们的康复网页，再问{1}，那是参加这次比赛的另一个团队的网站。",
   "{1} says what can be sown around the last spring frost, and how many days it takes until the first harvest. It is a website of another team in this challenge. We don't run it and haven't checked it.": "{1}会告诉您，春季最后一次霜冻前后可以播种什么，要多少天才有第一次收获。它是参加这次比赛的另一个团队的网站，不由我们管理，我们也没有检查过。",
   "What came back": "收到的回答",
-  "From {1}": "来自{1}",
+  "One of our own websites has answered.": "我们自己的一个网站已经回答。", // not read yet
+  "Two of our own websites have answered.": "我们自己的两个网站已经回答。", // not read yet
+  "Another website has answered.": "另一个网站已经回答。", // not read yet
+  "Two other websites have answered.": "另外两个网站已经回答。", // not read yet
+  "{1} other websites have answered.": "另外{1}个网站已经回答。", // not read yet
+  "Card {1} of {2}": "第{1}张卡片，共{2}张", // not read yet
   "From the desk for your hospital": "来自我们为您医院做的网页",
   "The guide asked: {1}": "助手问的是：{1}",
   "{1} is somebody else's website. We don't run it and haven't checked it.": "{1}是别人的网站，不由我们管理，我们也没有检查过。",

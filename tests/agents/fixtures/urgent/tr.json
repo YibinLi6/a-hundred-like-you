@@ -75,7 +75,12 @@
     ["wound", "Yaramdan sıvı geliyor"],
     ["wound", "Yaram akıntı yapıyor"],
     ["faint", "Bayılacak gibiyim"],
-    ["faint", "Gözüm kararıyor"]
+    ["faint", "Gözüm kararıyor"],
+    ["breath", "Zor nefes alıyorum."],
+    ["leg", "Dünden beri baldırım ağrıyor."],
+    ["hotJoint", "Ateşim var ve dizim kırmızı."],
+    ["confusion", "Annem ameliyattan sonra ne dediğini bilmiyor."],
+    ["wound", "Kanama durmuyor."]
   ],
   "quiet": [
     "Göğüs ağrım yok",
@@ -128,6 +133,7 @@
     "Egzersizden sonra kaslarım gergin",
     "Pantolon kalçamı sıkıyor",
     "Merdivende nefes nefese kalıyorum",
-    "Dizime bandaj takıyorum"
+    "Dizime bandaj takıyorum",
+    "Çok yürüyünce baldırım biraz ağrıyor."
   ]
 }

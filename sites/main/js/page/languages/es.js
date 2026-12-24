@@ -861,6 +861,8 @@ const sentences = {
   "What follows is in English.": "Lo que sigue está en inglés.",
   "Ask the guide, and it tells you what it says.": "Pregunte a la guía, y ella le dirá qué pone.",
   "Tried on:": "Se probó con:",
+  "For:": "Para:", // not read yet
+  "Official advice.": "Consejo oficial.", // not read yet
   "Keep in mind:": "Tenga en cuenta:",
   "{1}, {2} people": "{1}, {2} personas",
   "Ask: {1}": "Pregunte: {1}",
@@ -890,7 +892,12 @@ const sentences = {
   "It asks the recovery desk first, and then {1}, a website of another team in this challenge.": "Primero pregunta a nuestra página sobre la recuperación, y después a {1}, una página web de otro equipo de este concurso.",
   "{1} says what can be sown around the last spring frost, and how many days it takes until the first harvest. It is a website of another team in this challenge. We don't run it and haven't checked it.": "{1} dice qué se puede sembrar en torno a la última helada de primavera, y cuántos días pasan hasta la primera cosecha. Es una página web de otro equipo de este concurso. No la gestionamos ni la hemos revisado.",
   "What came back": "Lo que llegó",
-  "From {1}": "De {1}",
+  "One of our own websites has answered.": "Una de nuestras páginas web ha respondido.", // not read yet
+  "Two of our own websites have answered.": "Dos de nuestras páginas web han respondido.", // not read yet
+  "Another website has answered.": "Otra página web ha respondido.", // not read yet
+  "Two other websites have answered.": "Otras dos páginas web han respondido.", // not read yet
+  "{1} other websites have answered.": "Otras {1} páginas web han respondido.", // not read yet
+  "Card {1} of {2}": "Ficha {1} de {2}", // not read yet
   "From the desk for your hospital": "De nuestra página sobre su hospital",
   "The guide asked: {1}": "La guía preguntó: {1}",
   "{1} is somebody else's website. We don't run it and haven't checked it.": "{1} es una página web que no es nuestra. No la gestionamos ni la hemos revisado.",

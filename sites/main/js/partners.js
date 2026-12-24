@@ -3,7 +3,7 @@
 // epoch.json before anybody sees it.
 
 import { readReference } from "../guard/references.js";
-import { hospitalsIn, nameWords, placeIn, shortName } from "../agents/hospital-names.js";
+import { countPlaces, hospitalsIn, nameWords, placeIn, shortName } from "../agents/hospital-names.js";
 import { neighboursAt } from "./neighbour-list.js";
 
 const DESKS = {
@@ -103,6 +103,11 @@ export class Partners {
   /** The hospital or town a text names, as it stands there: "Epsom". Null when it names none of ours. */
   placeIn(text) {
     return placeIn(text, [...this.#names.values()]);
+  }
+
+  /** How many of them a text names. */
+  countPlaces(text) {
+    return countPlaces(text, [...this.#names.values()]);
   }
 
   /** The hospitals a text can mean. One alone is the one it names. */
