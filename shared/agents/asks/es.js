@@ -159,6 +159,12 @@ export default {
   whether: `adecuad*/apropiad*/indicad*/recomendabl*/buen/buena/bueno/mejor/bien/ideal para mí/ella/él/nosotros/alguien/mi | mejor/ideal/adecuad* … para mí/ella/él/nosotros/mi | es/sería/será para mí/ella/él/nosotros | es lo que necesito/necesita/necesitamos | buen/buena/buenos candidato/candidata/candidatos
     hago/hace/haría/haré/hacemos/haríamos bien/mal en | buena/mala idea | buen/mejor momento | momento de/para operar*/ponerme/ponerse/la/una | tiene/tendría sentido | opero/opera/operamos/operarme/operarse/operarnos o no/espero/mejor`,
   opinion: "qué me/nos/le aconseja/aconsejas/aconsejan/recomienda/recomiendas/recomiendan/sugiere/dice | qué haría/harías/harían | qué opina/opinas/piensa/piensas/cree/crees | en mi/su/nuestro lugar",
+  otherJoint: `otra rodilla/cadera/pierna/articulación … @sore | otro lado/tobillo/hombro/pie … @sore | dos/ambas rodillas/caderas/piernas/articulaciones … @sore | @sore … dos/ambas/otra/otras rodillas/caderas/piernas/rodilla/cadera/pierna/articulación/articulaciones | @sore … las-dos/ambas
+    cadera/caderas/rodilla/rodillas/espalda/tobillo/tobillos/pie/pies/hombro/hombros/cuello/columna/mano/manos/pierna/piernas … @sore … también/además | también … @sore … cadera/caderas/rodilla/rodillas/espalda/tobillo/tobillos/pie/pies/hombro/hombros/cuello/columna/mano/manos/pierna/piernas
+    @sore también _ cadera/caderas/rodilla/rodillas/espalda/tobillo/tobillos/pie/pies/hombro/hombros/cuello/columna/mano/manos/pierna/piernas | cadera/caderas/rodilla/rodillas/espalda/tobillo/tobillos/pie/pies/hombro/hombros/cuello/columna/mano/manos/pierna/piernas también _ @sore
+    cadera/caderas/rodilla/rodillas/espalda/tobillo/tobillos/pie/pies/hombro/hombros/cuello/columna/mano/manos/pierna/piernas también @sore`,
+  sore: "mal/fatal/duele/duelen/dolor/dolores/molesta/molestan/gastada/gastado/gastadas/tocada/tocadas/fastidiada/fastidiadas/peor/artrosis/artritis/desgaste/desgastada/desgastadas/estropeada/estropeadas/rígida",
+  matters: "importa/influye/influyen/afecta/afectan/cuenta/cuentan/cambia/cambian/cambiaría/perjudica | tiene importancia/que-ver | es importante | hay/hace/marca/supone alguna/una/diferencia | da igual | y si | qué pasa si | sería distinto/diferente",
   coward: "soy/es/estoy/está/parezco/sea/ser … cobarde/tonto/tonta/ridícul*/egoísta/quejica/exagerad* | cobarde | una tontería … miedo/preocup*",
   afraid: "tengo/tiene/tenemos/da/dan/con … miedo/pánico/terror/pavor | asustad*/aterrad*/aterroriz* | me asusta/aterra | muerto/muerta de miedo",
 
