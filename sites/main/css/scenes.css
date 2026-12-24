@@ -222,6 +222,7 @@
 /* The sender stands on the first card. */
 .found .cards { margin-top: 0; padding: 0 var(--side); }
 .found .cards > :first-child { margin-top: 0; }
+.found .in-english { padding-top: .75rem; border-top: var(--line) solid var(--ink); }
 .found-end { padding: 2.5rem var(--side) 3rem; }
 /* A short card leaves the band of colour below it a finger's breadth above the guide's bar, which looks like a mistake. */
 @media (min-width: 40.01rem) { .found:has(> .onward:not([hidden])) .cards { min-height: calc(100svh - var(--bar, 0px) - var(--head) - 12.45rem); } }

@@ -1088,7 +1088,7 @@ const sentences = {
   "For each question, your browser fetched one file, one for each region.": "对于每个问题，您的浏览器取了一个文件，每个地区一个。",
   "For each question, your browser fetched {1} files, one for each region.": "对于每个问题，您的浏览器取了{1}个文件，每个地区一个。",
   "Each is the sum of its desks' hidden tables.": "每个文件都是那个地区各个网页的隐藏表格加在一起的总和。",
-  "You can add up all {1} yourself on {2}.": "您可以在{2}自己把全部{1}个加起来。",
+  "You can add up all {1} yourself on {2}.": "您可以在{2}那一页，自己把全部{1}个加起来。",
   "We built all {1} desks ourselves, from public records. No hospital runs one yet, and {2}.": "全部{1}个网页都是我们根据公开的记录自己做的。现在还没有医院自己管理这样的网页，不过{2}。",
   "any can": "任何医院都可以",
   "{1} other website": "另外{1}个网站",

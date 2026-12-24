@@ -124,6 +124,7 @@
 @media (hover: hover) { .groups button[aria-pressed="false"]:hover span { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; } }
 
 .cards { margin-top: 2rem; }
+.in-english { margin-bottom: .75rem; }
 .card { padding-bottom: 2.75rem; }
 .card p { margin-top: .9rem; font-size: 1.3125rem; }
 .card p.t-label { font: 640 var(--t-label)/1.15 var(--display); }
