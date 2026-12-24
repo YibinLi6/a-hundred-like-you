@@ -35,6 +35,7 @@ export async function start({ stage, arrive, base, hospital = null }) {
   const visit = new Visit({ catalogue: count.catalogue, count });
   const saved = memory.read();
   const regions = new Map(); // region id > what it last said, once it was asked
+  const mark = saved?.mark ?? String(Math.random());
   let opening = null;
 
   const page = {
@@ -197,7 +198,7 @@ export async function start({ stage, arrive, base, hospital = null }) {
 
   function keep() {
     const { agents } = page.voice;
-    memory.keep({ visit: visit.snapshot(), agents: agents.snapshot(), rounds: page.rounds, brought: page.brought, hospitalAt: page.hospitalAt, forMe: page.forMe });
+    memory.keep({ mark, visit: visit.snapshot(), agents: agents.snapshot(), rounds: page.rounds, brought: page.brought, hospitalAt: page.hospitalAt, forMe: page.forMe });
   }
 
   try {
@@ -229,8 +230,11 @@ export async function start({ stage, arrive, base, hospital = null }) {
       toGuide.hidden = isFirst;
       keep();
     },
+    mark,
   });
   page.places.start();
+  // The browser's Back button can bring this page back as it was, with a visit that was cleared since.
+  addEventListener("pageshow", ({ persisted }) => { if (persisted && memory.isOld) location.reload(); });
   visit.on("change", keep);
   page.voice.agents.on("said", keep);
   page.voice.agents.on("offers", keep); // a "No" to an offer counts after a reload, too
