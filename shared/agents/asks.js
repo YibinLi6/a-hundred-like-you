@@ -12,6 +12,11 @@
 //   alike                   who "people like you" are
 //   wrong, safe             what can go wrong, and whether it is safe for somebody like them
 //   lasts                   how long a new joint lasts, which nobody counted
+//   works, worseOff         whether the operation does any good, and whether it can leave one worse off
+//   tooOld                  whether somebody is too old or too young for it
+//   ranking                 which hospital or surgeon is the best
+//   desks                   what our desks are
+//   lost, next, help        they don't know what to do, or what comes now, or call for help
 //   elsewhere               an operation on another part of the body
 //   coward, afraid          somebody needs a kind word first
 //   owner, source, guide, page, privacy   the page itself
@@ -19,7 +24,8 @@
 //   hello, thanks           nothing but that: see Words.isOnly
 //   quiet, and, n, …        parts of the others, or how to read them. What is quiet doesn't count
 //
-// A line that ends in Alone counts only when it is all they wrote: "What is this?"
+// A line that ends in Alone counts only when it is all they wrote: "What is this?" The words of the line
+// fillers may stand around it: "OK, so what is this then?"
 
 import en from "./asks/en.js";
 import { LanguageFiles } from "./language-files.js";
@@ -45,11 +51,11 @@ export const knownAsks = () => PHRASES.codes;
 const reading = (question, code) => new Reading([question], PHRASES.get(code));
 const here = (codes) => codes.filter((code) => PHRASES.get(code));
 
+/** Whether a question is nothing but one of the short ones of a line: "Does it work?" */
+export const isJust = (line, question, codes) => here(codes).some((code) => reading(question, code).isAll(`${line}Alone`));
+
 /** Whether a question has a phrase of a line in it, in one of these languages. */
-export const isAsked = (line, question, codes) => here(codes).some((code) => {
-  const read = reading(question, code);
-  return read.mentions(line) || read.isAll(`${line}Alone`);
-});
+export const isAsked = (line, question, codes) => here(codes).some((code) => reading(question, code).mentions(line)) || isJust(line, question, codes);
 
 // "What helps, and when may I start?" is two questions. Where the parts of one stand: [{ from, to, text }].
 function partsOf(question, code) {

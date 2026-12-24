@@ -85,6 +85,13 @@ const isCall = (written) => /^\s*(?:[{<]|\[\s*[{[]|\[TOOL|```)/i.test(written);
 // Scripts that need far fewer signs for the same sentence.
 const DENSE = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
 
+// The start of a report of ours, up to a sentence that names its source when there is one further on.
+function startWithItsSource(report) {
+  const sentences = sentencesOf(report), more = sentences.slice(REPORT).findIndex((sentence) => referencesIn(sentence).length > 0);
+  const isNamed = more < 0 || referencesIn(sentences[REPORT - 1]).length > 0;
+  return startOf(report, isNamed ? REPORT : REPORT + more + 1);
+}
+
 // What a turn came to: one report, or the last two in brief. That one step found nothing is no
 // news once another one has. And one that only led to the next question comes after its answer.
 function inBrief({ told }) {
@@ -92,7 +99,7 @@ function inBrief({ told }) {
   const news = all.filter(({ minor }) => !minor);
   const reports = (news.length ? news : all).slice(-2).toSorted((one, other) => Boolean(one.why) - Boolean(other.why));
   const [{ text: only = "", isTheirs } = {}] = reports; // what a stranger said is short enough already
-  const text = reports.length > 1 ? joined(reports.map((report) => report.brief ?? startOf(report.text, 1))) : isTheirs ? only : startOf(only, REPORT);
+  const text = reports.length > 1 ? joined(reports.map((report) => report.brief ?? startOf(report.text, 1))) : isTheirs ? only : startWithItsSource(only);
   return { text, isSeen: reports.every(({ isSeen }) => isSeen), leads: reports.flatMap(({ lead }) => lead ?? []) };
 }
 

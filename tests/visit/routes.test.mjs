@@ -87,10 +87,11 @@ test("the page says itself what it is, whose it is, where its figures come from 
 
 test("thanks and greetings need no tool either", async () => {
   const visit = await standing();
-  for (const words of ["Thank you!", "Great, thanks", "Hello", "Gracias", "谢谢"]) {
+  for (const words of ["Thank you!", "Great, thanks", "Gracias", "谢谢"]) {
     const { known, tools, needed } = route(visit, words);
     assert.deepEqual([known, tools, needed], [null, [], null], words);
   }
+  assert.equal(route(await standing(), "Hello").known, english.whatNext);
 });
 
 test("each desk gets the questions it can answer", async () => {

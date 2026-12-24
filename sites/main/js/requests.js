@@ -4,6 +4,7 @@
 // the desks' topics. The visitor reads it before it goes.
 
 import { sentencesOf } from "../agents/caption.js";
+import { tellingWords } from "../agents/cards.js";
 import { isPersonal } from "../agents/personal.js";
 import { topicsIn } from "../agents/topics.js";
 import { sentencesIn } from "./sentences.js";
@@ -16,6 +17,9 @@ const ABOUT = {
 };
 
 const TOPICS_OF = { evidence: "onEvidence", recovery: "onRecovery" }; // their lines in shared/agents/asks
+
+// "Does it help with that?" is about their goal. "How big is the scar?" is not.
+const POINTS_BACK = /\b(?:it|its|this|these|those|them|there|so|that(?! (?:i|im|my|the|an?|you|he|she|we|they|it|its|people)\b))\b/i;
 
 const oneLine = (text) => text.replace(/\s+/g, " ").trim();
 
@@ -47,7 +51,8 @@ export function requestForDesk(visit, desk, request = "", said = visit.words.at(
   const asks = (text) => finder.asksFor(text).includes(desk);
   const { label, labelled } = sentencesIn(finder.language);
   const withLabel = (text) => {
-    const about = [joint && !finder.jointIn(text) && label[joint], !topics.length && goalMeant(visit)].filter(Boolean);
+    const isAboutTheGoal = !topics.length && (!finder.english || POINTS_BACK.test(text) || !tellingWords(text).length);
+    const about = [joint && !finder.jointIn(text) && label[joint], isAboutTheGoal && goalMeant(visit)].filter(Boolean);
     return about.length ? labelled(about, text) : text;
   };
   const isFit = (text) => text.length > 0 && text.length <= LONGEST && !isPersonal(text, finder.language);

@@ -15,7 +15,7 @@ export const NO_CARD = "There is no card on this.";
 const NO_TOPIC = new Set(`knee knees hip hips replacement replacements replaced operation op surgery people person help helps helped before after
   what which who when where why how many much time times long back even actually really still good better best first start thing things anything something
   day days week weeks work works worked need needs needed home few last lasts safe one ones matter matters someone somebody anyone anybody everyone everybody
-  hospital hospitals ask asks asking tell tells come comes coming came plane planes`.split(/\s+/));
+  hospital hospitals ask asks asking tell tells come comes coming came plane planes take takes taking took normally`.split(/\s+/));
 // Somebody who tells this wants to hear about it first, whatever else they ask.
 const ABOUT_THEM = new Set(["living alone", "help at home", "looking after"]);
 const BEFORE = "before the operation";
@@ -33,8 +33,8 @@ function sameWord(one, other) {
   while (same < one.length && one[same] === other[same]) same += 1;
   return one === other || (same >= 4 && same >= Math.min(one.length, other.length) - 1);
 }
-// The words of a request that tell what it is about.
-const tellingWords = (request) => [...new Set(contentWords(request))].filter((word) => !NO_TOPIC.has(word));
+/** The words of a request that tell what it is about. */
+export const tellingWords = (request) => [...new Set(contentWords(request))].filter((word) => !NO_TOPIC.has(word));
 function hitsIn(text, asked) {
   const there = tellingWords(text);
   return asked.filter((word) => there.some((other) => sameWord(word, other))).length;
@@ -114,7 +114,10 @@ const SAYS_WHEN = /\b(?:\d+|several|a few) (?:hours?|days?|weeks?|months?)\b|\b(
 const FAR = 2;
 const ANSWER = 46; // words
 const WITH_A_WARNING = 50;
+const BALANCED = 60; // when the last sentence begins with "But"
 const BRIEF = 30;
+const SENTENCES = 3; // as many as a caption has room for
+const HALF = /^But\b/;
 const lengthOf = (sentences) => sentences.map(({ text }) => text).join(" ").split(/\s+/).length;
 
 // What a card says about the other joint, from there up to where it comes to ours: "With a new knee, …
@@ -134,7 +137,8 @@ function markElsewhere(sentences, joint) {
 function weigh(card, { words, request }) {
   const [title, subjects, topics] = [contentWords(card.title), topicsIn(card.title), topicsIn(request)];
   const questions = sentencesOf(request).filter((sentence) => /[?？]\s*$/.test(sentence)).join(" ");
-  const asked = tellingWords(questions || request).filter((word) => !title.some((other) => sameWord(word, other)));
+  // "Tell staff about any medicine" is no answer to "What about the pain?"
+  const asked = tellingWords(questions || request).filter((word) => word !== "about" && !title.some((other) => sameWord(word, other)));
   const named = subjects.every((topic) => topics.includes(topic)) ? topics.filter((topic) => !subjects.includes(topic)) : topics;
   const asksWhen = words.asks("may", request) || /^(?:can|could|may)\b/i.test(request);
   const worthOf = (text) => hitsIn(text, asked) * 3 + topicsIn(text).filter((topic) => named.includes(topic)).length * 1.5 + (asksWhen && SAYS_WHEN.test(text) ? 2 : 0);
@@ -154,8 +158,11 @@ function answerOn(card, { words, request, isBrief, isAlone }) {
   const mostOf = (sentences) => Math.max(0, ...sentences.map(({ worth, isElsewhere }) => (isElsewhere ? 0 : worth)));
   const inLimits = mostOf(limits) > mostOf(says) || mostOf(says) === 0;
   // "Swelling is normal at first" never stands without the swelling that is not.
-  const isHalf = (some) => some.some(({ text }) => /\bnormal\b/.test(text)) && says.some(({ warns }) => warns) && !some.some(({ warns }) => warns);
-  const most = (some) => (isBrief ? BRIEF : some.some(({ warns }) => warns) ? WITH_A_WARNING : ANSWER);
+  const saysOnlyNormal = (some) => some.some(({ text }) => /\bnormal\b/.test(text)) && says.some(({ warns }) => warns) && !some.some(({ warns }) => warns);
+  // Nor what helped without what speaks against it: "But the group with a new knee had more problems".
+  const isHalf = (some) => saysOnlyNormal(some) || HALF.test(all[all.indexOf(some.at(-1)) + 1]?.text);
+  const most = (some) => (isBrief ? BRIEF : HALF.test(some.at(-1).text) ? BALANCED : some.some(({ warns }) => warns) ? WITH_A_WARNING : ANSWER);
+  const isTooLong = (some) => lengthOf(some) > most(some) || (!isAlone && some.length > SENTENCES);
   // A card is read from its start, unless something speaks for another place. There signs that need a
   // call are always told from the first one on.
   const start = all.findIndex(({ isElsewhere }) => !isElsewhere);
@@ -173,8 +180,8 @@ function answerOn(card, { words, request, isBrief, isAlone }) {
     if (!mayStart(first, from)) continue;
     for (let to = from + 1; to <= all.length && !all[to - 1].isElsewhere; to += 1) {
       const some = all.slice(from, to);
-      if (isHalf(some) || (best && lengthOf(some) > most(some))) continue;
-      if (!best || worthOf(some) > worthOf(best) || lengthOf(best) > most(best)) best = some;
+      if (isHalf(some) || (best && isTooLong(some))) continue;
+      if (!best || worthOf(some) > worthOf(best) || isTooLong(best)) best = some;
     }
   }
   // Nobody can read on where the card is not on show: "Ask first if you have poor blood flow."
