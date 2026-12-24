@@ -35,9 +35,11 @@ NHS England protects patients in the only way a public file can: it blanks them 
 
 The hospital knows all of that, and may not show it. Alone it couldn't say much either. A typical patient finds 28 people like them at their own hospital, and about 4,600 in England.
 
-So every hospital has a desk here: an agentic website with a page, a manifest and an agent of its own. A desk hides its table under random numbers that cancel out only when a whole region is added up. On its own each table is noise, so nobody has to be blanked out. **Too few alone, enough together.**
+So every hospital has a desk here: an agentic website with a page, a manifest and an agent of its own. A desk hides its table under random numbers that cancel out only when a whole region is added up. On its own each table is noise. **Too few alone, enough together.** With answers that aren't public, hospitals would also blur the total a little. Then nobody has to be blanked out.
 
 **This is a working rehearsal, and we play all the hospitals.** We built the 256 desks from the public file, blanks and all. No hospital runs one or approves of them, and every desk says so. That is what lets anyone check the idea: the hidden sums equal a direct count in all 56,925 cells. A hospital that wants to go further can use [the kit](kit/) on answers it has never published. [What its data protection officer would ask](docs/FOR-HOSPITALS.md) is written down.
+
+**We attacked our own desks.** An AI found no way through the hiding. But it showed that exact totals can give people away, that one dishonest hospital can make a total say anything, and that one of our instructions could open the table of a hospital that is late. We closed what we could. [The rest is written down](review/attack.md), and every attack is a program that you can run.
 
 ## Agents that ask each other
 
@@ -109,7 +111,7 @@ With a model on your own computer nothing you type leaves it: start Ollama or LM
 | File | Why |
 | --- | --- |
 | [`kit/lib/hide.js`](kit/lib/hide.js) | how two desks agree on the same random numbers without sending them |
-| [`shared/count/count.js`](shared/count/count.js) | adds the hidden tables up in the browser, and names the desk that doesn't fit |
+| [`shared/count/count.js`](shared/count/count.js) | adds the hidden tables up in the browser, and names a desk whose table was changed on the way |
 | [`shared/guard/guard.js`](shared/guard/guard.js) | stands between a model's words and the page |
 | [`sites/main/bridge/reply.js`](sites/main/bridge/reply.js) | what another team's agent gets when it asks us |
 | [`tests/page/parts/guide.mjs`](tests/page/parts/guide.mjs) | "what the visitor taps never leaves the page": two visits with different answers, compared request by request |
@@ -122,6 +124,7 @@ With a model on your own computer nothing you type leaves it: start Ollama or LM
 | [`sites/`](sites/) | the main site, the evidence desk, the recovery desk and the template of the hospital desks |
 | [`shared/`](shared/) | the list of questions, the counting, the guard, the drawn people, the agents |
 | [`research/`](research/) | how the matching was chosen and tested, and the faults we found in the records |
+| [`review/`](review/) | the attack on our own desks, with every program that was used |
 | [`worker/`](worker/) | the relay for our daily allowance |
 | [`docs/`](docs/) | [what it does and why](docs/PRODUCT.md), [how the parts fit](docs/ARCHITECTURE.md), [a second look at the kit's hiding](docs/KIT-REVIEW.md) |
 | [`vendor/`](vendor/) | the official runtime and check, unmodified |

@@ -66,4 +66,13 @@ export function peopleBehind(figures, questionId) {
   return { least: people - rounding, most: people + rounding };
 }
 
+/** How few and how many of these people can have given an answer that counts. */
+export function countedBehind(figures, questionId) {
+  const { least, most } = peopleBehind(figures, questionId), of100 = figures?.[questionId]?.of100;
+  if (of100 === undefined) return { least: 0, most };
+  // ofHundred rounds to the nearest one, but 0 stands for all below 1, and 100 for all above 99.
+  const lowest = of100 === 100 ? .99 : Math.max(0, of100 - .5) / 100, highest = of100 === 0 ? .01 : Math.min(100, of100 + .5) / 100;
+  return { least: Math.ceil(least * lowest), most: Math.floor(most * highest) };
+}
+
 const total = (numbers) => numbers.reduce((sum, number) => sum + number, 0);
