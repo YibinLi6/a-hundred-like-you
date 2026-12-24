@@ -158,6 +158,27 @@ ai-alone.md. Of a range such as 30 to 40 the middle counts. A number of people w
 something else than the visitor has asked doesn't count. This holds for the answers without us, too. If an answer does have our
 reply word for word, our first figure counts, even if our reply is about something else.
 
+**19:18, other AIs ask us than planned.** At 15:02 the graphics card of this computer broke down and took everything with it. No
+AI runs here any more, so there will be no run at 22:00. None of the AIs has been given any of the 480 messages yet. They now
+run in a data centre, at Cloudflare, where our own page gets its AI from. What we may use there for nothing is limited for each
+day. That changes the following, and we write it down before we ask anything:
+
+- **Gemma 4 26B A4B goes first**, in place of Qwen3.5 4B. It is the AI that visitors of our own page talk to. How far off it is
+  on its own we don't know yet. [ai-alone.md](ai-alone.md) will say.
+- **A very small AI comes second**, in place of Llama 3.2 3B and Ministral 3 3B: Granite 4.0 H Micro by IBM, with 3 billion
+  numbers, about as large as those two. If one visit in the rehearsal shows that it can't use tools at all, it is GLM 4.7 Flash
+  by Z.ai. Whichever it is stands here before its first counted visit.
+- **Fewer rounds.** One visit of the rehearsal shows what a visit takes from our share. Then we settle how many whole rounds of
+  96 visits each AI gets, before its first counted visit.
+- **The code stays as it was in the rehearsal, with its faults.** We have mended the reading of "little or no pain" on our own
+  site since then. The copy that is asked here doesn't have that, because the plan says so. So the result is for our network as
+  it was on 23 December at 14:25.
+- **Settings.** Both sides use the AI as our own page does: thinking switched off, and room for 1,200 tokens in each answer.
+- **The time** now includes the way to the data centre and back. We can't see who else is using the AI there.
+
+Everything else stays: the 96 people, the visitors and their words, the copy of our site without 2024/25, the walking group's
+website, the control without us, how we read and count, and what we will say for each result.
+
 <!-- From here on, a script writes the result. -->
 
 <!-- Here the result ends. -->

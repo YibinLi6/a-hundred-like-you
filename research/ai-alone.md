@@ -216,6 +216,27 @@ was waiting, and asked it again from the start. What had come until then was not
 [ai-asks-us.md](ai-asks-us.md) comes first, for about an hour. After it come the rest of Qwen3.5 9B, then Gemma 4 26B A4B, then
 gpt-oss 20B. What isn't done by 08:00 goes on in the next night.
 
+**19:18, no AI runs on this computer any more.** At 15:02 the driver of the graphics card broke down once more, and this time it
+took the whole computer with it. So the night that the last notes speak of won't happen. Qwen3.5 4B, Ministral 3 3B and Llama
+3.2 3B had finished by then, and their answers stand. Qwen3.5 9B had not. Its 394 answers stay in
+[data/ai-alone/answers](data/ai-alone/answers/), but they don't count.
+
+The others now run in a data centre, at Cloudflare, where our own page gets its AI from. What we may use there for nothing is
+limited for each day, and the visitors of our page need a part of it. That changes the plan in these points, and we settle them
+before any of these AIs has been asked anything:
+
+- **Gemma 4 26B A4B** runs there, not here. It is the AI that visitors of our page talk to.
+- **gpt-oss 120B** takes the place of gpt-oss 20B. It is the larger one of the two, and we want to know whether a larger AI does
+  better. It always thinks before it answers.
+- **A very small AI that can use tools** comes in addition, because the test in [ai-asks-us.md](ai-asks-us.md) needs one:
+  Granite 4.0 H Micro by IBM, with 3 billion numbers. If it can't use tools properly, it is GLM 4.7 Flash by Z.ai.
+- **They are asked fewer than five times.** How often will stand here before the first of them is asked one of the 96 questions.
+  The rules of 13:38 stay: all 96 people in every round, and thinking on the first of the four people of each goal only.
+- **Their settings are Cloudflare's.** We can't see all of them. We send the question, leave room for 4,000 tokens, and switch
+  thinking off for Gemma, as the plan says.
+
+The questions, the truth, the reading and the counting stay as they are. So does what we will say for each result.
+
 <!-- From here on, a script writes the result. -->
 
 ## The result
