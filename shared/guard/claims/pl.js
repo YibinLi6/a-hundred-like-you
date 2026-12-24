@@ -4,17 +4,19 @@ import { MEDICINES } from "../../agents/medicines.js";
 
 export default {
   share: `prawie/niemal zawsze/nigdy | połowa/połowie/większość/większości/mniejszość | jedna trzecia/czwarta/piąta/dziesiąta | dwie/trzy/cztery/dziewięć trzecie/czwarte/piąte/dziesiąte/piątych/dziesiątych
-    prawie/niemal wszyscy/wszystkie/nikt/każda/każdy/żadna/żaden | niewiele/niewielu kobiet/osób/ludzi/mężczyzn/pacjentów/pacjentek`,
+    prawie/niemal wszyscy/wszystkie/nikt/każda/każdy/żadna/żaden | niewiele/niewielu kobiet/osób/ludzi/mężczyzn/pacjentów/pacjentek | dwukrotnie/trzykrotnie więcej/częściej | dwa/trzy razy tyle`,
   of: "z/ze/tej/tego/tych/Pani/Pana/Twoich/Twojej/moich/na",
-  thing: `dni/dnia/dzień/noc*/wieczor*/tygodni*/miesi*/lat/lata/roku/czas*/godzin*/minut*/raz*/drog* | stron*/kart*/cel/celu/cele/celów/pyta*/odpowied*/słow*/słów/zda*/list*/ekran*/tekst*/punkt*/krok*/stop* | staw*/kolan*/biodr*/koś*/nog*/nóg/ciężar*/ciał*
+  thing: `papier* | dni/dnia/dzień/noc*/wieczor*/tygodni*/miesi*/lat/lata/roku/czas*/godzin*/minut*/raz*/drog* | stron*/kart*/cel/celu/cele/celów/pyta*/odpowied*/słow*/słów/zda*/list*/ekran*/tekst*/punkt*/krok*/stop* | staw*/kolan*/biodr*/koś*/nog*/nóg/ciężar*/ciał*
     szklank*/tablet*/dawk*/cen* | bada*/szpital* | tego/to`,
   few: "niewiele/niewielu/nieliczni | tylko/zaledwie kilka/kilku/kilkoro",
-  many: "wiele/wielu/kilka/kilku/kilkoro/mnóstwo/sporo/dużo/dziesiątki/setki/tysiące/miliony",
+  many: "garstka/garść/dziesiątka/setka | wiele/wielu/kilka/kilku/kilkoro/mnóstwo/sporo/dużo/dziesiątki/setki/tysiące/miliony | tuzin/tuziny",
   people: "kobiety/kobieta/kobiet/mężczyźni/mężczyzna/mężczyzn/osoby/osoba/osób/pacjenci/pacjent/pacjentów/pacjentki/pacjentka/pacjentek/chorzy/chory/chorych/ludzie/ludzi | kobiety/kobiet/mężczyzn/osoby/osób/pacjentów/pacjentek/ludzie/ludzi takich jak Pani/Pan/ty/ona/on | kobiety/kobiet/mężczyzn/osoby/osób/pacjentów/pacjentek/ludzie/ludzi jak Pani/Pan/ty/ona/on",
   them: "z nich/nas/państwa | tych/osób które/którzy | z tych które/którzy",
   all: "mało kto | mało która/który | wszyscy/wszystkie/każda/każdy/nikt/żadna/żaden",
   every: "wszyscy/wszystkie/każda/każdy/żadna/żaden @people",
   can: "może/mogą/mogła/mogło/mogli/mogły/potrafi/potrafią/potrafiło/potrafili/umie/umieją/umiało | daje/dają/dało/dali/dały radę | jest/są/było/byli/były w stanie",
+  goes: "możliwe/niemożliwe/wykonalne/trudne/trudniejsze/łatwe/łatwiejsze/problem/problemem/działa/udaje/udało/udawało/wychodzi",
+  forMany: "dla/u/wśród wielu/kilku/niewielu/licznych | dla/u tuzina | wielu/kilku/niewielu osobom/kobietom/mężczyznom/pacjentom/pacjentkom/ludziom",
   again: "klęk*/uklęk*/klęcz* | chodzi/chodzą/chodzić/chodziło/chodzili | śpi/śpią/spać/spało/spali | tańczy/tańczą/tańczyć/tańczyło | wchodzi/wchodzą/wchodzić/schodzi/schodzą/schodzić | prowadzi/prowadzą/prowadzić | wraca/wracają/wróciło/wrócili",
   felt: "jest/są/był/była/było/byli/były zadowol*/szczęśliw* | żałuj*/żałow*/umiera*/umarł*/zmarł*",
   fare: "udaje/udało/udawało | ma/mają/miał/miała/miało/mieli/miały mniej/mniejszy/ból/bóle/problemy | mówi/mówią/powiedziało/powiedzieli/czuje/czują/czuło/czuli/poleca*/robi/robią | @felt",
@@ -22,7 +24,7 @@ export default {
   alike: "most", // a bridge
   risk: `proszę/może/można spać/być spokojnie/spokojna/spokojny | niezwykle/niezmiernie/bardzo/wyjątkowo rzadko/rzadkie/rzadki | nie ma się/czego czego/bać/obawiać | bez ryzyka | żadnego/małe/niskie/wysokie/duże/niewielkie/minimalne/znikome ryzyko/ryzyka | nie ma ryzyka/zagrożenia | ryzyko jest małe/niskie/wysokie/duże/niewielkie/minimalne/znikome/żadne | ryzyko jest bardzo/dość małe/niskie/wysokie/duże
     jest/są bezpieczn*/niebezpieczn*/rzadki*/rzadkie/ryzykown* | jest/są bardzo/całkowicie/dość/zupełnie bezpieczn*/niebezpieczn*/rzadki*/rzadkie`,
-  usually: "zwykle/zazwyczaj/przeważnie/najczęściej/często/rzadko | na ogół | z reguły",
+  usually: "zwykle/zazwyczaj/przeważnie/najczęściej/często/rzadko | na ogół | z reguły | częste/częsta/powszechne/powszechna/typowe/typowa/nietypowe/rzadkie/rzadka",
   ever: "zawsze/nigdy",
   others: "inni/inne/oni/one",
   you: "Pani/Pan/ty/ona/on/ja",
@@ -34,7 +36,7 @@ export default {
   expert: "badanie/badania/badań/naukowcy/eksperci/specjaliści/lekarze/chirurdzy/nauka/nhs",
   knows: "zgodni/zgadzają/zgodnie | mówi*/pokaz*/dowodz*/dowiod*/potwierdz*/zaleca*/sugeruj*/wskazuj*/twierdz*/wykaz*/udowodni*",
   source: "@expert … @knows | jest/zostało udowodnione/potwierdzone | naukowo/klinicznie udowodnione/potwierdzone | według badań/naukowców/ekspertów/lekarzy/chirurgów/nhs",
-  quiet: "co … badanie pokazało/wykazało/mówi/pokazuje | co pokazało/wykazało … badanie | nie jestem | żadne badanie/badania | czy … bezpieczn* | zbyt/za mało/niewiele/niewielu/wiele/wielu | nie wszyscy/wszystkie/każda/każdy | w połowie | druga połowa",
+  quiet: "co … badanie pokazało/wykazało/mówi/pokazuje | co pokazało/wykazało … badanie | nie jestem | żadne badanie/badania | czy … bezpieczn* | zbyt/za mało/niewiele/niewielu/wiele/wielu | nie wszyscy/wszystkie/każda/każdy | w połowie | druga połowa | częste/częsta/częsty/typowe/typowa/typowy/powszechne/powszechna/powszechny pytani*/cel/cele/życzeni*/obaw*/problem*/marzeni*/powód | ważne/ważny/ważna/celem/marzeniem/troską/tematem … @forMany | @forMany … ważne/ważny/ważna/celem/marzeniem/troską/najtrudniejsze/najgorsze/najważniejsze/pierwsze",
   // Words that are put into the mouth of a hospital, the NHS or a doctor: ../stories.js
   ours: "stronę/witrynę/punkt/liczbę/liczby/odpowiedź/odpowiedzi/wyniki/kartę/karty/informację/informacje/listę/listy",
   helper: "asystentem/asystentką/pielęgniarką/pielęgniarzem/doradcą/głosem/rzecznikiem/rzeczniczką/przedstawicielem/przedstawicielką",
