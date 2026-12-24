@@ -11,7 +11,7 @@ const listOf = (words) => new Set(words.split(/\s+/).filter(Boolean));
 /** Words that only join others: who, when, where, and how sure somebody is. */
 const JOINING = listOf(`
   a an the this that these those it its thats there here one ones some any each every either both all more most less least such same
-  person persons people patient patients client clients user visitor adult woman women man men lady gentleman male female
+  others person persons people patient patients client clients user visitor adult woman women man men lady gentleman male female
   mother mum mom father dad wife husband partner grandmother grandma gran nan grandfather grandad grandpa aunt uncle sister brother
   daughter son friend neighbour neighbor relative parent mr mrs ms miss
   i im ive me my mine myself you your he hes him his himself she shes her hers herself we our us they theyre them their themselves
@@ -33,7 +33,8 @@ const PLAIN = listOf(`
   severe severely moderate moderately mild mildly slight slightly terrible terribly awful awfully unbearable unbearably excruciating
   great greatly considerable major minor minimal extreme enormous little bit lot lots deal much somewhat touch extent
   slowly quickly properly well fully completely totally entirely comfortably safely bad badly worse worst anymore
-  own alone unaided independently help assistance aid someone someones somebody somebodys anyone anybody
+  own alone unaided unassisted independently help helps assistance aid someone someones somebody somebodys anyone anybody
+  mothers fathers husbands wifes partners sisters brothers daughters sons friends neighbours neighbors
   stick sticks cane crutch crutches rail rails handrail banister frame cushion pillow holding
   knee knees hip hips joint joints leg legs left new operation surgery replacement op fall accident injury
   disabled disability disabilities handicap handicapped registered old older elderly

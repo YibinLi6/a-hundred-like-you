@@ -416,6 +416,26 @@ lines("now", "hip-transport", [
   ["How many can use the bus after a new hip? She can't use her arm.", null],
 ]);
 
+// Shopping is asked "on your own". So whoever only does it with help can't do it.
+lines("now", "hip-shop", [
+  ...["only with help", "with help only", "only with her daughter's help", "only with a lot of help from others", "can only do it with help", "can do the shopping, but only with help", "only if somebody goes with her",
+    "can only go with her husband", "not on her own", "not alone", "not without help", "no longer on her own", "only with help and great difficulty"].map((now) => [`New hip. How many can do their own shopping? Now: ${now}.`, "0"]),
+  ["How many who can only do the shopping with help can do it alone after a new hip?", "0"],
+  ["New hip. How many can do their own shopping? Now: alone, but only with great difficulty.", "1"],
+  // Some help is not the same as no way without it. And these are about something else.
+  ...["Now: with help.", "Now: needs help.", "Now: with a little help.", "Now: only with a stick.", "Her daughter helps her.", "She doesn't live alone.", "She is not on her own.", "Disability: yes, only with help.", "She can wash only with help."]
+    .map((said) => [`New hip. How many can do their own shopping? ${said}`, null]),
+  ["New hip. How many can do their own shopping only with help?", null],
+]);
+// The answers about washing don't say who helps.
+lines("now", "hip-wash", [["New hip. How many can wash themselves? Now: only with help.", null], ["New hip. How many can wash themselves? Now: not on her own.", null]]);
+lines("now", "hip-socks", [["New hip. How many can put on their own socks? Now: only with help.", null]]);
+
+test("whoever is not one of those that were asked for says nothing about them", () => {
+  for (const said of ["Her husband can't do it.", "Her husband can only do it with help.", "He can only do it with great difficulty."]) assert.deepEqual(read(`How many women can do their own shopping after a new hip? ${said}`, "hip-shop"), { facts: { sex: "woman" }, unclear: [] }, said);
+  assert.deepEqual(read("How many men can do their own shopping after a new hip? Her husband can't do it.", "hip-shop").facts, { now: "0", sex: "man" });
+});
+
 lines("conditions", "hip-stairs", [
   ["He has diabetes and high blood pressure.", "2+"],
   ["She has asthma.", "1"],

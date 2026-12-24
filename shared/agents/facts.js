@@ -84,6 +84,14 @@ const DIFFICULTY = [
   // How hard is it, then? That is for the person to say.
   ["?", /\b(?:difficulty|difficulties|difficult|trouble|struggl\w*|hard|tricky|awkward|painful)\b/],
 ];
+/** Shopping is asked "on your own", so "only with help" is a no. With washing it may be either. */
+const HELP = "with (?:\\w+ ){0,3}?(?:help|assistance)";
+const RELATIVE = "(?:husband|wife|partner|daughter|son|sister|brother|mother|father|friend|neighbou?r)";
+const NOT_ALONE = new RegExp([
+  `\\bonly (?:\\w+ ){0,3}?${HELP}\\b|\\b${HELP} only\\b`,
+  `\\bcan only (?:\\w+ ){1,3}?with (?:my|her|his|their) ${RELATIVE}\\b|\\bonly (?:\\w+ ){0,3}?(?:if|when) (?:someone|somebody|(?:my|her|his|their) ${RELATIVE}) (?:helps|goes|comes)\\b`,
+  "(?<!\\b(?:is|are|am|lives?|feels?) )\\b(?:not|no longer) (?:alone|unaided|unassisted|independently|on (?:my|her|his|their) own|by (?:my|her|him|them)sel(?:f|ves)|without (?:\\w+ )?(?:help|assistance))\\b",
+].join("|"));
 const HOW_OFTEN = [
   ["?", denied("always", "often", "usually", "mostly", "frequently", "constantly", "(?:all|most of) the time", "every (?:day|step|time)")],
   ["?", TURNED_ROUND],
@@ -94,7 +102,7 @@ const HOW_OFTEN = [
   ["2", /\b(?:often|frequently|regularly|a lot)\b/],
 ];
 const NOW = {
-  kneel: DIFFICULTY, shop: DIFFICULTY, stairs: DIFFICULTY, socks: DIFFICULTY, wash: DIFFICULTY, transport: DIFFICULTY,
+  kneel: DIFFICULTY, shop: [["0", NOT_ALONE], ...DIFFICULTY], stairs: DIFFICULTY, socks: DIFFICULTY, wash: DIFFICULTY, transport: DIFFICULTY,
   limp: HOW_OFTEN, giveway: HOW_OFTEN,
   pain: [
     ["?", denied("severe\\w*", "unbearabl\\w*", "terribl\\w*", "awful\\w*", "excruciating\\w*", "moderate\\w*", "mild\\w*", "slight\\w*")],
@@ -169,6 +177,8 @@ const WHO_THEY_ARE = /^(?:(?:(?:very|slight(?:ly)?|mild(?:ly)?|moderate(?:ly)?|s
 const LITTLE_OR_NO = "littleorno";
 const BETWEEN = [["?", new RegExp(LITTLE_OR_NO)]];
 const OFTEN = new Set(["limp", "giveway", "sudden", "night"]);
+/** Where the answers are the same for all: how hard it is. */
+const HOW_HARD = new Set(["kneel", "shop", "stairs", "socks", "wash", "transport"]);
 
 /** What somebody wants or asks about says nothing about today, and neither does what comes after. */
 const WISHED = /\b(?:will|wont|would|want|wants|wanting|hope|hopes|hoping|(?:like|love) to|how (?:many|often|likely|far|difficult|hard|easy|easily|well|painful)|what share|once (?:they|he|she|i|we|you)|to be able)\b/;
@@ -253,7 +263,7 @@ export function factsIn(text, question, words) {
     part.fits = names(part.text);
     const isIt = part.fits || (pointsBack(part.text, kind) && !(part.label && isOtherLabel(part.label) && !names(part.label)));
     part.goesOn = isIt && (last === "it" || (last === "who" && NOW_WORD.test(part.text)) || (isAsked && NOW_LABEL.test(part.label)));
-    part.isAfterWho = isIt && last === "who" && NOW[kind] === DIFFICULTY;
+    part.isAfterWho = isIt && last === "who" && HOW_HARD.has(kind);
     if (part.asks) isAsked = part.fits || (isAsked && isIt);
     if (part.fits) last = "it";
     else if (WHO_THEY_ARE.test(part.text) && !/^(?:yes|no)$/.test(part.text)) last &&= "who";
@@ -262,6 +272,9 @@ export function factsIn(text, question, words) {
   const able = (part) => { const says = abilityIn(part, question, words); return says && says.level !== "?" ? says.at : null; };
   const cast = new Cast(text, parts, able);
   const theirs = parts.filter(({ unknown }) => !unknown);
+  // "How many women can do it? Her husband can't": he is not one of those that were asked for.
+  const sex = sexIn(theirs, cast);
+  if (cast.patient?.sex && sex && cast.patient.sex !== sex) cast.patient = null;
   const found = {
     now: nowIn(theirs, cast, question, words),
     disability: yesOrNo(theirs, cast, DISABLED),
