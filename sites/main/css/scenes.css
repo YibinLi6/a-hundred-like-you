@@ -69,6 +69,12 @@
 .switch.huge { flex: 1 1 100%; }
 .switch.huge button { padding: 3.25rem 2rem 3.5rem; font-size: var(--t-poster); }
 .switch.huge button + button { border-inline-start: var(--line) solid var(--ink); }
+/* "Is it a knee or a hip?" is no list, so its foot covers nothing. In a low window it leaves room for the question above it. */
+#heard .foot:has(.huge) { position: static; }
+@media (max-height: 52rem) {
+  .for-whom:not([hidden]) ~ .foot:has(.huge) { padding-top: 0; }
+  .for-whom:not([hidden]) ~ .foot .switch.huge button { padding: 1rem 1rem 1.125rem; font-size: min(1.75rem, 6.4vw); }
+}
 .heard .stand { flex: 1 0 auto; min-height: 16.5rem; --cut: .25; }
 
 /* --- 3. About you --------------------------------------------------------------------------------- */

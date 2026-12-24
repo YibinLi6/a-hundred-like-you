@@ -58,9 +58,8 @@ const TOLD_BY_OTHERS = {
 /** Two people and two pairs of knees, or somebody else and the visitor: nobody can tell whom it is about. */
 const OPEN = {
   mum: ["I want to be able to look after my mum, she can't get out of bed", "Look after my mum, she can't get out of bed", "My mum can't get her socks on and neither can I"],
-  husband: ["My husband has to do the shopping", "My husband doesn't drive. Getting to the shops by bus", "for my husband I want to be able to cook"],
+  husband: ["My husband has to do the shopping", "My husband doesn't drive. Getting to the shops by bus"],
   wife: ["My wife can't sleep because of my snoring"],
-  friend: ["A friend had it done and can't kneel. Will I be able to?"],
   dad: ["Dad is on his own and I am four hours away. He says he is managing"],
   // A "her" that nobody explains is somebody.
   [THEM]: ["Mum and dad can't walk far", "My mum and my dad both need new knees", "Jan has dementia. Now it's the knee, and I am afraid the anaesthetic takes more of her from me"],
@@ -68,14 +67,40 @@ const OPEN = {
 /** The visitor's own knee, or it can be. */
 const OWN = ["My husband will help me, I want to kneel", "I want to kneel in my garden again", "kneel in my garden again", "sleep through the night", "I want to walk my daughter down the aisle", "I want to dance with my wife again", "dance with my wife", "My wife says I snore; I can't sleep because of my hip", "My mum had a new knee and it went badly. I want to walk without pain", "I can't keep up with my husband on walks", "My wife has to put my socks on", "My husband has to do the shopping", "My husband wants me to walk with him", "My friend had a new hip and is walking again. I would love to", "dance at my granddaughter's wedding", "My wife and I want to go dancing", "My husband died, and I live alone. I can't do my shopping", "go for walks with my partner", "visit my sister, she lives up three flights of stairs", "I want to be able to look after my mum, she can't get out of bed", "carry my mum's shopping", "My mum needs me, so I have to be able to lift her", "My husband can't help me. I want to climb stairs", "My friend can kneel, I can't", "Mum and dad can't walk far", "My mum and my dad both need new knees", "Look after my mum, she can't get out of bed", "I want to help my husband in the garden", "keep up with my husband", "cook for my husband again", "Get my own socks on. My wife is fed up with doing it", "I live alone and want to kneel", "Mi mamá no puede ponerse los calcetines", "Meine Mutter kann nicht mehr knien", "I want to walk to my mum's house", "walk to my mum's", "", "My mum can't get her socks on and neither can I", "Mum used to garden and I want to garden too", "lift my mum", "play with my grandchildren on the floor", "My partner needs me to be mobile", "My husband doesn't drive. Getting to the shops by bus", "My wife is going to help. Stairs.", "My friend told me it hurts for months", "My husband is a great help. Kneeling", "I live with my husband. He can't lift me", "A friend had it done and can't kneel. Will I be able to?", "I'm 71 and live alone. I want to kneel in my garden again and sleep through the night. Is a new knee worth it?", "I'd love to dance at my granddaughter's wedding in June. They say I need a new hip.", "My wife can't sleep because of my snoring", "walk with my wife who can't walk fast", "Walk to the pub with my brother", "keep my mum company", "be there for my mum", "for my husband I want to be able to cook", "my friends all dance", "sit in the cinema with my sister", "The surgeon says he won't do it before the spring", "The dog needs his walk", "My husband died in May. He used to do the garden", "My son is 45 and can't live alone since his dad died. Who will have him for six weeks? He won't stop at my brother's", "Dad built the cabin. It's 41 steps down to the lake"];
 
+/** Whoever asks for themselves names others, too: whoever they love, look after, or have seen go through it. The page may ask them, and no more. */
+const NAMES_SOMEBODY = [
+  "I'd give anything to waltz with my husband once more, he was a lovely dancer", "Take my wife out on the tandem again, she misses it", "My son gets married in the spring and I want to dance at the party with him", "My wife wants to go on a cruise. Knee's shot", "My wife wants her husband back. Knee",
+  // Who they are: "a woman of 69" can be the one who writes.
+  "Woman of 69, left knee. I want to kneel at the allotment again", "Man 74, stiff hip, can't reach his own socks", "Retired lady of 77, bad hip, want to walk to the shops", "65F, right hip, is running realistic?", "Mum of two, 45, bad hip. Lift the kids", "Nan, 71, both knees", "Husband, father, 72, both hips",
+  // Whom they look after.
+  "I'm a carer and I can't kneel down to do her shoes any more", "I'm the carer for my mum and my own knees have gone", "I look after my wife, she has MS. I need to climb our stairs without pain", "I'm looking after my husband and the stairs are killing me", "I'm worried about my wife if I have to go in",
+  // Who helps them.
+  "It's my son who cuts the grass now, I can't push the mower", "It's my husband that does my shoes, I can't bend down", "Will my husband have to do my socks for me?", "Does my wife have to be at home when I come out?", "My husband can't cook and I'm on crutches in March", "Wives and husbands: mine carries me up the stairs, he can't do that forever",
+  // Who has been through it, and what others say.
+  "My brother's hip operation went wrong. I'm afraid of mine", "My sister had both hers done and says it's marvellous. I'm next", "My mate had his done, he's up ladders again", "Mum's hips went at 60 and now mine", "My wife says I walk like a duck", "Asking for a friend: when can I ride a motorbike again?", "The dog can't have his long walk any more. Left hip",
+  // Both of them.
+  "My husband and I both have bad knees. We want to walk the coast path", "My wife has the knee, I have the hip", "My parents, both over 80, his hip and her knee", "For me and my wife. Knees", "Mum's hip and dad's knees, both on the list",
+];
+/** And whoever asks for somebody else is still heard at once. */
+const STILL_THEIRS = {
+  husband: ["My husband won't ask so I will. It's his knees", "Can my husband be left alone at night after his hip?"],
+  wife: ["My wife fell on the ice on Sunday. It's her hip", "My wife wants to walk to church again"],
+  mum: ["Mum's knee. My sister thinks she's too old for it"],
+  dad: ["It's my dad who can't walk", "Dad has a knee like a football and can't get to the allotment"],
+  brother: ["My brother won't admit it but his knee is finished"],
+  aunt: ["My aunt is 77 and lives alone. New knee in May. Who helps?"],
+  gran: ["My gran fell and broke her hip, she's 91"],
+  [THEM]: ["F 72, both knees, wants to kneel for prayers"],
+};
+
 test("the words of a goal say whose it is, and in doubt it is the visitor's", () => {
-  for (const [person, texts] of [ABOUT, TOLD_BY_OTHERS].flatMap(Object.entries)) for (const text of texts) assert.equal(askedFor(text), person, text);
-  for (const text of OWN) assert.equal(askedFor(text), null, text);
+  for (const [person, texts] of [ABOUT, TOLD_BY_OTHERS, STILL_THEIRS].flatMap(Object.entries)) for (const text of texts) assert.equal(askedFor(text), person, text);
+  for (const text of [...OWN, ...NAMES_SOMEBODY]) assert.equal(askedFor(text), null, text);
 });
 
 test("where the words leave it open, the page can ask, and it doesn't ask whoever has said it", () => {
   for (const [person, texts] of Object.entries(OPEN)) for (const text of texts) assert.deepEqual([askedFor(text), mayAskFor(text)], [null, person], text);
-  const open = new Set(Object.values(OPEN).flat()), clear = [...OWN, ...[ABOUT, TOLD_BY_OTHERS].flatMap(Object.values).flat()].filter((text) => !open.has(text));
+  const open = new Set(Object.values(OPEN).flat()), clear = [...OWN, ...[ABOUT, TOLD_BY_OTHERS, STILL_THEIRS].flatMap(Object.values).flat()].filter((text) => !open.has(text));
   for (const text of clear) assert.equal(mayAskFor(text), null, text);
 });
 

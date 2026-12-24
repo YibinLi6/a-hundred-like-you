@@ -29,7 +29,7 @@ export function heard(page) {
   const section = document.getElementById("heard");
   const title = el("h1", { class: "t-title", id: "heard-title", tabindex: "-1" });
   const under = el("p", { class: "t-lead" });
-  const forWhom = askForWhom(page);
+  const forWhom = askForWhom(page, () => { if (!visit.joint) draw(); }); // "My mum's knee" is "My knee" then
   const bands = el("ul", { class: "bands" });
   const foot = el("div", { class: "foot" });
   const next = el("button", { class: "btn", type: "button", onClick: goOn });
@@ -120,7 +120,8 @@ export function heard(page) {
 
   function askJoint() {
     hasNext = false;
-    forWhom.element.hidden = true; // one question after the other
+    forWhom.draw();
+    if (!page.whose && !page.forMe) forWhom.element.hidden = true; // one question after the other, unless the page speaks of somebody already
     fill(title, t`Is it a knee or a hip?`);
     fill(under);
     fill(bands);

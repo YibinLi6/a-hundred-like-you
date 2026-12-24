@@ -11,6 +11,10 @@ const SAID = "Mum can't get her socks on";
 /** What the sheet says, with straight apostrophes. */
 const paper = (page) => textOf(page, "#sheet .table .paper").then((text) => text.replaceAll("’", "'"));
 
+/** The two buttons of "Is this about you, or somebody else?" on the list of what was heard, and which of them is chosen. */
+const askedForWhom = (page, them) => ["It's for me", them].map((name) => page.locator("#heard").getByRole("button", { name }));
+const chosen = (buttons) => Promise.all(buttons.map((one) => one.getAttribute("aria-pressed")));
+
 /** Taps the first answer until the questions are over. */
 async function tapThrough(page) {
   await scene(page, "about");
@@ -117,8 +121,7 @@ export function whosePart(world) {
 
   test("where nobody can tell whose hip or knee it is, the page asks, and one tap says it for the whole visit", async (t) => {
     const page = await openPage(t, world.sites, { kept: visitWith([], { off: true }) });
-    const [mine, theirs] = ["It's for me", "It's for my mum"].map((name) => page.locator("#heard").getByRole("button", { name }));
-    const taps = () => Promise.all([mine, theirs].map((one) => one.getAttribute("aria-pressed")));
+    const [mine, theirs] = askedForWhom(page, "It's for my mum"), taps = () => chosen([mine, theirs]);
     const isFor = async (words) => {
       await wayOn(page).click();
       await scene(page, "about");
@@ -146,6 +149,50 @@ export function whosePart(world) {
     await isFor(null);
   });
 
+  test("where the page is sure that it is for somebody else and is wrong, one tap puts it right, before the joint and after it", async (t) => {
+    for (const [width, height] of [[390, 844], [1366, 650]]) {
+      const page = await openPage(t, world.sites, { width, height, kept: visitWith([], { off: true }) });
+      const both = askedForWhom(page, "It's for my husband"), [mine, theirs] = both, joints = page.locator("#heard .huge button");
+      await page.locator("#say").fill("My husband can't kneel any more");
+      await page.keyboard.press("Enter");
+      await scene(page, "heard");
+      assert.deepEqual(await joints.allInnerTexts(), ["My husband's knee", "My husband's hip"]);
+      assert.deepEqual(await chosen(both), ["false", "true"], "the page is sure, and says so");
+      for (const one of [...both, ...await joints.all()]) assert.equal(await one.evaluate((button) => {
+        const { left, width, top } = button.getBoundingClientRect();
+        return button.contains(document.elementFromPoint(left + width / 2, top + 12));
+      }), true, "nothing covers a button");
+      await mine.click();
+      assert.deepEqual(await joints.allInnerTexts(), ["My knee", "My hip"]);
+      assert.deepEqual(await chosen(both), ["true", "false"]);
+      assert.equal(await mine.evaluate((one) => one === document.activeElement), true, "whoever has tapped is still there");
+      await page.getByRole("button", { name: "My knee" }).click();
+      await wayOn(page).waitFor();
+      assert.deepEqual(await chosen(both), ["true", "false"], "it stands above the list as well");
+      await theirs.click();
+      await wayOn(page).click();
+      await scene(page, "about");
+      assert.equal(await textOf(page, "#about .theirs"), "Answer for your husband. It's for me");
+      await page.goBack();
+      await scene(page, "heard");
+      await mine.click();
+      await wayOn(page).click();
+      await scene(page, "about");
+      assert.equal(await page.locator("#about .theirs").isVisible(), false);
+    }
+  });
+
+  test("whoever writes only of themselves is not asked whom it is for", async (t) => {
+    const page = await openPage(t, world.sites, { kept: visitWith([], { off: true }) });
+    await page.locator("#say").fill("I can't kneel any more");
+    await page.keyboard.press("Enter");
+    await scene(page, "heard");
+    assert.equal(await page.locator("#heard .for-whom").isVisible(), false);
+    await page.getByRole("button", { name: "My knee" }).click();
+    await wayOn(page).waitFor();
+    assert.equal(await page.locator("#heard .for-whom").isVisible(), false);
+  });
+
   test("somebody without a word for them is they, them and their, on the page and on the sheet", async (t) => {
     const page = await openPage(t, world.sites, { kept: visitWith([], { off: true }) });
     await page.locator("#say").fill("Jo can't get his socks on any more");
@@ -153,7 +200,7 @@ export function whosePart(world) {
     await scene(page, "heard");
     assert.deepEqual(await page.locator("#heard .huge button").allInnerTexts(), ["Their knee", "Their hip"]);
     await page.getByRole("button", { name: "Their hip" }).click();
-    assert.equal(await page.locator("#heard .for-whom").isVisible(), false, "what is clear is not asked");
+    assert.deepEqual(await chosen(askedForWhom(page, "It's for somebody else")), ["false", "true"]);
     await wayOn(page).click();
     await scene(page, "about");
     assert.equal(await textOf(page, "#about .theirs"), "Answer for them. It's for me");

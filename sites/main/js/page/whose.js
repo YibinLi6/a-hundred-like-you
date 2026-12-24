@@ -1,7 +1,7 @@
 // Whose hip or knee it is. After "Mum can't get her socks on" the page speaks of "people like your
 // mum". The visitor's own words decide that, by the rules in ../openly/whose.js. No AI is asked, and none is told.
-// Where the words leave it open the page asks: "Is this about you, or somebody else?" Until they have said so
-// it is the visitor: somebody who is taken for their mum would think the page is broken.
+// Wherever the words name somebody the page asks: "Is this about you, or somebody else?" Where they leave it open it is
+// the visitor until they have said so: somebody who is taken for their mum would think the page is broken.
 
 import { canSay, spokenNow } from "../../ui/translate.js";
 
@@ -32,5 +32,8 @@ export function whose({ visit, forMe, forThem }) {
   return inWords((english ? openly?.askedFor(words) : null) ?? spokenNow().asked?.(words) ?? forThem);
 }
 
-/** Whom it may be about, where the words leave that open: then the page asks (for-whom.js). The rules for it are English. */
+/** Whom it may be about, where the words leave that open. The rules for it are English. */
 export const mayBeFor = ({ visit }) => (visit.finder.english ? inWords(visit.finder.openly?.mayAskFor(aboutGoals(visit))) : null);
+
+/** Whom the words name, for certain or perhaps. The page asks about them (for-whom.js), so that one tap puts any mistake right. */
+export const named = ({ visit }) => whose({ visit }) ?? mayBeFor({ visit });

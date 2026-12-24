@@ -107,6 +107,7 @@ test("the joint is the one they come with", () => {
 test("however strange a message is, the page doesn't stand still", () => {
   const ordinary = openHalf().map(({ text }) => text).join(" ");
   const strange = [ordinary.slice(0, 4000), ordinary.replace(/[.!?\n]/g, " ").slice(0, 4000), "a".repeat(4000), "knee".repeat(1000), "\u819D".repeat(4000), "' ".repeat(2000)];
+  strange.push(`she ${"is ".repeat(2000)}`, `my husband is ${"so ".repeat(1300)}`);
   for (const word of ["because", "and", "knee", "granddaughter", "her", "again", "it.", "teacher and", "my mum's", "to my uncle and he"]) strange.push(`${word} `.repeat(1000));
   for (const text of strange) for (const does of ["match", "jointIn", "tellsAGoal", "tellsOfAJob", "askedFor", "mayAskFor"]) {
     const took = [1, 2, 3].map(() => {

@@ -1,15 +1,18 @@
 // Whose hip or knee somebody writes about in English: "Mum can't get her socks on". ../page/whose.js says what the page
 // makes of it. Four things tell: whether they say for whom they ask, whose joint it is, who needs something, and how
 // much speaks of whoever writes. Who only helps still says "I" a lot: "I bought him an electric bike, but he won't use it".
+// And who asks for themselves names others: "I'd love to dance with my husband again". So a sign is clear only where
+// it can't mean that. Where it can, it is open, and the page speaks to the visitor and asks.
 
 import { PEOPLE, THEM } from "../page/whose.js";
 import { isInEnglish } from "./english.js";
+import { once } from "./telling.js";
 
 // What families say as well, here and elsewhere. The page has no word of its own for these.
-const KIN_SHE = ["missus", "gramma", "grammy", "granma", "meemaw", "nannan", "nain", "nonna", "oma", "abuela", "yaya", "yiayia", "babcia", "lola", "nanay", "(?<!\\bmi )mama", "maa", "amma", "ammi", "umma", "mami", "nani", "dadi", "didi", "bibi", "tita", "stepmum", "stepmother", "godmother", "girlfriend"];
-const KIN_HE = ["hubby", "old man", "gramps", "grampa", "grampy", "granda", "papaw", "taid", "nonno", "opa", "abuelo", "pappou", "dziadek", "lolo", "tatay", "(?<!\\bmi )papa", "appa", "abbu", "abba", "baba", "papi", "dada", "mamu", "chacha", "bhai", "mzee", "tito", "stepdad", "stepfather", "godfather", "boyfriend"];
-const KIN = [...KIN_SHE, ...KIN_HE, "other half", "better half", "spouse", "fiancee?", "relative"];
-const PERSON = `(?:${[...PEOPLE, ...KIN].join("|")})(?: in law)?`;
+const KIN_SHE = ["(?:step|foster) (?:mum|mam|mom|mother|sister)", "ex wife", "mammy", "aunty", "nanny", "missus", "gramma", "grammy", "granma", "meemaw", "nannan", "nain", "nonna", "oma", "abuela", "yaya", "yiayia", "babcia", "lola", "nanay", "(?<!\\bmi )mama", "maa", "amma", "ammi", "umma", "mami", "nani", "dadi", "didi", "bibi", "tita", "stepmum", "stepmother", "godmother", "girlfriend"];
+const KIN_HE = ["(?:step|foster) (?:dad|father|brother)", "ex husband", "(?<=\\b(?:my|me|our) )da", "pops?", "grandpops?", "hubby", "old man", "gramps", "grampa", "grampy", "granda", "papaw", "taid", "nonno", "opa", "abuelo", "pappou", "dziadek", "lolo", "tatay", "(?<!\\bmi )papa", "appa", "abbu", "abba", "baba", "papi", "dada", "mamu", "chacha", "bhai", "mzee", "tito", "stepdad", "stepfather", "godfather", "boyfriend"];
+const KIN = [...KIN_SHE, ...KIN_HE, "(?:ex|business|work|dance|dancing|walking|golf|tennis|bridge|bowls) partner", "other half", "better half", "spouse", "fiancee?", "relative"];
+const PERSON = `(?:${[...KIN, ...PEOPLE].join("|")})(?: in law)?`;
 const OTHERS = "(?:man|woman|lady|ladies|gentlem[ae]n|fella|bloke|chap|client|patient|resident|mate|pal|buddy|cousin|colleague|old (?:boy|girl)|one of the (?:lads|boys|girls|guys))";
 /** Who comes into a story, and is not whom they ask for: a pet, a child, whoever treats them, and somebody who has died. */
 const PETS = "(?:dog|cat|horse|mare|pony|pup|puppy|spaniel|terrier|collie|labrador)s?";
@@ -23,54 +26,54 @@ const KIND = "(?:(?:\\d+|year|old|older|oldest|elderly|elder|dear|poor|lovely|yo
 const MY = `(?:(?:my|our|me|mi|the|an?|this) ${KIND})?`;
 const WHICH = "(?:(?:own|other|left|right|bad|new|old|poor|both|two|second|first|dodgy|sore|next|last|good) )*";
 const JOINT = "(?:knees?|hips?|legs?|joints?|op|operation|surgery|replacement|pain|appointment|mobility)";
-const HOW = "(?:(?:really|just|still|also|often|now|always|only|badly|desperately|currently|probably|even|then|not|never|so|too|very|does|is) )*";
+const HOW = "(?:(?:really|just|still|also|often|now|always|only|badly|desperately|currently|probably|even|then|not|never|so|too|very|does|is) ){0,5}";
 /** What is said about somebody whose joint it is. "Can't help me" is not. */
 const NEEDS = `${HOW}(?:${[
   "can't|won't|can (?:no longer|hardly|barely|only)|would like|would love|hopes?|wish(?:es)?|longs|dreams|misses|refuses|(?:has )?stopped|hasn't|has not",
-  "wants?(?! [^.,;!?]*\\b(?:me|us|our|you|i)\\b)|needs?|struggles?|suffers?|limps?|finds?|fears|forgets|has (?:trouble|difficulty|difficulties|problems)|gets? (?:very |so |too |up |stuck|tired|stiff|pain)",
+  "wants?|needs?|struggles?|suffers?|limps?|finds?|fears|forgets|has (?:trouble|difficulty|difficulties|problems)|gets? (?:very |so |too |up |stuck|tired|stiff|pain)",
   `(?:has|has got|'s got) (?:(?:a|an|two|very|such|terrible|bad|awful|constant|lots of|new) )*(?:${JOINT}|arthritis)`,
   `(?:is|'s) ${HOW}(?:in pain|in agony|waiting|going to have|having (?:a|an|her|his|their|trouble|surgery|knee|hip)|getting (?:a|an|her|his|their|old|worse|stiff)|due|thinking|considering|scared|afraid|frightened|worried|stuck|struggling|suffering|limping|sleeping|unable|not able|bone on bone)`,
   "(?:doesn't|no longer) (?:walk|sleep|go|get|manage|kneel|leave|climb|dance|move|come|want)|had to (?:sit|stop|give up|turn back|leave|be (?:helped|carried|lifted))",
-].join("|")})\\b(?! (?:(?:\\w+ )?(?:me|us|you|that i|help)|to (?:sell|buy|know|pay|talk|sue))\\b)`;
+].join("|")})\\b(?! (?:(?:\\w+ )?(?:me|us|you|that i|help)|to (?:sell|buy|know|pay|talk|sue)|believe|understand|remember|wait|imagine|complain|bear)\\b)`;
 
 const rules = (patterns) => patterns.map((pattern) => new RegExp(pattern.replaceAll("SHE", "(?<she>she|herself)").replaceAll("HE", "(?<he>he|himself)").replaceAll("PERSON", `(?<person>${PERSON})`), "g"));
 /** What tells of somebody else, the clearest first. */
 const ABOUT_THEM = [
   // They say for whom they ask.
   rules([
-    `\\b(?:it's|it is|this is|that's|ask|asking|looking|writing|righting|write|filling this in|doing this|checking|worried|concerned|question|page|appointment|sheet|here)(?: (?:this|it|in|you|to))* (?:for|about|on behalf of) ${MY}(?:PERSON|${OTHERS})\\b(?!')`, // "It's for my mum."
-    `(?:^|[.,;:!?] ?)(?:it's|it is|this is) ${MY}(?:PERSON|${OTHERS})\\b(?!')`, // "It's my mum, she's 78 ..."
+    `\\b(?:it's|it is|this is|that's|ask|asking|looking|writing|righting|write|filling this in|doing this|checking|worried|concerned|question|page|appointment|sheet|here)(?: (?:this|it|in|you|to))* (?:for|about|on behalf of) ${MY}(?:PERSON|${OTHERS})\\b(?!'| to (?:decide|say|know|choose|worry|read)\\b)`, // "It's for my mum."
+    `(?:^|[.,;:!?] ?)(?:it's|it is|this is) ${MY}(?:PERSON|${OTHERS})\\b(?!'| (?:that|who|which|i|we|says|said|does)\\b)`, // "It's my mum, she's 78 ..."
     "^PERSON ?[.,:]", // "Wife. Stairs to the laundry."
-    "\\b(?:asking|writing|filling this in|it's|this is) for [a-z.]+(?: [a-z.]+)? (?<near>next door|downstairs|upstairs)", // "Asking for Mr. Alvarez downstairs"
-    "(?:^|[.,;:!?] ?|\\b(?:it's|it is|this is|asking|but|and) )not (?:for|about) me\\b", // "It's not for me, it's for Graeme"
+    "\\b(?:asking|writing|filling this in|it's|this is) for (?![a-z]+ing\\b)[a-z.]+(?: [a-z.]+)? (?:next door|downstairs|upstairs)", // "Asking for Mr. Alvarez downstairs"
+    "\\bnot (?:for|about) me\\b[ .,;:!]+(?:but |it's |it is |its |this is )?(?:for|about)\\b", // "It's not for me, it's for Graeme"
     "\\bfor me to (?:type|send|write (?:down|out|up))\\b", // "My father has written it out for me to type"
-    `\\b(?:my|our) ${KIND}PERSON(?: in [a-z]+)?, [4-9]\\d\\b`, // "My uncle in Leeds, 64, hip"
-    "^(?:(?:f|m|female|male|pt|patient)\\b[ ,:]*(?:aged? )?\\d\\d|\\d\\d ?(?:yo|y/o|yrs?|year old)? ?(?:f|m|female|male))\\b[^]*[.,;] ?(?:wants|needs|intends|struggles|lives|reports|uses|walks|sleeps|has|is)\\b", // "F 74, BMI 36. Wants to go back to ..."
+    "\\b(?:SHE|HE|PERSON) (?:won't|wouldn't|doesn't|can't) (?:ask|say|tell|write|type|fill|do (?:this|it))\\b(?: [a-z]+){0,4} so i(?: am|'m| will|'ll)\\b", // "My husband won't do this so I am"
+    "^(?:(?:f|m|female|male|pt|patient)\\b[ ,:]*(?:aged? )?\\d\\d|\\d\\d ?(?:yo|y/o|yrs?|year old)? ?(?:f|m|female|male))\\b[^]*[.,;] ?(?:wants|needs|intends|struggles|lives|reports|uses|walks|sleeps)\\b", // "F 74, BMI 36. Wants to go back to ..."
     `\\bi(?:'m| am|'ve been)? (?:a |the )?(?:care for|caring for|carer for|taking care of|looking after|look after) (?:an?|one|two|my|our|this|the) (?:\\w+ ){0,2}(?:PERSON|${OTHERS})\\b`,
-    "\\bi(?:'m| am) (?:an? |his |her |the )?care(?:r|giver)\\b|\\b(?:man|woman|gentleman|lady) (?:of |aged )?\\d\\d\\b|\\b(?:patient|client)s? of mine\\b|\\bmy (?:patient|client)\\b|\\bone of my (?:ladies|gentlemen|patients|clients|residents)\\b",
+    "\\bi(?:'m| am) (?:his|her) care(?:r|giver)\\b|(?<!\\b(?:i'm|i am|as|being|me|just)(?: [a-z]+){0,2} )\\b(?:an?|the|this|my) (?:[a-z]+ )?(?:man|woman|gentleman|lady) (?:of |aged )?\\d\\d\\b|\\b(?:patient|client)s? of mine\\b|\\bmy (?:patient|client)\\b|\\bone of my (?:ladies|gentlemen|patients|clients|residents)\\b",
   ]),
   // The joint is his, hers or mum's.
   rules([
-    `(?:^|[.,;:!?] ?)(?:for|about|on behalf of) ${MY}PERSON\\b(?!')`, // "For my mum: walking and stairs"
+    `(?:^|[.;:!?] ?)(?:for|about|on behalf of) ${MY}PERSON\\b(?= ?(?:[.,;:!?(]|$)| (?:and|who|she|he|with|in|aged?|\\d))`, // "For my mum: walking and stairs"
     "\\b(?:SHE|HE)(?:'s| is) the one with\\b",
-    "\\b(?:kills?|killing|hurts?|hurting|paining|bothers?|bothering|troubling) (?:(?<his>him)|(?<her>her))\\b", // "the clutch is killing him"
-    `(?<!\\b(?:got|had|did|after|since) )\\b(?:(?<her>her)|(?<his>his)|PERSON'?s) (?!own\\b)${WHICH}(?:knees?|hips?|legs?|joints?|op|operation|replacement|mobility)\\b`,
+    "\\b(?:kills?|killing|hurts?|hurting|paining|bothers?|bothering|troubling) (?:(?<his>him)|(?<her>her))\\b(?! (?:to|that|when|seeing|watching|if|how|so)\\b)", // "the clutch is killing him"
+    `(?<!\\b(?:got|have|had|did|after|since|inherited|like) (?:my |me |our )?)\\b(?:(?<her>her)|(?<his>his)|PERSON'?s) (?!own\\b)${WHICH}(?:knees?|hips?|legs?|joints?|op|operation|replacement|mobility)\\b`,
     "\\b(?:(?<her>her)|(?<his>his)) (?:other|left|right|bad|new|second|first) one\\b", // "Now his other one is bone on bone"
   ]),
   // What they can't do, want or need.
   rules([
-    `\\b(?:SHE|HE|(?<!\\b(?:with|for|to|after|than|of|from|like|visit|see) (?:my |our |the |a |some )?)\\b${MY}PERSON(?:'s)?(?: (?!and |or |who |can |has |is |to |s )[a-z]+){0,2}?(?: who| of mine| [^.;!?]*? (?:and|but)|,[^,.;!?]*,| \\([^)]*\\))?)(?:'?s|'d|'ll)? ?${NEEDS}`,
+    `\\b(?:SHE|HE|(?<!\\b(?:with|for|to|after|than|of|from|like|visit|see) (?:my |our |the |a |some )?)\\b${MY}PERSON(?:'s)?(?: (?!and |or |who |can |has |is |to |s |s?he |says? |said |thinks |reckons |tells )[a-z]+){0,2}?(?: who| of mine| [^.;!?]*? (?:and|but)|,[^,.;!?]*,| \\([^)]*\\))?)(?:'?s|'d|'ll)? ?${NEEDS}`,
     `\\b(?:can|could|will|would|should|does|might) ${MY}PERSON\\b(?!')`, // "Can my mum kneel ...?"
     `\\b(?:if|whether|how|when) ${MY}PERSON (?:can|could|will|would|should|might)\\b`, // "how my mum would manage"
     `\\b(?:knee|hip|operation|surgery|it|this|that) (?:really )?(?:help|be good for|be right for|be worth it for|change for) ${MY}PERSON\\b(?!')`, // "Will a new knee help my mum?"
     `\\b(?:want|like|love|wish|hope|hoping)(?: that| for)? ${MY}(?:PERSON|(?<her>her|she)|(?<his>him|he)) (?:to|could|can|had|were|was|would)\\b`, // "I want my mum to ..."
     "\\b(?:SHE|HE)'d (?:like|love)\\b",
-    `\\b(?!(?:surgeon|doctor|gp|nurse|consultant|physio|therapist|boss|${PETS})\\b)[a-z]+ ${NEEDS}(?: [a-z']+){0,6}? (?:(?<her>her|herself)|(?<his>his|himself))\\b`, // "Jo can't get his socks on"
+    `\\b(?!(?:i|we|you|they|it|that|this|who|and|but|or|so|as|to|then|now|nobody|somebody|someone|knees?|hips?|legs?|${TREATS}|${PETS}|${YOUNG})\\b)[a-z]+ ${NEEDS}(?: [a-z']+){0,6}? (?:(?<her>her|herself)|(?<his>his|himself))\\b(?! (?:walks?|run|food|dinner|tea|bottle|nappy|nap|lead|school|homework)\\b)`, // "Jo can't get his socks on"
   ]),
   // How old they are, and what was.
   rules([
-    "\\b(?:SHE|HE|PERSON(?: [a-z]+)?),? ?(?:is |'s |aged |\\()?\\d\\d\\b(?! (?:years|yrs|months|weeks|days) (?:ago|later|younger|older))",
-    `\\b(?:SHE|HE|PERSON) ${HOW}(?:used to|couldn't|fell|slipp?e?d?|went (?:down|over)|(?:had|got) (?:an? |the |his |her )?${WHICH}${JOINT})\\b`,
+    "\\b(?:SHE|HE|PERSON(?: in)?(?: [a-z]+)?),? ?(?:is |'s |aged |\\()?[4-9]\\d\\b(?! (?:(?:years|yrs|months|weeks|days) (?:ago|later|younger|older)|on|next|tomorrow|this|kilos?|kgs?|stone)\\b)",
+    `\\b(?:SHE|HE|PERSON) ${HOW}(?:used to|couldn't|fell(?! (?:in love|for|out|asleep|pregnant)\\b)|slipp?e?d?|went (?:down|over)|(?:had|got) (?:an? |the |his |her )?${WHICH}${JOINT})\\b`,
   ]),
 ];
 /** The first words are about them: "My mother is 79, she stays in Kisii." */
@@ -88,10 +91,10 @@ const THIRD = new RegExp(`\\b(?:he|she|him|her|his|${PERSON}|${OTHERS})\\b`);
 /** Where one thing ends that somebody says. */
 const PARTS = /[.,;:!?]+| (?:and|but|so|because|cause|cos|coz|then|or|as|before|till|until) /;
 /** The visitor's own joint. */
-const MINE = new RegExp(`\\b(?:my|mi|me) ${WHICH}(?:knees?|hips?|hop|legs?|joints?|op|operation|surgery|surgeon|replacement|groin|thigh|calf|foot|feet)\\b|\\b(?:on|with|for|do) this (?:\\w+ )?(?:knee|hip|hop|leg)\\b|\\bmine(?:'?s| is| are| went| has| goes)\\b|\\b(?:and )?now (?:me|mine)\\b|\\bi'm next\\b|\\bmy turn\\b|\\b(?:if|when|while) i(?:'m| am)?(?: go| have to go)? in\\b(?! (?:the|my|a|bed)\\b)`);
+const MINE = new RegExp(`\\b(?:my|mi|me) ${WHICH}(?:knees?|hips?|hop|legs?|joints?|op|operation|surgery|surgeon|replacement|groin|thigh|calf|foot|feet)\\b|\\b(?:on|with|for|do) this (?:\\w+ )?(?:knee|hip|hop|leg)\\b|\\bmine(?:'?s| is| are| went| has| goes)\\b|\\bit's mine\\b|\\b(?:about|after|afraid of|before|for|frightened of|get|getting|had|have|having|need|of having|scared of|with) mine\\b|\\bas [a-z]+ as mine\\b|\\bmy own(?=[.,;:!?]|$| (?:knees?|hips?)\\b)|\\bsame (?:here|(?:for|with|as) m[ey]|knees?|hips?|problem|thing|trade)\\b|\\bme too\\b|\\bruns in the family\\b|\\b(?:and )?now (?:me|mine)\\b|\\bi'm next\\b|\\bmy turn\\b|\\b(?:if|when|while) i(?:'m| am)?(?: go| have to go)? in\\b(?! (?:the|my|a|bed)\\b)`);
 const I_HAVE = new RegExp(`\\bi(?:'ve|'m|'d)? (?:(?:have|had|got|get|getting|having|need|needed|been|told|waiting|due|down|am|was|do|on|the|for|in|to|an?|both|list|now|just|also|still|recently|already) )*${WHICH}(?:knees?|hips?|legs?|op|operation|surgery|replacement|arthritis|crutches|one done)\\b`);
 /** What the visitor can't do, or wants for themselves. */
-const I_WANT = /\b(?:i|me)(?:'d|'ve|'m)? (?:(?:really|just|still|also|only|now|would|always|do|am) )*(?:can't|can (?:hardly|barely|only|still|no longer)|couldn't|not able|unable|struggle|limp|hobble|used to|miss|want|wanted|need|(?:have|got) to|must|(?<=(?:would|'d) )like|love|hope|wish)\b(?! (?:to )?(?:know|ask|help|see|find|understand|tell|get (?:him|her|them)|hear|believe|imagine|say|the one)\b)|\bneither can i\b|\b(?:can|could|will|would|should|shall|may|am|do) i (?:be able|ever|still|get|go|have (?:it|the|an)|walk|kneel|dance|drive|swim|sleep|run|lift|play|work|travel|need|do|be (?:in|off|out|laid|kept|on crutches))\b|\bi(?:'m| am) (?:\d\d\b|not able|unable)/;
+const I_WANT = /\b(?:i|me)(?:'d|'ve|'m)? (?:(?:really|just|still|also|only|now|would|always|do|am) )*(?:can't|can (?:hardly|barely|only|still|no longer)|couldn't|not able|unable|struggle|limp|hobble|used to|miss|want|wanted|need|(?:have|got) to|must|(?<=(?:would|'d) )like|love|hope|wish)\b(?! (?:to )?(?:know|ask|help|see|find|understand|tell|get (?:him|her|them)|hear|believe|imagine|say|the one)\b)|\b(?:so|nor|neither) (?:can|do|am|have|will) i\b|\b(?:can|could|will|would|should|shall|may|am|do) i (?:be able|ever|still|get|go|have (?:it|the|an)|walk|kneel|dance|drive|swim|sleep|run|lift|play|work|travel|need|do|be (?:in|off|out|laid|kept|on crutches))\b|\bi(?:'m| am) (?:\d\d\b|not able|unable)/;
 /** "I have to be able to lift her", "Look after my mum": that is about whoever says it. */
 const I_CARE = /\b(?:i|we)(?:'ve|'d)? (?:(?:would|have|got|really) )*(?:want|like|love|need|have|got|must) (?:to )?be able to\b|\bbecause of (?:my|me)\b|(?:^|[.,;] ?)(?:look after|care for|lift|help) (?:my|our)\b/;
 /** Whoever is carried is the one with the knee. */
@@ -101,79 +104,147 @@ const AN_ANSWER = /^(?:to )?(?:be|get|go|play|walk|kneel|sleep|squat|dance|swim|
 /** What people say of themselves while they ask for somebody else: "I'm worried about her", "she lives with me". */
 const NEUTRAL = [
   `\\b(?:i|we)(?:'m| am|'re| are| was|'ve been| have been|(?:'ll| will)(?: be)?)? ${HOW}(?:so |very |a bit |quite )?(?:asking|ask|writing|looking after|looking for|checking|worried|concerned|wondering|wonder|think|hope|hoping|wish|believe|guess|suppose|know|said|say|told|help|helping|care for|caring for|look after|live with|living with|visit|her|his|their|the)\\b`,
-  `\\b(?:i|we)(?:'d| would)? ${HOW}(?:want|like|love|wish|hope|need) (?:to (?:know|help|ask|find out|understand|learn|support|check|read|look after)\\b|(?:that |for )?${MY}(?=${PERSON}\\b)|her\\b|him\\b|them\\b)`,
+  `\\b(?:i|we)(?:'d| would)? ${HOW}(?:want|like|love|wish|hope|need|miss) (?:to (?:know|help|ask|find out|understand|learn|support|check|read|look after)\\b|(?:that |for )?(?:${MY}(?:[a-z]+ )?(?=(?:${PERSON}|${OTHERS})\\b)|(?:s?he|her|him|them)\\b))`,
   "\\b(?:i|we) (?:don't|can't) (?:know|tell|understand)\\b",
   "\\b(?:asks?|asked|asking|needs?|needed|wants?|tells?|told|tell|let|show|lives?|living|stays?|staying|relies|leans|depends|rings|rang|calls?|called|gives?|gave|sends?|sent) (?:(?:with|on|to|for) )?(?:me|us)\\b",
   "\\bhelp (?:me|us) (?:to )?(?:understand|find|know|see|choose|decide|prepare)\\b",
   "\\bmy (?:question|son|daughter|kids?|children|grand\\w+|nephews?|nieces?|youngest|eldest|oldest|house|home|place|flat|family|parents|side|turn)\\b",
-  `\\bof mine\\b|\\b(?:my|our|me|mi) (?=(?:[a-z\\d]+ ){0,3}?${PERSON}\\b)`,
+  `\\bof mine\\b|\\b(?:my|our|me|mi) (?=(?:[a-z\\d]+ ){0,3}?${PERSON}(?:'?s)?\\b)`,
 ].map((pattern) => new RegExp(pattern, "g"));
 const THEMSELVES = /\b(?:i|me|my|mine|myself|we|us|our|ours|ourselves)\b/;
-const TWO = new RegExp(`\\b${PERSON} (?:and|or|&) ${MY}${PERSON}\\b`);
+/** "Mum and dad", "me and the wife", "his hip and her knee". */
+const TWO = new RegExp([
+  `\\b${PERSON} (?:and|or|&) (?:${MY}${PERSON}|me|myself|i both)\\b|\\b(?:me|myself|i) (?:and|&) ${MY}${PERSON}\\b`,
+  `^${PERSON}, (?:and )?${PERSON}\\b`, // "Husband, father, 72"
+  "\\b(?:both of (?:us|them)|(?:we|they|us|them) both|(?:us|the) two of (?:us|them)|us two|pair of (?:us|them)|my parents)\\b",
+  `\\b(?:his|him) ${WHICH}(?:the )?${WHICH}(?:knees?|hips?)\\b[^.;!?]*\\bher ${WHICH}(?:knees?|hips?)\\b|\\bher ${WHICH}(?:knees?|hips?)\\b[^.;!?]*\\bhis ${WHICH}(?:knees?|hips?)\\b`,
+].join("|"));
 /** "Sister Beverley", "Auntie Pearl": everybody calls them that. */
 const TITLE = /(?<!\b(?:[Mm]y|[Oo]ur|[Mm]e) )\b(?:[Ss]ister|[Bb]rother|[Ff]ather|[Mm]other|[Aa]unt(?:ie)?|[Uu]ncle|[Nn]an(?:a|na)?|[Gg]ran(?:ny)?) (?=[A-Z][a-z])/g;
 /** "My wife's mum" is a mother-in-law. "My friend's dad" and "their nan" are somebody for whom the page has no word. */
-const THEIRS = new RegExp(`\\b(?:(?<whose>${PERSON})'?s|their|his|her) (?:\\d+ year old |elderly |old |dear )?(?<who>${PEOPLE.join("|")})\\b`, "g");
+const THEIRS = new RegExp(`\\b(?:(?<whose>${PERSON})'?s|(?!(?:it|he|she|that|what|who|there|here|where|how|let|one)')[a-z]+'s|(?:mate|pal|son|daughter|cousin|boss)s|their|his|her|your) (?:\\d+ year old |elderly |old |dear )?(?<who>${PEOPLE.join("|")})\\b`, "g");
+/** "Mum of two, 45, hip" */
+const PARENT = /\b(?:m[aou]m|mother|dad|father|parent|gran\w*|nan\w*) (?:of|to) (?:[1-9]|1\d|a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|twins|many)\b(?! years)/g;
 const relative = (whose, who) => {
   const kin = /^(?:husband|wife)$/.test(whose) && { mum: "mother", mom: "mother", mam: "mother", mother: "mother", dad: "father", father: "father", sister: "sister", brother: "brother" }[who];
   return kin ? `${kin} in law` : "relative";
 };
 
+/**
+ * What people tell of somebody else to compare: an operation that is over, unless it was only days ago. "My sister's knee
+ * was done in 2019 and she's never looked back."
+ */
+const OVER = new RegExp([
+  `\\b(?:he|she|${PERSON}|${OTHERS})(?: [a-z']+){0,3}? (?:had|got) (?:[a-z0-9]+ ){0,5}?(?:done|replaced|replacement|operation|op|surgery|knees?|hips?|his|hers)\\b(?!(?: (?:replacement|operation|op|surgery))? (?:planned|booked|due|cancelled|postponed|put off|coming))`,
+  `\\b(?:her|his|${PERSON}'?s) ${WHICH}${JOINT}(?: ${JOINT})? (?:only |both |always )?(?:was|were|went (?:at|wrong|badly|well|fine|ok)|lasted)\\b`,
+  "\\b(?:put off|cancelled|refused|never had) (?:his|her) (?:op|operation|surgery)\\b|\\b(?:was|were) too (?:frail|old|ill|weak|late)\\b|\\bended up\\b",
+  "\\b(?:over|since) (?:(?:his|hers)(?=[ ]?(?:[.,;:!?]|$))|(?:his|her) (?:op|operation|surgery)\\b)|\\b(?:died|passed away|swears? by)\\b",
+].join("|"));
+const LATELY = /\b(?:today|tonight|yesterday|this (?:morning|afternoon|evening|week)|last (?:night|week)|(?:mon|tues|wednes|thurs|fri|satur|sun)day|(?:days?|weeks?) ago|\d+(?:st|nd|rd|th))\b/;
+/** What a wife wants may be for two: "The wife wants to go on a cruise. Knee's shot." And what a husband can't do may be left to whoever writes. */
+const PEER = /^(?:wife|husband|partner|missus|hubby|old man|girlfriend|boyfriend|other half|better half|spouse|fiancee?|friend|sister|brother)$/;
+const AT_HOME = /^ (?:drive|cook|lift|carry|push|help|manage|cope|do (?:it|everything|the)|be left)\b/;
+const THEIR_BODY = /\b(?:again|back|any ?more|(?:him|her)self|(?:his|her) (?:own|socks|shoes|legs?|knees?|hips?)|sle(?:ep\w*|pt)|bed|walk\w*|stairs|steps?|stand|kneel\w*|bath|shower|toilet|pain|doctor|gp|surgeon|hospital|op|operation|surgery|exercises|knees?|hips?)\b/;
+const WITH_ME = new RegExp(`\\b(?:me|us|our|i|relative)\\b|\\bmy (?!${KIND}${PERSON})|\\b(?:her|his) (?:[a-z]+ )?${PERSON}\\b`);
+/** "Right knee": nobody said whose. */
+const BARE_JOINT = /(?:^|[.;:!?] ?)(?:(?:it's|the|left|right|both|bad|dodgy|new) )*(?:knees?|hips?)\b/;
+/** Whoever looks after somebody can ask for themselves, and "asking for a friend" is a joke. */
+const CARES = /\bi(?:'m| am|'ve been)? (?:a |the )?(?:care for|caring for|carer for|taking care of|looking after|look after)\b/;
+const IN_DOUBT = new RegExp(`${CARES.source}|^(?:worried|concerned)|\\ba friend$|^(?:[.,;:!?] ?)?(?:it's|it is|this is) an? .*\\b(?:man|woman|lady)$`);
+/** "Nan, 71, both knees", "grandma, 69": what somebody is at home. */
+const CALLED = /^(?:gran|granny|grandma|grandmother|nana?|nanna|grandd?ad|grandpa|grandfather|old man)(?: ?[.,:]|,? \d\d)$/;
+
 const inPlain = (text) => text.replace(TITLE, "").toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replace(/[‘’`´]/g, "'").replace(/\s*\n\s*/g, ". ").replace(/[\s-]+/g, " ").trim()
   .replace(/\b(he|she|it)s\b/g, "$1's").replace(/\b(ca|do|does|wo|could|is|has)nt\b/g, "$1n't").replace(/\bcan ?not\b/g, "can't").replace(/\bdoes not\b/g, "doesn't").replace(/\bi(m|ve|d)\b/g, "i'$1")
-  .replace(THEIRS, (all, whose, who) => relative(whose, who)).replace(/\b(left|right|bad) nee[dt]\b/g, "$1 knee").replace(/\b(?:nothing|nowt|not much) (?:\w+ )?wrong with (?:his|her) \w+/g, " ");
+  .replace(THEIRS, (all, whose, who) => relative(whose, who)).replace(PARENT, "parent").replace(/\b(left|right|bad) nee[dt]\b/g, "$1 knee").replace(/\b(?:nothing|nowt|not much) (?:\w+ )?wrong with (?:his|her) \w+/g, " ");
 
-/** How much speaks of the visitor's own joint, from 0 to 3. 1 is no more than an "I" or a "my". */
-function ofMine(plain) {
+const withoutNeutral = (plain) => NEUTRAL.reduce((left, pattern) => left.replace(pattern, " "), plain);
+/** How much speaks of the visitor's own joint, from 0 to 3. 1 is no more than an "I" or a "my". "Sleep. It's for my mum" answers for her. */
+function ofMine(plain, saysForWhom = false) {
   const parts = plain.split(PARTS), own = parts.filter((part) => !THIRD.test(part)), wants = own.filter((part) => I_WANT.test(part)).length;
   if (MINE.test(plain) || wants > 1 || own.some((part) => I_HAVE.test(part))) return 3;
-  if (wants || I_CARE.test(plain) || CARED_FOR.test(plain) || AN_ANSWER.test(plain)) return 2;
-  return NEUTRAL.reduce((left, pattern) => left.replace(pattern, " "), plain).split(PARTS).some((part) => THEMSELVES.test(part) && !THIRD.test(part)) ? 1 : 0;
+  if (wants || I_CARE.test(plain) || CARED_FOR.test(plain) || (!saysForWhom && AN_ANSWER.test(plain) && !/\b(?:his|him)\b/.test(parts[0]))) return 2;
+  return withoutNeutral(plain).split(PARTS).some((part) => THEMSELVES.test(part) && !THIRD.test(part)) ? 1 : 0;
 }
 
 /** Everybody a text names, in order, and whether only beside others: "what happened to my uncle". */
 const NAMED = new RegExp(`(?<by>\\b(?:to|of|with|from|at|near|like|than|by|and|your) (?:(?:my|our|his|her|your|the|their|an?) )?)?\\b(?:(?<not>${GONE}|${PETS}|${YOUNG}|${TREATS})|(?<person>${PERSON})|(?<some>${OTHERS}))\\b`, "g");
 
-/** Whom "he" stands for at a place: { person }, { not } for the dog or the surgeon, or null when nobody was named before. Whoever is the matter comes first, and the surgeon last. */
-function behind(named, { index, groups: { she, her, he, his } = {} }) {
-  const wrong = she || her ? MAN : WOMAN;
-  const before = named.filter((one) => one.index < index && !wrong.test(one[0])).map(({ groups }) => groups);
-  const last = (is) => before.findLast(is);
-  return last(({ person, by }) => person && !by) ?? last(({ not, by }) => not && !by && !ONLY_TREATS.test(not)) ?? last(({ person }) => person) ?? before.at(-1) ?? null;
+/**
+ * Whom "he" stands for at each place of a text: { who, isEither }. `who` is { person }, { not } for the dog or the surgeon,
+ * or null when nobody was named before. Whoever is the matter comes first, and the surgeon last. "My sister lives with mum
+ * and says her hip is worse" can mean either.
+ */
+function pronounsIn(plain) {
+  const named = [...plain.matchAll(NAMED)].map(({ 0: word, index, groups }) => ({ ...groups, index, isMan: MAN.test(word), isWoman: WOMAN.test(word) })), known = new Map();
+  function look(at, isShe) {
+    const before = named.filter(({ index, isMan, isWoman }) => index < at && !(isShe ? isMan : isWoman)), last = (is) => before.findLast(is);
+    return {
+      who: last(({ person, by }) => person && !by) ?? last(({ not, by }) => not && !by && !ONLY_TREATS.test(not)) ?? last(({ person }) => person) ?? before.at(-1) ?? null,
+      isEither: new Set(before.map(({ person }) => person).filter(Boolean)).size > 1,
+    };
+  }
+  return ({ index, groups: { she, her, he, his } = {} }) => {
+    const isShe = Boolean(she || her), key = `${isShe} ${index}`;
+    if (!isShe && !he && !his) return { who: null, isEither: false };
+    if (!known.has(key)) known.set(key, look(index, isShe));
+    return known.get(key);
+  };
 }
-const isPronoun = ({ groups: { she, her, he, his } = {} }) => Boolean(she || her || he || his);
-/** Whether the place speaks of the dog, of a child or of whoever treats them. */
-const isNotAsked = (named, place) => isPronoun(place) && Boolean(behind(named, place)?.not);
 
 /** Whom these places in a text name: "mum", or whom "she" stands for there. */
-function whoIn(named, places) {
-  const people = places.map((place) => {
-    const { person, near } = place.groups ?? {};
-    if (person || near) return person ?? "neighbour";
-    return isPronoun(place) ? behind(named, place)?.person : null;
-  });
-  const [who = THEM] = people.filter(Boolean);
+function whoIn(standsFor, places) {
+  const [who = THEM] = places.map((place) => place.groups?.person ?? standsFor(place).who?.person).filter(Boolean);
   return PEOPLE.includes(who.replace(" in law", "")) ? who.replace(" in law", "-in-law") : THEM;
+}
+
+/** What each place that tells of somebody is worth: "clear", "open", or "over" for a story to compare with. */
+function worthOf(plain, standsFor) {
+  const isOver = once((sentence) => OVER.test(sentence) && !LATELY.test(sentence)), hasBody = once((sentence) => THEIR_BODY.test(sentence));
+  const sentences = [...plain.matchAll(/[^.;!?]+/g)], hasBare = BARE_JOINT.test(plain), cares = CARES.test(plain), namesThem = /\b(?:my|our|he|she|his|her|him)\b/.test(plain);
+  return (place, kind) => {
+    const [sign] = place, end = place.index + sign.length;
+    if (IN_DOUBT.test(sign) || (CALLED.test(sign) && !namesThem) || (cares && kind === 3)) return "open";
+    if (kind === 0) return "clear";
+    const [sentence] = sentences.findLast(({ index }) => index < end), isWithMe = WITH_ME.test(plain.slice(end, end + 80).split(PARTS)[0]);
+    if (isOver(sentence)) return "over";
+    if (standsFor(place).isEither) return "open";
+    if (kind === 1 || /\b(?:fell|slip\w*|over|down)$/.test(sign)) return "clear";
+    if (/used to$/.test(sign) && place.groups?.person) return "open"; // "My gran used to kneel to do the step"
+    const cannot = /\b(?:can't|can (?:no longer|hardly|barely|only)|limps?|struggles?|suffers?)$/.test(sign);
+    if (kind === 2 && !cannot && hasBare && !hasBody(sentence)) return "open"; // "Mum wants to see Rome. Right knee"
+    if (!PEER.test(place.groups?.person ?? standsFor(place).who?.person)) return isWithMe && !cannot && kind === 2 ? "open" : "clear";
+    return isWithMe || (cannot ? AT_HOME.test(plain.slice(end)) : !hasBody(sentence)) ? "open" : "clear";
+  };
 }
 
 /** Whom a text asks for, and whether that is certain: { person: "mum", isSure }. Without a person it is about whoever wrote it. */
 function read(text) {
   if (!isInEnglish(text)) return { person: null, isSure: true }; // "mam 68 lat"
-  const plain = inPlain(text), named = [...plain.matchAll(NAMED)], mine = ofMine(plain);
-  const found = ABOUT_THEM.map((patterns) => patterns.flatMap((pattern) => [...plain.matchAll(pattern)].filter((place) => !isNotAsked(named, place))));
-  const [asksFor, joint, needs] = found.map(({ length }) => length > 0), all = found.flat();
+  const plain = inPlain(text), standsFor = pronounsIn(plain);
+  /** Whether the place speaks of the dog, of a child or of whoever treats them. */
+  const isNotAsked = (place) => Boolean(standsFor(place).who?.not);
+  const found = ABOUT_THEM.map((patterns) => patterns.flatMap((pattern) => [...plain.matchAll(pattern)].filter((place) => !isNotAsked(place))));
+  const worth = worthOf(plain, standsFor), told = found.map((places, kind) => places.map((place) => [place, worth(place, kind)]));
+  const [asksFor, joint, needs, been] = told.map((places) => places.filter(([, is]) => is === "clear").length);
+  const all = found.flat(), clear = asksFor + joint + needs + been, mine = ofMine(plain, asksFor > 0);
   if (!all.length) {
     if (mine > 1 || NOT_THEM.test(plain)) return { person: null, isSure: true };
-    const people = [...plain.matchAll(SOMEBODY)].filter((place) => !isNotAsked(named, place) && !behind(named, place)?.some);
-    const unknown = people.filter((place) => !behind(named, place)).length;
-    if (unknown) return { person: THEM, isSure: mine === 0 && unknown > 1 };
-    const spoken = [...plain.matchAll(SPOKEN_OF[0])].filter((place) => !isNotAsked(named, place) && !FOR_ME.test(place.at(-1)));
+    const people = [...plain.matchAll(SOMEBODY)].filter((place) => !isNotAsked(place) && !standsFor(place).who?.some);
+    const unknown = people.filter((place) => !standsFor(place).who).length;
+    if (unknown) return { person: THEM, isSure: false };
+    const spoken = [...plain.matchAll(SPOKEN_OF[0])].filter((place) => !isNotAsked(place) && !FOR_ME.test(place.at(-1)));
     const [open] = mine && !people.length ? spoken.filter(({ index }) => index === 0) : spoken;
-    return { person: open ? whoIn(named, [open]) : null, isSure: !open };
+    return { person: open ? whoIn(standsFor, [open]) : null, isSure: !open };
   }
   if (TWO.test(plain)) return mine > 1 ? { person: null, isSure: true } : { person: THEM, isSure: false };
-  if (mine > 1 && !asksFor && !joint && (mine > 2 || !needs)) return { person: null, isSure: true };
-  return { person: whoIn(named, all), isSure: asksFor ? mine < 3 : mine === 0 || (mine === 1 && (joint || FIRST_WITH_AGE.test(plain) || (needs && all.length > 1))) };
+  if (mine > 1 && (!clear || (!asksFor && !joint && (mine > 2 || !needs)))) return { person: null, isSure: true };
+  if (!clear) return mine && told.flat().every(([, is]) => is === "over") ? { person: null, isSure: true } : { person: whoIn(standsFor, all), isSure: false };
+  const places = told.flat().filter(([, is]) => is !== "over").map(([place]) => place), whom = (some) => new Set(some.map((place) => whoIn(standsFor, [place])).filter((who) => who !== THEM));
+  if (whom(found[1]).size > 1) return { person: THEM, isSure: false }; // "Mum's hip and dad's knees"
+  const person = !asksFor && whom(places).size > 1 ? THEM : whoIn(standsFor, places);
+  if (I_WANT.test(withoutNeutral(plain))) return { person, isSure: false };
+  return { person, isSure: asksFor ? mine < 2 : mine === 0 || (mine === 1 && (joint > 0 || (needs > 0 && clear > 1))) };
 }
 
 /**
