@@ -517,7 +517,7 @@ await agents.start();              // manifest, network, page actions, hooks
 agents.mode                        // "free" (our allowance) | "own" (the visitor's key) | "none"
 await agents.aboutTheAi("es")      // who pays for the AI, which one it is, what this visit has taken: counted from the log
 await agents.send(text, { onCaption(parts) {}, signal });   // one turn; parts come from the guard
-agents.stop()
+agents.stop()                      // ends the message that is under way: nobody else is asked, and nothing more of it is said
 agents.keys                        // providers(), save({provider, key, model}), forget(), connectOtari(), connectOpenRouter()
 agents.on("step" | "ask-partner" | "partner-reply" | "said" | "answered" | "error" | "relay" | "change", fn)
 agents.askVisitor = async ({ kind: "partner" | "hospital" | "action", site, request }) => "allow" | "always" | "decline" | "another"

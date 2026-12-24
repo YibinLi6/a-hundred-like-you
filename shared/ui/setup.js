@@ -108,10 +108,15 @@ export function mountSetup(button, { agents, words = {}, tell = () => {}, rest =
     tell(say.done(done));
   }
 
-  /** From now on the site's allowance, or no AI at all. What is under way ends, or the AI would be asked once more. */
-  async function leave({ off }) {
+  /** Ends what is under way, or the AI would be asked once more, and forgets a key. The agents load again, and nobody waits for that. */
+  function leaveTheAi() {
     agents.stop();
-    if (agents.keys.current) await agents.keys.forget();
+    if (agents.keys.current) agents.keys.forget();
+  }
+
+  /** From now on the site's allowance, or no AI at all. */
+  function leave({ off }) {
+    leaveTheAi();
     rest?.(off);
     sheet.close();
     tell(off ? say.resting : say.free.back);
@@ -223,9 +228,8 @@ export function mountSetup(button, { agents, words = {}, tell = () => {}, rest =
   function state() {
     const { mode, isUsedUp } = agents, own = agents.keys.current, isFree = !own && (mode === "free" || isUsedUp);
     now.hidden = !own && (mode === "free" || coming); // its own part says so
-    fill(now, own ? [which, el("button", { class: "words", type: "button", onClick: async () => {
-      agents.stop(); // or it would go on with this key
-      await agents.keys.forget();
+    fill(now, own ? [which, el("button", { class: "words", type: "button", onClick: () => {
+      leaveTheAi();
       tell(say.ended(own));
       state();
       sheet.title.focus(); // this button is gone
