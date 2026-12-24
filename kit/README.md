@@ -65,7 +65,7 @@ command it runs. The clinics do not exist, and all answers are made up.
 **The kit does not care what is asked.** To show that, here are real answers to a questionnaire about
 varicose veins, published by NHS Digital, which is now part of NHS England. They are old: the operations
 were from April 2010 to March 2011. The ten hospitals with the most answers in the file play the desks.
-This is the last line of the output:
+This is the last figure in the output:
 
 ```console
 $ node examples/veins/run.mjs
