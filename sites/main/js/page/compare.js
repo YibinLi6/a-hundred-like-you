@@ -69,7 +69,7 @@ export function compare(page, { draw, toPart }) {
       coming = rows = null;
       body.removeAttribute("aria-busy");
       keepingPlace(element, () => {
-        body.classList.remove("waiting");
+        body.classList.remove("to-come");
         fill(body, el("p", {}, t`These figures can't be loaded right now. Check your connection.`, " ", el("button", { class: "words", type: "button", onClick: show }, t`Try again`)));
       });
     }

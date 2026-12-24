@@ -48,6 +48,17 @@ async function openIn(t, sites, code, { before = async () => {}, ...more } = {})
   await answered(page);
   return page;
 }
+/** Waits until the other parts are whole, too. They come from other desks, and push down what is below them. */
+const settled = (page) => page.evaluate(() => new Promise((done) => {
+  let last = 0, since = 0;
+  const look = (now) => {
+    const { scrollHeight } = document.documentElement;
+    if (scrollHeight !== last) [last, since] = [scrollHeight, now];
+    if (now - since > 1000) done();
+    else requestAnimationFrame(look);
+  };
+  requestAnimationFrame(look);
+}));
 /** Asks the guide, and waits for its answer. */
 async function ask(page, words) {
   await write(page, words);
@@ -163,7 +174,7 @@ export function comparePart(world) {
     });
   }
 
-  for (const [width, height, hasTitle] of [[1280, 600], [1280, 688, true], [1366, 650], [1536, 730, true], [1440, 900, true], [1920, 1080, true], [1024, 768, true], [768, 1024], [640, 360], [390, 844], [390, 664], [360, 740]]) {
+  for (const [width, height, hasTitle] of [[1280, 600], [1280, 688, true], [1366, 650, true], [1536, 730, true], [1440, 900, true], [1920, 1080, true], [1024, 768, true], [768, 1024], [640, 360], [390, 844], [390, 664], [360, 740]]) {
     test(`${width} by ${height}: the guide's words don't cover the row of the people like the visitor`, async (t) => {
       const page = await openPage(t, world.sites, { ...EXAMPLE, width, height });
       await answered(page);
@@ -203,6 +214,7 @@ export function comparePart(world) {
         await page.keyboard.press("Tab");
         if (await page.evaluate(() => document.activeElement.matches("#compare ~ .part ~ .part *"))) break;
       }
+      await settled(page);
       const below = await page.evaluate(() => document.activeElement.computedName);
       const top = () => page.evaluate(() => Math.round(document.activeElement.getBoundingClientRect().top)), tall = () => page.locator("#compare").evaluate((part) => part.getBoundingClientRect().height);
       const before = await top(), kept = await tall();
@@ -212,7 +224,7 @@ export function comparePart(world) {
       assert.ok(Math.abs(await top() - before) <= 1, `${below} stood at ${before} and stands at ${await top()} now`);
       assert.deepEqual((await atFocus(page)).faults, []);
       const rem = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
-      assert.ok(Math.abs(await tall() - kept) < 6 * rem, `the room that was kept is ${Math.round((await tall() - kept) / rem)} rem too small`);
+      assert.ok(Math.abs(await tall() - kept) < 3 * rem, `the room that was kept is ${Math.round((await tall() - kept) / rem)} rem too small`);
     });
   }
 

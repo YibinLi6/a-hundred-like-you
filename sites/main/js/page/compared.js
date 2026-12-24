@@ -103,7 +103,7 @@ export async function compared(page, { part, title, body, stage }) {
       stage(row.isEveryone || row.isTheirs ? null : { step: row.step, said: sayGroup(question, answer, row.step) });
     };
     const hasFew = unknown !== undefined || all.some((row) => row.step && row.step.people < FEW), first = firstTitle(page, shown);
-    body.classList.toggle("waiting", isWaiting);
+    body.classList.toggle("to-come", isWaiting);
     fill(title, match ? t`How was it for others?` : by === WHY ? first : fromMe(COUNTED_BY[by][0], page.whose));
     fill(about, isLikeYou && forWhom(t`People like you otherwise`, page.whose));
     const now = JSON.stringify([question.id, by, match, isLikeYou]);
