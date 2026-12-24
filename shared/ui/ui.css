@@ -311,6 +311,7 @@ svg, canvas, img { display: block; }
   .caption:not([hidden]) ~ .guide-step .words { display: block; }
   .caption:has(~ .guide-step:not([hidden])) .caption-ways { display: none; }
 }
+@media (max-width: 14rem) { .guide-step { gap: .75rem; } .guide-step .btn { padding-inline: .6rem; } } /* "Hide" beside it is whole with letters twice as large, too */
 /* While somebody works, a short bar stands on the edge of the floor. It runs there and back when they
    begin, then it stays, because nothing here moves for more than five seconds. The words say who works. */
 .along { position: absolute; top: 0; left: 0; width: min(16rem, 30vw); height: 6px; background: var(--floor-accent); animation: along 2.2s cubic-bezier(.45, 0, .55, 1) 2 alternate; }
