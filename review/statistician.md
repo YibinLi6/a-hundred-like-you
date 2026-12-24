@@ -135,7 +135,8 @@ The project tried the same range with a program of its own (`research/ranges.py`
 3. **Kneeling and knee pain.** Both went down each year, and nobody knows all the reasons. There the range held for only 71 and 73 of
    100 people. The page says so under both.
 4. **The four ages have no range.** The page says how many people each figure rests on. For a typical one chance moves it by about 2
-   points either way, but for the smallest groups by nearly 10. I would add a sentence, or the range.
+   points either way, but for the smallest groups by nearly 10. I would add: "The fewer people there are, the more chance moves a
+   figure."
 5. **Somebody could still sort the hospitals.** There is no list, and the pages say that this is no ranking. But the 256 files are
    public. Nearly half of what such a list would show is chance, and a typical hospital could stand on 70 of 100 places.
 6. **"None of these conditions" also counts people who skipped the list of illnesses.** The form can't tell the two apart. The
