@@ -363,7 +363,7 @@ companies' own servers do. You need this project, Python 3.12 and the packages i
 2. Rehearse. This asks a few other questions, shows how the program reads the answers, and keeps nothing.
 
    ```sh
-   python research/ai_ask.py --url http://127.0.0.1:8301/v1 --model its-name --rehearse
+   python research/ai_ask.py --url http://127.0.0.1:8301/v1 --model its-name --rehearse 12
    ```
 
 3. Run the same line without `--rehearse`. Every answer goes to [data/ai-alone/answers](data/ai-alone/answers/), word for word.

@@ -3,6 +3,7 @@
 run_all.py calls this. To change the words, change them here. tools/pictures.mjs draws the picture in it from the same results.
 """
 import json
+from math import ceil
 
 from ai_alone import FAR, ROUNDS, from_to
 from ai_ask import VISITOR_TIMES
@@ -11,6 +12,7 @@ from common import HERE, ROOT, listed, question, result, spelled, table, write_p
 
 ALONE, ASKS_US = "../research/ai-alone.md", "../research/ai-asks-us.md"  # the plans, and everything that happened
 SMALL = 10  # billion learned numbers. AIs up to this size run on an ordinary computer
+TRIED_WITH = ("gemma-4-26b-a4b", "granite-4.0-h-micro")  # our lines for other websites were changed until these AIs asked us
 
 
 # --- what the pages about the two tests share ------------------------------------------------
@@ -54,11 +56,16 @@ def far(counted):
     return f"{counted['more_than_10_off']} of 100"
 
 
+def as_good_as_we(found):
+    """The AIs that came closer than our page in any round, and those that only came closer than the figure for everyone."""
+    ais = closest_first(found)
+    as_good = [ai["name"] for ai in ais if closer(ai, "like_them")]
+    return as_good, [ai["name"] for ai in ais if closer(ai, "everyone") and ai["name"] not in as_good]
+
+
 def verdict(found):
     """What ai-alone.md had promised to say. An AI counts by its best round."""
-    ais, said = closest_first(found), []
-    as_good = [ai["name"] for ai in ais if closer(ai, "like_them")]
-    better = [ai["name"] for ai in ais if closer(ai, "everyone") and not closer(ai, "like_them")]
+    ais, said, (as_good, better) = closest_first(found), [], as_good_as_we(found)
     if as_good:
         said.append(f"Asking {listed(as_good)} is at least as good as asking us.")
     if better:
@@ -72,24 +79,37 @@ def verdict(found):
 
 
 def asking_helped(found, asking):
-    """What ai-asks-us.md had promised to say about AIs that may ask us, and in the same breath how often our figure got lost."""
-    came_of_it, lost, closer_than_everyone = {}, [], lambda counted: counted["further_off_than"]["everyone"][0] < 0
-    for alone, about in pairs(found, asking):
-        us, visits = about["asks_us"], about["asks_us"]["answers"]
-        if us["off_by"] >= alone["first"]["off_by"]:
+    """What ai-asks-us.md had promised to say about AIs that may ask us, and in the same breath how often our figure got lost. An
+    AI that was visited about a part of the people only is compared with itself on the same people."""
+    came_of_it, closer_than_everyone = {}, lambda counted: counted["further_off_than"]["everyone"][0] < 0
+    for _, about in pairs(found, asking):
+        us, alone = about["asks_us"], about["on_its_own"]
+        if us["off_by"] >= alone["off_by"]:
             what = "Asking us didn't help {}."
         elif not closer_than_everyone(us):
             what = "Asking us helped {}. But a table for everyone would still have been better."
-        elif closer_than_everyone(alone["first"]):
+        elif closer_than_everyone(alone):
             what = "{} did better than one published figure for everyone even without us. Asking us helped all the same."
         else:
             what = "Asking us took {} from worse than one published figure for everyone to better than that."
         came_of_it.setdefault(what, []).append(about["name"])
-        without = visits - about["on_the_way"]["asked_and_gave_our_figure"]
-        share = f"{100 * without / visits:.0f} of 100" if 100 * without >= visits else f"{without} of {visits}"
-        lost.append(f"{share} visits with {about['name']}")
-    return " ".join([*(what.format(listed(names)) for what, names in came_of_it.items()),
-                     f"In {listed(lost)}, the visitor got no figure, or another one than ours."])
+    return " ".join([*(what.format(listed(names)) for what, names in came_of_it.items()), our_figure_got_lost(asking)])
+
+
+def without_our_figure(about):
+    """In how many visits the visitor got no figure, or another one than ours."""
+    return about["asks_us"]["answers"] - about["on_the_way"]["asked_and_gave_our_figure"]
+
+
+def our_figure_got_lost(asking):
+    """The same for all AIs that could ask us, of 100 visits. A share below 1 counts as 1, so that it doesn't look like none."""
+    shares = [100 * without_our_figure(about) / about["asks_us"]["answers"] for about in asking["ais"].values()]
+    of_100 = [ceil(share) if share < 1 else round(share) for share in shares]
+    if not max(of_100):
+        return "In every visit, the visitor got our figure."
+    many = from_to(of_100) if min(of_100) else f"up to {max(of_100)}"
+    which = ", depending on the AI," if min(of_100) < max(of_100) else ""
+    return f"In {many} of 100 visits{which} the visitor got no figure, or another one than ours."
 
 
 # --- the page --------------------------------------------------------------------------------
@@ -97,15 +117,16 @@ def asking_helped(found, asking):
 def opening(found, asking):
     ais, known = closest_first(found), found["compared_with"]
     asked = {about["name"]: about for about in asking["ais"].values()}
-    thought = off(ais, "thinking")
-    can, was = ("One of them can", "it was") if len(thought) == 1 else (f"{spelled(len(thought)).capitalize()} can", "they were")
-    thinking = f" {can} also think at length first, and then {was} {whole(thought)} off." if thought else ""
+    as_good, thought = as_good_as_we(found)[0], off(ais, "thinking")
+    no_worse = f" **{listed(as_good)} came at least as close as our page**, even without us." if as_good else ""
+    those = "one of them was" if len(thought) == 1 else f"{spelled(len(thought))} of them were"
+    thinking = f" With thinking switched on, {those} {whole(thought)} off." if thought else ""
     rows = [[name, round(known[key]["off_by"]), far(known[key]), ""] for name, key in (
         ("**Our page**: people like them", "like_them"), ("One figure for everyone", "everyone"))]
     for ai in ais:
         if ai["name"] in asked:
             us = asked[ai["name"]]["asks_us"]
-            rows.append([f"**{ai['name']}, when it asks us**", round(us["off_by"]), far(us), ""])
+            rows.append([f"**{ai['name']}, when it asks us**{some_of(us, found)}", round(us["off_by"]), far(us), ""])
         rows.append([ai["name"] + (f" ({ai['made_by']})" if ai["made_by"] else ""), round(ai["first"]["off_by"]), far(ai["first"]),
                      f"{ai['second']['says_it_does_not_know']} of 100"])
         if off([ai], "thinking"):
@@ -118,7 +139,7 @@ def opening(found, asking):
 
 You can, so we tested how good its answer is. We asked {spelled(len(ais))} AIs {len(found["questions"])} questions such as: of
 100 women with a disability who can't kneel, how many can kneel after a new knee? On average, their numbers were
-{whole(off(ais))} points out of 100 off.{thinking} The figures of our page were {known["like_them"]["off_by"]:.0f} off.
+{whole(off(ais))} points out of 100 off.{thinking} The figures of our page were {known["like_them"]["off_by"]:.0f} off.{no_worse}
 
 **Then we let {spelled(len(asked))} of them ask us.** On average, the numbers that the visitors read were
 {whole(off(asked.values(), "asks_us"))} points off.
@@ -149,41 +170,49 @@ def when_it_asks(found, asking):
     visitors = json.loads((HERE / "data" / "ai-asks-us" / "visitors.json").read_text(encoding="utf-8"))["questions"]
     says = next(visit["says"] for visit in visitors if visit["question"] == her and visit["who"] == "my mother")
     ais = [about for _, about in pairs(found, asking)]
-    in_turn = ", one after the other" if len(ais) > 1 else ""
-    words = [f"{ai['name']} was {ai['same_words_alone']['off_by']:.0f} points off" for ai in ais if "same_words_alone" in ai]
-    same_words = f" With the visitors' words and nobody to ask, {listed(words)}." if words else ""
+    in_turn, people = ", one after the other" if len(ais) > 1 else "", len(found["questions"])
+    fewer = [f" With {ai['name']}, they asked about {ai['asks_us']['questions']} of the {people} people only, because it costs "
+             "more." for ai in ais if ai["asks_us"]["questions"] < people]
+    alone = off(ais, "same_words_alone")
+    same_words = (f" With the visitors' words and nobody to ask, {'it was' if len(alone) == 1 else 'they were'} {whole(alone)} "
+                  "points off." if alone else "")
     return f"""## The same AI, when it asks us
 
 An AI doesn't have to know such numbers. It can ask. So visitors went to the website of a made-up walking group and asked its
-assistant about the same {len(found["questions"])} people. One of them wrote:
+assistant about the same {people} people. One of them wrote:
 
 > {says}
 
 That website follows our [three steps for other websites](ASK-US.md) and has nothing else from us.
 {listed([ai["name"] for ai in ais])} played its assistant{in_turn}, and ours as well, which the first one asks. Our figures were
-again counted from the two years before, so nobody could look the answers up.
+again counted from the two years before, so nobody could look the answers up.{"".join(fewer)}
 
-{asking_helped(found, asking)}{same_words}{after_a_yes(ais)}
+{asking_helped(found, asking)}{same_words}
 
-From the question to the answer it took {listed([f"{ai['seconds']['middle']:.0f} seconds with {ai['name']}" for ai in ais])}.
-That is the middle one of all visits. [The plan, and everything that happened]({ASKS_US})."""
+{visit_by_visit(ais, found)} [The plan, and everything that happened]({ASKS_US})."""
 
 
-def after_a_yes(ais):
-    """What came of it if an assistant hadn't asked us by the end of its first answer, and the visitor said yes."""
-    those = [ai for ai in ais if "after_a_yes" in ai]
-    if not those:
-        return ""
-    yes = listed([f"{ai['after_a_yes']['said_yes']} of {ai['asks_us']['answers']} visits with {ai['name']}" for ai in those])
-    end = listed([f"{ai['after_a_yes']['in_the_end']['off_by']:.0f}" for ai in those])
-    return f"""
+def visit_by_visit(ais, found):
+    """A line for each AI that could ask us, and how to read it. Not every AI makes its visitors say yes first."""
+    yes = any("after_a_yes" in ai for ai in ais)
+    rows = []
+    for ai in ais:
+        us, then = ai["asks_us"], ai.get("after_a_yes", {"said_yes": 0, "in_the_end": ai["asks_us"]})
+        after = [f"{then['said_yes']} of {us['answers']}", round(then["in_the_end"]["off_by"])] if yes else []
+        rows.append([ai["name"] + some_of(us, found), round(ai["on_its_own"]["off_by"]), round(us["off_by"]),
+                     f"{without_our_figure(ai)} of {us['answers']}", *after, round(ai["seconds"]["middle"])])
+    head = ["", "Off by, on its own", "Off by, when it asks us", "Visits without our figure",
+            *(["The visitor had to say yes", "Off by, in the end"] if yes else []), "Seconds to the answer"]
+    say_yes = """ What counts is the first answer. If the assistant hadn't asked us by then, the visitor said "Yes, please."
+once. "In the end" is the last number that each visitor read.""" if yes else ""
+    return f"""{table(head, rows)}
 
-This counts the first answer. If the assistant hadn't asked us by then, the visitor said "Yes, please." once. That happened in
-{yes}. With what they read after it, the numbers were {end} points off on average."""
+Each line is about the same people, on its own and when it asks us.{say_yes} The seconds are those of the middle one of all
+visits."""
 
 
 def how_far_off(found):
-    ais, known = closest_first(found), found["compared_with"]
+    ais, known, typical = closest_first(found), found["compared_with"], result("unseen_year")["typical_goal"]
     goals = found["after_the_test"]["by_goal"]
     said = lambda goal: [goals[goal][ai] for ai in found["ais"] if goals[goal].get(ai) is not None]
     low = max(goals, key=lambda goal: goals[goal]["truth"] - max(said(goal)))
@@ -204,9 +233,14 @@ def how_far_off(found):
     helps = all(ai["thinking"]["off_by"] < ai["thinking"]["off_by_without_it"] for ai in thought)
     then = [f"{ai['name']} was then {ai['thinking']['off_by']:.0f} points off instead of {ai['thinking']['off_by_without_it']:.0f}"
             f"{some_of(ai['thinking'], found)}" for ai in thought]
+    others = {}
+    for ai in ais:
+        if ai["thinks"]:
+            others.setdefault(ai["thinks"], []).append(ai["name"])
+    anyway = "".join(f" {listed(names)} {'does' if len(names) == 1 else 'do'} so {when}." for when, names in others.items())
     thinking = "" if not thought else (
         f"\n\n**Thinking first {'helps, but it' if helps else 'does not help all of them, and it'} takes many times as long.** "
-        f"{listed(then)}.")
+        f"{listed(then)}.{anyway}")
     in_words = "\n\n" + " ".join(way) if way else ""
     return f"""## How far off, on its own
 
@@ -215,7 +249,10 @@ Somebody who says 40 of 100 where 60 is right is 20 points off. The best of the 
 {known["everyone"]["off_by"]:.0f} off.{thinking}
 
 {verdict(found)} Our page was {known["like_them"]["off_by"]} points off. Even a perfect figure would have been
-{known["chance_would_leave"]} off, because the truth rests on a limited number of people.{in_words}"""
+{known["chance_would_leave"]} off, because the truth rests on a limited number of people. [Our own test of the same
+year](../README.md#are-the-figures-any-good) says {typical["off_by"]} and {typical["chance_would_leave"]}, because it is about the
+typical goal and puts all people into ten large groups, while these are {len(found["questions"])} single groups, some of them
+small.{in_words}"""
 
 
 def how_often(found):
@@ -277,13 +314,18 @@ Each AI got this {VISITOR_TIMES} times, with nothing else. We read all {add_up("
   year hold {her["people"]:,} such women."""
 
 
-def was_it_fair():
-    return """## Was that fair?
+def was_it_fair(found, asking):
+    larger = [ai["name"] for ai in closest_first(found) if not ai["billions"] or ai["billions"] > SMALL]
+    not_only_small = f"- Small AIs would have been an easy target. So {listed(larger)} got the same questions.\n" if larger else ""
+    tried, others = ([about["name"] for ai, about in asking["ais"].items() if (ai in TRIED_WITH) is before]
+                     for before in (True, False))
+    as_they_were = f" {listed(others)} got the steps as they were by then." if others else ""
+    return f"""## Was that fair?
 
 We gave the AIs the best chance we could:
 
-- They were told how these people had been before, which form they filled in and when, the question in full, and which answers
-  count.
+{not_only_small}- They were told how these people had been before, which form they filled in and when, the question in full, and
+  which answers count.
 - They were asked for a best estimate, so none of them had to pretend to know.
 - We had also written down what we would say if an AI came as close as we do: that asking it is as good as asking us.
 - Wherever we say how far off they were, we name the best and the worst.
@@ -293,8 +335,8 @@ This is what the tests can't show:
 - **What else an AI is good for.** It may explain an operation well. Nobody trained these to know such numbers.
 - **How an AI does that searches the web.** It may find NHS England's tables, or us.
 - **How it goes with real visitors.** Those of the walking group are made up. Their sentences are neat and leave nothing out.
-- **How it goes with any other assistant.** We had tried our three steps with the same AIs before, on other people, and changed
-  their wording until the assistant asked us.
+- **How it goes with any other assistant.** We had tried our three steps with {listed(tried)} before, on other people, and
+  changed their wording until the assistant asked us.{as_they_were}
 - **How it went for the others.** Only about one in four people who were operated on are in the records.
 
 Where it says that we read answers, that was Claude, an AI by Anthropic, which also helped to write the tests. Every answer is
@@ -309,7 +351,7 @@ def larger_ones(found):
     each = [f"{ai['name']} has {ai['billions']} billion and was {ai['first']['off_by']:.0f} off." for ai in larger]
     unknown = [f"{ai['name']} was {ai['first']['off_by']:.0f} off" for ai in ais if not ai["billions"]]
     if unknown:
-        each.append(f"We don't know how large the others are: {listed(unknown)}.")
+        each.append(f"How large the others are isn't published: {listed(unknown)}.")
     return f"""## Would a larger AI do better?
 
 {"So far, yes." if steps == sorted(steps, reverse=True) else "Not always."} An AI is made of numbers that it has learned. The more
@@ -343,7 +385,7 @@ def check_it():
 def main():
     found, asking = result("ai_alone"), result("ai_asks_us")
     parts = [opening(found, asking), when_it_asks(found, asking), how_far_off(found), how_often(found), not_knowing(found),
-             as_people_ask(found), was_it_fair(), larger_ones(found), check_it()]
+             as_people_ask(found), was_it_fair(found, asking), larger_ones(found), check_it()]
     return write_page("WITHOUT-US.md", "\n\n".join(parts), ROOT / "docs")
 
 

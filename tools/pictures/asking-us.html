@@ -16,7 +16,7 @@ const WORDS = ["", "One", "Two", "Three", "Four"];
 
 poster(async (pen, { width, height }) => {
   const say = writer(pen), { ours, everyone, ais } = await readStrips(), end = height - FOOT;
-  const both = ais.filter(({ asking }) => asking), many = WORDS[both.length], same = both.length > 1;
+  const both = ais.filter(({ asking }) => asking && !asking.partly), many = WORDS[both.length], same = both.length > 1;
   say("What if an AI may ask us?", SIDE, 128, { size: 104, name: true });
   say("How far off it is, in 96 questions about people with a new hip or knee. Every dot is one answer.", SIDE, 206, { size: TEXT });
   drawBands(pen, [

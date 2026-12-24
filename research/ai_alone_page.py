@@ -21,7 +21,7 @@ def row(name, counted):
 
 
 def who(ai):
-    thinks = "always" if ai["thinks"] else "in a round of its own" if "thinking" in ai else "no"
+    thinks = ai["thinks"] or ("in a round of its own" if "thinking" in ai else "no")
     size = f"{ai['billions']} billion" if ai["billions"] else "not published"
     where = "our computer" if ai["ran_here"] else "a data centre"
     return [ai["name"], ai["made_by"], size, where, thinks, often(ai["first"]["times"])]
@@ -41,10 +41,15 @@ def how_far(found):
     thinking = f" With thinking switched on, {listed(thought)}." if thought else ""
     closer = [ai["name"] for ai in ais if best_round(ai, found) < same["off_by"]]
     apart = f"Only {listed(closer)} came closer than that." if closer else "None of them came closer than that in any round."
-    rows = [[*row("The page: people like them, from the two years before", known["like_them"]), ""],
-            [*row("Everyone, from the two years before", known["everyone"]), ""]]
+    rows = [[*row("The page: people like them, from the two years before", known["like_them"]), "", ""],
+            [*row("Everyone, from the two years before", known["everyone"]), "", ""]]
     rows += [[*row(ai["name"] + some_of(ai["first"], found), ai["first"]),
-              f"{ai['first']['page_is_closer']} of {ai['first']['of_questions']}"] for ai in ais]
+              f"{ai['first']['page_is_closer']} of {ai['first']['of_questions']}",
+              f"{ai['first']['with_a_number']} of {ai['first']['answers']}"] for ai in ais]
+    lost = {ai["name"]: sum(ai[name]["not_complete"] for name in ROUNDS if name in ai) for ai in ais}
+    lost = [f"{many} of {name}" for name, many in lost.items() if many]
+    incomplete = (f"\n\nAn answer that was cut off after 4,000 tokens, or held back by the maker of the AI, has no number. In all "
+                  f"rounds together these were {listed(lost)}." if lost else "")
     return f"""## The result
 
 {verdict(found)} In the first round the best of them was {off(ais)[0]} points off on average ({ais[0]["name"]}), and the worst
@@ -58,7 +63,8 @@ doesn't know. Its size is how many numbers it has learned, as its maker rounds t
 
 **How far off, in the first round.** The range is the middle 95% of what comes out when the questions are drawn again.
 
-{table(["", "Off by, on average", "Range", "Off by, at worst", "Which way, on average", "The page is closer"], rows)}
+{table(["", "Off by, on average", "Range", "Off by, at worst", "Which way, on average", "The page is closer", "Gave a number"],
+       rows)}{incomplete}
 
 Somebody who gives the same number for every question, the best one, which is {same["number"]}, would be {same["off_by"]} points
 off. {apart} The plan says what that means: an AI that isn't closer can't tell these questions apart."""

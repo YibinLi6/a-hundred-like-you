@@ -25,6 +25,8 @@ def how_far(alone, asking):
     for without, about in pairs(alone, asking):
         ways = [(f"**{about['name']}, when it asks us**", about["asks_us"]), (f"{about['name']}, on its own", without["first"]),
                 ("The same, thinking first", without.get("thinking", {}))]
+        if some_of(about["asks_us"], alone):  # then the two can't be compared, so this is the same AI on the same people
+            ways.insert(1, (f"{about['name']}, on its own", about["on_its_own"]))
         rows += [(name + some_of(counted, alone), counted) for name, counted in ways if "off_by" in counted]
         rows += [("The same, asked in the visitors' words", about["same_words_alone"])] if "same_words_alone" in about else []
     rows = [[*row(name, counted), far(counted)] for name, counted in rows]
@@ -46,9 +48,12 @@ def on_the_way(ais, asking):
     replies = [[about["name"], *(f"{about['our_reply'][what]} of 100" for what in ("right_question", "right_people"))]
                for about in ais]
     head = ["Our replies with a figure", "were about the right question", "and counted just the right people"]
+    lost = [f"{about['asks_us']['not_complete']} with {about['name']}" for about in ais if about["asks_us"]["not_complete"]]
+    incomplete = (f"\n\nIn some visits a reply of the AI was cut off after 4,000 tokens, or held back by its maker: {listed(lost)}."
+                  if lost else "")
     return f"""**What happened on the way**, in how many visits.
 
-{table(["", *(about["name"] for about in ais)], rows)}
+{table(["", *(about["name"] for about in ais)], rows)}{incomplete}
 
 **What was asked.** The right people are all those who are the same in everything that we ask other sites to send. If our reply
 had always been about them, it would have been {best} points off on average.

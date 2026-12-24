@@ -25,6 +25,7 @@ poster(async (pen, { width, height }) => {
     ...ais.map(({ name, maker, asking, thinking, alone }) => ({ name, about: maker ? `by ${maker}` : "", strips: [asking, thinking, alone].filter(Boolean) })),
   ], { left: SIDE, right: width - SIDE, from: 560, to: 1256, top: 312, bottom: end, text: TEXT, names: 35, numbers: 48, dot: 3, off: 1364, far: width - SIDE });
   say("Right is what these people reported after operations in 2024/25.", SIDE, end + 46, { size: TEXT });
-  say("Our figures were counted from the two years before.", SIDE, end + 84, { size: TEXT });
+  const few = Math.max(...ais.map(({ asking }) => asking?.partly ?? 0));
+  say(`Our figures were counted from the two years before.${few ? ` (${few}): it asked about ${few} of the people only.` : ""}`, SIDE, end + 84, { size: TEXT });
 });
 </script>

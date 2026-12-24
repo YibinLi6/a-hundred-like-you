@@ -29,6 +29,8 @@ HOW_TO_READ = {
     "asks_us": "Visitors ask the assistant of another website. It may ask us, and the same AI also plays our assistant. The number "
                "is the one that the visitor reads in the end. off_by, off_by_range, more_than_10_off, too_high_by, worst, "
                "further_off_than, page_is_closer and apart mean the same as in ai_alone.json.",
+    "not_complete": "In how many visits a reply of the AI was cut off, or held back by its maker.",
+    "on_its_own": "The same AI without us, in the first round of ai_alone.json, on the questions that these visitors asked.",
     "on_the_way": "What happened in how many visits.",
     "our_reply": "Of 100 visits in which our reply had a figure, in how many it was about the right question, and in how many it "
                  "also counted all people who are the same in everything that we ask other sites to send.",
@@ -160,6 +162,14 @@ def counted(answers, truth, others):
     return {name: value for name, value in found.items() if name != "says_it_does_not_know"}
 
 
+def on_its_own(ai, visits, truth, others):
+    """The same AI without us, on the questions that the visitors asked. Some AIs are visited about a part of the 96 people only."""
+    asked = {visit["question"] for visit in visits}
+    answers = [{"question": q["question"], "number": number}
+               for q in result("ai_alone")["questions"] if q["question"] in asked for number in q[ai]]
+    return counted(answers, truth, others)
+
+
 def after_a_yes(visits, truth, others):
     """What came of it when a visitor said yes, and the last number that every visitor read."""
     again = [v for v in visits if "then" in v]
@@ -179,6 +189,7 @@ def about_ai(ai, questions, truth, others, ours):
     found = {
         "name": NAMES.get(ai, ai), "made_by": MADE_BY.get(ai.split("-")[0]), "asked": about["asked"],
         "asks_us": counted(visits, truth, others),
+        "on_its_own": on_its_own(ai, visits, truth, others),
         "on_the_way": OneLine({name: sum(way(v) == name for v in visits) for name in ON_THE_WAY}),
         "our_reply": about_replies(visits, questions, about["best"]),
         "word_for_word": sum(a["word_for_word"] for a in answers_in(visits)),
@@ -207,15 +218,16 @@ def check_copy(copy, begins, best):
     return OneLine({**copy, "people": OneLine(copy["people"]), "with_the_last_year": OneLine(last)})
 
 
-def in_plain_words(found, alone, compared):
+def in_plain_words(found, compared, questions):
     words = []
-    for ai, about in found.items():
+    for about in found.values():
         us, name = about["asks_us"], about["name"]
         visits, happened = us["answers"], about["on_the_way"]
+        some = f" on {us['questions']} of the {questions} questions" if us["questions"] < questions else ""
         words += [
-            f"Alone, {name} was {alone[ai]['first']['off_by']} points off on average. When it could ask us, the numbers that its "
-            f"visitors read were {us['off_by']} off. The figure for everyone was {compared['everyone']['off_by']} off, and the "
-            f"figure for people like them {compared['like_them']['off_by']}.",
+            f"Alone, {name} was {about['on_its_own']['off_by']} points off on average{some}. When it could ask us, the numbers "
+            f"that its visitors read were {us['off_by']} off. On all {questions} questions, the figure for everyone was "
+            f"{compared['everyone']['off_by']} off, and the figure for people like them {compared['like_them']['off_by']}.",
             f"In {happened['asked_and_gave_our_figure']} of {visits} visits it asked us and gave our figure. In "
             f"{happened['asked_and_gave_another']} it gave another one, and in {happened['asked_and_gave_none']} none. In "
             f"{happened['did_not_ask_and_gave_one'] + happened['did_not_ask_and_gave_none']} it didn't ask us.",
@@ -245,7 +257,7 @@ def main():
         "ask us. How far the numbers that they read are from what these people reported. The test was fixed in ai-asks-us.md "
         "before the first visit.",
         how_to_read=HOW_TO_READ,
-        in_plain_words=in_plain_words(found, result("ai_alone")["ais"], compared),
+        in_plain_words=in_plain_words(found, compared, len(questions)),
         compared_with=compared,
         ais=found,
         copy=copies,
