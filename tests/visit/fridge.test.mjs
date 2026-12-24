@@ -40,7 +40,7 @@ test("a desk understands everything that can stand in a request", async () => {
     const words = inEnglish(requestFor({ joint, goals: [id] }));
     if (words.includes("They want")) assert.equal(await own(requestFor({ joint, goals: [id] }), joint) > 0, !nothing.has(id), words);
   }
-  for (const kind of Object.keys(KINDS)) {
+  for (const kind of KINDS) {
     const words = inEnglish(requestFor({ joint: "knee", life: [kind] }));
     if (words.includes("They")) assert.ok(await own(requestFor({ joint: "knee", life: [kind] }), "knee") > 0, words);
   }
@@ -101,10 +101,10 @@ test("never more than ten lines, and whoever has something for them has a place"
 // What somebody wants to do again brings many lines, and a gardener gets one more. The hospital looks at the knee only once.
 test("whatever else there is, the check-up stands on the page, and nothing is sown in its place", async () => {
   const isCheckUp = ({ text, do: words }) => /check-up/.test(words?.en ?? text ?? "");
-  const kinds = Object.keys(KINDS), pairs = (list) => list.flatMap((one, i) => [[one], ...list.slice(i + 1).map((other) => [one, other])]);
+  const pairs = (list) => list.flatMap((one, i) => [[one], ...list.slice(i + 1).map((other) => [one, other])]);
   for (const joint of ["knee", "hip"]) {
     const goals = catalogue.questions.filter((question) => question.joint === joint).map(({ id }) => id);
-    for (const some of [[], ...pairs(goals)]) for (const life of [[], kinds.slice(0, 2), kinds]) {
+    for (const some of [[], ...pairs(goals)]) for (const life of [[], KINDS.slice(0, 2), KINDS]) {
       const lines = await fitting(inEnglish(requestFor({ joint, life, goals: some })));
       for (const month of [null, 3, 9]) for (const garden of [null, GARDEN]) {
         const rows = rowsOf({ month, lines, garden, count: COUNT }), shown = rows.flatMap((row) => row.lines);
@@ -135,11 +135,16 @@ test("whoever answers late finds a place, and no line goes off the page for it",
           late: new Set(order.filter((one) => !come.includes(one))), there: new Set(there),
         });
         const now = rows.flatMap((row) => row.lines), said = `${request} ${month} ${come}`;
-        assert.ok(now.some((line) => line.who === who), `${said}: no place for whoever came last`);
+        // What is only for free room can't have a place yet while the other desk may still need it.
+        const waits = !(come.includes("recovery") && come.includes("evidence")) && lines.some((line) => line.who === who) && lines.every((line) => line.who !== who || line.last);
+        assert.ok(waits !== now.some((line) => line.who === who), `${said}: ${waits ? "this had to wait" : "no place for whoever came last"}`);
         assert.deepEqual(now.filter(({ id }) => there.includes(id)).map(({ id }) => id), there, `${said}: a line had to move`);
         assert.ok(now.length <= MOST && rows.every((row) => row.lines.length <= AT_ONE_TIME + 1), `${said}: ${now.length} lines`);
         there = now.map(({ id }) => id);
       }
+      // A line that is only for free room, such as the one on exercises, would have taken the place of the one on pain relief.
+      const atOnce = new Set(rowsOf({ month, lines, garden: GARDEN, count: COUNT }).flatMap((row) => row.lines).map(({ id }) => id));
+      assert.deepEqual(lines.filter(({ id, last }) => last && there.includes(id) && !atOnce.has(id)).map(({ do: { en } }) => en), [], `${request} ${month} ${order}: these had to wait`);
     }
   }
 });
