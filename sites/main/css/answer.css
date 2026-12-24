@@ -73,6 +73,7 @@
 .info .words { padding: .95rem 0; font: inherit; }
 .info :not(.down) > .words { margin-block: -1rem; } /* in a sentence it does not push the lines apart */
 .info :not(.down) > .words::before { content: none; }
+.info .words + .words:lang(zh) { margin-inline-start: .75em; } /* Chinese has no space between two sentences */
 /* While the desks are added up, the answer is written already, but nobody sees it yet. So everything has
    its place, and a screen reader need not wait. */
 .adding { display: none; position: absolute; top: 0; inset-inline: var(--side); padding-top: .75rem; }
@@ -196,17 +197,18 @@
 /* One column: the number and what it says, the people, and only then where the number comes from.
    The guide's bar cuts neither the switch nor the next step in two. Both stand above it as long as people get half as
    much height as the window is wide, or 20rem. If not, the next step waits below its edge, and the switch does, too,
-   where people would not even get 8.5rem. Each condition is a difference, made so large that clamp() leaves nothing of
-   it or all. How far down people begin, how high the next step is and what stands between, is measured (heights.js).
-   More height than 64vw is no use to a hundred people. */
+   where people would not even get 8.5rem, or what they have beside the message box alone, if that is less. Each
+   condition is a difference, made so large that clamp() leaves nothing of it or all. How far down people begin, how high
+   the next step is and what stands between, is measured (heights.js). More height than 64vw is no use to a hundred people. */
 @media (max-width: 78rem) {
   .answer .first { display: block; min-height: 0; padding-top: 0; --gap: 1.75rem; }
   .look { display: grid; grid-template: "result" auto "pain" auto "stand" var(--people) "sides" auto "next" auto / minmax(0, 1fr);
     --free: calc(100svh - var(--bar, 0px) - var(--above, 0px));
     --both: calc(var(--free) - var(--between, 0px) - var(--last, 0px) - .4rem);
     --next-waits: clamp(0px, (min(50vw, 20rem) - var(--both)) * 999, var(--last, 0px) + 1px); /* and not a line of it is seen above the bar */
-    --all-wait: clamp(0px, (8.5rem + var(--between, 0px) + .75rem - var(--free)) * 999, var(--between, 0px) + .75rem);
-    --people: max(8.5rem, min(var(--both), 64vw) + var(--next-waits) + var(--all-wait)); }
+    --least: clamp(6rem, 100svh - 4.75rem - var(--above, 0px) - var(--between, 0px) - .8rem, 8.5rem);
+    --all-wait: clamp(0px, (var(--least) + var(--between, 0px) + .75rem - var(--free)) * 999, var(--between, 0px) + .75rem);
+    --people: max(var(--least), min(var(--both), 64vw) + var(--next-waits) + var(--all-wait)); }
   .go { display: contents; }
   .rest { max-width: none; }
   .sides { padding-top: .4rem; }
@@ -230,6 +232,18 @@
   .pain button { padding: .45rem 0 .3rem; font-size: clamp(1.25rem, 2.8vw, 1.5rem); }
   .answer .stand { margin-top: 0; }
   .adding .rest { min-height: 3.3em; } /* the sum below it stays where it is, however long the region's name */
+}
+/* On a low phone the people and the switch come first (heights.js). The words above them get smaller, and the line about
+   the pain waits below the switch. Where that isn't enough, what became of the others waits there, too. */
+.also { display: none; }
+@media screen {
+  .look.low { grid-template: "result" auto "stand" var(--people) "sides" auto "also" auto "pain" auto "next" auto / minmax(0, 1fr); --both: calc(var(--free) - var(--between, 0px) - .4rem); --next-waits: 0px; }
+  .low .result .t-number { font-size: min(7rem, 30vw); }
+  .low .sentence .t-say { font-size: 1.5rem; }
+  .low .result .rest { font-size: 1.375rem; }
+  .low .pain { margin: 0; padding-top: .625rem; } /* the bar begins below the switch, and no word is cut in two there */
+  .lower .result :is(.others, .still) { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+  .lower .also { grid-area: also; display: grid; gap: .5rem; padding-top: .625rem; }
 }
 @media (max-width: 70rem) {
   .part { padding-top: 3.5rem; }
@@ -354,13 +368,11 @@
   .sides .switch b { white-space: normal; }
 }
 @media (min-width: 22.01rem) and (max-width: 23.4rem) { .sides .switch button { font-size: 1.1875rem; } }
+@media (min-width: 24.31rem) and (max-width: 26rem) { :root:lang(es) .sides .switch button { padding-inline: .65rem; } } /* each side in one line */
 /* On a small phone every line of words costs people their height. What is left out here stands below. */
 @media (max-width: 23.5rem) {
   .result .t-number { font-size: 7.5rem; }
   .aside { display: none; }
-}
-@media (max-width: 40rem) and (max-height: 36rem) {
-  .look { grid-template: "result" auto "stand" var(--people) "pain" auto "sides" auto "next" auto / minmax(0, 1fr); }
 }
 @media (min-width: 19.01rem) and (max-width: 22rem) { .sides .switch button { flex-direction: column; align-items: flex-start; gap: 0; } }
 /* A phone on which somebody has made the page larger: one thing below the other. */

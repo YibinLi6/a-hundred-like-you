@@ -2,7 +2,7 @@
 
 For every card of the evidence desk this page says what we read, when, and where in the source each statement stands. It also says what we left out. Checking one card should take about two minutes: follow the link, go to the place named in the table, compare.
 
-**How we read.** "Full text" means that we had the whole paper in front of us. "Summary" means that we read only the abstract that PubMed shows, because the paper itself is not free to read. We opened every source on 22 December 2026. On 23 December 2026, with the cards finished, we opened every one again and read it against its card. Then a second reader, who had not seen the cards before, opened the sources and tried to prove the cards wrong. On the same day we read the sources behind every objection again, and some newer studies for the first time. We corrected twelve cards (E03, E04, E07, E10, E12, E13, E15, E17, E19, E20, E21 and E23) and added a line to E11. PubMed is the library of medical research of the United States. PMC is its collection of papers that anyone can read in full.
+**How we read.** "Full text" means that we had the whole paper in front of us. "Summary" means that we read only the abstract that PubMed shows, because the paper itself is not free to read. We opened every source on 22 December 2026. On 23 December 2026, with the cards finished, we opened every one again and read it against its card. Then a second reader, who had not seen the cards before, opened the sources and tried to prove the cards wrong. On the same day we read the sources behind every objection again, and some newer studies for the first time. We corrected twelve cards (E03, E04, E07, E10, E12, E13, E15, E17, E19, E20, E21 and E23) and added a line to E11. On 24 December 2026 we added E25 and E26. That day we opened every source of the older cards again and let a program compare it, word for word, with our copy from before. Nothing had changed. PubMed is the library of medical research of the United States. PMC is its collection of papers that anyone can read in full.
 
 **How to find the place.** In a full text we name the heading or the table. In a summary we name the part and count its sentences: "Results 2" is the second sentence of the part called "Results". Some summaries have no parts. There, "sentence 4" counts from the start.
 
@@ -10,7 +10,7 @@ For every card of the evidence desk this page says what we read, when, and where
 
 **Whom the page draws.** The people on whom the main statement of the card rests, and not everyone in a review. Only where the groups were drawn by lot does the page set those apart who were to get what was tested. In most trials a few of them did not get it after all.
 
-**Who has a stake.** We read what the authors declare about their own interests, wherever PubMed or the paper gives it. Going by that, only two authors of the study on E10 have a stake in what they tested, and the card says so.
+**Who has a stake.** We read what the authors declare about their own interests, wherever PubMed or the paper gives it. Going by that, only two authors of the study on E10 have a stake in what they tested, and the card says so. Several authors of the newer study on E26 were paid by makers of new joints, and that card says so too.
 
 **What a title may say.** A title or a first sentence says that something "helped" only where people were put into groups by lot. Everywhere else it says what was seen, and not what caused it.
 
@@ -405,7 +405,7 @@ Read: summaries of Skou and others, New England Journal of Medicine, 2015 ([PubM
 | 24 against 6 more serious health problems, in groups of 50 people | Skou 2015, Results 4: 24 and 6 serious events. The size of the groups is not printed. It follows from "13 patients (26%)" (Results 2) |
 | Of the 24 problems, 8 were at the knee | The register, "Serious Adverse Events Related to the Index Knee": 8 against 1. Its list of serious events holds every serious illness within the year, such as pneumonia and cancer |
 | 32 of 100 who tried exercise first had a new knee within 2 years | Skou 2018, Results 2: 16 people (32%) |
-| For hips, 21 of 100 within 6 months in Denmark, and 38 within a year in Finland | Frydendal, Results 3: 12 people (21%) at 6 months. Talonpoika, Results 2: 23 people (38%) during the study, which ran for 12 months |
+| For hips, 21 of 100 within half a year in Denmark, and 38 within a year in Finland | Frydendal, Results 3: 12 people (21%) at 6 months. Talonpoika, Results 2: 23 people (38%) during the study, which ran for 12 months |
 | In the Danish hip trial there was no such gap, but most problems were known ones of a new hip | Frydendal, Results 4 |
 
 The Finnish trial is a proper test, with groups drawn by lot. But it was done at one hospital, and the other group did its exercises alone. Its summary says nothing about serious problems. In all three trials people knew whether they had been operated on, and that can colour their answers.
@@ -427,9 +427,50 @@ Read: NICE guideline NG157, 2020, [recommendations](https://www.nice.org.uk/guid
 
 Left out: recommendation 1.10.6, which asks hospitals to think about the same sessions for people with memory or thinking problems.
 
+## E25 How many years a new knee lasts
+
+Read: full texts of Bayliss and others, The Lancet, 2017 ([PMC](https://pmc.ncbi.nlm.nih.gov/articles/PMC5522532/)), and Evans and others, The Lancet, 2019 ([PMC](https://pmc.ncbi.nlm.nih.gov/articles/PMC6381229/)). Of the 2026 report of the National Joint Registry we read the [summary on its website](https://reports.njrcentre.org.uk/AR-Executive-Summary), and not the report itself. The Lancet has published a correction to each of the two papers. We read both: they are about the line on funding, and not about any figure.
+
+| On the card | Where it stands, and what the source says |
+|---|---|
+| About 90 of 100 were still in place after 20 years | Bayliss, Results, second paragraph: 89.7% of full new knees after 20 years (87.5 to 91.5), so about 90 of 100. After 10 years it was 96.1% |
+| About 95 for the kind most used today | The register, "Knee summary", on the most common kind of full knee: 5.22% had been done again by 20 years. That leaves about 95 of 100 |
+| Done at 70 or older: about 5 of 100 ever need it done again | Bayliss, summary, Findings: about 5% for people over 70. The Discussion, first paragraph, puts it between 1% and 6% for people of 70 and over |
+| 54,276 people in British GP records, a full new knee between 1991 and 2011, 70 years on average | Results, first paragraph: 54,276 people, from 1 January 1991 to 31 December 2011, 70.1 years on average. "Data Sources": the records of 433 GP practices in the UK |
+| At 50 or older | Discussion, second paragraph on the limits of the study: people under 50 were left out |
+| Estimates: only 152 people were followed for 20 years | Table 3, last line: 152 people were left. The share is worked out from everybody, and on average they were followed for 5.2 years (Results, first paragraph). With a correction for people who went missing from the records it is 86.2% |
+| Second operations, not pain | Discussion, first paragraph on the limits of the study: how long the joint stays in place is only one part of how somebody does |
+| Up to 1 in 3 for men in their early 50s | Results, third paragraph: 35.0% for men of 50 to 54 (30.9 to 39.1). Discussion, first paragraph: "up to one in three" |
+| Partial knees in Finland: about 70 of 100 after 25 years, against 82 of 100 full ones | Evans, Results, the two paragraphs on the registers: 69.8% of partial knees (67.6 to 72.1), so about 70 of 100, and 82.3% of full ones (81.3 to 83.2), so about 82. The figures for 25 years come from Finland alone |
+
+Other sources fit these figures. In the register of Finland, with 88,532 knees, 90.1% of full ones were in place after 20 years (Evans, Results). The NHS says that a new knee can last for [25 years](https://www.nhs.uk/tests-and-treatments/knee-replacement/what-is-a-knee-replacement/).
+
+Left out: the older studies from single hospitals in Evans. They give better figures than the registers, and Evans trusts the registers more. We also left out the register's figures for makes and brands.
+
+## E26 How many years a new hip lasts
+
+Read: full texts of Bayliss and others, The Lancet, 2017 ([PMC](https://pmc.ncbi.nlm.nih.gov/articles/PMC5522532/)), and Evans and others, The Lancet, 2019 ([PMC](https://pmc.ncbi.nlm.nih.gov/articles/PMC6376618/)), and the summary of Pentland and others, The Lancet, 2026 ([PubMed](https://pubmed.ncbi.nlm.nih.gov/41763743/)). Pentland's paper itself is not free to read.
+
+| On the card | Where it stands, and what the source says |
+|---|---|
+| About 85 of 100 were still in place after 20 years | Bayliss, Results, second paragraph: 85% after 20 years (83.2 to 86.6). After 10 years it was 95.6% |
+| About 94 for the kinds used today, in eight national registers | Pentland, Methods 1 and 3, and Findings 3: 93.6% after 20 years (92.3 to 94.7), so about 94, from eight national registers with 1,899,034 hips. The kinds are those with the newer hard plastic or ceramic parts |
+| Done at 70 or older: about 5 of 100 ever need it done again | Bayliss, summary, Findings: about 5% for people over 70. At exactly 70 it was up to 7.7%, highest for men with a new hip (Results, third paragraph) |
+| 63,158 people in British GP records, a new hip between 1991 and 2011, 69 years on average | Results, first paragraph: 63,158 people, from 1 January 1991 to 31 December 2011, 69.4 years on average, so 69. "Data Sources": the records of 433 GP practices in the UK |
+| At 50 or older | Discussion, second paragraph on the limits of the study: people under 50 were left out |
+| Estimates: only 444 people were followed for 20 years | Table 2, last line: 444 people were left. The share is worked out from everybody, and on average they were followed for 5.8 years (Results, first paragraph). With a correction for people who went missing from the records it is 81.2% |
+| In Finland, with many older kinds, 70 of 100 lasted 20 years | Evans, Results, the paragraph on the registers: 70.2% after 20 years, from Finland alone. Discussion: many of these kinds are hardly used any more |
+| Second operations, not pain | Bayliss, Discussion, first paragraph on the limits of the study |
+| About 3 in 10 for men in their early 50s | Bayliss, Results, third paragraph: 29.6% for men of 50 to 54 (26.6 to 32.6), so about 3 in 10 |
+| Several authors were paid by makers of new joints | PubMed, "Conflict of interest statement", below the summary of Pentland. It lists fees, royalties or paid lectures from such firms for several of the authors. The study itself had no funding |
+
+Evans and others gave this answer in 2019: 57.9% of new hips last 25 years. That figure was much quoted, and it is not on the card. It comes from Finland alone, and from kinds that were put in before 2003. The study of 2026 looked only at the kinds used today.
+
+Left out: what Pentland foresees for 25 and 30 years (92.8% and 92.1%). Nobody has had these kinds for that long, so this is a forecast. The National Joint Registry says that hips put in more recently are done again less often than earlier ones, in its [summary for 2026](https://reports.njrcentre.org.uk/AR-Executive-Summary). It gives no figure for 20 years there.
+
 ## Our own searches
 
-We looked in PubMed ourselves where a card says that nobody has tested something. We read the title of every paper found, and the summary wherever the title left a doubt. For shopping and transport we read all 25 summaries. A search can miss a paper that uses other words, so the cards say "we found no", never "there is no". The numbers are those of 22 December 2026. On 23 December 2026 we ran all five searches again, and the numbers were the same.
+We looked in PubMed ourselves where a card says that nobody has tested something. We read the title of every paper found, and the summary wherever the title left a doubt. For shopping and transport we read all 25 summaries. A search can miss a paper that uses other words, so the cards say "we found no", never "there is no". The numbers are those of 22 December 2026. On 23 and 24 December 2026 we ran all five searches again, and the numbers were the same.
 
 | Search | Papers found | What we were looking for |
 |---|---|---|

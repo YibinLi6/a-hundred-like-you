@@ -49,6 +49,8 @@ const capital = (text) => text.charAt(0).toLocaleUpperCase() + text.slice(1);
 
 /** A hospital in the middle of a sentence. Only in English some have an article: "at the Royal Wolverhampton". */
 const placeIn = (say, place) => (say === english ? place : place.replace(/^the /, ""));
+/** A region there: "the North East", and "London". */
+const regionIn = (say, name) => (say === english && !/^(?:London|Yorkshire)/.test(name) ? `the ${name}` : name);
 
 // How age mattered for a question. The catalogue has it as a note: "People under 60 said this a
 // little less often."
@@ -63,6 +65,8 @@ export function sentencesIn(code) {
     return own.join?.(all, last) ?? `${all.slice(0, -1).join(", ")} ${last} ${all.at(-1)}`;
   };
   const quotes = (words, last) => listed(words.map(inQuotes), last);
+  // A figure without some regions says so. Otherwise a part of England would pass for all of it.
+  const missing = (regions = []) => (regions.length ? own.missing(listed(regions.map((name) => regionIn(own, name)), own.and)) : "");
   // "30 more could, but with more difficulty, and 58 could not."
   const inOne = (clauses) => {
     const [comma, last, stop] = own.between;
@@ -131,15 +135,17 @@ export function sentencesIn(code) {
      * Whether the operation does any good: how many said that they were much better.
      *
      * :param questions: that question, for one joint or for both
+     * :param leftOut: the names of the regions that are not in these figures, from Visit.leftOutOf
      */
-    worksFor: (questions) => joined([...questions.map((question) => about(question, (say, could, when) => say.everyone(`[everyone:${question.id}]`, could, when))), own.notAForecast]),
+    worksFor: (questions, leftOut) => joined([...questions.map((question) => about(question, (say, could, when) => say.everyone(`[everyone:${question.id}]`, could, when))), missing(leftOut), own.notAForecast]),
 
-    /** What can go wrong, and how often. While nobody has said which joint it is, for both. */
-    risks: (joint) => {
+    /** What can go wrong, and how often. While nobody has said which joint it is, for both. `leftOut` as above. */
+    risks: (joint, leftOut) => {
       const of = (one) => Object.fromEntries(WORRIES.map((worry) => [worry, `[everyone:${one}-${worry}]`]));
       const first = joint ?? "knee";
       const when = capital(own.when({ kind: "goal", joint: first }));
-      return joined([own.wentWrong({ when, joint: first, ...of(first) }), joint ? own.notCounted : own.withHips(listed(Object.values(of("hip")), own.and))]);
+      const said = own.wentWrong({ when, joint: first, ...of(first) });
+      return joined(joint ? [said, missing(leftOut), own.notCounted] : [said, own.withHips(listed(Object.values(of("hip")), own.and)), missing(leftOut)]);
     },
 
     /**
@@ -153,7 +159,7 @@ export function sentencesIn(code) {
       const place = placeIn(say, shortName(name));
       if (!ok) return say.unreadable;
       const why = leftOut ? say.notUsed(place) : !figure && say.tooFewThere(place);
-      if (why) return joined([why, ...(england ? [say.inEngland(`[everyone:${question.id}]`, could)] : [])]);
+      if (why) return joined([why, ...(england ? [say.inEngland(`[everyone:${question.id}]`, could), missing(england.leftOut)] : [])]);
       const [middle, low, high] = ["usual", "low", "high"].map((what) => `[${ref}:${what}]`);
       const first = say.there(`[${ref}]`, place, could, when);
       if (!usual) return joined([first, say.noUsual]);

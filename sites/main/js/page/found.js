@@ -67,6 +67,13 @@ export function found(page) {
 
   const isNew = ({ refs }) => refs.some((ref) => !handed.has(ref));
 
+  /** What has come over is there. While it still has the class, another window size or a print starts its movement again. */
+  async function rest() {
+    const coming = given.querySelectorAll(".coming");
+    await Promise.allSettled(given.getAnimations({ subtree: true }).map(({ finished }) => finished));
+    coming.forEach((one) => one.classList.remove("coming"));
+  }
+
   /** A desk with its website, and what comes over it. */
   const desk = (sender, colours, isShort) => el("section", { class: isNew(sender) ? "from-site coming" : "from-site", dataset: { kind: sender.kind } },
     el("div", { class: "clerk" }, reaching({ who: CLERKS[sender.kind], colours, atDesk: true }), el("div", { class: "sign" },
@@ -97,6 +104,7 @@ export function found(page) {
       fill(visitor, reaching({ colours }));
       fill(over, onlyInEnglish(page, visit.cards.filter(({ ref }) => refs.includes(ref))), senders.map((sender) => desk(sender, colours, senders.length > 1)));
       refs.forEach((ref) => handed.add(ref));
+      rest();
     },
   };
 }

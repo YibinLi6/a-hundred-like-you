@@ -7,7 +7,7 @@
 //   usage     the tokens as Workers AI counted them, or null if it never said
 //   written   how many tokens of the answer there may be by then
 
-import { settingsFor } from "./models.js";
+import { settingsFor, withCost } from "./models.js";
 import { Reply } from "./normalise.js";
 
 export function beforeDeadline(promise, deadline) {
@@ -77,7 +77,7 @@ export async function* runModel(ai, { model, input, stream }, ms, onEnd = () => 
   } finally {
     onEnd({ refused, usage: reply.usage, written });
   }
-  const { text, ...end } = reply.end();
+  const { text, usage, ...end } = reply.end();
   if (text) yield { text };
-  yield { done: true, ...end };
+  yield { done: true, ...end, usage: withCost(model, usage) };
 }

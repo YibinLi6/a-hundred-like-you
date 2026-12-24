@@ -64,14 +64,30 @@ export function countAnswers(question, catalogue, files, regionOf) {
       people.set(kind, (people.get(kind) ?? 0) + 1);
     }
   }
-  const kinds = everyKind([...question.traits.map((name) => catalogue.traits[name].bins), question.levels]);
+  const kinds = everyKind(question, catalogue).map((kind) => kind.join("|"));
   return Object.fromEntries([...new Set(Object.values(regionOf))].map((region) => [region, kinds.map((kind) => people.get(`${region}|${kind}`) ?? 0)]));
 }
 
-/** Every kind of person with every answer, as "0|yes|woman|3". The first trait changes slowest. */
-const everyKind = (options) => options
-  .reduce((starts, next) => starts.flatMap((start) => next.map((option) => [...start, option])), [[]])
-  .map((kind) => kind.join("|"));
+/**
+ * How many people started out alike, and how many of them gave one of the answers that count afterwards.
+ *
+ * :param counts: a list with the people in each square of every region that is in, from countAnswers
+ * :param match: what these people have in common, such as { now: "0", sex: "woman" }
+ */
+export function countAlike(question, catalogue, counts, match) {
+  const all = { people: 0, can: 0 };
+  everyKind(question, catalogue).forEach((kind, square) => {
+    if (question.traits.some((trait, i) => match[trait] !== undefined && match[trait] !== kind[i])) return;
+    const people = counts.reduce((sum, region) => sum + region[square], 0);
+    all.people += people;
+    if (question.counted.includes(kind.at(-1))) all.can += people;
+  });
+  return all;
+}
+
+/** Every kind of person with every answer, as ["0", "yes", "woman", "3"]. The first trait changes slowest. */
+const everyKind = ({ traits, levels }, catalogue) => [...traits.map((name) => catalogue.traits[name].bins), levels]
+  .reduce((starts, next) => starts.flatMap((start) => next.map((option) => [...start, option])), [[]]);
 
 /** A function that says what a record has to say about one trait, such as "woman". */
 function readerOf({ bins, column: heading, map, countOf, equals }, question, column) {

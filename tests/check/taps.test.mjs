@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { inRoot, readJson } from "../../tools/files.mjs";
-import { openPage, sites, skip, textOf, untilText } from "./helpers/page.mjs";
+import { holdBack, openPage, sites, skip, textOf, untilText } from "./helpers/page.mjs";
 
 const world = sites();
 const facts = await readJson(inRoot("shared", "catalogue", "facts.json"));
@@ -82,6 +82,72 @@ test("asking the evidence desk sends one message, and the page shows it word for
   assert.deepEqual((await page.locator("#tap [data-list] code").allInnerTexts()).map((text) => JSON.parse(text)), heard);
 });
 
+test("what stands above the list always fits it: files that another part of the page asks for are in both", { skip }, async (t) => {
+  const page = await open(t);
+  await tap(page, "sex woman");
+  await untilText(page, "#tap [data-status]", `One tap, and ${NOTHING_LEFT}.`);
+  const before = world.site.asked.length;
+  await page.click("#count [data-choose]");
+  await untilText(page, "#count [data-aloud]", " compared, ", 60_000);
+  await page.waitForLoadState("networkidle");
+  const asked = [...new Set(world.site.asked.slice(before).map((line) => line.replace(/^GET /, "")))];
+  assert.ok(asked.length > 300, `${asked.length} files`);
+  await page.waitForFunction((all) => document.querySelectorAll("#tap [data-list] code").length >= all, asked.length);
+  assert.deepEqual((await page.locator("#tap [data-list] code").allInnerTexts()).toSorted(), asked.toSorted(), "every file the servers were asked for, and no other");
+  assert.equal(await status(page), "One tap. Since the first one, this page has asked for the files below. None of your answers is in that. Now ask another website what helps with kneeling.");
+  assert.equal(await textOf(page, "#tap [data-aloud]"), await status(page));
+  await tap(page, "disability yes");
+  assert.match(await status(page), /^2 taps\. Since the first one, this page has asked for the files below\./);
+
+  await page.click("#tap [data-again]");
+  assert.equal(await list(page), "Nothing.");
+  await tap(page, "sex woman");
+  assert.match(await status(page), new RegExp(`^One tap, and ${NOTHING_LEFT}\\.`), "a new beginning is a new list");
+});
+
+test("a file that was asked for before the first tap has not left because of it, however late it comes", { skip }, async (t) => {
+  const { before, letGo } = holdBack("**/check/results/unseen_year.json");
+  const page = await openPage(t, world.site, { hash: "#tap", before });
+  await page.waitForSelector("#tap [data-ask]:not(.soon)");
+  const late = page.waitForResponse("**/check/results/unseen_year.json");
+  // Everything else is there once the servers have been quiet for a while.
+  for (let quiet = 0, seen = 0; quiet < 10; quiet = seen === world.site.asked.length ? quiet + 1 : 0) { seen = world.site.asked.length; await page.waitForTimeout(100); }
+  await tap(page, "sex woman");
+  letGo();
+  await (await late).finished();
+  await page.waitForTimeout(500);
+  assert.equal(await list(page), "Nothing.");
+  assert.match(await status(page), new RegExp(`^One tap, and ${NOTHING_LEFT}\\.`));
+});
+
+test("who starts again while the desk is asked has started again: nothing is sent, and no answer comes", { skip }, async (t) => {
+  const heard = [];
+  const { origins } = world.site;
+  const page = await open(t, { before: listenIn(origins.evidence, heard) });
+  const answering = Promise.withResolvers();
+  await page.route("**/bridge/action-bridge.html", async (route) => { await answering.promise; await route.continue(); });
+  const late = page.waitForResponse("**/bridge/action-bridge.html");
+  for (const answer of EXAMPLE) await tap(page, answer);
+  await page.click("#tap [data-ask]");
+  assert.equal(await status(page), "Asking the evidence desk.");
+  await page.click("#tap [data-again]");
+  const [first, beginning] = [await status(page), /^Tap your answers\./];
+  assert.match(first, beginning);
+  assert.equal(await page.locator("#tap [data-ask]").getAttribute("aria-disabled"), null, "the button is for a new question");
+  answering.resolve();
+  await (await late).finished();
+  await page.waitForTimeout(1500); // the desk would have answered by now
+  assert.equal(await status(page), first);
+  assert.equal(await list(page), "Nothing.");
+  await tap(page, "sex woman");
+  assert.match(await status(page), new RegExp(`^One tap, and ${NOTHING_LEFT}\\.`));
+  assert.deepEqual(heard, []);
+
+  await page.click("#tap [data-ask]");
+  await untilText(page, "#tap [data-aloud]", "One message has left this page.");
+  assert.equal(heard.length, 1);
+});
+
 test("without a connection the taps still work, and only the question fails", { skip }, async (t) => {
   const page = await open(t, { expected: /ERR_INTERNET_DISCONNECTED|ERR_FAILED|chrome-error/ });
   await page.context().setOffline(true);
@@ -91,6 +157,8 @@ test("without a connection the taps still work, and only the question fails", { 
   await page.click("#tap [data-ask]");
   await untilText(page, "#tap [data-status]", "The evidence desk can't be reached right now. Try again in a minute.", 30_000);
   assert.equal(await textOf(page, "#tap [data-aloud]"), await status(page), "a screen reader hears it too");
+  await tap(page, "sex woman");
+  assert.match(await status(page), /^4 taps/, "whoever goes on tapping reads about their taps again");
   await page.context().setOffline(false);
   await page.click("#tap [data-ask]");
   await untilText(page, "#tap [data-status]", "One message has left this page.");

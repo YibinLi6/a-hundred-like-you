@@ -150,6 +150,11 @@ export class Paper {
     this.wishes.set(id, wanted);
   }
 
+  /** The goals are other ones now, and an agent wrote about those before. What the visitor put on or took off stays. */
+  unwrite() {
+    this.#texts.clear();
+  }
+
   /**
    * Takes what an agent wrote: { language, questions: [{ ask, ask_en, source }] }, one question
    * for each source and no statistic in it. In another language each has its English beside it.
