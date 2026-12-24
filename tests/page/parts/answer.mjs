@@ -113,16 +113,29 @@ export function answer(world) {
     assert.equal(await page.locator("#answer .next button").isVisible(), true);
   });
 
-  test("on a phone something of the next step can be seen, so nobody takes the switch for the end", async (t) => {
+  test("on a phone the guide's bar cuts neither the switch nor the next step in two, whatever it says, and people keep their room", async (t) => {
     const page = await openPage(t, world.sites, { ...EXAMPLE, width: 390, height: 844 });
     await answered(page);
-    for (const [width, height] of [[390, 844], [360, 740], [412, 785], [430, 932]]) {
+    const says = (words) => page.locator("#guide .caption").evaluate((caption, words) => {
+      caption.hidden = !words;
+      for (const part of caption.children) part.hidden = !part.matches(".sub");
+      caption.querySelector(".sub").textContent = words;
+    }, words);
+    const line = "That is on the page already.", three = `No AI is set up, so I matched your words one by one. I may have missed something. ${line}`;
+    for (const [width, height] of [[390, 844], [412, 915], [430, 932], [412, 785], [360, 740], [390, 664], [360, 640]]) {
       await page.setViewportSize({ width, height });
-      await page.waitForTimeout(150);
-      const [[next], [bar], [people]] = await Promise.all(["#answer .next .btn", "#guide", "#answer .stand"].map((part) => boxes(page, part)));
-      assert.ok(bar.top - next.top >= 14, `${width}x${height}: ${Math.round(bar.top - next.top)} pixels of the next step`);
-      assert.ok(people.height >= 130, `${width}x${height}: people have ${people.height} pixels`);
-      await page.locator("#answer .next .btn").click({ trial: true });
+      for (const words of ["", line, three]) {
+        await says(words);
+        await page.waitForTimeout(150);
+        const at = `${width}x${height}, a caption of ${words.length} letters`;
+        const [[bar], [people], ...controls] = await Promise.all(["#guide", "#answer .stand", "#answer .switch", "#answer .next .btn"].map((part) => boxes(page, part)));
+        const whole = controls.filter(([it]) => it.bottom <= bar.top).length, below = controls.filter(([it]) => it.top >= bar.top - 1).length;
+        assert.equal(whole + below, 2, `${at}: something is cut in two`);
+        assert.ok(whole === 2 || height < 844 || words, `${at}: without a caption both can be seen on most phones`);
+        assert.ok(people.height >= (whole === 2 ? width / 2 : 130), `${at}: people have ${people.height} pixels`);
+        assert.ok(whole > 0 || bar.top - people.bottom < 16, `${at}: ${bar.top - people.bottom} pixels stand empty below them`);
+        await page.locator("#answer .next .btn").click({ trial: true });
+      }
     }
   });
 

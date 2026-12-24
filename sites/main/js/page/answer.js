@@ -60,6 +60,16 @@ export function answer(page) {
   const first = el("div", { class: "first" }, look, info, sum.element);
   fill(section, first, below);
 
+  /** In one column the stylesheet gives people what the words leave of the window (answer.css). So it has to know how high these are. */
+  function tellHeights() {
+    const people = stand.getBoundingClientRect(), last = next.getBoundingClientRect();
+    look.style.setProperty("--above", `${people.top + scrollY}px`);
+    look.style.setProperty("--between", `${last.top - people.bottom}px`);
+    look.style.setProperty("--last", `${last.height}px`);
+  }
+  const heights = new ResizeObserver(tellHeights);
+  for (const part of [document.querySelector(".top"), title, pain.element, beside, next]) heights.observe(part);
+
   visit.on("change", ({ what }) => {
     if (section.hidden) return;
     if (what === "cards") drawBrought();
@@ -91,7 +101,8 @@ export function answer(page) {
     const least = Math.min(...needs.map(({ people }) => people));
     const spare = (part, name) => part.style.setProperty("--spare", `${Math.max(...needs.map((need) => need[name])) - needs.at(-1)[name]}px`);
     spare(title, "title");
-    if (high(stand) > least + .5) spare(info, "info"); // where it is what holds people down
+    tellHeights();
+    if (LAPTOP.matches && high(stand) > least + .5) spare(info, "info"); // where it is what holds people down
   }
   let crowded = null; // the question with so much to say that its answer is laid out another way
   function freeRoom() {

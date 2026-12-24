@@ -137,6 +137,17 @@ export function guide(world) {
     assert.equal(await textOf(page, '#answer .switch [aria-pressed="true"]'), `Everyone ${facts["knee-kneel-everyone"].value}`);
   });
 
+  test("without an AI nobody hears that they should keep what fits before there is something to keep", async (t) => {
+    const page = await openPage(t, world.sites, { kept: visitWith([], { off: true }) });
+    await page.locator("#say").fill("I want to garden again");
+    await page.keyboard.press("Enter");
+    await page.getByRole("heading", { name: "Is it a knee or a hip?" }).waitFor();
+    assert.match(await caption(page), /^No AI is set up, so I matched your words one by one\. I may have missed something\.(?! Please keep)/);
+    await page.locator("#heard .switch button").first().click();
+    await page.getByRole("heading", { name: "Here is what I heard" }).waitFor();
+    assert.match(await caption(page), /^Please keep what fits and drop the rest\./);
+  });
+
   test("what the visitor taps never leaves the page, with a guide or without", async (t) => {
     const words = "Is there anything else about kneeling that I should ask about?";
     const visits = await Promise.all([{ start: 0, sex: "woman", disability: "yes" }, { start: 2, sex: "man", disability: "no" }].map(async (own, i) => {

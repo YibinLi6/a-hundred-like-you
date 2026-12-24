@@ -89,7 +89,11 @@ export function heard(page) {
   function sayJoint(joint) {
     visit.setJoint(joint);
     const { agents, guide } = page.voice;
-    if (!agents.busy) guide.hush(); // it asked the same, or said something before that
+    if (agents.busy) return;
+    // What key words found comes into sight only now.
+    const rest = visit.goals.some(({ by }) => by === "words") && agents.keepRest;
+    if (rest) guide.say(rest);
+    else guide.hush(); // it asked the same, or said something before that
   }
 
   function askJoint() {
