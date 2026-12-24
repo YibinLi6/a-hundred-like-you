@@ -76,6 +76,14 @@ test("a list with a sentence for each crop is not cut after the third", async ()
   assert.equal((await said("What can I sow in June?")).text, `Sow Clock, somebody else's website, says: ${reply}`);
 });
 
+test("whoever hears that a reply came finds it in the log already", async () => {
+  garden();
+  const { agents, said } = await openPage(), there = [];
+  agents.on("partner-reply", ({ site }) => there.push([site.name, agents.log.findLast(({ kind }) => kind === "partner").reply?.text]));
+  await said("What can I sow in June?");
+  assert.deepEqual(there, [["Sow Clock", ANSWER]]);
+});
+
 test("the answer is said once more when the goals come on stage, because the page puts an old caption away", async () => {
   garden();
   const { visit, said } = await openPage(), order = [];

@@ -9,7 +9,7 @@ import { load, openVisit, PUBLISHED } from "./helpers/world.mjs";
 const { VisitAgents } = await load("sites/main/js/agents.js");
 const { operationMonth } = await load("sites/main/js/errands.js");
 const { learnLife } = await load("sites/main/js/life.js");
-const { monthName } = await load("sites/main/js/months.js");
+const { kneelingFrom, monthName } = await load("sites/main/js/months.js");
 const { Neighbours } = await load("sites/main/js/neighbours.js");
 const { neighboursAt, slotOf } = await load("sites/main/js/neighbour-list.js");
 const { learn } = await load("sites/main/js/sentences.js");
@@ -233,6 +233,14 @@ test("one of the recovery desk's cards says from when on people may try to kneel
   assert.match(answer.tell, /March.*June/);
   assert.deepEqual(next, { tool: "sow_clock", input: { request: forMonth("June") } });
   assert.equal(answer.why, "After an operation in March, people can try kneeling in June at the earliest.");
+});
+
+test("the page reads the month from the same card", () => {
+  const cards = JSON.parse(read("sites/recovery/cards.json")), card = cards.find(({ goals }) => goals.includes("knee-kneel"));
+  assert.deepEqual([1, 3, 10, 12].map((planned) => kneelingFrom(card, planned)), [4, 6, 1, 3], "three months later, over the turn of the year, too");
+  assert.equal(kneelingFrom({ says: "You can try it after about 6 to 8 weeks.", topics: ["kneeling"] }, 3), 5);
+  assert.equal(kneelingFrom({ says: "You can drive after 6 weeks.", topics: ["driving"] }, 3), null, "it is about something else");
+  assert.equal(kneelingFrom({ says: "Ask your doctor first.", topics: ["kneeling"] }, 3), null);
 });
 
 test("whenever the operation is, the website is asked about the next month that it knows, and the guide says why", async () => {
