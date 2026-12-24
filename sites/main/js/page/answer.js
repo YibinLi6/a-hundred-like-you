@@ -4,7 +4,7 @@
 
 import { sayAnswer } from "../../count/sentences.js";
 import { ofHundred } from "../../kit/lib/answer.js";
-import { calm, el, fill } from "../../ui/dom.js";
+import { calm, el, fill, label } from "../../ui/dom.js";
 import { t, together } from "../../ui/translate.js";
 import { adding } from "./adding.js";
 import { aloud } from "./aloud.js";
@@ -189,7 +189,9 @@ export function answer(page) {
     if (!sides.hidden) {
       const alike = page.whose ? t`Like your ${t(page.whose)}` : t`People like you`;
       for (const [button, name, side] of [[like, alike, step], [everyone, t`Everyone`, "everyone"]]) {
-        fill(button, el("span", {}, name, " "), el("b", {}, lower(said(side).number)));
+        const number = lower(said(side).number);
+        fill(button, el("span", {}, name, " "), el("b", {}, number));
+        label(button, "aria-label", t`${name}: ${number} of 100`); // "Everyone 30" could be thirty of them
         button.setAttribute("aria-pressed", String(side === chosen));
       }
     }
