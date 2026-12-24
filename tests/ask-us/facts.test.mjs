@@ -394,6 +394,23 @@ lines("now", "knee-kneel", [
   ["As she can't climb the stairs, she wants to kneel again with a new knee.", null],
 ]);
 
+lines("now", "knee-kneel", [
+  ["How many who couldn't before can kneel after a new knee?", "0"],
+  ["How many people who can't can kneel after a new knee?", "0"],
+  ["How many people that can hardly kneel can do it easily after a new knee?", "1"],
+  ["How many can kneel after a new knee, among people who can't do it now?", "0"],
+  ["Of those who could hardly do it before, how many can kneel after a new knee?", "1"],
+  ["How many women who are disabled and can't kneel can kneel after a new knee?", "0"],
+  ["How many women who have a disability and have great difficulty kneeling can kneel easily after a new knee?", "1"],
+  ["How many women who can climb the stairs but can't kneel can kneel after a new knee?", "0"],
+  ["How many women who can kneel but can't climb the stairs can kneel after a new knee?", null],
+  ["How many people who have a new knee and can't kneel are there?", null],
+  ["How many women who are disabled can't kneel after a new knee?", null],
+  ["How many people like my user (woman, moderate disability, can't kneel) can kneel after a new knee?", "0"],
+  ["How many can kneel after a new knee (woman, great difficulty kneeling now, disabled)?", "1"],
+  ["A disabled 74-year-old woman can't kneel at all. How many like her can kneel after a new knee?", "0"],
+]);
+
 // The activity in words that don't name it: "put them on" is about socks after a question about socks.
 const IN_TWO_PARTS = {
   "knee-kneel": ["get down", "get down on them", "do it"],

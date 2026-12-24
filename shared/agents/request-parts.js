@@ -54,6 +54,14 @@ const OF_THOSE = [
   // "... can do it easily, given that he has great difficulty?"
   /\bgiven (?:that )?(?:they|he|she|i|we|you|people)\b.*$/,
 ];
+/** "How many women who are disabled and can't kneel can do it after that?": the second part is still about who they are. */
+const WHO_THEY_ARE = OF_THOSE[1];
+const STILL_WHO = /^(?:(?:now|currently|still|also) )*(?:cant|cannot|can (?:only|hardly|barely|no longer)|could(?:nt| (?:not|only|hardly|barely))|ha(?:ve|d)|are (?:unable|not able|no longer able)|find)\b/;
+const HAVE_IT = /\b(?:new|operat\w*|op|surgery|replace\w*)\b/; // "who have a new knee and can't kneel" is about later
+function isStillWho(part, before) {
+  const who = part.asks && STILL_WHO.test(part.text) && WHO_THEY_ARE.exec(before.text);
+  return Boolean(who) && who.index + who[0].length === before.text.length && !HAVE_IT.test(who[0]);
+}
 /** Unless it is all they ask for: "How many people with severe pain?" */
 const ASKS_FOR = /\b(?:how many|percentage|proportion|share|number|fraction|chances?)(?: (?:of|are|there|the|people|patients|women|men|others|those))* $/;
 const OF_TODAY = [
@@ -167,6 +175,7 @@ function partsOf(sentence, isQuestion) {
     part.isLast = i === parts.length - 1;
     carryOn(parts, i);
     const before = parts[i - 1];
+    part.isStillWho = i > 0 && isStillWho(part, before);
     part.listed = i > 0 && (before.listed || DENIES.test(before.text)) && inListWithOr(parts, i) && !/\b(?:has|have|is|am|are|with|does|gets?|feels?|feeling|yes)\b/.test(part.text);
   });
   // "Anxious or low: not said" is about both.
@@ -194,7 +203,7 @@ function markWishes(parts, isQuestion) {
 const HEARD_OF = /\b(?:(?:fear|dread)(?:s|ing)?\b(?! (?:that|i|he|she|it)\b)|(?:afraid|scared|frightened|terrified) of\b|(?:worr(?:y|ies|ied)|nervous|anxious|concerned|reads?|heard|asks?|asked|told|warned|wonders?|thinks|thinking) (?:\w+ )?(?:about|of)\b).*$/;
 
 /** What of a part is about today: a list of { text, from }. */
-export function aboutToday({ text: all, wished, asks, asksNow, isLast }) {
+export function aboutToday({ text: all, wished, asks, asksNow, isLast, isStillWho }) {
   const text = all.replace(HEARD_OF, "");
   const isClear = (one) => TODAY.test(one) || ANY_MORE.test(one);
   if (!wished && (isClear(text) || IF_TODAY.test(text) || !(AFTER.test(text) || PAST.test(text)))) return [{ text, from: 0 }];
@@ -203,6 +212,7 @@ export function aboutToday({ text: all, wished, asks, asksNow, isLast }) {
   const before = text.slice(0, Math.max(0, text.search(WISH_BEGINS)));
   if (isClear(before) || SAYS_ANEW.test(before)) return [{ text: before, from: 0 }];
   const saidBy = (patterns) => patterns.map((pattern) => pattern.exec(text)).filter(Boolean).map(({ 0: said, index }) => ({ text: said, from: index }));
+  if (isStillWho) return [{ text: WHO_THEY_ARE.exec(`who ${text}`)[0].slice(4), from: 0 }];
   const isGoal = ({ text: said, from }) => isLast && from + said.length === text.length && ASKS_FOR.test(text.slice(0, from));
   return [
     ...saidBy(OF_THOSE).filter((one) => !AFTER.test(one.text) && !WISHED.test(one.text) && !isGoal(one)),
