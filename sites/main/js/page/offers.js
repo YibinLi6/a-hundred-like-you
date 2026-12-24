@@ -60,7 +60,7 @@ export function offers({ agents, stage, ask, write, read, keepRoom }) {
   let timer = 0;
   let drawn = [], drawnIn = null; // the ids of the offers that can be read there, and in which language. No tap sends any other
   let since = Infinity; // when they came up
-  let heard = []; // the ids of those that a screen reader was told about, once
+  let heard = ""; // those that a screen reader was told about, once in each language
 
   function draw() {
     const all = agents.offers ?? [], hidden = !(isPlace && (isGoing || (isTime && !isLater && all.length)));
@@ -99,8 +99,9 @@ export function offers({ agents, stage, ask, write, read, keepRoom }) {
   function comesUp() {
     since = performance.now();
     fit();
-    if (String(drawn) === String(heard)) return; // the visitor was somewhere else on the page for a while
-    heard = drawn;
+    const now = [drawnIn.code, ...drawn].join();
+    if (now === heard) return; // the visitor was somewhere else on the page for a while
+    heard = now;
     // Whoever listens is somewhere else, too, and has to hear where they can say yes or no. A slip can have
     // words in two languages, so what is read out is made of the same elements.
     const words = [title, ...slips.querySelectorAll("blockquote")].flatMap((part) => [...part.cloneNode(true).childNodes, " "]);

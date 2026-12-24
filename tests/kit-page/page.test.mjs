@@ -59,7 +59,7 @@ test("by keyboard alone: three presses, and the third brings the answer", { skip
 // A browser reports an error if a page begins to watch the size of an element while others hear of theirs, and
 // the new one lies further out. The drawings here begin whenever their files have come.
 test("a drawing can begin at any moment without an error in the console", { skip }, async (t) => {
-  const page = await open(t);
+  const page = await open(t, { expected: /^ResizeObserver loop/ }); // once, on purpose
   const { atOnce, inAFrame, drawn } = await page.evaluate(async () => {
     const { Frames } = await import("/kit/js/frames.js");
     const box = (around) => Object.assign(around.appendChild(document.createElement("div")), { textContent: "" });
