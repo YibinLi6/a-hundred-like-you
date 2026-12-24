@@ -47,8 +47,10 @@ export function onlyInEnglish(page, cards) {
 }
 
 const isFor = (question) => (card) => card.goals?.includes(question.id) || card.goals?.length === 0;
-const source = ({ url, source: name, year }) => el("a", { href: url, target: "_blank", rel: "noopener noreferrer", lang: "en" }, [name, year].filter(Boolean).join(", "));
-const keepInMind = ({ limits }) => el("p", {}, el("b", {}, t`Keep in mind:`, SPACE), t(limits));
+export const source = ({ url, source: name, year }) => el("a", { href: url, target: "_blank", rel: "noopener noreferrer", lang: "en" }, [name, year].filter(Boolean).join(", "));
+/** On whom it was tried. Official advice was tried on nobody. It is for somebody. */
+export const triedOn = ({ people, appliesTo }) => [people === null ? t`For:` : t`Tried on:`, SPACE, t(appliesTo)];
+export const keepInMind = ({ limits }) => el("p", {}, el("b", {}, t`Keep in mind:`, SPACE), t(limits));
 
 /** A part of the page that shows one desk's cards for the goal on stage. */
 function shelf(page, { desk, element, list, situations = () => [], empty, unreachable, draw }) {
@@ -112,7 +114,7 @@ export function evidenceCard(card, { large = false, fold = null, whose = null } 
   const strength = el("p", { class: "t-label" }, card.people ? whole(t`${strong}, ${card.people} people`) : strong);
   const says = el("p", {}, t(card.says));
   const ask = card.ask && el("p", { class: "t-label" }, t`Ask: ${fromMe(t(card.ask), whose)}`);
-  const rest = [el("p", {}, el("b", {}, t`Tried on:`, SPACE), t(card.appliesTo)), keepInMind(card), el("p", {}, source(card))];
+  const [tried, ...whom] = triedOn(card), rest = [el("p", {}, el("b", {}, tried), whom), keepInMind(card), el("p", {}, source(card))];
   if (fold) return el("article", { class: "folds rule", id: `card-${card.ref}` }, title, strength, ask, fold(card, el("summary", { class: "words" }, t`Read more`, el("span", { class: "ears" }, ": ", t(card.title))), says, rest));
   return el("article", { class: `card pair rule${large ? " large" : ""}`, id: large ? null : `card-${card.ref}` }, el("div", {}, title, says, ask), el("div", {}, strength, rest));
 }
@@ -132,7 +134,7 @@ export function recoveryCard(card, { large = false, fold = null, whose = null } 
  * The signs that can't wait. Somebody who is frightened finds the number first, then what it is for. On a phone
  * a tap on the number calls, because the button below the signs can be some screens away.
  */
-function signs(card, { large }) {
+export function signs(card, { large }) {
   const row = (heading, ...content) => el("section", {}, el(large ? "h3" : "h4", {}, heading), el("div", {}, content));
   return el("article", { class: "signs", id: large ? null : `card-${card.ref}` },
     el(large ? "h2" : "h3", { class: "t-head" }, t(card.title)),

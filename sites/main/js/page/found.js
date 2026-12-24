@@ -1,53 +1,76 @@
-// What another site sent back: a card, a hospital's figure, or the words of another team's website, large, on
-// the stage's own colour. The person who took the request (shared/ui/request.js) hands it over. A figure is
-// one of a hundred too, so the hundred show it.
+// What other websites sent back. The offer showed somebody who holds out a question to those behind their desks
+// (offers.js). This is the second half of that picture: the same people in the same places, and now the answers
+// come over the desks. On each desk stand the name of its website and its address. A hospital's figure is one of
+// a hundred, too. When it comes alone, the hundred show it.
 
-import { ASKED_WORDS } from "../../ui/asked.js";
+import { CLERKS, FLOOR, reaching, taker } from "../../ui/handover.js";
 import { el, fill } from "../../ui/dom.js";
-import { NEIGHBOUR, taker } from "../../ui/handover.js";
 import { list as listed, t } from "../../ui/translate.js";
-import { evidenceCard, onlyInEnglish, recoveryCard } from "./cards.js";
+import { nameOf } from "./asking.js";
+import { onlyInEnglish } from "./cards.js";
 import { SCENES } from "./figures.js";
+import { figureLeaf, leafOf, theirWords } from "./leaves.js";
 import { onward } from "./onward.js";
 import { ownWords } from "./usual.js";
-import { DESKS } from "./wording.js";
 
 /** Another team's website has no cards. What stands for its words is their number in the log of who was asked. */
 export const replyRef = ({ id }) => `reply:${id}`;
 export const isReply = (ref) => ref.startsWith("reply:");
 
-/** The more they wrote, the smaller it is set, so that all of it is in sight. */
-const sizeOf = ({ length }) => (length > 600 ? "t-lead" : length > 320 ? "t-sub" : length > 140 ? "t-head" : "t-say");
-/** With dots where something was left out. "(50–70 days)" never breaks in the middle. */
-const asSet = (text) => text.replaceAll("[…]", "…").split(/(\([^()]{1,24}\))/).map((some, i) => (i % 2 ? el("span", {}, some) : some));
-
-/** What another team's website wrote. Below it stands the question, which explains it, and whose words they are. */
-const theirWords = ({ site, url, what, reply: { text } }) => el("article", { class: "card rule large" },
-  el("blockquote", { class: sizeOf(text), dir: "auto" }, el("q", {}, asSet(text))),
-  text.includes("[…]") && el("p", {}, ASKED_WORDS.sites.left),
-  el("p", {}, t`The guide asked: ${el("q", { dir: "auto" }, what)}`),
-  el("p", {}, t`${el("a", { href: url, target: "_blank", rel: "noopener noreferrer" }, site)} is somebody else's website. We don't run it and haven't checked it.`));
+/** Everybody wears what they wore in the offer. In the first scene a yellow jacket would be gone. */
+const clothes = (scene) => (scene === "arrive" ? SCENES.arrive : { ...FLOOR, ground: SCENES[scene].ground });
 
 export function found(page) {
   const { visit } = page;
   const section = document.getElementById("found");
-  const title = el("h1", { class: "t-label", id: "found-title", tabindex: "-1" });
-  const list = el("div", { class: "cards" });
-  const back = () => el("button", { class: "btn", type: "button", onClick: () => history.back() }, t`Go back`);
-  const sender = el("div", { class: "sender" });
-  const stand = el("div", { class: "stand", dataset: { stand: "" } });
-  // Cards are several screens long. At their end the visit goes on: from an answer to the next one.
+  const title = el("h1", { id: "found-title", tabindex: "-1" });
+  const back = () => el("button", { class: "btn small line", type: "button", onClick: () => history.back() }, t`Go back`);
+  const visitor = el("div", { class: "visitor" });
+  const over = el("div", { class: "over" }); // the desks, and what comes over them
+  const given = el("div", { class: "given" }, el("div", { class: "asker" }, el("div", {}, title, back()), visitor), over);
+  // A figure alone keeps the stage, with the hundred on it.
+  const sender = el("div", { class: "sender" }), figure = el("div", { class: "cards" }), stand = el("div", { class: "stand", dataset: { stand: "" } });
+  const lone = el("div", { class: "lone" }, el("div", { class: "found-head" }, sender, el("p", { class: "t-label" }, t`From the desk for your hospital`), back()), figure);
+  // Papers can be several screens long. At their end the visit goes on: from an answer to the next one.
   const next = onward(page), end = el("div", { class: "found-end" }, back());
-  fill(section, el("div", { class: "found-head" }, sender, title, back()), list, end, next.element);
+  fill(section, given, lone, end, next.element);
+
+  const handed = new Set(); // what came over a desk before. It does not move a second time
+  const unfolded = new Set(); // the cards of which all is shown
 
   /** The words come together, with what is usual there, so that the figure never stands alone. */
-  function figure(own) {
+  function largeFigure(own) {
     const counted = el("div"), compared = el("div");
     ownWords(page, own).then(({ sentence, usual, chance, facts }) => {
       fill(counted, el("h2", { class: "t-say" }, sentence), el("p", { class: "facts" }, facts));
       fill(compared, usual && el("div", { class: "beside", "aria-hidden": "true" }, usual), chance && el("p", { class: usual ? "chance" : null }, chance));
     });
     return el("article", { class: "card rule own-figure" }, counted, compared);
+  }
+
+  /** A desk with its website, and what comes over it. */
+  function desk({ name, url, who, isTheirs = false, leaves }, colours) {
+    const { host } = new URL(url);
+    return el("section", { class: isTheirs ? "from-site not-ours" : "from-site" },
+      el("div", { class: "clerk" }, reaching({ who, colours, atDesk: true }), el("div", { class: "sign" }, el("h2", { class: "t-label" }, name), el("p", {}, el("a", { href: url, target: "_blank", rel: "noopener noreferrer" }, host)))),
+      el("div", { class: "leaves" }, leaves));
+  }
+
+  /** Who has something for the visitor, in the order in which it was sent. */
+  function sendersOf({ cards, figures, theirs }) {
+    const kinds = [...new Set(cards.map(({ desk }) => desk))], brief = kinds.length + theirs.length + figures.length > 1;
+    return [
+      ...theirs.map((entry) => ({ name: entry.site, url: entry.url, who: CLERKS.partner, isTheirs: true, leaves: theirWords(entry) })),
+      ...figures.map((own) => {
+        const { short, url } = visit.partners.hospital(own.code);
+        return { name: nameOf({ kind: "hospital", place: short }), url, who: CLERKS.hospital, leaves: figureLeaf(page, own) };
+      }),
+      ...kinds.map((kind) => {
+        const own = cards.filter(({ desk }) => desk === kind);
+        return { ...visit.partners.desk(kind), name: nameOf({ kind }), who: CLERKS[kind],
+          leaves: [onlyInEnglish(page, own), own.map((card, i) => leafOf(card, { whose: page.whose, nth: own.length > 1 && t`Card ${i + 1} of ${own.length}`, brief: brief && !unfolded.has(card.ref), onUnfold: () => unfolded.add(card.ref) }))] };
+      }),
+    ];
   }
 
   return {
@@ -61,18 +84,30 @@ export function found(page) {
       const goal = visit.questions.get(own?.question ?? question);
       if (goal) page.stage.worldOf(goal);
       else page.stage.arrive();
-      const colours = SCENES[goal?.scene ?? "arrive"];
-      fill(sender, taker(theirs.length ? { colours, who: NEIGHBOUR, desk: colours.ink } : { colours, desk: colours.accent }));
-      const senders = new Set([...theirs.map(({ site }) => site), ...cards.map(({ desk }) => DESKS[desk])]);
-      fill(title, senders.size ? t`From ${listed([...senders])}` : t`From the desk for your hospital`);
+      const world = goal?.scene ?? "arrive";
+      given.hidden = own !== null;
+      lone.hidden = own === null;
       next.element.hidden = own !== null || scene !== "answer";
       end.hidden = own !== null || scene === "answer";
       if (!next.element.hidden) next.draw({ question: visit.questions.get(question) });
-      fill(list, theirs.map(theirWords), figures.map(figure), onlyInEnglish(page, cards), cards.map((card) => (card.desk === "evidence" ? evidenceCard : recoveryCard)(card, { large: true, whose: page.whose })));
-      if (!own?.figure) return page.stage.stand(null);
-      list.firstChild.append(stand);
-      page.stage.stand(stand);
-      page.stage.show({ counted: Math.round(own.figure.of100) });
+      if (own) {
+        fill(sender, taker({ who: CLERKS.hospital, colours: SCENES[world], desk: SCENES[world].accent }));
+        fill(figure, largeFigure(own));
+        if (!own.figure) return page.stage.stand(null);
+        figure.firstChild.append(stand);
+        page.stage.stand(stand);
+        page.stage.show({ counted: Math.round(own.figure.of100) });
+        return;
+      }
+      page.stage.stand(null);
+      const senders = sendersOf({ cards, figures, theirs });
+      const [one, two] = theirs.length ? [t`Another website has answered.`, t`Two other websites have answered.`] : [t`One of our own websites has answered.`, t`Two of our own websites have answered.`];
+      fill(title, senders.length === 1 ? one : two);
+      fill(visitor, reaching({ colours: clothes(world) }));
+      over.dataset.papers = refs.length;
+      over.classList.toggle("coming", refs.some((ref) => !handed.has(ref)));
+      refs.forEach((ref) => handed.add(ref));
+      fill(over, senders.map((one) => desk(one, clothes(world))));
     },
   };
 }

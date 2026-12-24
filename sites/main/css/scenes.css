@@ -207,7 +207,89 @@
 .listening h1:is(.t-head, .t-sub) { max-width: 30em; }
 .listening .stand { --cut: .3; margin-top: 1.5rem; }
 
-/* --- What another site sent back ------------------------------------------------------------------- */
+/* --- What other websites sent back -----------------------------------------------------------------
+
+   The second half of the offer's picture, as high as the window: the visitor on the left, those behind their desks
+   on the right, and the papers between them. Whoever stands there stays in sight while the papers go by. The desks
+   come in from beyond the edge of the window, because they stand on other websites. */
+
+.given { --high: calc(100svh - var(--bar, 0px) - var(--head)); flex: 1; display: grid; grid-template-columns: 14.5rem minmax(0, 1fr); min-height: var(--high); padding: 0 var(--side); }
+.asker { display: flex; flex-direction: column; justify-content: space-between; }
+.asker h1 { font-size: 1.9375rem; line-height: 1.06; text-wrap: wrap; }
+.asker .btn { margin-top: 1rem; }
+.visitor { position: sticky; bottom: var(--bar, 0px); }
+.visitor img { width: auto; height: min(30rem, var(--high) - 13rem); margin-inline-start: auto; }
+.over { display: flex; flex-direction: column; gap: .75rem; }
+.from-site { flex: 1 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) 17.25rem; }
+.leaves { grid-area: 1 / 1; display: grid; gap: .75rem; overflow: clip; }
+.clerk { grid-area: 1 / 2; align-self: end; position: sticky; bottom: var(--bar, 0px); margin-inline-end: calc(-1 * var(--side)); }
+.clerk img { position: relative; width: auto; height: 13rem; margin-inline-start: -.5rem; }
+.sign { padding: .75rem var(--side) 1rem 1.25rem; margin-inline-start: 1.25rem; background: #F9C22E; color: #1D1B2E; }
+.sign::before { content: ""; display: block; height: 1rem; margin: -.75rem calc(-1 * var(--side)) .75rem -2rem; border-bottom: .25rem solid var(--ground); background: #F9C22E; }
+.sign p { margin-top: .25rem; font-size: 1.25rem; line-height: 1.2; white-space: nowrap; }
+
+.leaf { display: flex; flex-direction: column; padding: 1.125rem 1.625rem .5rem; font-size: 1.25rem; line-height: 1.42; }
+.leaf:not(.quoted) { --ground: #FFF; --ink: #1D1B2E; background: var(--ground); color: var(--ink); }
+.leaf-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 1.5rem; margin-bottom: .375rem; }
+.leaf h3 { font-size: 2.25rem; }
+.leaf-head p { font: 600 1.25rem/1.35 var(--display); text-align: end; }
+.leaf-head span { display: block; }
+.leaf > .leaf-ask { margin: .625rem -1.625rem 0; padding: .5rem 1.625rem .625rem; background: #F9C22E; font: 640 1.5rem/1.15 var(--display); letter-spacing: -.01em; }
+.leaf-foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 2rem; min-height: var(--touch); padding: .375rem 0; line-height: 1.35; }
+.leaf-foot.open { grid-template-columns: 1fr 1fr; align-items: start; padding: .75rem 0 .5rem; }
+.leaf-foot .words { margin-block: -.375rem; font-size: 1.25rem; }
+.leaf-usual { display: grid; grid-template-columns: 19rem minmax(0, 1fr); gap: 0 2rem; margin: .5rem 0 .75rem; }
+
+/* A single paper has the room for larger letters. */
+@media (min-width: 60.01rem) {
+  [data-papers="1"] .leaf { padding: 1.625rem 2rem 1rem; font-size: 1.5rem; }
+  [data-papers="1"] .leaf h3 { font-size: 3rem; }
+  [data-papers="1"] .leaf > .leaf-ask { margin: .875rem -2rem 0; padding: .75rem 2rem .875rem; font-size: 1.875rem; }
+  [data-papers="1"] .leaf-foot { padding-top: 1.25rem; font-size: 1.375rem; }
+}
+
+/* Not our desk and not our paper: an outline. */
+.not-ours .sign, .not-ours .sign::before { border: var(--line) solid var(--ink); border-inline-end: 0; background: none; color: var(--ink); }
+.not-ours .sign { border-top: 0; }
+.quoted { gap: .75rem; padding: 1.25rem 1.625rem; box-shadow: inset 0 0 0 var(--line) var(--ink); }
+.quoted q span { white-space: nowrap; }
+
+/* The signs that can't wait are the paper itself. */
+.leaf .signs { --ground: #FFF; --ink: #1D1B2E; margin: 0; padding: 0; }
+.leaf .signs section { grid-template-columns: 15rem minmax(0, 1fr); column-gap: 2rem; }
+
+/* The papers come out of the hands behind the desks. */
+@media (prefers-reduced-motion: no-preference) {
+  .coming .leaf { animation: hand-over .7s cubic-bezier(.25, .6, .25, 1) both; }
+  .coming .from-site + .from-site .leaf { animation-delay: .12s; }
+}
+@keyframes hand-over { from { transform: translateX(calc(100% - 6rem)); } }
+
+/* Too narrow for all of the picture: those behind their desks stay. */
+@media (max-width: 78rem) {
+  .given { grid-template: auto 1fr / minmax(0, 1fr); }
+  .asker > div:first-child { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-bottom: .75rem; }
+  .asker .btn { flex: none; margin-top: 0; }
+  .visitor { display: none; }
+}
+/* And on a phone they stand above their papers, small. */
+@media (max-width: 60rem) {
+  .given { padding: 0 .75rem; }
+  .asker { padding-inline: calc(var(--side) - .75rem); }
+  .asker h1 { font-size: 1.5rem; }
+  .from-site { display: block; }
+  .clerk { position: static; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; margin: 0; }
+  .clerk img { order: 1; height: 4.5rem; }
+  .sign { margin: 0; padding: .5rem 1rem; }
+  .sign::before { content: none; }
+  .leaf { padding: 1rem 1rem .25rem; }
+  .leaf-head { display: flex; flex-direction: column-reverse; }
+  .leaf-head p { display: flex; justify-content: space-between; }
+  .leaf h3 { font-size: 1.75rem; }
+  .leaf > .leaf-ask { margin-inline: -1rem; padding-inline: 1rem; }
+  .leaf-foot, .leaf-foot.open { grid-template-columns: minmax(0, 1fr); }
+  @keyframes hand-over { from { transform: translateY(calc(-100% + 3rem)); } }
+}
 
 .found-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 1rem 1.25rem; padding: 0 var(--side); }
 .sender { grid-row: span 2; align-self: end; }
@@ -219,19 +301,13 @@
   .found-head .t-label { align-self: end; }
   .found-head .btn { justify-self: start; margin-bottom: .75rem; }
 }
-/* The sender stands on the first card. */
 .found .cards { margin-top: 0; padding: 0 var(--side); }
-.found .cards > :first-child { margin-top: 0; }
-.found .in-english { padding-top: .75rem; border-top: var(--line) solid var(--ink); }
 .found-end { padding: 2.5rem var(--side) 3rem; }
-/* A short card leaves the band of colour below it a finger's breadth above the guide's bar, which looks like a mistake. */
-@media (min-width: 40.01rem) { .found:has(> .onward:not([hidden])) .cards { min-height: calc(100svh - var(--bar, 0px) - var(--head) - 12.45rem); } }
+.found .onward { margin-top: 0; }
 .found .card h2 { max-width: 17em; }
 .found .card p { font-size: var(--t-lead); }
 .found .card p.t-label { font-size: var(--t-label); }
-/* The words of another team's website. */
-.found blockquote { max-width: 28em; text-wrap: pretty; }
-.found blockquote span { white-space: nowrap; }
+.lone { flex: 1; display: flex; flex-direction: column; }
 /* A hospital's figure is short, so there is room below it for the hundred. With too few answers for a
    figure there is nobody to show. */
 .found .cards:has(.stand) { flex: 1; display: grid; }
