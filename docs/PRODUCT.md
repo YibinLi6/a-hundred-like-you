@@ -89,13 +89,13 @@ answer stays on this page."
 ### The answer
 
 > **12 of 100 people like you** could kneel down and get up again with little or no difficulty, about six
-> months after a new knee. 30 more could, but with more difficulty. 58 could not. Some people never try.
+> months after a new knee. 30 more could, but with more difficulty. 58 could not. Some never try it.
 
 Twelve people in colour kneel and plant tulips, thirty pale ones kneel, and the others stand.
 
 - **Who that is.** "Counted from 10,068 women with a disability who could not kneel down and get up again
   before the operation." Every underlined word can be tapped and changed.
-- **How sure.** "Give or take: 10 to 15. One in four who had the operation is counted."
+- **How sure.** "Give or take: 10 to 15. We know the result of one operation in four."
 - **Everyone.** One tap, and 30 kneel. Then back.
 - **The pain.** Nearly everybody had it before the operation, so it stands under every answer: 88 of 100
   had less than before.
@@ -233,12 +233,12 @@ don't know something, we say so.
 
 - These people answered both times and could be matched to their hospital record: about one in four of
   those operated on. Nobody knows how the others did. People who needed help with the form did worse than
-  others who started out alike. If the missing people had done that much worse, it would be 25 of 100 for
-  everyone who was asked about kneeling, and not 30. The page says this number for each goal
+  others who started out alike. If the missing people did worse by as much, the number for everyone who was
+  asked about kneeling would be 25 of 100, not 30. The page says this number for each goal
   ([`who_answers.json`](../research/results/who_answers.json)). In a study of 2009/10, younger people, people
   from poorer areas and people who are not white answered less often.
 - The answers are from about six months after surgery. The records say nothing about later.
-- Nobody here was left without surgery, so this can't say what waiting would do.
+- Everybody here had the operation. So this can't say what happens if you wait.
 - We don't ask about age. The page shows what the figure was at four ages, as long as all regions are
   counted. Where the files don't tell
   the age, it says of how many people that is so.

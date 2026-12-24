@@ -14,7 +14,7 @@ import { fold } from "./quotes.js";
 import { aboutToday, AGAINST, ANY_MORE, AT_FIRST, DENIES, HOW_MANY, itemsOf, NO, NOW_LABEL, NOW_WORD, PAST, TODAY } from "./request-parts.js";
 import { Cast } from "./whose.js";
 
-const SMALL = "(?:a|an|any|the|this|that|her|his|my|their|other|known|registered|official|formal|real|actual|physical|underlying|considered|consider|considers|see|sees|think|thinks|of|herself|himself|myself|themselves|have|having|has|had|be|been|being|got|feel|feels|feeling|felt|suffer|suffers|suffering|from|with|at all|really|particularly|currently|seem|seems|appear|appears|sound|sounds|look|looks|to|as|very|health|medical)";
+const SMALL = "(?:a|an|any|the|this|that|her|his|my|their|other|known|registered|official|formal|real|actual|physical|underlying|considered|consider|considers|see|sees|think|thinks|of|herself|himself|myself|themselves|have|having|has|had|be|been|being|got|history|feel|feels|feeling|felt|suffer|suffers|suffering|from|with|at all|really|particularly|currently|seem|seems|appear|appears|sound|sounds|look|looks|to|as|very|health|medical)";
 const DENIED = new RegExp(`\\b${NO}(?: ${SMALL}){0,6} $`);
 /** After one of these a sentence starts anew, and a "no" before it is about something else. */
 const ANEW = /\b(?:who|that|which|because|since|as|due|with)\b/;

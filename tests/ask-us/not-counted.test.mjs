@@ -46,7 +46,7 @@ const FIRST = [
   ["When can he go back to his usual work after a new knee?", "How long that takes is not counted here.", "H20"],
   ["How many knee replacements have to be done again within ten years?", "Only the first six months are counted here.", "E25"],
   ["How many people had another operation on the same hip five years later?", "Only the first six months are counted here.", "E26"],
-  ["How many can kneel three weeks after a new knee?", "People were asked once after the operation, about six months later.", null],
+  ["How many can kneel three weeks after a new knee?", "People were asked once after the operation, about six months later.", "H21"],
   ["How many can walk far in the long run with a new hip?", "People were asked once after the operation, about six months later.", null],
   ["Do robot-assisted knee replacements give better results?", "Operations with a robot are not counted apart here.", null],
   ["Is a partial knee replacement better than a full one for people who want to kneel?", "Partial and full new knees are not counted apart here.", null],

@@ -6,14 +6,16 @@ import { isCommon } from "./about-what.js";
 import { fold } from "./quotes.js";
 
 const PEOPLE = {
-  woman: "wife|mother|mum|mom|mummy|grandmother|grandma|gran|granny|nan|nana|aunt|auntie|sister|daughter|granddaughter|girlfriend|niece",
-  man: "husband|father|dad|daddy|grandfather|grandad|granddad|grandpa|uncle|brother|son|grandson|boyfriend|nephew",
-  either: "friend|mate|partner|neighbour|neighbor|member|colleague|cousin|relative|client|patient|resident|visitor|user|parent|child|grandchild|dog|cat",
+  woman: "wife|mother|mum|mom|mummy|grandmother|grandma|gran|granny|nan|nana|aunt|auntie|sister|daughter|granddaughter|girlfriend|niece|widow|housewife",
+  man: "husband|father|dad|daddy|grandfather|grandad|granddad|grandpa|uncle|brother|son|grandson|boyfriend|nephew|widower",
+  either: "friend|mate|partner|neighbour|neighbor|member|colleague|cousin|relative|client|patient|resident|visitor|user|caller|customer|guest|parent|child|grandchild|dog|cat",
   helper: "doctor|surgeon|nurse|gp|physio|physiotherapist|consultant|therapist|specialist",
 };
+const ANIMAL = /^(?:dog|cat)$/;
 /** Two words for one person: "Mum ... my mother". */
 const SAME = { mum: "mother", mom: "mother", mummy: "mother", dad: "father", daddy: "father", grandma: "grandmother", gran: "grandmother", granny: "grandmother", nan: "grandmother", nana: "grandmother", grandad: "grandfather", granddad: "grandfather", grandpa: "grandfather", auntie: "aunt", mate: "friend", neighbor: "neighbour" };
 const SEX = { woman: "woman", lady: "woman", female: "woman", man: "man", gentleman: "man", male: "man" };
+const SEX_OF = { woman: "woman", man: "man" };
 const KIND = new Map(Object.entries(PEOPLE).flatMap(([kind, words]) => words.split("|").map((word) => [word, kind])));
 
 /** "Doreen is 74": a word that starts a sentence and does what only people do is a name. */
@@ -35,15 +37,18 @@ const mentionsWith = (names) => new RegExp([
   "(?<her>\\b(?:her|hers)\\b)",
   `(?<he>\\b(?:he|hes|hell|hed(?=${VERB}))\\b)`,
   "(?<his>\\b(?:his|him)\\b)",
+  "(?<self>\\b(?:herself|himself)\\b)",
   "(?<they>\\b(?:they|theyre|theyve)\\b)",
   "(?<that>\\bwho\\b)",
 ].join("|"), "g");
 /** After one of these somebody is not the one the sentence is about: "looks after my dad". */
-const BESIDE = /\b(?:after|for|with|of|about|like|to|from|than|by|at|and|help\w*|lost|visit\w*|see|told|tells?|ask\w*|loves?)(?: \w+)? $/;
+const BESIDE = /\b(?:after|for|with|of|about|like|to|from|than|by|at|and|help\w*|lost|visit(?:s|ed|ing)?|see|told|tells?|ask\w*|loves?)(?: \w+)? $/;
+/** "She walks the dog", "he lifts his grandson": the sentence stays with who does it. */
+const DOES_TO = /\b(?:walk(?:s|ing)?|carr(?:y|ies|ying)|lift(?:s|ing)?|pick(?:s|ing)?(?: up)?|tak(?:e|es|ing)|push(?:es|ing)?|meet(?:s|ing)?|collect(?:s|ing)?|feed(?:s|ing)?|dress(?:es|ing)?|bath(?:e|es|ing)|driv(?:e|es|ing)|hold(?:s|ing)?|hug(?:s|ging)?|chas(?:e|es|ing)|join(?:s|ing)?|mind(?:s|ing)?|play(?:s|ing)? with|keep(?:s|ing)? up with|run(?:s|ning)? after)(?: \w+)? $/;
 /** "She has two sons and asthma." */
 const COUNTED = /\b(?:two|three|four|five|six|\d|several|both|grown up) (?:\w+ )?$/;
-/** "Ron is a member": the same person twice. But not in "how it is for her husband". */
-const SAME_ONE = /\b(?:is|am|im|was|been|be|hes|shes|as)(?: (?!(?:for|with|about|after|to|of|by)\b)\w+)? $/;
+/** "Ron is a member", "the patient is the caller's mother": the same person twice. But not in "how it is for her husband". */
+const SAME_ONE = /\b(?:is|am|im|was|been|be|hes|shes|as)(?: (?!(?:for|with|about|after|to|of|by)\b)\w+)?(?: \w+s)? $/;
 /** In "I was wondering" and "I help my aunt" the person who writes is not the one it is about. */
 const ASKER = /^ (?:(?:just|also|really|only|would|was|am|should|must|do|have|been|now|do not|dont) )*(?:wonder\w*|ask\w*|writ\w*|hop(?:e|ing)|know|think|suppose|believe|guess|curious|clarify|mention|say|add|appreciate|popp\w*|check\w*|heard|hear|read|saw|see|looks? after|cares? for|help|worry|worried|(?:want|like|love|need|trying) to (?:know|ask|hear|say|find))\b/;
 const DIED = /\b(?:died|dead|passed(?: away| on)?|lost (?:my|her|his|our))\b/;
@@ -81,6 +86,8 @@ const DO = /^ (?:(?:else|here|there|also|still|really|actually|(?:of |at )?(?:my
 const THE_PERSON = /^(?:(?:a|an|the|this) (?:\w+ ){0,6}?|(?:\w+ ){0,2})(?:person|woman|man|lady|gentleman|male|female)$/;
 /** "Person: a woman." Behind these labels it says who it is about, and "her sister" is somebody else. */
 const WHO_IT_IS = /^(?:person|patient|who|sex|gender)$/;
+/** Behind these stands who asks. "Caller: son" is never the one it is about, and "User: a woman" is, unless somebody else is named. */
+const WHO_ASKS = /^(?:user|visitor|caller|client|customer|asker|asked by|asking|request(?:er|ed by)|enquirer|from|relation(?:ship)?(?: to (?:the )?(?:patient|person))?)$/;
 /** Behind one of ours it is about them again: "Her husband is disabled. Disability: no." */
 const OUR_LABEL = /^(?:now|today|currently|person|patient|sex|gender|disabled|disability(?: status)?|anxi\w*(?: \w+)*|low mood|other \w+|how long)$/;
 /** But not if whoever it is only asks: "A woman wants to know: her husband can hardly kneel." */
@@ -158,37 +165,53 @@ export class Cast {
     const list = [];
     const latest = this.#known.at(-1);
     for (const { 0: found, index: start, groups: is } of part.text.matchAll(pattern)) {
+      if (start + found.length <= part.heading.length && (WHO_IT_IS.test(part.heading) || WHO_ASKS.test(part.heading))) continue; // "Patient: mother" is one person
       const place = { found, is, list, about, ahead: part.text.slice(0, start), rest: part.text.slice(start + found.length) };
       // "A friend of mine, Margaret", "our neighbour, Mr Aziz": one person.
       const same = list.length ? list.at(-1).end === start - 1 && list.at(-1).who : part.text.replace(/^(?:mr|mrs|ms|miss) /, "") === found && part.joined === "," && latest;
       if (is.word && !KIND.has(is.word) && same && same !== ME && !this.#called.has(is.word)) this.#called.set(is.word, same);
       const works = Boolean(is.word) && WORKS.test(place.rest) && !this.#able(part), isCarer = works && FOR_THEM.test(place.rest);
       const helps = isCarer || (works && Boolean(part.fits || part.goesOn));
-      const [who, { beside = false, does = false, whole = false } = {}] = this.#whoIs(place, part);
+      const [who, { beside = false, does = false, whole = false, owns = false } = {}] = this.#whoIs(place, part);
       if (!who) continue;
+      const title = is.word && /\b(?:mr|mrs|ms|miss) $/.exec(place.ahead)?.[0];
+      if (title && this.#known.includes(who)) who.sex ??= title === "mr " ? "man" : "woman"; // "Mrs Jones, 70"
       if (helps || (beside && list.some((one) => one.who === PEOPLE_ASKED))) this.#along.add(who);
       else if (!beside) [this.#along, this.#carers].forEach((all) => all.delete(who));
       if (isCarer) this.#carers.add(who);
       if (ASKED_FOR.test(this.#said + place.ahead) && who !== PEOPLE_ASKED && who !== ME) this.#askedFor.add(who);
       list.push({ start: whole ? 0 : start, end: start + found.length, who, beside, does, helps });
-      this.#latest = who;
+      if (!owns) this.#latest = who;
     }
     return list;
   }
 
   /**
-   * Whom one word means: [who, { beside, does, whole }]. `beside` is true for somebody the sentence
-   * only mentions, `does` when it goes on with what people in general do, and `whole` when all the
-   * words before it are about them, too: "A disabled man asks about his wife."
+   * Whom one word means: [who, { beside, does, whole, owns }]. `beside` is true for somebody the
+   * sentence only mentions, `does` when it goes on with what people in general do, `whole` when all
+   * the words before it are about them, too, as in "A disabled man asks about his wife", and `owns`
+   * for the user in "the user's mother".
    */
   #whoIs({ found, is, list, about, ahead, rest }, part) {
     const main = list.find(({ beside }) => !beside)?.who;
-    const beside = (BESIDE.test(ahead) && ahead !== "for ") || (Boolean(is.word) && found.endsWith("s") && COUNTED.test(ahead)); // "For my father it is very hard."
+    const isDoneTo = Boolean(is.word) && DOES_TO.test(ahead) && (Boolean(main) || ANIMAL.test(is.word));
+    const beside = isDoneTo || (BESIDE.test(ahead) && ahead !== "for ") || (Boolean(is.word) && found.endsWith("s") && COUNTED.test(ahead)); // "For my father it is very hard."
     if (is.several) return [PEOPLE_ASKED, { does: true }];
-    const isPerson = Boolean(is.group) && !main && THE_PERSON.test(ahead + found), sex = isPerson ? SEX[found] : null, latest = this.#latest;
-    // "She lives with her sister, a disabled woman": that is the sister.
-    if (sex && part.joined === "," && latest !== ME && this.#known.includes(latest) && (latest.sex ?? sex) === sex) {
-      latest.sex = sex;
+    if (is.word && found.endsWith("s") && KIND.has(/^ (\w+)/.exec(rest)?.[1])) return [this.#named(is.word, found), { beside: true, owns: true }];
+    const kin = SEX_OF[KIND.get(is.word)], says = ahead.slice(part.heading.length).trimStart();
+    if (WHO_ASKS.test(part.label) && !main && (kin || (is.group && SEX[found]))) {
+      const who = kin ? this.#named(is.word, found) : this.#seen({ id: "asker", sex: SEX[found] });
+      (kin ? this.#gone : this.#askers).add(who);
+      return [who, { beside: true, whole: true }];
+    }
+    // "A son asks. Person: a woman": that is not the son. But in "I can't kneel. Person: a woman" it is who writes.
+    const isNew = this.#askedFor.size > 0 || !this.#known.includes(ME);
+    if (WHO_IT_IS.test(part.label) && is.group && SEX[found] && !main && isNew && THE_PERSON.test(says + found)) return [this.#meantBy(SEX[found]), { whole: true }];
+    const isPerson = Boolean(is.group) && !main && THE_PERSON.test(ahead + found), sex = isPerson ? SEX[found] : kin, latest = this.#latest;
+    // "She lives with her sister, a disabled woman", "my mother, a nurse", "a man, the visitor's husband": one person each.
+    const isApposed = part.joined === "," && (isPerson || (KIND.has(is.word) && (/s $/.test(ahead) || (ahead === "" && /^an? /.test(found)))));
+    if (isApposed && latest !== ME && this.#known.includes(latest) && (!sex || (latest.sex ?? sex) === sex)) {
+      latest.sex ??= sex ?? null;
       return [latest, { beside: true, whole: true }];
     }
     if (((is.word && !main) || isPerson) && ASKS_ABOUT.test(`${rest} ${this.#next}`)) {
@@ -201,9 +224,11 @@ export class Cast {
       return [main ?? PEOPLE_ASKED, { beside: Boolean(main) || (beside && !isForOthers), does: isForOthers || (!main && DO.test(rest) && (part.asks || !THE_PERSON.test(ahead + found))) }];
     }
     if (is.word) {
-      if (SAME_ONE.test(ahead) && (main ?? about)) return [main ?? about, { beside: true }];
-      // "The user's mother": it is about her.
-      if (found.endsWith("s") && KIND.has(/^ (\w+)/.exec(rest)?.[1])) return [this.#named(is.word, found), { beside: true }];
+      const one = main ?? about;
+      if (SAME_ONE.test(ahead) && one) {
+        if (kin && this.#known.includes(one) && one !== ME) one.sex ??= kin;
+        return [one, { beside: true }];
+      }
       return [this.#named(is.word, found, /^person $/.test(ahead) || found === part.text), { beside: beside && !GOES_ON.test(rest) }];
     }
     if (is.i) return [this.#seen(ME), { beside: ASKER.test(rest) }];
@@ -212,6 +237,11 @@ export class Cast {
     if (is.her || is.his) {
       const alone = /^h(?:ers|im)$/.test(found) || ALONE.test(rest) || (!part.asks && /^ age\b/.test(rest)); // "people her age can't do it"
       return [this.#meantBy(is.her ? "woman" : "man", alone ? main : undefined), { beside: alone }];
+    }
+    if (is.self) {
+      const one = main ?? about;
+      if (this.#known.includes(one) && one !== ME) one.sex ??= found === "herself" ? "woman" : "man";
+      return [one ?? NOBODY, { beside: true }];
     }
     if (is.they) {
       const one = part.asks || list.length ? undefined : this.#known.findLast((who) => who !== ME && !who.sex && !who.helper);
