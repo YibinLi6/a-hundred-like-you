@@ -61,17 +61,22 @@ export async function learnLife(words, text = "") {
   await Promise.all([learnLines(codes.length ? codes : undefined), (!codes.length || codes.includes("en")) && learnEnglish(words)]);
 }
 
-const says = (line, text, codes) => codes.some((code) => new Reading([text], PHRASES.get(code)).mentions(line));
+// Whether a text says what a line of the phrases stands for. The text is read once for all lines.
+const saidIn = (text, codes) => {
+  const readings = codes.map((code) => new Reading([text], PHRASES.get(code)));
+  return (line) => readings.some((reading) => reading.mentions(line));
+};
 // "I don't drive" has the word of a driver in it. But "My wife doesn't drive, so I have to" is one, and so is somebody
 // who can't just now: "With this knee I don't drive any more."
-const doesntDrive = (clause, codes) => says("noDriver", clause, codes) && !says("joint", clause, codes);
 function isNoDriver(text, codes) {
-  const all = clauses(text).map((clause) => clause.text);
-  return all.some((one) => doesntDrive(one, codes)) && !all.some((one) => says("drives", one, codes) && !doesntDrive(one, codes));
+  const all = clauses(text).map((clause) => { const says = saidIn(clause.text, codes); return { doesnt: says("noDriver") && !says("joint"), does: says("drives") }; });
+  return all.some(({ doesnt }) => doesnt) && !all.some(({ does, doesnt }) => does && !doesnt);
 }
-const isOver = (kind, text, codes) => (kind === "works" && says("worked", text, codes)) || (kind === "drives" && isNoDriver(text, codes));
-const tellsOf = (words, kind, text, codes, all) => says(kind, text, codes) || (kind === "works" && codes.includes("en") && words.openly?.tellsOfAJob(text, all));
-const kindsIn = (words, text, codes, all = text) => new Set(KINDS.filter((kind) => tellsOf(words, kind, text, codes, all) && !isOver(kind, text, codes)));
+const isOver = (kind, text, codes) => (kind === "works" && saidIn(text, codes)("worked")) || (kind === "drives" && isNoDriver(text, codes));
+function kindsIn(words, text, codes, all = text) {
+  const says = saidIn(text, codes), tells = (kind) => says(kind) || (kind === "works" && codes.includes("en") && words.openly?.tellsOfAJob(text, all));
+  return new Set(KINDS.filter((kind) => tells(kind) && !isOver(kind, text, codes)));
+}
 
 // The visitor's own words for it: the clause that says it, if one does by itself.
 function quoteFrom(words, sentence, kind, codes) {

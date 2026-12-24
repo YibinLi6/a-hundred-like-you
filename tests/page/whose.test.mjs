@@ -7,6 +7,7 @@ import { sayAnswer } from "../../shared/count/say.js";
 import * as sentences from "../../shared/count/sentences.js";
 import { inEnglish, t } from "../../shared/ui/translate.js";
 import { inRoot, readJson } from "../../tools/files.mjs";
+import { cost } from "../agents/helpers/cost.mjs";
 import { load } from "../agents/helpers/source.mjs";
 import { close } from "../agents/helpers/web.mjs";
 import { World } from "../count/world.mjs";
@@ -163,9 +164,8 @@ test("whoever writes in another language of their own age, joint and wish is not
 
 test("long messages are read at once, whatever is in them", () => {
   for (const piece of ["my mum, my mum's ", "Mum can't and ", "I want my mum to ", "my 82 year old dear poor ", "and because so ", "to my uncle and he ", "she him her his "]) {
-    const from = performance.now();
-    askedFor(piece.repeat(400));
-    assert.ok(performance.now() - from < 300, `${piece}: ${Math.round(performance.now() - from)} ms`);
+    const took = cost(() => askedFor(piece.repeat(400)));
+    assert.ok(took < 300, `${piece}: ${Math.round(took)} ms`);
   }
 });
 

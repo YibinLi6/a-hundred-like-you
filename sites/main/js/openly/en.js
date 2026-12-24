@@ -20,7 +20,7 @@ import { tellsOfAJob } from "./jobs.js";
 import { withoutSlips } from "./slips.js";
 import { isOnlyTold, once, withoutPassing } from "./telling.js";
 import { askedFor, mayAskFor } from "./whose.js";
-import { isAnAnswer, nearestToAWish } from "./wishes.js";
+import { answerIn, isAnAnswer, nearestToAWish, RUNS } from "./wishes.js";
 
 // More words for the questions than the lists have.
 const MORE = {
@@ -49,7 +49,7 @@ const OTHERWISE = {
   socks: /\b(?:trousers|underwear|knickers|underpants|shoelaces?|slippers on|toe nails?|(?:reach|touch|see|get to|cut) my (?:feet|toes|nails)|dress (?:my|him|her)self)\b/,
   sudden: /\b(?:electric shocks?|twinges?|catches me|jabs?|jabbing|like (?:a )?lightning)\b/,
   // The question compares with before. So "like myself" needs "again".
-  better: /\b(?:feel|feeling|be|being) (?:\w+ )?(?:normal|human)\b|\bback to normal\b|\b(?:my|his|her) old self\b|\b(?:like me|(?:like|be|being|feel|feeling|become|for) (?:my|him|her)self) again\b|^everything (?:really|i suppose|please|again)$/,
+  better: /\b(?:feel|feeling|be|being) (?:\w+ )?(?:normal|human)\b|\bback to normal\b|\b(?:my|his|her) old self\b|\b(?:like me|(?:like|be|being|feel|feeling|become|for) (?:my|him|her)self) again\b|^everything (?:really|i suppose|please|again)$|\b(?:have|having|live|living|lead|leading|enjoy|enjoying|back to) (?:an?|my|his|her) (?:\w+ ){0,2}(?:normal|active|full|proper|decent|independent|pain ?free) life\b|\bfeel (?:\d\d|twenty|thirty|forty|fifty|sixty|young|younger|alive|well|fit|strong) again\b/,
   result: /\bregret(?:s|ted|ting)?\b|\bwish(?:es|ed)? (?:that )?(?:i|he|she|they|we|you)(?:d| had)? (?:never|not) (?:had|bothered|gone (?:for|through|ahead|in)|let|agreed)\b/,
   wound: /\b(?:stuff|fluid|pus|yellow|leak\w*|ooz\w*|weep\w*|bleed\w*) (?:\w+ ){0,4}(?:dressing|bandage|wound|scar|cut)\b|\b(?:dressing|bandage|wound|scar|cut) (?:\w+ ){0,3}(?:leak\w*|ooz\w*|weep\w*|smells?|open(?:ed)? up)\b/,
   again: /\bwill (?:it|they|this) last\b|\b(?:go|gone|going|goes|went|been) back in(?:to theatre)? (?:twice|again|to fix)\b|\btook it out\b|\b(?:redone|redoing)\b|\bwear(?:s|ing)? out\b(?! of\b)|\bcome loose\b|\bloosen\w*\b|\bdone (?:twice|again)\b/,
@@ -123,7 +123,7 @@ const COMPANY_HERE = {
 const HERE = {
   dancing: { also: /\b(?:quickstep|waltz\w*|tango|foxtrot|jive|jiving|ceilidhs?|salsa|zumba|rumba|bhangra|garba)\b/ },
   swimming: { also: /\bsw[au]m/ },
-  jogging: { not: /\brunning since\b/ },
+  jogging: { not: new RegExp(`\\brunning since\\b|\\b${RUNS}|\\bruns? (?:(?:a|the|my) (?:\\w+ )?(?:temperature|fever|risk|bath|tap)|out|late|low|short|hot|in (?:the|my|our) family)\\b`) },
   tennis: { also: /\b(?:5|five|6|six|7|seven) ?a ?side\b/, not: /\b(?:the|of) bowls\b/ },
   skiing: { also: /\b(?:snowboard\w*|sledg\w+)\b/ },
   holiday: { also: /\b(?:holidays|vacation|cruises?|trips? to)\b/, not: /\bflying (?:around|about|round)\b/ },
@@ -177,6 +177,12 @@ const POINTS_TO_THE_HIP = /^(?!.*\b(?:knee|hip)s?\b).*\b(?:groin|dysplasia)\b/;
 // "To do the gutters" and "it hurts when I get up" ask nothing, though agents/asks.js has to look into them.
 const ASKS_IN_PASSING = /\b(?:can|could|should|will|would|may|am|is|are|does|did|do) (?:i|we|she|he|they|you)\b|\b(?:does|will|would|is|can|could|should) it\b|\b(?:wonder\w*|(?:to|dont|not) know|tell me|asking|ask|sure|no idea|find out|curious) (?:\w+ ){0,3}(?:if|whether|what|when|how|who|which|where|why)\b/;
 const asks = (sentence) => asksOpenly(sentence) || ASKS_IN_PASSING.test(fold(sentence).text);
+
+// "What are my chances of walking without a stick?" "Do people sleep better afterwards?" That is what our figures say, and no
+// card knows better. How long a new joint lasts, or how it is after three weeks, is another question.
+const CHANCES = /\b(?:chances?|odds|likelihood|probability)\b|\bhow (?:likely|many (?:people|patients|of (?:us|them|you)|women|men))\b|\bwhat (?:percentage|proportion|share) of (?:people|patients|women|men)\b|^do (?:most |many |some |other )?(?:people|patients|others)\b/;
+const HOW_LONG = /\b(?:years?|lasts?|decades?|days?|weeks?|(?<!\b(?:6|six) )months?)\b/;
+const asksHowItWent = (sentence) => CHANCES.test(sentence) && !HOW_LONG.test(sentence);
 
 const folded = (text) => fold(text).text;
 const mended = (text) => withoutSlips(folded(text));
@@ -239,10 +245,10 @@ export default class Openly {
     const forThem = isClear ? askedFor(text) : null, isForThem = isClear && (forThem ?? mayAskFor(text)) !== null, fromElsewhere = new Set();
     let job = null, bad = null, can = null;
     let answers = isClear; // "Walk without a stick, climb a gate, swim": a row of answers to what the box asks
-    const inPlain = once(plainly), isAsked = once(isQuestion);
+    const inPlain = once(plainly), isAsked = once(isQuestion), answer = isClear && !isAsked(text) ? answerIn(whole) : null;
     for (const { clause, sentence, isFirst } of inSentences(text)) {
-      const quote = withoutOpening(clause).text, plain = plainly(clause.text), told = withoutPassing(plain), said = isForThem ? told.replace(THEY_DO, "$1$2") : told, around = inPlain(sentence);
-      answers = (answers || isFirst) && isAnAnswer(plain) && !endsAsking(sentence); // not "making love, which position"
+      const quote = withoutOpening(clause).text, plain = plainly(clause.text), told = plain === whole && answer ? answer : withoutPassing(plain), said = isForThem ? told.replace(THEY_DO, "$1$2") : told, around = inPlain(sentence);
+      answers = (answers || isFirst) && isAnAnswer(told === answer ? told : plain) && !endsAsking(sentence); // not "making love, which position"
       if (KILLING.test(plain)) bad ??= { question: `${joint}-pain`, quote, strong: false };
       if (!job && !(forThem && OF_MINE.test(plain)) && tellsOfAJob(plain, around, whole)) job = { question: work, quote, strong: false };
       const isFigure = FROM_ELSEWHERE.test(plain) || (FROM_ELSEWHERE.test(around) && !nearestToAWish(plain, joint));
@@ -275,11 +281,15 @@ export default class Openly {
     return [...all, ...unasked].some(own) ? { goals: all.filter(own), unasked: unasked.filter(own) } : { goals: all, unasked };
   }
 
-  /** Whether they tell a goal beside a question: "I can't sit cross-legged for my prayers. Will this give it back?" */
+  /**
+   * Whether they tell a goal beside a question, "I can't sit cross-legged for my prayers. Will this give it back?", or ask
+   * for what our own figures say about one.
+   */
   tellsAGoal(text, joint) {
-    const told = sentencesIn(text).filter((sentence) => !asks(sentence)), { goals, unasked } = this.match(told.join(" "), joint);
+    const all = sentencesIn(text), told = all.filter((sentence) => !asks(sentence)), { goals, unasked } = this.match(told.join(" "), joint);
     if (goals.some(({ strong }) => strong) || unasked.some(({ closest }) => closest.length > 0)) return true;
-    return goals.length > 0 && told.some((sentence) => nearestToAWish(mended(sentence), joint)); // "I'd like to golf"
+    if (goals.length && told.map(mended).some((sentence) => isAnAnswer(sentence) || nearestToAWish(sentence, joint))) return true; // "I'd like to golf"
+    return all.some((sentence) => asksHowItWent(mended(sentence)) && this.match(sentence, joint).goals.length > 0);
   }
 
   /** Whether a sentence of a text tells of a job that they have now. */
