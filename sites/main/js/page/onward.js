@@ -11,7 +11,8 @@ export function onward(page) {
   const element = el("section", { class: "onward" }, button, fridge);
   return {
     element,
-    draw({ question }) {
+    /** `small` is a button that says the same at another place. */
+    draw({ question }, small = null) {
       const { place, say } = page.after(question.id);
       const next = page.visit.questions.get(place.question);
       element.classList.toggle("paper-next", !next);
@@ -19,7 +20,8 @@ export function onward(page) {
       element.removeAttribute("style");
       if (next) for (const [key, colour] of Object.entries(colours(next.scene))) element.style.setProperty(key, colour);
       fill(button, el("span", { class: "t-title" }, say), next && person(next, { size: 260 }));
-      button.onclick = () => page.places.go(place);
+      if (small) fill(small, say);
+      for (const one of [button, small]) if (one) one.onclick = () => page.places.go(place);
     },
   };
 }

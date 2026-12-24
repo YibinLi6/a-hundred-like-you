@@ -66,11 +66,16 @@ const footer = (page) => textOf(page, "#sheet .table .paper footer").then((text)
 /** The small sheets, one for each study: "stands", "gone", or "" for one that nobody has looked up. */
 const sheetsIn = (page) => page.locator("#sheet .sheets span").evaluateAll((all) => all.map(({ className }) => className));
 const asksOn = (page) => page.locator("#sheet .table .paper").first().locator(".asks > ul > li").evaluateAll((all) => all.map(({ dataset }) => dataset.id));
-/** Waits until CiteGuard has answered, or won't any more. */
+/** Waits until CiteGuard has answered, or won't any more. After a reload the box is not there at once. */
 const settled = (page) => page.waitForFunction(() => {
   const all = document.querySelector("#sheet .still-stands");
-  return !all.style.minHeight && !all.hidden;
+  return all && !all.hidden && !/has looked up \d|ha consultado \d|已经查了\d/.test(all.textContent);
 }, null, { timeout: 20_000 });
+/** The buttons and links in a part of the window. */
+const controlsIn = (page, { x, y, width, height }) => page.evaluate(([left, top, right, bottom]) => [...document.querySelectorAll("#sheet :is(button, a, summary)")].filter((one) => {
+  const box = one.getBoundingClientRect();
+  return one.checkVisibility() && box.left < right && box.right > left && box.top < bottom && box.bottom > top;
+}).map((one) => one.textContent), [x, y, x + width, y + height]);
 
 export function studies(world) {
   async function open(t, { code = "en", goals = code === "en" ? BOTH : BOTH.slice(0, 1), kept = visitWith(goals, { taps: { sex: "woman", disability: "yes" }, asked: goals }), ...options } = {}) {
@@ -128,12 +133,13 @@ export function studies(world) {
     assert.doesNotMatch(await page.evaluate(() => JSON.stringify({ ...sessionStorage })), words);
   });
 
-  test("while it looks, one study after the other gets its tick, and nothing below moves up under a second tap", async (t) => {
-    const { page } = await open(t, { ...PHONE, site: { wait: 900 } }), change = page.getByRole("button", { name: "Change something" });
+  for (const [name, size, twice] of [["a laptop", {}, (page, button) => button.dblclick()], ["a phone", PHONE, tapTwice]]) test(`while it looks, on ${name}, one study after the other gets its tick, and nothing below moves up under a second tap`, async (t) => {
+    const { page } = await open(t, { ...size, site: { wait: 900 } }), change = page.getByRole("button", { name: "Change something" });
+    await page.waitForLoadState("networkidle");
     await part(page).scrollIntoViewIfNeeded();
-    const at = () => change.evaluate((one) => one.getBoundingClientRect().top + scrollY), before = await at();
-    await tapTwice(page, ask(page));
-    assert.ok(/^#\/sheet$|sheet/.test(await page.evaluate(() => location.hash)) || await page.locator("#sheet").isVisible(), "they are still here");
+    const at = () => change.evaluate((one) => one.getBoundingClientRect().top + scrollY), before = await at(), place = await ask(page).boundingBox();
+    await twice(page, ask(page));
+    assert.ok(await page.locator("#sheet").isVisible(), "they are still here");
     // The words and the ticks in one look: between two looks the next study can come in.
     const look = () => page.evaluate(() => [document.querySelector("#sheet .still-stands .t-label").textContent.replace(/\s+/g, " "), [...document.querySelectorAll("#sheet .sheets span")].map(({ className }) => className)]);
     const seen = [];
@@ -146,6 +152,14 @@ export function studies(world) {
     assert.ok(new Set(seen.map(([text]) => text)).size >= 2, "it counts up");
     await settled(page);
     assert.equal((await logOf(page)).length, 1, "a second tap asks nobody again");
+    // Somebody can tap again as late as this. So the place where the button was stays empty for as long as they are here.
+    const gap = () => change.evaluate((one) => one.getBoundingClientRect().top - document.querySelector("#sheet .still-stands > [tabindex]").getBoundingClientRect().bottom);
+    assert.deepEqual([await at() >= before - 1, await controlsIn(page, place), await gap() > 64], [true, [], true], "nothing has moved up to where the button was");
+    await change.click();
+    await scene(page, "heard");
+    await page.goBack();
+    await scene(page, "sheet");
+    assert.ok(await gap() < 40, `whoever comes back finds ${await gap()} empty pixels`);
   });
 
   test("a withdrawn study is told first and in plain words, and its question leaves the page", async (t) => {
