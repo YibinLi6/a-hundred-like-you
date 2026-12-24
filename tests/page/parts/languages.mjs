@@ -33,7 +33,7 @@ const SPANISH = {
 /** Words that hardly a sentence of ours does without in English, and that no other language of the page has. */
 const ENGLISH = "(?<![\\p{L}\\p{N}])(?:the|and|of|you|your|with|were|this|that|what|have|from|people|could|who)(?![\\p{L}\\p{N}])";
 /** Where English may stand: the way back to it, a desk's own cards, names of others, the words that go out, and the surgeon's copy. */
-const MAY_BE_ENGLISH = "#language, #name, #help article, #weeks article, .card, a[lang=en], .sent, .paper .english, .paper .sources, .paper[lang^=en], .asked ul[lang=en], .asked pre, .address, .trial";
+const MAY_BE_ENGLISH = "#language, #name, #help article, #weeks article, .card, a[lang=en], .own > [lang=en], .search [lang=en], .sent, .paper .english, .paper .sources, .paper[lang^=en], .asked ul[lang=en], .asked pre, .address, .trial";
 
 /** Texts in sight that somebody who reads no English can't read, with the names that a screen reader says. */
 const strange = (page) => page.evaluate(([words, may]) => {
