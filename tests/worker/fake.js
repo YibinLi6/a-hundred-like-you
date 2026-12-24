@@ -11,6 +11,8 @@ export const RELAY = "https://relay.example";
 export const GEMMA = "@cf/google/gemma-4-26b-a4b-it";
 export const GLM = "@cf/zai-org/glm-4.7-flash";
 export const GPT_OSS = "@cf/openai/gpt-oss-20b";
+/** Eight calls of our own pages on 23 December 2026: the size of the request, and the tokens in and out that Workers AI counted. */
+export const OUR_CALLS = [[4747, 1120, 24], [3811, 863, 21], [6006, 1405, 28], [5557, 1309, 55], [5717, 1345, 24], [1899, 414, 25], [6085, 1415, 60], [2876, 692, 43]];
 export const SYSTEM = { role: "system", content: "You are the guide of A Hundred Like You. Be brief." };
 
 /** What wrangler.jsonc says. */

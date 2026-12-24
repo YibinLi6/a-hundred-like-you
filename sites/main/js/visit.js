@@ -13,9 +13,12 @@ import { readReference } from "../guard/references.js";
 import { outOfHundred } from "../kit/lib/answer.js";
 import { readFinding } from "./proposal.js";
 import { learn, sentencesIn } from "./sentences.js";
+import { since } from "./since.js";
 import { Paper, pickQuestions, readyQuestions } from "./sheet-questions.js";
 
 export const SCENES = ["arrive", "heard", "about", "answer", "sheet"];
+/** Everything after these is about one question, and so about one joint. */
+const BEFORE_THE_QUESTIONS = ["arrive", "heard"];
 export const MAX_GOALS = 6;
 
 // The order of asking. Matching follows the catalogue instead.
@@ -45,6 +48,11 @@ const overlap = (one, other) => {
   return a !== "" && b !== "" && (a.includes(b) || b.includes(a));
 };
 
+const namesOf = ({ leftOut }) => leftOut.map(({ name }) => name);
+
+// A picture that somebody tapped for one joint says nothing about the other when nobody was asked about it there.
+const hasWords = ({ quote, question }) => Boolean(quote || question);
+
 export class Visit extends Emitter {
   #taps = new Map();
   #goals = [];
@@ -53,11 +61,12 @@ export class Visit extends Emitter {
   #nextGoal = 1;
   #answers = new Map();
   #choices = new Map(); // question id > the group the visitor chose, kept over a new count
-  #cards = [];
-  #figures = [];
-  #everyones = new Map(); // question id > the count of everybody's answers, without the visitor's own
+  #cards = new Map(); // ref > the card, or null while its desk has not sent it
+  #figures = new Map(); // ref > what the chosen hospital's desk said
+  #everyones = new Map(); // question id > the count of everybody's answers, without the visitor's own. leftOut names the regions that are not in it
   #hospital = null;
   #paper = new Paper();
+  #isStillAsked = () => true; // whether the list that an agent writes the sheet from is still about this joint
   #spoken = null; // the language of the page, unless it is English
 
   /**
@@ -96,9 +105,15 @@ export class Visit extends Emitter {
     if (!typed || findsKey(typed)) return false;
     this.words.push(typed);
     this.finder.hear(typed);
-    const joint = this.finder.jointIn(typed);
-    if (joint && !this.#jointByTap) this.#useJoint(joint);
+    // A tap counts more than a knee in a story. "It's my hip" is as good as a tap.
+    const joint = this.finder.jointIn(typed), isPlain = this.finder.isOnlyTheJoint(typed);
+    const isAnother = joint !== null && joint !== this.#joint && (isPlain || !this.#jointByTap);
+    if (isAnother) this.#useJoint(joint);
+    this.#jointByTap ||= isPlain;
     this.#changed("words");
+    if (!isAnother) return true;
+    this.#changed("joint");
+    if (!BEFORE_THE_QUESTIONS.includes(this.scene)) this.go("heard"); // there they see what became of their goals
     return true;
   }
 
@@ -127,28 +142,27 @@ export class Visit extends Emitter {
   #useJoint(joint) {
     if (this.#joint === joint) return;
     this.#joint = joint;
+    const { finder } = this, move = (id) => (id ? finder.forJoint(id, joint) : null);
     for (const goal of this.#goals) {
-      const move = (id) => this.finder.forJoint(id, joint);
-      goal.closest = goal.closest.map(move).filter(Boolean);
-      if (!goal.question) {
-        // Socks are no question for a knee. For a hip they are one, and it is the visitor's own.
-        const asked = this.finder.match(goal.quote || "", joint).goals.find(({ strong }) => strong);
-        if (asked) Object.assign(goal, { question: asked.question, closest: [] });
-        continue;
-      }
-      const question = move(goal.question);
-      // Kneeling was asked about knees only, socks about hips only.
-      if (!question) goal.closest = this.finder.neverAsked(goal.quote || "", joint) || [];
-      goal.question = question;
+      const words = goal.quote ?? "", before = goal.question ?? goal.other;
+      // Socks are no question for a knee. For a hip they are one, and it is the visitor's own.
+      goal.question = before ? move(before) : finder.match(words, joint).goals.find(({ strong }) => strong)?.question ?? null;
+      goal.closest = goal.question ? [] : goal.closest.map(move).filter(Boolean);
+      delete goal.other;
+      // Kneeling was asked about knees only, socks about hips only. The question comes back with its joint.
+      if (before && !goal.question) Object.assign(goal, { other: before, closest: finder.neverAsked(words, joint) || [] });
     }
     this.#goals = this.#goals.filter((goal, i) => !goal.question || this.#goals.findIndex((other) => other.question === goal.question) === i);
+    this.question = move(this.question);
+    this.#paper.unwrite();
+    if (this.sheet) this.#layOut();
   }
 
   // --- Goals -----------------------------------------------------------------------
 
   /** [{ id, quote, question|null, closest, state: "heard"|"kept"|"dropped", by }] */
   get goals() {
-    return this.#goals.map((goal) => ({ ...goal, closest: [...goal.closest] }));
+    return this.#goals.filter(hasWords).map((goal) => ({ ...goal, closest: [...goal.closest] }));
   }
 
   #goal(id) {
@@ -158,7 +172,7 @@ export class Visit extends Emitter {
   }
 
   #open() {
-    return this.#goals.filter((goal) => goal.state !== "dropped");
+    return this.#goals.filter((goal) => hasWords(goal) && goal.state !== "dropped");
   }
 
   #addGoal({ quote, question = null, closest = [], by, state = "heard", from = null }) {
@@ -290,15 +304,17 @@ export class Visit extends Emitter {
 
   /**
    * The visitor taps a question. `from` is the goal nobody was asked about that this one
-   * stands in for, `by` is "agent" when an agent did it for them. Returns the goal.
+   * stands in for, `by` is "agent" when an agent did it for them. It is always the question for
+   * the visitor's joint. Returns the goal.
    */
   add(questionId, { from = null, by = "tap" } = {}) {
-    const question = this.questions.get(questionId);
-    if (!question) throw new RangeError(`There is no question ${questionId}.`);
-    if (!this.#joint) this.#useJoint(question.joint);
-    const known = this.#goals.find((goal) => goal.question === questionId);
+    if (!this.questions.has(questionId)) throw new RangeError(`There is no question ${questionId}.`);
+    if (!this.#joint) this.#useJoint(this.questions.get(questionId).joint);
+    const question = this.finder.forJoint(questionId, this.#joint);
+    if (!question) throw new RangeError(`Nobody with a new ${this.#joint} was asked about ${questionId}.`);
+    const known = this.#goals.find((goal) => goal.question === question);
     if (known) known.state = "kept";
-    const goal = known || this.#addGoal({ quote: null, question: questionId, by, state: "kept", from });
+    const goal = known || this.#addGoal({ quote: null, question, by, state: "kept", from });
     this.#changed("goals");
     return { ...goal };
   }
@@ -397,15 +413,16 @@ export class Visit extends Emitter {
    * Counts the people like the visitor for one question. Returns the Answer of
    * shared/count, or { missing: [names] } while taps are open. The count for everyone
    * (group "everyone") needs no taps. Without a group it shows the one the visitor chose
-   * last, or "like_me". onRegion hears from each region as it answers.
+   * last, or "like_me". onRegion hears from each region as it answers. `again` asks the
+   * regions once more that did not. Without it nobody waits for them a second time.
    */
-  async answer(questionId, { onRegion, group = null } = {}) {
+  async answer(questionId, { onRegion, group = null, again = false } = {}) {
     const question = this.questions.get(questionId);
     if (!question) throw new RangeError(`There is no question ${questionId}.`);
     const missing = this.toAsk(questionId).map((ask) => ask.name);
     if (missing.length && group !== "everyone") return { missing };
     if (!this.count) throw new Error("The desks' tables are not open yet. Please wait a moment and try again.");
-    await this.count.table(questionId, { onRegion });
+    await this.count.table(questionId, { onRegion, again });
     const answer = this.count.answer(questionId, this.#aboutMe(question));
     const choice = this.#choices.get(questionId);
     const step = answer.steps[choice?.step] ? choice.step : answer.chosen;
@@ -473,7 +490,7 @@ export class Visit extends Emitter {
     const numbers = {};
     const put = (ref, step) => { numbers[ref] = inHundred(step, language); };
     for (const [id, everyone] of this.#everyones) put(`everyone:${id}`, everyone);
-    for (const { ref, figure, usual } of this.#figures) {
+    for (const { ref, figure, usual } of this.#figures.values()) {
       if (figure) put(ref, { share: figure.of100 / 100 });
       if (usual) Object.assign(numbers, { [`${ref}:usual`]: inHundred({ share: usual.usual / 100 }, language), [`${ref}:low`]: String(usual.low), [`${ref}:high`]: String(usual.high) });
     }
@@ -492,34 +509,31 @@ export class Visit extends Emitter {
 
   /** The cards on the page: [{ ref, goal, title, says, ... }]. */
   get cards() {
-    return this.#cards.map((card) => ({ ...card }));
+    return [...this.#cards.values()].filter(Boolean).map((card) => ({ ...card, goal: this.#goalFor(card.goals)?.id ?? null }));
   }
 
-  /** Fetches cards from the desk that owns them and shows them. Returns { shown, refused }. */
+  /** The goal that a card or a figure for some questions belongs to. One that was left out only when no other does. */
+  #goalFor(ids) {
+    const isIts = ({ question }) => question && list(ids).includes(question);
+    return this.#open().find(isIts) ?? this.#goals.find(isIts);
+  }
+
+  /** Fetches cards from the desks that own them. Each is on the page as soon as it is there. Returns { shown, refused }. */
   async showCards(refs) {
-    const shown = [];
-    const refused = [];
-    for (const ref of [...new Set(list(refs).map((raw) => readReference(raw)?.ref ?? String(raw)))]) {
-      if (this.#cards.some((card) => card.ref === ref)) {
-        shown.push(ref);
-        continue;
-      }
-      const card = await this.partners?.card(ref).catch(() => null);
-      if (!card) {
-        refused.push({ ref, why: "The desk has no such card." });
-        continue;
-      }
-      const goal = this.#open().find((item) => item.question && list(card.goals).includes(item.question));
-      this.#cards.push({ ...card, ref, goal: goal?.id ?? null });
-      shown.push(ref);
-    }
-    if (shown.length) this.#changed("cards");
-    return { shown, refused };
+    const wanted = [...new Set(list(refs).map((raw) => readReference(raw)?.ref ?? String(raw)))];
+    const there = await Promise.all(wanted.map((ref) => this.#bringCard(ref)));
+    return { shown: wanted.filter((_, i) => there[i]), refused: wanted.filter((_, i) => !there[i]).map((ref) => ({ ref, why: "The desk has no such card." })) };
   }
 
-  hideCard(ref) {
-    this.#cards = this.#cards.filter((card) => card.ref !== ref);
+  /** Returns whether the card is on the page now. */
+  async #bringCard(ref) {
+    if (this.#cards.get(ref)) return true;
+    this.#cards.set(ref, null); // it has its place already, so it comes once, however many ask for it
+    const card = await this.partners?.card(ref).catch(() => null);
+    if (!card) return !this.#cards.delete(ref);
+    this.#cards.set(ref, { ...card, ref });
     this.#changed("cards");
+    return true;
   }
 
   /** The hospital the visitor picked: { code, name, town, url }, or null. */
@@ -531,7 +545,7 @@ export class Visit extends Emitter {
     const hospital = code === null ? null : this.partners?.hospital(code);
     if (hospital === undefined) throw new RangeError(`There is no desk for ${code}.`);
     this.#hospital = hospital;
-    this.#figures = this.#figures.filter((figure) => figure.code === code);
+    for (const [ref, figure] of this.#figures) if (figure.code !== code) this.#figures.delete(ref);
     this.#changed("hospital");
   }
 
@@ -541,29 +555,32 @@ export class Visit extends Emitter {
    *            where, maybeTheForm? } as in sayChance of shared/count/say-chance.js. Its figure
    *            should not stand without this. Null when it could not be read, or when this hospital
    *            is not compared
-   *   england  the group of everyone in all regions: { people, share, ... }, for a hospital without a
-   *            figure. Null when no region can be reached
+   *   england  the group of everyone in all regions: { people, share, leftOut, ... }, for a hospital
+   *            without a figure. leftOut are the names of the regions that are not in it. Null when no
+   *            region can be reached
    * figure is null when too few people answered there.
    */
   get figures() {
-    return this.#figures.map((figure) => ({ ...figure }));
+    return [...this.#figures.values()].map((figure) => ({ ...figure }));
   }
 
   /**
    * Fetches one figure of the chosen hospital, such as "RRF:knee-kneel", and shows it.
-   * Null when the reference is not one of that hospital's. A desk that could not be read
-   * comes back with ok: false and is not shown.
+   * Null when the reference is not one of that hospital's, or when they have said meanwhile that it is
+   * another one. A desk that could not be read comes back with ok: false and is not shown.
    */
   async showHospital(ref) {
     const reference = readReference(ref);
     if (reference?.kind !== "hospital" || reference.code !== this.#hospital?.code || !this.questions.has(reference.question)) return null;
-    const known = this.#figures.find((figure) => figure.ref === reference.ref);
+    const known = this.#figures.get(reference.ref);
     if (known) return { ...known };
     const { code, question } = reference;
+    const isStill = since(() => this.#hospital?.code);
     const [own, usual, england] = await Promise.all([this.partners.figure(code, question), this.partners.usual(code, question), this.#everyone(question)]);
+    if (!isStill()) return null;
     const figure = { ...own, usual: own.figure ? usual : null, england, ref: reference.ref, question };
-    if (own.ok && !this.#figures.some((one) => one.ref === figure.ref)) {
-      this.#figures.push(figure);
+    if (own.ok) {
+      this.#figures.set(figure.ref, figure);
       this.#changed("figures");
     }
     return { ...figure };
@@ -571,31 +588,48 @@ export class Visit extends Emitter {
 
   /** Counts everybody's answers to some questions, for the references [everyone:...]. Returns whether all could be counted. */
   async countEveryone(ids) {
-    return (await Promise.all(ids.map((id) => this.#everyone(id)))).every(Boolean);
+    return (await Promise.all(ids.map((id) => this.#everyone(id, { again: true })))).every(Boolean);
   }
 
-  async #everyone(questionId) {
-    if (this.#everyones.has(questionId)) return this.#everyones.get(questionId);
+  // What lacks a region has to do for now, and with `again` that region is asked once more.
+  async #everyone(questionId, { again = false } = {}) {
+    const known = this.#everyones.get(questionId) ?? null;
+    if (known && !(again && known.leftOut.length)) return known;
     try {
-      await this.count.table(questionId);
-      const { everyone } = this.count.answer(questionId);
-      if (!everyone.people) return null;
-      this.#everyones.set(questionId, everyone);
-      return everyone;
+      await this.count.table(questionId, { again });
+      const { everyone, regions } = this.count.answer(questionId);
+      if (!everyone.people) return known;
+      const all = { ...everyone, leftOut: namesOf(regions) };
+      this.#everyones.set(questionId, all);
+      return all;
     } catch {
-      return null; // the page says what it can without it
+      return known; // the page says what it can without it
     }
+  }
+
+  /** The names of the regions that are not in everybody's figures for some questions, as numbers() has them. */
+  leftOutOf(ids) {
+    const inAnswer = (id) => { const answer = this.#answers.get(id)?.answer; return answer?.everyone.people && namesOf(answer.regions); };
+    return [...new Set(ids.flatMap((id) => inAnswer(id) || this.#everyones.get(id)?.leftOut || []))];
   }
 
   /** Every card and figure the page can show, for the guard. */
   references() {
-    return [...this.#cards.map((card) => card.ref), ...this.#figures.map((figure) => figure.ref)];
+    return [...this.cards.map((card) => card.ref), ...this.#figures.keys()];
   }
 
   // --- The sheet -------------------------------------------------------------------
 
+  // Not on the sheet: what belongs to a goal that was left out, and what is about the other joint only.
+  #isWanted(ids) {
+    const goal = this.#goalFor(ids);
+    if (goal) return goal.state !== "dropped";
+    return !ids.length || !this.#joint || ids.some((id) => this.questions.get(id)?.joint === this.#joint);
+  }
+
   #ready() {
-    return readyQuestions({ goals: this.#open(), cards: this.#cards, figures: this.#figures, finder: this.finder, told: this.text });
+    const cards = this.cards.filter((card) => this.#isWanted(list(card.goals))), figures = this.figures.filter(({ question }) => this.#isWanted([question]));
+    return readyQuestions({ goals: this.#open(), cards, figures, finder: this.finder, told: this.text });
   }
 
   /**
@@ -603,6 +637,7 @@ export class Visit extends Emitter {
    * [{ id, kind, goal, about, asked, ask }]. ask is a question in English that fits without any AI.
    */
   material() {
+    this.#isStillAsked = since(() => this.#joint);
     return pickQuestions(this.#ready(), this.#open(), this.#paper.wishes).questions;
   }
 
@@ -611,6 +646,7 @@ export class Visit extends Emitter {
    * Returns { accepted: [{ ask, askEn, source, goal }], refused: [{ ask, why }] }.
    */
   async writeSheet(proposal = {}) {
+    if (!this.#isStillAsked()) return { accepted: [], refused: [{ ask: "", why: `The visitor has said meanwhile that it is their ${this.#joint}.` }] };
     const { guard } = await import("../guard/guard.js"); // an agent writes it, so the guard is here by now
     const result = this.#paper.write(proposal, this.#ready(), { typed: this.text, theirs: this.finder.language, guard });
     if (result.accepted.length) this.#layOut();
@@ -672,12 +708,12 @@ export class Visit extends Emitter {
       words: [...this.words],
       joint: this.#joint,
       jointByTap: this.#jointByTap,
-      goals: this.goals,
+      goals: this.#goals.map((goal) => ({ ...goal })), // also those that wait for their joint
       taps: [...this.#taps],
       choices: [...this.#choices],
-      cards: this.#cards.map((card) => card.ref),
+      cards: [...this.#cards.keys()],
       hospital: this.#hospital?.code ?? null,
-      figures: this.#figures.map((figure) => figure.ref),
+      figures: [...this.#figures.keys()],
       sheet: this.sheet && this.#paper.snapshot(),
       scene: this.scene,
       question: this.question,
@@ -696,8 +732,8 @@ export class Visit extends Emitter {
     this.#taps = new Map(taps.filter(([name, value]) => value === null || this.#askNamed(name)?.includes(value)));
     this.#answers.clear();
     this.#choices = new Map(choices);
-    this.#cards = [];
-    this.#figures = [];
+    this.#cards.clear();
+    this.#figures.clear();
     this.#hospital = (hospital && this.partners?.hospital(hospital)) || null;
     this.#paper = new Paper(sheet ?? {});
     this.sheet = null;
@@ -717,7 +753,7 @@ export class Visit extends Emitter {
       joint: this.#joint || "not said yet",
       question: this.question,
       goals: this.#open().map((goal) => ({ id: goal.id, quote: goal.quote, question: goal.question, ...(goal.question ? {} : { never_asked: true, closest: goal.closest }), state: goal.state })),
-      cards: this.#cards.map((card) => ({ ref: card.ref, title: card.title })),
+      cards: this.cards.map((card) => ({ ref: card.ref, title: card.title })),
       sheet: this.sheet ? "written" : "not written",
     };
   }

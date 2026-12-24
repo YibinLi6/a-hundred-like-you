@@ -18,6 +18,8 @@ const isPlaceFor = ({ scene, view }) => scene === "answer" && (!view || view ===
 const PAGE = 2 / 3;
 /** and the people this share of the place they had above the message box, */
 const SHARE = .56;
+/** on a phone nearly all of it, so that most offers take the place of the message box and nothing on the page moves, */
+const PHONE = matchMedia("(max-width: 40rem)"), ON_PHONE = .9;
 /** but, if they had as much, no less than this, in pixels. */
 const CROWD = 88;
 /** The looks of an offer, from the highest to the lowest: with the slips, without them, and in one row as high as the message box. */
@@ -123,16 +125,16 @@ export function offers({ agents, stage, ask, write, read, keepRoom }) {
   }
 
   /**
-   * The hundred are the answer, so the offer takes the highest look that leaves them enough. Where the slips
-   * would cover too much there is no "Ask" either: both come with one more tap.
+   * The hundred are the answer, so the offer takes the highest look that leaves them enough, and the switch and the
+   * next step in sight if they were. Where the slips would cover too much there is no "Ask" either: both come with one more tap.
    */
   function fit() {
     if (!element.offsetHeight || isGoing) return;
     // Below the people the page goes on, and when they get less room it moves up. Whoever reads there keeps their place.
     const below = document.querySelector("main > :not([hidden]) .part"), topOf = () => below?.getBoundingClientRect().top ?? Infinity;
     const at = scrollY, top = topOf(), had = wear(LOOKS.at(-1));
-    const least = had && Math.max(SHARE * had.people, Math.min(CROWD, had.people));
-    const isFine = (free) => !free || (free.page >= PAGE * innerHeight && free.people >= least);
+    const least = had && Math.max((PHONE.matches ? ON_PHONE : SHARE) * had.people, Math.min(CROWD, had.people));
+    const isFine = (free) => !free || (free.page >= PAGE * innerHeight && free.people >= least && free.controls >= had.controls);
     if (isWhole) wear(LOOKS[0]);
     else LOOKS.find((look) => isFine(wear(look)));
     if (top < innerHeight) scrollBy({ top: topOf() - top, behavior: "instant" });

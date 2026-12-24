@@ -1,4 +1,4 @@
-// What is missing in a build: a front page, or a file that one of the pages asks for.
+// What is missing in a build: a front page, or a file that a page or a script asks for.
 
 import { readFile } from "node:fs/promises";
 import path from "node:path";
@@ -6,10 +6,12 @@ import { filesIn } from "./files.mjs";
 
 const NOT_SHOWN = /<!--[\s\S]*?-->|(?<=<script\b[^>]*>)[\s\S]*?(?=<\/script>)/gi;
 const ADDRESS = /<[a-z][^>]*?\s(?:href|src|property="og:image" content)="([^"]+)"/gi;
+/** What a script imports, at once or later. */
+const IMPORT = /(?:^[ \t]*(?:import|export)\b(?:[^"'`;]*?\bfrom)?\s*|\bimport\()"(\.[^"]+)"/gm;
 
 /**
- * Looks at links, pictures, styles and scripts, and at the picture that a chat shows for a link to the
- * page. What a script fetches later is not looked at.
+ * Looks at links, pictures, styles and scripts, at the picture that a chat shows for a link to the page, and
+ * at what the scripts import. What a script fetches is not looked at.
  *
  * :param sites: the web addresses to look at, { name: origin }. Links between two of them are followed.
  * :param out: the folder that holds a folder for each of them
@@ -22,9 +24,10 @@ export async function missingIn(sites, out) {
   for (const { name, origin, files } of built) {
     if (!files.has("index.html")) missing.add(`${name} has no front page, index.html`);
     for (const file of files) {
-      if (!file.endsWith(".html")) continue;
-      const page = (await readFile(path.join(out, name, file), "utf8")).replace(NOT_SHOWN, "");
-      for (const [, address] of page.matchAll(ADDRESS)) {
+      const isPage = file.endsWith(".html");
+      if (!isPage && !/\.m?js$/.test(file)) continue;
+      const text = await readFile(path.join(out, name, file), "utf8");
+      for (const [, address] of isPage ? text.replace(NOT_SHOWN, "").matchAll(ADDRESS) : text.matchAll(IMPORT)) {
         if (!isThere(new URL(address.replaceAll("&amp;", "&"), `${origin}/${file}`), filesOf)) missing.add(`${name}/${file} asks for ${address}, which is not there`);
       }
     }

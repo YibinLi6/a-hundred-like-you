@@ -204,13 +204,13 @@ test("somebody who says only later which joint it is gets the question for it", 
   assert.deepEqual(asked(), [[null, ["knee-wash"]]]);
 });
 
-test("the joint can be corrected by a tap, and then words don't change it", async () => {
+test("the joint can be corrected by a tap, and then a knee in a story doesn't change it", async () => {
   const { visit } = await openVisit({ words: ["I want to kneel in my garden and climb the stairs with my new knee."] });
   visit.matchWords();
   assert.deepEqual(heard(visit), ["knee-kneel", "knee-stairs"]);
   visit.setJoint("hip");
   assert.deepEqual(visit.goals.map((goal) => goal.question), [null, "hip-stairs"], "nobody with a new hip was asked about kneeling");
-  visit.say("My knee");
+  visit.say("My mum's knee took a year");
   assert.equal(visit.joint, "hip");
   assert.throws(() => visit.setJoint("elbow"), /knee or hip/);
 });
@@ -267,6 +267,6 @@ test("everything the page has to redraw is announced", async () => {
   visit.keep("g1");
   visit.drop("g2");
   visit.go("about", "knee-kneel");
-  assert.deepEqual(heardOf, ["words", "goals", "scene", "goals", "goals", "scene"]);
+  assert.deepEqual(heardOf, ["words", "joint", "goals", "scene", "goals", "goals", "scene"]);
   assert.throws(() => visit.go("nowhere"), /There is no scene nowhere/);
 });

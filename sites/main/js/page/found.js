@@ -57,6 +57,13 @@ export function found(page) {
 
   const isNew = ({ refs }) => refs.some((ref) => !handed.has(ref));
 
+  /** What has come over is there. While it still has the class, another window size or a print starts its movement again. */
+  async function rest() {
+    const coming = given.querySelectorAll(".coming");
+    await Promise.allSettled(given.getAnimations({ subtree: true }).map(({ finished }) => finished));
+    coming.forEach((one) => one.classList.remove("coming"));
+  }
+
   return {
     section,
     title: t`What came back`,
@@ -80,6 +87,7 @@ export function found(page) {
       fill(visitor, reaching({ colours }));
       fill(over, onlyInEnglish(page, visit.cards.filter(({ ref }) => refs.includes(ref))), senders.map((sender) => deskOf({ ...sender, whose: WHOSE[sender.kind] }, { colours, title: "h2", isNew: isNew(sender) }, sender.leaves(senders.length > 1))));
       refs.forEach((ref) => handed.add(ref));
+      rest();
     },
   };
 }

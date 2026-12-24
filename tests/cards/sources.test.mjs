@@ -73,11 +73,11 @@ test("where a card speaks of a trial, the notes say that the groups were drawn b
   }
 });
 
-test("where authors have a stake in what they tested, the card says so too", () => {
-  const STAKE = /\bha(?:s|ve) a stake\b/;
-  const named = everyCard.filter(({ section }) => STAKE.test(section.text));
-  assert.ok(named.length > 0);
-  for (const { card, section } of everyCard) assert.equal(STAKE.test(card.limits), STAKE.test(section.text), card.ref);
+test("where authors have a stake in what they tested, or were paid by its makers, the card says so too", () => {
+  for (const interest of [/\bha(?:s|ve) a stake\b/, /\bpaid by (?:firms|makers)\b/]) {
+    assert.ok(everyCard.some(({ section }) => interest.test(section.text)), `${interest}`);
+    for (const { card, section } of everyCard) assert.equal(interest.test(card.limits), interest.test(section.text), card.ref);
+  }
 });
 
 test("a study that a card calls older or newer than its main one is just that", () => {
