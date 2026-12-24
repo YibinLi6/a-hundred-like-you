@@ -37,8 +37,11 @@ export function heard(page) {
   const stand = el("div", { class: "stand", dataset: { stand: "" } });
   fill(section, el("div", { class: "head" }, title, under), forWhom.element, bands, foot, stand);
 
-  /** The goals that the foot covers, because the list is too long for the window. */
-  const covered = () => [...bands.children].filter((band) => band.getBoundingClientRect().bottom > foot.getBoundingClientRect().top + 1);
+  /** The goals that the foot covers, because the list is too long for the window. Of a goal whose words are in sight only the picture is. */
+  const covered = () => {
+    const { top } = foot.getBoundingClientRect(), isUnder = (part) => !part.matches("img") && part.getBoundingClientRect().bottom > top + 1;
+    return [...bands.children].filter((band) => [...band.children].some(isUnder));
+  };
   function look() {
     const { length } = covered();
     below.hidden = length === 0;
@@ -73,7 +76,7 @@ export function heard(page) {
 
   function band(goal) {
     const question = visit.questions.get(goal.question);
-    const words = goal.quote ? el("q", { lang: langOf(goal.quote, visit.finder.language) }, goal.quote) : t(question.name);
+    const words = goal.quote ? el("q", { class: "whole-words", lang: langOf(goal.quote, visit.finder.language) }, goal.quote) : t(question.name);
     if (goal.state === "dropped") {
       const out = el("p", { class: "t-lead", id: `out-${goal.id}` }, t`Left out: ${words}`);
       return el("li", { class: "band out", dataset: { goal: goal.id } }, out,
@@ -127,7 +130,7 @@ export function heard(page) {
     fill(under);
     fill(bands);
     fill(foot, el("div", { class: "switch across huge" },
-      ["knee", "hip"].map((joint) => el("button", { type: "button", onClick: () => sayJoint(joint) }, fromMe(MY_JOINT[joint], page.whose)))),
+      ["knee", "hip"].map((joint) => el("button", { class: "whole-words", type: "button", onClick: () => sayJoint(joint) }, fromMe(MY_JOINT[joint], page.whose)))),
     el("p", { class: "t-lead" }, t`People were asked different things about each.`));
   }
 
@@ -169,7 +172,7 @@ export function heard(page) {
     fill(title, titleFor(visit.goals));
     putForWhomBefore(bands);
     forWhom.draw();
-    const asked = questions.length > 0 && (visit.goals.length === 1 ? t`Under it is what people were asked.` : t`Under each is what people were asked.`);
+    const asked = questions.length > 0 && (visit.goals.length === 1 ? t`Below it: what others were asked.` : t`Below each: what others were asked.`);
     fill(under, kept.length > 0 && [t`Is that right?`, asked && [SPACE, el("span", {}, asked)]]);
     const loose = broughtBy(page, (card) => !card.goal && card.joints.includes(visit.joint));
     fill(bands, visit.goals.map(band), loose && el("li", { class: "band more" }, loose));

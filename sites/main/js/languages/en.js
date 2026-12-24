@@ -5,8 +5,8 @@
 // words and others are quotes of what the visitor wrote.
 
 const NEW = { knee: "a new knee", hip: "a new hip" };
-// How the age mattered, where it did.
-const FEWER = { young: "for people under 60 this figure was a little lower", old: "for people aged 80 or over this figure was a little lower" };
+// How the age mattered, where it did. Elsewhere the page can count each age, unless a region is missing.
+const BY_AGE = { young: ", and for people under 60 this figure was a little lower", old: ", and for people aged 80 or over this figure was a little lower", each: ", and this page can count the figure for each age", none: "" };
 
 export default {
   // What a request to another website is about: "New knee: When can I drive again?"
@@ -41,7 +41,7 @@ export default {
   topics: { now: "how it was before the operation", disability: "having a disability or not", conditions: "other illnesses", sex: "being a woman or a man", long: "how long it had been a problem", anxious: "feeling anxious or low" },
   sameAnswers: (n, topics) => `These are ${n} people who gave the same answers as you about ${topics}.`,
   everybody: (n, joint) => `These are all ${n} people who had ${NEW[joint]} and answered this question.`,
-  ages: ({ joint, fewer }) => `Most people who had ${NEW[joint]} were between 60 and 79, and ${FEWER[fewer] ?? "this page can count the figure for each age"}.`,
+  ages: ({ joint, byAge }) => `Most people who had ${NEW[joint]} were between 60 and 79${BY_AGE[byAge]}.`,
 
   // What can go wrong. A second sentence goes with it: the same for hips while nobody has said which
   // joint it is, or what nobody counted.
@@ -105,6 +105,7 @@ export default {
   abroad: "Only operations that the NHS in England paid for are counted here, so this can't say how it goes in another country.",
   partial: "The records don't say which new knees were partial, so nobody can count that here. Your surgeon knows which one is meant.",
   both: "This page counts operations, so somebody who had two done can be in here twice. The records don't say who that is.",
+  otherJoint: "Nobody was asked whether another joint hurts, too. The figures are about the joint that was operated on.",
   redone: "Only first operations are counted here, so this can't say how it goes when a new joint is replaced again.",
   paid: "Only operations that the NHS paid for are counted here, wherever they were done.",
   waiting: "Everybody counted here had the operation, so this can't say what waiting would do.",
@@ -112,6 +113,7 @@ export default {
   ifTheyDidWorse: (worse, everyone) => `If they did as much worse as people who needed help with the form, it would be ${worse} of 100 for everyone, and not ${everyone}.`,
   howSure: "There is more under \"How sure is this?\" on this page.",
   nobodyCounted: "Nobody counted that here. Your surgeon can tell you the risk for someone with your health.",
+  sorry: "I'm very sorry to hear that.",
   lasts: "Nobody was asked how long a new joint lasts. Your surgeon can tell you what is known.",
   notOurs: "That is for you and your surgeon to decide. This page only shows how it went for others.",
   noRanking: "This page knows nothing about single surgeons, and it ranks no hospitals. Tell me which hospital is yours, and I can ask how it went for people operated on there.",

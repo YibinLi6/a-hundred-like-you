@@ -2,6 +2,7 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
+import { hears, listen, tabTo } from "../helpers/ears.mjs";
 import { LIE, liar } from "../helpers/liar.mjs";
 import { askHere, letter } from "../helpers/offers.mjs";
 import { openPage, scene, textOf, titleOf } from "../helpers/window.mjs";
@@ -79,6 +80,17 @@ export function down(world) {
     await page.waitForFunction(() => !document.querySelector("#answer .info").innerText.includes("North East"));
     await answered(page);
     assert.match(await textOf(page, "#answer .info"), new RegExp(`Counted from ${facts["example-people"].text} women`));
+  });
+
+  test("whoever listens hears behind the number which region is not in it, and once it is there the number again", async (t) => {
+    const line = cutOff([world.sites.origins.desks["north-east"]]);
+    const page = await opening(t, { before: async (page) => { await listen(page); await line.before(page); } });
+    const could = "says: About six months after a new knee, # of 100 people like you could kneel down and get up again with little or no difficulty. # more could, but with more difficulty. # could not.";
+    await hears(page, `${could} The North East is left out: it could not be reached. The other eight regions answered.`);
+    line.restore();
+    await tabTo(page, "Ask them again");
+    await page.keyboard.press("Enter");
+    await hears(page, `heading: Adding up ${facts.desks.text} hospital desks`, could);
   });
 
   test("when a desk lies, its region is not in the answer, and the page says what doesn't fit", async (t) => {

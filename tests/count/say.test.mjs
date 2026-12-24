@@ -267,8 +267,8 @@ test("losses too rare or too common for a number are said in words", () => {
 test("an answer that too few people gave is left out, and the visitor hears why", { skip: NEEDS_DATA }, () => {
   const unused = (id, about, change = {}) => sayAnswer(question(id), { ...count.answer(id, about), ...change }).unused;
   // Without this, "no pain" shows a lower figure than "very mild pain", and nobody can see why.
-  assert.equal(unused("knee-pain", { anxious: "no", now: "4" }), "Too few people said the same about today as you, so this figure leaves that answer out.");
-  assert.equal(unused("knee-pain", { anxious: "no", now: "4", conditions: "0" }), "Too few people said the same about today as you, so this figure leaves that answer out, and what you said about other health conditions.");
+  assert.equal(unused("knee-pain", { anxious: "no", now: "4" }), "Too few people said the same about today as you, so we left that answer out.");
+  assert.equal(unused("knee-pain", { anxious: "no", now: "4", conditions: "0" }), "Too few people said the same about today as you, so we left out that answer and what you said about other health conditions.");
   assert.equal(unused("knee-pain", { anxious: "no", now: "3", conditions: "0" }), "", "every answer is used");
   assert.equal(unused("knee-pain", { anxious: "no", now: "4", conditions: "?" }), unused("knee-pain", { anxious: "no", now: "4" }), "a skipped question is no answer");
 
@@ -281,7 +281,11 @@ test("an answer that too few people gave is left out, and the visitor hears why"
   assert.equal(unused("knee-kneel", woman, { chosen: "everyone" }), "", "the visitor asked for everyone");
 
   const others = madeUp("hip-sudden", [60, 60, 30, 10, 5], { now: "0", disability: "yes", long: "yes" }, { now: "0", disability: "yes", long: "no" });
-  assert.equal(sayAnswer(question("hip-sudden"), others).unused, "Too few people said the same as you about how long it has been a problem, so this figure leaves that answer out.");
+  assert.equal(sayAnswer(question("hip-sudden"), others).unused, "Too few people said the same as you about how long it has been a problem, so we left that answer out.");
+
+  // Women and men are together again in a wider group, and that is said, too.
+  const [first, both] = [{ now: "0", disability: "yes", sex: "woman" }, { now: "0", disability: "no", sex: "man" }].map((theirs) => sayAnswer(question("knee-kneel"), madeUp("knee-kneel", [60, 60, 30, 10, 5], { now: "0", disability: "yes", sex: "woman" }, theirs)).unused);
+  assert.deepEqual([first, both], ["", "Too few people said the same about having a disability as you, so we left that answer out. The number is for women and men together."]);
 });
 
 test("what belongs with a question's figure is said with it", { skip: NEEDS_DATA }, () => {

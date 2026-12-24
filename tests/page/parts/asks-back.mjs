@@ -129,7 +129,7 @@ export function asksBack(world) {
 
   // Asked how others do on stairs, the page shows the number and has a goal for it. The page for the fridge takes that for none of theirs.
   test("after a no there is no line on stairs on the page for the fridge either, even if they ask about their mum's", async (t) => {
-    const page = await open(t, "I live alone with a cat called Olive.", { off: true });
+    const page = await open(t, "I live alone, and I want to kneel in church again.", { off: true });
     await bubble(page, "asked");
     await tap(page, "No");
     await bubble(page, "no");

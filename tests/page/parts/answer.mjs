@@ -23,12 +23,12 @@ export function answer(world) {
     const page = await openPage(t, world.sites, EXAMPLE);
     await answered(page);
     assert.equal(await titleOf(page), `${value("example")} of 100 people like you could kneel down and get up again with little or no difficulty, about six months after a new knee. `
-      + `${value("example-next")} more could, but with more difficulty. ${value("example-last")} could not. Some people never try.`);
+      + `${value("example-next")} more could, but with more difficulty. ${value("example-last")} could not. Some never try it.`);
     assert.equal(value("example") + value("example-next") + value("example-last"), 100);
     const everyonesPain = `And the pain? Of everyone, ${facts["knee-pain-less"].text} had less than before.`;
     assert.equal(await textOf(page, "#answer .pain"), everyonesPain);
     const info = await textOf(page, "#answer .info");
-    assert.ok(info.includes(`Give or take: ${value("example-low")} to ${value("example-high")}. One in four who had the operation is counted. How sure is this? Why ${value("example")} and not ${value("knee-kneel-everyone")}? Check it yourself`), info);
+    assert.ok(info.includes(`Give or take: ${value("example-low")} to ${value("example-high")}. We know the result of one operation in four. How sure is this? Why ${value("example")} and not ${value("knee-kneel-everyone")}? Check it yourself`), info);
     assert.ok(Math.abs(value("counted-share") - 25) < 2, "one in four is no longer true");
 
     const [first] = await boxes(page, "#answer .stand");
@@ -37,7 +37,7 @@ export function answer(world) {
     assert.match(await textOf(page, ".voice p"), new RegExp(`^About six months after a new knee, ${value("example")} of 100 people like you could .+ ${value("example-next")} more could, .+ ${value("example-last")} could not\\.$`));
 
     await page.locator("#answer .switch").getByRole("button", { name: /^Everyone/ }).click();
-    assert.deepEqual(await others(page), [`${value("knee-kneel-next")} more could, but with more difficulty.`, `${value("knee-kneel-last")} could not. Some people never try.`]);
+    assert.deepEqual(await others(page), [`${value("knee-kneel-next")} more could, but with more difficulty.`, `${value("knee-kneel-last")} could not. Some never try it.`]);
     assert.equal(await textOf(page, "#answer .pain"), everyonesPain, "it says whom it counts, on both sides of the switch");
   });
 
@@ -117,7 +117,7 @@ export function answer(world) {
     assert.deepEqual([rows[0], rows[1] + rows[2], rows[3] + rows[4]], [value("example-last"), value("example-next"), value("example")]);
     assert.match(await textOf(page, "#levels"), new RegExp(`${facts["example-easier"].text} found it easier than before the operation\\. For ${100 - value("example-easier")} it was the same\\.$`));
     const sure = await textOf(page, "#limits");
-    for (const words of [`We tried such ranges on a later year, and they held for ${facts["range-held"].text} people.`, "About one in four who had the operation are counted.", `If the missing people had done that much worse, it would be ${facts["knee-kneel-if-worse"].text} for everyone, and not ${value("knee-kneel-everyone")}.`]) assert.ok(sure.includes(words), words);
+    for (const words of [`We tried such ranges on a later year, and they held for ${facts["range-held"].text} people.`, "About one in four who had the operation are counted.", `If the missing people did worse by as much, the number for everyone would be ${facts["knee-kneel-if-worse"].text}, not ${value("knee-kneel-everyone")}.`]) assert.ok(sure.includes(words), words);
     assert.match(await textOf(page, "#help"), /^What might help\? Some people never try\. In a study of 122 people/);
   });
 
@@ -131,7 +131,7 @@ export function answer(world) {
       await answered(page);
       const [first, second, third, held] = ["year-1", "year-2", "year-3", "range-held"].map((what) => value(`${id}-${what}`));
       await falling.filter({ hasText: `it was ${first} of 100, then ${second}, then ${third}. So here the range held for only ${held} of 100 people.` }).waitFor();
-      await page.locator("#limits li", { hasText: `it would be ${value(`${id}-if-worse`)} of 100 for everyone, and not ${value(`${id}-everyone`)}.` }).waitFor();
+      await page.locator("#limits li", { hasText: `the number for everyone would be ${value(`${id}-if-worse`)} of 100, not ${value(`${id}-everyone`)}.` }).waitFor();
     }
     await goTo(page, { scene: "answer", question: "knee-night" });
     await answered(page);
@@ -257,7 +257,7 @@ export function answer(world) {
     const read = async (page) => {
       const told = await page.evaluate(() => window.told.splice(0));
       const steps = told.flatMap(({ text, pause, at }) => {
-        const [, region, people, sum] = /^Adding up 256 hospital desks, region by region: (.+), ([\d,]+)\. ([\d,]+) people like you so far$/.exec(text) ?? [];
+        const [, region, people, sum] = /^Adding up 256 hospitals, region by region: (.+), ([\d,]+)\. ([\d,]+) people like you so far$/.exec(text) ?? [];
         return region ? { region, people: number(people), sum: number(sum), pause, at } : [];
       });
       return { steps, pauses: steps.reduce((sum, { pause }) => sum + pause, 0), end: told.at(-1).text, time: told.at(-1).at - steps[0]?.at };

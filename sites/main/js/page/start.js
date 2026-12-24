@@ -255,13 +255,13 @@ export async function start({ stage, arrive, base, hospital = null }) {
 
   function keep() {
     const { agents } = page.voice;
-    memory.keep({ mark, visit: visit.snapshot(), agents: agents.snapshot(), rounds: page.rounds, hospitalAt: page.hospitalAt, forMe: page.forMe, forThem: page.forThem, fridge: page.fridge });
+    memory.keep({ mark, place: page.places?.now, visit: visit.snapshot(), agents: agents.snapshot(), rounds: page.rounds, hospitalAt: page.hospitalAt, forMe: page.forMe, forThem: page.forThem, fridge: page.fridge });
   }
 
   /** What a message is read with is a large part of the page. It comes while they write one, and whoever only taps never needs it. */
   const learn = () => {
     visit.finder.learn(visit.text);
-    return learnLife(visit.finder, visit.text).then(() => practise(visit.finder));
+    return learnLife(visit.finder, visit.text).then(() => { practise(visit.finder); }); // nobody waits for that
   };
 
   // The page was loaded again while an AI was reading. Nobody has answered, so the words go back into the box, and count as not said.
@@ -280,8 +280,10 @@ export async function start({ stage, arrive, base, hospital = null }) {
     openAfresh();
     return new Promise(() => {}); // this page is over
   }
-  const begin = () => learn().then(() => page.voice.agents.getReady());
-  if (document.getElementById("say").value) begin(); // they began before the page was whole
+  const begin = () => learn().then(() => page.voice.agents.getReady()), box = document.getElementById("say");
+  // What was heard in these words is on the page, so they were said. The guide had only not finished its sentence when the page was loaded again.
+  if (saved && !isUnread && box.value.trim() === visit.words.at(-1)) box.value = "";
+  if (box.value) begin(); // they began before the page was whole
   else document.addEventListener("input", begin, { once: true });
   const [toGuide, toHow] = ["guide-link", "how-link"].map((id) => document.getElementById(id));
   const comeback = comingBack(page);
@@ -302,7 +304,9 @@ export async function start({ stage, arrive, base, hospital = null }) {
     mark,
   });
   if (isUnread) arrive.write(visit.words.at(-1) ?? "");
-  page.places.start();
+  const isSignedIn = /[?&](?:code|error)=/.test(location.search); // so ends the address that a sign-in leads back to
+  page.places.start({ last: isSignedIn && saved?.place?.view !== "listening" ? saved?.place : null });
+  page.voice.ready.then(() => page.places.markAgain());
   // The browser's Back button can bring this page back as it was, with a visit that was cleared since.
   addEventListener("pageshow", ({ persisted }) => { if (persisted && memory.isOld) location.reload(); });
   // With the other joint come other questions. The old rounds keep their numbers, because steps in the history lead to them.

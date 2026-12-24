@@ -9,7 +9,7 @@
 import { desksFor, figureIn, firstOf, hasNoSubject, isAsked, isJust, isMostlyIn, isSmallTalk, knownAsks, learnAsks, leftWithout, onlyAsks, partFor, pointsBack, thingsIn } from "./asks.js";
 import { isOnlyTheChoice } from "./background.js";
 import { jointIn, namesOnlyAJoint } from "./joints.js";
-import { HAN } from "./phrases.js";
+import { HAN, long } from "./phrases.js";
 import { firstGuess, languageOf, likeliestOf } from "./language.js";
 import { OTHER_LANGUAGES } from "./other-languages.js";
 import { clauses, contentWords, fold, withoutOpening } from "./quotes.js";
@@ -130,8 +130,20 @@ export const ELSEWHERE = /\b(?:chest|heart|(?:my|her|his|the) back|back (?:pain|
 
 // Nobody counted this here, in any language we know words of. In German "die" is only an article, "plane"
 // a plan and "falls" an if, so that such words count where an English sentence would have them.
-const DIE = /(?<=\b(?:to|could|can|might|may|would|should|i|you|he|she|they|we|it|people|patients|persons?|anyone|anybody|someone|somebody|ever|never|not|cant|dont|doesnt|didnt|did|does|do|many|women|men|mum|mom|dad|mother|father|husband|wife|who|often|or) )die\b|\bdie(?= (?:from|of|on|during|after|if|when|because|under|within|young|early|sooner|anyway|in (?:the |my |her |his |their )?(?:operation|surgery|hospital|theatre|sleep))\b|$)/;
-const DYING = /\b(?:dies|dying(?! to\b)|died|deaths?|mortality|fatalit(?:y|ies)|(?<=\b(?:be|is|are|was|were|it|this|that) )fatal|surviv(?:e|es|ed|al|ing)|kill(?:s|ed)? (?:me|us|her|him|them|you|people|patients)|morir\w*|muer(?:e|en|o|te|tes|tos?)|fallec\w*|mourir|meurt|meurent|mort(?:e|s|alite)?|deces|sterb\w*|stirbt|tod|todes\w*|mori(?:re|ro)|muoi\w*|morr(?:er|o|e|em)\w*|umrz\w*|umier\w*|smierc\w*|zgon\w*|muri(?:m|t)?|mor|moare|moarte\w*|olum(?!lu|suz)\w*|olmek\w*|olecek\w*)\b|死|去世|[过過]世/;
+const DIE = long(/(?<=\b(?:to|could|can|might|may|would|should|i|you|he|she|they|we|it|people|patients|persons?|anyone|anybody|someone|somebody|ever|never|not|cant|dont|doesnt|didnt|did|does|do|many|women|men|mum|mom|dad|mother|father|husband|wife|who|often|or) )die\b|\bdie(?= (?:from|of|on|during|after|if|when|because|under|within|young|early|sooner|anyway|in (?:the |my |her |his |their )?(?:operation|surgery|hospital|theatre|sleep))\b|$)/);
+const DYING = long(/\b(?:dies|dying(?! to\b)|died|deaths?|mortality|fatalit(?:y|ies)|(?<=\b(?:be|is|are|was|were|it|this|that) )fatal|surviv(?:e|es|ed|al|ing)|kill(?:s|ed)? (?:me|us|her|him|them|you|people|patients)|morir\w*|muer(?:e|en|o|te|tes|tos?)|fallec\w*|mourir|meurt|meurent|mort(?:e|s|alite)?|deces|sterb\w*|stirbt|tod|todes\w*|mori(?:re|ro)|muoi\w*|morr(?:er|o|e|em)\w*|umrz\w*|umier\w*|smierc\w*|zgon\w*|muri(?:m|t)?|mor|moare|moarte\w*|olum(?!lu|suz)\w*|olmek\w*|olecek\w*)\b|死|去世|[过過]世/);
+// Nobody dies of these: "I'm dying for a proper bath", "Me muero de ganas", "痛死了".
+const ONLY_SAID = new RegExp([
+  "\\bd(?:ying|ied) (?:to|for|laughing|of (?:boredom|thirst|hunger|shame|embarrassment|curiosity|heat))\\b|\\b(?:scared|frightened|bored|worried|tired|sick) to death\\b|\\bzu tode (?:erschrocken|gelangweilt|betrubt)\\b",
+  "\\bme (?:muero|moria) (?:de (?:ganas|dolor|dolores|hambre|sed|sueno|miedo|risa|verguenza|calor|frio|aburrimiento|cansancio)|por \\w+[aei]r)\\b",
+  "\\bmeurs (?:d|de) (?:envie|ennui|impatience|faim|soif|fatigue|peur|honte|rire|chaud|froid)\\b|\\bmorte?s? de (?:fatigue|faim|soif|rire|peur|honte|trouille|froid)\\b",
+  "\\bmuoio (?:dalla|dal|di) (?:voglia|fame|sete|sonno|noia|paura|caldo|freddo|vergogna|ridere|stanchezza|dolore|male)\\b|\\bda morire\\b",
+  "\\bmorr\\w+ de (?:vontade|fome|sede|sono|medo|dor|dores|frio|calor|cansaco|rir|vergonha|tedio|saudades)\\b|\\bsterb\\w* vor\\b|\\bsterbens\\w+",
+  "\\bumier\\w* ze? (?:nudow|glodu|ciekawosci|strachu|bolu|pragnienia|zmeczenia|smiechu)\\b|\\bmor de (?:dor|foame|sete|somn|frica|plictiseala|ras|curiozitate|nerabdare|durere|oboseala|frig|cald)\\b",
+  "[累痛疼困饿餓渴急烦煩热熱冷忙吓嚇气氣笑闷悶]死|得要死|死板|死角|死活",
+].join("|"), "g");
+// "Ölür müyüm?" without its dots is "Is that all right?", so it is read as it was written.
+const DIES_IN_TURKISH = /(?<!(?:sıkıntı|merak|açlık|susuzluk|ağrı|acı|yorgunluk|korku|gülmek|utanç)[dt][ae]n )(?<!\p{L})öl(?:ür|üyor|dü|en|ebil|ece)/iu;
 // The recovery desk can say whether they will sleep, and nobody here how dangerous that is.
 const ANAESTHETIC = /\bana?esthetic\b/, ITS_DANGER = /\b(?:risks?|risky|dangers?|dangerous|safe|wak(?:e|ing) up|wont wake|brain|dementia)\b/;
 
@@ -164,7 +176,7 @@ export const NEVER_ASKED = [
 ];
 
 // Whether to have it, and whether it is worth it, are not goals. The guide answers those.
-const ABOUT_THE_CHOICE = /\bwill (?:a |the |this |my |her |his )?(?:new )?(?:knee|hip|operation|surgery|it|that|this) (?:change|help|fix|make|give|let|do|be)\b|\bknow (?:what|if|whether)\b|\bwhat to (?:think|do)\b|\bnot sure\b|\bworth\b|\bshould (?:i|we|she|he|they|mum|mom|dad|my \w+)\b(?! (?:\w+ )?(?:ask|bring|expect|know|wear|eat|tell|say|prepare|practi[cs]e)\b)|good idea|right (?:thing|decision|choice)|\brecommend\w*(?! (?:me )?(?:an?|some|any|the|good) (?!(?:\w+ )?(?:knee|hip|operation|surgery|replacement)\b))|\bgo ahead\b(?! and\b| with (?!(?:it|this|that|surgery|(?:an?|the|my|her|his) (?:new )?(?:knee|hip|operation|op|surgery|replacement))\b))|what would you do|\bwould you (?:have|get|do) (?:it|the|a|this)\b|\bi should (?:have|get|do) (?:it|the|a|this)\b|\bdo i (?:really |even |actually )?need (?:it|(?:an?|the|this) (?:new )?(?:knee|hip|operation|op|replacement)|surgery)\b|\bam i (?:too|not too) (?:old|young|late|early)\b|\bsay (?:yes|no) to (?:it|the|this|surgery)\b|\bme opero\b|\bdebo (?:operar|poner)\w*|\b(?:necesito|tengo que|hace falta) (?:que me )?oper\w*|\bnecesito (?:la|esta|una) (?:operacion|protesis|(?:rodilla|cadera) nueva)\b|\bdemasiado (?:mayor|viej[oa]|joven|pronto|tarde)\b|\besper(?:ar|o) (?:otro|un|unos|mas)\b|\b(?:vale|merece) la pena\b|\bh(?:ago|acer|acerle) caso\b|\b(?:imprescindible|necesario|obligatorio) (?:que me )?oper\w*|\bdeberia\b|\bconviene\b|vaut (?:la peine|le coup|il)|\bdois je\b|\bdevrais\b|\bje dois (?:me faire oper|accepter l.?oper)\w*|\bme fasse oper\w*|\blohnt\b|\bsoll(?:te)? ich\b|\bne vale\b|\bdovrei\b|vale a pena|\bdeveria\b|\bdevo (?:fazer|ser|operar)\w*|\bwarto\b|\bpowin\w*|\bmerita\b|\bar trebui\b|\bdeger mi\b|\bolmali\b|值得|[应應][该該]|(?:[该該]不[该該]|要不要|需不需要|需要|用不用|有必要|是不是[该該要]|一定要|必[须須]|非[要得])[做动動开開换換]|[做换換]不[做换換]|非[做换換]不可|(?:胖|超重|[岁歲][数數]大|年[纪紀]大).{0,6}(?:可以|能)[^ ]{0,2}[做动動换換开開]|[听聽](?:医生|醫生|大夫|他|她)的|岁.{0,6}(?:太早|太年[轻輕]|太晚|太老)|[现現]在[做换換].{0,8}(?:[还還]是|再[做换換])|[做换換][还還]是不|再等(?:[一几幾半些]|等)/;
+const ABOUT_THE_CHOICE = long(/\bwill (?:a |the |this |my |her |his )?(?:new )?(?:knee|hip|operation|surgery|it|that|this) (?:change|help|fix|make|give|let|do|be)\b|\bknow (?:what|if|whether)\b|\bwhat to (?:think|do)\b|\bnot sure\b|\bworth\b|\bshould (?:i|we|she|he|they|mum|mom|dad|my \w+)\b(?! (?:\w+ )?(?:ask|bring|expect|know|wear|eat|tell|say|prepare|practi[cs]e)\b)|good idea|right (?:thing|decision|choice)|\brecommend\w*(?! (?:me )?(?:an?|some|any|the|good) (?!(?:\w+ )?(?:knee|hip|operation|surgery|replacement)\b))|\bgo ahead\b(?! and\b| with (?!(?:it|this|that|surgery|(?:an?|the|my|her|his) (?:new )?(?:knee|hip|operation|op|surgery|replacement))\b))|what would you do|\bwould you (?:have|get|do) (?:it|the|a|this)\b|\bi should (?:have|get|do) (?:it|the|a|this)\b|\bdo i (?:really |even |actually )?need (?:it|(?:an?|the|this) (?:new )?(?:knee|hip|operation|op|replacement)|surgery)\b|\bam i (?:too|not too) (?:old|young|late|early)\b|\bsay (?:yes|no) to (?:it|the|this|surgery)\b|\bme opero\b|\bdebo (?:operar|poner)\w*|\b(?:necesito|tengo que|hace falta) (?:que me )?oper\w*|\bnecesito (?:la|esta|una) (?:operacion|protesis|(?:rodilla|cadera) nueva)\b|\bdemasiado (?:mayor|viej[oa]|joven|pronto|tarde)\b|\besper(?:ar|o) (?:otro|un|unos|mas)\b|\b(?:vale|merece) la pena\b|\bh(?:ago|acer|acerle) caso\b|\b(?:imprescindible|necesario|obligatorio) (?:que me )?oper\w*|\bdeberia\b|\bconviene\b|vaut (?:la peine|le coup|il)|\bdois je\b|\bdevrais\b|\bje dois (?:me faire oper|accepter l.?oper)\w*|\bme fasse oper\w*|\blohnt\b|\bsoll(?:te)? ich\b|\bne vale\b|\bdovrei\b|vale a pena|\bdeveria\b|\bdevo (?:fazer|ser|operar)\w*|\bwarto\b|\bpowin\w*|\bmerita\b|\bar trebui\b|\bdeger mi\b|\bolmali\b|值得|[应應][该該]|(?:[该該]不[该該]|要不要|需不需要|需要|用不用|有必要|是不是[该該要]|一定要|必[须須]|非[要得])[做动動开開换換]|[做换換]不[做换換]|非[做换換]不可|(?:胖|超重|[岁歲][数數]大|年[纪紀]大).{0,6}(?:可以|能)[^ ]{0,2}[做动動换換开開]|[听聽](?:医生|醫生|大夫|他|她)的|岁.{0,6}(?:太早|太年[轻輕]|太晚|太老)|[现現]在[做换換].{0,8}(?:[还還]是|再[做换換])|[做换換][还還]是不|再等(?:[一几幾半些]|等)/);
 // "Would a new hip let me tie my shoes again?" But not "How many years will a new knee do?"
 const WILL_A_NEW_ONE_HELP = /(?<!\b(?:how|what|when|where|why|which|who)\b.{0,20})\b(?:will|would|can|could) (?:an? |the |this |my |her |his |having )?(?:new (?:knee|hip|joint)|(?:(?:new )?(?:knee|hip) )?(?:operation|surgery|replacement)) (?:change|help|fix|make|give|let|do|stop|mean)\b/;
 const IS_PHYSIO = /\b(?:is|will|would|does) (?:the |more |any )?physio\b/; // "Is physio worth it?", but "The physio says I should"
@@ -176,7 +188,7 @@ const NAMES_THE_OPERATION = /oper|surg|cirug|chirurg|replac|ameliyat|zabieg|\bop
 const WHAT = "(?<!\\b(?:que|qui|quien|was|wer|cosa|che|chi|quem|co|kto|ce|cine|ne|kim) (?:\\w+ ){0,2})";
 const HELPS = "(?:ayudar(?:a|ia)|servir(?:a|ia)|cambiar(?:a|ia)|mejorar(?:a|ia)|solucionara|arreglara|va a (?:\\w+ )?(?:ayudar|cambiar|mejorar|solucionar|arreglar)\\w*|va (?:t )?(?:il |elle )?(?:\\w+ )?(?:changer|aider|arranger|ameliorer)|\\w*aidera(?:it)?|changera(?:it)?|arrangera|hilft|helfen|\\w*aiuter(?:a|ebbe)|servirebbe|cambiera|risolvera|ajudar(?:a|ia)?|resolver(?:a|ia)?|mudara|pomoze|zmieni|ajuta|schimba|rezolva|yardim\\w*|yarar|degistirir|duzeltir)";
 const NEW_JOINT = "(?:(?:l|un|dell|all)?(?:anca|operazione|operation)|cadera|rodilla|operacion|protesis|hanche|genou|prothese|hufte|knie|ginocchio|protesi|quadril|joelho|operacao|protese|biodro|kolano|operacja|endoproteza|sold\\w*|genunchi\\w*|operati\\w*|kalca\\w*|diz\\w*|ameliyat\\w*|protez\\w*)";
-const WILL_IT_HELP = new RegExp(`${WHAT}\\b${HELPS}\\b.{0,30}\\b${NEW_JOINT}\\b|\\b${NEW_JOINT}\\b.{0,30}${WHAT}\\b${HELPS}\\b|(?:[髋髖膝]|[关關][节節]|手[术術]).{0,10}(?:[帮幫]|改善|解[决決])`);
+const WILL_IT_HELP = long(new RegExp(`${WHAT}\\b${HELPS}\\b.{0,30}\\b${NEW_JOINT}\\b|\\b${NEW_JOINT}\\b.{0,30}${WHAT}\\b${HELPS}\\b|(?:[髋髖膝]|[关關][节節]|手[术術]).{0,10}(?:[帮幫]|改善|解[决決])`));
 
 // What people ask about the page itself: which AI answers and who pays for it, whose the page is, where its
 // figures come from, who is answering, and what it is for. asks.js has the words for all they may ask.
@@ -200,7 +212,7 @@ const VERY_SHORT = 7, VERY_SHORT_IN_SIGNS = 14; // words
 
 // Age, home, what the doctor found and the operation itself tell us about the person. They
 // are not goals either.
-const ABOUT_THE_PERSON = /\bbone on bone\b|\barthritis\b|\bx ?rays?\b|\b(?:doctor|surgeon|consultant|specialist|gp|physio)s? (?:says?|said|thinks?|told|reckons?)\b|\b(?:im|i am|he is|she is|hes|shes) \d+\b|years old|\blives? alone\b|\bliving alone\b|\b(?:need|needs|having|have|has|get|getting|offered|told|waiting for|booked) (?:to have )?(?:a |an |my |his |her |the )?(?:\w+ )?(?:new |second |replacement )?(?:knee|hip|operation|surgery|replacement)\b|\b(?:operar|operan|operacion|operer|operation|operieren|operiert|operare|operar|operacao|operowa\w*|operacj\w*)\b|手术|手術/;
+const ABOUT_THE_PERSON = long(/\bbone on bone\b|\barthritis\b|\bx ?rays?\b|\b(?:doctor|surgeon|consultant|specialist|gp|physio)s? (?:says?|said|thinks?|told|reckons?)\b|\b(?:im|i am|he is|she is|hes|shes) \d+\b|years old|\blives? alone\b|\bliving alone\b|\b(?:need|needs|having|have|has|get|getting|offered|told|waiting for|booked) (?:to have )?(?:a |an |my |his |her |the )?(?:\w+ )?(?:new |second |replacement )?(?:knee|hip|operation|surgery|replacement)\b|\b(?:operar|operan|operacion|operer|operation|operieren|operiert|operare|operar|operacao|operowa\w*|operacj\w*)\b|手术|手術/);
 
 export const sentencesIn = (text) => String(text).split(/(?<=[.!?。！？؟])\s*|\n+/).filter((sentence) => /[\p{L}\p{N}]/u.test(sentence));
 const WHAT_IF = /^(?:and |but |so )?(?:what (?:if|happens)|y (?:que )?si|que (?:pasa|pasaria) si|et si|que se passe|e se|cosa succede|was (?:ist|passiert)|und wenn|a (?:co )?jesli|co (?:jesli|sie stanie)|si daca|ce se intampla|dar daca|ya)\b|[如]果|会怎|會怎/;
@@ -216,8 +228,8 @@ export const askedIn = (text) => sentencesIn(text).filter((sentence) => isQuesti
 
 /** Whether a text speaks of dying, or of a danger of the anaesthetic. */
 export function speaksOfDying(text) {
-  const folded = fold(text).text;
-  return DIE.test(folded) || DYING.test(folded) || (ANAESTHETIC.test(folded) && ITS_DANGER.test(folded));
+  const folded = fold(text).text.replace(ONLY_SAID, " ");
+  return DIE.test(folded) || DYING.test(folded) || DIES_IN_TURKISH.test(text) || (ANAESTHETIC.test(folded) && ITS_DANGER.test(folded));
 }
 
 export class Words {
@@ -536,6 +548,16 @@ export class Words {
   #isOnlyAboutFood(request) {
     const { asked, unasked } = this.readRequest(request);
     return !asked.length && !unasked.length && (hasNoCard(request) || isAsked("ill", request, this.#codes) || topicsIn(request).every((topic) => EATING_AND.has(topic)));
+  }
+
+  /** Whether somebody tells that a person close to them has died, and asks nothing. */
+  tellsOfADeath(text) {
+    return this.wordsFor("died", text) !== "" && !this.asksSomething(text);
+  }
+
+  /** Whether a text names the operation, or the joint that it is about. */
+  namesTheOperation(text) {
+    return this.jointIn(text) !== null || NAMES_THE_OPERATION.test(fold(text).text);
   }
 
   /** True for a question about dying, or about a danger of the anaesthetic. */

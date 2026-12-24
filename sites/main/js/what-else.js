@@ -11,6 +11,8 @@ import { sentencesIn } from "./sentences.js";
 // Whom the records don't tell apart, or leave out. Each has a line in asks/ and a sentence in languages/.
 const ABROAD = "abroad"; // "Can I fly to Spain after six weeks?" asks something else
 const NOT_TOLD = ["ownWords", "partial", "both", "redone", ABROAD, "paid", "waiting"];
+export const OTHER_JOINT = "otherJoint"; // "My hip hurts too. Does that matter?" "My other knee is just as bad."
+const REMARK = 60; // characters
 const SPANS = new Set(["day", "week", "fortnight", "month", "year"]), LONGEST = 40; // years. More is somebody's age
 const isTheirAnswer = ({ unit, values }) => unit === "month" && values.length === 1 && values[0] === 6; // when people were asked
 const FIGURE = /\[(count|everyone):([a-z-]+)\]/;
@@ -31,7 +33,7 @@ let known = null; // facts.json, once somebody has asked who did not answer
  *   then      they ask about another time than about six months after the operation
  *   years     that time is years away
  *   doubt     they ask what the figures are worth when most people did not answer
- *   notTold   one of NOT_TOLD
+ *   notTold   one of NOT_TOLD, or OTHER_JOINT when they want to know whether that matters, or remark no more than that
  *   choice    they also ask whether to have it
  */
 export function whatElse(finder, words) {
@@ -43,15 +45,17 @@ export function whatElse(finder, words) {
   const times = (asking.length ? asking : [words]).flatMap(timesIn).filter(isSpan); // "In four months will I be able to kneel" has no mark
   const said = finder.sentencesWith("saidSo", words), theirs = said.some(holdsAShare);
   const isAsked = finder.asksSomething(words), applies = finder.asks("applies", words);
-  const isElse = (line) => (line === "partial" && finder.jointIn(words) === "hip") || (line === ABROAD && !applies);
+  const isSoreToo = finder.wordsFor(OTHER_JOINT, words) !== "";
+  const isElse = (line) => (line === "partial" && finder.jointIn(words) === "hip") || (line === "both" && isSoreToo) || (line === ABROAD && !applies);
   const found = (line) => !isElse(line) && ((isAsked && finder.asks(line, words)) || (applies && finder.wordsFor(line, words)));
+  const isOnAnotherJoint = isSoreToo && (isAsked ? applies || finder.asks("matters", words) : words.trim().length <= REMARK);
   return {
     told: theirs || said.some(isThen) || (said.length > 0 && finder.asks("isItTrue", words)),
     theirs,
     then: [...said, ...(asking.length ? asking : [words])].some(isThen),
     years: finder.asks("inYears", words) || times.some(({ unit, values }) => unit === "year" && Math.max(...values) >= 2),
     doubt: finder.wordsFor("doubt", words) !== "",
-    notTold: NOT_TOLD.find(found) ?? "",
+    notTold: isOnAnotherJoint ? OTHER_JOINT : NOT_TOLD.find(found) ?? "",
     choice: finder.isAboutTheChoice(words) && clauses(words).some(({ text }) => finder.asksWhetherToOperate(text)),
   };
 }

@@ -59,6 +59,16 @@ export function* stepsOf(all) {
   }
 }
 
+const LONG = new Set(); // patterns that nobody has needed yet
+/** Marks a pattern that takes a slow phone a while to make, so that whoever has time can make it before it is needed. */
+export const long = (pattern) => { LONG.add(pattern); return pattern; };
+/** Makes one of them. False when there is none left. */
+export function makeNext() {
+  const [pattern] = LONG;
+  if (pattern) quick(pattern);
+  return LONG.delete(pattern);
+}
+
 /** A text as phrases are compared with it, and where each of its characters stood: { text, at }. */
 export const readAs = remembering((text) => fold(text.replace(ELISION, " ")), () => PLAIN["們"]); // traditional.js brings that sign, with the first Chinese words
 export const plain = (text) => readAs(text).text;
@@ -79,7 +89,8 @@ const isInSigns = (text, words) => HAN.test(text) || HAN.test(words[text.match(/
 /** The source of a pattern for the phrases of a line. words are the other lines, for @ to point to. */
 export function patternOf(line, words = {}, inSigns = isInSigns(textOf(line), words)) {
   const space = inSigns ? "" : " ";
-  const word = (one) => (one === "~" ? one : one.startsWith("@") ? patternOf(words[one.slice(1)], words) : one.split("*").map(plainly).join("[a-z0-9]*"));
+  const whole = (one) => (inSigns && /^[a-z0-9]+$/.test(one) ? `(?<![a-z0-9])${one}(?![a-z0-9])` : one); // the "app" in "有什么app" is not the one in "happens"
+  const word = (one) => (one === "~" ? one : one.startsWith("@") ? patternOf(words[one.slice(1)], words) : whole(one.split("*").map(plainly).join("[a-z0-9]*")));
   const patternFor = (tokens) => tokens.reduce((made, token) => {
     if (token === "…") return made + (space ? GAP : GAP_OF_SIGNS);
     if (token.startsWith("…")) {

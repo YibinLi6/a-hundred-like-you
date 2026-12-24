@@ -17,8 +17,9 @@ const MY = "[我咱]们?家?的?";
 const PERSON = `(${FAMILY}|(?<=${MY})(?:${OTHERS}))`;
 /** Who does something, and not somebody with whom or for whom it is done: "和妈妈", "给老伴做饭". */
 const WHO = `(?<!(?:[和跟陪帮给像同与带扶抱背替为把被比向对送接等让]|照顾|照料|伺候|看望|希望|担心)(?:${MY})?)${PERSON}`;
+const AGED = "(?:今年|已经|快)*(?:\\d+|[六七八九]十[一二三四五六七八九]?)多?岁?了?";
 /** "82岁", "一个人住": what is said of somebody before it comes to their knee. */
-const FIRST = "(?:[，（]?(?:今年|已经|快)*(?:\\d+|[六七八九]十[一二三四五六七八九]?)多?岁?了?[，）]|(?:一个人|自己|独自)?住[^，。？！我咱]{0,12}，)?";
+const FIRST = `(?:[，（]?${AGED}[，）]|(?:一个人|自己|独自)?住[^，。？！我咱]{0,12}，)?`;
 /** What is said about somebody whose joint it is. */
 const NEEDS = `(?:(?!以前|曾经|去世|过世|说|让|叫|喜欢)[^，。？！；我咱你您]){0,12}?(?:${[
   "疼|痛|酸|肿|僵|发软|变形|磨损|不好|不行|坏了|关节炎|瘸|跛|一拐|拐杖|不便|费劲|吃力|困难|辛苦",
@@ -31,6 +32,7 @@ const NEEDS = `(?:(?!以前|曾经|去世|过世|说|让|叫|喜欢)[^，。？�
 /** What tells of somebody else. Each has the person in its first group. */
 const ABOUT_THEM = [
   `${WHO}${FIRST}${NEEDS}`, // "我妈，82岁，爬不了楼梯"
+  `${WHO}${AGED}。[^。？！；我咱你您]{0,12}[她他]${NEEDS}`, // "我妈妈82岁。手术后她还能上下楼梯吗？"
   `${WHO}的?[左右两双]?[个边条侧]?(?:膝|髋|胯|腿|关节|手术)`, // "我爸的膝盖"
   `[帮替为代](?:${MY})?${PERSON}(?:来|先|再)?(?:问|咨询|了解|打听|查|看看|准备|写)`, // "想帮我妈问一下"
   `(?:让|希望|盼着?)(?:${MY})?${PERSON}(?:也|还)?(?:能|可以|重新|再|早日|不再|不用|睡|走)`, // "想让妈妈能再去买菜"

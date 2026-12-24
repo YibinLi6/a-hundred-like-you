@@ -48,7 +48,7 @@ const OTHERS = {
 };
 
 // How the age mattered, where it did.
-const FEWER = { young: "abaixo dos 60 anos este número era um pouco mais baixo", old: "a partir dos 80 anos este número era um pouco mais baixo" };
+const BY_AGE = { young: ", e abaixo dos 60 anos este número era um pouco mais baixo", old: ", e a partir dos 80 anos este número era um pouco mais baixo", each: ", e esta página pode contar este número para cada idade", none: "" };
 
 export default {
   label: { knee: "Prótese do joelho", hip: "Prótese da anca" },
@@ -76,7 +76,7 @@ export default {
   topics: { now: "como era antes da operação", disability: "ter ou não uma deficiência", conditions: "outras doenças", sex: "ser mulher ou homem", long: "há quanto tempo tinham o problema", anxious: "sentir ansiedade ou desânimo" },
   sameAnswers: (n, topics) => `São ${n} pessoas que deram as mesmas respostas sobre isto: ${topics}.`,
   everybody: (n, joint) => `São todas as pessoas com ${{ knee: "um joelho novo", hip: "uma anca nova" }[joint]} que responderam a esta pergunta: ${n}.`,
-  ages: ({ joint, fewer }) => `A maioria de quem recebeu ${{ knee: "um joelho novo", hip: "uma anca nova" }[joint]} tinha entre 60 e 79 anos, e ${FEWER[fewer] ?? "esta página pode contar este número para cada idade"}.`,
+  ages: ({ joint, byAge }) => `A maioria de quem recebeu ${{ knee: "um joelho novo", hip: "uma anca nova" }[joint]} tinha entre 60 e 79 anos${BY_AGE[byAge]}.`,
 
   wentWrong: ({ when, joint, wound, urine, allergy, bleeding, readmitted, again }) =>
     `${when}, ${wound} em 100 pessoas disseram ter tido problemas com a ferida, ${urine} problemas urinários, ${allergy} uma reação a um medicamento e ${bleeding} hemorragias; ${readmitted} tinham voltado ao hospital e ${again} tinham feito outra operação ${JOINT[joint].same}.`,
@@ -133,6 +133,7 @@ export default {
   abroad: "Aqui só se contam operações que o NHS em Inglaterra pagou, por isso esta página não pode dizer como é noutro país.",
   partial: "Os registos não dizem que próteses do joelho eram parciais, por isso aqui ninguém as pode contar. O seu cirurgião sabe de qual se trata.",
   both: "Esta página conta operações, por isso quem fez duas pode aparecer duas vezes. Os registos não dizem quem é.",
+  otherJoint: "A ninguém se perguntou se outra articulação também dói. Os números são da articulação operada.",
   redone: "Aqui só se contam as primeiras operações, por isso esta página não pode dizer como corre quando uma prótese é trocada outra vez.",
   paid: "Aqui só se contam operações que o NHS pagou, onde quer que tenham sido feitas.",
   waiting: "Todas as pessoas contadas aqui foram operadas, por isso esta página não pode dizer o que acontece se se esperar.",
@@ -140,6 +141,7 @@ export default {
   ifTheyDidWorse: (worse, everyone) => `Se lhes tivesse corrido pior na mesma medida que a quem precisou de ajuda com o formulário, seriam ${worse} em 100 entre todas as pessoas, e não ${everyone}.`,
   howSure: "Nesta página, a parte com o título \"How sure is this?\" explica melhor o que isto quer dizer.",
   nobodyCounted: "Ninguém contou isso aqui. O seu cirurgião pode dizer-lhe qual é o risco para alguém com a sua saúde.",
+  sorry: "Lamento muito.",
   lasts: "Ninguém foi questionado sobre quanto tempo dura uma prótese. O seu cirurgião pode dizer-lhe o que se sabe.",
   notOurs: "Isso decide-se entre si e o seu cirurgião. Esta página só mostra como correu com outras pessoas.",
   noRanking: "Esta página não sabe nada sobre cirurgiões em particular e não classifica hospitais. Diga-me qual é o seu hospital e posso perguntar como correu às pessoas operadas lá.",

@@ -1,0 +1,62 @@
+{
+  "en": {
+    "first": "I want to kneel in my garden again and sleep through the night with my new knee.",
+    "otherJoint": ["My hip hurts too. Does that matter?", "both my knees are bad, does that count?", "My other knee is just as bad.", "What if the other knee is bad too?"],
+    "both": ["I had the other knee done last year too, does that count?"],
+    "neither": ["My other knee hurts too, what can I take for it?"]
+  },
+  "es": {
+    "first": "Quiero volver a arrodillarme en mi jardín y dormir toda la noche con mi rodilla nueva.",
+    "otherJoint": ["También me duele la cadera. ¿Eso importa?", "tengo las dos rodillas mal, ¿eso cuenta?", "La otra rodilla está igual de mal."],
+    "both": ["Me operaron de las dos rodillas, ¿cuenta igual?"],
+    "neither": ["También me duele la otra rodilla, ¿qué puedo tomar?"]
+  },
+  "zh": {
+    "first": "我想用新膝盖在花园里再跪下，晚上也能睡好。",
+    "otherJoint": ["我的髋也疼，有关系吗？", "两个膝盖都不好，算吗？", "另一个膝盖也一样疼。"],
+    "both": ["两个膝盖都换过的人呢？"],
+    "neither": ["另一个膝盖也疼，可以吃什么药？"]
+  },
+  "fr": {
+    "first": "Je veux m'agenouiller dans mon jardin et dormir la nuit avec mon nouveau genou.",
+    "otherJoint": ["Ma hanche me fait mal aussi. Est-ce que ça compte ?", "J'ai aussi mal à la hanche, ça change quelque chose ?", "Mes deux genoux sont abîmés, ça compte ?", "Mon autre genou est tout aussi abîmé."],
+    "both": ["On m'a déjà opéré de l'autre genou l'an dernier, ça compte ?"],
+    "neither": ["Mon autre genou me fait mal aussi, qu'est-ce que je peux prendre ?"]
+  },
+  "it": {
+    "first": "Voglio inginocchiarmi in giardino e dormire la notte con il ginocchio nuovo.",
+    "otherJoint": ["Mi fa male anche l'anca. Conta qualcosa?", "Ho entrambe le ginocchia malandate, conta?", "L'altro ginocchio è messo altrettanto male.", "Anche la schiena mi fa male, fa differenza?"],
+    "both": ["Mi hanno operato anche l'altro ginocchio l'anno scorso, conta?"],
+    "neither": ["Mi fa male anche l'altro ginocchio, cosa posso prendere?"]
+  },
+  "pt": {
+    "first": "Quero ajoelhar-me no jardim e dormir à noite com o joelho novo.",
+    "otherJoint": ["Também me dói a anca. Isso importa?", "Tenho os dois joelhos mal, isso conta?", "O outro joelho está igualmente mau.", "A anca também me dói, faz diferença?"],
+    "both": ["Já fui operada ao outro joelho no ano passado, isso conta?"],
+    "neither": ["O outro joelho também me dói, o que posso tomar?"]
+  },
+  "ro": {
+    "first": "Vreau să îngenunchez în grădină și să dorm noaptea cu genunchiul nou.",
+    "otherJoint": ["Mă doare și șoldul. Contează?", "Am amândoi genunchii stricați, contează asta?", "Celălalt genunchi e la fel de rău.", "Și spatele mă doare, are vreo importanță?"],
+    "both": ["Mi-au operat și celălalt genunchi anul trecut, contează?"],
+    "neither": ["Mă doare și celălalt genunchi, ce pot să iau?"]
+  },
+  "de": {
+    "first": "Ich will im Garten wieder knien und nachts mit dem neuen Knie schlafen.",
+    "otherJoint": ["Meine Hüfte tut auch weh. Spielt das eine Rolle?", "Ich habe zwei schlechte Knie, zählt das?", "Mein anderes Knie ist genauso schlecht.", "Mir tut auch der Rücken weh, macht das was aus?"],
+    "both": ["Das andere Knie wurde letztes Jahr schon operiert, zählt das?"],
+    "neither": ["Mein anderes Knie tut auch weh, was kann ich dagegen nehmen?"]
+  },
+  "pl": {
+    "first": "Chcę znowu klękać w ogrodzie i spać w nocy z nowym kolanem.",
+    "otherJoint": ["Biodro też mnie boli. Czy to ma znaczenie?", "Mam oba kolana chore, czy to się liczy?", "Drugie kolano jest tak samo złe.", "Bolą mnie też plecy, czy to coś zmienia?"],
+    "both": ["Drugie kolano już miałam operowane rok temu, czy to się liczy?"],
+    "neither": ["Drugie kolano też mnie boli, co mogę na to wziąć?"]
+  },
+  "tr": {
+    "first": "Bahçemde yeniden diz çökmek ve yeni dizimle geceleri uyumak istiyorum.",
+    "otherJoint": ["Kalçam da ağrıyor. Bunun bir önemi var mı?", "İki dizim de kötü, bu sayılır mı?", "Diğer dizim de aynı derecede kötü.", "Belim de ağrıyor, fark eder mi?"],
+    "both": ["Diğer dizimi de geçen yıl yaptırdım, bu sayılır mı?"],
+    "neither": ["Diğer dizim de ağrıyor, ne alabilirim?"]
+  }
+}

@@ -48,7 +48,7 @@ const OTHERS = {
 };
 
 // How the age mattered, where it did.
-const FEWER = { young: "sub 60 de ani această cifră era puțin mai mică", old: "de la 80 de ani în sus această cifră era puțin mai mică" };
+const BY_AGE = { young: ", iar sub 60 de ani această cifră era puțin mai mică", old: ", iar de la 80 de ani în sus această cifră era puțin mai mică", each: ", iar această pagină poate număra această cifră pentru fiecare vârstă", none: "" };
 
 export default {
   label: { knee: "Proteză de genunchi", hip: "Proteză de șold" },
@@ -76,7 +76,7 @@ export default {
   topics: { now: "cum era înainte de operație", disability: "dacă au sau nu un handicap", conditions: "alte boli", sex: "femeie sau bărbat", long: "de cât timp exista problema", anxious: "dacă erau neliniștiți sau abătuți" },
   sameAnswers: (n, topics) => `Sunt ${n} oameni care au dat aceleași răspunsuri ca dumneavoastră despre: ${topics}.`,
   everybody: (n, joint) => `Sunt toți oamenii cu un ${{ knee: "genunchi", hip: "șold" }[joint]} nou care au răspuns la această întrebare: ${n}.`,
-  ages: ({ joint, fewer }) => `Cei mai mulți oameni cu un ${{ knee: "genunchi", hip: "șold" }[joint]} nou aveau între 60 și 79 de ani, iar ${FEWER[fewer] ?? "această pagină poate număra această cifră pentru fiecare vârstă"}.`,
+  ages: ({ joint, byAge }) => `Cei mai mulți oameni cu un ${{ knee: "genunchi", hip: "șold" }[joint]} nou aveau între 60 și 79 de ani${BY_AGE[byAge]}.`,
 
   wentWrong: ({ when, joint, wound, urine, allergy, bleeding, readmitted, again }) =>
     `${when}, ${wound} din 100 de oameni au spus că au avut probleme cu rana, ${urine} probleme urinare, ${allergy} o reacție la un medicament și ${bleeding} sângerări; ${readmitted} ajunseseră din nou în spital, iar ${again} fuseseră operați din nou ${JOINT[joint].same}.`,
@@ -133,6 +133,7 @@ export default {
   abroad: "Aici sunt numărate doar operații plătite de NHS în Anglia, așa că pagina aceasta nu poate spune cum este în altă țară.",
   partial: "Datele nu spun care proteze de genunchi au fost parțiale, așa că nimeni nu le poate număra aici. Chirurgul știe despre care este vorba.",
   both: "Pagina aceasta numără operații, așa că cineva care a avut două poate apărea de două ori. Datele nu spun cine este.",
+  otherJoint: "Nimeni nu a fost întrebat dacă îl doare și altă articulație. Cifrele sunt despre articulația operată.",
   redone: "Aici sunt numărate doar primele operații, așa că pagina aceasta nu poate spune cum este când o proteză se schimbă din nou.",
   paid: "Aici sunt numărate doar operații plătite de NHS, oriunde au fost făcute.",
   waiting: "Toți cei numărați aici au fost operați, așa că pagina aceasta nu poate spune ce s-ar întâmpla dacă se așteaptă.",
@@ -140,6 +141,7 @@ export default {
   ifTheyDidWorse: (worse, everyone) => `Dacă le-ar fi mers mai rău în aceeași măsură ca celor care au avut nevoie de ajutor la formular, ar fi ${worse} din 100 pentru toți, și nu ${everyone}.`,
   howSure: "Partea \"How sure is this?\" de pe pagină spune mai multe.",
   nobodyCounted: "Nimeni nu a numărat asta aici. Chirurgul vă poate spune care este riscul pentru cineva cu sănătatea dumneavoastră.",
+  sorry: "Îmi pare foarte rău.",
   lasts: "Nimeni nu a fost întrebat cât ține o proteză. Chirurgul vă poate spune ce se știe despre asta.",
   notOurs: "Asta decideți dumneavoastră împreună cu chirurgul. Pagina aceasta arată doar cum a fost pentru alții.",
   noRanking: "Această pagină nu știe nimic despre un anumit chirurg și nu face un clasament al spitalelor. Spuneți-mi care este spitalul dumneavoastră și pot întreba cum a fost pentru persoanele operate acolo.",

@@ -11,7 +11,7 @@ import { openHalf } from "./helpers/understanding.mjs";
 const { Words } = await load("shared/agents/words.js");
 const { learnAsks } = await load("shared/agents/asks.js");
 const { learnTopics } = await load("shared/agents/topics.js");
-const { learnEnglish } = await load("sites/main/js/life.js");
+const { getReady, learnEnglish } = await load("sites/main/js/life.js");
 await learnAsks();
 await learnTopics();
 after(close);
@@ -168,6 +168,16 @@ test("whoever tells of a job they have now has it on their mind", () => {
   holds([["I was a nurse for 40 years.", []], ["I'm a nurse, and I'm asking for my mother. She can't manage the stairs.", ["stairs"]]]);
 });
 
+test("a job counts also when they tell it without the name of a trade", () => {
+  for (const text of [
+    "I drive a dumper on nights.", "We fit bathrooms, me and my brother.", "I shear sheep.", "He's in the merchant navy.", "I do the late shift on Sundays.", "26 years on the docks.", "we lamb 400 ewes in March",
+    "They laid me off.", "I only get paid when I'm there.", "my supervisor says light duties", "I've got a fish stall.", "Our business needs me on the ladder.", "it was half pay from week four",
+  ]) assert.ok(finder.openly.match(text, "knee").goals.some(({ question }) => question === "knee-work"), text);
+  for (const text of [
+    "I do my own hair.", "The bus drives me mad.", "I drive to my sister's.", "I did 30 years on the railway.", "A man who fits kitchens told me about it.", "My wife is a nurse and says wait.", "My boss is 60 and has a bad hip.", "How long until I can drive a van?",
+  ]) assert.ok(!finder.openly.match(text, "knee").goals.some(({ question }) => question === "knee-work"), text);
+});
+
 test("slips and words written by ear are read, and a word that is right stays as it is", () => holds([
   ["I can't wlak teh dog", ["walk"]],
   ["mi cyaan walk far", ["walk"]],
@@ -188,6 +198,17 @@ test("while somebody still writes it practises, a little at a time, and hears th
   for (let isDone = false; !isDone;) took.push(cost(() => { isDone = pieces.next().done; }));
   assert.ok(took.length > 50 && Math.max(...took) < 250, `${took.length} pieces, the longest takes ${Math.round(Math.max(...took))} ms`);
   assert.deepEqual(hears(), before);
+});
+
+test("what is left of that when the message comes is done in short pieces, and the page has its turn in between", async () => {
+  await getReady(finder); // the patterns of the files that are here
+  const done = [], openly = { * practise() { for (const piece of ["one", "two", "three"]) { const from = performance.now(); while (performance.now() - from < 25) ; done.push(piece); yield; } } };
+  const ready = getReady({ openly });
+  assert.deepEqual(done, ["one"]);
+  await ready;
+  assert.deepEqual(done, ["one", "two", "three"]);
+  await getReady({ openly });
+  assert.equal(done.length, 3, "nothing is done twice");
 });
 
 // The box takes 2,000 letters, and these are 4,000. On a quiet computer none of them takes more than 50 ms. It was the same

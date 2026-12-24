@@ -39,6 +39,13 @@ test("why theirs is lower: they read the figures of what they have in common, at
   assert.deepEqual(visit.comparison.open, { question: "knee-kneel", by: "why" });
 });
 
+test("whoever asks whether they are too old hears that each age can be counted, unless a region is missing", async () => {
+  const { said, visit } = await withFigure(), hears = async () => read(await said("Am I too old for it?"));
+  assert.match(await hears(), /Most people who had a new knee were between 60 and 79, and this page can count the figure for each age\.$/);
+  visit.leftOutOf = () => ["London"];
+  assert.match(await hears(), /Most people who had a new knee were between 60 and 79\.$/);
+});
+
 test("what the AI reads later about it is the same for two people who answered differently", async () => {
   const later = [];
   for (const [taps, words] of [[HERS, "Thanks. And something else, please."], [HIS, "Thanks. And something else, please."]]) {
@@ -131,6 +138,15 @@ test("whoever asks whether others do better hears about the figure on the page, 
   model.when(ask, ({ last, tools }) => (last.role !== "tool" && tools.includes("website_compare") ? { tool: "website_compare", input: { by: "women and men", question: "knee-kneel" } } : { text: "Das ist alles." }));
   assert.match(read(await said(ask)), /^\d+ von 100 Frauen konnten sich .* hinknien .* unter 100 Männern waren es \d+\.(?: Das ist kaum ein Unterschied\.)?$/);
   assert.deepEqual([visit.question, visit.comparison.open.by], ["knee-kneel", "sex"]);
+});
+
+test("while the page shows everyone because it hasn't asked yet, no figure is told as one of people like the visitor", async () => {
+  const { said, visit } = await withFigure(), words = "Thanks. And something else, please.";
+  await said("My mum is 82. Can she still climb stairs after it?"); // they have said something about themselves, but for kneeling
+  assert.deepEqual([visit.question, visit.shown("knee-stairs").group], ["knee-stairs", "everyone"]);
+  model.when(words, () => ({ text: "[count:knee-stairs] of 100 people like you could walk down a flight of stairs." }));
+  const everyone = Math.round(visit.shown("knee-stairs").answer.everyone.share * 100);
+  for (const asked of [words, "Is it hopeless?"]) assert.match(read(await said(asked)), new RegExp(`^${everyone} of 100 people could walk down a flight of stairs `), asked);
 });
 
 test("before a figure is on the page, such words bring no comparison", async () => {

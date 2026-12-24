@@ -237,6 +237,7 @@ export function whosePart(world) {
     await wayOn(page).click();
     assert.equal(await textOf(page, "#about .theirs"), "Answer for your mum. It's for me");
     await tapThrough(page);
+    await caption(page); // while the guide is still at the first message, Enter sends nothing
     // The guide's AI reads the whole talk for the one, and the AI of our recovery desk only the other one, after a yes.
     for (const words of [again, then]) {
       await page.locator("#guide textarea").fill(words);

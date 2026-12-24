@@ -48,7 +48,7 @@ const OTHERS = {
 };
 
 // How the age mattered, where it did.
-const FEWER = { young: "poniżej 60 lat ta liczba była trochę niższa", old: "od 80 lat ta liczba była trochę niższa" };
+const BY_AGE = { young: ", a poniżej 60 lat ta liczba była trochę niższa", old: ", a od 80 lat ta liczba była trochę niższa", each: ", a ta strona może policzyć tę liczbę dla każdego wieku", none: "" };
 
 // "w marcu", for an operation in a month. The months as they are called: "marzec".
 const IN_MONTH = {
@@ -82,7 +82,7 @@ export default {
   topics: { now: "jak było przed operacją", disability: "niepełnosprawność lub jej brak", conditions: "inne choroby", sex: "płeć", long: "jak długo trwał ten problem", anxious: "niepokój lub przygnębienie" },
   sameAnswers: (n, topics) => `To ${n} osób, które tak samo odpowiedziały na te pytania: ${topics}.`,
   everybody: (n, joint) => `To wszystkie osoby z nowym ${{ knee: "kolanem", hip: "biodrem" }[joint]}, które odpowiedziały na to pytanie: ${n}.`,
-  ages: ({ joint, fewer }) => `Większość osób z nowym ${{ knee: "kolanem", hip: "biodrem" }[joint]} miała od 60 do 79 lat, a ${FEWER[fewer] ?? "ta strona może policzyć tę liczbę dla każdego wieku"}.`,
+  ages: ({ joint, byAge }) => `Większość osób z nowym ${{ knee: "kolanem", hip: "biodrem" }[joint]} miała od 60 do 79 lat${BY_AGE[byAge]}.`,
 
   wentWrong: ({ when, joint, wound, urine, allergy, bleeding, readmitted, again }) =>
     `${when} ${wound} na 100 osób zgłosiło problemy z raną, ${urine} problemy z oddawaniem moczu, ${allergy} reakcję na lek, a ${bleeding} krwawienie; ${readmitted} było znów w szpitalu, a ${again} miało kolejną operację tego samego ${JOINT[joint].of}.`,
@@ -139,6 +139,7 @@ export default {
   abroad: "Liczone są tu tylko operacje opłacone przez NHS w Anglii, więc ta strona nie powie, jak jest w innym kraju.",
   partial: "W danych nie ma informacji, które protezy kolana były częściowe, więc nikt tego tu nie policzy. Chirurg wie, o którą chodzi.",
   both: "Ta strona liczy operacje, więc ktoś po dwóch może być tu dwa razy. W danych nie ma informacji, kto to jest.",
+  otherJoint: "Nikogo nie pytano, czy boli też inny staw. Liczby dotyczą operowanego stawu.",
   redone: "Liczone są tu tylko pierwsze operacje, więc ta strona nie powie, jak jest, gdy protezę wymienia się ponownie.",
   paid: "Liczone są tu tylko operacje opłacone przez NHS, bez względu na to, gdzie je zrobiono.",
   waiting: "Wszyscy policzeni tutaj przeszli operację, więc ta strona nie powie, co dałoby czekanie.",
@@ -146,6 +147,7 @@ export default {
   ifTheyDidWorse: (worse, everyone) => `Gdyby u nich było gorzej o tyle, co u osób, którym ktoś pomagał z formularzem, byłoby to ${worse} na 100 wśród wszystkich, a nie ${everyone}.`,
   howSure: "Więcej jest na tej stronie w części \"How sure is this?\".",
   nobodyCounted: "Tego nikt tu nie policzył. Chirurg może powiedzieć, jakie jest ryzyko przy takim stanie zdrowia.",
+  sorry: "Bardzo mi przykro.",
   lasts: "Nikogo nie pytano, jak długo wytrzymuje nowy staw. Chirurg może powiedzieć, co o tym wiadomo.",
   notOurs: "O tym decyduje pacjent razem z chirurgiem. Ta strona pokazuje tylko, jak było u innych.",
   noRanking: "Ta strona nic nie wie o poszczególnych chirurgach i nie układa rankingu szpitali. Proszę podać swój szpital, a mogę zapytać, jak poszło osobom tam operowanym.",

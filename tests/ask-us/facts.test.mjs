@@ -693,7 +693,28 @@ lines("conditions", "hip-stairs", [
   ["Diabetes: yes. Asthma: no.", "1"],
   ["Diabetes: absent.", null],
   ["Diabetes? Not known.", null],
+  // One or none, one or more: that could be either of our answers.
+  ...["Fewer than two other illnesses.", "Other illnesses: fewer than two.", "At least one other illness.", "One or more other illnesses.", "Other illnesses: one or two.", "Other illnesses: 1-2.", "Up to two other illnesses.", "Other illnesses: no more than one."].map((said) => [said, "?"]),
+  ["At least two other illnesses.", "2+"],
+  ["Other illnesses: more than two.", "2+"],
+  ["Other illnesses: 2 or 3.", "2+"],
+  ["Only one other illness.", "1"],
+  ["She has two sons and one other illness.", "1"],
 ]);
+
+// What somebody is afraid of, or asks about, is nothing that they have.
+const ONLY_ASKED = {
+  conditions: ["What is the risk of a stroke?", "Could I get a stroke from the operation?", "How many have a heart attack after a new knee?", "How many develop diabetes?", "She worries about a heart attack.", "She has been tested for diabetes.", "She works at a diabetes clinic."],
+  anxious: ["How many get depressed afterwards?", "Will I be depressed afterwards?", "How many feel anxious or low after a new knee?", "Is it normal to feel low after surgery?", "Is depression common after it?", "She is afraid of getting depressed.", "She may get depressed."],
+  disability: ["How many are left with a disability?", "Will the operation leave me disabled?", "How many have a disability afterwards?", "She is afraid of ending up disabled.", "She worries about becoming disabled.", "Could it end in a disability?", "She lives in a house for disabled people."],
+};
+const ASKED_WITH_IT = {
+  conditions: [["How many people with diabetes can kneel after a new knee?", "1"], ["How many people who have diabetes and heart trouble can kneel after a new knee?", "2+"]],
+  anxious: [["How many people who feel anxious or low can kneel after a new knee?", "yes"], ["How many women with depression can kneel after a new knee?", "yes"], ["Can an anxious woman kneel after a new knee?", "yes"], ["She is worried because of her anxiety. How many can kneel after a new knee?", "yes"]],
+  disability: [["How many people who have a disability can kneel after a new knee?", "yes"], ["Would a woman with a disability kneel after a new knee?", "yes"], ["Could a disabled woman kneel after a new knee?", "yes"], ["Can I kneel after a new knee when I have a disability?", "yes"]],
+};
+for (const [trait, all] of Object.entries(ONLY_ASKED)) lines(trait, "knee-kneel", all.map((said) => [`How many can kneel after a new knee? ${said}`, null]));
+for (const [trait, all] of Object.entries(ASKED_WITH_IT)) lines(trait, "knee-kneel", all);
 
 lines("anxious", "hip-pain", [
   ["How many people with anxiety could walk without pain?", "yes"],

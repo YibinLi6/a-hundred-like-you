@@ -83,6 +83,8 @@ export const scene = (page, id) => page.locator(`main > #${id}:not([hidden])`).w
  * the same place within a second counts as the second one of an unsure hand (shared/ui/once.js), and tests are quick.
  */
 export const answerWith = (page, nth = 0) => page.locator("#about .ballot button").nth(nth).press("Enter");
+/** After a click on a button that says something else by now, until the next click on it counts. */
+export const untilNextClick = (page) => page.waitForTimeout(650);
 
 /** What a reader sees in an element: its text with single spaces. */
 export const textOf = (page, selector) => page.locator(selector).first().innerText().then(words);

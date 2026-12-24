@@ -5,17 +5,18 @@ import { SEARCH } from "../agents/bridge.js";
 import { joined, speaksOfData } from "../agents/caption.js";
 import { callsForHelp } from "../agents/help.js";
 import { languageNamed } from "../agents/language.js";
+import { goesFirst } from "../agents/language-files.js";
 import { isAdvice, notHarmless } from "../agents/no-advice.js";
 import { referencesIn } from "../guard/references.js";
 import { visitActions } from "./actions.js";
 import { AskedBack, settled } from "./asked-back.js";
 import { hospitalHint, hospitalMeant, requestForHospital } from "./hospital-desk.js";
-import { learnLife } from "./life.js";
+import { getReady, learnLife } from "./life.js";
 import { Neighbours } from "./neighbours.js";
 import { Offers } from "./offers.js";
 import { showReply } from "./replies.js";
 import { requestForDesk } from "./requests.js";
-import { comparisonAsked, deskAskedFor, figureSaid, findsGoals, isForADesk, knownAnswer, latestWords, prepareFigure, questionBesides, questionIn, toolNeeded, toolsFor, toolsWanted, wishIn } from "./route.js";
+import { comparisonAsked, deskAskedFor, figureSaid, findsGoals, isAWish, isForADesk, knownAnswer, latestWords, prepareFigure, questionBesides, questionIn, toolNeeded, toolsFor, toolsWanted, wishIn } from "./route.js";
 import { learn, named, sentencesIn, withTheTaps } from "./sentences.js";
 import { StudiesAsked } from "./studies-asks.js";
 
@@ -51,6 +52,7 @@ export class VisitAgents extends Agents {
   #whichAi = ""; // the answer, when the last message asks which AI this is or who pays for it
   #hasRoom = true; // whether the page can pass on what a desk asks back
   #isAnswer = false; // whether the last message was the visitor's answer to that
+  #isWish = false; // whether it was a wish put as a question: "Will I ever kneel again?"
   unsaid = null; // what the page says once the joint is known
   onStage = () => []; // the references of the cards that the page shows large just now
 
@@ -259,8 +261,12 @@ export class VisitAgents extends Agents {
   async #learn(words) {
     const visit = this.#visit, { finder } = visit;
     await Promise.all([learn(finder.language), finder.learn(words), learnLife(finder, words)]);
-    visit.lookAgain(words); // before a figure is looked for: it can depend on the joint
-    await prepareFigure(visit, this.#named);
+    await goesFirst(async () => {
+      await getReady(finder);
+      visit.lookAgain(words); // before a figure is looked for: it can depend on the joint
+      await prepareFigure(visit, this.#named);
+    });
+    this.#isWish = isAWish(visit);
     this.#whichAi = finder.asksAboutThePage(questionBesides(visit) || words) === "ai" ? await this.aboutTheAi(finder.language).catch(() => "") : "";
     this.#isAnswer = await this.askedBack.hear(words);
   }
@@ -280,6 +286,7 @@ export class VisitAgents extends Agents {
   // for the AI. Nothing if a desk can answer, because that one is asked next anyway.
   #besides() {
     const visit = this.#visit, question = questionBesides(visit);
+    if (this.#isWish) return figureSaid(visit); // "Will I ever kneel again?" The goal is on the page, and here is how many do
     const known = question ? this.#known() : null;
     if (known || !question || toolsWanted(visit).length) return known;
     const { needsAi, askLater } = sentencesIn(visit.finder.language);
@@ -340,6 +347,7 @@ export class VisitAgents extends Agents {
     this.#offers.notice(words);
     const onStudies = this.#studies.answer(this.#named, this.onStage()); // before "Can I trust it?" is taken for trust in the knee
     if (onStudies) return onStudies;
+    if (this.#isWish) visit.matchWords(words);
     const other = comparisonAsked(visit, this.#named); // before "Why is my number lower than everyone's?" is taken for the number
     if (other) return other.hope ? this.#known() : (await visit.comparison.answer({ words: questionIn(visit) }, other.question.id)).report;
     const figure = figureSaid(visit); // the goal it is about is on the page already
@@ -349,13 +357,13 @@ export class VisitAgents extends Agents {
     const desks = asksADesk && !this.#known() ? toolsWanted(visit).flatMap((tool) => (tool in SEARCH && visit.partners?.desk(tool)) || []) : [];
     if (desks.length) return desks.map(({ host, kind }) => ({ host, request: requestForDesk(visit, kind) }));
     const { understood, why, say } = heard || visit.matchWords(words), isSetUp = code !== "no-ai";
-    const { byWords, check, leaveOut, noAi, needsAi, askLater, setOneUp, nothingNew, thereAlready, choice } = sentencesIn(visit.finder.language);
+    const { byWords, check, leaveOut, noAi, needsAi, askLater, setOneUp, nothingNew, thereAlready, choice, sorry } = sentencesIn(visit.finder.language);
     if (besides) {
       const goals = visit.goals.length > before ? [isSetUp ? byWords : noAi, this.#onceInSight(check)] : [];
       return joined([...goals, this.#known() ?? joined([needsAi, isSetUp ? askLater : setOneUp])]);
     }
     const onTheChoice = visit.finder.isAboutTheChoice(words) ? choice : "";
-    if (visit.goals.length > before) return joined([asksADesk ? needsAi : isSetUp ? byWords : noAi, this.#onceInSight(asksADesk ? leaveOut : check), onTheChoice]);
+    if (visit.goals.length > before) return joined([visit.finder.tellsOfADeath(words) ? sorry : "", asksADesk ? needsAi : isSetUp ? byWords : noAi, this.#onceInSight(asksADesk ? leaveOut : check), onTheChoice]);
     const known = this.#known();
     if (known) return known;
     if (asksADesk || (why === "no-match" && visit.finder.asksSomething(words))) return joined([needsAi, isSetUp ? askLater : setOneUp]);

@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { load } from "./helpers/source.mjs";
 
-const { inClauses, Line, matchesOf, patternOf, plain, quick, shareIn, vocabularyOf } = await load("shared/agents/phrases.js");
+const { inClauses, Line, long, makeNext, matchesOf, patternOf, plain, quick, shareIn, vocabularyOf } = await load("shared/agents/phrases.js");
 const { Reading } = await load("shared/agents/urgent/reading.js");
 
 const LINES = {
@@ -124,6 +124,14 @@ test("a long pattern finds what it would find anywhere else, in every text from 
       assert.deepEqual(found, all, `${source} in "${text}"`);
     }
   }
+});
+
+test("a long pattern can be made before it is needed, one at a time and each of them once", () => {
+  while (makeNext()) ; // those of the files that are here already
+  const made = [], marked = ["knee", "hip"].map((word) => long(Object.assign(new RegExp(word), { [Symbol.search]: () => made.push(word) })));
+  assert.deepEqual(marked.map(({ source }) => source), ["knee", "hip"], "it is the same pattern afterwards");
+  assert.deepEqual([made.length, makeNext(), made.length, makeNext(), makeNext()], [0, true, 1, true, false]);
+  assert.deepEqual(made, ["knee", "hip"]);
 });
 
 test("a vocabulary tells how many words of a text it has", () => {

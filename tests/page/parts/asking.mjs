@@ -2,7 +2,7 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
-import { answerWith, boxes, caption, openPage, scene, textOf, titleOf, wayOn, withoutAi } from "../helpers/window.mjs";
+import { answerWith, boxes, caption, openPage, scene, textOf, titleOf, untilNextClick, wayOn, withoutAi } from "../helpers/window.mjs";
 import { visitWith } from "../helpers/visits.mjs";
 import { remember } from "./languages.mjs";
 import { answered } from "./walk.mjs";
@@ -66,7 +66,7 @@ export function asking(world) {
         const page = await openPage(t, world.sites, { width, height, kept: fresh(GOALS.slice(0, n)), ...LIST });
         const [foot] = await boxes(page, "#heard .foot"), [bar] = await boxes(page, "#guide"), name = `${n} goals at ${width} x ${height}`;
         for (const box of await boxes(page, "#heard .foot .btn")) assert.ok(inWindow(box, bar.top), name);
-        const covered = (await boxes(page, "#heard .band")).filter(({ bottom }) => bottom > foot.top + 1).length;
+        const covered = (await boxes(page, "#heard .band .said")).filter(({ bottom }) => bottom > foot.top + 1).length; // of the others only the picture is
         const below = page.locator("#heard .foot .words");
         assert.equal(await below.isVisible(), covered > 0, name);
         if (covered === 0) continue;
@@ -75,6 +75,7 @@ export function asking(world) {
           await below.click();
           if (left === 0) await below.waitFor({ state: "hidden" });
           else await page.waitForFunction((text) => document.querySelector("#heard .foot .words").textContent === text, `${left} more below`);
+          await untilNextClick(page);
         }
         const [last] = await boxes(page, "#heard .band:last-child"), [under] = await boxes(page, "#heard .foot");
         assert.ok(last.bottom <= under.top + 1, name);

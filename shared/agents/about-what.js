@@ -99,7 +99,7 @@ const DOES_IT = Object.fromEntries(Object.entries({
   transport: `(?:get|climb|step)${ENDS} (?:in out|on off|in|(?:in out of|into|onto|out of|off|in|on) ${THEM})\\b|(?:use|using|ride|riding|catch|board)${ENDS} ${THEM}\\b`,
   shop: "(?:go|goes|going)(?: there)?\\b(?= (?:alone|by|with|without|any|anymore|now|at all|only|on (?:my|her|his|their|your) own)\\b|$)",
   wash: "dr(?:y|ies|ying) (?:my|her|him|them|your)sel(?:f|ves)\\b",
-  walk: `(?:keeps? )?(?:go|goes|going)\\b|lasts?\\b|(?:quarter|hours?|minutes?|roughly)\\b|(?:sit${ENDS} down|rest|pause|(?:take|have) a (?:rest|break))(?= (?:after|every)\\b)`,
+  walk: `(?:keeps? )?(?:go|goes|going)\\b|lasts?\\b|(?:quarter|hours?|minutes?|roughly)\\b|(?:sit${ENDS} down|rest|pause|(?:take|have) a (?:rest|break))(?= (?:after|every)\\b)|before (?:i|he|she|they) (?:ha(?:s|ve)|needs?) to (?:sit|rest|stop|pause)(?: down)?\\b`,
   work: `(?:get|gets|getting) (?:${THEM}|much|any|anything) done\\b`,
 }).map(([kind, says]) => [kind, new RegExp(`\\b(?:${says})`, "g")]));
 

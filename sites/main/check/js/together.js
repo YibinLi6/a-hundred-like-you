@@ -48,6 +48,8 @@ export class Together {
   #said = "";
   /** Which table was asked for last. */
   #latest;
+  /** Whether somebody has pressed something here, or chosen another table. The first one comes by itself, and whoever listens should not hear it in the middle of another sentence. */
+  #isAsked = false;
 
   /**
    * :param section: the element of the experiment
@@ -60,6 +62,7 @@ export class Together {
     this.#picture = new Picture(section.querySelector("canvas"));
     this.#tag = new Tag(this.#parts.scene);
     this.#grid = new Grid(section.querySelector("[data-grid]"), this.#tag);
+    section.addEventListener("click", () => { this.#isAsked = true; }, true);
     this.#parts.next.addEventListener("click", () => this.#next());
     this.#parts.more.addEventListener("click", () => this.#more());
     watch(this.#parts.scene, () => this.#fit());
@@ -73,6 +76,7 @@ export class Together {
    */
   async open(regionId, questionId) {
     const { status, next, more, aloud } = this.#parts;
+    this.#isAsked ||= this.#latest !== undefined;
     const latest = (this.#latest = Symbol(questionId));
     wait(next, more);
     try {
@@ -214,7 +218,7 @@ export class Together {
       const inside = this.#inside;
       this.#grid.tell(null, (cell) => ({ big: number(this.#sum.of(cell, inside)), lines: ["is all this square says so far. Until every desk is in, it means nothing."] }));
     }
-    if (!moving && aloud.textContent !== status.textContent) aloud.textContent = status.textContent; // not once more after every change of the window
+    if (!moving && this.#isAsked && aloud.textContent !== status.textContent) aloud.textContent = status.textContent; // not once more after every change of the window
     this.#buttons(whole);
   }
 

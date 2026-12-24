@@ -5,6 +5,7 @@ import { NEW_JOINT, saySame } from "../../count/sentences.js";
 import { el, fill, label } from "../../ui/dom.js";
 import { tell } from "../../ui/ears.js";
 import { SPACE, t, together } from "../../ui/translate.js";
+import { since } from "../since.js";
 import { widestWord } from "./widest.js";
 import { forWhom, inTwo, SAY, smooth } from "./wording.js";
 
@@ -51,19 +52,23 @@ export function about(page) {
     return asked.map((question) => visit.questions.get(question)).find((question) => question.traits.includes(trait));
   }
 
+  let newest = null; // the question that was answered last
+
   /** Shows how many others said the same, and returns the sentence. Without the tables the taps still count, so nothing is said. */
   async function stepOut(name, { value, label: answer }) {
     const question = questionFor(name), trait = name.split(":")[0];
+    newest = name;
+    const isStill = since(() => [newest, visit.tapped(name), section.hidden]); // the tables for the question after it can be here first
     try {
       await visit.count.table(question.id, { onRegion: (region) => page.heardFrom(region), again: false });
       const spread = visit.count.spread(question.id, trait);
-      if (!spread.people || visit.tapped(name) !== value || section.hidden) return;
+      if (!spread.people || !isStill()) return;
       const sentence = together(t`“${t(answer)}.”`, saySame(question, trait, value, spread));
       fill(same, sentence);
       stage.among({ like: spread.bins.find((bin) => bin.value === value).of100, sex: trait === "sex" ? value : null });
       return sentence;
     } catch {
-      fill(same);
+      if (isStill()) fill(same);
     }
   }
 
@@ -73,10 +78,10 @@ export function about(page) {
     if (tapped) return;
     tapped = true;
     visit.tap(name, answer.value);
-    const stepping = stepOut(name, answer);
+    const isStill = since(() => page.places.now), stepping = stepOut(name, answer);
     echo = await Promise.race([stepping, new Promise((resolve) => setTimeout(resolve, STEP))]);
     if (!echo) stepping.then((late) => { if (late) tell(late, () => !section.hidden); });
-    page.nextAsk();
+    if (isStill()) page.nextAsk(); // not for somebody who has just gone back
     echo = null;
   }
 
@@ -116,7 +121,7 @@ export function about(page) {
       conditions && el("ul", { class: "conditions" }, conditions.map((item) => el("li", {}, t(item)))),
       [rest, note && t(note)].filter(Boolean).map((text) => el("p", {}, text)));
     ballot.classList.add("fresh");
-    fill(ballot, answers.map((answer) => el("button", { type: "button", "aria-pressed": String(before === answer.value), onClick: () => tap(name, answer) }, t(answer.label))));
+    fill(ballot, answers.map((answer) => el("button", { type: "button", "aria-pressed": String(before === answer.value), onClick: () => tap(name, answer) }, el("span", { class: "whole-words" }, t(answer.label)))));
     // Each question has its own, so that a slow second tap on one of them doesn't leave out the next question, too (ui/once.js).
     fill(ways, way(t`Back`, () => history.back()), way(t`Skip this one`, () => { visit.skip(name); page.nextAsk(); }));
     // The tables are on their way while the visitor reads.
@@ -136,7 +141,7 @@ export function about(page) {
         stage.worldOf(goal);
         // Somebody who comes back finds those who said the same still in front.
         const last = page.rounds[place.round][place.ask - 1], given = last?.answers.find(({ value }) => value === visit.tapped(last.name));
-        fill(same, !given && t`Here are a hundred people who had ${NEW_JOINT[goal.joint]}. When you tap, those who said the same step forward.`);
+        fill(same, !given && t`Here are a hundred people who had ${NEW_JOINT[goal.joint]}. Tap an answer, and those who gave it step forward.`);
         if (given) stepOut(last.name, given);
       }
       inside = true;

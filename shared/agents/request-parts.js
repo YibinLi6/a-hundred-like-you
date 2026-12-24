@@ -7,6 +7,7 @@
 import { inListWithOr, shareOpenings } from "./in-a-list.js";
 import { HOW_MANY as ASKS_HOW_MANY, joinLittleOrNo, START, WONDERS } from "./question-start.js";
 import { fold } from "./quotes.js";
+import { inFull } from "./shorthand.js";
 import { IF_TODAY } from "./whose.js";
 
 // A "no", and the small words that may stand between it and what it denies: "does not have a
@@ -85,7 +86,7 @@ const AT_MOST = /\b(?:at (?:least|most)|even|albeit|no more than|less than|(?:no
  */
 const SUBJECT = "(?:i|im|ive|he|hes|she|shes|we|weve|it|its|they|theyre|theyve|you|youre|there|theres)";
 const VERB = "(?:is|isnt|are|arent|was|wasnt|has|hasnt|have|havent|had|can|cant|cannot|could|couldnt|does|doesnt|do|dont|hurts?|aches?|stops?|keeps?|wakes?|gets?|makes?|feels?|gives?|limps?|struggles?|finds?|needs?|manages?)";
-const FILLER = "(?:(?:so|then|now|yet|still|also|really|often|usually|sometimes|just|only|since|as|even) )*";
+const FILLER = "(?:(?:so|then|now|these days|nowadays|today|currently|lately|at the moment|at present|yet|still|also|really|often|usually|sometimes|just|only|since|as|even) )*";
 const NAMED = "(?!(?:how|what|which|who|people|women|men|patients|others|most|many|some|someone|somebody|to)\\b)\\w+";
 const SAYS_ANEW = new RegExp(`^${FILLER}(?:${SUBJECT} \\w|${NAMED} ${VERB}\\b|(?:my|her|his|our|their|the|this|that|a|an) (?:\\w+ ){1,3}?${VERB}\\b|(?:is|isnt|has|hasnt|does|doesnt|finds|struggles|manages|needs|gets|feels|hurts|limps|suffers|unable|not able|no longer able|who|whose)\\b|with (?:(?:very|such|a|lot|of) )*(?:severe|moderate|bad|terrible|awful|constant|unbearable|great|considerable)\\b)`);
 /** After a wish these are new, too. After "how many" they go on: "how many can't kneel and can't climb the stairs?" */
@@ -111,9 +112,10 @@ const AS_IF = /\bas (?:if|though) (?:it|(?:the|my|her|his) \w+) (?:will|would)\b
  *   isLast   true for the last of its sentence
  */
 export function itemsOf(text) {
-  const whole = joinLittleOrNo(inOneSentence(withAnswers(String(text))), LITTLE_OR_NO)
+  const whole = joinLittleOrNo(inOneSentence(withAnswers(inFull(String(text)))), LITTLE_OR_NO)
     .replace(/(^|[.;!?|\n]\s*)(?:before(?: (?:(?:the|an?|my|her|his|their) )?(?:operation|op|surgery|replacement))?|start(?:ing (?:point|position))?|baseline):\s+(had\b(?! to\b))?/gi, (all, start, had) => (/\bnow\b(?! and\b)/i.test(text) ? all : `${start}Now: ${had ? "has" : ""}`))
     .replace(/(^|[.;!?|\n]\s*)now:\s+had\b(?! to\b)/gi, "$1Now: has")
+    .replace(/(^|[.;!?|\n]\s*)((?:for|about|regarding|concerning|considering|given|take) (?:an?|my|our|the|some(?:one|body)|people|women|men|patients)\b[^.:;?!|\n]{3,200}):\s+(?=(?:how|what|which|can|could|will|would|do|does|is|are)\b)/gi, "$1$2. ") // "For a man who can't kneel: how many can?"
     .replace(I_CANT, "can't").replace(OR_ONLY, ` ${LITTLE_OR_NO}`).replace(OWN_WORDS, "").replace(/\b(sudden),? (?=sharp\b)/gi, "$1 ").replace(/\b(?:rarely|seldom|hardly ever) or never\b/gi, "never").replace(/\b(?:only )?sometimes(?: now)?,? or just at first\b/gi, AT_FIRST)
     .replace(/\b(?:held|holds?|holding) (?:(?:me|us|her|him|them|you) )?back\b/gi, "limited")
     .replace(/\b(?:every ?day|daily|day[- ]to[- ]day) (?:life|living|activit(?:y|ies)|tasks|routines?|things)\b/gi, "usual work")
@@ -123,6 +125,10 @@ export function itemsOf(text) {
     .replace(DESCRIBED, "$1$3 $2. ")
     .replace(/(?<=\p{L}{2})\s*\/\s*(?=\p{L}{2})/gu, " or ") // "can't kneel/climb stairs"
     .replace(AS_IF, "as if it might")
+    .replace(/:\s*yes,?\s+(?=(?:one|two|three|four|five|several|\d)\b)/gi, ": ")
+    .replace(/\b(one|two|three|four|five|[1-9]) or more(?=\s*(?:[.,;|\n]|$)| (?:[a-z-]+ ){0,3}(?:illness|condition|disease|problem|comorbid))|\b([1-9])\+(?!\s*(?:years?|decades?))/gi, "$1$2 plus")
+    .replace(/\b(one|two|three|[1-9]) or (two|three|four|[2-9])(?=\s*(?:[.,;|\n]|$)| (?:[a-z-]+ ){0,3}(?:illness|condition|disease|problem|comorbid))|\b(\d{1,2})\s*[-–]\s*(\d{1,2})\b/gi, "$1$3 to $2$4")
+    .replace(/\b(?:once|two|three|four|five|six|[1-9])(?: or | to |-)(?=(?:twice|(?:three|four|five|six|seven|eight|[1-9]) times) (?:a|per|each|every) night\b)/gi, "") // "two or three times a night"
     .replace(/\bone or two\b/gi, "a couple of")
     .replace(/\bwith or without\b[^.,;!?]*/gi, "")
     .replace(/\b(in|up|wash\w*|(?<=\b(?:get\w*|put\w*|pull\w*|them|it) )on) (?:and|or) (out|down|dry\w*|off)\b/gi, "$1 $2")
@@ -135,8 +141,6 @@ export function itemsOf(text) {
     .replace(MOODS, "anxious")
     .replace(/\b(?:whether|if) (i|he|she|they|the \w+) (?:has|have|is|am|are|feels?) (?=[^.:;?!\n]{3,40}:)/gi, "$1, ") // "Whether she has a disability: no"
     .replace(/\b(?:(?:a )?(?:woman|female) or (?:a )?(?:man|male)|(?:a )?(?:man|male) or (?:a )?(?:woman|female)):/gi, "Person:")
-    .replace(/:\s*yes,?\s+(?=(?:one|two|three|four|five|several|\d)\b)/gi, ": ")
-    .replace(/\b(two|three|four|five|[2-9]) or more(?=\s*(?:[.,;|\n]|$)| (?:[a-z-]+ ){0,3}(?:illness|condition|disease|problem|comorbid))|\b([2-9])\+/gi, "$1$2 plus")
     .replace(/\b(disab\w*(?: \w+)?:[^.;:(]*?)\s*\(([^)]*)\)/gi, "$1, $2") // "Disability: moderate (walks with a stick)"
     .replace(DEGREE_AFTER, (_, what, when, how) => `${{ none: "no", "a lot": "a lot of" }[how.toLowerCase()] ?? how} ${what}${when}`);
   const pieces = whole.split(ENDS);
@@ -151,7 +155,7 @@ const OF_THEM = "(?:is|are|was|does|do|did|has|have) (?:she|he|they|you|(?:the|t
 const ASKED_OF_THEM = new RegExp(`(?<=^|[.;!?|\\n]\\s*)(${OF_THEM})((?:${TRAIT}(?:,? (?:or|and) |, | ?\\/ ?)?)+(?: (?:level|status|symptoms|at all|too|now|today|currently))*)\\s*\\?+\\s*(${ANSWER}\\b[^.;:!?|\\n]{0,40}(?=[.;!|\\n]|$))?`, "giu");
 const withAnswers = (text) => text.replace(ASKED_OF_THEM, (_, who, trait, answer) => (answer ? `${who}${trait}: ${answer}` : `${who}? `));
 /** Where a sentence ends. "It is hard: she can't kneel" says two things, "Anxious: she isn't" and "Now: she can't" one. */
-const ENDS = /([.!?;|\n]+)|(?<!\b(?:disab\w*(?: \w+)?|now|today|currently)):\s+(?=(?:i|my|he|she|his|her|we|our)\b)(?!(?:i|he|she|we) (?:(?:am|is|are|has|have|do|does)(?:n['’]?t| not)?(?: (?:one|any|that|none|two|three|four|several|\d))?|says? (?:yes|no))\s*(?:[.,;!?|\n]|$))/i;
+const ENDS = /([.!?;|\n]+)|(?<!\b(?:disab\w*(?: \w+)?|now|today|currently|person|patient)):\s+(?=(?:i|my|he|she|his|her|we|our)\b)(?!(?:i|he|she|we) (?:(?:am|is|are|has|have|do|does)(?:n['’]?t| not)?(?: (?:one|any|that|none|two|three|four|several|\d))?|says? (?:yes|no))\s*(?:[.,;!?|\n]|$))/i;
 /** "Anxiety, stress or low mood: no" has one answer for all of it. */
 const MOODS = new RegExp(`\\b${MOOD}(?:(?:,| or| and|, or|, and) ${MOOD})+(?=(?: (?:level|status|score|symptoms))?\\s*:)`, "gi");
 

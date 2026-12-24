@@ -4,6 +4,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { inRoot, readJson } from "../../tools/files.mjs";
+import { handOn } from "../page/helpers/hands.mjs";
 import { holdBack, openPage, sites, skip, textOf, untilText } from "./helpers/page.mjs";
 
 const world = sites();
@@ -53,6 +54,40 @@ test("whoever listens hears the figure after every tap, and then what came back"
   }
   await page.click("#tap [data-ask]");
   await untilText(page, "#tap [data-aloud]", /^Back came \d+ cards\. The first: .+\. One message has left this page\./);
+});
+
+test("whoever pushes the page on between two answers in the same place has given both, wherever the push begins", { skip }, async (t) => {
+  // The finger begins at the answer. The wheel is turned above this step, before the page moves and after.
+  for (const [isFinger, options, height] of [[true, { width: 390, height: 844, isMobile: true, hasTouch: true }, 420], [false, { width: 1440, height: 900 }, 620]]) {
+    const page = await open(t, options);
+    const middle = (answer) => page.locator(`#tap [data-answer="${answer}"]`).evaluate((button) => { const { x, y, width, height } = button.getBoundingClientRect(); return { x: x + width / 2, y: y + height / 2 }; });
+    await page.evaluate((by) => scrollBy({ top: by, behavior: "instant" }), (await middle("disability yes")).y - height);
+    const place = await middle("disability yes"), hand = await handOn(page, { isFinger });
+    await hand.press(place, 0);
+    await hand.push(isFinger ? place : { x: 100, y: 40 }, (await middle("sex woman")).y - place.y, 200);
+    await page.waitForFunction(({ x, y }) => document.elementFromPoint(x, y).closest("[data-answer]")?.dataset.answer === "sex woman", place);
+    if (!isFinger) assert.equal(await page.evaluate(() => document.elementFromPoint(100, 40).closest("#tap")), null);
+    await hand.press(place, isFinger ? 750 : 600);
+    await untilText(page, "#tap [data-status]", `2 taps, and ${NOTHING_LEFT}.`);
+  }
+});
+
+test("an answer stays under the finger, whatever the words around it need", { skip }, async (t) => {
+  // A low window, one with little room beside the title, and a phone, where the figure and its words stand above the answers.
+  for (const [width, high, isStill] of [[1366, 650, true], [1024, 768, false], [390, 844, false]]) {
+    const page = await open(t, { width, height: high });
+    const top = (one) => page.locator(`#tap ${one}`).evaluate((node) => node.getBoundingClientRect().top);
+    for (const [answer, height] of [["now 1", 440], ["disability yes", 400], ["sex woman", 360]]) { // in one place they would count as a double click
+      const button = `[data-answer="${answer}"]`;
+      await page.evaluate((by) => scrollBy({ top: by, behavior: "instant" }), await top(button) - height);
+      const before = await top(button), title = await top("h2"), { x, y } = await page.locator(`#tap ${button}`).boundingBox();
+      await page.mouse.click(x + 60, y + 15); // page.click would move the page first
+      const where = `${answer} at ${width}x${high}`;
+      assert.equal(await page.getAttribute(`#tap ${button}`, "aria-pressed"), "true", where);
+      assert.ok(Math.abs(await top(button) - before) <= 1, `${where} stood at ${before}, now at ${await top(button)}`);
+      if (isStill) assert.equal(await top("h2"), title, `${where}: nothing else moves, either`);
+    }
+  }
 });
 
 test("a finger that taps twice takes nothing back", { skip }, async (t) => {
@@ -118,7 +153,7 @@ test("what stands above the list always fits it: files that another part of the 
   assert.ok(asked.length > 300, `${asked.length} files`);
   await page.waitForFunction((all) => document.querySelectorAll("#tap [data-list] code").length >= all, asked.length);
   assert.deepEqual((await page.locator("#tap [data-list] code").allInnerTexts()).toSorted(), asked.toSorted(), "every file the servers were asked for, and no other");
-  assert.equal(await status(page), "One tap. Since then, this page has asked for the files below. None of your answers is in that. Now ask another website what helps with kneeling.");
+  assert.equal(await status(page), "One tap. Since then, this page has asked for the files below. None of your answers is in that. Now ask another website what helps.");
   const heard = await textOf(page, "#tap [data-aloud]");
   assert.ok(/^\d+ of 100 people like you /.test(heard) && heard.endsWith(` ${await status(page)}`), `whoever listens hears the figure first: ${heard}`);
   await tap(page, "disability yes");

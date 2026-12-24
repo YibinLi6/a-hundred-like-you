@@ -3,9 +3,10 @@
 // of an AI is shown before they are here.
 //
 // They look for thousands of phrases. A slow phone needs seconds to make the patterns for them, and in one go it would
-// follow no finger for so long. So that is done in small steps, while the visitor writes and while the AI thinks.
+// follow no finger for so long. So that is done in small steps, while the visitor writes and while the AI thinks. What
+// reads the visitor's words goes first: that is needed sooner.
 
-import { breathe } from "./language-files.js";
+import { breathe, inSlices, isBehind, pause } from "./language-files.js";
 import { firstGuess, languagesOf } from "./language.js";
 import { learnAdvice } from "./no-advice.js";
 
@@ -23,20 +24,18 @@ export async function fetchChecks(text = "") {
   ({ guard, hasTheSameNumbers, leavesAlone, practise, WHY: why } = checks);
 }
 
-const SLICE = 15; // ms of work, then the page has its turn
-const PAUSE = 30; // ms for the page while nobody waits for the checks
 let ready = Promise.resolve(), waiting = 0, busy = 0;
+const rest = async () => {
+  do await (waiting ? breathe() : pause()); while (isBehind() && !waiting);
+};
 
 /** Makes them ready for the languages that are here, a little at a time. */
 export function getReady() {
   busy += 1;
   ready = ready.then(async () => {
     const steps = practise?.();
-    for (let from = performance.now(); steps && !steps.next().done;) {
-      if (performance.now() - from < SLICE) continue;
-      await (waiting ? breathe() : new Promise((resolve) => { setTimeout(resolve, PAUSE); }));
-      from = performance.now();
-    }
+    await rest();
+    await inSlices(() => Boolean(steps) && !steps.next().done, rest);
   }).catch(console.error).finally(() => { busy -= 1; }); // whatever isn't made yet is made when a text needs it
 }
 

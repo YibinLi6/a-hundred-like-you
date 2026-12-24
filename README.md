@@ -26,12 +26,13 @@ Below that it answers what everybody asks next: **why 12 and not 30?** It counts
 No key needed.
 
 1. Open [the site](https://a-hundred.like-you.workers.dev) and tap the first example, "I live alone. I want to kneel in my garden again and sleep through the night." An agent finds the questions that people were really asked, and quotes the words it heard.
-2. Tap **Yes, go on** and answer four questions. A hundred people show how it went. Then ask the guide *Why is my number lower?*, and it counts again: for everyone, for those who started where you do, for women.
+2. Tap **Yes, go on** and answer four questions. A hundred people show how it went.
 3. After a moment the guide says that it has noticed *I live alone*, and offers to ask two more of our websites. Read the exact words, then press **Ask both**. One of them asks something back.
-4. Open **256 desks, 2 websites** at the top. It lists every website that was asked, every word that left the page, and what the AI read and wrote.
-5. On [Check our work](https://a-hundred.like-you.workers.dev/check/), add the desks of a region one by one until the noise is gone. Let a hospital lie, and see its region go out. Then play the AI and try to make it lie.
+4. Now ask the guide *Why is my number lower?*, and it counts again: for everyone, for those who started where you do, for women.
+5. Open **256 desks, 2 websites** at the top. It lists every website that was asked, every word that left the page, and what the AI read and wrote.
+6. On [Check our work](https://a-hundred.like-you.workers.dev/check/), add the desks of a region one by one until the noise is gone. Let a hospital lie, and see its region go out. Then play the AI and try to make it lie.
 
-There is a small amount of AI for every day, for all visitors together. When that is used up, the page says so, and the five steps still work. Then code does the agents' part: it matches your words in step 1, and in step 3 it asks our two desks, where code finds the answer. Without an AI you can't talk freely with the guide, or ask other teams' agents. A key of your own or a model on your computer brings the agents back.
+There is a small amount of AI for every day, for all visitors together. When that is used up, the page says so, and the six steps still work. Then code does the agents' part: it matches your words in step 1, and in step 3 it asks our two desks, where code finds the answer. Without an AI you can't talk freely with the guide, or ask other teams' agents. A key of your own or a model on your computer brings the agents back.
 
 Write in Spanish or Chinese instead, such as *Quiero volver a arrodillarme en el huerto* or *我想重新在花园里跪下来干活*, and the page follows. The research and advice cards of our two other websites are translated, too, with the English one tap away. The sheet for the appointment comes a second time in English, for the surgeon. The guide itself answers in ten languages. An AI made both translations. [Who has checked them](docs/LANGUAGES.md) is written down.
 
@@ -83,6 +84,7 @@ And others can ask us. Any agentic website can ask ours how it went for people l
 - **No agent on our page sees or writes a count.** An agent writes a reference such as `[count:knee-kneel]`, and the page puts the number in. Only an agent of another site gets the figure itself, in sentences that our code wrote, because it has no page of ours to put it on.
 - **The page looks for figures that a model makes up, and strikes them out.** Quotes must be in what the visitor wrote. A source must exist on the website it comes from. Some made-up sentences still get through. [How many](docs/ARCHITECTURE.md#references-and-the-guard-sharedguard) is written down.
 - **What you tap about yourself stays in the page.** It goes to no desk, no server and no AI. [A test](tests/page/taps.test.mjs) makes the same visit twice with different answers and compares every request.
+- **What you type is read by an AI, and the page says by which.** With our daily allowance that is Gemma 4 26B, an open model on Cloudflare's computers, and [our relay](worker/README.md#what-it-never-does) stores nothing you write. With your own key it is the company you chose, and with a model on your computer nobody else.
 - **Your key goes to the AI company you chose and nowhere else.** The relay for our daily allowance refuses any request that carries a key.
 - **Another website's text is data.** Nothing in it can move the page or start a request. Our two desks can name a card of theirs, and the page then shows that card.
 - **When it can't wait, no AI is asked first.** Somebody who writes of chest pain or of not wanting to live sees the number to call at once. No list of words knows every way to say it, so the first screen names 999 for everybody.
@@ -100,6 +102,7 @@ NHS England publishes some of the same figures itself, and ours are within 1 poi
 ## What it can't tell you
 
 - It is what happened to other people, not a forecast for you.
+- It is what people said about themselves. Nobody watched them, and some never tried. In [a study](https://pubmed.ncbi.nlm.nih.gov/12897983/) of 122 people with a full or partial new knee, more than twice as many could kneel when they tried as thought they could.
 - We see about one in four of the people who were operated on: those who answered both times and could be matched. Nobody can tell from these records how the others did. If they did as much worse as people who needed help with the form, a typical figure would be about 6 of 100 lower.
 - It is about six months after the operation. The records say nothing about later.
 - Nobody here was left without an operation, so it can't say what waiting would do.

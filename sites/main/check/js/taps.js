@@ -57,9 +57,16 @@ export class Taps {
     if (this.#about[name] === value) delete this.#about[name];
     else this.#about[name] = value;
     if (this.#asked?.state === "failed") this.#asked = null; // that was said, and the reader has gone on
+    const top = () => this.#button(`${name} ${value}`).getBoundingClientRect().top, before = top();
     this.#showAsks();
     this.#showFigure();
     this.#showList();
+    const by = top() - before;
+    if (by) scrollBy({ top: by, behavior: "instant" }); // the words above need another line, and the answer stays under the finger
+  }
+
+  #button(answer) {
+    return this.#parts.asks.querySelector(`[data-answer="${answer}"]`);
   }
 
   #restart() {
@@ -125,7 +132,7 @@ export class Taps {
           type: "button", "aria-pressed": String(this.#about[name] === value), dataset: { answer: `${name} ${value}` }, onClick: () => this.#tap(name, value),
         }, label))));
     }));
-    if (focused) this.#parts.asks.querySelector(`[data-answer="${focused}"]`)?.focus();
+    if (focused) this.#button(focused)?.focus({ preventScroll: true });
   }
 
   #showFigure() {
@@ -158,9 +165,9 @@ export class Taps {
     if (toDesk > 1) return `${number(toDesk)} messages have left this page. Each says what you want to do again. None of your answers is in them.`;
     if (this.#taps === 0) return "Tap your answers. The figure changes, and below stands everything that leaves this page.";
     const isOne = this.#taps === 1, taps = isOne ? "One tap" : `${number(this.#taps)} taps`;
-    if (sites.length === 0) return `${taps}, and nothing has left this page. Now ask another website what helps with kneeling.`;
+    if (sites.length === 0) return `${taps}, and nothing has left this page. Now ask another website what helps.`;
     // The reader has gone on with another part of the page since then, or the desk did not answer.
-    return `${taps}. Since ${isOne ? "then" : "the first one"}, this page has asked for the files below. None of your answers is in that. Now ask another website what helps with kneeling.`;
+    return `${taps}. Since ${isOne ? "then" : "the first one"}, this page has asked for the files below. None of your answers is in that. Now ask another website what helps.`;
   }
 
   #cameBack = (cards) => `Back came ${cards.length} cards. The first: `;
