@@ -137,9 +137,14 @@ test("the search finds the cards that fit, for the right joint, and no others", 
 });
 
 test("a card that only shares a word with a request is none about it", () => {
-  for (const [desk, about, joint] of [["evidence", "losing weight", "knee"], ["evidence", "older women", "knee"], ["evidence", "smoking and the wound", "hip"], ["recovery", "flying", "knee"], ["recovery", "sex", "hip"]]) {
+  for (const [desk, about, joint] of [["evidence", "losing weight", "knee"], ["evidence", "older women", "knee"], ["evidence", "smoking and the wound", "hip"], ["evidence", "Does smoking matter?"],
+    ["evidence", "Do compression stockings help?"], ["recovery", "flying", "knee"], ["recovery", "sex", "hip"]]) {
     assert.deepEqual(find(desk, about, joint), [], about);
   }
+  // When it is, and which kind of joint, is not yet what somebody asks about. Nor is it how people feel when they ask which of two is better.
+  for (const about of ["Should I lose weight before the operation?", "Is a partial knee better than a full one?", "Is robot surgery better?", "Which hospital is better?"]) assert.deepEqual(find("evidence", about), about.startsWith("Which") ? ["E22"] : [], about);
+  assert.equal(find("evidence", "What can I do before the operation?", "knee")[0], "E20");
+  assert.equal(find("evidence", "Is there anything for a partial knee?", "knee")[0], "E01");
   assert.equal(find("evidence", "Does physiotherapy work after a new knee?", "knee").includes("E19"), false, "whether something works is not about work");
   assert.equal(find("evidence", "Does physiotherapy work after a new knee?", "knee")[0], "E04");
   for (const [about, ref] of [["urination", "H15"], ["raised toilet seat", "H03"], ["when to call 999", "H01"], ["driving", "H19"]]) assert.equal(find("recovery", about, "knee")[0], ref, about);

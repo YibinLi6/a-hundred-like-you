@@ -60,6 +60,14 @@ for (const desk of DESKS) describe(`${desk.name} has our free AI`, when, () => {
     assert.deepEqual(sent, [], "and no model is needed for it");
   }));
 
+  test("an AI that finds no card on something says so, and names what comes closest", () => visit(name, WIDE, async (page) => {
+    const typed = `${words} I mean with a parrot.`;
+    sites.model.when(typed, ({ last }) => (last.role === "tool" ? { text: "I have no card on parrots." } : null));
+    await ask(page, typed);
+    await hear(page, "There is no card on this. The closest:");
+    assert.equal(await page.getByText("parrots").count(), 0);
+  }));
+
   test("who wants no AI has none, also when the page loads again, until they want it back", () => visit(name, WIDE, async (page) => {
     const sent = asked(page), button = page.locator("#ai");
     await goWithoutAi(page);
@@ -84,7 +92,7 @@ for (const desk of DESKS) describe(`${desk.name} has our free AI`, when, () => {
     sites.model.when(typed, () => ({ status: 429, says: "3036: you have used up your daily free allocation of 10,000 neurons" }));
     await ask(page, typed);
     await hear(page, USED_UP);
-    assert.match((await page.locator("#guide .ears p").last().textContent()), /used up\. .* Meanwhile I looked for your words in the cards\. These come closest\.$/);
+    await page.locator("body > .voice p", { hasText: /used up\. .* Meanwhile I looked for your words in the cards\. These come closest\.$/ }).waitFor({ state: "attached" });
     assert.ok((await buttons(page)).includes("AI settings") && !(await buttons(page)).includes("Try again"), "trying again would not help today");
     assert.match(await page.locator("#ai").innerText(), OFF);
     if (name === "the evidence desk") assert.ok((await shownCards(page)).length < 20, "only what it found is on show");
