@@ -241,6 +241,10 @@ not, there are none. The same words without us come last for Opus, and only if t
 
 None of the 480 messages has been given to any AI yet.
 
+**24 December, 07:43.** Opus is now asked on its own about the people of its 24 visits, and about nobody else, before these
+visits begin. A trial with made-up replies had shown that the money might not last otherwise. [ai-alone.md](ai-alone.md) has the
+new order.
+
 <!-- From here on, a script writes the result. -->
 
 <!-- Here the result ends. -->

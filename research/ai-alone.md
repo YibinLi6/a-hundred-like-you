@@ -294,6 +294,18 @@ test:
 
 The rehearsal with Opus is shorter as well: four of the other questions, in the first round only.
 
+**24 December, 07:43, smaller steps for Opus.** We tried the whole way with made-up replies. The 24 visits alone took more than
+half of the five dollars there. After 48 questions, they no longer fitted. So the steps are smaller now. This order takes the
+place of the one above:
+
+1. The questions about the first person of each goal, which makes 24.
+2. The 24 visits, which are about the same people.
+3. The questions about the second person of each goal, then the third, then the fourth.
+4. The words of the 24 visitors, put to Opus without us.
+
+A step begins only if there is enough money for it, with a fifth on top and one of the longest replies. Otherwise we leave it
+out and say so. Then Opus was asked 24, 48 or 72 of the 96 questions, and it says so wherever its numbers stand.
+
 <!-- From here on, a script writes the result. -->
 
 ## The result
