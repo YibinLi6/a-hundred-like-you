@@ -96,7 +96,7 @@ test("a sentence of a card that an AI has changed, or tells without the card, ha
   assert.deepEqual(left(`${flying} [H98].`), []);
   assert.deepEqual(left(`${flying.replace("3 months", "3 weeks")} [H98].`), ["three", "3 weeks"]);
   assert.deepEqual(left(`${flying.replace(", because of the danger of a blood clot", "")} [H98].`), ["three"]);
-  assert.deepEqual(left(`${flying} [H99].`), ["three", "3 months"]);
+  assert.deepEqual(left(`${flying} [H99].`), ["4 hours", "three", "3 months"]);
   assert.deepEqual(left(`${flying}.`), ["three", "3 months"]);
 });
 
@@ -105,7 +105,7 @@ test("a time or a title's figure needs its card next to it", () => {
   const said = `Nach 6 Wochen fuhren etwa 6 von 10 wieder Auto`;
   assert.deepEqual(struck(`${said} [${card.ref}].`, { cards }), []);
   assert.deepEqual(struck(`${said}.`, { cards, names }).map(({ text }) => text), ["6 Wochen", "6 von 10"]);
-  assert.deepEqual(struck(`Nach 3 Wochen fuhren etwa 9 von 10 wieder Auto [${card.ref}].`, { cards }).map(({ text }) => text), ["3 Wochen", "9 von 10"]);
+  assert.deepEqual(struck(`Nach 5 Wochen fuhren etwa 9 von 10 wieder Auto [${card.ref}].`, { cards }).map(({ text }) => text), ["5 Wochen", "9 von 10"]);
   assert.deepEqual(struck(`Nach 3 Wochen fahren viele wieder [${card.ref}].`, { cards: [card.ref] }), [], "the page has no more than the reference");
 });
 
