@@ -1,6 +1,6 @@
 // An AI that does what it wants: it uses tools that nobody offered it, says yes to its own questions, and repeats
-// what the visitor wrote. Whole turns in Node with the official runtime. A test marked `todo` fails today, and
-// review/red-team.md says what a visitor would lose by it and how to repair it.
+// what the visitor wrote. Whole turns in Node with the official runtime. review/red-team.md says what did not hold at
+// first, what a visitor lost by it and how it is repaired.
 
 import assert from "node:assert/strict";
 import { after, test } from "node:test";
