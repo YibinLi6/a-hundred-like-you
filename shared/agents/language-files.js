@@ -1,8 +1,8 @@
-// Words that are kept in one file per language. Most have English at once. Another language is fetched
-// when somebody writes in it, so that nobody loads ten of them. A file that doesn't come holds
+// Words that are kept in one file per language. English is mostly here from the start. Another language is
+// fetched when somebody writes in it, so that nobody loads ten of them. A file that doesn't come holds
 // nothing up: whoever asked goes on with what is here.
 
-const OTHERS = ["es", "fr", "de", "it", "pt", "pl", "ro", "tr", "zh"];
+const ALL = ["en", "es", "fr", "de", "it", "pt", "pl", "ro", "tr", "zh"];
 const PATIENCE = 3000; // ms to wait for a file
 
 /** Lets the page draw, and hear a tap, before the next piece of work. A timer would do that late where nobody looks. */
@@ -20,8 +20,7 @@ export class LanguageFiles {
   #tried = new Set();
 
   /**
-   * english   the English words. Without them (undefined) they are fetched, too, whichever language is asked for:
-   *           that is for words which only somebody needs who writes a message
+   * english   the English words, null when nothing needs any, or undefined when they are fetched like the others
    * load      fetches those of another language: (code) => import(`./claims/${code}.js`)
    * missing   says in the console what it means when a file didn't come: (code) => "…"
    */
@@ -38,7 +37,7 @@ export class LanguageFiles {
 
   /** The languages that are here, always in the same order: ["en", "es"]. */
   get codes() {
-    return ["en", ...OTHERS].filter((code) => this.#files.has(code));
+    return ALL.filter((code) => this.#files.has(code));
   }
 
   /**
@@ -55,9 +54,8 @@ export class LanguageFiles {
    * Fetches the words of these languages, or of all of them. It never fails, and it waits for a
    * slow file only once: when that comes after all, it is there for the next message.
    */
-  async learn(codes = OTHERS) {
-    const missing = ["en", ...OTHERS.filter((code) => codes.includes(code))].filter((code) => !this.#files.has(code));
-    await Promise.all(missing.map((code) => this.#coming.get(code) ?? this.#fetch(code)));
+  async learn(codes = ALL) {
+    await Promise.all(ALL.filter((code) => codes.includes(code) && !this.#files.has(code)).map((code) => this.#coming.get(code) ?? this.#fetch(code)));
   }
 
   #fetch(code) {

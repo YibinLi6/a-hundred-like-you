@@ -51,7 +51,7 @@ const PHRASES = new LanguageFiles(undefined, (code) => import(`./asks/${code}.js
 const WAYS = [["evidence", "evidence"], ["may", "recovery"], ["howTo", "recovery"]];
 
 /** Fetches the phrases of these languages and the English ones, or all there are. Before that nobody asks anything. It never fails. */
-export const learnAsks = (codes) => PHRASES.learn(codes);
+export const learnAsks = (codes) => PHRASES.learn(codes && ["en", ...codes]);
 
 /** The languages whose phrases are here. */
 export const knownAsks = () => PHRASES.codes;

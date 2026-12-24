@@ -2,6 +2,9 @@
 // from the catalogue. This file adds the company they must keep: "again" is about a second
 // operation only next to an operation, and "blood" is not about bleeding in "blood clot".
 // other-languages.js has fewer words, for nine more languages.
+//
+// These are the rules for what somebody asks: a request from another website, or a question at a desk. What visitors of
+// our main page write of themselves has rules of its own, in js/openly/ there.
 
 import { desksFor, figureIn, firstOf, hasNoSubject, isAsked, isJust, knownAsks, learnAsks, onlyAsks, partFor, pointsBack, soundsEnglish } from "./asks.js";
 import { isOnlyTheChoice } from "./background.js";
@@ -13,10 +16,10 @@ import { clauses, contentWords, fold, withoutOpening } from "./quotes.js";
 import { asksOpenly, isQuestion } from "./questions.js";
 import { byRank, desksOn, hasNoCard, learnTopics, topicsIn } from "./topics.js";
 
-const suffixOf = (id) => id.slice(id.indexOf("-") + 1);
+export const suffixOf = (id) => id.slice(id.indexOf("-") + 1);
 /** What people could do, without how hard it was: "could kneel down and get up again". */
 export const inShort = ({ can }) => can.replace(/ (?:easily or )?with (?:little or no|a little) difficulty$/, "");
-const phrase = (word) => new RegExp(`(?<![a-z0-9])${fold(word).text.replace(/ /g, "\\s+")}(?![a-z0-9])`);
+export const phrase = (word) => new RegExp(`(?<![a-z0-9])${fold(word).text.replace(/ /g, "\\s+")}(?![a-z0-9])`);
 
 // More ways to say the same thing than the catalogue lists.
 const MORE = {
@@ -42,7 +45,7 @@ const MORE = {
 // Words that count only in some company (only), or not in some (not). A weak word gives way
 // to any other match in the same clause: "walk round the garden" is about walking.
 const IN_CASE = /\b(?:im|den|dem|der|diesem|jedem|einem|jeden|keinen|diesen|einen|welchem) fall\b|\bfalls (?:ich|sie|er|es|man|wir|ihr|du|die|der|das|ein|eine|mein|meine|jemand|notig|etwas|nicht)\b/; // in German
-const COMPANY = {
+export const COMPANY = {
   again: { only: /(?:operat\w*|surgery|replace\w*|theatre|under|open\w*)(?: \w+){0,3} again\b/ }, // and not "My surgeon said I can kneel again"
   // Which of two operations or hospitals is better is another question than how people feel.
   better: { weak: true, not: /better (?:off|not|to)|had better|know better|better than (?!(?:before|now|ever|expected|i|we|you|he|she|they|it|that)\b)|\bwhich (?:\w+ ){0,3}better|\b(?:robot\w*|keyhole|(?:un)?cement\w*|resurfacing|approach|implants?|surgeons?|hospitals?) (?:\w+ )?better/ },
@@ -65,7 +68,9 @@ const COMPANY = {
   cane: { weak: true },
   shop: { not: /work\w* (?:in|at) (?:a|the|my) (?:\w+ )?shop|shop (?:assistant|floor)/ },
   dog: { only: /walk|\bout\b/ },
-  steps: { not: /(?:next|first|small|baby|few|couple of|two|three) steps|\d steps|steps a day/ },
+  // "I can't walk three steps", but "there are three steps up to my door".
+  steps: { not: /(?:next|first|small|baby) steps|(?<!\b(?:there are|got|have|has|with|the|my|our|those|these) )(?:few|couple of|two|three|\d) steps(?! (?:up|down|to|at|into|outside|leading|in)\b)|steps a day/ },
+  "few steps": { not: /few steps (?:up|down|to|at|into|outside|leading|in)\b/ },
   work: { not: /(?:it|this|that|operation|surgery|knee|hip|they|one|anything|nothing) (?:\w+ )?work\b|\b(?:do|does|did) (?!i\b|we\b|you\b|he\b|she\b|mum\b|mom\b|dad\b|people\b|patients\b|(?:my|your|his|her|our|their) (?:(?:usual|normal|own|everyday|daily|regular|old) )?work\b)(?:\w+ ){1,4}work\b/ },
   drug: { only: /allerg|react|sick|side effect/ },
   reaction: { only: /allerg|drug|medicine|tablet|anaesthetic|anesthetic|to the/ },
@@ -83,8 +88,8 @@ const COMPANY = {
 };
 
 // A pain somewhere else is not the joint's.
-const PAINS = new Set(["pain", "sudden"]);
-const ELSEWHERE = /\b(?:chest|heart|(?:my|her|his|the) back|back (?:pain|aches?|hurts?)|backache|neck|head|headaches?|shoulders?|stomach|tummy|arms?|hands?|wrists?)\b/;
+export const PAINS = new Set(["pain", "sudden"]);
+export const ELSEWHERE = /\b(?:chest|heart|(?:my|her|his|the) back|back (?:pain|aches?|hurts?)|backache|neck|head|headaches?|shoulders?|stomach|tummy|arms?|hands?|wrists?)\b/;
 
 // Nobody counted this here, in any language we know words of. In German "die" is only an article, "plane"
 // a plan and "falls" an if, so that such words count where an English sentence would have them.
@@ -94,7 +99,7 @@ const DYING = /\b(?:dies|dying(?! to\b)|died|deaths?|mortality|fatalit(?:y|ies)|
 const ANAESTHETIC = /\bana?esthetic\b/, ITS_DANGER = /\b(?:risks?|risky|dangers?|dangerous|safe|wak(?:e|ing) up|wont wake|brain|dementia)\b/;
 
 // Things people often ask about that the NHS never did, and the nearest questions it did.
-const NEVER_ASKED = [
+export const NEVER_ASKED = [
   { find: /danc(?:e|es|ing)\b|ballroom|\bbail(?:ar|e|es|o|ando)\b|\bdans(?:er|en|ez|eze)\b|\bdans et\w*|\btanz(?:en|t)?\b|\bball(?:are|o)\b|\bdan[cs]ar\b|\btanczy|\btaniec|跳[^ ]{0,3}舞|[广廣][场場]舞/, closest: ["walk", "stand"] },
   { find: /\bswim|\bnadar\b|\bnager\b|\bschwimmen\b|\bnuotare\b|\bplywa|\binot\b|\bsa inot|\byuz(?:me|mek)\b|游[^ ]{0,3}泳/, closest: ["walk"] },
   { find: /\b(?:run|running(?! (?:hot|late|low|out|short|a (?:fever|temperature|high)))|runner|jog|jogging|marathon|correr|courir|joggen|correre|biega\w*|alerg|kosmak)\b|跑[^ ]{0,3}步|跑不[了動动]|慢跑/, closest: ["walk", "limp"] },
@@ -106,7 +111,7 @@ const NEVER_ASKED = [
   { find: /\b(?:yoga|pilates|gym|squat|squatting|crouch|crouching|cuclillas|sentadillas|agach\w*)\b|蹲|瑜[伽珈]/, closest: { knee: ["kneel"], hip: ["socks"] } },
   { find: /\b(?:drive|driving|conducir|manejar|conduire|autofahren|auto fahren|guidare|conduzir|dirigir|prowadzic|conduc)\b|araba kullan|[开開](?:不了)?[车車]/, closest: ["transport"] },
   { find: /\b(?:fly|flying|flight to|(?<=\b(?:a|the|by|my|our|next) )plane|aeroplane|holiday|cruise|avion|volar|viaj(?:ar|e|es|o)|vacaciones)\b|[飞飛][机機]|旅[游遊行]|度假|出[国國]/, closest: ["transport", "walk"] },
-  { find: /\b(?:sex|love life|make love|intimate|intimacy|sexo|tener relaciones|hacer el amor)\b|性生活|同房/, closest: ["pain", "night"] },
+  { find: /\b(?:sex(?! only)|love life|make love|intimate|intimacy|sexo|tener relaciones|hacer el amor)\b|性生活|同房/, closest: ["pain", "night"] },
   { find: /cross my legs|sit cross|cruzar las piernas|[盘盤][^ ]{0,3}腿|二郎腿/, closest: ["pain", "stand"] },
   { find: /\b(?:carry|carrying|lifting|lift(?= (?:my|her|his|our|their|the|a|an|up|him|them|it|heavy|things|weights|boxes|shopping|bags|anything|something|some|grand\w*|children|kids|babies)\b)|(?<=\b(?:to|can|cant|cannot|couldnt|could|i|and|or|still|again|ever) )lift|en brazos|levantar (?:peso|cosas)|cargar)\b|抱(?:着|著|起|[不得]?[动動了])?(?:小|外)?[孙孫孩娃]|[提搬拎扛](?:[不得][动動了起])?(?:重|[东東]西|菜)|(?:[东東]西|菜)[也都就]?[提搬拎扛]不/, closest: ["shop", "work"] },
   { find: /\b(?:clots?|dvt|thrombosis)\b/, closest: ["readmitted"] },
@@ -155,7 +160,7 @@ const VERY_SHORT = 7, VERY_SHORT_IN_SIGNS = 14; // words
 // are not goals either.
 const ABOUT_THE_PERSON = /\bbone on bone\b|\barthritis\b|\bx ?rays?\b|\b(?:doctor|surgeon|consultant|specialist|gp|physio)s? (?:says?|said|thinks?|told|reckons?)\b|\b(?:im|i am|he is|she is|hes|shes) \d+\b|years old|\blives? alone\b|\bliving alone\b|\b(?:need|needs|having|have|has|get|getting|offered|told|waiting for|booked) (?:to have )?(?:a |an |my |his |her |the )?(?:\w+ )?(?:new |second |replacement )?(?:knee|hip|operation|surgery|replacement)\b|\b(?:operar|operan|operacion|operer|operation|operieren|operiert|operare|operar|operacao|operowa\w*|operacj\w*)\b|手术|手術/;
 
-const sentencesIn = (text) => String(text).split(/(?<=[.!?。！？؟])\s*|\n+/).filter((sentence) => /[\p{L}\p{N}]/u.test(sentence));
+export const sentencesIn = (text) => String(text).split(/(?<=[.!?。！？؟])\s*|\n+/).filter((sentence) => /[\p{L}\p{N}]/u.test(sentence));
 const WHAT_IF = /^(?:and |but |so )?(?:what (?:if|happens)|y (?:que )?si|que (?:pasa|pasaria) si|et si|que se passe|e se|cosa succede|was (?:ist|passiert)|und wenn|a (?:co )?jesli|co (?:jesli|sie stanie)|si daca|ce se intampla|dar daca|ya)\b|[如]果|会怎|會怎/;
 
 /** What a text tells: the sentences that ask nothing, and what a question says before it asks: "I live alone, can I manage?" */
@@ -176,6 +181,8 @@ export function speaksOfDying(text) {
 export class Words {
   /** The code of the language the texts are in. Null counts as English. */
   language = null;
+  /** What reads the visitor's own English on our main page, once it is there. A desk has none. */
+  openly = null;
 
   constructor(catalogue) {
     this.questions = catalogue.questions;
@@ -190,7 +197,7 @@ export class Words {
 
   /** The joint a text is about, in any language we know the word in, or null. */
   jointIn(text) {
-    return jointIn(text);
+    return this.english && this.openly ? this.openly.jointIn(text) : jointIn(text);
   }
 
   /**
@@ -468,7 +475,7 @@ export class Words {
     const other = (language ?? "en") === "en" ? null : OTHER_LANGUAGES[language] ?? {};
     const isElsewhere = PAINS.has(suffixOf(id)) && (other ? other.elsewhere : ELSEWHERE)?.test(folded) && !this.jointIn(clause);
     if (isElsewhere) return null;
-    if (other) return other.goals?.[suffixOf(id)]?.test(folded) ? "strong" : null;
+    if (other) return other.goals?.[suffixOf(id)]?.test(folded) ? "strong" : suffixOf(id) === "kneel" && other.kneelToo?.test(folded) ? "weak" : null;
     let best = null;
     for (const { word, find } of this.lists.get(id) || []) {
       if (!find.test(folded)) continue;
@@ -513,11 +520,15 @@ export class Words {
   }
 
   /**
-   * Reads a text without AI.
+   * Reads what a visitor wrote, without AI.
    * Returns { goals: [{ question, quote, strong }], unasked: [{ quote, closest }] }.
    * Quotes are stretches of the text.
    */
-  match(text, joint, language = this.language) {
+  match(text, joint) {
+    return this.english && this.openly ? this.openly.match(text, joint) : this.#matchIn(text, joint, this.language);
+  }
+
+  #matchIn(text, joint, language) {
     const goals = new Map();
     const unasked = [];
     for (const clause of clauses(text)) {
@@ -554,7 +565,7 @@ export class Words {
     const { code } = languageOf(text) ?? {};
     const languages = code === "en" || OTHER_LANGUAGES[code] ? [code] : new Set([this.language, "en", ...Object.keys(OTHER_LANGUAGES)]);
     for (const language of languages) {
-      const found = joints.map((one) => this.match(text, one, language));
+      const found = joints.map((one) => this.#matchIn(text, one, language));
       const asked = found.flatMap(({ goals }) => goals.map(({ question }) => question));
       const unasked = asked.length ? [] : found.flatMap((one, i) => one.unasked.map(({ quote, closest }) => ({ topic: this.#topicOf(quote, joints[i]), closest })));
       if (asked.length || unasked.length) return { asked, unasked };

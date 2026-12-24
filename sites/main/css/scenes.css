@@ -34,6 +34,14 @@
 .said { padding: 1.125rem 0 1.25rem; }
 .said p { margin-top: .4rem; font-size: 1.3125rem; line-height: 1.35; }
 .keep { display: flex; gap: .75rem; }
+/* "Is this about you, or somebody else?" stands above the list, or above the pictures. */
+.for-whom { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.75rem; padding: 0 var(--side) 1.5rem; }
+.for-whom button + button { border-inline-start: var(--line) solid var(--ink); }
+@media (max-width: 40rem) {
+  .for-whom .switch { flex: 1 1 100%; }
+  .for-whom button { padding-inline: 1rem; font-size: 1.3125rem; }
+}
+@media (max-width: 19rem) { .for-whom .switch { grid-auto-flow: row; } .for-whom button + button { border-inline-start: 0; border-top: var(--line) solid var(--ink); } }
 /* Nobody was asked: no colour of its own, only lines. */
 .band.unasked { border-block: var(--line) solid var(--ink); }
 .unasked .said { padding-bottom: .25rem; }
@@ -61,6 +69,12 @@
 .switch.huge { flex: 1 1 100%; }
 .switch.huge button { padding: 3.25rem 2rem 3.5rem; font-size: var(--t-poster); }
 .switch.huge button + button { border-inline-start: var(--line) solid var(--ink); }
+/* "Is it a knee or a hip?" is no list, so its foot covers nothing. In a low window it leaves room for the question above it. */
+#heard .foot:has(.huge) { position: static; }
+@media (max-height: 52rem) {
+  .for-whom:not([hidden]) ~ .foot:has(.huge) { padding-top: 0; }
+  .for-whom:not([hidden]) ~ .foot .switch.huge button { padding: 1rem 1rem 1.125rem; font-size: min(1.75rem, 6.4vw); }
+}
 .heard .stand { flex: 1 0 auto; min-height: 16.5rem; --cut: .25; }
 
 /* --- 3. About you --------------------------------------------------------------------------------- */

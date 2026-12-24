@@ -45,11 +45,13 @@ const isAboutThem = (visit, id) => visit.joint === visit.questions.get(id).joint
 /**
  * Counts what somebody asks for, before the page says it. The goal they name is on the page then, and next to an
  * answer the page turns to this one, as when an agent shows it.
+ *
+ * :param besides: what else they wrote, with goals of its own: "I want to sleep through. And how many can walk a mile?"
  */
-export async function countWhatIsAsked(visit, words) {
+export async function countWhatIsAsked(visit, words, besides = "") {
   const asked = figureAsked(visit, words);
   if (!asked) return;
-  if (ADDING.includes(visit.scene)) visit.matchWords(words);
+  if (ADDING.includes(visit.scene)) visit.matchWords(`${besides}\n${words}`.trim());
   const ids = asked.never?.instead ?? asked.ids, [id] = ids, question = visit.questions.get(id);
   try {
     if (visit.scene === "answer" && asked.ids.length === 1 && visit.question !== id && question.kind !== "worry" && visit.joint === question.joint) {

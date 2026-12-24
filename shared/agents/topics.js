@@ -76,12 +76,16 @@ export const linesIn = (code) => Object.values(SAID.get(code) ?? {});
 export const allTopics = () => (SAID.get("en") ? Object.keys(linesOf("en").finds) : []);
 
 const AS_SAID = {
-  "which hospital": "choosing a hospital", "how long in hospital": "how long one stays in hospital", "told not to": "being told never to kneel", "looking after": "looking after somebody",
-  "without the operation": "doing without the operation", further: "walking further", "more help": "getting more help", passenger: "riding in a car", "pass water": "passing water", clots: "blood clots",
-  "giving way": "a leg giving way", stick: "walking with a stick", groin: "a sharp pain in the groin", approach: "from the front or the side", goals: "setting goals", "how long it lasts": "how long new joints last",
-  "partial knee": "a partial knee", "full knee": "a full knee", precautions: "movements to avoid",
+  "which hospital": "choosing a hospital", "how long in hospital": "how long people stay in hospital", "told not to": "being told never to kneel", "looking after": "looking after somebody",
+  "exercise before the operation": "getting fitter beforehand", "without the operation": "doing without the operation", further: "walking further", "more help": "getting more help",
+  passenger: "getting into a car as a passenger", "pass water": "passing water", clots: "blood clots", "giving way": "a leg giving way", stick: "walking with a stick", groin: "pain in the groin",
+  approach: "the way in, from the front or the back,", goals: "setting goals", "how long it lasts": "how long new joints last", "partial knee": "having half the knee replaced", "full knee": "having the full knee replaced",
+  precautions: "movements to avoid", shower: "having a shower", "back to work": "going back to work", aids: "gadgets",
 };
-/** A topic in words that can stand in a sentence of ours: "What should somebody know about walking further?" */
+/**
+ * A topic in words that can stand in a sentence of ours: "What should somebody know about walking further?" The visitor
+ * reads it before it goes, and a desk knows the topic by these words, too.
+ */
 export const asSaid = (topic) => AS_SAID[topic] ?? topic;
 
 /**
@@ -90,7 +94,7 @@ export const asSaid = (topic) => AS_SAID[topic] ?? topic;
  * moment. It never fails.
  */
 export async function learnTopics(codes) {
-  await SAID.learn(codes);
+  await SAID.learn(codes && ["en", ...codes]);
   for (const code of SAID.codes.filter((one) => !made.has(one))) {
     await breathe();
     linesOf(code);

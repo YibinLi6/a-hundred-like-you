@@ -5,6 +5,7 @@
 import { sentencesOf } from "../agents/caption.js";
 import { clauses, contentWords, fold } from "../agents/quotes.js";
 import { topicsIn } from "../agents/topics.js";
+import { PAINS, suffixOf } from "../agents/words.js";
 
 // What the page can answer by itself, by the names in shared/agents/asks.js. No desk knows more about the first ones.
 const BEFORE_THE_DESKS = ["works", "worseOff", "fails", "ranking", "desks"], AFTER_THEM = ["wrong", "safe"];
@@ -40,8 +41,9 @@ const BEGINS_TO_ASK = /^(?:whats|(?:what|how|where|why|when(?! (?:the|my|i|we|he
 export function halvesOf({ finder, joint, partners }, text, asksADesk) {
   const work = joint || finder.jointIn(text) || "knee";
   // What went wrong after the operation is no goal: "My wound is leaking."
-  const isStrong = ({ question, strong }) => strong && finder.byId.get(question).kind !== "worry";
-  const holdsAGoal = (piece) => finder.match(piece, work).goals.some(isStrong);
+  const isAGoal = ({ question }) => finder.byId.get(question).kind !== "worry", isStrong = (goal) => goal.strong && isAGoal(goal);
+  // "How long before I'm back at work?" And a worry in a question that no desk can answer: "Does the joint wear out already?"
+  const holdsAGoal = (piece) => finder.match(piece, work).goals.some((goal) => (isAGoal(goal) ? goal.strong || !PAINS.has(suffixOf(goal.question)) : goal.strong && !asksADesk(piece)));
 
   const isClear = (piece) => topicsIn(piece).some((topic) => topic !== ON_THE_REST) || (finder.english && contentWords(piece).length >= ENOUGH) || Boolean(partners?.placeIn?.(piece));
   const isForThePage = (piece) => BEFORE_THE_DESKS.some((kind) => finder.asks(kind, piece));

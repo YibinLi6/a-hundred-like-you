@@ -12,9 +12,10 @@ import { sentencesIn } from "./sentences.js";
 const LONGEST = 140; // characters, as in shared/agents/agents.js
 const NEW_JOINT = { knee: "a new knee", hip: "a new hip" };
 const ABOUT = {
-  evidence: (topics, joint) => `What helps with ${topics || "daily life"} after ${joint}?`,
+  evidence: (topics, joint, isBefore) => `What helps with ${topics || "daily life"} ${isBefore ? "for" : "after"} ${joint}?`,
   recovery: (topics, joint) => `What should somebody know about ${topics || "the first weeks"} with ${joint}?`,
 };
+const BEFORE_IT = new Set(["exercise before the operation", "without the operation", "which hospital"].map(asSaid));
 
 const oneLine = (text) => text.replace(/\s+/g, " ").trim();
 // "Quiero dormir" comes after a comma. Only in German a capital may belong to the word itself.
@@ -61,7 +62,10 @@ export function requestForDesk(visit, desk, request = "", said = questionBesides
   const isClear = (text) => topicsOf(visit, text).length > 0;
   const shorter = sentencesOf(words).filter(asks).join(" ");
   const own = topics.length || asks(words) || finder.asksWhatNoCardTells(words) ? [isClear(half) && half, words, (!topics.length || isClear(shorter)) && shorter] : [];
-  const inOurs = () => ABOUT[desk](topics.slice(0, 3).join(" and "), NEW_JOINT[joint ?? finder.jointIn(words)] ?? "a new hip or knee");
+  const inOurs = () => {
+    const named = topics.slice(0, 3), isBefore = named.length > 0 && named.every((topic) => BEFORE_IT.has(topic));
+    return ABOUT[desk](named.join(" and "), NEW_JOINT[joint ?? finder.jointIn(words)] ?? "a new hip or knee", isBefore);
+  };
   const fitting = own.filter(Boolean).map(withLabel).find(isFit);
   if (fitting) return fitting;
   return topics.length || !isFit(oneLine(request)) ? inOurs() : oneLine(request);
