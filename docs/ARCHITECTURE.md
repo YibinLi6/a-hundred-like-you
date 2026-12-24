@@ -453,7 +453,9 @@ have `when` (`before`, `first days`, `weeks 1 to 2`, `weeks 2 to 6`, `weeks 6 to
 `driving`, `before`, `after`. The urgent ones, `H01` for a knee and `H02` for a hip, also have
 `signs: [{ "call": "Call 999 or go to A&E", "if": ["..."], "why": "..." }]`.
 
-`SOURCES.md` next to the cards says for every statement where it stands in its source.
+`SOURCES.md` next to the cards says for every statement where it stands in its source. `cards.es.json` and
+`cards.zh.json` have every text of the cards in Spanish and in Chinese, by the English one. With them the build writes
+each of the two desks a page in these languages, at `/es` and `/zh` ([how to correct a line](LANGUAGES.md#correct-a-sentence)).
 
 `cards.<code>.json` beside it (`es`, `zh`) is one flat object: each English text of `cards.json`, letter for
 letter, and the same text in that language. `epoch.json` pins it as `cards.<code>`, with `whole`, which is false
