@@ -176,7 +176,7 @@ export class Errands {
  */
 export function operationMonth(visit, { neighbours = NOBODY, today = new Date() } = {}) {
   const codes = wordsHere(visit.finder);
-  for (const sentence of visit.words.flatMap(sentencesOf).toReversed()) {
+  for (const sentence of visit.words.flatMap(sentencesOf).reverse()) {
     for (const code of codes) {
       const reading = plainReading(sentence, code, neighbours);
       if (!reading.mentions("operation") && !reading.mentions("planned")) continue;
