@@ -90,7 +90,7 @@ export function down(world) {
     line.restore();
     await tabTo(page, "Ask them again");
     await page.keyboard.press("Enter");
-    await hears(page, `heading: Adding up ${facts.desks.text} hospital desks`, could);
+    await hears(page, `heading: Adding up ${facts.desks.text} hospitals`, could);
   });
 
   test("when a desk lies, its region is not in the answer, and the page says what doesn't fit", async (t) => {
