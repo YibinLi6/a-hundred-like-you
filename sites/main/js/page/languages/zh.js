@@ -360,7 +360,7 @@ const sentences = {
   "Fewer than {1} people": "不到{1}人", // not read yet
   "At each age there are fewer than {1} such people. That is too few for a fair figure.": "每个年龄段这样的人都不到{1}人。人数太少，得不出可靠的数字。", // not read yet
   "These four are counted from NHS England's files, not by the desks.": "这四个数字是直接从NHS England的文件里数出来的，不是由各家医院的网页算出来的。", // not read yet
-  "For {1} of 100 people with {2}, the files don't tell the age.": "每100个{2}的人中，有{1}人的年龄在文件里查不到。", // not read yet
+  "For {1} of 100 people with {2}, the files don't tell the age.": "{2}的人，每100人中有{1}人的年龄在文件里查不到。", // not read yet
   "These figures can't be loaded right now. Check your connection.": "现在无法加载这些数字。请检查网络连接。", // not read yet
 
   // The same goals in two or three words, for "Siguiente: dormir".
