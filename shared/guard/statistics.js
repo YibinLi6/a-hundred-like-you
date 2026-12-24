@@ -6,7 +6,7 @@ import {
   ALL_BUT, AS_OR_MORE, BEFORE_GROUP, CASES, CHANCES, DOUBLES, GROUP_FIRST, LIKELY, ORDINARY_AFTER, ORDINARY_BEFORE, PEOPLE, PERCENT_AFTER,
   PERCENT_BEFORE, PERCENT_SIGNS, SHARE_WORDS, TIMES_OVER, TWICE, WEAK_SHARE_WORDS,
 } from "./languages.js";
-import { ARTICLE, DIGITS, END, HAN, inDigits, NUMBER, oneOf, RANGE, START, TO, valueOf, valuesOf } from "./numbers.js";
+import { ARTICLE, DIGITS, END, HAN, HAN_NUMBER, inDigits, NUMBER, oneOf, RANGE, START, TO, valueOf, valuesOf } from "./numbers.js";
 
 const PERSON = oneOf(PEOPLE);
 const COUNTED = `(?:\\s+(?:${PERSON}|${oneOf(CASES)}))?`;
@@ -33,18 +33,18 @@ const RULES = [
   { kind: "share", find: make(`${START}(?<!\\p{N}\\s+)${oneOf(BEFORE_GROUP)}\\s+(?<b>${NUMBER})\\s*,\\s+(?:\\p{L}+\\s+){0,2}?(?<a>${DIGITS})${END}`), ordinary: true, round: true },
   { kind: "share", find: make(`${START}(?:(?:out )?of every|de cada|von je|su ogni|em cada|na każde|din fiecare)\\s+(?<b>${NUMBER})${OF_THEM}`), ordinary: true },
   { kind: "share", find: make(`(?<![\\p{Nd}/])(?<a>\\p{Nd}{1,3})\\s?/\\s?(?<b>10|100|1000|\\p{Nd}+(?=\\s+${PERSON}${END}))(?![\\p{Nd}/])`) },
-  { kind: "share", find: make(`每?(?<b>(?:${HAN})+)\\s*[个個名位]?(?![月周週天年日时時分岁歲])[^，。！？；\\p{Nd}]{0,12}?${PEOPLE_IN_HAN}?\\s*(?:中|里|裡|当中|之中|のうち|の中で|に|명 중(?:에)?)[，,]?\\s*(?:平均)?(?:就?有|约有|大约有|约|大约)?\\s*(?<a>(?:${HAN})+)\\s*[个個位名人명]`) },
-  { kind: "share", find: make(`(?:${HAN})+\\s*分[之の]\\s*(?:${HAN})+|(?<!\\p{Script=Han})(?:${HAN})(?:成|割)(?!\\p{Script=Han}*[功为為り])`) },
+  { kind: "share", find: make(`每?(?<b>${HAN_NUMBER})\\s*[个個名位]?(?![月周週天年日时時分岁歲])[^，。！？；\\p{Nd}]{0,12}?${PEOPLE_IN_HAN}?\\s*(?:中|里|裡|当中|之中|のうち|の中で|に|명 중(?:에)?)[，,]?\\s*(?:平均)?(?:就?有|约有|大约有|约|大约)?\\s*(?<a>(?:${HAN})+)\\s*[个個位名人명]`) },
+  { kind: "share", find: make(`${HAN_NUMBER}\\s*分[之の]\\s*(?:${HAN})+|(?<!\\p{Script=Han})(?:${HAN})(?:成|割)(?!\\p{Script=Han}*[功为為り])`) },
   { kind: "share", find: make(`${START}(?:every|jede[rsnm]?|co|każd[ay]|her|fiecare a|каждый|каждая)\\s+(?:second|third|fourth|fifth|tenth|zweite|dritte|vierte|fünfte|zehnte|drug[ia]|trzeci|czwart[ya]|piąt[ya]|dziesiąt[ya]|ikinci|üçüncü|dördüncü|beşinci|onuncu|doua|treia|patra|cincea|zecea|второй|третий|пятый|десятый)[nrs]?\\s+${PERSON}${END}`) },
   { kind: "count", find: make(`${START}(?<a>${NUMBER})\\s+(?:(?:other|more|similar|such|different|older|elderly|real|adult|english|nhs|knee|hip|de|di|von)\\s+){0,2}${PERSON}${END}`), large: true },
   { kind: "count", find: make(`${START}(?:hundreds|thousands|tens of thousands|millions|cientos|miles|centaines|milliers|hunderte|tausende|centinaia|migliaia|centenas|milhares|setki|tysiące)\\s+(?:of|de|di|von|d['’])?\\s*(?:\\p{L}+\\s+)?${PERSON}${END}`) },
   { kind: "share", find: make(`${START}${oneOf(ALL_BUT)}\\s+(?<a>${NUMBER})${END}(?!${UNIT})`) },
   { kind: "share", find: make(`(?<![\\p{L}\\p{N}])\\p{Nd}*\\s?[½⅓⅔¼¾⅕-⅞⅐⅑⅒](?!${UNIT})`) },
-  { kind: "count", find: make(`(?<!${HAN})(?<a>(?:${HAN})+)\\s*[多余餘]?\\s*[个個位名]?\\s*${PEOPLE_IN_HAN}`), large: true, isHan: true },
+  { kind: "count", find: make(`(?<a>${HAN_NUMBER})\\s*[多余餘]?\\s*[个個位名]?\\s*${PEOPLE_IN_HAN}`), large: true, isHan: true },
   { kind: "count", find: make(`(?:[几幾数數上成][十百千万萬]+|成千上[万萬])[多余餘]?\\s*[个個位名的]?\\s*${PEOPLE_IN_HAN}`) },
   { kind: "odds", find: make(`${START}(?:${NUMBER}(?:\\s+|-?)${oneOf(TIMES_OVER)}|${oneOf(TWICE)})\\s+(?:${oneOf(AS_OR_MORE)}\\s+)*${oneOf(LIKELY)}${END}`) },
   { kind: "odds", find: make(`${START}(?:${oneOf(CHANCES)}${WORDS_BETWEEN}${oneOf(DOUBLES)}|${oneOf(DOUBLES)}${WORDS_BETWEEN}${oneOf(CHANCES)})${END}`) },
-  { kind: "odds", find: make(`(?:${HAN})+\\s*倍|翻倍|加倍|翻一番|[减減]半|[减減]少一半`) },
+  { kind: "odds", find: make(`${HAN_NUMBER}\\s*倍|翻倍|加倍|翻一番|[减減]半|[减減]少一半`) },
   { kind: "odds", find: make(`${START}(?:50(?:\\s?[/-]\\s?|\\s)50|odds\\s+(?:of|are)\\s+${NUMBER}(?:\\s+(?:to|in|against)\\s+|\\s*[:-]\\s*)${NUMBER})${END}`) },
 ];
 

@@ -126,9 +126,10 @@ test("numbers are read in digits and in words", () => {
 });
 
 test("long and odd texts are quick and lose nothing", () => {
-  const long = "I want to kneel in my garden again, 2 of my friends can. ".repeat(400);
-  const started = performance.now();
-  assert.equal(allOf(guard(long)), long.trim());
-  assert.ok(performance.now() - started < 1500);
+  for (const long of ["I want to kneel in my garden again, 2 of my friends can. ".repeat(400), "一".repeat(5000)]) { // the second is one number, in Chinese
+    const started = performance.now();
+    assert.equal(allOf(guard(long)), long.trim());
+    assert.ok(performance.now() - started < 1500);
+  }
   for (const odd of ["", " ", null, undefined, "\u0000", "🙂", "[]", "[[[", "((((", "%", "%%%", "1/", "/10", "a".repeat(5000), "9".repeat(5000), "de cada ".repeat(500), "of 10 people ".repeat(300)]) assert.ok(Array.isArray(guard(odd)));
 });

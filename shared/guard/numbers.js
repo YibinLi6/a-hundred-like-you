@@ -21,6 +21,9 @@ export const NUMBER = `(?:${DIGITS}|${ARTICLE})`;
 export const TO = "(?:\\s*[-–—到至]\\s*|\\s+(?:to|till|until|a|à|bis|and|or|y|o|ou|oder|e|i|do|la|până la|ila|veya|lub|albo|sau)\\s+)";
 export const RANGE = `(?:bir\\s+(?=2(?!\\p{Nd})))?${NUMBER}(?:${TO}${NUMBER})?`;
 export const HAN = "[〇零一二三四五六七八九十百千两兩]|\\p{Nd}";
+// A whole number in these signs. It is looked for from its first sign only: from every sign of a long
+// row, the search would take many seconds.
+export const HAN_NUMBER = `(?<!${HAN})(?:${HAN})+`;
 
 const TOKEN = new RegExp(`${DIGITS}|[\\p{L}\\p{M}]+`, "gu");
 const BETWEEN_WORDS = /^[\s-]+$/;

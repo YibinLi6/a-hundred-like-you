@@ -8,7 +8,7 @@ import {
   A_FEW, A_OR_ONE, ABOUT, AFTER, EVERYDAY, LATER, LATER_IN_HAN, ONE_IN_POLISH, ORDINARY_BEFORE, THINGS, THINGS_IN_HAN, TIME_FIRST, TIMES, TIMES_IN_HAN, WITHIN,
 } from "./languages.js";
 import { ORDINALS } from "./number-words.js";
-import { DIGITS, END, END_OF_DIGITS, HAN, inDigits, NUMBER, oneOf, RANGE, START, TO, valueOf, valuesOf } from "./numbers.js";
+import { DIGITS, END, END_OF_DIGITS, HAN, HAN_NUMBER, inDigits, NUMBER, oneOf, RANGE, START, TO, valueOf, valuesOf } from "./numbers.js";
 
 // All of these are for a text in digits, which is in lower case.
 const NEAR = `(?:${oneOf(ABOUT)}\\s+)?`;
@@ -17,7 +17,7 @@ const TIME = Object.keys(TIMES).map((unit) => ({
   unit,
   find: new RegExp([
     `${START}(?<a>${RANGE}|${oneOf(A_OR_ONE)})(?:st|nd|rd|th|[.ºª])?(?:\\s+de\\s+|[\\s-]*)${oneOf(TIMES[unit])}${END}`,
-    `(?<han>(?:${HAN})+(?:${TO}(?:${HAN})+)?)\\s*(?:${TIMES_IN_HAN[unit] ?? "(?!)"})`,
+    `(?<han>${HAN_NUMBER}(?:${TO}(?:${HAN})+)?)\\s*(?:${TIMES_IN_HAN[unit] ?? "(?!)"})`,
     ...(TIME_FIRST[unit] ? [`${START}${oneOf(TIME_FIRST[unit])}\\s+(?<last>${DIGITS})${END}`] : []),
     `${START}${oneOf(TIMES[unit])}\\s+(?<span>${DIGITS}${TO}${DIGITS})${END}`, // "weeks 6 to 12"
     `${START}(?<nth>${ORDINALS.map(({ written }) => written).join("|")})\\s+${oneOf(TIMES[unit])}${END}`,
