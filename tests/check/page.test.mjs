@@ -210,6 +210,11 @@ test("in the colours of the system the words over the table wait until it is who
   assert.equal(await shows(), "1");
 });
 
+test("each of the two formulas has a button that says what it copies", { skip }, async (t) => {
+  const page = await open(t);
+  for (const who of ["who could not kneel before", "who could afterwards"]) assert.equal(await page.getByRole("button", { name: `Copy the formula for ${who}`, exact: true }).count(), 1);
+});
+
 test("whoever asked for less movement sees none", { skip }, async (t) => {
   const page = await open(t, { still: true });
   await page.evaluate(() => {
