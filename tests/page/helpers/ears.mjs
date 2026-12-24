@@ -41,6 +41,9 @@ export async function hears(page, ...lines) {
   assert.deepEqual(said.map((line, i) => (lines[i] && patternOf(lines[i]).test(line) ? lines[i] : line)), lines);
 }
 
+/** What a screen reader says after the name of the control that has the focus. */
+export const saidAfterName = (page) => page.evaluate(() => (document.activeElement.getAttribute("aria-describedby") ?? "").split(" ").map((id) => document.getElementById(id)?.textContent ?? "").join(" ").replace(/\s+/g, " ").trim());
+
 /** The control that has the focus: its name, and what somebody who looks for it would complain about. Null for none. */
 export async function atFocus(page) {
   for (let tries = 0; ; tries += 1) {

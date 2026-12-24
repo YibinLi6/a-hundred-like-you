@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { CITEGUARD, citeGuard, NOT_THERE, THEIRS } from "../../agents/helpers/citeguard.mjs";
 import { openIn } from "../../agents/helpers/neighbour.mjs";
-import { hears, listen, tabTo } from "../helpers/ears.mjs";
+import { hears, listen, saidAfterName, tabTo } from "../helpers/ears.mjs";
 import { visitWith } from "../helpers/visits.mjs";
 import { openPage, ready, scene, textOf } from "../helpers/window.mjs";
 import { pagesOf } from "./sheet.mjs";
@@ -265,6 +265,7 @@ export function studies(world) {
     const { page } = await open(t, { site: { wait: 400 }, before: listen });
     await page.evaluate(() => { globalThis.said.length = 0; });
     await ask(page).focus();
+    assert.equal(`${await saidAfterName(page)} Ask CiteGuard`, SAYS.en.offer);
     await page.keyboard.press("Enter");
     await settled(page);
     await hears(page, "button: Ask CiteGuard", "generic: …", "says: CiteGuard is looking.", `says: ${SAYS.en.found} The page says so, too.`);
