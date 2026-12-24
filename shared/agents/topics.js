@@ -3,8 +3,8 @@
 // "merdiven" into English often just copies it.
 //
 // topics/ has one file per language. On the left is a topic as the cards have it, in English in every
-// file, and on the right how people say it. What stands in the line quiet only sounds like a topic, and
-// "the operation itself", such as how long it takes, is one that no card has.
+// file, and on the right how people say it. What stands in the line quiet only sounds like a topic, and the
+// line joint has the words that may stand around "a new knee" in "How long …joint last?"
 // phrases.js explains how the phrases are written.
 
 import en from "./topics/en.js";
@@ -14,12 +14,13 @@ import { HAN, patternOf, plain } from "./phrases.js";
 
 const SAID = new LanguageFiles(en, (code) => import(`./topics/${code}.js`), (code) => `The words for the desks' topics in "${code}" did not load, so an AI has to put them into English.`);
 const ITSELF = "the operation itself";
+const HELPERS = new Set(["quiet", "joint"]);
 const patterns = new Map(); // language > { quiet, itself, finds: { topic: pattern } }
 
 function patternsOf(code) {
   if (!patterns.has(code)) {
-    const { quiet, ...topics } = SAID.get(code);
-    const whole = (phrases, flags = "u") => new RegExp(HAN.test(phrases) ? patternOf(phrases) : `(?<= |^)(?:${patternOf(phrases)})(?= |$)`, flags);
+    const lines = SAID.get(code), topics = Object.fromEntries(Object.entries(lines).filter(([name]) => !HELPERS.has(name))), { quiet } = lines;
+    const whole = (phrases, flags = "u") => new RegExp(HAN.test(phrases) ? patternOf(phrases, lines) : `(?<= |^)(?:${patternOf(phrases, lines)})(?= |$)`, flags);
     const finds = Object.fromEntries(Object.entries(topics).map(([topic, phrases]) => [topic, whole(code === "en" ? `${topic} | ${phrases}` : phrases)]));
     patterns.set(code, { quiet: quiet && whole(quiet, "gu"), itself: topics[ITSELF] && whole(topics[ITSELF], "gu"), finds });
   }
@@ -27,7 +28,7 @@ function patternsOf(code) {
 }
 
 /** All topics that have words of their own. */
-export const TOPICS = Object.keys(en).filter((topic) => topic !== "quiet");
+export const TOPICS = Object.keys(en).filter((name) => !HELPERS.has(name));
 
 /** Fetches the words of the languages a text may be in. It never fails. */
 export const learnTopics = (codes) => SAID.learn(codes);
