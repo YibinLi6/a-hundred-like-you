@@ -198,6 +198,18 @@ test("the links to our source code appear as soon as its address is published", 
   assert.deepEqual(await linksWith(source), [`${source}/blob/HEAD/docs/KIT-REVIEW.md`, `${source}/blob/HEAD/review/attack.md`, ...["unseen-year.md", "unseen_year.py", "results/unseen_year.json"].map((file) => `${source}/commits/HEAD/research/${file}`), source, `${source}/tree/HEAD/research`]);
 });
 
+test("in the colours of the system the words over the table wait until it is whole, and don't lie on the legend", { skip }, async (t) => {
+  const page = await open(t);
+  await page.emulateMedia({ forcedColors: "active" });
+  const shows = () => page.locator("#together .heads").evaluate((heads) => getComputedStyle(heads).opacity);
+  assert.equal(await shows(), "0");
+  await page.click("#together [data-more]");
+  await untilText(page, "#together [data-aloud]", "11 of 12 desks");
+  await page.click("#together [data-next]");
+  await untilText(page, "#together [data-aloud]", "The last desk is in");
+  assert.equal(await shows(), "1");
+});
+
 test("whoever asked for less movement sees none", { skip }, async (t) => {
   const page = await open(t, { still: true });
   await page.evaluate(() => {
