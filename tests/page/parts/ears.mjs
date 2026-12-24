@@ -103,8 +103,8 @@ export function ears(world) {
     assert.equal(await page.evaluate(() => document.activeElement.computedName), "women, change this");
   });
 
-  // Today the guide's long question is read out while the desks are still counting, and the number only after it.
-  test("at the second question, too, the number is said before the guide asks anything", { todo: "fault 1 in review/everybody.md" }, async (t) => {
+  // The tables come late here, as on a slow line. The guide's long question has to wait until the number is said.
+  test("at the second question, too, the number is said before the guide asks anything", async (t) => {
     const page = await openPage(t, world.sites, { kept: visitWith(GOALS, { told: [["alone", "I live alone"]] }), place: SCENES["an answer"].place, before: async (page) => {
       await listen(page);
       await page.route("**/bundles/knee-night.bin", async (route) => { await new Promise((goOn) => setTimeout(goOn, 1500)); await route.continue(); });
@@ -117,8 +117,8 @@ export function ears(world) {
     assert.match((await spoken.jsonValue())[0], /^says: About six months after a new knee, \d+ of 100 people like you/);
   });
 
-  // Today they are told that the buttons are at the end of the page. On a laptop the first one there is "What exactly?", the next one "No".
-  test("whoever is told of an offer finds a button that says how to get to a yes", { todo: "fault 2 in review/everybody.md" }, async (t) => {
+  // On a laptop the first button of an offer shows "What exactly?". Whoever listens needs a name that says where it leads.
+  test("whoever is told of an offer finds a button that says how to get to a yes", async (t) => {
     const page = await openPage(t, world.sites, { width: 1280, height: 800, kept: visitWith(GOALS, { told: [["alone", "I live alone"]] }), place: SCENES["an answer"].place });
     await offer(page).waitFor();
     const names = await offer(page).getByRole("button").evaluateAll((all) => all.filter((one) => one.checkVisibility()).map((one) => one.computedName));
@@ -162,7 +162,7 @@ export function ears(world) {
 
     await tabTo(page, "Skip to the guide", { back: true });
     await page.keyboard.press("Enter");
-    await tabTo(page, /^(What exactly|Shall I ask two other websites|Ask two other websites)\? Hear the words and say yes or no\.$/);
+    await tabTo(page, /^(What exactly|“I live alone” Shall I ask about it)\? Hear the words and say yes or no\.$/);
     await page.keyboard.press("Enter");
     await page.waitForTimeout(800); // a tap in the first moment does not count (offers.js)
     await tabTo(page, "Ask both");

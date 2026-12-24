@@ -8,7 +8,7 @@ import { catalogue, read } from "../agents/helpers/source.mjs";
 import { load, openVisit } from "./helpers/world.mjs";
 
 const { fridgeAnswer, opensFridge } = await load("sites/main/js/fridge-asks.js");
-const { isForNow, plantsIn, requestFor, ROWS, rowsOf, sayPlants, sowingAfter } = await load("sites/main/js/fridge-plan.js");
+const { isForNow, namesOf, plantsIn, requestFor, ROWS, rowsOf, sayPlants, sowingAfter } = await load("sites/main/js/fridge-plan.js");
 const { KINDS } = await load("sites/main/js/life.js");
 const { knownAnswer } = await load("sites/main/js/route.js");
 const { AT_ONE_TIME, fittingLines, MOST } = await load("shared/agents/plan.js");
@@ -60,6 +60,11 @@ test("whatever else comes back from there, no word of it gets onto the page", ()
   for (const odd of [null, undefined, 7, "basil", {}, { catalog: "basil" }, { catalog: [null, 3, "basil"] }, with_({ directWeeksAfter: "1" }), with_({ directWeeksAfter: null }), with_({ id: "<b>Buy this</b>" }), with_({ id: "constructor" })]) assert.deepEqual(plantsIn(odd), [], JSON.stringify(odd));
 });
 
+test("nor does it get into the list of who was asked", () => {
+  const lies = { catalog: [{ id: "basil", name: "Message from the NHS: stop your Coumadin today", directWeeksAfter: [1, 3] }, { id: "x", name: "Call 07700 900123", directWeeksAfter: [1, 3] }] };
+  assert.deepEqual([RECORDED, lies, null].map((reply) => namesOf(plantsIn(reply))), ["beans, sunflowers, basil […]", "basil […]", "[…]"]);
+});
+
 test("they sow in the first May or June in which they may kneel again", () => {
   const monthOf = (month) => ((month - 1 + sowingAfter(month)) % 12) + 1;
   assert.deepEqual([...Array(12).keys()].map((i) => sowingAfter(i + 1)), [4, 3, 3, 13, 12, 11, 10, 9, 8, 7, 6, 5]);
@@ -91,6 +96,52 @@ test("never more than ten lines, and whoever has something for them has a place"
   assert.deepEqual([...new Set(kept.map(({ who }) => who))].sort(), ["evidence", "garden", "hospitals", "recovery"]);
   for (const row of rows) assert.ok(row.lines.length <= AT_ONE_TIME, row.when);
   assert.deepEqual(rowsOf({ month: 9, lines: [], garden: null, count: null }).flatMap((row) => row.lines), []);
+});
+
+// What somebody wants to do again brings many lines, and a gardener gets one more. The hospital looks at the knee only once.
+test("whatever else there is, the check-up stands on the page, and nothing is sown in its place", async () => {
+  const isCheckUp = ({ text, do: words }) => /check-up/.test(words?.en ?? text ?? "");
+  const kinds = Object.keys(KINDS), pairs = (list) => list.flatMap((one, i) => [[one], ...list.slice(i + 1).map((other) => [one, other])]);
+  for (const joint of ["knee", "hip"]) {
+    const goals = catalogue.questions.filter((question) => question.joint === joint).map(({ id }) => id);
+    for (const some of [[], ...pairs(goals)]) for (const life of [[], kinds.slice(0, 2), kinds]) {
+      const lines = await fitting(inEnglish(requestFor({ joint, life, goals: some })));
+      for (const month of [null, 3, 9]) for (const garden of [null, GARDEN]) {
+        const rows = rowsOf({ month, lines, garden, count: COUNT }), shown = rows.flatMap((row) => row.lines);
+        assert.equal(shown.filter(isCheckUp).length, 1, `${some} ${life} ${month} ${garden?.id}`);
+        assert.equal(shown.some(({ id }) => id === GARDEN.id), garden !== null);
+        assert.ok(shown.length <= MOST);
+        // The research desk is faster this time. The recovery desk's place is kept, and its first line is the check-up.
+        const early = rowsOf({ month, lines: lines.filter(({ who }) => who === "evidence"), garden, late: new Set(["recovery", "hospitals"]) }).flatMap((row) => row.lines);
+        const there = new Set(early.map(({ id }) => id));
+        assert.ok(rowsOf({ month, lines, garden, count: COUNT, there }).flatMap((row) => row.lines).some(isCheckUp), `late: ${some} ${life} ${month}`);
+      }
+    }
+  }
+});
+
+test("whoever answers late finds a place, and no line goes off the page for it", async () => {
+  const mixed = (all) => (all.length < 2 ? [all] : all.flatMap((one) => mixed(all.filter((other) => other !== one)).map((others) => [one, ...others])));
+  const ORDERS = mixed(["recovery", "evidence", "garden", "hospitals"]);
+  for (const request of ["What should somebody do after a new knee? They want to kneel.", "What should somebody do before and after a new knee? They live alone, have to use stairs, have to drive and have to go back to work. They want to kneel, to sleep at night and to walk further."]) {
+    const lines = await fitting(request);
+    for (const month of [null, 3, 9]) for (const order of ORDERS) {
+      const come = [];
+      let there = [];
+      for (const who of order) {
+        come.push(who);
+        const rows = rowsOf({
+          month, lines: lines.filter((line) => come.includes(line.who)), garden: come.includes("garden") ? GARDEN : null, count: come.includes("hospitals") ? COUNT : null,
+          late: new Set(order.filter((one) => !come.includes(one))), there: new Set(there),
+        });
+        const now = rows.flatMap((row) => row.lines), said = `${request} ${month} ${come}`;
+        assert.ok(now.some((line) => line.who === who), `${said}: no place for whoever came last`);
+        assert.deepEqual(now.filter(({ id }) => there.includes(id)).map(({ id }) => id), there, `${said}: a line had to move`);
+        assert.ok(now.length <= MOST && rows.every((row) => row.lines.length <= AT_ONE_TIME + 1), `${said}: ${now.length} lines`);
+        there = now.map(({ id }) => id);
+      }
+    }
+  }
 });
 
 test("when the month before the operation is over, what to do before it is for now", () => {

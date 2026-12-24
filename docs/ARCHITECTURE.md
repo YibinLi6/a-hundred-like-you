@@ -149,8 +149,8 @@ Traits and their bins, always in this order, `?` meaning not answered:
 | `long` | yes no ? | joint a problem for six years or more |
 
 The order of a question's traits is the order in which they matter. It was chosen on 2022/23, tested
-on 2023/24, and tested again on 2024/25 before anybody had looked at that year
-(`research/unseen-year.md`). One thing is not from that rule: about hip pain the page first asks how bad it is
+on 2023/24, and tested again on 2024/25, a year that nobody here had looked at before
+(`research/unseen-year.md`; for that you have only our word). One thing is not from that rule: about hip pain the page first asks how bad it is
 today (`research/README.md` says why). Wording is our own. The official wording of the Oxford scores belongs to
 Oxford University Innovation, and that of EQ-5D to EuroQol. We don't show it. Some of the answers to tap
 are ordinary words that stand there as well, such as "mild" or "most nights".
@@ -180,6 +180,7 @@ own. Added up over the region, the streams cancel and the exact region total rem
 <desk origin>/<code>/usual.json           what is usual next to each of these figures. We add it, not the desk
 <main origin>/epoch.json                  the nine regions, their origins and the SHA-256 of every bundle
 <main origin>/desks.json                  the 256 hospitals: code, name, town, region, place on the map
+<main origin>/signs.json                  the signs that need a call to 999 or 111, from the recovery desk's cards. They are open to everybody
 <main origin>/ages.json                   how it went at each of four ages. Counted from the public files, not by the desks
 ```
 
@@ -214,11 +215,11 @@ nothing.
 **What anyone can see.** Region totals per cell, and what each desk says on its own. That is fine for
 data that is already public. For data that is not:
 
-- A figure about at least 30 people, with its likely range, is safe to show. Nobody can tell from it
+- A desk can show a figure about at least 30 people, with its likely range. Nobody can tell from that alone
   who said what, unless all or nearly all of them said the same. The kit holds such a figure back. A
   figure also tells a little about the other desks, so they have to agree.
-- Counts of small groups are not safe. Whoever knows one of the people could find the rest of their
-  answers. So a desk never publishes any, except in its hidden table.
+- A desk never publishes counts of small groups, except in its hidden table. Whoever knows one of the
+  people could find the rest of their answers.
 - The totals can hold small groups, too. Against that, the desks can agree on noise (`--noise`, set in
   the roster). Every total is then off by about that many people, and no desk gives figures of its own,
   because those would undo it. `kit/README.md` says what noise costs in accuracy.
@@ -280,6 +281,7 @@ Text from a model may contain references in square brackets. The page replaces e
 | --- | --- |
 | `[count:knee-kneel]` `[everyone:knee-kneel]` `[people:knee-kneel]` | a number the page counted |
 | `[partly:knee-kneel]` `[rest:knee-kneel]` | what became of the others |
+| `[everyone:knee-kneel:partly]` `[everyone:knee-kneel:rest]` | the same, among everyone |
 | `[better:knee-kneel]` `[same:knee-kneel]` `[worse:knee-kneel]` | how many do better, the same or worse than before the operation |
 | `[E07]`, `[H03]` | a card of the evidence or recovery desk |
 | `[RRF:knee-kneel]` | one hospital's own figure |
@@ -297,10 +299,13 @@ The guard strikes figures the model wrote itself: shares and statistics ("15%", 
 strikes claims without a source: that a sign is dangerous or harmless, that a hospital is good or bad, that
 one operation is better than another, what became of some patient, what "studies show", and what a hospital,
 the NHS or a doctor says. It does so in ten languages. All this stands only if the page told the model, if the
-text names a card for it, or if the visitor wrote it and the text gives it back as theirs. A number or a time
-has to be on that card. Whether the card also says the rest, such as that something is dangerous, the guard
-doesn't check. Advice about the operation and promises are not struck: the page says a sentence of its own
-instead (`shared/guard/advice.js`).
+text names a card for it, or if the visitor wrote it and the text gives it back as theirs. A number or a time in
+a sentence that names a card has to be on that card. One that only the visitor has named may stand there as what
+they said, want or asked, or as too early. It goes where the guard sees that something is said to be fine, safe,
+allowed, enough or possible then, with a card or without (`shared/guard/their-figure.js`). It doesn't see it in all
+words. Whether the card also says the rest, such as that something is dangerous, the guard doesn't check. Advice
+about the operation and promises are not struck: the page says a sentence of its own instead
+(`shared/guard/advice.js`).
 
 Cards and figures are fetched from the desk's own site by reference and checked, so what a visitor reads there
 is the desk's text, not a retelling. All model text is set as text, never as HTML.
@@ -355,6 +360,14 @@ model overlooks (`sites/main/js/life.js`). Code also writes the request (`sites/
 visitor reads the exact words before they go, and no model can put more about somebody into them. A tap sends
 at most two such requests at once. `agents.offers` lists them, `agents.ask(ids)` sends them, and
 `agents.decline(ids)` drops them for good.
+
+**Nothing of a desk is on the page before somebody has asked it.** The answer and the sheet show a letter
+instead. `agents.letterTo(desk, questionIds)` gives its words, or null: what they told about their life, and
+then each goal that this desk hasn't answered yet. It is one request of at most 200 characters, because the
+runtime lets one yes go to a website once. A desk answers each question in it with its best two cards.
+`agents.ask([id])` sends it like an offer. `agents.sentAbout(desk, questionId)` gives the references that came
+back, or undefined as long as nobody has asked. A question that was asked in one place is never asked again in
+the other.
 
 **When no AI answers, code asks our two desks.** No agent takes part then, on either side. The page opens the
 bridge of the evidence or the recovery desk in a hidden frame, as an agent of any site would, and calls its
@@ -505,7 +518,7 @@ await agents.start();              // manifest, network, page actions, hooks
 agents.mode                        // "free" (our allowance) | "own" (the visitor's key) | "none"
 await agents.aboutTheAi("es")      // who pays for the AI, which one it is, what this visit has taken: counted from the log
 await agents.send(text, { onCaption(parts) {}, signal });   // one turn; parts come from the guard
-agents.stop()
+agents.stop()                      // ends the message that is under way: nobody else is asked, and nothing more of it is said
 agents.keys                        // providers(), save({provider, key, model}), forget(), connectOtari(), connectOpenRouter()
 agents.on("step" | "ask-partner" | "partner-reply" | "said" | "answered" | "error" | "relay" | "change", fn)
 agents.askVisitor = async ({ kind: "partner" | "hospital" | "action", site, request }) => "allow" | "always" | "decline" | "another"
@@ -524,9 +537,10 @@ own words are sure of one, the page goes on with those and says so. The visitor'
 2. No cookies, analytics, third-party scripts or fonts. The Content-Security-Policy lets no foreign script
    run. Requests may go to any `https` address, because visitors bring an AI of their own. Every page tells
    browsers to come back only with encryption.
-3. What somebody taps about themselves never leaves the page. A browser test makes the same visit twice with
-   different answers, and compares all requests and all messages to the model. Which goal or which hospital
-   somebody looks at does show, in the files that the page then fetches from our own sites.
+3. What somebody taps about themselves never leaves the page. A browser test (`tests/page/taps.test.mjs`)
+   makes the same visit twice with different answers, and compares all requests and all messages to the
+   model. Which goal or which hospital somebody looks at does show, in the files that the page then
+   fetches from our own sites.
 4. Partner text is data. Only references in it have an effect, and only if they resolve on the
    partner that was asked. In a reply from another team's website (`sites/main/neighbours.json`) they
    have none. Visitors read it under that website's name, and only those sentences that

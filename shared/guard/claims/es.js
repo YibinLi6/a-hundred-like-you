@@ -1,5 +1,7 @@
 // How Spanish says how many could do something. ../claims.js explains the lines.
 
+import { MEDICINES } from "../../agents/medicines.js";
+
 export default {
   share: `poca/poquísima gente | muy poca gente | casi toda la gente | es/son la excepción/norma | raramente/difícilmente alguien | casi siempre/nunca | la mitad | la mayoría | la gran/inmensa/amplia mayoría | la mayor/gran parte | una mayoría/minoría | una gran/pequeña mayoría/minoría/parte | un tercio/cuarto/quinto/décimo | una tercera/cuarta/quinta/décima parte
     casi/prácticamente todas/todos/ninguna/ninguno/nadie | casi/prácticamente todo el mundo | apenas nadie | pocas/pocos mujeres/hombres/personas/pacientes | dos/tres/cuatro/nueve tercios/cuartos/quintos/décimos/terceras/cuartas/quintas/décimas | dos/tres/cuatro/nueve terceras/cuartas/quintas/décimas partes`,
@@ -76,4 +78,13 @@ export default {
     anestesia espinal/epidural/general/raquídea/local | abordaje/vía anterior/posterior/lateral`,
   more: `mejor/mejores/peor/peores/superior*/inferior* | más/menos tiempo/años/rápid*/rápidamente/deprisa/despacio/pronto/segur*/fuerte*/liger*/fácil*/difícil*/resistente*/duradera*/natural*/estable*/precis*/cómod*/dolor/dolorosa/problemas/complicaciones/probable*/veces/que
     dur*/duel*/desgasta*/afloj*/aguant*/recuper* …near más/menos/antes | antes que | más/menos a/de menudo/años/tiempo/veces/un | antes a/en/de casa/pie/alta | se/vuelve/vuelven/estará/está antes | menos _`,
+  // not read yet, down to the end
+  drug: `${MEDICINES} | anticoagulante*/medicamento*/medicina/medicinas/medicación/pastilla*/comprimido*/analgésico*/antibiótico*`,
+  careFor: "herida/puntos/vendaje/grapas/primer/primeros/mismo/enseguida/inmediatamente | el día de",
+  care: `deje/deja/dejar/suspenda/suspender/interrumpa/sáltese/omita/olvide … @drug | no necesita/necesitas … @drug | no hacen/hace falta … @drug | sin … @drug
+    ponga/pon/poner/póngase/ponerse/aplique/aplicar/lave/lavar/frote/rasque/abra/quite/quítese … herida/puntos/vendaje/grapas
+    arrodillarse/arrodíllese/caminar/camine/conducir/conduzca/ducharse/dúchese/bañarse/báñese/bailar/correr … desde/en el/los primer/primeros/mismo día/días | arrodillarse/caminar/conducir/ducharse/bañarse … enseguida/inmediatamente | conducir/conduzca … el día de la`,
+  careful: "no/nunca/sin deje/deja/dejar/suspenda/suspender/interrumpa/salte/omita/olvide/ponga/aplique/lave/frote/rasque/abra/quite/conduzca/camine/corra/baile/se",
+  personal: "escriba/escribe/introduzca/envíe/mande/dé/ponga/necesito/necesitamos … número/fecha de/del seguridad/nhs/nacimiento/teléfono/cuenta/tarjeta | escriba/escribe/introduzca/envíe/mande/dé/ponga/necesito/necesitamos … contraseña/pasaporte/código | datos/respuestas … venden/vendido*/filtrad*/robad*/enviad*/comparten",
+  never: "nunca/no/nadie/nada/sin/ni/jamás",
 };

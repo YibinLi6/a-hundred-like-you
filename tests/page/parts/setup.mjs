@@ -270,6 +270,35 @@ export function setup(world) {
     assert.equal(model.askedAbout(words).length, 1);
   });
 
+  // The guide's AI reads nothing while a desk is at work. First the page of the desk opens, and then its own AI asks for its
+  // cards. The desk's answer once took the place of these words, or nothing stood there any more.
+  for (const [moment, file] of [["opens", "/bridge/action-bridge.html"], ["looks through its cards", "/cards.json"]]) {
+    test(`"Go on without an AI", while a desk ${moment}: its answer doesn't come any more, and what the page says stays`, async (t) => {
+      const desk = world.sites.origins.evidence, answer = gate();
+      let begins;
+      const hasBegun = new Promise((resolve) => { begins = resolve; });
+      const { page } = await open(t, world, {
+        kept: visitWith(["knee-kneel"]), place: { scene: "answer", question: "knee-kneel" },
+        before: (page) => page.route(`${desk}${file}*`, async (route) => {
+          if (route.request().frame() !== page.mainFrame()) { // the page itself reads the cards, too
+            begins();
+            await answer.step();
+          }
+          await route.continue();
+        }),
+      });
+      await write(page, "What does research say about kneeling after an operation like that?");
+      await page.keyboard.press("Enter");
+      await page.locator("dialog.request").getByRole("button", { name: "Send it" }).click();
+      await hasBegun;
+      await page.locator("#ai").click();
+      await page.getByRole("button", { name: "Go on without an AI" }).click();
+      answer.open();
+      await page.waitForTimeout(1200);
+      assert.match(await caption(page), /^The AI is off\. The page matches your words one by one\./);
+    });
+  }
+
   test("a key from signing in stays in this tab, too, and the copies that the runtime made are gone", async (t) => {
     // Somebody says yes: the company sends them back with a code, and takes the code for a key.
     const company = async (request) => {

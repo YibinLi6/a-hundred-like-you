@@ -174,11 +174,17 @@ for (const desk of DESKS) describe(`${desk.name} has our free AI`, when, () => {
     };
     await setUpAnAi(page);
     await hear(page, "The AI guide is on:"); // now the settings have closed
+    // The agents load again once an AI goes. On a slow line that takes a while, and the page once said nothing before.
+    const agents = gate(), says = "The page no longer uses the AI on this computer.";
+    await page.route("**/agent-manifest.json", async (route) => { await agents.step(); await route.continue(); });
     await whileReading(`${words} Take this slowly.`, async () => {
       await page.click("#ai");
       await press(page, "Stop using it");
+      await page.getByRole("button", { name: "Stop using it" }).waitFor({ state: "detached" });
+      await hear(page, says);
       await page.keyboard.press("Escape");
-    }, "The page no longer uses the AI on this computer.");
+      agents.open();
+    }, says);
     await whileReading(`${words} Take that slowly.`, () => goWithoutAi(page), "The AI is off.");
   }));
 });

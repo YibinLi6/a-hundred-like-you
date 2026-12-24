@@ -22,7 +22,7 @@ import { ours, spokenNow, t, together } from "./translate.js";
 export const SETUP_WORDS = {
   ...AI_BUTTON,
   title: t`Which AI should answer you?`,
-  lead: t`Everything on this page also works by tapping, without an AI.`,
+  lead: t`You can use this page without an AI, too, by tapping.`,
   now: { none: t`No AI is on. The page matches your words one by one.` },
   free: {
     title: t`Our free AI`, about: t`It runs on our account and costs you nothing.`,
@@ -44,7 +44,7 @@ export const SETUP_WORDS = {
     inModel: t`There is a key in the field for the model. Please take it out. Nothing was saved.`,
   },
   local: {
-    title: t`A model on this computer`, about: t`Nothing leaves your computer. The program has to run already, and allow this page to use it.`,
+    title: t`A model on this computer`, about: t`The AI runs on your computer, so what you type goes to no company. The program has to run already, and allow this page to use it.`,
     program: t`Program`, address: t`Address`, find: t`Show its models`, which: t`Tap the one to use:`, none: t`That program has no model yet. Get one there first.`,
   },
   stop: t`Stop using it`,
@@ -108,10 +108,15 @@ export function mountSetup(button, { agents, words = {}, tell = () => {}, rest =
     tell(say.done(done));
   }
 
-  /** From now on the site's allowance, or no AI at all. What is under way ends, or the AI would be asked once more. */
-  async function leave({ off }) {
+  /** Ends what is under way, or the AI would be asked once more, and forgets a key. The agents load again, and nobody waits for that. */
+  function leaveTheAi() {
     agents.stop();
-    if (agents.keys.current) await agents.keys.forget();
+    if (agents.keys.current) agents.keys.forget();
+  }
+
+  /** From now on the site's allowance, or no AI at all. */
+  function leave({ off }) {
+    leaveTheAi();
     rest?.(off);
     sheet.close();
     tell(off ? say.resting : say.free.back);
@@ -223,9 +228,8 @@ export function mountSetup(button, { agents, words = {}, tell = () => {}, rest =
   function state() {
     const { mode, isUsedUp } = agents, own = agents.keys.current, isFree = !own && (mode === "free" || isUsedUp);
     now.hidden = !own && (mode === "free" || coming); // its own part says so
-    fill(now, own ? [which, el("button", { class: "words", type: "button", onClick: async () => {
-      agents.stop(); // or it would go on with this key
-      await agents.keys.forget();
+    fill(now, own ? [which, el("button", { class: "words", type: "button", onClick: () => {
+      leaveTheAi();
       tell(say.ended(own));
       state();
       sheet.title.focus(); // this button is gone

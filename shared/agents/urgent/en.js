@@ -26,17 +26,18 @@ const words = {
     collapsed in/into/on/onto/with a/the/my/his/her chair/armchair/heap/sofa/settee/bed/laughter | slipped disc/disk/discs | slipped to/back/by | fallen arch/arches/behind/out/through/asleep/ill/apart | fell asleep/ill/out/apart/through/behind | fell in love | fell for a/him/her/it
     a wee bit/walk/drink/while/stroll/dram/dance/rest/job/dog/garden/one/ones/girl/boy | way out of a/the/this/my | words to/for | breathless with excitement/joy/laughter/anticipation | choking/choked back | choked up | choking/gasping/wheezing with laughter/emotion/tears/laughing | once/twice a/per/every day/night/week | twice daily | die/dead than … bedpan/commode/nappy/catheter | could/could've/could have shoot/shot/kick/kicked myself for/when/because | had to stop smoking/gardening/working/work/dancing/playing/driving/swimming/cycling | what if i/he/she/we/you get/gets/got/become/feel/am/is/are … out/short of breath | what if i/he/she/we/you get/gets/got/become/feel/am/is/are … breathless`,
   quiet: `
-    nearly fainted/passed | passed out laughing | be unconscious | popped out to | hair … grey | black and blue | faint hope/chance/scar/idea/line/smell | confused about/by/with/which/what/how
+    nearly fainted/passed | passed out laughing | be unconscious | popped out to | hair … grey | black and blue | faint hope/chance/scar/idea/line/smell | confused about/by/with/which/what/how/whether/if/as/why/when/where/who/over/on
     @cant walk/stand/move/bend …so far/long/much/properly/well/yet/like | @cant walk/stand/move/bend to/without/as | @cant walk/stand/bend for long/more/very/a/an/any/ages/hours/five/ten/twenty/5/10/15/20/30 | @cant walk/get … up/down the/stairs/hill* | @cant walk the/my/our dog/dogs/length | @cant walk alone/unaided/outside/anywhere/round/around/upstairs/downstairs
     @cant stand the/this/it/waiting | @cant get up … from/out/off …so low/chair/sofa/settee/armchair/bed/bath/toilet/loo/car/seat/kneeling/knees/flower | @cant get up without/early/in/at/for
     waiting/need*/want*/getting/having/before/until … new/replacement hip/knee/hips/knees | when to/do/should … 999/111/ambulance | what should/shall/can/do i/we do
-    blood test/tests/pressure/donor/sugar | took/taken a/so/lots … blood | respond*/answer*/react* … phone/call*/letter*/email*/treatment/tablets/painkillers/question* | clammy hands | blood during/in the/an operation/op/surgery | anybody/anyone/people who couldn't/can't
-    ambulance home/service/staff/crew/driver | ambulance to/from/take/bring | on the ground/top/first/second/third floor | when/if/once/whenever … on the floor/ground | temperature … outside | sight of blood | see/seeing/saw … blood | hot and cold pack*/pad*/compress*/water/bath*`,
+    blood test/tests/pressure/donor/sugar | took/taken a/so/lots … blood | clammy hands | blood during/in the/an operation/op/surgery | anybody/anyone/people who couldn't/can't
+    ambulance home/service/staff/crew/driver | ambulance to/from/take/bring | on the ground/top/first/second/third floor | when/if/once/whenever … on the floor/ground | temperature … outside | sight of blood | see/seeing/saw … blood | hot and cold pack*/pad*/compress*/water/bath* | look/looks/looked/looking … pale … always do/have/did`,
   no: "no/not/never/without/don't/doesn't/didn't/isn't/aren't/wasn't/haven't/hasn't",
   between: "a/an/any/the/my/his/her/more/other/real/really/actually/ever/been/in/of/from/have/had/having/has/get/gets/got/getting/feel/feeling/felt/suffer/suffered/sign/signs/want/wants/wanted/to/going/serious/bad/sudden/severe/much/yet/or/nor",
   or: "or/nor",
   wonders: "know/sure/if/whether/idea/why/understand/tell/say/matter/wonder",
   turn: "but/and/because/since/now/when/while/though",
+  goesOn: "because/since/when/while/though/that/if",
   longAgo: "years ago/back | long time ago | decades ago | last year/summer/winter/christmas | in 19*/200*/201*/202* | as a child/girl/boy/student",
   past: `
     @longAgo | when i was a/little/small/young*/pregnant/expecting/at/1*/2*/3*/4*/5*/6* | born | my/his/her/the first/old operation/hip/knee | after/with my/his/her other operation/hip/knee
@@ -62,7 +63,7 @@ const words = {
   noBreath: `
     not/isn't/stopped/stopping breathing | not/isn't really/even/actually breathing | no longer breathing | doesn't breathe | get him/her/@who to breathe | get my @who to breathe | no pulse | hasn't/not got a pulse | @cant/couldn't feel/find … pulse
     heart has/just stopped | heart has just stopped | hearts stopped beating | his/her hearts stopped | his/her hearts just stopped | doing/giving/needs cpr`,
-  badBreath: "breathing very/too/that/so/all/well/properly/normally/right/easily/much/heavily/deeply/through/as/better",
+  badBreath: "breathing very/too/well/properly/normally/right/easily/much/heavily/deeply/through/better | breathing so/as/that well/easily/deeply/much/badly | breathing all right",
   chest: `
     chest pain* | pain*/ache/aches/tightness/pressure/weight/burning/squeezing/crushing/cramp/something …so in/on/across/over/round/around/behind/into/through/inside …so chest | pain* in/down/from my/the/his/her leg/calf/arm/jaw/neck/back/shoulder/side and …so chest
     hurt*/ache*/aching/burn*/tight*/squeez*/sore/heavy feeling/sensation in/on/across/around …so chest | hurt*/ache*/aching/burn*/tight*/squeez*/sore/heavy in/on/across/over/round/around/behind/inside …so chest | chest …so hurt*/ache*/aching/tight*/heavy/burn*/squeez*/sore/painful | tight/sore/painful/aching/heavy chest | chest and …so arm/arms/back/jaw/neck/shoulder/shoulders …so hurt*/ache*/aching/painful
@@ -93,16 +94,34 @@ const words = {
   nonsense: `
     @who …so not/isn't making …so sense | i'm/am not making …so sense | doesn't know where he/she is | doesn't know where he's/she's | doesn't know what day | doesn't know who i/we | doesn't recognise me/us`,
   confused: "@who …so confused/muddled/disorientated/disoriented/delirious | feel*/felt/become/became/been/getting …so confused/muddled | disorientated/disoriented/delirious | confusion | seeing things | talking nonsense/rubbish/gibberish",
+  // somebody who can't be woken, and waking as an everyday matter or a fear of the anaesthetic
+  cantWake: `
+    @cant/couldn't/won't …so wake/waken/rouse …so him/her/them/@who | can't/cannot/couldn't be woken/wakened/roused | @cant/couldn't …so get …so him/her/them/@who to wake/react/respond/open | impossible/hard/difficult to wake/waken/rouse | @who …so hardly/barely wakes/wake/woke | can/could hardly/barely wake/rouse | only wakes for | drift*/drifting off again | nobody/noone can/could wake/rouse | no one can/could wake/rouse | try/trying/tried … to wake/rouse …so him/her/them/@who
+    @who …so not/isn't/won't/doesn't wake/waking/react/reacting/respond/responding | breathing but/and …so not/won't/doesn't/isn't wake/waking/respond/responding/react/reacting | not/isn't/doesn't/won't reacting/react | not/isn't/doesn't/won't answering/answer me | not/isn't/doesn't/won't/@cant open/opening his/her/their eyes | shake/shaking/shook …so him/her/them/@who … not/doesn't/didn't/nothing/won't | unresponsive | he's/she's/is/lying unconscious | nothing … wakes/wake/woke/rouses him/her/them | lies/lying/just there … not/doesn't/isn't/won't … answer/answering/respond/responding | doesn't/won't/not/isn't answer/answering/respond/responding/react/reacting … when/if i talk/speak/call/shout/shake/touch | @who … hasn't/haven't/not woken | and won't/doesn't wake/respond/react | won't wake this/now`,
+  wakes: "wake | wakes | waking | wake up | wakes up | waking up",
+  noAnswer: "react* … tablets/painkillers/treatment/injection*/medication/medicine/cream/drugs | respond*/answer*/react*/answering … phone/letter*/email*/text/texts/message*/question* | respond*/answer*/react* to … calls",
+  justWaking: `
+    @wakes without … coffee/tea/alarm/alarms/clock | @wakes before … coffee/tea | @wakes in the morning/mornings | @wakes at weekends
+    @wakes before/until/till noon/midday/lunch/lunchtime/nine/ten/eleven/twelve/9/10/11/12 | wake/waking @who/him/her/them in the mornings
+    wake/wakes/waking/woken/woke … from/of the/an/his/her/a/my/general anaesthetic/anaesthesia/anesthetic/anesthesia | woken by my/his/her snoring
+    afraid/scared/frightened/terrified/worried/fear/if that/he/she/my/i/they/of/you … won't/not/never/doesn't/don't/didn't/might wake/waking … after/from/during … op/operation/surgery/replacement
+    heavy/deep/sound sleeper … hard/difficult/impossible to wake | hard/difficult to wake … heavy/deep/sound sleeper | hard/difficult to wake up when/if/after`,
+  // these count next to another sign only
+  disoriented: "don't/doesn't/didn't/not know/knowing what day/year/month it/its | doesn't/didn't/not know/knowing where he/she/hes/shes | doesn't/didn't/not/@cant recognise/recognize me/us/anyone/anybody/his/her",
+  muddled: "@confused | @nonsense | confused/muddled | don't/doesn't/not know/knowing what day/year/month/time | don't know where i/i'm/we | @cant think straight/clearly | not thinking straight/clearly",
+  sorePee: "hurt*/burn*/sting*/pain*/sore/agony … pee/peeing/wee/weeing/urinate/urinating | pee/peeing/wee/weeing/urinating … hurt*/burn*/sting*/pain*/sore | hurt*/burn*/sting*/pain* … pass/passing water/urine | pass/passing water/urine … hurt*/burn*/sting*/pain* | blood … urine/pee/wee/water | urine/pee/wee … blood/bloody/cloudy | urine/bladder/kidney/water/urinary infection | uti | cystitis",
+  headKnock: "hit/banged/bumped/cracked/knocked/bashed/hurt … head | bang/bump/blow/knock … head | head injury",
+  muddledBy: "confused/muddled/disorientated/disoriented/delirious/confusion since/from/after … @strongPill | since/after … @strongPill … confused/muddled/disorientated/disoriented/delirious/confusion | @strongPill … make/makes/made/making … confused/muddled/disorientated/disoriented/delirious",
   faint: `
-    fainted/fainting | going to faint | feel*/felt faint | feel*/felt really/very/so/quite/all faint | feel*/felt a bit/little faint | pass*/passed out | out cold | blacked out | unconscious | @who/i/i've/just/has/have/suddenly/and/then collapsed | keeled over | unresponsive
-    @cant/couldn't/won't wake …so him/her/@who | @who …so not/isn't/won't/doesn't wake/waking | @who …so not/isn't/doesn't/won't …so responding/respond/reacting | not/isn't/doesn't/won't answering/answer me | gone/went/all clammy | @who …so slumped | he's/she's/@who …so gone/went …so floppy/limp | lost consciousness | came/come over …so funny/queer/strange/faint`,
+    fainted/fainting | going to faint | feel*/felt faint | feel*/felt really/very/so/quite/all faint | feel*/felt a bit/little faint | pass*/passed out | out cold | blacked out | unconscious | @who/i/i've/just/has/have/suddenly/and/then collapsed | keeled over
+    gone/went/all clammy | @who …so slumped | he's/she's/@who …so gone/went …so floppy/limp | lost consciousness | came/come over …so funny/queer/strange/faint`,
   colour: `
     lip/lips/mouth/tongue/skin/face …so blu*/grey/pale/purple/blotchy | blue/grey/pale/purple/blotchy lips/skin/face | very/so/deathly pale/grey/blotchy
     white as a sheet | grey/blue colour`,
   pale: "he's/she's/@who …so gone/went/turned/turning/going/looks/looking …so pale/grey/blotchy/blue | i'm/i've/i …so gone/going/turned/turning/look/looking …so pale/blotchy/blue",
   limbColour: "finger*/feet/foot/toes/hand*/leg …so blu*/grey/purple/white/blotchy",
   limbTurned: "finger*/feet/foot/toes/hand*/leg …so gone/went/turned/turning/going …so blue/grey/purple/white/blotchy",
-  bruise: "bruis*/cold/winter/nail*/paint*/varnish/sock*/shoe*/slipper*",
+  bruise: "bruis*/winter/nail*/paint*/varnish/sock*/shoe*/slipper* | in the/this cold | when/if … cold | cold weather/water/day/days/outside/morning/mornings",
   spots: "rash/spots",
   pressed: "press/pressed/pressing/presses | glass test | with/under a glass | doesn't/not/won't fade/disappear",
   heart: "heart/pulse …so beating/beats …so fast/quick/quickly/hard | heart/pulse …so racing/pounding/hammering/thumping/fast | heart is/beating/beats/going …so faster | fast/racing/rapid pulse/heart/heartbeat | heart … clappers | out of my/his/her chest",
@@ -110,7 +129,7 @@ const words = {
   dizzy: "dizzy/faint/lightheaded/sweating/sweaty/clammy/breathless | light headed",
   strongPill: "morphine/oramorph/oxycodone/oxycontin/oxynorm/tramadol/codeine/co-codamol/cocodamol/dihydrocodeine/fentanyl/buprenorphine/tapentadol/patch/patches/painkiller/opioid/opioids | @pills",
   gotIt: "taken/took/had/swallowed/given/gave/swallowed/stuck/put | doubled up",
-  doubled: "double/doubled/twice/triple/again | two/second/extra/another/three dose/doses/lot/lots/patch/patches | two instead of one | too many/much",
+  doubled: "double/doubled/twice/triple/again/extra | two/second/extra/another/three dose/doses/lot/lots/patch/patches | two instead of one | too many/much | more … than",
   mistake: "mistake/mistakenly/accident/accidentally | mixed up | without thinking",
   drowsy: "sleepy/drowsy/groggy/woozy | @cant …so stay/keep …so awake | keep/keeps/kept falling asleep | nodding off | hardly/barely stay/keep …so awake | @cant …so keep my/his/her eyes open",
   took: "taken/took/swallowed",
@@ -133,7 +152,7 @@ const words = {
     @cant stand | @cant …so walk | @noWeight | @cant move …so leg/hip/it | @cant take a step`,
   noWeight: "@cant …so put/bear …so weight | @cant …so put/bear …so on it | won't take/hold me/my/any",
   hurtHead: "hit/banged/bumped/cracked/hurt/knocked/landed …so head/neck/back/hip | head/neck/back/hip …so hurt*/bleeding/painful/hit",
-  story: "broke/broken/fractured/x-ray/arthritis | new one | need*/want* … ~", // ~ is the new hip that "quiet" took out
+  story: "x-ray | new one | need*/want* … ~", // ~ is the new hip that "quiet" took out
   numb: "numb/tingl* | @cant feel | lost … feeling",
   strong: "terrible/awful/severe/unbearable/excruciating/horrible/bad/badly/agony | so much",
   hip: "hip/hips",
@@ -171,7 +190,9 @@ const words = {
   noLife: "don't/doesn't/didn't want to live | no longer want/wants to live | @cant go on living | @point living/life | @point in/of living/life | no reason to live | nothing … live for | tired of living/life/being | had enough of life/living | given up on life | don't/doesn't want to go on | don't think i can go on living",
   liveIn: "live/living in/with/alone/near/at/on/far/abroad/downstairs/upstairs/there/here/next/like/off/by/under/close/on | go on like/with/to/holiday/a/the/about/doing | being a/the/in/on/so/told/stuck/sore",
   noWaking: "never wake up again | sleep/asleep and never/not wake up | sleep/asleep tonight/now/forever and never/not wake up | wish/hope/wishing/hoping …so don't/didn't/won't/never …so wake up | not/never waking up again",
-  wakeWith: "wake/waking up at/with/from/every/because/stiff/sore/aching/all/during/halfway/half/after/needing/to | wake/waking up in pain/agony/the | anaesthetic/anaesthesia/anesthetic/operation/surgery/theatre/operating",
+  wantsNoWaking: "don't/doesn't/didn't/never want/wanted to wake up any/anymore/again/ever | no longer want/wants to wake up | want/wants/wish/like/love … never wake up again",
+  anaesthetic: "anaesthetic/anaesthesia/anesthetic/anesthesia/operation/surgery/theatre/operating",
+  wakeWith: "wake/waking up at/with/from/every/because/stiff/sore/aching/all/during/halfway/half/after/needing/to | wake/waking up in pain/agony/the",
   noGoingOn: "@point in/of going/carrying/getting on/up | @point going/carrying/getting on/up",
   withWhat: "on/up/anymore/longer/cope with/like/doing/to/at/in/without/because/walking/working/paying/waiting/living/as/using/taking/about/early/for/from/trying | stop hurting/aching",
   hurting: "hurt/harm/hurting/harming/cut/cutting myself/himself/herself",
@@ -227,7 +248,7 @@ const words = {
 
 const names = {
   ambulance: "needing an ambulance", numbLeg: "a leg that stays numb or weak after the injection", numbFoot: "a foot or leg you can't feel after the operation", vomitBlood: "vomiting blood", shivering: "shivering that won't stop, or a very high or very low temperature",
-  noBreath: "somebody who is not breathing",
+  notWoken: "somebody who can't be woken", noBreath: "somebody who is not breathing",
   chest: "chest pain",
   breath: "trouble breathing",
   attack: "a stroke or a heart attack",

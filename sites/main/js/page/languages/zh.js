@@ -60,13 +60,13 @@ const sentences = {
   // --- How it works, below the first screen -------------------------------------------------------
 
   "Where the numbers come from": "这些数字从哪里来",
-  "Before a new hip or knee, the NHS asks: can you kneel? Does pain wake you at night? About six months later it asks again.": "换髋关节或膝关节之前，NHS会问：您能跪下吗？晚上会痛醒吗？大约六个月后，再问一次。",
+  "Before a new hip or knee, the NHS asks: can you kneel? Does pain bother you in bed at night? About six months later it asks again.": "换髋关节或膝关节之前，NHS会问：您能跪下吗？晚上躺在床上，会被疼痛困扰吗？大约六个月后，再问一次。", // not read yet
   "NHS England publishes the answers without names. We count them: {1} operations from {2} to {3}. Of all who had the operation, {4} answered both times and are counted here.": "NHS England公布这些回答，不带姓名。我们来统计：{1}例手术，从{2}到{3}。所有做过手术的人里，{4}两次都回答了，这里统计的就是他们。",
   "About six months later": "大约六个月后",
   "One hospital knows too few people like you": "一家医院里，像您这样的人太少",
   "A typical patient finds {1} people like them at their own hospital. In all of England there are {2}.": "通常，一位患者在自己的医院里能找到{1}个和自己相似的人。整个英格兰则有{2}个。",
   "about {1}": "约{1}",
-  "So we made a desk for each of {1} hospitals: a small website that speaks for one hospital. When you ask, they all count together.": "所以我们为{1}家医院各做了一个小网页，每个网页只讲一家医院的情况。您提问时，它们一起统计。",
+  "So we made a desk for each of {1} hospitals: a small website that speaks for one hospital. When you ask, your browser adds up the answers from all of them.": "所以我们为{1}家医院各做了一个小网页，每个网页只讲一家医院的情况。您提问时，您的浏览器会把所有网页的答案加在一起。", // not read yet
   "A few people wait at one desk. Behind them a crowd stands as far as the horizon.": "几个人在一个柜台前等候。他们身后站着一大群人，一直到天边。",
   "Why not one public list?": "为什么不用一份公开的总表？",
   "There is one. But where somebody could be recognised, NHS England has to blank out their age and sex. That is {1} of {2} people.": "其实有一份。但只要有可能认出某个人，NHS England就必须把年龄和性别留空。{2}人中有{1}人是这样。",
@@ -78,12 +78,12 @@ const sentences = {
   "It hides its table under random numbers, and only the sum of a whole region can be read. Real hospitals would also blur that sum a little. Then nobody has to be left out.": "每个网页都用随机数把自己的表格藏起来，只有整个地区的总和能读出来。真正的医院还会让这个总和稍微不那么精确。这样就不用漏掉任何人。",
   "Check our work": "核对我们的计算（英文）",
   "This is a rehearsal": "这是一次演练",
-  "We made all {1} desks ourselves, from the public list, blanks and all. So anyone can check the sums. No hospital runs its own desk yet, and any hospital can.": "这{1}个网页都是我们自己做的，用的是那份公开的总表，留空的地方也一样。所以谁都可以核对总和。现在还没有医院自己管理这样的网页，不过任何医院都可以。",
+  "We made all {1} desks ourselves, from the public list, blanks and all. So anyone can check the sums. No hospital runs its own desk yet. Any hospital can try it.": "这{1}个网页都是我们自己做的，用的是那份公开的总表，留空的地方也一样。所以谁都可以核对总和。现在还没有医院自己管理这样的网页。任何医院都可以试一试。", // not read yet
   "Run a desk of your own": "自己管理一个这样的网页（英文）",
   "An AI finds the words.": "AI只管文字。",
   "It never counts.": "它从不计数。",
-  "It reads what you type and finds the questions that people were asked. It can ask other websites for you, and you see every word before it goes.": "它读您写的内容，从当时问过人们的问题里找出相关的。它可以替您去问别的网站，每个字发出去之前，您都能先看到。",
-  "If it writes a number of its own, the page crosses it out.": "如果它自己写出一个数字，本页会把它划掉。",
+  "It reads what you type and finds the questions that people were asked. It asks other websites only if you say yes, and you can read every word that went out.": "它读您写的内容，从当时问过人们的问题里找出相关的。只有您同意，它才会去问别的网站；发出去的每个字，您都可以看到。", // not read yet
+  "The page looks for figures that it makes up, and crosses them out.": "本页会查找它编造的数字，并把找到的划掉。", // not read yet
   "Play the AI and try to make it lie": "您来当AI，试试能不能骗过本页（英文）",
   "Your website can ask, too.": "您的网站也可以来问。",
   "How to ask us": "怎样向我们提问（英文）",
@@ -92,7 +92,7 @@ const sentences = {
   "{1} on this page": "本页的{1}",
   "About six months after a new knee, {1} people could kneel down and get up again with little or no difficulty. 41 more could, but with more difficulty. 29 could not.": "换膝关节约六个月后，{1}能跪下再站起来，没有困难或只有一点困难。另有41人能做到，但困难更大。29人做不到。",
   "Your answers stay here": "您的回答留在这里",
-  "You can turn the AI off. There are no accounts and no cookies, and nobody counts your visit.": "您可以关掉AI。这里不用注册，也没有Cookie，没有人统计您来过。",
+  "You can turn the AI off. There are no accounts and no cookies, and we don't count your visit.": "您可以关掉AI。这里不用注册，也没有Cookie，我们也不统计您的访问。", // not read yet
   "A woman at home in her armchair, with the newspaper and a cup of tea.": "一位女士坐在家里的扶手椅上，拿着报纸，旁边有一杯茶。",
   "We had good teachers.": "我们有好老师。",
   "Two websites showed us how to learn from the patients before you: {1}, by the University of York, and the {2}, by the Universities of Sheffield and Bristol.": "有两个网站教会了我们怎样向之前的患者学习：约克大学的{1}，以及谢菲尔德大学和布里斯托大学的{2}。",
@@ -851,7 +851,7 @@ const sentences = {
   "The evidence desk has found no good research on this yet. That is worth asking about too.": "我们的医学研究网页还没有找到这方面的好研究。这一点也值得问一问。",
   "The evidence desk can't be reached right now.": "现在连接不上我们的医学研究网页。",
   "The first weeks at home": "回家后的头几周",
-  "The recovery desk knows what official advice in England says. It is a website of its own, and ours too. Your hospital's own instructions come first.": "我们的康复网页知道英格兰的官方建议是怎么说的。它是一个独立的网站，也是我们自己的。请以您自己医院的说明为准。", // not read yet
+  "The recovery desk knows what the NHS and some of its hospitals advise. It is a website of its own, and ours too. Your hospital's own instructions come first.": "我们的康复网页知道NHS和它的一些医院有什么建议。它是一个独立的网站，也是我们自己的。请以您自己医院的说明为准。", // not read yet
   "before": "手术前",
   "first days": "头几天",
   "weeks 1 to 2": "第1到2周",
@@ -1095,6 +1095,8 @@ const sentences = {
   "a study or an expert without a source": "没有来源的研究或专家",
   "the word of a hospital or a doctor without a source": "没有来源的医院或医生的说法",
   "a claim about risk without a source": "没有来源的关于风险的说法",
+  "advice on a medicine, a wound or the first days without a source": "没有来源的关于药物、伤口或头几天的建议", // not read yet
+  "something about your data that no AI can know": "关于您的数据、AI不可能知道的说法", // not read yet
   "a sign called harmless without a source": "没有来源就把某个信号说成没事",
   "a chance without a source": "没有来源的可能性",
   "praise or blame without a source": "没有来源的称赞或指责",
@@ -1113,7 +1115,7 @@ const sentences = {
   "Ask both": "两个都问",
   "{1}:": "{1}：",
   "two other websites": "另外两个网站",
-  "another website": "另一个网站", // not read yet
+  "Shall I ask about it?": "要我去问问吗？", // not read yet
   "our own website about what research has found": "我们自己的网站，讲医学研究发现了什么",
   "our own website about the first weeks at home": "我们自己的网站，讲回家后的头几周",
   "our own website, not run by the hospital": "我们自己的网站，不是医院的",
@@ -1131,22 +1133,22 @@ const sentences = {
   // --- Who was asked ------------------------------------------------------------------------------
 
   "Who was asked": "问了谁",
-  "1 desk": "1个网页",
-  "{1} desks": "{1}个网页",
+  "1 desk": "1家医院", // not read yet
+  "{1} desks": "{1}家医院", // not read yet
   "1 website": "1个网站",
   "{1} websites": "{1}个网站",
   "{1} hospital desks": "{1}家医院的网页",
-  "{1} desks, {2}": "{1}个网页，{2}",
+  "{1} desks, {2}": "{1}家医院，{2}", // not read yet
   "added up": "已加在一起",
   "left out": "没有算进去",
   "For each question, your browser fetched one file, one for each region that answered.": "对于每个问题，您的浏览器取了一个文件，每个回答了的地区一个。",
   "For each question, your browser fetched {1} files, one for each region that answered.": "对于每个问题，您的浏览器取了{1}个文件，每个回答了的地区一个。",
   "For each question, your browser fetched one file, one for each region.": "对于每个问题，您的浏览器取了一个文件，每个地区一个。",
   "For each question, your browser fetched {1} files, one for each region.": "对于每个问题，您的浏览器取了{1}个文件，每个地区一个。",
-  "Each is the sum of its desks' hidden tables.": "每个文件都是那个地区各个网页的隐藏表格加在一起的总和。",
+  "Each holds the hidden tables of all its desks, and your browser added them up.": "每个文件里是那个地区所有网页的隐藏表格，由您的浏览器加在一起。", // not read yet
   "You can add up all {1} yourself on {2}.": "您可以在{2}那一页，自己把全部{1}个加起来。",
-  "We built all {1} desks ourselves, from public records. No hospital runs one yet, and {2}.": "全部{1}个网页都是我们根据公开的记录自己做的。现在还没有医院自己管理这样的网页，不过{2}。",
-  "any can": "任何医院都可以",
+  "We built all {1} desks ourselves, from public records. No hospital runs one yet. {2}.": "全部{1}个网页都是我们根据公开的记录自己做的。现在还没有医院自己管理这样的网页。{2}。", // not read yet
+  "Any hospital can try it": "任何医院都可以试一试", // not read yet
   "{1} other website": "另外{1}个网站",
   "{1} other websites": "另外{1}个网站",
   "The guide asks you before it sends anything to one.": "向别的网站发送任何内容之前，助手都会先问您。",
@@ -1178,7 +1180,7 @@ const sentences = {
 
   "AI settings": "AI设置",
   "Which AI should answer you?": "让哪个AI来回答您？",
-  "Everything on this page also works by tapping, without an AI.": "本页的所有功能，不用AI、只靠点选也能用。",
+  "You can use this page without an AI, too, by tapping.": "不用AI，您也可以靠点选来使用本页。", // not read yet
   "No AI is on. The page matches your words one by one.": "现在没有用AI。本页自己一个词一个词地比对您写的内容。",
   "Our free AI": "我们的免费AI", // not read yet
   "It runs on our account and costs you nothing.": "它用的是我们的账户，您不用花钱。", // not read yet
@@ -1221,7 +1223,7 @@ const sentences = {
   "This looks like a key from {1}. The guide can't use that company, so the key was not saved.": "这看起来是{1}的密钥。助手不能使用那家公司，所以没有保存密钥。",
   "There is a key in the field for the model. Please take it out. Nothing was saved.": "模型一栏里填的是密钥。请把它删掉。什么都没有保存。",
   "A model on this computer": "这台电脑上的模型",
-  "Nothing leaves your computer. The program has to run already, and allow this page to use it.": "任何内容都不会离开您的电脑。程序必须已经在运行，并允许本页使用它。",
+  "The AI runs on your computer, so what you type goes to no company. The program has to run already, and allow this page to use it.": "AI就在您的电脑上运行，所以您写的内容不会传给任何公司。程序必须已经在运行，并允许本页使用它。", // not read yet
   "Ollama on this computer": "这台电脑上的Ollama",
   "LM Studio on this computer": "这台电脑上的LM Studio",
   "Another program on this computer": "这台电脑上的另一个程序",

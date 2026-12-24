@@ -8,11 +8,12 @@ const words = {
     hat/habe/hatte einen @stroke gehabt/überstanden/überlebt/hinter/erlitten | hatte einen @stroke | hat/habe schon einen @stroke | Risiko für einen/@stroke | Risiko eines @stroke | Angst vor einem/dem @stroke | alle möglichen/Arten/Sorten | Schluss machen mit den/der/dem/meinen
     @pills am/pro/jeden Tag/Abend/Morgen/Woche | springe/springen vor Freude | bricht mir das Herz | gut/schnell vorbei | tot/sterben als … Bettpfanne/Windel*/Katheter`,
   quiet: `
-    mir/uns/dir/gut/besser … gefallen | nicht … weit/lange/länger/gut/richtig/gerade/ohne … laufen/gehen/stehen/bewegen | vom/aus … Stuhl/Sessel/Sofa/Bett … aufstehen/hoch | reagiert nicht/kaum auf Spritzen/Tabletten/Behandlung/Medikamente | reagiert nicht/kaum auf die/das | wann/bei … Notarzt/Krankenwagen/Notruf/999/112
+    mir/uns/dir/gut/besser … gefallen | nicht … weit/lange/länger/gut/richtig/gerade/ohne … laufen/gehen/stehen/bewegen | vom/aus … Stuhl/Sessel/Sofa/Bett … aufstehen/hoch | wann/bei … Notarzt/Krankenwagen/Notruf/999/112
     bei/während der/einer Operation/OP … Blut | Blut … bei/während der/einer Operation/OP | Blut abgenommen/abnehmen | wann … rufen/anrufen | Krankenwagen … nach Hause/heim | was ist ein Notfall | im Notfall | wenn/falls/sobald … Boden | wann soll/muss/sollte/darf ich/man/wir | Blut sehe/sehen | Anblick von Blut`,
   no: "kein/keine/keinen/nicht/nichts/niemand/nie/ohne/weder | weder … noch | nimmer",
   noAfter: "nicht",
   turn: "aber/und/weil/seit/denn/jetzt",
+  goesOn: "weil/seit/denn/dass/ob/wenn",
   between: "ein/eine/einen/der/die/das/den/dem/des/in/im/an/am/auf/mein/meine/meinen/meiner/ihr/ihre/sein/seine/mehr/habe/hab/hat/hatte/gehabt/spüre/fühle/sehr/viel/starke/starken/so/auch/irgendwelche/noch/oder/will/möchte/mich/mir/wieder/gerade/jetzt/von/vom/mit/ist/gar/etwas/tut",
   or: "noch/oder",
   wonders: "weiß/ob/warum/wieso/verstehe/sicher/Ahnung/wie",
@@ -47,7 +48,7 @@ const words = {
   veryBreathless: "keine/kaum/schlecht/wenig Luft | kaum/keine noch/richtige Luft | nicht genug/genügend Luft | Atemnot/Luftnot | ersticke/Erstickungsanfall/Erstickungsgefühl",
   effort: "Treppe*/bergauf/Bergaufgehen/Berg/Hügel/Steigung/Gehen/gehe/Laufen/laufe/Spazier*/spazieren/Tanz*/tanze/Rad*/Sport/Schwimm*/Gartenarbeit/Anstrengung/anstreng*/Hitze/*steigen | Rauch*/rauche*",
   attack: "gerade/glaube/denke/vermute/vielleicht … @stroke | wie ein @stroke | hat/habe einen @stroke | hat/habe gerade/eben einen @stroke | gerade … @stroke gehabt | heute/gestern/vorhin … @stroke | ist/wäre/sei das/es ein @stroke | das/es ist/wäre/sei/könnte ein @stroke | Anzeichen/Symptome für einen/eines @stroke",
-  face: "Mund/Gesicht/Mundwinkel … schief/hängt/hängen/verzogen/gelähmt | schief*/hängende* Mund/Mundwinkel/Gesicht | Gesichtshälfte | halbe/eine/linke/rechte Körperseite/Körperhälfte/Gesichtshälfte/Körper … taub/gelähmt/kraftlos | taub/gelähmt … Körperseite/Körperhälfte",
+  face: "hängt/hängen mein/meine/sein/seine/ihr/ihre Gesicht/Mund/Mundwinkel | Mund/Gesicht/Mundwinkel … schief/hängt/hängen/verzogen/gelähmt | schief*/hängende* Mund/Mundwinkel/Gesicht | Gesichtshälfte | halbe/eine/linke/rechte Körperseite/Körperhälfte/Gesichtshälfte/Körper … taub/gelähmt/kraftlos | taub/gelähmt … Körperseite/Körperhälfte",
   limp: `
     Arm … nicht … heben/hochheben/bewegen/spüren | spüre/spürt … Arm … nicht | Arm/Arme/Seite … taub/gelähmt/schlaff/kraftlos | keine Kraft … Arm/Hand | finde/findet … Wörter/Worte nicht | Wörter/Worte … nicht … raus/heraus/finden
     sehe/sieht … doppelt/verschwommen/nichts`,
@@ -55,9 +56,22 @@ const words = {
   slurred: "lall*/verwaschen* | spricht/redet … undeutlich | kann … nicht … sprechen/reden | brabbel*/unverständlich*/Kauderwelsch",
   nonsense: "weiß … nicht … wo sie/er ist | weiß … nicht … wer sie/er ist | erkennt mich/uns nicht | erkennt niemanden",
   confused: "verwirrt/durcheinander/desorientiert | spricht/redet … wirr*/Unsinn/komisch/Zeug",
+  // somebody who can't be woken, and waking as an everyday matter or a fear of the anaesthetic
+  cantWake: `
+    wacht nicht … auf | wacht … nicht auf | wacht … nicht mehr auf | @who/er/sie wird … nicht wach | nichts … weckt | nicht wach bekommen/kriegen | ist/sind … nicht aufgewacht | nicht ansprechbar/wachzubekommen/wachzukriegen/aufzuwecken/weckbar/erweckbar | nicht zu wecken | nicht wach zu bekommen/kriegen | bekomme/kriege/krieg/bekommen/kriegen … nicht wach | keiner/niemand … wach/wecken/aufwecken | kann/können/konnte/konnten … nicht … wecken/aufwecken/wachrütteln | lässt … nicht … wecken/aufwecken
+    versuche/versuchen/versucht … wecken/aufzuwecken | reagiert … nicht | reagiert auf nichts | @who/er/sie antwortet … nicht | antwortet mir/uns … nicht | antwortet nicht mehr | Augen nicht … auf | öffnet … Augen nicht | liegt … da … antwortet/reagiert nicht | antwortet/reagiert nicht wenn/mehr/auf … rede/spreche/rufe/schüttle | schwer/kaum zu wecken | schwer/kaum aufzuwecken/wachzubekommen/wachzukriegen | schwer/kaum wach zu bekommen/kriegen | lässt … nur/kaum/schwer … wecken/aufwecken | @who/er/sie wird … kaum wach | wacht nur kurz`,
+  noAnswer: "reagiert nicht/kaum auf Spritzen/Tabletten/Behandlung/Medikamente | reagiert nicht/kaum auf die/das/den/meine/unsere … Tabletten/Spritze/Spritzen/Medikament/Medikamente/Behandlung/Therapie/Schmerzmittel/Briefe/Brief/Mail/Mails/Nachrichten/Anrufe | antwortet nicht/nie auf",
+  justWaking: `wacht/wachen … vor Mittag/acht/neun/zehn/elf/8/9/10/11 … auf | wacht/wachen … ohne Wecker/Kaffee … auf | ohne Wecker/Kaffee wacht/wachen … auf
+    aus der Narkose … auf*/erwach*/wach | wacht … aus der Narkose | morgens … schwer/kaum zu wecken/wach | morgens/frühmorgens wacht … auf | wacht/wachen … morgens … auf | versuche/versuchen/bemühe/um/möchte … nicht zu wecken`,
+  // these count next to another sign only
+  disoriented: "weiß … nicht … welcher/welchen/welches Tag/Jahr/Monat | weiß … nicht … wo er/sie ist | erkennt mich/uns nicht",
+  muddled: "@confused | @nonsense | verwirrt/durcheinander/desorientiert/benommen/wirr* | weiß … nicht … welcher/welchen/welches Tag/Tage/Jahr/Monat | weiß … nicht … wo ich bin | verwirrter/konfus",
+  sorePee: "brennt/brennen/weh/schmerz* … Wasserlassen/Pinkeln/Urinieren/Pipi/Harn* | Wasserlassen/Pinkeln/Urinieren/Pipi … brennt/brennen/weh/schmerz* | Blut … Urin/Harn/Pipi | Urin/Harn/Pipi … Blut/blutig/trüb | Blasenentzündung/Harnwegsinfekt*/Blaseninfekt*",
+  headKnock: "Kopf … gestoßen/angestoßen/*geschlagen/angehauen/gehauen | auf den Kopf",
+  muddledBy: "verwirrt/durcheinander/desorientiert … seit/nach/durch … @strongPill | seit/nach … @strongPill … verwirrt/durcheinander/desorientiert",
   faint: `
-    ohnmächtig/bewusstlos/umgekippt/zusammengebrochen/kollabiert | schwarz vor | nicht ansprechbar | Bewusstsein verloren | wacht nicht … auf | bekomme/kriege … nicht wach | reagiert … nicht | reagiert auf nichts
-    antwortet nicht mehr | nicht … aufwecken/wecken | weggesackt/weggetreten/zusammengesackt/umgefallen/umgeklappt | kurz ganz weg`,
+    ohnmächtig/bewusstlos/umgekippt/zusammengebrochen/kollabiert | schwarz vor | Bewusstsein verloren
+    weggesackt/weggetreten/zusammengesackt/umgefallen/umgeklappt | kurz ganz weg`,
   colour: "Lippen/Mund/Gesicht/Finger … blau/bläulich/grau/blass/bleich/fahl/violett/lila | Haut … grau/blass/bleich/fleckig | blaue/graue Lippen | sehr/ganz/so/total blass/bleich | kreidebleich/leichenblass | grau/blau/blass im Gesicht | käseweiß/aschfahl | ganz fahl/grau",
   spots: "Ausschlag/Flecken/Punkte",
   pressed: "Glas | nicht … drück* | drück* … nicht/bleib*",
@@ -67,7 +81,7 @@ const words = {
   many: "acht/neun/zehn/zwölf/fünfzehn/zwanzig/dreißig/vierzig/fünfzig/8/9/10/12/14/15/16/18/20/24/25/30/40/50",
   strongPill: "Morphin*/Morphium/Oramorph/Oxycodon/Oxycontin/Targin/Tilidin/Tramadol/Tramal/Codein/Fentanyl*/Pflaster/*pflaster | @pills",
   gotIt: "genommen/eingenommen/geschluckt/geklebt/gegeben/bekommen",
-  doubled: "doppelt*/zwei/drei/zweimal/verdoppelt/dreifach* | zweite Dosis/Mal",
+  doubled: "doppelt*/zwei/drei/zweimal/verdoppelt/dreifach* | zweite Dosis/Mal | mehr … als",
   mistake: "versehentlich/Versehen/Irrtum/irrtümlich/verwechselt/vertan | ohne nachzudenken/Absicht | nicht aufgepasst/nachgedacht",
   drowsy: "schläfrig*/benommen/duselig | kann … nicht/kaum … wach/offen/aufhalten | schlafe/schläft … ständig/dauernd/Stehen | nicht/kaum wach",
   overdose: `
@@ -85,7 +99,7 @@ const words = {
   cantStand: "@noWeight | nicht/kaum … stehen/laufen/gehen/bewegen | stehen/laufen geht nicht",
   noWeight: "nicht/kaum … auftreten/belasten | auftreten geht nicht",
   hurtHead: "Kopf/Nacken … gestoßen/*geschlagen/verletzt/weh/schmerz* | auf den Kopf",
-  story: "gebrochen/Bruch/Röntgen*/Arthrose",
+  story: "Röntgen*",
   numb: "taub/kribbelt/Kribbeln",
   hip: "Hüfte/Hüftgelenk/Prothese",
   badPain: "sehr/so/furchtbar*/schrecklich*/unerträglich*/höllisch*/wahnsinnig*/extrem*/stark*/heftig*/schlimm* … weh/Schmerz* | weh/Schmerz*/schmerzt … furchtbar*/schrecklich*/unerträglich*/höllisch*/wahnsinnig*/extrem*/stark*/heftig*/schlimm*",
@@ -112,9 +126,11 @@ const words = {
     Leben nehmen/genommen | Leben zu nehmen | Leben beenden | Leben zu beenden | Leben ein Ende | aus dem Leben scheiden | Schluss mit allem | Schluss mit dem/meinem Leben | wäre … lieber/besser/nur/am tot | lieber/besser/eher tot | am liebsten tot | wünschte … tot | will/möchte … tot sein | keinen Sinn … leben | wozu/wofür … leben/weiterleben
     lieber/eher sterben | will/möchte/mag nicht mehr da/hier sein | mich aufhängen/erschießen | vor den/einen/die Zug/Bus/Laster/Auto/Straßenbahn werfen/schmeißen/springen/legen/schmeiße/werfe | vor den Zug | vom/von … Dach/Brücke/Balkon springen/stürzen/springe/stürze | springen/springe/springt … vom/von … Dach/Brücke/Balkon | aus dem Fenster springen/stürzen/springe/stürze/springt | springen/springe/springt … aus dem Fenster | Abschiedsbrief`,
   noWaking: "einschlafen und nicht/nie/nimmer … aufwachen | nie mehr/wieder aufwachen | nicht mehr/wieder aufwachen",
-  wakeWith: "Narkose/OP/Operation/Eingriff | aufwachen aus/vor/um/mit/wegen/nachts/während/mitten | nachts/Nacht nicht mehr/wieder/immer aufwachen",
+  wantsNoWaking: "will/möchte/mag/wünschte/wünsche … nicht/nie mehr/wieder aufwachen",
+  anaesthetic: "Narkose/OP/Operation/Eingriff",
+  wakeWith: "aufwachen aus/vor/um/mit/wegen/nachts/während/mitten | nachts/Nacht nicht mehr/wieder/immer aufwachen | nachts/Nacht … nicht mehr/wieder aufwachen",
   harm: `
-    mir/sich … etwas/was antun/anzutun | mich/sich ritz* | ritze/ritzen mich | selbstverletz* | mich/sich … absichtlich … geschnitten/verletzt/geritzt | absichtlich … geschnitten/verletzt/geritzt | mir … Pulsadern/Handgelenke | habe mich geritzt | Rasierklinge/Klinge … Arm/Arme/Handgelenk/Handgelenke`,
+    mir/sich … etwas/was antun/anzutun | mich/sich ritz* | ritze/ritzen mich | selbstverletz* | mich/sich … absichtlich … geschnitten/verletzt/geritzt | absichtlich … geschnitten/verletzt/geritzt | mir … Pulsadern/Handgelenke | habe mich geritzt | Rasierklinge/Klinge … Arm/Arme/Handgelenk/Handgelenke | verletze/schneide/ritze/verbrenne mich … absichtlich/bewusst | verletzt/schneidet sich … absichtlich/bewusst`,
   hurtsSelf: "mich/sich selbst verletz* | verletze/verletzen/verletzt mich/sich selbst | mich/mir selbst wehtun/weh/wehzutun",
   byAccident: "Garten*/Küche/Kochen/Treppe*/Übung*/Knien/Hinknien/Knie/Hüfte/Rücken/fall*/Sturz/stürz*/Physio*/Dusche/Badewanne/Schere/Werkzeug",
   despair: `
@@ -157,7 +173,7 @@ const words = {
 };
 const names = {
   ambulance: "ein Krankenwagen wird gebraucht", numbLeg: "ein Bein, das nach der Spritze taub oder schwach bleibt", numbFoot: "ein Fuß oder Bein, das man nach der Operation nicht spürt", vomitBlood: "Erbrechen von Blut", shivering: "Schüttelfrost, der nicht aufhört, oder eine sehr hohe oder sehr niedrige Temperatur",
-  noBreath: "jemand atmet nicht", chest: "Schmerzen in der Brust", breath: "Atemnot", attack: "ein Schlaganfall oder Herzinfarkt", throat: "geschwollene Lippen, Zunge oder Kehle",
+  notWoken: "jemand wacht nicht auf", noBreath: "jemand atmet nicht", chest: "Schmerzen in der Brust", breath: "Atemnot", attack: "ein Schlaganfall oder Herzinfarkt", throat: "geschwollene Lippen, Zunge oder Kehle",
   confusion: "Verwirrtheit oder undeutliche Sprache", faint: "eine Ohnmacht", colour: "blaue, graue oder blasse Haut oder Lippen", rash: "ein Ausschlag, der beim Drücken nicht verblasst",
   heart: "ein sehr schneller Herzschlag", overdose: "eine Überdosis", pouring: "eine Blutung, die stark ist oder nicht aufhört", hipOut: "eine vielleicht ausgerenkte Hüfte", fall: "ein schwerer Sturz", die: "den Wunsch zu sterben",
   harm: "den Gedanken, sich zu verletzen", despair: "das Gefühl, nicht mehr weiterzukönnen", legAfterFall: "ein Bein, das nach einem Sturz nicht mehr trägt", legTurned: "ein Bein, das plötzlich kürzer, krumm oder verdreht aussieht",

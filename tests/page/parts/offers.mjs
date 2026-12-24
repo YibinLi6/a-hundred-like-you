@@ -133,6 +133,24 @@ export function offers(world) {
     }
   });
 
+  test("a yes at the end of the page opens what came, too, though the cards that come in above make the page longer", async (t) => {
+    for (const size of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+      const page = await open(t, { off: true, ...size });
+      await offer(page).waitFor();
+      const [long, at] = await page.evaluate(() => {
+        scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" });
+        return [document.documentElement.scrollHeight, scrollY];
+      });
+      await openSlips(page);
+      await page.getByRole("button", { name: "Ask both" }).click();
+      await scene(page, "found");
+      await page.goBack();
+      await scene(page, "answer");
+      assert.ok(await page.evaluate(() => document.documentElement.scrollHeight) > long + size.height / 2, "the page is no longer than before, so this shows nothing");
+      assert.ok(await page.evaluate(() => scrollY) > at - size.height / 2, "they are not back where they were");
+    }
+  });
+
   test("when one of two doesn't answer, what the other one sent opens, and the guide says who is missing", async (t) => {
     const page = await open(t, { off: true, expected: /ERR_FAILED/, before: (page) => page.context().route(`${world.sites.origins.recovery}/bridge/**`, (route) => route.abort()) });
     await openSlips(page);
@@ -247,7 +265,8 @@ export function offers(world) {
     }
     // One row: the question itself is what opens the slips.
     await long.waitForTimeout(800);
-    await long.getByRole("button", { name: "Shall I ask two other websites?" }).click();
+    assert.equal(await textOf(long, "#guide .offer .what"), "“I have lived on my own for eleven years, since…” Shall I ask about it? Hear the words and say yes or no."); // it says about what
+    await offer(long).locator(".what").click();
     assert.match(await textOf(long, "#guide .offer .sub"), /^You wrote “I have lived on my own for eleven years, since…”\. Shall I ask/); // enough to know which sentence is meant
     const words = await long.locator(".slips q").allInnerTexts();
     assert.equal(words.length, 2);

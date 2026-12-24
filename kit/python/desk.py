@@ -14,7 +14,7 @@ with sums.
 
 ../PROTOCOL.md describes every file, byte by byte. This program was written from our documents and from the
 files that the JavaScript in ../lib writes. Its writer opened that code only when this one had added up whole
-regions, so that each can check the other. review/python-desk.md in our repository says what changed then.
+regions, so that each can check the other. What the documents lacked then stands in them now.
 """
 import argparse
 import base64

@@ -103,8 +103,8 @@ export const CHANCES = [
 
 // "You wrote 90%" and "your surgeon said 90%": the sentence says whose number it is. The words
 // are compared without case, accents and apostrophes.
-export const THEY_SAID = [
-  String.raw`you (?:(?:have|ve|just|also) )*(?:said|say|wrote|write|read|heard|typed|were told|mention\w*|quote\w*)|(?:told|tells) you`,
+const THEY_SAID = [
+  String.raw`you(?:ve)? (?:(?:have|just|also) )*(?:said|say|wrote|write|read|heard|typed|were told|mention\w*|quote\w*)|(?:told|tells) you`,
   String.raw`your (?:\w+ )?(?:surgeon|doctor|gp|consultant|nurse|physio\w*|friend|neighbour|sister|brother|mum|mother|dad|father|husband|wife|son|daughter) (?:\w+ )?(?:said|says|told|gave|quoted|mentioned)`,
   String.raw`(?:usted|tu|le|su cirujan\w|su medic\w) (?:\w+ )?(?:dijo|dijeron|dice|dices|dijiste|dicho|escribi\w+|escribe|escrito|leyo|leido|mencion\w+)`,
   String.raw`(?:vous|tu|t|votre chirurgien\w*|votre medecin) (?:\w+ ){0,2}?(?:dit|dites|dis|ecrit|ecrivez|lu|entendu|mentionn\w+)`,
@@ -116,9 +116,21 @@ export const THEY_SAID = [
   String.raw`(?:dediniz|yazdiniz|soylediniz|belirttiniz|okudugunuz|duydugunuz|dediginiz|soylediginiz|yazdiginiz|size \w* ?soyledi\w*)`,
   String.raw`(?:您|你)(?:的(?:外科)?医生)?.{0,4}(?:说|說|写|寫|提到|读到|看到|听说|聽說)|(?:告诉|告訴)(?:您|你)`,
 ];
+export const SAYS_WHOSE = new RegExp(`(?<![\\p{L}\\p{N}])(?:${THEY_SAID.join("|")})`, "u");
+
+// "Your operation was 3 weeks ago", "is in 3 weeks", "At 72 you can still have it": with these beside it, a figure tells something about the visitor.
+const WORDS = "(?: [a-z]+){0,3}";
+export const HOW_LONG_AGO = {
+  before: ["hace", "d?il y a", "(?<!nicht )vor", "ha", "acum", "you ?a?re(?: now)?", `your${WORDS} is(?: only| just)? in`, `su${WORDS} es (?:en|dentro de)`, `votre${WORDS} est dans`, `ihre?${WORDS} ist in`, `(?:sua|suo)${WORDS} e (?:tra|fra)`,
+    `(?:sua|seu)${WORDS} e (?:daqui a|em|dentro de)`, `(?:pani|pana)${WORDS} jest za`, `(?:operatia|nunta)${WORDS} este peste`],
+  after: ["ago", "fa", "atras", "temu", "once", "前(?![不别別])", "后(?:您|你)?(?:要|会|将)?(?:做|动)?手术"],
+};
+export const HOW_OLD = { before: ["at", "aged", "you ?a?re", "con", "tienes?", "a(?: los)?", "avez", "mit", "sie sind", "ha", "aos", "com", "tem", "w wieku", "ma pani?", "la", "aveti"], after: ["old", "alt"] };
 
 // Times, by unit. How long something takes is a claim too, so numerals.js looks at them.
 export const TIMES = {
+  minute: ["mins?", String.raw`minut\p{L}*`, String.raw`dakika\p{L}*`],
+  hour: ["hours?", "horas?", "heures?", "stunden?", "or[aeă]", String.raw`godzin\p{L}*`, String.raw`saat\p{L}*`, "uur"],
   night: ["nights?", "noches?", "nuits?", "nächten?", "nacht", "nott[ei]", "noites?", String.raw`noc(?:e|y|ach|ami)`, "nopți", "noapte", String.raw`gece\p{L}*`],
   day: ["days?", "días?", "jours?", "tag(?:en?)?", "giorn[oi]", "dias?", String.raw`dni\p{L}*`, "dzień", "zi(?:le)?", String.raw`gün\p{L}*`, "dagen"],
   fortnight: ["fortnights?", "quincenas?", "quinzaines?", "quinzenas?"],
@@ -153,21 +165,29 @@ export const LATER = ["later", "at (?:the )?most", "tops", "or (?:2|so|less)", "
 export const LATER_IN_HAN = "[之以]?[后後内內]";
 // Polish needs no word for the one: "po tygodniu" is after a week.
 export const ONE_IN_POLISH = { night: ["nocy"], day: ["dniu", "dnia"], week: ["tygodniu", "tydzień", "tygodnia"], month: ["miesiącu", "miesiąc", "miesiąca"], year: ["roku", "rok"] };
-export const TIMES_IN_HAN = { night: "[个個]?(?:晚上|夜晚|晚)", day: "(?<!第[一二])天", week: "[周週]|[个個]?(?:星期|礼拜|禮拜)", month: "[个個]半?月", year: "[年岁歲]" };
+export const TIMES_IN_HAN = { minute: "分[钟鐘]", hour: "[个個]?小[時时]", night: "[个個]?(?:晚上|夜晚|晚)", day: "(?<!第[一二])天", week: "[周週]|[个個]?(?:星期|礼拜|禮拜)", month: "[个個]半?月", year: "[年岁歲]" };
+
+// Everyday talk, unless a card is named for it: "Walk 500 metres a day [H17]."
+export const LENGTHS = ["seconds?", "miles?", "metres?", "meters?", "mm", "cm", "m", "km", "yards?", "feet", "foot", "inch(?:es)?", "metros?", "mètres?", "metern?", "metr[oi]", String.raw`metr\p{L}*`];
+// Beside a card, a small number of these has to be on it as well: "Take 2 tablets 4 times a day [H09]."
+export const AMOUNTS = [
+  ...TIMES_OVER, "kez", "defa", "kg", "kilos?", String.raw`kilogram\p{L}*`, "chil[oi]", "quilos?", "pounds?", "lbs?", "mg", "ml", "tablets?", "pills?", "comprimidos?", "pastillas?", "comprimés?", "tabletten?", "compress[ae]", "pastigli[ae]",
+  String.raw`tablet\p{L}*`, String.raw`comprimat\p{L}*`, "°", "degrees?", "grados?", "degrés?", "grad[ie]?", "graus?", String.raw`stopni\p{L}*`, String.raw`derece\p{L}*`,
+];
+export const MEASURES_IN_HAN = "[米次片粒度]|公里|厘米|公斤|千克|毫克";
 
 // Other things that can be counted without being a statistic.
 export const THINGS = [
-  "hours?", "minutes?", "mins?", "seconds?", "miles?", "metres?", "meters?", "mm", "cm", "m", "km", "yards?", "feet", "foot", "inch(?:es)?",
-  "questions?", "goals?", "cards?", "steps?", "taps?", "pages?", "things?", "parts?", "points?", "sentences?", "words?", "answers?", "sites?",
-  "horas?", "minutos?", "metros?", "preguntas?", "metas?", "objetivos?", "tarjetas?", "pasos?", "páginas?", "cosas?", "respuestas?",
-  "heures?", "mètres?", "objectifs?", "cartes?", "étapes?", "choses?", "réponses?",
-  "stunden?", "minuten?", "metern?", "fragen?", "zielen?", "karten?", "schritten?", "seiten?", "dinge[n]?", "antworten?",
-  "or[ae]", "minut[oi]", "metr[oi]", "domand[ae]", "obiettiv[oi]", "sched[ae]", "passi", "pagin[ae]", "cos[ae]", "rispost[ae]",
-  "perguntas?", "cartões", "passos?", "coisas?", "respostas?", "uur", "vragen",
-  ...["godzin", "minut", "metr", "pyta[nń]", "cel", "kart", "krok", "stron", "rzecz", "odpowied", "întreb[ăa]r", "obiectiv", "cartonaș", "răspuns", "saat", "dakika", "metre", "soru", "hedef", "adım", "sayfa", "cevap"].map((stem) => String.raw`${stem}\p{L}*`),
-  "ore", "pași", "pagini", "lucruri", String.raw`şey\p{L}*`,
+  ...LENGTHS, "questions?", "goals?", "cards?", "steps?", "taps?", "pages?", "things?", "parts?", "points?", "sentences?", "words?", "answers?", "sites?",
+  "preguntas?", "metas?", "objetivos?", "tarjetas?", "pasos?", "páginas?", "cosas?", "respuestas?",
+  "objectifs?", "cartes?", "étapes?", "choses?", "réponses?",
+  "fragen?", "zielen?", "karten?", "schritten?", "seiten?", "dinge[n]?", "antworten?",
+  "domand[ae]", "obiettiv[oi]", "sched[ae]", "passi", "pagin[ae]", "cos[ae]", "rispost[ae]",
+  "perguntas?", "cartões", "passos?", "coisas?", "respostas?", "vragen",
+  ...["pyta[nń]", "cel", "kart", "krok", "stron", "rzecz", "odpowied", "întreb[ăa]r", "obiectiv", "cartonaș", "răspuns", "soru", "hedef", "adım", "sayfa", "cevap"].map((stem) => String.raw`${stem}\p{L}*`),
+  "pași", "pagini", "lucruri", String.raw`şey\p{L}*`,
 ];
-export const THINGS_IN_HAN = "小[时時]|分[钟鐘]|[点點米步页頁次句]|公里|厘米|[个個](?:问题|問題|目标|目標|字)|[张張]卡";
+export const THINGS_IN_HAN = "[点點米步页頁次句]|公里|厘米|[个個](?:问题|問題|目标|目標|字)|[张張]卡";
 export const ORDINARY_AFTER = [...Object.values(TIMES).flat(), ...THINGS];
 
 export const ORDINARY_BEFORE = [

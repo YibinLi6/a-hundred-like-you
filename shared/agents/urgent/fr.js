@@ -8,10 +8,11 @@ const words = {
     en finir avec ce/cette/ces/mon/mes/le/les | en finir une bonne fois | tuer/tue/tué à/au/dans/en/sur/avec/ma/mon | couper les ongles/cheveux/pieds | fend/brise le cœur | qu'est-ce qu'un/qu'une/que | risque/risques/danger/danger/probabilité d'un/d'une/de/d'AVC/d'infarctus | peur d'un/d'une/d'avoir/de/que
     finisse/termine/passe bien/vite | @pills par/chaque/tous/toutes jour/nuit/semaine/les | saute/sauter de joie | bout de souffle après | morte/mort/mourir que … bassin/couche/couches/sonde`,
   quiet: `
-    peux/peut plus/pas marcher/rester/plier … longtemps/loin/beaucoup/bien/sans | lever d'un/d'une/de/du ma/mon/lit/canapé/fauteuil/chaise | relever quand | réagit/répond pas/plus au/aux | répond pas/plus … téléphone/mail*/lettre* | perd-on/perdre … sang
+    peux/peut plus/pas marcher/rester/plier … longtemps/loin/beaucoup/bien/sans | lever d'un/d'une/de/du ma/mon/lit/canapé/fauteuil/chaise | relever quand | perd-on/perdre … sang
     quand/quels/si … appeler le 999/15/secours/ambulance | sang pendant/durant/lors | sang à l'opération | pris/prélevé … sang | quand … appeler | qu'est-ce qu'une urgence | ambulance … maison | quand/si/fois … par terre | quand/si/fois … au sol | quand faut-il/dois-je/doit-on | voir/vois/vue … sang | évanoui* … vue/vois/voir … sang`,
   no: "pas/sans/jamais/aucun*/ni | n'ai/n'a plus",
   turn: "mais/et/car/parce/depuis/maintenant/quand",
+  goesOn: "car/parce/depuis/quand/que/si/lorsque",
   between: "à/a/au/aux/de/du/d'/des/le/la/les/un/une/en/dans/mon/ma/mes/son/sa/ses/ai/j'ai/eu/avoir/ressens/sens/fait/fais/très/trop/beaucoup/aucune/aucun/autre/envie/veux/est/c'est/me/se/pas/plus/non/ni/ou/y",
   or: "ni/ou",
   wonders: "sais/sait/savoir/si/pourquoi/comprends/sûr/sûre/idée",
@@ -49,17 +50,29 @@ const words = {
   effort: "monter/monte/montant/montée/escalier*/marche/marches/marcher/marchant/côte/côtes/pente/courir/cours/danse/danser/jardin*/effort*/porter/vélo/sport/promen*/bricol* | fumer/fume/cigarette*",
   attack: `
     train/impression de faire … @stroke | crois/dirait/pense … @stroke | je/@who/elle/il fais/fait un/une @stroke | c'est/est/serait/être un/une @stroke | vient de … @stroke | fait/eu un/une @stroke hier/aujourd'hui/ce/cette | hier/aujourd'hui … fait/eu un/une @stroke | signes/symptômes d'AVC/d'infarctus | signes/symptômes d'un/d'une @stroke`,
-  face: "bouche/visage/sourire … travers/tordu*/déformé*/affaissé*/pendante/paralysé* | moitié du visage | moitié du corps … engourdi*/paralysé*/endormi*/mort* | engourdi*/paralysé* … moitié du corps",
+  face: "bouche/visage/sourire … travers/tordu*/déformé*/affaissé*/pendante/paralysé* | moitié du visage | moitié du corps … engourdi*/paralysé*/endormi*/mort* | engourdi*/paralysé* … moitié du corps | visage/bouche/paupière … tombe d'un/du côté",
   limp: `
     @cant … lever/bouger/sentir … bras | sens/sent plus/pas … bras/côté | bras/côté … engourdi*/paralysé*/mort/lourd/mou | plus de force … bras/main/côté | trouve plus/pas … mots | vois/voit plus rien
     vois/voit double/flou/trouble | vois plus … œil`,
   throat: "lèvre*/langue/gorge/bouche … gonfl*/enfl*/ferme | gonfl*/enfl* … lèvre*/langue/gorge",
-  slurred: "bafouille | articule … mal/plus/pas | trouve plus/pas ses mots | arrive plus/pas à parler | charabia/baragouine | comprend plus/pas ce qu'il/qu'elle",
+  slurred: "bafouille | articule … mal/plus/pas | trouve plus/pas ses mots | arrive plus/pas à parler | charabia/baragouine | comprend plus/pas ce qu'il/qu'elle | mal à articuler",
   nonsense: "sait plus/pas … où elle/il est | sait plus/pas … quel jour | me/nous reconnaît plus/pas",
   confused: "confus*/désorient*/délire | parle … bizarre*/drôle*/mal | dit/raconte … n'importe",
+  // somebody who can't be woken, and waking as an everyday matter or a fear of the anaesthetic
+  cantWake: "se réveille/réveillent plus/pas | @cant … réveiller | personne … réveiller | essaie/essaye/essayons/essayé/tente … réveiller | réagit plus/pas | @who/elle/il … répond plus/pas | me/nous répond plus/pas | ouvre plus/pas les yeux | arrivons/pouvons/réussissons/parvenons pas/plus … réveiller | rien … réveille | répond plus/pas quand/si/lorsque … parle/appelle/secoue/touche/crie | s'est pas/toujours réveillé* | n'est … pas … réveillé* | difficile*/dur*/impossible à réveiller | mal/peine à le/la/l' réveiller | mal/peine à réveiller | se réveille à peine | se réveille difficilement | se réveille une seconde/minute/un",
+  noAnswer: "réagit/répond pas/plus au/aux … comprimés/cachets/médicaments/traitement/antidouleurs/infiltrations/courrier/courriers/messages | réagit/répond pas/plus à … lettres/lettre/mails/messages/appels/infiltration | répond pas/plus … téléphone/mail*/lettre*",
+  justWaking: `me réveiller | réveille/réveillent/réveiller pas/plus sans … réveil/café/alarme/réveille-matin | sans … réveil/café/alarme il/elle ne se réveille
+    réveille/réveillent pas/plus avant midi/neuf/dix/onze/9/10/11/9h/10h/11h | réveille/réveiller/réveillera pas/plus de l'anesthésie | réveiller/réveillé/réveillée de l'anesthésie
+    réveille/réveiller … le matin | peur/crains que/qu'il/qu'elle … réveille … opération/intervention/anesthésie/bloc | si … réveille plus/pas … opération/intervention/anesthésie/bloc | de se réveiller | ~ … réveille … opération/intervention/anesthésie/bloc`,
+  // these count next to another sign only
+  disoriented: "sait/sais plus/pas quel jour/mois on/nous | sait/sais plus/pas en quelle année | sait plus/pas où il/elle | me/nous reconnaît plus/pas",
+  muddled: "@confused | @nonsense | confus*/désorient* | sais/sait plus/pas … quel jour/mois | sais plus/pas où je",
+  sorePee: "brûl*/mal/douleur*/pique/douloureux … urin*/pipi/pisse* | urin*/pipi/pisser … brûl*/mal/douleur*/pique/douloureux | sang … urines/urine/pipi | urines/pipi … sang/troubles | infection urinaire | cystite",
+  headKnock: "cogné*/tapé*/heurté*/frappé* … tête | coup/choc … tête",
+  muddledBy: "confus*/désorient* … depuis/après … @strongPill | depuis/après … @strongPill … confus*/désorient* | confus*/désorient* … depuis qu'on/qu'il/qu'elle/que … @strongPill",
   faint: `
-    évanoui*/syncope/effondré*/défaill* | perdu/perd connaissance | inconscient* | fait/a/eu un malaise | tourné/tourne de l'œil | dans les vapes | se réveille plus/pas | @cant … réveiller | dans les pommes
-    réagit plus/pas | @who/elle/il … répond plus/pas | tombé* raide`,
+    évanoui*/syncope/effondré*/défaill* | perdu/perd connaissance | inconscient* | fait/a/eu un malaise | tourné/tourne de l'œil | dans les vapes | dans les pommes
+    tombé* raide | écroulé*`,
   colour: "lèvre*/visage/doigt* … bleu*/gris*/pâle*/violet* | peau … bleu*/gris*/pâle*/marbré* | tout*/très pâle/gris*/bleu* | blanc/blanche comme",
   spots: "taches/boutons/plaques/éruption | points violets/rouges",
   pressed: "appuie*/presse*/verre",
@@ -67,16 +80,16 @@ const words = {
   dizzy: "vertige*/tourne/étourdi*/malaise/nausée*/sueur*/transpire*/évanoui*/essoufflé*",
   heart: "cœur … vite/vitesse/s'emballe",
   many: "huit/neuf/dix/douze/quinze/vingt/trente/quarante/8/9/10/12/14/15/16/18/20/24/25/30/40/50",
-  strongPill: "morphine/oramorph/oxycodone/oxycontin/oxynorm/skenan/actiskenan/tramadol/codéine/fentanyl/durogesic/lamaline/patch/patchs | @pills",
-  gotIt: "pris/prise/avalé/mis/donné/reçu",
-  doubled: "double/doublé/deux/triple/trois | deux fois | deuxième/seconde dose/fois",
+  strongPill: "morphine/oramorph/oxycodone/oxycontin/oxynorm/skenan/actiskenan/tramadol/codéine/codéines/fentanyl/durogesic/lamaline/patch/patchs | @pills",
+  gotIt: "pris/prise/doublé/avalé/mis/donné/reçu",
+  doubled: "double/doublé/deux/triple/trois | deux fois | deuxième/seconde dose/fois | plus de/d' … que",
   mistake: "erreur/mégarde/trompé*/étourderie/inadvertance | sans faire exprès/attention | sans réfléchir",
   drowsy: "somnolent*/assoupi*/somnole | dors debout | @cant … éveillé*/réveillé*/ouverts | m'endors tout/partout/sans | très/trop sommeil",
   overdose: `
     overdose/surdose | pris/avalé … trop … @pills/boîte | avalé … tous/toute/toutes/poignée/plein … @pills/boîte | pris … poignée … @pills | pris … tous/toutes/plein … @pills … coup/fois/ensemble | pris/avalé … toute … boîte/plaquette | pris/avalé … boîte/plaquette/tube/flacon entière/entier/de @pills | trop de paracétamol/morphine/codéine/doliprane
     tout avalé | avalé tout | tous/toutes avalés/avalées | pris/prises/avalés tous/toutes d'un | dose mortelle/létale | combien de @pills … mourir/tuer`,
   allPills: "j'ai/a pris tous mes/les/ses @pills | j'ai/a pris toutes mes/les/ses @pills | je les ai tous/toutes pris/prises | il/elle les a tous/toutes pris/prises",
-  manyPills: "pris/avalé … @many @pills",
+  manyPills: "pris/avalé … @many @pills | viens/vient/venons de prendre/avaler … @many @pills | viens/vient/venons d'avaler … @many @pills",
   overDays: "cette/chaque semaine | ce/chaque mois | par jour/semaine/mois | en une semaine | en un mois | en/pendant … jours/semaines/mois | chaque jour | tous les jours",
   pouring: `
     saigne … énormément/abondamment/partout/flots | sang partout | hémorragie | sang … gicle/flots | sang … coule partout | gicle/pisse … sang | mare/flaque de sang | trempé … sang | plein de sang | perd/perds … beaucoup/énormément/plein de sang | saign* … arrête pas/plus | saign* … arrêter pas/plus | arrête pas/plus … saigner | @cant … arrêter … sang/saignement/hémorragie | trempé*/imbibé*/couvert* … sang | sang … trempé*/imbibé*`,
@@ -87,7 +100,7 @@ const words = {
   cantStand: "@noWeight | @cant … marcher/debout/bouger",
   noWeight: "@cant … appuyer/poser | tient/porte/supporte plus",
   hurtHead: "cogné*/tapé/heurté/mal/blessé* … tête/cou/nuque",
-  story: "cassé*/fractur*/radio/arthrose",
+  story: "radio",
   numb: "engourdi*/fourmi* | sens/sent plus … jambe/pied",
   hip: "hanche/prothèse",
   badPain: "très/trop/si/vraiment/super/tellement/affreusement/horriblement/terriblement/atrocement mal | mal … horrible/terrible/atroce/affreux/fou/chien | douleur* … atroce*/horrible*/terrible*/insupportable*/violente*/affreuse*/intense*/fulgurante* | atroce*/horrible*/terrible*/insupportable*/violente*/affreuse* … douleur*",
@@ -113,7 +126,9 @@ const words = {
     veux/veut/vais/envie/pense/pensé … me/se tuer/supprimer/pendre/noyer/suicider | je me tue | fin à mes/ses jours | fin à ma/sa vie | m'ôter/s'ôter/m'enlever/s'enlever la vie | me/se donner la mort | plus/pas … peine/raison/sens … vivre/~ | à quoi bon vivre/~ | sert … vivre/~ | me foutre en l'air
     veux/veut plus être là | plus envie d'être là | me/se jeter/jette/jetterais par la/une fenêtre | me/se jeter/jette/jetterais du/d'un … balcon/pont/toit/immeuble | me/se jeter/jette/jetterais sous … train/métro/voiture/bus/camion | sauter par la/une/ma fenêtre | sauter du/d'un/depuis … balcon/pont/toit | lettre d'adieu`,
   noWaking: "m'endormir et ne … réveiller | m'endormir pour toujours | m'endormir et … plus | voudrais/aimerais/espère/veux/souhaite … ne plus/pas/jamais … réveiller | ne plus jamais me réveiller",
-  wakeWith: "anesthésie/opération/bloc/intervention | réveiller avec/de/à/en/toutes/la/pendant/durant/tôt/chaque/au/dans",
+  wantsNoWaking: "veux/voudrais/aimerais plus jamais … réveiller | veux/voudrais/aimerais ne plus jamais … réveiller",
+  anaesthetic: "anesthésie/opération/bloc/intervention",
+  wakeWith: "réveiller avec/de/à/en/toutes/la/pendant/durant/tôt/chaque/au/dans",
   harm: `
     envie/pense/veux … me couper/blesser/scarifier | automutil* | coupé*/blessé*/brûlé* … exprès/volontairement | exprès … coupé*/blessé* | me scarifie | suis scarifié*/tailladé*
     ouvert/ouvrir les veines | je me coupe les/aux bras/poignets/cuisses/veines | lame/rasoir … bras/poignet/poignets`,
@@ -158,7 +173,7 @@ const words = {
 };
 const names = {
   ambulance: "le besoin d'une ambulance", numbLeg: "une jambe qui reste engourdie ou faible après l'injection", numbFoot: "un pied ou une jambe qu'on ne sent plus après l'opération", vomitBlood: "des vomissements de sang", shivering: "des frissons qui ne s'arrêtent pas, ou une température très haute ou très basse",
-  noBreath: "quelqu'un qui ne respire plus", chest: "une douleur dans la poitrine", breath: "du mal à respirer", attack: "un AVC ou une crise cardiaque", throat: "les lèvres, la langue ou la gorge gonflées",
+  notWoken: "quelqu'un qu'on n'arrive pas à réveiller", noBreath: "quelqu'un qui ne respire plus", chest: "une douleur dans la poitrine", breath: "du mal à respirer", attack: "un AVC ou une crise cardiaque", throat: "les lèvres, la langue ou la gorge gonflées",
   confusion: "une confusion ou des troubles de la parole", faint: "un évanouissement", colour: "la peau ou les lèvres bleues, grises ou pâles", rash: "des taches qui ne s'effacent pas quand on appuie",
   heart: "un cœur qui bat très vite", overdose: "une surdose", pouring: "un saignement abondant ou qui ne s'arrête pas", hipOut: "une hanche peut-être déboîtée", fall: "une mauvaise chute", die: "l'envie de mourir", harm: "l'envie de se faire du mal",
   despair: "le sentiment de ne plus pouvoir continuer", legAfterFall: "une jambe qui ne porte plus après une chute", legTurned: "une jambe qui semble soudain plus courte, tordue ou tournée", hipCantStand: "une hanche qui soudain ne porte plus",

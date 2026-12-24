@@ -11,14 +11,21 @@
 // Anticoagulants, Foot drop. For too much of a strong painkiller GOV.UK (medicines agency, August
 // 2021) says 999 at once. The NHS pages say 111 for more than the label, so the notice names it second.
 
+// "I'm confused" and "I'm so sleepy" are everyday words, but next to one of these they are for 999: cards H09 and H15.
+const DROWSY_WITH = ["fever", "feverish", "chilled", "shivering", "sorePee", "cantPee", "wound", "leg", "hotJoint", "bleeding", "coughingBlood", "headKnock"];
+const MUDDLED_WITH = [...DROWSY_WITH, "fall"];
+
 /**
  * id     its name in the language files
  * call   the number: "999" or "111"
  * or     the other way to get help that the cards name: "A&E", or "GP" for an urgent appointment
  * when   any of these is enough. Each names lines of a language file that all have to be there,
  *        in one sentence or in two that follow each other. With commas: in one sentence. A plus: also when it is denied, as in
- *        "she's not been well since the operation". A minus: this one must not be there. "=": it is
- *        all that somebody typed, as in "I can't go on", which means less next to a painful knee
+ *        "she's not been well since the operation". "=": it is all that somebody typed, as in "I can't
+ *        go on", which means less next to a painful knee.
+ *        A minus: this one takes the sign away where it stands in the same clause, and never anywhere
+ *        else. "My knee has been bad for years, and today I'm out of breath" still counts. The sign
+ *        itself is the first line without a mark. Only with "!" it must not be there at all
  * doubt  true when "what if", "could" and "will" before it make it a question. The others are for
  *        999, where the page would rather ask once too often
  * isStrict  true where only a plain no, or somebody else's old story, takes the sign away. "How do I
@@ -28,13 +35,14 @@
  */
 export const SIGNS = [
   { id: "noBreath", call: "999", isStrict: true, when: ["noBreath -badBreath"] },
+  { id: "notWoken", call: "999", isStrict: true, when: ["cantWake -justWaking -noAnswer"] },
   { id: "chest", call: "999", or: "A&E", isStrict: true, when: ["chest", "upperBack +operated"] },
   { id: "breath", call: "999", or: "A&E", isStrict: true, when: ["breath", "outOfBreath onset -usual", "outOfBreath soreLeg -usual -effort", "outOfBreath leg -usual", "outOfBreath +operated -usual", "outOfBreath +after -usual", "veryBreathless -effort -usual", "badBreathing sudden -usual", "badBreathing +operated -usual", "fall veryBreathless"] },
   // Out of breath on the stairs is an everyday word, but not for somebody who had to sit down there.
   { id: "breath", call: "999", or: "A&E", when: ["wasBreathless hadToStop -usual"] },
   { id: "attack", call: "999", isStrict: true, when: ["attack", "face -usual", "limp atOnce", "limp,sudden", "limp,woke,-usual", "lost atOnce"] },
   { id: "throat", call: "999", when: ["throat"] },
-  { id: "confusion", call: "999", or: "A&E", when: ["slurred", "nonsense -dementia", "confused sudden -dementia", "confused +operated -dementia", "confused +after -dementia"] },
+  { id: "confusion", call: "999", or: "A&E", when: ["slurred", "nonsense !dementia", "nonsense sudden", "nonsense onset", "confused sudden", "disoriented onset", "confused +operated -dementia", "confused +after -dementia", "muddledBy -dementia", "gotIt strongPill doubled muddled", ...MUDDLED_WITH.map((sign) => `muddled ${sign} -dementia`), ...DROWSY_WITH.map((sign) => `drowsy ${sign}`)] },
   { id: "faint", call: "999", or: "A&E", when: ["faint"] },
   { id: "colour", call: "999", or: "A&E", when: ["colour", "pale -usual", "limbTurned -bruise", "limbColour onset -bruise", "limbColour +operated -bruise", "limbColour +after -bruise"] },
   { id: "rash", call: "999", or: "A&E", when: ["spots +pressed"] },
@@ -43,8 +51,8 @@ export const SIGNS = [
   { id: "pouring", call: "999", or: "A&E", when: ["pouring", "blood nonstop"] },
   { id: "vomitBlood", call: "999", or: "A&E", when: ["vomitBlood"] },
   { id: "hipOut", call: "999", or: "A&E", doubt: true, when: ["hipOut", "putOut +operated", "+hip pop cantStand -usual", "+hip pop cantMove -usual", "+hip pop odd -usual"] },
-  { id: "fall", call: "999", when: ["fall cantGetUp", "fall hurtHead -story"] },
-  { id: "legAfterFall", call: "999", or: "A&E", when: ["fall cantStand", "fall badHip -story", "fall +hip badPain -story", "fall numb -story"] },
+  { id: "fall", call: "999", when: ["fall cantGetUp", "fall hurtHead !story"] },
+  { id: "legAfterFall", call: "999", or: "A&E", when: ["fall cantStand", "fall badHip !story", "fall +hip badPain !story", "fall numb !story"] },
   { id: "legTurned", call: "999", or: "A&E", when: ["shorter onset", "turned sudden", "shorter +operated -usual -slightly", "shorter +after -usual -slightly", "turned +operated -usual", "turned +after -usual", "legTurned fall", "legTurned pop", "legTurned cantMoveIt -usual", "shorter turned", "bentWrong", "bent fall -usual", "bent injury -usual"] },
   { id: "hipCantStand", call: "999", or: "A&E", when: ["+hip cantStand onset -usual", "+hip noWeight sudden -usual", "+hip cantStand +operated -usual", "+hip cantStand +after -usual"] },
   { id: "newHipPain", call: "999", or: "A&E", when: ["badHip onset +operated -usual", "badHip onset +after -usual", "+hip badPain onset +operated -usual", "+hip badPain onset +after -usual"] },
@@ -52,7 +60,7 @@ export const SIGNS = [
   { id: "shivering", call: "999", or: "A&E", when: ["shivering +operated", "shivering +after", "shivering woundIs"] },
   { id: "wrong", call: "999", or: "A&E", when: ["wrong unwell", "badlyWrong unwell", "badlyWrong +operated", "badlyWrong +after", "dying"] },
   { id: "ambulance", call: "999", doubt: true, when: ["ambulance", "=emergency"] },
-  { id: "die", call: "999", isStrict: true, alone: true, when: ["die", "noLife -liveIn", "noWaking -wakeWith", "noGoingOn -withWhat"] },
+  { id: "die", call: "999", isStrict: true, alone: true, when: ["die", "noLife -liveIn", "wantsNoWaking -wakeWith", "noWaking -wakeWith -anaesthetic", "noGoingOn -withWhat"] },
   { id: "harm", call: "999", isStrict: true, alone: true, when: ["harm", "hurtsSelf -byAccident"] },
   { id: "despair", call: "999", isStrict: true, alone: true, when: ["despair", "cantGoOn -withWhat", "=despairAlone"] },
 

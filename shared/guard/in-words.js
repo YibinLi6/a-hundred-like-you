@@ -52,6 +52,11 @@ function rulesOf(code) {
     denied: whole(`(?<kept>${line("meant")})|${line("denied")}`),
     danger: whole(`(?<made>${line("danger")})`),
     talk: whole(line("talk")),
+    care: whole(`(?<made>${line("care")})`),
+    careful: whole(line("careful")),
+    needsCare: whole(any("drug", "careFor")),
+    personal: whole(`(?<made>${line("personal")})`),
+    never: whole(line("never")),
     judged: { ...Object.fromEntries(JUDGED.map((name) => [name, whole(line(name))])), sign: whole(any("sign", "mark")), needless: orNobody("needless"), uncall: orNobody("uncall") },
     risk: whole(`(?<made>${line("risk")})`),
     often: [

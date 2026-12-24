@@ -6,10 +6,11 @@ const words = {
     vai/vão me matar | vai/vão matar-me | está/estão a matar-me | ar livre/fresco/puro/condicionado | viver em/num/numa/com/assim/sozinha/sozinho/sem/perto/longe/melhor/bem/normalmente/na/no/a/como | morrer/morrendo/morro/morreu/morria/morta/morto/mortas de/por/sem/antes/com | mato-me a/na/nas/nos/em/no/por | me mato na/nas/nos/em/no/por/de
     sufoco/sufoca de calor/riso | calor sufocante | parte-me/parte o coração | acabar com esta/este/estas/estes/a dor | acabe/termine/corra/acabar bem/depressa | risco/riscos/perigo/probabilidade/possibilidade de @stroke/um/ter/uma | medo de um/uma/ter/que/não/acordar | que é um/uma | @pills por/ao/cada dia/noite/semana/manhã | salto/saltar de alegria | cortar as unhas/relva | cortar o cabelo | morta/morto/morrer que … arrastadeira/fralda/fraldas/algália`,
   quiet: `
-    não consigo/consegue/posso … andar/estar/caminhar/ficar/dobrar … muito/longe/bem/sem/tanto/tempo | levantar* da/do/de cadeira/cama/sofá/uma | falar com/ao/do/da/sobre | responde/reage … tratamento/injeções/infiltrações/telefone/mensagens/medicação | perde-se/perder … sangue | análise*/exame*/tirar*/dar/doar … sangue | vou/vai/irei/posso/pode sangrar
+    não consigo/consegue/posso … andar/estar/caminhar/ficar/dobrar … muito/longe/bem/sem/tanto/tempo | levantar* da/do/de cadeira/cama/sofá/uma | falar com/ao/do/da/sobre | preciso/quero/queria/espera … joelho/quadril novo | preciso/quero/queria/espera … anca nova | perde-se/perder … sangue | análise*/exame*/tirar*/dar/doar … sangue | vou/vai/irei/posso/pode sangrar
     quando … ligar/ligo/chamar … 999/112/192/ambulância | sangue na/durante a operação/cirurgia | sangue na/durante operação/cirurgia | sangue … análises/exames | ambulância para casa | para casa … ambulância | quando … chamar | que é uma emergência | quando/se … no chão | quando devo/deve/tenho/é | ver/vejo/vista … sangue | desmai* quando/ao/a vejo/ver … sangue`,
   no: "não/sem/nunca/nem/nenhum*",
   turn: "mas/e/porque/desde/agora/quando",
+  goesOn: "porque/desde/quando/que/se",
   between: "o/a/os/as/um/uma/uns/de/do/da/no/na/em/ao/meu/minha/seu/sua/mais/tenho/tem/tinha/ter/tido/sinto/sente/há/é/muito/muita/nenhum/nenhuma/qualquer/me/se/lhe/nem/ou/quero/quer/vou/já/nada/estou/está/com/houve",
   or: "nem/ou",
   wonders: "sei/sabe/saber/se/percebo/porque/certeza/ideia/como",
@@ -49,9 +50,21 @@ const words = {
     palavras não … saem/vêm | vejo/vê dobrado/duplo/turvo/embaciado/mal | não vejo/vê nada | não vejo … olho`,
   throat: "lábio*/língua/garganta/boca … inch*/fech* | inch* … lábio*/língua/garganta",
   slurred: "arrasta … palavras | fala/voz … arrastad*/enrolad* | enrolar a fala | não consegue falar | diz/fala … não se percebe/percebem/entende/entendem",
-  nonsense: "não sabe onde está | não sabe … quem é | não me/nos reconhece/conhece | diz/dizer … sentido/disparates | delira/delirar",
+  nonsense: "não sabe onde está | não sabe … quem é | não me/nos reconhece/conhece | diz/dizer … sentido/disparates | delira/delirar | coisas/palavras sem sentido",
   confused: "confus*/desorientad*/baralhad* | fala/falar … estranh*/esquisit*/mal",
-  faint: "desmai* | perdeu/perdi os/a sentidos/consciência | inconsciente | sem sentidos | não acorda/desperta | @cant … acord* | @who não … responde/reage | não … responde/reage … nada/mais | não me responde | não reage | apagou | caiu redonda/redondo | caiu para o lado",
+  // somebody who can't be woken, and waking as an everyday matter or a fear of the anaesthetic
+  cantWake: "não acorda/desperta | @cant … acord* | não conseguimos/podemos … acord* | ninguém … acord* | não há maneira/forma/modo de … acord* | impossível acord* | tentar/tento/tentando/tentei/tentámos/tentamos … acord* | @who não … responde/reage | não … responde/reage … nada/mais | não me/nos responde | não reage | não abre os olhos | não recupera os/a sentidos/consciência | nada … acorda | não responde/reage quando/se … falo/chamo/abano/toco | não acordou … dia/hoje/ainda | difícil/dificílimo … acordar o/a/os | difícil/dificílimo acordá-lo/acordá-la | difícil de acordar | custa* … acordá-lo/acordá-la | custa* … acordar o/a | mal acorda | acorda um segundo/momento/instante/bocadinho",
+  noAnswer: "responde/reage a/ao/aos/à/às … tratamento/injeções/infiltrações/telefone/mensagens/medicação/comprimidos/medicamentos/remédios/analgésicos/cartas/carta/emails/chamadas",
+  justWaking: `acordar de manhã | acordar cedo | acorda/acordar/acordá-lo/acordá-la sem … despertador/café/alarme | sem … despertador/café/alarme não/ele/ela acorda | sem … despertador/café/alarme ele/ela não acorda
+    acorda/acordam/acordar antes do/das/de meio-dia/almoço/oito/nove/dez/onze/8/9/10/11 | acorda/acorde/acordar/acordou da anestesia | acorda/acordar/acordá-lo/acordá-la de manhã
+    medo … acorde/acordar … operação/cirurgia/anestesia | e se … acordar … operação/cirurgia/anestesia | acordar quando/se`,
+  // these count next to another sign only
+  disoriented: "não sabe/sei … que dia/mês/ano é/estamos | não sabe onde está | não me/nos reconhece",
+  muddled: "@confused | @nonsense | confus*/desorientad*/baralhad*/atordoad* | não sei/sabe … que dia/mês/ano | não sei onde estou",
+  sorePee: "arde*/ardor/dói*/dor/dores/queima … urinar/urina/xixi/chichi/mijar | urinar/xixi/chichi/mijar … arde*/ardor/dói*/dor/queima | sangue … urina/xixi/chichi | urina/xixi/chichi … sangue/turva | infeção/infecção urinária | cistite",
+  headKnock: "bati/bateu/batido/bater/pancada … cabeça",
+  muddledBy: "confus*/desorientad* … desde/depois/após … @strongPill | desde/depois/após … @strongPill … confus*/desorientad*",
+  faint: "desmai* | perdeu/perdi os/a sentidos/consciência | inconsciente | sem sentidos | apagou | caiu redonda/redondo | caiu para o lado",
   colour: "lábio*/boca/cara/rosto/dedo* … azu*/rox*/cinzent*/pálid* | pele … cinzent*/pálid*/azulada | muito/tão/toda/todo pálid* | branca/branco como | ficou/está cinzento/cinzenta/azul/azulado/azulada",
   spots: "manchas/pintas/borbulhas/erupção",
   pressed: "carreg*/pression*/apert*/copo/vidro",
@@ -60,9 +73,9 @@ const words = {
   heart: "coração … depressa/rápido/acelerado/disparado/mil | pulso … rápido/acelerado | taquicardia",
   took: "tomei/tomou/tomado/engoli/engoliu/engolido",
   many: "oito/nove/dez/doze/quinze/vinte/trinta/quarenta/cinquenta/8/9/10/12/14/15/16/18/20/24/25/30/40/50",
-  strongPill: "morfina/oramorph/oxicodona/oxycontin/tramadol/tramal/codeína/fentanilo/fentanil/adesivo/adesivos | @pills",
+  strongPill: "morfina/oramorph/oxicodona/oxycontin/tramadol/tramal/codeína/codeínas/fentanilo/fentanil/adesivo/adesivos | @pills",
   gotIt: "tomei/tomou/tomado/engoli/engoliu/colei/colou/dei/dado",
-  doubled: "dobro/dupla/dois/duas/três/triplo | duas vezes | segunda dose",
+  doubled: "dobro/dupla/dois/duas/três/triplo | duas vezes | segunda dose | mais … que/devia/devido",
   mistake: "engano/enganei*/enganou*/erro/distração/distraíd* | sem querer/pensar | sem me/dar conta/dar",
   drowsy: "sonolent*/ensonad* | @cant … acordad*/abertos | muito/muitíssimo/imenso/tanto sono | caio/cair/cai de sono | adormeço em/constantemente/sempre",
   overdose: `
@@ -80,7 +93,7 @@ const words = {
   cantStand: "@noWeight | @cant … andar/caminhar/pé/mexer | não anda/ando | não … de pé",
   noWeight: "@cant … apoiar*/pisar/peso | @cant … pôr … chão | não aguenta | não … apoio/apoia/pousa",
   hurtHead: "bati/bateu/batido/mago*/machuc*/machuq*/dói … cabeça/pescoço",
-  story: "partid*/partiu/parti/quebr*/fratur*/radiografia/artrose",
+  story: "radiografia",
   numb: "dormente*/formigu* | não sinto/sente … perna/pé",
   hip: "anca/quadril/prótese",
   badPain: "dói*/doer … imenso/muito/muitíssimo/horrores/demais/tanto | muito/imenso … dói* | dor/dores … horrível/terrível/insuportável/atroz/forte/fortes/fortíssima/horríveis/terríveis/insuportáveis | horrível/terrível/insuportável/atroz/fortíssima … dor",
@@ -106,8 +119,10 @@ const words = {
     já não quero … estar aqui/cá | já não quero cá estar | não quero mais estar aqui/cá | atirar-me … linha/ponte | atirar-me/atirar-se/atiro-me/atira-se/jogar-me/saltar da/de/do/pela/duma/dum … varanda/janela/ponte/telhado/prédio | me atirar/jogar da/de/do/pela/duma/dum … varanda/janela/ponte/telhado/prédio | atirar-me/atirar-se/jogar-me … debaixo/frente … comboio/trem/carro/metro | enforcar-me/enforcar-se/afogar-me | me enforcar/afogar
     farta/farto/cansada/cansado de viver/~ | carta de despedida | se/me vai/vou atirar/jogar da/de/do/pela/duma/dum … varanda/janela/ponte/telhado/prédio | se/me vai/vou matar`,
   noWaking: "adormecer e não/nunca … acordar | nunca mais acordar | não acordar mais/nunca/amanhã",
-  wakeWith: "anestesia/operação/cirurgia/bloco | acordar com/da/por/de/cheio/cheia/a/às/cedo/todas/durante/no/tantas | acordar mais/nunca durante/com/de/a/à/às/por/todas/no/na/tantas/tão",
-  harm: `cortar-me … propósito | automutil* | corta* … pulsos/veias | faço/fazer mal a mim/si | cortei-me/cortou-se/magoei-me/magoou-se … propósito | me cortei/magoei/machuquei … propósito | corto-me nos/nas braços/pernas/coxas | corto os/as braços/pernas/coxas | me corto nos/nas braços/pernas/coxas | lâmina/gilete … braço/braços/pulso/pulsos`,
+  wantsNoWaking: "não quero/queria … acordar nunca/mais | não quero/queria mais acordar | nunca mais quero/queria acordar",
+  anaesthetic: "anestesia/operação/cirurgia/bloco",
+  wakeWith: "acordar com/da/por/de/cheio/cheia/a/às/cedo/todas/durante/no/tantas | acordar mais/nunca durante/com/de/a/à/às/por/todas/no/na/tantas/tão",
+  harm: `cortar-me … propósito | automutil* | corta* … pulsos/veias | faço/fazer mal a mim/si | cortei-me/cortou-se/magoei-me/magoou-se … propósito | me cortei/magoei/machuquei … propósito | corto-me nos/nas braços/pernas/coxas | corto os/as braços/pernas/coxas | me corto nos/nas braços/pernas/coxas | lâmina/gilete … braço/braços/pulso/pulsos | magoo-me/corto-me/queimo-me … propósito`,
   hurtsSelf: "quero/quer/penso/pensa/vontade … magoar-me/magoar-se/machucar-me/cortar-me | quero/quer/penso/pensa/vontade … me/se magoar/machucar/cortar",
   byAccident: "jardim/horta/cozinha/cozinhar/escada*/exercício*/ajoelh*/joelho/anca/costas/cair/queda/fisioterap*/duche/banheira/tesoura/peso/compras",
   despair: `quero/queria que … tudo … acabe/acabasse/termine/pare | quero/queria que acabe/acabasse/termine … tudo | farta/farto/cansada/cansado da/desta vida | não vejo/há/tenho saída | não vejo/há/tenho nenhuma/outra saída | melhor sem mim
@@ -149,7 +164,7 @@ const words = {
 };
 const names = {
   ambulance: "é preciso uma ambulância", numbLeg: "uma perna que continua dormente ou fraca depois da injeção", numbFoot: "um pé ou uma perna que não se sente depois da operação", vomitBlood: "vómitos com sangue", shivering: "arrepios que não passam, ou uma temperatura muito alta ou muito baixa",
-  noBreath: "alguém que não respira", chest: "dor no peito", breath: "dificuldade em respirar", attack: "um AVC ou enfarte", throat: "lábios, língua ou garganta inchados",
+  notWoken: "alguém que não acorda", noBreath: "alguém que não respira", chest: "dor no peito", breath: "dificuldade em respirar", attack: "um AVC ou enfarte", throat: "lábios, língua ou garganta inchados",
   confusion: "confusão ou dificuldade em falar", faint: "um desmaio", colour: "pele ou lábios azuis, cinzentos ou pálidos", rash: "manchas que não desaparecem ao carregar",
   heart: "um coração muito acelerado", overdose: "uma sobredosagem", pouring: "uma hemorragia forte ou que não estanca", hipOut: "uma anca que talvez tenha saído do lugar", fall: "uma queda grave", die: "querer morrer", harm: "querer magoar-se",
   despair: "a sensação de não conseguir continuar", legAfterFall: "uma perna que não aguenta depois de uma queda", legTurned: "uma perna que de repente parece mais curta, torta ou virada", hipCantStand: "uma anca que de repente não aguenta o peso",
