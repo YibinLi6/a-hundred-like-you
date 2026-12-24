@@ -56,8 +56,8 @@ export function whosePart(world) {
 
   test("the answer speaks of people like mum wherever it speaks of people like the visitor", async (t) => {
     const kept = visitWith([{ quote: SAID, question: "hip-socks" }, "hip-night"], { taps: { disability: "yes" }, asked: ["hip-socks"] }), place = { scene: "answer", question: "hip-socks" };
-    const page = await openPage(t, world.sites, { kept, place, still: false });
-    await page.waitForFunction(() => /people like your mum so far/.test(document.querySelector("#answer .adding").textContent));
+    const page = await openPage(t, world.sites, { kept, place, still: false, whole: false });
+    await page.waitForFunction(() => /people like your mum so far/.test(document.querySelector("#answer .adding")?.textContent));
     await answered(page);
     assert.match(await titleOf(page), /^\d+ of 100 people like your mum could put on/);
     assert.match(await textOf(page, "#answer .switch"), /^Like your mum \d+ Everyone \d+$/);

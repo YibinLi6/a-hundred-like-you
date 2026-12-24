@@ -17,8 +17,13 @@ const { "every group at each age": counted } = await readJson(inRoot("research",
 const linesFor = (question, group) => counted[question][group].map((age, i) => (age ? `${NAMES[i]} ${Math.round((100 * age[1]) / age[0])} of 100 ${age[0].toLocaleString("en-GB")} people` : `${NAMES[i]} Fewer than 100 people`));
 
 const lines = (page) => page.locator("#ages .ages > div").allInnerTexts().then((all) => all.map((text) => text.replace(/\s+/g, " ").trim()));
-const comeNear = (page) => page.locator("#ages").scrollIntoViewIfNeeded();
-const told = (page, sign = "NHS England") => page.locator("#ages > p", { hasText: sign }).waitFor();
+/** Scrolls there, and unfolds it where it waits behind a line. */
+async function comeNear(page) {
+  await page.locator("#ages").scrollIntoViewIfNeeded();
+  const line = page.locator("#ages summary");
+  if (await line.count()) await line.click();
+}
+const told = (page, sign = "NHS England") => page.locator("#ages p", { hasText: sign }).waitFor();
 
 export function agesPart(world) {
   test("the group on stage stands there at four ages, only for whoever comes near, and changes with the stage", async (t) => {
@@ -30,12 +35,30 @@ export function agesPart(world) {
     await told(page);
     assert.deepEqual(await lines(page), linesFor("knee-kneel", "0 yes woman"));
     assert.equal(await textOf(page, "#ages h3"), "What was it at my age?");
-    assert.equal(await textOf(page, "#ages > p"), "These four are counted from NHS England's files, not by the desks. For 12 of 100 people with a new knee, the files don't tell the age.");
+    assert.equal(await textOf(page, "#ages p"), "These four are counted from NHS England's files, not by the desks. For 12 of 100 people with a new knee, the files don't tell the age.");
     await page.locator("#limits .groups button").last().click(); // everyone
     const everyone = linesFor("knee-kneel", "any any any");
     await page.waitForFunction((first) => document.querySelector("#ages .ages > div").innerText.replace(/\s+/g, " ").trim() === first, everyone[0]);
     assert.deepEqual(await lines(page), everyone);
     assert.equal(asked, 1, "one file for all of it");
+  });
+
+  test("on a phone it is one line, and its file comes only when somebody unfolds it", async (t) => {
+    let asked = 0;
+    const page = await openPage(t, world.sites, { ...EXAMPLE, width: 390, height: 844, before: async (page) => page.on("request", (request) => { asked += request.url().endsWith("/ages.json"); }) });
+    await answered(page);
+    await page.locator("#ages").scrollIntoViewIfNeeded();
+    await page.waitForTimeout(500);
+    assert.equal(await textOf(page, "#ages"), "What was it at my age?");
+    assert.equal(asked, 0, "nobody has unfolded it yet");
+    await comeNear(page);
+    await told(page);
+    assert.deepEqual(await lines(page), linesFor("knee-kneel", "0 yes woman"));
+    // In a wider window it stands there as it is, with the same figures.
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.locator("#ages h3").waitFor();
+    assert.deepEqual(await lines(page), linesFor("knee-kneel", "0 yes woman"));
+    assert.equal(asked, 1);
   });
 
   test("an age with fewer than 100 people says so, and gives no figure", async (t) => {

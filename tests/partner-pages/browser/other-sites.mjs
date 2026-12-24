@@ -48,13 +48,14 @@ test("another site can read what a bridge shares and with whom, without running 
       return Promise.all([`${address}bridge/action-bridge.html`, new URL(actions.module, manifest.url)].map(async (file) => (await fetch(file)).text()));
     }, address));
     assert.match(page, /<script type="module" src="[^"]+\/runtime\/action-bridge\.js">/, name);
-    const says = { name: /\bname: "(\w+)"/.exec(code)?.[1], effect: /\beffect: "(\w+)"/.exec(code)?.[1], callerOrigins: /\bcallerOrigins: \["\*"\]/.test(code) ? ["*"] : null };
+    const says = [...code.matchAll(/\bname: "(\w+)"[^}]*?\beffect: "(\w+)"[^}]*?\bcallerOrigins: \["\*"\]/g)].map(([, action, effect]) => ({ name: action, effect, callerOrigins: ["*"] }));
     const does = await visit(name, WIDE, (page) => page.evaluate(async () => {
       const { registerActions } = await import(new URL("/bridge/bridge-actions.js", location.href).href), registered = [];
       registerActions({ register: ({ name, effect, callerOrigins }) => registered.push({ name, effect, callerOrigins }) });
       return registered;
     }));
-    assert.deepEqual(does, [says], name);
+    assert.ok(does.length > 0, name);
+    assert.deepEqual(does, says, name);
   }
 });
 

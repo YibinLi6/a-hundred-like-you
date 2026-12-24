@@ -99,7 +99,8 @@ export function cards(world) {
     }
   });
 
-  test("on a phone nobody has more than eight and a half screens to go", async (t) => {
+  // What the people who are missing could change is not folded away, because it is part of an honest number. So it is nine.
+  test("on a phone nobody has more than nine screens to go", async (t) => {
     for (const id of ["knee-work", "knee-kneel"]) { // the longest one, and the one with the question about sowing
       const page = await openPage(t, world.sites, { ...PHONE, ...at(id) });
       await withCards(page);
@@ -107,7 +108,7 @@ export function cards(world) {
       if (id === "knee-kneel") await page.locator("#weeks .sowing").waitFor();
       const screens = await page.evaluate(() => document.documentElement.scrollHeight / innerHeight);
       t.diagnostic(`${id}: ${screens.toFixed(1)} screens`);
-      assert.ok(screens <= 8.5, `${id}: ${screens.toFixed(1)} screens`);
+      assert.ok(screens <= 9, `${id}: ${screens.toFixed(1)} screens`);
     }
   });
 }
