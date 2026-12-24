@@ -13,8 +13,10 @@
 //   soothe  what does so without naming one: "that is perfectly normal"
 //   needless  that nobody has to call for help: "no need to see a doctor". A "no" turns only what
 //           stands next to it, so between the two there may be nothing but words of the line near
-//   uncall  the order not to do it, and not to worry. "Don't call your GP, call 999" may stand, and so
+//   uncall  the order not to do it, and not to worry. "Don't call your GP. Call 999" may stand, and so
 //           does "don't drive, call 999", which has no such order in it
+//   medic   whom somebody would call
+//   unable  what only sounds like it: "this page can't call 999 for you"
 //   odds    how good the chances are, in words
 //   likely  what is likely, or more likely than something else. A card may say that
 //   place   hospitals, surgeons and those who work with them. It counts together with good
@@ -30,19 +32,28 @@ import { hide, rulesFor } from "./in-words.js";
 
 const SENTENCE = /[^.!?…。！？\n]+[.!?…。！？]*/gu;
 
-// The words that keep somebody from calling for help, or undefined.
-function keptFromCalling(sentence, { fair, needless, uncall }) {
-  const read = inClauses(sentence);
-  const isCall = (clause) => callsForHelp(clause) && clause.search(needless) < 0 && clause.search(uncall) < 0;
-  const first = (line) => read.replace(fair, hide).match(line)?.[0];
-  return first(needless) ?? (read.split(" / ").some(isCall) ? undefined : first(uncall));
+// The words that keep somebody from calling for help, or undefined. An order not to call one of them
+// is fine beside the order to call another: "Don't go to your GP. Call 999."
+function keptFromCalling([sentence, next = "", last = ""], { unable, sign, alarm, needless, uncall }) {
+  const read = (text) => inClauses(text).replace(unable, hide);
+  const calls = (text) => callsForHelp(read(text).replace(needless, "~").replace(uncall, "~"));
+  const own = read(sentence);
+  const isCalled = () => calls(sentence) || calls(next) || (own.search(sign) < 0 && own.search(alarm) < 0 && calls(last));
+  return own.match(needless)?.[0] ?? (isCalled() ? undefined : own.match(uncall)?.[0]);
+}
+
+/** Whether a clause tells somebody to call for help, and nothing that keeps them from it. */
+export function isACall(clause) {
+  const read = inClauses(clause);
+  return callsForHelp(clause) && rulesFor(clause).some(({ judged }) => read.search(judged.calling) >= 0) && !findJudgements(clause).some(({ kind }) => kind === "calm");
 }
 
 /** Whoever wrote them: [{ start, end, kind: "calm", "odds", "likely", "praise" or "compare", key }]. */
 export function findJudgements(text) {
   if (!/\p{L}/u.test(text)) return [];
   const languages = rulesFor(text);
-  return [...text.matchAll(SENTENCE)].filter(([sentence]) => !/[?？]/.test(sentence)).flatMap(({ 0: sentence, index }) => {
+  return [...text.matchAll(SENTENCE)].flatMap(({ 0: sentence, index }, at, all) => {
+    if (/[?？]/.test(sentence)) return [];
     const { text: read } = readAs(sentence);
     const start = index + sentence.search(/\S/);
     const end = index + sentence.trimEnd().length;
@@ -51,7 +62,7 @@ export function findJudgements(text) {
       const first = (line) => left.match(judged[line])?.[0];
       const isSign = () => read.search(judged.alarm) >= 0 || (read.search(judged.sign) >= 0 && !callsForHelp(sentence));
       const found = {
-        calm: first("soothe") ?? keptFromCalling(sentence, judged) ?? (isSign() ? first("calm") : undefined),
+        calm: first("soothe") ?? keptFromCalling([sentence, all[at + 1]?.[0], all[at - 1]?.[0]], judged) ?? (isSign() ? first("calm") : undefined),
         odds: first("odds"),
         likely: first("likely"),
         praise: first("than") ?? (left.search(judged.place) >= 0 ? first("good") : undefined),

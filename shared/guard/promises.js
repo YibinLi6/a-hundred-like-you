@@ -16,13 +16,18 @@
 //   advise   words that open advice, near words that may follow, and operate: having the operation. In
 //            this order they make "you should soon have it", with whatever small words stand between
 //   should   other advice for or against the operation
-//   hurry    advice not to wait. Beside a call for help it is right: "don't wait any longer. Call 999."
+//   better   how any advice may begin: "it is best to". Beside a call for help it is right: "It is best
+//            to lie still. Call 999."
+//   hurry    advice not to wait, which only a card may give. Beside a call for help it is right: "Don't
+//            wait any longer. Call 999."
 //   wait     advice to wait, which only a card may give. After a call for help it is right, too: "Call
 //            999. Wait until they come." Before it, it is the worst there is
 //   order    the same as an order, which counts only at the start of a clause: "have the operation"
 //   tip      an order that only a card may give: "do it", "don't wait"
 //   card     what else only a card may say: about medicines, or that somebody can kneel afterwards
 //   no       words before it that take it back: "nobody can say whether you will kneel"
+//   not      these do so only within their own clause: "don't dither, have it done" is advice. A clause
+//            ends at a comma or at one of the words of turn, unless it goes on with one of that
 //   quiet    what only looks like one of these
 
 import { LanguageFiles } from "../agents/language-files.js";
