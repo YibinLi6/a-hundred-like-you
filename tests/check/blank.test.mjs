@@ -70,11 +70,11 @@ test("each picture leaves out as many of its hundred people as the number under 
 test("one press gives everybody back, the next one shows the public file again", { skip }, async (t) => {
   const page = await open(t);
   assert.match(await textOf(page, "#blank .do"), /^These records are public\..* Give each hospital a desk$/);
-  await page.click("#blank [data-give]");
+  await page.locator("#blank [data-give]").press("Enter"); // a mouse that clicks twice in the same place within 0.6 seconds counts once (shared/ui/once.js)
   await untilText(page, "#blank [data-aloud]", /With a desk of its own, a hospital could count everyone.*Our 256 desks can't show that yet/);
   await untilNumbers(page, NOBODY);
   assert.match(await textOf(page, "#blank .do"), /^With a desk of its own,.* Back to the public file$/);
-  await page.click("#blank [data-give]");
+  await page.locator("#blank [data-give]").press("Enter");
   await untilText(page, "#blank [data-aloud]", /^These records are public/);
   await untilNumbers(page, EXPECTED);
 });
