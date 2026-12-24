@@ -80,8 +80,25 @@ export function answer(world) {
     assert.deepEqual([rows[0], rows[1] + rows[2], rows[3] + rows[4]], [value("example-last"), value("example-next"), value("example")]);
     assert.match(await textOf(page, "#levels"), new RegExp(`${facts["example-easier"].text} found it easier than before the operation\\. For ${100 - value("example-easier")} it was the same\\.$`));
     const sure = await textOf(page, "#limits");
-    for (const words of ["This is about chance only, not about who answered.", "About one in four who had the operation are counted.", `Under 60 it was ${facts["example-under-60"].text}, and at 80 or over ${facts["example-80-or-over"].text}.`]) assert.ok(sure.includes(words), words);
+    for (const words of [`We tried such ranges on a later year, and they held for ${facts["range-held"].text} people.`, "About one in four who had the operation are counted.", `Under 60 it was ${facts["example-under-60"].text}, and at 80 or over ${facts["example-80-or-over"].text}.`]) assert.ok(sure.includes(words), words);
     assert.match(await textOf(page, "#help"), /^What might help\? Some people never try\. In a study of 122 people/);
+  });
+
+  test("where the figure has gone down each year, and only there, the page says so and how often the range held", async (t) => {
+    const page = await openPage(t, world.sites, { kept: visitWith(["knee-night", "knee-kneel", "knee-pain"]), place: { scene: "answer", question: "knee-night" } });
+    const falling = page.locator("#limits p", { hasText: "gone down" });
+    await answered(page);
+    assert.equal(await falling.count(), 0);
+    for (const id of ["knee-kneel", "knee-pain"]) {
+      await goTo(page, { scene: "answer", question: id });
+      await answered(page);
+      const [first, second, third, held] = ["year-1", "year-2", "year-3", "range-held"].map((what) => value(`${id}-${what}`));
+      await falling.filter({ hasText: `it was ${first} of 100, then ${second}, then ${third}. So here the range held for only ${held} of 100 people.` }).waitFor();
+    }
+    await goTo(page, { scene: "answer", question: "knee-night" });
+    await answered(page);
+    assert.equal(await falling.isVisible(), false);
+    assert.deepEqual(Object.keys(facts).filter((id) => id.endsWith("-year-1")), ["knee-kneel-year-1", "knee-pain-year-1"]);
   });
 
   test("one tap turns the hundred to the pain, one more to people with the same pain, and one leads back", async (t) => {

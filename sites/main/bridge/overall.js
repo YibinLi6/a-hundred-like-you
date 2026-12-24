@@ -10,7 +10,7 @@ const LINES = {
   overall: `how did/does/do/has/have/will/would/might it/things/that go/gone/be/been/feel
     how did/does/do/has/have/will/would/might/are/were … get/got/getting on | how did/does/do/will/would … fare/cope/feel | how have/has … fared/coped/done
     how did/does/do/will/would … go/do after/afterwards/for/with | how are/were … doing | how is/are/was/were it/that/things/life/others/people/patients after/afterwards/for/now/since/with
-    how well/successful/effective | how likely … well/better/success/successful/help/helps/work/works | how many … do/did well | how much … help/helps/helped
+    how well/successful/effective | how likely … well/better/success/successful/help/helps/work/works | how many … do/did well | how many … alright/okay/ok/fine | how many … all right | how much … help/helps/helped
     what happens/happened/becomes/became of/to other/others/people/patients/women/men/most/them | what do/did … say/think/report | what is it/life like | whats it/life like
     what can/could/should/might … expect | what difference | outcome/outcomes | chance/chances/odds | will/would/does/do/did/can/could @it help/work/improve`,
 };

@@ -222,16 +222,19 @@ def check_list(region, catalogue):
 
 # Counting
 
+HELP = 'README.md says under "A desk in Python" how to get a file that fits.'
+
+
 class Row(dict):
     def __missing__(self, column):
-        raise Stop(f'The file with the answers has no column "{column}".')
+        raise Stop(f'The file with the answers has no column "{column}".\n{HELP}')
 
 
 def read_csv(name, content):
     try:
         text = content.decode("utf-8-sig")
     except UnicodeDecodeError:
-        raise Stop(f'{name} is not in UTF-8. In Excel, choose "CSV UTF-8" when you save it.') from None
+        raise Stop(f'{name} is not in UTF-8. In Excel, choose "CSV UTF-8" when you save it.\n{HELP}') from None
     need(text.strip(), f"{name} is empty.")
 
     def fit(separator):
@@ -244,7 +247,8 @@ def read_csv(name, content):
     columns, *lines = (line for line in lines if line)
     columns = [column.strip() for column in columns]
     need(len(set(columns)) == len(columns), f"{name} has two columns with the same name.")
-    need(all(len(line) == len(columns) for line in lines), f"A line of {name} is longer or shorter than the first.")
+    need(all(len(line) == len(columns) for line in lines),
+         f"A line of {name} is longer or shorter than the first.\n{HELP}")
     return [Row(zip(columns, line)) for line in lines]
 
 
@@ -408,7 +412,8 @@ def publish(private, roster, catalogue, answers, site, list_number, statement, a
     rows, tables = read_answers(answers, catalogue, code), {}
     need(show_counts(rows, catalogue, code) or accept_unknown,
          "Too many answers are not in the catalogue. They would count as none. Every letter has to be the same,\n"
-         "also capitals and spaces. If everything is as it should be, run this again with --accept-unknown")
+         f"also capitals and spaces. {HELP}\n"
+         "If everything is as it should be, run this again with --accept-unknown")
     room = MOST_PEOPLE - 10 * region["noise"]
     share = room // len(region["desks"])
     for question in catalogue["questions"]:
@@ -420,7 +425,14 @@ def publish(private, roster, catalogue, answers, site, list_number, statement, a
              "Use one more trait, or count a shorter time. Or ask the others. If all desks together have at most\n"
              f"{room:,.0f} people, run this again with --accept-large")
 
-    number = list_hash(region)[:40]
+    # Two tables behind the same random numbers show what changed. So the key file notes what was published.
+    number, published = list_hash(region)[:40], {region["epoch"]: sha256(compact(tables))}
+    need(not list_number or "".join(list_number.lower().split()) == number,
+         "This list has another number. Don't publish with it.")
+    need(mine["published"] in ({}, published), "This key file has published before, with other answers or with the "
+         "program in JavaScript.\nEvery edition needs new keys.")
+    need(list_number or not mine["published"], "You have published just these answers already, with this list.\n"
+         f'If you need the files once more, run this again with --list "{number}"')
     if not list_number:
         print(f"\n{shown(region['name'])}: {len(region['desks'])} desks, noise of {region['noise']}\n")
         width = max(len(desk["code"]) for desk in region["desks"])
@@ -433,12 +445,7 @@ def publish(private, roster, catalogue, answers, site, list_number, statement, a
               "Make sure that every name in the list is a real clinic, and compare the number with each of them\n"
               "yourself. If all have the same one, run this again with --list and the number.")
         return 1
-    need("".join(list_number.lower().split()) == number, "This list has another number. Don't publish with it.")
 
-    # Two tables behind the same random numbers show what changed. So the key file notes what was published.
-    published = {region["epoch"]: sha256(compact(tables))}
-    need(mine["published"] in ({}, published), "This key file has published before, with other answers or with the "
-         "program in JavaScript.\nEvery edition needs new keys.")
     write(Path(private), {**mine, "published": published}, mode=0o600)
     folder = Path(site, code.lower())
     write_desk(folder, me, mine, region, tables, statement)

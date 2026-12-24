@@ -8,6 +8,7 @@ import { after, before, test } from "node:test";
 import { fromTableFile } from "../../kit/lib/bytes.js";
 import { chanceIfRandom } from "../../kit/lib/random.js";
 import { addressOf, serveSite } from "../../tools/serve.mjs";
+import { quiet } from "../programs.mjs";
 import { CLINICS, Clinics, sha256 } from "./clinics.mjs";
 
 let clinics;
@@ -184,7 +185,7 @@ test("5: adding up stops at a bundle that is too short, or that no hash speaks f
   const combineFrom = (sha256) => {
     clinics.write("main/epoch.json", { format: "outcome-desk/1", regions: [{ id: "eyes", name: "Eye clinics", origin: addressOf(servers[0]), sha256 }] });
     return new Promise((resolve) => {
-      execFile(process.execPath, ["kit/desk.mjs", "combine", addressOf(servers[1]), "--question", "read"], (error, out, problem) => resolve({ status: error?.code ?? 0, out, problem }));
+      execFile(process.execPath, ["kit/desk.mjs", "combine", addressOf(servers[1]), "--question", "read"], { env: quiet() }, (error, out, problem) => resolve({ status: error?.code ?? 0, out, problem }));
     });
   };
   try {
