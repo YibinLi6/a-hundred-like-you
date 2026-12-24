@@ -1251,6 +1251,7 @@ const sentences = {
   "Our free AI gave no answer that time. Please try again, or go on by tapping.": "我们的免费AI这次没有给出回答。请再试一次，或用点选的方式继续。",
   "Our free AI is not working just now. You can go on by tapping, or add your own key.": "我们的免费AI现在不能用。您可以用点选的方式继续，或填写自己的密钥。",
   "The site did not answer.": "那个网站没有回答。",
+  "The site wanted more of the AI than a question is worth.": "那个网站想用的AI超出了一个问题应有的分量。", // not read yet
   "It took too long, so nobody waited for it.": "用的时间太长，所以没有再等。",
   "The page was loaded again before an answer came.": "还没有收到回答，页面就重新加载了。", // not read yet
 

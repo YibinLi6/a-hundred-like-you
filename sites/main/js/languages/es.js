@@ -91,6 +91,7 @@ export default {
   missing: (regions) => `Esto es sin contar ${regions}: ahora mismo no se pueden leer las cifras de allí.`,
   notSent: (site) => `No se ha enviado nada, así que no sé qué respondería. Puede volver a preguntármelo o abrir la página por su cuenta: ${site}.`,
   noAnswer: (site) => `No ha llegado ninguna respuesta, así que no sé qué diría. Vuelva a intentarlo dentro de un momento o abra la página por su cuenta: ${site}.`,
+  tooMuch: (site) => `Esa página quería usar la IA más de lo que vale una pregunta, así que la he parado. Puede abrirla por su cuenta: ${site}.`, // not read yet
   noHospital: "No ha elegido ningún hospital, así que no se ha preguntado a nadie. Vuelva a preguntármelo cuando quiera elegir uno.",
 
   desks: { evidence: "Nuestra página sobre la investigación médica", recovery: "Nuestra página sobre la recuperación", hospital: (place) => `Nuestra página sobre ${place}` },
