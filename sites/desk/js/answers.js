@@ -9,7 +9,7 @@
 //   shown    the ids of the questions whose figures belong to it, the most fitting one first
 //   place    another part of this page that belongs to it, such as "knee-worries"
 //   ask      what all desks together can be asked, and left and more: see aboutSome
-//   ways     what one can do next: each has a label, and one of
+//   ways     what one can do next: each has a label, perhaps a short one for phones, and one of
 //              text              a question for this desk
 //              place             a part of this page
 //              url               a page of another hospital's desk
@@ -21,7 +21,7 @@ import { fold } from "../agents/quotes.js";
 import { topicsIn } from "../agents/topics.js";
 import { readAsk } from "../count/ask.js";
 import { aboutSome } from "./about-some.js";
-import { labelOf, sayFigure } from "./figures.js";
+import { labelOf, sayFigure, shortOf } from "./figures.js";
 import { generalRequest, OTHER_DESKS, requestFor } from "./other-desks.js";
 import { asksForVerdict, asksHowTheyFelt, isDisappointed, jointIn, overallOf, questionsFor } from "./reading.js";
 import { aboutDesk, ASK_YOUR_SURGEON, NO_VERDICT, NOT_ASKED, NOTHING, ONLY_HERE } from "./sentences.js";
@@ -66,9 +66,11 @@ export async function answerTo(desk, typed) {
 /** All the sentences of an answer, for the desk's own page. */
 export const sayAnswer = (desk, { say, figure, rest }) => [say, figure && sayFigure(desk, figure), rest].filter(Boolean).join(" ");
 
-const listWay = (joint) => ({ label: `Problems people reported, after a new ${joint}`, place: `${joint}-worries` });
+const listWay = (joint) => ({ label: `Problems people reported, after a new ${joint}`, short: `Problems after a new ${joint}`, place: `${joint}-worries` });
 const askWay = (desk, who, typed) => ({ label: OTHER_DESKS[who].label, desk: who, request: requestFor(desk, who, typed) });
 const peopleWay = (label = "Look on A Hundred Like You", people = "") => ({ label, people });
+/** The way to another figure of this page, next to the one of `beside`. */
+const wayTo = (desk, id, beside) => ({ label: labelOf(desk, id), short: shortOf(desk.words.byId.get(id), desk.words.byId.get(beside)), place: id });
 const othersFor = ({ words }, typed) => words.asksFor(typed).filter((who) => who in OTHER_DESKS);
 const ownFigures = ({ figures }, joint) => Object.keys(figures).some((id) => id.startsWith(joint));
 /** The joint of a question, else the one that people were operated on here, else knees, which come first on the page. */
@@ -88,7 +90,7 @@ function offered(desk, typed) {
 async function someOfThem(desk, typed) {
   const plan = await aboutSome(desk, typed);
   if (!plan || plan.ask) return plan;
-  const others = plan.shown.slice(1).map((id) => ({ label: labelOf(desk, id), place: id }));
+  const others = plan.shown.slice(1).map((id) => wayTo(desk, id, plan.shown[0]));
   return { ...plan, ways: [...(plan.ways.length || plan.more.length ? plan.ways : others), peopleWay(undefined, `#${plan.shown[0]}`)] };
 }
 
@@ -153,7 +155,7 @@ function elsewhere(desk, typed) {
     const [{ name }] = named, at = asked ? `#${ids[0]}` : "", lists = [...new Set(named.map(({ url }) => new URL("/", url).href))];
     return {
       say: `This desk only has the answers of people operated on here. ${named.length === 1 ? `${name.replace(/^the /, "The ")} has a desk of its own.` : "The hospitals there have desks of their own."}`,
-      ways: named.length <= MOST_HOSPITALS ? named.map((one) => ({ label: named.length === 1 ? `The desk for ${name}` : one.name, url: `${one.url}${at}` })) : [lists.length === 1 ? { label: "The list of desks there", url: lists[0] } : peopleWay("Find a hospital")],
+      ways: named.length <= MOST_HOSPITALS ? named.map((one) => ({ label: named.length === 1 ? `The desk for ${name}` : one.name.replace(/^the /, "The "), url: `${one.url}${at}` })) : [lists.length === 1 ? { label: "The list of desks there", url: lists[0] } : peopleWay("Find a hospital")],
     };
   }
   return words.asks("elsewhere", typed) && !jointIn(desk, typed) ? { ...nothing(desk, typed), isSure: true } : null;
@@ -192,7 +194,7 @@ function asAWhole(desk, typed) {
   return asked && ids.every((id) => desk.words.byId.get(id).kind === "overall") ? figureOf(desk, ids, typed) : null;
 }
 
-const whatWentHere = (desk, id) => ({ label: `How it went here: ${labelOf(desk, id)}`, place: id });
+const whatWentHere = (desk, id) => ({ label: `How it went here: ${labelOf(desk, id)}`, short: "How it went here", place: id });
 
 /** What helps, and getting ready and the weeks after. */
 function otherDesks(desk, typed) {
@@ -226,7 +228,7 @@ function figureOf(desk, [id, ...more], typed = "") {
     figure: id,
     rest: isAboutTheOthers ? THE_REST : "",
     shown: [id, ...more],
-    ways: [...(isAboutTheOthers ? [peopleWay("What became of the others", `#${id}`)] : []), ...[...instead, ...more].map((other) => ({ label: labelOf(desk, other), place: other }))],
+    ways: [...(isAboutTheOthers ? [peopleWay("What became of the others", `#${id}`)] : []), ...[...instead, ...more].map((other) => wayTo(desk, other, id))],
     isSure: false,
   };
 }
@@ -245,10 +247,10 @@ function theChoice(desk, typed) {
 
 /** Whatever it was: what this desk knows, and who knows the rest. */
 function nothing(desk, typed) {
-  const ask = (who, label) => ({ label, desk: who, request: generalRequest(desk, who, typed) });
+  const ask = (who, label, short) => ({ label, short, desk: who, request: generalRequest(desk, who, typed) });
   return {
     say: `${NOTHING} Others know more:`,
-    ways: [ask("recovery", "Getting ready and the first weeks"), ask("evidence", "What helps"), peopleWay("People like you", `#hospital=${desk.code.toLowerCase()}`)],
+    ways: [ask("recovery", "Getting ready and the first weeks", "The first weeks at home"), ask("evidence", "What helps"), peopleWay("People like you", `#hospital=${desk.code.toLowerCase()}`)],
     isSure: false,
   };
 }
