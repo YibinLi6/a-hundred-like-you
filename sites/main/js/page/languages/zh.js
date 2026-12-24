@@ -830,7 +830,7 @@ const sentences = {
   "How do people put on socks and shoes after {1}?": "{1}后，人们怎么穿袜子和鞋？",
   "What helps people put on socks and tights after {1}?": "{1}后，什么有助于穿短袜和长袜？",
   "How long does it take to get over {1}?": "{1}后，要多久才能恢复？",
-  "What helps people feel better overall after {1}?": "{1}后，什么有助于整体感觉更好？", // not read yet
+  "How do people get on without {1}?": "不{1}的话，人们过得怎么样？", // not read yet
   "What helps people be pleased with {1}?": "{1}后，什么有助于对结果满意？", // not read yet
   "What should people do when {1} is slow to get better?": "{1}后，恢复得慢该怎么办？", // not read yet
   "What protects people from another operation on {1}?": "{1}后，什么有助于避免再做一次手术？", // not read yet
@@ -1027,6 +1027,47 @@ const sentences = {
   "Two other websites may know more to ask.": "另外两个网站也许还知道可以问什么。", // not read yet
   "It is a website of its own, and ours too. The questions it sends come onto this page.": "它是一个独立的网站，也是我们自己的。它发来的问题会加到这张单子上。", // not read yet
   "They are ours too. The questions they send come onto this page.": "它们也是我们自己的。它们发来的问题会加到这张单子上。", // not read yet
+
+  // Whether the studies behind the questions have been withdrawn: another team's website can look that up.
+  "Has the study behind these questions been withdrawn?": "这些问题依据的那项研究被撤回了吗？", // not read yet
+  "Has one of the {1} studies behind these questions been withdrawn?": "这些问题依据的{1}项研究中，有被撤回的吗？", // not read yet
+  "CiteGuard, another team's website, can look it up. Only the number of the study goes there.": "另一个团队的网站CiteGuard可以查。发给它的只有这项研究的编号。", // not read yet
+  "CiteGuard, another team's website, can look it up. Only the numbers of the studies go there.": "另一个团队的网站CiteGuard可以查。发给它的只有这些研究的编号。", // not read yet
+  "Ask CiteGuard": "问CiteGuard", // not read yet
+  "CiteGuard is looking.": "CiteGuard正在查。", // not read yet
+  "CiteGuard has looked up {1} of {2}.": "{2}项中，CiteGuard已经查了{1}项。", // not read yet
+  "The study behind these questions has not been withdrawn.": "这些问题依据的那项研究没有被撤回。", // not read yet
+  "Neither of the {1} studies behind these questions has been withdrawn.": "这些问题依据的{1}项研究都没有被撤回。", // not read yet
+  "None of the {1} studies behind these questions has been withdrawn.": "这些问题依据的{1}项研究都没有被撤回。", // not read yet
+  "{1} of the {2} studies behind these questions was looked up, and it has not been withdrawn.": "这些问题依据的{2}项研究中，查了{1}项，它没有被撤回。", // not read yet
+  "{1} of the {2} studies behind these questions were looked up, and none of them has been withdrawn.": "这些问题依据的{2}项研究中，查了{1}项，都没有被撤回。", // not read yet
+  "CiteGuard, another team's website, looked on {1}.": "CiteGuard是另一个团队的网站，它在{1}查过。", // not read yet
+  "The page says so, too.": "问题单上也写了这一点。", // not read yet
+  "{1}: one of the {2} works that it cites has been withdrawn.": "{1}：它引用的{2}篇论文中，有一篇已被撤回。", // not read yet
+  "{1}: {2} of the {3} works that it cites have been withdrawn.": "{1}：它引用的{3}篇论文中，有{2}篇已被撤回。", // not read yet
+  "That alone does not make a study wrong.": "仅凭这一点，不能说明一项研究是错的。", // not read yet
+  "It could only look in one of two registers of research.": "它要查两个研究数据库，这次只查到了一个。", // not read yet
+  "For {1} of them it could only look in one of two registers of research.": "它要查两个研究数据库，其中{1}项只查到了一个。", // not read yet
+  "It gave no answer about the other one. That says nothing about it.": "另外一项它没有回答。这不说明那项研究有没有被撤回。", // not read yet
+  "It gave no answer about the other {1}. That says nothing about them.": "另外{1}项它没有回答。这不说明那些研究有没有被撤回。", // not read yet
+  "Ask about the other one": "再问另外一项", // not read yet
+  "Ask about the other {1}": "再问另外{1}项", // not read yet
+  "CiteGuard can't be reached right now. That says nothing about the studies.": "现在连接不上CiteGuard。这不说明这些研究有没有被撤回。", // not read yet
+  "This study has been withdrawn. Don't rely on it.": "这项研究已被撤回。请不要相信它。", // not read yet
+  "These studies have been withdrawn. Don't rely on them.": "这些研究已被撤回。请不要相信它们。", // not read yet
+  "Its question is not on the page any more.": "由它而来的问题已不在问题单上。", // not read yet
+  "Their questions are not on the page any more.": "由它们而来的问题已不在问题单上。", // not read yet
+  "This study has been withdrawn: {1}. Don't rely on it. Its question is not on this page.": "这项研究已被撤回：{1}。请不要相信它。由它而来的问题不在这张单子上。", // not read yet
+  // The same on a single card.
+  "Has this study been withdrawn?": "这项研究被撤回了吗？", // not read yet
+  "Has one of the {1} studies behind this card been withdrawn?": "这张卡片依据的{1}项研究中，有被撤回的吗？", // not read yet
+  "Ask CiteGuard, another team's website": "问另一个团队的网站CiteGuard", // not read yet
+  "This study has not been withdrawn.": "这项研究没有被撤回。", // not read yet
+  "Neither of the {1} studies behind this card has been withdrawn.": "这张卡片依据的{1}项研究都没有被撤回。", // not read yet
+  "None of the {1} studies behind this card has been withdrawn.": "这张卡片依据的{1}项研究都没有被撤回。", // not read yet
+  "{1} of the {2} studies behind this card was looked up, and it has not been withdrawn.": "这张卡片依据的{2}项研究中，查了{1}项，它没有被撤回。", // not read yet
+  "{1} of the {2} studies behind this card were looked up, and none of them has been withdrawn.": "这张卡片依据的{2}项研究中，查了{1}项，都没有被撤回。", // not read yet
+  "A study behind this card has been withdrawn. Don't rely on the card.": "这张卡片依据的一项研究已被撤回。请不要相信这张卡片。", // not read yet
 
   // --- The guide's bar at the foot of the page ----------------------------------------------------
 

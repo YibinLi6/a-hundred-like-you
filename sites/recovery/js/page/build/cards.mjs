@@ -11,12 +11,12 @@ import { bound, withCalls } from "./words.mjs";
  * what the card advises against: nobody bends down to a sock, sits in a bath or carries shopping.
  */
 const PICTURES = {
-  "getting ready": "cook", "living alone": "read", helper: "helped",
-  "going home": "walkFrame", car: "ride", stairs: "climb", painkillers: "paper",
-  wound: "bareFoot", clot: "holdKnee", washing: "towel", sleep: "sleep", swelling: "deckChair",
-  toilet: "clasped", precautions: "sit", walking: "walkStick", housework: "restBroom",
-  driving: "atStop", job: "bag", kneeling: "kneelReach", recovery: "chat", "first steps": "guided",
-  flying: "wave", sex: "close", sport: "danced", numb: "holdHip",
+  "getting ready": "cook", "living alone": "read", "looking after": "helped",
+  "how long in hospital": "walkFrame", passenger: "ride", stairs: "climb", painkillers: "paper",
+  wound: "bareFoot", clots: "holdKnee", shower: "towel", sleeping: "sleep", swelling: "deckChair",
+  constipation: "clasped", precautions: "sit", further: "walkStick", housework: "restBroom",
+  driving: "atStop", "back to work": "bag", kneeling: "kneelReach", recovery: "chat", "first steps": "guided",
+  flying: "wave", sex: "close", sport: "danced", "numb skin": "holdHip",
   "the operation itself": "awake", packing: "pullTrolley",
 };
 export const pictureOf = ({ ref, topics }) => {

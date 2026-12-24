@@ -113,6 +113,13 @@ export default {
   "Of the {1} studies that lead a card we read {2} in full. Of the other {3} we read only the summary. The words on the cards are ours. {4} say where in the source each statement stands.": "排在卡片首位的研究有{1}项，其中{2}项我们读了全文。另外{3}项我们只读了摘要。卡片上的话是我们自己写的。{4}写明了每句话在来源的什么地方。",
   "A trial with fewer than {1} people is called small here. A difference is called clear only if chance alone would hardly make one like it.": "不到{1}人的试验，这里叫做小型试验。只有当单靠偶然很难出现这样的差别时，我们才说差别明显。",
   "We searched on {1}. A search can miss something. So we say that we found no test, and not that there is none.": "我们是在{1}查找的。查找可能会有遗漏。所以我们说没有找到试验，而不说没有这样的试验。",
+  "Has one of our {1} studies been withdrawn?": "我们引用的{1}项研究中，有被撤回的吗？",
+  "A journal withdraws a study when its results can't be relied on.": "如果一项研究的结果不可靠，期刊会把它撤回。",
+  "None of our {1} studies has been withdrawn.": "我们引用的{1}项研究都没有被撤回。",
+  "One of our {1} studies has been withdrawn.": "我们引用的{1}项研究中，有一项已被撤回。",
+  "{1} of our {2} studies have been withdrawn.": "我们引用的{2}项研究中，有{1}项已被撤回。",
+  "It found none that has been withdrawn.": "其中没有发现被撤回的。",
+  "This study has been withdrawn: {1}. Don't rely on it.": "这项研究已被撤回：{1}。请不要相信它。",
   "How did it go for people like you?": "和您相似的人，后来怎么样？",
   "These cards say what was tried. {1} hospital desks can tell you together how it went for people who started out like you.": "这些卡片讲的是试过什么。我们为{1}家医院做的网页合在一起，可以告诉您，手术前情况和您相似的人后来怎么样。",
 

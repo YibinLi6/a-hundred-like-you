@@ -101,7 +101,6 @@ export default {
   says: (site) => `${site} diz:`,
   othersSay: (site) => `${site}, um site que não é nosso, diz:`,
   nothingThere: (site) => `${site} não tem nada sobre isto.`,
-  noCard: (site, card) => `${site} não tem nenhuma ficha sobre isto. A mais próxima é ${card}.`,
 
   whenIsIt: "Em que mês é a operação?",
   whichMonth: "A que mês se refere?",
@@ -115,6 +114,7 @@ export default {
   whoAmI: "Sou um programa de computador, uma IA, não uma pessoa nem um médico. Posso mostrar-lhe como correu com outras pessoas e ajudar a escrever as perguntas para o seu cirurgião.",
   whoSees: "Quando a IA está ligada, lê o que escreve e os objetivos da sua lista. As suas respostas sobre si nunca saem desta página, e pergunto-lhe antes de enviar alguma coisa para outro site.",
   aboutDesks: "Cada balcão é um pequeno site nosso que fala pelas pessoas operadas num hospital. Quando vê um objetivo, contam todos em conjunto.",
+  whoRuns: (all) => `Ainda nenhum hospital gere o seu. Fomos nós que os fizemos${all ? `, os ${all},` : " todos"} a partir de uma lista pública, por isso sabemos o que está em cada tabela. Quando os hospitais gerirem o seu, ninguém poderá ler uma única dessas tabelas, nem nós.`,
   slow: "A IA está lenta neste momento, por isso guiei-me pelas palavras que conheço.",
   noAi: "Sem IA: só comparei palavras.",
   needsAi: "Sem uma IA não consigo responder a isso.",
@@ -133,6 +133,17 @@ export default {
   noCoward: "Pensar bem antes de uma operação não é cobardia. Não posso dizer quem tem razão, mas posso mostrar-lhe como correu com outras pessoas ou ajudar a anotar o que perguntar ao cirurgião.",
   afraid: "Não é vergonha nenhuma ter medo de uma operação. Posso mostrar-lhe como correu com outras pessoas ou ajudar a anotar o que perguntar ao cirurgião.",
 
+  onTheCards: "Cada ficha diz quantas pessoas foram estudadas e o que ter em conta.", // not read yet
+  askCiteGuard: "O CiteGuard, o site de outra equipa, pode verificar se um estudo foi retirado, e para lá vão apenas os números dos estudos. Quer que eu pergunte?", // not read yet
+  isLooking: "O CiteGuard está a verificar.", // not read yet
+  notWithdrawn: (n, name) => (n === 1 ? `Este estudo não foi retirado: ${name}.` : `Nenhum destes ${n} estudos foi retirado.`), // not read yet
+  withdrawn: (name) => `Este estudo foi retirado: ${name}. Não confie nele.`, // not read yet
+  lookedOn: (day) => `O CiteGuard, o site de outra equipa, verificou em ${day}.`, // not read yet
+  citesWithdrawn: (name) => `${name}, cita um trabalho que foi retirado, mas isso por si só não torna um estudo errado.`, // not read yet
+  halfLooked: "Nem sempre conseguiu consultar os dois registos de investigação.", // not read yet
+  noWordOn: (n) => (n === 1 ? "Sobre outro não respondeu, e isso não diz nada sobre ele." : `Sobre outros ${n} não respondeu, e isso não diz nada sobre eles.`), // not read yet
+  noCiteGuard: "O CiteGuard não está acessível neste momento, e isso não diz nada sobre os estudos.", // not read yet
+
   and: "e",
   or: "ou",
   heard: (words) => `Ouvi ${words}.`,
@@ -148,6 +159,8 @@ export default {
   keep: () => 'Toque em "Keep" no que estiver certo.',
   nothingHeard: "Não encontrei aí nada para contar: o que gostaria de voltar a conseguir fazer? Se alguém precisa de ajuda agora mesmo, ligue para o 999, ou para o 111 se não tiver a certeza.",
   thereAlready: "Isso já está na página.",
+  ofEveryone: "Isto vale para todas as pessoas.",
+  thenLikeYou: "Para pessoas numa situação como a sua, responda às perguntas sobre si na página, tocando nas respostas.",
   tapFirst: "Responda primeiro às perguntas sobre si na página, tocando nas respostas. Essas respostas nunca saem desta página.",
   sheetReady: "A sua folha está na página. Leia-a, mude o que quiser e imprima-a.",
   whatAgain: "O que gostaria de voltar a conseguir fazer?",

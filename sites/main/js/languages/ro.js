@@ -101,7 +101,6 @@ export default {
   says: (site) => `${site} spune:`,
   othersSay: (site) => `${site}, un site care nu este al nostru, spune:`,
   nothingThere: (site) => `${site} nu are nimic despre asta.`,
-  noCard: (site, card) => `${site} nu are nicio fișă despre asta. Cea mai apropiată este ${card}.`,
 
   whenIsIt: "În ce lună este operația?",
   whichMonth: "La ce lună vă referiți?",
@@ -115,6 +114,7 @@ export default {
   whoAmI: "Sunt un program de calculator, o inteligență artificială, nu o persoană și nici medic. Vă pot arăta cum a fost pentru alții și vă pot ajuta să scrieți întrebările pentru chirurg.",
   whoSees: "Când AI-ul este pornit, citește ce scrieți și obiectivele din lista dumneavoastră. Răspunsurile despre dumneavoastră nu părăsesc niciodată această pagină, iar înainte să trimit ceva către alt site vă întreb.",
   aboutDesks: "Fiecare punct de informare este un mic site al nostru care vorbește pentru oamenii operați la un spital. Când vă uitați la un obiectiv, numără toate împreună.",
+  whoRuns: (all) => `Niciun spital nu îl administrează încă pe al lui. Noi le-am făcut pe toate${all ? ` cele ${all}` : ""} dintr-o listă publică, așa că știm ce este în fiecare tabel. Când spitalele le vor administra pe ale lor, nimeni nu va putea citi niciunul dintre aceste tabele, nici noi.`,
   slow: "AI-ul este lent acum, așa că am căutat după cuvintele pe care le cunosc.",
   noAi: "Fără AI: am comparat doar cuvinte.",
   needsAi: "Fără un AI nu pot răspunde la asta.",
@@ -133,6 +133,17 @@ export default {
   noCoward: "Nu este lașitate să vă gândiți bine înainte de o operație. Nu pot spune cine are dreptate, dar vă pot arăta cum a fost pentru alții sau vă pot ajuta să notați ce să întrebați chirurgul.",
   afraid: "Nu este nicio rușine să vă fie teamă de o operație. Vă pot arăta cum a fost pentru alții sau vă pot ajuta să notați ce să întrebați chirurgul.",
 
+  onTheCards: "Fiecare fișă spune câte persoane au fost studiate și de ce trebuie să țineți cont.", // not read yet
+  askCiteGuard: "CiteGuard, site-ul altei echipe, poate verifica dacă un studiu a fost retras, iar acolo ajung doar numerele studiilor. Să întreb?", // not read yet
+  isLooking: "CiteGuard verifică.", // not read yet
+  notWithdrawn: (n, name) => (n === 1 ? `Acest studiu nu a fost retras: ${name}.` : `Niciunul dintre aceste ${n}${n < 20 ? "" : " de"} studii nu a fost retras.`), // not read yet
+  withdrawn: (name) => `Acest studiu a fost retras: ${name}. Nu vă bazați pe el.`, // not read yet
+  lookedOn: (day) => `CiteGuard, site-ul altei echipe, a verificat pe ${day}.`, // not read yet
+  citesWithdrawn: (name) => `${name}, citează o lucrare care a fost retrasă, dar numai asta nu face un studiu greșit.`, // not read yet
+  halfLooked: "Nu a putut căuta de fiecare dată în ambele registre de cercetare.", // not read yet
+  noWordOn: (n) => (n === 1 ? "Despre încă unul nu a răspuns, iar asta nu spune nimic despre el." : `Despre alte ${n} nu a răspuns, iar asta nu spune nimic despre ele.`), // not read yet
+  noCiteGuard: "CiteGuard nu poate fi contactat acum, iar asta nu spune nimic despre studii.", // not read yet
+
   and: "și",
   or: "sau",
   heard: (words) => `Am auzit ${words}.`,
@@ -148,6 +159,8 @@ export default {
   keep: () => 'Atingeți "Keep" la ce este corect.',
   nothingHeard: "Nu am găsit nimic de numărat aici: ce ați vrea să puteți face din nou? Dacă cineva are nevoie de ajutor acum, sunați la 999, sau la 111 dacă nu sunteți sigur.",
   thereAlready: "Este deja pe pagină.",
+  ofEveryone: "Asta este pentru toți.",
+  thenLikeYou: "Pentru oameni ca dumneavoastră, răspundeți la întrebările despre dumneavoastră de pe pagină, atingând răspunsurile.",
   tapFirst: "Răspundeți mai întâi la întrebările despre dumneavoastră de pe pagină, atingând răspunsurile. Acele răspunsuri nu părăsesc niciodată pagina.",
   sheetReady: "Foaia dumneavoastră este pe pagină. Citiți-o, schimbați ce doriți și tipăriți-o.",
   whatAgain: "Ce ați vrea să puteți face din nou?",

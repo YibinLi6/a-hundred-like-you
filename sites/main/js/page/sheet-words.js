@@ -5,6 +5,7 @@ import { cardFor } from "../../agents/cards.js";
 import { PERIOD, sayAnswer, sayChange } from "../../count/sentences.js";
 import { canSay, capital, inEnglish, moment, ours, SPACE, spokenNow, t, together } from "../../ui/translate.js";
 import { forEveryone } from "./facts.js";
+import { onPaper, sayGone } from "./studies-words.js";
 import { asMe, fromMe, lower, SAY, short, wentWrong } from "./wording.js";
 
 /** The id of the one question that is the page's own: it is about what went wrong for some. */
@@ -97,10 +98,15 @@ function advice({ card }) {
 }
 
 /** Where questions and advice come from, as one line, or "". */
-export function sources(lines) {
+function sources(lines) {
   const names = lines.filter(({ card }) => card).map(({ card }) => [card.source, card.year].filter(Boolean).join(", "));
   return names.length > 0 ? t`Questions and advice from: ${[...new Set(names)].join("; ")}.` : "";
 }
+
+/** The cards behind some questions. */
+export const cardsOf = (lines) => lines.map(({ card }) => card).filter(Boolean);
+/** What the paper says of where these questions come from: { sources, looked }. When one of them goes, it is something else. */
+export const fromWhere = (visit, lines) => ({ sources: sources(lines), looked: onPaper(visit, cardsOf(lines)) });
 
 /**
  * :param lines: the questions on the sheet, from linesOf()
@@ -135,7 +141,8 @@ export function saySheet(visit, { lines, known = null, pain = null, whose = null
     forecast: fromMe(SAY.forecast, whose),
     key: counted.length > 0 ? t`Black figures are the first number, striped ones the next, empty ones the others.` : "",
     source: counted.length > 0 ? t`Counted from answers NHS England publishes about first operations ${PERIOD}. Only people who answered both times are in it.` : "",
-    sources: sources(lines),
+    gone: visit.withdrawnBehind(visit.takenOff).map(sayGone),
+    ...fromWhere(visit, lines),
     made: t`Made with A Hundred Like You, ${location.host}.`,
   };
 }

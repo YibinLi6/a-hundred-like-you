@@ -73,10 +73,12 @@ function sameWord(one, other) {
 /** Whether one of these words is this one, in another form: "kneeling" for "kneel". */
 export const hasWord = (words, word) => words.some((other) => sameWord(word, other));
 
-// "Up and down the stairs" is one thought.
-const PAIR = "(?<=\\b(?:up|in|on|out|now|back|hands|more|again))\\sand\\s(?:down|out|off|about|again|then|forth|knees|more)\\b";
-const breaksAt = (joining) => new RegExp(`[.!?;:…。！？；：，、\\n]+|,\\s(?:(?:${joining})\\s)?|\\s+[-–—]\\s+|(?!${PAIR})\\s(?:${joining})\\s`, "gu");
-const JOINING = "and|AND|or|OR|but|BUT|because|so that|y|pero|et|ou|mais|und|oder|aber|ed|e|oraz|ale|și|şi|ve|ama";
+// "Up and down the stairs" is one thought, and so are "subir y bajar" and "no subo ni un escalón".
+const PAIR = "(?<=\\b(?:up|in|on|out|now|back|hands|more|again|subir|bajar))\\s(?:and|y)\\s(?:down|out|off|about|again|then|forth|knees|more|bajar|subir)\\b|\\sni\\s(?:una?|al?|en|cien|dos|tres|\\d+)\\b";
+// 蹲不下去也跪不下去 is two of them. But in 楼也上不了 the first sign belongs to the rest.
+const ALSO_NOT = "(?<=不\\p{Script=Han}{1,3})[也又](?=不|\\p{Script=Han}不)";
+const breaksAt = (joining) => new RegExp(`[.!?;:…。！？；：，、\\n]+|,\\s(?:(?:${joining})\\s)?|\\s+[-–—]\\s+|(?!${PAIR})\\s(?:${joining})\\s|${ALSO_NOT}`, "gu");
+const JOINING = "and|AND|or|OR|nor|but|BUT|because|so that|y|ni|pero|et|ou|mais|und|oder|aber|ed|e|oraz|ale|și|şi|ve|ama";
 const BREAK = breaksAt(JOINING);
 // "i" is Polish for "and", and how many people write "I" in English.
 const POLISH_BREAK = breaksAt(`${JOINING}|i`);

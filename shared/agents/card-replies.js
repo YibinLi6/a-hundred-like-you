@@ -46,7 +46,7 @@ export function repliesFor({ search, about, home, say, nearest = (card) => card 
     const call = await callFor(whole, signs.map(({ ref, title }) => link(ref, title)));
     if (call) return { replies: [call], next: PASS_ON };
 
-    let request = whatItAsks(whole), cards = [], fits = false;
+    let request = whatItAsks(whole), cards = [];
     const aboutUs = askedAboutUs(request, words);
     if (aboutUs === "thanks") return { replies: [WELCOME], next: NO_MORE };
     const itself = { ai: WHOSE_AI, guide: NOBODY, privacy: PRIVACY, ...about }[aboutUs];
@@ -54,16 +54,14 @@ export function repliesFor({ search, about, home, say, nearest = (card) => card 
     if (own) return { replies: [`${own} See ${link()}.`], next: ONE };
 
     let question = null;
-    const found = (...given) => { [cards, fits, { question }] = given; };
+    const found = (...given) => { [cards, { question }] = given; };
     const look = () => searchAction({ ...search, found, share: true }).execute({ joint, about: request, ask_back: asked.ask_back });
     await look();
-    if (!fits && request !== whole) { // "When can she do that again?" needs the story
+    if (!cards.length && request !== whole) { // "When can she do that again?" needs the story
       request = whole;
       await look();
     }
     if (!cards.length) return { replies: [`${NO_CARD} ${whatItHas}`], next: ONE };
-    // Where no card is about it, the search may name the closest ones. That has to be said with them.
-    if (!fits) return { replies: [`${NO_CARD} What comes closest: ${reply(cards[0])}`], next: ONE };
     const replies = cards.map((card) => reply(nearest(card, { words, request }))), next = replies.length > 1 ? SOME : ONE_CARD;
     return question ? { replies, question: search.back.QUESTIONS[question].asks, next: `${next} ${THEN_ASK}` } : { replies, next };
   };

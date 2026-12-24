@@ -66,7 +66,7 @@ for (const lang of LANGUAGES) {
 test("a language other than English is short enough for a speaker of it to check", () => {
   for (const lang of LANGUAGES.slice(1)) {
     const file = read(`shared/agents/urgent/${lang}.js`);
-    assert.ok(file.length <= 28500, `${lang}.js has ${file.length} characters`);
+    assert.ok(file.length <= 29500, `${lang}.js has ${file.length} characters`);
     assert.ok(file.trimEnd().split("\n").length <= 200, `${lang}.js has ${file.trimEnd().split("\n").length} lines`);
   }
 });

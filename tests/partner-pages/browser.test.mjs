@@ -8,6 +8,7 @@ import "./browser/cards.mjs";
 import "./browser/languages.mjs";
 import "./browser/hospitals.mjs";
 import "./browser/folding.mjs";
+import "./browser/standing.mjs";
 import "./browser/other-sites.mjs";
 import "./browser/asking.mjs";
 import "./browser/on-a-phone.mjs";

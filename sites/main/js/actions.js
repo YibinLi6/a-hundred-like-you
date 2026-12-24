@@ -4,11 +4,12 @@
 // instruction, a count or a tap.
 
 import { findCards } from "../agents/cards.js";
+import { nameOf } from "../agents/studies.js";
 import { PERIOD } from "../count/say.js";
 import { readReference } from "../guard/references.js";
 import { LOOK, PROPOSE_GOALS, SHOW_ANSWER, WRITE_SHEET } from "./action-list.js";
 import { isOnlyLife } from "./life.js";
-import { findsGoals, latestWords, toolsWanted } from "./route.js";
+import { findsGoals, latestWords, toolsWanted, wishIn } from "./route.js";
 import { sentencesIn } from "./sentences.js";
 import { since } from "./since.js";
 
@@ -50,7 +51,8 @@ export function visitActions(visit, { isCalm = () => false, notice = () => {} } 
     execute: ({ card = "" }) => {
       const wanted = cardMeant(visit, card);
       if (!wanted) return { about: ABOUT, on_the_page: visit.describe(), next: "Answer what they asked, in one or two short sentences. If this doesn't say, tell them you don't know." };
-      const { ref, title, says, appliesTo, limits } = wanted;
+      const { ref, title, says, appliesTo, limits } = wanted, gone = visit.withdrawnBehind([wanted]);
+      if (gone.length > 0) return { card: `[${ref}]`, title, report: gone.map((study) => say().withdrawn(nameOf(study))).join(" ") };
       return { card: `[${ref}]`, title, says, tried_on: appliesTo, keep_in_mind: limits, next: `Answer from this in one or two short sentences. Leave its numbers out, and end with [${ref}].` };
     },
   };
@@ -64,7 +66,7 @@ export function visitActions(visit, { isCalm = () => false, notice = () => {} } 
       notice(also);
       const isTheirs = ({ quote }) => !isOnlyLife(visit.finder, String(quote ?? ""));
       const before = new Set(visit.goals.map((goal) => goal.id));
-      const { accepted, refused, fellBack } = visit.propose({ ...proposal, goals: proposal.goals?.filter(isTheirs), unasked: proposal.unasked?.filter(isTheirs) });
+      const { accepted, refused, fellBack } = visit.propose({ ...proposal, goals: proposal.goals?.filter(isTheirs), unasked: proposal.unasked?.filter(isTheirs), words: wishIn(visit) });
       const problems = refused.map(({ quote, why }) => ({ quote, why }));
       if (accepted.length) {
         emptyTries = 0;
