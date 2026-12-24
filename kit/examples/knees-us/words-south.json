@@ -1,0 +1,15 @@
+{
+  "visits": { "patient": "record_id", "column": "visit", "before": "baseline", "after": "1_year" },
+  "ages": {
+    "Age": { "born": "birth_date", "on": "surgery_date" }
+  },
+  "columns": {
+    "Procedure": "procedure",
+    "Stairs, before": "stairs, before",
+    "Stairs, after": "stairs, after",
+    "Chair, before": "chair, before",
+    "Chair, after": "chair, after",
+    "Floor, before": "floor, before",
+    "Floor, after": "floor, after"
+  }
+}

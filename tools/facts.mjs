@@ -248,8 +248,11 @@ async function addResearch(add) {
     Object.entries(years).forEach(([year, of100], i) => add(`${id}-year-${i + 1}`, of100, `Of 100 of everyone operated on in ${year}, how many it was (research/ranges.py)`, held(of100)));
   }
 
-  const { in_the_records_of_100_first_operations: { all: counted } } = await results("who_answers.json");
+  const { in_the_records_of_100_first_operations: { all: counted }, if_everybody_we_do_not_see_had_done_as_much_worse_as_those_who_had_help: { what, a_typical_goal_is_lower_by: lower, ...supposed } } = await results("who_answers.json");
   add("counted-share", counted, "Of 100 first operations in these years, by NHS England's own count, how many are in the records (research/who_answers.py)", `${Math.round(counted)} of 100`);
+  const then = "if everybody who is not in the records had done as much worse than people who started out alike as those who had help with the second form";
+  for (const [id, { it_would_be: share }] of Object.entries(supposed)) add(`${id}-if-worse`, share, `Everyone's figure for "${id}", ${then} (research/who_answers.py)`, `${share} of 100`);
+  add("points-if-worse", lower, `How much lower everyone's figure for a typical goal would be, in points out of 100, ${then} (research/who_answers.py)`, `about ${Math.round(lower)}`);
 
   const { typical_goal: goal } = await results("hospitals.json");
   const points = (number) => `about ${Math.round(number)}`;

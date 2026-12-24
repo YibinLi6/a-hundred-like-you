@@ -3,7 +3,7 @@
 //
 //   const agents = new Agents({ base, actions, guardData });
 //   agents.askVisitor = async ({ kind, site, request, signal }) => "allow" | "always" | "decline" | "another";
-//   agents.on("step" | "ask-partner" | "partner-reply" | "said" | "answered" | "error" | "relay" | "change", fn);
+//   agents.on("step" | "ask-partner" | "sent" | "partner-reply" | "said" | "answered" | "error" | "relay" | "change", fn);
 //   await agents.start();
 //   const turn = await agents.send(text, { onCaption(parts, { final }) {} });
 //   const turn = await agents.askSites([{ tool, host, request }], { onCaption }); // after a yes from the visitor
@@ -571,7 +571,8 @@ export class Agents extends Emitter {
   /** Puts a snapshot back. Call it before start(). */
   restore({ transcript = [], log = [], history = [] }) {
     this.transcript = [...transcript];
-    this.log = [...log];
+    // What had gone out stays in the list, also if the page was loaded again before anybody answered.
+    this.log = log.map((entry) => (entry.reply || entry.failed ? entry : { ...entry, failed: "The page was loaded again before an answer came." }));
     this.#nextEntry = 1 + Math.max(0, ...log.map((entry) => entry.id));
     this.#history = [...history];
     this.#language = transcript.filter(({ who }) => who === "visitor").reduce((known, { text }) => languageOf(text) ?? known, null);
@@ -889,7 +890,16 @@ export class Agents extends Emitter {
     const full = { id: this.#nextEntry, at: new Date().toISOString(), ...entry };
     this.#nextEntry += 1;
     this.log.push(full);
+    this.emit("sent", full);
     return full;
+  }
+
+  /**
+   * Puts into the log what the page itself asks another website, by code, once the visitor has said yes. What came
+   * back goes into the `reply` of the entry that this returns, as { text, shown }, and what went wrong into `failed`.
+   */
+  notes(site, request) {
+    return this.#write({ kind: "partner", to: site.host, site: site.name, whose: site.kind, url: site.url, what: request, size: request.length, byCode: "alone" });
   }
 
   // Who sits at a host. `hint` is the address of a network there, or its name as a tool.

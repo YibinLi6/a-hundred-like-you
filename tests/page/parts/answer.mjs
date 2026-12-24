@@ -80,7 +80,7 @@ export function answer(world) {
     assert.deepEqual([rows[0], rows[1] + rows[2], rows[3] + rows[4]], [value("example-last"), value("example-next"), value("example")]);
     assert.match(await textOf(page, "#levels"), new RegExp(`${facts["example-easier"].text} found it easier than before the operation\\. For ${100 - value("example-easier")} it was the same\\.$`));
     const sure = await textOf(page, "#limits");
-    for (const words of [`We tried such ranges on a later year, and they held for ${facts["range-held"].text} people.`, "About one in four who had the operation are counted.", `Under 60 it was ${facts["example-under-60"].text}, and at 80 or over ${facts["example-80-or-over"].text}.`]) assert.ok(sure.includes(words), words);
+    for (const words of [`We tried such ranges on a later year, and they held for ${facts["range-held"].text} people.`, "About one in four who had the operation are counted.", `If the missing people had done that much worse, it would be ${facts["knee-kneel-if-worse"].text} for everyone, and not ${value("knee-kneel-everyone")}.`, `Under 60 it was ${facts["example-under-60"].text}, and at 80 or over ${facts["example-80-or-over"].text}.`]) assert.ok(sure.includes(words), words);
     assert.match(await textOf(page, "#help"), /^What might help\? Some people never try\. In a study of 122 people/);
   });
 
@@ -94,6 +94,7 @@ export function answer(world) {
       await answered(page);
       const [first, second, third, held] = ["year-1", "year-2", "year-3", "range-held"].map((what) => value(`${id}-${what}`));
       await falling.filter({ hasText: `it was ${first} of 100, then ${second}, then ${third}. So here the range held for only ${held} of 100 people.` }).waitFor();
+      await page.locator("#limits li", { hasText: `it would be ${value(`${id}-if-worse`)} of 100 for everyone, and not ${value(`${id}-everyone`)}.` }).waitFor();
     }
     await goTo(page, { scene: "answer", question: "knee-night" });
     await answered(page);
@@ -174,7 +175,7 @@ export function answer(world) {
       caption.hidden = line.hidden = !words;
       line.textContent = words;
     }, words);
-    const line = "That is on the page already.", three = `No AI is set up, so I matched your words one by one. I may have missed something. ${line}`;
+    const line = "That is on the page already.", three = `No AI here: I matched words. ${line}`;
     for (const [view, ...parts] of [["#answer", ".next .btn", ".switch"], ["#pain", ".next .btn"]]) {
       if (view === "#pain") {
         await pain(page).click();

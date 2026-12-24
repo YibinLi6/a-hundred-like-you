@@ -2,12 +2,14 @@
 
 import { Count } from "../../count/count.js";
 import { t } from "../../ui/translate.js";
+import { opensFridge } from "../fridge-asks.js";
 import { Partners } from "../partners.js";
 import { Visit } from "../visit.js";
 import { about } from "./about.js";
 import { comingBack } from "./again.js";
 import { answer } from "./answer.js";
 import { found, isHere } from "./found.js";
+import { fridge } from "./fridge.js";
 import { hospitalIn } from "./from-hospital.js";
 import { heard } from "./heard.js";
 import { listening } from "./listening.js";
@@ -62,12 +64,16 @@ export async function start({ stage, arrive, base, hospital = null }) {
     hearing: "",
     /** The questions about the visitor, round by round. A new goal can bring another round. */
     rounds: saved?.rounds ?? [],
-    /** Cards the guide has asked a desk for. */
-    brought: saved?.brought ?? [],
     /** How many messages there were when a hospital was last chosen, or found to be the wrong one. */
     hospitalAt: saved?.hospitalAt ?? 0,
     /** Whether the visitor has said that it is about themselves, whatever their words sound like. */
     forMe: saved?.forMe ?? false,
+    /** The page for the fridge: the month they chose, the request and what came back. See fridge-page.js. */
+    fridge: saved?.fridge ?? {},
+    keepFridge(news) {
+      Object.assign(this.fridge, news);
+      keep();
+    },
     /** Whose joint it is: "mum", or null for the visitor's own. It stays on this page, like the taps. */
     get whose() {
       return whose(this);
@@ -114,6 +120,7 @@ export async function start({ stage, arrive, base, hospital = null }) {
     afterTurn(turn) {
       const { scene, view } = this.places.now;
       this.hearing = "";
+      if (opensFridge(turn.text)) return this.places.go({ scene: "sheet", view: "fridge" });
       if (view === "listening" || view === "pictures") {
         const heard = visit.goals.some((goal) => goal.state === "heard");
         this.places.go(heard ? { scene: "heard" } : { scene, view: "pictures" });
@@ -203,6 +210,7 @@ export async function start({ stage, arrive, base, hospital = null }) {
       return null;
     }
     if (name === "how") return { scene: "arrive", part: name };
+    if (name === "/fridge") return { scene: "sheet", view: "fridge" };
     const question = visit.questions.get(name);
     if (!question) return null;
     if (visit.joint !== question.joint) visit.setJoint(question.joint);
@@ -212,7 +220,7 @@ export async function start({ stage, arrive, base, hospital = null }) {
 
   function keep() {
     const { agents } = page.voice;
-    memory.keep({ mark, visit: visit.snapshot(), agents: agents.snapshot(), rounds: page.rounds, brought: page.brought, hospitalAt: page.hospitalAt, forMe: page.forMe });
+    memory.keep({ mark, visit: visit.snapshot(), agents: agents.snapshot(), rounds: page.rounds, hospitalAt: page.hospitalAt, forMe: page.forMe, fridge: page.fridge });
   }
 
   // The page was loaded again while an AI was reading. Nobody has answered, so the words go back into the box, and count as not said.
@@ -239,7 +247,7 @@ export async function start({ stage, arrive, base, hospital = null }) {
   page.places = new Places({
     visit, fit, named,
     scenes: {
-      arrive: first, listening: listening(page), pictures: pictures(page), heard: heard(page), about: about(page), answer: answer(page), pain: pain(page), found: found(page), sheet: sheet(page),
+      arrive: first, listening: listening(page), pictures: pictures(page), heard: heard(page), about: about(page), answer: answer(page), pain: pain(page), found: found(page), sheet: sheet(page), fridge: fridge(page),
     },
     onGo: (place, before) => {
       page.voice.moved(place, before);
@@ -256,6 +264,7 @@ export async function start({ stage, arrive, base, hospital = null }) {
   addEventListener("pageshow", ({ persisted }) => { if (persisted && memory.isOld) location.reload(); });
   visit.on("change", keep);
   page.voice.agents.on("said", keep);
+  page.voice.agents.on("sent", keep); // "Who was asked" knows of it after a reload, too, whether or not an answer came
   page.voice.agents.on("offers", keep); // a "No" to an offer counts after a reload, too
   // Early, so that the desks are there when the guide wants to ask one.
   (hospital === null ? page.partners() : comesFrom(hospital)).catch(() => {});

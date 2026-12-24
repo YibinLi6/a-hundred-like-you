@@ -13,6 +13,8 @@ import { fileURLToPath } from "node:url";
 import { folderReader } from "../../kit/commands/places.mjs";
 import { parseCsv } from "../../kit/lib/csv.js";
 import { openRegion } from "../../kit/lib/open.js";
+import { textOf } from "../../kit/lib/text-file.js";
+import { answersFor, tableOf } from "../../sites/main/kit/js/your-file/table.js";
 import { findPython, NEEDS_PYTHON } from "../needs.mjs";
 import { quiet } from "../programs.mjs";
 
@@ -89,7 +91,9 @@ function csvOf(desk, joint) {
   const separator = pick([",", ";", "\t"], desk);
   const line = (values) => values.map((value) => (/[",;\t]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value)).join(separator);
   const people = EVERYBODY.filter((person) => person.Desk === desk && person.joint === joint);
-  return [COLUMNS, ...people.map((person) => COLUMNS.map((column) => person[column]))].map(line).join("\r\n");
+  const elsewhere = (person) => ({ ...person, Desk: person.Kind === "first" ? desk : "ELSEWHERE" }); // a row that doesn't count may be another desk's
+  const columns = COLUMNS.filter((column) => joint !== "knee" || !column.startsWith("kneel") || !/^(WE|ISL)/.test(desk)); // they are left out, so they need no column for it
+  return [columns, ...people.map(elsewhere).map((person) => columns.map((column) => person[column]))].map(line).join("\r\n");
 }
 
 /** Every cell of a question's table by name, in the order of the protocol: "no / 2+ / alone / yes". */
@@ -122,6 +126,8 @@ async function makeRegion() {
     const { status, said: first } = await publish(desk, program, "site");
     assert.equal(status, 1, "the first look writes nothing");
     assert.ok(first.includes(listNumber), `${program} shows another list number, or none:\n${first}`);
+    const seen = first.replace(/ +/g, " ");
+    for (const line of said.match(/^ +\S+ +([0-9a-f]{4} ){5} *\S.*$/gm)) assert.ok(seen.includes(line.replace(/ +/g, " ")), `${program} shows a desk in another way than ${line}`);
     const { status: second, said: then } = await publish(desk, program, "site", "--list", listNumber);
     assert.equal(second, 0, then);
   }));
@@ -248,6 +254,28 @@ test("both programs stop before a desk publishes the same people in a second edi
   }
 });
 
+test("both programs stop at a row that counts, but belongs to another desk", { skip }, async () => {
+  for (const desk of ["NORTH", "east"]) {
+    const lines = csvOf(desk, "knee").split("\r\n"), own = lines.find((line) => line.startsWith(desk));
+    write(`${desk}/strangers.csv`, [...lines, own.replace(desk, "WEST")].join("\r\n"));
+    const { status, said } = await run(DESKS[desk], "publish", "--private", `${desk}/desk.private.json`, "--roster", "roster.json", "--catalogue", "catalogue.json", "--answers", `knee=${desk}/strangers.csv`, "--answers", `hip=${desk}/hip.csv`, "--site", "site");
+    assert.equal(status, 1, said);
+    assert.match(said, /1 rows of .* belong to other desks|has rows of another desk than east/);
+    assert.doesNotMatch(said, /List number/);
+  }
+});
+
+test("the desk in Python stops when only some questions say which file they read", { skip }, async () => {
+  const { questions: [walk], ...rest } = JSON.parse(CATALOGUE_TEXT), mixed = { ...rest, questions: [{ ...walk, joint: "knee" }, { ...walk, id: "sit" }] };
+  write("mixed/catalogue.json", mixed);
+  write("mixed/roster.json", { ...ROSTER, catalogue: sha256(JSON.stringify(mixed)) });
+  writeKeys("mixed/desk.private.json", ROSTER.desks[0]);
+  write("mixed/knee.csv", blocks("csv")[0]);
+  const { status, said } = await run("python", "publish", "--private", "mixed/desk.private.json", "--roster", "mixed/roster.json", "--catalogue", "mixed/catalogue.json", "--answers", "knee=mixed/knee.csv", "--site", "mixed/site");
+  assert.equal(status, 1);
+  assert.match(said, /Stopped\. Some questions have a joint, and some have none\. Those without one would count nobody\./);
+});
+
 test("the desk in Python says what to do with a file in Windows letters, and shows nothing of what is in it", { skip }, async () => {
   const saved = `Before,After\nno,yes\nmüde,no\n`;
   write("windows/catalogue.json", CATALOGUE_TEXT);
@@ -259,6 +287,19 @@ test("the desk in Python says what to do with a file in Windows letters, and sho
     assert.equal(status, 1);
     assert.match(said, new RegExp(`Stopped\\. windows/${name}\\.csv is not in UTF-8\\. In Excel, choose "CSV UTF-8" when you save it\\.`));
     assert.doesNotMatch(said, /Before|yes|de,no/);
+  }
+});
+
+test("both programs clean a name in the same way, and refuse one that is too long or empty", { skip }, async () => {
+  for (const program of ["node", "python"]) {
+    await must(program, "keys", "--code", "N", "--name", " North  Clinic\n", "--out", `names/${program}`);
+    assert.equal(json("names", program, "desk.public.json").name, "North Clinic");
+    await must(program, "keys", "--code", "N", "--name", "😀".repeat(50), "--out", `names/${program}-50`);
+    for (const name of [" ", "x".repeat(101), "😀".repeat(51)]) {
+      const { status, said } = await run(program, "keys", "--code", "N", "--name", name, "--out", `names/${program}-none`);
+      assert.equal(status, 1, said);
+      assert.match(said, /between 1 and 100 signs/);
+    }
   }
 });
 
@@ -325,7 +366,10 @@ test("every value of the example in the protocol comes out the same with nothing
   assert.equal(ROSTER.catalogue, sha256(compact));
   isThere(`\n${roster}\n`, "the roster hash");
   isThere(`list number is \`${roster.slice(0, 40).match(/.{4}/g).join(" ")}\``, "the list number");
+  const [north] = ROSTER.desks;
+  isThere(`fingerprint of NORTH is\n\`${sha256(`${north.agree}.${north.sign}`).slice(0, 20).match(/.{4}/g).join(" ")}\``, "NORTH's fingerprint");
   for (const text of [PKCS_START, PKCS_MIDDLE]) isThere(`\`${text}\``, "a part of a private key");
+  isThere(`\nall ${keyPair("NORTH", "agree").pkcs8.length} bytes is\n\`${sha256(keyPair("NORTH", "agree").pkcs8)}\``, "the hash of a private key");
   for (const { code, agree, sign } of ROSTER.desks) {
     for (const [use, listed] of Object.entries({ agree, sign })) {
       isThere(`${`${code} ${use}`.padEnd(12)} ${numberOf(code, use)}\n`, "a private number");
@@ -397,6 +441,18 @@ test("both programs stop when a desk has more than its share in one cell, becaus
   }
 });
 
+test("the kit page makes a file for the desk in Python out of one with a title, other words, Windows letters and sums", { skip }, async () => {
+  const people = blocks("csv")[0].trim().split("\n").slice(1).map((line) => line.split(",")), say = { yes: "schön", no: "nein", "": "" };
+  const messy = ["Umfrage 2026;;", "Name;Vorher;Nachher", ...people.map(([was, is], i) => `Person ${i};${say[was]};${say[is]}`), "Summe;7;7"].join("\r\n");
+  const answers = { schön: "yes", nein: "no" }, words = { columns: { Before: "Vorher", After: "Nachher" }, answers: { Before: answers, After: answers } };
+  write("page/answers.csv", answersFor(JSON.parse(CATALOGUE_TEXT), tableOf(textOf(Buffer.from(messy, "latin1")).text), words));
+  write("page/catalogue.json", CATALOGUE_TEXT);
+  write("page/roster.json", ROSTER_TEXT);
+  writeKeys("page/desk.private.json", ROSTER.desks[0]);
+  await must("python", "publish", "--private", "page/desk.private.json", "--roster", "page/roster.json", "--catalogue", "page/catalogue.json", "--answers", "page/answers.csv", "--site", "page/site", "--list", sha256(JSON.stringify(ROSTER)).slice(0, 40));
+  assert.equal(sha256(readFileSync(at("page/site/north/tables/walk.bin"))), SIGNED.tables.walk);
+});
+
 for (const [program, missing] of [["node", false], ["python", skip]]) {
   test(`${path.basename(PROGRAMS[program][1])} writes the files of the example byte by byte`, { skip: missing }, async () => {
     const from = `example-${program}`, answers = ["no", "yes", "?"].flatMap((was) => ["no", "yes"].map((is) => [was.replace("?", ""), is]));
@@ -408,7 +464,8 @@ for (const [program, missing] of [["node", false], ["python", skip]]) {
       writeKeys(file, desk);
       const rows = COUNTS[code].flatMap((people, cell) => Array(people).fill(answers[cell].join()));
       write(`${from}/${code}.csv`, code === "NORTH" ? blocks("csv")[0] : ["Before,After", ...rows].join("\n"));
-      await must(program, "publish", "--private", file, "--roster", `${from}/roster.json`, "--catalogue", `${from}/catalogue.json`, "--answers", `${from}/${code}.csv`, "--site", `${from}/site`, "--list", number);
+      const typed = `  ${desk.name} counted its own  answers\nand published this desk. `; // both make one line of it
+      await must(program, "publish", "--private", file, "--roster", `${from}/roster.json`, "--catalogue", `${from}/catalogue.json`, "--answers", `${from}/${code}.csv`, "--site", `${from}/site`, "--list", number, "--statement", typed);
       const table = readFileSync(at(from, "site", code.toLowerCase(), "tables", "walk.bin"));
       assert.deepEqual(HIDDEN[code], HIDDEN[code].map((_, cell) => table.readUInt16LE(2 * cell)), code);
       assert.equal(table.length, 12);
