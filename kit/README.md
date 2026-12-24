@@ -223,10 +223,11 @@ from a folder or from its web address. Making the list and packing the region, s
 `desk.mjs`. The files are the same, so one region can have desks of both kinds. But stay with one of the two for
 a whole edition, because each keeps its own note of what it published.
 
-It does less than `desk.mjs`. Your file has to be in UTF-8, use the words of the catalogue, and have no line with
-sums. If yours is different, open it on [the kit page](https://a-hundred.like-you.workers.dev/kit/) together with
-your group's catalogue. The page writes a small `answers.csv` that this desk can read. It doesn't notice when best
-and worst are swapped in a column, and it gives no figures of a desk's own.
+It does less than `desk.mjs`. Your file has to be in UTF-8, use the words of the catalogue, and have one row for
+each patient and no line with sums. If yours is different, open it on [the kit
+page](https://a-hundred.like-you.workers.dev/kit/) together with your group's catalogue. The page writes a small
+`answers.csv` that this desk can read. It doesn't notice when best and worst are swapped in a column, and it gives
+no figures of a desk's own.
 
 Its first version was written from our documents alone, without a look at our code. What the documents lacked
 then is in [PROTOCOL.md](PROTOCOL.md) now, for all who want to write a program of their own.
@@ -324,7 +325,8 @@ on the day of surgery. The kit reads dates such as 2024-07-31, 7/31/2024, 31/7/2
 31-JUL-2024. The kit page finds all of this by itself and writes it into `words.json` for you.
 
 Are before and after in two files? Copy one below the other in Excel first, and add a column that says which
-is which.
+is which. Such a column also helps if your file only has the date of each survey. If that date is in `G2` and
+the day of surgery in `E2`, this makes it: `=IF(G2<=E2,"before",IF(G2-E2<300,"too early","after"))`.
 
 ### After a change
 
