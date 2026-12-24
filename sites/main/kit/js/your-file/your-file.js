@@ -63,7 +63,7 @@ export function startYourFile(part, { lock, messy }) {
   async function take(files) {
     if (files.length === 0) return;
     const [catalogues, own] = [true, false].map((wanted) => files.filter(({ name }) => /\.json$/i.test(name) === wanted));
-    if (catalogues.length > 1 || own.length > 1) return refuse("Please drop one file at a time, or your file together with your group's catalogue.");
+    if (catalogues.length > 1 || own.length > 1) return refuse("Please drop one file at a time, or your file together with your group's catalogue. Are before and after in two files? Copy one below the other first, with a column that says which is which.");
     for (const chosen of [...catalogues, ...own]) {
       const { name } = chosen;
       if (chosen.size > LARGEST) return refuse(`${name} is too large for a web page. The kit itself can read it, on your own computer.`);

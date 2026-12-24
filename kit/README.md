@@ -80,14 +80,14 @@ them were not held back any more after the operation.
 You may have the answers already. Since 1 July 2024, hospitals in Medicare's Inpatient Quality Reporting
 program have to ask patients before and after a planned first hip or knee replacement with a hospital stay:
 in the 90 days before surgery, and again 300 to 425 days after it. That goes for patients of 65 or over in
-fee-for-service Medicare, and at least half of their answers have to be complete. More about it is on
+fee-for-service Medicare, and for at least half of them the answers have to be complete. More about it is on
 [this page](https://www.aaos.org/registries/quality-collaborations/iqr-resources) of the American Academy of
 Orthopaedic Surgeons and in [these
 slides](https://www.aahks.org/wp-content/uploads/2024/11/Health-Policy-Fellow-Update-PRO-PM-AAHKS-Plate-10-29-24.pdf)
 of the American Association of Hip and Knee Surgeons. With this kit, hospitals can count such answers together,
 and tell the next patient how it went for people like them.
 
-Here are three made-up US hospitals with new knees, a year after surgery:
+Here are three made-up US hospitals, and how their patients were about a year after they got a new knee:
 
 ```console
 $ node examples/knees-us/run.mjs
@@ -105,8 +105,8 @@ row for each survey and a date of birth instead of an age, and one of them write
 - **The questions are not in it.** The three topics also come up in the questionnaire
   [KOOS, JR.](https://www.hss.edu/files/hss-koos-jr.pdf), which nobody may change. Ask your patients with the
   original.
-- **Real answers of this kind are not public.** For those we suggest at least ten hospitals and
-  [noise](#noise-for-data-that-is-not-public). The example has neither, to keep it short.
+- **Real answers of this kind are not public.** For those we suggest at least ten hospitals, and
+  [noise](#noise-for-data-that-is-not-public) protects people as well. The example has neither, to keep it short.
 
 ## From a CSV to a published region
 
@@ -695,7 +695,8 @@ only to try things out. Whoever runs the page could keep a copy of the keys.
 
 ## Licence
 
-Apache License 2.0, see [LICENSE](LICENSE). The answers of the eye clinics are made up and free to use.
+Apache License 2.0, see [LICENSE](LICENSE). The answers of the eye clinics and of the three US hospitals are
+made up and free to use.
 
 `examples/veins` contains information from NHS Digital, now part of NHS England, licensed under the
 current version of the [Open Government

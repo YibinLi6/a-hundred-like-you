@@ -362,7 +362,7 @@ test("a file can be dropped anywhere, and what is no table is named for what it 
     for (const kind of ["dragover", "drop"]) document.querySelector("h1").dispatchEvent(new DragEvent(kind, { dataTransfer, bubbles: true, cancelable: true }));
   }, files);
   await drop([{ name: "a.csv", content: "A,B\n1,2\n" }, { name: "b.csv", content: "A,B\n1,2\n" }]);
-  await until(page, "problem", "Please drop one file at a time, or your file together with your group's catalogue.");
+  await until(page, "problem", "Please drop one file at a time, or your file together with your group's catalogue. Are before and after in two files?");
   await drop([{ name: "report.csv", content: "%PDF-1.7" }]);
   await until(page, "problem", "This is a PDF.");
   assert.equal(await page.evaluate(() => document.activeElement.dataset.problem), "", "the sentence has the focus");
