@@ -75,8 +75,8 @@ that the words are really theirs. *Keep* or *Not this*.
 If nobody was ever asked about something, such as dancing at a wedding, the page says so and offers the
 closest question. The wish itself goes on the page for the appointment.
 
-Somebody who writes about their mother is asked about her: "Can your mother kneel down and get up again
-now?"
+Somebody who writes about their mother is asked about her. "Answer for your mother" stands above each question,
+and the figure is of a hundred people like her.
 
 ### A few short questions
 
@@ -93,7 +93,7 @@ Twelve people in colour kneel and plant tulips, thirty pale ones kneel, and the 
 
 - **Who that is.** "Counted from 10,068 women with a disability who could not kneel down and get up again
   before the operation." Every underlined word can be tapped and changed.
-- **How sure.** "Give or take: 11 to 14. One in four who had the operation is counted."
+- **How sure.** "Give or take: 10 to 15. One in four who had the operation is counted."
 - **Everyone.** One tap, and 30 kneel. Then back.
 - **The pain.** It is what brings most people to the surgeon, so it stands under every answer: 88 of 100
   had less than before.
@@ -102,13 +102,30 @@ Twelve people in colour kneel and plant tulips, thirty pale ones kneel, and the 
 
 Below that the visitor finds how easily it went, what else went well and what went wrong, research on what
 might help, their own hospital's figure with what would be usual there, and official advice on the first
-weeks at home. *Read this aloud* reads the answer.
+weeks at home. *Read this aloud* reads the answer, with a voice that is on the visitor's own computer. A
+voice on the internet would get to know what they tapped.
 
 ### A page for the appointment
 
 One sheet of paper for the visitor and the surgeon: the goals in the visitor's words, the counts, a few
 questions with room to write down the answers, and where each figure comes from. Visitors who write in
 another language get each question in that language and in English.
+
+### A page for the fridge
+
+What do I have to do, and when? One printed page says it for the months around the operation, from the month
+before it to half a year after. Each line is one short instruction with a box to tick, and at its end stands
+the website that said it.
+
+Several websites fill it in together. The visitor reads the words that would go out and taps once. Then our
+recovery desk and our evidence desk answer, the desks of 256 hospitals say how it went for people like the
+visitor, and whoever gardens and wants to kneel also gets a line from Sow Clock, a website of another team.
+Its name has a frame, because we don't run that website and haven't checked it. No AI is needed: code words
+the request, and code answers it.
+
+When to call 999 and 111 stands at the foot of the page before anybody has been asked. A website that does not
+answer is left out, the page says so, and it is good without it. Somebody who tells the month of the operation
+reads *February* and *June* instead of *before it* and *3 months*.
 
 ### In another language
 
@@ -120,7 +137,8 @@ ten languages. An AI translated the page, and no person has read it yet. The pag
 ### When it can't wait
 
 If somebody writes of chest pain, a leaking wound or not wanting to live, no AI is asked first. The number
-to call fills the window, and a tap dials it.
+to call fills the window, and a tap dials it. No list of words knows every way to say it, so the first screen
+names 999 for everybody.
 
 ## The agents
 
@@ -156,10 +174,11 @@ used up, the page says so. Then the page works by tapping, and typed English is 
 knows. The figures are the same, because no AI ever counts.
 
 The guide still offers to ask our evidence desk and our recovery desk, in the same words and only after a
-yes. A question typed for one of them goes there, too. But no agent takes part then: code on our page sends
-the words, and code on the desk's side finds the cards. *Who was asked* says so. The same way is taken when
-an AI fails after the yes, so the visitor gets an answer and not an error. Other teams' websites need an AI,
-so the guide doesn't offer them then.
+yes. A question typed for one of them goes there, too. But no agent takes part then: code on our page
+sends the words, and code on the desk's side finds the cards. *Who was asked* says so. The same way is
+taken when an AI fails after the yes, so the visitor gets an answer and not an error. The agents of other
+teams' websites need an AI, so the guide doesn't offer them then. The page for the fridge works in full:
+it asks Sow Clock for nothing but its list of plants, and code can do that.
 
 The desks still answer on their own pages, and a hospital's desk still asks the others. Visitors can also use
 a key of their own, which goes straight to the company it belongs to, or a model on their own computer.
@@ -172,7 +191,8 @@ crowd is the same from the first screen to the last. Every goal has a colour tha
 
 - Large type: Jost. Text: Atkinson Hyperlegible, made for people who see badly. Both are free, and
   they come from our own address.
-- Text is 20 px or more with a contrast of 7:1, and buttons are 56 px or more.
+- Text is 20 px or more with a contrast of 7:1, and buttons are 56 px or more. Only the small print on the
+  page for the appointment is 18 px.
 - Everything works by keyboard and with a screen reader, and stands still for those who ask their
   computer for less movement.
 - The guide speaks in captions under the picture, like subtitles. What it said before is one tap away.
@@ -185,8 +205,11 @@ don't know something, we say so.
 ## What the page says about its limits
 
 - These people answered both times and could be matched to their hospital record: about one in four of
-  those operated on. Those who did badly may have answered less, or more. We can't tell. Younger people,
-  people from poorer areas and people who are not white answered less often.
+  those operated on. Nobody knows how the others did. People who needed help with the form did worse than
+  others who started out alike. If the missing people had done that much worse, it would be 25 of 100 for
+  everyone who was asked about kneeling, and not 30. The page says this number for each goal
+  ([`who_answers.json`](../research/results/who_answers.json)). Younger people, people from poorer areas and
+  people who are not white answered less often.
 - The answers are from about six months after surgery. Many people go on improving after that.
 - Nobody here was left without surgery, so this can't say what waiting would do.
 - It was the first time that this joint was replaced. The records don't say whether a knee was full or

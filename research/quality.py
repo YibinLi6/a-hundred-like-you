@@ -202,7 +202,7 @@ def main():
                                       "that someone could be recognised.", **withheld()},
         faults={
             "in_plain_words": "These answers don't fit what the same people say on the rest of the form. We don't know why. It "
-                              "says nothing about care at these hospitals. faults.md describes each one for NHS England.",
+                              "says nothing about care at these hospitals. faults.md describes each one.",
             "found": faults, "effect_on_the_figures": effect,
             "not_left_out_yet": not_done},
         search_for_more={

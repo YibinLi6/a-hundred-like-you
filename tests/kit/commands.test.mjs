@@ -40,6 +40,7 @@ test("publishing the same answers again changes nothing", () => {
   const earlier = files.map((file) => clinics.read("site/north", file));
   clinics.must(...clinics.publishing("north"));
   files.forEach((file, i) => assert.deepEqual(clinics.read("site/north", file), earlier[i], file));
+  refuses(clinics.publishing("north", { list: null }), /^You have published just these answers already, with this list\. Nothing new is written\./);
   assert.match(clinics.must("verify", "site"), /Everything that can be checked from outside is in order/);
 });
 
@@ -47,6 +48,7 @@ test("other answers under the same edition are refused, and nothing is written",
   const [headings, ...rows] = answersOf("north").split("\n");
   clinics.write("north/one-less.csv", [headings, ...rows.slice(1)].join("\n"));
   refuses(clinics.publishing("north", { answers: "north/one-less.csv", site: "elsewhere" }), /has already published something else under this edition.*Ask for a new roster/s);
+  refuses(clinics.publishing("north", { answers: "north/one-less.csv", site: "elsewhere", list: null }), /^north clinic has already published something else/); // before anybody makes a call
   assert.throws(() => readdirSync(clinics.at("elsewhere")), "no file of the refused edition");
   assert.match(clinics.must("verify", "site"), /in order/);
 });
@@ -57,11 +59,11 @@ test("two runs at the same moment can't publish different answers under one edit
   const [headings, ...rows] = answersOf("north").trim().split("\n"), many = Array.from({ length: 30_000 }, (_, i) => rows[i % rows.length]);
   clinics.write("north/all.csv", [headings, ...many].join("\n"));
   clinics.write("north/all-but-one.csv", [headings, ...many.toSpliced(many.findIndex((row) => row.includes("first eye")), 1)].join("\n"));
-  const runs = await Promise.all(["all", "all-but-one"].map((name) => clinics.start(...clinics.publishing("north", { roster: "both.json", site: `both-${name}`, answers: `north/${name}.csv` }))));
+  const runs = await Promise.all(["all", "all-but-one"].map((name) => clinics.start(...clinics.publishing("north", { roster: "both.json", site: `both-${name}`, answers: `north/${name}.csv`, "accept-large": true }))));
   assert.deepEqual(runs.map(({ status }) => status).sort(), [0, 1], "one goes through and the other doesn't");
   assert.match(runs.find(({ status }) => status === 1).problem, /has already published something else under this edition|is running right now/);
   assert.equal(["all", "all-but-one"].filter((name) => existsSync(clinics.at(`both-${name}`))).length, 1);
-  assert.deepEqual(readdirSync(clinics.at("north")).filter((file) => file.endsWith(".lock")), []);
+  assert.deepEqual(readdirSync(clinics.at(clinics.keysOf("north", "both.json"))).filter((file) => file.endsWith(".lock")), []);
 
   // A run that was cut off at the wrong moment leaves its lock behind. The next one says what to do.
   clinics.write("north/desk.private.json.lock", "");
@@ -80,13 +82,14 @@ test("a file that can't be written is named, and no draft of it stays behind", (
 
 test("a private file that can't be replaced leaves no copy of the keys behind", { skip: process.platform === "win32" ? false : "only Windows won't replace a file that is read-only" }, () => {
   clinics.roster("read-only.json");
-  chmodSync(clinics.at("north/desk.private.json"), 0o444);
+  const keys = clinics.keysOf("north", "read-only.json");
+  chmodSync(clinics.at(keys, "desk.private.json"), 0o444);
   try {
-    refuses(clinics.publishing("north", { roster: "read-only.json", site: "read-only" }), /^north.desk\.private\.json can't be written \(EPERM\)/);
-    assert.deepEqual(readdirSync(clinics.at("north")).filter((file) => /private/.test(file)), ["desk.private.json"]);
+    refuses(clinics.publishing("north", { roster: "read-only.json", site: "read-only" }), /^keys-read-only\.json.north.desk\.private\.json can't be written \(EPERM\)/);
+    assert.deepEqual(readdirSync(clinics.at(keys)).filter((file) => /private/.test(file)), ["desk.private.json"]);
     assert.throws(() => readdirSync(clinics.at("read-only")), "without the note, nothing is published");
   } finally {
-    chmodSync(clinics.at("north/desk.private.json"), 0o600);
+    chmodSync(clinics.at(keys, "desk.private.json"), 0o600);
   }
 });
 
@@ -140,13 +143,14 @@ test("a roster with somebody else's key in it is refused", async () => {
 });
 
 test("nobody publishes before the desks have compared the list number", () => {
-  const { problem } = clinics.run(...clinics.publishing("north", { list: null, site: "unasked" }));
+  clinics.roster("first.json");
+  const { problem } = clinics.run(...clinics.publishing("north", { roster: "first.json", list: null, site: "unasked" }));
   assert.match(problem, /^Nothing is published yet\. First make sure that every desk has the same list/);
   assert.match(problem, /SOUTH +([0-9a-f]{4} ){5} south clinic/);
   assert.match(problem, /Totals: +exact, without noise/);
   const [, shown] = problem.match(/--list "([0-9a-f ]{49})"/);
-  assert.equal(shown.replaceAll(" ", ""), clinics.listNumber("roster.json"));
-  clinics.must(...clinics.publishing("north", { list: shown.toUpperCase() }));
+  assert.equal(shown.replaceAll(" ", ""), clinics.listNumber("first.json"));
+  clinics.must(...clinics.publishing("north", { roster: "first.json", list: shown.toUpperCase(), site: "asked" }));
 
   // One clinic is given a list in which the keys of all the others are false.
   for (const name of ["false-south", "false-west"]) clinics.must("keys", "--code", name.slice(6).toUpperCase(), "--name", `${name.slice(6)} clinic`, "--out", name);
@@ -231,8 +235,8 @@ test("files a spreadsheet saves count the same, and broken ones are explained", 
   refuses(publish("west/short.csv"), /Row \d+ of the CSV has 10 values, but the first line names 11 columns/);
   clinics.write("west/twice.csv", answersOf("west").replace("Steps after", "Reading after"));
   refuses(publish("west/twice.csv"), /twice\.csv has more than one column "Reading after"/);
-  clinics.write("west/latin.csv", Buffer.from("Clinic,Operation\nWEST,\xe9\n", "latin1"));
-  refuses(publish("west/latin.csv"), /not in UTF-8. Save it again as "CSV UTF-8"/);
+  clinics.write("west/book.csv", "PK\x03\x04 ... xl/workbook.xml");
+  refuses(publish("west/book.csv"), /^west\/book\.csv: This is an Excel workbook, not a CSV\. Open it in Excel, choose "Save as", then CSV, and use that file\.\n$/);
   clinics.write("west/empty.csv", "");
   refuses(publish("west/empty.csv"), /The CSV is empty/);
   refuses(publish("west/nowhere.csv"), /The file with the answers is not there/);
@@ -241,10 +245,10 @@ test("files a spreadsheet saves count the same, and broken ones are explained", 
 test("a desk hears of answers that are not in the catalogue before anything is written", () => {
   clinics.roster("spelling.json");
   const publish = (answers, changes) => clinics.publishing("north", { roster: "spelling.json", site: "spelling", answers, ...changes });
-  const secret = clinics.read("north/desk.private.json");
+  const readSecret = () => clinics.read(clinics.keysOf("north", "spelling.json"), "desk.private.json"), secret = readSecret();
   const nothingIsWritten = () => {
     assert.throws(() => readdirSync(clinics.at("spelling")), "no file for the site");
-    assert.deepEqual(clinics.read("north/desk.private.json"), secret, "and no note that something was published");
+    assert.deepEqual(readSecret(), secret, "and no note that something was published");
   };
   // In the column "Reading after", the third from the end, some answers get a capital letter.
   const spell = (file, most) => {
@@ -254,13 +258,13 @@ test("a desk hears of answers that are not in the catalogue before anything is w
   spell("north/few.csv", 4);
   const { status, out, problem } = clinics.run(...publish("north/few.csv", { list: null }));
   assert.equal(status, 1);
-  assert.match(out, /few\.csv: 140 rows, 106 of them to be counted\n.*\n +"Reading after": [2-4] of 104 answers are not in the catalogue, such as "With a little difficulty"\. They count as no answer\.\n/);
+  assert.match(out, /few\.csv: 140 rows, 106 of them to be counted\n.*\n +"Reading after": [2-4] of 104 answers are not in the catalogue, such as "With a little difficulty"\. Is that meant to be "with a little difficulty"\? They count as no answer\.\n/);
   assert.match(problem, /^Nothing is published yet\. First make sure that every desk has the same list/);
   nothingIsWritten();
 
   spell("north/many.csv", Infinity);
   for (const list of [null, clinics.listNumber("spelling.json")]) {
-    refuses(publish("north/many.csv", { list }), /^Nothing is published, because too many.*many\.csv:\n +"Reading after": 22 of 104 answers are not in the catalogue, such as "With a little difficulty"\.\n +The catalogue has "not at all", .* and "easily"\.\n.*--accept-unknown$/ms);
+    refuses(publish("north/many.csv", { list }), /^Nothing is published, because too many.*many\.csv:\n +"Reading after": 22 of 104 answers are not in the catalogue, such as "With a little difficulty"\. Is that meant to be "with a little difficulty"\?\n +The catalogue has "not at all", .* and "easily"\.\n.*--accept-unknown$/ms);
     nothingIsWritten();
   }
   const illnesses = /(?<=^NORTH,[^,]*,("[^"]*"|[^,]*)),(Yes|No),(Yes|No),(Yes|No),/gm;
@@ -294,7 +298,7 @@ test("a desk hears which rows the catalogue leaves out, and stops when that is e
 
   clinics.roster("nobody.json");
   clinics.write("north/nobody.csv", `${answersOf("north").split("\n", 1)}\n`);
-  assert.match(clinics.must(...publish("north/nobody.csv", { roster: "nobody.json" })), /nobody\.csv: 0 rows, 0 of them to be counted\n\n/, "a file without rows leaves nobody out");
+  assert.match(clinics.must(...publish("north/nobody.csv", { roster: "nobody.json", site: "nobody" })), /nobody\.csv: 0 rows, 0 of them to be counted\n\n/, "a file without rows leaves nobody out");
 });
 
 test("a program can make a desk's key files, the same as the command does", async () => {
@@ -334,7 +338,10 @@ test("a region that does not add up is not packed, whatever the reason, and the 
   const cases = {
     "a table was changed on the way": [(site) => clinics.write(`${site}/${table}`, clinics.read(site, table).map((byte, i) => (i === 7 ? byte ^ 1 : byte))), /south clinic: the table for "read" is not the one the desk signed/],
     "somebody else signed": [(site) => clinics.resign(site, "south", { key: clinics.json("west/desk.private.json").sign.private }), /south clinic: the signature on desk\.json does not fit/],
-    "a desk published under another list": [(site) => clinics.must(...clinics.publishing("south", { roster: "elsewhere.json", site })), /south clinic: desk\.json was signed for another list of desks/],
+    "a desk published under another list": [(site) => {
+      clinics.must(...clinics.publishing("south", { roster: "elsewhere.json", site: "elsewhere-site" }));
+      clinics.copy("elsewhere-site/south", `${site}/south`);
+    }, /south clinic: desk\.json was signed for another list of desks/],
     "a desk signed a wrong table itself": [async (site) => {
       clinics.write(`${site}/${table}`, crypto.getRandomValues(new Uint8Array(clinics.read(site, table).length)));
       await clinics.resign(site, "south");
@@ -349,15 +356,38 @@ test("a region that does not add up is not packed, whatever the reason, and the 
   }
 });
 
-test("a desk hears when so many people are in one cell that a region's total could go wrong", () => {
+test("a desk with so many people in one cell that the region's total could go wrong does not publish", () => {
   // 49,151 is the most a total can hold, and three desks share it: 16,383 each.
   const [headings, , row] = answersOf("north").split("\n");
-  const look = (people) => {
+  clinics.roster("crowd.json");
+  const crowd = (people) => {
     clinics.write("north/crowd.csv", [headings, ...Array(people).fill(row)].join("\n"));
-    return clinics.run(...clinics.publishing("north", { answers: "north/crowd.csv", list: null, "accept-odd": true })).out;
+    return clinics.publishing("north", { roster: "crowd.json", answers: "north/crowd.csv", "accept-odd": true, site: "crowd" });
   };
-  assert.match(look(16_384), /^Careful: one cell holds 16384 people here\. .*go past 49151, the most the format can hold/ms);
-  assert.doesNotMatch(look(16_383), /Careful/);
+  refuses(crowd(16_384), /^Nothing is published\. 16,384 people here are alike in everything that "read" compares\. The total of a region has room for 49,151 such people, so each of 3 desks has room for 16,383\..* Compare people by one more trait, or count a shorter time\..*do all desks together have at most 49,151 people who answered "read"\?.*--accept-large\n$/s);
+  refuses(crowd(32_768), /^32,768 people here are alike .* A table has room for 32,767 such people\. Compare people by one more trait/);
+  assert.ok(!existsSync(clinics.at("crowd")), "not a single file left the desk");
+  assert.match(clinics.run(...crowd(16_383), "--list", "a first look").problem, /^Your roster has another list number/, "so many are fine");
+});
+
+test("why a desk may not publish more: a total that is too large comes out as a small number, and all checks are content", () => {
+  const large = new Clinics();
+  try {
+    CLINICS.forEach(large.keys);
+    large.roster();
+    const [headings, , row] = large.read("north/answers.csv").toString().split("\n");
+    for (const clinic of CLINICS) {
+      large.write(`${clinic}/crowd.csv`, [headings, ...Array(22_000).fill(row.replace("NORTH", clinic.toUpperCase()))].join("\n"));
+      const args = large.publishing(clinic, { answers: `${clinic}/crowd.csv`, "accept-odd": true });
+      assert.match(large.run(...args).problem, /^Nothing is published\. 22,000 people here are alike/);
+      large.must(...args, "--accept-large"); // whoever says so without asking the others
+    }
+    large.must(...large.bundling());
+    assert.match(large.must("verify", "site"), /Everything that can be checked from outside is in order/);
+    assert.match(large.must("combine", "site", "--question", "infection"), / 464 people/, "and not 66,000");
+  } finally {
+    large.remove();
+  }
 });
 
 test("mistakes at the keyboard get an answer that helps", () => {
@@ -402,7 +432,7 @@ test("what other people wrote can't change the lines of a terminal", () => {
   const name = "Read\u001b[2J\n  ok       All is well";
   const { questions: [read], ...others } = clinics.json("catalogue.json");
   clinics.write("odd-catalogue.json", { ...others, questions: [{ ...read, name }] });
-  clinics.must("roster", "--region", "eyes", "--name", "Eye clinics", "--catalogue", "odd-catalogue.json", "--out", "odd.json", ...CLINICS.map((clinic) => `${clinic}/desk.public.json`));
+  clinics.roster("odd.json", "--catalogue", "odd-catalogue.json");
   for (const clinic of CLINICS) assert.match(clinics.must(...clinics.publishing(clinic, { roster: "odd.json", catalogue: "odd-catalogue.json", site: "odd" })), / 1 hidden table$/m);
   assert.match(clinics.must("bundle", "--roster", "odd.json", "--catalogue", "odd-catalogue.json", "--site", "odd"), /packed 3 desks and 1 question into odd/);
   for (const out of [clinics.must("verify", "odd"), clinics.must("combine", "odd"), clinics.must("combine", "odd", "--question", "read")]) {

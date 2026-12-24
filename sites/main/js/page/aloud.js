@@ -4,9 +4,10 @@ import { el, fill } from "../../ui/dom.js";
 import { spokenNow, t } from "../../ui/translate.js";
 
 const speech = globalThis.speechSynthesis;
+/** Voices on the internet are left out: a server would get the words, and with them what the visitor has tapped about themselves. */
 const voice = () => {
-  const voices = speech?.getVoices() ?? [], { region, code } = spokenNow();
-  return voices.find(({ lang, localService }) => lang === region && localService) ?? voices.find(({ lang }) => lang === region) ?? voices.find(({ lang }) => lang.startsWith(code));
+  const here = (speech?.getVoices() ?? []).filter(({ localService }) => localService), { region, code } = spokenNow();
+  return here.find(({ lang }) => lang === region) ?? here.find(({ lang }) => lang.startsWith(code));
 };
 
 export function aloud() {

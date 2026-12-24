@@ -2,7 +2,7 @@
 // stops at everything else, which is right for a tool that counts patients. Here somebody only wants
 // to try it, so the page puts right what can safely be put right, and says so each time.
 
-import { parseCsv, PlainError } from "../kit.js";
+import { columnsIn, inTheirWords, PlainError, sumsIn } from "../kit.js";
 
 const SEPARATORS = { ";": "Semicolons", "\t": "Tabs", "|": "Upright strokes", ",": "Commas" };
 const number = (value) => value.toLocaleString("en-GB");
@@ -10,8 +10,8 @@ const number = (value) => value.toLocaleString("en-GB");
 /**
  * Reads a table.
  *
- * :return: { headings, rows, notes, tidy }. `rows` are lists of values without spaces around them.
- *   `tidy` is the table as a CSV the kit can read, or null if the kit can read the file as it is.
+ * :return: { headings, rows, notes, spaced }. `rows` are lists of values without spaces around them. `spaced`
+ *   is a list of { heading, raw, text } for those that had some, because the kit's command takes a file as it is
  */
 export function tableOf(text) {
   const notes = [];
@@ -31,14 +31,17 @@ export function tableOf(text) {
 
   const [head, ...below] = filled.slice(top);
   if (below.length === 0) throw new PlainError("The file has column names, but no rows below them.");
-  const wide = widthOf(head.cells, below);
+  const sums = sumsIn(below.map(({ cells }) => cells)), people = below.filter((_, at) => sums.every((sum) => sum.at !== at));
+  if (people.length === 0) throw new PlainError("The file has column names, but no rows below them.");
+  const wide = widthOf(head.cells, people);
   const headings = namesOf(head.cells.slice(0, wide), notes);
-  const rows = evenRows(below, wide, notes);
+  const { rows, spaced } = evenRows(people, wide, notes);
   refuseMissingNames(headings, rows);
+  for (const { at, word } of sums) notes.push(`Line ${below[at].line} begins with "${word}" and has only numbers behind it. It holds sums and is no person, so it is left out.`);
 
   const empty = lines.length - filled.length;
   if (empty > 0) notes.push(empty === 1 ? "One empty line is left out." : `${number(empty)} empty lines are left out.`);
-  return { headings, rows, notes, tidy: kitReads(text, headings, rows) ? null : toCsv(headings, rows) };
+  return { headings, rows, notes, spaced: spaced.map(({ at, ...value }) => ({ heading: headings[at], ...value })) };
 }
 
 /** The sign that cuts the first lines most evenly. A tie goes to the rarer sign: commas are also in numbers. */
@@ -91,6 +94,7 @@ function usual(numbers) {
 }
 
 const isBlank = (cell) => cell === undefined || cell.trim() === "";
+const withoutSpaces = (cell) => cell.replace(/\s+/g, " ").trim();
 
 /** Columns at the right end without a name and without a single value do not exist. */
 function widthOf(head, below) {
@@ -102,7 +106,7 @@ function widthOf(head, below) {
 function namesOf(cells, notes) {
   const seen = new Map();
   return cells.map((cell, i) => {
-    const name = cell.replace(/\s+/g, " ").trim();
+    const name = withoutSpaces(cell);
     if (name === "") {
       notes.push(`Column ${i + 1} has no name. We call it "Column ${i + 1}".`);
       return `Column ${i + 1}`;
@@ -116,18 +120,21 @@ function namesOf(cells, notes) {
 }
 
 function evenRows(lines, wide, notes) {
-  const uneven = [];
-  const rows = [];
+  const uneven = [], rows = [], spaced = new Map();
   for (const { line, cells } of lines) {
     if (cells.length < wide || cells.slice(wide).some((cell) => cell.trim() !== "")) uneven.push(line);
-    else rows.push(cells.slice(0, wide).map((cell) => cell.replace(/\s+/g, " ").trim()));
+    else rows.push(cells.slice(0, wide).map((raw, at) => {
+      const text = withoutSpaces(raw);
+      if (text !== raw) spaced.set(`${at} ${raw}`, { at, raw, text });
+      return text;
+    }));
   }
   if (uneven.length > lines.length / 5) {
     throw new PlainError(`Too many rows don't fit the column names: ${number(uneven.length)} of ${number(lines.length)} have too many or too few values. The first is line ${uneven[0]}. Often an answer holds a separator itself. Such an answer needs quotation marks around it.`);
   }
   if (uneven.length === 1) notes.push(`Line ${uneven[0]} has too many or too few values, so it is left out.`);
   if (uneven.length > 1) notes.push(`${number(uneven.length)} rows have too many or too few values, so they are left out. The first is line ${uneven[0]}.`);
-  return rows;
+  return { rows, spaced: [...spaced.values()] };
 }
 
 /** If the "names" are answers that come up again below them, the file has no line with names. */
@@ -138,18 +145,31 @@ function refuseMissingNames(headings, rows) {
   }
 }
 
-/** Whether the kit gets the same table out of the untouched file. */
-function kitReads(text, headings, rows) {
-  try {
-    const sheet = parseCsv(text);
-    return sheet.columns.size === headings.length && sheet.rows.length === rows.length
-      && headings.every((name, i) => sheet.columns.get(name) === i)
-      && rows.every((row, r) => row.every((value, i) => value === sheet.rows[r][i]));
-  } catch (error) {
-    if (error instanceof PlainError) return false;
-    throw error;
-  }
+/** The table under the names that the kit goes by. */
+export const sheetOf = ({ headings, rows }) => ({ name: "your file", columns: new Map(headings.map((heading, i) => [heading, i])), rows });
+
+/**
+ * What a desk needs of the visitor's file, and no more: the columns that the catalogue reads, in its own
+ * words. Names and dates of birth stay behind. Every program for a desk can read this CSV.
+ */
+export function answersFor(catalogue, table, words) {
+  const { columns, rows } = inTheirWords(sheetOf(table), words), headings = [...columnsIn(catalogue).keys()].filter((name) => columns.has(name));
+  const places = headings.map((name) => columns.get(name));
+  return toCsv({ headings, rows: rows.map((row) => places.map((at) => row[at])) });
+}
+
+/**
+ * The visitor's words for the kit's command. It reads the file as it is, so it also has to hear that
+ * "no trouble " with a space behind it is "no trouble", which rows belong together, and what an age is made from.
+ */
+export function wordsForTheFile(catalogue, { spaced, visits, ages = {} }, { columns, answers }) {
+  const all = [...columnsIn(catalogue).keys()].map((name) => {
+    const own = spaced.filter(({ heading }) => heading === (columns[name] ?? name)).map(({ raw, text }) => [raw, answers[name]?.[text] ?? text]);
+    return [name, { ...answers[name], ...Object.fromEntries(own) }];
+  });
+  const read = new Set(all.map(([name]) => columns[name] ?? name)), needed = Object.entries(ages).filter(([name]) => read.has(name));
+  return { ...(visits && { visits }), ...(needed.length > 0 && { ages: Object.fromEntries(needed) }), columns, answers: Object.fromEntries(all.filter(([, meant]) => Object.keys(meant).length > 0)) };
 }
 
 const quoted = (value) => (/[",\r\n]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value);
-const toCsv = (headings, rows) => [headings, ...rows].map((row) => `${row.map(quoted).join(",")}\r\n`).join("");
+export const toCsv = ({ headings, rows }) => [headings, ...rows].map((row) => `${row.map(quoted).join(",")}\r\n`).join("");

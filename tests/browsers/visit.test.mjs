@@ -14,9 +14,10 @@ import assert from "node:assert/strict";
 import path from "node:path";
 import { after, before, describe, test } from "node:test";
 import { parseArgs } from "node:util";
-import { chromium, firefox, webkit } from "playwright-core";
+import { firefox, webkit } from "playwright-core";
 import { inRoot, readJson } from "../../tools/files.mjs";
 import { faults } from "../check/helpers/layout.mjs";
+import { openChrome } from "../chrome.mjs";
 import { NEEDS_DATA } from "../needs.mjs";
 import { tabTo } from "../page/helpers/ears.mjs";
 import { openSlips } from "../page/helpers/offers.mjs";
@@ -26,7 +27,7 @@ const { values: options } = parseArgs({ options: { url: { type: "string" }, in: 
 const facts = await readJson(inRoot("shared", "catalogue", "facts.json"));
 
 const BROWSERS = {
-  chrome: { name: "Chrome", launch: () => chromium.launch({ channel: "chrome" }) },
+  chrome: { name: "Chrome", launch: () => openChrome() },
   webkit: { name: "Safari's engine", launch: () => webkit.launch() },
   firefox: { name: "Firefox", launch: () => firefox.launch() },
 };
@@ -177,7 +178,7 @@ function visit(visitor, screen) {
   const on = `on ${SCREENS[screen].name}`;
 
   test(`from the first screen to the sheet, ${on}`, async (t) => {
-    const { page, step } = await openWindow(t, visitor, screen), next = page.locator("#heard").getByRole("button", { name: /^Next: \d short questions?$/ });
+    const { page, step } = await openWindow(t, visitor, screen), next = page.getByRole("button", { name: /^Next: \d short questions?$/ }); // on a phone it stands in the guide's bar
     await step("first screen", async () => {
       await page.goto(`${at.main}/`);
       await page.waitForFunction(isCrowded);
@@ -195,8 +196,7 @@ function visit(visitor, screen) {
     await step("an offer", async () => {
       await openSlips(page);
       await page.locator("#guide .offer").getByRole("button", { name: /^Ask( both)?$/ }).click();
-      await page.getByRole("button", { name: /^See the (card|\d cards)$/ }).click();
-      await says(page, "#found:not([hidden]) .card", "Ask:");
+      await says(page, "#found:not([hidden]) .card", "Ask:"); // it opens by itself
       await page.locator("#found").getByRole("button", { name: "Go back" }).click();
       await page.locator("#answer:not([hidden])").waitFor();
     });

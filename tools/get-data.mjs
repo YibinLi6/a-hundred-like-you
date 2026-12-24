@@ -1,5 +1,6 @@
 // Downloads the files from NHS England that everything here is counted from, into data/raw/.
-// tools/sources.json lists them. A new year is two more entries there.
+// tools/sources.json lists them. A new year begins with two more entries there, and docs/ARCHITECTURE.md
+// says what else it needs.
 //
 //   node tools/get-data.mjs
 //

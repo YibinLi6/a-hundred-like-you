@@ -6,6 +6,7 @@ import { joined } from "../agents/caption.js";
 import { fold } from "../agents/quotes.js";
 import { topicsIn } from "../agents/topics.js";
 import { readReference, referencesIn } from "../guard/references.js";
+import { fridgeAnswer } from "./fridge-asks.js";
 import { placeNamed, questionForHospital } from "./hospital-desk.js";
 import { overallOf, sentencesIn, worriesOf } from "./sentences.js";
 
@@ -14,7 +15,7 @@ const TOOL_FOR = { sheet: "sheet_writer", hospital: "my_hospital_desk", recovery
 const PARTNERS = ["evidence", "recovery", "my_hospital_desk"];
 // Our sentence for each thing people ask about the page. Asked "Is this the NHS?", a small model
 // said yes.
-const ABOUT_THE_PAGE = { owner: "whoseIsIt", source: "whereFrom", guide: "whoAmI", page: "whatThisIs" };
+const ABOUT_THE_PAGE = { ai: "whichAi", owner: "whoseIsIt", source: "whereFrom", guide: "whoAmI", page: "whatThisIs" };
 
 // "Thank you", "Hello" and the like need an answer and no tool.
 const COURTESY = /^(?:ok|okay|great|good|lovely|brilliant|perfect|cheers|hello|hi|hey|bye|goodbye|thanks?|thank you|many thanks|gracias|muchas gracias|hola|merci|bonjour|danke|vielen dank|hallo|grazie|ciao|obrigad[oa]|ola|dziekuje|dzieki|czesc|multumesc|buna|tesekkur\w*|merhaba)\b|^(?:谢谢|謝謝|你好)/;
@@ -54,7 +55,7 @@ function mayHoldAGoal(visit, words) {
 
 // What the page itself can say something to, by its words in shared/agents/asks. No desk knows more about
 // the first ones, so they come before the desks.
-const BEFORE_THE_DESKS = ["hello", "help", "lost", "next", "ranking", "desks", "lasts", "tooOld", "worseOff", "works"];
+const BEFORE_THE_DESKS = ["hello", "help", "lost", "next", "ranking", "desks", "tooOld", "worseOff", "works"];
 const FOR_THE_PAGE = [...BEFORE_THE_DESKS, "safe", "coward", "afraid", "behind", "alike", "compare", "meaning"];
 // Topics of the cards that the evidence desk knows more about. For the others there is official advice.
 const FOR_EVIDENCE = new Set(["told not to", "before the operation", "without the operation", "which hospital", "expectations", "approach", "physiotherapy", "strength", "goals"]);
@@ -191,12 +192,15 @@ function figureMeant(visit, words, named) {
  *
  * :param named: the references in its last answer, unless the visitor has moved on
  * :param askedAt: a Set of the codes of the hospitals whose desks the guide has asked
+ * :param whichAi: which AI answers and who pays for it, if they ask that: see Agents.aboutTheAi
  */
-export function knownAnswer(visit, { named, askedAt }) {
+export function knownAnswer(visit, { named, askedAt, whichAi }) {
   const { finder, questions } = visit;
   const words = latestWords(visit);
   const asks = (kind) => finder.asks(kind, words);
-  const say = sentencesIn(finder.language);
+  const say = { ...sentencesIn(finder.language), whichAi };
+  const fridge = fridgeAnswer(words);
+  if (fridge && !(visit.goals.length ? wishesMore(visit, words) : findsGoals(visit))) return fridge;
   if (startsWithGoals(visit)) return null;
   const [wanted, ...others] = plainlyWanted(visit, words);
   // One of several questions may be for a desk.
@@ -232,11 +236,14 @@ function beforeTheDesks(visit, { words, named, say, asks }) {
   if (isOnly("hello") || isOnly("next")) return hasGoals ? say.whatNext : say.whatThisIs;
   if (isOnly("help")) return say.nothingHeard;
   if (isOnly("lost")) return joined(hasGoals ? [say.choice, say.whatNext] : [say.notOurs, say.whatAgain]);
-  if (finder.isOnlyTheJoint(words)) return hasGoals ? say.whatNext : say.whatAgain;
+  if (finder.isOnlyTheJoint(words)) {
+    const lost = visit.onlyElsewhere; // kneeling, for somebody who gets a new hip after all
+    if (lost.length) return joined([say.notWith(joint, lost), say.whatElse]);
+    return hasGoals ? say.whatNext : say.whatAgain;
+  }
   if (finder.isJust("wrong", words)) return sayRisks(visit, say);
   if (asks("ranking") || (asks("worse") && visit.partners?.countPlaces?.(words) > 1)) return say.noRanking;
   if (asks("desks")) return say.aboutDesks;
-  if (asks("lasts")) return say.lasts;
   if (asks("tooOld") && !topicsIn(words).length) {
     const question = figureMeant(visit, words, named);
     return question ? joined([say.choice, say.agesOf(question)]) : say.notOurs;
@@ -251,7 +258,8 @@ function beforeTheDesks(visit, { words, named, say, asks }) {
   const isAboutACard = finder.isJust("works", words) && visit.cards.some(({ ref }) => named.includes(ref));
   if (!isWorse && (!asks("works") || isAboutACard)) return null;
   const ids = overallOf(joint), numbers = visit.numbers();
-  return ids.every((id) => `everyone:${id}` in numbers) ? say.worksFor(ids.map((id) => questions.get(id)), visit.leftOutOf(ids)) : say.noneReadable;
+  if (!ids.every((id) => `everyone:${id}` in numbers)) return say.noneReadable;
+  return say[isWorse ? "worseAfter" : "worksFor"](ids.map((id) => questions.get(id)), visit.leftOutOf(ids));
 }
 
 const sayNeverAsked = ({ questions }, { name, closest }, say) => joined([say.whatWasHeard([], [name]), say.closestTo(questions.get(closest))]);
@@ -275,10 +283,13 @@ function aboutTheFigure(visit, { words, named, say, asks }) {
   if (topic) return sayNeverAsked(visit, topic, say);
   const question = figureMeant(visit, words, named);
   if (!question) return alike ? say.whereFrom : null;
-  if (alike) return say.alike(question);
+  if (alike && !compare) return say.alike(question); // "What does everyone say, not only people like me?"
   if (behind) return say.behind(question);
-  if (compare) return say.comparisonOf(question);
-  if (!meaning && !isTheFigure) return null;
+  const isAboutThem = !visit.toAsk(question.id).length; // before their own answers nobody is like them
+  if (compare && isAboutThem) return say.comparisonOf(question);
+  // "How did everyone get on with kneeling?" With both figures nobody hears the wrong one.
+  if (isTheFigure && isAboutThem) return joined([say.comparisonOf(question), say.notAForecast]);
+  if (!compare && !meaning && !isTheFigure) return null;
   const onlyEveryone = named.includes(`everyone:${question.id}`) && !named.includes(`count:${question.id}`);
   return joined([say.figureOf(question, onlyEveryone ? "everyone" : visit.shown(question.id).asked), say.notAForecast]);
 }

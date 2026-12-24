@@ -2,25 +2,33 @@
 // those for two different sites.
 
 import { spawn } from "node:child_process";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { chromium } from "playwright-core";
-import { build as buildExample } from "../../../examples/walking-group/build.mjs";
+import { build as buildExample } from "../../../examples/build.mjs";
 import { inRoot } from "../../../tools/files.mjs";
+import { openChrome } from "../../chrome.mjs";
+import { quiet } from "../../programs.mjs";
 
 const SERVE = inRoot("vendor", "skills", "agentify-website", "scripts", "serve_site.mjs");
 
 /**
- * Builds the example site in a folder of its own and serves it with the official script.
+ * Builds an example site in a folder of its own and serves it with the official script.
  *
+ * :param example: its folder in examples/
  * :param ask: the address of ours that it asks
  * :param router, model: the model that it uses
+ * :param policy: a Content-Security-Policy for its page. It goes into the page, because Chrome lets a page
+ *   ask localhost only when the page itself came from this computer, and not out of a test's hands
  * :return: { address, close() }
  */
-export async function openExample({ ask, router, model }) {
-  const { out } = await buildExample({ ask, router, model, out: await mkdtemp(path.join(tmpdir(), "walking-group-")) });
-  const server = spawn(process.execPath, [SERVE, out, "--port", "0"], { stdio: ["ignore", "pipe", "inherit"] });
+export async function openExample({ example = "walking-group", ask, router, model, policy }) {
+  const { out } = await buildExample({ example, ask, router, model, out: await mkdtemp(path.join(tmpdir(), `${example}-`)) });
+  if (policy) {
+    const page = path.join(out, "index.html");
+    await writeFile(page, (await readFile(page, "utf8")).replace("<head>", `<head><meta http-equiv="Content-Security-Policy" content="${policy}">`));
+  }
+  const server = spawn(process.execPath, [SERVE, out, "--port", "0"], { env: quiet(), stdio: ["ignore", "pipe", "inherit"] });
   const address = await new Promise((resolve, reject) => {
     server.once("exit", () => reject(new Error("The example site could not be served.")));
     server.stdout.on("data", (text) => { const [found] = /http:\S+/.exec(text) ?? []; if (found) resolve(found); });
@@ -33,4 +41,4 @@ export async function openExample({ ask, router, model }) {
 }
 
 /** The installed Chrome, without a window. */
-export const openBrowser = () => chromium.launch({ channel: "chrome", headless: true });
+export const openBrowser = openChrome;

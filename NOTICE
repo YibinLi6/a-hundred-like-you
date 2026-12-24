@@ -22,6 +22,10 @@ This work includes
   Contains Royal Mail data © Royal Mail copyright and database right 2025.
   Contains National Statistics data © Crown copyright and database right 2025.
 
+- the recovery cards (sites/recovery/cards.json). They say in our own words what the pages advise that are
+  named in sites/recovery/SOURCES.md. Those of nhs.uk and gov.uk contain public sector information
+  licensed under the Open Government Licence v3.0. The leaflets belong to those who wrote them
+
 - counts from the census of 2021 (research/results/languages.json). Source: Office for National
   Statistics, licensed under the Open Government Licence v3.0
 

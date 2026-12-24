@@ -3,7 +3,7 @@
 // asked has no world and no number, so its band has no colour.
 
 import { calm, el, fill, onResize } from "../../ui/dom.js";
-import { SPACE, t } from "../../ui/translate.js";
+import { langOf, SPACE, t } from "../../ui/translate.js";
 import { broughtBy } from "./cards.js";
 import { colours, handUp, person } from "./figures.js";
 import { widestIn } from "./widest.js";
@@ -71,7 +71,7 @@ export function heard(page) {
 
   function band(goal) {
     const question = visit.questions.get(goal.question);
-    const words = goal.quote ? el("q", {}, goal.quote) : t(question.name);
+    const words = goal.quote ? el("q", { lang: langOf(goal.quote, visit.finder.language) }, goal.quote) : t(question.name);
     if (goal.state === "dropped") {
       const out = el("p", { class: "t-lead", id: `out-${goal.id}` }, t`Left out: ${words}`);
       return el("li", { class: "band out", dataset: { goal: goal.id } }, out,
@@ -149,7 +149,8 @@ export function heard(page) {
     if (at === document.activeElement) return;
     const place = part && section.querySelector(part), buttons = [...place?.querySelectorAll("button") ?? []];
     const same = buttons.find(({ textContent }) => textContent === at.textContent);
-    (same ?? place?.querySelector(".keep button, :scope > button") ?? title).focus({ preventScroll: true });
+    const first = buttons.find((one) => one.matches(".keep button, .band > button, .foot > button") && one.offsetHeight > 0); // a low phone has no "Keep"
+    (same ?? first ?? title).focus({ preventScroll: true });
   }
 
   function draw() {
@@ -162,7 +163,7 @@ export function heard(page) {
     const kept = visit.goals.filter((goal) => goal.state !== "dropped"), questions = kept.filter(({ question }) => question).map(({ question }) => visit.questions.get(question));
     fill(title, titleFor(visit.goals));
     fill(under, questions.length > 0 && (visit.goals.length === 1 ? t`Under it is what people were asked.` : t`Under each is what people were asked.`));
-    const loose = broughtBy(page, (card) => !card.goal);
+    const loose = broughtBy(page, (card) => !card.goal && card.joints.includes(visit.joint));
     fill(bands, visit.goals.map(band), loose && el("li", { class: "band more" }, loose));
     hasNext = kept.length > 0;
     fill(next, whatNext(questions));

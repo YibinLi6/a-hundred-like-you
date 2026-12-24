@@ -47,7 +47,7 @@
 /* What it covers is counted at its end, behind a line. */
 .foot .words { margin-inline-start: auto; }
 .foot:has(.words:not([hidden])) { box-shadow: 0 calc(-1 * var(--line)) var(--ink); }
-.band .btn { scroll-margin-bottom: 7rem; } /* so that the foot does not cover the button somebody has come to by keyboard */
+.band :is(.btn, .words) { scroll-margin-bottom: 7rem; } /* so that the foot does not cover the button somebody has come to by keyboard */
 @media (max-height: 36rem) { .foot { position: static; } }
 /* On a phone the list goes on behind the guide's bar, and the bar has the way on (heard.js). */
 @media (max-width: 56rem) { #heard .foot { position: static; } }
@@ -133,6 +133,25 @@
   .band h2 { font-size: clamp(1.0625rem, (100vw - 2 * var(--side)) / var(--widest), 1.75rem); }
   .switch.huge button { padding: 2rem .25rem 2rem 1rem; font-size: 2rem; }
 }
+/* On a phone the first two goals are in sight above the guide's bar, at least in the visitor's own words, whatever stands
+   above them. The line about the translation takes the place of the sentence below the title. */
+@media (max-width: 40rem) { #turned:not([hidden]) ~ main #heard .head .t-lead { display: none; } }
+/* On a low one every goal is a row: the words over the whole width, then what was asked, with "Not this" beside it. */
+@media (max-width: 40rem) and (max-height: 45rem) {
+  #heard .head { padding: .25rem var(--side) .75rem; }
+  #heard .head .t-lead { display: none; }
+  #heard .said { display: contents; }
+  #heard :is(.band > img, .keep > :first-child) { display: none; }
+  #heard .band:has(.said) { grid-template: "words words" auto "asked drop" auto / minmax(0, 1fr) auto; gap: 0 1rem; padding-block: .75rem .875rem; }
+  #heard .band h2 { --most: 1.5rem; grid-area: words; font-size: clamp(1.0625rem, (100vw - 2 * var(--side)) / var(--widest), var(--most)); }
+  #heard .said > p { grid-area: asked; align-self: start; font-size: 1.25rem; line-height: 1.3; }
+  #heard :is(.said .brought, .closest) { grid-area: auto; grid-column: 1 / -1; }
+  #heard .keep { grid-area: drop; align-self: end; margin-block: -.9rem -.875rem; padding: 0; }
+  #heard .keep .btn { min-width: var(--touch); padding: 1rem 0; box-shadow: none; background: none; font: 400 1.25rem/1.3 var(--text); letter-spacing: 0; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .22em; }
+}
+@media (min-width: 19.01rem) and (max-width: 40rem) and (max-height: 45rem) { #heard .t-title { font-size: min(1.75rem, 7.8vw); } }
+@media (max-width: 22rem) and (max-height: 45rem) { #heard .band h2 { --most: 1.375rem; } }
+@media (max-width: 19rem) and (max-height: 45rem) { #heard .band:has(.said) { grid-template: "words" auto "asked" auto "drop" auto / minmax(0, 1fr); } }
 /* A low window that is not wide keeps the scale, in smaller letters. */
 @media (max-width: 62rem) {
   .ballot button { padding: .8rem .7rem .9rem; font-size: 1.375rem; }
@@ -240,7 +259,7 @@
 .leaf:not(.quoted) { --ground: #FFF; --ink: #1D1B2E; background: var(--ground); color: var(--ink); }
 .leaf-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 1.5rem; margin-bottom: .375rem; }
 .leaf h3 { font-size: 2.25rem; }
-.leaf-head p { font: 600 1.25rem/1.35 var(--display); text-align: end; }
+.leaf-head p { order: 1; font: 600 1.25rem/1.35 var(--display); text-align: end; }
 .leaf-head span { display: block; }
 .leaf > .leaf-ask { margin: .625rem -1.625rem 0; padding: .5rem 1.625rem .625rem; background: #F9C22E; font: 640 1.5rem/1.15 var(--display); letter-spacing: -.01em; }
 .leaf-foot { flex: 1; display: grid; grid-template-columns: 1fr 1fr; align-content: center; gap: 0 2rem; margin-top: .75rem; line-height: 1.35; }
@@ -264,6 +283,7 @@
 @media (min-width: 60.01rem) {
   [data-papers="1"] .leaf { padding: 1.625rem 2rem 1rem; font-size: 1.5rem; }
   [data-papers="1"] :is(.leaf h3, .quoted > p:first-child a) { font-size: 3rem; }
+  [data-papers="1"] .leaf .signs section > :first-child { font-size: 2.25rem; } /* "appointment" has to fit into the first column */
   [data-papers="1"] .leaf > .leaf-ask { margin: .875rem -2rem 0; padding: .75rem 2rem .875rem; font-size: 1.875rem; }
   [data-papers="1"] .leaf-foot { margin-top: 1.25rem; font-size: 1.375rem; }
   [data-papers="1"] .quoted .t-sub { font-size: var(--t-head); }
@@ -303,7 +323,7 @@
   .sign::before { content: none; }
   [data-kind="partner"] .sign { border: var(--line) solid var(--ink); }
   .leaf, .quoted { padding: 1rem 1rem .75rem; }
-  .leaf-head { display: flex; flex-direction: column-reverse; }
+  .leaf-head { display: block; }
   .leaf-head p { display: flex; justify-content: space-between; }
   .leaf h3 { font-size: 1.75rem; }
   .quoted > p:first-child a { display: inline; font: inherit; letter-spacing: 0; } /* the name stands right above */
@@ -315,8 +335,28 @@
   .coming .leaves { animation: unroll .55s calc(.2s + var(--late)) ease-out backwards; }
 }
 
+/* A letter that waits for a yes, on the answer and on the sheet (letters.js): the same picture before anything has
+   come over the desk, and no higher than what is in it. */
+.given.waits { min-height: 0; padding: 0; }
+.waits .over { gap: 1.5rem; }
+.waits .leaf { gap: .75rem; padding: 1.25rem 1.75rem 1.5rem; font-size: 1.875rem; line-height: 1.25; }
+.waits .sent { display: block; margin-top: .25rem; font-size: 1.25rem; line-height: 1.35; }
+.letters .row { align-items: center; gap: 1rem 1.5rem; margin-top: 1.5rem; }
+.letters .btn:disabled { opacity: .45; cursor: default; }
+@media (min-width: 60.01rem) {
+  .waits :is(.visitor, .clerk) { position: static; }
+  .waits .visitor { align-self: end; }
+  .waits .visitor img { height: 16rem; }
+  .waits .clerk img { height: 10rem; }
+  .waits .leaves { align-self: center; }
+}
+@media (max-width: 60rem) {
+  .waits .leaf { padding: 1rem 1.125rem 1.125rem; font-size: 1.5rem; }
+}
+
 /* On paper there is nobody who holds it, and nothing to tap. */
 @media print {
+  .letters, .part:not(:has(article)):has(.letters) { display: none; }
   .given, .from-site { display: block; min-height: 0; padding: 0; }
   .asker { padding: 0; }
   .asker .btn, .visitor, .clerk img { display: none; }

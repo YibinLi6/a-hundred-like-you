@@ -3,12 +3,13 @@
 
 import { spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { signed } from "../../kit/lib/keys.js";
 import { rosterOf } from "../../kit/lib/region.js";
+import { quiet } from "../programs.mjs";
 
 const KIT = fileURLToPath(new URL("../../kit/", import.meta.url));
 export const CLINICS = ["north", "south", "west"];
@@ -39,13 +40,13 @@ export class Clinics {
   example = () => this.#node("examples/eyes/run.mjs", this.at("example"));
 
   #node(script, ...args) {
-    const { status, stdout, stderr } = spawnSync(process.execPath, [path.join(KIT, script), ...args], { cwd: this.home, encoding: "utf8" });
+    const { status, stdout, stderr } = spawnSync(process.execPath, [path.join(KIT, script), ...args], { cwd: this.home, env: quiet(), encoding: "utf8" });
     return { status, out: stdout, problem: stderr };
   }
 
   /** Starts a command and does not wait. The promise is for its exit status and what it complained about. */
   start(...args) {
-    const child = spawn(process.execPath, [path.join(KIT, "desk.mjs"), ...args], { cwd: this.home, stdio: ["ignore", "ignore", "pipe"] });
+    const child = spawn(process.execPath, [path.join(KIT, "desk.mjs"), ...args], { cwd: this.home, env: quiet(), stdio: ["ignore", "ignore", "pipe"] });
     let problem = "";
     child.stderr.setEncoding("utf8").on("data", (text) => { problem += text; });
     return new Promise((resolve) => child.on("close", (status) => resolve({ status, problem })));
@@ -58,10 +59,21 @@ export class Clinics {
     return out;
   }
 
-  keys = (clinic) => this.must("keys", "--code", clinic.toUpperCase(), "--name", `${clinic} clinic`, "--out", clinic);
+  keys = (clinic) => this.#makeKeys(clinic, clinic);
+  #makeKeys = (clinic, out) => this.must("keys", "--code", clinic.toUpperCase(), "--name", `${clinic} clinic`, "--out", out);
 
-  roster = (file = "roster.json", ...more) => this.must("roster", "--region", "eyes", "--name", "Eye clinics", "--catalogue", "catalogue.json",
-    "--out", file, ...CLINICS.map((clinic) => `${clinic}/desk.public.json`), ...more);
+  /** Makes a list of desks. Any other one than roster.json is a new edition, and the clinics make new keys for it. */
+  roster = (file = "roster.json", ...more) => {
+    if (file !== "roster.json") {
+      for (const old of [file, `keys-${file}`]) rmSync(this.at(old), { recursive: true, force: true });
+      for (const clinic of CLINICS) this.#makeKeys(clinic, `keys-${file}/${clinic}`);
+    }
+    return this.must("roster", "--region", "eyes", "--name", "Eye clinics", "--catalogue", "catalogue.json",
+      "--out", file, ...CLINICS.map((clinic) => `${this.keysOf(clinic, file)}/desk.public.json`), ...more);
+  };
+
+  /** The folder with a clinic's keys for a list. */
+  keysOf = (clinic, roster) => (existsSync(this.at(`keys-${roster}`)) ? `keys-${roster}/${clinic}` : clinic);
 
   rosterHash = (...file) => sha256(JSON.stringify(rosterOf(this.json(...file))));
 
@@ -74,7 +86,7 @@ export class Clinics {
    */
   publishing(clinic, changes = {}) {
     const roster = changes.roster ?? "roster.json";
-    const options = { private: `${clinic}/desk.private.json`, roster, catalogue: "catalogue.json", answers: `${clinic}/answers.csv`, site: "site", list: this.listNumber(roster), ...changes };
+    const options = { private: `${this.keysOf(clinic, roster)}/desk.private.json`, roster, catalogue: "catalogue.json", answers: `${clinic}/answers.csv`, site: "site", list: this.listNumber(roster), ...changes };
     return ["publish", ...Object.entries(options).filter(([, value]) => value !== null).flatMap(([name, value]) => (value === true ? [`--${name}`] : [`--${name}`, value]))];
   }
 

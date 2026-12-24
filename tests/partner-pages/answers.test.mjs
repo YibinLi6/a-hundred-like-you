@@ -29,8 +29,8 @@ function deskOf(code, { without = [], none = false, notCompared = false } = {}) 
   };
 }
 
-async function ask(typed, { code = "RRF", ...options } = {}) {
-  const desk = deskOf(code, options);
+async function ask(typed, { code = "RRF", aboutTheAi, ...options } = {}) {
+  const desk = { ...deskOf(code, options), aboutTheAi };
   const answer = await answerTo(desk, typed);
   return { ...answer, text: sayAnswer(desk, answer) };
 }
@@ -71,7 +71,7 @@ test("for what nobody was asked about, the surgeon knows more", async () => {
   }
   const infection = await ask("What is the risk of infection?");
   assert.equal(infection.text, "Nobody was asked about infections alone. 63 of 100 people operated on here reported problems with the wound, about six months after a new knee. 54 to 66 is usual across England.");
-  assert.equal((await ask("How long does a new knee last?")).text, "Nobody was asked how long a new joint lasts. Your surgeon can tell you what is known.");
+  assert.deepEqual(deskWays(await ask("How long does a new knee last?")), ["evidence"], "there is a card on it");
   assert.equal((await ask("What anaesthetic do they use?")).text, "Nobody was asked about that. Your surgeon can tell you.");
 });
 
@@ -167,6 +167,14 @@ test("it says how to read a figure, where it comes from, and what becomes of wha
     "Do you store my data?": "What you type stays on this page, unless you set up an AI", "How old were they?": "They had a first new hip or knee here that the NHS paid for",
     "How many operations do they do a year?": "How many operations there were stands at the start of this page.",
   })) assert.ok((await ask(typed)).text.startsWith(start), `${typed}: ${(await ask(typed)).text}`);
+});
+
+test("on its own page it says which AI is on and who pays for it, and to other websites that it has none", async () => {
+  const whichAi = "The AI runs on our account.";
+  for (const typed of ["Who pays for this AI, which model is it, and what has my visit cost so far?", "Is this free?", "¿Quién paga esto?"]) {
+    assert.equal((await ask(typed, { aboutTheAi: async () => whichAi })).text, whichAi, typed);
+    assert.match((await ask(typed)).text, /^This desk costs nothing and has no AI of its own: the website you are on has brought it\./, typed);
+  }
 });
 
 test("it is kind to somebody who is afraid, and polite", async () => {

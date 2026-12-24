@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { faultsOf, goTo, lettersOf } from "../helpers/looks.mjs";
 import { gate } from "../helpers/model.mjs";
+import { letter } from "../helpers/offers.mjs";
 import { catalogue, facts, THEIRS, visitWith } from "../helpers/visits.mjs";
 import { boxes, caption, openPage, ready, scene, textOf, write } from "../helpers/window.mjs";
 import { answered } from "./walk.mjs";
@@ -22,6 +23,7 @@ const SCENES = {
   answer: { scene: "answer", question: "knee-kneel" },
   pain: { scene: "answer", view: "pain", question: "knee-kneel" },
   found: { scene: "answer", view: "found", refs: ["E01"], question: "knee-kneel" },
+  "signs that need a call": { scene: "answer", view: "found", refs: ["H01"], question: "knee-kneel" },
   "another team's words": { scene: "answer", view: "found", refs: ["H21", "reply:1"], question: "knee-kneel" },
   hospital: { scene: "answer", view: "found", refs: ["RTG:knee-kneel"], question: "knee-kneel" },
   "a small hospital": { scene: "answer", view: "found", refs: ["NT215:knee-kneel"], question: "knee-kneel" },
@@ -29,13 +31,13 @@ const SCENES = {
 };
 /** Phones upright and on their side, tablets, laptops with little height, large screens, and pages zoomed to twice their size.
     The first two are phones on which somebody has made the page larger by a half. */
-const WINDOWS = [
+export const WINDOWS = [
   [260, 563], [280, 653], [320, 568], [360, 640], [375, 553], [390, 664], [390, 844], [430, 932], [540, 720], [640, 900], [641, 700], [768, 1024], [834, 1194], [900, 700],
   [960, 600], [1000, 800], [1024, 768], [1180, 820], [1240, 800], [1280, 600], [1280, 720], [1366, 768], [1440, 760], [1440, 900], [1920, 950], [1920, 1080], [2560, 1300],
   [667, 375], [844, 390], [932, 430], [720, 450],
 ];
 /** A phone on which somebody has made the page twice as large. */
-const LARGE = [195, 422];
+export const LARGE = [195, 422];
 /** Phones on which only the letters are twice as large. That is another thing for a page. */
 const PHONES = [[390, 844], [320, 568]];
 /** So many pixels of people have to be in sight for a crowd. */
@@ -51,7 +53,7 @@ const peopleIn = (page) => page.evaluate(() => {
 const settled = (page) => page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
 
 /** Looks at the same scene or panel in one window after the other. */
-async function lookAround(page, windows, what = "") {
+export async function lookAround(page, windows, what = "") {
   for (const [width, height] of windows) {
     await page.setViewportSize({ width, height });
     await page.waitForTimeout(120);
@@ -61,7 +63,7 @@ async function lookAround(page, windows, what = "") {
 }
 
 /** The same with letters twice as large, first as it comes and then with everything unfolded. */
-async function lookCloser(page, what) {
+export async function lookCloser(page, what) {
   await lettersOf(page, 32);
   await lookAround(page, PHONES, `${what} with large letters`);
   await page.locator("main > section:not([hidden]) details, dialog[open] details").evaluateAll((all) => { for (const one of all) one.open = true; });
@@ -81,7 +83,9 @@ export function looks(world) {
       if (name === "answer") {
         await answered(page);
         await page.locator("#weeks .sowing").waitFor(); // the last one to come
+        await letter(page, "#help").waitFor(); // about this goal nobody has been asked yet
       }
+      if (name === "sheet") await letter(page, "#sheet .other-sites").waitFor();
       if (place.refs) await page.locator("#found h2").first().waitFor();
       await lookAround(page, [LARGE, ...WINDOWS], name);
       await lookCloser(page, name);
@@ -94,9 +98,9 @@ export function looks(world) {
         await lettersOf(page, 32);
         await page.addInitScript(() => { window.printed = 0; window.print = () => { window.printed += 1; }; });
       } });
-      /** Taps a button, and looks at the scene that comes, by the words in its title. */
+      /** Taps a button, and looks at the scene that comes, by the words in its title. What comes next can stand in the guide's bar. */
       const tap = async (name, title) => {
-        await page.locator("main").getByRole("button", { name }).first().click();
+        await page.locator("main, #guide .guide-step").getByRole("button", { name }).first().click();
         await page.locator("h1:focus", { hasText: title }).waitFor();
         await lookAround(page, [[width, height]], `"${title}"`);
       };

@@ -3,11 +3,11 @@
 
 .count, .count + .below { --ground: #F9C22E; --ink: #1D1B2E; --quiet: #EDB21C; --accent: #1A5595; }
 .count { --names: 9.5rem; --middle: 1.5rem; --above: 0rem; }
-@media (min-width: 62.01rem) { .count { grid-template-columns: minmax(max-content, 1fr) minmax(0, 58rem); } } /* room for the result */
+@media (min-width: 62.01rem) { .count { grid-template-columns: minmax(max-content, 1fr) minmax(0, 64rem); } } /* room for the result */
 .count [data-status] b { display: block; margin: -.2rem 0 .35rem; }
 .count [data-status] b span { display: inline-block; }
 
-.loom { grid-area: scene; display: grid; grid-template-rows: auto minmax(19rem, 1fr) auto; gap: 1.1rem; margin: 1.1rem var(--side) 0; }
+.loom { grid-area: scene; display: grid; grid-template-rows: auto minmax(17.5rem, 1fr) auto; gap: 1rem; margin: 1rem var(--side) 0; }
 .files { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--middle); padding-left: var(--names); }
 .files ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); gap: .75rem; }
 .files li { border-top: var(--line) solid var(--ink); padding: .6rem .75rem .5rem 0; min-height: 6.1rem; font-size: 1.125rem; line-height: 1.2; transition: background-color .3s, padding .3s; }
@@ -34,6 +34,8 @@
 @media (hover: none) { .count .by-mouse { display: none; } }
 
 .count .note { opacity: 1; visibility: visible; }
+.count [data-known] { display: block; margin-top: .25rem; }
+@media (min-width: 44.01rem) { .count .press small { max-width: 16.3rem; text-align: end; text-wrap: balance; } } /* no wider than the button, or the result has no room */
 .shade { white-space: nowrap; margin-left: .75rem; }
 .shade i { display: inline-block; width: 1em; height: 1em; margin-right: .4rem; vertical-align: -.12em; box-shadow: 0 0 0 1px var(--ink); forced-color-adjust: none; }
 @media (forced-colors: active) {
@@ -46,13 +48,19 @@
 #recipe .what > div { grid-template-columns: minmax(0, 1fr); }
 #recipe code { display: block; }
 
+/* On a phone only the button stays at the foot of the screen. The result can be long, so it stands under the title. */
 @media (max-width: 44rem) {
-  .count { --names: 0rem; --above: 1.35rem; --middle: .75rem; }
+  .count { --names: 0rem; --above: 1.35rem; --middle: .75rem; grid-template: "top" auto "title" auto "do" auto "scene" auto "note" auto "press" auto / minmax(0, 1fr); }
+  .count .do { display: contents; }
+  .count .do > p { grid-area: do; margin: 1rem var(--side) 0; }
+  .count .do a { scroll-margin-bottom: 9rem; }
+  .count .press { grid-area: press; z-index: 4; padding: .75rem var(--side) .5rem; border-top: var(--line) solid var(--ink); background: var(--ground); }
   .loom { grid-template-rows: auto 33rem auto; }
   .files { grid-template-columns: repeat(auto-fit, minmax(max(8.25rem, 40%), 1fr)); } /* the two joints side by side, one below the other with very large letters */
   .files ul { grid-template-columns: minmax(0, 1fr); align-content: start; }
   .files li { min-height: 0; }
-  .files li h3 { font-size: 1.1875rem; }
+  .files li h3 { font-size: clamp(1.0625rem, 5.1vw, 1.1875rem); } /* one line, down to a width of 360 */
   .files :is(.ours, .yours) { padding-inline: .6rem; }
   .bands li { width: 100%; font-size: 1rem; }
 }
+@media (max-width: 44rem) and (min-height: 32rem) { .count .press { position: sticky; bottom: 0; } }

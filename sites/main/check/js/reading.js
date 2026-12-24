@@ -68,7 +68,8 @@ function numbersOf({ questions, facts, unseen, asking, against, quality, who, ag
   const { ours, same_three_answers: same, best_full_model: model, people_10_points_apart: apart } = against.typical_goal;
   const of = (id, whose) => against.questions[id].skill[whose === "ours" ? "ours" : against.questions[id].best_model].toFixed(1);
   const official = quality.against_nhs_england;
-  const { left_the_overall_questions_blank: blank, change_from_one_year_to_the_next: change, of_100_people_operated_on: lost, what_if: whatIf } = who;
+  const { left_the_overall_questions_blank: blank, had_help_with_the_second_form: helped, change_from_one_year_to_the_next: change, of_100_people_operated_on: lost, what_if: whatIf } = who;
+  const { a_typical_goal_is_lower_by: lower, "knee-kneel": kneeling } = who.if_everybody_we_do_not_see_had_done_as_much_worse_as_those_who_had_help;
   const [[, formsFirst], [fewer, formsSecond]] = Object.entries(change.returned_of_100_asked);
   const { same_hospital_from_year_to_year: moreForms } = who.hospitals_with_many_and_with_few.returned.kneeling["10_more_in_100"];
   const repeats = ["knee", "hip"].flatMap((joint) => Object.values(quality.rows[joint])).reduce((sum, { repeat_operations: rows }) => sum + rows, 0);
@@ -106,8 +107,11 @@ function numbersOf({ questions, facts, unseen, asking, against, quality, who, ag
     "lost-after": lost.filled_in_the_first_form_only,
     "more-forms": 10, // as the name in the file says
     "more-moved": Math.abs(moreForms.points),
-    "if-worse": whatIf.if_they_did_this_many_points_worse[1],
-    "then-lower": Math.round(whatIf.the_figure_for_everyone_would_be_lower_by[1]),
+    "helped-knee": Math.abs(helped.knee.points).toFixed(1),
+    "helped-hip": Math.abs(helped.hip.points).toFixed(1),
+    "if-worse": Math.round(lower),
+    "kneel-if-worse": kneeling.it_would_be,
+    "kneel-everyone": kneeling.counted,
     "blank-knee": Math.abs(blank.knee.points).toFixed(1),
     "blank-hip": Math.abs(blank.hip.points).toFixed(1),
     faults: quality.faults.found.length,

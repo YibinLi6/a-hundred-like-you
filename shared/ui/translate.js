@@ -20,9 +20,12 @@ export const speak = (language = ENGLISH) => { spoken = language; };
 /** The language the page speaks, with everything that its file has. */
 export const spokenNow = () => spoken;
 
-/** For the words of others, as a lang attribute: which language they are in, when that is clear and the page speaks another. */
-export function langOf(text) {
-  const { code } = languageOf(text) ?? {};
+/**
+ * For the words of others, as a lang attribute: which language they are in, when that is clear and the page speaks
+ * another. A few words don't say it. `probably` is the code of the language that whoever wrote them writes in.
+ */
+export function langOf(text, probably = null) {
+  const code = languageOf(text)?.code ?? probably;
   return code && code !== spoken.code ? code : null;
 }
 

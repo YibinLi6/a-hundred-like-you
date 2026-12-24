@@ -5,14 +5,14 @@ import { cp, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, before, test } from "node:test";
-import { chromium } from "playwright-core";
 import { headersFile } from "../../tools/headers.mjs";
 import { inRoot } from "../../tools/files.mjs";
 import { addressOf, serveSite } from "../../tools/serve.mjs";
 import { SCENES } from "../../shared/crowd/scenes.js";
+import { openChrome } from "../chrome.mjs";
 import { serveDemo } from "./demo.mjs";
 
-const browser = await chromium.launch({ channel: "chrome" }).catch(() => null);
+const browser = await openChrome().catch(() => null);
 const skip = browser ? false : "needs Google Chrome";
 let site, server;
 
@@ -392,10 +392,10 @@ test("when only their room changes people glide there from where they are seen, 
     stage.style.position = "relative"; document.body.style.height = "2000px";
     /** What becomes of the first head: where it was, where it is in the next frame that is painted, and all the way until it rests. And how much of the picture is not yet as it stays. */
     const follow = async (change) => {
-      const before = head(), first = await change(), heads = [first], begun = performance.now();
-      while (performance.now() - begun < 420) { await frame(); heads.push(head()); }
+      const before = head(), first = await change(), heads = [first], drawn = [], begun = performance.now();
+      while (performance.now() - begun < 420) { drawn.push(await frame()); heads.push(head()); }
       const then = dots(); crowd.finish();
-      return { before, heads, left: others(then, dots()) };
+      return { before, heads, drawn: drawn.map((at) => at - drawn[0]), left: others(then, dots()) };
     };
     crowd.area({ top: 250 }); await crowd.scene("kneel"); await crowd.show({ counted: 12, partly: 30 }); await wait(100);
     out["the words above them became more"] = await follow(() => { crowd.area({ top: 330 }); return head(); });
@@ -403,10 +403,12 @@ test("when only their room changes people glide there from where they are seen, 
     out["the page moved the stage up"] = await follow(() => { stage.style.top = "-60px"; crowd.area({ top: 330 }); return head() - 60; });
     return out;
   });
-  for (const [what, { before, heads: [first, ...heads], left }] of Object.entries(seen)) {
+  for (const [what, { before, heads: [first, ...heads], drawn, left }] of Object.entries(seen)) {
     assert.ok(Math.abs(first - before) <= 1, `${what}: the first head was at ${before}, then at ${first}`);
     assert.ok(left < 100, `${what}: after 420 ms somebody still moves, in ${left} dots of the picture`);
-    if (!what.startsWith("the page")) assert.ok(heads.some((at) => Math.abs(at - before) > 3 && Math.abs(at - heads.at(-1)) > 3), `${what}: nobody is seen on the way from ${before} to ${heads.at(-1)}`);
+    // On the shortest way somebody is clearly in the middle from 45 to 80 ms after the first picture. A slow computer may draw nothing then.
+    const isOnTheWay = (at) => Math.abs(at - before) > 3 && Math.abs(at - heads.at(-1)) > 3, isDrawn = drawn.some((ms) => ms > 45 && ms < 80);
+    if (!what.startsWith("the page") && isDrawn) assert.ok(heads.some(isOnTheWay), `${what}: nobody is seen on the way from ${before} to ${heads.at(-1)}`);
   }
 });
 

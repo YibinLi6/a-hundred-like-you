@@ -17,19 +17,19 @@ Here a patient, or the daughter who is helping, asks those records in her own wo
 | Everyone | 30 of 100 |
 | Women with a disability who could not kneel before | 12 of 100 |
 
-The page always says what became of the others. Of a hundred such women, 30 more could kneel, but with more difficulty, and 58 could not. It says that most people have the operation for the pain, and that, of everyone, 88 of 100 had less than before. And it says what went wrong for some.
+The page always says what became of the others. Of a hundred such women, 30 more could kneel, but with more difficulty, and 58 could not. It says what became of the pain: of everyone, 88 of 100 had less than before. And it says what went wrong for some.
 
 ## Try it in three minutes
 
 No key needed.
 
-1. Open [the site](https://a-hundred.like-you.workers.dev) and tap the first example, "I live alone. I want to kneel in my garden again". An agent finds the questions that people were really asked, and quotes the words it heard.
+1. Open [the site](https://a-hundred.like-you.workers.dev) and tap the first example, "I live alone. I want to kneel in my garden again and sleep through the night." An agent finds the questions that people were really asked, and quotes the words it heard.
 2. Keep both goals and tap four answers. A hundred people show how it went. Switch to **Everyone**, or tap what is underlined and become somebody else.
-3. The guide has noticed *I live alone*, and wants to ask two other websites about it. Read the exact words, then press **Ask both**.
-4. Open **256 desks** at the top. It lists every website that was asked, every word that left the page, and what the AI read and wrote.
+3. After a moment the guide says that it has noticed *I live alone*, and offers to ask two more of our websites. Read the exact words, then press **Ask both**.
+4. Open **256 desks, 2 websites** at the top. It lists every website that was asked, every word that left the page, and what the AI read and wrote.
 5. On [Check our work](https://a-hundred.like-you.workers.dev/check/), add the desks of a region one by one until the noise is gone. Then play the AI and try to make it lie.
 
-There is a small amount of AI for every day, for all visitors together. When that is used up, the page says so, and the five steps still work. Then code does the agents' part: it matches your words in step 1, and in step 3 it asks our two desks, where code finds the answer. Only other teams' websites can't be asked without an AI. A key of your own or a model on your computer brings the agents back.
+There is a small amount of AI for every day, for all visitors together. When that is used up, the page says so, and the five steps still work. Then code does the agents' part: it matches your words in step 1, and in step 3 it asks our two desks, where code finds the answer. Only other teams' agents can't be asked without an AI. A key of your own or a model on your computer brings the agents back.
 
 Write in Spanish or Chinese instead, such as *Quiero volver a arrodillarme en el huerto* or *我想重新在花园里跪下来干活*, and the whole page follows. The sheet for the appointment comes a second time in English, for the surgeon. The guide itself answers in ten languages. An AI made both translations. [Who has checked them](docs/LANGUAGES.md) is written down.
 
@@ -64,6 +64,8 @@ The hospital desks are not in the guide's network when the page loads. The visit
 
 It asks other teams, too. "What could I sow once I may kneel again?" is a question for [Sow Clock](https://wbavon.github.io/sow-clock/), a website that isn't ours. The visitor reads the question before it goes, and the answer stands under that website's name.
 
+What several websites say becomes one thing: a page for the fridge, with what to do in the months around the operation. After one yes, our two desks, Sow Clock and the desks of 256 hospitals fill it in together, each line with the name of who said it, and no AI is needed.
+
 And others can ask us. Any agentic website can ask ours how it went for people like its own visitor, without a key: [docs/ASK-US.md](docs/ASK-US.md). We tried it at [three other teams' sites](docs/checks/other-teams.md), and our figures arrived as we had sent them.
 
 ## The AI finds the words. Code does the counting.
@@ -73,7 +75,7 @@ And others can ask us. Any agentic website can ask ours how it went for people l
 - **What you tap about yourself stays in the page.** It goes to no desk, no server and no AI. A test makes the same visit twice with different answers and compares every request.
 - **Your key goes to the AI company you chose and nowhere else.** The relay for our daily allowance refuses any request that carries a key.
 - **Another website's text is data.** It can't move the page or start anything.
-- **When it can't wait, no AI is asked.** Somebody who writes of chest pain or of not wanting to live sees the number to call at once.
+- **When it can't wait, no AI is asked.** Somebody who writes of chest pain or of not wanting to live sees the number to call at once. No list of words knows every way to say it, so the first screen names 999 for everybody.
 
 Because code checks and mends what they write, small models are enough. We test with ones that run on a laptop.
 
@@ -100,27 +102,41 @@ New here: you say in your own words what you want to do again, and the answer is
 
 ## Run it on your computer
 
-Node 22.15 or later. No framework, no bundler, and nothing to install for the websites themselves.
+Node 22.15 or later. No framework, no bundler, and nothing to install for the websites themselves. In the folder of this project:
 
 ```sh
-npm run data        # downloads the six public files and checks them
-npm run build       # hides the tables and builds 259 agentic websites
-npm run serve       # http://localhost:8100 and eleven more addresses
-npm ci && npm test  # needs Chrome
-npm run check       # the challenge's own check, at all twelve addresses
+npm run data   # downloads the six public files and checks them: seconds
+npm run build  # hides the tables and builds 259 agentic websites: a minute or two
+npm run serve  # http://localhost:8100 and eleven more addresses, until you press Ctrl+C
 ```
 
-With a model on your own computer nothing you type leaves it: start Ollama or LM Studio, open **AI guide** at the top of the page, and pick one under **A model on this computer**.
+With a model on your own computer nothing you type leaves it: start Ollama or LM Studio, open **Set up the AI guide** at the top of the page, and pick one under **A model on this computer**.
 
-## Five files worth opening
+To check our work, once the data and the build are there:
+
+```sh
+python3 tests/second-look/second_look.py  # opens the tables of two hospitals and counts again, with none of our code: seconds
+npm run check                             # the challenge's own check, at all twelve addresses: needs Chrome and the internet, 15 minutes
+npm ci                                    # one package, with which the tests open Chrome
+npm test                                  # everything: about 25 minutes with 4 processors
+```
+
+## Six files worth opening
 
 | File | Why |
 | --- | --- |
+| [`sites/main/agents/hundred.hocon`](sites/main/agents/hundred.hocon) | the three agents of our page: what each is told, and what it may do |
 | [`kit/lib/hide.js`](kit/lib/hide.js) | how two desks agree on the same random numbers without sending them |
 | [`shared/count/count.js`](shared/count/count.js) | adds the hidden tables up in the browser, and names a desk whose table was changed on the way |
 | [`shared/guard/guard.js`](shared/guard/guard.js) | stands between a model's words and the page |
 | [`sites/main/bridge/reply.js`](sites/main/bridge/reply.js) | what another team's agent gets when it asks us |
 | [`tests/page/parts/guide.mjs`](tests/page/parts/guide.mjs) | "what the visitor taps never leaves the page": two visits with different answers, compared request by request |
+
+That last test alone takes half a minute, after `npm ci`:
+
+```sh
+node --test --test-name-pattern="never leaves the page" tests/page/page.test.mjs
+```
 
 ## What is where
 
@@ -130,10 +146,10 @@ With a model on your own computer nothing you type leaves it: start Ollama or LM
 | [`sites/`](sites/) | the main site, the evidence desk, the recovery desk and the template of the hospital desks |
 | [`shared/`](shared/) | the list of questions, the counting, the guard, the drawn people, the agents |
 | [`research/`](research/) | how the matching was chosen and tested, and the faults we found in the records |
-| [`review/`](review/) | the attack on our own desks, with every program that was used |
+| [`review/`](review/) | the attack on our own desks, with every program that was used, and what others found who read the code and followed these documents |
 | [`worker/`](worker/) | the relay for our daily allowance |
 | [`docs/`](docs/) | [what it does and why](docs/PRODUCT.md), [how the parts fit](docs/ARCHITECTURE.md), [whether your mother can use it](docs/ACCESSIBILITY.md), [a second look at the kit's hiding](docs/KIT-REVIEW.md) |
-| [`examples/`](examples/walking-group/) | a small website of a made-up walking group that asks ours |
+| [`examples/`](examples/) | two small websites of made-up clubs that ask ours. [The smallest](examples/garden-club/) has seven short files |
 | [`data/`](data/) | the 256 hospitals: their names, towns and regions |
 | [`tools/`](tools/) | what downloads, builds, serves, checks and publishes. [Its README](tools/README.md) names every program |
 | [`tests/`](tests/) | the tests, among them whole visits in a real browser |

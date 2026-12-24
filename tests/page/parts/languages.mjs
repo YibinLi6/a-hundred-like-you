@@ -3,10 +3,11 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
+import { listen } from "../helpers/ears.mjs";
 import { faultsOf, goTo, lettersOf } from "../helpers/looks.mjs";
-import { offer, openSlips } from "../helpers/offers.mjs";
+import { askHere, letter, offer, openSlips } from "../helpers/offers.mjs";
 import { visitWith } from "../helpers/visits.mjs";
-import { openPage, ready, scene, textOf, titleOf } from "../helpers/window.mjs";
+import { caption, openPage, ready, scene, textOf, titleOf, wayOn } from "../helpers/window.mjs";
 import { withCards } from "./cards.mjs";
 import { pagesOf } from "./sheet.mjs";
 import { answered } from "./walk.mjs";
@@ -23,7 +24,7 @@ const GOALS = [
 const SPANISH = {
   code: "es", browser: "es-ES",
   offer: "En español",
-  madeBy: /^Traducción hecha por una IA y repasada por otra\. Ninguna persona la ha revisado todavía\./,
+  madeBy: /^Traducción de una IA\. Ninguna persona la ha revisado\./,
   urgent: /llame al 999.*llame al 111/,
   headline: "Antes de decir que sí, conozca a cien personas como usted.",
   figure: /^\d+ de cada 100 personas como usted /,
@@ -48,8 +49,8 @@ const CHINESE = {
 
 /** Words that hardly a sentence of ours does without in English, and that no other language of the page has. */
 const ENGLISH = "(?<![\\p{L}\\p{N}])(?:the|and|of|you|your|with|were|this|that|what|have|from|people|could|who)(?![\\p{L}\\p{N}])";
-/** Where English may stand: the way back to it, a desk's own cards, names of others, the words that go out, and the surgeon's copy. */
-const MAY_BE_ENGLISH = "#language, #name, #help article, #weeks article, .card, a[lang=en], .own > [lang=en], .search [lang=en], .sent, .paper .english, .paper .sources, .paper[lang^=en], .asked ul[lang=en], .asked pre, .address, .trial";
+/** Where English may stand: the way back to it, a desk's own cards, names of others, the words that go out, what a desk said to whoever listens, and the surgeon's copy. */
+const MAY_BE_ENGLISH = "#language, #name, .voice [lang=en], #help article, #weeks article, .card, a[lang=en], .own > [lang=en], .search [lang=en], .sent, .paper .english, .paper .sources, .paper[lang^=en], .asked ul[lang=en], .asked pre, .address, .trial";
 
 /** Texts in sight that somebody who reads no English can't read, with the names that a screen reader says. */
 const strange = (page, may = MAY_BE_ENGLISH) => page.evaluate(([words, may]) => {
@@ -67,7 +68,7 @@ const strange = (page, may = MAY_BE_ENGLISH) => page.evaluate(([words, may]) => 
 }, [ENGLISH, may]);
 
 /** The tab has turned into this language before. */
-const remember = (page, code) => page.addInitScript((code) => { if (top === window && location.host) sessionStorage.setItem("hundred-language", code); }, code);
+export const remember = (page, code) => page.addInitScript((code) => { if (top === window && location.host) sessionStorage.setItem("hundred-language", code); }, code);
 const turned = (page, code) => page.waitForFunction((code) => document.documentElement.lang === code, code);
 /** The files of languages that a window has fetched. */
 function filesOf(page) {
@@ -154,6 +155,32 @@ export function languages(world) {
       assert.equal(await page.evaluate(() => document.documentElement.lang), "en");
     });
 
+    test(`${code}: whoever listens hears once that the page has turned, who translated it and when to call for help`, async (t) => {
+      const page = await openPage(t, world.sites, { ...PHONE, locale, before: listen, kept: visitWith([], { off: true }) });
+      const heard = async (count) => { // what was said by itself since the last time, once so many lines are there
+        await page.waitForFunction((count) => said.filter((line) => line.startsWith("says: ")).length >= count, count);
+        await page.waitForTimeout(900); // for a line too many
+        return (await page.evaluate(() => globalThis.said.splice(0))).filter((line) => line.startsWith("says: "));
+      };
+      const isTheLine = (line) => language.madeBy.test(line.replace("says: ", "")) && language.urgent.test(line);
+      await page.locator("#language").focus();
+      await heard(0);
+      await page.keyboard.press("Enter");
+      const turning = await heard(1);
+      assert.deepEqual(turning.map(isTheLine), [true], turning.join(" | "));
+      await page.keyboard.press("Enter");
+      assert.deepEqual(await heard(1), ["says: This page is in English now."]);
+      // In another tab it is the first message that turns the page. By then a new title stands there, so nothing cuts the line off.
+      const other = await openPage(t, world.sites, { ...PHONE, locale, before: listen, kept: visitWith([], { off: true }) });
+      await other.locator("#say").fill(language.words);
+      await other.keyboard.press("Enter");
+      await scene(other, "heard");
+      await other.locator(".voice p", { hasText: language.urgent }).waitFor();
+      const said = await other.evaluate(() => globalThis.said), title = said.findLastIndex((line) => line.startsWith("heading: ")), at = said.findIndex(isTheLine);
+      assert.ok(at > title, `title ${title}, line ${at}: ${said.join(" | ")}`);
+      assert.equal(said.filter(isTheLine).length, 1);
+    });
+
     test(`${code}: the first message turns the page by itself, and whoever goes back to English stays there`, async (t) => {
       const page = await openPage(t, world.sites, { ...PHONE, locale: "en-GB", kept: visitWith([], { off: true }) });
       assert.equal(await page.locator("#language").isVisible(), false);
@@ -162,17 +189,53 @@ export function languages(world) {
       await turned(page, code);
       await scene(page, "heard");
       assert.match(await textOf(page, "#turned"), language.madeBy);
-      assert.match(await textOf(page, "#turned"), language.urgent); // on the first screen it stood in English
       assert.deepEqual(await strange(page), []);
       assert.equal(await page.locator("#heard .band").count(), 2);
       await page.locator("#language").click();
       await turned(page, "en");
       assert.equal(await page.locator("#turned").isVisible(), false);
-      assert.match(await textOf(page, "#heard .foot"), /^Next: /);
+      assert.match(await wayOn(page).innerText(), /^Next: /);
       await page.locator("#guide textarea").fill(language.words);
       await page.keyboard.press("Enter");
       await page.waitForTimeout(1500);
       assert.equal(await page.evaluate(() => document.documentElement.lang), "en");
+    });
+
+    // With an AI the words are the poster first, and without one the list is there before the language is.
+    for (const off of [false, true]) test(`${code}: the first message brings the line about the translation on one screen, and it stands on none behind it, ${off ? "without" : "with"} an AI`, async (t) => {
+      const page = await openPage(t, world.sites, { ...PHONE, locale: "en-GB", kept: visitWith([], { off }) }), isThere = () => page.locator("#turned").isVisible();
+      await page.locator("#say").fill(language.words);
+      await page.keyboard.press("Enter");
+      await turned(page, code);
+      await scene(page, "heard");
+      await caption(page);
+      assert.equal(await isThere(), true, "what was heard");
+      const count = Number(/\d+/.exec(await wayOn(page).innerText()));
+      await wayOn(page).click();
+      for (let nth = 1; nth <= count; nth += 1) {
+        await page.waitForFunction((nth) => document.querySelector("#about:not([hidden]) .nth")?.textContent.match(/\d+/)[0] === nth, String(nth));
+        assert.equal(await isThere(), false, `question ${nth} of ${count}`);
+        await page.locator("#about .ballot button").first().click();
+      }
+      await answered(page);
+      assert.equal(await isThere(), false, "the number");
+      for (let i = 0; i <= count && !await page.locator("#heard").isVisible(); i += 1) await page.goBack();
+      await scene(page, "heard");
+      assert.equal(await isThere(), false, "the way back");
+    });
+
+    test(`${code}: who has translated the page is said where it turns, and not a second time beside a number`, async (t) => {
+      const page = await openPage(t, world.sites, { ...PHONE, locale, kept: visitWith(GOALS), place: { scene: "heard" } });
+      await page.locator("#language").click();
+      await turned(page, code);
+      assert.match(await textOf(page, "#turned"), language.madeBy);
+      await wayOn(page).click();
+      await answered(page);
+      assert.equal(await page.locator("#turned").isVisible(), false);
+      await page.reload();
+      await turned(page, code);
+      await answered(page);
+      assert.equal(await page.locator("#turned").isVisible(), false);
     });
 
     for (const [how, size, off] of [["with the AI, on a large screen", { width: 1440, height: 900 }, false], ["without an AI, on a phone", PHONE, true]]) {
@@ -185,10 +248,10 @@ export function languages(world) {
         await page.locator("#language").click();
         await turned(page, code);
         await isFine("the first screen");
-        await page.locator("#arrive .examples button").first().click();
+        await page.locator("#examples-strip button").first().click();
         await scene(page, "heard");
         await isFine("what was heard");
-        await page.locator("#heard .foot .btn").first().click();
+        await wayOn(page).click();
         await scene(page, "about");
         while (await page.locator("#about").isVisible()) {
           const title = await titleOf(page);
@@ -198,6 +261,7 @@ export function languages(world) {
         }
         await answered(page);
         assert.match(await titleOf(page), language.figure);
+        await letter(page, "#help").waitFor(); // what would go to another website stands there in both languages
         await isFine("the answer");
         await page.locator("#asked").click();
         await page.locator("dialog.asked[open]").waitFor();
@@ -214,14 +278,19 @@ export function languages(world) {
         await answered(page);
         await goTo(page, { scene: "sheet" });
         await page.locator("#sheet .table .paper img.deep").first().waitFor();
+        await letter(page, "#sheet .other-sites").waitFor();
         await isFine("the sheet");
         const [sheet, copy] = await page.locator("#sheet .paper").allInnerTexts().then((all) => all.map((text) => text.replace(/\s+/g, " ")));
         for (const words of language.sheet) assert.ok(sheet.includes(words), `${words} is not in: ${sheet}`);
         for (const words of ["For my appointment", "What matters to me", "of 100 people like me", "What I want to ask"]) assert.ok(copy.includes(words), `${words} is not in: ${copy}`);
-        // Each question stands there twice, and the surgeon's copy has the same ones.
-        const asked = await page.locator("#sheet .table .paper .asks .english").allInnerTexts();
-        assert.ok(asked.length >= 3 && asked.every((ask) => copy.includes(ask.replace(/\s+/g, " "))), asked.join(" | "));
-        for (const format of ["A4", "Letter"]) assert.equal(pagesOf(await page.pdf({ format })), 2, `one page for them and one for the surgeon, on ${format}`);
+        // Each question stands there twice, and the surgeon's copy has the same ones. So have those that our two desks send.
+        for (const atLeast of [2, 3]) {
+          if (atLeast > 2) await askHere(page, "#sheet .other-sites");
+          await isFine(`the sheet with at least ${atLeast} questions`);
+          const asked = await page.locator("#sheet .table .paper .asks .english").allInnerTexts(), theirs = await textOf(page, "#sheet .copy .paper");
+          assert.ok(asked.length >= atLeast && asked.every((ask) => theirs.includes(ask.replace(/\s+/g, " "))), asked.join(" | "));
+          for (const format of ["A4", "Letter"]) assert.equal(pagesOf(await page.pdf({ format })), 2, `one page for them and one for the surgeon, on ${format}`);
+        }
       });
     }
 
@@ -238,7 +307,7 @@ export function languages(world) {
     });
 
     test(`${code}: where cards in English stand, the page says so, as long as it is in another language itself`, async (t) => {
-      const page = await inside(t, language, { kept: visitWith(GOALS), place: { scene: "answer", question: "knee-kneel" } });
+      const page = await inside(t, language, { kept: visitWith(GOALS, { asked: ["knee-kneel"] }), place: { scene: "answer", question: "knee-kneel" } });
       await withCards(page);
       for (const part of ["#help", "#weeks"]) assert.match(await textOf(page, part), language.cards);
       await page.locator("#language").click();
@@ -278,7 +347,7 @@ export function languages(world) {
       const page = await inside(t, language, { kept: visitWith(GOALS, { told: [["alone", language.alone]], off: true }), place: { scene: "answer", question: "knee-kneel" } });
       await openSlips(page);
       await page.getByRole("button", { name: language.askBoth }).click();
-      await page.waitForFunction(() => document.querySelectorAll("#guide .sub [lang=en]").length > 0);
+      await scene(page, "found");
       await page.locator("#asked").click();
       const list = page.locator("dialog.asked[open] section:nth-of-type(2)");
       for (const more of await list.locator("summary").all()) await more.click();
@@ -318,6 +387,7 @@ export function languages(world) {
         await goTo(page, place);
         await scene(page, place.view ?? place.scene);
         if (name === "answer") await answered(page);
+        if (["answer", "sheet"].includes(name)) await letter(page, name === "answer" ? "#help" : "#sheet .other-sites").waitFor();
         if (place.refs) await page.locator("#found h2").first().waitFor();
         await look(page, name);
       }

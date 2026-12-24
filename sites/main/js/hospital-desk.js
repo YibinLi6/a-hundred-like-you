@@ -14,7 +14,7 @@ export const placeNamed = (visit) => visit.partners?.placeIn?.(latestWords(visit
 
 /** What the visitor wrote that may be their hospital, the last mention first. */
 export function hospitalHint(visit, { notMeant = new Set() } = {}) {
-  const place = visit.words.toReversed().map((words) => visit.partners?.placeIn?.(words)).find(Boolean) ?? "";
+  const place = [...visit.words].reverse().map((words) => visit.partners?.placeIn?.(words)).find(Boolean) ?? "";
   const named = place ? visit.partners.named(place) : [];
   return named.length && named.every(({ code }) => notMeant.has(code)) ? "" : place;
 }

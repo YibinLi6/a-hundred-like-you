@@ -13,7 +13,7 @@ const IN_GENERAL = new Set(contentWords(`
   get gets got getting satisfied happy pleased disappointed unhappy improve improved improvement quality life
   operation operations operated surgery surgeries replacement replacements replaced joint joints knee knees hip hips hospital hospitals desk desks nhs trust
   result results outcome outcomes experience experiences figure figures data answer answers question questions tell show compare
-  six months month year years later afterwards since after before about
+  six months month year years later afterwards since after before about percentage percent proportion share
 `));
 const DISAPPOINTED = /\b(?:disappointed|unhappy)\b/i;
 
@@ -50,7 +50,7 @@ export function asksForVerdict({ words, hospitals }, text) {
 /** The ids of questions in the order in which this desk has something to say to them: a figure, too few answers, answers left out. */
 const bestFirst = (desk, ids) => {
   const rank = (id) => (desk.figures[id] ? 0 : isLeftOut(desk, id) ? 2 : 1);
-  return ids.toSorted((one, other) => rank(one) - rank(other));
+  return [...ids].sort((one, other) => rank(one) - rank(other));
 };
 
 /** The questions that ask how it went as a whole: those of one joint, or one for each. */

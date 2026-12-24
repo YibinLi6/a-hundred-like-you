@@ -31,9 +31,10 @@ export function handed(world) {
       await answered(page);
       await goTo(page, place);
       await scene(page, "found");
-      assert.equal(await titleOf(page), "Two of our own websites have answered.");
+      assert.equal(await titleOf(page), "Two other websites have answered.");
       const { recovery, evidence } = world.sites.origins;
       assert.deepEqual(await page.locator("#found .sign h2").allInnerTexts(), ["The recovery desk", "The evidence desk"]);
+      assert.deepEqual(await page.locator("#found .sign .whose").allInnerTexts(), ["our own website about the first weeks at home", "our own website about what research has found"]);
       assert.deepEqual(await page.locator("#found .sign a").evaluateAll((all) => all.map((one) => [one.innerText, one.href])), [recovery, evidence].map((origin) => [new URL(origin).host, `${origin}/`]));
 
       for (const [i, ref] of ["H04", "E01"].entries()) {
@@ -61,7 +62,7 @@ export function handed(world) {
   test("the cards of one website lie open below each other, and say how many there are", async (t) => {
     const refs = ["E01", "E02", "E03", "E24"], page = await openPage(t, world.sites, found(...refs));
     await scene(page, "found");
-    assert.equal(await titleOf(page), "One of our own websites has answered.");
+    assert.equal(await titleOf(page), "Another website has answered.");
     const leaves = await page.locator("#found .leaf").allInnerTexts();
     assert.equal(leaves.length, refs.length);
     for (const [i, ref] of refs.entries()) {
@@ -90,7 +91,7 @@ export function handed(world) {
     }
   });
 
-  test("the papers come over the desks once, in less than a second, and with less movement not at all", async (t) => {
+  test("the papers come over the desks once, in less than a second, whatever happens to the window after that, and with less movement not at all", async (t) => {
     const { kept, place } = found("H04");
     for (const [width, height, names] of [[1440, 900, ["hand-over", "reach", "take"]], [390, 844, ["reach", "unroll"]]]) {
       const page = await openPage(t, world.sites, { width, height, still: false, kept, place: NUMBER, before: (page) => page.addInitScript(() => {
@@ -105,6 +106,13 @@ export function handed(world) {
       assert.ok(end > 0 && end < 1000, `it takes ${end} ms`);
       await page.waitForTimeout(1000);
       assert.deepEqual((await moves(page)).names, []);
+      const began = await page.evaluate(() => window.began.length);
+      await page.setViewportSize({ width, height: 2600 });
+      await page.setViewportSize({ width, height });
+      await page.screenshot({ fullPage: true });
+      for (const media of ["print", "screen"]) await page.emulateMedia({ media });
+      await page.waitForTimeout(300);
+      assert.deepEqual(await page.evaluate((began) => window.began.slice(began), began), [], "what has come over stays there");
       await page.locator("#found").getByRole("button", { name: "Go back" }).first().click();
       await scene(page, "answer");
       await page.goForward();

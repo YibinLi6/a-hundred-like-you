@@ -24,7 +24,7 @@ const SCENES = {
   "an answer": { place: { scene: "answer", question: "knee-kneel" }, elsewhere: ".pain" }, // it stands with the other numbers
   "the pain": { place: { scene: "answer", view: "pain", question: "knee-kneel" }, elsewhere: ".next" },
   "what came back": { place: { scene: "answer", view: "found", refs: ["E01", "H01"], question: "knee-kneel" } },
-  "what another team wrote": { place: { scene: "answer", view: "found", refs: ["H21", "reply:1"], question: "knee-kneel" } },
+  "what another team wrote": { place: { scene: "answer", view: "found", refs: ["H21", "reply:1"], question: "knee-kneel" }, elsewhere: ".leaf-head p" }, // when a piece of advice is for: small, above its title
   "the sheet": { place: { scene: "sheet" }, elsewhere: ".takes" }, // its buttons are in the first window, and come when it has been read
 };
 
@@ -88,6 +88,35 @@ export function ears(world) {
     }
   });
 
+  test("a name says enough for somebody who hears nothing else: of how many, what a tap changes, and how to close it", async (t) => {
+    const page = await openPage(t, world.sites, { width: 390, height: 844, kept: visitWith(GOALS), place: SCENES["an answer"].place });
+    await answered(page);
+    const names = (selector) => page.locator(selector).evaluateAll((all) => all.map((one) => one.computedName));
+    assert.deepEqual(await names("#answer .switch button"), [`People like you: ${facts.example.value} of 100`, `Everyone: ${facts["knee-kneel-everyone"].value} of 100`]);
+    const phrases = await names("#answer .whom [data-trait]");
+    assert.ok(phrases.length > 1 && phrases.every((name) => name.endsWith(", change this")), phrases.join(" | "));
+    await page.locator('#answer .whom [data-trait="sex"]').press("Enter");
+    await page.getByRole("dialog", { name: "Are you a woman or a man?" }).getByRole("button", { name: "Close" }).press("Enter");
+    assert.equal(await page.evaluate(() => document.activeElement.computedName), "women, change this");
+  });
+
+  test("lines for ears only stand in whole words, or a screen reader would read letters", async (t) => {
+    const page = await openPage(t, world.sites, { width: 360, height: 640, kept: visitWith(GOALS), place: SCENES["an answer"].place });
+    await answered(page);
+    await page.locator(".voice > *").first().waitFor({ state: "attached" });
+    assert.deepEqual(await page.evaluate(() => {
+      const torn = [], texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), range = document.createRange();
+      const isForEars = (one) => one !== null && (one.offsetWidth === 1 || isForEars(one.parentElement));
+      while (texts.nextNode()) {
+        const { currentNode: text, currentNode: { parentElement: parent } } = texts;
+        if (!text.data.trim() || !parent.checkVisibility() || !isForEars(parent)) continue;
+        range.selectNodeContents(text);
+        if (new Set([...range.getClientRects()].map(({ top }) => Math.round(top))).size > 1) torn.push(text.data.trim());
+      }
+      return torn;
+    }), []);
+  });
+
   for (const words of ["My knee is bad and I have chest pain right now", "I can't go on like this and I want to die"]) {
     test(`the numbers to call can be reached with the keys: ${words}`, async (t) => {
       const page = await openPage(t, world.sites, { width: 390, height: 844, kept: visitWith([], { off: true }) });
@@ -97,6 +126,25 @@ export function ears(world) {
       await stopEverywhere(page, "the notice");
     });
   }
+
+  test("whoever writes German hears German: their words and the guide's are marked, so that no English voice reads them", async (t) => {
+    const page = await openPage(t, world.sites, { before: listen });
+    /** The languages of all words in the last element that fits. */
+    const voices = (selector) => page.locator(selector).last().evaluate((one) => {
+      const texts = document.createTreeWalker(one, NodeFilter.SHOW_TEXT), all = new Set();
+      while (texts.nextNode()) if (/\p{L}{2}/u.test(texts.currentNode.data)) all.add(texts.currentNode.parentElement.closest("[lang]").lang);
+      return [...all];
+    });
+    await page.locator("#say").fill("Ich möchte wieder im Garten knien können. Es ist das Knie.");
+    await page.keyboard.press("Enter");
+    await scene(page, "heard");
+    assert.match(await caption(page), /^Ich habe /);
+    await page.locator(".voice p", { hasText: "Ich habe " }).waitFor();
+    for (const part of ["#heard .band q", "#guide .caption .sub", ".voice p"]) assert.deepEqual(await voices(part), ["de"], part);
+    assert.deepEqual(await voices("#heard .band p"), ["en"], "what people were asked is still English");
+    await page.getByRole("button", { name: "Everything said so far" }).click();
+    for (const who of ["visitor", "guide"]) assert.deepEqual(await voices(`.talk .by-${who} [dir=auto]`), ["de"], who);
+  });
 
   test("what has the focus stays in sight when somebody goes by keys faster than the page draws", async (t) => {
     for (const [width, height] of [[390, 844], [1440, 900]]) {
@@ -109,8 +157,9 @@ export function ears(world) {
   });
 
   test("what has the focus stays in sight when the guide's bar grows over it", async (t) => {
-    const page = await openPage(t, world.sites, { width: 390, height: 844, kept: visitWith(GOALS, { told: [["alone", "I live alone"]] }), place: { scene: "sheet" } });
-    const button = page.locator("#sheet .table .asks button").nth(2);
+    // Both desks have answered about kneeling. Beside a letter that waits the guide would keep quiet.
+    const page = await openPage(t, world.sites, { width: 1440, height: 900, kept: visitWith(GOALS, { told: [["alone", "I live alone"]], asked: ["knee-kneel"] }), place: SCENES["an answer"].place });
+    const button = page.locator("#weeks .calls summary");
     await button.waitFor();
     await page.keyboard.press("Tab");
     await button.evaluate((one) => {
@@ -153,16 +202,16 @@ export function ears(world) {
       await press("A woman", [
         ADDING,
         `says: About six months after a new knee, ${facts.example.value} of 100 people like you could kneel down and get up again with little or no difficulty. # more could, but with more difficulty. # could not.`,
-        "says: You wrote “I live alone”. Shall I ask two of our own websites? The recovery desk: … The evidence desk: … The buttons for this are at the end of the page.",
+        "says: You wrote “I live alone”. Shall I ask two other websites? They are ours too. The recovery desk: … The evidence desk: … The buttons for this are at the end of the page.",
       ]);
       // The offer still stands there when they come back, and is not said again. Neither is the number: the title has it.
       await press(/^And the pain\? Of everyone, \d+ of 100 /, ["heading: # of 100 people had less pain than before the operation, about six months after a new knee. For # it was the same, and # had more pain. …"]);
       await press("Back to kneeling", [KNEELING]);
       await press("Skip to the guide", ["complementary: The guide"], { back: true });
       await page.route(`${world.sites.relay}/**`, async (route) => { await page.waitForTimeout(500); await route.continue(); }); // so that there is something to wait for
-      await press("Ask both", ["complementary: The guide", "says: Asking the recovery desk and the evidence desk", "says: The recovery desk says: … The evidence desk says: …"]);
+      await press("Ask both", ["complementary: The guide", "says: Asking the recovery desk and the evidence desk", "heading: Two other websites have answered.", "says: The recovery desk says: … The evidence desk says: …"]);
       await press("Next: sleep", [ADDING, "says: About six months after a new knee, # of 100 people like you had no knee pain in bed at night, or only on one or two nights in four weeks. # had it on some nights. # had it on most nights or every night.",
-        "says: Shall I ask the evidence desk? The evidence desk: … The buttons for this are at the end of the page."]);
+        "says: Shall I ask the evidence desk? It is a website of its own, and ours too. The evidence desk: … The buttons for this are at the end of the page."]);
       await press("Make a page for my appointment", ["heading: For my appointment"]);
       // By way of their goals they come to the same answers once more. The offer that nobody has answered comes back in silence.
       await press("Change something", ["heading: I heard two things"]);

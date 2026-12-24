@@ -7,7 +7,7 @@ import { nothingToSend } from "../early.js";
 
 const WITHOUT_AI = t`No AI: the page looks for words it knows. What you type stays here.`;
 
-/** Returns { section, stand, readBy(ai), open(page) }. */
+/** Returns { section, stand, write(words), readBy(ai), open(page) }. */
 export function arrive() {
   const section = document.getElementById("arrive");
   const form = section.querySelector("form");
@@ -27,6 +27,13 @@ export function arrive() {
   }
   if (!CSS.supports("field-sizing", "content")) box.addEventListener("input", () => fitToText(box));
   box.addEventListener("input", makeRoom);
+  // The browser cuts off what is too much and says nothing. It cuts no emoji in two, so it can stop a few letters earlier.
+  const long = document.getElementById("say-long");
+  box.addEventListener("input", () => {
+    const wasHidden = long.hidden;
+    long.hidden = box.value.length < box.maxLength - 10;
+    if (wasHidden && !long.hidden) send.scrollIntoView({ block: "nearest", behavior: "instant" });
+  });
   onResize(box, makeRoom); // its letters may come late
   addEventListener("resize", makeRoom); // in another window the empty box has another height
   /** Other words stand in the box, and nobody has typed them. */
@@ -38,6 +45,7 @@ export function arrive() {
   return {
     section,
     stand: section.querySelector("[data-stand]"),
+    write,
     /** Who reads what is typed: an AI, or only this page. */
     readBy(ai) {
       fill(help, ai ? withAi : WITHOUT_AI);
@@ -47,7 +55,7 @@ export function arrive() {
       form.addEventListener("submit", (event) => {
         event.preventDefault();
         const words = box.value;
-        if (words.trim()) page.say(words).then(() => write(""));
+        if (words.trim()) page.say(words).then(({ stopped }) => { if (!stopped) write(""); });
         else nothingToSend();
       });
       for (const button of section.querySelectorAll("[data-example]")) {

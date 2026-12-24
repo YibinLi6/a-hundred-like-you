@@ -150,12 +150,12 @@ export class Change {
 
   /** While a table is on its way, nothing of the one before may stand there. */
   #expect(name) {
-    const { squares, number: line, published, found } = this.#parts;
+    const { squares, number: line } = this.#parts;
     this.#coming = name;
     squares.classList.add("coming");
     this.#tellCount(this.#before);
     fill(line, this.#sayNumber());
-    published.textContent = found.textContent = "";
+    this.#showPrints();
   }
 
   /** Changes a square, or puts it back if it is the changed one. */
@@ -218,7 +218,7 @@ export class Change {
   /** Counts again and shows what came out. False if the visitor has gone on meanwhile. */
   async #show() {
     const turn = (this.#turn += 1);
-    const { change, published, found } = this.#parts;
+    const { change } = this.#parts;
     const desk = this.#desk;
     this.#draw();
     relabel(change, this.#changed === null ? "Change one for me" : "Put it back");
@@ -228,10 +228,17 @@ export class Change {
 
     if (this.#changed === null) this.#before = result;
     this.#tellCount(result);
-    published.textContent = was;
-    found.textContent = is;
+    this.#showPrints(was, is);
     this.#tell(this.#table); // which regions are in may have changed as well
     return true;
+  }
+
+  /** The two fingerprints. As long as there are none, there is no line for them either. */
+  #showPrints(was = "", is = "") {
+    for (const [node, print] of [[this.#parts.published, was], [this.#parts.found, is]]) {
+      node.textContent = print;
+      node.closest("div").hidden = print === "";
+    }
   }
 
   /** What a count came to, next to the one of the files as they are published, and who is in it. */

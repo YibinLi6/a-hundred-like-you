@@ -9,26 +9,33 @@ import { oddColumns } from "../lib/odd.js";
 import { PlainError } from "../lib/plain-error.js";
 import { rowsToCount } from "../lib/tally.js";
 import { howMany, listed, shown } from "../lib/text.js";
+import { slipsIn } from "../lib/slips.js";
+import { textOf } from "../lib/text-file.js";
 import { missingYes, unknownAnswers } from "../lib/unknown.js";
-import { readText } from "./files.mjs";
+import { aboutTogether, visitsIn } from "../lib/visits.js";
+import { inTheirWords } from "../lib/words.js";
+import { readBytes } from "./files.mjs";
 
 /**
  * Reads the files that were given with --answers.
  *
+ * :param words: the desk's own words, as lib/words.js reads them, or null if it uses the catalogue's
+ * :param acceptsOdd: go on if several rows look like one patient and nobody has said so
  * :return: a sheet for each file, with the rows to count. `read` is how many rows the file has, and
  *   `asked` which of them the catalogue wants. Whatever may be a slip is in `leftOut`, as lib/tally.js
  *   finds it, in `unknown` and `noYes`, as lib/unknown.js does, and in `odd`, as lib/odd.js does
  */
-export async function readAnswers(answers, catalogue, code) {
+export async function readAnswers(answers, catalogue, code, words, { acceptsOdd = false } = {}) {
   const joints = [...new Set(catalogue.questions.map(({ joint }) => joint).filter(Boolean))];
   const sheets = await Promise.all(answers.map(async (answer) => {
     const joint = joints.find((name) => answer.startsWith(`${name}=`));
     if (joints.length > 0 && !joint) {
       throw new PlainError(`This catalogue asks about ${joints.join(" and ")}. Say what ${answer} holds, such as --answers ${joints[0]}=${answer}`);
     }
-    const file = joint ? answer.slice(joint.length + 1) : answer, text = await readText(file, "The file with the answers");
-    const whole = { name: path.basename(file), file, text, joint, ...parseCsv(text) };
-    const sheet = rowsToCount(catalogue, whole, code);
+    const file = joint ? answer.slice(joint.length + 1) : answer, { text, isWindows } = await readTextOf(file);
+    const whole = { name: path.basename(file), file, text, isWindows, joint, ...parseCsv(text) };
+    if (!words?.visits && !acceptsOdd) refuseVisits(whole);
+    const sheet = rowsToCount(catalogue, words ? inTheirWords(whole, words) : whole, code);
     const questions = catalogue.questions.filter((question) => question.joint === joint && !leavesOut(question, code));
     return {
       ...sheet,
@@ -46,6 +53,34 @@ export async function readAnswers(answers, catalogue, code) {
   return sheets;
 }
 
+/** Excel saves a CSV in Windows letters most of the time. The page reads such a file, so the command does, too. */
+async function readTextOf(file) {
+  const bytes = await readBytes(file, "The file with the answers");
+  try {
+    return textOf(bytes);
+  } catch (error) {
+    throw error instanceof PlainError ? new PlainError(`${file}: ${error.message}`) : error;
+  }
+}
+
+/** Stops if a file has a row for each survey. Every patient would count twice, and nothing would look wrong. */
+function refuseVisits(sheet) {
+  const found = visitsIn(sheet);
+  if (!found) return;
+  const { patient, column, before, after, times, patients, several } = found;
+  throw new PlainError(`Nothing is published. ${sheet.name} seems to have a row for each survey and not for each patient:
+${several} of ${patients} entries in "${patient}" are there more than once, and "${column}" tells them apart. It says
+${listed(times.map(({ text, rows }) => `${shown(text)} (${rows})`))}. The kit takes each row for a person.
+
+If the rows of a patient belong together, say so in the file with your own words, and give it with --words:
+
+  "visits": ${JSON.stringify({ patient, column, before, after }).replaceAll('":"', '": "').replaceAll('","', '", "').replace(/^{/, "{ ").replace(/}$/, " }")}
+
+The kit then makes one row out of them. A column with answers, such as "Stairs", is then there as
+"Stairs, before" and "Stairs, after". README.md has an example, and the kit page can write this file for
+you. If each row is a person of its own, run this again with --accept-odd`);
+}
+
 /** Stops if so many answers are unknown that the figures would not say any more what people said. */
 export function refuseUnknown(sheets) {
   const problems = byFile(sheets, ({ read, rows, asked, leftOut, unknown, noYes }) => [
@@ -59,8 +94,9 @@ export function refuseUnknown(sheets) {
 ${problems}
 
 Look for another spelling first: every letter has to be the same, also capitals and spaces. Put it
-right in the file, or ask for a new catalogue if the mistake is there. If everything is as it should
-be, run this again with --accept-unknown`);
+right in the file, or write down in a file of your own what your words mean, and give it with --words.
+README.md shows how. If the mistake is in the catalogue, ask for a new one. If everything is as it
+should be, run this again with --accept-unknown`);
 }
 
 /** Stops if some answers can't be right. Once they are hidden, nobody could notice it any more. */
@@ -86,25 +122,40 @@ function byFile(sheets, problemsOf) {
 /** Texts below each other, each line of them so many spaces from the left. */
 const indented = (texts, spaces) => texts.join("\n").replace(/^/gm, " ".repeat(spaces));
 
+/** What the file with a desk's own words did to one of its files. */
+function aboutOwnWords({ columns, answers }, together, made) {
+  const some = [[columns, "column"], [answers, "answer"]].filter(([count]) => count > 0).map(([count, what]) => howMany(count, what));
+  const sentences = [
+    ...(together ? aboutTogether(together) : []),
+    ...Object.entries(made).map(([name, { born, on }]) => `${shown(name)} is made from ${shown(born)} and ${shown(on)}.`),
+    ...(some.length > 0 ? [`${some.join(" and ")} ${columns + answers === 1 ? "goes" : "go"} by your own words.`] : []),
+  ];
+  return sentences.length > 0 ? sentences : ["The file with your own words changes nothing here."];
+}
+
 /** What was read: a line for each file, and below it what is good to know about it. */
-export const aboutFiles = (sheets) => sheets.map(({ name, read, rows, asked, leftOut, separator, unknown, noYes, odd }) => {
+export const aboutFiles = (sheets) => sheets.map(({ name, read, rows, asked, leftOut, separator, isWindows, sums, together, made, renamed, unknown, noYes, odd }) => {
   const remarks = [
+    ...(isWindows ? ["It is not saved as UTF-8, so its letters are read as Windows letters. Look at words with é or ö."] : []),
     ...(separator === "commas" ? [] : [`Its values are separated by ${separator}.`]),
+    ...sums.map(({ row, word }) => `Row ${row} begins with ${shown(word)} and has only numbers behind it. It holds sums and is no person, so it is left out.`),
+    ...(renamed ? aboutOwnWords(renamed, together, made) : []),
     ...(leftOut.length === 0 ? [] : [aboutLeftOut(asked, leftOut)]),
     ...unknown.map((entry) => `${aboutUnknown(entry)} ${entry.unknown === 1 ? "It counts" : "They count"} as no answer.`),
     ...noYes.map(aboutNoYes),
     ...odd.map(aboutOdd),
   ];
-  return [`  ${name}: ${howMany(read, "row")}, ${rows.length} of them to be counted`, ...(remarks.length > 0 ? [indented(remarks, 4)] : [])].join("\n");
+  return [`  ${name}: ${howMany(read, "row")}${together ? ` of ${howMany(together.patients, "patient")}` : ""}, ${rows.length} of them to be counted`, ...(remarks.length > 0 ? [indented(remarks, 4)] : [])].join("\n");
 }).join("\n");
 
 const aboutLeftOut = ({ column, keep }, leftOut) => (
   `The catalogue counts only rows with ${OR.format(keep.map(shown))} in ${shown(column)}. Left out: ${listed(leftOut.map(({ value, count }) => `${shown(value)} (${count})`))}.`
 );
 
-const aboutUnknown = ({ column, unknown, people, example }) => (
-  `"${column}": ${unknown} of ${people} answers ${unknown === 1 ? "is not in the catalogue:" : "are not in the catalogue, such as"} ${shown(example)}.`
-);
+function aboutUnknown({ column, unknown, people, example, known }) {
+  const [slip] = slipsIn([{ text: example, people: unknown }], known);
+  return `"${column}": ${unknown} of ${people} answers ${unknown === 1 ? "is not in the catalogue:" : "are not in the catalogue, such as"} ${shown(example)}.${slip ? ` Is that meant to be ${shown(slip.meant)}?` : ""}`;
+}
 
 const aboutNoYes = ({ name, columns, equals, said }) => (
   `"${name}": nobody has "${equals}" in ${columns === 1 ? "its column" : `any of its ${columns} columns`}. There is only ${listed(said.map(shown))}. So everybody counts as having none.`

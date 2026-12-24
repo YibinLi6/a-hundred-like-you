@@ -42,7 +42,7 @@ const AFRAID = "Being afraid of an operation is nothing to be ashamed of.";
 const COWARD = "It is not cowardly to think hard about an operation.";
 
 /** The first of these that has something to say answers. */
-const READERS = [smallTalk, offered, forOnePerson, aboutItself, verdict, elsewhere, problems, nobodyAsked, howToRead, theOthers, asAWhole, otherDesks, someOfThem, figure, whoTheyWere, theChoice];
+const READERS = [smallTalk, offered, forOnePerson, aboutItself, verdict, elsewhere, problems, howManyOperations, howToRead, theOthers, asAWhole, otherDesks, someOfThem, figure, whoTheyWere, theChoice];
 /** Somebody who is afraid gets no lesson about figures. */
 const LESSONS = new Set([howToRead, theOthers, whoTheyWere]);
 
@@ -103,11 +103,12 @@ function forOnePerson(desk, typed) {
 }
 
 /** Whose desk this is, where its figures come from, who reads along, and whether to have the operation. */
-function aboutItself(desk, typed) {
+async function aboutItself(desk, typed) {
   const { words } = desk, about = aboutDesk(desk);
   if (words.asksWhetherToOperate(typed)) return { say: about.notOurs, ways: [peopleWay("What to ask your surgeon")] };
   const what = words.asksAboutThePage(typed) ?? (words.asks("privacy", typed) ? "privacy" : null);
   if (!what) return null;
+  if (what === "ai" && desk.aboutTheAi) return { say: await desk.aboutTheAi() };
   return { say: about[what], ways: what === "source" ? [{ label: "What these figures can't say", place: "limits-title" }, peopleWay("Check our work", "check/")] : [] };
 }
 
@@ -161,9 +162,8 @@ function elsewhere(desk, typed) {
   return words.asks("elsewhere", typed) && !jointIn(desk, typed) ? { ...nothing(desk, typed), isSure: true } : null;
 }
 
-/** How long a new joint lasts, and how many operations there are. */
-function nobodyAsked({ words }, typed) {
-  if (words.asks("lasts", typed)) return { say: "Nobody was asked how long a new joint lasts. Your surgeon can tell you what is known." };
+/** How many operations there are. */
+function howManyOperations(desk, typed) {
   return HOW_MANY_OPERATIONS.test(fold(typed).text) ? { say: "How many operations there were stands at the start of this page.", place: "main" } : null;
 }
 

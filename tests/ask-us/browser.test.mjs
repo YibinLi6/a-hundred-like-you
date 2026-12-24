@@ -2,8 +2,11 @@
 // the model is a script, so that each test can say what it does.
 
 import assert from "node:assert/strict";
+import { execFile } from "node:child_process";
 import { after, before, test } from "node:test";
+import { promisify } from "node:util";
 import { PERIOD } from "../../shared/count/say.js";
+import { inRoot } from "../../tools/files.mjs";
 import { NEEDS_DATA } from "../count/world.mjs";
 import { openSites } from "../sites.mjs";
 import { ask, openCaller } from "./helpers/caller.mjs";
@@ -12,15 +15,16 @@ import { openBrowser, openExample } from "./helpers/world.mjs";
 
 const ROUTER = "http://127.0.0.1:8449/v1"; // nothing listens there: the script answers
 const DOREEN = "Doreen is 74, has a disability and can't kneel any more. She is thinking about a new knee. How many women like her can kneel afterwards?";
+const MOTHER = "My mother can't kneel any more and has a disability. How many women like her can kneel after a new knee?";
 const browser = NEEDS_DATA ? null : await openBrowser().catch(() => null);
 const when = { skip: NEEDS_DATA || (browser ? false : "needs Google Chrome"), timeout: 120_000 };
-let ours, example, opening;
+let ours, example, club, opening;
 
 before(() => (opening = open()));
 after(async () => {
   await opening.catch(() => {}); // Node doesn't wait for `before` when none of these tests is chosen, so this does.
   await browser?.close();
-  await example?.close();
+  await Promise.all([example?.close(), club?.close()]);
   await ours?.close();
 });
 
@@ -28,25 +32,47 @@ async function open() {
   if (when.skip) return;
   ours = await openSites();
   example = await openExample({ ask: ours.origins.main, router: ROUTER });
+  club = await openExample({ example: "garden-club", ask: ours.origins.main, router: ROUTER });
 }
 
-/** One visitor asks once. `asked` has every request to an address of ours: { address, method, body }. */
-async function visit(message, { script, consent } = {}) {
-  const caller = await openCaller(browser, example.address);
+/**
+ * One visitor asks once.
+ *
+ * :param at: the site they are at
+ * :param then: what they ask next, in the same chat
+ * :return: what `ask` returns, and `next`, the same for `then`. `asked` has every request to an address of
+ *   ours: { address, method, body }. `kept` is what our pages have left in the browser
+ */
+async function visit(message, { at = example, script, consent, then } = {}) {
+  const caller = await openCaller(browser, at.address);
   try {
     const asked = [];
     caller.page.on("request", (request) => { if (new URL(request.url()).hostname === "localhost") asked.push({ address: request.url(), method: request.method(), body: request.postData() }); });
     const calls = await useScript(caller, ROUTER, script);
     const answer = await ask(caller, message, { consent });
+    const next = then && await ask(caller, then);
+    const { cookies, origins } = await caller.page.context().storageState({ indexedDB: true });
     assert.deepEqual(caller.problems, []);
-    return { ...answer, calls, asked };
+    return { ...answer, next, calls, asked, kept: [...cookies, ...origins].filter(({ domain, origin }) => /localhost/.test(domain ?? origin)) };
   } finally {
     await caller.close();
   }
 }
 
+/** The garden club's assistant when it does what its lines say. */
+function gardener(asked, [first, second]) {
+  const bedsOf = ({ result }) => result.beds.filter(({ free, work }) => free && !/kneel/.test(work)).map(({ bed }) => `Bed ${bed} is free, and nobody has to kneel there.`).join(" ");
+  if (!/new knee/.test(asked)) return first ? { text: bedsOf(first) } : { tool: "website_list_beds" };
+  if (!first) return { tool: "people_like", arguments: { request: "New knee. Question: how many can kneel? Now: can't kneel any more. Person: a woman. Disability: yes." } };
+  if (NO_ANSWER.test(first.text)) return { text: "I have no answer from A Hundred Like You." };
+  return second ? { text: `${first.text}\n\n${bedsOf(second)}` } : { tool: "website_list_beds" };
+}
+/** How a reply begins that is none, in the toolkit's own rules for partners. Both examples hold them. */
+const NO_ANSWER = /^(?:The user declined|Skipped|Error from)/;
+
 test("facts given: the right figure with its group, limits, source and link", when, async () => {
-  const { text, links, note, cards } = await visit(DOREEN);
+  const { text, links, note, cards, calls } = await visit(DOREEN);
+  assert.deepEqual(calls.map(({ site }) => site), ["theirs", "ours", "ours", "theirs"], "four short calls, as docs/ASK-US.md says");
   assert.match(text, /^About six months after a new knee, 12 of 100 women with a disability who could not kneel down and get up again before the operation could kneel/);
   assert.match(text, /not a forecast and not advice/);
   assert.ok(text.endsWith(`Source: A Hundred Like You, counted from NHS England patient questionnaires for operations ${PERIOD}.`), text);
@@ -112,11 +138,72 @@ test("without the visitor's yes nothing of ours is opened", when, async () => {
 });
 
 test("our servers get no word about the person", when, async () => {
-  const { asked } = await visit(DOREEN);
+  const { asked, kept } = await visit(DOREEN);
+  assert.deepEqual(kept, [], "no cookies, and nothing else of ours stays in the browser");
   assert.ok(asked.length > 10, "the tables of nine regions were fetched");
   for (const { address, method, body } of asked) {
     const { pathname, search } = new URL(address); // without the port, which may hold any figure
     assert.doesNotMatch(decodeURIComponent(pathname + search), /doreen|74|disab|woman|women|\?/i, address);
     assert.deepEqual([method, body], ["GET", null], address);
+  }
+});
+
+test("the garden club: our reply, word for word, and then the club's own sentence", when, async () => {
+  const { text, links, note, cards, calls } = await visit(MOTHER, { at: club, script: { theirs: gardener } });
+  const { text: reply } = JSON.parse(calls.at(-1).messages.find(({ role }) => role === "tool").content);
+  const plain = reply.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1");
+  assert.match(plain, /^About six months after a new knee, 12 of 100 women with a disability who could not kneel/);
+  assert.equal(text.replace(/\n+/g, "\n"), `${plain}\n\nBed 4 is free, and nobody has to kneel there.`.replace(/\n+/g, "\n"));
+  assert.deepEqual(links, [`${ours.origins.main}/#knee-kneel`]);
+  assert.match(note, /^About six months after a new knee, 12 of 100 women with a disability/);
+  assert.match(cards[0].request, /Disability: yes\.”?$/, "the visitor can read every word that is sent");
+});
+
+for (const { why, consent, site } of [{ why: "the visitor says no", consent: "decline" }, { why: "our site is down", site: "main" }]) {
+  test(`${why}: the club's assistant is told so in the toolkit's words, and the chat goes on`, when, async () => {
+    if (site) await ours.stop(site);
+    try {
+      const { text, note, calls, next } = await visit(MOTHER, { at: club, consent, script: { theirs: gardener }, then: "Which free beds need no kneeling?" });
+      assert.match(calls[1].messages.at(-1).content, NO_ANSWER);
+      assert.deepEqual([text, note], ["I have no answer from A Hundred Like You.", null]);
+      assert.equal(next.text, "Bed 4 is free, and nobody has to kneel there.");
+    } finally {
+      if (site) await ours.start(site);
+    }
+  });
+}
+
+test("a site with a Content-Security-Policy needs our address in the two places that the page names", when, async () => {
+  const { main } = ours.origins;
+  /** Opens the club with a policy that has our address in these places, and lets `look` see to it. */
+  const under = async (places, look) => {
+    const policy = `default-src 'self'; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; connect-src 'self' ${new URL(ROUTER).origin} ${places.connect ?? ""}; frame-src 'self' ${places.frame ?? ""}`;
+    const strict = await openExample({ example: "garden-club", ask: main, router: ROUTER, policy });
+    try {
+      await look(strict);
+    } finally {
+      await strict.close();
+    }
+  };
+  await under({ connect: main, frame: main }, async (at) => assert.match((await visit(MOTHER, { at, script: { theirs: gardener } })).text, /^About six months after a new knee, 12 of 100 women/));
+  await under({ frame: main }, async (at) => assert.equal((await visit(MOTHER, { at, script: { theirs: gardener } })).text, "I have no answer from A Hundred Like You."));
+  await under({ connect: main }, async ({ address }) => {
+    // Here the toolkit waits for its frame and then offers a window, so the answer would take minutes.
+    const caller = await openCaller(browser, address);
+    await useScript(caller, ROUTER, { theirs: gardener });
+    const refused = caller.page.waitForEvent("console", { predicate: (message) => message.text().includes(`Framing '${main}/' violates`), timeout: 20_000 });
+    ask(caller, MOTHER).catch(() => {});
+    await refused;
+    await caller.close();
+  });
+});
+
+test("the toolkit's check of a partner says OK for every address on the page, and warns of nothing but the redirect", when, async () => {
+  const check = inRoot("vendor", "skills", "agentify-website", "scripts", "check_partner.mjs");
+  const { main, evidence, recovery, desks } = ours.origins;
+  for (const address of [`${main}/people_like`, `${evidence}/evidence`, `${recovery}/recovery`, `${desks["north-west"]}/rrf/desk`]) {
+    const { stdout } = await promisify(execFile)(process.execPath, [check, address, "--origin", "https://your-site.example"]);
+    assert.equal(stdout.trim().split("\n").at(-1), `OK: ${address} can be called from https://your-site.example.`);
+    assert.deepEqual(stdout.split("\n").filter((line) => /^(?:WARNING|ERROR)/.test(line)).map((line) => line.replace(/http\S+/g, "...")), ["WARNING: The bridge page at ... redirects to ... The runtime follows it."]);
   }
 });
