@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { load } from "./helpers/source.mjs";
 
-const { inClauses, Line, patternOf, plain, shareIn, vocabularyOf } = await load("shared/agents/phrases.js");
+const { inClauses, Line, matchesOf, patternOf, plain, quick, shareIn, vocabularyOf } = await load("shared/agents/phrases.js");
 const { Reading } = await load("shared/agents/urgent/reading.js");
 
 const LINES = {
@@ -94,6 +94,18 @@ test("for that it only makes a pattern of the few phrases whose words are there"
   assert.equal(line.sourceFor("when can i drive a car again"), patternOf("drive/driving … again"));
   assert.equal(line.sourceFor("i was swimming in the sea"), patternOf("swim*"));
   assert.equal(line.sourceFor("ask the nurse"), patternOf("a/the/your doctor/nurse"));
+});
+
+test("a long pattern finds what it would find anywhere else, in every text from its start", () => {
+  const texts = ["", "a knee, a new knee and 👩‍🦽 a hip", "膝盖和髋", "nothing"], sources = ["a (?<new>new )?(?:knee|hip)", "(?:)", "(?=k)|髋|\\p{Emoji_Presentation}", "~+"];
+  for (const source of sources) {
+    const pattern = quick(new RegExp(source, "gu"));
+    for (const text of [...texts, ...texts]) {
+      pattern.lastIndex = 3; // left there by whoever used it before
+      const [found, all] = [matchesOf(text, pattern), [...text.matchAll(new RegExp(source, "gu"))]].map((some) => some.map(({ 0: words, index, groups }) => ({ words, index, ...groups })));
+      assert.deepEqual(found, all, `${source} in "${text}"`);
+    }
+  }
 });
 
 test("a vocabulary tells how many words of a text it has", () => {

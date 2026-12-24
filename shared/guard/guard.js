@@ -11,12 +11,12 @@ import { findAboutUs } from "./about-us.js";
 import { findShares } from "./in-words.js";
 import { findJudgements, isACall } from "./judgements.js";
 import { HOW_OLD, SAYS_WHOSE, THEIR_DATES } from "./languages.js";
-import { findNumbers, findTimes, lengthOf, valuesIn, without } from "./numerals.js";
+import { findNumbers, findTimes, lengthOf, TIMES_IN_PIECES, valuesIn, without } from "./numerals.js";
 import { plainText } from "./plain-text.js";
 import { quotesIn, settleQuotes } from "./quoted.js";
 import { DIGITS, inDigits, START } from "./numbers.js";
 import { referencesIn, splitReferences } from "./references.js";
-import { findStatistics, merged } from "./statistics.js";
+import { findStatistics, merged, STATISTICS_IN_PIECES } from "./statistics.js";
 import { saysOf } from "./their-figure.js";
 import { findStories } from "./stories.js";
 
@@ -72,9 +72,11 @@ const has = (refs, ref) => {
 const valueFor = (numbers, ref) => (numbers instanceof Map ? numbers.get(ref) : numbers?.[ref]);
 
 const digitsOf = (text) => text.replace(/\D/g, "");
-/** What reads a text for the guard, one after the other. Each finds something else. */
-export const READERS = [findStatistics, findShares, findStories, findJudgements, findAboutUs];
+// What reads a text for the guard, one after the other. Each finds something else.
+const READERS = [findStatistics, findShares, findStories, findJudgements, findAboutUs];
 const madeUp = (text) => READERS.flatMap((find) => find(text));
+/** The same work in small pieces, to have the long patterns ready before the first answer comes. */
+export const PIECES = [...STATISTICS_IN_PIECES, ...TIMES_IN_PIECES, ...READERS];
 
 // What the visitor may read back because they wrote it first.
 function visitorsOwn(visitorText) {
