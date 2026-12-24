@@ -253,6 +253,48 @@ We went through every set of answers a visitor can give. This is what we found, 
 {found}"""
 
 
+def if_one_hospital_lies():
+    found, pattern = result("one_liar"), result("quality")["a_different_pattern"]
+    rule, honest, review = found["rule"], found["honest_regions"], found["the_lie_of_the_review"]
+    one, two, without = found["one_lying_desk"], found["two_lying_desks"], found["without_one_hospital"]
+    said, moved = review["its_lie"], found["all_good_results_moved_to_one_group"]
+    first, second = (100 * row["room_used"] for row in honest["closest"][:2])
+    visitors = lambda some, part: some[f"for {part} of 100 visitors at most"]
+    gone = honest["if_so_many_regions_do_not_answer"]
+    small = one["by_people_in_the_group"][f"{OFFERED} to {MINIMUM - 1}"]["most"]
+    rows = [["Half of the visitors, at most", visitors(one, 50), visitors(two, 50)],
+            ["95 of 100 visitors, at most", visitors(one, 95), visitors(two, 95)],
+            [f"The worst group of {MINIMUM} people or more", one["most"], two["most"]]]
+    return f"""## If one hospital lies
+
+A hospital's table looks like random numbers, so nobody sees which hospital lies. And one is enough. In [an attack on our own
+desks](../review/attack.md) one of them made the page say {said["without_the_rule"]} of 100 instead of {review["of_100"]}. But the
+page adds up nine regions that know nothing of each other, and they differ by little. So it compares each region with all the
+others first. One whose numbers don't fit is left out of that question, and the page says which.
+
+**What fits.** Take a region away, and the figure may move by no more than chance explains and {rule["points_wider"]} points. That
+holds for every group of at least {rule["groups_of_at_least"]} people, and for each number that the page shows of it. And no region may
+have more than twice as many people in a group as all the others together.
+
+- **No region goes out today.** The {rule["points_wider"]} points were chosen on {CHOSEN_ON} and {TESTED_ON}: the smallest whole number with
+  which all nine stayed in, in each year and in both together. With {UNSEEN}, too, they all stay in, for every question. The closest one
+  uses {first:.0f} of 100 parts of its room, the next one {second:.0f}. If two regions don't answer, an honest one can go out as well:
+  that was so in {gone["2"]["an_honest_region_goes_out"]} of {gone["2"]["tables"]:,} cases.
+- **The lie from the attack is noticed.** The page leaves that region out and says {said["with_the_rule"]} of 100.
+- **A smaller lie is not.** Somebody who knows the rule can still make the page say {review["at_most"]} of 100 there, or
+  {review["at_least"]}. We let a desk in each region lie about every group, up and down, as much as the rule lets through:
+
+{table(["By how many points a figure can be moved", "One lying desk", "Two in two regions"], rows)}
+
+- **Small groups are less safe.** With fewer than {MINIMUM} people one desk can move a figure by up to {small:.0f} points. The page never
+  starts with such a group. It doesn't offer one in which a region breaks the rule.
+- **One hospital makes the rule as wide as it is.** The answers from the NHS trust {without["hospital"]} are unlike all others.
+  {pattern["what"]} With them it takes {rule["points_wider"]} points, and one lying desk can move the figure by up to
+  {visitors(one, 50):.0f} for half of the visitors. Without them it would be {without["points_wider"]} and {visitors(without["one_lying_desk"], 50):.0f}. We
+  count these patients all the same, because they did answer.
+- **It takes several regions.** At least {spelled(rule["regions_that_stay"])} have to stay. Whoever has fewer can't tell which one is wrong."""
+
+
 def what_it_cannot_tell():
     return """## What these figures can't tell you
 
@@ -366,6 +408,7 @@ def run_it():
         ("who_answers", "what can be said about people who did not answer"),
         ("late_forms", "people whose forms came in late"),
         ("watch_out", "what could mislead a visitor"),
+        ("one_liar", "how far one lying hospital could still move a figure, and the rule that keeps it small"),
         ("languages", "which languages people speak in England who speak little or no English"),
     ]
     catalogue = CATALOGUE.relative_to(ROOT).as_posix() if CATALOGUE.is_relative_to(ROOT) else CATALOGUE.name
@@ -380,7 +423,7 @@ python -m pip install -r research/requirements.txt
 python research/run_all.py
 ```
 
-The first line downloads the six files of records from NHS England and checks them. The last takes about three minutes and
+The first line downloads the six files of records from NHS England and checks them. The last takes about four minutes and
 writes everything again, this page and [faults.md](faults.md) included. In parts it can run side by side: `run_all.py` says how.
 Only two are not made again. `late_forms.json` needs two older files, and `late_forms.py` says where they are. For
 `languages.json` run `python research/languages.py`, which asks the Office for National Statistics for Census 2021.
@@ -410,7 +453,7 @@ folder tests those figures and shows where they are weak. Everything is counted 
 [A few lines](#run-it-yourself) make it all again, this page included."""
     return write_page("README.md", "\n\n".join([
         start, in_short(), how_it_was_tested(), goal_by_goal(), how_it_is_made(), what_people_ask(), who_is_in_it(),
-        answers_that_look_wrong(), what_could_mislead(), what_it_cannot_tell(), for_statisticians(), run_it()]))
+        answers_that_look_wrong(), what_could_mislead(), if_one_hospital_lies(), what_it_cannot_tell(), for_statisticians(), run_it()]))
 
 
 if __name__ == "__main__":

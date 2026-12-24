@@ -19,17 +19,19 @@ from itertools import combinations, product
 
 import numpy as np
 
-from common import (COUNTED, EXAMPLE, LAST, MINIMUM, OFFERED, REGIONS, OneLine, answered, codes, in_parallel, label, listed, points,
-                    question, questions, regions, spelled, trait_bins, wilson, write)
+from common import (COUNTED, EXAMPLE, LAST, MINIMUM, OFFERED, REGIONS, OneLine, answered, codes, in_parallel, listed, points, question,
+                    questions, regions, trait_bins, wilson, write)
 from faults import DIFFERENT_PATTERN
 
 POINTS = 5  # what main() finds, and what shared/count/compare.js has
+POINTS_WITHOUT_ONE = 2  # the same without the hospital whose answers look like nobody else's
 TIMES = 2  # so many times as many people as all the others together
 FEWEST_REGIONS = 5  # so many have to stay. With fewer, nobody can tell which one is wrong
 ORDER = list(REGIONS.values())
 CHOSEN = {COUNTED[0]: [0], COUNTED[1]: [1], f"{COUNTED[0]} and {COUNTED[1]}": [0, 1]}
 TRIED = {LAST: [2], "all three years": [0, 1, 2]}
 IN_REVIEW = ("knee-transport", {"now": "0", "disability": "yes", "anxious": "yes"})  # the lie of review/attack.md
+REVIEWED = "north-east"  # and the region that told it
 OURS = ("knee-kneel", EXAMPLE)
 SIZES = ((MINIMUM, 300), (300, 1000), (1000, 3000), (3000, 10000), (10000, np.inf))  # people
 DRAWS = 300
@@ -223,6 +225,21 @@ def drawn_again(shown, table, rng, only_chance):
     return np.array([rng.multinomial(rng.poisson(region.sum(axis=1)), alike / alike.sum(axis=1, keepdims=True)) for region in cells], float).reshape(table.shape)
 
 
+def furthest(shown, table, group, honest, wider=POINTS):
+    """Up and down, how far a desk in each region moves this group: the figure that it reaches, and who else goes out."""
+    best = {up: {liar: found for liar in range(len(ORDER)) if (found := best_lie(shown, table, group, [liar], up, wider))} for up in (True, False)}
+    return best, max(abs(found[0] - honest) for some in best.values() for found in some.values())
+
+
+def without_one_hospital(q, shown, table):
+    """How far a liar gets with the rule that would do without this hospital: for each group, and how many visitors it is shown."""
+    people, can = shown(table)
+    everybody, starting = people.sum(axis=0), visitors(q, shown, table)
+    for group in np.flatnonzero(everybody >= MINIMUM):
+        off = furthest(shown, table, group, can[:, group, 0].sum() / everybody[group], POINTS_WITHOUT_ONE)[1]
+        yield {"kind": q["kind"], "people": int(everybody[group]), "visitors": int(starting[group]), "one": off}
+
+
 def study(question_id):
     """Everything about one question."""
     q, rng = question(question_id), np.random.default_rng(2026)
@@ -234,13 +251,13 @@ def study(question_id):
     odd = tables(q, tuple(DIFFERENT_PATTERN))
     groups, moved = [], []
     for group in np.flatnonzero(everybody >= OFFERED):
-        best = {up: {liar: found for liar in range(len(ORDER)) if (found := best_lie(shown, table, group, [liar], up))} for up in (True, False)}
+        best, one = furthest(shown, table, group, honest[group])
         off = lambda found: abs(found[0] - honest[group])
         pairs = [best_lie(shown, table, group, sorted(some, key=lambda liar: -off(some[liar]))[:2], up) for up, some in best.items()]
         groups.append({
             "question": question_id, "kind": q["kind"], "group": shown.named[group], "people": int(everybody[group]), "visitors": int(starting[group]),
             "of_100": honest[group], "told": {up: {ORDER[liar]: found[0] for liar, found in some.items()} for up, some in best.items()},
-            "one": max(off(found) for some in best.values() for found in some.values()), "two": max(off(found) for found in pairs if found),
+            "one": one, "two": max(off(found) for found in pairs if found),
             "accused": [ORDER[region] for some in best.values() for _, out in some.values() for region in out],
         })
         if everybody[group] >= MINIMUM:
@@ -250,7 +267,7 @@ def study(question_id):
                 moved.append({"question": question_id, "group": shown.named[group], "liar": ORDER[liar], "out": [ORDER[region] for region in out],
                               "without": figure(shown, told, group), "with": figure(shown, told, group, out), "of_100": honest[group]})
     return {
-        "groups": groups, "good_results_moved": moved,
+        "groups": groups, "good_results_moved": moved, "groups_without_one": list(without_one_hospital(q, shown, odd.sum(axis=1))),
         "needed": {name: points_needed(shown, by_year[:, some].sum(axis=1)).max() for name, some in sets.items()},
         "needed_without_one": {name: points_needed(shown, odd[:, some].sum(axis=1)).max() for name, some in sets.items()},
         "out": {name: len(left_out(shown, by_year[:, some].sum(axis=1))) for name, some in sets.items()},
@@ -277,16 +294,64 @@ def how_far(groups, liars):
     return {**for_visitors, "most": points(large[-1][liars]), "by_people_in_the_group": by_size}
 
 
+def example(groups, asked_about):
+    """One group: the most and the least that a liar can make the page say there, for a desk in each region."""
+    group = next(group for group in groups if (group["question"], group["group"]) == asked_about)
+    told = {way: OneLine({region: points(share, 0) for region, share in group["told"][up].items()}) for way, up in (("up", True), ("down", False))}
+    return {"question": group["question"], "group": OneLine(group["group"]), "people": group["people"], "of_100": points(group["of_100"], 0),
+            "at_most": max(told["up"].values()), "at_least": min(told["down"].values()), "by_region": told}
+
+
 def main():
     found = in_parallel(study, [q["id"] for q in questions()])
-    groups = [group for one in found for group in one["groups"]]
-    needed, needed_without_one = ({name: round(float(max(one[key][name] for one in found)), 1) for name in found[0][key]} for key in ("needed", "needed_without_one"))
-    if POINTS != int(np.ceil(max(needed[name] for name in CHOSEN))):
-        raise SystemExit(f"These records need another rule: {needed}. Change POINTS here, and the same number in shared/count/compare.js.")
-    closest_ones = sorted((row for one in found for row in one["closest"]), key=lambda row: -row["room_used"])[:5]
+    groups, groups_without_one = ([group for one in found for group in one[key]] for key in ("groups", "groups_without_one"))
+    needed, needed_without_one = (OneLine({name: round(float(max(one[key][name] for one in found)), 1) for name in found[0][key]})
+                                  for key in ("needed", "needed_without_one"))
+    # Without the one hospital the first two years would do with fewer points than all three years need. So there it is all of them.
+    if (POINTS, POINTS_WITHOUT_ONE) != (int(np.ceil(max(needed[name] for name in CHOSEN))), int(np.ceil(max(needed_without_one.values())))):
+        raise SystemExit(f"These records need another rule: {needed}, or {needed_without_one} without one hospital. "
+                         "Change POINTS and POINTS_WITHOUT_ONE here, and the same number in shared/count/compare.js.")
+    near = sorted((row for one in found for row in one["closest"]), key=lambda row: -row["room_used"])[:5]
+    out = OneLine({name: sum(one["out"][name] for one in found) for name in found[0]["out"]})
     moved = [row for one in found for row in one["good_results_moved"]]
     noticed = [row for row in moved if row["liar"] in row["out"]]
-    print(needed, needed_without_one, closest_ones, len(moved), len(noticed), how_far(groups, "one"), how_far(groups, "two"))
+    off = lambda rows, key: [abs(row[key] - row["of_100"]) for row in rows]
+    review = example(groups, IN_REVIEW)
+    caught = next(row for row in moved if (row["question"], row["group"], row["liar"]) == (*IN_REVIEW, REVIEWED))
+    one, two = how_far(groups, "one"), how_far(groups, "two")
+    accused = [region for group in groups for region in group["accused"]]
+    return write(
+        "one_liar",
+        "How far one lying desk can still move a figure when the page compares each region with all the others before it adds them up.",
+        how_to_read={
+            "points_needed": "How much wider than chance the range has to be on each side, in points, so that every region of these years stays in.",
+            "room_used": "How far the figure without this region is from the one with it, as a part of what is allowed. Over 1 the region goes out.",
+            "one_lying_desk": "Nobody knows which way a desk lies. So a desk in each region lies about each group, up and down, as much as the "
+                              "rule lets through, and the furthest of these counts. Everybody in the records is a visitor, once for each goal.",
+        },
+        rule=OneLine(points_wider=POINTS, groups_of_at_least=MINIMUM, times_as_many_people_as_all_others=TIMES, regions_that_stay=FEWEST_REGIONS),
+        points_needed=needed,
+        honest_regions={
+            "pairs_of_region_and_question": len(found) * len(ORDER), "groups": sum(group["people"] >= MINIMUM for group in groups), "left_out": out,
+            "closest": near, "room_used_at_most_in_groups_of_fewer_than_100": round(float(max(one["in_small_groups"] for one in found)), 2),
+            "if_so_many_regions_do_not_answer": {gone: OneLine(tables=sum(len(one["missing"][gone]) for one in found),
+                                                              an_honest_region_goes_out=sum(some > 0 for one in found for some in one["missing"][gone])) for gone in (1, 2, 3)},
+            "if_people_are_drawn_again": {kind: OneLine(tables=DRAWS * len(found), an_honest_region_goes_out=sum(one["drawn"][kind] for one in found))
+                                          for kind in (ONLY_CHANCE, AS_THEY_ARE)},
+        },
+        the_lie_of_the_review={**review, "its_lie": OneLine(region=REVIEWED, without_the_rule=points(caught["without"], 0), with_the_rule=points(caught["with"], 0))},
+        our_example=example(groups, OURS),
+        one_lying_desk=one,
+        two_lying_desks=two,
+        an_honest_region_goes_out_instead=OneLine(lies=sum(len(some) for group in groups for some in group["told"].values()), times=len(accused), regions=sorted(set(accused))),
+        all_good_results_moved_to_one_group={
+            "lies": len(moved), "noticed": len(noticed), "always_the_right_region": all(set(row["out"]) <= {row["liar"]} for row in moved),
+            "not_noticed_and_moved_at_most": points(max(off([row for row in moved if row not in noticed], "without"))),
+            "off_afterwards": OneLine(middle=points(np.median(off(noticed, "with"))), most=points(max(off(noticed, "with")))),
+        },
+        without_one_hospital={"hospital": listed(DIFFERENT_PATTERN), "points_wider": POINTS_WITHOUT_ONE, "points_needed": needed_without_one,
+                              "one_lying_desk": {key: value for key, value in how_far(groups_without_one, "one").items() if key != "by_people_in_the_group"}},
+    )
 
 
 if __name__ == "__main__":
