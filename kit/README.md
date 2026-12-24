@@ -340,6 +340,11 @@ clinics or [noise](#noise-for-data-that-is-not-public). Questions with two or th
 pass. In our own regions none does, and we can live with that only because the records are public. So if
 yours are not, plan with noise, or with one trait at most.
 
+**A group can be large enough and still give everybody in it away**: when all of them gave the same answer.
+In one of our regions, eight people had a disability, had very little trouble washing before their operation,
+and great difficulty afterwards. All eight had said that they felt anxious or low. Whoever knows one of them
+that well now knows this, too. `bundle` names the questions with such groups.
+
 **A desk is missing on the closing day.** Without its table the random numbers don't cancel. First ask that
 desk itself, by phone, whether it has run `publish` with this list. Don't leave that to the person who packs.
 

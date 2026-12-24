@@ -7,6 +7,7 @@ import { after, before, test } from "node:test";
 import { fromTableFile } from "../../kit/lib/bytes.js";
 import { catalogueHash } from "../../kit/lib/catalogue.js";
 import { addUp, toCounts } from "../../kit/lib/hide.js";
+import { withFewPeople, withOneAnswer } from "../../kit/lib/totals.js";
 import { Clinics, CLINICS } from "./clinics.mjs";
 
 /** A document as one line for each paragraph, so that it doesn't matter where its lines break. */
@@ -80,4 +81,18 @@ test("whoever wants to correct a table hears that a new edition shows the correc
   refuses(clinics.publishing("north", { answers: "corrected.csv" }), /A new edition shows the same, if every desk has published this one: the old total minus the new one\. Then let it stand/);
   assert.match(README, /\*\*A patient wants to be taken out\.\*\*/);
   assert.match(FOR_HOSPITALS, /Nobody can be taken out later/);
+});
+
+test("a group that is large enough but gave only one answer is named, because everybody in it is found out", () => {
+  const layout = { traits: [{ name: "anxious", bins: ["yes", "no", "?"] }], levels: ["worse", "same", "better"] };
+  const others = [0, 10, 10, 0, 10, 10, 0, 10, 10]; // nobody of them got worse
+  const total = (cells) => ({ question: { id: "walk" }, layout, counts: Object.assign([...others], cells) });
+  const [worseAndAnxious, worseAndNot, worseAndSaidNothing] = [0, 3, 6];
+  const allAnxious = total({ [worseAndAnxious]: 8 }), mixed = total({ [worseAndAnxious]: 8, [worseAndNot]: 6 }), silent = total({ [worseAndSaidNothing]: 8 });
+  assert.deepEqual(withOneAnswer([allAnxious, mixed, silent, total({})]), [allAnxious], "all eight who got worse were anxious. That eight said nothing is no answer");
+  assert.deepEqual(withFewPeople([allAnxious]), [], "the rule of six finds nothing wrong with it");
+  assert.deepEqual(withOneAnswer([total({ [worseAndAnxious]: 5 })]), [], "five are too few anyway, and named for that");
+  assert.deepEqual(withOneAnswer([total({ [worseAndAnxious]: 5 })], 5), [total({ [worseAndAnxious]: 5 })], "unless a region chose another number");
+  assert.match(clinics.must(...clinics.bundling(), "--smallest", "2"), /^In (\d) of 3 totals, .*\n.*\n.*\n\nIn \d of 3 totals, everybody in some groups of 2 people or more gave the same answer: ".*"\.\nWhoever knows that somebody belongs to such a group/m);
+  assert.match(README, /A group can be large enough and still give everybody in it away/);
 });

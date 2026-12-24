@@ -3,7 +3,7 @@
 import { openRegion } from "../lib/open.js";
 import { PlainError } from "../lib/plain-error.js";
 import { listed } from "../lib/text.js";
-import { areMostlyTheSame, withFewPeople } from "../lib/totals.js";
+import { areMostlyTheSame, withFewPeople, withOneAnswer } from "../lib/totals.js";
 import { regionsAt } from "./places.mjs";
 
 const withTotals = async ({ region, catalogue, total }) => ({ region, totals: await Promise.all(catalogue.questions.map(({ id }) => total(id))) });
@@ -35,11 +35,15 @@ export async function readLast({ last, site }, { epoch }) {
 export async function aboutTotals(read, earlier, enough) {
   const { region, totals } = await withTotals(await openRegion(read));
   if (region.noise > 0) return "";
-  const few = withFewPeople(totals, enough), same = earlier.filter((other) => other.region.noise === 0 && areMostlyTheSame(other.totals, totals));
+  const few = withFewPeople(totals, enough), alike = withOneAnswer(totals, enough), same = earlier.filter((other) => other.region.noise === 0 && areMostlyTheSame(other.totals, totals));
+  const named = (some) => listed(some.map(({ question }) => `"${question.id}"`));
   const notes = [
-    ...(few.length === 0 ? [] : [`In ${few.length} of ${totals.length} totals, some combinations of answers were given by only ${enough === 2 ? "1 person" : `1 to ${enough - 1} people`}: ${listed(few.map(({ question }) => `"${question.id}"`))}.
+    ...(few.length === 0 ? [] : [`In ${few.length} of ${totals.length} totals, some combinations of answers were given by only ${enough === 2 ? "1 person" : `1 to ${enough - 1} people`}: ${named(few)}.
 Somebody who knows such a person well could find the rest of their answers there. Fewer traits, more
 desks or noise make that rarer.`]),
+    ...(alike.length === 0 ? [] : [`In ${alike.length} of ${totals.length} totals, everybody in some groups of ${enough} people or more gave the same answer: ${named(alike)}.
+Whoever knows that somebody belongs to such a group, by their other answers, knows this one as well. It
+does not help that the group is large. Fewer traits, more desks or noise make it rarer.`]),
     ...same.map((other) => `More than half of the answers seem to be the same ones as in the last edition, ${other.region.epoch.split(".")[0]}.
 Anyone who has both can take one total away from the other, and only what changed is left.
 ${whatIsLeft(other.region, region)}`),

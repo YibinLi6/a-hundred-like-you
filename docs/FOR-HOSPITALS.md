@@ -75,7 +75,7 @@ Almost certainly. The law wants one before health data are used on a large scale
 
 ### How small is too small?
 
-There is [no one rule](https://www.gov.uk/government/publications/ukhsa-official-statistics-compliance-documents/data-management-in-official-statistics-policy). In the records we use, NHS England [blanks out](https://files.digital.nhs.uk/4D/CE1856/CSV%20Footnotes%20202324%20pdf%20for%20upload.pdf) age and sex where five or fewer people share them. In its hospital statistics it [hides counts from 1 to 7](https://digital.nhs.uk/data-and-information/data-tools-and-services/data-services/hospital-episode-statistics/disclosure-control-methodology-for-hospital-episode-statistics-and-emergency-care-data-set)\*. The kit names groups of one to five, or up to any number you give it.
+There is [no one rule](https://www.gov.uk/government/publications/ukhsa-official-statistics-compliance-documents/data-management-in-official-statistics-policy). In the records we use, NHS England [blanks out](https://files.digital.nhs.uk/4D/CE1856/CSV%20Footnotes%20202324%20pdf%20for%20upload.pdf) age and sex where five or fewer people share them. In its hospital statistics it [hides counts from 1 to 7](https://digital.nhs.uk/data-and-information/data-tools-and-services/data-services/hospital-episode-statistics/disclosure-control-methodology-for-hospital-episode-statistics-and-emergency-care-data-set)\*. The kit names groups of one to five, or up to any number you give it. A large group tells something, too, if all in it gave the same answer. The kit names those as well.
 
 ### Who is responsible for what?
 
