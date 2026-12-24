@@ -430,7 +430,7 @@ div.withdrawn > p + p { margin-top: .35rem; }
   .result .t-number { font-size: 7.5rem; }
   .aside { display: none; }
 }
-@media (min-width: 19.01rem) and (max-width: 22rem) { .sides .switch button { flex-direction: column; align-items: flex-start; gap: 0; } }
+@media (min-width: 19.01rem) and (max-width: 22rem) { .sides .switch button { flex-direction: column; align-items: flex-start; gap: 0; white-space: normal; } }
 /* A phone on which somebody has made the page larger: one thing below the other. */
 @media (max-width: 19rem) {
   .result .t-number { font-size: min(7.5rem, 56vw); }

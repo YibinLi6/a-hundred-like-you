@@ -2,7 +2,7 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
-import { cutByBar, faultsOf, goTo, lettersOf } from "../helpers/looks.mjs";
+import { cutByBar, faultsOf, goTo, lettersOf, spaceOut } from "../helpers/looks.mjs";
 import { gate } from "../helpers/model.mjs";
 import { letter } from "../helpers/offers.mjs";
 import { catalogue, facts, THEIRS, visitWith } from "../helpers/visits.mjs";
@@ -186,6 +186,22 @@ export function looks(world) {
       assert.equal(await page.evaluate(() => window.printed), 1);
     });
   }
+
+  test("with the wide spacing that some readers need nobody has to push a phone's page sideways, and the names at the top are whole", async (t) => {
+    const page = await openPage(t, world.sites, { width: 390, height: 844, kept: visitWith(GOALS, { log: [THEIRS] }), place: SCENES.answer });
+    await answered(page);
+    await page.locator("#ai", { hasText: "AI guide: on" }).waitFor();
+    const tops = (await boxes(page, ".top > *")).filter(({ width }) => width > 0).map(({ top }) => top);
+    assert.deepEqual([tops.length, Math.max(...tops) - Math.min(...tops) < 4], [3, true], "without it all three stand side by side");
+    await spaceOut(page);
+    for (const [width, height] of [[390, 844], [360, 640]]) {
+      await page.setViewportSize({ width, height });
+      const faults = await faultsOf(page), isName = ({ words }) => /desks|website|guide/.test(words);
+      assert.deepEqual(faults.filter((one) => one.fault === "wide" || one.fault === "over" || (one.fault === "broken" && isName(one))), [], `at ${width} by ${height}`);
+    }
+    await page.setViewportSize({ width: 320, height: 568 });
+    assert.ok((await boxes(page, "#answer .switch button")).every(({ left, right }) => left >= 0 && right <= 320), "on the smallest phone the switch breaks its words");
+  });
 
   // One question stands beside the desk it goes to. Of two each says itself where it goes.
   for (const [what, told, windows] of [["two questions", [["alone", "I live alone"]], WINDOWS], ["one question", [], [[260, 563], ...PHONES, [1280, 720]]]]) {
