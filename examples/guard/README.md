@@ -10,9 +10,14 @@ that none of your tools has given, and says why.
 > **Your visitor reads** The speckled mug is down to ~~£11.99~~ this week, and we have 3 left.
 > Crossed out: £11.99, a price without a source.
 
+![A made-up pottery shop. The list says that the speckled mug costs £14.50. In the answer beside it, £11.99 is crossed
+out in red, and the reason stands below.](../../docs/pictures/guard.png)
+
 It is for websites that were made with the
 [agentify-website toolkit](https://github.com/cognizant-ai-labs/agentic-web). Your tools stay as they are. There is
-nothing to install and no key. It runs in your visitor's browser and sends nothing anywhere.
+nothing to install and no key. It runs in your visitor's browser and sends nothing anywhere. Your page grows by 2 KB,
+and it loads 24 KB more with the first question (gzip). An answer of 100 words is checked in 6 milliseconds, and in 33
+when the processor is six times slower, as in a cheap phone.
 
 ## 1. Copy it
 
@@ -57,10 +62,12 @@ node examples/build.mjs guarded-shop
 | a date, a time of day | a tool gave it, in any form: `2027-01-16` is "16 January", `15:00` is "3 pm" |
 | a phone number, a web address, a booking code | a tool gave it |
 | "about £15", "Two mugs are £29", "with delivery £18.45", "10% less" | it is nearly right, or the sum is |
+| "That comes to £47", "in all", "that leaves you", "you'd save" | always, because it can follow short sums only |
 | what your visitor wrote | it is said as theirs: "With your £20 …" |
 
-When the guard is not sure, the figure stands. It reads English, German, French, Spanish and Italian. The reason comes
-in the language of your page (`<html lang="de">`).
+When the guard is not sure, the figure stands: a true price that is crossed out harms you more than a wrong one that
+isn't. It reads English, German, French, Spanish and Italian. The reason comes in the language of your page
+(`<html lang="de">`).
 
 All that your tools returned in this chat counts, and what your `.hocon` file tells the assistant. Does your
 assistant know more, for example the text of your page? Then say so: `guardAnswers(engine, { told: "…" })`.
@@ -83,9 +90,10 @@ check("The mug is £11.99.", { results: [{ price: 14.5 }] });
 
 - **It reads figures and nothing else.** A wrong name, "safe for the dishwasher" or "I have booked it for you" go
   through. So do a wrong weekday, "half past nine", "for free" and a number up to ten alone, as in "three shops".
-- **A true number in the wrong place goes through.** If the vase costs £32, so may the mug.
-- **It can cross out something true.** It knows sums of two or three prices, not longer ones. It can't read a length of
-  time like `PT1H30M`, or a date in three fields.
+- **A true number in the wrong place goes through.** If the vase costs £32, so may the mug. The more numbers your tools
+  return, the more often that happens. And a wrong sum goes through when the answer calls it one.
+- **It can cross out something true**, such as a price that takes several steps to work out. It can't read a length of
+  time like `PT1H30M`, a date in three fields, or a time in seconds since 1970.
 - **It guards your own page.** When another website asks your assistant, that runs on their page, without this guard.
   When your assistant asks another website, their answer counts as given. The guard doesn't read the forms and cards
   that an assistant can show in the chat, nor the raw words in the toolkit's developer view.

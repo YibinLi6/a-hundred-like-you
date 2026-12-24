@@ -21,13 +21,13 @@ const OF_THEIRS = new RegExp(`(?<!\\p{L})${words(`you, your, budget, under, belo
   menos de, suo, sua, tuo, tua, tuoi, ti, vi, vostr[oaie], meno di, non`)}(?!\\p{L})`, "iu");
 // The guard can follow short sums only. So what the answer itself calls a total, a saving or a rest stands, and what
 // somebody would pay.
-const SUM = new RegExp(`(?<!\\p{L})${words(`totals?, altogether, together, in all, all in, comes? to, makes, balance, leaves you,
-  leaving, left over, sav(?:e|es|ing), cheaper, instead of, would, you'd,
-  zusammen, insgesamt, gesamt\\p{L}*, macht, ergibt, spar\\p{L}*, bleib\\p{L}*, übrig, günstiger, wären, würden?, kämen,
-  en tout, ensemble, soit, reste\\p{L}*, économis\\p{L}*, arrivez à, ajoute\\p{L}*, serait, ferait, coûterait,
-  juntos, suma\\p{L}*, hacen, queda\\p{L}*, ahorr\\p{L}*, sobra\\p{L}*, serían?, saldrían?, costarían?,
-  in tutto, totale, insieme, fanno, rest\\p{L}*, risparmi\\p{L}*, avanz\\p{L}*, arriv\\p{L}* a, aggiung\\p{L}*, sarebbe\\p{L}*,
-  verrebbe\\p{L}*, costerebbe\\p{L}*`)}(?!\\p{L})`, "iu");
+const SUM = new RegExp(`(?<!\\p{L})${words(`totals?, altogether, together, in all, comes? to, bring(?:s|ing), balance, leaves you,
+  leaving, left over, short of, sav(?:e|es|ing), would, you'd,
+  zusammen, insgesamt, gesamt\\p{L}*, macht, ergibt, spar\\p{L}*, bleib\\p{L}*, übrig, fehl\\p{L}*, wären, würden?, kämen,
+  en tout, ensemble, soit, reste\\p{L}*, économis\\p{L}*, arrivez à, ajoute\\p{L}*, manqu\\p{L}*, \\p{L}*[ed]rait,
+  junt[oa]s, suma\\p{L}*, hacen, queda\\p{L}*, ahorr\\p{L}*, sobra\\p{L}*, falta\\p{L}*, serían?, \\p{L}*[ad]rían?,
+  in tutto, totale, insieme, fanno, manca\\p{L}*, rest\\p{L}*, risparmi\\p{L}*, avanz\\p{L}*, arriv\\p{L}* a, aggiung\\p{L}*,
+  \\p{L}*rebbe\\p{L}*`)}(?!\\p{L})`, "iu");
 const CAN_BE_A_SUM = ["money", "measure", "number"];
 const END_OF_SENTENCE = /[.!?]\s|\n/;
 const sentenceAt = (text, at) => text.slice(0, at).split(END_OF_SENTENCE).at(-1) + text.slice(at).split(END_OF_SENTENCE)[0];
@@ -54,7 +54,7 @@ function isGiven(figure, facts) {
     || some(["any", "part"], (fact) => timesOf(fact.value).some((one) => isSameTime(time, one, isAbout)));
   switch (kind) {
     case "money": return some(["money", "any"], (fact) => is(fact.value) || (fact.value >= 100 && is(fact.value / 100))); // 1450 pence
-    case "percent": return some(["percent", "any"], (fact) => is(fact.value) || is(100 * fact.value)); // 0.1 is 10%
+    case "percent": return some(["percent", "any", "money"], (fact) => is(fact.value) || is(100 * fact.value)); // 0.1 is 10%
     case "measure": return isMeasure();
     case "count": return some(["any"], (fact) => is(fact.value));
     case "clock": return isTime() || (unit ? isMeasure() : isNumber());
@@ -88,7 +88,7 @@ export function check(text, { results = [], visitor = "", told = "", language = 
   for (let before = 0; before !== struck.length;) {
     before = struck.length;
     const said = figures.filter((figure) => !struck.includes(figure));
-    struck = struck.filter((figure) => !isWorkedOut(figure, { facts, said, theirs, spoken }));
+    struck = struck.filter((figure) => !isWorkedOut(figure, { facts, said, theirs, spoken, figures }));
   }
 
   const parts = [];

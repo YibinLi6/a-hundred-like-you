@@ -16,11 +16,13 @@ const PERCENT = words("%, percent, per cent, prozent, pour cent, por ciento, per
 // What each unit measures, how large it is, and its names.
 export const UNITS = [
   ["time", 1, "min, mins, minutes?, minuten, minutos?, minut[oi]"],
-  ["time", 60, "h, hrs?, hours?, stunden?, heures?, horas?, or[ae]"],
+  ["time", 60, "h, hrs?, hours?, std, stunden?, heures?, horas?, or[ae]"],
   ["time", 1440, "days?, nights?, tage?n?, werktage?n?, nacht, nächten?, jours?, nuits?, d[ií]as?, noches?, giorn[oi], nott[ei]"],
   ["time", 10080, "weeks?, wochen?, semaines?, semanas?, settiman[ae]"],
   ["time", 43800, "months?, monate?n?, mois, meses, mes[ei]?"],
   ["time", 525600, "years?, jahre?n?, ans, années?, años?, ann[oi]"],
+  ["time", 1 / 60, "secs?, seconds, sekunden, secondes, segundos"],
+  ["time", 1 / 60000, "ms"],
   ["length", 0.1, "mm"],
   ["length", 1, "cm, centimet(?:re|er)s?, zentimetern?, centimètres?, centímetros?, centimetri"],
   ["length", 2.54, "inch, inches"],
@@ -71,20 +73,21 @@ const WRITTEN = asPatterns([
   ["link", `(?<![\\p{L}\\d@./-])(?:[\\p{L}\\d-]+\\.)+${ENDINGS}${END}(?:/${REST})?`],
   ["date", `(?<!\\d)${YEAR}-(?<m>\\d\\d)-(?<d>\\d\\d)(?:[T ]${HOUR}:${MIN})?`],
   ["date", "(?<!\\d)(?<d>\\d{1,2})(?<sign>[./])(?<m>\\d{1,2})\\k<sign>(?<y>\\d{4}|\\d\\d)(?!\\d)"],
-  ["talk", "(?<![\\d£€$.])\\d{1,2}\\.(?:0?[1-9]|1[0-2])\\.(?!\\d)"], // "am 16.1.", or 16.1 at the end of a sentence
+  ["talk", "(?<![\\d£€$.])(?<d>\\d{1,2})\\.(?<m>0?[1-9]|1[0-2])\\.(?!\\d)"], // "am 16.1.", or 16.1 at the end of a sentence
+  ["talk", "(?<![\\d/.,])(?<d>\\d{1,2})(?<sign>/)(?<m>0?[1-9]|1[0-2])(?![\\d/])"], // "16/1", or 24/7
   ["phone", `${START}[+(0][\\d ()/-]{5,18}\\d${END}`], // "+44 20 7946 0958", "(01632) 960417"
-  ["phone", `${START}\\d{3}(?:[ .-]\\d{3}[ .-]\\d{4}|-0\\d{3})${END}`], // "202-555-0147", "555-0147"
+  ["phone", `${START}\\d{3}(?:[ .-]\\d{3}[ .-]\\d{4}|-0\\d{3}|(?: \\d\\d){3})${END}`], // "202-555-0147", "555-0147", "955 55 01 47"
   ["code", `${START}[A-Z]{2,}-?\\d[A-Z\\d-]+${END}`], // "KY-4471", "SPRING10"
 ]);
 // These get it in small letters and with its numbers in digits. "Talk" is left alone.
 const PATTERNS = asPatterns([
   ["talk", "^\\s*\\d{1,2}[.)]\\s"], // "1. Mugs"
-  ["talk", `24/7|100\\s?${PERCENT}|1000\\s+${THANKS}|${THANKS}\\s+1000`], // "mille grazie"
+  ["talk", `100\\s?${PERCENT}|1000\\s+${THANKS}|${THANKS}\\s+1000`], // "mille grazie"
   ["talk", `${START}${A_PART}\\s+(?:${TO_IT}\\s+)?\\d{1,2}${END}`], // "half past 9", "halb 10"
   ["talk", `${START}\\d+(?:\\s+\\p{L}+)?\\s+(?:${TO_IT}\\s+)?${A_PART}${END}`], // "3 and a half", "10 heures et demie"
   ["talk", `${START}(?:\\d+\\s+(?:past|vor|nach)|2[05]\\s+to)\\s+(?:\\d|1[0-2])${END}`], // "20 to 9", "10 nach 9"
   ["talk", `${START}(?:an|eine|une|una|un['’])\\s?${HOURS.names}\\s+(?:${TO_IT}\\s+)?\\d+${END}`], // "an hour and 15 minutes"
-  ["talk", `${START}\\d+(?:\\s?m\\s?|\\s+${POINT}\\s+)\\d+${END}`], // "1 m 60", "12 point 5"
+  ["talk", `${START}\\d+(?:\\s?m\\s?\\d\\d|\\s+${POINT}\\s+\\d+|k)${END}`], // "1 m 60", "12 point 5", "£28k"
 
   ["money", `(?<!\\d\\s?)${SIGN}\\s?${N}`],
   ["date", `${START}${DAY}(?=${NTH}\\s?${UNTIL}\\s?(?:\\p{L}+\\s+)?\\d{1,2}${NTH}\\s+${MONTH}${END})`], // 12 to 16 April
@@ -96,7 +99,7 @@ const PATTERNS = asPatterns([
   ["clock", `${START}${HOUR}(?:[.]${MIN})?\\s?(?:uhr|o['’]clock)${END}`],
   // "9.30" may also be a number. "9.30 €" is no time.
   ["clock", `${START}${HOUR}[.]${MIN}(?![.]?\\d|\\s?(?:${MONEY}|${PERCENT}|${OTHER_UNITS})(?!\\p{L}))`],
-  ["measure", `${START}${N}\\s?${HOURS.names}\\s+(?:${TO_IT}\\s+)?(?<more>\\d{1,2})\\s?${MINUTES.names}${END}`, HOURS],
+  ["measure", `${START}${N}\\s?${HOURS.names}\\.?\\s+(?:${TO_IT}\\s+)?(?<more>\\d{1,2})\\s?${MINUTES.names}${END}`, HOURS],
   ["clock", `${START}${HOUR}\\s?${HOURS.names}${END}`, HOURS], // "à 9 heures", or "3 hours"
 
   // "14 Euro 50", "4€80"
@@ -132,18 +135,20 @@ const isThisYear = (value) => Math.abs(value - new Date().getFullYear()) < 2; //
 function meaningOf(kind, unit, { n, coins, more, h, min, half, ...date }, written) {
   if (kind === "phone") return written.replace(/\D/g, "").length > 6 ? {} : null;
   if (kind === "code" || kind === "link") return {};
+  if (kind === "talk" && date.d) return { dates: datesOf(date), isTalk: true };
   if (kind === "date" && written.includes("may")) return null; // "children under 16 may come"
   if (kind === "date") return datesOf(date).length ? { dates: datesOf(date), time: h ? timeOf(h, min) : null } : null;
   if (kind === "clock" && h > 24) return null;
   if (kind === "clock") return { time: timeOf(h, min, half), unit, value: unit ? Number(h) + (min ?? 0) / 60 : Number(written) };
   const value = (n ? valueOf(n) : 0) + (coins ? valueOf(coins) / 100 : 0) + (more ?? 0) / 60;
-  const isSmall = value <= SMALL && Number.isInteger(value);
-  return { value, unit, isTalk: kind === "talk" || (kind === "number" && (isSmall || isThisYear(value))) };
+  const isSmall = value <= SMALL && Number.isInteger(value), isOne = value === 1 && Boolean(unit); // "One night costs £80"
+  return { value, unit, isTalk: kind === "talk" || isOne || (kind === "number" && (isSmall || isThisYear(value))) };
 }
 
 // What inDigits() would read wrongly. The new text is as long as the old one, so that all places stay the same.
 const MENDED = [
-  [/(?<=\d\s?)c(?=ents?(?!\p{L}))|(?<=\p{L} )C(?=ent(?!\p{L}))/gu, "¢"], // "80 cents", "fünfzig Cent": in French, they are hundreds
+  [/(?<=\d\s?)[cC](?=ents?(?!\p{L}))|(?<=\p{L} )C(?=ent(?!\p{L}))/gu, "¢"], // "80 cents", "fünfzig Cent": in French, they are hundreds
+  [/(?<=\d) (?=\d{1,2}(?!\d))/g, "|"], // "16 January 2027 19:30"
   [/(?<=\d\s?)-(?=\s?\d)/g, "–"], // "100-300" are two numbers, and so is "140x190"
   [/(?<=\d\s?)x(?=\s?\d)/g, "×"],
   [/(?<=\d)['’](?=\d\d(?!\d))/g, ","], // "12'25 €"

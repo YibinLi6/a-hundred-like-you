@@ -3,13 +3,14 @@
 // With enough sums, any price can be reached. So only the best named prices are tried, and the nearest numbers.
 const MOST_PRICES = 6, MOST_COUNTS = 5;
 const LARGEST_COUNT = 31; // "2 nights at £80", but not "2027 at £80"
+const MOST_PAIRED = 150; // of a list with 2000 prices, all pairs would take seconds
 const DAY = 1440; // minutes
 const LONGEST_STAY = 14; // days
 
 const unique = (list) => [...new Set(list)];
 const ofKind = (list, ...kinds) => list.filter(({ kind }) => kinds.includes(kind));
 const valuesOf = (list) => list.map(({ value }) => value);
-const pairs = (list) => list.flatMap((one, i) => list.slice(i + 1).map((other) => [one, other]));
+const pairs = (list) => list.slice(0, MOST_PAIRED).flatMap((one, i) => list.slice(i + 1, MOST_PAIRED).map((other) => [one, other]));
 const apart = ([one, other]) => Math.abs(one - other);
 
 /** The pairs of facts about the same thing: 12 places, and 9 of them booked. */
@@ -34,7 +35,8 @@ export function isSameTime(said, known, isAbout) {
 
 /** Whether a measure is a known one: 90 minutes are 1.5 hours, and 28 cm are nearly 11 inches. */
 export function isSameMeasure({ value, unit, isAbout }, known) {
-  const converted = (known.value * known.unit.size) / unit.size, isNear = Math.abs(value - converted) < 0.02 * converted;
+  const converted = (known.value * known.unit.size) / unit.size, isCalendar = Math.min(known.unit.size, unit.size) >= DAY;
+  const isNear = Math.abs(value - converted) < (isCalendar ? 0.1 : 0.02) * converted; // "quinze jours" are two weeks
   return known.unit.measures === unit.measures && (fits(value, converted, isAbout) || (isNear && known.unit !== unit));
 }
 
@@ -44,7 +46,7 @@ function named(facts, spoken) {
   const isSpoken = (name) => stems.has(stemOf(name));
   const scoreOf = ({ names }) => names.filter(isSpoken).length / Math.sqrt(names.length || 1);
   return facts.map((fact) => ({ fact, score: scoreOf(fact) }))
-    .filter(({ score }) => score > 0 || facts.length < MOST_COUNTS)
+    .filter(({ score }) => score > 0 || facts.length <= MOST_PRICES)
     .sort((one, other) => other.score - one.score).map(({ fact }) => fact);
 }
 
@@ -52,18 +54,19 @@ function named(facts, spoken) {
  * What some prices come to. The numbers that stand near the figure count the things, the people or the nights. The
  * others are numbers that may be prices or not. They can be added to a price, but not to each other.
  */
-function sumsOf(prices, others, { start }, { facts, said, theirs }) {
-  const near = [...said].sort((one, other) => apart([one.start, start]) - apart([other.start, start]));
+function sumsOf(prices, others, { start }, { facts, said, theirs, figures }) {
+  const near = [...figures].sort((one, other) => apart([one.start, start]) - apart([other.start, start]));
   const numbers = [...near, ...theirs].filter(({ kind, value }) => value > 1 && kind !== "money" && kind !== "percent");
   const counts = unique([2, ...valuesOf(numbers), 12]); // two of us, and the months of a year
   const times = counts.filter((value) => value <= LARGEST_COUNT && Number.isInteger(value)).slice(0, MOST_COUNTS);
+  const packs = valuesOf(ofKind(facts, "any", "measure")).filter((value) => value > 1);
   const each = [1, ...times].flatMap((often) => prices.map((price) => ({ price, sum: price * often })));
   const twos = pairs(each).filter(([one, other]) => one.price !== other.price).map(([one, other]) => one.sum + other.sum);
   const parts = valuesOf(facts).filter((value) => value > 0 && value < 1).map((value) => 100 * value); // 0.1 is 10%
   const percents = unique([...valuesOf(ofKind([...said, ...facts], "percent")), ...parts]).slice(0, MOST_COUNTS);
   return [
     ...each.flatMap(({ sum }) => [sum, ...times.map((often) => sum * often)]), // two mugs, or three nights for two people
-    ...prices.flatMap((price) => counts.map((often) => price / often)), // "£3 each"
+    ...prices.flatMap((price) => [...counts, ...packs].map((often) => price / often)), // "£3 each", or for one of the pack
     ...pairs(prices).map(apart), // "£3 less than the vase"
     ...twos, // with delivery, or two mugs and three vases
     ...each.flatMap(({ sum }) => percents.flatMap((part) => [part, 100 - part, 100 + part].map((share) => (sum * share) / 100))),
@@ -83,31 +86,33 @@ function money(figure, known) {
   });
 }
 
-/** "20% off": the old price and the new one. */
+/** "20% off": the old price and the new one. Or 87 of 120 seats. */
 function percent({ value, isAbout }, { facts }) {
-  const less = (two) => Math.round(100 * (1 - Math.min(...two) / Math.max(...two)));
-  return together(ofKind(facts, "money", "any")).some((two) => fits(value, less(valuesOf(two)), isAbout));
+  const shares = together(ofKind(facts, "money", "any")).map(valuesOf).map((two) => (100 * Math.min(...two)) / Math.max(...two));
+  return shares.flatMap((share) => [share, 100 - share]).some((share) => fits(value, share, isAbout) || value === Math.round(share));
 }
 
 /** "3 are left": 12 places, and 9 of them booked. Or 22 lessons: twice a week for eleven weeks. */
 function number({ value, isAbout }, { facts, said, theirs }) {
   const small = (list) => list.filter((one) => one.value > 1 && !["money", "percent"].includes(one.kind)), any = ofKind(facts, "any");
-  return together(any).some((two) => fits(value, apart(valuesOf(two)), isAbout))
+  return together(any).map(valuesOf).some((two) => fits(value, apart(two), isAbout) || two[0] * two[1] === value)
     || pairs(valuesOf(small(said))).some(([one, other]) => one * other === value)
     || any.some((fact) => small([...said, ...theirs]).some((one) => fact.value - one.value === value));
 }
 
-const minutesIn = (list) => list.flatMap(({ value, unit }) => (unit?.measures === "time" ? value * unit.size : []));
-const timesIn = (list) => ofKind(list, "clock").map(({ time }) => time.at);
+const sizesIn = (list, what) => unique(list.flatMap(({ value, unit }) => (unit?.measures === what ? value * unit.size : [])));
+const minutesIn = (list) => sizesIn(list, "time");
+const timesIn = (list) => unique(ofKind(list, "clock").map(({ time }) => time.at));
 
 /** "You are done at 3 pm": a known time and a known length. */
-function clock({ time, isAbout }, { facts, said, theirs }) {
-  const all = [...facts, ...said, ...theirs], spans = minutesIn(all).filter((span) => span < DAY);
+function clock(figure, others) {
+  const { time, unit, isAbout } = figure, { facts, said, theirs } = others;
+  const all = [...said, ...theirs, ...facts], spans = minutesIn(all).filter((span) => span < DAY);
   const known = timesIn(all).flatMap((at) => spans.flatMap((span) => [at + span, at - span]));
   // { start: "18:30", lasts: 90 }
   const lasting = together([...ofKind(facts, "clock"), ...ofKind(facts, "any")])
     .flatMap(([start, length]) => (start.time && length.value ? start.time.at + length.value : []));
-  return [...known, ...lasting].some((at) => isSameTime(time, { at, isSure: true }, isAbout));
+  return [...known, ...lasting].some((at) => isSameTime(time, { at, isSure: true }, isAbout)) || (unit && measure(figure, others));
 }
 
 const dayOf = ({ day, month, year }) => Date.UTC(year, month, day) / 864e5;
@@ -122,32 +127,41 @@ function calendarOf(list) {
 
 /** "28 cm, which is 11 inches". Or from ten until noon, or from Friday to Monday, or 45 minutes and then 30 more. */
 function measure(figure, { facts, said, theirs }) {
-  const { value, unit, isAbout } = figure, all = [...facts, ...said, ...theirs];
-  const lengths = [...pairs(timesIn(all)).map(apart), ...pairs(calendarOf(all).days).map((two) => apart(two) * DAY),
-    ...pairs(minutesIn(all)).flatMap((two) => [apart(two), two[0] + two[1]])];
+  const { value, unit, isAbout } = figure, all = [...said, ...theirs, ...facts];
+  const between = [...pairs(timesIn(all)).map(apart), ...pairs(calendarOf(all).days).map((two) => apart(two) * DAY)];
+  const twos = pairs(sizesIn(all, unit.measures)).flatMap((two) => [apart(two), two[0] + two[1]]);
+  const lengths = [...(unit.measures === "time" ? between : []), ...twos];
   const counts = [1, ...valuesOf(ofKind([...said, ...theirs], "number", "any"))]; // 8 balls of 50 g
   const several = [...facts, ...said].filter((one) => one.unit).flatMap((one) => counts.map((n) => ({ ...one, value: n * one.value })));
   return several.some((one) => isSameMeasure(figure, one))
-    || (unit.measures === "time" && lengths.some((minutes) => fits(value, minutes / unit.size, isAbout)));
+    || lengths.some((size) => fits(value, size / unit.size, isAbout));
 }
 
 /** "Three days later", or a day of your stay. */
 function date({ dates }, { facts, said, theirs }) {
-  const all = [...facts, ...said, ...theirs], { daysOf, days } = calendarOf(all);
+  const all = [...said, ...theirs, ...facts], { daysOf, days } = calendarOf(all);
   const steps = minutesIn(all).map((minutes) => minutes / DAY);
   const stays = together(ofKind(facts, "date")).map((two) => two.flatMap((one) => one.dates).flatMap(daysOf))
     .map((stay) => [Math.min(...stay), Math.max(...stay)]).filter((stay) => apart(stay) <= LONGEST_STAY);
   // Nobody says the year. So from 24 December to 14 January may be 21 days, or 344.
-  const isStep = (days) => [days, 365 - days, 366 - days].some((one) => steps.includes(one));
+  // And five days from the 15th may end on the 19th.
+  const isStep = (days) => [days, days + 1, 365 - days, 366 - days].some((one) => steps.includes(one));
   return dates.flatMap(daysOf).some((day) => days.some((at) => isStep(apart([day, at])))
     || stays.some(([from, to]) => day > from && day < to));
+}
+
+/** "Three nights are £240" at £80 a night: that is true, whoever chose the three. */
+function isExample({ kind, value }, { facts, said }) {
+  const sums = valuesOf(ofKind(said, "money")), prices = valuesOf(ofKind(facts, "money", "any")).filter((price) => price > 0);
+  return kind !== "money" && kind !== "percent" && value > 1
+    && prices.some((price) => sums.some((sum) => [1, 100].some((pence) => fits(sum, (price * value) / pence))));
 }
 
 const WAYS = { money, percent, number, count: number, clock, measure, date };
 /**
  * Whether a figure is the result of others.
  *
- * :param known: { facts, said, theirs, spoken }: what the tools returned, the other figures of the answer that have a
- *   source, what the visitor wrote, and all words of both
+ * :param known: { facts, figures, said, theirs, spoken }: what the tools returned, all figures of the answer, those that
+ *   have a source, what the visitor wrote, and the words of both
  */
-export const isWorkedOut = (figure, known) => Boolean(WAYS[figure.kind]?.(figure, known));
+export const isWorkedOut = (figure, known) => Boolean(WAYS[figure.kind]?.(figure, known)) || isExample(figure, known);
