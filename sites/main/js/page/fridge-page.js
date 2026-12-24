@@ -11,13 +11,12 @@
 // others, and the page is empty again.
 
 import { askBridge } from "../../agents/bridge.js";
-import { topicsIn } from "../../agents/topics.js";
 import { calm, el, fill } from "../../ui/dom.js";
 import { tell } from "../../ui/ears.js";
 import { capital, inEnglish, list, SPACE, spokenNow, t, together } from "../../ui/translate.js";
 import { operationMonth } from "../errands.js";
-import { isForNow, namesOf, plantsIn, requestFor, rowsOf, sayPlants, suffixOf } from "../fridge-plan.js";
-import { learnLife, lifeIn } from "../life.js";
+import { isForNow, knownOf, namesOf, plantsIn, requestFor, rowsOf, sayPlants, suffixOf } from "../fridge-plan.js";
+import { learnLife } from "../life.js";
 import { pageOf } from "./asking.js";
 import { atFridge, inRow } from "./fridge-people.js";
 import { aboutOf, asText, CALLS, dateOf, desksOf, OTHER_TEAM, sayFilled, smallType, SOURCE, timeOf } from "./fridge-words.js";
@@ -76,7 +75,6 @@ export function fridgePage(page, { section, kitchen, words }) {
 
   const plans = {}; // the lines of our desks, as they published them
   let partners = null, clock = null, now = null; // who can be asked, and what would go out: see asking()
-  let life = []; // what they told about their life
   let waiting = new Set(), open = new Set(); // who has been asked and has not answered, and whose lines are not on the paper yet
   let writing = null; // whose lines come in just now
   let late = null; // whose place is kept until they answer, or null when somebody is asked again: other lines have it by then, and the last one gives way
@@ -95,9 +93,9 @@ export function fridgePage(page, { section, kitchen, words }) {
 
   /** What goes out, and to whom: { id, request, asked: [{ who, site, ask }] }, or null while nobody knows the joint. */
   function asking() {
-    const { joint } = visit, goals = page.goals.map(({ question }) => question);
+    const { joint } = visit;
     if (!joint || !partners) return null;
-    const request = requestFor({ joint, life, goals }), sentence = inEnglish(request);
+    const { life, goals } = knownOf(visit, page.goals, agents.askedBack.entry?.asks), request = requestFor({ joint, life, goals }), sentence = inEnglish(request);
     const asked = ["recovery", "evidence"].map((who) => ({ who, site: partners.desk(who), ask: (one) => askDesk(one, sentence) }));
     if (clock && goals.some((id) => clock.goals.includes(id)) && isAboutGarden(visit.text, clock)) asked.push({ who: "garden", site: clock.site, ask: askGarden });
     return { request, asked, id: `${sentence} ${asked.map(({ who }) => who).join(" ")}` };
@@ -395,8 +393,6 @@ export function fridgePage(page, { section, kitchen, words }) {
     const { finder, text } = visit;
     const [all] = await Promise.all([partners.neighbours().catch(() => []), learnLife(finder, text), finder.learn(text), document.fonts.ready]);
     clock = all.find(({ name }) => name === "Sow Clock") ?? null;
-    life = [...lifeIn(finder, text).keys()];
-    if (topicsIn(text).includes("stairs") && !life.includes("upstairs")) life.push("upstairs");
     now = asking();
     if (!isAsked()) return;
     await Promise.all(["recovery", "evidence"].filter((desk) => said()[desk]).map((desk) => readPlan(desk).catch(() => {})));
