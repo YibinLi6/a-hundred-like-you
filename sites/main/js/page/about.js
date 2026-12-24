@@ -29,15 +29,14 @@ export function about(page) {
   const ballot = el("div", { class: "ballot", role: "group", "aria-describedby": more.id, onPointermove: ({ movementX, movementY }) => {
     if (movementX || movementY) ballot.classList.remove("fresh");
   } });
-  const skip = el("button", { class: "words", type: "button" }, t`Skip this one`);
-  const back = el("button", { class: "words", type: "button", onClick: () => history.back() }, t`Back`);
+  const ways = el("div", { class: "ways" }), way = (words, onClick) => el("button", { class: "words", type: "button", onClick }, words);
   const because = el("p", { class: "because", id: "because" }, MORE);
   const asksWhy = el("button", { class: "words", type: "button", "aria-controls": because.id, onClick: () => unfold(because.hidden) }, t`Why these?`);
   const reason = el("span", {}, REASON, SPACE, asksWhy, " ");
   const same = el("p", { class: "same t-label" });
   const stand = el("div", { class: "stand", dataset: { stand: "" } });
   fill(section, el("div", { class: "first" },
-    count, theirs, title, more, ballot, el("div", { class: "ways" }, back, skip), el("p", { class: "promise" }, reason, el("b", {}, SAY.stays)), because, same, stand));
+    count, theirs, title, more, ballot, ways, el("p", { class: "promise" }, reason, el("b", {}, SAY.stays)), because, same, stand));
 
   function unfold(open) {
     because.hidden = !open;
@@ -118,7 +117,8 @@ export function about(page) {
       [rest, note && t(note)].filter(Boolean).map((text) => el("p", {}, text)));
     ballot.classList.add("fresh");
     fill(ballot, answers.map((answer) => el("button", { type: "button", "aria-pressed": String(before === answer.value), onClick: () => tap(name, answer) }, t(answer.label))));
-    skip.onclick = () => { visit.skip(name); page.nextAsk(); };
+    // Each question has its own, so that a slow second tap on one of them doesn't leave out the next question, too (ui/once.js).
+    fill(ways, way(t`Back`, () => history.back()), way(t`Skip this one`, () => { visit.skip(name); page.nextAsk(); }));
     // The tables are on their way while the visitor reads.
     visit.count.table(questionFor(name).id, { onRegion: (region) => page.heardFrom(region), again: false }).catch(() => {});
   }

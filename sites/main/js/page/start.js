@@ -23,6 +23,7 @@ import { short } from "./wording.js";
 /** Loads the page as if for the first time. The browser must forget the place, or it brings it back. */
 function openAfresh() {
   history.replaceState(null, "", "./");
+  scrollTo({ top: 0, behavior: "instant" }); // otherwise the page stands where the visitor was in the sheet, in the middle of the first screen
   location.reload();
 }
 
