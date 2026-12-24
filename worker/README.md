@@ -113,9 +113,8 @@ counter's word only in the last tenth of the day's share, or when its copy of th
 
 **It can go over a little.** A copy that has not heard yet that the day is used up may begin calls
 for up to 100 neurons. Usually that is one call. With a hundred such copies it is 10,000 neurons, or
-11 cents. Somebody who wants to do harm can do worse, because the guess can be made too low: with
-text that has a token in every byte instead of every fourth, long answers, and leaving before the
-end. Then a day can take up to six times the limit: $3.20 at 50,000, and $6.50 at 100,000.
+11 cents. Somebody who wants to do harm can push a day further, at worst to six times the limit:
+$3.20 at 50,000, and $6.50 at 100,000.
 
 **If the counter fails,** the answer still comes. Each copy of the relay then goes on for 1,000
 neurons, about one cent. After that it says that our free AI is not working just now, until the
@@ -126,14 +125,11 @@ with the longest ones. Cloudflare has a spending limit for Workers and for Durab
 for Workers AI (December 2026). So set a budget alert before you pay for more. It only sends an
 e-mail. What stops everything at once is `DAILY_NEURONS` at 0, which needs no counter.
 
-**One visitor can use up the day for everybody.** With a script and calls like ours, 30 a minute, that
-takes half an hour at 10,000 neurons, two and a half hours at 50,000, and five hours at 100,000. With
-requests made for it, it takes 2, 9 and 18 minutes. It would go six times faster if a long request
-did not count several times, and faster still if every address of one IPv6 connection counted as a
-visitor of its own. More would help: the counter could keep 256 small sums besides the big one, let
-the hash of the address choose one, and close each at a fifth of the day. That would still name
-nobody. It is not built, because we would then keep more than one number, and because people behind
-one address, such as an office, would have to share a fifth.
+**One visitor can use up the day for everybody.** The limit for each visitor slows that down and does
+not stop it. Then everybody reads that our free AI is used up for today, and the rest of the page goes
+on working. A share of the day for each address would help more. It is not built, because we would then
+keep more than one number, and because people behind one address, such as an office, would have to
+divide it.
 
 ## Deploy in five steps
 
@@ -176,8 +172,8 @@ Workers Free plan, and try tool calls with it. `@cf/qwen/qwen3-30b-a3b-fp8` was 
 ## Limits of the free plan
 
 - The allowance is small: about 70 whole visits a day.
-- A script can copy the origin and the marker phrase, and so use up the day's allowance. On this
-  plan it cannot cost money. The visitor limit is counted per Cloudflare location and is approximate.
+- Somebody with a script can use up the day's allowance. On this plan it cannot cost money. The limit
+  for each visitor is approximate.
 - The counter is free, too: 100,000 requests and 100,000 written rows a day. A model call needs two
   of each. The paid plan includes a million requests a month.
 - The Worker gets 10 ms of processing time per request. Measured on our computer, an ordinary call

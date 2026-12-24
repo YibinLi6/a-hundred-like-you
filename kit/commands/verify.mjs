@@ -1,7 +1,7 @@
 import { checkRegion } from "../lib/check.js";
-import { fingerprint } from "../lib/keys.js";
 import { PlainError } from "../lib/plain-error.js";
 import { printable } from "../lib/text.js";
+import { deskLines } from "./desks.mjs";
 import { readOptions } from "./options.mjs";
 import { regionsAt } from "./places.mjs";
 
@@ -23,7 +23,7 @@ export async function run(args) {
     console.log(region ? `${region.name}, edition ${region.epoch}` : "A region that can't be read");
     console.log(`${place}\n`);
     for (const { ok, note, text } of findings) console.log(`  ${note ? "note    " : ok ? "ok      " : "PROBLEM "} ${printable(text)}`);
-    if (region && values.keys) for (const desk of region.desks) console.log(`  ${desk.code.padEnd(8)} ${await fingerprint(desk)}  ${desk.name}`);
+    if (region && values.keys) console.log((await deskLines(region.desks)).join("\n"));
     console.log("");
     sound &&= findings.every(({ ok }) => ok);
   }

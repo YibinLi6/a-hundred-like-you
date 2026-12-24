@@ -73,18 +73,20 @@
     <div class="top"><p>Run a desk of your own</p><span>1 of 3</span></div>
     <div class="inside">
       <h2 class="t-poster" id="your-file-title" tabindex="-1" data-title>Your own file</h2>
-      <input type="file" accept=".csv,.tsv,.txt,text/csv,text/plain" hidden data-picker>
+      <input type="file" accept=".csv,.tsv,.txt,.json,text/csv,text/plain,application/json" multiple hidden data-picker>
       <div class="opening">
         <p class="t-lead">A CSV with one row for each patient. This page counts it here and sends it nowhere.</p>
         <div class="drop">
           <p class="t-say" tabindex="-1" role="status" data-problem data-trouble>Drop it here.</p>
           <button class="btn" type="button" data-choose>Choose a file</button>
           <button class="words" type="button" data-messy>No file at hand? Take our messy one</button>
+          <p class="t-small">Has a colleague sent you a catalogue? Drop it here, too.</p>
         </div>
       </div>
       <div class="counting">
         <div class="opened"><p class="t-lead" role="status" data-opened></p><button class="words" type="button" data-another>Take another file</button></div>
         <ul class="notes" data-notes></ul>
+        <div class="opened group"><p tabindex="-1" role="status" data-group></p><button class="words" type="button" data-catalogue></button></div>
         <div class="choices-made" data-choices></div>
         <div class="mine" data-mine></div>
         <label class="clinic"><span class="t-label">What is your clinic called?</span><input type="text" value="My clinic" maxlength="60" autocomplete="organization" data-name></label>

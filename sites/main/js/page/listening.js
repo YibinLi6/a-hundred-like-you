@@ -1,7 +1,7 @@
 // While an AI reads: the visitor's own words are the poster now, and the crowd listens.
 
 import { el, fill, label } from "../../ui/dom.js";
-import { t } from "../../ui/translate.js";
+import { langOf, t } from "../../ui/translate.js";
 import { widestIn } from "./widest.js";
 
 /** The largest letters for a text of up to so many characters. */
@@ -45,7 +45,7 @@ export function listening(page) {
       for (const lines of [sentences, [words]]) {
         title.className = look;
         title.classList.toggle("high", HIGH.test(words));
-        fill(title, el("q", { style: { "--widest": widestIn(words) } }, lines.map((line) => el("span", {}, line))));
+        fill(title, el("q", { lang: langOf(words), style: { "--widest": widestIn(words) } }, lines.map((line) => el("span", {}, line))));
         if (listeners() >= LISTENERS) return;
       }
     }

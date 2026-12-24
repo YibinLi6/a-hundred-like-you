@@ -232,8 +232,8 @@ test("files a spreadsheet saves count the same, and broken ones are explained", 
   refuses(publish("west/short.csv"), /Row \d+ of the CSV has 10 values, but the first line names 11 columns/);
   clinics.write("west/twice.csv", answersOf("west").replace("Steps after", "Reading after"));
   refuses(publish("west/twice.csv"), /twice\.csv has more than one column "Reading after"/);
-  clinics.write("west/latin.csv", Buffer.from("Clinic,Operation\nWEST,\xe9\n", "latin1"));
-  refuses(publish("west/latin.csv"), /not in UTF-8. Save it again as "CSV UTF-8"/);
+  clinics.write("west/book.csv", "PK\x03\x04 ... xl/workbook.xml");
+  refuses(publish("west/book.csv"), /^west\/book\.csv: This is an Excel workbook, not a CSV\. Open it in Excel, choose "Save as", then CSV, and use that file\.\n$/);
   clinics.write("west/empty.csv", "");
   refuses(publish("west/empty.csv"), /The CSV is empty/);
   refuses(publish("west/nowhere.csv"), /The file with the answers is not there/);
@@ -255,13 +255,13 @@ test("a desk hears of answers that are not in the catalogue before anything is w
   spell("north/few.csv", 4);
   const { status, out, problem } = clinics.run(...publish("north/few.csv", { list: null }));
   assert.equal(status, 1);
-  assert.match(out, /few\.csv: 140 rows, 106 of them to be counted\n.*\n +"Reading after": [2-4] of 104 answers are not in the catalogue, such as "With a little difficulty"\. They count as no answer\.\n/);
+  assert.match(out, /few\.csv: 140 rows, 106 of them to be counted\n.*\n +"Reading after": [2-4] of 104 answers are not in the catalogue, such as "With a little difficulty"\. Is that meant to be "with a little difficulty"\? They count as no answer\.\n/);
   assert.match(problem, /^Nothing is published yet\. First make sure that every desk has the same list/);
   nothingIsWritten();
 
   spell("north/many.csv", Infinity);
   for (const list of [null, clinics.listNumber("spelling.json")]) {
-    refuses(publish("north/many.csv", { list }), /^Nothing is published, because too many.*many\.csv:\n +"Reading after": 22 of 104 answers are not in the catalogue, such as "With a little difficulty"\.\n +The catalogue has "not at all", .* and "easily"\.\n.*--accept-unknown$/ms);
+    refuses(publish("north/many.csv", { list }), /^Nothing is published, because too many.*many\.csv:\n +"Reading after": 22 of 104 answers are not in the catalogue, such as "With a little difficulty"\. Is that meant to be "with a little difficulty"\?\n +The catalogue has "not at all", .* and "easily"\.\n.*--accept-unknown$/ms);
     nothingIsWritten();
   }
   const illnesses = /(?<=^NORTH,[^,]*,("[^"]*"|[^,]*)),(Yes|No),(Yes|No),(Yes|No),/gm;
