@@ -1,6 +1,6 @@
 // What people tell about their life beside their goals, in English. ../life.js says what the lines are for.
 export default {
-  quiet: `look/looks/looking after my/our/her/his/the … garden/allotment/house/home/knee/hip/health/dog/dogs/cat/cats/horse/horses/grandchildren/grandkids/grandson/granddaughter/kids | drive/drives/driving/drove me/him/her/us mad/crazy/nuts/bonkers/insane/up/round/potty
+  quiet: `look/looks/looking after my/our/her/his/the … garden/allotment/house/home/knee/hip/health/dog/dogs/cat/cats/horse/horses/grandchildren/grandkids/grandson/granddaughter/kids | drive/drives/driving/drove me/him/her/us mad/crazy/nuts/bonkers/insane/up/round/potty | no/a/without lift home/to/from/there/back
     take/stand/bear the/this/much pain | with/without a car park | hard drive | on the way | get/getting/walk/walking … on my own
     work/works/working in/on my/our/his/her/the/their garden/allotment/shed/greenhouse/yard/beds | work/works/working in/on my/our/his/her/the/their _ garden/allotment/beds
     nothing/none/it/this/that/tablets/pills/painkillers/injections/physio/exercises work/works/worked | nothing/none/it/this/that/tablets/pills/painkillers/injections/physio/exercises dont/doesnt/didnt/wont work

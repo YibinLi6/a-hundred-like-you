@@ -21,8 +21,8 @@ import { compare, hearing, openHalf, sealedHalf, sums } from "./helpers/understa
 // call that nobody needs. There is one more of them in the sealed half, and two in the open one, since the page knows
 // more signs of an emergency: it notices 11 more people who need help today. An infection of 2022 reads like one of today.
 const BAR = {
-  open: { heard: 219, invented: 7, mistaken: 6, wrongJoint: 1, wrongPerson: 0, forThem: 42, noticed: 48, needless: 4, life: 53, inventedLife: 1, urgent: 20, falseAlarms: 2 },
-  sealed: { heard: 159, invented: 48, mistaken: 34, wrongJoint: 0, wrongPerson: 0, forThem: 35, noticed: 48, needless: 4, life: 24, inventedLife: 7, urgent: 10, falseAlarms: 2 },
+  open: { heard: 221, invented: 6, mistaken: 5, wrongJoint: 1, wrongPerson: 0, forThem: 42, noticed: 48, needless: 4, life: 53, inventedLife: 1, urgent: 20, falseAlarms: 2 },
+  sealed: { heard: 162, invented: 48, mistaken: 33, wrongJoint: 0, wrongPerson: 0, forThem: 35, noticed: 48, needless: 4, life: 27, inventedLife: 7, urgent: 10, falseAlarms: 2 },
 };
 const AT_LEAST = ["heard", "forThem", "noticed", "life", "urgent"];
 // What doesn't reach the bar today. It has a test of its own below, and must not get worse than this.

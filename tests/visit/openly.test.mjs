@@ -168,6 +168,16 @@ test("whoever tells of a job they have now has it on their mind", () => {
   holds([["I was a nurse for 40 years.", []], ["I'm a nurse, and I'm asking for my mother. She can't manage the stairs.", ["stairs"]]]);
 });
 
+test("a job counts also when they tell it without the name of a trade", () => {
+  for (const text of [
+    "I drive a dumper on nights.", "We fit bathrooms, me and my brother.", "I shear sheep.", "He's in the merchant navy.", "I do the late shift on Sundays.", "26 years on the docks.", "we lamb 400 ewes in March",
+    "They laid me off.", "I only get paid when I'm there.", "my supervisor says light duties", "I've got a fish stall.", "Our business needs me on the ladder.", "it was half pay from week four",
+  ]) assert.ok(finder.openly.match(text, "knee").goals.some(({ question }) => question === "knee-work"), text);
+  for (const text of [
+    "I do my own hair.", "The bus drives me mad.", "I drive to my sister's.", "I did 30 years on the railway.", "A man who fits kitchens told me about it.", "My wife is a nurse and says wait.", "My boss is 60 and has a bad hip.", "How long until I can drive a van?",
+  ]) assert.ok(!finder.openly.match(text, "knee").goals.some(({ question }) => question === "knee-work"), text);
+});
+
 test("slips and words written by ear are read, and a word that is right stays as it is", () => holds([
   ["I can't wlak teh dog", ["walk"]],
   ["mi cyaan walk far", ["walk"]],
