@@ -64,7 +64,7 @@ test("1: a noise that only looks like a number is refused by everybody who reads
 });
 
 test("1: a desk's code can't lead out of the region's folder", async () => {
-  const message = /says "code": "\.\.\/outside"\. That has to be at most 40 letters, digits and hyphens/;
+  const message = /says "code": "\.\.\/outside"\. That has to be at most 40 letters from A to Z, digits and hyphens/;
   mkdirSync(clinics.at("sneaky"));
   clinics.write("sneaky/desk.public.json", { ...clinics.json("west/desk.public.json"), code: "../outside" });
   clinics.write("sneaky/desk.private.json", { ...clinics.json("west/desk.private.json"), code: "../outside" });
