@@ -12,6 +12,10 @@ import { Stage } from "./page/stage.js";
 // browser can fetch them at once, but not before those that the first look needs.
 document.head.append(document.getElementById("rest").content);
 
+// On a busy computer this script can be faster than the page's styles, and without them everything has another size.
+const isHere = (styles) => styles.sheet || new Promise((done) => ["load", "error"].forEach((end) => styles.addEventListener(end, done, { once: true })));
+await Promise.all([...document.querySelectorAll("link[rel=stylesheet]")].map(isHere));
+
 const hospital = hospitalIn(location.hash);
 if (hospital !== null) history.replaceState(history.state, "", location.pathname + location.search);
 

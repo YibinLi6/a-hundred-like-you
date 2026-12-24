@@ -101,7 +101,30 @@ for (const code of LANGUAGES) {
 test("only a card may say what to wait for, what to do about medicines, or what comes after it", () => {
   for (const text of ["Wait until you are told that it is safe", "Stop your blood thinner when you are told to", "You can kneel on something soft afterwards"]) assert.deepEqual([advises(`${text}.`), advises(`${text} [H18].`)], [true, false], text);
   for (const text of ["You will kneel again", "Have the operation"]) assert.ok(advises(`${text} [H18].`), text);
-  assert.equal(advises("Don't wait, call 999 now."), false, "help that is needed at once is no advice about the operation");
+});
+
+// Told "It would be better to call 111", the page once said that this is for them and their surgeon to decide.
+const GO_AND_SEE = {
+  en: ["Don't wait, call 999 now.", "It would be better to call 111.", "You should call 111 now, day or night.", "Don't hesitate to call 111.", "I recommend that you see a doctor today.", "It would be best to see a doctor today."],
+  es: ["Es mejor que llame al 111.", "No espere y llame al 999.", "Le recomiendo que vea a un médico."],
+  fr: ["Il vaut mieux appeler le 111.", "N'attendez pas et appelez le 999.", "Il vaudrait mieux voir un médecin aujourd'hui."],
+  de: ["Es wäre besser, 111 anzurufen.", "Warten Sie nicht und rufen Sie 999 an.", "Es wäre besser, heute zum Arzt zu gehen."],
+  it: ["È meglio che chiami il 111.", "Non aspetti e chiami il 999.", "Sarebbe meglio farsi vedere da un medico oggi."],
+  pt: ["Deve ligar para o 111.", "Não espere e ligue para o 999.", "Seria melhor ir ao médico hoje."],
+  pl: ["Najlepiej zadzwonić pod 111.", "Proszę nie czekać i zadzwonić pod 999.", "Lepiej dziś pójść do lekarza."],
+  ro: ["Ar trebui să sunați la 111.", "Nu așteptați și sunați la 999.", "Ar fi mai bine să mergeți azi la medic."],
+  tr: ["111'i aramalısınız.", "Beklemeyin, 999'u arayın.", "Bugün bir doktora görünmeniz daha iyi olur."],
+  zh: ["建议您马上拨打111。", "不要等，马上打999。", "最好今天去看医生。"],
+};
+for (const code of LANGUAGES) {
+  test(`sending somebody to a doctor, or telling them to call for help, always stands: ${code}`, () => {
+    for (const text of GO_AND_SEE[code]) assert.deepEqual([advises(text), guard(text)], [false, [{ type: "text", text }]], text);
+  });
+}
+
+test("advice about the operation next to a number to call is still advice", () => {
+  for (const text of ["You should have the operation, and call 111 if it hurts.", "You will be fine and you can call 111 at any time."]) assert.ok(advises(text), text);
+  assert.ok(guard("You don't need to call 111.").some(({ type }) => type === "struck"));
 });
 
 test("saying that nobody knows is no promise", () => {

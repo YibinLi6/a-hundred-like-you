@@ -10,6 +10,9 @@ export const browser = NEEDS_DATA ? null : await chromium.launch({ channel: "chr
 /** Why the tests of the page can't run here, or false. */
 export const skip = NEEDS_DATA || (browser ? false : "needs Google Chrome");
 
+/** So often a test looks whether something has come, in milliseconds. By the clock, because a test may stop the page's frames. */
+const LOOK = 30;
+
 /** Of every window: { site, wrong }, the sites it is on and the errors its test did not expect. */
 const windows = new WeakMap();
 
@@ -37,8 +40,9 @@ export function sites() {
  * :param letters: how large the letters are that somebody has set in the browser, 16 if nobody has
  * :param expected: the errors in the console that belong to the test
  * :param before: called with the window before the page opens
+ * :param until: how far the page has to be. "commit": it has only begun to come
  */
-export async function openPage(t, site, { hash = "", width = 1440, height = 900, still = true, letters = 16, expected = /$^/, before: prepare = async () => {}, ...options } = {}) {
+export async function openPage(t, site, { hash = "", width = 1440, height = 900, still = true, letters = 16, expected = /$^/, before: prepare = async () => {}, until = "load", ...options } = {}) {
   const context = await browser.newContext({ viewport: { width, height }, reducedMotion: still ? "reduce" : "no-preference", ...options });
   const page = await context.newPage();
   const wrong = [];
@@ -56,7 +60,7 @@ export async function openPage(t, site, { hash = "", width = 1440, height = 900,
   });
   if (letters !== 16) await (await context.newCDPSession(page)).send("Page.setFontSizes", { fontSizes: { standard: letters, fixed: letters } });
   await prepare(page);
-  await page.goto(`${site.url}/check/${hash}`);
+  await page.goto(`${site.url}/check/${hash}`, { waitUntil: until });
   return page;
 }
 
@@ -69,7 +73,7 @@ export async function untilText(page, selector, words, timeout = 20_000) {
   const wait = page.waitForFunction(
     ([selector, source, flags]) => new RegExp(source, flags).test(document.querySelector(selector)?.textContent.replace(/\s+/g, " ")),
     [selector, source, flags],
-    { timeout },
+    { timeout, polling: LOOK },
   );
   await wait.catch(async (error) => {
     const found = await page.evaluate((selector) => document.querySelector(selector)?.textContent, selector).catch(() => "");
@@ -92,4 +96,4 @@ async function evidenceDesk(page) {
 }
 
 /** Waits until nothing moves. Even with less movement there are very short transitions, one after another down the tree. */
-export const settled = (page) => page.waitForFunction(() => document.getAnimations().every(({ playState }) => playState !== "running"));
+export const settled = (page) => page.waitForFunction(() => document.getAnimations().every(({ playState }) => playState !== "running"), null, { polling: LOOK });

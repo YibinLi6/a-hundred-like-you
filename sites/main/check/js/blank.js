@@ -5,6 +5,7 @@
 import { calm, el, fill, number } from "../../ui/dom.js";
 import { cutOut } from "./cut-out.js";
 import { Frames, progress, smooth } from "./frames.js";
+import { relabel, works } from "./press.js";
 
 /** The people come back from left to right, one picture after the other. They go faster than they come. */
 const COME = { one: 1000, step: 330 };
@@ -43,7 +44,7 @@ export class Blank {
       el("p", { class: "size" }, el("span", { class: i > 0 && "ears" }, "Hospitals with "), words))));
     new ResizeObserver(() => this.#paint()).observe(sizes);
     give.addEventListener("click", () => this.#press());
-    give.disabled = false;
+    works(give);
   }
 
   /** Puts everybody back into the pictures, or takes them out again. */
@@ -53,16 +54,15 @@ export class Blank {
     const { file, desk, give, yet, aloud } = this.#parts;
     file.classList.toggle("off", this.#back);
     desk.classList.toggle("off", !this.#back);
-    give.textContent = give.dataset[this.#back ? "again" : "first"];
+    relabel(give, give.dataset[this.#back ? "again" : "first"]);
     yet.hidden = !this.#back;
     aloud.textContent = (this.#back ? desk : file).textContent;
     const { one, step } = this.#back ? COME : GO;
-    requestAnimationFrame((now) => {
-      this.#sizes.forEach((size, i) => {
-        size.move = { from: this.#at(size, now), to: this.#back ? 1 : 0, start: now + i * step, length: calm() ? 0 : one };
-      });
-      this.#frames.wake();
+    const now = performance.now();
+    this.#sizes.forEach((size, i) => {
+      size.move = { from: this.#at(size, now), to: this.#back ? 1 : 0, start: now + i * step, length: calm() ? 0 : one };
     });
+    this.#frames.wake();
   }
 
   /** How far the people are back in one picture: 0 to 1. */

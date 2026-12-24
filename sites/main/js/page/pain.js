@@ -8,6 +8,7 @@ import { calm, el, fill } from "../../ui/dom.js";
 import { SPACE, t, together } from "../../ui/translate.js";
 import { aloud } from "./aloud.js";
 import { headline } from "./headline.js";
+import { heights } from "./heights.js";
 import { nameOf, toldBy, whom } from "./whom.js";
 import { forWhom, SAY, short } from "./wording.js";
 
@@ -62,14 +63,14 @@ export function pain(page) {
   const then = el("p");
   const question = el("div", { class: "sides" }, ask, degrees, then);
   const stand = el("div", { class: "stand", dataset: { stand: "" } });
-  const back = el("button", { class: "btn", type: "button", onClick: () => history.back() });
+  const back = el("button", { class: "btn", type: "button", onClick: () => history.back() }), next = el("div", { class: "next" }, back);
   const counted = whom(page, { id: "pain", onTry: tell });
   const everyone = el("p");
   const listen = el("p", { class: "down" });
   const reader = aloud();
-  fill(section, el("div", { class: "first" },
-    el("div", { class: "look" }, title.element, question, stand, el("div", { class: "go" }, el("div", { class: "next" }, back))),
-    el("div", { class: "info" }, counted.element, everyone, listen)));
+  const look = el("div", { class: "look" }, title.element, question, stand, el("div", { class: "go" }, next));
+  fill(section, el("div", { class: "first" }, look, el("div", { class: "info" }, counted.element, everyone, listen)));
+  heights({ look, stand, next, words: [title.element] });
   let run = 0;
 
   /** How bad the visitor's own pain is. The answer behind this view takes it in, too. */
