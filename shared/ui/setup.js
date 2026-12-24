@@ -55,6 +55,9 @@ export const SETUP_WORDS = {
   wait: t`One moment.`,
 };
 
+/** What went wrong with the AI and may be put right here, by the codes in shared/agents/errors.js. */
+export const FOR_SETTINGS = ["key", "credit", "model", "limit", "refused", "time", "local", "relay-used-up", "relay-busy", "relay-unavailable", "relay-unreachable"];
+
 const NOT_LOADED = t`This part could not be loaded. Check your connection, then load the page again.`;
 
 // Whose keys begin like this. The last ones are not on offer here, but their keys get pasted too.

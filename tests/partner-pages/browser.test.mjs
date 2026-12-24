@@ -10,3 +10,5 @@ import "./browser/folding.mjs";
 import "./browser/other-sites.mjs";
 import "./browser/asking.mjs";
 import "./browser/together.mjs";
+import "./browser/other-desks.mjs";
+import "./browser/free-ai.mjs";

@@ -6,6 +6,7 @@
 //   lip*      any word that begins like this
 //   …         up to five words in between, or six Chinese characters
 //   @cant     the phrases of the line that is called cant
+//   ~         where a quiet phrase stood, which is taken out before a text is read: "is the knee"
 //
 // A line can be a list, too, when it matters which of its phrases stands somewhere: ["january/jan", …].
 
@@ -28,7 +29,7 @@ export const plain = (text) => readAs(text).text;
 export function patternOf(line, words = {}) {
   const phrases = [line].flat().join(" | ");
   const space = HAN.test(phrases) ? "" : " ";
-  const word = (one) => (one.startsWith("@") ? patternOf(words[one.slice(1)], words) : one.split("*").map(plain).join("[a-z0-9]*"));
+  const word = (one) => (one === "~" ? one : one.startsWith("@") ? patternOf(words[one.slice(1)], words) : one.split("*").map(plain).join("[a-z0-9]*"));
   return phrases.trim().split(/\s*[|\n]\s*/).map((phrase) => phrase.split(/\s+/).reduce((made, token) => {
     if (token === "…") return made + (space ? GAP : GAP_OF_SIGNS);
     return `${made}${made && space}(?:${token.split("/").map(word).join("|")})`;

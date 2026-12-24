@@ -58,6 +58,7 @@ const COMPANY = {
   stick: { weak: true },
   cane: { weak: true },
   shop: { not: /work\w* (?:in|at) (?:a|the|my) (?:\w+ )?shop|shop (?:assistant|floor)/ },
+  dog: { only: /walk|\bout\b/ },
   steps: { not: /(?:next|first|small|baby) steps|\d steps|steps a day/ },
   work: { not: /(?:it|this|that|operation|surgery|knee|hip|they|one|anything|nothing) (?:\w+ )?work\b|\b(?:do|does|did) (?!i\b|we\b|you\b|he\b|she\b|mum\b|mom\b|dad\b|people\b|patients\b|(?:my|your|his|her|our|their) (?:(?:usual|normal|own|everyday|daily|regular|old) )?work\b)(?:\w+ ){1,4}work\b/ },
   drug: { only: /allerg|react|sick|side effect/ },
@@ -224,6 +225,12 @@ export class Words {
   /** Whether a text has a question or a short remark of one kind in it. asks.js lists the kinds. */
   asks(kind, text) {
     return requestsIn(text).some((request) => isAsked(kind, request, this.#codes));
+  }
+
+  /** Whether every sentence of a text is of one kind and nothing else: "Hello. Good morning!" */
+  isOnly(kind, text) {
+    const sentences = sentencesIn(text);
+    return sentences.length > 0 && sentences.every((sentence) => isAsked(kind, sentence, this.#codes));
   }
 
   /**
