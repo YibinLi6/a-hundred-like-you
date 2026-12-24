@@ -261,7 +261,7 @@ export async function start({ stage, arrive, base, hospital = null }) {
   /** What a message is read with is a large part of the page. It comes while they write one, and whoever only taps never needs it. */
   const learn = () => {
     visit.finder.learn(visit.text);
-    return learnLife(visit.finder, visit.text).then(() => practise(visit.finder));
+    return learnLife(visit.finder, visit.text).then(() => { practise(visit.finder); }); // nobody waits for that
   };
 
   // The page was loaded again while an AI was reading. Nobody has answered, so the words go back into the box, and count as not said.

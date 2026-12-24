@@ -19,9 +19,11 @@ import { firstGuess, languagesOf } from "../agents/language.js";
 import { breathe, LanguageFiles } from "../agents/language-files.js";
 import { makeNext } from "../agents/phrases.js";
 import { clauses, findExact, findNearest } from "../agents/quotes.js";
+import { urgentSign } from "../agents/urgent.js";
 import { Reading } from "../agents/urgent/reading.js";
 import { toldIn } from "../agents/words.js";
 import { ABOUT_THEIR_LIFE } from "./action-list.js";
+import { learn, sentencesIn } from "./sentences.js";
 
 const PHRASES = new LanguageFiles(undefined, (code) => import(`./life/${code}.js`), (code) => `The words for what people tell about their life in "${code}" did not load, so an AI has to notice it.`);
 const READERS = new LanguageFiles(undefined, (code) => import(`./openly/${code}.js`), () => "What reads the visitor's own words did not load, so they are read like a request from another website.");
@@ -52,11 +54,15 @@ function goOn({ openly }) {
   return Boolean(openly) && !begun.get(openly).next().done;
 }
 
-/** Gets ready to read while the visitor still writes, a little whenever the browser has nothing else to do. */
-export function practise(words) {
-  const rest = globalThis.requestIdleCallback ?? ((next) => setTimeout(next, 20)); // Safari has none
+/**
+ * Gets ready to read while the visitor still writes, a little whenever the browser has nothing else to do. A message is first
+ * of all read for urgent signs, so that comes first here, too, with a sentence of ours in the language of the page.
+ */
+export async function practise(words) {
+  const rest = globalThis.requestIdleCallback ?? ((next) => setTimeout(next, 20)), code = words.language ?? "en"; // Safari has no idle moments
   const next = () => { if (goOn(words)) rest(next); };
-  rest(next);
+  await learn(code);
+  rest(() => { urgentSign(sentencesIn(code).needsAi, code); rest(next); });
 }
 
 const SLICE = 20; // ms of work after which the page has its turn: it draws, and hears a tap
