@@ -55,7 +55,7 @@ test("a child of 12 gets no card on people of 70 or older", () => {
   assert.ok(!from(answers.child).includes("E26"), answers.child.replies.join("\n"));
 });
 
-const reported = { todo: "reported in review/outside-developer.md" };
+const reported = { todo: "still wrong" };
 
 test("a new wrist gets no card on hips", reported, () => {
   assert.match(answers.wrist.replies.join("\n"), NO_CARD);

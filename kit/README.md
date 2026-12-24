@@ -537,7 +537,7 @@ Normally a desk says nothing about itself. With `--own-figures`, `publish` also 
 | `of100` | How many of 100 gave one of the `counted` answers. |
 | `before` | How many of 100 of the same people could do it before treatment. It is only there if the question has a trait with that answer, such as `now`. |
 
-**What a real clinic can safely say about itself** is this: one figure for each question, if at least
+**What a real clinic can say about itself** is this: one figure for each question, if at least
 30 people answered it. Such a figure is about all of them together, so nobody can tell from it who
 said what. There are two exceptions. If all of them said the same, everybody knows what each one said.
 And close to 0 or 100, only a few people are left on one side. Of 35 people, "3 of 100" is exactly
