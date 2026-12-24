@@ -900,7 +900,7 @@ const sentences = {
   "The evidence desk has found no good research on this yet. That is worth asking about too.": "Nuestra página sobre la investigación médica todavía no ha encontrado buenos estudios sobre esto. También vale la pena preguntarlo.",
   "The evidence desk can't be reached right now.": "Ahora mismo no se puede conectar con nuestra página sobre la investigación médica.",
   "The first weeks at home": "Las primeras semanas en casa",
-  "The recovery desk knows what official advice in England says. It is a website of its own, and ours too. Your hospital's own instructions come first.": "Nuestra página sobre la recuperación sabe lo que dicen los consejos oficiales en Inglaterra. Es una página web aparte, y también es nuestra. Las instrucciones de su hospital van primero.", // not read yet
+  "The recovery desk knows what the NHS and some of its hospitals advise. It is a website of its own, and ours too. Your hospital's own instructions come first.": "Nuestra página sobre la recuperación sabe qué aconsejan el NHS y algunos de sus hospitales. Es una página web aparte, y también es nuestra. Las instrucciones de su hospital van primero.", // not read yet
   "before": "antes de la operación",
   "first days": "los primeros días",
   "weeks 1 to 2": "semanas 1 y 2",
@@ -1232,7 +1232,7 @@ const sentences = {
 
   "AI settings": "Ajustes de la IA",
   "Which AI should answer you?": "¿Qué IA quiere que le responda?",
-  "Everything on this page also works by tapping, without an AI.": "En esta página todo funciona también sin IA, tocando los botones.",
+  "You can use this page without an AI, too, by tapping.": "También puede usar esta página sin IA, tocando los botones.", // not read yet
   "No AI is on. The page matches your words one by one.": "No hay ninguna IA activada. La página compara sus palabras una a una.",
   "Our free AI": "Nuestra IA gratuita", // not read yet
   "It runs on our account and costs you nothing.": "Funciona con nuestra cuenta y a usted no le cuesta nada.", // not read yet

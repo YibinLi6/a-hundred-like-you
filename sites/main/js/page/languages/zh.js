@@ -851,7 +851,7 @@ const sentences = {
   "The evidence desk has found no good research on this yet. That is worth asking about too.": "我们的医学研究网页还没有找到这方面的好研究。这一点也值得问一问。",
   "The evidence desk can't be reached right now.": "现在连接不上我们的医学研究网页。",
   "The first weeks at home": "回家后的头几周",
-  "The recovery desk knows what official advice in England says. It is a website of its own, and ours too. Your hospital's own instructions come first.": "我们的康复网页知道英格兰的官方建议是怎么说的。它是一个独立的网站，也是我们自己的。请以您自己医院的说明为准。", // not read yet
+  "The recovery desk knows what the NHS and some of its hospitals advise. It is a website of its own, and ours too. Your hospital's own instructions come first.": "我们的康复网页知道NHS和它的一些医院有什么建议。它是一个独立的网站，也是我们自己的。请以您自己医院的说明为准。", // not read yet
   "before": "手术前",
   "first days": "头几天",
   "weeks 1 to 2": "第1到2周",
@@ -1180,7 +1180,7 @@ const sentences = {
 
   "AI settings": "AI设置",
   "Which AI should answer you?": "让哪个AI来回答您？",
-  "Everything on this page also works by tapping, without an AI.": "本页的所有功能，不用AI、只靠点选也能用。",
+  "You can use this page without an AI, too, by tapping.": "不用AI，您也可以靠点选来使用本页。", // not read yet
   "No AI is on. The page matches your words one by one.": "现在没有用AI。本页自己一个词一个词地比对您写的内容。",
   "Our free AI": "我们的免费AI", // not read yet
   "It runs on our account and costs you nothing.": "它用的是我们的账户，您不用花钱。", // not read yet
