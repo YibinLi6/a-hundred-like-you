@@ -208,7 +208,7 @@ export function languages(world) {
       untapped.visit.taps = [];
       const [first, about, page] = await Promise.all([
         inside(t, language, {}), inside(t, language, { kept: untapped, place: { scene: "about", question: "knee-kneel" } }),
-        inside(t, language, { kept: visitWith(GOALS, { cards: ["E01", "H01"], hospital: "RTG" }), place: SCENES.answer }),
+        inside(t, language, { kept: visitWith(GOALS, { cards: ["E01", "H01"], hospital: "RTG", figures: ["RTG:knee-kneel"] }), place: SCENES.answer }),
       ]);
       await Promise.all([scene(about, "about"), answered(page)]);
       async function look(page, name) {
@@ -229,7 +229,7 @@ export function languages(world) {
         await goTo(page, place);
         await scene(page, place.view ?? place.scene);
         if (name === "answer") await answered(page);
-        if (place.refs) await page.locator("#found .card h2").first().waitFor();
+        if (place.refs) await page.locator("#found .cards h2").first().waitFor();
         await look(page, name);
       }
     });
