@@ -178,25 +178,26 @@
   {
     "ref": "H04",
     "title": "If you live alone, plan the first days early",
-    "says": "The NHS says it is good to have an adult there to help for at least 24 hours after the operation. One NHS trust we read asks for someone overnight and for a few days, so tell your hospital early that you live alone. If you need care at home to get better, it can be free for up to 6 weeks.",
+    "says": "The NHS says it is good to have an adult there to help for at least 24 hours after the operation. One hospital wants someone there for the first night and a few days, one says many cope alone. Get ready: tell your hospital early that you live alone, and ask if a free team can help at home for up to 6 weeks.",
     "joints": ["knee", "hip"],
     "goals": [],
     "situations": ["alone", "before"],
     "when": "before",
-    "topics": ["living alone", "help at home", "on my own", "by myself", "nobody", "empty house", "alarm"],
-    "appliesTo": "People in England who will go home to an empty house after a new knee or hip.",
-    "limits": "Hospitals differ, and yours comes first. The 24 hours are for after a general anaesthetic or an epidural. With a spinal injection you may need someone too, so ask. Free care depends on a check of what you need. A personal alarm can call help if you fall, but it may cost money.",
+    "topics": ["living alone", "help at home", "on my own", "by myself", "nobody", "empty house", "at night", "care at home", "need a carer", "alarm"],
+    "appliesTo": "People in England who live alone, or need help at home, after a new knee or hip.",
+    "limits": "The 24 hours count after a general anaesthetic or an epidural. After a spinal injection, ask about the first night. Those who cope alone had a new hip, and staff check that you can. The free team is from the NHS and social care, and a check decides who gets it. An alarm can call help if you fall.",
     "source": "NHS, After surgery",
     "url": "https://www.nhs.uk/tests-and-treatments/having-surgery/afterwards/",
     "basis": "official advice",
     "also": [
       { "source": "NHS, Care to support recovery after leaving hospital", "year": 2026, "url": "https://www.nhs.uk/social-care-and-support/care-after-a-hospital-stay/care-to-support-recovery-after-leaving-hospital-or-after-a-fall-injury-or-illness/", "basis": "official advice" },
       { "source": "North Bristol NHS Trust, Preparation for your short stay hip replacement", "year": 2024, "url": "https://www.nbt.nhs.uk/our-services/a-z-services/orthopaedic-planned-elective/orthopaedic-planned-patient-information-leaflets/preparation-your-short-stay-hip-replacement", "basis": "official advice" },
+      { "source": "North Bristol NHS Trust, Preparation for your short stay knee replacement", "year": 2024, "url": "https://www.nbt.nhs.uk/our-services/a-z-services/orthopaedic-planned-elective/orthopaedic-planned-patient-information-leaflets/preparation-your-short-stay-knee-replacement", "basis": "official advice" },
       { "source": "Royal National Orthopaedic Hospital, guide to hip and knee replacement", "year": 2025, "url": "https://www.rnoh.nhs.uk/patients-and-visitors/patient-information-guides/patients-guide-hip-and-knee-joint-replacement-surgery", "basis": "official advice" },
       { "source": "NHS, Personal alarms, monitoring systems and key safes", "year": 2022, "url": "https://www.nhs.uk/social-care-and-support/care-services-equipment-and-care-homes/personal-alarms-security-systems-and-keysafes/", "basis": "official advice" }
     ],
     "ask": "I live alone. What must be in place before you send me home, and who will arrange it?",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   {
     "ref": "H05",
@@ -622,12 +623,12 @@
     "url": "https://www.rnoh.nhs.uk/patients-and-visitors/patient-information-guides/patients-guide-hip-and-knee-joint-replacement-surgery",
     "basis": "official advice",
     "also": [
-      { "source": "North Bristol NHS Trust, Preparation for your short stay hip replacement", "url": "https://www.nbt.nhs.uk/our-services/a-z-services/orthopaedic-planned-elective/orthopaedic-planned-patient-information-leaflets/preparation-your-short-stay-hip-replacement", "basis": "official advice" },
-      { "source": "North Bristol NHS Trust, Preparation for your short stay knee replacement", "url": "https://www.nbt.nhs.uk/our-services/a-z-services/orthopaedic-planned-elective/orthopaedic-planned-patient-information-leaflets/preparation-your-short-stay-knee-replacement", "basis": "official advice" },
+      { "source": "North Bristol NHS Trust, Preparation for your short stay hip replacement", "year": 2024, "url": "https://www.nbt.nhs.uk/our-services/a-z-services/orthopaedic-planned-elective/orthopaedic-planned-patient-information-leaflets/preparation-your-short-stay-hip-replacement", "basis": "official advice" },
+      { "source": "North Bristol NHS Trust, Preparation for your short stay knee replacement", "year": 2024, "url": "https://www.nbt.nhs.uk/our-services/a-z-services/orthopaedic-planned-elective/orthopaedic-planned-patient-information-leaflets/preparation-your-short-stay-knee-replacement", "basis": "official advice" },
       { "source": "Arthritis UK, Hip replacement surgery", "url": "https://www.arthritis-uk.org/information-and-support/understanding-arthritis/arthritis-treatments/surgery/hip-replacement-surgery/", "basis": "official advice" },
       { "source": "Arthritis UK, Knee replacement surgery", "url": "https://www.arthritis-uk.org/information-and-support/understanding-arthritis/arthritis-treatments/surgery/knee-replacement-surgery/", "basis": "official advice" },
-      { "source": "NHS, Recovering from a knee replacement", "url": "https://www.nhs.uk/tests-and-treatments/knee-replacement/recovery/", "basis": "official advice" },
-      { "source": "NHS, Recovering from a hip replacement", "url": "https://www.nhs.uk/tests-and-treatments/hip-replacement/recovering-from-a-hip-replacement/", "basis": "official advice" }
+      { "source": "NHS, Recovering from a knee replacement", "year": 2026, "url": "https://www.nhs.uk/tests-and-treatments/knee-replacement/recovery/", "basis": "official advice" },
+      { "source": "NHS, Recovering from a hip replacement", "year": 2024, "url": "https://www.nhs.uk/tests-and-treatments/hip-replacement/recovering-from-a-hip-replacement/", "basis": "official advice" }
     ],
     "ask": "How much weight may I put on the leg, and who will be with me for the first steps?",
     "checked": "2026-12-24"
@@ -647,12 +648,12 @@
     "url": "https://www.rnoh.nhs.uk/patients-and-visitors/patient-information-guides/patients-guide-hip-and-knee-joint-replacement-surgery",
     "basis": "official advice",
     "also": [
-      { "source": "North Bristol NHS Trust, Preparation for your short stay hip replacement", "url": "https://www.nbt.nhs.uk/our-services/a-z-services/orthopaedic-planned-elective/orthopaedic-planned-patient-information-leaflets/preparation-your-short-stay-hip-replacement", "basis": "official advice" },
-      { "source": "Newcastle upon Tyne Hospitals, Knee replacement surgery", "url": "https://www.newcastle-hospitals.nhs.uk/resources/knee-replacement-surgery/", "basis": "official advice" },
-      { "source": "Newcastle upon Tyne Hospitals, Total hip replacement", "url": "https://www.newcastle-hospitals.nhs.uk/resources/total-hip-replacement/", "basis": "official advice" },
+      { "source": "North Bristol NHS Trust, Preparation for your short stay hip replacement", "year": 2024, "url": "https://www.nbt.nhs.uk/our-services/a-z-services/orthopaedic-planned-elective/orthopaedic-planned-patient-information-leaflets/preparation-your-short-stay-hip-replacement", "basis": "official advice" },
+      { "source": "Newcastle upon Tyne Hospitals, Knee replacement surgery", "year": 2026, "url": "https://www.newcastle-hospitals.nhs.uk/resources/knee-replacement-surgery/", "basis": "official advice" },
+      { "source": "Newcastle upon Tyne Hospitals, Total hip replacement", "year": 2026, "url": "https://www.newcastle-hospitals.nhs.uk/resources/total-hip-replacement/", "basis": "official advice" },
       { "source": "Royal Orthopaedic Hospital, Travel, surgery and deep vein thrombosis", "url": "https://roh.nhs.uk/services-information/other-info/before-surgery/travel-surgery-and-dvt", "basis": "official advice" },
-      { "source": "NHS, DVT (deep vein thrombosis)", "url": "https://www.nhs.uk/conditions/deep-vein-thrombosis-dvt/", "basis": "official advice" },
-      { "source": "Oputa and others, Cureus 2023, survey of British surgeons", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10508977/", "basis": "full text" }
+      { "source": "NHS, DVT (deep vein thrombosis)", "year": 2026, "url": "https://www.nhs.uk/conditions/deep-vein-thrombosis-dvt/", "basis": "official advice" },
+      { "source": "Oputa and others, Cureus 2023, survey of British surgeons", "year": 2023, "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10508977/", "basis": "full text" }
     ],
     "ask": "When may I fly, or sit for hours in a car or a train, and do I need anything against blood clots?",
     "checked": "2026-12-24"
@@ -672,12 +673,12 @@
     "url": "https://www.nhs.uk/tests-and-treatments/hip-replacement/recovering-from-a-hip-replacement/",
     "basis": "official advice",
     "also": [
-      { "source": "Newcastle upon Tyne Hospitals, Knee replacement surgery", "url": "https://www.newcastle-hospitals.nhs.uk/resources/knee-replacement-surgery/", "basis": "official advice" },
-      { "source": "Newcastle upon Tyne Hospitals, Total hip replacement", "url": "https://www.newcastle-hospitals.nhs.uk/resources/total-hip-replacement/", "basis": "official advice" },
-      { "source": "Royal National Orthopaedic Hospital, guide to hip and knee replacement", "url": "https://www.rnoh.nhs.uk/patients-and-visitors/patient-information-guides/patients-guide-hip-and-knee-joint-replacement-surgery", "basis": "official advice" },
-      { "source": "North Bristol NHS Trust, Preparation for your short stay hip replacement", "url": "https://www.nbt.nhs.uk/our-services/a-z-services/orthopaedic-planned-elective/orthopaedic-planned-patient-information-leaflets/preparation-your-short-stay-hip-replacement", "basis": "official advice" },
+      { "source": "Newcastle upon Tyne Hospitals, Knee replacement surgery", "year": 2026, "url": "https://www.newcastle-hospitals.nhs.uk/resources/knee-replacement-surgery/", "basis": "official advice" },
+      { "source": "Newcastle upon Tyne Hospitals, Total hip replacement", "year": 2026, "url": "https://www.newcastle-hospitals.nhs.uk/resources/total-hip-replacement/", "basis": "official advice" },
+      { "source": "Royal National Orthopaedic Hospital, guide to hip and knee replacement", "year": 2025, "url": "https://www.rnoh.nhs.uk/patients-and-visitors/patient-information-guides/patients-guide-hip-and-knee-joint-replacement-surgery", "basis": "official advice" },
+      { "source": "North Bristol NHS Trust, Preparation for your short stay hip replacement", "year": 2024, "url": "https://www.nbt.nhs.uk/our-services/a-z-services/orthopaedic-planned-elective/orthopaedic-planned-patient-information-leaflets/preparation-your-short-stay-hip-replacement", "basis": "official advice" },
       { "source": "Arthritis UK, Hip replacement surgery", "url": "https://www.arthritis-uk.org/information-and-support/understanding-arthritis/arthritis-treatments/surgery/hip-replacement-surgery/", "basis": "official advice" },
-      { "source": "NHS, Broken hip", "url": "https://www.nhs.uk/conditions/broken-hip/", "basis": "official advice" }
+      { "source": "NHS, Broken hip", "year": 2026, "url": "https://www.nhs.uk/conditions/broken-hip/", "basis": "official advice" }
     ],
     "ask": "When may I have sex again, and is there any position I should avoid?",
     "checked": "2026-12-24"
@@ -697,10 +698,10 @@
     "url": "https://www.newcastle-hospitals.nhs.uk/resources/knee-replacement-surgery/",
     "basis": "official advice",
     "also": [
-      { "source": "Newcastle upon Tyne Hospitals, Total hip replacement", "url": "https://www.newcastle-hospitals.nhs.uk/resources/total-hip-replacement/", "basis": "official advice" },
-      { "source": "North Bristol NHS Trust, Preparation for your short stay hip replacement", "url": "https://www.nbt.nhs.uk/our-services/a-z-services/orthopaedic-planned-elective/orthopaedic-planned-patient-information-leaflets/preparation-your-short-stay-hip-replacement", "basis": "official advice" },
-      { "source": "Royal National Orthopaedic Hospital, guide to hip and knee replacement", "url": "https://www.rnoh.nhs.uk/patients-and-visitors/patient-information-guides/patients-guide-hip-and-knee-joint-replacement-surgery", "basis": "official advice" },
-      { "source": "North Tees and Hartlepool NHS Foundation Trust, Hip Replacement", "url": "https://www.nth.nhs.uk/resources/hip-replacement-2/", "basis": "official advice" },
+      { "source": "Newcastle upon Tyne Hospitals, Total hip replacement", "year": 2026, "url": "https://www.newcastle-hospitals.nhs.uk/resources/total-hip-replacement/", "basis": "official advice" },
+      { "source": "North Bristol NHS Trust, Preparation for your short stay hip replacement", "year": 2024, "url": "https://www.nbt.nhs.uk/our-services/a-z-services/orthopaedic-planned-elective/orthopaedic-planned-patient-information-leaflets/preparation-your-short-stay-hip-replacement", "basis": "official advice" },
+      { "source": "Royal National Orthopaedic Hospital, guide to hip and knee replacement", "year": 2025, "url": "https://www.rnoh.nhs.uk/patients-and-visitors/patient-information-guides/patients-guide-hip-and-knee-joint-replacement-surgery", "basis": "official advice" },
+      { "source": "North Tees and Hartlepool NHS Foundation Trust, Hip Replacement", "year": 2023, "url": "https://www.nth.nhs.uk/resources/hip-replacement-2/", "basis": "official advice" },
       { "source": "Arthritis UK, Hip replacement surgery", "url": "https://www.arthritis-uk.org/information-and-support/understanding-arthritis/arthritis-treatments/surgery/hip-replacement-surgery/", "basis": "official advice" },
       { "source": "Arthritis UK, Knee replacement surgery", "url": "https://www.arthritis-uk.org/information-and-support/understanding-arthritis/arthritis-treatments/surgery/knee-replacement-surgery/", "basis": "official advice" }
     ],
@@ -722,15 +723,15 @@
     "url": "https://www.newcastle-hospitals.nhs.uk/resources/knee-replacement-surgery/",
     "basis": "official advice",
     "also": [
-      { "source": "Newcastle upon Tyne Hospitals, Total hip replacement", "url": "https://www.newcastle-hospitals.nhs.uk/resources/total-hip-replacement/", "basis": "official advice" },
-      { "source": "Royal National Orthopaedic Hospital, guide to hip and knee replacement", "url": "https://www.rnoh.nhs.uk/patients-and-visitors/patient-information-guides/patients-guide-hip-and-knee-joint-replacement-surgery", "basis": "official advice" },
-      { "source": "NHS, Knee pain", "url": "https://www.nhs.uk/symptoms/knee-pain/", "basis": "official advice" },
-      { "source": "NHS, Complications of a knee replacement", "url": "https://www.nhs.uk/tests-and-treatments/knee-replacement/complications/", "basis": "official advice" },
-      { "source": "NHS, Complications of a hip replacement", "url": "https://www.nhs.uk/tests-and-treatments/hip-replacement/complications-of-a-hip-replacement/", "basis": "official advice" },
-      { "source": "NHS, Foot drop", "url": "https://www.nhs.uk/conditions/foot-drop/", "basis": "official advice" },
-      { "source": "NHS, Broken hip", "url": "https://www.nhs.uk/conditions/broken-hip/", "basis": "official advice" }
+      { "source": "Newcastle upon Tyne Hospitals, Total hip replacement", "year": 2026, "url": "https://www.newcastle-hospitals.nhs.uk/resources/total-hip-replacement/", "basis": "official advice" },
+      { "source": "Royal National Orthopaedic Hospital, guide to hip and knee replacement", "year": 2025, "url": "https://www.rnoh.nhs.uk/patients-and-visitors/patient-information-guides/patients-guide-hip-and-knee-joint-replacement-surgery", "basis": "official advice" },
+      { "source": "NHS, Knee pain", "year": 2023, "url": "https://www.nhs.uk/symptoms/knee-pain/", "basis": "official advice" },
+      { "source": "NHS, Complications of a knee replacement", "year": 2026, "url": "https://www.nhs.uk/tests-and-treatments/knee-replacement/complications/", "basis": "official advice" },
+      { "source": "NHS, Complications of a hip replacement", "year": 2024, "url": "https://www.nhs.uk/tests-and-treatments/hip-replacement/complications-of-a-hip-replacement/", "basis": "official advice" },
+      { "source": "NHS, Foot drop", "year": 2025, "url": "https://www.nhs.uk/conditions/foot-drop/", "basis": "official advice" },
+      { "source": "NHS, Broken hip", "year": 2026, "url": "https://www.nhs.uk/conditions/broken-hip/", "basis": "official advice" }
     ],
-    "ask": "Are the numb skin, the clicking and the warmth I feel normal, and when should I call you?",
+    "ask": "How long may the skin stay numb and the joint feel warm or click, and when should I call you?",
     "checked": "2026-12-24"
   },
   {
@@ -748,12 +749,12 @@
     "url": "https://www.nhs.uk/tests-and-treatments/knee-replacement/how-its-done/",
     "basis": "official advice",
     "also": [
-      { "source": "NHS, How a hip replacement is done", "url": "https://www.nhs.uk/tests-and-treatments/hip-replacement/how-a-hip-replacement-is-done/", "basis": "official advice" },
+      { "source": "NHS, How a hip replacement is done", "year": 2024, "url": "https://www.nhs.uk/tests-and-treatments/hip-replacement/how-a-hip-replacement-is-done/", "basis": "official advice" },
       { "source": "Arthritis UK, Hip replacement surgery", "url": "https://www.arthritis-uk.org/information-and-support/understanding-arthritis/arthritis-treatments/surgery/hip-replacement-surgery/", "basis": "official advice" },
       { "source": "Arthritis UK, Knee replacement surgery", "url": "https://www.arthritis-uk.org/information-and-support/understanding-arthritis/arthritis-treatments/surgery/knee-replacement-surgery/", "basis": "official advice" },
-      { "source": "Royal National Orthopaedic Hospital, anaesthetic options for hip or knee", "url": "https://www.rnoh.nhs.uk/patients-and-visitors/patient-information-guides/anaesthetic-options-hip-or-knee-surgery", "basis": "official advice" },
-      { "source": "Royal National Orthopaedic Hospital, guide to hip and knee replacement", "url": "https://www.rnoh.nhs.uk/patients-and-visitors/patient-information-guides/patients-guide-hip-and-knee-joint-replacement-surgery", "basis": "official advice" },
-      { "source": "North Bristol NHS Trust, Preparation for your short stay hip replacement", "url": "https://www.nbt.nhs.uk/our-services/a-z-services/orthopaedic-planned-elective/orthopaedic-planned-patient-information-leaflets/preparation-your-short-stay-hip-replacement", "basis": "official advice" }
+      { "source": "Royal National Orthopaedic Hospital, anaesthetic options for hip or knee", "year": 2025, "url": "https://www.rnoh.nhs.uk/patients-and-visitors/patient-information-guides/anaesthetic-options-hip-or-knee-surgery", "basis": "official advice" },
+      { "source": "Royal National Orthopaedic Hospital, guide to hip and knee replacement", "year": 2025, "url": "https://www.rnoh.nhs.uk/patients-and-visitors/patient-information-guides/patients-guide-hip-and-knee-joint-replacement-surgery", "basis": "official advice" },
+      { "source": "North Bristol NHS Trust, Preparation for your short stay hip replacement", "year": 2024, "url": "https://www.nbt.nhs.uk/our-services/a-z-services/orthopaedic-planned-elective/orthopaedic-planned-patient-information-leaflets/preparation-your-short-stay-hip-replacement", "basis": "official advice" }
     ],
     "ask": "How long will the operation take, and can I be asleep or drowsy for it?",
     "checked": "2026-12-24"
@@ -773,11 +774,11 @@
     "url": "https://www.nbt.nhs.uk/our-services/a-z-services/orthopaedic-planned-elective/orthopaedic-planned-patient-information-leaflets/preparation-your-short-stay-hip-replacement",
     "basis": "official advice",
     "also": [
-      { "source": "North Bristol NHS Trust, Preparation for your short stay knee replacement", "url": "https://www.nbt.nhs.uk/our-services/a-z-services/orthopaedic-planned-elective/orthopaedic-planned-patient-information-leaflets/preparation-your-short-stay-knee-replacement", "basis": "official advice" },
-      { "source": "Newcastle upon Tyne Hospitals, Knee replacement surgery", "url": "https://www.newcastle-hospitals.nhs.uk/resources/knee-replacement-surgery/", "basis": "official advice" },
-      { "source": "Newcastle upon Tyne Hospitals, Total hip replacement", "url": "https://www.newcastle-hospitals.nhs.uk/resources/total-hip-replacement/", "basis": "official advice" },
-      { "source": "Royal National Orthopaedic Hospital, guide to hip and knee replacement", "url": "https://www.rnoh.nhs.uk/patients-and-visitors/patient-information-guides/patients-guide-hip-and-knee-joint-replacement-surgery", "basis": "official advice" },
-      { "source": "NHS, Preparing for surgery", "url": "https://www.nhs.uk/tests-and-treatments/having-surgery/preparation/", "basis": "official advice" }
+      { "source": "North Bristol NHS Trust, Preparation for your short stay knee replacement", "year": 2024, "url": "https://www.nbt.nhs.uk/our-services/a-z-services/orthopaedic-planned-elective/orthopaedic-planned-patient-information-leaflets/preparation-your-short-stay-knee-replacement", "basis": "official advice" },
+      { "source": "Newcastle upon Tyne Hospitals, Knee replacement surgery", "year": 2026, "url": "https://www.newcastle-hospitals.nhs.uk/resources/knee-replacement-surgery/", "basis": "official advice" },
+      { "source": "Newcastle upon Tyne Hospitals, Total hip replacement", "year": 2026, "url": "https://www.newcastle-hospitals.nhs.uk/resources/total-hip-replacement/", "basis": "official advice" },
+      { "source": "Royal National Orthopaedic Hospital, guide to hip and knee replacement", "year": 2025, "url": "https://www.rnoh.nhs.uk/patients-and-visitors/patient-information-guides/patients-guide-hip-and-knee-joint-replacement-surgery", "basis": "official advice" },
+      { "source": "NHS, Preparing for surgery", "year": 2024, "url": "https://www.nhs.uk/tests-and-treatments/having-surgery/preparation/", "basis": "official advice" }
     ],
     "ask": "When must I stop eating and drinking, and which of my medicines may I take that day?",
     "checked": "2026-12-24"
