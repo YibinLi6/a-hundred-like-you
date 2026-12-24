@@ -70,6 +70,23 @@ export function first(world) {
     }
   });
 
+  test("with the wide spacing that some readers need the whole title is in the window", async (t) => {
+    const page = await openPage(t, world.sites);
+    await page.evaluate(() => {
+      const spacing = new CSSStyleSheet(); // as WCAG 1.4.12 has it
+      spacing.replaceSync("* { line-height: 1.5 !important; letter-spacing: .12em !important; word-spacing: .16em !important; }");
+      document.adoptedStyleSheets = [...document.adoptedStyleSheets, spacing];
+    });
+    for (const [width, height] of [[1280, 800], [390, 844]]) {
+      await page.setViewportSize({ width, height });
+      await page.waitForFunction(() => {
+        const words = document.createRange();
+        words.selectNodeContents(document.getElementById("arrive-title"));
+        return [...words.getClientRects()].every(({ right }) => right <= innerWidth);
+      });
+    }
+  });
+
   test("the crowd takes its places once all styles are there, however late they come", async (t) => {
     const page = await openPage(t, world.sites, { before: async (page) => {
       await page.route("**/css/how.css", async (route) => { await new Promise((later) => setTimeout(later, 1200)); await route.continue(); });
