@@ -133,6 +133,7 @@ export default {
   abroad: "Hier sind nur Operationen gezählt, die der NHS in England bezahlt hat, deshalb kann diese Seite nicht sagen, wie es in einem anderen Land ist.",
   partial: "Die Daten sagen nicht, welche Knieprothesen Teilprothesen waren, deshalb kann das hier niemand zählen. Ihr Chirurg weiß, welche gemeint ist.",
   both: "Diese Seite zählt Operationen, deshalb kann jemand mit zwei Operationen zweimal vorkommen. Wer das ist, sagen die Daten nicht.",
+  otherJoint: "Niemand wurde gefragt, ob auch ein anderes Gelenk wehtut. Die Zahlen gelten für das operierte Gelenk.",
   redone: "Hier sind nur erste Operationen gezählt, deshalb kann diese Seite nicht sagen, wie es ist, wenn ein neues Gelenk noch einmal gewechselt wird.",
   paid: "Hier sind nur Operationen gezählt, die der NHS bezahlt hat, egal, wo sie gemacht wurden.",
   waiting: "Alle, die hier gezählt sind, wurden operiert, deshalb kann diese Seite nicht sagen, was beim Abwarten wäre.",

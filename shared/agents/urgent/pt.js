@@ -135,6 +135,7 @@ const words = {
     ninguém … minha falta | nada … por que viver | não … razão para continuar viva/vivo/cá | já ninguém precisa de mim | sou … um peso/fardo/estorvo para todos/toda | adormecer/dormir … para sempre | Deus/Senhor … me leve | Deus/Senhor … leve-me | espera da morte | espera de morrer | não sirvo … para nada/ninguém | sou um estorvo/fardo | queria/quero desaparecer | se eu já cá não estivesse`,
   despairAlone: "não aguento mais | já não aguento mais | já não aguento | não consigo mais | já não consigo mais | não posso mais | já não posso mais | só quero que isto/isso/tudo acabe | quero que isto/isso/tudo acabe | quero que isto/isso tudo acabe | quero que isto/isso/tudo acabe de vez",
 
+  dieAlone: "morrer | estar morto/morta | matar me | me matar | suicidar me | me suicidar | suicídio | acabar com a vida | acabar com a minha vida | acabar com tudo | pôr fim à vida | não acordar | não acordar mais | nunca mais acordar | não estar cá | não viver mais | deixar de viver",
   cantGoOn: "não consigo … em frente | já não consigo continuar | não consigo continuar a viver",
   withWhat: "frente/continuar com/a/o/assim/sem/na/no",
   bleeding: `fezes/cocó … pretas/preto/negras/sangue/alcatrão/piche`,

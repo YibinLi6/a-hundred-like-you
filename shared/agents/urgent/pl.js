@@ -144,6 +144,7 @@ const words = {
     chcę/chciałabym/chciałbym/żeby … wszystko … skończyło | nie widzę/mam … wyjścia | nikt … nie zatęskni | nie mam … dla kogo żyć/~ | nie mam … siły żyć | nie dam rady dalej żyć | nikt mnie nie potrzebuje | nikomu … niepotrzebn* | lepiej … beze mnie | beze mnie … lepiej | ciężarem dla wszystkich | jestem … tylko ciężarem | zasnąć … na zawsze | zasnąć i już nie obudzić/wstać | zasnąć i nigdy | Bóg/Boże … zabierze/zabrał/weź*/wziął | czekam/czeka … na śmierć | czekam/czeka … aż umr* | po co ja … żyję | nikomu … nie jestem potrzebn* | chcę/chciałabym/chciałbym zniknąć | odejść z tego świata | dość się nażył* | nażyłam/nażyłem się`,
   despairAlone: "nie mogę już | już nie mogę | nie mogę tak dłużej | nie dam już rady | już nie daję rady | nie daję już rady | nie mam już siły/sił | nie wytrzymam dłużej | dłużej nie wytrzymam | chcę żeby to się skończyło",
 
+  dieAlone: "umrzeć | umierać | być martwy/martwa/martwym/martwą | nie żyć | zabić się | się zabić | samobójstwo | popełnić samobójstwo | skończyć ze sobą | odebrać sobie życie | nie obudzić się | już się nie obudzić | nie budzić się więcej | przestać żyć",
   cantGoOn: "nie dam rady dalej | nie mogę/potrafię już dalej | nie mogę/potrafię dalej żyć | nie mam siły dalej",
   withWhat: "dalej z/ze/bez/w/na/chodzić/iść/pracować/czekać/sam/sama/tak",
   bleeding: `stolec/kupa … czarn*/krew/krwią/krwi/smoła/smolist* | czarny/smolisty stolec`,

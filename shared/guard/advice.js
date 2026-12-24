@@ -28,7 +28,7 @@ const FUTURE = {
 // "You'll be dancing", "she's certain to".
 const inFull = (sentence) => sentence.replace(/(?<=\p{L})['’]ll(?!\p{L})/giu, " will").replace(/(?<=\b(?:you|they|we))['’]re(?!\p{L})/giu, " are").replace(/(?<=\b(?:she|he))['’]s(?!\p{L})/giu, " is");
 // "Detrás", "bras" and "vous préférez" only look like it, and "can" is told by what follows.
-const NO_FUTURE = "podr|poder|potr|pourr|(?:de|a)?tr|br|gr|embarr|extr|camer|desir|esper|prefer|consider|oper|liber|respir|tir|retir|vir|montr|entr|rentr|assur|mesur|cour";
+export const NO_FUTURE = "podr|poder|potr|pourr|(?:de|a)?tr|br|gr|embarr|extr|camer|desir|esper|prefer|consider|oper|liber|respir|tir|retir|vir|montr|entr|rentr|assur|mesur|cour";
 const POLITE = "(?:please|go|just|so|then|yes|no|well|ok|okay|and|but|definitely|simply|maybe|perhaps|honestly|instead|por favor|si|pero|pues|entonces|s il vous plait|oui|non|alors|donc|bitte|ja|nein|dann|also|einfach|per favore|quindi|allora|sim|nao|entao|prosze|tak|nie|wiec|va rog|da|nu|atunci|lutfen|evet|hayir)";
 const NOT_NO = POLITE.replace(/\|(?:no|non|nao|nie|nu|nein|hayir)(?=\|)/g, ""); // "Não espere até amanhã" says not to
 const MAY_LEAVE_OUT_WHO = ["es", "it", "pt", "pl", "ro"];
@@ -93,6 +93,11 @@ function rulesOf(code) {
     whether: () => whole(line("whether")),
     idle: () => whole(line("idle")),
     denial: () => whole(`(?!(?:without|sin|sans|ohne|senza|sem|bez|fara|olmadan)${end})(?:${patternOf(CLAIMS.get(code).never)}|${line("not")})`),
+    mine: () => whole(line("mine")),
+    place: () => whole(patternOf("@place", CLAIMS.get(code))),
+    backs: () => whole(line("backs")),
+    states: () => whole(line("states")),
+    ours: () => whole(line("ours")),
     wish: () => whole(line("wish")),
     isNotLast: () => ["de", "tr"].includes(code), // "Sie dürfen nach 9 Tagen nicht fahren"
   });

@@ -139,6 +139,7 @@ export default {
   abroad: "Liczone są tu tylko operacje opłacone przez NHS w Anglii, więc ta strona nie powie, jak jest w innym kraju.",
   partial: "W danych nie ma informacji, które protezy kolana były częściowe, więc nikt tego tu nie policzy. Chirurg wie, o którą chodzi.",
   both: "Ta strona liczy operacje, więc ktoś po dwóch może być tu dwa razy. W danych nie ma informacji, kto to jest.",
+  otherJoint: "Nikogo nie pytano, czy boli też inny staw. Liczby dotyczą operowanego stawu.",
   redone: "Liczone są tu tylko pierwsze operacje, więc ta strona nie powie, jak jest, gdy protezę wymienia się ponownie.",
   paid: "Liczone są tu tylko operacje opłacone przez NHS, bez względu na to, gdzie je zrobiono.",
   waiting: "Wszyscy policzeni tutaj przeszli operację, więc ta strona nie powie, co dałoby czekanie.",

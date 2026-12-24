@@ -145,7 +145,7 @@ const words = {
 
   cantGoOn: "nicht mehr weitermachen/weiterleben | kann/kannst nicht mehr weiter",
   withWhat: "so/Knie/Hüfte/Garten/Arbeit/Übungen/Schmerzen/damit … weitermachen/weiter | so weiterleben | weiter gehen/laufen/als",
-  despairAlone: "ich kann nicht mehr | kann nicht mehr | ich kann einfach nicht mehr | ich kann wirklich nicht mehr | ich halte es/das nicht mehr aus | ich will/möchte Schluss machen | ich will nur dass es aufhört | ich will nur noch dass es aufhört | ich will nicht mehr | kann ich nicht mehr | kann ich einfach/wirklich nicht mehr | halte ich es/das nicht mehr aus",
+  despairAlone: "ich kann nicht mehr | kann nicht mehr | ich kann einfach nicht mehr | ich kann wirklich nicht mehr | ich halte es/das nicht mehr aus | ich will/möchte Schluss machen | ich will nur dass es aufhört | ich will nur noch dass es aufhört | ich will nicht mehr | kann ich nicht mehr | kann ich einfach/wirklich nicht mehr | halte ich es/das nicht mehr aus", dieAlone: "sterben | tot sein | mich umbringen | mich selbst umbringen | umbringen | mich töten | mir das Leben nehmen | Selbstmord | Suizid | Selbstmord begehen | nicht mehr leben | nicht mehr aufwachen | nie mehr aufwachen | nicht mehr da sein | allem ein Ende machen | mich erhängen",
   bleeding: `Stuhl/Stuhlgang … schwarz/pechschwarz/Teer/Blut/blutig | schwarzer Stuhl | Teerstuhl`,
   vomitBlood: "erbricht/erbreche/erbrochen/kotzt/kotze/gekotzt … Blut/Kaffeesatz | Blut/Kaffeesatz … erbrochen/gekotzt/erbricht",
   coughingBlood: "hust* … Blut | Blut … hust*/gehustet/gespuckt | spuck* … Blut | Taschentuch … Blut | Blut … Taschentuch",
