@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { gzipSync } from "node:zlib";
-import { boxes, openPage, ready, scene, textOf, titleOf } from "../helpers/window.mjs";
+import { boxes, caption, openPage, ready, scene, textOf, titleOf } from "../helpers/window.mjs";
 import { questions, visitWith } from "../helpers/visits.mjs";
 
 const FIRST = "Before you say yes, meet a hundred people like you.";
@@ -190,8 +190,9 @@ export function first(world) {
       const example = page.locator("#arrive [data-example]").nth(i), words = await example.textContent();
       await example.click();
       await scene(page, "heard");
-      assert.ok(world.sites.model.askedAbout(words).length > 0, words);
-      const [goal] = await page.evaluate(() => JSON.parse(sessionStorage.getItem("hundred-visit")).visit.goals);
+      await caption(page);
+      const { visit: { goals: [goal] }, agents: { transcript } } = await page.evaluate(() => JSON.parse(sessionStorage.getItem("hundred-visit")));
+      assert.equal(transcript.find(({ who }) => who === "visitor").text, words);
       assert.equal(goal.question, question, words);
       assert.ok(words.includes(goal.quote), goal.quote);
     }

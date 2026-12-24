@@ -140,7 +140,7 @@ export function setup(world) {
   });
 
   test("when today's share is used up, it says when the next one begins", async (t) => {
-    const words = "What is it like to clean the windows with a new hip, they said?";
+    const words = "Say it again in short words, please."; // neither the page nor our desks have an answer to that
     const { page } = await open(t, world, { kept: visitWith(["knee-kneel"]), place: { scene: "answer", question: "knee-kneel" } });
     world.sites.model.when(words, () => ({ status: 429, says: "3036: you have used up your daily free allocation of 10,000 neurons" }));
     await write(page, words);

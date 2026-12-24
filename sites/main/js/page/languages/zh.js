@@ -1162,6 +1162,7 @@ const sentences = {
   "a claim about risk without a source": "没有来源的关于风险的说法",
   "advice on a medicine, a wound or the first days without a source": "没有来源的关于药物、伤口或头几天的建议", // not read yet
   "something about your data that no AI can know": "关于您的数据、AI不可能知道的说法", // not read yet
+  "something about this page that isn't true": "关于本页的不实说法", // not read yet
   "a sign called harmless without a source": "没有来源就把某个信号说成没事",
   "a chance without a source": "没有来源的可能性",
   "praise or blame without a source": "没有来源的称赞或指责",

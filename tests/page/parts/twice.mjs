@@ -151,12 +151,12 @@ export function twice(world) {
     const page = await openPage(t, world.sites, { kept: visitWith(["knee-kneel"]), place: { scene: "answer", question: "knee-kneel" } });
     await answered(page);
     const ways = {
-      "a double click on Send": () => page.getByRole("button", { name: "Send", exact: true }).dblclick(),
+      "tapped twice on Send": () => page.getByRole("button", { name: "Send", exact: true }).dblclick(),
       "Enter pressed twice": async () => { for (let i = 0; i < 2; i++) await page.keyboard.press("Enter"); },
       "Enter held down": async () => { for (let i = 0; i < 5; i++) await page.keyboard.down("Enter"); await page.keyboard.up("Enter"); },
     };
     for (const [way, send] of Object.entries(ways)) {
-      const words = `Is kneeling hard for others too? (${way})`, said = "Kneeling is hard for many people.";
+      const words = `Say that once more, please (${way})`, said = "Kneeling is hard for many people."; // no question that the page answers by itself
       const { open, step } = gate({ text: said });
       world.sites.model.when(words, step);
       await write(page, words);
