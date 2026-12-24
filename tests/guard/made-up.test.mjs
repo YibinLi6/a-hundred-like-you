@@ -91,12 +91,12 @@ test("a sentence of a card stands as it is, too, wherever its reference stands, 
 
 test("a sentence of a card that an AI has changed, or tells without the card, has no such rights", () => {
   const flying = "For a flight of more than 4 hours, three say about 3 months, because of the danger of a blood clot";
-  const left = (said) => struck(said, { cards, names }).map(({ text }) => text);
-  assert.ok(cards.get("H24").says.includes(`${flying}.`));
-  assert.deepEqual(left(`${flying} [H24].`), []);
-  assert.deepEqual(left(`${flying.replace("3 months", "3 weeks")} [H24].`), ["three", "3 weeks"]);
-  assert.deepEqual(left(`${flying.replace(", because of the danger of a blood clot", "")} [H24].`), ["three"]);
-  assert.deepEqual(left(`${flying} [H23].`), ["three", "3 months"]);
+  const cards = new Map([["H98", { ref: "H98", title: "Flying", says: `${flying}.` }], ["H99", { ref: "H99", title: "Driving", says: "Ask first." }]]); // ours get better words from time to time
+  const left = (said) => struck(said, { cards }).map(({ text }) => text);
+  assert.deepEqual(left(`${flying} [H98].`), []);
+  assert.deepEqual(left(`${flying.replace("3 months", "3 weeks")} [H98].`), ["three", "3 weeks"]);
+  assert.deepEqual(left(`${flying.replace(", because of the danger of a blood clot", "")} [H98].`), ["three"]);
+  assert.deepEqual(left(`${flying} [H99].`), ["three", "3 months"]);
   assert.deepEqual(left(`${flying}.`), ["three", "3 months"]);
 });
 
