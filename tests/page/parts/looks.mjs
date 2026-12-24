@@ -122,7 +122,7 @@ export function looks(world) {
       await page.setViewportSize({ width: 1440, height: 900 });
       await page.locator("#guide-box").fill(words);
       await page.keyboard.press("Enter");
-      await page.waitForFunction((said) => document.querySelectorAll("#guide [role='log'] p").length === said, text === short ? 1 : 2);
+      await page.locator(".voice p", { hasText: text.slice(0, 30) }).waitFor({ state: "attached" });
       await caption(page);
       for (const [width, height] of WINDOWS) {
         await lookAround(page, [[width, height]], `a caption of ${text.length} letters`);
@@ -164,7 +164,9 @@ export function looks(world) {
 
   test("in every window the panels are whole and clear, and their controls easy to hit", async (t) => {
     const words = "Has anybody found out how to kneel again?", request = "What helps people kneel down and get up again after a new knee replacement?";
-    world.sites.model.when(words, ({ tools, last }) => (last.role === "user" && tools.includes("evidence") ? { tool: "evidence", input: { request } } : null));
+    const there = "I'm going to have it done in Derby. How did it go there?", { model } = world.sites;
+    model.when(words, ({ tools, last }) => (last.role === "user" && tools.includes("evidence") ? { tool: "evidence", input: { request } } : null));
+    model.when(there, ({ tools, last }) => (last.role === "user" && tools.includes("my_hospital_desk") ? { tool: "my_hospital_desk", input: { request: "How did kneeling go there?" } } : null));
     const page = await openPage(t, world.sites, { kept: visitWith(GOALS), place: SCENES.answer });
     await answered(page);
     const panels = {
@@ -178,6 +180,11 @@ export function looks(world) {
       "guide-all": async () => {
         await caption(page);
         await page.getByRole("button", { name: "Everything said so far" }).click();
+      },
+      which: async () => {
+        await page.locator("#guide-box").fill(there);
+        await page.keyboard.press("Enter");
+        await page.locator("dialog.which .names button").nth(1).waitFor();
       },
     };
     for (const [name, open] of Object.entries(panels)) {

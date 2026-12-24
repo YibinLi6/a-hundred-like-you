@@ -38,8 +38,13 @@ export async function hears(page, ...lines) {
 }
 
 /** The control that has the focus: its name, and what somebody who looks for it would complain about. Null for none. */
-export const atFocus = (page) => page.evaluate(async () => {
-  await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))); // nobody sees what the page puts right before then
+export async function atFocus(page) {
+  const at = await lookAtFocus(page);
+  if (!at?.faults.length) return at;
+  await page.waitForTimeout(300); // when the guide's bar grows, the page moves up in one of the next pictures
+  return lookAtFocus(page);
+}
+const lookAtFocus = (page) => page.evaluate(() => {
   const one = document.activeElement, bar = document.getElementById("guide");
   if (one === document.body) return null;
   const { outlineStyle, outlineWidth, outlineOffset } = getComputedStyle(one), box = one.getBoundingClientRect(), lines = [];

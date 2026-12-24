@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { atFocus, faultsByEar, hears, listen, tabTo } from "../helpers/ears.mjs";
 import { offer } from "../helpers/offers.mjs";
 import { facts, visitWith } from "../helpers/visits.mjs";
-import { openPage, scene } from "../helpers/window.mjs";
+import { caption, openPage, scene } from "../helpers/window.mjs";
 import { answered } from "./walk.mjs";
 
 const WORDS = "I live alone. I want to kneel in my garden again and sleep through the night. Is a new knee right for me?";
@@ -59,8 +59,11 @@ export function ears(world) {
   }
 
   test("every control in a panel shows that it has the focus, and whoever closes it is back where they were", async (t) => {
-    const words = "Has anybody found out how to kneel again?", request = "What helps people kneel again after a new knee?";
-    world.sites.model.when(words, ({ tools, last }) => (last.role === "user" && tools.includes("evidence") ? { tool: "evidence", input: { request } } : null));
+    const asking = { // what the visitor writes > whom the guide wants to ask, and what for
+      "Has anybody found out how to kneel again?": { panel: "request", tool: "evidence", input: { request: "What helps people kneel again after a new knee?" } },
+      "It will be done in Derby. How did it go there?": { panel: "which", tool: "my_hospital_desk", input: { request: "How did kneeling go there?" } },
+    };
+    for (const [words, call] of Object.entries(asking)) world.sites.model.when(words, ({ tools, last }) => (last.role === "user" && tools.includes(call.tool) ? call : null));
     const page = await openPage(t, world.sites, { width: 390, height: 844, kept: visitWith(GOALS), place: SCENES["an answer"].place });
     await answered(page);
     const panel = async (name, from) => {
@@ -75,10 +78,13 @@ export function ears(world) {
       await page.keyboard.press("Enter");
       await panel(name, button);
     }
-    await page.locator("#guide-box").focus();
-    await page.keyboard.type(words);
-    await page.keyboard.press("Enter");
-    await panel("request", "#guide-box");
+    for (const [words, { panel: name }] of Object.entries(asking)) {
+      await page.locator("#guide-box").focus();
+      await page.keyboard.type(words);
+      await page.keyboard.press("Enter");
+      await panel(name, "#guide-box");
+      await caption(page);
+    }
   });
 
   for (const words of ["My knee is bad and I have chest pain right now", "I can't go on like this and I want to die"]) {
