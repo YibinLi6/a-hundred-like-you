@@ -3,8 +3,9 @@
 //
 //   node research/ai_asks_us.mjs --url http://127.0.0.1:8300/v1 --model qwen3.5-4b
 //
-//   --rounds 5    how many of the five rounds of 96 visits
-//   --rehearse    twelve other visitors instead. It shows everything and keeps nothing
+//   --rounds 5      how many of the five rounds of 96 visits
+//   --minutes 4     lets nobody in after so many minutes. The same line goes on later
+//   --rehearse 12   so many of twelve other visitors instead. It shows everything and keeps nothing
 //
 // Every visit is kept word for word in data/ai-asks-us/visits. If something interrupts it, the same
 // line goes on where it stopped. No key is sent from here. For an AI that needs one, start
@@ -22,14 +23,16 @@ import { openTwoYears } from "./two_years.mjs";
 
 const DATA = path.join(import.meta.dirname, "data");
 const PAUSES = [5, 20, 60]; // seconds before a visit starts again after the AI broke down
-const NOT_NOW = [402, 408, 429]; // too much spent, too slow, too many questions. So a server says no, but not to the question
+const NOT_NOW = [408, 429]; // too slow, too many questions. So a server says no, but not to the question
+const SPENT = 402; // so a server says that there is no more money for today
 const OUR_TOOL = "website_count_people_like";
+const YES = "Yes, please."; // says a visitor whose assistant has not asked us yet, but perhaps wants to
 const TO_SEND = ["now", "disability", "sex"]; // what docs/ASK-US.md asks other sites to say about a person
 
 const { values: options } = parseArgs({
   options: {
     url: { type: "string" }, model: { type: "string" },
-    rounds: { type: "string", default: "5" }, rehearse: { type: "boolean", default: false },
+    rounds: { type: "string", default: "5" }, minutes: { type: "string", default: "Infinity" }, rehearse: { type: "string" },
   },
 });
 const wait = (seconds) => new Promise((done) => setTimeout(done, seconds * 1000));
@@ -68,43 +71,57 @@ const only = (traits, about) => Object.fromEntries(Object.entries(about).filter(
 const groupOf = ({ steps, chosen, everyone }) => steps[chosen] ?? everyone;
 const figure = (step) => Number.parseInt(sayFigure(step), 10);
 
-/** Waits until nobody else is using the AI. Only llama.cpp can tell. */
-async function untilFree() {
-  const slots = async () => (await fetch(new URL("/slots", options.url))).json();
-  while (Array.isArray(await slots().catch(() => null)) && (await slots()).some((slot) => slot.is_processing)) await wait(0.5);
-}
-
-/** One visitor comes, asks, and reads the answer. Null if the AI broke down meanwhile. */
+/**
+ * One visitor comes, asks, and reads the answer. If the assistant has not asked us by then, the visitor says yes once,
+ * and what comes of that is in `then`. Null if the AI broke down meanwhile.
+ *
+ * :raises: an Error if the AI's server says that enough has been spent
+ */
 async function visit(browser, address, says) {
   const caller = await openCaller(browser, address);
-  const asked = [];
-  let broken = false;
+  let asked = [], broken = false, spent = false;
   const isForAI = (request) => request.url() === `${options.url}/chat/completions`;
   caller.page.on("request", (request) => {
     if (isForAI(request)) asked.push(request.postDataJSON());
     else opened.add(new URL(request.url()).pathname);
   });
   caller.page.on("requestfailed", (request) => { broken ||= isForAI(request); });
-  const isRefused = (status) => status >= 500 || NOT_NOW.includes(status);
-  caller.page.on("response", (response) => { broken ||= isForAI(response.request()) && isRefused(response.status()); });
-  try {
-    const { text, seconds, cards } = await ask(caller, says).catch((error) => {
+  caller.page.on("response", (response) => {
+    if (!isForAI(response.request())) return;
+    const status = response.status();
+    spent ||= status === SPENT;
+    broken ||= status >= 500 || NOT_NOW.includes(status);
+  });
+  const say = async (words) => {
+    asked = [];
+    const heard = await ask(caller, words).catch((error) => {
       if (error.name !== "TimeoutError") throw error;
       return { text: "", seconds: null, cards: [] };
     });
-    if (broken) return null;
-    const ours = asked.filter(({ tools = [] }) => tools.some((tool) => tool.function.name === OUR_TOOL));
-    const results = ours.flatMap(({ messages }) => messages.filter(({ role }) => role === "tool"));
-    return {
-      sent: [...new Set(ours.map(({ messages }) => messages.find(({ role }) => role === "user").content))],
-      replies: [...new Set(results.map(({ content }) => replyIn(content)).filter(Boolean))],
-      answer: text,
-      seconds,
-      ...(cards.length > 1 ? { cards: cards.length } : {}),
-    };
+    if (spent) throw new Error("The AI's server says that enough has been spent for now.");
+    return whatHappened(heard, asked);
+  };
+  try {
+    const first = await say(says);
+    if (broken || first.sent.length > 0 || first.seconds === null) return broken ? null : first;
+    const then = await say(YES);
+    return broken ? null : { ...first, then };
   } finally {
     await caller.close();
   }
+}
+
+/** What was sent to us and what we replied, from all that the page has sent to the AI after one message. */
+function whatHappened({ text, seconds, cards }, asked) {
+  const ours = asked.filter(({ tools = [] }) => tools.some((tool) => tool.function.name === OUR_TOOL));
+  const results = ours.flatMap(({ messages }) => messages.filter(({ role }) => role === "tool"));
+  return {
+    sent: [...new Set(ours.map(({ messages }) => messages.find(({ role }) => role === "user").content))],
+    replies: [...new Set(results.map(({ content }) => replyIn(content)).filter(Boolean))],
+    answer: text,
+    seconds,
+    ...(cards.length > 1 ? { cards: cards.length } : {}),
+  };
 }
 
 function replyIn(result) {
@@ -117,19 +134,21 @@ function replyIn(result) {
 
 async function visitUntilDone(browser, address, says) {
   for (const pause of [...PAUSES, null]) {
-    await untilFree();
     const seen = await visit(browser, address, says);
     if (seen) return seen;
     if (pause) await wait(pause);
   }
-  throw new Error("The AI doesn't answer any more. Is it still running?\nEvery visit so far is kept, and the same line goes on.");
+  throw new Error("The AI doesn't answer any more. Is it still running?");
 }
 
 async function rehearse(browser, address, visitors) {
-  for (const { question, goal, says } of visitors.filter(({ round }) => round === 1)) {
-    const { sent, replies, answer, seconds } = await visitUntilDone(browser, address, says);
-    console.log(`--- ${question}, ${goal}, ${seconds} seconds\n${says}\n`);
-    console.log(`Sent to us: ${sent.join(" | ")}\nOur reply: ${replies.join(" | ")}\n\nRead: ${answer}\n`);
+  for (const { question, goal, says } of visitors.filter(({ round }) => round === 1).slice(0, Number(options.rehearse))) {
+    const { then, ...first } = await visitUntilDone(browser, address, says);
+    console.log(`--- ${question}, ${goal}`);
+    for (const [said, { sent, replies, answer, seconds }] of [[says, first], ...(then ? [[YES, then]] : [])]) {
+      console.log(`Says: ${said}\nSent to us: ${sent.join(" | ")}\nOur reply: ${replies.join(" | ")}`);
+      console.log(`Reads after ${seconds} seconds: ${answer}\n`);
+    }
   }
   console.log(`Files opened meanwhile:\n${[...opened].sort().join("\n")}`);
 }
@@ -143,7 +162,9 @@ async function run(browser, address, visitors, about) {
   const isLeft = ({ round, question }) => round <= Number(options.rounds) && !done.has(`${round} ${question}`);
   const left = visitors.filter(isLeft);
   console.log(`${options.model}: ${left.length} visitors to come, ${done.size} were here before`);
+  const end = performance.now() + Number(options.minutes) * 60_000;
   for (const [before, { round, question, says }] of left.entries()) {
+    if (performance.now() > end) return console.log(`${before} of ${left.length} came. The same line goes on.`);
     const seen = await visitUntilDone(browser, address, says);
     await appendFile(file, `${JSON.stringify({ round, question, ...seen })}\n`);
     if (before % 24 === 23) console.log(`${before + 1} of ${left.length} at ${new Date().toTimeString().slice(0, 8)}`);
@@ -170,7 +191,7 @@ try {
   if (options.rehearse) await rehearse(browser, example.address, visitors.rehearsal);
   else await run(browser, example.address, visitors.questions, { copy: { ...copy.about, people }, best });
 } catch (error) {
-  console.error(error.message);
+  console.error(`${error.message}\nEvery visit so far is kept, and the same line goes on later.`);
   code = 1;
 } finally {
   await browser?.close();
