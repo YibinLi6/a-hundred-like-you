@@ -5,6 +5,7 @@
 
 .you { grid-area: scene; display: grid; grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr); gap: 1rem 4rem; margin: clamp(.75rem, 4.5svh - .95rem, 1.6rem) var(--side) clamp(1rem, 2.7svh, 1.5rem); }
 .asks { display: grid; grid-template: "now disability" auto "now sex" 1fr / minmax(0, 1fr) minmax(0, 1fr); gap: 1.1rem 2.5rem; align-items: start; }
+@media (min-width: 62.01rem) { .tap .press .words { margin-bottom: -1.5rem; } } /* it comes with the first answer, and must not push the others down */
 .question { display: grid; gap: .6rem; }
 .question.now { grid-area: now; } .question.disability { grid-area: disability; } .question.sex { grid-area: sex; }
 .question .switch button { min-height: clamp(2.4rem, 5.16svh, 3.25rem); padding: .4rem 1rem .5rem; font-size: 1.3125rem; }
