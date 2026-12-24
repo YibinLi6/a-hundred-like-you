@@ -171,14 +171,20 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
     caption.hidden = true;
   }
 
-  /** The page keeps this much room free at its foot. When the bar grows, whoever goes by keys goes on seeing where they are. */
+  /** The page keeps this much room free at its foot. */
   function keepRoom() {
     document.documentElement.style.setProperty("--bar", `${element.offsetHeight}px`);
+    keepInSight();
+  }
+
+  /** Whoever goes by keys sees where they are, also when the bar grows. And Firefox takes what is behind the bar for seen. */
+  function keepInSight() {
     const at = document.activeElement;
     if (at.tabIndex < 0 || !at.matches(":focus-visible") || element.contains(at) || at.closest("dialog")) return;
     const { top, bottom } = at.getBoundingClientRect();
     if (top < innerHeight && bottom > element.getBoundingClientRect().top) at.scrollIntoView({ block: "nearest" });
   }
+  document.addEventListener("focusin", () => requestAnimationFrame(keepInSight));
 
   // When the width changes, the words fall differently.
   let wide = 0;

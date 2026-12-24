@@ -8,6 +8,6 @@ About nine in ten people who get a new hip or knee are sixty or older. Some don'
 
 For everybody who asks their computer for less movement, the page stands still. We looked at every scene in the colours of a high-contrast theme, and it says the same there.
 
-**What nobody has tried yet.** No person has walked through it with a real screen reader. We read what the browser hands over, and we have not heard what NVDA, JAWS or VoiceOver make of it. The tests make the visit in English, and in Chrome.
+**What nobody has tried yet.** No person has walked through it with a real screen reader. We read what Chrome hands over, and we have not heard what NVDA, JAWS or VoiceOver make of it. These tests make the visit in English, and in Chrome. [A shorter visit](../tests/browsers/visit.test.mjs) with the keyboard alone also runs in Firefox and in Safari's engine.
 
 **What could be better.** On a phone a few things stand higher or lower than where they are read out, such as "Back" and "Print". While the guide offers something, its message box is gone until you answer, or press "Something else".

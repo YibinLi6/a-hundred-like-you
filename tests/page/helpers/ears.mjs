@@ -39,10 +39,11 @@ export async function hears(page, ...lines) {
 
 /** The control that has the focus: its name, and what somebody who looks for it would complain about. Null for none. */
 export async function atFocus(page) {
-  const at = await lookAtFocus(page);
-  if (!at?.faults.length) return at;
-  await page.waitForTimeout(300); // when the guide's bar grows, the page moves up in one of the next pictures
-  return lookAtFocus(page);
+  for (let tries = 0; ; tries += 1) {
+    const at = await lookAtFocus(page);
+    if (!at?.faults.length || tries === 3) return at;
+    await page.waitForTimeout(300); // when the guide's bar grows, the page moves up in one of the next pictures
+  }
 }
 const lookAtFocus = (page) => page.evaluate(() => {
   const one = document.activeElement, bar = document.getElementById("guide");
@@ -62,7 +63,7 @@ const lookAtFocus = (page) => page.evaluate(() => {
   };
   const isUnder = !bar.contains(one) && !one.closest("dialog") && bar.checkVisibility() && box.bottom > bar.getBoundingClientRect().top + 1;
   return {
-    name: one.computedName.replace(/\s+/g, " ").trim(),
+    name: (one.computedName ?? one.getAttribute("aria-label") ?? one.labels?.[0]?.textContent ?? one.textContent).replace(/\s+/g, " ").trim(), // only Chrome knows the first
     faults: [
       (outlineStyle === "none" || parseFloat(outlineWidth) < 3 || isAround) && "has no ring in sight",
       !(lines.length > 0 ? lines : [box]).every(isSeen) && "is covered or out of sight",
