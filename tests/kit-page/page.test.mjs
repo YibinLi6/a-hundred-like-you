@@ -215,6 +215,8 @@ test("a hospital with other words works with its group's catalogue, and the kit 
   await until(page, "mine", "of 6 people gave an answer that counts");
   assert.equal(await page.getByRole("button", { name: "Save catalogue.json" }).count(), 0, "the group has it");
 
+  const answers = parseCsv(await saved(page, "answers.csv"));
+  assert.deepEqual([[...answers.columns.keys()], answers.rows[0]], [["Stairs after", "Stairs before", "Age"], ["no trouble", "cannot do it", "61"]], "any desk can read this file, with the catalogue's words");
   const words = parseWords(await saved(page, "words.json"), catalogue);
   assert.deepEqual(words.columns, { "Stairs after": "Treppe nachher", "Stairs before": "Treppe vorher" });
   assert.equal(words.answers["Stairs before"]["k.A."], "", "no catalogue has every word for no answer");

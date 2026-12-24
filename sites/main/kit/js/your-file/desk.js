@@ -2,6 +2,7 @@
 // that a real desk starts from.
 
 import { addUp, answerFrom, catalogueHash, cleanName, editionOf, hide, inTheirWords, jsonText, layoutOf, makeDesk, makeRoster, noRoomFor, PlainError, rowsToCount, secretsWith, tally } from "../kit.js";
+import { sheetOf } from "./table.js";
 
 /**
  * A table can only be hidden together with others. Two practice desks stand in for the clinics that
@@ -46,12 +47,11 @@ export class YourDesk {
    * :param question: one of the catalogue's questions. Without it, the first one
    * :return: { hidden, everyone, layout }: the table that would leave, and what only the visitor sees
    */
-  async count(catalogue, { headings, rows }, { words = { columns: {}, answers: {} }, question = catalogue.questions[0] } = {}) {
+  async count(catalogue, table, { words = { columns: {}, answers: {} }, question = catalogue.questions[0] } = {}) {
     // The visitor may go on typing the name meanwhile, so this keeps to what the desks are called now.
     const desks = structuredClone([this.#yours, ...this.#neighbours]);
     const layout = layoutOf(catalogue, question), own = desks[0].secret.code;
-    const sheet = { name: "your file", columns: new Map(headings.map((heading, i) => [heading, i])), rows };
-    const counts = tally(catalogue, question, [rowsToCount(catalogue, inTheirWords(sheet, words), own)]);
+    const counts = tally(catalogue, question, [rowsToCount(catalogue, inTheirWords(sheetOf(table), words), own)]);
     // Nobody gets to see this list. So the codes do for names: a visitor may type the name of a neighbour.
     const listed = desks.map(({ shared }) => ({ ...shared, name: shared.code }));
     const roster = await makeRoster({ id: "practice", name: "Practice", label: "practice", catalogue: await catalogueHash(catalogue), desks: listed });

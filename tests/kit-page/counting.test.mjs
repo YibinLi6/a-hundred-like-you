@@ -13,7 +13,7 @@ import { catalogueFrom } from "../../sites/main/kit/js/your-file/catalogue.js";
 import { answersAfter, columnsOf } from "../../sites/main/kit/js/your-file/columns.js";
 import { answerFrom, jsonText, layoutOf, rowsToCount, tally } from "../../sites/main/kit/js/kit.js";
 import { YourDesk } from "../../sites/main/kit/js/your-file/desk.js";
-import { tableOf } from "../../sites/main/kit/js/your-file/table.js";
+import { answersFor, tableOf } from "../../sites/main/kit/js/your-file/table.js";
 import { textOf } from "../../kit/lib/text-file.js";
 import { rangeFor, worth } from "../../sites/main/kit/js/noise/range.js";
 import { openPractice } from "../../sites/main/kit/js/three/practice.js";
@@ -171,7 +171,9 @@ test("with the page's files a clinic goes all the way through the real commands"
   mkdirSync(path.join(home, "own"));
   write("own/desk.private.json", files.private);
   write("own/desk.public.json", files.public);
-  write("own/answers.csv", table.tidy);
+  const answers = answersFor(catalogue, table, { columns: {}, answers: {} });
+  assert.equal(answers.split("\r\n")[0], '"Put on a coat, after","Put on a coat, before",Age,Diabetes', "no other column goes along, and so no name");
+  write("own/answers.csv", answers);
   write("catalogue.json", jsonText(catalogue));
 
   // Two more clinics with one patient each: one who can put on a coat and one who can't.
@@ -192,7 +194,7 @@ test("with the page's files a clinic goes all the way through the real commands"
   assert.deepEqual([Number(those), Number(people)], [everyone.can + 1, everyone.people + 2]);
 });
 
-test("the sample from the page is one the kit itself can't read, so the tidied file matters", () => {
+test("the sample from the page is one the kit itself can't read, so the page's own file matters", () => {
   const messy = readFileSync(new URL("../../sites/main/kit/example/messy.csv", import.meta.url), "utf8");
   assert.throws(() => parseCsv(messy), { name: "PlainError", message: /^Row \d+ of the CSV has 3 values, but the first line names 11 columns/ });
 });

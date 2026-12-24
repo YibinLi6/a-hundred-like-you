@@ -7,7 +7,7 @@ import { deflateRawSync, gzipSync } from "node:zlib";
 import { parseCsv } from "../../kit/lib/csv.js";
 import { columnsOf, guess, guessOwn, problemWith } from "../../sites/main/kit/js/your-file/columns.js";
 import { doubtsIn } from "../../sites/main/kit/js/your-file/doubts.js";
-import { tableOf } from "../../sites/main/kit/js/your-file/table.js";
+import { tableOf, toCsv } from "../../sites/main/kit/js/your-file/table.js";
 import { textOf } from "../../kit/lib/text-file.js";
 import { messyFile } from "./make-messy.mjs";
 
@@ -24,11 +24,10 @@ const refuses = (content, sentence) => assert.throws(() => read(content), (error
 });
 
 test("a plain file is read as it is, and nothing is said about it", () => {
-  const { headings, rows, notes, tidy } = read("Clinic,After\nA,Yes\nB,No\n");
+  const { headings, rows, notes } = read("Clinic,After\nA,Yes\nB,No\n");
   assert.deepEqual(headings, ["Clinic", "After"]);
   assert.deepEqual(rows, [["A", "Yes"], ["B", "No"]]);
   assert.deepEqual(notes, []);
-  assert.equal(tidy, null, "the kit can read this file itself, so there is no second one to save");
 });
 
 test("semicolons, tabs, upright strokes and Excel's own first line are found, and said", () => {
@@ -59,7 +58,7 @@ test("a byte order mark, UTF-16 and Windows letters are no obstacle", () => {
 });
 
 test("titles above the table, empty lines and broken rows are left out, and said", () => {
-  const { headings, rows, notes, tidy } = read(["Our clinic;;", "", "Age;After;Note", "61;Yes;", "", "62;No;x", "63", "64;Yes;y", "65;Yes;", "66;No;", "67;No;"].join("\n"));
+  const { headings, rows, notes } = read(["Our clinic;;", "", "Age;After;Note", "61;Yes;", "", "62;No;x", "63", "64;Yes;y", "65;Yes;", "66;No;", "67;No;"].join("\n"));
   assert.deepEqual(headings, ["Age", "After", "Note"]);
   assert.equal(rows.length, 6);
   assert.deepEqual(notes, [
@@ -68,8 +67,8 @@ test("titles above the table, empty lines and broken rows are left out, and said
     "Line 7 has too many or too few values, so it is left out.",
     "2 empty lines are left out.",
   ]);
-  const own = parseCsv(tidy);
-  assert.deepEqual([[...own.columns.keys()], own.rows], [headings, rows], "the tidied file says the same to the kit");
+  const own = parseCsv(toCsv({ headings, rows }));
+  assert.deepEqual([[...own.columns.keys()], own.rows], [headings, rows], "in order, the file says the same to the kit");
 });
 
 test("columns without a name and with the same name get one of their own", () => {

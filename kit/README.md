@@ -235,7 +235,8 @@ after". You need not change your file. Write down once what your own words mean,
 The catalogue's name of the column always comes first. Under `columns`, your own name for it follows. Under
 `answers`, your own answers stand on the left and the catalogue's on the right. `""` means that somebody did
 not answer. What is the same in both need not be in there. The kit page writes this file for you as well, if
-you open your group's catalogue there.
+you open your group's catalogue there next to your own file. It also makes a small `answers.csv` in the
+catalogue's words. No names and no dates of birth are in it, and the desk in this kit needs no `--words` for it.
 
 The roster is made for one exact catalogue. After any change to it, make a new roster (step 2).
 

@@ -2,7 +2,7 @@
 // stops at everything else, which is right for a tool that counts patients. Here somebody only wants
 // to try it, so the page puts right what can safely be put right, and says so each time.
 
-import { parseCsv, PlainError, sumsIn } from "../kit.js";
+import { columnsIn, inTheirWords, PlainError, sumsIn } from "../kit.js";
 
 const SEPARATORS = { ";": "Semicolons", "\t": "Tabs", "|": "Upright strokes", ",": "Commas" };
 const number = (value) => value.toLocaleString("en-GB");
@@ -10,8 +10,7 @@ const number = (value) => value.toLocaleString("en-GB");
 /**
  * Reads a table.
  *
- * :return: { headings, rows, notes, tidy }. `rows` are lists of values without spaces around them.
- *   `tidy` is the table as a CSV the kit can read, or null if the kit can read the file as it is.
+ * :return: { headings, rows, notes }. `rows` are lists of values without spaces around them
  */
 export function tableOf(text) {
   const notes = [];
@@ -41,7 +40,7 @@ export function tableOf(text) {
 
   const empty = lines.length - filled.length;
   if (empty > 0) notes.push(empty === 1 ? "One empty line is left out." : `${number(empty)} empty lines are left out.`);
-  return { headings, rows, notes, tidy: kitReads(text, headings, rows) ? null : toCsv({ headings, rows }) };
+  return { headings, rows, notes };
 }
 
 /** The sign that cuts the first lines most evenly. A tie goes to the rarer sign: commas are also in numbers. */
@@ -141,17 +140,17 @@ function refuseMissingNames(headings, rows) {
   }
 }
 
-/** Whether the kit gets the same table out of the untouched file. */
-function kitReads(text, headings, rows) {
-  try {
-    const sheet = parseCsv(text);
-    return sheet.columns.size === headings.length && sheet.rows.length === rows.length
-      && headings.every((name, i) => sheet.columns.get(name) === i)
-      && rows.every((row, r) => row.every((value, i) => value === sheet.rows[r][i]));
-  } catch (error) {
-    if (error instanceof PlainError) return false;
-    throw error;
-  }
+/** The table under the names that the kit goes by. */
+export const sheetOf = ({ headings, rows }) => ({ name: "your file", columns: new Map(headings.map((heading, i) => [heading, i])), rows });
+
+/**
+ * What a desk needs of the visitor's file, and no more: the columns that the catalogue reads, in its own
+ * words. Names and dates of birth stay behind. Every program for a desk can read this CSV.
+ */
+export function answersFor(catalogue, table, words) {
+  const { columns, rows } = inTheirWords(sheetOf(table), words), headings = [...columnsIn(catalogue).keys()].filter((name) => columns.has(name));
+  const places = headings.map((name) => columns.get(name));
+  return toCsv({ headings, rows: rows.map((row) => places.map((at) => row[at])) });
 }
 
 const quoted = (value) => (/[",\r\n]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value);

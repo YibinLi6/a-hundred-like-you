@@ -7,7 +7,7 @@ import { guess } from "./columns.js";
 import { YourDesk } from "./desk.js";
 import { Desks } from "./desks.js";
 import { fileRow } from "./files.js";
-import { tableOf } from "./table.js";
+import { answersFor, tableOf } from "./table.js";
 import { Theirs } from "./theirs.js";
 
 const LARGEST = 100_000_000; // bytes. Above that a browser tab may run out of room.
@@ -168,11 +168,11 @@ export function startYourFile(part, { lock, messy }) {
   }
 
   function showFiles(catalogue, words) {
-    const files = desk.files(), { tidy } = file.table, hasWords = [words.columns, words.answers].some((said) => Object.keys(said).length > 0);
+    const files = desk.files(), hasWords = [words.columns, words.answers].some((said) => Object.keys(said).length > 0);
     fill(find("keep"),
       fileRow({ name: "desk.private.json", about: "Your keys, for trying. Whoever has them can uncover your tables. For real use, let the kit make new ones on your own computer.", text: () => files.private }),
-      hasWords && fileRow({ name: "words.json", about: "What the words in your file mean. Give it to the kit with --words, next to your file. It holds no patient.", text: () => jsonText(words) }),
-      tidy && fileRow({ name: "answers.csv", about: "Your file, put in order. Give the kit this one.", text: () => tidy, type: "text/csv" }));
+      fileRow({ name: "answers.csv", about: "What a desk needs of your file, and no more: the columns that count, in the words of the catalogue. Give the kit this one.", text: () => answersFor(catalogue, file.table, words), type: "text/csv" }),
+      hasWords && fileRow({ name: "words.json", about: "What the words in your file mean, for next year. The kit takes it with --words, and then reads your file as it comes.", text: () => jsonText(words) }));
     fill(find("give"),
       !group && fileRow({ name: "catalogue.json", about: "What to count, the same for all clinics.", text: () => jsonText(catalogue) }),
       fileRow({ name: "desk.public.json", about: "Your public keys, for the list of clinics.", text: () => files.public }));
