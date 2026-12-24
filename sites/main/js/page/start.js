@@ -210,7 +210,7 @@ export async function start({ stage, arrive, base, example = null, hospital = nu
     openAfresh();
     return new Promise(() => {}); // this page is over
   }
-  const early = ["watch-link", "how-link"].map((id) => document.getElementById(id));
+  const [toGuide, ...early] = ["guide-link", "watch-link", "how-link"].map((id) => document.getElementById(id));
   const comeback = comingBack(page);
   const first = { section: arrive.section, title: "", show() { stage.arrive(); stage.stand(arrive.stand); comeback(visit.goals.length > 0); } };
   page.places = new Places({
@@ -220,7 +220,9 @@ export async function start({ stage, arrive, base, example = null, hospital = nu
     },
     onGo: (place, before) => {
       page.voice.moved(place, before);
-      for (const link of early) link.hidden = place.scene !== "arrive" || Boolean(place.view);
+      const isFirst = place.scene === "arrive" && !place.view; // it has a message box of its own
+      for (const link of early) link.hidden = !isFirst;
+      toGuide.hidden = isFirst;
       keep();
     },
   });
