@@ -139,6 +139,17 @@ export default {
   noCoward: "Zastanawianie się nad operacją to nie tchórzostwo. Nie mogę powiedzieć, kto ma rację, ale mogę pokazać, jak było u innych, albo pomóc zapisać pytania do chirurga.",
   afraid: "Strach przed operacją to żaden wstyd. Mogę pokazać, jak było u innych, albo pomóc zapisać pytania do chirurga.",
 
+  onTheCards: "Każda karta mówi, ile osób zbadano i o czym trzeba pamiętać.", // not read yet
+  askCiteGuard: "CiteGuard, strona innego zespołu, może sprawdzić, czy badanie zostało wycofane, a trafiają tam tylko numery badań. Czy mam zapytać?", // not read yet
+  isLooking: "CiteGuard sprawdza.", // not read yet
+  notWithdrawn: (n, name) => (n === 1 ? `To badanie nie zostało wycofane: ${name}.` : `Żadne z tych ${n} badań nie zostało wycofane.`), // not read yet
+  withdrawn: (name) => `To badanie zostało wycofane: ${name}. Nie należy na nim polegać.`, // not read yet
+  lookedOn: (day) => `CiteGuard, strona innego zespołu, sprawdził to ${day}.`, // not read yet
+  citesWithdrawn: (name) => `${name}, cytuje pracę, która została wycofana, ale samo to nie znaczy, że badanie jest błędne.`, // not read yet
+  halfLooked: "Nie zawsze udało się zajrzeć do obu rejestrów badań.", // not read yet
+  noWordOn: (n) => (n === 1 ? "O jednym innym nie było odpowiedzi, i to nic o nim nie mówi." : `O ${n} innych nie było odpowiedzi, i to nic o nich nie mówi.`), // not read yet
+  noCiteGuard: "Strona CiteGuard jest teraz nieosiągalna, i to nic nie mówi o badaniach.", // not read yet
+
   and: "i",
   or: "ani o",
   heard: (words) => `Rozumiem: ${words}.`,

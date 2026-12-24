@@ -21,6 +21,8 @@
 //   tooOld                  whether somebody is too old or too young for it
 //   ranking                 which hospital or surgeon is the best
 //   desks                   what our desks are
+//   stands, sound           whether the studies behind our cards still count or have been withdrawn, and whether they
+//                           are any good: "Can I trust that study?" The line "study" has the words for one
 //   lost, next, help        they don't know what to do, or what comes now, or call for help
 //   elsewhere               an operation on another part of the body
 //   coward, afraid          somebody needs a kind word first

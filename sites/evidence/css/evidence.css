@@ -63,6 +63,21 @@ main:focus, #cards:focus { outline: none; }
 
 .choosing { padding: 1.375rem 0 5rem; margin: 0 var(--side); }
 .choosing li + li { margin-top: .9rem; }
+/* Whether the studies behind the cards still stand. Each is a small sheet, which gets a tick or a cross. */
+.standing { padding: 1.375rem 0 5rem; margin: 0 var(--side); border-top: var(--line) solid; }
+.standing .says:focus { outline: none; }
+.standing p + p { margin-top: .9rem; }
+.standing .btn { margin-top: 1.5rem; }
+.standing.looking .btn { visibility: hidden; }
+.sheets { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.75rem; }
+.sheets span { position: relative; width: 1.5rem; height: 1.9rem; border: var(--line) solid; }
+.sheets [class] { background: #FFF; }
+.sheets .gone { background: var(--ink); }
+.sheets [class]::after { content: ""; position: absolute; left: .35rem; top: .15rem; width: .45rem; height: .9rem; border: solid; border-width: 0 3px 3px 0; transform: rotate(45deg); }
+.sheets .gone::before, .sheets .gone::after { content: ""; position: absolute; left: calc(50% - 1.5px); top: .2rem; width: 3px; height: 1.1rem; border: 0; background: #FFF; transform: rotate(45deg); }
+.sheets .gone::before { transform: rotate(-45deg); }
+.card.gone .sure { font-weight: 700; }
+.card.gone dl > :nth-child(3) { display: none; }
 .ways { padding: 4.5rem var(--side) 0; background: #F9C22E; --ground: #F9C22E; }
 .ways h2 { max-width: 12em; }
 .ways p { max-width: 38em; margin-top: 1.5rem; }
@@ -87,7 +102,7 @@ main:focus, #cards:focus { outline: none; }
   .ways .people { height: 14rem; }
 }
 /* Without scripts nobody is drawn, so nothing says that they are here. */
-@media (scripting: none) { .people, .here, #guide, #ai { display: none; } }
+@media (scripting: none) { .people, .here, #guide, #ai, .standing { display: none; } }
 
 /* On paper: the cards about the chosen goal, dark on white, and nothing to press. */
 @media print {
@@ -97,6 +112,7 @@ main:focus, #cards:focus { outline: none; }
   .skip, .top button, .picks label:not(:has(:checked)), .picks label:has(#both, #all), #guide, .ways { display: none !important; }
   .picks :checked + span { padding: 0; background: none; color: inherit; }
   .card { break-inside: avoid; }
+  .standing .btn, .standing:not(:has(.sheets [class])) { display: none; } /* nobody can tap there, and there is nothing to tell yet */
   .card > summary { grid-template-columns: var(--columns); min-height: 0; padding: .75rem 0 .5rem; }
   .sure { grid-column: 2 / -1; }
   .inside { display: block; padding-bottom: 1.25rem; }

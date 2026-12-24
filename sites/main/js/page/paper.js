@@ -49,7 +49,8 @@ export function drawPaper(paper, said, { button = () => null, below = null, titl
     says.everyone && everyone(says.everyone),
     el("section", { class: "asks" }, el("h2", {}, says.toAsk), el("ul", {}, says.asks.map(ask)), below),
     el("footer", {},
+      says.gone.map((one) => el("p", {}, el("b", {}, one))),
       el("p", {}, el("b", {}, says.forecast), says.key && [says.space, el("span", { "aria-hidden": "true" }, says.key)]),
       says.source && el("p", {}, says.source),
-      el("p", {}, el("span", { class: "sources" }, says.sources), says.space, says.made))));
+      el("p", {}, el("span", { class: "sources" }, says.sources), says.space, el("span", { class: "looked" }, says.looked), says.space, says.made))));
 }

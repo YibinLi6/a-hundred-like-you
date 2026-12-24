@@ -4,13 +4,26 @@
    What stands outside of a @media rule is the printed page. */
 
 .table { display: grid; grid-template-columns: minmax(0, 54rem) minmax(17rem, 1fr); gap: 4rem; align-items: start; padding: .8125rem var(--side) 2.5rem; }
-/* It stays in sight beside the paper. Where it is higher than the window, that is true of Print, and of the last
-   ones while somebody goes through them with the keyboard. At the end of the last paper everybody sees those. */
+/* It stays in sight beside the paper. Where it is higher than the window, that is true of Print, and of what stands
+   below while somebody goes through it with the keyboard. At the end of the last paper everybody sees the last ones. */
 .sheet .side { position: sticky; top: 2rem; }
+.sheet .side:has(> .still-stands :focus-visible) { top: min(2rem, calc(100svh - var(--bar, 0px) - var(--to-studies, 0px) - 1rem)); }
 .sheet .side:has(> .beneath :focus-visible) { top: min(2rem, calc(100svh - var(--bar, 0px) - var(--high, 0px) - 1rem)); }
 .copy { grid-column: 1; }
 .copy h2.t-say { margin-bottom: 1.5rem; }
 .sheet .side > * + *, .takes > * + * { margin-top: 1.5rem; }
+/* Whether the studies behind the questions still stand. Each is a small sheet, which gets a tick or a cross. */
+.still-stands > * + * { margin-top: 1rem; }
+.still-stands > div:focus { outline: none; }
+.still-stands p + p { margin-top: .5rem; }
+.still-stands p + .t-label { margin-top: 1rem; }
+.sheets { display: flex; flex-wrap: wrap; gap: .5rem; }
+.sheets span { position: relative; width: 2rem; height: 2.5rem; border: var(--line) solid var(--ink); }
+.sheets [class] { background: #FFF; }
+.sheets .gone { background: var(--accent); }
+.sheets [class]::after { content: ""; position: absolute; left: .55rem; top: .3rem; width: .6rem; height: 1.1rem; border: solid var(--ink); border-width: 0 4px 4px 0; transform: rotate(45deg); }
+.sheets .gone::before, .sheets .gone::after { content: ""; position: absolute; left: calc(50% - 2px); top: .3rem; width: 4px; height: 1.4rem; border: 0; background: #FFF; transform: rotate(45deg); }
+.sheets .gone::before { transform: rotate(-45deg); }
 .beneath { display: grid; justify-items: start; gap: 1.5rem; }
 .takes > p:empty { display: none; }
 .do { display: flex; flex-wrap: wrap; gap: .75rem; }
@@ -28,6 +41,7 @@
 .paper :is(.fine, footer) { font-size: var(--fine, max(var(--u), var(--notes, 9pt))); line-height: calc(1.35 - .1 * var(--close)); }
 .paper :is(section, footer) { padding: calc((.9 - .3 * var(--close)) * var(--u)) 0 calc((1.1 - .45 * var(--close)) * var(--u)); border-top: var(--line) solid #000; }
 .paper footer { padding-bottom: 0; }
+.paper .looked:not(:empty)::before { content: "\A"; white-space: pre; } /* what CiteGuard has found begins a line, unless the page is tight */
 
 /* Two goals stand side by side. One that has the line for itself has its words beside its people. */
 .goals { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: calc(2 * var(--u)); }
@@ -75,6 +89,7 @@
 .trial .paper { --u: var(--type); position: absolute; width: 100%; padding: 0; }
 .tight .trial .paper { --close: 1; }
 .tight .trial footer p { display: inline; }
+.tight .trial .looked:not(:empty)::before { content: none; }
 .brief .trial .remark { display: none; }
 .trial footer p::after, .paper footer p::after { content: " "; }
 
@@ -103,7 +118,7 @@
   .table { grid-template-columns: minmax(0, 1fr); padding-inline: 0; }
   .copy h2.t-say { margin-inline: var(--side); }
   .table .paper { padding: 1.75rem var(--side); }
-  .takes, .beneath { padding: 0 var(--side); }
+  .takes, .still-stands, .beneath { padding: 0 var(--side); }
 }
 @media screen and (max-width: 40rem) {
   .do .btn { padding-inline: 1.25rem; }
@@ -138,6 +153,7 @@
   .paper { --u: var(--type, 9.6pt); padding: 0; }
   .tight .paper { --close: 1; }
   .tight footer p { display: inline; }
+  .tight .paper .looked:not(:empty)::before { content: none; }
   .brief .remark { display: none; }
   .paper section, .paper li { break-inside: avoid; }
 }

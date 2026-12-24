@@ -81,4 +81,13 @@ export default {
   helloAlone: "hallo/hi/hey/moin/servus/tag/grüezi | guten morgen/tag/abend | grüß gott/dich/sie | hallo zusammen | hallo guten morgen/tag/abend | wie geht es dir/ihnen | wie gehts | hallo wie gehts | hallo wie geht es dir/ihnen",
   thanksAlone: `danke/dankeschön | danke schön/sehr/dir/ihnen | vielen/besten/herzlichen/tausend dank | danke für die/ihre/deine/diese hilfe/antwort/antworten/auskunft | vielen/besten/herzlichen dank für die/ihre/deine/diese hilfe/antwort/antworten/auskunft
     ok/okay/super/gut/prima/toll/nein/alles danke`,
+  study: "studie/studien/forschung/forschungen/forschungsergebnisse/artikel/artikeln/karte/karten",
+  stands: `@study … zurückgezogen*/widerrufen*/widerlegt*/zurückgenommen*/überholt/überholte/veraltet/veraltete/ungültig* | zurückgezogene/zurückgezogenen/widerlegte/widerlegten/widerrufene/veraltete/überholte … @study | zurückgezogen … @study
+    die/diese/dieser/das/dies/ihre/eure/alle @study … noch gültig/aktuell/richtig/wahr/gut/haltbar | gelten/gilt/stimmen/stimmt … @study … noch | @study … gelten/gilt/stimmen/stimmt noch`,
+  standsAlone: `wurde/wurden/ist/sind/war/waren das/dies/es/sie/die/diese/dieser/eine/einer/welche/etwas zurückgezogen/widerrufen/widerlegt/zurückgenommen | wurde/wurden/ist/sind eine/einer/welche/etwas davon zurückgezogen/widerrufen/widerlegt/zurückgenommen | hat/haben man/sie die/das/sie/es/diese zurückgezogen/widerrufen/zurückgenommen
+    das/die/diese/dies/sie wurde/wurden zurückgezogen/widerrufen/widerlegt | sind sie/die/diese noch gültig/aktuell/haltbar | gelten/stimmen sie/die/diese noch`,
+  sound: `@study … trauen/vertrauen/glauben/verlassen | trauen/vertrauen/glauben … @study | auf … @study … verlassen | die/diese/dieser/das/dies/ihre/eure @study … zuverlässig/verlässlich/seriös/unseriös/glaubwürdig/vertrauenswürdig/belastbar/brauchbar/gefälscht/erfunden/unsinn/quatsch
+    die/diese/dieser/das/dies/ihre/eure @study gut/schlecht/ernst | die/diese/dieser/ihre/eure @study … etwas/was wert | taugen/taugt … @study | wie gut/zuverlässig/verlässlich/seriös/sicher/belastbar/glaubwürdig ist/sind … @study | qualität … @study
+    ist das/dies/es eine/ein gute/guter/seriöse/seriöser/schlechte/richtige/echte @study | sind das/dies/es gute/seriöse/schlechte/richtige/echte @study`,
+  soundAlone: `kann/darf/soll/sollte ich/man denen/diesen trauen/vertrauen/glauben | können/dürfen/sollen/sollten wir denen/diesen trauen/vertrauen/glauben | sind die/diese zuverlässig/verlässlich/seriös/glaubwürdig/vertrauenswürdig | wie zuverlässig/verlässlich/seriös/glaubwürdig sind die/diese`,
 };

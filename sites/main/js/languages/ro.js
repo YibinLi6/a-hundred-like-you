@@ -133,6 +133,17 @@ export default {
   noCoward: "Nu este lașitate să vă gândiți bine înainte de o operație. Nu pot spune cine are dreptate, dar vă pot arăta cum a fost pentru alții sau vă pot ajuta să notați ce să întrebați chirurgul.",
   afraid: "Nu este nicio rușine să vă fie teamă de o operație. Vă pot arăta cum a fost pentru alții sau vă pot ajuta să notați ce să întrebați chirurgul.",
 
+  onTheCards: "Fiecare fișă spune câte persoane au fost studiate și de ce trebuie să țineți cont.", // not read yet
+  askCiteGuard: "CiteGuard, site-ul altei echipe, poate verifica dacă un studiu a fost retras, iar acolo ajung doar numerele studiilor. Să întreb?", // not read yet
+  isLooking: "CiteGuard verifică.", // not read yet
+  notWithdrawn: (n, name) => (n === 1 ? `Acest studiu nu a fost retras: ${name}.` : `Niciunul dintre aceste ${n}${n < 20 ? "" : " de"} studii nu a fost retras.`), // not read yet
+  withdrawn: (name) => `Acest studiu a fost retras: ${name}. Nu vă bazați pe el.`, // not read yet
+  lookedOn: (day) => `CiteGuard, site-ul altei echipe, a verificat pe ${day}.`, // not read yet
+  citesWithdrawn: (name) => `${name}, citează o lucrare care a fost retrasă, dar numai asta nu face un studiu greșit.`, // not read yet
+  halfLooked: "Nu a putut căuta de fiecare dată în ambele registre de cercetare.", // not read yet
+  noWordOn: (n) => (n === 1 ? "Despre încă unul nu a răspuns, iar asta nu spune nimic despre el." : `Despre alte ${n} nu a răspuns, iar asta nu spune nimic despre ele.`), // not read yet
+  noCiteGuard: "CiteGuard nu poate fi contactat acum, iar asta nu spune nimic despre studii.", // not read yet
+
   and: "și",
   or: "sau",
   heard: (words) => `Am auzit ${words}.`,
