@@ -656,5 +656,30 @@
     ],
     "ask": "When may I fly, or sit for hours in a car or a train, and do I need anything against blood clots?",
     "checked": "2026-12-24"
+  },
+  {
+    "ref": "H25",
+    "title": "Sex after the operation",
+    "says": "The NHS says to avoid sex for 6 to 8 weeks after a new hip. After a new knee, one hospital we read says 4 to 6 weeks, once you feel ready and without straining the knee. Others set no time and say to wait until it is comfortable.",
+    "joints": ["knee", "hip"],
+    "goals": [],
+    "situations": ["after"],
+    "when": "weeks 6 to 12",
+    "topics": ["sex", "sexual", "sex life", "intimacy", "intimate", "make love", "making love"],
+    "appliesTo": "People in England after a planned new knee or hip.",
+    "limits": "Stop if it hurts. Many people with a new hip find it more comfortable to lie on their back, and your hospital's therapists can advise you on positions. If a new hip suddenly hurts very badly and you can't stand on it, call 999 or go to A&E. Do the same if the leg looks shorter or turned.",
+    "source": "NHS, Recovering from a hip replacement",
+    "url": "https://www.nhs.uk/tests-and-treatments/hip-replacement/recovering-from-a-hip-replacement/",
+    "basis": "official advice",
+    "also": [
+      { "source": "Newcastle upon Tyne Hospitals, Knee replacement surgery", "url": "https://www.newcastle-hospitals.nhs.uk/resources/knee-replacement-surgery/", "basis": "official advice" },
+      { "source": "Newcastle upon Tyne Hospitals, Total hip replacement", "url": "https://www.newcastle-hospitals.nhs.uk/resources/total-hip-replacement/", "basis": "official advice" },
+      { "source": "Royal National Orthopaedic Hospital, guide to hip and knee replacement", "url": "https://www.rnoh.nhs.uk/patients-and-visitors/patient-information-guides/patients-guide-hip-and-knee-joint-replacement-surgery", "basis": "official advice" },
+      { "source": "North Bristol NHS Trust, Preparation for your short stay hip replacement", "url": "https://www.nbt.nhs.uk/our-services/a-z-services/orthopaedic-planned-elective/orthopaedic-planned-patient-information-leaflets/preparation-your-short-stay-hip-replacement", "basis": "official advice" },
+      { "source": "Arthritis UK, Hip replacement surgery", "url": "https://www.arthritis-uk.org/information-and-support/understanding-arthritis/arthritis-treatments/surgery/hip-replacement-surgery/", "basis": "official advice" },
+      { "source": "NHS, Broken hip", "url": "https://www.nhs.uk/conditions/broken-hip/", "basis": "official advice" }
+    ],
+    "ask": "When may I have sex again, and is there any position I should avoid?",
+    "checked": "2026-12-24"
   }
 ]

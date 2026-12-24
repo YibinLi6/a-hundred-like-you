@@ -387,6 +387,21 @@ Read: Royal National Orthopaedic Hospital, [guide](https://www.rnoh.nhs.uk/patie
 
 Left out: one page that names a shorter time for long flights. Arthritis UK's page on new knees says six weeks. We went with the three hospitals that say three months. Also left out: travel socks, which Birmingham says may be advised, and the rules of single airlines, because they change. In the survey, 5 of 14 airlines did not take people in the first 7 to 14 days.
 
+## H25 Sex after the operation
+
+Read: NHS, [Recovering from a hip replacement](https://www.nhs.uk/tests-and-treatments/hip-replacement/recovering-from-a-hip-replacement/). Newcastle upon Tyne Hospitals, [knee](https://www.newcastle-hospitals.nhs.uk/resources/knee-replacement-surgery/) and [hip](https://www.newcastle-hospitals.nhs.uk/resources/total-hip-replacement/). Royal National Orthopaedic Hospital, [guide](https://www.rnoh.nhs.uk/patients-and-visitors/patient-information-guides/patients-guide-hip-and-knee-joint-replacement-surgery). North Bristol NHS Trust, [hip leaflet](https://www.nbt.nhs.uk/our-services/a-z-services/orthopaedic-planned-elective/orthopaedic-planned-patient-information-leaflets/preparation-your-short-stay-hip-replacement). Arthritis UK, [hip](https://www.arthritis-uk.org/information-and-support/understanding-arthritis/arthritis-treatments/surgery/hip-replacement-surgery/). NHS, [Broken hip](https://www.nhs.uk/conditions/broken-hip/).
+
+| On the card | Where it stands, and what the page says |
+|---|---|
+| Avoid sex for 6 to 8 weeks after a new hip | NHS, "Recovering at home", the list "Do": 6 to 8 weeks for hips. Arthritis UK, hip page, "Sex": probably after about the same time. Newcastle, hip page, "Sexual activity": within several weeks, and the first six weeks are when a new hip is most at risk |
+| 4 to 6 weeks after a new knee, once you feel ready and without straining the knee | Newcastle, knee page, "Sexual activity": 4 to 6 weeks for knees |
+| Others set no time, and say when it is comfortable | North Bristol, hip leaflet, "Relationships". Royal National Orthopaedic Hospital, hips and knees, "Is it safe to have sex after my joint replacement?": yes, unless it hurts or the surgeon says otherwise |
+| Lying on the back is more comfortable for many people with a new hip | Arthritis UK, hip page, "Sex" |
+| The hospital's therapists can advise you | Royal National Orthopaedic Hospital, the same place: talk to the therapy team. Arthritis UK, the same place: don't feel awkward about asking |
+| Sudden very bad pain and you can't stand on it, or the leg looks shorter or turned: 999 or A&E | Broken hip, the list of symptoms and the first box: 999 or A&E if you can't put weight on the leg. The same signs as on H02 |
+
+Left out: positions one by one. No page we read describes them. The NHS page on new knees and Arthritis UK's page on new knees say nothing about sex.
+
 ## The pages, with the dates they give for themselves
 
 | Page | Last reviewed or updated |
