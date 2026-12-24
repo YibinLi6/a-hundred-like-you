@@ -5,7 +5,7 @@ import test from "node:test";
 import { faultsOf, goTo, lettersOf } from "../helpers/looks.mjs";
 import { gate } from "../helpers/model.mjs";
 import { catalogue, visitWith } from "../helpers/visits.mjs";
-import { boxes, caption, openPage, ready, scene, textOf } from "../helpers/window.mjs";
+import { boxes, caption, openPage, ready, scene, textOf, write } from "../helpers/window.mjs";
 import { answered } from "./walk.mjs";
 
 const GOALS = [
@@ -145,7 +145,7 @@ export function looks(world) {
       setup: () => page.locator("#ai").click(),
       asked: () => page.locator("#asked").click(),
       request: async () => {
-        await page.locator("#guide-box").fill(words);
+        await write(page, words);
         await page.keyboard.press("Enter");
       },
       "guide-all": async () => {

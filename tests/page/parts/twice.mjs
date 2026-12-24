@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { gate } from "../helpers/model.mjs";
 import { questions, visitWith } from "../helpers/visits.mjs";
-import { caption, openPage, scene, titleOf } from "../helpers/window.mjs";
+import { caption, openPage, scene, titleOf, write } from "../helpers/window.mjs";
 import { answered } from "./walk.mjs";
 
 /** Twice in the same place, whatever stands there by the second time. */
@@ -62,7 +62,7 @@ export function twice(world) {
       const words = `Is kneeling hard for others too? (${way})`, said = "Kneeling is hard for many people.";
       const { open, step } = gate({ text: said });
       world.sites.model.when(words, step);
-      await page.locator("#guide-box").fill(words);
+      await write(page, words);
       await send();
       open();
       assert.match(await caption(page), new RegExp(`^${said}`), way);

@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { visitWith } from "../helpers/visits.mjs";
-import { caption, openPage, scene, textOf } from "../helpers/window.mjs";
+import { caption, openPage, scene, textOf, write } from "../helpers/window.mjs";
 
 const COMPANIES = {
   Otari: "https://api.otari.ai", OpenRouter: "https://openrouter.ai", Anthropic: "https://api.anthropic.com", OpenAI: "https://api.openai.com",
@@ -114,7 +114,7 @@ export function setup(world) {
     await page.locator(KEY).fill(key);
     await page.locator(SAVE).click();
     await page.locator("dialog.setup").waitFor({ state: "hidden" });
-    await page.locator("#guide-box").fill(words);
+    await write(page, words);
     await page.keyboard.press("Enter");
     await page.locator("dialog.request").getByRole("button", { name: "Send it" }).click();
     await scene(page, "found");

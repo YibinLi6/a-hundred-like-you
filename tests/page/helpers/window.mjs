@@ -68,6 +68,20 @@ export const textOf = (page, selector) => page.locator(selector).first().innerTe
 
 const words = (text) => text.replace(/\s+/g, " ").trim();
 
+/**
+ * Writes into the guide's message box. Three seconds after a number has come, an offer of the guide may
+ * stand in its place, on a slow computer before the test has got here. "Something else" brings the box back.
+ */
+export async function write(page, words) {
+  const instead = page.locator("#guide .offer").getByRole("button", { name: "Something else" });
+  await page.addLocatorHandler(instead, async () => {
+    await page.waitForTimeout(800); // a tap in the first moment of an offer does not count (offers.js)
+    await instead.click();
+  });
+  await page.locator("#guide-box").fill(words);
+  await page.removeLocatorHandler(instead);
+}
+
 /** The guide's last line, once it has stopped working or waiting for its agents to load. */
 export async function caption(page) {
   await page.waitForFunction(() => {
