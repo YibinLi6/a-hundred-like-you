@@ -121,12 +121,12 @@ for joint, says in (("knee", ("88", "10", "2")), ("hip", ("89", "9", "2"))):
 
 # People who could already kneel, and lost it
 could = kneel.used & np.isin(kneel.now, [3, 4])
-lost = could & (kneel.answer < kneel.now)
+lost, less = could & ~kneel.can, could & (kneel.answer < kneel.now)
 figure("People who could kneel before the operation", "research/README", "2,325", f"{could.sum():,}",
        "answer 3 or 4 before, any answer after")
-figure("Of 100 of them, could not afterwards, or not as easily", "research/README", "35 of 100",
-       per100(lost.sum(), could.sum()), "a lower answer after than before, which is what the sentence says. 35 is right for "
-       "'could no longer do it with little or no difficulty'", exact(int(lost.sum()), int(could.sum())))
+figure("Of 100 of them, no longer could", "research/README", "35 of 100", per100(lost.sum(), could.sum()),
+       "answer 3 or 4 before, and none of these after. Until 24 December the notes said 'could not, or not as easily'. By these "
+       f"words it is {of100(less.sum() / could.sum())}: a lower answer after than before", exact(int(lost.sum()), int(could.sum())))
 
 # Overall, and what went wrong
 for name, says in {"knee-better": 74, "hip-better": 86, "knee-result": 87, "hip-result": 93, "knee-again": 3, "hip-again": 2,

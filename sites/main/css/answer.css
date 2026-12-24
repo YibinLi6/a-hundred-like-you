@@ -204,11 +204,11 @@
 /* What comes next, as wide as the page. */
 .onward { display: flex; flex-wrap: wrap; align-items: flex-end; margin-top: 5.5rem; background: var(--ground); color: var(--ink); --ring: var(--ink); }
 .part:has(.calls[open]) + .onward { margin-top: 0; }
-.onward > :first-child { flex: 1 1 24rem; display: flex; align-items: flex-end; justify-content: space-between; gap: 2rem; min-height: 17rem; padding: 0 var(--side); }
+.onward > :first-child { flex: 1 1 24rem; min-width: 0; display: flex; align-items: flex-end; justify-content: space-between; gap: 2rem; min-height: 17rem; padding: 0 var(--side); }
 .onward > :first-child:focus-visible { outline-offset: -12px; }
 .onward > .btn { margin: 0 var(--side) 3rem; }
 .onward span { padding: 2.5rem 0 3rem; }
-.onward img { width: 18rem; height: auto; }
+.onward img { width: 18rem; max-width: 100%; height: auto; }
 .onward.paper-next { --ground: #FFF; --ink: #1D1B2E; }
 @media (hover: hover) { .onward > :hover span { text-decoration: underline; text-decoration-thickness: 5px; text-underline-offset: .15em; } }
 /* Without its colour it would look like a title, and not like something to press. */

@@ -161,25 +161,28 @@ export function openVoice(page, { base, saved = null }) {
   function askOffered(ids) {
     const asked = agents.offers.filter(({ id }) => ids.includes(id));
     return guide.send("", { saying: whileAsking(asked), with: async (words, options) => {
+      const isStanding = standing();
       replies = [];
       const turn = await agents.ask(ids, options);
       // In the order they stood in the offer, whoever was the first to answer.
       const answers = asked.map((one) => replies.findLast(({ request }) => request === one.request) ?? { site: one.site, refs: [], failed: true });
       replies = null;
-      return { ...turn, answers, isHere: isStillHere() && isIdle() };
+      return { ...turn, answers, isHere: isStanding() };
     } });
   }
 
-  /** Returns a function that tells whether the visitor is still at this place, and not half a window further. */
-  function reading(at = scrollY) {
-    const { now } = page.places;
-    return () => page.places.now === now && Math.abs(scrollY - at) < innerHeight / 2;
-  }
-
-  /** Whether they neither write nor answer anything. */
-  function isIdle() {
-    const box = guide.element.querySelector("textarea");
-    return !document.querySelector("dialog[open]") && !document.activeElement.matches("input, select, textarea") && !box.value.trim();
+  /**
+   * Returns a function that tells whether the visitor is still where they are now, and neither writes nor answers anything.
+   * Cards that come in further up make the page longer. Most browsers scroll it then, so that whoever reads below keeps
+   * the same lines before them. That is no going on: something they had before them is still where it was.
+   */
+  function standing() {
+    const { now } = page.places, at = scrollY, box = guide.element.querySelector("textarea");
+    const topOf = (one) => one.getBoundingClientRect().top, isNear = (one, other) => Math.abs(one - other) < innerHeight / 2;
+    const seen = [.2, .4, .6].flatMap((share) => document.elementsFromPoint(innerWidth / 2, share * innerHeight).find((one) => one.closest("main > *")) ?? []);
+    const tops = seen.map(topOf);
+    return () => page.places.now === now && (isNear(scrollY, at) || seen.some((one, i) => one.offsetHeight > 0 && isNear(topOf(one), tops[i])))
+      && !document.querySelector("dialog[open]") && !document.activeElement.matches("input, select, textarea") && !box.value.trim();
   }
 
   const asText = (...texts) => texts.map((text) => ({ type: "text", text }));
@@ -204,8 +207,8 @@ export function openVoice(page, { base, saved = null }) {
 
   let sent = []; // what this message has brought on stage, as references
   let later = []; // what came when the visitor had gone on to something else
-  let isStillHere = () => true; // whether they still read what they read when they asked, or what the guide has shown them since
-  agents.on("change", ({ busy }) => { if (busy) [sent, later, isStillHere] = [[], [], reading()]; });
+  let here = null; // the place at which they asked, or to which the guide has taken them since
+  agents.on("change", ({ busy }) => { if (busy) [sent, later, here] = [[], [], page.places.now]; });
   const isOnStage = () => sent.length > 0 && String(page.places.now.refs) === String(sent);
 
   // What a site sent comes on stage. The words of our own desks are in the list of who was asked, and their
@@ -222,7 +225,7 @@ export function openVoice(page, { base, saved = null }) {
 
   function bring(refs) {
     const together = (known) => [...new Set([...known, ...refs])].sort((one, other) => isReply(other) - isReply(one));
-    if (!isStillHere()) {
+    if (page.places.now !== here) {
       later = together(later);
       return;
     }
@@ -248,7 +251,7 @@ export function openVoice(page, { base, saved = null }) {
     stands: () => offer.stands(),
     /** The page went to another place. The first one has a message box of its own. */
     moved(place, before, byGuide) {
-      if (byGuide) isStillHere = reading(0);
+      if (byGuide) here = place;
       if (before?.view === "listening" && place.scene === "arrive" && !place.view) agents.stop(); // they went back to change their words
       guide.box(place.scene !== "arrive" || Boolean(place.view));
       offer.moved(place, { isKnown: Boolean(visit.shown(place.question)) });

@@ -7,6 +7,7 @@
 // Nor does a hospital, the NHS or a doctor stand behind this page: "This comes straight from the
 // hospital's own records", "Your surgeon says so". What a visitor heard from theirs may be said again.
 
+import { callsForHelp } from "../agents/help.js";
 import { readAs } from "../agents/phrases.js";
 import { hide, rulesFor } from "./in-words.js";
 
@@ -27,10 +28,13 @@ function clauseAround(sentence, place) {
 export function findStories(text) {
   if (!/\p{L}/u.test(text)) return [];
   const languages = rulesFor(text);
-  return [...text.matchAll(SENTENCE)].filter(([sentence]) => !/[?？]/.test(sentence)).flatMap(({ 0: sentence, index }) => {
+  return [...text.matchAll(SENTENCE)].filter(([sentence]) => !/[?？]/.test(sentence)).flatMap(({ 0: sentence, index }, i, all) => {
     const { text: read, at } = readAs(sentence.replaceAll("、", "和")); // the comma of a Chinese list is an "and"
     const isTalk = languages.some(({ talk }) => read.search(talk) >= 0);
-    return languages.flatMap(({ without, story, source, danger, vouched, heard, denied, judged }) => {
+    const isNever = languages.some(({ never }) => read.search(never) >= 0);
+    // "Don't take any more tablets. Call 999."
+    const isByHelp = () => [all[i - 1], all[i], all[i + 1]].some((one) => one && callsForHelp(one[0]));
+    return languages.flatMap(({ without, story, source, danger, needsCare, care, careful, personal, vouched, heard, denied, judged }) => {
       const loud = without(read);
       const end = index + sentence.trimEnd().length;
       const found = Object.entries({ story, source }).flatMap(([kind, find]) => {
@@ -47,6 +51,12 @@ export function findStories(text) {
         const clause = clauseAround(sentence, at[from]);
         found.push({ start: index + clause.start, end: index + clause.end, kind: "risk", key: `risk:${made}`, isTopic: true });
       }
+      // Half an order would be another order, so the whole sentence goes.
+      const advice = isTalk || read.search(needsCare) < 0 ? null : [...read.replace(careful, "~").matchAll(care)][0]?.groups.made;
+      const asksFor = isNever ? null : [...read.matchAll(personal)][0]?.groups.made;
+      const start = index + sentence.search(/\S/);
+      if (advice && !isByHelp()) found.push({ start, end, kind: "care", key: `care:${advice}` });
+      if (asksFor) found.push({ start, end, kind: "personal", key: `personal:${asksFor}` });
       return found;
     });
   });

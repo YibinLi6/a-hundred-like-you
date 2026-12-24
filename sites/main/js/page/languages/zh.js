@@ -173,7 +173,7 @@ const sentences = {
   "Back": "返回",
   "We ask only what changes the number most.": "我们只问对数字影响最大的几点。",
   "Why these?": "为什么问这些？",
-  "We tried several things people tell the NHS before the operation, and kept what changed the number most: three for each goal at most. Age is not one of them, because what somebody can do beforehand already says most of it. Where age still makes a difference, the answer says so.": "人们手术前告诉NHS的事情，我们试过好几项，留下了对数字影响最大的：每个目标最多三项。年龄不在里面，因为一个人手术前能做什么，已经说明了大部分情况。如果年龄还有影响，答案里会说明。",
+  "We tried several things people tell the NHS before the operation, and kept what changed the number most: three for each goal at most. Age is not one of them. Below each answer you see what it was at four ages.": "人们手术前告诉NHS的事情，我们试过好几项，留下了对数字影响最大的：每个目标最多三项。年龄不在里面。每个答案下面，您可以看到四个年龄段各是什么情况。", // not read yet
   "Your answer stays on this page.": "您的回答留在本页。",
   "The AI reads what you type and the goals on your list. Your answers about yourself never leave this page.": "AI会读您写的内容和您清单上的目标。您关于自己的回答永远不会离开本页。",
   "Here are a hundred people who had {1}. When you tap, those who said the same step forward.": "这里有一百个做过{1}手术的人。您点一下，回答相同的人就会向前走一步。",
@@ -1095,6 +1095,8 @@ const sentences = {
   "a study or an expert without a source": "没有来源的研究或专家",
   "the word of a hospital or a doctor without a source": "没有来源的医院或医生的说法",
   "a claim about risk without a source": "没有来源的关于风险的说法",
+  "advice on a medicine, a wound or the first days without a source": "没有来源的关于药物、伤口或头几天的建议", // not read yet
+  "something about your data that no AI can know": "关于您的数据、AI不可能知道的说法", // not read yet
   "a sign called harmless without a source": "没有来源就把某个信号说成没事",
   "a chance without a source": "没有来源的可能性",
   "praise or blame without a source": "没有来源的称赞或指责",

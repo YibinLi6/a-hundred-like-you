@@ -24,7 +24,7 @@ async function planOf(text, options) {
 }
 
 const HERE = "This figure is for everybody operated on here.";
-const NO_AGES = "No desk counts by age, because what people could do before says most of what their age would.";
+const NO_AGES = "No desk counts by age. Below its figure, A Hundred Like You shows what it was at four ages.";
 const NOT_ASKED = "The forms don't ask about that, so no desk can count it.";
 
 test("the sentence before the question is true at every hospital", () => {

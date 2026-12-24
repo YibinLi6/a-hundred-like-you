@@ -13,6 +13,7 @@ people as answered there. The build puts the desks' files into dist/, so `npm ru
 """
 
 import json
+import sys
 from collections import Counter
 from math import floor, lgamma, log
 
@@ -119,6 +120,9 @@ desks = {}
 for path in (ROOT / "dist" / "local").glob("desks-*/*/own.json"):
     own = json.loads(path.read_text(encoding="utf-8"))
     desks[own["code"]] = own["figures"], json.loads((path.parent / "usual.json").read_text(encoding="utf-8"))["figures"]
+
+if not desks:
+    sys.exit("Run `npm run build` first. This script holds the pages of the 256 hospitals against the files.")
 
 draw = np.random.default_rng(20261224)
 same, differ, found, by_chance, spread, full = Counter(), [], Counter(), np.zeros(3), {}, Counter()

@@ -172,7 +172,7 @@ const sentences = {
   "Back": "Atrás",
   "We ask only what changes the number most.": "Solo preguntamos lo que más cambia la cifra.",
   "Why these?": "¿Por qué estas?",
-  "We tried several things people tell the NHS before the operation, and kept what changed the number most: three for each goal at most. Age is not one of them, because what somebody can do beforehand already says most of it. Where age still makes a difference, the answer says so.": "Probamos varias cosas que la gente cuenta al NHS antes de la operación y nos quedamos con las que más cambiaban la cifra: tres por objetivo como mucho. La edad no es una de ellas, porque lo que alguien puede hacer antes ya dice casi todo. Donde la edad todavía cambia algo, la respuesta lo dice.",
+  "We tried several things people tell the NHS before the operation, and kept what changed the number most: three for each goal at most. Age is not one of them. Below each answer you see what it was at four ages.": "Probamos varias cosas que la gente cuenta al NHS antes de la operación y nos quedamos con las que más cambiaban la cifra: tres por objetivo como mucho. La edad no es una de ellas. Debajo de cada respuesta puede ver cómo fue en cuatro grupos de edad.", // not read yet
   "Your answer stays on this page.": "Su respuesta se queda en esta página.",
   "The AI reads what you type and the goals on your list. Your answers about yourself never leave this page.": "La IA lee lo que usted escribe y los objetivos de su lista. Sus respuestas sobre usted nunca salen de esta página.",
   "Here are a hundred people who had {1}. When you tap, those who said the same step forward.": "Aquí hay cien personas que recibieron {1}. Cuando usted toque una respuesta, quienes dijeron lo mismo darán un paso al frente.",
@@ -1144,6 +1144,8 @@ const sentences = {
   "a study or an expert without a source": "un estudio o una persona experta sin fuente",
   "the word of a hospital or a doctor without a source": "palabras atribuidas a un hospital o a un médico, sin fuente",
   "a claim about risk without a source": "una afirmación sobre riesgos sin fuente",
+  "advice on a medicine, a wound or the first days without a source": "un consejo sobre un medicamento, una herida o los primeros días sin fuente", // not read yet
+  "something about your data that no AI can know": "algo sobre sus datos que ninguna IA puede saber", // not read yet
   "a sign called harmless without a source": "un síntoma que se da por inofensivo sin fuente",
   "a chance without a source": "una posibilidad sin fuente",
   "praise or blame without a source": "un elogio o una crítica sin fuente",
