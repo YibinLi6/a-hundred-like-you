@@ -8,7 +8,7 @@ const NEARLY = 0.1; // how far "about" may be off
 const NEARLY_COUNTED = 0.03; // the same for what the AI has worked out
 const NEARLY_NOW = 15; // the same for a time of day, in minutes
 const FEW = 5, MOST = 8; // so many amounts are tried in sums
-const MOST_TIMES = 31; // so many people or nights
+const FEW_TIMES = 5, MOST_TIMES = 31; // so many numbers of people or nights are tried, and none is larger
 
 const isSame = (one, other) => Math.abs(one - other) < 1e-6 * Math.max(1, Math.abs(other));
 const placesOf = (value) => (String(value).split(".")[1] ?? "").length;
@@ -37,6 +37,15 @@ export function namedBy(words, facts, isThing = false) {
   });
   return all.filter(({ isNamed, hits, thing }) => isNamed && (!isThing || thing.length) && !all.some((other) => other.thing.length > thing.length && hits.every((name) => other.hits.includes(name))))
     .sort((one, other) => other.score - one.score).map(({ fact }) => fact);
+}
+
+const kept = new WeakMap(); // A long answer asks the same for each of its figures.
+/** The facts of these kinds whose thing is named there. */
+function namedOf(words, facts, ...kinds) {
+  const all = kept.get(words) ?? new Map(), kind = kinds.join(" ");
+  if (!all.has(kind)) all.set(kind, namedBy(words, ofKind(facts, ...kinds)));
+  kept.set(words, all);
+  return all.get(kind);
 }
 
 /** All that comes out when up to three of these amounts are added, each once or as often as it can be paid. Of many amounts only two are added. */
@@ -74,14 +83,15 @@ function linesOf(total, all) {
 
 /** Prices: a sum, a part of one, what is left of the visitor's budget, or a price for each. */
 function isPrice(value, figure, { facts, said, theirs, words }) {
-  const all = ofKind(facts, "money"), here = namedBy(words, all), own = valuesOf(ofKind(said, "money"));
+  const all = ofKind(facts, "money"), here = namedOf(words, facts, "money"), own = valuesOf(ofKind(said, "money"));
   // "Tourist tax for the two of you: £4.80" is a price for each person and night. All pay it, so nobody has to name it.
   const isForEach = (fact) => fact.own.some((name) => FOR_EACH.test(name)), rates = valuesOf(all.filter(isForEach));
   const totals = namedBy(words, all.filter((fact) => fact.own.some((name) => TOTAL.test(name)))), prices = [...new Set([...own, ...valuesOf(totals), ...(rates.length > 2 ? [] : rates), ...valuesOf(here)])].slice(0, MOST);
-  const times = [...new Set([...countsIn([...said, ...theirs]), ...(says(figure, TWICE) ? [2] : [])])], often = [...new Set([...times, ...countsIn(ofKind(facts, "number", "time").filter(isForEach))])];
+  const counts = countsIn([...said.filter(({ sentence }) => sentence === figure.sentence), ...theirs, ...said]); // the nearest first
+  const times = [...new Set([...(says(figure, TWICE) ? [2] : []), ...counts])].slice(0, FEW_TIMES), often = [...new Set([...times, ...countsIn(ofKind(facts, "number", "time").filter(isForEach)).slice(0, FEW_TIMES)])];
   const oftenTwice = [...new Set([...often, ...often.flatMap((one) => often.map((other) => one * other))])];
   const sums = sumsOf(prices, (price) => (rates.includes(price) ? oftenTwice : times));
-  const parts = [...valuesOf([...ofKind(said, "percent", "share"), ...namedBy(words, ofKind(facts, "percent"))]), ...(says(figure, HALF) ? [50] : [])];
+  const parts = [...valuesOf([...ofKind(said, "percent", "share"), ...namedOf(words, facts, "percent")]), ...(says(figure, HALF) ? [50] : [])];
   const inNames = ofKind(facts, "number", "count").filter((fact) => fact.own.some((name) => isIn(words, name))); // "£14.20 a class", when a tool has 10 classes
   const named = all.filter(({ names }) => names.some((name) => isIn(words, name))); // "£5 cheaper on a Sunday": both prices of one thing
   const minus = (some, others) => some.flatMap((one) => others.map((other) => Math.abs(one - other)));
@@ -124,7 +134,7 @@ export function isWorkedOut(figure, { facts, said, theirs, words }) {
   const { kind, isAbout, values = [] } = figure;
   if (values.includes("few")) return false;
   if (kind === "money") return values.every((value) => value > 0 && isPrice(value, figure, { facts, said, theirs, words }));
-  const all = [...said, ...theirs], near = (wanted) => [...namedBy(words, ofKind(facts, wanted)), ...ofKind(all, wanted)];
+  const all = [...said, ...theirs], near = (wanted) => [...namedOf(words, facts, wanted), ...ofKind(all, wanted)];
   if (kind === "percent") { // "It was £40 and is £30 now, so 25% less"
     const prices = valuesOf(near("money"));
     return values.every((value) => prices.some((one) => prices.some((other) => other > one && fits(value, Math.round(100 * (1 - one / other)), isAbout, NEARLY_COUNTED))));
@@ -132,7 +142,7 @@ export function isWorkedOut(figure, { facts, said, theirs, words }) {
   // "All 12 places are free, so nine are left after the three of you."
   const here = valuesOf(ofKind(said.filter(({ sentence }) => sentence === figure.sentence), "number", "count", "time")), isRest = (value) => here.some((one) => here.some((other) => one - other === value));
   if (kind === "count" || kind === "number") { // 12 places, of which 9 are booked
-    const counts = namedBy(words, ofKind(facts, "number", "count"));
+    const counts = namedOf(words, facts, "number", "count");
     return values.length > 0 && values.every((value) => value > 0 && (isRest(value) || counts.some((one) => counts.some((other) => one.beside && one.beside === other.beside && one.values[0] - other.values[0] === value))));
   }
   if (!["time", "clock", "date"].includes(kind)) return false;
@@ -147,7 +157,7 @@ export function isWorkedOut(figure, { facts, said, theirs, words }) {
   }
   const known = [...new Set(ofKind(facts, "date").map(({ dates: [{ day, month, year }] }) => (year && month !== null ? dayNumber(year, month, day) : null)).filter(Boolean))];
   const daysIn = (list) => list.flatMap(({ dates, weekday }) => dates.map((date) => daysOf(date, dates.length > 1 ? undefined : weekday, known)));
-  const written = daysIn(ofKind(all, "date")), from = [...written, ...daysIn(ofKind(facts, "date").filter(({ names }) => names.includes("today"))), ...daysIn(namedBy(words, ofKind(facts, "date")))];
+  const written = daysIn(ofKind(all, "date")), from = [...written, ...daysIn(ofKind(facts, "date").filter(({ names }) => names.includes("today"))), ...daysIn(namedOf(words, facts, "date"))];
   if (kind === "time") {
     const [base, factor] = UNITS[figure.unit], often = valuesOf(ofKind(all, "number", "any", "count"));
     const between = from.flatMap((some, i) => from.slice(i + 1).flatMap((others) => some.flatMap((one) => others.map((other) => Math.abs(one - other))))), isBetween = (value) => between.some((days) => Math.abs((value * factor) / DAY - days) <= (factor > DAY ? 1 : 0)); // "three weeks from tomorrow"

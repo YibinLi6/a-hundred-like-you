@@ -109,11 +109,11 @@ export function check(text, { results = [], visitor = "", told = "", language = 
   let struck = figures.filter((figure) => !figure.isTalk && (!isGiven(figure, facts, figure) || isOfAnother(figure)) && !isTheirs(figure) && !isClosed(figure));
 
   // What the AI has worked out needs no source of its own. One result may be part of the next one.
+  const everywhere = [wordsOf(text), wordsOf(`${text} ${visitor}`)]; // "That is £18.45 with delivery": the mug may be named in another sentence, or only by the visitor
   for (let before = 0; before !== struck.length;) {
     before = struck.length;
     const said = figures.filter((figure) => !struck.includes(figure));
-    // "That is £18.45 with delivery": the mug may be named in another sentence, or only by the visitor.
-    struck = struck.filter((figure) => ![figure.words, wordsOf(text), wordsOf(`${text} ${visitor}`)].some((words) => [figure, figure.or].some((one) => one && isWorkedOut({ ...figure, ...one }, { facts, said, theirs, words }))));
+    struck = struck.filter((figure) => ![figure.words, ...everywhere].some((words) => [figure, figure.or].some((one) => one && isWorkedOut({ ...figure, ...one }, { facts, said, theirs, words }))));
   }
 
   const parts = [];
