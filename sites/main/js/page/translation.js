@@ -8,7 +8,7 @@
 
 import { bySentence } from "../../agents/by-sentence.js";
 import { adopt } from "./markup.js";
-import { drawAgain, drawCard } from "./original.js";
+import { drawAgain, drawCard, sayAgain } from "./original.js";
 
 const loaded = new Map(); // code > the language
 
@@ -51,5 +51,5 @@ export function combined(code, page, guide, questions, onCards = {}) {
     const others = guide.others(question);
     question.others?.forEach(({ text }, i) => inGuide(text.replace("{n}", "{1}"), others[i].replace("{n}", "{1}") + stop));
   }
-  return { code, ...page, sentences, drawCard, drawAgain };
+  return { code, ...page, sentences, drawCard, drawAgain, sayAgain };
 }

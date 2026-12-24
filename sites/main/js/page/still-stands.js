@@ -17,8 +17,8 @@ const noRest = (n) => (n === 1 ? t`It gave no answer about the other one. That s
 const howFar = ({ done, studies }) => t`CiteGuard has looked up ${done}\u00A0of\u00A0${studies.length}.`;
 
 /**
- * Asks about some studies. `box` has the button in it. It keeps its height until there is an answer, because whoever
- * taps twice must not hit what comes up from below. The button is gone by then, so what is said there gets the focus.
+ * Asks about some studies. `box` has the button in it. From now on it stays at least as high as it is, because whoever
+ * taps twice must not hit what comes up from below. The button is gone at once, so what is said there gets the focus.
  *
  * :param says: () => the element with the words
  */
@@ -28,7 +28,6 @@ async function ask({ citeGuard }, studies, box, says) {
   says().focus({ preventScroll: true });
   tell(t`CiteGuard is looking.`, () => citeGuard.now !== null);
   await asking;
-  box.style.minHeight = "";
   const words = says(), lines = words.querySelectorAll("p");
   tell([...(lines.length > 0 ? lines : [words])].map((one) => one.textContent).join(" "), () => !words.closest("[hidden]")); // they may have gone on to another scene
 }
@@ -40,6 +39,13 @@ export function stillStands(page) {
   const sheets = el("div", { class: "sheets", "aria-hidden": "true" }), says = el("div", { tabindex: "-1" });
   const button = el("button", { class: "btn line", type: "button", onClick: () => ask(page, sayStudies(visit, cards).open, element, () => says) });
   const element = el("section", { class: "still-stands" }, sheets, says, button);
+  let width = innerWidth;
+  /** The place where the button was stays empty after the answer, too: until they come here anew, or the window gets another width. */
+  const giveBack = () => { element.style.minHeight = ""; };
+  addEventListener("resize", () => {
+    if (innerWidth !== width) giveBack();
+    width = innerWidth;
+  });
 
   /** What came from a withdrawn study is off the page. That comes first, and it says why. */
   const sayGone = (gone) => [
@@ -71,6 +77,7 @@ export function stillStands(page) {
       cards = some;
       draw();
     },
+    giveBack,
   };
 }
 
@@ -85,6 +92,7 @@ export function onCard(page, card, question) {
   const first = el("div", { class: "withdrawn", tabindex: "-1" }), last = el("p", { class: "studies", tabindex: "-1" });
   const button = el("button", { class: "words", type: "button", onClick: async () => {
     await ask(page, sayStudies(visit, [card]).open, last, () => (last.hidden ? first : last));
+    last.style.minHeight = "";
     if (!last.hidden || !document.activeElement.matches("body")) return;
     first.focus({ preventScroll: true });
     first.scrollIntoView({ block: "nearest" });

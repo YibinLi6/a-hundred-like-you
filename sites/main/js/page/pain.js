@@ -72,7 +72,7 @@ export function pain(page) {
   const reader = aloud();
   const look = el("div", { class: "look" }, title.element, question, stand, el("div", { class: "go" }, next));
   fill(section, el("div", { class: "first" }, look, el("div", { class: "info" }, counted.element, everyone, listen)));
-  const high = heights({ look, stand, next, words: [title.element] });
+  const high = heights({ look, stand, next, answers: degrees, words: [title.element, question] });
   let run = 0;
 
   /** How bad the visitor's own pain is. The answer behind this view takes it in, too. */

@@ -155,7 +155,7 @@ export function troubleOlder(world) {
     await openSlips(page);
     const number = await titleOf(page);
     await page.getByRole("button", { name: "Ask both" }).click();
-    await page.getByText("The recovery desk did not answer, so I don’t know what it would say.").waitFor({ timeout: 25_000 }); // a frame has ten seconds to answer
+    await page.locator("#guide .sub", { hasText: "The recovery desk did not answer, so I don’t know what it would say." }).waitFor({ timeout: 25_000 }); // a frame has ten seconds to answer
     await caption(page);
     assert.equal(await titleOf(page), number);
     await page.getByRole("button", { name: "Everything said so far" }).click();
@@ -171,7 +171,7 @@ export function troubleOlder(world) {
     await page.locator("#say").press("Enter");
     await scene(page, "heard");
     assert.match(await caption(page), /^Our free AI can’t be reached just now\. .*I looked for key words in what you wrote\./);
-    await page.locator("#heard").getByRole("button", { name: /^Next/ }).click();
+    await page.locator("#heard").getByRole("button", { name: /^Yes, go on: / }).click();
     await scene(page, "about");
     for (const answer of ["No, not at all", "Yes", "A woman"]) {
       await page.getByRole("button", { name: answer, exact: true }).click();

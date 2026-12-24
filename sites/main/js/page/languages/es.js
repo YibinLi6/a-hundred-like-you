@@ -142,7 +142,7 @@ const sentences = {
   "You chose {1} things": "Ha elegido {1} cosas",
   "Under it is what people were asked.": "Debajo está lo que se preguntó a la gente.",
   "Under each is what people were asked.": "Debajo de cada una está lo que se preguntó a la gente.",
-  "Keep": "Esto sí",
+  "Is that right?": "¿Es así?", // not read yet
   "Not this": "Esto no",
   "Left out: {1}": "Quitado: {1}",
   "Put it back": "Volver a ponerlo",
@@ -155,9 +155,9 @@ const sentences = {
   "People were asked different things about each.": "Sobre cada una se hicieron preguntas distintas.",
   "No questions this time. Whatever people said before the operation, these numbers were much the same.": "Esta vez no hay preguntas. Dijera lo que dijera la gente antes de la operación, estas cifras eran casi iguales.",
   "No questions this time. Whatever people said before the operation, this number was much the same.": "Esta vez no hay preguntas. Dijera lo que dijera la gente antes de la operación, esta cifra era casi igual.",
-  "Next: 1 short question": "Siguiente: 1 pregunta corta",
-  "Next: {1} short questions": "Siguiente: {1} preguntas cortas",
-  "Next: how it went": "Siguiente: cómo les fue",
+  "Yes, go on: 1 short question": "Sí, seguir: 1 pregunta corta", // not read yet
+  "Yes, go on: {1} short questions": "Sí, seguir: {1} preguntas cortas", // not read yet
+  "Yes, show me how it went": "Sí, quiero ver cómo les fue", // not read yet
   "Something else": "Otra cosa",
   "Make a page for my appointment": "Hacer una hoja para mi cita",
   "Next: {1}": "Siguiente: {1}",
@@ -452,6 +452,8 @@ const sentences = {
 
   "Whom to show": "A quién mostrar",
   "People like you": "Personas como usted",
+  "{1}: {2}.": "{1}: {2}.", // not read yet
+  "{1} who started out the same": "{1} que empezaron igual", // not read yet
   "{1}: {2} of 100": "{1}: {2} de cada 100", // not read yet
   "Like your {1}": "Como su {1}",
   "Everyone": "Todas",
@@ -878,6 +880,7 @@ const sentences = {
   "What helps people with stairs after {1}?": "¿Qué ayuda con las escaleras después de {1}?",
   "How do people put on socks and shoes after {1}?": "¿Cómo se pone la gente los calcetines y los zapatos después de {1}?",
   "What helps people put on socks and tights after {1}?": "¿Qué ayuda a ponerse los calcetines o las medias después de {1}?",
+  "How many years does {1} last?": "¿Cuántos años dura {1}?",
   "How long does it take to get over {1}?": "¿Cuánto se tarda en recuperarse de {1}?",
   "How do people get on without {1}?": "¿Cómo le va a la gente sin {1}?", // not read yet
   "What helps people be pleased with {1}?": "¿Qué ayuda a que la gente quede contenta con {1}?", // not read yet
@@ -902,7 +905,8 @@ const sentences = {
   "Ask the guide, and it tells you what it says.": "Pregunte a la guía, y ella le dirá qué pone.",
   "Tried on:": "Se probó con:",
   "For:": "Para:", // not read yet
-  "Official advice.": "Consejo oficial.", // not read yet
+  "Advice from:": "Consejos de:", // not read yet
+  "{1} more": "{1} más", // not read yet
   "Keep in mind:": "Tenga en cuenta:",
   "{1}, {2} people": "{1}, {2} personas",
   "Ask: {1}": "Pregunte: {1}",
@@ -935,6 +939,7 @@ const sentences = {
   "Two other websites have answered.": "Otras dos páginas web han respondido.", // not read yet
   "{1} other websites have answered.": "Otras {1} páginas web han respondido.", // not read yet
   "Card {1} of {2}": "Ficha {1} de {2}", // not read yet
+  "Next card": "Siguiente ficha", // not read yet
   // What the recovery desk asks back. A tap sends the one sentence that stands there.
   "Will somebody be with you at home in the first days?": "¿Habrá alguien con usted en casa los primeros días?", // not read yet
   "Do you have stairs at home?": "¿Tiene escaleras en casa?", // not read yet
@@ -1232,7 +1237,6 @@ const sentences = {
   "somebody else's website": "una página web que no es nuestra",
   "The desk for answers from people operated on at {1}": "Nuestra página con las respuestas de las personas operadas en {1}",
   "It answered:": "Respondió:",
-  "{1}, {2} characters": "{1}, {2} caracteres",
   "No AI took part. This page sent the words, and the website found the answer by itself.": "No ha intervenido ninguna IA. Esta página envió las palabras, y la otra encontró la respuesta por sí sola.",
   "The AI gave no answer we could use. So this page sent the words without it, and the website found the answer by itself.": "La IA no dio ninguna respuesta que pudiéramos usar. Por eso esta página envió las palabras sin ella, y la otra encontró la respuesta por sí sola.",
   "Its exact words": "Sus palabras exactas",
@@ -1240,17 +1244,15 @@ const sentences = {
   "{1} call to an AI": "{1} consulta a una IA",
   "{1} calls to an AI": "{1} consultas a una IA",
   "The AI reads what you type.": "La IA lee lo que usted escribe.",
-  "{1} characters went out and {2} came back.": "Salieron {1} caracteres y volvieron {2}.",
-  "That is {1} tokens, the units AI companies charge by.": "Son {1} tokens, la unidad con la que cobran las empresas de IA.",
-  "That is about {1} tokens, the units AI companies charge by.": "Son unos {1} tokens, la unidad con la que cobran las empresas de IA.",
+  "All that went out and came back is {1} tokens, the units AI companies charge by.": "Todo lo que salió y volvió son {1} tokens, la unidad con la que cobran las empresas de IA.", // not read yet
+  "All that went out and came back is about {1} tokens, the units AI companies charge by.": "Todo lo que salió y volvió son unos {1} tokens, la unidad con la que cobran las empresas de IA.", // not read yet
   "No answer came back.": "No llegó ninguna respuesta.",
   "One of them got no answer.": "Una de ellas no recibió respuesta.",
   "{1} of them got no answer.": "{1} de ellas no recibieron respuesta.",
   "Guide": "Guía",
   "Goal finder": "Buscador de objetivos",
   "Sheet writer": "Redactor de la hoja",
-  "{1} characters, {2} seconds": "{1} caracteres, {2} segundos",
-  "{1} characters": "{1} caracteres",
+  "answered in {1} seconds": "respondió en {1} segundos", // not read yet
   "What went out": "Lo que se envió",
 
   // --- Which AI answers ---------------------------------------------------------------------------
@@ -1503,6 +1505,7 @@ const asTheirs = { "usted dijo": "yo dije", "usted": "mi {1}", "Usted": "Mi {1}"
 /** What a patient says or asks, when their daughter says it. */
 const fromMe = {
   "Para mi cita": "Para la cita de mi {1}",
+  "para mi cita": "para la cita de mi {1}",
   "Mi operación": "La operación de mi {1}",
   "Mi rodilla": "La rodilla de mi {1}",
   "Mi cadera": "La cadera de mi {1}",

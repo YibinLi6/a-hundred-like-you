@@ -3,7 +3,13 @@
 // A sentence from translate.js can stand wherever a text can. The page remembers where it shows one, so
 // that turn() can write it there in another language, while everything around it stays as it is.
 
-import { beside, Sentence } from "./translate.js";
+import { beside, Sentence, spokenNow } from "./translate.js";
+
+/**
+ * Where letters are large, a line ends between two words. A language without spaces says where that is, and ui.css lets
+ * it end nowhere else. The last is for a part of a headline that is an element of its own.
+ */
+const LARGE = "h1, h2, h3, h4, .t-title, .btn, .whole-words";
 
 const isText = (child) => typeof child === "string" || child instanceof Sentence;
 
@@ -34,13 +40,13 @@ export function el(tag, props = {}, ...children) {
     else if (name === "style") for (const [key, set] of Object.entries(value)) node.style.setProperty(key, set);
     else label(node, name, value === true ? "" : value);
   }
-  node.append(...useful(children).flatMap(nodesOf));
+  node.append(...nodesOf(children, node));
   return node;
 }
 
 /** Puts new content into an element and returns it. */
 export function fill(node, ...children) {
-  node.replaceChildren(...useful(children).flatMap(nodesOf));
+  node.replaceChildren(...nodesOf(children, node));
   return node;
 }
 
@@ -81,14 +87,25 @@ export function turn() {
   }
 }
 
+/** Here a line may end. If it weren't hidden, Chrome would tell a screen reader of a space. */
+const lineEnd = () => el("wbr", { "aria-hidden": "true" });
+
+function nodesOf(children, node) {
+  const isLarge = node.matches?.(LARGE);
+  const inWords = (piece) => {
+    const { atWords } = spokenNow();
+    return isLarge && atWords && typeof piece === "string" ? atWords(piece).flatMap((words, i) => (i > 0 ? [lineEnd(), words] : words)) : piece;
+  };
+  return useful(children).flatMap((child) => (child instanceof Sentence ? inNodes(child, inWords) : inWords(child)));
+}
+
 /** A sentence as nodes. The first is always a text, if only an empty one, and stays where it is for good. */
-function nodesOf(sentence) {
-  if (!(sentence instanceof Sentence)) return [sentence];
+function inNodes(sentence, inWords) {
   const start = document.createTextNode("");
   let rest = [];
   remember(start, "text", () => {
     for (const node of rest) node.remove();
-    const pieces = sentence.pieces;
+    const pieces = sentence.pieces.flatMap(inWords);
     start.data = typeof pieces[0] === "string" ? pieces.shift() : "";
     rest = pieces.map((piece) => (piece.pieces ? el("span", { lang: piece.lang }, piece.pieces) : piece.nodeType ? piece : document.createTextNode(piece.text ?? piece)));
     start.after(...rest);

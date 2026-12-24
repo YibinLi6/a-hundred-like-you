@@ -2,8 +2,7 @@
 //
 // n, all and the names of the worries are references such as [count:knee-kneel]: the page puts the
 // figure there. {n} stands for one, too. could is what people could do, when is when they were asked.
-// words and others are quotes of what the visitor wrote. "Keep" is the word on the page's button. It is
-// English for as long as the page itself does not speak the language (../page/languages/).
+// words and others are quotes of what the visitor wrote.
 
 const NEW = { knee: "a new knee", hip: "a new hip" };
 // How the age mattered, where it did.
@@ -95,9 +94,23 @@ export default {
   inEnglish: "This is in English. Without an AI I can't translate it.",
   byWords: "I looked for key words in what you wrote.",
   check: "Please check.",
-  keepRest: "Please keep what fits and drop the rest.",
+  leaveOut: "Leave out what doesn't fit, then go on.",
   nothingNew: "I looked for key words in what you wrote and found nothing new.",
   noGoal: "I found no goal in that. Please tap what matters to you, or say it in other words.",
+  // What a question holds besides, see ../what-else.js. The last of them is the name of a part of the page.
+  otherFigure: "Nobody can say from here how the other figure was counted.",
+  onlyThen: "After the operation people were asked only once, at about six months, so this can't say how it is earlier or later.",
+  whateverHealth: "These figures don't say how it goes with one illness or another. Your surgeon can tell you about somebody with your health.",
+  ownWords: "These are people's own answers, not what a doctor found, and nobody was asked why.",
+  abroad: "Only operations that the NHS in England paid for are counted here, so this can't say how it goes in another country.",
+  partial: "The records don't say which new knees were partial, so nobody can count that here. Your surgeon knows which one is meant.",
+  both: "This page counts operations, so somebody who had two done can be in here twice. The records don't say who that is.",
+  redone: "Only first operations are counted here, so this can't say how it goes when a new joint is replaced again.",
+  paid: "Only operations that the NHS paid for are counted here, wherever they were done.",
+  waiting: "Everybody counted here had the operation, so this can't say what waiting would do.",
+  whoAnswered: "Only people who answered both times are counted here, and nobody knows how the others did.",
+  ifTheyDidWorse: (worse, everyone) => `If they did as much worse as people who needed help with the form, it would be ${worse} of 100 for everyone, and not ${everyone}.`,
+  howSure: "There is more under \"How sure is this?\" on this page.",
   nobodyCounted: "Nobody counted that here. Your surgeon can tell you the risk for someone with your health.",
   lasts: "Nobody was asked how long a new joint lasts. Your surgeon can tell you what is known.",
   notOurs: "That is for you and your surgeon to decide. This page only shows how it went for others.",
@@ -129,7 +142,7 @@ export default {
   closest: ({ name }) => `The closest question is "${name.toLowerCase()}".`,
   whichJoint: "Is it about your knee or your hip?",
   choice: "Whether to have it is for you and your surgeon to decide.",
-  keep: (several) => (several ? "Please keep what fits." : "Please keep it if that is right."),
+  ifRight: "If that is right, go on.",
   nothingHeard: "I found nothing in that to count, so what do you want to be able to do again? If somebody needs help right now, call 999, or 111 if you are not sure.",
   thereAlready: "That is on the page already.",
   ofEveryone: "That is of everyone.",

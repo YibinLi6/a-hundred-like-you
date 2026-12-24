@@ -43,6 +43,9 @@ export default {
     myślałam/myślałem/liczyłam/liczyłem/spodziewałam/spodziewałem … więcej/lepiej/że | rozczarow*/zawied*/zniechęc*/smutn*/przygnęb*/nadziei/beznadziejn* | przed operacją | niż przed/przedtem/wcześniej | dlaczego/czemu tak`,
   alike: `ile mieli/mają/miały lat | w jakim wieku | w moim/tym/podobnym wieku | starsi/młodsi ode mnie/niż | jak ja | podobni/podobne/podobnych do mnie | ludzie/ludzi/osoby/osób tacy/takich/takie jak | pod jakim względem | kim są/byli | kto to są/był | mężczyźni czy/i | kobiety czy/i
     jak … wybrano/wybraliście/wybrani/dobrano/wybrane | wspólnego | ilu/ile ludzi/osób/pacjentów … pytano/zapytano/pytali*/odpowiedział*/zbadano | są/byli/ludzie/osoby jak moja/mój/ona/on`,
+  whether: `odpowiedni*/dobr*/właściw*/najlepsz*/wskazan* dla mnie/niej/niego/mamy/taty/kogoś/nas | dla mnie/niej/niego/mamy/taty/nas odpowiedni*/dobr*/właściw*/najlepsz*/wskazan* | to dla mnie/niej/niego/nas | dobry/dobrym/zły/złym/głupi/właściwy/odpowiedni pomysł/pomysłem/wybór/wyborem/moment/momentem/czas
+    mam/ma/mamy/iść się/na operować/zoperować/poddać/operację | iść/pójść/zdecydować na/się zabieg/operację/na | operować/zoperować/operuję/zoperuję się czy | nadaję/nadaje/nadajemy się do/na | ma/miałoby/miałaby sens | jest konieczna`,
+  opinion: "co by _ zrobił/zrobiła/zrobili/radził/radziła | co by zrobił/zrobiła | co radzicie/radzisz/sądzicie/sądzisz/myślicie/myślisz/doradzacie | co pan/pani/państwo radzi/sądzi/myśli/zrobiłby/zrobiłaby/doradza | na moim/jej/jego/naszym miejscu | jaka _ opinia",
   coward: "jestem/jest/że/być … tchórz*/głupi*/śmieszn*/egoist*/egoistycz*/histeryz*/mięczak* | tchórz*/tchórzem | przesadzam/histeryzuję",
   afraid: "boję/boi/boimy się | bardzo/tak się boję/boi | przeraż*/przestrasz*/panik*/strach*/lęk*",
 
