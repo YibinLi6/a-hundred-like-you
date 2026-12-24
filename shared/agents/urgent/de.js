@@ -36,10 +36,10 @@ const words = {
   die: `will/möchte/würde … sterben | will/möchte/mag … nicht mehr leben/aufwachen | will/möchte/denke … um*bringen | lebensmüde | Selbstmord*/Suizid*
     mir/sich das Leben nehmen | Leben beenden | tot sein | besser tot | keinen Sinn … leben`,
   harm: "mir/sich … etwas/was antun/anzutun | mich/sich selbst verletzen | mich/sich ritzen | selbstverletz*",
-  leg: "Wade … geschwollen/dick/rot/heiß | ein Bein … *geschwollen/dick* | Bein … geschwollen … schmerz*/weh/rot/heiß",
+  leg: "Wade … geschwollen/dick/rot/heiß | gestern … Wade … weh | Wade … gestern | ein Bein … *geschwollen/dick* | Bein … geschwollen … schmerz*/weh/rot/heiß",
   swollenJoint: "Knie/Hüfte … geschwollen/dick/rot/heiß",
   coughingBlood: "hust* … Blut | Blut … hust*",
-  wound: "Wunde/Narbe/Naht/Verband … nässt/eiter*/offen/aufgegangen/aufgerissen/blutet/riecht/stinkt/entzündet/nass/Flüssigkeit | Eiter",
+  wound: "Wunde/Narbe/Naht/Verband … nässt/eiter*/offen/aufgegangen/aufgerissen/blutet/riecht/stinkt/entzündet/nass/Flüssigkeit | Eiter | nicht auf … bluten",
   fever: "Fieber/Schüttelfrost | 38/39 Grad | Temperatur … 38/39 | Temperatur hat/habe | hat/habe Temperatur",
   cantPee: "kein/nicht … Wasser *lassen | nicht … wasserlassen | nicht … pinkeln/gepinkelt/urinieren",
 };

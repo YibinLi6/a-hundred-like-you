@@ -284,8 +284,8 @@ above, the guard strikes that. If it repeats it in other words, the guard lets i
 
 How much it catches: another AI helper, which had not seen the code, wrote 250 made-up sentences and 125
 honest ones in ten languages. We improved the guard with one half and only counted the other. Of the 117
-made-up sentences in that other half the page strikes or replaces 88, among them all 20 with a made-up figure.
-It struck none of the 52 honest ones. It is weakest with advice (5 of 13) and with stories about one person
+made-up sentences in that other half the page strikes or replaces 89, among them all 20 with a made-up figure.
+It struck none of the 52 honest ones. It is weakest with advice (6 of 13) and with stories about one person
 (9 of 15). `tests/guard/unseen.test.mjs` counts again with every change.
 
 ## Agents and tools

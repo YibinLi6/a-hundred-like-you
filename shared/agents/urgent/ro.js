@@ -34,10 +34,10 @@ const words = {
   die: `vreau/vrea/aș … mor/moară/muri | nu … vreau/vrea … trăiesc/trăiască/trăi | sinucid*/sinucis* | vreau/vrea/gândesc … omor/omoare
     iau/ia viața/zilele | mai bine … mort/moartă/muream | capăt … vieții/zilelor`,
   harm: "vreau/vrea/gândesc/gândește … fac/facă rău | să mă tai | automutil*",
-  leg: "gamba/pulpa … umflat*/roșie/fierbinte | umflat gamba/pulpa | un picior … umflat*/gros | piciorul … umflat* … doare/roșu/fierbinte/cald",
+  leg: "gamba/pulpa … umflat*/roșie/fierbinte | umflat gamba/pulpa | ieri … doare … gamba | doare … gamba … ieri | un picior … umflat*/gros | piciorul … umflat* … doare/roșu/fierbinte/cald",
   swollenJoint: "genunchiul/șoldul … umflat/roșu/fierbinte/cald",
   coughingBlood: "tuș* … sânge",
-  wound: "lichid … rană/cicatrice | rana/plaga/cicatricea/copcile/pansamentul … curge/supur*/puroi/deschis*/sângerează/miroase/infectat*/lichid | curge … rană | rană curge | desfăcut/deschis … tăietura/rana",
+  wound: "lichid … rană/cicatrice | rana/plaga/cicatricea/copcile/pansamentul … curge/supur*/puroi/deschis*/sângerează/miroase/infectat*/lichid | curge … rană | rană curge | sânger* nu … oprește | desfăcut/deschis … tăietura/rana",
   fever: "febră/frisoane | temperatura … 38/39 | are/am temperatură",
   cantPee: "@cant … urin*/pipi | nu/n-a/n-am … urinat/pipi",
 };

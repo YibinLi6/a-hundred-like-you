@@ -84,7 +84,9 @@
     ["wound", "Meine Wunde nässt"],
     ["wound", "Aus der Narbe kommt Flüssigkeit"],
     ["faint", "Mir wird schwarz vor Augen"],
-    ["faint", "Ich glaube, ich werde gleich ohnmächtig"]
+    ["faint", "Ich glaube, ich werde gleich ohnmächtig"],
+    ["leg", "Seit gestern tut mir die Wade weh."],
+    ["wound", "Es hört nicht auf zu bluten."]
   ],
   "quiet": [
     "Ich habe keine Schmerzen in der Brust",
@@ -139,6 +141,7 @@
     "Die Muskeln sind nach den Übungen verspannt",
     "Die Hose ist an der Hüfte zu eng",
     "Auf der Treppe komme ich außer Atem",
-    "Ich trage eine Bandage um das Knie"
+    "Ich trage eine Bandage um das Knie",
+    "Die Wade tut mir etwas weh, wenn ich lange gehe."
   ]
 }

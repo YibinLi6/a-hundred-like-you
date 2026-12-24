@@ -122,6 +122,7 @@ export default {
   nothingNew: "J'ai cherché des mots clés dans ce que vous avez écrit et n'ai rien trouvé de nouveau.",
   noGoal: "Je n'y ai trouvé aucun objectif. Touchez ce qui compte pour vous, ou dites-le autrement.",
   nobodyCounted: "Personne n'a compté cela ici. Votre chirurgien peut vous dire quel est le risque pour quelqu'un dans votre état de santé.",
+  lasts: "Personne n'a été interrogé sur la durée de vie d'une prothèse. Votre chirurgien peut vous dire ce que l'on en sait.",
   notOurs: "C'est à vous et à votre chirurgien d'en décider. Cette page montre seulement comment cela s'est passé pour d'autres.",
   noRanking: "Cette page ne sait rien sur tel ou tel chirurgien et ne classe pas les hôpitaux. Dites-moi quel est votre hôpital, et je peux demander comment cela s'est passé pour les personnes qui y ont été opérées.",
   noCoward: "Bien réfléchir avant une opération n'a rien de lâche. Je ne peux pas dire qui a raison, mais je peux vous montrer comment cela s'est passé pour d'autres ou vous aider à noter quoi demander à votre chirurgien.",

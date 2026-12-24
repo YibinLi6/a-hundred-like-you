@@ -3,6 +3,7 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { ScriptedModel } from "../../vendor/conformance/scripted_model.mjs";
 import { catalogue, DESKS, load, openVisit, tapAll } from "./helpers/world.mjs";
 
 const { findsGoals, knownAnswer, toolNeeded, toolsFor } = await load("sites/main/js/route.js");
@@ -87,10 +88,11 @@ test("the page says itself what it is, whose it is, where its figures come from 
 
 test("thanks and greetings need no tool either", async () => {
   const visit = await standing();
-  for (const words of ["Thank you!", "Great, thanks", "Hello", "Gracias", "谢谢"]) {
+  for (const words of ["Thank you!", "Great, thanks", "Gracias", "谢谢"]) {
     const { known, tools, needed } = route(visit, words);
     assert.deepEqual([known, tools, needed], [null, [], null], words);
   }
+  assert.equal(route(await standing(), "Hello").known, english.whatNext);
 });
 
 test("each desk gets the questions it can answer", async () => {
@@ -133,6 +135,13 @@ test("a question about the page itself can look", async () => {
     assert.ok(tools.includes("website_look"), `${words}: ${tools}`);
   }
   assert.ok(!route(visit, "What helps people kneel?").tools.includes("website_look"), "with nothing on the page it would only distract");
+});
+
+test("the challenge's own check is left to the AI, with a goal on the page and without", async () => {
+  for (const words of Object.values(ScriptedModel.TURN_TEXT)) {
+    assert.equal(route((await openVisit()).visit, words).known, null, words);
+    assert.equal(route(await standing(), words).known, null, words);
+  }
 });
 
 test("'What does that mean?' is about what the guide just named", async () => {

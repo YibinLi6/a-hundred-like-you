@@ -34,8 +34,11 @@ const AS_SAID = {
   "before the operation": "getting fit before the operation", "without the operation": "doing without the operation", further: "walking further", "more help": "getting more help",
 };
 const NEW_JOINT = { knee: "a new knee", hip: "a new hip" };
-const NO_CARD = "There is no card on this.";
-const REPLY = /^(?<none>There is no card on this\. What comes closest: )?(?<says>.+) Source: (?<source>.+), on \[[^\]]+\]\((?<url>https?:\/\/[^)\s]+)\)\.$/s;
+// How their replies are made stands in shared/agents/card-replies.js.
+const NO_CARD = "There is no card on this.", CLOSEST = `${NO_CARD} What comes closest: `;
+const CARD = /^(?<says>.+) Source: (?<source>.+), on \[[^\]]+\]\((?<url>https?:\/\/[^)\s]+)\)\.$/s;
+/** What a desk says about itself, or a call for help, with a link at the end. */
+const ITSELF = /^(?<says>[^[\]]+) (?:See|More on this:) \[[^\]]+\]\((?<url>https?:\/\/[^)\s]+)\)/;
 
 const oneLine = (text) => text.replace(/\s+/g, " ").trim();
 
@@ -64,11 +67,12 @@ export const generalRequest = ({ words }, who, typed, topics = []) =>
  * :param address: of that desk's site
  */
 export function readReply(who, reply, address) {
-  const { name } = OTHER_DESKS[who];
-  if (reply.trim() === NO_CARD) return { text: `${name} has nothing on that.`, url: null };
-  const { none, says, source, url } = REPLY.exec(reply.trim())?.groups ?? {};
+  const { name } = OTHER_DESKS[who], isClosest = reply.startsWith(CLOSEST);
+  if (reply.startsWith(NO_CARD) && !isClosest) return { text: `${name} has nothing on that.`, url: null };
+  const told = isClosest ? reply.slice(CLOSEST.length) : reply.trim();
+  const { says, source, url } = (CARD.exec(told) ?? ITSELF.exec(told))?.groups ?? {};
   if (!says || new URL(url).origin !== new URL(address).origin) return null;
-  return { text: `${none ? `${name} has nothing on exactly that. What comes closest:` : `${name} says:`} ${says} That is from ${source}.`, url };
+  return { text: `${isClosest ? `${name} has nothing on exactly that. What comes closest:` : `${name} says:`} ${says}${source ? ` That is from ${source}.` : ""}`, url };
 }
 
 /** Asks one of them, and returns what readReply makes of it. This throws when no answer comes. */
