@@ -61,6 +61,25 @@ test("a wish, a memory and somebody's garden are none of them", async () => {
   ]) assert.deepEqual(await kindsIn(text), [], text);
 });
 
+test("whoever doesn't drive is no driver, in ten languages", async () => {
+  for (const [drivers, others] of [
+    [["I drive to work every day.", "My wife doesn't drive, so I have to drive her.", "I don't drive at night, but I need the car.", "I can't manage without my car."], ["I don't drive.", "I don't drive at all, and my knee hurts.", "I no longer drive.", "I never learned to drive.", "We don't have a car.", "I manage without a car.", "My husband drives me to work."]],
+    [["Conduzco todos los días.", "Mi mujer no conduce, así que conduzco yo.", "Con esta rodilla ya no conduzco."], ["No conduzco.", "Tengo la rodilla mal y no conduzco.", "Yo ya no manejo.", "Nunca conduzco.", "No tengo coche.", "Vivo sin coche."]],
+    [["Ich fahre jeden Tag mit dem Auto.", "Meine Frau fährt kein Auto, aber ich brauche mein Auto.", "Ich komme ohne Auto nicht zurecht."], ["Ich fahre kein Auto.", "Ich fahre nicht mehr Auto.", "Ich fahre schon lange nicht mehr selbst Auto.", "Ich lebe ohne Auto.", "Ich brauche kein Auto.", "Mein Mann fährt mich jeden Tag mit dem Auto."]],
+    [["Je conduis tous les jours.", "Ma femme ne conduit pas, alors je conduis."], ["Je ne conduis pas.", "Je conduis pas.", "Je ne conduis plus.", "Je vis sans voiture."]],
+    [["Io guido ogni giorno.", "Mia moglie non guida, quindi io guido."], ["Io non guido.", "Non guido mai al lavoro.", "Vivo senza macchina."]],
+    [["Conduzo todos os dias.", "A minha mulher não conduz, por isso conduzo eu."], ["Não conduzo.", "Eu já não dirijo.", "Nunca dirijo.", "Vivo sem carro."]],
+    [["Jeżdżę samochodem do pracy.", "Żona nie prowadzi samochodu, więc muszę jeździć samochodem."], ["Nie jeżdżę samochodem.", "Nie prowadzę samochodu.", "Żyję bez samochodu."]],
+    [["Conduc în fiecare zi.", "Soția mea nu conduce, așa că eu conduc mașina."], ["Nu conduc mașina.", "Nu mai conduc.", "Trăiesc fără mașină."]],
+    [["Her gün araba kullanıyorum.", "Karım araba kullanmıyor, ben her gün araba kullanıyorum."], ["Araba kullanmıyorum.", "Artık araba kullanmıyorum.", "Hiç araba kullanmadım.", "Arabasız yaşıyorum."]],
+    [["我每天开车上班。", "我老婆不开车，都是我开车。", "我膝盖疼，不能开车了。"], ["我不开车。", "我不會開車。", "我已经不开车了。", "我从来没开过车。", "我没有车。"]],
+  ]) {
+    for (const text of drivers) assert.ok((await told(text)).drives, text);
+    for (const text of others) assert.equal((await told(text)).drives, undefined, text);
+  }
+  assert.deepEqual(await told("I don't drive. My son takes me.", [{ quote: "I don't drive", about: "has to drive" }]), {}, "whatever a small model makes of it");
+});
+
 test("a question tells nothing, but what comes before it does", async () => {
   assert.deepEqual(await kindsIn("When can I drive again? What if somebody lives alone?"), []);
   assert.deepEqual(await told("I live alone, can I still have it done?"), { alone: "I live alone" });

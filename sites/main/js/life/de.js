@@ -1,6 +1,6 @@
 // What people tell about their life beside their goals, in German. ../life.js says what the lines are for.
 export default {
-  quiet: "kümmere/kümmern/pflege/pflegen … garten/haus/hund/katze/blumen/enkel/enkelkinder/gräber/grab | allein/alleine … gehen/laufen/spazieren | gehen/laufen … allein/alleine",
+  quiet: "kümmere/kümmern/pflege/pflegen … garten/haus/hund/katze/blumen/enkel/enkelkinder/gräber/grab | allein/alleine … gehen/laufen/spazieren | gehen/laufen … allein/alleine | fahre/fährt/fahr … nachts/abends/dunkeln … auto | kann/könnte/darf … kein auto | fährt/fahren/bringt/bringen mich/uns",
   who: "tochter/töchter/sohn/söhne/mann/frau/partner/partnerin/schwester/bruder/nachbarin/nachbar/freundin/freund/familie/kinder/schwiegertochter/enkelin/jemand",
   month: ["januar/jänner", "februar", "märz/maerz", "april", "mai", "juni", "juli", "august", "september", "oktober", "november", "dezember"],
   now: "jetzt/heute/momentan/derzeit/aktuell | diese/nächste woche | diesen monat | in diesem monat | dieses wochenende | im moment | vor der/meiner op/operation | vor dem eingriff",
@@ -15,6 +15,8 @@ export default {
   upstairs: `schlafzimmer/bett/bad/badezimmer/toilette/wc/dusche … oben/stock/etage/obergeschoss/treppe | treppe/treppen … zum/zur/ins bad/schlafzimmer/toilette/bett/wohnung | ersten/zweiten/dritten/vierten/fünften/sechsten/obersten stock/stockwerk/etage/og | wohne/wohnt … im 1/2/3/4/5/6
     ohne/kein/keinen aufzug/lift/fahrstuhl | aufzug/lift/fahrstuhl … kaputt/defekt | treppen/treppe/stufen … im haus | haus … mit/viele/hat … treppen/stufen`,
   drives: "muss/müsste … auto/viel fahren | fahre/fährt … auto/arbeit | auto … angewiesen | wieder … auto/autofahren fahren | wieder autofahren/fahren | zur arbeit fahren/fahre | brauche/braucht … auto/führerschein | ohne … auto | auto … jeden tag",
+  noDriver: `kein auto | keinen wagen/führerschein | keine fahrerlaubnis | fahre/fährt/fahr … nicht/nie/niemals auto/selbst/selber | fahre/fährt/fahr … nicht/nie mehr auto/selbst/selber | nie/niemals auto/selbst gefahren | nie/niemals … führerschein/autofahren
+    auto/wagen/führerschein … verkauft/abgegeben/abgeschafft/weggegeben | autofahren … aufgegeben/aufgehört | lebe/leben/lebt … ohne auto | ohne auto zurecht/aus/klar`,
   works: `mein/meine/meinen/meiner/meinem/der/dem/neuen chef/chefin/arbeit/job/beruf/arbeitgeber/schicht/schichten | arbeite/arbeitet als/in/im/bei/noch/auf/am/an/voll/halbtags/nachts | berufstätig/selbstständig/selbständig | stehe/steht … tag/stunden | krankgeschrieben/krankschreibung
     wieder arbeiten gehen/können | wieder zur arbeit | bin/ist verkäuferin/verkäufer/krankenschwester/krankenpfleger/pflegerin/pfleger/altenpflegerin/altenpfleger/lehrerin/lehrer/erzieherin/erzieher/maurer/köchin/koch/kellnerin/kellner/busfahrer/postbote/briefträger/friseurin/friseur/landwirtin/landwirt/bäuerin/bauer/elektriker/tischler/putzfrau/handwerker`,
   worked: "rente/rentner/rentnerin/pensioniert/pension/pensionär/ruhestand/früher/war/ehemalige/ehemaliger",
