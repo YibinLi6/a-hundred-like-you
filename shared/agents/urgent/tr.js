@@ -51,8 +51,8 @@ const names = {
 };
 const say = {
   start: "Yazdığınız belirti: {sign}. Bu şu anda oluyorsa",
-  999: "999'u arayın.", "999 or A&E": "999'u arayın ya da acil servise (A&E) gidin.",
-  111: "gece ya da gündüz 111'i arayın.", "111 or GP": "aile hekiminizden (GP) acil randevu isteyin ya da 111'i arayın.",
+  999: "999'u arayın.", "999 or A&E": "999'u arayın ya da acil servise (A&E) gidin. Arabayı kendiniz kullanmayın.",
+  111: "gece ya da gündüz 111'i arayın. Kendinizi çok kötü hissederseniz 999'u arayın.", "111 or GP": "aile hekiminizden (GP) acil randevu isteyin ya da 111'i arayın. Kendinizi çok kötü hissederseniz 999'u arayın.",
   end: "Bu sayfa bekleyebilir. Birleşik Krallık dışındaysanız kendi acil numaranızı arayın.",
   alone: "Yazdıklarınızda şu var: {sign}. Lütfen bununla yalnız kalmayın. Şu anda bir şey olabilecekse hemen 999'u arayın. Samaritans'ı da 116 123'ten arayabilirsiniz, ücretsizdir ve gece gündüz açıktır. Ya da 111'i arayıp ruh sağlığı seçeneğini (mental health) seçin.",
 };

@@ -43,15 +43,16 @@ const words = {
 const names = {
   chest: "胸痛", breath: "呼吸困难", attack: "中风或心脏病发作", throat: "嘴唇、舌头或喉咙肿胀",
   confusion: "意识混乱或说话不清", faint: "昏倒", colour: "皮肤或嘴唇发青、发灰或苍白", rash: "按压后不褪色的皮疹",
-  heart: "心跳非常快", overdose: "服药过量", hipOut: "髋关节可能脱位", fall: "严重摔倒", die: "想死的念头", harm: "伤害自己的念头",
-  legAfterFall: "摔倒后腿不能受力", legTurned: "一条腿看起来变短或扭转", hipCantStand: "髋部突然不能受力", wrong: "情况很严重",
-  leg: "一条腿肿胀", coughingBlood: "咳血", hotJoint: "关节肿胀并发烧", wound: "伤口渗液或裂开", fever: "手术后发烧", cantPee: "无法排尿",
+  heart: "心跳非常快", overdose: "服药过量", hipOut: "髋关节可能脱位", fall: "一次严重的摔倒", die: "想死的念头", harm: "伤害自己的念头",
+  legAfterFall: "摔倒后腿撑不住身体", legTurned: "一条腿看起来变短了或歪了", hipCantStand: "髋部突然撑不住身体", wrong: "感觉情况很严重",
+  leg: "一条腿肿胀", coughingBlood: "咳血", hotJoint: "关节肿胀并发烧", wound: "伤口渗液或裂开", fever: "手术后发烧", cantPee: "小便解不出来",
 };
 const say = {
-  start: "您提到了{sign}。如果现在正在发生，",
-  999: "请拨打 999。", "999 or A&E": "请拨打 999 或前往急诊室（A&E）。",
-  111: "请拨打 111，白天夜里都可以。", "111 or GP": "请向您的家庭医生（GP）要求紧急预约，或拨打 111。",
+  between: "", // no space between two sentences
+  start: "您提到了{sign}。如果现在就有这种情况，",
+  999: "请拨打999。", "999 or A&E": "请拨打999或去急诊（A&E）。不要自己开车。",
+  111: "请拨打111，白天夜里都可以。如果感觉很不舒服，请拨打999。", "111 or GP": "请向家庭医生（GP）要求紧急看诊，或拨打111。如果感觉很不舒服，请拨打999。",
   end: "这个网页可以等。如果您不在英国，请拨打当地的急救电话。",
-  alone: "您提到了{sign}。请不要一个人扛着。如果现在可能会出事，请立即拨打 999。您也可以拨打 Samaritans 的电话 116 123，免费，白天夜里都可以；或者拨打 111，选择心理健康（mental health）选项。",
+  alone: "您提到了{sign}。请不要一个人扛着。如果现在可能会出事，请马上拨打999。您也可以拨打Samaritans的电话116 123，免费，白天夜里都有人接听；或拨打111，选择心理健康（mental health）选项。",
 };
 export default { words, names, say };

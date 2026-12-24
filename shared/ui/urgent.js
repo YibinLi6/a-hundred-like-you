@@ -13,7 +13,9 @@ const numbersOf = ({ call, also, lines }) => [...new Set([...also.map((one) => o
 
 /** Someone who writes of wanting to die needs people to talk to, not an alarm: who answers, and where. */
 const helplines = ({ call, also }) => el("div", { class: "helplines" },
-  [...also, { name: t`If something could happen now`, call }].map(({ name, call: number }) => dial(number, [el("b", {}, number), name])));
+  [...also, { name: t`If something could happen now`, call }].map(({ name, call: number }) => dial(number, [el("b", {}, number), NAMES[name] ?? name])));
+/** The Samaritans have the same name everywhere. */
+const NAMES = { "NHS 111, mental health option": t`NHS 111, mental health option` };
 
 /** What the notice says, in the visitor's language first and then in English. The numbers in it dial, too, unless they stand `above`. */
 const sentences = ({ lines, alone }, above) => lines.map(({ lang, text }, line) => el("p", { class: alone || line ? "t-lead" : "t-head", id: `urgent-${line}`, lang },

@@ -944,6 +944,7 @@ const sentences = {
   "Call {1}": "Llamar al {1}",
   "Call {1} now": "Llame ahora al {1}",
   "Please talk to someone now": "Hable con alguien ahora, por favor",
+  "NHS 111, mental health option": "NHS 111, opción de salud mental (mental health)",
   "If something could happen now": "Si algo pudiera pasar ahora mismo",
   "Go on with this page": "Seguir con esta página",
   "It is not happening now. Go on": "No está pasando ahora. Seguir",

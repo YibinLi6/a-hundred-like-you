@@ -52,8 +52,8 @@ const names = {
 };
 const say = {
   start: "Vous avez mentionné {sign}. Si cela se passe maintenant,",
-  999: "appelez le 999.", "999 or A&E": "appelez le 999 ou allez aux urgences (A&E).",
-  111: "appelez le 111, de jour comme de nuit.", "111 or GP": "demandez un rendez-vous urgent chez votre médecin (GP) ou appelez le 111.",
+  999: "appelez le 999.", "999 or A&E": "appelez le 999 ou allez aux urgences (A&E). Ne conduisez pas vous-même.",
+  111: "appelez le 111, de jour comme de nuit. Si vous vous sentez très mal, appelez le 999.", "111 or GP": "demandez un rendez-vous urgent chez votre médecin (GP) ou appelez le 111. Si vous vous sentez très mal, appelez le 999.",
   end: "Cette page peut attendre. Hors du Royaume-Uni, appelez votre numéro d'urgence.",
   alone: "Vous avez parlé de quelque chose de grave : {sign}. Ne restez pas sans aide. Si quelque chose peut arriver maintenant, appelez tout de suite le 999. Vous pouvez aussi appeler les Samaritans au 116 123, gratuitement, jour et nuit, ou le 111 et choisir l'option santé mentale (mental health).",
 };

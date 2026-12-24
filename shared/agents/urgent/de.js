@@ -52,8 +52,8 @@ const names = {
 };
 const say = {
   start: "Sie haben etwas Ernstes erwähnt: {sign}. Wenn das jetzt so ist,",
-  999: "rufen Sie 999 an.", "999 or A&E": "rufen Sie 999 an oder gehen Sie in die Notaufnahme (A&E).",
-  111: "rufen Sie 111 an, bei Tag oder Nacht.", "111 or GP": "bitten Sie Ihre Hausarztpraxis (GP) um einen dringenden Termin oder rufen Sie 111 an.",
+  999: "rufen Sie 999 an.", "999 or A&E": "rufen Sie 999 an oder gehen Sie in die Notaufnahme (A&E). Fahren Sie nicht selbst.",
+  111: "rufen Sie 111 an, bei Tag oder Nacht. Wenn es Ihnen sehr schlecht geht, rufen Sie 999 an.", "111 or GP": "bitten Sie Ihre Hausarztpraxis (GP) um einen dringenden Termin oder rufen Sie 111 an. Wenn es Ihnen sehr schlecht geht, rufen Sie 999 an.",
   end: "Diese Seite kann warten. Außerhalb Großbritanniens rufen Sie Ihre eigene Notrufnummer an.",
   alone: "Sie haben über {sign} geschrieben. Bitte bleiben Sie damit nicht allein. Wenn jetzt etwas passieren könnte, rufen Sie sofort 999 an. Sie können auch die Samaritans unter 116 123 anrufen, kostenlos, Tag und Nacht, oder 111 und dort die Auswahl für psychische Gesundheit (mental health).",
 };

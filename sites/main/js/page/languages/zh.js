@@ -895,6 +895,7 @@ const sentences = {
   "Call {1}": "拨打{1}",
   "Call {1} now": "请马上拨打{1}",
   "Please talk to someone now": "请现在就找人谈谈",
+  "NHS 111, mental health option": "NHS 111，心理健康（mental health）选项",
   "If something could happen now": "如果现在就有危险",
   "Go on with this page": "继续使用本页",
   "It is not happening now. Go on": "现在没有这种情况，继续",

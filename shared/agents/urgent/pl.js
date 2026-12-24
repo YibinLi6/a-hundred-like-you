@@ -51,8 +51,8 @@ const names = {
 };
 const say = {
   start: "Wspomniany objaw: {sign}. Jeśli to dzieje się teraz,",
-  999: "proszę zadzwonić pod 999.", "999 or A&E": "proszę zadzwonić pod 999 lub jechać na ostry dyżur (A&E).",
-  111: "proszę zadzwonić pod 111, w dzień lub w nocy.", "111 or GP": "proszę poprosić o pilną wizytę u lekarza (GP) lub zadzwonić pod 111.",
+  999: "proszę zadzwonić pod 999.", "999 or A&E": "proszę zadzwonić pod 999 lub jechać na ostry dyżur (A&E). Proszę nie siadać za kierownicą.",
+  111: "proszę zadzwonić pod 111, w dzień lub w nocy. Przy bardzo złym samopoczuciu proszę zadzwonić pod 999.", "111 or GP": "proszę poprosić o pilną wizytę u lekarza (GP) lub zadzwonić pod 111. Przy bardzo złym samopoczuciu proszę zadzwonić pod 999.",
   end: "Ta strona może poczekać. Poza Wielką Brytanią proszę zadzwonić pod własny numer alarmowy.",
   alone: "W wiadomości jest coś ważnego: {sign}. Proszę nie zostawać z tym bez pomocy. Jeśli coś może się stać teraz, proszę od razu zadzwonić pod 999. Można też zadzwonić do Samaritans, 116 123, bezpłatnie, w dzień i w nocy, albo pod 111 i wybrać opcję zdrowia psychicznego (mental health).",
 };
