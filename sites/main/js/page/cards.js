@@ -13,7 +13,6 @@ import { clothes } from "./desk.js";
 import { letters } from "./letters.js";
 import { NARROW } from "./narrow.js";
 import { aboutTrying } from "./notes.js";
-import { sowing } from "./sowing.js";
 import { DESKS, fromMe } from "./wording.js";
 
 const CAN_CALL = matchMedia("(hover: none) and (pointer: coarse)"); // as in answer.css
@@ -202,17 +201,28 @@ export function weeks(page) {
     else signsFor = null;
   }
 
-  const garden = sowing(page);
-  const { draw: drawCards } = shelf(page, "recovery", (question, cards, fold) => {
+  // What could be sown then stands beside the first cards of this desk, and comes along with them. It is one thing more:
+  // where it can't be loaded, nothing else is missing.
+  let garden = null, opening = null, now = null;
+  const openGarden = () => (opening ??= import("./sowing.js").then(({ sowing }) => {
+    garden = sowing(page);
+    garden.draw(now);
+  }, () => { opening = null; }));
+
+  const { draw: drawCards } = shelf(page, "recovery", async (question, cards, fold) => {
     theirs.hidden = cards.length === 0;
     if (theirs.hidden) return;
     const steps = [...cards].sort((one, other) => ORDER.indexOf(one.when) - ORDER.indexOf(other.when));
-    fill(list, el("div", { class: "weeks" }, steps.map((card) => recoveryCard(card, { fold, hasAi: agents.mode !== "none" })), garden.beside(steps)));
+    const row = fill(el("div", { class: "weeks" }), steps.map((card) => recoveryCard(card, { fold, hasAi: agents.mode !== "none" })));
+    fill(list, row);
+    if (!garden) await openGarden();
+    if (garden) row.append(garden.beside(steps));
   });
   return {
     element,
     draw(answer) {
-      garden.draw(answer);
+      now = answer;
+      garden?.draw(answer);
       drawCards(answer);
       drawSigns(answer.question);
     },
