@@ -8,7 +8,7 @@ import test from "node:test";
 import { neighbour, openIn } from "../../agents/helpers/neighbour.mjs";
 import { hears, listen } from "../helpers/ears.mjs";
 import { visitWith } from "../helpers/visits.mjs";
-import { boxes, caption, openPage, scene, textOf, titleOf } from "../helpers/window.mjs";
+import { boxes, caption, openPage, scene, textOf } from "../helpers/window.mjs";
 import { withCards } from "./cards.mjs";
 
 const CLOCK = neighbour({ url: "https://wbavon.github.io/sow-clock/sow_clock" }), PAGE = "https://wbavon.github.io/sow-clock/";
@@ -76,8 +76,7 @@ export function sowing(world) {
       }
 
       const answer = async () => {
-        await page.locator("#found blockquote").waitFor();
-        assert.equal(await titleOf(page), "Two other websites have answered.");
+        await page.locator("#found h1", { hasText: "Two other websites have answered." }).waitFor(); // after a reload they come back one by one
         assert.equal(await textOf(page, "#found blockquote"), LIST);
         assert.match(await textOf(page, "#found .quoted"), /^Sow Clock is somebody else's website\. We don't run it and haven't checked it\. .+ The guide asked: What does your catalog say can be sown outdoors in May .+ first harvest\.$/);
         assert.equal(await textOf(page, "#found h3"), "Kneeling on a new knee for the first time", "the card that says when");
