@@ -63,7 +63,7 @@ describe("what a hospital's desk doesn't know", FROM_RECORDS, () => {
     await page.click("#asked");
     const list = (await page.locator("dialog[open]").innerText()).replace(/\s+/g, " ");
     assert.ok(list.includes("The recovery desk, our own website, with official advice") && list.includes(GETTING_READY), list);
-    assert.ok(list.includes(`, ${GETTING_READY.length} characters`) && list.includes("No AI took part."), list);
+    assert.ok(list.includes("No AI took part."), list);
   }));
 
   test("who says yes for today is not asked again, but only for that desk", () => visit(LARGE, WIDE, async (page) => {

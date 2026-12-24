@@ -1157,7 +1157,6 @@ const sentences = {
   "somebody else's website": "una página web que no es nuestra",
   "The desk for answers from people operated on at {1}": "Nuestra página con las respuestas de las personas operadas en {1}",
   "It answered:": "Respondió:",
-  "{1}, {2} characters": "{1}, {2} caracteres",
   "No AI took part. This page sent the words, and the website found the answer by itself.": "No ha intervenido ninguna IA. Esta página envió las palabras, y la otra encontró la respuesta por sí sola.",
   "The AI gave no answer we could use. So this page sent the words without it, and the website found the answer by itself.": "La IA no dio ninguna respuesta que pudiéramos usar. Por eso esta página envió las palabras sin ella, y la otra encontró la respuesta por sí sola.",
   "Its exact words": "Sus palabras exactas",
@@ -1165,17 +1164,15 @@ const sentences = {
   "{1} call to an AI": "{1} consulta a una IA",
   "{1} calls to an AI": "{1} consultas a una IA",
   "The AI reads what you type.": "La IA lee lo que usted escribe.",
-  "{1} characters went out and {2} came back.": "Salieron {1} caracteres y volvieron {2}.",
-  "That is {1} tokens, the units AI companies charge by.": "Son {1} tokens, la unidad con la que cobran las empresas de IA.",
-  "That is about {1} tokens, the units AI companies charge by.": "Son unos {1} tokens, la unidad con la que cobran las empresas de IA.",
+  "All that went out and came back is {1} tokens, the units AI companies charge by.": "Todo lo que salió y volvió son {1} tokens, la unidad con la que cobran las empresas de IA.", // not read yet
+  "All that went out and came back is about {1} tokens, the units AI companies charge by.": "Todo lo que salió y volvió son unos {1} tokens, la unidad con la que cobran las empresas de IA.", // not read yet
   "No answer came back.": "No llegó ninguna respuesta.",
   "One of them got no answer.": "Una de ellas no recibió respuesta.",
   "{1} of them got no answer.": "{1} de ellas no recibieron respuesta.",
   "Guide": "Guía",
   "Goal finder": "Buscador de objetivos",
   "Sheet writer": "Redactor de la hoja",
-  "{1} characters, {2} seconds": "{1} caracteres, {2} segundos",
-  "{1} characters": "{1} caracteres",
+  "answered in {1} seconds": "respondió en {1} segundos", // not read yet
   "What went out": "Lo que se envió",
 
   // --- Which AI answers ---------------------------------------------------------------------------

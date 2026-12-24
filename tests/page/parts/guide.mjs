@@ -200,7 +200,7 @@ export function guide(world) {
     await page.locator("#asked").click();
     const log = await textOf(page, "dialog.asked");
     assert.match(log, /1 other website /);
-    assert.ok(log.includes(`The evidence desk, our own website about what research has found ${at}, ${request.length} characters ${request} It answered: `));
+    assert.ok(log.includes(`The evidence desk, our own website about what research has found ${at} ${request} It answered: `));
     assert.doesNotMatch(log, /\[\w+\]/, "a short name for a card is a riddle to a visitor");
 
     // Its page and its card are one tap away, and so are the exact words that came back.
@@ -288,7 +288,7 @@ export function guide(world) {
     kept.agents.log = ["Beans.", "[…] Beans."].map((text, i) => ({ ...entry, id: i + 1, reply: { text, shown: [] } }));
     const page = await openPage(t, world.sites, { kept, place: KNEELING });
     await page.locator("#asked").click();
-    assert.match(await textOf(page, "dialog.asked"), /1 other website \d\d:\d\d A clock for gardeners, somebody else's website\. We don't run it and haven't checked it\. clock\.example, 25 characters What can be sown in June\? It answered: Beans\. \d\d:\d\d /);
+    assert.match(await textOf(page, "dialog.asked"), /1 other website \d\d:\d\d A clock for gardeners, somebody else's website\. We don't run it and haven't checked it\. clock\.example What can be sown in June\? It answered: Beans\. \d\d:\d\d /);
     assert.equal(await page.locator("dialog.asked").getByRole("link", { name: "A clock for gardeners" }).first().getAttribute("href"), "https://clock.example/page/");
     const [whole, cut] = await page.locator("dialog.asked .stack .stack").allInnerTexts();
     assert.match(whole, /It answered: Beans\.$/);

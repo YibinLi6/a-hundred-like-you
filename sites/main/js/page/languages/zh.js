@@ -1106,7 +1106,6 @@ const sentences = {
   "somebody else's website": "别人的网站",
   "The desk for answers from people operated on at {1}": "我们为{1}做的网页，内容是在那里做过手术的人的回答",
   "It answered:": "它回答说：",
-  "{1}, {2} characters": "{1}，{2}个字符",
   "No AI took part. This page sent the words, and the website found the answer by itself.": "没有用到AI。本页发出了这些文字，对方的网站自己找到了答案。",
   "The AI gave no answer we could use. So this page sent the words without it, and the website found the answer by itself.": "AI没有给出我们能用的回答。所以本页没有用AI，直接发出了这些文字，对方的网站自己找到了答案。",
   "Its exact words": "它的原话",
@@ -1114,17 +1113,15 @@ const sentences = {
   "{1} call to an AI": "向AI发送了{1}次",
   "{1} calls to an AI": "向AI发送了{1}次",
   "The AI reads what you type.": "AI会读您写的内容。",
-  "{1} characters went out and {2} came back.": "发出{1}个字符，收回{2}个。",
-  "That is {1} tokens, the units AI companies charge by.": "也就是{1}个词元（token），AI公司按它计费。",
-  "That is about {1} tokens, the units AI companies charge by.": "大约是{1}个词元（token），AI公司按它计费。",
+  "All that went out and came back is {1} tokens, the units AI companies charge by.": "发出和收回的全部内容是{1}个词元（token），AI公司按它计费。", // not read yet
+  "All that went out and came back is about {1} tokens, the units AI companies charge by.": "发出和收回的全部内容大约是{1}个词元（token），AI公司按它计费。", // not read yet
   "No answer came back.": "没有收到回答。",
   "One of them got no answer.": "其中一次没有收到回答。",
   "{1} of them got no answer.": "其中{1}次没有收到回答。",
   "Guide": "助手",
   "Goal finder": "找目标的助手",
   "Sheet writer": "写问题单的助手",
-  "{1} characters, {2} seconds": "{1}个字符，{2}秒",
-  "{1} characters": "{1}个字符",
+  "answered in {1} seconds": "{1}秒后回答", // not read yet
   "What went out": "发出了什么",
 
   // --- Which AI answers ---------------------------------------------------------------------------
