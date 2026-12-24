@@ -217,11 +217,12 @@ export function guide(world) {
     assert.ok(log.includes(`The evidence desk, our own website about what research has found ${at} ${request} It answered: `));
     assert.doesNotMatch(log, /\[\w+\]/, "a short name for a card is a riddle to a visitor");
 
-    // Its card is one tap away, and so are the exact words that came back.
+    // Its page and its card are one tap away, and so are the exact words that came back.
     const answered = page.locator("dialog.asked .stack .stack").last();
+    assert.equal(await answered.getByRole("link", { name: "The evidence desk" }).getAttribute("href"), `${world.sites.origins.evidence}/`);
     await answered.getByText("Its exact words").click();
     assert.match(await answered.innerText(), /\[E\d\d\]/);
-    const link = answered.getByRole("link").first(), title = await link.innerText();
+    const link = answered.locator("p", { hasText: "It answered:" }).getByRole("link").first(), title = await link.innerText();
     await link.click();
     await scene(page, "found");
     assert.equal(await page.locator("dialog.asked[open]").count(), 0);

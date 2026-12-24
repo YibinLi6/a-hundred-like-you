@@ -30,6 +30,11 @@
     "in": ["kit/README.md"]
   },
   {
+    "number": "35 people and 3 of 100",
+    "source": "An example worked out from the rounding in kit/lib/own.js: 33 to 37 people, and 2.5 to 3.5 of 100 of them, is one person. tests/kit/attack.test.mjs checks it",
+    "in": ["kit/README.md"]
+  },
+  {
     "number": "20,000 cells",
     "source": "The largest table the kit makes (MOST_CELLS in kit/lib/catalogue.js)",
     "in": ["kit/README.md"]

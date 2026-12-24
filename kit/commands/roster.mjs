@@ -3,7 +3,7 @@ import { isId, isNoise, MOST_NOISE } from "../lib/fields.js";
 import { checkShared } from "../lib/key-files.js";
 import { fingerprint } from "../lib/keys.js";
 import { PlainError } from "../lib/plain-error.js";
-import { listNumber, makeRoster, parseFile } from "../lib/region.js";
+import { checkLeftOut, listNumber, makeRoster, parseFile } from "../lib/region.js";
 import { nameFrom, shown } from "../lib/text.js";
 import { jsonBytes, readText, writeWhole } from "./files.mjs";
 import { readOptions } from "./options.mjs";
@@ -46,6 +46,7 @@ export async function run(args) {
   }));
   const catalogue = parseCatalogue(await readText(values.catalogue, "The catalogue"));
   const roster = await makeRoster({ id: values.region, name, label, catalogue: await catalogueHash(catalogue), noise, desks });
+  checkLeftOut(roster, catalogue);
   await writeWhole(values.out, jsonBytes(roster));
 
   const lines = await Promise.all(roster.desks.map(async (desk) => `  ${desk.code.padEnd(8)} ${await fingerprint(desk)}  ${desk.name}`));

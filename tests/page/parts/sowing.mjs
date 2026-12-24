@@ -111,9 +111,11 @@ export function sowing(world) {
   });
 
   test("it stands next to the advice on kneeling, and nowhere else", async (t) => {
+    // It comes once the agents have loaded. Then the button for the AI says that it is on.
     const shows = async (options) => {
       const page = await openPage(t, world.sites, { ...PHONE, ...options });
       await withCards(page);
+      await page.locator("#ai", { hasText: /: on$/ }).waitFor();
       await page.waitForLoadState("networkidle");
       return page.locator(HERS).isVisible();
     };
