@@ -52,7 +52,7 @@ export function wrong(page) {
     fill(well, el("h3", { class: "t-head" }, joint === "knee" ? t`${better} of 100 said their knee was much better than before.` : t`${better} of 100 said their hip was much better than before.`),
       el("p", {}, t`${little} more said a little better. ${not} said the same or worse.`), crowd);
     fill(ill, el("h3", { class: "t-head" }, t`What went wrong for some`),
-      el("ul", {}, lines.map((one) => { from += one.count; return row(one, from - one.count); })),
+      el("ul", { role: "list", "aria-label": t`Of 100 people` }, lines.map((one) => { from += one.count; return row(one, from - one.count); })),
       el("p", {}, t`Of 100 people. One person can be in more than one line.`));
     element.hidden = false;
     gather();

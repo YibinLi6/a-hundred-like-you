@@ -163,9 +163,9 @@ test("the links to our source code appear as soon as its address is published", 
     faults.set(epoch, (bytes) => Buffer.from(JSON.stringify({ ...JSON.parse(bytes), source })));
     return (await open(t)).locator("[data-source]").evaluateAll((all) => all.map((link) => (link.checkVisibility() ? link.href : "hidden")));
   };
-  assert.deepEqual(await linksWith(undefined), Array(6).fill("hidden"));
+  assert.deepEqual(await linksWith(undefined), Array(7).fill("hidden"));
   const source = "https://example.org/somebody/a-hundred-like-you";
-  assert.deepEqual(await linksWith(source), [`${source}/blob/HEAD/docs/KIT-REVIEW.md`, ...["unseen-year.md", "unseen_year.py", "results/unseen_year.json"].map((file) => `${source}/commits/HEAD/research/${file}`), source, `${source}/tree/HEAD/research`]);
+  assert.deepEqual(await linksWith(source), [`${source}/blob/HEAD/docs/KIT-REVIEW.md`, `${source}/blob/HEAD/review/attack.md`, ...["unseen-year.md", "unseen_year.py", "results/unseen_year.json"].map((file) => `${source}/commits/HEAD/research/${file}`), source, `${source}/tree/HEAD/research`]);
 });
 
 test("whoever asked for less movement sees none", { skip }, async (t) => {

@@ -4,6 +4,7 @@
 
 import { readReference } from "../guard/references.js";
 import { hospitalsIn, nameWords, placeIn, shortName } from "./hospital-names.js";
+import { neighboursAt } from "./neighbour-list.js";
 
 const DESKS = {
   evidence: { letter: "E", name: "The evidence desk" },
@@ -125,6 +126,17 @@ export class Partners {
    */
   async usual(code, question) {
     return (await this.#count.usual(code, question)).figure ?? null;
+  }
+
+  // --- Other teams ------------------------------------------------------------------------------
+
+  /**
+   * The websites of other teams that a visitor can ask, from neighbours.json, or none while it can't be read:
+   * [{ id, quote, request, site, name, url, page, for, goals, question }]. The first four are as in
+   * VisitAgents.offers, and VisitAgents.ask([id]) sends the question.
+   */
+  neighbours() {
+    return neighboursAt(this.#base);
   }
 
   // --- For the agents -------------------------------------------------------------------------

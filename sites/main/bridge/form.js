@@ -49,11 +49,16 @@ export function unfold(request) {
  */
 const now = (said) => said?.replace(THEY, "").split(/(?<=[.;!?])\s+/).map((one) => one.split(/,\s+/).map((part) => part.replace(/[.;!?]*$/, " now")).join(", ")).join(". ").concat(".");
 
-/** "Disability: asthma" doesn't say that somebody has one. Only a yes, a no or the word itself does. */
+/**
+ * "Disability: asthma" doesn't say that somebody has one. Only the word itself does, and what says yes
+ * or no: some models write "present" or "none".
+ */
+const YES = /^(?:(?:yes|present|true|positive)\b|(?:mild|moderate|severe)(?=[.,;]|$))/i;
+const NO = /^(?:no|none|absent|false|negative|not (?:any|present))\b(?! (?:info|detail|mention|idea|data))/i;
 function disability(said = "") {
   if (/\bdisab|\bhandicap/i.test(said)) return said;
-  const [answer] = /^(?:yes|none|no)\b(?! (?:info|detail|mention|idea|data))/i.exec(said) ?? [];
-  return answer && `Disability: ${answer.toLowerCase()}.`;
+  if (YES.test(said)) return "Disability: yes.";
+  return NO.test(said) ? "Disability: no." : undefined;
 }
 
 function sentence(text) {

@@ -11,7 +11,7 @@ function goal({ quote, name, figure, asked }) {
   if (!figure) return el("section", {}, words);
   const { counted, partly, of, did, change, range, from, note } = figure;
   return el("section", {}, words,
-    tally(counted, { partly, perRow: 25, alt: of, name: "deep" }), tally(counted, { partly, perRow: 50, name: "flat" }),
+    tally(counted, { partly, perRow: 25, name: "deep" }), tally(counted, { partly, perRow: 50, name: "flat" }),
     el("div", {}, el("p", {}, el("b", {}, of), " ", did), change && el("p", {}, change), el("p", {}, range), el("p", { class: "fine" }, from, " ", el("span", { class: "remark" }, note))));
 }
 
@@ -40,15 +40,19 @@ export function drawPaper(paper, said, { language = "en", button = () => null, b
       el("span", { class: "answer-line" })),
     button(one));
   const drawn = says.goals.filter(({ figure }) => figure);
-  fill(paper,
-    says.note && el("p", { class: "note" }, says.note),
-    el("header", {}, el("h1", { id: titleId, tabindex: "-1" }, says.title), el("p", {}, says.about, el("br"), says.date)),
+  // The headline stays the same element for good: whoever has just come here is at it, and would hear it once more.
+  const header = paper.querySelector("header") ?? paper.appendChild(el("header", {}, el("h1", { id: titleId, tabindex: "-1" }), el("p")));
+  for (const part of [...paper.children]) if (part !== header) part.remove();
+  fill(header.firstChild, says.title);
+  fill(header.lastChild, says.about, el("br"), says.date);
+  if (says.note) header.before(el("p", { class: "note" }, says.note));
+  header.after(fill(document.createDocumentFragment(),
     el("h2", { class: "gist" }, says.gist),
     el("div", { class: drawn.length > 2 ? "goals many" : "goals" }, says.goals.map(goal)),
     says.everyone && everyone(says.everyone),
     el("section", { class: "asks" }, el("h2", {}, t`What I want to ask`), el("ul", {}, says.asks.map(ask)), below),
     el("footer", {},
-      el("p", {}, el("b", {}, says.forecast), drawn.length > 0 && [" ", t`Black figures are the first number, striped ones the next, empty ones the others.`]),
+      el("p", {}, el("b", {}, says.forecast), drawn.length > 0 && [" ", el("span", { "aria-hidden": "true" }, t`Black figures are the first number, striped ones the next, empty ones the others.`)]),
       says.source && el("p", {}, says.source),
-      el("p", {}, el("span", { class: "sources" }, says.sources), " ", says.made)));
+      el("p", {}, el("span", { class: "sources" }, says.sources), " ", says.made))));
 }

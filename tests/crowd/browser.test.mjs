@@ -162,12 +162,12 @@ test("people who stand about leave a gap at once when they are asked to, and hur
     const inside = () => { let n = 0; for (let x = 510; x < 940; x += 10) if (crowd.at(x, 850)) n++; return n; };
     const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
     crowd.area({ top: 420 }); crowd.finish();
-    crowd.area({ top: 420, from: 500, to: 940 }); await frame(); await frame();
+    crowd.area({ top: 420, from: 500, to: 940 }, { now: true }); await frame(); await frame();
     const apart = inside(), begun = performance.now();
     crowd.area({ top: 420 }, { walk: true }); const done = crowd.scene("arrive");
     await new Promise((resolve) => setTimeout(resolve, 500)); const half = inside();
     await done; const time = performance.now() - begun, together = inside();
-    crowd.area({ top: 420, from: 500, to: 940 }); crowd.finish(); crowd.area({ top: 420 }); await frame(); await frame();
+    crowd.area({ top: 420, from: 500, to: 940 }); crowd.finish(); crowd.area({ top: 420 }, { now: true }); await frame(); await frame();
     return { apart, half, time, together, cut: inside() };
   });
   assert.equal(apart, 0);
@@ -352,39 +352,105 @@ test("the canvas follows the size of its place, and goes away with destroy", { s
   assert.deepEqual(seen, { sizes: [[390, 844], [300, 500], [300, 500], [300, 500]], left: 0, frames: 0 });
 });
 
-test("people who stand are in their new places in the same frame, also when the canvas changes its size", { skip }, async (t) => {
+/** Adds head() to a page: the first row of the canvas, in pixels, that clearly shows more than the ground. An empty canvas is black. */
+const watchHeads = (page) => page.evaluate(() => {
+  const canvas = stage.querySelector("canvas");
+  window.frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+  window.head = () => {
+    const { data } = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height), ground = crowd.palette.ground.match(/[0-9A-F]{2}/gi).map((part) => parseInt(part, 16));
+    for (let i = 0; i < data.length; i += 4) if (ground.some((part, at) => Math.abs(data[i + at] - part) > 20)) return Math.floor(i / 4 / canvas.width);
+    return canvas.height;
+  };
+  /** What head() says as soon as the stage is so many pixels high. Observers are asked after the layout and before the frame is painted, in the order in which they began. */
+  window.whenHigh = (height) => {
+    const seen = new Promise((resolve) => { new ResizeObserver(([{ contentRect }]) => { if (contentRect.height === height) resolve(head()); }).observe(stage); });
+    stage.style.height = `${height}px`;
+    return seen;
+  };
+});
+
+test("for a new scene, and with reduced motion for whatever changes, people are in their new places in the same frame", { skip }, async (t) => {
+  for (const still of [false, true]) {
+    const page = await open(t, { width: 900, height: 600, still });
+    await watchHeads(page);
+    const seen = await page.evaluate(async (still) => {
+      crowd.finish(); await frame();
+      crowd.area({ top: 300 }, { now: !still }); const moved = head();
+      return still ? { moved, resized: await whenHigh(500) } : { moved };
+    }, still);
+    for (const [when, head] of Object.entries(seen)) assert.ok(head > 250 && head < 400, `${when}: the first head is at ${head}`);
+  }
+});
+
+test("when only their room changes people glide there from where they are seen, and nobody gets up", { skip, timeout: 60_000 }, async (t) => {
   const page = await open(t, { width: 900, height: 600 });
+  await watchHeads(page);
   const seen = await page.evaluate(async () => {
-    const canvas = stage.querySelector("canvas"), frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
-    /** The first row of the canvas, in pixels, that shows more than the ground. An empty canvas is black. */
-    const top = () => {
-      const { data } = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height), ground = crowd.palette.ground.match(/[0-9A-F]{2}/gi).map((part) => parseInt(part, 16));
-      for (let i = 0; i < data.length; i += 4) if (ground.some((part, at) => data[i + at] !== part)) return Math.floor(i / 4 / canvas.width);
-      return canvas.height;
+    const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms)), out = {}, canvas = stage.querySelector("canvas"), dots = () => canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data;
+    /** How many dots of two pictures are not alike. Somebody who is painted anew has slightly other edges. */
+    const others = (one, two) => { let n = 0; for (let i = 1; i < one.length; i += 4) if (Math.abs(one[i] - two[i]) > 60) n++; return n; };
+    stage.style.position = "relative"; document.body.style.height = "2000px";
+    /** What becomes of the first head: where it was, where it is in the next frame that is painted, and all the way until it rests. And how much of the picture is not yet as it stays. */
+    const follow = async (change) => {
+      const before = head(), first = await change(), heads = [first], begun = performance.now();
+      while (performance.now() - begun < 420) { await frame(); heads.push(head()); }
+      const then = dots(); crowd.finish();
+      return { before, heads, left: others(then, dots()) };
     };
-    crowd.finish(); await frame();
-    crowd.area({ top: 300 }); const moved = top();
-    // Observers are asked after the layout and before the frame is painted, in the order in which they began.
-    const resized = new Promise((resolve) => { new ResizeObserver(([{ contentRect }]) => { if (contentRect.height === 500) resolve(top()); }).observe(stage); });
-    stage.style.height = "500px";
-    return { moved, resized: await resized };
+    crowd.area({ top: 250 }); await crowd.scene("kneel"); await crowd.show({ counted: 12, partly: 30 }); await wait(100);
+    out["the words above them became more"] = await follow(() => { crowd.area({ top: 330 }); return head(); });
+    out["the window became lower"] = await follow(() => whenHigh(500));
+    out["the page moved the stage up"] = await follow(() => { stage.style.top = "-60px"; crowd.area({ top: 330 }); return head() - 60; });
+    return out;
   });
-  for (const [when, top] of Object.entries(seen)) assert.ok(top > 250 && top < 400, `${when}: the first head is at ${top}`);
+  for (const [what, { before, heads: [first, ...heads], left }] of Object.entries(seen)) {
+    assert.ok(Math.abs(first - before) <= 1, `${what}: the first head was at ${before}, then at ${first}`);
+    assert.ok(left < 100, `${what}: after 420 ms somebody still moves, in ${left} dots of the picture`);
+    if (!what.startsWith("the page")) assert.ok(heads.some((at) => Math.abs(at - before) > 3 && Math.abs(at - heads.at(-1)) > 3), `${what}: nobody is seen on the way from ${before} to ${heads.at(-1)}`);
+  }
+});
+
+test("whoever is kneeling down when their room changes goes on with it, and it takes no longer", { skip, timeout: 60_000 }, async (t) => {
+  const page = await open(t);
+  const [plain, less, largest] = await page.evaluate(async () => {
+    const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms)), times = [];
+    for (const change of [false, true]) {
+      crowd.area({ top: 420 }); crowd.scene("kneel"); crowd.known(1); crowd.finish();
+      const begun = performance.now(), done = crowd.show({ counted: 12, partly: 30 });
+      if (change) for (const top of [470, 520, 440]) { await wait(900); crowd.area({ top }); } // the guide speaks, line by line, and stops
+      await done; times.push(performance.now() - begun);
+    }
+    return [...times, [...Array(90).keys()].some((i) => crowd.at(i * 16, 500))];
+  });
+  assert.ok(less < plain + 250, `${Math.round(less)} ms instead of ${Math.round(plain)} ms`);
+  assert.ok(largest, "in the end they are as large as their room allows");
 });
 
 test("the page keeps moving with a hundred people on their feet", { skip, timeout: 60_000 }, async (t) => {
   const page = await open(t);
-  const rates = await page.evaluate(async () => {
-    const rate = async (numbers) => {
+  // How fast a frame is painted depends on the computer. How much there is to paint doesn't.
+  const moves = await page.evaluate(async () => {
+    const { prototype } = CanvasRenderingContext2D;
+    let painted = 0;
+    for (const name of ["fill", "stroke", "drawImage"]) {
+      const own = prototype[name];
+      prototype[name] = function (...given) { painted++; return own.apply(this, given); };
+    }
+    const move = async (numbers) => {
       crowd.known(1); crowd.finish();
-      frames = 0; const begun = performance.now();
+      frames = painted = 0; const begun = performance.now();
       await crowd.show(numbers);
-      return (frames * 1000) / (performance.now() - begun);
+      return { rate: (frames * 1000) / (performance.now() - begun), work: painted / frames };
     };
     crowd.finish(); await crowd.scene("kneel");
-    return [await rate({ counted: 100 }), await rate({ counted: 30, partly: 70 })];
+    return [await move({ counted: 100 }), await move({ counted: 30, partly: 70 })];
   });
-  for (const rate of rates) assert.ok(rate > 25, `${rates.map(Math.round)} frames a second`);
+  const said = moves.map(({ rate, work }) => `${Math.round(work)} shapes in a frame, ${Math.round(rate)} frames a second`).join(" and ");
+  t.diagnostic(said);
+  // Somebody who moves has some twenty shapes. Whoever stands still already or still has to be one finished picture.
+  for (const { work } of moves) assert.ok(work < 1800, said);
+  // Two processors without a graphics card manage about twenty, with nothing else to do.
+  for (const { rate } of moves) assert.ok(rate > 10, said);
 });
 
 test("the demo page shows every figure and every line, and serves nothing but itself and the crowd", { skip, timeout: 60_000 }, async (t) => {

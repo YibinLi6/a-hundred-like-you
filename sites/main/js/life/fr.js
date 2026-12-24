@@ -2,7 +2,11 @@
 export default {
   quiet: "m'occupe/occupe/occuper/soin/soigne/soigner/soignent de/du/mon/ma/mes/la/le/les … jardin/potager/maison/chien/chat/genou/hanche/santé/fleurs/petits | marcher/promener … seule/seul",
   who: "fille/filles/fils/mari/femme/épouse/époux/compagne/compagnon/soeur/frère/mère/voisine/voisin/amie/ami/famille/enfants/nièce/neveu/quelqu'un",
-  month: "janvier/février/mars/avril/mai/juin/juillet/août/septembre/octobre/novembre/décembre",
+  month: ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"],
+  now: "maintenant/aujourd'hui/actuellement | en ce moment | cette semaine | semaine prochaine | ce mois | ce week end | avant l'opération/l'intervention | avant mon/son/une opération/intervention",
+  nextMonth: "mois prochain",
+  operation: "opération/opérations/intervention/prothèse/opérer/opère/opérera/opérée/opéré/opèrent | nouveau genou | nouvelle hanche",
+  joint: "genou/genoux/hanche/hanches/agenouiller/agenouille/rétablie/rétabli/guérie/guéri/convalescence",
 
   alone: "vis/vit/habite/vivre … seule/seul | suis/est/retrouve … seule/seul depuis/à/chez/maintenant | seule/seul à/chez la/ma/moi/elle/lui | personne … maison/m'aider/aider | n'ai/a personne | veuve/veuf | pas de famille … près/proche/proximité",
   caring: "occupe/occuper de ma/mon/mes/lui/elle/eux/sa/notre | soigne/soigner ma/mon/mes | aidante/aidant | soin de ma/mon/mes/lui/elle/eux | dépend/dépendent de moi | a/ont besoin de moi | charge … mari/femme/mère/père/fils/fille",
@@ -14,6 +18,6 @@ export default {
     suis/est infirmière/infirmier/institutrice/instituteur/enseignante/enseignant/professeur/vendeuse/vendeur/serveuse/serveur/cuisinière/cuisinier/maçon/facteur/factrice/coiffeuse/coiffeur/agricultrice/agriculteur/caissière/plombier/électricien/menuisier/chauffeur/aide`,
   worked: "retraite/retraitée/retraité/étais/était/ancienne/ancien/travaillais/travaillait",
   waits: "liste/listes d'attente | attends/attend/attendons … mois/ans/an/semaines/depuis/longtemps | attends/attend toujours/encore | mois/ans d'attente | repousse/repoussent/repoussée/repoussé/reporte/reportent/reportée/reporté/annulée/annulé",
-  planned: "opère/opérera/opérer … @month/prochain/prochaine/semaines/jours | opération/intervention … @month/prévue/programmée/réservée/fixée/semaines/prochaine/prochain | date de/d'/pour … opération/intervention | ai/a/avons une/la/ma date",
+  planned: "opère/opérera/opérer … @month/prochain/prochaine/semaines/jours | opération/intervention … @month/prévue/programmée/réservée/fixée/semaines/prochaine/prochain | date de/d'/pour … opération/intervention | ai/a/avons une/la/ma date | nouveau genou … prévu/programmé | nouvelle hanche … prévue/programmée | prothèse … prévue/programmée",
   tablets: "ne supporte/tolère/supportais … pas | peux/peut pas prendre | allergique à/au/aux | allergie/allergies | intolérante/intolérant | morphine/codéine/anesthésie/ibuprofène/médicaments/antidouleurs … malade/vomir/nausées/mal/horrible/terrible | malade/mal/horrible … après l'/une/la/cette anesthésie/morphine",
 };

@@ -4,8 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import test from "node:test";
 import { findsKey } from "../../worker/src/keys.js";
-import { GEMMA, ORIGIN, RELAY, SYSTEM, ask, makeEnv, post } from "./fake.js";
-import worker from "../../worker/src/index.js";
+import { GEMMA, ORIGIN, RELAY, SYSTEM, ask, makeEnv, post, readSettings, send } from "./fake.js";
 
 const fresh = () => makeEnv(() => ({ text: "Hi." }));
 const tail = "Ab3dEf6hIj9lMn2pQr5tUv8xYz1bCd4fGh7jKl0n";
@@ -149,7 +148,7 @@ test("size limits", async () => {
   // A body with no stated length that never ends.
   let cancelled = false;
   const endless = new ReadableStream({ pull: (c) => c.enqueue(new Uint8Array(8192).fill(32)), cancel: () => { cancelled = true; } });
-  await refused((env) => worker.fetch(new Request(`${RELAY}/v1/chat/completions`, { method: "POST", headers: { Origin: ORIGIN }, body: endless, duplex: "half" }), env), null, 413);
+  await refused((env) => send(env, new Request(`${RELAY}/v1/chat/completions`, { method: "POST", headers: { Origin: ORIGIN }, body: endless, duplex: "half" })), null, 413);
   assert.ok(cancelled);
   await refused((env) => post(env, ask("hi", { messages: [SYSTEM, ...Array(60).fill({ role: "user", content: "a" })] })), null, 413);
   const tool = { type: "function", function: { name: "f" } };
@@ -195,18 +194,21 @@ test("unknown fields are dropped and numbers are bounded", async () => {
   assert.ok(!JSON.stringify(input).includes(ORIGIN));
 });
 
-test("nothing in the code logs or stores, and Cloudflare is told not to", () => {
+test("nothing in the code logs, only the counter stores, and Cloudflare is told to keep nothing else", () => {
   const src = new URL("../../worker/src/", import.meta.url);
+  const read = (file) => readFileSync(new URL(file, src), "utf8");
   for (const file of readdirSync(src)) {
-    const code = readFileSync(new URL(file, src), "utf8");
-    assert.doesNotMatch(code, /console\.|caches\.|\bfetch\(["'`h]|\.put\(|writeDataPoint|waitUntil/, file);
+    assert.doesNotMatch(read(file), /console\.|caches\.|\bfetch\(["'`h]|writeDataPoint/, file);
+    if (file !== "counter.js") assert.doesNotMatch(read(file), /\.put\(|storage/, file);
+    if (file !== "relay.js") assert.doesNotMatch(read(file), /waitUntil/, file);
   }
-  const text = readFileSync(new URL("../../worker/wrangler.jsonc", import.meta.url), "utf8");
-  const config = JSON.parse(text.replace(/^\s*\/\/.*$/gm, ""));
+  assert.deepEqual(read("counter.js").match(/\.put\(.*/g), ['.put("day", { day, used });']);
+  const config = readSettings();
   assert.equal(config.observability.enabled, false);
   assert.equal(config.observability.logs.enabled, false);
   assert.equal(config.observability.logs.invocation_logs, false);
   assert.equal(config.observability.traces.enabled, false);
-  assert.deepEqual(Object.keys(config).filter((k) => /kv|r2|d1|durable|queue|analytics|logpush|tail/i.test(k)), []);
+  assert.deepEqual(Object.keys(config).filter((k) => /kv|r2|d1|durable|queue|analytics|logpush|tail/i.test(k)), ["durable_objects"]);
+  assert.deepEqual(config.durable_objects, { bindings: [{ name: "COUNTER", class_name: "DayCounter" }] });
   assert.equal(config.ai.binding, "AI");
 });

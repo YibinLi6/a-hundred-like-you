@@ -18,16 +18,20 @@ const readable = (sentence) => sentence.split(CLAUSE).map(plain).filter(Boolean)
 
 const made = new WeakMap(); // the patterns of a language, made when they are first needed
 
-function phrasesOf(words, line) {
-  if (!words[line]) return null;
+// With an index, only that one of a line that is a list.
+function phrasesOf(words, line, index = "") {
+  const phrases = index === "" ? words[line] : words[line][index];
+  if (!phrases) return null;
   if (!made.has(words)) made.set(words, new Map());
-  const patterns = made.get(words);
-  if (!patterns.has(line)) {
-    const source = patternOf(words[line], words);
-    patterns.set(line, new RegExp(HAN.test(source) ? source : `(?<=^| )(?:${source})(?= |$)`, "gu"));
+  const patterns = made.get(words), key = `${line} ${index}`;
+  if (!patterns.has(key)) {
+    const source = patternOf(phrases, words);
+    patterns.set(key, new RegExp(HAN.test(source) ? source : `(?<=^| )(?:${source})(?= |$)`, "gu"));
   }
-  return patterns.get(line);
+  return patterns.get(key);
 }
+
+const isWithin = (one, other) => one !== other && other.from <= one.from && other.to >= one.to && other.to - other.from > one.to - one.from;
 
 const wordsIn = (text) => (HAN.test(text) ? text.length / 2 : text.split(" ").filter((word) => word && word !== "/").length);
 
@@ -43,8 +47,8 @@ export class Reading {
   }
 
   // Where the phrases of a line stand in a text: [{ from, to, gaps }].
-  #find(line, text = this.text) {
-    const pattern = phrasesOf(this.#words, line);
+  #find(line, text = this.text, index) {
+    const pattern = phrasesOf(this.#words, line, index);
     const places = [];
     if (!pattern) return places;
     pattern.lastIndex = 0;
@@ -52,6 +56,15 @@ export class Reading {
       places.push({ from: match.index, to: match.index + match[0].length, gaps: match.slice(1).filter(Boolean) });
     }
     return places;
+  }
+
+  /**
+   * Where the phrases of a line stand: [{ from, to, index }]. index is the place of a phrase in a line that is
+   * a list. "十一月" is November and not January, so that a phrase inside a longer one doesn't count.
+   */
+  places(line) {
+    const all = [this.#words[line] ?? []].flat().flatMap((_, index) => this.#find(line, this.text, Array.isArray(this.#words[line]) ? index : "").map(({ from, to }) => ({ from, to, index })));
+    return all.filter((one) => !all.some((other) => isWithin(one, other))).sort((one, other) => one.from - other.from);
   }
 
   /** Whether a line is there at all, also when it is denied. */

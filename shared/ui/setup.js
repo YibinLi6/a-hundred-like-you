@@ -14,6 +14,7 @@
 
 import { findsKey } from "../guard/keys.js";
 import { el, fill } from "./dom.js";
+import { tell as read } from "./ears.js";
 import { panel } from "./panel.js";
 import { ours, t } from "./translate.js";
 
@@ -231,22 +232,31 @@ export function mountSetup(button, { agents, words = {}, tell = () => {}, rest =
   /** Builds the forms, once. Before the companies are there, nobody can choose or type anything. */
   function build() {
     if (building) return;
-    fill(parts, el("p", { class: "t-label", role: "status" }, say.wait));
+    const wait = el("p", { class: "t-label" }, say.wait);
+    fill(parts, wait);
+    read(say.wait, () => wait.isConnected);
     building = agents.keys.providers().then((providers) => {
       const canSignIn = providers.filter(({ signIn }) => signIn);
       fill(parts, free, canSignIn.length > 0 && bySigningIn(canSignIn), byKey(providers.filter(({ local }) => !local)), onComputer(providers.filter(({ local }) => local)),
         el("section", { class: "rule" }, without));
     }, () => {
       building = null; // the next opening tries again
-      fill(parts, el("p", { class: "t-label", role: "status" }, NOT_LOADED));
+      fill(parts, el("p", { class: "t-label" }, NOT_LOADED));
+      read(NOT_LOADED);
     });
   }
 
   const name = () => {
     const on = agents.mode !== "none";
+    if (coming && !on && !agents.off) return; // nobody can tell yet
     fill(button, on ? say.on : say.off);
     button.toggleAttribute("data-on", on);
   };
+  function known() {
+    coming = false;
+    name();
+    state();
+  }
   const open = () => {
     state();
     build();
@@ -254,15 +264,10 @@ export function mountSetup(button, { agents, words = {}, tell = () => {}, rest =
   };
   button.addEventListener("click", open);
   agents.on("change", ({ mode }) => {
-    name();
-    if (!mode) return;
-    coming = false;
-    state();
+    if (mode) known();
+    else name();
   });
-  agents.on("error", () => {
-    coming = false;
-    state();
-  });
+  agents.on("error", known);
   agents.on("relay", ({ state: relay }) => {
     usedUp ||= relay === "used-up";
     name();

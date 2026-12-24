@@ -145,6 +145,20 @@ test("the joint is told apart, also when both are named", () => {
   }
 });
 
+test("a word that only looks like an English one is none", () => {
+  const read = (text, joint) => finder().readRequest(text, joint);
+  for (const text of ["Wer bezahlt die Taxifahrt nach Hause?", "Was kostet die Behandlung und wer zahlt das?", "Kann ich die Rosen wieder schneiden?", "Ich plane die Operation für den Sommer", "Falls ich operiert werde, wie lange dauert es?", "Im Fall der Fälle rufe ich Sie an"]) {
+    assert.equal(finder().asksAboutDying(text), false, text);
+    for (const joint of ["knee", "hip"]) assert.deepEqual(read(text, joint), { asked: [], unasked: [] }, text);
+  }
+  assert.deepEqual(read("Je suis en train de lire un livre à la maison", "knee").asked, []);
+  assert.deepEqual(read("There is no lift in our house", "knee"), { asked: [], unasked: [] });
+  assert.deepEqual(read("I want to lift my grandson", "knee").unasked.map(({ topic }) => topic), ["lift"]);
+  assert.deepEqual(read("I want to go on a plane", "knee").unasked.map(({ topic }) => topic), ["plane"]);
+  assert.deepEqual(read("I'm afraid of a fall", "knee").asked, ["knee-giveway"]);
+  for (const text of ["Could I die?", "How many people die in surgery?", "Will my mum die?", "How many deaths were there?", "Is it fatal?", "What is the mortality rate?", "Kann ich daran sterben?"]) assert.equal(finder().asksAboutDying(text), true, text);
+});
+
 test("questions for the guide are told from wishes", () => {
   const words = finder("en");
   for (const [text, what] of [

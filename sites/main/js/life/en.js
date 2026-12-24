@@ -3,7 +3,12 @@ export default {
   quiet: `look/looks/looking after my/our/her/his/the … garden/allotment/house/home/knee/hip/health/dog/dogs/cat/cats/horse/horses/grandchildren/grandkids/grandson/granddaughter/kids | drive/drives/driving/drove me/him/her/us mad/crazy/nuts/bonkers/insane/up/round/potty
     take/stand/bear the/this/much pain | with/without a car park | hard drive | on the way | get/getting/walk/walking … on my own`,
   who: "husband/wife/daughter/daughters/son/sons/partner/sister/brother/friend/friends/neighbour/neighbor/family/mum/mom/niece/nephew/children/kids/somebody/someone",
-  month: "january/february/march/april/may/june/july/august/september/october/november/december/jan/feb/mar/apr/jun/jul/aug/sept/sep/oct/nov/dec",
+  month: ["january/jan", "february/feb", "march/mar", "april/apr", "may", "june/jun", "july/jul", "august/aug", "september/sept/sep", "october/oct", "november/nov", "december/dec"],
+  notMonth: "may i/we/he/she/they/you/it/one/people/patients/somebody/someone/be/have/not/still/need/kneel/also/even/never/well/get/go/do/take/help/want/like | i/we/he/she/they/you/it/who/that/which/there/this/one/people/patients/somebody/someone/mum/mom/dad/husband/wife/knee/hip/surgeon/doctor may | march on/up/into/past",
+  now: "now/today/tomorrow/tonight/currently/presently | this/next week/weekend | this month | at the moment | at present | right/straight away | before the/my/her/his/our op/operation/surgery/replacement",
+  nextMonth: "next month",
+  operation: "op/ops/operation/operations/operated/surgery/replacement/replaced | new knee/hip/joint | have/having/get/getting … done",
+  joint: "knee/knees/hip/hips/joint/kneel/kneeling/kneels/knelt/recovered/recovery/healed",
 
   alone: `live/lives/living/lived … alone | live/lives/living/lived … on my/her/his own | live/lives/living/lived … by myself/herself/himself | im/am/is/shes/hes/be/being/been/left/managing on my/her/his own | im/am/is/shes/hes/be/being/been all alone | alone/lonely at home/night | home alone
     on my/her/his own at home/now/since/here/these/in | nobody/noone/anybody/anyone at home/here/there | no one at home/here/there | nobody/noone … to help/ask | no one … to help/ask | have/has/got/ive nobody/noone | have/has/got/ive no one | dont/havent/doesnt/hasnt have/got anyone/anybody
@@ -24,7 +29,7 @@ export default {
     putting/put/puts me/it/us off/back | keep/keeps … cancelling/canceling/postponing/delaying | cancelled/canceled/postponed/delayed my/the/it/twice/again | operation/op/surgery … cancelled/canceled/postponed/delayed`,
   planned: `op/operation/surgery/replacement … booked/planned/scheduled/arranged/set/due | booked/scheduled/arranged my/the/a/for … op/operation/surgery/replacement | op/operation/surgery/replacement … in/on/for/next @month/month/weeks/week/days/spring/summer/autumn/winter/monday/tuesday/wednesday/thursday/friday
     op/operation/surgery/replacement … on/for the … @month | op/operation/surgery/replacement is/tomorrow soon/tomorrow | op/operation/surgery/replacement tomorrow | booked in … for/on | date for/of my/the/her/his/surgery | have/got/given/ive a/my/the date | pre op/assessment
-    having/getting … done/replaced/operated/op/operation/surgery … in/on/next @month/month/week/weeks`,
+    having/getting … done/replaced/operated/op/operation/surgery … in/on/next @month/month/week/weeks | new knee/hip … booked/planned/scheduled/arranged/due | get/getting/have/having a/my/the new knee/hip in/on/next @month/month`,
   tablets: `cant/cannot/couldnt/not/dont take/tolerate/have/stand … ibuprofen/codeine/morphine/painkiller/painkillers/paracetamol/tablets/aspirin/tramadol/naproxen/antiinflammatories | allergic to | allergy/allergies/intolerant | bad reaction/reactions | reacted/react badly
     ibuprofen/codeine/morphine/painkillers/tramadol/penicillin/anaesthetic/anesthetic/antibiotics/tablets/pills … made/make/makes/gave/give/gives/upset/upsets me/her/him/my | ibuprofen/codeine/morphine/painkillers/tablets dont/doesnt/didnt agree
     ill/sick/terrible/awful/dreadful/rough/unwell/bad after/from the/an/my/last … anaesthetic/anesthetic/morphine/codeine/painkillers`,

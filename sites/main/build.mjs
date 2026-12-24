@@ -10,13 +10,15 @@ import buildCheck from "./check/build.mjs";
 import { IN_THE_NETWORK } from "./js/action-list.js";
 import buildForHospitals from "./kit/for-hospitals/build.mjs";
 
+/** Other teams' websites that a visitor can ask: see js/neighbour-list.js. */
+const { neighbours: NEIGHBOURS } = JSON.parse(await readFile(new URL("neighbours.json", import.meta.url), "utf8"));
+
 /** What search engines and AI agents read first. {main} in them stands for the address of the main site. */
 export const READ_FIRST = ["robots.txt", "sitemap.xml", "llms.txt"];
 export const withAddresses = (text, origins) => text.replace(/\{(main|evidence|recovery)\}/g, (_, site) => origins[site]);
 
-export default async function buildMain({ env, origins, out, catalogue }) {
-  await buildCheck({ out: path.join(out, "check") });
-  await buildForHospitals({ out: path.join(out, "kit", "for-hospitals"), address: `${origins.main}/kit/for-hospitals/` });
+/** The files of the page's agents alone. */
+export async function publishMain({ origins, out, catalogue }) {
   const evidence = `${origins.evidence}/evidence`;
   const recovery = `${origins.recovery}/recovery`;
   await publishAgents({
@@ -34,10 +36,17 @@ export default async function buildMain({ env, origins, out, catalogue }) {
     pageActions: ["look", "propose_goals", "show_answer", "write_sheet"],
     bridgeActions: ["count_people_like"],
     about: IN_THE_NETWORK,
-    peers: [origins.evidence, origins.recovery, ...Object.values(origins.desks)],
+    peers: [origins.evidence, origins.recovery, ...Object.values(origins.desks), ...new Set(NEIGHBOURS.map(({ url }) => new URL(url).origin))],
+    peerNote: `Our own desks, and websites of other teams: ${NEIGHBOURS.map(({ name }) => name).join(", ")}.`,
     relay: origins.relay || null,
     links: JSON.parse(await readFile(new URL("links.json", import.meta.url), "utf8")),
   });
+}
+
+export default async function buildMain({ env, origins, out, catalogue }) {
+  await buildCheck({ out: path.join(out, "check") });
+  await buildForHospitals({ out: path.join(out, "kit", "for-hospitals"), address: `${origins.main}/kit/for-hospitals/` });
+  await publishMain({ origins, out, catalogue });
   await dropBuildFiles(out);
   for (const name of READ_FIRST) await writeFile(path.join(out, name), withAddresses(await readFile(new URL(name, import.meta.url), "utf8"), origins));
   // The test page is for us, not for visitors.

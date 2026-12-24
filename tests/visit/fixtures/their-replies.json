@@ -1,0 +1,119 @@
+{
+  "en": {
+    "asked": "What can I sow in June?",
+    "garden": [
+      "In England you can sow carrots, beans and lettuce outdoors in June.",
+      "It is safe to plant them out once all risk of frost has passed.",
+      "Work the soil well before sowing, and water them at night.",
+      "Tomatoes and peppers are started indoors about 6 to 8 weeks before the last frost.",
+      "I don't have potatoes in my list, so I can't say."
+    ],
+    "words": [
+      "A p-value tells you how surprising the data would be if the treatment made no difference.",
+      "A placebo is a dummy pill that looks like the real medicine."
+    ]
+  },
+  "es": {
+    "asked": "¿Qué puedo sembrar en junio?",
+    "garden": [
+      "En junio en Inglaterra puede sembrar judías, zanahorias, lechugas y rábanos directamente en la tierra.",
+      "También puede plantar fuera los tomates y calabacines que empezó en un invernadero.",
+      "Riegue bien las semillas y protéjalas del frío por la noche."
+    ],
+    "words": [
+      "Un intervalo de confianza es un rango de valores que probablemente contiene el valor verdadero.",
+      "Un placebo es una pastilla sin principio activo que parece un medicamento real.",
+      "Un valor p pequeño indica que el resultado sería raro si el tratamiento no hiciera nada."
+    ]
+  },
+  "fr": {
+    "asked": "Que puis-je semer en juin ?",
+    "garden": [
+      "En juin, en Angleterre, vous pouvez semer des haricots, des carottes, de la laitue et des radis en pleine terre.",
+      "Vous pouvez aussi repiquer les tomates et les courgettes semées sous serre.",
+      "Arrosez bien et protégez les semis du froid la nuit."
+    ],
+    "words": [
+      "Un intervalle de confiance est une plage de valeurs qui contient probablement la vraie valeur.",
+      "Un placebo est un comprimé sans principe actif qui ressemble au vrai médicament."
+    ]
+  },
+  "de": {
+    "asked": "Was kann ich im Juni säen?",
+    "garden": [
+      "Im Juni können Sie in England Bohnen, Möhren, Salat und Radieschen direkt ins Beet säen.",
+      "Auch vorgezogene Tomaten und Zucchini können jetzt nach draußen.",
+      "Gießen Sie die Saat gut und schützen Sie sie nachts vor Kälte."
+    ],
+    "words": [
+      "Ein Konfidenzintervall ist ein Bereich von Werten, in dem der wahre Wert wahrscheinlich liegt.",
+      "Ein Placebo ist eine Tablette ohne Wirkstoff, die wie das echte Medikament aussieht."
+    ]
+  },
+  "it": {
+    "asked": "Cosa posso seminare a giugno?",
+    "garden": [
+      "A giugno in Inghilterra può seminare fagioli, carote, lattuga e ravanelli direttamente nell'orto.",
+      "Può anche trapiantare i pomodori e le zucchine cresciuti in serra."
+    ],
+    "words": [
+      "Un intervallo di confidenza è un insieme di valori che probabilmente contiene il valore vero.",
+      "Un placebo è una compressa senza principio attivo che assomiglia al vero farmaco."
+    ]
+  },
+  "pt": {
+    "asked": "O que posso semear em junho?",
+    "garden": [
+      "Em junho, em Inglaterra, pode semear feijão, cenouras, alface e rabanetes diretamente na terra.",
+      "Também pode transplantar os tomates e as curgetes que começou na estufa."
+    ],
+    "words": [
+      "Um intervalo de confiança é um intervalo de valores que provavelmente contém o valor verdadeiro.",
+      "Um placebo é um comprimido sem princípio ativo que parece o medicamento verdadeiro."
+    ]
+  },
+  "pl": {
+    "asked": "Co można siać w czerwcu?",
+    "garden": [
+      "W czerwcu w Anglii można siać fasolę, marchew, sałatę i rzodkiewkę prosto do gruntu.",
+      "Można też wysadzić pomidory i cukinie wyhodowane w szklarni."
+    ],
+    "words": [
+      "Przedział ufności to zakres wartości, który prawdopodobnie zawiera prawdziwą wartość.",
+      "Placebo to tabletka bez substancji czynnej, która wygląda jak prawdziwy lek."
+    ]
+  },
+  "ro": {
+    "asked": "Ce pot semăna în iunie?",
+    "garden": [
+      "În iunie, în Anglia, puteți semăna fasole, morcovi, salată și ridichi direct în pământ.",
+      "Puteți planta afară și roșiile și dovleceii crescuți în seră."
+    ],
+    "words": [
+      "Un interval de încredere este un interval de valori care conține probabil valoarea adevărată.",
+      "Un placebo este o pastilă fără substanță activă care arată ca medicamentul adevărat."
+    ]
+  },
+  "tr": {
+    "asked": "Haziranda ne ekebilirim?",
+    "garden": [
+      "Haziranda İngiltere'de fasulye, havuç, marul ve turp doğrudan toprağa ekilebilir.",
+      "Serada yetiştirilen domates ve kabaklar da dışarı dikilebilir."
+    ],
+    "words": [
+      "Güven aralığı, gerçek değeri büyük olasılıkla içeren bir değer aralığıdır.",
+      "Plasebo, gerçek ilaca benzeyen ama etken madde içermeyen bir haptır."
+    ]
+  },
+  "zh": {
+    "asked": "六月可以播种什么？",
+    "garden": [
+      "六月在英格兰可以直接播种豆角、胡萝卜、生菜和小萝卜。",
+      "在温室里育好的番茄和西葫芦也可以移到室外。"
+    ],
+    "words": [
+      "置信区间是一个数值范围，真实值很可能在其中。",
+      "安慰剂是没有有效成分的药片，看起来和真药一样。"
+    ]
+  }
+}

@@ -43,7 +43,7 @@ export function offers(world) {
     assert.match(await textOf(page, ".slips li:nth-child(1)"), /The recovery desk our own website about the first weeks at home$/);
     assert.match(await textOf(page, ".slips li:nth-child(2)"), /The evidence desk our own website about what research has found$/);
     assert.equal(await box(page).isVisible(), false); // either the guide asks, or it can be asked
-    assert.ok((await page.locator("#guide [role='log']").innerText()).includes(`The recovery desk: ${ALONE}`), "a screen reader has not heard the words");
+    await page.locator(".voice p", { hasText: `The recovery desk: ${ALONE}` }).waitFor(); // a screen reader has the words, too
     assert.deepEqual(sent(ALONE), []);
 
     await page.waitForTimeout(800); // a tap sooner than this was meant for something else

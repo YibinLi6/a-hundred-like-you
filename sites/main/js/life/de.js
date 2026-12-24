@@ -2,7 +2,11 @@
 export default {
   quiet: "kümmere/kümmern/pflege/pflegen … garten/haus/hund/katze/blumen/enkel/enkelkinder/gräber/grab | allein/alleine … gehen/laufen/spazieren | gehen/laufen … allein/alleine",
   who: "tochter/töchter/sohn/söhne/mann/frau/partner/partnerin/schwester/bruder/nachbarin/nachbar/freundin/freund/familie/kinder/schwiegertochter/enkelin/jemand",
-  month: "januar/jänner/februar/märz/april/mai/juni/juli/august/september/oktober/november/dezember",
+  month: ["januar/jänner", "februar", "märz/maerz", "april", "mai", "juni", "juli", "august", "september", "oktober", "november", "dezember"],
+  now: "jetzt/heute/momentan/derzeit/aktuell | diese/nächste woche | diesen monat | in diesem monat | dieses wochenende | im moment | vor der/meiner op/operation | vor dem eingriff",
+  nextMonth: "nächsten/kommenden monat",
+  operation: "operation/operationen/op/eingriff/operiert/operieren/prothese/knieoperation/knieprothese/hüftoperation/hüftprothese | neues/neue/neuen/neuem knie/hüfte/gelenk",
+  joint: "knie/knien/hinknien/hinzuknien/niederknien/hüfte/hüften/gelenk/genesen/verheilt",
 
   alone: "lebe/lebt/wohne/wohnt … allein/alleine | bin/ist … allein/alleine seit/zuhause/daheim | bin/ist seit … allein/alleine | allein/alleine zuhause/daheim | allein/alleine zu hause | allein/alleine … wohnung/haus | niemand/niemanden … hause/daheim/hilft/helfen/kümmert | habe/hat niemanden | alleinstehend/alleinlebend/witwe/witwer/verwitwet",
   caring: `pflege/pflegt … meine/meinen/mutter/vater/mann/frau/eltern/schwester/bruder/sohn/schwiegermutter/oma | kümmere/kümmert mich/sich … um meine/meinen/mein/ihn/sie/unsere/unseren
@@ -15,6 +19,6 @@ export default {
     wieder arbeiten gehen/können | wieder zur arbeit | bin/ist verkäuferin/verkäufer/krankenschwester/krankenpfleger/pflegerin/pfleger/altenpflegerin/altenpfleger/lehrerin/lehrer/erzieherin/erzieher/maurer/köchin/koch/kellnerin/kellner/busfahrer/postbote/briefträger/friseurin/friseur/landwirtin/landwirt/bäuerin/bauer/elektriker/tischler/putzfrau/handwerker`,
   worked: "rente/rentner/rentnerin/pensioniert/pension/pensionär/ruhestand/früher/war/ehemalige/ehemaliger",
   waits: "warteliste/wartelisten | warte/wartet/warten … monate/monaten/jahre/jahren/jahr/wochen/lange/ewig | warte/wartet immer noch | wartezeit … monate/jahr/lang | vertröstet/vertrösten | verschoben/verschiebt/verschieben … operation/op/termin/immer/wieder | operation/op/termin … verschoben/abgesagt",
-  planned: "werde/wird/lasse … @month/woche/wochen/monat … operiert/operieren | operation/op/eingriff/operationstermin … @month/geplant/angesetzt/gebucht/wochen/nächste/nächsten/monaten | termin … operation/op | operation/op … termin | im @month … operation/op/operiert",
+  planned: "werde/wird/lasse … @month/woche/wochen/monat … operiert/operieren | operation/op/eingriff/operationstermin/knieoperation/hüftoperation/knieprothese/hüftprothese … @month/geplant/angesetzt/gebucht/wochen/nächste/nächsten/monaten | neues/neue knie/hüfte … geplant/angesetzt | termin … operation/op | operation/op … termin | im @month … operation/op/operiert",
   tablets: "vertrage/verträgt/vertragen … nicht/kein/keine/schlecht | allergisch/allergie/unverträglichkeit | morphin/morphium/codein/ibuprofen/narkose/schmerzmittel/schmerzmitteln/tabletten … schlecht/übel/erbrechen/krank/schlimm | schlecht/übel/elend … nach der … narkose",
 };

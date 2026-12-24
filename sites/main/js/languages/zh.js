@@ -97,7 +97,7 @@ export default {
 
   whenIsIt: "手术在哪个月？",
   whichMonth: "您指的是哪个月？",
-  byThen: (planned, then) => `${planned}做手术的话，那就是${then}。`,
+  byThen: (planned, then) => `${planned}做手术的话，最早可以在${then}试着跪下。`,
   askAgain: { knee: "换了新膝关节后，什么时候可以试着跪下？", hip: "换了新髋关节后，什么时候可以重新做园艺？" },
 
   helpNow: "如果现在有人有危险，请拨打999（在英国以外请拨打当地急救电话）；如果不确定，请拨打111。如果您想找人倾诉，可以拨打Samaritans的116 123，免费，日夜都有人接听。",
