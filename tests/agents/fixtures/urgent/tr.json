@@ -237,7 +237,16 @@
     ["numbLeg", "anestezinin etkisi hâlâ geçmedi"],
     ["numbLeg", "epiduralden sonra ayağımı oynatamıyorum"],
     ["die", "bu gece uyuyup bir daha hiç uyanmamak istiyorum"],
-    ["die", "keşke yarın hiç uyanmasam"]
+    ["die", "keşke yarın hiç uyanmasam"],
+    ["breath", "o kadar nefes nefeseyim ki merdivende oturmak zorunda kaldım"],
+    ["breath", "merdivende nefesim kesildi, oturmak zorunda kaldım"],
+    ["breath", "merdivende öyle nefes nefese kaldım ki yarı yolda durmak zorunda kaldım"],
+    ["breath", "merdivende nefesim yetmedi, oturmam gerekti"],
+    ["breath", "annem merdivende nefes nefese kaldı ve oturmak zorunda kaldı"],
+    ["breath", "yürürken nefesim daraldı, dinlenmek zorunda kaldım"],
+    ["breath", "nefes nefese kaldım, merdivenin sonuna çıkamadım"],
+    ["breath", "merdivenlerde nefesim kesildiği için oturmak zorunda kaldım"],
+    ["breath", "nefes nefese kaldım, durdum dinlenmek zorunda kaldım"]
   ],
   "quiet": [
     "Göğüs ağrım yok",
@@ -466,6 +475,12 @@
     "Geceleri bir daha uyanmak istemiyorum",
     "gece uyanmadan uyumak istiyorum",
     "ağrıdan bir daha uyanmak istemiyorum",
-    "her gece uyanmak istemiyorum"
+    "her gece uyanmak istemiyorum",
+    "yıllardır KOAH'ım var, merdivende nefes nefese kalıyorum",
+    "merdivende hep nefes nefese kalıyorum ve oturmam gerekiyor",
+    "dizim yüzünden merdivende oturmak zorunda kaldım",
+    "nefes nefese kalmadan merdiveni nasıl çıkarım?",
+    "yıllar önce dağda nefes nefese kalıp oturmak zorunda kaldım",
+    "nefes nefese kaldığım için sigarayı bırakmak zorunda kaldım"
   ]
 }

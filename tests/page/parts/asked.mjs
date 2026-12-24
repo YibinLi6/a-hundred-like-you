@@ -7,7 +7,7 @@ import { inRoot, readJson } from "../../../tools/files.mjs";
 import { gate } from "../helpers/model.mjs";
 import { askHere, letter, offer, openSlips, readByDesks } from "../helpers/offers.mjs";
 import { visitWith } from "../helpers/visits.mjs";
-import { openPage, scene, textOf } from "../helpers/window.mjs";
+import { openPage, scene, textOf, wayOn } from "../helpers/window.mjs";
 import { pagesOf } from "./sheet.mjs";
 import { answered } from "./walk.mjs";
 
@@ -76,6 +76,35 @@ export function asked(world) {
       assert.deepEqual([await idsIn(page, HELP), await here.count(), await wentOut(page)], [came, 0, [words]], "after a reload the cards are there, and nobody was asked again");
     });
   }
+
+  test("from the first words to the page for the fridge no request leaves for another website before a yes", async (t) => {
+    const { main, evidence, recovery, desks } = world.sites.origins, went = new Set();
+    const elsewhere = () => [...went].filter((origin) => ![main, ...Object.values(desks)].includes(origin)).sort();
+    const page = await openPage(t, world.sites, { kept: visitWith([], { off: true, told: [] }), before: async (page) => {
+      page.context().on("request", (request) => { if (request.url().startsWith("http")) went.add(new URL(request.url()).origin); });
+    } });
+    await page.locator("#say").fill("I live alone. I want to kneel in my garden again with my new knee.");
+    await page.keyboard.press("Enter");
+    await scene(page, "heard");
+    await wayOn(page).click();
+    await scene(page, "about");
+    for (const name of ["No, not at all", "Yes", "A woman"]) await page.locator("#about").getByRole("button", { name, exact: true }).click();
+    await answered(page);
+    await page.locator("#weeks .calls summary").waitFor(); // the signs that need a call are open to everybody
+    await offer(page).waitFor();
+    assert.deepEqual(elsewhere(), []);
+    await page.getByRole("button", { name: "One for the fridge, too" }).click();
+    await scene(page, "fridge");
+    await page.getByRole("button", { name: /^Ask \w+ websites$/ }).waitFor();
+    assert.deepEqual(elsewhere(), []);
+    await page.goBack();
+    await scene(page, "answer");
+    await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+    await openSlips(page);
+    await page.getByRole("button", { name: "Ask both" }).click();
+    await scene(page, "found");
+    assert.deepEqual(elsewhere(), [evidence, recovery].sort());
+  });
 
   test("whoever stops it has the letter back as it was", async (t) => {
     const desk = gate(), page = await open(t, { goals: ["hip-wash"], off: false }), here = letter(page, HELP);

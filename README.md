@@ -17,7 +17,7 @@ Here a patient, or the daughter who is helping, asks those records in her own wo
 | Everyone | 30 of 100 |
 | Women with a disability who could not kneel before | 12 of 100 |
 
-The page always says what became of the others. Of a hundred such women, 30 more could kneel, but with more difficulty, and 58 could not. It says what became of the pain: of everyone, 88 of 100 had less than before. And it says what went wrong for some.
+The page always says what became of the others. Of a hundred such women, 30 more could kneel, but with more difficulty, and 58 could not. It says what became of the pain: of everyone, 88 of 100 had less than before. And it says what went wrong for some. Nobody is asked for their age: below each answer stands what it was at four ages.
 
 ## Try it in three minutes
 

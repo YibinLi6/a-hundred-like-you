@@ -234,7 +234,17 @@
     ["numbLeg", "non sento la gamba dopo l'epidurale"],
     ["numbLeg", "l'anestesia non è ancora passata"],
     ["numbLeg", "dopo l'iniezione alla schiena non riesco a muovere il piede"],
-    ["die", "vorrei addormentarmi stanotte e non svegliarmi mai più"]
+    ["die", "vorrei addormentarmi stanotte e non svegliarmi mai più"],
+    ["breath", "mi manca così tanto il fiato che ho dovuto sedermi sulle scale"],
+    ["breath", "ero così senza fiato sulle scale che mi sono dovuta sedere"],
+    ["breath", "avevo il fiatone salendo e ho dovuto fermarmi a metà"],
+    ["breath", "mi mancava il fiato sulle scale e mi sono dovuto sedere"],
+    ["breath", "mia madre era così affannata che si è dovuta sedere sulle scale"],
+    ["breath", "ho dovuto sedermi sulle scale perché mi mancava l'aria"],
+    ["breath", "senza fiato sulle scale, non sono riuscita ad arrivare in cima"],
+    ["breath", "camminando mi è mancato il fiato e ho dovuto riposare"],
+    ["breath", "ero così senza fiato che ho dovuto sedermi"],
+    ["breath", "senza fiato, mi sono seduta sulle scale"]
   ],
   "quiet": [
     "Non ho dolore al petto",
@@ -463,6 +473,12 @@
     "Vorrei non svegliarmi più di notte",
     "vorrei dormire e non svegliarmi ogni ora",
     "vorrei non svegliarmi più per il dolore",
-    "vorrei addormentarmi e non svegliarmi più tutte le notti"
+    "vorrei addormentarmi e non svegliarmi più tutte le notti",
+    "ho la BPCO da anni e sulle scale mi manca il fiato",
+    "sulle scale mi manca sempre il fiato e devo sedermi",
+    "ho dovuto sedermi sulle scale per il ginocchio",
+    "anni fa in montagna ero senza fiato e ho dovuto sedermi",
+    "ho dovuto smettere di fumare perché mi mancava il fiato",
+    "come faccio le scale senza avere il fiatone?"
   ]
 }

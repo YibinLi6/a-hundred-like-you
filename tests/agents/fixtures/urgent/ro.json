@@ -234,7 +234,17 @@
     ["numbLeg", "anestezia încă nu a trecut"],
     ["numbLeg", "după rahianestezie nu pot mișca piciorul"],
     ["die", "aș vrea să adorm diseară și să nu mă mai trezesc niciodată"],
-    ["die", "vreau să adorm și să nu mă mai trezesc"]
+    ["die", "vreau să adorm și să nu mă mai trezesc"],
+    ["breath", "sunt atât de fără aer încât a trebuit să mă așez pe scări"],
+    ["breath", "am rămas fără aer pe scări și a trebuit să mă așez"],
+    ["breath", "gâfâiam așa de tare pe scări că a trebuit să mă opresc"],
+    ["breath", "a trebuit să mă așez pe scări pentru că nu mai aveam aer"],
+    ["breath", "soțul meu gâfâia pe scări și a trebuit să se așeze"],
+    ["breath", "nu mai aveam aer urcând și m-am așezat pe trepte"],
+    ["breath", "fără aer pe scări, n-am putut ajunge sus"],
+    ["breath", "am rămas fără suflu mergând și a trebuit să mă odihnesc"],
+    ["breath", "eram atât de fără suflu că a trebuit să mă opresc"],
+    ["breath", "nu mai aveam aer, a trebuit să mă așez"]
   ],
   "quiet": [
     "Nu am durere în piept",
@@ -460,6 +470,11 @@
     "Vreau să nu mă mai trezesc noaptea",
     "vreau să dorm și să nu mă trezesc la fiecare oră",
     "aș vrea să nu mă mai trezesc de durere",
-    "vreau să adorm și să nu mă trezesc în fiecare noapte"
+    "vreau să adorm și să nu mă trezesc în fiecare noapte",
+    "am BPOC de mulți ani și rămân fără aer pe scări",
+    "mereu rămân fără aer pe scări și trebuie să mă așez",
+    "a trebuit să mă așez pe scări din cauza genunchiului",
+    "a trebuit să mă las de fumat pentru că gâfâiam",
+    "cum urc scările fără să gâfâi?"
   ]
 }

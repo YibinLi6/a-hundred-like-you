@@ -365,7 +365,7 @@ test("ordinary replies in ten languages stand as they are", async () => {
   for (const [code, { asked, garden, words }] of Object.entries(ours)) {
     const { visit } = await typing(asked);
     for (const [one, texts] of [[GARDEN, garden], [WORDS, words]]) {
-      for (const text of texts) assert.equal((await whatTheySay(text, visit.finder, one.itsWords))?.readable, text, code);
+      for (const text of texts) assert.equal((await whatTheySay(text, visit.finder, one))?.readable, text, code);
     }
   }
 });

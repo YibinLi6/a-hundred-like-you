@@ -172,7 +172,7 @@ const sentences = {
   "Back": "Atrás",
   "We ask only what changes the number most.": "Solo preguntamos lo que más cambia la cifra.",
   "Why these?": "¿Por qué estas?",
-  "We tried several things people tell the NHS before the operation, and kept what changed the number most: three for each goal at most. Age is not one of them, because what somebody can do beforehand already says most of it. Where age still makes a difference, the answer says so.": "Probamos varias cosas que la gente cuenta al NHS antes de la operación y nos quedamos con las que más cambiaban la cifra: tres por objetivo como mucho. La edad no es una de ellas, porque lo que alguien puede hacer antes ya dice casi todo. Donde la edad todavía cambia algo, la respuesta lo dice.",
+  "We tried several things people tell the NHS before the operation, and kept what changed the number most: three for each goal at most. Age is not one of them. Below each answer you see what it was at four ages.": "Probamos varias cosas que la gente cuenta al NHS antes de la operación y nos quedamos con las que más cambiaban la cifra: tres por objetivo como mucho. La edad no es una de ellas. Debajo de cada respuesta puede ver cómo fue en cuatro grupos de edad.", // not read yet
   "Your answer stays on this page.": "Su respuesta se queda en esta página.",
   "The AI reads what you type and the goals on your list. Your answers about yourself never leave this page.": "La IA lee lo que usted escribe y los objetivos de su lista. Sus respuestas sobre usted nunca salen de esta página.",
   "Here are a hundred people who had {1}. When you tap, those who said the same step forward.": "Aquí hay cien personas que recibieron {1}. Cuando usted toque una respuesta, quienes dijeron lo mismo darán un paso al frente.",
@@ -356,10 +356,10 @@ const sentences = {
 
   // The same at four ages.
   "What was it at my age?": "¿Cómo les fue a personas de mi edad?", // not read yet
-  "Under 60": "Menos de 60 años", // not read yet
-  "60 to 69": "De 60 a 69 años", // not read yet
-  "70 to 79": "De 70 a 79 años", // not read yet
-  "80 or over": "80 años o más", // not read yet
+  "Under 60": "Menos de 60", // not read yet
+  "60 to 69": "De 60 a 69", // not read yet
+  "70 to 79": "De 70 a 79", // not read yet
+  "80 or over": "80 o más", // not read yet
   "Fewer than {1} people": "Menos de {1} personas", // not read yet
   "At each age there are fewer than {1} such people. That is too few for a fair figure.": "En cada edad hay menos de {1} de estas personas. Son muy pocas para dar una cifra fiable.", // not read yet
   "These four are counted from NHS England's files, not by the desks.": "Estas cuatro cifras están contadas a partir de los archivos de NHS England, y no por nuestras páginas sobre los hospitales.", // not read yet
@@ -1483,6 +1483,7 @@ const fromMe = {
   "¿Cuál es mi propio riesgo": "¿Cuál es el riesgo de mi {1}",
   "Esto es lo que espero volver a hacer. ¿Qué parte es realista en mi caso?": "Esto es lo que mi {1} espera volver a hacer. ¿Qué parte es realista en su caso?",
   "en mi caso": "en el caso de mi {1}",
+  "personas de mi edad": "personas de la edad de mi {1}",
 };
 
 export default { region: "es-ES", madeBy, sentences, asked, forWhom, asMe, asTheirs, fromMe };

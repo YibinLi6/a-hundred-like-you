@@ -1,6 +1,7 @@
 # The figures, counted a second time
 
-A statistician who had not seen the project counted its figures again, from NHS England's six files and from what the documents say.
+An AI that had not seen the project counted its figures again, the way a statistician would: from NHS England's six files and from
+what the documents say.
 **No script here uses the project's own counting code.** What came out is in [`review/statistician.md`](../../review/statistician.md).
 
 ## Run it yourself
@@ -30,9 +31,11 @@ It takes about a minute. For the hidden tables (`cells.py`) run `npm run build` 
 | `age.py` | What does age change, for every figure that the page can show? |
 | `rows.py` | Rows, operations and people: what is left out, and what may be counted twice |
 | `claims.py` | The numbers behind three sentences: how much the start matters, how many had bad pain before, and which questions were misread |
+| `next_year.py` | Writes down the figures for [the test on 2025/26](../NEXT-YEAR.md), rehearses it, and runs it with `--test` |
 | `compare.py` | Every other count in the catalogue, `facts.json` and `research/README.md`, held against ours |
+| `forty.py` | Prints the table of the forty figures at the end of the review |
 
-Each writes a file of the same name into `results/`.
+Each but the first and the last writes a file of the same name into `results/`.
 
 ## How it was done
 

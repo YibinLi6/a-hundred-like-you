@@ -6,11 +6,10 @@ that the page can show into four groups by age, and look at how far the figure f
 """
 
 import json
-from itertools import product
 
 import numpy as np
 
-from records import GOALS, NONE, QUESTIONS, Question, page_groups, save, told, wilson
+from records import GOALS, NONE, QUESTIONS, Question, groups_by_name, page_groups, save, told, wilson
 
 AGES = {"under 60": ["20 to 29", "30 to 39", "40 to 49", "50 to 59"], "60 to 69": ["60 to 69"], "70 to 79": ["70 to 79"],
         "80 or over": ["80 to 89", "90 to 120"]}
@@ -30,20 +29,14 @@ def by_age(q, group):
     return rows
 
 
-# The names that the catalogue gives to the answers. "any" is somebody who skipped the question.
-ANSWERS = {"now": {answer: str(answer) for answer in range(5)}, "sex": {2: "woman", 1: "man"}, "conditions": {0: "0", 1: "1", 2: "2+"},
-           **{trait: {1: "yes", 2: "no"} for trait in ("disability", "anxious", "long")}}
-
-
 def every_group(q):
-    """Each group a visitor can land in, whatever they tap or skip: { "0 yes woman": [[people, how many could], ...] }, for the
-    four ages. None for fewer than 100 people. A group with nobody but these is left out."""
+    """How many people each group has at the four ages, and how many of them could: { "0 yes woman": [[people, can], ...] }.
+    None for fewer than 100 people. A group with nobody but these is left out."""
     age, found = age_of(q.people), {}
-    for tapped in product(*({**ANSWERS[trait], NONE: "any"}.items() for trait in q.traits)):
-        group = q.like(**{trait: value for trait, (value, _) in zip(q.traits, tapped) if value != NONE})
+    for name, group in groups_by_name(q):
         counts = [q.count(group & (age == k))[:2] for k in range(len(AGES))]
         if max(people for people, _ in counts) >= 100:
-            found[" ".join(name for _, name in tapped) or "any"] = [list(count) if count[0] >= 100 else None for count in counts]
+            found[name] = [list(count) if count[0] >= 100 else None for count in counts]
     return found
 
 
@@ -134,6 +127,11 @@ for goal in GOALS:
 out["skill on 2024/25"] = {title: float(np.median([row[title] for row in adds.values()])) for title in ("now", "age last", "age second")}
 out["skill that age adds, at most"] = {title: max(((g, row[title] - row["now"]) for g, row in adds.items()), key=lambda pair: pair[1]) for title in ("age last", "age second")}
 out["every group at each age"] = {name: every_group(Question(name)) for name in QUESTIONS}
+
+# The page shows these without a range. How far does chance alone move them?
+halves = [50 * (high - low) for groups in out["every group at each age"].values() for ages in groups.values() for age in ages if age
+          for low, high in [wilson(age[1], age[0])]]
+out["a figure for one age moves by chance, points either way"] = {"figures": len(halves), "typical": float(np.median(halves)), "at most": max(halves)}
 save("age", out, short=True)
 
 if __name__ == "__main__":

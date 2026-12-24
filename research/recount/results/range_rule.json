@@ -267,6 +267,20 @@
    }
   }
  },
+ "with the rule it held for, of 100 visitors, when the goals are drawn again": {
+  "chosen: 2023/24 told from 2022/23": [
+   94.30059799053261,
+   99.05936562809967
+  ],
+  "tried: 2024/25 told from both years before": [
+   92.15335274499537,
+   98.66074034881078
+  ],
+  "two years on: 2024/25 told from 2022/23": [
+   90.04954708338758,
+   98.70501393400271
+  ]
+ },
  "moved beyond chance, points": {
   "chosen: 2023/24 told from 2022/23": {
    "the figure": 1.170003701543118,
