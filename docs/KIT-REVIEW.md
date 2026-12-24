@@ -47,8 +47,10 @@ else's file could wipe lines off the screen.
 On 24 December 2026 an AI model attacked the kit with what a region publishes, and with the mistakes that
 people could make. It was made by the same company as the one that had helped to write the kit. It found no
 way through the hiding. But if a hospital was late, the kit told the others to start again without it, and
-that could open its table. Some of our words promised too much, too. `review/attack.md` in our repository
-says on two pages what it found. `tests/kit/attack.test.mjs` has a test for everything that could be closed.
+that could open its table. A figure that a desk gave of its own could be about a single person. Now the kit
+holds a figure back if only five people or fewer are on one side of it. Some of our words promised too much,
+too. `review/attack.md` in our repository says on two pages what it found. `tests/kit/attack.test.mjs` has a
+test for everything that could be closed.
 
 ## What is still open
 
@@ -60,6 +62,7 @@ says on two pages what it found. `tests/kit/attack.test.mjs` has a test for ever
   prevent it.
 - Exact totals can give people away, even more so next to a public file about the same patients. Noise
   helps, and makes figures about small groups worse.
+- With only a few desks, the exact total can still show what one of them holds back.
 - If all other desks work together, they can uncover the last one.
 - Each desk has to compare the list number with all the others, and to delete its old keys. The kit can
   ask for that. It can't make sure.

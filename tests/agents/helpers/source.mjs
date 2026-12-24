@@ -6,7 +6,7 @@
 
 import { existsSync, readFileSync } from "node:fs";
 import { registerHooks } from "node:module";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 
 const root = new URL("../../../", import.meta.url);
 const SHARED = ["agents", "catalogue", "count", "crowd", "guard", "ui"];
@@ -35,4 +35,3 @@ export const read = (path) => readFileSync(new URL(path, root), "utf8");
 
 export const catalogue = JSON.parse(read("shared/catalogue/catalogue.json"));
 export const rootPath = fileURLToPath(root);
-export const fileUrl = (path) => pathToFileURL(path).href;

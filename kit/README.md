@@ -400,10 +400,25 @@ Normally a desk says nothing about itself. With `--own-figures`, `publish` also 
 30 people answered it. Such a figure is about all of them together, so nobody can tell from it who
 said what. There are two exceptions. If all of them said the same, everybody knows what each one said.
 And close to 0 or 100, only a few people are left on one side. Of 35 people, "3 of 100" is exactly
-one. The kit does not hold such figures back, so look for them first, and leave `--own-figures` out if
-your rule would hide so few people. `publish` shows you the figures and writes nothing as long as you
-leave `--list` out. Put the likely range next to each figure, because with 30 people chance alone
-moves it a lot. `likelyRange` in `lib/answer.js` works it out.
+one. Put the likely range next to each figure, because with 30 people chance alone moves it a lot.
+`likelyRange` in `lib/answer.js` works it out.
+
+**So `publish` holds some figures back.** If only 5 people or fewer gave an answer that counts, or only 5
+or fewer gave another one, the desk gives no figure for this question. If that is so only for `before`,
+only `before` is missing. NHS England blanks out age and sex by the same number. `publish` shows you which
+figures these are, and writes nothing as long as you leave `--list` out. If your own rule wants more than
+5 people, leave `--own-figures` out.
+
+**What is held back is not a secret.** `own.json` lists it under `heldBack`, such as
+`"infection": { "people": 105, "few": "counted" }`. Here about 105 people answered, and 5 or fewer of
+them gave an answer that counts. With `"others"`, 5 or fewer gave another one. `verify` needs that to
+compare the desk with the total. The exact total minus the figures of all other clinics can show how many
+it was: with three clinics sometimes for certain, with ten or more hardly. The clinic's other figures can
+show it, too, if several questions count the same column.
+
+**If anybody can read the answers anyway**, `--records-are-public` holds nothing back. Use it only if anybody
+can already read these answers one by one, as in the records that NHS England publishes. We use it for our
+256 desks. Never use it for answers that only your clinic has.
 
 **Never publish counts of small groups**, such as drivers with both diabetes and glaucoma. Where only a
 few people are alike, somebody who knows one of them could find the rest of their answers. The hidden

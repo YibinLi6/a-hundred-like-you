@@ -3,10 +3,11 @@
 
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, before, test } from "node:test";
+import { parseCsv } from "../../kit/lib/csv.js";
 import { unknownAnswers } from "../../kit/lib/unknown.js";
 import { catalogueFrom } from "../../sites/main/kit/js/your-file/catalogue.js";
 import { answersAfter, columnsOf } from "../../sites/main/kit/js/your-file/columns.js";
@@ -183,9 +184,8 @@ test("with the page's files a clinic goes all the way through the real commands"
 });
 
 test("the sample from the page is one the kit itself can't read, so the tidied file matters", () => {
-  copyFileSync(new URL("../../sites/main/kit/example/messy.csv", import.meta.url), path.join(home, "messy.csv"));
-  const { status } = spawnSync(process.execPath, ["--input-type=module", "-e", `import { parseCsv } from ${JSON.stringify(new URL("../../kit/lib/csv.js", import.meta.url).href)}; import { readFileSync } from "node:fs"; const { columns } = parseCsv(readFileSync("messy.csv", "utf8")); process.exit(columns.has("Put on a coat, after") ? 0 : 3);`], { cwd: home });
-  assert.notEqual(status, 0);
+  const messy = readFileSync(new URL("../../sites/main/kit/example/messy.csv", import.meta.url), "utf8");
+  assert.throws(() => parseCsv(messy), { name: "PlainError", message: /^Row \d+ of the CSV has 3 values, but the first line names 11 columns/ });
 });
 
 test("the range without noise is Wilson's, and noise makes it wider", () => {

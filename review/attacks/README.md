@@ -39,6 +39,7 @@ public, so each program can say whether it was right.
 | `node review/attacks/england/own-figures.mjs` | which of the desks' plain figures are about one to five people, and whether that is right |
 | `node review/attacks/england/left-out.mjs` | what our own "leaveOut" says about one hospital. It is only a rough estimate |
 | `node review/attacks/england/silent-desk.mjs` | what the others' figures say about a desk that gives none. It is not much |
+| `node review/attacks/england/held-back.mjs` | what they say about a figure that one desk holds back. With three desks it is sometimes certain, with ten or more no better than a guess |
 
 `region.mjs`, `solve.mjs` and `england/built.mjs` are what they have in common. `region.mjs` says how to run an attack
 against the kit as it was before the repairs.

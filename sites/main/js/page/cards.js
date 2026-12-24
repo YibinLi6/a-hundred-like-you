@@ -11,6 +11,7 @@ import { textOf } from "../../ui/parts.js";
 import { capital, t } from "../../ui/translate.js";
 import { NARROW } from "./narrow.js";
 import { aboutTrying } from "./notes.js";
+import { sowing } from "./sowing.js";
 import { DESKS, fromMe } from "./wording.js";
 
 const MOST = 3;
@@ -170,16 +171,24 @@ export function weeks(page) {
   agents.transcript.forEach(listen);
   agents.on("said", listen);
 
-  return shelf(page, {
+  const garden = sowing(page);
+  const cards = shelf(page, {
     desk: "recovery", element, list,
     situations: () => SITUATIONS.filter(([words]) => words.test(visit.text)).map(([, situation]) => situation),
     empty: () => t`The recovery desk has nothing on this yet.`,
     unreachable: t`The recovery desk can't be reached right now.`,
-    draw(cards, fold) {
-      const steps = cards.filter((card) => card.when !== "urgent").sort((one, other) => ORDER.indexOf(one.when) - ORDER.indexOf(other.when));
-      const urgent = cards.find((card) => card.when === "urgent");
+    draw(all, fold) {
+      const steps = all.filter((card) => card.when !== "urgent").sort((one, other) => ORDER.indexOf(one.when) - ORDER.indexOf(other.when));
+      const urgent = all.find((card) => card.when === "urgent");
       if (urgent) fill(calls, el("summary", {}, t`After the operation: when to call 999 or 111`), recoveryCard(urgent));
-      return [el("div", { class: "weeks" }, steps.map((card) => recoveryCard(card, { fold }))), urgent && calls];
+      return [el("div", { class: "weeks" }, steps.map((card) => recoveryCard(card, { fold })), garden.beside(steps)), urgent && calls];
     },
   });
+  return {
+    element,
+    draw(answer) {
+      garden.draw(answer);
+      cards.draw(answer);
+    },
+  };
 }

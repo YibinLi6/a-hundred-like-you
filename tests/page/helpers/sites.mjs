@@ -5,15 +5,10 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { build } from "../../../tools/build.mjs";
 import { sitesOf } from "../../../tools/origins.mjs";
-import { REGIONS } from "../../../tools/regions.mjs";
 import { addressOf, serveSite } from "../../../tools/serve.mjs";
 import { serveRelay } from "../../../worker/dev.mjs";
+import { originsFrom } from "../../sites.mjs";
 import { startModel } from "./model.mjs";
-
-function originsFrom(address) {
-  const [main, evidence, recovery] = ["main", "evidence", "recovery"].map(address);
-  return { main, evidence, recovery, desks: Object.fromEntries(REGIONS.map(({ id }) => [id, address(`desks-${id}`)])) };
-}
 
 const stop = (server) => new Promise((resolve) => {
   server.closeAllConnections();

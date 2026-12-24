@@ -218,11 +218,7 @@ export class VisitAgents extends Agents {
     this.#isCalm = options.goOn === true;
     const turn = await super.send(text, options);
     if (turn.urgent) visit.reword(turn.urgent.rest);
-    if (this.#neighbours.finish()) {
-      // The goals came on stage just now, after the answer. It has to stay in sight there.
-      if (turn.ok) options.onCaption?.(turn.parts, { final: true });
-      return turn;
-    }
+    if (this.#neighbours.finish()) return turn;
     if (visit.goals.length || things() > before || !turn.ok || turn.urgent || turn.byWords || turn.asked || callsForHelp(turn.text)) return turn;
     // The AI answered and put nothing on the page. If the words leave no doubt, the page does.
     if (!visit.matchWords().understood) return turn;

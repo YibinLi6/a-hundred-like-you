@@ -189,7 +189,7 @@
 .listening .first { grid-template-rows: auto minmax(15rem, 1fr); align-content: stretch; padding-top: .8125rem; }
 .listening h1 { max-width: 19em; line-height: 1.06; overflow-wrap: anywhere; }
 .listening h1.high { line-height: 1.25; }
-.listening q { display: block; font-size: clamp(1.25rem, (100vw - 2 * var(--side)) / var(--widest), 1em); }
+.listening q { display: block; font-size: clamp(20px, (100vw - 2 * var(--side)) / var(--widest), 1em); }
 .listening q::before, .listening q::after { content: none; }
 .listening q span { display: block; }
 .listening q span:first-child::before { content: open-quote; }
@@ -216,6 +216,9 @@
 .found .card h2 { max-width: 17em; }
 .found .card p { font-size: var(--t-lead); }
 .found .card p.t-label { font-size: var(--t-label); }
+/* The words of another team's website. */
+.found blockquote { max-width: 28em; text-wrap: pretty; }
+.found blockquote span { white-space: nowrap; }
 /* A hospital's figure is short, so there is room below it for the hundred. With too few answers for a
    figure there is nobody to show. */
 .found .cards:has(.stand) { flex: 1; display: grid; }
@@ -241,8 +244,8 @@
 }
 /* Letters twice as large as usual: every word has the whole width. */
 @media (max-width: 15rem) {
-  .pictures .switch { grid-auto-flow: row; }
-  .pictures .switch button + button { border-inline-start: 0; border-top: var(--line) solid var(--ink); }
+  .pictures .switch, .switch.huge { grid-auto-flow: row; }
+  :is(.pictures .switch, .switch.huge) button + button { border-inline-start: 0; border-top: var(--line) solid var(--ink); }
   .tile { flex-direction: column; }
   .found-head { grid-template: auto / minmax(0, 1fr); padding-bottom: 1rem; }
   .found-head .sender { display: none; }

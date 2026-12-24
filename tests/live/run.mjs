@@ -4,7 +4,7 @@
 //   node tests/live/run.mjs --url http://127.0.0.1:8300/v1 --model qwen3.5-4b
 //
 //   --runs 5            how often each visit is played
-//   --set first         "first" (ten first messages), "page" (questions about the page itself),
+//   --set first         "first" (first messages), "page" (questions about the page itself),
 //                       "screen" (what people say about a figure on the screen), "whole" (whole
 //                       visits) or "all"
 //   --only text         only visits whose name contains the text

@@ -48,7 +48,7 @@ function readRecovery(document, text, texts) {
   return { cards, signs, words: text(document.body), raw: document.querySelector("main").textContent, call: { first: text(document.querySelector("body > :not(.skip, svg)")), dial: [...document.querySelectorAll(".call [href^='tel:']")].map((a) => a.getAttribute("href")) }, weeks: [...document.querySelectorAll(".weeks a")].map((a) => a.hash.slice(1)), stages: [...document.querySelectorAll(".stage")].map(({ id }) => id) };
 }
 
-function readNotes(document, text, texts) {
+function readNotes(document, text) {
   const parts = [...document.querySelectorAll(".notes section")].map((node) => ({ ref: node.id, title: text(node.querySelector("h2")), rows: node.querySelectorAll("tbody tr").length, back: node.querySelector("a")?.getAttribute("href") }));
   const main = document.querySelector("main"), words = text(main), raw = main.textContent, isCard = (a) => /^[EH]\d\d$/.test(text(a)), all = [...main.querySelectorAll("a")];
   const cards = all.filter(isCard).map((a) => ({ ref: text(a), to: a.getAttribute("href") }));

@@ -4,13 +4,14 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, rmSync } from "node:fs";
 import { after, before, test } from "node:test";
-import { FEWEST_PEOPLE, ofHundred } from "../../kit/lib/answer.js";
+import { FEW, FEWEST_PEOPLE, ofHundred } from "../../kit/lib/answer.js";
 import { fromTableFile, toTableFile } from "../../kit/lib/bytes.js";
-import { catalogueHash } from "../../kit/lib/catalogue.js";
+import { catalogueHash, parseCatalogue } from "../../kit/lib/catalogue.js";
+import { parseCsv } from "../../kit/lib/csv.js";
 import { addUp, toCounts } from "../../kit/lib/hide.js";
 import { guessesRight } from "../../kit/lib/noise.js";
 import { openRegion } from "../../kit/lib/open.js";
-import { countedBehind } from "../../kit/lib/own.js";
+import { countedBehind, ownFigures } from "../../kit/lib/own.js";
 import { withFewPeople, withOneAnswer } from "../../kit/lib/totals.js";
 import { Clinics, CLINICS } from "./clinics.mjs";
 
@@ -101,33 +102,40 @@ test("a group that is large enough but gave only one answer is named, because ev
   assert.match(README, /A group can be large enough and still give everybody in it away/);
 });
 
-test("a false table that contradicts the desks' own figures is noticed", async (t) => {
+test("a false table that contradicts the desks' own figures is noticed, also where they hold one back", async (t) => {
   // All three clinics give figures of their own. West then says that everybody in the whole region can read
-  // easily. The number of people stays the same in every group, so nothing looks odd in the sum itself.
+  // easily, and that everybody had an infection. Each clinic holds that figure back, because it had five or
+  // fewer. The number of people stays the same in every group, so nothing looks odd in the sums themselves.
   const open = new Clinics().publishAll({ "own-figures": true });
   t.after(open.remove);
-  const { layout, counts } = await (await openRegion(async (file) => new Uint8Array(open.read("site", file)))).total("read");
-  const table = fromTableFile(open.read("site", "west", "tables", "read.bin")), levels = layout.levels.length, best = layout.counted.at(-1);
-  counts.forEach((people, cell) => {
-    table[cell] -= people;
-    table[cell - (cell % levels) + best] += people;
-  });
-  open.write("site/west/tables/read.bin", toTableFile(table));
+  const region = await openRegion(async (file) => new Uint8Array(open.read("site", file)));
+  for (const id of ["read", "infection"]) {
+    const { layout, counts } = await region.total(id);
+    const table = fromTableFile(open.read("site", "west", "tables", `${id}.bin`)), levels = layout.levels.length, best = layout.counted.at(-1);
+    counts.forEach((people, cell) => {
+      table[cell] -= people;
+      table[cell - (cell % levels) + best] += people;
+    });
+    open.write(`site/west/tables/${id}.bin`, toTableFile(table));
+  }
   await open.resign("site", "west");
   open.repack("site");
   assert.match(open.must("combine", "site", "--question", "read"), /everyone +100 of 100/, "one desk of three decided that");
   const { status, out } = open.run("verify", "site");
   assert.equal(status, 1);
   assert.match(out, /^ {2}PROBLEM +"read": added up, 285 of 285 people gave an answer that counts\. By the desks' own figures it can only be 2\d\d to 2\d\d\. At least one desk's hidden table holds something else than it says in the open\.$/m);
+  assert.match(out, /^ {2}PROBLEM +"infection": added up, 296 of 296 people gave an answer that counts\. By the desks' own figures it can only be 0 to 15\./m);
   assert.match(README, /one false table is enough to make the total say anything/);
   assert.match(FOR_HOSPITALS, /One false table can make the total say anything/);
 });
 
-test("no honest desk is ever accused, however its figures were rounded", () => {
+test("no honest desk is ever accused, however its figures were rounded or held back", () => {
+  const catalogue = parseCatalogue(readFileSync(new URL("../../kit/examples/eyes/catalogue.json", import.meta.url), "utf8"));
+  catalogue.questions = catalogue.questions.filter(({ id }) => id === "infection"); // two counts, those with one and those without
   for (let people = FEWEST_PEOPLE; people <= 250; people += 1) {
-    for (let can = 0; can <= people; can += 1) {
-      const limit = countedBehind({ read: { people: Math.round(people / 5) * 5, of100: ofHundred(can / people) } }, "read");
-      assert.ok(limit.least <= can && can <= limit.most, `${can} of ${people} people, but the check allows only ${limit.least} to ${limit.most}`);
+    for (let can = 0; can <= people; can += 1) for (const arePublic of [true, false]) {
+      const { figures, heldBack } = ownFigures(catalogue, () => [can, people - can], "NORTH", { arePublic }), limit = countedBehind({ ...heldBack, ...figures }, "infection");
+      assert.ok(limit.least <= can && can <= limit.most && limit.most - limit.least < 10, `${can} of ${people} people, but the check allows ${limit.least} to ${limit.most}`);
     }
   }
 });
@@ -164,9 +172,51 @@ test("the documents say what a public file about the same people makes of an exa
   assert.match(FOR_HOSPITALS, /on who knows whom, and on what else is public about the same patients/);
 });
 
-test("a desk's own figure close to 0 or 100 can be about one person, and the README says so", () => {
-  assert.deepEqual(countedBehind({ read: { people: 35, of100: 3 } }, "read"), { least: 1, most: 1 });
-  assert.match(README, /Of 35 people, "3 of 100" is exactly one\. The kit does not hold such figures back/);
+test("a desk's own figure is held back if only five people or fewer are on one side of it, unless its records are public", async (t) => {
+  assert.deepEqual(countedBehind({ read: { people: 35, of100: 3 } }, "read"), { least: 1, most: 1 }, "such a figure can be about one person");
+  const open = new Clinics().publishAll({ "own-figures": true });
+  t.after(open.remove);
+  // Each of the three made-up clinics had one to three infections, and says before it publishes that nobody will read that.
+  for (const [clinic, people] of [["north", 105], ["south", 70], ["west", 120]]) {
+    const { figures, heldBack } = open.json("site", clinic, "own.json");
+    assert.deepEqual([Object.keys(figures), heldBack], [["read", "steps"], { infection: { people, few: "counted" } }], clinic);
+  }
+  const { out, problem } = open.run(...open.publishing("north", { list: null, "own-figures": true, site: "first-look" }));
+  assert.match(problem, /^Nothing is published yet\./);
+  assert.match(out, /^ {2}infection +106 +3 {2}held back$/m);
+  assert.doesNotMatch(out, /^ {2}(read|steps) .*held back/m);
+  assert.match(out, /^Held back: 1 of 3 figures, because only 5 people or fewer\ngave an answer that counts, or only 5 or fewer gave another one\.$/m);
+  assert.match(open.must("verify", "site"), /Everything that can be checked from outside is in order/, "nobody is accused of it");
+
+  // With the same answers a desk may publish again. Records that anybody can read keep nothing back.
+  const all = open.must(...open.publishing("north", { "own-figures": true, "records-are-public": true, site: "public" }));
+  assert.doesNotMatch(all, /Held back:|\d {2}held back/);
+  const { figures, ...rest } = open.json("public/north/own.json");
+  assert.deepEqual([figures.infection, Object.keys(rest)], [{ people: 105, of100: 3 }, ["format", "code", "epoch"]]);
+});
+
+test("a share before treatment with only five people or fewer on one side is held back alone", () => {
+  const { columns, rows } = parseCsv(clinics.read("north/answers.csv").toString()), at = (name) => columns.get(name);
+  const counted = rows.filter((row) => row[at("Operation")] === "first eye" && row[at("Reading before")] && row[at("Reading after")]);
+  counted.forEach((row, i) => { row[at("Reading before")] = i < 3 ? "easily" : "not at all"; }); // three could read before
+  clinics.write("few-before.csv", [[...columns.keys()], ...rows].map((row) => row.map((value) => `"${value}"`).join()).join("\n"));
+  clinics.roster("few-before.json");
+  const out = clinics.must(...clinics.publishing("north", { roster: "few-before.json", answers: "few-before.csv", site: "few-before", "own-figures": true }));
+  assert.match(out, /^ {2}read +104 +3 +77 {2}"before" held back$/m);
+  assert.match(out, /^Held back: 1 of 3 figures and the share before treatment of 1 more, because only 5 people or fewer$/m);
+  const { figures, heldBack } = clinics.json("few-before/north/own.json");
+  assert.deepEqual([figures.read, Object.keys(heldBack)], [{ people: 105, of100: 77 }, ["infection"]]);
+});
+
+test("the documents say which figures a desk holds back, that they are no secret, and when it may show all of them", () => {
+  assert.match(README, /Of 35 people, "3 of 100" is exactly one\./);
+  assert.match(README, new RegExp(`\\*\\*So \`publish\` holds some figures back\\.\\*\\* If only ${FEW} people or fewer gave an answer that counts, or only ${FEW} or fewer gave another one, the desk gives no figure`));
+  assert.match(README, /\*\*What is held back is not a secret\.\*\*.* The exact total minus the figures of all other clinics can show how many it was: with three clinics sometimes for certain, with ten or more hardly\. The clinic's other figures can show it, too, if several questions count the same column\./);
+  assert.match(README, /`--records-are-public` holds nothing back\. Use it only if anybody can already read these answers one by one/);
+  assert.match(FOR_HOSPITALS, /The kit still holds it back if fewer than 30 patients answered, or if it shows five or fewer\./);
+  const report = documentAt("docs/KIT-REVIEW.md");
+  assert.match(report, /Now the kit holds a figure back if only five people or fewer are on one side of it\./);
+  assert.match(report, /- With only a few desks, the exact total can still show what one of them holds back\./);
 });
 
 test("the documents say who else can work together, and what packing a region can't find out", () => {

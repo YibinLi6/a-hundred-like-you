@@ -124,8 +124,11 @@ export const TIMES = {
   fortnight: ["fortnights?", "quincenas?", "quinzaines?", "quinzenas?"],
   week: ["weeks?", "wks?", "semanas?", "semaines?", "wochen?", "settiman[ae]", String.raw`tygodni\p{L}*`, "tydzień", "săptămân[iă]", String.raw`hafta\p{L}*`, "weken"],
   month: ["months?", "mes(?:es)?", "mois", "monat(?:en?)?", "mes[ei]", "mês", String.raw`miesi[ąę]c\p{L}*`, "lun[iă]", "ay(?:da|dan|dır|ı|ın|lık)?", "maanden"],
-  year: ["years?", "yrs?", "años?", "ans?", "jahr(?:en?)?", "ann[oi]", "anos?", "lat(?:a|ach)?", "ani", String.raw`(?:yıl|yaş|sene)\p{L}*`, "jaar"],
+  year: ["years?", "yrs?", "años?", "ans?", "jahr(?:en?)?", "ann[oi]", "anos?", "lat(?:a|ach)?", String.raw`(?<=(?:pół|1\.5)\s+)roku`, "ani", String.raw`(?:yıl|yaş|sene)\p{L}*`, "jaar"],
+  decade: ["decades?", "décadas?", "décennies?", "jahrzehnten?", "decenni[o]?", String.raw`dekad\p{L}*`, String.raw`deceni\p{L}*`],
 };
+// "Two and a half years", "a year and a half".
+export const A_HALF = ["and a half", "y medi[oa]", "et demie?", "und ein halbes", "e mezz[oa]", "e mei[oa]", "i pół", "și jumătate", "buçuk"];
 // "By month three" and "week 7" have the number last. (In Spanish and Portuguese "día 15" is a date.)
 export const TIME_FIRST = {
   night: ["night", "noche", "nuit", "nacht", "notte", "noite"],
@@ -138,6 +141,7 @@ export const TIME_FIRST = {
 export const A_FEW = [
   "(?:just |only )?a few", "(?:just |only )?a couple of", "(?:the next )?few", "some", "several", "a matter of", "(?:solo )?un[ao]s?(?: poc[ao]s)?", "poc[ao]s", "algun[ao]s", "vari[ao]s", "cuestión de", "(?:seulement )?quelques", "peu de", "plusieurs", "(?:nur )?ein paar", "wenigen?", "einigen?", "mehreren?",
   "poch[ei]", "alcun[ei]", "qualche", "pouc[ao]s", "algum[ao]?s", "um[ao]s", "uns", "(?:tylko )?kilk[au]", "par[ęu]", "câte?va", "câțiva", "puțin[ei]", "birkaç",
+  "u[nm] par de", "un paio di", "une (?:diz|quinz)aine de", "una (?:dec|quindic)ina di",
 ];
 export const WITHIN = ["within", "en cuestión de", "en l['’]espace de", "binnen", "innerhalb von", "nel giro di", "em questão de", "w ciągu", "în decurs de"]; // no "a few" needed
 export const ABOUT = ["about", "exactly", "almost", "nearly", "less than", "under", "around", "roughly", "just", "only", "unos", "unas", "apenas", "solo", "environ", "seulement", "à peine", "etwa", "rund", "nur", "circa", "appena", "cerca de", "só", "około", "tylko", "aproximativ", "cam", "doar", "yaklaşık"];
@@ -149,7 +153,7 @@ export const LATER = ["later", "at (?:the )?most", "tops", "or (?:2|so|less)", "
 export const LATER_IN_HAN = "[之以]?[后後内內]";
 // Polish needs no word for the one: "po tygodniu" is after a week.
 export const ONE_IN_POLISH = { night: ["nocy"], day: ["dniu", "dnia"], week: ["tygodniu", "tydzień", "tygodnia"], month: ["miesiącu", "miesiąc", "miesiąca"], year: ["roku", "rok"] };
-export const TIMES_IN_HAN = { night: "[个個]?(?:晚上|夜晚|晚)", day: "(?<!第[一二])天", week: "[周週]|[个個]?(?:星期|礼拜|禮拜)", month: "[个個]月", year: "[年岁歲]" };
+export const TIMES_IN_HAN = { night: "[个個]?(?:晚上|夜晚|晚)", day: "(?<!第[一二])天", week: "[周週]|[个個]?(?:星期|礼拜|禮拜)", month: "[个個]半?月", year: "[年岁歲]" };
 
 // Other things that can be counted without being a statistic.
 export const THINGS = [
