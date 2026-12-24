@@ -179,7 +179,8 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
   function uncover() {
     const at = document.activeElement;
     if (at.tabIndex < 0 || element.contains(at) || !at.matches(":focus-visible")) return;
-    if (at.getBoundingClientRect().bottom > element.getBoundingClientRect().top) at.scrollIntoView({ block: "nearest" });
+    const { top, bottom } = at.getBoundingClientRect();
+    if (top < innerHeight && bottom > element.getBoundingClientRect().top) at.scrollIntoView({ block: "nearest" });
   }
 
   // When the width changes, the words fall differently.

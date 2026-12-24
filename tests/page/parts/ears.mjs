@@ -3,6 +3,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { atFocus, faultsByEar, hears, listen, tabTo } from "../helpers/ears.mjs";
+import { offer } from "../helpers/offers.mjs";
 import { facts, visitWith } from "../helpers/visits.mjs";
 import { openPage, scene } from "../helpers/window.mjs";
 import { answered } from "./walk.mjs";
@@ -15,8 +16,8 @@ const GOALS = [{ quote: "kneel in my garden again", question: "knee-kneel" }, { 
 /** Where a phone has little room, some parts stand higher or lower than where they are read out. */
 const SCENES = {
   "the first screen": { place: { scene: "arrive" }, elsewhere: ".lead" }, // the message box comes first
-  "the pictures": { place: { scene: "arrive", view: "pictures" } },
-  "what was heard": { place: { scene: "heard" }, elsewhere: ".foot" }, // always in sight
+  "the pictures": { place: { scene: "arrive", view: "pictures" }, elsewhere: ".foot" }, // always in sight
+  "what was heard": { place: { scene: "heard" }, elsewhere: ".foot" },
   "a question about the visitor": { place: { scene: "about" }, elsewhere: ".ways" }, // the answers come first, and then the way back
   "an answer": { place: { scene: "answer", question: "knee-kneel" }, elsewhere: ".pain" }, // it stands with the other numbers
   "the pain": { place: { scene: "answer", view: "pain", question: "knee-kneel" }, elsewhere: ".next" },
@@ -49,6 +50,21 @@ export function ears(world) {
     });
   }
 
+  test("what has the focus stays in sight when the guide's bar grows over it", async (t) => {
+    const page = await openPage(t, world.sites, { width: 390, height: 844, kept: visitWith(GOALS, { told: [["alone", "I live alone"]] }), place: { scene: "sheet" } });
+    const button = page.locator("#sheet .table .asks button").nth(2);
+    await button.waitFor();
+    await page.keyboard.press("Tab");
+    await button.evaluate((one) => {
+      one.focus();
+      scrollBy(0, one.getBoundingClientRect().bottom - document.getElementById("guide").getBoundingClientRect().top + 20);
+    });
+    assert.deepEqual((await atFocus(page)).faults, []);
+    await offer(page).waitFor();
+    await page.waitForTimeout(300);
+    assert.deepEqual((await atFocus(page)).faults, []);
+  });
+
   for (const still of [true, false]) {
     test(`a whole visit with the keyboard alone, and what is read out on the way${still ? "" : ", when everything moves"}`, async (t) => {
       const page = await openPage(t, world.sites, { still, async before(page) {
@@ -66,6 +82,7 @@ export function ears(world) {
 
       await tabTo(page, "What do you want to do again?");
       await page.keyboard.type(WORDS);
+      await page.waitForLoadState("networkidle"); // or it would say first that the guide is still loading
       await page.keyboard.press("Enter");
       await hears(page,
         `heading: The guide is reading what you wrote: “${WORDS}”`,
@@ -80,13 +97,19 @@ export function ears(world) {
         `says: About six months after a new knee, ${facts.example.value} of 100 people like you could kneel down and get up again with little or no difficulty. # more could, but with more difficulty. # could not.`,
         "says: You wrote “I live alone”. Shall I ask two of our own websites? The recovery desk: … The evidence desk: … The buttons for this are at the end of the page.",
       ]);
+      // The offer still stands there when they come back, and is not said again. Neither is the number: the title has it.
+      await press(/^And the pain\? \d+ of 100 /, ["heading: # of 100 people had less pain than before the operation, about six months after a new knee. For # it was the same, and # had more pain. …"]);
+      await press("Back to kneeling", [`heading: ${facts.example.value} of 100 people like you could kneel down and get up again with little or no difficulty, about six months after a new knee. # more could, but with more difficulty. # could not. Some people never try.`]);
       await press("Skip to the guide", ["complementary: The guide"], { back: true });
       await page.route(`${world.sites.relay}/**`, async (route) => { await page.waitForTimeout(500); await route.continue(); }); // so that there is something to wait for
       await press("Ask both", ["complementary: The guide", "says: Asking the recovery desk and the evidence desk", "says: The recovery desk says: … The evidence desk says: …"]);
-      await press(/^And the pain\? \d+ of 100 /, ["heading: # of 100 people had less pain than before the operation, about six months after a new knee. For # it was the same, and # had more pain. …"]);
-      await press("Back to kneeling", [`heading: ${facts.example.value} of 100 people like you could kneel down and get up again with little or no difficulty, about six months after a new knee. # more could, but with more difficulty. # could not. Some people never try.`]);
       await press("Next: sleep", [ADDING, "says: About six months after a new knee, # of 100 people like you had no knee pain in bed at night, or only on one or two nights in four weeks. # had it on some nights. # had it on most nights or every night.",
         "says: Shall I ask the evidence desk? The evidence desk: … The buttons for this are at the end of the page."]);
+      await press("Make a page for my appointment", ["heading: For my appointment"]);
+      // From the list of goals they come to the same answers once more.
+      await press("Change something", ["heading: I heard two things"]);
+      await press("Next: how it went", ["heading: ?"]);
+      await press("Next: sleep", ["heading: ?"]);
       await press("Make a page for my appointment", ["heading: For my appointment"]);
       await press("Print", []);
       assert.equal(await page.evaluate(() => window.printed), 1);

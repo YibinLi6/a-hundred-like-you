@@ -41,19 +41,23 @@ export async function hears(page, ...lines) {
 export const atFocus = (page) => page.evaluate(() => {
   const one = document.activeElement, bar = document.getElementById("guide");
   if (one === document.body) return null;
-  const { outlineStyle, outlineWidth } = getComputedStyle(one), content = document.createRange();
-  content.selectNodeContents(one);
-  const lines = [...content.getClientRects()].filter(({ width, height }) => width > 1 && height > 1);
+  const { outlineStyle, outlineWidth } = getComputedStyle(one), box = one.getBoundingClientRect(), lines = [];
+  const texts = document.createTreeWalker(one, NodeFilter.SHOW_TEXT), range = new Range();
+  while (texts.nextNode()) {
+    if (texts.currentNode.parentElement.closest(".ears")) continue; // nobody sees these
+    range.selectNodeContents(texts.currentNode);
+    lines.push(...range.getClientRects());
+  }
   const isSeen = ({ left, top, width, height }) => {
     const hit = document.elementFromPoint(left + width / 2, top + height / 2);
     return Boolean(hit) && (one.contains(hit) || hit.contains(one));
   };
-  const isUnder = !bar.contains(one) && !one.closest("dialog") && bar.checkVisibility() && one.getBoundingClientRect().bottom > bar.getBoundingClientRect().top;
+  const isUnder = !bar.contains(one) && !one.closest("dialog") && bar.checkVisibility() && box.bottom > bar.getBoundingClientRect().top + 1;
   return {
     name: one.computedName.replace(/\s+/g, " ").trim(),
     faults: [
       (outlineStyle === "none" || parseFloat(outlineWidth) < 3) && "has no ring",
-      !(lines.length ? lines : [one.getBoundingClientRect()]).every(isSeen) && "is covered or out of sight",
+      !(lines.length > 0 ? lines : [box]).every(isSeen) && "is covered or out of sight",
       isUnder && "is under the guide's bar",
     ].filter(Boolean),
   };
@@ -74,7 +78,7 @@ export async function tabTo(page, name, { back = false } = {}) {
  * What is wrong with the open scene for somebody who gets it line by line:
  *
  *   titles    it has no title or several, or a heading leaves out a level
- *   name      a control has no name
+ *   name      a control or a picture has no name
  *   joined    two words of a name are read out as one, because the space between them got lost
  *   pictures  the drawn people are read out one by one
  *   order     on a phone something stands above what is read out before it
@@ -86,19 +90,20 @@ export const faultsByEar = (page, elsewhere) => page.evaluate((elsewhere) => {
   const wordsOf = (text) => text.trim().split(/\s+/), start = (one) => wordsOf(one.textContent).join(" ").slice(0, 40) || one.computedName;
   const isRead = (one) => one.checkVisibility({ visibilityProperty: true }) && !one.closest('[aria-hidden="true"], [inert], .trial');
   const all = (selector) => [...scene.querySelectorAll(selector)].filter(isRead);
-  const HEADINGS = "h1, h2, h3, h4", CONTROLS = "button, a[href], input, textarea, select, summary";
+  const HEADINGS = "h1, h2, h3, h4", CONTROLS = "button, a[href], input, textarea, select, summary", PICTURES = 'svg, canvas, img:not([alt=""]), [role="img"]';
+  const JOINED = /\p{Ll}\p{Lu}|\d\p{L}|[.,?”]\p{L}/u; // "12of 100", "like you.Next"
 
   const levels = all(HEADINGS).map((one) => Number(one.localName[1]));
   if (levels[0] !== 1 || levels.lastIndexOf(1) !== 0 || levels.some((level, i) => i > 0 && level > levels[i - 1] + 1)) faults.push({ fault: "titles", levels: levels.join(" ") });
 
-  for (const one of all(`${HEADINGS}, ${CONTROLS}`)) {
+  for (const one of all(`${HEADINGS}, ${CONTROLS}, ${PICTURES}`)) {
     const name = wordsOf(one.computedName), text = wordsOf(one.textContent);
     if (!name[0]) faults.push({ fault: "name", html: one.outerHTML.slice(0, 120) });
-    if (text.some((word, i) => i > 0 && name.includes(text[i - 1] + word))) faults.push({ fault: "joined", name: one.computedName });
+    if (text.some((word, i) => i > 0 && name.includes(text[i - 1] + word)) || JOINED.test(one.computedName)) faults.push({ fault: "joined", name: one.computedName });
   }
 
-  const pictures = all('svg, img, canvas, [role="img"]').filter((one) => !["none", "presentation", "generic"].includes(one.computedRole));
-  if (pictures.length > 1) faults.push({ fault: "pictures", count: pictures.length, first: pictures[0].outerHTML.slice(0, 120) });
+  const pictures = [...document.querySelectorAll(PICTURES)].filter(isRead); // the crowd stands behind all scenes
+  if (pictures.length > 10) faults.push({ fault: "pictures", count: pictures.length });
 
   let before = null;
   for (const one of all(`${HEADINGS}, p, li, ${CONTROLS}`)) {
