@@ -174,7 +174,7 @@ The likely range is where the figure would most likely land if many more people 
 ## A desk in Python
 
 If your data team works with Python, a desk can use [`python/desk.py`](python/desk.py). It is one file, and it
-needs Python 3.10 or later with one package. These lines do for NORTH what you saw above:
+needs Python 3.10 or later with one package. These lines take the place of the ones for NORTH above:
 
 ```console
 $ pip install cryptography
@@ -190,9 +190,9 @@ from a folder or from its web address. Making the list and packing the region, s
 a whole edition, because each keeps its own note of what it published.
 
 It does less than `desk.mjs`. Your file has to be in UTF-8, use the words of the catalogue, and have no line with
-sums. If yours is different, open it on [the kit page](https://a-hundred.like-you.workers.dev/kit/) together with
-your group's catalogue. The page writes a small `answers.csv` that this desk can read. It doesn't notice when best
-and worst are swapped in a column, and it gives no figures of a desk's own.
+sums. If yours is different, open it on our [kit page](https://a-hundred.like-you.workers.dev/kit/#your-file) together
+with your group's catalogue. The page writes a small `answers.csv` that this desk can read. The desk in Python doesn't
+notice when best and worst are swapped in a column, and it gives no figures of a desk's own.
 
 Its first version was written from our documents alone, without a look at our code. What the documents lacked
 then is in [PROTOCOL.md](PROTOCOL.md) now, for all who want to write a program of their own.
@@ -216,7 +216,7 @@ from. Texts must match the CSV letter by letter. All of them need quotation mark
 | `best` | Only if `counted` holds the bad answers, such as "still in severe pain". The best of the levels, which is the first or the last of them. `publish` needs it to notice when best and worst are swapped. |
 | `traits` | What makes two people alike for this question, the most important first. The list may be empty. |
 | `name`, `can` | Words for people: "Read a newspaper", "could read a newspaper easily or with a little difficulty". |
-| `joint` | Only if your answers come in several files with different columns, such as knees and hips. It says which file the question belongs to. Tell `publish` which file is which: `--answers knee=knees.csv`. |
+| `joint` | Only if your answers come in several files with different columns, such as knees and hips. It says which file the question belongs to. Then every question needs one. Tell `publish` which file is which: `--answers knee=knees.csv`. |
 | `leaveOut` | Only if you know that some desks' answers to this question are unusable. A list of their codes, or how the codes start. At least three desks have to be left, or none, and two questions about the same answers have to leave out the same desks. Otherwise a total, or the difference of two, would be one desk's own table, so `roster` and `publish` refuse it. |
 
 **`traits`** describes the traits by name. There are three kinds. All of them have `bins`, the

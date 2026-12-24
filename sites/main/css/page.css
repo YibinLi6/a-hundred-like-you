@@ -65,7 +65,7 @@ main { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: c
   .groups button { min-height: 0 !important; }
   .groups button[aria-pressed="true"] { background: none !important; color: var(--ink) !important; outline: var(--line) solid var(--ink); }
   h2, h3, h4, h2 + .t-lead { break-after: avoid; }
-  h2 + .t-lead, #levels, .cards article:not(.signs), .signs section, .plate { break-inside: avoid; }
+  h2, h3, h4, h2 + .t-lead, #levels, .cards article:not(.signs), .signs section, .plate { break-inside: avoid; }
 }
 
 /* --- What the guide offers to ask ------------------------------------------------------------------

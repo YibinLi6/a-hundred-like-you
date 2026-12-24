@@ -54,7 +54,7 @@ export function sayTogether({ question, group, of100, others, people, range, eve
       `They counted it because this desk asked, for about six months after a new ${question.joint}`].map((one) => `${one}.`).join(" "),
     whom: capital(whom(group)),
     others: rest.map((one) => `${capital(one)}.`),
-    counted: `${counted} counted this together from ${people.toLocaleString("en-GB")} people, because this one asked. With many more people the figure would most likely land between ${range[0]} and ${range[1]}.`,
+    counted: `${counted} counted this together from ${people.toLocaleString("en-GB")} people, because this one asked. Counted in another year, the figure would most likely be between ${range[0]} and ${range[1]}.`,
     everyone: `Of everyone who had a new ${question.joint}, it was ${some(everyone)} of 100.`,
     wider: isWider ? "Even in all of England too few people were like that in everything, so this is a wider group." : "",
     missing: missing ? `${missing === 1 ? "One region" : `${missing} regions`} did not answer.` : "",
