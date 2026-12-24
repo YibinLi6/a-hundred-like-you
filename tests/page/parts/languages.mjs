@@ -417,7 +417,7 @@ export function languages(world) {
       await page.locator("#found .leaf a, #found .leaf button").first().focus();
       desks.come();
       await page.waitForFunction((line) => [...document.querySelectorAll("#found .leaf > .by-ai")].every((one) => one.textContent.startsWith(line)), language.byAi[0]);
-      assert.ok(time < 5000, `the answer came after ${time} ms`); // without the translation at all it would be 8 seconds and more
+      assert.ok(time < 7000, `the answer came after ${time} ms`); // without the translation at all it would be 8 seconds and more. A busy computer has needed 5.5
       assert.ok(english.length >= 2 && english.every((words) => words === language.inEnglish), english.join(" | "));
       assert.equal(desks.asked.length, 2, "each desk was asked for it once");
       assert.deepEqual(await strange(page), []);
@@ -501,6 +501,27 @@ export function languages(world) {
       const [sheet, copy] = await page.locator("#sheet .paper").allInnerTexts();
       assert.ok(sheet.includes(ask) && copy.includes(ask) && !copy.includes(theirs), "in both languages for the visitor, and in English for the surgeon");
       assert.deepEqual(await strange(page), []);
+    });
+
+    test(`${code}: after a reload the page for the surgeon is the same as before, with its line of advice, however late the desk's cards come in it`, async (t) => {
+      const page = await openPage(t, world.sites, { kept: visitWith(["knee-kneel"], { cards: ["H04"], told: [["alone", language.alone]] }), place: { scene: "sheet" }, before: (page) => remember(page, code) });
+      const papers = page.locator("#sheet .table .paper"), advice = papers.first().locator(".asks li .fine");
+      const isDrawn = async () => {
+        await turned(page, code);
+        await papers.first().locator("img.deep").first().waitFor();
+      };
+      await isDrawn();
+      await advice.waitFor();
+      await page.waitForLoadState("networkidle");
+      const before = await papers.allInnerTexts(), desks = await late(page, code);
+      await page.reload();
+      await ready(page);
+      await isDrawn();
+      assert.equal(await advice.count(), 0, "in English it would be of no use");
+      desks.come();
+      await advice.waitFor();
+      await page.waitForFunction((count) => document.querySelectorAll("#sheet .table .paper").length === count, before.length);
+      assert.deepEqual(await papers.allInnerTexts(), before);
     });
 
     test(`${code}: the offer says so before the yes where a desk has cards without a translation, and fetches none before it`, async (t) => {

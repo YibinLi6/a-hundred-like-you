@@ -94,12 +94,13 @@ export default {
   noAnswer: (site) => `Diese Seite hat nicht geantwortet, deshalb weiß ich nicht, was sie sagen würde. Versuchen Sie es gleich noch einmal, oder öffnen Sie sie selbst: ${site}.`,
   tooMuch: (site) => `Diese Seite wollte mehr von der KI, als eine Frage wert ist, deshalb habe ich sie angehalten. Sie können sie selbst öffnen: ${site}.`, // not read yet
   noHospital: "Sie haben kein Krankenhaus ausgewählt, deshalb wurde niemand gefragt. Fragen Sie mich noch einmal, wenn Sie eins auswählen möchten.",
+  takeToo: "Dann nehmen Sie auch diese Karte mit.",
+  notNeeded: "Dann brauchen Sie diese Karte nicht.",
 
   desks: { evidence: "Die Auskunft zur Forschung", recovery: "Die Auskunft zur Genesung", hospital: (place) => `Die Auskunft für ${place}` },
   says: (site) => `${site} sagt:`,
   othersSay: (site) => `${site}, eine Website, die nicht von uns ist, sagt:`,
   nothingThere: (site) => `${site} hat dazu nichts.`,
-  noCard: (site, card) => `${site} hat dazu keine Karte. Am nächsten kommt ${card}.`,
 
   whenIsIt: "In welchem Monat ist die Operation?",
   whichMonth: "Welchen Monat meinen Sie?",
@@ -113,6 +114,7 @@ export default {
   whoAmI: "Ich bin ein Computerprogramm, eine KI, kein Mensch und kein Arzt. Ich kann Ihnen zeigen, wie es anderen ging, und Ihnen helfen, die Fragen für Ihren Chirurgen aufzuschreiben.",
   whoSees: "Wenn die KI an ist, liest sie, was Sie schreiben, und die Ziele auf Ihrer Liste. Ihre Antworten über sich selbst verlassen diese Seite nie, und ich frage Sie, bevor etwas an eine andere Website geht.",
   aboutDesks: "Jede Auskunft ist eine kleine Website von uns, die für die Menschen spricht, die in einem Krankenhaus operiert wurden. Wenn Sie sich ein Ziel ansehen, zählen alle zusammen.",
+  whoRuns: (all) => `Noch betreibt kein Krankenhaus selbst eine. Wir haben alle${all ? ` ${all}` : ""} aus einer öffentlichen Liste gemacht und wissen deshalb, was in jeder Tabelle steht. Wenn Krankenhäuser ihre eigene betreiben, kann niemand eine einzelne dieser Tabellen lesen, auch wir nicht.`,
   slow: "Die KI ist gerade langsam, deshalb bin ich nach den Wörtern gegangen, die ich kenne.",
   noAi: "Ohne KI: Ich habe nur Wörter verglichen.",
   needsAi: "Ohne KI kann ich das nicht beantworten.",
@@ -131,6 +133,17 @@ export default {
   noCoward: "Es ist nicht feige, über eine Operation gut nachzudenken. Wer recht hat, kann ich nicht sagen, aber ich kann Ihnen zeigen, wie es anderen ging, oder Ihnen helfen, Ihre Fragen für den Chirurgen aufzuschreiben.",
   afraid: "Für Angst vor einer Operation muss sich niemand schämen. Ich kann Ihnen zeigen, wie es anderen ging, oder Ihnen helfen, Ihre Fragen für den Chirurgen aufzuschreiben.",
 
+  onTheCards: "Auf jeder Karte steht, wie viele Menschen untersucht wurden und was man dabei bedenken sollte.", // not read yet
+  askCiteGuard: "CiteGuard, die Website eines anderen Teams, kann nachsehen, ob eine Studie zurückgezogen wurde, und dorthin gehen nur die Nummern der Studien. Soll ich dort fragen?", // not read yet
+  isLooking: "CiteGuard sieht nach.", // not read yet
+  notWithdrawn: (n, name) => (n === 1 ? `Diese Studie wurde nicht zurückgezogen: ${name}.` : `Keine dieser ${n} Studien wurde zurückgezogen.`), // not read yet
+  withdrawn: (name) => `Diese Studie wurde zurückgezogen: ${name}. Verlassen Sie sich nicht darauf.`, // not read yet
+  lookedOn: (day) => `CiteGuard, die Website eines anderen Teams, hat am ${day} nachgesehen.`, // not read yet
+  citesWithdrawn: (name) => `${name}, zitiert eine Arbeit, die zurückgezogen wurde, aber das allein macht eine Studie nicht falsch.`, // not read yet
+  halfLooked: "Es konnte nicht immer in beiden Verzeichnissen der Forschung nachsehen.", // not read yet
+  noWordOn: (n) => `Zu ${n === 1 ? "einer" : n} weiteren kam keine Antwort, und das sagt nichts über sie.`, // not read yet
+  noCiteGuard: "CiteGuard ist gerade nicht erreichbar, und das sagt nichts über die Studien.", // not read yet
+
   and: "und",
   or: "oder",
   heard: (words) => `Ich habe ${words} gehört.`,
@@ -146,6 +159,8 @@ export default {
   ifRight: "Wenn das stimmt, gehen Sie weiter.",
   nothingHeard: "Darin habe ich nichts zum Zählen gefunden: Was möchten Sie wieder tun können? Wenn jemand sofort Hilfe braucht, rufen Sie 999 an, oder 111, wenn Sie nicht sicher sind.",
   thereAlready: "Das steht schon auf der Seite.",
+  ofEveryone: "Das gilt für alle zusammen.",
+  thenLikeYou: "Für Menschen wie Sie beantworten Sie bitte die Fragen zu Ihnen auf der Seite, durch Antippen.",
   tapFirst: "Bitte beantworten Sie zuerst die Fragen zu Ihnen auf der Seite, durch Antippen. Diese Antworten verlassen die Seite nie.",
   sheetReady: "Ihr Blatt steht auf der Seite. Lesen Sie es, ändern Sie, was Sie möchten, und drucken Sie es aus.",
   whatAgain: "Was möchten Sie wieder tun können?",

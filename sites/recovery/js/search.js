@@ -1,5 +1,7 @@
 // What the recovery desk's search tells an agent. The page and the bridge both use it.
 
+import { cardFor, questionFor, QUESTIONS } from "../agents/asks-back.js";
+
 export const search = {
   agent: "recovery_desk",
   name: "first_weeks",
@@ -7,6 +9,10 @@ export const search = {
   description: "Finds the desk's cards with advice from the NHS and some of its hospitals on getting ready and on the weeks after a new hip or knee.",
   about: "The whole question, with all they told about themselves, in English if you can.",
   facts: ({ when, topics, limits }) => ({ when, topics: (topics ?? []).join(", "), limits }),
+  back: {
+    field: "The one thing you would ask this person back, if they do not say it: home (will somebody be with them in the first days), stairs (at home), job (to go back to), driving (a car), or nothing.",
+    QUESTIONS, cardFor, questionFor,
+  },
 };
 
 // What the desk says about itself, and instead of advice.

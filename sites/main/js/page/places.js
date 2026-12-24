@@ -76,14 +76,17 @@ export class Places {
     this.go((history.state?.place && this.#placeOf(history.state)) ?? this.#named(location.hash.slice(1)) ?? { scene: "arrive" }, { replace: true });
   }
 
-  /** Goes to a place. With `replace` the browser's back button skips the one before. */
-  go(wanted, { replace = false, byGuide = false } = {}) {
+  /**
+   * Goes to a place. With `replace` the browser's back button skips the one before. `stays` is for more of what the
+   * visitor has before them: neither the window nor the focus moves.
+   */
+  go(wanted, { replace = false, byGuide = false, stays = false } = {}) {
     const place = this.#fit(wanted);
     if (this.#now && same(place, this.#now)) return this.#look(place);
     // Nobody wants to go back to a screen that only waited.
     const skip = replace || !this.#now || this.#now.view === "listening";
     this.#write(place, skip ? "replaceState" : "pushState");
-    this.#show(place, byGuide);
+    this.#show(place, { byGuide, stays });
   }
 
   /** Somebody followed a link to an address on this page. One that leads nowhere changes nothing. */
@@ -112,7 +115,7 @@ export class Places {
     document.title = scene.title ? `${scene.title} | A Hundred Like You` : "A Hundred Like You";
   }
 
-  #show(place, byGuide = false) {
+  #show(place, { byGuide = false, stays = false } = {}) {
     const before = this.#now;
     const scene = this.#scenes[sectionOf(place)];
     const old = before && this.#scenes[sectionOf(before)];
@@ -125,7 +128,7 @@ export class Places {
     this.#onGo(place, before, byGuide);
     this.#draw(scene, place);
     if (place.part) this.#look(place, { from: before });
-    else if (before) {
+    else if (before && !stays) {
       scrollTo({ top: 0, behavior: "instant" });
       this.#focus(scene.section.querySelector("h1"));
     }

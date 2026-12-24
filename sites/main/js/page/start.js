@@ -10,6 +10,7 @@ import { about } from "./about.js";
 import { comingBack } from "./again.js";
 import { answer } from "./answer.js";
 import { appointment } from "./appointment.js";
+import { citeGuard } from "./citeguard.js";
 import { edge } from "./edge.js";
 import { found, isHere } from "./found.js";
 import { fridge } from "./fridge.js";
@@ -53,6 +54,8 @@ export async function start({ stage, arrive, base, hospital = null }) {
   if (saved) import("./sheet.js").catch(() => {}); // they may have been there when they loaded the page again
   const count = await patiently(() => Count.open({ base }));
   const visit = new Visit({ catalogue: count.catalogue, count });
+  // The words that a message is read with are a large part of the page. Whoever only taps never needs them.
+  document.addEventListener("input", () => visit.finder.learn(), { once: true });
   const regions = new Map(); // region id > what it last said, once it was asked
   const mark = saved?.mark ?? String(Math.random());
   let opening = null;
@@ -64,6 +67,8 @@ export async function start({ stage, arrive, base, hospital = null }) {
     arrive,
     places: null,
     voice: null,
+    /** Asks another team's website whether studies have been withdrawn: citeguard.js. */
+    citeGuard: null,
     /** What the visitor just said, while an AI reads it. */
     hearing: "",
     /** The questions about the visitor, round by round. A new goal can bring another round. */
@@ -258,6 +263,7 @@ export async function start({ stage, arrive, base, hospital = null }) {
     if (isUnread) saved.agents.transcript.splice(Math.max(0, saved.agents.transcript.findLastIndex(({ who }) => who === "visitor")));
     if (saved) visit.restore(saved.visit); // cards and the hospital come when their desks answer
     page.voice = openVoice(page, { base, saved: saved?.agents });
+    page.citeGuard = citeGuard(page);
   } catch (error) {
     // A visit that an older version of this page kept may be unreadable. Then the visitor starts again.
     if (!saved) throw error;
@@ -293,6 +299,7 @@ export async function start({ stage, arrive, base, hospital = null }) {
   page.voice.agents.on("said", keep);
   page.voice.agents.on("sent", keep); // "Who was asked" knows of it after a reload, too, whether or not an answer came
   page.voice.agents.on("offers", keep); // a "No" to an offer counts after a reload, too
+  page.voice.agents.on("asks-back", keep);
   // Early, so that the desks are there when the guide wants to ask one.
   (hospital === null ? page.partners() : comesFrom(hospital)).catch(() => {}).then(() => visit.restored).finally(() => {
     isRestored = true;

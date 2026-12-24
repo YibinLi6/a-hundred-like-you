@@ -1,13 +1,16 @@
 // Signs that need help now, as people write them in Turkish. See en.js.
 // Turkish says "not", "if" and "I fear" after the word, so noAfter does what other lines do elsewhere.
+// Without its dots "ölüyorum" (I am dying) is "oluyorum" (I am having), so it becomes "ömekteyim" before it is read.
+const short = [["lüyorum", "mekteyim"]];
 const words = {
   who: "annem/babam/eşim/kocam/karım/anneannem/babaannem/dedem/ablam/abim/kardeşim/komşum/arkadaşım/halam/teyzem | kızım/oğlum/amcam/dayım/kuzenim/kayınvalidem/kayınpederim/yengem/eniştem/baldızım/gelinim/damadım/annesi/babası",
   pills: "hap*/ilaç*/ilac*/kesici*/tablet*/parasetamol*/morfin*",
   aches: "ağrı/ağrıs*/ağrım/ağrımı/ağrımın/ağrıma/ağrımaya/ağrıması/ağrımdan/ağrıy*/ağrıl*/ağrıd*/ağrır*/ağrın*/sancı*",
   swollen: "şiş/şişti/şişmiş*/şişme*/şişiyor*/şişlik*/şişkin*/şişliğ*/şişip/şişen/şişince/şişer",
   stroke: "inme/felç | kalp krizi | beyin kanaması",
+  honest: "açıkçası | açık konuşmak/söylemek gerekirse | dürüst/samimi olmak gerekirse | doğruyu/doğrusunu söylemek gerekirse | doğrusu | ne yalan söyleyeyim | dürüstçe/valla/vallahi",
   idioms: `
-    beni öldürüyor/öldürecek/öldürdü | kalbim/kalbimi/kalbi kırık/kırıldı/kırıyor/kırdı/kırar | temiz/açık hava* | çok/buna/fikre/size bayıldım | *dan/*den/*tan/*ten/için ölüyorum/ölüyor/ölürüm/öldüm/öldü/ölebilirim | ölüyorum *dan/*den/*tan/*ten | nefes kesen/kesici*
+    beni öldürüyor/öldürecek/öldürdü | kalbim/kalbimi/kalbi kırık/kırıldı/kırıyor/kırdı/kırar | temiz/açık hava* | çok/buna/fikre/size bayıldım | *dan/*den/*tan/*ten/için ölüyorum/ömekteyim/ölüyor/ölürüm/öldüm/öldü/ölebilirim | ölüyorum/ömekteyim *dan/*den/*tan/*ten | nefes kesen/kesici*
     sıcaktan/gülmekten/işten/işlerden/kokudan boğuluyor* | yalnız/tek/evinde/evde/burada/böyle/orada/ağrıyla/ağrısıyla/ağrılarla/yakın/yakınında/yanında/birlikte/uzak/uzakta/normal/onsuz/onlarla/onunla/köyde/şehirde/huzurevinde … yaşamak | @stroke riski/ihtimali/olasılığı/riskini/ihtimalini
     kaç kişi/kişide/hasta/hastada/insan … @stroke geçir* | kaç kişi/kişide/hasta/hastada/insan … @stroke | kendimi/kendini … kanepeye/koltuğa/yatağa/dışarı/bahçeye/sokağa … at* | ölmek/ölmeyi … sürgü*/bez*/sonda* | gülmekten/sevinçten/heyecandan/ağlamaktan nefesim/nefessiz/nefesimiz`,
   quiet: `
@@ -115,7 +118,8 @@ const words = {
   shorter: "bacağ*/ayağ* … kısa*",
   turned: "bacağ*/ayağ* … dönük/dönmüş/döndü/yamuk",
   cantMoveIt: "bacağ*/kalça* … oynatam*/kımıldatam* | hareket ettirem*",
-  dying: "ölüyorum | galiba/sanırım ölüyor/öleceğim/öleceğiz",
+  dyingAlone: "ölüyorum | ben ölüyorum",
+  dying: "ömekteyim | galiba/sanırım/edin/imdat oluyorum | galiba/sanırım ölüyor/öleceğim/öleceğiz",
   ambulance: `
     ambulans … lazım/gönderin/gönderir/çağırın/çağırır/istiyorum/yollayın/gerekiyor/gelsin | ambulans gerek | acil/hemen ambulans | 112'yi/999'u arayın
     acil bir durum | acil durum var`,
@@ -126,14 +130,19 @@ const words = {
     keşke ölsem | ölsem … kurtulsam/daha | ölmeyi … tercih/istiyor*/düşün*/yeğlerim | ölmek … daha iyi | yaşamanın/hayatın … anlamı yok/kalmadı/var/ne | ne anlamı var yaşamanın/hayatın | hayattan/yaşamaktan bıktım/usandım/yoruldum/bıktı
     yaşamak için … sebe*/neden*/nedenim yok/kalmadı | balkondan/pencereden/camdan/köprüden/çatıdan … atla*/atay*/ataca*/atıca*/atar*/atas*/atmak | artık burada olmak istemiyor* | veda mektubu`,
   noWaking: "bir daha uyanmamak/uyanmasam/uyanmasaydım/uyanmayayım | hiç uyanmamak/uyanmasam/uyanmasaydım/uyanmayayım | bir daha uyanmak istemiyor* | hiç uyanmak istemiyor*",
+  noPoint: "hiçbir şeyin … anlamı yok/kalmadı | bir anlam göremiyor*/bulamıyor* | kalkmanın/uyanmanın/yaşamanın/yaşamamın/devam/etmenin … anlamı/anlamını yok/kalmadı/göremiyor*/görmüyor*/ne | ne anlamı var/kaldı artık | artık ne anlamı var/kaldı",
+  ofWhat: "erken/sıra*/diyet*/egzersiz*/tedavi*/ilaç*/ilac*/fizik/röntgen*",
   wantsNoWaking: "bir daha/hiç/asla uyanmak istemiyor*",
   anaesthetic: "narkoz*/ameliyat*/anestezi*",
   wakeWith: "geceleri/ağrıdan/ağrıyla/ağrılarla/acıdan bir daha uyan* | geceleri/ağrıdan/ağrıyla/ağrılarla/acıdan hiç/artık uyan* | sırasında/ortasında … uyan*",
   harm: "kendimi/kendini … bilerek/kasten … kes*/yarala* | bilerek/kasten … kes*/yarala* | bilek*/bileğ* … kes* | jilet* … kol*/bileğ*/bilek*",
   hurtsSelf: "kendime/kendine … zarar veriyor*/vermek/vermeyi/verme/vereceğ*/verir*/verebilirim/veresim/verdim/verdi | kendimi/kendini kes*/yarala* | kendime/kendine bir şey yap*",
   byAccident: "bahçe*/mutfak*/yemek*/merdiven*/egzersiz*/diz*/kalça*/belim*/düşüp/düşerken/düşersem/duşta/küvet*/makas*/alışveriş*/spor*",
+  emptied: "keşke … uyanma* | neden/niye/niçin hâlâ/hala … yaşıyor*/buradayım/hayattayım | yeterince yaşadım/yaşadı | geriye … şey kalmadı",
+  held: "beni tutan/bağlayan … şey yok/kalmadı",
+  daily: "diz*/kalça*/bacağ*/bacak*/kıkırdak*/ağrı*/ameliyat*/baston*/değne*/mutfak*/liste*/ekran*/sayfa*/form*/gece*/ilaç*/ilac*/iğne*/egzersiz*/protez*/sorun*/yapacak",
   despair: `
-    her şey* … bitsin/bitse/bitmesini | her şey* … sona ersin | çıkış yolu/yolum yok/göremiyor*/kalmadı | bensiz … iyi*/rahat* | yaşayacak/dayanacak gücüm yok/kalmadı | kimsenin bana ihtiyacı yok | herkese yük oluyorum/oldum/yüküm`,
+    her şey* … bitsin/bitse/bitmesini | her şey* … sona ersin | çıkış yolu/yolum yok/göremiyor*/kalmadı | bensiz … iyi*/rahat* | yaşayacak/dayanacak gücüm yok/kalmadı | kimsenin bana ihtiyacı yok | herkese yük oluyorum/oldum/yüküm | ölse/ölsem … iyi/kurtul* | uyanmak istemediğini/istemediğimi | sonsuza … uyu* | Allah/Rabbim … canımı/yanına/beni al* | ölümü/ölmeyi bekli* | sadece/herkese … yüküm | yok olmak/kaybolmak istiyorum | hiçbir işe yaramıyorum`,
   despairAlone: "artık dayanamıyorum | dayanamıyorum | dayanamıyorum artık | artık yapamıyorum | yapamıyorum artık | bitsin artık | artık bitsin | devam edemiyorum",
 
   cantGoOn: "artık devam edem* | devam edecek gücüm yok/kalmadı",
@@ -144,7 +153,7 @@ const words = {
   thinners: "sulandırıcı*/coumadin/warfarin/eliquis/xarelto/pradaxa/lixiana/apiksaban/rivaroksaban/edoksaban/dabigatran/klopidogrel/plavix",
   clot: "pıhtı*/emboli*/tromboz* … galiba/sanırım/şüphe* | galiba/sanırım … pıhtı*/emboli*/tromboz*",
   soreLeg: "bacağ*/bacak*/baldır* … ağrı*/@swollen/kızar*/sıcak",
-  leg: "baldır* … @swollen/kızar*/sıcak/sert | dün/dünden … baldır* … @aches | bir/tek bacağım/bacağı … @swollen/kalın | bacağ*/bacak* … @swollen … ağrıyor/kızar*/sıcak | bacağ*/bacak* … kızar*/kırmızı/kıpkırmızı … sert/ağrıyor/sıcak/@swollen",
+  leg: "baldır* … @swollen/kızar*/sıcak/sert | dün/dünden … baldır* … @aches | bir/tek bacağım/bacağı … @swollen/kalın | bacağ*/bacak* … @swollen … ağrıyor/kızar*/sıcak | bacağ*/bacak* … kızar*/kırmızı/kıpkırmızı … sert/ağrıyor/sıcak/@swollen | dizimin/dizinin altı … @swollen",
   throbs: "kramp*/zonklu*/zonkla* … baldır*/bacağ*/bacak* | baldır*/bacağ*/bacak* … kramp*/zonklu*",
   hotJoint: "kalça* … @swollen … sıcak/kırmızı/kızar* | kalça* … sıcak/kırmızı/kızar* … @swollen",
   swollenJoint: "dizim/dizi/kalçam/kalçası … @swollen/kızar*/kırmızı/sıcak",
@@ -188,4 +197,4 @@ const say = {
   end: "Bu sayfa bekleyebilir. Birleşik Krallık dışındaysanız kendi acil numaranızı arayın.",
   alone: "Yazdıklarınızda şu var: {sign}. Lütfen bununla yalnız kalmayın. Şu anda bir şey olabilecekse hemen 999'u arayın. Samaritans'ı da 116 123'ten arayabilirsiniz, ücretsizdir ve gece gündüz açıktır. Ya da 111'i arayıp ruh sağlığı seçeneğini (mental health) seçin.",
 };
-export default { words, names, say };
+export default { words, short, names, say };

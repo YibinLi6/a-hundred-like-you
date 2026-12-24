@@ -13,6 +13,7 @@ import { cardPart } from "./card.mjs";
 import { cardIn, english, writeEach } from "./languages.mjs";
 import { writeNotes } from "./notes.mjs";
 import { othersPart } from "./others.mjs";
+import { standingPart } from "./standing.mjs";
 
 /** The goals as people say them, and the questions of the catalogue behind each. */
 const GOALS = [
@@ -44,7 +45,8 @@ function goalsOf(card) {
 
 export async function writePage({ out, origins, facts }) {
   const at = (name) => new URL(`../../../${name}`, import.meta.url);
-  const cards = JSON.parse(await readFile(at("cards.json"), "utf8"));
+  const read = async (name) => JSON.parse(await readFile(at(name), "utf8"));
+  const [cards, studies, { byCode }] = await Promise.all(["cards.json", "studies.json", "../main/neighbours.json"].map(read));
   const found = { id: "found", name: t`Your question`, more: html` hidden` };
   const template = await readFile(at("index.html"), "utf8");
   await copySame(out);
@@ -58,6 +60,7 @@ export async function writePage({ out, origins, facts }) {
     filters: [...JOINTS, ...GOALS, found].map(({ id }) => html`:has(#${id}:checked) .card:not(.${id}){display:none}`),
     cards: cards.map((card, i) => cardIn(card, (how) => cardPart(card, [...card.joints.map((joint) => `for-${joint}`), ...goalsOf(card)], { open: i === 0, ...how }))),
     choosing: choosing(cards).map((line) => html`<li>${line}</li>`),
+    standing: standingPart({ count: Object.keys(studies).length, site: byCode.find(({ name }) => name === "CiteGuard") }),
     others: othersPart({ main: origins.main, address: `${origins.evidence}/evidence`, ...example(cards.find(({ ref }) => ref === "E06")) }),
     guide: guidePart(t`Ask the evidence desk`),
   }));

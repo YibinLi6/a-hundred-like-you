@@ -881,7 +881,7 @@ const sentences = {
   "How do people put on socks and shoes after {1}?": "¿Cómo se pone la gente los calcetines y los zapatos después de {1}?",
   "What helps people put on socks and tights after {1}?": "¿Qué ayuda a ponerse los calcetines o las medias después de {1}?",
   "How long does it take to get over {1}?": "¿Cuánto se tarda en recuperarse de {1}?",
-  "What helps people feel better overall after {1}?": "¿Qué ayuda a sentirse mejor en general después de {1}?", // not read yet
+  "How do people get on without {1}?": "¿Cómo le va a la gente sin {1}?", // not read yet
   "What helps people be pleased with {1}?": "¿Qué ayuda a que la gente quede contenta con {1}?", // not read yet
   "What should people do when {1} is slow to get better?": "¿Qué hay que hacer cuando {1} tarda en mejorar?", // not read yet
   "What protects people from another operation on {1}?": "¿Qué ayuda a que no haya que volver a operar {1}?", // not read yet
@@ -939,6 +939,35 @@ const sentences = {
   "{1} other websites have answered.": "Otras {1} páginas web han respondido.", // not read yet
   "Card {1} of {2}": "Ficha {1} de {2}", // not read yet
   "Next card": "Siguiente ficha", // not read yet
+  // What the recovery desk asks back. A tap sends the one sentence that stands there.
+  "Will somebody be with you at home in the first days?": "¿Habrá alguien con usted en casa los primeros días?", // not read yet
+  "Do you have stairs at home?": "¿Tiene escaleras en casa?", // not read yet
+  "Do you have a job to go back to?": "¿Tiene un trabajo al que volver?", // not read yet
+  "Do you drive a car yourself?": "¿Conduce usted un coche?", // not read yet
+  "The recovery desk asks: {1}": "Nuestra página sobre la recuperación pregunta: {1}", // not read yet
+  "Yes sends only these words: {1}": "Con «Sí» se envían solo estas palabras: {1}", // not read yet
+  "No sends only these: {1}": "Con «No» se envían solo estas: {1}", // not read yet
+  "No sends nothing.": "Con «No» no se envía nada.", // not read yet
+  "Somebody will be there at home in the first days.": "Los primeros días habrá alguien en casa.", // not read yet
+  "Nobody will be there at home in the first days.": "Los primeros días no habrá nadie más en casa.", // not read yet
+  "There are stairs at home.": "En casa hay escaleras.", // not read yet
+  "There is a job to go back to.": "Hay un trabajo al que volver.", // not read yet
+  "There is a car to drive again.": "Hay un coche que volver a conducir.", // not read yet
+  "Then take this card, too.": "Entonces llévese también esta ficha.", // not read yet
+  "Then you don't need the card on stairs.": "Entonces no necesita la ficha sobre las escaleras.", // not read yet
+  "Then you don't need the card on going back to work.": "Entonces no necesita la ficha sobre la vuelta al trabajo.", // not read yet
+  "Then you don't need the card on driving.": "Entonces no necesita la ficha sobre volver a conducir.", // not read yet
+  "The recovery desk wanted to know whether somebody will be at home in the first days.": "Nuestra página sobre la recuperación quería saber si habrá alguien en casa los primeros días.", // not read yet
+  "The recovery desk wanted to know whether there are stairs at home.": "Nuestra página sobre la recuperación quería saber si en casa hay escaleras.", // not read yet
+  "The recovery desk wanted to know whether there is a job to go back to.": "Nuestra página sobre la recuperación quería saber si hay un trabajo al que volver.", // not read yet
+  "The recovery desk wanted to know whether there is a car to drive again.": "Nuestra página sobre la recuperación quería saber si hay un coche que volver a conducir.", // not read yet
+  "Your guide passed it on.": "Su guía le pasó la pregunta.", // not read yet
+  "This page passed it on.": "Esta página le pasó la pregunta.", // not read yet
+  "Your guide kept it back: you had written “{1}”.": "Su guía no se la pasó: usted ya había escrito «{1}».", // not read yet
+  "This page kept it back: you had written “{1}”.": "Esta página no se la pasó: usted ya había escrito «{1}».", // not read yet
+  "This page kept it back: one question is enough.": "Esta página no se la pasó: con una pregunta basta.", // not read yet
+  "This page kept it back: there was no good place for it.": "Esta página no se la pasó: no había un buen sitio para la pregunta.", // not read yet
+  "This page kept it back: you had stopped.": "Esta página no se la pasó: usted lo había detenido.", // not read yet
   "From the desk for your hospital": "De nuestra página sobre su hospital",
   "The guide asked: {1}": "La guía preguntó: {1}",
   "{1} is somebody else's website. We don't run it and haven't checked it.": "{1} es una página web que no es nuestra. No la gestionamos ni la hemos revisado.",
@@ -1051,6 +1080,47 @@ const sentences = {
   "Two other websites may know more to ask.": "Otras dos páginas web quizá sepan qué más preguntar.", // not read yet
   "It is a website of its own, and ours too. The questions it sends come onto this page.": "Es una página web aparte, y también es nuestra. Las preguntas que envíe se añaden a esta hoja.", // not read yet
   "They are ours too. The questions they send come onto this page.": "También son nuestras. Las preguntas que envíen se añaden a esta hoja.", // not read yet
+
+  // Whether the studies behind the questions have been withdrawn: another team's website can look that up.
+  "Has the study behind these questions been withdrawn?": "¿Se ha retirado el estudio en el que se basan estas preguntas?", // not read yet
+  "Has one of the {1} studies behind these questions been withdrawn?": "¿Se ha retirado alguno de los {1} estudios en los que se basan estas preguntas?", // not read yet
+  "CiteGuard, another team's website, can look it up. Only the number of the study goes there.": "CiteGuard, la página web de otro equipo, puede consultarlo. Allí solo se envía el número del estudio.", // not read yet
+  "CiteGuard, another team's website, can look it up. Only the numbers of the studies go there.": "CiteGuard, la página web de otro equipo, puede consultarlo. Allí solo se envían los números de los estudios.", // not read yet
+  "Ask CiteGuard": "Preguntar a CiteGuard", // not read yet
+  "CiteGuard is looking.": "CiteGuard lo está consultando.", // not read yet
+  "CiteGuard has looked up {1} of {2}.": "CiteGuard ha consultado {1} de {2}.", // not read yet
+  "The study behind these questions has not been withdrawn.": "El estudio en el que se basan estas preguntas no ha sido retirado.", // not read yet
+  "Neither of the {1} studies behind these questions has been withdrawn.": "Ninguno de los {1} estudios en los que se basan estas preguntas ha sido retirado.", // not read yet
+  "None of the {1} studies behind these questions has been withdrawn.": "Ninguno de los {1} estudios en los que se basan estas preguntas ha sido retirado.", // not read yet
+  "{1} of the {2} studies behind these questions was looked up, and it has not been withdrawn.": "Se ha consultado {1} de los {2} estudios en los que se basan estas preguntas, y no ha sido retirado.", // not read yet
+  "{1} of the {2} studies behind these questions were looked up, and none of them has been withdrawn.": "Se han consultado {1} de los {2} estudios en los que se basan estas preguntas, y ninguno ha sido retirado.", // not read yet
+  "CiteGuard, another team's website, looked on {1}.": "CiteGuard, la página web de otro equipo, lo consultó el {1}.", // not read yet
+  "The page says so, too.": "La hoja también lo dice.", // not read yet
+  "{1}: one of the {2} works that it cites has been withdrawn.": "{1}: uno de los {2} trabajos que cita ha sido retirado.", // not read yet
+  "{1}: {2} of the {3} works that it cites have been withdrawn.": "{1}: {2} de los {3} trabajos que cita han sido retirados.", // not read yet
+  "That alone does not make a study wrong.": "Eso por sí solo no significa que un estudio esté mal.", // not read yet
+  "It could only look in one of two registers of research.": "Solo pudo consultar uno de los dos registros de investigación.", // not read yet
+  "For {1} of them it could only look in one of two registers of research.": "Para {1} de ellos solo pudo consultar uno de los dos registros de investigación.", // not read yet
+  "It gave no answer about the other one. That says nothing about it.": "Sobre el otro no respondió. Eso no dice nada sobre él.", // not read yet
+  "It gave no answer about the other {1}. That says nothing about them.": "Sobre los otros {1} no respondió. Eso no dice nada sobre ellos.", // not read yet
+  "Ask about the other one": "Preguntar por el otro", // not read yet
+  "Ask about the other {1}": "Preguntar por los otros {1}", // not read yet
+  "CiteGuard can't be reached right now. That says nothing about the studies.": "Ahora mismo no se puede conectar con CiteGuard. Eso no dice nada sobre los estudios.", // not read yet
+  "This study has been withdrawn. Don't rely on it.": "Este estudio ha sido retirado. No se fíe de él.", // not read yet
+  "These studies have been withdrawn. Don't rely on them.": "Estos estudios han sido retirados. No se fíe de ellos.", // not read yet
+  "Its question is not on the page any more.": "Su pregunta ya no está en la hoja.", // not read yet
+  "Their questions are not on the page any more.": "Sus preguntas ya no están en la hoja.", // not read yet
+  "This study has been withdrawn: {1}. Don't rely on it. Its question is not on this page.": "Este estudio ha sido retirado: {1}. No se fíe de él. Su pregunta no está en esta hoja.", // not read yet
+  // The same on a single card.
+  "Has this study been withdrawn?": "¿Se ha retirado este estudio?", // not read yet
+  "Has one of the {1} studies behind this card been withdrawn?": "¿Se ha retirado alguno de los {1} estudios en los que se basa esta ficha?", // not read yet
+  "Ask CiteGuard, another team's website": "Preguntar a CiteGuard, la página web de otro equipo", // not read yet
+  "This study has not been withdrawn.": "Este estudio no ha sido retirado.", // not read yet
+  "Neither of the {1} studies behind this card has been withdrawn.": "Ninguno de los {1} estudios en los que se basa esta ficha ha sido retirado.", // not read yet
+  "None of the {1} studies behind this card has been withdrawn.": "Ninguno de los {1} estudios en los que se basa esta ficha ha sido retirado.", // not read yet
+  "{1} of the {2} studies behind this card was looked up, and it has not been withdrawn.": "Se ha consultado {1} de los {2} estudios en los que se basa esta ficha, y no ha sido retirado.", // not read yet
+  "{1} of the {2} studies behind this card were looked up, and none of them has been withdrawn.": "Se han consultado {1} de los {2} estudios en los que se basa esta ficha, y ninguno ha sido retirado.", // not read yet
+  "A study behind this card has been withdrawn. Don't rely on the card.": "Un estudio en el que se basa esta ficha ha sido retirado. No se fíe de la ficha.", // not read yet
 
   // --- The guide's bar at the foot of the page ----------------------------------------------------
 

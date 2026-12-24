@@ -95,12 +95,13 @@ export default {
   noAnswer: (site) => `Ce site n'a pas répondu, je ne sais donc pas ce qu'il dirait. Réessayez dans un moment ou ouvrez vous-même sa page : ${site}.`,
   tooMuch: (site) => `Ce site voulait utiliser l'IA plus que ne le vaut une question, je l'ai donc arrêté. Vous pouvez ouvrir vous-même sa page : ${site}.`, // not read yet
   noHospital: "Vous n'avez choisi aucun hôpital, personne n'a donc été interrogé. Redemandez-moi si vous souhaitez en choisir un.",
+  takeToo: "Alors prenez aussi cette fiche.",
+  notNeeded: "Alors vous n'avez pas besoin de cette fiche.",
 
   desks: { evidence: "Le guichet des études", recovery: "Le guichet de la convalescence", hospital: (place) => `Le guichet pour ${place}` },
   says: (site) => `${site} dit :`,
   othersSay: (site) => `${site}, un site qui n'est pas le nôtre, dit :`,
   nothingThere: (site) => `${site} n'a rien à ce sujet.`,
-  noCard: (site, card) => `${site} n'a pas de fiche à ce sujet. La plus proche est ${card}.`,
 
   whenIsIt: "En quel mois a lieu l'opération ?",
   whichMonth: "De quel mois s'agit-il ?",
@@ -114,6 +115,7 @@ export default {
   whoAmI: "Je suis un programme informatique, une IA, pas une personne ni un médecin. Je peux vous montrer comment cela s'est passé pour d'autres et vous aider à écrire les questions pour votre chirurgien.",
   whoSees: "Quand l'IA est activée, elle lit ce que vous écrivez et les objectifs de votre liste. Vos réponses sur vous-même ne quittent jamais cette page, et je vous demande avant d'envoyer quoi que ce soit à un autre site.",
   aboutDesks: "Chaque guichet est un petit site à nous qui parle pour les personnes opérées dans un hôpital. Quand vous regardez un objectif, ils comptent tous ensemble.",
+  whoRuns: (all) => `Aucun hôpital ne tient encore le sien. Nous avons fait ${all ? `les ${all} guichets` : "tous ces guichets"} à partir d'une liste publique, donc nous savons ce que contient chaque tableau. Quand les hôpitaux tiendront le leur, personne ne pourra lire un seul de ces tableaux, et nous non plus.`,
   slow: "L'IA est lente en ce moment, alors j'ai cherché les mots que je connais.",
   noAi: "Sans IA : j'ai seulement comparé des mots.",
   needsAi: "Sans IA, je ne peux pas répondre à cela.",
@@ -132,6 +134,17 @@ export default {
   noCoward: "Bien réfléchir avant une opération n'a rien de lâche. Je ne peux pas dire qui a raison, mais je peux vous montrer comment cela s'est passé pour d'autres ou vous aider à noter quoi demander à votre chirurgien.",
   afraid: "Il n'y a aucune honte à avoir peur d'une opération. Je peux vous montrer comment cela s'est passé pour d'autres ou vous aider à noter quoi demander à votre chirurgien.",
 
+  onTheCards: "Chaque fiche dit combien de personnes ont été étudiées et ce qu'il faut garder à l'esprit.", // not read yet
+  askCiteGuard: "CiteGuard, le site d'une autre équipe, peut vérifier si une étude a été retirée, et seuls les numéros des études y sont envoyés. Dois-je lui demander ?", // not read yet
+  isLooking: "CiteGuard est en train de vérifier.", // not read yet
+  notWithdrawn: (n, name) => (n === 1 ? `Cette étude n'a pas été retirée : ${name}.` : `Aucune de ces ${n} études n'a été retirée.`), // not read yet
+  withdrawn: (name) => `Cette étude a été retirée : ${name}. Ne vous y fiez pas.`, // not read yet
+  lookedOn: (day) => `CiteGuard, le site d'une autre équipe, a vérifié le ${day}.`, // not read yet
+  citesWithdrawn: (name) => `${name}, cite un travail qui a été retiré, mais cela seul ne rend pas une étude fausse.`, // not read yet
+  halfLooked: "Il n'a pas toujours pu consulter les deux registres de la recherche.", // not read yet
+  noWordOn: (n) => (n === 1 ? "Il n'a pas répondu pour une autre, et cela ne dit rien sur elle." : `Il n'a pas répondu pour ${n} autres, et cela ne dit rien sur elles.`), // not read yet
+  noCiteGuard: "CiteGuard n'est pas joignable pour le moment, et cela ne dit rien sur les études.", // not read yet
+
   and: "et",
   or: "ou",
   heard: (words) => `J'ai entendu ${words}.`,
@@ -147,6 +160,8 @@ export default {
   ifRight: "Si c'est bien cela, continuez.",
   nothingHeard: "Je n'y ai rien trouvé à compter : qu'aimeriez-vous pouvoir refaire ? Si quelqu'un a besoin d'aide tout de suite, appelez le 999, ou le 111 si vous n'êtes pas sûr.",
   thereAlready: "C'est déjà sur la page.",
+  ofEveryone: "C'est pour tout le monde.",
+  thenLikeYou: "Pour des personnes comme vous, répondez aux questions sur vous sur la page, en touchant les réponses.",
   tapFirst: "Répondez d'abord aux questions sur vous sur la page, en touchant les réponses. Ces réponses ne quittent jamais cette page.",
   sheetReady: "Votre feuille est sur la page. Relisez-la, changez ce que vous voulez et imprimez-la.",
   whatAgain: "Que voulez-vous pouvoir refaire ?",

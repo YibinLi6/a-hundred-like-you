@@ -30,6 +30,8 @@ export const ASKED_WORDS = {
       instead: t`The AI gave no answer we could use. So this page sent the words without it, and the website found the answer by itself.`,
     },
     exact: t`Its exact words`, left: t`Where you see dots, we left something out.`,
+    /** What else there is to tell about an entry, as a sentence, or null. */
+    more: () => null,
   },
   ai: {
     title: (n, number) => (n === 1 ? t`${number} call to an AI` : t`${number} calls to an AI`),
@@ -52,7 +54,7 @@ export function mountAsked(button, { agents, words = {}, desks = null, card = ()
   const say = { ...ASKED_WORDS, ...words, sites: { ...ASKED_WORDS.sites, ...words.sites }, ai: { ...ASKED_WORDS.ai, ...words.ai } };
   const sheet = panel({ name: "asked", title: say.title });
   const entriesOf = (kind) => agents.log.filter((entry) => entry.kind === kind);
-  const inLog = () => JSON.stringify(agents.log.map(({ id, reply, failed }) => [id, Boolean(reply), failed]));
+  const inLog = () => JSON.stringify(agents.log.map((entry) => [entry.id, Boolean(entry.reply), entry.failed, String(say.sites.more(entry))]));
   let drawn = ""; // what the list has of the log
 
   /** While nothing `isNew`, the list stays as it is: somebody may be reading it, or have a finger on a link. */
@@ -107,7 +109,7 @@ export function mountAsked(button, { agents, words = {}, desks = null, card = ()
       el("p", {}, time(entry.at), " ", el("b", {}, entry.url ? el("a", { href: entry.url, target: "_blank", rel: "noopener noreferrer" }, say.sites.name(entry)) : say.sites.name(entry)), COMMA, say.sites.whose(entry), el("br"), entry.to),
       el("blockquote", { class: "t-sub" }, el("q", { lang: langOf(entry.what) }, entry.what)),
       entry.byCode && el("p", {}, say.sites.byCode[entry.byCode]),
-      entry.failed ? el("p", {}, ours(entry.failed)) : entry.reply && drawReply(entry))));
+      entry.failed ? el("p", {}, ours(entry.failed)) : entry.reply && drawReply(entry), say.sites.more(entry) && el("p", {}, say.sites.more(entry)))));
 
   const exactly = (text) => el("pre", { tabindex: "0", lang: langOf(text) }, text);
   const written = ({ role, content, tool_calls: calls }) => `${role}:\n${content ?? ""}${calls ? `\n${JSON.stringify(calls.map((call) => call.function), null, 1)}` : ""}`;

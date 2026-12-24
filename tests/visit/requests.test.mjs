@@ -7,8 +7,9 @@ import { load, openVisit } from "./helpers/world.mjs";
 const { requestForDesk } = await load("sites/main/js/requests.js");
 const { learn } = await load("sites/main/js/sentences.js");
 const { learnAsks } = await load("shared/agents/asks.js");
+const { learnTopics } = await load("shared/agents/topics.js");
 for (const code of ["es", "fr", "zh"]) await learn(code);
-await learnAsks();
+await Promise.all([learnAsks(), learnTopics()]);
 
 const KNEE = "I want to kneel in my garden again. It's my knee.";
 

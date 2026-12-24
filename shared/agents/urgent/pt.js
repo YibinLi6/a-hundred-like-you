@@ -2,6 +2,7 @@
 const words = {
   who: "mãe/pai/marido/mulher/esposa/esposo/avó/avô/irmã/irmão/vizinha/vizinho/companheiro/companheira/sogra/sogro/amiga/amigo | filha/filho/tia/tio/prima/primo/cunhada/cunhado/namorada/namorado",
   pills: "comprimidos/remédios/calmantes/analgésicos/paracetamol/morfina/codeína/tramadol/medicamentos",
+  honest: "para ser sincera/sincero/honesta/honesto/franca/franco | a/para dizer a verdade | a bem dizer | na verdade | verdade seja dita | sinceramente/honestamente/francamente | com toda a sinceridade/honestidade",
   idioms: `
     vai/vão me matar | vai/vão matar-me | está/estão a matar-me | ar livre/fresco/puro/condicionado | viver em/num/numa/com/assim/sozinha/sozinho/sem/perto/longe/melhor/bem/normalmente/na/no/a/como | morrer/morrendo/morro/morreu/morria/morta/morto/mortas de/por/sem/antes/com | mato-me a/na/nas/nos/em/no/por | me mato na/nas/nos/em/no/por/de
     sufoco/sufoca de calor/riso | calor sufocante | parte-me/parte o coração | acabar com esta/este/estas/estes/a dor | acabe/termine/corra/acabar bem/depressa | risco/riscos/perigo/probabilidade/possibilidade de @stroke/um/ter/uma | medo de um/uma/ter/que/não/acordar | que é um/uma | @pills por/ao/cada dia/noite/semana/manhã | salto/saltar de alegria | cortar as unhas/relva | cortar o cabelo | morta/morto/morrer que … arrastadeira/fralda/fraldas/algália`,
@@ -90,7 +91,7 @@ const words = {
   nonstop: "não pára/estanca | @cant … parar/estancar | sem parar",
   fall: "caí/caiu/queda/caído/tropecei/tropeçou/escorreguei/escorregou/cair | @who está no chão | trambolhão/tombo/estatelei/estatelou | estou/está/estamos … no chão",
   cantGetUp: "@cant … levantar* | está/ficou/caíd* no chão | não me/se endireito/endireita/levanto/levanta",
-  cantStand: "@noWeight | @cant … andar/caminhar/pé/mexer | não anda/ando | não … de pé",
+  cantStand: "@noWeight | @cant … andar/caminhar/pé/mexer | não anda/ando | não … de pé | não me/se aguento/aguenta/seguro/tenho em/de pé",
   noWeight: "@cant … apoiar*/pisar/peso | @cant … pôr … chão | não aguenta | não … apoio/apoia/pousa",
   hurtHead: "bati/bateu/batido/mago*/machuc*/machuq*/dói … cabeça/pescoço",
   story: "radiografia",
@@ -119,14 +120,19 @@ const words = {
     já não quero … estar aqui/cá | já não quero cá estar | não quero mais estar aqui/cá | atirar-me … linha/ponte | atirar-me/atirar-se/atiro-me/atira-se/jogar-me/saltar da/de/do/pela/duma/dum … varanda/janela/ponte/telhado/prédio | me atirar/jogar da/de/do/pela/duma/dum … varanda/janela/ponte/telhado/prédio | atirar-me/atirar-se/jogar-me … debaixo/frente … comboio/trem/carro/metro | enforcar-me/enforcar-se/afogar-me | me enforcar/afogar
     farta/farto/cansada/cansado de viver/~ | carta de despedida | se/me vai/vou atirar/jogar da/de/do/pela/duma/dum … varanda/janela/ponte/telhado/prédio | se/me vai/vou matar`,
   noWaking: "adormecer e não/nunca … acordar | nunca mais acordar | não acordar mais/nunca/amanhã",
+  noPoint: "não vejo/vê/encontro … sentido | nada faz/tem … sentido | nada … faz sentido | não faz sentido viver/continuar/levantar-me/acordar | já não faz sentido nada | para quê continuar/viver/levantar-me/acordar",
+  ofWhat: "sentido em fazer/refazer/ir/tomar/esperar/comprar/oper*/repetir/outra/outro/mais | sentido no/na/nos/nas/noutra/noutro/nesta/neste/nestes/nestas/num/numa | cedo/fila | continuar com/o/os/as",
   wantsNoWaking: "não quero/queria … acordar nunca/mais | não quero/queria mais acordar | nunca mais quero/queria acordar",
   anaesthetic: "anestesia/operação/cirurgia/bloco",
   wakeWith: "acordar com/da/por/de/cheio/cheia/a/às/cedo/todas/durante/no/tantas | acordar mais/nunca durante/com/de/a/à/às/por/todas/no/na/tantas/tão",
   harm: `cortar-me … propósito | automutil* | corta* … pulsos/veias | faço/fazer mal a mim/si | cortei-me/cortou-se/magoei-me/magoou-se … propósito | me cortei/magoei/machuquei … propósito | corto-me nos/nas braços/pernas/coxas | corto os/as braços/pernas/coxas | me corto nos/nas braços/pernas/coxas | lâmina/gilete … braço/braços/pulso/pulsos | magoo-me/corto-me/queimo-me … propósito`,
   hurtsSelf: "quero/quer/penso/pensa/vontade … magoar-me/magoar-se/machucar-me/cortar-me | quero/quer/penso/pensa/vontade … me/se magoar/machucar/cortar",
   byAccident: "jardim/horta/cozinha/cozinhar/escada*/exercício*/ajoelh*/joelho/anca/costas/cair/queda/fisioterap*/duche/banheira/tesoura/peso/compras",
+  emptied: "espero/oxalá/tomara … não … acordar/acorde/acordasse | melhor/sossegados/alívio … sem mim | sem mim … melhor/sossegados | não serve … para nada/ninguém | é um estorvo/fardo | sou/é só um peso | já vivi/viveu bastante/demais/suficiente | já não me resta nada/ninguém | ainda estou/ando aqui/cá a fazer | estou/ando ainda aqui/cá a fazer",
+  held: "nada me prende/segura",
+  daily: "joelho*/anca*/perna*/cartilagem/dor/dores/oper*/bengala/muleta*/cozinha*/lista/ecrã/página/formulário/noite*/comprimido*/injeç*/exercíci*/fisioterapia/prótese",
   despair: `quero/queria que … tudo … acabe/acabasse/termine/pare | quero/queria que acabe/acabasse/termine … tudo | farta/farto/cansada/cansado da/desta vida | não vejo/há/tenho saída | não vejo/há/tenho nenhuma/outra saída | melhor sem mim
-    ninguém … minha falta | nada … por que viver | não … razão para continuar viva/vivo/cá | já ninguém precisa de mim | sou … um peso/fardo/estorvo para todos/toda`,
+    ninguém … minha falta | nada … por que viver | não … razão para continuar viva/vivo/cá | já ninguém precisa de mim | sou … um peso/fardo/estorvo para todos/toda | adormecer/dormir … para sempre | Deus/Senhor … me leve | Deus/Senhor … leve-me | espera da morte | espera de morrer | não sirvo … para nada/ninguém | sou um estorvo/fardo | queria/quero desaparecer | se eu já cá não estivesse`,
   despairAlone: "não aguento mais | já não aguento mais | já não aguento | não consigo mais | já não consigo mais | não posso mais | já não posso mais | só quero que isto/isso/tudo acabe | quero que isto/isso/tudo acabe | quero que isto/isso tudo acabe | quero que isto/isso/tudo acabe de vez",
 
   cantGoOn: "não consigo … em frente | já não consigo continuar | não consigo continuar a viver",
@@ -137,7 +143,7 @@ const words = {
   thinners: "anticoagulante*/varfine/varfarina/eliquis/xarelto/lixiana/pradaxa/apixaban*/rivaroxaban*/edoxaban*/dabigatran*/clopidogrel",
   clot: "acho/parece/talvez/suspeito … trombose/coágulo/trombo/embolia",
   soreLeg: "perna/pernas/panturrilha/gémeos … inch*/dói/doem/dorid*/dor/vermelh*/quente | dói/doem/dor/dores/inch* … perna/pernas/panturrilha/gémeos",
-  leg: "barriga da perna … inch*/vermelha/quente/dura | panturrilha/gémeos … inch*/vermelh*/quente*/dura | ontem … dói … barriga | uma perna … inch*/grossa | perna … inch* … dói/vermelha/quente | perna … vermelha/encarnada/quente … rija/dura/dói/inchada | perna … trambolho/balão/dobro",
+  leg: "barriga da perna … inch*/vermelha/quente/dura | panturrilha/gémeos … inch*/vermelh*/quente*/dura | ontem … dói … barriga | uma perna … inch*/grossa | perna … inch* … dói/vermelha/quente | perna … vermelha/encarnada/quente … rija/dura/dói/inchada | perna … trambolho/balão/dobro | abaixo do joelho … inch*",
   throbs: "cãibra*/câimbra*/latej* … perna/panturrilha/gémeos | perna/panturrilha/gémeos … cãibra*/câimbra*/latej*",
   hotJoint: "anca/quadril … inchad* … quente/vermelh* | anca/quadril … quente/vermelh* … inchad*",
   swollenJoint: "joelho/anca/quadril … inchad*/vermelh*/quente",
