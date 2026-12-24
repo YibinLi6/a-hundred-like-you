@@ -63,8 +63,10 @@ const OPEN = {
   husband: ["My husband has to do the shopping", "My husband doesn't drive. Getting to the shops by bus"],
   wife: ["My wife can't sleep because of my snoring"],
   dad: ["Dad is on his own and I am four hours away. He says he is managing"],
+  brother: ["My brother drives a lorry and has had his knee done. How long before he can climb up into the cab?"],
+  // The page has no word for a boss, a daughter-in-law or a woman who is only mentioned.
   // A "her" that nobody explains is somebody. Notes on a third person can be about whoever writes, and a daughter can need a new hip.
-  [THEM]: ["F 74, both knees. Wants to go back to bowls", "Male, 68, left hip, wants to play golf again", "What can a man of 80 expect after a new hip?", "Lady of 84 on her own, 3 steps up to the door, wants to get out again", "My daughter needs a new hip at 34", "My cousin can't kneel any more", "Mum and dad can't walk far", "My mum and my dad both need new knees", "Jan has dementia. Now it's the knee, and I am afraid the anaesthetic takes more of her from me"],
+  [THEM]: ["My boss's hip. Is she really off for six weeks?", "What should my daughter-in-law not do after a hip operation?", "How do I persuade her to have it done", "My dance partner is rehearsing with a woman of 31 until I'm back. New hip", "F 74, both knees. Wants to go back to bowls", "Male, 68, left hip, wants to play golf again", "What can a man of 80 expect after a new hip?", "Lady of 84 on her own, 3 steps up to the door, wants to get out again", "My daughter needs a new hip at 34", "My cousin can't kneel any more", "Mum and dad can't walk far", "My mum and my dad both need new knees", "Jan has dementia. Now it's the knee, and I am afraid the anaesthetic takes more of her from me"],
 };
 /** The visitor's own knee, or it can be. */
 const OWN = ["My husband will help me, I want to kneel", "I want to kneel in my garden again", "kneel in my garden again", "sleep through the night", "I want to walk my daughter down the aisle", "I want to dance with my wife again", "dance with my wife", "My wife says I snore; I can't sleep because of my hip", "My mum had a new knee and it went badly. I want to walk without pain", "I can't keep up with my husband on walks", "My wife has to put my socks on", "My husband has to do the shopping", "My husband wants me to walk with him", "My friend had a new hip and is walking again. I would love to", "dance at my granddaughter's wedding", "My wife and I want to go dancing", "My husband died, and I live alone. I can't do my shopping", "go for walks with my partner", "visit my sister, she lives up three flights of stairs", "I want to be able to look after my mum, she can't get out of bed", "carry my mum's shopping", "My mum needs me, so I have to be able to lift her", "My husband can't help me. I want to climb stairs", "My friend can kneel, I can't", "Mum and dad can't walk far", "My mum and my dad both need new knees", "Look after my mum, she can't get out of bed", "I want to help my husband in the garden", "keep up with my husband", "cook for my husband again", "Get my own socks on. My wife is fed up with doing it", "I live alone and want to kneel", "Mi mamá no puede ponerse los calcetines", "Meine Mutter kann nicht mehr knien", "I want to walk to my mum's house", "walk to my mum's", "", "My mum can't get her socks on and neither can I", "Mum used to garden and I want to garden too", "lift my mum", "play with my grandchildren on the floor", "My partner needs me to be mobile", "My husband doesn't drive. Getting to the shops by bus", "My wife is going to help. Stairs.", "My friend told me it hurts for months", "My husband is a great help. Kneeling", "I live with my husband. He can't lift me", "A friend had it done and can't kneel. Will I be able to?", "I'm 71 and live alone. I want to kneel in my garden again and sleep through the night. Is a new knee worth it?", "I'd love to dance at my granddaughter's wedding in June. They say I need a new hip.", "My wife can't sleep because of my snoring", "walk with my wife who can't walk fast", "Walk to the pub with my brother", "keep my mum company", "be there for my mum", "for my husband I want to be able to cook", "my friends all dance", "sit in the cinema with my sister", "The surgeon says he won't do it before the spring", "The dog needs his walk", "My husband died in May. He used to do the garden", "My son is 45 and can't live alone since his dad died. Who will have him for six weeks? He won't stop at my brother's", "Dad built the cabin. It's 41 steps down to the lake"];
@@ -76,6 +78,7 @@ const NAMES_SOMEBODY = [
   "Woman of 69, left knee. I want to kneel at the allotment again", "Man 74, stiff hip, can't reach his own socks", "Retired lady of 77, bad hip, want to walk to the shops", "65F, right hip, is running realistic?", "Mum of two, 45, bad hip. Lift the kids", "Nan, 71, both knees", "Husband, father, 72, both hips",
   "Nan here, 74, both knees. I'd like to get on the carpet with the little ones", "Dad here, 68, bad hip, back on the bike", "Sandra's husband. 70. Golf",
   // Whom they look after.
+  "My wife can't be left on her own, so I've put it off twice", "I keep putting it off because of my husband", "Can my son stay with me after the operation?", "Can my grandchildren visit after the operation?",
   "My mum is 91 and can't be left alone. If I have this knee done who sits with her?", "I have to lift my mother out of bed, she can't stand. Hip is on its way out", "My mother is 88 and there's only me. They want me in for the hip in June",
   "I'm a carer and I can't kneel down to do her shoes any more", "I'm the carer for my mum and my own knees have gone", "I look after my wife, she has MS. I need to climb our stairs without pain", "I'm looking after my husband and the stairs are killing me", "I'm worried about my wife if I have to go in",
   // Who helps them.
@@ -86,8 +89,11 @@ const NAMES_SOMEBODY = [
   "My sister limps since hers and tells me don't", "My dad has a new hip and he's like a teenager. Worth it at 70?", "My mother in law can't kneel after hers and she's younger than me", "After seeing my dad's knee I'm frightened to go through with it",
   "My father left it too late and can't get out of his chair now. Is 58 too soon?", "Dad's hip went septic, so I'm in no hurry", "The lady of 90 next door still kneels to weed. Why can't I?", "Mum gave up the farm because of her hips. Don't want to go the same way",
   "My mother is 92 and still gets down on her knees to pray. Why can't I?", "The step into my sister's bath is too high, she's 70 and hops in like a frog. Left hip", "Mum always said her knees told the weather. Mine just hurt",
+  "One of my adult beginners has had both knees done and she is up on the climbing wall", "My friend had hers in May and she's dancing. Will it work for me?", "Did I go back to work too soon? Priya's off with her back as well",
   "My sister regrets hers", "My mother never walked again after hers", "Our Keith's had both his done and he walks worse than before", "My aunt never came round from hers", "My friend says women do worse than men. Is that true?",
   "My brother says don't do it", "Six weeks off work, he said. Is that all?", "A new one lasts fifteen years, she told me. And then?", "While I'm laid up who looks after him?", "Everybody in there was somebodys grandad",
+  // A new one, this one, and what they would see.
+  "I've got one new one and they want to do the other", "My boy laughs at how I walk. This knee can't press the pedal any more", "Watch my grandson play from the side of the pitch and not from the car", "I am ninety-one and my son says leave it alone",
   // What they call themselves, and whom they speak to.
   "I'm the dad who can't play football", "Am I the only gran who can't get down on the floor?", "This grandma can't kneel", "Mother, 44, hip dysplasia. Running after toddlers", "Father of the groom wants to dance, right hip",
   "Mam, is it possible to sit on the floor after a knee operation?", "My friend, how long does it take to kneel again?", "It's hard for me to type, sorry. Stairs",
@@ -101,15 +107,17 @@ const NAMES_SOMEBODY = [
 /** And whoever asks for somebody else is still heard at once. */
 const STILL_THEIRS = {
   husband: ["My husband won't ask so I will. It's his knees", "Can my husband be left alone at night after his hip?"],
-  wife: ["My wife fell on the ice on Sunday. It's her hip", "My wife wants to walk to church again", "My wife is 80 and they want to operate on her knee"],
-  mum: ["Mum's knee. My sister thinks she's too old for it", "My mum has a new hip and can't get her socks on", "Mum needs help with the stairs"],
+  wife: ["When will she be able to drive? My wife is having her hip done", "My wife fell on the ice on Sunday. It's her hip", "My wife wants to walk to church again", "My wife is 80 and they want to operate on her knee"],
+  mum: ["My mother is 86 and we live two hours away. Mum won't have help with the stairs", "Mum's knee. My sister thinks she's too old for it", "My mum has a new hip and can't get her socks on", "Mum needs help with the stairs"],
   father: ["My father has written it all out for me to type"],
   dad: ["It's my dad who can't walk", "Dad has a knee like a football and can't get to the allotment"],
   brother: ["My brother won't admit it but his knee is finished"],
+  neighbour: ["How do you persuade somebody to have the operation? Neighbour, left hip, lives alone"],
+  friend: ["Looking for some advice about my friend Colin, he had both knees done and he just sits there"],
   aunt: ["My aunt is 77 and lives alone. New knee in May. Who helps?"],
   gran: ["My gran fell and broke her hip, she's 91"],
   nan: ["the waiting list is 3 yrs and nans 84"],
-  [THEM]: ["I live in with a gentleman of 91 and he can't get up the stairs to his own bed", "It's my neighbour's lad I'm asking for, his hip is finished at 30", "Our Keith can't walk to the shop any more"],
+  [THEM]: ["We live in the house with a gentleman of 91 and he can't get up the stairs", "The auld fella can't get up the stairs, his knee is bad", "I live in with a gentleman of 91 and he can't get up the stairs to his own bed", "It's my neighbour's lad I'm asking for, his hip is finished at 30", "Our Keith can't walk to the shop any more"],
 };
 /** Somebody else, but nobody whom the page may call the visitor's own grandmother, dad or sister. */
 const NOT_THEIR_OWN = [
