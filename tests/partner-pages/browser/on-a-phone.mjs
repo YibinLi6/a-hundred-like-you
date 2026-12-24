@@ -10,7 +10,7 @@ const DESKS = {
     ["How was the food there?", "Others know more:"],
     ["How many could not sleep?", "had no knee pain in bed at night"],
     ["How many were disappointed?", "of 100 people operated on here"],
-    ["Will I need another operation?", "needed another operation"],
+    ["Will I need another operation?", "another operation on the same knee"],
     ["How many people from Birmingham could kneel?", "The hospitals there have desks of their own."],
     ["What about blood clots?", "Nobody was asked about blood clots."],
     ["What about women over 80?", "one thing at a time"],
