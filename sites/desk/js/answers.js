@@ -153,7 +153,7 @@ function elsewhere(desk, typed) {
     const [{ name }] = named, at = asked ? `#${ids[0]}` : "", lists = [...new Set(named.map(({ url }) => new URL("/", url).href))];
     return {
       say: `This desk only has the answers of people operated on here. ${named.length === 1 ? `${name.replace(/^the /, "The ")} has a desk of its own.` : "The hospitals there have desks of their own."}`,
-      ways: named.length <= MOST_HOSPITALS ? named.map((one) => ({ label: `The desk for ${one.name}`, url: `${one.url}${at}` })) : [lists.length === 1 ? { label: "The list of desks there", url: lists[0] } : peopleWay("Find a hospital")],
+      ways: named.length <= MOST_HOSPITALS ? named.map((one) => ({ label: named.length === 1 ? `The desk for ${name}` : one.name, url: `${one.url}${at}` })) : [lists.length === 1 ? { label: "The list of desks there", url: lists[0] } : peopleWay("Find a hospital")],
     };
   }
   return words.asks("elsewhere", typed) && !jointIn(desk, typed) ? { ...nothing(desk, typed), isSure: true } : null;

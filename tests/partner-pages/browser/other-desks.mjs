@@ -150,4 +150,33 @@ describe("what a hospital's desk doesn't know", FROM_RECORDS, () => {
     await hear(page, "That can’t be told from these answers.");
     assert.equal((await page.locator("#guide").innerText()).includes("made this up"), false);
   }));
+
+  // From here on an AI answers. A stand-in plays it, so that each test decides what it does.
+  const toolOf = (tools, name) => tools.find((tool) => tool === name || tool.startsWith(name));
+
+  test("an AI that sees a group in a language we have no words for brings one to all desks", () => visit(LARGE, WIDE, async (page) => {
+    const typed = "Faint o ferched ag anabledd oedd yn gallu penlinio?"; // Welsh: how many women with a disability could kneel?
+    sites.model.when(typed, ({ tools, last }) => (last.role !== "tool" && toolOf(tools, "website_how_did_it_go") ? { tool: "website_how_did_it_go", input: { joint: "knee", about: "How many women with a disability could kneel?" } } : null));
+    await setUpAnAi(page);
+    await ask(page, typed);
+    await page.getByRole("button", { name: "Ask A Hundred Like You", exact: true }).click();
+    assert.equal((await consent(page))[0], "Shall I ask A Hundred Like You?");
+    await press(page, "Send it");
+    await page.locator("#knee-kneel .together h4", { hasText: "Women with a disability" }).waitFor();
+  }));
+
+  for (const [name, decide, says, way] of [
+    ["what it brings stands there word for word", (page) => press(page, "Send it"), "The recovery desk says:", "Read it at the recovery desk"],
+    ["a no sends nothing", (page) => press(page, "Don't send"), "Nothing was sent.", "Look at the recovery desk"],
+  ]) test(`an AI asks the recovery desk, too: ${name}`, () => visit(LARGE, WIDE, async (page) => {
+    const typed = "Where can I park when I am driving again one day, my dear?", request = "When may one drive again after a new knee?";
+    sites.model.when(typed, ({ tools, last }) => (last.role !== "tool" && toolOf(tools, "recovery") ? { tool: toolOf(tools, "recovery"), input: { request } } : null));
+    await setUpAnAi(page);
+    await ask(page, typed);
+    const card = await consent(page);
+    assert.ok(card.includes(request) && card.includes("The recovery desk") && card.includes("our own website, with official advice"), card.join(" | "));
+    await decide(page);
+    await hear(page, says);
+    await page.getByRole("link", { name: way }).waitFor();
+  }));
 });

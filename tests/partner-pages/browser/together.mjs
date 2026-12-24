@@ -173,15 +173,19 @@ describe("all desks together answer for people that one desk can't speak for", F
     assert.equal(await page.locator(".together").count(), 0);
   }));
 
-  test("what reads a question comes as soon as somebody turns to the box", () => visit(LARGE, WIDE, async (page) => {
+  test("what reads a question comes while the first one stands there, and further down when somebody turns to the box", () => visit(LARGE, PHONE, async (page) => {
     const asked = [];
     page.on("request", (request) => asked.push(new URL(request.url()).pathname));
+    await page.goto(`${page.url()}#hip`);
     await page.reload({ waitUntil: "networkidle" });
     const read = ["/agents/words.js", "/js/about-some.js", "/js/answers.js", "/js/other-desks.js"], come = () => read.filter((file) => asked.includes(file));
-    assert.deepEqual(come(), [], "nobody has asked anything yet");
+    assert.deepEqual([await page.locator(".to-begin").isVisible(), come()], [false, []], "nobody has asked anything yet");
     await page.locator("[data-agent-check=input]").focus();
     await page.waitForLoadState("networkidle");
     assert.deepEqual(come(), read);
+    asked.length = 0;
+    await page.goto(new URL(".", page.url()).href, { waitUntil: "networkidle" });
+    assert.deepEqual([await page.locator(".to-begin").isVisible(), come()], [true, read]);
   }));
 
   for (const part of ["js/about-some.js", "agents/words.js"]) {

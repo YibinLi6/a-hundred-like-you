@@ -88,7 +88,9 @@ export async function openVoice() {
   function waysAfter({ answer, asked, error }) {
     const isNew = ({ text }) => !told.has(text), { ways = [], more = [], shown = [] } = answer ?? {};
     const questionsLeft = ways.filter((way) => way.text && isNew(way)), others = ways.filter((way) => !way.text);
-    const next = [...(questionsLeft.length ? questionsLeft : more.filter(isNew).slice(0, 1)), ...others];
+    // An AI may see that it is about some of the people where our word lists don't.
+    const toAll = answer?.ask && !asked && isNew(answer.ask) ? [{ label: "Ask A Hundred Like You", text: answer.ask.text }] : [];
+    const next = [...toAll, ...(questionsLeft.length ? questionsLeft : more.filter(isNew).slice(0, 1)), ...others];
     if (error?.code === "no-ai") return [...next.filter(({ people }) => people !== thisHospital), { label: INSTEAD, people: thisHospital }];
     if (!asked) return next;
     const { who, request, state, url } = asked, { read, look } = THERE[who];
@@ -100,8 +102,15 @@ export async function openVoice() {
     }
   }
 
-  // What reads a question is large, so it comes when somebody turns to the bar, and then all at once.
-  for (const turned of ["pointerover", "pointerdown", "focusin"]) guide.element.addEventListener(turned, () => document.head.append(document.getElementById("reads").content), { once: true });
+  // What reads a question is large. It comes, all at once, when somebody turns to the bar, or while the
+  // first question stands there on its button: on a slow phone they would wait for it otherwise.
+  const load = () => document.head.append(document.getElementById("reads").content);
+  for (const turned of ["pointerover", "pointerdown", "focusin"]) guide.element.addEventListener(turned, load, { once: true });
+  new IntersectionObserver(([{ isIntersecting }], watch) => {
+    if (!isIntersecting) return;
+    watch.disconnect();
+    load();
+  }).observe(guide.element.querySelector(".to-begin"));
 
   function button({ label, text, place, url, people, desk, request }) {
     if (text) return el("button", { class: "btn small", type: "button", onClick: () => guide.send(text) }, label);

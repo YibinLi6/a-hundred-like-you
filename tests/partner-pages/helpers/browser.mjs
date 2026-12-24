@@ -113,13 +113,14 @@ export async function askDesk([desk, name, args]) {
   }
 }
 
-/** Sets up an AI on this computer that says the same to everything. */
-export async function setUpAnAi(page, says) {
+/** Sets up an AI on this computer: one that says the same to everything, or the stand-in, sites.model. */
+export async function setUpAnAi(page, says = null) {
   const address = "http://127.0.0.1:59999", headers = { "access-control-allow-origin": "*", "access-control-allow-headers": "*" };
   await page.route(`${address}/**`, (route) => {
     if (route.request().method() === "OPTIONS") return route.fulfill({ status: 204, headers });
     if (route.request().url().endsWith("/models")) return route.fulfill({ headers, json: { data: [{ id: "a-model" }] } });
     if (!route.request().url().endsWith("/chat/completions")) return route.fulfill({ headers, json: {} });
+    if (says === null) return route.fetch({ url: `${sites.model.url}/v1/chat/completions` }).then((response) => route.fulfill({ response, headers: { ...response.headers(), ...headers } })).catch(() => {}); // the page may be gone
     const choice = (part, finish_reason) => ({ choices: [{ index: 0, [part]: { role: "assistant", content: says }, finish_reason }] });
     if (!route.request().postDataJSON().stream) return route.fulfill({ headers, json: choice("message", "stop") });
     return route.fulfill({ headers, contentType: "text/event-stream", body: `data: ${JSON.stringify(choice("delta", "stop"))}\n\ndata: [DONE]\n\n` });
