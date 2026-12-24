@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { tabTo } from "../helpers/ears.mjs";
-import { openPage, ready, scene, textOf, titleOf, write } from "../helpers/window.mjs";
+import { caption, openPage, ready, scene, textOf, titleOf, write } from "../helpers/window.mjs";
 import { facts, questions, visitWith } from "../helpers/visits.mjs";
 
 const KNEELING = { scene: "answer", question: "knee-kneel" };
@@ -170,6 +170,7 @@ export function walk(world) {
     await scene(page, "pictures");
     assert.equal(await textOf(page, '#pictures .switch [aria-pressed="true"]'), "My hip");
     assert.ok(await page.locator('.tile[data-id="hip-socks"]').isVisible());
+    assert.equal(await caption(page), "People with a new hip were not asked about kneeling. What else matters to you?");
   });
 
   test("an answer that still needs a tap asks for it first", async (t) => {

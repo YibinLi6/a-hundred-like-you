@@ -179,6 +179,11 @@ export class Visit extends Emitter {
     return this.#goals.filter(hasWords).map((goal) => ({ ...goal, closest: [...goal.closest] }));
   }
 
+  /** The questions that they chose for the other joint and that nobody was asked for this one. */
+  get onlyElsewhere() {
+    return this.#goals.filter(({ other, state }) => other && state !== "dropped").map(({ other }) => this.questions.get(other));
+  }
+
   #goal(id) {
     const goal = this.#goals.find((item) => item.id === id);
     if (!goal) throw new RangeError(`There is no goal ${id}.`);

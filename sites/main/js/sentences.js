@@ -168,6 +168,9 @@ export function sentencesIn(code) {
       return joined([first, { inside: say.within, outside: say.outside, far: say.far }[usual.where](isUsual, low, high)]);
     }),
 
+    /** That nobody with this joint was asked these questions. Only people with the other one were. */
+    notWith: (joint, questions) => own.notWith(joint, listed(questions.map(({ id }) => own.onlyThere[id.replace(/^\w+?-/, "")]), own.or)),
+
     /** The nearest question to something nobody was asked about. */
     closestTo: (question) => about(question, (say, could) => say.closest(question, could)),
 

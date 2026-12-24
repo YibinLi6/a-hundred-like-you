@@ -104,6 +104,9 @@ export default {
   heardBut: (words, others) => `I heard ${words}, but nobody was asked about ${others}.`,
   nobodyAsked: (others) => `Nobody was asked about ${others}.`,
   notAsked: "Nobody was asked about that.",
+  onlyThere: { kneel: "kneeling", giveway: "the knee giving way", sudden: "sudden sharp pain", socks: "putting on socks or tights" }, // what people with only one of the joints were asked about
+  notWith: (joint, topics) => `People with ${NEW[joint]} were not asked about ${topics}.`,
+  whatElse: "What else matters to you?",
   closest: ({ name }) => `The closest question is "${name.toLowerCase()}".`,
   whichJoint: "Is it about your knee or your hip?",
   choice: "Whether to have it is for you and your surgeon to decide.",

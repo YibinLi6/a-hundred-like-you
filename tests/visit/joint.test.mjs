@@ -6,6 +6,7 @@ import { test } from "node:test";
 import { load, openVisit, tapAll } from "./helpers/world.mjs";
 
 const { visitActions } = await load("sites/main/js/actions.js");
+const { knownAnswer } = await load("sites/main/js/route.js");
 const { sentencesIn } = await load("sites/main/js/sentences.js");
 
 const STAIRS = "I want to climb the stairs and kneel in my garden with my new knee.";
@@ -92,6 +93,21 @@ test("nor what was kept: whoever tells of another joint keeps their number", asy
     visit.say("No, it's my hip that needs doing, not my knee");
     assert.equal(visit.joint, "hip", "a plain word counts");
   }
+});
+
+test("whoever has chosen what only people with the other joint were asked hears that", async () => {
+  const says = (visit) => knownAnswer(visit, { named: [], askedAt: new Set() }), { whatNext } = sentencesIn("en");
+  const { visit } = await openVisit();
+  visit.setJoint("knee");
+  visit.add("knee-kneel");
+  visit.say("It's my hip");
+  assert.equal(says(visit), "People with a new hip were not asked about kneeling. What else matters to you?");
+  visit.add("hip-socks");
+  visit.say("Sorry, my knee");
+  assert.equal(says(visit), "People with a new knee were not asked about putting on socks or tights. What else matters to you?");
+  visit.drop("g2");
+  visit.say("My knee");
+  assert.equal(says(visit), whatNext, "nobody has to hear of what they left out");
 });
 
 test("while the goals are on the page, or the pictures, somebody who says the joint stays there", async () => {

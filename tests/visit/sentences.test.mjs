@@ -128,6 +128,20 @@ for (const code of LANGUAGES) {
     assert.match(say.whatWasHeard([long], []), /"I want to walk with my dog along the river to the old mill…"/);
   });
 
+  test(`${code}: names what only people with the other joint were asked`, () => {
+    for (const joint of ["knee", "hip"]) {
+      const theirs = catalogue.questions.filter((question) => question.joint !== joint && !catalogue.questions.some(({ id }) => id === question.id.replace(question.joint, joint)));
+      assert.equal(theirs.length, 2);
+      const all = [theirs, ...theirs.map((question) => [question])].map((questions) => say.notWith(joint, questions));
+      for (const text of all) {
+        assert.doesNotMatch(text, /undefined/);
+        assert.deepEqual(wrongIn(text), [], text);
+        assert.equal(captionOf(joined([text, say.whatElse])), joined([text, say.whatElse]));
+      }
+      assert.equal(new Set(all).size, 3);
+    }
+  });
+
   test(`${code}: names the desks and what they say`, () => {
     const desks = [say.desks.evidence, say.desks.recovery, say.desks.hospital("Epsom")];
     assert.equal(new Set(desks).size, 3);

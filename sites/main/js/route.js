@@ -232,7 +232,11 @@ function beforeTheDesks(visit, { words, named, say, asks }) {
   if (isOnly("hello") || isOnly("next")) return hasGoals ? say.whatNext : say.whatThisIs;
   if (isOnly("help")) return say.nothingHeard;
   if (isOnly("lost")) return joined(hasGoals ? [say.choice, say.whatNext] : [say.notOurs, say.whatAgain]);
-  if (finder.isOnlyTheJoint(words)) return hasGoals ? say.whatNext : say.whatAgain;
+  if (finder.isOnlyTheJoint(words)) {
+    const lost = visit.onlyElsewhere; // kneeling, for somebody who gets a new hip after all
+    if (lost.length) return joined([say.notWith(joint, lost), say.whatElse]);
+    return hasGoals ? say.whatNext : say.whatAgain;
+  }
   if (finder.isJust("wrong", words)) return sayRisks(visit, say);
   if (asks("ranking") || (asks("worse") && visit.partners?.countPlaces?.(words) > 1)) return say.noRanking;
   if (asks("desks")) return say.aboutDesks;
