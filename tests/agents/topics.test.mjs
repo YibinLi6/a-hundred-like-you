@@ -5,9 +5,11 @@ import { test } from "node:test";
 import { load, read } from "./helpers/source.mjs";
 
 const { findCards } = await load("shared/agents/cards.js");
-const { HELPERS, learnTopics, topicsIn, TOPICS } = await load("shared/agents/topics.js");
+const { allTopics, HELPERS, learnTopics, topicsIn } = await load("shared/agents/topics.js");
+const { learnAsks } = await load("shared/agents/asks.js");
 const { Words } = await load("shared/agents/words.js");
-await learnTopics();
+await Promise.all([learnTopics(), learnAsks()]);
+const TOPICS = allTopics();
 
 const catalogue = JSON.parse(read("shared/catalogue/catalogue.json"));
 const cardsOf = (desk) => { const file = JSON.parse(read(`sites/${desk}/cards.json`)); return Array.isArray(file) ? file : file.cards; };

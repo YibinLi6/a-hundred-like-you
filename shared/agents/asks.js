@@ -37,25 +37,35 @@
 // A line that ends in Alone counts only when it is all they wrote: "What is this?" The words of the line
 // fillers may stand around it: "OK, so what is this then?"
 
-import en from "./asks/en.js";
 import { isBackground, namesSomebody } from "./background.js";
 import { LanguageFiles } from "./language-files.js";
-import { HAN, patternOf, plain, readAs } from "./phrases.js";
+import { HAN, Line, patternOf, plain, readAs, shareIn, vocabularyOf } from "./phrases.js";
 import { contentWords } from "./quotes.js";
-import { desksOn, topicsIn } from "./topics.js";
+import { desksOn, linesIn, topicsIn } from "./topics.js";
 import { Reading } from "./urgent/reading.js";
 
-const PHRASES = new LanguageFiles(en, (code) => import(`./asks/${code}.js`), (code) => `The words for what people ask in "${code}" did not load, so an AI has to tell.`);
+const PHRASES = new LanguageFiles(undefined, (code) => import(`./asks/${code}.js`), (code) => `The words for what people ask in "${code}" did not load, so an AI has to tell.`);
 
 // The ways of asking, and the desk that each sounds like, the most telling one first. "How to" is said in many
 // remarks, too, so it only counts in a real question.
 const WAYS = [["evidence", "evidence"], ["may", "recovery"], ["howTo", "recovery"]];
 
-/** Fetches the phrases of these languages, or of all of them. It never fails. */
+/** Fetches the phrases of these languages and the English ones, or all there are. Before that nobody asks anything. It never fails. */
 export const learnAsks = (codes) => PHRASES.learn(codes);
 
 /** The languages whose phrases are here. */
 export const knownAsks = () => PHRASES.codes;
+
+let english = null; // all words of the English tables
+/**
+ * Whether more than half of the words of a text are in our English tables. "Bandage on or off" has none of the small
+ * words that tell a language: see language.js.
+ */
+export function soundsEnglish(text) {
+  if (!PHRASES.get("en")) return false;
+  english ??= vocabularyOf([...Object.values(PHRASES.get("en")), ...linesIn("en")]);
+  return shareIn(english, text) > 0.5;
+}
 
 const reading = (question, code) => new Reading([question], PHRASES.get(code));
 const here = (codes) => codes.filter((code) => PHRASES.get(code));
@@ -66,14 +76,12 @@ export const isJust = (line, question, codes) => here(codes).some((code) => read
 /** Whether a question has a phrase of a line in it, in one of these languages. */
 export const isAsked = (line, question, codes) => here(codes).some((code) => reading(question, code).mentions(line)) || isJust(line, question, codes);
 
-const patterns = new Map(); // language and line > its words
+const lines = new Map(); // language and line > its words
 function without(line, text, code) {
-  const key = `${code} ${line}`;
-  if (!patterns.has(key)) {
-    const words = patternOf(PHRASES.get(code)[line]);
-    patterns.set(key, new RegExp(HAN.test(words) ? words : `(?<= |^)(?:${words})(?= |$)`, "gu"));
-  }
-  return plain(text).replace(patterns.get(key), " ");
+  const key = `${code} ${line}`, said = plain(text);
+  if (!lines.has(key)) lines.set(key, new Line(PHRASES.get(code)[line]));
+  const words = lines.get(key).for(said);
+  return words ? said.replace(words, " ") : said;
 }
 
 /** Whether a text only asks, without a word on what it is about: "What helps most after the operation?" */

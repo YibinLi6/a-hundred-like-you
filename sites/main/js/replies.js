@@ -19,6 +19,7 @@ export async function showReply(visit, { site, request, refs, failed, isTooMuch,
   if (!site) return { tell: say.noHospital };
   if (declined) return { tell: say.notSent(site.short) };
   if (isTooMuch) return { tell: say.tooMuch(site.short) };
+  await visit.finder.learn(request); // whoever only taps has not needed the words for a message until now
   if (failed) return { tell: topicsIn(request).includes("how long it lasts") ? say.lasts : say.noAnswer(site.short) };
   if (site.kind === "hospital") return showFigures(visit, site, { request, refs });
   const reply = await showCards(visit, site, { request, refs });

@@ -815,7 +815,8 @@ export class Visit extends Emitter {
     this.question = this.questions.has(question) ? question : null;
     for (const what of ["words", "goals", "taps", "hospital", "scene"]) this.#changed(what);
     this.#bringBack();
-    if (sheet && sheet.language !== "en") this.restored = Promise.all([this.restored, learn(sheet.language)]).then(() => this.#layOut());
+    // The questions on the sheet go by what the visitor wrote, too, and that can only be read with the words of its language.
+    if (words.length || sheet) this.restored = Promise.all([this.restored, sheet && learn(sheet.language), words.length && this.finder.learn(this.text)]).then(() => { if (this.sheet) this.#layOut(); });
     return this.restored;
   }
 

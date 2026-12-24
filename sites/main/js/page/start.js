@@ -50,6 +50,8 @@ function openAfresh() {
 export async function start({ stage, arrive, base, hospital = null }) {
   const count = await patiently(() => Count.open({ base }));
   const visit = new Visit({ catalogue: count.catalogue, count });
+  // The words that a message is read with are a large part of the page. Whoever only taps never needs them.
+  document.addEventListener("input", () => visit.finder.learn(), { once: true });
   const saved = memory.read();
   const regions = new Map(); // region id > what it last said, once it was asked
   const mark = saved?.mark ?? String(Math.random());

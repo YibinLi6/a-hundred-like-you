@@ -3,11 +3,11 @@
 // operation only next to an operation, and "blood" is not about bleeding in "blood clot".
 // other-languages.js has fewer words, for nine more languages.
 
-import { desksFor, hasNoSubject, isAsked, isJust, knownAsks, learnAsks, onlyAsks, partFor, pointsBack } from "./asks.js";
+import { desksFor, hasNoSubject, isAsked, isJust, knownAsks, learnAsks, onlyAsks, partFor, pointsBack, soundsEnglish } from "./asks.js";
 import { isOnlyTheChoice } from "./background.js";
 import { jointIn, namesOnlyAJoint } from "./joints.js";
 import { HAN } from "./phrases.js";
-import { languageOf, languagesOf } from "./language.js";
+import { languageOf, likeliestOf } from "./language.js";
 import { OTHER_LANGUAGES } from "./other-languages.js";
 import { clauses, contentWords, fold, withoutOpening } from "./quotes.js";
 import { asksOpenly, isQuestion } from "./questions.js";
@@ -214,13 +214,19 @@ export class Words {
   }
 
   /**
-   * Fetches the words for what may be asked in a text, and for the topics of the desks' cards. Without
-   * them only the English ones count.
+   * Fetches the words for what may be asked in a text, and for the topics of the desks' cards. Nothing can be told
+   * without them. They are the largest part of a language, so that nobody gets those of another one than their own,
+   * unless a few words could be in any. The English ones always come, because our cards are in English.
+   *
+   * :param text: what somebody wrote, or nothing yet when they have only begun to write
    */
-  async learn(text) {
-    const codes = this.language === null ? languagesOf(text) : [this.language];
-    const some = codes.length ? codes : undefined;
-    await Promise.all([learnAsks(some), learnTopics(some)]);
+  async learn(text = "") {
+    const fetch = (codes) => Promise.all([learnAsks(codes), learnTopics(codes)]);
+    const codes = this.language === null ? likeliestOf(text) : [this.language], others = codes.filter((code) => code !== "en");
+    const isUnsure = !codes.length || others.length < codes.length;
+    if (isUnsure) await fetch([]);
+    if (isUnsure && (!text.trim() || (codes.length && !others.length) || soundsEnglish(text))) return;
+    await fetch(codes.length ? others : undefined);
   }
 
   /** Whether a text has a question or a short remark of one kind in it. asks.js lists the kinds. */

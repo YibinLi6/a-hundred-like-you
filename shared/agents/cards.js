@@ -38,15 +38,22 @@ const IN_THEATRE = ["the operation itself", "the anaesthetic"];
 
 const isForJoint = (joint) => ({ joints }) => !joint || !joints?.length || joints.includes(joint);
 
+// The topics of a request, or null when no card can be on it.
+function subjectsOf(about, words) {
+  if (words.byId.has(about)) return { asked: [], told: [], question: about }; // a goal, and nothing that somebody wrote
+  if (isElsewhere(about) && !words.jointIn(about)) return null;
+  const named = words.subjectsIn(about);
+  if (!named.asked.length && hasNoCard(named.question)) return null;
+  if (words.asksAboutDying(named.question) && named.asked.every((topic) => IN_THEATRE.includes(topic))) return null;
+  // "How risky is a new knee?" The words for that are in asks/.
+  return !named.asked.length && words.asks("wrong", named.question) ? { ...named, asked: ["risks"] } : named;
+}
+
 // Only a topic or a goal leads to a card, or its title. A word that both have in common, such as "England" or
 // "weeks", says nothing, and a wrong card is worse than none.
 function pick(cards, words, { joint, about }) {
-  if (isElsewhere(about) && !words.jointIn(about)) return [];
-  const named = words.byId.has(about) ? { asked: [], told: [], question: about } : words.subjectsIn(about);
-  if (!named.asked.length && hasNoCard(named.question)) return [];
-  if (words.asksAboutDying(named.question) && named.asked.every((topic) => IN_THEATRE.includes(topic))) return [];
-  // "How risky is a new knee?" The words for that are in asks/.
-  if (!named.asked.length && words.asks("wrong", named.question)) named.asked = ["risks"];
+  const named = subjectsOf(about, words);
+  if (!named) return [];
   const wanted = suffixesOf(words.readRequest(named.question, joint).asked);
   const rank = (fitOf) => {
     const found = cards.filter(isForJoint(joint)).map((card) => ({ card, fit: fitOf(card) })).sort((one, other) => other.fit - one.fit);
@@ -55,8 +62,8 @@ function pick(cards, words, { joint, about }) {
     return found.filter(({ fit }) => fit >= least).slice(0, MOST).map(({ card }) => card);
   };
   if (!named.asked.length) return rank((card) => fitOfGoals(card, wanted));
-  named.told = [...named.told].sort((one, other) => (other === ALONE) - (one === ALONE));
-  return rank((card) => { const fit = fitOfTopics(card, named); return fit && fit + (fitOfGoals(card, wanted) ? 0.1 : 0); });
+  const { asked, told } = named, aloneFirst = [...told].sort((one, other) => (other === ALONE) - (one === ALONE));
+  return rank((card) => { const fit = fitOfTopics(card, { asked, told: aloneFirst }); return fit && fit + (fitOfGoals(card, wanted) ? 0.1 : 0); });
 }
 
 /**

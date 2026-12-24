@@ -13,12 +13,11 @@
 //
 // phrases.js explains how the phrases are written.
 
-import en from "./topics/en.js";
 import { languageOf, languagesOf } from "./language.js";
-import { LanguageFiles } from "./language-files.js";
-import { HAN, patternOf, plain } from "./phrases.js";
+import { breathe, LanguageFiles } from "./language-files.js";
+import { Line, plain } from "./phrases.js";
 
-const SAID = new LanguageFiles(en, (code) => import(`./topics/${code}.js`), (code) => `The words for the desks' topics in "${code}" did not load, so an AI has to put them into English.`);
+const SAID = new LanguageFiles(undefined, (code) => import(`./topics/${code}.js`), (code) => `The words for the desks' topics in "${code}" did not load, so only an AI can tell what a message is about.`);
 /** The lines that are no topics. */
 export const HELPERS = new Set(["quiet", "none", "elsewhere", "us", "joint"]);
 const NOT = " not";
@@ -61,19 +60,20 @@ export function desksOn(topics) {
   return [...(able[0] ?? [])].sort((one, other) => knows(other) - knows(one));
 }
 
-const patterns = new Map(); // language > { quiet, none, elsewhere, finds: { topic: { find, not } } }
-function patternsOf(code) {
-  if (!patterns.has(code)) {
-    const lines = SAID.get(code);
-    const whole = (phrases, flags = "u") => phrases && new RegExp(HAN.test(phrases) ? patternOf(phrases, lines) : `(?<= |^)(?:${patternOf(phrases, lines)})(?= |$)`, flags);
-    const finds = Object.fromEntries(Object.entries(lines).filter(([line]) => isTopic(line)).map(([topic, phrases]) => [topic, { find: whole(code === "en" ? `${topic} | ${phrases}` : phrases), not: whole(lines[`${topic}${NOT}`], "gu") }]));
-    patterns.set(code, { quiet: whole(lines.quiet, "gu"), none: whole(lines.none), elsewhere: whole(lines.elsewhere), finds });
+const made = new Map(); // language > { quiet, none, elsewhere, finds: { topic: { find, not } } }
+function linesOf(code) {
+  if (!made.has(code)) {
+    const said = SAID.get(code), line = (phrases) => (phrases ? new Line(phrases, said) : null);
+    const finds = Object.fromEntries(Object.entries(said).filter(([name]) => isTopic(name)).map(([topic, phrases]) => [topic, { find: line(code === "en" ? `${topic} | ${phrases}` : phrases), not: line(said[`${topic}${NOT}`]) }]));
+    made.set(code, { quiet: line(said.quiet), none: line(said.none), elsewhere: line(said.elsewhere), finds });
   }
-  return patterns.get(code);
+  return made.get(code);
 }
 
-/** All topics that have words of their own. */
-export const TOPICS = Object.keys(en).filter(isTopic);
+/** The lines of a language, or none before it has come. */
+export const linesIn = (code) => Object.values(SAID.get(code) ?? {});
+/** All topics that have words of their own, once learnTopics has fetched them. */
+export const allTopics = () => (SAID.get("en") ? Object.keys(linesOf("en").finds) : []);
 
 const AS_SAID = {
   "which hospital": "choosing a hospital", "how long in hospital": "how long one stays in hospital", "told not to": "being told never to kneel", "looking after": "looking after somebody",
@@ -84,8 +84,18 @@ const AS_SAID = {
 /** A topic in words that can stand in a sentence of ours: "What should somebody know about walking further?" */
 export const asSaid = (topic) => AS_SAID[topic] ?? topic;
 
-/** Fetches the words of the languages a text may be in. It never fails. */
-export const learnTopics = (codes) => SAID.learn(codes);
+/**
+ * Fetches the words of the languages a text may be in, and the English ones, which our cards are written in. Before that
+ * no text is about anything. It takes them apart, too, one language after the other: on a slow phone each takes a
+ * moment. It never fails.
+ */
+export async function learnTopics(codes) {
+  await SAID.learn(codes);
+  for (const code of SAID.codes.filter((one) => !made.has(one))) {
+    await breathe();
+    linesOf(code);
+  }
+}
 
 // The languages to look in, one group after the other until one finds something. Somebody who writes in another
 // language may use an English word: "¿Necesito un fit note?" But "revisión" is no second operation, so the English
@@ -93,10 +103,11 @@ export const learnTopics = (codes) => SAID.learn(codes);
 function groupsFor(text) {
   const { code } = languageOf(text) ?? {}, may = languagesOf(text), here = (codes) => SAID.codes.filter((one) => codes.includes(one));
   if (!code) return [may.length ? here([...may, "en"]) : SAID.codes];
-  return (code === "en" ? [["en"]] : [here([code]), here(may).filter((one) => one !== code && one !== "en"), ["en"]]).filter(({ length }) => length);
+  const groups = code === "en" ? [] : [[code], may.filter((one) => one !== code && one !== "en")];
+  return [...groups, ["en"]].map(here).filter(({ length }) => length);
 }
 
-const has = (line, text) => groupsFor(text).flat().some((code) => patternsOf(code)[line]?.test(plain(text)));
+const has = (line, text) => groupsFor(text).flat().some((code) => linesOf(code)[line]?.for(plain(text))?.test(plain(text)));
 /** Whether a text is about an operation on another part of the body. It may name a knee or a hip, too. */
 export const isElsewhere = (text) => has("elsewhere", text);
 /** Whether a text asks for something that no card tells, though there is one on its topic: "How much sick pay will I get?" */
@@ -104,7 +115,10 @@ export const hasNoCard = (text) => has("none", text);
 
 // What is left out keeps its length, so that everything else stays where it was. No phrase reaches over it, and
 // only a quiet one leaves the "~" that a phrase may name.
-const without = (phrases, text, mark) => (phrases ? text.replace(phrases, (found) => mark.repeat(found.length)) : text);
+function without(line, text, mark) {
+  const phrases = line?.for(text);
+  return phrases ? text.replace(phrases, (found) => mark.repeat(found.length)) : text;
+}
 
 /** Topics with the most telling ones first. Those that tell the same stay as they were. */
 export const byRank = (topics) => [...topics].sort((one, other) => rankOf(one) - rankOf(other));
@@ -116,10 +130,10 @@ export const byRank = (topics) => [...topics].sort((one, other) => rankOf(one) -
 export function topicsIn(text) {
   const said = plain(text), places = new Map(); // topic > where it stands
   for (const codes of groupsFor(text)) {
-    for (const { quiet, finds } of codes.map(patternsOf)) {
+    for (const { quiet, finds } of codes.map(linesOf)) {
       const rest = without(quiet, said, "~");
       for (const [topic, { find, not }] of Object.entries(finds)) {
-        const found = find.exec(without(not, rest, "."));
+        const told = without(not, rest, "."), found = find.for(told)?.exec(told);
         if (found) places.set(topic, Math.min(places.get(topic) ?? Infinity, found.index));
       }
     }
@@ -128,5 +142,6 @@ export function topicsIn(text) {
   if (places.has("lasting pain")) places.delete("pain"); // that is about the first days
   // The card on what many are told is about kneeling: "They said I mustn't drive yet" is about driving.
   if (!places.has("kneeling") && [...places.keys()].some((topic) => topic !== TOLD && !SETTINGS.includes(topic))) places.delete(TOLD);
-  return byRank([...places.keys()].sort((one, other) => places.get(one) - places.get(other) || TOPICS.indexOf(one) - TOPICS.indexOf(other)));
+  const all = allTopics();
+  return byRank([...places.keys()].sort((one, other) => places.get(one) - places.get(other) || all.indexOf(one) - all.indexOf(other)));
 }
