@@ -142,7 +142,8 @@ and wrote.
 **It asks other teams, too.** Beside the advice on kneeling stands a question: *My operation is in March. What
 could I sow once I may kneel again?* The page works out the months, and Sow Clock, a website of another team,
 says what can still be sown then. The visitor reads the question before it goes. The answer stands under that
-website's name, and code takes out whatever it says about health, figures about people, or orders.
+website's name, and code takes out what it recognises as talk about health, as figures about people or as
+orders. In unusual words some of it can still get through.
 
 **Other websites can ask ours.** Any agent can put the same question to `people_like` for its own visitor,
 without a key. Our code counts in that visitor's browser. [`ASK-US.md`](ASK-US.md) says how, and

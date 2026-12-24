@@ -15,10 +15,15 @@ const KEY = '[data-agent-check="key"]', SAVE = '[data-agent-check="key-save"]', 
 
 const refused = async () => ({ status: 401, contentType: "application/json", body: '{"error":{"message":"No such key","code":401}}' });
 
-/** Opens the page. The test itself answers for every company, so nothing leaves this computer. */
-async function open(t, world, { before = async () => {}, company = refused, ...options } = {}) {
-  const requests = [], strangers = Object.values(COMPANIES);
-  const page = await openPage(t, world.sites, {
+/**
+ * Opens the page. The test itself answers for every company, so nothing leaves this computer.
+ *
+ * :param host: another name for this computer. The browser knows every name that ends with ".localhost"
+ */
+async function open(t, world, { before = async () => {}, company = refused, host = "localhost", ...options } = {}) {
+  const requests = [], strangers = Object.values(COMPANIES), { origins } = world.sites;
+  const main = origins.main.replace("//localhost", `//${host}`);
+  const page = await openPage(t, { ...world.sites, origins: { ...origins, main } }, {
     strangers, expected: /Failed to load resource/, ...options,
     before: async (page) => {
       page.context().on("request", (request) => requests.push(request));
@@ -181,8 +186,11 @@ export function setup(world) {
       for (const [name, value] of Object.entries({ code: "only-once", state: searchParams.get("state"), iss: origin })) back.searchParams.set(name, value);
       return { status: 302, headers: { Location: back.href } };
     };
-    for (const name of ["Otari", "OpenRouter"]) {
-      const { page, holders } = await open(t, world, { company });
+    // Under the name "localhost" the runtime also puts a new key into a cookie. We clear it at once, but a file that
+    // the page fetches from us in that moment takes it along. On the web there is no such cookie. Any other name
+    // stands for the web here.
+    for (const host of ["localhost", "web.localhost"]) for (const name of ["Otari", "OpenRouter"]) {
+      const { page, holders } = await open(t, world, { company, host });
       await page.locator("#ai").click();
       await page.getByRole("button", { name: `Sign in with ${name}` }).click();
       await page.getByText(`You are signed in with ${name}. The guide can answer now.`).first().waitFor();
@@ -190,7 +198,7 @@ export function setup(world) {
       assert.deepEqual(await page.evaluate(() => Object.keys(localStorage)), []);
       assert.deepEqual(await page.context().cookies(), []);
       await ask(page);
-      assert.deepEqual(await holders(NOT_A_REAL_KEY), [COMPANIES[name]]);
+      if (host !== "localhost") assert.deepEqual(await holders(NOT_A_REAL_KEY), [COMPANIES[name]]);
     }
   });
 
