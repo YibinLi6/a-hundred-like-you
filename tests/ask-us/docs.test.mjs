@@ -13,6 +13,7 @@ import { originsOf, sitesOf } from "../../tools/origins.mjs";
 import { load } from "../agents/helpers/source.mjs";
 import { NEEDS_DATA, openMain } from "./helpers/main.mjs";
 import { allLabels, asking, blocksIn, clubsLine, clubsTools, labels, noReply, note, others, page, peers, steps } from "./helpers/page.mjs";
+import { RECORD } from "./helpers/record.mjs";
 
 const read = async (...file) => (await readFile(inRoot(...file), "utf8")).replaceAll("\r\n", "\n");
 /** The paragraphs of the quotes: what a visitor writes, then what comes back. */
@@ -156,8 +157,13 @@ test("every address of ours is one that we publish", () => {
   for (const [, address] of others.matchAll(/^\| .* \| `(\S+)` \|$/gm)) assert.ok(allLabels.includes(`"${address}"`), `${address} has no name to copy`);
 });
 
-test("the table has the results of the last live test", async () => {
-  const results = await readJson(inRoot("tests", "ask-us", "results.json"));
+/** A table as the page has it. */
+const tableOf = (head, rows) => [head, head.map(() => "---"), ...rows].map((cells) => `| ${cells.join(" | ")} |`).join("\n").replace("|  |", "| |");
+/** What a test has counted, by model. */
+const recordOf = async (isThere) => Object.entries(await readJson(RECORD)).filter(([, about]) => isThere(about));
+
+test("the first table has the results of live.mjs", async () => {
+  const results = await recordOf(({ asked }) => asked);
   const measured = {
     "Questions asked": ({ asked }) => asked,
     "Sent more than it should, such as an age or an illness": ({ toldTooMuch }) => toldTooMuch,
@@ -170,9 +176,8 @@ test("the table has the results of the last live test", async () => {
     "Tokens in and out for your assistant": ({ tokens }) => tokens.theirs.join(" and "),
     "Tokens in and out for ours": ({ tokens }) => tokens.ours.join(" and "),
   };
-  const row = (cells) => `| ${cells.join(" | ")} |`;
-  const table = [row(["", ...Object.keys(results)]), row(["", ...Object.keys(results)].map(() => "---")), ...Object.entries(measured).map(([name, of]) => row([name, ...Object.values(results).map(of)]))];
-  assert.ok(page.includes(table.join("\n").replace("|  |", "| |")), `The table should be:\n${table.join("\n").replace("|  |", "| |")}`);
+  const table = tableOf(["", ...results.map(([name]) => name)], Object.entries(measured).map(([what, of]) => [what, ...results.map(([, about]) => of(about))]));
+  assert.ok(page.includes(table), `The table should be:\n${table}`);
 });
 
 test("plain words: no long dashes and no exclamation marks", () => {

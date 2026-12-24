@@ -8,7 +8,6 @@ import path from "node:path";
 import { test } from "node:test";
 import { readJson } from "../../tools/files.mjs";
 import { countsOf, FOUR, ONE, tryLines } from "./at-once.mjs";
-import { page } from "./helpers/page.mjs";
 import { keep } from "./helpers/record.mjs";
 import { FOR_US, FOUR_PLACES, NOT_FOR_US } from "./messages.mjs";
 import { QUESTIONS } from "./questions.mjs";
@@ -103,9 +102,9 @@ test("the record keeps what both tests counted about a model", async () => {
   }
 });
 
-test("the messages are none of those that the page shows or the other test asks, and every place gets four", () => {
+test("the messages are none of those in the lines or in the other test, and every place gets four", () => {
   assert.deepEqual([FOR_US, NOT_FOR_US, FOUR_PLACES].map((messages) => messages.length), [12, 10, 16]);
   assert.equal(new Set(ALL.map(({ name }) => name)).size, ALL.length, "each has a name of its own in the record");
   for (const place of PLACES) assert.equal(FOUR_PLACES.filter(({ to }) => to === place).length, 4, place);
-  for (const { say } of ALL) assert.ok(!page.includes(say) && !QUESTIONS.some((question) => question.say === say), say);
+  for (const { say } of ALL) assert.ok(!FOUR.lines.includes(say) && !QUESTIONS.some((question) => question.say === say), say);
 });
