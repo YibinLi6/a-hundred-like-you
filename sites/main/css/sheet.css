@@ -58,7 +58,14 @@
 .other-sites { margin-inline: calc(-1 * var(--side)); overflow: clip; }
 .paper .other-sites { padding: 2rem var(--side) 2.25rem; border: 0; }
 .paper .other-sites .letters { margin-top: 1.5rem; }
-.paper .other-sites .from-site { padding: 0; border: 0; }
+.paper .other-sites .from-site { display: block; padding: 0; border: 0; }
+.other-sites .given { display: block; }
+.other-sites .visitor { display: none; }
+.other-sites .clerk { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; margin: 0 0 .25rem; }
+.other-sites .clerk img { order: 1; height: 4.5rem; margin-inline-start: -.5rem; }
+.other-sites .sign { margin: 0; padding: .5rem 1.25rem; }
+.other-sites .sign::before { content: none; }
+.other-sites .leaf { padding: 1rem 1.25rem 1.125rem; font-size: 1.5rem; }
 @media (min-width: 58.01rem) { .other-sites { --side: 3.5rem; } } /* the paper has edges of its own there */
 
 /* As large as a printed page. */

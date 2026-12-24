@@ -1,6 +1,6 @@
 // What our two other websites have sent about a goal: research on what might help, and official advice for the
-// first weeks. Nothing of it is here before the visitor has asked for it. Until then a letter waits in its place,
-// for one tap (letters.js). Only the signs that need a call are open to everybody.
+// first weeks. Nothing of it is here before the visitor has asked for it. In the place of the research a letter waits
+// until then, for one tap (letters.js). Only the signs that need a call are open to everybody.
 //
 // The desks write in English. What stands in t() here is shown in the visitor's language if somebody has
 // translated the card, and otherwise as it is, marked as English. A line above the cards says so.
@@ -52,56 +52,35 @@ export const triedOn = ({ people, appliesTo }) => [people === null ? t`For:` : t
 export const keepInMind = ({ limits }) => el("p", {}, el("b", {}, t`Keep in mind:`, SPACE), t(limits));
 
 /**
- * A part of the page for one desk: what it has sent about the goal on stage, and the letter that waits for a yes as
- * long as it hasn't answered about it.
+ * The cards of a desk on the goal on stage, drawn again whenever there is something new about them. Returns
+ * { draw(answer), again() }: the first for the answer that comes on stage, the second for the one that is there.
  *
- * list    where that stands
- * title   the headline of the part
- * empty   (question) => what to say when the desk has nothing on it
- * draw    (cards, fold) => the cards. `fold` is null where there is room for all of each
+ * draw    (question, cards, fold) => puts them on the page. `fold` is null where there is room for all of each
  */
-function shelf(page, { desk, list, title, empty, draw }) {
-  const { visit, voice } = page, { agents } = voice;
+function shelf(page, desk, draw) {
+  const { visit, voice: { agents } } = page;
   let goal = null; // the question on stage
   let shownIn = null; // the language of the page by then. In every other one it says that the cards are in English
   const open = new Map(); // which cards the visitor has unfolded or folded up again, by reference
-  const letter = letters({ agents, ask: voice.askHere, onAsk: () => title.focus({ preventScroll: true }), onAnswer: show });
 
   /** A card in a single column shows its head, and one tap unfolds the rest. */
   const fold = ({ ref }, summary, ...rest) => el("details", { open: open.get(ref) ?? false, onToggle: (event) => open.set(ref, event.target.open) }, summary, rest);
 
   function show() {
-    if (letter.isAsking) return;
+    if (!goal) return;
     shownIn = spokenNow();
-    const cards = cardsFor(page, desk, goal).filter(({ when }) => when !== "urgent"), words = agents.letterTo(desk, [goal.id]);
-    fill(list, cards.length > 0 && [onlyInEnglish(page, cards), draw(cards, NARROW.matches ? fold : null)],
-      words.length > 0 ? letter.draw([words], clothes(goal.scene)) : cards.length === 0 && el("p", { class: "t-lead" }, empty(goal)));
+    draw(goal, cardsFor(page, desk, goal).filter(({ when }) => when !== "urgent"), NARROW.matches ? fold : null);
   }
-
-  /** The address of the desk stands on the letter. So until that is known there is none. */
-  async function load() {
-    const mine = goal, say = (...what) => { if (goal === mine) fill(list, what); };
-    say(el("p", { class: "t-lead" }, t`One moment.`));
-    try {
-      await page.partners();
-      if (goal === mine) show();
-    } catch {
-      say(el("p", { class: "t-lead" }, t`Our other websites can't be reached right now.`), el("button", { class: "btn line", type: "button", onClick: () => {
-        title.focus({ preventScroll: true }); // the button is about to go
-        load();
-      } }, t`Try again`));
-    }
-  }
-
-  const again = () => { if (goal && visit.partners && list.isConnected) show(); };
-  visit.on("change", ({ what }) => { if (what === "cards") again(); });
-  for (const event of ["partner-reply", "offers"]) agents.on(event, again);
-  NARROW.addEventListener("change", again);
-  return ({ question }) => {
-    const isNew = goal !== question;
-    goal = question;
-    if (!visit.partners) load();
-    else if (isNew || shownIn !== spokenNow()) show();
+  visit.on("change", ({ what }) => { if (what === "cards") show(); });
+  for (const event of ["partner-reply", "offers"]) agents.on(event, show);
+  NARROW.addEventListener("change", show);
+  return {
+    again: show,
+    draw({ question }) {
+      const isNew = goal !== question || shownIn !== spokenNow();
+      goal = question;
+      if (isNew) show();
+    },
   };
 }
 
@@ -145,18 +124,36 @@ export function signs(card, { large = false } = {}) {
 }
 
 export function help(page) {
+  const { visit, voice } = page, { agents } = voice;
   const list = el("div", { class: "cards" });
   const title = el("h2", { class: "t-title", tabindex: "-1" }, t`What might help?`);
   const trying = el("p", { class: "t-label" }); // it may help to know that some never try
   const element = el("section", { class: "part", id: "help" }, title, trying,
     el("p", { class: "t-lead" }, t`The evidence desk reads the research and says whom it was tried on. It is a website of its own, and ours too.`),
     list);
-  const drawCards = shelf(page, {
-    desk: "evidence", list, title,
-    empty: ({ kind }) => (kind === "worry" ? t`We have not looked for research on this. You can ask about it at your appointment.`
-      : t`The evidence desk has found no good research on this yet. That is worth asking about too.`),
-    draw: (all, fold) => all.map((card) => evidenceCard(card, { fold, whose: page.whose })),
-  });
+  const toTitle = () => title.focus({ preventScroll: true }); // the button that was tapped is gone
+  const letter = letters({ agents, ask: voice.askHere, onAsk: toTitle, onAnswer: () => again() });
+  const say = (sentence, ...more) => fill(list, el("p", { class: "t-lead" }, sentence), more);
+
+  function drawList(question, cards, fold) {
+    if (letter.isAsking) return;
+    if (!visit.partners) return open(); // the address of the desk stands on the letter
+    const words = agents.letterTo("evidence", [question.id]);
+    if (!words && cards.length === 0) {
+      return say(question.kind === "worry" ? t`We have not looked for research on this. You can ask about it at your appointment.`
+        : t`The evidence desk has found no good research on this yet. That is worth asking about too.`);
+    }
+    fill(list, cards.length > 0 && [onlyInEnglish(page, cards), cards.map((card) => evidenceCard(card, { fold, whose: page.whose }))],
+      words && letter.draw([words], clothes(question.scene)));
+  }
+  const { draw: drawCards, again } = shelf(page, "evidence", drawList);
+
+  /** Finds out where the desk is. Without that there is no letter. */
+  function open() {
+    say(t`One moment.`);
+    page.partners().then(again, () => say(t`Our other websites can't be reached right now.`,
+      el("button", { class: "btn line", type: "button", onClick: () => { toTitle(); open(); } }, t`Try again`)));
+  }
   return {
     element,
     draw(answer) {
@@ -169,14 +166,15 @@ export function help(page) {
 
 export function weeks(page) {
   const list = el("div", { class: "cards" });
-  const title = el("h2", { class: "t-title", tabindex: "-1" }, t`The first weeks at home`);
+  // Nobody has asked the recovery desk, or it had nothing: then there is nothing about it here.
+  const theirs = el("div", { hidden: true }, el("h2", { class: "t-title", tabindex: "-1" }, t`The first weeks at home`),
+    el("p", { class: "t-lead" }, t`The recovery desk knows what official advice in England says. It is a website of its own, and ours too. Your hospital's own instructions come first.`),
+    list);
   // The signs that need a call are open to everybody, and nobody has to ask for them. But such a list frightens
   // people who only think about an operation, so it waits behind its own line. Once anybody here has spoken of
   // calling for help, it stands open.
   const calls = el("details", { class: "calls", hidden: true });
-  const element = el("section", { class: "part", id: "weeks" }, title,
-    el("p", { class: "t-lead" }, t`The recovery desk knows what official advice in England says. It is a website of its own, and ours too. Your hospital's own instructions come first.`),
-    list, calls);
+  const element = el("section", { class: "part", id: "weeks" }, theirs, calls);
   const { voice: { agents } } = page;
   const listen = ({ who, parts }) => { if (who !== "visitor" && callsForHelp(textOf(parts))) calls.open = true; };
   agents.transcript.forEach(listen);
@@ -195,13 +193,11 @@ export function weeks(page) {
   }
 
   const garden = sowing(page);
-  const drawCards = shelf(page, {
-    desk: "recovery", list, title,
-    empty: () => t`The recovery desk has nothing on this yet.`,
-    draw(all, fold) {
-      const steps = all.toSorted((one, other) => ORDER.indexOf(one.when) - ORDER.indexOf(other.when));
-      return el("div", { class: "weeks" }, steps.map((card) => recoveryCard(card, { fold })), garden.beside(steps));
-    },
+  const { draw: drawCards } = shelf(page, "recovery", (question, cards, fold) => {
+    theirs.hidden = cards.length === 0;
+    if (theirs.hidden) return;
+    const steps = cards.toSorted((one, other) => ORDER.indexOf(one.when) - ORDER.indexOf(other.when));
+    fill(list, onlyInEnglish(page, cards), el("div", { class: "weeks" }, steps.map((card) => recoveryCard(card, { fold })), garden.beside(steps)));
   });
   return {
     element,

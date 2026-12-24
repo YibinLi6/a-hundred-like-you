@@ -161,56 +161,57 @@ test("what they asked themselves is not offered once more", async () => {
 test("a letter to a desk has what they told and each goal it hasn't answered, and is gone when none is left", async () => {
   const { visit } = await visiting("I want to kneel and climb the stairs again. It's my knee."), offers = new Offers(visit);
   offers.restore({ told: [["alone", "I live alone"], ["tablets", "codeine"], ["drives", "my car"]] });
-  const letter = (desk, ...ids) => offers.letter(desk, ids).map(({ request }) => request);
-  const ALONE = "What should somebody who lives alone and can't take some painkillers know before a new knee?", KNEEL = "When can people try kneeling on a new knee?";
-  assert.deepEqual(letter("recovery", "knee-kneel"), [ALONE, KNEEL]);
-  assert.deepEqual(letter("recovery", "knee-kneel", "knee-stairs", "knee-night"), [ALONE, KNEEL, "How do people manage stairs in the first days after a new knee?"], "no more than three at a time");
-  assert.deepEqual(letter("evidence", "knee-kneel", "knee-stairs"), ["What helps people kneel after a new knee?", "What helps people with stairs after a new knee?"]);
-  offers.settle("recovery", ALONE, ["H04"]);
-  offers.settle("recovery", KNEEL, ["H13"]);
-  assert.deepEqual(offers.answer("recovery", "knee-kneel"), ["H13"]);
-  assert.deepEqual(letter("recovery", "knee-kneel"), [], "what else they told doesn't open it again");
-  assert.deepEqual(letter("recovery", "knee-stairs"), ["When can people drive again after a new knee?", "How do people manage stairs in the first days after a new knee?"]);
-  assert.deepEqual(letter("evidence", "knee-kneel").length, 1, "the other desk has not been asked");
+  const letter = (desk, ...ids) => offers.letter(desk, ids)?.request;
+  const ALONE = "What should somebody who lives alone and can't take some painkillers know before a new knee?", KNEEL = "When can people try kneeling on a new knee?", STAIRS = "How do people manage stairs in the first days after a new knee?";
+  assert.equal(letter("recovery", "knee-kneel"), `${ALONE} ${KNEEL}`);
+  assert.equal(letter("evidence", "knee-kneel", "knee-stairs"), "What helps people kneel after a new knee? What helps people with stairs after a new knee?");
+  const three = ["knee-kneel", "knee-stairs", "knee-night"], first = letter("recovery", ...three);
+  assert.equal(first, `${ALONE} ${KNEEL} ${STAIRS}`, "one more would be more than the desk reads at once");
+  assert.equal(offers.take([first]).length, 1);
+  offers.settle("recovery", first, [{ ref: "H04", goals: [] }, { ref: "H13", goals: ["knee-kneel"] }, { ref: "H05", goals: ["knee-stairs"] }]);
+  assert.deepEqual(["knee-kneel", "knee-stairs", "knee-night"].map((id) => offers.answer("recovery", id)), [["H13"], ["H05"], undefined], "each card belongs to its goal");
+  assert.equal(letter("recovery", "knee-kneel"), undefined, "what else they told doesn't open it again");
+  assert.equal(letter("recovery", ...three), "When can people drive again after a new knee? How do people sleep best in the first weeks after a new knee?", "now what had to wait");
+  assert.ok(letter("evidence", "knee-kneel"), "the other desk has not been asked");
 });
 
 test("whatever a desk was asked is offered no more, neither by the guide nor in a letter", async () => {
   const { visit } = await visiting(KNEEL), RESEARCH = "What helps people kneel after a new knee?", ADVICE = "When can people try kneeling on a new knee?";
-  const now = (offers) => [offers.open, offers.letter("evidence", ["knee-kneel"]), offers.letter("recovery", ["knee-kneel"])].map((all) => all.map(({ request }) => request));
+  const now = (offers) => [offers.open.map(({ request }) => request), ...["evidence", "recovery"].map((desk) => offers.letter(desk, ["knee-kneel"])?.request ?? null)];
   const inPlace = new Offers(visit);
-  assert.deepEqual(now(inPlace), [[RESEARCH], [RESEARCH], [ADVICE]]);
+  assert.deepEqual(now(inPlace), [[RESEARCH], RESEARCH, ADVICE]);
   inPlace.take([RESEARCH]);
-  assert.deepEqual(now(inPlace), [[], [RESEARCH], [ADVICE]], "the letter stays in sight until there is an answer");
+  assert.deepEqual(now(inPlace), [[], RESEARCH, ADVICE], "the letter stays in sight until there is an answer");
   inPlace.settle("evidence", RESEARCH, []);
-  assert.deepEqual(now(inPlace), [[], [], [ADVICE]], "that it has nothing is an answer, too");
+  assert.deepEqual(now(inPlace), [[], null, ADVICE], "that it has nothing is an answer, too");
   assert.deepEqual(inPlace.take([RESEARCH]), []);
 
   const typed = new Offers(visit);
-  typed.settle("evidence", "Is there a cushion that helps me kneel on my new knee?", ["E01"]);
-  assert.deepEqual(now(typed), [[], [], [ADVICE]], "they had asked it in words of their own");
+  typed.settle("evidence", "Is there a cushion that helps me kneel on my new knee?", [{ ref: "E01", goals: ["knee-kneel"] }]);
+  assert.deepEqual(now(typed), [[], null, ADVICE], "they had asked it in words of their own");
   const later = new Offers(visit);
   later.restore(structuredClone(typed.snapshot()));
   assert.deepEqual([now(later), later.answer("evidence", "knee-kneel")], [now(typed), ["E01"]], "a reload changes nothing");
 
   const wouldNot = new Offers(visit);
   wouldNot.settle("evidence", RESEARCH, null);
-  assert.deepEqual(now(wouldNot), [[], [RESEARCH], [ADVICE]], "after a no the guide is quiet about it, and the letter can still be sent");
+  assert.deepEqual(now(wouldNot), [[], RESEARCH, ADVICE], "after a no the guide is quiet about it, and the letter can still be sent");
 });
 
 test("a no to the guide keeps what they told out of the letters", async () => {
   const { visit } = await visiting(KNEEL), offers = new Offers(visit);
   offers.restore({ told: [["alone", "I live alone"]] });
   offers.decline(offers.open.map(({ id }) => id));
-  assert.deepEqual(offers.letter("recovery", ["knee-kneel"]).map(({ request }) => request), ["When can people try kneeling on a new knee?"]);
+  assert.equal(offers.letter("recovery", ["knee-kneel"]).request, "When can people try kneeling on a new knee?");
 });
 
 test("two things that are one question go out once, and the answer is to both", async () => {
   const { visit } = await visiting("I want to climb the stairs again. It's my knee."), offers = new Offers(visit), STAIRS = "How do people manage stairs in the first days after a new knee?";
   offers.restore({ told: [["upstairs", "my bed is upstairs"]] });
-  assert.deepEqual(offers.letter("recovery", ["knee-stairs"]).map(({ request, quote }) => [request, quote]), [[STAIRS, "my bed is upstairs"]]);
+  assert.equal(offers.letter("recovery", ["knee-stairs"]).request, STAIRS);
   assert.equal(offers.take([STAIRS]).length, 1);
-  offers.settle("recovery", STAIRS, ["H05"]);
-  assert.deepEqual([offers.open, offers.letter("recovery", ["knee-stairs"]), offers.answer("recovery", "knee-stairs")], [[], [], ["H05"]]);
+  offers.settle("recovery", STAIRS, [{ ref: "H05", goals: ["knee-stairs", "hip-stairs"] }]);
+  assert.deepEqual([offers.open, offers.letter("recovery", ["knee-stairs"]), offers.answer("recovery", "knee-stairs")], [[], null, ["H05"]]);
 });
 
 test("what somebody taps changes no request", async () => {
@@ -266,8 +267,7 @@ test("every goal has a letter to the recovery desk, and each letter brings a car
   for (const { id, joint, kind } of catalogue.questions) {
     const offers = new Offers(visitOf(joint, id));
     for (const desk of ["recovery", "evidence"]) {
-      const [letter, ...more] = offers.letter(desk, [id]);
-      assert.equal(more.length, 0);
+      const letter = offers.letter(desk, [id]);
       if (!letter) {
         without.push(`${desk} ${id}`);
         if (kind !== "worry") assert.fail(`nobody can ask the ${desk} desk about ${id}`);
@@ -285,7 +285,7 @@ test("no request says anything about the visitor, or more than fits on the slip"
     const requests = [
       ...KINDS.flatMap((kind) => KINDS.flatMap((other) => offersFor([kind, other], joint))),
       ...catalogue.questions.filter((one) => one.joint === joint).flatMap(({ id }) => [[], ["alone"]].flatMap((told) => offersFor(told, joint, id))),
-      ...catalogue.questions.filter((one) => one.joint === joint).flatMap(({ id }) => ["recovery", "evidence"].flatMap((desk) => new Offers(visitOf(joint, id)).letter(desk, [id]))),
+      ...catalogue.questions.filter((one) => one.joint === joint).flatMap(({ id }) => ["recovery", "evidence"].flatMap((desk) => new Offers(visitOf(joint, id)).letter(desk, [id]) ?? [])),
     ].map(({ request }) => request);
     for (const request of requests) {
       assert.ok(request.length <= 140 && !isPersonal(request), request);

@@ -7,7 +7,7 @@
 
 import { topicsIn } from "../agents/topics.js";
 import { NEW_JOINT } from "../count/sentences.js";
-import { inEnglish, t } from "../ui/translate.js";
+import { inEnglish, t, together } from "../ui/translate.js";
 import { KINDS, lifeIn } from "./life.js";
 
 /** A joint, or both while nobody knows which it is: after "before", and after "their own". */
@@ -62,8 +62,8 @@ const ABOUT_GOALS = {
 };
 
 const DESKS = ["recovery", "evidence"];
-/** So many questions stand on one letter. */
-const MOST = 3;
+/** So many characters the search of a desk takes (../agents/card-desk.js). What doesn't fit waits for the next letter. */
+const LONGEST = 200;
 
 const GOAL = "goal:"; // in front of a goal, among the things that somebody can be asked about
 const suffixOf = (id) => id.slice(id.indexOf("-") + 1);
@@ -75,7 +75,7 @@ export class Offers {
   #visit;
   #told = new Map(); // what they told about their life > their words for it
   #settled = new Set(); // what is being asked about just now, or what the visitor would rather not ask
-  #answers = new Map(); // "evidence goal:kneel" > the cards that this desk has sent about it
+  #answers = new Map(); // "evidence goal:kneel" > the cards that this desk has sent about it, by their references
   #made = new Map(); // id > { desk, request, about }, an offer that was made
 
   constructor(visit) {
@@ -100,14 +100,22 @@ export class Offers {
 
   /**
    * A letter to one desk, for a part of the page with a button of its own: what they told about their life, and
-   * then each of these goals that the desk has not answered yet. Like `open`, and empty when no goal is left.
+   * then each of these goals that the desk has not answered yet. It is one request, because one yes can only go to
+   * a website once. Like one of `open`, or null when no goal is left.
    */
   letter(desk, questionIds) {
     const goals = questionIds.filter((id) => !this.answer(desk, id)).flatMap((id) => {
       const [, ask] = requestsFor(id).find(([one]) => one === desk) ?? [];
       return ask ? [this.#offer(desk, ask(...JOINTS[this.#visit.questions.get(id).joint]), [goalKey(id)])] : [];
     });
-    return goals.length ? this.#make([...this.#aboutLife().filter((one) => one.desk === desk), ...goals]).slice(0, MOST) : [];
+    if (goals.length === 0) return null;
+    const [first, ...others] = [...this.#aboutLife().filter((one) => one.desk === desk), ...goals];
+    const all = others.reduce((letter, one) => {
+      if (letter.request.includes(one.request)) return { ...letter, about: [...letter.about, ...one.about] };
+      const says = together(letter.says, one.says), request = inEnglish(says);
+      return request.length > LONGEST ? letter : { ...letter, id: request, request, says, about: [...letter.about, ...one.about] };
+    }, first);
+    return this.#make([all])[0];
   }
 
   /** The cards that a desk has sent about a goal, by their references. Undefined as long as it hasn't answered. */
@@ -115,15 +123,13 @@ export class Offers {
     return this.#answers.get(`${desk} ${goalKey(questionId)}`);
   }
 
-  // The same words can be about two things, such as stairs at home and stairs as a goal. They are one question.
+  // The same words can be about two things, such as stairs at home and stairs as a goal.
   #make(offers) {
-    const made = new Map();
-    for (const { about, ...offer } of offers) {
+    return offers.map(({ about, ...offer }) => {
       const { id, desk, request } = offer;
       this.#made.set(id, { desk, request, about: new Set([...this.#made.get(id)?.about ?? [], ...about]) });
-      if (!made.has(id)) made.set(id, offer);
-    }
-    return [...made.values()];
+      return offer;
+    });
   }
 
   /** Whether the guide may still offer to ask about this. */
@@ -188,14 +194,17 @@ export class Offers {
   }
 
   /**
-   * A desk has answered this request with these cards, or the visitor would not send it, and then `refs` is
-   * null. Nobody offers the same once more.
+   * A desk has answered this request with these cards, or the visitor would not send it, and then `cards` is
+   * null. Nobody offers the same once more. A card belongs to those things in the request that it names among its
+   * goals, and to all of them when it names none.
    */
-  settle(desk, request, refs) {
-    for (const about of this.#made.get(request)?.about ?? this.#aboutIn(desk, request)) {
+  settle(desk, request, cards) {
+    const asked = [...this.#made.get(request)?.about ?? this.#aboutIn(desk, request)];
+    const isOn = ({ goals = [] }, about) => goals.some((id) => goalKey(id) === about);
+    for (const about of asked) {
       const key = `${desk} ${about}`;
-      if (refs) this.#answers.set(key, [...new Set([...this.#answers.get(key) ?? [], ...refs])]);
-      else this.#settled.add(about);
+      if (!cards) this.#settled.add(about);
+      else this.#answers.set(key, [...new Set([...this.#answers.get(key) ?? [], ...cards.filter((card) => isOn(card, about) || !asked.some((one) => isOn(card, one))).map(({ ref }) => ref)])]);
     }
   }
 

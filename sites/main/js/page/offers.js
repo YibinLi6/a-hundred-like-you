@@ -53,7 +53,7 @@ export function offers({ agents, stage, ask, write, read, keepRoom }) {
     el("div", {}, title, el("div", { class: "row" }, what, yes, no, other)), el("div", { class: "slips" }, giver(), slips));
 
   let isPlace = false, isTime = false;
-  let isLater = false; // she would rather write something now
+  let isLater = false; // she would rather write something now, or read
   let isWhole = false; // she wants to see the slips, whatever they cover
   let isGoing = false; // they were sent, and nobody has answered yet
   let timer = 0;
@@ -62,7 +62,10 @@ export function offers({ agents, stage, ask, write, read, keepRoom }) {
   let heard = "", unsay = () => {}; // those that a screen reader was told about, once in each language
 
   function draw() {
-    const all = agents.offers ?? [], hidden = !(isPlace && (isGoing || (isTime && !isLater && all.length)));
+    const all = agents.offers ?? [];
+    const mayStand = () => isTime && !isLater && all.length > 0;
+    if (element.hidden && mayStand() && letterInSight()) isLater = true;
+    const hidden = !(isPlace && (isGoing || mayStand()));
     if ((hidden || isGoing) && element.contains(document.activeElement)) element.parentElement.focus({ preventScroll: true });
     element.hidden = hidden;
     element.parentElement?.classList.toggle("handing", isGoing && !hidden);
@@ -106,6 +109,12 @@ export function offers({ agents, stage, ask, write, read, keepRoom }) {
     unsay = read([words, t`The buttons for this are at the end of the page.`]);
   }
 
+  /** A letter on the page has a button for the same, and somebody reads there just now (letters.js). */
+  const letterInSight = () => [...document.querySelectorAll(".waits")].some((one) => {
+    const { top, bottom, height } = one.getBoundingClientRect();
+    return height > 0 && bottom > 0 && top < innerHeight;
+  });
+
   function wear(look) {
     for (const name of LOOKS.at(-1)) element.classList.toggle(name, look.includes(name));
     keepRoom();
@@ -118,12 +127,15 @@ export function offers({ agents, stage, ask, write, read, keepRoom }) {
    */
   function fit() {
     if (!element.offsetHeight || isGoing) return;
-    const at = scrollY, had = wear(LOOKS.at(-1));
+    // Below the people the page goes on, and when they get less room it moves up. Whoever reads there keeps their place.
+    const below = document.querySelector("main > :not([hidden]) .part"), topOf = () => below?.getBoundingClientRect().top ?? Infinity;
+    const at = scrollY, top = topOf(), had = wear(LOOKS.at(-1));
     const least = had && Math.max(SHARE * had.people, Math.min(CROWD, had.people));
     const isFine = (free) => !free || (free.page >= PAGE * innerHeight && free.people >= least);
     if (isWhole) wear(LOOKS[0]);
     else LOOKS.find((look) => isFine(wear(look)));
-    if (scrollY !== at) scrollTo({ top: at, behavior: "instant" }); // at its foot the page was shorter for a moment
+    if (top < innerHeight) scrollBy({ top: topOf() - top, behavior: "instant" });
+    else if (scrollY !== at) scrollTo({ top: at, behavior: "instant" }); // at its foot the page was shorter for a moment
   }
   addEventListener("resize", fit);
   let soon = 0; // one look for everything that changes in a frame
@@ -145,6 +157,11 @@ export function offers({ agents, stage, ask, write, read, keepRoom }) {
     element,
     /** A number stands on the stage. */
     stands,
+    /** The visitor has asked somebody by themselves, and has something to read. Until the next number the guide offers nothing. */
+    rest() {
+      isLater = true;
+      draw();
+    },
     /** The page went to another place. */
     moved(place) {
       timer = clearTimeout(timer);

@@ -184,6 +184,7 @@ export function openVoice(page, { base, saved = null }) {
   /** For such a part. It says itself that somebody is being asked, and shows what comes back, so the guide only has a button to stop it. */
   async function askHere(ids) {
     await ready;
+    offer.rest();
     isInPlace = true;
     const turn = await agents.ask(ids);
     isInPlace = false;

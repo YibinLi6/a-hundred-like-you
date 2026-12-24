@@ -25,15 +25,14 @@ export function letters({ agents, ask, onAsk, onAnswer }) {
   const picture = el("div", { class: "given waits" }), foot = el("div", { class: "row" });
   const element = el("div", { class: "letters" }, picture, foot);
   const button = el("button", { class: "btn", type: "button", onClick: send });
-  let open = []; // the letters that can be read there: [[{ id, request, says, site }, …], …], one for each desk
+  let open = []; // the letters that can be read there, one for each desk: [{ id, request, says, site }]
   let asked = []; // the ids of those that were sent last. One that is still open got no answer
   let isAsking = false;
 
   async function send() {
-    const offers = open.flat();
     isAsking = true;
-    asked = offers.map(({ id }) => id);
-    fill(foot, el("p", { class: "t-label" }, whileAsking(offers), t`.`));
+    asked = open.map(({ id }) => id);
+    fill(foot, el("p", { class: "t-label" }, whileAsking(open), t`.`));
     onAsk();
     const { stopped } = await ask(asked);
     isAsking = false;
@@ -55,14 +54,12 @@ export function letters({ agents, ask, onAsk, onAnswer }) {
       if (isAsking) return element;
       const isAtButton = document.activeElement === button;
       open = letters;
-      const desks = open.map(([{ site }]) => site.kind), missing = desks.filter((_, i) => open[i].some(({ id }) => asked.includes(id)));
-      fill(picture, el("div", { class: "visitor" }, reaching({ colours })), el("div", { class: "over" }, open.map((letter) => {
-        const [{ site }] = letter;
-        return deskOf({ kind: site.kind, name: nameOf(site), url: site.url }, { colours, title: "p" }, el("blockquote", { class: "leaf", dir: "auto" }, letter.map((one) => el("p", {}, wordsOf(one)))));
-      })));
+      fill(picture, el("div", { class: "visitor" }, reaching({ colours })), el("div", { class: "over" }, open.map(({ site, ...letter }) =>
+        deskOf({ kind: site.kind, name: nameOf(site), url: site.url }, { colours, title: "p" }, el("blockquote", { class: "leaf", dir: "auto" }, wordsOf(letter))))));
+      const missing = open.filter(({ id }) => asked.includes(id));
       button.disabled = agents.busy;
-      fill(button, missing.length > 0 ? t`Try again` : desks.length > 1 ? t`Ask both` : ASK[desks[0]]);
-      fill(foot, missing.map((desk) => el("p", { class: "t-label" }, OUT_OF_REACH[desk])), button);
+      fill(button, missing.length > 0 ? t`Try again` : open.length > 1 ? t`Ask both` : ASK[open[0].site.kind]);
+      fill(foot, missing.map(({ site }) => el("p", { class: "t-label" }, OUT_OF_REACH[site.kind])), button);
       if (isAtButton) button.focus({ preventScroll: true });
       return element;
     },

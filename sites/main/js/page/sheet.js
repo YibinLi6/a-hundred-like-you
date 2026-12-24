@@ -156,10 +156,10 @@ export function sheet(page) {
   function drawDesks() {
     if (!letter.isAsking) {
       const goals = page.goals.map(({ question }) => question);
-      const open = ["evidence", "recovery"].map((desk) => voice.agents.letterTo(desk, goals)).filter((one) => one.length > 0);
+      const open = ["evidence", "recovery"].map((desk) => voice.agents.letterTo(desk, goals)).filter(Boolean);
       if (open.length === 0) return;
       const isOne = open.length === 1;
-      fill(theirs, isOne ? t`${nameOf(open[0][0].site)} may know more to ask.` : t`Two other websites may know more to ask.`);
+      fill(theirs, isOne ? t`${nameOf(open[0].site)} may know more to ask.` : t`Two other websites may know more to ask.`);
       fill(whose, isOne ? t`It is a website of its own, and ours too. The questions it sends come onto this page.` : t`They are ours too. The questions they send come onto this page.`);
       letter.draw(open, FLOOR);
     }

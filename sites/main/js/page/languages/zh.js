@@ -836,7 +836,6 @@ const sentences = {
   "weeks 2 to 6": "第2到6周",
   "weeks 6 to 12": "第6到12周",
   "later": "以后",
-  "The recovery desk has nothing on this yet.": "我们的康复网页还没有这方面的内容。",
   "The recovery desk can't be reached right now.": "现在连接不上我们的康复网页。",
   "1 card from {1}": "来自{1}的1张卡片",
   "{1} cards from {2}": "来自{2}的{1}张卡片",

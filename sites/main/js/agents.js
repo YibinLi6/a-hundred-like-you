@@ -115,7 +115,7 @@ export class VisitAgents extends Agents {
       onPartnerReply: async (reply) => {
         const answer = await showReply(visit, reply), { site, request, failed, declined } = reply;
         if (site?.kind === "hospital") this.#settleHospital(reply);
-        else if (site && !failed) this.#offers.settle(site.kind, request, declined ? null : (answer.shown ?? []).map(({ ref }) => ref));
+        else if (site && !failed) this.#offers.settle(site.kind, request, declined ? null : answer.shown ?? []);
         return neighbours.tell(reply, answer);
       },
     });
@@ -141,9 +141,10 @@ export class VisitAgents extends Agents {
     return this.#withSites(this.#offers.open);
   }
 
-  /** What a part of the page with a button of its own would ask one of the two desks about these goals. Like `offers`. */
+  /** What a part of the page with a button of its own would ask one of the two desks about these goals. Like one of `offers`, or null. */
   letterTo(desk, questionIds) {
-    return this.#withSites(this.#offers.letter(desk, questionIds));
+    const letter = this.#offers.letter(desk, questionIds);
+    return (letter && this.#withSites([letter])[0]) ?? null;
   }
 
   /** The cards that a desk has sent about a goal, by their references. Undefined as long as it hasn't answered. */

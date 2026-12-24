@@ -885,7 +885,6 @@ const sentences = {
   "weeks 2 to 6": "semanas 2 a 6",
   "weeks 6 to 12": "semanas 6 a 12",
   "later": "más adelante",
-  "The recovery desk has nothing on this yet.": "Nuestra página sobre la recuperación todavía no tiene nada sobre esto.",
   "The recovery desk can't be reached right now.": "Ahora mismo no se puede conectar con nuestra página sobre la recuperación.",
   "1 card from {1}": "1 ficha de {1}",
   "{1} cards from {2}": "{1} fichas de {2}",
