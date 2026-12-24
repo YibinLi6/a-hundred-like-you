@@ -96,7 +96,14 @@ export function openVoice(page, { base, saved = null }) {
 
   const offer = offers({ agents, stage: page.stage, ask: askOffered, write: () => guide.focus(), read: (words) => tell(words), keepRoom: () => guide.keepRoom() });
   const guide = mountGuide(document.getElementById("guide"), { agents, words: { doing: DOING, asking }, card, waysOn, onTurn, ready, asks: offer.element, quiet: () => page.isTheirPoster });
-  const setup = mountSetup(document.getElementById("ai"), { agents, tell: (text) => guide.say(text), rest: (off) => agents.rest(off) });
+  let isLeft = false; // the visitor switched the AI off while it was at work
+  const setup = mountSetup(document.getElementById("ai"), {
+    agents, tell: (text) => guide.say(text),
+    rest: (off) => {
+      isLeft = off && agents.busy;
+      agents.rest(off);
+    },
+  });
   mountRequest({ agents, words: { to: askedOne }, other: { hospital: ({ request, signal }) => askForHospital(page, { heard: request, signal }) } });
   const desksIn = (regions) => regions.reduce((sum, { desks }) => sum + desks, 0);
   const asked = mountAsked(document.getElementById("asked"), {
@@ -117,6 +124,11 @@ export function openVoice(page, { base, saved = null }) {
   agents.on("step", ({ kind, state }) => { if (kind === "agent" && state === "working") page.listen(visit.words.at(-1)); });
 
   function onTurn(turn) {
+    // Whoever switches the AI off while it reads their first words has said them all the same. Now the page looks for words it
+    // knows. The signs that need help now were looked for before the AI began.
+    const unread = isLeft && turn.stopped && page.hearing;
+    isLeft = false;
+    if (unread) return guide.send(unread, { with: (words, options) => agents.send(words, { ...options, goOn: true }) });
     turning = true;
     follow(turn);
     turning = false;

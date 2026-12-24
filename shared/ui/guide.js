@@ -57,7 +57,8 @@ const NARROW = 510;
  * words    what to say instead of GUIDE_WORDS
  * card     (ref) => what a reference in a caption stands for: { title, href?, onClick? } or null
  * waysOn   (turn) => buttons that help on when the AI did not answer, or null
- * onTurn   (turn, text) => hears of every finished turn, with what agents.send returned
+ * onTurn   (turn, text) => hears of every finished turn, with what agents.send returned. Where it sends the same words
+ *          once more, it returns what comes of that, and it counts instead
  * head     an element of the site's own that always stands at the top of the bar
  * asks     another one, for a question of the guide's. As long as it is not hidden it stands in place of
  *          the message box, unless the guide is saying something or somebody is writing. When the bar has
@@ -304,8 +305,7 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
       show(turn.parts, { ways: [again, waysOn(turn)] });
       if (!again && !turn.ok && !turn.byWords) putBack(text);
     }
-    await onTurn(turn, text);
-    return turn;
+    return await onTurn(turn, text) ?? turn;
   }
 
   /** Nothing came of these words, so they stand in the box again, to be changed and sent once more. */
