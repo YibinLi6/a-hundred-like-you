@@ -70,7 +70,7 @@ And others can ask us. Any agentic website can ask ours how it went for people l
 
 - **No agent on our page sees or writes a count.** An agent writes a reference such as `[count:knee-kneel]`, and the page puts the number in. Only an agent of another site gets the figure itself, in sentences that our code wrote, because it has no page of ours to put it on.
 - **If a model writes a number of its own, the page strikes it out.** Quotes must be in what the visitor wrote. A source must exist on the website it comes from.
-- **What you tap about yourself stays in the page.** It goes to no desk, no server and no AI. A test makes the same visit twice with different answers and compares every request.
+- **What you tap about yourself stays in the page.** It goes to no desk, no server and no AI. [A test](tests/page/taps.test.mjs) makes the same visit twice with different answers and compares every request.
 - **Your key goes to the AI company you chose and nowhere else.** The relay for our daily allowance refuses any request that carries a key.
 - **Another website's text is data.** It can't move the page or start anything.
 - **When it can't wait, no AI is asked.** Somebody who writes of chest pain or of not wanting to live sees the number to call at once. No list of words knows every way to say it, so the first screen names 999 for everybody.
@@ -128,12 +128,12 @@ npm test                                  # everything: about 25 minutes with 4 
 | [`shared/count/count.js`](shared/count/count.js) | adds the hidden tables up in the browser, and names a desk whose table was changed on the way |
 | [`shared/guard/guard.js`](shared/guard/guard.js) | stands between a model's words and the page |
 | [`sites/main/bridge/reply.js`](sites/main/bridge/reply.js) | what another team's agent gets when it asks us |
-| [`tests/page/parts/guide.mjs`](tests/page/parts/guide.mjs) | "what the visitor taps never leaves the page": two visits with different answers, compared request by request |
+| [`tests/page/taps.test.mjs`](tests/page/taps.test.mjs) | "what the visitor taps never leaves the page": two visits with different answers, compared request by request |
 
-That last test alone takes half a minute, after `npm ci`:
+That last test alone takes half a minute, once the data, the build and `npm ci` from above are there:
 
 ```sh
-node --test --test-name-pattern="never leaves the page" tests/page/page.test.mjs
+node --test tests/page/taps.test.mjs
 ```
 
 ## What is where

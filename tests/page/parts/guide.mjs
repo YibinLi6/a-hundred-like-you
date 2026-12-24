@@ -3,7 +3,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { gate } from "../helpers/model.mjs";
-import { offer } from "../helpers/offers.mjs";
 import { caption, openPage, ready, scene, textOf, titleOf } from "../helpers/window.mjs";
 import { facts, questions, visitWith } from "../helpers/visits.mjs";
 import { answered } from "./walk.mjs";
@@ -148,49 +147,6 @@ export function guide(world) {
     await page.locator("#heard .switch button").first().click();
     await page.getByRole("heading", { name: "Here is what I heard" }).waitFor();
     assert.match(await caption(page), /^Please keep what fits and drop the rest\./);
-  });
-
-  test("what the visitor taps never leaves the page, with a guide or without", async (t) => {
-    const words = "Is there anything else about kneeling that I should ask about?";
-    const visits = await Promise.all([{ start: 0, sex: "woman", disability: "yes" }, { start: 2, sex: "man", disability: "no" }].map(async (own, i) => {
-      const requests = [], mine = `${words} (${i})`;
-      const page = await openPage(t, world.sites, { before: (page) => page.context().on("request", (request) => requests.push(request)) });
-      await page.getByRole("button", { name: "My knee" }).click();
-      await page.locator('.tile[data-id="knee-kneel"]').click();
-      await page.getByRole("button", { name: "Go on", exact: true }).click();
-      const { start, ...others } = own;
-      await page.locator("#about .ballot button").nth(start).click();
-      for (const answer of [{ yes: "Yes", no: "No" }[others.disability], { woman: "A woman", man: "A man" }[others.sex]]) {
-        await page.getByRole("button", { name: answer, exact: true }).click();
-      }
-      await scene(page, "answer");
-      await page.locator("#answer:not(.asking) .t-number").waitFor();
-      const number = await textOf(page, "#answer h1");
-      await offer(page).waitFor(); // the guide offers to ask somebody about kneeling, and both say no
-      await page.waitForTimeout(800); // a tap sooner than this was meant for something else
-      await offer(page).getByRole("button", { name: "No", exact: true }).click();
-      await page.locator("#answer .pain button").click();
-      await page.locator("#pain .degrees button").nth(start).click();
-      await page.locator("#pain .whom:not(:empty)").waitFor();
-      const pain = await textOf(page, "#pain h1");
-      await page.getByRole("button", { name: "Back to kneeling" }).click();
-      await scene(page, "answer");
-      await tell(page, mine);
-      await caption(page);
-      // The page tells two visits apart by a mark in the words, and nothing else may differ.
-      // Which desk sends its cards first is chance, so their order is as well.
-      const plain = (text) => String(text ?? "").replaceAll(mine, words).replace(/(?<=Cards: )[^\\"]+(?=\.)/g, (cards) => cards.split("; ").sort().join("; "));
-      return {
-        number, pain,
-        sent: requests.map((request) => `${request.method()} ${request.url()} ${plain(request.postData())}`).filter((line) => !line.includes("blob:")).sort(),
-        read: world.sites.model.askedAbout(mine).map(({ messages }) => plain(JSON.stringify(messages))),
-      };
-    }));
-    assert.notEqual(visits[0].number, visits[1].number);
-    assert.notEqual(visits[0].pain, visits[1].pain);
-    assert.ok(visits[0].read.length > 0);
-    assert.deepEqual(visits[0].read, visits[1].read);
-    assert.deepEqual([...new Set(visits[0].sent)], [...new Set(visits[1].sent)]);
   });
 
   test("a request to another site waits for a yes, and goes word for word", async (t) => {
