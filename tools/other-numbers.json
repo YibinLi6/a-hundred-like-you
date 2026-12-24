@@ -210,5 +210,10 @@
     "number": "2 and 25 KB",
     "source": "The size of what examples/guard/copy.mjs makes, with gzip. tests/guard-for-everybody/copy.test.mjs measures it and compares",
     "in": ["examples/guard/README.md"]
+  },
+  {
+    "number": "320 answers, and 10 of 160",
+    "source": "Answers of 40 made-up websites, written by two AI helpers who had not seen the guard. tests/guard-for-everybody/unseen.test.mjs counts them and compares",
+    "in": ["examples/guard/README.md"]
   }
 ]

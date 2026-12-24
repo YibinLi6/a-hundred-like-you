@@ -5,6 +5,7 @@ import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promis
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
+import { pathToFileURL } from "node:url";
 import { gzipSync } from "node:zlib";
 import { copyGuard } from "../../examples/guard/copy.mjs";
 import { inRoot } from "../../tools/files.mjs";
@@ -50,6 +51,14 @@ test("a second copy takes the place of the first, but a folder of somebody's own
     assert.deepEqual(await readdir(out), ["dogs.js"]);
   });
   await assert.rejects(copyGuard("no-such-folder"), /There is no folder/);
+});
+
+test("whoever hands over something else than the engine reads what is missing", async () => {
+  await inWebsite(async (site, out) => {
+    await copyGuard(site);
+    const { guardAnswers } = await import(pathToFileURL(path.join(out, "page.js")));
+    for (const wrong of [undefined, { engine: {} }]) assert.throws(() => guardAnswers(wrong), /guardAnswers\(booted\.engine\)/);
+  });
 });
 
 test("the README names the size that the guard adds to a page", async () => {

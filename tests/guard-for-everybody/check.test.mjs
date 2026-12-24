@@ -74,8 +74,8 @@ test("a time of day is the same in every form", () => {
   reads(DESK, ["We open at 9 on Tuesday.", "Open from 9 to 5.30.", "On Saturday from 10 am until 1 pm.", "We are here until [6 pm]."]);
   reads({ open: "09:00", close: "17:00" }, ["Open 09.00 - 17.00.", "Open 9-17.", "Geöffnet von 9 bis 17 Uhr."]);
   reads({ opens: 930, closes: 17.5 }, ["From 9.30 am to 5.30 pm."]);
-  // "10:00" is no length of ten hours. So nobody closes ten hours after ten.
-  reads({ tuesday: "10:00-17:00", saturday: "10:00-13:00" }, ["Open until 5 pm.", "Open until [7 pm].", "Open until [8 pm].", "Samstag von 10 bis [16 Uhr]."]);
+  // "10:00" is no length of ten hours, and the 16th is no hour.
+  reads({ tuesday: "10:00-17:00", saturday: "09:30-13:00", walk: "2027-01-16" }, ["Open until 5 pm.", "Open until [8 pm].", "Open until [7:30 pm].", "Samstag bis [16 Uhr]."]);
 });
 
 test("a phone number, a web address and a code nobody gave are struck", () => {
@@ -103,6 +103,7 @@ test("a true sum stands however often the assistant has looked", () => {
 
 test("a length of time and a last day are worked out as well", () => {
   reads({ open: "10:00", close: "17:00" }, ["We are open for 7 hours.", "We are open for [9 hours]."]);
+  reads({ minutes_per_class: 90, return_days: 14 }, ["Ten classes make fifteen hours.", "Ten classes make [sixteen hours].", "À rendre sous quinze jours.", "Zurück in [20 Tagen]."]);
   reads({ first_day: "2027-03-15", days: 5 }, ["The last day is 19 March.", "The last day is [27 March]."]);
   reads({ per_night: 80 }, ["One night costs £80.", "Three nights are £240.", "[Three nights] are [£250]."]);
 });

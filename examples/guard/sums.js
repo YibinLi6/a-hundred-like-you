@@ -33,11 +33,11 @@ export function isSameTime(said, known, isAbout) {
   return Math.min(off, round - off) <= (isAbout ? 15 : 0);
 }
 
-/** Whether a measure is a known one: 90 minutes are 1.5 hours, and 28 cm are nearly 11 inches. */
+/** Whether a measure is a known one: 90 minutes are 1.5 hours, 28 cm nearly 11 inches, and 14 days "quinze jours". */
 export function isSameMeasure({ value, unit, isAbout }, known) {
   const converted = (known.value * known.unit.size) / unit.size, isCalendar = Math.min(known.unit.size, unit.size) >= DAY;
-  const isNear = Math.abs(value - converted) < (isCalendar ? 0.1 : 0.02) * converted; // "quinze jours" are two weeks
-  return known.unit.measures === unit.measures && (fits(value, converted, isAbout) || (isNear && known.unit !== unit));
+  const isNear = Math.abs(value - converted) < (isCalendar ? 0.1 : 0.02) * converted, isOther = known.unit !== unit || value === 15;
+  return known.unit.measures === unit.measures && (fits(value, converted, isAbout) || (isNear && isOther));
 }
 
 /** The facts that are named in these words, the best named ones first: with "speckled" and "mugs" the speckled mug. */
@@ -101,15 +101,15 @@ function number({ value, isAbout }, { facts, said, theirs }) {
     || any.some((fact) => small([...said, ...theirs]).some((one) => fact.value - one.value === value));
 }
 
-const sizesIn = (list, what) => unique(list.flatMap(({ value, unit }) => (unit?.measures === what ? value * unit.size : [])));
+const isSize = ({ unit, time, value }) => unit && (!time || value <= 5); // "1:30" may be a length of time, "10:00" is none
+const sizesIn = (list, what) => unique(list.filter(isSize).flatMap(({ value, unit }) => (unit.measures === what ? value * unit.size : [])));
 const minutesIn = (list) => sizesIn(list, "time");
-const isLength = ({ time, value }) => !time || value <= 5; // "1:30" may be a length of time, "10:00" is none
 const timesIn = (list) => unique(ofKind(list, "clock").map(({ time }) => time.at));
 
 /** "You are done at 3 pm": a known time and a known length. */
 function clock(figure, others) {
   const { time, unit, isAbout } = figure, { facts, said, theirs } = others;
-  const all = [...said, ...theirs, ...facts], spans = minutesIn(all.filter(isLength)).filter((span) => span < DAY);
+  const all = [...said, ...theirs, ...facts], spans = minutesIn(all).filter((span) => span < DAY);
   const known = timesIn(all).flatMap((at) => spans.flatMap((span) => [at + span, at - span]));
   // { start: "18:30", lasts: 90 }
   const lasting = together([...ofKind(facts, "clock"), ...ofKind(facts, "any")])
@@ -134,7 +134,7 @@ function measure(figure, { facts, said, theirs }) {
   const twos = pairs(sizesIn(all, unit.measures)).flatMap((two) => [apart(two), two[0] + two[1]]);
   const lengths = [...(unit.measures === "time" ? between : []), ...twos];
   const counts = [1, ...valuesOf(ofKind([...said, ...theirs], "number", "any"))]; // 8 balls of 50 g
-  const several = [...facts, ...said].filter((one) => one.unit).flatMap((one) => counts.map((n) => ({ ...one, value: n * one.value })));
+  const several = [...facts, ...said].filter(isSize).flatMap((one) => counts.map((n) => ({ ...one, value: n * one.value })));
   return several.some((one) => isSameMeasure(figure, one))
     || lengths.some((size) => fits(value, size / unit.size, isAbout));
 }

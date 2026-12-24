@@ -21,6 +21,7 @@ const toolName = (name) => name.replace(/[^A-Za-z0-9_]/g, "_");
  * :param told: what else is true, such as the text of your page. What your .hocon file tells the assistant counts already
  */
 export function guardAnswers(engine, { told = "" } = {}) {
+  if (!engine?.runTurn) throw new Error("The guard needs the engine that boot() gave back: guardAnswers(booted.engine)");
   if (guarded.has(engine)) return;
   guarded.add(engine);
   const watched = new WeakSet(), results = new Set(), instructions = new Set();

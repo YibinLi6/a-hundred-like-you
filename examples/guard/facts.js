@@ -14,7 +14,6 @@ const isAny = (list) => new RegExp(`^${words(list)}$`, "u");
 const PRICE = isAny(`price, prices, cost, costs, fee, fees, charge, fare, tax, deposit, gbp, eur, usd, pence, cents?, preis,
   preise, kosten, gebuhr, kurtaxe, prix, tarif, frais, taxe, precio, tarifa, coste, tasa, prezzo, costo, tariffa, tassa`);
 const PERCENT = isAny("percent, percentage, pct, prozent");
-const PER = isAny("per, pro, je, par, por"); // { "perKm": 1.2 } is no length
 // What is a number of things, or of stars, is no price. It may be anything else.
 const COUNT = isAny(`left, stock, available, places, seats, capacity, booked, quantity, qty, count, copies, pages, people, guests, rooms,
   id, rating, stars, reviews, bestand, plaetze, platze, anzahl, belegt, personen, seiten, sterne, bewertung, bewertungen, restant,
@@ -26,13 +25,15 @@ const IS_NUMBER = new RegExp(`^\\s*${DIGITS}\\s*$`, "u");
 
 /** What a number with this name may be: a list of { kind, unit }. */
 function meaningsOf(name) {
-  const all = wordsOf(name), has = (kind) => all.some((word) => kind.test(word)), units = all.filter((word) => UNIT.test(word));
+  // What stands before "per" counts: { "minutes_per_class": 90 } is a length, and { "perKm": 1.2 } is none.
+  const [before] = wordsOf(name).join(" ").split(/ ?\b(?:per|pro|je|par|por)\b/), all = before.split(" ");
+  const has = (kind) => all.some((word) => kind.test(word)), units = all.filter((word) => UNIT.test(word));
   // A "min" alone is no minute: { "min": 6, "max": 12 }. And { "s": 3, "m": 0, "l": 5 } are sizes of a shirt.
   const isUnit = units.length === 1 && (all.length > 1 || units[0].length > 3) && !/\d/.test(name);
   if (has(PERCENT)) return [{ kind: "percent" }];
   if (has(PRICE) && !isUnit) return [{ kind: "money" }];
-  if (has(COUNT) && !has(PER) && !(isUnit && units[0].length > 1)) return [{ kind: "count" }];
-  if (has(PRICE) || has(PER) || !isUnit) return [{ kind: "any" }];
+  if (has(COUNT) && !(isUnit && units[0].length > 1)) return [{ kind: "count" }];
+  if (has(PRICE) || !isUnit) return [{ kind: "any" }];
   const measure = { kind: "measure", unit: UNITS.find((one) => new RegExp(`^${one.names}$`, "u").test(units[0])) };
   // "min" may be the least, and one letter a size: { "min_order": 25, "stock_m": 3 }
   return units[0] === "min" || units[0].length === 1 ? [measure, { kind: "any" }] : [measure];

@@ -1,8 +1,7 @@
 // Stands between what an AI wrote and your page. Every figure that none of your tools has given is struck out.
 //
-//   check("The mug is £11.99, and 3 are left.", { results: [{ price: 14.5, left: 3 }] })
-//   → [{ type: "text", text: "The mug is " }, { type: "struck", text: "£11.99", why: "a price without a source" },
-//      { type: "text", text: ", and 3 are left." }]
+//   check("The mug is £11.99.", { results: [{ price: 14.5 }] })
+//   → [{ type: "text", text: "The mug is " }, { type: "struck", text: "£11.99", why: "a price without a source" }, …]
 //
 // Set each part as text, never as HTML.
 
@@ -52,7 +51,7 @@ function isGiven(figure, facts) {
   const isMeasure = () => some(["measure"], (fact) => isSameMeasure(figure, fact))
     || some(["any", "count"], (fact) => UNITS.some((one) => isIn(fact.value, one)));
   const isTime = () => some(["clock"], (fact) => isSameTime(time, fact.time, isAbout))
-    || some(["any", "part"], (fact) => timesOf(fact.value).some((one) => isSameTime(time, one, isAbout)));
+    || some(["any"], (fact) => timesOf(fact.value).some((one) => isSameTime(time, one, isAbout)));
   switch (kind) {
     case "money": return some(["money", "any"], (fact) => is(fact.value) || (fact.value >= 100 && is(fact.value / 100))); // 1450 pence
     case "percent": return some(["percent", "any", "count", "money"], (fact) => is(fact.value) || is(100 * fact.value)); // 0.1 is 10%
