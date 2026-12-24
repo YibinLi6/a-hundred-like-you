@@ -44,5 +44,9 @@ export default {
   shopping: "compras/supermercado/sacos",
   "more help": "mais … ajuda/fisioterapia/sessões/reabilitação | continuo sem | não … melhoro/melhora/consigo ainda | segunda opinião",
   insomnia: "dormir/durmo/insónia/insónias/insônia/acordo/acordada/acordado",
+  "how long it lasts": `dura/duram/durará/durarão uma/a/as/um/o/os/minha/meu/esta prótese/próteses/joelho/joelhos/quadril/anca/ancas/articulação/implante | dura/duram/durará uma/a/um/o/minha/meu nova/novo prótese/joelho/quadril/anca/articulação
+    vai durar uma/a/um/o/minha/meu prótese/joelho/quadril/anca/articulação/implante/nova/novo | prótese … dura/durará/durar | vida útil | para sempre | a/toda vida/a toda/vida | trocar/substituir/repetir … anos | daqui a … anos … outra/novo | quantos anos … dura/duram/aguenta/aguentam | dura/duram 5/8/10/12/15/18/20/25/30/40/dez/vinte anos`,
+  sex: "sexo/sexual/sexuais/sexualidade/intimidade/íntimo/íntima/íntimos/íntimas/namorar/transar | fazer/fazermos amor | ter/tenho/termos … relações | relações com o/a/meu/minha marido/mulher/esposo/esposa/parceiro/parceira/companheiro/companheira | vida de casal | vida conjugal",
+  sport: "desporto/desportos/esporte/esportes/nadar/natação/piscina/bruços/bicicleta/bici/ciclismo/pedalar/dançar/dança/danças/baile/golfe/ténis/tênis/padel/badminton/bocha/bowling/futebol/basquete/basquetebol/voleibol/vôlei/esqui/esquiar/patinar/patinagem/correr/corrida/corridas/jogging/maratona/saltar/pular/zumba/aeróbica/pilates/ioga/yoga/ginásio/academia/surf/judo/remo",
   "the operation itself": "quanto tempo dura/demora/leva a/uma/esta operação/cirurgia | quanto dura/demora a/uma operação/cirurgia | quantas horas",
 };

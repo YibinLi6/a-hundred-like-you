@@ -44,5 +44,9 @@ export default {
   shopping: "courses/supermarché/sacs",
   "more help": "plus/davantage … aide/kiné/séances/rééducation | toujours pas | n'y arrive | deuxième/second avis",
   insomnia: "dormir/dors/insomnie/insomnies/réveille/réveillée",
+  "how long it lasts": `dure/durent/durera/dureront/tient/tiennent/tiendra une/la/les/ma/un/le/l/des/cette/mon prothèse/prothèses/genou/genoux/hanche/hanches/articulation/implant | dure/durent/durera/dureront/tient/tiennent/tiendra une/la/ma/un/le/mon nouvelle/nouveau prothèse/genou/hanche/articulation
+    prothèse … dure/durera/tient/tiendra t | durée de vie | à vie | pour toujours | toute la/une vie | refaire/changer/remplacer … dans/après/bout … ans | combien d années … dure/durent/tient/tiennent | dure/tient 5/8/10/12/15/18/20/25/30/40/vingt ans | avant … une autre/deuxième`,
+  sex: "sexe/sexuel/sexuelle/sexuels/sexuelles/sexualité/intime/intimes/intimité | faire/refaire/faisons l'amour | rapports/rapport avec mon/ma/son/sa mari/femme/compagnon/compagne/conjoint/conjointe/partenaire | avoir … rapports | vie de couple | vie conjugale | relations conjugales/intimes",
+  sport: "sport/sports/sportif/sportive/nager/nage/natation/piscine/brasse/crawl/vélo/bicyclette/cyclisme/pédaler/danser/danse/danses/golf/tennis/badminton/pétanque/boules/football/foot/rugby/basket/volley/ski/skier/patiner/patinage/courir/cours/course/footing/jogging/marathon/sauter/zumba/aérobic/pilates/yoga/gym/gymnastique/surf/judo/aviron/randonnée/randonnées | salle de sport",
   "the operation itself": "combien de temps dure/durera/prend l/une/mon opération/intervention/chirurgie | combien d heures | combien de temps l/une opération/intervention dure/prend",
 };

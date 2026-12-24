@@ -43,5 +43,8 @@ export default {
   shopping: "alışveriş*/market*/poşet*/torba*",
   "more help": "daha fazla … yardım*/seans*/tedavi*/fizyoterapi* | hâlâ/hala … yapam*/zorlan* | ikinci görüş",
   insomnia: "uyu*/uykusuz*/uyan*/uyku*",
+  "how long it lasts": "protez*/diz*/kalça*/eklem*/implant* … kaç/ne yıl/sene/kadar dayan*/gider/kullanılır/yeter/götürür | protez*/eklem*/implant* ömrü | ömür boyu | ömürlük | sonsuza kadar/dek | yıl sonra … tekrar/yeniden/değiş* | kaç yıl/sene … dayan*/gider/ömr* | 5/8/10/12/15/18/20/25/30/40 yıl/sene dayan*/gider",
+  sex: "seks*/cinsel*/sevişme*/seviş*/mahrem* | yatak hayat* | ilişkiye gir* | eşimle/kocamla/karımla/partnerimle birlikte/yakınlaş*/yatmak/yatabil* | karı koca ilişki* | aşk yap*",
+  sport: "spor*/yüz*/yüzme*/havuz*/kurbağalama*/bisiklet*/pedal*/dans*/halay*/golf*/tenis*/badminton*/bowling*/futbol*/basketbol*/voleybol*/kayak*/paten*/koş*/jogging*/maraton*/zıpla*/atla*/zumba*/aerobik*/pilates*/yoga*/sörf*/judo*/kürek*",
   "the operation itself": "ameliyat ne kadar/kaç sürer/sürüyor/sürecek/saat | kaç saat",
 };

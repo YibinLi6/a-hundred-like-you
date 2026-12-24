@@ -44,5 +44,9 @@ export default {
   shopping: "spesa/supermercato/borse/sacchetti",
   "more help": "più/altra/altre … aiuto/fisioterapia/sedute | non … riesco/migliora/miglioro ancora | secondo parere",
   insomnia: "dormire/dormo/insonnia/sveglio/sveglia/svegliarmi",
+  "how long it lasts": `dura/durano/durerà/dureranno una/la/le/il/l/un/mia/queste protesi/ginocchio/ginocchia/anca/articolazione/impianto | dura/durano/durerà una/la/il/un/l nuova/nuovo/mia protesi/ginocchio/anca/articolazione
+    protesi … dura/durano/durerà | durata della/delle/di/d/dell protesi/anca/impianto | per sempre | tutta la vita | rifare/rifatta/cambiare/sostituire … dopo/tra/fra … anni | dopo/tra/fra … anni … rifare/rifatta/cambiare/sostituire | quanti anni … dura/durano/regge/reggono | dura/durano 5/8/10/12/15/18/20/25/30/40/dieci/venti anni`,
+  sex: "sesso/sessuale/sessuali/sessualità/intimità/intimo/intimi/intima/intime | avere/ho/fare … rapporti | rapporti con mio/mia/il/la marito/moglie/partner/compagno/compagna | fare l'amore | vita di coppia | vita coniugale/matrimoniale",
+  sport: "sport/sportivo/sportiva/sportive/nuotare/nuoto/piscina/rana/bicicletta/bici/ciclismo/pedalare/ballare/ballo/balli/danza/golf/tennis/padel/badminton/bocce/bowling/calcio/calcetto/basket/pallavolo/sci/sciare/pattinare/pattinaggio/correre/corsa/corro/jogging/maratona/saltare/zumba/aerobica/pilates/yoga/palestra/surf/judo/canottaggio",
   "the operation itself": "quanto dura/durerà l/un/la/una operazione/intervento/chirurgia | quanto tempo dura/ci/richiede l/un/vuole/la operazione/intervento/per | quante ore",
 };

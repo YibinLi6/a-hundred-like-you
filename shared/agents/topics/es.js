@@ -45,5 +45,9 @@ export default {
   shopping: "compra/compras/supermercado/bolsas",
   "more help": "más … ayuda/fisioterapia/sesiones/rehabilitación | sigo sin | no mejoro/mejora | segunda opinión",
   insomnia: "dormir/duermo/insomnio/desvelo/desvelada",
+  "how long it lasts": `dura/duran/durará/durarán/aguanta/aguantan una/unas/la/las/mi/el/un/esta prótesis/rodilla/rodillas/cadera/caderas/implante/implantes/articulación | dura/duran/durará/durarán/aguanta/aguantan una/la/mi/el/un nueva/nuevo rodilla/cadera/prótesis/articulación/implante
+    prótesis … cuánto/cuántos dura/duran/durará/tiempo/años | vida útil | para siempre | toda la vida | otra vez/dentro/después … años … cambiar*/operar*/reemplaz* | cambiar*/operar*/reemplaz* … años | cuántos años … dura/duran/aguanta/aguantan | dura/duran 5/8/10/12/15/18/20/25/30/40/tantos/veinte años | hasta … necesite/necesito/haga otra`,
+  sex: "sexo/sexual/sexuales/sexualidad/intimidad/íntimo/íntima/íntimos/íntimas/coito | hacer/hacerlo/hacemos el amor | tener/tengo/tenga/tenemos/mantener … relaciones | relaciones con mi/su/el/la marido/mujer/pareja/esposo/esposa/novio/novia | acostarme/acostarse/dormir con mi/su marido/mujer/pareja/esposo/esposa | vida de pareja/matrimonio | vida conyugal/matrimonial/marital",
+  sport: "deporte/deportes/deportiva/deportivas/nadar/nado/natación/piscina/pileta/alberca/braza/bicicleta/bici/ciclismo/pedalear/bailar/baile/bailes/bailo/danza/golf/tenis/pádel/bádminton/petanca/bolos/fútbol/futbol/baloncesto/básquet/voleibol/esquí/esquiar/patinar/patinaje/correr/corro/trotar/footing/running/maratón/saltar/brincar/zumba/aeróbic/pilates/yoga/gimnasio/surf/judo/remo",
   "the operation itself": "cuánto dura/durará/tarda/tardará la/una/mi operación/cirugía/intervención | cuántas horas",
 };

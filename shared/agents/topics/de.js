@@ -44,5 +44,9 @@ export default {
   shopping: "einkaufen/einkauf/einkäufe/supermarkt/tüten/einkaufstaschen",
   "more help": "mehr … hilfe/physiotherapie/therapie/unterstützung/reha | komme … nicht/schlecht zurecht | zweitmeinung | zweite meinung",
   insomnia: "schlafen/schlafe/schlaflos/schlafstörungen/schlaflosigkeit/wach",
+  "how long it lasts": `hält/halten/hielte ein/eine/das/die/mein/meine/so knie*/hüft*/gelenk*/prothese*/implantat*/kunstgelenk*/endoprothese* | hält/halten ein/eine/das/die/mein/meine neue/neues/künstliche/künstliches/künstlichen knie*/hüft*/gelenk*/prothese*
+    hält/halten so ein/eine neues/neue/künstliches/künstliche knie*/hüft*/gelenk*/prothese* | hält/halten neue/künstliche knie*/hüft*/gelenk*/prothese* | haltbarkeit/lebensdauer | für immer | ein leben lang | ewig/lebenslang | noch einmal/mal/nochmal/wieder … nach/in … jahren | nach/in … jahren … ausgetauscht/austauschen/ausgewechselt/wieder/nochmal | wie viele/lange jahre … hält/halten | hält/halten … 5/8/10/12/15/18/20/25/30/40/zehn/zwanzig jahre | bis … ein/eine neues/neue brauche/fällig`,
+  sex: "sex/sexuell*/sexualität/sexualleben/intim*/liebesleben/eheleben/geschlechtsverkehr | liebe machen | miteinander/zusammen schlafen | mit … mann/frau/partner/partnerin/freund/freundin schlafen/intim | eheliche/ehelichen pflichten",
+  sport: "sport/sportart*/sportlich*/schwimm*/schwimmbad/hallenbad/freibad/brustschwimmen/kraulen/radfahren/fahrrad/rad/radeln/radtour*/ebike/tanz*/golf*/tennis/tischtennis/badminton/federball/kegeln/boule/fußball/handball/basketball/volleyball/skifahren/ski/langlauf/schlittschuh*/joggen/jogge/rennen/laufsport/marathon/springen/hüpfen/zumba/aerobic/pilates/yoga/fitnessstudio/surfen/judo/rudern | rad fahren",
   "the operation itself": "wie lange dauert die/eine/meine/so operation/op/eingriff/eine | wie viele stunden",
 };

@@ -2,6 +2,8 @@
 export default {
   quiet: "garden centre/center | car park | since … coming/came/come/going/went/getting/got/being home/out | black poo/poos/stool/stools",
 
+  joint: "a/an/the/my/her/his/your/our/their/these/those/this/that/new/newer/most/all/some/artificial/metal/titanium/ceramic/plastic/partial/half/full/total/whole/knee/hip/do/does/will/would/should/can/could/might/may/is/are/be/am/normally/usually/typically/generally/really/actually/likely/expected/supposed/going/meant/to/of/i/we/get/got/out/from/modern/kind/type/for/expect/before/it/they/until/till",
+
   // Getting ready, and the first weeks
   "warning signs": `who/whom/when/should i/we/she/he/do/should … ring/call/phone/tell/contact | ring/ringing/call/calling/phone/phoning somebody/someone/999/111 | straight away | shiver*/fever*/feverish/temperature | red/hot and hot/red/swollen
     agony | cant stand on it/that | cant put … weight | worrying/worried about | when … worry/worried/concerned | look out for | watch out for | danger/warning sign/signs | something is/has/gone/went wrong | popped out | out of place`,
@@ -56,5 +58,11 @@ export default {
   shopping: "shopping/shop/shops/supermarket/groceries/bag/bags",
   "more help": "get/getting/have/need/want/offered … more/extra/further physio/physiotherapy/help/appointments/sessions/exercises | stuck/struggling | discharged me | second opinion | go/going back to the/my doctor/gp/surgeon/hospital/physio/consultant | ask/asking for help | refer/referred/referral | still … cant/cannot/struggle/struggling",
   insomnia: "sleep/sleeping/slept/insomnia/sleepless/awake/wake/waking/wakes/nights",
+  "how long it lasts": `how long/many/years …joint last/lasts/lasting/hold/holds/survive | how many years | knee/knees/hip/hips/joint/joints/one/replacement/replacements/implant/implants/prosthesis/it/they …joint wear/wears/wearing/worn out/down/loose
+    lifespan/lifetime | life span | last/lasts longer/longest/forever | last/lasts for life/ever/good | last/lasts a/me lifetime/out | last/lasts the/my rest | last/lasts ten/fifteen/twenty/thirty/10/15/20/25/30 years | see/sees me/her/him out
+    done/redone/replaced/replacing/changed/doing/redoing again | need/needs/needing redoing/replacing/changing | redone/redoing/revision/revisions | before/until/till …joint need/needs another/replacing/changing/redoing | another/second/new one/operation/replacement … years`,
+  sex: "sexual/sexually/intimate/intimacy/lovemaking | make/making/made love | love/married life | marital/married/physical relations | have/having relations | sleep/sleeping with my/her/his/the husband/wife/partner/boyfriend/girlfriend | bedroom activities",
+  sport: `sports/swim/swims/swam/pool/breaststroke/crawl/cycle/cycling/bike/bikes/biking/bicycle/dance/dances/dancing/ballroom/golf/golfing/tennis/badminton/pickleball/squash/bowls/bowling/football/soccer/rugby/cricket/netball/basketball/volleyball/hockey/ski/skiing/skis/skate/skating/snowboard/snowboarding
+    running/jog/jogging/jogger/runner/marathon/marathons/parkrun/jump/jumping/hop/hopping/trampoline/zumba/aerobics/pilates/yoga/gym/gyms/judo/karate/boxing/rowing/surf/surfing | can/may/could/to i/we/she/he/you/ever/again run/runs | run again/around/about/after/marathons | tai chi | table tennis | ping pong | get active`,
   "the operation itself": "how long does/will the/an/my/this operation/surgery/op take/last/be | how long is the/an/my operation/surgery/op | how long … take to operate/do | how many hours",
 };
