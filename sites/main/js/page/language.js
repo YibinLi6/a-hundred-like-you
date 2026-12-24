@@ -48,8 +48,9 @@ export function ownLanguage() {
 
   /** The line takes its height from what the first look at a scene can show (--head in ui.css). */
   function keepRoom() {
+    if (line.hidden) return main.style.removeProperty("--head");
     const head = getComputedStyle(root).getPropertyValue("--head");
-    main.style.setProperty("--head", `calc(${head} + ${line.hidden ? 0 : main.offsetTop - line.offsetTop}px)`);
+    main.style.setProperty("--head", `calc(${head} + ${main.offsetTop - line.offsetTop}px)`);
   }
 
   offer();

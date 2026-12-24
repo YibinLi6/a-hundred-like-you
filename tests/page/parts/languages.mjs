@@ -85,6 +85,7 @@ export function languages(world) {
     test(`${code}: with one tap on the first screen everything on it is in the visitor's language, and with one more it is English again`, async (t) => {
       let files;
       const page = await openPage(t, world.sites, { locale, before: async (page) => { files = filesOf(page); } });
+      await page.getByRole("link", { name: "The recovery desk" }).waitFor(); // comes last, with the list of our other websites
       const button = page.locator("#language"), english = await textOf(page, "main");
       assert.deepEqual([await button.innerText(), await button.getAttribute("lang"), await page.evaluate(() => document.documentElement.lang)], [language.offer, code, "en"]);
       assert.ok(!files.some((path) => path.includes(`/${code}`)), `before the tap: ${files}`);
