@@ -306,7 +306,7 @@ svg, canvas, img { display: block; }
 @media (max-width: 62rem) { .guide-step .btn { min-height: var(--touch); padding: .95rem 1.1rem; font-size: 1.3125rem; } }
 @media (max-width: 40rem) {
   .guide:has(> .guide-step:not([hidden])) { display: block; }
-  .guide-step { display: flex; align-items: center; gap: 1.25rem; }
+  .guide-step { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.25rem; } /* with large letters "Hide" has a line of its own */
   .guide-step .btn { flex: 1; }
   .caption:not([hidden]) ~ .guide-step .words { display: block; }
   .caption:has(~ .guide-step:not([hidden])) .caption-ways { display: none; }
