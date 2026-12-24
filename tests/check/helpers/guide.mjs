@@ -40,7 +40,7 @@ export async function toldAbout(page, desk, answers) {
     for (const text of answers) {
       const visit = new Visit({ catalogue: count.catalogue, count, partners });
       await new VisitAgents({ visit, base }).start();
-      told.push(await globalThis.givenToTheEngine.partnerReply({ url: `${desk}/evidence`, origin: desk, request: "What helps with kneeling?", text, error: null }));
+      told.push((await globalThis.givenToTheEngine.partnerReply({ url: `${desk}/evidence`, origin: desk, request: "What helps with kneeling?", text, error: null })).text);
     }
     return told;
   }, { desk, answers });
