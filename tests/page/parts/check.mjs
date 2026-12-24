@@ -114,14 +114,15 @@ export function checkPart(world) {
       await answered(page);
       await page.locator("#hospital").scrollIntoViewIfNeeded();
       await page.locator("#hospital .own > div:not([aria-busy]):not(:empty)").waitFor({ timeout: 40_000 });
+      await page.locator("#ai[data-on]").waitFor(); // after six seconds without an AI the page answers by itself
       await write(page, words);
       await Promise.all([page.waitForRequest(/\/chat\/completions$/), page.keyboard.press("Enter")]);
       await caption(page);
       return { page, requests };
     };
     const [one, other] = await Promise.all([
-      visit({ goal: "knee-kneel", hospital: "RGT", language: "es", taps: { sex: "woman", disability: "yes" }, words: "¿Puedo arrodillarme en el jardín?" }),
-      visit({ goal: "knee-night", hospital: "RRJ", language: "zh", taps: { disability: "no" }, words: "我在夜里能睡好吗？" }),
+      visit({ goal: "knee-kneel", hospital: "RGT", language: "es", taps: { sex: "woman", disability: "yes" }, words: "¿Hay algo más que debería preguntar sobre arrodillarme?" }),
+      visit({ goal: "knee-night", hospital: "RRJ", language: "zh", taps: { disability: "no" }, words: "关于晚上的疼痛，我还应该问些什么？" }),
     ]);
     const differ = [...one.requests.symmetricDifference(other.requests)];
     await one.page.goto(`${world.sites.origins.main}/check/`);

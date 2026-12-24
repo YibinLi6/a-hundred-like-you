@@ -23,7 +23,7 @@ export const memory = {
   },
   /**
    * The figure that was last on stage, for "Check our work", which counts it again: { question, about, match, people,
-   * can, leftOut }. An example's as well: whoever comes from there wants to check that one.
+   * can, leftOut }.
    */
   get shown() {
     try {
