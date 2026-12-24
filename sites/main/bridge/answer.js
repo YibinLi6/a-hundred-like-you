@@ -1,23 +1,23 @@
 // From a request in plain words to what we say: which joint, which questions, what is known about
 // the person, and the count for it.
 
-import { factsIn, saysAge } from "../agents/facts.js";
-import { askedAboutUs } from "../agents/for-others.js";
+import { factsIn } from "../agents/facts.js";
+import { askedAboutUs, isAboutBoth } from "../agents/for-others.js";
 import { languageOf } from "../agents/language.js";
+import { isAboutChild, notCounted, onLater, saysFirst } from "../agents/not-counted.js";
 import { speaksOfDying } from "../agents/words.js";
 import { askedIn } from "./asked.js";
 import { unfold } from "./form.js";
-import { isAboutChild, notCounted, onLater, saysFirst } from "./not-counted.js";
+import { ALL_OF_ENGLAND, atHospital, atSeveral, hospitalsAsked } from "./hospital.js";
 import { asksOverall } from "./overall.js";
 import { ABOUT_US, forDesk, sayRead, without } from "./reply.js";
+import { goesOn, groupsIn, isElsewhere, ONLY_ENGLAND, STANDS_ALONE, withoutAddress } from "./whom.js";
 
 const JOINTS = ["knee", "hip"];
 /** So many still came through two small models whole. More would be too long to read, too. */
 const MOST_FIGURES = 4;
 const OPERATION = /\b(?:operat\w*|ops?|surger(?:y|ies)|replac\w*|joints?)\b/i;
 const ELSEWHERE = /\b(?:shoulders?|elbows?|ankles?|wrists?|spine|spinal|strokes?|heart attacks?|bypass|cancer|chemo\w*|cataracts?|hernia|amputat\w*|transplants?)\b/i;
-/** "After a new hip or knee" is about both. */
-const BOTH = /\b(?:hip|knee)s? (?:or|and) (?:an? )?(?:new )?(?:hip|knee)s?\b/i;
 const ONLY = "Only first operations on a hip or a knee are counted here.";
 /** Before the figure for a request about the cost, the waiting list, or whether to have the operation. "Found", because the goal may be there in words that are not known here. */
 const OVERALL = "This is how it went for others overall. No figure was found here for anything else in the request.";
@@ -38,7 +38,7 @@ const SHORTLY = /\b(?:one|1|two|2|three|3|an?|single|short|brief|few|fewer|\d+) 
 export async function answerRequest(asked, { count, words, site, sites = {} }) {
   const request = unfold(asked);
   const at = ({ lead, desk, ref }) => ({ lead, link: sites[desk] ? `${sites[desk]}/${ref && `#${ref}`}` : site });
-  const both = BOTH.test(request);
+  const both = isAboutBoth(request);
   const joint = both ? null : words.jointIn(request);
   if (!joint && ELSEWHERE.test(request)) return without({ sentences: [ONLY], link: site });
 
@@ -57,28 +57,35 @@ export async function answerRequest(asked, { count, words, site, sites = {} }) {
   if (!ids.length && speaksOfDying(request)) {
     return without({ sentences: ["Nobody counted here how many people die.", "A surgeon can say what the risk is for one person."], link: site });
   }
-  if (!named && !ids.length) return without({ sentences: [ONLY, "Ask, for example, how many people could climb the stairs after a new hip."], link: site });
-
+  const isOverall = !ids.length && asksOverall(request);
+  if (!ids.length && !isOverall && !unread && goesOn(request, joint)) return without({ sentences: [STANDS_ALONE], link: site });
   // Without a goal there is still something true to say: how it went overall.
   const chosen = ids.length ? ids : (joint ? [joint] : JOINTS).map((one) => `${one}-better`);
-  const read = await Promise.all(chosen.slice(0, MOST_FIGURES).map((id) => {
-    const question = words.byId.get(id);
-    return readFor(question, unread ? {} : factsIn(request, question, words), count, closest.includes(id));
-  }));
-  const first = [...(left?.isFirst ? [left.says] : []), ...(unread ? [] : saysFirst(request, joint, ids))];
+  const { hospitals, isTown, isRanking } = await hospitalsAsked(request, count);
+  if (hospitals.length > 1 || (isRanking && named)) return without(atSeveral(hospitals, site));
+  if (hospitals.length) return without(await atHospital(hospitals[0], words.byId.get(chosen[0]), count, { isElse: !ids.length && !isOverall }));
+  if (!named && !ids.length) return without({ sentences: [ONLY, "Ask, for example, how many people could climb the stairs after a new hip."], link: site });
+
+  const { isAged, isBoth } = unread ? {} : await groupsIn(request, words.byId.get(chosen[0]), words);
+  const read = (await Promise.all(chosen.slice(0, MOST_FIGURES).map((id) => {
+    const question = words.byId.get(id), said = unread ? {} : factsIn(withoutAddress(request), question, words);
+    const groups = isBoth && question.traits.includes("sex") ? ["woman", "man"].map((sex) => ({ ...said, facts: { ...said.facts, sex } })) : [said];
+    return Promise.all(groups.map((one) => readFor(question, one, count, closest.includes(id))));
+  }))).flat();
+  const first = [...(isElsewhere(request) ? [ONLY_ENGLAND] : isTown ? [ALL_OF_ENGLAND] : []), ...(left?.isFirst ? [left.says] : []), ...(unread ? [] : saysFirst(request, joint, ids))];
   const more = left ?? onLater(first, joint);
   return sayRead({
     read,
-    intro: [!named ? ONLY : ids.length || asksOverall(request) ? "" : OVERALL, ...first].filter(Boolean).join(" "),
+    intro: [!named ? ONLY : ids.length || isOverall ? "" : OVERALL, ...first].filter(Boolean).join(" "),
     left: left && !left.isFirst ? left.says : "",
     more: more && at(more),
     missing: [...(joint || both ? [] : ["joint"]), ...(ids.length ? [] : ["goal"]), ...(beside ? ["question"] : [])],
-    notHere: !unread && saysAge(request) ? ["age"] : [],
+    notHere: [...(isAged ? ["age"] : []), ...(isBoth ? ["sex"] : [])],
     unread,
     isMixed,
     isCut: chosen.length > MOST_FIGURES,
     isShort: SHORTLY.test(request),
-    link: read.length === 1 ? `${site}#${chosen[0]}` : site,
+    link: chosen.length === 1 ? `${site}#${chosen[0]}` : site,
   });
 }
 

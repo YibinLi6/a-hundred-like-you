@@ -150,6 +150,22 @@ export function guide(world) {
     assert.match(await caption(page), /^Please keep what fits and drop the rest\./);
   });
 
+  test("whoever asks first of all how many were worse hears that number first", async (t) => {
+    const page = await openPage(t, world.sites, { kept: visitWith([], { off: true }) });
+    await page.locator("#say").fill("How many people were worse after it?");
+    await page.keyboard.press("Enter");
+    await page.getByRole("button", { name: "more", exact: true }).waitFor();
+    const [knee, hip] = ["knee", "hip"].map((joint) => {
+      const [much, little, worse] = ["everyone", "next", "last"].map((part) => facts[`${joint}-better-${part}`].value);
+      return `${worse} of 100 people said their ${joint} problems were the same as before or worse, about six months after a new ${joint}, ${little} more said a little better, and ${much} said much better.`;
+    });
+    const [cut] = (await caption(page)).split("…");
+    assert.ok(cut.includes("the same as before or worse") && knee.startsWith(cut), cut);
+    await page.getByRole("button", { name: "more", exact: true }).click();
+    await page.locator("dialog[open]", { hasText: "said much better." }).waitFor();
+    assert.ok((await textOf(page, "dialog[open]")).includes(`${knee} ${hip}`), "all of it is one tap away");
+  });
+
   test("what the visitor taps never leaves the page, with a guide or without", async (t) => {
     const words = "Is there anything else about kneeling that I should ask about?";
     const visits = await Promise.all([{ start: 0, sex: "woman", disability: "yes" }, { start: 2, sex: "man", disability: "no" }].map(async (own, i) => {

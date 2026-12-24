@@ -1,7 +1,7 @@
 // What this desk says about itself, and about what its figures can't tell. Some of it stands in
 // agents/desk.hocon, too, word for word, because an AI answers with it.
 
-import { WHOSE_AI } from "../agents/for-others.js";
+import { WHOSE_AI } from "../agents/about-us.js";
 
 /** To "Is this hospital any good?" */
 export const NO_VERDICT = "That can't be told from these answers. A difference can also come from who is operated on here, and from who answered.";

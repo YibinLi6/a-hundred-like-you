@@ -159,6 +159,22 @@ test("a joint and nothing else is told from a question about it", () => {
   for (const text of ["knee pain", "My knee gives way", "What about the other knee?", "人工膝关节能用几年？", "How long does a new hip last?"]) assert.ok(!finder().isOnlyTheJoint(text), text);
 });
 
+test("somebody who corrects the joint is understood in every language, and a story about one changes nothing", () => {
+  const read = (text) => finder().isOnlyTheJoint(text) && finder().jointIn(text);
+  for (const text of [
+    "Sorry, it's my hip, not my knee.", "Wrong joint, it's my hip", "I need a new hip", "It's my hip that needs doing", "It is a hip replacement, not a knee replacement",
+    "No, es la cadera", "Perdón, es mi cadera, no la rodilla", "No es la rodilla, es la cadera", "Non, c'est la hanche", "Désolée, c'est la hanche, pas le genou", "Nein, es ist die Hüfte", "Entschuldigung, ich meinte die Hüfte, nicht das Knie",
+    "No, è l'anca", "Scusi, volevo dire l'anca, non il ginocchio", "Não, é a minha anca", "Desculpe, queria dizer a anca, não o joelho", "Nie, chodzi o biodro", "Przepraszam, chodzi o biodro, nie o kolano",
+    "Nu, este șoldul", "Scuze, voiam să spun șoldul, nu genunchiul", "Hayır, kalçam", "Pardon, dizim değil, kalçam", "不是膝盖，是髋关节", "对不起，我说错了，是髋关节", "是胯，不是膝盖",
+    "Nee, mijn heup", "Нет, это бедро", // languages in which the page knows little more than the joints
+  ]) assert.equal(read(text), "hip", text);
+  for (const text of [
+    "My hip hurts too", "My hip clicks", "My hip, too", "And the hip?", "My husband had his hip done", "My mum needs a new hip", "A mi hermana le pusieron una cadera nueva", "Mi cadera también me duele", "¿Y la cadera?", "Ma sœur a eu une nouvelle hanche", "Meine Schwester hat eine neue Hüfte", "Und die Hüfte?",
+    "Mia sorella ha un'anca nuova", "A minha irmã tem uma anca nova", "Moja siostra ma nowe biodro", "Sora mea are un șold nou", "Ablama yeni kalça takıldı", "我姐姐去年换了髋关节", "我的髋关节也疼", "髋关节呢？",
+  ]) assert.equal(read(text), false, text);
+  assert.equal(read("不是膝盖"), false);
+});
+
 test("a word that only looks like an English one is none", () => {
   const read = (text, joint) => finder().readRequest(text, joint);
   for (const text of ["Wer bezahlt die Taxifahrt nach Hause?", "Was kostet die Behandlung und wer zahlt das?", "Kann ich die Rosen wieder schneiden?", "Ich plane die Operation für den Sommer", "Falls ich operiert werde, wie lange dauert es?", "Im Fall der Fälle rufe ich Sie an"]) {

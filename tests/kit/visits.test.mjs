@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { after, before, test } from "node:test";
 import { dateReader, withAges, yearsBetween } from "../../kit/lib/ages.js";
-import { parseCsv } from "../../kit/lib/csv.js";
+import { parseCsv, positionOf } from "../../kit/lib/csv.js";
 import { onePerPatient, visitsIn } from "../../kit/lib/visits.js";
 import { inTheirWords, parseWords } from "../../kit/lib/words.js";
 import { numbersFrom } from "../numbers.mjs";
@@ -32,6 +32,9 @@ test("a file with a row for each survey is noticed, and the times in it are told
   const found = (...lines) => { const visits = visitsIn(sheetOf("own.csv", "Patient,When,Answer", ...lines)); return visits && [visits.patient, visits.column, visits.before, visits.after]; };
   assert.deepEqual(found(...people(20, ["Pre-op", "1 year"])), ["Patient", "When", "Pre-op", "1 year"]);
   assert.deepEqual(found(...people(20, ["1_year", "3_months", "baseline"])), ["Patient", "When", "baseline", "1_year"], "the longest time counts, wherever its row stands");
+  assert.deepEqual(found(...people(20, ["Aufnahme", "3 Monate", "1 Jahr"])), ["Patient", "When", "Aufnahme", "1 Jahr"]);
+  assert.deepEqual(found(...people(20, ["baseline_arm_1", "1_year_arm_1", "3_months_arm_1"])), ["Patient", "When", "baseline_arm_1", "1_year_arm_1"]);
+  assert.deepEqual(found(...people(20, ["T0", "T1", "T2"])), ["Patient", "When", "T0", "T2"]);
   assert.deepEqual(found(...people(40, ["1", "2"])), ["Patient", "When", "1", "2"], "if nothing speaks of times, the first row is before");
   assert.deepEqual(found(...people(20, ["Pre-op", "1 year"]), ...Array.from({ length: 20 }, (_, i) => `${i + 21},Pre-op,3`)), ["Patient", "When", "Pre-op", "1 year"], "half of the patients never answered again");
   assert.equal(found(...people(200, ["Pre-op"])), null);
@@ -59,6 +62,11 @@ test("two rows of a patient become one, and what stands in one of them only is k
   assert.deepEqual(headings, ["MRN", "Born", "Stairs, before", "Stairs, after"], "the names to choose from");
 
   const both = { patient: "MRN", column: "Time", before: "Pre", after: "Year" };
+  const named = onePerPatient(sheetOf("own.csv", "MRN,Note,Time,Note,Stairs", "1,a,Pre,b,4", "1,c,Year,d,0"), both);
+  assert.deepEqual(["MRN", "Stairs, before", "Stairs, after"].map((name) => named.rows[0][positionOf(named, name)]), ["1", "4", "0"], "two columns with one name move nothing");
+  assert.throws(() => positionOf(named, "Note, after"), /own\.csv has more than one column "Note, after"/);
+  const spaced = sheetOf("own.csv", "MRN,Time,Stairs", ...Array.from({ length: 30 }, (_, i) => [`${i} ,Pre-op ,4`, `${i},Year,1`]).flat()), found = visitsIn(spaced);
+  assert.deepEqual([found.before, onePerPatient(spaced, found).together.both], ["Pre-op", 30], "a space behind a number or a time makes nobody else of a patient");
   assert.throws(() => onePerPatient(sheet, { ...both, after: "1 year" }), /own\.csv has no row with "1 year" in "Time"\. There is only "Pre", "Year", "Month"\./);
   assert.throws(() => onePerPatient(sheetOf("own.csv", "MRN,Time", "1,Pre", "1,Pre", "1,Year", "2,Year"), both), /1 patient of 2 have more than one row from the same time, such as "1"\. .*make a column that has another number for each treatment/);
 });
