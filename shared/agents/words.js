@@ -42,7 +42,7 @@ const MORE = {
 // to any other match in the same clause: "walk round the garden" is about walking.
 const IN_CASE = /\b(?:im|den|dem|der|diesem|jedem|einem|jeden|keinen|diesen|einen|welchem) fall\b|\bfalls (?:ich|sie|er|es|man|wir|ihr|du|die|der|das|ein|eine|mein|meine|jemand|notig|etwas|nicht)\b/; // in German
 const COMPANY = {
-  again: { only: /operat|surg|replac|theatre/ },
+  again: { only: /(?:operat\w*|surgery|replace\w*|theatre|under|open\w*)(?: \w+){0,3} again\b/ }, // and not "My surgeon said I can kneel again"
   // Which of two operations or hospitals is better is another question than how people feel.
   better: { weak: true, not: /better (?:off|not|to)|had better|know better|better than (?!(?:before|now|ever|expected|i|we|you|he|she|they|it|that)\b)|\bwhich (?:\w+ ){0,3}better|\b(?:robot\w*|keyhole|(?:un)?cement\w*|resurfacing|approach|implants?|surgeons?|hospitals?) (?:\w+ )?better/ },
   stockings: { not: /(?:compression|surgical|support|pressure|embolism|ted|flight) stockings/ },

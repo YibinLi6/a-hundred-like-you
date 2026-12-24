@@ -76,8 +76,10 @@ export function sayWhatIsAsked(visit, words) {
     return joined([say.whatWasHeard([], [name]), nearest]);
   }
   const about = ids.map((id) => questions.get(id)), ofEveryone = ids.length === 1 && (asked.isOfAll || finder.asks("compare", words));
-  if (ids.every((id) => isAboutThem(visit, id) && `count:${id}` in numbers)) return ofEveryone ? joined([say.comparisonOf(about[0]), say.notAForecast]) : say.counted(about, isForecast);
+  const isTheirs = ({ id }) => isAboutThem(visit, id) && `count:${id}` in numbers;
+  if (about.every(isTheirs)) return ofEveryone ? joined([say.comparisonOf(about[0]), say.notAForecast]) : say.counted(about, isForecast);
   if (!areThere(ids)) return say.noneReadable;
+  if (about.some(isTheirs)) return joined(about.map((question) => say.figureOf(question, isTheirs(question) ? "like_me" : "everyone")));
   if (ofEveryone) return joined([say.figureOf(about[0], "everyone"), say.notAForecast]); // "How did everybody get on?"
   return say.ofAll(about, { joint: finder.jointIn(words) ?? joint, leftOut: visit.leftOutOf(ids) });
 }
