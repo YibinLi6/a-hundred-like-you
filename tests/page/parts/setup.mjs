@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { gate } from "../helpers/model.mjs";
 import { visitWith } from "../helpers/visits.mjs";
-import { caption, openPage, ready, scene, textOf, titleOf, write } from "../helpers/window.mjs";
+import { caption, openPage, ready, scene, textOf, titleOf, untilNextClick, write } from "../helpers/window.mjs";
 import { answered } from "./walk.mjs";
 
 const COMPANIES = {
@@ -381,7 +381,11 @@ export function setup(world) {
 
   test("nor does closing the panel and opening it again", async (t) => {
     const { page, holders } = await open(t, world, { before: holdTheList }), key = `test-key-${NOT_A_REAL_KEY}`;
-    const openPanel = async () => { await page.locator("#ai").click(); await page.locator("dialog.setup").waitFor(); };
+    const openPanel = async () => {
+      await untilNextClick(page);
+      await page.locator("#ai").click();
+      await page.locator("dialog.setup").waitFor();
+    };
     await openPanel();
     await page.waitForFunction(() => globalThis.lists?.length === 1);
     await listComes(page);
