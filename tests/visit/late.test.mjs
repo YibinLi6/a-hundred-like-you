@@ -3,7 +3,9 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { openVisit } from "./helpers/world.mjs";
+import { load, openVisit, tapAll } from "./helpers/world.mjs";
+
+const { visitActions } = await load("sites/main/js/actions.js");
 
 /** Holds back what a method of `site` answers. Returns a function that lets it go. */
 function late(site, method) {
@@ -50,4 +52,42 @@ test("cards of two desks don't wait for each other", async () => {
   visit.showCards(["E07", "H03"]);
   for (let turns = 0; turns < 200 && !visit.cards.length; turns += 1) await new Promise((resolve) => setTimeout(resolve, 5));
   assert.deepEqual(visit.cards.map(({ ref }) => ref), ["H03"]);
+});
+
+/** Somebody has asked the guide how it went with the stairs, and the desks still count. */
+async function whileCounting() {
+  const { visit, count } = await openVisit({ words: ["I want to climb the stairs with my new knee."] });
+  visit.matchWords();
+  visit.keep("g1");
+  tapAll(visit);
+  const answer = late(count, "table"), tools = Object.fromEntries(visitActions(visit).map(({ name, execute }) => [name, execute]));
+  return { visit, tools, answer, asked: tools.show_answer({ question: "g1" }) };
+}
+
+test("whoever changes the joint while the desks count sees the answer for that one", async () => {
+  const { visit, answer, asked } = await whileCounting();
+  visit.setJoint("hip");
+  tapAll(visit);
+  answer();
+  assert.equal((await asked).question, "hip-stairs");
+  assert.deepEqual([visit.scene, visit.question, visit.goals.map(({ question }) => question)], ["answer", "hip-stairs", ["hip-stairs"]]);
+});
+
+test("whoever leaves the goal out while the desks count is not taken to its answer", async () => {
+  const { visit, answer, asked } = await whileCounting(), { scene } = visit;
+  visit.drop("g1");
+  answer();
+  assert.equal((await asked).shown, false);
+  assert.deepEqual([visit.scene, visit.goals.map(({ state }) => state)], [scene, ["dropped"]]);
+});
+
+test("a sheet that an AI wrote for the other joint is not taken", async () => {
+  const { visit, tools } = await whileCounting(), written = { language: "en", questions: [{ source: "g1", ask: "Which kind of new knee makes stairs easier for me?" }] };
+  visit.material(); // what it writes from
+  visit.setJoint("hip");
+  const { ok, refused, next } = await tools.write_sheet(written);
+  assert.deepEqual([ok, visit.sheet], [false, null]);
+  assert.match(refused[0].why, /it is their hip/);
+  assert.match(next, /Try once more\. Sources you can use: g1/);
+  assert.equal((await tools.write_sheet({ ...written, questions: [{ source: "g1", ask: "Which kind of new hip makes stairs easier for me?" }] })).ok, true);
 });
