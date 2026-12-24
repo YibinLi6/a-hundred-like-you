@@ -58,7 +58,7 @@ To see them in place, write your first message on the page in Chinese.
 
 | | English | 中文 |
 |---|---|---|
-| 24 | Shall I ask two of our own websites? | 要我去问我们自己的两个网站吗？ |
+| 24 | Shall I ask two other websites? They are ours too. | 要我去问另外两个网站吗？它们也是我们自己的。 |
 | 25 | May the guide send this? Only these words go there. | 助手可以发送这个吗？只有这些字会发到那里。 |
 | 26 | This is somebody else's website. We don't run it and haven't checked it. | 别人的网站，不由我们管理，我们也没有检查过。 |
 

@@ -4,9 +4,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { openBridge } from "./helpers/bridge.mjs";
+import { eachGoalHasACard } from "./helpers/letters.mjs";
 import { load } from "./helpers/source.mjs";
 
-const { cards, home, ask } = await openBridge("recovery");
+const { cards, home, ask, main } = await openBridge("recovery");
 const { callsForHelp } = await load("shared/agents/help.js");
 const { readReply } = await load("sites/desk/js/other-desks.js");
 const LINK = `[A Hundred Like You](${home}`;
@@ -51,6 +52,10 @@ test("somebody who asks which signs to look out for gets the card, not a notice"
     assert.ok(replies.some((reply) => reply.endsWith(`${LINK}#H01).`)), replies.join("\n"));
     assert.ok(replies.every((reply) => !reply.startsWith("You mentioned")), about);
   }
+});
+
+test("a letter of our main page with several questions brings a card on each of them", async () => {
+  assert.ok(await eachGoalHasACard("recovery", { ask, cards, main }) > 300);
 });
 
 test("a hospital's desk can read every kind of reply", async () => {

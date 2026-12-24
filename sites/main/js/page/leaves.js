@@ -28,7 +28,7 @@ export function leafOf(card, { whose = null, nth = null, brief = false, onUnfold
     el("p", {}, el("b", {}, isStudy ? [capital(t(card.strength)), "."] : t`Official advice.`), SPACE, isStudy ? triedOn(card) : source(card)), more,
     el("div", {}, limits, isStudy && el("p", {}, source(card))));
   return el("article", { class: "leaf" },
-    el("div", { class: "leaf-head" }, el("h3", {}, t(card.title)), (card.when || nth) && el("p", {}, card.when && el("span", {}, capital(t(card.when))), nth && el("span", {}, nth))),
+    el("div", { class: "leaf-head" }, (card.when || nth) && el("p", {}, card.when && el("span", {}, capital(t(card.when))), nth && el("span", {}, nth)), el("h3", {}, t(card.title))),
     el("p", {}, t(card.says)),
     card.ask && el("p", { class: "leaf-ask" }, t`Ask: ${fromMe(t(card.ask), whose)}`),
     foot);

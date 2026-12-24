@@ -40,7 +40,7 @@ export function sheet(world) {
       for (let n = 1; n <= 6; n++) {
         // The first is something they can do already, and from the third on one is something nobody was asked about.
         const goals = n < 3 ? all.slice(0, n) : [...all.slice(0, n - 1), { ...DANCING, closest: [`${name}-walk`] }];
-        const page = await openPage(t, world.sites, { kept: visitWith(goals, { taps: { [`now:${all[0]}`]: questions.get(all[0]).levels.at(-1) } }), place: SHEET });
+        const page = await openPage(t, world.sites, { kept: visitWith(goals, { taps: { [`now:${all[0]}`]: questions.get(all[0]).levels.at(-1) }, asked: all.slice(0, n) }), place: SHEET });
         await whole(page, goals.length - (n < 3 ? 0 : 1));
         for (const format of ["A4", "Letter"]) assert.equal(pagesOf(await page.pdf({ format })), 1, `${n} goals on ${format}`);
         await page.emulateMedia({ media: "print" });
@@ -81,7 +81,7 @@ export function sheet(world) {
 
   test("the longest sheet fits on one page, and one that needs a second says so before it is printed", async (t) => {
     // Six things somebody can do already: every one of them has more to say about it.
-    const page = await openPage(t, world.sites, { kept: visitWith(KNEE, { start: -1, taps: HER }), place: SHEET });
+    const page = await openPage(t, world.sites, { kept: visitWith(KNEE, { start: -1, taps: HER, asked: KNEE }), place: SHEET });
     await whole(page, 6);
     const warning = page.locator("#sheet").getByText("This may need a second page. Leave something out to get it back on one.");
     for (const format of ["A4", "Letter"]) assert.equal(pagesOf(await page.pdf({ format })), 1, format);
@@ -155,7 +155,7 @@ export function sheet(world) {
   });
 
   test("a question is left out and put back on, and a reload remembers it", async (t) => {
-    const page = await openPage(t, world.sites, { kept: visitWith(["knee-kneel", "knee-night"]), place: SHEET });
+    const page = await openPage(t, world.sites, { kept: visitWith(["knee-kneel", "knee-night"], { asked: ["knee-kneel", "knee-night"] }), place: SHEET });
     await whole(page, 2);
     const before = await idsOn(page);
     // The first stands there once for both goals, and "risks" is the page's own.
@@ -198,7 +198,7 @@ export function sheet(world) {
   }
 
   test("on a computer the words of the sheet can be copied", async (t) => {
-    const page = await openPage(t, world.sites, { kept: visitWith(["knee-kneel", "knee-night"], { taps: HER }), place: SHEET, permissions: ["clipboard-read", "clipboard-write"] });
+    const page = await openPage(t, world.sites, { kept: visitWith(["knee-kneel", "knee-night"], { taps: HER, asked: ["knee-kneel", "knee-night"] }), place: SHEET, permissions: ["clipboard-read", "clipboard-write"] });
     await whole(page, 2);
     await page.getByRole("button", { name: "Copy the words" }).click();
     await page.getByText("The words are copied. Paste them where you want them.").waitFor();
