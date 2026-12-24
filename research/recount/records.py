@@ -206,6 +206,23 @@ def told_everyone(q, who, learned_from, traits=None, enough=100):
     return shares[kind.reshape(-1)]
 
 
+def page_groups(q, learn):
+    """Every different figure that the page can show for this question, with the people who are shown it: the answers
+    it used, and the positions of these people. `learn` marks the people it is counted from."""
+    place = np.flatnonzero(q.used)
+    if not q.traits:
+        return {(): place}
+    given = np.array([q.about(trait) for trait in q.traits])[:, q.used]
+    kinds, kind = np.unique(given, axis=1, return_inverse=True)
+    kind = kind.reshape(-1)
+    groups = {}
+    for k in range(kinds.shape[1]):
+        steps = [(t, v) for t, v in zip(q.traits, kinds[:, k]) if v != NONE]
+        _, _, used = told(q, kinds[:, k], learn)
+        groups.setdefault(tuple(steps[:used]), []).append(place[kind == k])
+    return {key: np.concatenate(who) for key, who in groups.items()}
+
+
 def wilson(hits, n, z=1.959963984540054):
     """The 95% range of Wilson (1927) for a share."""
     p, spread = hits / n, z * z / n

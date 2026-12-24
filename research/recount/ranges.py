@@ -12,7 +12,7 @@ from math import erf, sqrt
 
 import numpy as np
 
-from records import GOALS, NONE, YEARS, Question, save, told, wilson
+from records import GOALS, YEARS, Question, page_groups, save, wilson
 
 
 def hospital_factor(q, group):
@@ -28,20 +28,6 @@ def hospital_factor(q, group):
 
 def normal(x):
     return (1 + erf(x / sqrt(2))) / 2
-
-
-def page_groups(q, learn):
-    """Every different figure that the page can show for this goal, with the people who are shown it."""
-    given = np.array([q.about(trait) for trait in q.traits])[:, q.used]
-    kinds, kind = np.unique(given, axis=1, return_inverse=True)
-    kind = kind.reshape(-1)
-    place = np.flatnonzero(q.used)
-    groups = {}
-    for k in range(kinds.shape[1]):
-        steps = [(t, v) for t, v in zip(q.traits, kinds[:, k]) if v != NONE]
-        _, _, used = told(q, kinds[:, k], learn)
-        groups.setdefault(tuple(steps[:used]), []).append(place[kind == k])
-    return {key: np.concatenate(who) for key, who in groups.items()}
 
 
 out = {}
