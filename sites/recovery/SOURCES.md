@@ -4,7 +4,7 @@
 
 The recovery cards pass on what the NHS, some of its hospitals and a few others advise in England. For every card this page says which pages we read, when, and where on the page each statement stands. It also says what we left out. Checking one card should take about two minutes: follow the link, go to the heading named in the table, compare.
 
-**When we read.** We opened every page on 22 December 2026. On 23 December 2026, with the cards finished, we opened every one again and read it against its cards. No page had changed. Then a second reader, who had not seen the cards before, opened the pages and tried to prove the cards wrong. We read the pages behind every objection again on the same day and corrected ten cards: H01, H02, H04, H06, H09, H11, H14, H15, H16 and H22. On 24 December 2026 we added the cards from H23 on, wrote H04 anew, and read each of their pages that day. Then two new readers checked all the recovery cards once more. Most of what they found were warnings that a card left out. We opened the pages behind every objection ourselves, and changed every card but H03, H04, H05, H06, H08, H17 and H28. The table at the end lists all the pages, with the date that each one gives for itself.
+**When we read.** We opened every page on 22 December 2026. On 23 December 2026, with the cards finished, we opened every one again and read it against its cards. No page had changed. Then a second reader, who had not seen the cards before, opened the pages and tried to prove the cards wrong. We read the pages behind every objection again on the same day and corrected ten cards: H01, H02, H04, H06, H09, H11, H14, H15, H16 and H22. On 24 December 2026 we added the cards from H23 on, wrote H04 anew, and read each of their pages that day. Then two new readers checked all the recovery cards once more. Most of what they found were warnings that a card left out. We opened the pages behind every objection ourselves, and changed every card but H03, H04, H05, H06, H08, H17 and H28. On the same day two AIs that read the Spanish and Chinese translations showed us English sentences that could be read in two ways. So we worded H01, H02, H04, H05, H07, H09, H11, H12, H13, H14, H15, H18, H19 and all from H23 to H29 more plainly. They say the same as before, but for two things: H19 asks for at least 3 weeks after a partial knee, and H18 says who tells you that you can lift again. The table at the end lists all the pages, with the date that each one gives for itself.
 
 **How to find the place.** We name the heading on the page, or the first words of the coloured box. "Do" and "Don't" are the two lists on the pages about recovering.
 
@@ -63,7 +63,7 @@ Read: NHS, [Complications of a hip replacement](https://www.nhs.uk/tests-and-tre
 | 999 or A&E: unwell, and you think that something is seriously wrong | Sepsis, the note "Trust your instincts", which asks for medical help at once. The box "Call 999 or go to A&E if" ends with symptoms that worry you |
 | 999 or A&E: the hip or leg hurts or swells and you feel short of breath | Complications, box "Call 999 or go to A&E if". DVT, the same box |
 | 999 or A&E: very bad hip pain after a fall or injury, can't walk or put weight on the leg, tingling or lost feeling after an injury | Hip pain in adults, box "Call 999 or go to A&E" |
-| 999 or A&E: the new hip suddenly hurts very badly, you can't move it or stand on it, or the leg suddenly looks shorter or turned | Royal National Orthopaedic Hospital, "At home after hip replacement surgery", the line that begins with "Signs of dislocation". It wants this seen urgently at an urgent care centre. That the card says 999 or A&E follows nhs.uk: Hip pain in adults, the same box, second line, and Broken hip, where a leg that looks shorter or lies at an odd angle is a sign, with the same box |
+| 999 or A&E: the new hip suddenly hurts very badly, you can't move it, you can't stand on that leg, or it suddenly looks shorter or turned | Royal National Orthopaedic Hospital, "At home after hip replacement surgery", the line that begins with "Signs of dislocation". It wants this seen urgently at an urgent care centre. That the card says 999 or A&E follows nhs.uk: Hip pain in adults, the same box, second line, and Broken hip, where a leg that looks shorter or lies at an odd angle is a sign, with the same box |
 | Don't drive, ask someone or 999, take your medicines | Hip pain in adults, the note below the same box |
 | If you can't stand on the leg, call 999 | Broken hip, the note below the box: call 999 and ask for an ambulance |
 | 999: fallen and can't get up, or head, neck, back or hip may be hurt | Falls, box "Call 999" |
@@ -101,11 +101,11 @@ Read: NHS, [After surgery](https://www.nhs.uk/tests-and-treatments/having-surger
 
 | On the card | Where it stands, and what the page says |
 |---|---|
-| An adult there for at least 24 hours | After surgery, "Plan for your days after surgery", last sentence: at least 24 hours after a general anaesthetic or an epidural |
+| An adult there for at least the first 24 hours | After surgery, "Plan for your days after surgery", last sentence: at least 24 hours after a general anaesthetic or an epidural |
 | One hospital wants someone there for the first night and a few days | North Bristol, both leaflets, "Arrange for support at home", for people who live alone: a friend or relative overnight and for a few days. "Assistance for after your surgery" says the same to everyone |
-| One says many cope alone, after a new hip, and staff check that you can | Royal National Orthopaedic Hospital, "Do I need to arrange for someone to stay with me when I go home?": nobody has to be there. Many older and frail people with a new hip manage on their own, and the therapy staff make sure before you leave that you can. It still finds it good if a friend or relative stays for a few days |
+| The page that says many cope alone is about new hips, and staff there check first that you can | Royal National Orthopaedic Hospital, "Do I need to arrange for someone to stay with me when I go home?": nobody has to be there. Many older and frail people with a new hip manage on their own, and the therapy staff make sure before you leave that you can. It still finds it good if a friend or relative stays for a few days |
 | After a spinal injection, ask about the first night | After surgery names only a general anaesthetic and an epidural. At North Bristol most people with a new hip have a spinal anaesthetic ("Spinal anaesthetic"), and it asks for someone overnight all the same |
-| A free team for up to 6 weeks, from the NHS and social care, and a check decides who gets it | Care to support recovery, the paragraph above "When you can get free, short-term care and how to get it": usually 6 weeks at most, and often 1 or 2. "What care you will get": who is in the team |
+| A free team for up to 6 weeks, and a check decides who gets it | Care to support recovery, the paragraph above "When you can get free, short-term care and how to get it": usually 6 weeks at most, and often 1 or 2. "What care you will get": the team is from the NHS and social care |
 | An alarm can call help if you fall | Personal alarms, the first paragraphs |
 
 Left out: what an alarm costs, key safes, and systems that watch over a home. They stand on the page about alarms. Also left out: carers whom you pay yourself. North Bristol writes that very few people need one.
@@ -116,7 +116,7 @@ Read: NHS, [Moving, lifting and handling someone else](https://www.nhs.uk/social
 
 | On the card | Where it stands, and what the page says |
 |---|---|
-| Be there when the hospital plans the way home, if you both agree | Planning to leave hospital, the first paragraphs |
+| Be there when the hospital plans what happens at home, if you both agree | Planning to leave hospital, the first paragraphs |
 | Lifting the wrong way can hurt you both, so let staff show you | Moving, lifting and handling, "Common carers' injuries" |
 | The council checks for free what would help you | Carer's assessments, the first paragraphs: free, for anyone over 18 |
 | It is for people who look after someone regularly | Carer's assessments, "How to tell if you're a carer" |
@@ -144,7 +144,7 @@ Read: North Bristol NHS Trust, [knee leaflet](https://www.nbt.nhs.uk/our-service
 | On the card | Where it stands, and what the page says |
 |---|---|
 | Front seat well back and leant back a little, sit on the edge, slide back, turn and lift both legs in | North Bristol, knee leaflet, "Driving and car travel", and hip leaflet, "Driving". North Tees, "Getting in and out of a car": the seat all the way back, and leant back slightly |
-| With a new hip, keep that leg straight out in front as you sit down | North Bristol, hip leaflet, and North Tees, in the same places |
+| With a new hip, keep the leg on that side straight out in front as you sit down | North Bristol, hip leaflet, and North Tees, in the same places |
 | Two NHS trusts explain it this way | The two above |
 | You won't usually be able to drive yourself home | After surgery, "Transport home" |
 
@@ -172,7 +172,7 @@ Read: Royal National Orthopaedic Hospital, [guide](https://www.rnoh.nhs.uk/patie
 | With anything against blood clots, ask a pharmacist before you add ibuprofen or aspirin of your own: you could bleed | Anticoagulant medicines, considerations, "Other medicines and remedies": ask a GP, a clinic for these medicines or a pharmacist before you take any other medicine. The page names aspirin from the shop and ibuprofen, and says to take paracetamol for pain |
 | Tell staff which drugs you are allergic to | General anaesthetic, "Pre-operative assessment", the list of things to tell the hospital |
 | Ask which of your own drugs to stop | General anaesthetic, the same part, on what the hospital tells you: whether to keep taking your usual medicines. Royal National Orthopaedic Hospital, the list of things to do before you come, on the pill and HRT. More on this stands at H29 |
-| Never take more than the label says. If you took too much, call 111 | Paracetamol for adults and Codeine, the boxes on NHS 111: for everyone who has taken more than the packet or the doctor says |
+| Never take more than the label says. If you took too many painkillers, call 111 | Paracetamol for adults and Codeine, the boxes on NHS 111: for everyone who has taken more than the packet or the doctor says |
 | 999 if you get confused or can't be woken | GOV.UK, "Effects of taking too much opioid medicine": both are among the signs of an overdose. Poisoning, the first box: 999 or A&E if somebody has lost consciousness |
 | Co-codamol and cold and flu medicines can contain paracetamol too | Codeine, "About codeine": co-codamol is codeine mixed with paracetamol. Paracetamol for adults, "How to take and use common types of paracetamol", the last lines before the next heading |
 | Dizzy, sick or constipated | Royal National Orthopaedic Hospital, the same place as above, on weak opioids. Codeine, "Common side effects" |
@@ -214,7 +214,7 @@ Read: NHS, [After surgery](https://www.nhs.uk/tests-and-treatments/having-surger
 | After a fall, if you may have hurt your head: 999 | Falls, box "Call 999 if" |
 | Throbbing or cramps in the leg, or more swelling: 111 | Complications of a knee replacement, box "Ask for an urgent GP appointment or get help from NHS 111". DVT, box with the same name |
 | Bleeding often, or black poo: 111 | Side effects, "Excessive bleeding": 111 or A&E for severe bleeding and for bleeding that comes back. Bleeding from the bottom, box "Ask for an urgent GP appointment or get help from NHS 111 if" |
-| Any other knock on the head while you take blood thinners: 111, and A&E after a hard one | Head injury and concussion, box "Get help from NHS 111 if", third line. Side effects, the short list: a heavy blow to the head needs help at once |
+| A knock on the head without a fall, while you take blood thinners: 111, and A&E after a hard one | Head injury and concussion, box "Get help from NHS 111 if", third line. Side effects, the short list: a heavy blow to the head needs help at once |
 | Ask a pharmacist before you add ibuprofen or aspirin of your own | Considerations, "Other medicines and remedies". Why the card says "of your own" stands at H09 |
 | Forgotten dose: ask a pharmacist | Anticoagulant medicines, "How to take anticoagulants" |
 | Ask early if your blood thinners have to stop before the operation | North Bristol NHS Trust, [hip leaflet](https://www.nbt.nhs.uk/our-services/a-z-services/orthopaedic-planned-elective/orthopaedic-planned-patient-information-leaflets/preparation-your-short-stay-hip-replacement), on the check before the operation: they may have to stop for a few days. Most other medicines go on |
@@ -324,7 +324,7 @@ Read: NHS, [Recovering from a knee replacement](https://www.nhs.uk/tests-and-tre
 | On the card | Where it stands, and what the page says |
 |---|---|
 | Nothing heavy for 3 months with a new knee, no vacuuming, no carrying shopping | Recovering from a knee replacement, "Don't", last line: for the first 3 months |
-| With a new hip, nothing heavy until you are told that it is safe | Recovering from a hip replacement, "Don't", last line |
+| With a new hip, nothing heavy until your hospital says that you can | Recovering from a hip replacement, "Don't", last line: until you are told that it is safe. The page does not say who tells you. That it is the hospital is our reading |
 | Light jobs are fine sooner | Arthritis UK, "Household jobs" |
 | Sit down for them, use a trolley | Royal National Orthopaedic Hospital, "Sit for as many jobs as possible" |
 
@@ -338,7 +338,7 @@ Read: NHS, [Recovering from a knee replacement](https://www.nhs.uk/tests-and-tre
 
 | On the card | Where it stands, and what the page says |
 |---|---|
-| At least 6 weeks after a new hip or a full new knee, 3 weeks after a partial knee, and check with your doctor | Both NHS pages, "Do": at least 6 weeks, and 3 weeks for a partial knee |
+| At least 6 weeks after a new hip or a full new knee, at least 3 after a partial knee, and check with your doctor | Both NHS pages, "Do": at least 6 weeks. The page on knees names 3 weeks for a partial knee in the same sentence, so we read "at least" for both |
 | Check with your insurer | Arthritis UK, "Driving". The knee leaflet of North Bristol (see H07), "Driving and car travel" |
 | Tell the DVLA if you still can't drive after 3 months | GOV.UK, the first sentence: still unable to drive 3 months after an operation |
 | You must be able to do an emergency stop | Arthritis UK, "Driving". North Bristol, hip leaflet, "Driving" |
@@ -425,9 +425,9 @@ Read: Royal National Orthopaedic Hospital, [guide](https://www.rnoh.nhs.uk/patie
 | At least 6 weeks before a short flight | Royal National Orthopaedic Hospital, the same place: short flights after 6 to 8 weeks. North Bristol, hip leaflet, "Returning to full activities": if possible no air travel in the first six weeks. It makes no difference between short and long flights, and its knee leaflet says nothing about flying |
 | Long trips can cause a blood clot, more so if you are over 60 | NHS, DVT, "Who is more likely to get DVT": over 60, after surgery, and on journeys of more than 4 hours by plane, car or train. Royal Orthopaedic Hospital, the list of people at higher risk: over 60 too |
 | One leg throbs or swells: urgent GP appointment or 111. Hard to breathe, or your chest hurts: 999 or A&E | NHS, DVT, the list of symptoms and the two boxes under it. The same words as on H14 |
-| No study has settled this, and surgeons differ | Oputa, "Results", "Surgeons": 44 hip surgeons and 48 knee surgeons at 14 British hospital trusts named 14 to 180 days. The middle answer was 45 days for short flights and 90 days for long ones. "Discussion": the authors found no firm evidence for any waiting time |
+| No study shows how long to wait, and surgeons differ | Oputa, "Results", "Surgeons": 44 hip surgeons and 48 knee surgeons at 14 British hospital trusts named 14 to 180 days. The middle answer was 45 days for short flights and 90 days for long ones. "Discussion": the authors found no firm evidence for any waiting time |
 | Get up or stop about every hour, walk a little, drink water | NHS, DVT, "How to prevent DVT" and "Going on a long journey" |
-| Tell the airline and your insurer | Royal National Orthopaedic Hospital, "When can I fly?", last sentence |
+| Tell your airline and insurer | Royal National Orthopaedic Hospital, "When can I fly?", last sentence |
 | A new joint can set off airport alarms | Newcastle, "Flying", second paragraph. North Bristol, hip leaflet, the same place as above |
 
 Where hospitals differ: on long drives, North Bristol and Newcastle ask people only to stop often. The card names the hospital that asks for 3 months first, and then says what to do when a trip can't wait.
@@ -442,11 +442,13 @@ Read: NHS, [Recovering from a hip replacement](https://www.nhs.uk/tests-and-trea
 |---|---|
 | Avoid sex for 6 to 8 weeks after a new hip | NHS, "Recovering at home", the list "Do": 6 to 8 weeks for hips. Arthritis UK, hip page, "Sex": probably after about the same time. Newcastle, hip page, "Sexual activity": within several weeks, and the first six weeks are when a new hip is most at risk |
 | 4 to 6 weeks after a new knee, once you feel ready and without straining the knee | Newcastle, knee page, "Sexual activity": 4 to 6 weeks for knees |
-| Others set no time, and say when it is comfortable | North Bristol, hip leaflet, "Relationships". Royal National Orthopaedic Hospital, hips and knees, "Is it safe to have sex after my joint replacement?": yes, unless it hurts or the surgeon says otherwise |
+| Another hospital sets no time for a new knee: safe, unless it hurts or your surgeon says otherwise | Royal National Orthopaedic Hospital, "Is it safe to have sex after my joint replacement?" |
 | Lying on the back is more comfortable for many people with a new hip | Arthritis UK, hip page, "Sex" |
 | The hospital's therapists can advise you | Royal National Orthopaedic Hospital, the same place: talk to the therapy team. Arthritis UK, the same place: don't feel awkward about asking |
-| A new hip suddenly hurts very badly, or you can't stand on it, or the leg looks shorter or turned: 999 or A&E | Royal National Orthopaedic Hospital, "At home after hip replacement surgery", the signs of a hip that is out of place. Broken hip, the list of symptoms and the first box: 999 or A&E if you can't put weight on the leg. Each of these signs is enough alone. Why the card is stricter than the NHS page on hip pain stands at H02 |
+| A new hip suddenly hurts very badly, or you can't stand on that leg, or it looks shorter or turned: 999 or A&E | Royal National Orthopaedic Hospital, "At home after hip replacement surgery", the signs of a hip that is out of place. Broken hip, the list of symptoms and the first box: 999 or A&E if you can't put weight on the leg. Each of these signs is enough alone. Why the card is stricter than the NHS page on hip pain stands at H02 |
 | Don't drive there yourself | Broken hip, the note below the same box |
+
+Where hospitals differ: the answer of the Royal National Orthopaedic Hospital is for new hips too, and North Bristol's hip leaflet, under "Relationships", only says when you feel comfortable. The card says neither, because somebody with a new hip could read it as a yes. It keeps to the 6 to 8 weeks of the NHS.
 
 Left out: positions one by one. No page we read describes them. The NHS page on new knees and Arthritis UK's page on new knees say nothing about sex.
 
@@ -483,7 +485,7 @@ Read: Newcastle upon Tyne Hospitals, [knee](https://www.newcastle-hospitals.nhs.
 | A new knee clicks painfully, locks or gives way: 111 | NHS, Knee pain, the box about 111, fourth line |
 | See a GP if it is hard to lift the front of your foot | Foot drop, the box "See a GP if". The page names a new hip or knee among the causes |
 | A metal-on-metal hip that clicks: GP or hospital | NHS, Complications of a hip replacement, "Metal-on-metal hip replacements" |
-| A new hip suddenly hurts very badly, or you can't stand on it: 999 or A&E. Don't drive there yourself | The same words as on H25, with the same sources |
+| A new hip suddenly hurts very badly, or you can't stand on that leg: 999 or A&E. Don't drive there yourself | The same words as on H25, with the same sources |
 
 Left out: how many people have numb skin. No page gives a number. This card is about skin beside the scar. A whole leg that stays numb or gets weak after the injection in the back is another matter, and stands on H23.
 
@@ -498,7 +500,7 @@ Read: NHS, [How a knee replacement is done](https://www.nhs.uk/tests-and-treatme
 | They feel nothing from the waist down, and stay awake or doze | Both NHS pages: awake, with no feeling from the waist down. The hip page adds something to make you relaxed and sleepy. North Bristol, "The operation": some people prefer a light sleep |
 | Others are fully asleep | Both NHS pages: the other way is a general anaesthetic |
 | The anaesthetist talks it over with you first | Royal National Orthopaedic Hospital, anaesthetic options: on the morning of the operation. The anaesthetist decides in the end, after talking with you |
-| Your family may wait longer | Royal National Orthopaedic Hospital, guide, "The surgery": you may be away from the ward for longer, because you go to the recovery area first |
+| Your family may wait over 2 hours for news | The operation takes about 1 to 2 hours, see above. Royal National Orthopaedic Hospital, guide, "The surgery": you may be away from the ward for longer, because you go to the recovery area first |
 | You can't see the operation, and some hospitals let you listen to music | North Bristol, "The operation" |
 | Your health and any allergies count in the choice | Royal National Orthopaedic Hospital, anaesthetic options, "Your anaesthetic" |
 

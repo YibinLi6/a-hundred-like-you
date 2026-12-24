@@ -33,7 +33,7 @@ export const aboutOf = (joint, planned) => (planned ? NEW_IN[joint](dateOf(plann
  */
 export const CALLS = {
   knee: [["999", t`Chest pain, trouble breathing, a bad fall, can't stop shivering, or something feels seriously wrong`], ["111", t`Leg throbs or swells more, more pain, wound leaks, fever, the knee gives way, or anything else that can't wait`]],
-  hip: [["999", t`Chest pain, trouble breathing, a bad fall, can't stop shivering, sudden very bad hip pain, can't stand on it, or the leg looks shorter or turned`], ["111", t`Hip or leg throbs or swells more, more pain, wound leaks, fever, or anything else that can't wait`]],
+  hip: [["999", t`Chest pain, trouble breathing, a bad fall, can't stop shivering, sudden very bad hip pain, can't stand on that leg, or it looks shorter or turned`], ["111", t`Hip or leg throbs or swells more, more pain, wound leaks, fever, or anything else that can't wait`]],
   either: [["999", t`Chest pain, trouble breathing, a bad fall, can't stop shivering, or something feels seriously wrong`], ["111", t`Leg throbs or swells more, more pain, wound leaks, fever, or anything else that can't wait`]],
 };
 

@@ -64,8 +64,10 @@ The cards of these two websites are translated, too. Each file lies beside the E
 [`cards.es.json`](../sites/recovery/cards.es.json) and [`cards.zh.json`](../sites/recovery/cards.zh.json) about the
 first weeks at home, [`cards.es.json`](../sites/evidence/cards.es.json) and
 [`cards.zh.json`](../sites/evidence/cards.zh.json) about research. A line has the English text as it stands on the
-card, a colon, and the same text in the other language, with as many sentences. An AI wrote them and no person has
-checked them yet. The page says so on every card, and shows the English with one tap. Three things to know:
+card, a colon, and the same text in the other language, with as many sentences. An AI wrote them. In December 2026 a
+second AI, from another company, and an agent of ours, an AI as well, read all 55 cards in both languages against
+the English, and 134 places were changed. No person has checked them yet. The page says so on every card, and shows
+the English with one tap. Three things to know:
 
 - Never add or leave out a number, a "not" or whom to call. `npm test` holds each sentence against its English one.
 - The question at the end of a card goes on the visitor's list, and it has to fit somebody who asks for their

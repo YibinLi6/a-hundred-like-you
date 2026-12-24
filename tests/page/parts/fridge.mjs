@@ -220,11 +220,11 @@ export function fridge(world) {
     const { page } = await filled(t), month = page.getByRole("combobox", { name: "Month of the operation" });
     assert.equal(await month.locator("option:checked").innerText(), `March ${new Date().getMonth() > 2 ? new Date().getFullYear() + 1 : new Date().getFullYear()}`, "the one they told");
     await month.selectOption({ label: "I don't know yet" });
-    assert.deepEqual((await onPaper(page)).map(([time]) => time), ["Before it", "At first 2 weeks", "Weeks 2 to 6", "3 months", "6 months"]);
+    assert.deepEqual((await onPaper(page)).map(([time]) => time), ["Before it", "At first 2 weeks", "Weeks 2 to 6", "Weeks 6 to 12", "3 months", "6 months"]);
     assert.ok((await linesOnPaper(page)).includes("In May or June, sow beans, sunflowers and basil."));
     await month.selectOption(await month.locator("option", { hasText: "September" }).getAttribute("value"));
     const rows = await onPaper(page);
-    assert.deepEqual(rows.map(([time]) => time), ["August before it", "September first 2 weeks", "October weeks 2 to 6", "December after 3 months", "March after 6 months", "May after 8 months"]);
+    assert.deepEqual(rows.map(([time]) => time), ["August before it", "September first 2 weeks", "October weeks 2 to 6", "November weeks 6 to 12", "December after 3 months", "March after 6 months", "May after 8 months"]);
     assert.deepEqual(rows.at(-1).slice(1), ["After the last frost, sow beans, sunflowers and basil."]);
     await page.reload();
     await settled(page);
