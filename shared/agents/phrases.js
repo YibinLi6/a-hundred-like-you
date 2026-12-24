@@ -59,6 +59,16 @@ export function* stepsOf(all) {
   }
 }
 
+const LONG = new Set(); // patterns that nobody has needed yet
+/** Marks a pattern that takes a slow phone a while to make, so that whoever has time can make it before it is needed. */
+export const long = (pattern) => { LONG.add(pattern); return pattern; };
+/** Makes one of them. False when there is none left. */
+export function makeNext() {
+  const [pattern] = LONG;
+  if (pattern) quick(pattern);
+  return LONG.delete(pattern);
+}
+
 /** A text as phrases are compared with it, and where each of its characters stood: { text, at }. */
 export const readAs = remembering((text) => fold(text.replace(ELISION, " ")), () => PLAIN["們"]); // traditional.js brings that sign, with the first Chinese words
 export const plain = (text) => readAs(text).text;
