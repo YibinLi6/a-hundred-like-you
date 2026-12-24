@@ -109,8 +109,9 @@ h1, h2, h3, h4, p, ul, ol, dl, dt, dd, figure, blockquote, fieldset, legend { ma
 ul, ol { list-style: none; }
 h1, h2, h3, h4 { font-family: var(--display); font-weight: 640; line-height: 1.02; letter-spacing: -.02em; text-wrap: balance; }
 /* Chinese signs are as high as a line, so their lines stand further apart. A quotation mark that begins a line
-   doesn't push it in. */
+   doesn't push it in: where the font can't be trimmed, the mark that opens somebody's words is a Latin one. */
 :root:lang(zh) { text-spacing-trim: trim-start; }
+:root:lang(zh) :is(q, q > span:first-child, blockquote, [data-example])::before { font-family: Jost; }
 :root:lang(zh) :is(h1, h2, h3, h4, .t-poster, .t-title, .t-say, .t-head, .t-sub, .t-label, .btn, .switch button) { line-height: 1.2; }
 p, li, dd { text-wrap: pretty; }
 b, strong { font-weight: 700; }

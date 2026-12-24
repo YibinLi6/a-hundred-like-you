@@ -7,7 +7,7 @@ import { load, openVisit } from "./helpers/world.mjs";
 const { requestForDesk } = await load("sites/main/js/requests.js");
 const { learn } = await load("sites/main/js/sentences.js");
 const { learnAsks } = await load("shared/agents/asks.js");
-await learn("es");
+for (const code of ["es", "fr", "zh"]) await learn(code);
 await learnAsks();
 
 const KNEE = "I want to kneel in my garden again. It's my knee.";
@@ -24,6 +24,11 @@ test("a desk gets the visitor's own words, with the joint in front", async () =>
   assert.equal(await asked("Is it safe to kneel on a new knee? My friend was told never to.", "recovery"), "Is it safe to kneel on a new knee? My friend was told never to.", "they name it themselves");
   assert.equal(await asked("Which exercises help?", "evidence", { first: null }), "Which exercises help?", "nobody has said which joint");
   assert.equal(await asked("¿Cuándo puedo volver a conducir?", "recovery", { first: "Quiero volver a arrodillarme en el huerto. Me operan de la rodilla." }), "Prótesis de rodilla: ¿Cuándo puedo volver a conducir?");
+});
+
+test("the joint in front is set as the language sets it", async () => {
+  assert.equal(await asked("Quand pourrai-je conduire ?", "recovery", { first: "Je veux dormir. C'est mon genou, je vais avoir une prothèse." }), "Prothèse du genou : Quand pourrai-je conduire ?");
+  assert.equal(await asked("什么时候可以开车？", "recovery", { first: "我想在花园里跪下来种花。我要换膝关节。" }), "换膝关节：什么时候可以开车？");
 });
 
 test("what they mean goes along when their words don't name it", async () => {
