@@ -8,7 +8,7 @@ import { findCards } from "../../agents/cards.js";
 import { callsForHelp } from "../../agents/help.js";
 import { el, fill } from "../../ui/dom.js";
 import { textOf } from "../../ui/parts.js";
-import { canSay, capital, t } from "../../ui/translate.js";
+import { canSay, capital, spokenNow, t } from "../../ui/translate.js";
 import { NARROW } from "./narrow.js";
 import { aboutTrying } from "./notes.js";
 import { sowing } from "./sowing.js";
@@ -54,6 +54,7 @@ function shelf(page, { desk, element, list, situations = () => [], empty, unreac
   const { visit } = page;
   let goal = null;
   let answered = false; // until the desk has answered, nobody knows that it has nothing
+  let shownIn = null; // the language of the page by then. In every other one it says that the cards are in English
   const open = new Map(); // which cards the visitor has unfolded or folded up again, by reference
 
   /** A card in a single column shows its head, and one tap unfolds the rest. One that somebody asked for lies open. */
@@ -84,6 +85,7 @@ function shelf(page, { desk, element, list, situations = () => [], empty, unreac
 
   function show(question) {
     // A card the guide asked for stays in sight, also when it belongs to none of the goals.
+    shownIn = spokenNow();
     const fitting = visit.cards.filter((card) => card.desk === desk && card.joints.includes(question.joint)).filter((card) => isFor(question)(card) || !card.goal);
     fill(list, fitting.length ? [onlyInEnglish(page, fitting), draw(fitting, NARROW.matches ? fold : null)] : el("p", { class: "t-lead" }, empty(question)));
   }
@@ -96,7 +98,10 @@ function shelf(page, { desk, element, list, situations = () => [], empty, unreac
     for (const { ref } of shown) open.delete(ref);
     again();
   });
-  return { element, draw: ({ question }) => { if (goal !== question.id) load(question); } };
+  return { element, draw({ question }) {
+    if (goal !== question.id) load(question);
+    else if (shownIn !== spokenNow()) again();
+  } };
 }
 
 /** One piece of research: what was found, on whom, and what it does not show. `fold` puts all but its head behind a tap. */
