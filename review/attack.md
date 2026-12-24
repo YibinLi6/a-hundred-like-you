@@ -58,7 +58,7 @@ be taken out later. A new total without a patient would show exactly that patien
 | --- | --- | --- | --- |
 | Whoever writes the questions lets one leave out nearly all hospitals. | The "total" was one hospital's table, 264 patients. All checks were content. | Closed. The kit refuses such questions. | |
 | Real hospitals count people whose sex NHS England has blanked out. Anybody takes the public file away from the total. | About 205 of 16,021 blanks filled in. We had to make up the sex for this test. | Noise, or count them as "not known", as we do. | "What is blanked out in public must not be in an exact total." |
-| Anybody reads a hospital's own figure that is close to 0 or 100. | 1,155 of 13,729 are about 1 to 5 people, 129 about one. All 129 are right. | A small rule in the kit. Our desks would lose these figures. | "Close to 0 or 100, a figure can be about one person." |
+| Anybody reads a hospital's own figure that is close to 0 or 100. | 1,155 of 13,729 are about 1 to 5 people, 129 about one. All 129 are right. | A small rule in the kit. Our own desks could keep theirs, because their records are public. | "Close to 0 or 100, a figure can be about one person." |
 | Somebody who knows all other answers looks for one person behind weak noise. | With noise of 1, 99 of 100 guesses are right. With 5 it is 67, and 73 after a second round. | More noise, and worse figures for small groups. | The kit now says how often a guess is right. |
 | A hospital sends random numbers, by mistake or not. | They pass for a total 56 of 100 times if a table has two counts, never if it has 60. | One more count in each table that has to add up to 0. | "With few counts, nobody can tell a broken total from a real one." |
 | A hospital signs two versions, or the web host stays with last year's. | Each reader's check is content. Our page notices the host, not the hospital. | A public list of all versions. | "Compare the hash of `region.json` with another reader's." |
@@ -72,7 +72,7 @@ and a patient who objects. These sentences are in files that others look after:
 
 - `README.md`: "On its own each table is noise, so nobody has to be blanked out." Better: "On its own each table is
   noise. The total can still give people away, so real hospitals would blur it a little." The page *Check our work*
-  says the same as the first one.
+  also says that "nobody would have to be blanked out", and explains the blurring only much further down.
 - `sites/main/kit/js/life/steps.js`: "If one drops out, all start again with new keys." Better: "If one drops out,
   ask whether it has published. If it has, nobody may start again without it."
 - The same file and `docs/ARCHITECTURE.md`: "Nobody can tell from it who said what, unless all of them said the
