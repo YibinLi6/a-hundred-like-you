@@ -62,11 +62,8 @@ export class World {
    * :param region: { id, desks, counts } as Count.table has it, honest
    * :param wanted: the counts that the region has afterwards
    */
-  async lie({ id, desks, counts }, question, wanted) {
-    const address = `http://${id}.test/bundles/${question}.bin`, bytes = new Uint8Array(await (await this.fetch(address)).arrayBuffer()), was = await sha256(bytes);
-    const table = fromTableFile(partsOf(bytes, desks, counts.length)[0]);
-    bytes.set(toTableFile(table.map((number, cell) => number + wanted[cell] - counts[cell])));
-    const now = await sha256(bytes);
+  async lie(region, question, wanted) {
+    const address = `http://${region.id}.test/bundles/${question}.bin`, { bytes, was, now } = await lieIn(await (await this.fetch(address)).arrayBuffer(), region, wanted);
     this.break(address, () => bytes);
     this.break("http://main.test/epoch.json", (epoch) => Buffer.from(Buffer.from(epoch).toString().replace(was, now)));
   }
@@ -91,6 +88,14 @@ export class World {
   async #read({ origin, hostname, pathname }) {
     return this.made[origin]?.[pathname] ?? readFile(path.join(this.data, hostname.replace(".test", ""), pathname));
   }
+}
+
+/** The file with a region's tables after one of its desks has changed its own. :return: { bytes, was, now }, with the hash before and after */
+export async function lieIn(file, { desks, counts }, wanted) {
+  const bytes = new Uint8Array(file), was = await sha256(bytes);
+  const table = fromTableFile(partsOf(bytes, desks, counts.length)[0]);
+  bytes.set(toTableFile(table.map((number, cell) => number + wanted[cell] - counts[cell])));
+  return { bytes, was, now: await sha256(bytes) };
 }
 
 /** Puts the files of USUAL in place and names them in the region's list, as our build does. */
