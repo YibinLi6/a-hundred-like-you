@@ -2,11 +2,11 @@
 
 The recovery cards pass on official advice for England. For every card this page says which pages we read, when, and where on the page each statement stands. It also says what we left out. Checking one card should take about two minutes: follow the link, go to the heading named in the table, compare.
 
-**When we read.** We opened every page on 22 December 2026. On 23 December 2026, with the cards finished, we opened every one again and read it against its cards. No page had changed. Then a second reader, who had not seen the cards before, opened the pages and tried to prove the cards wrong. We read the pages behind every objection again on the same day and corrected ten cards: H01, H02, H04, H06, H09, H11, H14, H15, H16 and H22. On 24 December 2026 we added the cards from H23 on, and read each of their pages that day. The table at the end lists all the pages, with the date that each one gives for itself.
+**When we read.** We opened every page on 22 December 2026. On 23 December 2026, with the cards finished, we opened every one again and read it against its cards. No page had changed. Then a second reader, who had not seen the cards before, opened the pages and tried to prove the cards wrong. We read the pages behind every objection again on the same day and corrected ten cards: H01, H02, H04, H06, H09, H11, H14, H15, H16 and H22. On 24 December 2026 we added the cards from H23 on, wrote H04 anew, and read each of their pages that day. The table at the end lists all the pages, with the date that each one gives for itself.
 
 **How to find the place.** We name the heading on the page, or the first words of the coloured box. "Do" and "Don't" are the two lists on the pages about recovering.
 
-**Whom we follow.** The NHS website, nhs.uk, comes first. We add two hospitals and one charity: the Royal National Orthopaedic Hospital, North Bristol NHS Trust, North Tees and Hartlepool NHS Foundation Trust, and Arthritis UK. Where they say something else than nhs.uk, the card says that hospitals differ. The reader's own hospital always comes first.
+**Whom we follow.** The NHS website, nhs.uk, comes first. We add five hospitals or groups of hospitals and one charity: the Royal National Orthopaedic Hospital, North Bristol NHS Trust, North Tees and Hartlepool NHS Foundation Trust, Newcastle upon Tyne Hospitals, the Royal Orthopaedic Hospital in Birmingham, and Arthritis UK. Only one card, H24, also names a study: a survey in which surgeons said what they advise. Where they say something else than nhs.uk, the card says that hospitals differ. The reader's own hospital always comes first.
 
 **How we write.** The words on the cards are ours. "The NHS says" means that it stands on nhs.uk. All numbers and services (999, 111, A&E, GP) are those of England.
 
@@ -489,11 +489,14 @@ Left out: strong painkillers such as morphine. Newcastle asks people not to brin
 | NHS, DVT (deep vein thrombosis) | 30 April 2026 |
 | NHS, Enlarged prostate | 8 April 2025 |
 | NHS, Falls | 6 March 2025 |
+| NHS, Foot drop | 30 June 2025 |
 | NHS, General anaesthetic | 29 November 2024 |
 | NHS, Getting back to normal after surgery | 9 July 2024 |
 | NHS, Head injury and concussion | 29 May 2025 |
 | NHS, Hip pain in adults | 20 November 2025 |
 | NHS, Household gadgets and equipment to make life easier | 19 September 2024 |
+| NHS, How a hip replacement is done | 6 March 2024 |
+| NHS, How a knee replacement is done | 9 September 2026 |
 | NHS, Knee pain | 21 December 2023 (its next review was due on 21 December 2026) |
 | NHS, Moving, lifting and handling someone else | 29 April 2024 |
 | NHS, Paracetamol for adults | 24 March 2026 |
@@ -501,6 +504,7 @@ Left out: strong painkillers such as morphine. Newcastle asks people not to brin
 | NHS, Planning to leave hospital | 8 April 2026 |
 | NHS, Preparing for a hip replacement | 6 March 2024 |
 | NHS, Preparing for a knee replacement | 9 September 2026 |
+| NHS, Preparing for surgery | 9 July 2024 |
 | NHS, Pulmonary embolism | 15 October 2026 |
 | NHS, Recovering from a hip replacement | 6 March 2024 |
 | NHS, Recovering from a knee replacement | 9 September 2026 |
@@ -512,9 +516,14 @@ Left out: strong painkillers such as morphine. Newcastle asks people not to brin
 | NICE guideline NG157 | 4 June 2020 |
 | GOV.UK, Surgery and driving, and Taking sick leave | no date on the page |
 | Arthritis UK, Hip replacement surgery, and Knee replacement surgery | no date on the page |
+| Newcastle upon Tyne Hospitals, Knee replacement surgery | 25 June 2026 |
+| Newcastle upon Tyne Hospitals, Total hip replacement | 11 February 2026 |
 | North Bristol NHS Trust, hip leaflet | April 2024 |
 | North Bristol NHS Trust, knee leaflet | November 2024 |
 | North Tees and Hartlepool NHS Foundation Trust, Hip Replacement | 23 October 2023 (the leaflet's next review was due in September 2026) |
 | Royal National Orthopaedic Hospital, guide to hip and knee replacement | 19 November 2025 (its next review was due in June 2026) |
+| Royal National Orthopaedic Hospital, anaesthetic options for hip or knee | 1 May 2025 (its next review was due in May 2025) |
+| Royal Orthopaedic Hospital, Travel, surgery and deep vein thrombosis | no date on the page |
+| Oputa and others, Cureus, a survey of surgeons | 2023 |
 
 Several pages are past their own date for the next review. They were still the pages in use when we read them.
