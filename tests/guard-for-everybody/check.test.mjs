@@ -157,5 +157,5 @@ test("every reason is there in five languages, and in English for all others", (
 test("what the README says it does not do is true", () => {
   reads(SHOP, ["The speckled mug is £32.", "It is safe for the dishwasher.", "I have booked it for you.", "We have three shops.", "It costs 9."]);
   reads(CLUB, ["Sunday 16 January at 10.", "We start at quarter to ten.", "We are open on Monday.", "It is for free."]);
-  reads({ lasts: "PT1H30M", from: { day: 16, month: 1, year: 2027 } }, ["It takes [90 minutes].", "We start on [16 January]."]);
+  for (const from of [{ day: 16, month: 1, year: 2027 }, 1800093600]) reads({ lasts: "PT1H30M", from }, ["It takes [90 minutes].", "We start on [16 January]."]);
 });

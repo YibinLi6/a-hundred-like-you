@@ -66,13 +66,12 @@ node examples/build.mjs guarded-shop
 | what your visitor wrote | it is said as theirs: "With your £20 …" |
 
 When the guard is not sure, the figure stands: a true price that is crossed out harms you more than a wrong one that
-isn't. It reads English, German, French, Spanish and Italian. The reason comes in the language of your page
-(`<html lang="de">`).
+isn't. It reads English, German, French, Spanish and Italian. The reason comes in the `lang` of your page.
 
 All that your tools returned in this chat counts, and what your `.hocon` file tells the assistant. Does your
 assistant know more, for example the text of your page? Then say so: `guardAnswers(engine, { told: "…" })`.
 
-Give your numbers names that say what they are, such as `price`, `discount_percent`, `minutes` or `height_cm`. Then the
+Give your numbers names that say what they are, such as `price`, `percent`, `minutes`, `height_cm` or `left`. Then the
 guard can tell them apart: 45 minutes are no "£45".
 
 Without the toolkit, take the function itself:
@@ -80,10 +79,8 @@ Without the toolkit, take the function itself:
 ```js
 import { check } from "./guard/check.js";
 
-check("The mug is £11.99.", { results: [{ price: 14.5 }] });
-// [{ type: "text", text: "The mug is " },
-//  { type: "struck", text: "£11.99", why: "a price without a source" },
-//  { type: "text", text: "." }]
+check("It is £11.99.", { results: [{ price: 14.5 }] });
+// [{ type: "text", text: "It is " }, { type: "struck", text: "£11.99", why: "a price without a source" }, …]
 ```
 
 ## What it does not do

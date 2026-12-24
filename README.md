@@ -153,7 +153,7 @@ node --test tests/page/taps.test.mjs
 | [`review/`](review/) | [whether the figures can be trusted](review/statistician.md), [whether every sentence is true](review/claims.md), the attack on our own desks, with every program that was used, and what other readers found. All these readers were AI models. No person from outside has reviewed it yet |
 | [`worker/`](worker/) | the relay for our daily allowance |
 | [`docs/`](docs/) | [what it does and why](docs/PRODUCT.md), [how the parts fit](docs/ARCHITECTURE.md), [whether your mother can use it](docs/ACCESSIBILITY.md), [an AI's review of the kit's hiding](docs/KIT-REVIEW.md) |
-| [`examples/`](examples/) | two small websites of made-up clubs that ask ours. [The smallest](examples/garden-club/) has seven short files |
+| [`examples/`](examples/) | two small websites of made-up clubs that ask ours. [The smallest](examples/garden-club/) has seven short files. And [our guard for your own website](examples/guard/): it crosses out a price that your AI has made up |
 | [`data/`](data/) | the 256 hospitals: their names, towns and regions |
 | [`tools/`](tools/) | what downloads, builds, serves, checks and publishes. [Its README](tools/README.md) names every program |
 | [`tests/`](tests/) | the tests, among them whole visits in a real browser |
