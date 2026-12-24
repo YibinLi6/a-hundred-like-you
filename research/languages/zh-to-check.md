@@ -42,14 +42,14 @@ To see them in place, write your first message on the page in Chinese.
 | 15 | It is what happened to other people, not a forecast for you. | 这是其他人的情况，不是对您的预测。 |
 | 16 | What went wrong for some: trouble with the wound, trouble passing water, a reaction to a drug, back in hospital | 有些人遇到的问题：伤口出问题、小便有问题、对药物有不良反应、又住过院 |
 | 17 | The hospital does not run this desk and has not checked it. | 这个网页不是医院做的，医院也没有检查过。 |
-| 18 | What follows is in English. Ask the guide, and it tells you what it says. | 下面的内容是英文。可以问助手，它会告诉您里面说了什么。 |
+| 18 | Translated by an AI. No person has checked it. | 由人工智能（AI）翻译，还没有人检查过。 |
 
 ## Signs that can't wait
 
 | | English | 中文 |
 |---|---|---|
 | 19 | Call 999 or go to A&E if it gets hard to breathe, or you are breathing very fast. | 如果出现下面的情况，请拨打999或去急诊（A&E）：呼吸变得困难，或呼吸非常快。 |
-| 20 | You are confused or not making sense, or your speech is slurred. | 神志不清、说话没有条理，或口齿不清。 |
+| 20 | You are confused or not making sense, or your speech is slurred. | 神志不清、说胡话，或口齿不清。 |
 | 21 | One leg, often the calf, swells more than before, feels hot, or turns red, blue or darker. | 一条腿（常常是小腿肚）比之前更肿、摸起来发热，或变红、变青、颜色变深。 |
 | 22 ** | You mentioned chest pain. If that is happening now, call 999 or go to A&E. Don't drive yourself. | 您提到了胸痛。如果现在就有这种情况，请拨打999或去急诊（A&E）。不要自己开车。 |
 | 23 ** | To somebody who wrote of wanting to die: Please talk to someone now. Please don't stay alone with this. | 请现在就找人谈谈。请不要一个人扛着。 |

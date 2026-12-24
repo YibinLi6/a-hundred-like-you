@@ -1,7 +1,8 @@
-import { readFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { catalogueHash } from "../kit/lib/catalogue.js";
 import { checkRegionFile, FORMAT, parseFile } from "../kit/lib/region.js";
+import { textsOn } from "../shared/agents/card-texts.js";
 import { inRoot, sha256 } from "./files.mjs";
 import { REGIONS } from "./regions.mjs";
 
@@ -11,8 +12,8 @@ import { REGIONS } from "./regions.mjs";
  *
  * :param data: the folder with the nine regions, from build-desks.mjs
  * :param out: the folder with what is built so far. In a region's site, our build has named the files
- *   it added in the list of desks, so that list counts before the one in `data`. The cards and the plans of
- *   the two partner desks are there, too
+ *   it added in the list of desks, so that list counts before the one in `data`. The cards of the two
+ *   partner desks, what these say in other languages and their plans are there, too
  * :param ages: the text of ages.json, from ages.mjs
  */
 export async function epochFile({ data, origins, out, catalogue, ages }) {
@@ -25,10 +26,19 @@ export async function epochFile({ data, origins, out, catalogue, ages }) {
     const pins = Object.fromEntries(Object.entries(bundles).map(([question, { bin }]) => [question, bin]));
     return { id, name, origin: origins.desks[id], epoch, noise, desks: desks.length, sha256: sha256(file), bundles: pins };
   }));
-  const cards = {}, plans = {};
-  for (const partner of ["evidence", "recovery"]) for (const [pins, name] of [[cards, "cards.json"], [plans, "plan.json"]]) {
-    const file = await built(partner, name);
-    if (file) pins[partner] = { url: `${origins[partner]}/${name}`, sha256: sha256(file) };
+  const cards = {}, plans = {}, translated = {};
+  for (const partner of ["evidence", "recovery"]) {
+    const pin = (name, file) => ({ url: `${origins[partner]}/${name}`, sha256: sha256(file) });
+    const [shelf, plan] = await Promise.all(["cards.json", "plan.json"].map((name) => built(partner, name)));
+    if (shelf) cards[partner] = pin("cards.json", shelf);
+    if (plan) plans[partner] = pin("plan.json", plan);
+    const texts = shelf ? [JSON.parse(shelf)].flat().flatMap(textsOn) : [];
+    for (const name of await readdir(path.join(out, partner)).catch(() => [])) {
+      if (!/^cards\.[a-z]{2}\.json$/.test(name)) continue;
+      const file = await built(partner, name), known = JSON.parse(file);
+      // `whole` says whether every text of its cards is there: before a yes, the page tells in which language the answer will be.
+      (translated[path.basename(name, ".json")] ??= {})[partner] = { ...pin(name, file), whole: texts.every((text) => Object.hasOwn(known, text)) };
+    }
   }
   const epoch = {
     format: FORMAT,
@@ -39,6 +49,7 @@ export async function epochFile({ data, origins, out, catalogue, ages }) {
     regions,
     cards,
     plans,
+    ...translated, // "cards.es", "cards.zh"
   };
   return `${JSON.stringify(epoch, null, 1)}\n`;
 }

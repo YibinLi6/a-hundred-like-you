@@ -57,6 +57,57 @@ test("cards of two desks don't wait for each other", async () => {
   assert.deepEqual(visit.cards.map(({ ref }) => ref), ["H03"]);
 });
 
+/** A visit on a page in Spanish. `translated(desk)` stands for what a desk sends when it is asked what its cards say in that language. */
+async function inSpanish(translated) {
+  const world = await withKneeling(), language = { code: "es", sentences: {} }, asked = [], heardOf = [];
+  world.partners.translated = async (desk, code) => {
+    asked.push(`${desk} ${code}`);
+    return translated(desk);
+  };
+  world.visit.finder.language = "es";
+  await world.visit.speak(language);
+  world.visit.on("change", ({ what }) => heardOf.push(what));
+  return { ...world, language, asked, heardOf };
+}
+async function timeOf(work) {
+  const from = performance.now();
+  await work();
+  return performance.now() - from;
+}
+
+test("a card waits a moment for its translation, is there without it, and is drawn again when that comes", async () => {
+  let send;
+  const comes = new Promise((resolve) => { send = resolve; });
+  const { visit, asked, heardOf, language } = await inSpanish(() => comes);
+  assert.deepEqual(asked, [], "nobody has asked a desk for a card yet");
+  const time = await timeOf(() => visit.showCards(["E07"]));
+  assert.ok(time > 1000 && time < 3000, `${time} ms`);
+  const [{ title }] = visit.cards;
+  assert.deepEqual([asked, heardOf, visit.translationOf(title)], [["evidence es"], ["cards"], undefined]);
+  send({ [title]: "Una clase para arrodillarse" });
+  await new Promise(setImmediate);
+  assert.deepEqual([heardOf, visit.translationOf(title), language.sentences[title]], [["cards", "translation"], "Una clase para arrodillarse", "Una clase para arrodillarse"]);
+  assert.ok(await timeOf(() => visit.showCards(["E11"])) < 500, "the next one doesn't have to wait");
+  assert.deepEqual(heardOf, ["cards", "translation", "cards"]);
+});
+
+test("a translation that can't be had is asked for once for an answer, and again for the next one", async () => {
+  const { visit, asked, heardOf } = await inSpanish(async () => { throw new Error("404"); });
+  assert.ok(await timeOf(() => visit.showCards(["E07", "E11"])) < 500);
+  assert.deepEqual([visit.cards.length, asked, heardOf], [2, ["evidence es"], ["cards"]]);
+  await visit.showCards(["E07"]);
+  assert.deepEqual(asked, ["evidence es", "evidence es"]);
+});
+
+test("neither the signs that need a call nor another language of the page wait for a translation", async () => {
+  const { visit, partners, asked } = await inSpanish(() => new Promise(() => {})), { card } = partners;
+  partners.card = async (ref) => (ref === "H01" ? { ref, desk: "recovery", title: "Signs that need a call", when: "urgent", joints: ["knee"], goals: [] } : card.call(partners, ref));
+  assert.ok(await timeOf(() => visit.showCards(["H01", "H03"])) < 500, "nor what comes with these signs");
+  assert.deepEqual(visit.cards.map(({ ref }) => ref), ["H01", "H03"]);
+  assert.ok(await timeOf(() => visit.speak({ code: "zh", sentences: {} })) < 500);
+  assert.deepEqual(asked, ["recovery es", "recovery zh"]);
+});
+
 /** What the page keeps of a visit with a card, a hospital and a sheet, and the visit itself. */
 async function beforeAReload() {
   const world = await withKneeling(), { visit } = world;

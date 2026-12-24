@@ -89,29 +89,39 @@ export function withoutAi(world) {
     assert.equal(await textOf(page, "#ai"), "Set up the AI guide");
   });
 
-  for (const [speaks, how] of [["es", "in Spanish"], [null, "that stayed in English"]]) {
-    test(`somebody who writes in Spanish learns which words are English and why, on a page ${how}`, async (t) => {
+  // The desks send what their cards say in Spanish, too. Where that doesn't come, the guide says why it is English.
+  for (const [speaks, how, isGone] of [["es", "in Spanish"], [null, "that stayed in English"], ["es", "in Spanish, without the desks' translation", true]]) {
+    test(`somebody who writes in Spanish ${isGone ? "learns which words are English and why" : "hears in Spanish what both desks know"}, on a page ${how}`, async (t) => {
       const said = "Quiero dormir mejor con una cadera nueva. Vivo sola.", why = "Esto está en inglés. Sin una IA no puedo traducirlo.";
       const page = await open(t, "hip-night", {
-        told: [["alone", "Vivo sola"]], words: [said], transcript: [{ who: "visitor", text: said, at: "2026-12-23T12:00:00.000Z" }],
-        before: (page) => speaks && page.addInitScript((code) => { if (top === window && location.host) sessionStorage.setItem("hundred-language", code); }, speaks),
+        told: [["alone", "Vivo sola"]], words: [said], transcript: [{ who: "visitor", text: said, at: "2026-12-23T12:00:00.000Z" }], ...(isGone && { expected: /ERR_FAILED/ }),
+        before: async (page) => {
+          if (speaks) await page.addInitScript((code) => { if (top === window && location.host) sessionStorage.setItem("hundred-language", code); }, speaks);
+          if (isGone) await page.context().route("**/cards.es.json", (route) => route.abort());
+        },
       });
       await askBoth(page);
       await scene(page, "found");
-      await caption(page);
-      assert.equal(await textOf(page, "#guide .sub"), why, "the guide doesn't say again what stands on the papers");
-      const titles = await page.locator("#found .from-site .leaf:first-child h3").allInnerTexts(), line = page.locator("body > .voice p", { hasText: why });
+      const links = await page.locator("#found .sign a").evaluateAll((all) => all.map(({ href }) => new URL(href).pathname));
+      assert.deepEqual(links, speaks ? ["/es", "/es"] : ["/", "/"], "the desks' own pages are read in the language of this one");
+      const titles = await page.locator("#found .from-site .leaf:first-child h3").allInnerTexts(), line = page.locator("body > .voice p", { hasText: isGone ? why : "Nuestra página sobre la recuperación dice:" });
       await line.waitFor({ state: "attached" });
-      const { english, others } = await line.evaluate((one) => {
-        const marked = [...one.querySelectorAll("[lang=en]")], rest = one.cloneNode(true);
-        for (const part of rest.querySelectorAll("[lang=en]")) part.remove();
-        return { english: marked.map(({ textContent }) => textContent).join(" "), others: rest.textContent };
-      });
-      assert.match(others, /^Nuestra página sobre la recuperación dice:/);
-      if (speaks) {
-        assert.ok(titles.length === 2 && titles.every((title) => english.includes(title)), `${titles.join(" | ")}: ${english}`);
-        assert.doesNotMatch(others, /\b(the|and|with|after)\b/i);
+      if (isGone) {
+        await caption(page);
+        assert.equal(await textOf(page, "#guide .sub"), why, "the guide doesn't say again what stands on the papers");
       }
+      // Each word as a screen reader takes it: in the language of the nearest element that names one.
+      const { en: english, es: spanish } = await line.evaluate((one) => {
+        const heard = { en: "", es: "" }, words = document.createTreeWalker(one, NodeFilter.SHOW_TEXT);
+        while (words.nextNode()) heard[words.currentNode.parentElement.closest("[lang]").lang.slice(0, 2)] += words.currentNode.data;
+        return heard;
+      });
+      assert.match(spanish, /^Nuestra página sobre la recuperación dice:/);
+      assert.doesNotMatch(spanish, /\b(the|and|with|after)\b/i);
+      // The titles are as they stand on the papers. On a page that stayed in English that is all the English there is.
+      assert.ok(titles.length === 2 && titles.every((title) => (speaks && !isGone ? spanish : english).includes(title)), `${titles.join(" | ")}: ${english} / ${spanish}`);
+      if (speaks && !isGone) assert.equal(english, "");
+      if (!speaks) assert.equal(titles.reduce((rest, title) => rest.replace(title, ""), english).replace(/[\s().]/g, ""), "");
       const list = await listOf(page);
       if (speaks) assert.match(list, /localhost:\d+, \d+ caracteres .* No ha intervenido ninguna IA\. /);
     });

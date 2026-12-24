@@ -24,6 +24,7 @@ import { missingIn } from "./missing.mjs";
 import { originsOf, sitesOf } from "./origins.mjs";
 import { preload } from "./preload.mjs";
 import { REGIONS } from "./regions.mjs";
+import { signsFiles } from "./signs.mjs";
 
 const RUNTIME = inRoot("vendor", "skills", "agentify-website", "runtime");
 /** How a site or one of its pages is made is for us, not for visitors. */
@@ -100,20 +101,9 @@ class Work {
         const ages = await agesFile(shared.catalogue);
         await writeFile(path.join(out, "ages.json"), ages);
         await writeFile(path.join(out, "epoch.json"), await epochFile({ data, origins: this.origins, out: this.out, catalogue: shared.catalogue, ages }));
-        await writeFile(path.join(out, "signs.json"), `${JSON.stringify(await this.signs(), null, 1)}\n`);
+        for (const [name, lines] of Object.entries(await signsFiles(this.sites))) await writeFile(path.join(out, name), `${JSON.stringify(lines, null, 1)}\n`);
       },
     });
-  }
-
-  /**
-   * The signs after an operation that need a call to 999 or 111, from the cards of the recovery desk. The page shows
-   * them to everybody. So the main site has them in a file of its own, and asks no other website for them.
-   */
-  async signs() {
-    const file = path.join(this.sites, "recovery", "cards.json");
-    if (!(await exists(file))) return [];
-    const urgent = (await readJson(file)).filter(({ when }) => when === "urgent");
-    return urgent.map(({ ref, joints, title, signs, limits, source, year, url }) => ({ ref, joints, title, signs, limits, source, year, url }));
   }
 
   region({ region: { id, name }, data, shared }) {
