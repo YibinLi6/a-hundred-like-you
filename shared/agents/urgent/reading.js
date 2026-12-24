@@ -4,8 +4,8 @@
 // An everyday phrase takes away its own words, and never the rest of a message: "I've had a bad knee for years,
 // and today I'm out of breath" is about today. So what takes a sign away has to stand in the same clause.
 //
-// Some lines have a job of their own: idioms (it means something else altogether), quiet (it only
-// sounds like a sign), no, noAfter, turn (a new thought starts), goesOn (those of them that explain
+// Some lines have a job of their own: honest ("to be honest" goes before anything is read, for "getting up to be
+// honest" is no getting up to do something), idioms (it means something else altogether), quiet (it only sounds like a sign), no, noAfter, turn (a new thought starts), goesOn (those of them that explain
 // what stands before), past, lately, asks, asksAfter, howTo and maybe (it is a question or a fear).
 //
 // A strict reading leaves nearly all of that out. "How do I stop this chest pain?" is a question, and
@@ -78,7 +78,13 @@ export class Reading {
     // A fear among the idioms ("afraid of a stroke") stays for an ordinary reading: the line asks knows what it means.
     const isAsked = (phrase) => !isStrict && this.#has("asks", phrase);
     const without = (text, line) => (phrasesOf(words, line) ? text.replace(phrasesOf(words, line), (phrase, ...rest) => (isAsked(phrase) ? phrase : gapsOf(phrase, rest))) : text);
-    this.text = (isStrict ? ["idioms"] : ["idioms", "quiet"]).reduce(without, sentences.map(inClauses).join(" . "));
+    this.text = (isStrict ? ["idioms"] : ["idioms", "quiet"]).reduce(without, sentences.map((sentence) => this.#plainly(inClauses(sentence))).join(" . "));
+  }
+
+  // A sentence without "to tell you the truth" and the like, and without the commas around it.
+  #plainly(sentence) {
+    const honest = phrasesOf(this.#words, "honest");
+    return honest && sentence.search(honest) >= 0 ? sentence.replace(honest, "").split("/").map((clause) => clause.trim().replace(/ +/g, " ")).filter(Boolean).join(" / ") : sentence;
   }
 
   // Where the phrases of a line stand: [{ from, to, gaps }], in the whole text unless another one is given.

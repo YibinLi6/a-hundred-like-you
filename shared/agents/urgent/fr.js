@@ -3,6 +3,7 @@ const words = {
   who: "maman/papa/mère/père/mari/femme/mamie/papi/mémé/pépé/voisin/voisine/compagnon/compagne/conjoint/conjointe/frère/sœur | soeur/fils/fille/tante/oncle/ami/amie/cousin/cousine/collègue | grand/belle/beau mère/père",
   pills: "cachets/comprimés/médicaments/somnifères/antidouleurs/doliprane/paracétamol/morphine/codéine/tramadol",
   stroke: "AVC/infarctus | crise cardiaque | attaque cérébrale",
+  honest: "pour être/etre honnête/franc/franche/sincère | à vrai dire | à dire vrai | franchement/honnêtement/sincèrement | en toute honnêteté/franchise | si je suis honnête | pour tout vous/te dire | pour ne rien vous/te cacher | je vous/t'/t avoue que | je vous/t'/t avoue | j'avoue que | j'avoue",
   idioms: `
     meurs/mourir/mourrais/morte/mort de/d'/pour/avant/sans | grand air | tombé* amoureuse/amoureux/malade | vivre en/seul/seule/avec/comme/ici/sans/ainsi/chez/près/loin/normalement/longtemps/mieux/ma/mon | à couper le souffle | coupe le souffle/les jambes | étouffe/suffoque de chaleur/rire | étouffe sous | ça manque d'air
     en finir avec ce/cette/ces/mon/mes/le/les | en finir une bonne fois | tuer/tue/tué à/au/dans/en/sur/avec/ma/mon | couper les ongles/cheveux/pieds | fend/brise le cœur | qu'est-ce qu'un/qu'une/que | risque/risques/danger/danger/probabilité d'un/d'une/de/d'AVC/d'infarctus | peur d'un/d'une/d'avoir/de/que
@@ -95,9 +96,9 @@ const words = {
     saigne … énormément/abondamment/partout/flots | sang partout | hémorragie | sang … gicle/flots | sang … coule partout | gicle/pisse … sang | mare/flaque de sang | trempé … sang | plein de sang | perd/perds … beaucoup/énormément/plein de sang | saign* … arrête pas/plus | saign* … arrêter pas/plus | arrête pas/plus … saigner | @cant … arrêter … sang/saignement/hémorragie | trempé*/imbibé*/couvert* … sang | sang … trempé*/imbibé*`,
   blood: "saign*/sang",
   nonstop: "arrête pas/plus | s'arrête pas/plus | @cant … arrêter | sans arrêt",
-  fall: "tombé*/chute/glissé/trébuché | @who est par terre | cassé la figure/gueule | gamelle/vautré* | suis/est … par terre | suis/est … au sol",
+  fall: "tombé*/chute/glissé/trébuché | @who est par terre | cassé la figure/gueule | gamelle/vautré* | suis/est … par terre | suis/est … au sol | raté/loupé/manqué une/la marche",
   cantGetUp: "@cant … relever/lever/debout | par terre",
-  cantStand: "@noWeight | @cant … marcher/debout/bouger",
+  cantStand: "@noWeight | @cant … marcher/debout/bouger | impossible de tenir/marcher/poser",
   noWeight: "@cant … appuyer/poser | tient/porte/supporte plus",
   hurtHead: "cogné*/tapé/heurté/mal/blessé* … tête/cou/nuque",
   story: "radio",
@@ -126,7 +127,9 @@ const words = {
     veux/veut/vais/envie/pense/pensé … me/se tuer/supprimer/pendre/noyer/suicider | je me tue | fin à mes/ses jours | fin à ma/sa vie | m'ôter/s'ôter/m'enlever/s'enlever la vie | me/se donner la mort | plus/pas … peine/raison/sens … vivre/~ | à quoi bon vivre/~ | sert … vivre/~ | me foutre en l'air
     veux/veut plus être là | plus envie d'être là | me/se jeter/jette/jetterais par la/une fenêtre | me/se jeter/jette/jetterais du/d'un … balcon/pont/toit/immeuble | me/se jeter/jette/jetterais sous … train/métro/voiture/bus/camion | sauter par la/une/ma fenêtre | sauter du/d'un/depuis … balcon/pont/toit | lettre d'adieu`,
   noWaking: "m'endormir et ne … réveiller | m'endormir pour toujours | m'endormir et … plus | voudrais/aimerais/espère/veux/souhaite … ne plus/pas/jamais … réveiller | ne plus jamais me réveiller",
-  wantsNoWaking: "veux/voudrais/aimerais plus jamais … réveiller | veux/voudrais/aimerais ne plus jamais … réveiller",
+  noPoint: "vois/voit/voyais/trouve plus/pas … intérêt/sens/but/utilité | plus rien n'a … sens | rien n'a plus … sens | tout ça/cela n'a plus … sens | a quoi bon",
+  ofWhat: "intérêt/sens/but/utilité de/d'/du/des/à/dans … faire/refaire/la/le/les/une/un/cette/ce/ces/mes/mon/ma/prendre/aller/attendre/opér* | quoi bon faire/refaire/prendre/aller/attendre/une/un/cette/ces/les/la/le/des | continuer la/le/les/mes/ces/cette/à/de | tôt | file/queue",
+  wantsNoWaking: "veux/voudrais/aimerais plus jamais … réveiller | veux/voudrais/aimerais ne plus jamais … réveiller | veux/voudrais/aimerais plus me réveiller",
   anaesthetic: "anesthésie/opération/bloc/intervention",
   wakeWith: "réveiller avec/de/à/en/toutes/la/pendant/durant/tôt/chaque/au/dans",
   harm: `
@@ -134,9 +137,12 @@ const words = {
     ouvert/ouvrir les veines | je me coupe les/aux bras/poignets/cuisses/veines | lame/rasoir … bras/poignet/poignets`,
   hurtsSelf: "veux/veut/envie/pense … me/se faire du mal | je me fais du mal",
   byAccident: "jardin*/cuisine/escalier*/exercice*/agenou*/genou/hanche/dos/baisse/tomb*/chute/kiné/porter/douche/baignoire/couteau",
+  emptied: "espère … ne pas/plus … réveiller | mieux/tranquilles/soulagés … sans moi | sans moi … mieux/tranquilles | sert/sers plus à rien | bon/bonne plus à rien | plus bon/bonne à rien | assez vécu | vécu assez | me reste … rien/personne | fais/fait quoi encore là/ici | fais/fait encore là/ici | plus … raison de continuer",
+  held: "plus rien … me retient/retienne",
+  daily: "genou*/hanche*/jambe*/cartilage/douleur*/mal/opér*/canne*/béquille*/cuisine*/liste/écran/page/formulaire/nuit*/piqûre*/infiltration*/exercice*/traitement*/prothèse*/jardin",
   despair: `
     veux/voudrais/voudrait/aimerais que … tout … s'arrête/arrête/finisse/termine/fini | marre/fatigué*/assez de vivre/~ | marre/fatigué*/assez de la/cette vie | vois/voit plus/pas … issue/d'issue | aucune issue
-    mieux sans moi | plus rien … vivre | personne n'a plus besoin de moi | plus personne n'a besoin de moi | suis … un poids/fardeau pour tous/tout | suis qu'un poids/fardeau | suis … une charge pour tous/tout`,
+    mieux sans moi | plus rien … vivre | personne n'a plus besoin de moi | plus personne n'a besoin de moi | suis … un poids/fardeau pour tous/tout | suis qu'un poids/fardeau | suis … une charge pour tous/tout | pense/pensé/penser/songe/songé/parlé … en finir | plus goût à vivre/rien | plus goût à la vie | m'endormir … pour toujours/de bon | dormir pour toujours | Dieu/Seigneur … prenne/rappelle/reprenne/prendre/rappeler/reprendre | attends/attend la mort | attends/attend de mourir | plus que la mort | à quoi je sers | veux/voudrais disparaître | veux/voudrais/voudrait/veut partir pour de bon | quitter ce monde | plus … raison de vivre | si je n'étais plus là`,
 
   cantGoOn: "peux/peut plus continuer | peux/peut plus tenir",
   withWhat: "continuer/tenir à/avec/comme/ainsi/mes/mon/ma/le/la/les/de/sans/ce/cette/debout",
@@ -146,7 +152,7 @@ const words = {
   thinners: "anticoagulant*/coumadine/previscan/warfarine/eliquis/xarelto/apixaban/rivaroxaban/dabigatran/edoxaban/clopidogrel/plavix",
   clot: "crois/pense/dirait/peut-être … phlébite/caillot/embolie",
   soreLeg: "jambe/jambes/mollet/mollets … gonfl*/enfl*/mal/douloureu*/rouge/chaud* | mal/gonfl*/enfl* … jambe/jambes/mollet/mollets",
-  leg: "mollet … gonfl*/enfl*/rouge/chaud/dur | mal … mollet … hier | mollet … mal … hier/matin/nuit | une jambe … gonfl*/enfl*/grosse | jambe … gonfl*/enfl* … mal/rouge/chaude | jambe … doublé/double/triplé | jambe … rouge … dure/tendue/chaude/mal | jambe … dure … rouge",
+  leg: "mollet … gonfl*/enfl*/rouge/chaud/dur | mal … mollet … hier | mollet … mal … hier/matin/nuit | une jambe … gonfl*/enfl*/grosse | jambe … gonfl*/enfl* … mal/rouge/chaude | jambe … doublé/double/triplé | jambe … rouge … dure/tendue/chaude/mal | jambe … dure … rouge | bas de la/ma/sa jambe … rouge/gonfl*/douloureu*/dur/chaud | sous le genou … gonfl*",
   throbs: "crampe* … mollet/jambe | mollet/jambe … crampe*/lance/bat",
   hotJoint: "hanche … gonfl*/enfl* … chaude/rouge | hanche … chaude/rouge … gonfl*/enfl*",
   swollenJoint: "genou/hanche … gonfl*/enfl*/rouge/chaud*",

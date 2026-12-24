@@ -3,6 +3,7 @@ const words = {
   who: "madre/padre/mamá/papá/marido/mujer/esposa/esposo/pareja/hermano/hermana/hijo/hija/tío/tía/abuelo/abuela/suegro/suegra/cuñado/cuñada/primo/prima/vecino/vecina/amigo/amiga",
   stroke: "ictus/infarto/derrame | ataque al corazón | ataque cardíaco/cerebral",
   pills: "pastillas/calmantes/analgésicos/comprimidos/cápsulas/paracetamol/morfina/ibuprofeno/medicación/medicinas",
+  honest: "la verdad es que | la verdad | si te/le/os soy sincera/sincero/honesta/honesto | para ser sincera/sincero/honesta/honesto/franca/franco | a decir verdad | sinceramente/honestamente/francamente",
   idioms: `
     muero/muerto/muerta/muertos/morir/morirme/moría/muriendo de/por | me mata/matan/mato a | me mato/mate/matarme/matar en/por/con/bajando/subiendo/cayendo | me va a matar | aire libre/fresco/puro/acondicionado | calor asfixiante | ahogo/asfixio/ahoga de calor/risa/pena | ahogo en un vaso | aire/aliento de la/tanta/tanto risa/emoción/reír
     vivir así/en/sola/solo/con/sin/cerca/lejos/pendiente/de/como/donde/aquí/allí/mejor/bien/tranquila/tranquilo/una/mi/la/muchos | cortarme las uñas | cortarme el pelo/césped | parte/rompe el corazón | con el corazón | vuelco el corazón
@@ -99,7 +100,7 @@ const words = {
   fall: "caí/cayó/caído/caída/caerme/caerse/tropecé/tropezó/tropezado/resbalé/resbaló/resbalado | madre/padre/marido/mujer está en el suelo | trompazo/batacazo/costalazo/porrazo/leñazo | estoy/estamos/está/sigue … en el suelo",
   cantGetUp: "@cant … levantar* | en el suelo | @cant … ponerme en pie | no hay manera/forma de ponerme/levantar*/incorporarme",
   cantStand: "@noWeight | @cant … andar/caminar/pisar/mover*/pie",
-  noWeight: "@cant … apoyar* | @cant … poner/cargar … peso | no me/le aguanta/sostiene",
+  noWeight: "@cant … apoyar* | @cant … poner/cargar … peso | no me/le aguanta/sostiene | no me/se sostengo/sostiene/tengo/tiene en/de pie",
   hurtHead: "golpe*/golpeó/dado/di/dio/daño/duele/sangra* … cabeza/cuello | cabeza … sangra*/golpe*",
   thinners: "anticoagulante*/sintrom/acenocumarol/warfarina/apixaban/rivaroxaban/edoxaban/dabigatran/clopidogrel/eliquis/xarelto",
   numb: "entumecid*/hormigue* | pierna/pie … dormida/dormido | no siento/siente la/el/nada",
@@ -116,8 +117,7 @@ const words = {
   cantMoveIt: "@cant … mover/moverla/moverlo/moverse",
   dying: "me estoy muriendo | creo/siento que me muero/estoy | creo/parece que se muere | creo/parece que se está muriendo",
   ambulance: `
-    necesito/necesitamos/necesita una ambulancia | manden/mande/mándenme/envíen/envíe/llamen/llame/pidan/pida … ambulancia/999/112 | pueden/puede/podrían/podría llamar/mandar/enviar/pedir … ambulancia
-    ambulancia ya/rápido/urgente/favor | es una emergencia/urgencia`,
+    necesito/necesitamos/necesita una ambulancia | manden/mande/mándenme/envíen/envíe/llamen/llame/pidan/pida … ambulancia/999/112 | pueden/puede/podrían/podría llamar/mandar/enviar/pedir … ambulancia | ambulancia ya/rápido/urgente/favor | es una emergencia/urgencia`,
   badlyWrong: "algo … muy/va mal | algo … grave | algo no va/anda/está bien | encuentra/siente muy mal | encuentro/encuentra/siento/siente fatal | la/lo veo … mal/fatal | madre/padre/marido/mujer no está … bien",
   unwell: "mal/fatal/mareada/mareado/mareo/mareos/náuseas/vomit*",
   die: `
@@ -126,6 +126,8 @@ const words = {
     quitarme/quitarse la vida | quitarme/quitarse de en medio | acabar con mi/su vida | acabar con todo | no … sentido … vivir/viva/vivo/viviendo | no tiene/veo/encuentro/le sentido ~ | no merece/vale la pena vivir/seguir | para qué … vivir/viviendo/vivo/viva | para qué ~
     tirarme/tirarse/lanzarme/arrojarme/saltar por/desde/de/al/a el/la/un/una/las balcón/ventana/puente/azotea/tejado/vías/tren | tirarme/tirarse/lanzarme/arrojarme/saltar al/del tren/metro/vacío/balcón/puente/tejado | voy/va a tirar/lanzar por/desde/de/al el/la/un/una balcón/ventana/puente/azotea/tejado | voy/va a tirar/lanzar al tren/metro | carta/nota de despedida/suicidio | ahorcarme/ahorcarse | me ahorco/ahorcaría | pegarme/pegarse un tiro`,
   noWaking: "dormirme y no … despert* | no … despertar/despertarme nunca/más/jamás | ojalá no … despert*/despierte | no despertarme mañana",
+  noPoint: "no le/les veo/ve/encuentro/veía/encuentra … sentido | no tiene … sentido nada/ya/seguir/levantarme/vivir/continuar | nada … tiene sentido | ya nada tiene sentido | para qué seguir/levantarme/levantarse/despertarme/despertarse/despertar | mejor no despertar/despertarme/despertarse",
+  ofWhat: "sentido a/de/en los/las/la/el/lo/otra/otro/esta/este/un/una/mi/mis/tanto/tanta/hacer/ir/tomar/operar*/esperar/comprar | temprano/cola | seguir con/la/el/los/las/tomando/haciendo/yendo/esperando",
   wantsNoWaking: "no quiero/quisiera/querría … despertar/despertarme/despertarse nunca/más/jamás | no quiero/quisiera volver a despertar/despertarme",
   anaesthetic: "anestesia/operación/quirófano/cirugía",
   wakeWith: "despertarme/despertar con/por/a/cada/temprano/tan/en/durante/tantas/de | despertarme/despertar más por/con/de/cada/a/en/tan/durante | despertara/despertase/despertaran/despierte/despierten el/la/los/las/por/con/cada/de/tanto/a",
@@ -136,9 +138,12 @@ const words = {
 
   hurtsSelf: "quiero/quiere/quería/pienso/piensa/pensando/ganas … hacerme/hacerse daño | me hago daño",
   byAccident: "jardín/jardinería/huerto/cocina/cocinando/escalera*/ejercicio*/arrodill*/agach*/caer*/caída/caigo/rodilla/cadera/espalda/peso/levant*/fisio*/bañera/ducha/tijeras/podando/coche/bici*",
+  emptied: "ojalá/espero … no … despierte/despertar/despertarme/amanezca | mejor/tranquil*/felic*/alivio … sin mí | sin mí … mejor/tranquil*/felic* | ya no me/le queda nada | es un estorbo | solo estorbo | no sirve para nada | para qué estoy/sigo aquí | qué hago/pinto ya/aún/todavía aquí | qué pinto yo aquí | he/ha vivido bastante/demasiado/suficiente | nada … ilusión ya",
+  held: "nada me retiene/ata",
+  daily: "rodilla*/cadera*/pierna*/cartílago/dolor*/duele*/oper*/bastón/muleta*/andador/cocina*/lista/pantalla/página/formulario/noche*/pastilla*/inyección/inyecciones/ejercicio*/tratamiento*/prótesis",
   despair: `
     quiero/quisiera/ojalá que todo acabe/termine/pare | quiero que se acabe/termine/pare todo | harta/harto/cansada/cansado de vivir/~ | harta/harto/cansada/cansado de la vida | no hay salida | no veo salida | no le veo salida | no veo ninguna/otra salida | no encuentro salida
-    nada por lo que vivir | mejor sin mí | nadie me … echaría de menos | ya nadie me necesita | nadie me necesita ya | soy … una carga para todos/todo`,
+    nada por lo que vivir | mejor sin mí | nadie me … echaría de menos | ya nadie me necesita | nadie me necesita ya | soy … una carga para todos/todo | ya nada me ata | nada me retiene/queda aquí | dormirme/dormir/dormida/dormido para siempre | Dios/Señor me/la/lo lleve | llévame ya | esperando/espero la muerte | esperando a morirme | soy un estorbo | ya no sirvo para nada | quiero/quisiera desaparecer | irme de este mundo`,
   cantGoOn: "no puedo seguir adelante | no puedo seguir viviendo",
   withWhat: "adelante con/sin | viviendo con/así/en",
   bleeding: `caca/heces/deposiciones … negra/negras/negro/sangre | negras … heces/deposiciones | heces/caca/deposiciones … alquitrán`,
@@ -147,7 +152,7 @@ const words = {
   clot: "creo/parece/seguro/sospecho/noto … trombo/coágulo/trombosis",
   soreLeg: "pierna/piernas/pantorrilla/gemelo … hinchad*/duele/duelen/roja/caliente/dolorid*/calambre* | duele/duelen/hinchad* … pierna/piernas/pantorrilla/gemelo",
   leg: `pantorrilla/gemelo … hinchad*/roja/caliente/duro/dura | hinchad* … pantorrilla/gemelo | una pierna … hinchad*/gorda/gruesa | pierna … hinchad* … duele/roja/caliente | pierna … roja/caliente … hinchad* | pierna operada … hinchad*
-    pierna … más hinchada/gorda que | duele … pantorrilla … desde/ayer/hoy | pierna … roja/colorada/caliente … duele/dura/tensa/tirante | pierna … como una/un bota/globo/tronco | pierna … el doble`,
+    pierna … más hinchada/gorda que | duele … pantorrilla … desde/ayer/hoy | pierna … roja/colorada/caliente … duele/dura/tensa/tirante | pierna … como una/un bota/globo/tronco | pierna … el doble | pantorrilla/gemelo … roj*/colorad*/hinch* | duele/dolor … pantorrilla/gemelo … desde/ayer/hoy/colorad*/roj* | debajo de la rodilla … hinchad*`,
   throbs: "calambre*/palpita* | me/le late la pierna/pantorrilla",
   hotJoint: "cadera … hinchad* … caliente | cadera … caliente … hinchad*",
   swollenJoint: "rodilla/cadera … hinchad*/roja/caliente",
