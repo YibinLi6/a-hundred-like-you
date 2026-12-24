@@ -106,6 +106,8 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
     clearTimeout(slow);
     keepFocus(before, line, more);
     caption.hidden = false;
+    caption.classList.remove("in-full");
+    putStep();
     line.hidden = why.hidden = true;
     fill(before);
     fill(more);
@@ -148,25 +150,32 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
   let shown = [], isWhole = false;
 
   function fit() {
-    // On a phone only what brings somebody on is a button. Other ways are words behind the sentence, and share its lines.
-    const extra = more.querySelector(".line");
+    fill(line, shown);
+    const help = callsForHelp(line.textContent), hasNumbers = Boolean(before.firstChild);
+    caption.classList.toggle("in-full", isWhole || help);
+    putStep();
+    // On a phone only what brings somebody on is a button. An outlined way is one that the page has at its top as well. It
+    // is words behind the sentence there, and shares its lines. The one below numbers to call is there only.
+    const extra = hasNumbers ? null : more.querySelector(".line");
     caption.classList.toggle("in-words", !step.hidden || Boolean(extra && more.childElementCount === 1));
     if (extra) extra.hidden = false;
     why.hidden = true; // it has lines of its own
-    cut(extra);
+    if (!isWhole && (hasNumbers || !help)) cut(extra);
     why.hidden = !why.textContent;
   }
 
+  /** The page's own way on. Beside words that tell somebody to call for help nothing else calls, and nothing takes their room. */
+  function putStep() {
+    const isLeftOut = !step.firstChild || (!caption.hidden && caption.classList.contains("in-full"));
+    if (isLeftOut) keepFocus(step);
+    step.hidden = isLeftOut;
+  }
+
   function cut(extra) {
-    fill(line, shown);
-    const help = callsForHelp(line.textContent);
-    caption.classList.toggle("in-full", isWhole || help);
-    if (isWhole || (help && !before.firstChild)) return;
     const style = getComputedStyle(line), most = parseFloat(style.lineHeight) * (Number(style.getPropertyValue("--caption-lines")) || 2) + 2;
     const isShared = spoken.offsetHeight > 0; // otherwise each part has a place of its own in the caption (ui.css)
     const high = () => (isShared ? spoken.offsetHeight - (line.offsetTop - spoken.offsetTop) : line.offsetHeight);
     if (high() <= most) return;
-    // An outlined way is one that the page has at its top as well.
     if (extra && isShared) {
       extra.hidden = true;
       if (high() <= most) return;
@@ -192,6 +201,7 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
     keepFocus(caption);
     along.remove();
     caption.hidden = true;
+    putStep();
   }
 
   /** The page keeps this much room free at its foot. */
@@ -240,6 +250,7 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
     atWork.clear();
     element.classList.toggle("busy", busy);
     fill(button, busy ? say.stop : say.send);
+    if (!button.offsetHeight) keepFocus(button); // with large letters it is there only when it is of use (ui.css)
   });
   agents.on("said", ({ who, parts }) => {
     // Whole, and only once it is complete. A notice in front of the page (urgent.js) says the same itself.
@@ -351,7 +362,7 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
     /** On a phone it stands between the words and the message box, and leaves the words two lines, so that the bar stays low. */
     step(button) {
       if (step.firstChild !== button) fill(step, button);
-      step.hidden = !button;
+      putStep();
       if (!line.hidden && shown.length) fit();
       keepRoom();
     },

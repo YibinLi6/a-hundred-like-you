@@ -487,10 +487,12 @@ svg, canvas, img { display: block; }
   .request .yes-no { position: sticky; bottom: -2.5rem; margin: -.75rem calc(-1 * var(--side)); padding: .75rem var(--side); background: var(--floor); }
 }
 @media (max-width: 22rem) { .request .yes-no .btn { padding-inline: 1rem; } }
-/* With letters twice as large there is only room for the box. The button comes below it once there is something to send or to stop. */
+/* With letters twice as large there is only room for the box. The button comes below it once there is something to send or to stop,
+   whatever has the focus, or the other buttons in the bar would move as soon as somebody presses them. Beside the page's own
+   way on there is no room for "Please stop". */
 @media (max-width: 17.5rem) {
   .guide form { grid-template-columns: minmax(0, 1fr); }
-  .guide:not(.busy, :focus-within) form:not(:has(textarea:not(:placeholder-shown))) .btn { display: none; }
+  .guide:is(:not(.busy), :has(> .guide-step:not([hidden]))) form:not(:has(textarea:not(:placeholder-shown))) .btn { display: none; }
   /* The words of a caption leave room for its buttons. */
   .caption { max-height: max(50svh, 100svh - 9rem); }
   .caption:has(.more-ways:not(:empty)) { --caption-lines: 2; }
