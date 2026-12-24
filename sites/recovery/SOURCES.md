@@ -438,6 +438,23 @@ Read: Newcastle upon Tyne Hospitals, [knee](https://www.newcastle-hospitals.nhs.
 
 Left out: how long a new knee may feel warm. The two pages that name a time speak of hips. Also left out: how many people have numb skin. No page gives a number.
 
+## H28 The operation itself: how long, and asleep or awake
+
+Read: NHS, [How a knee replacement is done](https://www.nhs.uk/tests-and-treatments/knee-replacement/how-its-done/) and [How a hip replacement is done](https://www.nhs.uk/tests-and-treatments/hip-replacement/how-a-hip-replacement-is-done/). Arthritis UK, [hip](https://www.arthritis-uk.org/information-and-support/understanding-arthritis/arthritis-treatments/surgery/hip-replacement-surgery/) and [knee](https://www.arthritis-uk.org/information-and-support/understanding-arthritis/arthritis-treatments/surgery/knee-replacement-surgery/). Royal National Orthopaedic Hospital, [anaesthetic options](https://www.rnoh.nhs.uk/patients-and-visitors/patient-information-guides/anaesthetic-options-hip-or-knee-surgery) and [guide](https://www.rnoh.nhs.uk/patients-and-visitors/patient-information-guides/patients-guide-hip-and-knee-joint-replacement-surgery). North Bristol NHS Trust, [hip leaflet](https://www.nbt.nhs.uk/our-services/a-z-services/orthopaedic-planned-elective/orthopaedic-planned-patient-information-leaflets/preparation-your-short-stay-hip-replacement).
+
+| On the card | Where it stands, and what the page says |
+|---|---|
+| Usually 1 to 2 hours | Both NHS pages, under the first heading: about 1 to 2 hours |
+| Most people get an injection in the back | Arthritis UK, both pages, on the anaesthetic: most operations are done with an injection near the nerves in the back |
+| They feel nothing from the waist down, and stay awake or doze | Both NHS pages: awake, with no feeling from the waist down. The hip page adds something to make you relaxed and sleepy. North Bristol, "The operation": some people prefer a light sleep |
+| Others are fully asleep | Both NHS pages: the other way is a general anaesthetic |
+| The anaesthetist talks it over with you first | Royal National Orthopaedic Hospital, anaesthetic options: on the morning of the operation. The anaesthetist decides in the end, after talking with you |
+| Your family may wait longer | Royal National Orthopaedic Hospital, guide, "The surgery": you may be away from the ward for longer, because you go to the recovery area first |
+| You can't see the operation, and some hospitals let you listen to music | North Bristol, "The operation" |
+| Your health and any allergies count in the choice | Royal National Orthopaedic Hospital, anaesthetic options, "Your anaesthetic" |
+
+Left out: which of the two is better. The hospitals prefer the injection, and we read no study on it for this card. Also left out: the longest and the shortest times. Arthritis UK's knee page speaks of 45 minutes to more than two hours.
+
 ## The pages, with the dates they give for themselves
 
 | Page | Last reviewed or updated |

@@ -732,5 +732,30 @@
     ],
     "ask": "Are the numb skin, the clicking and the warmth I feel normal, and when should I call you?",
     "checked": "2026-12-24"
+  },
+  {
+    "ref": "H28",
+    "title": "The operation itself: how long, and asleep or awake",
+    "says": "The operation itself usually takes 1 to 2 hours. Most people get an injection in the back, feel nothing from the waist down, and stay awake or doze. Others are fully asleep: the anaesthetist talks it over with you first.",
+    "joints": ["knee", "hip"],
+    "goals": [],
+    "situations": ["before"],
+    "when": "before",
+    "topics": ["the operation itself", "how long it takes", "hours", "asleep", "awake", "put to sleep", "sedation", "anaesthetic", "anaesthetist", "spinal", "epidural", "injection in the back"],
+    "appliesTo": "People in England before a planned new knee or hip.",
+    "limits": "The anaesthetist is the doctor who gives the injection or puts you to sleep. Your health and any allergies count in the choice, too. With the injection you can't see the operation, and some hospitals let you listen to music. Your family may wait longer, because you stay in a recovery room first.",
+    "source": "NHS, How a knee replacement is done",
+    "url": "https://www.nhs.uk/tests-and-treatments/knee-replacement/how-its-done/",
+    "basis": "official advice",
+    "also": [
+      { "source": "NHS, How a hip replacement is done", "url": "https://www.nhs.uk/tests-and-treatments/hip-replacement/how-a-hip-replacement-is-done/", "basis": "official advice" },
+      { "source": "Arthritis UK, Hip replacement surgery", "url": "https://www.arthritis-uk.org/information-and-support/understanding-arthritis/arthritis-treatments/surgery/hip-replacement-surgery/", "basis": "official advice" },
+      { "source": "Arthritis UK, Knee replacement surgery", "url": "https://www.arthritis-uk.org/information-and-support/understanding-arthritis/arthritis-treatments/surgery/knee-replacement-surgery/", "basis": "official advice" },
+      { "source": "Royal National Orthopaedic Hospital, anaesthetic options for hip or knee", "url": "https://www.rnoh.nhs.uk/patients-and-visitors/patient-information-guides/anaesthetic-options-hip-or-knee-surgery", "basis": "official advice" },
+      { "source": "Royal National Orthopaedic Hospital, guide to hip and knee replacement", "url": "https://www.rnoh.nhs.uk/patients-and-visitors/patient-information-guides/patients-guide-hip-and-knee-joint-replacement-surgery", "basis": "official advice" },
+      { "source": "North Bristol NHS Trust, Preparation for your short stay hip replacement", "url": "https://www.nbt.nhs.uk/our-services/a-z-services/orthopaedic-planned-elective/orthopaedic-planned-patient-information-leaflets/preparation-your-short-stay-hip-replacement", "basis": "official advice" }
+    ],
+    "ask": "How long will the operation take, and can I be asleep or drowsy for it?",
+    "checked": "2026-12-24"
   }
 ]
