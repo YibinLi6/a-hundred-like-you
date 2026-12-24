@@ -8,7 +8,7 @@ export const questions = new Map(catalogue.questions.map((question) => [question
 export const facts = await readJson(inRoot("shared", "catalogue", "facts.json"));
 
 /** What the visitor tapped for these questions. `start` is where they are now: 0 for the worst answer, -1 for the best. */
-export function tapsFor(ids, { start = 0, ...own } = {}) {
+function tapsFor(ids, { start = 0, ...own } = {}) {
   const taps = {};
   for (const id of ids) {
     const { traits, levels } = questions.get(id);

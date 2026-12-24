@@ -17,7 +17,7 @@ import relay from "./src/index.js";
 const MODEL = "@cf/google/gemma-4-26b-a4b-it";
 
 /** Stands in for the AI binding: takes what Workers AI takes and returns what it returns. */
-export const localModel = (base) => ({
+const localModel = (base) => ({
   async run(model, input) {
     const response = await fetch(`${base}/v1/chat/completions`, {
       method: "POST",
