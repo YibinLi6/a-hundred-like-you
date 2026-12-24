@@ -233,7 +233,7 @@ describe("a page of somebody else", { concurrency: 2, skip }, () => {
     assert.deepEqual(shown(), ours.map(() => "chrome-error://chromewebdata/"));
   });
 
-  test("it can't lead our page away after it has opened it", { todo: "review/red-team.md, 5" }, async (t) => {
+  test("it can't lead our page away after it has opened it", async (t) => {
     const page = await stranger(t);
     await page.evaluate((url) => { const button = document.createElement("button"); button.onclick = () => { window.ours = window.open(url); }; document.body.append(button); }, `${sites.origins.main}/`);
     const [ours] = await Promise.all([page.context().waitForEvent("page"), page.locator("button").click()]);
