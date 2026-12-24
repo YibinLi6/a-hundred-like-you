@@ -69,4 +69,4 @@ To see them in place, write your first message on the page in Chinese.
 | 27 | For my appointment. What matters to me, and how it went for others after about six months. | 我看医生用的问题单。我在意的事，以及别人大约六个月后怎么样。 |
 | 28 | What is my own risk of these? | 这些问题，我自己的风险有多大？ |
 | 29 | These are other people's results, not a forecast for me. | 这些是别人的结果，不是对我的预测。 |
-| 30 | It is only on this screen. Nobody else has it, and this page sends it nowhere. | 它只在这个屏幕上。别人没有，本页也不会把它发到任何地方。 |
+| 30 | It is only on this screen, and this page sends it nowhere. | 它只在这个屏幕上，本页不会把它发到任何地方。 |

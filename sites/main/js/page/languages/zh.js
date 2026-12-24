@@ -943,7 +943,7 @@ const sentences = {
   "Made with A Hundred Like You, {1}.": "用A Hundred Like You制作，{1}。",
 
   "Take this with you.": "请带上这张问题单。",
-  "It is only on this screen. Nobody else has it, and this page sends it nowhere. If others use this phone or computer, tap “Start again” when you are done.": "它只在这个屏幕上。别人没有，本页也不会把它发到任何地方。如果别人也用这部手机或电脑，用完后请点“重新开始”。",
+  "It is only on this screen, and this page sends it nowhere. If others use this phone or computer, tap “Start again” when you are done.": "它只在这个屏幕上，本页不会把它发到任何地方。如果别人也用这部手机或电脑，用完后请点“重新开始”。",
   "Print": "打印",
   "Send or save it": "发送或保存",
   "Copy the words": "复制文字",

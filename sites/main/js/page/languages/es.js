@@ -992,7 +992,7 @@ const sentences = {
   "Made with A Hundred Like You, {1}.": "Hecho con A Hundred Like You, {1}.",
 
   "Take this with you.": "Llévese esta hoja.",
-  "It is only on this screen. Nobody else has it, and this page sends it nowhere. If others use this phone or computer, tap “Start again” when you are done.": "Solo está en esta pantalla. Nadie más la tiene, y esta página no la envía a ningún sitio. Si otras personas usan este teléfono u ordenador, toque «Empezar de nuevo» cuando termine.",
+  "It is only on this screen, and this page sends it nowhere. If others use this phone or computer, tap “Start again” when you are done.": "Solo está en esta pantalla, y esta página no la envía a ningún sitio. Si otras personas usan este teléfono u ordenador, toque «Empezar de nuevo» cuando termine.",
   "Print": "Imprimir",
   "Send or save it": "Enviar o guardar",
   "Copy the words": "Copiar el texto",

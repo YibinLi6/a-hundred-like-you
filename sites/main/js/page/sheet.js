@@ -21,7 +21,7 @@ const ROOM = { most: 7, enough: 2.1, least: 1.6 };
 const PAGES = { "--room-a4": ["188mm", "274.6mm"], "--room-letter": ["193.9mm", "257mm"] };
 
 /** Closing the page clears it, but a browser can bring back what it had open. So this promises no more than is true. */
-const STAYS = t`It is only on this screen. Nobody else has it, and this page sends it nowhere. If others use this phone or computer, tap “Start again” when you are done.`;
+const STAYS = t`It is only on this screen, and this page sends it nowhere. If others use this phone or computer, tap “Start again” when you are done.`;
 
 const TOO_LONG = t`This may need a second page. Leave something out to get it back on one.`;
 const WAIT = t`One moment. The desks are still counting.`;
