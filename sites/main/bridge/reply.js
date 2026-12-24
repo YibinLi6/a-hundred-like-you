@@ -8,6 +8,8 @@ import { privacyOf, WELCOME } from "../agents/for-others.js";
 import { describeGroup, PERIOD, sayAnswer, sayFigure, sayPeople } from "../count/say.js";
 
 const LIMITS = "This is what happened to others after a first operation, not a forecast and not advice.";
+const NOT_ASKED = "People were not asked about everything in the request.";
+const CUT = "The request asks about more than fits in here. Ask about the rest on its own.";
 const UNREAD = "What the request says about the person is not used, because only English can be read here.";
 const MOST_IFS = 2;
 /** What this site says about itself, by what somebody asks: see askedAboutUs in agents/for-others.js. */
@@ -31,12 +33,12 @@ const unique = (items) => [...new Set(items)];
 /**
  * The whole reply, for an agent to pass on. This shape came through two small models best: short
  * paragraphs, with all figures in one. In paragraphs of their own, some of them got lost. The link
- * is Markdown, because the official chat makes nothing else clickable.
+ * is Markdown, because the official chat makes nothing else clickable. A short reply is one paragraph.
  */
-export function inFull({ figures, details, open, changes, limits, lead, link, more }) {
+export function inFull({ figures, details, open, changes, limits, lead, link, more, isShort = false }) {
   const at = (address) => `[A Hundred Like You](${address})`;
   const source = figures ? `Source: ${at(link)}, counted from NHS England patient questionnaires for operations ${PERIOD}.` : link && `${lead ? `${lead}:` : "See"} ${at(link)}.`;
-  return join([join([figures, details]), join([open, changes]), join([limits, source, more && `${more.lead}: ${at(more.link)}.`])], "\n\n");
+  return join([join([figures, details]), join([open, changes]), join([limits, source, more && `${more.lead}: ${at(more.link)}.`])], isShort ? " " : "\n\n");
 }
 
 /** Its core as plain text, for a note beside the agent's answer: the figures with what became of the others, what was not known, the limits and where it is from. */
@@ -87,6 +89,16 @@ function figureOf({ question, answer, isClosest }) {
   return join([headline, ...sayAnswer(question, answer).others.map(({ text }) => text)]);
 }
 
+/** A figure that is known to be off by more than a point never stands without that. */
+const CORRECTION = /^The true figure is probably a few points \w+\./;
+
+/** The same in two sentences: "41 more could, but with more difficulty, and 29 could not." */
+function figureInShort(one) {
+  const [headline] = figureOf(one).split(/(?<=\.) /, 1);
+  const others = sayAnswer(one.question, one.answer).others.map(({ text }, i) => (i ? text.charAt(0).toLowerCase() + text.slice(1) : text).replace(/\.$/, ""));
+  return join([headline, `${others.join(", and ")}.`, CORRECTION.exec(one.question.note)?.[0]]);
+}
+
 /**
  * What there is to say, in parts for inFull and inShort. One figure comes with its range, with
  * everyone's figure, and with what a missing fact would change. Several stand for themselves.
@@ -108,28 +120,31 @@ function figureOf({ question, answer, isClosest }) {
  * :param left: a sentence about what else it asks that is not counted here
  * :param link: the address of our page
  * :param more: { lead, link } where another desk of ours knows more
+ * :param isShort: true when it asks for one sentence, or for something else that a page can't take in much of.
+ *   A figure that is only the closest one is short, too: nobody wants to read a lot about something else
  */
-export function sayRead({ read, intro = "", missing = [], notHere = [], unread = false, isMixed = false, isCut = false, left = "", link, more = null }) {
+export function sayRead({ read, intro = "", missing = [], notHere = [], unread = false, isMixed = false, isCut = false, left = "", link, more = null, isShort = false }) {
   const regions = unique(read.filter(({ answer }) => answer.regions.leftOut.length).map(({ question, answer }) => sayAnswer(question, answer).regions));
   const counted = read.filter(({ answer }) => stepOf(answer).people > 0);
   if (!counted.length) return without({ sentences: regions, link });
   const [first, ...others] = counted;
   const tooFew = unique(counted.flatMap(({ question, answer, facts }) => question.traits.filter((trait) => facts[trait] && !stepOf(answer).traits.includes(trait))));
   const notUsed = unique([...notHere, ...counted.flatMap(({ facts }) => Object.keys(facts))]).filter((trait) => counted.every(({ question }) => !question.traits.includes(trait)));
+  // Whoever asks about people over 80 must not take a figure for everybody as theirs. So this stands in every reply.
+  const leftOut = [
+    tooFew.length ? `Too few people were the same in this, so it is left out: ${list(tooFew.map((trait) => TOPIC[trait]))}.` : "",
+    notUsed.length ? `Not part of the count: ${list(notUsed.map((trait) => TOPIC[trait]))}.` : "",
+  ];
+  const asked = [left || (isMixed ? NOT_ASKED : ""), isCut ? CUT : "", unread ? UNREAD : ""];
+  if (isShort || counted.every(({ isClosest }) => isClosest)) {
+    const unsure = notKnown([], missing.filter((one) => one !== "goal"));
+    return { figures: join([intro, ...counted.map(figureInShort)]), open: join([...leftOut, ...asked, unsure]), limits: join(regions), link, more, isShort: true };
+  }
   return {
     figures: join([intro, figureOf(first), others.length ? first.question.note : "", ...others.flatMap((one) => [figureOf(one), one.question.note])]),
     details: others.length ? `Each of these was counted from at least ${sayPeople(fewest(counted))}.` : detailsOf(first),
-    open: join([
-      tooFew.length ? `Too few people were the same in this, so it is left out: ${list(tooFew.map((trait) => TOPIC[trait]))}.` : "",
-      left || (isMixed ? "People were not asked about everything in the request." : ""),
-      isCut ? "The request asks about more than fits in here. Ask about the rest on its own." : "",
-      unread ? UNREAD : "",
-      notKnown(unread ? [] : counted, missing),
-    ]),
-    changes: join([
-      others.length || tooFew.length ? "" : whatIf(first),
-      notUsed.length ? `Not part of the count: ${list(notUsed.map((trait) => TOPIC[trait]))}.` : "",
-    ]),
+    open: join([leftOut[0], ...asked, notKnown(unread ? [] : counted, missing)]),
+    changes: join([others.length || tooFew.length ? "" : whatIf(first), leftOut[1]]),
     limits: join([...regions, LIMITS]),
     link,
     more,

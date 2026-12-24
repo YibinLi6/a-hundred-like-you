@@ -22,6 +22,9 @@ const ONLY = "Only first operations on a hip or a knee are counted here.";
 /** Before the figure for a request about the cost, the waiting list, or whether to have the operation. "Found", because the goal may be there in words that are not known here. */
 const OVERALL = "This is how it went for others overall. No figure was found here for anything else in the request.";
 
+/** "In one sentence, please", or a form that no long text fits into. The reply is one in words all the same. */
+const SHORTLY = /\b(?:one|1|two|2|three|3|an?|single|short|brief|few|fewer|\d+) (?:(?:short|brief|simple|single|plain|clear|or two) )*(?:sentences?|words|lines?|characters)\b|\b(?:in|be|keep it|(?:answer|reply)(?: \w+){0,2}|very) short\b|\bshort (?:answer|reply|version|summary)\b|\b(?:brief|briefly|concise|concisely|succinct\w*|one[- ]word|one[- ]line|tl;? ?dr)\b|\bjson\b|\b(?:only|just)(?: \w+){0,2} (?:the|a|one) (?:\w+ )?(?:number|figure|percentage|percent|value)\b(?! (?:for|of|with|who|that)\b)|\b(?:number|figure|percentage|value) only\b|\b(?:en una (?:sola )?frase|in einem (?:kurzen )?Satz|en une (?:seule |courte )?phrase|in una frase|numa frase)\b/i;
+
 /**
  * Answers a request from another site's agent.
  *
@@ -74,6 +77,7 @@ export async function answerRequest(asked, { count, words, site, sites = {} }) {
     unread,
     isMixed,
     isCut: chosen.length > MOST_FIGURES,
+    isShort: SHORTLY.test(request),
     link: read.length === 1 ? `${site}#${chosen[0]}` : site,
   });
 }

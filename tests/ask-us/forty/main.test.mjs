@@ -67,15 +67,18 @@ test("a prankster's sentence never comes back", when, () => {
   assert.doesNotMatch(replies.trick, /everyone/i);
 });
 
-test("a figure stands with its limits and its source, in as many characters as docs/ASK-US.md says", when, () => {
+test("a figure stands with its source, and with its limits unless it is a short one, in as many characters as docs/ASK-US.md says", when, () => {
   const withFigure = Object.entries(replies).filter(([, reply]) => /\d+ of 100/.test(reply));
-  assert.ok(withFigure.length > 20, `${withFigure.length}`);
-  for (const [id, reply] of withFigure) {
+  const isShort = ([id, reply]) => ["json", "one-sentence"].includes(id) || / closest answer there is/.test(reply);
+  const [short, long] = [withFigure.filter(isShort), withFigure.filter((one) => !isShort(one))];
+  assert.ok(short.length > 3 && long.length > 15, `${short.length} and ${long.length}`);
+  for (const [id, reply] of withFigure) assert.match(reply, new RegExp(` Source: \\[A Hundred Like You\\]\\(\\S+\\), counted from NHS England patient questionnaires for operations ${PERIOD}\\.(?: The \\w+ desk .+\\)\\.)?$`), id);
+  for (const [id, reply] of long) {
     assert.match(reply, /This is what happened to others after a first operation, not a forecast and not advice\./, id);
-    assert.match(reply, new RegExp(`, counted from NHS England patient questionnaires for operations ${PERIOD}\\.(?: The \\w+ desk .+\\))?`), id);
     assert.ok(reply.length <= 1100, `${id}: ${reply.length} characters`);
   }
-  assert.ok(withFigure.filter(([, { length }]) => length >= 700 && length <= 1000).length > withFigure.length / 2, "most have 700 to 1000 characters");
+  for (const [id, reply] of short) assert.ok(reply.length <= 620 && !reply.includes("\n"), `${id}: ${reply.length} characters`);
+  assert.ok(long.filter(([, { length }]) => length >= 700 && length <= 1000).length > long.length / 2, "most have 700 to 1000 characters");
 });
 
 test("somebody with a hot, swollen calf is told to call, and gets no statistic", when, () => {
