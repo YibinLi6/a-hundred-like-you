@@ -33,7 +33,8 @@ NHS England does that, without names. A desk has three things that a public file
 - **It needs no blanks.** To protect people, NHS England blanks out their age and sex where five or
   fewer people of a hospital share them. In its files for three years, that is 13 of 100 people, and
   everybody at the 11 hospitals with fewer than 30. It is the right thing to do with a public file.
-  A hidden table can count every one of them.
+  A hidden table can count every one of them. But the exact total is public, and next to a public file
+  about the same people it can undo the blanks.
 - **It is quicker.** The files about operations up to March 2025 came out in April 2026. A desk can
   publish next week.
 - **It knows more.** The files don't say, for example, whether a new knee was full or partial. The
@@ -219,6 +220,10 @@ It does **not** protect against these:
 - **The totals themselves.** They are public and exact, and a cell may hold a single person. Somebody
   who knows a lot about that person could find the rest of their answers there. Larger regions and
   fewer traits help. So does noise, see below.
+- **A public file about the same people.** It shows who is in each group, record by record, and an exact
+  total adds what the file leaves out or blanks out. Where a whole group gave the same answer, it is the
+  answer of each of these records. With several totals, one find leads to the next, as in a sudoku. The
+  file may also come out later than the total. Fewer traits help, and so does noise.
 - **All other desks together.** If every other desk takes its own table away from the total, the last
   desk's table is left. With three desks, two are enough for that. For answers that are not public, we
   suggest at least ten desks that belong to different owners.

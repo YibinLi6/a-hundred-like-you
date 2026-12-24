@@ -58,7 +58,7 @@ First see what patients were told. In the national programme they agree to how t
 
 ### Is what we publish personal data?
 
-Your hospital has to judge that. It is the hardest question here. The law asks whether anybody could be recognised by means "reasonably likely to be used" ([UK GDPR, recital 26](https://www.legislation.gov.uk/eur/2016/679/introduction)). For the hidden table, that depends on your key and on the other hospitals. For the total, it depends on how small its groups are, and on who knows whom. Write down what you decide and why, and look again each year. The national data opt-out [doesn't cover](https://standards.nhs.uk/published-standards/compliance-with-national-data-optouts) what has been made anonymous, so that depends on your answer, too.
+Your hospital has to judge that. It is the hardest question here. The law asks whether anybody could be recognised by means "reasonably likely to be used" ([UK GDPR, recital 26](https://www.legislation.gov.uk/eur/2016/679/introduction)). For the hidden table, that depends on your key and on the other hospitals. For the total, it depends on how small its groups are, on who knows whom, and on what else is public about the same patients. Write down what you decide and why, and look again each year. The national data opt-out [doesn't cover](https://standards.nhs.uk/published-standards/compliance-with-national-data-optouts) what has been made anonymous, so that depends on your answer, too.
 
 ### Do we need an impact assessment?
 
