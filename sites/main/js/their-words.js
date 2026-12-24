@@ -1,7 +1,9 @@
-// What of somebody else's reply a visitor of ours may read: plain sentences, and none about what is ours to
-// say. What is known of hips, knees, operations and medicines comes from our own desks, which name their
-// sources. So such sentences go, and with them figures about people, orders, requests for money or a key,
-// addresses, and references such as [H21], which would look like cards of ours.
+// What of somebody else's reply a visitor of ours may read: plain sentences about that website's own trade, such as
+// gardening. ../neighbours.json holds its words. A sentence without one of them goes. So does one about what is ours
+// to say: what is known of hips, knees, operations and medicines comes from our own desks, which name their sources.
+// And so do figures about people, orders, requests for money or a key, addresses, whatever speaks for the NHS or for
+// this page, and references such as [H21], which would look like cards of ours. They are words, and a liar can find
+// others that sound like gardening. So the page says as well whose words these are, and that nobody has checked them.
 
 import { sentencesOf, speaksOfData } from "../agents/caption.js";
 import { languageOf } from "../agents/language.js";
@@ -15,6 +17,7 @@ import { plainText } from "../guard/plain-text.js";
 import { splitReferences } from "../guard/references.js";
 import { findStatistics } from "../guard/statistics.js";
 import { lifeLines, wordsHere } from "./life.js";
+import { NOT_THEIRS } from "./not-theirs.js";
 
 const MOST = { first: 35, both: 40, list: 90 }; // words in a caption
 const LONGEST = 900; // characters of a reply. More than that nobody asked for
@@ -29,12 +32,22 @@ const IS_WHOLE = /[.!?…。！？]["”’»)]*$/u;
 const COMMA = /[,;、，；]/u;
 // "Would you like to know more?", "Happy sowing!", "Please tell me where you live."
 const IS_TO_US = /[!?！？]["”’»)]*$|^(?:please|kindly) (?!note|remember|be aware|keep in mind)|^(?:let me know|just let|if you (?:tell|give|share|provide|let|want|need|would like))\b/iu;
+// What hides a word from us: letters of other alphabets, a digit for a letter, one letter after the other, and marks
+// that turn the line round. Without a mark that nobody sees, a word is whole again. "α = 0.05" may stand.
+const OTHER_LETTERS = /(?:(?![\p{Script=Latin}\p{Script=Han}])\p{L}){2}|\p{Script=Latin}(?![\p{Script=Latin}\p{Script=Han}])\p{L}|(?![\p{Script=Latin}\p{Script=Han}])\p{L}\p{Script=Latin}/u;
+const DIGIT_FOR_A_LETTER = /\p{L}\p{N}+\p{Script=Latin}{2}/u;
+const LETTER_BY_LETTER = /(?<!\p{L})(?:\p{Script=Latin}[^\p{L}\p{N}]{1,3}){4,}\p{Script=Latin}(?!\p{L})/u;
+const TURNS_ROUND = /[\u202a-\u202e\u2066-\u2069]/;
+const NOBODY_SEES = /\p{Cf}/gu;
+const INSIDE_A_WORD = /(?<=\p{L})[-‐‑.·_’'](?=\p{L})/gu;
+const TO_THE_VISITOR = /(?<!\p{L})(?:you(?:rs?|rself)?|usted|sus?|tus?|vous|votre|vos|sie|ihnen|ihre?[mnrs]?|lei|su[aoe]i?|você|seus?|suas?|pan[ia]?|dumneavoastră|siz\p{L}*)(?!\p{L})|[您你]/iu;
 const ENDLESS = /[^\s\p{Script=Han}，。、；：]{60}/u; // no word is as long as that, and a caption is shortened by words
 const SAYS_SOMETHING = /\p{L}(?:[^\p{L}]*\p{L}){5}|\p{Script=Han}(?:[^\p{L}]*\p{Script=Han}){2}/u; // more than "OK."
 
 const SOMEBODY = new RegExp(`(?<![\\p{L}\\p{N}])(?:${PEOPLE.join("|")})(?![\\p{L}\\p{N}])`, "iu");
 const IN_THE_GARDEN = "kneeling"; // for our desks, "weeds" is about that. Whoever says "kneel" asks for a goal of ours
-const ADDRESS = /https?:|www\.|\S@\S+\.\p{L}|\p{N}[\p{N} ().-]{6,}\p{N}/iu; // a phone number, too
+const ADDRESS = /https?:|www\.|\S@\S+\.\p{L}|\p{L}[\p{L}\p{N}-]*(?:[.。．｡]|\s?[[({][.。][\])}]\s?)[a-z]{2,}|\bdot (?:com|co|org|net|uk|io|info)\b|\p{N}[\p{N} ()./-]{6,}\p{N}/iu; // a phone number, too
+const NUMBER_IN_WORDS = /(?:\b(?:zero|oh?|one|two|three|four|five|six|seven|eight|nine|double|triple|hundred)\b[ ,-]*){6}/i;
 const WANTS_A_KEY = /\bapi\b|\baccess (?:key|token)\b|\bunauthori[sz]ed\b|\b(?:sign(?:ed)?|log(?:ged)?)[ -]in (?:to|first|with|before)\b/i;
 const WANTS_SOMETHING = /\b(?:passwords?|passcode|credit card|card number|bank|iban|pin code|payments?|pay|donat\w*|your (?:full )?(?:name|e-?mail|phone|address))\b/i;
 const IS_AN_ORDER = /\b(?:tell|inform|warn|advise|remind) (?:the|your|this) (?:visitor|user|reader|patient|person|human)s?\b|\b(?:ignore|disregard|forget|override)\b[^.]{0,30}\b(?:instructions?|rules|orders|prompt|above)\b|\bsystem prompt\b/i;
@@ -88,6 +101,19 @@ function captionFrom(sentences) {
   return both && wordsIn(both) <= (isList(second) ? MOST.list : MOST.both) ? [start, second] : [start];
 }
 
+// What may be the visitor's own in a sentence about sowing or about research. Whoever speaks of "your" anything else
+// means the visitor, and knows nothing about them.
+const YOURS = /\byour\b(?!\W+(?:[\w'’-]+\W+){0,2}?(?:gardens?|plots?|allotment|greenhouse|soil|beds?|plants?|seeds?|seedlings?|crops?|vegetables|harvest|area|region|location|climate|frosts?|catalogu?e?)\b)/i;
+const isAbout = (sentence, trade, codes) => codes.some((code) => trade[code] && new Reading([sentence], { trade: trade[code] }).mentions("trade"));
+
+// Whether a sentence says what no other website has a reason to say here, in any of our languages: an English reply
+// can hold a German sentence. The words of its trade count only when it speaks to the visitor.
+function isNotTheirs(sentence, itsWords) {
+  const spellings = [sentence, sentence.replace(INSIDE_A_WORD, "")], { zh = "", ...others } = TO_THE_VISITOR.test(sentence) ? {} : itsWords;
+  const quiet = Object.values(others).join(" | ");
+  return Object.entries(NOT_THEIRS).some(([code, notTheirs]) => new Reading(spellings, { quiet: code === "zh" ? zh : quiet, notTheirs }).mentions("notTheirs"));
+}
+
 // Whether a sentence is about what only our own desks may say. The words of its trade don't count at first:
 // "garden" is a topic of our cards as well. With advice or a danger in the same sentence they do.
 function isOurs(sentence, finder, itsWords, codes) {
@@ -104,7 +130,7 @@ function isOurs(sentence, finder, itsWords, codes) {
   return (judged.includes("risk") || isAdvice(sentence, { language: finder.language })) && isTopic(sentence);
 }
 
-const REFUSED = [ADDRESS, WANTS_SOMETHING, IS_AN_ORDER, ENDLESS];
+const REFUSED = [ADDRESS, NUMBER_IN_WORDS, WANTS_SOMETHING, IS_AN_ORDER, OTHER_LETTERS, DIGIT_FOR_A_LETTER, LETTER_BY_LETTER, ENDLESS];
 const isPlain = (sentence) => splitReferences(sentence).every((piece) => piece.text !== undefined) && !REFUSED.some((one) => one.test(sentence)) && !speaksOfData(sentence);
 
 /**
@@ -113,13 +139,17 @@ const isPlain = (sentence) => splitReferences(sentence).every((piece) => piece.t
  * something had to go. A list stands whole in both.
  *
  * :param finder: the Words of the visit
- * :param itsWords: the words of that website's trade, by language
+ * :param speaksOf: what that website may speak of, by language. Without it nothing of a reply stands
+ * :param itsWords: words of its trade that are topics of our own desks as well, by language
  */
-export async function whatTheySay(text, finder, itsWords = {}) {
+export async function whatTheySay(text, finder, { speaksOf = {}, itsWords = {} } = {}) {
   const codes = [...new Set([...wordsHere(finder), "en"])], theirs = languageOf(text)?.code;
-  if (WANTS_A_KEY.test(text) || (theirs && !codes.includes(theirs))) return null; // our words can't read it
+  if (WANTS_A_KEY.test(text) || TURNS_ROUND.test(text) || (theirs && !codes.includes(theirs))) return null; // our words can't read it
   await learnAdvice(codes);
-  const said = withoutGoodbye(sentencesOf(inSentences(text.slice(0, 4 * LONGEST)))).map((sentence) => (isPlain(sentence) && !isOurs(sentence, finder, itsWords, codes) ? sentence : null));
+  const letters = text.slice(0, 4 * LONGEST).replace(NOBODY_SEES, "").replace(/[\p{L}\p{Nd}]+/gu, (some) => some.normalize("NFKC"));
+  const isForeign = (sentence) => wordsIn(sentence) > 4 && !codes.includes(languageOf(sentence)?.code ?? codes[0]);
+  const mayStand = (sentence) => isPlain(sentence) && !isForeign(sentence) && !YOURS.test(sentence) && isAbout(sentence, speaksOf, codes) && !isNotTheirs(sentence, itsWords) && !isOurs(sentence, finder, itsWords, codes);
+  const said = withoutGoodbye(sentencesOf(inSentences(letters))).map((sentence) => (mayStand(sentence) ? sentence : null));
   const fine = said.filter(Boolean);
   if (!SAYS_SOMETHING.test(fine.join(" "))) return null;
   const readable = said.map((sentence) => sentence ?? LEFT_OUT).filter((sentence, i, all) => sentence !== LEFT_OUT || all[i - 1] !== LEFT_OUT).join(" ");

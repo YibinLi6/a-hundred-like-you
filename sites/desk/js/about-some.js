@@ -11,7 +11,7 @@ import { isGeneral, jointIn, overallOf, questionsFor } from "./reading.js";
 /** Why no desk says it by itself. This is true at every hospital, the largest included. */
 export const WHY = "At most hospitals too few people are like that to say it without giving somebody away, so no desk does. All of them together can.";
 
-const AGE = "what people could do before says most of what their age would.";
+const AGE = "No desk counts by age. Below its figure, A Hundred Like You shows what it was at four ages.";
 const NOT_ASKED = "The forms don't ask about that, so no desk can count it.";
 const HOW_MANY_ILL = "The desks count how many other illnesses people have, not which.";
 const LIKE_ME = "To see it for people like you, tap what you can do now on A Hundred Like You. What you tap never leaves your browser.";
@@ -77,7 +77,7 @@ function planFor(desk, questions, { facts: said, named, both, aged, likeMe, unco
   const all = both ? { ...said, sex: "woman" } : said;
   const facts = only(all, question);
   const notCounted = named.filter((trait) => !facts[trait]);
-  const left = [aged && `No desk counts by age, because ${AGE}`, notCounted.length > 0 && sayNotCounted(notCounted, question), uncounted && NOT_ASKED].filter(Boolean);
+  const left = [aged && AGE, notCounted.length > 0 && sayNotCounted(notCounted, question), uncounted && NOT_ASKED].filter(Boolean);
   if (Object.keys(facts).length) {
     return {
       ...plan,
