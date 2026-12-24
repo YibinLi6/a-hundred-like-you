@@ -143,7 +143,7 @@ export function guide(world) {
     await page.locator("#say").fill("I want to garden again");
     await page.keyboard.press("Enter");
     await page.getByRole("heading", { name: "Is it a knee or a hip?" }).waitFor();
-    assert.match(await caption(page), /^No AI is set up, so I matched your words one by one\. I may have missed something\.(?! Please keep)/);
+    assert.match(await caption(page), /^No AI here: I matched words\.(?! Please)/);
     await page.locator("#heard .switch button").first().click();
     await page.getByRole("heading", { name: "Here is what I heard" }).waitFor();
     assert.match(await caption(page), /^Please keep what fits and drop the rest\./);

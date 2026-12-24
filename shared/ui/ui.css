@@ -297,19 +297,15 @@ svg, canvas, img { display: block; }
 .more-ways:not(:empty) { margin-top: .625rem; }
 .caption .ways-first { grid-column: 1; margin: 0 0 .5rem; }
 .more-ways:empty { display: none; }
-/* The page's own way on (guide.step) stands beside the message box. On a phone it stands above it, with "Hide" beside it. */
+/* The page's own way on (guide.step) stands beside the message box, and on a phone above it. */
 .guide:has(> .guide-step:not([hidden])) { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 1.25rem; }
 .guide:has(> .guide-step:not([hidden])) > :not(.guide-step, form, .along, .reader) { grid-column: 1 / -1; }
 .guide-step { padding-top: var(--space); }
 .guide-step .btn { min-height: 3.75rem; padding-block: 1.05rem; }
-.guide-step .words { display: none; }
 @media (max-width: 62rem) { .guide-step .btn { min-height: var(--touch); padding: .95rem 1.1rem; font-size: 1.3125rem; } }
 @media (max-width: 40rem) {
   .guide:has(> .guide-step:not([hidden])) { display: block; }
-  .guide-step { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.25rem; } /* with large letters "Hide" has a line of its own */
-  .guide-step .btn { flex: 1; }
-  .caption:not([hidden]) ~ .guide-step .words { display: block; }
-  .caption:has(~ .guide-step:not([hidden])) .caption-ways { display: none; }
+  .guide-step .btn { width: 100%; }
 }
 /* While somebody works, a short bar stands on the edge of the floor. It runs there and back when they
    begin, then it stays, because nothing here moves for more than five seconds. The words say who works. */
@@ -458,6 +454,24 @@ svg, canvas, img { display: block; }
   .talk li { grid-template-columns: minmax(0, 1fr); gap: 0; font-size: 1.3125rem; }
 }
 @media (max-width: 40rem) and (max-height: 45rem) { .caption { --caption-lines: 3; } }
+@media (max-width: 40rem) {
+  /* Ways that are not the main thing are words behind the sentence there, and share its lines (fit in guide.js). */
+  .caption.in-words > :first-child { flex: 1 0 100%; display: block; font: 400 1.3125rem/1.32 var(--text); }
+  .caption.in-words :is(.sub, .more-ways) { display: inline; font: inherit; }
+  .caption.in-words .more-ways::before { content: " "; }
+  .caption.in-words .more-ways .btn { display: inline; min-height: 0; margin: -1rem 0; padding: 1rem .25em; box-shadow: none; background: none; color: inherit; font: inherit; letter-spacing: 0; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; }
+  .caption.in-words .more-ways .btn:focus-visible { outline-offset: -.75rem; }
+  /* While the page's own way on is there, the bar takes a third of the window at most, so that what the page asks is in sight. */
+  .guide:has(> .guide-step:not([hidden])) .caption { --caption-lines: 2; }
+  .guide:has(> .guide-step:not([hidden])) .caption-ways { display: none; }
+}
+@media (max-width: 40rem) and (max-height: 45rem) {
+  .guide:has(> .guide-step:not([hidden])) { --space: .375rem; }
+  .guide:has(> .guide-step:not([hidden])) .caption { padding-top: .5rem; }
+  .guide-step .btn { padding-block: .5rem; } /* two lines are hardly higher than one */
+  .guide:has(> .guide-step:not([hidden])) .caption > :first-child { font-size: 1.25rem; line-height: 1.28; }
+  .guide:has(> .guide-step:not([hidden])) .caption .sub button { margin-block: -1rem; padding-block: 1rem; }
+}
 @media (max-width: 40rem) { :root:not(:lang(en)) .guide textarea::placeholder { font-size: min(1em, 8.6vw); } } /* "Pregunte a la guía" is longer than "Ask the guide" */
 /* On a low screen the address comes before the words, so that nobody says yes who hasn't seen who gets them.
    The desk stands on the slip. Whose words they are is in the title. */

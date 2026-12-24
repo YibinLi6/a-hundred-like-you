@@ -16,7 +16,7 @@
 import { asked } from "./es-whose.js";
 
 /** Who made this translation, and who has read it. It stands at the top of the page, so it has to stay true. */
-const madeBy = "Traducción hecha por una IA y repasada por otra. Ninguna persona la ha revisado todavía.";
+const madeBy = "Traducción de una IA. Ninguna persona la ha revisado.";
 
 const sentences = {
   // --- The first screen ---------------------------------------------------------------------------

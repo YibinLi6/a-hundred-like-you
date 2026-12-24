@@ -42,7 +42,22 @@ export function ownLanguage() {
 
   return function open(page) {
     const { visit, places } = page;
-    let wanted = ENGLISH, readAt = null; // the scene on which somebody can read the line
+    let wanted = ENGLISH;
+
+    // Whoever has tapped the button reads the line right there, and whoever has written a message on the first screen
+    // that it leads to. On all others it would only take room from what they came for.
+    let isAfterMessage = false, readAt = null; // the place where somebody can read it
+
+    function isRead() {
+      line.hidden = true;
+      keepRoom();
+    }
+    function follow() {
+      if (line.hidden) return;
+      const { now } = places, isOnTheWay = now.view === "listening" || (isAfterMessage && now.scene === "arrive" && !now.view);
+      if (!isOnTheWay) readAt ??= now;
+      if (readAt && readAt !== now) isRead();
+    }
 
     async function turnTo(code, { byMessage = false, isKnown = false } = {}) {
       wanted = memory.language = code; // from now on no message turns the page
@@ -65,12 +80,11 @@ export function ownLanguage() {
       root.lang = code;
       turn();
       tellStyles();
-      const { scene, view } = places.now;
       line.hidden = !language || isKnown;
-      // After a message the box is gone, so the line says it on every screen. Before that, only where it has room (arrive.css).
-      fill(line, language && together(language.madeBy, byMessage ? URGENT : el("span", {}, URGENT)));
-      readAt = byMessage ? null : view ?? scene; // whoever has tapped reads it right there
+      fill(line, language && together(language.madeBy, el("span", {}, URGENT))); // where it has room for both (arrive.css)
+      [isAfterMessage, readAt] = [byMessage, null];
       keepRoom();
+      follow();
       places.again(); // now that the line has taken its room
       offer(now === ENGLISH ? other : ENGLISH);
       const urgent = document.getElementById("say-urgent");
@@ -80,11 +94,11 @@ export function ownLanguage() {
 
     button.addEventListener("click", () => turnTo(now === ENGLISH ? other : ENGLISH));
     visit.on("change", ({ what }) => {
-      const { language } = visit.finder, { scene, view } = places.now;
+      const { language } = visit.finder;
       if (what === "words" && !memory.language && language !== ENGLISH && OFFERS[language]) turnTo(language, { byMessage: true });
-      if (what !== "scene" || line.hidden || view === "listening") return;
-      readAt ??= view ?? scene;
-      if (readAt !== (view ?? scene)) line.hidden = true;
+      if (what === "words" && !line.hidden) readAt ??= places.now; // whoever writes once more in the same place has had the time
+      if (what === "scene") follow();
+      if (what === "joint" && readAt && !page.voice.agents.busy) isRead(); // the question which joint it is and the list behind it are one place, but two screens
     });
     onResize(line, keepRoom);
     // After a reload in the middle of a visit nobody has to read that line a second time.

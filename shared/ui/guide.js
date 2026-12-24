@@ -76,8 +76,9 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
   const why = el("p", { class: "why", hidden: true });
   const more = el("div", { class: "more-ways" });
   const all = el("button", { class: "words", type: "button", onClick: openAll }, say.all);
-  const hide = () => el("button", { class: "words", type: "button", onClick: hush }, say.hide);
-  const caption = el("div", { class: "caption", hidden: true }, el("div", {}, before, doing, line, why, more), el("div", { class: "caption-ways" }, all, hide()));
+  const hide = el("button", { class: "words", type: "button", onClick: hush }, say.hide);
+  const spoken = el("div", {}, before, doing, line, why, more);
+  const caption = el("div", { class: "caption", hidden: true }, spoken, el("div", { class: "caption-ways" }, all, hide));
   const step = el("div", { class: "guide-step", hidden: true });
   const box = el("textarea", { id: `${id}-box`, rows: 1, maxlength: 2000, dir: "auto", autocomplete: "off", enterkeyhint: "send", placeholder: say.box, dataset: { agentCheck: "input" } });
   const button = el("button", { class: "btn", type: "submit", dataset: { agentCheck: "send" } }, say.send);
@@ -137,9 +138,8 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
     fill(before, first);
     isWhole = whole;
     fill(more, ways);
-    fit();
     fill(why, whyOf(parts));
-    why.hidden = !why.textContent;
+    fit();
   }
 
   // A caption never covers more of the page than a few lines (--caption-lines). What does not fit is
@@ -148,19 +148,36 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
   let shown = [], isWhole = false;
 
   function fit() {
+    // On a phone only what brings somebody on is a button. Other ways are words behind the sentence, and share its lines.
+    const extra = more.querySelector(".line");
+    caption.classList.toggle("in-words", !step.hidden || Boolean(extra && more.childElementCount === 1));
+    if (extra) extra.hidden = false;
+    why.hidden = true; // it has lines of its own
+    cut(extra);
+    why.hidden = !why.textContent;
+  }
+
+  function cut(extra) {
     fill(line, shown);
     const help = callsForHelp(line.textContent);
     caption.classList.toggle("in-full", isWhole || help);
     if (isWhole || (help && !before.firstChild)) return;
     const style = getComputedStyle(line), most = parseFloat(style.lineHeight) * (Number(style.getPropertyValue("--caption-lines")) || 2) + 2;
-    if (line.offsetHeight <= most) return;
+    const isShared = spoken.offsetHeight > 0; // otherwise each part has a place of its own in the caption (ui.css)
+    const high = () => (isShared ? spoken.offsetHeight - (line.offsetTop - spoken.offsetTop) : line.offsetHeight);
+    if (high() <= most) return;
+    // An outlined way is one that the page has at its top as well.
+    if (extra && isShared) {
+      extra.hidden = true;
+      if (high() <= most) return;
+    }
     const pieces = inWords(shown);
     const rest = el("button", { type: "button", onClick: openAll }, say.more);
     let fits = 0, tooMany = pieces.length;
     while (tooMany - fits > 1) {
       const some = Math.floor((fits + tooMany) / 2);
       fill(line, pieces.slice(0, some), "… ", rest);
-      if (line.offsetHeight <= most) fits = some;
+      if (high() <= most) fits = some;
       else tooMany = some;
     }
     const words = pieces.map((piece) => piece.textContent ?? piece), kept = pieces.slice(0, cutAt(words, fits));
@@ -171,7 +188,7 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
 
   function hush() {
     clearTimeout(slow);
-    keepFocus(caption, ...step.querySelectorAll(".words"));
+    keepFocus(caption);
     along.remove();
     caption.hidden = true;
   }
@@ -330,10 +347,11 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
     box(visible) {
       form.hidden = !visible;
     },
-    /** On a phone it stands between the words and the message box, and "Hide" beside it, so that the bar stays low. */
+    /** On a phone it stands between the words and the message box, and leaves the words two lines, so that the bar stays low. */
     step(button) {
-      if (step.firstChild !== button) fill(step, button, button && hide());
+      if (step.firstChild !== button) fill(step, button);
       step.hidden = !button;
+      if (!line.hidden && shown.length) fit();
       keepRoom();
     },
     focus: () => box.focus(),
