@@ -92,7 +92,7 @@
   {
     "number": "122 people",
     "source": "Hassaballa and others, a study of kneeling after a new knee: see card E03 in sites/evidence/SOURCES.md",
-    "in": ["shared/catalogue/catalogue.json", "docs/ASK-US.md", "sites/main/js/page/languages/"]
+    "in": ["shared/catalogue/catalogue.json", "docs/ASK-US.md", "README.md", "sites/main/js/page/languages/"]
   },
   {
     "number": "50 and 200 people",
