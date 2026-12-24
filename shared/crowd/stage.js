@@ -59,17 +59,17 @@ function onBus(place, goal, i, [from, to], wide) {
  * What a hundred `people` should be doing, and where. `mode` is "arrive" (a loose crowd), "ask"
  * (`share` of them known by their colours), "show" (the first `front` do it, the next `partly` do it
  * with more trouble, the others don't) or "among" (the first `front` step forward). `order` says who
- * becomes known first. Of people who arrive the result also says in how many files they stand, `cols`:
- * whoever gets the same number again has a short way.
+ * becomes known first. The result also says in how many files they stand, `cols`: whoever gets the
+ * same number again has a short way.
  */
 export function arrange({ name, joint = "knee", question, mode, share = 1, front = 0, partly = 0, cols: files }, people, order, box, seed) {
   const scene = sceneOf(name, question), margin = Math.min(40, box.w * 0.03), inner = { x: box.x + margin, y: box.y, w: box.w - 2 * margin, h: box.h };
   if (mode === "arrive") return arriving(people, box, files ?? rows(inner).cols, seed);
   const known = Math.round(share * COUNT), rank = new Map(order.map((i, n) => [i, n]));
-  const places = rows(inner, { gap: mode === "among" ? 0.16 : 0, split: front, need: scene.room, reach: scene.reach, over: margin * 0.8, above: scene.above, seed }), { wide, step, cols } = places;
+  const places = rows(inner, { gap: mode === "among" ? 0.16 : 0, split: front, need: scene.room, reach: scene.reach, over: margin * 0.8, above: scene.above, seed, files }), { wide, step, cols } = places;
   const can = scene.can[joint] ?? scene.can, some = scene.partly[joint] ?? scene.partly, cannot = scene.cannot[joint] ?? scene.cannot;
   const showing = mode === "show", doing = showing ? front + partly : 0;
-  return places.map((place, i) => {
+  return Object.assign(places.map((place, i) => {
     place.cols = cols;
     const who = people[i], ahead = i < front, counted = showing && ahead, does = i < doing, middle = does && !counted;
     const begins = i - (place.col % FLIGHT), climbs = name === "stairs" && begins < doing; // on the stairs a whole flight belongs to whoever stands at its foot
@@ -94,5 +94,5 @@ export function arrange({ name, joint = "knee", question, mode, share = 1, front
     if (does && scene.joined) onBus(place, goal, i, counted ? [0, front - 1] : [front, doing - 1], wide);
     if (showing && name === "bus" && i === doing) goal.hold = { ...goal.hold, behind: "busStop" };
     return goal;
-  });
+  }), { cols });
 }

@@ -236,10 +236,10 @@ svg, canvas, img { display: block; }
 #ai.held { background: var(--ink); color: var(--ground); box-shadow: .5rem 0 var(--ink), -.5rem 0 var(--ink); outline: .125rem solid transparent; outline-offset: 0; cursor: progress; }
 
 
-.guide { position: fixed; inset: auto 0 0; z-index: 20; padding: 0 var(--side); }
+.guide { --space: .875rem; position: fixed; inset: auto 0 0; z-index: 20; padding: 0 var(--side); }
 .guide:focus { outline: none; }
-.guide form { display: grid; grid-template-columns: minmax(0, 1fr) auto; padding: .875rem 0; }
-.guide textarea { display: block; height: 3.75rem; min-height: 3.75rem; padding: 1rem 1.25rem; font: 400 1.375rem/1.28 var(--text); resize: none; }
+.guide form { display: grid; grid-template-columns: minmax(0, 1fr) auto; padding: var(--space) 0; }
+.guide textarea { display: block; height: 3.75rem; min-height: 3.75rem; max-height: 160px; padding: 1rem 1.25rem; font: 400 1.375rem/1.28 var(--text); resize: none; }
 .guide textarea::placeholder { color: #55526B; opacity: 1; white-space: nowrap; }
 .guide form .btn { min-width: 8.25rem; min-height: 3.75rem; padding-block: 1.05rem; text-align: center; }
 .guide textarea:focus-visible { outline-offset: -4px; --ring: #1D1B2E; }
@@ -247,16 +247,19 @@ svg, canvas, img { display: block; }
 .guide.busy:not(.handing) > .guide-asks, .guide:not(.busy) > :is(.caption:not([hidden]), form:is(:focus-within, :has(textarea:not(:placeholder-shown)))) ~ .guide-asks { display: none; }
 .guide:not(.busy) > .caption[hidden] ~ form:not(:focus-within, :has(textarea:not(:placeholder-shown))):has(~ .guide-asks:not([hidden])) { display: none; }
 
-.caption { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .25rem 3rem; align-items: start; max-height: 50svh; padding-top: 1.125rem; overflow-y: auto; }
+/* Its buttons reach out of their lines, into the bar's own margins and the space above the message box. */
+.caption { --reach: .875rem; position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .25rem 3rem; align-items: start; max-height: 50svh; margin: 0 calc(-1 * var(--reach)) calc(-1 * var(--space)); padding: 1.125rem var(--reach) var(--space); overflow-y: auto; }
 .caption { --caption-lines: 2; }
 .caption.in-full { max-height: max(50svh, 100svh - 11rem); }
 .caption > :first-child { display: contents; }
 .caption :is(.sub, .doing, .why) { grid-column: 1; }
 .caption-ways { grid-area: 1 / 2; }
 .caption .more-ways { grid-column: 1 / -1; }
-.caption:has(+ form[hidden]) { padding-bottom: .75rem; }
+.caption:has(+ form[hidden]) { margin-bottom: 0; }
 .caption .sub, .caption .doing { max-width: 42em; font: 400 clamp(1.3125rem, 1.95vw, 1.75rem)/1.32 var(--text); }
-.caption .sub button { font: inherit; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; }
+/* "More", at the end of a cut caption: a finger may miss the word by half a line. */
+.caption .sub button { margin: calc(-1 * var(--reach)); padding: var(--reach); font: inherit; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; }
+.caption .sub button:focus-visible { outline-offset: -.75rem; }
 .caption .doing span { color: #C9C7D6; }
 .caption-ways { display: flex; gap: 1.5rem; }
 .caption-ways .words { margin-block: -.375rem; }
@@ -374,7 +377,7 @@ svg, canvas, img { display: block; }
 .asked-call pre { max-height: 24rem; margin: 0; padding: 1rem 1.25rem; overflow: auto; background: #26233A; font: 400 1.125rem/1.5 ui-monospace, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
 
 @media (max-width: 62rem) {
-  .guide form { padding: .625rem 0; }
+  .guide { --space: .625rem; }
   .guide textarea { height: var(--touch); min-height: var(--touch); padding: .9rem .9rem; font-size: 1.25rem; }
   .guide form .btn { min-width: 0; min-height: var(--touch); padding: .95rem 1.1rem; font-size: 1.3125rem; }
   /* Here everything that belongs to a caption shares its lines, so that the bar stays low. The word at the
@@ -414,8 +417,7 @@ svg, canvas, img { display: block; }
 /* A phone on its side has no room to spare. The bar covers nothing there, so nobody needs to leave room for it. */
 @media (max-height: 26rem) {
   :root { --bar: 0px !important; }
-  .guide { position: static; }
-  .guide form { padding: .5rem 0; }
+  .guide { --space: .5rem; position: static; }
 }
 
 /* Only for ears. */

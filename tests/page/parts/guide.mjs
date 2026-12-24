@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { gate } from "../helpers/model.mjs";
+import { offer } from "../helpers/offers.mjs";
 import { caption, openPage, ready, scene, textOf, titleOf } from "../helpers/window.mjs";
 import { facts, questions, visitWith } from "../helpers/visits.mjs";
 import { answered } from "./walk.mjs";
@@ -152,6 +153,9 @@ export function guide(world) {
       await scene(page, "answer");
       await page.locator("#answer:not(.asking) .t-number").waitFor();
       const number = await textOf(page, "#answer h1");
+      await offer(page).waitFor(); // the guide offers to ask somebody about kneeling, and both say no
+      await page.waitForTimeout(800); // a tap sooner than this was meant for something else
+      await offer(page).getByRole("button", { name: "No", exact: true }).click();
       await page.locator("#answer .pain button").click();
       await page.locator("#pain .degrees button").nth(start).click();
       await page.locator("#pain .whom:not(:empty)").waitFor();
@@ -408,7 +412,7 @@ export function guide(world) {
     // The choice holds after the page is loaded again, until the visitor takes it back.
     await page.reload();
     await scene(page, "heard");
-    assert.equal(await textOf(page, "#ai"), "Set up the AI guide");
+    await page.getByRole("button", { name: "Set up the AI guide" }).waitFor();
     await page.locator("#ai").click();
     await page.getByRole("button", { name: "Use it", exact: true }).click();
     assert.equal(await textOf(page, "#ai"), "AI guide: on");
