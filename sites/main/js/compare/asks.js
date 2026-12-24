@@ -25,24 +25,31 @@
 //     unasked is no fact: nobody was asked about that, such as weight
 //   aged                      a pattern for an age, in a text as phrases are compared with it
 //   under                     the words before an age that leave it out
+//   digits                    turns ages in words into figures, where people write them like that
 //   tooOld, tooOldFor, tooOldForIt   whether they are too old, for something else, or for the operation
 //   stick, illness            a thing that nobody was asked about, and one of the illnesses that were only counted
 //   noGoal                    words that are the name of a goal elsewhere: "better", "stick"
 
+import { LanguageFiles } from "../../agents/language-files.js";
 import { HAN, inClauses, patternOf, plain } from "../../agents/phrases.js";
 import { Reading, sentencesIn } from "../../agents/urgent/reading.js";
 import { AGES } from "../../count/ages.js";
 import english from "./asks/en.js";
 import { AGE } from "./groups.js";
 
-const LANGUAGES = [english];
+/** The languages that have a file in asks/. Somebody who writes in another one asks an AI. */
+export const LANGUAGES = ["es", "zh"];
+const learnt = new LanguageFiles(english, (code) => import(`./asks/${code}.js`), (code) => `How people ask in "${code}" to have others counted did not load, so only an AI understands it.`);
+
+/** Loads the phrases for a language, if there are any: "es" or null, from Words.language. */
+export const learn = (code) => learnt.learn(LANGUAGES.filter((one) => one === code));
 
 const UNASKED = "unasked";
 const FIRST = 40, LAST = 99; // an age that somebody with a new hip or knee can have
-const SHORT = 5, REMARK = 4; // words. A Chinese one has about two characters
+const SHORT = 5, REMARK = 4, SIGNS = 1.6; // words, and how many characters a Chinese one has
 const HELPERS = new Set(["they", "self", "alone", "yes", "partner"]);
 
-const lengthOf = (text) => (HAN.test(text) ? Math.ceil(text.replace(/[^\p{L}\p{N}]/gu, "").length / 2) : plain(text).split(" ").length);
+const lengthOf = (text) => (HAN.test(text) ? Math.ceil(text.replace(/[^\p{L}\p{N}]/gu, "").length / SIGNS) : plain(text).split(" ").length);
 
 const made = new Map(); // a language > for each fact its phrases, with the lines that all of them share
 function phrasesFor(language, fact) {
@@ -79,7 +86,7 @@ class Said {
 
   /** The group of the age that it names, or null: "80 or over". */
   get age() {
-    const found = this.language.aged.exec(` ${inClauses(this.text)} `), age = found && Number(found.slice(1).find(Boolean));
+    const text = inClauses(this.text), found = this.language.aged.exec(` ${this.language.digits?.(text) ?? text} `), age = found && Number(found.slice(1).find(Boolean));
     if (!age || age < FIRST || age > LAST) return null;
     const last = this.language.under.test(found[0]) ? age - 1 : age;
     return AGES.findLast(({ from }) => last >= from).id;
@@ -176,8 +183,8 @@ function withoutGoals(language, words) {
  *   else: "male" is Italian for "badly"
  */
 export function comparisonIn(words, code = null) {
-  for (const language of code === null || code === "en" ? LANGUAGES : LANGUAGES.filter((one) => one.code === code)) {
-    const asked = readIn(language, words);
+  for (const one of code === null ? learnt.codes : [code]) {
+    const language = learnt.get(one), asked = language && readIn(language, words);
     if (asked) return { ...asked, about: withoutGoals(language, words) };
   }
   return null;

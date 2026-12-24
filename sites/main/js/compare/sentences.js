@@ -10,10 +10,12 @@ import { sentencesIn } from "../sentences.js";
 import { AGE, GROUPS } from "./groups.js";
 import english from "./languages/en.js";
 
+/** The languages that have a file in languages/. In all others the English is said, and an AI translates it. */
+export const LANGUAGES = ["es", "zh"];
 const learnt = new LanguageFiles(english, (code) => import(`./languages/${code}.js`), (code) => `What is said about other people in "${code}" did not load, so an AI has to translate it.`);
 
 /** Loads the sentences for a language, if there are any: "es" or null, from Words.language. */
-export const learn = (code) => learnt.learn([code]);
+export const learn = (code) => learnt.learn(LANGUAGES.filter((one) => one === code));
 
 const NOW = "now";
 /** What nobody was asked about, and somebody still can tell the visitor something about. */
@@ -28,9 +30,10 @@ export function sentencesOn(question, code) {
   const ref = ({ fact, value }, kind = "everyone") => `[${kind}:${id}:${GROUPS[fact][value]}]`;
   const who = ({ fact, value, step }) => own.who(question, fact, value, { isTheirs: Boolean(step) });
   // "could kneel down and get up again ...". Of people of whom was just said that they could not: "could afterwards ..."
-  const could = (group) => (group.fact === NOW && own.afterwards?.(question)) || main.could(question);
+  // In some languages men do something in other words than women: "solos", not "solas".
+  const could = ({ fact, value }) => ((words) => (value === "man" && own.ofMen?.(words)) || words)((fact === NOW && own.afterwards?.(question)) || main.could(question));
   const of = (group) => own.of(who(group), ref(group), could(group));
-  const listed = (topics) => main.join?.(topics.slice(0, -1), topics.at(-1)) ?? [topics.slice(0, -1).join(", "), topics.at(-1)].filter(Boolean).join(` ${main.and} `);
+  const listed = (topics) => (topics.length > 1 && main.join?.(topics, main.and)) || [topics.slice(0, -1).join(", "), topics.at(-1)].filter(Boolean).join(` ${main.and} `);
   const topicOf = (fact) => (fact === AGE ? own.age : main.topics[fact]), theirTopics = listed(question.traits.map(topicOf));
   // "30 more could, but with more difficulty." The first half of what became of the others. After a worry there is none.
   const more = () => {
@@ -105,7 +108,7 @@ export function sentencesOn(question, code) {
      * :param isFew: whether there are fewer than 100 of them, for the page alone
      */
     group: (match, name, { ending = null, before = null, isFew = false } = {}) => {
-      const who = own.whoAll(question, match), can = (NOW in match && own.afterwards?.(question)) || main.could(question);
+      const who = own.whoAll(question, match), can = could({ fact: NOW in match ? NOW : null, value: match.sex });
       const told = isFew ? own.tooFew(who) : own.of(who, `[everyone:${id}:${name}]`, can);
       return joined([own[before] ?? main[before], told, own.everyone(all), !isFew && own[ending]].filter(Boolean));
     },

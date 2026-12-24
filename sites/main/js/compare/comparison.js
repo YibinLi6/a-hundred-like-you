@@ -11,7 +11,7 @@ import { OTHER_PEOPLE } from "../action-list.js";
 import { joined } from "../../agents/caption.js";
 import { sentencesIn } from "../sentences.js";
 import { since } from "../since.js";
-import { comparisonIn } from "./asks.js";
+import { comparisonIn, learn as learnAsks } from "./asks.js";
 import { AGE, GROUPS, Groups, isClose, WHY } from "./groups.js";
 import { learn, sentencesOn } from "./sentences.js";
 
@@ -29,9 +29,9 @@ export class Comparison {
     this.#groups = new Groups(visit);
   }
 
-  /** Loads what is said about other people in a language, if there is anything: "es" or null. */
+  /** Loads how people ask for others in a language, and what is said about them, if there is anything: "es" or null. */
   learn(code) {
-    return learn(code);
+    return Promise.all([learn(code), learnAsks(code)]);
   }
 
   /**

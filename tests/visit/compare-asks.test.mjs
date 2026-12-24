@@ -7,7 +7,7 @@ import { test } from "node:test";
 import { read } from "../agents/helpers/source.mjs";
 import { load, openVisit, tapAll } from "./helpers/world.mjs";
 
-const { comparisonIn } = await load("sites/main/js/compare/asks.js");
+const { comparisonIn, learn } = await load("sites/main/js/compare/asks.js");
 const { AGE, FACTS } = await load("sites/main/js/compare/groups.js");
 const { comparisonAsked } = await load("sites/main/js/route.js");
 const { visitActions } = await load("sites/main/js/actions.js");
@@ -23,7 +23,8 @@ function inShort(asked) {
 }
 
 for (const [code, ways] of Object.entries(WAYS)) {
-  test(`what asks for a comparison, and what doesn't (${code})`, () => {
+  test(`what asks for a comparison, and what doesn't (${code})`, async () => {
+    await learn(code);
     const wrong = Object.entries(ways).flatMap(([wants, all]) => all.map((words) => [words, inShort(comparisonIn(words, code)), wants])).filter(([, got, wants]) => got !== wants);
     assert.deepEqual(wrong, []);
   });
@@ -41,16 +42,17 @@ test("a word that means something else in another language is not read as Englis
 });
 
 test("every fact can be asked for", () => {
-  assert.deepEqual(FACTS.filter((fact) => !Object.keys(WAYS.en).some((wants) => wants.startsWith(fact))), []);
+  for (const [code, ways] of Object.entries(WAYS)) assert.deepEqual(FACTS.filter((fact) => !Object.keys(ways).some((wants) => wants.startsWith(fact))), [], code);
 });
 
 // The rest of the page knows its own questions, and what visitors ask in its tests must not become a comparison.
 const wordsIn = (some) => (typeof some === "string" ? [some] : Object.values(some).flatMap(wordsIn));
 const OF_THE_OTHERS = Object.entries(JSON.parse(read("tests/visit/fixtures/everyday.json"))).map(([code, ways]) => [code, wordsIn(ways)]);
 // What only they and their surgeon can decide is asked before these words are read: see comparisonAsked() in route.js.
-const OURS_TOO = ["Am I too old for the operation?"];
+const OURS_TOO = ["Am I too old for the operation?", "¿Soy demasiado mayor para operarme?"];
 
-test("what visitors ask about other things is not taken for a comparison", () => {
+test("what visitors ask about other things is not taken for a comparison", async () => {
+  for (const code of Object.keys(WAYS)) await learn(code);
   assert.ok(OF_THE_OTHERS.flatMap(([, all]) => all).length > 500);
   assert.deepEqual(OF_THE_OTHERS.flatMap(([code, all]) => all.filter((words) => comparisonIn(words, code)?.by && !OURS_TOO.includes(words))), []);
 });

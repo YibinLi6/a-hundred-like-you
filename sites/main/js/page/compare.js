@@ -92,7 +92,7 @@ export function compare(page, { draw, toPart }) {
       question = all.question;
       element.hidden = !hasRows(question);
       const { answer, step } = visit.shown(question.id), facts = Object.keys(answer.steps[step]?.match ?? {}).length;
-      body.style.setProperty("--rows", facts > 1 ? facts + 2 : facts ? 2 : 4); // everyone, each fact, and people like the visitor. Or the ages
+      body.style.setProperty("--rows", facts > 1 ? facts + 2 : facts ? 2 : 4.75); // everyone, each fact, and people like the visitor. Or the ages, with two lines more below them
       if (!rows) fill(title, firstTitle(page, visit.shown(question.id)));
       if (!element.hidden) show();
     },
