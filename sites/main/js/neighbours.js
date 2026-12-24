@@ -124,7 +124,7 @@ export class Neighbours {
   async #tellTheirs({ site, text }) {
     const { finder } = this.#visit, say = sentencesIn(finder.language), lead = say.othersSay(site.short);
     const { whatTheySay } = await import("./their-words.js"); // only few visits need it
-    const said = await whatTheySay(text, finder, this.#at(site.host, site.name)?.itsWords);
+    const said = await whatTheySay(text, finder, this.#at(site.host, site.name));
     if (!said) return { failed: true, tell: say.noAnswer(site.short) };
     const tell = joined([lead, ...said.caption]);
     return { tell, brief: tell, lead, readable: said.readable };

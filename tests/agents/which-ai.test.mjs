@@ -169,3 +169,14 @@ test("when the day's share is used up, the guide says so and when the next one b
   assert.ok(text.includes(OUR_AI), text);
   assert.match(text, /Today's share for everybody is used up\. The next one begins at \d\d:\d\d\.$/);
 });
+
+test("the list of what went out has every call to an AI as it went out", async () => {
+  const words = "What helps with the stairs in the first weeks?", before = model.askedAbout("").length;
+  const { agents, said } = await openPage();
+  await said(words);
+  await said("And when can I drive again?");
+  const sent = model.askedAbout("").slice(before).map(({ messages, tools }) => ({ messages, tools }));
+  const noted = agents.log.filter(({ kind }) => kind === "model").map(({ what, tools }) => ({ messages: what, tools }));
+  assert.ok(noted.length > 1);
+  assert.deepEqual(noted, sent);
+});

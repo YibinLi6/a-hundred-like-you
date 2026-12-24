@@ -67,6 +67,8 @@ def how_it_was_tested():
    test and what would count as a failure. Then we ran it once. [The plan and what came out](unseen-year.md) are in one file.
 4. **Counted from all three.** Only then did the new year go into the page. It now counts {sum(first_operations().values()):,}
    first operations from April 2022 to March 2025.
+5. **To be tested on the next year.** [The plan for 2025/26](NEXT-YEAR.md) is written down already: which figures, which people,
+   what will count as failed, and what we change then.
 
 {table(["A typical goal", "Counted from", "Tested on", "Off by", "Chance alone", "Skill", "Full model"], rows)}
 
@@ -147,10 +149,11 @@ def what_people_ask():
 low, by about {low[0]:.0f} point for knees and {low[1]:.0f} for hips. But not all of it is the operation: people have one when
 the pain is bad, and for some it would have eased anyway.
 
-**Why doesn't it ask my age?** What you can do now already says most of what your age would. Asking for it would add {adds}
-points of skill at most. In our example, a woman with a disability who can't kneel, the page says {example["all"]} of 100. For
-those under 60 it was {example["under 60"]}, and for those aged 80 or over {example["80 or over"]}. Some goals have an age group
-that does less well than the figure says. See [what could mislead you](#what-could-mislead-you-and-what-the-page-does).
+**Why doesn't it ask my age?** Asking for it would add {adds} points of skill at most. But for some people it matters. In our
+example, a woman with a disability who can't kneel, the page says {example["all"]} of 100. For those under 60 it was
+{example["under 60"]}, and for those aged 80 or over {example["80 or over"]}. So below each answer the page shows what it was at
+four ages, and nobody has to tell us theirs. Some goals have an age group that does less well than the figure says. See [what
+could mislead you](#what-could-mislead-you-and-what-the-page-does).
 
 **Why not just count my own hospital?** It has too few people like you. The typical patient would find
 {alone["typical_number_at_own_hospital"]} there, and about {round(alone["typical_number_in_england"], -2):,} in all of England.
