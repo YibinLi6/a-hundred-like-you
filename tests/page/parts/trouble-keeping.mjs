@@ -47,6 +47,23 @@ export function troubleKeeping(world) {
     assert.ok(cuts < 20, `there are ${cuts} shapes that cut something out`);
   });
 
+  // Somebody prints the answer. Paper is narrower than their window, so in the middle of printing the page folds its cards up
+  // as on a phone: every piece of research and advice comes out as a heading with nothing under it, and the last sheet is empty.
+  test("a printed answer has every word of the cards, and no empty sheet", async (t) => {
+    const before = (page) => page.addInitScript(() => addEventListener("afterprint", () => { window.printed = document.getElementById("main").innerText; }));
+    for (const width of [1440, 700]) {
+      const page = await openPage(t, world.sites, { width, kept, place: KNEELING, before });
+      await answered(page);
+      for (const id of ["help", "weeks"]) await page.locator(`#${id} .cards article`).first().waitFor();
+      const pdf = (await page.pdf({ format: "A4" })).toString("latin1"), printed = await page.evaluate(() => window.printed);
+      // What a lesson did, what it does not show, the advice on kneeling, and a sign to call 999 for.
+      for (const words of ["made kneeling easier a year later", "People judged their own kneeling", "Don't kneel on the new knee until your doctor says you can", "your chest or upper back hurts"]) {
+        assert.ok(printed.includes(words), `"${words}" is not on paper, from a window of ${width} pixels`);
+      }
+      assert.doesNotMatch(pdf, /<<\/Length 0>> stream/, `a sheet is empty, from a window of ${width} pixels`);
+    }
+  });
+
   // Their browser puts every English page into Spanish by itself. Then they see our button "En español" and tap it, because
   // that is our own Spanish. Once the browser's words stayed on most of the page, and "de 2022" had become "de 2.022".
   test("a tap on our own Spanish takes the place of the browser's, everywhere on the page, and the visit stays", async (t) => {
