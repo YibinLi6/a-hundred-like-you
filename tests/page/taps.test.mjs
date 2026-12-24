@@ -10,7 +10,7 @@ import { after, before, test } from "node:test";
 import { NEEDS_DATA } from "../needs.mjs";
 import { answerRequest, askHere, offer } from "./helpers/offers.mjs";
 import { openSites } from "./helpers/sites.mjs";
-import { browser, caption, openPage, scene, textOf } from "./helpers/window.mjs";
+import { answerWith, browser, caption, openPage, scene, textOf } from "./helpers/window.mjs";
 
 const PEOPLE = [
   { answer: 0, disability: "Yes", sex: "A woman" }, // the first answer of each list, the worst one
@@ -44,15 +44,14 @@ test("what the visitor taps never leaves the page, with a guide or without", { s
 async function visit(t, sites, { answer, disability, sex }, mark) {
   const requests = [];
   const page = await openPage(t, sites, { before: (page) => page.context().on("request", (request) => requests.push(request)) });
-  const press = (name) => page.getByRole("button", { name, exact: true }).click();
+  const button = (name) => page.getByRole("button", { name, exact: true }), press = (name) => button(name).click();
 
   // The goal, and three answers about oneself.
   await press("My knee");
   await page.locator('.tile[data-id="knee-kneel"]').click();
   await press("Go on");
-  await page.locator("#about .ballot button").nth(answer).click();
-  await press(disability);
-  await press(sex);
+  await answerWith(page, answer);
+  for (const answer of [disability, sex]) await button(answer).press("Enter");
   await scene(page, "answer");
   await page.locator("#answer:not(.asking) .t-number").waitFor();
   const kneeling = await textOf(page, "#answer h1");
