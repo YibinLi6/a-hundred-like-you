@@ -19,7 +19,8 @@ const AFTERWARDS = {
   work: "had little or no pain in the way afterwards",
   giveway: "felt it only now and then afterwards, or not at all",
 };
-const AGED = { "under 60": "people under 60", "60 to 69": "people aged 60 to 69", "70 to 79": "people aged 70 to 79", "80 or over": "people aged 80 or over" };
+const aged = (people) => ({ "under 60": `${people} under 60`, "60 to 69": `${people} aged 60 to 69`, "70 to 79": `${people} aged 70 to 79`, "80 or over": `${people} aged 80 or over` });
+const AGED = aged("people"), AGED_LIKE_YOU = aged("people like you");
 
 export default {
   who: (question, fact, value) => AGED[value] ?? describeGroup(question, { match: { [fact]: value } }),
@@ -31,10 +32,17 @@ export default {
   was: (who, n) => `Of 100 ${who}, it was ${n}.`,
   both: (who, n, could, others, m) => `Of 100 ${who}, ${n} ${could}, and of 100 ${others}, ${m}.`,
   everyone: (all) => `Of everyone, it was ${all}.`,
-  // The people who are like the visitor in all they told, but for this one thing.
-  otherwise: (who, n, others, m) => `Among people like you otherwise, it was ${n} of 100 ${who} and ${m} of 100 ${others}.`,
   ages: (could, a, b, c, d) => `Of 100 people under 60, ${a} ${could}. Between 60 and 69 it was ${b}, between 70 and 79 it was ${c}, and from 80 on it was ${d}.`,
   hardly: "That is hardly a difference.",
+
+  // The same for the visitor alone, where there are enough people like them: first those who are like them in all they
+  // told, but for this one thing. A language without these has the ones above for everybody.
+  bothLikeYou: (who, n, could, others, m) => `Among people like you otherwise, ${n} of 100 ${who} ${could}, and ${m} of 100 ${others}.`,
+  ofEveryone: (who, n, others, m) => `Of everyone, it was ${n} of 100 ${who} and ${m} of 100 ${others}.`,
+  whoLikeYou: (age) => AGED_LIKE_YOU[age],
+  everyoneLikeYou: (all) => `Of all people like you, it was ${all}.`,
+  agesLikeYou: (could, a, b, c, d) => `Of 100 people like you under 60, ${a} ${could}. Between 60 and 69 it was ${b}, between 70 and 79 it was ${c}, and from 80 on it was ${d}.`,
+
   tooFew: (who) => `Fewer than 100 ${who} are counted here, which is too few for a fair figure.`,
 
   // Why the figure of people like the visitor is another one than everyone's. The first is for an AI to read.

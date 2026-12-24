@@ -60,13 +60,13 @@ export async function compared(page, { title, body, stage }) {
   }
 
   /** The rows as they are shown: [{ name, step, tap?, isOn }]. `unknown` is of how many of 100 people the files don't tell the age. */
-  async function read(question, shown, { by, match }) {
-    const { answer, step, group } = shown, mine = group === "everyone" ? null : answer.steps[step];
+  async function read(question, shown, { by, match, ofAll }) {
+    const { answer, step, group } = shown, mine = group === "everyone" || ofAll ? null : answer.steps[step];
     if (by === AGE && !match) {
       const { ages, unknown } = await visit.count.ages(question.id, mine?.match ?? {});
       return { unknown, all: ages.map((one, i) => ({ name: AGED[i], step: one.people ? one : null })) };
     }
-    const all = visit.comparison.rows(question, { by, match }), isSingle = by === WHY && !match && all.length === 2;
+    const all = visit.comparison.rows(question, { by, match, ofAll }), isSingle = by === WHY && !match && all.length === 2;
     const nameOf = (row) => {
       if (row.isEveryone) return capital(t`everyone`);
       const who = capital(groupOf(question, row));
@@ -94,8 +94,8 @@ export async function compared(page, { title, body, stage }) {
   return {
     /** `staged` is the group of other people who stand on the stage, or null. */
     async draw(question, staged) {
-      const mine = ++run, shown = visit.shown(question.id), { answer, step, group } = shown, view = wanted(question, shown), { by, match } = view;
-      const isLikeYou = group !== "everyone" && by !== WHY && !match && (by === AGE || Object.keys(answer.steps[step]?.match ?? {}).some((fact) => fact !== by));
+      const mine = ++run, shown = visit.shown(question.id), { answer, step, group } = shown, view = wanted(question, shown), { by, match, ofAll } = view;
+      const isLikeYou = group !== "everyone" && !ofAll && by !== WHY && !match && (by === AGE || Object.keys(answer.steps[step]?.match ?? {}).some((fact) => fact !== by));
       body.setAttribute("aria-busy", "true");
       const { all, unknown } = await read(question, shown, view);
       if (mine !== run) return;
@@ -108,7 +108,7 @@ export async function compared(page, { title, body, stage }) {
       const hasFew = unknown !== undefined || all.some((row) => row.step && row.step.people < FEW), first = firstTitle(page, shown);
       fill(title, match ? t`How was it for others?` : by === WHY ? first : fromMe(COUNTED_BY[by][0], page.whose));
       fill(about, isLikeYou && forWhom(t`People like you otherwise`, page.whose));
-      const now = `${question.id} ${by} ${JSON.stringify(match)}`;
+      const now = JSON.stringify([question.id, by, match, isLikeYou]);
       if (now !== last) rows.classList.remove("seen"); // so they come in once more
       last = now;
       fill(rows, all.map((row, i) => draw({ ...row, tap: row.canStand && tap(row), isOn: isOn(row) }, i, hasFew)));

@@ -181,10 +181,10 @@ export class Groups {
    * :param by: "why" for everyone, then each single thing that people have in common with the visitor, one step after the
    *   other towards the people like them. Or a fact, but not the age: a row for each of its values
    * :param match: somebody who has several things in common, instead of `by`
-   * :param shown: what Visit.shown returned. While it shows everyone, the rows of a fact are of everybody, and else of the
-   *   people who were like the visitor otherwise
+   * :param ofAll: whether the rows of a fact are of everybody, and not only of the people who were like the visitor otherwise
+   * :param shown: what Visit.shown returned. While it shows everyone, they are of everybody, too
    */
-  rows(question, { by, match = null }, { answer, step, group }) {
+  rows(question, { by, match = null, ofAll = false }, { answer, step, group }) {
     const { everyone } = answer, mine = answer.steps[step] ?? null;
     const first = { match: {}, step: everyone, isEveryone: true }, last = mine ? [{ match: mine.match, step: mine, isTheirs: true }] : [];
     const each = (facts) => facts.map(([fact, value]) => ({ match: { [fact]: value }, step: this.whole(question, { [fact]: value }) }));
@@ -196,10 +196,10 @@ export class Groups {
       const way = mine ? Math.sign(mine.share - everyone.share) : 0, steps = mine ? each(Object.entries(inOrder(mine.match))).filter((one) => one.step) : [];
       return [first, ...(steps.length > 1 ? steps.sort((a, b) => way * (a.step.share - b.step.share)) : []), ...last];
     }
-    const { [by]: own, ...others } = (group === "everyone" ? null : mine?.match) ?? {};
+    const { [by]: _, ...others } = (group === "everyone" || ofAll ? null : mine?.match) ?? {};
     return Object.keys(GROUPS[by]).map((value) => {
       const all = { ...others, [by]: value };
-      return { match: all, step: this.#with(question, all), isTheirs: own === value };
+      return { match: all, step: this.#with(question, all), isTheirs: Boolean(mine) && keyOf(question, all) === keyOf(question, mine.match) };
     });
   }
 }

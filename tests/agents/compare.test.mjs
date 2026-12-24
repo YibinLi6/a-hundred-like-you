@@ -79,9 +79,9 @@ for (const [name, options] of [["without an AI", { none: true }], ["with one", {
     const { said } = await withFigure(HERS, options);
     for (const [words, starts, ends] of [
       ["Only 12? Why so few?", /more could, but with more difficulty\./, /\.$/],
-      ["Is it because I'm a woman?", /^Of 100 women, \d+ could kneel .*, and of 100 men, \d+\./, /Nobody can say what caused the difference\.$/],
-      ["Would it be better if I lost the stick?", /^Nobody here was asked about a stick, only whether they have a disability\. Of 100 people without a disability, \d+ /, /not what would change for you\.$/],
-      ["I'm 82, does that matter?", /^Of 100 people aged 80 or over, \d+ could kneel/, /\.$/],
+      ["Is it because I'm a woman?", /^Among people like you otherwise, \d+ of 100 women could kneel .*, and \d+ of 100 men\./, /Nobody can say what caused the difference\.$/],
+      ["Would it be better if I lost the stick?", /^Nobody here was asked about a stick, only whether they have a disability\. Among people like you otherwise, \d+ of 100 people without a disability could /, /not what would change for you\.$/],
+      ["I'm 82, does that matter?", /^Of 100 people (?:like you )?aged 80 or over, \d+ could kneel/, /\.$/],
       ["So it's hopeless for me?", /^\d+ of 100 people like you could kneel .* more could, but with more difficulty\./, /That is how it went for others, not what will happen to you\.$/],
     ]) {
       const text = read(await said(words)).replace(/^Our free AI .*?\. (?=\S)/, "");

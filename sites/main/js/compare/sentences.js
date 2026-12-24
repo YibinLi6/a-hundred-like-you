@@ -71,19 +71,29 @@ export function sentencesOn(question, code) {
      * :param isHardly: whether the figure of that age is much the same as everyone's
      * :param hasAll: whether each age has a figure
      * :param ending, before: the last word and the first, by their names in languages/
-     * :param canCompare: whether there is a figure for those like the visitor otherwise, for the page alone
+     * :param likeYou: for the page alone, { isHardly } when these groups have a figure among the people who are like the
+     *   visitor otherwise. Those come first then. isHardly is as above, but next to all people like them
      */
-    by: (fact, { ends, isNamed = false, isHardly = false, hasAll = true, ending = null, before = null, canCompare = true }) => {
+    by: (fact, { ends, isNamed = false, isHardly = false, hasAll = true, ending = null, before = null, likeYou = null }) => {
       const [one, other] = ends.map((value) => ({ fact, value }));
+      const atAges = (kind) => Object.keys(GROUPS[AGE]).map((value) => ref({ fact, value }, kind));
       const told = () => {
-        if (fact === AGE && !isNamed && hasAll) return [own.ages(main.could(question), ...Object.keys(GROUPS[AGE]).map((value) => ref({ fact, value })))];
+        if (fact === AGE && !isNamed && hasAll) return [own.ages(main.could(question), ...atAges())];
         if (!other || (isNamed && (fact === AGE || fact === NOW))) return [of(one), own.everyone(all), isHardly && own.hardly];
         if (fact === AGE || fact === NOW) return [of(one), own.was(who(other), ref(other))];
-        const isAlone = ending === "noPromise" || before || question.traits.length < 2 || !canCompare;
-        return [own.both(who(one), ref(one), could(one), who(other), ref(other)), !isAlone && own.otherwise(who(one), ref(one, "count"), who(other), ref(other, "count"))];
+        return [own.both(who(one), ref(one), could(one), who(other), ref(other))];
       };
-      return joined([own[before] ?? main[before], ...told(), own[ending]].filter(Boolean));
+      const toldAlike = () => {
+        if (fact === AGE && !isNamed) return [own.agesLikeYou(main.could(question), ...atAges("count"))];
+        if (fact === AGE) return [own.of(own.whoLikeYou(one.value), ref(one, "count"), could(one)), own.everyoneLikeYou(`[count:${id}]`), likeYou.isHardly && own.hardly];
+        const isAlone = before || ending; // that is enough to read at once
+        return [own.bothLikeYou(who(one), ref(one, "count"), could(one), who(other), ref(other, "count")), !isAlone && own.ofEveryone(who(one), ref(one), who(other), ref(other))];
+      };
+      return joined([own[before] ?? main[before], ...(likeYou ? toldAlike() : told()), own[ending]].filter(Boolean));
     },
+
+    /** Whether the people like the visitor can come first in this language. */
+    canBeLikeYou: Boolean(own.bothLikeYou),
 
     /** Whether several things that people have in common can be said in this language. */
     canName: Boolean(own.whoAll),

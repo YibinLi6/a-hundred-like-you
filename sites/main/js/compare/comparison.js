@@ -34,7 +34,11 @@ export class Comparison {
     return learn(code);
   }
 
-  /** What the page shows side by side, or null: { question, by, match }. `by` is "why" or one of FACTS in groups.js, and match somebody who has several things in common. */
+  /**
+   * What the page shows side by side, or null: { question, by, match, ofAll }. `by` is "why" or one of FACTS in groups.js, match
+   * somebody who has several things in common, and ofAll tells that the groups are of everybody, not only of those who are like
+   * the visitor otherwise.
+   */
   get open() {
     return this.#open && { ...this.#open };
   }
@@ -91,7 +95,7 @@ export class Comparison {
     return rest && this.#tell(joined([first, rest]), () => joined([first, this.withTheTaps(rest)]));
   }
 
-  async #tellAll(question, { by, value = null, match = null, few = false, isPlain = false, ending = null, before = null }) {
+  async #tellAll(question, { by, value = null, match = null, few = false, isPlain = false, ofAll = false, ending = null, before = null }) {
     const { id } = question, say = this.#sentences(question), groups = this.#groups;
     const shown = () => this.#visit.shown(id), mine = () => shown()?.answer.steps[shown().step] ?? null;
     if (match && say.canName) {
@@ -110,12 +114,20 @@ export class Comparison {
     if (!ends.length) return null;
     const isHardly = by === AGE && isNamed && isClose(groups.everybody(question, by, value), this.#visit.count.answer(id).everyone);
     const how = { ends, isNamed, isHardly, hasAll: Object.keys(GROUPS[by]).every((one) => groups.everybody(question, by, one)), ending, before };
-    return this.#tell(say.by(by, how), () => say.by(by, { ...how, canCompare: this.#canCompare(question, by, ends, mine()) }));
+    return this.#tell(say.by(by, how), () => say.by(by, { ...how, likeYou: ofAll ? null : this.#alike(question, by, isNamed ? value : null) }));
   }
 
-  // Whether the groups of a sentence have a figure for the people who are like the visitor otherwise, too.
-  #canCompare(question, by, ends, mine) {
-    return Boolean(mine) && Object.keys(mine.match).some((fact) => fact !== by) && ends.every((one) => this.#groups.otherwise(question, mine, by, one));
+  /**
+   * Whether the people who are like the visitor otherwise can be told apart by a fact: null, or { isHardly }, whether the
+   * figure of an age is much the same as that of all people like them. `value` is the group that somebody has named. How it was
+   * before the operation is told of everybody: there are few people who are like somebody in all but that.
+   */
+  #alike(question, by, value) {
+    const groups = this.#groups, shown = this.#visit.shown(question.id), mine = shown?.answer.steps[shown.step];
+    if (!mine || shown.group === "everyone" || by === "now" || !Object.keys(mine.match).some((fact) => fact !== by) || !this.#sentences(question).canBeLikeYou) return null;
+    const needed = by !== AGE ? groups.ends(question, by, value) : value ? [value] : Object.keys(GROUPS[AGE]);
+    const found = needed.map((one) => groups.otherwise(question, mine, by, one));
+    return found.every(Boolean) ? { isHardly: by === AGE && isClose(found[0], mine) } : null;
   }
 
   /**
@@ -141,7 +153,11 @@ export class Comparison {
     if (!report) return { shown: false, report: say.noneReadable };
     if (visit.shown(id)) {
       if (visit.scene !== "answer" || visit.question !== id) visit.go("answer", id);
-      this.show({ question: id, by: asked.by in GROUPS && this.#groups.holds(question, asked.by) ? asked.by : WHY, ...(asked.match && { match: asked.match }) }, { byGuide: true });
+      const isByFact = asked.by in GROUPS && this.#groups.holds(question, asked.by) && !asked.match;
+      this.show({
+        question: id, by: isByFact ? asked.by : WHY, ...(asked.match && { match: asked.match }),
+        ...(isByFact && { ofAll: Boolean(asked.ofAll) || !this.#alike(question, asked.by, asked.value ?? null) }),
+      }, { byGuide: true });
     }
     return { shown: true, question: id, report };
   }
@@ -157,7 +173,8 @@ export class Comparison {
 
   /** A text of the guide as the page shows it: with what depends on the visitor's own answers. */
   withTheTaps(text) {
-    for (const [said, forPage] of this.#said) if (text.includes(said)) return text.replace(said, forPage);
-    return text;
+    // One sentence can be the beginning of another one
+    const said = [...this.#said.keys()].filter((one) => text.includes(one)).reduce((longest, one) => (one.length > longest.length ? one : longest), "");
+    return said ? text.replace(said, this.#said.get(said)) : text;
   }
 }
