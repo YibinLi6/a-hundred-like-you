@@ -27,8 +27,9 @@ async function ask(more, { guide = "ASK", hasRoom, alone = "I live alone.", ...o
   return { ...page, states, asks: agents.log.find(({ asks }) => asks)?.asks, cards: () => visit.cards.map(({ ref }) => ref), offer };
 }
 
-test("the desk asks, the guide passes it on, and a yes sends only the words that stood there", async () => {
-  const more = "My knee is worn out, and I like to paint boats.", { agents, asks, states, cards, offer } = await ask(more);
+for (const [whose, own] of [["our free AI", false], ["an AI of the visitor's own", true]]) test(`with ${whose} the desk asks, the guide passes it on, and a yes sends only the words that stood there`, async () => {
+  const { agents, asks, states, cards, offer } = await ask(`My knee is worn out, and I like to paint ${own ? "ships" : "boats"}.`, { own });
+  assert.equal(agents.mode, own ? "own" : "free");
   assert.deepEqual([asks.question, asks.state, asks.by, states], ["stairs", "asked", "guide", ["open", "asked"]]);
   assert.deepEqual(cards(), ["H04"]);
   const before = overBridges.length;
@@ -40,7 +41,7 @@ test("the desk asks, the guide passes it on, and a yes sends only the words that
   assert.equal(partner[0].asks.card, "H08");
   // Neither side has what the other knows: no request to the desk's agent has a word of the visitor's own in it.
   const read = model.askedAbout(offer.request).filter(({ tools }) => tools.includes("website_first_weeks"));
-  assert.ok(read.length > 0 && read.every(({ messages }) => !JSON.stringify(messages).includes("boats")), "the desk has read the request alone");
+  assert.ok(read.length > 0 && read.every(({ messages }) => !JSON.stringify(messages).includes("paint")), "the desk has read the request alone");
 });
 
 test("a yes or a no in words counts like the tap while the question stands there, and no AI has to read it", async () => {
