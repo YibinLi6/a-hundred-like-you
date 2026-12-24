@@ -421,6 +421,23 @@ Read: Newcastle upon Tyne Hospitals, [knee](https://www.newcastle-hospitals.nhs.
 
 Left out: whether sport wears a new joint out sooner. We read no study on it.
 
+## H27 Numb skin, clicking and warmth: what is normal
+
+Read: Newcastle upon Tyne Hospitals, [knee](https://www.newcastle-hospitals.nhs.uk/resources/knee-replacement-surgery/) and [hip](https://www.newcastle-hospitals.nhs.uk/resources/total-hip-replacement/). Royal National Orthopaedic Hospital, [guide](https://www.rnoh.nhs.uk/patients-and-visitors/patient-information-guides/patients-guide-hip-and-knee-joint-replacement-surgery). NHS, [Knee pain](https://www.nhs.uk/symptoms/knee-pain/), [Complications of a knee replacement](https://www.nhs.uk/tests-and-treatments/knee-replacement/complications/), [Complications of a hip replacement](https://www.nhs.uk/tests-and-treatments/hip-replacement/complications-of-a-hip-replacement/), [Foot drop](https://www.nhs.uk/conditions/foot-drop/), [Broken hip](https://www.nhs.uk/conditions/broken-hip/).
+
+| On the card | Where it stands, and what the page says |
+|---|---|
+| Numb skin beside the scar is normal, and some of it may stay numb for good | Royal National Orthopaedic Hospital, the parts on nerve damage, for hips and for knees: a numb area around the scar is normal. Newcastle, knee page, "Numb scar": it can be permanent, and the knee works as well with it |
+| Clicking without pain is normal | NHS, Knee pain, the box about 111: clicking without pain is normal. Newcastle, both pages, "Joint clicks": normal, and less with time |
+| A warm scar is normal, often for months | Newcastle, hip page, "Warm scar": up to six months. North Tees, [hip page](https://www.nth.nhs.uk/resources/hip-replacement-2/), "Why is my scar warm?": several months. Royal National Orthopaedic Hospital, "If I am worried about my wound what should I do?", for hips and knees: slightly red and warm while it heals |
+| A new knee clicks painfully, locks or gives way: 111 | NHS, Knee pain, the box about 111, fourth line |
+| Redness, swelling or pain gets worse, or a fever: urgent GP appointment or 111 | Both NHS pages on complications, the box about an urgent GP appointment or 111 |
+| See a GP if it is hard to lift the front of your foot | Foot drop, the box "See a GP if". The page names a new hip or knee among the causes |
+| A metal-on-metal hip that clicks: GP or hospital | NHS, Complications of a hip replacement, "Metal-on-metal hip replacements" |
+| Sudden very bad pain in a new hip and you can't stand on it: 999 or A&E | Broken hip, the first box. The same signs as on H02 |
+
+Left out: how long a new knee may feel warm. The two pages that name a time speak of hips. Also left out: how many people have numb skin. No page gives a number.
+
 ## The pages, with the dates they give for themselves
 
 | Page | Last reviewed or updated |

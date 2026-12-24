@@ -706,5 +706,31 @@
     ],
     "ask": "Which sports may I go back to, and when? Which should I leave out?",
     "checked": "2026-12-24"
+  },
+  {
+    "ref": "H27",
+    "title": "Numb skin, clicking and warmth: what is normal",
+    "says": "Numb skin beside the scar, clicking without pain and a warm scar are normal, often for months. If a new knee clicks painfully, locks or gives way, call 111. If redness, swelling or pain gets worse, or you have a fever, ask for an urgent GP appointment or call 111. Some of the numb skin may stay numb for good.",
+    "joints": ["knee", "hip"],
+    "goals": [],
+    "situations": ["after"],
+    "when": "weeks 2 to 6",
+    "topics": ["numb", "numbness", "numb skin", "clicking", "click", "clunking", "noise", "warm", "warmth", "warm scar", "normal"],
+    "appliesTo": "People in England after a planned new knee or hip.",
+    "limits": "See a GP if you find it hard to lift the front of your foot. If your new hip is metal on metal, tell your GP or hospital about any clicking. If a new hip suddenly hurts very badly and you can't stand on it, call 999 or go to A&E.",
+    "source": "Newcastle upon Tyne Hospitals, Knee replacement surgery",
+    "url": "https://www.newcastle-hospitals.nhs.uk/resources/knee-replacement-surgery/",
+    "basis": "official advice",
+    "also": [
+      { "source": "Newcastle upon Tyne Hospitals, Total hip replacement", "url": "https://www.newcastle-hospitals.nhs.uk/resources/total-hip-replacement/", "basis": "official advice" },
+      { "source": "Royal National Orthopaedic Hospital, guide to hip and knee replacement", "url": "https://www.rnoh.nhs.uk/patients-and-visitors/patient-information-guides/patients-guide-hip-and-knee-joint-replacement-surgery", "basis": "official advice" },
+      { "source": "NHS, Knee pain", "url": "https://www.nhs.uk/symptoms/knee-pain/", "basis": "official advice" },
+      { "source": "NHS, Complications of a knee replacement", "url": "https://www.nhs.uk/tests-and-treatments/knee-replacement/complications/", "basis": "official advice" },
+      { "source": "NHS, Complications of a hip replacement", "url": "https://www.nhs.uk/tests-and-treatments/hip-replacement/complications-of-a-hip-replacement/", "basis": "official advice" },
+      { "source": "NHS, Foot drop", "url": "https://www.nhs.uk/conditions/foot-drop/", "basis": "official advice" },
+      { "source": "NHS, Broken hip", "url": "https://www.nhs.uk/conditions/broken-hip/", "basis": "official advice" }
+    ],
+    "ask": "Are the numb skin, the clicking and the warmth I feel normal, and when should I call you?",
+    "checked": "2026-12-24"
   }
 ]
