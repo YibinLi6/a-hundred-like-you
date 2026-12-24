@@ -35,21 +35,43 @@ export function inListWithOr(parts, i) {
 
 const WITH_TROUBLE = "(?:only )?with (?:(?:very|really) )?(?:\\w+ ){1,3}(?:difficulty|trouble)";
 const HOW = `(?:${WITH_TROUBLE}|(?:(?:both|all|only|very|really|quite|rather|extremely) )*(?:a great deal|a lot|a little|a bit|much|completely|hard|difficult|impossible|easy|unbearable|terrible|moderate|severe|mild|slight|moderately|severely|slightly|(?:every|most|some) (?:nights?|days?)|(?:all|most of) the time|often|sometimes))`;
-const DOES = "(?:is|are|hurts?|gets?|wakes?|keeps?) (?:(?:me|her|him|them|up|awake) )*";
-const THING = `(?!${SUBJECT} )(?:(?:the|my|her|his|their) )?(?:\\w+ ){1,3}?`;
-const [ENDS, ENDS_WITH_VERB, ENDS_WITH_TROUBLE] = [HOW, `(?:${DOES})?${HOW}`, WITH_TROUBLE].map((end) => new RegExp(`^${THING}(${end}(?: now)?)$`));
+/** The last of a list with how it is behind it: "her hobbies | a great deal", "stiffness | are | severe". */
+const ENDING = new RegExp(`^(?!${SUBJECT} )((?:(?:the|my|her|his|their) )?(?:\\w+ ){1,3}?)((?:is|are|hurts?|gets?|wakes?|keeps?) (?:(?:me|her|him|them|up|awake) )*)?(${HOW})(?: now)?$`);
 /** "Pain", "pain in the hip", "getting up from chairs": the verb comes later, for all of them. */
 const NO_VERB = /^(?:now )?(?:(?:(?:the|my|her|his|their) )?(?:\w+ )?(?:pain|ache|aching)(?: (?:in|from|at|when) .*)?|\w{3,}ing(?: .*)?)$/;
 const HURTS = new RegExp(`\\b(?:${IN_THE_WAY}|wakes?|hurts?|bothers?|stops?) (?:\\w+ ){0,3}\\w+$`);
 /** Whoever says already how it is needs no end from the next. */
 const SAYS_HOW = /\b(?:cant|cannot|couldnt|not|no|never|without|free|hardly|barely|scarcely|difficult\w*|trouble|hard|easy|easily|severe\w*|mild\w*|moderate\w*|slight\w*|great|lot|little|often|always|sometimes|every|most|some|completely|all)\b/;
+/** "Her son drives", "knee swells": a word in -s is what somebody does, unless it is one of these. */
+const THINGS = /^(?:his|always|activities|chores|hobbies|jobs|tasks|classes|sports|pursuits|duties|errands|things|stairs|steps|kerbs|hills|slopes|cars|buses|trains|taxis|chairs|seats|toilets|baths|showers|socks|tights|stockings|shoes|clothes|meals|knees|hips|legs|thighs|ankles|joints|buttocks|calves|toes|cramps|spasms)$/;
+const isDone = (word) => /[^s]s$/.test(word) && !THINGS.test(word);
+/** "Pain in the hip and groin is severe", but not "knee pain and her asthma is severe": there only the asthma is. */
+const OF_ONE = /^(?:is|hurts|gets|wakes|keeps) /;
+const WHOSE = /^(?:my|her|his|their) /;
+const BODY = /^(?:(?:the|left|right|upper|lower|other|whole) )*(?:groin|leg|thigh|buttocks?|back|shin|foot|ankle|calf|knee|hip|joint|side) $/;
+
+/** The last of the list that goes on after i: "gardening a great deal" for "cooking, cleaning and gardening a great deal". */
+function lastAfter(parts, i) {
+  let to = i;
+  do to += 1; while (to < i + 4 && !parts[to].isLast && parts[to].joined === "," && /^\w+(?: \w+){0,2}$/.test(parts[to].own) && !parts[to].own.split(" ").some(isDone));
+  return parts[to];
+}
 
 /** What the end of a list says of the part of it at i: " a great deal", or "". */
 export function endingOf(parts, i) {
-  const [part, next] = [parts[i], parts[i + 1]];
-  if (part.isLast || part.asks || next.isApart || !["and", "or"].includes(next.joined) || SAYS_HOW.test(part.text)) return "";
-  const isNew = /\b(?:can|could|to)\b/.test(part.text) && /^\w+s\b/.test(next.text); // "she can kneel and climbs the stairs with great difficulty"
-  const ends = NO_VERB.test(part.text) && !HAS_VERB.test(part.text) ? ENDS_WITH_VERB : HURTS.test(part.text) ? ENDS : isNew ? null : ENDS_WITH_TROUBLE;
-  const end = ends?.exec(next.own)?.[1];
-  return end ? ` ${end}` : "";
+  const part = parts[i], text = part.text.replace(/ now$/, "");
+  if (part.isLast || part.asks || SAYS_HOW.test(text)) return "";
+  const next = lastAfter(parts, i);
+  if (!["and", "or"].includes(next.joined) || (next.isApart && next === parts[i + 1])) return "";
+  const [, thing, does = "", how] = ENDING.exec(next.own) ?? [];
+  if (!how) return "";
+  const done = thing.trim().split(" ").findIndex(isDone);
+  if (NO_VERB.test(text) && !HAS_VERB.test(text)) {
+    const isItsOwn = OF_ONE.test(does) && next.joined === "and" && (WHOSE.test(thing) || (/\b(?:pain|ache|aching)\b/.test(text) && !BODY.test(thing)));
+    return done >= 0 || isItsOwn ? "" : ` ${does}${how}`;
+  }
+  if (does) return "";
+  if (HURTS.test(text)) return done >= 0 ? "" : ` ${how}`;
+  // "She washes and dresses with great difficulty", but not "she can kneel and climbs the stairs with great difficulty".
+  return /\btrouble$|\bdifficulty$/.test(how) && done <= (/\b(?:can|could|to)\b/.test(text) ? -1 : 0) ? ` ${how}` : "";
 }

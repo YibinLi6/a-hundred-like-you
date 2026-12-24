@@ -2,7 +2,7 @@
 // all" up to "4" for "Yes, easily". "?" means that it is said, but not clearly.
 
 import { isIts } from "./about-what.js";
-import { LITTLE_OR_NO } from "./request-parts.js";
+import { AT_FIRST, LITTLE_OR_NO } from "./request-parts.js";
 
 const NUMBER = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, fifteen: 15, twenty: 20, thirty: 30, forty: 40 };
 export const COUNT = `(\\d+|${Object.keys(NUMBER).join("|")})`;
@@ -86,7 +86,7 @@ const HOW_OFTEN = [
   ["1", /\b(?:most of the time|nearly always|almost always|mostly|usually|nearly all the time|almost all the time)\b/],
   ["0", /\b(?:all the time|always|constantly|every step|every day|the whole time)\b|\b(?:constant|permanent) limp\b/],
   ["4", /\b(?:rarely|never|hardly ever|seldom)\b/],
-  ["3", /\b(?:sometimes|occasionally|from time to time|once in a while|at first)\b/],
+  ["3", new RegExp(`\\b(?:sometimes|occasionally|from time to time|once in a while|at first|${AT_FIRST})\\b`)],
   ["2", /\b(?:often|frequently|regularly|a lot)\b/],
 ];
 /** After "How many can do the housework?" it is no answer to "How much does the pain get in the way?" */

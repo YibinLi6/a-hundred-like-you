@@ -40,7 +40,7 @@ const PLAIN = listOf(`
   disabled disability disabilities handicap handicapped registered old older elderly
   aged age year years month months week weeks ago last past half two three four five six seven eight nine ten fifteen twenty thirty forty
   level status severity degree score current ability function situation baseline start starts started starting begins point position question request note notes details context background profile answer
-  thing activity task twice once couple littleorno`);
+  thing activity task twice once couple littleorno sometimesatfirst`);
 const DISABLED = /^(?:disab|handicap)/;
 export const isJoining = (word) => JOINING.has(word);
 /** "Now", "Great", "Cannot": words that nobody is called. */

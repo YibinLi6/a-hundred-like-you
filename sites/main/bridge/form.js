@@ -46,11 +46,14 @@ export function unfold(request) {
   ].filter(Boolean).join(" ");
 }
 
+/** Our replies say how it was before: "had no trouble", "could easily kneel". Behind "Now:" that is today. */
+const TODAY = [[/^had\b(?! to\b)/i, "has"], [/\bcould\b(?! not\b)/gi, "can"]];
+
 /**
  * What stands behind "Now:" counts more than anything else about today. So every part of it says so.
  * Not "Now can't climb them": that would read like somebody called Now.
  */
-const now = (said) => said?.replace(THEY, "").split(/(?<=[.;!?])\s+/)
+const now = (said) => said && TODAY.reduce((same, [past, today]) => same.replace(past, today), said.replace(THEY, "")).split(/(?<=[.;!?])\s+/)
   .map((one) => `${one.split(/,\s+/).map((part) => part.replace(/[.;!?]*$/, " now")).join(", ")}${one.endsWith("?") ? "?" : "."}`).join(" ");
 
 /**

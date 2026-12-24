@@ -17,6 +17,8 @@ export const DENIES = new RegExp(`\\b${NO}\\b`);
 const NOT_KNOWN = /\b(?:not|never|isnt|wasnt|didnt|doesnt|dont|havent|hasnt)\b(?: \w+){0,3} (?:said|say|stated?|mention\w*|specif\w*|known?|given|told|tell|clear|sure|provided|disclosed|recorded|asked)\b(?! (?:way|out|up)\b)|\b(?:unknown|unspecified|unclear|unsure|unstated|undisclosed)\b|\b(?:whether|if) (?:or not )?(?:i|he|she|they|the \w+) (?:is|has|have|am|are|was|feels?|considers?)\b|\bno (?:information|info|details?|mention|word|data|idea)\b|\bn a$/;
 /** "Little or no trouble" is one word here. It lies between two answers. */
 export const LITTLE_OR_NO = "littleorno";
+/** And so is "sometimes, or just at first", an answer of our own form: a "sometimes" alone could also be when it goes well. */
+export const AT_FIRST = "sometimesatfirst";
 
 /** What somebody wants or asks about says nothing about today, and neither does what comes after. */
 const WISHED = /\b(?:will|wont|would|want|wants|wanting|hope|hopes|hoping|wish|wishes|goals?|aims?|outcomes?|target|expectations?|looking for|(?:like|love) to|how (?:many|often|likely|far|difficult|hard|easy|easily|well|painful)|what share|once (?:they|he|she|i|we|you)|to be able)\b/;
@@ -110,9 +112,11 @@ const AS_IF = /\bas (?:if|though) (?:it|(?:the|my|her|his) \w+) (?:will|would)\b
  */
 export function itemsOf(text) {
   const whole = joinLittleOrNo(inOneSentence(String(text)), LITTLE_OR_NO)
-    .replace(/(^|[.;!?|\n]\s*)(?:before(?: (?:(?:the|an?|my|her|his|their) )?(?:operation|op|surgery|replacement))?|start(?:ing (?:point|position))?|baseline):\s+(had\b)?/gi, (all, start, had) => (/\bnow\b(?! and\b)/i.test(text) ? all : `${start}Now: ${had ? "has" : ""}`))
-    .replace(OWN_WORDS, "").replace(/\b(sudden),? (?=sharp\b)/gi, "$1 ").replace(/\b(?:rarely|seldom|hardly ever) or never\b/gi, "never").replace(/\bsometimes,? or just at first\b/gi, "sometimes")
+    .replace(/(^|[.;!?|\n]\s*)(?:before(?: (?:(?:the|an?|my|her|his|their) )?(?:operation|op|surgery|replacement))?|start(?:ing (?:point|position))?|baseline):\s+(had\b(?! to\b))?/gi, (all, start, had) => (/\bnow\b(?! and\b)/i.test(text) ? all : `${start}Now: ${had ? "has" : ""}`))
+    .replace(/(^|[.;!?|\n]\s*)now:\s+had\b(?! to\b)/gi, "$1Now: has")
+    .replace(I_CANT, "can't").replace(OWN_WORDS, "").replace(/\b(sudden),? (?=sharp\b)/gi, "$1 ").replace(/\b(?:rarely|seldom|hardly ever) or never\b/gi, "never").replace(/\b(?:only )?sometimes(?: now)?,? or just at first\b/gi, AT_FIRST)
     .replace(/\b(?:held|holds?|holding) (?:(?:me|us|her|him|them|you) )?back\b/gi, "limited")
+    .replace(/\b(?:every ?day|daily|day[- ]to[- ]day) (?:life|living|activit(?:y|ies)|tasks|routines?|things)\b/gi, "usual work")
     .replace(BOTH_WORK, "$1 ")
     .replace(/\band\/or\b/gi, "or")
     .replace(new RegExp(`\\b(${PEOPLE}) that(?= (?:can(?:not)?|could(?:n['’]?t)?|are|is|were|was|have|has|had|find|finds|found|now|currently|still|only)\\b)`, "gi"), "$1 who")
@@ -137,6 +141,8 @@ export function itemsOf(text) {
 
 /** Our own form asks about "the last four weeks", for "your usual work, housework included", "with a stick if you use one". Some repeat it, and it says nothing about them. */
 const OWN_WORDS = /,?\s*\b(?:(?:in|over|during) the (?:last|past) (?:four|4|few) weeks|housework included|with a stick if \w+ uses? one)\b(?=\s*[,.;:?!)]|\s+\w|\s*$)|\bcount only (?:trouble|difficulty|pain) [^.;?!]*[.;?!]?/gi;
+/** One of its answers is "No, I can't". Behind "Can he wash himself now?" that isn't about whoever writes. */
+const I_CANT = /(?<=[?:.]\s+(?:no(?: now)?,? )?)i can(?:not|['’]?t)(?=(?: now)?\s*(?:[,.;|\n]|$))/gi;
 /** "Usual work and housework" is one thing, too. */
 const BOTH_WORK = /\b((?:house)?work|chores|cleaning|cooking|jobs?) (?:and|or) (?=(?:(?:the|my|her|his|their|your|usual|normal|daily|everyday) )*(?:(?:house)?work|chores|cleaning|cooking|jobs?)\b)/gi;
 
@@ -158,7 +164,7 @@ const DEGREE_AFTER = /\b(difficulty|trouble|pain(?=[^.,;|!?]* none\b))((?: in (?
 export const HOW_MANY = new RegExp(`${ASKS_HOW_MANY.source}|\\bhow (?:far|much)\\b`, "i");
 
 /** What stands before a colon goes for all behind it, up to where they say something new: "Disability: yes, moderate". */
-const LABEL = /^([^:]+):\s(.*)$/s;
+const LABEL = /^(.+):\s(.*)$/s;
 const saysAnew = (text) => SAYS_ANEW.test(text) || CANT.test(text) || /^can\b/.test(text);
 
 /** "New hip: how many can ...": what comes first is only the heading. */
