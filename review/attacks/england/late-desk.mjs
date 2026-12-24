@@ -1,6 +1,6 @@
-// One real hospital's forty tables, without any key.
+// The forty tables of one of our own desks, without any key.
 //
-//   node review/attacks/england/late-desk.mjs         The Newcastle upon Tyne Hospitals (RTD)
+//   node review/attacks/england/late-desk.mjs         our desk for The Newcastle upon Tyne Hospitals (RTD)
 //   node review/attacks/england/late-desk.mjs RXP     or another desk of the North East
 //
 // The first round is what the twelve desks of the North East have in dist/local. Then one of them is said to be
