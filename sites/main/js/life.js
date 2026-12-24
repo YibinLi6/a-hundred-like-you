@@ -53,9 +53,15 @@ export async function learnLife(words, text) {
   await Promise.all([learnEnglish(words), PHRASES.learn(codes.length ? codes : undefined)]);
 }
 
-const says = (line, text, codes) => codes.some((code) => new Reading([text], PHRASES.get(code)).mentions(line));
-const works = (words, text, codes, all) => (says("works", text, codes) || (codes.includes("en") && words.openly?.tellsOfAJob(text, all))) && !says("worked", text, codes);
-const kindsIn = (words, text, codes, all = text) => new Set(KINDS.filter((kind) => (kind === "works" ? works(words, text, codes, all) : says(kind, text, codes))));
+// Whether a text says what a line of the phrases stands for. The text is read once for all lines.
+const saidIn = (text, codes) => {
+  const readings = codes.map((code) => new Reading([text], PHRASES.get(code)));
+  return (line) => readings.some((reading) => reading.mentions(line));
+};
+function kindsIn(words, text, codes, all = text) {
+  const says = saidIn(text, codes), works = () => (says("works") || (codes.includes("en") && words.openly?.tellsOfAJob(text, all))) && !says("worked");
+  return new Set(KINDS.filter((kind) => (kind === "works" ? works() : says(kind))));
+}
 
 // The visitor's own words for it: the clause that says it, if one does by itself.
 function quoteFrom(words, sentence, kind, codes) {
@@ -97,7 +103,7 @@ export function lifeIn(words, text, also = []) {
     const here = told.find(({ sentence }) => sentence.includes(theirs.text));
     // What we have words for is what our words say. And a small model takes a goal for more than that:
     // "I can't put my socks on by myself any more" is nobody who looks after somebody.
-    if (!here || here.kinds.size || isGoal(words, kind, theirs.text) || (kind === "works" && says("worked", here.sentence, codes))) continue;
+    if (!here || here.kinds.size || isGoal(words, kind, theirs.text) || (kind === "works" && saidIn(here.sentence, codes)("worked"))) continue;
     found.set(kind, quoteFrom(words, theirs.text, kind, codes));
   }
   return found;

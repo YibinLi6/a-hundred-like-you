@@ -298,7 +298,7 @@ export class Words {
   // come first: "I live alone, and I can't do my stairs. What can I do?"
   #tellsWhatItIsAbout(text) {
     const told = toldIn(text), questions = sentencesIn(text).filter(isQuestion);
-    if (!told.some(isOnTheirOwn) || !questions.length) return false;
+    if (!questions.length || !told.some(isOnTheirOwn)) return false;
     const isOpen = (one) => this.onlyAsks(one) && !this.asksWhetherToOperate(one) && !this.asksAboutThePage(one) && !["sheet", "privacy", "meaning", "compare"].some((kind) => isAsked(kind, one, this.#codes));
     const { asked, unasked } = this.readRequest(told.join(" "));
     return questions.every(isOpen) && !asked.length && !unasked.length && !isAsked("ill", text, this.#codes);
