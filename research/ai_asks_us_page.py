@@ -29,8 +29,14 @@ def how_far(alone, asking):
             ways.insert(1, (f"{about['name']}, on its own", about["on_its_own"]))
         rows += [(name + some_of(counted, alone), counted) for name, counted in ways if "off_by" in counted]
         rows += [("The same, asked in the visitors' words", about["same_words_alone"])] if "same_words_alone" in about else []
-    rows = [[*row(name, counted), far(counted)] for name, counted in rows]
-    head = ["", "Off by, on average", "Range", "Off by, at worst", "Which way, on average", f"More than {FAR} points off"]
+    lines = []
+    for name, counted in rows:
+        there = f"{counted['with_a_number']} of {counted['answers']}" if "answers" in counted else ""
+        # With nobody to ask, and nobody who insists on a number, an AI may never give one
+        lines.append([*(row(name, counted) if "off_by" in counted else [name, "", "", "", ""]),
+                      far(counted) if "off_by" in counted else "", there])
+    head = ["", "Off by, on average", "Range", "Off by, at worst", "Which way, on average", f"More than {FAR} points off",
+            "Answers with a number"]
     return f"""## The result
 
 {asking_helped(alone, asking)}
@@ -38,7 +44,7 @@ def how_far(alone, asking):
 **How far off.** All figures of ours are counted from the two years before. The range is the middle 95% of what comes out when
 the questions are drawn again.
 
-{table(head, rows)}"""
+{table(head, lines)}"""
 
 
 def on_the_way(ais, asking):

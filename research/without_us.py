@@ -179,9 +179,6 @@ def when_it_asks(found, asking):
     in_turn, people = ", one after the other" if len(ais) > 1 else "", len(found["questions"])
     fewer = [f" With {ai['name']}, they asked about {ai['asks_us']['questions']} of the {people} people only, because it costs "
              "more." for ai in ais if ai["asks_us"]["questions"] < people]
-    alone = off(ais, "same_words_alone")
-    same_words = (f" With the visitors' words and nobody to ask, {'it was' if len(alone) == 1 else 'they were'} {whole(alone)} "
-                  "points off." if alone else "")
     return f"""## The same AI, when it asks us
 
 An AI doesn't have to know such numbers. It can ask. So visitors went to the website of a made-up walking group and asked its
@@ -193,9 +190,21 @@ That website follows our [three steps for other websites](ASK-US.md) and has not
 {listed([ai["name"] for ai in ais])} played its assistant{in_turn}, and ours as well, which the first one asks. Our figures were
 again counted from the two years before, so nobody could look the answers up.{"".join(fewer)}
 
-{asking_helped(found, asking)}{same_words}
+{asking_helped(found, asking)}{in_the_same_words(ais)}
 
 {visit_by_visit(ais, found)} [The plan, and everything that happened]({ASKS_US})."""
+
+
+def in_the_same_words(ais):
+    """What the same AIs say to the visitors' words with nobody to ask. Not every answer has a number then."""
+    counted = [ai["same_words_alone"] for ai in ais if "same_words_alone" in ai]
+    if not counted:
+        return ""
+    by = [some["off_by"] for some in counted if "off_by" in some]
+    silent = [round(100 * (some["answers"] - some["with_a_number"]) / some["answers"]) for some in counted]
+    came = f"{'it was' if len(ais) == 1 else 'they were'} {whole(by)} points off" if by else "none of the answers had a number"
+    without = f", and {from_to(silent)} of 100 answers had no number" if by and max(silent) else ""
+    return f" With the visitors' words and nobody to ask, {came}{without}."
 
 
 def visit_by_visit(ais, found):
