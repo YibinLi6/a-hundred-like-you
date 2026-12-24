@@ -24,7 +24,7 @@ export default {
   story: "eniştem/yengem/komşum/kaynanam | annem/babam/eşim/kocam/karım/kardeşim/ablam/ağabeyim/abim/anneannem/babaannem/dedem/teyzem/halam/amcam/dayım/kayınvalidem/kızım/oğlum/kuzenim | bir kadın/adam/hanım/bey/teyze/amca/hasta … şimdi/dans/koşuyor/yürüyor/artık | bir hasta/kadın/adam/kişi/hastamız/komşu … söyledi/dedi/anlattı | bir doktor/cerrah/hemşire/uzman olarak | doktorum/cerrahım/hemşireyim/komşum/arkadaşım/hastam/hastalarım",
   expert: "araştırma/araştırmalar/araştırmaya/araştırmacılar/çalışmalar/çalışmaya/uzmanlar/bilim/doktorlar/cerrahlar/nhs",
   source: "hemfikir/hemfikirdir/hemfikirler | @expert … katılıyor/birleşiyor | @expert … göster*/kanıtl*/söylüyor*/öneri*/doğrulu* | kanıtlanmıştır/kanıtlandı | @expert göre",
-  quiet: "günlerin/gecelerin/sayfanın/günün/gecenin/haftanın/eklemin/kemiğin/hedeflerinizin/kartların/soruların yarısı/çoğu/tamamı | çok azı … yanıtladı/cevapladı",
+  quiet: "günlerin/gecelerin/sayfanın/günün/gecenin/haftanın/eklemin/kemiğin/hedeflerinizin/kartların/soruların yarısı/çoğu/tamamı | çok azı … yanıtladı/cevapladı | başlayan çok/pek az kişi/hasta/insan/kadın var",
   // Words that are put into the mouth of a hospital, the NHS or a doctor: ../stories.js
   who: "ulusal/ingiliz sağlık hizmeti/servisi/sistemi/kurumu | sağlık bakanlığı/servisi/kurumu | hastane/hastaneniz/hastanemiz/hastaneler/klinik/kliniğiniz/klinikler/doktor/doktorunuz/doktorum/doktorlar/doktorları/hekim/hekiminiz/hekimler/cerrah/cerrahınız/cerrahım/cerrahlar/cerrahları/hemşire/hemşireniz/hemşireler/fizyoterapist/fizyoterapistiniz/fizyoterapistler/ortopedist/ortopedistiniz/uzman/uzmanlar/nhs",
   ours: "sayfa*/site*/danışma*/sayı*/yanıt*/cevap*/sonuç*/bilgi*/kart*/öneri*/tavsiye*/bunu/bunları/hepsini/liste*",
