@@ -209,8 +209,9 @@ for each question are usually enough.
 
 Somebody who has all published files can read the region's totals, and whatever a desk chooses to
 say about itself. The table of a single desk can't be worked out. That goes for the web host and for
-the person who packs the region, too. It also holds when some desks work together, as long as at
-least two others stay out of it. All they can work out then is what those others have together.
+the person who packs the region, too, as long as all of these answers are published only once. It also
+holds when some desks work together, as long as at least two others stay out of it. All they can work out
+then is what those others have together.
 
 It does **not** protect against these:
 
@@ -231,8 +232,9 @@ It does **not** protect against these:
   every hidden table looks like rubbish. All have to start again with new keys and a new list.
 - **A private file that gets out.** Whoever has it can uncover the tables that this desk published with
   it, also after years. That is why every edition gets new keys, and the old file gets deleted.
-- **Two editions compared.** What changed in between can be read. There is
-  [a simple rule](#starting-a-group-leaving-it-joining-it) that avoids it.
+- **Two editions compared.** What changed in between can be read. A round that was given up because a desk
+  was missing is an edition, too. There is [a simple rule](#starting-a-group-leaving-it-joining-it) that
+  avoids it.
 - **Time.** What is online stays online. If anyone ever builds a large quantum computer, it could
   work out the keys from the roster, and uncover old tables with them.
 
@@ -323,10 +325,12 @@ still be added up, like regions. For that, keep the questions as they are, and g
 its own, such as `lakes-2026` and `lakes-2027`.
 
 **Before the first step**, the clinics agree on the questions, the period, the noise, a closing day, and
-who makes the list and packs the region. That person needs no special trust. They can't open a table, and
-every desk checks the list itself. Three clinics are the least that works. For answers that are not
-public, we suggest at least ten that belong to different owners. If you are many more, make several
-regions. Then a clinic that is late holds up its own region only.
+who makes the list and packs the region. That person can't open a table, as long as every desk checks the
+list itself, and nobody publishes the same answers twice. But they have all hidden tables before anybody
+else does. So never start a second round only because they say that a desk is missing. Three clinics are
+the least that works. For answers that are not public, we suggest at least ten that belong to different
+owners. If you are many more, make several regions. Then a clinic that is late holds up its own region
+only.
 
 **Before it goes online**, everyone looks at the total. NHS England blanks out age and sex where five or
 fewer people of a hospital share them. Take the same rule: in each cell of the total there is nobody, or
@@ -336,10 +340,14 @@ clinics or [noise](#noise-for-data-that-is-not-public). Questions with two or th
 pass. In our own regions none does, and we can live with that only because the records are public. So if
 yours are not, plan with noise, or with one trait at most.
 
-**A desk is missing on the closing day.** Without its table the random numbers don't cancel. So the
-others make new keys and a new list without it, and publish again. For each of them that is a few
-commands. What they had published under the old list stays hidden, as long as the missing desk does not
-publish under it later. So that desk deletes its private file.
+**A desk is missing on the closing day.** Without its table the random numbers don't cancel. First ask that
+desk itself, by phone, whether it has run `publish` with this list. Don't leave that to the person who packs.
+
+- **It has not.** Then it deletes its private file, so that it can't do so later either. The others make new
+  keys and a new list without it, and publish again. For each of them that is a few commands.
+- **It has, or nobody knows.** Then the others must not start again without it. Whoever has its folder and
+  the first ones of all the others can add them up. If they take the new total away, the table of the missing
+  desk is left, exact to the last person and without any key. So wait for its folder, or give up this period.
 
 **A desk wants to leave.** What is online stays online. It also goes on working, because all files are
 in the region's folder. Do not make a second edition of the same answers without that desk: the old total

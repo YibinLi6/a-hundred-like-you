@@ -89,7 +89,7 @@ async function readDesks(roster, site) {
     }
   }
   if (missing.length === 0) return desks;
-  throw new PlainError(`Not every desk has published yet. Missing:\n${missing.join("\n")}\nThe random numbers cancel only when all desks are in. Wait for them, or make a new roster without them and have every desk publish again.`);
+  throw new PlainError(`Not every desk has published yet. Missing:\n${missing.join("\n")}\nThe random numbers cancel only when all desks are in, so wait for them. If one won't come, ask that desk itself whether it ever ran "publish" with this roster. Only if it never did, and deletes its private key file, can the others go on without it: with new keys and a new roster, and every desk publishes again. If it did, they must not. Whoever has its folder and the others of this round could add them up and take the new total away, and what is left is the table of that desk.`);
 }
 
 /** One question of the whole region in one file, plus a list to tell which desk's part is wrong. */

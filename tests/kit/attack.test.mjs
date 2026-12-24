@@ -2,9 +2,16 @@
 // Every one of them failed with the kit as it was then.
 
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync, rmSync } from "node:fs";
 import { after, before, test } from "node:test";
+import { fromTableFile } from "../../kit/lib/bytes.js";
+import { catalogueHash } from "../../kit/lib/catalogue.js";
+import { addUp, toCounts } from "../../kit/lib/hide.js";
 import { Clinics, CLINICS } from "./clinics.mjs";
+
+/** A document as one line for each paragraph, so that it doesn't matter where its lines break. */
+const documentAt = (file) => readFileSync(new URL(`../../${file}`, import.meta.url), "utf8").replace(/\r?\n(?!\r?\n|[-|#])/g, " ");
+const README = documentAt("kit/README.md"), FOR_HOSPITALS = documentAt("docs/FOR-HOSPITALS.md");
 
 let clinics;
 before(() => { clinics = new Clinics().publishAll(); });
@@ -33,7 +40,6 @@ test("a question that leaves out too many desks is refused, because its total wo
   refuses(listing(pair), /^The question "read" counts only 2 of 3 desks: south clinic \(SOUTH\) and west clinic \(WEST\)\./);
 
   // Whoever makes the list can use another program. Then the desk itself refuses, before anything is written.
-  const { catalogueHash } = await import("../../kit/lib/catalogue.js");
   clinics.write("forged.json", { ...clinics.json("roster.json"), catalogue: await catalogueHash(clinics.json(lonely)) });
   refuses(clinics.publishing("west", { roster: "forged.json", catalogue: lonely, site: "lonely" }), /^The question "read" counts only 1 of 3 desks/);
   assert.ok(!existsSync(clinics.at("lonely")), "not a single file left the desk");
@@ -46,4 +52,24 @@ test("the same answers can't be counted twice with other desks left out, because
   const four = [...CLINICS, "east"], again = (leaveOut) => (questions) => { questions.push({ ...questions[0], id: "read-2", leaveOut }); };
   refuses(listing(catalogueWith("twice.json", again(["NORTH"])), four), /^The questions "read" and "read-2" count the same answers, but not at the same desks\. .* the answers from north clinic \(NORTH\)\./);
   clinics.must(...listing(catalogueWith("alike.json", again([])), four));
+});
+
+test("a desk whose folder comes late must not be left out of a second round, and everybody who could do it is told", async () => {
+  // Four clinics publish in time. The one who packs says that the folder of the fourth never came.
+  const [headings, ...rows] = clinics.read("west/answers.csv").toString().trim().split("\n"), east = rows.slice(0, 90).map((row) => row.replace("WEST", "EAST"));
+  clinics.write("east.csv", [headings, ...east].join("\n"));
+  const round = (name, all) => {
+    for (const clinic of all) clinics.must("keys", "--code", clinic.toUpperCase(), "--name", `${clinic} clinic`, "--out", `${name}/${clinic}`);
+    clinics.must("roster", "--region", "eyes", "--name", "Eyes", "--catalogue", "catalogue.json", "--out", `${name}.json`, ...all.map((clinic) => `${name}/${clinic}/desk.public.json`));
+    for (const clinic of all) clinics.must(...clinics.publishing(clinic, { private: `${name}/${clinic}/desk.private.json`, roster: `${name}.json`, site: `${name}-site`, answers: clinic === "east" ? "east.csv" : `${clinic}/answers.csv` }));
+    return toCounts(addUp(all.map((clinic) => fromTableFile(clinics.read(`${name}-site`, clinic, "tables", "infection.bin")))));
+  };
+  const first = round("first", [...CLINICS, "east"]), second = round("second", CLINICS);
+  const counted = east.filter((row) => row.includes("first eye")), infected = counted.filter((row) => row.endsWith(",Yes")).length;
+  assert.deepEqual(first.map((people, cell) => people - second[cell]), [infected, counted.length - infected], "what is left is the table of the fourth, without any key");
+
+  rmSync(clinics.at("first-site", "east"), { recursive: true });
+  refuses(clinics.bundling({ roster: "first.json", site: "first-site" }), /Missing:\n {2}east clinic \(EAST\).*ask that desk itself whether it ever ran "publish" with this roster\. Only if it never did/s);
+  assert.match(README, /\*\*It has, or nobody knows\.\*\* Then the others must not start again without it\./);
+  assert.match(FOR_HOSPITALS, /ask it whether it has published\..* If it has, they must not/);
 });

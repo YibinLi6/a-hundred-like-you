@@ -79,7 +79,7 @@ There is [no one rule](https://www.gov.uk/government/publications/ukhsa-official
 
 ### Who is responsible for what?
 
-Each hospital for its own answers, counts and key. Nobody holds everyone's answers, and whoever puts the tables together can't open a single one. But you decide together what is counted, and how. That may make you joint controllers, who need an arrangement about who does what ([Article 26](https://www.legislation.gov.uk/eur/2016/679/article/26)).
+Each hospital for its own answers, counts and key. Nobody holds everyone's answers, and whoever puts the tables together can't open a single one, as long as each year is published only once. But you decide together what is counted, and how. That may make you joint controllers, who need an arrangement about who does what ([Article 26](https://www.legislation.gov.uk/eur/2016/679/article/26)).
 
 ### How long does it last?
 
@@ -87,7 +87,7 @@ The key is needed only until the total has been checked. You can stop after any 
 
 ### What if something goes wrong?
 
-If a key gets out, tell your data protection officer at once. Unless it is unlikely to put anybody at risk, the law gives you 72 hours to report it ([Article 33](https://www.legislation.gov.uk/eur/2016/679/article/33)). If your counts were wrong, don't publish the same year again, because the two versions would show what changed. Say next to the figure what is wrong with it. If a hospital drops out, the others start again with new keys.
+If a key gets out, tell your data protection officer at once. Unless it is unlikely to put anybody at risk, the law gives you 72 hours to report it ([Article 33](https://www.legislation.gov.uk/eur/2016/679/article/33)). If your counts were wrong, don't publish the same year again, because the two versions would show what changed. Say next to the figure what is wrong with it. If a hospital drops out, ask it whether it has published. If it hasn't, the others start again with new keys. If it has, they must not: the old tables minus the new total would be its own counts.
 
 ## Whom to ask in England
 
@@ -104,9 +104,9 @@ If a key gets out, tell your data protection officer at once. Unless it is unlik
 - [ISB 1523](https://standards.nhs.uk/published-standards/anonymisation-standard-for-publishing-health-and-social-care-data), the national standard for publishing health data without identifying anybody. It applies to public bodies. Ask whether it binds you.
 - [Impact assessment template](https://digital.nhs.uk/data-and-information/information-governance/templates/universal-ig-templates/data-protection-impact-assessment)\*, NHS England.
 - [The eight Caldicott Principles](https://www.gov.uk/government/publications/the-caldicott-principles), National Data Guardian, 2020, and [who does what](https://www.ukcgc.uk/key-relationships), UK Caldicott Guardian Council.
-- [PROMs](https://www.england.nhs.uk/ourwork/insight/proms/)\*, NHS England: who has to collect the answers for hips and knees, and with which companies.
+- [PROMs](https://www.england.nhs.uk/ourwork/insight/proms/)\*, NHS England: who has to collect the answers, and with which companies.
 
-We read these on 23 December 2026. The pages with a star let no programs in, so of those we know only what a search engine shows. If a page says something else than we do, the page is right.
+We read these on 23 December 2026. Pages with a star let no programs in, so we know them only from a search engine. If a page says otherwise, the page is right.
 
 ## Outside England
 
