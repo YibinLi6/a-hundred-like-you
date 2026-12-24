@@ -46,7 +46,7 @@ function named(facts, spoken) {
   const isSpoken = (name) => stems.has(stemOf(name));
   const scoreOf = ({ names }) => names.filter(isSpoken).length / Math.sqrt(names.length || 1);
   return facts.map((fact) => ({ fact, score: scoreOf(fact) }))
-    .filter(({ score }) => score > 0 || facts.length <= MOST_PRICES)
+    .filter(({ score }) => score > 0 || new Set(valuesOf(facts)).size <= MOST_PRICES)
     .sort((one, other) => other.score - one.score).map(({ fact }) => fact);
 }
 
@@ -103,12 +103,13 @@ function number({ value, isAbout }, { facts, said, theirs }) {
 
 const sizesIn = (list, what) => unique(list.flatMap(({ value, unit }) => (unit?.measures === what ? value * unit.size : [])));
 const minutesIn = (list) => sizesIn(list, "time");
+const isLength = ({ time, value }) => !time || value <= 5; // "1:30" may be a length of time, "10:00" is none
 const timesIn = (list) => unique(ofKind(list, "clock").map(({ time }) => time.at));
 
 /** "You are done at 3 pm": a known time and a known length. */
 function clock(figure, others) {
   const { time, unit, isAbout } = figure, { facts, said, theirs } = others;
-  const all = [...said, ...theirs, ...facts], spans = minutesIn(all).filter((span) => span < DAY);
+  const all = [...said, ...theirs, ...facts], spans = minutesIn(all.filter(isLength)).filter((span) => span < DAY);
   const known = timesIn(all).flatMap((at) => spans.flatMap((span) => [at + span, at - span]));
   // { start: "18:30", lasts: 90 }
   const lasting = together([...ofKind(facts, "clock"), ...ofKind(facts, "any")])

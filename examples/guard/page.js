@@ -1,7 +1,7 @@
 // Puts the guard into a website that was built with the agentify-website toolkit. In your site.js:
 //
 //   import { guardAnswers } from "./guard/page.js";
-//   guardAnswers(engine); // right after boot(), which gives you the engine
+//   guardAnswers(booted.engine); // right after boot(), with your own name for what it gives back
 //
 // Then every answer of your assistant is checked before the visitor sees it. Only this small file is loaded with your
 // page. The others come with the first question.

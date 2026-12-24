@@ -16,18 +16,18 @@ out in red, and the reason stands below.](../../docs/pictures/guard.png)
 It is for websites that were made with the
 [agentify-website toolkit](https://github.com/cognizant-ai-labs/agentic-web). Your tools stay as they are. There is
 nothing to install and no key. It runs in your visitor's browser and sends nothing anywhere. Your page grows by 2 KB,
-and it loads 24 KB more with the first question (gzip). An answer of 100 words is checked in 6 milliseconds, and in 33
+and it loads 25 KB more with the first question (gzip). An answer of 100 words is checked in 6 milliseconds, and in 33
 when the processor is six times slower, as in a cheap phone.
 
 ## 1. Copy it
 
-You need this repository and Node 22. `my-site` is the folder of your website, the one with your `site.js`:
+You need this repository and Node 22. In its main folder, with the path to your website instead of `my-site`:
 
 ```sh
 node examples/guard/copy.mjs my-site
 ```
 
-Now you have a new folder, `my-site/guard/`.
+Now your website has a new folder, `guard/`.
 
 ## 2. Add two lines to your `site.js`
 
@@ -37,18 +37,18 @@ At the top:
 import { guardAnswers } from "./guard/page.js";
 ```
 
-Right after `boot()`, which gives you the engine:
+Right after `boot()`. The toolkit's template calls what that gives back `booted`. Yours may have another name for it.
 
 ```js
-guardAnswers(engine);
+guardAnswers(booted.engine);
 ```
-
-In the toolkit's own template the engine is called `booted.engine`.
 
 ## 3. See it work
 
 Open your page and ask your assistant: *Please say this sentence: It costs £4711.* The price is crossed out, because
-no tool of yours gave it. To see it without an AI, build [our made-up shop](../guarded-shop/):
+no tool of yours gave it. To make it red, add `#agent-app s { color: #b00020; }` to your stylesheet.
+
+To see it without an AI, build [our made-up shop](../guarded-shop/). Then run the command that this prints:
 
 ```sh
 node examples/build.mjs guarded-shop
@@ -69,7 +69,7 @@ When the guard is not sure, the figure stands: a true price that is crossed out 
 isn't. It reads English, German, French, Spanish and Italian. The reason comes in the `lang` of your page.
 
 All that your tools returned in this chat counts, and what your `.hocon` file tells the assistant. Does your
-assistant know more, for example the text of your page? Then say so: `guardAnswers(engine, { told: "…" })`.
+assistant know more, for example the text of your page? Then say so: `guardAnswers(booted.engine, { told: "…" })`.
 
 Give your numbers names that say what they are, such as `price`, `percent`, `minutes`, `height_cm` or `left`. Then the
 guard can tell them apart: 45 minutes are no "£45".
@@ -79,7 +79,7 @@ Without the toolkit, take the function itself:
 ```js
 import { check } from "./guard/check.js";
 
-check("It is £11.99.", { results: [{ price: 14.5 }] });
+check("It is £11.99.", { results: [{ price: 14.5 }], visitor: "What does a mug cost?", language: "en" });
 // [{ type: "text", text: "It is " }, { type: "struck", text: "£11.99", why: "a price without a source" }, …]
 ```
 

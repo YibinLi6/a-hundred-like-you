@@ -30,9 +30,9 @@ before(async () => {
   assert.equal(node, "node");
   const { status, stderr } = spawnSync(process.execPath, words, { cwd: inRoot(), encoding: "utf8", env: quiet() });
   assert.equal(status, 0, stderr);
-  // "At the top", and "right after boot(), which gives you the engine". "In the toolkit's own template the engine is called booted.engine."
+  // "At the top", and "right after boot()"
   const file = path.join(site, "site.js"), text = await readFile(file, "utf8"), [boot] = /await boot\(.*?\}\);\n/s.exec(text);
-  await writeFile(file, `${first}\n${text.replace(boot, () => `${boot}${second.replace("engine", "booted.engine")}\n`)}`);
+  await writeFile(file, `${first}\n${text.replace(boot, () => `${boot}${second}\n`)}`);
   if (!when.skip) server = await serve(site);
 });
 after(async () => {

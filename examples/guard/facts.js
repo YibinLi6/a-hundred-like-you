@@ -45,7 +45,7 @@ function factsOf({ kind, value, unit, time, dates = [] }) {
     ...(dates.length ? [{ kind: "date", dates }] : []),
     ...(time ? [{ kind: "clock", time }] : []),
     ...parts.map((part) => ({ kind: "part", value: part })),
-    ...(unit ? [{ kind: "measure", value, unit }] : []),
+    ...(unit ? [{ kind: "measure", value, unit, time }] : []),
     ...(value !== undefined && !unit && !time ? [{ kind: ["money", "percent"].includes(kind) ? kind : "any", value }] : []),
   ];
 }

@@ -2,9 +2,8 @@
 //
 //   node examples/guard/copy.mjs my-site
 //
-// It writes my-site/guard/. What finds the numbers there is the same code that guards the pages of A Hundred Like You.
-// So this folder is made from it each time, and there is no second copy that could grow old. Run it again to get a
-// newer one.
+// It writes my-site/guard/. A part of that also guards the pages of A Hundred Like You. So the folder is made anew each
+// time, and no second copy can grow old. Run it again to get a newer one.
 
 import { copyFile, mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -68,7 +67,7 @@ if (isStarted(import.meta)) {
 Now add two lines to your site.js. The first goes to the top, the second right after boot():
 
   import { guardAnswers } from "./guard/page.js";
-  guardAnswers(engine);`);
+  guardAnswers(booted.engine); // with your own name for what boot() gives back`);
     } catch (error) {
       console.error(error.message);
       process.exitCode = 1;

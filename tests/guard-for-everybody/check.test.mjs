@@ -74,6 +74,8 @@ test("a time of day is the same in every form", () => {
   reads(DESK, ["We open at 9 on Tuesday.", "Open from 9 to 5.30.", "On Saturday from 10 am until 1 pm.", "We are here until [6 pm]."]);
   reads({ open: "09:00", close: "17:00" }, ["Open 09.00 - 17.00.", "Open 9-17.", "Geöffnet von 9 bis 17 Uhr."]);
   reads({ opens: 930, closes: 17.5 }, ["From 9.30 am to 5.30 pm."]);
+  // "10:00" is no length of ten hours. So nobody closes ten hours after ten.
+  reads({ tuesday: "10:00-17:00", saturday: "10:00-13:00" }, ["Open until 5 pm.", "Open until [7 pm].", "Open until [8 pm].", "Samstag von 10 bis [16 Uhr]."]);
 });
 
 test("a phone number, a web address and a code nobody gave are struck", () => {
@@ -91,6 +93,12 @@ test("what the assistant works out stands: sums, parts, differences, days before
   reads({ ball_weight_g: 50 }, ["Eight balls are 400 grams.", "Eight balls are [450 grams]."]);
   reads({ places: 12, booked: 3, start: "18:30", lasts_min: 90 }, ["We still have 9 left.", "It ends at eight.", "It ends at 8 pm.", "It ends at [9.15 pm]."]);
   reads({ price: 20, before: 25 }, ["That is 20% less.", "That is [30%] less."]);
+});
+
+test("a true sum stands however often the assistant has looked", () => {
+  const prices = [{ name: "City bike", eur: 18 }, { name: "Cargo bike", eur: 42 }, { name: "Children's bike", eur: 12 }, { name: "To your hotel", eur: 9.5 }];
+  const looks = (often) => Array.from({ length: often }, (_, i) => JSON.stringify({ requestId: `9f64-${i}`, status: "succeeded", result: { prices } }));
+  for (const often of [1, 2, 5]) reads(looks(often), ["Two city bikes, brought to your door, are €45.50.", "Two city bikes are [€38.50]."]);
 });
 
 test("a length of time and a last day are worked out as well", () => {
