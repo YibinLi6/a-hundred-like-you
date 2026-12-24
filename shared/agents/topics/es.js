@@ -1,53 +1,170 @@
-// What Spanish speakers call the things that stand on the cards. topics.js explains the lines.
+// What people say in Spanish for each topic of the cards. topics.js explains the lines, and phrases.js
+// how the phrases are written.
 export default {
-  "warning signs": "a quién … llamar/llamo/aviso | cuándo … llamar/avisar/urgencias | urgencias/fiebre/escalofríos | señal/señales/síntomas de alarma/peligro/alerta | ha/han/algo … mal | se … salido",
-  "living alone": `vivo/vive/viviendo/vivir/estoy/está/estaré/estar/quedar/quedarme/quedarse/dejar/dejarla/dejarlo sola/solo | arregl*/apañ*/manej*/cuidarme/cuidarse/defend* … sola/solo | sola/solo en casa | valer*/valgo por mí/sí
-    cuidar/cuidarme de/a mí misma/mismo | nadie … casa/ayude/conmigo/ayudarme/cuide | tengo/tiene a nadie | necesit*/buscar/contratar una/un cuidadora/cuidador | viuda/viudo`,
-  "help at home": `ayuda/asistencia/cuidados en casa | ayuda/asistencia/cuidados a domicilio | quién … ayuda/ayudar/ayudará/ayudarme/cuida/cuidar/cuidará/cuidarme … casa | quién … cuida/cuidará/cuidarme
-    cuidar/cuidarme/cuidará/cuide de/a mí | tendrá que cuidarme | a/que alguien … casa/conmigo/noche/ayude/acompañe | haber/esté/quede alguien | alguien … venga/viene/venir/conmigo | cuánto tiempo … ayuda | día y noche
-    quién … cocinar/cocina/cocinará/limpiar/limpia/limpiará/compra | residencia/residencias/cuidador/cuidadora/cuidadores | enfermera/enfermero … casa/domicilio | venir/viene/venga … enfermera/enfermero
-    marido/mujer/pareja/hija/hijo/familia no … ayud*/cuid*`,
-  "getting ready": "preparar/preparo/prepararme/preparado/preparada/preparativos | tener listo/lista | qué … necesito/comprar … casa",
-  "looking after": "cuidar/cuido/cuidaré a | cuidar/cuido/cuidaré de ella/él/mi/mamá/papá | cuidarla/cuidarlo/cuidador/cuidadora/ayudarla/ayudarlo | mi mujer/marido/madre/padre/esposa/esposo … vuelve/casa | quién … cuida/cuidará/cuidar … madre/padre/mamá/papá/ella/él",
-  "how long in hospital": "cuánto/cuántos/cuántas … hospital/ingresado/ingresada/noches | días en el hospital | el alta | levanto/levantarme/levantan/salir/salgo de la cama | cuándo … vuelvo/volver/volveré/irme/voy/vuelve a casa",
-  passenger: "subir/subo/entrar/entro/bajar/salir/meterme … coche/carro/auto | taxi/copiloto",
-  stairs: "escalera/escaleras/escalón/escalones/peldaños/barandilla/pasamanos | qué pie/pierna | primer/segundo/tercer/cuarto/quinto/sexto piso | ascensor",
-  painkillers: "calmante/calmantes/analgésico*/pastilla/pastillas/paracetamol/ibuprofeno/codeína/morfina/tramadol/medicamento/medicamentos/medicinas/medicación | dolor … después/tras/primeros/primeras/principio | dolerá/duele/doler … después/tras | contra/para el dolor | alérgica/alérgico/alergia/alergias",
-  stitches: "puntos/grapas/cicatriz/herida/venda/vendaje/apósito/supura/curas",
-  clots: "coágulo/coágulos/trombo/trombos/trombosis/anticoagulante/anticoagulantes/heparina/inyecciones | medias de compresión | las/mis/estas medias",
-  shower: "ducha/ducharme/ducharse/bañarme/bañarse/bañera/baño/asearme/lavarme/lavarse | me/se/nos lavo/lavar/lava/aseo/asear",
-  sleeping: "dormir/duermo/almohada/colchón | de lado | boca arriba/abajo",
-  swelling: "hinchado/hinchada/hinchazón/hincha/moratón/moratones/cardenales/hielo/inflamado/inflamada/inflamación",
-  constipation: "estreñido/estreñida/estreñimiento/laxante/laxantes/intestino | hacer de vientre | no he/ha ido al baño/váter | días sin ir al/de baño/vientre",
-  "pass water": "orinar/orino/orina/pis/vejiga/sonda",
-  precautions: "doblar/doblo/doblarme/agacharme/agachar/inclinarme | cruzar … piernas | silla/sillas baja/bajas | salirse/dislocar/dislocarse/luxación/precauciones/prohibido | sentar* … baño/váter/inodoro/retrete | recoger/recojo/coger/agacharme … suelo",
-  stick: "bastón/bastones/muleta/muletas/andador",
-  housework: "limpiar/aspirar/aspiradora/planchar/cocinar/fregar/cargar | levantar peso | tareas de casa",
-  driving: "conducir/conduzco/conduciendo/manejar/volante/embrague/freno | seguro del coche",
-  "back to work": "trabajo/trabajar/empleo/jefe/jefa/oficina/turnos | de baja | la baja | baja laboral/médica | días/semanas/meses de baja | cobrar/cobro/cobraré/pagan … baja/trabajo/mientras | me/le/te/nos pagan/pagarán/paga/pagará | nómina/sueldo/salario",
-  kneeling: "arrodillarme/arrodillarse/arrodillar/arrodillo/rezar/huerto/jardín | de rodillas | malas hierbas | hierbas/huerta/jardinería/fregar/plantar/cavar",
-  recovery: "cuánto … recuperarme/recuperarse/recuperación/tarda/tardan | recuperación/revisión/revisiones | como antes",
-  "full knee": "rodilla entera/completa/total | prótesis total/completa",
-  "partial knee": "parcial | media rodilla/prótesis",
-  "told not to": "dicho/dijeron/dijo … no/nunca | miedo a/de arrodillarme",
-  "before the operation": "puedo/podemos/podría/puede hacer antes | ejercicio/ejercicios/gimnasia/músculos/fuerte … antes | antes de … ejercicio/ejercicios/gimnasia/músculos/fuerte",
-  "without the operation": "sin … operar/operarme/operarse/operación/cirugía | evitar … operación/cirugía | alternativa/alternativas | en vez/lugar de | no me/se opero/opera/operase | no me la/lo pongo/hago | no hacer/hago nada | aplazar/posponer/retrasar | perder peso … basta/bastaría/mejor/vez/solo | infiltraciones/infiltración/inyecciones … mejor/vez/igual/tan | sigo/seguir/sigue/quedarme/quedo/dejarlo/dejo así/como/igual | si espero/esperamos/espera/esperase | esperar más | digo/decir/diga que/no no | rechazar/rechazo",
-  "which hospital": "elegir/escoger/elijo … hospital/dónde | qué/otro hospital | en otra ciudad/clínica/región | en otro sitio/lugar | lista/listas de espera | esperar/espera … tanto/mucho/meses/semanas",
-  expectations: "decepcion*/arrepent*/satisfecho/satisfecha/satisfechos/contento/contenta/contentos/expectativas",
-  "lasting pain": "sigue/sigo/todavía/aún … dolor/doliendo/duele/dolores | dolor/duele … meses/años",
-  aids: "calzador/alza/elevador/pinza/agarrador/utensilios/ayudas | terapia ocupacional | sentar* … baño/váter/inodoro/retrete | recoger/recojo/coger/agacharme … suelo",
-  physiotherapy: "fisio/fisioterapia/fisioterapeuta/ejercicio/ejercicios/rehabilitación/gimnasia/clases | recuper*/curar* … más rápido/pronto/antes | más rápido/pronto … recuper*/curar* | acelerar",
-  strength: "fuerza/fuerte/fortalecer*/reforzar/músculo/músculos/pesas",
-  further: "más lejos | distancia/kilómetros/canso/cansa",
-  limping: "cojear/cojeo/cojera/cojea",
-  balance: "equilibrio/caerme/caerse/caída/caídas/tropezar/inestable",
-  "public transport": "autobús/autobuses/metro/tren/tranvía",
-  shopping: "compra/compras/supermercado/bolsas",
-  "more help": "más … ayuda/fisioterapia/sesiones/rehabilitación | sigo sin | no mejoro/mejora | segunda opinión",
-  insomnia: "dormir/duermo/insomnio/desvelo/desvelada",
-  "how long it lasts": `dura/duran/durará/durarán/aguanta/aguantan una/unas/la/las/mi/el/un/esta prótesis/rodilla/rodillas/cadera/caderas/implante/implantes/articulación | dura/duran/durará/durarán/aguanta/aguantan una/la/mi/el/un nueva/nuevo rodilla/cadera/prótesis/articulación/implante
-    prótesis … cuánto/cuántos dura/duran/durará/tiempo/años | vida útil | para siempre | toda la vida | otra vez/dentro/después … años … cambiar*/operar*/reemplaz* | cambiar*/operar*/reemplaz* … años | cuántos años … dura/duran/aguanta/aguantan | dura/duran 5/8/10/12/15/18/20/25/30/40/tantos/veinte años | hasta … necesite/necesito/haga otra`,
-  sex: "sexo/sexual/sexuales/sexualidad/intimidad/íntimo/íntima/íntimos/íntimas/coito | hacer/hacerlo/hacemos el amor | tener/tengo/tenga/tenemos/mantener … relaciones | relaciones con mi/su/el/la marido/mujer/pareja/esposo/esposa/novio/novia | acostarme/acostarse/dormir con mi/su marido/mujer/pareja/esposo/esposa | vida de pareja/matrimonio | vida conyugal/matrimonial/marital",
-  sport: "deporte/deportes/deportiva/deportivas/nadar/nado/natación/piscina/pileta/alberca/braza/bicicleta/bici/ciclismo/pedalear/bailar/baile/bailes/bailo/danza/golf/tenis/pádel/bádminton/petanca/bolos/fútbol/futbol/baloncesto/básquet/voleibol/esquí/esquiar/patinar/patinaje/correr/corro/trotar/footing/running/maratón/saltar/brincar/zumba/aeróbic/pilates/yoga/gimnasio/surf/judo/remo",
-  "the operation itself": "cuánto dura/durará/tarda/tardará la/una/mi operación/cirugía/intervención | cuántas horas",
+  quiet: `paso a paso | primeros auxilios | corre/correr/corro … riesgo/riesgos/peligro/prisa | tener/tengo/tenga en cuenta | a la larga | caer/caigo en la cuenta | me/le cae/caen bien | bajar/perder/pierdo/perdiendo/adelgazar … peso/kilos | sala/lista de espera | hacer/hago caso`,
+  none: `las dos rodillas/caderas/piernas | ambas rodillas/caderas/piernas | dos a la vez | robot/robots/robótica/robótico | masaje/masajes/acupuntura/osteópata/quiropráctico/cbd/cannabis/marihuana/cúrcuma/glucosamina/colágeno | colchón/colchones | manta/almohadilla eléctrica | bolsa de agua caliente
+    qué mano/lado … bastón/muleta | engancha/enganchan/enganchada/enganchado/engancharme/adicta/adicto/adicción/adictivo/adictivos/adictiva/dependencia | cuánto … cobro/cobraré/cobrar/cobra/pagan/pagarán/paga … baja | afeitar/afeitarme/afeitan/depilar/depilarme/depilan/rasurar/rasurarme | tarjeta/plaza de aparcamiento/minusválido/estacionamiento
+    discapacidad/minusvalía/incapacidad/invalidez/indemnización/reclamar/reclamación/reembolso | aparcamiento/aparcar/estacionamiento/parking/visitas/visitantes/visita/visitarme | dentista/dental/muela/muelas/diente/dientes | vacuna/vacunas/vacunarme/vacunar | alergia/alérgica/alérgico … metal/metales/níquel/titanio | resonancia/resonancias/tac
+    crema/cremas/pomada/pomadas/aceite/aceites/loción/mosqueta … cicatriz/herida/piel | cicatriz/herida … crema/cremas/pomada/pomadas/aceite/aceites/mosqueta | qué tamaño … cicatriz/corte | cómo de grande/larga … cicatriz/corte | perro/perra/gato/gata/perros/gatos/mascota … dormir/duerma/duerme/cama/saltar/salte/salta | tener/tenga … perro/perra/gato/gata/mascota
+    wifi/televisión/tele/menú | alcohol/vino/cerveza/cervezas/licor/whisky/tequila | dieta/dietas/vitamina/vitaminas/suplemento/suplementos/proteína/proteínas | comer/como/comida/comidas/alimento/alimentos … curar/curarme/cicatrizar/cicatrice/recuperar/recuperarme | tatuaje/tatuajes | sauna/saunas
+    fumar/fumo/fuma/fumador/fumadora/tabaco/cigarrillo/cigarrillos/cigarro/vapear/nicotina | cuánto … cuesta/cuestan/costará/costaría/vale | precio/precios/tarifa/tarifas | la/por privada | por lo privado | rodillera/rodilleras/faja/férula | segunda opinión | tacones/tacón`,
+  elsewhere: `operación/operaciones/cirugía/prótesis/intervención/operar*/operan/operaron/operado/operada de/del/la/los hombro/codo/muñeca/tobillo/pulgar/dedo/corazón/espalda/columna/cuello/pie/mano/ojo/ojos/cerebro/pulmón/riñón/intestino/mama/pecho/estómago/cataratas/hernia/vesícula/próstata/juanete/juanetes
+    operación/cirugía/prótesis/operar*/operan/operaron/operado/operada en/de/a la/el/los/las hombro/codo/muñeca/tobillo/mano/pie/espalda/columna/mama/próstata/vesícula/cataratas/amígdalas | hombro/codo/muñeca/tobillo nuevo/nueva/artificial | cataratas/histerectomía/juanete/juanetes/hernia/hernias/bypass`,
+
+  "warning signs": `señal/señales/síntoma/síntomas de/que alarma/peligro/alerta/aviso/infección/trombo/luxación/algo | señal/señales/síntoma/síntomas … preocup*/malo/mal/mala/grave/graves/llamar/vigilar | a quién/qué … llamar/llamo/llamamos/aviso/avisar/avisamos/acudir | qué número … llamar/llamo | número … llamar/llamo | cuándo … llamar/llamo/avisar/aviso/urgencias/ambulancia
+    cuándo … preocuparme/preocuparse/preocuparnos/preocupar/preocupante/grave | urgencias/ambulancia/emergencia/emergencias/fiebre/escalofríos/tiritona/infectado/infectada | cómo sé/saber/sabré/noto/notar … infectad*/infección/mal/salido/luxad*/trombo/coágulo | en qué … fijarme/fijarnos/fijar/fijo | ha/han/algo … salido/ido/va mal | se … salido la/mi/el cadera/rodilla | roja/rojo y caliente/hinchada`,
+  "a fall": "me/se/nos/le he/ha caído | me/se caigo/caí/cae/cayó/caiga/caído | una/la/mala caída | si … caigo/caerme/cae | caerme/caerse/tropiezo/tropezar/tropezarme/tropecé/tropezado/tropiece/resbalo/resbalar/resbalé/resbalado/resbalón/resbale",
+  "a fall not": "se me/le/nos cae/caen/caiga/caigan/cayó | caerme/caerse/caer dormida/dormido",
+  "giving way": "se me/le dobla/doblan/afloja/va/bloquea/bloquean/traba/atasca/bloqueó/queda … rodilla/pierna/cadera/sola/bloqueada | rodilla/cadera/pierna … falla/fallan/cede/afloja/bloquea/bloqueada/bloqueado/traba/trabada/atascada | me/le falla/fallan la/las/mi rodilla/pierna/piernas/cadera",
+
+  "living alone": `vivo/vive/viviré/viviendo/vivir/estoy/está/estaré/estar/esté/quedo/quedar/quedarme/quedarse/queda/dejar/dejarla/dejarlo/irme/volver sola/solo | arregl*/apañ*/manej*/cuidarme/cuidarse/defend* … sola/solo | sola/solo en/a casa | valer*/valgo/valga … mí/sí | cuidar/cuidarme de/a mí misma/mismo
+    nadie … casa/ayude/conmigo/ayudarme/cuide/ayuda/pueda | tengo/tiene/hay … nadie | sin nadie | casa vacía | viuda/viudo | me/se las arregl*/apañ*`,
+  "help at home": `ayuda/asistencia/cuidados/cuidado en casa | ayuda/asistencia/cuidados/cuidado a domicilio | quién … ayuda/ayudar/ayudará/ayudarme/cuida/cuidar/cuidará/cuidarme … casa | quién … cuida/cuidará/cuidarme/cuide/ayuda/ayudará … ducha*/lavar*/vestir*/compra/cocinar
+    cuidar/cuidarme/cuidará/cuide/cuiden de/a mí | tendrá que cuidarme | a/que/con alguien … casa/conmigo/noche/ayude/acompañe/quede | haber/esté/quede/hay/necesito/necesitaré alguien | alguien … venga/viene/venir/conmigo/ayudarme/ayude/lavarme/ducharme/vestirme | cuánto tiempo … ayuda | día y noche
+    quién … cocinar/cocina/cocinará/limpiar/limpia/limpiará/compra/compre | residencia/residencias/cuidador/cuidadora/cuidadores/enfermera/enfermero … casa/domicilio/venga/viene | enfermera/enfermero/cuidadora/cuidador a casa/domicilio | necesit*/buscar/busco/contratar/contrato una/un cuidadora/cuidador | venir/viene/venga … enfermera/enfermero/cuidadora
+    marido/mujer/pareja/hija/hijo/familia no … ayud*/cuid* | centro/centros de convalecencia/día | primera noche … sola/solo/alguien`,
+  "looking after": `cuidar/cuido/cuidaré/cuide/cuidas a mi/su/la/una/un/ella/él/alguien/mamá/papá | cuidar/cuido/cuidaré de ella/él/mi/mis/mamá/papá/alguien | cuidarla/cuidarlo/cuidarle/cuidador/cuidadora/cuidadores/ayudarla/ayudarlo/ayudarle/atenderla/atenderlo/levantarla/levantarlo/lavarla/lavarlo/ducharla/ducharlo/vestirla/vestirlo
+    lo/la/le cuido/cuidamos/cuide/ayudo/ayudamos/atiendo | ayudar/ayudo/ayude/atender a mi/su/ella/él/mamá/papá | mi mujer/marido/madre/padre/esposa/esposo/suegra/suegro/hermana/hermano/pareja/abuela/abuelo … vuelve/vuelva/llega/llegue/casa | operan/operaron/operado a/de mi … cuid*/ayud*/atiend* | qué necesita/necesitará/necesitan mi/él/ella/mamá/papá/de
+    quién … cuida/cuidará/cuidar … madre/padre/mamá/papá/ella/él`,
+
+  "getting ready": `preparar/preparo/preparamos/prepararme/prepararse/preparado/preparada/preparativos/preparación | tener/dejar/tengo/dejo/tenga … listo/lista/listos/listas | qué … necesito/necesitaré/necesitamos/comprar/compro/falta/poner/pongo/cambiar/hago/hacer … casa/piso/hogar | adaptar/acondicionar/organizar/arreglar … casa/piso/baño/habitación/vivienda
+    casa/piso … segura/seguro/lista/listo/adaptada/preparada | alfombra/alfombras/muebles/congelador/congelar | cocinar/comida/comidas … antemano/congelar/congelador | bajar/bajo/poner/pongo/bajamos … cama … abajo/salón | cama … abajo/salón/comedor | antes de irme/ir/ingresar/entrar`,
+  precautions: `doblarme/agacharme/agachar/agacho/agacharse/agache/inclinarme/inclino/inclinar | doblar/doblo/flexionar … cadera/cintura | cruzar/cruzo/cruce/cruzadas … piernas/pies/tobillos | piernas/pies/tobillos cruzadas/cruzados | silla/sillas/sillón/sillones/asiento/sofá/sofás/butaca … baja/bajas/bajo/bajos/blando/hondo/bajito
+    90/noventa grados | salirse/salírseme/salga/sale … cadera/prótesis/sitio | cadera/prótesis … salga/salirse/sale/salir/sitio | dislocar/dislocarse/disloque/luxación/luxar/luxarse/luxe | precauciones/precaución/prohibido/prohibida/prohibidos/restricciones/restricción/limitaciones | qué … no puedo/debo/debería/debe/puede/deben/hacer
+    qué … evitar/evito | movimiento/movimientos/postura/posturas … evitar/evito/prohibid*/peligros*/malos/malas/no | girar/giro/giros/torcer/torcerme | sentar* … baño/váter/inodoro/retrete/wc | recoger/recojo/coger/cojo/levantar … suelo | se me cae/caen/caiga/cayó | regla/reglas/normas`,
+  "precautions not": "salir/salgo/salga/sale/sales del/de hospital/la/casa/quirófano | postura/posturas … dormir/duermo",
+  aids: `calzador/alza/alzas/elevador/pinza/pinzas/agarrador/utensilio/utensilios/ayudas/aparatos/artilugios/asidero/asideros/barra/barras/agarradera/agarraderas | terapia/terapeuta ocupacional | sentar* … baño/váter/inodoro/retrete/wc | recoger/recojo/coger/cojo/agacharme … suelo | se me cae/caen/caiga/cayó
+    silla/taburete/asiento/banqueta/alfombrilla de/para la/el ducha/bañera/baño | alquilar/alquilo/prestan/prestado/prestada/prestar`,
+  chairs: `qué/cuál/tipo … silla/sillón/butaca/asiento/sofá | silla/sillón/butaca/cama/asiento/váter/inodoro … alta/alto/altura/adecuada/adecuado/especial/mejor/deben/tener | altura … silla/cama/váter/inodoro/sillón/asiento | comprar/compro/necesito/buena/buen/conviene … silla/sillón/butaca/asiento | elevar/subir/levantar la/el cama/silla/asiento | silla/taburete en la cocina`,
+  "how long in hospital": `cuánto/cuántos/cuántas/cuándo … hospital/ingresado/ingresada/noches/ingreso/clínica | días/noches en el hospital | días/noches ingresada/ingresado | el alta | de alta | me/la/lo/le/nos/te mandan/mandarán/envían/enviarán/dejan/dejarán/deja … casa/ir/salir | cuándo … vuelvo/volver/volveré/irme/voy/iré/vuelve/vuelva/regresar/regreso/salir/salgo/saldré … casa/hospital
+    mismo día | pasar/paso/quedarme/quedo/queda/quedar … noche/noches | irme/ir/volver/vuelvo/iré/volveré a casa | ingreso/ingresada/ingresado/ambulatoria`,
+  "how long in hospital not": "llevo/llevar/traer/meto/maleta/bolsa/ropa … hospital | ayud*/cuid*/apañ* … casa | desde que … casa",
+  passenger: `subir/subo/subirme/subirse/entrar/entro/bajar/bajo/bajarme/bajarse/salir/salgo/meterme/meto/montar/montarme … coche/carro/auto/furgoneta | taxi/taxis/uber/copiloto/acompañante/pasajera/pasajero | asiento … delante/detrás/delantero/trasero | quién/cómo … lleva/llevará/llevar/recoge/recogerá/recoger/lleve … casa/hospital
+    me/la/lo lleven/lleve/llevan/llevará/lleva/recoja/recojan/recoge … casa/coche/hospital | viajar/viajo/sentarme/sentar en/el/al coche/carro/auto`,
+  flying: `volar/vuelo/vuelos/vuela/avión/aviones/aeropuerto/aeropuertos/aerolínea/aerolíneas/vacaciones/crucero/cruceros/extranjero | detector/detectores/arco | pitar/pita/pitará/pitaré/pite … detector/aeropuerto/control/alarma | control/controles de seguridad`,
+  "long trips": `viaje/viajes/viajar/viajo/viajando/viajaré/excursión/excursiones/caravana/autocaravana | trayecto/trayectos/carretera | horas … sentada/sentado/coche/carro/tren/autobús/autocar | coche/carro/tren/autobús/autocar … horas/largo`,
+  stairs: `escalera/escaleras/escalón/escalones/peldaño/peldaños/barandilla/barandillas/pasamanos/salvaescaleras/bordillo/bordillos | qué pie/pierna | pierna/pie buena/bueno/mala/malo/operada/operado … primero/primera/antes | primero/primera/antes … pierna/pie buena/bueno/mala/malo/operada
+    primer/primero/segundo/tercer/tercero/cuarto/quinto/sexto/último piso | primera/segunda/tercera/cuarta/quinta planta | piso/planta de arriba | planta/piso alta/alto | dormir/duermo/subir/subo/dormitorio/habitación/baño … arriba | ascensor/ascensores | sin elevador`,
+  "stairs not": "boca arriba | pierna/piernas/pie/pies … arriba | hacia arriba",
+
+  painkillers: `calmante/calmantes/analgésico*/pastilla/pastillas/paracetamol/ibuprofeno/codeína/morfina/tramadol/nolotil/metamizol/enantyum/dexketoprofeno/diclofenaco/naproxeno/opioide*/opiáceo*/medicamento/medicamentos/medicina/medicinas/medicación/antiinflamatorio/antiinflamatorios/tableta/tabletas/cápsulas/parche/parches
+    contra/para el dolor | quitar/quita/aliviar/alivia/alivio/calmar/calma … dolor`,
+  "painkillers not": "pastilla/pastillas/algo para dormir | me/se quita/quitará el dolor",
+  pain: "dolor/dolores/duele/duelen/dolerá/doler/doliendo/duela/dolorida/dolorido/dolorosa/doloroso/molestia/molestias",
+  allergy: "alérgica/alérgico/alergia/alergias/intolerante/intolerancia/reacción/reacciones | me/le sienta/sientan/sentó/sentaron/cae/caen/cayó mal | no tolero/tolera",
+  "feeling sick": "náusea/náuseas/mareo/mareos/mareada/mareado/marea/mareé/vómito/vómitos/vomitar/vomito/vomité/arcadas | efecto/efectos secundario/secundarios/adverso/adversos | estómago/tripa revuelto/revuelta | revuelto/revuelve el estómago",
+  wound: `herida/heridas/cicatriz/cicatrices/cicatrizar/cicatriza/cicatrización/cicatrice/incisión/supura/supurar/costra/costras/venda/vendas/vendaje/vendajes/apósito/apósitos/curas/tirita/tiritas/esparadrapo/gasa/gasas/parche/infectada/infectado/infección/pus/picor/picores/pica/enrojecida/rojez
+    hacer/hacen/hago/cambiar … cura | mojar/moje/mojo/mojarla/mojarse/mojarme/mojarlo/mojado/mojada`,
+  "wound not": "cicatriz/herida … dormida/dormido/insensible/hormigueo/hormigueos/acorchad*/caliente/entumecid* | dormida/insensible/acorchad*/entumecid*/hormigueo … cicatriz/herida | parche/parches … dolor",
+  stitches: "puntos/grapa/grapas/sutura/suturas",
+  clots: `coágulo/coágulos/trombo/trombos/trombosis/embolia/anticoagulante/anticoagulantes/heparina/clexane/hibor/sintrom/aspirina/aspirinas/adiro/warfarina/eliquis/xarelto/inyecciones/inyección/inyectarme/pincharme/pincharse | pinchazo/pinchazos/pincho/pinchar … barriga/tripa/estómago/vientre/heparina | las/mis/estas/unas/esas medias | medias/calcetines de compresión
+    medias elásticas/apretadas/blancas/antitrombo | líquida/diluir/diluye/licuar … sangre | sangre … líquida/espesa`,
+  "clots not": "infiltraciones/infiltración | inyección/inyecciones … mejor/vez/igual/tan/lugar/rodilla/espalda | inyección en la/el",
+  bleeding: "sangrar/sangra/sangro/sangrado/sangrando/sangre/hemorragia/hemorragias",
+  "bleeding not": "análisis/presión/transfusión/coágulo/coágulos/grupo/azúcar de/en/la sangre | líquida/diluir/diluye/licuar … sangre | sangre … líquida/espesa",
+  shower: "ducha/duchas/ducharme/ducharse/duchar/ducho/duche/ducharnos/regadera/asearme/asearse/aseo/lavarme/lavarse/lavarnos/enjabonarme | me/se/nos lavo/lavar/lava/aseo/asear/ducho/duchar/ducha/lave",
+  "shower not": "silla/asiento/taburete/banqueta/barra/barras/alfombrilla … ducha/bañera/baño | lavar/lavo/lave la/los/el/mi ropa/platos/coche/ventanas/cortinas/perro | cuarto de aseo",
+  "a bath": "bañarme/bañarse/bañera/bañeras/tina/bañar/sumergir/sumergirme/sumergirla | darme/darse/tomar/tomarme/doy/tomo … baño | baño/baños caliente/calientes/relajante/completo/espuma | me/se … bañar/baño/baña/bañe",
+  "a bath not": "silla/asiento/taburete/banqueta/barra/barras/alfombrilla … ducha/bañera/baño",
+  "getting dressed": "vestirme/vestirse/vestir/visto/ropa/calcetín/calcetines/zapato/zapatos/zapatillas/cordones/pantalón/pantalones/bragas/calzoncillos/calzado/botas/uñas/calzarme/calzarse/calzar | me/se … visto/vestir/calzar/viste/calzo",
+  "getting dressed not": "calcetines/medias de compresión | lavar/lavo/tender/tiendo/planchar/plancho … ropa | qué ropa … hospital/llevo/llevar/meto/llevarme | uñas pintadas",
+  swelling: `hinchado/hinchada/hinchados/hinchadas/hinchazón/hinchar/hincha/hinchan/hinche/hinchó/deshinchar/deshincha/deshinche/inflamado/inflamada/inflamación/inflama/desinflamar/desinflama/moratón/moratones/cardenal/cardenales/moretón/moretones/hematoma/hematomas/morado/morada/moradas/edema/bulto
+    elevar/elevo/levantar/levanto/poner/pongo/tener/tengo/mantener … pierna/piernas/pie/pies … alto/elevada/elevado/elevadas/elevados/arriba | elevar/elevo la/las/el/los pierna/piernas/pie/pies | pierna/piernas/pie/pies en alto | como un/una globo/melón/pelota/bota/balón | líquido en la rodilla`,
+  ice: "hielo/hielos | bolsa/bolsas/compresa/compresas de/fría/frías/con hielo/gel/guisantes/frío | compresa/compresas/bolsa/bolsas fría/frías | guisantes congelados | aplicar/poner/pongo/ponerme/aplico … frío | frío o calor | calor o frío",
+  constipation: `estreñido/estreñida/estreñimiento/estriñe/estriñen/laxante/laxantes/intestino/intestinos/fibra/ciruelas/heces/caca/evacuar/defecar | hacer/hago/hecho de vientre/cuerpo | no/sin … ir/voy/va/ido … baño/váter/servicio | días sin ir/hacer | tapada/tapado`,
+  "pass water": "orinar/orino/orina/orine/pis/pipí/vejiga/sonda/cistitis/mear/meo",
+  sex: `sexo/sexual/sexuales/sexualidad/intimidad/íntimo/íntima/íntimos/íntimas/coito | hacer/hacerlo/hacemos/haciendo el amor | tener/tengo/tenga/tenemos/mantener … relaciones | relaciones con mi/su/el/la marido/mujer/pareja/esposo/esposa/novio/novia | relaciones íntimas/sexuales/conyugales/matrimoniales
+    acostarme/acostarse/dormir con mi/su marido/mujer/pareja/esposo/esposa | vida de pareja/matrimonio | vida conyugal/matrimonial/marital`,
+  swimming: "nadar/nado/nade/nadando/natación/piscina/piscinas/pileta/alberca/braza/crol/aquagym/playa/mar",
+  cycling: "bicicleta/bicicletas/bici/bicis/ciclismo/pedalear/pedaleo/ciclista",
+  dancing: "bailar/bailo/bailes/baile/bailando/baila/danza/danzar/zumba/sevillanas/flamenco/tango",
+  running: "correr/corro/corra/corriendo/trotar/footing/running/maratón/maratones/saltar/salto/saltos/brincar/carrera/carreras",
+  sport: `deporte/deportes/deportiva/deportivas/deportivo/golf/tenis/pádel/bádminton/petanca/bolos/fútbol/futbol/baloncesto/básquet/basquetbol/voleibol/balonmano/esquí/esquiar/patinar/patinaje/aeróbic/pilates/yoga/gimnasio/gym/surf/judo/kárate/boxeo/remo/remar/atletismo | tai chi | entrenar/entreno`,
+
+  "numb skin": `entumecid*/adormecid*/acorchad*/insensible/insensibles/insensibilidad/hormigueo/hormigueos/cosquilleo/chasquido/chasquidos/chasquea/clic/clics/crujido/crujidos/cruje/crujen/crujir/ruido/ruidos/chirría/sensibilidad | piel/zona/pierna/pie/rodilla/cicatriz/muslo … dormida/dormido
+    dormida/dormido … piel/zona/pierna/rodilla/cicatriz | no siento/noto … piel/pierna/pie/cicatriz/rodilla/lado | sensación/sensaciones rara/raras/extraña/extrañas | rodilla/cadera/pierna/cicatriz/piel/está/sigue/noto/siento … caliente/calor | rodilla/cadera … suena/suenan/rara/raro/extraña/ajena | me suena la/mi rodilla/cadera`,
+  "numb skin not": "despierta/despierto o dormida/dormido | dormida/dormido o despierta/despierto | estar/estaré/estoy/esté/quedo/quedarme dormida/dormido",
+  "the operation itself": `cuánto dura/durará/tarda/tardará/tardan/dura/lleva … operación/cirugía/intervención | operación/cirugía/intervención … cuánto dura/tarda | cuántas horas | quirófano | durante la/mi operación/cirugía/intervención | día de la operación/cirugía/intervención | cómo es/hacen/se/va la/hace/una operación/cirugía/intervención
+    qué … hacen/hará/harán/hace … operación/cirugía/intervención/cirujano | oír/oiré/oigo/veré/ver/notaré/sentiré … operación/sierra/taladro/martillo/martillazos`,
+  "the operation itself not": "qué … hacer/puedo/hago/debo/como | antes/después de la operación",
+  "the anaesthetic": "anestesia/anestesias/anestesista/anestesian/anestesiarán/epidural/raquídea/raquianestesia/raquis/sedación/sedada/sedado/sedan | estar/estaré/estoy/esté/estás/voy … despierta/despierto/consciente/dormida/dormido/inconsciente | despierta/despierto o dormida/dormido | dormida/dormido o despierta/despierto | me/te/la/lo duermen/dormirán/dormirme/duerman | pinchazo/inyección en la espalda | me entero/enteraré",
+  "eating before the operation": `comer/como/comida/beber/bebo/agua/desayunar/desayuno/café/té/cenar/ceno/cena/líquidos/merendar … antes/víspera/anterior/mañana/día | antes de la/mi/que/operarme … comer/beber/desayunar/agua/café/té/cenar/bebo/como/desayuno | ayunas/ayuno/ayunar | estómago vacío
+    mañana/día/noche/víspera … operación/cirugía/intervención … comer/beber/desayunar/agua/café/té/cenar/desayuno | dejar/dejo/parar/dejado de comer/beber`,
+  packing: `maleta/equipaje/pijama/pijamas/camisón/camisones/bata/neceser/joyas/anillo/anillos/alianza/maquillaje/esmalte/dentadura | uñas pintadas | bolsa/bolso para/del/al el/hospital | qué … llevo/llevar/llevarme/llevamos/lleve/meto/traer/traigo/meter … hospital/bolsa/ingreso/ingresar/ingresen | qué ropa … llevo/llevar/hospital/llevarme/meto
+    llevar/llevo/llevarme/traer … al/para/hasta hospital/ingreso`,
+  "packing not": "me/la/lo/nos/le lleva/lleve/llevan/llevará/lleven … hospital",
+
+  driving: "conducir/conduzco/conduzca/conduciendo/conduje/conduciré/manejar/manejo/volante/embrague/freno/frenar/pedal/pedales/autopista/autovía | carnet/carné/permiso/licencia de conducir/manejar | coger/cojo/llevar/llevo/usar/sacar/coja el/mi coche/carro/auto | ir/voy/iré en coche/carro/auto | dgt/tráfico",
+  "driving not": "me/la/lo/nos/le lleve/lleven/lleva/llevan/llevará | alguien/hijo/hija/marido/mujer/quién … conduzca/conducir/coche | manejar el/la/esta dolor/situación/hinchazón/herida | ir en coche como/de/con | ir en coche al hospital",
+  "car insurance": "seguro del/de coche/auto/carro | mi/el seguro … cubre/cubrirá/cubra/paga/válido/vale/coche/conducir/conduzco | aseguradora/aseguradoras | avisar/aviso/decir/digo/llamar … seguro",
+  "back to work": `trabajo/trabajar/trabajaré/trabajos/empleo/jefe/jefa/oficina/turno/turnos/empresa/laboral/reincorporarme/reincorporación/incorporarme/teletrabajo/teletrabajar/autónoma/autónomo/curro/currar | de/la/una/mi/otra baja | baja laboral/médica | días/semanas/meses/tiempo de baja`,
+  "back to work not": "trabajo/trabajar/trabajos … jardín/huerto/casa | cuesta/da/dio trabajo | silla/sillón/planta/vía/altura baja | la baja la",
+  "sick note": `parte/partes de baja/confirmación | baja médica/laboral | justificante/justificantes | cobrar/cobro/cobraré/cobras/pagan/pagarán/paga/pagará … baja/trabajo/mientras/sueldo | me/le/te/nos pagan/pagarán/paga/pagará | nómina/sueldo/salario | permiso/licencia médica/médico/laboral`,
+  shopping: "compra/compras/supermercado/supermercados/súper/bolsas/carrito/mercado/mercadona/tienda/tiendas/recados/mandado/mandados",
+  lifting: `levantar/levanto/cargar/cargo/coger/cojo/llevar/llevo/alzar/alzo/mover/muevo … peso/pesos/pesado/pesada/pesadas/pesados/caja/cajas/cosas/bolsas/garrafa/garrafas/maletas/objetos/kilos | pesado/pesada/pesados/pesadas | levantar/levanto/coger/cojo/cargar/alzar/tomar … nieto/nieta/nietos/nietas/niño/niña/niños/bebé
+    en brazos | cuánto peso | cuántos kilos`,
+  "lifting not": "peso en/sobre/a/encima la/mi/el pierna/pie/rodilla/cadera | levantar/levanto … pierna/piernas/pie/pies/cama | bolsa/bolsas de hielo",
+  housework: `limpiar/limpio/limpieza/limpie/limpiaré/aspirar/aspiradora/aspirador/planchar/plancho/plancha/cocinar/cocino/cocinaré/guisar/fregar/friego/fregona/barrer/escoba/lavadora/lavavajillas/colada/tender/cortacésped/césped/pasto/bricolaje/pintar/tareas/quehaceres/platos | hacer/hago/haga … cama/camas/casa
+    labores/cosas/faenas de la/casa/hogar`,
+  "housework not": "limpiar/limpio/limpia/limpie/limpiarme … herida/cicatriz | hacer ejercicio/ejercicios",
+  "public transport": "autobús/autobuses/bus/metro/tren/trenes/tranvía/colectivo/autocar/guagua | transporte/transportes público/públicos",
+
+  "told not to": "dicho/dijeron/dijo/dicen/dice/recomendado/recomendaron/recomendó/aconsejado/aconsejaron/prohibido/prohibieron/prohibió … no/nunca/jamás/arrodill* | miedo a/de/me/por arrodill* | cuánta/cuántas/cuántos … arrodill*",
+  kneeling: `arrodill*/rezar/rezo/rece/huerto/huerta/jardín/jardines/jardinería/plantar/cavar/hierbas/hincar/hincarme/hinco/genuflexión/reclinatorio | de/las rodillas en | de rodillas | malas hierbas | sentarme/sentar/siento/jugar/juego/bajar/bajarme/tirarme/levantarme/levantar … suelo`,
+  "kneeling not": "se me cae … suelo | recoger/coger … suelo | escalones/escalera … jardín",
+  "without the operation": `sin … operar/operarme/operarse/operación/cirugía/quirófano | evitar/evito … operación/cirugía/operarme/operar | alternativa/alternativas | en vez/lugar de | no me/se/la/lo opero/opera/operase/operan/operara/operé | no me la/lo pongo/hago | no hacer/hago nada | aplazar/posponer/retrasar/aplazo/retraso
+    perder/bajar/adelgazar peso … basta/bastaría/mejor/vez/solo | infiltraciones/infiltración/inyecciones/pastillas/ejercicio … mejor/vez/igual/tan/lugar/bien … operación/operarme/operar/prótesis/nueva | infiltraciones/infiltración | sigo/seguir/sigue/quedarme/quedo/dejarlo/dejo/dejarla así/como/igual/estoy | si espero/esperamos/espera/esperase
+    esperar/espero más | digo/decir/diga que/no no | rechazar/rechazo | vivir/convivir/aguantar/aguanto … dolor/así/tiempo | no quiero operarme`,
+  "without the operation not": "sin … antes/después | evitar … antes/después",
+  "which hospital": `elegir/escoger/elijo/escojo/cambiar/cambio … hospital/hospitales/cirujano/cirujana/dónde/clínica | qué hospital/hospitales/clínica | otro/otra hospital/clínica/cirujano/cirujana/ciudad/región/provincia/comunidad/sitio/lugar | en otro/otra sitio/lugar/ciudad/clínica | lista/listas de espera | tiempo/tiempos de espera
+    esperar/espera/espero/esperando … tanto/mucho/meses/semanas/años | cuánto … esperar/espera/tardan/tardarán/esperaré … operación/operar*/operen/prótesis/cirugía | hospital/hospitales más cercano/cerca`,
+  "which hospital not": "esperar/espero/espera … antes/hasta/para conducir/volar/arrodillarme/nadar/ducharme/bañarme/trabajar/andar/subir",
+  "exercise before the operation": `puedo/podemos/podría/puede/debo/debería/conviene/tengo/hay … hacer antes/mientras | hacer … antes de la/operarme/que | ejercicio/ejercicios/gimnasia/músculos/músculo/fuerte/entrenar/caminar/forma/fisio/fisioterapia/fortalecer* … antes | antes de/que … ejercicio/ejercicios/gimnasia/músculos/músculo/fuerte/fisio/fisioterapia/forma/fortalecer*
+    mientras espero/esperamos/espera/tanto … hacer/ejercicio/ejercicios | prehabilitación | llegar/llego/llegue … fuerte/forma | ponerme/estar/ponerse … forma … operación/antes`,
+  "exercise before the operation not": "ejercicio/ejercicios … recuperarme/curarme antes | antes de … conducir/arrodillarme/volar/andar/caminar/trabajar/ejercicio",
+  "how long it lasts": `dura/duran/durará/durarán/aguanta/aguantan/aguantará una/unas/la/las/mi/el/un/esta prótesis/rodilla/rodillas/cadera/caderas/implante/implantes/articulación | dura/duran/durará/durarán/aguanta/aguantan una/la/mi/el/un nueva/nuevo/artificial rodilla/cadera/prótesis/articulación/implante
+    prótesis/rodilla/cadera/implante … cuánto/cuántos dura/duran/durará/tiempo/años/aguanta | vida útil | para siempre | toda la vida | otra vez/dentro/después … años … cambiar*/operar*/reemplaz* | cambiar*/operar*/reemplaz* … años | cuántos años … dura/duran/durará/aguanta/aguantan | dura/duran/durará/aguanta 5/8/10/12/15/18/20/25/30/40/tantos/veinte/quince/diez años | hasta … necesite/necesito/haga otra
+    desgasta/desgastan/desgastar/desgastarse/desgastará/desgaste/gasta/gastan/gastarse/caduca/caducan | cambiar/cambiarme/cambien/cambiarán/cambiarla/recambio/recambiar … prótesis/implante | volver/vuelvan/vuelven/volverán a operar* | operar*/operen … otra vez/nuevo | segunda operación | aflojar/afloja/aflojarse/suelta/soltarse … prótesis/implante | necesitar/necesitaré/necesite otra`,
+  "how long it lasts not": "vuelto a operar | después de volver",
+  expectations: "decepcion*/arrepent*/arrepient*/satisfech*/insatisfech*/content*/descontent*/expectativa/expectativas/realista/realistas/desilusion* | esperar/espero/esperarme de una/la/mi/esta",
+  "lasting pain": `sigue/sigo/siguen/todavía/aún/continúa … dolor/doliendo/duele/dolores/doler/duelen/molestias | dolor/duele/dolores/molestia/molestias/duelen … meses/años/siempre/crónico/crónicos | meses/años/año … dolor/duele/doliendo/dolores/duelen | dolor crónico/permanente/constante/persistente/continuo
+    cuánto … dolor/duele/dolerá/doler/doliendo/dolores | cuándo … doler/dolor | dolor … quita/va/irá/desaparece/pasa/pasará/quitará`,
+  "lasting pain not": "quitar/quite/aliviar/alivia/calmar … dolor | primera/primeras/primeros/segunda noche/noches/días/semana/semanas | horas después",
+  groin: "ingle/ingles/punzada/punzadas/punzante/punzantes | dolor/dolores agudo/agudos/repentino/repentinos/súbito | siento/noto/tengo/dan/da/dando … pinchazo/pinchazos",
+  approach: "vía/abordaje/acceso anterior/posterior/lateral | abordaje/laparoscopia/artroscopia | mínimamente invasiva/invasivo | por delante/detrás/atrás/el lado/costado | por el lado/costado | tipo/tipos de operación/cirugía/intervención | cómo … llega/llegan/entra/entran … cirujano/cadera/rodilla | por dónde … abren/entra/entran/cortan/operan",
+  limping: "cojear/cojeo/cojera/cojea/cojeando/cojee/renquear/renqueo/renquea/renqueando | estoy/voy/ando/anda/va/quedo/quedaré cojo/coja | andar/caminar/ando/camino/anda/camina … normal/normales/recta/recto/derecha/derecho/bien/normalmente",
+  "limping not": "enseguida/después/volver … andar/caminar bien",
+  balance: "equilibrio/inestable/inestabilidad/tambalear*/tambaleo/tambalea | miedo/evitar/prevenir/evito/evite … caerme/caerse/caer/caídas/caída/caigo/caiga | no/sin … caerme/caerse/caer/caídas",
+  strength: "fuerza/fuerzas/fuerte/fuertes/fortalecer*/fortalez*/reforzar/refuerzo/músculo/músculos/muscular/musculatura/musculación/pesas/débil/débiles/debilidad/floja/flojas/flojo/muslo/muslos/cuádriceps",
+  goals: "aplicación/aplicaciones/app/apps/objetivo/objetivos/meta/metas/afición/aficiones/podómetro/cuentapasos",
+  "more help": `más … ayuda/fisioterapia/fisio/sesiones/rehabilitación/apoyo/fisioterapeuta | sigo sin | no mejoro/mejora/mejoramos/avanzo/progreso/recupero | no … a mejor | me/le han/ha/dieron … alta … no/sigo/todavía | volver/vuelvo/ir/voy al/a cirujano/médico/traumatólogo/especialista/fisio/cabecera/la
+    pedir/pido/pedirle ayuda | a quién acudo/acudir/recurro/recurrir | derivar/derive/deriven/derivarme/derivación`,
+  "more help not": "volver/vuelvo/ir/voy a la/a cama/playa/piscina/compra/oficina/normalidad/calle/ducha/tienda",
+
+  // These come after the others that are named with them. The first ones tell most.
+  stick: `bastón/bastones | sin … muleta/muletas/andador/caminador/andadera | cuánto/cuándo/hasta … muleta/muletas/andador/caminador/andadera | dejar/dejo/deje/dejaré/quitar/quito/soltar/suelto/abandonar/librarme … muleta/muletas/andador/caminador | una muleta | una sola muleta`,
+  further: `más lejos | cuánto … andar/caminar/ando/camino/pasear/ande/camine | andar/caminar/ando/camino/pasear/paseo/paseos/ande/camine … más/lejos/rato/ratos/largo/largos/largas/kilómetro/kilómetros/diario/día/calle/fuera/demasiado/mucho/horas/campo | distancia/distancias/kilómetro/kilómetros/senderismo/caminata/caminatas/paseo/paseos/pasear/cuestas/colina/colinas/montaña/montañas/resistencia/aguante
+    cuesta arriba/abajo | me canso | mucho/demasiado … andar/caminar`,
+  "further not": "andar/caminar … mismo día/enseguida | día siguiente",
+  physiotherapy: `fisio/fisios/fisioterapia/fisioterapeuta/fisioterapeutas/ejercicio/ejercicios/ejercitar/ejercitarme/rehabilitación/rehabilitar/rehabilitarme/rehab/gimnasia/clase/clases/estiramiento/estiramientos/estirar/estiro/practicar/practico/práctica/entrenamiento/entrenamientos/sesiones/rígida/rígido/rigidez/tiesa/tieso/hidroterapia
+    recuper*/curar*/sanar/mejorar … rápido/pronto/antes | más rápido/pronto … recuper*/curar*/mejorar | acelerar/acelera | doblar/doblo/flexionar/flexión/extender/extensión … rodilla/pierna | rodilla/pierna … doblar/dobla/flexionar/estirar/flexión | ponerme/estar en forma`,
+  "physiotherapy not": "se me/le dobla",
+  "first steps": `primer/primeros paso/pasos | levanto/levantarme/levantan/levantarse/levante/levantarán/levantaré … cama/día/pie/camino | salir/salgo/saldré/meterme/meto/acostarme/entro/entrar … cama | ponerme/pongo/ponerse/estar/estaré/ponen en/de pie | cuándo/cuánto/pronto/tarda … andar/caminar/andaré/caminaré/ando/camino/pasos/andando
+    volver/vuelvo/volveré/empezar/empiezo/empezaré/aprender a andar/caminar | andar/caminar/ando/camino … siguiente/mismo/enseguida/ya/vez/después/operación | guardar cama | quedarme/reposo en cama/la cama | reposo`,
+  "first steps not": "levanto/levantarme/levantarse/levanta/levantar … silla/sofá/sillón/suelo/váter/noche/taza | cuando … levanto/ando/camino/levanta/anda",
+  "weight on the leg": `apoyar/apoyo/apoye/apoyarme/apoyando/apoyarla/cargar/cargo/descargar/pisar/pise/pisando/pisarla … pierna/pie/rodilla/cadera/peso/ella | apoyar/apoyarla/pisar/pisarla | peso … pierna/pie/rodilla/cadera/ella/encima | carga/apoyo total/parcial/completa/completo | aguantar/soportar/soporta/aguanta … peso`,
+  "weight on the leg not": "peso … brazos/bolsas/cajas | cargar/cargo … compra/bolsas/cajas/brazos",
+  crutches: "muleta/muletas/andador/andadores/andadera/caminador/tacataca | silla de ruedas",
+  insomnia: `insomnio/desvelo/desvelos/desvelada/desvelado/desvelar/desvelarme | no/sin/apenas/nunca … dormir/duermo/duerme/ojo | dormir/duermo/duerme/sueño/descansar/descanso … mejor/bien/mal/peor/poco/seguido/horas/problemas/tirón | mejor/bien/mal/peor/ayud*/problemas/cuesta/costando/conciliar/poco … dormir/duermo/sueño/descansar
+    despierto/despierta/despertar/despertarme/despierte … noche/noches/dolor/madrugada | para dormir | por la/las noche/noches | mala/malas/buena/buenas/toda noche/noches/la`,
+  "insomnia not": "buenas noches/tardes | pasar/paso/quedarme/quedo … noche/noches | cuántas noches",
+  sleeping: `dormir/duermo/duerma/duerme/dormiré/almohada/almohadas/cojín/cojines/tumbar*/tumbada/tumbado/tumbo/acostarme/acostarse/acuesto/acostada/acostado | de lado/costado | boca arriba/abajo | sobre el/un lado/costado | en la cama | postura/posición/posturas … dormir/cama/noche/duermo | vuelta/girarme/darme/giro … cama`,
+  recovery: `recuperar*/recupero/recupera/recuperación/recuperada/recuperado/recuperaré/curarme/curarse/curado/curada/convalecencia/cansada/cansado/cansancio/agotada/agotado/agotamiento/fatiga/fatigada/normalidad/postoperatorio | cuánto … normal/bien/tarda/tardan/tardaré/tardará/dura/durará/tardar | cuándo … normal/bien/mejor/estaré/yo
+    como antes | vida normal | sigo sin | semanas/meses/mes/semana … después | peor antes/primero | qué … esperar/espera/espero/esperarme … primeros/primeras/después | primeros/primeras días/semanas`,
+  "recovery not": "cuánto dura/durará/tarda/tardará/tardan la/una/mi operación/cirugía/intervención | cuántos … después",
+  "check-up": "revisión/revisiones/seguimiento | próxima/siguiente/primera/otra/primer cita/consulta/control | cita/citas/consulta/control/controles … después/cuándo/operación | cuándo … cita/consulta/control | veo/ver/verá/vea … cirujano/cirujana/traumatólogo/médico … otra/vez/después/nuevo | vuelvo/volver a ver",
+
+  // These only say with which joint it is.
+  "partial knee": "parcial/parciales/unicompartimental | media rodilla/prótesis",
+  "full knee": "rodilla entera/completa/total | prótesis total/completa/entera | total de rodilla/cadera",
 };

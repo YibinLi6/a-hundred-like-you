@@ -27,8 +27,8 @@ export function repliesFor({ search, about, home, say, nearest = (card) => card 
   const [has] = sentencesOf(about.page), whatItHas = `${has.replace(/\.$/, "")}: ${link()}.`;
 
   return async (asked) => {
-    let cards = [], fits = false, words, request;
-    const found = (...given) => { [cards, fits, { words, request }] = given; };
+    let cards = [], words, request;
+    const found = (...given) => { [cards, { words, request }] = given; };
     await searchAction({ ...search, found, share: true }).execute(asked);
 
     const joint = words.jointIn(request) ?? asked.joint, isTheirs = ({ joints }) => !["knee", "hip"].includes(joint) || joints.includes(joint);
@@ -39,8 +39,6 @@ export function repliesFor({ search, about, home, say, nearest = (card) => card 
     const own = words.asksWhetherToOperate(request) ? about.notOurs : itself;
     if (own) return { replies: [`${own} See ${link()}.`], next: ONE };
     if (!cards.length) return { replies: [`${NO_CARD} ${whatItHas}`], next: ONE };
-    // Where no card is about it, the search may name the closest ones. That has to be said with them.
-    if (!fits) return { replies: [`${NO_CARD} What comes closest: ${reply(cards[0])}`], next: ONE };
     const replies = cards.map((card) => reply(nearest(card, { words, request })));
     return { replies, next: replies.length > 1 ? SOME : ONE };
   };

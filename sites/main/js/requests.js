@@ -5,7 +5,6 @@
 
 import { sentencesOf } from "../agents/caption.js";
 import { isPersonal } from "../agents/personal.js";
-import { topicsIn } from "../agents/topics.js";
 import { sentencesIn } from "./sentences.js";
 
 const LONGEST = 140; // characters, as in shared/agents/agents.js
@@ -14,8 +13,6 @@ const ABOUT = {
   evidence: (topics, joint) => `What helps with ${topics || "daily life"} after ${joint}?`,
   recovery: (topics, joint) => `What should somebody know about ${topics || "the first weeks"} with ${joint}?`,
 };
-
-const TOPICS_OF = { evidence: "onEvidence", recovery: "onRecovery" }; // their lines in shared/agents/asks
 
 const oneLine = (text) => text.replace(/\s+/g, " ").trim();
 // "Quiero dormir" comes after a comma. Only in German a capital may belong to the word itself.
@@ -32,7 +29,7 @@ function goalMeant(visit) {
 
 // What a text is about, in words of ours: "driving, living alone".
 function topicsOf({ finder, questions, joint }, text) {
-  const topics = topicsIn(text);
+  const topics = finder.topicsIn(text);
   if (topics.length) return topics;
   const { asked, unasked } = finder.readRequest(text, joint ?? undefined);
   return [...asked.map((id) => questions.get(id).name.toLowerCase()), ...unasked.map(({ topic }) => `"${topic}"`)].filter((name) => !isPersonal(name));
@@ -57,8 +54,9 @@ export function requestForDesk(visit, desk, request = "", said = visit.words.at(
 
   // Next to a question for the other desk, each gets its own half, if that says what it is about.
   const half = finder.asksFor(words).filter((what) => what in ABOUT).length > 1 ? finder.partFor(desk, words) : "";
-  const isClear = topicsOf(visit, half).length > 0 || finder.asks(TOPICS_OF[desk], half);
-  const own = topics.length || asks(words) ? [isClear && half, words, sentencesOf(words).filter(asks).join(" ")] : [];
+  const isClear = (text) => topicsOf(visit, text).length > 0;
+  const shorter = sentencesOf(words).filter(asks).join(" ");
+  const own = topics.length || asks(words) || finder.asksWhatNoCardTells(words) ? [isClear(half) && half, words, (!topics.length || isClear(shorter)) && shorter] : [];
   const inOurs = () => ABOUT[desk](topics.slice(0, 3).join(" and "), NEW_JOINT[joint ?? finder.jointIn(words)] ?? "a new hip or knee");
   const fitting = own.filter(Boolean).map(withLabel).find(isFit);
   if (fitting) return fitting;

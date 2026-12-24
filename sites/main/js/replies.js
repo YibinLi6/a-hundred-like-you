@@ -3,6 +3,7 @@
 // figures from its own desk. The rest of the reply is read by nobody but the visitor.
 
 import { answersFrom, NO_CARD } from "../agents/cards.js";
+import { topicsIn } from "../agents/topics.js";
 import { readReference } from "../guard/references.js";
 import { sentencesIn, speaks } from "./sentences.js";
 
@@ -16,7 +17,7 @@ export async function showReply(visit, { site, request, refs, text, failed, decl
   if (another) return {}; // the next question is which one
   if (!site) return { tell: say.noHospital };
   if (declined) return { tell: say.notSent(site.short) };
-  if (failed) return { tell: visit.finder.asks("lasts", request) ? say.lasts : say.noAnswer(site.short) };
+  if (failed) return { tell: topicsIn(request).includes("how long it lasts") ? say.lasts : say.noAnswer(site.short) };
   if (site.kind === "hospital") return showFigures(visit, site, { request, refs });
   const reply = await showCards(visit, site, { request, refs, text });
   return speaks(language) ? { ...reply, lead: say.says(site.short), nothing: say.nothingThere(site.short) } : reply;

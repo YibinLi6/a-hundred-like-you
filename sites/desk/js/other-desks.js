@@ -3,7 +3,6 @@
 // may, once the visitor has read the words that go there and said yes.
 
 import { isPersonal } from "../agents/personal.js";
-import { topicsIn } from "../agents/topics.js";
 import { askBridge, SEARCH } from "../agents/bridge.js";
 
 /**
@@ -31,11 +30,13 @@ const MOST_TOPICS = 3;
 /** The topics that need other words to stand in a sentence. */
 const AS_SAID = {
   "which hospital": "choosing a hospital", "how long in hospital": "how long one stays in hospital", "told not to": "what one is told not to do", "looking after": "looking after somebody",
-  "before the operation": "getting fit before the operation", "without the operation": "doing without the operation", further: "walking further", "more help": "getting more help",
+  "without the operation": "doing without the operation", further: "walking further", "more help": "getting more help", passenger: "riding in a car", "pass water": "passing water", clots: "blood clots",
+  "giving way": "a leg giving way", stick: "walking with a stick", groin: "a sharp pain in the groin", approach: "from the front or the side", goals: "setting goals", "how long it lasts": "how long new joints last",
+  "partial knee": "a partial knee", "full knee": "a full knee",
 };
 const NEW_JOINT = { knee: "a new knee", hip: "a new hip" };
 // How their replies are made stands in shared/agents/card-replies.js.
-const NO_CARD = "There is no card on this.", CLOSEST = `${NO_CARD} What comes closest: `;
+const NO_CARD = "There is no card on this.";
 const CARD = /^(?<says>.+) Source: (?<source>.+), on \[[^\]]+\]\((?<url>https?:\/\/[^)\s]+)\)\.$/s;
 /** What a desk says about itself, or a call for help, with a link at the end. */
 const ITSELF = /^(?<says>[^[\]]+) (?:See|More on this:) \[[^\]]+\]\((?<url>https?:\/\/[^)\s]+)\)/;
@@ -52,7 +53,7 @@ export function requestFor(desk, who, typed) {
   const { words, hospitals } = desk, isForBoth = words.asksFor(typed).filter((what) => what in OTHER_DESKS).length > 1;
   const own = oneLine(isForBoth ? words.partFor(who, typed) : typed);
   const isFit = own && own.length <= LONGEST && !isPersonal(own, words.language ?? "en") && !hospitals?.named(own).length;
-  return isFit ? own : generalRequest(desk, who, typed, topicsIn(typed).slice(0, MOST_TOPICS));
+  return isFit ? own : generalRequest(desk, who, typed, words.topicsIn(typed).slice(0, MOST_TOPICS));
 }
 
 /** A question in words of ours. Of the text it takes no more than the joint. */
@@ -67,12 +68,11 @@ export const generalRequest = ({ words }, who, typed, topics = []) =>
  * :param address: of that desk's site
  */
 export function readReply(who, reply, address) {
-  const { name } = OTHER_DESKS[who], isClosest = reply.startsWith(CLOSEST);
-  if (reply.startsWith(NO_CARD) && !isClosest) return { text: `${name} has nothing on that.`, url: null };
-  const told = isClosest ? reply.slice(CLOSEST.length) : reply.trim();
+  const { name } = OTHER_DESKS[who], told = reply.trim();
+  if (told.startsWith(NO_CARD)) return { text: `${name} has nothing on that.`, url: null };
   const { says, source, url } = (CARD.exec(told) ?? ITSELF.exec(told))?.groups ?? {};
   if (!says || new URL(url).origin !== new URL(address).origin) return null;
-  return { text: `${isClosest ? `${name} has nothing on exactly that. What comes closest:` : `${name} says:`} ${says}${source ? ` That is from ${source}.` : ""}`, url };
+  return { text: `${name} says: ${says}${source ? ` That is from ${source}.` : ""}`, url };
 }
 
 /** Asks one of them, and returns what readReply makes of it. This throws when no answer comes. */
