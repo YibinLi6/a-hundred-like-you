@@ -82,7 +82,7 @@ def tried(told, year):
     return {"passed": not failed, "failed because": failed, "a typical goal": typical, "the lowest skill": {worst: goals[worst]["skill"]},
             "the range held for, of 100": share,
             "goals whose range held for fewer than 90 of 100": [goal for goal, row in goals.items() if row["the range held for, of 100"] < LEAST_HELD],
-            "our example": example(told, year), "goals": goals}
+            "our example": example(told, year) if "knee-kneel" in told else None, "goals": goals}
 
 
 def off_by(told, came):
@@ -133,7 +133,9 @@ if __name__ == "__main__" and "--test" in sys.argv:
     if new_to_us and "--explained" not in sys.argv:
         sys.exit("Not tested yet. These files hold what no earlier one has:\n" + "\n".join(new_to_us) + "\nresearch/NEXT-YEAR.md says what to do now.")
     told = json.loads((RESULTS / "next_year_figures.json").read_text(encoding="utf-8"))
-    without = sys.argv[sys.argv.index("--without") + 1:] if "--without" in sys.argv else []
+    without = [goal for goal in told if goal in sys.argv]
+    if ("--without" in sys.argv) != bool(without):
+        sys.exit("--without takes the names of goals, such as knee-kneel.")
     YEARS.append(NEW)  # before the first file is read
     result = {"new in these files": new_to_us, "goals left out": without, **tried({goal: shown for goal, shown in told.items() if goal not in without}, NEW)}
     save("next_year", result)

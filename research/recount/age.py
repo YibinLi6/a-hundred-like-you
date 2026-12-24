@@ -127,6 +127,11 @@ for goal in GOALS:
 out["skill on 2024/25"] = {title: float(np.median([row[title] for row in adds.values()])) for title in ("now", "age last", "age second")}
 out["skill that age adds, at most"] = {title: max(((g, row[title] - row["now"]) for g, row in adds.items()), key=lambda pair: pair[1]) for title in ("age last", "age second")}
 out["every group at each age"] = {name: every_group(Question(name)) for name in QUESTIONS}
+
+# The page shows these without a range. How far does chance alone move them?
+halves = [50 * (high - low) for groups in out["every group at each age"].values() for ages in groups.values() for age in ages if age
+          for low, high in [wilson(age[1], age[0])]]
+out["a figure for one age moves by chance, points either way"] = {"figures": len(halves), "typical": float(np.median(halves)), "at most": max(halves)}
 save("age", out, short=True)
 
 if __name__ == "__main__":

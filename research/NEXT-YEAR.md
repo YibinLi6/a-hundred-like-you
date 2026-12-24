@@ -13,7 +13,7 @@ It is the first test of the range beside each figure on a year that nobody knew 
 | What | File | SHA-256 |
 | --- | --- | --- |
 | The figures of all 24 goals, for every group that a visitor can land in, each with its range | [next_year_figures.json](recount/results/next_year_figures.json) | `c5bcc69159e03435843c2dc2ec052bb0e641bebd5d1d3b63858347846bfd23c8` |
-| The test | [next_year.py](recount/next_year.py) | `426b831cf82e5b8a7897f965696abc6882f0689a4c3d8bb2c957dd77cf6e54b5` |
+| The test | [next_year.py](recount/next_year.py) | `bd267b041f396b12bda75eabff4b3595a3ecfe0f2b2d6ce43092a4de62f27702` |
 | How the files are read, and what makes a figure and its range | [records.py](recount/records.py) | `5de01547d8e4b70d2521b343a339027210504c8d18ebaf60fcbf53cfd376d190` |
 
 A SHA-256 is a fingerprint. Whoever changes one digit in a file gets another one. `sha256sum research/recount/next_year.py` shows
@@ -76,10 +76,10 @@ The two new files have to lie in `data/raw/` as `knee2526.csv` and `hip2526.csv`
 - **Once.** The result is committed as it comes out, before anybody looks for a reason. It is published here and on "Check our
   work", whatever it says.
 - **Something new in the files.** If they have another column, or a code for an answer that no earlier file had, the script stops and
-  names it. Then we
-  write at the foot of this page what it means and where that is written. In `records.py` only the reading of the answers may
-  change for it. After both are committed the test is run, with `--explained`.
-- **A question that is asked in other words, or with other answers,** can't be tested. That goal is left out, and we say so.
+  names it. Then we write at the foot of this page what it means and where that is written. In `records.py` only the reading of the
+  answers may change for it. After both are committed the test is run, with `--explained`.
+- **A question that is asked in other words, or with other answers,** can't be tested. That goal is left out, with `--without` and its
+  name, and we say so. A goal is left out for no other reason.
 - **A mistake in the script itself.** If one turns up afterwards, both results are published, the first one first.
 - **A mistake in the figures.** If we find one before the new files come, we correct the page at once and write it down below. Then
   the test is made with both, and both results are published.
