@@ -47,6 +47,16 @@ for (const name of Object.keys(PAGES)) {
       })));
     }
 
+    for (const [who, viewport, change] of [
+      ["with letters twice as large on a phone", PHONE, async (page) => (await page.context().newCDPSession(page)).send("Page.setFontSizes", { fontSizes: { standard: 32, fixed: 32 } })],
+      ["with the wide spacing that some readers need", WIDE, (page) => page.addStyleTag({ content: "* { line-height: 1.5 !important; letter-spacing: .12em !important; word-spacing: .16em !important; }" })], // as WCAG 1.4.12 has it
+    ]) {
+      test(`${who} no word is cut off`, () => visit(name, viewport, async (page) => {
+        await change(page);
+        await foldedAndNot(page, name, async () => assert.deepEqual(await page.evaluate(cutOff), []));
+      }));
+    }
+
     test("on paper: dark words on white, and nothing to press", () => visit(name, PAPER, async (page) => {
       await page.emulateMedia({ media: "print" });
       await page.addStyleTag({ content: "*, ::before, ::after { background: none !important; }" }); // browsers don't print it
