@@ -362,12 +362,13 @@ const toCompare = (visit, named) => { const asked = comparisonAsked(visit, named
 // numb skin beside a scar no figure tells, though there is one on wounds.
 const NOT_COUNTED = ["swelling", "bruising", "constipation", "feeling sick", "numb skin", "clicking", "a warm joint", "groin", "the anaesthetic"];
 const LASTING = "how long it lasts";
+const HOLDS_ON = /\bhold(?:s|ing)? on\b(?! (?:for|another|till|until|a bit|a while|longer|off)\b)/; // to a rail
 function sayFigure(visit, words) {
   const { finder } = visit, asked = figureAsked(visit, words), { ids = [], never } = asked ?? {}, { notTold, theirs, doubt, years } = whatElse(finder, words);
   const say = sentencesIn(finder.language), [topic] = finder.topicsIn(words), wanted = plainlyWanted(visit, words), isForThem = asked || !wanted.length;
   // "When can I drive with a partial knee?" is for a desk all the same, and so is which one lasts longer. "How many need it
   // redone?" is a figure we have, and "Should I wait another year?" is for them to decide.
-  const isForAnother = topic === LASTING || { redone: () => finder.asksForAFigure(words)?.how === "howMany", waiting: () => finder.asksWhetherToOperate(words), partial: () => ["kneeling", "physiotherapy"].every((one) => finder.topicsIn(words).includes(one)) }[notTold]?.(); // there is a card on kneeling lessons for a partial knee
+  const isForAnother = topic === LASTING || { redone: () => finder.asksForAFigure(words)?.how === "howMany", waiting: () => finder.asksWhetherToOperate(words) || HOLDS_ON.test(fold(words).text), partial: () => ["kneeling", "physiotherapy"].every((one) => finder.topicsIn(words).includes(one)) }[notTold]?.(); // there is a card on kneeling lessons for a partial knee
   const isForTheRecords = isForThem || (["partial", "abroad"].includes(notTold) && wanted.every((tool) => tool === "evidence")); // "Is a partial knee better?"
   if (notTold && isForTheRecords && !isForAnother) return say[notTold];
   const isCounted = ids.length > 0 && !NOT_COUNTED.includes(topic) && !(topic === LASTING && years); // "Will they have to do it again in a few years?"

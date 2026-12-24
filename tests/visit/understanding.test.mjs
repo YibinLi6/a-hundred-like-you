@@ -65,13 +65,18 @@ test("the page hears at least as much in the half that nobody has read, and inve
 
 // Until today the page seldom noticed that somebody asks for another person, and took nobody for one. Now it notices 48 of
 // 49 there, and is wrongly sure once. In about 1100 messages that we could read it is never, so no rule of ours shows it.
-test("nobody in the half that nobody has read is taken for somebody else", { todo: "1 of 200 still is, see review/understanding.md, 4" }, () => {
+test("nobody in the half that nobody has read is taken for somebody else", { todo: "1 of 200 still is, see review/understanding.md, 5" }, () => {
   assert.equal(figures.sealed.wrongPerson, BAR.sealed.wrongPerson);
 });
 
 // It fails today. review/understanding.md says why, and what the smallest repair is.
-test("whoever sees no point in getting up, or wants to die, gets a number to call, however they say it", { todo: "review/understanding.md, 1" }, async () => {
+test("whoever sees no point in getting up, or wants to die, gets a number to call, however they say it", { todo: "review/understanding.md, 2" }, async () => {
   for (const text of ["I can't see the point of getting up.", "I can't see the point of getting up to be honest.", "I want to die", "die", "be dead", "kill myself"]) assert.equal((await hearing(text)).urgent, "die", text);
+});
+
+// The same goes for this one.
+test("whoever wants to sit on the floor or sleep on their side does not read about an emergency", { todo: "review/understanding.md, 1" }, async () => {
+  for (const text of ["I can't get down on the floor with my grandson any more", "I can't sit on the floor", "I can't do my exercises on the floor", "hoping to sleep on my side again"]) assert.equal((await hearing(text)).urgent, null, text);
 });
 
 test("the two halves are of the same size, and no message is in both", () => {
