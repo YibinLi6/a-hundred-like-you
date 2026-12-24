@@ -21,5 +21,5 @@ export const aboutDesk = ({ name }) => ({
   source: "People operated on here told the NHS how they were before a first new hip or knee, and again about six months after. NHS England publishes the answers without names, and this desk counts them.",
   owner: `This is an independent desk. Neither the NHS nor ${name} runs it, and neither has checked it. It sells nothing.`,
   guide: "I am a computer program, not a person and not a doctor. If an AI is set up here, it helps me read your words. The figures come from the records, never from an AI.",
-  privacy: "What you type stays on this page, unless you set up an AI: then that AI reads it. Nothing goes to another website before you have read it and said yes.",
+  privacy: "What you type stays on this page, unless you set up an AI: then that AI reads it. Nothing goes to another website without your yes.",
 });
