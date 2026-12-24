@@ -15,7 +15,7 @@ export function widthOf(line, close = 0) {
 }
 
 /** How wide the widest word of a text is, or 1 for very short ones. */
-export const widestWord = (text) => Math.max(1, ...String(text).split(GAPS).map((word) => widthOf(word)));
+export const widestWord = (text, close = 0) => Math.max(1, ...String(text).split(GAPS).map((word) => widthOf(word, close)));
 
 /** The same for a quote, with its marks. */
 export const widestIn = (quote) => widestWord(t`“${quote}”`);

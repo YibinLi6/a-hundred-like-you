@@ -1,6 +1,8 @@
 /* The scenes between arriving and the answer: pictures, what I heard, about you. */
 
 .head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .75rem 3rem; align-items: center; padding: .5rem var(--side) 1.25rem; }
+/* Other languages need more words. What stands beside the title may take half of the line and no more. */
+@media (min-width: 40.01rem) { :root:not(:lang(en)) .head { grid-template-columns: minmax(min-content, 1fr) fit-content(50%); } }
 
 /* --- Pictures ------------------------------------------------------------------------------------ */
 
@@ -163,7 +165,8 @@
   .about.begun .first { grid-template: "nth ways" minmax(2.25rem, auto) "theirs theirs" auto "title title" auto "more more" auto "ballot ballot" auto "stand stand" minmax(var(--people), 1fr) "same same" auto "promise promise" auto / auto minmax(0, 1fr); }
   .about .nth { align-self: center; }
   .about .ways { justify-content: flex-end; align-self: center; gap: 0 1.25rem; margin-block: -1rem; }
-  .about h1 { font-size: 1.75rem; line-height: 1.06; }
+  /* The widest word (see widest.js) has to fit. */
+  .about h1 { font-size: min(1.75rem, (100vw - 2 * var(--side)) / var(--widest)); line-height: 1.06; }
   .about .ballot { margin-top: .75rem; }
   .about .promise { margin-top: .5rem; line-height: 1.35; }
   .about .stand { align-self: stretch; margin-top: .25rem; }
@@ -244,6 +247,11 @@
 }
 @media (max-width: 62rem) {
   .own-figure:has(.stand) { grid-template: auto auto minmax(15rem, 1fr) auto auto / minmax(0, 1fr); row-gap: 1rem; }
+}
+/* "Mi rodilla" is longer than "My knee". */
+@media (max-width: 19rem) {
+  :root:not(:lang(en)) .pictures .switch { grid-auto-flow: row; }
+  :root:not(:lang(en)) .pictures .switch button + button { border-inline-start: 0; border-top: var(--line) solid var(--ink); }
 }
 /* Letters twice as large as usual: every word has the whole width. */
 @media (max-width: 15rem) {
