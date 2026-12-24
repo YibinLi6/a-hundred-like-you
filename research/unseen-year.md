@@ -41,7 +41,11 @@ Whatever comes out is published here.
 
 Everything below was written after the plan above. Not a word of the plan has been changed.
 
-**03:15, the script.** [unseen_year.py](unseen_year.py) was committed (`8193d81`) before it was ever run on the new year. In a
+*Added before the code became public:* we took links to our own work and a few lines out of the history of this repository, and
+mended some messages. So every commit has a new name. The one that the plan names, `122c2d1`, is "Test the figures, and write
+down how good they are". The plan, the script and the result are the same to the letter, and so are their dates and their order.
+
+**03:15, the script.** [unseen_year.py](unseen_year.py) was committed before it was ever run on the new year. In a
 rehearsal it learned from 2022/23, was tested on 2023/24, and gave the same 266 figures as `rule.json` and `against_model.json`.
 
 **03:15, a check before the test.** The script first looks for values that the earlier years never had, and stops if it finds
@@ -54,7 +58,7 @@ made before the test. It is in `common.py`, where the files are read. The test i
 Dictionary](https://www.datadictionary.nhs.uk/data_elements/person_stated_gender_code.html) does list X, and it means "Not
 Known" there too.
 
-**03:16, the test.** We ran it once, and committed the result as it came out, at 03:17 (`4caae5c`).
+**03:16, the test.** We ran it once, and committed the result as it came out, at 03:17.
 
 ## The result
 
