@@ -5,6 +5,9 @@
 
 import assert from "node:assert/strict";
 
+/** The browser has to be started with this. Without it Chrome doesn't tell a test what it tells a screen reader. */
+export const FOR_EARS = "--enable-blink-features=ComputedAccessibilityInfo";
+
 /** Has to be called before the page opens. */
 export const listen = (page) => page.addInitScript(() => {
   const REGIONS = '[role="log"], [role="status"], [role="alert"]';
@@ -31,6 +34,7 @@ const patternOf = (line) => new RegExp(`^${line.replace(/[.*+?^${}()|[\]\\]/g, "
 
 /** Waits until this was said since the last time: every line once, in this order, and nothing else. */
 export async function hears(page, ...lines) {
+  assert.ok(await page.evaluate(() => "computedName" in Element.prototype), "this browser was not started with FOR_EARS");
   await page.waitForFunction((count) => said.length >= count, lines.length).catch(() => {}); // the comparison says what is missing
   await page.waitForTimeout(900); // for a line too many
   const said = await page.evaluate(() => globalThis.said.splice(0));

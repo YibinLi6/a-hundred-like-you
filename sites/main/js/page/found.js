@@ -50,10 +50,10 @@ export function found(page) {
         return { kind: "hospital", name: nameOf({ kind: "hospital", place }), url, refs: [own.ref], own, leaves: () => figureLeaf(page, own) };
       }),
       ...[...new Set(cards.map(({ desk }) => desk))].map((kind) => {
-        const own = cards.filter(({ desk }) => desk === kind), theirs = own.map(({ ref }) => ref), hasAi = agents.mode !== "none";
+        const own = cards.filter(({ desk }) => desk === kind), theirs = own.map(({ ref }) => ref);
         return { kind, name: nameOf({ kind }), url: pageOf(visit.partners.desk(kind)), refs: theirs, says: kind === "recovery" && isAsking(theirs) && asksBack.element, leaves: (isShort) => own.map((card, i) => {
-          const leaf = leafOf(card, {
-            whose: page.whose, nth: own.length > 1 && t`Card ${i + 1} of ${own.length}`, brief: isShort && !unfolded.has(card.ref), onUnfold: () => unfolded.add(card.ref), hasAi,
+          const leaf = leafOf(page, card, {
+            nth: own.length > 1 && t`Card ${i + 1} of ${own.length}`, brief: isShort && !unfolded.has(card.ref), onUnfold: () => unfolded.add(card.ref),
           });
           leaf.classList.toggle("coming", !handed.has(card.ref) && !isNew({ refs: theirs }));
           return leaf;

@@ -11,6 +11,7 @@ import { about } from "./about.js";
 import { comingBack } from "./again.js";
 import { answer } from "./answer.js";
 import { appointment } from "./appointment.js";
+import { citeGuard } from "./citeguard.js";
 import { found, isHere } from "./found.js";
 import { fridge } from "./fridge.js";
 import { hospitalIn } from "./from-hospital.js";
@@ -64,6 +65,8 @@ export async function start({ stage, arrive, base, hospital = null }) {
     arrive,
     places: null,
     voice: null,
+    /** Asks another team's website whether studies have been withdrawn: citeguard.js. */
+    citeGuard: null,
     /** What the visitor just said, while an AI reads it. */
     hearing: "",
     /** The questions about the visitor, round by round. A new goal can bring another round. */
@@ -268,6 +271,7 @@ export async function start({ stage, arrive, base, hospital = null }) {
     if (saved) visit.restore(saved.visit); // cards and the hospital come when their desks answer
     if (visit.text) await learn(); // before anything is drawn, because what they wrote says whose knee it is
     page.voice = openVoice(page, { base, saved: saved?.agents });
+    page.citeGuard = citeGuard(page);
   } catch (error) {
     // A visit that an older version of this page kept may be unreadable. Then the visitor starts again.
     if (!saved) throw error;

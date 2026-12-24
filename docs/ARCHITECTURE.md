@@ -186,7 +186,7 @@ own. Added up over the region, the streams cancel and the exact region total rem
 ```
 
 Hashes form a chain. `epoch.json` pins the catalogue, `desks.json`, `ages.json`, every bundle, every
-`region.json`, the two card files, what their cards say in Spanish and Chinese (`cards.es.json` and `cards.zh.json` at each of the two desks), and the two `plan.json` with the lines for the fridge. `region.json` pins its
+`region.json`, the two card files, what their cards say in Spanish and Chinese (`cards.es.json` and `cards.zh.json` at each of the two desks), the two `plan.json` with the lines for the fridge, and the `studies.json` of each desk with the numbers (DOIs) of the studies behind its cards. `region.json` pins its
 bundles, each `desk.json`, and each `usual.json` as `extra` in the desk's entry. `desk.json` pins the
 desk's tables and `own.json`, and is signed with the desk's key. No desk knows what is usual elsewhere,
 so none signs `usual.json`. The page checks whatever it fetches against that chain. A region that is
@@ -444,6 +444,18 @@ other sites can call it all the same, on `/bridge/action-bridge.html` of either 
 answer within 12 seconds is left out. `agents.log` holds each request with `byCode`: `alone`. The page keeps
 the request together with what came back. When a goal, the joint or what they told changes, the request is
 another one, and the page is empty again.
+
+**Whether a study still stands.** A visitor can have the studies behind the cards looked up at CiteGuard,
+another team's website: beside the page for the appointment, on each card of the evidence desk, by asking the
+guide, and all 61 at once on the evidence desk's own page. Code asks (`shared/agents/withdrawn.js`) over that
+website's bridge, one study after the other, and no agent takes part. Before the tap nothing of it is loaded.
+What goes out is `audit_doi` with `{ query }`, the number (DOI) of one study from the desk's `studies.json`,
+and no other word. What comes back is what OpenAlex and Crossref say of the study and of the works it cites.
+The page takes four things from it: whether the study has been withdrawn, whether both registers answered,
+how many of the works that it cites have been, and the day. The DOI has to be the one we sent, and no other
+word gets onto the page. An answer may take 6 seconds, and all together 12, or 1.5 for each study if that is
+more. What was found stays with the visit, so nobody is asked twice. The question of a withdrawn study is
+taken off the visitor's page.
 
 **What others read.** A published network file is complete: no address in braces, and no link slot that only
 our page can fill. Each has a sentence `cannot_do`. A network with one agent does not list its page actions,
