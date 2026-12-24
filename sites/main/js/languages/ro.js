@@ -133,6 +133,7 @@ export default {
   abroad: "Aici sunt numărate doar operații plătite de NHS în Anglia, așa că pagina aceasta nu poate spune cum este în altă țară.",
   partial: "Datele nu spun care proteze de genunchi au fost parțiale, așa că nimeni nu le poate număra aici. Chirurgul știe despre care este vorba.",
   both: "Pagina aceasta numără operații, așa că cineva care a avut două poate apărea de două ori. Datele nu spun cine este.",
+  otherJoint: "Nimeni nu a fost întrebat dacă îl doare și altă articulație. Cifrele sunt despre articulația operată.",
   redone: "Aici sunt numărate doar primele operații, așa că pagina aceasta nu poate spune cum este când o proteză se schimbă din nou.",
   paid: "Aici sunt numărate doar operații plătite de NHS, oriunde au fost făcute.",
   waiting: "Toți cei numărați aici au fost operați, așa că pagina aceasta nu poate spune ce s-ar întâmpla dacă se așteaptă.",

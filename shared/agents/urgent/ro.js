@@ -143,6 +143,7 @@ const words = {
     se termine tot/totul | totul să se termine | nu … văd nicio/altă/o ieșire/scăpare | nu … văd ieșire/scăpare | mai bine fără mine | nimeni … dor de mine | nu mai am pentru ce/cine … trăi/trăiesc/~ | nimeni nu are nevoie de mine | o povară pentru toți/toată | dacă n-aș/n-as mai fi | să nu mă mai trezesc niciodată/deloc | să adorm … totdeauna | mă ia/ieie Dumnezeu/Domnul | Dumnezeu … ia/ieie | aștept/așteaptă moartea/sfârșitul | aștept/așteaptă doar/numai moartea/sfârșitul | aștept/așteaptă … să mor/moară | sunt doar o povară | vreau să dispar`,
   despairAlone: "nu mai pot | eu nu mai pot | nu mai rezist | nu mai suport | nu mai am putere/puteri | vreau să se termine | vreau doar să se termine | nu mai pot așa",
 
+  dieAlone: "să mor | a muri | să fiu mort/moartă | să mă omor | să mă sinucid | sinucidere | sinuciderea | să-mi iau viața | să nu mă mai trezesc | să nu mai mă trezesc | să nu mai fiu | să nu mai trăiesc | să termin cu tot",
   cantGoOn: "nu mai pot continua | nu mai pot merge înainte/mai",
   withWhat: "continua cu/așa/să/fără/la | merge înainte cu/pe/fără | merge mai mult/repede/mulți",
   bleeding: `scaun*/fecale … negru/negre/sânge/păcură/smoală/catran`,

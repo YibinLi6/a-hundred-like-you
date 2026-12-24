@@ -140,6 +140,39 @@ test("but whether something else is worth it a desk can tell", async () => {
   }
 });
 
+// --- A wish that is put as a question ---------------------------------------------------------------------------
+
+// "Will I ever kneel again?" is what they want before it is a question. So an agent hears it, as it hears every other
+// first message, and the figure stands right behind what it heard. But "How many people like me can kneel again?" asks
+// for the figure and for nothing else.
+const WISHES = [
+  ["Will I ever kneel again with a new knee?", "knee-kneel"], ["Can I climb the stairs again after a new hip?", "hip-stairs"], ["Will my mum be able to climb stairs again with a new hip? She lives alone.", "hip-stairs"],
+  ["¿Podré volver a bajar las escaleras con una rodilla nueva?", "knee-stairs"], ["换了膝盖以后，我还能跪下来种花吗？", "knee-kneel"],
+];
+for (const none of [false, true]) {
+  test(`a first message such as "Will I kneel again?" puts the goal on the page and says how many can, ${none ? "without an AI" : "after one call to the AI"}`, async () => {
+    for (const [words, goal] of WISHES) {
+      const page = await openPage({ none }), before = model.askedAbout("").length, { text } = await page.said(words);
+      assert.deepEqual([goalsOf(page.visit), requestsOf(page), model.askedAbout("").length - before], [[goal], [], none ? 0 : 1], words);
+      assert.match(text, new RegExp(`\\[everyone:${goal}\\]`), words);
+    }
+  });
+}
+
+test("whoever asks how many can has the figure at once, and no AI is asked", async () => {
+  for (const words of ["How many people like me can kneel again?", "¿Cuántas personas como yo pueden volver a arrodillarse?", "像我这样的人有多少能再跪下？"]) {
+    const page = await openPage(), before = model.askedAbout("").length, { text } = await page.said(words);
+    assert.deepEqual([goalsOf(page.visit), requestsOf(page), model.askedAbout("").length - before], [["knee-kneel"], [], 0], words);
+    assert.match(text, /\[everyone:knee-kneel\]/, words);
+  }
+});
+
+test("being told never to kneel again is no wish, and the desk is asked", async () => {
+  const page = await openPage();
+  await page.said("I was told I'll never kneel again. Is that true?");
+  assert.equal(page.asked.length, 1);
+});
+
 // --- What only an AI can answer --------------------------------------------------------------------------
 
 test("a question nobody here has an answer to is put to the AI by itself, once the goal is there", async () => {
