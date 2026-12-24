@@ -9,7 +9,7 @@ const NAMED = { two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, 
 const READ = { "full text": /\bfull texts?\b/i, abstract: /\bsummar(?:y|ies)\b/i, "official advice": /\b(?:NHS|NICE|GOV\.UK|Arthritis UK|Hospital|Trust)\b/, "our own search": /\bour own search\b/i };
 
 const everyCard = shelves.flatMap(({ desk, cards, sections }) => cards.map((card) => ({ desk, card, section: sections.find(({ ref }) => ref === card.ref) })));
-const longDay = (day) => new Date(`${day}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+const longDay = (day) => new Date(day).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
 const withoutLinks = (text) => text.replace(/\]\([^)\s]*\)/g, "]");
 /** The rows of the tables, without their headings. */

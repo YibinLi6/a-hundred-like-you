@@ -125,9 +125,9 @@ const HELPS = "(?:ayudar(?:a|ia)|servir(?:a|ia)|cambiar(?:a|ia)|mejorar(?:a|ia)|
 const NEW_JOINT = "(?:cadera|rodilla|operacion|protesis|hanche|genou|operation|prothese|hufte|knie|anca|ginocchio|operazione|protesi|quadril|joelho|operacao|protese|biodro|kolano|operacja|endoproteza|sold\\w*|genunchi\\w*|operati\\w*|kalca\\w*|diz\\w*|ameliyat\\w*|protez\\w*)";
 const WILL_IT_HELP = new RegExp(`${WHAT}\\b${HELPS}\\b.{0,30}\\b${NEW_JOINT}\\b|\\b${NEW_JOINT}\\b.{0,30}${WHAT}\\b${HELPS}\\b|(?:[髋髖膝]|[关關][节節]|手[术術]).{0,10}(?:[帮幫]|改善|解[决決])`);
 
-// What people ask about the page itself: whose it is, where its figures come from, who is answering,
-// and what it is for. asks.js has the words for all they may ask.
-const ABOUT_THE_PAGE = ["owner", "source", "guide", "page"];
+// What people ask about the page itself: which AI answers and who pays for it, whose the page is, where its
+// figures come from, who is answering, and what it is for. asks.js has the words for all they may ask.
+const ABOUT_THE_PAGE = ["ai", "owner", "source", "guide", "page"];
 // The recovery desk has a card on this. "Does somebody come to my home and help?" is not about who is
 // talking here, and "Can I have it if I live alone?" is not for a doctor.
 const isOnTheirOwn = (text) => topicsIn(text).some((topic) => topic === "living alone" || topic === "help at home");
@@ -317,7 +317,7 @@ export class Words {
     return { goals: goals.filter(({ strong }) => strong), unasked };
   }
 
-  /** Whether they ask about the page itself: "owner", "source", "guide", "page", or null. */
+  /** Whether they ask about the page itself: "ai", "owner", "source", "guide", "page", or null. */
   asksAboutThePage(text) {
     const requests = requestsIn(text).filter((request) => !isOnTheirOwn(request));
     return ABOUT_THE_PAGE.find((kind) => requests.some((request) => isAsked(kind, request, this.#codes))) ?? null;

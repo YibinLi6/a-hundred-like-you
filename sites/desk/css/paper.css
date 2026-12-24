@@ -72,7 +72,8 @@ main { display: flow-root; padding-bottom: var(--bar, 0px); overflow-x: clip; }
   @page { margin: 12mm 14mm; }
   :root { --ground: #FFF; --side: 0px; --above: 3rem; }
   html { font-size: 13px; }
-  .skip, .top button, .btn, .hundred, #guide, .ways { display: none !important; }
+  .skip, .top button, .btn, .hundred, #guide, .ways > :not(.t-small) { display: none !important; }
+  .ways { margin: 0; padding: 0; background: none; } /* only the licence is left */
   .strip { padding: 0 0 1rem; border-bottom: var(--line) solid; background: none; color: var(--ink); }
   .question { break-inside: avoid; padding: .9rem 0; }
   .question header { gap: 0 2rem; margin-bottom: .75rem; }

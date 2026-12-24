@@ -5,7 +5,8 @@
 //
 // Every place is a step in the browser's history. The address names the scene only, so nobody who
 // looks at the history can tell what somebody was asking about. `part` is a part of a scene further
-// down the page, by its id.
+// down the page, by its id. And `mark` says which visit the step belongs to: whoever starts again can't take the
+// steps of the old visit out of the history, but they lead to the first scene from then on.
 
 import { calm } from "../../ui/dom.js";
 import { report } from "../early.js";
@@ -21,6 +22,7 @@ export class Places {
   #fit;
   #named;
   #onGo;
+  #mark;
   #now = null;
   #going = false;
 
@@ -29,16 +31,19 @@ export class Places {
    * fit      (place) => the place that can really be shown for it, such as the first open question
    * named    (name) => the place an address with "#name" leads to, or null
    * onGo     hears of every step before the scene is shown, because the guide's bar says where people can stand
+   * mark     tells this visit from every other one in the same tab
    */
-  constructor({ visit, scenes, fit, named, onGo }) {
+  constructor({ visit, scenes, fit, named, onGo, mark }) {
     this.#visit = visit;
     this.#scenes = scenes;
     // A tab can remember a place from an earlier version of this page that is gone.
     this.#fit = (place) => (scenes[sectionOf(place)] ? fit(place) : { scene: "arrive" });
     this.#named = named;
     this.#onGo = onGo;
+    this.#mark = mark;
     addEventListener("popstate", ({ state }) => {
-      if (state?.place) this.#show(this.#fit(state.place));
+      for (const over of document.querySelectorAll("dialog[open]")) over.close(); // or it would lie over another scene
+      if (state?.place) this.#show(this.#fit(this.#placeOf(state)));
       else setTimeout(() => this.#open()); // after the browser has moved the focus in its own way
     });
     // The guide can move the visit too. Then the page goes after it.
@@ -51,9 +56,20 @@ export class Places {
     return this.#now;
   }
 
+  /** Where a step in the history leads. One without a mark was made before there were any. */
+  #placeOf({ place, mark = this.#mark }) {
+    if (mark === this.#mark) return place;
+    this.#write({ scene: "arrive" });
+    return { scene: "arrive" };
+  }
+
+  #write(place, way = "replaceState") {
+    history[way]({ place, mark: this.#mark }, "", addressOf(place));
+  }
+
   /** The first place: where the visitor was before a reload, or where the address leads. */
   start() {
-    this.go(history.state?.place ?? this.#named(location.hash.slice(1)) ?? { scene: "arrive" }, { replace: true });
+    this.go((history.state?.place && this.#placeOf(history.state)) ?? this.#named(location.hash.slice(1)) ?? { scene: "arrive" }, { replace: true });
   }
 
   /** Goes to a place. With `replace` the browser's back button skips the one before. */
@@ -62,14 +78,14 @@ export class Places {
     if (this.#now && same(place, this.#now)) return this.#look(place);
     // Nobody wants to go back to a screen that only waited.
     const skip = replace || !this.#now || this.#now.view === "listening";
-    history[skip ? "replaceState" : "pushState"]({ place }, "", addressOf(place));
+    this.#write(place, skip ? "replaceState" : "pushState");
     this.#show(place);
   }
 
   /** Somebody followed a link to an address on this page. One that leads nowhere changes nothing. */
   #open() {
     const place = this.#named(location.hash.slice(1));
-    history.replaceState({ place: this.#now }, "", addressOf(this.#now));
+    this.#write(this.#now);
     if (place) this.go(place, { replace: true });
   }
 

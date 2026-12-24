@@ -16,7 +16,7 @@ const { OTHER_LANGUAGES } = await load("shared/agents/other-languages.js");
 const { learnAsks } = await load("shared/agents/asks.js");
 
 // What asks.js can tell apart.
-const KINDS = ["sheet", "hospital", "went", "worse", "evidence", "onEvidence", "may", "howTo", "onRecovery", "compare", "meaning", "behind", "alike", "wrong", "safe", "ill", "doctor", "without", "science", "bare", "coward", "afraid", "owner", "source", "guide", "page", "privacy"];
+const KINDS = ["sheet", "hospital", "went", "worse", "evidence", "onEvidence", "may", "howTo", "onRecovery", "compare", "meaning", "behind", "alike", "wrong", "safe", "ill", "doctor", "without", "science", "bare", "coward", "afraid", "ai", "owner", "source", "guide", "page", "privacy"];
 const TOOLS = ["goal_finder", "sheet_writer", "website_look", "website_show_answer", "evidence", "recovery", "my_hospital_desk", "website_count_people_like"];
 await learn("es");
 await learnAsks();
@@ -24,9 +24,9 @@ const english = sentencesIn("en");
 const spanish = sentencesIn("es");
 
 // What happens with a message: { known, tools, needed }.
-function route(visit, words, { named = [], used = new Set(), askedAt = new Set(), said = "" } = {}) {
+function route(visit, words, { named = [], used = new Set(), askedAt = new Set(), whichAi = "", said = "" } = {}) {
   visit.say(words);
-  const known = knownAnswer(visit, { named, askedAt });
+  const known = knownAnswer(visit, { named, askedAt, whichAi });
   return { known, tools: known ? [] : toolsFor(visit, TOOLS, { used, named }), needed: known ? null : toolNeeded(visit, { used, named, said }) };
 }
 
@@ -85,6 +85,9 @@ test("the page says itself what it is, whose it is, where its figures come from 
     assert.equal(route(hers, words).known, spanish[name], words);
   }
   assert.deepEqual(route(visit, "What is this? I want to kneel in my garden again.").tools, ["goal_finder"], "their goal goes first");
+  // Which AI it is and what it cost changes from answer to answer, so the agents bring the sentence.
+  const whichAi = "The AI runs on our account.";
+  assert.equal(route(visit, "Who pays for this AI, which model is it, and what has my visit cost so far?", { whichAi }).known, whichAi);
 });
 
 test("thanks and greetings need no tool either", async () => {
