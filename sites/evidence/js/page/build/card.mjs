@@ -1,4 +1,5 @@
-// Writes one research card: what was found, everyone it was tried on, and what it doesn't show.
+// Writes one research card: what was found and how sure anyone can be, everyone it was tried on, and what it
+// doesn't show.
 
 import { html } from "../../../../desk/js/page/build/html.mjs";
 import { bound, withCalls } from "../../../../recovery/js/page/build/words.mjs";
@@ -28,39 +29,44 @@ const grouped = (number) => number.toLocaleString("en-GB");
 const sentence = (text) => `${text[0].toUpperCase()}${text.slice(1)}.`;
 const onOneLine = (text) => text.replaceAll(" ", "\u00a0");
 
-export function cardPart(card, goals) {
-  const { ref, title, says, appliesTo, limits, ask, people } = card;
+/**
+ * A card is a line that unfolds. All cards unfolded would be 55 phone screens, and nobody saw at a glance
+ * what has been tested well and what hasn't.
+ */
+export function cardPart(card, goals, { open = false } = {}) {
+  const { ref, title, says, appliesTo, limits, ask, strength, people } = card;
   const each = people > MOST ? 10 ** Math.ceil(Math.log10(people / MOST)) : 1, figures = Math.round(people / each);
   const [who, but] = NAMES[card.basis] ?? NAMES.study;
   const look = people === null ? "advice" : people === 0 ? "nobody" : figures <= FEW ? "few" : figures <= SOME ? "some" : "many";
-  return html`<article class="card ${look} ${goals.join(" ")}" id="${ref}" aria-labelledby="${ref}-title">
-  <header>
-    <h2 class="t-head" id="${ref}-title" tabindex="-1">${bound(title)}</h2>
+  return html`<details class="card fold ${look} ${goals.join(" ")}" id="${ref}"${open && html` open`}>
+  <summary>
+    <h2 class="t-label">${bound(title)}</h2>
+    <span class="sure">${sentence(strength)}${people > 0 && html` ${onOneLine(`${grouped(people)} people`)}.`}</span>
+  </summary>
+  <div class="inside">
+    ${peoplePart(card, { each, figures })}
     <p class="t-text">${withCalls(says)}</p>
-  </header>
-  ${peoplePart(card, { each, figures })}
-  <dl>
-    <div><dt>${who}</dt><dd>${bound(appliesTo)}</dd></div>
-    <div><dt>${but}</dt><dd>${withCalls(limits)}</dd></div>
-    <div><dt>You could ask</dt><dd>${bound(ask)}</dd></div>
-    <div class="source"><dt>Source</dt><dd>${sources(card)}</dd></div>
-  </dl>
-</article>
+    <dl>
+      <div><dt>${who}</dt><dd>${bound(appliesTo)}</dd></div>
+      <div><dt>${but}</dt><dd>${withCalls(limits)}</dd></div>
+      <div><dt>You could ask</dt><dd>${bound(ask)}</dd></div>
+      <div class="source"><dt>Source</dt><dd>${sources(card)}</dd></div>
+    </dl>
+  </div>
+</details>
 `;
 }
 
-function peoplePart({ strength, people, treated, goals }, { each, figures }) {
-  const words = (line, more) => html`<figcaption><b class="t-label">${sentence(strength)}${line && html` ${line}`}</b>${more && html` <span>${more}</span>`}</figcaption>`;
-  if (people === null) return html`<figure>${words(null, "This is advice and not a test, so there are no people to show.")}</figure>`;
-  if (people === 0) return html`<figure>${words("Nobody stands here.", "If there had been a test, everyone who took part would.")}<div class="people"></div></figure>`;
+function peoplePart({ people, treated, goals }, { each, figures }) {
+  if (people === null) return html`<p class="none">This is advice and not a test, so there are no people to show.</p>`;
+  if (people === 0) return html`<figure><div class="people"></div><figcaption>Nobody stands here. If there had been a test, everyone who took part would.</figcaption></figure>`;
   const { poses, who } = AT_IT[goals[0].replace(/^(knee|hip)-/, "")] ?? HAND_UP;
-  const all = onOneLine(`${grouped(people)} people`);
-  const here = each === 1 ? html`${all}<span class="here">, all of them here</span>.` : html`${all}. <span class="here">Each figure stands for ${grouped(each)}.</span>`;
-  const groups = treated && html`The ${grouped(treated)} ${who} were picked by chance to get what was tested. <span class="whole">The other ${grouped(people - treated)} were not.</span>`;
+  const here = each === 1 ? `All ${grouped(people)} are here.` : `Each figure stands for ${onOneLine(`${grouped(each)} people`)}.`;
+  const groups = treated && html` The ${grouped(treated)} ${who} were picked by chance to get what was tested. The other ${grouped(people - treated)} were not.`;
   return html`<figure>
-    ${words(here, groups)}
-    <div class="people" aria-hidden="true" data-figures="${figures}"${treated && html` data-treated="${Math.round(treated / each)}" data-poses="${poses}"`}></div>
-  </figure>`;
+      <div class="people" aria-hidden="true" data-figures="${figures}"${treated && html` data-treated="${Math.round(treated / each)}" data-poses="${poses}"`}></div>
+      <figcaption><span class="here">${here}</span>${groups}</figcaption>
+    </figure>`;
 }
 
 function sources({ ref, source, year, url, basis, also = [] }) {

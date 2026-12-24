@@ -48,7 +48,7 @@ export async function writePage({ out, origins, facts }) {
       choice("found", "Your question", html` hidden`),
     ],
     filters: [...GOALS.map(({ id }) => id), "found"].map((id) => html`:has(#${id}:checked) .card:not(.${id}){display:none}`),
-    cards: cards.map((card) => cardPart(card, goalsOf(card))),
+    cards: cards.map((card, i) => cardPart(card, goalsOf(card), { open: i === 0 })),
     choosing: choosing(cards).map((line) => html`<li>${line}</li>`),
   });
   await writeFile(path.join(out, "index.html"), page);

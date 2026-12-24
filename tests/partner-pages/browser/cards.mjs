@@ -17,15 +17,22 @@ test("the first screen shows how sure anyone is, as people", when, async () => {
 });
 
 test("a link to a research card shows all of it at once, with everyone who took part", when, () => visit("the evidence desk", WIDE, async (page) => {
-  const cut = await page.evaluate(() => [...document.querySelectorAll(".card")].map((card) => {
-    location.hash = card.id;
-    const [first, last, bar] = ["figure", ".source", "#guide"].map((part) => (card.querySelector(part) ?? document.querySelector(part)).getBoundingClientRect());
-    return { card: card.id, from: Math.round(first.top), to: Math.round(last.bottom), bar: Math.round(bar.top) };
-  }).filter(({ from, to, bar }) => from < 0 || to > bar));
-  assert.deepEqual(cut, []);
+  const cards = await page.evaluate(async () => {
+    const seen = [];
+    for (const card of document.querySelectorAll(".card")) {
+      const there = new Promise((done) => { addEventListener("hashchange", done, { once: true }); });
+      location.hash = card.id;
+      await there; // it is unfolded now
+      const [first, last, bar] = ["h2", ".source", "#guide"].map((part) => (card.querySelector(part) ?? document.querySelector(part)).getBoundingClientRect());
+      seen.push({ card: card.id, from: Math.round(first.top), to: Math.round(last.bottom), bar: Math.round(bar.top) });
+    }
+    return seen;
+  });
+  assert.deepEqual(cards.filter(({ from, to, bar }) => from < 0 || to === 0 || to > bar), []);
 }, { reducedMotion: "reduce" }));
 
 test("a card leads to our notes about it, and they lead back", when, () => visit("the evidence desk", PHONE, async (page) => {
+  await page.click("#E02 > summary");
   await page.click("#E02 a[href^=sources]");
   await page.waitForURL(/\/sources#E02$/);
   assert.match(await page.locator("section:target h2").innerText(), /^E02 /);

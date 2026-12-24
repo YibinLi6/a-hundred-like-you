@@ -111,6 +111,7 @@ describe("the lines of a hospital's page", FROM_RECORDS, () => {
 
 /** Each desk with cards: how many phone screens it may have, its first card, another one, and a question that leads there. */
 const WITH_CARDS = {
+  "the evidence desk": { most: 12, first: "E01", other: "E16", asked: "What helped people sleep better?" },
   "the recovery desk": { most: 19, first: "H03", other: "H19", asked: "When may I drive again?" },
 };
 for (const [name, { most, first, other, asked }] of Object.entries(WITH_CARDS)) describe(`the cards of ${name}`, when, () => {

@@ -32,7 +32,7 @@ async function open() {
 
 function readEvidence(document, text, texts) {
   const cards = [...document.querySelectorAll(".card")].map((node) => ({
-    ref: node.id, words: text(node), raw: node.textContent, caption: text(node.querySelector("figcaption")), classes: [...node.classList],
+    ref: node.id, words: text(node), raw: node.textContent, sure: text(node.querySelector(".sure")), caption: text(node.querySelector("figcaption, .none")), classes: [...node.classList],
     links: [...node.querySelectorAll("a:not([href^='tel:'])")].map((a) => a.href), calls: texts(node, "a[href^='tel:']"), people: node.querySelector(".people") ? { ...node.querySelector(".people").dataset } : null,
   }));
   return { cards, words: text(document.body), raw: document.querySelector("main").textContent, choices: [...document.querySelectorAll(".goals input:not([hidden])")].map(({ id }) => id), styles: text(document.querySelector("style")) };
@@ -64,19 +64,19 @@ const callsIn = (words) => [...words.matchAll(/(?<![\d,.])(?:999|111)(?![,.]?\d)
 
 test("each study has as many people on the page as took part", when, () => {
   assert.deepEqual(evidence.cards.map(({ ref }) => ref), sources.evidence.map(({ ref }) => ref));
-  evidence.cards.forEach(({ ref, people, caption }, i) => {
-    const card = sources.evidence[i];
+  evidence.cards.forEach(({ ref, people, sure, caption }, i) => {
+    const card = sources.evidence[i], counted = card.people > 0 ? ` ${grouped(card.people)} people.` : "";
+    assert.equal(sure.toLowerCase(), `${card.strength}.${counted}`.toLowerCase(), ref);
     if (card.people === null) { // advice was not tested on anyone
       assert.equal(people, null, ref);
       assert.match(caption, /This is advice and not a test/, ref);
     } else if (card.people === 0) {
       assert.deepEqual(people, {}, ref);
-      assert.match(caption, /Nobody stands here\./, ref);
+      assert.match(caption, /^Nobody stands here\./, ref);
     } else {
-      const [, each = "1"] = caption.match(/Each figure stands for ([\d,]+)\./) ?? [], stands = Number(each.replace(",", ""));
-      assert.ok(caption.includes(`${grouped(card.people)} people`), `${ref}: ${caption}`);
+      const [, each = "1"] = caption.match(/^Each figure stands for ([\d,]+) people\./) ?? [], stands = Number(each.replace(",", ""));
       assert.equal(Number(people.figures), Math.round(card.people / stands), ref);
-      assert.equal(caption.includes("all of them here"), stands === 1, ref);
+      assert.equal(caption.startsWith(`All ${grouped(card.people)} are here.`), stands === 1, `${ref}: ${caption}`);
       if (card.treated) {
         assert.equal(Number(people.treated), Math.round(card.treated / stands), ref);
         assert.match(caption, new RegExp(`The ${grouped(card.treated)} .* were picked by chance to get what was tested\\. The other ${grouped(card.people - card.treated)} were not\\.`), ref);
