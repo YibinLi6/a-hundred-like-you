@@ -25,6 +25,7 @@ const DOING = {
   goal_finder: t`The goal finder is looking for what you want to do again`,
   sheet_writer: t`The sheet writer is writing your questions`,
   show_answer: t`Asking the desks how it went for others`,
+  compare: t`Counting it again for other people`,
   evidence_desk: t`The evidence desk is looking through its research`,
   recovery_desk: t`The recovery desk is looking through its advice`,
   desk: t`Your hospital's desk is looking up its figure`,
