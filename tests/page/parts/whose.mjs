@@ -2,15 +2,14 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
-import { caption, openPage, ready, scene, textOf, titleOf } from "../helpers/window.mjs";
 import { askHere } from "../helpers/offers.mjs";
 import { questions, visitWith } from "../helpers/visits.mjs";
+import { caption, openPage, ready, scene, textOf, titleOf, wayOn } from "../helpers/window.mjs";
 import { answered } from "./walk.mjs";
 
 const SAID = "Mum can't get her socks on";
 /** What the sheet says, with straight apostrophes. */
 const paper = (page) => textOf(page, "#sheet .table .paper").then((text) => text.replaceAll("’", "'"));
-const next = (page) => page.locator("#heard .foot .btn").first();
 
 /** Taps the first answer until the questions are over. */
 async function tapThrough(page) {
@@ -32,7 +31,7 @@ export function whosePart(world) {
     assert.deepEqual(await page.locator("#heard .huge button").allInnerTexts(), ["My mum's knee", "My mum's hip"]);
     await page.getByRole("button", { name: "My mum's hip" }).click();
     assert.match(await textOf(page, "#heard .band"), /^Mum can't get her socks on Can you put on your own socks, stockings or tights\?/);
-    await next(page).click();
+    await wayOn(page).click();
     await scene(page, "about");
     assert.equal(await textOf(page, "#about .theirs"), "Answer for your mum. It's for me");
     assert.equal(await titleOf(page), questions.get("hip-socks").nowQuestion, "the question stays as people were asked it");
@@ -103,7 +102,7 @@ export function whosePart(world) {
     const kept = visitWith([{ quote: SAID, question: "hip-socks" }], { state: "heard" });
     kept.visit.taps = [];
     const page = await openPage(t, world.sites, { kept, place: { scene: "heard" } });
-    await next(page).click();
+    await wayOn(page).click();
     await page.getByRole("button", { name: "It's for me" }).click();
     assert.equal(await page.locator("#about .theirs").isVisible(), false);
     assert.equal(await page.evaluate(() => document.activeElement.id), "about-title");
@@ -124,7 +123,7 @@ export function whosePart(world) {
     await hip.waitFor();
     assert.match(await caption(page), /Is it about your knee or your hip\?/);
     await hip.click();
-    await next(page).waitFor();
+    await wayOn(page).waitFor();
     assert.equal(await page.locator("#guide .caption").isVisible(), false);
   });
 
@@ -135,7 +134,7 @@ export function whosePart(world) {
     await page.locator("#say").fill(first);
     await page.keyboard.press("Enter");
     await scene(page, "heard");
-    await next(page).click();
+    await wayOn(page).click();
     assert.equal(await textOf(page, "#about .theirs"), "Answer for your mum. It's for me");
     await tapThrough(page);
     await page.locator("#guide textarea").fill(then);

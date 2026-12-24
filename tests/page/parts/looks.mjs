@@ -23,6 +23,7 @@ const SCENES = {
   answer: { scene: "answer", question: "knee-kneel" },
   pain: { scene: "answer", view: "pain", question: "knee-kneel" },
   found: { scene: "answer", view: "found", refs: ["E01"], question: "knee-kneel" },
+  "signs that need a call": { scene: "answer", view: "found", refs: ["H01"], question: "knee-kneel" },
   "another team's words": { scene: "answer", view: "found", refs: ["H21", "reply:1"], question: "knee-kneel" },
   hospital: { scene: "answer", view: "found", refs: ["RTG:knee-kneel"], question: "knee-kneel" },
   "a small hospital": { scene: "answer", view: "found", refs: ["NT215:knee-kneel"], question: "knee-kneel" },
@@ -97,9 +98,9 @@ export function looks(world) {
         await lettersOf(page, 32);
         await page.addInitScript(() => { window.printed = 0; window.print = () => { window.printed += 1; }; });
       } });
-      /** Taps a button, and looks at the scene that comes, by the words in its title. */
+      /** Taps a button, and looks at the scene that comes, by the words in its title. What comes next can stand in the guide's bar. */
       const tap = async (name, title) => {
-        await page.locator("main").getByRole("button", { name }).first().click();
+        await page.locator("main, #guide .guide-step").getByRole("button", { name }).first().click();
         await page.locator("h1:focus", { hasText: title }).waitFor();
         await lookAround(page, [[width, height]], `"${title}"`);
       };

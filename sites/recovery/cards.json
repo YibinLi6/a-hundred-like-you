@@ -641,7 +641,7 @@
     "goals": ["knee-transport", "hip-transport"],
     "situations": ["after"],
     "when": "weeks 6 to 12",
-    "topics": ["fly", "flying", "flight", "plane", "airport", "airport alarm", "holiday", "travel", "long journey", "long trip", "train", "abroad"],
+    "topics": ["fly", "flying", "flight", "plane", "airport", "airport alarm", "holiday", "travel", "long journey", "long trip", "public transport", "abroad"],
     "appliesTo": "People in England after a planned new knee or hip.",
     "limits": "No study has settled this, and surgeons in one survey said anything from 2 weeks to 6 months. Long trips by car or train can cause a clot too, so move about every hour or so and drink water. Tell the airline, your travel insurer and the airport staff, because a new joint can set off the alarm.",
     "source": "Royal National Orthopaedic Hospital, guide to hip and knee replacement",

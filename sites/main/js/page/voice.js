@@ -212,7 +212,7 @@ export function openVoice(page, { base, saved = null }) {
 
   function bring(refs) {
     const goesOn = isOnStage();
-    sent = goesOn ? [...new Set([...sent, ...refs])].toSorted((one, other) => isReply(other) - isReply(one)) : refs;
+    sent = goesOn ? [...new Set([...sent, ...refs])].sort((one, other) => isReply(other) - isReply(one)) : refs;
     page.show(sent, { replace: goesOn });
   }
 
@@ -233,6 +233,7 @@ export function openVoice(page, { base, saved = null }) {
     stands: () => offer.stands(),
     /** The page went to another place. The first one has a message box of its own. */
     moved(place, before) {
+      if (before?.view === "listening" && place.scene === "arrive" && !place.view) agents.stop(); // they went back to change their words
       guide.box(place.scene !== "arrive" || Boolean(place.view));
       offer.moved(place);
       // When the visitor goes on by tapping, the last caption is old news.

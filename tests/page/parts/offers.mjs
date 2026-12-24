@@ -8,6 +8,7 @@ import { offer, openSlips, readByDesks } from "../helpers/offers.mjs";
 import { visitWith } from "../helpers/visits.mjs";
 import { boxes, caption, openPage, scene, textOf, titleOf } from "../helpers/window.mjs";
 import { withCards } from "./cards.mjs";
+import { remember } from "./languages.mjs";
 
 const KNEELING = { scene: "answer", question: "knee-kneel" };
 /** Somebody lives alone and wants to kneel. */
@@ -186,6 +187,41 @@ export function offers(world) {
     await scene(page, "answer");
     await offer(page).waitFor();
   });
+
+  // Those who can do it are what the answer is about. On a phone they and the switch are always in sight, and an
+  // offer that nobody has opened moves nothing: it stands in the place of the message box.
+  for (const [code, told, whom] of ["en", "es", "zh"].flatMap((code) => [[code, [], "one website"], [code, [["alone", "I live alone"]], "two websites"]])) {
+    test(`${code}: on a phone an offer to ask ${whom} covers neither the people nor the switch`, async (t) => {
+      const page = await open(t, { told, goals: ["knee-kneel", "knee-night"], width: 390, height: 844, hasTouch: true, isMobile: true, before: (page) => remember(page, code) });
+      await page.waitForFunction((code) => document.documentElement.lang === code, code);
+      const look = () => page.evaluate(() => {
+        const stage = document.getElementById("stage"), { top, bottom } = stage.getBoundingClientRect(), side = document.querySelector("#answer .sides").getBoundingClientRect();
+        const heads = top + parseFloat(/inset\(([\d.]+)/.exec(stage.style.clipPath)?.[1] ?? 0);
+        return { heads: Math.round(heads), feet: Math.round(bottom), words: Math.round(document.querySelector("#answer .stand").getBoundingClientRect().top), switch: Math.round(side.bottom), bar: Math.round(document.getElementById("guide").getBoundingClientRect().top) };
+      });
+      const seen = {}, windows = [[390, 844], [390, 664], [375, 553], [360, 640], [320, 568]];
+      for (const isOffered of [true, false]) {
+        if (isOffered) await offer(page).waitFor();
+        else {
+          await page.waitForTimeout(800);
+          await offer(page).locator(".btn.line").click(); // "No"
+          await offer(page).waitFor({ state: "hidden" });
+        }
+        for (const [width, height] of windows) {
+          await page.setViewportSize({ width, height });
+          await page.waitForTimeout(400);
+          const now = await look(), at = `${width}x${height}, ${isOffered ? "with" : "without"} the offer: ${JSON.stringify(now)}`;
+          assert.ok(now.feet <= now.bar + 1 && now.switch <= now.bar + 1, `${at}: something is covered`);
+          assert.ok(now.heads >= now.words - 1 && now.feet - now.heads >= width / 3, `${at}: people are small`);
+          const [height0, before] = [now.feet - now.heads, seen[width + height]];
+          if (before) assert.ok(before.feet - before.heads >= .9 * height0, `${at}: beside the offer they were ${JSON.stringify(before)}`);
+          else seen[width + height] = now;
+        }
+        await page.setViewportSize({ width: 390, height: 844 });
+        await page.waitForTimeout(400);
+      }
+    });
+  }
 
   // The slips stand there at once only where the people keep more than half of their place, and nothing covers the switch.
   test("the hundred stay large beside an offer, however long the words are", async (t) => {

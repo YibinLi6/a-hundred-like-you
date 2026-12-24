@@ -5,15 +5,16 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { deflateRawSync, gzipSync } from "node:zlib";
 import { parseCsv } from "../../kit/lib/csv.js";
-import { columnsOf, guess, problemWith } from "../../sites/main/kit/js/your-file/columns.js";
-import { tableOf } from "../../sites/main/kit/js/your-file/table.js";
-import { textOf } from "../../sites/main/kit/js/your-file/text.js";
+import { columnsOf, guess, guessOwn, problemWith } from "../../sites/main/kit/js/your-file/columns.js";
+import { doubtsIn } from "../../sites/main/kit/js/your-file/doubts.js";
+import { tableOf, toCsv } from "../../sites/main/kit/js/your-file/table.js";
+import { textOf } from "../../kit/lib/text-file.js";
 import { messyFile } from "./make-messy.mjs";
 
 const bytes = (text, encoding = "utf8") => new Uint8Array(Buffer.from(text, encoding));
 const read = (content) => {
-  const { text, notes } = textOf(typeof content === "string" ? bytes(content) : content), table = tableOf(text);
-  return { ...table, notes: [...notes, ...table.notes] };
+  const { text, isWindows } = textOf(typeof content === "string" ? bytes(content) : content);
+  return { ...tableOf(text), isWindows };
 };
 const refuses = (content, sentence) => assert.throws(() => read(content), (error) => {
   assert.equal(error.name, "PlainError");
@@ -23,11 +24,10 @@ const refuses = (content, sentence) => assert.throws(() => read(content), (error
 });
 
 test("a plain file is read as it is, and nothing is said about it", () => {
-  const { headings, rows, notes, tidy } = read("Clinic,After\nA,Yes\nB,No\n");
+  const { headings, rows, notes } = read("Clinic,After\nA,Yes\nB,No\n");
   assert.deepEqual(headings, ["Clinic", "After"]);
   assert.deepEqual(rows, [["A", "Yes"], ["B", "No"]]);
   assert.deepEqual(notes, []);
-  assert.equal(tidy, null, "the kit can read this file itself, so there is no second one to save");
 });
 
 test("semicolons, tabs, upright strokes and Excel's own first line are found, and said", () => {
@@ -52,13 +52,13 @@ test("a byte order mark, UTF-16 and Windows letters are no obstacle", () => {
   const utf16 = new Uint8Array([0xff, 0xfe, ...Buffer.from("Name\tAfter\r\nZoë\tYes\r\nJörg\tNo\r\n", "utf16le")]);
   assert.deepEqual(read(utf16).rows, [["Zoë", "Yes"], ["Jörg", "No"]]);
   assert.deepEqual(read(utf16.subarray(2)).rows, [["Zoë", "Yes"], ["Jörg", "No"]], "without its mark");
-  const { rows, notes } = read(bytes("Name,After\nZoë,Yes\nJörg,No\n", "latin1"));
+  const { rows, isWindows } = read(bytes("Name,After\nZoë,Yes\nJörg,No\n", "latin1"));
   assert.deepEqual(rows, [["Zoë", "Yes"], ["Jörg", "No"]]);
-  assert.match(notes[0], /not saved as UTF-8/);
+  assert.ok(isWindows, "a guess, so the visitor hears of it");
 });
 
 test("titles above the table, empty lines and broken rows are left out, and said", () => {
-  const { headings, rows, notes, tidy } = read(["Our clinic;;", "", "Age;After;Note", "61;Yes;", "", "62;No;x", "63", "64;Yes;y", "65;Yes;", "66;No;", "67;No;"].join("\n"));
+  const { headings, rows, notes } = read(["Our clinic;;", "", "Age;After;Note", "61;Yes;", "", "62;No;x", "63", "64;Yes;y", "65;Yes;", "66;No;", "67;No;"].join("\n"));
   assert.deepEqual(headings, ["Age", "After", "Note"]);
   assert.equal(rows.length, 6);
   assert.deepEqual(notes, [
@@ -67,8 +67,8 @@ test("titles above the table, empty lines and broken rows are left out, and said
     "Line 7 has too many or too few values, so it is left out.",
     "2 empty lines are left out.",
   ]);
-  const own = parseCsv(tidy);
-  assert.deepEqual([[...own.columns.keys()], own.rows], [headings, rows], "the tidied file says the same to the kit");
+  const own = parseCsv(toCsv({ headings, rows }));
+  assert.deepEqual([[...own.columns.keys()], own.rows], [headings, rows], "in order, the file says the same to the kit");
 });
 
 test("columns without a name and with the same name get one of their own", () => {
@@ -164,5 +164,45 @@ test("the messy sample has what goes wrong in real files, and all of it is said"
   const { headings, rows, notes } = read(new Uint8Array(messyFile()));
   assert.equal(rows.length, 214);
   assert.equal(headings.length, 9);
-  assert.equal(notes.length, 5);
+  assert.equal(notes.length, 4);
+});
+
+test("a line with the sums is no patient", () => {
+  const { rows, notes } = read("Joint;Pain before;Pain after\nHip;8;2\nKnee;7;1\nTotal;15;3\n");
+  assert.equal(rows.length, 2);
+  assert.ok(notes.includes('Line 4 begins with "Total" and has only numbers behind it. It holds sums and is no person, so it is left out.'));
+});
+
+/** What the page asks about a column with these values: { text: people, ... }. */
+const askedAbout = (people, before) => {
+  const columnOf = (each) => columnsOf({ headings: ["Answer"], rows: Object.entries(each).flatMap(([text, times]) => Array(times).fill([text])) })[0];
+  return doubtsIn(columnOf(people), before && columnOf(before)).map(({ text, meant }) => [text, meant]);
+};
+
+test("the page asks about a number that may mean no answer, and not about one that belongs to the scale", () => {
+  assert.deepEqual(askedAbout({ 0: 20, 1: 30, 2: 30, 3: 10, 4: 5, 9: 7 }), [["9", ""]]);
+  assert.deepEqual(askedAbout({ 1: 20, 2: 30, 3: 30, 4: 10, 5: 5, 8: 1, 9: 7 }), [["8", ""], ["9", ""]]);
+  const pain = Object.fromEntries(Array.from({ length: 11 }, (_, i) => [i, 10]));
+  assert.deepEqual(askedAbout(pain), []);
+  assert.deepEqual(askedAbout({ ...pain, 99: 4, "-1": 1 }), [["-1", ""], ["99", ""]]);
+  const ages = Object.fromEntries(Array.from({ length: 70 }, (_, i) => [20 + i, 3]));
+  assert.deepEqual(askedAbout({ ...ages, 90: 1, 92: 1, 99: 1 }), [], "somebody can be 99");
+  assert.deepEqual(askedAbout({ ...ages, 169: 1 }), [["169", ""]]);
+  assert.deepEqual(askedAbout({ "-3": 5, "-2": 5, "-1": 5, 0: 9, 1: 5, 2: 5, 3: 5 }), [], "a change can go below zero");
+});
+
+test("the page asks about an answer that looks like a slip of another one", () => {
+  const stairs = { "no trouble": 200, "some trouble": 160, "a lot of trouble": 80, "cannot do it": 30 };
+  assert.deepEqual(askedAbout({ ...stairs, "a lot of truoble": 1 }), [["a lot of truoble", "a lot of trouble"]]);
+  assert.deepEqual(askedAbout(stairs), []);
+  assert.deepEqual(askedAbout({ "No Trouble": 1, "some trouble": 9 }, stairs), [["No Trouble", "no trouble"]], "the column from before knows how it is spelled");
+});
+
+test("one's own columns are found by their names, and never by a name that says something else", () => {
+  const own = (names, headings) => Object.fromEntries(guessOwn(names, headings));
+  assert.deepEqual(own(["Stairs, after", "Stairs, before", "Joint"], ["joint", "Stairs before", "Stairs after", "Pain after"]), { "Stairs, after": "Stairs after", "Stairs, before": "Stairs before", Joint: "joint" });
+  assert.deepEqual(own(["Stairs before op"], ["Stairs before"]), { "Stairs before op": "Stairs before" });
+  assert.deepEqual(own(["Stairs 6 months after"], ["Stairs 3 months after"]), { "Stairs 6 months after": null }, "another time is another question");
+  assert.deepEqual(own(["Stairs after"], ["Stairs before"]), { "Stairs after": null });
+  assert.deepEqual(own(["Stairs after"], ["Stairs, after", "Stairs - after"]), { "Stairs after": null }, "nobody can say which one");
 });

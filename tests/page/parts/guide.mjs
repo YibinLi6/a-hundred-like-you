@@ -293,6 +293,22 @@ export function guide(world) {
     assert.match(cut, /It answered: … Beans\.\s+Where you see dots, we left something out\.$/);
   });
 
+  test("whoever has gone on with a key of their own reads of each AI who paid for it", async (t) => {
+    const kept = visitWith(["knee-kneel"]), usage = { prompt_tokens: 1000, completion_tokens: 50, total_tokens: 1050 };
+    const entry = { at: "2026-12-23T10:00:00.000Z", kind: "model", agent: "guide", what: [{ role: "user", content: "Can I kneel?" }], tools: [], size: 4000, ms: 900, reply: { text: "Some can.", calls: [] } };
+    kept.agents.log = [
+      { ...entry, id: 1, to: "relay.example", model: "@cf/google/gemma-4-26b-a4b-it", by: null, usage: { ...usage, cost: 0.000115 } },
+      { ...entry, id: 2, to: "openrouter.ai", model: "openai/gpt-oss-120b", by: { name: "OpenRouter", local: false }, usage: { ...usage, cost: 0.012 } },
+    ];
+    const page = await openPage(t, world.sites, { kept, place: KNEELING });
+    await page.locator("#asked").click();
+    await page.locator("dialog.asked").getByText("on your own account").waitFor();
+    assert.deepEqual((await page.locator("dialog.asked .stack > p").allInnerTexts()).slice(-2), [
+      "This page costs you nothing, and neither does this AI: it runs at Cloudflare on our account. It is Gemma 4 26B, an open model by Google. With this AI so far: 1 answer, about 1,100 tokens, 0.012 US cents at Cloudflare's price.",
+      "This page costs you nothing, and this AI runs on your own account at OpenRouter, where you pay if it costs anything. It is gpt-oss-120b, an open model by OpenAI. With this AI so far: 1 answer, about 1,100 tokens, 1.2 US cents at OpenRouter's price.",
+    ]);
+  });
+
   test("a hospital the visitor has named is the one the guide asks, and they can say that it is another", async (t) => {
     const { model } = world.sites, which = "dialog.which[open]", card = "dialog.request[open]", names = `${which} .names button`;
     const focused = (page) => page.evaluate(() => document.activeElement.id || document.activeElement.textContent);

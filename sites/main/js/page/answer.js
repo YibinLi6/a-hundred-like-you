@@ -250,6 +250,7 @@ export function answer(page) {
     counted.draw(question, { from: "" });
     below.hidden = true;
     fill(next, askAgain("btn"));
+    high.makeRoom(() => [{ title: 0 }]); // these words have one side only, and stand there already
   }
 
   const askAgain = (looks) => el("button", { class: looks, type: "button", onClick: () => {

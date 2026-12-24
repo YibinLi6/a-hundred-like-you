@@ -119,7 +119,7 @@ function planOverall(desk, questions, group) {
   const counted = (question) => traits.filter((trait) => question.traits.includes(trait)).length;
   const goals = desk.catalogue.questions
     .filter((question) => isGoal(question) && counted(question) > 0 && questions.some(({ joint }) => joint === question.joint))
-    .toSorted((one, other) => counted(other) - counted(one));
+    .sort((one, other) => counted(other) - counted(one));
   if (!goals.length) return plan;
   const ways = goals.map((question) => ({ label: labelOf(question), short: shortOf(question, questions[0]), text: sayAsk(question, only(facts, question)) }));
   return {

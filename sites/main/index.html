@@ -43,16 +43,17 @@
   <button type="button" id="asked" hidden></button>
   <button type="button" id="ai">AI&nbsp;guide</button>
 </header>
-<p class="strip" id="turned" role="status" hidden></p>
+<p class="strip" id="turned" hidden></p>
 
 <main id="main" tabindex="-1">
   <section class="scene arrive" id="arrive">
     <p class="strip" id="trouble" role="alert" hidden><span></span> <a href="./">Load it again</a></p>
+    <div class="floor examples" id="again" hidden></div>
     <div class="first">
       <p class="t-sub kicker">Thinking about a new hip or knee?</p>
       <h1 class="t-poster" id="arrive-title" tabindex="-1"><span>Before</span> you say yes,<br class="three"> meet<br class="two"> a hundred<br class="three"> people like you.</h1>
       <p class="t-lead lead">After <span data-fact="operations">121,124</span> hip and knee operations in England, people told the NHS what they could do again.</p>
-      <p class="t-small maker">This isn't the NHS. <a href="#end">Who made it?</a> <span>In an emergency, call 999.</span></p>
+      <p class="t-small maker"><span>This isn't the NHS. <a href="#end">Who made it?</a></span> <span>In an emergency, call 999.</span></p>
       <div class="stand" data-stand></div>
       <form class="ask" id="ask" method="dialog" data-gap>
         <label class="t-sub" for="say">What do you want to do again?</label>
@@ -74,7 +75,6 @@
         <button type="button" data-example lang="es">¿Podré volver a bajar las escaleras con una rodilla nueva?</button>
       </div>
     </div>
-    <div class="floor examples" id="again" hidden></div>
     <div class="how" id="how">
       <section class="plate numbers">
         <h2 class="t-title" id="numbers-title" tabindex="-1">Where the numbers come from</h2>
@@ -166,6 +166,7 @@
             <summary>Licences and sources</summary>
             <div class="tell">
               <p>The answers: <a href="https://digital.nhs.uk/data-and-information/publications/statistical/patient-reported-outcome-measures-proms/final-2024-25-data" rel="noreferrer" lang="en">Patient Reported Outcome Measures in England</a>, final data for operations from <span data-fact="years-from">April 2022</span> to <span data-fact="years-to">March 2025</span>, published by NHS England under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/" rel="noreferrer" lang="en">Open Government Licence</a>.</p>
+              <p>The questions: the NHS asks about hips and knees with the Oxford Hip Score and the Oxford Knee Score, and about health with the EQ-5D. The scores belong to Oxford University Innovation, the EQ-5D to EuroQol. This page asks in its own words. Some are close to the original ones, but this is not the official questionnaire.</p>
               <p>The cards: every card of the evidence desk and the recovery desk names its own sources.</p>
               <p>The agents run on the software of the <a href="https://github.com/cognizant-ai-labs/agentic-web" rel="noreferrer" lang="en">Open Agentic Web</a> by Cognizant AI Labs, unchanged, under the Apache License 2.0.</p>
               <p>The typefaces are Jost and Atkinson Hyperlegible, under the SIL Open Font License 1.1.</p>

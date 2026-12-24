@@ -83,7 +83,8 @@ For the mother above, it sends
 `New knee. Question: how many can kneel? Now: can't kneel any more. Person: a woman. Disability: yes.`
 and nothing more. The answer is the same.
 
-Build your network as always. Then check that a call to us would work, with your own address at the end:
+Build your network as always. If the build warns that your instructions have more than 5000 characters, it has
+built them all the same. Then check that a call to us would work, with your own address at the end:
 
 ```sh
 node SKILL_DIR/scripts/check_partner.mjs https://a-hundred.like-you.workers.dev/people_like --origin https://your-site.example
@@ -92,7 +93,8 @@ node SKILL_DIR/scripts/check_partner.mjs https://a-hundred.like-you.workers.dev/
 The last line begins with "OK". The warning above it, that our bridge page redirects, is expected: our
 host leaves ".html" out of addresses, and the toolkit follows.
 
-If your site sends a Content-Security-Policy, allow our address in `connect-src` and `frame-src`.
+If your site sends a Content-Security-Policy, allow our address in `connect-src` and `frame-src`. Without the
+second one the chat waits, and says nothing.
 
 ### Our own words beside the answer
 
@@ -198,9 +200,8 @@ Then add this line after the first two of step 3, with only the places you use:
 With these lines Gemma 4 26B chose the right place 16 times out of 16, and Granite 4.0 H Micro 14 times.
 With an earlier version of them, Qwen 3.5 4B did in 46 of 48 tries.
 
-Keep each question below 200 characters. A longer one can fail there. With all these lines, the toolkit's
-build may warn that your instructions have more than 5000 characters. It builds them all the same. But
-every line costs your AI a little, so leave out the places you don't need.
+Keep each question below 200 characters. A longer one can fail there. And leave out the places that you
+don't need, because every line costs your AI a little.
 
 ## How well it works
 
@@ -240,8 +241,9 @@ messages, so take this as a first look.
 
 With an earlier version of the lines in step 3, Llama 3.2 3B got only 1 of 20 right. It broke off
 requests in the middle, and mostly told its visitors that it didn't know, although it had our reply. So
-try your model before you offer this. [`tests/ask-us/live.mjs`](../tests/ask-us/live.mjs) does that for a
-model on your own computer.
+try your model before you offer this. [`tests/ask-us/live.mjs`](../tests/ask-us/live.mjs) puts the twenty
+questions to a model on your own computer. The first table comes from that script. Of the smaller tries, in the
+second table, with Llama and with our other desks, we kept no record.
 
 ## Two complete examples
 

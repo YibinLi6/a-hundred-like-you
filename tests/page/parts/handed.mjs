@@ -91,7 +91,7 @@ export function handed(world) {
     }
   });
 
-  test("the papers come over the desks once, in less than a second, and with less movement not at all", async (t) => {
+  test("the papers come over the desks once, in less than a second, whatever happens to the window after that, and with less movement not at all", async (t) => {
     const { kept, place } = found("H04");
     for (const [width, height, names] of [[1440, 900, ["hand-over", "reach", "take"]], [390, 844, ["reach", "unroll"]]]) {
       const page = await openPage(t, world.sites, { width, height, still: false, kept, place: NUMBER, before: (page) => page.addInitScript(() => {
@@ -106,6 +106,13 @@ export function handed(world) {
       assert.ok(end > 0 && end < 1000, `it takes ${end} ms`);
       await page.waitForTimeout(1000);
       assert.deepEqual((await moves(page)).names, []);
+      const began = await page.evaluate(() => window.began.length);
+      await page.setViewportSize({ width, height: 2600 });
+      await page.setViewportSize({ width, height });
+      await page.screenshot({ fullPage: true });
+      for (const media of ["print", "screen"]) await page.emulateMedia({ media });
+      await page.waitForTimeout(300);
+      assert.deepEqual(await page.evaluate((began) => window.began.slice(began), began), [], "what has come over stays there");
       await page.locator("#found").getByRole("button", { name: "Go back" }).first().click();
       await scene(page, "answer");
       await page.goForward();

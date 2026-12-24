@@ -1,13 +1,13 @@
 // Windows of the installed Chrome on the main page.
 
 import assert from "node:assert/strict";
-import { chromium } from "playwright-core";
+import { openChrome } from "../../chrome.mjs";
 import { tellLoops } from "../../loops.mjs";
 import { watch } from "./state.mjs";
 
 // With this Chrome tells a test what it tells a screen reader (helpers/ears.mjs).
 const FOR_EARS = "--enable-blink-features=ComputedAccessibilityInfo";
-export const browser = await chromium.launch({ channel: "chrome", args: [FOR_EARS] }).catch(() => null);
+export const browser = await openChrome({ args: [FOR_EARS] }).catch(() => null);
 
 /**
  * Opens the page in a window of its own.
@@ -71,6 +71,9 @@ export const scene = (page, id) => page.locator(`main > #${id}:not([hidden])`).w
 
 /** What a reader sees in an element: its text with single spaces. */
 export const textOf = (page, selector) => page.locator(selector).first().innerText().then(words);
+
+/** The way on from what was heard. On a phone it stands in the guide's bar. */
+export const wayOn = (page) => page.locator("#guide .guide-step .btn, #heard .foot .btn:not(.line)");
 
 const words = (text) => text.replace(/\s+/g, " ").trim();
 
