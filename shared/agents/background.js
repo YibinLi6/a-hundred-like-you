@@ -2,7 +2,7 @@
 // they live alone, that they were offered a new knee. Small models report it as a goal all the
 // same, and the operation itself is never one. phrases.js says how the words are written.
 
-import { patternOf, plain } from "./phrases.js";
+import { long, patternOf, plain } from "./phrases.js";
 import { contentWords } from "./quotes.js";
 
 // Word by word, so that the order and the grammar don't matter.
@@ -40,9 +40,9 @@ const CHOICE_SIGNS = "应應该該值得吗嗎吧呢好主意决決定不还還�
 // Who says and does things in a hospital. "When will my surgeon see me?" is about them.
 const SOMEBODY = `doctor/doctors/gp/surgeon/surgeons/consultant/consultants/nurse/nurses/physio/physios | cirujan*/médico/médica/médicos/enfermer* | chirurg*/médecin*/docteur*/infirmi* | arzt/ärzt*/pfleger*/krankenschwester*
   medico/medici/infermier*/dottor* | cirurgi*/enfermeir* | lekarz*/pielęgniar* | medic*/asistent* | doktor*/cerrah*/hemşire*`;
-const NAMES_SOMEBODY = new RegExp(`(?<= |^)(?:${patternOf(SOMEBODY)})(?= |$)|医生|大夫|护士`, "u");
-const ONE = new RegExp(`^(?:${patternOf(WORDS)}|[${SIGNS}]|\\d+)$`, "u");
-const ONE_OF_A_CHOICE = new RegExp(`^(?:${patternOf(CHOICE)}|[${CHOICE_SIGNS}])$`, "u");
+const NAMES_SOMEBODY = long(new RegExp(`(?<= |^)(?:${patternOf(SOMEBODY)})(?= |$)|医生|大夫|护士`, "u"));
+const ONE = long(new RegExp(`^(?:${patternOf(WORDS)}|[${SIGNS}]|\\d+)$`, "u"));
+const ONE_OF_A_CHOICE = long(new RegExp(`^(?:${patternOf(CHOICE)}|[${CHOICE_SIGNS}])$`, "u"));
 
 /** True when a quote such as "they've offered me a new knee" says nothing else. */
 export function isBackground(quote) {
