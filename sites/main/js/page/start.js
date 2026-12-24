@@ -264,6 +264,7 @@ export async function start({ stage, arrive, base, hospital = null }) {
   addEventListener("pageshow", ({ persisted }) => { if (persisted && memory.isOld) location.reload(); });
   visit.on("change", keep);
   page.voice.agents.on("said", keep);
+  page.voice.agents.on("sent", keep); // "Who was asked" knows of it after a reload, too, whether or not an answer came
   page.voice.agents.on("offers", keep); // a "No" to an offer counts after a reload, too
   // Early, so that the desks are there when the guide wants to ask one.
   (hospital === null ? page.partners() : comesFrom(hospital)).catch(() => {});

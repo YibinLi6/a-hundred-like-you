@@ -142,6 +142,7 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
     fill(more, ways);
     fill(why, whyOf(parts));
     fit();
+    caption.scrollTop = 0; // a browser remembers how far down somebody was in the words before
   }
 
   // A caption never covers more of the page than a few lines (--caption-lines). What does not fit is

@@ -2,6 +2,7 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
+import { gate } from "../helpers/model.mjs";
 import { caption, openPage, ready, scene, textOf, titleOf, write } from "../helpers/window.mjs";
 import { visitWith } from "../helpers/visits.mjs";
 import { answered } from "./walk.mjs";
@@ -94,6 +95,31 @@ export function troubleKeeping(world) {
     assert.equal(await page.locator("#turned").isVisible(), false);
     assert.equal(await textOf(page, "#language"), "¤En ¤español");
     assert.deepEqual((await textOf(page, "main")).match(/(?<![¤\p{L}])\p{L}+/gu), null, "some words are ours, some the browser's");
+  });
+
+  // README.md promises "every website that was asked, every word that left the page". The answer takes a while, somebody loads
+  // the page again, and the list once said "0 other websites" and one call to an AI.
+  test("what had just gone out is in “Who was asked” after a reload, too, and it says that no answer came", async (t) => {
+    const words = "What does research say about a kneeling lesson?", { model } = world.sites, waiting = gate({ text: "Too late." });
+    model.when(words, ({ tools }) => (tools.includes("website_find_evidence") ? waiting.step() : null)); // the desk's own agent
+    const page = await openPage(t, world.sites, { kept, place: KNEELING });
+    await answered(page);
+    await write(page, words);
+    await page.keyboard.press("Enter");
+    await page.locator("dialog.request").getByRole("button", { name: "Send it" }).click();
+    await page.locator("#asked", { hasText: "1 website" }).waitFor(); // it counts as soon as the words are gone
+    const calls = () => model.askedAbout(words);
+    for (const end = Date.now() + 9000; !calls().some(({ tools }) => tools.includes("website_find_evidence")) && Date.now() < end;) await page.waitForTimeout(50);
+    const { length } = calls();
+    await page.reload();
+    await ready(page);
+    waiting.open();
+    await page.locator("#asked").click();
+    const asked = await textOf(page, "dialog.asked");
+    assert.match(asked, /1 other website /);
+    assert.match(asked, new RegExp(`New knee: ${words.replace("?", "\\?")} The page was loaded again before an answer came\\.`));
+    assert.match(asked, new RegExp(`${length} calls to an AI`));
+    assert.match(asked, /One of them got no answer\./);
   });
 
   // They have looked at "Check our work", come back by its link, and tapped "Start again", because others use this computer.
