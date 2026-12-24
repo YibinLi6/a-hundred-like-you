@@ -244,7 +244,9 @@ export function fridgePage(page, { section, kitchen, words }) {
     const it = says();
     drawPaper(it, news);
     drawSide(it);
-    if (!section.hidden) fit();
+    if (section.hidden) return;
+    fitWindow();
+    fitPaper();
   }
 
   function drawPaper(it, news) {
@@ -269,7 +271,7 @@ export function fridgePage(page, { section, kitchen, words }) {
           }
           return element;
         }),
-        ...Array.from({ length: empty }, blank),
+        ...Array.from({ length: empty }, () => blank()),
       ]);
       return parts.element;
     }));
@@ -277,7 +279,8 @@ export function fridgePage(page, { section, kitchen, words }) {
     fill(origin, it.small);
   }
 
-  const blank = ({ tells = false } = {}) => el("li", { class: tells ? "blank told" : "blank", "aria-hidden": "true" }, el("i"), el("span"));
+  /** A line to write on. When somebody will write one that we know already, it is as high as that one, so that nothing jumps. */
+  const blank = ({ who, tells = false, text, by } = {}) => el("li", { class: ["blank", who === "hospitals" && "count", tells && "told"].filter(Boolean).join(" "), "aria-hidden": "true" }, el("i"), el("p", {}, text), el("small", {}, by));
 
   function newRow(when) {
     const doer = el("div", { class: "doer" }), time = el("div", { class: "time" }), list = el("ul");
@@ -351,8 +354,16 @@ export function fridgePage(page, { section, kitchen, words }) {
     fill(owner, atFridge(sexOf()));
   }
 
+  /** On a laptop the whole page can be seen in one look. When it is long, all of it is a little smaller. */
+  function fitWindow() {
+    kitchen.style.removeProperty("--fits");
+    const room = parseFloat(getComputedStyle(paper).minHeight);
+    if (room > 0 && paper.offsetHeight > room) kitchen.style.setProperty("--fits", (room / paper.offsetHeight).toFixed(3));
+  }
+  addEventListener("resize", () => { if (!section.hidden) fitWindow(); });
+
   /** The largest type with which it is still one page, for both sizes of paper. */
-  function fit() {
+  function fitPaper() {
     const copy = paper.cloneNode(true);
     fill(trial, copy);
     for (const [name, [width, height]] of Object.entries(PAPERS)) {

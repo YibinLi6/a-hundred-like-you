@@ -28,7 +28,8 @@
 .fridge-row small { justify-self: start; margin-top: calc(.1 * var(--u)); font-size: calc(.875 * var(--u)); color: #333; }
 .fridge-row small a { color: inherit; text-decoration: underline 1px #999; }
 .fridge-row small.other { margin-top: calc(.3 * var(--u)); padding: 0 calc(.4 * var(--u)); outline: max(1px, calc(.09 * var(--u))) solid #000; }
-.fridge-row .blank span { height: calc(1.4 * var(--u)); border-bottom: max(1px, calc(.09 * var(--u))) solid #999; }
+.fridge-row .blank p { min-height: calc(1.4 * var(--u)); border-bottom: max(1px, calc(.09 * var(--u))) solid #999; color: transparent; }
+.fridge-row .blank small { visibility: hidden; }
 
 .fridge-calls { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 1px; background: #000; color: #FFF; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 .fridge-calls > div { display: grid; grid-template-columns: auto 1fr; gap: calc(1 * var(--u)); align-items: center; padding: calc(.8 * var(--u)) calc(1 * var(--u)); }
@@ -43,8 +44,8 @@
 
 @media screen {
   .fridge { overflow-x: clip; }
-  /* The fridge gets smaller with the window, so that a laptop shows all of it in one look. */
-  .kitchen { --u: clamp(.8125rem, min(1.1111vw, 1.7778svh), 1rem); flex: 1; display: grid; grid-template-columns: minmax(0, calc(61 * var(--u))) minmax(15rem, 1fr); column-gap: 3.25rem; }
+  /* The fridge is as large as the window, so that a laptop shows all of it in one look. --fits comes from fridge-page.js. */
+  .kitchen { --u: max(.8125rem, var(--fits, 1) * min(1.1111vw, 1.7778svh, 1.25rem)); flex: 1; display: grid; grid-template-columns: minmax(0, calc(61 * var(--u))) minmax(15rem, 1fr); column-gap: 3.25rem; }
   .fridge-door { --red: #D7301F; grid-area: 1 / 1; display: flex; flex-direction: column; position: relative; padding: 0 calc(4.25 * var(--u)) calc(1.75 * var(--u)) calc(1.5 * var(--u)); border-radius: calc(2.25 * var(--u)) calc(2.25 * var(--u)) 0 0; background: var(--red); }
   .fridge-door::before { content: ""; height: calc(1.5625 * var(--u)); margin: 0 calc(-4.25 * var(--u)) calc(1.125 * var(--u)) calc(-1.5 * var(--u)); border-bottom: calc(.4375 * var(--u)) solid var(--ground); box-sizing: content-box; }
   .fridge-door::after { content: ""; position: absolute; right: calc(1.4 * var(--u)); top: calc(4.6 * var(--u)); width: calc(1 * var(--u)); height: calc(15 * var(--u)); border-radius: calc(.5 * var(--u)); background: #1D1B2E; }
@@ -67,11 +68,11 @@
   .fridge-door li.told i { align-self: start; margin-top: calc(.5 * var(--u)); }
   .fridge-door small, .fridge-door small.other { justify-self: end; margin: 0; font-size: calc(.9375 * var(--u)); white-space: nowrap; }
   .fridge-door small span { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
-  .fridge-door .blank span { height: calc(1.3 * var(--u)); margin-inline-end: calc(8.5 * var(--u)); }
+  .fridge-door .blank p { min-height: calc(1.4 * var(--u)); }
   .fridge-door .fridge-calls > div { gap: calc(.8 * var(--u)); padding: calc(.55 * var(--u)) calc(1 * var(--u)); }
   .fridge-door .fridge-calls a { font-size: calc(2.2 * var(--u)); }
   .fridge-door .fridge-calls p { font-size: calc(1 * var(--u)); line-height: 1.2; }
-  .fridge-door .origin { margin-top: calc(.5 * var(--u)); }
+  .fridge-door .origin { margin-top: calc(.5 * var(--u)); font-size: max(.75rem, calc(.8125 * var(--u))); }
 
   .fridge-words { grid-area: 1 / 2; display: flex; flex-direction: column; }
   .fridge-words h1 { margin-top: .4rem; font-size: 3.75rem; }
@@ -88,7 +89,7 @@
   /* The person takes what room there is, and the hand lies on the fridge. */
   .fridge-below { display: none; }
   .spot { flex: 1 1 0; position: relative; z-index: 1; min-height: 0; }
-  .owner { position: absolute; left: -3.8rem; bottom: 0; width: auto; height: min(16.75rem, 100%); }
+  .owner { position: absolute; left: calc(-.55rem - 3.25rem); bottom: 0; width: auto; height: min(calc(16.75 * var(--u)), 100%); }
 }
 
 /* The words come first, and below them the fridge from one side of the window to the other. */
@@ -122,7 +123,6 @@
   .fridge-door small, .fridge-door small.other { justify-self: start; margin-top: .2rem; }
   .fridge-door small.other { margin: .4rem 0 0 .1rem; white-space: normal; }
   .fridge-door small span { position: static; clip-path: none; width: auto; height: auto; }
-  .fridge-door .blank span { margin-inline-end: 0; }
   .fridge-door .fridge-calls { grid-template-columns: minmax(0, 1fr); }
   .fridge-door .fridge-calls > div + div { box-shadow: 0 -1px #FFF; }
   .fridge-door .fridge-calls > div { grid-template-columns: 4.5rem 1fr; }

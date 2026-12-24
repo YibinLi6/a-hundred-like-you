@@ -8,6 +8,7 @@ import { neighbour, openIn } from "../../agents/helpers/neighbour.mjs";
 import { hears, listen } from "../helpers/ears.mjs";
 import { visitWith } from "../helpers/visits.mjs";
 import { boxes, caption, openPage, scene, textOf, titleOf, write } from "../helpers/window.mjs";
+import { print } from "./paper.mjs";
 import { pagesOf } from "./sheet.mjs";
 
 const RECORDED = readFileSync(new URL("../../agents/fixtures/sow-clock-catalogue.json", import.meta.url), "utf8");
@@ -59,6 +60,11 @@ const SAYS = {
   },
 };
 
+/** Whether a laptop shows the whole paper above the guide's bar, without moving anything. */
+async function inOneLook(page) {
+  const [[sheet], [bar]] = [await boxes(page, ".fridge-door .fridge-paper"), await boxes(page, "#guide")];
+  assert.ok(sheet.top > 0 && sheet.bottom <= bar.top, `the whole page in one look: it ends at ${sheet.bottom}, and the bar begins at ${bar.top}`);
+}
 const lead = (page) => textOf(page, ".fridge-lead");
 const doing = (page, name) => page.locator(".fridge-side .do").getByRole("button", { name, exact: true });
 /** Everything has come when they can take the page with them. */
@@ -121,8 +127,7 @@ export function fridge(world) {
       matches(await onPaper(page), says.rows);
       assert.equal((await linesOnPaper(page)).length, 10);
       assert.ok(asked.some((address) => address.startsWith(CLOCK.origin)));
-      const [[sheet], [bar]] = [await boxes(page, ".fridge-door .fridge-paper"), await boxes(page, "#guide")];
-      if (size === LAPTOP) assert.ok(sheet.top > 0 && sheet.bottom <= bar.top, `the whole page in one look: it ends at ${sheet.bottom}, and the bar begins at ${bar.top}`);
+      if (size === LAPTOP) await inOneLook(page);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
 
       const before = await onPaper(page);
@@ -305,12 +310,36 @@ export function fridge(world) {
       await months.selectOption((await months.locator("option").evaluateAll((all) => all.map(({ value }) => value))).find((value) => value.endsWith("-09")));
       assert.equal((await linesOnPaper(page)).length, 10);
       assert.equal((await onPaper(page)).length, 7);
+      await inOneLook(page);
       for (const format of ["A4", "Letter"]) assert.equal(pagesOf(await page.pdf({ format })), 1, format);
       const sizes = await page.locator("#fridge").evaluate((one) => ["--type-a4", "--type-letter"].map((name) => parseFloat(one.style.getPropertyValue(name))));
       for (const size of sizes) assert.ok(size >= 7.5, `the lines are ${(1.25 * size).toFixed(1)} points large`);
       await page.emulateMedia({ media: "print" });
       const cut = await page.locator(".fridge-door h3").evaluateAll((all) => all.filter((one) => one.scrollWidth > one.clientWidth + 1 || (one.textContent.length < 12 && one.offsetHeight > 1.5 * parseFloat(getComputedStyle(one).fontSize))).map((one) => one.textContent));
       assert.deepEqual(cut, []);
+    });
+  }
+
+  test("only the paper is printed: dark words on white, and the signs that can't wait in white on black", async (t) => {
+    const { page } = await filled(t), { blank, pale, lost, press } = await print(page);
+    const band = await page.locator(".fridge-door .fridge-calls").evaluate((one) => ({ words: [...one.querySelectorAll("a, p")].map(({ textContent }) => textContent), ground: getComputedStyle(one).backgroundColor, adjust: getComputedStyle(one).printColorAdjust }));
+    assert.deepEqual({ blank, pale, lost, press }, { blank: false, pale: band.words, lost: [], press: [] });
+    assert.deepEqual([band.ground, band.adjust], ["rgb(0, 0, 0)", "exact"], "printers leave out what is behind the words, but not here");
+    const beside = await page.evaluate(() => {
+      const paper = document.querySelector(".fridge-door .fridge-paper");
+      return [...document.querySelectorAll("body *")].filter((one) => !one.contains(paper) && !paper.contains(one) && one.checkVisibility() && one.getBoundingClientRect().height > 0 && one.textContent.trim()).map((one) => one.id || one.className);
+    });
+    assert.deepEqual(beside, []);
+  });
+
+  for (const code of Object.keys(SAYS)) {
+    test(`${code}: a new hip has more signs that can't wait, and the page still fits on a laptop and on paper`, async (t) => {
+      const kept = visitWith(["hip-socks", "hip-walk"], { taps: { sex: "man" }, words: ["My hip operation is in May. I look after my husband."] });
+      const { page } = await open(t, { code, kept });
+      await page.locator(".fridge-side .do button").click();
+      await settled(page, code);
+      await inOneLook(page);
+      for (const format of ["A4", "Letter"]) assert.equal(pagesOf(await page.pdf({ format })), 1, format);
     });
   }
 
