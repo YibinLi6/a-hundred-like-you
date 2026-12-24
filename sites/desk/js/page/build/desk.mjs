@@ -4,6 +4,7 @@
 import { fewerThan, MOST_OFF } from "../../../../../kit/lib/own.js";
 import { WHAT_THE_RANGE_IS } from "../../../../../shared/count/say-chance.js";
 import { bound } from "../../../../recovery/js/page/build/words.mjs";
+import { guidePart } from "./ai.mjs";
 import { cloth } from "./cloth.mjs";
 import { html } from "./html.mjs";
 import { ownDeskPart } from "./own-desk.mjs";
@@ -59,6 +60,7 @@ export function deskPage({ desk, region, catalogue, facts, all, main, source }) 
     limits: limits({ desk, all, speaks, compared, facts, main, source }),
     last: speaks && ownDesk,
     ways: waysPart({ facts, main }),
+    guide: guidePart("Ask this desk"),
   };
 }
 
@@ -76,6 +78,7 @@ function limits({ desk, all, speaks, compared, facts, main, source }) {
         ${say(`Of people who needed help with the form, fewer could do these things than of others who started out alike. If that were so for everybody who is missing, a typical figure for all of England would be lower by ${facts["points-if-worse"].text} of 100.`)}
         ${say("Only operations paid for by the NHS are in the records.")}
         ${say("It is about six months after the operation. The records say nothing about later.")}
+        ${say("The records don't say whether a knee was full or partial.")}
         ${speaks && say("Hospitals can also differ in how the forms were filled in, and in things about people that the forms don't ask.")}
         ${speaks && say(desk.noise ? `Every number about the people from here is blurred a little, so that nobody can be picked out. Most figures are no further from the exact one than their “give or take”. A figure that can be off by more than ${MOST_OFF} of 100 is not shown.` : "The number of people is rounded to the nearest five. A figure from fewer than 30 people is not shown.")}
         ${compared && say(`${WHAT_THE_RANGE_IS} We say that chance hardly explains a difference only where it would put no more than 2 of 1,000 hospitals so far out. Statisticians take such a wide limit when they look at many hospitals together, because chance puts some outside a narrow one.`)}
@@ -116,7 +119,7 @@ function jointPart({ joint, desk, catalogue, facts, opens }) {
   return html`<section class="joint" id="${joint}" aria-labelledby="${joint}-title">
   <h2 class="t-head" id="${joint}-title" tabindex="-1">After a new ${joint}${speaks ? "" : ", across England"}</h2>
   ${alone && html`<p class="t-lead">The records hold fewer than ${fewerThan(desk.noise)} people with a new ${joint} from here. ${TOO_FEW}</p>`}
-  ${speaks && desk.usual.notCompared && html`<p>${opens ? desk.usual.notCompared : "Here, too, we can't say what would be usual, for the reason above."}</p>`}
+  ${opens && speaks && desk.usual.notCompared && html`<p>${desk.usual.notCompared}</p>`}
   ${!opens && html`<p>${bound(`Of 100 people${speaks ? " operated on here" : ""}, about six months after.`)}</p>`}
   ${questionsPart({ questions: questions.filter(({ kind }) => kind !== "worry"), desk, speaks, facts, heading: "h3", opens })}
   ${worriesPart({ joint, questions: worries, desk, speaks, facts })}

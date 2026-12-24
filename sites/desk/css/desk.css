@@ -26,16 +26,6 @@
 .hidden-table + .joint > .fold:first-of-type { clear: both; }
 .joint > h3 { margin: 4rem 0 0; scroll-margin-top: 1.5rem; }
 
-/* What unfolds with a tap and folds with one more: a line between two rules, with a plus at its end that
-   becomes a minus. */
-.fold { border-block: var(--line) solid; }
-.fold + .fold { border-top: 0; }
-.fold > summary { position: relative; display: block; min-height: var(--touch); padding: .75rem 2.5rem .7rem 0; cursor: pointer; }
-.fold > summary::-webkit-details-marker { display: none; }
-.fold > summary::before, .fold > summary::after { content: ""; position: absolute; top: calc(50% - var(--line) / 2); right: .125rem; width: 1.25rem; border-top: var(--line) solid; }
-.fold:not([open]) > summary::after { transform: rotate(90deg); }
-.fold[open] > summary::before, .fold[open] > summary::after { top: 1.7rem; }
-
 /* One line for each question: how many, what, and what is usual. Behind it are a hundred people and what
    there is to say about them. An unfolded line is their headline, so its words are larger. */
 .question { scroll-margin-top: 1.5rem; }
@@ -92,7 +82,6 @@
 .own-desk { display: grid; grid-template-columns: minmax(0, 35rem) minmax(0, 1fr); gap: 2.5rem 3.5rem; margin-top: var(--above); padding: 0 var(--side); }
 .own-desk figure { grid-area: 2 / 1 / auto / -1; }
 .own-desk figcaption { font-size: var(--t-small); }
-.own-desk p + p { margin-top: .9rem; }
 .own-desk .hundred { --rows: var(--deep); --tall: 3.6; --files: calc(var(--of) / var(--rows)); max-width: calc(var(--files) * 2.75rem); aspect-ratio: calc(var(--files) / (var(--tall) * 1.1 * (1 + .62 * (var(--rows) - 1)))); margin: .75rem 0 0; }
 /* At a small hospital it stands at the top, under the first words and as wide as they are: beside the
    hidden table, or below it where there are more words. */
@@ -119,6 +108,7 @@
   /* Of a larger hospital only a few people are blank. The words say it, and the page is shorter. */
   .own-desk:not(.early) figure { display: none; }
   .joint > h3 { margin-top: 2.75rem; }
+  .beside > span { font-size: var(--t-small); }
   /* What is usual stands at the right: behind the name if there is room for it, and else below. */
   .fold > summary { padding: .6rem 2.125rem .55rem 0; }
   .question > summary > * { grid-template-columns: minmax(var(--first, 2.25rem), max-content) minmax(0, 1fr); gap: 0 .75rem; min-height: 2.35rem; }
@@ -131,6 +121,17 @@
   .question[open] .beside b { font-size: inherit; letter-spacing: -.01em; }
   .question[open] { padding-bottom: 1.75rem; }
   .notes { font-size: var(--t-small); line-height: 1.4; }
+}
+/* The cloth beside its title, so that the first figures come sooner, and beside all that is said of it where there is room. */
+@media screen and (min-width: 20rem) and (max-width: 62rem) {
+  .hidden-table { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem 1rem; align-items: end; }
+  .hidden-table h2 { margin: 0; }
+  .hidden-table p { grid-column: 1 / -1; }
+}
+@media screen and (min-width: 36rem) and (max-width: 62rem) {
+  .hidden-table { grid-template: auto 1fr / 14rem minmax(0, 1fr); gap: .3rem 1.5rem; max-width: 46rem; align-items: start; }
+  .hidden-table .cloth { grid-row: 1 / 3; }
+  .hidden-table p { grid-column: 2; }
 }
 /* On the smallest phones "Buckinghamshire" has to fit in one line. */
 @media (max-width: 22rem) { .who h1 { font-size: 2.1rem; } }
