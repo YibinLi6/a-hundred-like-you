@@ -118,3 +118,33 @@ test("how somebody is, and what happens to them, is no wish", async () => {
 test("to sit in the garden is no kneeling, and to work there is", () => holds([
   ["sit out in the garden with the paper", [], 1], ["work in my own garden", ["kneel"]], ["walk round our garden", ["walk"]],
 ]));
+
+test("everything they did before is to feel better, and so is to enjoy life", async () => {
+  await holds([
+    ["Everything!", ["better"]], ["do everything", ["better"]], ["all the things I used to do", ["better"]], ["live normally", ["better"]], ["enjoy my life again", ["better"]], ["get my energy back", ["better"]],
+    ["live in my own flat", [], 1], ["see my daughter in Leeds", [], 1], ["work out again", [], 1], ["go outside", [], 1],
+  ]);
+  const { goals } = await hearing("In Goa we had a house, a dog, everything. Now I can't climb the stairs.");
+  assert.deepEqual(goals.map(({ topic }) => topic), ["stairs"], "at the end of a list it means nothing");
+});
+
+test("a night counts as sleep where it is a good or a bad one, and a saying says nothing", async () => {
+  await holds([
+    ["up five times every night", ["night"]], ["a decent night", ["night"]], ["I water the roses every night", [], 0], ["quiz night", [], 1], ["night out with my mates", [], 1],
+    ["my nights are dreadful", ["night"]], ["a trip to Bath", [], 1], ["take a bath", ["wash"]], ["one step at a time", [], 0], ["fall in love", [], 0],
+  ]);
+});
+
+test("a pastime that stands alone is a wish, and so is what somebody does", async () => {
+  await holds([
+    ["table football and chess", [], 1], ["snorkelling", [], 1], ["boules", [], 1], ["push ups", [], 1], ["do a handstand", [], 1], ["5k", [], 1],
+    ["68, left hip. Sails dinghies.", [], 1], ["Do parrots count?", [], 0], ["I've lost my marbles", [], 0], ["79, right knee. Misses her late husband.", [], 0], ["I miss my brother terribly", [], 0],
+  ]);
+  const { unasked: [{ quote }] } = await hearing('{"joint": "knee", "wish": "rowing"}');
+  assert.equal(quote, "rowing", "no bracket of theirs goes on their list");
+});
+
+test("do the housework names a goal, and do the stitches hurt is a question", async () => {
+  await holds([["do the housework", ["work"]], ["do my own hoovering", ["work"]], ["do the shopping without my son", ["shop"]], ["do all the dusting", [], 1]]);
+  for (const text of ["do the stitches hurt", "do I need crutches at home", "do my exercises"]) assert.deepEqual((await hearing(text)).goals, [], text);
+});
