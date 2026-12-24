@@ -34,6 +34,34 @@ test("\"again\" next to something people do is no second operation", async () =>
   }
 });
 
+test("whoever asks about themselves, or about somebody else, gets the same figure as one who asks how many", async () => {
+  for (const asked of ["Can I kneel after the operation?", "Will I ever kneel again?", "¿Puedo arrodillarme después de la operación?", "¿Podré volver a arrodillarme?", "手术后我还能跪吗？"]) {
+    const told = await toldTo(asked);
+    assert.deepEqual(figuresIn(told), ["count:knee-kneel"], asked);
+    assert.match(told, /not what will happen to you|no lo que le pasará a usted|不代表您会怎样/, asked);
+  }
+  for (const asked of ["My mum is 82, can she still climb stairs?", "Mi madre tiene 82 años, ¿todavía puede subir escaleras?", "我妈妈82岁，她还能爬楼梯吗？"]) {
+    assert.deepEqual(figuresIn(await toldTo(asked)), ["everyone:knee-stairs"], asked);
+  }
+  // This one asks when, and the recovery desk knows.
+  for (const asked of ["Can I shower after the operation?", "¿Puedo ducharme después de la operación?"]) assert.equal(await toldTo(asked), "", asked);
+});
+
+test("somebody else's figure gets ours next to it", async () => {
+  for (const asked of ["My surgeon said 9 out of 10 can kneel again. Is that right?", "Mi cirujano dice que 9 de cada 10 pueden volver a arrodillarse. ¿Es verdad?", "医生说十个人里九个能重新跪下，对吗？"]) {
+    assert.deepEqual(figuresIn(await toldTo(asked)), ["count:knee-kneel"], asked);
+  }
+});
+
+test("how many fail, and how many go wrong, are figures that we have", async () => {
+  for (const asked of ["How many operations fail?", "¿Cuántas operaciones salen mal?", "手术失败的有多少？"]) {
+    assert.deepEqual(figuresIn(await toldTo(asked)), ["everyone:knee-better"], asked);
+  }
+  for (const asked of ["How many go wrong?", "What can go wrong?"]) {
+    assert.deepEqual(figuresIn(await toldTo(asked)), ["wound", "urine", "allergy", "bleeding", "readmitted", "again"].map((id) => `everyone:knee-${id}`), asked);
+  }
+});
+
 test("of two figures, the one that is there for people like them is said for them", async () => {
   assert.deepEqual(figuresIn(await toldTo("How many can kneel again, and how many need another operation?")), ["count:knee-kneel", "everyone:knee-again"]);
 });

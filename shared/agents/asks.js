@@ -17,7 +17,7 @@
 //                           illness, and what to do about their other medicines
 //   food                    what they may eat or drink. Next to a topic of our cards it doesn't count
 //   lasts                   how long a new joint lasts, which only the evidence desk has cards on
-//   works, worseOff         whether the operation does any good, and whether it can leave one worse off
+//   works, worseOff, fails  whether the operation does any good, whether it can leave one worse off, how many fail
 //   tooOld                  whether somebody is too old or too young for it
 //   ranking                 which hospital or surgeon is the best
 //   desks                   what our desks are
@@ -79,6 +79,8 @@ function patternFor(line, code) {
 }
 /** A text without the phrases of a line, the way phrases are compared. */
 const without = (line, text, code) => (patternFor(line, code) ? plain(text).replace(patternFor(line, code), " ") : text);
+// The same, though the words in the gaps of a phrase stay: "Can the doctor still tell?" is about the doctor.
+const withoutAsking = (line, text, code) => (patternFor(line, code) ? plain(text).replace(patternFor(line, code), (...all) => ` ${all.slice(1, all.findIndex((one) => typeof one === "number")).join(" ")} `) : text);
 /** The first phrase of a line in a text, as it stands there, or "". */
 export function firstOf(line, text, codes) {
   const { text: folded, at } = readAs(text);
@@ -92,18 +94,19 @@ export const onlyAsks = (text, codes) => here(codes).some((code) => {
   return (!contentWords(rest).length || (isBackground(rest) && !namesSomebody(rest))) && !reading(text, code).mentions("without");
 });
 
-const FIGURES = ["willI", "howMany", "doThey", "others", "likeMe", "andX"], ANYWHERE = 3; // of them. The others only ask in a question
+const FIGURES = ["willI", "howMany", "doThey", "canI", "others", "likeMe", "andX"], ANYWHERE = 3; // of them. The others only ask in a question
 // What they can name, as in the ids of the catalogue. Said of a wish, some of these words would mean too much.
 const THINGS = ["kneel", "pain", "sudden", "night", "wash", "transport", "walk", "stand", "limp", "work", "giveway", "socks", "shop", "stairs", "better", "result", "wound", "again", "readmitted", "urine", "bleeding", "allergy"];
 /**
- * How a question asks for a figure: "howMany", "willI" for somebody's own chances, "doThey", "others" and "likeMe" when
+ * How a question asks for a figure: "howMany", "willI" and "canI" for somebody's own chances, "doThey", "others" and "likeMe" when
  * only the words for the people tell ("Kneeling, for somebody like me?"), or "andX" ("What about stairs?"). Null when it
  * asks for something else, such as what helps.
  *
  * :param isQuestion: false for a remark, in which nobody asks with words such as "like me"
  * :return: { how, about, things, uncounted, isBare }. about is the question without the words that only say whose figure it
  *   is, and things holds which of THINGS it names. uncounted is what it names that nobody was asked about, in its own
- *   words ("golf"), or "". isBare tells that it names nothing at all: "How many of them could?"
+ *   words ("golf"), or "". isBare tells that it names nothing at all: "How many of them could?" The line doIt has the
+ *   words that stand for whatever is on the page.
  */
 export function figureIn(question, codes, isQuestion) {
   for (const code of here(codes)) {
@@ -117,7 +120,7 @@ export function figureIn(question, codes, isQuestion) {
     const how = FIGURES.find((line, i) => (i < ANYWHERE || isQuestion) && isThere(line));
     if (!how || read.mentions("notAFigure") || read.mentions("alike")) continue;
     const things = THINGS.filter((line) => named.mentions(line)), uncounted = firstOf("uncounted", question, [code]) || (things.length ? "" : firstOf("theirs", question, [code]));
-    const isBare = !uncounted && onlyAsks(["howMany", "willI", "doThey", "others"].reduce((text, line) => without(line, text, code), about), [code]);
+    const isBare = !uncounted && how !== "canI" && onlyAsks(["howMany", "willI", "doThey", "others", "doIt"].reduce((text, line) => withoutAsking(line, text, code), about), [code]);
     return { how, about, things, uncounted, isBare, isOfAll: read.mentions("everybody") };
   }
   return null;

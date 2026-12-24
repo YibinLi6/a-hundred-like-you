@@ -109,11 +109,11 @@
       "What can I do here?",
       "What is this?",
       "Is this the NHS?",
-      "Will I be able to kneel again?"
+      "Will I be able to kneel again?",
+      "Can I go on holiday after the operation?",
+      "Can I travel after the operation?"
     ],
     "wish": [
-      "Can I go on holiday after the operation?",
-      "Can I travel after the operation?",
       "I'd like to go walking in the hills again.",
       "I'd like to be able to squat again.",
       "I want to dance in the square with my friends again.",
@@ -506,7 +506,8 @@
       "谁能看到我说的话？",
       "这个网页是谁做的？",
       "这个网站是干什么的？",
-      "你们收费吗？"
+      "你们收费吗？",
+      "换了之后我还能干农活吗？"
     ],
     "wish": [
       "手术后能去旅游吗？",
@@ -532,8 +533,7 @@
       "我想自己洗头洗澡。",
       "希望能再打乒乓球。",
       "想回老家看看，要坐很久的火车。",
-      "跪着擦地板现在做不到了。",
-      "换了之后我还能干农活吗？"
+      "跪着擦地板现在做不到了。"
     ],
     "remark": [
       "我晚上睡不着。",

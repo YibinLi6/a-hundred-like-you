@@ -6,8 +6,8 @@ import { overallOf, sentencesIn } from "./sentences.js";
 
 // A question that has another one in it: whoever gets down on their knees gets up again, too. And nearly every one of
 // them has the pain in it: "stand up without it hurting".
-const COVERS = { kneel: ["stand", "shop"], limp: ["walk", "stairs"], stairs: ["walk", "stand"], giveway: ["stand", "walk"], again: ["better"], wound: ["better"], result: ["better", "work"] };
-const PAIN = "pain";
+const COVERS = { kneel: ["stand", "shop"], limp: ["walk", "stairs"], stairs: ["walk", "stand"], giveway: ["stand", "walk"], result: ["work"] };
+const PAIN = "pain", BETTER = "better"; // "sleep better"
 const MOST = 2; // questions in one answer
 const ADDING = ["arrive", "heard"];
 const suffixOf = (id) => id.slice(id.indexOf("-") + 1);
@@ -23,7 +23,7 @@ export function figureAsked({ finder, joint, partners, scene }, words) {
   const asked = finder.asksForAFigure(words), isNext = asked?.how === "andX"; // "And stairs?" While they still tell their goals, that is one more
   if (!asked || (isNext && ADDING.includes(scene))) return null;
   if (["asksAboutDying", "asksADoctor", "asksWhetherToOperate"].some((kind) => finder[kind](words)) || ["hospital", "desks", "whoRuns"].some((kind) => finder.asks(kind, words)) || partners?.placeIn?.(words)) return null;
-  const theirs = finder.jointIn(words) ?? joint ?? undefined, isForecast = asked.how === "willI", regret = finder.wordsFor("regret", words);
+  const theirs = finder.jointIn(words) ?? joint ?? undefined, isForecast = ["willI", "canI"].includes(asked.how), regret = finder.wordsFor("regret", words);
   const isAGoal = (id) => finder.byId.get(id).kind !== "worry";
   if (regret) return { ids: [], isForecast, never: { name: regret, instead: overallOf(theirs) } }; // "My sister regrets it. How common is that?"
   // "How many play golf again?" Whoever hears how many can walk hears the figure of something else.
@@ -32,7 +32,7 @@ export function figureAsked({ finder, joint, partners, scene }, words) {
   const known = [...new Set(named)].filter((id) => finder.byId.has(id));
   const all = known.length ? known : finder.readRequest(words, theirs).asked; // "Kneeling. How many can?"
   const covered = new Set(all.flatMap((id) => COVERS[suffixOf(id)] ?? []));
-  if (all.some((id) => suffixOf(id) !== PAIN && !covered.has(suffixOf(id)))) covered.add(PAIN);
+  if (all.some((id) => ![PAIN, BETTER].includes(suffixOf(id)) && !covered.has(suffixOf(id)))) [PAIN, BETTER].forEach((one) => covered.add(one));
   const ids = all.filter((id) => !covered.has(suffixOf(id)));
   if (ids.length) return new Set(ids.map(suffixOf)).size > (theirs ? MOST : 1) ? null : { ids, never: null, isForecast, isOfAll: asked.isOfAll };
   const [never] = isNext ? [] : finder.readRequest(words, theirs).unasked;
