@@ -56,7 +56,7 @@ export function cardPart(card, picture, { open = false, lang, above, below } = {
       t(text),
     ),
     [first] = sentencesOf(String(says));
-  return html`<details class="card fold" id="${ref}" ${lang && html` lang="${lang}"`}${open && html` open`}>
+  return html`<details class="card fold" id="${ref}" ${lang && html`lang="${lang}"`}${open && html` open`}>
     <summary>
       <span class="does">${picture}</span>
       <h3 class="t-label">${bound(title)}</h3>
