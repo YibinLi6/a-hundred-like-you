@@ -17,6 +17,10 @@ on:
 permissions:
   contents: read
 
+concurrency: # whoever pushes again no longer needs to know how the one before did
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
 defaults:
   run:
     shell: bash # so that "| tee" doesn't hide a failure

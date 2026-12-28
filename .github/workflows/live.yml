@@ -17,6 +17,10 @@ on:
 permissions:
   contents: read
 
+concurrency: # two of these at the same time would use up twice as much of our free AI
+  group: live
+  cancel-in-progress: true
+
 defaults:
   run:
     shell: bash # so that "| tee" doesn't hide a failure
