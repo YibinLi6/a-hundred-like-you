@@ -49,6 +49,7 @@
   .fridge { overflow-x: clip; }
   .kitchen { --u: 1.1rem; flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); padding-inline: 0 !important; }
   .fridge-door { --red: #D7301F; grid-area: 2 / 1; display: flex; flex-direction: column; position: relative; margin-top: 2.5rem; padding: 0 calc(4.25 * var(--u)) calc(1.75 * var(--u)) calc(1.5 * var(--u)); border-radius: calc(2.25 * var(--u)) calc(2.25 * var(--u)) 0 0; background: var(--red); }
+  .fridge-paper { border-radius: var(--cut-sheet); }
   .fridge-door::before { content: ""; height: calc(1.5625 * var(--u)); margin: 0 calc(-4.25 * var(--u)) calc(1.125 * var(--u)) calc(-1.5 * var(--u)); border-bottom: calc(.4375 * var(--u)) solid var(--ground); box-sizing: content-box; }
   .fridge-door::after { content: ""; position: absolute; right: calc(1.4 * var(--u)); top: calc(4.6 * var(--u)); width: calc(1 * var(--u)); height: calc(15 * var(--u)); border-radius: calc(.5 * var(--u)); background: #1D1B2E; }
   .magnet { position: absolute; z-index: 1; left: calc(50% - 2.4 * var(--u)); top: calc(2.75 * var(--u)); width: calc(2 * var(--u)); height: calc(2 * var(--u)); border-radius: 50%; background: #1F5FA8; }
@@ -63,10 +64,11 @@
   .fridge-side p:empty { display: none; }
   .fridge-side .do { display: flex; flex-wrap: wrap; gap: .5rem; }
   .fridge-side .do .btn { min-height: var(--touch); padding: 1.05rem 1.2rem; font-size: 1.3125rem; }
-  .fridge-side .do + .goes-out { margin-top: 1.5rem; }
+  .fridge-side .do + .goes-out { margin-top: 1.75rem; }
+  .fridge-side .do .btn { line-height: 1; }
   .fridge-side .do + .goes-out + p { margin-top: 1.1rem; }
   .which-month { max-width: 22rem; margin-bottom: 1.1rem; }
-  .which-month select { width: 100%; height: var(--touch); padding: 0 .8rem; border: var(--line) solid var(--ink); background: transparent; color: var(--ink); font: 640 1.375rem/1.2 var(--display); }
+  .which-month select { width: 100%; height: var(--touch); padding: 0 .8rem; border: var(--line) solid var(--ink); background: transparent; color: var(--ink); border-radius: var(--cut-out); font: 640 1.375rem/1.2 var(--display); }
   .which-month option { background: #FFF; color: #1D1B2E; font: 400 1.25rem/1.4 var(--text); }
   .spot { display: none; }
   .fridge-below { padding: 1.5rem var(--side) 2rem; }
@@ -101,13 +103,14 @@
   .fridge-door .fridge-calls p { padding: calc(.55 * var(--u)) 0; font-size: calc(1 * var(--u)); line-height: 1.2; }
   .fridge-door .origin { margin-top: calc(.5 * var(--u)); font-size: max(.75rem, calc(.8125 * var(--u))); }
 
-  .fridge-words { grid-area: 1 / 2; padding: 0; }
+  .fridge-words { grid-area: 1 / 2; max-height: calc(100svh - var(--bar, 0px) - var(--head)); padding: 0; }
   .fridge-words h1:lang(zh) { font-size: clamp(3rem, (100vw - 2 * var(--side) - 4.25rem - 61 * var(--u)) / 4.9, 3.75rem); } /* "也贴一张。" takes one line of the column */
   .which-month { max-width: none; }
   .fridge-below { display: none; }
-  /* The person takes what room there is, and the hand lies on the fridge. */
-  .spot { flex: 1 1 0; display: block; position: relative; z-index: 1; min-height: 0; }
+  /* The person takes what room there is above the bar, and the hand lies on the fridge. In a low window nobody stands there. */
+  .spot { flex: 1 1 0; display: block; position: relative; z-index: 1; min-height: 0; container-type: size; }
   .owner { position: absolute; left: calc(-.55rem - 3.25rem); bottom: 0; width: auto; height: min(calc(16.75 * var(--u)), 100%); }
+  @container (max-height: 9rem) { .owner { display: none; } }
 }
 
 /* On a tablet held upright the time stands above its lines, */

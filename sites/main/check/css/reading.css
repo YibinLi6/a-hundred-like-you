@@ -1,6 +1,6 @@
 /* The part for those who want to read: ink on cream, and one full picture of the people we miss. */
 
-#read { --ground: #FFF6E0; --ink: #1D1B2E; --quiet: #E6DAB8; --accent: #C22A17; background: var(--ground); color: var(--ink); }
+#read { --ground: #FFF6E0; --ink: #1D1B2E; --paper: #FCE29B; --pen: #1D1B2E; --quiet: #E6DAB8; --accent: #C22A17; background: var(--ground); color: var(--ink); }
 .part { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2.25rem 4rem; align-items: start; padding: 4rem var(--side) 4.5rem; }
 .fold > .part { padding-top: 1rem; }
 .fold > .missing { padding-top: 2.5rem; }
@@ -66,7 +66,7 @@
 @media (forced-colors: active) { .bar::after, .against .ours::before { forced-color-adjust: none; } }
 
 /* The people we miss: a full picture. */
-.missing { --ground: #8FC6E8; --quiet: #6FACD3; --accent: #D7301F; background: var(--ground); padding-bottom: 2.5rem; }
+.missing { --ground: #8FC6E8; --paper: #C9E4F4; --pen: #1D1B2E; --quiet: #6FACD3; --accent: #D7301F; background: var(--ground); padding-bottom: 2.5rem; }
 .missing canvas { grid-column: 1 / -1; width: calc(100% + 2 * var(--side)); height: clamp(20rem, 46svh, 30rem); margin: 0 calc(-1 * var(--side)); }
 .what-if { grid-column: 1 / -1; display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: .75rem 1.75rem; align-items: center; }
 .what-if .switch button { padding-inline: 1.25rem; text-align: center; }

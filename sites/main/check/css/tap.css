@@ -1,6 +1,6 @@
 /* Experiment 6: three questions and a figure, and below them, on the dark floor, all that left. */
 
-.tap, .tap + .folds { --ground: #125E39; --ink: #FFF6E0; --quiet: #0C4629; --accent: #F9C22E; }
+.tap, .tap + .folds { --ground: #125E39; --ink: #FFF6E0; --paper: #A6CDA9; --pen: #0B301C; --quiet: #0C4629; --accent: #F9C22E; }
 .tap { grid-template: "top top" auto "title do" auto "scene scene" auto "note note" 1fr / minmax(max-content, 1fr) minmax(0, 48.5rem); }
 
 .you { grid-area: scene; display: grid; grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr); gap: 1rem 4rem; margin: clamp(.75rem, 4.5svh - .95rem, 1.6rem) var(--side) clamp(1rem, 2.7svh, 1.5rem); }
@@ -9,7 +9,6 @@
 .question { display: grid; gap: .6rem; }
 .question.now { grid-area: now; } .question.disability { grid-area: disability; } .question.sex { grid-area: sex; }
 .question .switch button { min-height: clamp(2.4rem, 5.16svh, 3.25rem); padding: .4rem 1rem .5rem; font-size: 1.3125rem; }
-.question .switch button + button { border-top: var(--line) solid var(--ink); }
 .question h3 { min-height: 2.24em; align-content: end; }
 .figure { align-self: end; }
 .figure .fact { display: block; color: var(--accent); font-size: clamp(7rem, min(13vw, 21svh), 12rem); margin-bottom: 1.1rem; }
@@ -42,7 +41,6 @@
   .asks { grid-template: "now" auto "disability" auto "sex" auto / minmax(0, 1fr); gap: 1.5rem; }
   .question h3 { min-height: 0; }
   .question:not(.now) .switch { grid-template-columns: 1fr 1fr; }
-  .question:not(.now) .switch button + button { border-top: 0; border-inline-start: var(--line) solid var(--ink); }
   .left:not(.sent) { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem 1rem; padding-block: 1rem .75rem; }
   .left:not(.sent) .t-title { font-size: 2.25rem; }
   .left ol { scroll-margin-bottom: 5.5rem; }

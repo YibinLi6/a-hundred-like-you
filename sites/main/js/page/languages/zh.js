@@ -543,8 +543,8 @@ const sentences = {
   "Counted from {1} in England who had {2}.": "统计了英格兰做过{2}手术的{1}。",
   "1 person": "1人",
   "{1} people": "{1}人",
-  "Not quite you? Tap what's underlined.": "和您的情况不完全一样？请点有下划线的词。",
-  "Not quite right? Tap what's underlined.": "不太对？请点有下划线的词。",
+  "Not quite you? Tap to change it.": "不太像您？点一下就能改。", // not read yet
+  "Not quite right? Tap to change it.": "不太对？点一下就能改。", // not read yet
   "{1}, change this": "{1}，更改这一项", // not read yet
 
   // These follow each other: "mujeres", "con una discapacidad", "que antes de la operación no podían ...".

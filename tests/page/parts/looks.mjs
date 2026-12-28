@@ -520,7 +520,7 @@ export function looks(world) {
     }
   });
 
-  test("before any tap everyone's answer has no switch, and the next step stands on the page's left line", async (t) => {
+  test("before any tap everyone's answer has no switch, and the next step stands on the page's left line, or beside the number where the window is wide and low", async (t) => {
     const kept = visitWith(["knee-kneel"]);
     kept.visit.taps = [];
     const page = await openPage(t, world.sites, { kept, place: { ...SCENES.answer, everyone: true } });
@@ -530,8 +530,10 @@ export function looks(world) {
       await lookAround(page, [[width, height]], "everyone's answer");
       const [[next], [line], [sentence]] = await Promise.all(["#answer .next .btn", "#name", "#answer .rest"].map((part) => boxes(page, part)));
       const at = `${width} by ${height}`;
-      assert.ok(Math.abs(next.left - line.left) < 1, `${at}: the button begins at ${next.left}, the page's line is at ${line.left}`);
-      if (next.top < sentence.bottom + 200) assert.ok(next.top - sentence.bottom >= 8, `${at}: ${next.top - sentence.bottom} pixels below the sentence`);
+      // There the people have all the width below the sentence, and so the button stands where it is with a switch, too.
+      if (width > 1248 && height <= 800) assert.ok(next.left > sentence.right && next.top < sentence.bottom, `${at}: the button begins at ${next.left}, the sentence ends at ${sentence.right}`);
+      else assert.ok(Math.abs(next.left - line.left) < 1, `${at}: the button begins at ${next.left}, the page's line is at ${line.left}`);
+      if (next.top >= sentence.bottom && next.top < sentence.bottom + 200) assert.ok(next.top - sentence.bottom >= 8, `${at}: ${next.top - sentence.bottom} pixels below the sentence`);
     }
   });
 

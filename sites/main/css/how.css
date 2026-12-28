@@ -25,7 +25,7 @@
 .waiting { height: 30rem; margin: 2rem calc(-1 * var(--side)) 0; }
 
 /* Three photographs of a hundred people each. Whoever is blank in the public list is cut out, down to the paper. */
-.gaps { --ground: #8FC6E8; --ink: #1D1B2E; padding-bottom: 5rem; }
+.gaps { --ground: #8FC6E8; --ink: #1D1B2E; --paper: #C9E4F4; --pen: #1D1B2E; padding-bottom: 5rem; }
 .photos { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; margin: 3.5rem 0 4rem; }
 .photos figure > div { height: max(27rem, 30vw); background: #FFF; }
 .photos figcaption { padding-top: 1rem; font-size: var(--t-text); text-wrap: balance; }
@@ -33,13 +33,13 @@
 
 /* Three notes hang between the guide and the desks. The pictures end at the hands, a third of the way
    down (shared/ui/handover.js), and the guide stands so that its hand is at the middle note. */
-.guided { --ground: #125E39; --ink: #FFF6E0; padding-bottom: 5rem; }
+.guided { --ground: #125E39; --ink: #FFF6E0; --paper: #A6CDA9; --pen: #0B301C; padding-bottom: 5rem; }
 .notes { --tall: 8rem; display: grid; grid-template-columns: 15.75rem minmax(0, 1fr); margin-top: 3.5rem; }
 .notes .from { display: grid; grid-template-rows: 5.9rem auto; }
 .notes .giver { justify-self: end; width: auto; height: 22rem; }
 .notes ul { display: grid; gap: 1.25rem; align-content: start; }
 .notes li { display: grid; grid-template-columns: minmax(0, 1fr) var(--tall) 12rem; align-items: center; }
-.notes blockquote { padding: .9rem 1.75rem 1.15rem; background: #FFF; color: #1D1B2E; font-size: 2.125rem; text-wrap: balance; }
+.notes blockquote { padding: .9rem 1.75rem 1.15rem; border-radius: var(--cut-sheet); background: #FFF; color: #1D1B2E; font-size: 2.125rem; text-wrap: balance; }
 .notes blockquote::before { content: open-quote; }
 .notes blockquote::after { content: close-quote; }
 .notes .taker { width: var(--tall); height: auto; }

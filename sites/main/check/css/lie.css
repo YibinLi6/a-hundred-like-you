@@ -1,6 +1,6 @@
 /* Experiment 5: a bright half where you write, and the dark floor on which a visitor reads it. */
 
-.lie, .lie + .folds { --ground: #F58FB0; --ink: #1D1B2E; --quiet: #DE7097; --accent: #1D1B2E; }
+.lie, .lie + .folds { --ground: #F58FB0; --ink: #1D1B2E; --paper: #FAC9D9; --pen: #1D1B2E; --quiet: #DE7097; --accent: #1D1B2E; }
 .lie { grid-template: "top top" auto "title do" auto "play play" auto "seen seen" 1fr / minmax(max-content, 1fr) minmax(0, 48.5rem); }
 
 .play { grid-area: play; margin: 1.25rem var(--side) 1rem; }

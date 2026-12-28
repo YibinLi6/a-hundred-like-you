@@ -17,12 +17,13 @@
 .still-stands > div:focus { outline: none; }
 .still-stands p + p { margin-top: .5rem; }
 .still-stands p + .t-label { margin-top: 1rem; }
-.sheets { display: flex; flex-wrap: wrap; gap: .5rem; }
-.sheets span { position: relative; width: 2rem; height: 2.5rem; border: var(--line) solid var(--ink); }
+.sheets { display: flex; flex-wrap: wrap; gap: .625rem; }
+/* Closed, with its spine on the left and the title as two lines, until it is known. */
+.sheets span { position: relative; width: 2.125rem; height: 2.75rem; border-radius: .1875rem .4375rem .375rem .1875rem; background: linear-gradient(var(--ink) 0 0) .3125rem 0 / 2px 100% no-repeat, linear-gradient(var(--ink) 0 0) .8125rem .625rem / .875rem 3px no-repeat, linear-gradient(var(--ink) 0 0) .8125rem 1.0625rem / .5625rem 3px no-repeat #FFF; }
 .sheets [class] { background: #FFF; }
 .sheets .gone { background: var(--accent); }
-.sheets [class]::after { content: ""; position: absolute; left: .55rem; top: .3rem; width: .6rem; height: 1.1rem; border: solid var(--ink); border-width: 0 4px 4px 0; transform: rotate(45deg); }
-.sheets .gone::before, .sheets .gone::after { content: ""; position: absolute; left: calc(50% - 2px); top: .3rem; width: 4px; height: 1.4rem; border: 0; background: #FFF; transform: rotate(45deg); }
+.sheets [class]::after { content: ""; position: absolute; left: .75rem; top: .625rem; width: .625rem; height: 1.125rem; border: solid var(--ink); border-width: 0 4px 4px 0; transform: rotate(45deg); }
+.sheets .gone::before, .sheets .gone::after { content: ""; position: absolute; left: calc(50% - 2px); top: .625rem; width: 4px; height: 1.5rem; border: 0; background: #FFF; transform: rotate(45deg); }
 .sheets .gone::before { transform: rotate(-45deg); }
 .beneath { display: grid; justify-items: start; gap: 1.5rem; }
 .takes > p:empty { display: none; }
@@ -95,7 +96,7 @@
 
 /* On the screen every question has a button, at the end of its line. */
 @media screen {
-  .table .paper { --fine: 1.125rem; }
+  .table .paper { --fine: 1.125rem; border-radius: var(--cut-sheet); }
   .table .asks > ul > li { grid-template-columns: var(--label) minmax(0, 1fr) auto; }
   .table .answer-line { display: none; }
   .table .asks > ul > li { padding-block: 1rem; border-bottom: 1px solid #000; }

@@ -1,7 +1,7 @@
 /* What all six experiments share. Each is a poster of its own: one ground, one thing to do. The
    statement stands on the left, what happens and what to press on the right, the picture below. */
 
-:root { --ground: #16224E; --ink: #FFE9B0; }
+:root { --ground: #16224E; --ink: #FFE9B0; --paper: #AEB6DA; --pen: #101A3E; }
 
 .try { position: relative; display: grid; grid-template: "top top" auto "title do" auto "scene scene" 1fr "note note" auto / minmax(max-content, 1fr) minmax(0, 48.5rem); column-gap: 3rem; min-height: 100svh; background: var(--ground); color: var(--ink); }
 .try > .top { grid-area: top; align-items: center; }
@@ -57,7 +57,7 @@
 }
 
 /* The block of words that belongs to a square or a person of a picture. */
-.tag { position: absolute; left: 0; top: 0; z-index: 5; width: max-content; max-width: min(29rem, 100%); padding: .8rem 1rem .95rem; background: var(--ink); color: var(--ground); font: 400 var(--t-small)/1.35 var(--text); pointer-events: none; }
+.tag { position: absolute; left: 0; top: 0; z-index: 5; width: max-content; max-width: min(29rem, 100%); padding: .8rem 1rem .95rem; border-radius: var(--cut-sheet); background: var(--ink); color: var(--ground); font: 400 var(--t-small)/1.35 var(--text); pointer-events: none; }
 .tag b { display: block; font: 640 1.375rem/1.1 var(--display); letter-spacing: -.01em; margin-bottom: .3rem; }
 .tag span { display: block; text-wrap: pretty; }
 .tag span + span { margin-top: .45rem; padding-top: .45rem; border-top: 2px solid var(--ground); }

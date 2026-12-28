@@ -53,16 +53,16 @@ export function answer(page) {
   const toHelp = el("button", { class: "words", type: "button", onClick: () => toPart("help") });
   const toLimits = el("button", { class: "words", type: "button", onClick: () => toPart("limits") }, el("span", {}, t`How sure is this?`));
   const toCheck = el("a", { class: "words", href: "check/#count" }, el("span", {}, t`Check it yourself`)); // an address with the question would stay in the browser's history
-  const down = el("p", { class: "down" });
+  const down = el("p", { class: "down" }); // to more about it, one beside the other
   const reader = aloud();
   const both = wrong(page); // what went well, what went wrong
   const others = compare(page, { draw, toPart }); // why 12 and not 30
   const parts = [others, levels(page), limits(page), both, help(page), hospital(page), weeks(page), onward(page)];
   const below = el("div", { class: "below" }, parts.map(({ element }) => element));
-  const info = el("div", { class: "info" }, counted.element, sure, regions, down);
+  const info = el("div", { class: "info" }, counted.element, sure, regions);
   const beside = el("div", { class: "sides" }, sides, close);
   const look = el("div", { class: "look" }, title, beside, stand, el("div", { class: "go" }, pain.element, next));
-  const first = el("div", { class: "first" }, look, info, sum.element);
+  const first = el("div", { class: "first" }, look, info, down, sum.element);
   fill(section, first, below);
 
   const high = heights({ look, stand, next, beside, words: [title, pain.element, beside] });
@@ -110,13 +110,13 @@ export function answer(page) {
     for (const part of [title, info]) part.style.removeProperty("--spare");
   }
 
-  /** Somebody who is at one of the controls beside the number stays there when they are written anew. */
+  /** Somebody who is at one of the controls beside the number, or in the row below it, stays there when they are written anew. */
   function holdingFocus(write) {
-    const at = info.contains(document.activeElement) ? document.activeElement : null;
+    const at = [info, down].some((part) => part.contains(document.activeElement)) ? document.activeElement : null;
     const nameOf = (control) => control.dataset.trait ?? control.textContent;
     write();
     if (!at || at.isConnected) return;
-    const same = [...info.querySelectorAll("[data-trait], button")].find((control) => nameOf(control) === nameOf(at));
+    const same = [...first.querySelectorAll(".info [data-trait], .info button, .down > *")].find((control) => nameOf(control) === nameOf(at));
     (same ?? info.querySelector(".whom")).focus({ preventScroll: true });
   }
 
@@ -205,7 +205,7 @@ export function answer(page) {
     down.hidden = false;
     pain.draw(question);
     fill(next, ways(question));
-    fill(down, toHelp, reader.button(mine.aloud));
+    fill(down, toLimits, others.linkFor(question), toCheck, toHelp, reader.button(mine.aloud));
     drawBrought();
     const both = sides.hidden ? [chosen] : [chosen === "everyone" ? step : "everyone", chosen];
     first.classList.toggle("loss", both.some((side) => said(side).still)); // it needs more room, on both sides of the switch
@@ -239,7 +239,7 @@ export function answer(page) {
       aside: aboutTrying(question) && NEVER_TRIED, loss: said.still, name: alike(), like: typeof side === "number" ? inShort(question, group) : null,
     });
     counted.draw(question, said);
-    fill(sure, together(others.back, said.unused, giveOrTake(group), COUNTED, toLimits, others.linkFor(question), toCheck));
+    fill(sure, together(others.back, said.unused, giveOrTake(group), COUNTED));
     const { leftOut } = answer.regions, canStillCome = leftOut.some(({ reason }) => reason !== "apart"); // numbers that don't fit would be the same again
     fill(regions, leftOut.length > 0 && together(said.regions, canStillCome && askAgain("words")));
   }

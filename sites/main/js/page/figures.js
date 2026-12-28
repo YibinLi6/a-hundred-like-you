@@ -28,10 +28,10 @@ function once(key, draw, name) {
   return image(src, { width, height, name });
 }
 
-/** The four colours of a scene as custom properties, for a part of the page that is in that world. */
+/** The six colours of a scene as custom properties, for a part of the page that is in that world. */
 export function colours(scene) {
-  const { ground, ink, accent, quiet } = SCENES[scene];
-  return { "--ground": ground, "--ink": ink, "--accent": accent, "--quiet": quiet };
+  const { ground, ink, accent, quiet, paper, pen } = SCENES[scene];
+  return { "--ground": ground, "--ink": ink, "--accent": accent, "--quiet": quiet, "--paper": paper, "--pen": pen };
 }
 
 /** One person who does what a question of the catalogue is about. */

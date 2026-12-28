@@ -17,7 +17,7 @@
 //   crowd.stir();                                   somebody makes a small gesture, and one beside them looks
 //   crowd.point(4); crowd.at(x, y);                 mark one person; find the one at a point, and their group
 //   crowd.toSVG({ width, height, mono });           the same picture for print
-//   crowd.palette                                   { ground, ink, accent, quiet, pale } of the scene
+//   crowd.palette                                   { ground, ink, accent, quiet, pale, paper, pen } of the scene
 //
 // Every call may come while the last one is still moving. Its promise resolves when people have
 // settled, or as soon as a newer call has taken over. While the last ones settle, a few others look round,
@@ -84,7 +84,7 @@ export class Crowd {
     this.#resize();
   }
 
-  get palette() { const { ground, ink, accent, quiet, pale } = SCENES[this.#name]; return { ground, ink, accent, quiet, pale }; }
+  get palette() { const { ground, ink, accent, quiet, pale, paper, pen } = SCENES[this.#name]; return { ground, ink, accent, quiet, pale, paper, pen }; }
 
   /**
    * Pixels along each edge that stay free of people. The ground still fills the whole element. While

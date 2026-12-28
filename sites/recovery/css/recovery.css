@@ -1,6 +1,6 @@
 /* The recovery desk: blue, one line of weeks, and the signs that need a call always in view. */
 
-:root { --ground: #1A5595; --ink: #FFF6E0; --quiet: #123F72; --accent: #F9C22E; --above: 6rem; }
+:root { --ground: #1A5595; --ink: #FFF6E0; --paper: #A9C5E2; --pen: #0B2C52; --quiet: #123F72; --accent: #F9C22E; --above: 6rem; }
 /* What a link leads to stops below the strip, which needs a third line in narrower windows. */
 html { scroll-padding-top: 7rem; }
 @media (max-width: 68rem) { html { scroll-padding-top: 8.75rem; } }
@@ -61,14 +61,16 @@ svg { overflow: visible; }
 
 /* --- The signs ------------------------------------------------------------------------------------------- */
 
-.urgent-signs { scroll-margin-top: -1.75rem; --ground: #FFF6E0; --ink: #14121F; --ring: #14121F; margin-top: var(--above); padding: 2.75rem var(--side) 5rem; background: var(--ground); color: var(--ink); }
+.urgent-signs { scroll-margin-top: -1.75rem; --ground: #FFF6E0; --ink: #14121F; --paper: #FCE29B; --pen: #14121F; --ring: #14121F; margin-top: var(--above); padding: 2.75rem var(--side) 5rem; background: var(--ground); color: var(--ink); }
 .urgent-signs > header { display: flex; flex-wrap: wrap; gap: 1.5rem 3.5rem; align-items: end; justify-content: space-between; }
 .urgent-signs > header p { margin-top: 1rem; }
 .joints { display: flex; gap: 1rem; }
 .joints label { position: relative; }
 .joints input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
-.joints span { display: block; padding: .9rem 1.1rem .95rem; box-shadow: inset 0 0 0 var(--line) var(--ink); }
+.joints span { display: block; padding: .9rem 1.1rem .95rem; border-radius: var(--cut-out); background: var(--paper); color: var(--pen); }
 .joints :checked + span { background: var(--ink); color: var(--ground); }
+.joints label:last-of-type span { border-radius: var(--cut-other); }
+@media (forced-colors: active) { .joints span { border: var(--line) solid; } }
 .joints :focus-visible + span { outline: 4px solid var(--ink); outline-offset: 3px; }
 /* The other list goes, unless a link leads to it. */
 .urgent-signs:has(#show-knee:checked) .for-hip:not(:target), .urgent-signs:has(#show-hip:checked) .for-knee:not(:target) { display: none; }
@@ -92,7 +94,7 @@ svg { overflow: visible; }
 
 .whose-advice { padding: var(--above) var(--side); }
 .whose-advice li + li { margin-top: .9rem; }
-.ways { --ground: #F9C22E; --ink: #1D1B2E; --ring: #1D1B2E; padding: 4.5rem var(--side) 0; background: var(--ground); color: var(--ink); }
+.ways { --ground: #F9C22E; --ink: #1D1B2E; --paper: #FCE29B; --pen: #1D1B2E; --ring: #1D1B2E; padding: 4.5rem var(--side) 0; background: var(--ground); color: var(--ink); }
 .ways h2 { max-width: 12em; }
 .ways p { max-width: 38em; margin-top: 1.5rem; }
 .ways img { width: 100%; height: auto; margin-top: 3rem; }

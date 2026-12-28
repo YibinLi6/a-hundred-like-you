@@ -1,7 +1,7 @@
 /* Experiment 1: the field of squares and the people with their boards.
    --clear says how far the counts have come up: 0 while the sum is noise, 1 when it is complete. */
 
-.together, .together + .folds { --ground: #1C2A5E; --ink: #FFE9B0; --quiet: #16224E; --accent: #F9C22E; }
+.together, .together + .folds { --ground: #1C2A5E; --ink: #FFE9B0; --paper: #AEB6DA; --pen: #101A3E; --quiet: #16224E; --accent: #F9C22E; }
 .together { --clear: 0; }
 
 .scene { grid-area: scene; position: relative; min-height: 28rem; margin: .625rem var(--side) 0; }

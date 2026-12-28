@@ -1,7 +1,7 @@
 /* Experiment 4: three figures side by side, and below them the nine regions, each with the figure that is left without
    it. Whoever steps aside becomes a shadow. */
 
-.hospital, .hospital + .folds { --ground: #1B5596; --ink: #FFF6E0; --quiet: #0F3866; --accent: #F9C22E; }
+.hospital, .hospital + .folds { --ground: #1B5596; --ink: #FFF6E0; --paper: #A9C5E2; --pen: #0B2C52; --quiet: #0F3866; --accent: #F9C22E; }
 
 .court { grid-area: scene; display: grid; grid-template: "asked figures" auto "without without" 1fr "regions regions" auto / minmax(0, 1fr) minmax(0, 3fr); gap: 0 2.5rem; margin: 1rem var(--side) 0; }
 .court > p { text-wrap: pretty; }

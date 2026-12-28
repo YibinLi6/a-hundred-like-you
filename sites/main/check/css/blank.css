@@ -1,7 +1,7 @@
 /* What the public file has to leave out: class photographs on white paper, out of which people were
    cut, so that the paper shows. They hang side by side, on a phone one below the other. */
 
-.blank, .blank + .folds { --ground: #FFF; --ink: #1D1B2E; --quiet: #17807E; --accent: #17807E; }
+.blank, .blank + .folds { --ground: #FFF; --ink: #1D1B2E; --paper: #C6E2DE; --pen: #1D1B2E; --quiet: #17807E; --accent: #17807E; }
 .blank { grid-template: "top" auto "title" auto "do" auto "scene" minmax(16rem, 1fr) "note" auto / minmax(0, 1fr); }
 .blank > h2 { margin-right: var(--side); }
 .blank .do { margin: 1rem var(--side) 0; }

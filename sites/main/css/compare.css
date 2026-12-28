@@ -7,7 +7,7 @@
 .compared .t-label { margin-bottom: .75rem; }
 .sets { --lines: 1; }
 .sets li + li { margin-top: .15rem; }
-.set { --out: min(1rem, var(--side)); display: grid; grid-template: "n name" auto "n people" auto / 7.25rem minmax(0, 1fr); align-items: end; column-gap: 1.25rem; width: calc(100% + 2 * var(--out)); margin-inline: calc(-1 * var(--out)); padding: .7rem var(--out) .75rem; text-align: start; }
+.set { --out: min(1rem, var(--side)); display: grid; grid-template: "n name" auto "n people" auto / 7.25rem minmax(0, 1fr); align-items: end; column-gap: 1.25rem; width: calc(100% + 2 * var(--out)); margin-inline: calc(-1 * var(--out)); padding: .7rem var(--out) .75rem; border-radius: var(--cut-out); text-align: start; }
 .set > [aria-hidden] { display: contents; }
 .set b { grid-area: n; font: 700 5.25rem/.78 var(--display); letter-spacing: -.05em; text-align: end; }
 .set b.wordy { font-size: 1.6875rem; line-height: 1; letter-spacing: -.02em; }
@@ -33,9 +33,7 @@
 .compared .t-head span { display: block; }
 .compared .small { max-width: 44em; margin-top: 1rem; }
 
-/* While one of these groups stands on the stage, neither side of its switch is chosen. */
 .info .words.way-back { display: block; margin-block: -.65rem -.6rem; font-weight: 700; }
-.sides .switch:not(:has([aria-pressed="true"])) button + button { border-inline-start: var(--line) solid var(--ink); }
 
 .by { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1.5rem; margin-top: .5rem; }
 
