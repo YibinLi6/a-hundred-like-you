@@ -18,9 +18,9 @@ const does = (verbs, object) => `[${verbs}]${SOME}(?:${object})|(?:${object})[ä¹
 export const OTHER_LANGUAGES = {
   es: {
     goals: {
-      kneel: words("arrodill\\w*|de rodillas|hincar(?:me|se)"),
+      kneel: words("arrodill\\w*|de rodillas|hincar(?:me|se)|(?:tirar|sentar|echar)(?:me|se) (?:en|al) (?:el )?suelo"),
       pain: words("dolor\\w*|duelen?|doler"),
-      night: words("(?<!escaleras? (?:\\w+ ){0,3})dorm\\w*|duerm\\w*|noches?|sueno|(?:pego|pegar) ojo|me desvel\\w*"), // "subir la escalera para dormir" is about the stairs
+      night: words("(?<!escaleras? (?:\\w+ ){0,3})dorm\\w*|duerm\\w*|noches?|sueno|(?:pego|pegar) ojo|me desvel\\w*|despiert\\w*|despert\\w*|en vela"), // "subir la escalera para dormir" is about the stairs
       wash: words("duch\\w*|banar(?:me|se)|me (?:puedo|logro|consigo) (?:banar|lavar)|banera|lavar(?:me|se)|asear\\w*"),
       transport: words("coche|carro|autobus|bus|tren|metro|tranvia|taxis?"),
       walk: words("camin\\w*|anda(?:r|ndo)|no ando|ando (?:mal|poco)|pase(?:ar|o|os)|dar una vuelta|(?:dos|tres|cuatro) pasos|(?:cien|\\d+) metros|la esquina|(?:salir|salgo) de (?:la |mi )?casa|(?:salir|salgo) a la calle|perr[oa]|excursion\\w*|senderismo|caminatas?|golf|(?:a la|por la|en la) montana"),

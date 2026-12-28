@@ -20,6 +20,7 @@ const THEY = "(?:i|we|he|she|(?:my|our) (?:husband|wife|dad|partner|brother|sist
 const DOES_FOR_MONEY = [
   `(?:\\b${THEY} drives?|^(?:still )?drives) (?:(?:a|an|the) )?(?:(?!my|our|his|her|to|past|by|behind|pickup)\\w+ ){0,2}?(?:bus|buses|taxi|cab|lorry|lorries|trucks?|vans?|coaches|trams?|trains?|minibus|diggers?|forklift|hgv|artic|combine|ambulance|crane|dumper|uber|rig)\\b`,
   `(?:\\b${THEY} |^(?:still )?)(?:fits?|lays?|cleans?|paints?|builds?|cuts?|does|do|installs?|repairs?|fix|fixes|sells?|grooms?|shears?) ${NOT_AT_HOME}(?:\\w+ )?(?:kitchens|bathrooms|carpets|boilers|roofs|roofing|houses|offices|schools|holiday lets|hair|nails|gardens|fences|engines|cars|dogs|horses|sheep|security|deliveries|catering|weddings|funerals|removals|plastering|plumbing|electrics|bricklaying|waxing|massages?)\\b`,
+  `\\b${THEY} (?:unloads?|loads?|stacks?|packs?) (?:pallets|lorries|shelves|freight|containers)\\b`, `\\b${THEY} (?:braids?|plaits?) (?!my )(?:\\w+ )?hair\\b|\\b${THEY} (?:braids?|does? braids|does? weaves)\\b`,
   "\\b(?:im|i am|hes|he is|shes|she is|works?|working) in (?:the )?(?:construction|catering|retail|hospitality|trade|(?:building|motor) trade|(?:merchant )?navy|army|raf|air force|marines|military|police|fire service|nursing|education|farming|forestry|security|logistics|haulage|demolition)\\b",
   "\\b(?:(?:i|we|he|she) (?:still )?(?:do|does|work|works)|(?:im|i am|ive been|hes|he is|shes|she is) (?:still |back )?(?:doing|working|on)) (?:the |my |an? )?(?:early|late|night|day|back|twilight|morning|evening|weekend|graveyard|split|double|long) shifts?\\b",
   "\\b\\d+ (?:years?|yrs?) (?:(?:on|in|down|at) the (?:buses|trains|railways?|docks?|pits?|mines?|tools|(?:building )?sites?|roads|trawlers|boats|rigs|shop floor|force|police|fire service|army|navy|wards?|mill|factory)|(?:of )?(?:\\w+ )?(?:fixing|roofing|plastering|bricklaying|labouring|nursing|teaching|welding|scaffolding|farming|mining|decorating|plumbing|hairdressing|landscaping|catering|tiling|carpentry|joinery))\\b",
@@ -47,7 +48,10 @@ const RELATIVE = "(?:mum|mummy|mom|mam|mother|dad|daddy|father|gran|granny|grand
 const FOR_ANOTHER = long(new RegExp(`\\b(?:asking|writing|this is|its|filling (?:this|it) in|doing this|on behalf) (?:\\w+ ){0,2}?(?:for|of) (?!me\\b|myself\\b|work\\b)|^our (?!business|shop|farm)\\w+ (?:has|is|cant|needs|looks|wants|had|does|goes)\\b|\\b(?:for|about|of|with|asking) (?:my|our|a|an|the) (?:\\w+ ){0,2}${RELATIVE}\\b|\\b(?:my|our) (?:\\w+ )?${RELATIVE}s? (?:\\w+ )?(?:knees?|hips?|legs?|needs?|cant|cannot|\\d\\d|is (?:\\d\\d|in pain|waiting|on the)|has (?:a|got|been|both|had)|wants to|would like|walks|struggles)\\b|\\b(?:my|our) (?:boss|gaffer|manager|supervisor|foreman) (?:\\w+ ){0,3}?(?:is \\d\\d|has (?:a|got)|had (?:his|hers|a)|needs)\\b`));
 const THEIR_OWN = /\b(?:my|me|mi|this|both my) (?:\w+ ){0,2}(?:knees?|hips?|legs?)\b/;
 
-const isOver = once((sentence) => NOT_NOW.test(sentence)), isForAnother = once((all) => FOR_ANOTHER.test(all)), hasTheirOwn = once((all) => THEIR_OWN.test(all));
+// "My neighbour swears by hers. She's a midwife."
+const ANOTHER = long(/\b(?:(?:a|one|another) (?:\w+ )?(?:friend|mate|pal|neighbou?r|colleague|coworker|lady|man|guy|chap|bloke)|my (?:friend|mate|pal|neighbou?r|colleague|doctor|surgeon|physio))\b/), OF_THEM = /^(?:(?:and|but|so) )?(?:hes|he is|shes|she is)\b/;
+
+const isOver = once((sentence) => NOT_NOW.test(sentence)), hasAnother = once((all) => ANOTHER.test(all)), isForAnother = once((all) => FOR_ANOTHER.test(all)), hasTheirOwn = once((all) => THEIR_OWN.test(all));
 
 /**
  * Whether a folded clause tells of a job that the person with the hip or knee has now.
@@ -56,4 +60,4 @@ const isOver = once((sentence) => NOT_NOW.test(sentence)), isForAnother = once((
  * :param sentence: the sentence it stands in, folded: "we had the post office, standing all day" is over
  * :param all: the whole message, folded: "I'm a nurse, and it's for my mother" is not about work
  */
-export const tellsOfAJob = (clause, sentence = clause, all = sentence) => JOB.test(clause.replace(TRADES, TRADE)) && !isOver(sentence.replace(/\blollipop lady\b/g, TRADE)) && (!isForAnother(all) || /\b(?:hes|he is|shes|she is)\b/.test(clause) || hasTheirOwn(all));
+export const tellsOfAJob = (clause, sentence = clause, all = sentence) => JOB.test(clause.replace(TRADES, TRADE)) && !isOver(sentence.replace(/\blollipop lady\b/g, TRADE)) && !(OF_THEM.test(clause) && hasAnother(all)) && (!isForAnother(all) || /\b(?:hes|he is|shes|she is)\b/.test(clause) || hasTheirOwn(all));
