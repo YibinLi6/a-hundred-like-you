@@ -368,6 +368,7 @@ const sentences = {
 
   // The same for other people, and at four ages.
   "Why {1} and not {2}?": "为什么是{1}，不是{2}？", // not read yet
+  "Why {1} for you?": "为什么像您这样的人是{1}？", // not read yet
   "How was it for others?": "其他人怎么样？", // not read yet
   "See people who have one thing in common with you": "看看和您有一个共同点的人", // not read yet
   "See it at four ages": "看看四个年龄段的情况", // not read yet

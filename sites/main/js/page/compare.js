@@ -31,6 +31,12 @@ export function firstTitle(page, shown) {
     : t`How was it for others?`;
 }
 
+/** The same on the link to it. While other people stand on the stage, two numbers that are not theirs would look like a mistake. */
+const linkTitle = (page, shown, staged) =>
+  staged && shown.answer.steps[shown.step] && isAnother(shown)
+    ? forWhom(t`Why ${sayNumber(shown.answer.steps[shown.step].share)} for you?`, page.whose)
+    : firstTitle(page, shown);
+
 /**
  * Rows can come late, or be others all at once, and then everything below them moves. Whoever is there by then, with the
  * Tab key say, keeps their place in the window.
@@ -214,7 +220,7 @@ export function compare(page, { draw, toPart }) {
     element,
     /** The quiet link to this part, or null when there is nothing in it. */
     linkFor: (one) => {
-      fill(link, el("span", {}, firstTitle(page, visit.shown(one.id))));
+      fill(link, el("span", {}, linkTitle(page, visit.shown(one.id), staged)));
       return hasRows(one) && link;
     },
     /** Fetches the rows in good time, so that they are there when the answer is. */
