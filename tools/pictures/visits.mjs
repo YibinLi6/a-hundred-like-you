@@ -7,7 +7,7 @@ export const VISITS = {
   /** The first example on the page, from a woman with a disability who can't kneel. Our texts have the same one. */
   async answer(page) {
     await page.locator("#arrive textarea").fill(await page.locator("[data-example]").first().textContent());
-    for (const name of ["Find people like me", /^Next/, "No, not at all", "Most nights", "Yes", "A woman"]) await button(page, name).click();
+    for (const name of ["Find people like me", /^Yes, go on/, "No, not at all", "Most nights", "Yes", "A woman"]) await button(page, name).click();
     await button(page, /^Next: /).waitFor();
   },
 };

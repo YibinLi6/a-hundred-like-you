@@ -62,26 +62,33 @@ export function movement(world) {
     kept.visit.taps = [];
     const page = await openPage(t, world.sites, { still: false, kept, place: { scene: "heard" } });
     await page.locator("#heard .foot .btn").first().waitFor();
-    const { atOnce, frames } = await page.evaluate(async () => {
+    // A busy computer leaves out moments. So everything that moves is stopped here and set to one moment after the other.
+    const { atOnce, moments } = await page.evaluate(() => {
       const find = (what) => document.querySelector(what), state = () => ({
         ground: getComputedStyle(document.body).backgroundColor, ink: getComputedStyle(find("#about h1")).color,
         old: find("#heard").checkVisibility() && Number(getComputedStyle(find("#heard")).opacity), seen: Number(getComputedStyle(find("#about h1")).opacity),
       });
       find("#heard .foot .btn").click();
       const atOnce = { hidden: find("#heard").hidden, inert: find("#heard").inert, focus: document.activeElement === find("#about h1"), words: find("#about h1").textContent };
-      const frames = [], start = performance.now();
-      while (performance.now() - start < 700) {
-        await new Promise(requestAnimationFrame);
-        frames.push(state());
+      const moving = document.getAnimations(), moments = [];
+      for (const one of moving) one.pause();
+      for (let at = 0; at <= 500; at += 10) {
+        for (const one of moving) one.currentTime = at;
+        moments.push({ at, ...state() });
       }
-      return { atOnce, frames };
+      for (const one of moving) one.play();
+      return { atOnce, moments };
     });
     assert.deepEqual(atOnce, { hidden: true, inert: true, focus: true, words: "Can you kneel down and get up again now?" });
-    for (const [i, { ground, ink, seen, old }] of frames.entries()) {
-      if (seen > .5) assert.ok(contrast(ground, ink) >= 4.5, `frame ${i}: ${ink} on ${ground}`);
-      assert.ok(!(old > .3 && seen > .3), `frame ${i}: two titles at once`);
+    assert.equal(moments[0].old, 1, "the old words are still there");
+    assert.equal(moments[0].seen, 0, "the new ones aren't yet");
+    assert.notEqual(moments[0].ground, moments.at(-1).ground, "the ground changes");
+    for (const { at, ground, ink, seen, old } of moments) {
+      if (seen > .5) assert.ok(contrast(ground, ink) >= 4.5, `after ${at} ms: ${ink} on ${ground}`);
+      assert.ok(!(old > .3 && seen > .3), `after ${at} ms: two titles at once`);
     }
-    assert.equal(frames.at(-1).seen, 1);
+    assert.equal(moments.at(-1).seen, 1);
+    await page.waitForFunction(() => !document.documentElement.classList.contains("turning"));
     assert.equal(await page.locator("#heard").evaluate((old) => old.inert || old.classList.contains("went")), false, "it can't come back");
   });
 
