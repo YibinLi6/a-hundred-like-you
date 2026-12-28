@@ -64,7 +64,7 @@ export class SiteEngine extends Engine {
   /**
    * page.call(llm, call, { isTop, stopped })   runs one model call. stopped is a signal: nobody waits for
    *                                            this partner any more
-   * page.askPartner(info)                      "allow", "always" or "decline"
+   * page.askPartner(info)                      "allow" or "decline"
    * page.partnerReply({ base, network, request, text, error })   returns { text, failed }: what our agent reads, and
    *                                            whether the partner gave no answer. It can have one after an error
    * page.slots                                 { agent: [name] } its partners that only the page can name.

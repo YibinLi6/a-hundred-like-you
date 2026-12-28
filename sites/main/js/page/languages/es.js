@@ -81,7 +81,7 @@ const sentences = {
   "Run a desk of your own": "Lleve su propia página (en inglés)",
   "An AI finds the words.": "Una IA busca las palabras.",
   "It never counts.": "Los números no los pone ella.",
-  "It reads what you type and finds the questions that people were asked. It asks other websites only if you say yes, and you can read every word that went out.": "Lee lo que usted escribe y busca las preguntas que se hicieron a la gente. Solo pregunta a otras páginas web si usted dice que sí, y usted puede leer cada palabra que se envió.", // not read yet
+  "It reads what you type and finds the questions that people were asked. It asks other websites only if you say yes, and you read every word before it goes there.": "Lee lo que usted escribe y busca las preguntas que se hicieron a la gente. Solo pregunta a otras páginas web si usted dice que sí, y usted lee cada palabra antes de que se envíe.", // not read yet
   "The page looks for figures that it makes up, and crosses them out.": "La página busca las cifras que la IA se inventa y las tacha.", // not read yet
   "Play the AI and try to make it lie": "Haga usted de IA e intente que mienta (en inglés)",
   "Your website can ask, too.": "Su página web también puede preguntar.",
@@ -1282,7 +1282,6 @@ const sentences = {
   "Only these words go there.": "Solo se envían estas palabras.",
   "Send it": "Enviar",
   "Don't send": "No enviar",
-  "Send, and don't ask again today": "Enviar y no volver a preguntar hoy",
   "May the guide do this?": "¿Puede la guía hacer esto?",
   "Do it": "Sí, hacerlo",
   "Don't do it": "No hacerlo",

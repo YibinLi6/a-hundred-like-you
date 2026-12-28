@@ -474,7 +474,6 @@ svg, canvas, img { display: block; }
   .request:has(#request-why) .panel-body { gap: 1rem; }
   /* However long the words are, a yes or a no is always in reach. A grid would hold them back in their own row. */
   .request .panel-body { display: flex; flex-direction: column; }
-  .request .panel-body > .row { display: contents; }
   .talk li { grid-template-columns: minmax(0, 1fr); gap: 0; font-size: 1.3125rem; }
 }
 @media (max-width: 40rem) and (max-height: 45rem) { .caption { --caption-lines: 3; } }
