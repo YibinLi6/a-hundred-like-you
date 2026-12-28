@@ -8,6 +8,7 @@ section p { max-width: 34em; }
 .first .stack { padding-bottom: clamp(2.5rem, 6vw, 5rem); align-content: center; }
 .first svg { align-self: end; width: 100%; }
 .address { max-width: none; padding: 1rem 1.25rem; border-radius: var(--cut-out); background: var(--paper); color: var(--pen); overflow-wrap: anywhere; user-select: all; }
+.address span { display: inline-block; }
 [role="status"]:empty { display: none; }
 
 .sees { display: grid; grid-template-columns: minmax(0, 41.5%) minmax(0, 1fr); padding: 0; }
@@ -28,3 +29,4 @@ section p { max-width: 34em; }
   .first .stack { padding-bottom: 0; }
   .first svg { max-width: 22rem; justify-self: center; }
 }
+@media (max-width: 24rem) { .address { padding-inline: .75rem; font-size: 1.0625rem; } }

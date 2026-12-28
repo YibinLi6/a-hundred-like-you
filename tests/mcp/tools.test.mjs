@@ -228,7 +228,7 @@ test("nothing is logged, and nothing is kept", async () => {
 
 test("the page stands for itself, has no script from elsewhere, and says what reaches us", () => {
   const page = readFileSync(path.join(server.page, "index.html"), "utf8");
-  assert.ok(page.includes("http://ask.test/mcp"));
+  assert.ok(page.replace(/<\/?span>/g, "").includes(">http://ask.test/mcp</p>"));
   assert.doesNotMatch(page, /\{\w+\}/);
   assert.match(page, /What your assistant asks reaches our server/);
   assert.match(page, /We are not the NHS/);

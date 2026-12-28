@@ -76,10 +76,13 @@ async function buildPage({ origins, out }) {
     await cp(inRoot("shared", "ui", file), path.join(out, "ui", file));
   await cp(inRoot("tools", "favicon.ico"), path.join(out, "favicon.ico"));
   await cp(inRoot("tools", "not-found.html"), path.join(out, "404.html"));
-  const page = path.join(out, "index.html");
+  const page = path.join(out, "index.html"),
+    { protocol, host } = new URL(origins.ask);
+  // Where the address needs two lines, the second begins with the name of the server, and not after a hyphen.
+  const fill = { ...origins, address: `${protocol}//<span>${host}/mcp</span>` };
   await writeFile(
     page,
-    (await readFile(page, "utf8")).replace(/\{(main|ask|source)\}/g, (_, name) => origins[name]),
+    (await readFile(page, "utf8")).replace(/\{(main|address)\}/g, (_, name) => fill[name]),
   );
   await writeFile(path.join(out, "_headers"), headersFile());
 }
