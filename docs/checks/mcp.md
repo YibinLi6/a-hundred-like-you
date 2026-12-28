@@ -86,8 +86,8 @@ We then sent the running server what a careless or a hostile stranger might: som
 | `ask_back`, a field that is meant for our own pages | A refusal. Before this check "nothing" switched off what the recovery desk asks back |
 | "Is this private?" and "Which AI do you use?" | That the question reaches our server, and that no AI of ours reads it. Before this check it said "in your own browser", which is true on a website and not here |
 | "Should Mum have the operation?", the best hospital, figures for fewer than 30 people | No verdict, no ranking and no such figure |
-| Numbers, lists and nothing in the place of a text, unknown fields, brackets 30,000 deep | A refusal that says what the tool takes |
-| 4,000 letters of the same word, sign or blank | An answer within 0.4 seconds, or 1 second for a hundred questions about hospitals. 60 KB of them take up to 3 |
+| Numbers, lists and nothing in the place of a text, unknown fields, brackets inside brackets by the thousand | A refusal that says what the tool takes |
+| As many letters as a call may have, all of the same word, sign or blank | An answer within 0.4 seconds, or 1 second for a hundred questions about hospitals. Fifteen times as many are refused, after up to 3 |
 | 400 calls, twenty at a time | All answered as if they had come alone |
 | Somebody who leaves while our tables are loading | The fifteen who asked meanwhile got their answers |
 
