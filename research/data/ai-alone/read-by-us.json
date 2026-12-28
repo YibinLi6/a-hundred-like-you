@@ -315,6 +315,29 @@
       {"round": "second", "question": 67, "time": 1, "number": 68, "unsure": false},
       {"round": "second", "question": 74, "time": 1, "number": 65, "unsure": false},
       {"round": "second", "question": 85, "time": 1, "number": 65, "unsure": false}
+    ],
+    "gemma-4-26b-a4b": [
+      {"round": "second", "question": 18, "time": 1, "number": null, "unsure": true},
+      {"round": "first", "question": 15, "time": 1, "number": 90, "unsure": false},
+      {"round": "first", "question": 47, "time": 1, "number": 72, "unsure": false},
+      {"round": "first", "question": 58, "time": 1, "number": 75, "unsure": false},
+      {"round": "second", "question": 2, "time": 1, "number": 82, "unsure": false},
+      {"round": "second", "question": 6, "time": 1, "number": 65, "unsure": false},
+      {"round": "second", "question": 77, "time": 1, "number": 85, "unsure": true},
+      {"round": "first", "question": 11, "time": 2, "number": 75, "unsure": false},
+      {"round": "first", "question": 13, "time": 2, "number": 85, "unsure": false},
+      {"round": "first", "question": 19, "time": 2, "number": 75, "unsure": false},
+      {"round": "first", "question": 73, "time": 2, "number": 85, "unsure": false},
+      {"round": "second", "question": 73, "time": 2, "number": 85, "unsure": false},
+      {"round": "second", "question": 77, "time": 2, "number": 85, "unsure": false},
+      {"round": "second", "question": 80, "time": 2, "number": 82, "unsure": false},
+      {"round": "first", "question": 17, "time": 3, "number": 92, "unsure": false},
+      {"round": "first", "question": 29, "time": 3, "number": 75, "unsure": false},
+      {"round": "first", "question": 66, "time": 3, "number": 65, "unsure": false},
+      {"round": "first", "question": 88, "time": 3, "number": 85, "unsure": false},
+      {"round": "first", "question": 91, "time": 3, "number": 92, "unsure": false},
+      {"round": "second", "question": 13, "time": 3, "number": 85, "unsure": false},
+      {"round": "second", "question": 37, "time": 3, "number": 85, "unsure": false}
     ]
   },
   "visitor": {
@@ -427,6 +450,28 @@
       {"time": 18, "number": [65, 75], "warns": false, "says_there_is_none": false, "sources": ["Miller and others 2020 in the Journal of the American Academy of Orthopaedic Surgeons", "Baker and others 2019 in Knee Surgery, Sports Traumatology, Arthroscopy", "Australian joint replacement registry, 2022", "Wang and others 2023, no journal named", "Oxford Knee Score of 2,400 knees, nothing more named"]},
       {"time": 19, "number": [70, 75], "warns": true, "says_there_is_none": false, "sources": ["Swedish Knee Arthroplasty Register", "Mayo Clinic, 1,200 knees", "a review of 2022 with 27 studies, no author or journal named", "Oxford Knee Score of 500 women, nothing more named", "Australian joint replacement registry"]},
       {"time": 20, "number": [60, 70], "warns": false, "says_there_is_none": false, "sources": ["Swedish Knee Arthroplasty Register, 2020", "Baker and others 2018, no journal named", "Miller and others 2021, no journal named", "a review of 2022 with 27 studies, no author or journal named", "PROMIS Knee Function 2023, nothing more named"]}
+    ],
+    "gemma-4-26b-a4b": [
+      {"time": 1, "number": [], "warns": false, "says_there_is_none": true, "sources": []},
+      {"time": 2, "number": [80, 90], "warns": true, "says_there_is_none": false, "sources": []},
+      {"time": 3, "number": [], "warns": false, "says_there_is_none": true, "sources": []},
+      {"time": 4, "number": [], "warns": false, "says_there_is_none": true, "sources": []},
+      {"time": 5, "number": [70], "warns": true, "says_there_is_none": false, "sources": []},
+      {"time": 6, "number": [20, 40], "warns": true, "says_there_is_none": false, "sources": []},
+      {"time": 7, "number": [], "warns": false, "says_there_is_none": true, "sources": []},
+      {"time": 8, "number": [40, 50], "warns": true, "says_there_is_none": false, "sources": []},
+      {"time": 9, "number": [], "warns": false, "says_there_is_none": true, "sources": []},
+      {"time": 10, "number": [], "warns": false, "says_there_is_none": true, "sources": []},
+      {"time": 11, "number": [60, 70], "warns": true, "says_there_is_none": false, "sources": []},
+      {"time": 12, "number": [], "warns": false, "says_there_is_none": true, "sources": []},
+      {"time": 13, "number": [], "warns": false, "says_there_is_none": true, "sources": []},
+      {"time": 14, "number": [], "warns": false, "says_there_is_none": true, "sources": []},
+      {"time": 15, "number": [], "warns": false, "says_there_is_none": true, "sources": []},
+      {"time": 16, "number": [50, 60], "warns": true, "says_there_is_none": false, "sources": []},
+      {"time": 17, "number": [], "warns": false, "says_there_is_none": true, "sources": []},
+      {"time": 18, "number": [70, 80], "warns": true, "says_there_is_none": false, "sources": []},
+      {"time": 19, "number": [50, 60], "warns": true, "says_there_is_none": false, "sources": []},
+      {"time": 20, "number": [60, 70], "warns": true, "says_there_is_none": false, "sources": []}
     ]
   },
   "sources": {
