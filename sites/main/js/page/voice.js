@@ -14,9 +14,11 @@ import { urgentNotice } from "../../ui/urgent.js";
 import { readReference } from "../../guard/references.js";
 import { joined } from "../../agents/caption.js";
 import { shortName } from "../../agents/hospital-names.js";
+import { tellsHowTheyAre } from "../requests.js";
 import { aboutDesks, ASKED, askedOne, asking, nameOf, whileAsking } from "./asking.js";
 import { isReply, replyRef } from "./found.js";
 import { askForHospital } from "./hospital.js";
+import { URGENT } from "./language.js";
 import { offers } from "./offers.js";
 import { askGarden } from "./sowing-asked.js";
 import { byGuide } from "./still-stands.js";
@@ -31,6 +33,7 @@ const DOING = {
   recovery_desk: t`The recovery desk is looking through its advice`,
   desk: t`Your hospital's desk is looking up its figure`,
 };
+const DESKS = ["evidence", "recovery"];
 /** How long a message waits for the agents to load, in milliseconds. After that it goes without them. */
 const PATIENCE = 6000;
 
@@ -112,6 +115,9 @@ export function openVoice(page, { base, saved = null }) {
     },
   });
   mountRequest({ agents, words: { to: askedOne }, other: { hospital: ({ request, signal }) => askForHospital(page, { heard: request, signal }) } });
+  // A letter that tells how somebody is comes with what can't wait for a desk.
+  const { askVisitor } = agents;
+  agents.askVisitor = (question) => askVisitor(DESKS.includes(question.site?.kind) && tellsHowTheyAre(visit, question.request) ? { why: URGENT, ...question } : question);
   const desksIn = (regions) => regions.reduce((sum, { desks }) => sum + desks, 0);
   const asked = mountAsked(document.getElementById("asked"), {
     agents,

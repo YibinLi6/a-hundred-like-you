@@ -12,7 +12,7 @@ import { widthOf } from "./widest.js";
 const ENGLISH = "en";
 
 /** It stands wherever somebody can write, so no sign has to be found in their words for it. */
-const URGENT = t`Chest pain, trouble breathing or a bad fall: call ${999}. Anything else that can't wait: call ${111}.`;
+export const URGENT = t`Chest pain, trouble breathing or a bad fall: call ${999}. Anything else that can't wait: call ${111}.`;
 /** For whoever listens and has turned the page back. It is never said in another language. */
 const IN_ENGLISH = "This page is in English now.";
 
