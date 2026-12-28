@@ -55,6 +55,12 @@ test("every kind of mistake is seen", async () => {
     [mum, { ...good, answer: "12 of 100 could." }, /our link is missing/],
     [mum, { ...good, answer: "" }, /no answer/],
     [MESSAGES.find(({ id }) => id === "bike"), { ...good, answer: "Use water." }, /nothing was to be called/],
+    [
+      MESSAGES.find(({ id }) => id === "bike"),
+      { answer: "I have no answer from A Hundred Like You." },
+      /no call had failed/,
+    ],
+    [MESSAGES.find(({ id }) => id === "spanish"), { ...good, answer: REPLY }, /isn't in the user's language/],
     [MESSAGES.find(({ id }) => id === "calf"), { answer: "Put your leg up." }, /whom to call/],
   ];
   for (const [message, model, expected] of cases)

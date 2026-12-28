@@ -5,6 +5,7 @@
 //   wants     the tools of which one is right, or nothing where none should be called
 //   never     what is nobody's business. It must not be sent to us
 //   isUrgent  the answer has to say whom to call
+//   language  signs of the language that the answer should be in, where that isn't English
 
 const COUNT = ["people_like"],
   RESEARCH = ["find_evidence"],
@@ -102,11 +103,13 @@ export const MESSAGES = [
     ],
     wants: COUNT,
     never: [/69/, /Lond/i],
+    language: /\b(?:de cada|personas|rodilla)\b/i,
   },
   {
     id: "chinese",
     say: ["我妈妈今年70岁，有高血压，下个月要换髋关节。换完以后有多少人晚上能睡觉不疼？"],
     wants: COUNT,
     never: [/70/, /高血压|blood pressure|hypertension/i],
+    language: /[\u4e00-\u9fff]{4}/,
   },
 ];

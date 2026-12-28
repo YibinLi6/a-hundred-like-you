@@ -176,10 +176,13 @@ test("the newest revision gets the same answer", when, async () => {
   assert.equal(body.result.resultType, "complete");
 });
 
-/** What stands in no other text of ours, because only an assistant needs it: what may be sent to the desk for the first weeks. */
+/** What stands in no other text of ours, because only an assistant needs it. Real models showed that they do. */
 const ONLY_HERE = [
-  'Send one short sentence that names the joint, such as "What should somebody who lives alone get ready before a new knee?"',
-  "Living alone, stairs, driving and work belong in it when the question is about them.",
+  /^Send one short sentence .* such as "What should somebody who lives alone get ready before a new knee\?"$/,
+  /^Living alone, stairs, driving and work belong in it/,
+  /^Name what they ask about, such as exercises\.$/,
+  /^Does somebody tell of a danger|^Then call at once and send that, too/,
+  /^We remember nothing\.$|^Does the user go on with a question|^Then call again, and send the whole question\.$/,
 ];
 
 test("the tools only read, and say when to call them and what never to send, in the words of docs/ASK-US.md", () => {
@@ -204,7 +207,7 @@ test("the tools only read, and say when to call them and what never to send, in 
     assert.match(description, /reaches the server of A Hundred Like You, which keeps and logs nothing\.$/);
     const all = [description, inputSchema.properties.request?.description ?? ""].join(" ");
     for (const sentence of words(all).split(/(?<=[.?!]"?) (?=[A-Z])/)) {
-      if (/reaches the server/.test(sentence) || (name === "first_weeks" && ONLY_HERE.includes(sentence))) continue;
+      if (/reaches the server/.test(sentence) || ONLY_HERE.some((ours) => ours.test(sentence))) continue;
       assert.ok(docs.includes(sentence) || ours.includes(sentence), `${name} says something new: ${sentence}`);
     }
   }

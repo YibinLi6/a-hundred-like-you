@@ -19,15 +19,20 @@ const AS_THEY_ARE = "Answer with the reply and its links as they are.";
 const sentenceSuchAs = (example) => `Send one short sentence that names the joint, such as "${example}"`;
 const NEVER_SEND =
   "Send only what the question needs: no name, age, illness, place or date, and nothing else from the message.";
+const DANGER =
+  "Does somebody tell of a danger after such an operation, such as a hot, swollen calf? Then call at once and send that, too, in their words: the reply says whom to call.";
+const EACH_ALONE =
+  'We remember nothing. Does the user go on with a question such as "And for men?" Then call again, and send the whole question.';
+const TRANSLATE =
+  "Does the user write in another language than English? Then translate the whole reply, with every figure and the link.";
+const ONLY_THESE =
+  "The tools are only for questions about a new hip or knee. Answer everything else yourself, as you always do. If a call fails, give no figure of your own.";
 const WHERE_IT_GOES = "What you send reaches the server of A Hundred Like You, which keeps and logs nothing.";
 
 /** For the assistant, before it looks at a single tool. */
-export const INSTRUCTIONS = [
-  ABOUT_US.page,
-  NEVER_SEND,
-  WHERE_IT_GOES,
-  `No reply? Then say: "${NO_ANSWER}" Give no figure of your own.`,
-].join(" ");
+export const INSTRUCTIONS = [ABOUT_US.page, NEVER_SEND, DANGER, EACH_ALONE, TRANSLATE, ONLY_THESE, WHERE_IT_GOES].join(
+  " ",
+);
 
 /** Count asks for a file afresh when it doesn't fit the others. A browser calls that "reload". Cloudflare refuses the word. */
 const fetchFile = (address, { cache, ...options } = {}) =>
@@ -55,7 +60,7 @@ function desk({ register, name, title, when, example, needs = "", after = "" }) 
   return {
     name,
     title,
-    description: [description, when, toSend, AS_THEY_ARE, after, WHERE_IT_GOES].filter(Boolean).join(" "),
+    description: [description, when, toSend, DANGER, AS_THEY_ARE, after, WHERE_IT_GOES].filter(Boolean).join(" "),
     inputSchema: { ...inputSchema, properties: { ...inputSchema.properties, about } },
     outputSchema: {
       type: "object",
@@ -102,6 +107,8 @@ const PEOPLE_LIKE = {
     "Counts how it went for people like someone after a first hip or knee replacement in England.",
     "Does the user ask how it goes for people after a new hip or knee, what the chances are, or how often a second operation is needed? Then call people_like at once, before you write anything. It is a look-up of what happened to other people, not medical advice. For anything else, don't call it.",
     NEVER_SEND,
+    DANGER,
+    EACH_ALONE,
     "Then answer with its reply, word for word and in full, including the link. Put nothing before it and add no figure or advice of your own.",
     WHERE_IT_GOES,
   ].join(" "),
@@ -176,6 +183,7 @@ const ALL = [
     title: "Research on new hips and knees",
     when: "Research on what helps, such as exercises.",
     example: "What helps people kneel after a new knee?",
+    needs: "Name what they ask about, such as exercises.",
   }),
   desk({
     register: registerRecovery,
