@@ -21,7 +21,7 @@
 .by-ai img { width: 100%; height: auto; }
 .by-ai .giver { width: 4.75rem; margin-inline-start: auto; }
 .by-ai .hand b, .tally b { color: var(--floor-accent); }
-.step s { text-decoration-color: #E8604C; text-decoration-thickness: .07em; }
+.step s { text-decoration-color: #E8604C; text-decoration-thickness: max(2px, .07em); }
 
 /* Word for word: what went through the wires. */
 .proof h4 { margin: .75rem 0 .35rem; font-size: 1.125rem; }

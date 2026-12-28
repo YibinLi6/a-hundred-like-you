@@ -51,6 +51,7 @@ export class Story {
     agents.on("asks-back", ({ entry: { id, asks: { question, state } } }) => {
       if (["sent", "yes", "no"].includes(state) && !this.notes.some(({ back }) => back?.id === id)) this.#note({ back: { id, question, isSent: state === "sent" } });
     });
+    agents.on("change", ({ transcript }) => { if (transcript) this.notes = []; }); // they start again
     visit.on("read", ({ goals, refused, by }) => {
       const known = new Set(this.notes.flatMap(({ read }) => read?.goals.map(({ id }) => id) ?? [])), isNew = ({ id }) => !known.has(id);
       if (goals.some(isNew) || refused.length) this.#note({ read: { goals: goals.filter(isNew), refused, by } });
@@ -99,8 +100,8 @@ export class Story {
  * The story as steps: { steps, more, hasAi }. A step is { who: "you"|"ai"|"page", acts: [{ did, … }] }, and one of an AI
  * also has `agent`, `ms`, and `site`, the entry of the log for another website whose agent it was. An act that has an
  * `entry` can be shown word for word: what the log has of it, and in `made` what became of that on the page, as far as
- * something did: { line } with the parts the visitor read, { read } as in a note, or { sent } with entries of the log. `more` are the
- * steps that are too many to be in sight, in groups that go behind the step with the number `after`:
+ * something did: { line } with the parts the visitor read, { read } as in a note, or { sent } with entries of the log.
+ * `more` are the steps that are too many to be in sight, in groups that go behind the step with the number `after`:
  * [{ after, questions, steps }]. `questions` is how many questions to the guide are in there.
  */
 export function storyOf({ notes, transcript, log }) {
@@ -135,7 +136,7 @@ export function storyOf({ notes, transcript, log }) {
 
   const tellCall = (entry) => {
     const { agent, job, ms = 0, reply, failed } = entry, by = { agent, ms };
-    if (hosts.has(hostOf(entry.site)) || !isOver(entry)) return;
+    if (hosts.has(hostOf(entry.site)) || !isOver(entry)) return; // that one belongs to another website: see tellPartner
     if (failed && job !== "aside") return step("ai", { did: "failed", why: failed }, by);
     const act = { entry, made: {} };
     if (job === "translation") return step("ai", turn.translated = { did: "translated", ...act }, by);
@@ -159,7 +160,8 @@ export function storyOf({ notes, transcript, log }) {
     }
     for (const act of [turn.answer, turn.translated]) if (act) act.made.line ??= parts;
     const struck = parts.filter(({ type }) => type === "struck").map(({ text: words, why }) => ({ text: words, why })), figures = parts.filter(({ type }) => type === "number").length;
-    if (struck.length || (turn.answer && !turn.answer.entry.isUnsaid && figures)) step("page", { did: "filled in", figures, struck });
+    const named = turn.answer && !turn.answer.entry.isUnsaid ? figures : 0; // those that an AI has named, and not the page
+    if (struck.length || named) step("page", { did: "filled in", figures: named, struck });
     else if (turn.answer?.entry.isUnsaid) step("page", { did: "said instead" });
     else if (!turn.answer && !turn.hasBrought && !turn.hasRead) step("page", { did: "replied" });
   };

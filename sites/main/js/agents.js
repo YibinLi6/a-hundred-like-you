@@ -37,9 +37,9 @@ const NOTHING_NEW = { emergency: "no", joint: "not said", goals: [], unasked: []
 /**
  * It has three more events than the others: "offers", when the guide offers to ask something else, "asks-back", when
  * there is news about what a desk asks back, and "decided", when the visitor has said yes or no to an offer:
- * { yes, sites: [{ kind, name }], quotes }, where quotes are what they had written that it is about. A turn has one more part when the guide has offered to have studies looked
- * up: `studies`, as StudiesAsked.next() returns it. And it has one when the guide has offered to ask Sow Clock for its
- * list: `sowing`, as Neighbours.offer has it.
+ * { yes, sites: [{ kind, name }], quotes }, where quotes are what they had written that it is about. A turn has one more
+ * part when the guide has offered to have studies looked up: `studies`, as StudiesAsked.next() returns it. And it has one
+ * when the guide has offered to ask Sow Clock for its list: `sowing`, as Neighbours.offer has it.
  */
 export class VisitAgents extends Agents {
   #visit;

@@ -842,7 +842,7 @@ export class Agents extends Emitter {
     await whenReady();
     if (said && this.#mayStand(said, turn)) return this.#leavesAlone(said, turn) ? joined([said, notHarmless(this.#language?.code)]) : said;
     const instead = this.#instead(said, turn);
-    const entry = instead && this.log.findLast(({ kind, reply }) => kind === "model" && reply?.text === content);
+    const entry = instead && this.log.findLast(({ kind, reply }) => kind === "model" && reply?.text && !reply.calls.length);
     if (entry) entry.isUnsaid = true; // the visitor never gets to read it
     return this.#inTheirLanguage({ text: instead ?? said }, { ask, turn });
   }

@@ -17,7 +17,7 @@ import { DESKS, forWhom } from "./wording.js";
 const WHO = { you: t`You`, ai: t`An AI`, page: t`This page` };
 /** What each of the three does here, whatever happens in a visit. */
 const DOES = { you: t`write, tap and allow`, ai: t`reads and answers`, page: t`checks, counts and crosses out` };
-const NO_AI = t`No AI took part. The page went by the words it knows.`;
+const NO_AI = { wrote: t`No AI took part. The page went by the words it knows.`, tapped: t`No AI took part.` };
 const OURS = { goal_finder: t`Goal finder`, sheet_writer: t`Sheet writer`, guide: t`Guide` };
 /** Whom our guide can ask, by the names of its tools. */
 const ASKS = { ...DESKS, my_hospital_desk: t`the desk for your hospital`, goal_finder: t`the goal finder`, sheet_writer: t`the sheet writer` };
@@ -27,7 +27,7 @@ const ENOUGH = 120;
 const start = (text) => (text.length <= ENOUGH ? text : `${text.slice(0, text.lastIndexOf(" ", ENOUGH) + 1 || ENOUGH).replace(/[\s.,;:…]+$/, "")}…`);
 
 const line = (...words) => el("p", {}, words);
-const inTurn = (...sentences) => line(sentences.filter(Boolean).map((sentence, i) => [i > 0 && SPACE, sentence]));
+const inTurn = (...sentences) => sentences.some(Boolean) && line(sentences.filter(Boolean).map((sentence, i) => [i > 0 && SPACE, sentence]));
 const theirs = (quote) => el("q", { dir: "auto", lang: langOf(quote) }, start(quote));
 const quoted = (quotes) => list(quotes.map((quote) => t`“${start(quote)}”`));
 const large = (...words) => el("p", { class: "t-sub" }, words);
@@ -101,7 +101,7 @@ function doneByPage(act, page, before) {
     case "asked": return inTurn(t`Asked ${DESKS[act.entry.whose] ?? act.entry.site}, without an AI.`, ...brought(act, { some: (cards, all) => t`It sent ${cards} of its ${all} cards.`, none: t`It has no card on this.` }));
     case "filled in": return [
       struck.length > 0 && [large(struck.map(({ text }, i) => [i > 0 && COMMA, el("s", {}, start(text))])), line(t`Crossed out: ${list([...new Set(struck.map(({ why }) => why))].map((why) => t(why)))}.`)],
-      figures > 0 && line(figures === 1 ? t`Put in the figure.` : t`Put in ${figures} figures.`),
+      figures > 0 && line(figures === 1 ? t`Put in the figure itself. The AI only wrote its name.` : t`Put in ${figures} figures itself. The AI only wrote their names.`),
     ];
     case "said instead": return line(t`Did not let that stand, and used words of its own.`);
     default: return line(t`Answered by itself, without an AI.`);
@@ -118,7 +118,7 @@ const link = (href) => el("a", { href, target: "_blank", rel: "noopener noreferr
 /** What became of an AI's words on the page. */
 function madeOf({ line: said, read, sent = [] }, page, card) {
   if (read) {
-    const goals = read.goals.map(({ quote, question }) => [t`“${start(quote)}”`, COMMA, question ? t(page.visit.questions.get(question).name) : t`which nobody was asked about`]);
+    const goals = read.goals.map(({ quote, question }) => [t`“${start(quote)}”`, COMMA, question ? el("b", {}, t(page.visit.questions.get(question).name)) : t`which nobody was asked about`]);
     return el("ul", {}, goals.map((words) => el("li", {}, words)), read.refused.map(({ quote, why }) => el("li", {}, el("s", {}, t`“${start(quote)}”`), COMMA, why === NEVER_WRITTEN ? t`which you never wrote` : t`left out`)));
   }
   if (said) return el("p", { dir: "auto" }, nodesOf(said, { card }));
@@ -139,12 +139,12 @@ function wordForWord({ entry, made }, page, card) {
 function exchangeWith({ entry }, page) {
   const { what, reply, from, byCode } = entry, { answered = 0 } = page.story.notes.findLast(({ tapped }) => tapped)?.tapped ?? {};
   const wrote = page.voice.agents.transcript.filter(({ who, text }) => who === "visitor" && !what.includes(text));
-  const kept = [answered > 0 && t`your answers about yourself`, wrote.length > 0 && t`the rest of what you wrote`].filter(Boolean);
+  const kept = [answered > 0 && t`what you tapped`, wrote.length > 0 && t`the rest of what you wrote`].filter(Boolean);
   return more(t`Word for word`,
     from && line(byCode ? t`This page asked at its address for other websites:` : t`This page fetched the file that describes its agents:`, SPACE, link(new URL(from).href)),
     headed(ASKED_WORDS.ai.out, exactly(what)),
     reply?.text && headed(ASKED_WORDS.ai.back, exactly(reply.text)),
-    kept.length > 0 && line(t`It was not sent ${list(kept)}.`));
+    kept.length > 0 && line(t`Not sent to it: ${list(kept)}.`));
 }
 
 /** One of the files that a figure was added up from. */
@@ -213,7 +213,8 @@ export async function drawStory(page, { card }) {
   if (steps.length === 0) return null;
   await Promise.all([complete(page, [...steps, ...more.flatMap((group) => group.steps)]), styles()]);
   const listOf = (some) => el("ol", { class: "relay" }, inPlace(some, some.map((step) => stepOf(page, step, nameOnly))));
-  const parts = [];
+  const parts = [], hasWritten = [...steps, ...more.flatMap((group) => group.steps)].some(({ acts }) => acts.some(({ did }) => did === "wrote"));
+  const noAi = !hasAi && NO_AI[hasWritten ? "wrote" : "tapped"];
   let from = 0;
   for (const { after, questions, steps: behind } of more) {
     if (after > from) parts.push(listOf(steps.slice(from, after)));
@@ -223,8 +224,8 @@ export async function drawStory(page, { card }) {
   if (steps.length > from) parts.push(listOf(steps.slice(from)));
   return el("div", { class: "story rule" },
     el("h3", { class: "t-sub" }, t`Who did what`),
-    el("div", { class: "hands", "aria-hidden": "true" }, Object.keys(WHO).map((who) => el("p", {}, el("b", { class: "t-say" }, WHO[who]), el("span", {}, who === "ai" && !hasAi ? NO_AI : DOES[who])))),
-    !hasAi && el("p", { class: "no-ai ears-wide" }, NO_AI),
+    el("div", { class: "hands", "aria-hidden": "true" }, Object.keys(WHO).map((who) => el("p", {}, el("b", { class: "t-say" }, WHO[who]), el("span", {}, (who === "ai" && noAi) || DOES[who])))),
+    noAi && el("p", { class: "no-ai ears-wide" }, noAi),
     parts);
 }
 

@@ -1277,8 +1277,8 @@ const sentences = {
   "Asked {1}, without an AI.": "问了{1}，没有用AI。", // not read yet
   "It sent {1} of its {2} cards.": "它从{2}张卡片中发来了{1}张。", // not read yet
   "It has no card on this.": "它没有这方面的卡片。", // not read yet
-  "Put in the figure.": "填上了数字。", // not read yet
-  "Put in {1} figures.": "填上了{1}个数字。", // not read yet
+  "Put in the figure itself. The AI only wrote its name.": "数字是本页自己填的。AI只写了它的名称。", // not read yet
+  "Put in {1} figures itself. The AI only wrote their names.": "{1}个数字是本页自己填的。AI只写了它们的名称。", // not read yet
   "Did not let that stand, and used words of its own.": "没有采用那些话，换成了自己的话。", // not read yet
   "Answered by itself, without an AI.": "自己回答了，没有用AI。", // not read yet
   "an AI": "AI", // not read yet
@@ -1294,9 +1294,10 @@ const sentences = {
   "In square brackets the AI names a figure that it doesn't have. This page put the figure in.": "方括号里是AI想用、但自己没有的数字的名称。数字是本页填上的。", // not read yet
   "This page asked at its address for other websites:": "本页是在它给其他网站用的地址上问的：", // not read yet
   "This page fetched the file that describes its agents:": "本页取来了描述它的智能体的文件：", // not read yet
-  "your answers about yourself": "您对自己情况的回答", // not read yet
+  "what you tapped": "您点选的内容", // not read yet
+  "No AI took part.": "没有用到AI。", // not read yet
   "the rest of what you wrote": "您写的其他内容", // not read yet
-  "It was not sent {1}.": "没有发给它的有：{1}。", // not read yet
+  "Not sent to it: {1}.": "没有发给它的有：{1}。", // not read yet
   "Where the figures come from": "数字从哪里来", // not read yet
   "The desks of {1}, all in one file:": "{1}的所有网页，都在一个文件里：", // not read yet
   "Adding them up needs no AI. The desks have agents, too, for questions in words.": "把它们加起来不需要AI。这些网页也有智能体，用来回答文字提问。", // not read yet

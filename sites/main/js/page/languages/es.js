@@ -1325,8 +1325,8 @@ const sentences = {
   "Asked {1}, without an AI.": "Preguntó a {1}, sin IA.", // not read yet
   "It sent {1} of its {2} cards.": "Envió {1} de sus {2} tarjetas.", // not read yet
   "It has no card on this.": "No tiene ninguna tarjeta sobre esto.", // not read yet
-  "Put in the figure.": "Puso la cifra.", // not read yet
-  "Put in {1} figures.": "Puso {1} cifras.", // not read yet
+  "Put in the figure itself. The AI only wrote its name.": "Puso ella misma la cifra. La IA solo escribió cómo se llama.", // not read yet
+  "Put in {1} figures itself. The AI only wrote their names.": "Puso ella misma {1} cifras. La IA solo escribió cómo se llaman.", // not read yet
   "Did not let that stand, and used words of its own.": "No lo dejó así y usó sus propias palabras.", // not read yet
   "Answered by itself, without an AI.": "Respondió por sí sola, sin IA.", // not read yet
   "an AI": "una IA", // not read yet
@@ -1342,9 +1342,10 @@ const sentences = {
   "In square brackets the AI names a figure that it doesn't have. This page put the figure in.": "Entre corchetes, la IA nombra una cifra que no tiene. Esta página puso la cifra.", // not read yet
   "This page asked at its address for other websites:": "Esta página preguntó en su dirección para otras páginas web:", // not read yet
   "This page fetched the file that describes its agents:": "Esta página descargó el archivo que describe sus agentes:", // not read yet
-  "your answers about yourself": "sus respuestas sobre usted", // not read yet
+  "what you tapped": "lo que tocó", // not read yet
+  "No AI took part.": "No participó ninguna IA.", // not read yet
   "the rest of what you wrote": "el resto de lo que escribió", // not read yet
-  "It was not sent {1}.": "No se le envió esto: {1}.", // not read yet
+  "Not sent to it: {1}.": "No se le envió: {1}.", // not read yet
   "Where the figures come from": "De dónde salen las cifras", // not read yet
   "The desks of {1}, all in one file:": "Las páginas de {1}, todas en un archivo:", // not read yet
   "Adding them up needs no AI. The desks have agents, too, for questions in words.": "Para sumarlas no hace falta IA. Esas páginas tienen también agentes, para preguntas con palabras.", // not read yet

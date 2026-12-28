@@ -263,6 +263,18 @@ export function guide(world) {
     assert.match(replies[1], /It answered: Nothing yet\.$/);
   });
 
+  test("an answer in Arabic begins on the right, and an English one with Arabic in it on the left", async (t) => {
+    const { model } = world.sites, side = (page) => page.locator("#guide .sub").evaluate((one) => getComputedStyle(one).direction);
+    model.when("شكرا جزيلا لك على كل هذا", () => ({ text: "عفوا، أنا هنا إذا احتجت إلى شيء آخر." }));
+    model.when("Thank you for your help with my garden.", () => ({ text: "You are welcome. In Arabic that is “عفوا”." }));
+    const page = await openPage(t, world.sites, { kept: visitWith(["knee-kneel"]), place: KNEELING });
+    for (const [words, begins, answer] of [["Thank you for your help with my garden.", "ltr", /عفوا/], ["شكرا جزيلا لك على كل هذا", "rtl", /احتجت/]]) {
+      await tell(page, words);
+      await page.locator("#guide .sub").getByText(answer).waitFor();
+      assert.equal(await side(page), begins, words);
+    }
+  });
+
   test("where the guide itself names a number to call, its words are not cut", async (t) => {
     const words = "Thank you, that is good to know."; // no desk has anything to say to that, and the guide answers by itself
     world.sites.model.when(words, () => ({ text: "For a wound that leaks or smells, or a calf that swells and hurts, call 111 at any time of the day or night. For pain in the chest or trouble with breathing, call 999." }));

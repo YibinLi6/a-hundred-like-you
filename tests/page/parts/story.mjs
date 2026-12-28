@@ -56,7 +56,7 @@ export function story(world) {
     // Each address there is one that this page has fetched, and it still has something.
     const desk = page.locator(`${STORY} .step`).filter({ hasText: "Brought" }).first();
     await desk.locator("summary").click();
-    assert.match(await desk.innerText(), /What went out\s+What should somebody who lives alone .*\s+What came back\s+[^]*It was not sent your answers about yourself and the rest of what you wrote\./);
+    assert.match(await desk.innerText(), /What went out\s+What should somebody who lives alone .*\s+What came back\s+[^]*Not sent to it: what you tapped and the rest of what you wrote\./);
     const files = await page.locator(`${STORY} .proof a`).evaluateAll((links) => links.map(({ href }) => href));
     assert.ok(files.some((href) => href === `${origins.recovery}/recovery.network.json`), files.join());
     assert.ok(files.some((href) => href.endsWith("/bundles/knee-kneel.bin")), files.join());
