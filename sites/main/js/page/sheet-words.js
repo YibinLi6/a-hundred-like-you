@@ -6,7 +6,7 @@ import { PERIOD, sayAnswer, sayChange } from "../../count/sentences.js";
 import { canSay, capital, inEnglish, moment, ours, SPACE, spokenNow, t, together } from "../../ui/translate.js";
 import { forEveryone } from "./facts.js";
 import { onPaper, sayGone } from "./studies-words.js";
-import { asMe, fromMe, lower, SAY, short, wentWrong } from "./wording.js";
+import { asMe, fromMe, lower, onlyClosest, SAY, short, wentWrong } from "./wording.js";
 
 /** The id of the one question that is the page's own: it is about what went wrong for some. */
 export const RISKS = "risks";
@@ -128,7 +128,7 @@ export function saySheet(visit, { lines, known = null, pain = null, whose = null
     gist: fromMe(counted.length > 0 ? t`What matters to me, and how it went for others after about six months` : t`What matters to me`, whose),
     goals: goals.map(({ quote, question }) => {
       const name = question && t(visit.questions.get(question).name);
-      return { quote: quote && t`“${quote}”`, name, title: quote ? "" : name, figure: figures.get(question) ?? null, uncounted: question ? "" : t`Nobody has counted this, so I am asking you.` };
+      return { quote: quote && t`“${quote}”`, name, title: quote ? "" : name, figure: figures.get(question) ?? null, closest: (question && onlyClosest(visit.standsFor(question))?.paper) ?? "", uncounted: question ? "" : t`Nobody has counted this, so I am asking you.` };
     }),
     everyone: all && {
       title: EVERYONE[joint],

@@ -20,7 +20,7 @@ function heard(goals, visit) {
   const isAsked = ({ quote, question }) => question || (!visit.joint && ["knee", "hip"].some((joint) => visit.finder.match(quote, joint).goals.some(({ strong }) => strong)));
   const asked = goals.filter(isAsked).map(({ quote, question }) => quote ?? visit.questions.get(question).name.toLowerCase());
   const never = goals.filter((goal) => !isAsked(goal));
-  const [closest] = never.flatMap((goal) => goal.closest);
+  const [closest] = never.flatMap((goal) => visit.closestFor(goal.id) ?? goal.closest);
   const next = !visit.joint ? say.whichJoint
     : visit.finder.isAboutTheChoice(latestWords(visit)) ? say.choice
       : closest ? say.closestTo(visit.questions.get(closest))

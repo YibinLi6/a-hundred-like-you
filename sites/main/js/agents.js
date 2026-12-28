@@ -2,11 +2,12 @@
 
 import { Agents } from "../agents/agents.js";
 import { SEARCH } from "../agents/bridge.js";
-import { gapAfter, joined, speaksOfData } from "../agents/caption.js";
+import { gapAfter, joined, sentencesOf, speaksOfData } from "../agents/caption.js";
 import { callsForHelp } from "../agents/help.js";
 import { languageNamed } from "../agents/language.js";
 import { goesFirst } from "../agents/language-files.js";
 import { isAdvice, notHarmless } from "../agents/no-advice.js";
+import { contentWords, hasWord } from "../agents/quotes.js";
 import { referencesIn } from "../guard/references.js";
 import { visitActions } from "./actions.js";
 import { AskedBack, settled } from "./asked-back.js";
@@ -106,7 +107,7 @@ export class VisitAgents extends Agents {
           if (speaksOfData(said)) return whatThisIs;
           if (isStruck("calm")) return notHarmless(finder.language);
           if (isStruck("praise")) return noRanking;
-          return isAdvice(said, { asked: finder.isAboutTheChoice(latestWords(visit)), language: finder.language, visitorText }) ? notOurs : null;
+          return takenForTheirs(visit, said) ?? (isAdvice(said, { asked: finder.isAboutTheChoice(latestWords(visit)), language: finder.language, visitorText }) ? notOurs : null);
         },
       },
       requests,
@@ -354,7 +355,13 @@ export class VisitAgents extends Agents {
   #onceInSight(words) {
     const { joint, finder } = this.#visit;
     this.unsaid = joint ? null : sentencesIn(finder.language).leaveOut;
-    return joint ? words : "";
+    return joint ? this.closest || words : "";
+  }
+
+  /** Which question the page goes on with in place of what nobody was asked about, or "": see Visit.closestFor. */
+  get closest() {
+    const visit = this.#visit, id = visit.goals.map((goal) => visit.closestFor(goal.id)).find(Boolean);
+    return id ? sentencesIn(visit.finder.language).closestTo(visit.questions.get(id)) : "";
   }
 
   /**
@@ -416,8 +423,8 @@ const cardsOf = (visit) => new Map([...visit.references().map((ref) => [ref, nul
 // reference where the figure stands, and it is the same for everybody.
 export function pageState(visit) {
   const { joint, goals, sheet } = visit.describe();
-  const goal = ({ id, quote, question, closest = [], state }) =>
-    `${id} "${quote ?? visit.questions.get(question).name}" ${question ?? `(nobody was asked; closest ${closest.join(", ") || "none"})`}${state === "kept" ? "" : " (not kept yet)"}`;
+  const goal = ({ id, quote, question, closest = [], only_closest_to: wish, state }) =>
+    `${id} "${quote ?? visit.questions.get(question).name}" ${question ?? `(nobody was asked; closest ${closest.join(", ") || "none"})`}${wish ? ` (only the closest question to ${wish}, which has no figure)` : ""}${state === "kept" ? "" : " (not kept yet)"}`;
   return [
     "The page right now, for you to know. The visitor sees it, so do not describe it.",
     `Joint: ${joint}. ${goals.length ? `Goals: ${goals.map(goal).join("; ")}.` : "No goals yet."}`,
@@ -436,7 +443,7 @@ function sentencesOnPage(visit) {
 
 function onScreen(visit) {
   const shown = visit.scene === "answer" && visit.shown(visit.question);
-  if (shown) return sentencesIn("en").figureOf(visit.questions.get(visit.question), shown.asked);
+  if (shown) return joined([sentencesIn("en").figureOf(visit.questions.get(visit.question), shown.asked), notTheirs(visit, visit.question)]);
   return {
     arrive: "the start, with a box for what they want to do again.",
     heard: "the goals, for them to keep or drop.",
@@ -446,10 +453,40 @@ function onScreen(visit) {
   }[visit.scene];
 }
 
+// The figure on stage can be that of the closest question to what they said. Nobody may take it for theirs.
+function notTheirs(visit, id) {
+  const wishes = visit.standsFor(id);
+  return wishes.length ? `That is only the closest question. ${sentencesIn("en").whatWasHeard([], wishes)} So never say this figure of that.` : "";
+}
+
+/** "hik" for "hike", "hikes" and "hiking". */
+const bare = (word) => (word.length > 4 ? word.replace(/(?:ing|ed|e?s|e)$/, "") : word);
+
+/**
+ * An AI can take the figure of the closest question for that of the wish itself: "[count:knee-walk] of 100 could go
+ * hiking", or "could do that". Returns what the page says instead, or null when the words may stand.
+ */
+export function takenForTheirs(visit, said) {
+  const { finder, joint, questions } = visit, heard = (text) => finder.readRequest(text.replace(/\[[^\]]*\]/g, ""), joint); // a reference names its question, too
+  const figures = (text) => referencesIn(text).filter(({ ref }) => /^(?:count|everyone):[\w-]+$/.test(ref));
+  for (const { ref, question: id } of figures(said)) {
+    const wishes = visit.standsFor(id);
+    if (!wishes.length) continue;
+    const say = sentencesIn(finder.language), question = questions.get(id), figure = say.figureOf(question, ref.startsWith("everyone:") ? "everyone" : "like_me");
+    const own = contentWords(figure), theirs = contentWords(wishes.join(" ")).filter((word) => !hasWord(own, word)), bareTheirs = theirs.map(bare);
+    const namesTheirs = (sentence) => heard(sentence).unasked.length > 0 || contentWords(sentence).some((word) => hasWord(theirs, word) || bareTheirs.includes(bare(word)));
+    const isOfTheirs = sentencesOf(said).some((sentence) => figures(sentence).some((one) => one.question === id) && namesTheirs(sentence));
+    const words = contentWords(said), saysWhat = heard(said).asked.includes(id) || own.filter((word) => hasWord(words, word)).length * 2 >= own.length;
+    if (isOfTheirs || !saysWhat) return joined([say.whatWasHeard([], wishes), figure]);
+  }
+  return null;
+}
+
 function forTheSheet(visit) {
+  const { goals } = visit.describe(), isClosest = (id) => goals.some((goal) => goal.id === id && goal.only_closest_to);
   return [
     `The visitor wrote: "${visit.words.join(" ").slice(0, 600)}"`,
     "The list:",
-    ...visit.material().map(({ id, about, asked, ask }) => `${id} | ${about}${asked ? "" : ", nobody was asked about this"} | ${ask}`),
+    ...visit.material().map(({ id, about, asked, ask }) => `${id} | ${about}${asked ? "" : ", nobody was asked about this"}${isClosest(id) ? ", only the closest question to what they said" : ""} | ${ask}`),
   ].join("\n");
 }

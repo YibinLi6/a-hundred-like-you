@@ -20,7 +20,7 @@ import { NEVER_TRIED, aboutTrying } from "./notes.js";
 import { onward } from "./onward.js";
 import { painLine } from "./pain.js";
 import { inShort, whom } from "./whom.js";
-import { forWhom, fromMe, lower, smooth } from "./wording.js";
+import { forWhom, fromMe, lower, onlyClosest, smooth } from "./wording.js";
 import { wrong } from "./wrong.js";
 
 /** No answer waits longer than this for people to come in, in milliseconds. The first ones are there by then, and whoever is still on their way does what the number says when they arrive. */
@@ -205,13 +205,14 @@ export function answer(page) {
     down.hidden = false;
     pain.draw(question);
     fill(next, ways(question));
-    fill(down, toLimits, others.linkFor(question), toCheck, toHelp, reader.button(mine.aloud));
+    const instead = onlyClosest(visit.standsFor(question.id))?.whole;
+    fill(down, toLimits, others.linkFor(question), toCheck, toHelp, reader.button(together(mine.aloud, instead)));
     drawBrought();
     const both = sides.hidden ? [chosen] : [chosen === "everyone" ? step : "everyone", chosen];
     first.classList.toggle("loss", both.some((side) => said(side).still)); // it needs more room, on both sides of the switch
     words = () => keepingRoom(question, both.map((side) => () => write(question, answer, side, people(side), said(side))));
     holdingFocus(words);
-    result.tell(together(mine.sentence, ...mine.others.map(({ text }) => text), mine.still, answer.regions.leftOut.length > 0 && mine.regions)); // whoever sees finds that beside the number
+    result.tell(together(mine.sentence, instead, ...mine.others.map(({ text }) => text), mine.still, answer.regions.leftOut.length > 0 && mine.regions)); // whoever sees finds that beside the number
     return { question, answer, chosen, counted: people(chosen), said: mine };
   }
 
@@ -237,6 +238,7 @@ export function answer(page) {
     result.write({
       share: ofHundred(group.share), of: said.among, what: said.what ?? t`${said.did}, ${said.when}.`, more: said.others.map(({ text }) => text).filter(Boolean),
       aside: aboutTrying(question) && NEVER_TRIED, loss: said.still, name: alike(), like: typeof side === "number" ? inShort(question, group) : null,
+      instead: onlyClosest(visit.standsFor(question.id)),
     });
     counted.draw(question, said);
     fill(sure, together(others.back, said.unused, giveOrTake(group), COUNTED));
