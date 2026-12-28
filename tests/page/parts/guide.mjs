@@ -834,9 +834,7 @@ export function guide(world) {
       await button(on);
       assert.deepEqual(await header(), without);
       // The first screen has other things beside the button. They have to stand as still.
-      await page.evaluate(() => {
-        location.hash = "#/arrive";
-      });
+      await page.goBack();
       await scene(page, "arrive");
       const again = await header();
       await page.evaluate((off) => {
