@@ -6,6 +6,7 @@ import { cp, mkdtemp, readFile, rm } from "node:fs/promises";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { setTimeout as sleep } from "node:timers/promises";
 import { agesFile } from "../../../tools/ages.mjs";
 import { buildDesks } from "../../../tools/build-desks.mjs";
 import { epochFile } from "../../../tools/epoch.mjs";
@@ -30,6 +31,19 @@ const TYPES = {
 const RULES = parseHeaders(headersFile());
 const SHARED = ["agents", "catalogue", "count", "crowd", "guard", "ui"];
 const RUNTIME = inRoot("vendor", "skills", "agentify-website", "runtime");
+
+/** What `read` gives, or nothing if there is no such file. Windows can keep a file for itself for a moment, say to look for viruses. */
+async function patiently(read) {
+  for (let i = 0; ; i += 1) {
+    try {
+      return await read();
+    } catch (error) {
+      if (["ENOENT", "ENOTDIR", "EISDIR"].includes(error.code)) return null;
+      if (i === 20) throw error;
+      await sleep(100);
+    }
+  }
+}
 
 /** The folder a path of the main site comes from, the way tools/build.mjs puts the site together. */
 function mainFile(pathname) {
@@ -80,7 +94,7 @@ export async function openSite({ port = 0 } = {}) {
       const fault = faults.get(address);
       const name = pathname.endsWith("/") ? `${pathname}index.html` : pathname;
       const found =
-        typeof fault === "number" ? null : Buffer.isBuffer(fault) ? fault : await read(name).catch(() => null);
+        typeof fault === "number" ? null : Buffer.isBuffer(fault) ? fault : await patiently(() => read(name));
       const headers = headersFor(RULES, pathname, {
         "Cache-Control": "no-store",
         "Content-Type": TYPES[path.extname(name)] ?? "application/octet-stream",

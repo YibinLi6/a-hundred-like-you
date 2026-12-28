@@ -977,6 +977,10 @@ export function first(world) {
   async function opening(t, sites, before, expected, options) {
     const page = await openPage(t, sites, { before, expected, whole: false, ...options });
     await page.locator("#arrive h1").waitFor();
+    // On a slow computer the words can stand there before the styles do.
+    await page.waitForFunction(() =>
+      [...document.querySelectorAll('link[rel="stylesheet"]')].every(({ sheet }) => sheet),
+    );
     return page;
   }
 }
