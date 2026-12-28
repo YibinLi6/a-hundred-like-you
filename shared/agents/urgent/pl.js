@@ -187,6 +187,7 @@ const names = {
   wrong: "coś poważnego", headOnThinners: "uderzenie w głowę przy lekach na rozrzedzenie krwi", bleeding: "krwawienie, które ktoś musi obejrzeć", coughingBlood: "kaszel z krwią", clot: "możliwy zakrzep",
   leg: "spuchnięta lub obolała noga", wound: "rana, która się sączy lub otwiera", hotJoint: "gorący, spuchnięty staw", chills: "gorączka z dreszczami", fever: "gorączka po operacji", newHipPain: "nagły, bardzo silny ból w nowym biodrze", suddenPain: "nagły, bardzo silny ból biodra",
   worse: "ból lub obrzęk, który po operacji się nasila", cantPee: "niemożność oddania moczu", knee: "kolano, które się blokuje lub nie trzyma", hurtInFall: "upadek po operacji", unsure: "niepewność, czy dzwonić pod 999",
+  legCantStand: "noga, na której nagle nie da się stanąć", // not read yet
 };
 const say = {
   start: "Wspomniany objaw: {sign}. Jeśli to dzieje się teraz,",
@@ -196,5 +197,6 @@ const say = {
   suddenPain: "proszę zadzwonić pod 999 lub jechać na ostry dyżur (A&E), jeśli to nowe biodro. Jeśli nie, proszę poprosić o pilną wizytę u lekarza (GP) lub zadzwonić pod 111.",
   end: "Ta strona może poczekać. Poza Wielką Brytanią proszę zadzwonić pod własny numer alarmowy.",
   alone: "W wiadomości jest coś ważnego: {sign}. Proszę nie zostawać z tym bez pomocy. Jeśli coś może się stać teraz, proszę od razu zadzwonić pod 999. Można też zadzwonić do Samaritans, 116 123, bezpłatnie, w dzień i w nocy, albo pod 111 i wybrać opcję zdrowia psychicznego (mental health).",
+  legCantStand: "proszę zadzwonić pod 999 lub jechać na ostry dyżur (A&E), jeśli to nowe biodro. Jeśli to kolano, proszę zadzwonić pod 111.", // not read yet
 };
 export default { words, names, say };

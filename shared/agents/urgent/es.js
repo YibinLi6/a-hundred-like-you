@@ -186,6 +186,7 @@ const names = {
   leg: "una pierna hinchada, caliente o con calambres", wound: "una herida que supura o se abre", hotJoint: "una articulación caliente e hinchada", chills: "fiebre con escalofríos", fever: "fiebre tras una operación",
   newHipPain: "un dolor muy fuerte y repentino en una cadera nueva", suddenPain: "un dolor muy fuerte y repentino en la cadera", worse: "dolor o hinchazón que va a peor tras la operación", cantPee: "no poder orinar", knee: "una rodilla que se bloquea o no aguanta el peso",
   hurtInFall: "una caída después de la operación", unsure: "que no sabe si llamar al 999",
+  legCantStand: "una pierna que de repente no aguanta el peso", // not read yet
 };
 const say = {
   start: "Ha mencionado {sign}. Si está pasando ahora,",
@@ -195,5 +196,6 @@ const say = {
   suddenPain: "llame al 999 o vaya a urgencias (A&E) si es una cadera nueva. Si no, pida una cita urgente con su médico (GP) o llame al 111.",
   end: "Esta página puede esperar. Fuera del Reino Unido, llame a su número de emergencias.",
   alone: "Ha escrito sobre {sign}. Por favor, no se quede sin ayuda. Si puede pasar algo ahora, llame al 999 de inmediato. También puede llamar a Samaritans, 116 123, gratis, de día y de noche, o al 111 y elegir la opción de salud mental (mental health).",
+  legCantStand: "llame al 999 o vaya a urgencias (A&E) si es una cadera nueva. Si es una rodilla, llame al 111.", // not read yet
 };
 export default { words, names, say };

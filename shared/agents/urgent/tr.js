@@ -187,6 +187,7 @@ const names = {
   headOnThinners: "kan sulandırıcı kullanırken başını çarpma", bleeding: "birinin görmesi gereken bir kanama", coughingBlood: "kan öksürme", clot: "olası bir kan pıhtısı", leg: "şişmiş ya da ağrıyan bacak",
   wound: "akan ya da açılan yara", hotJoint: "sıcak ve şişmiş eklem", chills: "titremeyle birlikte ateş", fever: "ameliyattan sonra ateş", newHipPain: "yeni kalçada ani ve çok şiddetli ağrı", suddenPain: "kalçada ani ve çok şiddetli ağrı", worse: "ameliyattan sonra artan ağrı ya da şişlik",
   cantPee: "idrar yapamama", knee: "kilitlenen ya da taşımayan diz", hurtInFall: "ameliyattan sonra düşme", unsure: "999'u arayıp aramama kararsızlığı",
+  legCantStand: "birden üzerine basılamayan bacak", // not read yet
 };
 const say = {
   start: "Yazdığınız belirti: {sign}. Bu şu anda oluyorsa",
@@ -196,5 +197,6 @@ const say = {
   suddenPain: "ve kalçanız yeniyse 999'u arayın ya da acil servise (A&E) gidin. Kalçanız yeni değilse aile hekiminizden (GP) acil randevu isteyin ya da 111'i arayın.",
   end: "Bu sayfa bekleyebilir. Birleşik Krallık dışındaysanız kendi acil numaranızı arayın.",
   alone: "Yazdıklarınızda şu var: {sign}. Lütfen bununla yalnız kalmayın. Şu anda bir şey olabilecekse hemen 999'u arayın. Samaritans'ı da 116 123'ten arayabilirsiniz, ücretsizdir ve gece gündüz açıktır. Ya da 111'i arayıp ruh sağlığı seçeneğini (mental health) seçin.",
+  legCantStand: "ve kalçanız yeniyse 999'u arayın ya da acil servise (A&E) gidin. Dizinizse 111'i arayın.", // not read yet
 };
 export default { words, short, names, say };

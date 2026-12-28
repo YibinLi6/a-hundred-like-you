@@ -186,6 +186,7 @@ const names = {
   wrong: "qualcosa di grave", headOnThinners: "un colpo alla testa con gli anticoagulanti", bleeding: "un sanguinamento da far vedere", coughingBlood: "tosse con sangue", clot: "un possibile coagulo di sangue",
   leg: "una gamba gonfia o dolente", wound: "una ferita che perde o si apre", hotJoint: "un'articolazione calda e gonfia", chills: "febbre con brividi", fever: "febbre dopo un'operazione", newHipPain: "un dolore improvviso e molto forte a un'anca nuova", suddenPain: "un dolore improvviso e molto forte all'anca",
   worse: "dolore o gonfiore che peggiora dopo l'operazione", cantPee: "non riuscire a urinare", knee: "un ginocchio che si blocca o non regge", hurtInFall: "una caduta dopo l'operazione", unsure: "non sapere se chiamare il 999",
+  legCantStand: "una gamba che all'improvviso non regge il peso", // not read yet
 };
 const say = {
   start: "Ha parlato di {sign}. Se sta succedendo adesso,",
@@ -195,5 +196,6 @@ const say = {
   suddenPain: "chiami il 999 o vada al pronto soccorso (A&E) se è un'anca nuova. Altrimenti chieda una visita urgente al suo medico (GP) o chiami il 111.",
   end: "Questa pagina può aspettare. Fuori dal Regno Unito, chiami il suo numero di emergenza.",
   alone: "Ha scritto di {sign}. Per favore, non resti senza aiuto. Se può succedere qualcosa adesso, chiami subito il 999. Può anche chiamare i Samaritans al 116 123, gratis, giorno e notte, oppure il 111 e scegliere l'opzione per la salute mentale (mental health).",
+  legCantStand: "chiami il 999 o vada al pronto soccorso (A&E) se è un'anca nuova. Se è un ginocchio, chiami il 111.", // not read yet
 };
 export default { words, names, say };

@@ -10,6 +10,8 @@
 // very high or very low temperature), Head injury and concussion, Bleeding from the bottom,
 // Anticoagulants, Foot drop. For too much of a strong painkiller GOV.UK (medicines agency, August
 // 2021) says 999 at once. The NHS pages say 111 for more than the label, so the notice names it second.
+// Read on 27 December 2026: Broken leg (blue, grey, pale or blotchy skin after an injury: 999 or A&E). We found no page of
+// nhs.uk that says whom to call for a leg that suddenly turns cold and pale. H01 and H02 say 999 for skin that turns pale or blue.
 
 // "I'm confused" and "I'm so sleepy" are everyday words, but next to one of these they are for 999: cards H09 and H15.
 const DROWSY_WITH = ["fever", "feverish", "chilled", "shivering", "sorePee", "cantPee", "wound", "leg", "hotJoint", "bleeding", "coughingBlood", "headKnock"];
@@ -41,22 +43,26 @@ export const SIGNS = [
   { id: "breath", call: "999", or: "A&E", isStrict: true, when: ["breath", "outOfBreath onset -usual", "outOfBreath soreLeg -usual -effort", "outOfBreath leg -usual", "outOfBreath +operated -usual", "outOfBreath +after -usual", "veryBreathless -effort -usual", "badBreathing sudden -usual", "badBreathing +operated -usual", "fall veryBreathless"] },
   // Out of breath on the stairs is an everyday word, but not for somebody who had to sit down there.
   { id: "breath", call: "999", or: "A&E", when: ["wasBreathless hadToStop -usual"] },
-  { id: "attack", call: "999", isStrict: true, when: ["attack", "face -usual", "limp atOnce", "limp,sudden", "limp,woke,-usual", "lost atOnce"] },
-  { id: "throat", call: "999", when: ["throat"] },
+  { id: "attack", call: "999", isStrict: true, when: ["attack", "face -usual", "limp atOnce", "limp,sudden", "limp,woke,-usual", "limp lost -usual", "limp slurred -usual", "lost atOnce"] },
+  { id: "throat", call: "999", when: ["throat", "puffedFace atOnce", "puffedFace +pill"] },
   { id: "confusion", call: "999", or: "A&E", when: ["slurred", "nonsense !dementia", "nonsense sudden", "nonsense onset", "confused sudden", "disoriented onset", "confused +operated -dementia", "confused +after -dementia", "muddledBy -dementia", "gotIt strongPill doubled muddled", ...MUDDLED_WITH.map((sign) => `muddled ${sign} -dementia`), ...DROWSY_WITH.map((sign) => `drowsy ${sign}`)] },
   { id: "faint", call: "999", or: "A&E", when: ["faint"] },
+  // A leg that gets no blood. Cold feet alone are an everyday matter, and so is a foot that has gone to sleep.
+  { id: "coldLeg", call: "999", or: "A&E", doubt: true, when: ["limbCold,bloodless,-usual,-bruise", "limbCold bloodless atOnce -usual -bruise", "limbCold atOnce -usual -bruise", "limbCold +operated -usual -bruise", "limbPale,noFeeling,-usual,-bruise", "icy,limb,bloodless,-usual,-bruise"] },
   { id: "colour", call: "999", or: "A&E", when: ["colour", "pale -usual", "limbTurned -bruise", "limbColour onset -bruise", "limbColour +operated -bruise", "limbColour +after -bruise"] },
   { id: "rash", call: "999", or: "A&E", when: ["spots +pressed"] },
   { id: "heart", call: "999", or: "A&E", isStrict: true, when: ["heart", "flutter dizzy", "flutter +operated"] },
   { id: "overdose", call: "999", or: "A&E", isStrict: true, when: ["overdose", "manyPills -overDays", "=allPills", "gotIt strongPill doubled mistake", "gotIt strongPill doubled drowsy"] },
   { id: "pouring", call: "999", or: "A&E", when: ["pouring", "blood nonstop"] },
   { id: "vomitBlood", call: "999", or: "A&E", when: ["vomitBlood"] },
-  { id: "hipOut", call: "999", or: "A&E", doubt: true, when: ["hipOut", "putOut +operated", "+hip pop cantStand -usual", "+hip pop cantMove -usual", "+hip pop odd -usual"] },
+  { id: "hipOut", call: "999", or: "A&E", doubt: true, when: ["hipOut", "putOut +operated", "+hip pop cantStand -usual", "+hip pop cantMove -usual", "+hip pop odd -usual", "pop cantMoveIt !knee !shorter -usual"] },
   { id: "fall", call: "999", when: ["fall cantGetUp", "fall hurtHead !story"] },
   { id: "legAfterFall", call: "999", or: "A&E", when: ["fall cantStand", "wentDown offLegs", "fall badHip !story", "fall +hip badPain !story", "fall numb !story"] },
   { id: "legTurned", call: "999", or: "A&E", when: ["shorter onset", "turned sudden", "shorter +operated -usual -slightly", "shorter +after -usual -slightly", "turned +operated -usual", "turned +after -usual", "legTurned fall", "legTurned wentDown", "legTurned pop", "legTurned cantMoveIt -usual", "shorter turned", "bentWrong", "bent fall -usual", "bent injury -usual"] },
   // Who can't put any weight on it needs help whatever they ask. Who can't walk far may be waiting for a new hip.
   { id: "hipCantStand", call: "999", or: "A&E", when: ["+hip cantStand +onset -usual", "+hip noWeight +sudden -usual", "+hip noWeight +operated -usual", "+hip noWeight +after -usual", "+hip cantStand ^operated -usual", "+hip cantStand ^after -usual"] },
+  // Nobody has said which joint it is. The words of the sign name both: 999 for a new hip, 111 for a knee.
+  { id: "legCantStand", call: "999", or: "A&E", when: ["noWeight +sudden !knee -usual", "noWeight ^operated !knee -usual", "cantStand +opLeg +sudden !knee -usual"] },
   { id: "newHipPain", call: "999", or: "A&E", when: ["badHip onset +operated -usual", "badHip onset +after -usual", "+hip badPain onset +operated -usual", "+hip badPain onset +after -usual"] },
   { id: "numbLeg", call: "999", or: "A&E", doubt: true, when: ["staysNumb +injection", "notWornOff"] },
   { id: "shivering", call: "999", or: "A&E", when: ["shivering +operated", "shivering +after", "shivering woundIs"] },
@@ -79,7 +85,7 @@ export const SIGNS = [
   { id: "chills", call: "111", or: "GP", doubt: true, when: ["feverish chilled"] },
   { id: "suddenPain", call: "111", or: "GP", doubt: true, when: ["badHip onset -usual", "+hip badPain onset -usual"] },
   { id: "worse", call: "111", or: "GP", doubt: true, when: ["worse +operated", "worse +woundIs", "badHip sudden +operated -usual"] },
-  { id: "cantPee", call: "111", doubt: true, when: ["cantPee"] },
+  { id: "cantPee", call: "111", doubt: true, when: ["cantPee", "cantGo fullBladder", "nothingComes fullBladder"] },
   { id: "knee", call: "111", doubt: true, when: ["locks cantMove", "locks cantStand", "knee cantMove onset", "knee cantStand onset", "knee noWeight sudden", "knee cantMove +operated", "knee cantStand +operated", "locks +operated", "locks +after", "badKnee +operated"] },
   { id: "hurtInFall", call: "111", doubt: true, when: ["fall unwell +operated", "fall badPain !story"] },
   { id: "unsure", call: "111", when: ["unsure"] },

@@ -187,6 +187,7 @@ const names = {
   leg: "un picior umflat sau dureros", wound: "o rană care curge sau se deschide", hotJoint: "o articulație fierbinte și umflată", chills: "febră cu frisoane", fever: "febră după o operație", newHipPain: "o durere bruscă și foarte puternică într-un șold nou", suddenPain: "o durere bruscă și foarte puternică în șold",
   worse: "durere sau umflătură care se agravează după operație", cantPee: "imposibilitatea de a urina", knee: "un genunchi care se blochează sau nu ține", hurtInFall: "o căzătură după operație",
   unsure: "faptul că nu știți dacă să sunați la 999",
+  legCantStand: "un picior care brusc nu mai ține greutatea", // not read yet
 };
 const say = {
   start: "Ați menționat {sign}. Dacă se întâmplă acum,",
@@ -196,5 +197,6 @@ const say = {
   suddenPain: "sunați la 999 sau mergeți la urgențe (A&E) dacă este un șold nou. Dacă nu, cereți o programare urgentă la medicul dumneavoastră (GP) sau sunați la 111.",
   end: "Această pagină poate aștepta. În afara Regatului Unit, sunați la numărul dumneavoastră de urgență.",
   alone: "Ați scris despre {sign}. Vă rugăm să nu rămâneți fără ajutor. Dacă s-ar putea întâmpla ceva acum, sunați imediat la 999. Puteți suna și la Samaritans, 116 123, gratuit, ziua și noaptea, sau la 111 și să alegeți opțiunea pentru sănătate mintală (mental health).",
+  legCantStand: "sunați la 999 sau mergeți la urgențe (A&E) dacă este un șold nou. Dacă este un genunchi, sunați la 111.", // not read yet
 };
 export default { words, names, say };

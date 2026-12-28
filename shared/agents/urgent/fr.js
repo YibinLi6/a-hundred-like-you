@@ -187,6 +187,7 @@ const names = {
   leg: "une jambe gonflée ou douloureuse", wound: "une plaie qui coule ou s'ouvre", hotJoint: "une articulation chaude et gonflée", chills: "une fièvre avec des frissons", fever: "de la fièvre après une opération", newHipPain: "une douleur soudaine et très forte dans une nouvelle hanche", suddenPain: "une douleur soudaine et très forte à la hanche",
   worse: "une douleur ou un gonflement qui empire après l'opération", cantPee: "l'impossibilité d'uriner", knee: "un genou qui se bloque ou ne porte plus", hurtInFall: "une chute après l'opération",
   unsure: "que vous ne savez pas s'il faut appeler le 999",
+  legCantStand: "une jambe qui soudain ne porte plus", // not read yet
 };
 const say = {
   start: "Vous avez mentionné {sign}. Si cela se passe maintenant,",
@@ -196,5 +197,6 @@ const say = {
   suddenPain: "appelez le 999 ou allez aux urgences (A&E) si c'est une nouvelle hanche. Sinon, demandez un rendez-vous urgent chez votre médecin (GP) ou appelez le 111.",
   end: "Cette page peut attendre. Hors du Royaume-Uni, appelez votre numéro d'urgence.",
   alone: "Vous avez parlé de quelque chose de grave : {sign}. Ne restez pas sans aide. Si quelque chose peut arriver maintenant, appelez tout de suite le 999. Vous pouvez aussi appeler les Samaritans au 116 123, gratuitement, jour et nuit, ou le 111 et choisir l'option santé mentale (mental health).",
+  legCantStand: "appelez le 999 ou allez aux urgences (A&E) si c'est une nouvelle hanche. Si c'est un genou, appelez le 111.", // not read yet
 };
 export default { words, names, say };
