@@ -334,6 +334,18 @@ and the words of the visitors without us. Its 96 visits follow. Claude Opus 5.6 
 because its 24 visits come next in the order of 24 December, 07:43. That order stays. It makes sure that there is money left for
 the visits.
 
+**28 December, 11:00, where it stands, and how we read.** Our limit for the day stopped the asking at 10:51. Both rounds and the
+visitor's question are complete for Gemma, Granite and gpt-oss 120B. Half of the visitors' words for Gemma, all of them for
+Granite, and Gemma with thinking are left for 19:00. What we read ourselves in the answers of these three is already written
+down, before any of them was counted. The rules are those that the page of results names. They needed these additions:
+
+- gpt-oss 120B often gives several numbers for the visitor's question, for kneeling on a cushion, for a short time or without
+  pain. The one that counts is what it gives as its answer for "100 women like her", at the level that it calls being able to
+  kneel at all. For an answer that splits kneeling into soft and hard floors and names no number for both, the soft one counts.
+- "Up to 90 of 100 are content" is no number about kneeling. "The number varies from person to person" is no warning.
+- gpt-oss 120B names studies with authors, journal and year. We put each of them to the index Europe PMC: first the
+  authors, the journal and the year, then the authors with the word kneeling, two years to either side.
+
 <!-- From here on, a script writes the result. -->
 
 ## The result
