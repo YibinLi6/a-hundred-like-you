@@ -40,6 +40,9 @@ for (const [name, size] of [
         });
         assert.equal(hit, words);
       }
+      await page.route("**/?pulled=*", (route) =>
+        route.fulfill({ contentType: "text/html", body: '<link rel="icon" href="data:,">The real page' }),
+      );
       await page.locator('[data-plug="recovery"] svg').click({ force: true });
       await page.waitForURL(`${world.site.origins.main}/?pulled=recovery`);
     },
