@@ -1138,6 +1138,26 @@ lines("conditions", "hip-stairs", [
   ["Other illnesses: 2 or 3.", "2+"],
   ["Only one other illness.", "1"],
   ["She has two sons and one other illness.", "1"],
+  // What is said of one illness goes for those beside it, and what may be denied is no yes.
+  ["No diabetes, asthma.", null],
+  ["No diabetes, asthma, cancer.", null],
+  ["Never had cancer, stroke, diabetes.", null],
+  ["No diabetes, has asthma.", "1"],
+  ["No diabetes, severe asthma.", "1"],
+  ["No diabetes. Asthma.", "1"],
+  ["Woman, 72, no disability, diabetes.", "1"],
+  ["Asthma, diabetes.", "2+"],
+  ["Family history of diabetes and stroke.", null],
+  ["Family history: diabetes, stroke.", null],
+  ["FH: diabetes, stroke.", null],
+  ["Diabetes and stroke run in her family.", null],
+  ["Family history of diabetes. She has asthma.", "1"],
+  ["She has diabetes and a family history of stroke.", "1"],
+  // An illness that somebody only "had", and nothing else is said of them: that is not who gets the new joint.
+  ["Her mother had diabetes and asthma.", null],
+  ["Her mother had diabetes and she has asthma.", "1"],
+  ["Her mother has diabetes and asthma.", "2+"],
+  ["My mother had asthma as a child and needs a new hip.", "1"],
 ]);
 
 // What somebody is afraid of, or asks about, is nothing that they have.
@@ -1150,6 +1170,8 @@ const ONLY_ASKED = {
     "She worries about a heart attack.",
     "She has been tested for diabetes.",
     "She works at a diabetes clinic.",
+    "She cares for people with diabetes.",
+    "She is a nurse for people with diabetes and asthma.",
   ],
   anxious: [
     "How many get depressed afterwards?",
@@ -1168,6 +1190,10 @@ const ONLY_ASKED = {
     "She worries about becoming disabled.",
     "Could it end in a disability?",
     "She lives in a house for disabled people.",
+    "Works with people with a disability.",
+    "She works with people who have a disability.",
+    "She teaches children with a learning disability.",
+    "She cares for a man with a disability.",
   ],
 };
 const ASKED_WITH_IT = {
@@ -1183,6 +1209,8 @@ const ASKED_WITH_IT = {
   ],
   disability: [
     ["How many people who have a disability can kneel after a new knee?", "yes"],
+    ["I work with a woman with a disability. How many can kneel after a new knee?", "yes"],
+    ["She works in a shop and has a disability. How many can kneel after a new knee?", "yes"],
     ["Would a woman with a disability kneel after a new knee?", "yes"],
     ["Could a disabled woman kneel after a new knee?", "yes"],
     ["Can I kneel after a new knee when I have a disability?", "yes"],

@@ -80,6 +80,9 @@ const SAME_ONE = /\b(?:is|am|im|was|been|be|hes|shes|as)(?: (?!(?:for|with|about
 const ASKER =
   /^ (?:(?:just|also|really|only|would|was|am|should|must|do|have|been|now|do not|dont) )*(?:wonder\w*|ask\w*|writ\w*|hop(?:e|ing)|know|think|suppose|believe|guess|curious|clarify|mention|say|add|appreciate|popp\w*|check\w*|heard|hear|read|saw|see|looks? after|cares? for|help|worry|worried|(?:want|like|love|need|trying) to (?:know|ask|hear|say|find))\b/;
 const DIED = /\b(?:died|dead|passed(?: away| on)?|lost (?:my|her|his|our))\b/;
+/** What nobody gets rid of. "Her mother had diabetes" is about somebody who is no more, and tells what runs in the family. */
+const HAD_FOR_LIFE =
+  /\bhad (?:\w+ ){0,2}?(?:diabetes|asthma|copd|emphysema|angina|hypertension|parkinsons?|multiple sclerosis|epilepsy|dementia|alzheimers?|arthritis|(?:high|raised) blood pressure|(?:heart|lung|kidney|liver) (?:disease|failure|trouble|problems?|conditions?))\b/;
 /** "Her husband does the shopping", "my wife puts them on for me": whoever helps is not the one it is about. */
 const WORKS =
   /^ (?:(?:always|usually|often|now|still|has to|must|will) )*(?:does|do|helps?|puts?|goes|carries|carry|buys?|fetch(?:es)?|brings?|washes|dresses|pushes|drives|looks? after|cares? for)\b/;
@@ -165,6 +168,7 @@ export class Cast {
   #called = new Map(); // name > the person it was first said of: "a friend of mine, Margaret"
   #askers = new Set(); // people who only ask: "a visitor asks about her husband"
   #askedFor = new Set(); // and whom they ask for
+  #remembered = new Set(); // people of whom it only says which illness they had
   #described = new Set(); // people of whom it says what they can do today, or that they get a new joint
   #isAlone; // true when no "Patient:" could be somebody else than who asks
   #first = new Map(); // person > the place of the first part that names them
@@ -201,6 +205,8 @@ export class Cast {
       const died = DIED.exec(part.text);
       const who = died && this.#mentions.get(part).findLast(({ start }) => start < died.index + died[0].length)?.who;
       if (who && who !== ME) this.#gone.add(who);
+      const had = this.#ownerAt(part, HAD_FOR_LIFE);
+      if (KIND.has(had?.id) && !had.helper) this.#remembered.add(had);
       const main = this.#mentions.get(part).findLast(({ beside }) => !beside);
       const today = able(part);
       for (const who of [today && this.#ownerOf(part, ...today), this.#ownerAt(part, GETS)])
@@ -473,6 +479,10 @@ export class Cast {
         return [at(part, OWN_JOINT), place && this.#ownerOf(part, ...place)];
       })
       .filter((who) => !had.includes(who));
+    const isOnlyRemembered = (who) =>
+      this.#remembered.has(who) &&
+      !this.#described.has(who) &&
+      parts.filter((part) => mainOf(part).includes(who)).length === 1;
     const rules = [
       parts.map((part) => at(part, LIKE)),
       getting.map((part) => this.#ownerAt(part, GETS)),
@@ -485,7 +495,14 @@ export class Cast {
     for (const rule of rules) {
       const found = new Set(
         rule.filter(
-          (who) => who && who !== PEOPLE_ASKED && who !== NOBODY && !who.helper && !this.#gone.has(who) && !isElse(who),
+          (who) =>
+            who &&
+            who !== PEOPLE_ASKED &&
+            who !== NOBODY &&
+            !who.helper &&
+            !this.#gone.has(who) &&
+            !isElse(who) &&
+            !isOnlyRemembered(who),
         ),
       );
       // "Her partner worries": that is still about her. But "A woman asks this. Her husband is disabled" could be about him.

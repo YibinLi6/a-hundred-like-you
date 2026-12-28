@@ -31,6 +31,7 @@ const IN_FULL = [
   [/\b(?:CHF|CAD|CHD|IHD)\b/g, "heart disease"],
   [/\bCVA\b/g, "stroke"],
   [/\bCKD\b/g, "kidney disease"],
+  [/\bFHx?\b/g, "family history"],
 ];
 
 export const inFull = (text) => IN_FULL.reduce((all, [short, full]) => all.replace(short, full), text);
