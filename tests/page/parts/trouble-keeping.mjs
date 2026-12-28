@@ -110,7 +110,7 @@ export function troubleKeeping(world) {
     await page.locator("#asked", { hasText: "1 website" }).waitFor(); // it counts as soon as the words are gone
     const calls = () => model.askedAbout(words);
     for (const end = Date.now() + 9000; !calls().some(({ tools }) => tools.includes("website_find_evidence")) && Date.now() < end;) await page.waitForTimeout(50);
-    const { length } = calls();
+    const length = calls().length + model.heardAbout(words).length;
     await page.reload();
     await ready(page);
     waiting.open();
