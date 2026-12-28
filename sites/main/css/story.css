@@ -1,0 +1,58 @@
+/* Who did what (js/page/story.js): the first part of "Who was asked". It comes while
+   the page is in use, so everything here stays inside .story. */
+
+.story { --gap: clamp(1.5rem, 3.5vw, 3.5rem); container-type: inline-size; }
+.story .hands { display: none; }
+.story .no-ai { margin-top: .5rem; }
+.story > details { margin-top: .5rem; }
+
+/* What tells the three apart is what a step is made of: a slip of paper, somebody who stands there, or type alone. */
+.story .relay { margin-top: 1.5rem; }
+.story .step { position: relative; padding-block: 0 1.75rem; font-size: var(--t-small); line-height: 1.35; }
+.story .step p + p { margin-top: .4rem; }
+.story .hand b { font: 640 var(--t-label)/1.12 var(--display); letter-spacing: -.01em; }
+.story .step .t-sub { line-height: 1.15; }
+.story .step .t-sub:not(.tally) + p { margin-top: .25rem; }
+.story .hand + .note { margin-top: .4rem; }
+.story .note { padding: .85rem 1.25rem 1rem; border-radius: var(--cut-sheet); background: var(--floor-paper); color: var(--floor-pen); }
+.story .note:has(.wrote) { background: #FFF; }
+.story .note q { quotes: none; }
+.story .by-ai { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: 0 1rem; }
+.story .by-ai .proof { grid-column: 1 / -1; }
+.story .by-ai img { width: 100%; height: auto; }
+.story .by-ai .giver { width: 4.75rem; margin-inline-start: auto; }
+.story .by-ai .hand b, .story .tally b { color: var(--floor-accent); }
+.story .step s { text-decoration-color: #E8604C; text-decoration-thickness: max(2px, .07em); }
+
+/* Word for word: what went through the wires. */
+.story .proof h4 { margin: .75rem 0 .35rem; font-size: 1.125rem; }
+.story .proof pre { max-height: 18rem; margin: 0; padding: .7rem .9rem; overflow: auto; border-radius: var(--cut-sheet); background: #26233A; font: 400 1rem/1.45 ui-monospace, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+.story .proof a { overflow-wrap: anywhere; }
+.story .proof > p { margin-top: .6rem; }
+
+/* One below the other, a line runs through all of them, and each hangs on it. */
+@media (max-width: 62rem) {
+  .story .step { padding-inline-start: 1.5rem; }
+  .story .step::before { content: ""; position: absolute; inset: .7rem auto -.7rem .375rem; width: 3px; background: var(--floor-line); }
+  .story .step:last-child::before { display: none; }
+  .story .step::after { content: ""; position: absolute; top: .4rem; inset-inline-start: 0; width: .9rem; height: .9rem; border-radius: 50%; background: var(--floor-accent); }
+}
+
+/* Side by side each has a column. The line that hands on comes from the one before. */
+@media (min-width: 62.01rem) {
+  .story .hands, .story .relay { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--gap); }
+  .story .hands { margin-top: 1.5rem; }
+  .story .hands span { display: block; margin-top: .25rem; font-size: var(--t-small); }
+  .story .step { --column: calc((100cqi - 2 * var(--gap)) / 3); padding-top: 1.25rem; }
+  .story .step::before { content: ""; position: absolute; top: 0; inset-inline: 0; height: 3px; background: var(--floor-line); }
+  .story .step.from-right::before { inset-inline-end: .75rem; } /* where the words of the other column begin */
+  .story .step.from-left { margin-inline-start: calc(-1 * var(--gap)); padding-inline-start: calc(100% + var(--gap) - var(--column)); }
+  .story .step.from-right { margin-inline-end: calc(-1 * var(--gap)); padding-inline-end: calc(100% + var(--gap) - var(--column)); }
+  .story .step::after { content: ""; position: absolute; top: -.375rem; width: .9rem; height: .9rem; border-radius: 50%; background: var(--floor-accent); }
+  .story .step.from-left::after { inset-inline-start: calc(100% - var(--column) - .45rem); }
+  .story .step.from-right::after { inset-inline-start: calc(var(--column) - .45rem); }
+  .story .step:not(.from-left, .from-right)::after { inset-inline-start: 0; }
+  .story .ears-wide { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .story .ears-wide + * { margin-top: 0; }
+  .story .by-you { padding-top: .9rem; }
+}

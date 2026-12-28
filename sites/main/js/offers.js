@@ -202,6 +202,11 @@ export class Offers {
     return this.#made.has(id);
   }
 
+  /** An offer that was made: { desk, request, about }, or undefined. */
+  made(id) {
+    return this.#made.get(id);
+  }
+
   /** Takes offers off the list, because the visitor said yes. Returns those that have no answer yet: { desk, request, about }. */
   take(ids) {
     const taken = ids.map((id) => this.#made.get(id)).filter((offer) => offer && [...offer.about].some((one) => !this.#answers.has(`${offer.desk} ${one}`)));

@@ -47,7 +47,7 @@ export function guide(world) {
     assert.ok(asked >= 1);
     assert.equal(await textOf(page, "#asked"), "Who was asked"); // the line at the top counts desks and websites only
     await page.locator("#asked").click();
-    assert.match(await textOf(page, "dialog.asked"), new RegExp(`^Who was asked Close 0 other websites .* ${asked} calls? to an AI ${PRIVACY} `));
+    assert.match(await textOf(page, "dialog.asked"), new RegExp(` 0 other websites .* ${asked} calls? to an AI ${PRIVACY} `));
     await page.locator("dialog.asked .asked-call").first().waitFor();
     for (const call of await page.locator("dialog.asked .asked-call").all()) await call.evaluate((one) => { one.open = true; });
     const log = await page.locator("dialog.asked").innerText();
@@ -279,6 +279,18 @@ export function guide(world) {
     assert.match(replies[1], /It answered: Nothing yet\.$/);
   });
 
+  test("an answer in Arabic begins on the right, and an English one with Arabic in it on the left", async (t) => {
+    const { model } = world.sites, side = (page) => page.locator("#guide .sub[dir]").evaluate((one) => getComputedStyle(one).direction);
+    model.when("Thank you for your help with my garden.", () => ({ text: "You are welcome. In Arabic that is “عفوا”." }));
+    model.when("شكرا جزيلا لك على كل هذا", () => ({ text: "عفوا، أنا هنا إذا احتجت إلى شيء آخر." })); // the later one counts: both are in the request
+    const page = await openPage(t, world.sites, { kept: visitWith(["knee-kneel"]), place: KNEELING });
+    for (const [words, begins, answer] of [["Thank you for your help with my garden.", "ltr", /عفوا/], ["شكرا جزيلا لك على كل هذا", "rtl", /احتجت/]]) {
+      await tell(page, words);
+      await page.locator("#guide .sub[dir]").getByText(answer).waitFor();
+      assert.equal(await side(page), begins, words);
+    }
+  });
+
   test("where the guide itself names a number to call, its words are not cut", async (t) => {
     const words = "Thank you, that is good to know."; // no desk has anything to say to that, and the guide answers by itself
     world.sites.model.when(words, () => ({ text: "For a wound that leaks or smells, or a calf that swells and hurts, call 111 at any time of the day or night. For pain in the chest or trouble with breathing, call 999." }));
@@ -301,7 +313,7 @@ export function guide(world) {
     for (const [file, all] of files) assert.deepEqual(all.map(({ origin }) => origin).sort(), regions.toSorted(), file);
     await page.locator("#asked").click();
     const said = await textOf(page, "dialog.asked");
-    assert.match(said, /^Who was asked Close 256 hospital desks For each question, your browser fetched nine files, one for each region\. Each holds the hidden tables of all its desks, and your browser added them up\. You can add up all 256 yourself on Check our work\. We built all 256 desks ourselves, from public records\. No hospital runs one yet\. Any hospital can try it\. North East \d+ desks, added up /);
+    assert.match(said, / 256 hospital desks For each question, your browser fetched nine files, one for each region\. Each holds the hidden tables of all its desks, and your browser added them up\. You can add up all 256 yourself on Check our work\. We built all 256 desks ourselves, from public records\. No hospital runs one yet\. Any hospital can try it\. North East \d+ desks, added up /);
     assert.equal([String(facts.desks.value), regions.length].join(), "256,9");
     assert.deepEqual(await page.locator("dialog.asked .stack > p a").evaluateAll((all) => all.map(({ pathname }) => pathname)), ["/check/", "/kit/"]);
   });

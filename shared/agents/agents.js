@@ -17,7 +17,7 @@ import { findsKey } from "../guard/keys.js";
 import { completeSentences, plainText } from "../guard/plain-text.js";
 import { referencesIn } from "../guard/references.js";
 import { anySignal } from "./any-signal.js";
-import { askBridge } from "./bridge.js";
+import { askBridge, bridgeAt } from "./bridge.js";
 import { captionOf, gapAfter, isFull, joined, sentencesOf, startOf } from "./caption.js";
 import { areReady, fetchChecks, getReady, guard, hasTheSameNumbers, leavesAlone, whenReady, why } from "./checks.js";
 import { Emitter } from "./emitter.js";
@@ -510,7 +510,7 @@ export class Agents extends Emitter {
       turn.abort.signal.throwIfAborted();
     }
     await Promise.all(allowed.map(async ({ host, request }) => {
-      this.#takeIn(await this.#read(await this.#overBridge(this.#siteAt(host), request, turn)), isFault ? "instead" : "alone");
+      this.#takeIn(await this.#read(await this.#overBridge(this.#siteAt(host), request, turn)), { byCode: isFault ? "instead" : "alone" });
     }));
     await whenReady();
     turn.abort.signal.throwIfAborted();
@@ -556,7 +556,7 @@ export class Agents extends Emitter {
       const { top, trace } = await this.#opened(), { network, base, llm } = top;
       const model = this.keys.current?.model || network.config.llm_config.model_name, span = trace.start("aside", { agent });
       const messages = [{ role: "system", content: task }, { role: "user", content: words }];
-      const reply = await llm.chat({ model, messages, parentSpan: span, signal: turn?.abort.signal, aside: { agent, network: network.name, origin: base, within: AbortSignal.timeout(within) } });
+      const reply = await llm.chat({ model, messages, parentSpan: span, signal: turn?.abort.signal, aside: { agent, network: network.name, origin: base, job: "aside", within: AbortSignal.timeout(within) } });
       trace.end(span);
       return reply && plainText(reply.content).trim();
     } catch (error) {
@@ -751,12 +751,13 @@ export class Agents extends Emitter {
   // `brief` it is cut off as soon as it has a caption of so many sentences. The runtime can't send
   // max_tokens, and a limit on tokens would leave nothing over from a model that thinks first.
   // With `within`, a signal, it returns null when that comes first. `stopped` is one that ends it with an
-  // error: nobody waits any more for the site whose agent asks. Without a `turn` it is no part of one.
-  async #ask(llm, call, { messages, tools, agent, network, origin, stopped = null, brief = 0, quiet = false, within = null, turn = this.#turn }) {
+  // error: nobody waits any more for the site whose agent asks. Without a `turn` it is no part of one. `job` says what it is
+  // for when the visitor doesn't get to read the reply as an answer: "aside" or "translation".
+  async #ask(llm, call, { messages, tools, agent, network, origin, job = null, stopped = null, brief = 0, quiet = false, within = null, turn = this.#turn }) {
     const size = JSON.stringify({ model: call.model, messages, tools }).length, own = this.keys.current;
     const spent = stopped && isSomebodyElses(this.#siteAt(origin)) ? this.#spend(turn, origin, size) : null;
     // A copy of the messages: the runtime adds what its tools bring to its own list, and that didn't go out.
-    const entry = this.#write({ kind: "model", to: hostOf(llm.baseUrl), by: own && { name: own.name, local: own.local }, agent, network, site: origin, model: call.model, what: [...messages], tools: tools.map((tool) => tool.function.name), size });
+    const entry = this.#write({ kind: "model", to: hostOf(llm.baseUrl), by: own && { name: own.name, local: own.local }, agent, ...(job && { job }), network, site: origin, model: call.model, what: [...messages], tools: tools.map((tool) => tool.function.name), size });
     const started = performance.now();
     const enough = new AbortController(), silence = new AbortController();
     const silent = setTimeout(() => silence.abort(new DOMException("Nothing came from the AI", "TimeoutError")), own?.local ? SILENCE_ON_THIS_COMPUTER : SILENCE);
@@ -840,7 +841,10 @@ export class Agents extends Emitter {
     await fetchChecks(said); // "Answer me in French, please."
     await whenReady();
     if (said && this.#mayStand(said, turn)) return this.#leavesAlone(said, turn) ? joined([said, notHarmless(this.#language?.code)]) : said;
-    return this.#inTheirLanguage({ text: this.#instead(said, turn) ?? said }, { ask, turn });
+    const instead = this.#instead(said, turn);
+    const entry = instead && this.log.findLast(({ kind, reply }) => kind === "model" && reply?.text && !reply.calls.length);
+    if (entry) entry.isUnsaid = true; // the visitor never gets to read it
+    return this.#inTheirLanguage({ text: instead ?? said }, { ask, turn });
   }
 
   // A text of our own in the visitor's language. What is English in it stands there until the translation
@@ -861,7 +865,7 @@ export class Agents extends Emitter {
     const you = YOU[code] ? `, and say "${YOU[code]}" for "you"` : "";
     const request = `Translate this into ${name}${you}. Leave everything in square brackets as it is. Answer with the translation only.\n\n${english}`;
     const long = sentencesOf(english).length;
-    const reply = await ask([{ role: "system", content: TRANSLATOR }, { role: "user", content: request }], [], { brief: long, quiet: true, within: AbortSignal.timeout(TRANSLATION_LIMIT) });
+    const reply = await ask([{ role: "system", content: TRANSLATOR }, { role: "user", content: request }], [], { brief: long, quiet: true, job: "translation", within: AbortSignal.timeout(TRANSLATION_LIMIT) });
     const content = reply?.content ?? "";
     if (!marks.every((_, i) => content.includes(`[${i + 1}]`))) return null;
     // Some models add something of their own in brackets, such as "[link to the evidence]".
@@ -987,7 +991,8 @@ export class Agents extends Emitter {
    * back goes into the `reply` of the entry that this returns, as { text, shown }, and what went wrong into `failed`.
    */
   notes(site, request) {
-    return this.#write({ kind: "partner", to: site.host, site: site.name, whose: site.kind, url: site.url, what: request, size: request.length, byCode: "alone" });
+    const bridge = this.#options.bridgeOf(site);
+    return this.#write({ kind: "partner", to: site.host, site: site.name, whose: site.kind, url: site.url, what: request, size: request.length, byCode: "alone", ...(bridge && { from: bridgeAt(bridge.address) }) });
   }
 
   // Who sits at a host. `hint` is the address of a network there, or its name as a tool.
@@ -1067,18 +1072,18 @@ export class Agents extends Emitter {
 
   // What the agent of another site has sent, or the error that kept it from it. Returns { text, failed } for the one
   // of ours that asked. Of our own desks the AI is the part that fails. Then they are asked over their bridge, once.
-  async #partnerReply({ url, origin, request, text, error = null }) {
+  async #partnerReply({ url, origin, file = null, request, text, error = null }) {
     const turn = this.#turn, site = this.#siteAt(hostOf(origin), url);
     const reply = await this.#read({ site, request, text, error });
     const isForCode = turn && request && !reply.shown.length && this.#options.bridgeOf(site);
     // Nobody waits for an AI any more, or our free one has given out, and code asks everybody who is left.
     if (turn?.isOver || (isForCode && turn.failure)) return { text: "", failed: true };
-    if (turn?.abort.signal.aborted) return this.#takeIn(reply);
+    if (turn?.abort.signal.aborted) return this.#takeIn(reply, { file });
     if (isForCode && error) turn.isDown = true;
     const again = isForCode && await this.#read(await this.#overBridge(site, request, turn));
     // An AI that said the same did well: there is nothing on this.
-    if (!again || again.failed || again.readable === reply.readable) return this.#takeIn(reply);
-    return this.#takeIn(again, "instead");
+    if (!again || again.failed || again.readable === reply.readable) return this.#takeIn(reply, { file });
+    return this.#takeIn(again, { byCode: "instead" });
   }
 
   // Asks a site over its bridge, and returns what #read() wants to know.
@@ -1107,15 +1112,16 @@ export class Agents extends Emitter {
   }
 
   // Puts a reply into the log and among what the visitor has been told. `byCode` says that no AI gave it: "alone" when
-  // there was none, and "instead" when it had failed.
-  #takeIn({ site, request, answer, failed, isTooMuch, shown, readable }, byCode) {
+  // there was none, and "instead" when it had failed. Then its bridge was what this page has opened, and otherwise `file`,
+  // with the network of its agents.
+  #takeIn({ site, request, answer, failed, isTooMuch, shown, readable }, { byCode = null, file = null } = {}) {
     const { told, ...data } = this.#options.guardData();
     const parts = guard(readable, { ...onlyFrom(data, shown), told: [told, answer.readable].filter(Boolean).join("\n") });
     const isIts = ({ kind, to, what, reply }) => kind === "partner" && to === site.host && (byCode ? what === request : reply === undefined);
     const entry = this.log.findLast(isIts);
     if (entry) {
       delete entry.failed; // the AI did, before code took over
-      Object.assign(entry, { reply: { text: plainText(readable), shown: shown.map(({ ref }) => ref) } }, failed && { failed: isTooMuch ? TOO_MUCH : "The site did not answer." }, byCode && { byCode });
+      Object.assign(entry, { reply: { text: plainText(readable), shown: shown.map(({ ref }) => ref) } }, failed && { failed: isTooMuch ? TOO_MUCH : "The site did not answer." }, byCode && { byCode }, (byCode || file) && { from: byCode ? bridgeAt(this.#options.bridgeOf(site).address) : file });
     }
     this.emit("partner-reply", { site, request, refs: refsIn(readable), parts, shown, failed });
     const name = shortOf(site);

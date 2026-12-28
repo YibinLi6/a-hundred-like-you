@@ -56,13 +56,14 @@ function leaveOutTheHelpless(network, shared) {
 
 export class SiteEngine extends Engine {
   #waits = new Map(); // the origin of a partner > an AbortController. Once that aborts, nobody waits for it any more
+  #files = new Map(); // a partner's network, by its base and its name > the address of the file that was fetched for it
   #ending = new WeakSet(); // the actions of partners that end with it
 
   /**
    * page.call(llm, call, { isTop, stopped })   runs one model call. stopped is a signal: nobody waits for
    *                                            this partner any more
    * page.askPartner(info)                      "allow", "always" or "decline"
-   * page.partnerReply({ base, network, request, text, error })   returns { text, failed }: what our agent reads, and
+   * page.partnerReply({ base, network, file, request, text, error })   returns { text, failed }: what our agent reads, and
    *                                            whether the partner gave no answer. It can have one after an error
    * page.slots                                 { agent: [name] } its partners that only the page can name.
    *                                            More may come before any message
@@ -89,6 +90,7 @@ export class SiteEngine extends Engine {
     if (isTop) this.#addSlots(compiled.network);
     else onlyReads(compiled.network);
     const { llm } = compiled;
+    if (!isTop) this.#files.set(`${base} ${compiled.network.name}`, compiled.hoconUrl);
     const watched = Object.create(llm);
     watched.chat = (call) => this.page.call(llm, call, { isTop, stopped: watched.stopped });
     return { ...compiled, llm: watched };
@@ -155,7 +157,7 @@ export class SiteEngine extends Engine {
     leaveOutTheHelpless(session.network, new Set([...this.actions.entries.values()].filter(({ base }) => base === session.base).map(({ name }) => name)));
     return {
       invoke: async (request, options) => {
-        const reply = { base: session.base, network: session.network.name, request: request.user_message.text, text: "", error: null };
+        const reply = { base: session.base, network: session.network.name, file: this.#files.get(`${session.base} ${session.network.name}`), request: request.user_message.text, text: "", error: null };
         session.llm.stopped = wait.signal;
         try {
           reply.text = (await within(patience?.toAnswer, session.invoke(request, options), stopped)).result.text;
