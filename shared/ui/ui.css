@@ -299,7 +299,7 @@ svg, canvas, img { display: block; }
 .caption :is(.sub, .doing, .why) { grid-column: 1; }
 .caption-ways { grid-area: 1 / 2 / span 2; }
 /* What the visitor wrote, above the answer to it. All of it is in the list of everything said. */
-.caption .wrote { grid-column: 1; overflow: hidden; max-width: 46rem; font: 400 var(--t-small)/1.3 var(--text); color: #C9C7D6; white-space: nowrap; text-overflow: ellipsis; }
+.caption .wrote { grid-column: 1; margin-bottom: -.25rem; overflow: hidden; max-width: 46rem; font: 400 var(--t-small)/1.3 var(--text); color: #C9C7D6; white-space: nowrap; text-overflow: ellipsis; }
 .caption .more-ways { grid-column: 1 / -1; }
 .caption:has(~ form[hidden]) { margin-bottom: 0; }
 .caption .sub, .caption .doing { max-width: 42em; font: 400 clamp(1.3125rem, 1.95vw, 1.75rem)/1.32 var(--text); }

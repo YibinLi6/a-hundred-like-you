@@ -48,8 +48,8 @@
 
 /* On a laptop the title and all five rows stand above the guide's words at once. */
 @media (min-width: 48.01rem) and (max-height: 50rem) {
-  .compared { margin-top: 1rem; }
-  .set { padding-block: .45rem .5rem; }
+  .compared { margin-top: .75rem; }
+  .set { padding-block: .3rem .35rem; }
   .set b:not(.wordy) { font-size: 4.6rem; }
   .set .name { padding-bottom: .3rem; font-size: 1.5rem; }
 }
