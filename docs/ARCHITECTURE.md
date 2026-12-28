@@ -333,8 +333,8 @@ guard doesn't check. Advice about the operation and promises are not struck: the
 instead (`shared/guard/advice.js`).
 
 In the guide's words nobody can read what is struck: it is scribbled over, can't be copied, and a screen reader
-leaves it out. With forced colours it has a plain line through it, and so it has in "Who was asked" and "Check our
-work", for whoever looks behind the page.
+leaves it out. With forced colours it has a plain line through it, and so it has in "Who was asked", for whoever
+looks behind the page.
 
 What isn't true about the page itself is struck in any case, because we know it ourselves: that a hospital or the
 NHS runs it, that a doctor or an expert has checked it, that its figures are those of the visitor's own hospital,

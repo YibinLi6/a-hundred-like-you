@@ -228,7 +228,7 @@ export function fridge(world) {
       const places = async (before = null) => {
         const now = await boxes(page, "#answer :is(.result, .stand, .sides, .next .btn, .info)");
         if (JSON.stringify(now) === JSON.stringify(before)) return now;
-        await page.waitForTimeout(300);
+        await page.waitForTimeout(1_000);
         return places(now);
       };
       await page.waitForLoadState("networkidle");

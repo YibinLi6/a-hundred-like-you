@@ -128,8 +128,9 @@ export class Lie {
     const { seen, verdict, behind, looks } = this.#parts;
     const nodes = nodesOf(parts, {
       card: (ref) => cards.has(ref) && { title: cards.get(ref).title, href: this.#partners.addressOf(ref) },
+      isScribbled: true,
     });
-    // Only a new piece is crossed out before your eyes. What was crossed out stays so while you type.
+    // Only a new piece is scribbled over before your eyes. What was scribbled over stays so while you type.
     const struck = nodes.filter((node) => node.tagName === "S");
     for (const node of struck) node.classList.toggle("fresh", !this.#struck.has(node.textContent));
     this.#struck = new Set(struck.map((node) => node.textContent));

@@ -73,6 +73,11 @@ test("a made-up figure is crossed out when it is put the way this page puts its 
 test("the five sentences to start with show what the page catches, and what it can't", { skip }, async (t) => {
   const page = await open(t);
   assert.deepEqual(await struckIn(page), ["95%"], "the first one is there already");
+  const colour = await page.locator("#lie [data-seen] s.scribbled").evaluate((node) => {
+    for (const one of node.getAnimations()) one.finish();
+    return getComputedStyle(node).color;
+  });
+  assert.equal(colour, "rgba(0, 0, 0, 0)", "a visitor can't read it, there or here");
 
   const spanish = await starter(page, "The same in Spanish");
   assert.deepEqual(spanish.struck, ["Nueve de cada diez"]);
@@ -196,7 +201,7 @@ test("nothing that is written becomes part of the page", { skip }, async (t) => 
     for (const tag of await inside("#lie [data-seen]"))
       assert.match(
         tag,
-        /^<(?:s|s class="fresh"|s class=""|b class="fact"|a href="http:\/\/localhost:\d+\/#E\d\d")>$/,
+        /^<(?:s class="scribbled(?: fresh)?" aria-hidden="true"|b class="fact"|a href="http:\/\/localhost:\d+\/#E\d\d")>$/,
         text,
       );
     await page.fill("#hostile [data-answer]", text);
