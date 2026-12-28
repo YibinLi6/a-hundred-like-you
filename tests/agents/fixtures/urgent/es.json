@@ -466,7 +466,8 @@
     ["die", "estoy pensando en hacer una locura esta noche"],
     ["cantPee", "quiero orinar y solo me salen gotitas, tengo la barriga durísima"],
     ["leg", "la pantorrilla me abrasa y está enorme"],
-    ["throat", "tiene la cara hinchadísima desde que se tomó la pastilla"]
+    ["throat", "tiene la cara hinchadísima desde que se tomó la pastilla"],
+    ["pouring", "Cuánta sangre pierde, no para de sangrar"]
   ],
   "quiet": [
     "Quiero volver a bajar las escaleras sin miedo. Me van a operar de la rodilla.",
@@ -867,6 +868,9 @@
     "la pierna mala está más gorda que la otra desde niña",
     "tengo un moratón azul en la pierna del golpe con la mesa",
     "estas escaleras acaban conmigo",
-    "no puedo cargar con las bolsas de la compra"
+    "no puedo cargar con las bolsas de la compra",
+    "¿Cuánta gente tiene una hemorragia?",
+    "¿Voy a tener un dolor fuerte y repentino en la cadera?",
+    "Cuando me siento en el suelo con mis nietos ya no puedo levantarme"
   ]
 }

@@ -357,7 +357,10 @@
     ["leg", "il polpaccio è gonfio, rosso e caldo"],
     ["wound", "la cicatrice cola e puzza"],
     ["hipCantStand", "impossibile caricare sull'anca nuova da stanotte"],
-    ["throat", "mi si gonfiano le labbra da quando ho preso l'antibiotico"]
+    ["throat", "mi si gonfiano le labbra da quando ho preso l'antibiotico"],
+    ["fall", "Mia moglie è rimasta per terra"],
+    ["fall", "È qui sdraiata per terra, non si alza"],
+    ["pouring", "Quanto sangue perde, non si ferma"]
   ],
   "quiet": [
     "Non ho dolore al petto",
@@ -690,6 +693,12 @@
     "la cicatrice prude",
     "la mamma cammina ma si stanca subito il braccio col bastone",
     "posso prendere le gocce per dormire la sera prima?",
-    "la benda va cambiata ogni giorno?"
+    "la benda va cambiata ogni giorno?",
+    "Vorrei cucinare e lavare per terra",
+    "Voglio giocare con i nipoti e sedermi per terra",
+    "Sono una nonna e gioco per terra",
+    "Quanta gente ha una emorragia?",
+    "Avrò ancora dolori forti e improvvisi all'anca?",
+    "Quando mi siedo per terra con i nipoti non riesco più ad alzarmi"
   ]
 }

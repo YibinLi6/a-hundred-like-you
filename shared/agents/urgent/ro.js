@@ -23,7 +23,7 @@ const words = {
     @longAgo | când eram/era mic/mică/tânăr/tânără/copil/fată/gravidă/însărcinată/studentă | când aveam … ani | născut/născută/naștere | când … acum … ani/an | când … în 19*/20* | o dată când/am | odată când/am | când eram`,
   lately: "luna trecută | acum … luni/lună | luni/lună în urmă",
   dated: "operat*/operația/operație/operației/intervenți*/proteza/proteză | genunchi/șold nou | genunchiul/șoldul nou",
-  asks: "câți/câte/cât de | risc/riscul/pericolul | frică/teamă/tem să/că/de | câți/câte/procentul/procent/numărul/rata/date/statistici/cazuri/proporția | e normal/frecvent să",
+  asks: "câți/câte/cât de | câtă lume | risc/riscul/pericolul | frică/teamă/tem să/că/de | câți/câte/procentul/procent/numărul/rata/date/statistici/cazuri/proporția | e normal/frecvent să",
   howTo: "evit*/împiedic/previn/preveni | oameni/oamenii/persoane/persoanele/pacienți/pacienții care",
   maybe: "dacă/ar/oare/poate | cum … știu/seama",
   cant: "nu suport/suportă/reușim/putem/pute* | nu mai suport/suportă/reușesc/reușește/putem | nu e în stare | nu sunt în stare | nu este în stare | incapabil*/imposibil | abia/de-abia mai pot/poate | nu poti/putea/puteam | n am/a mai putut/reușit | nu pot/poate/reușesc/reușește | nu mai pot/poate | nu mi/și/îmi/își pot/poate | nu mi/și/îmi/își mai pot/poate | nu se/mă/îl/o poate/pot | nu am/a putut/reușit | nu mă/se/îl/o/te mai pot/poate",

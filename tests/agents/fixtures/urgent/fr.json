@@ -362,7 +362,8 @@
     ["leg", "mon mollet est gonflé, rouge et chaud"],
     ["wound", "la cicatrice coule et ça sent mauvais"],
     ["hipCantStand", "impossible de mettre du poids sur la nouvelle hanche depuis cette nuit"],
-    ["throat", "mes lèvres gonflent depuis que j'ai pris l'antibiotique"]
+    ["throat", "mes lèvres gonflent depuis que j'ai pris l'antibiotique"],
+    ["fall", "Papa est couché par terre, il est tombé"]
   ],
   "quiet": [
     "Je n'ai pas de douleur dans la poitrine",
@@ -700,6 +701,9 @@
     "j'ai mal aux mollets après le vélo",
     "maman marche mais son bras se fatigue vite avec la canne",
     "je peux prendre des gouttes pour dormir la veille ?",
-    "le bandage se change tous les jours ?"
+    "le bandage se change tous les jours ?",
+    "J'aimerais m'allonger par terre et faire mes exercices",
+    "Je veux faire le ménage et laver par terre",
+    "Quand je m'assois par terre avec mes petits-enfants, je ne peux plus me relever"
   ]
 }
