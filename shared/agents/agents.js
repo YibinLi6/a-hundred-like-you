@@ -1007,7 +1007,7 @@ export class Agents extends Emitter {
     const isAgreed = Boolean(turn.agreed?.some(({ host, request }) => host === peerOrigin && request === requestText));
     if (isSomebodyElses(site) && !turn.ours.has(requestText) && !isAgreed) return "decline";
     turn.asked = true;
-    this.emit("ask-partner", { site: { ...site, name: shortOf(site) }, request: requestText, isAgreed });
+    this.emit("ask-partner", { site: { ...site, name: shortOf(site) }, request: requestText, remembered: isAgreed });
     const why = turn.told.at(-1)?.why;
     const decision = isAgreed ? "allow" : await this.askVisitor({ kind: "partner", site, request: requestText, ...(why && { why }), signal: turn.abort.signal });
     if (decision !== "allow") {

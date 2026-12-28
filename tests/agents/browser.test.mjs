@@ -249,7 +249,7 @@ describe("the agents in a browser", { skip, concurrency: 3, timeout: 300_000 }, 
     assert.ok(log.every(({ reply }) => reply.shown.length), JSON.stringify(log));
     // The visitor has read the words, so nobody asks again.
     assert.deepEqual(events.filter(([name]) => name === "asked the visitor"), []);
-    assert.deepEqual(events.filter(([name]) => name === "ask-partner").map(([, { request, isAgreed }]) => [request, isAgreed]), both.map((request) => [request, true]));
+    assert.deepEqual(events.filter(([name]) => name === "ask-partner").map(([, { request, remembered }]) => [request, remembered]), both.map((request) => [request, true]));
     assert.deepEqual(events.filter(([name]) => name === "partner-reply").map(([, { shown }]) => shown.length > 0), [true, true]);
     assert.deepEqual([events[0], events.at(-1)], [["change", { busy: true }], ["change", { busy: false }]]);
     assert.deepEqual(left, []);
