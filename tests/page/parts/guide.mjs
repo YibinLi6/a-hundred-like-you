@@ -833,6 +833,12 @@ export function guide(world) {
       await page.keyboard.press("Enter");
       await button(on);
       assert.deepEqual(await header(), without);
+      const room = await page.locator("#ai").getAttribute("data-room");
+      assert.deepEqual(
+        room.replaceAll("\u00A0", " ").split("\n"),
+        [on, off],
+        "the room is for the words of this language",
+      );
       // The first screen has other things beside the button. They have to stand as still.
       await page.goBack();
       await scene(page, "arrive");

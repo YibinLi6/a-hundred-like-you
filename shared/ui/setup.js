@@ -14,7 +14,7 @@
 
 import { findsKey } from "../guard/keys.js";
 import { AI_BUTTON, ROOM } from "./ai-button.js";
-import { el, fill } from "./dom.js";
+import { el, fill, label } from "./dom.js";
 import { tell as read } from "./ears.js";
 import { panel } from "./panel.js";
 import { ours, spokenNow, t, together } from "./translate.js";
@@ -413,11 +413,11 @@ export function mountSetup(button, { agents, words = {}, tell = () => {}, rest =
     free.hidden = !coming && !agents.manifest?.llm_router?.publisher_funded;
     fill(about, isFree ? which : say.free.about);
     const isOn = agents.isOut ? say.free.silent : say.free.on;
-    const label = isUsedUp ? own && say.free.empty : mode === "free" ? isOn : coming && say.wait;
+    const allowed = isUsedUp ? own && say.free.empty : mode === "free" ? isOn : coming && say.wait;
     fill(
       allowance,
-      label
-        ? el("p", { class: "t-label" }, label)
+      allowed
+        ? el("p", { class: "t-label" }, allowed)
         : !isUsedUp &&
             el("button", { class: "btn", type: "button", onClick: () => leave({ off: false }) }, say.free.use),
     );
@@ -486,7 +486,7 @@ export function mountSetup(button, { agents, words = {}, tell = () => {}, rest =
     name();
     state();
   }
-  button.dataset.room = ROOM;
+  label(button, "data-room", ROOM);
   const open = () => {
     state();
     build();

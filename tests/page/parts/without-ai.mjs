@@ -107,7 +107,7 @@ export function withoutAi(world) {
     const list = await listOf(page);
     assert.equal(list.split("The AI gave no answer we could use.").length, 3, list);
     for (const one of words) assert.equal(list.split(one).length, 2, "it was sent once");
-    assert.equal(await textOf(page, "#ai"), "Set up the AI guide");
+    assert.equal(await textOf(page, "#ai"), "AI guide: off");
   });
 
   // The desks send what their cards say in Spanish, too. Where that doesn't come, the guide says why it is English.

@@ -73,7 +73,7 @@ for (const desk of DESKS)
             sent = asked(page),
             typed = `${words} (${viewport.width})`;
           assert.match(
-            /<button type="button" id="ai" data-on data-room="[^"]+">([^<]+)</.exec(html)?.[1] ?? "",
+            /<button type="button" id="ai"\s+data-on data-room="[^"]+">([^<]+)</.exec(html)?.[1] ?? "",
             ON,
             "the page says so before its scripts have run",
           );
