@@ -156,7 +156,6 @@ svg, canvas, img { display: block; }
   .btn:hover { box-shadow: 0 0 0 4px var(--ink); }
   .btn.line:hover { box-shadow: inset 0 0 0 7px var(--ink); }
 }
-.btn:active { transform: translateY(2px); }
 
 /* A choice between a few, as blocks that touch. The chosen one is solid. */
 .switch { display: grid; border: var(--line) solid var(--ink); }
@@ -529,6 +528,17 @@ svg, canvas, img { display: block; }
 .skip { position: absolute; inset-inline-start: var(--side); top: -12rem; z-index: 50; }
 .skip + .skip { top: -20rem; }
 .skip:focus { top: 1rem; }
+
+/* === Movement ====================================================================================
+   A button gives way under a finger at once, and comes back a little slower. What a mouse does to it is there in no time, too, but not in a jump. */
+
+:is(.btn, .words, .switch button) { transition: transform .2s cubic-bezier(.3, 1.5, .6, 1); }
+.btn:active, .switch button:active { transform: scale(.97); transition: transform .07s ease-out; }
+.words:active { transform: scale(.985); transition: transform .07s ease-out; }
+@media (hover: hover) {
+  :is(.btn, .switch button) { transition: transform .2s cubic-bezier(.3, 1.5, .6, 1), box-shadow .14s ease-out; }
+  .words { transition: transform .2s cubic-bezier(.3, 1.5, .6, 1), text-decoration-thickness .14s ease-out; }
+}
 
 /* === Exceptions ================================================================================== */
 
