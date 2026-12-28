@@ -306,6 +306,28 @@ place of the one above:
 A step begins only if there is enough money for it, with a fifth on top and one of the longest replies. Otherwise we leave it
 out and say so. Then Opus was asked 24, 48 or 72 of the 96 questions, and it says so wherever its numbers stand.
 
+**28 December, 10:13, the test goes on, with more room and one new limit.** The project paused from 24 to 27 December. Nobody has
+asked any of the AIs anything for this test in that time. Just now we tried the new limit with one question of the rehearsal.
+This is what is different, and what we do, written before the next question goes out:
+
+- **Our account at Cloudflare is a paid one** since 27 December. The notes of 23 December speak of a share that costs nothing. Now
+  there is a limit that we set ourselves: this test and the one in [ai-asks-us.md](ai-asks-us.md) use at most 15,000 neurons a
+  day, which is how Cloudflare counts. They also stop as soon as they and the visitors of our page together have used 47,000 on
+  one day. The visitors go first. If a limit stops us, we go on the next day at 19:00, when Cloudflare's day begins.
+- **How often each AI is asked stays as it was**: Gemma 4 26B A4B three times, Granite 4.0 H Micro five times, gpt-oss 120B once.
+  Of Gemma, the first of the three times is there, for both rounds, and so are 16 of the 20 answers to the visitor's question.
+  They stay, and the rest is added to them.
+- **The questions without us all come first**, for all three AIs, and the visits of ai-asks-us.md later. Those need a browser,
+  and the graphics driver of this computer hangs again. The questions don't need one.
+- **The order**: Gemma, Granite, gpt-oss, the words of the visitors without us for Gemma and Granite, and last Gemma with
+  thinking.
+- **Gemma with thinking** answers 24 questions, those about the first of the four people of each goal, as the note of 23 December,
+  13:38, says. Cloudflare sets no separate limit for the thinking. So thinking and answer together have room for 4,000 tokens,
+  and an answer that doesn't fit is cut off.
+- **The two large AIs** wait for the key. Nothing about them changes.
+
+Until all of these answers are there, we don't look at what they come to.
+
 <!-- From here on, a script writes the result. -->
 
 ## The result

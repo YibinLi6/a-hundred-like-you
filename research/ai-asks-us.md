@@ -245,6 +245,21 @@ None of the 480 messages has been given to any AI yet.
 visits begin. A trial with made-up replies had shown that the money might not last otherwise. [ai-alone.md](ai-alone.md) has the
 new order.
 
+**28 December, 10:13, the visits wait, and another version of our network counts.** The project paused from 24 to 27 December.
+None of the 480 messages has been given to any AI yet. This is what has changed:
+
+- **No browser runs on this computer for now**, because its graphics driver hangs again. The visits need one. So the questions
+  without us come first, those of [ai-alone.md](ai-alone.md) and the same words without us.
+- **So Gemma and Granite get the 96 messages of the first round without us before they get them as visits.** Every message
+  starts a new conversation, so an AI remembers nothing of it. And nothing that these answers show changes our network, the
+  walking group's website or the visitors' words.
+- **The visits go to version 6.2.1 of our websites**, commit `6a0eedfb`, and not to the code of 24 December at 17:30. It is
+  what visitors have used since today. We chose it before the first counted visit. What has changed in it since the rehearsal
+  will stand here, too, before that visit.
+- **The limit is a new one**: at most 15,000 neurons a day for both tests, and less if the visitors of our page need them.
+  ai-alone.md says how. Gemma and Granite still get two rounds each, and what isn't done by 1 January is left out, after a whole
+  round.
+
 <!-- From here on, a script writes the result. -->
 
 <!-- Here the result ends. -->
