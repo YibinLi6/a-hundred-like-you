@@ -108,10 +108,12 @@ main { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: c
 .offer .words { margin-inline-start: .5rem; }
 .offer .what, .offer:not(.briefest) .in-short, .offer.briefest .in-full { display: none; }
 .slips { display: grid; grid-template-columns: calc(var(--tall) * 150 / 210) minmax(0, 1fr); align-items: center; }
-.slips img { width: 100%; height: auto; }
+.slips img { position: relative; z-index: 1; width: 100%; height: auto; }
 .slips ul { display: grid; gap: .75rem; }
 .slips li { display: grid; grid-template: "words desk name" auto / minmax(0, 1fr) var(--each, var(--tall)) minmax(0, var(--name, 14.5rem)); align-items: center; }
-.slips blockquote { grid-area: words; padding: .75rem 1.125rem .875rem; background: #FFF; color: #1D1B2E; font-size: var(--t-lead); line-height: 1.3; text-wrap: balance; }
+.slips blockquote { grid-area: words; margin-inline: -.375rem; padding: .75rem 1.5rem .875rem; background: #FFF; color: #1D1B2E; font-size: var(--t-lead); line-height: 1.3; text-wrap: balance; clip-path: polygon(0 .3125rem, 100% 0, calc(100% - .1875rem) calc(100% - .25rem), .125rem 100%); } /* held a little askew, by its edges only, so that the words stay sharp */
+.slips li:nth-child(even) blockquote { clip-path: polygon(.125rem 0, calc(100% - .125rem) .25rem, 100% 100%, 0 calc(100% - .1875rem)); }
+@media (forced-colors: active) { .slips blockquote { border: 1px solid; clip-path: none; } }
 .slips .taker { grid-area: desk; }
 .slips p { grid-area: name; padding-inline-start: 1.125rem; font-size: var(--t-small); line-height: 1.25; }
 .slips p b { display: block; font: 600 var(--t-lead)/1.3 var(--display); }

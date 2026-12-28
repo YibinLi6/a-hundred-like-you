@@ -1,6 +1,6 @@
 /* The evidence desk: orange, and everyone who took part. */
 
-:root { --ground: #FA7F46; --ink: #14121F; --quiet: #E2642A; --accent: #FFF6E0; }
+:root { --ground: #FA7F46; --ink: #14121F; --paper: #FFC4A3; --pen: #14121F; --quiet: #E2642A; --accent: #FFF6E0; }
 main { padding-bottom: var(--bar, 0px); overflow-x: clip; }
 main:focus, #cards:focus { outline: none; }
 
@@ -13,7 +13,7 @@ main:focus, #cards:focus { outline: none; }
 .picks { font: 600 var(--t-label)/1.2 var(--display); }
 .picks label { position: relative; cursor: pointer; }
 .picks input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
-.picks span { display: block; padding: .3rem .5rem .45rem; }
+.picks span { display: block; padding: .3rem .5rem .45rem; border-radius: var(--cut-out); }
 .picks :checked + span { background: var(--ink); color: var(--ground); }
 .picks :focus-visible + span { outline: 4px solid var(--ink); outline-offset: 2px; }
 @media (pointer: coarse) { .picks span { padding-block: .9rem .95rem; } }
@@ -70,15 +70,16 @@ main:focus, #cards:focus { outline: none; }
 .standing .btn { margin-top: 1.5rem; }
 .standing.looking .btn { visibility: hidden; }
 .sheets { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.75rem; }
-.sheets span { position: relative; width: 1.5rem; height: 1.9rem; border: var(--line) solid; }
+/* Closed, with its spine on the left and the title as two lines, until it is known. */
+.sheets span { position: relative; width: 1.625rem; height: 2rem; border-radius: .125rem .375rem .3125rem .125rem; background: linear-gradient(var(--ink) 0 0) .25rem 0 / 2px 100% no-repeat, linear-gradient(var(--ink) 0 0) .625rem .5rem / .625rem 2px no-repeat, linear-gradient(var(--ink) 0 0) .625rem .8125rem / .375rem 2px no-repeat var(--paper); }
 .sheets [class] { background: #FFF; }
 .sheets .gone { background: var(--ink); }
-.sheets [class]::after { content: ""; position: absolute; left: .35rem; top: .15rem; width: .45rem; height: .9rem; border: solid; border-width: 0 3px 3px 0; transform: rotate(45deg); }
-.sheets .gone::before, .sheets .gone::after { content: ""; position: absolute; left: calc(50% - 1.5px); top: .2rem; width: 3px; height: 1.1rem; border: 0; background: #FFF; transform: rotate(45deg); }
+.sheets [class]::after { content: ""; position: absolute; left: .5rem; top: .3125rem; width: .5rem; height: 1rem; border: solid; border-width: 0 3px 3px 0; transform: rotate(45deg); }
+.sheets .gone::before, .sheets .gone::after { content: ""; position: absolute; left: calc(50% - 1.5px); top: .4375rem; width: 3px; height: 1.125rem; border: 0; background: #FFF; transform: rotate(45deg); }
 .sheets .gone::before { transform: rotate(-45deg); }
 .card.gone .sure { font-weight: 700; }
 .card.gone dl > :nth-child(3) { display: none; }
-.ways { padding: 4.5rem var(--side) 0; background: #F9C22E; --ground: #F9C22E; }
+.ways { padding: 4.5rem var(--side) 0; background: #F9C22E; --ground: #F9C22E; --paper: #FCE29B; }
 .ways h2 { max-width: 12em; }
 .ways p { max-width: 38em; margin-top: 1.5rem; }
 /* A hundred people in one line, on the floor where the guide is. */
@@ -112,6 +113,7 @@ main:focus, #cards:focus { outline: none; }
   .skip, .top button, .picks label:not(:has(:checked)), .picks label:has(#both, #all), #guide, .ways { display: none !important; }
   .picks :checked + span { padding: 0; background: none; color: inherit; }
   .card { break-inside: avoid; }
+  .sheets span { border: var(--line) solid; }
   .standing .btn, .standing:not(:has(.sheets [class])) { display: none; } /* nobody can tap there, and there is nothing to tell yet */
   .card > summary { grid-template-columns: var(--columns); min-height: 0; padding: .75rem 0 .5rem; }
   .sure { grid-column: 2 / -1; }
