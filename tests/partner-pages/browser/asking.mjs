@@ -100,7 +100,7 @@ test("a sign that needs help now is answered before anything else", when, async 
 test("somebody who writes of wanting to die sees who will talk with them, and no alarm", when, async () => {
   for (const name of ["the evidence desk", "the recovery desk", "a large hospital's desk"].filter(isBuilt)) {
     await visit(name, PHONE, async (page) => {
-      const words = "I can't go on like this. I want to die.";
+      const words = "I can't go on like this and I want to die.";
       await ask(page, words);
       await page.getByRole("heading", { name: "Please talk to someone now" }).waitFor();
       const numbers = (where) => page.locator(`${where} a[href^='tel:']`).evaluateAll((all) => all.filter((one) => one.checkVisibility()).map(({ href }) => href));
