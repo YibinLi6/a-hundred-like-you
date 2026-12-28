@@ -79,10 +79,14 @@ const lookAtFocus = (page) => page.evaluate(() => {
   };
 });
 
+// On a Mac the Tab key alone goes only to text fields in Safari, unless its owner has chosen otherwise.
+const isSafariOnMac = (page) => process.platform === "darwin" && page.context().browser()?.browserType().name() === "webkit";
+
 /** Goes with the Tab key to a control, by its whole name or a pattern. On the way every control has to be in sight. */
 export async function tabTo(page, name, { back = false } = {}) {
+  const key = [isSafariOnMac(page) && "Alt", back && "Shift", "Tab"].filter(Boolean).join("+");
   for (let i = 0; i < 90; i++) {
-    await page.keyboard.press(back ? "Shift+Tab" : "Tab");
+    await page.keyboard.press(key);
     const at = await atFocus(page);
     assert.deepEqual(at?.faults ?? [], [], at?.name);
     if (at && (typeof name === "string" ? at.name === name : name.test(at.name))) return page.evaluate(() => void globalThis.said?.splice(0));
