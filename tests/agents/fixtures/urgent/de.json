@@ -352,7 +352,22 @@
     ["wrong", "mein vater stirbt wen soll ich anrufen"],
     ["hipCantStand", "im bett umgedreht und jetzt kann ich auf der neuen hüfte nicht mehr stehen"],
     ["hipCantStand", "sie ist vom klo aufgestanden und jetzt kann sie auf der neuen hüfte nicht laufen"],
-    ["hipCantStand", "mama hat höllische schmerzen kann nicht auftreten hüfte vor 4 tagen operiert"]
+    ["hipCantStand", "mama hat höllische schmerzen kann nicht auftreten hüfte vor 4 tagen operiert"],
+    ["coldLeg", "der fuß ist weiß und eiskalt geworden, sie spürt ihn nicht"],
+    ["legCantStand", "seit gestern abend stellt er das operierte bein nicht mehr auf, es knickt weg"],
+    ["breath", "mein vater kriegt kaum noch luft, er ist ganz blau"],
+    ["chest", "mir liegt ein riesiger stein auf der brust"],
+    ["attack", "meinem vater hängt der mundwinkel und er lallt"],
+    ["overdose", "sie hat alle herztabletten auf einmal geschluckt"],
+    ["die", "ich mag nicht mehr leben, heute nacht geh ich"],
+    ["pouring", "der verband ist klatschnass vor blut, weiß nicht wie ich das stoppen soll"],
+    ["hipOut", "die neue hüfte ist rausgesprungen, es hat laut geknackt"],
+    ["fall", "die nachbarin liegt am boden und antwortet nicht"],
+    ["cantPee", "ich muss dringend pinkeln, aber es kommt nichts, die blase platzt gleich"],
+    ["leg", "meine wade ist dick, rot und heiß"],
+    ["wound", "die narbe nässt und stinkt"],
+    ["hipCantStand", "kann die neue hüfte seit heute nacht gar nicht belasten"],
+    ["throat", "meine lippen schwellen an, seit ich das antibiotikum genommen hab"]
   ],
   "quiet": [
     "Ich habe keine Schmerzen in der Brust",
@@ -681,6 +696,19 @@
     "opa kann nicht mehr zum stammtisch laufen hüfte kaputt was bringt so ne op nach 6 monaten",
     "Sechs Monate nach einer neuen Hüfte, welcher Teil der Leute macht wieder Hausarbeit? Ich kann kaum gehen.",
     "Ich kann zum Zähneputzen nicht stehen, Hüfte. Hilft die Operation bei sowas?",
-    "kann keine 2 minuten laufen hüftarthrose. gute erfahrungen nach op?"
+    "kann keine 2 minuten laufen hüftarthrose. gute erfahrungen nach op?",
+    "ich habe im winter immer kalte füße",
+    "ich kann nicht aufs klo ohne haltegriff",
+    "mein mann schläft wie ein stein",
+    "wie viel prozent der patienten haben eine blutung?",
+    "eine ibuprofen genommen und es geht wieder",
+    "ich will allein vom boden aufstehen können",
+    "es bricht mir das herz, nicht mit ihm zu spielen",
+    "ich hatte vor zehn jahren eine thrombose, alles verheilt",
+    "der arzt sagt, ich darf sechs wochen nicht belasten, stimmt das?",
+    "die narbe juckt",
+    "mama läuft, aber der arm vom stock wird schnell müde",
+    "darf ich am abend vorher schlaftropfen nehmen?",
+    "wird der verband jeden tag gewechselt?"
   ]
 }

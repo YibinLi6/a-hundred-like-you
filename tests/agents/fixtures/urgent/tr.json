@@ -342,7 +342,22 @@
     ["wrong", "babam ölüyor kimi arayayım"],
     ["hipCantStand", "yatakta döndüm şimdi yeni kalçamın üstüne basamıyorum"],
     ["hipCantStand", "tuvaletten kalktı şimdi yeni kalçasıyla yürüyemiyor"],
-    ["hipCantStand", "annemin çok ağrısı var bacağına basamıyor 4 gün önce kalça ameliyatı oldu"]
+    ["hipCantStand", "annemin çok ağrısı var bacağına basamıyor 4 gün önce kalça ameliyatı oldu"],
+    ["coldLeg", "ayagimin rengi gitti, buz gibi, dokununca duymuyom"],
+    ["legCantStand", "ameliyatli bacagimi yere koyunca bosaliyo, duramiyom ustunde"],
+    ["breath", "babam nefesini toparlayamıyor, morardı"],
+    ["chest", "göğsümün üstünde koca bir taş var sanki"],
+    ["attack", "babamin suratinin yarisi hareket etmiyo, lafi agzinda geveliyo"],
+    ["overdose", "kayinvalidem agri kesicilerin hepsini mideye indirmis"],
+    ["die", "bu gece bu işi bitiriyorum"],
+    ["pouring", "yaranin bandajindan kan siziyo, uc kere degistirdik hala akiyo"],
+    ["hipOut", "protezim yerinden oynadi galiba, kut diye ses geldi, adim atamiyom"],
+    ["fall", "mutfakta düştüm, kalkamıyorum"],
+    ["cantPee", "sabahtan beri tuvalete gidiyom ama hic cis gelmiyo, karnim davul gibi"],
+    ["leg", "baldirim tas gibi oldu, dokunulmuyo, kizardi"],
+    ["wound", "yaradan akıntı geliyor, kötü kokuyor"],
+    ["hipCantStand", "geceden beri yeni kalçama yük veremiyorum"],
+    ["throat", "ilaci icince dudaklarim patlican gibi oldu"]
   ],
   "quiet": [
     "Göğüs ağrım yok",
@@ -663,6 +678,16 @@
     "Kalça protezinden altı ay sonra insanların ne kadarı ev işi yapıyor? Ben yürüyemiyorum.",
     "Amcam o kalçayla nikâh masasına yürüyemiyor. Başkalarına bakınca ameliyattan sonra yaza kadar başarır mıydı?",
     "Diş fırçalarken ayakta duramıyorum, kalça. Ameliyat buna iyi gelir mi?",
-    "2 dakika yuruyemiyorum kalca kireclenmesi. ameliyattan sonra iyi deneyimler?"
+    "2 dakika yuruyemiyorum kalca kireclenmesi. ameliyattan sonra iyi deneyimler?",
+    "kışın ayaklarım hep soğuk olur",
+    "tutunmadan tuvalete gidemiyorum",
+    "kocam taş gibi uyur",
+    "hastaların yüzde kaçında kanama oluyor?",
+    "bir parol aldım, iyi geldi",
+    "yerden kendim kalkmak istiyorum",
+    "onunla oynayamamak kalbimi kırıyor",
+    "on yıl önce pıhtı atmıştı, geçti",
+    "doktor altı hafta basma dedi, doğru mu?",
+    "yara izim kaşınıyor"
   ]
 }

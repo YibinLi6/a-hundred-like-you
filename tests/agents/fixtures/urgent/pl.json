@@ -349,7 +349,22 @@
     ["wrong", "mój tata umiera do kogo dzwonić"],
     ["hipCantStand", "obróciłem się w łóżku i teraz nie mogę stanąć na nogę nowe biodro"],
     ["hipCantStand", "wstała z toalety i teraz nie może chodzić, nowe biodro"],
-    ["hipCantStand", "mamę strasznie boli nie może stanąć na nodze biodro operowane 4 dni temu"]
+    ["hipCantStand", "mamę strasznie boli nie może stanąć na nodze biodro operowane 4 dni temu"],
+    ["coldLeg", "stopa zrobiła się biała i lodowata, nie czuje jej"],
+    ["legCantStand", "od wczoraj wieczorem nie staje na operowanej nodze, mówi że się ugina"],
+    ["breath", "tata nie może złapać oddechu, cały siny"],
+    ["chest", "mam jakby wielki kamień na piersi"],
+    ["attack", "ojcu opadł kącik ust i bełkocze"],
+    ["overdose", "wypiłem pół butelki kropli nasennych"],
+    ["die", "dziś wieczorem z tym skończę"],
+    ["pouring", "bandaż jest mokry od krwi, nie wiem jak to zatrzymać"],
+    ["hipOut", "nowe biodro wyskoczyło, coś głośno strzeliło"],
+    ["fall", "przewróciłam się w kuchni i nie mogę wstać"],
+    ["cantPee", "chce mi się siku, ale nic nie leci, pęcherz mi pęknie"],
+    ["leg", "łydka spuchnięta, czerwona i gorąca"],
+    ["wound", "z blizny cieknie i śmierdzi"],
+    ["hipCantStand", "nie da się obciążyć nowego biodra od nocy"],
+    ["throat", "puchną mi usta, odkąd wzięłam antybiotyk"]
   ],
   "quiet": [
     "Nie mam bólu w klatce",
@@ -669,6 +684,19 @@
     "dziadek nie moze chodzic do baru biodro zniszczone co daje operacja po 6 miesiacach",
     "Sześć miesięcy po endoprotezie biodra jaka część ludzi robi porządki w domu? Ja nie mogę chodzić.",
     "Nie mogę stać przy myciu zębów, biodro. Czy operacja na to pomaga?",
-    "nie moge chodzic 2 minut zwyrodnienie biodra. dobre doswiadczenia po operacji?"
+    "nie moge chodzic 2 minut zwyrodnienie biodra. dobre doswiadczenia po operacji?",
+    "zimą zawsze mam zimne stopy",
+    "nie mogę iść do toalety bez trzymania się",
+    "mąż śpi jak kamień",
+    "jaki procent pacjentów ma krwotok?",
+    "wziąłem apap i jest lepiej",
+    "chcę sama wstać z podłogi",
+    "serce mi pęka, że nie mogę się z nim bawić",
+    "dziesięć lat temu miałem zakrzepicę, wyleczona",
+    "lekarz mówi, że sześć tygodni nie wolno obciążać nogi, to prawda?",
+    "blizna swędzi",
+    "mama chodzi, ale ręka od laski szybko się męczy",
+    "czy mogę wziąć krople nasenne wieczorem przed operacją?",
+    "czy bandaż zmienia się codziennie?"
   ]
 }

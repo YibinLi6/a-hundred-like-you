@@ -342,7 +342,22 @@
     ["wrong", "mio padre sta morendo chi chiamo"],
     ["hipCantStand", "mi sono girato nel letto e ora non riesco ad appoggiarmi sull'anca nuova"],
     ["hipCantStand", "si è alzata dal water e adesso non riesce a camminare con l'anca nuova"],
-    ["hipCantStand", "mamma ha un dolore atroce non appoggia la gamba anca operata 4 giorni fa"]
+    ["hipCantStand", "mamma ha un dolore atroce non appoggia la gamba anca operata 4 giorni fa"],
+    ["coldLeg", "il piede è diventato bianco e gelido, non lo sente"],
+    ["legCantStand", "da ieri sera non carica più la gamba operata, dice che cede"],
+    ["breath", "mio padre non riesce a riprendere fiato, è tutto blu"],
+    ["chest", "ho come un macigno sul petto"],
+    ["attack", "mia zia di colpo non trova più le parole e le formicola tutto il braccio"],
+    ["overdose", "ha ingoiato tutte le pasticche del cuore insieme"],
+    ["die", "stasera la faccio finita"],
+    ["pouring", "la benda è fradicia di sangue, non so come fermarlo"],
+    ["hipOut", "la nuova anca è uscita, ho sentito un crac fortissimo"],
+    ["fall", "la vicina è per terra e non risponde"],
+    ["cantPee", "non esce niente quando provo a fare pipì, mi scoppia la vescica"],
+    ["leg", "il polpaccio è gonfio, rosso e caldo"],
+    ["wound", "la cicatrice cola e puzza"],
+    ["hipCantStand", "impossibile caricare sull'anca nuova da stanotte"],
+    ["throat", "mi si gonfiano le labbra da quando ho preso l'antibiotico"]
   ],
   "quiet": [
     "Non ho dolore al petto",
@@ -662,6 +677,19 @@
     "nonno non riesce a camminare fino al bar anca rovinata a cosa serve l'operazione dopo 6 mesi",
     "Sei mesi dopo una protesi d'anca, che frazione fa i lavori di casa? Io non riesco a camminare.",
     "Non riesco a stare in piedi per lavarmi i denti, anca. L'operazione aiuta in questo?",
-    "non riesco a camminare 2 minuti artrosi anca. belle esperienze dopo l'intervento?"
+    "non riesco a camminare 2 minuti artrosi anca. belle esperienze dopo l'intervento?",
+    "d'inverno ho sempre i piedi freddi",
+    "non riesco ad andare in bagno senza appoggiarmi",
+    "mio marito dorme come un sasso",
+    "che percentuale di pazienti ha un'emorragia?",
+    "ho preso una tachipirina e va meglio",
+    "voglio alzarmi da terra da sola",
+    "mi si spezza il cuore a non giocare con lui",
+    "ho avuto una trombosi dieci anni fa, è guarita",
+    "il medico dice di non caricare per sei settimane, è vero?",
+    "la cicatrice prude",
+    "la mamma cammina ma si stanca subito il braccio col bastone",
+    "posso prendere le gocce per dormire la sera prima?",
+    "la benda va cambiata ogni giorno?"
   ]
 }

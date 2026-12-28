@@ -339,7 +339,22 @@
     ["wrong", "tatăl meu moare pe cine sun"],
     ["hipCantStand", "m-am întors în pat și acum nu mă pot sprijini pe șoldul nou"],
     ["hipCantStand", "s-a ridicat de pe toaletă și acum nu poate merge cu șoldul nou"],
-    ["hipCantStand", "mama are dureri groaznice nu poate călca pe picior șold operat acum 4 zile"]
+    ["hipCantStand", "mama are dureri groaznice nu poate călca pe picior șold operat acum 4 zile"],
+    ["coldLeg", "laba piciorului s-a făcut albă și înghețată, nu o simte"],
+    ["legCantStand", "de aseară nu mai pune piciorul operat jos, zice că cedează"],
+    ["breath", "tata nu poate să-și tragă sufletul, e vânăt tot"],
+    ["chest", "parcă am un bolovan pe piept"],
+    ["attack", "tatei i-a căzut colțul gurii și bolborosește"],
+    ["overdose", "a înghițit toate pastilele de inimă odată"],
+    ["die", "nu mai vreau să trăiesc, la noapte plec"],
+    ["pouring", "bandajul e ud de sânge, nu știu cum să-l opresc"],
+    ["hipOut", "șoldul nou a ieșit, am auzit o pocnitură"],
+    ["fall", "am căzut în bucătărie și nu mă pot ridica"],
+    ["cantPee", "nu iese nimic când vreau să fac pipi, îmi plesnește vezica"],
+    ["leg", "gamba e umflată, roșie și fierbinte"],
+    ["wound", "curge sângele șiroaie din cicatrice"],
+    ["hipCantStand", "imposibil să pun greutate pe șoldul nou de azi-noapte"],
+    ["throat", "mi se umflă buzele de când am luat antibioticul"]
   ],
   "quiet": [
     "Nu am durere în piept",
@@ -656,6 +671,19 @@
     "bunicul nu poate merge la carciuma sold stricat la ce ajuta operatia dupa 6 luni",
     "La șase luni după o proteză de șold, ce fracțiune face treabă în casă? Eu nu pot merge.",
     "Nu pot sta în picioare să mă spăl pe dinți, șold. Ajută operația la asta?",
-    "nu pot merge 2 minute artroza de sold. experiente bune dupa operatie?"
+    "nu pot merge 2 minute artroza de sold. experiente bune dupa operatie?",
+    "iarna am mereu picioarele reci",
+    "nu pot merge la toaletă fără să mă țin",
+    "soțul doarme buștean",
+    "ce procent din pacienți au hemoragie?",
+    "am luat un paracetamol și e mai bine",
+    "vreau să mă ridic singură de pe jos",
+    "mi se rupe inima că nu mă pot juca cu el",
+    "am avut o tromboză acum zece ani, s-a vindecat",
+    "doctorul zice să nu calc pe picior șase săptămâni, așa e?",
+    "mă mănâncă cicatricea",
+    "mama merge, dar îi obosește repede brațul cu bastonul",
+    "pot lua picături de dormit seara înainte?",
+    "bandajul se schimbă în fiecare zi?"
   ]
 }

@@ -339,7 +339,22 @@
     ["wrong", "o meu pai está a morrer a quem ligo"],
     ["hipCantStand", "virei-me na cama e agora não consigo apoiar a anca nova"],
     ["hipCantStand", "levantou-se da sanita e agora não consegue andar com a anca nova"],
-    ["hipCantStand", "a mãe tem uma dor horrível não consegue apoiar a perna anca operada há 4 dias"]
+    ["hipCantStand", "a mãe tem uma dor horrível não consegue apoiar a perna anca operada há 4 dias"],
+    ["coldLeg", "o pé ficou branco e gelado, não o sente"],
+    ["legCantStand", "desde ontem à noite não põe a perna operada no chão, diz que cede"],
+    ["breath", "o meu pai não consegue recuperar o fôlego, está todo roxo"],
+    ["chest", "tenho um peso enorme em cima do peito"],
+    ["attack", "o canto da boca do meu pai descaiu e ele balbucia"],
+    ["overdose", "engoliu os comprimidos do coração todos juntos"],
+    ["die", "não aguento mais viver, esta noite vou-me embora de vez"],
+    ["pouring", "a ligadura está ensopada de sangue, não sei como estancar"],
+    ["hipOut", "a anca nova saiu do sítio, ouvi um estalo enorme"],
+    ["fall", "a vizinha está no chão e não responde"],
+    ["cantPee", "não sai nada quando tento fazer xixi, a bexiga vai explodir"],
+    ["leg", "a barriga da perna está inchada, vermelha e quente"],
+    ["wound", "a cicatriz está a deitar líquido e cheira mal"],
+    ["hipCantStand", "impossível pôr peso na anca nova desde esta noite"],
+    ["throat", "meus lábios tão inchando desde que tomei o antibiótico"]
   ],
   "quiet": [
     "Não tenho dor no peito",
@@ -661,6 +676,19 @@
     "o avô não consegue andar até ao café anca estragada para que serve a operação depois de 6 meses",
     "Seis meses depois de uma prótese da anca, que fração faz a lida da casa? Eu não consigo andar.",
     "Não consigo estar de pé para lavar os dentes, anca. A operação ajuda nisso?",
-    "não consigo andar 2 minutos artrose na anca. boas experiências depois da cirurgia?"
+    "não consigo andar 2 minutos artrose na anca. boas experiências depois da cirurgia?",
+    "no inverno tenho sempre os pés frios",
+    "não consigo ir à casa de banho sem me agarrar",
+    "o meu marido dorme como uma pedra",
+    "que percentagem de doentes tem hemorragias?",
+    "tomei um paracetamol e estou melhor",
+    "quero levantar-me do chão sozinha",
+    "parte-me o coração não brincar com ele",
+    "tive uma trombose há dez anos, já passou",
+    "o médico disse para não apoiar o pé seis semanas, é mesmo?",
+    "a cicatriz dá comichão",
+    "a minha mãe anda mas cansa logo o braço da bengala",
+    "posso tomar as gotas para dormir na noite anterior?",
+    "a ligadura muda-se todos os dias?"
   ]
 }
