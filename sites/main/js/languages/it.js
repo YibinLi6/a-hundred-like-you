@@ -66,7 +66,7 @@ export default {
   thanBefore: ["per {n} su 100 andava meglio di prima dell'operazione", "per {n} era uguale", "per {n} andava peggio", "per {n} su 100 era come prima dell'operazione", "per nessuno andava peggio"],
   worseFirst: (joint) => [`hanno detto che i loro problemi ${JOINT[joint].at} erano uguali a prima o peggiori`, "{n} hanno detto che andavano molto meglio"],
 
-  within: (usual, low, high) => `Il caso da solo può spiegare bene la differenza: ${usual}, e solo per caso la maggior parte degli ospedali con tante risposte così sta fra ${low} e ${high}.`, // not read yet
+  within: (usual, low, high) => `Una cifra così può dipendere solo dal caso: ${usual}, e solo per caso la maggior parte degli ospedali con tante risposte così sta fra ${low} e ${high}.`, // not read yet
   outside: (usual, low, high) => `La differenza è un po' più grande di quella che di solito fa il caso: ${usual}, e solo per caso la maggior parte degli ospedali con tante risposte così sta fra ${low} e ${high}, ma non tutti.`, // not read yet
   far: (usual, low, high) => `Il caso da solo spiega poco la differenza: ${usual}, e per caso la maggior parte degli ospedali con tante risposte così sta fra ${low} e ${high}.`,
   usual: (n, alike) => `${alike ? "fra chi partiva allo stesso modo" : "in tutta l'Inghilterra"} il valore abituale è ${n} su 100`,

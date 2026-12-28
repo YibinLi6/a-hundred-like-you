@@ -66,7 +66,7 @@ export default {
   thanBefore: ["para {n} em 100 foi melhor do que antes da operação", "para {n} foi igual", "para {n} foi pior", "para {n} em 100 foi como antes da operação", "para ninguém foi pior"],
   worseFirst: (joint) => [`disseram que os seus problemas ${JOINT[joint].inside} estavam iguais ou piores do que antes`, "{n} disseram que estavam muito melhores"],
 
-  within: (usual, low, high) => `O acaso sozinho pode muito bem explicar a diferença: ${usual}, e só por acaso a maioria dos hospitais com tantas respostas fica entre ${low} e ${high}.`, // not read yet
+  within: (usual, low, high) => `Um número assim pode dever-se só ao acaso: ${usual}, e só por acaso a maioria dos hospitais com tantas respostas fica entre ${low} e ${high}.`, // not read yet
   outside: (usual, low, high) => `A diferença é um pouco maior do que a que o acaso costuma dar: ${usual}, e só por acaso a maioria dos hospitais com tantas respostas fica entre ${low} e ${high}, mas não todos.`, // not read yet
   far: (usual, low, high) => `O acaso sozinho mal explica a diferença: ${usual}, e por acaso a maioria dos hospitais com tantas respostas fica entre ${low} e ${high}.`,
   usual: (n, alike) => `${alike ? "entre quem começou da mesma forma" : "em toda a Inglaterra"} o habitual é ${n} em 100`,

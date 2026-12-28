@@ -64,7 +64,7 @@ export default {
   thanBefore: ["每100人中有{n}人比手术前好", "{n}人和手术前一样", "{n}人比手术前差", "每100人中有{n}人和手术前一样", "没有人比手术前差"],
   worseFirst: (joint) => [`说自己的${JOINT[joint]}问题和以前一样或更差`, "{n}人说好多了"],
 
-  within: (usual, low, high) => `单凭偶然就完全可能造成这个差别：${usual}，仅仅因为偶然，回答人数这么多的大多数医院，数字会在${low}到${high}之间。`, // not read yet
+  within: (usual, low, high) => `单凭偶然就可能出现这样的数字：${usual}，仅仅因为偶然，回答人数这么多的大多数医院，数字会在${low}到${high}之间。`, // not read yet
   outside: (usual, low, high) => `这个差距比偶然通常造成的稍大一些：${usual}，仅仅因为偶然，回答人数这么多的大多数医院，数字会在${low}到${high}之间，但不是全部。`, // not read yet
   far: (usual, low, high) => `仅靠偶然很难解释这个差别：${usual}，而因为偶然，回答人数这么多的大多数医院，数字会在${low}到${high}之间。`,
   usual: (n, alike) => `${alike ? "手术前情况差不多的人中" : "在整个英格兰"}，通常每100人中有${n}人`,

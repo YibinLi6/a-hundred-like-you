@@ -67,7 +67,7 @@ export default {
   thanBefore: ["100 kişiden {n} kişide durum ameliyattan öncesine göre daha iyiydi", "{n} kişide aynıydı", "{n} kişide daha kötüydü", "100 kişiden {n} kişide durum ameliyattan önceki gibiydi", "kimsede daha kötü değildi"],
   worseFirst: (joint) => [`${JOINT[joint].word} sorunlarının eskisiyle aynı ya da daha kötü olduğunu söyledi`, "{n} kişi çok daha iyi dedi"],
 
-  within: (usual, low, high) => `Bu farkı rastlantı tek başına rahatça açıklayabilir: ${usual} ve bu kadar yanıtı olan hastaneler yalnızca rastlantıyla genellikle ${low} ile ${high} arasında kalır.`, // not read yet
+  within: (usual, low, high) => `Böyle bir sayı yalnızca rastlantıyla da çıkabilir: ${usual} ve bu kadar yanıtı olan hastaneler yalnızca rastlantıyla genellikle ${low} ile ${high} arasında kalır.`, // not read yet
   outside: (usual, low, high) => `Fark, rastlantının genellikle yarattığından biraz daha büyük: ${usual} ve bu kadar yanıtı olan hastaneler yalnızca rastlantıyla genellikle ${low} ile ${high} arasında kalır, ama hepsi değil.`, // not read yet
   far: (usual, low, high) => `Rastlantı tek başına farkı pek açıklamıyor: ${usual} ve bu kadar yanıtı olan hastaneler rastlantıyla genellikle ${low} ile ${high} arasında kalır.`,
   usual: (n, alike) => `${alike ? "aynı durumda başlayanlarda" : "tüm İngiltere'de"} olağan olan 100 kişiden ${n} kişi`,

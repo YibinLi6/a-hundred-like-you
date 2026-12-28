@@ -66,7 +66,7 @@ export default {
   thanBefore: ["bei {n} von 100 war es besser als vor der Operation", "bei {n} war es gleich", "bei {n} war es schlechter", "bei {n} von 100 war es so wie vor der Operation", "bei niemandem war es schlechter"],
   worseFirst: (joint) => [`sagten, ihre ${JOINT[joint].trouble} seien gleich geblieben oder schlechter geworden`, "{n} nannten sie viel besser"],
 
-  within: (usual, low, high) => `Zufall allein kann den Unterschied gut erklären: ${usual}, und allein durch Zufall liegen die meisten Krankenhäuser mit so vielen Antworten zwischen ${low} und ${high}.`, // not read yet
+  within: (usual, low, high) => `So eine Zahl kann allein durch Zufall entstehen: ${usual}, und allein durch Zufall liegen die meisten Krankenhäuser mit so vielen Antworten zwischen ${low} und ${high}.`, // not read yet
   outside: (usual, low, high) => `Der Unterschied ist etwas größer, als ihn der Zufall meist macht: ${usual}, und allein durch Zufall liegen die meisten Krankenhäuser mit so vielen Antworten zwischen ${low} und ${high}, aber nicht alle.`, // not read yet
   far: (usual, low, high) => `Zufall allein erklärt den Unterschied kaum: ${usual}, und durch Zufall liegen die meisten Krankenhäuser mit so vielen Antworten zwischen ${low} und ${high}.`,
   usual: (n, alike) => `${alike ? "bei Menschen, die genauso angefangen haben," : "in ganz England"} sind ${n} von 100 üblich`,

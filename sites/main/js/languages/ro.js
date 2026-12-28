@@ -66,7 +66,7 @@ export default {
   thanBefore: ["pentru {n} din 100 a fost mai bine decât înainte de operație", "pentru {n} a fost la fel", "pentru {n} a fost mai rău", "pentru {n} din 100 a fost la fel ca înainte de operație", "pentru nimeni nu a fost mai rău"],
   worseFirst: (joint) => [`au spus că problemele ${JOINT[joint].at} erau la fel ca înainte sau mai mari`, "{n} au spus că erau mult mai mici"],
 
-  within: (usual, low, high) => `Întâmplarea singură poate explica bine diferența: ${usual}, iar numai din întâmplare cele mai multe spitale cu atâtea răspunsuri ajung între ${low} și ${high}.`, // not read yet
+  within: (usual, low, high) => `O cifră ca aceasta poate ieși și numai din întâmplare: ${usual}, iar numai din întâmplare cele mai multe spitale cu atâtea răspunsuri ajung între ${low} și ${high}.`, // not read yet
   outside: (usual, low, high) => `Diferența este puțin mai mare decât cea pe care o dă de obicei întâmplarea: ${usual}, iar numai din întâmplare cele mai multe spitale cu atâtea răspunsuri ajung între ${low} și ${high}, dar nu toate.`, // not read yet
   far: (usual, low, high) => `Întâmplarea singură abia dacă explică diferența: ${usual}, iar din întâmplare cele mai multe spitale cu atâtea răspunsuri ajung între ${low} și ${high}.`,
   usual: (n, alike) => `${alike ? "la oamenii care au pornit la fel" : "în toată Anglia"} obișnuit este ${n} din 100`,
