@@ -63,7 +63,7 @@ async function tell(day, counter, limit, wants = 0) {
   };
   try {
     const { used, fits } = await beforeDeadline(ask(), Date.now() + PATIENCE);
-    day.used = used;
+    day.used = Math.max(day.used, used); // an answer may come after a later one
     day.heardAt = Date.now();
     day.unconfirmed -= spent;
     return fits;

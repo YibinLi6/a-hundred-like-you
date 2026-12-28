@@ -11,7 +11,7 @@ const ABOUT = [
   { about: "What should somebody who lives alone get ready before a new knee?" }, // the example in its description
   { about: "I live alone. What do I need at home?", joint: "knee" },
   { about: "There are stairs at home.", joint: "hip" },
-  { about: "How do I get ready for a new knee?", ask_back: "stairs" },
+  { about: "How do I get ready for a new knee?" },
   { about: "My wound is red and leaks after my new hip" },
 ];
 
@@ -20,8 +20,8 @@ before(async () => {
   const real = globalThis.fetch,
     desk = await openBridge("recovery");
   wanted = [];
-  for (const { about, joint, ask_back: back } of ABOUT) {
-    const reply = JSON.stringify(await desk.ask(about, { joint, back }));
+  for (const { about, joint } of ABOUT) {
+    const reply = JSON.stringify(await desk.ask(about, { joint }));
     wanted.push(JSON.parse(reply.replaceAll(desk.home, "http://recovery.test/")));
   }
   globalThis.fetch = real;
@@ -40,6 +40,13 @@ test("first_weeks answers with the desk's own replies, and ends with its questio
     if (question) asked++;
   }
   assert.ok(asked > 0, "one of them brings a question back");
+});
+
+test("what the desk asks back is for the desk to say: nobody can switch it off, or send a long text there", async () => {
+  for (const wish of ["nothing", "x".repeat(50_000)]) {
+    const { isError, structuredContent } = await server.call("first_weeks", { ...ABOUT[4], ask_back: wish });
+    assert.ok(isError && !structuredContent, wish.slice(0, 10));
+  }
 });
 
 test("a desk that can't be reached is no reason to invent advice, and a later call finds it again", async () => {

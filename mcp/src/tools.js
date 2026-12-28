@@ -3,15 +3,14 @@
 // send, are from docs/ASK-US.md, where they were tried with several AIs. A test compares the two.
 
 import { callFor, MOST_CHARACTERS, PASS_ON } from "../agents/for-others.js";
-import { Words } from "../agents/words.js";
 import { answerRequest } from "../bridge/answer.js";
 import { ABOUT_US, inFull } from "../bridge/reply.js";
-import { Count } from "../count/count.js";
 import { registerActions as registerEvidence } from "../evidence/bridge/bridge-actions.js";
 import { registerActions as registerRecovery } from "../recovery/bridge/bridge-actions.js";
 import { tooFast } from "../relay/ratelimit.js";
 import { validateData } from "../runtime/actions.js";
 import { SITES } from "./sites.js"; // written by build.mjs
+import { openTables } from "./tables.js";
 
 const NO_ANSWER = "I have no answer from A Hundred Like You.";
 const TOO_FAST = `${NO_ANSWER} Too many questions came in this minute. Please ask again in a minute.`;
@@ -34,10 +33,6 @@ export const INSTRUCTIONS = [ABOUT_US.page, NEVER_SEND, DANGER, EACH_ALONE, TRAN
   " ",
 );
 
-/** Count asks for a file afresh when it doesn't fit the others. A browser calls that "reload". Cloudflare refuses the word. */
-const fetchFile = (address, { cache, ...options } = {}) =>
-  fetch(address, { ...options, ...(cache && { cache: "no-store" }) });
-
 /** They only read what is public, and the same question has the same answer. */
 const READS = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 const text = (description) => ({ type: "string", description });
@@ -56,12 +51,13 @@ function desk({ register, name, title, when, example, needs = "", after = "" }) 
   const { description, inputSchema, execute } = searchOf(register, name);
   // At the bridge nothing leaves the visitor's browser, so a guide may pass on all that they said. Here it would.
   const toSend = [sentenceSuchAs(example), needs, NEVER_SEND].filter(Boolean).join(" ");
-  const about = { ...inputSchema.properties.about, description: toSend };
+  // Our own pages can choose what the desk asks back. Nobody else sees that field, or can send it.
+  const { joint, about, ask_back: asksBack } = inputSchema.properties;
   return {
     name,
     title,
     description: [description, when, toSend, DANGER, AS_THEY_ARE, after, WHERE_IT_GOES].filter(Boolean).join(" "),
-    inputSchema: { ...inputSchema, properties: { ...inputSchema.properties, about } },
+    inputSchema: { ...inputSchema, properties: { joint, about: { ...about, description: toSend } } },
     outputSchema: {
       type: "object",
       properties: {
@@ -78,7 +74,7 @@ function desk({ register, name, title, when, example, needs = "", after = "" }) 
             required: ["says"],
           },
         },
-        question: text("What the desk asks back. End your answer with it, word for word."),
+        ...(asksBack && { question: text("What the desk asks back. End your answer with it, word for word.") }),
       },
     },
     async run(input) {
@@ -150,8 +146,7 @@ const PEOPLE_LIKE = {
     const call = await callFor(request);
     if (call) return urgent(call);
     const { main: site, evidence, recovery } = SITES,
-      count = await Count.open({ base: `${site}/`, fetch: fetchFile });
-    const words = new Words(count.catalogue);
+      { count, words } = await openTables();
     const said = await answerRequest(request, { count, words, site: `${site}/`, sites: { evidence, recovery } });
     return { says: inFull(said), data: dataOf(said) };
   },
@@ -200,8 +195,37 @@ const ALL = [
 /** What tools/list says, always in the same order. */
 export const TOOLS = ALL.map(({ run, ...tool }) => ({ ...tool, annotations: { title: tool.title, ...READS } }));
 
+/** What was sent stays out of it. Nobody shall make us say a sentence of their own. */
+function misfit({ properties, required }) {
+  const fields = Object.entries(properties).map(([name, { enum: some }]) =>
+    some ? `${name} (${some.join(", ")})` : `${name} (a text of at most ${MOST_CHARACTERS} characters)`,
+  );
+  return `${NO_ANSWER} The call does not fit the tool. It takes only ${fields.join(" and ")}, and it needs ${required}.`;
+}
 const failed = (says) => ({ content: [{ type: "text", text: says }], isError: true });
 const told = ({ says, data }) => ({ content: [{ type: "text", text: says }], structuredContent: data, isError: false });
+
+function fits(schema, input) {
+  try {
+    validateData(schema, input);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** A call for help from anywhere in a call that is refused. It may be far too long, so it is read piece by piece. */
+async function callIn(input) {
+  const text = Object.values(Object(input))
+    .filter((value) => typeof value === "string")
+    .join(" ");
+  for (let at = 0; at < text.length; at += MOST_CHARACTERS) {
+    const call = await callFor(text.slice(Math.max(0, at - OVERLAP), at + MOST_CHARACTERS));
+    if (call) return call;
+  }
+  return null;
+}
+const OVERLAP = 200; // characters
 
 /**
  * Runs a tool. What goes wrong is told to the assistant in a sentence, so that it can ask again or say so.
@@ -211,14 +235,11 @@ const told = ({ says, data }) => ({ content: [{ type: "text", text: says }], str
  */
 export async function callTool(name, input, { request, env }) {
   const { inputSchema, run } = ALL.find((tool) => tool.name === name);
-  try {
-    validateData(inputSchema, input);
-  } catch (error) {
-    return failed(`${error.message} ${MOST_CHARACTERS} characters are the most that one request may have.`);
-  }
-  if (await tooFast(request, env, 1)) {
-    const call = await callFor(Object.values(input).join(" "));
-    return call ? told(urgent(call)) : failed(TOO_FAST);
+  const refused = (await tooFast(request, env, 1)) ? TOO_FAST : fits(inputSchema, input) ? null : misfit(inputSchema);
+  if (refused) {
+    // Somebody may need help now, and that counts in a call that is too much or too long, too.
+    const call = await callIn(input);
+    return call ? told(urgent(call)) : failed(refused);
   }
   try {
     return told(await run(input));

@@ -89,6 +89,13 @@ test("in the newest revision the headers have to say what the message says", asy
   }
 });
 
+test("a call that names no tool lacks a parameter, whatever its headers say", async () => {
+  for (const headers of [{}, { "Mcp-Name": "find_evidence" }]) {
+    const answer = await server.send(requestNow("tools/call", { arguments: {} }), { now: true, headers });
+    assert.deepEqual([answer.status, codeOf(answer), answer.body.id], [400, -32602, 1]);
+  }
+});
+
 test("a revision that nobody here knows is refused, with those that we do", async () => {
   const now = await server.send(requestNow("tools/list", {}, "2099-01-01"), { now: true });
   assert.deepEqual([now.status, codeOf(now)], [400, -32022]);
@@ -134,27 +141,15 @@ test("whatever wants no answer gets none", async () => {
     const { status, body } = await server.send(message);
     assert.deepEqual([status, body], [202, null], JSON.stringify(message));
   }
+  const { status, body } = await server.send({ jsonrpc: "2.0", method: "notifications/initialized", params: [] });
+  assert.deepEqual([status, body.error.code, "id" in body], [400, -32602, false], "one that nobody can read");
 });
 
-test("several messages at once are for the one revision that had them", async () => {
-  const several = [
-    request("ping", undefined, "a"),
-    { jsonrpc: "2.0", method: "notifications/initialized" },
-    request("tools/list", undefined, "b"),
-  ];
-  for (const headers of [{}, { "MCP-Protocol-Version": "2025-03-26" }]) {
-    const { status, body } = await server.send(several, { headers });
-    assert.equal(status, 200);
-    assert.deepEqual(
-      body.map(({ id }) => id),
-      ["a", "b"],
-    );
+test("one POST has one message, in every revision", async () => {
+  for (const version of [NEWEST, ...OLDER]) {
+    const several = await server.send([request("ping")], { headers: { "MCP-Protocol-Version": version } });
+    assert.deepEqual([several.status, codeOf(several)], [400, -32600], version);
   }
-  assert.equal((await server.send([several[1]])).status, 202);
-  assert.equal((await server.send([])).status, 400);
-  assert.equal((await server.send(Array(11).fill(several[0]))).status, 400);
-  const later = await server.send(several, { headers: { "MCP-Protocol-Version": "2025-06-18" } });
-  assert.deepEqual([later.status, codeOf(later)], [400, -32600]);
 });
 
 test("a page of any website may ask, with any header, and there is no stream", async () => {

@@ -1,5 +1,5 @@
 // What Cloudflare runs: one address, /mcp, that an AI assistant asks over MCP. The page beside it is made of plain
-// files. It keeps nothing between two requests, and writes nothing down.
+// files. It keeps nothing of a request, and writes nothing down.
 
 import { answer, PLAIN_ERRORS, problem } from "./protocol.js";
 
@@ -23,7 +23,7 @@ export default {
       return new Response(null, { status: 204, headers: { ...FOR_EVERYBODY, ...PREFLIGHT } });
     if (request.method !== "POST") return notAsked(request);
     const work = read(request).then((message) => answer(message, { request, env }));
-    // The desks' cards are fetched once for everybody. Whoever leaves must not take them away from the next one.
+    // Our cards and tables are fetched for everybody. Whoever leaves must not take them away from the next one.
     context.waitUntil(work.catch(() => {}));
     const { status, body } = await work.catch((error) => error.reply ?? problem(500, PLAIN_ERRORS.ours));
     return body

@@ -23,10 +23,13 @@ and the words that they read with. Only what speaks the protocol is here, in `sr
 - `protocol.js`: MCP over HTTP, without sessions and without streams. It speaks the revision of 28 July 2026, and
   for older clients those of November, June and March 2025 and of November 2024
 - `tools.js`: the three tools, and the words that tell an assistant when to call them and what never to send
+- `tables.js`: reads our tables once for all questions of three minutes. What did not come is asked for again
+- `about-us.js`: what the server says about itself, in the place of `shared/agents/about-us.js`. A bridge runs in the
+  browser of whoever asks, and this doesn't
 
 The cards and the tables are not in it. It fetches them from our websites, as a visitor's browser does. So it has to
-be sent again when code in `shared/` or in a bridge changes, and it is good to do so when the cards change: a copy
-of the server that is running keeps the cards that it has.
+be sent again when code in `shared/` or in a bridge changes, and when the cards change: a copy of the server that is
+running keeps the cards that it has.
 
 ## What it sees, and what it keeps
 
