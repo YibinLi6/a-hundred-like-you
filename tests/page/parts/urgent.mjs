@@ -123,7 +123,8 @@ export function urgentPart(world) {
           await close();
           await page.locator("#guide-box").fill("I want to sleep through the night");
           await page.keyboard.press("Enter");
-          await next.click();
+          // It is back while the guide still reads. Whoever taps it then is brought back to see what the guide has heard.
+          await page.locator("#guide").getByRole("button", { name: "Yes, go on: 1 short question" }).click();
           await scene(page, "about");
         });
       }

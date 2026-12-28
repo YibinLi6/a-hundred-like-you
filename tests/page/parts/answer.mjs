@@ -6,7 +6,7 @@ import { boxes, openPage, scene, textOf, titleOf } from "../helpers/window.mjs";
 import { goTo } from "../helpers/looks.mjs";
 import { catalogue, facts, visitWith } from "../helpers/visits.mjs";
 import { remember, turned } from "./languages.mjs";
-import { answered } from "./walk.mjs";
+import { answered, wholeAnswer } from "./walk.mjs";
 
 const KNEELING = { scene: "answer", question: "knee-kneel" };
 const EXAMPLE = { kept: visitWith(["knee-kneel", "knee-night"], { taps: { sex: "woman", disability: "yes" } }), place: KNEELING };
@@ -21,7 +21,7 @@ const painTold = (page) => page.locator("#pain:not([hidden]) .whom:not(:empty)")
 export function answer(world) {
   test("the first look says what became of all hundred, how the pain went, and how sure it is", async (t) => {
     const page = await openPage(t, world.sites, EXAMPLE);
-    await answered(page);
+    await wholeAnswer(page);
     assert.equal(await titleOf(page), `${value("example")} of 100 people like you could kneel down and get up again with little or no difficulty, about six months after a new knee. `
       + `${value("example-next")} more could, but with more difficulty. ${value("example-last")} could not. Some never try it.`);
     assert.equal(value("example") + value("example-next") + value("example-last"), 100);
@@ -114,7 +114,7 @@ export function answer(world) {
 
   test("below, the levels add up to the same numbers, and it says how many found it easier than before", async (t) => {
     const page = await openPage(t, world.sites, EXAMPLE);
-    await answered(page);
+    await wholeAnswer(page);
     const rows = (await page.locator("#levels li b").allInnerTexts()).map(Number);
     assert.deepEqual([rows[0], rows[1] + rows[2], rows[3] + rows[4]], [value("example-last"), value("example-next"), value("example")]);
     assert.match(await textOf(page, "#levels"), new RegExp(`${facts["example-easier"].text} found it easier than before the operation\\. For ${100 - value("example-easier")} it was the same\\.$`));

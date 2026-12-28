@@ -79,8 +79,8 @@ export function troubleHands(world) {
     await nth(2);
     await answerWith(asked);
     await nth(3);
+    await asked.locator("#about .same", { hasText: "night" }).waitFor(); // these figures are not held back
     const said = await same();
-    assert.match(said, /night/);
     desksAnswer();
     await asked.waitForTimeout(1000);
     assert.equal(await same(), said);

@@ -62,7 +62,7 @@ export async function openPage(t, sites, {
   await tellLoops(page);
   if (!still) await page.route("**/crowd/crowd.js", asOnAQuickDevice);
   await before(page);
-  page.setDefaultTimeout(12_000);
+  page.setDefaultTimeout(30_000); // how quickly the page is there belongs to tests of its own
   await page.goto(`${sites.origins.main}/${path}`, { waitUntil: whole ? "load" : "commit" });
   if (whole) await ready(page);
   const { cards = [], hospital = null } = kept?.visit ?? {};
@@ -70,8 +70,8 @@ export async function openPage(t, sites, {
   return page;
 }
 
-/** Waits until everything behind the first look is there. */
-export const ready = (page) => page.waitForFunction(() => document.getElementById("guide").childElementCount > 0);
+/** Waits until everything behind the first look is there. A busy test computer has several windows to fill at once. */
+export const ready = (page) => page.waitForFunction(() => document.getElementById("guide").childElementCount > 0, null, { timeout: 60_000 });
 
 /** For `before`: a page that no AI was ever set up for, neither the visitor's nor our own allowance. */
 export const withoutAi = (page) => page.route(/^http:\/\/localhost:\d+\/agent-manifest\.json$/, async (route) => {
