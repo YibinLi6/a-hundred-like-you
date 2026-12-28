@@ -250,7 +250,8 @@ export class Stage {
     const isBehind = bar - top <= (end - top) * behind, bottom = isBehind ? end : Math.min(end, Math.max(bar, top + LOWEST));
     const start = isBehind && bar - top < HEAD ? Math.max(top, bar) : top;
     // What is cut off there stands behind the bar, as far as the place goes on. So nobody ends in mid-air for whoever scrolls.
-    const below = Math.round(cut * (bottom - start)), foot = Math.min(below, Math.max(0, Math.floor(end - bottom)));
+    // Its margin below grows with the box in the middle (arrive.css), and they are seen to there.
+    const below = Math.round(cut * (bottom - start)), foot = Math.min(below, Math.max(0, Math.floor(end + parseFloat(style.marginBottom) - bottom)));
     const { offsetWidth: width, offsetHeight: height } = this.#element;
     this.#element.style.top = `${Math.round(bottom + foot + scrollY - height)}px`;
     this.#room = { top: height - foot - (bottom - start), height: bottom - start, width };

@@ -88,12 +88,14 @@ export function offer(code) {
   button.replaceChildren(...words);
 }
 
-/** Where our free AI answers, the page is built with "AI guide: on". Whoever turned it off never reads that. */
+/** Where our free AI answers, the page is built with "AI guide: on". Whoever turned it off never reads that, nor that an AI reads what they type. */
 function sayOff() {
   const button = document.getElementById("ai");
-  if (!button.hasAttribute("data-on") || !memory.read()?.agents?.off) return;
-  button.removeAttribute("data-on");
-  button.textContent = "Set up the AI\u00A0guide";
+  if (button.hasAttribute("data-on") && memory.read()?.agents?.off) {
+    button.removeAttribute("data-on");
+    button.textContent = "Set up the AI\u00A0guide";
+  }
+  document.documentElement.classList.toggle("no-ai", !button.hasAttribute("data-on")); // which of two lines stands below the box, see arrive.css
 }
 
 // Both buttons are there with the first picture. If one came later, our name beside it would break in two, and push down everything below.
