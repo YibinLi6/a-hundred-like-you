@@ -4,7 +4,7 @@ import { K } from "./body.js";
 import { dressed } from "./people.js";
 import { POSES, RISE, stance } from "./poses.js";
 import { loose, rows } from "./layout.js";
-import { SCENES, sceneOf } from "./scenes.js";
+import { PLAYS, SCENES, sceneOf } from "./scenes.js";
 
 export const COUNT = 100;
 const FRONT = 1e4, MIDDLE = 5e3; // the counted are always painted last, those in the middle after the others
@@ -50,6 +50,24 @@ function arriving(people, box, cols, seed) {
   const walker = goals[line[DOG]];
   Object.assign(walker, stance("dog", beyond(walker) ? "right" : "left"), { z: walker.z + 99 }); // the dog must not get lost behind legs, nor stand in the gap
   return Object.assign(goals, { cols });
+}
+
+/** So far somebody reaches who does one of these things among the others, to each side of their place, in body units. */
+const ROOM = { bus: [46, 20], stairs: [28, 30], windows: [24, 26], wash: [24, 28] }, ELSE = [30, 30];
+
+/**
+ * How somebody who stands about does the `nth` of the things that belong to `scene`: a goal in the place of theirs, or
+ * null where there is no room for it. They turn to `x` if they can, and nothing of theirs is in the gap. Where the
+ * front row is cut off, they step up before it, so that one sees all of them.
+ */
+export function playing(goal, scene, nth, x, box) {
+  const poses = PLAYS[scene], [behind, ahead] = ROOM[scene] ?? SCENES[scene].reach ?? ELSE, { gap } = box;
+  const fits = (facing) => {
+    const [left, right] = (facing === "right" ? [behind, ahead] : [ahead, behind]).map((units) => units * goal.k), from = goal.x - left, to = goal.x + right;
+    return from >= box.x && to <= box.x + box.w && !(gap && to > gap.from && from < gap.to);
+  };
+  const facing = (x > goal.x ? ["right", "left"] : ["left", "right"]).find(fits);
+  return facing && poses ? { ...goal, hold: null, via: undefined, idle: undefined, ...stance(poses[nth % poses.length], facing), y: Math.min(goal.y, (box.floor ?? Infinity) - 5 * goal.k), z: goal.z + FRONT } : null;
 }
 
 /** Steps for those who take the stairs: they walk to the left, down for a knee and up for a hip. A flight that begins with one of the middle group is faint. */

@@ -22,6 +22,12 @@
 const INK = "#1D1B2E", BLACK = "#14121F", CREAM = "#FFF6E0", WHITE = "#FFFFFF";
 const RED = "#D7301F", ORANGE = "#F0703A", YELLOW = "#F9C22E", BLUE = "#1F5FA8", SKY = "#6FB1E8", WINE = "#8F1D22", GREEN = "#125E39", PINK = "#F4A9BC";
 
+/** What people do who stand about in the first scene and hear of the wish that a scene is about. */
+export const PLAYS = {
+  kneel: ["kneelOne", "kneel"], windows: ["dream"], ease: ["up", "firm"], wash: ["towel"], bus: ["atStop"], walk: ["walkDog", "walk", "walkScarf"], chair: ["up", "rise"], stride: ["walk", "walkOther"],
+  work: ["sweep", "cook"], steady: ["firm"], shop: ["carry", "carryOther"], stairs: ["tread"], socks: ["pullSock"], cheer: ["danceAlone"], hands: ["handUp"],
+};
+
 /** The words of a scene for one and for more people: the counted ones, those in the middle, the others. */
 const tell = ([does, doThis], [half, halves], [stays, stay]) => (n, middle = 0) => {
   const more = Math.min(middle, 100 - n), rest = 100 - n - more;
@@ -34,7 +40,7 @@ export const sceneOf = (name, question) => SCENES[name].own?.[question] ?? SCENE
 
 export const SCENES = {
   arrive: {
-    ground: YELLOW, ink: INK, accent: RED, quiet: "#E3A81C", pale: "#FCE29B", wear: [WHITE, RED, BLUE, INK], can: ["about"], partly: ["about"], cannot: ["about"],
+    ground: YELLOW, ink: INK, accent: RED, quiet: "#E3A81C", pale: "#FCE29B", wear: [WHITE, RED, BLUE, INK], seat: "#C4821A", can: ["about"], partly: ["about"], cannot: ["about"],
     shade: ["#FFF2E5", "#B08600", "#A98100", "#FFE0BE", "#A47C00", "#9D7700", "#623905", "#BA8D00", "#B28800",
       "#E3A81C", "#DEB24B", "#CEA33C", "#B58822", "#DDA730"],
     icon: ["wave", "stand"],

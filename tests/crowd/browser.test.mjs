@@ -352,6 +352,26 @@ test("heads near a point turn to it and away again, a wave answers a finger, and
   assert.deepEqual([seen.far, seen.after, seen.end, seen.paused, seen.away], [0, 0, 0, 0, 0], said);
 });
 
+test("a few people near a point play a wish, go on with it when another one comes, and stand as before when it goes", { skip, timeout: 60_000 }, async (t) => {
+  const page = await open(t);
+  await countFrames(page);
+  const seen = await page.evaluate(async () => {
+    const canvas = stage.querySelector("canvas"), look = () => canvas.toDataURL(), out = {};
+    await wait(6000);
+    const before = look();
+    crowd.play(["kneel"], 700, 600); out.kneeling = await during(4000);
+    const one = look(); out.kneel = one !== before;
+    crowd.play(["kneel"], 700, 600); out.same = await during(500);
+    crowd.play(["kneel", "stairs"], 700, 600); await wait(4000); out.both = look() !== one;
+    out.rest = await during(1500);
+    crowd.play([], 700, 600); await wait(4000); out.back = look() === before;
+    await crowd.scene("kneel"); crowd.play(["walk"], 700, 600); await wait(3000); out.later = await during(300);
+    return out;
+  });
+  assert.ok(seen.kneeling > 20 && seen.kneel && seen.both && seen.back, JSON.stringify(seen));
+  assert.deepEqual([seen.same, seen.rest, seen.later], [0, 0, 0], JSON.stringify(seen));
+});
+
 test("nobody makes a small gesture with less movement asked for, on a slow device, or where a page wants none", { skip, timeout: 60_000 }, async (t) => {
   for (const { still = false, options = "" } of [{ still: true }, { options: ", slow: true" }, { options: ", lively: false" }]) {
     const page = await open(t, { still, options });

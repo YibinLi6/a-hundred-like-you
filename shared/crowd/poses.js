@@ -55,6 +55,9 @@ export const POSES = {
   chat: side({ yaw: 16, nod: -4, armL: 14, foreL: 136 }, { idle: "talk" }),
   listen: side({ yaw: 14, nod: 3, roll: 3 }, { at: [[-9, 47], [-8, 49]] }),
   wave: front({ yaw: 82, outR: 146, inR: 170 }, { idle: "wave" }),
+  // What somebody does among the others, with hardly more room than they stand in, when they hear of it.
+  tread: side({ yaw: 8, thighR: 62, shinR: -8, footR: 2, thighL: -2, shinL: -4, lean: 5, curl: 3, nod: 8, armR: -14, foreR: 4, armL: 16, foreL: 42 }), // a foot goes up as on a stair
+  dream: front({ roll: 24, tilt: 2, nod: 4, armR: 51, outR: -49, foreR: 187, inR: -36, armL: 43, foreL: 184, inL: 7 }), // the head on two hands
   paper: front({ yaw: 66, nod: 8, armR: 26, foreR: 96, armL: 26, foreL: 96, inR: -6, inL: -6 }, { before: "paper" }),
   dog: side({ yaw: 10 }, { at: [null, [17, 50]], [L]: "dog" }),
 

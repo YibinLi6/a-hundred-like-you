@@ -5,7 +5,7 @@ import { HEAD, HIP, FRAME, L, R, joints } from "../../shared/crowd/body.js";
 import { random, shuffle } from "../../shared/crowd/people.js";
 import { cast, SvgPen } from "../../shared/crowd/draw.js";
 import { SCENES, sceneOf } from "../../shared/crowd/scenes.js";
-import { arrange, costume } from "../../shared/crowd/stage.js";
+import { arrange, costume, playing } from "../../shared/crowd/stage.js";
 import { paintCrowd } from "../../shared/crowd/paint.js";
 
 const people = cast(7), order = shuffle([...people.keys()], random(10));
@@ -219,5 +219,21 @@ test("of twelve who kneel few do it alike, a third of them faces left, and of th
     assert.ok(left >= 2 && left <= 5, `${left} of twelve face left in ${box.join(" by ")}`);
     // Of those who do it in the same way no two hold their heads alike.
     assert.equal(new Set(first.map(({ name, pose }) => `${name} ${pose.join()}`)).size, 12);
+  }
+});
+
+test("whoever plays a wish in the crowd stays in their place, and leaves the gap for the question free", () => {
+  for (const [w, h] of [[390, 420], [1440, 490]]) {
+    const gap = w > 1000 ? { from: 470, to: 970 } : null, box = { x: 0, y: 0, w, h, gap }, goals = arrange({ name: "arrive", mode: "arrive" }, people, order, box, 7), S = new Float64Array(FRAME);
+    for (const scene of names) {
+      const plays = goals.flatMap((goal) => [0, 1, 2].map((nth) => [goal, playing(goal, scene, nth, w / 2, box)])).filter(([, play]) => play);
+      assert.ok(plays.length > 100, `${scene} in ${w} by ${h}`);
+      for (const [goal, play] of plays) {
+        assert.deepEqual([play.x, play.y, play.k, play.tone], [goal.x, goal.y, goal.k, goal.tone]);
+        joints(people[0].body, play.pose, S);
+        const xs = Array.from({ length: FRAME / 3 }, (_, i) => play.x + S[i * 3] * play.k);
+        if (gap) assert.ok(Math.max(...xs) < gap.from || Math.min(...xs) > gap.to, `${scene}, "${play.name}", stands in the gap`);
+      }
+    }
   }
 });

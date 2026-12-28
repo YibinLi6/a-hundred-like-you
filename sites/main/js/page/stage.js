@@ -73,16 +73,26 @@ export class Stage {
         }, { capture: true, passive: true });
       }
     };
-    /** Where that is on the crowd's canvas. */
-    const at = (x, y) => { const { left, top } = this.#element.getBoundingClientRect(); return [x - left, y - top]; };
-    on(["pointermove"], OFTEN, ({ pointerType, clientX, clientY }) => { if (pointerType !== "touch") this.crowd.attend(...at(clientX, clientY)); });
-    on(["click"], 0, ({ target, detail, clientX, clientY }) => { if (detail && !target.closest?.(CONTROL)) this.crowd.greet(...at(clientX, clientY)); });
-    on(["input", "focusin"], SELDOM, ({ target }) => {
-      if (!target.matches?.("input, textarea")) return;
-      const { left, width, bottom } = target.getBoundingClientRect();
-      this.crowd.attend(...at(left + width / 2, bottom), { most: 5, reach: HEARING });
-    });
+    on(["pointermove"], OFTEN, ({ pointerType, clientX, clientY }) => { if (pointerType !== "touch") this.crowd.attend(...this.#at(clientX, clientY)); });
+    on(["click"], 0, ({ target, detail, clientX, clientY }) => { if (detail && !target.closest?.(CONTROL)) this.crowd.greet(...this.#at(clientX, clientY)); });
+    on(["input", "focusin"], SELDOM, ({ target }) => { if (target.matches?.("input, textarea")) this.crowd.attend(...this.#below(target), { most: 5, reach: HEARING }); });
     on(["wheel", "touchmove"], RARELY, () => this.crowd.stir());
+  }
+
+  /** Where a point of the window is on the crowd's canvas. */
+  #at(x, y) {
+    const { left, top } = this.#element.getBoundingClientRect();
+    return [x - left, y - top];
+  }
+  /** The middle of the lower edge of a `box`, on the crowd's canvas. */
+  #below(box) {
+    const { left, width, bottom } = box.getBoundingClientRect();
+    return this.#at(left + width / 2, bottom);
+  }
+
+  /** In the first scene a few people near the `box` do what these `scenes` are about. With none they stop. */
+  play(scenes, box) {
+    if (!this.#element.hidden) this.crowd.play(scenes, ...this.#below(box));
   }
 
   /** On paper people stand between the words as a picture, just as they are now. */
