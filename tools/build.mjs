@@ -22,6 +22,7 @@ import { epochFile } from "./epoch.mjs";
 import { alone, bringUpToDate, exists, inRoot, isStarted, readJson } from "./files.mjs";
 import { headersFile } from "./headers.mjs";
 import { completeHeads } from "./heads.mjs";
+import { listPages } from "./listed.mjs";
 import { missingIn } from "./missing.mjs";
 import { originsOf, sitesOf } from "./origins.mjs";
 import { preload } from "./preload.mjs";
@@ -177,6 +178,9 @@ class Work {
     await emptyComments(out);
     await preload(out);
     await completeHeads(out, region?.origin ?? this.origins[folder]);
+    await listPages(out, region?.origin ?? this.origins[folder]);
+    // Some programs ask for the icon here, whatever a page says.
+    if (settings) await cp(inRoot("tools", "favicon.ico"), path.join(out, "favicon.ico"));
     if (!(await exists(path.join(out, "_headers")))) await writeFile(path.join(out, "_headers"), headersFile());
     if (!(await exists(path.join(out, "404.html")))) await cp(inRoot("tools", "not-found.html"), path.join(out, "404.html"));
 

@@ -32,6 +32,8 @@ They share these:
 | `comments.mjs` | empties the lines of our scripts that only explain the others: a browser has no use for them |
 | `preload.mjs` | names in every page the files its scripts import, so that a browser fetches them all at once |
 | `heads.mjs` | writes whole addresses into the heads of our pages, for the picture that a link to them shows |
+| `listed.mjs` | writes robots.txt and sitemap.xml for every website of ours that has none of its own |
+| `favicon.ico` | our icon for programs that ask for it by this name. It is shared/ui/icon.svg, 32 by 32 |
 | `missing.mjs` | finds files that a page or a script asks for and nobody has made |
 | `leftovers.mjs` | finds what must never go online, such as a private key |
 | `replace.mjs` | uploads new versions of our websites, then switches all of them over, or none |

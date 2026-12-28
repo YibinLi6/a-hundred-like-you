@@ -92,6 +92,16 @@ test("a page names its picture for a chat by its whole address", { skip }, () =>
   assert.equal(read("main", "check", "index.html"), `<!doctype html><title>Check</title><meta property="og:url" content="${main}/check/"><link rel="canonical" href="${main}/check/"><meta property="og:image" content="${main}/check/card.png">`);
 });
 
+test("every website has an icon, and tells search engines the pages they may list", { skip }, () => {
+  const { main, evidence, desks } = originsOf("prod");
+  for (const [folder, origin] of [["main", main], ["evidence", evidence], ["desks-london", desks.london]]) {
+    assert.equal(read(folder, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${origin}/sitemap.xml\n`);
+    assert.equal(readFileSync(inOut(folder, "favicon.ico")).readUInt32BE(), 0x100, "a file of the kind that this name promises");
+  }
+  const listed = (folder) => [...read(folder, "sitemap.xml").matchAll(/<loc>(.*?)<\/loc>/g)].map(([, page]) => page);
+  assert.deepEqual([listed("main"), listed("evidence")], [[`${main}/check/`], []], "only pages that name an address as their own");
+});
+
 test("epoch.json names the files of the other sites by their hashes", { skip }, () => {
   const { regions, cards, studies, desks, ages } = JSON.parse(read("main", "epoch.json"));
   assert.deepEqual([desks, ages], ["desks.json", "ages.json"].map((file) => sha256(inOut("main", file))));
