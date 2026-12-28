@@ -35,8 +35,9 @@ const PATIENCE = { free: 5_000, own: 12_000 };
 const NOTHING_NEW = { emergency: "no", joint: "not said", goals: [], unasked: [], also: [] }; // then the words count
 
 /**
- * It has two more events than the others: "offers", when the guide offers to ask something else, and "asks-back", when
- * there is news about what a desk asks back. A turn has one more part when the guide has offered to have studies looked
+ * It has three more events than the others: "offers", when the guide offers to ask something else, "asks-back", when
+ * there is news about what a desk asks back, and "decided", when the visitor has said yes or no to an offer:
+ * { yes, sites: [{ kind, name }], quotes }, where quotes are what they had written that it is about. A turn has one more part when the guide has offered to have studies looked
  * up: `studies`, as StudiesAsked.next() returns it. And it has one when the guide has offered to ask Sow Clock for its
  * list: `sowing`, as Neighbours.offer has it.
  */
@@ -194,6 +195,7 @@ export class VisitAgents extends Agents {
     const theirs = ids.every((id) => this.#offers.has(id)) ? [] : await this.#neighbours.agreed(ids);
     const taken = this.busy ? [] : this.#offers.take(ids);
     const ours = taken.map(({ desk, request }) => ({ tool: desk, host: this.#visit.partners.desk(desk).host, request }));
+    if (ours.length + theirs.length) this.#tellDecision(true, taken, theirs.map(({ host }) => this.#neighbours.siteOf(host)));
     this.#hasRoom = hasRoom;
     const { unanswered, ...turn } = await this.askSites([...ours, ...theirs], options);
     this.#hasRoom = true;
@@ -204,8 +206,15 @@ export class VisitAgents extends Agents {
 
   /** The visitor would rather not ask these. */
   decline(ids) {
+    this.#tellDecision(false, ids.flatMap((id) => this.#offers.made(id) ?? []));
     this.#offers.decline(ids);
     this.#tellOffers();
+  }
+
+  #tellDecision(yes, offers, theirs = []) {
+    const sites = [...offers.map(({ desk }) => this.#visit.partners.desk(desk)), ...theirs].map(({ kind, name }) => ({ kind, name }));
+    const quotes = offers.flatMap(({ about }) => [...about].flatMap((one) => this.#offers.wordsFor(one) || []));
+    this.emit("decided", { yes, sites, quotes: [...new Set(quotes)] });
   }
 
   #tellOffers() {

@@ -9,6 +9,9 @@ const PATIENCE = 40_000; // ms. All desks together can take a while
 /** What the bridges of our two desks with cards call their search: it finds the cards for { about: request }. */
 export const SEARCH = { evidence: "find_evidence", recovery: "first_weeks" };
 
+/** Where the bridge of the site at `address` is. */
+export const bridgeAt = (address) => new URL(BRIDGE, address).href;
+
 /**
  * Opens the bridge of the site at `address`, to ask it one thing after the other: { ask(action, args), close() }.
  * When the signal aborts, the bridge is gone, and whoever waits for an answer gets none.
@@ -17,7 +20,7 @@ export const SEARCH = { evidence: "find_evidence", recovery: "first_weeks" };
  */
 export async function openBridge({ address, label, signal }) {
   const { ActionBridgeClient } = await import("../runtime/action-transport.js"); // most visits don't need it
-  const client = new ActionBridgeClient(new URL(BRIDGE, address).href, label);
+  const client = new ActionBridgeClient(bridgeAt(address), label);
   function close() {
     signal.removeEventListener("abort", close);
     client.dispose();

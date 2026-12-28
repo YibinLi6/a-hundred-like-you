@@ -73,7 +73,7 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
   const along = el("span", { class: "along" }); // runs along the edge for a moment whenever somebody starts on something
   const before = el("div", { class: "more-ways ways-first" });
   const doing = el("p", { class: "doing", hidden: true });
-  const line = el("p", { class: "sub", hidden: true });
+  const line = el("p", { class: "sub", dir: "auto", hidden: true });
   const why = el("p", { class: "why", hidden: true });
   const more = el("div", { class: "more-ways" });
   const all = el("button", { class: "words", type: "button", onClick: openAll }, say.all);

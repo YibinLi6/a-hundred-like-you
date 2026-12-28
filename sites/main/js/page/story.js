@@ -1,0 +1,232 @@
+// "Who was asked" begins with the story of the visit: who did what, one step after the other. In a wide window each of
+// the three has a column, and a line hands on from one to the next. What tells them apart is what a step is made of: what
+// the visitor wrote is a slip of paper, an AI is somebody who stands there, and what the page did is set in type.
+
+import { QUESTIONS } from "../../agents/asks-back.js";
+import { sayAmong, sayPeople } from "../../count/sentences.js";
+import { ASKED_WORDS, exactly, writtenIn } from "../../ui/asked.js";
+import { el } from "../../ui/dom.js";
+import { CLERKS, giver, taker } from "../../ui/handover.js";
+import { nodesOf } from "../../ui/parts.js";
+import { COMMA, decimal, langOf, list, ours, SPACE, t } from "../../ui/translate.js";
+import { NEVER_WRITTEN } from "../proposal.js";
+import { ASKED } from "./asking.js";
+import { addStyles } from "./styles.js";
+import { DESKS, forWhom } from "./wording.js";
+
+const WHO = { you: t`You`, ai: t`An AI`, page: t`This page` };
+/** What each of the three does here, whatever happens in a visit. */
+const DOES = { you: t`write, tap and allow`, ai: t`reads and answers`, page: t`checks, counts and crosses out` };
+const OURS = { goal_finder: t`Goal finder`, sheet_writer: t`Sheet writer`, guide: t`Guide` };
+/** Whom our guide can ask, by the names of its tools. */
+const ASKS = { ...DESKS, my_hospital_desk: t`the desk for your hospital`, goal_finder: t`the goal finder`, sheet_writer: t`the sheet writer` };
+
+/** So many characters of a message are enough to know it again. */
+const ENOUGH = 120;
+const start = (text) => (text.length <= ENOUGH ? text : `${text.slice(0, text.lastIndexOf(" ", ENOUGH) + 1 || ENOUGH).replace(/[\s.,;:…]+$/, "")}…`);
+
+const line = (...words) => el("p", {}, words);
+const inTurn = (...sentences) => line(sentences.filter(Boolean).map((sentence, i) => [i > 0 && SPACE, sentence]));
+const theirs = (quote) => el("q", { dir: "auto", lang: langOf(quote) }, start(quote));
+const quoted = (quotes) => list(quotes.map((quote) => t`“${start(quote)}”`));
+const large = (...words) => el("p", { class: "t-sub" }, words);
+
+function saidByYou(act) {
+  const { answered, skipped, letters } = act;
+  switch (act.did) {
+    case "wrote": return el("p", { class: "wrote" }, theirs(act.text));
+    case "chose goals": return line(t`Tapped ${list(act.names)}.`);
+    case "tapped": return inTurn(
+      answered === 1 ? t`Answered 1 question with a tap.` : answered > 0 && t`Answered ${answered} questions with a tap.`,
+      skipped === 1 ? t`Skipped 1 question.` : skipped > 0 && t`Skipped ${skipped} questions.`,
+      !answered && !skipped && t`Changed an answer.`,
+      answered > 0 && t`No AI has read the answers. They stayed on this page.`,
+    );
+    case "agreed": return line(letters === 1 ? t`Said yes to the letter.` : letters === 2 ? t`Said yes to both letters.` : t`Said yes to ${letters} letters.`);
+    case "answered back": return line(t`Answered that. Only those words went out.`);
+    default: return line(t`Said no. Nothing was sent.`);
+  }
+}
+
+/** What came back from another website, whether an AI had a part in it or not. */
+function brought({ entry, all }, { some, none }) {
+  const { reply, whose, asks } = entry, cards = reply?.shown.length ?? 0;
+  if (entry.failed) return [ours(entry.failed)];
+  const what = whose === "partner" ? t`It answered in its own words.` : cards === 0 ? none : whose === "hospital" ? t`It sent its figure.` : all ? some(cards, all) : t`It sent cards.`;
+  return [what, asks && t`It asked back: “${t(QUESTIONS[asks.question].asks)}”`];
+}
+
+function doneByAi(act) {
+  const { quotes, tools = [] } = act;
+  switch (act.did) {
+    case "heard": return line(quotes.length ? t`Heard ${quoted(quotes)}.` : act.isAlarm ? t`Heard a sign that may need help now.` : t`Heard no wish in it.`);
+    case "failed": return line(ours(act.why));
+    case "translated": return line(t`Put that into your language.`);
+    case "kept back": return line(t`Kept that question back, because you had written “${act.because}”.`);
+    case "wrote questions": return line(t`Wrote questions for your appointment.`);
+    case "chose": {
+      const whom = tools.filter((name) => !name.startsWith("website_")).map((name) => ASKS[name] ?? t`another team's website`);
+      return line(whom.length ? t`Chose to ask ${list(whom)}.` : t`Chose what this page does next.`);
+    }
+    case "looked": return inTurn(...brought(act, { some: (cards, all) => t`Brought ${cards} of its ${all} cards.`, none: t`Found no card on this.` }));
+    default: return line(t`Answered in its own words.`);
+  }
+}
+
+function doneByPage(act, page, before) {
+  const { sites = [], quotes = [], figures, struck = [], people } = act;
+  switch (act.did) {
+    case "read": return [
+      act.refused.length > 0 && [large(act.refused.map((quote, i) => [i > 0 && COMMA, el("s", {}, t`“${start(quote)}”`)])), line(t`Crossed out: you never wrote that.`)],
+      inTurn(
+        act.by === "words" ? t`Went by the words it knows.` : act.asked + act.unasked.length > 0 && (act.refused.length > 0 ? t`Found the rest in your own words.` : t`Found that in your own words.`),
+        act.asked === 1 ? t`It fits one of the questions that patients were asked.` : act.asked > 0 && t`It fits ${act.asked} of the questions that patients were asked.`,
+        act.unasked.length > 0 && t`Nobody was asked about ${quoted(act.unasked)}.`,
+      ),
+    ];
+    case "counted": {
+      const { can } = page.visit.questions.get(act.question), isFirst = before?.did !== "counted", isAnother = before?.people !== people;
+      const from = act.isLikeThem ? t`Added up ${act.desks} hospital desks and found ${people} people like you.` : t`Added up ${act.desks} hospital desks, with the answers of ${people} people.`;
+      return [
+        isFirst && line(forWhom(from, page.whose)),
+        el("p", { class: "t-sub tally" }, forWhom(sayAmong(act, act.isLikeThem), page.whose).with(({ text }) => el("b", {}, text))),
+        line(t(can), !isFirst && isAnother && [" (", sayPeople(act), ")"]),
+      ];
+    }
+    case "offered": {
+      const whom = list(sites.map(({ kind, name }) => DESKS[kind] ?? name));
+      return line(quotes.length ? t`Saw ${quoted(quotes)} and offered to ask ${whom}.` : t`Offered to ask ${whom}.`);
+    }
+    case "asked": return inTurn(t`Asked ${DESKS[act.entry.whose] ?? act.entry.site}, without an AI.`, ...brought(act, { some: (cards, all) => t`It sent ${cards} of its ${all} cards.`, none: t`It has no card on this.` }));
+    case "filled in": return [
+      struck.length > 0 && [large(struck.map(({ text }, i) => [i > 0 && COMMA, el("s", {}, start(text))])), line(t`Crossed out: ${list([...new Set(struck.map(({ why }) => why))].map((why) => t(why)))}.`)],
+      figures > 0 && line(figures === 1 ? t`Put in the figure.` : t`Put in ${figures} figures.`),
+    ];
+    case "said instead": return line(t`Did not let that stand, and used words of its own.`);
+    default: return line(t`Answered by itself, without an AI.`);
+  }
+}
+
+// --- Word for word -------------------------------------------------------------------------------
+// For whoever wants to know what really went through the wires. The lists below have the same calls with all that went out.
+
+const more = (summary, ...content) => el("details", { class: "proof" }, el("summary", {}, el("span", {}, summary)), content);
+const headed = (title, ...content) => content.some(Boolean) && [el("h4", {}, title), content];
+const link = (href) => el("a", { href, target: "_blank", rel: "noopener noreferrer" }, href.replace(/^https?:\/\//, ""));
+
+/** What became of an AI's words on the page. */
+function madeOf({ line: said, read, sent = [] }, page, card) {
+  if (read) {
+    const goals = read.goals.map(({ quote, question }) => [t`“${start(quote)}”`, COMMA, question ? t(page.visit.questions.get(question).name) : t`which nobody was asked about`]);
+    return el("ul", {}, goals.map((words) => el("li", {}, words)), read.refused.map(({ quote, why }) => el("li", {}, el("s", {}, t`“${start(quote)}”`), COMMA, why === NEVER_WRITTEN ? t`which you never wrote` : t`left out`)));
+  }
+  if (said) return el("p", { dir: "auto" }, nodesOf(said, { card }));
+  return sent.map(({ what, site, whose }) => el("p", {}, t`To ${DESKS[whose] ?? site}:`, SPACE, theirs(what)));
+}
+
+function wordForWord({ entry, made }, page, card) {
+  if (!entry.reply) return null;
+  const written = writtenIn(entry.reply), hasGap = made.line?.some(({ type }) => type === "number") && /\[\w+:/.test(written);
+  return more(t`Word for word`,
+    headed(t`What the AI wrote`, exactly(written)),
+    headed(t`What the page made of it`, madeOf(made, page, card)),
+    hasGap && line(t`In square brackets the AI names a figure that it doesn't have. This page put the figure in.`),
+    line(`${entry.model}, ${entry.to}`));
+}
+
+/** What another website was sent, what it sent, and what it never got. */
+function exchangeWith({ entry }, page) {
+  const { what, reply, from, byCode } = entry, { answered = 0 } = page.story.notes.findLast(({ tapped }) => tapped)?.tapped ?? {};
+  const wrote = page.voice.agents.transcript.filter(({ who, text }) => who === "visitor" && !what.includes(text));
+  const kept = [answered > 0 && t`your answers about yourself`, wrote.length > 0 && t`the rest of what you wrote`].filter(Boolean);
+  return more(t`Word for word`,
+    from && line(byCode ? t`This page asked at its address for other websites:` : t`This page fetched the file that describes its agents:`, SPACE, link(new URL(from).href)),
+    headed(ASKED_WORDS.ai.out, exactly(what)),
+    reply?.text && headed(ASKED_WORDS.ai.back, exactly(reply.text)),
+    kept.length > 0 && line(t`It was not sent ${list(kept)}.`));
+}
+
+/** One of the files that a figure was added up from. */
+function fileOf({ question }, page) {
+  const there = page.asked().find(({ ok }) => ok), region = there && page.visit.count.regions.find(({ id }) => id === there.id);
+  return region && more(t`Where the figures come from`,
+    line(t`The desks of ${t(region.name)}, all in one file:`, SPACE, link(new URL(`bundles/${question}.bin`, `${region.origin}/`).href)),
+    line(t`Adding them up needs no AI. The desks have agents, too, for questions in words.`));
+}
+
+/** What can be opened below a step. */
+function proofOf({ who, acts }, page, card) {
+  const counted = acts.find(({ did }) => did === "counted");
+  return [
+    ...acts.filter(({ entry }) => entry).map((act) => (who === "ai" && act.did !== "looked" ? wordForWord(act, page, card) : exchangeWith(act, page))),
+    counted && fileOf(counted, page),
+  ];
+}
+
+/** Who it was. Whoever listens hears that first, in every step. */
+function nameOf({ who, agent, site, ms }) {
+  if (who !== "ai") return el("p", { class: "hand ears-wide" }, el("b", {}, WHO[who]));
+  const whose = !site ? t`an AI` : site.whose === "partner" ? t`an AI on somebody else's website` : t`an AI on another website`;
+  return el("p", { class: "hand" }, el("b", {}, site ? ASKED.sites.name(site) : OURS[agent] ?? agent), COMMA, whose, ms >= 50 && [COMMA, el("span", { class: "took" }, t`${decimal(ms / 1000, 1)} seconds`)]);
+}
+
+function stepOf(page, step, card) {
+  const { who, acts, site } = step;
+  const says = { you: saidByYou, ai: doneByAi, page: (act, i) => doneByPage(act, page, acts[i - 1]) }[who];
+  return el("li", { class: `step by-${who}` },
+    who === "ai" && (site ? taker({ who: CLERKS[site.whose], ...(site.whose === "partner" && { desk: null }) }) : giver()),
+    el("div", {}, nameOf(step), who === "you" ? el("div", { class: "note" }, acts.map(says)) : acts.map(says)),
+    proofOf(step, page, card));
+}
+
+/**
+ * Puts each step into its place in a wide window. It begins while the one before it is still there, unless both are in the
+ * same column. Its line begins at the edge of that one, wherever it was.
+ */
+function inPlace(steps, items) {
+  const columns = steps.map(({ who }) => ["you", "ai", "page"].indexOf(who) + 1);
+  let row = 1;
+  items.forEach(({ classList, style }, i) => {
+    const now = columns[i], before = columns[i - 1] ?? now;
+    if (i > 0) row += now === before ? 2 : 1;
+    if (before < now) classList.add("from-left");
+    if (before > now) classList.add("from-right");
+    style.gridRow = `${row} / span 2`;
+    style.gridColumn = `${before < now ? before + 1 : now} / ${before > now ? before : now + 1}`;
+  });
+  return items;
+}
+
+/** What only the page knows: the names of goals, and how many cards a desk has. */
+async function complete(page, steps) {
+  const { visit } = page;
+  await Promise.all(steps.flatMap(({ acts }) => acts).map(async (act) => {
+    if (act.did === "chose goals") act.names = act.questions.map((id) => t`“${t(visit.questions.get(id).name)}”`);
+    if (act.entry?.reply?.shown?.length && act.entry.whose in DESKS) act.all = (await visit.partners?.cards(act.entry.whose).catch(() => null))?.length;
+  }));
+}
+
+/** The whole story as one element, or null as long as nothing has happened. `card` says what a reference stands for. */
+export async function drawStory(page, { card }) {
+  const nameOnly = (ref) => { const known = card(ref); return known && { title: known.title, names: known.names }; };
+  const { steps, more, hasAi } = page.story.tell();
+  if (steps.length === 0) return null;
+  await Promise.all([complete(page, [...steps, ...more.flatMap((group) => group.steps)]), styles()]);
+  const listOf = (some) => el("ol", { class: "relay" }, inPlace(some, some.map((step) => stepOf(page, step, nameOnly))));
+  const parts = [];
+  let from = 0;
+  for (const { after, questions, steps: behind } of more) {
+    if (after > from) parts.push(listOf(steps.slice(from, after)));
+    from = after;
+    parts.push(el("details", {}, el("summary", {}, el("span", {}, questions === 0 ? t`And ${behind.length} more steps` : questions === 1 ? t`And 1 more question` : t`And ${questions} more questions`)), listOf(behind)));
+  }
+  if (steps.length > from) parts.push(listOf(steps.slice(from)));
+  return el("div", { class: "story rule" },
+    el("h3", { class: "t-sub" }, t`Who did what`),
+    el("div", { class: "hands", "aria-hidden": "true" }, Object.keys(WHO).map((who) => el("p", {}, el("b", { class: "t-say" }, WHO[who]), el("span", {}, DOES[who])))),
+    !hasAi && el("p", { class: "no-ai" }, t`No AI took part. The page went by the words it knows.`),
+    parts);
+}
+
+let coming = null;
+const styles = () => (coming ??= addStyles("css/story.css").catch(() => { coming = null; }));

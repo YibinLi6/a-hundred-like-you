@@ -8,6 +8,8 @@
 // `desks` is for a site that counts with hospital desks: { count(), regions(), about(regions) }. There
 // regions() resolves to [{ name, desks, state, list: [{ name, town, url }] }], and about() returns what
 // is to be said about them. Other sites leave it out.
+// `story` is for a site that tells who did what in the visit: { draw(), length }. draw() resolves to what stands
+// above the lists, or null, and `length` grows with whatever happens.
 
 import { spentIn } from "../agents/spent.js";
 import { splitReferences } from "../guard/references.js";
@@ -50,11 +52,16 @@ const unbroken = (sentence) => sentence.changed((text) => text.replaceAll(" ", "
 const time = (at) => el("time", { datetime: at }, moment(new Date(at), { hour: "2-digit", minute: "2-digit" }));
 const name = (agent) => (agent || "agent").replaceAll("_", " ").replace(/^./, (letter) => letter.toUpperCase());
 
-export function mountAsked(button, { agents, words = {}, desks = null, card = () => null }) {
+/** Words as they went out or came back, to the letter. */
+export const exactly = (text) => el("pre", { tabindex: "0", lang: langOf(text) }, text);
+/** All that an AI has written in one reply: its words, and the tools that it wanted to use. */
+export const writtenIn = ({ text, calls = [] } = {}) => [text, ...calls.map((call) => `${call.name}(${call.arguments})`)].filter(Boolean).join("\n");
+
+export function mountAsked(button, { agents, words = {}, desks = null, card = () => null, story = null }) {
   const say = { ...ASKED_WORDS, ...words, sites: { ...ASKED_WORDS.sites, ...words.sites }, ai: { ...ASKED_WORDS.ai, ...words.ai } };
   const sheet = panel({ name: "asked", title: say.title });
   const entriesOf = (kind) => agents.log.filter((entry) => entry.kind === kind);
-  const inLog = () => JSON.stringify(agents.log.map((entry) => [entry.id, Boolean(entry.reply), entry.failed, String(say.sites.more(entry))]));
+  const inLog = () => JSON.stringify([story?.length, ...agents.log.map((entry) => [entry.id, Boolean(entry.reply), entry.failed, String(say.sites.more(entry))])]);
   let drawn = ""; // what the list has of the log
 
   /** While nothing `isNew`, the list stays as it is: somebody may be reading it, or have a finger on a link. */
@@ -111,7 +118,6 @@ export function mountAsked(button, { agents, words = {}, desks = null, card = ()
       entry.byCode && el("p", {}, say.sites.byCode[entry.byCode]),
       entry.failed ? el("p", {}, ours(entry.failed)) : entry.reply && drawReply(entry), say.sites.more(entry) && el("p", {}, say.sites.more(entry)))));
 
-  const exactly = (text) => el("pre", { tabindex: "0", lang: langOf(text) }, text);
   const written = ({ role, content, tool_calls: calls }) => `${role}:\n${content ?? ""}${calls ? `\n${JSON.stringify(calls.map((call) => call.function), null, 1)}` : ""}`;
 
   /** Of each AI that has answered: who pays for it, which one it is, and what this visit has taken from it. */
@@ -134,16 +140,16 @@ export function mountAsked(button, { agents, words = {}, desks = null, card = ()
         el("summary", {}, el("b", { class: "t-label" }, t(name(agent))), el("span", {}, time(at), ms > 0 && [COMMA, t`answered in ${decimal(ms / 1000, 1)} seconds`])),
         el("p", {}, `${model}, ${to}`),
         el("h4", {}, say.ai.out), exactly([...what.map(written), tools.length > 0 && `tools: ${tools.join(", ")}`].filter(Boolean).join("\n\n")),
-        el("h4", {}, say.ai.back), failed ? el("pre", { tabindex: "0" }, ours(failed)) : exactly([reply?.text, ...(reply?.calls ?? []).map((call) => `${call.name}(${call.arguments})`)].filter(Boolean).join("\n")))),
+        el("h4", {}, say.ai.back), failed ? el("pre", { tabindex: "0" }, ours(failed)) : exactly(writtenIn(reply ?? {})))),
       drawUsed(entries));
   }
 
   async function draw() {
     drawn = inLog();
-    const kept = [...sheet.body.querySelectorAll("details")].map((one) => one.open);
-    const regions = desks?.count() ? await desks.regions() : null;
-    fill(sheet.body, regions && drawDesks(regions), drawSites(entriesOf("partner")), drawAi(entriesOf("model")));
-    sheet.body.querySelectorAll("details").forEach((one, i) => { one.open = kept[i] ?? false; });
+    const inLists = () => [...sheet.body.querySelectorAll(".pair details")], kept = inLists().map((one) => one.open);
+    const [told, regions] = await Promise.all([story?.draw(), desks?.count() ? desks.regions() : null]);
+    fill(sheet.body, told, regions && drawDesks(regions), drawSites(entriesOf("partner")), drawAi(entriesOf("model")));
+    inLists().forEach((one, i) => { one.open = kept[i] ?? false; });
   }
 
   button.addEventListener("click", () => {
