@@ -450,7 +450,6 @@ desks never load them. How far it gets: ten AI helpers who did not know our ques
 others wrote down what a careful reader hears in them. In the half that nobody who works on it has read, it hears two of
 three things that people want, and in one message of six also something that nobody said.
 `tests/visit/understanding.test.mjs` counts again with every change, and its bar may only rise.
-`review/understanding.md` has the figures and what is still misheard, and
 `node tests/visit/helpers/hear.mjs "I want to kneel"` shows what it hears in any sentence.
 
 **When no AI answers, code asks our two desks.** No agent takes part then, on either side. The page opens the

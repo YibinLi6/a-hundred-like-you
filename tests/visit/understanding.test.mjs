@@ -4,8 +4,7 @@
 //
 // The page was improved with the open half, fixtures/first-messages.json. The other one is the exam. It is packed, so
 // that nobody reads it by accident: whoever has read it can improve the page with it, and no longer measure with it.
-// So this test says how many messages went wrong there, and never which. review/understanding.md has the figures from
-// before and after, and what the page still gets wrong.
+// So this test says how many messages went wrong there, and never which.
 //
 // The bar may only rise. Whoever makes the page hear more, or invent less, writes the new figures below.
 
@@ -66,7 +65,7 @@ test("the page hears at least as much in the half that nobody has read, and inve
 
 // Until today the page seldom noticed that somebody asks for another person, and took nobody for one. Now it notices 48 of
 // 49 there, and is wrongly sure once. In about 1100 messages that we could read it is never, so no rule of ours shows it.
-test("nobody in the half that nobody has read is taken for somebody else", { todo: "1 of 200 still is, see review/understanding.md, 4" }, () => {
+test("nobody in the half that nobody has read is taken for somebody else", { todo: "1 of 200 still is" }, () => {
   assert.equal(figures.sealed.wrongPerson, BAR.sealed.wrongPerson);
 });
 
@@ -85,7 +84,7 @@ test("the two halves are of the same size, and no message is in both", () => {
   assert.equal([...open].filter((text) => sealed.has(text)).length, 0);
 });
 
-// It fails today. review/understanding.md says why, and what the smallest repair is.
-test("whoever wants to cut their toenails again does not read about harming themselves", { todo: "review/understanding.md, 1" }, async () => {
+// It fails today: "cutting" is read as hurting oneself unless the words after it say what is cut.
+test("whoever wants to cut their toenails again does not read about harming themselves", { todo: "not yet told apart from hurting oneself" }, async () => {
   for (const text of ["I want to get back to cutting my toenails", "get back to cutting the grass", "The line under the box is so pale that I had to fetch my glasses"]) assert.equal((await hearing(text)).urgent, null, text);
 });
