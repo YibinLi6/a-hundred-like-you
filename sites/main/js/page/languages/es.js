@@ -1342,7 +1342,7 @@ const sentences = {
   "In square brackets the AI names a figure that it doesn't have. This page put the figure in.": "Entre corchetes, la IA nombra una cifra que no tiene. Esta página puso la cifra.", // not read yet
   "This page asked at its address for other websites:": "Esta página preguntó en su dirección para otras páginas web:", // not read yet
   "This page fetched the file that describes its agents:": "Esta página descargó el archivo que describe sus agentes:", // not read yet
-  "what you tapped": "lo que tocó", // not read yet
+  "your answers to the short questions": "sus respuestas a las preguntas cortas", // not read yet
   "No AI took part.": "No participó ninguna IA.", // not read yet
   "the rest of what you wrote": "el resto de lo que escribió", // not read yet
   "Not sent to it: {1}.": "No se le envió: {1}.", // not read yet

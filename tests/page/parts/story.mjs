@@ -40,11 +40,15 @@ export function story(world) {
     await openStory(page);
     assert.deepEqual([...new Set(sent)].filter((origin) => origin !== origins.main), [], "to tell it nobody else is asked");
 
+    await page.locator(`${STORY} .step s`).waitFor(); // it was opened while the guide still spoke
     const all = await steps(page), at = (pattern) => all.findIndex((one) => pattern.test(one));
     const order = [/^You I live alone, two doors/, /^This page .*Added up 256 hospital desks and found [\d,]+ people like you\. \d+ of 100 people like you could kneel/, /^You Said yes to both letters\./,
       /^The recovery desk, an AI on another website(, [\d.]+ seconds)? Brought \d+ of its \d+ cards\./, /^The evidence desk, an AI on another website/, /^You Thank you, the mill/,
       /^Guide, an AI(, [\d.]+ seconds)? Answered in its own words\./, /^This page .*87%.* Crossed out: a percentage without a source\./].map(at);
     assert.ok(!order.includes(-1) && order.every((place, i) => i === 0 || place > order[i - 1]), `${order}\n${all.join("\n")}`);
+
+    const read = JSON.stringify(world.sites.model.askedAbout(words));
+    for (const told of ["Added up", "tap.", "Said yes", "10,068"]) assert.ok(!read.includes(told), `an AI was given a line of the story: ${told}`);
 
     const byGuide = page.locator(`${STORY} .step.by-ai`).last();
     await byGuide.locator("summary").press("Enter");
@@ -56,7 +60,7 @@ export function story(world) {
     // Each address there is one that this page has fetched, and it still has something.
     const desk = page.locator(`${STORY} .step`).filter({ hasText: "Brought" }).first();
     await desk.locator("summary").click();
-    assert.match(await desk.innerText(), /What went out\s+What should somebody who lives alone .*\s+What came back\s+[^]*Not sent to it: what you tapped and the rest of what you wrote\./);
+    assert.match(await desk.innerText(), /What went out\s+What should somebody who lives alone .*\s+What came back\s+[^]*Not sent to it: your answers to the short questions and the rest of what you wrote\./);
     const files = await page.locator(`${STORY} .proof a`).evaluateAll((links) => links.map(({ href }) => href));
     assert.ok(files.some((href) => href === `${origins.recovery}/recovery.network.json`), files.join());
     assert.ok(files.some((href) => href.endsWith("/bundles/knee-kneel.bin")), files.join());

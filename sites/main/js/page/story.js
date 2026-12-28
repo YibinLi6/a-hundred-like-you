@@ -139,7 +139,7 @@ function wordForWord({ entry, made }, page, card) {
 function exchangeWith({ entry }, page) {
   const { what, reply, from, byCode } = entry, { answered = 0 } = page.story.notes.findLast(({ tapped }) => tapped)?.tapped ?? {};
   const wrote = page.voice.agents.transcript.filter(({ who, text }) => who === "visitor" && !what.includes(text));
-  const kept = [answered > 0 && t`what you tapped`, wrote.length > 0 && t`the rest of what you wrote`].filter(Boolean);
+  const kept = [answered > 0 && t`your answers to the short questions`, wrote.length > 0 && t`the rest of what you wrote`].filter(Boolean);
   return more(t`Word for word`,
     from && line(byCode ? t`This page asked at its address for other websites:` : t`This page fetched the file that describes its agents:`, SPACE, link(new URL(from).href)),
     headed(ASKED_WORDS.ai.out, exactly(what)),

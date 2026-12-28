@@ -1246,7 +1246,7 @@ const sentences = {
   "Said yes to the letter.": "同意发出这封信。", // not read yet
   "Said yes to both letters.": "两封信都同意发出。", // not read yet
   "Said yes to {1} letters.": "同意发出{1}封信。", // not read yet
-  "Answered “{1}” Only the answer went out.": "回答了“{1}”发出的只有这个回答。", // not read yet
+  "Answered “{1}” Only the answer went out.": "回答了“{1}”，发出的只有这个回答。", // not read yet
   "Said no. Nothing was sent.": "没有同意。什么都没有发出。", // not read yet
   "It answered in its own words.": "它用自己的话回答了。", // not read yet
   "It sent its figure.": "它发来了它的数字。", // not read yet
@@ -1294,7 +1294,7 @@ const sentences = {
   "In square brackets the AI names a figure that it doesn't have. This page put the figure in.": "方括号里是AI想用、但自己没有的数字的名称。数字是本页填上的。", // not read yet
   "This page asked at its address for other websites:": "本页是在它给其他网站用的地址上问的：", // not read yet
   "This page fetched the file that describes its agents:": "本页取来了描述它的智能体的文件：", // not read yet
-  "what you tapped": "您点选的内容", // not read yet
+  "your answers to the short questions": "您对那几个简短问题的回答", // not read yet
   "No AI took part.": "没有用到AI。", // not read yet
   "the rest of what you wrote": "您写的其他内容", // not read yet
   "Not sent to it: {1}.": "没有发给它的有：{1}。", // not read yet
