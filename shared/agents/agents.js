@@ -346,9 +346,9 @@ export class Agents extends Emitter {
         return { ...await this.#tellAll(urgent.say, turn), urgent };
       }
       // What somebody wrote about wanting to die is for people, not for an AI. If there was
-      // nothing else, the numbers to call stay where they are.
+      // nothing else, the notice comes again: there is no other answer to it.
       turn.words = urgent?.rest ?? typed;
-      if (!turn.words) return this.#tellAll(urgent.say, turn);
+      if (!turn.words) return { ...await this.#tellAll(urgent.say, turn), urgent };
       await fetched;
       turn.abort.signal.throwIfAborted();
       const answer = this.#answer(turn);
@@ -865,7 +865,7 @@ export class Agents extends Emitter {
       if (isTooSlow) return null;
       if (stopped?.aborted) throw error;
       const failure = plainFailure(error, { local: this.keys.current?.local, free: this.mode === "free" });
-      entry.failed = failure.message;
+      entry.failed = isStopped(turn) ? "It was stopped before it had answered." : failure.message;
       if (turn) turn.broken = failure;
       throw error;
     }

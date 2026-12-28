@@ -176,6 +176,7 @@ test("after TALK the answer to that message is not shown at all, and no AI gets 
   assert.deepEqual([turn.ok, turn.stopped, turn.text, agents.heard], [false, true, "", "TALK"]);
   assert.deepEqual(all, ["heard TALK", `page ${ENGLISH.alone}`]);
   assert.deepEqual([notices[0].numbers[0].call, visit.words], ["116 123", []]);
+  assert.deepEqual(agents.log.map(({ agent, failed }) => [agent, failed]), [["listener", undefined], ["guide", "It was stopped before it had answered."]]);
   guide.open();
   const next = "What colour is the joint, then?";
   answers(next, "It is grey.");

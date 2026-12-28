@@ -1467,6 +1467,7 @@ const sentences = {
   "The site did not answer.": "那个网站没有回答。",
   "The site wanted more of the AI than a question is worth.": "那个网站想用的AI太多了，超过一个问题该用的量。", // not read yet
   "It took too long, so nobody waited for it.": "用的时间太长，所以没有再等。",
+  "It was stopped before it had answered.": "它还没有回答，就停下了。", // not read yet
   "The page was loaded again before an answer came.": "还没有收到回答，页面就重新加载了。", // not read yet
 
   // --- For whom somebody asks: "su madre" ---------------------------------------------------------

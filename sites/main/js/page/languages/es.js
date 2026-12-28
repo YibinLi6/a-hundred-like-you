@@ -1518,6 +1518,7 @@ const sentences = {
   "The site did not answer.": "Esa página no respondió.",
   "The site wanted more of the AI than a question is worth.": "Esa página pedía demasiado a la IA para una sola pregunta.", // not read yet
   "It took too long, so nobody waited for it.": "Tardó demasiado, así que no se esperó más.",
+  "It was stopped before it had answered.": "Se detuvo antes de que respondiera.", // not read yet
   "The page was loaded again before an answer came.": "La página se volvió a cargar antes de que llegara una respuesta.", // not read yet
 
   // --- The page for the fridge -------------------------------------------------------------------

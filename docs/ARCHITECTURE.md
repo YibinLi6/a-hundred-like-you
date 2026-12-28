@@ -423,7 +423,8 @@ It gets the message as it was typed, and nothing else. It answers with one word,
 After `TALK` nothing goes on by itself, and neither does it when code has found such words. "Go on with this page" only
 closes the notice. The page is where it was, the numbers to call stay in the guide's bar until the next message, and what
 they wrote stands in the box again. No AI gets it again, and no goal that was heard in it stays. Whoever sends exactly the
-same words once more has read the notice and meant something else, so then they get an answer.
+same words once more has read the notice and meant something else, so then they get an answer. What our own code has found
+in them still goes to no AI, and if there is nothing else in them, the notice comes again.
 
 An answer that is ready waits for that word one second at most. A word that comes later still counts, until the next
 message goes out. All these sentences are ours. They stand ready in twenty languages (`shared/agents/listener-words.js`),
