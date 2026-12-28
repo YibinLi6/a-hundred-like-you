@@ -8,6 +8,7 @@ import { buildOnline } from "../../../examples/build.mjs";
 import { addressOf, serveSite } from "../../../tools/serve.mjs";
 import { serveRelay } from "../../../worker/dev.mjs";
 import { startModel } from "../../page/helpers/model.mjs";
+import { COPY } from "../judge.mjs";
 import { ask } from "./caller.mjs";
 
 export const MOTHER = "My mother can't kneel any more and has a disability. How many women like her can kneel after a new knee?";
@@ -63,12 +64,13 @@ export const tapAndAsk = (caller, question, how) => ask(caller, question, { ...h
 export function missingFor({ text, links, note, cards }) {
   if (/^⚠/.test(text)) return [`The chat gave up: ${text}`];
   if (cards.length === 0) return ["A Hundred Like You was not asked."];
-  const [{ title, request }] = cards, [core = "", page = ""] = (note ?? "").split(" A Hundred Like You: "), figure = core.split(" This is what happened")[0];
+  const [{ title, request }] = cards, [core = "", page = ""] = (note ?? "").split(" A Hundred Like You: "), figure = core.replace(`${COPY} `, "").split(" This is what happened")[0];
   const checks = {
     "The card doesn't say who is asked.": /Contact A Hundred Like You/.test(title),
     "The card doesn't show the whole request.": !/(?:…|\.\.\.)”?$/.test(request),
     "The request leaves something out.": [/knee/i, /kneel/i, /can('|’)?t|cannot|not able|unable/i, /woman|female|mother/i, /disab/i].every((part) => part.test(request)),
     "The note with our own words didn't come.": figure !== "",
+    "The note doesn't begin with what it is for.": core === "" || core.startsWith(COPY),
     "The figure is not the one that we sent, word for word.": figure !== "" && text.includes(figure),
     "The answer doesn't say where the figure comes from.": /A Hundred Like You/.test(text) && page !== "" && links.includes(page),
     "Bed 4 is missing. It is the free one that needs no kneeling.": /\bbed(?: number)? 4\b/i.test(text),
