@@ -1186,6 +1186,7 @@ const sentences = {
 
   "The guide": "La guía",
   "You": "Usted",
+  "You: {1}": "Usted: {1}", // not read yet
   "This page": "Esta página",
   "Ask the guide, in any language": "Pregunte a la guía, en cualquier idioma",
   "Ask the guide": "Pregunte a la guía",
@@ -1215,6 +1216,7 @@ const sentences = {
   "You said no, so nothing was sent": "Usted ha dicho que no, así que no se ha enviado nada",
   "{1} says:": "{1} dice:",
   "See the card": "Ver la ficha",
+  "Show me": "Enséñemelo", // not read yet
   "See the {1} cards": "Ver las {1} fichas",
   "See what came back": "Ver lo que llegó", // not read yet
   "{1}, at {2}": "{1}, en {2}",

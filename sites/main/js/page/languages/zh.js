@@ -1138,6 +1138,7 @@ const sentences = {
 
   "The guide": "助手",
   "You": "您",
+  "You: {1}": "您：{1}", // not read yet
   "This page": "本页",
   "Ask the guide, in any language": "问助手，什么语言都可以",
   "Ask the guide": "问助手",
@@ -1167,6 +1168,7 @@ const sentences = {
   "You said no, so nothing was sent": "您选择了不发送，所以什么也没有发出去",
   "{1} says:": "{1}说：",
   "See the card": "看这张卡片",
+  "Show me": "带我去看", // not read yet
   "See the {1} cards": "看这{1}张卡片",
   "See what came back": "看收到的回答", // not read yet
   "{1}, at {2}": "{1}，{2}",

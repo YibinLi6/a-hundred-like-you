@@ -116,14 +116,20 @@ export async function write(page, words) {
   await page.removeLocatorHandler(instead);
 }
 
-/** The guide's last line, once it has stopped working or waiting for its agents to load. */
+/** The guide's last line, without the visitor's words above it, once it has stopped working or waiting for its agents to load. */
 export async function caption(page) {
   await page.waitForFunction(() => {
     const guide = document.getElementById("guide");
     return !guide.classList.contains("busy") && !guide.querySelector(".doing")?.checkVisibility();
   });
-  return textOf(page, "#guide .caption");
+  return words(await page.locator("#guide .caption").evaluate((caption) => {
+    const theirs = caption.querySelector(".wrote");
+    return caption.innerText.trim().slice(theirs.checkVisibility() ? theirs.innerText.length : 0);
+  }));
 }
+
+/** The visitor's own words above the guide's, or null while they don't stand there. */
+export const above = (page) => page.locator("#guide .wrote").evaluate((theirs) => (theirs.checkVisibility() ? theirs.innerText : null));
 
 /** Where elements stand in the window: { top, bottom, left, right, width, height } of each. */
 export const boxes = (page, selector) => page.locator(selector).evaluateAll((all) => all.map((one) => {
