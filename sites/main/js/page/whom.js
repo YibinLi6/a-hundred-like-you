@@ -1,5 +1,5 @@
 // "Counted from 6,457 women with a disability who could not kneel down ...": the sentence that says who
-// was counted. What it takes from the visitor is underlined. A tap on it opens the answers to that
+// was counted. What it takes from the visitor is on a slip. A tap on it opens the answers to that
 // question, so that somebody who hesitated between two can try the other and watch the hundred change.
 
 import { groupOf } from "../../count/sentences.js";
@@ -10,6 +10,8 @@ import { inTwo, lower, smooth } from "./wording.js";
 
 /** The answers keep this distance from the edge of the window, and nearly touch the sentence. In pixels. */
 const EDGE = 12, BELOW = 6;
+/** Phrases of fewer letters than this stay on one line. */
+const SHORT = 16;
 
 /** The name under which a visit keeps what somebody tapped about a trait. */
 export const nameOf = (question, trait) => (trait === "now" ? `now:${question.id}` : trait);
@@ -87,7 +89,7 @@ export function whom(page, { id, onTry }) {
   /** A phrase runs on over the lines of the sentence, which a real button can't do. Whoever only hears "women, button" can't know what it is for. */
   function phrase({ trait, text }) {
     const act = () => open(trait);
-    return el("span", { role: "button", tabindex: "0", "aria-haspopup": "dialog", "aria-label": t`${text}, change this`, dataset: { trait }, onClick: act, onKeydown: (event) => {
+    return el("span", { class: text.length < SHORT && "short", role: "button", tabindex: "0", "aria-haspopup": "dialog", "aria-label": t`${text}, change this`, dataset: { trait }, onClick: act, onKeydown: (event) => {
       if (event.key !== "Enter" && event.key !== " ") return;
       event.preventDefault();
       act();
@@ -99,7 +101,7 @@ export function whom(page, { id, onTry }) {
     draw(now, { from }) {
       question = now;
       fill(sentence, from && from.with(phrase));
-      fill(hint, page.whose ? t`Not quite right? Tap what's underlined.` : t`Not quite you? Tap what's underlined.`);
+      fill(hint, page.whose ? t`Not quite right? Tap to change it.` : t`Not quite you? Tap to change it.`);
       hint.hidden = !sentence.querySelector("[data-trait]");
     },
     close() {

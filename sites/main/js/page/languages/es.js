@@ -573,8 +573,8 @@ const sentences = {
   "Counted from {1} in England who had {2}.": "La cifra sale de {1} de Inglaterra que recibieron {2}.",
   "1 person": "1 persona",
   "{1} people": "{1} personas",
-  "Not quite you? Tap what's underlined.": "¿No es justo su caso? Toque lo subrayado.",
-  "Not quite right? Tap what's underlined.": "¿No es del todo así? Toque lo subrayado.",
+  "Not quite you? Tap to change it.": "¿No es exactamente usted? Toque para cambiarlo.", // not read yet
+  "Not quite right? Tap to change it.": "¿No es del todo así? Toque para cambiarlo.", // not read yet
   "{1}, change this": "{1}, cambiar esto", // not read yet
 
   // These follow each other: "mujeres", "con una discapacidad", "que antes de la operación no podían ...".

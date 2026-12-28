@@ -52,7 +52,7 @@ export function answer(world) {
         return { number: size(line.querySelector("b")), words: size(line), after: size(line.querySelector(".then, .aside")), height: line.offsetHeight };
       }));
       assert.equal(lines.length, 2);
-      for (const { number, words, after, height: high } of lines) assert.ok(number >= least && words >= 1.35 * after && high < 1.4 * number, `${width}x${height}: ${JSON.stringify(lines)}`);
+      for (const { number, words, after, height: high } of lines) assert.ok(number >= least && words >= 1.3 * after && high < 1.4 * number, `${width}x${height}: ${JSON.stringify(lines)}`);
     }
   });
 
