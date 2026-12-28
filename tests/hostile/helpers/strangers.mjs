@@ -5,7 +5,6 @@ import { readFileSync } from "node:fs";
 import http from "node:http";
 import { inRoot } from "../../../tools/files.mjs";
 import { addressOf } from "../../../tools/serve.mjs";
-import { askedByAgents } from "../../agents/helpers/by-agent.mjs";
 import { neighbour } from "../../agents/helpers/neighbour.mjs";
 
 const REAL = { "Sow Clock": "https://wbavon.github.io", "Endpoint Primer": "https://endpoint-primer.pages.dev" };
@@ -35,11 +34,10 @@ export const strangePage = (t, body = "") =>
  * A website of another team that our page lists in the place of Sow Clock.
  *
  * :param change: which files are different: (files) => ({ path: text }). In them ORIGIN is its own address
- * :param byAgent: whether its agent is asked for a month, as by-agent.mjs says, or our code asks
  * :param on: (request, response) => true for what it answers by itself
  * :return: { origin, seen, listedOn }. `seen` holds every request that it got
  */
-export async function partner(t, { change = () => ({}), on = () => false, byAgent = true } = {}) {
+export async function partner(t, { change = () => ({}), on = () => false } = {}) {
   const seen = [];
   let site = null;
   const origin = await serve(t, async (request, response) => {
@@ -66,7 +64,7 @@ export async function partner(t, { change = () => ({}), on = () => false, byAgen
         .route(`${main}/neighbours.json`, (route) =>
           route.fulfill({
             contentType: "application/json",
-            body: local(byAgent ? askedByAgents() : readFileSync(inRoot("sites/main/neighbours.json"), "utf8")),
+            body: local(readFileSync(inRoot("sites/main/neighbours.json"), "utf8")),
           }),
         );
       await page.context().route(`${main}/agent-manifest.json`, async (route) => {

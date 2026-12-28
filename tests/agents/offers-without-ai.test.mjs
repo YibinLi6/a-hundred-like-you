@@ -4,11 +4,10 @@
 import assert from "node:assert/strict";
 import { after, describe, test } from "node:test";
 import { load } from "./helpers/source.mjs";
-import { askAgents, close, model, openPage, overBridges, takeOffline } from "./helpers/web.mjs";
+import { close, model, openPage, overBridges, takeOffline } from "./helpers/web.mjs";
 
 const { learn, sentencesIn } = await load("sites/main/js/sentences.js");
 
-askAgents();
 after(close);
 
 const LIFE = "I want to kneel in my garden again after a new knee. I live alone.";
@@ -413,11 +412,9 @@ describe("a typed question for one of the desks", () => {
     assert.deepEqual([page.asked, page.visit.goals.map(({ question }) => question)], [[], ["hip-stairs"]]);
   });
 
-  const SOW =
-    "My new knee is planned for March. What could I still sow in my garden this year, once I may kneel again?";
   test("nobody else's website is asked without an AI", async () => {
     const page = await openPage({ none: true });
-    await page.said(SOW);
+    await page.said("When can I sow carrots?");
     assert.deepEqual(
       page.asked.filter(({ whose }) => whose === "partner"),
       [],
@@ -426,21 +423,6 @@ describe("a typed question for one of the desks", () => {
       overBridges.filter(({ site }) => !DESKS.includes(site)),
       [],
     );
-  });
-
-  test("when the AI gives out before somebody else's website could be asked, what our desk said stands there, and why it went no further", async (t) => {
-    fails(t, FAILS["the free allowance is used up"], ["When can people try kneeling on a new knee?"]);
-    const page = await openPage(),
-      turn = await page.said(SOW);
-    assert.deepEqual(
-      page.asked.map(({ site }) => site),
-      ["The recovery desk"],
-    );
-    assert.match(
-      turn.text,
-      /^The recovery desk says: .* in June at the earliest\. Our free AI allowance for today is used up\./,
-    );
-    assert.deepEqual([turn.ok, turn.error.code], [false, "relay-used-up"]);
   });
 });
 

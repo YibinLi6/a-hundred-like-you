@@ -22,7 +22,7 @@ export function newTurn(given) {
     shown: "", // and what of that the visitor has seen
     isWaiting: null,
     settled: false, // it needs no other tool
-    told: [], // what the visitor hears of each step: { text, brief, lead, minor, isSeen, request, why, isTheirs }
+    told: [], // what the visitor hears of each step: { text, brief, lead, minor, isSeen, request, isTheirs }
     links: new Map(), // the name of a site in it > its address
     besides: null, // a question that came with the first one, for the AI: see `besides` in site-options.js
     slot: null, // the partner that only the page can name, and that was asked for last
@@ -61,12 +61,12 @@ export function inTheirOrder({ agreed, told }) {
 
 /**
  * What a turn came to: { text, isSeen, leads }, made of one report, or of the last two in brief. That one step found
- * nothing is no news once another one has. And one that only led to the next question comes after its answer.
+ * nothing is no news once another one has.
  */
 export function inBrief({ told }) {
   const all = told.filter(({ text }, i) => told.findIndex((other) => other.text === text) === i);
   const news = all.filter(({ minor }) => !minor);
-  const reports = (news.length ? news : all).slice(-2).sort((one, other) => Boolean(one.why) - Boolean(other.why));
+  const reports = (news.length ? news : all).slice(-2);
   const [{ text: only = "", isTheirs } = {}] = reports; // what a stranger said is short enough already
   const text =
     reports.length > 1

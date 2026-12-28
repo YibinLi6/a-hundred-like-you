@@ -111,7 +111,6 @@ export default {
   whenIsIt: "W którym miesiącu jest operacja?",
   whichMonth: "O który miesiąc chodzi?",
   byThen: (planned, then) => `Po operacji ${IN_MONTH[planned] ?? planned} można spróbować klękać najwcześniej ${IN_MONTH[then] ?? then}.`,
-  askAgain: { knee: "Kiedy można spróbować klękać na nowym kolanie?", hip: "Kiedy z nowym biodrem można znów pracować w ogrodzie?" },
   askSowClock: "Sow Clock, strona innego zespołu, ma listę tego, co i kiedy można siać, a trafia tam tylko prośba o tę listę. Czy mam zapytać?", // not read yet
   isAskingSowClock: "Pytam Sow Clock.", // not read yet
   sown: (month, isBefore, plants) => `Na ${month}, ${isBefore ? "przed ostatnimi przymrozkami" : "po ostatnich przymrozkach"}, lista Sow Clock podaje te rośliny, z liczbą dni do pierwszego zbioru: ${plants.join(", ")}.`, // not read yet

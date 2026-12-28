@@ -1,7 +1,6 @@
 // What becomes of a message when no AI is on, or when it has failed: our own desks answer by code, over their bridges.
 // Code words the requests, too. Whatever the AI had brought before it failed still counts.
 
-import { joined } from "./caption.js";
 import { whenReady } from "./checks.js";
 import { inBrief, inTheirOrder } from "./turn.js";
 
@@ -14,9 +13,8 @@ export function stillToAsk(turn, sites) {
 }
 
 /**
- * Asks these sites, all at once, and sums up what the visitor has been brought in this turn: { text, isSeen, leads,
- * isCutOff }, or null when there is nothing. What the visitor has agreed to goes out without another question.
- * isCutOff is true when the AI was to ask somebody else after the last reply. Then the visitor has to know that it could not.
+ * Asks these sites, all at once, and sums up what the visitor has been brought in this turn: { text, isSeen, leads },
+ * or null when there is nothing. What the visitor has agreed to goes out without another question.
  *
  * :param requests: [{ host, request }]
  * :param failure: why it is not the AI
@@ -37,9 +35,7 @@ export async function askByCode(requests, { failure, turn, sites }) {
   turn.abort.signal.throwIfAborted();
   inTheirOrder(turn);
   const report = inBrief(turn);
-  if (!report.text || (isFault && allowed.length && !turn.answered.size)) return null;
-  const isCutOff = isFault && Boolean(turn.told.at(-1).why);
-  return isCutOff ? { ...report, text: joined([report.text, failure.message]), isCutOff } : { ...report, isCutOff };
+  return report.text && !(isFault && allowed.length && !turn.answered.size) ? report : null;
 }
 
 // What has gone out for the AI goes to the same site again. Anything else is ours, and the visitor reads it first.

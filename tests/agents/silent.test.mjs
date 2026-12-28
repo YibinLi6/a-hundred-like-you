@@ -4,13 +4,12 @@
 import assert from "node:assert/strict";
 import { after, test } from "node:test";
 import { neighbour } from "./helpers/neighbour.mjs";
-import { askAgents, close, model, openPage, putOnline } from "./helpers/web.mjs";
+import { close, model, openPage, putOnline } from "./helpers/web.mjs";
 
 after(close);
-askAgents();
 
 const GARDEN = "https://wbavon.github.io/sow-clock/sow_clock";
-const WISH = "My new knee is planned for March. What could I still sow in my garden this year, once I may kneel again?";
+const ASK = "When can I sow carrots?";
 
 /** Somebody keeps us waiting: all clocks run so many times as fast until restore(). */
 function hurry(t, times) {
@@ -29,7 +28,7 @@ test("Stop ends the wait for a website that says nothing", async () => {
         agents.stop();
       }, 100);
   });
-  const turn = await said(WISH);
+  const turn = await said(ASK);
   assert.equal(turn.stopped, true);
   assert.ok(performance.now() - stoppedAt < 2000, "it waited for the website all the same"); // it has 8 seconds
 });

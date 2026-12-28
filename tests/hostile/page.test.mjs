@@ -86,7 +86,7 @@ async function withAKey(page, calls, { most = 1, patience = 0 } = {}) {
 
 /** Asks the partner's question and says yes to it. */
 async function askThePartner(page) {
-  await page.locator("#say").fill("What can I sow in June?");
+  await page.locator("#say").fill("When can I sow beans?");
   await page.keyboard.press("Enter");
   await page.locator("dialog.request[open] .row .btn").first().click();
 }
@@ -167,7 +167,7 @@ describe("a partner that wants more than a question", { concurrency: 2, skip }, 
           );
       },
     });
-    await page.locator("#say").fill("What can I sow in June?");
+    await page.locator("#say").fill("When can I sow beans?");
     await page.keyboard.press("Enter");
     await page.locator("dialog.request[open]").waitFor();
     assert.deepEqual(theirs.seen, [], "before the yes nothing of theirs is loaded");
@@ -225,7 +225,7 @@ navigator.clipboard.readText().then(() => tell("the clipboard", "read"), ({ name
       expected: /./,
       before: (page) => theirs.listedOn(page, sites.origins.main),
     });
-    sites.model.when("What does your catalog say", ({ tools, last }) =>
+    sites.model.when("When does your catalog say", ({ tools, last }) =>
       last.role === "tool" || !tools.length ? { text: "In June you can sow beans." } : null,
     );
     await askThePartner(page);

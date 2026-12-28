@@ -51,11 +51,10 @@ export const hostOf = (url) => {
  *                 agent would get. null for any other
  * onPartnerReply({ site, request, refs, text, failed, isTooMuch, declined })
  *                 shows what the references stand for. Returns { shown: [{ ref, title }], says,
- *                 brief, lead, nothing, tell, why, readable, failed }. says is what the page tells of it, as
+ *                 brief, lead, nothing, tell, readable, failed }. says is what the page tells of it, as
  *                 [{ ref, text }], if the titles say too little, and brief the same with fewer words.
  *                 lead and nothing are as in told.js. tell is a whole sentence for the visitor, if the
- *                 usual one does not fit. why is a sentence for the visitor on why the next site is
- *                 asked, if the reply was only for that. readable is what of somebody else's words the page may show,
+ *                 usual one does not fit. readable is what of somebody else's words the page may show,
  *                 as they are. With failed, a reply that says nothing counts as none.
  *                 failed: the site did not answer, and with isTooMuch because its agents wanted more of the
  *                 visitor's AI than a question is worth. declined: nothing went there, because the

@@ -7,7 +7,6 @@ import { sentencesOf } from "../agents/caption.js";
 import { isPersonal } from "../agents/personal.js";
 import { fold } from "../agents/quotes.js";
 import { asSaid, isElsewhere, topicsIn, TROUBLES } from "../agents/topics.js";
-import { toldIn } from "../agents/questions.js";
 import { wordsForADesk } from "./route.js";
 import { sentencesIn } from "./sentences.js";
 import { hasHalf } from "./sheet-questions.js";

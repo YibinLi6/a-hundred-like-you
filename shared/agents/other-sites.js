@@ -78,10 +78,7 @@ export class OtherSites {
     if (isSomebodyElses(site) && !turn.ours.has(request) && !isAgreed) return "decline";
     turn.asked = true;
     this.#page.emit("ask-partner", { site: { ...site, name: shortOf(site) }, request, remembered: isAgreed });
-    const why = turn.told.at(-1)?.why;
-    const decision = isAgreed
-      ? "allow"
-      : await this.#page.askThem({ kind: "partner", site, request, ...(why && { why }) });
+    const decision = isAgreed ? "allow" : await this.#page.askThem({ kind: "partner", site, request });
     if (decision === "allow") {
       turn.sent.push(this.note(site, request));
       return "allow";
@@ -202,7 +199,7 @@ export class OtherSites {
       : sayDesk(name, { ...answer, shown });
     if (isSomebodyElses(site) && site.url) turn?.links.set(name, site.url);
     else turn?.links.delete(name); // its page was to help while it didn't answer
-    turn?.told.push({ ...said, request, why: answer.why, isTheirs: isSomebodyElses(site) });
+    turn?.told.push({ ...said, request, isTheirs: isSomebodyElses(site) });
     return { text: alreadyTold(said.text), failed };
   }
 

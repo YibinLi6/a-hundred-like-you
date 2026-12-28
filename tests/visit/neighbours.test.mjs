@@ -3,7 +3,6 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { askedByAgents } from "../agents/helpers/by-agent.mjs";
 import { catalogue, read } from "../agents/helpers/source.mjs";
 import { load, openVisit, PUBLISHED } from "./helpers/world.mjs";
 
@@ -19,28 +18,30 @@ const { isPersonal } = await load("shared/agents/personal.js");
 
 PUBLISHED.set("http://localhost/neighbours.json", read("sites/main/neighbours.json"));
 const LIST = await neighboursAt("http://localhost/");
-PUBLISHED.set("http://by-agent.test/neighbours.json", askedByAgents());
-/** Every kind of errand that the guide can go on. What our code does with Sow Clock's own is in sow-clock.test.mjs. */
-const ERRANDS = await neighboursAt("http://by-agent.test/");
 const [GARDEN, WORDS] = ["Sow Clock", "Endpoint Primer"].map((wanted) => LIST.find(({ name }) => name === wanted));
 const TABLE = JSON.parse(read("tests/visit/fixtures/errands.json")); // { language: { kind: [sentence] } }
+const KNEELING = JSON.parse(read("sites/recovery/cards.json")).find(({ goals }) => goals.includes("knee-kneel"));
 const REPLIES = JSON.parse(read("tests/visit/fixtures/their-replies.json"));
 const TODAY = new Date("2026-12-23T12:00:00Z");
 const LONGEST = 240; // characters of a request. Whoever says yes to it should have read it
 
 /** What goes out, word for word as it was tried with the real website. */
-const forMonth = (name) =>
-  `What does your catalog say can be sown outdoors in ${name} in England, after the last spring frost? In plain sentences, please: the crops, and how many days until the first harvest.`;
+const FOR_JUNE =
+  "What does your catalog say can be sown outdoors in June in England, after the last spring frost? In plain sentences, please: the crops, and how many days until the first harvest.";
 const forPlant = (name) =>
   `When does your catalog say ${name} can be sown or planted out, counted from the last spring frost, and how many days until the first harvest? In plain sentences, please.`;
 const ONLY_SPRING =
-  "I can ask Sow Clock only about May and June: its list is about what is sown around the last spring frost.";
+  "I can ask Sow Clock only about April, May and June: its list is about what is sown around the last spring frost.";
 const NOT_LISTED = "That is not on Sow Clock's list, so I asked nobody.";
 
-/** Somebody types these messages, one after the other. Returns what each asks: { steps: [[tool, request]], says }. */
+/** Somebody types these messages, one after the other. Returns what each asks: { steps: [[tool, request]], month, says }. */
 async function typing(...texts) {
+  return typingWith([KNEELING], ...texts);
+}
+/** The same with other cards of our recovery desk. */
+async function typingWith(cards, ...texts) {
   const { visit } = await openVisit();
-  const neighbours = new Neighbours(visit, { load: async () => ERRANDS, today: () => TODAY });
+  const neighbours = new Neighbours(visit, { load: async () => LIST, cards: async () => cards, today: () => TODAY });
   const out = [];
   for (const text of texts) {
     visit.say(text);
@@ -51,6 +52,7 @@ async function typing(...texts) {
     for (let step; (step = neighbours.next(used)); used.add(step.tool)) steps.push([step.tool, step.input.request]);
     out.push({
       steps,
+      month: neighbours.offer?.month ?? null,
       says: neighbours.says?.text ?? null,
       names: neighbours.says?.site ?? null,
       rest: neighbours.rest,
@@ -59,6 +61,8 @@ async function typing(...texts) {
   return { visit, neighbours, all: out, ...out.at(-1) };
 }
 const requestTo = async (...texts) => (await typing(...texts)).steps[0]?.[1];
+/** The month that our code would look up in Sow Clock's list. */
+const monthOf = async (...texts) => (await typing(...texts)).month;
 
 // --- The list -----------------------------------------------------------------------------------------
 
@@ -76,7 +80,7 @@ test("the file says what each is, whose, and what one can ask it", () => {
     assert.match(tried, /^20\d\d-\d\d-\d\d$/);
   }
   assert.deepEqual(GARDEN.goals, ["knee-kneel"]);
-  assert.equal(GARDEN.question, forMonth("June"));
+  assert.equal(GARDEN.question, FOR_JUNE);
   assert.equal(new Set(LIST.map(slotOf)).size, LIST.length, "each has a name of its own for the guide");
 });
 
@@ -121,13 +125,14 @@ test("a tap sends the question as it stands there, to its own host, and nothing 
 
 // --- What goes to them --------------------------------------------------------------------------------
 
-const GOES_TO = { chain: "recovery", month: "sow_clock", when: "sow_clock", word: "endpoint_primer" };
+// What our code looks up in a list, a month, is in sow-clock.test.mjs.
+const GOES_TO = { when: "sow_clock", word: "endpoint_primer", no: undefined };
 for (const [code, { nobody, ...kinds }] of Object.entries(TABLE)) {
-  test(`${code}: every question finds its way, and the others none`, async () => {
-    for (const [kind, sentences] of Object.entries(kinds)) {
-      for (const sentence of sentences) {
+  test(`${code}: every question for an agent finds its way, and the others none`, async () => {
+    for (const [kind, tool] of Object.entries(GOES_TO)) {
+      for (const sentence of kinds[kind]) {
         const { steps, says } = await typing(sentence);
-        assert.deepEqual([steps[0]?.[0], says], [GOES_TO[kind], null], sentence);
+        assert.deepEqual([steps[0]?.[0], says], [tool, null], sentence);
         assert.ok(
           steps.every(([, request]) => request.length <= LONGEST && !isPersonal(request, code)),
           sentence,
@@ -149,7 +154,7 @@ for (const [code, { nobody, ...kinds }] of Object.entries(TABLE)) {
 }
 
 test("each language has the same questions, and names the months that the website knows", async () => {
-  for (const { name, errands } of [...LIST, ...ERRANDS]) {
+  for (const { name, errands } of LIST) {
     for (const { in: byCode, months, byCode: isOurs } of errands) {
       assert.deepEqual(Object.keys(byCode).sort(), Object.keys(TABLE).sort(), name);
       for (const [code, { word, request, instead, later }] of Object.entries(byCode)) {
@@ -165,7 +170,7 @@ test("each language has the same questions, and names the months that the websit
   }
 });
 
-test("a month, a plant or a term goes out, and nothing of who asks and why", async () => {
+test("a plant or a term goes out, and nothing of who asks and why", async () => {
   const term = (name) => `What does "${name}" mean in medical research?`;
   for (const [typed, request] of [
     ["When can I sow carrots in Epsom?", forPlant("carrots")],
@@ -175,8 +180,6 @@ test("a month, a plant or a term goes out, and nothing of who asks and why", asy
     ["When can I sow peas if I am in a wheelchair? My number is 07700 900123.", forPlant("peas")],
     ["When should I sow lettuce, I'm 78 and diabetic?", forPlant("lettuce")],
     ["When can I plant my sweet peas and carrots?", forPlant("carrots")],
-    ["What can I plant in May while I take morphine?", forMonth("May")],
-    ["What can I sow in June? I had a stroke last year.", forMonth("June")],
     ["What does p-value mean, my email is anna@example.org?", term("p-value")],
     ["What does Confidence Interval mean? Dr Patel used it about my knee.", term("Confidence Interval")],
   ])
@@ -203,12 +206,14 @@ test("what helps, what is dangerous and how it went is for our own desks", async
 });
 
 test("the month is the one they mean, and never the one of the operation", async () => {
-  for (const [typed, name] of [
-    ["What may I sow in May?", "May"],
-    ["What can I sow in June, after my operation in March?", "June"],
-    ["My knee op is in June. What can I plant in May?", "May"],
+  for (const [typed, month] of [
+    ["What may I sow in May?", 5],
+    ["What can I plant in May while I take morphine?", 5],
+    ["What can I sow in June? I had a stroke last year.", 6],
+    ["What can I sow in June, after my operation in March?", 6],
+    ["My knee op is in June. What can I plant in May?", 5],
   ])
-    assert.equal(await requestTo(typed), forMonth(name), typed);
+    assert.equal(await monthOf(typed), month, typed);
   for (const typed of [
     "What can I sow now?",
     "What can I sow next month?",
@@ -229,8 +234,8 @@ test("the question that the page offers next to the advice on kneeling is unders
     ],
   ]) {
     for (let month = 1; month <= 12; month += 1) {
-      const { steps, visit } = await typing(wish, question(monthName(month, "en")));
-      assert.deepEqual([steps[0]?.[0], operationMonth(visit)], ["recovery", month], question(monthName(month, "en")));
+      const { month: asked, visit } = await typing(wish, question(monthName(month, "en")));
+      assert.deepEqual([asked !== null, operationMonth(visit)], [true, month], question(monthName(month, "en")));
     }
   }
 });
@@ -257,66 +262,39 @@ test("what only the visitor knows is asked back before anything goes out", async
   const said = await typing(wants, "My knee", "In March");
   assert.match(said.all[0].says, /knee.*hip|hip.*knee/i);
   assert.match(said.all[1].says, /month is the operation/);
-  assert.equal(said.steps[0][0], "recovery");
-  assert.match(said.steps[0][1], /new knee/);
-  assert.equal(said.all.slice(0, 2).flatMap(({ steps }) => steps).length, 0);
+  assert.deepEqual(
+    said.all.map(({ steps, month }) => [steps, month]),
+    [
+      [[], null],
+      [[], null],
+      [[], 6],
+    ],
+  );
   assert.match((await typing("What could I sow in my garden?")).says, /month/);
-  assert.equal(await requestTo("What could I sow in my garden?", "June"), forMonth("June"));
+  assert.equal(await monthOf("What could I sow in my garden?", "June"), 6);
   assert.equal((await typing("What could I sow in my garden?", "In August")).says, ONLY_SPRING);
 });
 
 test("a few words can add to the question before, and other words don't", async () => {
-  assert.equal(await requestTo("What can I sow in June?", "And in May?"), forMonth("May"));
+  assert.equal(await monthOf("What can I sow in June?", "And in May?"), 5);
   assert.equal((await typing("What can I sow in June?", "And in July?")).says, ONLY_SPRING);
-  assert.equal(await requestTo("What can I sow in September?", "Then in May?"), forMonth("May"), "after a no, too");
+  assert.equal(await monthOf("What can I sow in September?", "Then in May?"), 5, "after a no, too");
   assert.equal(await requestTo("When can I sow carrots?", "And beans?"), forPlant("beans"));
   assert.equal((await typing("When can I sow carrots?", "And potatoes?")).says, NOT_LISTED);
   assert.equal(await requestTo("When can I sow carrots?", "And potatoes?", "And peas?"), forPlant("peas"));
   assert.match(await requestTo("What does p-value mean?", "and likely range?"), /"likely range"/);
   assert.equal(
-    await requestTo("What can I sow in June?", "My husband was operated on in July and he is well"),
-    undefined,
+    (await typing("What can I sow in June?", "My husband was operated on in July and he is well")).says,
+    null,
   );
-  assert.equal(
-    await requestTo("What can I sow in June?", "Thank you", "And in May?"),
-    undefined,
-    "that was a while ago",
-  );
+  assert.equal(await monthOf("What can I sow in June?", "Thank you", "And in May?"), null, "that was a while ago");
 });
 
-// --- Two steps: when they may kneel again, and what can be sown then --------------------------------------
+// --- When they may kneel again, and what can be sown then --------------------------------------------------
 
-const RECOVERY = { kind: "recovery", name: "The recovery desk", short: "The recovery desk" };
-async function afterTheDesk(card, planned = "March") {
-  const typed = `My new knee is planned for ${planned}. What could I still sow this year, once I may kneel again?`;
-  const { visit, neighbours } = await typing(typed);
-  Object.defineProperty(visit, "cards", { value: card ? [card] : [] });
-  const shown = card ? [{ ref: card.ref, title: card.title }] : [];
-  const answer = await neighbours.tell(
-    { site: RECOVERY, text: "", failed: false, declined: false },
-    { shown, says: [], lead: "The recovery desk says:", nothing: "The recovery desk found nothing." },
-  );
-  return { answer, next: neighbours.next(new Set(["recovery"])), neighbours };
-}
-
-test("one of the recovery desk's cards says from when on people may try to kneel, and code can read it", async () => {
-  const cards = JSON.parse(read("sites/recovery/cards.json"));
-  const found = [];
-  for (const card of cards.cards ?? cards) if ((await afterTheDesk(card)).next) found.push(card.ref);
-  assert.ok(found.length > 0, "without it the guide has to ask for the month");
-  const card = (cards.cards ?? cards).find(({ ref }) => ref === found[0]);
-  const { answer, next } = await afterTheDesk(card);
-  assert.ok(answer.tell.includes(`[${card.ref}]`), "with its source");
-  assert.match(answer.tell, /March.*June/);
-  assert.deepEqual(next, { tool: "sow_clock", input: { request: forMonth("June") } });
-  assert.equal(answer.why, "After an operation in March, people can try kneeling in June at the earliest.");
-});
-
-test("the page reads the month from the same card", () => {
-  const cards = JSON.parse(read("sites/recovery/cards.json")),
-    card = cards.find(({ goals }) => goals.includes("knee-kneel"));
+test("one of the recovery desk's cards says from when on people may try to kneel, and code can read it", () => {
   assert.deepEqual(
-    [1, 3, 10, 12].map((planned) => kneelingFrom(card, planned)),
+    [1, 3, 10, 12].map((planned) => kneelingFrom(KNEELING, planned)),
     [4, 6, 1, 3],
     "three months later, over the turn of the year, too",
   );
@@ -329,29 +307,37 @@ test("the page reads the month from the same card", () => {
   assert.equal(kneelingFrom({ says: "Ask your doctor first.", topics: ["kneeling"] }, 3), null);
 });
 
-test("whenever the operation is, the website is asked about the next month that it knows, and the guide says why", async () => {
-  const card = JSON.parse(read("sites/recovery/cards.json")).find(({ goals }) => goals.includes("knee-kneel"));
+test("whenever the operation is, it is about the next month that the website knows, and the guide says why", async () => {
   const names = Array.from({ length: 12 }, (_, i) => monthName(i + 1, "en"));
   for (const [i, planned] of names.entries()) {
-    const kneeling = names[(i + 3) % 12],
-      asked = kneeling === "June" ? "June" : "May"; // three months later
-    const { answer, next } = await afterTheDesk(card, planned);
-    assert.equal(next.input.request, forMonth(asked), planned);
+    const kneeling = ((i + 3) % 12) + 1, // three months later
+      asked = [4, 5, 6].includes(kneeling) ? kneeling : 4;
+    const { month, says } = await typing(
+      `My new knee is planned for ${planned}. What could I still sow this year, once I may kneel again?`,
+    );
+    assert.equal(month, asked, planned);
     const why = [
-      `After an operation in ${planned}, people can try kneeling in ${kneeling} at the earliest.`,
-      ...(asked === kneeling ? [] : ["Sow Clock's list is about spring, so I ask about May."]),
+      `After an operation in ${planned}, people can try kneeling in ${names[kneeling - 1]} at the earliest.`,
+      ...(asked === kneeling ? [] : ["Sow Clock's list is about spring, so I ask about April."]),
     ].join(" ");
-    assert.equal(answer.why, why);
-    assert.ok(answer.tell.endsWith(why), answer.tell);
+    assert.ok(says.startsWith(`${why} Sow Clock, another team's website, has a list`), says);
   }
 });
 
-test("without a time from the desk the guide asks for the month, and nothing goes out", async () => {
-  const card = { ref: "H99", title: "Kneeling", topics: ["kneeling"], says: "Many people kneel again." };
-  for (const one of [card, null, { ...card, topics: ["driving"], says: "You can drive after 6 weeks." }]) {
-    const { answer, next } = await afterTheDesk(one);
-    assert.equal(next, null);
-    assert.match(answer.tell, /Which month/);
+test("without a time on the desk's cards the guide asks for the month, and nothing goes out", async () => {
+  const card = {
+    ref: "H99",
+    title: "Kneeling",
+    joints: ["knee"],
+    topics: ["kneeling"],
+    says: "Many people kneel again.",
+  };
+  for (const one of [card, { ...card, topics: ["driving"], says: "You can drive after 6 weeks." }]) {
+    const { steps, month, says } = await typingWith(
+      [one],
+      "My new knee is planned for March. What could I still sow this year, once I may kneel again?",
+    );
+    assert.deepEqual([steps, month, says], [[], null, "Which month do you mean?"]);
   }
 });
 
@@ -370,7 +356,7 @@ test("when it is over, only a goal stays of it", async () => {
 
 // --- What came back ----------------------------------------------------------------------------------------
 
-async function said(text, { typed = "What can I sow in June?", one = GARDEN } = {}) {
+async function said(text, { typed = "When can I sow carrots?", one = GARDEN } = {}) {
   const { visit, neighbours } = await typing(typed);
   return neighbours.tell(
     { site: one.site, text, failed: false, declined: false, refs: [] },

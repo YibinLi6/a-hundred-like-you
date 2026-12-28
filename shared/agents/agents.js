@@ -344,12 +344,10 @@ export class Agents extends Emitter {
     if (failure.code === "no-ai" && !this.manifest) await this.#network.toBeHere().catch(() => {});
     const report = await askByCode(requests, { failure, turn, sites: this.#sites });
     if (!report) return this.#failed(failure, { ...turn, tell: true });
-    const { isCutOff } = report,
-      { text, parts, note } = this.#wording.inEnglish(report, turn, this.inEnglish());
+    const { text, parts, note } = this.#wording.inEnglish(report, turn, this.inEnglish());
     this.#said.said("guide", parts);
     turn.onCaption(parts, { final: true });
-    const more = { ...(note && { note }), ...(isCutOff && { error: asError(failure) }) };
-    return { ok: !isCutOff, text, parts, asked: turn.asked, ...more };
+    return { ok: true, text, parts, asked: turn.asked, ...(note && { note }) };
   }
 
   // --- What is said ---------------------------------------------------------------------------

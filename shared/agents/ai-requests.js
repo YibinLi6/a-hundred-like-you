@@ -4,7 +4,7 @@
 
 import { anySignal } from "./any-signal.js";
 import { isFull } from "./caption.js";
-import { plainFailure, PlainFailure } from "./errors.js";
+import { PlainFailure } from "./errors.js";
 import { patienceWith } from "./patience.js";
 import { repairReply } from "./repair.js";
 import { hostOf } from "./site-options.js";
