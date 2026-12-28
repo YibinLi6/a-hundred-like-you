@@ -1,8 +1,9 @@
 # Builds everything from the public files of NHS England on computers that have never seen this
 # project, and runs all our tests there: with the oldest version of Node that package.json allows and
-# with a newer one, on Linux and on Windows. Then it puts one agentic website at each of our twelve web
-# addresses through the challenge's own check. Those tests use Chrome, so a job of its own visits our
-# pages in Safari's engine and in Firefox.
+# with a newer one, on Linux and on Windows. Each of these has two jobs, with half of the test files each,
+# so that the answer comes sooner. "npm test" runs the same tests in one go. Then it puts one agentic
+# website at each of our twelve web addresses through the challenge's own check. Those tests use Chrome,
+# so a job of its own visits our pages in Safari's engine and in Firefox.
 #
 # A private copy has only a few minutes a month on GitHub's computers, so nothing of this runs there.
 
@@ -19,19 +20,21 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
+        computer:
           - { os: ubuntu-latest, node: "22.15" }
           - { os: ubuntu-latest, node: "24", everything: true }
           - { os: windows-latest, node: "24" }
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 90 # the tests and the check of twelve websites together, with room for a slow computer
+        half: [1, 2]
+    name: ${{ matrix.computer.os }}, Node ${{ matrix.computer.node }}, half ${{ matrix.half }}
+    runs-on: ${{ matrix.computer.os }}
+    timeout-minutes: 180 # all tests in one go took up to 73 minutes here, and these computers are not all alike
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0 # one test reads in our history that the plan was there before the result
       - uses: actions/setup-node@v7
         with:
-          node-version: ${{ matrix.node }}
+          node-version: ${{ matrix.computer.node }}
       - run: npm ci
 
       # The files change only when tools/sources.json names others.
@@ -42,13 +45,14 @@ jobs:
       - run: npm run data
 
       - run: npm run build -- --strict
-      - run: npm test
+      - run: npm run pretest # says what is missing here, because the tests that need it are skipped
+      - run: node --test --test-shard=${{ matrix.half }}/2 "tests/**/*.test.{js,mjs}"
 
       # The last two look at what was built. That is the same on every computer, so once is enough.
       # This one opens tables of our desks with code that shares nothing with the kit, and counts again.
-      - if: matrix.everything
+      - if: matrix.computer.everything && matrix.half == 1
         run: python3 -I tests/second-look/second_look.py
-      - if: matrix.everything
+      - if: matrix.computer.everything && matrix.half == 1
         run: npm run check
 
   # A computer that can't get the files or the browser skips the visit and says why. The visit has a
