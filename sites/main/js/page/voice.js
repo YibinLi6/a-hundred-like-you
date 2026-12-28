@@ -200,7 +200,7 @@ export function openVoice(page, { base, saved = null }) {
   function onTurn(turn) {
     // Whoever switches the AI off while it reads their first words has said them all the same. Now the page looks for words it
     // knows. The signs that need help now were looked for before the AI began.
-    const unread = isLeft && turn.stopped && page.hearing;
+    const unread = isLeft && turn.stopped && !agents.busy && page.hearing;
     isLeft = false;
     if (unread) return guide.send(unread, { with: (words, options) => agents.send(words, { ...options, goOn: true }) });
     turning = true;
@@ -390,6 +390,7 @@ export function openVoice(page, { base, saved = null }) {
     stands: () => offer.stands(),
     /** The page went to another place. The first one has a message box of its own. */
     moved(place, before, byGuide) {
+      const isAtWork = agents.busy;
       if (byGuide) {
         here = place;
         figure.led();
@@ -398,7 +399,7 @@ export function openVoice(page, { base, saved = null }) {
       guide.box(place.scene !== "arrive" || Boolean(place.view));
       offer.moved(place, { isKnown: Boolean(visit.shown(place.question)) });
       // When the visitor goes on by tapping, the last caption is old news.
-      if (before && !agents.busy && !turning) {
+      if (before && !isAtWork && !turning) {
         guide.hush();
         guide.call();
       }

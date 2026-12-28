@@ -44,11 +44,17 @@ export function newTurn(given) {
     turn.byVisitor.abort(why);
     turn.abort.abort(why);
   };
+  turn.end = new Promise((go) => {
+    turn.ended = go;
+  });
   return turn;
 }
 
 /** Whether the visitor has stopped this turn. When our free AI gives out it ends in the same way, but then code goes on. */
 export const isStopped = (turn) => turn !== null && !turn.failure && turn.abort.signal.aborted;
+
+/** Whether the visitor has stopped it, also where code has gone on after a failure. It may still need a moment to end. */
+export const isCalledOff = (turn) => turn.byVisitor.signal.aborted;
 
 /** Why nobody asks the AI for anything more in this turn. */
 export const whyDown = ({ broken }) => broken ?? new PlainFailure("time");

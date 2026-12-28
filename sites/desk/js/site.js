@@ -127,6 +127,8 @@ class OutcomeDesk extends Agents {
    * :param to: "recovery" or "evidence", when the words are for that desk
    */
   async send(text, { to = null, ...options } = {}) {
+    const over = this.isEnding && (await this.untilFree());
+    if (over) return { ...over, answer: null, asked: null };
     this.#to = to;
     this.#said = this.#answer = this.#asked = null;
     const turn = await super.send(text, options);

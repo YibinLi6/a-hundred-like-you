@@ -263,6 +263,8 @@ export class VisitAgents extends Agents {
    * their ids. `hasRoom` says whether what a desk asks back can stand where its cards will be. Returns what send() returns.
    */
   async ask(ids, { hasRoom = true, ...options } = {}) {
+    const over = this.isEnding && (await this.untilFree());
+    if (over) return over;
     const theirs = ids.every((id) => this.#offers.has(id)) ? [] : await this.#neighbours.agreed(ids);
     const taken = this.busy ? [] : this.#offers.take(ids);
     const ours = taken.map(({ desk, request }) => ({
@@ -433,6 +435,8 @@ export class VisitAgents extends Agents {
   }
 
   async #answered(text, options) {
+    const over = this.isEnding && (await this.untilFree());
+    if (over) return over;
     if (this.busy) return super.send(text, options);
     const visit = this.#visit;
     const isWarned = options.goOn || this.isAskedAgain(text);
