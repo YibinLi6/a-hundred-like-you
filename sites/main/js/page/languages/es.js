@@ -140,8 +140,8 @@ const sentences = {
   "Here is what you chose": "Esto es lo que ha elegido",
   "I heard {1} things": "He entendido {1} cosas",
   "You chose {1} things": "Ha elegido {1} cosas",
-  "Below it is the question that others were asked.": "Debajo está la pregunta que se hizo a otras personas.", // not read yet
-  "Below each is the question that others were asked.": "Debajo de cada una está la pregunta que se hizo a otras personas.", // not read yet
+  "Below it is what others were asked.": "Debajo está lo que se preguntó a otras personas.", // not read yet
+  "Below each is what others were asked.": "Debajo de cada una está lo que se preguntó a otras personas.", // not read yet
   "Is that right?": "¿Es así?", // not read yet
   "Not this": "Esto no",
   "Left out: {1}": "Quitado: {1}",

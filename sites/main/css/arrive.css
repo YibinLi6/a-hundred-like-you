@@ -84,7 +84,7 @@
 @media (min-width: 84.01rem) and (min-height: 39.01rem) and (max-height: 42.9rem) { #again[hidden] ~ .first { --peek: 1.5rem; } }
 /* People stand right above it. In the colours of the band that comes next (.numbers, how.css) it is what they stand behind, and nobody ends in mid-air. */
 @media (min-width: 62.01rem) and (min-height: 30.01rem), (min-width: 40.01rem) and (min-aspect-ratio: 5/4) and (min-height: 30.01rem) {
-  .arrive .first .examples { --ground: #1C2A5E; --ink: #FFE9B0; --ring: var(--ink); margin-inline: calc(-1 * var(--side)); padding-inline: var(--side); background: var(--ground); color: var(--ink); }
+  .arrive .first .examples { --ground: #1C2A5E; --ink: #FFE9B0; --paper: #AEB6DA; --pen: #101A3E; --ring: var(--ink); margin-inline: calc(-1 * var(--side)); padding-inline: var(--side); background: var(--ground); color: var(--ink); }
 }
 @media (max-width: 84rem) {
   .arrive .first .examples { display: grid; grid-template-columns: 1.55fr 1fr 1fr; align-items: stretch; row-gap: .125rem; }

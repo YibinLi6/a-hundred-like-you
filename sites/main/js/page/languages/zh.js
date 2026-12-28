@@ -142,8 +142,8 @@ const sentences = {
   "Here is what you chose": "您选的是这个",
   "I heard {1} things": "我听到了{1}件事",
   "You chose {1} things": "您选了{1}件事",
-  "Below it is the question that others were asked.": "下面就是当时问别人的问题。", // not read yet
-  "Below each is the question that others were asked.": "每一项下面就是当时问别人的问题。", // not read yet
+  "Below it is what others were asked.": "下面就是当时问别人的问题。", // not read yet
+  "Below each is what others were asked.": "每一项下面就是当时问别人的问题。", // not read yet
   "Is that right?": "对吗？", // not read yet
   "Not this": "不是这个",
   "Left out: {1}": "已去掉：{1}",
