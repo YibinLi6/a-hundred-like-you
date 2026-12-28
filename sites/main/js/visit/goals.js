@@ -278,6 +278,6 @@ export class Goals {
     this.#all = goals
       .filter((goal) => !goal.question || this.#questions.has(goal.question))
       .map((goal) => ({ ...goal, closest: [...goal.closest] }));
-    this.#next = 1 + Math.max(0, ...this.#all.map((goal) => Number(goal.id.slice(1))));
+    this.#next = Math.max(this.#next, ...this.#all.map((goal) => 1 + Number(goal.id.slice(1))));
   }
 }

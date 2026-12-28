@@ -603,8 +603,11 @@ export const isAWish = (visit) =>
   figureAsked(visit, latestWords(visit))?.isForecast === true &&
   !visit.comparison?.asked(latestWords(visit))?.by;
 
-/** Counts what the last message asks the figures for, so that knownAnswer() can say them. `named` is as in knownAnswer(). */
-export async function prepareFigure(visit, named = []) {
+/**
+ * Counts what the last message asks the figures for, so that knownAnswer() can say them. `named` is as in knownAnswer().
+ * Once the signal `stopping` aborts, nothing more of it comes onto the page.
+ */
+export async function prepareFigure(visit, named = [], stopping = null) {
   const { finder, joint } = visit,
     latest = latestWords(visit);
   await learnWhatElse(finder, latest); // it tells a question from what stands next to it
@@ -624,9 +627,11 @@ export async function prepareFigure(visit, named = []) {
   if (["works", "chances", "worseOff", "fails"].some(asks)) await visit.countEveryone(overallOf(joint));
   if (visit.counted().length || figureAsked(visit, words)) await visit.compared().catch(() => {}); // "How many men can?" Without it, nobody hears about men alone
   const about = comparisonAsked(visit, named)?.about ?? words; // "Do men get on better?" asks nobody who felt better
+  stopping?.throwIfAborted();
   await countWhatIsAsked(visit, about, {
     besides: questionBesides(visit) && wishIn(visit),
     isHeardLater: isAWish(visit),
+    stopping,
   });
 }
 

@@ -143,21 +143,21 @@ export class AskedBack {
 
   /**
    * The visitor has written or said something. A mere "yes" or "no" counts like the tap, while the question stands before
-   * them and our guide has asked nothing since. Returns whether it was their answer.
+   * them and our guide has asked nothing since. Returns whether it was their answer. `signal` as in answer().
    */
-  async hear(words) {
+  async hear(words, { signal } = {}) {
     const lastSaid = this.#agents.transcript.findLast(({ who }) => who !== "visitor")?.parts.at(-1)?.text ?? "";
     const which =
       this.entry?.asks.state === "asked" && this.isInSight() && !/[?？]\W*$/.test(lastSaid) ? yesOrNo(words) : null;
-    if (which) await this.answer(which);
+    if (which) await this.answer(which, { signal });
     return which !== null;
   }
 
   /**
    * The visitor has tapped "yes" or "no". Only an answer that brings a card goes to the desk, in the words that stood
-   * there. No AI has a part in it: the desk's own code finds the card.
+   * there. No AI has a part in it: the desk's own code finds the card. With `signal` they stop that, and can be asked again.
    */
-  async answer(which) {
+  async answer(which, { signal } = {}) {
     const { entry } = this,
       { says, card } = QUESTIONS[entry.asks.question][which] ?? {};
     if (!card) return this.#now(entry, { state: which });
@@ -170,7 +170,7 @@ export class AskedBack {
         label: site.name,
         action: SEARCH.recovery,
         args: { about: says },
-        signal: AbortSignal.timeout(FOR_THE_DESK),
+        signal: AbortSignal.any([AbortSignal.timeout(FOR_THE_DESK), signal].filter(Boolean)),
       });
       const { shown } = referencesIn(report).some(({ ref }) => ref === card)
         ? await this.#visit.showCards([card])
@@ -185,7 +185,7 @@ export class AskedBack {
       this.#now(entry, { state: which, card });
     } catch {
       sent.failed = "The site did not answer.";
-      this.#now(entry, { state: "asked", isSilent: true });
+      this.#now(entry, { state: "asked", isSilent: !signal?.aborted });
     }
   }
 }

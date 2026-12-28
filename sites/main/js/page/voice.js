@@ -273,7 +273,19 @@ export function openVoice(page, { base, saved = null }) {
     late.parts = words;
   });
 
-  let replies = null; // what the desks send while the guide asks what it offered: [{ site, request, refs, failed }]
+  // What a button has asked other sites, while it is out: { isInPlace, replies }. isInPlace is true when a part of the page
+  // asks that says itself who is being asked, and shows what comes back. The replies are [{ site, request, refs, failed }].
+  let out = null;
+
+  /** Asks these offers. Returns what agents.ask() returns, and the `replies`. */
+  async function askSites(ids, { isInPlace, ...options }) {
+    if (agents.busy) return { ...(await agents.ask(ids, options)), replies: [] }; // it says so. Whoever is asked just now is still asked for the button before
+    const mine = { isInPlace, replies: [] };
+    out = mine;
+    const turn = await agents.ask(ids, options);
+    if (out === mine) out = null; // after a stop the next one can wait already
+    return { ...turn, replies: mine.replies };
+  }
 
   /**
    * Asks what the guide offered. The offer is one half of a picture, and what comes back is the other
@@ -286,14 +298,12 @@ export function openVoice(page, { base, saved = null }) {
       saying: whileAsking(asked),
       with: async (words, options) => {
         const isStanding = standing(page.places, guide.element.querySelector("textarea"));
-        replies = [];
-        const turn = await agents.ask(ids, options);
+        const { replies, ...turn } = await askSites(ids, { ...options, isInPlace: false });
         // In the order they stood in the offer, whoever was the first to answer.
         const answers = asked.map(
           (one) =>
             replies.findLast(({ request }) => request === one.request) ?? { site: one.site, refs: [], failed: true },
         );
-        replies = null;
         return { ...turn, answers, isHere: isStanding() };
       },
     });
@@ -308,20 +318,15 @@ export function openVoice(page, { base, saved = null }) {
       ...asText("."),
     ]);
 
-  let isInPlace = false; // true while a part of the page asks with a button of its own
-
-  /** For such a part. It says itself that somebody is being asked, and shows what comes back, so the guide only has a button to stop it. */
+  /** For a part of the page with a button of its own. The guide only has one to stop it. */
   async function askHere(ids) {
     await ready;
     offer.rest();
-    isInPlace = true;
-    const turn = await agents.ask(ids, { hasRoom: false });
-    isInPlace = false;
-    return turn;
+    return askSites(ids, { hasRoom: false, isInPlace: true });
   }
   for (const event of ["step", "ask-partner"])
     agents.on(event, () => {
-      if (isInPlace) guide.hush();
+      if (out?.isInPlace) guide.hush();
     });
 
   const toCards = (refs) =>
@@ -359,13 +364,14 @@ export function openVoice(page, { base, saved = null }) {
   // cards here. Another team's website has no cards, so its words come. All that comes back on the same
   // message is one answer, and stands there together. But it takes nothing away from a visitor who has gone
   // on: then the guide says what came, with a way there.
-  agents.on("partner-reply", ({ site, request, shown = [], failed, declined }) => {
+  agents.on("partner-reply", ({ site, request, shown = [], failed, declined, stopped }) => {
+    if (stopped) return; // it is in the list of who was asked
     const isTheirs = site?.kind === "partner";
     if (isTheirs && !failed && !declined)
       return bring([replyRef(agents.log.findLast(({ kind, to }) => kind === "partner" && to === site.host))]);
     const refs = shown.map(({ ref }) => ref).filter((ref) => readReference(ref));
-    if (replies) replies.push({ site, request, refs, failed });
-    else if (refs.length > 0 && !isInPlace) bring(refs);
+    if (out) out.replies.push({ site, request, refs, failed });
+    else if (refs.length > 0) bring(refs);
   });
 
   function bring(refs) {

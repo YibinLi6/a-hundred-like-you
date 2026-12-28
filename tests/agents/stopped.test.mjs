@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { after, test } from "node:test";
 import { gate } from "../page/helpers/model.mjs";
-import { close, openPage } from "./helpers/web.mjs";
+import { close, openPage, takeOffline } from "./helpers/web.mjs";
 
 after(close);
 
@@ -99,7 +99,7 @@ test("what somebody sends after a stop waits for the end of the stopped message,
   assert.deepEqual([(await first).stopped, (await first).text], [true, ""]);
   const { stopped, byWords, error, text } = await next;
   assert.deepEqual([stopped, byWords, error.code, text.length > 10], [undefined, true, "no-ai", true]);
-  assert.deepEqual([spoken(agents), visit.words, agents.busy], [[FIRST, NEXT], [FIRST, NEXT], false]);
+  assert.deepEqual([spoken(agents), visit.words, agents.busy], [[FIRST, NEXT], [NEXT], false]);
   assert.deepEqual(busy, [true, false, true, false, true, false], "the button always says what it does");
 });
 
@@ -126,4 +126,102 @@ test("a question to another site waits in the same way", async () => {
   slow.open();
   const { ok, unanswered } = await asked;
   assert.deepEqual([ok, unanswered], [true, []]);
+});
+
+// --- What it still waited for -----------------------------------------------------------------------------
+
+/** From now on `name` of `thing` waits for open(). The promise `asked` settles when somebody has asked for it. */
+function hold(thing, name) {
+  const slow = gate(),
+    quick = thing[name].bind(thing);
+  let isAsked;
+  const asked = new Promise((go) => {
+    isAsked = go;
+  });
+  thing[name] = async (...given) => {
+    isAsked();
+    await slow.step();
+    return quick(...given);
+  };
+  return { asked, open: slow.open };
+}
+
+const KNEEL = "I want to kneel again, and I live alone. It's my knee.";
+
+test("a figure that is there only after the stop moves the page nowhere", async () => {
+  const { visit, agents, said } = await openPage();
+  await said(KNEEL);
+  visit.agree();
+  visit.go("sheet");
+  const count = hold(visit.count, "table"),
+    turn = said("How many people could kneel?");
+  await count.asked;
+  agents.stop();
+  count.open();
+  assert.equal((await turn).stopped, true);
+  assert.equal(visit.scene, "sheet");
+});
+
+test("without an AI, words that the page was still learning to read put no goal on it", async () => {
+  const { visit, agents, said } = await openPage({ none: true });
+  const words = hold(visit.finder, "learn"),
+    turn = said(KNEEL);
+  await words.asked;
+  agents.stop();
+  words.open();
+  assert.equal((await turn).stopped, true);
+  assert.deepEqual([visit.goals, visit.words, visit.joint], [[], [], null]);
+});
+
+test("a desk's reply that was being read at the stop says so, and goes into the list of who was asked", async () => {
+  const { visit, agents, said } = await openPage();
+  await said(KNEEL);
+  visit.agree();
+  const cards = hold(visit, "showCards"),
+    came = [];
+  agents.on("partner-reply", ({ stopped }) => came.push(stopped));
+  const turn = agents.ask([agents.offers[0].id]);
+  await cards.asked;
+  agents.stop();
+  cards.open();
+  assert.equal((await turn).stopped, true);
+  assert.deepEqual(came, [true]);
+  assert.ok(agents.log.findLast(({ kind }) => kind === "partner").reply.text);
+});
+
+test("a second yes while a site is still asked is refused, and whoever is asked hears nothing of it", async () => {
+  const { visit, agents, said } = await openPage();
+  await said(KNEEL);
+  visit.agree();
+  const [one, other] = agents.offers,
+    decided = [];
+  agents.on("decided", ({ sites }) => decided.push(...sites.map(({ kind }) => kind)));
+  const first = agents.ask([one.id], { hasRoom: false }),
+    second = await agents.ask([other.id]);
+  assert.equal(second.error.code, "busy");
+  assert.equal((await first).ok, true);
+  assert.deepEqual(decided, [one.site.kind]);
+  assert.deepEqual(
+    agents.offers.map(({ id }) => id),
+    [other.id],
+  );
+  const { asks } = agents.log.find((entry) => entry.asks) ?? {};
+  assert.equal(asks?.why, "no place", "where the first one asked there is no room for a question");
+});
+
+test("a yes to what a desk asks back can be stopped, and then the question stands there again", async (t) => {
+  const { agents, said } = await openPage();
+  await said("I live alone. I want to kneel and paint owls. It's my knee.");
+  await agents.ask([agents.offers.find(({ site }) => site.kind === "recovery").id]);
+  while (agents.askedBack.entry?.asks.state !== "asked") await new Promise((go) => setTimeout(go, 10));
+  agents.askedBack.isInSight = () => true;
+  takeOffline(t, "recovery");
+  const turn = said("Yes");
+  while (agents.askedBack.entry.asks.state !== "sent") await new Promise((go) => setTimeout(go, 10));
+  const started = performance.now();
+  agents.stop();
+  assert.equal((await turn).stopped, true);
+  assert.ok(performance.now() - started < 2000, "nobody waits for the desk any more");
+  const { state, isSilent } = agents.askedBack.entry.asks;
+  assert.deepEqual([state, isSilent], ["asked", false]);
 });

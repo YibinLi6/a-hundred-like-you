@@ -760,6 +760,42 @@ export function guide(world) {
     assert.equal(await page.locator("#guide .more-ways button").count(), 0);
   });
 
+  test("a message that waits for the guide to load can be stopped, and the next one takes its place", async (t) => {
+    const [first, second, third] = ["azaleas", "begonias", "camellias"].map(
+      (flowers) => `I want to kneel and plant my ${flowers} again, it is my knee`,
+    );
+    const late = gate();
+    t.after(late.open);
+    const page = await openPage(t, world.sites, {
+      before: (page) =>
+        page.route("**/agent-manifest.json", async (route) => {
+          await late.step();
+          await route.continue();
+        }),
+    });
+    const loading = page.locator("#guide .doing", { hasText: "The guide is still loading" }),
+      stop = page.getByRole("button", { name: "Please stop" });
+    const send = async (words) => {
+      await page.locator("#say").fill(words);
+      await page.keyboard.press("Enter");
+      await loading.waitFor();
+    };
+    await send(first);
+    await stop.click();
+    await loading.waitFor({ state: "hidden" });
+    assert.equal(await stop.isVisible(), false);
+    assert.equal(await page.locator("#say").inputValue(), first, "their words are still in the box");
+    await send(second);
+    await send(third);
+    late.open();
+    await scene(page, "heard");
+    const { model } = world.sites;
+    assert.deepEqual(
+      [first, second, third].map((words) => model.askedAbout(words).length > 0),
+      [false, false, true],
+    );
+  });
+
   test("on a small phone the message box stays in sight when the keyboard comes, and the page stays where it was", async (t) => {
     const page = await openPage(t, world.sites, {
       width: 360,

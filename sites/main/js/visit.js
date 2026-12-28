@@ -18,6 +18,7 @@ import { Emitter } from "../agents/emitter.js";
 import { Words } from "../agents/words.js";
 import { findsKey } from "../guard/keys.js";
 import { learn } from "./sentences.js";
+import { since } from "./since.js";
 import { Answers } from "./visit/answers.js";
 import { Cards } from "./visit/cards.js";
 import { Findings } from "./visit/findings.js";
@@ -41,6 +42,7 @@ export class Visit extends Emitter {
   #studies = new Studies();
   #sheet;
   #jointByTap = false;
+  #before = null; // how it was before the last message: { joint, jointByTap, goals, question, isStill }
   #partners = null;
 
   /**
@@ -119,6 +121,12 @@ export class Visit extends Emitter {
   say(text) {
     const typed = String(text ?? "").trim();
     if (!typed || findsKey(typed)) return false;
+    const before = {
+      joint: this.joint,
+      jointByTap: this.#jointByTap,
+      goals: this.#goals.snapshot(),
+      question: this.question,
+    };
     this.words.push(typed);
     this.finder.hear(typed);
     // What was tapped, answered or kept counts more than a knee in a story. "It's my hip" is as good as a tap.
@@ -128,6 +136,7 @@ export class Visit extends Emitter {
     const isAnother = joint !== null && joint !== this.joint && (isPlain || !isSettled);
     if (isAnother) this.#useJoint(joint);
     this.#jointByTap ||= isPlain;
+    this.#before = { ...before, isStill: since(() => this.#theirs()) };
     this.#changed("words");
     if (!isAnother) return true;
     this.#changed("joint");
@@ -150,11 +159,36 @@ export class Visit extends Emitter {
     this.#changed("words");
   }
 
-  /** The last message is for people, and not for an AI. Its words go, and what was heard in them, unless the visitor has said yes to it. */
+  /** What the visitor has done by themselves, beside writing: what they tapped, and what they said to each goal. */
+  #theirs() {
+    const goals = this.goals.filter(({ state }) => state !== "heard").map(({ id, state }) => [id, state]);
+    return [this.#taps.snapshot(), goals, this.#jointByTap];
+  }
+
+  /** Whether the last message counts as said. */
+  get isSaid() {
+    return this.#before !== null;
+  }
+
+  /**
+   * The last message counts as not said: it was stopped, or it is for people and not for an AI. Its words go, and what was
+   * heard in them, unless the visitor has said yes to it. So does a joint that only this message has named, unless they
+   * have gone on with it.
+   */
   takeBack() {
-    const words = this.words.at(-1) ?? "";
+    if (!this.isSaid) return;
+    const { joint, jointByTap, goals, question, isStill } = this.#before,
+      isAnother = joint !== this.joint && isStill(),
+      words = this.words.at(-1) ?? "";
+    this.#before = null;
     this.reword("");
     this.#goals.forget(words);
+    if (!isAnother) return;
+    this.#jointByTap = jointByTap;
+    this.#goals.restore(goals, joint);
+    this.question = question;
+    this.#sheet.unwrite();
+    this.#changed("joint");
   }
 
   // --- The joint -------------------------------------------------------------------

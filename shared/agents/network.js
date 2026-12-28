@@ -115,10 +115,13 @@ export class Network {
     this.#history = [...history];
   }
 
-  /** What somebody wrote about wanting to die is for people. No AI reads it again with the next message. */
+  /** No AI reads these words again with the next message, nor what the guide has said to them: they were stopped, or they are about wanting to die, and that is for people. */
   forget(words) {
-    const { history = [] } = this.#engine ?? {};
-    if (history.at(-2)?.content === words) history.splice(-2);
+    const { history = [] } = this.#engine ?? {},
+      at = history.findLastIndex(
+        ({ role, content }) => role === "user" && cut(content, REMEMBERED_LENGTH) === cut(words, REMEMBERED_LENGTH),
+      );
+    if (at >= 0) history.splice(at, 2);
   }
 
   forgetAll() {

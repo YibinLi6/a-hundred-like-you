@@ -172,6 +172,27 @@ export function asked(world) {
     assert.deepEqual(await cardsOn(page), []);
   });
 
+  test("after a stop both desks can be asked again, and what comes back opens", async (t) => {
+    const [alone, chair] = [
+      "What should somebody who lives alone get ready before a new hip?",
+      "What helps people stand up from a chair after a new hip?",
+    ];
+    const desk = gate(),
+      page = await open(t, { goals: ["hip-stand"], told: [["alone", "I live alone"]], off: false });
+    for (const words of [alone, chair]) world.sites.model.when(words, desk.step);
+    t.after(desk.open);
+    await openSlips(page);
+    await page.getByRole("button", { name: "Ask both" }).click();
+    await page.getByRole("button", { name: "Please stop" }).press("Enter"); // it stands where the last tap was
+    desk.open();
+    await page.evaluate(() => document.activeElement.blur()); // as long as it is there the message box stays
+    await openSlips(page);
+    assert.deepEqual(await page.locator(".slips q").allInnerTexts(), [alone, chair], "nothing of it is lost");
+    await page.getByRole("button", { name: "Ask both" }).click();
+    await scene(page, "found");
+    assert.equal(await page.locator("#found .sign").count(), 2);
+  });
+
   test("the letter goes over to the desk before anything comes back, nobody has to wait for it, and with less movement nothing goes", async (t) => {
     for (const [size, still] of [
       [LARGE, false],

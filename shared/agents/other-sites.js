@@ -188,7 +188,8 @@ export class OtherSites {
       told: [told, answer.readable].filter(Boolean).join("\n"),
     });
     this.#logReply(reply, { byCode, file });
-    this.#page.emit("partner-reply", { site, request, refs: refsIn(readable), parts, shown, failed });
+    const stopped = turn !== null && isStopped(turn); // it still goes into the log
+    this.#page.emit("partner-reply", { site, request, refs: refsIn(readable), parts, shown, failed, stopped });
     if (failed) {
       this.#tellNoReply(site, answer.tell || `${name} did not answer.`, request);
       return { text: `${name} did not answer.`, failed };

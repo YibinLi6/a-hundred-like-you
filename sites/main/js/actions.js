@@ -55,8 +55,9 @@ const ABOUT = [
  *
  * :param notice: gets what else the goal finder noticed, for what the guide offers to ask
  * :param listener: tells what the listener has heard in the message, as Agents.heard does
+ * :param stopping: returns the signal that the message is stopped by, as Agents.stopping does
  */
-export function visitActions(visit, { notice = () => {}, listener = () => null } = {}) {
+export function visitActions(visit, { notice = () => {}, listener = () => null, stopping = () => null } = {}) {
   let emptyTries = 0;
   const say = () => sentencesIn(visit.finder.language);
 
@@ -142,8 +143,10 @@ export function visitActions(visit, { notice = () => {}, listener = () => null }
         };
       const isKept = () => visit.goals.some((goal) => goal.question === id && goal.state === "kept");
       if (!isKept()) visit.add(id, { by: "agent" });
-      const isStill = since(() => visit.joint);
+      const isStill = since(() => visit.joint),
+        signal = stopping();
       const answer = await visit.answer(id, { group });
+      signal?.throwIfAborted();
       if (!isStill()) return showAnswer.execute({ question, group }); // they have said it is the other joint
       if (!isKept()) return { shown: false, report: say().whatNext }; // they have left it out
       if (answer.missing) {
@@ -160,8 +163,10 @@ export function visitActions(visit, { notice = () => {}, listener = () => null }
   const compare = {
     ...COMPARE,
     execute: async ({ by, question = "" }) => {
-      const comparison = await visit.compared(),
-        words = questionIn(visit),
+      const signal = stopping(),
+        comparison = await visit.compared();
+      signal?.throwIfAborted();
+      const words = questionIn(visit),
         { asked } = visit.finder.readRequest(words, visit.joint ?? undefined);
       // "Geht es Männern besser?" Somebody who compares doesn't ask who felt much better than before.
       const isOnlyBetter = asked.length > 0 && asked.every((one) => one.endsWith("-better"));
@@ -174,7 +179,9 @@ export function visitActions(visit, { notice = () => {}, listener = () => null }
   const writeSheet = {
     ...WRITE_SHEET,
     execute: async (sheet) => {
-      const { accepted, refused } = await visit.writeSheet(sheet);
+      const signal = stopping(),
+        { accepted, refused } = await visit.writeSheet(sheet);
+      signal?.throwIfAborted();
       if (!accepted.length)
         return {
           ok: false,
