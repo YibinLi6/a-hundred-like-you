@@ -31,15 +31,18 @@ export const QUESTIONS = {
   },
 };
 const IDS = Object.keys(QUESTIONS);
+const AT_HOME = ["home", "stairs", "driving"];
 /**
  * What somebody can be asked who wants to know about these, by the topics of the cards. Whoever asks when they can drive
- * may have a job to go back to. But next to an answer about pain or kneeling each of the questions would come out of the blue.
+ * may have a job to go back to. But next to an answer about living alone, pain or kneeling that would come out of the blue.
  */
 const BESIDE = {
-  "living alone": IDS, "looking after": IDS, "help at home": IDS, "getting ready": IDS,
+  "living alone": AT_HOME, "looking after": AT_HOME, "help at home": AT_HOME, "getting ready": AT_HOME,
   stairs: ["home"], shower: ["home"], housework: ["home"], shopping: ["home"], sleeping: ["stairs"], driving: ["job"], recovery: ["job"],
   "back to work": ["driving"], passenger: ["driving"], "public transport": ["driving"],
 };
+// Whoever says one of these is not asked about a job.
+const PAST_WORK = /\bretired\b|\b(?:i am|i['’]?m|she is|she['’]?s|he is|he['’]?s|aged?) [789]\d\b|\b[789]\d[ -]years?[ -]old\b/i;
 const answersOf = ({ yes, no }) => [yes, no].filter(Boolean);
 
 /** The card for a request that answers one of our questions, by its reference, or null. */
@@ -55,7 +58,8 @@ export function questionFor(request, cards, wish) {
   if (cards.some(({ when }) => when === "urgent")) return null;
   const topics = topicsIn(request), isThere = (ref) => cards.some((card) => card.ref === ref);
   const isKnown = (id) => QUESTIONS[id].told.some((topic) => topics.includes(topic)) || answersOf(QUESTIONS[id]).some(({ card }) => isThere(card));
-  const open = IDS.filter((id) => topics.some((topic) => BESIDE[topic]?.includes(id)) && !isKnown(id));
+  const fits = (id) => topics.some((topic) => BESIDE[topic]?.includes(id)) && !(id === "job" && PAST_WORK.test(request));
+  const open = IDS.filter((id) => fits(id) && !isKnown(id));
   const [wanted] = new RegExp(`\\b(?:${IDS.join("|")})\\b`).exec(String(wish ?? "").toLowerCase()) ?? [];
   if (wish && !(wanted && isKnown(wanted))) return open.find((id) => id === wanted) ?? null;
   return open[0] ?? null;

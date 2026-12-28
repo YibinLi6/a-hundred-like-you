@@ -43,11 +43,11 @@ test("a question and what goes out for it say nothing about anybody's health, an
 
 test("without its agent the desk asks what it doesn't know yet, and only when the answer would bring another card", () => {
   assert.equal(askedAbout(ALONE), "stairs");
-  assert.equal(askedAbout("What should somebody who lives alone and has stairs at home know before a new knee?"), "job");
+  assert.equal(askedAbout("What should somebody who lives alone and has stairs at home know before a new knee?"), "driving");
   assert.equal(askedAbout("What can a helper at home do after a new knee?"), "stairs", "somebody will be there");
   const told = "I live alone and have stairs at home. When can I drive and go back to work after a new knee?";
   assert.equal(questionFor(told, [byRef.get("H04")]), null, "there is nothing left to ask");
-  assert.equal(questionFor(ALONE, [byRef.get("H04"), byRef.get("H08")]), "job", "the card on stairs is there already");
+  assert.equal(questionFor(ALONE, [byRef.get("H04"), byRef.get("H08")]), "driving", "the card on stairs is there already");
   assert.equal(questionFor("When should I call for help?", [byRef.get("H01")]), null, "nobody is asked anything beside signs that can't wait");
 });
 
@@ -69,9 +69,18 @@ test("a question belongs to what they asked, or none is asked", () => {
   }
 });
 
+test("nobody who says they are retired, or 70 or more, is asked about a job", () => {
+  const over = "How long does it take to get over a new knee?";
+  assert.equal(askedAbout(over), "job");
+  assert.equal(askedAbout(`I'm 64. ${over}`), "job");
+  for (const told of ["I'm 71.", "I am retired.", "My mum is 83 years old.", "She's 75."]) assert.equal(askedAbout(`${told} ${over}`), null, told);
+});
+
 test("what its agent wants to know counts, but it can only choose among our questions", () => {
   assert.equal(askedAbout(ALONE, "driving"), "driving");
-  assert.equal(askedAbout(ALONE, "Job (to go back to)"), "job");
+  assert.equal(askedAbout(ALONE, "driving (a car)"), "driving");
+  assert.equal(askedAbout(ALONE, "Job (to go back to)"), null, "beside living alone a job comes out of the blue");
+  assert.equal(askedAbout("When can people drive again after a new knee?", "Job (to go back to)"), "job");
   assert.equal(askedAbout(ALONE, "Do you have stairs at home?"), "stairs");
   assert.equal(askedAbout(ALONE, "home"), "stairs", "that somebody lives alone was in the request");
   for (const wish of ["nothing", "Nothing.", "none", "What is your blood pressure?", "jobs", "how much do you weigh"]) assert.equal(askedAbout(ALONE, wish), null, wish);
