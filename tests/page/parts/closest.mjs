@@ -3,7 +3,7 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
-import { answerWith, boxes, openPage, ready, scene, textOf, titleOf, untilNextClick, wayOn, withoutAi } from "../helpers/window.mjs";
+import { answerWith, boxes, caption, openPage, ready, scene, textOf, titleOf, untilNextClick, wayOn, withoutAi, write } from "../helpers/window.mjs";
 import { answered } from "./walk.mjs";
 
 const PROPOSE = "website_propose_goals";
@@ -62,6 +62,16 @@ export function closest(world) {
       assert.match(paper, /I said: “.*hikes.*”\. Is that realistic for me, and when\?/);
     });
   }
+
+  test("an AI that gives the number to the wish is not believed", async (t) => {
+    const page = await wrote(t, world, `${HIKE}?!`, { ...SIZES["in a wide window"], hears: [{ quote: WISH, closest: ["knee-walk"] }] }), asked = "Will I be fine with my dogs?";
+    await toTheNumber(page);
+    world.sites.model.when(asked, ({ tools, last }) => (last.role !== "tool" && tools[0] === PROPOSE ? { tool: PROPOSE, input: { joint: "knee", goals: [], unasked: [] } } : { text: "[count:knee-walk] of 100 people like you could go hiking." }));
+    await write(page, asked);
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(() => /Nobody was asked about .*hikes/.test(document.querySelector("#guide .caption").textContent));
+    assert.match(await caption(page), /^Nobody was asked about .*hikes.*\d+ of 100 people like you could walk for more than a quarter of an hour/);
+  });
 
   test("another of the closest questions takes its place with one tap, and it is the one that is counted", async (t) => {
     const page = await wrote(t, world, HIKE), other = page.locator("#heard .instead .closest button");
