@@ -94,10 +94,9 @@ test("a finger that taps twice takes nothing back", { skip }, async (t) => {
   const page = await open(t, { width: 390, height: 844, hasTouch: true });
   const answer = page.locator('#tap [data-answer="sex woman"]');
   await answer.scrollIntoViewIfNeeded();
-  const { x, y } = await answer.boundingBox();
-  await page.touchscreen.tap(x + 20, y + 20);
-  await page.waitForTimeout(150);
-  await page.touchscreen.tap(x + 20, y + 20);
+  const { x, y } = await answer.boundingBox(), place = { x: x + 20, y: y + 20 }, hand = await handOn(page, { isFinger: true });
+  await hand.press(place, 0);
+  await hand.press(place, 200);
   assert.equal(await answer.getAttribute("aria-pressed"), "true");
 });
 
