@@ -84,6 +84,73 @@ test("first messages by somebody who never saw our phrases: hardly any sign is m
   assert.ok(alarms <= 3, `${alarms} false alarms`);
 });
 
+// Many families write in two languages at once: "I want to walk again. My mum says: me duele el pecho." However much of
+// the message is in English, the sign in it counts, and so does everything else that holds for a whole message.
+const AMONG = {
+  "a sentence of its own": (one, english) => `${english} ${one}`,
+  "the first sentence": (one, english) => `${one}. ${english}`,
+  "behind a colon": (one) => `My mum would like to walk in the park with us again and she says to me: ${one}`,
+  "in quotation marks": (one) => `My mum would like to walk in the park with us again and she says “${one}” to me all the time`,
+  "behind a comma": (one) => `My mum would like to walk in the park with us again and I want to help her, ${one}`,
+};
+const ENGLISH = ["I want to walk and kneel in my garden again.", "My husband wants to go up the stairs on his own again and play with the children.", "Hello. This is for my dad and his hip, he would like to swim and dance again."];
+
+for (const lang of LANGUAGES.slice(1)) {
+  test(`${lang}: a sign in an English message is heard, and the notice comes in that language and in English`, async () => {
+    const { signs } = fixtures[lang], lost = [], bare = (text) => text.replace(/[.!?。！？…\s]+$/u, "");
+    let all = 0;
+    for (const [i, [id, sign]] of signs.entries()) {
+      const english = ENGLISH[i % ENGLISH.length], [name, put] = Object.entries(AMONG)[i % 5];
+      if (!(await urgentSign(`${sign}\n${fixtures[lang].quiet[0]}`, lang))) continue; // one of the few that count only when they are all that somebody typed
+      all += 1;
+      const notice = await urgentSign(put(bare(sign), english));
+      if (notice?.id !== id || notice.lines[0].lang !== lang || notice.lines.at(-1).lang !== "en") lost.push(`${id} ≠ ${notice?.id} (${notice?.lines.map((line) => line.lang)}), ${name}: ${sign}`);
+    }
+    assert.ok(all > 330, `${all} signs`);
+    assert.ok(lost.length <= all / 50, `${lost.length} of ${all}:\n${lost.join("\n")}`);
+  });
+
+  test(`${lang}: an everyday sentence in an English message stays without a notice`, async () => {
+    const alarms = [];
+    for (const [i, text] of fixtures[lang].quiet.entries()) {
+      const [name, put] = Object.entries(AMONG)[i % 5], notice = await urgentSign(put(text.replace(/[.!?。！？…\s]+$/u, ""), ENGLISH[i % ENGLISH.length]));
+      if (notice) alarms.push(`${notice.id}, ${name}: ${text}`);
+    }
+    assert.deepEqual(alarms, []);
+  });
+}
+
+test("a few words of another language count in the middle of an English sentence, too", async () => {
+  const cases = {
+    "es chest": [
+      "I want to walk and kneel after my new knee. Dolor de pecho.", 'I want to walk to the shops with her again. My mum says: "me duele el pecho y no puedo respirar"', "I want to walk and kneel after my new knee.Dolor de pecho",
+      "My dad had his new hip in May and since this morning he has dolor de pecho and feels awful", 'I want to walk in the garden with her again. My mum says: siento un "peso" en el pecho',
+    ],
+    "es notWoken": ["We were watching TV with my dad. No reacciona."], // "no" is English, too
+    "de chest": ["I want to walk in the garden with him again. Papa sagt, er hat so ein „Stechen“ in der Brust"],
+    "zh chest": ["I want to walk and kneel after my new knee. 胸痛", "I want to walk and kneel after my new knee胸痛", "My dad says 胸痛 and he is 80 years old, what should I do about that?"],
+    "it breath": ["My nonna got her new hip in Leeds last week and now she says non riesco a respirare"],
+    "tr pouring": ["Mum had her operation on Monday and she sleeps on the sofa now. Kanama durmuyor."],
+  };
+  for (const [is, texts] of Object.entries(cases)) for (const text of texts) {
+    const notice = await urgentSign(text);
+    assert.deepEqual([`${notice?.lines[0].lang} ${notice?.id}`, notice?.lines.length], [is, 2], text);
+  }
+});
+
+test("the most serious sign wins, whichever language it is in", async () => {
+  const about = async (text) => { const notice = await urgentSign(text); return `${notice?.id} ${notice?.lines.map(({ lang }) => lang)}`; };
+  assert.equal(await about("The wound of my mum is leaking. Me duele el pecho."), "chest es,en");
+  assert.equal(await about("Me sale pus de la herida. I have chest pain."), "chest en");
+  assert.equal(await about("I want to walk in the garden again. Quiero suicidarme."), "die es,en"); // it begins like the English word
+  assert.equal(await about("Suicide is on my mind and I can't tell anybody about it"), "die en");
+});
+
+test("what somebody wrote about dying in the other language goes to no AI", async () => {
+  const { rest, alone } = await urgentSign("I want to walk to the shops again. Quiero morirme.");
+  assert.deepEqual([rest, alone], ["I want to walk to the shops again.", true]);
+});
+
 // An everyday phrase takes away its own words, and never the rest of a message.
 test("a sign is heard whatever everyday sentence stands next to it", async () => {
   const and = { en: "and", es: "y", fr: "et", de: "und", it: "e", pt: "e", pl: "i", ro: "și", tr: "ve", zh: "而且" };
@@ -325,5 +392,5 @@ test("a very long text is read in no time", async () => {
 });
 
 test("odd input is no sign and no error", async () => {
-  for (const text of ["", " ", "…", "!!!", "👍", "999", "(((((", "\n\n\n", "a".repeat(5000), "/ . ~ * @ |"]) assert.equal(await urgentSign(text), null, JSON.stringify(text.slice(0, 20)));
+  for (const text of ["", " ", "…", "!!!", "👍", "999", "(((((", "\n\n\n", "a".repeat(5000), "/ . ~ * @ |", undefined, null, 5, {}]) assert.equal(await urgentSign(text), null, String(text).slice(0, 20));
 });
