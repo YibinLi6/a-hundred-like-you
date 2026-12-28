@@ -2,6 +2,7 @@
 // their card is unfolded, keeps the choices and the address in step, has the studies looked up for whoever asks for
 // it, and opens the guide.
 
+import { countOnce } from "../../ui/once.js";
 import { openGuide } from "./early.js";
 import { unfoldOnPaper } from "./fold.js";
 import { countCards, followAddress } from "./goals.js";
@@ -9,6 +10,7 @@ import "./language.js";
 import { drawCrowd } from "./people.js";
 import { standing } from "./standing.js";
 
+countOnce(document); // a double click on a line would fold it again
 const widths = new WeakMap(), paper = matchMedia("print");
 const resized = new ResizeObserver((entries) => {
   if (paper.matches) return; // what is printed has been drawn for it, below
