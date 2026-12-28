@@ -724,20 +724,28 @@ test(
       const canvas = stage.querySelector("canvas"),
         look = () => canvas.toDataURL(),
         out = {};
+      /** Until nobody has moved for a moment. A busy test computer needs longer for the same steps. */
+      const settle = async () => {
+        for (let tries = 0; (await during(500)) > 0 && tries < 40; tries += 1);
+      };
       await wait(6000);
+      await settle();
       const before = look();
       crowd.play(["kneel"], 700, 600);
       out.kneeling = await during(4000);
+      await settle();
       const one = look();
       out.kneel = one !== before;
       crowd.play(["kneel"], 700, 600);
       out.same = await during(500);
       crowd.play(["kneel", "stairs"], 700, 600);
       await wait(4000);
+      await settle();
       out.both = look() !== one;
       out.rest = await during(1500);
       crowd.play([], 700, 600);
       await wait(4000);
+      await settle();
       out.back = look() === before;
       await crowd.scene("kneel");
       crowd.play(["walk"], 700, 600);

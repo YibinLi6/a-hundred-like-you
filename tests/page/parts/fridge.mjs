@@ -325,8 +325,9 @@ export function fridge(world) {
     assert.deepEqual(world.sites.model.askedAbout("month by month"), [], "no AI read any of it");
 
     // Above it stands who did what: the tap comes before what it brought, and somebody else's website is called one.
-    const steps = page.locator("dialog.asked[open] .story .step"),
-      told = (await steps.allInnerTexts()).map((text) => text.replace(/\s+/g, " ").trim());
+    const steps = page.locator("dialog.asked[open] .story .step");
+    await steps.first().waitFor();
+    const told = (await steps.allInnerTexts()).map((text) => text.replace(/\s+/g, " ").trim());
     const tap = told.findIndex((step) => /^You .*Tapped “Ask three websites”\.$/.test(step));
     assert.notEqual(tap, -1, told.join("\n"));
     assert.match(told[tap + 1], /^This page Asked the recovery desk, without an AI\. It sent \d+ of its \d+ cards\./);
@@ -337,7 +338,7 @@ export function fridge(world) {
     const clock = steps
       .nth(tap + 1)
       .locator("details.proof")
-      .last();
+      .filter({ hasText: "get_crop_catalog" });
     await clock.locator("summary").click();
     assert.match(
       await clock.innerText(),

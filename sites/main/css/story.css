@@ -60,6 +60,6 @@
 
 /* Whose column it is stays in sight while the steps go by. */
 @media (min-width: 62.01rem) and (min-height: 40rem) {
-  .story .hands { position: sticky; top: 0; z-index: 1; margin-top: .75rem; padding-block: .75rem .625rem; background: var(--floor); }
+  .story .hands { position: sticky; top: -1.625rem; z-index: 1; margin-top: .75rem; padding-block: .75rem .625rem; background: var(--floor); } /* the panel itself begins so much lower */
   .story :is(summary, a, pre) { scroll-margin-top: 7rem; }
 }
