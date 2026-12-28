@@ -732,7 +732,11 @@ export function first(world) {
           .filter((file) => /\/js\/(openly|life)\//.test(file))
           .map((file) => file.split("/js/")[1])
           .sort();
-    const watched = async (page) => page.on("request", (request) => asked.push(request.url()));
+    const watched = async (page) => {
+      page.on("request", (request) => asked.push(request.url()));
+      // The list that a browser keeps of what came ends at 250 files, unless it is told otherwise.
+      await page.addInitScript(() => performance.setResourceTimingBufferSize(1000));
+    };
     const page = await opening(t, world.sites, watched, undefined, { kept: visitWith([], { off: true }) });
     await ready(page);
     await page.waitForLoadState("networkidle");
