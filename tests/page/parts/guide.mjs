@@ -3,8 +3,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { gate } from "../helpers/model.mjs";
-import { offer } from "../helpers/offers.mjs";
-import { boxes, caption, openPage, ready, scene, textOf, titleOf, write } from "../helpers/window.mjs";
+import { offer, openSlips } from "../helpers/offers.mjs";
+import { boxes, caption, openPage, ready, scene, textOf, titleOf, withoutAi, write } from "../helpers/window.mjs";
 import { facts, questions, visitWith } from "../helpers/visits.mjs";
 import { answered } from "./walk.mjs";
 
@@ -19,6 +19,21 @@ const hears =
   (goals, { joint = "knee", unasked = [] } = {}) =>
   ({ tools, last }) =>
     last.role !== "tool" && tools[0] === PROPOSE ? { tool: PROPOSE, input: { joint, goals, unasked } } : null;
+
+/** Once the page has heard a goal, whatever works a little at a time (language-files.js) gets no turn until the test says so. */
+function answersLate() {
+  const { postMessage } = MessagePort.prototype,
+    waiting = [];
+  window.goOn = () => {
+    window.goOn = null;
+    for (const go of waiting) go();
+  };
+  MessagePort.prototype.postMessage = function (...given) {
+    const go = () => postMessage.apply(this, given);
+    if (window.goOn && location.hash) waiting.push(go);
+    else go();
+  };
+}
 
 async function tell(page, words) {
   await page.locator("#ai[data-on]").waitFor(); // after six seconds without an AI the page answers by itself
@@ -271,7 +286,7 @@ export function guide(world) {
       request,
       "a yes was for one letter, so this one is read, too",
     );
-    await question.getByRole("button", { name: "Send it" }).click();
+    await question.getByRole("button", { name: "Send it" }).press("Enter"); // a click in this place would come too soon after the last one (once.js)
     await caption(page);
     assert.equal(await textOf(page, "#asked"), `${facts.desks.text} desks, 1 website`);
     await page.locator("#asked").click();
@@ -329,6 +344,41 @@ export function guide(world) {
       if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/calm-${width}.png` });
     }
   });
+
+  // Without an AI the page's own code answers. On a slow computer that can take longer than a visitor does. What it had
+  // heard stood in front of the offer then, until they went on once more.
+  for (const [what, words, answer] of [
+    [
+      "what the page heard is old news to somebody who has gone on by then, and hides no offer",
+      "I live alone, and it is my knee. Will I ever kneel by my sweet peas again?",
+    ],
+    [
+      "but the answer to a question still comes when they have gone on",
+      "I live alone and want to kneel by my sweet peas again. It is my knee. How many need another operation?",
+      /another operation/,
+    ],
+  ])
+    test(what, async (t) => {
+      const page = await openPage(t, world.sites, {
+        before: async (page) => {
+          await withoutAi(page);
+          await page.addInitScript(answersLate);
+        },
+      });
+      await page.locator("#say").fill(words);
+      await page.keyboard.press("Enter");
+      await scene(page, "heard");
+      await page.getByRole("button", { name: "Yes, go on: 3 short questions" }).click();
+      for (const name of ["No, not at all", "Yes", "A woman"])
+        await page.locator("#about .ballot").getByRole("button", { name, exact: true }).press("Enter");
+      await answered(page);
+      assert.equal(await page.locator("#guide.busy").count(), 1, "nothing has been said yet");
+      await page.evaluate(() => window.goOn());
+      await page.locator("#guide:not(.busy)").waitFor();
+      if (answer) return assert.match(await caption(page), answer);
+      assert.equal(await page.locator("#guide .caption").isVisible(), false);
+      await openSlips(page);
+    });
 
   test("an answer that comes late takes nothing away from somebody who has gone on", async (t) => {
     for (const [width, height, asked] of [

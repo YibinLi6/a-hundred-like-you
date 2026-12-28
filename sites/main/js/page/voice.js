@@ -12,8 +12,10 @@ import { inEnglish, SPACE, spokenNow, t } from "../../ui/translate.js";
 import { urgentNotice } from "../../ui/urgent.js";
 import { readReference } from "../../guard/references.js";
 import { joined } from "../../agents/caption.js";
+import { callsForHelp } from "../../agents/help.js";
 import { shortName } from "../../agents/hospital-names.js";
 import { tellsHowTheyAre } from "../requests.js";
+import { questionBesides } from "../route.js";
 import { isInTrouble } from "../told-and-asked.js";
 import { aboutDesks, ASKED, askedOne, asking, nameOf, whileAsking } from "./asking.js";
 import { isReply, replyRef } from "./found.js";
@@ -135,8 +137,8 @@ export function openVoice(page, { base, saved = null }) {
   const setup = mountSetup(document.getElementById("ai"), {
     agents,
     tell: (text) => guide.say(text),
-    rest: (off) => {
-      isLeft = off && agents.busy;
+    rest: (off, { wasAtWork }) => {
+      isLeft = off && wasAtWork;
       agents.rest(off);
     },
   });
@@ -223,6 +225,7 @@ export function openVoice(page, { base, saved = null }) {
       else if (later.length > 0 && turn.ok && !turn.error) guide.show(parts, { ways: [toCards(later)] });
       else if (isOnStage() && sent.some(isReply))
         guide.hush(); // it stands there large, and whole
+      else if (isOldNews(turn)) guide.hush();
       else if (sent.length === 0) {
         const way = figure.after(turn);
         if (way) guide.show(parts, { ways: [way] });
@@ -340,6 +343,17 @@ export function openVoice(page, { base, saved = null }) {
     if (busy) [sent, later, from, here] = [[], [], page.places.now, page.places.now];
   });
   const isOnStage = () => sent.length > 0 && String(page.places.now.refs) === String(sent);
+  /**
+   * On a slow computer, or with a slow AI, they can have agreed to what the page heard and gone on before the guide has
+   * spoken. What it heard is old news then, and would only stand in front of what it offers next. An answer to a question,
+   * and whom to call, still comes.
+   */
+  const isOldNews = ({ text }) =>
+    from?.scene === "arrive" &&
+    here.scene === "heard" &&
+    page.places.now !== here &&
+    !questionBesides(visit) &&
+    !callsForHelp(text);
 
   // What a site sent comes on stage. The words of our own desks are in the list of who was asked, and their
   // cards here. Another team's website has no cards, so its words come. All that comes back on the same

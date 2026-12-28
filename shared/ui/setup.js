@@ -4,7 +4,7 @@
 //   mountSetup(button, { agents, words, tell, rest });
 //
 // The button shows whether an AI is on and opens the panel. `tell(text)` hears one sentence after a
-// change, for the page to show once the panel is closed. `rest(true)` switches the site's allowance off
+// change, for the page to show once the panel is closed. `rest(true, { wasAtWork })` switches the site's allowance off
 // for a visitor who wants no AI at all, and `rest(false)` on again. A site without it leaves it out.
 //
 // A key may only reach the company whose name is on the button that saved it. So the forms are built
@@ -176,8 +176,9 @@ export function mountSetup(button, { agents, words = {}, tell = () => {}, rest =
 
   /** From now on the site's allowance, or no AI at all. */
   function leave({ off }) {
+    const wasAtWork = agents.busy; // before it is stopped
     leaveTheAi();
-    rest?.(off);
+    rest?.(off, { wasAtWork });
     sheet.close();
     tell(off ? say.resting : say.free.back);
   }
