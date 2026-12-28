@@ -17,7 +17,7 @@ import { fridgeAnswer } from "./fridge-asks.js";
 import { placeNamed, questionForHospital } from "./hospital-desk.js";
 import { hasBeenDone } from "./life.js";
 import { overallOf, sentencesIn, worriesOf } from "./sentences.js";
-import { inHalves, isATrouble, isInTrouble, questionsIn } from "./told-and-asked.js";
+import { inHalves, isATrouble, isInTroubleToday, questionsIn } from "./told-and-asked.js";
 import { learnWhatElse, OTHER_JOINT, sayWhoAnswered, whatElse, withWhatElse } from "./what-else.js";
 
 // Who can answer what finder.asksFor() tells apart.
@@ -234,12 +234,25 @@ function mayBeAskedApart(visit, words, message) {
   return rest.length > 0 && (tells || hasASubject || Boolean(tellingTopic(visit, told)) || (!isCounted && asksForLeave(visit, message)));
 }
 
-// A letter goes out for a question next to a wish, or for a trouble without one, and for nothing else that they tell.
+// While the page asks what they want to do again, a message without a question brings a letter only if it tells of a
+// trouble that they have now, and names no wish. With a question, the letter is about that.
 function mayBeForADesk(visit, words, message) {
+  if (WHERE_IT_ASKS.includes(visit.scene) && !asksForSomething(visit, message)) return isInTroubleToday(visit.finder, message) && !namesAWish(visit, message);
   if (isAStoryOfTheirs(visit, message) && sentencesOf(message).some((one) => inHalves(one)[1]) && !besides(visit, words, message).length) return false;
   if (tellsAWish(visit, message) && !besides(visit, words, message).length) return false;
-  return !isOnlyAStory(visit, message) && mayBeAskedApart(visit, words, message);
+  return mayBeAskedApart(visit, words, message);
 }
+
+// "Show me the ones who regret it" asks, too, and so does "crutches", which nobody wants to do again.
+const SHOW_ME = /^(?:(?:please|can you|just) )?(?:tell|show|give|send|explain|find|help) (?:me|us)\b|^(?:info|information|advice|tips|anything) (?:on|about)\b/;
+function asksForSomething(visit, message) {
+  const { finder } = visit;
+  if (sentencesOf(message).some((one) => inHalves(one)[1] || SHOW_ME.test(fold(one).text))) return true;
+  return contentWords(message).length <= A_THING && finder.isRequest(message) && finder.topicsIn(message).some((topic) => THINGS.includes(topic));
+}
+// "Again" and "too" also stand where nobody wants anything: "It weeps again."
+const NO_WISH_ALONE = /\b(?:again|also|too)\b/gi;
+const namesAWish = (visit, message) => tellsAWish(visit, message) || sentencesOf(message).some((one) => WOULD_LIKE.test(fold(one).text) || Boolean(visit.finder.wordsFor("wish", one.replace(NO_WISH_ALONE, ""))));
 
 const WOULD_LIKE = /\b(?:id|would|wud|youd) (?:like|love)\b/;
 // As long as the page asks what they want to do again, most messages tell a wish. Pain after the operation is none, nor is
@@ -254,8 +267,6 @@ function tellsAWish(visit, message) {
   const { goals, unasked } = finder.match(told, joint || "knee");
   return unasked.length > 0 || goals.some(({ question }) => finder.byId.get(question).kind !== "worry" && !(isDone && PAINS.has(suffixOf(question))));
 }
-// Whoever writes a few sentences without any question tells a story. A trouble that they have now still gets its letter.
-const isOnlyAStory = ({ finder, scene }, message) => WHERE_IT_ASKS.includes(scene) && sentencesOf(message).length > 1 && !sentencesOf(message).some((one) => inHalves(one)[1]) && !finder.asksFor(message).length && !isInTrouble(finder, message);
 // More than a letter has room for. What it is to be about has to be found first.
 const isAStoryOfTheirs = ({ scene }, message) => WHERE_IT_ASKS.includes(scene) && message.length > LONGEST_LETTER;
 // What a message asks next to all that it tells, as questionsIn() has it. `words` are a part of the message, or a question that stands for one.

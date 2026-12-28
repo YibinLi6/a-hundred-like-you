@@ -13,12 +13,21 @@ import { hasBeenDone } from "./life.js";
 // "I'd like to know whether I may drive" asks as well.
 const WANTS_TO_KNOW = /\b(?:(?:like|love|want|need|good|nice|helpful|useful|interested|hoping|keen) to (?:know|hear|find out|learn|understand)|curious|any idea)\b (?:\w+ ){0,3}?(?:when|how|who|which|where|why|what|if|whether)\b/;
 /** Whether some words ask something, by the way they begin or by what they want to know. */
-export const asksIt = (words) => asksOpenly(words) || WANTS_TO_KNOW.test(fold(words).text);
+export function asksIt(words) {
+  const text = withoutHeading(words);
+  return asksOpenly(text) || WANTS_TO_KNOW.test(fold(text).text) || DO_I.test(fold(text).text.replace(REPORTED, ""));
+}
+// "What matters most: my garden, the stairs" is a list. "What can I do about: swelling" asks.
+const HEADING = /^[^:：?？]{1,40}[:：]\s*/;
+const withoutHeading = (words) => words.trim().replace(HEADING, (heading) => (/\b(?:can|could|should|do|does|will|would|is|are|may|must) (?:i|we|you|it|they|people|the|my)\b|\bhelps\b/i.test(heading) ? heading : ""));
+// "My operation is in May do I have to bring slippers": nobody turns the words round to tell something, but for "so do I".
+const DO_I = /(?<!\b(?:so|nor|neither|never|only|then|than|as|not|again|now) )\b(?:do|does|did|can|could|should|shall|will|would|may|must|am) (?:i|we)\b(?= \w)/, REPORTED = /\b(?:say|says|said|ask|asks|asked|told)\b.*/;
 
 /** A sentence in two: what it tells first, and what it asks. */
 export function inHalves(sentence) {
   // "Sitting is ok but I can't ride" asks for no verdict: that comes last.
-  const asking = clauses(sentence).find(({ text }, i, all) => asksIt(i < all.length - 1 ? `${text} -` : text)), start = asking?.start ?? (asksIt(sentence) ? 0 : sentence.length);
+  const isHeading = ({ text, end }) => /^\s*[:：]\s*\S/.test(sentence.slice(end)) && !withoutHeading(`${text}: `).trim();
+  const asking = clauses(sentence).find((clause, i, all) => !isHeading(clause) && asksIt(i < all.length - 1 ? `${clause.text} -` : clause.text)), start = asking?.start ?? (asksIt(sentence) ? 0 : sentence.length);
   return [sentence.slice(0, start), sentence.slice(start)];
 }
 
@@ -91,6 +100,16 @@ function toldWithoutWishes(finder, text) {
   const wishes = (words) => finder.wordsFor("wish", words.replace(/\bagain\b/gi, "")) !== ""; // "it weeps again" is none
   return sentencesOf(text).flatMap((one) => (wishes(one) ? clauses(one).map((clause) => clause.text).filter((clause) => !wishes(clause)) : [one]));
 }
+
+// "It wept for weeks but now I'm back at my pottery." What they tell of today names no trouble, so the one before it is over.
+const BY_NOW = /^(.*?)\b(?:(?:but|and|so|until|pero|y|mais|et|aber|und|ma|e|mas|ale|i|dar|si|ama) )?(?:(?:now|today|these days|finally|at last|ahora|hoy|maintenant|aujourdhui|jetzt|heute|ora|adesso|oggi|agora|hoje|teraz|dzis|acum|azi|simdi|bugun)\b|(?=(?:im|i am|we are|hes|shes) back\b)|[现現]在)(.*)$/;
+const IS_BAD = /\b(?:it|its|it is|not|no|never|cant|cannot|dont|wont|worse|worst|still|again|hot|red|sore|hurts?|painful|awful|terrible|bed|hospital|ward|doctors?|gp|antibiotics?|theatre|square|stuck|worried|scared|shiver\w*|fever|ill|poorly|unwell|todavia|peor|encore|pire|nicht|noch|schlimmer|ancora|non|peggio|nao|ainda|pior|nie|gorzej|nu|mai rau|hala|daha kotu)\b|[不没沒疼痛肿腫]/;
+function isOverByNow(sentence) {
+  const [, before, today] = BY_NOW.exec(fold(sentence).text) ?? [];
+  return Boolean(before?.trim() && today?.trim()) && isATrouble(before) && !isATrouble(today) && !IS_BAD.test(today) && !/\b(?:still|is|are|keeps|has been|since)\b/.test(before);
+}
+/** Whether a trouble that they tell is one for a letter: isInTrouble(), without what has gone since. */
+export const isInTroubleToday = (finder, text) => isInTrouble(finder, sentencesOf(text).filter((one) => !isOverByNow(one)).join(" "));
 
 /** What somebody tells of troubles that they have now: [{ topics, quote }], where the quote is the clause that says it. */
 export function troublesIn(finder, text) {

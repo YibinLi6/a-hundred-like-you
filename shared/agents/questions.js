@@ -14,6 +14,16 @@ const TELLS_WHAT = long(/^(?:(?:and|but|so|because) )?(?:(?:what|where|when|how|
 // Many who type leave out who it is about: "Can't kneel any more", "Was a nurse for 30 years", "Find it hard to get up".
 const LEAVES_OUT_WHO = long(/^(?:(?:and|but|so) )?(?:cant (?!(?:i|we|you|he|she|it|they|the|a|my|people)\b)|(?:can|could) (?:(?:still|just|only|barely|hardly|usually|sometimes|also|even|now) )*(?:kneel|walk|climb|do|get|go|manage|sit|stand|sleep|bend|drive|swim|run|dance|cycle|play|reach|lift|feel|see|not|no longer)\b|(?:was|were) (?:an?|told|always|never|in|at|on|once|so|very|really|quite|diagnosed|offered|supposed|hoping|due|going) |(?:would|could|should) (?:love|like|give|dearly|really|just|rather|prefer|also|still)\b|(?:have|has) (?:an?|to|no|not|never|always|been|had|got|two|three|sex|lunch|dinner|tea|my|fun|friends) |did (?:an?|some|not|with|it|that|them|\d+) |(?:did|do|does|was|is|has|had|can|could|would|will)$|do (?:all (?!people|patients)|everything|things|(?:my|her|his|our|their) own|miss|love|like|enjoy|feel|struggle|still|not|get) |(?:is|are) (?:getting|still|now|very|so|just|not|bone) |will (?:be|have|not|never|probably|try|keep) |should (?:be|have|get|hear) |must (?:admit|say|be|confess) |may (?:be|have|well|sound) |find (?:it|that|my|i|the \w+|\w+ing) |any (?:longer|further) |which (?:is (?:an?|why|how|what|where|when|not|so|very|really)|means|meant|makes|made|i|we|he|she|they|my)\b)/);
 
+// A question that begins with "can" or "have" names who or what it is about right after that: "Can I swim", "Does physio help".
+// Without that and without a mark it tells, whatever the verb is: "Could stroll about for hours", "Have just come home".
+const HELPER = "can|could|may|must|might|is|are|was|were|does (?=all|everything|nothing|not|loads|lots)|do|did|has|have|will|would|should";
+const ABOUT_WHOM = "i|we|you|he|she|it|they|me|this|that|these|those|there|the|an?|my|our|your|his|her|their|its|mum|mummy|mam|mom|dad|gran|nan|\\w+ing|(?:any|some|every|no)(?:body|one|thing(?! wrong))|every|each|all|both|most|many|more|some|any|other|others|old|older|young|two|people|folks?|patients?|men|women|surgeons?|doctors?|nurses?|gps?|hospitals?|nhs|physio\\w*|exercises?|pain|painkillers?|tablets?|medicines?|drugs|injections?|jabs?|ice|heat|stairs|steps|crutches|sticks?|aids|stockings?|scars?|wounds?|stitches|clips|staples|knees?|hips?|legs?|joints?|replacements?|implants?|operations?|surgery|anaesthetics?|anesthetics?|infections?|clots?|weight|age|sex|sleep|insurance|carers?|grants?|taxis?|buses|trains|planes|flights?|metal|airports?|scanners?|alcohol|wine|food|vitamins?|yoga|pilates|golf|tennis|smoking|x ?rays?|results?|things|robots?|cement|follow ?ups?|check ?ups?";
+const NAMES_NOBODY = new RegExp(`^(?:(?:and|but|so) )?(?:${HELPER}) ?(?<= )(?!(?:${ABOUT_WHOM})\\b)`);
+// "Can Margaret say more", but not "CAN WALK"
+const NAMES_SOMEBODY = /^\s*(?:[Aa]nd |[Bb]ut |[Ss]o )?\p{L}+ \p{Lu}\p{Ll}/u;
+// "I want to go back to work, do the stairs": there "do" is what they want to do. "Do my tablets matter" asks.
+const DO_IT = /^(?:(?:and|but|so) )?(?:do|have) (?:the|my|our|his|her|an?|some) (?!.*\b(?:help|work|matter|stop|need|have|count|hurt|make|get|affect|cause|last|been|gone)\b)/;
+
 // "It still puffs up, is that normal"
 const AFTER_A_COMMA = /[,;:]\s+(?:and |but |so |then )?(?:(?:what|how|why)\b|(?:can|could|should|do|does|will|would|is|are|am|may|must) (?:i|we|she|he|they|it|you|this|that|the|there|my)\b)/i;
 // "Front crawl ok", "a numb patch beside the scar, normal": a verdict at the end asks for one, but not "I'm ok" and
@@ -92,8 +102,11 @@ function asksElsewhere(sentence) {
 /** Whether a sentence only begins like a question: "What I long for is my garden". */
 export const onlyTells = (sentence) => {
   const { text } = fold(sentence);
-  return !HAS_ITS_MARK.test(sentence) && (TELLS_WHAT.test(text) || LEAVES_OUT_WHO.test(text));
+  return !HAS_ITS_MARK.test(sentence) && (TELLS_WHAT.test(text) || LEAVES_OUT_WHO.test(text) || DO_IT.test(text) || (NAMES_NOBODY.test(text) && !NAMES_SOMEBODY.test(sentence)));
 };
+
+// "I want to go out more, do the stairs and dance" has no question behind its comma.
+const asksAfterAComma = (sentence) => [...sentence.matchAll(new RegExp(AFTER_A_COMMA, "gi"))].some(({ index }) => !onlyTells(sentence.slice(index + 1)));
 
 // "Was" opens a question in German, and "do" stands before a goal in Polish.
 function mayBeEnglish(sentence) {
@@ -102,7 +115,7 @@ function mayBeEnglish(sentence) {
 }
 
 /** Whether a sentence is a question by its question mark, or by the way it begins. */
-export const asksOpenly = (sentence) => HAS_ITS_MARK.test(sentence) || (BEGINS.test(sentence) && mayBeEnglish(sentence) && !onlyTells(sentence)) || [AFTER_A_COMMA, WANTS_A_VERDICT, FORGOT, CHOOSES].some((one) => one.test(sentence)) || asksElsewhere(sentence);
+export const asksOpenly = (sentence) => HAS_ITS_MARK.test(sentence) || (BEGINS.test(sentence) && mayBeEnglish(sentence) && !onlyTells(sentence)) || asksAfterAComma(sentence) || [WANTS_A_VERDICT, FORGOT, CHOOSES].some((one) => one.test(sentence)) || asksElsewhere(sentence);
 
 /** The same, and also for one that has its question inside: "I'd like to know what I can sow." */
 export const isQuestion = (sentence) => asksOpenly(sentence) || (!TELLS_WHAT.test(fold(sentence).text) && INSIDE.test(fold(sentence).text));

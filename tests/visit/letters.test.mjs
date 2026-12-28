@@ -4,6 +4,7 @@
 import assert from "node:assert/strict";
 import { after, test } from "node:test";
 import { close, model, openPage } from "../agents/helpers/web.mjs";
+import { openHalf } from "./helpers/understanding.mjs";
 import { load, openVisit } from "./helpers/world.mjs";
 
 const { hasBeenDone, learnLife, lifeIn } = await load("sites/main/js/life.js");
@@ -46,6 +47,55 @@ const ASKED = [
   ["Yine diz çökmek istiyorum. Ne zaman araba kullanabilirim?", "driving"],
   ["我想再跪下来种菜。我什么时候能开车？", "driving"],
 ];
+// Stories and lists without a question. All of them name something that a desk has a card on.
+const NO_LETTER = [
+  "I've got my life back. Just home from ten days in Lisbon and I could stroll round the old town all afternoon without sitting down once.",
+  "Wanted my independence back. Have just come home from Wales. Could wander about the castle all day without a rest",
+  "Is wonderful. Has given me my walks back. Was able to go round the market for three hours without stopping",
+  "Must have: gardening, stairs, driving. Would be nice: swimming, a cycle holiday.", "What matters most: my allotment, sleeping through. Can wait: skiing, long drives", "Goals: 1. stairs 2. driving 3. sleeping on my side",
+  "just want to garden, drive to my sister's and sleep on my side without waking up at night", "Just want to go back to work, do the stairs and sit through a film without shifting about at night", "I want to dance, get in the bath and lie in bed without groaning at night",
+  "The stiffness in my hip is dreadful these days. I want to swim and drive my camper van again", "My knee is awful now. I'd like to get back to work and ride my bike",
+  "The cut stayed open for two months and oozed all that time but now I'm back at the pottery", "It clicked and it swelled for the best part of a year and I nearly gave up but I'm back teaching my dance class",
+  "Muss: Treppen, Auto fahren. Wäre schön: Schwimmen, Radtouren", "La cicatriz tardó meses en cerrar y supuraba pero ahora estoy otra vez en el huerto", "La cicatrice a coulé pendant des semaines mais maintenant je suis de retour au jardin",
+];
+const { sentencesOf } = await load("shared/agents/caption.js");
+const { visitActions } = await load("sites/main/js/actions.js");
+const { toolsWanted } = await load("sites/main/js/route.js");
+const { inHalves, isInTroubleToday } = await load("sites/main/js/told-and-asked.js");
+const { learnEnglish } = await load("sites/main/js/life.js");
+async function wantedFor(words) {
+  const { visit } = await openVisit({ words: [words] });
+  await learnEnglish(visit.finder);
+  await learnLife(visit.finder, words);
+  const atOnce = toolsWanted(visit);
+  visitActions(visit).find(({ name }) => name === "propose_goals").execute({ emergency: "no", joint: "not said", goals: [], unasked: [], also: [] });
+  return { tools: [...new Set([...atOnce, ...toolsWanted(visit)])], visit }; // some go out only once the goals are on the page
+}
+
+test("a story or a list without a question brings no letter", async () => {
+  for (const words of NO_LETTER) assert.deepEqual((await wantedFor(words)).tools, [], words);
+});
+
+test("nor do real first messages without a question, alone or two in one, unless a trouble of today is all they tell", async () => {
+  const asks = (text) => /[?？]/.test(text) || sentencesOf(text).some((one) => inHalves(one)[1]);
+  const told = openHalf().map(({ text }) => text).filter((text) => !asks(text)), pairs = told.flatMap((one, i) => told.filter((_, j) => i !== j && (i * 31 + j) % 11 === 0).map((other) => `${one.replace(/([^.!])\s*$/, "$1.")} ${other}`));
+  assert.ok(told.length > 100 && pairs.length > 1000);
+  for (const words of [...told, ...pairs]) {
+    const { tools, visit } = await wantedFor(words);
+    if (tools.length) assert.ok(isInTroubleToday(visit.finder, words) && !visit.finder.asks("wish", words), words);
+  }
+});
+
+test("a trouble of today alone does, whatever they say of before", async () => {
+  for (const words of ["Ten days after my new knee my shin is numb all down one side", "The scar itches. It has been like that since Friday.", "It keeps clicking. I had it done in June.", "My scar wept for weeks but now it's hot and red", "I had a bad infection but now I'm back in hospital"]) {
+    assert.deepEqual((await wantedFor(words)).tools, ["recovery"], words);
+  }
+});
+
+test("whoever leaves out the question mark still asks", async () => {
+  for (const words of ["does ice help", "do my tablets matter before it", "is gardening ok after 6 weeks", "my op is in June do I need a raised toilet seat", "will rowing hurt it", "crutches"]) assert.equal((await wantedFor(words)).tools.length, 1, words);
+});
+
 for (const none of [true, false]) {
   test(`what somebody only tells next to a wish leads to no letter, ${kindOf(none)}`, async () => {
     for (const words of ONLY_TOLD) {
