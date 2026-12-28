@@ -341,13 +341,14 @@
   [data-papers="1"] .quoted .t-lead { font-size: var(--t-label); }
 }
 
-/* First the hands come over the desks, then the papers, and at last the visitor's hand. */
+/* First the hands come over the desks, then the papers, and at last the visitor's hand. When a letter goes over first, the
+   papers wait for it (flight.js). */
 @media (prefers-reduced-motion: no-preference) {
   .coming { --late: 0s; }
   .coming + .coming { --late: .1s; }
   .coming .clerk img { animation: reach .28s var(--late) ease-out both; }
-  .coming .leaf, .leaf.coming { animation: hand-over .55s calc(.2s + var(--late)) cubic-bezier(.3, .5, .2, 1) both; }
-  .visitor.coming img { animation: take .3s .62s ease-out both; }
+  .coming .leaf, .leaf.coming { animation: hand-over .55s calc(.2s + var(--late) + var(--after, 0s)) cubic-bezier(.3, .5, .2, 1) both; }
+  .visitor.coming img { animation: take .3s calc(.62s + var(--after, 0s)) ease-out both; }
 }
 @keyframes reach { from { transform: translateX(5rem); } }
 @keyframes hand-over { from { transform: translateX(100%); } }
@@ -400,7 +401,7 @@
   .found-ways > :not(.line) { flex: 1 1 11rem; }
 }
 @media (max-width: 60rem) and (prefers-reduced-motion: no-preference) {
-  .coming .leaves, .leaf.coming { animation: unroll .55s calc(.2s + var(--late)) ease-out backwards; }
+  .coming .leaves, .leaf.coming { animation: unroll .55s calc(.2s + var(--late) + var(--after, 0s)) ease-out backwards; }
 }
 
 /* A letter that waits for a yes, on the answer and on the sheet (letters.js): the same picture before anything has

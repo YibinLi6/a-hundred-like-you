@@ -117,6 +117,31 @@ export function asked(world) {
     assert.deepEqual(await cardsOn(page), []);
   });
 
+  test("the letter goes over to the desk before anything comes back, nobody has to wait for it, and with less movement nothing goes", async (t) => {
+    for (const [size, still] of [[LARGE, false], [PHONE, false], [LARGE, true]]) {
+      const page = await open(t, { told: [["alone", "I live alone"]], still, ...size, before: (page) => page.addInitScript(() => {
+        window.letters = [];
+        const isLetter = (one) => one.matches?.("body > blockquote");
+        new MutationObserver((changes) => {
+          for (const { addedNodes, removedNodes } of changes) {
+            for (const one of addedNodes) if (isLetter(one)) window.letters.push({ one, words: one.innerText, hidden: one.ariaHidden, isOpen: !document.getElementById("found").hidden, came: performance.now() });
+            for (const letter of window.letters) if ([...removedNodes].includes(letter.one)) letter.stayed = performance.now() - letter.came;
+          }
+        }).observe(document, { childList: true, subtree: true });
+      }) });
+      await openSlips(page);
+      await page.getByRole("button", { name: "Ask both" }).click();
+      await scene(page, "found");
+      assert.equal(await page.evaluate(() => document.activeElement.closest("#found") !== null), true, "they are at the answer at once");
+      await page.waitForTimeout(1500);
+      const letters = await page.evaluate(() => window.letters.map(({ one, ...letter }) => letter)), what = JSON.stringify(letters);
+      assert.deepEqual([ALONE, KNEEL].filter((words) => letters.some((letter) => letter.words.includes(words))), still ? [] : [ALONE, KNEEL], what);
+      for (const { hidden, isOpen, stayed } of letters) assert.ok(hidden === "true" && isOpen && stayed < 1000, what);
+      assert.equal(await page.locator("body > blockquote").count(), 0);
+      await page.close();
+    }
+  });
+
   test("what the guide has asked is not asked again on the page, and the other way round", async (t) => {
     const byTheGuide = await open(t, { told: [["alone", "I live alone"]] });
     await letter(byTheGuide, HELP).waitFor();
