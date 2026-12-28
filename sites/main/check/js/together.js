@@ -348,7 +348,7 @@ export class Together {
     const { asked } = this.#parts, [words, link] = asked.children, desk = this.#joined.findLast((one) => this.#sum.wants(one)) ?? 0;
     asked.hidden = settled === 0;
     words.textContent = `${settled === 1 ? "It was asked" : `Each of the ${settled} was asked`} at its own address.`;
-    link.textContent = settled === 1 ? "That desk" : "The last one’s desk";
+    link.textContent = settled === 1 ? "Open its page" : "Open the page of the last one";
     link.href = this.#desks[desk].page;
   }
 

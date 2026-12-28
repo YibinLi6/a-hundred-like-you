@@ -424,11 +424,11 @@ test("each desk is asked once at its own address, one ahead of those that are in
   const { asked, before } = ownAddresses(), page = await open(t, { before }), desks = await foldersOf(REGION);
   const addresses = () => asked.map(({ address }) => address);
   assert.deepEqual(addresses(), desks.slice(0, 2).map(({ table }) => table));
-  assert.deepEqual([await where(page), await last(page)], ["It was asked at its own address. That desk", desks[0].page]);
+  assert.deepEqual([await where(page), await last(page)], ["It was asked at its own address. Open its page", desks[0].page]);
   await pressed(page, "next");
   await says(page, "2 of 12 desks");
   assert.deepEqual(addresses(), desks.slice(0, 3).map(({ table }) => table));
-  assert.deepEqual([await where(page), await last(page)], ["Each of the 2 was asked at its own address. The last one’s desk", desks[1].page]);
+  assert.deepEqual([await where(page), await last(page)], ["Each of the 2 was asked at its own address. Open the page of the last one", desks[1].page]);
   await pressed(page, "more");
   await says(page, "One is missing");
   assert.deepEqual(addresses().toSorted(), desks.map(({ table }) => table).toSorted());
@@ -440,7 +440,7 @@ test("each desk is asked once at its own address, one ahead of those that are in
   await says(page, "The last desk is in");
   await pressed(page, "next");
   await says(page, "One desk is out");
-  assert.deepEqual([await where(page), await last(page)], ["Each of the 11 was asked at its own address. The last one’s desk", desks[4].page], "the one that was put back");
+  assert.deepEqual([await where(page), await last(page)], ["Each of the 11 was asked at its own address. Open the page of the last one", desks[4].page], "the one that was put back");
   assert.equal(asked.length, 12, "whoever takes one away and puts it back asks nobody again");
   for (const { words, headers } of asked) assert.deepEqual([words, headers.cookie || "", headers.referer || ""], [null, "", ""]);
 });

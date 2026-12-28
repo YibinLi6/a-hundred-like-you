@@ -150,11 +150,12 @@ function exchangeWith({ entry }, page) {
 }
 
 /** One of the files that a figure was added up from. */
-function fileOf({ question, region: known }, page) {
+function fileOf({ question, region: known, desks }, page) {
   const region = page.visit.count.regions.find(({ id }) => id === known);
   return region && more(t`Where the figures come from`,
     line(t`The desks of ${t(region.name)}, all in one file:`, SPACE, link(new URL(`bundles/${question}.bin`, `${region.origin}/`).href)),
-    line(t`Adding them up needs no AI. The desks have agents, too, for questions in words.`));
+    line(t`Adding them up needs no AI. The desks have agents, too, for questions in words.`),
+    line(t`You can add up all ${desks} yourself on ${el("a", { href: "check/" }, t`Check our work`)}.`));
 }
 
 /** What can be opened below something that an AI or the page did. Of several figures in a row the last one has the file. */
