@@ -7,7 +7,7 @@ import { answerFrom, ofHundred } from "../../kit/lib/answer.js";
 import { PERIOD } from "../../shared/count/say.js";
 import { load } from "../agents/helpers/source.mjs";
 import { NEEDS_DATA, World } from "../count/world.mjs";
-import { isCoreOf, judge, seen } from "./judge.mjs";
+import { COPY, isCoreOf, judge, seen } from "./judge.mjs";
 import { idsOf, QUESTIONS } from "./questions.mjs";
 
 const { Count } = await load("shared/count/count.js");
@@ -29,6 +29,8 @@ before(async () => {
 
 const open = () => Count.open({ base: SITE, fetch: world.fetch });
 const when = { skip: NEEDS_DATA };
+/** The note beside the answer, without the sentence that says what it is for. */
+const heartOf = (said) => inShort(said).replace(`${COPY} `, "");
 
 for (const question of QUESTIONS) {
   test(`${question.name}: the reply has the figure for what was said`, when, async () => {
@@ -55,7 +57,7 @@ test("the note has the core of the reply, word for word, and the address as plai
     const [full, note] = [inFull(said), inShort(said)];
     assert.ok(isCoreOf(note, full), note);
     assert.equal(/Not known here:[^.]*\./.exec(note)?.[0], /Not known here:[^.]*\./.exec(full)?.[0], "what was not known is never left out");
-    assert.ok(note.length < (idsOf(question).length > 1 ? 1000 : 800), `${note.length} characters`);
+    assert.ok(note.length < COPY.length + (idsOf(question).length > 1 ? 1000 : 800), `${note.length} characters`);
   }
 });
 
@@ -68,7 +70,7 @@ test("a figure never stands without what became of the others, in the reply and 
     const [said, short] = [false, true].map((isShort) => sayRead({ read, link: SITE, isShort }));
     const [headline, ...others] = [`About six months after a new ${question.joint}, {n} of 100 people ${question.can}.`, ...question.others.map(({ text }) => text)].map((text) => text.replace("{n}", "(\\d+|Fewer than 1 of 100)"));
     const inTwoSentences = [headline, `${others.map((text) => text.replace(/\.$/, "")).join(", and ")}.`].join(" ");
-    for (const [text, form] of [[inFull(said), [headline, ...others].join(" ")], [inShort(said), [headline, ...others].join(" ")], [inFull(short), inTwoSentences], [inShort(short), inTwoSentences]]) {
+    for (const [text, form] of [[inFull(said), [headline, ...others].join(" ")], [heartOf(said), [headline, ...others].join(" ")], [inFull(short), inTwoSentences], [heartOf(short), inTwoSentences]]) {
       const [, ...numbers] = new RegExp(`^${form} (?:That was counted|Not known here|This is what|Source: |A Hundred Like You: |The true figure is)`, "i").exec(text) ?? [];
       const sum = numbers.reduce((all, number) => all + (Number(number) || 0), 0);
       assert.equal(sum, 100, `${question.id}: ${text}`);
@@ -182,7 +184,7 @@ test("a request without a goal that is known hears first that the figure is abou
     "New knee. Question: should she have it? Now: not said. Person: a woman. Disability: not said.", "How did others get on with a new hip? Should she have one?", "How does it go for people after a new knee, and what does it cost?"]) {
     const said = await answer(request);
     assert.match(inFull(said), first, request);
-    assert.match(inShort(said), first, request); // it stands in front, so no cut can take it away
+    assert.match(heartOf(said), first, request); // it stands in front, so no cut can take it away
     assert.ok(inFull(said).length < 1300, `${request}: ${inFull(said).length} characters`);
   }
 });

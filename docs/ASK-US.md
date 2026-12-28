@@ -105,7 +105,10 @@ second one the chat waits, and says nothing.
 ### Our own words beside the answer
 
 A model can change a figure when it repeats it. So add this to the same agent, too. The heart of our
-reply then also reaches your visitor in a small note that no model has touched:
+reply then also reaches your visitor in a small note that no model has touched. The official chat writes above
+it that the assistant can't see this. So the note begins with what it is for: "This copy went around the
+assistant and came straight from our website, so you can compare." A call for help stands there without
+that sentence.
 
 ```hocon
             "allow": {

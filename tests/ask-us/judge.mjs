@@ -40,9 +40,11 @@ export const seen = (reply) => reply.replace(/\[([^\]]+)\]\(\S+\)/g, "$1");
 const TO_SEND = ["now", "disability", "sex"];
 /** The figures in our reply, each with what became of the others. After them it says how they were counted. */
 const figuresIn = (reply) => seen(reply).split(/ (?=(?:That|Each of these) was counted from )/)[0];
-/** Whether a note beside the answer has the core of our reply, word for word, with its address. */
+/** The first sentence of a note beside the answer, which says what the note is for. */
+export const COPY = "This copy went around the assistant and came straight from our website, so you can compare.";
+/** Whether such a note has the core of our reply, word for word, with its address. */
 export function isCoreOf(note, reply) {
-  const [, core, link] = /^(.*) A Hundred Like You: (\S+)$/.exec(note ?? "") ?? [];
+  const [, core, link] = /^(.*) A Hundred Like You: (\S+)$/.exec(note?.startsWith(COPY) ? note.slice(COPY.length).trim() : "") ?? [];
   return Boolean(core) && reply.includes(`(${link})`) && core.split(/(?<=\.) /).every((sentence) => reply.includes(sentence));
 }
 /** Whether a plain text says that this about the person is not known. */
