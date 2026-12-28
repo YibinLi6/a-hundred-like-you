@@ -1271,6 +1271,7 @@ const sentences = {
   "What exactly?": "¿Qué exactamente?",
   "Ask": "Preguntar",
   "Ask both": "Preguntar a las dos",
+  "Read on": "Seguir leyendo", // not read yet
   "{1}:": "{1}:",
   "two other websites": "otras dos páginas web",
   "Shall I ask about it?": "¿Pregunto por eso?", // not read yet
