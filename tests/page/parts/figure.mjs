@@ -114,9 +114,9 @@ export function figurePart(world) {
     scrolls: async (page) => { await page.mouse.move(400, 200); await page.mouse.wheel(0, 300); },
     "opens what was asked": (page) => page.locator("#asked").press("Enter"),
   };
-  for (const [what, goesOn] of Object.entries(GOES_ON)) {
+  for (const [i, [what, goesOn]] of Object.entries(GOES_ON).entries()) {
     test(`nobody is moved who ${what} while the guide thinks, and a button leads to the figure`, async (t) => {
-      const page = await openAt(t, world.sites, IN_FRONT["the cards of other websites"]), words = `Hm, and what else have you got there, my dear one who ${what}?`, held = gate({ tool: "website_compare", input: { by: "women and men", question: "knee-kneel" } });
+      const page = await openAt(t, world.sites, IN_FRONT["the cards of other websites"]), words = `Hm, and what else have you got there, my dear number ${"x".repeat(i + 1)}?`, held = gate({ tool: "website_compare", input: { by: "women and men", question: "knee-kneel" } });
       world.sites.model.when(words, ({ last, tools }) => (last.role !== "tool" && tools.includes("website_compare") ? held.step() : { text: "That is all." }));
       await send(page, words);
       await page.locator("#guide .doing").waitFor();
