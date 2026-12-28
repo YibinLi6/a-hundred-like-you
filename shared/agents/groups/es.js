@@ -16,6 +16,17 @@ export default {
     cáncer
     parkinson
     ictus`,
+  // not read yet
+  denied: "sin/ni @ill | no tengo/tiene/tenía/padezco/padece/hay @ill | nunca he/ha tenido @ill | nunca tuve/tuvo @ill",
+  ofOthers: `trabajo/trabaja/trabajaba/colaboro/colabora con/para @people | trabajo/trabaja/trabajaba en/como … @people | cuido/cuida/cuidaba/atiendo/atiende/atendía/ayudo/ayuda/ayudaba/enseño/enseña a/de @people | enfermero/enfermera/cuidador/cuidadora/voluntario/voluntaria/profesor/profesora/médico/médica/terapeuta de/para/con @people
+    en mi/su/nuestra/la familia | de familia | antecedentes/historia/historial familiar/familiares | @kin murió/falleció/murieron/fallecieron | murió/falleció/murieron de`,
+  remembered: "@kin tenía/tenían/padecía/padecían/tuvo/tuvieron/sufría @lasting | @kin también/ya/siempre tenía/tenían/tuvo @lasting | @kin sufría/sufrían/padecía de/del @lasting",
+  getsJoint: "necesita/necesitaba/operan/operarán/operaron/operarse/opera",
+  people: `personas/gente/pacientes/niños/niñas/adultos/adultas/mayores/ancianos/ancianas/alumnos/alumnas/residentes/usuarios/discapacitados/minusválidos/diabéticos/enfermos | hombres/mujeres con | otras/muchas/estas/esas personas | muchos/otros pacientes/niños/adultos`,
+  kin: "madre/padre/padres/abuelos/hermanos/hermanas/mamá/papá/abuela/abuelo/tía/tío/hermana/hermano/suegra/suegro/marido/esposo/esposa/hijo/hija/prima/primo/amiga/amigo/vecina/vecino",
+  lasting: "diabet*/corazón/cardíac*/hipertens*/asma/asmátic*/epoc/parkinson | tensión/presión alta | del corazón",
+  turn: "pero/aunque/mientras | y/e yo/tengo/tiene/padezco/padece/sufro/sufre/soy/estoy/necesito/necesita",
+  goesOn: "@ill",
   aged: `más/menos/mayores/menores/mayor/menor de @n | @n años | @n o más/menos | por encima/debajo de @n | personas/gente/pacientes/mujeres/hombres mayor/mayores/anciana/anciano/ancianas/ancianos/joven/jóvenes/viejas/viejos
     ancian*/jubilad*/octogenari*/pensionistas | tercera edad | mi/su/nuestra/esa/misma edad | por edad/edades`,
   likeMe: "como yo/nosotros/nosotras/él/ella/mi/mí/usted | parecid* a mí/mi/ella/él | en mi/su/nuestra/misma situación/caso/estado/lugar | igual/igualmente que yo | mi caso/situación",

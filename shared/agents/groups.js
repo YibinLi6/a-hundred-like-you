@@ -7,6 +7,11 @@
 //
 //   woman, man, disabled, anxious        what is counted for some questions
 //   ill                                  each line of it is one illness, and they are counted
+//   denied, ofOthers, remembered         beside one of these an illness or a disability is not their own: it may be denied
+//                                        with the one before it, it runs in the family, or it is said of people they work
+//                                        for. Whoever only "had" what nobody gets rid of is not who gets the new joint,
+//                                        unless a phrase of getsJoint says so. Only in the languages of the page. In English
+//                                        facts.js knows it
 //   cant, whoCant                        how it is today: they can't do what the question is about.
 //                                        "How many can't?" says nothing about today. "Women who
 //                                        can't" does, and so does "How many couldn't before?"
@@ -84,8 +89,11 @@ const inEnglish = (text, question, words) => ({ ...factsIn(text, question, words
 function factsOf(text, lines, { question, words, code }) {
   const sentences = sentencesIn(text);
   const readings = sentences.map((sentence) => new Reading([sentence], lines));
+  const besides = ["denied", "ofOthers", readings.some((one) => one.mentions("getsJoint")) ? "" : "remembered"];
   const says = (line) => readings.some((reading) => reading.says(line));
-  const yesOrNo = (line) => (says(line) ? "yes" : readings.some((reading) => reading.mentions(line)) ? "no" : null);
+  const isDenied = (line) => readings.some((reading) => reading.mentions(line) && !reading.says(line));
+  const yesOrNo = (line) =>
+    readings.some((reading) => reading.says(line, { besides })) ? "yes" : isDenied(line) ? "no" : null;
   const found = {
     now: sentences.some((sentence) =>
       sentence
@@ -96,7 +104,7 @@ function factsOf(text, lines, { question, words, code }) {
       : null,
     disability: yesOrNo("disabled"),
     sex: says("woman") ? "woman" : says("man") ? "man" : null,
-    conditions: conditionsIn(sentences, lines),
+    conditions: conditionsIn(sentences, lines, besides),
     anxious: yesOrNo("anxious"),
   };
   return Object.fromEntries(Object.entries(found).filter(([, value]) => value));
@@ -110,9 +118,11 @@ function isToday(clause) {
   );
 }
 
-function conditionsIn(sentences, lines) {
+function conditionsIn(sentences, lines, besides) {
   const illnesses = lines.ill
     .split(/\s*\n\s*/)
-    .filter((one) => sentences.some((sentence) => new Reading([sentence], { ...lines, one }).says("one"))).length;
+    .filter((one) =>
+      sentences.some((sentence) => new Reading([sentence], { ...lines, one }).says("one", { besides })),
+    ).length;
   return illnesses > 1 ? "2+" : illnesses ? "1" : null;
 }
