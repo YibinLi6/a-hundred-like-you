@@ -37,7 +37,9 @@ class InventedAgents extends Emitter {
 }
 
 async function open(...words) {
-  const { visit } = await openVisit(), agents = new InventedAgents(), story = new Story({ visit, agents });
+  const { visit, count } = await openVisit(), agents = new InventedAgents();
+  count.regions = [{ id: "north" }];
+  const story = new Story({ visit, agents });
   const says = (one) => { agents.say("visitor", one); visit.say(one); };
   words.forEach(says);
   return { visit, agents, story, says };
@@ -73,6 +75,7 @@ test("with an AI the story has every hand in its order, and what the AI made up 
   assert.deepEqual(heard.made.read.refused.map(({ quote }) => quote), ["run a marathon"]);
   assert.ok(tapped.answered >= 2);
   assert.equal(counted.question, "knee-kneel");
+  assert.equal(counted.region, "north", "one that the figure was added up from");
   assert.equal(told.steps[6].ms, 400);
   assert.equal(looked.entry.what, "What helps people kneel?");
   assert.deepEqual(filled.struck, [{ text: "87%", why: "a percentage without a source" }]);

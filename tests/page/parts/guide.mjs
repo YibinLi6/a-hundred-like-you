@@ -265,8 +265,8 @@ export function guide(world) {
 
   test("an answer in Arabic begins on the right, and an English one with Arabic in it on the left", async (t) => {
     const { model } = world.sites, side = (page) => page.locator("#guide .sub[dir]").evaluate((one) => getComputedStyle(one).direction);
-    model.when("شكرا جزيلا لك على كل هذا", () => ({ text: "عفوا، أنا هنا إذا احتجت إلى شيء آخر." }));
     model.when("Thank you for your help with my garden.", () => ({ text: "You are welcome. In Arabic that is “عفوا”." }));
+    model.when("شكرا جزيلا لك على كل هذا", () => ({ text: "عفوا، أنا هنا إذا احتجت إلى شيء آخر." })); // the later one counts: both are in the request
     const page = await openPage(t, world.sites, { kept: visitWith(["knee-kneel"]), place: KNEELING });
     for (const [words, begins, answer] of [["Thank you for your help with my garden.", "ltr", /عفوا/], ["شكرا جزيلا لك على كل هذا", "rtl", /احتجت/]]) {
       await tell(page, words);

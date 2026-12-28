@@ -125,7 +125,7 @@ export function openVoice(page, { base, saved = null }) {
     card,
     // The lists are true without the story.
     story: {
-      get length() { return page.story.notes.length + agents.transcript.length; }, load: () => import("./story.js").then(({ styles }) => styles()).catch(() => null),
+      get length() { return page.story.notes.length; }, load: () => import("./story.js").then(({ styles }) => styles()).catch(() => null),
       draw: () => import("./story.js").then(({ drawStory }) => drawStory(page, { card })).catch(() => null),
     },
     desks: {

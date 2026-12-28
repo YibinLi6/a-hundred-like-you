@@ -24,7 +24,8 @@ const isOver = ({ reply, failed }) => Boolean(reply || failed);
  *   { read }       what the page made of a proposal, or of the words without one: { goals, refused, by }, see Visit
  *   { chosen }     the goals that the visitor has tapped, so far: [{ id, question }]
  *   { tapped }     how many questions about themselves they have answered and skipped, so far: { answered, skipped }
- *   { counted }    a figure that was counted for them: { question, share, people, desks, isLikeThem }
+ *   { counted }    a figure that was counted for them: { question, share, people, desks, region, isLikeThem }, where region
+ *                  is the id of one that is in it
  *   { decided }    their yes or no to what the guide offered to ask: see VisitAgents
  *   { allowed }    their yes or no to a request that an AI has written, or that nobody had offered
  *   { back }       that they have answered what a desk asked back with its entry `id`: { id, question, isSent }
@@ -88,7 +89,8 @@ export class Story {
     for (const { id: question } of this.#visit.counted()) {
       if (since.some(({ counted }) => counted?.question === question)) continue;
       const { answer, step } = this.#visit.shown(question), { people, share } = answer.steps[step] ?? answer.everyone;
-      if (people > 0) this.#note({ counted: { question, share, people, desks: answer.desks, isLikeThem: step !== "everyone" } });
+      const { id: region } = this.#visit.count.regions.find((one) => !answer.regions.leftOut.some(({ id }) => id === one.id)) ?? {};
+      if (people > 0) this.#note({ counted: { question, share, people, desks: answer.desks, region, isLikeThem: step !== "everyone" } });
     }
   }
 

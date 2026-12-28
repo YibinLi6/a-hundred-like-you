@@ -139,9 +139,9 @@ function wordForWord({ entry, made }, page, card) {
 
 /** What another website was sent, what it sent, and what it never got. */
 function exchangeWith({ entry }, page) {
-  const { what, reply, from, byCode } = entry, { answered = 0 } = page.story.notes.findLast(({ tapped }) => tapped)?.tapped ?? {};
+  const { what, reply, from, byCode } = entry, hasAnswered = page.visit.snapshot().taps.some(([, value]) => value !== null);
   const wrote = page.voice.agents.transcript.filter(({ who, text }) => who === "visitor" && !what.includes(text));
-  const kept = [answered > 0 && t`your answers to the short questions`, wrote.length > 0 && t`the rest of what you wrote`].filter(Boolean);
+  const kept = [hasAnswered && t`your answers to the short questions`, wrote.length > 0 && t`the rest of what you wrote`].filter(Boolean);
   return more(t`Word for word`,
     from && line(byCode ? t`This page asked at its address for other websites:` : t`This page fetched the file that describes its agents:`, SPACE, link(new URL(from).href)),
     headed(ASKED_WORDS.ai.out, exactly(what)),
@@ -150,8 +150,8 @@ function exchangeWith({ entry }, page) {
 }
 
 /** One of the files that a figure was added up from. */
-function fileOf({ question }, page) {
-  const there = page.asked().find(({ ok }) => ok), region = there && page.visit.count.regions.find(({ id }) => id === there.id);
+function fileOf({ question, region: known }, page) {
+  const region = page.visit.count.regions.find(({ id }) => id === known);
   return region && more(t`Where the figures come from`,
     line(t`The desks of ${t(region.name)}, all in one file:`, SPACE, link(new URL(`bundles/${question}.bin`, `${region.origin}/`).href)),
     line(t`Adding them up needs no AI. The desks have agents, too, for questions in words.`));

@@ -4,9 +4,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { tabTo } from "../helpers/ears.mjs";
+import { gate } from "../helpers/model.mjs";
 import { openSlips } from "../helpers/offers.mjs";
 import { visitWith } from "../helpers/visits.mjs";
-import { caption, openPage, scene, textOf, write } from "../helpers/window.mjs";
+import { openPage, scene, textOf, write } from "../helpers/window.mjs";
 import { answered } from "./walk.mjs";
 
 const STORY = "dialog.asked[open] .story", KNEELING = { scene: "answer", question: "knee-kneel" };
@@ -26,7 +27,10 @@ export function story(world) {
 
   test("the story names each hand, and next to an AI's own words stands what the page made of them", async (t) => {
     const words = "I live alone, two doors from the mill.", thanks = "Thank you, the mill is quiet today.";
-    world.sites.model.when(words, ({ last }) => (String(last.content).includes(thanks) ? { text: "[count:knee-kneel] of 100 people could kneel, and 87% of them were happy." } : null));
+    const reading = gate({ text: "[count:knee-kneel] of 100 people like you could kneel. 87% of them were happy with it." });
+    let begins;
+    const hasBegun = new Promise((resolve) => { begins = resolve; });
+    world.sites.model.when(thanks, () => { begins(); return reading.step(); });
     const page = await openPage(t, world.sites, { kept: kept(words, { told: [["alone", "I live alone"]] }), place: KNEELING });
     await answered(page);
     await openSlips(page);
@@ -34,27 +38,31 @@ export function story(world) {
     await scene(page, "found");
     await write(page, thanks);
     await page.locator("#guide-box").press("Enter");
-    await caption(page);
+    await hasBegun;
     const { origins } = world.sites, sent = [];
     page.on("request", (request) => sent.push(new URL(request.url()).origin));
     await openStory(page);
     assert.deepEqual([...new Set(sent)].filter((origin) => origin !== origins.main), [], "to tell it nobody else is asked");
 
-    await page.locator(`${STORY} .step s`).waitFor(); // also when it was opened while the guide still spoke
+    // Whoever has opened it while the guide is still answering sees the answer come.
+    assert.equal(await page.locator(`${STORY} .step.by-page s`).count(), 0);
+    reading.open();
+    await page.locator(`${STORY} .step.by-page s`).waitFor();
     const all = await steps(page), at = (pattern) => all.findIndex((one) => pattern.test(one));
     const order = [/^You I live alone, two doors/, /^This page .*Added up 256 hospital desks and found [\d,]+ people like you\. \d+ of 100 people like you could kneel/, /^You Said yes to both letters\./,
       /^The recovery desk, an AI on another website(, [\d.]+ seconds)? Brought \d+ of its \d+ cards\./, /^The evidence desk, an AI on another website/, /^You Thank you, the mill/,
       /^Guide, an AI(, [\d.]+ seconds)? Answered in its own words\./, /^This page .*87%.* Crossed out: a percentage without a source\./].map(at);
     assert.ok(!order.includes(-1) && order.every((place, i) => i === 0 || place > order[i - 1]), `${order}\n${all.join("\n")}`);
 
-    const read = JSON.stringify(world.sites.model.askedAbout(words));
+    const read = JSON.stringify([words, thanks].flatMap((said) => world.sites.model.askedAbout(said)));
+    assert.ok(read.includes(thanks));
     for (const told of ["Added up", "tap.", "Said yes", "10,068"]) assert.ok(!read.includes(told), `an AI was given a line of the story: ${told}`);
 
     const byGuide = page.locator(`${STORY} .step.by-ai`).last();
     await byGuide.locator("summary").press("Enter");
-    assert.match((await byGuide.locator("pre").innerText()), /^\[count:knee-kneel\] of 100 people could kneel, and 87%/);
+    assert.match((await byGuide.locator("pre").innerText()), /^\[count:knee-kneel\] of 100 people like you could kneel\. 87%/);
     const made = byGuide.locator(".proof > p").first();
-    assert.match(await made.innerText(), /^\d+ of 100 people could kneel/);
+    assert.match(await made.innerText(), /^\d+ of 100 people like you could kneel/);
     assert.equal(await made.locator("s").innerText(), "87%");
 
     // Each address there is one that this page has fetched, and it still has something.
