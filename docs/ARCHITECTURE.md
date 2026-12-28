@@ -469,7 +469,7 @@ yes to several requests at once, and no agent takes part in any of them:
 | Asked | What goes out | What comes back | What the page takes from it |
 | --- | --- | --- | --- |
 | recovery and evidence desk, bridge read `plan_months` | `{ about }`: one sentence that code wrote (`sites/main/js/fridge-plan.js`) from the joint, what they told of their life and their goals | `{ report, lines: [{ when, ref, do: { en, es, zh }, link }] }`. `report` is a finished text for an agent of any other site | which lines fit. The words of a line come from the desk's `plan.json`, checked against `epoch.json` |
-| Sow Clock, bridge read `get_crop_catalog`, only for a garden and a goal to kneel | nothing but the request for its list | the list of its plants | at most three names that the page knows, of plants that are sown outdoors after the last frost. No other word of it gets onto the page |
+| Sow Clock, bridge read `get_crop_catalog`, only for a garden and a goal to kneel | nothing but the request for its list | the list of its plants | at most three plants that the page knows, by our names for them, for the month in which the visitor may kneel again. No word of the list gets onto the page |
 | the regions of the hospitals | nothing about the visitor, as for every answer | tables | the count for the first goal |
 
 One file chooses the lines on both desks, `shared/agents/plan.js`: what somebody told comes before what is
@@ -480,6 +480,17 @@ other sites can call it all the same, on `/bridge/action-bridge.html` of either 
 answer within 12 seconds is left out. `agents.log` holds each request with `byCode`: `alone`. The page keeps
 the request together with what came back. When a goal, the joint or what they told changes, the request is
 another one, and the page is empty again.
+
+**What can be sown once a new knee may kneel again.** The block beside the advice on kneeling, the guide and the page
+for the fridge share one asker (`sites/main/js/page/sow-clock.js`). It asks Sow Clock's bridge for `get_crop_catalog`
+with `{}`, once in a visit, waits five seconds at most, and keeps what it read in `agents.log`. No agent takes part.
+`sites/main/js/sow-clock.js` reads three fields of the 13 plants that it knows: the id, the weeks from the last spring
+frost in which it is sown outdoors, and the days until the first harvest. Each has to be of its kind and within reason,
+or the plant is left out. The list knows no months. We take April for what goes in before the last frost, and May and
+June for what has to wait for it: on average the last air frost in the south of England comes
+[before the end of April](https://www.metoffice.gov.uk/blog/2026/why-frost-can-still-occur-in-late-spring), and further
+north well into May. When the question is typed, `errands.js` finds the month, the guide offers to ask, and a typed yes
+is as good as the tap.
 
 **Whether a study still stands.** A visitor can have the studies behind the cards looked up at CiteGuard,
 another team's website: beside the page for the appointment, on each card of the evidence desk, by asking the

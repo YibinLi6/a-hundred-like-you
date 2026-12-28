@@ -77,6 +77,11 @@ export default {
   whichMonth: "Which month do you mean?",
   byThen: (planned, then) => `After an operation in ${planned}, people can try kneeling in ${then} at the earliest.`,
   askAgain: { knee: "When can people try kneeling on a new knee?", hip: "When can people do gardening again with a new hip?" },
+  askSowClock: "Sow Clock, another team's website, has a list of what can be sown when, and only the request for it goes there. Shall I ask it?",
+  isAskingSowClock: "I'm asking Sow Clock.",
+  sown: (month, isBefore, plants) => `For ${month}, ${isBefore ? "before" : "after"} the last frost, Sow Clock's list has these, with the days until the first harvest: ${plants.join(", ")}.`,
+  plant: (name, from, to) => `${name} (${from} to ${to})`,
+  plants: { "bush-bean": "beans", sunflower: "sunflowers", basil: "basil", zucchini: "courgettes", cucumber: "cucumbers", pumpkin: "pumpkins", "sweet-corn": "sweetcorn", pea: "peas", carrot: "carrots", lettuce: "lettuce", radish: "radishes", spinach: "spinach", kale: "kale" },
 
   helpNow: "If anyone is in danger right now, call 999 (outside the UK, your own emergency number), or 111 if you are not sure. If you need someone to talk to, call Samaritans on 116 123, free, day and night.",
   whatThisIs: "This page shows how it went for people in England who had a new hip or knee. Tell me what you want to be able to do again, and see how many of 100 people like you could.",

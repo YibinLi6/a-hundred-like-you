@@ -18,6 +18,7 @@ import { aboutDesks, ASKED, askedOne, asking, nameOf, whileAsking } from "./aski
 import { isReply, replyRef } from "./found.js";
 import { askForHospital } from "./hospital.js";
 import { offers } from "./offers.js";
+import { askGarden } from "./sowing-asked.js";
 import { byGuide } from "./still-stands.js";
 
 const DOING = {
@@ -67,7 +68,10 @@ export function openVoice(page, { base, saved = null }) {
   const agents = new GuideAgents({
     visit, base,
     // The partner sites may open later than the agents.
-    partners: { deskNetwork: (hospital) => visit.partners.deskNetwork(hospital), siteOf: (host, hospital) => visit.partners?.siteOf(host, hospital) },
+    partners: {
+      deskNetwork: (hospital) => visit.partners.deskNetwork(hospital), siteOf: (host, hospital) => visit.partners?.siteOf(host, hospital),
+      cards: async (desk) => (await page.partners()).cards(desk),
+    },
   });
 
   agents.onStage = () => page.places.now.refs ?? [];
@@ -88,11 +92,11 @@ export function openVoice(page, { base, saved = null }) {
   let shownOnce = false; // the settings are offered once, not after every message
 
   /** What came before something went wrong, and the AI settings, where they help on. */
-  function waysOn({ error, studies }) {
+  function waysOn({ error, studies, sowing }) {
     const open = (name) => el("button", { class: "btn small line", type: "button", onClick: () => setup.open() }, name);
     const known = later.length > 0 && toCards(later);
     if (FOR_SETTINGS.includes(error.code)) return [known, open(t`AI settings`)];
-    if (error.code !== "no-ai" || shownOnce || agents.off || studies) return known;
+    if (error.code !== "no-ai" || shownOnce || agents.off || studies || sowing) return known;
     shownOnce = true;
     return [known, open(t`Set up the AI guide`)];
   }
@@ -148,6 +152,7 @@ export function openVoice(page, { base, saved = null }) {
     if (!answers) {
       page.afterTurn(turn);
       if (turn.studies) byGuide(page, turn, turn.error && waysOn(turn));
+      else if (turn.sowing) askGarden(page, turn, turn.error && waysOn(turn));
       else if (later.length > 0 && turn.ok && !turn.error) guide.show(parts, { ways: [toCards(later)] });
       else if (isOnStage() && sent.some(isReply)) guide.hush(); // it stands there large, and whole
       if (note) late = { parts, say: () => translated(parts, note) };

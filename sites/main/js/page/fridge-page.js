@@ -15,7 +15,7 @@ import { calm, el, fill } from "../../ui/dom.js";
 import { tell } from "../../ui/ears.js";
 import { capital, inEnglish, list, SPACE, spokenNow, t, together } from "../../ui/translate.js";
 import { operationMonth } from "../errands.js";
-import { isForNow, knownOf, namesOf, plantsIn, requestFor, rowsOf, sayPlants, suffixOf } from "../fridge-plan.js";
+import { isForNow, knownOf, requestFor, rowsOf, sayPlants, suffixOf } from "../fridge-plan.js";
 import { learnLife } from "../life.js";
 import { pageOf } from "./asking.js";
 import { atFridge, inRow } from "./fridge-people.js";
@@ -28,8 +28,8 @@ import { DESKS, MY_JOINT } from "./wording.js";
 
 /** So long a website has time to answer, in milliseconds. The page is good without it. */
 const PATIENCE = 12_000;
-/** What we call on the bridges of the others. */
-const PLAN = "plan_months", CATALOGUE = "get_crop_catalog";
+/** What we call on the bridges of our two desks. */
+const PLAN = "plan_months";
 const MONTHS = 12;
 
 /** So many empty lines a row has before anything stands in it. */
@@ -134,11 +134,8 @@ export function fridgePage(page, { section, kitchen, words }) {
     return plans[one.who].map(nameOfLine).filter((name) => theirs.has(name));
   }
 
-  async function askGarden(one) {
-    const { reply, entry } = await send(one, CATALOGUE, {}, CATALOGUE), plants = plantsIn(reply);
-    entry.reply = { text: namesOf(plants), shown: [] };
-    return plants;
-  }
+  /** Its list is the same for everybody. If they have asked for it already, it is here (sow-clock.js). */
+  const askGarden = async () => await page.sowClock.ask() !== null;
 
   /** The answer of people like them. It is counted as for the page with that answer, and nothing about them goes out. */
   async function count() {
@@ -210,8 +207,8 @@ export function fridgePage(page, { section, kitchen, words }) {
   }
 
   function gardenLine(when) {
-    const { garden } = said();
-    return garden?.length > 0 ? { id: `garden ${when !== null}`, who: "garden", text: sayPlants(garden, when), by: clock.name, link: clock.page } : null;
+    const { plants } = page.sowClock, text = said().garden && plants && sayPlants(plants, when?.month);
+    return text ? { id: `garden ${inEnglish(text)}`, who: "garden", text, by: clock.name, link: clock.page } : null;
   }
 
   function countLine() {

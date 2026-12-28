@@ -4,10 +4,11 @@
 import assert from "node:assert/strict";
 import { after, describe, test } from "node:test";
 import { load } from "./helpers/source.mjs";
-import { close, model, openPage, overBridges, takeOffline } from "./helpers/web.mjs";
+import { askAgents, close, model, openPage, overBridges, takeOffline } from "./helpers/web.mjs";
 
 const { learn, sentencesIn } = await load("sites/main/js/sentences.js");
 
+askAgents();
 after(close);
 
 const LIFE = "I want to kneel in my garden again after a new knee. I live alone.";

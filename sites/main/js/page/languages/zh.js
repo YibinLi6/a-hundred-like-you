@@ -924,8 +924,25 @@ const sentences = {
   "What could I sow once I may kneel again?": "等我可以重新跪下时，能播种什么？",
   "What could my {1} sow once kneeling is allowed again?": "等我{1}可以重新跪下时，能播种什么？",
   "Month of the operation": "手术的月份",
-  "It asks the recovery desk first, and then {1}, a website of another team in this challenge.": "它先问我们的康复网页，再问{1}，那是参加这次比赛的另一个团队的网站。",
-  "{1} says what can be sown around the last spring frost, and how many days it takes until the first harvest. It is a website of another team in this challenge. We don't run it and haven't checked it.": "{1}会告诉您，春季最后一次霜冻前后可以播种什么，要多少天才有第一次收获。它是参加这次比赛的另一个团队的网站，不由我们管理，我们也没有检查过。",
+  "{1} has nothing on its list for {2}. The list is about what goes in around the last spring frost.": "{1}的清单里没有{2}可以播种的植物。那份清单讲的是春季最后一次霜冻前后播种什么。", // not read yet
+  "It is a website of another team in this challenge. We don't run it and haven't checked it.": "它是参加这次比赛的另一个团队的网站，不由我们管理，我们也没有检查过。", // not read yet
+  "Asking Sow Clock.": "正在问Sow Clock。", // not read yet
+  "{1} didn't answer just now. Its page may open all the same.": "{1}刚才没有回答。它的网页也许仍然能打开。", // not read yet
+  "Ask once more": "再问一次", // not read yet
+  "Ask Sow Clock": "问Sow Clock", // not read yet
+  "{1} has a list of what can be sown when.": "{1}有一份清单，列出什么时候可以播种什么。", // not read yet
+  "Nothing about you goes there, only the request for its list.": "关于您的情况什么都不会发过去，发过去的只有索取清单的请求。", // not read yet
+  "To sow in {1}, before the last frost": "{1}可以播种的，在最后一次霜冻之前", // not read yet
+  "To sow in {1}, after the last frost": "{1}可以播种的，在最后一次霜冻之后", // not read yet
+  "This is from the list of {1}, another team's website, with the days until the first harvest. The quickest comes first.": "这来自{1}的清单，它是另一个团队的网站。天数是到第一次收获为止，长得最快的排在最前面。", // not read yet
+  "{1} days": "{1}天", // not read yet
+  "{1} to {2} days": "{1}到{2}天", // not read yet
+  "ready in {1}": "{1}收获", // not read yet
+  "ready in {1} or {2}": "{1}或{2}收获", // not read yet
+  "ready between {1} and {2}": "{1}到{2}之间收获", // not read yet
+  "The months of the harvest are our own sum, for seeds sown in the middle of {1}.": "收获的月份是我们自己算的，按{1}中旬播种计算。", // not read yet
+  "We don't run Sow Clock and haven't checked its list.": "Sow Clock不由我们管理，它的清单我们也没有检查过。", // not read yet
+  "Courgettes are called “Zucchini” there.": "西葫芦在那里叫“Zucchini”。", // not read yet
   "What came back": "收到的回答",
   "Another website has answered.": "另一个网站已经回答。", // not read yet
   "Two other websites have answered.": "另外两个网站已经回答。", // not read yet
@@ -1418,7 +1435,14 @@ const sentences = {
   "cucumbers": "黄瓜", // not read yet
   "pumpkins": "南瓜", // not read yet
   "sweetcorn": "甜玉米", // not read yet
+  "peas": "豌豆", // not read yet
+  "carrots": "胡萝卜", // not read yet
+  "lettuce": "生菜", // not read yet
+  "radishes": "樱桃萝卜", // not read yet
+  "spinach": "菠菜", // not read yet
+  "kale": "羽衣甘蓝", // not read yet
   "After the last frost, sow {1}.": "最后一次霜冻之后，播种{1}。", // not read yet
+  "Before the last frost, sow {1}.": "最后一次霜冻之前，播种{1}。", // not read yet
   "In May or June, sow {1}.": "5月或6月，播种{1}。", // not read yet
   "Ask one website": "问一个网站", // not read yet
   "Ask two websites": "问两个网站", // not read yet

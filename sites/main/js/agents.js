@@ -18,6 +18,7 @@ import { showReply } from "./replies.js";
 import { requestForDesk } from "./requests.js";
 import { comparisonAsked, deskAskedFor, figureSaid, findsGoals, isAWish, isForADesk, knownAnswer, latestWords, prepareFigure, questionBesides, questionIn, toolNeeded, toolsFor, toolsWanted, wishIn } from "./route.js";
 import { learn, named, sentencesIn, withTheTaps } from "./sentences.js";
+import { listIn } from "./sow-clock.js";
 import { StudiesAsked } from "./studies-asks.js";
 
 // Without an example to copy: a small model sends the example.
@@ -36,7 +37,8 @@ const NOTHING_NEW = { emergency: "no", joint: "not said", goals: [], unasked: []
 /**
  * It has two more events than the others: "offers", when the guide offers to ask something else, and "asks-back", when
  * there is news about what a desk asks back. A turn has one more part when the guide has offered to have studies looked
- * up: `studies`, as StudiesAsked.next() returns it.
+ * up: `studies`, as StudiesAsked.next() returns it. And it has one when the guide has offered to ask Sow Clock for its
+ * list: `sowing`, as Neighbours.offer has it.
  */
 export class VisitAgents extends Agents {
   #visit;
@@ -57,7 +59,7 @@ export class VisitAgents extends Agents {
   onStage = () => []; // the references of the cards that the page shows large just now
 
   /** base is the address of the page's folder, partners an open Partners. neighbours are the other teams' websites. */
-  constructor({ visit, base = new URL("./", document.baseURI).href, partners = visit.partners, neighbours = new Neighbours(visit, { base }) }) {
+  constructor({ visit, base = new URL("./", document.baseURI).href, partners = visit.partners, neighbours = new Neighbours(visit, { base, cards: partners?.cards && ((desk) => partners.cards(desk)), plants: () => listIn(this.log) }) }) {
     const toolNotes = { ...TOOL_NOTES }, slots = { guide: ["my_hospital_desk"] };
     const requests = {
       my_hospital_desk: (request) => requestForHospital(visit, request),
@@ -304,6 +306,7 @@ export class VisitAgents extends Agents {
     const turn = await super.send(text, options);
     turn.studies = this.#studies.next(turn.text);
     if (turn.urgent) visit.reword(turn.urgent.rest);
+    if (turn.ok || turn.byWords) turn.sowing = this.#neighbours.offer;
     if (this.#neighbours.finish()) return turn;
     if (visit.goals.length || things() > before || !turn.ok || turn.urgent || turn.byWords || turn.asked || callsForHelp(turn.text)) return turn;
     // The AI answered and put nothing on the page. If the words leave no doubt, the page does.
@@ -345,6 +348,8 @@ export class VisitAgents extends Agents {
     const visit = this.#visit, before = visit.goals.length;
     await this.#learn(words);
     this.#offers.notice(words);
+    if (!this.#neighbours.isOn) await this.#neighbours.read(words, { onlyByCode: true });
+    if (this.#neighbours.isOn && this.#neighbours.says) return this.#neighbours.says.text;
     const onStudies = this.#studies.answer(this.#named, this.onStage()); // before "Can I trust it?" is taken for trust in the knee
     if (onStudies) return onStudies;
     if (this.#isWish) visit.matchWords(words);
@@ -374,6 +379,11 @@ export class VisitAgents extends Agents {
   /** What CiteGuard, another team's website, has found about some studies, in the words of the guide. */
   toldOf(studies) {
     return this.#studies.told(studies);
+  }
+
+  /** What Sow Clock's list has for a month, in the words of the guide, or that no answer came: `sowing` is that part of a turn. */
+  toldOfSowing(sowing) {
+    return this.#neighbours.told(sowing);
   }
 
   inEnglish() {

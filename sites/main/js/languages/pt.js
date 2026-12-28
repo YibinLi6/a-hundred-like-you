@@ -106,6 +106,11 @@ export default {
   whichMonth: "A que mês se refere?",
   byThen: (planned, then) => `Depois de uma operação em ${planned}, só a partir de ${then} se pode experimentar ajoelhar.`,
   askAgain: { knee: "Quando se pode experimentar ajoelhar com um joelho novo?", hip: "Quando se pode voltar a fazer jardinagem com uma anca nova?" },
+  askSowClock: "O Sow Clock, o site de outra equipa, tem uma lista do que se pode semear em cada altura, e para lá vai apenas o pedido dessa lista. Quer que eu pergunte?", // not read yet
+  isAskingSowClock: "Estou a perguntar ao Sow Clock.", // not read yet
+  sown: (month, isBefore, plants) => `Para ${month}, ${isBefore ? "antes" : "depois"} da última geada, a lista do Sow Clock tem isto, com os dias até à primeira colheita: ${plants.join(", ")}.`, // not read yet
+  plant: (name, from, to) => `${name} (${from} a ${to})`, // not read yet
+  plants: { "bush-bean": "feijão", sunflower: "girassóis", basil: "manjericão", zucchini: "curgetes", cucumber: "pepinos", pumpkin: "abóboras", "sweet-corn": "milho doce", pea: "ervilhas", carrot: "cenouras", lettuce: "alface", radish: "rabanetes", spinach: "espinafres", kale: "couve kale" }, // not read yet
 
   helpNow: "Se alguém está em perigo agora, ligue para o 999 (fora do Reino Unido, para o seu número de emergência), ou para o 111 se não tiver a certeza. Se precisa de falar com alguém, ligue para os Samaritans, 116 123, grátis, dia e noite.",
   whatThisIs: "Esta página mostra como correu com pessoas em Inglaterra que receberam uma anca ou um joelho novo. Diga-me o que quer voltar a conseguir fazer, e veja quantas em 100 pessoas em situação parecida o conseguiam.",

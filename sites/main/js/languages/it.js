@@ -106,6 +106,11 @@ export default {
   whichMonth: "Quale mese intende?",
   byThen: (planned, then) => `Dopo un'operazione a ${planned}, si può provare a inginocchiarsi non prima di ${then}.`,
   askAgain: { knee: "Quando si può provare a inginocchiarsi con un ginocchio nuovo?", hip: "Quando si può tornare a fare giardinaggio con un'anca nuova?" },
+  askSowClock: "Sow Clock, il sito di un altro gruppo, ha un elenco di ciò che si può seminare nei vari periodi, e lì va solo la richiesta di quell'elenco. Devo chiederglielo?", // not read yet
+  isAskingSowClock: "Sto chiedendo a Sow Clock.", // not read yet
+  sown: (month, isBefore, plants) => `Per ${month}, ${isBefore ? "prima dell'ultima" : "dopo l'ultima"} gelata, l'elenco di Sow Clock ha questo, con i giorni fino al primo raccolto: ${plants.join(", ")}.`, // not read yet
+  plant: (name, from, to) => `${name} (da ${from} a ${to})`, // not read yet
+  plants: { "bush-bean": "fagioli", sunflower: "girasoli", basil: "basilico", zucchini: "zucchine", cucumber: "cetrioli", pumpkin: "zucche", "sweet-corn": "mais dolce", pea: "piselli", carrot: "carote", lettuce: "lattuga", radish: "ravanelli", spinach: "spinaci", kale: "cavolo riccio" }, // not read yet
 
   helpNow: "Se qualcuno è in pericolo adesso, chiami il 999 (fuori dal Regno Unito, il suo numero di emergenza), o il 111 se non è sicuro. Se ha bisogno di parlare con qualcuno, chiami i Samaritans al 116 123, gratis, giorno e notte.",
   whatThisIs: "Questa pagina mostra com'è andata a persone in Inghilterra che hanno ricevuto un'anca o un ginocchio nuovo. Mi dica che cosa vuole poter fare di nuovo, e veda quante persone su 100 come lei ci riuscivano.",

@@ -112,6 +112,11 @@ export default {
   whichMonth: "O który miesiąc chodzi?",
   byThen: (planned, then) => `Po operacji ${IN_MONTH[planned] ?? planned} można spróbować klękać najwcześniej ${IN_MONTH[then] ?? then}.`,
   askAgain: { knee: "Kiedy można spróbować klękać na nowym kolanie?", hip: "Kiedy z nowym biodrem można znów pracować w ogrodzie?" },
+  askSowClock: "Sow Clock, strona innego zespołu, ma listę tego, co i kiedy można siać, a trafia tam tylko prośba o tę listę. Czy mam zapytać?", // not read yet
+  isAskingSowClock: "Pytam Sow Clock.", // not read yet
+  sown: (month, isBefore, plants) => `Na ${month}, ${isBefore ? "przed ostatnimi przymrozkami" : "po ostatnich przymrozkach"}, na liście Sow Clock jest to, z liczbą dni do pierwszego zbioru: ${plants.join(", ")}.`, // not read yet
+  plant: (name, from, to) => `${name} (od ${from} do ${to})`, // not read yet
+  plants: { "bush-bean": "fasola", sunflower: "słoneczniki", basil: "bazylia", zucchini: "cukinia", cucumber: "ogórki", pumpkin: "dynia", "sweet-corn": "kukurydza cukrowa", pea: "groszek", carrot: "marchew", lettuce: "sałata", radish: "rzodkiewka", spinach: "szpinak", kale: "jarmuż" }, // not read yet
 
   helpNow: "Jeśli ktoś jest teraz w niebezpieczeństwie, proszę zadzwonić pod 999 (poza Wielką Brytanią pod swój numer alarmowy) albo pod 111, jeśli nie ma pewności. Jeśli potrzebuje Pan lub Pani z kimś porozmawiać, Samaritans odbierają pod 116 123, bezpłatnie, w dzień i w nocy.",
   whatThisIs: "Ta strona pokazuje, jak było u osób w Anglii, które dostały nowe biodro lub kolano. Proszę napisać, co ma znów być możliwe, a strona pokaże, ile na 100 podobnych osób mogło to robić.",

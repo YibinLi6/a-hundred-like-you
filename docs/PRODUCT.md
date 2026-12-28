@@ -185,10 +185,17 @@ when the answer isn't there already. *Yes* sends "There are stairs at home." and
 and wrote.
 
 **It asks other teams, too.** Beside the advice on kneeling stands a question: *My operation is in March. What
-could I sow once I may kneel again?* The page works out the months, and Sow Clock, a website of another team,
-says what can still be sown then. Nothing goes there without a yes. The answer stands under that
-website's name, and code takes out what it recognises as talk about health, as figures about people or as
-orders. In unusual words some of it can still get through.
+could I sow once I may kneel again?* One tap asks Sow Clock, a website of another team, for its list of what
+can be sown when. Then the plants for that month stand there, drawn, with the days until the first harvest and
+the months in which they would be ready. Those months are our own sum, and the page says so. Nothing about the
+visitor goes there, and nothing of that website is loaded before the tap. It needs no AI, and the guide answers
+the same question when it is typed. The list is about spring, so for an operation from April to December the page
+says that there is nothing on it for the month in question.
+
+The guide can also ask the agents of other teams' websites: Sow Clock's when a single plant can be sown, and
+Endpoint Primer's what a term from research means. Such an answer stands under that website's name, and code
+takes out what it recognises as talk about health, as figures about people or as orders. In unusual words some
+of it can still get through.
 
 **Other websites can ask ours.** Any agent can put the same question to `people_like` for its own visitor,
 without a key. Our code counts in that visitor's browser. [`ASK-US.md`](ASK-US.md) says how. We tried it
@@ -204,8 +211,9 @@ The guide still offers to ask our evidence desk and our recovery desk, in the sa
 yes. A question typed for one of them goes there, too. But no agent takes part then: code on our page
 sends the words, and code on the desk's side finds the cards. *Who was asked* says so. The same way is
 taken when an AI fails after the yes, so the visitor gets an answer and not an error. The agents of other
-teams' websites need an AI, so the guide doesn't offer them then. The page for the fridge works in full:
-it asks Sow Clock for nothing but its list of plants, and code can do that.
+teams' websites need an AI, so the guide doesn't offer them then. But what can be sown once the visitor may
+kneel again needs none, and the page for the fridge works in full: for both the page asks Sow Clock for nothing but
+its list of plants, and code can do that.
 
 The desks still answer on their own pages, and a hospital's desk still asks the others. Visitors can also use
 a key of their own, which goes straight to the company it belongs to, or a model on their own computer.

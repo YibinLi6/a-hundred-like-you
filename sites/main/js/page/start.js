@@ -22,6 +22,7 @@ import { memory } from "./memory.js";
 import { pain } from "./pain.js";
 import { pictures } from "./pictures.js";
 import { Places } from "./places.js";
+import { sowClock } from "./sow-clock.js";
 import { openVoice } from "./voice.js";
 import { whose } from "./whose.js";
 import { fromMe, short } from "./wording.js";
@@ -68,6 +69,8 @@ export async function start({ stage, arrive, base, hospital = null }) {
     voice: null,
     /** Asks another team's website whether studies have been withdrawn: citeguard.js. */
     citeGuard: null,
+    /** Asks another one for its list of what can be sown when: sow-clock.js. */
+    sowClock: null,
     /** What the visitor just said, while an AI reads it. */
     hearing: "",
     /** The questions about the visitor, round by round. A new goal can bring another round. */
@@ -273,6 +276,7 @@ export async function start({ stage, arrive, base, hospital = null }) {
     if (visit.text) await learn(); // before anything is drawn, because what they wrote says whose knee it is
     page.voice = openVoice(page, { base, saved: saved?.agents });
     page.citeGuard = citeGuard(page);
+    page.sowClock = sowClock(page);
   } catch (error) {
     // A visit that an older version of this page kept may be unreadable. Then the visitor starts again.
     if (!saved) throw error;
@@ -316,6 +320,7 @@ export async function start({ stage, arrive, base, hospital = null }) {
   page.voice.agents.on("sent", keep); // "Who was asked" knows of it after a reload, too, whether or not an answer came
   page.voice.agents.on("offers", keep); // a "No" to an offer counts after a reload, too
   page.voice.agents.on("asks-back", keep);
+  page.sowClock.onChange(keep); // its list is asked for once in a visit
   // Early, so that the desks are there when the guide wants to ask one.
   (hospital === null ? page.partners() : comesFrom(hospital)).catch(() => {}).then(() => visit.restored).finally(() => {
     isRestored = true;

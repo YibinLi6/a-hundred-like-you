@@ -239,7 +239,9 @@ export function weeks(page) {
     const row = fill(el("div", { class: "weeks" }), steps.map((card) => recoveryCard(card, { fold, hasAi: agents.mode !== "none" })));
     fill(list, row);
     if (!garden) await openGarden();
-    if (garden) row.append(garden.beside(steps));
+    if (!garden) return;
+    row.append(garden.beside(steps));
+    list.append(garden.bed);
   });
   return {
     element,

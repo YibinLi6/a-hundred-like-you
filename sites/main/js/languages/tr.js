@@ -107,6 +107,11 @@ export default {
   whichMonth: "Hangi ayı kastediyorsunuz?",
   byThen: (planned, then) => `Ameliyat ${planned} ayındaysa diz çökmek en erken ${then} ayında denenebilir.`,
   askAgain: { knee: "Yeni bir dizle ne zaman diz çökmek denenebilir?", hip: "Yeni bir kalçayla ne zaman yeniden bahçe işi yapılabilir?" },
+  askSowClock: "Başka bir ekibin sitesi olan Sow Clock'ta neyin ne zaman ekilebileceğini gösteren bir liste var ve oraya yalnızca bu listenin isteği gider. Sorayım mı?", // not read yet
+  isAskingSowClock: "Sow Clock'a soruyorum.", // not read yet
+  sown: (month, isBefore, plants) => `Sow Clock'un listesinde ${month} ayı için, son dondan ${isBefore ? "önce" : "sonra"}, ilk hasada kadar geçen gün sayısıyla birlikte şunlar var: ${plants.join(", ")}.`, // not read yet
+  plant: (name, from, to) => `${name} (${from} ila ${to})`, // not read yet
+  plants: { "bush-bean": "fasulye", sunflower: "ayçiçeği", basil: "fesleğen", zucchini: "kabak", cucumber: "salatalık", pumpkin: "balkabağı", "sweet-corn": "tatlı mısır", pea: "bezelye", carrot: "havuç", lettuce: "marul", radish: "turp", spinach: "ıspanak", kale: "kara lahana" }, // not read yet
 
   helpNow: "Şu anda biri tehlikedeyse 999'u arayın (Birleşik Krallık dışında kendi acil numaranızı), emin değilseniz 111'i. Biriyle konuşmaya ihtiyacınız varsa Samaritans'ı 116 123'ten arayın, ücretsiz, gece gündüz.",
   whatThisIs: "Bu sayfa, İngiltere'de yeni bir kalça ya da diz takılan kişilerde nasıl olduğunu gösterir. Yeniden ne yapabilmek istediğinizi yazın ve size benzeyen 100 kişiden kaçının bunu yapabildiğini görün.",

@@ -85,10 +85,11 @@ three real answers.
 
 The page for the fridge was new on that day, and had the same hole in a smaller place. It asks Sow Clock for its list of
 crops, and the names stood in "Who was asked" as they came, up to 400 letters. Now only plants that we know stand there,
-by our own names for them.
+by our own names for them. Since 27 December the page also shows how long they take, so weeks and days are read too, as whole
+numbers within reason and nothing else (`tests/hostile/sow-clock.test.mjs`).
 
 ```bash
-node --test tests/hostile/words.test.mjs tests/visit/neighbours.test.mjs tests/visit/fridge.test.mjs
+node --test tests/hostile/words.test.mjs tests/hostile/sow-clock.test.mjs tests/visit/neighbours.test.mjs tests/visit/fridge.test.mjs
 ```
 
 ### 3. One yes let a stranger spend the visitor's own AI account

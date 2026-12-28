@@ -972,8 +972,25 @@ const sentences = {
   "What could I sow once I may kneel again?": "¿Qué podría sembrar cuando pueda volver a arrodillarme?",
   "What could my {1} sow once kneeling is allowed again?": "¿Qué podría sembrar mi {1} cuando pueda volver a arrodillarse?",
   "Month of the operation": "Mes de la operación",
-  "It asks the recovery desk first, and then {1}, a website of another team in this challenge.": "Primero pregunta a nuestra página sobre la recuperación, y después a {1}, una página web de otro equipo de este concurso.",
-  "{1} says what can be sown around the last spring frost, and how many days it takes until the first harvest. It is a website of another team in this challenge. We don't run it and haven't checked it.": "{1} dice qué se puede sembrar en torno a la última helada de primavera, y cuántos días pasan hasta la primera cosecha. Es una página web de otro equipo de este concurso. No la gestionamos ni la hemos revisado.",
+  "{1} has nothing on its list for {2}. The list is about what goes in around the last spring frost.": "{1} no tiene nada en su lista para {2}. La lista trata de lo que se siembra en torno a la última helada de primavera.", // not read yet
+  "It is a website of another team in this challenge. We don't run it and haven't checked it.": "Es una página web de otro equipo de este concurso. No la gestionamos ni la hemos revisado.", // not read yet
+  "Asking Sow Clock.": "Preguntando a Sow Clock.", // not read yet
+  "{1} didn't answer just now. Its page may open all the same.": "{1} no ha respondido ahora mismo. Aun así, quizá pueda abrir su página.", // not read yet
+  "Ask once more": "Preguntar otra vez", // not read yet
+  "Ask Sow Clock": "Preguntar a Sow Clock", // not read yet
+  "{1} has a list of what can be sown when.": "{1} tiene una lista de lo que se puede sembrar en cada momento.", // not read yet
+  "Nothing about you goes there, only the request for its list.": "Allí no se envía nada sobre usted, solo la petición de su lista.", // not read yet
+  "To sow in {1}, before the last frost": "Para sembrar en {1}, antes de la última helada", // not read yet
+  "To sow in {1}, after the last frost": "Para sembrar en {1}, después de la última helada", // not read yet
+  "This is from the list of {1}, another team's website, with the days until the first harvest. The quickest comes first.": "Esto viene de la lista de {1}, la página web de otro equipo, con los días hasta la primera cosecha. Lo más rápido va primero.", // not read yet
+  "{1} days": "{1} días", // not read yet
+  "{1} to {2} days": "de {1} a {2} días", // not read yet
+  "ready in {1}": "se cosecha en {1}", // not read yet
+  "ready in {1} or {2}": "se cosecha en {1} o {2}", // not read yet
+  "ready between {1} and {2}": "se cosecha entre {1} y {2}", // not read yet
+  "The months of the harvest are our own sum, for seeds sown in the middle of {1}.": "Los meses de la cosecha los hemos calculado nosotros, para semillas sembradas a mediados de {1}.", // not read yet
+  "We don't run Sow Clock and haven't checked its list.": "No gestionamos Sow Clock ni hemos revisado su lista.", // not read yet
+  "Courgettes are called “Zucchini” there.": "Allí los calabacines se llaman «Zucchini».", // not read yet
   "What came back": "Lo que llegó",
   "Another website has answered.": "Otra página web ha respondido.", // not read yet
   "Two other websites have answered.": "Otras dos páginas web han respondido.", // not read yet
@@ -1433,7 +1450,14 @@ const sentences = {
   "cucumbers": "pepinos", // not read yet
   "pumpkins": "calabazas", // not read yet
   "sweetcorn": "maíz dulce", // not read yet
+  "peas": "guisantes", // not read yet
+  "carrots": "zanahorias", // not read yet
+  "lettuce": "lechugas", // not read yet
+  "radishes": "rábanos", // not read yet
+  "spinach": "espinacas", // not read yet
+  "kale": "kale", // not read yet
   "After the last frost, sow {1}.": "Ya sin heladas, siembre {1}.", // not read yet
+  "Before the last frost, sow {1}.": "Antes de la última helada, siembre {1}.", // not read yet
   "In May or June, sow {1}.": "En mayo o junio, siembre {1}.", // not read yet
   "Ask one website": "Preguntar a una página web", // not read yet
   "Ask two websites": "Preguntar a dos páginas web", // not read yet

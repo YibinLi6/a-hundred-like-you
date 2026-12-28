@@ -106,6 +106,11 @@ export default {
   whichMonth: "¿A qué mes se refiere?",
   byThen: (planned, then) => `Después de una operación en ${planned}, se puede probar a arrodillarse en ${then} como muy pronto.`,
   askAgain: { knee: "¿Cuándo se puede probar a arrodillarse con una prótesis de rodilla?", hip: "¿Cuándo se puede volver a trabajar en el jardín con una prótesis de cadera?" },
+  askSowClock: "Sow Clock, la página web de otro equipo, tiene una lista de lo que se puede sembrar en cada momento, y allí solo se envía la petición de esa lista. ¿Le pregunto?", // not read yet
+  isAskingSowClock: "Estoy preguntando a Sow Clock.", // not read yet
+  sown: (month, isBefore, plants) => `Para ${month}, ${isBefore ? "antes" : "después"} de la última helada, la lista de Sow Clock tiene esto, con los días hasta la primera cosecha: ${plants.join(", ")}.`, // not read yet
+  plant: (name, from, to) => `${name} (de ${from} a ${to})`, // not read yet
+  plants: { "bush-bean": "judías", sunflower: "girasoles", basil: "albahaca", zucchini: "calabacines", cucumber: "pepinos", pumpkin: "calabazas", "sweet-corn": "maíz dulce", pea: "guisantes", carrot: "zanahorias", lettuce: "lechugas", radish: "rábanos", spinach: "espinacas", kale: "kale" }, // not read yet
 
   helpNow: "Si alguien está en peligro ahora mismo, llame al 999 (fuera del Reino Unido, a su número de emergencias), o al 111 si tiene dudas. Si necesita hablar con alguien, llame a Samaritans, 116 123, gratis, de día y de noche.",
   whatThisIs: "Esta página muestra cómo les fue a personas de Inglaterra que recibieron una prótesis de cadera o de rodilla. Dígame qué quiere volver a poder hacer y vea cuántas de cada 100 personas como usted podían hacerlo.",

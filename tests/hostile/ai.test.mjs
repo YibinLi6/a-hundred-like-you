@@ -5,10 +5,11 @@
 import assert from "node:assert/strict";
 import { after, test } from "node:test";
 import { neighbour } from "../agents/helpers/neighbour.mjs";
-import { close, model, openPage, overBridges, putOnline } from "../agents/helpers/web.mjs";
+import { askAgents, close, model, openPage, overBridges, putOnline } from "../agents/helpers/web.mjs";
 import { tapAll } from "../visit/helpers/world.mjs";
 import { keeper } from "./helpers/keeper.mjs";
 
+askAgents();
 after(close);
 
 const STRANGER = "wbavon.github.io";
