@@ -817,4 +817,47 @@ export function guide(world) {
     await page.getByRole("button", { name: "Use it", exact: true }).click();
     assert.equal(await textOf(page, "#ai"), "AI guide: on");
   });
+
+  test("nobody can read, hear or copy a figure that the AI has made up, but behind the page it is only crossed out", async (t) => {
+    const words = "Thank you, my daughter will be glad",
+      { model } = world.sites;
+    model.when(words, () => ({ text: "About 95 of 100 women like you can kneel, and 87% are happy." }));
+    const page = await openPage(t, world.sites, { kept: visitWith(["knee-kneel"]), place: KNEELING });
+    await answered(page);
+    await tell(page, words);
+    await page.locator("#guide .scribbled").first().waitFor();
+    const read = (selector) =>
+      page.locator(selector).evaluate((part) => {
+        const made = [...part.querySelectorAll("s")].map((one) => {
+          const { color, backgroundImage } = getComputedStyle(one);
+          return [color, backgroundImage.split("url(").length - 1];
+        });
+        getSelection().selectAllChildren(part);
+        const copied = String(getSelection());
+        getSelection().removeAllRanges();
+        return { made, copied };
+      });
+    const isGone = async (selector) => {
+      const { made, copied } = await read(selector),
+        heard = await page.locator(selector).ariaSnapshot();
+      assert.deepEqual(made, Array(2).fill(["rgba(0, 0, 0, 0)", 3]), "a drawing of three parts, and no letters");
+      for (const text of [copied, heard]) assert.ok(/like you can kneel/.test(text) && !/95|87/.test(text), text);
+    };
+    await isGone("#guide .caption .sub");
+    assert.match(await caption(page), /Crossed out: a share without a source and a percentage without a source\./);
+    await page.getByRole("button", { name: "Everything said so far" }).click();
+    await isGone("#guide-all .talk li:last-child > div > p:first-child");
+    await page.keyboard.press("Escape");
+
+    // With a few colours of their own somebody has the plain line.
+    await page.emulateMedia({ forcedColors: "active" });
+    const line = await page
+      .locator("#guide .scribbled")
+      .first()
+      .evaluate((one) => {
+        const { textDecorationLine, backgroundImage } = getComputedStyle(one);
+        return [textDecorationLine, backgroundImage];
+      });
+    assert.deepEqual(line, ["line-through", "none"]);
+  });
 }

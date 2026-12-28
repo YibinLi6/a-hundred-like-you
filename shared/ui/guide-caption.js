@@ -152,7 +152,7 @@ export function guideCaption(element, { say, card, openAll }) {
 
   function setWords(parts) {
     said = parts;
-    shown = nodesOf(inTheirLanguage(parts), { card });
+    shown = nodesOf(inTheirLanguage(parts), { card, isScribbled: true });
     fill(why, whyOf(parts));
     fit();
   }

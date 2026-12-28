@@ -48,8 +48,8 @@ file, so another questionnaire, another country or another operation needs a new
 
 1. **AI finds the words. Code does the counting.** Every number comes from a count or from a card with a
    source. Agents pass *references* in square brackets, and code fetches, checks and shows what they
-   stand for. When an AI makes up a figure or a medical claim all the same, the page crosses out what it
-   recognises, in front of the visitor. Some of it still gets through, and
+   stand for. When an AI makes up a figure or a medical claim all the same, the page scribbles over what it
+   recognises, so that nobody can read it, and says why. Some of it still gets through, and
    [`ARCHITECTURE.md`](ARCHITECTURE.md#references-and-the-guard-sharedguard) says how much.
 2. **What you tap stays with you.** The AI reads what you type and the goals on your list. Your answers
    about yourself never leave the page: they go to no desk, no server and no AI.

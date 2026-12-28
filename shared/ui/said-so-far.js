@@ -29,7 +29,7 @@ export function saidSoFar({ agents, say, card, name }) {
                   el(
                     "p",
                     { dir: "auto", lang: text && langOf(text) },
-                    text ?? nodesOf(inTheirLanguage(parts), { card }),
+                    text ?? nodesOf(inTheirLanguage(parts), { card, isScribbled: true }),
                   ),
                   parts && whyOf(parts) && el("p", { class: "why" }, whyOf(parts)),
                 ),
