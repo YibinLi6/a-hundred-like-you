@@ -212,7 +212,7 @@ const evidenceCard = (page, card, fold) =>
   );
 
 /** One piece of advice for the time around the operation. */
-export const recoveryCard = (card, { fold = null, hasAi } = {}) =>
+const recoveryCard = (card, { fold = null, hasAi } = {}) =>
   inTheirLanguage(
     card,
     ({ say, first, last }) => {

@@ -27,7 +27,7 @@ export function showFound(refs) {
 }
 
 /** Goes to a card. If what is ticked hides it, all cards show again. */
-export function showCard(ref) {
+function showCard(ref) {
   const card = byId(ref);
   if (!isShown(card)) tick("all", "both");
   card.scrollIntoView();

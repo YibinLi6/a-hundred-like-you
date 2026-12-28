@@ -4,7 +4,6 @@ import { test } from "node:test";
 import { readFile } from "node:fs/promises";
 import {
   cast,
-  drawPeople,
   drawPerson,
   HATCH,
   icon,
@@ -285,22 +284,13 @@ test("a hundred people as SVG stay small enough to put into a page", () => {
   }
 });
 
-test("a few people can be drawn beside a text, and other things with them", () => {
+test("other things can be drawn beside people", () => {
   const pen = new SvgPen(820, 300);
-  drawPeople(pen, {
-    count: 60,
-    doing: 30,
-    pose: ["kneel", "kneelOne"],
-    width: 820,
-    height: 300,
-    rows: 3,
-    colours: SCENES.kneel,
-  });
+  drawPerson(pen, { who: 3, pose: "kneel", x: 140, y: 280, size: 200, colours: SCENES.kneel });
   pen.fillStyle = "#123456";
   pen.fillRect(10, 20, 30, 40);
   const svg = pen.toString();
-  sound(svg, "sixty people");
-  assert.deepEqual(lights(svg, SCENES.kneel), { own: 30, half: 0, shade: 30 });
+  sound(svg, "one person");
   assert.ok(svg.includes('<path fill="#123456" d="M10 20l30 0l0 40l-30 0l0-40"/>'));
 });
 

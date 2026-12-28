@@ -47,7 +47,7 @@ const withoutLinks = (text) => text.replace(/\[([^\]]+)\]\([^)\s]+\)/g, "$1");
  * plan. When all desks together have answered it, the event comes again, with the answer and what
  * sayTogether says about it.
  */
-export class OutcomeDesk extends Agents {
+class OutcomeDesk extends Agents {
   /**
    * :param base: the desk's folder
    * :param sites: the addresses of our other sites: { main, evidence, recovery }

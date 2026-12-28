@@ -23,7 +23,7 @@ import { langOf, moment, SPACE, t } from "./translate.js";
 /** While another site answers. The request is in the visitor's own words, and stays as it is. A long one was on the card a moment ago. */
 export const askingFor = (whom, request) => (request.length > 140 ? t`Asking ${whom}` : t`Asking ${whom}: ${request}`);
 
-export const GUIDE_WORDS = {
+const GUIDE_WORDS = {
   box: t`Ask the guide, in any language`,
   boxNarrow: t`Ask the guide`,
   send: t`Send`,

@@ -200,7 +200,7 @@ export function visitActions(visit, { notice = () => {}, listener = () => null }
  * stage decide. Asked about socks, a small model showed the shopping: so when the visitor names
  * something else, their words count. `latest` is what they wrote last.
  */
-export function questionMeant(visit, raw, latest = latestWords(visit)) {
+function questionMeant(visit, raw, latest = latestWords(visit)) {
   const words = String(raw ?? "")
     .trim()
     .replace(/^\[|\]$/g, "");
