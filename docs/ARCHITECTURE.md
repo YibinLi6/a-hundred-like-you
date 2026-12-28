@@ -80,6 +80,12 @@ their hashes, so they only work together. That is why all twelve are uploaded fi
 at the same moment, or none of them (`tools/replace.mjs`). Only a new address goes online at once, because no
 visitor knows it yet.
 
+**Is the code that runs the code in this repository?** `npm run compare` builds everything afresh, and every file must
+be the one online. It needs no key of ours, so anybody can do it. Only the hidden tables can't be built a second time:
+they get new random numbers in every edition, and `node kit/desk.mjs verify` checks them instead. GitHub's computers do
+both twice a day, with the challenge's own check and a whole visit in three browsers (`.github/workflows/live.yml`).
+The newest tag `live-…` names the version that is online.
+
 The garden club from `examples/` has a web address of its own, too: `http://localhost:8103` on your computer. It
 stands beside the twelve and is not counted among them. `npm run build` and `npm run serve` take it along, but
 `npm run deploy` leaves it as it is. `node tools/deploy.mjs --example garden-club` sends it, with the same checks.
