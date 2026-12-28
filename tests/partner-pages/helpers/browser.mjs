@@ -114,6 +114,18 @@ export async function consent(page) {
   return (await card.innerText()).split(/\n+/);
 }
 
+/** Says yes to the words on the card, once all of them have been in sight. On a small phone that takes a tap or two on "Read on". */
+export async function sendIt(page) {
+  const on = page.getByRole("button", { name: "Read on", exact: true });
+  for (let taps = 0; await on.isVisible(); taps += 1) {
+    assert.ok(taps < 2, "two taps were not enough");
+    await page.waitForTimeout(1600); // a tap sooner than this was meant for what stood there before
+    await on.click();
+    await page.waitForTimeout(1600);
+  }
+  await press(page, "Send it");
+}
+
 /** Runs in the page of any site, and asks one of our desks the way the official runtime does. */
 export async function askDesk([desk, name, args]) {
   const { ActionBridgeClient } = await import("/runtime/action-transport.js");
