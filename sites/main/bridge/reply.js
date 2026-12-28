@@ -16,9 +16,11 @@ const MOST_IFS = 2;
 export const ABOUT_US = {
   page: "A Hundred Like You shows how it went for people in England who had a first new hip or knee, counted from what they told the NHS themselves. Ask how many could do one thing again, such as kneel, climb the stairs or sleep without pain.",
   source: `The NHS in England asked people the same questions before a first hip or knee replacement and about six months after. NHS England publishes the answers without names, and A Hundred Like You counts them: operations ${PERIOD}.`,
-  owner: "A Hundred Like You is an independent website. The NHS does not run it, and no hospital has checked it. It counts answers that patients gave the NHS, and it sells nothing.",
+  owner:
+    "A Hundred Like You is an independent website. The NHS does not run it, and no hospital has checked it. It counts answers that patients gave the NHS, and it sells nothing.",
   ai: aiOf("A Hundred Like You"),
-  guide: "No person and no doctor sits here. A computer program counts the figures of A Hundred Like You, and an AI passes them on.",
+  guide:
+    "No person and no doctor sits here. A computer program counts the figures of A Hundred Like You, and an AI passes them on.",
   privacy: privacyOf("A Hundred Like You"),
   thanks: WELCOME,
 };
@@ -29,7 +31,11 @@ const list = (items) => (items.length < 2 ? items.join("") : `${items.slice(0, -
  * Which regions are in a figure, and why one is not. What people in a region that is out are said to have told stays here:
  * another site's AI could take it for the answer.
  */
-const regionsOf = ({ question, answer: { regions, ...answer } }) => sayAnswer(question, { ...answer, regions: { ...regions, leftOut: regions.leftOut.map((region) => ({ ...region, apart: [] })) } }).regions;
+const regionsOf = ({ question, answer: { regions, ...answer } }) =>
+  sayAnswer(question, {
+    ...answer,
+    regions: { ...regions, leftOut: regions.leftOut.map((region) => ({ ...region, apart: [] })) },
+  }).regions;
 const stepOf = (answer) => (answer.chosen === "everyone" ? answer.everyone : answer.steps[answer.chosen]);
 const newJoint = ({ joint }) => `a new ${joint}`;
 const join = (sentences, between = " ") => sentences.filter(Boolean).join(between);
@@ -42,8 +48,17 @@ const unique = (items) => [...new Set(items)];
  */
 export function inFull({ figures, details, open, changes, limits, lead, link, more, isShort = false }) {
   const at = (address) => `[A Hundred Like You](${address})`;
-  const source = figures ? `Source: ${at(link)}, counted from NHS England patient questionnaires for operations ${PERIOD}.` : link && `${lead ? `${lead}:` : "See"} ${at(link)}.`;
-  return join([join([figures, details]), join([open, changes]), join([limits, source, more && `${more.lead}: ${at(more.link)}.`])], isShort ? " " : "\n\n");
+  const source = figures
+    ? `Source: ${at(link)}, counted from NHS England patient questionnaires for operations ${PERIOD}.`
+    : link && `${lead ? `${lead}:` : "See"} ${at(link)}.`;
+  return join(
+    [
+      join([figures, details]),
+      join([open, changes]),
+      join([limits, source, more && `${more.lead}: ${at(more.link)}.`]),
+    ],
+    isShort ? " " : "\n\n",
+  );
 }
 
 /** What the note is for. The assistant has just said the same, and the official chat writes above the note that the assistant can't see it. */
@@ -53,7 +68,8 @@ export const COPY = "This copy went around the assistant and came straight from 
  * Its core as plain text, for a note beside the agent's answer: what the note is for, the figures with what became of the
  * others, what was not known, the limits and where it is from. In a reply to a thank you there is nothing to compare.
  */
-export const inShort = ({ figures, open, limits, lead, link }) => join([link && COPY, figures, open, limits, lead && `${lead}.`, link && `A Hundred Like You: ${link}`]);
+export const inShort = ({ figures, open, limits, lead, link }) =>
+  join([link && COPY, figures, open, limits, lead && `${lead}.`, link && `A Hundred Like You: ${link}`]);
 
 /** What a count may not know about somebody, and how to say so. */
 const TOPIC = {
@@ -80,11 +96,26 @@ const TOO = {
   long: "If it had also been a problem for six years or more",
 };
 const EITHER = {
-  disability: [["yes", "with a disability"], ["no", "without one"]],
-  conditions: [["2+", "with two or more other illnesses"], ["0", "with none"]],
-  sex: [["woman", "for women"], ["man", "for men"]],
-  anxious: [["yes", "for those who felt anxious or low"], ["no", "for the others"]],
-  long: [["yes", "for those who had had it for six years or more"], ["no", "for the others"]],
+  disability: [
+    ["yes", "with a disability"],
+    ["no", "without one"],
+  ],
+  conditions: [
+    ["2+", "with two or more other illnesses"],
+    ["0", "with none"],
+  ],
+  sex: [
+    ["woman", "for women"],
+    ["man", "for men"],
+  ],
+  anxious: [
+    ["yes", "for those who felt anxious or low"],
+    ["no", "for the others"],
+  ],
+  long: [
+    ["yes", "for those who had had it for six years or more"],
+    ["no", "for the others"],
+  ],
 };
 
 /** This stands behind the figure, in the same sentence. In front of it, a small model left it out one time in three. */
@@ -106,7 +137,9 @@ const CORRECTION = /^The true figure is probably a few points \w+\./;
 /** The same in two sentences: "41 more could, but with more difficulty, and 29 could not." */
 function figureInShort(one) {
   const [headline] = figureOf(one).split(/(?<=\.) /, 1);
-  const others = sayAnswer(one.question, one.answer).others.map(({ text }, i) => (i ? text.charAt(0).toLowerCase() + text.slice(1) : text).replace(/\.$/, ""));
+  const others = sayAnswer(one.question, one.answer).others.map(({ text }, i) =>
+    (i ? text.charAt(0).toLowerCase() + text.slice(1) : text).replace(/\.$/, ""),
+  );
   return join([headline, `${others.join(", and ")}.`, CORRECTION.exec(one.question.note)?.[0]]);
 }
 
@@ -135,30 +168,66 @@ function figureInShort(one) {
  * :param isShort: true when it asks for one sentence, or for something else that a page can't take in much of.
  *   A figure that is only the closest one is short, too: nobody wants to read a lot about something else
  */
-export function sayRead({ read, intro = "", missing = [], notHere = [], unread = false, isMixed = false, isCut = false, left = "", link, more = null, isShort = false }) {
+export function sayRead({
+  read,
+  intro = "",
+  missing = [],
+  notHere = [],
+  unread = false,
+  isMixed = false,
+  isCut = false,
+  left = "",
+  link,
+  more = null,
+  isShort = false,
+}) {
   const regions = unique(read.filter(({ answer }) => answer.regions.leftOut.length).map(regionsOf));
   const counted = read.filter(({ answer }) => stepOf(answer).people > 0);
   if (!counted.length) return without({ sentences: regions, link });
   const [first, ...others] = counted;
   // Of two figures for one question, one for women and one for men, only the last brings its note along.
-  const noteOf = (one) => (one === counted.findLast(({ question }) => question === one.question) ? one.question.note : "");
-  const tooFew = unique(counted.flatMap(({ question, answer, facts }) => question.traits.filter((trait) => facts[trait] && !stepOf(answer).traits.includes(trait))));
-  const notUsed = unique([...notHere, ...counted.flatMap(({ facts }) => Object.keys(facts))]).filter((trait) => counted.every(({ question, facts, isClosest }) => (isClosest && trait === "now" && !facts.now) || !question.traits.includes(trait)));
+  const noteOf = (one) =>
+    one === counted.findLast(({ question }) => question === one.question) ? one.question.note : "";
+  const tooFew = unique(
+    counted.flatMap(({ question, answer, facts }) =>
+      question.traits.filter((trait) => facts[trait] && !stepOf(answer).traits.includes(trait)),
+    ),
+  );
+  const notUsed = unique([...notHere, ...counted.flatMap(({ facts }) => Object.keys(facts))]).filter((trait) =>
+    counted.every(
+      ({ question, facts, isClosest }) =>
+        (isClosest && trait === "now" && !facts.now) || !question.traits.includes(trait),
+    ),
+  );
   // Whoever asks about people over 80 must not take a figure for everybody as theirs. So this stands in every reply.
   const leftOut = [
-    tooFew.length ? `Too few people were the same in this, so it is left out: ${list(tooFew.map((trait) => TOPIC[trait]))}.` : "",
+    tooFew.length
+      ? `Too few people were the same in this, so it is left out: ${list(tooFew.map((trait) => TOPIC[trait]))}.`
+      : "",
     notUsed.length ? `Not part of the count: ${list(notUsed.map((trait) => TOPIC[trait]))}.` : "",
   ];
   const asked = [left || (isMixed ? NOT_ASKED : ""), isCut ? CUT : "", unread ? UNREAD : ""];
   if (isShort || counted.every(({ isClosest }) => isClosest)) {
-    const unsure = notKnown([], missing.filter((one) => one !== "goal"));
+    const unsure = notKnown(
+      [],
+      missing.filter((one) => one !== "goal"),
+    );
     // "Should she have the operation?" has only the figure for everybody. Whoever asks that has to hear that it is no advice.
     const limits = missing.includes("goal") ? [...regions, LIMITS] : regions;
-    return { figures: join([intro, ...counted.map(figureInShort)]), open: join([...leftOut, ...asked, unsure]), limits: join(limits), link, more, isShort: true };
+    return {
+      figures: join([intro, ...counted.map(figureInShort)]),
+      open: join([...leftOut, ...asked, unsure]),
+      limits: join(limits),
+      link,
+      more,
+      isShort: true,
+    };
   }
   return {
     figures: join([intro, ...counted.flatMap((one) => [figureOf(one), others.length ? noteOf(one) : ""])]),
-    details: others.length ? `Each of these was counted from at least ${sayPeople(fewest(counted))}.` : detailsOf(first),
+    details: others.length
+      ? `Each of these was counted from at least ${sayPeople(fewest(counted))}.`
+      : detailsOf(first),
     open: join([leftOut[0], ...asked, notKnown(unread ? [] : counted, missing)]),
     changes: join([others.length || tooFew.length ? "" : whatIf(first), leftOut[1]]),
     limits: join([...regions, LIMITS]),
@@ -170,20 +239,25 @@ export function sayRead({ read, intro = "", missing = [], notHere = [], unread =
 /** When there is nothing to count. A thank you needs no link. `lead` says what another desk of ours has behind it. */
 export const without = ({ sentences, lead = "", link = "" }) => ({ limits: join(sentences.map(capital)), lead, link });
 
-const fewest = (counted) => counted.map(({ answer }) => stepOf(answer)).reduce((least, step) => (step.people < least.people ? step : least));
+const fewest = (counted) =>
+  counted.map(({ answer }) => stepOf(answer)).reduce((least, step) => (step.people < least.people ? step : least));
 
 /** How many people a figure is from, how sure it is, and everyone's figure. */
 function detailsOf({ question, answer }) {
   return join([
     `That was counted from ${sayPeople(stepOf(answer))}. ${sayAnswer(question, answer).range}`,
-    answer.chosen === "everyone" ? "" : `Of everyone who had ${newJoint(question)}, it was ${sayFigure(answer.everyone)}.`,
+    answer.chosen === "everyone"
+      ? ""
+      : `Of everyone who had ${newJoint(question)}, it was ${sayFigure(answer.everyone)}.`,
     question.note, // last, because it can be about other people
   ]);
 }
 
 /** "Not known here: how it is for them today, and whether they have a disability." */
 function notKnown(read, missing) {
-  const traits = unique(read.flatMap(({ question }) => question.traits)).filter((trait) => read.some(({ question, facts }) => question.traits.includes(trait) && !facts[trait]));
+  const traits = unique(read.flatMap(({ question }) => question.traits)).filter((trait) =>
+    read.some(({ question, facts }) => question.traits.includes(trait) && !facts[trait]),
+  );
   const topics = [...missing, ...traits].map((trait) => (trait === "now" ? nowTopic(read) : TOPIC[trait]));
   return topics.length ? `Not known here: ${list(topics)}.` : "";
 }
@@ -210,13 +284,24 @@ function whatIf({ question, facts, unclear, ask }) {
     assumed = { ...assumed, [trait]: start[trait] };
     const step = stepOf(ask(assumed));
     if (!step.traits.includes(trait)) break;
-    sentences.push(sentences.length && TOO[trait] ? `${TOO[trait]}, ${sayFigure(step)}.` : `For ${describeGroup(question, step)}, it was ${sayFigure(step)}.`);
+    sentences.push(
+      sentences.length && TOO[trait]
+        ? `${TOO[trait]}, ${sayFigure(step)}.`
+        : `For ${describeGroup(question, step)}, it was ${sayFigure(step)}.`,
+    );
   }
   return sentences.join(" ");
 }
 
 /** Which answers to a missing question somebody wants to hear about next. */
-const NEXT = { now: ["0"], disability: ["yes", "no"], conditions: ["2+", "0"], sex: ["woman", "man"], anxious: ["yes", "no"], long: ["yes", "no"] };
+const NEXT = {
+  now: ["0"],
+  disability: ["yes", "no"],
+  conditions: ["2+", "0"],
+  sex: ["woman", "man"],
+  anxious: ["yes", "no"],
+  long: ["yes", "no"],
+};
 
 /**
  * For the page of one of our own desks: a finished `report`, and as `counted` everything as numbers. The

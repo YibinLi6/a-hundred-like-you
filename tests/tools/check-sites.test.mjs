@@ -47,7 +47,10 @@ after(() => rmSync(home, { recursive: true, force: true, maxRetries: 10, retryDe
 
 test("every website gets one line, and a failure is told in the check's own words", async () => {
   const lines = [];
-  const passed = await new Checks(home, { check }).run(["good", "bad", "busy", "down", "broken"].map(site), { atOnce: 2, print: (line) => lines.push(line) });
+  const passed = await new Checks(home, { check }).run(["good", "bad", "busy", "down", "broken"].map(site), {
+    atOnce: 2,
+    print: (line) => lines.push(line),
+  });
   assert.equal(passed, 2, "the busy one passes on its second try");
   assert.deepEqual(lines.sort(), [
     "FAIL  http://localhost:1/bad/  The bad one\n      Result: FAIL (M2 manifest.cors)\n      M2 manifest.cors: Other sites cannot read it.",
@@ -59,10 +62,18 @@ test("every website gets one line, and a failure is told in the check's own word
 });
 
 test("online the check knows that it isn't on this computer, and no warning is let through", async () => {
-  const online = (name) => ({ name: `The ${name} one`, url: `https://example.org/${name}/` }), lines = [];
+  const online = (name) => ({ name: `The ${name} one`, url: `https://example.org/${name}/` }),
+    lines = [];
   const print = (line) => lines.push(line);
-  assert.equal(await new Checks(home, { check, isLive: true }).run([online("good"), online("plain")], { atOnce: 1, print }), 1);
-  assert.equal(await new Checks(home, { check }).run([site("plain")], { print }), 1, "on this computer every address is http");
+  assert.equal(
+    await new Checks(home, { check, isLive: true }).run([online("good"), online("plain")], { atOnce: 1, print }),
+    1,
+  );
+  assert.equal(
+    await new Checks(home, { check }).run([site("plain")], { print }),
+    1,
+    "on this computer every address is http",
+  );
   assert.deepEqual(lines, [
     "PASS  https://example.org/good/  The good one",
     "FAIL  https://example.org/plain/  The plain one\n      Result: PASS. 1 warning.\n      S2 site.https: Not over https.",
@@ -74,9 +85,12 @@ test("stopping ends the checks that run, starts no other, and gives no count", a
   const lines = [];
   const checks = new Checks(home, { check });
   let answer = "none";
-  checks.run([site("slow"), site("good")], { atOnce: 1, print: (line) => lines.push(line) }).then((passed) => { answer = passed; });
+  checks.run([site("slow"), site("good")], { atOnce: 1, print: (line) => lines.push(line) }).then((passed) => {
+    answer = passed;
+  });
   const marker = path.join(home, "slow.txt");
-  while (!existsSync(marker) || readFileSync(marker, "utf8") === "") await new Promise((resolve) => setTimeout(resolve, 50));
+  while (!existsSync(marker) || readFileSync(marker, "utf8") === "")
+    await new Promise((resolve) => setTimeout(resolve, 50));
   const pid = Number(readFileSync(marker, "utf8"));
   rmSync(path.join(home, "good.txt"), { force: true });
 
@@ -89,7 +103,9 @@ test("stopping ends the checks that run, starts no other, and gives no count", a
 
 test("without a Chrome it says what to do", () => {
   const nowhere = path.join(home, "chrome-that-is-not-there");
-  assert.throws(() => needChrome({ CHROME: nowhere }), { message: `The check needs Chrome, and there is none at ${nowhere}, where the variable CHROME says it is. Install Google Chrome, or put the path of another Chrome or Chromium into the variable CHROME.` });
+  assert.throws(() => needChrome({ CHROME: nowhere }), {
+    message: `The check needs Chrome, and there is none at ${nowhere}, where the variable CHROME says it is. Install Google Chrome, or put the path of another Chrome or Chromium into the variable CHROME.`,
+  });
   assert.doesNotThrow(() => needChrome({ CHROME: process.execPath }), "any file that is there will do");
 });
 
@@ -102,14 +118,21 @@ test("one website at each web address is checked, or all of them", async () => {
   const all = sitesToCheck(origins, desks, true);
   assert.equal(all.length, desks.length + 3);
   assert.equal(new Set(all.map(({ url }) => url)).size, all.length);
-  assert.ok(all.some(({ name, url }) => name === "The Royal Orthopaedic Hospital NHS Foundation Trust" && url === "http://localhost:8115/rrj/"));
+  assert.ok(
+    all.some(
+      ({ name, url }) =>
+        name === "The Royal Orthopaedic Hospital NHS Foundation Trust" && url === "http://localhost:8115/rrj/",
+    ),
+  );
 });
 
 test("nobody can quote the check before every website has passed it", async () => {
   const file = path.join(home, "official-check.json");
   const factsFrom = async () => {
     const facts = {};
-    await addOfficialCheck((id, value) => { facts[id] = value; }, file);
+    await addOfficialCheck((id, value) => {
+      facts[id] = value;
+    }, file);
     return facts;
   };
   assert.deepEqual(await factsFrom(), {});

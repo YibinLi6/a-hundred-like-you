@@ -19,21 +19,41 @@ export const replyRef = ({ id }) => `reply:${id}`;
 export const isReply = (ref) => ref.startsWith("reply:");
 
 /** Those of these that are here. After a reload a desk can be slow or out of reach, and its cards with it. */
-const hereOf = ({ visit, voice }, refs) => [...visit.references(), ...voice.agents.log.map(replyRef)].filter((ref) => refs.includes(ref));
+const hereOf = ({ visit, voice }, refs) =>
+  [...visit.references(), ...voice.agents.log.map(replyRef)].filter((ref) => refs.includes(ref));
 export const isHere = (page, refs) => hereOf(page, refs).length > 0;
 
 /** How many have answered, in one sentence. Whose they are stands on each desk. */
-const sayWho = (n) => (n === 0 ? t`One moment.` : n === 1 ? t`Another website has answered.` : n === 2 ? t`Two other websites have answered.` : t`${n} other websites have answered.`);
+const sayWho = (n) =>
+  n === 0
+    ? t`One moment.`
+    : n === 1
+      ? t`Another website has answered.`
+      : n === 2
+        ? t`Two other websites have answered.`
+        : t`${n} other websites have answered.`;
 
 export function found(page) {
-  const { visit, voice: { agents } } = page;
+  const {
+    visit,
+    voice: { agents },
+  } = page;
   const section = document.getElementById("found");
   const title = el("h1", { id: "found-title", tabindex: "-1" });
-  const back = () => el("button", { class: "btn small line", type: "button", onClick: () => history.back() }, t`Go back`);
+  const back = () =>
+    el("button", { class: "btn small line", type: "button", onClick: () => history.back() }, t`Go back`);
   // Papers can be several windows long. So the way on is there twice: beside the way back, and large at their end.
-  const next = onward(page), on = el("button", { class: "btn small", type: "button" }), end = el("div", { class: "found-end" }, back());
-  const visitor = el("div", { class: "visitor" }), over = el("div", { class: "over" });
-  const given = el("div", { class: "given" }, el("div", { class: "asker" }, el("div", {}, title, el("div", { class: "found-ways" }, back(), on)), visitor), over);
+  const next = onward(page),
+    on = el("button", { class: "btn small", type: "button" }),
+    end = el("div", { class: "found-end" }, back());
+  const visitor = el("div", { class: "visitor" }),
+    over = el("div", { class: "over" });
+  const given = el(
+    "div",
+    { class: "given" },
+    el("div", { class: "asker" }, el("div", {}, title, el("div", { class: "found-ways" }, back(), on)), visitor),
+    over,
+  );
   const lone = loneFigure(page, back());
   const asksBack = bubble(page);
 
@@ -45,18 +65,46 @@ export function found(page) {
     const cards = refs.flatMap((ref) => visit.cards.find((card) => card.ref === ref) ?? []);
     const theirs = agents.log.filter((entry) => refs.includes(replyRef(entry)));
     return [
-      ...theirs.map((entry) => ({ kind: "partner", name: entry.site, url: entry.url, refs: [replyRef(entry)], leaves: () => theirWords(entry) })),
-      ...visit.figures.filter(({ ref }) => refs.includes(ref)).map((own) => {
-        const { short: place, url } = visit.partners.hospital(own.code);
-        return { kind: "hospital", name: nameOf({ kind: "hospital", place }), url, refs: [own.ref], own, leaves: () => figureLeaf(page, own) };
-      }),
+      ...theirs.map((entry) => ({
+        kind: "partner",
+        name: entry.site,
+        url: entry.url,
+        refs: [replyRef(entry)],
+        leaves: () => theirWords(entry),
+      })),
+      ...visit.figures
+        .filter(({ ref }) => refs.includes(ref))
+        .map((own) => {
+          const { short: place, url } = visit.partners.hospital(own.code);
+          return {
+            kind: "hospital",
+            name: nameOf({ kind: "hospital", place }),
+            url,
+            refs: [own.ref],
+            own,
+            leaves: () => figureLeaf(page, own),
+          };
+        }),
       ...[...new Set(cards.map(({ desk }) => desk))].map((kind) => {
-        const own = cards.filter(({ desk }) => desk === kind), theirs = own.map(({ ref }) => ref);
-        return { kind, name: nameOf({ kind }), url: pageOf(visit.partners.desk(kind)), refs: theirs, says: kind === "recovery" && isAsking(theirs) && asksBack.element, leaves: (isShort) => own.map((card) => {
-          const leaf = leafOf(page, card, { among: own, brief: isShort && !unfolded.has(card.ref), onUnfold: () => unfolded.add(card.ref) });
-          leaf.classList.toggle("coming", !handed.has(card.ref) && !isNew({ refs: theirs }));
-          return leaf;
-        }) };
+        const own = cards.filter(({ desk }) => desk === kind),
+          theirs = own.map(({ ref }) => ref);
+        return {
+          kind,
+          name: nameOf({ kind }),
+          url: pageOf(visit.partners.desk(kind)),
+          refs: theirs,
+          says: kind === "recovery" && isAsking(theirs) && asksBack.element,
+          leaves: (isShort) =>
+            own.map((card) => {
+              const leaf = leafOf(page, card, {
+                among: own,
+                brief: isShort && !unfolded.has(card.ref),
+                onUnfold: () => unfolded.add(card.ref),
+              });
+              leaf.classList.toggle("coming", !handed.has(card.ref) && !isNew({ refs: theirs }));
+              return leaf;
+            }),
+        };
       }),
     ];
   }
@@ -77,8 +125,11 @@ export function found(page) {
 
   function show({ scene, refs, question }) {
     drawn = String(hereOf(page, refs));
-    const senders = sendersOf(refs), own = senders[0]?.own, isLone = senders.length === 1 && Boolean(own);
-    const goal = visit.questions.get(isLone ? own.question : question), world = goal?.scene ?? "arrive";
+    const senders = sendersOf(refs),
+      own = senders[0]?.own,
+      isLone = senders.length === 1 && Boolean(own);
+    const goal = visit.questions.get(isLone ? own.question : question),
+      world = goal?.scene ?? "arrive";
     if (goal) page.stage.worldOf(goal);
     else page.stage.arrive();
     const picture = isLone ? lone.element : given;
@@ -94,14 +145,28 @@ export function found(page) {
     given.classList.toggle("on-yellow", world === "arrive");
     given.dataset.papers = refs.length;
     fill(title, sayWho(senders.length));
-    const isNewTo = senders.filter(isNew).map(({ kind }) => kind), flies = canFly(isNewTo);
+    const isNewTo = senders.filter(isNew).map(({ kind }) => kind),
+      flies = canFly(isNewTo);
     visitor.classList.toggle("coming", isNewTo.length > 0);
     visitor.toggleAttribute("data-moves", flies); // see turning.js
     given.style.setProperty("--after", `${flies ? AFTER : 0}ms`);
     fill(visitor, reaching({ colours }));
-    fill(over, senders.map((sender) => deskOf({ ...sender, whose: WHOSE[sender.kind] }, { colours, title: "h2", isNew: isNew(sender), says: sender.says }, sender.leaves(senders.length > 1))));
+    fill(
+      over,
+      senders.map((sender) =>
+        deskOf(
+          { ...sender, whose: WHOSE[sender.kind] },
+          { colours, title: "h2", isNew: isNew(sender), says: sender.says },
+          sender.leaves(senders.length > 1),
+        ),
+      ),
+    );
     if (flies) {
-      const clerks = Object.fromEntries([...over.children].filter((one) => one.matches(".coming")).map((one) => [one.dataset.kind, one.querySelector(".clerk img")]));
+      const clerks = Object.fromEntries(
+        [...over.children]
+          .filter((one) => one.matches(".coming"))
+          .map((one) => [one.dataset.kind, one.querySelector(".clerk img")]),
+      );
       requestAnimationFrame(() => fly({ sender: visitor.firstChild, clerks })); // by then the window shows the top of the scene
     }
     for (const { refs: theirs } of senders) theirs.forEach((ref) => handed.add(ref));
@@ -110,7 +175,8 @@ export function found(page) {
 
   // The card for an answer goes on top of the others. Neither the window nor whoever has tapped moves from where they are.
   agents.on("asks-back", ({ entry }) => {
-    const { refs = [] } = page.places?.now ?? {}, { card, state } = entry.asks;
+    const { refs = [] } = page.places?.now ?? {},
+      { card, state } = entry.asks;
     if (section.hidden) return;
     if (state === "dropped" && section.contains(asksBack.element)) return show(page.places.now); // they have stopped it
     if (!isAsking(refs)) return;
@@ -122,7 +188,8 @@ export function found(page) {
 
   // After a reload they come back one by one.
   visit.on("change", ({ what }) => {
-    if (section.hidden || !["cards", "figures"].includes(what) || String(hereOf(page, page.places.now.refs)) === drawn) return;
+    if (section.hidden || !["cards", "figures"].includes(what) || String(hereOf(page, page.places.now.refs)) === drawn)
+      return;
     show(page.places.now);
     tell(section.querySelector("h1").textContent, () => !section.hidden);
   });

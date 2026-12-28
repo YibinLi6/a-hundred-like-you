@@ -10,6 +10,10 @@ const SHARED = { name: "how_did_it_go", effect: "read", callerOrigins: ["*"] };
 export function registerActions({ register }) {
   const base = new URL("../", location.href).href;
   let desk = null;
-  const outcome = () => (desk ??= openOutcome(base).catch((error) => { desk = null; throw error; }));
+  const outcome = () =>
+    (desk ??= openOutcome(base).catch((error) => {
+      desk = null;
+      throw error;
+    }));
   register({ ...outcomeAction({ outcome, share: true, sites: SITES }), ...SHARED });
 }

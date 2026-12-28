@@ -44,7 +44,9 @@ async function bodyOf(request) {
 
 /** What a reply says it took, or a guess where it ended early. */
 function tokensOf(sent, reply) {
-  const found = [...reply.matchAll(/"usage"\s*:\s*(\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\})/g)].map(([, json]) => JSON.parse(json)).at(-1);
+  const found = [...reply.matchAll(/"usage"\s*:\s*(\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\})/g)]
+    .map(([, json]) => JSON.parse(json))
+    .at(-1);
   return {
     in: found?.prompt_tokens ?? Math.ceil(sent.length / CHARACTERS_PER_TOKEN),
     out: found?.completion_tokens ?? Math.ceil(reply.length / CHARACTERS_PER_TOKEN),
@@ -77,7 +79,10 @@ export async function openDoor({ key, to, prices, most, port = 8310, onSpent = (
         redirect: "error",
         signal: leaving.signal,
       });
-      answer.writeHead(upstream.status, { ...headers, "Content-Type": upstream.headers.get("Content-Type") ?? "application/json" });
+      answer.writeHead(upstream.status, {
+        ...headers,
+        "Content-Type": upstream.headers.get("Content-Type") ?? "application/json",
+      });
       if (!upstream.ok) {
         reply = clean(await upstream.text());
         return answer.end(reply);
@@ -90,7 +95,9 @@ export async function openDoor({ key, to, prices, most, port = 8310, onSpent = (
       answer.end();
     } catch (error) {
       if (!answer.headersSent) answer.writeHead(502, headers);
-      answer.end(leaving.signal.aborted ? undefined : failure(clean(`The company could not be reached: ${error.message}`)));
+      answer.end(
+        leaving.signal.aborted ? undefined : failure(clean(`The company could not be reached: ${error.message}`)),
+      );
     } finally {
       if (answer.statusCode === 200) {
         const tokens = tokensOf(sent, reply);
@@ -103,21 +110,37 @@ export async function openDoor({ key, to, prices, most, port = 8310, onSpent = (
 
   const server = createServer((request, answer) => {
     const origin = request.headers.origin;
-    const here = [`127.0.0.1:${server.address().port}`, `localhost:${server.address().port}`].includes(request.headers.host);
+    const here = [`127.0.0.1:${server.address().port}`, `localhost:${server.address().port}`].includes(
+      request.headers.host,
+    );
     if (!here || (origin !== undefined && !LOCAL_PAGE.test(origin))) return answer.writeHead(403).end();
     const headers = {
       "Content-Type": "application/json",
       "Cache-Control": "no-store",
-      ...(origin ? { "Access-Control-Allow-Origin": origin, "Access-Control-Allow-Headers": "content-type, authorization", Vary: "Origin" } : {}),
+      ...(origin
+        ? {
+            "Access-Control-Allow-Origin": origin,
+            "Access-Control-Allow-Headers": "content-type, authorization",
+            Vary: "Origin",
+          }
+        : {}),
     };
     const asked = `${request.method} ${request.url}`;
     if (request.method === "OPTIONS") return answer.writeHead(204, headers).end();
-    if (asked === "GET /v1/models") return answer.writeHead(200, headers).end(JSON.stringify({ data: [...prices.keys()].map((id) => ({ id })) }));
+    if (asked === "GET /v1/models")
+      return answer.writeHead(200, headers).end(JSON.stringify({ data: [...prices.keys()].map((id) => ({ id })) }));
     if (asked === "POST /v1/chat/completions") return pass(request, answer, headers);
     return answer.writeHead(404, headers).end(failure("Only /v1/chat/completions and /v1/models are here."));
   });
   await new Promise((ready, failed) => server.once("error", failed).listen(port, "127.0.0.1", ready));
-  return { spent, port: server.address().port, close: () => { server.closeAllConnections(); return new Promise((done) => server.close(done)); } };
+  return {
+    spent,
+    port: server.address().port,
+    close: () => {
+      server.closeAllConnections();
+      return new Promise((done) => server.close(done));
+    },
+  };
 }
 
 /** Asks for the key. What is typed or pasted does not show. */
@@ -161,19 +184,32 @@ async function main() {
   if (key.length < 20 || /\s/.test(key)) throw new Error("That does not look like a whole key.");
 
   const door = await openDoor({
-    key, to: values.to.replace(/\/+$/, ""), prices, most, port: Number(values.port),
+    key,
+    to: values.to.replace(/\/+$/, ""),
+    prices,
+    most,
+    port: Number(values.port),
     onSpent: ({ calls, dollars, model }) => {
       idle.refresh();
       process.stdout.write(`\r${calls} calls, $${dollars.toFixed(3)} of $${most}, last ${model}   `);
       if (dollars >= most) process.stdout.write("\nThe limit is reached. No new calls.\n");
     },
   });
-  const stop = async () => { await door.close(); console.log(`\nStopped. ${door.spent.calls} calls, $${door.spent.dollars.toFixed(3)}. The key is gone from memory.`); process.exit(0); };
+  const stop = async () => {
+    await door.close();
+    console.log(
+      `\nStopped. ${door.spent.calls} calls, $${door.spent.dollars.toFixed(3)}. The key is gone from memory.`,
+    );
+    process.exit(0);
+  };
   const idle = setTimeout(stop, Number(values.idle) * 60_000);
   process.once("SIGINT", stop);
   console.log(`Ready at http://127.0.0.1:${door.port}/v1 for ${[...prices.keys()].join(", ")}. Ctrl+C stops it.`);
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
-  main().catch((error) => { console.error(error.message); process.exitCode = 1; });
+  main().catch((error) => {
+    console.error(error.message);
+    process.exitCode = 1;
+  });
 }

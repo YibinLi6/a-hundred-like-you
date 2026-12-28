@@ -13,15 +13,28 @@ import { sha256 } from "../../kit/lib/bytes.js";
 import { cellAt, layoutOf } from "../../kit/lib/layout.js";
 import { Region, tenHospitals } from "./region.mjs";
 
-const region = new Region(), ten = tenHospitals(), liar = ten.at(-1), [question] = region.catalogue.questions;
+const region = new Region(),
+  ten = tenHospitals(),
+  liar = ten.at(-1),
+  [question] = region.catalogue.questions;
 const readers = [];
 /** What somebody sees who is served this folder. */
 async function look(who, site) {
-  const answer = region.must("combine", site, "--question", question.id, "--with", "now=3").trim().split("\n").at(-1).trim();
-  readers.push(`${who.padEnd(32)} region.json ${(await sha256(region.read(site, "region.json"))).slice(0, 8)}...  ${answer}\n${"".padEnd(33)}verify: ${region.verdict(site)}`);
+  const answer = region
+    .must("combine", site, "--question", question.id, "--with", "now=3")
+    .trim()
+    .split("\n")
+    .at(-1)
+    .trim();
+  readers.push(
+    `${who.padEnd(32)} region.json ${(await sha256(region.read(site, "region.json"))).slice(0, 8)}...  ${answer}\n${"".padEnd(33)}verify: ${region.verdict(site)}`,
+  );
 }
 
-await region.publish("last", ten.map((hospital) => ({ ...hospital, lines: hospital.lines.slice(0, 60) })));
+await region.publish(
+  "last",
+  ten.map((hospital) => ({ ...hospital, lines: hospital.lines.slice(0, 60) })),
+);
 region.bundle("last");
 await region.publish("this", ten);
 region.bundle("this");
@@ -29,7 +42,8 @@ await look("One reader:", "site-this");
 
 // The same desk signs another table for the same list: 30 people more were not held back at all.
 cpSync(region.at("site-this"), region.at("site-other"), { recursive: true });
-const layout = layoutOf(region.catalogue, question), table = region.table("site-this", liar.code, question.id);
+const layout = layoutOf(region.catalogue, question),
+  table = region.table("site-this", liar.code, question.id);
 const binOf = (trait, value) => layout.traits.find(({ name }) => name === trait).bins.indexOf(value);
 table[cellAt(layout, [binOf("now", "3"), binOf("anxious", "yes")], layout.counted[0])] += 30;
 await region.sign("this", liar.code, { [question.id]: table }, "site-other");
@@ -41,4 +55,6 @@ console.log(readers.join("\n"));
 const folder = liar.code.toLowerCase();
 rmSync(region.at("site-other", folder), { recursive: true });
 cpSync(region.at("site-last", folder), region.at("site-other", folder), { recursive: true });
-console.log(`\nOne desk's folder from last year in this year's region.\n  bundle: ${region.bundle("this", "site-other").said.trim().split("\n").slice(0, 2).join(" ")}`);
+console.log(
+  `\nOne desk's folder from last year in this year's region.\n  bundle: ${region.bundle("this", "site-other").said.trim().split("\n").slice(0, 2).join(" ")}`,
+);

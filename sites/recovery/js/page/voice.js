@@ -22,9 +22,15 @@ const WORDS = {
 };
 
 export async function openVoice() {
-  const [agents] = await Promise.all([openDesk({ hasFreeAi: HAS_FREE_AI, language: document.documentElement.lang, wordsIn }), speakLikeThePage()]);
-  let found = [], hasAsked = false;
-  agents.on("shown", ({ cards }) => { found = cards; });
+  const [agents] = await Promise.all([
+    openDesk({ hasFreeAi: HAS_FREE_AI, language: document.documentElement.lang, wordsIn }),
+    speakLikeThePage(),
+  ]);
+  let found = [],
+    hasAsked = false;
+  agents.on("shown", ({ cards }) => {
+    found = cards;
+  });
 
   function leadTo(ref) {
     const writing = document.activeElement;
@@ -37,18 +43,34 @@ export async function openVoice() {
   /** What the desk asks back, in the language of its answer, with a button for a yes and one for a no. */
   function asksBack() {
     if (!agents.question || hasAsked) return null;
-    const { asks, yes, no, without } = QUESTIONS[agents.question], say = (text) => agents.inTheirs(text);
+    const { asks, yes, no, without } = QUESTIONS[agents.question],
+      say = (text) => agents.inTheirs(text);
     if (say(asks) === asks && (agents.language?.code ?? "en") !== "en") return null; // we have no words in their language
     hasAsked = true;
-    const button = (words, answer) => el("button", { class: "btn small", type: "button", onClick: () => {
-      if (answer) {
-        leadTo(answer.card);
-        document.querySelector(`#${answer.card} summary`).focus({ preventScroll: true }); // the button is about to go, and whoever listens is at the card then
-      }
-      guide.say(say(answer ? "Then take this card, too." : without));
-    } }, say(words));
+    const button = (words, answer) =>
+      el(
+        "button",
+        {
+          class: "btn small",
+          type: "button",
+          onClick: () => {
+            if (answer) {
+              leadTo(answer.card);
+              document.querySelector(`#${answer.card} summary`).focus({ preventScroll: true }); // the button is about to go, and whoever listens is at the card then
+            }
+            guide.say(say(answer ? "Then take this card, too." : without));
+          },
+        },
+        say(words),
+      );
     agents.note(say(asks));
-    return el("div", { class: "asks-back", role: "group", "aria-labelledby": "asks-back" }, el("p", { id: "asks-back" }, say(asks)), button("Yes", yes), button("No", no));
+    return el(
+      "div",
+      { class: "asks-back", role: "group", "aria-labelledby": "asks-back" },
+      el("p", { id: "asks-back" }, say(asks)),
+      button("Yes", yes),
+      button("No", no),
+    );
   }
 
   const guide = speak({
@@ -67,7 +89,9 @@ export async function openVoice() {
       const question = translated ? null : asksBack(); // in their own language they can be asked there
       if (question && isOnPhone()) return [question]; // there is no room for more
       // An answer in words has links to the other cards already.
-      const more = turn.byWords ? others.map(({ ref, title }) => el("a", { class: "btn small", href: `#${ref}` }, agents.inTheirs(title))) : [];
+      const more = turn.byWords
+        ? others.map(({ ref, title }) => el("a", { class: "btn small", href: `#${ref}` }, agents.inTheirs(title)))
+        : [];
       return [question, translated, ...more];
     },
   });

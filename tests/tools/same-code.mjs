@@ -11,12 +11,15 @@ import { inRoot } from "../../tools/files.mjs";
 const { parse } = createRequire(import.meta.url)("internal/deps/acorn/acorn/dist/acorn");
 const isPosition = (key) => key === "start" || key === "end" || key === "column";
 /** The code as a tree, with the line of each part and without its place in the file. */
-const tree = (code) => JSON.stringify(parse(code, { ecmaVersion: "latest", sourceType: "module", locations: true }), (key, value) => {
-  if (isPosition(key)) return typeof value === "object" ? { line: value.line } : undefined;
-  return typeof value === "bigint" || value instanceof RegExp ? String(value) : value;
-});
+const tree = (code) =>
+  JSON.stringify(parse(code, { ecmaVersion: "latest", sourceType: "module", locations: true }), (key, value) => {
+    if (isPosition(key)) return typeof value === "object" ? { line: value.line } : undefined;
+    return typeof value === "bigint" || value instanceof RegExp ? String(value) : value;
+  });
 
-const files = ["shared", "sites"].flatMap((folder) => readdirSync(inRoot(folder), { recursive: true }).map((file) => path.join(folder, file))).filter((file) => file.endsWith(".js"));
+const files = ["shared", "sites"]
+  .flatMap((folder) => readdirSync(inRoot(folder), { recursive: true }).map((file) => path.join(folder, file)))
+  .filter((file) => file.endsWith(".js"));
 const different = files.filter((file) => {
   const code = readFileSync(inRoot(file), "utf8");
   return tree(code) !== tree(withoutComments(code));

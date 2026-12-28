@@ -33,7 +33,8 @@ const REQUEST_WORDS = {
   to: ({ name, kind, host }) => [name, WHOSE[kind], host],
 };
 const ASKED_WORDS = { sites: { whose: ({ whose }) => WHOSE[whose] } };
-const INSTEAD = `Ask on A Hundred Like You instead${HAS_FREE_AI ? ": an AI is on there" : ""}`, INSTEAD_SHORT = "On A Hundred Like You";
+const INSTEAD = `Ask on A Hundred Like You instead${HAS_FREE_AI ? ": an AI is on there" : ""}`,
+  INSTEAD_SHORT = "On A Hundred Like You";
 /** Where an answer stands, and where one can look when there is none. */
 const THERE = {
   main: { read: "Look on A Hundred Like You", look: "Look on A Hundred Like You" },
@@ -49,8 +50,11 @@ export async function openVoice() {
   const thisHospital = `#hospital=${code.toLowerCase()}`;
   const onMainPage = (people) => `${SITES.main}/${people}`;
   const told = new Set(); // the questions that all desks have answered here
-  let found = [], together = null;
-  agents.on("shown", ({ questions: ids }) => { found = ids; });
+  let found = [],
+    together = null;
+  agents.on("shown", ({ questions: ids }) => {
+    found = ids;
+  });
   // The figure for everybody comes into view before the visitor is asked about the others.
   agents.on("some", ({ plan, answer, said }) => {
     if (!answer) return goTo(plan.shown[0]);
@@ -63,16 +67,24 @@ export async function openVoice() {
     agents,
     words: WORDS,
     asked: ASKED_WORDS,
-    setup: { now: { ...SETUP_WORDS.now, none: [SETUP_WORDS.now.none, el("a", { class: "words", href: onMainPage(thisHospital) }, INSTEAD)] } },
+    setup: {
+      now: {
+        ...SETUP_WORDS.now,
+        none: [SETUP_WORDS.now.none, el("a", { class: "words", href: onMainPage(thisHospital) }, INSTEAD)],
+      },
+    },
     offersSetup: !HAS_FREE_AI,
     first: firstToAsk(figures),
     card(ref) {
       const question = ref.startsWith(`${code}:`) && questions.get(ref.slice(code.length + 1));
       // The desk's agent says the name of the question itself: "[RVR:knee-kneel] shows how ... went".
-      return question ? { title: figures[question.id] ? "This figure" : "England's figure", href: `#${question.id}` } : null;
+      return question
+        ? { title: figures[question.id] ? "This figure" : "England's figure", href: `#${question.id}` }
+        : null;
     },
     onTurn(turn) {
-      const [first] = found, block = together;
+      const [first] = found,
+        block = together;
       found = [];
       together = null;
       if (turn.stopped) return [];
@@ -80,33 +92,49 @@ export async function openVoice() {
       if (block) setTimeout(() => block.scrollIntoView({ block: "nearest" }), 100);
       else if (!turn.asked && (turn.answer?.place ?? first)) goTo(turn.answer?.place ?? first);
       // Whoever uses the keyboard goes on at the answer, or at what the bar offers next.
-      if (turn.asked && [document.body, guide.element].includes(document.activeElement)) (block ?? guide.element).focus({ preventScroll: true });
+      if (turn.asked && [document.body, guide.element].includes(document.activeElement))
+        (block ?? guide.element).focus({ preventScroll: true });
       return waysAfter(turn).map(button);
     },
   });
 
   /** What helps on after an answer, as in answers.js. */
   function waysAfter({ answer, asked, error }) {
-    const isNew = ({ text }) => !told.has(text), { ways = [], more = [], shown = [] } = answer ?? {};
-    const questionsLeft = ways.filter((way) => way.text && isNew(way)), others = ways.filter((way) => !way.text);
+    const isNew = ({ text }) => !told.has(text),
+      { ways = [], more = [], shown = [] } = answer ?? {};
+    const questionsLeft = ways.filter((way) => way.text && isNew(way)),
+      others = ways.filter((way) => !way.text);
     // An AI may see that it is about some of the people where our word lists don't.
-    const toAll = answer?.ask && !asked && isNew(answer.ask) ? [{ label: "Ask A Hundred Like You", text: answer.ask.text }] : [];
+    const toAll =
+      answer?.ask && !asked && isNew(answer.ask) ? [{ label: "Ask A Hundred Like You", text: answer.ask.text }] : [];
     const next = [...toAll, ...(questionsLeft.length ? questionsLeft : more.filter(isNew).slice(0, 1)), ...others];
-    if (error?.code === "no-ai") return [...next.filter(({ people }) => people !== thisHospital), { label: INSTEAD, short: INSTEAD_SHORT, people: thisHospital }];
+    if (error?.code === "no-ai")
+      return [
+        ...next.filter(({ people }) => people !== thisHospital),
+        { label: INSTEAD, short: INSTEAD_SHORT, people: thisHospital },
+      ];
     if (!asked) return next;
-    const { who, request, state, url } = asked, { read, look } = THERE[who];
-    const there = who === "main" ? { label: look, people: shown.length ? `#${shown[0]}` : "" } : { label: url ? read : look, url: url ?? `${SITES[who]}/` };
+    const { who, request, state, url } = asked,
+      { read, look } = THERE[who];
+    const there =
+      who === "main"
+        ? { label: look, people: shown.length ? `#${shown[0]}` : "" }
+        : { label: url ? read : look, url: url ?? `${SITES[who]}/` };
     switch (state) {
-      case "answered": return who === "main" && answer ? next : [there]; // The way to the main page stands next to the answer.
-      case "failed": return [{ label: "Try again", ...(who === "main" ? { text: request } : { desk: who, request }) }, there];
-      default: return [there];
+      case "answered":
+        return who === "main" && answer ? next : [there]; // The way to the main page stands next to the answer.
+      case "failed":
+        return [{ label: "Try again", ...(who === "main" ? { text: request } : { desk: who, request }) }, there];
+      default:
+        return [there];
     }
   }
 
   // What reads a question is large. It comes, all at once, when somebody turns to the bar, or while the
   // first question stands there on its button: on a slow phone they would wait for it otherwise.
   const load = () => document.head.append(document.getElementById("reads").content);
-  for (const turned of ["pointerover", "pointerdown", "focusin"]) guide.element.addEventListener(turned, load, { once: true });
+  for (const turned of ["pointerover", "pointerdown", "focusin"])
+    guide.element.addEventListener(turned, load, { once: true });
   let soon = 0;
   new IntersectionObserver((changes) => {
     clearTimeout(soon);
@@ -115,9 +143,27 @@ export async function openVoice() {
 
   function button({ short, text, place, url, people, desk, request, ...way }) {
     const label = isOnPhone() && short ? short : way.label;
-    if (text) return el("button", { class: "btn small", type: "button", onClick: () => guide.send(text, { byButton: true }) }, label);
-    if (desk) return el("button", { class: "btn small", type: "button", onClick: () => guide.send(request, { byButton: true, with: (words, options) => agents.send(words, { ...options, to: desk }) }) }, label);
-    return el("a", { class: "btn small", href: place ? `#${place}` : url ?? onMainPage(people) }, label);
+    if (text)
+      return el(
+        "button",
+        { class: "btn small", type: "button", onClick: () => guide.send(text, { byButton: true }) },
+        label,
+      );
+    if (desk)
+      return el(
+        "button",
+        {
+          class: "btn small",
+          type: "button",
+          onClick: () =>
+            guide.send(request, {
+              byButton: true,
+              with: (words, options) => agents.send(words, { ...options, to: desk }),
+            }),
+        },
+        label,
+      );
+    return el("a", { class: "btn small", href: place ? `#${place}` : (url ?? onMainPage(people)) }, label);
   }
 }
 
@@ -125,7 +171,10 @@ export async function openVoice() {
  * What to ask when one has no idea what to ask: about people that no desk can speak for alone. It is
  * about kneeling, or about socks where only hips are operated on.
  */
-const firstToAsk = (figures) => (figures["hip-socks"] && !figures["knee-kneel"] ? "How many people with a disability could put on their own socks?" : "How many women with a disability could kneel?");
+const firstToAsk = (figures) =>
+  figures["hip-socks"] && !figures["knee-kneel"]
+    ? "How many people with a disability could put on their own socks?"
+    : "How many women with a disability could kneel?";
 
 /** Shows a part of the page, marked as what the answer is about. A question unfolds. */
 function goTo(id) {

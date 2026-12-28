@@ -91,7 +91,8 @@ const SAID = {
 };
 
 for (const [joint, requests] of Object.entries(SAID)) {
-  for (const [request, kind] of Object.entries(requests)) test(`${kind}: ${request}`, () => assert.equal(read(request, joint), kind));
+  for (const [request, kind] of Object.entries(requests))
+    test(`${kind}: ${request}`, () => assert.equal(read(request, joint), kind));
 }
 
 // The person's story is full of other activities.
@@ -103,19 +104,23 @@ const STORIES = {
     "She has trouble with the stairs. What happened to others like her after a new knee?": "stairs",
     "I'm a keen walker and join the group every week. Can people climb the stairs after a new knee?": "~stairs",
     "My knee hurts in bed every night. I live upstairs. How many can walk the dog again after a new knee?": "walk",
-    "Pain gets in the way of her housework a great deal. How many can do it with hardly any pain after a new knee?": "work",
-    "Hello, Ron here. I walk with a stick and my wife does the shopping. I wondered whether people can use the bus after a new knee.": "transport",
+    "Pain gets in the way of her housework a great deal. How many can do it with hardly any pain after a new knee?":
+      "work",
+    "Hello, Ron here. I walk with a stick and my wife does the shopping. I wondered whether people can use the bus after a new knee.":
+      "transport",
     "Will I be able to climb the stairs? I have a bad knee, and I can't sleep for the pain.": "~stairs",
     "I was told that the odds of pain are high. How many can kneel after a new knee?": "kneel",
   },
   hip: {
-    "Dad can't get his socks on and it hurts at night. How many people like him can walk for half an hour after a new hip?": "walk",
+    "Dad can't get his socks on and it hurts at night. How many people like him can walk for half an hour after a new hip?":
+      "walk",
     "I used to dance and swim. How many can put on their own shoes after a new hip?": "~socks",
   },
 };
 
 for (const [joint, requests] of Object.entries(STORIES)) {
-  for (const [request, kind] of Object.entries(requests)) test(`not the story: ${request}`, () => assert.equal(read(request, joint), kind));
+  for (const [request, kind] of Object.entries(requests))
+    test(`not the story: ${request}`, () => assert.equal(read(request, joint), kind));
 }
 
 // What other sites' agents make of it.
@@ -135,7 +140,8 @@ const SHORTENED = {
 };
 
 for (const [joint, requests] of Object.entries(SHORTENED)) {
-  for (const [request, kind] of Object.entries(requests)) test(`shortened: ${request}`, () => assert.equal(read(request, joint), kind));
+  for (const [request, kind] of Object.entries(requests))
+    test(`shortened: ${request}`, () => assert.equal(read(request, joint), kind));
 }
 
 const SEVERAL = {
@@ -155,7 +161,8 @@ const SEVERAL = {
 };
 
 for (const [joint, requests] of Object.entries(SEVERAL)) {
-  for (const [request, kinds] of Object.entries(requests)) test(`several: ${request}`, () => assert.equal(read(request, joint), kinds));
+  for (const [request, kinds] of Object.entries(requests))
+    test(`several: ${request}`, () => assert.equal(read(request, joint), kinds));
 }
 
 // There is a figure close to these, but people were asked something a little different. On our own page
@@ -181,7 +188,8 @@ const NEARLY = {
 };
 
 for (const [joint, requests] of Object.entries(NEARLY)) {
-  for (const [request, kinds] of Object.entries(requests)) test(`close to it: ${request}`, () => assert.equal(read(request, joint), kinds));
+  for (const [request, kinds] of Object.entries(requests))
+    test(`close to it: ${request}`, () => assert.equal(read(request, joint), kinds));
 }
 
 const UNASKED = {
@@ -201,7 +209,8 @@ const UNASKED = {
 };
 
 for (const [joint, requests] of Object.entries(UNASKED)) {
-  for (const [request, kinds] of Object.entries(requests)) test(`nobody was asked: ${request}`, () => assert.equal(read(request, joint), kinds));
+  for (const [request, kinds] of Object.entries(requests))
+    test(`nobody was asked: ${request}`, () => assert.equal(read(request, joint), kinds));
 }
 
 // People don't name a thing as our list does, and a word can mean something else beside another one.
@@ -247,7 +256,8 @@ const IN_OTHER_WORDS = {
   },
   hip: {
     "Do many people end up back on the ward after they've been sent home?": "readmitted",
-    "I'm taking a week off work to look after her. Do many people end up back on the ward after they've been sent home?": "readmitted",
+    "I'm taking a week off work to look after her. Do many people end up back on the ward after they've been sent home?":
+      "readmitted",
     "How many have to go back in after being sent home with a new hip?": "readmitted",
     "How many are in hospital again within a month of a new hip?": "readmitted",
     "How common are readmissions after a new hip?": "readmitted",
@@ -259,12 +269,26 @@ const IN_OTHER_WORDS = {
 };
 
 for (const [joint, requests] of Object.entries(IN_OTHER_WORDS)) {
-  for (const [request, kinds] of Object.entries(requests)) test(`in other words: ${request}`, () => assert.equal(read(request, joint), kinds));
+  for (const [request, kinds] of Object.entries(requests))
+    test(`in other words: ${request}`, () => assert.equal(read(request, joint), kinds));
 }
 
 test("no name of a car is found in an everyday word of another language", () => {
   // "Van" is in every other sentence about an operation in Spanish, and in Dutch in every other sentence.
-  for (const text of ["Me van a operar de la rodilla.", "¿Cuánto tiempo me van a tener ingresada?", "La corsa delle 11:00 arriva alle 12:20.", "Una fiesta con mis nietos", "Is dit de website van het ziekenhuis?", "2 van de 10 mensen", "Mijn rug doet pijn."]) {
-    for (const joint of ["knee", "hip"]) assert.deepEqual(words.match(text, joint).goals.map(({ question }) => question), [], text);
+  for (const text of [
+    "Me van a operar de la rodilla.",
+    "¿Cuánto tiempo me van a tener ingresada?",
+    "La corsa delle 11:00 arriva alle 12:20.",
+    "Una fiesta con mis nietos",
+    "Is dit de website van het ziekenhuis?",
+    "2 van de 10 mensen",
+    "Mijn rug doet pijn.",
+  ]) {
+    for (const joint of ["knee", "hip"])
+      assert.deepEqual(
+        words.match(text, joint).goals.map(({ question }) => question),
+        [],
+        text,
+      );
   }
 });

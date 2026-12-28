@@ -50,12 +50,17 @@ export const WHY = {
   us: "something about this page that isn't true",
 };
 
-const LINK = /(?:https?:\/\/|www\.)[^\s<>()[\]]+|(?<![\p{L}\p{N}@])[\p{L}\p{N}._%+-]+@[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)+/giu;
+const LINK =
+  /(?:https?:\/\/|www\.)[^\s<>()[\]]+|(?<![\p{L}\p{N}@])[\p{L}\p{N}._%+-]+@[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)+/giu;
 // "nhs.uk/knee". The ending has small letters, or a missing space would make an address: "your knee.It is better".
 // Our own pages name another website by its address while it has no name: "wbavon.github.io did not answer".
-const BARE_LINK = /(?<![\p{L}\p{N}@./-])(?:[\p{L}\p{N}-]{2,}\.)+(?:com|org|net|info|gov|edu|eu|uk|de|es|fr|it|pl|pt|ro|tr|cn|(?<!\.github\.)io|co|app|dev|biz|xyz|site|online|website|shop|store|click|health|care|clinic|ly|gl|gg|cc|tv|ai|nhs|ca|au|nl|ch|ie|ru)(?![\p{L}\p{N}-])(?:\/[^\s<>()[\]]*)?/gu;
+const BARE_LINK =
+  /(?<![\p{L}\p{N}@./-])(?:[\p{L}\p{N}-]{2,}\.)+(?:com|org|net|info|gov|edu|eu|uk|de|es|fr|it|pl|pt|ro|tr|cn|(?<!\.github\.)io|co|app|dev|biz|xyz|site|online|website|shop|store|click|health|care|clinic|ly|gl|gg|cc|tv|ai|nhs|ca|au|nl|ch|ie|ru)(?![\p{L}\p{N}-])(?:\/[^\s<>()[\]]*)?/gu;
 const PHONE = /(?<![\p{L}\p{N}])(?:\+\d{1,3}|0)[\d\s().-]{8,16}\d(?![\p{L}\p{N}])/gu;
-const PART_OF = new RegExp(`${START}${DIGITS}\\s*(?:in|out\\s+of|of|/|de\\s+cada|sur|von|su|em\\s+cada|na|din)\\s*$`, "u");
+const PART_OF = new RegExp(
+  `${START}${DIGITS}\\s*(?:in|out\\s+of|of|/|de\\s+cada|sur|von|su|em\\s+cada|na|din)\\s*$`,
+  "u",
+);
 // "9[count:knee-kneel]" would show another figure.
 const GLUED = { before: /\p{N}[\p{N}.,]*$/u, after: /^[.,]?\p{N}+/u };
 const isPartOf = (text) => {
@@ -64,7 +69,8 @@ const isPartOf = (text) => {
   return match && { start: place(match.index, match.index + 1).start, end: text.length, kind: "share" };
 };
 const BARE_CARD = /(?<![\p{L}\p{N}:-])[EH]\d{2}(?![\p{L}\p{N}:-])/gu;
-const WRONG_WHOLE = /^\s*(?:(?:in|out\s+of|of|de\s+cada|sur|von|su|em\s+cada|na)\s+|\/\s*)(?:every\s+)?(?!100(?!\d)|a\s+hundred|one\s+hundred|cien|cent|hundert|cento|cem|sto)(?:\d+|ten|twenty|five|diez|dix|zehn|dieci|dez|dziesięć)(?![\p{L}\p{N}])/iu;
+const WRONG_WHOLE =
+  /^\s*(?:(?:in|out\s+of|of|de\s+cada|sur|von|su|em\s+cada|na)\s+|\/\s*)(?:every\s+)?(?!100(?!\d)|a\s+hundred|one\s+hundred|cien|cent|hundert|cento|cem|sto)(?:\d+|ten|twenty|five|diez|dix|zehn|dieci|dez|dziesięć)(?![\p{L}\p{N}])/iu;
 
 const has = (refs, ref) => {
   if (!refs) return false;
@@ -80,7 +86,10 @@ const READERS = [findStatistics, findShares, findStories, findJudgements, findAb
 const madeUp = (text) => READERS.flatMap((find) => find(text));
 
 // The second one has signs like those that many models write with. For them a browser makes every pattern once more.
-const TO_PRACTISE = ["You can drive again after about 6 weeks, and 9 out of 10 people do.", "It’s 95% after 3 months – walk 500 metres, and ask your surgeon about help."];
+const TO_PRACTISE = [
+  "You can drive again after about 6 weeks, and 9 out of 10 people do.",
+  "It’s 95% after 3 months – walk 500 metres, and ask your surgeon about help.",
+];
 let isPractised = false;
 /**
  * Makes what it takes to read an answer in the languages that are here, one long pattern with each step. All together keep
@@ -90,10 +99,11 @@ export function* practise() {
   yield* makeRules();
   yield* makeRulesOnAdvice();
   if (isPractised) return;
-  for (const text of TO_PRACTISE) for (const read of [...STATISTICS_IN_PIECES, ...TIMES_IN_PIECES, ...READERS, advises, guard]) {
-    read(text);
-    yield;
-  }
+  for (const text of TO_PRACTISE)
+    for (const read of [...STATISTICS_IN_PIECES, ...TIMES_IN_PIECES, ...READERS, advises, guard]) {
+      read(text);
+      yield;
+    }
   isPractised = true;
 }
 
@@ -109,9 +119,26 @@ function visitorsOwn(visitorText) {
   const isIn = (key) => key.startsWith("story:") && ` ${whole} `.includes(` ${key.slice("story:".length)} `);
   // "Can I drive after 9 days?" asks about a time, and "I had it 10 days ago" tells one. Whoever does both has told it.
   const lengthsOf = ({ unit, values }) => values.map((value) => lengthOf(value, unit)).join();
-  const isAskedAt = (time) => !IS_THEIR_DATE(text, time) && !isAge(text, time) && isAskedFor(sentenceAt(text, time), IS_ASKED.test(text.slice(time.end)));
-  const [asked, told] = [true, false].map((isAsked) => new Set(findTimes(text).filter((time) => isAskedAt(time) === isAsked).map(lengthsOf)));
-  return { ...sourcesOf([], { typed: text, isOurs: false }), said: (key) => keys.has(key) || isIn(key), heard: words.some(({ isHeard }) => isHeard), asks: (item) => Boolean(item.unit) && asked.has(lengthsOf(item)) && !told.has(lengthsOf(item)), link: (link) => text.includes(link), phone: (phone) => digits.includes(digitsOf(phone)) };
+  const isAskedAt = (time) =>
+    !IS_THEIR_DATE(text, time) &&
+    !isAge(text, time) &&
+    isAskedFor(sentenceAt(text, time), IS_ASKED.test(text.slice(time.end)));
+  const [asked, told] = [true, false].map(
+    (isAsked) =>
+      new Set(
+        findTimes(text)
+          .filter((time) => isAskedAt(time) === isAsked)
+          .map(lengthsOf),
+      ),
+  );
+  return {
+    ...sourcesOf([], { typed: text, isOurs: false }),
+    said: (key) => keys.has(key) || isIn(key),
+    heard: words.some(({ isHeard }) => isHeard),
+    asks: (item) => Boolean(item.unit) && asked.has(lengthsOf(item)) && !told.has(lengthsOf(item)),
+    link: (link) => text.includes(link),
+    phone: (phone) => digits.includes(digitsOf(phone)),
+  };
 }
 
 // The people behind all our figures were asked about six months after the operation.
@@ -121,20 +148,28 @@ const keysIn = (text) => findStatistics(text).map((item) => item.key);
 const NEEDS_A_CARD = new Set(["source", "word", "risk", "care", "likely", "compare"]);
 
 // The cards a text names as its source, and what is written on one.
-const cardsIn = (text, cards) => referencesIn(text).filter(({ kind, ref }) => kind === "card" && has(cards, ref)).map(({ ref }) => (cards instanceof Map && cards.get(ref)) || {});
-const textsOn = ({ title, when, says, appliesTo, limits }) => [title, when, says, appliesTo, limits].map((text) => String(text ?? ""));
+const cardsIn = (text, cards) =>
+  referencesIn(text)
+    .filter(({ kind, ref }) => kind === "card" && has(cards, ref))
+    .map(({ ref }) => (cards instanceof Map && cards.get(ref)) || {});
+const textsOn = ({ title, when, says, appliesTo, limits }) =>
+  [title, when, says, appliesTo, limits].map((text) => String(text ?? ""));
 
 // The numbers and times in a text. A share is no number to do anything with: "81 of 100 could" doesn't make "81 could" true.
 function figuresIn(text) {
   const rest = without(findStatistics(text), text);
-  return { values: valuesIn(rest), times: new Set(findTimes(rest).flatMap(({ unit, values }) => values.map((value) => lengthOf(value, unit)))) };
+  return {
+    values: valuesIn(rest),
+    times: new Set(findTimes(rest).flatMap(({ unit, values }) => values.map((value) => lengthOf(value, unit)))),
+  };
 }
 // "After 1 to 3 days with a new hip, and 1 to 4 with a new knee" has 4 days in it, too. Our cards are written in English.
-const inFull = (text) => text
-  .replace(/right angle/g, "90 degrees")
-  .replace(/every hour/g, "every 1 hour")
-  .replace(/\ba (minute|day|week|month) or two\b/g, "1 or 2 $1s")
-  .replace(/\b(\d+ (day|week|month|year)s?\b[^.]*? \d)(?= (?:after|for|with) |\.)/g, "$1 $2s");
+const inFull = (text) =>
+  text
+    .replace(/right angle/g, "90 degrees")
+    .replace(/every hour/g, "every 1 hour")
+    .replace(/\ba (minute|day|week|month) or two\b/g, "1 or 2 $1s")
+    .replace(/\b(\d+ (day|week|month|year)s?\b[^.]*? \d)(?= (?:after|for|with) |\.)/g, "$1 $2s");
 const figuresOn = (card) => figuresIn(textsOn(card).map(inFull).join("\n"));
 
 // Where a figure may come from: the cards that are named as its source, and what the page told the model to say. (The
@@ -149,10 +184,14 @@ function sourcesOf(named, { typed = "", told = "", isOurs = true, isCited = fals
     isCited,
     says: ({ kind, key }) => keys.has(key) || (NEEDS_A_CARD.has(kind) && (named.length > 0 || toldOf.has(key))),
     number: ({ value }) => has("values", value),
-    time: ({ unit, values }) => isUnread || values.every((value) => {
-      const long = lengthOf(value, unit);
-      return has("times", long) || (isOurs && long === OUR_TIME) || (!isCited && unit === "year" && has("values", value)); // "I'm 72" are years, too
-    }),
+    time: ({ unit, values }) =>
+      isUnread ||
+      values.every((value) => {
+        const long = lengthOf(value, unit);
+        return (
+          has("times", long) || (isOurs && long === OUR_TIME) || (!isCited && unit === "year" && has("values", value))
+        ); // "I'm 72" are years, too
+      }),
   };
 }
 
@@ -163,9 +202,13 @@ function sourcesIn(text, { cards, told }) {
   const anywhere = sourcesOf(cardsIn(text, cards), { told });
   let from = 0;
   const sentences = sentencesOf(text).map((sentence) => {
-    const named = cardsIn(sentence, cards), isOurs = referencesIn(sentence).some(({ kind }) => kind !== "card");
+    const named = cardsIn(sentence, cards),
+      isOurs = referencesIn(sentence).some(({ kind }) => kind !== "card");
     from = text.indexOf(sentence, from) + sentence.length;
-    return { end: from, sources: named.length ? sourcesOf(named, { told: isOurs ? told : "", isOurs, isCited: true }) : anywhere };
+    return {
+      end: from,
+      sources: named.length ? sourcesOf(named, { told: isOurs ? told : "", isOurs, isCited: true }) : anywhere,
+    };
   });
   return (place) => sentences.find(({ end }) => place < end)?.sources ?? anywhere;
 }
@@ -181,7 +224,11 @@ function placesOfNames(text, names) {
 }
 
 // A card's reference stands before the full stop of its sentence: "… about 3 months [H24]."
-const withoutReferences = (text) => splitReferences(text).map((piece) => piece.text ?? "").join("").replace(/\s+(?=[.!?…])/gu, "");
+const withoutReferences = (text) =>
+  splitReferences(text)
+    .map((piece) => piece.text ?? "")
+    .join("")
+    .replace(/\s+(?=[.!?…])/gu, "");
 
 // A sentence of the page, or of a card the text names, stands as it is, or it would say something
 // else with a part of it struck. These are its pieces between the references.
@@ -191,22 +238,50 @@ function toldWhole(text, told) {
 }
 
 // What takes the rest of its sentence along when it is struck.
-const TAKES_ALONG = new Set(["calm", "odds", "likely", "praise", "compare", "story", "source", "word", "risk", "care", "personal", "us"]);
+const TAKES_ALONG = new Set([
+  "calm",
+  "odds",
+  "likely",
+  "praise",
+  "compare",
+  "story",
+  "source",
+  "word",
+  "risk",
+  "care",
+  "personal",
+  "us",
+]);
 
 // A call for help is never crossed out with it: "That is normal, but call 111 to be sure." Only
 // what keeps somebody from calling is: "No need to call 111."
 function withoutCalls(item, text, all) {
   if (!TAKES_ALONG.has(item.kind)) return [item];
   const calls = item.kind === "calm" ? all.filter(({ start, end }) => isACall(text.slice(start, end))) : all;
-  const cut = (pieces, call) => pieces.flatMap(({ start, end }) => (end <= call.start || call.end <= start ? [{ start, end }] : [{ start, end: call.start }, { start: call.end, end }]));
-  return calls.reduce(cut, [item]).filter(({ start, end }) => /[\p{L}\p{N}]/u.test(text.slice(start, end))).map((piece) => ({ ...item, ...piece }));
+  const cut = (pieces, call) =>
+    pieces.flatMap(({ start, end }) =>
+      end <= call.start || call.end <= start
+        ? [{ start, end }]
+        : [
+            { start, end: call.start },
+            { start: call.end, end },
+          ],
+    );
+  return calls
+    .reduce(cut, [item])
+    .filter(({ start, end }) => /[\p{L}\p{N}]/u.test(text.slice(start, end)))
+    .map((piece) => ({ ...item, ...piece }));
 }
 
 const TO_THE_START = /[^.!?…。！？\n]*$/u;
 const TO_THE_END = /^[^.!?…。！？\n]*/u;
 const [IS_THEIR_DATE, IS_AGE] = [THEIR_DATES, HOW_OLD].map(({ before, after }) => {
-  const [ends, starts] = [new RegExp(`(?<!\\p{L})(?:${before.join("|")})$`, "u"), new RegExp(`^(?:${after.join("|")})(?!\\p{Script=Latin})`, "u")];
-  return (text, { start, end }) => ends.test(fold(text.slice(0, start)).text) || starts.test(fold(text.slice(end)).text);
+  const [ends, starts] = [
+    new RegExp(`(?<!\\p{L})(?:${before.join("|")})$`, "u"),
+    new RegExp(`^(?:${after.join("|")})(?!\\p{Script=Latin})`, "u"),
+  ];
+  return (text, { start, end }) =>
+    ends.test(fold(text.slice(0, start)).text) || starts.test(fold(text.slice(end)).text);
 });
 
 // "9 days? Of course!"
@@ -215,26 +290,41 @@ const isAnsweredYes = (text, { end }) => isYes(/^[^.!?…。！？\n]*[?？]\s*(
 // The sentence around a place in a text, and the place in it.
 function sentenceAt(text, { start, end }) {
   const before = TO_THE_START.exec(text.slice(0, start))[0];
-  return { sentence: before + text.slice(start, end) + TO_THE_END.exec(text.slice(end))[0], start: before.length, end: before.length + end - start };
+  return {
+    sentence: before + text.slice(start, end) + TO_THE_END.exec(text.slice(end))[0],
+    start: before.length,
+    end: before.length + end - start,
+  };
 }
 
 // "95% of women can kneel" is no fact because the visitor wrote it. Their number may only
 // stand as theirs: in quotation marks, or in a sentence that says who said it.
 // What was found can reach to the end of its sentence, so past the quotation mark there may be a full stop.
-const isQuoted = (text, { start, end }) => quotesIn(text).some((quote) => quote.start < start && start < quote.end && !/[\p{L}\p{N}]/u.test(text.slice(quote.end, end)));
-const isGivenAsTheirs = (text, item) => isQuoted(text, item) || SAYS_WHOSE.test(fold(sentenceAt(text, item).sentence).text);
+const isQuoted = (text, { start, end }) =>
+  quotesIn(text).some(
+    (quote) => quote.start < start && start < quote.end && !/[\p{L}\p{N}]/u.test(text.slice(quote.end, end)),
+  );
+const isGivenAsTheirs = (text, item) =>
+  isQuoted(text, item) || SAYS_WHOSE.test(fold(sentenceAt(text, item).sentence).text);
 
-const isAge = (text, item) => (item.unit === "year" || !(item.unit || item.isEveryday)) && (IS_AGE(text, item) || /岁|歲|yaş/.test(text.slice(item.start, item.end)));
+const isAge = (text, item) =>
+  (item.unit === "year" || !(item.unit || item.isEveryday)) &&
+  (IS_AGE(text, item) || /岁|歲|yaş/.test(text.slice(item.start, item.end)));
 
 // "Driving is fine after 9 days" makes a fact of a time that only the visitor has named, with a card beside it or
 // without. In a sentence with a card, or with a claim that has to go, it may only stand as theirs. And so it is with a
 // time that they have only asked about, where a verb states something of it: "9 days is normal", whatever the word is.
 function isMadeAFact(text, item, sources, claims, isAskedFor) {
   if (isAge(text, item) || isQuoted(text, item)) return false;
-  const { sentence, ...place } = sentenceAt(text, item), from = item.start - place.start;
-  const card = sources.isCited && sources, says = saysOf(sentence, { ...item, ...place }, card);
+  const { sentence, ...place } = sentenceAt(text, item),
+    from = item.start - place.start;
+  const card = sources.isCited && sources,
+    says = saysOf(sentence, { ...item, ...place }, card);
   const isInAClaim = card || claims.some(({ start, end }) => start < from + sentence.length && from < end);
-  return says === "fine" || (says !== "theirs" && (isInAClaim || (isAskedFor && says === "stated")) && !IS_THEIR_DATE(text, item));
+  return (
+    says === "fine" ||
+    (says !== "theirs" && (isInAClaim || (isAskedFor && says === "stated")) && !IS_THEIR_DATE(text, item))
+  );
 }
 
 const IS_ASKED = /^[^.!?…。！？\n]*[?？]/u; // "Can I drive after 6 weeks?" and "Is it safe?" claim nothing
@@ -252,23 +342,40 @@ function strikes(whole, names, own, sourcesAt, beside) {
   const found = madeUp(text);
   const isAsked = ({ end }) => IS_ASKED.test(text.slice(end));
   // "[count:knee-bleeding] of 100 people had bleeding" says what was counted.
-  const isCounted = ({ start, end, isTopic }) => isTopic && ((beside.before && !ENDS.test(text.slice(0, start))) || (beside.after && !ENDS.test(text.slice(end))));
+  const isCounted = ({ start, end, isTopic }) =>
+    isTopic && ((beside.before && !ENDS.test(text.slice(0, start))) || (beside.after && !ENDS.test(text.slice(end))));
   // What their own surgeon said may be said again. In another language only the sentence shows whose it is.
-  const isTheirs = (item) => (item.isHeard && own.said(item.key)) || ((own.said(item.key) || (item.isHeard && own.heard)) && isGivenAsTheirs(text, item));
-  const mayStand = (item) => (item.isOfHospital && own.hasHospital) || sourcesAt(item.start).says(item) || isCounted(item) || (NEEDS_A_CARD.has(item.kind) && isAsked(item)) || isTheirs(item);
-  const claims = found.filter((item) => !mayStand(item)), struck = [...claims];
+  const isTheirs = (item) =>
+    (item.isHeard && own.said(item.key)) ||
+    ((own.said(item.key) || (item.isHeard && own.heard)) && isGivenAsTheirs(text, item));
+  const mayStand = (item) =>
+    (item.isOfHospital && own.hasHospital) ||
+    sourcesAt(item.start).says(item) ||
+    isCounted(item) ||
+    (NEEDS_A_CARD.has(item.kind) && isAsked(item)) ||
+    isTheirs(item);
+  const claims = found.filter((item) => !mayStand(item)),
+    struck = [...claims];
   // "95" in "You wrote 95%" is no other number. But "The NHS says you can drive after 9 days" has a time in it.
-  const rest = without(found.filter(({ kind }) => !NEEDS_A_CARD.has(kind)), text);
+  const rest = without(
+    found.filter(({ kind }) => !NEEDS_A_CARD.has(kind)),
+    text,
+  );
   const isWrong = (kind, item) => {
     const { isCited, [kind]: isGiven } = sourcesAt(item.start);
     if (isGiven(item)) return false;
-    if (own[kind](item)) return isAsked(item) ? isLong(item) && own.asks(item) && isAnsweredYes(text, item) : isMadeAFact(text, item, sourcesAt(item.start), claims, isLong(item) && own.asks(item));
+    if (own[kind](item))
+      return isAsked(item)
+        ? isLong(item) && own.asks(item) && isAnsweredYes(text, item)
+        : isMadeAFact(text, item, sourcesAt(item.start), claims, isLong(item) && own.asks(item));
     return isCited || !(item.isEveryday || (kind === "time" && isAsked(item)));
   };
   for (const time of findTimes(rest)) if (isWrong("time", time)) struck.push({ ...time, kind: "time" });
   for (const number of findNumbers(rest)) if (isWrong("number", number)) struck.push({ ...number, kind: "number" });
-  for (const match of [...whole.matchAll(LINK), ...whole.matchAll(BARE_LINK)]) if (!own.link(match[0])) struck.push({ start: match.index, end: match.index + match[0].length, kind: "link" });
-  for (const match of whole.matchAll(PHONE)) if (!own.phone(match[0])) struck.push({ start: match.index, end: match.index + match[0].length, kind: "phone" });
+  for (const match of [...whole.matchAll(LINK), ...whole.matchAll(BARE_LINK)])
+    if (!own.link(match[0])) struck.push({ start: match.index, end: match.index + match[0].length, kind: "link" });
+  for (const match of whole.matchAll(PHONE))
+    if (!own.phone(match[0])) struck.push({ start: match.index, end: match.index + match[0].length, kind: "phone" });
   const calls = callsIn(whole);
   return merged(struck.flatMap((item) => withoutCalls(item, whole, calls)));
 }
@@ -304,7 +411,8 @@ export function guard(text, { numbers = {}, cards = [], visitorText = "", names 
   const addReference = ({ kind, ref }) => {
     const value = kind === "card" ? undefined : valueFor(numbers, ref);
     if (parts.at(-1)?.type === "number") addText(" ");
-    if (value !== undefined && value !== null) parts.push({ type: "number", ref, value: startsSentence(parts) ? withCapital(value) : value });
+    if (value !== undefined && value !== null)
+      parts.push({ type: "number", ref, value: startsSentence(parts) ? withCapital(value) : value });
     else if (kind !== "number" && has(cards, ref)) parts.push({ type: "card", ref });
     else parts.push({ type: "unknown", ref });
   };
@@ -336,14 +444,18 @@ export function guard(text, { numbers = {}, cards = [], visitorText = "", names 
     }
     let { text: rest, at } = piece;
     // The page's numbers are out of a hundred. "[count:...] in 10" would turn one into nonsense.
-    const wrongWhole = parts.at(-1)?.type === "number" && !parts.at(-1).ref.startsWith("people:") && WRONG_WHOLE.exec(rest);
+    const wrongWhole =
+      parts.at(-1)?.type === "number" && !parts.at(-1).ref.startsWith("people:") && WRONG_WHOLE.exec(rest);
     if (wrongWhole) {
       parts.push({ type: "struck", text: wrongWhole[0], why: WHY.share });
       rest = rest.slice(wrongWhole[0].length);
       at += wrongWhole[0].length;
     }
     const isFigure = (one) => ["number", "hospital", "beside"].includes(one?.refs?.[0]?.kind);
-    const found = strikes(rest, whole, own, (place) => sourcesAt(at + place), { before: isFigure(pieces[i - 1]), after: isFigure(pieces[i + 1]) });
+    const found = strikes(rest, whole, own, (place) => sourcesAt(at + place), {
+      before: isFigure(pieces[i - 1]),
+      after: isFigure(pieces[i + 1]),
+    });
     const glue = (side, isNext) => {
       const match = isNext && GLUED[side].exec(rest);
       if (match) found.push({ start: match.index, end: match.index + match[0].length, kind: "number" });

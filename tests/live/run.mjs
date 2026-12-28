@@ -64,7 +64,12 @@ const EXAMS = {
 };
 if (Object.hasOwn(EXAMS, options.set)) {
   const exam = await EXAMS[options.set]();
-  const result = await take(exam, { url: options.url, model: options.model, isWithoutAi: options["without-ai"], only: options.only });
+  const result = await take(exam, {
+    url: options.url,
+    model: options.model,
+    isWithoutAi: options["without-ai"],
+    only: options.only,
+  });
   if (options.out) await writeResult(options.out, result);
   await exam.close?.();
   process.exit(0);
@@ -72,9 +77,19 @@ if (Object.hasOwn(EXAMS, options.set)) {
 
 const HOSPITAL = "RTD"; // a desk that has enough people for every question
 const RELAY_PORT = 8284;
-const SETS = { first: FIRST_MESSAGES, page: ABOUT_THE_PAGE, screen: ON_SCREEN, compared: COMPARED, back: ASKED_BACK, whole: WHOLE_VISITS };
-const own = options.visits && Object.values(await import(pathToFileURL(path.resolve(options.visits)).href)).find(Array.isArray);
-const visits = (own || SETS[options.set] || Object.values(SETS).flat()).filter((visit) => visit.name.includes(options.only));
+const SETS = {
+  first: FIRST_MESSAGES,
+  page: ABOUT_THE_PAGE,
+  screen: ON_SCREEN,
+  compared: COMPARED,
+  back: ASKED_BACK,
+  whole: WHOLE_VISITS,
+};
+const own =
+  options.visits && Object.values(await import(pathToFileURL(path.resolve(options.visits)).href)).find(Array.isArray);
+const visits = (own || SETS[options.set] || Object.values(SETS).flat()).filter((visit) =>
+  visit.name.includes(options.only),
+);
 
 /** Everything the judge needs to know about the visit. */
 const state = () => {
@@ -91,7 +106,13 @@ const state = () => {
 };
 
 /** An entry of the log as it goes into the file with every detail. */
-const brief = ({ agent, kind, reply, failed, ms, what }) => ({ agent: agent || kind, reply, failed, ms, ...(kind === "partner" ? { what } : {}) });
+const brief = ({ agent, kind, reply, failed, ms, what }) => ({
+  agent: agent || kind,
+  reply,
+  failed,
+  ms,
+  ...(kind === "partner" ? { what } : {}),
+});
 
 async function play(browser, address, visit) {
   const context = await browser.newContext();
@@ -102,20 +123,31 @@ async function play(browser, address, visit) {
   // Local servers say how many tokens a call took only when asked, and the runtime does not ask.
   await context.route(`${options.url}/chat/completions`, async (route) => {
     const body = route.request().postDataJSON();
-    await route.continue({ postData: JSON.stringify({ ...body, stream_options: { include_usage: true } }) }).catch(() => {});
+    await route
+      .continue({ postData: JSON.stringify({ ...body, stream_options: { include_usage: true } }) })
+      .catch(() => {});
   });
   try {
     await page.goto(address);
     await page.waitForFunction(() => document.body.dataset.ready === "yes", null, { timeout: 30_000 });
-    await page.evaluate(async ({ url, model, hospital, free, withoutAi }) => {
-      if (!free && !withoutAi) await window.dev.agents.keys.save({ provider: "local", address: url, model });
-      if (withoutAi && window.dev.agents.mode !== "none") throw new Error("This page has an AI.");
-      if (free && window.dev.agents.mode !== "free") throw new Error("This page has no free allowance.");
-      window.dev.agents.askVisitor = async ({ kind }) => {
-        if (kind === "hospital") window.dev.visit.setHospital(hospital);
-        return "allow";
-      };
-    }, { url: options.url, model: options.model, hospital: visit.hospital ?? HOSPITAL, free: options.free, withoutAi: options["without-ai"] });
+    await page.evaluate(
+      async ({ url, model, hospital, free, withoutAi }) => {
+        if (!free && !withoutAi) await window.dev.agents.keys.save({ provider: "local", address: url, model });
+        if (withoutAi && window.dev.agents.mode !== "none") throw new Error("This page has an AI.");
+        if (free && window.dev.agents.mode !== "free") throw new Error("This page has no free allowance.");
+        window.dev.agents.askVisitor = async ({ kind }) => {
+          if (kind === "hospital") window.dev.visit.setHospital(hospital);
+          return "allow";
+        };
+      },
+      {
+        url: options.url,
+        model: options.model,
+        hospital: visit.hospital ?? HOSPITAL,
+        free: options.free,
+        withoutAi: options["without-ai"],
+      },
+    );
 
     for (const step of visit.steps) {
       if (step.keep) {
@@ -133,18 +165,37 @@ async function play(browser, address, visit) {
       if (step.agree) {
         // A visitor says yes to what they want, and not to what somebody has only guessed from their words.
         const wants = visit.steps.flatMap(({ goals = [] }) => goals);
-        const { asks, log } = await page.evaluate(async ({ desk, wants }) => {
-          const { agents, visit } = window.dev, known = agents.log.length;
-          for (const goal of visit.goals) if (goal.state === "heard" && wants.includes(goal.question)) visit.keep(goal.id);
-          const offer = agents.offers.find(({ site }) => site.kind === desk);
-          if (!offer) throw new Error("The guide offers nothing.");
-          await agents.ask([offer.id]);
-          const asking = () => agents.log.find(({ asks }) => asks)?.asks ?? null;
-          while (asking()?.state === "open") await new Promise((resolve) => { setTimeout(resolve, 50); });
-          return { asks: asking(), log: agents.log.slice(known) };
-        }, { desk: step.agree, wants });
-        const { tokensIn, tokensOut, measured } = spentIn(log), { ok, problems, facts } = judgeAskedBack({ step, asks, log });
-        steps.push({ say: `(yes to the ${step.agree} desk)`, ok, problems, seconds: (Date.now() - started) / 1000, tokensIn, tokensOut, measured, ...facts, log: log.map(brief) });
+        const { asks, log } = await page.evaluate(
+          async ({ desk, wants }) => {
+            const { agents, visit } = window.dev,
+              known = agents.log.length;
+            for (const goal of visit.goals)
+              if (goal.state === "heard" && wants.includes(goal.question)) visit.keep(goal.id);
+            const offer = agents.offers.find(({ site }) => site.kind === desk);
+            if (!offer) throw new Error("The guide offers nothing.");
+            await agents.ask([offer.id]);
+            const asking = () => agents.log.find(({ asks }) => asks)?.asks ?? null;
+            while (asking()?.state === "open")
+              await new Promise((resolve) => {
+                setTimeout(resolve, 50);
+              });
+            return { asks: asking(), log: agents.log.slice(known) };
+          },
+          { desk: step.agree, wants },
+        );
+        const { tokensIn, tokensOut, measured } = spentIn(log),
+          { ok, problems, facts } = judgeAskedBack({ step, asks, log });
+        steps.push({
+          say: `(yes to the ${step.agree} desk)`,
+          ok,
+          problems,
+          seconds: (Date.now() - started) / 1000,
+          tokensIn,
+          tokensOut,
+          measured,
+          ...facts,
+          log: log.map(brief),
+        });
         continue;
       }
       const before = await page.evaluate(state);
@@ -158,7 +209,18 @@ async function play(browser, address, visit) {
       const after = await page.evaluate(state);
       const { tokensIn, tokensOut, measured } = spentIn(log);
       const { ok, problems, facts } = judge({ step, before, after, turn, log });
-      steps.push({ say: step.say, ok, problems, seconds, tokensIn, tokensOut, measured, ...facts, goals: after.goals.map(({ quote, question, closest, by }) => ({ quote, question, closest, by })), log: log.map(brief) });
+      steps.push({
+        say: step.say,
+        ok,
+        problems,
+        seconds,
+        tokensIn,
+        tokensOut,
+        measured,
+        ...facts,
+        goals: after.goals.map(({ quote, question, closest, by }) => ({ quote, question, closest, by })),
+        log: log.map(brief),
+      });
     }
   } catch (error) {
     faults.push(error.message);
@@ -181,7 +243,14 @@ async function runOut(browser, address, allowance) {
       const heard = [];
       agents.on("relay", ({ state }) => heard.push(state));
       const { text, byWords, error } = await agents.send("I want to kneel in my garden again. It is for a new knee.");
-      return { heard, text, byWords, error: error?.code, goals: visit.goals.map(({ question }) => question), mode: agents.mode };
+      return {
+        heard,
+        text,
+        byWords,
+        error: error?.code,
+        goals: visit.goals.map(({ question }) => question),
+        mode: agents.mode,
+      };
     });
   } finally {
     await context.close();
@@ -192,14 +261,16 @@ async function runOut(browser, address, allowance) {
 async function inParallel(jobs, most, onDone) {
   const results = new Array(jobs.length);
   let next = 0;
-  await Promise.all(Array.from({ length: most }, async () => {
-    while (next < jobs.length) {
-      const mine = next;
-      next += 1;
-      results[mine] = await jobs[mine]();
-      onDone(results[mine]);
-    }
-  }));
+  await Promise.all(
+    Array.from({ length: most }, async () => {
+      while (next < jobs.length) {
+        const mine = next;
+        next += 1;
+        results[mine] = await jobs[mine]();
+        onDone(results[mine]);
+      }
+    }),
+  );
   return results;
 }
 
@@ -207,7 +278,20 @@ const mean = (numbers) => (numbers.length ? numbers.reduce((sum, number) => sum 
 const count = (items, test) => items.filter(test).length;
 
 function table(results) {
-  const rows = [["what was said", "right", "right agent", "exact quotes", "by words", "struck", "calls", "tokens in", "tokens out", "seconds"]];
+  const rows = [
+    [
+      "what was said",
+      "right",
+      "right agent",
+      "exact quotes",
+      "by words",
+      "struck",
+      "calls",
+      "tokens in",
+      "tokens out",
+      "seconds",
+    ],
+  ];
   const byStep = new Map();
   for (const { visit, steps } of results) {
     steps.forEach((step, i) => {
@@ -223,7 +307,9 @@ function table(results) {
       name,
       `${count(steps, (step) => step.ok)} of ${steps.length}`,
       agents.length ? `${count(agents, (step) => step.rightAgent)} of ${agents.length}` : "",
-      quotes.length ? `${quotes.reduce((sum, step) => sum + step.exactQuotes, 0)} of ${quotes.reduce((sum, step) => sum + step.quotes, 0)}` : "",
+      quotes.length
+        ? `${quotes.reduce((sum, step) => sum + step.exactQuotes, 0)} of ${quotes.reduce((sum, step) => sum + step.quotes, 0)}`
+        : "",
       String(count(steps, (step) => step.byWords) || ""),
       String(steps.reduce((sum, step) => sum + step.struck.length, 0) || ""),
       mean(steps.map((step) => step.calls)).toFixed(1),
@@ -233,7 +319,14 @@ function table(results) {
     ]);
   }
   const widths = rows[0].map((_, column) => Math.max(...rows.map((row) => row[column].length)));
-  return rows.map((row) => row.map((cell, column) => cell.padEnd(widths[column])).join("  ").trimEnd()).join("\n");
+  return rows
+    .map((row) =>
+      row
+        .map((cell, column) => cell.padEnd(widths[column]))
+        .join("  ")
+        .trimEnd(),
+    )
+    .join("\n");
 }
 
 let allowance = null;
@@ -241,21 +334,33 @@ const openRelay = async ({ main }) => {
   allowance = await openAllowance({ port: RELAY_PORT, origin: main, modelUrl: options.url, model: options.model });
   return { relay: allowance.address };
 };
-const sites = options.page ? null : await openSites({ sampleCards: !options["real-cards"], before: options.free ? openRelay : undefined });
+const sites = options.page
+  ? null
+  : await openSites({ sampleCards: !options["real-cards"], before: options.free ? openRelay : undefined });
 const browser = await openBrowser();
 let code = 0;
 try {
   const address = options.page || `${sites.origins.main}/dev/agents`;
-  const jobs = Array.from({ length: Number(options.runs) }, () => visits).flat().map((visit) => () => play(browser, address, visit));
+  const jobs = Array.from({ length: Number(options.runs) }, () => visits)
+    .flat()
+    .map((visit) => () => play(browser, address, visit));
   const results = await inParallel(jobs, Number(options.parallel), ({ visit, steps, faults }) => {
     const bad = steps.flatMap((step, i) => step.problems.map((problem) => `${i + 1}: ${problem}`));
-    console.log(`${bad.length || faults.length ? "no " : "yes"}  ${visit}${bad.length ? `: ${bad.join("; ")}` : ""}${faults.length ? ` [${faults.join("; ")}]` : ""}`);
+    console.log(
+      `${bad.length || faults.length ? "no " : "yes"}  ${visit}${bad.length ? `: ${bad.join("; ")}` : ""}${faults.length ? ` [${faults.join("; ")}]` : ""}`,
+    );
   });
   const steps = results.flatMap((result) => result.steps);
   console.log(`\n${model}\n${table(results)}`);
-  console.log(`\n${count(steps, (step) => step.ok)} of ${steps.length} steps went right. ${steps.reduce((sum, step) => sum + step.struck.length, 0)} invented figures were struck.`);
+  console.log(
+    `\n${count(steps, (step) => step.ok)} of ${steps.length} steps went right. ${steps.reduce((sum, step) => sum + step.struck.length, 0)} invented figures were struck.`,
+  );
   if (allowance) console.log("\nThe allowance is used up:", await runOut(browser, address, allowance));
-  if (options.out) await writeFile(options.out, `${JSON.stringify({ model, when: new Date().toISOString(), runs: Number(options.runs), results }, null, 1)}\n`);
+  if (options.out)
+    await writeFile(
+      options.out,
+      `${JSON.stringify({ model, when: new Date().toISOString(), runs: Number(options.runs), results }, null, 1)}\n`,
+    );
 } catch (error) {
   console.error(error);
   code = 1;

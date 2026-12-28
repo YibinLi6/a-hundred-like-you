@@ -24,51 +24,153 @@ const JOINTS = {
 // into one question. The desks read English, so that is what they get. For a visitor who reads another
 // language the page says the same in it.
 const ABOUT_LIFE = {
-  alone: { desk: "recovery", topic: "living alone", who: t`lives alone`, ask: (joint) => t`What should somebody who lives alone get ready before ${joint}?` },
-  caring: { desk: "recovery", topic: "looking after", ask: (_, own) => t`What free help can a carer get before their own ${own}?` },
-  upstairs: { desk: "recovery", topic: "stairs", who: t`has stairs at home`, ask: (joint) => t`How do people manage stairs in the first days after ${joint}?` },
-  tablets: { desk: "recovery", topic: "painkillers", who: t`can't take some painkillers`, ask: (joint) => t`What should somebody who can't take some painkillers do before ${joint}?` },
-  helped: { desk: "recovery", topic: "looking after", who: t`has a helper at home`, ask: (joint) => t`What can a helper at home do after ${joint}?` },
-  drives: { desk: "recovery", topic: "driving", who: t`has to drive`, ask: (joint) => t`When can people drive again after ${joint}?` },
-  works: { desk: "recovery", topic: "back to work", who: t`has a job`, ask: (joint) => t`When can people go back to work after ${joint}?` },
-  waits: { desk: "evidence", topic: "which hospital", ask: (joint) => t`Can people choose another hospital when the wait for ${joint} is long?` },
-  planned: { desk: "recovery", topic: "getting ready", ask: (joint) => t`What should people get ready at home before ${joint}?` },
+  alone: {
+    desk: "recovery",
+    topic: "living alone",
+    who: t`lives alone`,
+    ask: (joint) => t`What should somebody who lives alone get ready before ${joint}?`,
+  },
+  caring: {
+    desk: "recovery",
+    topic: "looking after",
+    ask: (_, own) => t`What free help can a carer get before their own ${own}?`,
+  },
+  upstairs: {
+    desk: "recovery",
+    topic: "stairs",
+    who: t`has stairs at home`,
+    ask: (joint) => t`How do people manage stairs in the first days after ${joint}?`,
+  },
+  tablets: {
+    desk: "recovery",
+    topic: "painkillers",
+    who: t`can't take some painkillers`,
+    ask: (joint) => t`What should somebody who can't take some painkillers do before ${joint}?`,
+  },
+  helped: {
+    desk: "recovery",
+    topic: "looking after",
+    who: t`has a helper at home`,
+    ask: (joint) => t`What can a helper at home do after ${joint}?`,
+  },
+  drives: {
+    desk: "recovery",
+    topic: "driving",
+    who: t`has to drive`,
+    ask: (joint) => t`When can people drive again after ${joint}?`,
+  },
+  works: {
+    desk: "recovery",
+    topic: "back to work",
+    who: t`has a job`,
+    ask: (joint) => t`When can people go back to work after ${joint}?`,
+  },
+  waits: {
+    desk: "evidence",
+    topic: "which hospital",
+    ask: (joint) => t`Can people choose another hospital when the wait for ${joint} is long?`,
+  },
+  planned: {
+    desk: "recovery",
+    topic: "getting ready",
+    ask: (joint) => t`What should people get ready at home before ${joint}?`,
+  },
   lasts: { desk: "evidence", topic: "how long it lasts", ask: (joint) => t`How many years does ${joint} last?` },
 };
 // A trouble that they have now, after the operation. Nobody wrote for them when they told of it, so the guide offers to, once.
 const ABOUT_TROUBLES = {
   wound: { desk: "recovery", topic: "wound", ask: (joint) => t`How do people look after the wound after ${joint}?` },
   swelling: { desk: "recovery", topic: "swelling", ask: (joint) => t`What helps with swelling after ${joint}?` },
-  bruising: { desk: "recovery", topic: "bruising", ask: (joint) => t`How long do people have bruising after ${joint}?` },
+  bruising: {
+    desk: "recovery",
+    topic: "bruising",
+    ask: (joint) => t`How long do people have bruising after ${joint}?`,
+  },
   numb: { desk: "recovery", topic: "numb skin", ask: (joint) => t`How long does the skin stay numb after ${joint}?` },
   clicks: { desk: "recovery", topic: "clicking", ask: (joint) => t`Is clicking usual after ${joint}?` },
 };
-const TROUBLES = Object.keys(ABOUT_TROUBLES), ABOUT_ALL = { ...ABOUT_LIFE, ...ABOUT_TROUBLES };
+const TROUBLES = Object.keys(ABOUT_TROUBLES),
+  ABOUT_ALL = { ...ABOUT_LIFE, ...ABOUT_TROUBLES };
 /** "How many are still happy after ten years?" Nobody asked them then, but the evidence desk knows how long a new joint lasts. */
-const LASTS = "lasts", ABOUT = [...TROUBLES, LASTS, ...KINDS];
+const LASTS = "lasts",
+  ABOUT = [...TROUBLES, LASTS, ...KINDS];
 
 // For each goal, the desk that can say most about it first. For every one of them the recovery desk has a card.
 // Where the evidence desk has none, nobody is told to ask it.
 const ABOUT_GOALS = {
-  kneel: [["evidence", (joint) => t`What helps people kneel after ${joint}?`], ["recovery", (joint) => t`When can people try kneeling on ${joint}?`]],
-  pain: [["evidence", (joint) => t`What helps people with pain after ${joint}?`], ["recovery", (joint) => t`What should people know about pain relief after ${joint}?`]],
-  sudden: [["evidence", (joint) => t`What helps people with sudden sharp pains after ${joint}?`], ["recovery", (joint) => t`Which movements should people avoid after ${joint}?`]],
-  night: [["evidence", (joint) => t`What helps people sleep at night after ${joint}?`], ["recovery", (joint) => t`How do people sleep best in the first weeks after ${joint}?`]],
-  wash: [["recovery", (joint) => t`How do people wash and dress in the first weeks after ${joint}?`], ["evidence", (joint) => t`What helps people wash and dress after ${joint}?`]],
-  transport: [["recovery", (joint) => t`How do people get into a car after ${joint}?`], ["evidence", (joint) => t`What helps people get in and out of a car or onto a bus after ${joint}?`]],
-  walk: [["evidence", (joint) => t`What helps people walk further after ${joint}?`], ["recovery", (joint) => t`How far should people walk in the first weeks after ${joint}?`]],
-  stand: [["evidence", (joint) => t`What helps people stand up from a chair after ${joint}?`], ["recovery", (joint) => t`How do people get up from a chair in the first weeks after ${joint}?`]],
-  limp: [["evidence", (joint) => t`What helps people walk without a limp after ${joint}?`], ["recovery", (joint) => t`When can people walk without a stick after ${joint}?`]],
-  work: [["evidence", (joint) => t`What helps people get back to their usual work after ${joint}?`], ["recovery", (joint) => t`When can people do housework again after ${joint}?`]],
-  giveway: [["evidence", (joint) => t`What helps people keep their balance after ${joint}?`], ["recovery", (joint) => t`How do people walk safely in the first weeks after ${joint}?`]],
-  shop: [["recovery", (joint) => t`When can people carry shopping again after ${joint}?`], ["evidence", (joint) => t`What helps people do their own shopping after ${joint}?`]],
-  stairs: [["recovery", (joint) => t`How do people manage stairs in the first days after ${joint}?`], ["evidence", (joint) => t`What helps people with stairs after ${joint}?`]],
-  socks: [["recovery", (joint) => t`How do people put on socks and shoes after ${joint}?`], ["evidence", (joint) => t`What helps people put on socks and tights after ${joint}?`]],
-  better: [["recovery", (joint) => t`How long does it take to get over ${joint}?`], ["evidence", (joint) => t`How do people get on without ${joint}?`]],
-  "knee-result": [["recovery", (joint) => t`How long does it take to get over ${joint}?`], ["evidence", (joint) => t`What helps people be pleased with ${joint}?`]],
-  "hip-result": [["recovery", (joint) => t`How long does it take to get over ${joint}?`], ["evidence", (joint) => t`How do people get on without ${joint}?`]],
+  kneel: [
+    ["evidence", (joint) => t`What helps people kneel after ${joint}?`],
+    ["recovery", (joint) => t`When can people try kneeling on ${joint}?`],
+  ],
+  pain: [
+    ["evidence", (joint) => t`What helps people with pain after ${joint}?`],
+    ["recovery", (joint) => t`What should people know about pain relief after ${joint}?`],
+  ],
+  sudden: [
+    ["evidence", (joint) => t`What helps people with sudden sharp pains after ${joint}?`],
+    ["recovery", (joint) => t`Which movements should people avoid after ${joint}?`],
+  ],
+  night: [
+    ["evidence", (joint) => t`What helps people sleep at night after ${joint}?`],
+    ["recovery", (joint) => t`How do people sleep best in the first weeks after ${joint}?`],
+  ],
+  wash: [
+    ["recovery", (joint) => t`How do people wash and dress in the first weeks after ${joint}?`],
+    ["evidence", (joint) => t`What helps people wash and dress after ${joint}?`],
+  ],
+  transport: [
+    ["recovery", (joint) => t`How do people get into a car after ${joint}?`],
+    ["evidence", (joint) => t`What helps people get in and out of a car or onto a bus after ${joint}?`],
+  ],
+  walk: [
+    ["evidence", (joint) => t`What helps people walk further after ${joint}?`],
+    ["recovery", (joint) => t`How far should people walk in the first weeks after ${joint}?`],
+  ],
+  stand: [
+    ["evidence", (joint) => t`What helps people stand up from a chair after ${joint}?`],
+    ["recovery", (joint) => t`How do people get up from a chair in the first weeks after ${joint}?`],
+  ],
+  limp: [
+    ["evidence", (joint) => t`What helps people walk without a limp after ${joint}?`],
+    ["recovery", (joint) => t`When can people walk without a stick after ${joint}?`],
+  ],
+  work: [
+    ["evidence", (joint) => t`What helps people get back to their usual work after ${joint}?`],
+    ["recovery", (joint) => t`When can people do housework again after ${joint}?`],
+  ],
+  giveway: [
+    ["evidence", (joint) => t`What helps people keep their balance after ${joint}?`],
+    ["recovery", (joint) => t`How do people walk safely in the first weeks after ${joint}?`],
+  ],
+  shop: [
+    ["recovery", (joint) => t`When can people carry shopping again after ${joint}?`],
+    ["evidence", (joint) => t`What helps people do their own shopping after ${joint}?`],
+  ],
+  stairs: [
+    ["recovery", (joint) => t`How do people manage stairs in the first days after ${joint}?`],
+    ["evidence", (joint) => t`What helps people with stairs after ${joint}?`],
+  ],
+  socks: [
+    ["recovery", (joint) => t`How do people put on socks and shoes after ${joint}?`],
+    ["evidence", (joint) => t`What helps people put on socks and tights after ${joint}?`],
+  ],
+  better: [
+    ["recovery", (joint) => t`How long does it take to get over ${joint}?`],
+    ["evidence", (joint) => t`How do people get on without ${joint}?`],
+  ],
+  "knee-result": [
+    ["recovery", (joint) => t`How long does it take to get over ${joint}?`],
+    ["evidence", (joint) => t`What helps people be pleased with ${joint}?`],
+  ],
+  "hip-result": [
+    ["recovery", (joint) => t`How long does it take to get over ${joint}?`],
+    ["evidence", (joint) => t`How do people get on without ${joint}?`],
+  ],
   "knee-again": [["recovery", (joint) => t`What should people do when ${joint} is slow to get better?`]],
-  "hip-again": [["recovery", (joint) => t`What should people do when ${joint} is slow to get better?`], ["evidence", (joint) => t`What protects people from another operation on ${joint}?`]],
+  "hip-again": [
+    ["recovery", (joint) => t`What should people do when ${joint} is slow to get better?`],
+    ["evidence", (joint) => t`What protects people from another operation on ${joint}?`],
+  ],
   readmitted: [["recovery", (joint) => t`What helps people stay out of hospital after ${joint}?`]],
   wound: [["recovery", (joint) => t`How do people look after the wound after ${joint}?`]],
   urine: [["recovery", (joint) => t`What helps with trouble passing water after ${joint}?`]],
@@ -130,16 +232,21 @@ export class Offers {
    * a website once. Like one of `open`, or null when no goal is left.
    */
   letter(desk, questionIds) {
-    const goals = questionIds.filter((id) => !this.answer(desk, id)).flatMap((id) => {
-      const [, ask] = requestsFor(id).find(([one]) => one === desk) ?? [];
-      return ask ? [this.#offer(desk, ask(...JOINTS[this.#visit.questions.get(id).joint]), [goalKey(id)])] : [];
-    });
+    const goals = questionIds
+      .filter((id) => !this.answer(desk, id))
+      .flatMap((id) => {
+        const [, ask] = requestsFor(id).find(([one]) => one === desk) ?? [];
+        return ask ? [this.#offer(desk, ask(...JOINTS[this.#visit.questions.get(id).joint]), [goalKey(id)])] : [];
+      });
     if (goals.length === 0) return null;
     const [first, ...others] = [...this.#aboutLife().filter((one) => one.desk === desk), ...goals];
     const all = others.reduce((letter, one) => {
       if (letter.request.includes(one.request)) return { ...letter, about: [...letter.about, ...one.about] };
-      const says = together(letter.says, one.says), request = inEnglish(says);
-      return request.length > LONGEST ? letter : { ...letter, id: request, request, says, about: [...letter.about, ...one.about] };
+      const says = together(letter.says, one.says),
+        request = inEnglish(says);
+      return request.length > LONGEST
+        ? letter
+        : { ...letter, id: request, request, says, about: [...letter.about, ...one.about] };
     }, first);
     return this.#make([all])[0];
   }
@@ -153,7 +260,7 @@ export class Offers {
   #make(offers) {
     return offers.map(({ about, ...offer }) => {
       const { id, desk, request } = offer;
-      this.#made.set(id, { desk, request, about: new Set([...this.#made.get(id)?.about ?? [], ...about]) });
+      this.#made.set(id, { desk, request, about: new Set([...(this.#made.get(id)?.about ?? []), ...about]) });
       return offer;
     });
   }
@@ -173,9 +280,17 @@ export class Offers {
     return DESKS.flatMap((desk) => {
       const [first, ...others] = open.filter((kind) => ABOUT_ALL[kind].desk === desk);
       if (!first) return [];
-      const who = (kind) => ABOUT_ALL[kind].who, second = who(first) && others.find(who);
-      return [second ? this.#offer(desk, t`What should somebody who ${who(first)} and ${who(second)} know before ${this.#joint[0]}?`, [first, second])
-        : this.#offer(desk, ABOUT_ALL[first].ask(...this.#joint), [first])];
+      const who = (kind) => ABOUT_ALL[kind].who,
+        second = who(first) && others.find(who);
+      return [
+        second
+          ? this.#offer(
+              desk,
+              t`What should somebody who ${who(first)} and ${who(second)} know before ${this.#joint[0]}?`,
+              [first, second],
+            )
+          : this.#offer(desk, ABOUT_ALL[first].ask(...this.#joint), [first]),
+      ];
     });
   }
 
@@ -193,7 +308,8 @@ export class Offers {
   }
 
   #offer(desk, says, about) {
-    const quotes = [...new Set(about.map((one) => this.#told.get(one)).filter(Boolean))], request = inEnglish(says);
+    const quotes = [...new Set(about.map((one) => this.#told.get(one)).filter(Boolean))],
+      request = inEnglish(says);
     return { id: request, desk, request, says, quote: quotes.join(" … ") || null, about };
   }
 
@@ -209,7 +325,9 @@ export class Offers {
 
   /** Takes offers off the list, because the visitor said yes. Returns those that have no answer yet: { desk, request, about }. */
   take(ids) {
-    const taken = ids.map((id) => this.#made.get(id)).filter((offer) => offer && [...offer.about].some((one) => !this.#answers.has(`${offer.desk} ${one}`)));
+    const taken = ids
+      .map((id) => this.#made.get(id))
+      .filter((offer) => offer && [...offer.about].some((one) => !this.#answers.has(`${offer.desk} ${one}`)));
     for (const { about } of taken) about.forEach((one) => this.#settled.add(one));
     return taken;
   }
@@ -232,19 +350,29 @@ export class Offers {
    * goals, and to all of them when it names none.
    */
   settle(desk, request, cards) {
-    const asked = [...this.#made.get(request)?.about ?? this.#aboutIn(desk, request)];
+    const asked = [...(this.#made.get(request)?.about ?? this.#aboutIn(desk, request))];
     const isOn = ({ goals = [] }, about) => goals.some((id) => goalKey(id) === about);
     for (const about of asked) {
       const key = `${desk} ${about}`;
       if (!cards) this.#settled.add(about);
-      else this.#answers.set(key, [...new Set([...this.#answers.get(key) ?? [], ...cards.filter((card) => isOn(card, about) || !asked.some((one) => isOn(card, one))).map(({ ref }) => ref)])]);
+      else
+        this.#answers.set(key, [
+          ...new Set([
+            ...(this.#answers.get(key) ?? []),
+            ...cards.filter((card) => isOn(card, about) || !asked.some((one) => isOn(card, one))).map(({ ref }) => ref),
+          ]),
+        ]);
     }
   }
 
   // What a request is about that the visitor or an AI has put in words.
   #aboutIn(desk, request) {
-    const { finder, joint } = this.#visit, topics = topicsIn(request);
-    return [...ABOUT.filter((kind) => ABOUT_ALL[kind].desk === desk && topics.includes(ABOUT_ALL[kind].topic)), ...finder.readRequest(request, joint ?? undefined).asked.map(goalKey)];
+    const { finder, joint } = this.#visit,
+      topics = topicsIn(request);
+    return [
+      ...ABOUT.filter((kind) => ABOUT_ALL[kind].desk === desk && topics.includes(ABOUT_ALL[kind].topic)),
+      ...finder.readRequest(request, joint ?? undefined).asked.map(goalKey),
+    ];
   }
 
   snapshot() {

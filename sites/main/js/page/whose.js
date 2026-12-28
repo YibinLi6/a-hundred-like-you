@@ -6,7 +6,39 @@
 import { canSay, spokenNow } from "../../ui/translate.js";
 
 /** Whom people ask for, in the word that they use themselves: mum stays mum, and mom stays mom. */
-export const PEOPLE = ["mum", "mummy", "mam", "mom", "mommy", "mother", "dad", "daddy", "father", "husband", "wife", "partner", "gran", "granny", "grandma", "grandmother", "nan", "nana", "nanna", "grandad", "granddad", "grandpa", "grandfather", "sister", "brother", "aunt", "auntie", "uncle", "friend", "neighbour", "neighbor"];
+export const PEOPLE = [
+  "mum",
+  "mummy",
+  "mam",
+  "mom",
+  "mommy",
+  "mother",
+  "dad",
+  "daddy",
+  "father",
+  "husband",
+  "wife",
+  "partner",
+  "gran",
+  "granny",
+  "grandma",
+  "grandmother",
+  "nan",
+  "nana",
+  "nanna",
+  "grandad",
+  "granddad",
+  "grandpa",
+  "grandfather",
+  "sister",
+  "brother",
+  "aunt",
+  "auntie",
+  "uncle",
+  "friend",
+  "neighbour",
+  "neighbor",
+];
 /** Somebody else, for whom they have no such word: "Jo can't swing her leg over Biscuit any more." */
 export const THEM = "them";
 
@@ -28,12 +60,14 @@ const inWords = (person) => (person && canSay(person) ? person : null);
  */
 export function whose({ visit, forMe, forThem }) {
   if (forMe) return null;
-  const words = aboutGoals(visit), { english, openly } = visit.finder;
+  const words = aboutGoals(visit),
+    { english, openly } = visit.finder;
   return inWords((english ? openly?.askedFor(words) : null) ?? spokenNow().asked?.(words) ?? forThem);
 }
 
 /** Whom it may be about, where the words leave that open. The rules for it are English. */
-export const mayBeFor = ({ visit }) => (visit.finder.english ? inWords(visit.finder.openly?.mayAskFor(aboutGoals(visit))) : null);
+export const mayBeFor = ({ visit }) =>
+  visit.finder.english ? inWords(visit.finder.openly?.mayAskFor(aboutGoals(visit))) : null;
 
 /** Whom the words name, for certain or perhaps. The page asks about them (for-whom.js), so that one tap puts any mistake right. */
 export const named = ({ visit }) => whose({ visit }) ?? mayBeFor({ visit });

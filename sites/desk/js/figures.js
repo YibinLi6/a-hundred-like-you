@@ -21,7 +21,8 @@ export function shortOf(question, beside) {
   return question.joint === beside.joint ? question.name : undefined;
 }
 
-export const isLeftOut = (desk, id) => !desk.figures[id] && (questionOf(desk, id).leaveOut ?? []).some((start) => desk.code.startsWith(start));
+export const isLeftOut = (desk, id) =>
+  !desk.figures[id] && (questionOf(desk, id).leaveOut ?? []).some((start) => desk.code.startsWith(start));
 
 /** Why there is no figure from here, or null if there is one. */
 export function whyNone(desk, id) {
@@ -39,8 +40,12 @@ export function whyNone(desk, id) {
  * :param desk: with `usual`, what usual.json in its folder holds
  */
 export function sayFigure(desk, id) {
-  const question = questionOf(desk, id), own = desk.figures[id], beside = desk.usual.figures[id];
-  if (!own) return `${whyNone(desk, id)} ${isLeftOut(desk, id) ? `${RECORDS_ONLY} ` : ""}The page shows how it was across England.`;
-  const { range, label } = beside ? rangeOf(question, beside) : {}, off = own.giveOrTake;
+  const question = questionOf(desk, id),
+    own = desk.figures[id],
+    beside = desk.usual.figures[id];
+  if (!own)
+    return `${whyNone(desk, id)} ${isLeftOut(desk, id) ? `${RECORDS_ONLY} ` : ""}The page shows how it was across England.`;
+  const { range, label } = beside ? rangeOf(question, beside) : {},
+    off = own.giveOrTake;
   return `${sayShare(own.of100)} of 100 people operated on here${off ? `, give or take ${off},` : ""} ${question.can}, about six months after a new ${question.joint}. ${off ? `${BLURRED} ` : ""}${beside ? `${inEnglish(range)} is ${inEnglish(label)}.` : "For this hospital we can't say what would be usual."}`;
 }

@@ -23,7 +23,10 @@ export const skip = NEEDS_DATA || (browser ? false : "needs Google Chrome");
  *   reached one of our servers, as "GET http://localhost:1234/kit/".
  */
 export async function openWorld() {
-  const home = await mkdtemp(path.join(tmpdir(), "kit-page-")), out = path.join(home, "sites"), servers = new Map(), asked = [];
+  const home = await mkdtemp(path.join(tmpdir(), "kit-page-")),
+    out = path.join(home, "sites"),
+    servers = new Map(),
+    asked = [];
   const stop = async (origin) => {
     const server = servers.get(origin);
     servers.delete(origin);
@@ -39,7 +42,8 @@ export async function openWorld() {
     return addressOf(server);
   };
   try {
-    const stranger = keep(await serveStranger()), addresses = {};
+    const stranger = keep(await serveStranger()),
+      addresses = {};
     // The servers start before there is anything to serve: their addresses belong into the pages.
     for (const name of Object.keys(sitesOf(originsFrom(String)))) {
       const server = await serveSite(path.join(out, name), 0);
@@ -60,8 +64,12 @@ export async function openWorld() {
 async function serveStranger() {
   const runtime = inRoot("vendor", "skills", "agentify-website", "runtime");
   const server = createServer(async ({ url }, response) => {
-    const file = url.startsWith("/runtime/") ? await readFile(path.join(runtime, path.basename(url))).catch(() => null) : null;
-    response.writeHead(200, { "Content-Type": file ? "text/javascript" : "text/html" }).end(file ?? "<!doctype html><title>A stranger</title>");
+    const file = url.startsWith("/runtime/")
+      ? await readFile(path.join(runtime, path.basename(url))).catch(() => null)
+      : null;
+    response
+      .writeHead(200, { "Content-Type": file ? "text/javascript" : "text/html" })
+      .end(file ?? "<!doctype html><title>A stranger</title>");
   });
   await new Promise((resolve, reject) => server.once("error", reject).listen(0, "localhost", resolve));
   return server;

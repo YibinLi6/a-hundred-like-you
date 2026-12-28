@@ -19,7 +19,8 @@ export class SiteEngine {
   }
 }`;
 
-const useStandIn = (page) => page.route("**/agents/engine.js", (route) => route.fulfill({ contentType: "text/javascript", body: ENGINE }));
+const useStandIn = (page) =>
+  page.route("**/agents/engine.js", (route) => route.fulfill({ contentType: "text/javascript", body: ENGINE }));
 
 /**
  * What the guide of the main page is told when the evidence desk gives these answers.
@@ -31,19 +32,34 @@ const useStandIn = (page) => page.route("**/agents/engine.js", (route) => route.
  */
 export async function toldAbout(page, desk, answers) {
   await useStandIn(page);
-  return page.evaluate(async ({ desk, answers }) => {
-    const [{ Count }, { Partners }, { Visit }, { VisitAgents }] = await Promise.all(["/count/count.js", "/js/partners.js", "/js/visit.js", "/js/agents.js"].map((path) => import(path)));
-    const base = `${location.origin}/`;
-    const count = await Count.open({ base });
-    const partners = await Partners.open({ base, count });
-    const told = [];
-    for (const text of answers) {
-      const visit = new Visit({ catalogue: count.catalogue, count, partners });
-      await new VisitAgents({ visit, base }).start();
-      told.push((await globalThis.givenToTheEngine.partnerReply({ url: `${desk}/evidence`, origin: desk, request: "What helps with kneeling?", text, error: null })).text);
-    }
-    return told;
-  }, { desk, answers });
+  return page.evaluate(
+    async ({ desk, answers }) => {
+      const [{ Count }, { Partners }, { Visit }, { VisitAgents }] = await Promise.all(
+        ["/count/count.js", "/js/partners.js", "/js/visit.js", "/js/agents.js"].map((path) => import(path)),
+      );
+      const base = `${location.origin}/`;
+      const count = await Count.open({ base });
+      const partners = await Partners.open({ base, count });
+      const told = [];
+      for (const text of answers) {
+        const visit = new Visit({ catalogue: count.catalogue, count, partners });
+        await new VisitAgents({ visit, base }).start();
+        told.push(
+          (
+            await globalThis.givenToTheEngine.partnerReply({
+              url: `${desk}/evidence`,
+              origin: desk,
+              request: "What helps with kneeling?",
+              text,
+              error: null,
+            })
+          ).text,
+        );
+      }
+      return told;
+    },
+    { desk, answers },
+  );
 }
 
 /**
@@ -57,7 +73,9 @@ export async function toldAbout(page, desk, answers) {
 export async function shownFor(page, sayings) {
   await useStandIn(page);
   return page.evaluate(async (sayings) => {
-    const [{ Count }, { Visit }, { VisitAgents }] = await Promise.all(["/count/count.js", "/js/visit.js", "/js/agents.js"].map((path) => import(path)));
+    const [{ Count }, { Visit }, { VisitAgents }] = await Promise.all(
+      ["/count/count.js", "/js/visit.js", "/js/agents.js"].map((path) => import(path)),
+    );
     const base = `${location.origin}/`;
     const count = await Count.open({ base });
     const shown = [];
@@ -65,7 +83,12 @@ export async function shownFor(page, sayings) {
       const visit = new Visit({ catalogue: count.catalogue, count });
       visit.say("I want to kneel down again after a new knee.");
       visit.add("knee-kneel");
-      for (const [name, value] of [["now:knee-kneel", "0"], ["disability", "yes"], ["sex", "woman"]]) visit.tap(name, value);
+      for (const [name, value] of [
+        ["now:knee-kneel", "0"],
+        ["disability", "yes"],
+        ["sex", "woman"],
+      ])
+        visit.tap(name, value);
       await visit.answer("knee-kneel");
       visit.go("answer", "knee-kneel");
       const agents = new VisitAgents({ visit, base });

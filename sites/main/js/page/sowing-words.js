@@ -5,7 +5,9 @@ import { kneelingFrom } from "../months.js";
 import { MONTHS } from "../sow-clock.js";
 import { fromMe, smooth } from "./wording.js";
 
-export const NAMES = Array.from({ length: 12 }, (_, i) => moment(new Date(Date.UTC(2026, i, 15)), { month: "long", timeZone: "UTC" }));
+export const NAMES = Array.from({ length: 12 }, (_, i) =>
+  moment(new Date(Date.UTC(2026, i, 15)), { month: "long", timeZone: "UTC" }),
+);
 export const nameOf = (month) => NAMES[month - 1];
 
 /**
@@ -16,7 +18,9 @@ export const nameOf = (month) => NAMES[month - 1];
  */
 export const sowingQuestion = (month, whose = null) => [
   fromMe(t`My operation is in ${month}.`, whose),
-  whose ? smooth(t`What could my ${t(whose)} sow once kneeling is allowed again?`) : t`What could I sow once I may kneel again?`,
+  whose
+    ? smooth(t`What could my ${t(whose)} sow once kneeling is allowed again?`)
+    : t`What could I sow once I may kneel again?`,
 ];
 
 /** Whether Sow Clock's list has something for the month in which somebody may kneel again, after an operation in `month`. */
@@ -27,12 +31,15 @@ export const sayDays = ([from, to]) => (from === to ? t`${from} days` : t`${from
 /** In which month there is a first harvest, or between which two. */
 export function sayReady([first, last]) {
   if (first === last) return t`ready in ${nameOf(first)}`;
-  return last === (first % 12) + 1 ? t`ready in ${nameOf(first)} or ${nameOf(last)}` : t`ready between ${nameOf(first)} and ${nameOf(last)}`;
+  return last === (first % 12) + 1
+    ? t`ready in ${nameOf(first)} or ${nameOf(last)}`
+    : t`ready between ${nameOf(first)} and ${nameOf(last)}`;
 }
 
 /** What of the bed is ours: the months, but not the list. And one name that somebody would look for in vain on Sow Clock's page. */
-export const sumOf = (plants, month) => together(
-  t`The months of the harvest are our own sum, for seeds sown in the middle of ${nameOf(month)}.`,
-  t`We don't run Sow Clock and haven't checked its list.`,
-  plants.some(({ id }) => id === "zucchini") && t`Courgettes are called “Zucchini” there.`,
-);
+export const sumOf = (plants, month) =>
+  together(
+    t`The months of the harvest are our own sum, for seeds sown in the middle of ${nameOf(month)}.`,
+    t`We don't run Sow Clock and haven't checked its list.`,
+    plants.some(({ id }) => id === "zucchini") && t`Courgettes are called “Zucchini” there.`,
+  );

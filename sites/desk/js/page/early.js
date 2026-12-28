@@ -9,25 +9,42 @@
 document.documentElement.dataset.asks = navigator.languages.map((language) => language.slice(0, 2)).join(" ");
 
 /** After so many milliseconds somebody who waits hears why, and later that the page may be stuck. */
-const SLOW = 600, STUCK = 12000;
+const SLOW = 600,
+  STUCK = 12000;
 
 const loading = new AbortController();
-let opening = false, failed = false, leaving = false, held = null, timers = [];
+let opening = false,
+  failed = false,
+  leaving = false,
+  held = null,
+  timers = [];
 
-document.addEventListener("click", (event) => {
-  const pressed = event.target.closest("#ai, .no-guide a");
-  if (!pressed) return;
-  event.preventDefault();
-  if (pressed.id !== "ai") return location.reload(); // the link alone would lose the place on the page
-  if (failed) return document.querySelector(".no-guide a").focus();
-  if (held) return;
-  held = pressed;
-  held.classList.add("held");
-  timers = [setTimeout(say, SLOW, "coming"), setTimeout(say, STUCK, "long", { again: true })];
-}, { capture: true, signal: loading.signal });
+document.addEventListener(
+  "click",
+  (event) => {
+    const pressed = event.target.closest("#ai, .no-guide a");
+    if (!pressed) return;
+    event.preventDefault();
+    if (pressed.id !== "ai") return location.reload(); // the link alone would lose the place on the page
+    if (failed) return document.querySelector(".no-guide a").focus();
+    if (held) return;
+    held = pressed;
+    held.classList.add("held");
+    timers = [setTimeout(say, SLOW, "coming"), setTimeout(say, STUCK, "long", { again: true })];
+  },
+  { capture: true, signal: loading.signal },
+);
 // By then the page's own script has opened the guide, or it could not be loaded either.
-addEventListener("load", () => { if (!opening) giveUp(); });
-addEventListener("beforeunload", () => { leaving = true; }, { signal: loading.signal });
+addEventListener("load", () => {
+  if (!opening) giveUp();
+});
+addEventListener(
+  "beforeunload",
+  () => {
+    leaving = true;
+  },
+  { signal: loading.signal },
+);
 
 /**
  * Opens the guide, and then does what was pressed before.
@@ -59,11 +76,14 @@ async function giveUp(error) {
 }
 
 /** Waits until somebody who was about to leave comes back, or is still here: their link may have led to a file. */
-const stayed = () => new Promise((resolve) => {
-  const timer = setTimeout(resolve, STUCK);
-  addEventListener("pagehide", () => clearTimeout(timer), { once: true });
-  addEventListener("pageshow", ({ persisted }) => { if (persisted) resolve(); });
-});
+const stayed = () =>
+  new Promise((resolve) => {
+    const timer = setTimeout(resolve, STUCK);
+    addEventListener("pagehide", () => clearTimeout(timer), { once: true });
+    addEventListener("pageshow", ({ persisted }) => {
+      if (persisted) resolve();
+    });
+  });
 
 /** Nobody waits any more. Returns the button that was pressed, if one was. */
 function letGo() {

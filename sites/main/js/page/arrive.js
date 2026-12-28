@@ -16,7 +16,12 @@ export function arrive() {
 
   // Each line of the title fits, once its letters are there. From then on it may break, for whoever needs more space between them.
   const title = section.querySelector("h1");
-  document.fonts.load(getComputedStyle(title).font, title.textContent).catch(() => {}).then(() => { title.style.whiteSpace = "normal"; });
+  document.fonts
+    .load(getComputedStyle(title).font, title.textContent)
+    .catch(() => {})
+    .then(() => {
+      title.style.whiteSpace = "normal";
+    });
 
   // The box grows with the words. Only what comes below it moves down, by --more (arrive.css), and the button
   // that sends the words stays in the window. Where somebody has scrolled away from it, the page stays.
@@ -26,8 +31,10 @@ export function arrive() {
     const before = more;
     more = Math.max(0, box.getBoundingClientRect().height - parseFloat(getComputedStyle(box).minHeight));
     section.style.setProperty("--more", `${more}px`);
-    const { offsetTop, height } = visualViewport, { bottom } = send.getBoundingClientRect();
-    if (more > before && bottom - more + before <= offsetTop + height) send.scrollIntoView({ block: "nearest", behavior: "instant" });
+    const { offsetTop, height } = visualViewport,
+      { bottom } = send.getBoundingClientRect();
+    if (more > before && bottom - more + before <= offsetTop + height)
+      send.scrollIntoView({ block: "nearest", behavior: "instant" });
   }
   if (!CSS.supports("field-sizing", "content")) box.addEventListener("input", () => fitToText(box));
   box.addEventListener("input", makeRoom);
@@ -51,7 +58,9 @@ export function arrive() {
     stand: section.querySelector("[data-stand]"),
     write,
     /** Words that were sent, and are theirs again. */
-    putBack: (words) => { if (!box.value) write(words); },
+    putBack: (words) => {
+      if (!box.value) write(words);
+    },
     focus: () => box.focus(),
     /** Who reads what is typed: an AI, or only this page. */
     readBy(ai) {
@@ -63,7 +72,10 @@ export function arrive() {
       form.addEventListener("submit", (event) => {
         event.preventDefault();
         const words = box.value;
-        if (words.trim()) page.say(words, { byButton: words === example }).then(({ stopped, urgent }) => { if (!stopped && !urgent?.alone && box.value === words) write(""); }); // what was typed since then stays
+        if (words.trim())
+          page.say(words, { byButton: words === example }).then(({ stopped, urgent }) => {
+            if (!stopped && !urgent?.alone && box.value === words) write("");
+          }); // what was typed since then stays
         else nothingToSend();
       });
       for (const button of section.querySelectorAll("[data-example]")) {

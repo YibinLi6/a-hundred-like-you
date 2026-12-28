@@ -30,7 +30,9 @@ export async function getData({ files, folder, say = console.log }) {
       say(`${file}: fetching it from ${new URL(url).host}`);
       const bytes = await download(url);
       if (sha256(bytes) !== expected) {
-        throw new Error("what came is not the file we counted from. NHS England may have published a corrected version, or the download was cut short. Try again. If it stays like this, the numbers here need to be made again from the new file: change its sha256 in tools/sources.json, then run every step after this one.");
+        throw new Error(
+          "what came is not the file we counted from. NHS England may have published a corrected version, or the download was cut short. Try again. If it stays like this, the numbers here need to be made again from the new file: change its sha256 in tools/sources.json, then run every step after this one.",
+        );
       }
       await writeWhole(target, bytes);
       say(`${file}: ${(bytes.length / 1e6).toFixed(1)} MB, as expected`);
@@ -50,11 +52,19 @@ async function download(url) {
     response = await fetch(url);
     bytes = Buffer.from(await response.arrayBuffer());
   } catch (error) {
-    const advice = !response && missesProxy() ? "You are behind a proxy. Set NODE_USE_ENV_PROXY=1, so that Node 22.21 or later uses it, and try again." : "Check your connection and try again.";
+    const advice =
+      !response && missesProxy()
+        ? "You are behind a proxy. Set NODE_USE_ENV_PROXY=1, so that Node 22.21 or later uses it, and try again."
+        : "Check your connection and try again.";
     // Node itself only says "fetch failed" or "terminated". Its cause knows more, such as ENOTFOUND.
-    throw new Error(`${new URL(url).host} ${response ? "broke off in the middle" : "does not answer"} (${error.cause?.code ?? error.message}). ${advice}`);
+    throw new Error(
+      `${new URL(url).host} ${response ? "broke off in the middle" : "does not answer"} (${error.cause?.code ?? error.message}). ${advice}`,
+    );
   }
-  if (!response.ok) throw new Error(`${url} is not there any more (status ${response.status}). Look for the file on the release page named in tools/sources.json.`);
+  if (!response.ok)
+    throw new Error(
+      `${url} is not there any more (status ${response.status}). Look for the file on the release page named in tools/sources.json.`,
+    );
   return bytes;
 }
 

@@ -12,7 +12,8 @@ export const NEVER_WRITTEN = "The visitor did not write that. Copy their own wor
 
 // How people say what they want or miss. Small models also report the rest of a long message as
 // something nobody was asked about: "My husband passed two years ago". In English we can tell.
-const HOPE = /\b(?:want|wanna|wish|hop(?:e|ing)|dream|miss|long(?:ing)? to|(?:would|id) (?:like|love)|loves?|enjoys?|hobby|passion|my (?:whole )?life|able to|again|cant|cannot|couldnt|unable|struggl\w*|back to|g[ai]ven? up|stops me|stopped me|no longer|any ?more)\b/;
+const HOPE =
+  /\b(?:want|wanna|wish|hop(?:e|ing)|dream|miss|long(?:ing)? to|(?:would|id) (?:like|love)|loves?|enjoys?|hobby|passion|my (?:whole )?life|able to|again|cant|cannot|couldnt|unable|struggl\w*|back to|g[ai]ven? up|stops me|stopped me|no longer|any ?more)\b/;
 // "My knee is like a balloon after ten minutes in Biedronka" tells of no hope, and is no story either.
 const JOINT = /\b(?:knees?|hips?|legs?)\b/;
 function isTheirStory(finder, quote, text, { orTrouble = false } = {}) {
@@ -27,7 +28,10 @@ function isTheirStory(finder, quote, text, { orTrouble = false } = {}) {
 function shorten(quote, fits) {
   const thoughts = clauses(quote);
   if (thoughts.length < 2 && quote.length <= LONG_QUOTE) return quote;
-  const pieces = thoughts.map((clause) => withoutOpening(clause).text).filter(fits).sort((one, other) => other.length - one.length);
+  const pieces = thoughts
+    .map((clause) => withoutOpening(clause).text)
+    .filter(fits)
+    .sort((one, other) => other.length - one.length);
   return pieces.find((piece) => piece.length <= LONG_QUOTE) ?? pieces.at(-1) ?? quote;
 }
 
@@ -43,7 +47,14 @@ function shorten(quote, fits) {
  * :param text: everything the visitor typed
  */
 export function readFinding(finder, { quote, field, asked, joint, text }) {
-  let ids = [...new Set(finder.idsIn(field, joint).map((id) => finder.forJoint(id, joint)).filter(Boolean))];
+  let ids = [
+    ...new Set(
+      finder
+        .idsIn(field, joint)
+        .map((id) => finder.forJoint(id, joint))
+        .filter(Boolean),
+    ),
+  ];
   const onlyAsks = (words) => finder.isAboutTheChoice(words) && !ids.some((id) => finder.fit(id, words) === "strong");
   if (onlyAsks(quote)) return { findings: [] };
   if (ids.length > 1 && asked) {
@@ -64,7 +75,15 @@ export function readFinding(finder, { quote, field, asked, joint, text }) {
   const direct = ids.filter((id) => finder.fit(id, typed) && !never?.includes(id));
   const about = (question) => ({ quote: shorten(typed, (clause) => finder.fit(question, clause)), question });
   if (direct.length) return { findings: direct.map(about) };
-  if (never) return { findings: [{ quote: shorten(typed, (clause) => finder.neverAsked(clause, joint)), closest: [...new Set([...never, ...ids])] }] };
+  if (never)
+    return {
+      findings: [
+        {
+          quote: shorten(typed, (clause) => finder.neverAsked(clause, joint)),
+          closest: [...new Set([...never, ...ids])],
+        },
+      ],
+    };
   const byWords = finder.questionsIn(typed, joint);
   if (byWords.strong) return { findings: byWords.ids.map(about) };
   // The operation itself is never a goal, and neither is somebody's age.
@@ -73,7 +92,11 @@ export function readFinding(finder, { quote, field, asked, joint, text }) {
   // name what it says they want, that one is the quote.
   if (!finder.english && asked && ids.length) {
     const naming = (id) => clauses(text).find((clause) => finder.fit(id, clause.text) === "strong");
-    return { findings: ids.filter((id) => naming(id) || !isNoGoal).map((question) => ({ quote: naming(question) ? withoutOpening(naming(question)).text : typed, question })) };
+    return {
+      findings: ids
+        .filter((id) => naming(id) || !isNoGoal)
+        .map((question) => ({ quote: naming(question) ? withoutOpening(naming(question)).text : typed, question })),
+    };
   }
   if (isNoGoal) return { findings };
   if (finder.isAboutThePerson(typed)) return { findings };
@@ -87,18 +110,25 @@ export function readFinding(finder, { quote, field, asked, joint, text }) {
 }
 
 // "Of pain" and "of the steps at the front" begin in the middle of a phrase.
-const MID_PHRASE = /^(?:(?:of|than|per|from|by|with|for|about|into|onto|without)\b|to (?:the|my|a|an|our|his|her|their|some)\b|(?:de|del|du|des|d|von|vom|di|dei|della|dell|do|da|dos|das|z|ze|od|din)\b(?= ))/;
+const MID_PHRASE =
+  /^(?:(?:of|than|per|from|by|with|for|about|into|onto|without)\b|to (?:the|my|a|an|our|his|her|their|some)\b|(?:de|del|du|des|d|von|vom|di|dei|della|dell|do|da|dos|das|z|ze|od|din)\b(?= ))/;
 const NEVER_FIRST = /^(?:of|than|per)\b/;
 const JOINED = /^(?:and|but|so|or|then|because|as|if|when|y|et|und|e|ma|i|si|ve|mais|aber|pero)?$/;
 /** A quote that begins where its clause does. When that has no room on a card, the first word goes at least. */
 export function fromItsStart(quote, text) {
   if (!quote || !MID_PHRASE.test(fold(quote).text)) return quote;
-  const exact = findExact(quote, text), own = exact && clauseAt(text, exact.start);
+  const exact = findExact(quote, text),
+    own = exact && clauseAt(text, exact.start);
   // "I skip bowls because of the ache": what comes of it stands before "because", and belongs to it.
   const isBecause = own?.start === exact?.start && /\bbecause\s+$/i.test(text.slice(0, exact?.start ?? 0));
   const clause = (isBecause && clauses(text).findLast(({ end }) => end < own.start)) || own;
   const isAtStart = !clause || JOINED.test(fold(text.slice(clause.start, exact.start)).text);
-  const whole = isAtStart ? "" : withoutOpening({ ...clause, text: text.slice(clause.start, isBecause ? exact.end : Math.max(clause.end, exact.end)) }).text;
+  const whole = isAtStart
+    ? ""
+    : withoutOpening({
+        ...clause,
+        text: text.slice(clause.start, isBecause ? exact.end : Math.max(clause.end, exact.end)),
+      }).text;
   if (whole && whole.length <= LONG_QUOTE) return whole;
   return !isAtStart || NEVER_FIRST.test(fold(quote).text) ? quote.replace(/^\S*?[\s'’]+/u, "") : quote;
 }
@@ -119,7 +149,9 @@ function settleQuote(finder, quote, ids, text) {
     return { each: [], why: NEVER_WRITTEN };
   }
   // "I" or "Mum can": look for the clause that holds a word of the question.
-  const each = ids.map((id) => [id, clauses(text).find((clause) => finder.fit(id, clause.text))]).filter(([, clause]) => clause);
+  const each = ids
+    .map((id) => [id, clauses(text).find((clause) => finder.fit(id, clause.text))])
+    .filter(([, clause]) => clause);
   if (each.length) return { each: each.map(([id, clause]) => [id, withoutOpening(clause).text]) };
   const around = exact && !finder.english ? clauseAt(text, exact.start) : null;
   if (around && ids.length) return { quote: withoutOpening(around).text };

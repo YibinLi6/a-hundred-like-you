@@ -35,7 +35,11 @@ const instead = (name, value) => [`! ${name}`, `${name}: ${value}`];
  * a search engine for them, reads that in a visitor's browser before it sends anybody to us. Where a frame can't
  * be loaded, the official program opens the bridge in a window and talks to that, so a bridge keeps its opener.
  */
-const BRIDGE = [...instead("Content-Security-Policy", PAGE_POLICY), ...instead("Access-Control-Allow-Origin", "*"), "! Cross-Origin-Opener-Policy"];
+const BRIDGE = [
+  ...instead("Content-Security-Policy", PAGE_POLICY),
+  ...instead("Access-Control-Allow-Origin", "*"),
+  "! Cross-Origin-Opener-Policy",
+];
 
 const RULES = {
   "/*": [
@@ -65,7 +69,9 @@ const RULES = {
 };
 
 export function headersFile() {
-  return Object.entries(RULES).map(([pattern, lines]) => [pattern, ...lines.map((line) => `  ${line}`), ""].join("\n")).join("\n");
+  return Object.entries(RULES)
+    .map(([pattern, lines]) => [pattern, ...lines.map((line) => `  ${line}`), ""].join("\n"))
+    .join("\n");
 }
 
 /** Reads a _headers file into rules, in the order the host applies them: by the bytes of their patterns. */

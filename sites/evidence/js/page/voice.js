@@ -21,9 +21,14 @@ const WORDS = {
 
 /** Opens the guide, and returns the desk's agents. */
 export async function openVoice() {
-  const [agents] = await Promise.all([openDesk({ hasFreeAi: HAS_FREE_AI, language: document.documentElement.lang, wordsIn }), speakLikeThePage()]);
+  const [agents] = await Promise.all([
+    openDesk({ hasFreeAi: HAS_FREE_AI, language: document.documentElement.lang, wordsIn }),
+    speakLikeThePage(),
+  ]);
   let found = [];
-  agents.on("shown", ({ cards }) => { found = cards; });
+  agents.on("shown", ({ cards }) => {
+    found = cards;
+  });
   speak({
     agents,
     words: WORDS,

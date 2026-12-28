@@ -11,7 +11,8 @@ const ONLY_HEARD = `display: inline-block; width: 1px; height: 1px; margin-right
   clip-path: inset(50%); white-space: nowrap`;
 
 function lineThrough(text, language) {
-  const line = document.createElement("s"), heard = document.createElement("span");
+  const line = document.createElement("s"),
+    heard = document.createElement("span");
   heard.style.cssText = ONLY_HEARD;
   heard.textContent = `${crossedOutIn(language)}:\u00a0`;
   line.append(heard, text);
@@ -21,7 +22,8 @@ function lineThrough(text, language) {
 /** Makes lines of the "~~£11.99~~" in the answers of a chat. */
 export function drawLines(chat, language) {
   for (const texts = document.createTreeWalker(chat, NodeFilter.SHOW_TEXT); texts.nextNode();) {
-    const text = texts.currentNode, found = STRUCK.exec(text.data);
+    const text = texts.currentNode,
+      found = STRUCK.exec(text.data);
     if (!found || text.parentElement.closest(".ns-msg.user")) continue;
     const rest = text.splitText(found.index);
     rest.data = rest.data.slice(found[0].length);

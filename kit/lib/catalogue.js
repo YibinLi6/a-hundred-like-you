@@ -22,11 +22,13 @@ export function parseCatalogue(text) {
     throw new PlainError(`The catalogue is not valid JSON: ${error.message}`);
   }
   if (!Array.isArray(catalogue?.questions) || catalogue.questions.length === 0) {
-    throw new PlainError("The catalogue has no questions. It needs a list called \"questions\" with at least one in it.");
+    throw new PlainError('The catalogue has no questions. It needs a list called "questions" with at least one in it.');
   }
   if (catalogue.rows !== undefined) checkRows(catalogue.rows ?? {});
   if (!areTexts(catalogue.noAnswer ?? [])) {
-    throw new PlainError(`"noAnswer" in the catalogue has to be a list, with each entry in quotation marks, such as ["9", "not answered"].`);
+    throw new PlainError(
+      `"noAnswer" in the catalogue has to be a list, with each entry in quotation marks, such as ["9", "not answered"].`,
+    );
   }
   for (const [name, trait] of Object.entries(catalogue.traits ?? {})) checkTrait(name, trait);
   const seen = new Set();
@@ -65,59 +67,90 @@ const isText = (value) => typeof value === "string" && value !== "";
 function checkRows({ column, keep, deskColumn }) {
   const wrong = (what) => new PlainError(`"rows" in the catalogue needs ${what}`);
   if (column !== undefined || keep !== undefined || deskColumn === undefined) {
-    if (!isText(column)) throw wrong("\"column\" in quotation marks: the column that says which rows count.");
-    if (!areTexts(keep) || keep.length === 0) throw wrong(`"keep": the list of values in "${column}" that count, each in quotation marks.`);
+    if (!isText(column)) throw wrong('"column" in quotation marks: the column that says which rows count.');
+    if (!areTexts(keep) || keep.length === 0)
+      throw wrong(`"keep": the list of values in "${column}" that count, each in quotation marks.`);
   }
-  if (deskColumn !== undefined && !isText(deskColumn)) throw wrong("\"deskColumn\" in quotation marks: the column with the desk's code.");
+  if (deskColumn !== undefined && !isText(deskColumn))
+    throw wrong('"deskColumn" in quotation marks: the column with the desk\'s code.');
 }
 
 function checkTrait(name, trait) {
   const wrong = (what) => new PlainError(`Trait "${name}" in the catalogue ${what}`);
   if (trait === null) throw wrong("is empty.");
   const { bins, column, map, countOf, equals } = trait;
-  if (!areDifferent(bins) || bins.length < 2) throw wrong("needs a list called \"bins\" with at least two entries, each in quotation marks and none of them twice.");
+  if (!areDifferent(bins) || bins.length < 2)
+    throw wrong(
+      'needs a list called "bins" with at least two entries, each in quotation marks and none of them twice.',
+    );
   if (countOf) {
-    if (!areDifferent(countOf) || countOf.length === 0) throw wrong("counts columns, so \"countOf\" has to be a list of their names, each in quotation marks and none of them twice.");
+    if (!areDifferent(countOf) || countOf.length === 0)
+      throw wrong(
+        'counts columns, so "countOf" has to be a list of their names, each in quotation marks and none of them twice.',
+      );
     const last = bins.length - 1;
     // Everybody with more than the last number is counted there, so it has to say so.
-    const fits = bins.every((bin, i) => (i === last && bin === `${i}+`) || (bin === String(i) && (i < last || i >= countOf.length)));
-    if (!fits) throw wrong(`counts columns, so its bins must look like 0, 1 or 2+, in this order and without a gap. The last one needs the + if somebody can have more than that, and here it is up to ${countOf.length}.`);
-    if (typeof equals !== "string") throw wrong("counts columns, so it needs \"equals\": the value that means yes, in quotation marks.");
+    const fits = bins.every(
+      (bin, i) => (i === last && bin === `${i}+`) || (bin === String(i) && (i < last || i >= countOf.length)),
+    );
+    if (!fits)
+      throw wrong(
+        `counts columns, so its bins must look like 0, 1 or 2+, in this order and without a gap. The last one needs the + if somebody can have more than that, and here it is up to ${countOf.length}.`,
+      );
+    if (typeof equals !== "string")
+      throw wrong('counts columns, so it needs "equals": the value that means yes, in quotation marks.');
     return;
   }
-  if (!bins.includes("?")) throw wrong("needs the bin \"?\" for people who did not answer.");
-  if (column !== undefined && !isText(column)) throw wrong("needs \"column\" in quotation marks: the column with the answer.");
-  if (map === undefined ? column : typeof map !== "object" || map === null) throw wrong("needs a \"map\" from each bin to the values that belong in it.");
+  if (!bins.includes("?")) throw wrong('needs the bin "?" for people who did not answer.');
+  if (column !== undefined && !isText(column))
+    throw wrong('needs "column" in quotation marks: the column with the answer.');
+  if (map === undefined ? column : typeof map !== "object" || map === null)
+    throw wrong('needs a "map" from each bin to the values that belong in it.');
   for (const [bin, values] of Object.entries(map ?? {})) {
     if (!bins.includes(bin)) throw wrong(`maps values to "${bin}", which is not one of its bins.`);
     if (!areTexts(values)) throw wrong(`needs a list of values for "${bin}" in its "map", each in quotation marks.`);
   }
-  const values = Object.values(map ?? {}).flat(), twice = values.find((value, i) => values.indexOf(value) !== i);
+  const values = Object.values(map ?? {}).flat(),
+    twice = values.find((value, i) => values.indexOf(value) !== i);
   if (twice !== undefined) throw wrong(`has ${shown(twice)} in its "map" twice. Each value belongs in one bin only.`);
 }
 
 function checkQuestion(catalogue, question) {
   const { id, levels, counted, best, traits, after, before, leaveOut } = question;
   if (!isId(id)) {
-    throw new PlainError(`${shown(id)} can't be a question id, because it becomes a file name. Use at most 60 small letters, digits and hyphens.`);
+    throw new PlainError(
+      `${shown(id)} can't be a question id, because it becomes a file name. Use at most 60 small letters, digits and hyphens.`,
+    );
   }
   const wrong = (what) => new PlainError(`Question "${id}" in the catalogue ${what}`);
-  if (!isText(after)) throw wrong("needs \"after\" in quotation marks: the column with the answers after treatment.");
+  if (!isText(after)) throw wrong('needs "after" in quotation marks: the column with the answers after treatment.');
   for (const field of ["name", "can", "before"]) {
     if (typeof (question[field] ?? "") !== "string") throw wrong(`needs "${field}" in quotation marks.`);
   }
-  if (question.joint !== undefined && !isText(question.joint)) throw wrong("needs \"joint\" in quotation marks, or none at all.");
-  if (!areTexts(leaveOut ?? [])) throw wrong("needs \"leaveOut\" to be a list of desks' codes, each in quotation marks.");
-  if (!areDifferent(levels) || levels.length < 2) throw wrong("needs \"levels\": the list of possible answers, at least two, each in quotation marks and none of them twice.");
+  if (question.joint !== undefined && !isText(question.joint))
+    throw wrong('needs "joint" in quotation marks, or none at all.');
+  if (!areTexts(leaveOut ?? []))
+    throw wrong('needs "leaveOut" to be a list of desks\' codes, each in quotation marks.');
+  if (!areDifferent(levels) || levels.length < 2)
+    throw wrong(
+      'needs "levels": the list of possible answers, at least two, each in quotation marks and none of them twice.',
+    );
   if (!areDifferent(counted) || counted.length === 0 || !counted.every((level) => levels.includes(level))) {
-    throw wrong("needs \"counted\": the levels behind the headline, each of them one of its levels and none of them twice.");
+    throw wrong(
+      'needs "counted": the levels behind the headline, each of them one of its levels and none of them twice.',
+    );
   }
   checkOthers(question, wrong);
-  if (best !== undefined && best !== null && best !== levels[0] && best !== levels.at(-1)) throw wrong("needs \"best\" to be the first or the last of its levels, or no \"best\" at all.");
-  if (!areDifferent(traits)) throw wrong("needs \"traits\": a list of their names, none of them twice. It may be empty.");
+  if (best !== undefined && best !== null && best !== levels[0] && best !== levels.at(-1))
+    throw wrong('needs "best" to be the first or the last of its levels, or no "best" at all.');
+  if (!areDifferent(traits)) throw wrong('needs "traits": a list of their names, none of them twice. It may be empty.');
   for (const name of traits) {
-    if (!Object.hasOwn(catalogue.traits ?? {}, name)) throw wrong(`uses the trait "${name}", which is not described under "traits".`);
-    if (isAnswerBefore(catalogue.traits[name]) && !before) throw wrong(`uses the trait "${name}", which reads the answer before treatment, so it needs "before": the column with that answer.`);
+    if (!Object.hasOwn(catalogue.traits ?? {}, name))
+      throw wrong(`uses the trait "${name}", which is not described under "traits".`);
+    if (isAnswerBefore(catalogue.traits[name]) && !before)
+      throw wrong(
+        `uses the trait "${name}", which reads the answer before treatment, so it needs "before": the column with that answer.`,
+      );
   }
   const { size } = layoutOf(catalogue, question);
   if (size > MOST_CELLS) throw wrong(`would need a table of ${size} cells. Use fewer traits, or fewer bins.`);
@@ -126,11 +159,17 @@ function checkQuestion(catalogue, question) {
 /** The headline and the others together have to be everybody, each of them once. */
 function checkOthers({ levels, counted, others }, wrong) {
   if (others === undefined || others === null) return;
-  const isGroup = (group) => areTexts(group?.levels) && group.levels.length > 0 && isText(group.text) && group.text.includes("{n}");
+  const isGroup = (group) =>
+    areTexts(group?.levels) && group.levels.length > 0 && isText(group.text) && group.text.includes("{n}");
   if (!Array.isArray(others) || !others.every(isGroup)) {
-    throw wrong(`needs "others" to be a list of groups. Each has "levels", which is a list, and a "text" with {n} in it, such as { "levels": ["no"], "text": "{n} could not." }.`);
+    throw wrong(
+      `needs "others" to be a list of groups. Each has "levels", which is a list, and a "text" with {n} in it, such as { "levels": ["no"], "text": "{n} could not." }.`,
+    );
   }
   const named = [...counted, ...others.flatMap((group) => group.levels)];
-  const odd = [...levels, ...named].find((level) => !levels.includes(level) || named.filter((one) => one === level).length !== 1);
-  if (odd !== undefined) throw wrong(`needs every level once, either in "counted" or in the "levels" of "others". Look at ${shown(odd)}.`);
+  const odd = [...levels, ...named].find(
+    (level) => !levels.includes(level) || named.filter((one) => one === level).length !== 1,
+  );
+  if (odd !== undefined)
+    throw wrong(`needs every level once, either in "counted" or in the "levels" of "others". Look at ${shown(odd)}.`);
 }

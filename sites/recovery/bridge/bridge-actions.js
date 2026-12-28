@@ -19,16 +19,26 @@ const PLAN = { name: "plan_months", effect: "read", callerOrigins: ["*"] };
 const home = new URL("../", import.meta.url).href;
 const action = searchAction({ ...search, share: true });
 const answerOthers = repliesFor({
-  search, about, home,
+  search,
+  about,
+  home,
   say({ says, source, also = [] }) {
     const others = also.length ? `, and ${also.length === 1 ? "one other" : `${also.length} others`}` : "";
     return `${says} Source: ${source}${others}`;
   },
   // A card on washing also tells how to dress. Whoever asks about a bath gets the sentences on that.
-  nearest: (card, { words, request }) => ({ ...card, says: answersFrom([card], words, request, { isAlone: true })[0].text }),
+  nearest: (card, { words, request }) => ({
+    ...card,
+    says: answersFrom([card], words, request, { isAlone: true })[0].text,
+  }),
 });
 
 export function registerActions({ register }) {
-  register({ ...withRoom(action), ...SHARED, execute: (request, { callerOrigin }) => (callerOrigin === MAIN_PAGE ? action.execute(request) : answerOthers(request)) });
+  register({
+    ...withRoom(action),
+    ...SHARED,
+    execute: (request, { callerOrigin }) =>
+      callerOrigin === MAIN_PAGE ? action.execute(request) : answerOthers(request),
+  });
   register({ ...planAction({ name: "The recovery desk", home, main: MAIN_PAGE, openPlan, openShelf }), ...PLAN });
 }

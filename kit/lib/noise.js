@@ -64,9 +64,12 @@ async function drawn(use, variance, secret, { epoch, roster }, question, cells) 
  */
 export function guessesRight(noise, tables) {
   if (noise === 0) return 1;
-  const end = Math.min(Math.sqrt(tables) / (2 * noise), 8), strips = 1000, width = end / strips; // beyond 8 there is nothing to add
-  let share = .5;
-  for (let i = 0; i < strips; i += 1) share += (Math.exp(-(((i + .5) * width) ** 2) / 2) * width) / Math.sqrt(2 * Math.PI);
+  const end = Math.min(Math.sqrt(tables) / (2 * noise), 8),
+    strips = 1000,
+    width = end / strips; // beyond 8 there is nothing to add
+  let share = 0.5;
+  for (let i = 0; i < strips; i += 1)
+    share += (Math.exp(-(((i + 0.5) * width) ** 2) / 2) * width) / Math.sqrt(2 * Math.PI);
   return Math.min(share, 1);
 }
 

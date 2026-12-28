@@ -16,7 +16,10 @@ const PEOPLE = [
   { answer: 0, disability: "Yes", sex: "A woman" }, // the first answer of each list, the worst one
   { answer: 2, disability: "No", sex: "A man" },
 ];
-const WHO = "Who are these people?", WHY = "Why is my number lower than everyone's?", AGAIN = "Could you put that in plain words?", FOR_A_DESK = "Is there anything else about kneeling that I should ask about?";
+const WHO = "Who are these people?",
+  WHY = "Why is my number lower than everyone's?",
+  AGAIN = "Could you put that in plain words?",
+  FOR_A_DESK = "Is there anything else about kneeling that I should ask about?";
 
 // All our websites, built for this test. A model that the tests write stands in for the AI.
 const skip = NEEDS_DATA || (browser ? false : "needs Google Chrome");
@@ -35,10 +38,19 @@ test("what the visitor taps never leaves the page, with a guide or without", { s
   assert.notEqual(one.pain, other.pain);
   assert.notEqual(one.who, other.who);
   assert.notEqual(one.why, other.why);
-  for (const said of ["These are [people:knee-kneel] people who gave the same answers as you", "I have counted it again for everyone who has just one thing in common with you"]) {
-    assert.ok(one.read.some((read) => read.includes(AGAIN) && read.includes(said)), `the guide's AI has read what the page said: ${said}`);
+  for (const said of [
+    "These are [people:knee-kneel] people who gave the same answers as you",
+    "I have counted it again for everyone who has just one thing in common with you",
+  ]) {
+    assert.ok(
+      one.read.some((read) => read.includes(AGAIN) && read.includes(said)),
+      `the guide's AI has read what the page said: ${said}`,
+    );
   }
-  assert.ok(one.read.some((read) => read.includes(`New knee: ${FOR_A_DESK}`)), "a desk's AI has read the question");
+  assert.ok(
+    one.read.some((read) => read.includes(`New knee: ${FOR_A_DESK}`)),
+    "a desk's AI has read the question",
+  );
   assert.deepEqual(one.read, other.read);
   assert.deepEqual(one.sent, other.sent);
 });
@@ -46,8 +58,11 @@ test("what the visitor taps never leaves the page, with a guide or without", { s
 /** A whole visit. All that this person writes ends with their mark, by which the model tells the two apart. */
 async function visit(t, sites, { answer, disability, sex }, mark) {
   const requests = [];
-  const page = await openPage(t, sites, { before: (page) => page.context().on("request", (request) => requests.push(request)) });
-  const button = (name) => page.getByRole("button", { name, exact: true }), press = (name) => button(name).click();
+  const page = await openPage(t, sites, {
+    before: (page) => page.context().on("request", (request) => requests.push(request)),
+  });
+  const button = (name) => page.getByRole("button", { name, exact: true }),
+    press = (name) => button(name).click();
 
   // The goal, and three answers about oneself.
   await press("My knee");
@@ -78,7 +93,10 @@ async function visit(t, sites, { answer, disability, sex }, mark) {
   // The page says by itself who these people are and why their figure is another one than everyone's, and both differ. Then
   // the guide's AI reads the talk, and a desk's the question.
   await page.locator("#ai[data-on]").waitFor();
-  const say = async (words) => { await page.locator("#guide-box").fill(words + mark); await page.keyboard.press("Enter"); };
+  const say = async (words) => {
+    await page.locator("#guide-box").fill(words + mark);
+    await page.keyboard.press("Enter");
+  };
   await say(WHO);
   const who = await caption(page);
   await say(WHY);
@@ -94,7 +112,8 @@ async function visit(t, sites, { answer, disability, sex }, mark) {
 
   // Nothing may differ but the mark.
   const plain = (text) => String(text ?? "").replaceAll(mark, "");
-  const sent = requests.map((request) => `${request.method()} ${request.url()} ${plain(request.postData())}`)
+  const sent = requests
+    .map((request) => `${request.method()} ${request.url()} ${plain(request.postData())}`)
     .filter((line) => !line.includes("blob:")); // these addresses lead nowhere outside of the page
   const read = sites.model.askedAbout(mark).map(({ messages }) => plain(JSON.stringify(messages)));
   return { kneeling, pain, who, why, read, sent: [...new Set(sent)].sort() };

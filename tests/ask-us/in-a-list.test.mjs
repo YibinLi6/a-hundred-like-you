@@ -80,12 +80,26 @@ const LISTS = {
 };
 
 for (const [about, rows] of Object.entries(LISTS)) {
-  const [id, asks] = about.split(": "), question = words.byId.get(id);
+  const [id, asks] = about.split(": "),
+    question = words.byId.get(id);
   for (const [now, wanted] of rows) {
     test(`${id}: ${now}`, () => {
       for (const label of ["Question: ", ""]) {
-        const { facts } = factsIn(unfold(`New ${question.joint}. ${label}${asks}? Now: ${now}. Person: a woman. Disability: no.`), question, words);
-        assert.deepEqual(facts, { ...(wanted && { now: wanted }), disability: "no", sex: "woman", ...(/asthma/.test(now) && { conditions: "1" }) }, label);
+        const { facts } = factsIn(
+          unfold(`New ${question.joint}. ${label}${asks}? Now: ${now}. Person: a woman. Disability: no.`),
+          question,
+          words,
+        );
+        assert.deepEqual(
+          facts,
+          {
+            ...(wanted && { now: wanted }),
+            disability: "no",
+            sex: "woman",
+            ...(/asthma/.test(now) && { conditions: "1" }),
+          },
+          label,
+        );
       }
     });
   }

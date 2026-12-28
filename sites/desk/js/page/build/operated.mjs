@@ -11,9 +11,11 @@ const COUNT = "All Procedures - Total HES Procedures";
 
 /** :return: a map from a hospital's code to its number of operations in all our years */
 export async function countOperated(root) {
-  const operated = new Map(), { years } = await sources();
+  const operated = new Map(),
+    { years } = await sources();
   for (const year of years) {
-    const name = `participation-${year}.csv`, sheet = { name, ...parseCsv(await readFile(path.join(root, "research", "data", name), "utf8")) };
+    const name = `participation-${year}.csv`,
+      sheet = { name, ...parseCsv(await readFile(path.join(root, "research", "data", name), "utf8")) };
     const [code, count] = ["Organisation Code", COUNT].map((column) => positionOf(sheet, column));
     for (const row of sheet.rows) operated.set(row[code], (operated.get(row[code]) ?? 0) + Number(row[count]));
   }

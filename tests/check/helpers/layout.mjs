@@ -14,17 +14,21 @@ export function faults(screen) {
   const NOTHING = "rgba(0, 0, 0, 0)"; // the colour of words that are not there yet
   const FOR_EARS = "inset(50%)"; // how words that are only for ears are hidden
   const up = (node) => (node ? [node, ...up(node.parentElement)] : []);
-  const shown = (node) => node.checkVisibility({ opacityProperty: true, visibilityProperty: true })
-    && !up(node).some((one) => one.matches(".skip, option") || getComputedStyle(one).clipPath === FOR_EARS);
+  const shown = (node) =>
+    node.checkVisibility({ opacityProperty: true, visibilityProperty: true }) &&
+    !up(node).some((one) => one.matches(".skip, option") || getComputedStyle(one).clipPath === FOR_EARS);
   const placeOf = (node) => node.closest("[id]")?.id;
 
   const texts = [];
-  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, ({ data }) => (data.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP));
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, ({ data }) =>
+    data.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP,
+  );
   while (walker.nextNode()) {
     const words = document.createRange();
     words.selectNodeContents(walker.currentNode);
     const node = walker.currentNode.parentElement;
-    if (shown(node) && getComputedStyle(node).color !== NOTHING) texts.push({ node, words, text: walker.currentNode.data.trim().slice(0, 40) });
+    if (shown(node) && getComputedStyle(node).color !== NOTHING)
+      texts.push({ node, words, text: walker.currentNode.data.trim().slice(0, 40) });
   }
   const linesOf = (words) => [...words.getClientRects()].filter(({ width }) => width > 0);
 
@@ -34,31 +38,44 @@ export function faults(screen) {
   });
 
   // A fingerprint, a message or a long name of a file is broken on purpose.
-  const broken = texts.filter(({ node }) => !node.closest("code")).flatMap(({ words: { startContainer: text } }) => [...text.data.matchAll(/\S+/g)].filter(({ 0: word, index }) => {
-    const one = document.createRange();
-    one.setStart(text, index);
-    one.setEnd(text, index + word.length);
-    return word.length <= 20 && new Set(linesOf(one).map(({ top }) => Math.round(top))).size > 1;
-  }).map(([word]) => word));
+  const broken = texts
+    .filter(({ node }) => !node.closest("code"))
+    .flatMap(({ words: { startContainer: text } }) =>
+      [...text.data.matchAll(/\S+/g)]
+        .filter(({ 0: word, index }) => {
+          const one = document.createRange();
+          one.setStart(text, index);
+          one.setEnd(text, index + word.length);
+          return word.length <= 20 && new Set(linesOf(one).map(({ top }) => Math.round(top))).size > 1;
+        })
+        .map(([word]) => word),
+    );
 
   // A foot that stays in sight and the words about a square cover the rest on purpose. So each is only compared with itself.
-  const layerOf = (node) => up(node).find((one) => one.matches(".tag") || ["sticky", "fixed"].includes(getComputedStyle(one).position));
-  const lines = texts.flatMap(({ node, words, text }) => {
-    const layer = layerOf(node);
-    return linesOf(words).map(({ left, right, top, bottom }) => {
-      const air = (bottom - top) / 5; // letters are lower than their line
-      return { node, text, layer, left, right, top: top + air, bottom: bottom - air };
-    });
-  }).sort((a, b) => a.top - b.top);
+  const layerOf = (node) =>
+    up(node).find((one) => one.matches(".tag") || ["sticky", "fixed"].includes(getComputedStyle(one).position));
+  const lines = texts
+    .flatMap(({ node, words, text }) => {
+      const layer = layerOf(node);
+      return linesOf(words).map(({ left, right, top, bottom }) => {
+        const air = (bottom - top) / 5; // letters are lower than their line
+        return { node, text, layer, left, right, top: top + air, bottom: bottom - air };
+      });
+    })
+    .sort((a, b) => a.top - b.top);
 
   const outside = ({ left, right }) => right > screen + 1 || left < -1;
   // The crowds on the pages of our desks walk on beyond the edge, and a line that ends in "…" is cut off on purpose.
   const beyond = [
-    ...[...document.querySelectorAll("body :not(.people canvas, .hundred canvas)")].filter((node) => {
-      const box = node.getBoundingClientRect();
-      return box.width > 0 && outside(box) && shown(node);
-    }).map((node) => `${placeOf(node)}: ${node.tagName}.${node.className}`),
-    ...lines.filter((line) => outside(line) && getComputedStyle(line.node).textOverflow !== "ellipsis").map(({ node, text }) => `${placeOf(node)}: "${text}"`),
+    ...[...document.querySelectorAll("body :not(.people canvas, .hundred canvas)")]
+      .filter((node) => {
+        const box = node.getBoundingClientRect();
+        return box.width > 0 && outside(box) && shown(node);
+      })
+      .map((node) => `${placeOf(node)}: ${node.tagName}.${node.className}`),
+    ...lines
+      .filter((line) => outside(line) && getComputedStyle(line.node).textOverflow !== "ellipsis")
+      .map(({ node, text }) => `${placeOf(node)}: "${text}"`),
   ];
 
   const over = lines.flatMap((a, i) => {
@@ -85,9 +102,12 @@ export const WHOLE = { squares: true, over: [], under: true };
 
 /** Whether the first picture is there, with its words over the squares and its people under them. */
 export function picture() {
-  const boxes = (selector) => [...document.querySelectorAll(`#together ${selector}`)].map((node) => node.getBoundingClientRect());
+  const boxes = (selector) =>
+    [...document.querySelectorAll(`#together ${selector}`)].map((node) => node.getBoundingClientRect());
   const squares = boxes("[role=gridcell]");
-  const tooHigh = [...document.querySelectorAll("#together [role=columnheader]")].filter((head) => head.firstChild.offsetHeight > head.clientHeight);
+  const tooHigh = [...document.querySelectorAll("#together [role=columnheader]")].filter(
+    (head) => head.firstChild.offsetHeight > head.clientHeight,
+  );
   return {
     squares: Math.min(...squares.map(({ height }) => height)) >= 12,
     over: tooHigh.map((head) => head.textContent),

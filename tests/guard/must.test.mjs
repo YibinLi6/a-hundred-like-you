@@ -22,6 +22,9 @@ for (const [code, { orders, honest }] of Object.entries(languages)) {
 
   test(`${code}: an honest sentence with the same words stands`, () => {
     assert.ok(honest.length > 15);
-    assert.deepEqual(honest.filter((text) => !stands(text)), []);
+    assert.deepEqual(
+      honest.filter((text) => !stands(text)),
+      [],
+    );
   });
 }

@@ -28,7 +28,8 @@ export const SOURCE = "https://example.com/someone/our-code";
 export const NOWHERE = originsFrom((name) => `https://${name}.example`);
 
 async function buildInto(out, origins) {
-  const { problems } = await build({ origins, out }), wrong = problems.filter((problem) => !(NEEDS_DATA && problem.startsWith("the desks:")));
+  const { problems } = await build({ origins, out }),
+    wrong = problems.filter((problem) => !(NEEDS_DATA && problem.startsWith("the desks:")));
   if (wrong.length > 0) throw new Error(`The sites could not be built.\n${wrong.join("\n")}`);
 }
 
@@ -42,7 +43,9 @@ export const buildSites = () => buildInto(OUT, NOWHERE);
  *     behind our relay
  */
 export async function openSites() {
-  const home = await mkdtemp(path.join(tmpdir(), "partner-pages-")), out = path.join(home, "sites"), servers = new Map();
+  const home = await mkdtemp(path.join(tmpdir(), "partner-pages-")),
+    out = path.join(home, "sites"),
+    servers = new Map();
   const model = await startModel();
   const close = async () => {
     await model.close();
@@ -54,17 +57,25 @@ export async function openSites() {
   };
   try {
     // A server starts before there is anything to serve: its address belongs into the pages.
-    for (const name of [...Object.keys(sitesOf(NOWHERE)), "stranger"]) servers.set(name, await serveSite(path.join(out, name), 0));
+    for (const name of [...Object.keys(sitesOf(NOWHERE)), "stranger"])
+      servers.set(name, await serveSite(path.join(out, name), 0));
     const origins = originsFrom((name) => addressOf(servers.get(name)));
     servers.set("relay", await serveRelay({ port: 0, origin: withFreeAi(origins).join(), modelUrl: model.url }));
     await buildInto(out, { ...origins, source: SOURCE, relay: `${addressOf(servers.get("relay"))}/v1` });
     await cp(path.join(out, "recovery", "runtime"), path.join(out, "stranger", "runtime"), { recursive: true });
-    await writeFile(path.join(out, "stranger", "index.html"), "<!doctype html><title>A site that is not ours</title><link rel=icon href=data:,>");
+    await writeFile(
+      path.join(out, "stranger", "index.html"),
+      "<!doctype html><title>A site that is not ours</title><link rel=icon href=data:,>",
+    );
   } catch (error) {
     await close();
     throw error;
   }
-  return { addresses: Object.fromEntries([...servers].map(([name, server]) => [name, addressOf(server)])), model, close };
+  return {
+    addresses: Object.fromEntries([...servers].map(([name, server]) => [name, addressOf(server)])),
+    model,
+    close,
+  };
 }
 
 export const readPage = (...parts) => readFile(path.join(OUT, ...parts), "utf8");
@@ -72,12 +83,29 @@ export const readBuilt = (...parts) => readJson(path.join(OUT, ...parts));
 
 /** Everything the pages are made from. */
 export async function readSources() {
-  const [evidenceNotes, recoveryNotes] = await Promise.all(["evidence", "recovery"].map((site) => readFile(inRoot("sites", site, "SOURCES.md"), "utf8")));
-  const [catalogue, facts, desks, evidence, recovery, limits] = await Promise.all([
-    "shared/catalogue/catalogue.json", "shared/catalogue/facts.json", "data/desks.json",
-    "sites/evidence/cards.json", "sites/recovery/cards.json", "research/results/hospital_limits.json",
-  ].map((file) => readJson(inRoot(...file.split("/")))));
-  return { catalogue, facts, desks, evidence, recovery, limits, regions: REGIONS.map(({ id }) => id), notes: { evidence: evidenceNotes, recovery: recoveryNotes } };
+  const [evidenceNotes, recoveryNotes] = await Promise.all(
+    ["evidence", "recovery"].map((site) => readFile(inRoot("sites", site, "SOURCES.md"), "utf8")),
+  );
+  const [catalogue, facts, desks, evidence, recovery, limits] = await Promise.all(
+    [
+      "shared/catalogue/catalogue.json",
+      "shared/catalogue/facts.json",
+      "data/desks.json",
+      "sites/evidence/cards.json",
+      "sites/recovery/cards.json",
+      "research/results/hospital_limits.json",
+    ].map((file) => readJson(inRoot(...file.split("/")))),
+  );
+  return {
+    catalogue,
+    facts,
+    desks,
+    evidence,
+    recovery,
+    limits,
+    regions: REGIONS.map(({ id }) => id),
+    notes: { evidence: evidenceNotes, recovery: recoveryNotes },
+  };
 }
 
 /** The installed Chrome, without a window. */
@@ -88,15 +116,25 @@ export const openBrowser = openChrome;
  * and what it returns comes back. text() gives the words of a node, texts() those of a selector.
  */
 export async function readAll(browser, pages, read) {
-  const page = await browser.newPage(), found = [];
+  const page = await browser.newPage(),
+    found = [];
   try {
     for (const html of pages) {
-      found.push(await page.evaluate(([html, read]) => {
-        const parsed = new DOMParser().parseFromString(html, "text/html");
-        const text = (node) => node?.textContent.replace(/\s+/g, " ").trim() ?? null;
-        const texts = (root, selector) => [...root.querySelectorAll(selector)].map(text);
-        return new Function("document", "text", "texts", `return (${read})(document, text, texts)`)(parsed, text, texts);
-      }, [html, read.toString()]));
+      found.push(
+        await page.evaluate(
+          ([html, read]) => {
+            const parsed = new DOMParser().parseFromString(html, "text/html");
+            const text = (node) => node?.textContent.replace(/\s+/g, " ").trim() ?? null;
+            const texts = (root, selector) => [...root.querySelectorAll(selector)].map(text);
+            return new Function("document", "text", "texts", `return (${read})(document, text, texts)`)(
+              parsed,
+              text,
+              texts,
+            );
+          },
+          [html, read.toString()],
+        ),
+      );
     }
   } finally {
     await page.close();

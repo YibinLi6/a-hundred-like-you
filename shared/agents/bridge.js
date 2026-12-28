@@ -33,7 +33,11 @@ export async function openBridge({ address, label, signal }) {
     close();
     throw error;
   }
-  return { close, ask: (action, args) => client.request("execute", { name: action, args, requestId: crypto.randomUUID(), slyData: {} }) };
+  return {
+    close,
+    ask: (action, args) =>
+      client.request("execute", { name: action, args, requestId: crypto.randomUUID(), slyData: {} }),
+  };
 }
 
 /**

@@ -8,5 +8,6 @@ export class Refusal extends Error {
   }
 }
 
-export const KEY_SENT = "Our free AI never takes a key, and it did not use or keep this request. "
-  + "Take the key out of your message, start a new chat, and add the key in the AI settings instead.";
+export const KEY_SENT =
+  "Our free AI never takes a key, and it did not use or keep this request. " +
+  "Take the key out of your message, start a new chat, and add the key in the AI settings instead.";

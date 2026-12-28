@@ -5,7 +5,14 @@ import { mkdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { compileNetwork } from "./network.mjs";
 
-const TAGS = ["agentified-website", "health", "patient-reported-outcomes", "hip-replacement", "knee-replacement", "surgery"];
+const TAGS = [
+  "agentified-website",
+  "health",
+  "patient-reported-outcomes",
+  "hip-replacement",
+  "knee-replacement",
+  "surgery",
+];
 // The visitor's own AI starts at the runtime's default provider.
 const BYOK_ROUTER = "https://api.otari.ai/api/v1";
 
@@ -45,33 +52,83 @@ const json = (value) => `${JSON.stringify(value, null, 2)}\n`;
  * :param links: the site's links.json, if it has link slots
  */
 export async function publishAgents({
-  out, up = "./", network, more = [], brand, aliases = [], pageActions, bridgeActions, about = {},
-  bridgeModule = "./bridge-actions.js", peers = [], peerNote = "This site calls no other site.", relay = null, theme = "#F9C22E", links = null,
+  out,
+  up = "./",
+  network,
+  more = [],
+  brand,
+  aliases = [],
+  pageActions,
+  bridgeActions,
+  about = {},
+  bridgeModule = "./bridge-actions.js",
+  peers = [],
+  peerNote = "This site calls no other site.",
+  relay = null,
+  theme = "#F9C22E",
+  links = null,
 }) {
   const agentTools = [...pageActions, ...bridgeActions];
-  const networks = [{ ...network, aliases }, ...more].map((one) => ({ aliases: [], ...one, ...compileNetwork({ ...one, agentTools, about }) }));
+  const networks = [{ ...network, aliases }, ...more].map((one) => ({
+    aliases: [],
+    ...one,
+    ...compileNetwork({ ...one, agentTools, about }),
+  }));
   const [{ name, frontMan, config }] = networks;
   const manifest = {
     brand,
-    networks: networks.map(({ name, frontMan, config: { metadata } }) => ({ name, front_man: frontMan, hocon: `./${name}.network.json`, description: metadata.description, tags: TAGS, sample_queries: metadata.sample_queries })),
-    llm_router: { base_url: relay || BYOK_ROUTER, mock: false, byok_router: BYOK_ROUTER, ...(relay ? { publisher_funded: true } : {}) },
+    networks: networks.map(({ name, frontMan, config: { metadata } }) => ({
+      name,
+      front_man: frontMan,
+      hocon: `./${name}.network.json`,
+      description: metadata.description,
+      tags: TAGS,
+      sample_queries: metadata.sample_queries,
+    })),
+    llm_router: {
+      base_url: relay || BYOK_ROUTER,
+      mock: false,
+      byok_router: BYOK_ROUTER,
+      ...(relay ? { publisher_funded: true } : {}),
+    },
     allowed_peers: peers,
     peer_policy: { mode: "closed", deny_origins: [], note: peerNote },
-    agent_mcp: { protocol: "nsdeploy-agent-mcp/v1", network: name, front_man: frontMan, available: false, reason: "This is a static site. Other sites run this network in the visitor's browser." },
+    agent_mcp: {
+      protocol: "nsdeploy-agent-mcp/v1",
+      network: name,
+      front_man: frontMan,
+      available: false,
+      reason: "This is a static site. Other sites run this network in the visitor's browser.",
+    },
     theme: { primary: theme },
     linking: {
       protocol: "nsdeploy-link/v1",
-      exports: networks.map(({ name, frontMan, aliases }) => ({ network: name, front_man: frontMan, aliases: [...new Set([name, frontMan, ...aliases])], url: name })),
+      exports: networks.map(({ name, frontMan, aliases }) => ({
+        network: name,
+        front_man: frontMan,
+        aliases: [...new Set([name, frontMan, ...aliases])],
+        url: name,
+      })),
       imports: [],
       link_updates: { mode: "browser-local" },
     },
-    deployment: { mode: "static", self_contained_runtime: true, browser_mock: false, direct_byok: true, direct_mcp_requires_cors: true, public_mcp_facade: false },
+    deployment: {
+      mode: "static",
+      self_contained_runtime: true,
+      browser_mock: false,
+      direct_byok: true,
+      direct_mcp_requires_cors: true,
+      public_mcp_facade: false,
+    },
     actions: { version: 1, module: `${up}agents/page-actions.js`, bridge: "./bridge/action-bridge.html", agentTools },
   };
   const files = {
     ...Object.fromEntries(networks.map(({ name, config }) => [`${name}.network.json`, json(config)])),
     "agent-manifest.json": json(manifest),
-    "links.json": json({ version: 1, networks: { ...Object.fromEntries(networks.map(({ name }) => [name, {}])), ...links?.networks } }),
+    "links.json": json({
+      version: 1,
+      networks: { ...Object.fromEntries(networks.map(({ name }) => [name, {}])), ...links?.networks },
+    }),
     "agent-mcp.json": json(manifest.agent_mcp),
     ".well-known/nsdeploy.json": json(manifest.linking),
     ".well-known/nsdeploy-agent.json": json(manifest.agent_mcp),

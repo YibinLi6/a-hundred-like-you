@@ -4,7 +4,8 @@
 import { joined } from "./caption.js";
 
 /** A sentence with the reference it comes from, before the full stop: "… after 3 months [H21]." */
-export const withReference = (text, ref) => `${text.replace(/[.。]$/, "")} [${ref}]${/\p{Script=Han}/u.test(text) ? "。" : "."}`;
+export const withReference = (text, ref) =>
+  `${text.replace(/[.。]$/, "")} [${ref}]${/\p{Script=Han}/u.test(text) ? "。" : "."}`;
 
 /** What an agent reads when it goes on after something the visitor was told. */
 export const alreadyTold = (text) => `The visitor has been told: ${text}`;

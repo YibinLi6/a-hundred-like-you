@@ -28,17 +28,27 @@ const UNKNOWN = /^([+>] |\d+\. |#)|<[a-z/]|\]\(|\*|`/i;
 export default async function buildForHospitals({ out, address }) {
   const [title, ...blocks] = (await readFile(doc("FOR-HOSPITALS.md"), "utf8")).trim().split(/(?:\r?\n){2,}/);
   const [about, ...parts] = groups(blocks, "## ");
-  if (parts.length !== PLACES.length) throw new Error(`docs/FOR-HOSPITALS.md has ${parts.length} parts, and the page has places for ${PLACES.length}. Change PLACES in sites/main/kit/for-hospitals/build.mjs and its index.html, too.`);
-  await writeFile(path.join(out, "index.html"), fill(await readFile(new URL("index.html", import.meta.url), "utf8"), {
-    title: title.replace("# ", ""),
-    address,
-    about: about.map(blockPart),
-    ...Object.fromEntries(parts.map((part, i) => [PLACES[i], sectionPart(part)])),
-  }));
+  if (parts.length !== PLACES.length)
+    throw new Error(
+      `docs/FOR-HOSPITALS.md has ${parts.length} parts, and the page has places for ${PLACES.length}. Change PLACES in sites/main/kit/for-hospitals/build.mjs and its index.html, too.`,
+    );
+  await writeFile(
+    path.join(out, "index.html"),
+    fill(await readFile(new URL("index.html", import.meta.url), "utf8"), {
+      title: title.replace("# ", ""),
+      address,
+      about: about.map(blockPart),
+      ...Object.fromEntries(parts.map((part, i) => [PLACES[i], sectionPart(part)])),
+    }),
+  );
   await cp(doc("KIT-REVIEW.md"), path.join(out, LINKS["KIT-REVIEW.md"]));
 }
 
-const tied = (text) => bound(text).replace(NUMBERED, "$1\u00a0").split(HYPHENED).map((piece, i) => (i % 2 === 1 ? html`<span class="whole">${piece}</span>` : piece));
+const tied = (text) =>
+  bound(text)
+    .replace(NUMBERED, "$1\u00a0")
+    .split(HYPHENED)
+    .map((piece, i) => (i % 2 === 1 ? html`<span class="whole">${piece}</span>` : piece));
 
 /** Every heading opens a group. What comes before the first one is a group, too. */
 function groups(blocks, heading) {
@@ -51,26 +61,39 @@ function sectionPart([heading, ...blocks]) {
   const [first, ...parts] = groups(blocks, "### ");
   return html`<h2>${heading.replace("## ", "")}</h2>
     ${first.map(blockPart)}
-    ${parts.map(([name, ...rest]) => html`<div class="part">
-      <h3>${name.replace("### ", "")}</h3>
-      ${rest.map(blockPart)}
-    </div>
-    `)}`;
+    ${parts.map(
+      ([name, ...rest]) =>
+        html`<div class="part">
+          <h3>${name.replace("### ", "")}</h3>
+          ${rest.map(blockPart)}
+        </div> `,
+    )}`;
 }
 
 function blockPart(block) {
   if (block.startsWith("|")) return tablePart(block, line);
-  if (block.startsWith("- ")) return html`<ul>${block.split(/\r?\n(?=- )/).map((item) => html`<li>${line(item.slice(2))}</li>`)}</ul>`;
+  if (block.startsWith("- "))
+    return html`<ul>
+      ${block.split(/\r?\n(?=- )/).map((item) => html`<li>${line(item.slice(2))}</li>`)}
+    </ul>`;
   return html`<p>${line(block)}</p>`;
 }
 
 function line(written) {
-  const text = written.replace(/\r?\n */g, " "), left = text.replace(INSIDE, "").match(UNKNOWN);
+  const text = written.replace(/\r?\n */g, " "),
+    left = text.replace(INSIDE, "").match(UNKNOWN);
   if (left) throw new Error(`The page for hospitals can't show "${left[0]}" in: ${text.slice(0, 80)}`);
   const pieces = [];
   let from = 0;
-  for (const { 0: all, index, groups: { words, address, bold, star } } of text.matchAll(INSIDE)) {
-    pieces.push(tied(text.slice(from, index)), star ?? (words ? html`<a href="${LINKS[address] ?? address}">${tied(words)}</a>` : html`<b>${tied(bold)}</b>`));
+  for (const {
+    0: all,
+    index,
+    groups: { words, address, bold, star },
+  } of text.matchAll(INSIDE)) {
+    pieces.push(
+      tied(text.slice(from, index)),
+      star ?? (words ? html`<a href="${LINKS[address] ?? address}">${tied(words)}</a>` : html`<b>${tied(bold)}</b>`),
+    );
     from = index + all.length;
   }
   return [...pieces, tied(text.slice(from))];

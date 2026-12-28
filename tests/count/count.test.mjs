@@ -11,7 +11,9 @@ import { USUAL, World } from "./world.mjs";
 
 const skip = NEEDS_DATA;
 let world;
-before(async () => { if (!skip) world = await World.open(); });
+before(async () => {
+  if (!skip) world = await World.open();
+});
 beforeEach(() => world?.repair());
 
 const open = (options = {}) => Count.open({ base: "http://main.test/", fetch: world.fetch, ...options });
@@ -53,21 +55,43 @@ test("known answers come out exactly", { skip }, async () => {
   }
 });
 
-test("a range is wider than for chance alone, by as much as our research found, and ends at none and at all", { skip }, async () => {
-  const count = await open(), points = (await readJson(inRoot("research", "results", "ranges.json"))).points_wider;
-  for (const [id, about] of KNOWN) {
-    const { layout, counts } = await count.table(id);
-    const [forChance, shown] = [answerFrom(layout, counts, about), count.answer(id, about)].map(({ everyone, steps }) => [everyone, ...steps]);
-    assert.deepEqual(shown.map(({ low, high }) => [low, high]), forChance.map(({ low, high }) => [Math.max(0, low - points / 100), Math.min(1, high + points / 100)]), id);
-  }
-  assert.deepEqual(widened({ people: 400, low: 0.001, high: 0.999 }), { people: 400, low: 0, high: 1 });
-  assert.deepEqual(widened({ people: 0, low: null, high: null }), { people: 0, low: null, high: null }, "nobody has no range");
-});
+test(
+  "a range is wider than for chance alone, by as much as our research found, and ends at none and at all",
+  { skip },
+  async () => {
+    const count = await open(),
+      points = (await readJson(inRoot("research", "results", "ranges.json"))).points_wider;
+    for (const [id, about] of KNOWN) {
+      const { layout, counts } = await count.table(id);
+      const [forChance, shown] = [answerFrom(layout, counts, about), count.answer(id, about)].map(
+        ({ everyone, steps }) => [everyone, ...steps],
+      );
+      assert.deepEqual(
+        shown.map(({ low, high }) => [low, high]),
+        forChance.map(({ low, high }) => [Math.max(0, low - points / 100), Math.min(1, high + points / 100)]),
+        id,
+      );
+    }
+    assert.deepEqual(widened({ people: 400, low: 0.001, high: 0.999 }), { people: 400, low: 0, high: 1 });
+    assert.deepEqual(
+      widened({ people: 0, low: null, high: null }),
+      { people: 0, low: null, high: null },
+      "nobody has no range",
+    );
+  },
+);
 
 test("every question with the answer before lists its answers from worst to best, as change() needs it", async () => {
   const best = {
-    "No, not at all": "Yes, easily", "No, I can't": "Yes, no trouble at all", "I can't, the pain is severe at once": "More than 30 minutes, or no pain",
-    "Severe": "No pain", "Every night": "No nights", "Every day": "No days", "It's unbearable": "Not at all", "Completely": "Not at all", "All the time": "Rarely or never",
+    "No, not at all": "Yes, easily",
+    "No, I can't": "Yes, no trouble at all",
+    "I can't, the pain is severe at once": "More than 30 minutes, or no pain",
+    "Severe": "No pain",
+    "Every night": "No nights",
+    "Every day": "No days",
+    "It's unbearable": "Not at all",
+    "Completely": "Not at all",
+    "All the time": "Rarely or never",
   };
   const { questions, traits } = await readJson(inRoot("shared", "catalogue", "catalogue.json"));
   const both = questions.filter((question) => question.traits.includes("now"));
@@ -84,7 +108,10 @@ test("a trait that was skipped is left out, and the next one still counts", { sk
   const count = await open();
   await count.table(KNEEL);
   const { steps } = count.answer(KNEEL, { now: "0", sex: "woman" });
-  assert.deepEqual(steps.map(({ traits }) => traits), [["now"], ["now", "sex"]]);
+  assert.deepEqual(
+    steps.map(({ traits }) => traits),
+    [["now"], ["now", "sex"]],
+  );
   const skipped = count.answer(KNEEL, { ...ALL, disability: "?" });
   assert.equal(skipped.steps.at(-1).people, steps.at(-1).people);
 });
@@ -108,10 +135,19 @@ test("every region is reported once, with the people who answered there", { skip
   const table = await count.table(KNEEL, { onRegion: (region) => heard.push(region) });
   assert.equal(heard.length, 9);
   assert.ok(heard.every((region) => region.ok && region.people > 0 && !("counts" in region)));
-  assert.equal(heard.reduce((sum, { people }) => sum + people, 0), PEOPLE);
-  assert.equal(heard.reduce((sum, { desks }) => sum + desks, 0), DESKS);
+  assert.equal(
+    heard.reduce((sum, { people }) => sum + people, 0),
+    PEOPLE,
+  );
+  assert.equal(
+    heard.reduce((sum, { desks }) => sum + desks, 0),
+    DESKS,
+  );
   assert.equal(table.regions.length, 9);
-  assert.equal(table.counts.reduce((sum, people) => sum + people, 0), PEOPLE);
+  assert.equal(
+    table.counts.reduce((sum, people) => sum + people, 0),
+    PEOPLE,
+  );
 });
 
 /** What must hold whenever exactly one region is out. */
@@ -119,11 +155,17 @@ async function withoutOne(count, region) {
   const heard = [];
   const table = await count.table(KNEEL, { onRegion: (told) => heard.push(told) });
   const answer = count.answer(KNEEL, ALL);
-  assert.deepEqual(answer.regions.leftOut.map(({ id }) => id), [region]);
+  assert.deepEqual(
+    answer.regions.leftOut.map(({ id }) => id),
+    [region],
+  );
   assert.equal(answer.regions.answered, 8);
   assert.ok(answer.everyone.people > PEOPLE / 2 && answer.everyone.people < PEOPLE);
   assert.equal(heard.filter(({ ok }) => ok).length, 8);
-  assert.equal(table.counts.reduce((sum, people) => sum + people, 0), answer.everyone.people);
+  assert.equal(
+    table.counts.reduce((sum, people) => sum + people, 0),
+    answer.everyone.people,
+  );
   const said = sayAnswer(count.catalogue.questions[0], answer);
   assert.match(said.regions, /is left out: .* The other eight regions answered\.$/);
   assert.match(said.aloud, /The other eight regions answered\.$/);
@@ -175,7 +217,10 @@ for (const [what, fault, reason] of [
 
 test("a changed table is still left out when the files that would name the desk are broken too", { skip }, async () => {
   const count = await open();
-  const flip = (bytes) => { bytes[0] ^= 255; return bytes; };
+  const flip = (bytes) => {
+    bytes[0] ^= 255;
+    return bytes;
+  };
   world.break(bundle("east"), flip);
   world.break("http://east.test/region.json", flip);
   const region = await withoutOne(count, "east");
@@ -185,9 +230,19 @@ test("a changed table is still left out when the files that would name the desk 
 test("a slow region holds nobody up", { skip }, async () => {
   const count = await open();
   let answerNow;
-  world.break(bundle("yorkshire"), (bytes) => new Promise((resolve) => { answerNow = () => resolve(bytes); }));
+  world.break(
+    bundle("yorkshire"),
+    (bytes) =>
+      new Promise((resolve) => {
+        answerNow = () => resolve(bytes);
+      }),
+  );
   const order = [];
-  const { regions } = await count.table(KNEEL, { onRegion: ({ id }) => { if (order.push(id) === 8) answerNow(); } });
+  const { regions } = await count.table(KNEEL, {
+    onRegion: ({ id }) => {
+      if (order.push(id) === 8) answerNow();
+    },
+  });
   assert.deepEqual([order.length, order.at(-1)], [9, "yorkshire"], "it answers only after the other eight");
   assert.ok(regions.every(({ ok }) => ok));
 });
@@ -203,17 +258,26 @@ test("asking again tries only the regions that were missing", { skip }, async ()
 });
 
 test("whoever doesn't want to wait again gets what is in, and asks only while nothing is", { skip }, async () => {
-  const count = await open({ patience: SHORT }), told = [];
+  const count = await open({ patience: SHORT }),
+    told = [];
   for (const { id } of count.regions) world.break(bundle(id), "no network");
   await count.table(KNEEL, { again: false });
   world.repair();
   world.break(bundle("london"), "never");
   const table = await count.table(KNEEL, { again: false });
-  assert.deepEqual(table.regions.filter(({ ok }) => !ok).map(({ id }) => id), ["london"], "with no region in there is nothing to go by");
+  assert.deepEqual(
+    table.regions.filter(({ ok }) => !ok).map(({ id }) => id),
+    ["london"],
+    "with no region in there is nothing to go by",
+  );
   world.asked.length = 0;
   assert.equal(await count.table(KNEEL, { again: false, onRegion: ({ id, ok }) => told.push([id, ok]) }), table);
   assert.deepEqual(world.asked, []);
-  assert.deepEqual(told, count.regions.map(({ id }) => [id, id !== "london"]), "it still hears of each region");
+  assert.deepEqual(
+    told,
+    count.regions.map(({ id }) => [id, id !== "london"]),
+    "it still hears of each region",
+  );
 });
 
 test("when no region can be reached, that is said and nothing breaks", { skip }, async () => {
@@ -246,27 +310,41 @@ test("mistakes in a call are named", { skip }, async () => {
 });
 
 test("people like the visitor, region by region, add up to the group the answer starts with", { skip }, async () => {
-  const count = await open(), sum = (regions) => regions.reduce((all, { people }) => all + people, 0);
+  const count = await open(),
+    sum = (regions) => regions.reduce((all, { people }) => all + people, 0);
   const chosen = ({ everyone, steps, chosen }) => steps[chosen] ?? everyone;
   for (const [question, about] of [
-    [KNEEL, {}], [KNEEL, ALL], [KNEEL, { now: "0", sex: "woman" }], ["hip-socks", { now: "4", disability: "yes", conditions: "2+" }], ["knee-again", { sex: "woman" }],
+    [KNEEL, {}],
+    [KNEEL, ALL],
+    [KNEEL, { now: "0", sex: "woman" }],
+    ["hip-socks", { now: "4", disability: "yes", conditions: "2+" }],
+    ["knee-again", { sex: "woman" }],
   ]) {
     await count.table(question);
     const byRegion = count.byRegion(question, about);
-    assert.deepEqual(byRegion.map(({ id, name, desks }) => [id, name, desks]), count.regions.map(({ id, name, desks }) => [id, name, desks]));
+    assert.deepEqual(
+      byRegion.map(({ id, name, desks }) => [id, name, desks]),
+      count.regions.map(({ id, name, desks }) => [id, name, desks]),
+    );
     assert.equal(sum(byRegion), chosen(count.answer(question, about)).people, `${question} ${JSON.stringify(about)}`);
   }
 
   // London once more, from its own files and with the kit alone.
-  const region = await openRegion(async (name) => new Uint8Array(await (await world.fetch(`http://london.test/${name}`)).arrayBuffer()));
-  const { layout, counts } = await region.total(KNEEL), alone = answerFrom(layout, counts, ALL).steps.at(-1).people;
+  const region = await openRegion(
+    async (name) => new Uint8Array(await (await world.fetch(`http://london.test/${name}`)).arrayBuffer()),
+  );
+  const { layout, counts } = await region.total(KNEEL),
+    alone = answerFrom(layout, counts, ALL).steps.at(-1).people;
   assert.equal(count.byRegion(KNEEL, ALL).find(({ id }) => id === "london").people, alone);
 
   world.break(bundle("london"), "missing");
   const without = await open();
   await without.table(KNEEL);
   const eight = without.byRegion(KNEEL, ALL);
-  assert.deepEqual(eight, count.byRegion(KNEEL, ALL).filter(({ id }) => id !== "london"));
+  assert.deepEqual(
+    eight,
+    count.byRegion(KNEEL, ALL).filter(({ id }) => id !== "london"),
+  );
   assert.deepEqual([sum(eight), chosen(without.answer(KNEEL, ALL)).people], [10068 - alone, 10068 - alone]);
 });
 
@@ -274,9 +352,15 @@ test("the spread of a trait: who else started there", { skip }, async () => {
   const count = await open();
   await count.table(KNEEL);
   const { people, bins } = count.spread(KNEEL, "now");
-  assert.deepEqual(bins.map(({ value }) => value), ["0", "1", "2", "3", "4"]);
+  assert.deepEqual(
+    bins.map(({ value }) => value),
+    ["0", "1", "2", "3", "4"],
+  );
   assert.deepEqual([bins[0].people, bins[0].of100], [26955, 42]);
-  assert.equal(people, bins.reduce((sum, bin) => sum + bin.people, 0));
+  assert.equal(
+    people,
+    bins.reduce((sum, bin) => sum + bin.people, 0),
+  );
 });
 
 test("all desks are listed with their addresses", { skip }, async () => {
@@ -298,12 +382,36 @@ test("a list of hospitals that was changed is refused, and a later call tries ag
 test("what it was at each age, for the people of one step", { skip }, async () => {
   const count = await open();
   const { ages, unknown } = await count.ages(KNEEL, ALL);
-  assert.deepEqual(ages.map(({ id, people, can }) => [id, people, can]), [["under 60", 1000, 96], ["60 to 69", 3014, 296], ["70 to 79", 4553, 636], ["80 or over", 1501, 230]]);
-  assert.equal(ages.reduce((sum, { people }) => sum + people, 0), 10068, "whose sex the files tell, they tell the age of");
+  assert.deepEqual(
+    ages.map(({ id, people, can }) => [id, people, can]),
+    [
+      ["under 60", 1000, 96],
+      ["60 to 69", 3014, 296],
+      ["70 to 79", 4553, 636],
+      ["80 or over", 1501, 230],
+    ],
+  );
+  assert.equal(
+    ages.reduce((sum, { people }) => sum + people, 0),
+    10068,
+    "whose sex the files tell, they tell the age of",
+  );
   assert.deepEqual([ages[0].share, unknown], [0.096, 12]);
-  assert.deepEqual((await count.ages(KNEEL, { sex: "woman" })).ages[0], { id: "under 60", people: 3455, can: 704, share: 704 / 3455 }); // two questions skipped
-  assert.deepEqual((await count.ages(KNEEL, { now: "3", disability: "no", sex: "woman" })).ages.map(({ people }) => people), [undefined, 167, 217, undefined]);
-  assert.equal(world.asked.filter((address) => address === "http://main.test/ages.json").length, 1, "one file for all of it");
+  assert.deepEqual((await count.ages(KNEEL, { sex: "woman" })).ages[0], {
+    id: "under 60",
+    people: 3455,
+    can: 704,
+    share: 704 / 3455,
+  }); // two questions skipped
+  assert.deepEqual(
+    (await count.ages(KNEEL, { now: "3", disability: "no", sex: "woman" })).ages.map(({ people }) => people),
+    [undefined, 167, 217, undefined],
+  );
+  assert.equal(
+    world.asked.filter((address) => address === "http://main.test/ages.json").length,
+    1,
+    "one file for all of it",
+  );
 });
 
 test("figures by age that somebody changed are refused, and a later call tries again", { skip }, async () => {
@@ -326,7 +434,12 @@ test("one hospital's own figure, checked down to its signature", { skip }, async
   for (const [address, fault, reason, words] of [
     [`${at}/own.json`, replacing(figure, '"of100": 96'), "changed", /sent something else than it published/],
     [`${at}/desk.json`, replacing('"noise": 0', '"noise": 1'), "changed", /sent something else/],
-    ["http://west-midlands.test/region.json", replacing("West Midlands", "East Midlands"), "changed", /sent something else/],
+    [
+      "http://west-midlands.test/region.json",
+      replacing("West Midlands", "East Midlands"),
+      "changed",
+      /sent something else/,
+    ],
     [`${at}/own.json`, "missing", "missing", /could not be reached/],
     [`${at}/desk.json`, "never", "late", /did not answer in time/],
   ]) {
@@ -338,43 +451,75 @@ test("one hospital's own figure, checked down to its signature", { skip }, async
   }
 });
 
-test("what is usual at a hospital comes from its usual.json, and only as our build left it there", { skip }, async () => {
-  const count = await open();
-  const { figure } = await count.own("RRF", KNEEL), here = USUAL.RRF.figures[KNEEL];
-  assert.deepEqual(await count.usual("RRF", KNEEL), { ok: true, figure: here });
-  assert.match(sayChance(count.catalogue.questions[0], figure.of100, here, DESKS).sentence, /^28 would be usual\. By chance alone, .+, so \d+ is nothing unusual\.$/);
-  assert.deepEqual(await count.usual("RRF", "knee-stairs"), { ok: true, figure: null }, "a question without a figure");
-  assert.deepEqual(await count.usual("R0A", KNEEL), { ok: true, figure: null, notCompared: USUAL.R0A.notCompared });
+test(
+  "what is usual at a hospital comes from its usual.json, and only as our build left it there",
+  { skip },
+  async () => {
+    const count = await open();
+    const { figure } = await count.own("RRF", KNEEL),
+      here = USUAL.RRF.figures[KNEEL];
+    assert.deepEqual(await count.usual("RRF", KNEEL), { ok: true, figure: here });
+    assert.match(
+      sayChance(count.catalogue.questions[0], figure.of100, here, DESKS).sentence,
+      /^28 would be usual\. By chance alone, .+, so \d+ is nothing unusual\.$/,
+    );
+    assert.deepEqual(
+      await count.usual("RRF", "knee-stairs"),
+      { ok: true, figure: null },
+      "a question without a figure",
+    );
+    assert.deepEqual(await count.usual("R0A", KNEEL), { ok: true, figure: null, notCompared: USUAL.R0A.notCompared });
 
-  const [list, file] = ["http://north-west.test/region.json", "http://north-west.test/rrf/usual.json"];
-  const better = replacing('"usual":28', '"usual":12'), hashes = [sha256(JSON.stringify(USUAL.RRF)), sha256(JSON.stringify(USUAL.RRF).replace('"usual":28', '"usual":12'))];
-  for (const [faults, reason] of [
-    [{ [file]: better }, "changed"],
-    [{ [file]: better, [list]: replacing(...hashes) }, "changed"], // also when the list was changed to fit it
-    [{ [file]: "missing" }, "missing"],
-  ]) {
+    const [list, file] = ["http://north-west.test/region.json", "http://north-west.test/rrf/usual.json"];
+    const better = replacing('"usual":28', '"usual":12'),
+      hashes = [
+        sha256(JSON.stringify(USUAL.RRF)),
+        sha256(JSON.stringify(USUAL.RRF).replace('"usual":28', '"usual":12')),
+      ];
+    for (const [faults, reason] of [
+      [{ [file]: better }, "changed"],
+      [{ [file]: better, [list]: replacing(...hashes) }, "changed"], // also when the list was changed to fit it
+      [{ [file]: "missing" }, "missing"],
+    ]) {
+      world.repair();
+      for (const [address, fault] of Object.entries(faults)) world.break(address, fault);
+      const again = await open();
+      assert.deepEqual(await again.usual("RRF", KNEEL), { ok: false, reason });
+      assert.equal(
+        (await again.own("RRF", KNEEL)).ok,
+        !(list in faults),
+        "the hospital's own figure hangs on the list, not on that file",
+      );
+    }
     world.repair();
-    for (const [address, fault] of Object.entries(faults)) world.break(address, fault);
-    const again = await open();
-    assert.deepEqual(await again.usual("RRF", KNEEL), { ok: false, reason });
-    assert.equal((await again.own("RRF", KNEEL)).ok, !(list in faults), "the hospital's own figure hangs on the list, not on that file");
-  }
-  world.repair();
-  assert.deepEqual(await count.usual("RRJ", KNEEL), { ok: false, reason: "missing" }, "a desk whose usual.json the list doesn't name");
-  await assert.rejects(count.usual("XYZ", KNEEL), /There is no desk with the code "XYZ"/);
-  await assert.rejects(count.usual("RRF", "knee-fly"), /knee-fly/);
-});
+    assert.deepEqual(
+      await count.usual("RRJ", KNEEL),
+      { ok: false, reason: "missing" },
+      "a desk whose usual.json the list doesn't name",
+    );
+    await assert.rejects(count.usual("XYZ", KNEEL), /There is no desk with the code "XYZ"/);
+    await assert.rejects(count.usual("RRF", "knee-fly"), /knee-fly/);
+  },
+);
 
-test("a hospital's figure and what is usual there need the list of desks once, unless that fails", { skip }, async () => {
-  const count = await open(), list = "http://north-west.test/region.json";
-  const both = () => Promise.all([count.own("RRF", KNEEL), count.usual("RRF", KNEEL)]);
-  world.break(list, "missing");
-  assert.deepEqual((await both()).map(({ reason }) => reason), ["missing", "missing"]);
-  world.repair();
-  assert.ok((await both()).every(({ ok }) => ok));
-  await count.usual("R0A", KNEEL);
-  assert.equal(world.asked.filter((address) => address === list).length, 1);
-});
+test(
+  "a hospital's figure and what is usual there need the list of desks once, unless that fails",
+  { skip },
+  async () => {
+    const count = await open(),
+      list = "http://north-west.test/region.json";
+    const both = () => Promise.all([count.own("RRF", KNEEL), count.usual("RRF", KNEEL)]);
+    world.break(list, "missing");
+    assert.deepEqual(
+      (await both()).map(({ reason }) => reason),
+      ["missing", "missing"],
+    );
+    world.repair();
+    assert.ok((await both()).every(({ ok }) => ok));
+    await count.usual("R0A", KNEEL);
+    assert.equal(world.asked.filter((address) => address === list).length, 1);
+  },
+);
 
 test("a hospital with too few answers says so, and one whose answers are not used says that", { skip }, async () => {
   const count = await open();
@@ -384,7 +529,9 @@ test("a hospital with too few answers says so, and one whose answers are not use
   const few = told.filter(({ ok, figure, leftOut }) => ok && !figure && !leftOut);
   assert.ok(few.length > 0 && few.every((own) => /^Fewer than 30 people/.test(sayOwn(question, own).aloud)));
   const leftOut = told.filter((own) => own.leftOut);
-  assert.ok(leftOut.length > 0 && leftOut.every(({ code }) => question.leaveOut.some((start) => code.startsWith(start))));
+  assert.ok(
+    leftOut.length > 0 && leftOut.every(({ code }) => question.leaveOut.some((start) => code.startsWith(start))),
+  );
   assert.match(sayOwn(question, leftOut[0]).aloud, /are not used/);
   await assert.rejects(count.own("XYZ", KNEEL), /There is no desk with the code "XYZ"/);
 });

@@ -16,7 +16,8 @@ const fixture = (name) => readFile(new URL(`../fixtures/${name}`, import.meta.ur
  * :param sampleCards: false to use the cards in sites/ as they are
  * :param before, :return: see tests/sites.mjs
  */
-export const openSites = ({ sampleCards = true, before } = {}) => openAll({ before, after: sampleCards ? useSampleCards : undefined });
+export const openSites = ({ sampleCards = true, before } = {}) =>
+  openAll({ before, after: sampleCards ? useSampleCards : undefined });
 
 async function useSampleCards(folder, origins) {
   const epochPath = path.join(folder, "main", "epoch.json");

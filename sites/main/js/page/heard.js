@@ -16,9 +16,10 @@ import { askedOthers, fromMe, lower, MY_JOINT } from "./wording.js";
 
 const COUNT = [null, null, t`two`, t`three`, t`four`, t`five`, t`six`];
 /** Why nobody is asked anything before the number for most worries: no answer helped (research/README.md). */
-const noQuestions = (several) => (several
-  ? t`No questions this time. Whatever people said before the operation, these numbers were much the same.`
-  : t`No questions this time. Whatever people said before the operation, this number was much the same.`);
+const noQuestions = (several) =>
+  several
+    ? t`No questions this time. Whatever people said before the operation, these numbers were much the same.`
+    : t`No questions this time. Whatever people said before the operation, this number was much the same.`;
 
 /** The title counts what they said, because on a phone the second band can lie below the edge of the screen. */
 function titleFor(goals) {
@@ -33,7 +34,9 @@ export function heard(page) {
   const section = document.getElementById("heard");
   const title = el("h1", { class: "t-title", id: "heard-title", tabindex: "-1" });
   const under = el("p", { class: "t-lead" });
-  const forWhom = askForWhom(page, () => { if (!visit.joint) draw(); }); // "My mum's knee" is "My knee" then
+  const forWhom = askForWhom(page, () => {
+    if (!visit.joint) draw();
+  }); // "My mum's knee" is "My knee" then
   const bands = el("ul", { class: "bands" });
   const foot = el("div", { class: "foot" });
   const next = el("button", { class: "btn", type: "button", onClick: goOn });
@@ -47,8 +50,12 @@ export function heard(page) {
    * can be tapped a little beyond the goal's own edge, and that covers nothing.
    */
   const covered = () => {
-    const { top } = foot.getBoundingClientRect(), isUnder = (part) => part.getBoundingClientRect().bottom > top + 1;
-    return [...bands.children].filter((band) => isUnder(band) && [...band.children].some((part) => !part.matches("img, .instead > .closest") && isUnder(part)));
+    const { top } = foot.getBoundingClientRect(),
+      isUnder = (part) => part.getBoundingClientRect().bottom > top + 1;
+    return [...bands.children].filter(
+      (band) =>
+        isUnder(band) && [...band.children].some((part) => !part.matches("img, .instead > .closest") && isUnder(part)),
+    );
   };
   function look() {
     const { length } = covered();
@@ -57,7 +64,10 @@ export function heard(page) {
   }
   function down() {
     const [next] = covered();
-    scrollBy({ top: next.getBoundingClientRect().bottom - foot.getBoundingClientRect().top, behavior: calm() ? "instant" : "smooth" });
+    scrollBy({
+      top: next.getBoundingClientRect().bottom - foot.getBoundingClientRect().top,
+      behavior: calm() ? "instant" : "smooth",
+    });
     next.querySelector("button").focus({ preventScroll: true });
   }
 
@@ -67,7 +77,8 @@ export function heard(page) {
    * room for that only the guide's bar is, so there the bar has the button.
    */
   function putNext() {
-    const { guide } = page.voice, isFocused = document.activeElement === next;
+    const { guide } = page.voice,
+      isFocused = document.activeElement === next;
     if (hasNext && page.stage.free && getComputedStyle(foot).position !== "sticky") guide.step(next);
     else {
       guide.step(null);
@@ -91,71 +102,163 @@ export function heard(page) {
     const words = goal.quote ? theirWords(goal, isOut && "auto") : t(question.name);
     if (isOut) {
       const out = el("p", { class: "t-lead", id: `out-${goal.id}` }, t`Left out: ${words}`);
-      return el("li", { class: "band out", dataset: { goal: goal.id } }, out,
-        el("button", { class: "words", type: "button", "aria-describedby": out.id, dataset: { careful: "" }, onClick: () => visit.keep(goal.id) }, t`Put it back`));
+      return el(
+        "li",
+        { class: "band out", dataset: { goal: goal.id } },
+        out,
+        el(
+          "button",
+          {
+            class: "words",
+            type: "button",
+            "aria-describedby": out.id,
+            dataset: { careful: "" },
+            onClick: () => visit.keep(goal.id),
+          },
+          t`Put it back`,
+        ),
+      );
     }
     if (alike) return instead(alike);
     const { name, drop } = heading(goal, words);
     if (!question) return unasked(goal, name, drop);
     const { when, what } = askedOthers(question);
-    return el("li", { class: "band", dataset: { goal: goal.id }, style: colours(question.scene) },
+    return el(
+      "li",
+      { class: "band", dataset: { goal: goal.id }, style: colours(question.scene) },
       person(question, { size: 190 }),
-      el("div", { class: "said" }, name,
+      el(
+        "div",
+        { class: "said" },
+        name,
         el("p", {}, when && [when, SPACE], what),
-        broughtBy(page, (card) => card.goal === goal.id)),
-      drop);
+        broughtBy(page, (card) => card.goal === goal.id),
+      ),
+      drop,
+    );
   }
 
-  const theirWords = ({ quote }, dir = null) => el("q", { class: "whole-words", lang: langOf(quote, visit.finder.language), dir }, quote);
+  const theirWords = ({ quote }, dir = null) =>
+    el("q", { class: "whole-words", lang: langOf(quote, visit.finder.language), dir }, quote);
 
   /**
    * Everything that was heard is in, and one tap leads on. So a goal has nothing to press but the way out. Its button says
    * the same for each, so whoever hears it is told whose it is.
    */
   function heading(goal, words) {
-    const name = el("h2", { id: `goal-${goal.id}`, dir: goal.quote && "auto", style: { "--widest": widestIn(goal.quote || words) } }, words);
-    const drop = el("button", { class: "words", type: "button", "aria-describedby": name.id, onClick: () => visit.drop(goal.id) }, t`Not this`);
+    const name = el(
+      "h2",
+      { id: `goal-${goal.id}`, dir: goal.quote && "auto", style: { "--widest": widestIn(goal.quote || words) } },
+      words,
+    );
+    const drop = el(
+      "button",
+      { class: "words", type: "button", "aria-describedby": name.id, onClick: () => visit.drop(goal.id) },
+      t`Not this`,
+    );
     return { name, drop };
   }
 
   /** What else comes close to these goals: at most two questions, first those that do for most of them. */
   function alsoClose(goals, question) {
-    const all = goals.flatMap(({ closest }) => closest), times = (id) => all.filter((one) => one === id).length;
-    return [...new Set(all)].filter((id) => id !== question.id && visit.questions.has(id)).sort((a, b) => times(b) - times(a)).slice(0, 2).map((id) => visit.questions.get(id));
+    const all = goals.flatMap(({ closest }) => closest),
+      times = (id) => all.filter((one) => one === id).length;
+    return [...new Set(all)]
+      .filter((id) => id !== question.id && visit.questions.has(id))
+      .sort((a, b) => times(b) - times(a))
+      .slice(0, 2)
+      .map((id) => visit.questions.get(id));
   }
 
   /** Nobody was asked about these goals, and the page goes on with their closest question. One tap takes another one for all of them. */
   function instead(goals) {
-    const question = visit.questions.get(visit.closestFor(goals[0].id)), { when, what } = askedOthers(question), others = alsoClose(goals, question);
-    const counted = visit.goals.find((one) => one.question === question.id)?.id, isOne = goals.length === 1;
+    const question = visit.questions.get(visit.closestFor(goals[0].id)),
+      { when, what } = askedOthers(question),
+      others = alsoClose(goals, question);
+    const counted = visit.goals.find((one) => one.question === question.id)?.id,
+      isOne = goals.length === 1;
     const names = goals.map((goal) => heading(goal, theirWords(goal)));
     const take = ({ id }) => {
       visit.takeInstead(question.id, id);
       tell(together(t`The closest question:`, askedOthers(visit.questions.get(id)).what));
     };
-    return el("li", { class: "band instead", dataset: { goal: goals.map(({ id }) => id).join(" ") }, style: colours(question.scene) },
+    return el(
+      "li",
+      { class: "band instead", dataset: { goal: goals.map(({ id }) => id).join(" ") }, style: colours(question.scene) },
       person(question, { size: 190 }),
-      el("div", { class: "said" },
-        isOne ? names[0].name : el("ul", { class: "wishes" }, names.map(({ name, drop }, i) => el("li", { dataset: { goal: goals[i].id } }, name, drop))),
-        el("p", {}, el("b", {}, isOne ? t`Nobody was asked about this.` : t`Nobody was asked about these.`), SPACE, when ? t`The closest question was asked only afterwards:` : t`The closest question:`, SPACE, what),
-        broughtBy(page, (card) => Boolean(counted) && card.goal === counted)),
+      el(
+        "div",
+        { class: "said" },
+        isOne
+          ? names[0].name
+          : el(
+              "ul",
+              { class: "wishes" },
+              names.map(({ name, drop }, i) => el("li", { dataset: { goal: goals[i].id } }, name, drop)),
+            ),
+        el(
+          "p",
+          {},
+          el("b", {}, isOne ? t`Nobody was asked about this.` : t`Nobody was asked about these.`),
+          SPACE,
+          when ? t`The closest question was asked only afterwards:` : t`The closest question:`,
+          SPACE,
+          what,
+        ),
+        broughtBy(page, (card) => Boolean(counted) && card.goal === counted),
+      ),
       isOne && names[0].drop,
-      others.length > 0 && el("div", { class: "closest" }, el("p", {}, t`Or is this closer?`),
-        others.map((other) => el("button", { class: "btn small line", type: "button", onClick: () => take(other) }, lower(t(other.name))))));
+      others.length > 0 &&
+        el(
+          "div",
+          { class: "closest" },
+          el("p", {}, t`Or is this closer?`),
+          others.map((other) =>
+            el("button", { class: "btn small line", type: "button", onClick: () => take(other) }, lower(t(other.name))),
+          ),
+        ),
+    );
   }
 
   function unasked(goal, name, drop) {
     const inUse = (id) => visit.goals.some((other) => other.question === id && other.state !== "dropped");
     const closest = goal.closest.map((id) => visit.questions.get(id)).filter(Boolean);
-    return el("li", { class: "band unasked", dataset: { goal: goal.id } },
+    return el(
+      "li",
+      { class: "band unasked", dataset: { goal: goal.id } },
       handUp({ size: 190 }),
-      el("div", { class: "said" }, name,
-        el("p", {}, el("b", {}, t`Nobody was asked about this, so there is no number for it.`), SPACE, t`It goes on the page for the appointment, as a question for the surgeon.`)),
+      el(
+        "div",
+        { class: "said" },
+        name,
+        el(
+          "p",
+          {},
+          el("b", {}, t`Nobody was asked about this, so there is no number for it.`),
+          SPACE,
+          t`It goes on the page for the appointment, as a question for the surgeon.`,
+        ),
+      ),
       drop,
-      closest.length > 0 && el("div", { class: "closest" }, el("p", {}, closest.length === 1 ? t`The closest question is` : t`The closest questions are`),
-        closest.map((question) => el("button", {
-          class: "btn small line", type: "button", "aria-pressed": String(inUse(question.id)), onClick: () => visit.add(question.id, { from: goal.id }),
-        }, lower(t(question.name))))));
+      closest.length > 0 &&
+        el(
+          "div",
+          { class: "closest" },
+          el("p", {}, closest.length === 1 ? t`The closest question is` : t`The closest questions are`),
+          closest.map((question) =>
+            el(
+              "button",
+              {
+                class: "btn small line",
+                type: "button",
+                "aria-pressed": String(inUse(question.id)),
+                onClick: () => visit.add(question.id, { from: goal.id }),
+              },
+              lower(t(question.name)),
+            ),
+          ),
+        ),
+    );
   }
 
   function sayJoint(joint) {
@@ -169,7 +272,9 @@ export function heard(page) {
   }
 
   /** Whom it is for comes above the list. But where the title asks something itself, the answers to that come first. */
-  const putForWhomBefore = (part) => { if (part.previousElementSibling !== forWhom.element) part.before(forWhom.element); };
+  const putForWhomBefore = (part) => {
+    if (part.previousElementSibling !== forWhom.element) part.before(forWhom.element);
+  };
 
   function askJoint() {
     hasNext = false;
@@ -178,9 +283,21 @@ export function heard(page) {
     fill(title, t`Is it a knee or a hip?`);
     fill(under);
     fill(bands);
-    fill(foot, el("div", { class: "switch across huge" },
-      ["knee", "hip"].map((joint) => el("button", { class: "whole-words", type: "button", onClick: () => sayJoint(joint) }, fromMe(MY_JOINT[joint], page.whose)))),
-    el("p", { class: "t-lead" }, t`People were asked different things about each.`));
+    fill(
+      foot,
+      el(
+        "div",
+        { class: "switch across huge" },
+        ["knee", "hip"].map((joint) =>
+          el(
+            "button",
+            { class: "whole-words", type: "button", onClick: () => sayJoint(joint) },
+            fromMe(MY_JOINT[joint], page.whose),
+          ),
+        ),
+      ),
+      el("p", { class: "t-lead" }, t`People were asked different things about each.`),
+    );
   }
 
   /** The button is the yes to what stands above it. It says what comes next, so that nobody is surprised by questions. */
@@ -192,21 +309,35 @@ export function heard(page) {
   }
 
   let tapped = null; // the button that is being tapped. In Safari it does not get the focus
-  section.addEventListener("click", ({ target }) => { tapped = target.closest("button"); }, true);
-  section.addEventListener("click", () => { tapped = null; });
+  section.addEventListener(
+    "click",
+    ({ target }) => {
+      tapped = target.closest("button");
+    },
+    true,
+  );
+  section.addEventListener("click", () => {
+    tapped = null;
+  });
 
   /**
    * Whoever is at a button finds it again when everything is written anew, or the one that has taken its
    * place. Once they have said which joint it is, the title has something new to say.
    */
   function holdingFocus(write) {
-    const at = tapped ?? document.activeElement, [goal] = at.closest("[data-goal]")?.dataset.goal.split(" ") ?? [], isChoice = at.closest(".instead .closest") !== null;
+    const at = tapped ?? document.activeElement,
+      [goal] = at.closest("[data-goal]")?.dataset.goal.split(" ") ?? [],
+      isChoice = at.closest(".instead .closest") !== null;
     write();
     if (at === document.activeElement) return;
     const places = [...bands.querySelectorAll("[data-goal]")].filter((part) => isIn(part, goal)); // the band, and in a band for several the line of this one
-    const place = at.closest(".switch") ? null : goal ? places.at(isChoice ? 0 : -1) : foot, buttons = [...place?.querySelectorAll("button") ?? []];
+    const place = at.closest(".switch") ? null : goal ? places.at(isChoice ? 0 : -1) : foot,
+      buttons = [...(place?.querySelectorAll("button") ?? [])];
     const same = buttons.find(({ textContent }) => textContent === at.textContent);
-    const first = buttons.find((one) => one.matches(isChoice ? ".closest > button" : "[data-goal] > button, .foot > button") && one.offsetHeight > 0);
+    const first = buttons.find(
+      (one) =>
+        one.matches(isChoice ? ".closest > button" : "[data-goal] > button, .foot > button") && one.offsetHeight > 0,
+    );
     (same ?? first ?? title).focus({ preventScroll: true });
   }
 
@@ -217,22 +348,50 @@ export function heard(page) {
   }
 
   function list() {
-    const kept = visit.goals.filter((goal) => goal.state !== "dropped"), closest = new Set(kept.map(({ id }) => visit.closestFor(id)).filter(Boolean));
-    const questions = [...new Set([...kept.flatMap(({ question }) => question ?? []), ...closest])].map((id) => visit.questions.get(id));
+    const kept = visit.goals.filter((goal) => goal.state !== "dropped"),
+      closest = new Set(kept.map(({ id }) => visit.closestFor(id)).filter(Boolean));
+    const questions = [...new Set([...kept.flatMap(({ question }) => question ?? []), ...closest])].map((id) =>
+      visit.questions.get(id),
+    );
     const isShown = ({ question, state }) => state === "dropped" || !closest.has(question); // the others stand with the wish they are the closest question to
     fill(title, titleFor(visit.goals.filter(({ quote, from }) => quote || !from)));
     putForWhomBefore(bands);
     forWhom.draw();
-    const asked = questions.length > 0 && closest.size === 0 && (visit.goals.length === 1 ? t`Below it is what others were asked.` : t`Below each is what others were asked.`);
+    const asked =
+      questions.length > 0 &&
+      closest.size === 0 &&
+      (visit.goals.length === 1 ? t`Below it is what others were asked.` : t`Below each is what others were asked.`);
     fill(under, kept.length > 0 && [t`Is that right?`, asked && [SPACE, el("span", {}, asked)]]);
     const loose = broughtBy(page, (card) => !card.goal && card.joints.includes(visit.joint));
-    const alikeTo = ({ id }) => closest.has(visit.closestFor(id)) && kept.filter((one) => visit.closestFor(one.id) === visit.closestFor(id));
-    const shown = visit.goals.filter(isShown).map((goal) => [goal, alikeTo(goal)]).filter(([{ id }, alike]) => !alike || alike[0].id === id); // one band for all that are alike
-    fill(bands, shown.map(([goal, alike]) => band(goal, alike)), loose && el("li", { class: "band more" }, loose));
+    const alikeTo = ({ id }) =>
+      closest.has(visit.closestFor(id)) && kept.filter((one) => visit.closestFor(one.id) === visit.closestFor(id));
+    const shown = visit.goals
+      .filter(isShown)
+      .map((goal) => [goal, alikeTo(goal)])
+      .filter(([{ id }, alike]) => !alike || alike[0].id === id); // one band for all that are alike
+    fill(
+      bands,
+      shown.map(([goal, alike]) => band(goal, alike)),
+      loose && el("li", { class: "band more" }, loose),
+    );
     hasNext = kept.length > 0;
     fill(next, whatNext(questions));
-    fill(foot, el("button", { class: hasNext ? "btn line" : "btn", type: "button", onClick: () => page.places.go({ scene: "heard", view: "pictures" }) }, t`Something else`),
-      below, questions.length > 0 && questions.every(({ traits }) => traits.length === 0) && el("p", {}, noQuestions(questions.length > 1)));
+    fill(
+      foot,
+      el(
+        "button",
+        {
+          class: hasNext ? "btn line" : "btn",
+          type: "button",
+          onClick: () => page.places.go({ scene: "heard", view: "pictures" }),
+        },
+        t`Something else`,
+      ),
+      below,
+      questions.length > 0 &&
+        questions.every(({ traits }) => traits.length === 0) &&
+        el("p", {}, noQuestions(questions.length > 1)),
+    );
   }
 
   let watching = null;
@@ -247,7 +406,9 @@ export function heard(page) {
     title: t`Here is what I heard`,
     show() {
       page.stage.arrive();
-      watching ??= visit.on("change", ({ what }) => { if (["goals", "joint", "cards"].includes(what)) holdingFocus(draw); });
+      watching ??= visit.on("change", ({ what }) => {
+        if (["goals", "joint", "cards"].includes(what)) holdingFocus(draw);
+      });
       addEventListener("scroll", look, { passive: true });
       addEventListener("resize", settle);
       draw();

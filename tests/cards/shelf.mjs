@@ -6,11 +6,14 @@ const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "
 
 // A section of the notes begins with "## E07 Title" and ends at the next heading of that size.
 function sectionsOf(notes) {
-  return notes.split(/^## /m).slice(1).flatMap((section) => {
-    const [heading, ...lines] = section.split("\n");
-    const [, ref, title] = /^([EH]\d{2}) (.+)$/.exec(heading.trim()) ?? [];
-    return ref ? [{ ref, title, text: lines.join("\n") }] : [];
-  });
+  return notes
+    .split(/^## /m)
+    .slice(1)
+    .flatMap((section) => {
+      const [heading, ...lines] = section.split("\n");
+      const [, ref, title] = /^([EH]\d{2}) (.+)$/.exec(heading.trim()) ?? [];
+      return ref ? [{ ref, title, text: lines.join("\n") }] : [];
+    });
 }
 
 function open(desk) {
@@ -28,7 +31,9 @@ export const catalogue = JSON.parse(read("shared/catalogue/catalogue.json"));
 /** Everything on a card that a visitor can read, by field. */
 export function wordsOn({ title, says, appliesTo, limits, ask, strength, signs = [] }) {
   const lines = signs.flatMap((group) => [group.call, ...group.if, group.why]);
-  return Object.entries({ title, says, appliesTo, limits, ask, strength, signs: lines.join(". ") }).filter(([, text]) => text);
+  return Object.entries({ title, says, appliesTo, limits, ask, strength, signs: lines.join(". ") }).filter(
+    ([, text]) => text,
+  );
 }
 
 /** The sources of a card, the main one first. */

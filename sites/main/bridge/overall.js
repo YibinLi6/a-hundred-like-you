@@ -15,7 +15,8 @@ const LINES = {
     what can/could/should/might … expect | what difference | outcome/outcomes | chance/chances/odds | will/would/does/do/did/can/could @it help/work/improve`,
 };
 /** A part of a sentence that asks something. "New hip" and "She has a disability" don't. */
-const ASKS = /^\W*(?:(?:and|or|but|so) )?(?:how|what|which|when|where|why|who|whether|should|shall|can|could|will|would|do|does|did|is|are|has|have)\b/i;
+const ASKS =
+  /^\W*(?:(?:and|or|but|so) )?(?:how|what|which|when|where|why|who|whether|should|shall|can|could|will|would|do|does|did|is|are|has|have)\b/i;
 
 /** Whether a request in English asks how it went for others, and nothing else beside that. */
 export function asksOverall(request) {

@@ -25,16 +25,28 @@ const OFFERS = { en: "English", es: "En español", zh: "中文" };
  */
 export async function writeEach({ out, desk }, write) {
   const address = (code) => (code === ENGLISH.code ? "./" : code);
-  const others = (own) => Object.entries(OFFERS).filter(([code]) => code !== own).map(([code, words]) => html`<a href="${address(code)}" hreflang="${code}" lang="${code}">${words}</a>`);
-  const place = (code, madeBy) => ({ lang: code, address: address(code), language: html`<p class="language">${madeBy && html`<span>${madeBy}</span>`}${others(code)}</p>` });
+  const others = (own) =>
+    Object.entries(OFFERS)
+      .filter(([code]) => code !== own)
+      .map(([code, words]) => html`<a href="${address(code)}" hreflang="${code}" lang="${code}">${words}</a>`);
+  const place = (code, madeBy) => ({
+    lang: code,
+    address: address(code),
+    language: html`<p class="language">${madeBy && html`<span>${madeBy}</span>`}${others(code)}</p>`,
+  });
 
   await writeFile(path.join(out, "index.html"), write({ ...place(ENGLISH.code), words: null }));
   const isSaid = await whatScriptsSay(out);
   for (const code of Object.keys(OFFERS).filter((code) => code !== ENGLISH.code)) {
     const { madeBy, sentences, ...language } = await load(code, desk);
     const inScripts = Object.fromEntries(Object.entries(sentences).filter(([english]) => isSaid(english)));
-    await writeFile(path.join(out, "js", "page", `${code}.js`), `export default ${JSON.stringify({ ...language, sentences: inScripts })};\n`);
-    const page = inLanguage({ code, ...language, sentences }, () => write({ ...place(code, madeBy), words: html`<link rel="modulepreload" href="js/page/${code}.js">` }));
+    await writeFile(
+      path.join(out, "js", "page", `${code}.js`),
+      `export default ${JSON.stringify({ ...language, sentences: inScripts })};\n`,
+    );
+    const page = inLanguage({ code, ...language, sentences }, () =>
+      write({ ...place(code, madeBy), words: html`<link rel="modulepreload" href="js/page/${code}.js" />` }),
+    );
     await writeFile(path.join(out, `${code}.html`), page);
   }
 }
@@ -65,12 +77,19 @@ async function load(code, desk) {
  * them ever says, and a phone doesn't have to load those.
  */
 async function whatScriptsSay(out) {
-  const own = (await filesIn(out)).filter((file) => /^(?:agents|guard|js(?!\/page\/build)|ui)\/.*\.js$|^runtime\/ui\.js$/.test(file)).map((file) => path.join(out, file));
+  const own = (await filesIn(out))
+    .filter((file) => /^(?:agents|guard|js(?!\/page\/build)|ui)\/.*\.js$|^runtime\/ui\.js$/.test(file))
+    .map((file) => path.join(out, file));
   const notices = new URL("../../../../../worker/src/notices.js", import.meta.url); // what our free AI says when it can't answer
   const plain = (code) => code.replaceAll("\\u00A0", " ").toLowerCase();
   const scripts = await Promise.all([...own, notices].map(async (file) => plain(await readFile(file, "utf8"))));
   // The name of a company where somebody can sign in is a gap in the script, and has a line of its own for each.
-  return (english) => scripts.some((code) => plain(english).split(/\{\d+\}|openrouter|otari/).every((part) => code.includes(part)));
+  return (english) =>
+    scripts.some((code) =>
+      plain(english)
+        .split(/\{\d+\}|openrouter|otari/)
+        .every((part) => code.includes(part)),
+    );
 }
 
 /**
@@ -81,7 +100,14 @@ async function whatScriptsSay(out) {
 export function cardIn(card, draw) {
   const { code } = spokenNow();
   if (code === ENGLISH.code) return draw({});
-  if (textsOn(card).every(canSay)) return draw({ below: html`<p class="by-ai">${t`Translated by an AI. No person has checked it.`}${SPACE}<a href="./#${card.ref}">${t`Read it in English`}</a></p>` });
+  if (textsOn(card).every(canSay))
+    return draw({
+      below: html`<p class="by-ai">
+        ${t`Translated by an AI. No person has checked it.`}${SPACE}<a href="./#${card.ref}"
+          >${t`Read it in English`}</a
+        >
+      </p>`,
+    });
   const above = html`<p class="by-ai" lang="${code}">${t`This card is in English.`}</p>`;
   return inLanguage(ENGLISH, () => draw({ lang: ENGLISH.code, above }));
 }

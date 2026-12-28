@@ -64,4 +64,8 @@ import { LanguageFiles } from "../agents/language-files.js";
 import english from "./promises/en.js";
 
 /** Before a text in another language can be read, its words have to be fetched: PROMISES.learn(["es"]). */
-export const PROMISES = new LanguageFiles(english, (code) => import(`./promises/${code}.js`), (code) => `The page can't tell a promise in "${code}", because the file did not load.`);
+export const PROMISES = new LanguageFiles(
+  english,
+  (code) => import(`./promises/${code}.js`),
+  (code) => `The page can't tell a promise in "${code}", because the file did not load.`,
+);

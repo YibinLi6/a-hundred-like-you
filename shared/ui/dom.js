@@ -94,7 +94,9 @@ function nodesOf(children, node) {
   const isLarge = node.matches?.(LARGE);
   const inWords = (piece) => {
     const { atWords } = spokenNow();
-    return isLarge && atWords && typeof piece === "string" ? atWords(piece).flatMap((words, i) => (i > 0 ? [lineEnd(), words] : words)) : piece;
+    return isLarge && atWords && typeof piece === "string"
+      ? atWords(piece).flatMap((words, i) => (i > 0 ? [lineEnd(), words] : words))
+      : piece;
   };
   return useful(children).flatMap((child) => (child instanceof Sentence ? inNodes(child, inWords) : inWords(child)));
 }
@@ -107,7 +109,13 @@ function inNodes(sentence, inWords) {
     for (const node of rest) node.remove();
     const pieces = sentence.pieces.flatMap(inWords);
     start.data = typeof pieces[0] === "string" ? pieces.shift() : "";
-    rest = pieces.map((piece) => (piece.pieces ? el("span", { lang: piece.lang }, piece.pieces) : piece.nodeType ? piece : document.createTextNode(piece.text ?? piece)));
+    rest = pieces.map((piece) =>
+      piece.pieces
+        ? el("span", { lang: piece.lang }, piece.pieces)
+        : piece.nodeType
+          ? piece
+          : document.createTextNode(piece.text ?? piece),
+    );
     start.after(...rest);
   });
   return [start, ...rest];
@@ -123,7 +131,8 @@ export function fitToText(box) {
 export const number = (value) => Number(value).toLocaleString("en-GB");
 
 /** "one, two and three" */
-export const list = (words, last = "and") => (words.length < 2 ? words.join("") : `${words.slice(0, -1).join(", ")} ${last} ${words.at(-1)}`);
+export const list = (words, last = "and") =>
+  words.length < 2 ? words.join("") : `${words.slice(0, -1).join(", ")} ${last} ${words.at(-1)}`;
 
 /** Whether the visitor asked their computer for less movement. */
 export const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;

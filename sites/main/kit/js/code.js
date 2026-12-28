@@ -4,4 +4,7 @@
 import { el } from "../../ui/dom.js";
 
 /** :param before: tells for a line how many signs from the left its second half begins */
-export const codeLines = (text, before) => text.split("\n").map((line) => el("span", { class: "line", style: { "--indent": `${before(line)}ch` } }, line || " "));
+export const codeLines = (text, before) =>
+  text
+    .split("\n")
+    .map((line) => el("span", { class: "line", style: { "--indent": `${before(line)}ch` } }, line || " "));

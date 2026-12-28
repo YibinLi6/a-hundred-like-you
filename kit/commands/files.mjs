@@ -47,7 +47,9 @@ export async function refusePrivateFiles(folder) {
   const files = await readdir(folder, { recursive: true });
   const found = files.filter((file) => file.includes(".private.json"));
   if (found.length === 0) return;
-  throw new PlainError(`${path.join(folder, found[0])} looks like a private key file. Whoever gets it can uncover that desk's tables. Take it out of the folder. If the folder was online already, the desk needs new keys.`);
+  throw new PlainError(
+    `${path.join(folder, found[0])} looks like a private key file. Whoever gets it can uncover that desk's tables. Take it out of the folder. If the folder was online already, the desk needs new keys.`,
+  );
 }
 
 /**
@@ -73,7 +75,9 @@ export async function alone(lock, work) {
     await writeFile(lock, "", { flag: "wx" });
   } catch (error) {
     if (error.code !== "EEXIST") throw notWritten(lock, error);
-    throw new PlainError(`Another "publish" with this key file is running right now. Wait until it has ended, then try again. If there is none, one was cut off earlier. Then delete ${lock} and try again.`);
+    throw new PlainError(
+      `Another "publish" with this key file is running right now. Wait until it has ended, then try again. If there is none, one was cut off earlier. Then delete ${lock} and try again.`,
+    );
   }
   try {
     return await work();
@@ -84,5 +88,7 @@ export async function alone(lock, work) {
 
 function notWritten(file, error) {
   if (!error.syscall) return error; // not the disk's fault but ours
-  return new PlainError(`${file} can't be written (${error.code}). Another program may be using it, or it may be protected against changes.`);
+  return new PlainError(
+    `${file} can't be written (${error.code}). Another program may be using it, or it may be protected against changes.`,
+  );
 }

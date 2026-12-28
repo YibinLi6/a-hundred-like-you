@@ -43,7 +43,13 @@ const isForUs = (file) => file === "site.json" || path.basename(file) === "build
  * :param strict: whether to follow every link, too
  * :return: { built, problems }, two lists of sentences
  */
-export async function build({ env = "local", origins = originsOf(env), out = inRoot("dist", env), sites = inRoot("sites"), strict = false } = {}) {
+export async function build({
+  env = "local",
+  origins = originsOf(env),
+  out = inRoot("dist", env),
+  sites = inRoot("sites"),
+  strict = false,
+} = {}) {
   return alone(`${out}.lock`, async () => {
     const work = new Work({ env, origins, out, sites });
     const shared = await work.readShared();
@@ -52,12 +58,13 @@ export async function build({ env = "local", origins = originsOf(env), out = inR
     await work.try("recovery", () => work.site({ folder: "recovery", name: "recovery", shared }));
     const data = await work.try("the desks", () => buildDesks());
     if (data) {
-      for (const region of REGIONS) await work.try(`desks-${region.id}`, () => work.region({ region, data: path.join(data, region.id), shared }));
+      for (const region of REGIONS)
+        await work.try(`desks-${region.id}`, () => work.region({ region, data: path.join(data, region.id), shared }));
       await work.try("main", () => work.main({ data, shared }));
     }
     await rm(work.staging, { recursive: true, force: true });
     // Links go from one web address to another, so all of them have to be there first.
-    if (strict && work.problems.length === 0) work.problems.push(...await missingIn(sitesOf(origins), out));
+    if (strict && work.problems.length === 0) work.problems.push(...(await missingIn(sitesOf(origins), out)));
     return { built: work.built, problems: work.problems };
   });
 }
@@ -69,9 +76,17 @@ export async function build({ env = "local", origins = originsOf(env), out = inR
  * :param: as for build()
  * :return: { built, problems }, as from build()
  */
-export async function buildExamples({ env = "local", origins = originsOf(env), out = inRoot("dist", env), strict = false } = {}) {
+export async function buildExamples({
+  env = "local",
+  origins = originsOf(env),
+  out = inRoot("dist", env),
+  strict = false,
+} = {}) {
   return alone(`${out}.lock`, async () => {
-    const examples = origins.examples ?? {}, staging = `${out}.new`, built = [], problems = [];
+    const examples = origins.examples ?? {},
+      staging = `${out}.new`,
+      built = [],
+      problems = [];
     for (const example of Object.keys(examples)) {
       try {
         await buildOnline({ example, origins, out: path.join(staging, example) });
@@ -81,12 +96,13 @@ export async function buildExamples({ env = "local", origins = originsOf(env), o
       }
     }
     await rm(staging, { recursive: true, force: true });
-    if (strict && problems.length === 0) problems.push(...await missingIn(examples, out));
+    if (strict && problems.length === 0) problems.push(...(await missingIn(examples, out)));
     return { built, problems };
   });
 }
 
-const sayFiles = (name, { files, changed }) => `${name.padEnd(22)} ${String(files).padStart(5)} files, ${changed} of them new or changed`;
+const sayFiles = (name, { files, changed }) =>
+  `${name.padEnd(22)} ${String(files).padStart(5)} files, ${changed} of them new or changed`;
 
 class Work {
   built = [];
@@ -112,12 +128,17 @@ class Work {
 
   /** What every build script in sites/ gets to see. */
   async readShared() {
-    const optional = async (...parts) => readJson(inRoot(...parts)).catch(() => {
-      this.report(`${parts.join("/")} is not there yet, so everything is built without it.`);
-      return null;
-    });
+    const optional = async (...parts) =>
+      readJson(inRoot(...parts)).catch(() => {
+        this.report(`${parts.join("/")} is not there yet, so everything is built without it.`);
+        return null;
+      });
     const catalogue = await readJson(inRoot("shared", "catalogue", "catalogue.json"));
-    return { catalogue, desks: await optional("data", "desks.json"), facts: await optional("shared", "catalogue", "facts.json") };
+    return {
+      catalogue,
+      desks: await optional("data", "desks.json"),
+      facts: await optional("shared", "catalogue", "facts.json"),
+    };
   }
 
   main({ data, shared }) {
@@ -129,8 +150,12 @@ class Work {
         await cp(inRoot("data", "desks.json"), path.join(out, "desks.json"));
         const ages = await agesFile(shared.catalogue);
         await writeFile(path.join(out, "ages.json"), ages);
-        await writeFile(path.join(out, "epoch.json"), await epochFile({ data, origins: this.origins, out: this.out, catalogue: shared.catalogue, ages }));
-        for (const [name, lines] of Object.entries(await signsFiles(this.sites))) await writeFile(path.join(out, name), `${JSON.stringify(lines, null, 1)}\n`);
+        await writeFile(
+          path.join(out, "epoch.json"),
+          await epochFile({ data, origins: this.origins, out: this.out, catalogue: shared.catalogue, ages }),
+        );
+        for (const [name, lines] of Object.entries(await signsFiles(this.sites)))
+          await writeFile(path.join(out, name), `${JSON.stringify(lines, null, 1)}\n`);
       },
     });
   }
@@ -140,7 +165,13 @@ class Work {
     const desks = shared.desks
       .filter((desk) => desk.region === id)
       .map((desk) => ({ ...desk, folder: desk.code.toLowerCase(), url: `${origin}/${desk.code.toLowerCase()}/` }));
-    return this.site({ folder: "desk", name: `desks-${id}`, shared, region: { id, name, origin, desks, data }, also: data });
+    return this.site({
+      folder: "desk",
+      name: `desks-${id}`,
+      shared,
+      region: { id, name, origin, desks, data },
+      also: data,
+    });
   }
 
   /**
@@ -162,18 +193,29 @@ class Work {
 
     if (settings) {
       await cp(from, out, { recursive: true, filter: (file) => !isForUs(path.relative(from, file)) });
-      for (const part of settings.shared ?? []) await cp(inRoot("shared", part), path.join(out, part), { recursive: true });
+      for (const part of settings.shared ?? [])
+        await cp(inRoot("shared", part), path.join(out, part), { recursive: true });
       // Counting uses the kit itself, so that there is only one copy of the arithmetic.
-      if (settings.shared?.includes("count")) await cp(inRoot("kit", "lib"), path.join(out, "kit", "lib"), { recursive: true });
+      if (settings.shared?.includes("count"))
+        await cp(inRoot("kit", "lib"), path.join(out, "kit", "lib"), { recursive: true });
       if (settings.runtime) await cp(RUNTIME, path.join(out, "runtime"), { recursive: true });
     } else {
-      this.report(`sites/${folder}/site.json is missing, so ${region ? "the desks have" : `${name} has`} no pages yet.`);
+      this.report(
+        `sites/${folder}/site.json is missing, so ${region ? "the desks have" : `${name} has`} no pages yet.`,
+      );
     }
     await prepare?.(out);
     const script = path.join(from, "build.mjs");
-    if (settings && await exists(script)) {
+    if (settings && (await exists(script))) {
       const { default: buildSite } = await import(pathToFileURL(script).href);
-      await buildSite({ env: this.env, origins: this.origins, root: inRoot(), out, ...shared, ...(region ? { region } : {}) });
+      await buildSite({
+        env: this.env,
+        origins: this.origins,
+        root: inRoot(),
+        out,
+        ...shared,
+        ...(region ? { region } : {}),
+      });
     }
     await emptyComments(out);
     await preload(out);
@@ -182,7 +224,8 @@ class Work {
     // Some programs ask for the icon here, whatever a page says.
     if (settings) await cp(inRoot("tools", "favicon.ico"), path.join(out, "favicon.ico"));
     if (!(await exists(path.join(out, "_headers")))) await writeFile(path.join(out, "_headers"), headersFile());
-    if (!(await exists(path.join(out, "404.html")))) await cp(inRoot("tools", "not-found.html"), path.join(out, "404.html"));
+    if (!(await exists(path.join(out, "404.html"))))
+      await cp(inRoot("tools", "not-found.html"), path.join(out, "404.html"));
 
     this.built.push(sayFiles(name, await bringUpToDate(path.join(this.out, name), [also, out].filter(Boolean))));
   }
@@ -192,21 +235,32 @@ class Work {
 async function unknownSites() {
   const known = new Set(["main", "evidence", "recovery", "desk"]);
   const found = await readdir(inRoot("sites"), { withFileTypes: true });
-  return found.filter((entry) => entry.isDirectory() && !known.has(entry.name)).map(({ name }) => `sites/${name} is not one of the folders this tool knows.`);
+  return found
+    .filter((entry) => entry.isDirectory() && !known.has(entry.name))
+    .map(({ name }) => `sites/${name} is not one of the folders this tool knows.`);
 }
 
 async function main() {
-  const { values } = parseArgs({ options: { env: { type: "string", default: "local" }, strict: { type: "boolean", default: false }, relay: { type: "string" } } });
+  const { values } = parseArgs({
+    options: {
+      env: { type: "string", default: "local" },
+      strict: { type: "boolean", default: false },
+      relay: { type: "string" },
+    },
+  });
   const origins = originsOf(values.env);
   if (values.relay) origins.relay = values.relay;
   if (values.strict) await buildDesks({ strict: true });
   const { built, problems } = await build({ env: values.env, origins, strict: values.strict });
   const examples = await buildExamples({ env: values.env, origins, strict: values.strict });
-  problems.push(...examples.problems, ...await unknownSites());
+  problems.push(...examples.problems, ...(await unknownSites()));
   console.log([...built, ...examples.built].join("\n"));
-  if (problems.length > 0) console.log(`\nNot everything is there:\n${problems.map((problem) => `  ${problem}`).join("\n")}`);
+  if (problems.length > 0)
+    console.log(`\nNot everything is there:\n${problems.map((problem) => `  ${problem}`).join("\n")}`);
   const websites = await sayWebsites(inRoot("dist", values.env), Object.keys(sitesOf(origins)));
-  console.log(`\nBuilt into dist/${values.env}: ${websites}, and beside them the example ${Object.keys(origins.examples).join(", ")}. ${values.env === "local" ? 'Run "npm run serve" to see them.' : ""}`.trimEnd());
+  console.log(
+    `\nBuilt into dist/${values.env}: ${websites}, and beside them the example ${Object.keys(origins.examples).join(", ")}. ${values.env === "local" ? 'Run "npm run serve" to see them.' : ""}`.trimEnd(),
+  );
   if (values.strict && problems.length > 0) process.exitCode = 1;
 }
 

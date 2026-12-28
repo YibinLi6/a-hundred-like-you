@@ -9,7 +9,9 @@ export function facts() {
     if (!file.ok) throw new Error(`facts.json can't be loaded: ${file.status}`);
     return file.json();
   });
-  asked.catch(() => { asked = null; });
+  asked.catch(() => {
+    asked = null;
+  });
   return asked;
 }
 
@@ -24,8 +26,13 @@ const WRONG = ["wound", "urine", "allergy", "bleeding", "readmitted", "again"];
 export function forEveryone(known, joint) {
   const count = (name) => known[`${joint}-${name}`].value;
   return {
-    better: count("better-everyone"), little: count("better-next"), not: count("better-last"),
-    less: count("pain-less"), more: count("pain-more"),
-    wrong: WRONG.map((name) => ({ id: `${joint}-${name}`, count: count(`${name}-everyone`) })).sort((one, other) => other.count - one.count),
+    better: count("better-everyone"),
+    little: count("better-next"),
+    not: count("better-last"),
+    less: count("pain-less"),
+    more: count("pain-more"),
+    wrong: WRONG.map((name) => ({ id: `${joint}-${name}`, count: count(`${name}-everyone`) })).sort(
+      (one, other) => other.count - one.count,
+    ),
   };
 }

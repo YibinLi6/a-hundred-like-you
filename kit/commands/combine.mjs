@@ -39,7 +39,12 @@ export async function run(args) {
   const noise = Math.sqrt(counted.reduce((sum, { region }) => sum + region.noise ** 2, 0));
   const desks = counted.reduce((sum, { region }) => sum + region.desks.length, 0);
   const { everyone, steps } = answerFrom(layout, total, about, noise);
-  const groups = steps.map((step) => [Object.entries(step.match).map(([name, value]) => `${name}=${value}`).join(", "), step]);
+  const groups = steps.map((step) => [
+    Object.entries(step.match)
+      .map(([name, value]) => `${name}=${value}`)
+      .join(", "),
+    step,
+  ]);
   const width = Math.max(...groups.map(([name]) => name.length), "everyone".length);
   print([
     question.name ?? question.id,
@@ -48,7 +53,8 @@ export async function run(args) {
     "",
     ...[["everyone", everyone], ...groups].map(([name, step]) => `  ${name.padEnd(width)}  ${inFigures(step)}`),
     "",
-    counted.length === 1 ? "From one region nobody can see whether a desk made its numbers up."
+    counted.length === 1
+      ? "From one region nobody can see whether a desk made its numbers up."
       : "These regions are added up, but not compared. If a desk made its numbers up, it doesn't show here.",
   ]);
 }
@@ -57,12 +63,16 @@ export async function run(args) {
 const print = (lines) => console.log(lines.map(printable).join("\n"));
 
 function readTraits(question, pairs) {
-  return Object.fromEntries(pairs.map((pair) => {
-    const [, name, value] = pair.match(/^(.*?)=(.*)$/s) ?? [];
-    if (question.traits.includes(name)) return [name, value];
-    const possible = question.traits.map((trait) => `${trait}=...`).join(", ");
-    throw new PlainError(`"${pair}" does not fit this question. ${possible ? `It can be asked with ${possible}` : "It has no traits, so leave --with out."}`);
-  }));
+  return Object.fromEntries(
+    pairs.map((pair) => {
+      const [, name, value] = pair.match(/^(.*?)=(.*)$/s) ?? [];
+      if (question.traits.includes(name)) return [name, value];
+      const possible = question.traits.map((trait) => `${trait}=...`).join(", ");
+      throw new PlainError(
+        `"${pair}" does not fit this question. ${possible ? `It can be asked with ${possible}` : "It has no traits, so leave --with out."}`,
+      );
+    }),
+  );
 }
 
 /**
@@ -70,7 +80,10 @@ function readTraits(question, pairs) {
  * it. A region that is there twice, perhaps in two editions, would count its people twice.
  */
 async function openAll(places) {
-  const opened = await eachOrLeftOut(places, async ({ place, read, options }) => ({ place, ...(await openRegion(read, options)) }));
+  const opened = await eachOrLeftOut(places, async ({ place, read, options }) => ({
+    place,
+    ...(await openRegion(read, options)),
+  }));
   const [{ region: first }] = opened;
   const ids = new Set();
   return eachOrLeftOut(opened, async (entry) => {
@@ -84,10 +97,14 @@ async function openAll(places) {
 
 /** Does something with each region. One that this fails for is left out, and named with the reason. */
 async function eachOrLeftOut(regions, work) {
-  const results = await Promise.all(regions.map((region) => work(region).catch((error) => {
-    print([`Left out: ${region.place}: ${error.message}`]);
-    return null;
-  })));
+  const results = await Promise.all(
+    regions.map((region) =>
+      work(region).catch((error) => {
+        print([`Left out: ${region.place}: ${error.message}`]);
+        return null;
+      }),
+    ),
+  );
   if (results.some(Boolean)) return results.filter(Boolean);
   throw new PlainError("No region could be read, so there is nothing to add up.");
 }

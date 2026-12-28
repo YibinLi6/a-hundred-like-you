@@ -16,7 +16,15 @@ ${pages.map((page) => `  <url><loc>${page}</loc></url>\n`).join("")}</urlset>
 
 /** Writes both into a folder that will be served at `origin`, unless the site has its own. */
 export async function listPages(folder, origin) {
-  const pages = await Promise.all((await filesIn(folder)).filter((file) => file.endsWith(".html")).map(async (file) => (await readFile(path.join(folder, file), "utf8")).match(OWN)?.[1]));
-  const files = { "robots.txt": robotsFile(origin), "sitemap.xml": sitemapFile([...new Set(pages.filter(Boolean))].sort()) };
-  for (const [name, text] of Object.entries(files)) if (!(await exists(path.join(folder, name)))) await writeFile(path.join(folder, name), text);
+  const pages = await Promise.all(
+    (await filesIn(folder))
+      .filter((file) => file.endsWith(".html"))
+      .map(async (file) => (await readFile(path.join(folder, file), "utf8")).match(OWN)?.[1]),
+  );
+  const files = {
+    "robots.txt": robotsFile(origin),
+    "sitemap.xml": sitemapFile([...new Set(pages.filter(Boolean))].sort()),
+  };
+  for (const [name, text] of Object.entries(files))
+    if (!(await exists(path.join(folder, name)))) await writeFile(path.join(folder, name), text);
 }

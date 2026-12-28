@@ -30,22 +30,31 @@ export function mannersFor(url) {
  * :return: the messages, each with what was heard and with `seconds`
  */
 export async function askEach(messages, hear, { url, model, origin = null, pause = 0, onAnswer = () => {} } = {}) {
-  const before = globalThis.fetch, rows = [];
+  const before = globalThis.fetch,
+    rows = [];
   let calls = 0;
   globalThis.fetch = (address, options = {}) => {
     if (!String(address).endsWith("/chat/completions")) return before(address, options);
     calls += 1;
-    return online(`${url}/chat/completions`, { ...options, headers: { ...options.headers, ...(origin && { Origin: origin }) }, body: JSON.stringify({ ...JSON.parse(options.body), model }) });
+    return online(`${url}/chat/completions`, {
+      ...options,
+      headers: { ...options.headers, ...(origin && { Origin: origin }) },
+      body: JSON.stringify({ ...JSON.parse(options.body), model }),
+    });
   };
   try {
     for (const message of messages) {
       const started = performance.now();
       calls = 0;
-      const heard = await hear(message).catch((error) => ({ failed: error.message })), took = performance.now() - started;
+      const heard = await hear(message).catch((error) => ({ failed: error.message })),
+        took = performance.now() - started;
       const row = { ...message, ...heard, seconds: Math.round(took) / 1000 };
       rows.push(row);
       onAnswer(row);
-      if (message !== messages.at(-1)) await new Promise((go) => { setTimeout(go, Math.max(0, pause * calls - took)); });
+      if (message !== messages.at(-1))
+        await new Promise((go) => {
+          setTimeout(go, Math.max(0, pause * calls - took));
+        });
     }
   } finally {
     globalThis.fetch = before;
@@ -57,7 +66,10 @@ export const answered = (rows) => rows.filter(({ failed }) => !failed);
 
 /** How long the answers took, and how many never came. */
 export function sayHowLong(rows) {
-  const seconds = answered(rows).map((row) => row.seconds).sort((one, other) => one - other), at = (part) => (seconds[Math.floor(seconds.length * part)] ?? 0).toFixed(1);
+  const seconds = answered(rows)
+      .map((row) => row.seconds)
+      .sort((one, other) => one - other),
+    at = (part) => (seconds[Math.floor(seconds.length * part)] ?? 0).toFixed(1);
   return `seconds: ${at(0.5)} in the middle, nine in ten under ${at(0.9)}. No answer: ${rows.length - seconds.length} of ${rows.length}`;
 }
 
@@ -70,14 +82,20 @@ export function sayHowLong(rows) {
  * :return: what resultText() writes
  */
 export async function take(exam, { url, model, isWithoutAi = false, only = "", say = console.log }) {
-  const messages = exam.messages.filter(({ language, what = "", english }) => `${language} ${what} ${english}`.includes(only));
+  const messages = exam.messages.filter(({ language, what = "", english }) =>
+    `${language} ${what} ${english}`.includes(only),
+  );
   const part = async (name, ask, options) => {
     const rows = await ask(messages, { ...options, onAnswer: (row) => say(exam.line(row)) });
     say(`\n${name}\n${exam.sumUp(rows)}\n`);
     return { when: new Date().toISOString(), sums: exam.sums(rows), rows: rows.map(exam.brief) };
   };
   const code_alone = await part("our code alone, no AI", exam.askCode);
-  return { messages: exam.file, ...(!isWithoutAi && { with_ai: { model, ...await part(model, exam.ask, { url, model, ...mannersFor(url) }) } }), code_alone };
+  return {
+    messages: exam.file,
+    ...(!isWithoutAi && { with_ai: { model, ...(await part(model, exam.ask, { url, model, ...mannersFor(url) })) } }),
+    code_alone,
+  };
 }
 
 /** A result as a file, with one line for each message. */
@@ -85,7 +103,9 @@ export function resultText(result) {
   const parts = Object.entries(result).map(([name, part]) => {
     if (!part.rows) return `${JSON.stringify(name)}: ${JSON.stringify(part)}`;
     const { rows, ...rest } = part;
-    return `${JSON.stringify(name)}: {\n${Object.entries(rest).map(([key, value]) => `  ${JSON.stringify(key)}: ${JSON.stringify(value)},\n`).join("")}  "rows": [\n${rows.map((row) => `    ${JSON.stringify(row)}`).join(",\n")}\n  ]\n}`;
+    return `${JSON.stringify(name)}: {\n${Object.entries(rest)
+      .map(([key, value]) => `  ${JSON.stringify(key)}: ${JSON.stringify(value)},\n`)
+      .join("")}  "rows": [\n${rows.map((row) => `    ${JSON.stringify(row)}`).join(",\n")}\n  ]\n}`;
   });
   return `{\n${parts.join(",\n")}\n}\n`;
 }

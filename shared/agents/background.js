@@ -35,8 +35,10 @@ const CHOICE = `
   soy/es/demasiado/mayor/viejo/vieja/joven/pronto/tarde/necesito/falta/unos/debería/debo/debe/deberíamos/vale/pena/merece/conviene/mejor/esperar/espero/hacer/hago/hacerlo/hacérmela/ponerme/ponerse/idea/buena/bueno/decisión/sí/no/o/u/ahora/aún/todavía/otro/más/quiere/hago/caso/hacerle/imprescindible/necesario/obligatorio/cuarenta/cincuenta/sesenta/setenta/ochenta/noventa/y/adecuad*/apropiad*/indicad*/recomendabl*/ideal/candidat*/bien/mal/momento/sentido/tendría/alguien/ella/él/nosotros | dois/devrais/doit/devrait/faut/vaut/peine/coup/mieux/attendre/faire/fasse/bonne/idée/décision/oui/non/ou/maintenant/encore/autre/plus/ça/cela/il/me/se/fait/faite/fais/ferais/moi/elle/lui/nous/quelquun/adapté*/indiqué*/approprié*/cas/bien/bon/mauvaise/meilleur/choix/pas/moment/raisonnable/sens/aurait | soll/sollte/sollen/lohnt/lohnen/besser/warten/noch/machen/gute/idee/entscheidung/richtig/ja/nein/oder/jetzt/weiter/länger/mich/sich/es/das/ein/eine/einen/neues/neue/neuen/richtige/richtiges/richtiger/geeignet/passend/ratsam/vernünftig/kommt/käme/infrage/frage/würden/würde/muss/müsste/lassen/meinem/meiner/meinen/alter/sinnvoll/sinn/macht/zeitpunkt/etwas/was/für/uns/jemanden/mit | dovrei/devo/deve/dovrebbe/pena/conviene/meglio/aspettare/fare/farlo/farla/farmi/buona/idea/decisione/ora/adesso/ancora/altro/più/sì/no/o/mi/giust*/adatt*/indicat*/per/me/lei/lui/noi/qualcuno/cosa/scelta/migliore/sono/ne/faccio/farei/bene/male/momento/senso/avrebbe/operarmi/operarsi
   deveria/devia/deve/vale/pena/compensa/melhor/esperar/fazer/boa/ideia/decisão/agora/ainda/outro/mais/sim/não/ou/me/certo/certa/indicad*/adequad*/ideal/aconselhável/mim/ela/ele/nós/alguém/bom/opção/escolha/será/seria/mesmo/aos/altura/momento/hora/faz/faria/sentido/candidat*/preciso/tenho | czy/powinnam/powinienem/powinna/powinien/warto/lepiej/poczekać/czekać/zrobić/robić/dobry/pomysł/decyzja/teraz/jeszcze/rok/się/poddać/to/albo/lub/na/dla/mnie/niej/niego/nas/kogoś/odpowiedni*/właściw*/dobr*/wskazan*/konieczn*/wybór/wyborem/pomysłem/nadaję/nadaje/iść/pójść/nie/tak/w/do/moim/moment/czas/sens/ma/mam/zdecydować | trebui/merită/bine/mai/fac/facă/face/idee/bună/decizie/acum/încă/dacă/sau/ar/mă/se/potrivi*/potrive*/indicat*/pentru/mine/ea/el/noi/cineva/alegere*/corectă/trebuie/nu/da/momentul/sens/avea/bun/candidat* | olmalı/olmalıyım/olayım/olsam/olmak/mı/mi/mıyım/miyim/değer/beklemeli/beklemeliyim/beklesem/bekleyeyim/yaptırmalı/yaptırmalıyım/yapmalı/iyi/fikir/karar/şimdi/daha/yoksa/benim/onun/bizim/bana/ona/için/uygun/doğru/ideal/gerekli/mu/mü/şart/mantıklı/akıllıca/makul/zaman/zamanı/seçim/olur/bir/bu/yaptırayım/yaptırsam/olsun
 `;
-const SIGNS = "我您你他她的今年岁歲了个個一二三四五六七八九十百零人位住独獨居自己做动動要会會给給换換装裝植入膝盖蓋髋髖关關节節手术術置新人工医醫生大夫说說建议議让讓叫们們母亲親妈媽爸父奶爷爺老婆公丈夫妻子姐妹哥弟是在等排队隊名单單预預约約左右侧侧侧側边邊条條腿下上个周星期月日号號打算准备備需必须須得";
-const CHOICE_SIGNS = "应應该該值得吗嗎吧呢好主意决決定不还還再先要是否能可以合适適划算去那有开開刀到底比较較现現早晚点點迟遲太些急真听聽才这這非明后後想知道胖超重数數纪紀血压壓高糖尿病心脏臟对來来主意明智妥当适";
+const SIGNS =
+  "我您你他她的今年岁歲了个個一二三四五六七八九十百零人位住独獨居自己做动動要会會给給换換装裝植入膝盖蓋髋髖关關节節手术術置新人工医醫生大夫说說建议議让讓叫们們母亲親妈媽爸父奶爷爺老婆公丈夫妻子姐妹哥弟是在等排队隊名单單预預约約左右侧侧侧側边邊条條腿下上个周星期月日号號打算准备備需必须須得";
+const CHOICE_SIGNS =
+  "应應该該值得吗嗎吧呢好主意决決定不还還再先要是否能可以合适適划算去那有开開刀到底比较較现現早晚点點迟遲太些急真听聽才这這非明后後想知道胖超重数數纪紀血压壓高糖尿病心脏臟对來来主意明智妥当适";
 // Who says and does things in a hospital. "When will my surgeon see me?" is about them.
 const SOMEBODY = `doctor/doctors/gp/surgeon/surgeons/consultant/consultants/nurse/nurses/physio/physios | cirujan*/médico/médica/médicos/enfermer* | chirurg*/médecin*/docteur*/infirmi* | arzt/ärzt*/pfleger*/krankenschwester*
   medico/medici/infermier*/dottor* | cirurgi*/enfermeir* | lekarz*/pielęgniar* | medic*/asistent* | doktor*/cerrah*/hemşire*`;
@@ -45,7 +47,8 @@ const ONE = long(new RegExp(`^(?:${patternOf(WORDS)}|[${SIGNS}]|\\d+)$`, "u"));
 const ONE_OF_A_CHOICE = long(new RegExp(`^(?:${patternOf(CHOICE)}|[${CHOICE_SIGNS}])$`, "u"));
 
 // "This bleeding knee", and small models take it for a question about bleeding.
-const SWEARING = /\b(?:bleeding|bloody|blasted|blooming|flipping|damn(?:ed)?|sodding) (?=(?:(?:left|right|other|old|new|bad) )?(?:knees?|hips?|joints?)\b)/gi;
+const SWEARING =
+  /\b(?:bleeding|bloody|blasted|blooming|flipping|damn(?:ed)?|sodding) (?=(?:(?:left|right|other|old|new|bad) )?(?:knees?|hips?|joints?)\b)/gi;
 
 /** True when a quote such as "they've offered me a new knee" says nothing else. */
 export function isBackground(quote) {
@@ -57,4 +60,5 @@ export function isBackground(quote) {
 export const namesSomebody = (text) => NAMES_SOMEBODY.test(plain(text));
 
 /** False when a question names anything besides the operation, such as "Should I use a stick?" */
-export const isOnlyTheChoice = (question) => contentWords(plain(question)).every((word) => ONE.test(word) || ONE_OF_A_CHOICE.test(word));
+export const isOnlyTheChoice = (question) =>
+  contentWords(plain(question)).every((word) => ONE.test(word) || ONE_OF_A_CHOICE.test(word));

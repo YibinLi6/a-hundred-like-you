@@ -8,7 +8,9 @@ import { el } from "../../ui/dom.js";
  * :param pick: called with the value of the button that was pressed
  */
 export function switchOf({ label, options, chosen, pick }) {
-  const buttons = options.map(({ value, name }) => el("button", { type: "button", "aria-pressed": String(value === chosen), onclick: () => press(value) }, name));
+  const buttons = options.map(({ value, name }) =>
+    el("button", { type: "button", "aria-pressed": String(value === chosen), onclick: () => press(value) }, name),
+  );
   function press(value) {
     buttons.forEach((button, i) => button.setAttribute("aria-pressed", String(options[i].value === value)));
     pick(value);

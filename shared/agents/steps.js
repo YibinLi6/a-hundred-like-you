@@ -12,7 +12,11 @@
 // to do. tests/agents/first-tool.test.mjs calls each of them that way.
 
 const parse = (text) => {
-  try { return JSON.parse(text); } catch { return null; }
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
 };
 
 /** The messages of this turn: everything after the last message of the user. */
@@ -22,18 +26,27 @@ const thisTurn = (messages) => messages.slice(messages.findLastIndex((message) =
 export function newResults(messages) {
   const from = messages.findLastIndex((message) => message.role === "assistant");
   const calls = messages[from]?.tool_calls || [];
-  return messages.slice(from + 1).filter((message) => message.role === "tool").map((message) => ({
-    name: calls.find((call) => call.id === message.tool_call_id)?.function.name || "",
-    result: parse(message.content)?.result ?? null,
-  }));
+  return messages
+    .slice(from + 1)
+    .filter((message) => message.role === "tool")
+    .map((message) => ({
+      name: calls.find((call) => call.id === message.tool_call_id)?.function.name || "",
+      result: parse(message.content)?.result ?? null,
+    }));
 }
 
 /** The reports among the new results: { text, more, isSeen }, or null. */
 export function newReport(messages) {
-  const reports = newResults(messages).map(({ result }) => result).filter((result) => typeof result?.report === "string");
+  const reports = newResults(messages)
+    .map(({ result }) => result)
+    .filter((result) => typeof result?.report === "string");
   if (!reports.length) return null;
   const all = (field) => reports.every((result) => result[field] === true);
-  return { text: [...new Set(reports.map((result) => result.report))].join(" "), more: all("more"), isSeen: all("isSeen") };
+  return {
+    text: [...new Set(reports.map((result) => result.report))].join(" "),
+    more: all("more"),
+    isSeen: all("isSeen"),
+  };
 }
 
 /**
@@ -53,7 +66,8 @@ export function toolsUsed(messages) {
     used.add(name);
     const again = inputs.has(`${name} ${input}`) || !/"/.test(input);
     inputs.add(`${name} ${input}`);
-    if (!name.startsWith("website_") || again || typeof parse(message.content)?.result?.report === "string") done.add(name);
+    if (!name.startsWith("website_") || again || typeof parse(message.content)?.result?.report === "string")
+      done.add(name);
   }
   return { used, done };
 }
@@ -64,8 +78,14 @@ export function toolsUsed(messages) {
  */
 export function inPlainText(messages) {
   const at = messages.findLastIndex((message) => message.role === "user");
-  const results = messages.slice(at + 1).filter((message) => message.role === "tool").map((message) => message.content);
-  return [...messages.slice(0, at), { ...messages[at], content: [messages[at].content, "What you looked up:", ...results].join("\n\n") }];
+  const results = messages
+    .slice(at + 1)
+    .filter((message) => message.role === "tool")
+    .map((message) => message.content);
+  return [
+    ...messages.slice(0, at),
+    { ...messages[at], content: [messages[at].content, "What you looked up:", ...results].join("\n\n") },
+  ];
 }
 
 /**
@@ -80,6 +100,13 @@ export function tidy(messages, tell) {
     if (!full?.action || !full.status) return message;
     const { status, result, error } = full;
     const said = typeof result?.report === "string" ? tell(result.report) : result;
-    return { ...message, content: JSON.stringify({ status, ...(said === undefined ? {} : { result: said }), ...(error === undefined ? {} : { error }) }) };
+    return {
+      ...message,
+      content: JSON.stringify({
+        status,
+        ...(said === undefined ? {} : { result: said }),
+        ...(error === undefined ? {} : { error }),
+      }),
+    };
   });
 }

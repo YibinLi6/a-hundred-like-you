@@ -26,8 +26,14 @@ export function findOut(people, values, groups) {
         const candidates = members.filter((person) => !isKnown(person) && possible[person] & bit);
         if (left < 0 || candidates.length < left) throw new Error("These totals do not belong to these records.");
         if (candidates.length === 0) return;
-        if (left === 0) candidates.forEach((person) => { possible[person] &= ~bit; }); // nobody else has it
-        else if (candidates.length === left) candidates.forEach((person) => { possible[person] = bit; }); // all of them do
+        if (left === 0)
+          candidates.forEach((person) => {
+            possible[person] &= ~bit;
+          }); // nobody else has it
+        else if (candidates.length === left)
+          candidates.forEach((person) => {
+            possible[person] = bit;
+          }); // all of them do
         else return;
         changed = true;
       });

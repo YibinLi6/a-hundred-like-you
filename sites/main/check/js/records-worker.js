@@ -18,7 +18,8 @@ addEventListener("message", async ({ data }) => {
 
 async function countFile(file) {
   try {
-    if (file.size > known.largest) throw new WrongFile(`"${file.name}" is much larger than any of our files, so it can't be one of them.`);
+    if (file.size > known.largest)
+      throw new WrongFile(`"${file.name}" is much larger than any of our files, so it can't be one of them.`);
     return await count(await file.arrayBuffer(), file.name);
   } catch (error) {
     return { wrong: error instanceof WrongFile ? error.message : `"${file.name}" can't be read. Choose it again.` };
@@ -37,10 +38,15 @@ async function count(bytes, name) {
   const file = readRecords(new TextDecoder().decode(bytes), name);
   const { joint, year } = file;
   if (!known.files.some((ours) => ours.joint === joint && ours.year === year)) {
-    throw new WrongFile(`"${name}" is about other operations than our numbers: ${joint}, ${year}. Use one of the files listed here.`);
+    throw new WrongFile(
+      `"${name}" is about other operations than our numbers: ${joint}, ${year}. Use one of the files listed here.`,
+    );
   }
   const questions = known.catalogue.questions.filter((question) => question.joint === joint);
-  const countsOf = (some, records) => Object.fromEntries(some.map((question) => [question.id, countAnswers(question, known.catalogue, [records], known.regionOf)]));
+  const countsOf = (some, records) =>
+    Object.fromEntries(
+      some.map((question) => [question.id, countAnswers(question, known.catalogue, [records], known.regionOf)]),
+    );
   return {
     joint,
     year,
@@ -48,7 +54,10 @@ async function count(bytes, name) {
     bytes: bytes.byteLength,
     sha256: await fingerprint(bytes),
     counts: countsOf(questions, file),
-    blanked: countsOf(questions.filter(({ traits }) => traits.includes("sex")), blankedOut(file)),
+    blanked: countsOf(
+      questions.filter(({ traits }) => traits.includes("sex")),
+      blankedOut(file),
+    ),
   };
 }
 
@@ -60,5 +69,7 @@ async function unpacked(bytes) {
 }
 
 async function fingerprint(bytes) {
-  return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)), (byte) => byte.toString(16).padStart(2, "0")).join("");
+  return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)), (byte) =>
+    byte.toString(16).padStart(2, "0"),
+  ).join("");
 }

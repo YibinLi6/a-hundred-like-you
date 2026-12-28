@@ -24,24 +24,53 @@ export function countOnce(element) {
     event.preventDefault();
     event.stopImmediatePropagation();
   };
-  let last = { at: -Infinity, x: 0, y: 0, control: null, words: "", isOver: false }, isSoon = false, isSlow = false;
+  let last = { at: -Infinity, x: 0, y: 0, control: null, words: "", isOver: false },
+    isSoon = false,
+    isSlow = false;
   // Whoever pushes the page on is done with their last press. The next one means what has come to that place by then.
-  for (const push of PUSHES) addEventListener(push, () => { last.isOver = true; }, { capture: true, passive: true });
+  for (const push of PUSHES)
+    addEventListener(
+      push,
+      () => {
+        last.isOver = true;
+      },
+      { capture: true, passive: true },
+    );
   // The browser counts the quick clicks of a mouse by itself, but not the taps of a finger.
-  element.addEventListener("pointerdown", ({ pointerType, timeStamp, clientX, clientY }) => {
-    const since = timeStamp - last.at, isNear = Math.hypot(clientX - last.x, clientY - last.y) < NEAR, isMouse = pointerType === "mouse";
-    isSoon = isNear && since < SOON && !isMouse;
-    isSlow = isNear && since < SLOW && ((!last.isOver && (!isMouse || since < QUICK)) || Boolean(pressedAt(clientX, clientY).control?.matches(CAREFUL)));
-    if (!isSlow) return;
-    const { control, words } = pressedAt(last.x, last.y);
-    isSlow = control !== last.control || words !== last.words;
-  }, true);
-  element.addEventListener("click", (event) => {
-    const { detail, timeStamp: at, clientX: x, clientY: y } = event;
-    if (!detail) return; // made by a key or by a script
-    if (isSoon || detail > 1) last.at = at; // a third tap right after it is one of the same
-    if (isSoon || isSlow || detail > 1) drop(event);
-    else last = { at, x, y, ...pressedAt(x, y) };
-  }, true);
-  element.addEventListener("keydown", (event) => { if (event.repeat && event.key === "Enter") drop(event); }, true);
+  element.addEventListener(
+    "pointerdown",
+    ({ pointerType, timeStamp, clientX, clientY }) => {
+      const since = timeStamp - last.at,
+        isNear = Math.hypot(clientX - last.x, clientY - last.y) < NEAR,
+        isMouse = pointerType === "mouse";
+      isSoon = isNear && since < SOON && !isMouse;
+      isSlow =
+        isNear &&
+        since < SLOW &&
+        ((!last.isOver && (!isMouse || since < QUICK)) ||
+          Boolean(pressedAt(clientX, clientY).control?.matches(CAREFUL)));
+      if (!isSlow) return;
+      const { control, words } = pressedAt(last.x, last.y);
+      isSlow = control !== last.control || words !== last.words;
+    },
+    true,
+  );
+  element.addEventListener(
+    "click",
+    (event) => {
+      const { detail, timeStamp: at, clientX: x, clientY: y } = event;
+      if (!detail) return; // made by a key or by a script
+      if (isSoon || detail > 1) last.at = at; // a third tap right after it is one of the same
+      if (isSoon || isSlow || detail > 1) drop(event);
+      else last = { at, x, y, ...pressedAt(x, y) };
+    },
+    true,
+  );
+  element.addEventListener(
+    "keydown",
+    (event) => {
+      if (event.repeat && event.key === "Enter") drop(event);
+    },
+    true,
+  );
 }

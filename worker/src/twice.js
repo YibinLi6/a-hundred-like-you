@@ -20,7 +20,10 @@ export async function* askTwice({ ask, onEnd, after, second, visitor }) {
     const stop = new AbortController();
     const answer = ask(AbortSignal.any([stop.signal, visitor]), hear);
     const call = { stop, answer };
-    call.first = answer.next().then(({ value }) => ({ call, value }), (error) => ({ call, error }));
+    call.first = answer.next().then(
+      ({ value }) => ({ call, value }),
+      (error) => ({ call, error }),
+    );
     calls.push(call);
     return call.first;
   };
@@ -52,6 +55,8 @@ export async function* askTwice({ ask, onEnd, after, second, visitor }) {
 /** What a promise brings, or null if that takes longer than `ms`. */
 function soonEnough(promise, ms) {
   let timer;
-  const late = new Promise((resolve) => { timer = setTimeout(resolve, ms, null); });
+  const late = new Promise((resolve) => {
+    timer = setTimeout(resolve, ms, null);
+  });
   return Promise.race([promise, late]).finally(() => clearTimeout(timer));
 }

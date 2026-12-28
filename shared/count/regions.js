@@ -8,9 +8,10 @@ import { canCompare, fitIn, misfits, whereApart } from "./compare.js";
 const FROM_YEAR_TO_YEAR = 0.015;
 
 /** A figure from answerFrom, with a range that is meant to hold for the people of another year, too. */
-export const widened = (step) => (step.people > 0
-  ? { ...step, low: Math.max(0, step.low - FROM_YEAR_TO_YEAR), high: Math.min(1, step.high + FROM_YEAR_TO_YEAR) }
-  : step);
+export const widened = (step) =>
+  step.people > 0
+    ? { ...step, low: Math.max(0, step.low - FROM_YEAR_TO_YEAR), high: Math.min(1, step.high + FROM_YEAR_TO_YEAR) }
+    : step;
 
 /**
  * Adds up the regions that are in. One whose numbers don't fit those of all the others stays out.
@@ -21,10 +22,19 @@ export const widened = (step) => (step.people > 0
  *   people: 0 } in there. It keeps its own `counts`, but they are not in the sum
  */
 export function together(question, layout, regions) {
-  const out = misfits(layout, regions.filter(({ ok }) => ok));
-  const compared = regions.map((region) => (out.has(region) ? { ...region, ok: false, reason: "apart", people: 0 } : region));
+  const out = misfits(
+    layout,
+    regions.filter(({ ok }) => ok),
+  );
+  const compared = regions.map((region) =>
+    out.has(region) ? { ...region, ok: false, reason: "apart", people: 0 } : region,
+  );
   const counts = new Array(layout.size).fill(0);
-  for (const region of compared) if (region.ok) region.counts.forEach((people, cell) => { counts[cell] += people; });
+  for (const region of compared)
+    if (region.ok)
+      region.counts.forEach((people, cell) => {
+        counts[cell] += people;
+      });
   return { question, layout, counts, regions: compared };
 }
 
@@ -43,10 +53,12 @@ export function answerOf({ layout, counts, regions }, about = {}) {
   // Where the page starts, all regions fit by now. A group that is too small for that is offered only if they do there, too.
   const shown = steps.filter(({ people, match }) => people >= ENOUGH_PEOPLE || fitIn(layout, answered, match));
   const groups = [everyone, ...shown].map(({ match }) => match);
-  const leftOut = regions.filter(({ ok }) => !ok).map((region) => {
-    const { counts: said, ...told } = region;
-    return region.reason === "apart" ? { ...told, apart: whereApart(layout, region, answered, groups) } : told;
-  });
+  const leftOut = regions
+    .filter(({ ok }) => !ok)
+    .map((region) => {
+      const { counts: said, ...told } = region;
+      return region.reason === "apart" ? { ...told, apart: whereApart(layout, region, answered, groups) } : told;
+    });
   return {
     everyone: widened(everyone),
     steps: shown.map(widened),

@@ -48,23 +48,55 @@ export function mountRequest({ agents, words = {}, other = {} }) {
     decision = chosen;
     sheet.close();
   };
-  const button = (label, chosen, look = "btn line") => el("button", { class: look, type: "button", dataset: { careful: "" }, onClick: () => decide(chosen) }, label);
-  const party = ([name, whose, address], { id = null, more = null } = {}) => el("p", {},
-    el("span", { id }, el("b", { class: "t-label" }, name), el("br"), whose, address && [el("br"), el("span", { class: "address" }, address)]), more && [el("br"), more]);
+  const button = (label, chosen, look = "btn line") =>
+    el("button", { class: look, type: "button", dataset: { careful: "" }, onClick: () => decide(chosen) }, label);
+  const party = ([name, whose, address], { id = null, more = null } = {}) =>
+    el(
+      "p",
+      {},
+      el(
+        "span",
+        { id },
+        el("b", { class: "t-label" }, name),
+        el("br"),
+        whose,
+        address && [el("br"), el("span", { class: "address" }, address)],
+      ),
+      more && [el("br"), more],
+    );
 
   function draw({ kind, site, request, title, why }) {
     const partner = kind === "partner";
-    const words = el("blockquote", { class: sizeOf(request), id: "request-words", dir: "auto", lang: langOf(request) }, request);
-    fill(sheet.title, partner ? title ?? say.title : say.action);
-    fill(sheet.body,
+    const words = el(
+      "blockquote",
+      { class: sizeOf(request), id: "request-words", dir: "auto", lang: langOf(request) },
+      request,
+    );
+    fill(sheet.title, partner ? (title ?? say.title) : say.action);
+    fill(
+      sheet.body,
       why && el("p", { class: "t-lead", id: "request-why" }, why),
       partner
-        ? el("div", { class: "handover" },
-          el("div", { class: "from" }, giver(), party(say.from)),
-          el("div", { class: "slip" }, words, el("p", { class: "t-lead" }, say.only)),
-          el("div", { class: "to" }, taker({ who: CLERKS[site.kind], ...(site.kind === "partner" && { desk: null }) }), party(say.to(site), { id: "request-to", more: site.guessed && button(say.another, "another", "words") })))
+        ? el(
+            "div",
+            { class: "handover" },
+            el("div", { class: "from" }, giver(), party(say.from)),
+            el("div", { class: "slip" }, words, el("p", { class: "t-lead" }, say.only)),
+            el(
+              "div",
+              { class: "to" },
+              taker({ who: CLERKS[site.kind], ...(site.kind === "partner" && { desk: null }) }),
+              party(say.to(site), { id: "request-to", more: site.guessed && button(say.another, "another", "words") }),
+            ),
+          )
         : words,
-      el("div", { class: "row yes-no" }, reading.place(button(partner ? say.send : say.allow, "allow", "btn")), button(partner ? say.decline : say.refuse, "decline")));
+      el(
+        "div",
+        { class: "row yes-no" },
+        reading.place(button(partner ? say.send : say.allow, "allow", "btn")),
+        button(partner ? say.decline : say.refuse, "decline"),
+      ),
+    );
   }
 
   function put(question) {
@@ -74,7 +106,9 @@ export function mountRequest({ agents, words = {}, other = {} }) {
     decision = "decline"; // closing it with Escape means no
     sheet.open();
     reading.look();
-    return new Promise((resolve) => { answer = resolve; });
+    return new Promise((resolve) => {
+      answer = resolve;
+    });
   }
 
   const pause = () => new Promise((go) => setTimeout(go, BETWEEN));

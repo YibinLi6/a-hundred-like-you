@@ -9,7 +9,8 @@ import { since } from "../since.js";
 import { inTwo, lower, smooth } from "./wording.js";
 
 /** The answers keep this distance from the edge of the window, and nearly touch the sentence. In pixels. */
-const EDGE = 12, BELOW = 6;
+const EDGE = 12,
+  BELOW = 6;
 /** Phrases of fewer letters than this stay on one line. */
 const SHORT = 16;
 
@@ -18,7 +19,9 @@ export const nameOf = (question, trait) => (trait === "now" ? `now:${question.id
 
 /** What the visitor has said that the count of a question uses, such as { now: "0", disability: "yes" }. */
 export function toldBy(visit, question) {
-  return Object.fromEntries(question.traits.map((trait) => [trait, visit.tapped(nameOf(question, trait))]).filter(([, value]) => value));
+  return Object.fromEntries(
+    question.traits.map((trait) => [trait, visit.tapped(nameOf(question, trait))]).filter(([, value]) => value),
+  );
 }
 
 /**
@@ -26,17 +29,33 @@ export function toldBy(visit, question) {
  * started out the same". The sentence below the people says how they started out. Null while nothing is known.
  */
 export function inShort(question, { match: { now, anxious, long, ...are } }) {
-  const began = Boolean(now || anxious || long), people = groupOf(question, { match: are }).with(({ text }) => text);
+  const began = Boolean(now || anxious || long),
+    people = groupOf(question, { match: are }).with(({ text }) => text);
   if (!began && Object.keys(are).length === 0) return null;
   return began ? t`${people} who started out the same` : people;
 }
 
 /** What the visitor was asked about a trait, with all the answers to choose from. */
 function asked({ traits }, question, trait) {
-  if (trait === "now") return { ...inTwo(question.nowQuestion), answers: question.answers.map((label, level) => ({ value: question.levels[level], label: t(label) })) };
+  if (trait === "now")
+    return {
+      ...inTwo(question.nowQuestion),
+      answers: question.answers.map((label, level) => ({ value: question.levels[level], label: t(label) })),
+    };
   const { ask, note, list, bins, answers } = traits[trait];
-  const names = list && t(`${list.map((_, i) => `{${i + 1}}`).join("; ")}.`, ...list.map((item, i) => (i === 0 ? t(item) : lower(t(item)))));
-  return { ask: t(ask), rest: note ? t(note) : names, answers: bins.filter((value) => Object.hasOwn(answers, value)).map((value) => ({ value, label: t(answers[value]) })) };
+  const names =
+    list &&
+    t(
+      `${list.map((_, i) => `{${i + 1}}`).join("; ")}.`,
+      ...list.map((item, i) => (i === 0 ? t(item) : lower(t(item)))),
+    );
+  return {
+    ask: t(ask),
+    rest: note ? t(note) : names,
+    answers: bins
+      .filter((value) => Object.hasOwn(answers, value))
+      .map((value) => ({ value, label: t(answers[value]) })),
+  };
 }
 
 /**
@@ -51,25 +70,64 @@ export function whom(page, { id, onTry }) {
   const rest = el("p");
   const ballot = el("div", { class: "ballot", role: "group", "aria-labelledby": title.id });
   // What lies behind it can't be used meanwhile. Escape closes it, and so does a tap next to it.
-  const tries = el("dialog", { class: "tries", "aria-labelledby": title.id, onClick: ({ target }) => { if (target === tries) tries.close(); } },
-    el("div", {}, title, rest, ballot, el("button", { class: "words", type: "button", onClick: () => tries.close() }, t`Close`)));
+  const tries = el(
+    "dialog",
+    {
+      class: "tries",
+      "aria-labelledby": title.id,
+      onClick: ({ target }) => {
+        if (target === tries) tries.close();
+      },
+    },
+    el(
+      "div",
+      {},
+      title,
+      rest,
+      ballot,
+      el("button", { class: "words", type: "button", onClick: () => tries.close() }, t`Close`),
+    ),
+  );
   const element = el("div", {}, sentence, hint, tries);
   let question = null;
 
   /** Below the sentence, which stays readable, with its words on the same line, and never out of the window. */
   function place() {
-    const { left, bottom } = sentence.getBoundingClientRect(), { paddingInlineStart: inset } = getComputedStyle(tries.firstElementChild);
-    tries.style.setProperty("--x", `${Math.max(EDGE, Math.min(left - parseFloat(inset), innerWidth - tries.offsetWidth - EDGE))}px`);
-    tries.style.setProperty("--y", `${Math.max(EDGE, Math.min(bottom + BELOW, innerHeight - tries.offsetHeight - EDGE))}px`);
+    const { left, bottom } = sentence.getBoundingClientRect(),
+      { paddingInlineStart: inset } = getComputedStyle(tries.firstElementChild);
+    tries.style.setProperty(
+      "--x",
+      `${Math.max(EDGE, Math.min(left - parseFloat(inset), innerWidth - tries.offsetWidth - EDGE))}px`,
+    );
+    tries.style.setProperty(
+      "--y",
+      `${Math.max(EDGE, Math.min(bottom + BELOW, innerHeight - tries.offsetHeight - EDGE))}px`,
+    );
   }
-  addEventListener("resize", () => { if (tries.open) place(); }); // somebody turns their tablet
+  addEventListener("resize", () => {
+    if (tries.open) place();
+  }); // somebody turns their tablet
 
   function open(trait) {
-    const name = nameOf(question, trait), { ask, rest: more, answers } = asked(visit.catalogue, question, trait);
+    const name = nameOf(question, trait),
+      { ask, rest: more, answers } = asked(visit.catalogue, question, trait);
     fill(title, ask);
     fill(rest, page.whose && [smooth(t`Answer for your ${t(page.whose)}.`), SPACE], more);
     rest.hidden = !rest.textContent;
-    fill(ballot, answers.map(({ value, label }) => el("button", { type: "button", "aria-pressed": String(visit.tapped(name) === value), onClick: () => choose(trait, name, value) }, label)));
+    fill(
+      ballot,
+      answers.map(({ value, label }) =>
+        el(
+          "button",
+          {
+            type: "button",
+            "aria-pressed": String(visit.tapped(name) === value),
+            onClick: () => choose(trait, name, value),
+          },
+          label,
+        ),
+      ),
+    );
     tries.showModal();
     place();
     (ballot.querySelector('[aria-pressed="true"]') ?? ballot.firstElementChild).focus({ preventScroll: true });
@@ -89,11 +147,24 @@ export function whom(page, { id, onTry }) {
   /** A phrase is a word of the sentence, so it is no real button. Whoever only hears "women, button" can't know what it is for. */
   function phrase({ trait, text }) {
     const act = () => open(trait);
-    return el("span", { class: text.length < SHORT && "short", role: "button", tabindex: "0", "aria-haspopup": "dialog", "aria-label": t`${text}, change this`, dataset: { trait }, onClick: act, onKeydown: (event) => {
-      if (event.key !== "Enter" && event.key !== " ") return;
-      event.preventDefault();
-      act();
-    } }, text);
+    return el(
+      "span",
+      {
+        class: text.length < SHORT && "short",
+        role: "button",
+        tabindex: "0",
+        "aria-haspopup": "dialog",
+        "aria-label": t`${text}, change this`,
+        dataset: { trait },
+        onClick: act,
+        onKeydown: (event) => {
+          if (event.key !== "Enter" && event.key !== " ") return;
+          event.preventDefault();
+          act();
+        },
+      },
+      text,
+    );
   }
 
   return {

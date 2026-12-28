@@ -75,14 +75,21 @@ export async function run(args) {
   await checkAgreement(secret, roster, catalogue, values);
   await refuseAgain(secret, roster, folder, values);
 
-  const words = values.words ? parseWords(await readText(values.words, "The file with your own words"), catalogue) : null;
+  const words = values.words
+    ? parseWords(await readText(values.words, "The file with your own words"), catalogue)
+    : null;
   const sheets = await readAnswers(values.answers, catalogue, secret.code, words, { acceptsOdd: values["accept-odd"] });
   if (!values["accept-unknown"]) refuseUnknown(sheets);
   if (!values["accept-odd"]) refuseOdd(sheets);
   const counts = countAll(catalogue, sheets, secret.code);
-  const edition = await editionOf(roster), claim = await claimOf(edition, counts), countsOf = (id) => counts.get(id);
+  const edition = await editionOf(roster),
+    claim = await claimOf(edition, counts),
+    countsOf = (id) => counts.get(id);
   const { figures: shares } = ownFigures(catalogue, countsOf, secret.code, { arePublic: true }); // the desk itself sees all of them
-  const open = await openFigures({ secret, roster, edition, catalogue, countsOf }, { givesOwn: values["own-figures"], arePublic: values["records-are-public"] });
+  const open = await openFigures(
+    { secret, roster, edition, catalogue, countsOf },
+    { givesOwn: values["own-figures"], arePublic: values["records-are-public"] },
+  );
   console.log(aboutCounts({ secret, roster, catalogue, counts, shares, open, sheets }));
   if (!values["accept-large"]) refuseLarge(roster, catalogue, counts);
   await checkList(roster, values.list, () => hasPublished(secret, edition, claim));
@@ -128,23 +135,38 @@ async function readSecret(file) {
 }
 
 /** Everything that must fit before a single number leaves the desk. */
-async function checkAgreement(secret, roster, catalogue, { private: privateFile, site, "own-figures": givesOwn, "records-are-public": arePublic }) {
+async function checkAgreement(
+  secret,
+  roster,
+  catalogue,
+  { private: privateFile, site, "own-figures": givesOwn, "records-are-public": arePublic },
+) {
   const listed = roster.desks.find((desk) => desk.code === secret.code);
   if (!listed) {
-    throw new PlainError(`${secret.name} (${secret.code}) is not in this roster. Send your desk.public.json to whoever makes it, and wait for the new one.`);
+    throw new PlainError(
+      `${secret.name} (${secret.code}) is not in this roster. Send your desk.public.json to whoever makes it, and wait for the new one.`,
+    );
   }
   if (listed.agree !== secret.agree.public || listed.sign !== secret.sign.public) {
-    throw new PlainError(`The roster holds other keys for ${secret.code} than your private file. Somebody may have swapped them, and could then uncover your tables. Do not publish. Ask for a roster with your real keys.`);
+    throw new PlainError(
+      `The roster holds other keys for ${secret.code} than your private file. Somebody may have swapped them, and could then uncover your tables. Do not publish. Ask for a roster with your real keys.`,
+    );
   }
   if ((await catalogueHash(catalogue)) !== roster.catalogue) {
-    throw new PlainError("This is not the catalogue the region agreed on. With another one the random numbers would not cancel. Use the file that came with the roster. If the questions changed on purpose, make a new roster with the new catalogue.");
+    throw new PlainError(
+      "This is not the catalogue the region agreed on. With another one the random numbers would not cancel. Use the file that came with the roster. If the questions changed on purpose, make a new roster with the new catalogue.",
+    );
   }
   checkLeftOut(roster, catalogue);
   if (isInside(site, privateFile)) {
-    throw new PlainError(`${privateFile} lies inside ${site}, the folder that gets published. Move your private key file somewhere else first.`);
+    throw new PlainError(
+      `${privateFile} lies inside ${site}, the folder that gets published. Move your private key file somewhere else first.`,
+    );
   }
   if (givesOwn && arePublic && roster.noise > 0) {
-    throw new PlainError("This region agreed on noise, so a desk's own figures are blurred, too. --records-are-public would give the exact ones, and they would undo the noise. Leave it out.");
+    throw new PlainError(
+      "This region agreed on noise, so a desk's own figures are blurred, too. --records-are-public would give the exact ones, and they would undo the noise. Leave it out.",
+    );
   }
 }
 
@@ -160,11 +182,15 @@ async function refuseAgain(secret, roster, folder, { private: privateFile }) {
   const isThere = last?.region === roster.id && last.epoch !== roster.epoch;
   if (noted.length === 0 && !isThere) return;
   const where = noted.length > 0 ? `This is noted in ${privateFile}` : `Its files are still in ${folder}`;
-  throw new PlainError(`Nothing is published. ${aboutAgain(`${secret.name} has already published another edition, ${labelOf({ epoch: noted.at(-1) ?? last.epoch })}. ${where}.`, [
-    `Are these other people, such as the next year's patients? Then it is safe. Ask for a list with an id
+  throw new PlainError(`Nothing is published. ${aboutAgain(
+    `${secret.name} has already published another edition, ${labelOf({ epoch: noted.at(-1) ?? last.epoch })}. ${where}.`,
+    [
+      `Are these other people, such as the next year's patients? Then it is safe. Ask for a list with an id
   of its own, such as lakes-2027.`,
-    `Was the old edition given up, because a desk never published, and did that desk tell you so itself?
-  Then it is safe, too. Nobody can add it up.`])}
+      `Was the old edition given up, because a desk never published, and did that desk tell you so itself?
+  Then it is safe, too. Nobody can add it up.`,
+    ],
+  )}
 
 Every edition needs new keys, made in a new folder, a new list, and a new folder for --site.`);
 }
@@ -180,10 +206,14 @@ async function checkList(roster, given, isPublished) {
   const plain = (text) => text.replace(/\s/g, "").toLowerCase();
   if (given !== undefined && plain(given) === plain(number)) return;
   if (given !== undefined) {
-    throw new PlainError(`Your roster has another list number than the one you gave:\n\n  ${number}\n\nLook for a typing mistake first. If the other desks really have a different number, their list is not the same as yours, and somebody may have swapped keys. Do not publish then. Find out where the difference comes from.`);
+    throw new PlainError(
+      `Your roster has another list number than the one you gave:\n\n  ${number}\n\nLook for a typing mistake first. If the other desks really have a different number, their list is not the same as yours, and somebody may have swapped keys. Do not publish then. Find out where the difference comes from.`,
+    );
   }
   if (isPublished()) {
-    throw new PlainError(`You have published just these answers already, with this list. Nothing new is written. If you need the files of your desk once more, run this again with\n\n  --list "${number}"`);
+    throw new PlainError(
+      `You have published just these answers already, with this list. Nothing new is written. If you need the files of your desk once more, run this again with\n\n  --list "${number}"`,
+    );
   }
   const desks = await deskLines(roster.desks);
   throw new PlainError(`Nothing is published yet. First make sure that every desk has the same list. This is yours:
@@ -207,10 +237,12 @@ have the same number, run this again with
 }
 
 function countAll(catalogue, sheets, code) {
-  return new Map(catalogue.questions.map((question) => {
-    const own = leavesOut(question, code) ? [] : sheets.filter(({ joint }) => joint === question.joint);
-    return [question.id, tally(catalogue, question, own)];
-  }));
+  return new Map(
+    catalogue.questions.map((question) => {
+      const own = leavesOut(question, code) ? [] : sheets.filter(({ joint }) => joint === question.joint);
+      return [question.id, tally(catalogue, question, own)];
+    }),
+  );
 }
 
 /**
@@ -220,13 +252,16 @@ function countAll(catalogue, sheets, code) {
  * So the private file notes what was published, and anything else is refused for that edition:
  * other answers, another catalogue, or another list of desks (the roster's hash covers both).
  */
-const claimOf = ({ roster }, counts) => sha256(compactJson({ roster, counts: [...counts].map(([id, table]) => [id, [...table]]) }));
+const claimOf = ({ roster }, counts) =>
+  sha256(compactJson({ roster, counts: [...counts].map(([id, table]) => [id, [...table]]) }));
 
 /** Whether the desk has published just this. Stops if it was something else, also at a first look, before anybody makes a call. */
 function hasPublished({ name, published }, { epoch }, claim) {
   const before = published[epoch];
   if (before && before !== claim) {
-    throw new PlainError(`${name} has already published something else under this edition (${epoch}): other answers, or another list of desks. Publishing twice under one edition would show what changed in between. A new edition shows the same, if every desk has published this one: the old total minus the new one. Then let it stand, and say next to the figure what is wrong with it. Ask for a new roster, which starts a new edition, only if some desk has not published yet. After that nobody may publish under this one any more.`);
+    throw new PlainError(
+      `${name} has already published something else under this edition (${epoch}): other answers, or another list of desks. Publishing twice under one edition would show what changed in between. A new edition shows the same, if every desk has published this one: the old total minus the new one. Then let it stand, and say next to the figure what is wrong with it. Ask for a new roster, which starts a new edition, only if some desk has not published yet. After that nobody may publish under this one any more.`,
+    );
   }
   return before === claim;
 }
@@ -261,14 +296,23 @@ Then there is room for everybody, and you can run this again with --accept-large
 
 async function hideAll(catalogue, counts, secret, roster, edition) {
   const secrets = await secretsWith({ code: secret.code, private: secret.agree.private }, roster.desks);
-  return Promise.all(catalogue.questions.map(async ({ id }) => {
-    let table = [...counts.get(id)];
-    if (roster.noise > 0) {
-      const share = await noiseShare(roster.noise, roster.desks.length, fromBase64Url(secret.noise), edition, id, table.length);
-      table = table.map((count, cell) => count + share[cell]);
-    }
-    return [id, await hide(table, secret.code, secrets, edition, id)];
-  }));
+  return Promise.all(
+    catalogue.questions.map(async ({ id }) => {
+      let table = [...counts.get(id)];
+      if (roster.noise > 0) {
+        const share = await noiseShare(
+          roster.noise,
+          roster.desks.length,
+          fromBase64Url(secret.noise),
+          edition,
+          id,
+          table.length,
+        );
+        table = table.map((count, cell) => count + share[cell]);
+      }
+      return [id, await hide(table, secret.code, secrets, edition, id)];
+    }),
+  );
 }
 
 /**
@@ -278,7 +322,9 @@ async function hideAll(catalogue, counts, secret, roster, edition) {
  */
 async function sign(file, secret, statement) {
   const { signature, ...said } = await readKitFile(file, "desk.json").catch(() => ({}));
-  const isSame = JSON.stringify(said) === JSON.stringify(statement) && await signatureFits({ ...said, signature }, secret.sign.public);
+  const isSame =
+    JSON.stringify(said) === JSON.stringify(statement) &&
+    (await signatureFits({ ...said, signature }, secret.sign.public));
   if (!isSame) await writeWhole(file, jsonBytes(await signed(statement, secret.sign.private)));
 }
 
@@ -293,11 +339,14 @@ async function removeStrayTables(folder, catalogue) {
 function aboutCounts({ secret, roster, catalogue, counts, shares, open, sheets }) {
   const { note, text } = aboutOpen(shares, open, catalogue);
   const width = Math.max(...catalogue.questions.map(({ id }) => id.length));
-  const line = (id, ...numbers) => `  ${id.padEnd(width)}${numbers.map((number) => String(number ?? "").padStart(8)).join("")}`;
+  const line = (id, ...numbers) =>
+    `  ${id.padEnd(width)}${numbers.map((number) => String(number ?? "").padStart(8)).join("")}`;
   const lines = catalogue.questions.map((question) => {
-    const people = counts.get(question.id).reduce((sum, count) => sum + count, 0), { before, of100 } = shares[question.id] ?? {};
+    const people = counts.get(question.id).reduce((sum, count) => sum + count, 0),
+      { before, of100 } = shares[question.id] ?? {};
     if (leavesOut(question, secret.code)) return `${line(question.id, 0)}  left out, as the catalogue says`;
-    if (people === 0) return `${line(question.id, 0)}  nobody. If you expected people here, check the column and its values.`;
+    if (people === 0)
+      return `${line(question.id, 0)}  nobody. If you expected people here, check the column and its values.`;
     return line(question.id, people, before, of100) + note(question.id);
   });
   return `${secret.name} (${secret.code}), edition ${roster.epoch}
@@ -312,7 +361,13 @@ ${lines.join("\n")}${text}
 `;
 }
 
-const aboutFolder = ({ roster, counts, open: { noise, figures }, folder, privateFile }) => `Written to ${folder}. Only this folder goes online:
+const aboutFolder = ({
+  roster,
+  counts,
+  open: { noise, figures },
+  folder,
+  privateFile,
+}) => `Written to ${folder}. Only this folder goes online:
   desk.json  who this desk is and what it published, signed
   own.json   ${figures ? `the desk's own shares, ${noise ? "blurred" : "rounded"}, for ${Object.keys(figures).length} of ${howMany(counts.size, "question")}` : "says that this desk gives no figures of its own"}
   tables/    ${howMany(counts.size, "hidden table")}${roster.noise ? ", with this desk's part of the noise" : ""}

@@ -27,9 +27,14 @@ export function parseCsv(text) {
   const uneven = rows.findIndex((cells, i) => i > first && isFilled(cells) && cells.length !== headings.length);
   if (uneven >= 0) {
     const between = SEPARATORS[separator];
-    throw new PlainError(`Row ${uneven + 1} of the CSV has ${howMany(rows[uneven].length, "value")}, but the first line names ${headings.length} columns, with ${between} between them. Look at that row. A value with ${between} in it needs quotation marks around it.`);
+    throw new PlainError(
+      `Row ${uneven + 1} of the CSV has ${howMany(rows[uneven].length, "value")}, but the first line names ${headings.length} columns, with ${between} between them. Look at that row. A value with ${between} in it needs quotation marks around it.`,
+    );
   }
-  const below = rows.map((cells, i) => ({ cells, row: i + 1 })).slice(first + 1).filter(({ cells }) => isFilled(cells));
+  const below = rows
+    .map((cells, i) => ({ cells, row: i + 1 }))
+    .slice(first + 1)
+    .filter(({ cells }) => isFilled(cells));
   const sums = sumsIn(below.map(({ cells }) => cells));
   return {
     columns: new Map(headings.map((heading, i) => [heading, i])),
@@ -50,13 +55,17 @@ export function parseCsv(text) {
 export function positionOf({ name, columns, repeated, headings = [...columns.keys()] }, column, isOwn = false) {
   const asks = isOwn ? "the file with your own words names it" : "the catalogue asks for it";
   if (repeated?.has(column)) {
-    throw new PlainError(`${name} has more than one column "${column}", and ${asks}. Keep the right one, and give the others another name in the first line of the file.`);
+    throw new PlainError(
+      `${name} has more than one column "${column}", and ${asks}. Keep the right one, and give the others another name in the first line of the file.`,
+    );
   }
   const at = columns.get(column);
   if (at !== undefined) return at;
   const known = headings.length > MOST_TO_LIST ? "" : ` The file has: ${headings.join(" | ")}.`;
   if (isOwn) throw new PlainError(`${name} has no column "${column}", but ${asks}.${known}`);
-  throw new PlainError(`${name} has no column "${column}", and the catalogue asks for it. The catalogue is the same for all desks. So if your file has another name for this column, write that down in a file with your own words, and give it with --words. README.md shows how.${known}`);
+  throw new PlainError(
+    `${name} has no column "${column}", and the catalogue asks for it. The catalogue is the same for all desks. So if your file has another name for this column, write that down in a file with your own words, and give it with --words. README.md shows how.${known}`,
+  );
 }
 
 /** Every value in these columns once, with the number of times it is there. The most frequent comes first. */
@@ -75,7 +84,11 @@ export function valuesIn(sheet, columns) {
 function separatorIn(text) {
   const tries = Object.keys(SEPARATORS).map((separator) => {
     const [headings = [], ...below] = split(text, separator, A_FEW).rows.filter(isFilled);
-    return { separator, width: headings.length, fitting: below.filter((cells) => cells.length === headings.length).length };
+    return {
+      separator,
+      width: headings.length,
+      fitting: below.filter((cells) => cells.length === headings.length).length,
+    };
   });
   const [best] = tries.filter(({ width }) => width > 1).sort((a, b) => b.fitting - a.fitting || b.width - a.width);
   return best?.separator ?? ",";
@@ -98,11 +111,16 @@ function split(text, separator, most = Infinity) {
     const character = text[i];
     if (quoted) {
       if (character !== '"') value += character;
-      else if (text[i + 1] === '"') { value += '"'; i += 1; } // two quotes stand for one
+      else if (text[i + 1] === '"') {
+        value += '"';
+        i += 1;
+      } // two quotes stand for one
       else quoted = false;
     } else if (character === '"' && value === "") quoted = true;
-    else if (character === separator) { row.push(value); value = ""; }
-    else if (character === "\n" || character === "\r") {
+    else if (character === separator) {
+      row.push(value);
+      value = "";
+    } else if (character === "\n" || character === "\r") {
       if (character === "\r" && text[i + 1] === "\n") i += 1;
       endRow();
     } else value += character;

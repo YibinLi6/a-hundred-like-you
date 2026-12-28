@@ -18,15 +18,28 @@ export function sowClock(page) {
 
   async function look() {
     const { agents, asked } = page.voice;
-    let entry = null, plants = [];
+    let entry = null,
+      plants = [];
     try {
-      const partners = await page.partners(), { site } = await partners.sowClock();
+      const partners = await page.partners(),
+        { site } = await partners.sowClock();
       entry = agents.notes(site, ACTION);
       asked.update();
-      plants = readList(await askBridge({ address: site.url, label: site.name, action: ACTION, args: {}, signal: AbortSignal.timeout(PATIENCE) }));
-    } catch { /* there is no answer */ }
+      plants = readList(
+        await askBridge({
+          address: site.url,
+          label: site.name,
+          action: ACTION,
+          args: {},
+          signal: AbortSignal.timeout(PATIENCE),
+        }),
+      );
+    } catch {
+      /* there is no answer */
+    }
     isSilent = plants.length === 0;
-    if (entry) Object.assign(entry, isSilent ? { failed: NO_ANSWER } : { reply: { text: linesOf(plants), shown: [], plants } });
+    if (entry)
+      Object.assign(entry, isSilent ? { failed: NO_ANSWER } : { reply: { text: linesOf(plants), shown: [], plants } });
     asked.update();
   }
 
@@ -35,7 +48,9 @@ export function sowClock(page) {
     async ask() {
       if (!known()) {
         if (!round) {
-          round = look().finally(() => { round = null; });
+          round = look().finally(() => {
+            round = null;
+          });
           changed();
           round.then(changed);
         }

@@ -14,15 +14,24 @@ import { sayOthers } from "./words.js";
 export function without({ table, says }, { layout, regions }) {
   const missing = regions.filter(({ ok }) => !ok);
   table.hidden = missing.length > 0;
-  if (missing.length > 0) { // today it can be seen without a table
+  if (missing.length > 0) {
+    // today it can be seen without a table
     says.textContent = `${missing.map(sayRegion).join(" ")} ${sayOthers(regions.length - missing.length)}`;
     return;
   }
   const lines = regions.map((region) => ({ region, ...answerWithout(region, { layout, regions }) }));
-  fill(table.tBodies[0], lines.map(({ region, share, people }) => el("tr", {},
-    el("th", { scope: "row" }, region.name),
-    el("td", {}, el("b", {}, `${ofHundred(share)} of 100`)),
-    el("td", {}, number(people)))));
+  fill(
+    table.tBodies[0],
+    lines.map(({ region, share, people }) =>
+      el(
+        "tr",
+        {},
+        el("th", { scope: "row" }, region.name),
+        el("td", {}, el("b", {}, `${ofHundred(share)} of 100`)),
+        el("td", {}, number(people)),
+      ),
+    ),
+  );
   const figures = lines.map(({ share }) => ofHundred(share));
   says.textContent = `Whichever region is missing, the answer to our example is ${between(Math.min(...figures), Math.max(...figures))} of 100.`;
 }
@@ -35,4 +44,5 @@ function answerWithout(region, { layout, regions }) {
   return steps[chosen] ?? everyone;
 }
 
-const between = (low, high) => (low === high ? `${low}` : high - low === 1 ? `${low} or ${high}` : `between ${low} and ${high}`);
+const between = (low, high) =>
+  low === high ? `${low}` : high - low === 1 ? `${low} or ${high}` : `between ${low} and ${high}`;

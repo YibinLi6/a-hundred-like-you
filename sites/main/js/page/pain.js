@@ -19,7 +19,8 @@ const tables = new Map(); // question id > whether its tables are here
 /** What became of the pain, for people like the visitor as far as this page knows them. Its tables have to be here. */
 function told({ visit, whose }, pain) {
   const about = toldBy(visit, pain);
-  const answer = visit.count.answer(pain.id, about), change = visit.count.change(pain.id, about);
+  const answer = visit.count.answer(pain.id, about),
+    change = visit.count.change(pain.id, about);
   const less = change.better > 0 ? { share: change.better / change.people } : null; // those who had less pain than before
   return { answer, change, less, said: forWhom(sayAnswer(pain, answer), whose), likeYou: answer.chosen !== "everyone" };
 }
@@ -27,7 +28,10 @@ function told({ visit, whose }, pain) {
 /** One line for the first look at another answer. A tap on it leads to the hundred. */
 export function painLine(page) {
   const { visit } = page;
-  const words = el("button", { type: "button", onClick: () => page.places.go({ scene: "answer", view: "pain", question: page.places.now.question }) });
+  const words = el("button", {
+    type: "button",
+    onClick: () => page.places.go({ scene: "answer", view: "pain", question: page.places.now.question }),
+  });
   const element = el("p", { class: "pain" }, words);
 
   /** The tables for pain are asked for once the answer itself is there, and come while the visitor reads it. */
@@ -42,15 +46,28 @@ export function painLine(page) {
   function draw(question) {
     const pain = painOf(visit, question);
     // Pain has an answer of its own, a worry is about something else, and some have no pain to lose.
-    element.hidden = question.id === pain.id || question.kind === "worry" || visit.tapped(nameOf(pain, "now")) === pain.levels.at(-1);
+    element.hidden =
+      question.id === pain.id || question.kind === "worry" || visit.tapped(nameOf(pain, "now")) === pain.levels.at(-1);
     if (element.hidden) return;
     if (!tables.has(pain.id)) load(pain.id);
     const { less = null, likeYou } = tables.get(pain.id) ? told(page, pain) : {};
     element.classList.toggle("later", !less); // without a number there is no line, but its room is kept
     // The big number above it may count others, and the switch turns only that one. So the line says whom it counts.
     const figure = { text: less ? sayFigure(less) : t`${0} of 100` };
-    const some = forWhom(likeYou ? t`${figure} people like you had less than before.` : t`Of everyone, ${figure} had less than before.`, page.whose);
-    fill(words, el("i", { class: "roomy" }, t`And the pain?`, SPACE), el("i", { class: "tight" }, t`Pain?`, SPACE), el("span", {}, some.with(({ text }) => el("b", {}, text))));
+    const some = forWhom(
+      likeYou ? t`${figure} people like you had less than before.` : t`Of everyone, ${figure} had less than before.`,
+      page.whose,
+    );
+    fill(
+      words,
+      el("i", { class: "roomy" }, t`And the pain?`, SPACE),
+      el("i", { class: "tight" }, t`Pain?`, SPACE),
+      el(
+        "span",
+        {},
+        some.with(({ text }) => el("b", {}, text)),
+      ),
+    );
   }
 
   return { element, draw };
@@ -66,7 +83,8 @@ export function pain(page) {
   const then = el("p");
   const question = el("div", { class: "sides" }, ask, degrees, then);
   const stand = el("div", { class: "stand", dataset: { stand: "" } });
-  const back = el("button", { class: "btn", type: "button", onClick: () => history.back() }), next = el("div", { class: "next" }, back);
+  const back = el("button", { class: "btn", type: "button", onClick: () => history.back() }),
+    next = el("div", { class: "next" }, back);
   const counted = whom(page, { id: "pain", onTry: tell });
   const everyone = el("p");
   const listen = el("p", { class: "down" });
@@ -84,11 +102,15 @@ export function pain(page) {
     if (!isStill()) return;
     draw();
     scrollTo({ top: 0, behavior: calm() ? "instant" : "smooth" }); // on a phone the number is above the question
-    (section.querySelector('[data-trait="now"]') ?? degrees.querySelector('[aria-pressed="true"]')).focus({ preventScroll: true });
+    (section.querySelector('[data-trait="now"]') ?? degrees.querySelector('[aria-pressed="true"]')).focus({
+      preventScroll: true,
+    });
   }
 
   function draw() {
-    const goal = visit.questions.get(page.places.now.question), about = painOf(visit, goal), name = nameOf(about, "now");
+    const goal = visit.questions.get(page.places.now.question),
+      about = painOf(visit, goal),
+      name = nameOf(about, "now");
     const { answer, change, less, said, likeYou } = told(page, about);
     fill(back, t`Back to ${short(goal)}`);
     if (!answer.everyone.people) {
@@ -98,11 +120,15 @@ export function pain(page) {
       return;
     }
     // Somebody without pain can't have less of it. Then the sentence says how it stayed.
-    const group = answer.steps[answer.chosen] ?? answer.everyone, share = ofHundred((less ?? group).share);
+    const group = answer.steps[answer.chosen] ?? answer.everyone,
+      share = ofHundred((less ?? group).share);
     const of = forWhom(sayAmong(less ?? group, likeYou), page.whose);
     const [, others] = sayChange(about, change);
     const both = less
-      ? { what: t`${t`had less pain than before the operation`}, ${said.when}.`, more: [others, t`${{ text: said.number }} ${said.did}.`].filter(Boolean) }
+      ? {
+          what: t`${t`had less pain than before the operation`}, ${said.when}.`,
+          more: [others, t`${{ text: said.number }} ${said.did}.`].filter(Boolean),
+        }
       : { what: t`${said.did}, ${said.when}.`, more: said.others.map(({ text }) => text).filter(Boolean) };
     title.write({ share, of, ...both });
     const sentence = together(of, both.what, ...both.more);
@@ -112,12 +138,27 @@ export function pain(page) {
     question.hidden = likeYou && group.traits.includes("now");
     fill(ask, t(about.nowQuestion));
     fill(then, forWhom(together(t`Then these are people who started out like you.`, SAY.stays), page.whose));
-    fill(degrees, about.answers.map((label, i) => {
-      const level = about.levels[i];
-      return el("button", { class: "btn small line", type: "button", "aria-pressed": String(visit.tapped(name) === level), onClick: () => tell(name, level) }, t(label));
-    }));
+    fill(
+      degrees,
+      about.answers.map((label, i) => {
+        const level = about.levels[i];
+        return el(
+          "button",
+          {
+            class: "btn small line",
+            type: "button",
+            "aria-pressed": String(visit.tapped(name) === level),
+            onClick: () => tell(name, level),
+          },
+          t(label),
+        );
+      }),
+    );
     const nobody = Object.keys(toldBy(visit, about)).length === 0;
-    counted.draw(about, nobody ? { from: t`Counted from ${change.people} people who said before and after how bad the pain was.` } : said);
+    counted.draw(
+      about,
+      nobody ? { from: t`Counted from ${change.people} people who said before and after how bad the pain was.` } : said,
+    );
     fill(everyone, likeYou && t`Everyone: ${sayChange(about, visit.count.change(about.id))[0]}`);
     fill(listen, reader.button(sentence));
     high.tell();
@@ -129,7 +170,8 @@ export function pain(page) {
     section,
     title: t`And the pain?`,
     async show({ question: goal }) {
-      const mine = ++run, about = painOf(visit, visit.questions.get(goal));
+      const mine = ++run,
+        about = painOf(visit, visit.questions.get(goal));
       stage.worldOf(about);
       stage.stand(stand);
       // Mostly they came while the visitor read the answer. Then the title is there before it gets the focus.

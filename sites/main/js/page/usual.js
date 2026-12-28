@@ -25,14 +25,26 @@ export async function ownWords({ visit: { count, questions }, whose }, own) {
   const question = questions.get(own.question);
   const { sentence, before } = sayOwn(question, { ...own, name: shortName(own.name) });
   if (!own.figure) return { sentence, here: null, usual: null, chance: "", facts: OURS };
-  const { figure: usual, notCompared } = await usualAt(count, own), { of100 } = own.figure;
-  const said = usual && chanceOf(question, of100, usual, count.regions.reduce((all, { desks }) => all + desks, 0));
+  const { figure: usual, notCompared } = await usualAt(count, own),
+    { of100 } = own.figure;
+  const said =
+    usual &&
+    chanceOf(
+      question,
+      of100,
+      usual,
+      count.regions.reduce((all, { desks }) => all + desks, 0),
+    );
   return {
     sentence,
     here: el("div", {}, el("b", {}, shareOf(of100)), " ", t`of 100 there`),
     usual: said && el("div", {}, el("b", { class: "usual" }, said.range), " ", said.label),
     chance: said?.sentence ?? (notCompared ? t(notCompared) : UNKNOWN),
     // Above, the page says how it went for people like the visitor. This figure is about everybody there.
-    facts: together(before, forWhom(t`About ${own.figure.people} people answered there, not only people like you.`, whose), OURS),
+    facts: together(
+      before,
+      forWhom(t`About ${own.figure.people} people answered there, not only people like you.`, whose),
+      OURS,
+    ),
   };
 }

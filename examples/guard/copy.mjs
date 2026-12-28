@@ -36,10 +36,13 @@ async function filesOfTheGuard() {
  */
 export async function copyGuard(site) {
   if (!(await stat(site).catch(() => null))?.isDirectory()) throw new Error(`There is no folder ${site}.`);
-  const out = path.join(site, "guard"), old = await readFile(path.join(out, "page.js"), "utf8").catch(() => "");
+  const out = path.join(site, "guard"),
+    old = await readFile(path.join(out, "page.js"), "utf8").catch(() => "");
   // Whoever has a folder with this name for something else must not lose it.
-  if (await stat(out).catch(() => null) && !old.startsWith(OURS)) throw new Error(`${out} is there already, and it isn't this guard.`);
-  const files = await filesOfTheGuard(), names = [...files.keys()].map((file) => path.basename(file));
+  if ((await stat(out).catch(() => null)) && !old.startsWith(OURS))
+    throw new Error(`${out} is there already, and it isn't this guard.`);
+  const files = await filesOfTheGuard(),
+    names = [...files.keys()].map((file) => path.basename(file));
   if (new Set(names).size < names.length) throw new Error("Two files of the guard have the same name.");
   await rm(out, { recursive: true, force: true });
   await mkdir(out);

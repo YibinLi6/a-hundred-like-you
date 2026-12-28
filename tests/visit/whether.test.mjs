@@ -23,16 +23,26 @@ async function afterTheFirst(words) {
 
 for (const [code, { whether, not, goals, odd, desk }] of Object.entries(WAYS)) {
   test(`${code}: whoever asks whether to have it is understood, whatever words they take`, async () => {
-    const { visit } = await openVisit({ words: [] }), { finder } = visit;
+    const { visit } = await openVisit({ words: [] }),
+      { finder } = visit;
     finder.language = code;
     await finder.learn(whether[0]);
-    assert.deepEqual(whether.filter((text) => !finder.asksWhetherToOperate(text)), []);
-    assert.deepEqual(not.filter((text) => finder.asksWhetherToOperate(text)), [], "that is about something else");
+    assert.deepEqual(
+      whether.filter((text) => !finder.asksWhetherToOperate(text)),
+      [],
+    );
+    assert.deepEqual(
+      not.filter((text) => finder.asksWhetherToOperate(text)),
+      [],
+      "that is about something else",
+    );
   });
 
   test(`${code}: next to goals no desk is asked for what somebody only tells, but for what they really ask`, async () => {
-    const opened = [], missed = [];
-    for (const last of [...whether, ...odd]) if ((await afterTheFirst(`${goals} ${last}`)).tools.length) opened.push(last);
+    const opened = [],
+      missed = [];
+    for (const last of [...whether, ...odd])
+      if ((await afterTheFirst(`${goals} ${last}`)).tools.length) opened.push(last);
     for (const last of desk) if (!(await afterTheFirst(`${goals} ${last}`)).tools.length) missed.push(last);
     assert.deepEqual({ opened, missed }, { opened: [], missed: [] });
   });
@@ -44,18 +54,27 @@ test("next to a goal it is no question of its own", async () => {
     ["I live alone. I want to kneel in my garden again and sleep through the night.", 2],
     ["My mum can't get her socks on any more, and she lives alone. Will a new hip help?", 1],
     ["Will a new hip help my mum put her socks on? She lives alone.", 1],
-    ["Vivo sola. Quiero volver a arrodillarme en el jardín y dormir toda la noche. ¿Es adecuada para mí una rodilla nueva?", 2],
+    [
+      "Vivo sola. Quiero volver a arrodillarme en el jardín y dormir toda la noche. ¿Es adecuada para mí una rodilla nueva?",
+      2,
+    ],
     ["我想再跪在花园里种花，晚上睡个整觉。换膝盖对我合适吗？", 2],
     ["我一个人住。我想再跪在花园里种花。换膝盖对我合适吗？", 1],
-  ]) assert.deepEqual(await afterTheFirst(words), { besides: "", tools: [], goals }, words);
+  ])
+    assert.deepEqual(await afterTheFirst(words), { besides: "", tools: [], goals }, words);
 });
 
 test("a question that a desk can answer still reaches it, also one that points back to what they told", async () => {
-  const { besides, tools } = await afterTheFirst("I live alone and I want to kneel again. Should I have it done? When can I drive?");
+  const { besides, tools } = await afterTheFirst(
+    "I live alone and I want to kneel again. Should I have it done? When can I drive?",
+  );
   assert.match(besides, /When can I drive\?/);
   assert.deepEqual(tools, ["recovery"]);
   for (const words of [
-    "My new knee is swollen, and I can't kneel. Is that normal?", "I want to get down to my flowers again. My doctor told me never to kneel. Is he right?",
-    "I live alone and I can't do my stairs. What helps?", "Quiero arrodillarme otra vez. Tengo la rodilla nueva hinchada. ¿Es normal?",
-  ]) assert.notDeepEqual((await afterTheFirst(words)).tools, [], words);
+    "My new knee is swollen, and I can't kneel. Is that normal?",
+    "I want to get down to my flowers again. My doctor told me never to kneel. Is he right?",
+    "I live alone and I can't do my stairs. What helps?",
+    "Quiero arrodillarme otra vez. Tengo la rodilla nueva hinchada. ¿Es normal?",
+  ])
+    assert.notDeepEqual((await afterTheFirst(words)).tools, [], words);
 });

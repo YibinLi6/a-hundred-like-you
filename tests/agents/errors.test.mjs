@@ -5,17 +5,25 @@ import { test } from "node:test";
 import { load } from "./helpers/source.mjs";
 
 const { plainFailure, PlainFailure } = await load("shared/agents/errors.js");
-const http = (status, body = "") => Object.assign(new Error(`HTTP ${status}`), { code: "LLM_HTTP_ERROR", status, body });
+const http = (status, body = "") =>
+  Object.assign(new Error(`HTTP ${status}`), { code: "LLM_HTTP_ERROR", status, body });
 const network = Object.assign(new Error("fetch failed"), { code: "LLM_NETWORK_ERROR" });
 
 test("each kind of failure has its own sentence", () => {
   for (const [error, code] of [
-    [http(401), "key"], [http(403), "key"],
-    [http(402), "credit"], [http(400, "Your credit balance is too low"), "credit"], [http(403, "billing is not set up"), "credit"],
-    [http(404), "model"], [http(400, 'The model "x" does not exist'), "model"],
-    [http(429), "limit"], [http(429, "You exceeded your current quota"), "limit"],
-    [http(400), "refused"], [http(418), "refused"],
-    [http(500), "provider"], [http(503), "provider"],
+    [http(401), "key"],
+    [http(403), "key"],
+    [http(402), "credit"],
+    [http(400, "Your credit balance is too low"), "credit"],
+    [http(403, "billing is not set up"), "credit"],
+    [http(404), "model"],
+    [http(400, 'The model "x" does not exist'), "model"],
+    [http(429), "limit"],
+    [http(429, "You exceeded your current quota"), "limit"],
+    [http(400), "refused"],
+    [http(418), "refused"],
+    [http(500), "provider"],
+    [http(503), "provider"],
     [network, "offline"],
     [Object.assign(new Error("late"), { name: "TimeoutError" }), "time"],
     [new Error("The agent used all 6 of its steps"), "stuck"],
@@ -24,8 +32,11 @@ test("each kind of failure has its own sentence", () => {
     [new TypeError("Failed to fetch dynamically imported module: http://localhost/guard/guard.js"), "files"],
     [new TypeError("error loading dynamically imported module: http://localhost/guard/guard.js"), "files"],
     [new TypeError("Importing a module script failed."), "files"],
-    [new Error("undefined is not a function"), "unknown"], ["a text", "unknown"], [undefined, "unknown"],
-  ]) assert.equal(plainFailure(error).code, code, String(error?.message ?? error));
+    [new Error("undefined is not a function"), "unknown"],
+    ["a text", "unknown"],
+    [undefined, "unknown"],
+  ])
+    assert.equal(plainFailure(error).code, code, String(error?.message ?? error));
 });
 
 test("whose AI it was changes what the visitor can do about it", () => {

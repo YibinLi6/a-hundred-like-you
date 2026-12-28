@@ -10,7 +10,9 @@ import { quiet } from "../programs.mjs";
 import { CLINICS, Clinics, sha256 } from "./clinics.mjs";
 
 let clinics;
-before(() => { clinics = new Clinics().publishAll({ "own-figures": true }); });
+before(() => {
+  clinics = new Clinics().publishAll({ "own-figures": true });
+});
 after(() => clinics.remove());
 
 /** Copies the sound site, changes it, and returns what `verify` says about the copy. */
@@ -35,9 +37,12 @@ test("a sound region passes, from a folder and from the web", async () => {
   const server = await serveSite(clinics.at("site"), 0);
   try {
     // This process has to stay free to answer the command's requests, so it can't wait for it.
-    const run = (...args) => new Promise((resolve) => {
-      execFile(process.execPath, ["kit/desk.mjs", ...args], { env: quiet() }, (error, stdout) => resolve({ status: error?.code ?? 0, stdout }));
-    });
+    const run = (...args) =>
+      new Promise((resolve) => {
+        execFile(process.execPath, ["kit/desk.mjs", ...args], { env: quiet() }, (error, stdout) =>
+          resolve({ status: error?.code ?? 0, stdout }),
+        );
+      });
     const verified = await run("verify", addressOf(server));
     assert.equal(verified.status, 0);
     assert.match(verified.stdout, /Eye clinics, edition/);
@@ -50,17 +55,34 @@ test("a sound region passes, from a folder and from the web", async () => {
 });
 
 test("a changed table is found, wherever it was changed", async () => {
-  const inFolder = await tamper((site) => clinics.write(table(site, "south"), flip(clinics.read(table(site, "south")), 7)));
-  assert.deepEqual([inFolder.status, inFolder.problems], [1, ["south clinic: tables/read.bin is not the one the desk signed."]]);
+  const inFolder = await tamper((site) =>
+    clinics.write(table(site, "south"), flip(clinics.read(table(site, "south")), 7)),
+  );
+  assert.deepEqual(
+    [inFolder.status, inFolder.problems],
+    [1, ["south clinic: tables/read.bin is not the one the desk signed."]],
+  );
 
-  const inBundle = await tamper((site) => clinics.write(`${site}/bundles/read.bin`, flip(clinics.read(site, "bundles/read.bin"), tableBytes + 7)));
-  assert.deepEqual(inBundle.problems, ['"read": the bundle is not the one the region\'s list names.', 'south clinic: the table for "read" is not the one the desk signed.']);
+  const inBundle = await tamper((site) =>
+    clinics.write(`${site}/bundles/read.bin`, flip(clinics.read(site, "bundles/read.bin"), tableBytes + 7)),
+  );
+  assert.deepEqual(inBundle.problems, [
+    '"read": the bundle is not the one the region\'s list names.',
+    'south clinic: the table for "read" is not the one the desk signed.',
+  ]);
 });
 
 test("two desks swapped in a bundle are both named", async () => {
   const { problems } = await tamper((site) => {
     const bundle = clinics.read(site, "bundles/read.bin");
-    clinics.write(`${site}/bundles/read.bin`, Buffer.concat([bundle.subarray(tableBytes, 2 * tableBytes), bundle.subarray(0, tableBytes), bundle.subarray(2 * tableBytes)]));
+    clinics.write(
+      `${site}/bundles/read.bin`,
+      Buffer.concat([
+        bundle.subarray(tableBytes, 2 * tableBytes),
+        bundle.subarray(0, tableBytes),
+        bundle.subarray(2 * tableBytes),
+      ]),
+    );
   });
   assert.ok(problems.includes('north clinic: the table for "read" is not the one the desk signed.'));
   assert.ok(problems.includes('south clinic: the table for "read" is not the one the desk signed.'));
@@ -69,10 +91,15 @@ test("two desks swapped in a bundle are both named", async () => {
 test("a wrong signature is found", async () => {
   // The region's owner rewrites a desk's statement and makes everything else fit it.
   const reworded = await tamper((site) => {
-    clinics.write(`${site}/north/desk.json`, { ...clinics.json(site, "north/desk.json"), statement: "We are the best clinic." });
+    clinics.write(`${site}/north/desk.json`, {
+      ...clinics.json(site, "north/desk.json"),
+      statement: "We are the best clinic.",
+    });
     clinics.repack(site);
   });
-  assert.deepEqual(reworded.problems, ["north clinic: the signature on desk.json does not fit. Somebody changed the file, or signed it with another key."]);
+  assert.deepEqual(reworded.problems, [
+    "north clinic: the signature on desk.json does not fit. Somebody changed the file, or signed it with another key.",
+  ]);
 
   const signedByAnother = await tamper(async (site) => {
     await clinics.resign(site, "north", { key: clinics.json("west/desk.private.json").sign.private });
@@ -92,19 +119,23 @@ test("figures of its own that a desk did not sign are found", async () => {
 });
 
 test("a file that no desk signed has to be the one the region's list names", async () => {
-  const withMore = (change = () => {}) => tamper((site) => {
-    const region = clinics.json(site, "region.json");
-    for (const desk of region.desks) {
-      const file = `${clinics.folderOf(site, desk)}/usual.json`;
-      clinics.write(file, { usual: 50 });
-      desk.extra = { "usual.json": sha256(clinics.read(file)) };
-    }
-    change(site, region);
-    clinics.write(`${site}/region.json`, region);
-  });
+  const withMore = (change = () => {}) =>
+    tamper((site) => {
+      const region = clinics.json(site, "region.json");
+      for (const desk of region.desks) {
+        const file = `${clinics.folderOf(site, desk)}/usual.json`;
+        clinics.write(file, { usual: 50 });
+        desk.extra = { "usual.json": sha256(clinics.read(file)) };
+      }
+      change(site, region);
+      clinics.write(`${site}/region.json`, region);
+    });
   const sound = await withMore();
   assert.deepEqual([sound.status, sound.problems], [0, []]);
-  assert.match(sound.out, /^ {2}ok +3 more files in the desks' folders are the ones the region's list names\. No desk signed them\.$/m);
+  assert.match(
+    sound.out,
+    /^ {2}ok +3 more files in the desks' folders are the ones the region's list names\. No desk signed them\.$/m,
+  );
 
   const wrong = await withMore((site) => {
     clinics.write(`${site}/south/usual.json`, { usual: 90 });
@@ -115,9 +146,14 @@ test("a file that no desk signed has to be the one the region's list names", asy
   assert.match(wrong.problems[1], /^west clinic: west\/usual\.json is not there/);
 
   // Nobody gets sent to look at other files than those in the desk's folder.
-  const elsewhere = await withMore((site, { desks: [north] }) => { north.extra = { "../../roster.json": north.sha256 }; });
+  const elsewhere = await withMore((site, { desks: [north] }) => {
+    north.extra = { "../../roster.json": north.sha256 };
+  });
   assert.deepEqual([elsewhere.status, elsewhere.problems.length], [1, 1]);
-  assert.match(elsewhere.problems[0], /^The entry of north clinic in region\.json says "file": "\.\.\/\.\.\/roster\.json"\. That has to be the name of a file in the desk's folder/);
+  assert.match(
+    elsewhere.problems[0],
+    /^The entry of north clinic in region\.json says "file": "\.\.\/\.\.\/roster\.json"\. That has to be the name of a file in the desk's folder/,
+  );
 });
 
 test("a statement that says something else than the list, and figures that are none, are found", async () => {
@@ -126,16 +162,28 @@ test("a statement that says something else than the list, and figures that are n
     await clinics.resign(site, "west", { name: "The very best clinic" });
     clinics.repack(site);
   });
-  assert.deepEqual(otherwise.problems.sort(), ["north clinic: desk.json was signed for another list of desks.", "west clinic: desk.json was signed for another list of desks."]);
+  assert.deepEqual(otherwise.problems.sort(), [
+    "north clinic: desk.json was signed for another list of desks.",
+    "west clinic: desk.json was signed for another list of desks.",
+  ]);
 
   // With "many" people, no sum could ever be too large or too small.
-  for (const figures of [undefined, [1], { read: null }, { read: { people: "many", of100: 50 } }, { read: { people: 40, of100: 150 } }]) {
+  for (const figures of [
+    undefined,
+    [1],
+    { read: null },
+    { read: { people: "many", of100: 50 } },
+    { read: { people: 40, of100: 150 } },
+  ]) {
     const { status, problems } = await tamper(async (site) => {
       clinics.write(`${site}/south/own.json`, { ...clinics.json(site, "south/own.json"), figures });
       await clinics.resign(site, "south");
       clinics.repack(site);
     });
-    assert.deepEqual([status, problems[0]], [1, "south clinic: own.json holds something else than figures. Do not use this file. Ask for a new one."]);
+    assert.deepEqual(
+      [status, problems[0]],
+      [1, "south clinic: own.json holds something else than figures. Do not use this file. Ask for a new one."],
+    );
   }
 });
 
@@ -168,7 +216,8 @@ test("a desk that forgot to hide its counts is named", async () => {
 
 test("a desk that published under another list of desks is named", async () => {
   clinics.roster("second.json");
-  for (const clinic of CLINICS) clinics.must(...clinics.publishing(clinic, { roster: "second.json", site: "second", "own-figures": true }));
+  for (const clinic of CLINICS)
+    clinics.must(...clinics.publishing(clinic, { roster: "second.json", site: "second", "own-figures": true }));
   const { problems } = await tamper((site) => {
     cpSync(clinics.at("second/south"), clinics.at(site, "south"), { recursive: true });
     clinics.repack(site);
@@ -178,10 +227,11 @@ test("a desk that published under another list of desks is named", async () => {
 });
 
 test("a list of desks that can't hide each other is a problem in itself", async () => {
-  const relist = (desks) => tamper((site) => {
-    const region = clinics.json(site, "region.json");
-    clinics.write(`${site}/region.json`, { ...region, desks: desks(region.desks) });
-  });
+  const relist = (desks) =>
+    tamper((site) => {
+      const region = clinics.json(site, "region.json");
+      clinics.write(`${site}/region.json`, { ...region, desks: desks(region.desks) });
+    });
   const two = await relist((desks) => desks.slice(1));
   assert.deepEqual([two.status, two.problems.length], [1, 1]);
   assert.match(two.problems[0], /^A region needs at least 3 desks, and this list has 2\./);
@@ -192,14 +242,18 @@ test("a list of desks that can't hide each other is a problem in itself", async 
 test("where a table has few cells and no desk gives figures, it says what nobody can tell", async () => {
   // Random numbers in two cells can look like counts. So can these, which are far larger than those of three clinics.
   const { status, out } = await tamper(async (site) => {
-    for (const clinic of CLINICS) clinics.write(`${site}/${clinic}/own.json`, { ...clinics.json(site, clinic, "own.json"), figures: null });
+    for (const clinic of CLINICS)
+      clinics.write(`${site}/${clinic}/own.json`, { ...clinics.json(site, clinic, "own.json"), figures: null });
     const numbers = fromTableFile(new Uint8Array(clinics.read(table(site, "west", "infection"))));
     clinics.write(table(site, "west", "infection"), toTableFile(numbers.map((number) => number + 20_000)));
     for (const clinic of CLINICS) await clinics.resign(site, clinic);
     clinics.repack(site);
   });
   assert.equal(status, 0);
-  assert.match(out, /^ {2}note +"infection": with so few cells and such large counts, nobody can tell for sure that no random numbers are left\.$/m);
+  assert.match(
+    out,
+    /^ {2}note +"infection": with so few cells and such large counts, nobody can tell for sure that no random numbers are left\.$/m,
+  );
   assert.doesNotMatch(clinics.must("verify", "site"), /^ {2}note/m);
 });
 
@@ -216,7 +270,11 @@ test("missing and mangled files are named, and nothing breaks", async () => {
     clinics.write(`${site}/north/desk.json`, page);
     clinics.write(`${site}/bundles/read.bin`, page);
   });
-  assert.ok(mangled.problems.includes("north clinic: desk.json is not valid JSON. It may be cut short, or not the file you meant."));
+  assert.ok(
+    mangled.problems.includes(
+      "north clinic: desk.json is not valid JSON. It may be cut short, or not the file you meant.",
+    ),
+  );
   assert.ok(mangled.problems.includes('"read": the bundle has the wrong length.'));
 
   for (const content of [page, "{}", '{"format":"outcome-desk/1"}', '{"format":"outcome-desk/9"}', ""]) {
@@ -233,7 +291,9 @@ test("another catalogue is noticed", async () => {
     delete catalogue.questions[0].others; // they would not fit any more, which is noticed before anything else
     clinics.write(`${site}/catalogue.json`, catalogue);
   });
-  assert.deepEqual(problems, ["catalogue.json is not the one the desks agreed on, so their tables can't be read with it."]);
+  assert.deepEqual(problems, [
+    "catalogue.json is not the one the desks agreed on, so their tables can't be read with it.",
+  ]);
 });
 
 test("a region with noise passes, says so, and gives no figures of single desks", () => {
@@ -242,7 +302,10 @@ test("a region with noise passes, says so, and gives no figures of single desks"
     const out = noisy.must("verify", "site");
     assert.match(out, /By agreement every total carries noise, about 4 people in each cell/);
     noisy.roster("next.json", "--noise", "4");
-    assert.match(noisy.run(...noisy.publishing("north", { roster: "next.json", list: null, site: "next" })).problem, /Totals: +with noise of 4 people in each cell/);
+    assert.match(
+      noisy.run(...noisy.publishing("north", { roster: "next.json", list: null, site: "next" })).problem,
+      /Totals: +with noise of 4 people in each cell/,
+    );
     assert.equal(noisy.json("site/north/own.json").figures, null);
     assert.match(noisy.must("combine", "site", "--question", "infection"), /with noise/);
   } finally {

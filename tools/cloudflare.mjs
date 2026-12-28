@@ -48,7 +48,9 @@ export class Cloudflare {
   async makeSureSomebodyIsSignedIn() {
     const { output } = await this.#run(["whoami", "--json"], this.#folder);
     if (/"loggedIn":\s*true/.test(output)) return;
-    throw new Error(`Nobody is signed in to Cloudflare on this computer. Run "npx ${WRANGLER} login" yourself, then start this again. To try everything without an account, add --dry-run.`);
+    throw new Error(
+      `Nobody is signed in to Cloudflare on this computer. Run "npx ${WRANGLER} login" yourself, then start this again. To try everything without an account, add --dry-run.`,
+    );
   }
 
   /** What is online there now, as switchTo() takes it, or null if there is no such Worker yet. */
@@ -86,7 +88,9 @@ export class Cloudflare {
     const { notes } = checked(await this.#run(["deploy", ...args], folder));
     const targets = notes.flatMap((note) => note.targets ?? []);
     if (targets.length > 0 && !targets.some((target) => target.includes(new URL(origin).host))) {
-      throw new Error(`Cloudflare put this at ${targets[0]}, but it was built for ${origin}. Change "account" in tools/origins.json to the name in Cloudflare's address, and start again.`);
+      throw new Error(
+        `Cloudflare put this at ${targets[0]}, but it was built for ${origin}. Change "account" in tools/origins.json to the name in Cloudflare's address, and start again.`,
+      );
     }
   }
 
@@ -102,12 +106,20 @@ export class Cloudflare {
 }
 
 /** The command that switches a website by hand. */
-export const byHand = ({ origin }, versions) => `npx ${WRANGLER} versions deploy ${versions.join(" ")} --yes --name ${workerName(origin)}`;
+export const byHand = ({ origin }, versions) =>
+  `npx ${WRANGLER} versions deploy ${versions.join(" ")} --yes --name ${workerName(origin)}`;
 
 /** The last lines say why it stopped. */
 function checked(result) {
   if (result.status === 0) return result;
-  throw new Error(`Cloudflare's tool stopped with these words:\n${result.output.trim().split("\n").slice(-20).map((line) => `    ${line}`.trimEnd()).join("\n")}`);
+  throw new Error(
+    `Cloudflare's tool stopped with these words:\n${result.output
+      .trim()
+      .split("\n")
+      .slice(-20)
+      .map((line) => `    ${line}`.trimEnd())
+      .join("\n")}`,
+  );
 }
 
 /**
@@ -117,24 +129,43 @@ function checked(result) {
  *   it writes down for programs
  */
 async function runWrangler(args, folder) {
-  const home = await mkdtemp(path.join(tmpdir(), "deploy-")), file = path.join(home, "notes.ndjson");
+  const home = await mkdtemp(path.join(tmpdir(), "deploy-")),
+    file = path.join(home, "notes.ndjson");
   try {
     const result = await new Promise((resolve, reject) => {
       // On Windows npx is a script that only a shell can start. Nothing in args needs quoting.
       const child = spawn(["npx", "--yes", WRANGLER, ...args].join(" "), {
         cwd: folder,
-        env: { ...process.env, WRANGLER_SEND_METRICS: "false", WRANGLER_HIDE_BANNER: "true", WRANGLER_OUTPUT_FILE_PATH: file, FORCE_COLOR: "0" },
+        env: {
+          ...process.env,
+          WRANGLER_SEND_METRICS: "false",
+          WRANGLER_HIDE_BANNER: "true",
+          WRANGLER_OUTPUT_FILE_PATH: file,
+          FORCE_COLOR: "0",
+        },
         shell: true,
         stdio: ["ignore", "pipe", "pipe"],
       });
-      let stdout = "", output = "";
-      child.stdout.on("data", (data) => { stdout += data; output += data; });
-      child.stderr.on("data", (data) => { output += data; });
+      let stdout = "",
+        output = "";
+      child.stdout.on("data", (data) => {
+        stdout += data;
+        output += data;
+      });
+      child.stderr.on("data", (data) => {
+        output += data;
+      });
       child.on("error", reject);
       child.on("close", (status) => resolve({ status, stdout, output }));
     });
     const notes = await readFile(file, "utf8").catch(() => "");
-    return { ...result, notes: notes.split("\n").filter(Boolean).map((line) => JSON.parse(line)) };
+    return {
+      ...result,
+      notes: notes
+        .split("\n")
+        .filter(Boolean)
+        .map((line) => JSON.parse(line)),
+    };
   } finally {
     await rm(home, { recursive: true, force: true });
   }

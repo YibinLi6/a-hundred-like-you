@@ -12,8 +12,13 @@ holdTheDate();
 
 test("true sentences about what a shop, a clinic, a library or a railway returns are not crossed out", () => {
   // Each row has a result, with the names of its fields as other people's programs have them, and what is true then.
-  const wrong = Object.entries(open("true-sentences.json")).flatMap(([language, rows]) => rows.flatMap(([result, ...sentences]) => sentences
-    .filter((say) => check(say, { results: [result], language }).some(({ type }) => type === "struck")).map((say) => ({ result, say }))));
+  const wrong = Object.entries(open("true-sentences.json")).flatMap(([language, rows]) =>
+    rows.flatMap(([result, ...sentences]) =>
+      sentences
+        .filter((say) => check(say, { results: [result], language }).some(({ type }) => type === "struck"))
+        .map((say) => ({ result, say })),
+    ),
+  );
   assert.deepEqual(wrong, []);
 });
 

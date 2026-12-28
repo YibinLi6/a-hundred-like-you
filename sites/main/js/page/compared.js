@@ -39,12 +39,20 @@ const LINES = 4;
 
 /** Some people side by side, nobody in front of anybody else. Each row lets its colours shine through them. With `sex` they are all women, or men. */
 function outlines(count, sex) {
-  const cell = 14, tall = 36, pen = new SvgPen(cell * count, tall, { digits: 1 }), colours = { ...SCENES.arrive, ground: "none", quiet: "#000" };
-  cast(undefined, sex).slice(0, count).forEach((who, i) => drawPerson(pen, { who, pose: "stand", x: (i + 0.5) * cell, y: tall - 1, size: 33, quiet: true, colours }));
+  const cell = 14,
+    tall = 36,
+    pen = new SvgPen(cell * count, tall, { digits: 1 }),
+    colours = { ...SCENES.arrive, ground: "none", quiet: "#000" };
+  cast(undefined, sex)
+    .slice(0, count)
+    .forEach((who, i) =>
+      drawPerson(pen, { who, pose: "stand", x: (i + 0.5) * cell, y: tall - 1, size: 33, quiet: true, colours }),
+    );
   return `url("data:image/svg+xml,${encodeURIComponent(pen.toString())}")`;
 }
 
-const sameGroup = (one, other) => JSON.stringify(Object.entries(one).sort()) === JSON.stringify(Object.entries(other).sort());
+const sameGroup = (one, other) =>
+  JSON.stringify(Object.entries(one).sort()) === JSON.stringify(Object.entries(other).sort());
 
 const asGroup = (question, answer, { step }) => ({ step, said: sayGroup(question, answer, step) });
 
@@ -52,82 +60,174 @@ const asGroup = (question, answer, { step }) => ({ step, said: sayGroup(question
 export async function compared(page, { part, title, body, stage }) {
   await addStyles("css/compare.css");
   const { visit } = page;
-  const about = el("p", { class: "t-label" }), rows = el("ol", { class: "sets" }), honest = el("p", { class: "t-head" }), small = el("p", { class: "small" }), others = el("p", { class: "by" });
-  for (const [name, sex] of [["--people"], ["--woman", "woman"], ["--man", "man"]]) body.style.setProperty(name, outlines(100 / LINES, sex));
+  const about = el("p", { class: "t-label" }),
+    rows = el("ol", { class: "sets" }),
+    honest = el("p", { class: "t-head" }),
+    small = el("p", { class: "small" }),
+    others = el("p", { class: "by" });
+  for (const [name, sex] of [["--people"], ["--woman", "woman"], ["--man", "man"]])
+    body.style.setProperty(name, outlines(100 / LINES, sex));
   // They come in when somebody can see them, or is there with the Tab key.
   const seen = () => rows.classList.add("seen");
-  new IntersectionObserver(([{ isIntersecting }]) => { if (isIntersecting) seen(); }, { rootMargin: "0% 0% -20%" }).observe(rows);
+  new IntersectionObserver(
+    ([{ isIntersecting }]) => {
+      if (isIntersecting) seen();
+    },
+    { rootMargin: "0% 0% -20%" },
+  ).observe(rows);
   rows.addEventListener("focusin", seen);
 
   /** What stands there now: what somebody has tapped on, or what the guide has counted, or else what each answer begins with. */
   function wanted(question, shown) {
-    const { open } = visit.comparison, hasWhy = Boolean(shown.answer.steps[shown.step]);
-    const isThere = open?.question === question.id && (open.match || (open.by === WHY ? hasWhy : visit.comparison.canCount(question, open.by)));
+    const { open } = visit.comparison,
+      hasWhy = Boolean(shown.answer.steps[shown.step]);
+    const isThere =
+      open?.question === question.id &&
+      (open.match || (open.by === WHY ? hasWhy : visit.comparison.canCount(question, open.by)));
     return isThere ? open : { by: hasWhy ? WHY : AGE };
   }
 
   /** The rows as they are shown: [{ name, step, tap?, isOn }]. `unknown`, for the ages, is of how many of 100 people the files don't tell it. */
   async function read(question, shown, { by, match, ofAll }) {
-    const { answer, step, group } = shown, mine = group === "everyone" || ofAll ? null : answer.steps[step];
+    const { answer, step, group } = shown,
+      mine = group === "everyone" || ofAll ? null : answer.steps[step];
     if (by === AGE && !match) {
       const { ages, unknown } = await visit.count.ages(question.id, mine?.match ?? {});
       return { unknown, all: ages.map((one, i) => ({ name: AGED[i], step: one.people ? one : null })) };
     }
-    const all = visit.comparison.rows(question, { by, match, ofAll }), isSingle = by === WHY && !match && all.length === 2;
+    const all = visit.comparison.rows(question, { by, match, ofAll }),
+      isSingle = by === WHY && !match && all.length === 2;
     const nameOf = (row) => {
       if (row.isEveryone) return capital(t`everyone`);
       const who = capital(groupOf(question, row));
-      if (by === WHY || match) return !row.isTheirs ? who : isSingle ? forWhom(t`${who}, like you`, page.whose) : page.whose ? t`Like your ${t(page.whose)}` : t`People like you`;
-      return by === "now" ? t(question.answers[question.levels.indexOf(row.match.now)]) : capital(groupOf(question, { match: { [by]: row.match[by] } }));
+      if (by === WHY || match)
+        return !row.isTheirs
+          ? who
+          : isSingle
+            ? forWhom(t`${who}, like you`, page.whose)
+            : page.whose
+              ? t`Like your ${t(page.whose)}`
+              : t`People like you`;
+      return by === "now"
+        ? t(question.answers[question.levels.indexOf(row.match.now)])
+        : capital(groupOf(question, { match: { [by]: row.match[by] } }));
     };
     return { all: all.map((row) => ({ ...row, name: nameOf(row), canStand: Boolean(row.step?.hundred) })) };
   }
 
   /** One group: its name, its number and its hundred. */
   function draw({ name, step, match = {}, tap, isOn }, i, hasFew) {
-    if (!step) return el("li", { class: "few" }, el("div", { class: "set" }, el("span", { class: "name" }, name), " ", el("span", { class: "size" }, t`Fewer than ${ENOUGH_PEOPLE} people`)));
-    const of100 = ofHundred(step.share), { text } = inFigures(of100), size = hasFew && sayPeople(step);
+    if (!step)
+      return el(
+        "li",
+        { class: "few" },
+        el(
+          "div",
+          { class: "set" },
+          el("span", { class: "name" }, name),
+          " ",
+          el("span", { class: "size" }, t`Fewer than ${ENOUGH_PEOPLE} people`),
+        ),
+      );
+    const of100 = ofHundred(step.share),
+      { text } = inFigures(of100),
+      size = hasFew && sayPeople(step);
     const looks = [
-      el("span", { class: "name" }, name, size && el("span", { class: "size" }, " ", size)), " ", el("b", { class: of100 % 100 === 0 && "wordy" }, text),
-      el("span", { class: "side-by-side" }, Array.from({ length: LINES }, () => el("i"))),
+      el("span", { class: "name" }, name, size && el("span", { class: "size" }, " ", size)),
+      " ",
+      el("b", { class: of100 % 100 === 0 && "wordy" }, text),
+      el(
+        "span",
+        { class: "side-by-side" },
+        Array.from({ length: LINES }, () => el("i")),
+      ),
     ];
     const said = t`${name}: ${text} of 100`; // "Everyone 30" could be thirty of them
-    const set = tap ? el("button", { class: "set", type: "button", "aria-pressed": String(isOn), onClick: tap }, looks) : el("div", { class: "set" }, el("span", { class: "ears" }, together(t`${said}.`, size)), el("div", { "aria-hidden": "true" }, looks));
+    const set = tap
+      ? el("button", { class: "set", type: "button", "aria-pressed": String(isOn), onClick: tap }, looks)
+      : el(
+          "div",
+          { class: "set" },
+          el("span", { class: "ears" }, together(t`${said}.`, size)),
+          el("div", { "aria-hidden": "true" }, looks),
+        );
     if (tap) label(set, "aria-label", said);
-    return el("li", { style: { "--i": i, "--n": of100, ...(match.sex && { "--people": `var(--${match.sex})` }) } }, set);
+    return el(
+      "li",
+      { style: { "--i": i, "--n": of100, ...(match.sex && { "--people": `var(--${match.sex})` }) } },
+      set,
+    );
   }
 
-  const titleOf = (shown, { by, match }) => (match ? t`How was it for others?` : by === WHY ? firstTitle(page, shown) : fromMe(COUNTED_BY[by][0], page.whose));
+  const titleOf = (shown, { by, match }) =>
+    match ? t`How was it for others?` : by === WHY ? firstTitle(page, shown) : fromMe(COUNTED_BY[by][0], page.whose);
 
-  let run = 0, last = "";
+  let run = 0,
+    last = "";
   /** Writes everything anew. `isWaiting` only keeps the room for what will stand there. */
   function write(question, staged, shown, { by, match, ofAll }, { all, unknown }, isWaiting = false) {
     const { answer, step, group } = shown;
-    const isLikeYou = group !== "everyone" && !ofAll && by !== WHY && !match && (by === AGE || Object.keys(answer.steps[step]?.match ?? {}).some((fact) => fact !== by));
-    const isOn = (row) => (staged ? sameGroup(staged.step.match, row.match ?? {}) : group === "everyone" ? Boolean(row.isEveryone) : Boolean(row.isTheirs));
+    const isLikeYou =
+      group !== "everyone" &&
+      !ofAll &&
+      by !== WHY &&
+      !match &&
+      (by === AGE || Object.keys(answer.steps[step]?.match ?? {}).some((fact) => fact !== by));
+    const isOn = (row) =>
+      staged
+        ? sameGroup(staged.step.match, row.match ?? {})
+        : group === "everyone"
+          ? Boolean(row.isEveryone)
+          : Boolean(row.isTheirs);
     const tap = (row) => () => {
       if (row.isEveryone || row.isTheirs) visit.choose(question.id, row.isEveryone ? "everyone" : step);
       stage(row.isEveryone || row.isTheirs ? null : asGroup(question, answer, row));
     };
-    const isAges = by === AGE && !match, hasFew = all.some((row) => row.step && row.step.people < FEW);
+    const isAges = by === AGE && !match,
+      hasFew = all.some((row) => row.step && row.step.people < FEW);
     body.classList.toggle("to-come", isWaiting);
     fill(title, titleOf(shown, { by, match }));
     fill(about, isLikeYou && forWhom(t`People like you otherwise`, page.whose));
     const now = JSON.stringify([question.id, by, match, isLikeYou]);
     if (now !== last) rows.classList.remove("seen"); // so they come in once more
     last = isWaiting ? "" : now;
-    fill(rows, all.map((row, i) => draw({ ...row, tap: row.canStand && tap(row), isOn: isOn(row) }, i, hasFew || isAges)));
-    const isWhy = by === WHY && !match, chance = t`With few people, chance can change a number a lot.`;
-    const noCause = NO_CAUSE[apart(all.flatMap((row) => row.step ?? []))], cause = isWhy && isAnother(shown) ? t`Nobody can say what caused it.` : t`Nobody can say what caused the difference.`;
-    fill(honest, el("span", {}, noCause ?? (isAges ? chance : cause)), (isWhy || match) && all.length > 2 && [" ", el("span", {}, t`Compare each row with the first one.`)]);
-    const source = isAges && together(t`These four are counted from NHS England's files, not by the desks.`, t`For ${unknown} of 100 people with ${NEW_JOINT[question.joint]}, the files don't tell the age.`);
+    fill(
+      rows,
+      all.map((row, i) => draw({ ...row, tap: row.canStand && tap(row), isOn: isOn(row) }, i, hasFew || isAges)),
+    );
+    const isWhy = by === WHY && !match,
+      chance = t`With few people, chance can change a number a lot.`;
+    const noCause = NO_CAUSE[apart(all.flatMap((row) => row.step ?? []))],
+      cause =
+        isWhy && isAnother(shown) ? t`Nobody can say what caused it.` : t`Nobody can say what caused the difference.`;
+    fill(
+      honest,
+      el("span", {}, noCause ?? (isAges ? chance : cause)),
+      (isWhy || match) && all.length > 2 && [" ", el("span", {}, t`Compare each row with the first one.`)],
+    );
+    const source =
+      isAges &&
+      together(
+        t`These four are counted from NHS England's files, not by the desks.`,
+        t`For ${unknown} of 100 people with ${NEW_JOINT[question.joint]}, the files don't tell the age.`,
+      );
     const hasChance = hasFew && (noCause || !isAges); // or the line above has said it already
     fill(small, (hasChance || source) && together(hasChance && chance, source));
-    const more = [...question.traits, AGE].filter((fact) => (fact !== by || match) && visit.comparison.canCount(question, fact));
-    const words = (text, what) => el("button", { class: "words", type: "button", onClick: () => count({ question: question.id, by: what }) }, text);
-    fill(others, answer.steps[step] && !isWhy && words(firstTitle(page, shown), WHY), more.length > 0 && el("span", {}, t`Count again by`), more.map((fact) => words(COUNTED_BY[fact][1], fact)));
+    const more = [...question.traits, AGE].filter(
+      (fact) => (fact !== by || match) && visit.comparison.canCount(question, fact),
+    );
+    const words = (text, what) =>
+      el("button", { class: "words", type: "button", onClick: () => count({ question: question.id, by: what }) }, text);
+    fill(
+      others,
+      answer.steps[step] && !isWhy && words(firstTitle(page, shown), WHY),
+      more.length > 0 && el("span", {}, t`Count again by`),
+      more.map((fact) => words(COUNTED_BY[fact][1], fact)),
+    );
     if (!rows.isConnected) fill(body, about, rows, honest, small, others);
-    requestAnimationFrame(() => { if (rows.offsetParent && rows.getBoundingClientRect().top < innerHeight * 0.8) seen(); });
+    requestAnimationFrame(() => {
+      if (rows.offsetParent && rows.getBoundingClientRect().top < innerHeight * 0.8) seen();
+    });
   }
 
   return {
@@ -138,9 +238,21 @@ export async function compared(page, { part, title, body, stage }) {
     },
     /** `staged` is the group of other people who stand on the stage, or null. */
     async draw(question, staged) {
-      const mine = ++run, shown = visit.shown(question.id), view = wanted(question, shown);
+      const mine = ++run,
+        shown = visit.shown(question.id),
+        view = wanted(question, shown);
       const coming = read(question, shown, view);
-      if (!rows.isConnected && view.by === AGE && !view.match) keepingPlace(part, () => write(question, staged, shown, view, { all: AGED.map((name, i) => ({ name, step: { people: FEW, share: (i + 1) / 10 } })), unknown: 10 }, true));
+      if (!rows.isConnected && view.by === AGE && !view.match)
+        keepingPlace(part, () =>
+          write(
+            question,
+            staged,
+            shown,
+            view,
+            { all: AGED.map((name, i) => ({ name, step: { people: FEW, share: (i + 1) / 10 } })), unknown: 10 },
+            true,
+          ),
+        );
       const told = await coming;
       if (mine !== run) return;
       body.removeAttribute("aria-busy");

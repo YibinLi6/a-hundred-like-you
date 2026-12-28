@@ -22,8 +22,18 @@ export function unknownAnswers(catalogue, questions, sheet) {
     const answers = valuesIn(sheet, [column]).filter(({ value }) => known.has(value) || !none.has(value));
     const others = answers.filter(({ value }) => !known.has(value));
     if (others.length === 0) return [];
-    const unknown = total(others), people = total(answers);
-    return [{ column, unknown, people, example: others[0].value, known: [...known], isTooMany: unknown * 100 > people * MOST_UNKNOWN }];
+    const unknown = total(others),
+      people = total(answers);
+    return [
+      {
+        column,
+        unknown,
+        people,
+        example: others[0].value,
+        known: [...known],
+        isTooMany: unknown * 100 > people * MOST_UNKNOWN,
+      },
+    ];
   });
 }
 
@@ -40,7 +50,9 @@ export function missingYes(catalogue, questions, sheet) {
   const none = noAnswerIn(catalogue);
   return [...names].flatMap((name) => {
     const { countOf, equals } = catalogue.traits[name];
-    const said = valuesIn(sheet, countOf).map(({ value }) => value).filter((value) => !none.has(value));
+    const said = valuesIn(sheet, countOf)
+      .map(({ value }) => value)
+      .filter((value) => !none.has(value));
     return said.length === 0 || said.includes(equals) ? [] : [{ name, columns: countOf.length, equals, said }];
   });
 }

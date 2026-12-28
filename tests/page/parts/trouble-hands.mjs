@@ -15,7 +15,10 @@ const sayBox = (page) => page.locator("#say").inputValue();
 /** Holds back what matches until open() is called. */
 async function late(page, matches) {
   const { open, step } = gate();
-  await page.route(matches, async (route) => { await step(); await route.continue().catch(() => {}); });
+  await page.route(matches, async (route) => {
+    await step();
+    await route.continue().catch(() => {});
+  });
   return open;
 }
 /** Keeps a key down for so many repeats, as a keyboard does it. */
@@ -48,11 +51,15 @@ export function troubleHands(world) {
   // On a slow line the old page lives for seconds after "Clear it". A desk that answered then once made it write the
   // whole visit down again, for the next person at this computer.
   test("what somebody has cleared stays cleared, also when a desk answers late", async (t) => {
-    const { main, desks } = world.sites.origins, places = Object.values(desks);
+    const { main, desks } = world.sites.origins,
+      places = Object.values(desks);
     let desksAnswer;
     const page = await openPage(t, world.sites, {
-      kept: visitWith(GOALS), place: { scene: "sheet" },
-      before: async (page) => { desksAnswer = await late(page, (url) => places.includes(url.origin) && url.pathname.endsWith(".bin")); },
+      kept: visitWith(GOALS),
+      place: { scene: "sheet" },
+      before: async (page) => {
+        desksAnswer = await late(page, (url) => places.includes(url.origin) && url.pathname.endsWith(".bin"));
+      },
     });
     await scene(page, "sheet");
     const pageComes = await late(page, `${main}/`);
@@ -64,17 +71,24 @@ export function troubleHands(world) {
     await page.waitForURL(`${main}/`);
     await ready(page);
     assert.equal(await page.locator("#again").isVisible(), false);
-    assert.doesNotMatch(await page.evaluate(() => JSON.stringify(sessionStorage)), /sleep through the night|knee-kneel/);
+    assert.doesNotMatch(
+      await page.evaluate(() => JSON.stringify(sessionStorage)),
+      /sleep through the night|knee-kneel/,
+    );
   });
 
   test("figures that come late change nothing for somebody who has gone on meanwhile", async (t) => {
     let desksAnswer;
-    const before = async (page) => { desksAnswer = await late(page, (url) => url.pathname.endsWith("/knee-kneel.bin")); };
+    const before = async (page) => {
+      desksAnswer = await late(page, (url) => url.pathname.endsWith("/knee-kneel.bin"));
+    };
     // The questions: how many said the same about kneeling is not for somebody who has just said how they sleep.
     const kept = visitWith(GOALS);
     kept.visit.taps = [];
     const asked = await openPage(t, world.sites, { kept, place: { scene: "about" }, before });
-    const nth = (n) => asked.waitForFunction((n) => document.querySelector("#about .nth").textContent.startsWith(n), `${n} of`), same = () => textOf(asked, "#about .same");
+    const nth = (n) =>
+        asked.waitForFunction((n) => document.querySelector("#about .nth").textContent.startsWith(n), `${n} of`),
+      same = () => textOf(asked, "#about .same");
     await answerWith(asked);
     await nth(2);
     await answerWith(asked);
@@ -86,16 +100,20 @@ export function troubleHands(world) {
     assert.equal(await same(), said);
 
     // The pain, after a reload: somebody says how bad it is, and reads the page for the appointment before the figures are there.
-    const page = await openPage(t, world.sites, { kept: visitWith(GOALS), place: { scene: "answer", question: "knee-kneel", view: "pain" }, before });
+    const page = await openPage(t, world.sites, {
+      kept: visitWith(GOALS),
+      place: { scene: "answer", question: "knee-kneel", view: "pain" },
+      before,
+    });
     await page.locator("#pain .degrees button").first().click();
     await goTo(page, { scene: "sheet" });
     await scene(page, "sheet");
     const top = () => page.evaluate(() => scrollY);
     await page.evaluate(() => scrollTo({ top: 200, behavior: "instant" }));
-    assert.ok(await top() > 0, "there is nothing to scroll");
+    assert.ok((await top()) > 0, "there is nothing to scroll");
     desksAnswer();
     await page.waitForTimeout(1500);
-    assert.ok(await top() > 0, "it was sent back to the top");
+    assert.ok((await top()) > 0, "it was sent back to the top");
   });
 
   // The browser keeps every step of a visit that was cleared. Back once led to "Can you kneel down and get up again
@@ -105,7 +123,12 @@ export function troubleHands(world) {
     while (await page.locator("#about").isVisible()) {
       const title = await titleOf(page);
       await page.getByRole("button", { name: "Skip this one" }).press("Enter");
-      await page.waitForFunction((title) => document.querySelector("#about").hidden || document.querySelector("#about h1").innerText.replace(/\s+/g, " ").trim() !== title, title);
+      await page.waitForFunction(
+        (title) =>
+          document.querySelector("#about").hidden ||
+          document.querySelector("#about h1").innerText.replace(/\s+/g, " ").trim() !== title,
+        title,
+      );
     }
     await answered(page);
     await page.getByRole("button", { name: "Make a page for my appointment" }).first().click();
@@ -143,7 +166,8 @@ export function troubleHands(world) {
   // They see a mistake, go back and correct it. The page once said "Please wait a moment, or press Stop", with no Stop on
   // that screen, and then took them to the list of what they had written first.
   test("whoever goes back while the AI reads can change their words and send them", async (t) => {
-    const words = "I want to plant my primroses again, it is my hip", better = "I want to kneel and plant my primroses again, it is my knee";
+    const words = "I want to plant my primroses again, it is my hip",
+      better = "I want to kneel and plant my primroses again, it is my knee";
     const { page, open } = await whileReading(t, world, words);
     await page.goBack();
     await scene(page, "arrive");
@@ -183,13 +207,19 @@ export function troubleHands(world) {
     await scene(page, "heard");
     assert.equal(await page.locator("dialog[open]").count(), 0);
     await page.locator("#guide:not(.busy)").waitFor();
-    assert.equal(world.sites.model.askedAbout(words).filter(({ tools }) => tools.includes("website_find_evidence")).length, 0);
+    assert.equal(
+      world.sites.model.askedAbout(words).filter(({ tools }) => tools.includes("website_find_evidence")).length,
+      0,
+    );
   });
 
   test("whoever stops the guide in its own box finds the words there again", async (t) => {
     const words = "And what about the stairs in my daughter's house?";
     world.sites.model.when(words, gate().step);
-    const page = await openPage(t, world.sites, { kept: visitWith(GOALS), place: { scene: "answer", question: "knee-kneel" } });
+    const page = await openPage(t, world.sites, {
+      kept: visitWith(GOALS),
+      place: { scene: "answer", question: "knee-kneel" },
+    });
     await answered(page);
     await writeBelow(page, words);
     await page.getByRole("button", { name: "Please stop" }).click();
@@ -199,9 +229,13 @@ export function troubleHands(world) {
   // They write on while the guide is at work. When its answer brought another scene, the cursor once went to the heading,
   // and the rest of their words went nowhere.
   test("whoever writes on while the guide answers keeps the cursor", async (t) => {
-    const words = "I also want to climb the stairs at my sister's again", { open, step } = gate();
+    const words = "I also want to climb the stairs at my sister's again",
+      { open, step } = gate();
     world.sites.model.when(words, step);
-    const page = await openPage(t, world.sites, { kept: visitWith(GOALS), place: { scene: "answer", question: "knee-kneel" } });
+    const page = await openPage(t, world.sites, {
+      kept: visitWith(GOALS),
+      place: { scene: "answer", question: "knee-kneel" },
+    });
     await answered(page);
     await writeBelow(page, words);
     await page.locator("#guide.busy").waitFor();
@@ -231,7 +265,10 @@ export function troubleHands(world) {
   // that off and says nothing, and then the page counts people for something else.
   test("a text that is too long for the box says that its end is missing", async (t) => {
     const page = await openPage(t, world.sites, { permissions: ["clipboard-read", "clipboard-write"] });
-    await page.evaluate((words) => navigator.clipboard.writeText(words), `${"My knee has hurt since the summer. ".repeat(60)}I want to climb the stairs again.`);
+    await page.evaluate(
+      (words) => navigator.clipboard.writeText(words),
+      `${"My knee has hurt since the summer. ".repeat(60)}I want to climb the stairs again.`,
+    );
     await page.locator("#say").focus();
     await page.keyboard.press("ControlOrMeta+V");
     assert.equal((await sayBox(page)).length, 2000);
@@ -240,8 +277,15 @@ export function troubleHands(world) {
 
   // That line once came up below the edge of a small phone's window, where nobody sees it.
   test("on a small phone the line about a text that is too long is in sight, and so is the button", async (t) => {
-    const page = await openPage(t, world.sites, { width: 360, height: 640, permissions: ["clipboard-read", "clipboard-write"] });
-    await page.evaluate((words) => navigator.clipboard.writeText(words), "My knee has hurt since the summer. ".repeat(60));
+    const page = await openPage(t, world.sites, {
+      width: 360,
+      height: 640,
+      permissions: ["clipboard-read", "clipboard-write"],
+    });
+    await page.evaluate(
+      (words) => navigator.clipboard.writeText(words),
+      "My knee has hurt since the summer. ".repeat(60),
+    );
     await page.locator("#say").focus();
     await page.keyboard.press("ControlOrMeta+V");
     await page.locator("#say-long").waitFor();
@@ -266,7 +310,10 @@ export function troubleHands(world) {
     }
     await answered(page);
     await page.getByRole("button", { name: "Make a page for my appointment" }).first().click();
-    assert.match(await textOf(page, "#sheet .paper"), /About a new hip .* Put on my own socks or tights \d+ of 100 people/);
+    assert.match(
+      await textOf(page, "#sheet .paper"),
+      /About a new hip .* Put on my own socks or tights \d+ of 100 people/,
+    );
     await page.getByRole("button", { name: "Change something" }).click();
     await scene(page, "heard");
     assert.deepEqual(await page.locator("#heard .band h2").allInnerTexts(), ["Put on my own socks or tights"]);
@@ -290,18 +337,23 @@ export function troubleHands(world) {
 
   test("whoever scrolls down while the phone is busy finds everything there", async (t) => {
     /** Tells of what has come into sight, and gone out of it, a moment later and all at once. */
-    const busy = (page) => page.addInitScript(() => {
-      globalThis.IntersectionObserver = class extends IntersectionObserver {
-        constructor(tell, options) {
-          const changes = [];
-          super((some, watch) => {
-            if (!changes.length) setTimeout(() => tell(changes.splice(0), watch), 2500);
-            changes.push(...some);
-          }, options);
-        }
-      };
+    const busy = (page) =>
+      page.addInitScript(() => {
+        globalThis.IntersectionObserver = class extends IntersectionObserver {
+          constructor(tell, options) {
+            const changes = [];
+            super((some, watch) => {
+              if (!changes.length) setTimeout(() => tell(changes.splice(0), watch), 2500);
+              changes.push(...some);
+            }, options);
+          }
+        };
+      });
+    const near = await openPage(t, world.sites, {
+      before: busy,
+      kept: visitWith(["knee-kneel"], { words: ["I live near Derby and want to kneel again"] }),
+      place: { scene: "answer", question: "knee-kneel" },
     });
-    const near = await openPage(t, world.sites, { before: busy, kept: visitWith(["knee-kneel"], { words: ["I live near Derby and want to kneel again"] }), place: { scene: "answer", question: "knee-kneel" } });
     await near.locator("#hospital input").scrollIntoViewIfNeeded();
     await near.getByRole("group", { name: "Hospitals" }).getByRole("button").nth(1).waitFor();
     const how = await openPage(t, world.sites, { before: busy });
@@ -317,12 +369,13 @@ export function troubleHands(world) {
     await answered(page);
     await page.getByRole("button", { name: "Make a page for my appointment" }).first().click();
     await scene(page, "sheet");
-    const rush = (way) => page.evaluate(async (way) => {
-      for (let i = 0; i < 3; i += 1) {
-        history[way]();
-        await new Promise((go) => setTimeout(go, 20));
-      }
-    }, way);
+    const rush = (way) =>
+      page.evaluate(async (way) => {
+        for (let i = 0; i < 3; i += 1) {
+          history[way]();
+          await new Promise((go) => setTimeout(go, 20));
+        }
+      }, way);
     for (let round = 0; round < 3; round += 1) {
       await rush("back");
       await scene(page, "heard");

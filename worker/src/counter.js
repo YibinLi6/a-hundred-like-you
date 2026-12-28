@@ -15,7 +15,8 @@ export class DayCounter {
     const { spent, date, wants, limit } = await request.json();
     // Nothing waits from here on, so no other copy comes in between.
     const day = new Date().toISOString().slice(0, 10); // it begins at 00:00 UTC, like Cloudflare's
-    const last = this.#kept.get("day"), sum = last?.day === day ? last.used : 0;
+    const last = this.#kept.get("day"),
+      sum = last?.day === day ? last.used : 0;
     const isTooLate = spent < 0 && date !== day; // a guess of yesterday was too high. That leaves no more for today
     let used = isTooLate ? sum : Math.max(0, sum + spent);
     const fits = used + wants <= limit;

@@ -23,7 +23,10 @@ async function visitorKey(request, salt) {
 export async function tooFast(request, env, bytes) {
   if (!env.RATE_LIMITER) return false;
   try {
-    const { success } = await env.RATE_LIMITER.limit({ key: await visitorKey(request, env.RATE_SALT || ""), delta: Math.ceil(bytes / PART) });
+    const { success } = await env.RATE_LIMITER.limit({
+      key: await visitorKey(request, env.RATE_SALT || ""),
+      delta: Math.ceil(bytes / PART),
+    });
     return !success;
   } catch {
     return false; // a broken counter must not shut every visitor out

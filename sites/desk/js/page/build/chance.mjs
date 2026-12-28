@@ -7,18 +7,20 @@
 import { ofHundred } from "../../../../../kit/lib/answer.js";
 
 /** Of 100 hospitals of the same size, chance alone puts 95 into the range that we show. */
-export const SHOWN = .95;
+export const SHOWN = 0.95;
 /**
  * Outside this one, chance alone hardly explains a figure. Statisticians take a limit as wide as this
  * when they look at many hospitals together, because chance puts some of them outside a narrow one.
  */
-const FAR = .998;
+const FAR = 0.998;
 
 /** How often each number from 0 to `people` comes out if everybody says yes with the chance `share`. */
 export function chances(people, share) {
-  if (share <= 0 || share >= 1) return Array.from({ length: people + 1 }, (_, yes) => Number(yes === (share <= 0 ? 0 : people)));
+  if (share <= 0 || share >= 1)
+    return Array.from({ length: people + 1 }, (_, yes) => Number(yes === (share <= 0 ? 0 : people)));
   // From the likeliest number outwards, so that the many tiny ones can't spoil the others.
-  const likeliest = Math.floor((people + 1) * share), odds = share / (1 - share);
+  const likeliest = Math.floor((people + 1) * share),
+    odds = share / (1 - share);
   const often = new Array(people + 1).fill(0);
   often[likeliest] = 1;
   for (let yes = likeliest; yes < people; yes += 1) often[yes + 1] = (often[yes] * odds * (people - yes)) / (yes + 1);
@@ -30,7 +32,8 @@ export function chances(people, share) {
 /** The numbers between which chance puts a figure this often. On each side no more than half of the rest lies outside. */
 export function reach(often, within) {
   const rest = (1 - within) / 2;
-  let low = 0, high = often.length - 1;
+  let low = 0,
+    high = often.length - 1;
   for (let below = often[low]; below < rest; below += often[low]) low += 1;
   for (let above = often[high]; above <= rest; above += often[high]) high -= 1;
   return { low, high };
@@ -50,9 +53,11 @@ export function reach(often, within) {
  *     says how often chance alone would put a figure "outside" (or further), and how often "far"
  */
 export function besideChance({ people, can, usual }) {
-  const often = chances(people, usual / people), of100 = (yes) => ofHundred(yes / people);
+  const often = chances(people, usual / people),
+    of100 = (yes) => ofHundred(yes / people);
   const [shown, far] = [SHOWN, FAR].map((within) => {
-    const { low, high } = reach(often, within), range = { low: of100(low), high: of100(high) };
+    const { low, high } = reach(often, within),
+      range = { low: of100(low), high: of100(high) };
     const isOut = (yes) => of100(yes) < range.low || of100(yes) > range.high;
     return { ...range, isOut, byChance: often.reduce((sum, one, yes) => sum + (isOut(yes) ? one : 0), 0) };
   });

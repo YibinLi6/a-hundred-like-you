@@ -14,7 +14,10 @@ export const RISKS = "risks";
 const NO_PAIN = "4";
 
 /** The goals on the sheet. Those without a number come last. */
-const goalsOf = (visit) => visit.goals.filter(({ state }) => state !== "dropped").sort((one, other) => (one.question === null) - (other.question === null));
+const goalsOf = (visit) =>
+  visit.goals
+    .filter(({ state }) => state !== "dropped")
+    .sort((one, other) => (one.question === null) - (other.question === null));
 
 /** How many had less pain than before, and how many had more. False when nobody said. */
 function changeOf(question, change) {
@@ -26,8 +29,12 @@ function changeOf(question, change) {
 export function figure(visit, question, whose) {
   const answer = visit.shown(question.id)?.answer;
   if (!answer?.everyone.people) return null;
-  const mine = sayAnswer(question, answer), group = answer.steps[answer.chosen] ?? answer.everyone;
-  const all = answer.chosen === "everyone" ? "" : mine.close || t`Of everyone, it was ${sayAnswer(question, { ...answer, chosen: "everyone" }).number}.`;
+  const mine = sayAnswer(question, answer),
+    group = answer.steps[answer.chosen] ?? answer.everyone;
+  const all =
+    answer.chosen === "everyone"
+      ? ""
+      : mine.close || t`Of everyone, it was ${sayAnswer(question, { ...answer, chosen: "everyone" }).number}.`;
   const hadPain = question.id.endsWith("-pain") && answer.about.now !== NO_PAIN;
   return {
     counted: Math.round(group.share * 100),
@@ -56,19 +63,47 @@ const EVERYONE = { knee: t`Everyone with a new knee`, hip: t`Everyone with a new
  * can be several. `whose` says for whom the sheet is, as page.whose does: "mum", or null.
  */
 export function linesOf(visit, whose) {
-  const goals = goalsOf(visit), { questions, more, language } = visit.sheet, { code } = spokenNow(), lines = [];
+  const goals = goalsOf(visit),
+    { questions, more, language } = visit.sheet,
+    { code } = spokenNow(),
+    lines = [];
   for (const one of [...questions, ...more]) {
-    const { id, kind, goal, source } = one, on = questions.includes(one), isEnglish = one.ask === one.askEn;
-    const askEn = inEnglish(fromMe(one.askEn, whose)), ask = isEnglish ? askEn : language === code ? String(fromMe(ours(one.ask), whose)) : one.ask;
+    const { id, kind, goal, source } = one,
+      on = questions.includes(one),
+      isEnglish = one.ask === one.askEn;
+    const askEn = inEnglish(fromMe(one.askEn, whose)),
+      ask = isEnglish ? askEn : language === code ? String(fromMe(ours(one.ask), whose)) : one.ask;
     const card = visit.cards.find(({ ref }) => ref === source);
     const same = kind === "goal" && lines.find((line) => line.kind === kind && line.ask === ask && line.on === on);
     if (same) {
       same.ids.push(id);
       same.goals.push(goal);
-    } else lines.push({ id, ids: [id], kind, on, goals: goal ? [goal] : [], ask, askEn, lang: isEnglish ? "en" : language, card: card ? cardFor(card, visit.joint) : null });
+    } else
+      lines.push({
+        id,
+        ids: [id],
+        kind,
+        on,
+        goals: goal ? [goal] : [],
+        ask,
+        askEn,
+        lang: isEnglish ? "en" : language,
+        card: card ? cardFor(card, visit.joint) : null,
+      });
   }
-  const wish = new Map(visit.snapshot().sheet.wishes).get(RISKS), risks = fromMe(SAY.risks, whose);
-  lines.push({ id: RISKS, ids: [RISKS], kind: RISKS, on: wish !== false, goals: [], ask: String(risks), askEn: inEnglish(risks), lang: code, card: null });
+  const wish = new Map(visit.snapshot().sheet.wishes).get(RISKS),
+    risks = fromMe(SAY.risks, whose);
+  lines.push({
+    id: RISKS,
+    ids: [RISKS],
+    kind: RISKS,
+    on: wish !== false,
+    goals: [],
+    ask: String(risks),
+    askEn: inEnglish(risks),
+    lang: code,
+    card: null,
+  });
 
   const nameOf = (id) => {
     const { question } = goals.find((goal) => goal.id === id);
@@ -76,10 +111,16 @@ export function linesOf(visit, whose) {
   };
   for (const line of lines) {
     const names = line.goals.map(nameOf).filter(Boolean);
-    line.topic = names.length > 2 ? t`All of these` : names.length > 0 ? capital(names.reduce((all, name) => t`${all}, ${name}`)) : LOOSE[line.kind] ?? t`Also`;
+    line.topic =
+      names.length > 2
+        ? t`All of these`
+        : names.length > 0
+          ? capital(names.reduce((all, name) => t`${all}, ${name}`))
+          : (LOOSE[line.kind] ?? t`Also`);
   }
   // First what is about the goals themselves, then what belongs to each, then the rest.
-  const place = ({ kind, goals: [first] }) => (kind === "goal" ? 0 : first ? 1 + goals.findIndex(({ id }) => id === first) : kind === RISKS ? 90 : 91);
+  const place = ({ kind, goals: [first] }) =>
+    kind === "goal" ? 0 : first ? 1 + goals.findIndex(({ id }) => id === first) : kind === RISKS ? 90 : 91;
   return lines.sort((one, other) => place(one) - place(other));
 }
 
@@ -115,7 +156,9 @@ export const fromWhere = (visit, lines) => ({ sources: sources(lines), looked: o
  * :param whose: for whom it is: "mum", or null for the visitor
  */
 export function saySheet(visit, { lines, known = null, pain = null, whose = null }) {
-  const { joint } = visit, goals = goalsOf(visit), asked = goals.filter(({ question }) => question).map(({ question }) => visit.questions.get(question));
+  const { joint } = visit,
+    goals = goalsOf(visit),
+    asked = goals.filter(({ question }) => question).map(({ question }) => visit.questions.get(question));
   const figures = new Map(asked.map((question) => [question.id, figure(visit, question, whose)]));
   const counted = [...figures.values()].filter(Boolean);
   const all = known && joint && forEveryone(known, joint);
@@ -125,10 +168,22 @@ export function saySheet(visit, { lines, known = null, pain = null, whose = null
     title: fromMe(t`For my appointment`, whose),
     about: ABOUT[joint] ?? t`About a new joint`,
     date: moment(new Date(), { day: "numeric", month: "long", year: "numeric" }),
-    gist: fromMe(counted.length > 0 ? t`What matters to me, and how it went for others after about six months` : t`What matters to me`, whose),
+    gist: fromMe(
+      counted.length > 0
+        ? t`What matters to me, and how it went for others after about six months`
+        : t`What matters to me`,
+      whose,
+    ),
     goals: goals.map(({ quote, question }) => {
       const name = question && t(visit.questions.get(question).name);
-      return { quote: quote && t`“${quote}”`, name, title: quote ? "" : name, figure: figures.get(question) ?? null, closest: (question && onlyClosest(visit.standsFor(question))?.paper) ?? "", uncounted: question ? "" : t`Nobody has counted this, so I am asking you.` };
+      return {
+        quote: quote && t`“${quote}”`,
+        name,
+        title: quote ? "" : name,
+        figure: figures.get(question) ?? null,
+        closest: (question && onlyClosest(visit.standsFor(question))?.paper) ?? "",
+        uncounted: question ? "" : t`Nobody has counted this, so I am asking you.`,
+      };
     }),
     everyone: all && {
       title: EVERYONE[joint],
@@ -139,9 +194,16 @@ export function saySheet(visit, { lines, known = null, pain = null, whose = null
     toAsk: t`What I want to ask`,
     asks: lines.map((line) => ({ ...line, advice: line === advised ? advice(line) : "" })),
     forecast: fromMe(SAY.forecast, whose),
-    key: counted.length === 0 ? "" : counted.some(({ partly }) => partly > 0) ? t`In the drawings, black is the first number, striped the next, and empty the rest.`
-      : t`In the drawings, black is the first number, and empty the rest.`,
-    source: counted.length > 0 ? t`Counted from answers NHS England publishes about first operations ${PERIOD}. Only people who answered both times are in it.` : "",
+    key:
+      counted.length === 0
+        ? ""
+        : counted.some(({ partly }) => partly > 0)
+          ? t`In the drawings, black is the first number, striped the next, and empty the rest.`
+          : t`In the drawings, black is the first number, and empty the rest.`,
+    source:
+      counted.length > 0
+        ? t`Counted from answers NHS England publishes about first operations ${PERIOD}. Only people who answered both times are in it.`
+        : "",
     gone: visit.withdrawnBehind(visit.takenOff).map(sayGone),
     ...fromWhere(visit, lines),
     made: t`Made with A Hundred Like You, ${location.host}.`,
@@ -149,8 +211,9 @@ export function saySheet(visit, { lines, known = null, pain = null, whose = null
 }
 
 /** The same sheet in English, for the surgeon of somebody who reads another language. It has the name of a goal beside the visitor's own words. */
-export const forSurgeon = (says) => inEnglish({
-  ...says,
-  goals: says.goals.map((goal) => ({ ...goal, title: goal.name ?? "", lang: spokenNow().code })),
-  asks: says.asks.map((one) => ({ ...one, ask: one.askEn, lang: "en", advice: "" })),
-});
+export const forSurgeon = (says) =>
+  inEnglish({
+    ...says,
+    goals: says.goals.map((goal) => ({ ...goal, title: goal.name ?? "", lang: spokenNow().code })),
+    asks: says.asks.map((one) => ({ ...one, ask: one.askEn, lang: "en", advice: "" })),
+  });

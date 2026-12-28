@@ -44,14 +44,40 @@ function hospitalSearch(page, { id, onPick }) {
     if (words !== box.value.trim()) return;
     const exact = partners.hospitals(asListed(words));
     const near = exact.length ? exact : nearMisses(words, partners.hospitals());
-    say(near.length === 0 ? t`No hospital here has that name. Try the town, or part of the name.`
-      : exact.length === 0 ? t`Did you mean one of these?`
-      : exact.length > MOST ? t`${exact.length} hospitals fit. Type a little more, or choose one of these.` : "");
-    fill(found, near.slice(0, MOST).map((desk) => el("button", { type: "button", lang: "en", onClick: () => onPick(desk) }, desk.name, " ", el("small", {}, desk.town))));
+    say(
+      near.length === 0
+        ? t`No hospital here has that name. Try the town, or part of the name.`
+        : exact.length === 0
+          ? t`Did you mean one of these?`
+          : exact.length > MOST
+            ? t`${exact.length} hospitals fit. Type a little more, or choose one of these.`
+            : "",
+    );
+    fill(
+      found,
+      near
+        .slice(0, MOST)
+        .map((desk) =>
+          el(
+            "button",
+            { type: "button", lang: "en", onClick: () => onPick(desk) },
+            desk.name,
+            " ",
+            el("small", {}, desk.town),
+          ),
+        ),
+    );
     return said || (exact.length === 1 ? t`1 hospital fits.` : t`${exact.length} hospitals fit.`);
   }
 
-  const element = el("div", { class: "search" }, el("label", { class: "t-label", for: id }, t`Type its name or town`), box, status, found);
+  const element = el(
+    "div",
+    { class: "search" },
+    el("label", { class: "t-label", for: id }, t`Type its name or town`),
+    box,
+    status,
+    found,
+  );
   let typed = 0;
   box.addEventListener("input", async () => {
     clearTimeout(typed);
@@ -59,7 +85,9 @@ function hospitalSearch(page, { id, onPick }) {
     if (news) typed = setTimeout(() => tell(news, () => element.getClientRects().length > 0), TYPED);
   });
   // What is found stands under the box. So the box goes up, or the guide's bar would hide the names.
-  box.addEventListener("focus", () => element.scrollIntoView({ block: "start", behavior: calm() ? "instant" : "smooth" }));
+  box.addEventListener("focus", () =>
+    element.scrollIntoView({ block: "start", behavior: calm() ? "instant" : "smooth" }),
+  );
   return {
     element,
     /** What stands above the names, as plain text. */
@@ -85,7 +113,8 @@ function hospitalSearch(page, { id, onPick }) {
       await look();
       if (!isStill()) return null;
       const names = [...found.children];
-      if (names.length > 0) fill(status, wrote(place), said || (names.length === 1 ? t`Is it this one?` : t`Is it one of these?`));
+      if (names.length > 0)
+        fill(status, wrote(place), said || (names.length === 1 ? t`Is it this one?` : t`Is it one of these?`));
       return names;
     },
   };
@@ -103,20 +132,32 @@ async function named(page) {
 
 export function hospital(page) {
   const { visit } = page;
-  const search = hospitalSearch(page, { id: "hospital-name", onPick(desk) {
-    visit.setHospital(desk.code);
-    name.focus();
-  } });
+  const search = hospitalSearch(page, {
+    id: "hospital-name",
+    onPick(desk) {
+      visit.setHospital(desk.code);
+      name.focus();
+    },
+  });
   const name = el("h3", { class: "t-head", lang: "en", tabindex: "-1" });
   const why = el("p");
   const says = el("div");
   const own = el("div", { class: "own" }, name, why, says);
-  const element = el("section", { class: "part pair", id: "hospital" },
-    el("div", {}, el("h2", { class: "t-title", tabindex: "-1" }, t`Your hospital`), el("p", { class: "t-lead" }, t`See how it went at your hospital. Most have a page here.`)),
-    el("div", {}, search.element, own));
+  const element = el(
+    "section",
+    { class: "part pair", id: "hospital" },
+    el(
+      "div",
+      {},
+      el("h2", { class: "t-title", tabindex: "-1" }, t`Your hospital`),
+      el("p", { class: "t-lead" }, t`See how it went at your hospital. Most have a page here.`),
+    ),
+    el("div", {}, search.element, own),
+  );
   let question = null;
   let guessed = null; // { place, code }: what the visitor wrote, and the hospital the page took from it
-  let near = false, due = false; // whether the part is in sight or nearly, and whether it has something new to say
+  let near = false,
+    due = false; // whether the part is in sight or nearly, and whether it has something new to say
 
   const button = (words, onClick) => el("button", { class: "words", type: "button", onClick }, words);
   function another() {
@@ -136,13 +177,29 @@ export function hospital(page) {
   async function ask(chosen) {
     const asked = question;
     fill(says, el("p", { class: "t-lead" }, t`Asking its desk.`));
-    const told = await visit.showHospital(`${chosen.code}:${question.id}`).catch(() => null) ?? { name: chosen.name, question: question.id, ok: false, reason: "missing" };
+    const told = (await visit.showHospital(`${chosen.code}:${question.id}`).catch(() => null)) ?? {
+      name: chosen.name,
+      question: question.id,
+      ok: false,
+      reason: "missing",
+    };
     const { sentence, here, usual, chance, facts } = await ownWords(page, told);
     if (asked !== question || visit.hospital?.code !== chosen.code) return;
     says.removeAttribute("aria-busy");
     // The large figures are in the sentences, too. A screen reader has them there.
-    fill(says, here && el("div", { class: "beside", "aria-hidden": "true" }, here, usual), el("p", { class: here ? null : "t-sub" }, sentence), chance && el("p", {}, chance), el("p", {}, facts),
-      el("p", { class: "ways" }, el("a", { class: "words", href: chosen.url }, t`Open this desk`), !guessed && button(t`Choose another hospital`, another)));
+    fill(
+      says,
+      here && el("div", { class: "beside", "aria-hidden": "true" }, here, usual),
+      el("p", { class: here ? null : "t-sub" }, sentence),
+      chance && el("p", {}, chance),
+      el("p", {}, facts),
+      el(
+        "p",
+        { class: "ways" },
+        el("a", { class: "words", href: chosen.url }, t`Open this desk`),
+        !guessed && button(t`Choose another hospital`, another),
+      ),
+    );
     // They have just chosen it, and nothing else tells them that the answer is here now.
     if (document.activeElement === name) tell(together(sentence, chance), () => visit.hospital?.code === chosen.code);
   }
@@ -169,7 +226,13 @@ export function hospital(page) {
   }
 
   // A phone that is busy tells of several changes at once. The last one counts.
-  new IntersectionObserver((changes) => { near = changes.at(-1).isIntersecting; look(); }, { rootMargin: "50%" }).observe(element);
+  new IntersectionObserver(
+    (changes) => {
+      near = changes.at(-1).isIntersecting;
+      look();
+    },
+    { rootMargin: "50%" },
+  ).observe(element);
   visit.on("change", ({ what }) => {
     if (what === "hospital") page.hospitalAt = visit.words.length;
     if (question && (what === "hospital" || (what === "words" && !visit.hospital))) draw();
@@ -191,15 +254,24 @@ export function hospital(page) {
 export function askForHospital(page, { heard, signal }) {
   return new Promise((resolve) => {
     let answer = "decline";
-    const search = hospitalSearch(page, { id: "hospital-asked", onPick(desk) {
-      page.visit.setHospital(desk.code);
-      answer = "allow";
-      sheet.close();
-    } });
-    const sheet = panel({ name: "which", title: t`Which hospital is yours?`, half: true, close: t`Never mind`, onClose() {
-      resolve(answer);
-      sheet.element.remove();
-    } });
+    const search = hospitalSearch(page, {
+      id: "hospital-asked",
+      onPick(desk) {
+        page.visit.setHospital(desk.code);
+        answer = "allow";
+        sheet.close();
+      },
+    });
+    const sheet = panel({
+      name: "which",
+      title: t`Which hospital is yours?`,
+      half: true,
+      close: t`Never mind`,
+      onClose() {
+        resolve(answer);
+        sheet.element.remove();
+      },
+    });
     fill(sheet.body, search.element);
     signal?.addEventListener("abort", () => sheet.close(), { once: true });
     sheet.open();

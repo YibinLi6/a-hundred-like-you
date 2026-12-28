@@ -18,7 +18,11 @@ export class Tag {
    * :param lines: what follows, one line each
    */
   show(at, big, lines) {
-    fill(this.#node, el("b", {}, big), lines.map((line) => el("span", {}, line)));
+    fill(
+      this.#node,
+      el("b", {}, big),
+      lines.map((line) => el("span", {}, line)),
+    );
     this.#node.hidden = false;
     const { clientWidth: width, clientHeight: height } = this.#around;
     const { offsetWidth: w, offsetHeight: h } = this.#node;

@@ -3,7 +3,11 @@
 
 import { inRoot, readJson } from "../../../tools/files.mjs";
 
-const shelves = await Promise.all(["evidence", "recovery"].map((desk) => Promise.all(["cards.json", "studies.json"].map((file) => readJson(inRoot("sites", desk, file))))));
+const shelves = await Promise.all(
+  ["evidence", "recovery"].map((desk) =>
+    Promise.all(["cards.json", "studies.json"].map((file) => readJson(inRoot("sites", desk, file)))),
+  ),
+);
 /** Every card by its reference. */
 export const CARDS = new Map(shelves.flatMap(([cards]) => cards.map((card) => [card.ref, card])));
 /** The numbers (DOI) of the studies by their links. */
@@ -11,13 +15,21 @@ const DOIS = Object.assign({}, ...shelves.map(([, numbers]) => numbers));
 
 /** The studies behind these cards, each once and in the order in which CiteGuard is asked: [{ doi, name, url }]. */
 export function studiesOf(...refs) {
-  const cards = refs.map((ref) => CARDS.get(ref)), all = new Map();
+  const cards = refs.map((ref) => CARDS.get(ref)),
+    all = new Map();
   for (const { url, source, year } of [...cards, ...cards.flatMap(({ also = [] }) => also)]) {
-    if (DOIS[url] && !all.has(url)) all.set(url, { doi: DOIS[url], name: [source, year].filter(Boolean).join(", "), url });
+    if (DOIS[url] && !all.has(url))
+      all.set(url, { doi: DOIS[url], name: [source, year].filter(Boolean).join(", "), url });
   }
   return [...all.values()];
 }
 export const numbersOf = (...refs) => studiesOf(...refs).map(({ doi }) => doi);
 
 /** The cards with a question on the visitor's paper, by their references, in its order. */
-export const cardsOn = (page) => page.locator("#sheet .table .paper").first().locator(".asks > ul > li").evaluateAll((all) => all.map(({ dataset }) => dataset.id)).then((ids) => ids.filter((id) => CARDS.has(id)));
+export const cardsOn = (page) =>
+  page
+    .locator("#sheet .table .paper")
+    .first()
+    .locator(".asks > ul > li")
+    .evaluateAll((all) => all.map(({ dataset }) => dataset.id))
+    .then((ids) => ids.filter((id) => CARDS.has(id)));

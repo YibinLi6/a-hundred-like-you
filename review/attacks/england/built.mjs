@@ -29,28 +29,48 @@ export const SMALLEST = "north-east";
 export const leavesOut = ({ leaveOut = [] }, code) => leaveOut.some((start) => code.startsWith(start));
 
 /** One desk's hidden table, as anybody can download it. */
-export const hidden = (region, code, id) => fromTableFile(readFileSync(at("dist", "local", `desks-${region}`, code.toLowerCase(), "tables", `${id}.bin`)));
+export const hidden = (region, code, id) =>
+  fromTableFile(readFileSync(at("dist", "local", `desks-${region}`, code.toLowerCase(), "tables", `${id}.bin`)));
 
 /** A region's total for a question, added up from the hidden tables of its desks. */
-export const total = (region, id) => toCounts(addUp(json("dist", "local", `desks-${region}`, "region.json").desks.map(({ code }) => hidden(region, code, id))));
+export const total = (region, id) =>
+  toCounts(
+    addUp(json("dist", "local", `desks-${region}`, "region.json").desks.map(({ code }) => hidden(region, code, id))),
+  );
 
 const sheets = await firstOperations(catalogue);
 
 /** The public records of one operation: a list of sheets, only with the rows of these hospitals. */
-export const recordsOf = (joint, codes, years) => sheets.filter((sheet) => sheet.joint === joint && (!years || years.includes(sheet.year))).map((sheet) => {
-  const code = sheet.columns.get(catalogue.rows.deskColumn);
-  return { ...sheet, rows: sheet.rows.filter((row) => codes.includes(row[code])) };
-});
+export const recordsOf = (joint, codes, years) =>
+  sheets
+    .filter((sheet) => sheet.joint === joint && (!years || years.includes(sheet.year)))
+    .map((sheet) => {
+      const code = sheet.columns.get(catalogue.rows.deskColumn);
+      return { ...sheet, rows: sheet.rows.filter((row) => codes.includes(row[code])) };
+    });
 export const years = [...new Set(sheets.map(({ year }) => year))].sort();
 export const codesIn = (region) => desks.filter((desk) => desk.region === region).map(({ code }) => code);
 
 /** What a direct count of the public records gives for these hospitals. */
-export const truth = (question, codes, some) => [...tally(catalogue, question, recordsOf(question.joint, codes.filter((code) => !leavesOut(question, code)), some))];
+export const truth = (question, codes, some) => [
+  ...tally(
+    catalogue,
+    question,
+    recordsOf(
+      question.joint,
+      codes.filter((code) => !leavesOut(question, code)),
+      some,
+    ),
+  ),
+];
 
 /** What the cells of a question's table stand for, in their order: a list such as { now: "4", anxious: "yes", after: "1" }. */
 export function cellsOf(question) {
   const { traits, levels } = layoutOf(catalogue, question);
-  return [...traits, { name: "after", bins: levels }].reduce((all, { name, bins }) => all.flatMap((way) => bins.map((bin) => ({ ...way, [name]: bin }))), [{}]);
+  return [...traits, { name: "after", bins: levels }].reduce(
+    (all, { name, bins }) => all.flatMap((way) => bins.map((bin) => ({ ...way, [name]: bin }))),
+    [{}],
+  );
 }
 
 /** A function that reads one trait from a record. The question says which column holds how it was before the operation. */
@@ -58,9 +78,11 @@ export function reader(name, question, sheet) {
   const trait = catalogue.traits[name];
   if (trait.countOf) {
     const places = trait.countOf.map((column) => positionOf(sheet, column));
-    return (row) => trait.bins[Math.min(trait.bins.length - 1, places.filter((place) => row[place] === trait.equals).length)];
+    return (row) =>
+      trait.bins[Math.min(trait.bins.length - 1, places.filter((place) => row[place] === trait.equals).length)];
   }
-  const place = positionOf(sheet, trait.column ?? question.before), binOf = new Map(Object.entries(valuesOf(trait)).flatMap(([bin, values]) => values.map((value) => [value, bin])));
+  const place = positionOf(sheet, trait.column ?? question.before),
+    binOf = new Map(Object.entries(valuesOf(trait)).flatMap(([bin, values]) => values.map((value) => [value, bin])));
   return (row) => binOf.get(row[place]) ?? "?";
 }
 

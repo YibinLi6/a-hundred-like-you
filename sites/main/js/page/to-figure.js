@@ -19,13 +19,23 @@ const AFTER = ["answer", "sheet"];
 
 /** `agents` and `guide` are those of voice.js. */
 export function toFigure(page, { agents, guide }) {
-  const { visit } = page, box = guide.element.querySelector("textarea");
+  const { visit } = page,
+    box = guide.element.querySelector("textarea");
   let stands = null; // { place, top, isWanted }: where they asked, or where the guide has taken them since. Null once they have gone on by themselves
   let missed = null; // the question whose figure the guide has, while the visitor has gone on
   let isCompared = false; // whether that figure is one for other people
 
-  const stand = ({ top = null, isWanted = false } = {}) => { stands = { place: page.places.now, top, isWanted }; };
-  for (const own of OWN_WAYS) addEventListener(own, ({ target, key }) => { if (!ALONE.includes(key) && !target.closest?.("#guide, dialog")) stands = null; }, { passive: true });
+  const stand = ({ top = null, isWanted = false } = {}) => {
+    stands = { place: page.places.now, top, isWanted };
+  };
+  for (const own of OWN_WAYS)
+    addEventListener(
+      own,
+      ({ target, key }) => {
+        if (!ALONE.includes(key) && !target.closest?.("#guide, dialog")) stands = null;
+      },
+      { passive: true },
+    );
   agents.on("change", ({ busy }) => {
     if (!busy) return;
     stand({ top: scrollY });
@@ -40,7 +50,9 @@ export function toFigure(page, { agents, guide }) {
 
   const isNear = () => stands.top === null || Math.abs(scrollY - stands.top) < innerHeight / 2; // whoever drags the window's scroll bar does none of the OWN_WAYS
   /** Whether they are still where they were when they asked, and don't write anything. */
-  const isStill = () => stands?.place === page.places.now && (stands.isWanted || (isNear() && !box.value.trim() && !document.querySelector("dialog[open]")));
+  const isStill = () =>
+    stands?.place === page.places.now &&
+    (stands.isWanted || (isNear() && !box.value.trim() && !document.querySelector("dialog[open]")));
 
   /** The figures in the guide's words that the page has, too. None when it speaks of a card or of a hospital. */
   function namedIn(parts) {
@@ -71,10 +83,12 @@ export function toFigure(page, { agents, guide }) {
     after({ ok, error, parts }) {
       const { scene, view, question } = page.places.now;
       if (!ok || error || !AFTER.includes(scene)) return null;
-      const named = namedIn(parts), here = named.filter((one) => one.question === question);
+      const named = namedIn(parts),
+        here = named.filter((one) => one.question === question);
       const isShown = scene === "answer" && !view && (missed ? missed === question : here.length > 0);
-      if (isShown && !isCompared && here.every(({ ref }) => ref.split(":").length === 2)) visit.emit("change", { what: "figure" }); // of nobody else
-      const wanted = isShown && !(missed && isCompared) ? null : missed ?? (isCompared ? null : named[0]?.question);
+      if (isShown && !isCompared && here.every(({ ref }) => ref.split(":").length === 2))
+        visit.emit("change", { what: "figure" }); // of nobody else
+      const wanted = isShown && !(missed && isCompared) ? null : (missed ?? (isCompared ? null : named[0]?.question));
       if (!wanted) return null;
       if (!missed && isStill()) return page.places.go({ scene: "answer", question: wanted }, { byGuide: true }) ?? null;
       return el("button", { class: "btn small", type: "button", onClick: () => go(wanted) }, t`Show me`);

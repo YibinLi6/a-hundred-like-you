@@ -12,7 +12,11 @@ export const LIMITS = {
   modelMs: 45_000,
 };
 
-const list = (value) => String(value || "").split(",").map((item) => item.trim()).filter(Boolean);
+const list = (value) =>
+  String(value || "")
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean);
 
 // What is missing or no number counts as 0, so that a slip in the settings never costs money.
 const amount = (value) => (Number.isFinite(Number(value)) ? Math.max(0, Number(value)) : 0);

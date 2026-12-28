@@ -7,7 +7,8 @@ import { colourOf } from "./scale.js";
 const STEPS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 
 /** The words over a block of columns. */
-const headOf = (text, style, first = false) => el("div", { role: "columnheader", class: first && "first", style }, el("span", {}, text));
+const headOf = (text, style, first = false) =>
+  el("div", { role: "columnheader", class: first && "first", style }, el("span", {}, text));
 
 export class Grid {
   #node;
@@ -38,12 +39,18 @@ export class Grid {
     this.#node.addEventListener("focusin", (event) => this.#point(cellOf(event)));
     this.#node.addEventListener("focusout", () => this.#point(-1));
     this.#node.addEventListener("keydown", (event) => this.#walk(event));
-    if (press) this.#node.addEventListener("click", (event) => { if (cellOf(event) >= 0) press(cellOf(event)); });
+    if (press)
+      this.#node.addEventListener("click", (event) => {
+        if (cellOf(event) >= 0) press(cellOf(event));
+      });
   }
 
   /** How high the words over the blocks are, if all squares together are this wide. */
   headroom(cells, width) {
-    fill(this.#heads, cells.heads.map(({ text, span }) => headOf(text, { width: `${(span * width) / cells.columns}px` })));
+    fill(
+      this.#heads,
+      cells.heads.map(({ text, span }) => headOf(text, { width: `${(span * width) / cells.columns}px` })),
+    );
     this.#node.append(this.#heads);
     return Math.max(0, ...[...this.#heads.children].map(({ offsetHeight }) => offsetHeight));
   }
@@ -54,15 +61,27 @@ export class Grid {
     const { cells, places } = at;
     this.#node.setAttribute("aria-label", label);
     this.#current = Math.min(this.#current, places.length - 1);
-    this.#cells = places.map(({ x, y, w, h }, cell) => el("div", {
-      role: "gridcell",
-      class: cells.counts(cell) && "counts",
-      tabindex: cell === this.#current ? 0 : -1,
-      style: { transform: `translate(${x}px, ${y}px)`, width: `${w}px`, height: `${h}px` },
-    }));
-    const rows = Array.from({ length: cells.rows }, (_, row) => el("div", { role: "row" },
-      Array.from({ length: cells.columns }, (_, column) => this.#cells[cells.at(column, row)])));
-    fill(this.#heads, at.heads.map(({ text, x, y, w, h }) => headOf(text, { transform: `translate(${x}px, ${y}px)`, width: `${w}px`, height: `${h}px` }, x === 0)));
+    this.#cells = places.map(({ x, y, w, h }, cell) =>
+      el("div", {
+        role: "gridcell",
+        class: cells.counts(cell) && "counts",
+        tabindex: cell === this.#current ? 0 : -1,
+        style: { transform: `translate(${x}px, ${y}px)`, width: `${w}px`, height: `${h}px` },
+      }),
+    );
+    const rows = Array.from({ length: cells.rows }, (_, row) =>
+      el(
+        "div",
+        { role: "row" },
+        Array.from({ length: cells.columns }, (_, column) => this.#cells[cells.at(column, row)]),
+      ),
+    );
+    fill(
+      this.#heads,
+      at.heads.map(({ text, x, y, w, h }) =>
+        headOf(text, { transform: `translate(${x}px, ${y}px)`, width: `${w}px`, height: `${h}px` }, x === 0),
+      ),
+    );
     for (const [name, value] of Object.entries({ figure: at.figures, gap: at.gap, deep: at.deep })) {
       this.#node.style.setProperty(`--${name}`, `${value}px`);
     }
@@ -87,7 +106,9 @@ export class Grid {
 
   /** Gives the squares the colours of these numbers, where no picture does it. */
   paint(values) {
-    this.#cells.forEach((node, cell) => { node.style.background = colourOf(values[cell]); });
+    this.#cells.forEach((node, cell) => {
+      node.style.background = colourOf(values[cell]);
+    });
   }
 
   /** Puts a mark on one square, or on none. */
@@ -142,9 +163,14 @@ export class Grid {
     const { cells } = this.#at;
     const { column, row } = cells.place(this.#current);
     const [right, down] = STEPS[event.key] ?? [];
-    const to = right !== undefined ? cells.at(column + right, row + down)
-      : event.key === "Home" ? cells.at(0, row)
-        : event.key === "End" ? cells.at(cells.columns - 1, row) : undefined;
+    const to =
+      right !== undefined
+        ? cells.at(column + right, row + down)
+        : event.key === "Home"
+          ? cells.at(0, row)
+          : event.key === "End"
+            ? cells.at(cells.columns - 1, row)
+            : undefined;
     if (to === undefined) return undefined;
     event.preventDefault();
     this.#cells[this.#current].tabIndex = -1;

@@ -16,7 +16,7 @@ out in red, and the reason stands below.](../../docs/pictures/guard.png)
 It is for websites that were made with the
 [agentify-website toolkit](https://github.com/cognizant-ai-labs/agentic-web). Your tools stay as they are. There is
 nothing to install and no key. It runs in your visitor's browser and sends nothing anywhere. Your page grows by 2 KB,
-and it loads 25 KB more with the first question (gzip). An answer of 100 words is checked in about 7 milliseconds, and
+and it loads 26 KB more with the first question (gzip). An answer of 100 words is checked in about 7 milliseconds, and
 in 30 to 50 when the processor is six times slower, as in a cheap phone.
 
 ## 1. Copy it

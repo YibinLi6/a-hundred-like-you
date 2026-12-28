@@ -7,7 +7,7 @@ import { Sentence, SPACE, t, together } from "../../ui/translate.js";
 import { widthOf } from "./widest.js";
 
 /** How close the letters of "of 100 people like you" stand, in em. See .t-say in ui.css. */
-const CLOSE = .03;
+const CLOSE = 0.03;
 
 /** A share as words and digits. Nobody is said as "Fewer than 1", and everybody as "More than 99". */
 const inFigures = (of100) => (of100 === 0 ? [t`Fewer than`, 1] : of100 === 100 ? [t`More than`, 99] : ["", of100]);
@@ -17,26 +17,39 @@ const inFigures = (of100) => (of100 === 0 ? [t`Fewer than`, 1] : of100 === 100 ?
  * In Chinese nearly all of it is.
  */
 function around(sentence) {
-  const [first] = sentence.pieces, pieces = first.pieces ?? sentence.pieces; // English in another language, for want of a line
+  const [first] = sentence.pieces,
+    pieces = first.pieces ?? sentence.pieces; // English in another language, for want of a line
   const at = pieces.findIndex((piece) => piece.text !== undefined);
   return [pieces.slice(0, Math.max(at, 0)), pieces.slice(at + 1)].map((some) => some.join("").trim());
 }
 
 /** The same sentence with what stands behind its first comma apart: "30 more could, " and "but with more difficulty." */
-const inTwo = (sentence) => new Sentence((language) => {
-  const pieces = sentence.say(language), at = pieces.findIndex((piece) => /[,，]/.test(piece)), end = pieces[at]?.search(/[,，]/) + 1;
-  return at < 0 ? pieces : [...pieces.slice(0, at), pieces[at].slice(0, end), el("span", { class: "then" }, pieces[at].slice(end), ...pieces.slice(at + 1))];
-});
+const inTwo = (sentence) =>
+  new Sentence((language) => {
+    const pieces = sentence.say(language),
+      at = pieces.findIndex((piece) => /[,，]/.test(piece)),
+      end = pieces[at]?.search(/[,，]/) + 1;
+    return at < 0
+      ? pieces
+      : [
+          ...pieces.slice(0, at),
+          pieces[at].slice(0, end),
+          el("span", { class: "then" }, pieces[at].slice(end), ...pieces.slice(at + 1)),
+        ];
+  });
 
 /** How large the words of such a line can be if it is to stay one line. Its number has a size of its own, and so has what stands behind a comma. */
 function fitting(line) {
   const wide = (some) => [...some].reduce((sum, { textContent }) => sum + widthOf(textContent), 0);
-  const numbers = wide(line.querySelectorAll("b")), small = wide(line.querySelectorAll(".then, .aside"));
+  const numbers = wide(line.querySelectorAll("b")),
+    small = wide(line.querySelectorAll(".then, .aside"));
   return `(100cqi - ${numbers} * var(--large) - ${small} * var(--small)) / ${wide([line]) - numbers - small}`;
 }
 
 /** The number is there with a small jump, and what is said about it comes as words do. In milliseconds. */
-const JUMPS = 260, COMES = 140, GOES = 110;
+const JUMPS = 260,
+  COMES = 140,
+  GOES = 110;
 
 /** `id` is the id of the heading. */
 export function headline(id) {
@@ -49,8 +62,15 @@ export function headline(id) {
   const closest = el("span", { class: "only-closest" });
   const others = el("span", { class: "others" });
   const still = el("span", { class: "still" });
-  const element = el("h1", { class: "result", id, tabindex: "-1" }, hundred, " ",
-    el("span", { class: "figure" }, small, " ", figure), " ", el("span", { class: "sentence" }, of100, " ", rest, " ", closest, " ", others, " ", still));
+  const element = el(
+    "h1",
+    { class: "result", id, tabindex: "-1" },
+    hundred,
+    " ",
+    el("span", { class: "figure" }, small, " ", figure),
+    " ",
+    el("span", { class: "sentence" }, of100, " ", rest, " ", closest, " ", others, " ", still),
+  );
   const pen = document.createElement("canvas").getContext("2d");
 
   /** A sentence about some of the hundred, with its numbers standing out. */
@@ -64,7 +84,8 @@ export function headline(id) {
    * `instead` says that this is only the closest question to what the visitor said: see onlyClosest() in wording.js.
    */
   function write({ share, of, what = "", more = [], aside = "", loss = "", like = null, name = "", instead = null }) {
-    const [than, digits] = share === null ? ["", 0] : inFigures(share), [before, beside] = around(of);
+    const [than, digits] = share === null ? ["", 0] : inFigures(share),
+      [before, beside] = around(of);
     fill(hundred, before);
     fill(small, than);
     fill(figure, String(digits));
@@ -79,7 +100,13 @@ export function headline(id) {
     fill(rest, before ? together(beside, what) : what);
     // Where there is little room it is one line, and what they said is cut there, not the page's own words (answer.css).
     const inTheirDirection = (sentence) => sentence.with(({ text }) => el("bdi", {}, text)); // Arabic begins on the right
-    fill(closest, instead && [el("span", { class: "whole" }, inTheirDirection(instead.whole)), el("span", { class: "brief" }, inTheirDirection(instead.brief))]);
+    fill(
+      closest,
+      instead && [
+        el("span", { class: "whole" }, inTheirDirection(instead.whole)),
+        el("span", { class: "brief" }, inTheirDirection(instead.brief)),
+      ],
+    );
     fill(others, more.map(line));
     if (aside) others.lastChild.append(String(SPACE), el("span", { class: "aside" }, aside));
     others.style.setProperty("--fit", `min(${["var(--large)", ...[...others.children].map(fitting)]})`);
@@ -97,7 +124,9 @@ export function headline(id) {
 
   let told = ""; // the last result that a screen reader got as a sentence
   let isRead = false; // whether the heading has had the focus since then, because that reads it out
-  element.addEventListener("focus", () => { isRead = true; });
+  element.addEventListener("focus", () => {
+    isRead = true;
+  });
 
   return {
     element,
@@ -108,23 +137,40 @@ export function headline(id) {
      */
     come({ was = null, after = [] } = {}) {
       if (calm()) return;
-      const { partly, others: last } = beats({ again: was !== null }), from = was ? GOES / 2 : 0;
-      const show = (one, delay) => one.animate([{ opacity: 0, offset: 0 }], { duration: COMES, delay, easing: "ease-out", fill: "backwards" });
+      const { partly, others: last } = beats({ again: was !== null }),
+        from = was ? GOES / 2 : 0;
+      const show = (one, delay) =>
+        one.animate([{ opacity: 0, offset: 0 }], { duration: COMES, delay, easing: "ease-out", fill: "backwards" });
       if (was) {
         element.closest("section").append(was);
-        was.animate({ opacity: [1, 0], transform: ["none", "scale(.9)"] }, { duration: GOES, easing: "ease-in", fill: "forwards" }).finished.then(() => was.remove(), () => was.remove());
+        was
+          .animate(
+            { opacity: [1, 0], transform: ["none", "scale(.9)"] },
+            { duration: GOES, easing: "ease-in", fill: "forwards" },
+          )
+          .finished.then(
+            () => was.remove(),
+            () => was.remove(),
+          );
         show(figure.parentElement, from);
       }
-      figure.parentElement.animate({ transform: ["scale(.86)", "scale(1.035)", "none"] }, { duration: JUMPS, delay: from, easing: "ease-out", fill: "backwards" });
+      figure.parentElement.animate(
+        { transform: ["scale(.86)", "scale(1.035)", "none"] },
+        { duration: JUMPS, delay: from, easing: "ease-out", fill: "backwards" },
+      );
       const lines = [...others.children, still].filter((one) => one.textContent);
       lines.forEach((one, i) => show(one, lines.length > 1 && i === 0 ? partly : last));
       for (const one of after) show(one, last);
     },
-    get number() { return figure.parentElement.textContent; },
+    get number() {
+      return figure.parentElement.textContent;
+    },
     /** The number that stands there, as a picture of itself where it is, for `come`. */
     old() {
       if (calm() || !figure.textContent) return null;
-      const from = element.closest("section").offsetParent.getBoundingClientRect(), { left, top, width } = figure.parentElement.getBoundingClientRect(), copy = figure.parentElement.cloneNode(true);
+      const from = element.closest("section").offsetParent.getBoundingClientRect(),
+        { left, top, width } = figure.parentElement.getBoundingClientRect(),
+        copy = figure.parentElement.cloneNode(true);
       copy.classList.add("was");
       copy.setAttribute("aria-hidden", "true");
       Object.assign(copy.style, { left: `${left - from.left}px`, top: `${top - from.top}px`, width: `${width}px` });

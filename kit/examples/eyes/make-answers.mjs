@@ -3,7 +3,19 @@
 
 import { writeFileSync } from "node:fs";
 
-const HEADINGS = ["Clinic", "Operation", "Do you drive?", "Diabetes", "Glaucoma", "Macular disease", "Reading before", "Steps before", "Reading after", "Steps after", "Infection"];
+const HEADINGS = [
+  "Clinic",
+  "Operation",
+  "Do you drive?",
+  "Diabetes",
+  "Glaucoma",
+  "Macular disease",
+  "Reading before",
+  "Steps before",
+  "Reading after",
+  "Steps after",
+  "Infection",
+];
 const LEVELS = ["not at all", "with great difficulty", "with some difficulty", "with a little difficulty", "easily"];
 const CLINICS = { NORTH: 140, SOUTH: 95, WEST: 160 };
 
@@ -31,8 +43,15 @@ function person(clinic) {
   const [reading, steps] = [before(), before()];
   const answer = (level) => (random() < 0.04 ? "" : LEVELS[level]); // a few people skip a question
   return [
-    clinic, random() < 0.75 ? "first eye" : "second eye", oneOf(["Yes", "Yes, but not at night", "No"]), ...illnesses,
-    answer(reading), answer(steps), answer(after(reading)), answer(after(steps)), yesNo(0.02),
+    clinic,
+    random() < 0.75 ? "first eye" : "second eye",
+    oneOf(["Yes", "Yes, but not at night", "No"]),
+    ...illnesses,
+    answer(reading),
+    answer(steps),
+    answer(after(reading)),
+    answer(after(steps)),
+    yesNo(0.02),
   ];
 }
 

@@ -26,9 +26,14 @@ export async function run(args) {
   });
   const { out } = values;
   const privateFile = path.join(out, "desk.private.json");
-  const exists = await access(privateFile).then(() => true, () => false);
+  const exists = await access(privateFile).then(
+    () => true,
+    () => false,
+  );
   if (exists) {
-    throw new PlainError(`${privateFile} is already there. If its edition is still being published, go on using it. For the next edition, make the new keys in another folder.`);
+    throw new PlainError(
+      `${privateFile} is already there. If its edition is still being published, go on using it. For the next edition, make the new keys in another folder.`,
+    );
   }
 
   const { secret, shared } = await makeDesk(values);

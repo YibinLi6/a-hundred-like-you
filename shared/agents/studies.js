@@ -11,7 +11,9 @@ export const nameOf = ({ source, year }) => [source, year].filter(Boolean).join(
 /** The studies behind these cards, each once: [{ url, source, year, desk }]. The ones that the cards tell of come first. */
 export function studiesBehind(cards) {
   const all = new Map();
-  const add = ({ url, source, year }, { desk }) => { if (!all.has(url) && isStudy({ url })) all.set(url, { url, source, year, desk }); };
+  const add = ({ url, source, year }, { desk }) => {
+    if (!all.has(url) && isStudy({ url })) all.set(url, { url, source, year, desk });
+  };
   for (const card of cards) add(card, card);
   for (const card of cards) for (const other of card.also ?? []) add(other, card);
   return [...all.values()];

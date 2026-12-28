@@ -26,16 +26,23 @@ const ALL_STUDIES = 120_000; // ms
  */
 export function checkNeighbours(neighbours, { origin, fetch = globalThis.fetch }) {
   const get = (address, options) => fetch(address, { ...options, signal: AbortSignal.timeout(PATIENCE) });
-  const read = (address) => get(address, { headers: { Origin: origin } }).then((file) => file.text()).catch(() => "");
-  return Promise.all(neighbours.map(async ({ name, url, action, tried }) => {
-    const check = new PartnerCheck({ url, origin }, get, () => {}); // what it prints is for whoever wants to link to them
-    await check.run().catch((error) => check.errors.push(error.message));
-    // Only a browser can run the script with what a website shares. But it can't share an action whose name isn't in there.
-    const shares = action && check.bridgeModule ? await read(check.bridgeModule) : "";
-    if (action && !shares.includes(action)) check.errors.push(`Its bridge no longer has "${action}".`);
-    const [problem] = check.errors;
-    return problem ? `${name} can't be asked today. ${problem}` : `${name} can be asked today. Its question last had an answer on ${tried}.`;
-  }));
+  const read = (address) =>
+    get(address, { headers: { Origin: origin } })
+      .then((file) => file.text())
+      .catch(() => "");
+  return Promise.all(
+    neighbours.map(async ({ name, url, action, tried }) => {
+      const check = new PartnerCheck({ url, origin }, get, () => {}); // what it prints is for whoever wants to link to them
+      await check.run().catch((error) => check.errors.push(error.message));
+      // Only a browser can run the script with what a website shares. But it can't share an action whose name isn't in there.
+      const shares = action && check.bridgeModule ? await read(check.bridgeModule) : "";
+      if (action && !shares.includes(action)) check.errors.push(`Its bridge no longer has "${action}".`);
+      const [problem] = check.errors;
+      return problem
+        ? `${name} can't be asked today. ${problem}`
+        : `${name} can be asked today. Its question last had an answer on ${tried}.`;
+    }),
+  );
 }
 
 /** What our evidence desk tells a visitor who has CiteGuard look up the studies behind its cards. */
@@ -44,7 +51,8 @@ async function lookUpStudies(desk) {
   try {
     const { chromium } = await import("playwright-core");
     browser = await chromium.launch({ channel: "chrome", args: ["--disable-gpu"] });
-    const page = await browser.newPage(), part = page.locator("#standing");
+    const page = await browser.newPage(),
+      part = page.locator("#standing");
     await page.goto(desk);
     await part.getByRole("button").click();
     await page.waitForFunction(() => !document.querySelector("#standing.looking"), null, { timeout: ALL_STUDIES });
@@ -57,8 +65,11 @@ async function lookUpStudies(desk) {
 }
 
 if (isStarted(import.meta)) {
-  const { neighbours, byCode } = await readJson(inRoot("sites", "main", "neighbours.json")), { main, evidence } = originsOf("prod");
-  const args = process.argv.slice(2), studies = args.indexOf("--studies"), [origin = main] = studies < 0 ? args : args.slice(0, studies);
+  const { neighbours, byCode } = await readJson(inRoot("sites", "main", "neighbours.json")),
+    { main, evidence } = originsOf("prod");
+  const args = process.argv.slice(2),
+    studies = args.indexOf("--studies"),
+    [origin = main] = studies < 0 ? args : args.slice(0, studies);
   for (const line of await checkNeighbours([...neighbours, ...byCode], { origin })) console.log(line);
   if (studies >= 0) console.log(await lookUpStudies(args[studies + 1] ?? evidence));
 }

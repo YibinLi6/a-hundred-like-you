@@ -16,8 +16,12 @@
 
 const QUESTION = "(?:knee|hip)-[a-z]+";
 /** What people have in common who are a group of their own. sites/main/js/compare/groups.js counts them. */
-const GROUP = "(?:woman|man|(?:no-)?disability|(?:not-)?anxious|(?:not-)?long|before-[0-4]|illnesses-[0-2]|under-60|60-to-69|70-to-79|80-or-over)";
-const NUMBER = new RegExp(`^(?:(?:count|everyone|people|partly|rest|better|same|worse):(${QUESTION})|everyone:(${QUESTION}):(?:partly|rest)|(?:count|everyone):(${QUESTION}):${GROUP}|everyone:(${QUESTION})(?::${GROUP}){2,4})$`, "i");
+const GROUP =
+  "(?:woman|man|(?:no-)?disability|(?:not-)?anxious|(?:not-)?long|before-[0-4]|illnesses-[0-2]|under-60|60-to-69|70-to-79|80-or-over)";
+const NUMBER = new RegExp(
+  `^(?:(?:count|everyone|people|partly|rest|better|same|worse):(${QUESTION})|everyone:(${QUESTION}):(?:partly|rest)|(?:count|everyone):(${QUESTION}):${GROUP}|everyone:(${QUESTION})(?::${GROUP}){2,4})$`,
+  "i",
+);
 const BARE_QUESTION = new RegExp(`^${QUESTION}$`, "i");
 const CARD = /^([EH])(\d{1,3})$/i;
 const HOSPITAL = new RegExp(`^([A-Z0-9]{3,6}):(${QUESTION})(:(?:usual|low|high))?$`, "i");
@@ -26,13 +30,16 @@ const NOISE = /^(?:cards?|refs?|references?|see|source|sources|and|or|y|et|und|e
 
 /** Reads one reference. Returns { kind, ref, question?, code? }, or null when it is none. */
 export function readReference(raw) {
-  const text = String(raw ?? "").trim().replace(/\s*:\s*/g, ":");
+  const text = String(raw ?? "")
+    .trim()
+    .replace(/\s*:\s*/g, ":");
   let found = NUMBER.exec(text);
   if (found) {
     const [ref, ...questions] = found.map((part) => part?.toLowerCase());
     return { kind: "number", ref, question: questions.find(Boolean) };
   }
-  if (BARE_QUESTION.test(text)) return { kind: "number", ref: `count:${text.toLowerCase()}`, question: text.toLowerCase() };
+  if (BARE_QUESTION.test(text))
+    return { kind: "number", ref: `count:${text.toLowerCase()}`, question: text.toLowerCase() };
   found = CARD.exec(text);
   if (found) return { kind: "card", ref: found[1].toUpperCase() + found[2].padStart(2, "0") };
   found = HOSPITAL.exec(text);
@@ -46,7 +53,10 @@ export function readReference(raw) {
 // What one pair of brackets holds: references, something that only looks like one, or words.
 function readBrackets(inner) {
   if (PLACEHOLDER.test(inner.trim())) return { odd: inner.trim() };
-  const words = inner.replace(/\s*:\s*/g, ":").split(/[\s,;|/]+/).filter((word) => word && !NOISE.test(word));
+  const words = inner
+    .replace(/\s*:\s*/g, ":")
+    .split(/[\s,;|/]+/)
+    .filter((word) => word && !NOISE.test(word));
   const read = words.map((word) => readReference(word.replace(/[.:]+$/, "")));
   if (read.length && read.every(Boolean)) return { refs: read };
   const leading = readReference(/^[EH]\d{1,3}(?=[\s:.,-])/i.exec(inner.trim())?.[0]); // "[E07: a title]"
@@ -78,7 +88,11 @@ export function splitReferences(text) {
 export function referencesIn(text) {
   const refs = new Map();
   for (const piece of splitReferences(String(text ?? ""))) {
-    const found = piece.refs || [...(piece.text || "").matchAll(/(?<![\p{L}\p{N}:-])[EH]\d{2}(?![\p{L}\p{N}:-])/gu)].map((match) => readReference(match[0]));
+    const found =
+      piece.refs ||
+      [...(piece.text || "").matchAll(/(?<![\p{L}\p{N}:-])[EH]\d{2}(?![\p{L}\p{N}:-])/gu)].map((match) =>
+        readReference(match[0]),
+      );
     for (const reference of found) refs.set(reference.ref, reference);
   }
   return [...refs.values()];

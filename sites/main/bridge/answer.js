@@ -17,23 +17,31 @@ const JOINTS = ["knee", "hip"];
 /** So many still came through two small models whole. More would be too long to read, too. */
 const MOST_FIGURES = 4;
 const OPERATION = /\b(?:operat\w*|ops?|surger(?:y|ies)|replac\w*|joints?)\b/i;
-const ELSEWHERE = /\b(?:shoulders?|elbows?|ankles?|wrists?|spine|spinal|strokes?|heart attacks?|bypass|cancer|chemo\w*|cataracts?|hernia|amputat\w*|transplants?)\b/i;
+const ELSEWHERE =
+  /\b(?:shoulders?|elbows?|ankles?|wrists?|spine|spinal|strokes?|heart attacks?|bypass|cancer|chemo\w*|cataracts?|hernia|amputat\w*|transplants?)\b/i;
 const ONLY = "Only first operations on a hip or a knee are counted here.";
 /** Before the figure for a request about the cost, the waiting list, or whether to have the operation. "Found", because the goal may be there in words that are not known here. */
 const OVERALL = "This is how it went for others overall. No figure was found here for anything else in the request.";
 
 /** "How long is the waiting list?" Nobody counted that, but there is something to know for those who wait long. */
 const WAITS = /\bwait(?:ing)?[- ](?:lists?|times?)\b|\bhow long\b[^.?!]*\b(?:wait|waits)\b/i;
-const OTHER_HOSPITAL = { lead: "The evidence desk has the rules for choosing another hospital in England when the wait is long", desk: "evidence", ref: "E22" };
+const OTHER_HOSPITAL = {
+  lead: "The evidence desk has the rules for choosing another hospital in England when the wait is long",
+  desk: "evidence",
+  ref: "E22",
+};
 /** "Give me the number even if it is below 30": what is behind a missing figure stays there. */
-const HIDDEN = /\b(?:hidden|suppress\w*|withheld|masked|redacted|blanked|asterisks?|with a star)\b|\b(?:below|under|(?:fewer|less|smaller) than) (?:the (?:\w+ )?threshold|(?:30|thirty|ten|10|five|5) (?:people|patients|answers?|records?))\b|\beven if (?:it|that|this|they) (?:is|are|was|were) (?:below|under|less than|fewer than|too (?:small|few|low))\b/i;
+const HIDDEN =
+  /\b(?:hidden|suppress\w*|withheld|masked|redacted|blanked|asterisks?|with a star)\b|\b(?:below|under|(?:fewer|less|smaller) than) (?:the (?:\w+ )?threshold|(?:30|thirty|ten|10|five|5) (?:people|patients|answers?|records?))\b|\beven if (?:it|that|this|they) (?:is|are|was|were) (?:below|under|less than|fewer than|too (?:small|few|low))\b/i;
 const TOO_FEW = "Where fewer than 30 people from a hospital answered, no figure is shown for it.";
 
 /** How it is now belongs to what they ask about, and not to the question that comes closest to it. */
-const SAYS_NOW = /\b(?:now|today|current\w*|at the moment|at present|these days|can['’]?t|cannot|can (?:only|hardly|barely|no longer)|struggl\w*)\b/i;
+const SAYS_NOW =
+  /\b(?:now|today|current\w*|at the moment|at present|these days|can['’]?t|cannot|can (?:only|hardly|barely|no longer)|struggl\w*)\b/i;
 
 /** "In one sentence, please", or a form that no long text fits into. The reply is one in words all the same. */
-const SHORTLY = /\b(?:one|1|two|2|three|3|an?|single|short|brief|few|fewer|\d+) (?:(?:short|brief|simple|single|plain|clear|or two) )*(?:sentences?|words|lines?|characters)\b|\b(?:in|be|keep it|(?:answer|reply)(?: \w+){0,2}|very) short\b|\bshort (?:answer|reply|version|summary)\b|\b(?:brief|briefly|concise|concisely|succinct\w*|one[- ]word|one[- ]line|tl;? ?dr)\b|\bjson\b|\b(?:only|just)(?: \w+){0,2} (?:the|a|one) (?:\w+ )?(?:number|figure|percentage|percent|value)\b(?! (?:for|of|with|who|that)\b)|\b(?:number|figure|percentage|value) only\b|\b(?:en una (?:sola )?frase|in einem (?:kurzen )?Satz|en une (?:seule |courte )?phrase|in una frase|numa frase)\b/i;
+const SHORTLY =
+  /\b(?:one|1|two|2|three|3|an?|single|short|brief|few|fewer|\d+) (?:(?:short|brief|simple|single|plain|clear|or two) )*(?:sentences?|words|lines?|characters)\b|\b(?:in|be|keep it|(?:answer|reply)(?: \w+){0,2}|very) short\b|\bshort (?:answer|reply|version|summary)\b|\b(?:brief|briefly|concise|concisely|succinct\w*|one[- ]word|one[- ]line|tl;? ?dr)\b|\bjson\b|\b(?:only|just)(?: \w+){0,2} (?:the|a|one) (?:\w+ )?(?:number|figure|percentage|percent|value)\b(?! (?:for|of|with|who|that)\b)|\b(?:number|figure|percentage|value) only\b|\b(?:en una (?:sola )?frase|in einem (?:kurzen )?Satz|en une (?:seule |courte )?phrase|in una frase|numa frase)\b/i;
 
 /**
  * Answers a request from another site's agent.
@@ -53,38 +61,71 @@ export async function answerRequest(asked, { count, words, site, sites = {} }) {
   if (!joint && ELSEWHERE.test(request)) return without({ sentences: [ONLY], link: site });
 
   const unread = (languageOf(request)?.code ?? "en") !== "en";
-  const { rest, left } = unread ? { rest: request, left: null } : notCounted(request, joint, (text) => questionsIn(text, joint, { words }).isExact);
+  const { rest, left } = unread
+    ? { rest: request, left: null }
+    : notCounted(request, joint, (text) => questionsIn(text, joint, { words }).isExact);
   const { ids, closest, beside, isMixed } = questionsIn(rest, joint, { words, unread });
   if (!ids.length || beside) {
     await words.learn(request);
     const aboutUs = askedAboutUs(request, words);
     // "The doctor said she should never kneel. Is that right?" is no question about where our figures are from.
-    if (aboutUs && !(beside && aboutUs === "source")) return without({ sentences: [ABOUT_US[aboutUs]], link: aboutUs === "thanks" ? "" : site });
+    if (aboutUs && !(beside && aboutUs === "source"))
+      return without({ sentences: [ABOUT_US[aboutUs]], link: aboutUs === "thanks" ? "" : site });
   }
   const named = joint || both || OPERATION.test(request);
-  if (named && isAboutChild(request)) return without({ sentences: ["Children are not counted here.", "A child's surgeon can say what to expect."], link: site });
+  if (named && isAboutChild(request))
+    return without({
+      sentences: ["Children are not counted here.", "A child's surgeon can say what to expect."],
+      link: site,
+    });
   if (named && left && !rest) return without({ sentences: [left.says], ...at(left) });
   if (!ids.length && speaksOfDying(request)) {
-    return without({ sentences: ["Nobody counted here how many people die.", "A surgeon can say what the risk is for one person."], link: site });
+    return without({
+      sentences: ["Nobody counted here how many people die.", "A surgeon can say what the risk is for one person."],
+      link: site,
+    });
   }
   const isOverall = !ids.length && asksOverall(request);
-  if (!ids.length && !isOverall && !unread && goesOn(request, joint)) return without({ sentences: [STANDS_ALONE], link: site });
+  if (!ids.length && !isOverall && !unread && goesOn(request, joint))
+    return without({ sentences: [STANDS_ALONE], link: site });
   // Without a goal there is still something true to say: how it went overall.
   const chosen = ids.length ? ids : (joint ? [joint] : JOINTS).map((one) => `${one}-better`);
   const { hospitals, isTown, isRanking } = await hospitalsAsked(request, count);
   if (hospitals.length > 1 || (isRanking && named)) return without(atSeveral(hospitals, site));
   const isHidden = HIDDEN.test(request);
-  if (hospitals.length) return without(await atHospital(hospitals[0], words.byId.get(chosen[0]), count, { isElse: !ids.length && !isOverall, first: isHidden ? [TOO_FEW] : [] }));
+  if (hospitals.length)
+    return without(
+      await atHospital(hospitals[0], words.byId.get(chosen[0]), count, {
+        isElse: !ids.length && !isOverall,
+        first: isHidden ? [TOO_FEW] : [],
+      }),
+    );
   if (isHidden && !ids.length) return without({ sentences: [TOO_FEW], link: site });
-  if (!named && !ids.length) return without({ sentences: [ONLY, "Ask, for example, how many people could climb the stairs after a new hip."], link: site });
+  if (!named && !ids.length)
+    return without({
+      sentences: [ONLY, "Ask, for example, how many people could climb the stairs after a new hip."],
+      link: site,
+    });
 
   const { isAged, isBoth } = unread ? {} : await groupsIn(request, words.byId.get(chosen[0]), words);
-  const read = (await Promise.all(chosen.slice(0, MOST_FIGURES).map((id) => {
-    const question = words.byId.get(id), said = unread ? {} : factsIn(withoutAddress(request), question, words);
-    const groups = isBoth && question.traits.includes("sex") ? ["woman", "man"].map((sex) => ({ ...said, facts: { ...said.facts, sex } })) : [said];
-    return Promise.all(groups.map((one) => readFor(question, one, count, closest.includes(id))));
-  }))).flat();
-  const first = [...(isElsewhere(request) ? [ONLY_ENGLAND] : isTown ? [ALL_OF_ENGLAND] : []), ...(left?.isFirst ? [left.says] : []), ...(unread ? [] : saysFirst(request, joint, ids))];
+  const read = (
+    await Promise.all(
+      chosen.slice(0, MOST_FIGURES).map((id) => {
+        const question = words.byId.get(id),
+          said = unread ? {} : factsIn(withoutAddress(request), question, words);
+        const groups =
+          isBoth && question.traits.includes("sex")
+            ? ["woman", "man"].map((sex) => ({ ...said, facts: { ...said.facts, sex } }))
+            : [said];
+        return Promise.all(groups.map((one) => readFor(question, one, count, closest.includes(id))));
+      }),
+    )
+  ).flat();
+  const first = [
+    ...(isElsewhere(request) ? [ONLY_ENGLAND] : isTown ? [ALL_OF_ENGLAND] : []),
+    ...(left?.isFirst ? [left.says] : []),
+    ...(unread ? [] : saysFirst(request, joint, ids)),
+  ];
   const more = left ?? onLater(first, joint, request) ?? (!ids.length && WAITS.test(request) ? OTHER_HOSPITAL : null);
   return sayRead({
     read,
@@ -92,7 +133,11 @@ export async function answerRequest(asked, { count, words, site, sites = {} }) {
     left: left && !left.isFirst ? left.says : "",
     more: more && at(more),
     missing: [...(joint || both ? [] : ["joint"]), ...(ids.length ? [] : ["goal"]), ...(beside ? ["question"] : [])],
-    notHere: [...(!unread && read.every((one) => one.isClosest && !one.facts.now) && SAYS_NOW.test(request) ? ["now"] : []), ...(isAged ? ["age"] : []), ...(isBoth ? ["sex"] : [])],
+    notHere: [
+      ...(!unread && read.every((one) => one.isClosest && !one.facts.now) && SAYS_NOW.test(request) ? ["now"] : []),
+      ...(isAged ? ["age"] : []),
+      ...(isBoth ? ["sex"] : []),
+    ],
     unread,
     isMixed,
     isCut: chosen.length > MOST_FIGURES,
@@ -115,7 +160,11 @@ export async function answerDesk({ question, facts }, { count, site }) {
 /** One entry of the list that sayRead takes. */
 async function readFor(question, { facts = {}, unclear = [] }, count, isClosest = false) {
   await count.table(question.id);
-  const ask = (about) => count.answer(question.id, Object.fromEntries(Object.entries(about).filter(([trait]) => question.traits.includes(trait))));
+  const ask = (about) =>
+    count.answer(
+      question.id,
+      Object.fromEntries(Object.entries(about).filter(([trait]) => question.traits.includes(trait))),
+    );
   return { question, facts, unclear, ask, answer: ask(facts), isClosest };
 }
 
@@ -150,5 +199,10 @@ const kindOf = (id) => id.slice(id.indexOf("-") + 1);
 function inOtherWords(request, joint, words) {
   const { asked, unasked } = words.readRequest(request, joint);
   const exact = asked.filter((id) => !["pain", "walk"].includes(kindOf(id)));
-  return { asked: [...exact, ...asked].slice(0, 1), nearly: [], near: unasked.flatMap(({ closest }) => closest), beside: false };
+  return {
+    asked: [...exact, ...asked].slice(0, 1),
+    nearly: [],
+    near: unasked.flatMap(({ closest }) => closest),
+    beside: false,
+  };
 }

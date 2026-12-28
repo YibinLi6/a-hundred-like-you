@@ -20,17 +20,51 @@ export function showTogether({ question, group, of100, others, everyone }, { sai
   const id = [question.id, ...Object.entries(group).flat()].join("-");
   const partly = others.slice(0, -1).reduce((sum, some) => sum + some, 0);
   document.getElementById(id)?.closest(".together").remove();
-  const place = document.getElementById(question.id), heading = place.querySelector("h3") ? "h4" : "h5";
-  const line = el("div", { class: "hundred", "aria-hidden": "true", dataset: { scene: question.scene, question: question.id, joint: question.joint, count: of100, partly, whose: "england" } },
-    el("i", { class: everyone > 75 ? "england left" : "england", style: { "--at": everyone } }, "Everyone"));
-  const part = el("section", { class: "together", tabindex: "-1", "aria-labelledby": id },
-    el("header", {},
+  const place = document.getElementById(question.id),
+    heading = place.querySelector("h3") ? "h4" : "h5";
+  const line = el(
+    "div",
+    {
+      class: "hundred",
+      "aria-hidden": "true",
+      dataset: {
+        scene: question.scene,
+        question: question.id,
+        joint: question.joint,
+        count: of100,
+        partly,
+        whose: "england",
+      },
+    },
+    el("i", { class: everyone > 75 ? "england left" : "england", style: { "--at": everyone } }, "Everyone"),
+  );
+  const part = el(
+    "section",
+    { class: "together", tabindex: "-1", "aria-labelledby": id },
+    el(
+      "header",
+      {},
       el(heading, { class: "t-sub", id }, say.whom),
-      el("p", { class: "figures" }, el("span", {}, el("b", {}, of100 || "Under 1"), ` of${NEVER_APART}100 at all hospitals together`))),
+      el(
+        "p",
+        { class: "figures" },
+        el("span", {}, el("b", {}, of100 || "Under 1"), ` of${NEVER_APART}100 at all hospitals together`),
+      ),
+    ),
     line,
-    el("div", { class: "notes" },
+    el(
+      "div",
+      { class: "notes" },
       el("p", {}, [...say.others, say.wider, say.counted, say.missing].filter(Boolean).join(" ")),
-      el("p", {}, [say.everyone, ...say.next, ...left].join(" "), " ", el("a", { href: there }, "Go on from here on A Hundred Like You"))));
+      el(
+        "p",
+        {},
+        [say.everyone, ...say.next, ...left].join(" "),
+        " ",
+        el("a", { href: there }, "Go on from here on A Hundred Like You"),
+      ),
+    ),
+  );
   place.append(part);
   unfold(question.id);
   watch(line);

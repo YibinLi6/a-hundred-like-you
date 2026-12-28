@@ -23,11 +23,20 @@ const SCENES = {
 };
 
 export class Crew {
-  #element; #canvas; #frames; #still; #words; #step = null; #before = null; #start = null;
+  #element;
+  #canvas;
+  #frames;
+  #still;
+  #words;
+  #step = null;
+  #before = null;
+  #start = null;
 
   /** :param words: what all three say on the phone: the beginning of the list number */
   constructor(element, words, { still }) {
-    this.#element = element; this.#words = words; this.#still = still;
+    this.#element = element;
+    this.#words = words;
+    this.#still = still;
     this.#canvas = element.appendChild(Object.assign(document.createElement("canvas"), { ariaHidden: "true" }));
     this.#frames = new Frames((now) => this.#draw(now));
     this.#frames.watch(element);
@@ -45,31 +54,53 @@ export class Crew {
     this.#start ??= now - (this.#still || !this.#before ? 60_000 : 0);
     const { clientWidth: width, clientHeight: height } = this.#element;
     if (!width || !height) return false;
-    const density = Math.min(3, devicePixelRatio || 1), pen = this.#canvas.getContext("2d");
-    this.#canvas.width = Math.round(width * density); this.#canvas.height = Math.round(height * density);
+    const density = Math.min(3, devicePixelRatio || 1),
+      pen = this.#canvas.getContext("2d");
+    this.#canvas.width = Math.round(width * density);
+    this.#canvas.height = Math.round(height * density);
     this.#canvas.style.cssText = `position: absolute; inset: 0; width: ${width}px; height: ${height}px`;
     pen.setTransform(density, 0, 0, density, 0, 0);
-    const t = smooth(progress(now, this.#start, CHANGE)), room = width * 0.315, size = Math.min(height * 0.57, room * 1.35); // above their heads there is room for a table
+    const t = smooth(progress(now, this.#start, CHANGE)),
+      room = width * 0.315,
+      size = Math.min(height * 0.57, room * 1.35); // above their heads there is room for a table
     const reach = SCENES[this.#step].holds === "letter" ? size * 0.14 : 0; // what they hold out needs room on the right
-    for (const place of [0, 2, 1]) this.#person(pen, place, { x: width / 2 + (place - 1) * room - reach, y: height - 8, size }, room, t);
+    for (const place of [0, 2, 1])
+      this.#person(pen, place, { x: width / 2 + (place - 1) * room - reach, y: height - 8, size }, room, t);
     return now - this.#start < CHANGE;
   }
 
   #person(pen, place, at, room, t) {
-    const scene = SCENES[this.#step], before = SCENES[this.#before], pose = scene.poses[place], quiet = scene.only !== undefined && scene.only !== place;
+    const scene = SCENES[this.#step],
+      before = SCENES[this.#before],
+      pose = scene.poses[place],
+      quiet = scene.only !== undefined && scene.only !== place;
     const hands = drawPerson(pen, {
-      who: scene.stranger && place === 1 ? STRANGER : WHO[place], pose, from: before?.poses[place], t: before ? t : 1,
-      ...at, colours: OUTSIDE, quiet,
+      who: scene.stranger && place === 1 ? STRANGER : WHO[place],
+      pose,
+      from: before?.poses[place],
+      t: before ? t : 1,
+      ...at,
+      colours: OUTSIDE,
+      quiet,
     });
     if (scene.say) this.#say(pen, { x: at.x, y: hands.head.y - at.size * 0.24, size: room * 0.125 }, t);
     if (quiet || t < 0.6) return;
-    if (scene.holds === "letter") return this.#letter(pen, hands.right.x > hands.left.x ? hands.right : hands.left, at.size);
-    const middle = (hands.left.x + hands.right.x) / 2, y = Math.min(hands.left.y, hands.right.y);
+    if (scene.holds === "letter")
+      return this.#letter(pen, hands.right.x > hands.left.x ? hands.right : hands.left, at.size);
+    const middle = (hands.left.x + hands.right.x) / 2,
+      y = Math.min(hands.left.y, hands.right.y);
     const board = { width: Math.min(at.size * 0.78, room * 0.93) };
     board.height = board.width * 0.8;
     if (scene.holds === "list") this.#list(pen, { x: middle - board.width / 2, y: y - board.height * 0.62, ...board });
-    if (scene.holds === "table") drawNoise(pen, { x: middle - board.width / 2, y: y - board.height + 3, ...board }, { ...TABLE, seed: place + 1 });
-    if (scene.holds === "tables") for (const each of [0, 1, 2]) drawNoise(pen, { x: middle + (each - 1.5) * board.width, y: y - board.height + 3, ...board }, { ...TABLE, seed: each + 1 });
+    if (scene.holds === "table")
+      drawNoise(pen, { x: middle - board.width / 2, y: y - board.height + 3, ...board }, { ...TABLE, seed: place + 1 });
+    if (scene.holds === "tables")
+      for (const each of [0, 1, 2])
+        drawNoise(
+          pen,
+          { x: middle + (each - 1.5) * board.width, y: y - board.height + 3, ...board },
+          { ...TABLE, seed: each + 1 },
+        );
   }
 
   /** What each clinic sends: a letter with its public keys. */
@@ -97,7 +128,9 @@ export class Crew {
     pen.fillStyle = OUTSIDE.ink;
     pen.font = `640 ${height * 0.22}px Jost, sans-serif`;
     pen.textAlign = "start";
-    ["North", "South", "West"].forEach((name, i) => pen.fillText(name, x + width * 0.12, y + height * (0.3 + i * 0.28)));
+    ["North", "South", "West"].forEach((name, i) =>
+      pen.fillText(name, x + width * 0.12, y + height * (0.3 + i * 0.28)),
+    );
   }
 
   #say(pen, { x, y, size }, shown) {

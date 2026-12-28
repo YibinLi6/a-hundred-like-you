@@ -11,7 +11,14 @@ import { openCaller } from "./helpers/caller.mjs";
 import { missingFor, MOTHER, tapAndAsk } from "./helpers/club.mjs";
 import { openBrowser } from "./helpers/world.mjs";
 
-const { values: { at, runs } } = parseArgs({ options: { at: { type: "string", default: originsOf("prod").examples["garden-club"] }, runs: { type: "string", default: "1" } } });
+const {
+  values: { at, runs },
+} = parseArgs({
+  options: {
+    at: { type: "string", default: originsOf("prod").examples["garden-club"] },
+    runs: { type: "string", default: "1" },
+  },
+});
 const indented = (text) => text.replace(/^/gm, "    ");
 const browser = await openBrowser();
 let good = 0;
@@ -19,10 +26,13 @@ try {
   console.log(`At ${at}, "${MOTHER}"`);
   for (let run = 1; run <= Number(runs); run += 1) {
     const caller = await openCaller(browser, at);
-    const answer = await tapAndAsk(caller, MOTHER), missing = missingFor(answer);
+    const answer = await tapAndAsk(caller, MOTHER),
+      missing = missingFor(answer);
     if (missing.length === 0) good += 1;
     console.log(`\nVisit ${run}, ${answer.seconds.toFixed(1)} seconds. ${missing.join(" ") || "Everything is there."}`);
-    console.log(`  Sent:\n${indented(answer.cards.map(({ request }) => request).join("\n") || "nothing")}\n  Answer:\n${indented(answer.text)}`);
+    console.log(
+      `  Sent:\n${indented(answer.cards.map(({ request }) => request).join("\n") || "nothing")}\n  Answer:\n${indented(answer.text)}`,
+    );
     await caller.close();
   }
   console.log(`\n${good} of ${runs} visits got everything.`);

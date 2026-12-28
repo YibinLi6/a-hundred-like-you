@@ -1,6 +1,9 @@
 // Keeps the visit over a reload, in this browser tab and nowhere else. Closing the tab ends it.
 
-const ITEM = "hundred-visit", SHOWN = "hundred-shown", LANGUAGE = "hundred-language", WRITTEN = "hundred-written";
+const ITEM = "hundred-visit",
+  SHOWN = "hundred-shown",
+  LANGUAGE = "hundred-language",
+  WRITTEN = "hundred-written";
 let last = null; // what this page kept last
 let isOver = false; // after "Clear it" this page lives until the new one is there, and a desk may still answer
 
@@ -18,7 +21,9 @@ export const memory = {
       const text = JSON.stringify(state);
       sessionStorage.setItem(ITEM, text);
       last = text;
-    } catch { /* without storage a reload starts again, and everything else works */ }
+    } catch {
+      /* without storage a reload starts again, and everything else works */
+    }
   },
   /** Whether another page in this tab has gone on with the visit since, or cleared it. */
   get isOld() {
@@ -34,7 +39,9 @@ export const memory = {
       sessionStorage.removeItem(ITEM);
       sessionStorage.removeItem(SHOWN);
       sessionStorage.removeItem(WRITTEN);
-    } catch { /* there was nothing to forget */ }
+    } catch {
+      /* there was nothing to forget */
+    }
   },
   /**
    * The figure that was last on stage, for "Check our work", which counts it again: { question, about, match, people,
@@ -51,7 +58,9 @@ export const memory = {
     if (isOver) return;
     try {
       sessionStorage.setItem(SHOWN, JSON.stringify(figure));
-    } catch { /* then that page counts without it */ }
+    } catch {
+      /* then that page counts without it */
+    }
   },
   /** What stands in the first box when somebody leaves the page, and nobody has sent it. It comes back once. */
   putAside(words) {
@@ -59,7 +68,9 @@ export const memory = {
     try {
       if (words) sessionStorage.setItem(WRITTEN, words);
       else sessionStorage.removeItem(WRITTEN);
-    } catch { /* then they write it again */ }
+    } catch {
+      /* then they write it again */
+    }
   },
   takeBack() {
     try {
@@ -82,6 +93,8 @@ export const memory = {
     try {
       if (code) sessionStorage.setItem(LANGUAGE, code);
       else sessionStorage.removeItem(LANGUAGE);
-    } catch { /* the page turns all the same */ }
+    } catch {
+      /* the page turns all the same */
+    }
   },
 };

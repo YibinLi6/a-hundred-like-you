@@ -4,7 +4,13 @@
 import { sentencesOf } from "./caption.js";
 
 /** { "the English text": "the other one" } becomes the same with a line for each sentence. A text has as many in both languages. */
-export const bySentence = (lines) => Object.fromEntries(Object.entries(lines).flatMap(([english, other]) => {
-  const [ours, theirs] = [english, other].map(sentencesOf);
-  return [[english, other], ...(ours.length > 1 && ours.length === theirs.length ? ours.map((sentence, i) => [sentence, theirs[i]]) : [])];
-}));
+export const bySentence = (lines) =>
+  Object.fromEntries(
+    Object.entries(lines).flatMap(([english, other]) => {
+      const [ours, theirs] = [english, other].map(sentencesOf);
+      return [
+        [english, other],
+        ...(ours.length > 1 && ours.length === theirs.length ? ours.map((sentence, i) => [sentence, theirs[i]]) : []),
+      ];
+    }),
+  );

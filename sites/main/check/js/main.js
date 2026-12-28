@@ -37,12 +37,16 @@ const started = [];
  * Starts one part of the page. If it fails, `place` says why, the buttons of an experiment stay off, and `rest` goes:
  * a selector for what would stand there with nothing in it. The other parts go on.
  */
-const start = (place, work, rest = null) => started.push(work().catch((error) => {
-  const experiment = find(place).closest(".try");
-  for (const node of [find(place), experiment?.querySelector("[data-aloud]")]) if (node) node.textContent = sayError(error);
-  if (experiment) fails(...experiment.querySelectorAll(".soon"));
-  if (rest) for (const node of document.querySelectorAll(rest)) node.hidden = true;
-}));
+const start = (place, work, rest = null) =>
+  started.push(
+    work().catch((error) => {
+      const experiment = find(place).closest(".try");
+      for (const node of [find(place), experiment?.querySelector("[data-aloud]")])
+        if (node) node.textContent = sayError(error);
+      if (experiment) fails(...experiment.querySelectorAll(".soon"));
+      if (rest) for (const node of document.querySelectorAll(rest)) node.hidden = true;
+    }),
+  );
 
 // Here a second tap would take the first one back, or cut it short. In the first experiment everybody may press as fast as they like.
 for (const id of ["blank", "change", "hospital", "tap"]) countOnce(document.getElementById(id));
@@ -53,7 +57,9 @@ const letPlaceGo = keepPlace();
 // The browser's Back button can bring this page back as it was. If the reader has started again on the main page
 // since then, nothing of their visit may stand here any more.
 const shown = JSON.stringify(memory.shown);
-addEventListener("pageshow", ({ persisted }) => { if (persisted && JSON.stringify(memory.shown) !== shown) location.reload(); });
+addEventListener("pageshow", ({ persisted }) => {
+  if (persisted && JSON.stringify(memory.shown) !== shown) location.reload();
+});
 
 // The last experiment lists what leaves this page, so its recorder starts before anything else.
 let taps;
@@ -80,33 +86,63 @@ start("#together [data-status]", async () => {
   await together.open(REGION, GOAL);
 });
 
-start("[data-five]", async () => five({ table: find("[data-five]"), sure: find("[data-sure]") }, await example, REGION));
+start("[data-five]", async () =>
+  five({ table: find("[data-five]"), sure: find("[data-sure]") }, await example, REGION),
+);
 
-start("#blank [data-file]", async () => new Blank(find("#blank"), await facts.catch((cause) => {
-  throw new PlainError("The numbers for these pictures can't be loaded right now. Load the page again.", { cause });
-})));
+start(
+  "#blank [data-file]",
+  async () =>
+    new Blank(
+      find("#blank"),
+      await facts.catch((cause) => {
+        throw new PlainError("The numbers for these pictures can't be loaded right now. Load the page again.", {
+          cause,
+        });
+      }),
+    ),
+);
 
 start("#change [data-status]", () => new Change(find("#change"), find("#prints")).open(), "#change .bench");
 
-start("[data-any-missing]", async () => without({ table: find("[data-without]"), says: find("[data-any-missing]") }, await example));
+start("[data-any-missing]", async () =>
+  without({ table: find("[data-without]"), says: find("[data-any-missing]") }, await example),
+);
 
-start("#count [data-status]", async () => {
-  const { sources: { files } } = await numbers.catch((cause) => {
-    throw new PlainError("The list of the files can't be loaded right now. Load the page again.", { cause });
-  });
-  const sources = files.map(({ copy, ...file }) => ({ ...file, copy: { ...copy, address: new URL(`check/${copy.path}`, SITE).href } }));
-  const count = await counting;
-  new OwnCount(find("#count"), { count, sources, seen: figureSeen(count.catalogue) });
-}, "#count :is(.loom, .note)");
+start(
+  "#count [data-status]",
+  async () => {
+    const {
+      sources: { files },
+    } = await numbers.catch((cause) => {
+      throw new PlainError("The list of the files can't be loaded right now. Load the page again.", { cause });
+    });
+    const sources = files.map(({ copy, ...file }) => ({
+      ...file,
+      copy: { ...copy, address: new URL(`check/${copy.path}`, SITE).href },
+    }));
+    const count = await counting;
+    new OwnCount(find("#count"), { count, sources, seen: figureSeen(count.catalogue) });
+  },
+  "#count :is(.loom, .note)",
+);
 
-start("[data-no-recipe]", async () => {
-  const { recipe: about } = await numbers.catch((cause) => {
-    throw new PlainError("The formulas can't be loaded right now. Load the page again.", { cause });
-  });
-  recipe(find("[data-recipe]"), about);
-}, "[data-recipe] dl");
+start(
+  "[data-no-recipe]",
+  async () => {
+    const { recipe: about } = await numbers.catch((cause) => {
+      throw new PlainError("The formulas can't be loaded right now. Load the page again.", { cause });
+    });
+    recipe(find("[data-recipe]"), about);
+  },
+  "[data-recipe] dl",
+);
 
-start("#hospital [data-status]", async () => new Hospital(find("#hospital"), await (await counting).table(ATTACK.goal)), "#hospital .court");
+start(
+  "#hospital [data-status]",
+  async () => new Hospital(find("#hospital"), await (await counting).table(ATTACK.goal)),
+  "#hospital .court",
+);
 
 start("#lie [data-verdict]", async () => {
   const [count, partners] = await Promise.all([counting, partnering]);
@@ -115,11 +151,15 @@ start("#lie [data-verdict]", async () => {
 
 start("[data-hostile] [data-card]", async () => hostile(find("[data-hostile]"), await partnering));
 
-start("#tap [data-status]", async () => {
-  const [count, partners] = await Promise.all([counting, partnering, example]);
-  taps = new Taps(find("#tap"), { count, partners, leaving });
-  await taps.open();
-}, "#tap :is(.press, .you, .floor)");
+start(
+  "#tap [data-status]",
+  async () => {
+    const [count, partners] = await Promise.all([counting, partnering, example]);
+    taps = new Taps(find("#tap"), { count, partners, leaving });
+    await taps.open();
+  },
+  "#tap :is(.press, .you, .floor)",
+);
 
 start("[data-no-results]", async () => {
   await reading(find("[data-reading]")).catch((cause) => {
@@ -131,9 +171,12 @@ start("[data-no-results]", async () => {
   if (models) drawModels(find("[data-models]"), await load(`check/${MODELS}`));
 });
 
-facts.catch(() => ({})).then((known) => {
-  for (const node of document.querySelectorAll("[data-fact]")) node.textContent = known[node.dataset.fact]?.text ?? "(a number that can't be loaded right now)";
-});
+facts
+  .catch(() => ({}))
+  .then((known) => {
+    for (const node of document.querySelectorAll("[data-fact]"))
+      node.textContent = known[node.dataset.fact]?.text ?? "(a number that can't be loaded right now)";
+  });
 
 // The last thing to change its height by itself is the first experiment, when its opening is over.
 Promise.all([...started, document.fonts.ready]).then(() => setTimeout(letPlaceGo, 3000));
@@ -150,9 +193,25 @@ function showSource(address) {
 function offerOtherTables({ regions, catalogue }, together) {
   const form = find("[data-other-table]");
   find("[data-all-desks]").textContent = number(regions.reduce((total, region) => total + region.desks, 0));
-  fill(form.elements.region, regions.map(({ id, name, desks }) => el("option", { value: id }, `${name}, ${desks} desks`)));
-  fill(form.elements.question, [["knee", "Knee"], ["hip", "Hip"]].map(([joint, label]) => el("optgroup", { label },
-    catalogue.questions.filter((question) => question.joint === joint).map(({ id, name }) => el("option", { value: id }, name)))));
+  fill(
+    form.elements.region,
+    regions.map(({ id, name, desks }) => el("option", { value: id }, `${name}, ${desks} desks`)),
+  );
+  fill(
+    form.elements.question,
+    [
+      ["knee", "Knee"],
+      ["hip", "Hip"],
+    ].map(([joint, label]) =>
+      el(
+        "optgroup",
+        { label },
+        catalogue.questions
+          .filter((question) => question.joint === joint)
+          .map(({ id, name }) => el("option", { value: id }, name)),
+      ),
+    ),
+  );
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     find("#together").scrollIntoView();

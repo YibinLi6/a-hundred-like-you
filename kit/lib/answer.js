@@ -69,8 +69,13 @@ export function shareOf(layout, levels, some, match, noise = 0) {
   const share = people > 0 ? can / people : null;
 
   // Noise in a counted cell moves the share by (1 - share), noise in any other cell by -share.
-  const cells = layout.traits.reduce((left, { name, bins }) => (match[name] === undefined ? left : left / bins.length), layout.size) / levels.length;
-  const noiseVariance = noise ** 2 * cells * (some.length * (1 - share) ** 2 + (levels.length - some.length) * share ** 2);
+  const cells =
+    layout.traits.reduce(
+      (left, { name, bins }) => (match[name] === undefined ? left : left / bins.length),
+      layout.size,
+    ) / levels.length;
+  const noiseVariance =
+    noise ** 2 * cells * (some.length * (1 - share) ** 2 + (levels.length - some.length) * share ** 2);
   return { can, share, ...likelyRange(can, people, noiseVariance) };
 }
 
@@ -115,11 +120,19 @@ export function outOfHundred(levels, counted, others) {
   const everybody = inGroup(levels, [...levels.keys()]);
   if (everybody <= 0) return hundred;
   const headline = ofHundred(inGroup(levels, counted) / everybody);
-  const rest = wholeNumbers(100 - headline, others.map((group) => (100 * inGroup(levels, group)) / everybody));
+  const rest = wholeNumbers(
+    100 - headline,
+    others.map((group) => (100 * inGroup(levels, group)) / everybody),
+  );
   for (const [group, places] of [[counted, headline], ...others.map((group, i) => [group, rest[i]])]) {
     if (places === 0) continue;
-    const own = wholeNumbers(places, group.map((level) => (places * levels[level]) / inGroup(levels, group)));
-    group.forEach((level, i) => { hundred[level] = own[i]; });
+    const own = wholeNumbers(
+      places,
+      group.map((level) => (places * levels[level]) / inGroup(levels, group)),
+    );
+    group.forEach((level, i) => {
+      hundred[level] = own[i];
+    });
   }
   return hundred;
 }

@@ -28,23 +28,37 @@ export const markup = (text) => new Html(text);
 /** An attribute has room for a text only. A sentence that nobody has translated can't say there which language it is in. */
 const isAttribute = (before) => before.endsWith('="');
 
-export const html = (strings, ...values) => new Html(String.raw({ raw: strings }, ...values.map((value, i) => (value instanceof Sentence && isAttribute(strings[i]) ? escape(value) : piece(value)))));
+export const html = (strings, ...values) =>
+  new Html(
+    String.raw(
+      { raw: strings },
+      ...values.map((value, i) =>
+        value instanceof Sentence && isAttribute(strings[i]) ? escape(value) : piece(value),
+      ),
+    ),
+  );
 
 /**
  * What stands between <t> and </t> is a sentence of the page, as in t`...`. A place or an element in it is a gap:
  *
  *   <t>We read the pages on {{day}}. <a href="notes">Our notes</a> say where.</t>        "We read the pages on {1}. {2} say where."
  */
-const SAID = /<t>(.*?)<\/t>/gs, IN_A_GAP = /\{\{\w+\}\}|<(\w+)([^>]*)>(.*?)<\/\1>/gs;
+const SAID = /<t>(.*?)<\/t>/gs,
+  IN_A_GAP = /\{\{\w+\}\}|<(\w+)([^>]*)>(.*?)<\/\1>/gs;
 
 function sentenceIn(text) {
   const gaps = [];
-  const english = text.replace(IN_A_GAP, (all, name, attributes, words) => `{${gaps.push(markup(name ? `<${name}${attributes}>${piece(sentenceIn(words))}</${name}>` : all))}}`);
+  const english = text.replace(
+    IN_A_GAP,
+    (all, name, attributes, words) =>
+      `{${gaps.push(markup(name ? `<${name}${attributes}>${piece(sentenceIn(words))}</${name}>` : all))}}`,
+  );
   return t(english.replaceAll("&nbsp;", "\u00a0"), ...gaps);
 }
 
 /** The title of a page is as an attribute. */
-const said = (_, text, at, page) => (/(?:="|<title>)$/.test(page.slice(0, at)) ? escape(sentenceIn(text)) : piece(sentenceIn(text)));
+const said = (_, text, at, page) =>
+  /(?:="|<title>)$/.test(page.slice(0, at)) ? escape(sentenceIn(text)) : piece(sentenceIn(text));
 
 /** Says the sentences of a page, and puts values where it says {{name}}. A place without a value, or a value without a place, is a mistake. */
 export function fill(page, values) {

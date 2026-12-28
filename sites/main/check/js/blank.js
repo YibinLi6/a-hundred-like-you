@@ -28,7 +28,9 @@ export class Blank {
    * :param facts: catalogue/facts.json
    */
   constructor(section, facts) {
-    this.#parts = Object.fromEntries(["file", "desk", "give", "yet", "sizes", "aloud"].map((name) => [name, section.querySelector(`[data-${name}]`)]));
+    this.#parts = Object.fromEntries(
+      ["file", "desk", "give", "yet", "sizes", "aloud"].map((name) => [name, section.querySelector(`[data-${name}]`)]),
+    );
     const { give, sizes } = this.#parts;
     this.#sizes = sizesIn(facts).map((size) => ({
       ...size,
@@ -38,10 +40,18 @@ export class Blank {
       number: el("b", { class: "t-title" }, String(size.blank)),
       move: { from: 0, to: 0, start: 0, length: 0 },
     }));
-    fill(sizes, this.#sizes.map(({ words, holes, everybody, number: figure }, i) => el("li", {},
-      el("span", { class: "photo", "aria-hidden": "true" }, holes, everybody),
-      el("p", { class: "blanks" }, figure, " of 100 blank"),
-      el("p", { class: "size" }, el("span", { class: i > 0 && "ears" }, "Hospitals with "), words))));
+    fill(
+      sizes,
+      this.#sizes.map(({ words, holes, everybody, number: figure }, i) =>
+        el(
+          "li",
+          {},
+          el("span", { class: "photo", "aria-hidden": "true" }, holes, everybody),
+          el("p", { class: "blanks" }, figure, " of 100 blank"),
+          el("p", { class: "size" }, el("span", { class: i > 0 && "ears" }, "Hospitals with "), words),
+        ),
+      ),
+    );
     watch(sizes, () => this.#paint());
     give.addEventListener("click", () => this.#press());
     works(give);
@@ -60,7 +70,12 @@ export class Blank {
     const { one, step } = this.#back ? COME : GO;
     const now = performance.now();
     this.#sizes.forEach((size, i) => {
-      size.move = { from: this.#at(size, now), to: this.#back ? 1 : 0, start: now + i * step, length: calm() ? 0 : one };
+      size.move = {
+        from: this.#at(size, now),
+        to: this.#back ? 1 : 0,
+        start: now + i * step,
+        length: calm() ? 0 : one,
+      };
     });
     this.#frames.wake();
   }
@@ -72,12 +87,17 @@ export class Blank {
 
   #draw(now) {
     for (const size of this.#sizes) {
-      const at = this.#at(size, now), back = at * (1 + EDGE);
+      const at = this.#at(size, now),
+        back = at * (1 + EDGE);
       size.everybody.style.setProperty("--back", back);
       // The number is always how many are still blank: whoever the middle of the edge has not reached.
       // As long as the picture isn't painted, nobody has a place in it and nobody goes, or the number would jump back up with the paint.
-      size.number.textContent = size.places.length === 0 ? (at < 1 ? size.blank : 0)
-        : size.places.filter(({ blank, share }) => blank && share > back - EDGE / 2).length;
+      size.number.textContent =
+        size.places.length === 0
+          ? at < 1
+            ? size.blank
+            : 0
+          : size.places.filter(({ blank, share }) => blank && share > back - EDGE / 2).length;
     }
     return this.#sizes.some((size) => this.#at(size, now) !== size.move.to);
   }
@@ -85,8 +105,12 @@ export class Blank {
   #paint() {
     if (this.#sizes[0].holes.clientWidth === 0) return;
     this.#todo = [
-      ...this.#sizes.map((size, i) => () => { [size.places] = cutOut(size.holes, [size.blank], { seed: i }); }),
-      ...this.#sizes.map((size, i) => () => { cutOut(size.everybody, [size.blank], { seed: i, everybody: true }); }),
+      ...this.#sizes.map((size, i) => () => {
+        [size.places] = cutOut(size.holes, [size.blank], { seed: i });
+      }),
+      ...this.#sizes.map((size, i) => () => {
+        cutOut(size.everybody, [size.blank], { seed: i, everybody: true });
+      }),
     ];
     this.#work();
   }
@@ -94,7 +118,8 @@ export class Blank {
   /** Paints one picture after the other, with room for everything else in between, or all that are left. */
   #work(all = false) {
     clearTimeout(this.#later);
-    do this.#todo.shift()?.(); while (all && this.#todo.length > 0);
+    do this.#todo.shift()?.();
+    while (all && this.#todo.length > 0);
     if (this.#todo.length > 0) this.#later = setTimeout(() => this.#work());
   }
 }

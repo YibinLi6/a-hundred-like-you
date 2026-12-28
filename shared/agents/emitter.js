@@ -12,7 +12,11 @@ export class Emitter {
   emit(name, detail) {
     for (const fn of [...(this.#listeners.get(name) || [])]) {
       // One listener's fault must not stop a visit or the other listeners.
-      try { fn(detail); } catch (error) { console.error(error); }
+      try {
+        fn(detail);
+      } catch (error) {
+        console.error(error);
+      }
     }
   }
 }

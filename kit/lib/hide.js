@@ -34,9 +34,9 @@ export async function secretsWith(me, desks) {
  */
 export async function hide(counts, code, secrets, edition, question) {
   const hidden = Uint16Array.from(counts); // numbers in here wrap around at 65,536 by themselves
-  const runs = await Promise.all(secrets.map((other) => (
-    sharedNumbers(other.secret, code, other.code, edition, question, counts.length)
-  )));
+  const runs = await Promise.all(
+    secrets.map((other) => sharedNumbers(other.secret, code, other.code, edition, question, counts.length)),
+  );
   runs.forEach((numbers, i) => {
     const sign = code < secrets[i].code ? 1 : -1; // of two desks, the one that sorts first adds
     for (let cell = 0; cell < hidden.length; cell += 1) hidden[cell] += sign * numbers[cell];
@@ -87,7 +87,10 @@ export async function numbersFrom(secret, salt, context, count) {
   const source = await crypto.subtle.importKey("raw", secret, "HKDF", false, ["deriveKey"]);
   const key = await crypto.subtle.deriveKey(
     { name: "HKDF", hash: "SHA-256", salt: toBytes(salt), info: toBytes(context.join("|")) },
-    source, { name: "AES-CTR", length: 256 }, false, ["encrypt"],
+    source,
+    { name: "AES-CTR", length: 256 },
+    false,
+    ["encrypt"],
   );
   // Each key makes a single run, so its counter can safely start at zero.
   const counter = { name: "AES-CTR", counter: new Uint8Array(16), length: 64 };

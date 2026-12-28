@@ -10,7 +10,7 @@ import { widestWord } from "./widest.js";
 import { forWhom, inTwo, SAY, smooth } from "./wording.js";
 
 /** How close the letters of a question stand, in em. See .t-say in ui.css. */
-const CLOSE = .03;
+const CLOSE = 0.03;
 /** So long the tapped answer stands there chosen before the next question comes, in milliseconds. Those who said the same step forward meanwhile. */
 const STEP = 140;
 
@@ -24,20 +24,64 @@ export function about(page) {
   const count = el("p", { class: "nth" });
   // "Answer for your mum." The question itself stays as people were asked it.
   const whom = el("b");
-  const theirs = el("p", { class: "theirs" }, whom, " ", el("button", { class: "words", type: "button", onClick: () => { page.itIsFor(null); drawWhom(); say(); title.focus(); } }, t`It's for me`));
+  const theirs = el(
+    "p",
+    { class: "theirs" },
+    whom,
+    " ",
+    el(
+      "button",
+      {
+        class: "words",
+        type: "button",
+        onClick: () => {
+          page.itIsFor(null);
+          drawWhom();
+          say();
+          title.focus();
+        },
+      },
+      t`It's for me`,
+    ),
+  );
   const title = el("h1", { class: "t-say", id: "about-title", tabindex: "-1" });
   const more = el("div", { class: "more", id: "about-more" });
-  const ballot = el("div", { class: "ballot", role: "group", "aria-describedby": more.id, onPointermove: ({ movementX, movementY }) => {
-    if (movementX || movementY) ballot.classList.remove("fresh");
-  } });
-  const ways = el("div", { class: "ways" }), way = (words, onClick) => el("button", { class: "words", type: "button", onClick }, words);
+  const ballot = el("div", {
+    class: "ballot",
+    role: "group",
+    "aria-describedby": more.id,
+    onPointermove: ({ movementX, movementY }) => {
+      if (movementX || movementY) ballot.classList.remove("fresh");
+    },
+  });
+  const ways = el("div", { class: "ways" }),
+    way = (words, onClick) => el("button", { class: "words", type: "button", onClick }, words);
   const because = el("p", { class: "because", id: "because" }, MORE);
-  const asksWhy = el("button", { class: "words", type: "button", "aria-controls": because.id, onClick: () => unfold(because.hidden) }, t`Why these?`);
+  const asksWhy = el(
+    "button",
+    { class: "words", type: "button", "aria-controls": because.id, onClick: () => unfold(because.hidden) },
+    t`Why these?`,
+  );
   const reason = el("span", {}, REASON, SPACE, asksWhy, " ");
   const same = el("p", { class: "same t-label" });
   const stand = el("div", { class: "stand", dataset: { stand: "" } });
-  fill(section, el("div", { class: "first" },
-    count, theirs, title, more, ballot, ways, el("p", { class: "promise" }, reason, el("b", {}, SAY.stays)), because, same, stand));
+  fill(
+    section,
+    el(
+      "div",
+      { class: "first" },
+      count,
+      theirs,
+      title,
+      more,
+      ballot,
+      ways,
+      el("p", { class: "promise" }, reason, el("b", {}, SAY.stays)),
+      because,
+      same,
+      stand,
+    ),
+  );
 
   function unfold(open) {
     because.hidden = !open;
@@ -56,7 +100,8 @@ export function about(page) {
 
   /** Shows how many others said the same, and returns the sentence. Without the tables the taps still count, so nothing is said. */
   async function stepOut(name, { value, label: answer }) {
-    const question = questionFor(name), trait = name.split(":")[0];
+    const question = questionFor(name),
+      trait = name.split(":")[0];
     newest = name;
     const isStill = since(() => [newest, visit.tapped(name), section.hidden]); // the tables for the question after it can be here first
     try {
@@ -79,11 +124,15 @@ export function about(page) {
     tapped = true;
     for (const one of ballot.children) one.setAttribute("aria-pressed", String(one === button)); // one sees what was chosen until the next question comes
     visit.tap(name, answer.value);
-    const isStill = since(() => page.places.now), stepping = stepOut(name, answer);
+    const isStill = since(() => page.places.now),
+      stepping = stepOut(name, answer);
     const seen = new Promise((resolve) => setTimeout(resolve, STEP));
     echo = await Promise.race([stepping, seen]);
     await seen;
-    if (!echo) stepping.then((late) => { if (late) tell(late, () => !section.hidden); });
+    if (!echo)
+      stepping.then((late) => {
+        if (late) tell(late, () => !section.hidden);
+      });
     if (isStill()) page.nextAsk(); // not for somebody who has just gone back
     echo = null;
   }
@@ -95,9 +144,19 @@ export function about(page) {
    * those who listen the title begins with what their tap showed, and with where they are.
    */
   function say() {
-    const { round, ask } = page.places.now, asks = page.rounds[round];
+    const { round, ask } = page.places.now,
+      asks = page.rounds[round];
     const { ask: asked } = inTwo(asks[ask].ask);
-    label(title, "aria-label", together(echo, t`Question ${ask + 1} of ${asks.length}.`, page.whose && smooth(t`Answer for your ${t(page.whose)}.`), asked));
+    label(
+      title,
+      "aria-label",
+      together(
+        echo,
+        t`Question ${ask + 1} of ${asks.length}.`,
+        page.whose && smooth(t`Answer for your ${t(page.whose)}.`),
+        asked,
+      ),
+    );
     label(ballot, "aria-label", asked);
   }
 
@@ -120,15 +179,44 @@ export function about(page) {
     const { ask: asked, rest } = inTwo(ask);
     title.style.setProperty("--widest", widestWord(asked, CLOSE));
     fill(title, asked);
-    fill(more,
-      conditions && el("ul", { class: "conditions" }, conditions.map((item) => el("li", {}, t(item)))),
-      [rest, note && t(note)].filter(Boolean).map((text) => el("p", {}, text)));
+    fill(
+      more,
+      conditions &&
+        el(
+          "ul",
+          { class: "conditions" },
+          conditions.map((item) => el("li", {}, t(item))),
+        ),
+      [rest, note && t(note)].filter(Boolean).map((text) => el("p", {}, text)),
+    );
     ballot.classList.add("fresh");
-    fill(ballot, answers.map((answer) => el("button", { type: "button", "aria-pressed": String(before === answer.value), onClick: ({ currentTarget }) => tap(name, answer, currentTarget) }, el("span", { class: "whole-words" }, t(answer.label)))));
+    fill(
+      ballot,
+      answers.map((answer) =>
+        el(
+          "button",
+          {
+            type: "button",
+            "aria-pressed": String(before === answer.value),
+            onClick: ({ currentTarget }) => tap(name, answer, currentTarget),
+          },
+          el("span", { class: "whole-words" }, t(answer.label)),
+        ),
+      ),
+    );
     // Each question has its own, so that a slow second tap on one of them doesn't leave out the next question, too (ui/once.js).
-    fill(ways, way(t`Back`, () => history.back()), way(t`Skip this one`, () => { visit.skip(name); page.nextAsk(); }));
+    fill(
+      ways,
+      way(t`Back`, () => history.back()),
+      way(t`Skip this one`, () => {
+        visit.skip(name);
+        page.nextAsk();
+      }),
+    );
     // The tables are on their way while the visitor reads.
-    visit.count.table(questionFor(name).id, { onRegion: (region) => page.heardFrom(region), again: false }).catch(() => {});
+    visit.count
+      .table(questionFor(name).id, { onRegion: (region) => page.heardFrom(region), again: false })
+      .catch(() => {});
   }
 
   let inside = false; // the crowd stays as it is from question to question
@@ -143,8 +231,13 @@ export function about(page) {
       if (!inside) {
         stage.worldOf(goal);
         // Somebody who comes back finds those who said the same still in front.
-        const last = page.rounds[place.round][place.ask - 1], given = last?.answers.find(({ value }) => value === visit.tapped(last.name));
-        fill(same, !given && t`Here are a hundred people who had ${NEW_JOINT[goal.joint]}. Tap an answer, and those who gave it step forward.`);
+        const last = page.rounds[place.round][place.ask - 1],
+          given = last?.answers.find(({ value }) => value === visit.tapped(last.name));
+        fill(
+          same,
+          !given &&
+            t`Here are a hundred people who had ${NEW_JOINT[goal.joint]}. Tap an answer, and those who gave it step forward.`,
+        );
         if (given) stepOut(last.name, given);
       }
       inside = true;

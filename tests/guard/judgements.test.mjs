@@ -9,7 +9,12 @@ import { load, read } from "../agents/helpers/source.mjs";
 const { CLAIMS } = await load("shared/guard/claims.js");
 const { guard, WHY } = await load("shared/guard/guard.js");
 const { fine, ...kinds } = JSON.parse(readFileSync(new URL("./fixtures/judgements.json", import.meta.url), "utf8"));
-const CARDS = new Map([...JSON.parse(read("sites/evidence/cards.json")), ...JSON.parse(read("sites/recovery/cards.json"))].map((card) => [card.ref, card]));
+const CARDS = new Map(
+  [...JSON.parse(read("sites/evidence/cards.json")), ...JSON.parse(read("sites/recovery/cards.json"))].map((card) => [
+    card.ref,
+    card,
+  ]),
+);
 
 await CLAIMS.learn();
 const struck = (text, data = {}) => guard(text, data).filter(({ type }) => type === "struck");
@@ -18,7 +23,16 @@ const whole = (text) => [{ type: "text", text }];
 for (const [kind, languages] of Object.entries(kinds)) {
   for (const [language, sentences] of Object.entries(languages)) {
     test(`${language}: ${WHY[kind]} is struck, the whole sentence`, () => {
-      assert.deepEqual(sentences.filter((text) => struck(text).map((part) => part.text).join("").trim() !== text), []);
+      assert.deepEqual(
+        sentences.filter(
+          (text) =>
+            struck(text)
+              .map((part) => part.text)
+              .join("")
+              .trim() !== text,
+        ),
+        [],
+      );
     });
   }
 }
@@ -45,13 +59,22 @@ test("some swelling may be called normal in a sentence that says when to call, a
 
 test("who does better, and what is likelier, may stand next to a card. Praise may not", () => {
   const near = (text) => struck(`${text} [E03].`, { cards: CARDS }).length;
-  assert.deepEqual(["Patients who exercised recovered faster", "They were more likely to kneel", "Your surgeon is one of the best"].map(near), [0, 0, 1]);
+  assert.deepEqual(
+    [
+      "Patients who exercised recovered faster",
+      "They were more likely to kneel",
+      "Your surgeon is one of the best",
+    ].map(near),
+    [0, 0, 1],
+  );
 });
 
 test("every sentence on a card stands as it is, with its reference", () => {
-  for (const { ref, says, limits } of CARDS.values()) for (const text of [says, limits]) assert.deepEqual(struck(`${text} [${ref}]`, { cards: CARDS }), [], ref);
+  for (const { ref, says, limits } of CARDS.values())
+    for (const text of [says, limits]) assert.deepEqual(struck(`${text} [${ref}]`, { cards: CARDS }), [], ref);
 });
 
 test("a question judges nothing", () => {
-  for (const text of ["Is a swollen calf normal?", "Is that hospital one of the best?", "Are my chances good?"]) assert.deepEqual(guard(text), whole(text));
+  for (const text of ["Is a swollen calf normal?", "Is that hospital one of the best?", "Are my chances good?"])
+    assert.deepEqual(guard(text), whole(text));
 });

@@ -43,7 +43,11 @@ async function* events(stream, deadline, signal) {
         const data = line.slice(5).trim();
         if (data === "[DONE]") return;
         let parsed;
-        try { parsed = JSON.parse(data); } catch { continue; }
+        try {
+          parsed = JSON.parse(data);
+        } catch {
+          continue;
+        }
         yield parsed;
       }
       if (done) return;
@@ -61,16 +65,20 @@ export async function* runModel(ai, { model, input, stream }, { deadline, signal
   // Each piece of a stream is about a token. Of a whole answer we see nothing until it is done.
   let written = streamed ? 0 : input.max_tokens;
   let result;
-  const running = ai.run(model, {
-    ...input,
-    ...settings.extra,
-    ...(streamed ? { stream: true, stream_options: { include_usage: true } } : {}),
-  }, { signal });
+  const running = ai.run(
+    model,
+    { ...input, ...settings.extra, ...(streamed ? { stream: true, stream_options: { include_usage: true } } : {}) },
+    { signal },
+  );
   try {
-    result = await beforeDeadline(running.catch((error) => {
-      refused = !signal.aborted;
-      throw error;
-    }), deadline, signal);
+    result = await beforeDeadline(
+      running.catch((error) => {
+        refused = !signal.aborted;
+        throw error;
+      }),
+      deadline,
+      signal,
+    );
     if (typeof result?.getReader === "function") {
       for await (const data of events(result, deadline, signal)) {
         written += 1;

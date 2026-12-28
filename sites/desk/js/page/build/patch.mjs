@@ -5,8 +5,10 @@ import { STEPS, stepOf } from "./cloth.mjs";
 
 /** The address of the picture, which holds the picture itself. The page makes the dots as large as it likes. */
 export function patch(numbers, columns) {
-  const rows = Math.ceil(numbers.length / columns), line = Math.ceil(columns / 8) * 4; // two dots in a byte, four bytes at a time
-  const colours = STEPS.length * 4, start = 54 + colours;
+  const rows = Math.ceil(numbers.length / columns),
+    line = Math.ceil(columns / 8) * 4; // two dots in a byte, four bytes at a time
+  const colours = STEPS.length * 4,
+    start = 54 + colours;
   const file = Buffer.alloc(start + line * rows);
   file.write("BM");
   file.writeUInt32LE(file.length, 2);
@@ -20,7 +22,8 @@ export function patch(numbers, columns) {
   file.writeUInt32LE(STEPS.length, 46);
   STEPS.forEach((colour, i) => file.writeUInt32LE(Number.parseInt(colour.slice(1), 16), 54 + i * 4));
   numbers.forEach((number, i) => {
-    const column = i % columns, at = start + Math.floor(i / columns) * line + (column >> 1);
+    const column = i % columns,
+      at = start + Math.floor(i / columns) * line + (column >> 1);
     file[at] |= stepOf(number) << (column % 2 === 0 ? 4 : 0);
   });
   return `data:image/bmp;base64,${file.toString("base64")}`;

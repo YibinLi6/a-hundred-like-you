@@ -34,7 +34,13 @@ async function read(base) {
   const { neighbours, byCode = [] } = await reply.json();
   return {
     // The request is the id, as with the guide's offers, so that no tap can send other words.
-    neighbours: neighbours.map((one) => ({ ...one, id: one.question, request: one.question, quote: null, site: siteOf(one) })),
+    neighbours: neighbours.map((one) => ({
+      ...one,
+      id: one.question,
+      request: one.question,
+      quote: null,
+      site: siteOf(one),
+    })),
     byCode: byCode.map((one) => ({ ...one, site: siteOf(one) })),
   };
 }
@@ -43,11 +49,14 @@ async function read(base) {
 function listsAt(base) {
   const folder = String(base);
   if (!lists.has(folder)) {
-    lists.set(folder, read(folder).catch((error) => {
-      lists.delete(folder);
-      console.warn(`The list of other teams' websites did not load, so nobody is asked there. ${error.message}`);
-      return { neighbours: [], byCode: [] };
-    }));
+    lists.set(
+      folder,
+      read(folder).catch((error) => {
+        lists.delete(folder);
+        console.warn(`The list of other teams' websites did not load, so nobody is asked there. ${error.message}`);
+        return { neighbours: [], byCode: [] };
+      }),
+    );
   }
   return lists.get(folder);
 }

@@ -23,7 +23,11 @@ test("Stop ends the wait for a website that says nothing", async () => {
   const { agents, said } = await openPage();
   let stoppedAt = 0;
   agents.on("ask-partner", ({ site }) => {
-    if (site.name === "Sow Clock") setTimeout(() => { stoppedAt = performance.now(); agents.stop(); }, 100);
+    if (site.name === "Sow Clock")
+      setTimeout(() => {
+        stoppedAt = performance.now();
+        agents.stop();
+      }, 100);
   });
   const turn = await said(WISH);
   assert.equal(turn.stopped, true);
@@ -48,10 +52,13 @@ test("after 20 seconds without a sign of the AI, the page answers without it", a
 test("an AI that thinks aloud has longer", async (t) => {
   const words = "I am nervous and I would like to talk.";
   let done;
-  const thinks = new Promise((resolve) => { done = resolve; });
+  const thinks = new Promise((resolve) => {
+    done = resolve;
+  });
   model.when(words, () => ({ thinks, text: "What do you want to do again?" }));
   const { agents, said } = await openPage({ own: true });
-  const usual = globalThis.setTimeout, clocks = hurry(t, 100);
+  const usual = globalThis.setTimeout,
+    clocks = hurry(t, 100);
   const turn = said(words);
   await new Promise((resolve) => usual(resolve, 1200)); // two minutes for the page, and one on their computer has a minute and a half
   done();

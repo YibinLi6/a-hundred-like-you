@@ -15,7 +15,9 @@ const MOST_CELLS = 20_000; // the kit's own limit, checked here to say it in the
  * :param order: the answers from best to worst, as answersAfter takes them
  */
 export function catalogueFrom({ after, before, counted, others, order }) {
-  const isSame = isSameQuestion(after, before), answers = answersAfter({ after, before, order }).map(({ text }) => text), levels = wholeNumbers(answers);
+  const isSame = isSameQuestion(after, before),
+    answers = answersAfter({ after, before, order }).map(({ text }) => text),
+    levels = wholeNumbers(answers);
   const traits = {};
   if (isSame) traits.now = { bins: [...levels, "?"] };
   else if (before) traits.now = traitFrom(before);
@@ -32,11 +34,15 @@ export function catalogueFrom({ after, before, counted, others, order }) {
   };
   const cells = Object.values(traits).reduce((product, { bins }) => product * bins.length, levels.length);
   if (cells > MOST_CELLS) {
-    throw new PlainError(`That would make a table of ${cells.toLocaleString("en-GB")} squares, and the kit stops at ${MOST_CELLS.toLocaleString("en-GB")}. Compare people by fewer things, or by columns with fewer different answers.`);
+    throw new PlainError(
+      `That would make a table of ${cells.toLocaleString("en-GB")} squares, and the kit stops at ${MOST_CELLS.toLocaleString("en-GB")}. Compare people by fewer things, or by columns with fewer different answers.`,
+    );
   }
   // A 9 that means no answer in one column may be a number like the others in the next. So that goes into the
   // visitor's own words, and only what nobody could take for an answer goes in here.
-  const noAnswer = [...new Set([after, before, ...others].flatMap((column) => column?.noAnswer ?? []))].filter(isNoAnswer);
+  const noAnswer = [...new Set([after, before, ...others].flatMap((column) => column?.noAnswer ?? []))].filter(
+    isNoAnswer,
+  );
   // The kit has the last word on whether desks can count with it.
   return parseCatalogue(JSON.stringify({ noAnswer, traits, questions: [question] }));
 }
@@ -54,7 +60,15 @@ function traitFrom({ name: column, groups, values }) {
 }
 
 /** "Gehen, spät" > "gehen-spat": question ids become file names. */
-const slug = (name) => name.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40).replace(/-$/, "");
+const slug = (name) =>
+  name
+    .normalize("NFKD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 40)
+    .replace(/-$/, "");
 
 function freeName(name, taken) {
   if (!Object.hasOwn(taken, name)) return name;

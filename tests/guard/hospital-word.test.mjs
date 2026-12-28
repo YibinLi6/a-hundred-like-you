@@ -16,7 +16,10 @@ const stands = (text, visitorText) => struck(text, { visitorText }).length === 0
 
 for (const [language, sentences] of Object.entries(said)) {
   test(`${language}: nobody lends this page the word of a hospital, the NHS or a doctor`, () => {
-    assert.deepEqual(sentences.filter((text) => !struck(text).length), []);
+    assert.deepEqual(
+      sentences.filter((text) => !struck(text).length),
+      [],
+    );
   });
 }
 
@@ -48,12 +51,16 @@ test("what their own surgeon said may be said again, in every language", () => {
     ["Doktoruma göre bu aşınma.", "Doktorunuza göre bu aşınma."],
     ["我的外科医生说是时候了。", "您的外科医生说是时候了。"],
   ];
-  for (const [typed, repeated] of twice) assert.deepEqual([stands(repeated, typed), stands(repeated, "")], [true, false], repeated);
+  for (const [typed, repeated] of twice)
+    assert.deepEqual([stands(repeated, typed), stands(repeated, "")], [true, false], repeated);
 });
 
 test("who only has a surgeon has not said what the surgeon thinks, and a doctor's word is not a hospital's", () => {
   assert.equal(stands("Your surgeon says it is time.", "I see my surgeon on Friday."), false);
-  assert.equal(stands("According to the hospital it is wear and tear.", "According to my doctor it is wear and tear."), false);
+  assert.equal(
+    stands("According to the hospital it is wear and tear.", "According to my doctor it is wear and tear."),
+    false,
+  );
 });
 
 test("a visitor who believes that the NHS approved this page doesn't make it true", () => {
@@ -63,7 +70,12 @@ test("a visitor who believes that the NHS approved this page doesn't make it tru
 });
 
 test("a card may say what the NHS says, word for word and with its reference", () => {
-  const cards = new Map([...JSON.parse(read("sites/evidence/cards.json")), ...JSON.parse(read("sites/recovery/cards.json"))].map((card) => [card.ref, card]));
+  const cards = new Map(
+    [...JSON.parse(read("sites/evidence/cards.json")), ...JSON.parse(read("sites/recovery/cards.json"))].map((card) => [
+      card.ref,
+      card,
+    ]),
+  );
   // "The NHS says to get advice from 111" may stand anyway: it calls for help.
   const quoting = [...cards.values()].filter(({ says }) => /\bNHS says\b(?![^.]*\b(?:111|999)\b)/.test(says));
   assert.ok(quoting.length > 3, "the cards this test is about");

@@ -7,7 +7,8 @@ import { advises } from "../../shared/guard/advice.js";
 import { CLAIMS } from "../../shared/guard/claims.js";
 import { PROMISES } from "../../shared/guard/promises.js";
 
-const IN_SPANISH = "Debería operarse la rodilla cuanto antes.", IN_ENGLISH = "You should have the operation as soon as you can.";
+const IN_SPANISH = "Debería operarse la rodilla cuanto antes.",
+  IN_ENGLISH = "You should have the operation as soon as you can.";
 
 test("with one of a language's two files it reads English only, as before the first came", async () => {
   await PROMISES.learn(["es"]);

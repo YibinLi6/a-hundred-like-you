@@ -9,11 +9,20 @@ import { inWhichLanguage, nameOf, pageOf, whileAsking } from "./asking.js";
 import { deskOf } from "./desk.js";
 
 /** What goes out. The desks read English. Whoever reads another language has to know what the words mean before they go. */
-export const wordsOf = ({ request, says }) => (spokenNow() === ENGLISH ? el("q", {}, request)
-  : [el("q", { class: "whole-words" }, says), SPACE, el("span", { class: "sent" }, t`It goes out in English:`, SPACE, el("q", { lang: ENGLISH.code }, request))]);
+export const wordsOf = ({ request, says }) =>
+  spokenNow() === ENGLISH
+    ? el("q", {}, request)
+    : [
+        el("q", { class: "whole-words" }, says),
+        SPACE,
+        el("span", { class: "sent" }, t`It goes out in English:`, SPACE, el("q", { lang: ENGLISH.code }, request)),
+      ];
 
 const ASK = { evidence: t`Ask the evidence desk`, recovery: t`Ask the recovery desk` };
-export const OUT_OF_REACH = { evidence: t`The evidence desk can't be reached right now.`, recovery: t`The recovery desk can't be reached right now.` };
+export const OUT_OF_REACH = {
+  evidence: t`The evidence desk can't be reached right now.`,
+  recovery: t`The recovery desk can't be reached right now.`,
+};
 
 /**
  * agents    the agents of the visit
@@ -22,7 +31,8 @@ export const OUT_OF_REACH = { evidence: t`The evidence desk can't be reached rig
  * onAnswer  () => hears when that is over, and draws what there is by then
  */
 export function letters({ agents, ask, onAsk, onAnswer }) {
-  const picture = el("div", { class: "given waits" }), foot = el("div", { class: "row" });
+  const picture = el("div", { class: "given waits" }),
+    foot = el("div", { class: "row" });
   const element = el("div", { class: "letters" }, picture, foot);
   const button = el("button", { class: "btn", type: "button", dataset: { careful: "" }, onClick: send });
   let open = []; // the letters that can be read there, one for each desk: [{ id, request, says, site }]
@@ -41,7 +51,9 @@ export function letters({ agents, ask, onAsk, onAnswer }) {
   }
 
   // While the guide has something else to ask, nothing more can go out.
-  agents.on("change", ({ busy }) => { if (busy !== undefined) button.disabled = busy; });
+  agents.on("change", ({ busy }) => {
+    if (busy !== undefined) button.disabled = busy;
+  });
 
   return {
     element,
@@ -54,12 +66,32 @@ export function letters({ agents, ask, onAsk, onAnswer }) {
       if (isAsking) return element;
       const isAtButton = document.activeElement === button;
       open = letters;
-      fill(picture, el("div", { class: "visitor" }, reaching({ colours })), el("div", { class: "over" }, open.map(({ site, ...letter }) =>
-        deskOf({ kind: site.kind, name: nameOf(site), url: pageOf(site) }, { colours, title: "p" }, el("blockquote", { class: "leaf", dir: "auto" }, wordsOf(letter))))));
-      const missing = open.filter(({ id }) => asked.includes(id)), language = inWhichLanguage(open.map(({ site }) => site));
+      fill(
+        picture,
+        el("div", { class: "visitor" }, reaching({ colours })),
+        el(
+          "div",
+          { class: "over" },
+          open.map(({ site, ...letter }) =>
+            deskOf(
+              { kind: site.kind, name: nameOf(site), url: pageOf(site) },
+              { colours, title: "p" },
+              el("blockquote", { class: "leaf", dir: "auto" }, wordsOf(letter)),
+            ),
+          ),
+        ),
+      );
+      const missing = open.filter(({ id }) => asked.includes(id)),
+        language = inWhichLanguage(open.map(({ site }) => site));
       button.disabled = agents.busy;
       fill(button, missing.length > 0 ? t`Try again` : open.length > 1 ? t`Ask both` : ASK[open[0].site.kind]);
-      fill(foot, [...missing.map(({ site }) => OUT_OF_REACH[site.kind]), language].map((line) => line && el("p", { class: "t-label" }, line)), button);
+      fill(
+        foot,
+        [...missing.map(({ site }) => OUT_OF_REACH[site.kind]), language].map(
+          (line) => line && el("p", { class: "t-label" }, line),
+        ),
+        button,
+      );
       if (isAtButton) button.focus({ preventScroll: true });
       return element;
     },

@@ -11,15 +11,22 @@ import { openSlips } from "../helpers/offers.mjs";
 import { visitWith } from "../helpers/visits.mjs";
 import { boxes, openPage, scene, textOf, write } from "../helpers/window.mjs";
 
-const [ALONE, STAIRS] = await readJson(inRoot("sites", "recovery", "cards.json")).then((cards) => ["H04", "H08"].map((ref) => cards.find((card) => card.ref === ref).title));
-const ASKED = "Do you have stairs at home? Yes sends only these words: There are stairs at home. No sends nothing. Yes No";
+const [ALONE, STAIRS] = await readJson(inRoot("sites", "recovery", "cards.json")).then((cards) =>
+  ["H04", "H08"].map((ref) => cards.find((card) => card.ref === ref).title),
+);
+const ASKED =
+  "Do you have stairs at home? Yes sends only these words: There are stairs at home. No sends nothing. Yes No";
 
 export function asksBack(world) {
   /**
    * Somebody who lives alone has said yes to both of our desks, and what came back is on the page. `words` are what they
    * wrote. No other test has the same, because all of them share one AI.
    */
-  async function open(t, words, { goal = "knee-kneel", off = false, taps, button = "Ask both", guide = null, ...options } = {}) {
+  async function open(
+    t,
+    words,
+    { goal = "knee-kneel", off = false, taps, button = "Ask both", guide = null, ...options } = {},
+  ) {
     const kept = visitWith([goal], { told: [["alone", "I live alone"]], off, taps });
     Object.assign(kept.visit, { words: [words] });
     if (guide) world.sites.model.when(words, ({ tools }) => (tools.length ? null : guide()));
@@ -39,7 +46,13 @@ export function asksBack(world) {
     return had;
   };
   /** Where everything stands that must not move while the question comes and goes. */
-  const places = async (page) => JSON.stringify([await page.evaluate(() => scrollY), ...await Promise.all(["#found h1", "#found .visitor", "#found .clerk", "#found .leaf"].map((part) => boxes(page, part)))]);
+  const places = async (page) =>
+    JSON.stringify([
+      await page.evaluate(() => scrollY),
+      ...(await Promise.all(
+        ["#found h1", "#found .visitor", "#found .clerk", "#found .leaf"].map((part) => boxes(page, part)),
+      )),
+    ]);
   /** What the list of who was asked says about other websites. */
   const listOf = async (page) => {
     await page.locator("#asked").click();
@@ -48,25 +61,43 @@ export function asksBack(world) {
     return list;
   };
 
-  for (const [width, height] of [[1440, 900], [390, 844]]) {
+  for (const [width, height] of [
+    [1440, 900],
+    [390, 844],
+  ]) {
     test(`without an AI the desk asks one thing back, and a yes brings one more card on top, at ${width}x${height}`, async (t) => {
       const page = await open(t, `I live alone, ${width} steps from the sea.`, { off: true, width, height });
       await bubble(page, "asked");
       assert.equal(await textOf(page, "#found .bubble"), ASKED);
       const had = await handedOver(page);
       await page.locator("#found .bubble").scrollIntoViewIfNeeded();
-      const at = await page.evaluate(() => scrollY), [before] = await boxes(page, "#found .bubble");
+      const at = await page.evaluate(() => scrollY),
+        [before] = await boxes(page, "#found .bubble");
       await tap(page, "Yes");
       await bubble(page, "yes");
       assert.equal(await textOf(page, "#found .bubble"), "Then take this card, too.");
       assert.deepEqual(await titles(page), [STAIRS, ...had], "the others stay as they were");
       const [after] = await boxes(page, "#found .bubble");
-      assert.deepEqual([await page.evaluate(() => scrollY), after.top], [at, before.top], "the window stays where it was");
-      assert.equal(await page.evaluate(() => document.activeElement.className), "bubble yes", "and so does whoever goes by keys");
+      assert.deepEqual(
+        [await page.evaluate(() => scrollY), after.top],
+        [at, before.top],
+        "the window stays where it was",
+      );
+      assert.equal(
+        await page.evaluate(() => document.activeElement.className),
+        "bubble yes",
+        "and so does whoever goes by keys",
+      );
 
       const list = await listOf(page);
-      assert.ok(list.includes("The recovery desk wanted to know whether there are stairs at home. This page passed it on."), list);
-      assert.match(list, /There are stairs at home\. No AI took part\. This page sent the words, and the website found the answer by itself\./);
+      assert.ok(
+        list.includes("The recovery desk wanted to know whether there are stairs at home. This page passed it on."),
+        list,
+      );
+      assert.match(
+        list,
+        /There are stairs at home\. No AI took part\. This page sent the words, and the website found the answer by itself\./,
+      );
 
       // They are one answer now: for somebody who goes on and comes back, and after a reload.
       await page.reload();
@@ -79,7 +110,10 @@ export function asksBack(world) {
       const question = page.locator('#sheet .table .asks > ul > li[data-id="H08"]');
       await page.getByRole("button", { name: "Make a page for my appointment" }).first().click();
       await question.waitFor();
-      assert.match(await question.innerText(), /My stairs at home are like this\. How should I go up and down them at first\?/);
+      assert.match(
+        await question.innerText(),
+        /My stairs at home are like this\. How should I go up and down them at first\?/,
+      );
       await question.getByRole("button", { name: /^Leave this out/ }).click();
       await question.waitFor({ state: "detached" });
       await page.goBack();
@@ -91,14 +125,19 @@ export function asksBack(world) {
     });
 
     test(`the guide keeps a question back that the visitor has answered, and nothing has moved, at ${width}x${height}`, async (t) => {
-      const { open: go, step } = gate({ text: "My bed is in the front room" }), said = `I live alone. My bed is in the front room, ${width} nights by now.`;
+      const { open: go, step } = gate({ text: "My bed is in the front room" }),
+        said = `I live alone. My bed is in the front room, ${width} nights by now.`;
       const page = await open(t, said, { width, height, guide: step });
       await bubble(page, "open");
-      assert.ok(await page.locator("#found .bubble .dots").isVisible() && !await page.locator("#found .bubble .question").isVisible());
+      assert.ok(
+        (await page.locator("#found .bubble .dots").isVisible()) &&
+          !(await page.locator("#found .bubble .question").isVisible()),
+      );
       const before = await places(page);
       go();
       await bubble(page, "kept");
-      const why = "The recovery desk wanted to know whether there are stairs at home. Your guide kept it back: you had written “My bed is in the front room”.";
+      const why =
+        "The recovery desk wanted to know whether there are stairs at home. Your guide kept it back: you had written “My bed is in the front room”.";
       assert.deepEqual([await textOf(page, "#found .bubble"), await places(page)], [why, before]);
       assert.equal(await page.locator("#found .bubble button:visible").count(), 0);
       assert.ok((await listOf(page)).includes(why));
@@ -111,7 +150,8 @@ export function asksBack(world) {
   }
 
   test("the guide passes the question on, and a no sends nothing", async (t) => {
-    const { open: go, step } = gate({ text: "ASK" }), page = await open(t, "I live alone with a cat called Tilda.", { guide: step });
+    const { open: go, step } = gate({ text: "ASK" }),
+      page = await open(t, "I live alone with a cat called Tilda.", { guide: step });
     await bubble(page, "open");
     const before = await places(page);
     go();
@@ -123,7 +163,12 @@ export function asksBack(world) {
     assert.equal(await textOf(page, "#found .bubble"), "Then you don't need the card on stairs.");
     assert.deepEqual(await titles(page), had);
     const list = await listOf(page);
-    assert.ok(list.includes("The recovery desk wanted to know whether there are stairs at home. Your guide passed it on. You said no, so nothing was sent."), list);
+    assert.ok(
+      list.includes(
+        "The recovery desk wanted to know whether there are stairs at home. Your guide passed it on. You said no, so nothing was sent.",
+      ),
+      list,
+    );
     assert.equal(list.split(/It answered/).length, 3, "both desks were asked once");
   });
 
@@ -138,7 +183,9 @@ export function asksBack(world) {
     await write(page, "My mum is 82. Can she still climb stairs after it?");
     await page.locator("#guide-box").press("Enter");
     await page.locator("#answer .result", { hasText: "could walk down a flight of stairs" }).waitFor();
-    await page.evaluate(() => { location.hash = "#/fridge"; });
+    await page.evaluate(() => {
+      location.hash = "#/fridge";
+    });
     await scene(page, "fridge");
     const ask = page.getByRole("button", { name: "Ask two websites" });
     await ask.waitFor();
@@ -150,9 +197,16 @@ export function asksBack(world) {
   });
 
   test("when the desk's own agent wants to know nothing, or something else, nothing shows that it could", async (t) => {
-    for (const [goal, joint, wish] of [["hip-socks", "a new hip", "nothing"], ["hip-limp", "a new hip or knee", "What is your blood pressure?"]]) {
+    for (const [goal, joint, wish] of [
+      ["hip-socks", "a new hip", "nothing"],
+      ["hip-limp", "a new hip or knee", "What is your blood pressure?"],
+    ]) {
       const about = `What should somebody who lives alone get ready before ${joint}?`;
-      world.sites.model.when(about, ({ tools }) => (tools.includes("website_first_weeks") ? { tool: "website_first_weeks", input: { joint: "hip", about, ask_back: wish } } : null));
+      world.sites.model.when(about, ({ tools }) =>
+        tools.includes("website_first_weeks")
+          ? { tool: "website_first_weeks", input: { joint: "hip", about, ask_back: wish } }
+          : null,
+      );
       const page = await open(t, `I live alone, and my hip hurts. ${wish}`, { goal });
       await page.waitForTimeout(500);
       assert.equal(await page.locator("#found .bubble").count(), 0, wish);
@@ -162,7 +216,8 @@ export function asksBack(world) {
   });
 
   test("when the desk can't be reached with the answer, the bubble says so, and another tap works", async (t) => {
-    const { recovery } = world.sites.origins, page = await open(t, "I live alone near a mill.", { off: true, expected: /ERR_FAILED/ });
+    const { recovery } = world.sites.origins,
+      page = await open(t, "I live alone near a mill.", { off: true, expected: /ERR_FAILED/ });
     await bubble(page, "asked");
     const had = await handedOver(page);
     await page.context().route(`${recovery}/bridge/**`, (route) => route.abort());
@@ -170,7 +225,10 @@ export function asksBack(world) {
     await bubble(page, "sent");
     assert.equal(await page.locator("#found .bubble button:visible").count(), 0, "one tap is enough");
     await page.locator("#found .bubble.asked").waitFor({ timeout: 25_000 }); // the frame of a bridge has ten seconds to answer
-    assert.match(await textOf(page, "#found .bubble"), /^Do you have stairs at home\? .*recovery desk.* Yes sends only these words/);
+    assert.match(
+      await textOf(page, "#found .bubble"),
+      /^Do you have stairs at home\? .*recovery desk.* Yes sends only these words/,
+    );
     assert.deepEqual(await titles(page), had);
     await page.context().unroute(`${recovery}/bridge/**`);
     await tap(page, "Yes");
@@ -182,18 +240,33 @@ export function asksBack(world) {
     const page = await open(t, "I live alone near a wood.", { off: true, before: listen });
     await page.waitForFunction(() => said.some((line) => line.includes("asks")));
     const said = await page.evaluate(() => globalThis.said.splice(0));
-    assert.equal(said.filter((line) => line === "says: The recovery desk asks: Do you have stairs at home?").length, 1, said.join("\n"));
-    assert.ok(said.indexOf("heading: Two other websites have answered.") < said.findIndex((line) => line.includes("asks")), said.join("\n"));
+    assert.equal(
+      said.filter((line) => line === "says: The recovery desk asks: Do you have stairs at home?").length,
+      1,
+      said.join("\n"),
+    );
+    assert.ok(
+      said.indexOf("heading: Two other websites have answered.") < said.findIndex((line) => line.includes("asks")),
+      said.join("\n"),
+    );
     await tabTo(page, "No");
     assert.equal(await saidAfterName(page), "No sends nothing.");
     await page.keyboard.press("Shift+Tab");
-    assert.equal(await saidAfterName(page), "Yes sends only these words: There are stairs at home.", "what goes out is said before anybody presses");
+    assert.equal(
+      await saidAfterName(page),
+      "Yes sends only these words: There are stairs at home.",
+      "what goes out is said before anybody presses",
+    );
     await page.evaluate(() => globalThis.said.splice(0));
     await page.keyboard.press("Enter");
     await bubble(page, "yes");
     await hears(page, "group: One moment.", "group: Then take this card, too.");
     await page.keyboard.press("Tab");
-    assert.equal(await page.evaluate(() => document.activeElement.closest(".leaf")?.querySelector("h3").innerText), STAIRS, "the new card comes next");
+    assert.equal(
+      await page.evaluate(() => document.activeElement.closest(".leaf")?.querySelector("h3").innerText),
+      STAIRS,
+      "the new card comes next",
+    );
   });
 
   test("a yes that somebody writes counts like the tap, and the guide says what the desk says", async (t) => {
@@ -211,20 +284,46 @@ export function asksBack(world) {
     const page = await open(t, "I live alone near a pier.", { off: true });
     await bubble(page, "asked");
     await page.emulateMedia({ media: "print" });
-    for (const [width, height] of [[718, 1040], [1040, 718]]) {
+    for (const [width, height] of [
+      [718, 1040],
+      [1040, 718],
+    ]) {
       await page.setViewportSize({ width, height });
-      const parts = await page.locator("#found .bubble, #found .leaf-foot > *").evaluateAll((all) => all.filter((one) => one.checkVisibility()).map((one) => [one.className || one.tagName, one.offsetWidth]));
-      assert.ok(parts.length > 4 && parts.every(([name, wide]) => name !== "bubble asked" && wide > 200), `${width} wide: ${JSON.stringify(parts)}`);
+      const parts = await page
+        .locator("#found .bubble, #found .leaf-foot > *")
+        .evaluateAll((all) =>
+          all.filter((one) => one.checkVisibility()).map((one) => [one.className || one.tagName, one.offsetWidth]),
+        );
+      assert.ok(
+        parts.length > 4 && parts.every(([name, wide]) => name !== "bubble asked" && wide > 200),
+        `${width} wide: ${JSON.stringify(parts)}`,
+      );
     }
   });
 
   test("the bubble fits into every window, with large letters, too, and in every language of the page", async (t) => {
-    for (const [code, button] of [["en", "Ask both"], ["es", "Preguntar a las dos"], ["zh", "两个都问"]]) {
-      const page = await open(t, `I live alone near a hill, ${code}.`, { off: true, button, before: (page) => page.addInitScript((code) => {
-        if (top === window && location.host) sessionStorage.setItem("hundred-language", code);
-      }, code) });
+    for (const [code, button] of [
+      ["en", "Ask both"],
+      ["es", "Preguntar a las dos"],
+      ["zh", "两个都问"],
+    ]) {
+      const page = await open(t, `I live alone near a hill, ${code}.`, {
+        off: true,
+        button,
+        before: (page) =>
+          page.addInitScript((code) => {
+            if (top === window && location.host) sessionStorage.setItem("hundred-language", code);
+          }, code),
+      });
       await bubble(page, "asked");
-      for (const [width, height, letters] of [[1440, 900, 16], [1024, 768, 16], [768, 1024, 16], [390, 844, 16], [320, 568, 16], [390, 844, 24]]) {
+      for (const [width, height, letters] of [
+        [1440, 900, 16],
+        [1024, 768, 16],
+        [768, 1024, 16],
+        [390, 844, 16],
+        [320, 568, 16],
+        [390, 844, 24],
+      ]) {
         await page.setViewportSize({ width, height });
         await lettersOf(page, letters);
         await page.waitForTimeout(150);

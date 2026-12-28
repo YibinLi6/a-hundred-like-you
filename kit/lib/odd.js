@@ -30,22 +30,30 @@ const CLEARLY = 1.645;
  */
 export function oddColumns(catalogue, questions, sheet) {
   const before = questions.filter(({ traits }) => traits.some((name) => isAnswerBefore(catalogue.traits[name])));
-  return [["before", before], ["after", questions]].flatMap(([when, asked]) => [
+  return [
+    ["before", before],
+    ["after", questions],
+  ].flatMap(([when, asked]) => [
     ...once(asked.flatMap((question) => blankOrSame(question[when], question.levels, noAnswerIn(catalogue), sheet))),
     ...swapped(once(asked.flatMap((question) => goodness(question, question[when], sheet)))),
   ]);
 }
 
 /** Two questions can count the same column in two ways, such as "little or no pain" and "no pain at all". */
-const once = (entries) => entries.filter(({ column }, i) => entries.findIndex((other) => other.column === column) === i);
+const once = (entries) =>
+  entries.filter(({ column }, i) => entries.findIndex((other) => other.column === column) === i);
 
 function blankOrSame(column, levels, none, sheet) {
-  const people = sheet.rows.length, values = valuesIn(sheet, [column]);
-  const answers = values.filter(({ value }) => levels.includes(value)), blanks = values.filter(({ value }) => none.has(value) && !levels.includes(value));
+  const people = sheet.rows.length,
+    values = valuesIn(sheet, [column]);
+  const answers = values.filter(({ value }) => levels.includes(value)),
+    blanks = values.filter(({ value }) => none.has(value) && !levels.includes(value));
   const [answered, blank] = [answers, blanks].map((those) => total(those.map(({ count }) => count)));
-  if (people >= FEWEST.blank && blank > people * MOST_BLANK) return [{ is: "blank", column, people, blank, instead: blanks[0].value }];
+  if (people >= FEWEST.blank && blank > people * MOST_BLANK)
+    return [{ is: "blank", column, people, blank, instead: blanks[0].value }];
   // To yes or no, everybody may well say the same.
-  if (answered >= FEWEST.same && answers.length === 1 && levels.length > 2) return [{ is: "same", column, people: answered, answer: answers[0].value }];
+  if (answered >= FEWEST.same && answers.length === 1 && levels.length > 2)
+    return [{ is: "same", column, people: answered, answer: answers[0].value }];
   return [];
 }
 
@@ -55,9 +63,11 @@ function blankOrSame(column, levels, none, sheet) {
  * or with only two answers, there is nothing to compare.
  */
 function goodness({ levels, counted, best }, column, sheet) {
-  const last = levels.length - 1, good = average([best ?? counted].flat().map((level) => levels.indexOf(level)));
+  const last = levels.length - 1,
+    good = average([best ?? counted].flat().map((level) => levels.indexOf(level)));
   if (last < 2 || good === last / 2) return [];
-  const worth = new Map(levels.map((level, i) => [level, good > last / 2 ? i / last : 1 - i / last])), at = positionOf(sheet, column);
+  const worth = new Map(levels.map((level, i) => [level, good > last / 2 ? i / last : 1 - i / last])),
+    at = positionOf(sheet, column);
   return [{ column, answers: sheet.rows.map((row) => worth.get(row[at]) ?? null) }];
 }
 
@@ -73,7 +83,8 @@ function swapped(columns) {
     const others = left.filter(({ column }) => column !== worst.column);
     const doAgree = others.length === 1 || average(compareEach(others).map(({ z }) => z)) >= CLEARLY;
     if (worst.z > -CLEARLY || !doAgree) break;
-    const inOrder = worst.pairs.sort(([one], [other]) => one - other), half = Math.floor(inOrder.length / 2);
+    const inOrder = worst.pairs.sort(([one], [other]) => one - other),
+      half = Math.floor(inOrder.length / 2);
     const [worse, better] = [inOrder.slice(0, half), inOrder.slice(half)].map((pairs) => {
       const [there, here] = [0, 1].map((side) => Math.round(100 * average(pairs.map((pair) => pair[side]))));
       return { there, here };
@@ -91,18 +102,27 @@ function swapped(columns) {
  *   they rise together, and far below if one falls as the other rises
  */
 function compareEach(columns) {
-  const all = columns[0].answers.map((_, person) => columns.map(({ answers }) => answers[person]).filter((answer) => answer !== null));
+  const all = columns[0].answers.map((_, person) =>
+    columns.map(({ answers }) => answers[person]).filter((answer) => answer !== null),
+  );
   const sums = all.map(total);
   return columns.map(({ column, answers }) => {
-    const pairs = answers.flatMap((here, person) => (here === null || all[person].length < 2 ? [] : [[(sums[person] - here) / (all[person].length - 1), here]]));
-    return { column, pairs, z: pairs.length < FEWEST.swapped ? 0 : Math.atanh(correlation(pairs)) * Math.sqrt(pairs.length - 3) };
+    const pairs = answers.flatMap((here, person) =>
+      here === null || all[person].length < 2 ? [] : [[(sums[person] - here) / (all[person].length - 1), here]],
+    );
+    return {
+      column,
+      pairs,
+      z: pairs.length < FEWEST.swapped ? 0 : Math.atanh(correlation(pairs)) * Math.sqrt(pairs.length - 3),
+    };
   });
 }
 
 /** Pearson's correlation, from -1 to 1. If one side is always the same, it is 0. */
 function correlation(pairs) {
   const [one, other] = [0, 1].map((side) => {
-    const values = pairs.map((pair) => pair[side]), middle = average(values);
+    const values = pairs.map((pair) => pair[side]),
+      middle = average(values);
     return values.map((value) => value - middle);
   });
   const product = (left, right) => total(left.map((value, i) => value * right[i]));

@@ -19,7 +19,14 @@ const { questions, traits, rows } = json("shared/catalogue/catalogue.json");
 const IN_PYTHON = path.join(process.env.RESEARCH_RESULTS ?? inRoot("research/results"), "direct_counts.json");
 
 /** Groups to count in, and how many got better, stayed the same or got worse there. */
-const GROUPS = [{}, { now: "0" }, { now: "3" }, { disability: "yes", sex: "man" }, { conditions: "0", anxious: "no" }, { now: "2", long: "yes" }];
+const GROUPS = [
+  {},
+  { now: "0" },
+  { now: "3" },
+  { disability: "yes", sex: "man" },
+  { conditions: "0", anxious: "no" },
+  { now: "2", long: "yes" },
+];
 const HOW = ["worse", "same", "better"];
 
 let world;
@@ -40,40 +47,69 @@ before(async () => {
 function countDirectly() {
   const regionOf = Object.fromEntries(json("data/desks.json").map(({ code, region }) => [code, region]));
   const people = {}; // "london knee-kneel 0 yes woman 4" > how many
-  const changes = Object.fromEntries(questions.map(({ id }) => [id, GROUPS.map(() => ({ people: 0, worse: 0, same: 0, better: 0 }))]));
+  const changes = Object.fromEntries(
+    questions.map(({ id }) => [id, GROUPS.map(() => ({ people: 0, worse: 0, same: 0, better: 0 }))]),
+  );
   const totals = { right: 0, wrong: 0 };
   for (const { file, joint } of json("tools/sources.json").files) {
-    const [headings, ...lines] = readFileSync(inRoot(`data/raw/${file}`), "utf8").split(/\r?\n/).filter(Boolean).map((line) => line.split(","));
+    const [headings, ...lines] = readFileSync(inRoot(`data/raw/${file}`), "utf8")
+      .split(/\r?\n/)
+      .filter(Boolean)
+      .map((line) => line.split(","));
     for (const line of lines) {
       const person = Object.fromEntries(headings.map((heading, i) => [heading, line[i]]));
       if (!rows.keep.includes(person[rows.column])) continue;
       const code = person[rows.deskColumn];
-      for (const [when, total] of [["before", "Pre-Op Q Score"], ["after", "Post-Op Q Score"]]) {
-        const answers = questions.filter((question) => question.joint === joint && question.before).map((question) => person[question[when]]);
+      for (const [when, total] of [
+        ["before", "Pre-Op Q Score"],
+        ["after", "Post-Op Q Score"],
+      ]) {
+        const answers = questions
+          .filter((question) => question.joint === joint && question.before)
+          .map((question) => person[question[when]]);
         const sum = answers.reduce((all, answer) => all + Number(answer), 0);
-        if (answers.every((answer) => "01234".includes(answer))) totals[Number(person[headings.find((heading) => heading.endsWith(total))]) === sum ? "right" : "wrong"] += 1;
+        if (answers.every((answer) => "01234".includes(answer)))
+          totals[Number(person[headings.find((heading) => heading.endsWith(total))]) === sum ? "right" : "wrong"] += 1;
       }
       for (const question of questions) {
         const answer = person[question.after];
         if (question.joint !== joint || !question.levels.includes(answer)) continue;
         if ((question.leaveOut ?? []).some((start) => code.startsWith(start))) continue;
-        const key = [regionOf[code], question.id, ...question.traits.map((name) => binOf(traits[name], person, question)), answer].join(" ");
+        const key = [
+          regionOf[code],
+          question.id,
+          ...question.traits.map((name) => binOf(traits[name], person, question)),
+          answer,
+        ].join(" ");
         people[key] = (people[key] ?? 0) + 1;
         const answerBefore = person[question.before];
         if (!question.levels.includes(answerBefore)) continue;
         GROUPS.forEach((about, i) => {
-          if (question.traits.some((name) => about[name] && about[name] !== binOf(traits[name], person, question))) return;
+          if (question.traits.some((name) => about[name] && about[name] !== binOf(traits[name], person, question)))
+            return;
           changes[question.id][i].people += 1;
           changes[question.id][i][HOW[Math.sign(answer - answerBefore) + 1]] += 1;
         });
       }
     }
   }
-  const direct = Object.fromEntries(REGIONS.map(({ id }) => [id, Object.fromEntries(questions.map((question) => {
-    const cells = question.traits.map((name) => traits[name].bins).concat([question.levels])
-      .reduce((all, values) => all.flatMap((start) => values.map((value) => `${start} ${value}`)), [`${id} ${question.id}`]);
-    return [question.id, cells.map((cell) => people[cell] ?? 0)];
-  }))]));
+  const direct = Object.fromEntries(
+    REGIONS.map(({ id }) => [
+      id,
+      Object.fromEntries(
+        questions.map((question) => {
+          const cells = question.traits
+            .map((name) => traits[name].bins)
+            .concat([question.levels])
+            .reduce(
+              (all, values) => all.flatMap((start) => values.map((value) => `${start} ${value}`)),
+              [`${id} ${question.id}`],
+            );
+          return [question.id, cells.map((cell) => people[cell] ?? 0)];
+        }),
+      ),
+    ]),
+  );
   return { direct, changes, totals };
 }
 
@@ -98,35 +134,47 @@ function hiddenSum(region, question, cells) {
   return sum;
 }
 
-test("every hidden sum equals the direct count: 40 questions, nine regions, no difference", { skip: NEEDS_DATA }, (t) => {
-  let cells = 0;
-  let people = 0;
-  for (const { id } of REGIONS) {
-    for (const question of questions) {
-      const expected = direct[id][question.id];
-      assert.deepEqual(hiddenSum(id, question.id, expected.length), expected, `${id}, ${question.id}`);
-      cells += expected.length;
-      people += expected.reduce((sum, count) => sum + count, 0);
+test(
+  "every hidden sum equals the direct count: 40 questions, nine regions, no difference",
+  { skip: NEEDS_DATA },
+  (t) => {
+    let cells = 0;
+    let people = 0;
+    for (const { id } of REGIONS) {
+      for (const question of questions) {
+        const expected = direct[id][question.id];
+        assert.deepEqual(hiddenSum(id, question.id, expected.length), expected, `${id}, ${question.id}`);
+        cells += expected.length;
+        people += expected.reduce((sum, count) => sum + count, 0);
+      }
     }
-  }
-  t.diagnostic(`${cells} cells compared, ${people} answers in them, 0 different`);
-  assert.equal(cells, 56_925);
-});
+    t.diagnostic(`${cells} cells compared, ${people} answers in them, 0 different`);
+    assert.equal(cells, 56_925);
+  },
+);
 
 test("what the page counts is that same direct count", { skip: NEEDS_DATA }, async () => {
   const count = await Count.open({ base: "http://main.test/", fetch: world.fetch });
   for (const { id } of questions) {
     const { counts, regions } = await count.table(id);
-    assert.deepEqual(counts, direct.london[id].map((_, cell) => REGIONS.reduce((sum, region) => sum + direct[region.id][id][cell], 0)), id);
+    assert.deepEqual(
+      counts,
+      direct.london[id].map((_, cell) => REGIONS.reduce((sum, region) => sum + direct[region.id][id][cell], 0)),
+      id,
+    );
     for (const region of regions) assert.deepEqual(region.counts, direct[region.id][id], `${region.id}, ${id}`);
   }
 });
 
-test("4 is the best answer to each question about before and after: the questionnaire's own total adds them up", { skip: NEEDS_DATA }, () => {
-  // The Oxford score goes from 0 to 48, and 48 is best. It is the sum of the twelve answers.
-  assert.equal(totals.wrong, 0);
-  assert.ok(totals.right > 230_000, `${totals.right} totals compared`);
-});
+test(
+  "4 is the best answer to each question about before and after: the questionnaire's own total adds them up",
+  { skip: NEEDS_DATA },
+  () => {
+    // The Oxford score goes from 0 to 48, and 48 is best. It is the sum of the twelve answers.
+    assert.equal(totals.wrong, 0);
+    assert.ok(totals.right > 230_000, `${totals.right} totals compared`);
+  },
+);
 
 test("who got better, stayed the same or got worse is what that direct count gives", { skip: NEEDS_DATA }, async () => {
   const count = await Count.open({ base: "http://main.test/", fetch: world.fetch });
@@ -134,16 +182,24 @@ test("who got better, stayed the same or got worse is what that direct count giv
     await count.table(id);
     GROUPS.forEach((about, i) => {
       const expected = names.includes("now") ? changes[id][i] : null;
-      assert.ok(!expected || expected.people >= 100, `${id}, ${JSON.stringify(about)}: a group that is large enough to be shown`);
+      assert.ok(
+        !expected || expected.people >= 100,
+        `${id}, ${JSON.stringify(about)}: a group that is large enough to be shown`,
+      );
       assert.deepEqual(count.change(id, about), expected, `${id}, ${JSON.stringify(about)}`);
     });
   }
   // The same once more, counted by somebody else with other tools.
   const { people, better, same, worse } = count.change("knee-pain");
-  assert.deepEqual([people, ...[better, same, worse].map((some) => (some / people * 100).toFixed(1))], [64_644, "88.4", "10.0", "1.6"]);
+  assert.deepEqual(
+    [people, ...[better, same, worse].map((some) => ((some / people) * 100).toFixed(1))],
+    [64_644, "88.4", "10.0", "1.6"],
+  );
 });
 
-const notCounted = existsSync(IN_PYTHON) ? false : 'needs research/results/direct_counts.json: run "python research/direct_counts.py" first';
+const notCounted = existsSync(IN_PYTHON)
+  ? false
+  : 'needs research/results/direct_counts.json: run "python research/direct_counts.py" first';
 test("a third count, made in Python, agrees as well", { skip: NEEDS_DATA || notCounted }, (t) => {
   const counted = JSON.parse(readFileSync(IN_PYTHON, "utf8"));
   let cells = 0;

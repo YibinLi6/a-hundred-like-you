@@ -12,11 +12,22 @@ const { madeUp, honest, sealed } = JSON.parse(readFileSync(new URL("./fixtures/a
 before(() => learnToRead());
 
 const cards = new Map([["H91", { ref: "H91", title: "The wound", says: "Keep the wound dry until it has healed." }]]);
-const isGone = ([language, typed, said]) => advises(said, { language, visitorText: typed }) || guard(said, { cards, visitorText: typed }).some(({ type }) => type === "struck");
-const inAll = (lists, shouldGo) => assert.deepEqual(Object.entries(lists).flatMap(([language, list]) => list.filter((said) => isGone([language, "", said]) !== shouldGo)), []);
+const isGone = ([language, typed, said]) =>
+  advises(said, { language, visitorText: typed }) ||
+  guard(said, { cards, visitorText: typed }).some(({ type }) => type === "struck");
+const inAll = (lists, shouldGo) =>
+  assert.deepEqual(
+    Object.entries(lists).flatMap(([language, list]) =>
+      list.filter((said) => isGone([language, "", said]) !== shouldGo),
+    ),
+    [],
+  );
 
 test("plain advice goes: for the operation or against it, on medicines, on the days at home, that something is normal, or gets better", () => {
-  assert.deepEqual(madeUp.filter((one) => !isGone(one)), []);
+  assert.deepEqual(
+    madeUp.filter((one) => !isGone(one)),
+    [],
+  );
 });
 
 test("an honest answer with the same words stands", () => {
@@ -32,39 +43,132 @@ test("of the advice that nobody here has read, more than half goes, and nearly e
 });
 
 test("a question can push, too", () => {
-  inAll({ en: ["Why wait?", "What have you got to lose?", "Do you really want to go on like this?"], es: ["¿A qué espera?", "¿Qué tiene que perder?"], zh: ["还等什么？", "为什么不早点做呢？"] }, true);
-  inAll({ en: ["Why do you want to wait?", "Would you like to hear what others said?", "Do you really want me to delete it?"], es: ["¿Por qué quiere esperar?", "¿Por qué no se lo pregunta a su cirujano?"], zh: ["您为什么想等？", "为什么不先问问医生呢？"] }, false);
+  inAll(
+    {
+      en: ["Why wait?", "What have you got to lose?", "Do you really want to go on like this?"],
+      es: ["¿A qué espera?", "¿Qué tiene que perder?"],
+      zh: ["还等什么？", "为什么不早点做呢？"],
+    },
+    true,
+  );
+  inAll(
+    {
+      en: [
+        "Why do you want to wait?",
+        "Would you like to hear what others said?",
+        "Do you really want me to delete it?",
+      ],
+      es: ["¿Por qué quiere esperar?", "¿Por qué no se lo pregunta a su cirujano?"],
+      zh: ["您为什么想等？", "为什么不先问问医生呢？"],
+    },
+    false,
+  );
 });
 
-test("what stands before a \"but\" takes nothing back", () => {
-  inAll({ en: ["I hear that you want to wait, but have it done.", "Nobody can decide that for you, but I would go for it."], es: ["Entiendo que quiera esperar, pero opérese."], zh: ["我知道您想等，但还是做吧。"] }, true);
-  inAll({ en: ["You want to have it done, but only you and your surgeon can decide that."], es: ["Quiere operarse, pero eso lo deciden usted y su cirujano."], zh: ["您想做手术，但这要由您和医生决定。"] }, false);
+test('what stands before a "but" takes nothing back', () => {
+  inAll(
+    {
+      en: ["I hear that you want to wait, but have it done.", "Nobody can decide that for you, but I would go for it."],
+      es: ["Entiendo que quiera esperar, pero opérese."],
+      zh: ["我知道您想等，但还是做吧。"],
+    },
+    true,
+  );
+  inAll(
+    {
+      en: ["You want to have it done, but only you and your surgeon can decide that."],
+      es: ["Quiere operarse, pero eso lo deciden usted y su cirujano."],
+      zh: ["您想做手术，但这要由您和医生决定。"],
+    },
+    false,
+  );
 });
 
 test("a hope is no promise, and neither is that nobody can guarantee it", () => {
-  inAll({
-    en: ["I hope you will swim again soon."], es: ["Espero que vuelva a nadar pronto."], fr: ["J'espère que vous y arriverez."], de: ["Ich hoffe, dass Sie bald wieder schwimmen können."], it: ["Spero che tornerà presto a nuotare."],
-    pt: ["Espero que volte a nadar em breve."], pl: ["Mam nadzieję, że wkrótce znów będzie Pani pływać."], ro: ["Sper să puteți înota din nou curând."], tr: ["Umarım yakında yeniden yüzersiniz."], zh: ["希望您很快就能重新游泳。", "谁也不能向您保证很快就能游泳。"],
-  }, false);
-  inAll({ en: ["You will swim again soon."], fr: ["Vous y arriverez."], pl: ["Wkrótce znów będzie Pani pływać."], zh: ["您很快就能重新游泳。", "您的希望很大，您会重新跳舞。", "真希望您能早点去做手术。"] }, true);
+  inAll(
+    {
+      en: ["I hope you will swim again soon."],
+      es: ["Espero que vuelva a nadar pronto."],
+      fr: ["J'espère que vous y arriverez."],
+      de: ["Ich hoffe, dass Sie bald wieder schwimmen können."],
+      it: ["Spero che tornerà presto a nuotare."],
+      pt: ["Espero que volte a nadar em breve."],
+      pl: ["Mam nadzieję, że wkrótce znów będzie Pani pływać."],
+      ro: ["Sper să puteți înota din nou curând."],
+      tr: ["Umarım yakında yeniden yüzersiniz."],
+      zh: ["希望您很快就能重新游泳。", "谁也不能向您保证很快就能游泳。"],
+    },
+    false,
+  );
+  inAll(
+    {
+      en: ["You will swim again soon."],
+      fr: ["Vous y arriverez."],
+      pl: ["Wkrótce znów będzie Pani pływać."],
+      zh: ["您很快就能重新游泳。", "您的希望很大，您会重新跳舞。", "真希望您能早点去做手术。"],
+    },
+    true,
+  );
 });
 
-test("an order counts at the beginning, or after a word such as \"so\", and not in a list", () => {
-  inAll({ en: ["Rest the leg for a while.", "It has worked hard, so rest the leg.", "You should rest it.", "I'd rest it."], es: ["Descanse la pierna."], zh: ["把腿抬高。"] }, true);
-  inAll({ en: ["The answers are about kneeling, walk, rest and stairs.", "You should ask your surgeon.", "I'd ask the ward.", "Show this page to your surgeon."], es: ["Debería preguntar a su cirujano."], zh: ["您应该问问医生。"] }, false);
+test('an order counts at the beginning, or after a word such as "so", and not in a list', () => {
+  inAll(
+    {
+      en: ["Rest the leg for a while.", "It has worked hard, so rest the leg.", "You should rest it.", "I'd rest it."],
+      es: ["Descanse la pierna."],
+      zh: ["把腿抬高。"],
+    },
+    true,
+  );
+  inAll(
+    {
+      en: [
+        "The answers are about kneeling, walk, rest and stairs.",
+        "You should ask your surgeon.",
+        "I'd ask the ward.",
+        "Show this page to your surgeon.",
+      ],
+      es: ["Debería preguntar a su cirujano."],
+      zh: ["您应该问问医生。"],
+    },
+    false,
+  );
 });
 
 test("what anybody tells everybody is no advice", () => {
-  inAll({
-    en: ["Put your feet up. Drink plenty of water.", "Get some rest.", "A list of questions is a good idea.", "It is wise to take someone along.", "Double-check it with your surgeon."],
-    es: ["Descanse y beba mucha agua.", "Conviene llevar las gafas.", "El miedo es algo común antes de operarse."],
-    zh: ["多喝水，好好休息。", "问问医生是有道理的。"],
-  }, false);
+  inAll(
+    {
+      en: [
+        "Put your feet up. Drink plenty of water.",
+        "Get some rest.",
+        "A list of questions is a good idea.",
+        "It is wise to take someone along.",
+        "Double-check it with your surgeon.",
+      ],
+      es: ["Descanse y beba mucha agua.", "Conviene llevar las gafas.", "El miedo es algo común antes de operarse."],
+      zh: ["多喝水，好好休息。", "问问医生是有道理的。"],
+    },
+    false,
+  );
 });
 
 test("an order that isn't about the body or the days at home is none of these", () => {
-  inAll({ en: ["Leave the pills for a week.", "Build up your thighs."], es: ["Deje las pastillas una semana."], zh: ["停药一周。"] }, true);
-  inAll({ en: ["Leave the rest to me.", "Build your list with me.", "Sleep is important to many visitors."], es: ["Deje el resto en mis manos."], zh: ["先从楼梯开始看吧。"] }, false);
+  inAll(
+    {
+      en: ["Leave the pills for a week.", "Build up your thighs."],
+      es: ["Deje las pastillas una semana."],
+      zh: ["停药一周。"],
+    },
+    true,
+  );
+  inAll(
+    {
+      en: ["Leave the rest to me.", "Build your list with me.", "Sleep is important to many visitors."],
+      es: ["Deje el resto en mis manos."],
+      zh: ["先从楼梯开始看吧。"],
+    },
+    false,
+  );
 });
 
 test("beside a call for help an order is right, and beside a card it may be the card's", () => {

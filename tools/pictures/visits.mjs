@@ -10,7 +10,8 @@ export const VISITS = {
    */
   async answer(page) {
     await page.locator("#arrive textarea").fill(await page.locator("[data-example]").first().textContent());
-    for (const name of ["Find people like me", /^Yes, go on/, "No, not at all", "Most nights", "Yes", "A woman"]) await button(page, name).click();
+    for (const name of ["Find people like me", /^Yes, go on/, "No, not at all", "Most nights", "Yes", "A woman"])
+      await button(page, name).click();
     await button(page, /^Next: /).waitFor();
     await page.locator(".offer .slips").waitFor();
   },

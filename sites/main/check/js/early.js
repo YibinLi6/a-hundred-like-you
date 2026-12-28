@@ -9,22 +9,34 @@
 const NOT_LOADED = "This page could not load all of its parts. Check your connection and load the page again.";
 const TOO_OLD = "This browser is too old for this page. Please try another one, or a newer phone or computer.";
 
-document.addEventListener("click", (event) => {
-  const button = event.target.closest(".soon");
-  if (!button) return;
-  event.stopPropagation();
-  for (const other of button.parentElement.children) other.classList.toggle("kept", other === button);
-}, { capture: true });
+document.addEventListener(
+  "click",
+  (event) => {
+    const button = event.target.closest(".soon");
+    if (!button) return;
+    event.stopPropagation();
+    for (const other of button.parentElement.children) other.classList.toggle("kept", other === button);
+  },
+  { capture: true },
+);
 
 // A script that did not come is its element's error. One that came and can't be read, only the window hears of.
-addEventListener("error", ({ target, error }) => {
-  if (target.localName !== "script" && !(error instanceof SyntaxError)) return;
-  let why = NOT_LOADED;
-  try { new RegExp("(?<!a)b"); } catch { why = TOO_OLD; } // Safari before 16.4
-  for (const button of document.querySelectorAll(".soon")) {
-    button.disabled = true;
-    button.classList.remove("kept");
-    button.closest(".try").querySelector("[data-status], [data-file]").textContent = why;
-  }
-  document.querySelector("[data-aloud]").textContent = why;
-}, { capture: true });
+addEventListener(
+  "error",
+  ({ target, error }) => {
+    if (target.localName !== "script" && !(error instanceof SyntaxError)) return;
+    let why = NOT_LOADED;
+    try {
+      new RegExp("(?<!a)b");
+    } catch {
+      why = TOO_OLD;
+    } // Safari before 16.4
+    for (const button of document.querySelectorAll(".soon")) {
+      button.disabled = true;
+      button.classList.remove("kept");
+      button.closest(".try").querySelector("[data-status], [data-file]").textContent = why;
+    }
+    document.querySelector("[data-aloud]").textContent = why;
+  },
+  { capture: true },
+);

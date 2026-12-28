@@ -87,7 +87,8 @@ export class Cells {
 
   /** What stands above each block: { text, column, span, row }. A lone block names its columns. */
   get heads() {
-    if (this.blocks.length === 1) return this.question.answers.map((text, level) => ({ text, column: level, span: 1, row: 0 }));
+    if (this.blocks.length === 1)
+      return this.question.answers.map((text, level) => ({ text, column: level, span: 1, row: 0 }));
     return this.blocks.map((bin, i) => ({
       text: i === 0 && this.block === "now" ? `Before: ${this.#blockName(bin)}` : this.#blockName(bin),
       column: (i % this.perDeck) * this.levels,
@@ -109,22 +110,39 @@ export class Cells {
    * and "women with a disability".
    */
   tell(cell, count) {
-    const { bins: { now, ...others }, level } = this.read(cell);
+    const {
+      bins: { now, ...others },
+      level,
+    } = this.read(cell);
     const known = Object.fromEntries(Object.entries(others).filter(([, bin]) => bin !== "?"));
     const group = describeGroup(this.question, { match: known });
     const [people, before] = group.replace(/ before the operation$/, "").split(" who ");
-    const silent = Object.entries(others).filter(([, bin]) => bin === "?").map(([name]) => NO_ANSWER[name]);
+    const silent = Object.entries(others)
+      .filter(([, bin]) => bin === "?")
+      .map(([name]) => NO_ANSWER[name]);
     const start = now === undefined ? [] : [now === "?" ? "did not answer this" : this.#could(now)];
     const earlier = [...silent, ...[before].filter(Boolean), ...start];
-    const after = this.question.kind === "goal" ? this.#could(this.question.levels[level]) : `answered "${this.question.answers[level]}"`;
-    const story = earlier.length === 0 ? `who ${after} ${LATER}.`
-      : `who ${list(earlier)}${start.length + (before ? 1 : 0) > 0 ? " before the operation" : ""}, and ${after} ${start.length > 0 ? "after it" : LATER}.`;
+    const after =
+      this.question.kind === "goal"
+        ? this.#could(this.question.levels[level])
+        : `answered "${this.question.answers[level]}"`;
+    const story =
+      earlier.length === 0
+        ? `who ${after} ${LATER}.`
+        : `who ${list(earlier)}${start.length + (before ? 1 : 0) > 0 ? " before the operation" : ""}, and ${after} ${start.length > 0 ? "after it" : LATER}.`;
     const noun = count === 1 ? people.replace(/^\w+/, (word) => ONE[word]) : people;
-    return { who: `${count === 0 ? "No" : number(count)} ${noun}`, story: count === 1 ? story.replace(/\b(who|and) were\b/g, "$1 was") : story, kind: people };
+    return {
+      who: `${count === 0 ? "No" : number(count)} ${noun}`,
+      story: count === 1 ? story.replace(/\b(who|and) were\b/g, "$1 was") : story,
+      kind: people,
+    };
   }
 
   /** "could not kneel down and get up again": the shared wording, without the people around it. */
   #could(level) {
-    return describeGroup(this.question, { match: { now: level } }).replace(/^people who (.*) before the operation$/, "$1");
+    return describeGroup(this.question, { match: { now: level } }).replace(
+      /^people who (.*) before the operation$/,
+      "$1",
+    );
   }
 }

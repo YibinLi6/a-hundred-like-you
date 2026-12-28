@@ -13,9 +13,35 @@ const { knownAnswer, toolsFor } = await load("sites/main/js/route.js");
 const { requestForHospital } = await load("sites/main/js/hospital-desk.js");
 
 const VISITS = 40;
-const ASKS = ["What does that mean for me?", "Is that a lot?", "How did it go for people there?", "What helps people kneel?", "Who sees what I tap?", "Write my questions, please.", "Is there no hope for me then?"];
-const COMPARISONS = ["Why is mine so much lower than everyone's?", "Only 12? Why so few?", "Is it because I'm a woman?", "Is it different for men?", "Would it be better if I lost the stick?", "I'm 82, does that matter?", "What was it at my age?", "What if I had come earlier?"];
-const TOOLS = ["goal_finder", "sheet_writer", "website_look", "website_show_answer", "website_compare", "evidence", "recovery", "my_hospital_desk"];
+const ASKS = [
+  "What does that mean for me?",
+  "Is that a lot?",
+  "How did it go for people there?",
+  "What helps people kneel?",
+  "Who sees what I tap?",
+  "Write my questions, please.",
+  "Is there no hope for me then?",
+];
+const COMPARISONS = [
+  "Why is mine so much lower than everyone's?",
+  "Only 12? Why so few?",
+  "Is it because I'm a woman?",
+  "Is it different for men?",
+  "Would it be better if I lost the stick?",
+  "I'm 82, does that matter?",
+  "What was it at my age?",
+  "What if I had come earlier?",
+];
+const TOOLS = [
+  "goal_finder",
+  "sheet_writer",
+  "website_look",
+  "website_show_answer",
+  "website_compare",
+  "evidence",
+  "recovery",
+  "my_hospital_desk",
+];
 
 // Everything an agent can get to see in one visit, for one way to answer the questions.
 async function seenByAgents(words, questions, seed, most) {
@@ -27,7 +53,10 @@ async function seenByAgents(words, questions, seed, most) {
   tapAll(visit, next);
   // Some skip a question, some change their mind.
   if (next(3) === 0) visit.skip("sex");
-  if (next(3) === 0) { visit.untap("disability"); visit.tap("disability", ["yes", "no"][next(2)]); }
+  if (next(3) === 0) {
+    visit.untap("disability");
+    visit.tap("disability", ["yes", "no"][next(2)]);
+  }
   await visit.showCards(["E07", "H03"]);
   visit.setHospital(["RRF", "RVR", "RHU", "NT423"][next(4)]);
   const seen = [];
@@ -41,14 +70,22 @@ async function seenByAgents(words, questions, seed, most) {
     seen.push(await actions.show_answer.execute({ question: id, group: "everyone" }));
     await visit.answer(id, { group: "like_me" });
     await visit.showHospital(`${visit.hospital.code}:${id}`);
-    for (const by of Object.keys(OTHER_PEOPLE)) seen.push(await actions.compare.execute({ by, question: id }), pageState(visit));
+    for (const by of Object.keys(OTHER_PEOPLE))
+      seen.push(await actions.compare.execute({ by, question: id }), pageState(visit));
     for (const ask of id === questions[0] ? COMPARISONS : []) {
       visit.say(ask);
-      seen.push(toolsFor(visit, TOOLS, { used: new Set(), named: [`count:${id}`] }), await actions.compare.execute({ by: "age", question: id }));
+      seen.push(
+        toolsFor(visit, TOOLS, { used: new Set(), named: [`count:${id}`] }),
+        await actions.compare.execute({ by: "age", question: id }),
+      );
     }
     for (const ask of ASKS) {
       visit.say(ask);
-      seen.push(knownAnswer(visit, { named: [`count:${id}`], askedAt: new Set() }), toolsFor(visit, TOOLS, { used: new Set(), named: [] }), requestForHospital(visit, ask));
+      seen.push(
+        knownAnswer(visit, { named: [`count:${id}`], askedAt: new Set() }),
+        toolsFor(visit, TOOLS, { used: new Set(), named: [] }),
+        requestForHospital(visit, ask),
+      );
     }
     seen.push(visit.material().map(({ id: line, about, ask }) => [line, about, ask]));
   }
@@ -56,9 +93,19 @@ async function seenByAgents(words, questions, seed, most) {
 }
 
 for (const [name, words, questions, most] of [
-  ["knee", "I'm 71. I want to kneel in my garden again and sleep through the night. It's my knee.", ["knee-kneel", "knee-night", "knee-better"], 40],
+  [
+    "knee",
+    "I'm 71. I want to kneel in my garden again and sleep through the night. It's my knee.",
+    ["knee-kneel", "knee-night", "knee-better"],
+    40,
+  ],
   ["hip", "Mum can't get her socks on. Will a new hip change that?", ["hip-socks", "hip-stairs", "hip-wound"], 40],
-  ["hip, with few people like them", "Mum can't get her socks on. Will a new hip change that?", ["hip-socks", "hip-pain"], 2],
+  [
+    "hip, with few people like them",
+    "Mum can't get her socks on. Will a new hip change that?",
+    ["hip-socks", "hip-pain"],
+    2,
+  ],
 ]) {
   test(`${name}: whatever is tapped, the agents see the same`, async () => {
     const { seen } = await seenByAgents(words, questions, 1, most);
@@ -70,11 +117,21 @@ for (const [name, words, questions, most] of [
 }
 
 test("no count is ever in what the agents see", async () => {
-  const { seen, numbers } = await seenByAgents("I want to kneel and walk again with my new knee.", ["knee-kneel", "knee-walk"], 5, 40);
+  const { seen, numbers } = await seenByAgents(
+    "I want to kneel and walk again with my new knee.",
+    ["knee-kneel", "knee-walk"],
+    5,
+    40,
+  );
   assert.ok(numbers.length >= 6);
   // Ids, references, the years of the data, and the ages and minutes that make a group are the only digits. "six months" is a word.
-  const others = seen.replaceAll(PERIOD, "").replace(/\[(?:count|everyone|people|partly):[a-z-]+(?::[\da-z-]+)*\]|\bg\d\b|\b[EH]\d\d\b|\bof 100\b/gi, "")
-    .replace(/\b(?:under 60|between 60 and 69|between 70 and 79|from 80 on|aged (?:60 to 69|70 to 79|80 or over)|5 to 15 minutes|more than 30 minutes)\b/gi, "");
+  const others = seen
+    .replaceAll(PERIOD, "")
+    .replace(/\[(?:count|everyone|people|partly):[a-z-]+(?::[\da-z-]+)*\]|\bg\d\b|\b[EH]\d\d\b|\bof 100\b/gi, "")
+    .replace(
+      /\b(?:under 60|between 60 and 69|between 70 and 79|from 80 on|aged (?:60 to 69|70 to 79|80 or over)|5 to 15 minutes|more than 30 minutes)\b/gi,
+      "",
+    );
   assert.doesNotMatch(others.replace(/"tried_on":"[^"]*"|"says":"[^"]*"/g, ""), /\d/);
   for (const number of numbers) if (number.length > 2) assert.ok(!seen.includes(number), number);
 });
@@ -84,11 +141,22 @@ test("the hospital the visitor tapped on has no name for the agents until they n
   visit.matchWords();
   visit.setHospital("RVR");
   await visit.showHospital("RVR:hip-walk");
-  const seen = JSON.stringify([pageState(visit), visit.describe(), visit.material().map(({ id, about, ask }) => [id, about, ask]), visitActions(visit).find(({ name }) => name === "look").execute({})]);
+  const seen = JSON.stringify([
+    pageState(visit),
+    visit.describe(),
+    visit.material().map(({ id, about, ask }) => [id, about, ask]),
+    visitActions(visit)
+      .find(({ name }) => name === "look")
+      .execute({}),
+  ]);
   assert.doesNotMatch(seen, /RVR|Epsom|Helier/);
   assert.match(seen, /hospital:hip-walk/, "that there is a figure from a hospital is no secret");
   visit.say("How did it go at Epsom?");
-  assert.equal(knownAnswer(visit, { named: [], askedAt: new Set() }).includes("[RVR:hip-walk]"), true, "now they named it themselves");
+  assert.equal(
+    knownAnswer(visit, { named: [], askedAt: new Set() }).includes("[RVR:hip-walk]"),
+    true,
+    "now they named it themselves",
+  );
 });
 
 test("every question gives the same sentence to every visitor", async () => {
@@ -98,8 +166,18 @@ test("every question gives the same sentence to every visitor", async () => {
       const { visit } = await openVisit({ most });
       visit.add(id);
       tapAll(visit, dice(most));
-      said.add((await visitActions(visit).find(({ name }) => name === "show_answer").execute({ question: id })).report);
+      said.add(
+        (
+          await visitActions(visit)
+            .find(({ name }) => name === "show_answer")
+            .execute({ question: id })
+        ).report,
+      );
     }
-    assert.deepEqual([...said].map((report) => report.startsWith(`[count:${id}] of 100 people like you `)), [true], id);
+    assert.deepEqual(
+      [...said].map((report) => report.startsWith(`[count:${id}] of 100 people like you `)),
+      [true],
+      id,
+    );
   }
 });

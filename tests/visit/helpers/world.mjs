@@ -34,19 +34,37 @@ class InventedCount {
   }
 
   async table(id) {
-    const { size } = layoutOf(catalogue, catalogue.questions.find((question) => question.id === id));
+    const { size } = layoutOf(
+      catalogue,
+      catalogue.questions.find((question) => question.id === id),
+    );
     const next = dice(id.length * 97 + id.charCodeAt(id.length - 1));
-    if (!this.#counts.has(id)) this.#counts.set(id, Array.from({ length: size }, () => next(this.most)));
+    if (!this.#counts.has(id))
+      this.#counts.set(
+        id,
+        Array.from({ length: size }, () => next(this.most)),
+      );
   }
 
   answer(id, about = {}) {
-    const layout = layoutOf(catalogue, catalogue.questions.find((question) => question.id === id));
-    return { ...answerFrom(layout, this.#counts.get(id), about), about, regions: { answered: 9, asked: 9, leftOut: [] }, desks: DESKS.length };
+    const layout = layoutOf(
+      catalogue,
+      catalogue.questions.find((question) => question.id === id),
+    );
+    return {
+      ...answerFrom(layout, this.#counts.get(id), about),
+      about,
+      regions: { answered: 9, asked: 9, leftOut: [] },
+      desks: DESKS.length,
+    };
   }
 
   /** As in shared/count: each one's answer next to their own before the operation. */
   change(id, about = {}) {
-    const layout = layoutOf(catalogue, catalogue.questions.find((question) => question.id === id));
+    const layout = layoutOf(
+      catalogue,
+      catalogue.questions.find((question) => question.id === id),
+    );
     if (!layout.traits.some(({ name }) => name === "now")) return null;
     const { everyone, steps, chosen } = this.answer(id, about);
     const { match } = steps[chosen] ?? everyone;
@@ -63,8 +81,14 @@ class InventedCount {
 
   /** As in shared/count: how it went at each age. Under 60 there are too few for a figure. */
   async ages(id, match = {}) {
-    const next = dice(JSON.stringify([id, match]).length * 31), of = (age, i) => ({ id: age, ...(i && { people: 1000, can: 10 * (20 + next(60)) }) });
-    return { ages: ["under 60", "60 to 69", "70 to 79", "80 or over"].map(of).map((one) => (one.people ? { ...one, share: one.can / one.people } : one)), unknown: 12 };
+    const next = dice(JSON.stringify([id, match]).length * 31),
+      of = (age, i) => ({ id: age, ...(i && { people: 1000, can: 10 * (20 + next(60)) }) });
+    return {
+      ages: ["under 60", "60 to 69", "70 to 79", "80 or over"]
+        .map(of)
+        .map((one) => (one.people ? { ...one, share: one.can / one.people } : one)),
+      unknown: 12,
+    };
   }
 
   /** One hospital has too few answers, and one can't be read. */
@@ -77,16 +101,28 @@ class InventedCount {
   /** Around half of the figures lie outside what chance usually does. */
   async usual(code, id) {
     const usual = 30 + (id.length % 40);
-    return { ok: true, figure: { usual, low: usual - 4, high: usual + 4, where: id.length % 2 ? "outside" : "inside" } };
+    return {
+      ok: true,
+      figure: { usual, low: usual - 4, high: usual + 4, where: id.length % 2 ? "outside" : "inside" },
+    };
   }
 }
 
 const sha256 = (text) => createHash("sha256").update(text).digest("hex");
 const files = new Map();
-for (const desk of ["evidence", "recovery"]) files.set(`${LOCAL}/${desk}/cards.json`, read(`tests/agents/fixtures/${desk}-cards.json`));
-files.set(`${LOCAL}/epoch.json`, JSON.stringify({
-  cards: Object.fromEntries(["evidence", "recovery"].map((desk) => [desk, { url: `${LOCAL}/${desk}/cards.json`, sha256: sha256(files.get(`${LOCAL}/${desk}/cards.json`)) }])),
-}));
+for (const desk of ["evidence", "recovery"])
+  files.set(`${LOCAL}/${desk}/cards.json`, read(`tests/agents/fixtures/${desk}-cards.json`));
+files.set(
+  `${LOCAL}/epoch.json`,
+  JSON.stringify({
+    cards: Object.fromEntries(
+      ["evidence", "recovery"].map((desk) => [
+        desk,
+        { url: `${LOCAL}/${desk}/cards.json`, sha256: sha256(files.get(`${LOCAL}/${desk}/cards.json`)) },
+      ]),
+    ),
+  }),
+);
 
 /** The files the partner desks serve in these tests, by address. A test may change them. */
 export const PUBLISHED = files;

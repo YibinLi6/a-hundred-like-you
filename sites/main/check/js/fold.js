@@ -2,7 +2,12 @@
 // that leads into such a part opens it, too. Not every browser does that by itself.
 
 const open = (id) => {
-  for (let part = id && document.getElementById(id)?.closest("details"); part; part = part.parentElement.closest("details")) part.open = true;
+  for (
+    let part = id && document.getElementById(id)?.closest("details");
+    part;
+    part = part.parentElement.closest("details")
+  )
+    part.open = true;
 };
 
 /** From now on nobody is led to something that is folded. */

@@ -47,7 +47,9 @@ export class Frames {
  * does that a frame later, and reports it as an error.
  */
 export function watch(element, fit) {
-  requestAnimationFrame(() => new ResizeObserver((entries) => requestAnimationFrame(() => fit(entries))).observe(element));
+  requestAnimationFrame(() =>
+    new ResizeObserver((entries) => requestAnimationFrame(() => fit(entries))).observe(element),
+  );
 }
 
 const within = (t) => Math.min(1, Math.max(0, t));
@@ -56,7 +58,10 @@ const within = (t) => Math.min(1, Math.max(0, t));
 export const progress = (now, start, length) => within(length > 0 ? (now - start) / length : 1);
 
 /** Starts gently and stops gently. */
-export const smooth = (t) => { const x = within(t); return x * x * x * (x * (6 * x - 15) + 10); };
+export const smooth = (t) => {
+  const x = within(t);
+  return x * x * x * (x * (6 * x - 15) + 10);
+};
 
 /** Sets off at speed and settles. */
 export const settle = (t) => 1 - (1 - within(t)) ** 3;

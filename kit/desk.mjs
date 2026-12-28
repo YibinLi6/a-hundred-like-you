@@ -17,7 +17,9 @@ const HELP = `The outcome desk kit
 
   node desk.mjs <command> [options]
 
-${Object.entries(COMMANDS).map(([name, does]) => `  ${name.padEnd(9)} ${does}`).join("\n")}
+${Object.entries(COMMANDS)
+  .map(([name, does]) => `  ${name.padEnd(9)} ${does}`)
+  .join("\n")}
 
 Add --help to a command to see its options. README.md walks through all of them.`;
 

@@ -83,10 +83,23 @@ async function route(request, { allowance, env, config, ctx, origin }) {
 
   const chat = await readChatRequest(request, config);
   let tries = 1;
-  const gone = new AbortController(), visitor = AbortSignal.any([request.signal, gone.signal]);
-  const response = await tooFast(request, env, chat.bytes)
+  const gone = new AbortController(),
+    visitor = AbortSignal.any([request.signal, gone.signal]);
+  const response = (await tooFast(request, env, chat.bytes))
     ? await respond(notice("slow-down"), { ...chat, status: "slow-down" })
-    : await respond(answerTo(chat, { allowance, env, config, ctx, visitor, onSecond: () => { tries = 2; } }), { ...chat, onLeave: () => gone.abort() });
+    : await respond(
+        answerTo(chat, {
+          allowance,
+          env,
+          config,
+          ctx,
+          visitor,
+          onSecond: () => {
+            tries = 2;
+          },
+        }),
+        { ...chat, onLeave: () => gone.abort() },
+      );
   // The model has begun to answer by now, so nobody waits for this. When Cloudflare says that the day is
   // used up, it is, whatever we have counted.
   const left = response.headers.get("X-Relay-Status") === "used-up" ? 0 : allowance.left(config.dailyNeurons);
@@ -106,7 +119,8 @@ export const makeRelay = (allowance = new Allowance()) => ({
       response = await route(request, { allowance, env, config, ctx, origin });
     } catch (error) {
       // Nothing is logged: an error can quote what a visitor wrote.
-      const refusal = error instanceof Refusal ? error : new Refusal(500, "Our free AI had a fault. You can go on by tapping.");
+      const refusal =
+        error instanceof Refusal ? error : new Refusal(500, "Our free AI had a fault. You can go on by tapping.");
       response = new Response(refusal.message, {
         status: refusal.status,
         headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" },

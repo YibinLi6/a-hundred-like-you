@@ -64,4 +64,8 @@ import { LanguageFiles } from "../agents/language-files.js";
 import english from "./claims/en.js";
 
 /** Before a text in another language can be read, its words have to be fetched: CLAIMS.learn(["es"]). */
-export const CLAIMS = new LanguageFiles(english, (code) => import(`./claims/${code}.js`), (code) => `The guard does not know how "${code}" says a share in words, because the file did not load.`);
+export const CLAIMS = new LanguageFiles(
+  english,
+  (code) => import(`./claims/${code}.js`),
+  (code) => `The guard does not know how "${code}" says a share in words, because the file did not load.`,
+);

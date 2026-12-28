@@ -24,24 +24,50 @@ const SERVE = inRoot("vendor", "skills", "agentify-website", "scripts", "serve_s
  * :return: { address, close() }
  */
 export async function openExample({ example = "walking-group", ask, desk, router, model, policy }) {
-  const { out } = await buildExample({ example, ask, router, model, out: await mkdtemp(path.join(tmpdir(), `${example}-`)) });
+  const { out } = await buildExample({
+    example,
+    ask,
+    router,
+    model,
+    out: await mkdtemp(path.join(tmpdir(), `${example}-`)),
+  });
   if (desk) {
     // Its network has the address of the place, and its manifest the site that it may contact.
-    for (const file of (await readdir(out)).filter((name) => name.endsWith(".json")).map((name) => path.join(out, name))) {
-      await writeFile(file, (await readFile(file, "utf8")).replaceAll(`${ask}/people_like`, desk).replaceAll(ask, new URL(desk).origin));
+    for (const file of (await readdir(out))
+      .filter((name) => name.endsWith(".json"))
+      .map((name) => path.join(out, name))) {
+      await writeFile(
+        file,
+        (await readFile(file, "utf8")).replaceAll(`${ask}/people_like`, desk).replaceAll(ask, new URL(desk).origin),
+      );
     }
   }
   if (policy) {
     const page = path.join(out, "index.html");
-    await writeFile(page, (await readFile(page, "utf8")).replace("<head>", `<head><meta http-equiv="Content-Security-Policy" content="${policy}">`));
+    await writeFile(
+      page,
+      (await readFile(page, "utf8")).replace(
+        "<head>",
+        `<head><meta http-equiv="Content-Security-Policy" content="${policy}">`,
+      ),
+    );
   }
-  const server = spawn(process.execPath, [SERVE, out, "--port", "0"], { env: quiet(), stdio: ["ignore", "pipe", "inherit"] });
+  const server = spawn(process.execPath, [SERVE, out, "--port", "0"], {
+    env: quiet(),
+    stdio: ["ignore", "pipe", "inherit"],
+  });
   const address = await new Promise((resolve, reject) => {
     server.once("exit", () => reject(new Error("The example site could not be served.")));
-    server.stdout.on("data", (text) => { const [found] = /http:\S+/.exec(text) ?? []; if (found) resolve(found); });
+    server.stdout.on("data", (text) => {
+      const [found] = /http:\S+/.exec(text) ?? [];
+      if (found) resolve(found);
+    });
   });
   const close = async () => {
-    await new Promise((resolve) => { server.once("exit", resolve); server.kill(); });
+    await new Promise((resolve) => {
+      server.once("exit", resolve);
+      server.kill();
+    });
     await rm(out, { recursive: true, force: true });
   };
   return { address, close };

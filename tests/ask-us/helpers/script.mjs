@@ -32,19 +32,30 @@ export async function useScript({ page }, router, script = {}) {
   const calls = [];
   await page.route(`${router}/chat/completions`, async (route) => {
     const { messages, tools = [] } = route.request().postDataJSON();
-    const ours = tools.some((tool) => /^website_(?:count_people_like|first_weeks)/.test(tool.function.name)), own = steps[ours ? "ours" : "theirs"];
+    const ours = tools.some((tool) => /^website_(?:count_people_like|first_weeks)/.test(tool.function.name)),
+      own = steps[ours ? "ours" : "theirs"];
     calls.push({ site: ours ? "ours" : "theirs", messages, tools: tools.map((tool) => tool.function.name) });
-    const since = messages.findLastIndex((message) => message.role === "user"), asked = messages[since].content;
-    const results = messages.slice(since).filter(({ role }) => role === "tool").map(({ content }) => ({ text: content, ...parsed(content) }));
+    const since = messages.findLastIndex((message) => message.role === "user"),
+      asked = messages[since].content;
+    const results = messages
+      .slice(since)
+      .filter(({ role }) => role === "tool")
+      .map(({ content }) => ({ text: content, ...parsed(content) }));
     const got = results.at(-1);
     const partner = tools.map((tool) => tool.function.name).find((name) => /^(?:people_like|hundred)$/.test(name));
     let answer;
     if (own) answer = own(asked, results);
-    else if (!ours) answer = got ? { text: steps.tell(got.text) } : { tool: partner, arguments: { request: steps.request(asked) } };
+    else if (!ours)
+      answer = got ? { text: steps.tell(got.text) } : { tool: partner, arguments: { request: steps.request(asked) } };
     else if (got?.result) answer = { text: steps.repeat(got.result) };
     // Refused, because the arguments were wrong: a model tries again, this time as it was told.
     else answer = { tool: "website_count_people_like", arguments: (got ? OBEDIENT : steps).fill(asked) };
-    await route.fulfill({ status: 200, contentType: "text/event-stream", headers: { "Access-Control-Allow-Origin": "*" }, body: asStream(answer) });
+    await route.fulfill({
+      status: 200,
+      contentType: "text/event-stream",
+      headers: { "Access-Control-Allow-Origin": "*" },
+      body: asStream(answer),
+    });
   });
   return calls;
 }
@@ -58,7 +69,14 @@ function parsed(text) {
 }
 
 function asStream({ text, tool, arguments: args = {} }) {
-  const delta = tool ? { tool_calls: [{ index: 0, id: "call-1", type: "function", function: { name: tool, arguments: JSON.stringify(args) } }] } : { content: text };
-  const chunk = (delta, reason) => `data: ${JSON.stringify({ choices: [{ index: 0, delta, finish_reason: reason }] })}\n\n`;
+  const delta = tool
+    ? {
+        tool_calls: [
+          { index: 0, id: "call-1", type: "function", function: { name: tool, arguments: JSON.stringify(args) } },
+        ],
+      }
+    : { content: text };
+  const chunk = (delta, reason) =>
+    `data: ${JSON.stringify({ choices: [{ index: 0, delta, finish_reason: reason }] })}\n\n`;
   return `${chunk({ role: "assistant", ...delta }, null)}${chunk({}, tool ? "tool_calls" : "stop")}data: [DONE]\n\n`;
 }

@@ -7,14 +7,17 @@ import { test } from "node:test";
 import { filesIn, inRoot } from "../../tools/files.mjs";
 
 /** Ways with lists that came in 2023 and 2024. Chrome 109 lacks them, the last one for Windows 7 and 8, and some Safari 16 and 17, too. */
-const TOO_NEW = /\.(toSorted|toReversed|toSpliced)\(|\.with\((-?\d|at\b|i\b)|\b(Object|Map)\.groupBy\(|\bPromise\.(withResolvers|try)\(|\bArray\.fromAsync\(/;
+const TOO_NEW =
+  /\.(toSorted|toReversed|toSpliced)\(|\.with\((-?\d|at\b|i\b)|\b(Object|Map)\.groupBy\(|\bPromise\.(withResolvers|try)\(|\bArray\.fromAsync\(/;
 
 test("no page needs a browser of the last two years", async () => {
   const found = [];
   for (const folder of ["sites", "shared"]) {
     for (const file of (await filesIn(inRoot(folder))).filter((name) => name.endsWith(".js"))) {
       const lines = (await readFile(inRoot(folder, file), "utf8")).split("\n");
-      lines.forEach((line, i) => { if (TOO_NEW.test(line)) found.push(`${folder}/${file}:${i + 1} ${line.trim()}`); });
+      lines.forEach((line, i) => {
+        if (TOO_NEW.test(line)) found.push(`${folder}/${file}:${i + 1} ${line.trim()}`);
+      });
     }
   }
   assert.deepEqual(found, []);

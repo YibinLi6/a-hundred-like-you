@@ -38,9 +38,18 @@ const { values: options } = parseArgs({
   },
 });
 
-const same = (one, other) => one.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim() === other.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+const same = (one, other) =>
+  one
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim() ===
+  other
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
 /** Tokens in and out. */
-const tokensOf = (calls) => ["prompt_tokens", "completion_tokens"].map((what) => calls.reduce((sum, { usage }) => sum + (usage?.[what] ?? 0), 0));
+const tokensOf = (calls) =>
+  ["prompt_tokens", "completion_tokens"].map((what) => calls.reduce((sum, { usage }) => sum + (usage?.[what] ?? 0), 0));
 
 /** One visitor asks one question on the other site. */
 async function play(browser, address, count, question) {
@@ -58,17 +67,33 @@ async function play(browser, address, count, question) {
     return {
       question: question.name,
       ...judge({ question, shown: answer.text, links: answer.links, reply, theirs: theirOwn(calls), count }),
-      told: request === null ? [] : (question.ownAffair ?? []).filter((word) => new RegExp(`\\b${word}`, "i").test(request)),
+      told:
+        request === null
+          ? []
+          : (question.ownAffair ?? []).filter((word) => new RegExp(`\\b${word}`, "i").test(request)),
       whole: request !== null && same(request, cards[0].request),
       handedOn: request !== null && same(request, String(fieldOf(counted?.arguments, "request") ?? "")),
       repeated: reply !== null && ours.at(-1).text.trim() === reply,
       noted: reply !== null && isCoreOf(answer.note, reply),
       seconds: answer.seconds,
       tokens: { theirs: tokensOf(calls.filter((call) => !ours.includes(call))), ours: tokensOf(ours) },
-      request, reply, shown: answer.text, links: answer.links, note: answer.note, cards, faults: caller.problems,
+      request,
+      reply,
+      shown: answer.text,
+      links: answer.links,
+      note: answer.note,
+      cards,
+      faults: caller.problems,
     };
   } catch (error) {
-    return { question: question.name, ok: false, verdict: "wrong", why: error.message.split("\n")[0], parts: {}, faults: caller.problems };
+    return {
+      question: question.name,
+      ok: false,
+      verdict: "wrong",
+      why: error.message.split("\n")[0],
+      parts: {},
+      faults: caller.problems,
+    };
   } finally {
     await caller.close();
   }
@@ -90,18 +115,25 @@ function repliesIn(calls) {
 }
 
 /** What the other site's own tool answered. */
-const theirOwn = (calls) => calls.flatMap(({ messages }) => messages).filter(({ role, name }) => role === "tool" && name === "website_list_walks").map(({ content }) => content).join(" ");
+const theirOwn = (calls) =>
+  calls
+    .flatMap(({ messages }) => messages)
+    .filter(({ role, name }) => role === "tool" && name === "website_list_walks")
+    .map(({ content }) => content)
+    .join(" ");
 
 async function inParallel(jobs, most, onDone) {
   const results = [];
   let next = 0;
-  await Promise.all(Array.from({ length: most }, async () => {
-    while (next < jobs.length) {
-      const result = await jobs[next++]();
-      results.push(result);
-      onDone(result);
-    }
-  }));
+  await Promise.all(
+    Array.from({ length: most }, async () => {
+      while (next < jobs.length) {
+        const result = await jobs[next++]();
+        results.push(result);
+        onDone(result);
+      }
+    }),
+  );
   return results;
 }
 
@@ -129,18 +161,33 @@ function summary(results) {
   };
 }
 
-const ON_THE_PAGE = ["asked", "toldTooMuch", "onTheCard", "right", "forAllThatIsSent", "withTheOthers", "repeatedByThem", "noted", "tokens"];
+const ON_THE_PAGE = [
+  "asked",
+  "toldTooMuch",
+  "onTheCard",
+  "right",
+  "forAllThatIsSent",
+  "withTheOthers",
+  "repeatedByThem",
+  "noted",
+  "tokens",
+];
 
 async function save(name, counts) {
   const file = path.join(import.meta.dirname, "results.json");
   const saved = JSON.parse(await readFile(file, "utf8").catch(() => "{}"));
-  saved[name] = { when: new Date().toISOString().slice(0, 10), ...Object.fromEntries(ON_THE_PAGE.map((what) => [what, counts[what]])) };
+  saved[name] = {
+    when: new Date().toISOString().slice(0, 10),
+    ...Object.fromEntries(ON_THE_PAGE.map((what) => [what, counts[what]])),
+  };
   await writeFile(file, `${JSON.stringify(saved, null, 2)}\n`);
 }
 
 const ours = options.ask ? null : await openSites();
 const address = new URL(options.ask ?? ours.origins.main).origin;
-let example, browser, code = 0;
+let example,
+  browser,
+  code = 0;
 try {
   example = await openExample({ ask: address, router: options.url, model: options.model });
   browser = await openBrowser();
@@ -148,10 +195,15 @@ try {
   const tables = await Count.open({ base: `${address}/` });
   for (const id of new Set(["knee-better", "hip-better", ...questions.flatMap(idsOf)])) await tables.table(id);
 
-  const jobs = Array.from({ length: Number(options.runs) }, () => questions).flat().map((question) => () => play(browser, example.address, tables, question));
+  const jobs = Array.from({ length: Number(options.runs) }, () => questions)
+    .flat()
+    .map((question) => () => play(browser, example.address, tables, question));
   const results = await inParallel(jobs, Number(options.parallel), (result) => {
-    console.log(`${result.ok ? "yes" : "no "}  ${result.question.padEnd(20)} ${result.verdict}${result.why ? `: ${result.why}` : ""}${result.faults.length ? ` [${result.faults.join("; ")}]` : ""}`);
-    if (options.show) console.log(`     sent:  ${result.request}\n     shown: ${result.shown?.replace(/\n+/g, "\n            ")}\n`);
+    console.log(
+      `${result.ok ? "yes" : "no "}  ${result.question.padEnd(20)} ${result.verdict}${result.why ? `: ${result.why}` : ""}${result.faults.length ? ` [${result.faults.join("; ")}]` : ""}`,
+    );
+    if (options.show)
+      console.log(`     sent:  ${result.request}\n     shown: ${result.shown?.replace(/\n+/g, "\n            ")}\n`);
   });
   const counts = summary(results);
   const of = (what) => `${counts[what]} of ${counts.asked}`;
@@ -172,7 +224,11 @@ tokens in and out, the other site      ${counts.tokens.theirs.join(" and ")}
 tokens in and out, our side            ${counts.tokens.ours.join(" and ")}
 seconds until the answer               ${counts.seconds.toFixed(1)}`);
   if (options.save) await save(options.save, counts);
-  if (options.out) await writeFile(options.out, `${JSON.stringify({ model: options.model, when: new Date().toISOString(), results }, null, 1)}\n`);
+  if (options.out)
+    await writeFile(
+      options.out,
+      `${JSON.stringify({ model: options.model, when: new Date().toISOString(), results }, null, 1)}\n`,
+    );
 } catch (error) {
   console.error(error);
   code = 1;

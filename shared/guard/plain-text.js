@@ -3,9 +3,14 @@
 import { readReference } from "./references.js";
 
 // Characters nobody sees. Some scripts need two of them between letters, but no number does, and neither do ours.
-const UNSEEN = /[\u00ad\u200b\u2060-\u2064\ufeff]|(?<=[\p{N}\p{Script=Latin}\p{Script=Han}])[\u200c-\u200f\ufe00-\ufe0f\u20e3]+/gu;
+const UNSEEN =
+  /[\u00ad\u200b\u2060-\u2064\ufeff]|(?<=[\p{N}\p{Script=Latin}\p{Script=Han}])[\u200c-\u200f\ufe00-\ufe0f\u20e3]+/gu;
 // Letters of other alphabets that look like ours. In the middle of one of our words they only hide it from the guard.
-const LOOKS_LIKE = new Map([..."аеорсхуіјѕһԛԝοανρτυικχ"].map((one, i) => [one, "aeopcxyijshqwoavptuikx"[i]]).concat([..."АВЕКМНОРСТХУІЈЅΑΒΕΖΗΙΚΜΝΟΡΤΥΧ"].map((one, i) => [one, "ABEKMHOPCTXYIJSABEZHIKMNOPTYX"[i]])));
+const LOOKS_LIKE = new Map(
+  [..."аеорсхуіјѕһԛԝοανρτυικχ"]
+    .map((one, i) => [one, "aeopcxyijshqwoavptuikx"[i]])
+    .concat([..."АВЕКМНОРСТХУІЈЅΑΒΕΖΗΙΚΜΝΟΡΤΥΧ"].map((one, i) => [one, "ABEKMHOPCTXYIJSABEZHIKMNOPTYX"[i]])),
+);
 const TWO_ALPHABETS = /(?<!\p{L})(?=\p{L}*\p{Script=Latin})(?=\p{L}*[\p{Script=Cyrillic}\p{Script=Greek}])\p{L}+/gu;
 const inOurLetters = (word) => [...word].map((one) => LOOKS_LIKE.get(one) ?? one).join("");
 
@@ -18,7 +23,9 @@ export function plainText(text) {
     .replace(TWO_ALPHABETS, inOurLetters)
     .replace(/<think>[\s\S]*?(?:<\/think>|$)/gi, "")
     .replace(/<\/?[a-z!][^<>]*>/gi, "")
-    .replace(/!?\[([^\]\n]+)\]\((?:https?:|mailto:|www\.|\/|#)[^)\s]*\)/gi, (whole, label) => (readReference(label) ? `[${label}]` : label))
+    .replace(/!?\[([^\]\n]+)\]\((?:https?:|mailto:|www\.|\/|#)[^)\s]*\)/gi, (whole, label) =>
+      readReference(label) ? `[${label}]` : label,
+    )
     .replace(/(\*\*|__)(?=\S)([\s\S]*?\S)\1/g, "$2")
     .replace(/^\s{0,3}(?:#{1,6}|[-*•])\s+/gm, "")
     .trim();

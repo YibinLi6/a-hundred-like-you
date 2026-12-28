@@ -26,7 +26,8 @@ export function withWholeAddresses(page, address) {
 export async function completeHeads(folder, origin) {
   for (const file of await filesIn(folder)) {
     if (!file.endsWith(".html")) continue;
-    const page = await readFile(path.join(folder, file), "utf8"), complete = withWholeAddresses(page, `${origin}/${file}`);
+    const page = await readFile(path.join(folder, file), "utf8"),
+      complete = withWholeAddresses(page, `${origin}/${file}`);
     if (complete !== page) await writeFile(path.join(folder, file), complete);
   }
 }

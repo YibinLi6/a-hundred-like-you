@@ -27,10 +27,16 @@ showIt();
 const status = document.querySelector("#assistant-status");
 try {
   const { boot } = await import("./runtime/index.js");
-  const { engine } = await boot("#agent-app", { originUrl: new URL("./", import.meta.url).href, sandboxWorkerUrl: new URL("runtime/sandbox-worker.js", import.meta.url).href });
+  const { engine } = await boot("#agent-app", {
+    originUrl: new URL("./", import.meta.url).href,
+    sandboxWorkerUrl: new URL("runtime/sandbox-worker.js", import.meta.url).href,
+  });
   guardAnswers(engine);
   document.querySelector("#ns-msgs .ns-msg.bot").textContent = "Ask me what is on the shelf.";
-  status.textContent = engine.publisherFundedLLM || engine.byokKey ? "The assistant is ready." : "The assistant needs a key for your AI provider. Add it in the settings below.";
+  status.textContent =
+    engine.publisherFundedLLM || engine.byokKey
+      ? "The assistant is ready."
+      : "The assistant needs a key for your AI provider. Add it in the settings below.";
 } catch (error) {
   status.textContent = "The assistant could not load. You can still use the page.";
   console.error("Assistant startup failed", error);

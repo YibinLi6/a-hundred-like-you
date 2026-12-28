@@ -21,7 +21,16 @@ export class Neighbours {
   #cards;
 
   /** base is the address of the page's folder. `cards` fetches those of one of our desks. `plants` returns Sow Clock's list, or null as long as nobody has asked for it. `load` and `today` are for tests. */
-  constructor(visit, { base, cards = async (desk) => visit.partners.cards(desk), plants = () => null, load = () => neighboursAt(base), today = () => new Date() }) {
+  constructor(
+    visit,
+    {
+      base,
+      cards = async (desk) => visit.partners.cards(desk),
+      plants = () => null,
+      load = () => neighboursAt(base),
+      today = () => new Date(),
+    },
+  ) {
     this.#visit = visit;
     this.#plants = plants;
     this.#cards = cards;
@@ -33,7 +42,9 @@ export class Neighbours {
 
   /** The neighbours' names as tools of the guide, with what each is for: { sow_clock: "Sow Clock, …" }. */
   get tools() {
-    return Object.fromEntries(this.#list.map((one) => [slotOf(one), `${one.name}, a website of another team. Ask it ${one.for}.`]));
+    return Object.fromEntries(
+      this.#list.map((one) => [slotOf(one), `${one.name}, a website of another team. Ask it ${one.for}.`]),
+    );
   }
 
   /** The address of a neighbour's network, or null for any other name. */
@@ -54,7 +65,8 @@ export class Neighbours {
 
   /** What a yes on the page sends for these ids, as far as they are questions of the list: [{ tool, host, request }]. */
   async agreed(ids) {
-    const list = await this.#load(), taken = list.filter(({ id }) => ids.includes(id));
+    const list = await this.#load(),
+      taken = list.filter(({ id }) => ids.includes(id));
     for (const { request } of taken) this.#errands.in(request, list); // so that "And in July?" is understood after it
     return taken.map((one) => ({ tool: slotOf(one), host: one.site.host, request: one.request }));
   }
@@ -73,7 +85,12 @@ export class Neighbours {
     this.#list = await this.#load();
     const offered = this.#offered;
     this.#offered = null;
-    this.#errand = offered && saysYes(words) ? { ...offered, isAgreed: true } : words ? this.#errands.in(words, this.#list, { onlyByCode }) : null;
+    this.#errand =
+      offered && saysYes(words)
+        ? { ...offered, isAgreed: true }
+        : words
+          ? this.#errands.in(words, this.#list, { onlyByCode })
+          : null;
     if (this.#errand?.first && this.#errand.ask.errand.byCode) this.#errand = await this.#onceTheyKneel(this.#errand);
     const { rest = "" } = this.#errand ?? {};
     if (visit.finder.match(rest, visit.joint || "knee").goals.some(({ strong }) => strong)) visit.matchWords(rest);
@@ -88,9 +105,13 @@ export class Neighbours {
   get says() {
     const { ask, month, why, isAgreed, say, site } = this.#errand ?? {};
     if (!month) return say ? { text: say, site } : null;
-    const { askSowClock, isAskingSowClock } = sentencesIn(this.#visit.finder.language), { offer } = this;
+    const { askSowClock, isAskingSowClock } = sentencesIn(this.#visit.finder.language),
+      { offer } = this;
     if (isAgreed) return { text: isAskingSowClock };
-    return { text: joined([why, offer ? askSowClock : this.told({ month })].filter(Boolean)), site: ask.neighbour.site };
+    return {
+      text: joined([why, offer ? askSowClock : this.told({ month })].filter(Boolean)),
+      site: ask.neighbour.site,
+    };
   }
 
   /** What our code could ask Sow Clock for: { month, isAgreed }, or null. With the list it already has, nobody is asked again. */
@@ -101,10 +122,14 @@ export class Neighbours {
 
   /** What Sow Clock's list has for a month, as the guide says it, or that no answer came. */
   told({ month }) {
-    const { language } = this.#visit.finder, say = sentencesIn(language), plants = this.#plants();
+    const { language } = this.#visit.finder,
+      say = sentencesIn(language),
+      plants = this.#plants();
     if (!plants) return say.noAnswer(SOW_CLOCK);
     const found = sownIn(plants, month).map(({ id, days }) => say.plant(say.plants[id], ...days));
-    return found.length > 0 ? say.sown(monthName(month, language ?? "en"), isBeforeFrost(month), found) : say.nothingThere(SOW_CLOCK);
+    return found.length > 0
+      ? say.sown(monthName(month, language ?? "en"), isBeforeFrost(month), found)
+      : say.nothingThere(SOW_CLOCK);
   }
 
   /** What else they wrote, for our own desks. An errand of two steps leaves no room for a third. */
@@ -129,7 +154,8 @@ export class Neighbours {
 
   /** The message has its answer. Returns whether it was an errand. A yes to what the guide has offered can be the next one. */
   finish() {
-    const was = this.isOn, { offer } = this;
+    const was = this.isOn,
+      { offer } = this;
     this.#offered = offer && !offer.isAgreed ? this.#errand : null;
     this.#errand = null;
     return was;
@@ -152,7 +178,9 @@ export class Neighbours {
 
   // In their own words and under their name. A reply without anything that may stand is no answer.
   async #tellTheirs({ site, text }) {
-    const { finder } = this.#visit, say = sentencesIn(finder.language), lead = say.othersSay(site.short);
+    const { finder } = this.#visit,
+      say = sentencesIn(finder.language),
+      lead = say.othersSay(site.short);
     const { whatTheySay } = await import("./their-words.js"); // only few visits need it
     const said = await whatTheySay(text, finder, this.#at(site.host, site.name));
     if (!said) return { failed: true, tell: say.noAnswer(site.short) };
@@ -162,26 +190,39 @@ export class Neighbours {
 
   // The same for our code. It needs no answer of our desk: its cards are public, and one of them says when.
   async #onceTheyKneel({ ask, planned, rest }) {
-    const { joint, finder } = this.#visit, code = finder.language ?? "en", cards = await this.#cards("recovery").catch(() => []);
-    const card = cards.find((one) => (one.joints ?? []).includes(joint ?? finder.jointIn(this.#visit.text) ?? "knee") && kneelingFrom(one, planned));
+    const { joint, finder } = this.#visit,
+      code = finder.language ?? "en",
+      cards = await this.#cards("recovery").catch(() => []);
+    const card = cards.find(
+      (one) =>
+        (one.joints ?? []).includes(joint ?? finder.jointIn(this.#visit.text) ?? "knee") && kneelingFrom(one, planned),
+    );
     if (!card) return { ...this.#errands.askBack(ask, "month", "whichMonth"), rest };
-    const month = kneelingFrom(card, planned), { later, ...errand } = this.#errands.fromMonth(ask, month);
-    const why = joined([sentencesIn(finder.language).byThen(monthName(planned, code), monthName(month, code)), later].filter(Boolean));
+    const month = kneelingFrom(card, planned),
+      { later, ...errand } = this.#errands.fromMonth(ask, month);
+    const why = joined(
+      [sentencesIn(finder.language).byThen(monthName(planned, code), monthName(month, code)), later].filter(Boolean),
+    );
     return { ...errand, planned, rest, why };
   }
 
   // From when on they may kneel again, as the desk's card says it, and which month that is. Then the
   // neighbour can be asked about the time from then on. Without such a card the visitor has to name a month.
   #tellWhen({ site }, { shown = [], says, lead, nothing }) {
-    const { ask, planned } = this.#errand, { cards, finder } = this.#visit, say = sentencesIn(finder.language);
+    const { ask, planned } = this.#errand,
+      { cards, finder } = this.#visit,
+      say = sentencesIn(finder.language);
     const tell = (lines) => sayDesk(site.short, { shown, says: lines, lead, nothing }).text;
     for (const { ref } of shown) {
-      const card = cards.find((one) => one.ref === ref), sentences = sentencesOf(card?.says ?? "");
+      const card = cards.find((one) => one.ref === ref),
+        sentences = sentencesOf(card?.says ?? "");
       const at = sentences.findIndex((says) => kneelingFrom({ ...card, says }, planned));
       if (at < 0) continue;
       const month = kneelingFrom(card, planned);
       const { later } = Object.assign(this.#errand, this.#errands.fromMonth(ask, month));
-      const why = joined([say.byThen(...[planned, month].map((one) => monthName(one, finder.language ?? "en"))), later].filter(Boolean));
+      const why = joined(
+        [say.byThen(...[planned, month].map((one) => monthName(one, finder.language ?? "en"))), later].filter(Boolean),
+      );
       const text = joined([tell([{ ref, text: joined(sentences.slice(0, at + 1)) }]), why]);
       return { shown, tell: text, brief: text, lead, why };
     }

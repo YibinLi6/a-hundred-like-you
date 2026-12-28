@@ -24,7 +24,10 @@ const GAP = [/\{\{\s*[\w-]+\s*\}\}/, "a gap that the build did not fill"];
 export async function foldersOnlyHere(project = ROOT) {
   const { stdout } = spawnSync("git", ["rev-parse", "--git-path", "info/exclude"], { cwd: project, encoding: "utf8" });
   const list = stdout ? await readFile(path.resolve(project, stdout.trim()), "utf8").catch(() => "") : "";
-  return list.split("\n").map((line) => line.trim().replace(/^\//, "")).filter((line) => /^[^#].*\/$/.test(line));
+  return list
+    .split("\n")
+    .map((line) => line.trim().replace(/^\//, ""))
+    .filter((line) => /^[^#].*\/$/.test(line));
 }
 
 /**
@@ -32,7 +35,9 @@ export async function foldersOnlyHere(project = ROOT) {
  * is its keys and the files themselves, and the names of private folders.
  */
 export async function readPrivate(folder = inRoot(".private")) {
-  const secrets = new Set(), files = new Map(), folders = await foldersOnlyHere();
+  const secrets = new Set(),
+    files = new Map(),
+    folders = await foldersOnlyHere();
   if (!(await exists(folder))) return { secrets, files, folders };
   for (const file of await filesIn(folder)) {
     const bytes = await readFile(path.join(folder, file)).catch((error) => {
@@ -69,11 +74,18 @@ export async function leftoversIn(folder, { secrets, files, folders }, addresses
       const match = text.match(pattern);
       if (match) report(`${what}: ${around(text, match)}`);
     }
-    for (const name of folders) if (text.includes(name)) report(`the name of a private folder: ${around(text, { index: text.indexOf(name), 0: name })}`);
+    for (const name of folders)
+      if (text.includes(name))
+        report(`the name of a private folder: ${around(text, { index: text.indexOf(name), 0: name })}`);
     for (const [word] of text.matchAll(/[\w-]{40,}/g)) if (secrets.has(word)) report("a desk's private key");
-    for (const [, host] of text.matchAll(/https?:\/\/([\w.-]+\.workers\.dev)\b/g)) if (!ours.has(host)) report(`the address ${host}, which is not in tools/origins.json`);
+    for (const [, host] of text.matchAll(/https?:\/\/([\w.-]+\.workers\.dev)\b/g))
+      if (!ours.has(host)) report(`the address ${host}, which is not in tools/origins.json`);
   }
   return [...new Set(found)];
 }
 
-const around = (text, { index, 0: match }) => `"${text.slice(Math.max(0, index - 20), index + match.length + 20).replace(/\s+/g, " ").trim()}"`;
+const around = (text, { index, 0: match }) =>
+  `"${text
+    .slice(Math.max(0, index - 20), index + match.length + 20)
+    .replace(/\s+/g, " ")
+    .trim()}"`;

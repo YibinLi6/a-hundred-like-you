@@ -14,9 +14,14 @@ const SITE = "http://main.test/";
  * :param site: the address of our main page in the answers
  */
 export async function openMain({ site = SITE } = {}) {
-  const world = await World.open(), real = globalThis.fetch, actions = [];
+  const world = await World.open(),
+    real = globalThis.fetch,
+    actions = [];
   let isDown = false;
-  globalThis.fetch = (address, options) => (isDown ? Promise.reject(new TypeError("Failed to fetch")) : world.fetch(String(address).replace(HERE, SITE), options));
+  globalThis.fetch = (address, options) =>
+    isDown
+      ? Promise.reject(new TypeError("Failed to fetch"))
+      : world.fetch(String(address).replace(HERE, SITE), options);
   const { registerActions } = await load("sites/main/bridge/bridge-actions.js");
   registerActions({ register: (action) => actions.push(action) });
   return {
@@ -26,6 +31,8 @@ export async function openMain({ site = SITE } = {}) {
       isDown = false;
       return JSON.parse(JSON.stringify(answer).replaceAll(HERE, site));
     },
-    close() { globalThis.fetch = real; },
+    close() {
+      globalThis.fetch = real;
+    },
   };
 }

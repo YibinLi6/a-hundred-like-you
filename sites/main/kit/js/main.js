@@ -25,7 +25,11 @@ const parts = {
     await startAsk(part, { lock, showDesk: startAdd(document.querySelector("[data-add]")) });
   },
   "your-file": async (part) => {
-    const [{ startYourFile }, { startProof }, messy] = await Promise.all([import("./your-file/your-file.js"), import("./your-file/proof.js"), file("../example/messy.csv")]);
+    const [{ startYourFile }, { startProof }, messy] = await Promise.all([
+      import("./your-file/your-file.js"),
+      import("./your-file/proof.js"),
+      file("../example/messy.csv"),
+    ]);
     showProof = startProof(part.querySelector("[data-proof]"), lock);
     startYourFile(part, { lock, messy: new Uint8Array(await messy.arrayBuffer()) });
     new IntersectionObserver((entries, observer) => {
@@ -38,7 +42,9 @@ const parts = {
 
 // What the parts show from the start is no news. A screen reader says it as soon as somebody has changed something.
 const quiet = document.querySelectorAll('[role="status"][aria-live="off"]');
-const speak = () => { for (const one of quiet) one.removeAttribute("aria-live"); };
+const speak = () => {
+  for (const one of quiet) one.removeAttribute("aria-live");
+};
 for (const kind of ["click", "input"]) addEventListener(kind, speak, { capture: true, once: true });
 
 for (const [name, start] of Object.entries(parts)) {
@@ -52,6 +58,7 @@ for (const [name, start] of Object.entries(parts)) {
 }
 
 function whatHappened(error) {
-  if (lock.isClosed) return "You opened a file before this part was here, and now your browser lets nothing in. Please load the page again.";
+  if (lock.isClosed)
+    return "You opened a file before this part was here, and now your browser lets nothing in. Please load the page again.";
   return error instanceof PlainError ? error.message : "This part did not load. Please load the page again.";
 }

@@ -21,7 +21,12 @@ export function columnsIn({ rows = {}, traits = {}, noAnswer = [], questions }) 
   const add = (name, answers, { none = [], hasOthers = false } = {}) => {
     const known = columns.get(name) ?? { answers: [], none: ["", "?", ...noAnswer], hasOthers };
     const both = (list, more) => [...new Set([...list, ...more])];
-    columns.set(name, { answers: both(known.answers, answers), none: both(known.none, none), hasOthers: known.hasOthers && hasOthers, isOptional: false });
+    columns.set(name, {
+      answers: both(known.answers, answers),
+      none: both(known.none, none),
+      hasOthers: known.hasOthers && hasOthers,
+      isOptional: false,
+    });
   };
   for (const { after, before, levels, traits: names } of questions) {
     add(after, levels);
@@ -32,7 +37,8 @@ export function columnsIn({ rows = {}, traits = {}, noAnswer = [], questions }) 
     }
   }
   if (rows.column) add(rows.column, rows.keep, { hasOthers: true });
-  if (rows.deskColumn && !columns.has(rows.deskColumn)) columns.set(rows.deskColumn, { answers: null, none: [], hasOthers: true, isOptional: true });
+  if (rows.deskColumn && !columns.has(rows.deskColumn))
+    columns.set(rows.deskColumn, { answers: null, none: [], hasOthers: true, isOptional: true });
   return columns;
 }
 
@@ -63,22 +69,37 @@ export function parseWords(text, catalogue) {
   const areTexts = (value) => isList(value) && Object.values(value).every((entry) => typeof entry === "string");
   const { columns = {}, answers = {}, visits = null, ages = {} } = isList(words) ? words : {};
   if (!isList(words) || !areTexts(columns) || !isList(answers) || !Object.values(answers).every(areTexts)) {
-    throw wrong('needs "columns", "answers" or both, with every name and every answer in quotation marks. README.md has an example.');
+    throw wrong(
+      'needs "columns", "answers" or both, with every name and every answer in quotation marks. README.md has an example.',
+    );
   }
-  const has = (value, names) => areTexts(value) && names.every((name) => value[name]) && Object.keys(value).length === names.length;
-  if (visits && !has(visits, ["patient", "column", "before", "after"])) throw wrong('needs four things under "visits": "patient", "column", "before" and "after". README.md has an example.');
+  const has = (value, names) =>
+    areTexts(value) && names.every((name) => value[name]) && Object.keys(value).length === names.length;
+  if (visits && !has(visits, ["patient", "column", "before", "after"]))
+    throw wrong(
+      'needs four things under "visits": "patient", "column", "before" and "after". README.md has an example.',
+    );
   if (visits?.before === visits?.after && visits) throw wrong(`says ${shown(visits.before)} for before and for after.`);
-  if (!isList(ages) || !Object.values(ages).every((age) => has(age, ["born", "on"]))) throw wrong('needs two columns with dates for each entry under "ages": "born" and "on". README.md has an example.');
+  if (!isList(ages) || !Object.values(ages).every((age) => has(age, ["born", "on"])))
+    throw wrong('needs two columns with dates for each entry under "ages": "born" and "on". README.md has an example.');
   const known = columnsIn(catalogue);
   for (const name of [...Object.keys(columns), ...Object.keys(answers)]) {
-    if (!known.has(name)) throw wrong(`names the column ${shown(name)}, which is not in the catalogue. On the left stand the catalogue's own names: ${[...known.keys()].map(shown).join(", ")}.`);
+    if (!known.has(name))
+      throw wrong(
+        `names the column ${shown(name)}, which is not in the catalogue. On the left stand the catalogue's own names: ${[...known.keys()].map(shown).join(", ")}.`,
+      );
   }
-  const own = Object.values(columns), twice = own.find((name, i) => own.indexOf(name) !== i);
-  if (twice !== undefined) throw wrong(`gives your column ${shown(twice)} two names. Each column can stand for one only.`);
+  const own = Object.values(columns),
+    twice = own.find((name, i) => own.indexOf(name) !== i);
+  if (twice !== undefined)
+    throw wrong(`gives your column ${shown(twice)} two names. Each column can stand for one only.`);
   for (const [name, meant] of Object.entries(answers)) {
     const { answers: list } = known.get(name);
     const odd = Object.values(meant).find((answer) => answer !== "" && list && !list.includes(answer));
-    if (odd !== undefined) throw wrong(`says ${shown(odd)} for the column ${shown(name)}, but the catalogue has only ${list.map(shown).join(", ")}. The catalogue's answer stands on the right.`);
+    if (odd !== undefined)
+      throw wrong(
+        `says ${shown(odd)} for the column ${shown(name)}, but the catalogue has only ${list.map(shown).join(", ")}. The catalogue's answer stands on the right.`,
+      );
   }
   return { columns, answers, visits, ages };
 }
@@ -96,18 +117,31 @@ export function inTheirWords(whole, { columns, answers, visits = null, ages = {}
   const people = visits && hasAll(whole, [visits.patient, visits.column]) ? onePerPatient(whole, visits) : whole;
   const made = Object.fromEntries(Object.entries(ages).filter(([, { born, on }]) => hasAll(people, [born, on])));
   const sheet = withAges(people, made);
-  const places = new Map(sheet.columns), repeated = new Set(sheet.repeated);
+  const places = new Map(sheet.columns),
+    repeated = new Set(sheet.repeated);
   const isHere = (name) => !sheet.joint || places.has(name);
   const named = Object.entries(columns).filter(([, own]) => isHere(own));
   for (const [name, own] of named) {
     places.set(name, positionOf(sheet, own, true));
     repeated.delete(name);
   }
-  const meant = Object.entries(answers).filter(([name]) => isHere(name)).map(([name, list]) => [positionOf({ ...sheet, columns: places, repeated }, name), new Map(Object.entries(list))]);
-  const rows = meant.length === 0 ? sheet.rows : sheet.rows.map((row) => {
-    const other = [...row];
-    for (const [at, words] of meant) other[at] = words.get(row[at]) ?? row[at];
-    return other;
-  });
-  return { ...sheet, columns: places, repeated, rows, made, renamed: { columns: named.length, answers: meant.reduce((sum, [, words]) => sum + words.size, 0) } };
+  const meant = Object.entries(answers)
+    .filter(([name]) => isHere(name))
+    .map(([name, list]) => [positionOf({ ...sheet, columns: places, repeated }, name), new Map(Object.entries(list))]);
+  const rows =
+    meant.length === 0
+      ? sheet.rows
+      : sheet.rows.map((row) => {
+          const other = [...row];
+          for (const [at, words] of meant) other[at] = words.get(row[at]) ?? row[at];
+          return other;
+        });
+  return {
+    ...sheet,
+    columns: places,
+    repeated,
+    rows,
+    made,
+    renamed: { columns: named.length, answers: meant.reduce((sum, [, words]) => sum + words.size, 0) },
+  };
 }

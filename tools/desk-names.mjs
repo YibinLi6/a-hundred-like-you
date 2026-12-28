@@ -41,8 +41,9 @@ function properCase(capitals) {
 
 /** Puts the chain and the place the way people say them: "Nuffield Health York Hospital". */
 function displayName(capitals) {
-  return properCase(capitals.replace("NUFFIELD HEALTH, ", "NUFFIELD HEALTH ").replace(" - ", ", ").replace(" & ", " AND "))
-    .replace("Nuffield Health the ", "Nuffield Health The ");
+  return properCase(
+    capitals.replace("NUFFIELD HEALTH, ", "NUFFIELD HEALTH ").replace(" - ", ", ").replace(" & ", " AND "),
+  ).replace("Nuffield Health the ", "Nuffield Health The ");
 }
 
 /**
@@ -69,7 +70,13 @@ export function deskList(hospitals, people) {
 
 if (isStarted(import.meta)) {
   const catalogue = await readJson(inRoot("shared", "catalogue", "catalogue.json"));
-  const desks = deskList(await readJson(inRoot("data", "hospitals.json")), peopleAt(catalogue, await firstOperations(catalogue)));
-  await writeFile(inRoot("data", "desks.json"), `[\n${desks.map((desk) => ` ${JSON.stringify(desk)}`).join(",\n")}\n]\n`);
+  const desks = deskList(
+    await readJson(inRoot("data", "hospitals.json")),
+    peopleAt(catalogue, await firstOperations(catalogue)),
+  );
+  await writeFile(
+    inRoot("data", "desks.json"),
+    `[\n${desks.map((desk) => ` ${JSON.stringify(desk)}`).join(",\n")}\n]\n`,
+  );
   console.log(`Wrote data/desks.json with ${desks.length} desks.`);
 }

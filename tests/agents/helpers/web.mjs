@@ -20,25 +20,36 @@ const { ActionRegistry, validateData } = await load("vendor/skills/agentify-webs
 const { VisitAgents } = await load("sites/main/js/agents.js");
 
 const PAGE = "http://localhost";
-const ORIGINS = { main: PAGE, evidence: "http://evidence.localhost", recovery: "http://recovery.localhost", desks: { london: "http://london.localhost" } };
+const ORIGINS = {
+  main: PAGE,
+  evidence: "http://evidence.localhost",
+  recovery: "http://recovery.localhost",
+  desks: { london: "http://london.localhost" },
+};
 const PROTOCOL = "nsdeploy-actions-v1";
 
 const sites = new Map(); // the address of a folder > { fileAt, version, isSilent }
 /** What the bridges of all sites were asked to do: { site, name, args }. The page's words reach another site only there. */
 export const overBridges = [];
 const siteAt = (address) => [...sites].find(([folder]) => address.startsWith(folder))?.[1];
-const until = (signal) => new Promise((_, reject) => { signal?.addEventListener("abort", () => reject(signal.reason), { once: true }); });
+const until = (signal) =>
+  new Promise((_, reject) => {
+    signal?.addEventListener("abort", () => reject(signal.reason), { once: true });
+  });
 
 // The other sites' modules come from their addresses. The page's own are files here, like in the other tests.
 registerHooks({
   resolve(specifier, context, next) {
-    if (specifier.startsWith(`${PAGE}/agents/`)) return next(new URL(`../../../shared${specifier.slice(PAGE.length)}`, import.meta.url).href, context);
+    if (specifier.startsWith(`${PAGE}/agents/`))
+      return next(new URL(`../../../shared${specifier.slice(PAGE.length)}`, import.meta.url).href, context);
     const address = URL.canParse(specifier, context.parentURL) ? new URL(specifier, context.parentURL).href : "";
     return siteAt(address) ? { url: address, format: "module", shortCircuit: true } : next(specifier, context);
   },
   load(url, context, next) {
     const site = siteAt(url);
-    return site ? { format: "module", source: site.fileAt(url.split("?")[0]).body, shortCircuit: true } : next(url, context);
+    return site
+      ? { format: "module", source: site.fileAt(url.split("?")[0]).body, shortCircuit: true }
+      : next(url, context);
   },
 });
 
@@ -46,7 +57,10 @@ registerHooks({
 
 const listeners = new Set();
 globalThis.location = new URL(`${PAGE}/`);
-globalThis.window = { addEventListener: (_, listener) => listeners.add(listener), removeEventListener: (_, listener) => listeners.delete(listener) };
+globalThis.window = {
+  addEventListener: (_, listener) => listeners.add(listener),
+  removeEventListener: (_, listener) => listeners.delete(listener),
+};
 
 /** The hidden frames that are on the page right now. */
 export const frames = new Set();
@@ -59,22 +73,33 @@ class Frame {
     const site = siteAt(this.src);
     if (!site || site.isSilent || !site.fileAt(this.src)) return; // then nobody says that it is ready
     this.entries = await this.#entries(site);
-    const ready = { source: this.contentWindow, origin: new URL(this.src).origin, data: { protocol: PROTOCOL, type: "ready" } };
+    const ready = {
+      source: this.contentWindow,
+      origin: new URL(this.src).origin,
+      data: { protocol: PROTOCOL, type: "ready" },
+    };
     for (const listener of [...listeners]) listener(ready);
   }
 
   // Only what a site shares with others gets out, as in the official bridge.
   async #entries({ version }) {
-    const registry = new ActionRegistry(), { registerActions } = await import(new URL(`bridge-actions.js?${version}`, this.src).href);
+    const registry = new ActionRegistry(),
+      { registerActions } = await import(new URL(`bridge-actions.js?${version}`, this.src).href);
     await registerActions({ register: (action) => registry.register({ base: this.src, network: "bridge" }, action) });
-    return [...registry.entries.values()].filter(({ availability, callerOrigins }) => availability !== "local-only" && (callerOrigins.includes("*") || callerOrigins.includes(PAGE)));
+    return [...registry.entries.values()].filter(
+      ({ availability, callerOrigins }) =>
+        availability !== "local-only" && (callerOrigins.includes("*") || callerOrigins.includes(PAGE)),
+    );
   }
 
   #serve(port) {
     this.port = port;
     port.onmessage = async ({ data: { id, type, name, args, requestId } }) => {
       try {
-        const value = type === "catalog" ? this.entries.map(({ execute, ...entry }) => entry) : await this.#execute({ name, args, requestId });
+        const value =
+          type === "catalog"
+            ? this.entries.map(({ execute, ...entry }) => entry)
+            : await this.#execute({ name, args, requestId });
         port.postMessage({ id, ok: true, value: JSON.parse(JSON.stringify(value)) });
       } catch (error) {
         port.postMessage({ id, ok: false, error: error.message });
@@ -96,19 +121,31 @@ class Frame {
   }
 }
 // Everything else on the page, such as what a screen reader says. Nobody looks at it here.
-const part = () => ({ setAttribute() {}, addEventListener() {}, append: (one) => setTimeout(() => one?.load?.().catch(console.error)) });
-Object.assign(document, { cookie: "", createElement: (tag) => (tag === "iframe" ? new Frame() : part()), querySelectorAll: () => [...frames], body: part() });
+const part = () => ({
+  setAttribute() {},
+  addEventListener() {},
+  append: (one) => setTimeout(() => one?.load?.().catch(console.error)),
+});
+Object.assign(document, {
+  cookie: "",
+  createElement: (tag) => (tag === "iframe" ? new Frame() : part()),
+  querySelectorAll: () => [...frames],
+  body: part(),
+});
 
 // --- The sites ----------------------------------------------------------------------------------------------
 
 /** The AI of these tests: see startModel(). Our relay stands in front of it, unless a visitor has it on their computer. */
 export const model = await startModel();
-const relay = await serveRelay({ port: 0, origin: PAGE, modelUrl: model.url }), RELAY = addressOf(relay);
+const relay = await serveRelay({ port: 0, origin: PAGE, modelUrl: model.url }),
+  RELAY = addressOf(relay);
 
 globalThis.fetch = async (address, options = {}) => {
-  const url = new URL(address, `${PAGE}/`).href, site = siteAt(url);
+  const url = new URL(address, `${PAGE}/`).href,
+    site = siteAt(url);
   if (url.startsWith(RELAY)) return online(url, { ...options, headers: { ...options.headers, Origin: PAGE } });
-  if (url.startsWith(model.url)) return options.method === "POST" ? online(url, options) : new Response("", { status: 404 });
+  if (url.startsWith(model.url))
+    return options.method === "POST" ? online(url, options) : new Response("", { status: 404 });
   if (site?.isSilent) return until(options.signal);
   const body = site?.fileAt(url)?.body ?? PUBLISHED.get(url);
   return body === undefined ? new Response("Not found", { status: 404 }) : new Response(body);
@@ -118,12 +155,22 @@ globalThis.fetch = async (address, options = {}) => {
 const home = await mkdtemp(path.join(tmpdir(), "hundred-web-"));
 const SHARED = ["shared", "vendor/skills/agentify-website", "."];
 async function publish(name, build) {
-  const out = path.join(home, name), folder = `${ORIGINS[name]}/`;
+  const out = path.join(home, name),
+    folder = `${ORIGINS[name]}/`;
   if (name === "main") await mkdir(out);
   else await cp(path.join(rootPath, "sites", name), out, { recursive: true });
-  await build({ env: "local", out, catalogue, desks: DESKS, facts: JSON.parse(read("shared/catalogue/facts.json")), origins: { ...ORIGINS, relay: `${RELAY}/v1` } });
+  await build({
+    env: "local",
+    out,
+    catalogue,
+    desks: DESKS,
+    facts: JSON.parse(read("shared/catalogue/facts.json")),
+    origins: { ...ORIGINS, relay: `${RELAY}/v1` },
+  });
   const fileAt = (address) => {
-    const file = [out, ...SHARED.map((one) => path.join(rootPath, one))].map((one) => path.join(one, address.slice(folder.length))).find((one) => existsSync(one));
+    const file = [out, ...SHARED.map((one) => path.join(rootPath, one))]
+      .map((one) => path.join(one, address.slice(folder.length)))
+      .find((one) => existsSync(one));
     return file ? { body: readFileSync(file, "utf8") } : null;
   };
   sites.set(folder, { fileAt, version: 0, isSilent: false });
@@ -132,7 +179,12 @@ await publish("main", (await load("sites/main/build.mjs")).publishMain);
 const cards = {};
 for (const desk of ["evidence", "recovery"]) {
   await publish(desk, (await load(`sites/${desk}/build.mjs`)).default);
-  cards[desk] = { url: `${ORIGINS[desk]}/cards.json`, sha256: createHash("sha256").update(read(`sites/${desk}/cards.json`)).digest("hex") };
+  cards[desk] = {
+    url: `${ORIGINS[desk]}/cards.json`,
+    sha256: createHash("sha256")
+      .update(read(`sites/${desk}/cards.json`))
+      .digest("hex"),
+  };
 }
 PUBLISHED.set(`${PAGE}/epoch.json`, JSON.stringify({ cards }));
 PUBLISHED.set(`${PAGE}/neighbours.json`, read("sites/main/neighbours.json"));
@@ -149,13 +201,20 @@ export function putOnline(site, { isSilent = false } = {}) {
 export function takeOffline(t, ...desks) {
   const taken = desks.map((desk) => sites.get(`${ORIGINS[desk]}/`));
   for (const site of taken) site.isSilent = true;
-  t.after(() => { for (const site of taken) site.isSilent = false; });
+  t.after(() => {
+    for (const site of taken) site.isSilent = false;
+  });
 }
 
 /** Call it when the tests of a file are over. */
 export async function close() {
   relay.closeAllConnections();
-  await Promise.all([new Promise((resolve) => { relay.close(resolve); }), model.close()]);
+  await Promise.all([
+    new Promise((resolve) => {
+      relay.close(resolve);
+    }),
+    model.close(),
+  ]);
   await rm(home, { recursive: true, force: true });
 }
 
@@ -173,7 +232,9 @@ export async function openPage({ answers = {}, own = false, none = false, kept =
   globalThis.sessionStorage?.clear(); // newer versions of Node have one, and it would still hold the last visitor's AI
   globalThis.location = new URL(`${PAGE}/`);
   const { visit, partners } = await openVisit();
-  const agents = new VisitAgents({ visit, base: `${PAGE}/` }), asked = [], heard = [];
+  const agents = new VisitAgents({ visit, base: `${PAGE}/` }),
+    asked = [],
+    heard = [];
   agents.askVisitor = async ({ kind, site, request, why }) => {
     asked.push({ kind, site: site?.name, whose: site?.kind, request, why });
     return answers[site?.name] ?? "allow";

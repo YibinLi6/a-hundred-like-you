@@ -10,8 +10,16 @@ let home;
 before(() => {
   home = mkdtempSync(path.join(tmpdir(), "agentic-"));
   const files = [
-    "main/index.html", "main/agent-manifest.json", "main/bridge/agent-manifest.json", "main/check/index.html",
-    "desks/index.html", "desks/rj1/index.html", "desks/rj1/agent-manifest.json", "desks/rj1/bridge/agent-manifest.json", "desks/rrj/index.html", "desks/rrj/agent-manifest.json",
+    "main/index.html",
+    "main/agent-manifest.json",
+    "main/bridge/agent-manifest.json",
+    "main/check/index.html",
+    "desks/index.html",
+    "desks/rj1/index.html",
+    "desks/rj1/agent-manifest.json",
+    "desks/rj1/bridge/agent-manifest.json",
+    "desks/rrj/index.html",
+    "desks/rrj/agent-manifest.json",
   ];
   for (const file of files) {
     mkdirSync(path.dirname(path.join(home, file)), { recursive: true });
@@ -35,5 +43,10 @@ test("the facts have both numbers", async () => {
 });
 
 test("the tools never call the web addresses sites", async () => {
-  for (const file of await filesIn(inRoot("tools"))) assert.doesNotMatch(readFileSync(inRoot("tools", file), "utf8"), /\b(twelve|eleven|12|all|every|our) sites?\b/i, file);
+  for (const file of await filesIn(inRoot("tools")))
+    assert.doesNotMatch(
+      readFileSync(inRoot("tools", file), "utf8"),
+      /\b(twelve|eleven|12|all|every|our) sites?\b/i,
+      file,
+    );
 });

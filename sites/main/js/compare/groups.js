@@ -42,7 +42,10 @@ const isClose = (one, other) => Math.abs(inHundred(one) - inHundred(other)) <= C
  */
 function couldBeChance(one, other, isPart) {
   const both = isPart ? other.share : (one.can + other.can) / (one.people + other.people);
-  return (one.share - other.share) ** 2 <= 1.96 ** 2 * both * (1 - both) * (1 / one.people + (isPart ? -1 : 1) / other.people);
+  return (
+    (one.share - other.share) ** 2 <=
+    1.96 ** 2 * both * (1 - both) * (1 / one.people + (isPart ? -1 : 1) / other.people)
+  );
 }
 
 /**
@@ -72,7 +75,8 @@ export class Groups {
 
   /** The people who have all of `match` in common, as a step of an answer, or null when they are fewer than 100. */
   #with(question, match) {
-    const { everyone, steps } = this.#visit.count.answer(question.id, match), facts = Object.keys(match).length;
+    const { everyone, steps } = this.#visit.count.answer(question.id, match),
+      facts = Object.keys(match).length;
     const step = facts ? steps.find(({ traits }) => traits.length === facts) : everyone;
     return isEnough(step) ? step : null;
   }
@@ -90,7 +94,10 @@ export class Groups {
 
   /** What such a group is called in a reference: "woman:80-or-over". Its figure is among figures() from now on. */
   name(question, match) {
-    const named = inOrder(match), name = Object.entries(named).map(([fact, value]) => GROUPS[fact][value]).join(":");
+    const named = inOrder(match),
+      name = Object.entries(named)
+        .map(([fact, value]) => GROUPS[fact][value])
+        .join(":");
     this.#named.set(`${question.id} ${name}`, named);
     return name;
   }
@@ -102,12 +109,14 @@ export class Groups {
 
   /** Fetches how it went at each age, for everybody and for the people of a step. Returns whether that file is here. */
   async learnAges(question, mine) {
-    const known = await Promise.all([{}, mine?.match ?? {}].map(async (match) => {
-      const key = keyOf(question, match);
-      const told = this.#ages.has(key) || await this.#visit.count.ages(question.id, match).catch(() => null);
-      if (told?.ages) this.#ages.set(key, told.ages);
-      return Boolean(told);
-    }));
+    const known = await Promise.all(
+      [{}, mine?.match ?? {}].map(async (match) => {
+        const key = keyOf(question, match);
+        const told = this.#ages.has(key) || (await this.#visit.count.ages(question.id, match).catch(() => null));
+        if (told?.ages) this.#ages.set(key, told.ages);
+        return Boolean(told);
+      }),
+    );
     return known.every(Boolean);
   }
 
@@ -123,9 +132,12 @@ export class Groups {
    * alone, and so does how it was before. Next to it stands everyone.
    */
   ends(question, fact, value = null) {
-    const told = Object.keys(GROUPS[fact]).filter((one) => this.everybody(question, fact, one)), isThere = told.includes(value);
+    const told = Object.keys(GROUPS[fact]).filter((one) => this.everybody(question, fact, one)),
+      isThere = told.includes(value);
     if (told.length < 2 || (isThere && [AGE, "now"].includes(fact))) return isThere ? [value] : told;
-    const one = isThere ? value : told[0], others = told.filter((other) => other !== one), figure = (group) => inHundred(this.everybody(question, fact, group));
+    const one = isThere ? value : told[0],
+      others = told.filter((other) => other !== one),
+      figure = (group) => inHundred(this.everybody(question, fact, group));
     if (one === told.at(-1)) others.reverse(); // of two that are as far away, the other end
     const away = (other) => Math.abs(figure(other) - figure(one));
     return [one, others.reduce((farthest, other) => (away(other) >= away(farthest) ? other : farthest))];
@@ -143,13 +155,21 @@ export class Groups {
    * :param mine: the step of the people like the visitor, or null
    */
   figures(question, count, mine = null) {
-    const kept = this.#figures.get(count), learnt = this.#ages.size + this.#named.size;
+    const kept = this.#figures.get(count),
+      learnt = this.#ages.size + this.#named.size;
     if (kept?.mine === mine && kept.learnt === learnt) return kept.all;
-    const named = [...this.#named].map(([key, match]) => [...key.split(" "), match]).filter(([id]) => id === question.id);
-    const all = FACTS.filter((fact) => this.canCount(question, fact)).flatMap((fact) => Object.entries(GROUPS[fact]).flatMap(([value, name]) => [
-      [`everyone:${question.id}:${name}`, this.everybody(question, fact, value)],
-      [`count:${question.id}:${name}`, mine && this.otherwise(question, mine, fact, value)],
-    ])).concat(named.map(([, name, match]) => [`everyone:${question.id}:${name}`, this.whole(question, match)])).filter(([, step]) => step);
+    const named = [...this.#named]
+      .map(([key, match]) => [...key.split(" "), match])
+      .filter(([id]) => id === question.id);
+    const all = FACTS.filter((fact) => this.canCount(question, fact))
+      .flatMap((fact) =>
+        Object.entries(GROUPS[fact]).flatMap(([value, name]) => [
+          [`everyone:${question.id}:${name}`, this.everybody(question, fact, value)],
+          [`count:${question.id}:${name}`, mine && this.otherwise(question, mine, fact, value)],
+        ]),
+      )
+      .concat(named.map(([, name, match]) => [`everyone:${question.id}:${name}`, this.whole(question, match)]))
+      .filter(([, step]) => step);
     this.#figures.set(count, { mine, learnt, all });
     return all;
   }
@@ -159,7 +179,10 @@ export class Groups {
    * has just that in common with them.
    */
   oneByOne(question, { match }) {
-    return question.traits.filter((fact) => fact in match).map((fact) => ({ fact, value: match[fact], step: this.everybody(question, fact, match[fact]) })).filter(({ step }) => step);
+    return question.traits
+      .filter((fact) => fact in match)
+      .map((fact) => ({ fact, value: match[fact], step: this.everybody(question, fact, match[fact]) }))
+      .filter(({ step }) => step);
   }
 
   /**
@@ -179,29 +202,40 @@ export class Groups {
    *   "largest"   first is the largest difference
    */
   explain(question, { answer, step, tooFew }) {
-    const { everyone } = answer, mine = answer.steps[step];
-    const all = inHundred(everyone), away = (one) => inHundred(one.step) - all;
+    const { everyone } = answer,
+      mine = answer.steps[step];
+    const all = inHundred(everyone),
+      away = (one) => inHundred(one.step) - all;
     const found = (kind, first = null, second = null) => ({ kind, first, second });
     if (!question.traits.length) return found("one");
-    const largestOf = (facts, way) => facts.reduce((most, one) => (way(one) > way(most ?? one) ? one : most ?? one), null);
+    const largestOf = (facts, way) =>
+      facts.reduce((most, one) => (way(one) > way(most ?? one) ? one : (most ?? one)), null);
     const isAway = (one) => one && Math.abs(away(one)) > CLOSE;
     if (!mine) {
-      const told = Object.fromEntries(Object.entries(answer.about).filter(([fact, value]) => question.traits.includes(fact) && value !== "?"));
+      const told = Object.fromEntries(
+        Object.entries(answer.about).filter(([fact, value]) => question.traits.includes(fact) && value !== "?"),
+      );
       if (!Object.keys(told).length || !tooFew) return found("untold");
       const first = largestOf(this.oneByOne(question, { match: told }), (one) => Math.abs(away(one)));
       return found("few", isAway(first) ? first : null);
     }
-    const facts = this.oneByOne(question, mine), total = inHundred(mine) - all, up = Math.sign(total);
-    const highest = largestOf(facts, away), lowest = largestOf(facts, (one) => -away(one));
+    const facts = this.oneByOne(question, mine),
+      total = inHundred(mine) - all,
+      up = Math.sign(total);
+    const highest = largestOf(facts, away),
+      lowest = largestOf(facts, (one) => -away(one));
     if (Math.abs(total) <= CLOSE) {
       const [first, second] = [lowest, highest].filter(isAway);
-      return first ? found("mixed", first, second === first ? null : second ?? null) : found("same");
+      return first ? found("mixed", first, second === first ? null : (second ?? null)) : found("same");
     }
     if (couldBeChance(mine, everyone, true)) return found("chance");
     const [first, other] = up > 0 ? [highest, lowest] : [lowest, highest];
     if (facts.length < 2) return found("alone", first);
     if (Math.abs(away(other)) > Math.abs(away(first))) return found("against", first, other);
-    const second = largestOf(facts.filter((one) => one !== first), (one) => up * away(one));
+    const second = largestOf(
+      facts.filter((one) => one !== first),
+      (one) => up * away(one),
+    );
     return isAway(second) && isClose(first.step, second.step) ? found("both", first, second) : found("largest", first);
   }
 
@@ -217,12 +251,20 @@ export class Groups {
    * :param shown: what Visit.shown returned. While it shows everyone, they are of everybody, too
    */
   rows(question, { by, match = null, ofAll = false }, { answer, step, group }) {
-    const { everyone } = answer, mine = answer.steps[step] ?? null;
-    const first = { match: {}, step: everyone, isEveryone: true }, last = mine ? [{ match: mine.match, step: mine, isTheirs: true }] : [];
-    const each = (facts) => facts.map(([fact, value]) => ({ match: { [fact]: value }, step: this.whole(question, { [fact]: value }) }));
+    const { everyone } = answer,
+      mine = answer.steps[step] ?? null;
+    const first = { match: {}, step: everyone, isEveryone: true },
+      last = mine ? [{ match: mine.match, step: mine, isTheirs: true }] : [];
+    const each = (facts) =>
+      facts.map(([fact, value]) => ({ match: { [fact]: value }, step: this.whole(question, { [fact]: value }) }));
     if (match) {
       const isMine = mine && keyOf(question, match) === keyOf(question, mine.match);
-      return [first, ...each(Object.entries(inOrder(match))), ...(isMine ? [] : [{ match, step: this.whole(question, match) }]), ...last];
+      return [
+        first,
+        ...each(Object.entries(inOrder(match))),
+        ...(isMine ? [] : [{ match, step: this.whole(question, match) }]),
+        ...last,
+      ];
     }
     if (by === WHY) {
       const single = mine ? each(Object.entries(inOrder(mine.match))).filter((one) => one.step) : [];
@@ -231,7 +273,11 @@ export class Groups {
     const { [by]: _, ...others } = (group === "everyone" || ofAll ? null : mine?.match) ?? {};
     return Object.keys(GROUPS[by]).map((value) => {
       const all = { ...others, [by]: value };
-      return { match: all, step: this.#with(question, all), isTheirs: Boolean(mine) && keyOf(question, all) === keyOf(question, mine.match) };
+      return {
+        match: all,
+        step: this.#with(question, all),
+        isTheirs: Boolean(mine) && keyOf(question, all) === keyOf(question, mine.match),
+      };
     });
   }
 }

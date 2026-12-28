@@ -37,11 +37,16 @@ function shareOut(cards, goals, finder, told) {
   const isFor = (card, goal) => card.goals?.includes(goal.question);
   for (const goal of goals) {
     const { joint } = finder.byId.get(goal.question);
-    const [best] = findCards(left.filter((card) => isFor(card, goal)), finder, { joint, about: goal.question });
+    const [best] = findCards(
+      left.filter((card) => isFor(card, goal)),
+      finder,
+      { joint, about: goal.question },
+    );
     if (best) give(best, goal.id);
   }
   const loose = left.filter((card) => card.when !== "urgent" && !goals.some((goal) => isFor(card, goal)));
-  for (const card of new Set([...findCards(loose, finder, { about: told }), ...left])) give(card, goals.find((goal) => isFor(card, goal))?.id ?? null);
+  for (const card of new Set([...findCards(loose, finder, { about: told }), ...left]))
+    give(card, goals.find((goal) => isFor(card, goal))?.id ?? null);
   return shared;
 }
 
@@ -69,17 +74,45 @@ export function readyQuestions({ goals, cards, figures, finder, told }) {
   // "I will be helping at home" is a question of those who help, and not of somebody who has a helper.
   const helps = Boolean(finder.english && finder.openly?.askedFor(told)) || topicsIn(told).includes("looking after");
   const half = hasHalf(told);
-  const isTheirs = ({ ask, situations, topics }) => ask && (helps || !situations?.includes("carer")) && !(half && topics?.includes("full knee"));
-  const fromCards = (desk, kind) => shareOut(cards.filter((card) => card.desk === desk && isTheirs(card)), asked, finder, told)
-    .map(({ card, goal }) => ({ id: card.ref, kind, goal, source: card.ref, about: card.title, asked: true, ask: card.ask }));
+  const isTheirs = ({ ask, situations, topics }) =>
+    ask && (helps || !situations?.includes("carer")) && !(half && topics?.includes("full knee"));
+  const fromCards = (desk, kind) =>
+    shareOut(
+      cards.filter((card) => card.desk === desk && isTheirs(card)),
+      asked,
+      finder,
+      told,
+    ).map(({ card, goal }) => ({
+      id: card.ref,
+      kind,
+      goal,
+      source: card.ref,
+      about: card.title,
+      asked: true,
+      ask: card.ask,
+    }));
   return [
-    ...goals.map(({ id, quote, question }) => inEnglish({
-      id, kind: "goal", goal: id, source: question ? `count:${question}` : "words", about: quote ?? name(question), asked: question !== null,
-    })),
+    ...goals.map(({ id, quote, question }) =>
+      inEnglish({
+        id,
+        kind: "goal",
+        goal: id,
+        source: question ? `count:${question}` : "words",
+        about: quote ?? name(question),
+        asked: question !== null,
+      }),
+    ),
     ...fromCards("evidence", "evidence"),
-    ...figures.map(({ ref, question }) => inEnglish({
-      id: `hospital:${question}`, kind: "hospital", goal: asked.find((goal) => goal.question === question)?.id ?? null, source: ref, about: name(question), asked: true,
-    })),
+    ...figures.map(({ ref, question }) =>
+      inEnglish({
+        id: `hospital:${question}`,
+        kind: "hospital",
+        goal: asked.find((goal) => goal.question === question)?.id ?? null,
+        source: ref,
+        about: name(question),
+        asked: true,
+      }),
+    ),
     ...fromCards("recovery", "weeks"),
   ];
 }
@@ -98,7 +131,9 @@ export function pickQuestions(ready, goals, wishes = new Map()) {
   });
   // All goals get their first question before one gets a second. What belongs to no goal, such
   // as living alone, comes before the general advice for the first weeks.
-  const inTurn = [0, 1, 2].flatMap((place) => (place === 2 ? [rows.at(-1), ...rows.slice(0, -1)] : rows).map((row) => row[place])).filter(Boolean);
+  const inTurn = [0, 1, 2]
+    .flatMap((place) => (place === 2 ? [rows.at(-1), ...rows.slice(0, -1)] : rows).map((row) => row[place]))
+    .filter(Boolean);
   const chosen = new Set([...inTurn.slice(0, MOST), ...ready.filter(({ id }) => wishes.get(id))]);
   const byGoal = [...goals.map(({ id }) => id), null].flatMap((goal) => ready.filter((line) => line.goal === goal));
   return { questions: byGoal.filter((line) => chosen.has(line)), more: byGoal.filter((line) => !chosen.has(line)) };
@@ -126,22 +161,39 @@ const ORDINARY = contentWords(`
 `);
 // Every question may have these, so they don't show what it is about.
 const ANY = contentWords("knee hip joint operation surgery surgeon hospital replacement leg likely chance possible");
-const ASKS = /^(?:(?:and|or|but|so|then|also|please)\s+)*(?:(?:if|once|when|after|before|until|as|since|for|at|in|on|with|given|by|to|from|about|of)\b|(?:what|which|who|whom|whose|where|why|how|will|would|can|could|should|shall|may|might|must|do|does|did|is|are|am|was|were|has|have|had)\b)/i;
+const ASKS =
+  /^(?:(?:and|or|but|so|then|also|please)\s+)*(?:(?:if|once|when|after|before|until|as|since|for|at|in|on|with|given|by|to|from|about|of)\b|(?:what|which|who|whom|whose|where|why|how|will|would|can|could|should|shall|may|might|must|do|does|did|is|are|am|was|were|has|have|had)\b)/i;
 const SAYS_NO = /\b(?:no|not|never|nothing|nobody|without)\b|n['’]t\b/i;
 
 // Whether an AI's question is about what its source is about, and says nothing of the visitor that they never said:
 // "I have stopped my tablets, is that all right?" In another language than English we have no list of ordinary words.
 // There it has to have the subject of its source, no more.
 function isAbout(ask, { line, own, english, typed, finder }) {
-  const question = /^count:(.+)$/.exec(line.source)?.[1], names = question ? finder.byId.get(question)?.name : "";
-  const source = [line.ask, line.about, own, names].filter(Boolean).join(" "), its = contentWords(source), theirs = contentWords(typed), words = contentWords(ask);
-  const topics = topicsIn(source), { asked, unasked } = finder.readRequest(ask);
-  const isOnIt = words.some((word) => hasWord(its, word) && !hasWord(ANY, word)) || topicsIn(ask).some((topic) => topics.includes(topic)) || asked.includes(question)
-    || (line.kind === "goal" && unasked.length > 0 && !question);
+  const question = /^count:(.+)$/.exec(line.source)?.[1],
+    names = question ? finder.byId.get(question)?.name : "";
+  const source = [line.ask, line.about, own, names].filter(Boolean).join(" "),
+    its = contentWords(source),
+    theirs = contentWords(typed),
+    words = contentWords(ask);
+  const topics = topicsIn(source),
+    { asked, unasked } = finder.readRequest(ask);
+  const isOnIt =
+    words.some((word) => hasWord(its, word) && !hasWord(ANY, word)) ||
+    topicsIn(ask).some((topic) => topics.includes(topic)) ||
+    asked.includes(question) ||
+    (line.kind === "goal" && unasked.length > 0 && !question);
   if (!isOnIt || !english) return isOnIt;
-  const isTheirs = (clause) => contentWords(clause).every((word) => hasWord(theirs, word) || hasWord(its, word)) && (!SAYS_NO.test(clause) || SAYS_NO.test(typed) || SAYS_NO.test(source));
-  const clauses = ask.split(/[.!?;:,–—]+/).map((clause) => clause.trim()).filter(Boolean);
-  return words.every((word) => hasWord(ORDINARY, word) || hasWord(its, word) || hasWord(theirs, word)) && clauses.every((clause) => ASKS.test(clause) || isTheirs(clause));
+  const isTheirs = (clause) =>
+    contentWords(clause).every((word) => hasWord(theirs, word) || hasWord(its, word)) &&
+    (!SAYS_NO.test(clause) || SAYS_NO.test(typed) || SAYS_NO.test(source));
+  const clauses = ask
+    .split(/[.!?;:,–—]+/)
+    .map((clause) => clause.trim())
+    .filter(Boolean);
+  return (
+    words.every((word) => hasWord(ORDINARY, word) || hasWord(its, word) || hasWord(theirs, word)) &&
+    clauses.every((clause) => ASKS.test(clause) || isTheirs(clause))
+  );
 }
 
 // The language the sheet is in: the visitor's, unless they wanted another one. Small models give
@@ -149,7 +201,7 @@ function isAbout(ask, { line, own, english, typed, finder }) {
 function languageFor({ language, questions }, theirs) {
   const code = /^[a-z]{2}(?![a-z])/i.exec(String(language ?? "").trim())?.[0].toLowerCase();
   const written = languageOf(questions.map((item) => item?.ask ?? "").join(" "))?.code;
-  if (theirs) return written === code && code !== "en" ? code ?? theirs : theirs;
+  if (theirs) return written === code && code !== "en" ? (code ?? theirs) : theirs;
   return code ?? written ?? "en";
 }
 
@@ -157,14 +209,26 @@ function languageFor({ language, questions }, theirs) {
 function plain(text, { typed, guard }) {
   const parts = guard(text, { visitorText: typed });
   if (parts.some((part) => part.type === "struck")) return null;
-  return parts.filter((part) => part.type === "text").map((part) => part.text).join("").replace(/\s+([?.!,])/g, "$1").replace(/\s{2,}/g, " ").trim();
+  return parts
+    .filter((part) => part.type === "text")
+    .map((part) => part.text)
+    .join("")
+    .replace(/\s+([?.!,])/g, "$1")
+    .replace(/\s{2,}/g, " ")
+    .trim();
 }
 
 // The line a source stands for: "g1", "E07", "[count:knee-kneel]", "hospital:knee-kneel".
 function lineFor(raw, ready) {
-  const source = String(raw ?? "").trim().replace(/^\[|\]$/g, "");
+  const source = String(raw ?? "")
+    .trim()
+    .replace(/^\[|\]$/g, "");
   const ref = readReference(source)?.ref;
-  return ready.find(({ id }) => id.toLowerCase() === source.toLowerCase()) ?? ready.find((line) => ref && line.source === ref) ?? null;
+  return (
+    ready.find(({ id }) => id.toLowerCase() === source.toLowerCase()) ??
+    ready.find((line) => ref && line.source === ref) ??
+    null
+  );
 }
 
 /** The sheet as it was written: an agent's words for the ready questions, and the visitor's wishes. */
@@ -221,7 +285,8 @@ export class Paper {
       let ask = plain(item?.ask ?? "", { typed, guard });
       // One question copied for two lines is wrong for one of them.
       const isCopy = ask && !isSame(ask, line.ask) && [...texts.values()].some((one) => isSame(ask, one.ask));
-      const own = english ? line.ask : ownWords(line, code) ?? "", about = { line, typed, finder };
+      const own = english ? line.ask : (ownWords(line, code) ?? ""),
+        about = { line, typed, finder };
       const inEnglish = english ? null : plain(item?.ask_en ?? "", { typed, guard });
       const isGoodEnglish = Boolean(inEnglish) && isAbout(inEnglish, { ...about, english: true });
       // Where we have no words of ours for a card, its English shows what the question is about. Without that it stands
@@ -240,7 +305,12 @@ export class Paper {
       this.#texts = new Map([...(code === this.#language ? this.#texts : []), ...texts]);
       this.#language = code;
     }
-    return { accepted: ready.filter(({ id }) => texts.has(id)).map(({ id, source, goal }) => ({ ...texts.get(id), source, goal })), refused };
+    return {
+      accepted: ready
+        .filter(({ id }) => texts.has(id))
+        .map(({ id, source, goal }) => ({ ...texts.get(id), source, goal })),
+      refused,
+    };
   }
 
   /**
@@ -253,8 +323,14 @@ export class Paper {
    */
   layOut(ready, goals, spoken = null) {
     if (!this.#texts.size) this.#language = spoken?.code ?? "en";
-    const own = (line) => ownWords(line, this.#language) ?? (this.#language === spoken?.code ? spoken.sentences[line.ask] ?? null : null);
-    const canStand = (line) => this.#language === "en" || this.#texts.has(line.id) || !line.asked || own(line) !== null || this.wishes.get(line.id) === true;
+    const own = (line) =>
+      ownWords(line, this.#language) ?? (this.#language === spoken?.code ? (spoken.sentences[line.ask] ?? null) : null);
+    const canStand = (line) =>
+      this.#language === "en" ||
+      this.#texts.has(line.id) ||
+      !line.asked ||
+      own(line) !== null ||
+      this.wishes.get(line.id) === true;
     const said = (line) => {
       const { id, kind, goal, source, ask } = line;
       return { id, kind, goal, source, ask: own(line) ?? ask, askEn: ask, ...this.#texts.get(id) };

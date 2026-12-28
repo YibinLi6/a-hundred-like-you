@@ -71,10 +71,12 @@ class GuideAgents extends VisitAgents {
 export function openVoice(page, { base, saved = null }) {
   const { visit } = page;
   const agents = new GuideAgents({
-    visit, base,
+    visit,
+    base,
     // The partner sites may open later than the agents.
     partners: {
-      deskNetwork: (hospital) => visit.partners.deskNetwork(hospital), siteOf: (host, hospital) => visit.partners?.siteOf(host, hospital),
+      deskNetwork: (hospital) => visit.partners.deskNetwork(hospital),
+      siteOf: (host, hospital) => visit.partners?.siteOf(host, hospital),
       cards: async (desk) => (await page.partners()).cards(desk),
     },
   });
@@ -91,7 +93,14 @@ export function openVoice(page, { base, saved = null }) {
     if (!known && !figure) return null;
     const goal = figure && visit.questions.get(figure.question).name;
     const title = known ? t(known.title) : t`${t(goal)}, at ${placeName(shortName(figure.name))}`;
-    return { title, names: goal ? [`${goal}: how it went there`, goal] : [], onClick: (event) => { event.preventDefault(); page.show([ref]); } };
+    return {
+      title,
+      names: goal ? [`${goal}: how it went there`, goal] : [],
+      onClick: (event) => {
+        event.preventDefault();
+        page.show([ref]);
+      },
+    };
   }
 
   let shownOnce = false; // the settings are offered once, not after every message
@@ -106,25 +115,49 @@ export function openVoice(page, { base, saved = null }) {
     return [known, open(t`Set up the AI guide`)];
   }
 
-  const offer = offers({ agents, stage: page.stage, ask: askOffered, write: () => guide.focus(), read: (words) => tell(words), keepRoom: () => guide.keepRoom() });
-  const guide = mountGuide(document.getElementById("guide"), { agents, words: { doing: DOING, asking }, card, waysOn, onTurn, ready, asks: offer.element, quiet: () => page.isTheirPoster });
+  const offer = offers({
+    agents,
+    stage: page.stage,
+    ask: askOffered,
+    write: () => guide.focus(),
+    read: (words) => tell(words),
+    keepRoom: () => guide.keepRoom(),
+  });
+  const guide = mountGuide(document.getElementById("guide"), {
+    agents,
+    words: { doing: DOING, asking },
+    card,
+    waysOn,
+    onTurn,
+    ready,
+    asks: offer.element,
+    quiet: () => page.isTheirPoster,
+  });
   const figure = toFigure(page, { agents, guide });
   let isLeft = false; // the visitor switched the AI off while it was at work
   const setup = mountSetup(document.getElementById("ai"), {
-    agents, tell: (text) => guide.say(text),
+    agents,
+    tell: (text) => guide.say(text),
     rest: (off) => {
       isLeft = off && agents.busy;
       agents.rest(off);
     },
   });
-  mountRequest({ agents, words: { to: askedOne }, other: { hospital: ({ request, signal }) => askForHospital(page, { heard: request, signal }) } });
+  mountRequest({
+    agents,
+    words: { to: askedOne },
+    other: { hospital: ({ request, signal }) => askForHospital(page, { heard: request, signal }) },
+  });
   // A letter that tells how somebody is comes with what can't wait for a desk. So does any other that they get when they
   // have just told of a trouble.
-  const comesWithACall = (request) => tellsHowTheyAre(visit, request) || (visit.words.length > 0 && isInTrouble(visit.finder, visit.words.at(-1)));
+  const comesWithACall = (request) =>
+    tellsHowTheyAre(visit, request) || (visit.words.length > 0 && isInTrouble(visit.finder, visit.words.at(-1)));
   const { askVisitor } = agents;
   agents.askVisitor = async (question) => {
     await urgent.closed();
-    return askVisitor(DESKS.includes(question.site?.kind) && comesWithACall(question.request) ? { why: URGENT, ...question } : question);
+    return askVisitor(
+      DESKS.includes(question.site?.kind) && comesWithACall(question.request) ? { why: URGENT, ...question } : question,
+    );
   };
   const desksIn = (regions) => regions.reduce((sum, { desks }) => sum + desks, 0);
   const asked = mountAsked(document.getElementById("asked"), {
@@ -133,11 +166,15 @@ export function openVoice(page, { base, saved = null }) {
     card,
     // The lists are true without the story.
     story: {
-      get length() { return page.story.notes.length; }, load: () => import("./story.js").then(({ styles }) => styles()).catch(() => null),
+      get length() {
+        return page.story.notes.length;
+      },
+      load: () => import("./story.js").then(({ styles }) => styles()).catch(() => null),
       draw: () => import("./story.js").then(({ drawStory }) => drawStory(page, { card })).catch(() => null),
     },
     desks: {
-      count: () => desksIn(page.asked()), regions: () => page.asked({ withNames: true }),
+      count: () => desksIn(page.asked()),
+      regions: () => page.asked({ withNames: true }),
       about: (regions) => aboutDesks(regions, desksIn(visit.count.regions)),
     },
   });
@@ -149,7 +186,8 @@ export function openVoice(page, { base, saved = null }) {
     if (page.places.now === here) page.places.go(from, { replace: true, byGuide: true });
   });
   const urgent = urgentNotice({
-    agents, guide,
+    agents,
+    guide,
     goOn: () => guide.send(visit.words.at(-1) ?? "", { with: (words, options) => agents.goOn(options) }),
     where: () => (page.places.now.scene === "arrive" && !page.places.now.view ? page.arrive : guide),
   });
@@ -158,7 +196,9 @@ export function openVoice(page, { base, saved = null }) {
 
   // The words become the poster when an AI begins to read them. By then they have been checked for a sign that
   // needs help now, and what somebody wrote about wanting to die is no longer among them.
-  agents.on("step", ({ kind, state }) => { if (kind === "agent" && state === "working") page.listen(visit.words.at(-1)); });
+  agents.on("step", ({ kind, state }) => {
+    if (kind === "agent" && state === "working") page.listen(visit.words.at(-1));
+  });
 
   function onTurn(turn) {
     // Whoever switches the AI off while it reads their first words has said them all the same. Now the page looks for words it
@@ -184,7 +224,8 @@ export function openVoice(page, { base, saved = null }) {
       if (turn.studies) byGuide(page, turn, turn.error && waysOn(turn));
       else if (turn.sowing) askGarden(page, turn, turn.error && waysOn(turn));
       else if (later.length > 0 && turn.ok && !turn.error) guide.show(parts, { ways: [toCards(later)] });
-      else if (isOnStage() && sent.some(isReply)) guide.hush(); // it stands there large, and whole
+      else if (isOnStage() && sent.some(isReply))
+        guide.hush(); // it stands there large, and whole
       else if (sent.length === 0) {
         const way = figure.after(turn);
         if (way) guide.show(parts, { ways: [way] });
@@ -192,7 +233,8 @@ export function openVoice(page, { base, saved = null }) {
       if (note) late = { parts, say: () => translated(parts, note) };
       return;
     }
-    const came = answers.filter(({ refs }) => refs.length > 0), refs = [...new Set(came.flatMap((one) => one.refs))];
+    const came = answers.filter(({ refs }) => refs.length > 0),
+      refs = [...new Set(came.flatMap((one) => one.refs))];
     if (!turn.ok || !refs.length) return;
     if (turn.isHere) page.show(refs);
     const isWhole = turn.isHere || came.length === answers.length;
@@ -201,9 +243,16 @@ export function openVoice(page, { base, saved = null }) {
       // What the papers say, the guide shows no second time. Whoever listens hears it once, like everything it says.
       // It only has a word for a desk that sent none.
       if (!isWhole) return translated(parts, note) ?? parts;
-      if (!turn.isHere) return [...inTitles(came), ...why ? asText(SPACE, why) : []];
+      if (!turn.isHere) return [...inTitles(came), ...(why ? asText(SPACE, why) : [])];
       const { noAnswer, nothingThere } = sentencesIn(visit.finder.language);
-      const rest = joined([...answers.filter((one) => !came.includes(one)).map(({ site, failed }) => (failed ? noAnswer : nothingThere)(site.short)), why].filter(Boolean));
+      const rest = joined(
+        [
+          ...answers
+            .filter((one) => !came.includes(one))
+            .map(({ site, failed }) => (failed ? noAnswer : nothingThere)(site.short)),
+          why,
+        ].filter(Boolean),
+      );
       return rest ? asText(rest) : [];
     }
     const words = say();
@@ -215,7 +264,8 @@ export function openVoice(page, { base, saved = null }) {
   // The guide says of a card that it is in English when nobody has translated it. But the translation can come late (visit.js).
   // Then the card turns, and these words with it.
   let late = null; // { parts, say }: what the guide shows, and what it says instead by then, or null when it knows nothing better
-  const translated = (parts, why) => (why && spokenNow().sayAgain?.(parts, why, (sentence) => visit.translationOf(sentence))) || null;
+  const translated = (parts, why) =>
+    (why && spokenNow().sayAgain?.(parts, why, (sentence) => visit.translationOf(sentence))) || null;
   visit.on("change", ({ what }) => {
     const words = what === "translation" && late?.say();
     if (!words) return;
@@ -232,15 +282,21 @@ export function openVoice(page, { base, saved = null }) {
    */
   function askOffered(ids) {
     const asked = agents.offers.filter(({ id }) => ids.includes(id));
-    return guide.send("", { saying: whileAsking(asked), with: async (words, options) => {
-      const isStanding = standing();
-      replies = [];
-      const turn = await agents.ask(ids, options);
-      // In the order they stood in the offer, whoever was the first to answer.
-      const answers = asked.map((one) => replies.findLast(({ request }) => request === one.request) ?? { site: one.site, refs: [], failed: true });
-      replies = null;
-      return { ...turn, answers, isHere: isStanding() };
-    } });
+    return guide.send("", {
+      saying: whileAsking(asked),
+      with: async (words, options) => {
+        const isStanding = standing();
+        replies = [];
+        const turn = await agents.ask(ids, options);
+        // In the order they stood in the offer, whoever was the first to answer.
+        const answers = asked.map(
+          (one) =>
+            replies.findLast(({ request }) => request === one.request) ?? { site: one.site, refs: [], failed: true },
+        );
+        replies = null;
+        return { ...turn, answers, isHere: isStanding() };
+      },
+    });
   }
 
   /**
@@ -249,17 +305,32 @@ export function openVoice(page, { base, saved = null }) {
    * the same lines before them. That is no going on: something they had before them is still where it was.
    */
   function standing() {
-    const { now } = page.places, at = scrollY, box = guide.element.querySelector("textarea");
-    const topOf = (one) => one.getBoundingClientRect().top, isNear = (one, other) => Math.abs(one - other) < innerHeight / 2;
-    const seen = [.2, .4, .6].flatMap((share) => document.elementsFromPoint(innerWidth / 2, share * innerHeight).find((one) => one.closest("main > *")) ?? []);
+    const { now } = page.places,
+      at = scrollY,
+      box = guide.element.querySelector("textarea");
+    const topOf = (one) => one.getBoundingClientRect().top,
+      isNear = (one, other) => Math.abs(one - other) < innerHeight / 2;
+    const seen = [0.2, 0.4, 0.6].flatMap(
+      (share) =>
+        document.elementsFromPoint(innerWidth / 2, share * innerHeight).find((one) => one.closest("main > *")) ?? [],
+    );
     const tops = seen.map(topOf);
-    return () => page.places.now === now && (isNear(scrollY, at) || seen.some((one, i) => one.offsetHeight > 0 && isNear(topOf(one), tops[i])))
-      && !document.querySelector("dialog[open]") && !document.activeElement.matches("input, select, textarea") && !box.value.trim();
+    return () =>
+      page.places.now === now &&
+      (isNear(scrollY, at) || seen.some((one, i) => one.offsetHeight > 0 && isNear(topOf(one), tops[i]))) &&
+      !document.querySelector("dialog[open]") &&
+      !document.activeElement.matches("input, select, textarea") &&
+      !box.value.trim();
   }
 
   const asText = (...texts) => texts.map((text) => ({ type: "text", text }));
   /** What each of them found, by the title of its first card. Longer words would hide what the second one says. */
-  const inTitles = (came) => came.flatMap(({ site, refs: [ref] }, i) => [...asText(i > 0 ? SPACE : "", t`${nameOf(site)} says:`, SPACE), { type: "card", ref }, ...asText(".")]);
+  const inTitles = (came) =>
+    came.flatMap(({ site, refs: [ref] }, i) => [
+      ...asText(i > 0 ? SPACE : "", t`${nameOf(site)} says:`, SPACE),
+      { type: "card", ref },
+      ...asText("."),
+    ]);
 
   let isInPlace = false; // true while a part of the page asks with a button of its own
 
@@ -272,16 +343,29 @@ export function openVoice(page, { base, saved = null }) {
     isInPlace = false;
     return turn;
   }
-  for (const event of ["step", "ask-partner"]) agents.on(event, () => { if (isInPlace) guide.hush(); });
+  for (const event of ["step", "ask-partner"])
+    agents.on(event, () => {
+      if (isInPlace) guide.hush();
+    });
 
-  const toCards = (refs) => el("button", { class: "btn small", type: "button", onClick: () => page.show(refs) },
-    refs.some(isReply) ? t`See what came back` : refs.length === 1 ? t`See the card` : t`See the ${refs.length} cards`);
+  const toCards = (refs) =>
+    el(
+      "button",
+      { class: "btn small", type: "button", onClick: () => page.show(refs) },
+      refs.some(isReply)
+        ? t`See what came back`
+        : refs.length === 1
+          ? t`See the card`
+          : t`See the ${refs.length} cards`,
+    );
 
   let sent = []; // what this message has brought on stage, as references
   let later = []; // what came when the visitor had gone on to something else
   let from = null; // the place at which they asked
   let here = null; // the same, or the one to which the guide has taken them since
-  agents.on("change", ({ busy }) => { if (busy) [sent, later, from, here] = [[], [], page.places.now, page.places.now]; });
+  agents.on("change", ({ busy }) => {
+    if (busy) [sent, later, from, here] = [[], [], page.places.now, page.places.now];
+  });
   const isOnStage = () => sent.length > 0 && String(page.places.now.refs) === String(sent);
 
   // What a site sent comes on stage. The words of our own desks are in the list of who was asked, and their
@@ -290,7 +374,8 @@ export function openVoice(page, { base, saved = null }) {
   // on: then the guide says what came, with a way there.
   agents.on("partner-reply", ({ site, request, shown = [], failed, declined }) => {
     const isTheirs = site?.kind === "partner";
-    if (isTheirs && !failed && !declined) return bring([replyRef(agents.log.findLast(({ kind, to }) => kind === "partner" && to === site.host))]);
+    if (isTheirs && !failed && !declined)
+      return bring([replyRef(agents.log.findLast(({ kind, to }) => kind === "partner" && to === site.host))]);
     const refs = shown.map(({ ref }) => ref).filter((ref) => readReference(ref));
     if (replies) replies.push({ site, request, refs, failed });
     else if (refs.length > 0 && !isInPlace) bring(refs);
@@ -311,7 +396,14 @@ export function openVoice(page, { base, saved = null }) {
   agents.on("change", reader);
   agents.on("relay", reader);
   // A failure shows again, in plain words, with the first message.
-  started.then(({ signIn }) => { if (signIn) guide.say(signIn.message); }, () => {}).finally(reader);
+  started
+    .then(
+      ({ signIn }) => {
+        if (signIn) guide.say(signIn.message);
+      },
+      () => {},
+    )
+    .finally(reader);
 
   return {
     agents,

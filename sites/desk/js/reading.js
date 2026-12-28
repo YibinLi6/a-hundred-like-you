@@ -7,20 +7,24 @@ import { isLeftOut } from "./figures.js";
 const JOINTS = ["knee", "hip"];
 
 // What a question about the hospital as a whole is made of: "How did it go for people here?"
-const IN_GENERAL = new Set(contentWords(`
+const IN_GENERAL = new Set(
+  contentWords(`
   how what which who when where why many much good well better best worse worst badly bad fine success successful overall general generally whole
   people patients person others everyone everybody anyone anybody someone women men things thing turn turned out went going goes happen happened feel felt say said report reported
   get gets got getting satisfied happy pleased disappointed unhappy improve improved improvement quality life
   operation operations operated surgery surgeries replacement replacements replaced joint joints knee knees hip hips hospital hospitals desk desks nhs trust
   result results outcome outcomes experience experiences figure figures data answer answers question questions tell show compare
   six months month year years later afterwards since after before about percentage percent proportion share
-`));
+`),
+);
 const DISAPPOINTED = /\b(?:disappointed|unhappy)\b/i;
 
 // Asking whether the hospital, its care or its surgeons are good. The first list is for English,
 // where Words has too many ways to ask how it went.
-const JUDGES = /\b(good|bad|better|best|worse|worst|safe|safer|safest|lower|lowest|higher|highest|fewest|least|below|above|excellent|quality|reputation|recommend\w*|trustworthy|skilled|experienced|competent|rated|ranked|known for|(can|could|should|do) (i|we|you) trust|(would|should) (i|we|you) (go|choose|pick))\b/;
-const THE_CARE = /\b(hospital\w*|clinics?|surgeons?|doctors?|consultants?|nurses?|staff|care|hopita\w*|cliniqu\w*|clinica\w*|krankenh\w*|klinik\w*|ospedal\w*|szpital\w*|spital\w*|hastane\w*|cirujan\w*|chirurg\w*|cirurgi(?:ao|oes)|cerrah\w*|arzt|arzte|lekarz\w*|doktor\w*)\b|医院|醫院|医生|醫生|外科/;
+const JUDGES =
+  /\b(good|bad|better|best|worse|worst|safe|safer|safest|lower|lowest|higher|highest|fewest|least|below|above|excellent|quality|reputation|recommend\w*|trustworthy|skilled|experienced|competent|rated|ranked|known for|(can|could|should|do) (i|we|you) trust|(would|should) (i|we|you) (go|choose|pick))\b/;
+const THE_CARE =
+  /\b(hospital\w*|clinics?|surgeons?|doctors?|consultants?|nurses?|staff|care|hopita\w*|cliniqu\w*|clinica\w*|krankenh\w*|klinik\w*|ospedal\w*|szpital\w*|spital\w*|hastane\w*|cirujan\w*|chirurg\w*|cirurgi(?:ao|oes)|cerrah\w*|arzt|arzte|lekarz\w*|doktor\w*)\b|医院|醫院|医生|醫生|外科/;
 const HOW_IT_WENT = /\b(people|patients|results?)\b/;
 
 /** "knee", "hip" or undefined: the joint that a text is about, or the one that somebody named besides. */
@@ -32,7 +36,8 @@ export const jointIn = ({ words, joint }, text) => words.jointIn(text) ?? joint;
  * :param mayHave: (word) => whether another word may be in it, too
  */
 export function isGeneral(text, { name }, mayHave = () => false) {
-  const here = new Set(contentWords(name)), words = contentWords(text);
+  const here = new Set(contentWords(name)),
+    words = contentWords(text);
   return words.length > 0 && words.every((word) => IN_GENERAL.has(word) || here.has(word) || mayHave(word));
 }
 
@@ -55,8 +60,17 @@ const bestFirst = (desk, ids) => {
 
 /** The questions that ask how it went as a whole: those of one joint, or one for each. */
 export function overallOf(desk, joint) {
-  const overall = (one) => bestFirst(desk, desk.catalogue.questions.filter(({ kind, joint: its }) => kind === "overall" && its === one).map(({ id }) => id));
-  return joint ? overall(joint) : bestFirst(desk, JOINTS.map((one) => overall(one)[0]));
+  const overall = (one) =>
+    bestFirst(
+      desk,
+      desk.catalogue.questions.filter(({ kind, joint: its }) => kind === "overall" && its === one).map(({ id }) => id),
+    );
+  return joint
+    ? overall(joint)
+    : bestFirst(
+        desk,
+        JOINTS.map((one) => overall(one)[0]),
+      );
 }
 
 /**
@@ -70,7 +84,8 @@ export function questionsFor(desk, about, joint = jointIn(desk, about)) {
   // This is how our main page asks: "How many people operated on here could kneel down and ..., after a new knee?"
   const ours = desk.catalogue.questions.find((question) => about.includes(question.can) && question.joint === joint);
   if (ours) return { ids: [ours.id], asked: true };
-  const { words } = desk, { asked, unasked } = words.readRequest(about, joint);
+  const { words } = desk,
+    { asked, unasked } = words.readRequest(about, joint);
   // "Is keyhole surgery better?" has a word for how it went overall, but is about something else.
   const isElse = words.english && !isGeneral(about, desk) && asked.every((id) => words.byId.get(id).kind === "overall");
   if (asked.length && !isElse) return { ids: bestFirst(desk, asked).slice(0, 2), asked: true };
@@ -84,7 +99,8 @@ export function questionsFor(desk, about, joint = jointIn(desk, about)) {
 export const isDisappointed = (text) => DISAPPOINTED.test(text) || /\bwors/i.test(text);
 
 /** Whether somebody asks how people felt about it: "Did many feel better?" But not "Is 28 good or bad?" */
-export const asksHowTheyFelt = (text, desk) => /\b(?:better|happy|pleased|satisfied)\b/i.test(text) && !/\d/.test(text) && isGeneral(text, desk);
+export const asksHowTheyFelt = (text, desk) =>
+  /\b(?:better|happy|pleased|satisfied)\b/i.test(text) && !/\d/.test(text) && isGeneral(text, desk);
 
 /** Whether a text asks about the people operated on here, as far as its words tell. */
 export function asksAboutPeople(desk, text) {

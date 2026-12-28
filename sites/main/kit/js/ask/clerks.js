@@ -12,10 +12,18 @@ const CHANGE = 550;
 const POSES = { waits: "stand", reads: "paper", answers: "liftBoard" };
 
 export class Clerks {
-  #element; #canvas; #frames; #still; #all = false; #number = ""; #states = ["waits"]; #start = null;
+  #element;
+  #canvas;
+  #frames;
+  #still;
+  #all = false;
+  #number = "";
+  #states = ["waits"];
+  #start = null;
 
   constructor(element, { still }) {
-    this.#element = element; this.#still = still;
+    this.#element = element;
+    this.#still = still;
     this.#canvas = element.appendChild(Object.assign(document.createElement("canvas"), { ariaHidden: "true" }));
     this.#frames = new Frames((now) => this.#draw(now));
     this.#frames.watch(element);
@@ -51,11 +59,15 @@ export class Clerks {
     const moving = this.#states.length > 1;
     if (moving) this.#start ??= now - (this.#still ? CHANGE : 0);
     const t = moving ? progress(now, this.#start, CHANGE) : 1;
-    const density = Math.min(3, devicePixelRatio || 1), pen = this.#canvas.getContext("2d");
-    this.#canvas.width = Math.round(width * density); this.#canvas.height = Math.round(height * density);
+    const density = Math.min(3, devicePixelRatio || 1),
+      pen = this.#canvas.getContext("2d");
+    this.#canvas.width = Math.round(width * density);
+    this.#canvas.height = Math.round(height * density);
     this.#canvas.style.cssText = `position: absolute; inset: 0; width: ${width}px; height: ${height}px`;
     pen.setTransform(density, 0, 0, density, 0, 0);
-    const shown = width < 500 ? [2, 3, 4, 5, 6] : [...WHO.keys()], room = width / shown.length, size = Math.min(height * 0.6, room * 2.1);
+    const shown = width < 500 ? [2, 3, 4, 5, 6] : [...WHO.keys()],
+      room = width / shown.length,
+      size = Math.min(height * 0.6, room * 2.1);
     for (const place of [...shown].sort((a, b) => Math.abs(b - MIDDLE) - Math.abs(a - MIDDLE))) {
       this.#clerk(pen, place, { x: (shown.indexOf(place) + 0.5) * room, y: height - 6, size }, room, smooth(t));
     }
@@ -67,11 +79,27 @@ export class Clerks {
   }
 
   #clerk(pen, place, at, room, t) {
-    const quiet = !this.#all && place !== MIDDLE, [from, to = from] = quiet ? ["waits"] : this.#states;
-    const hands = drawPerson(pen, { who: WHO[place], pose: POSES[to], from: POSES[from], t, ...at, colours: OUTSIDE, quiet, edge: true });
+    const quiet = !this.#all && place !== MIDDLE,
+      [from, to = from] = quiet ? ["waits"] : this.#states;
+    const hands = drawPerson(pen, {
+      who: WHO[place],
+      pose: POSES[to],
+      from: POSES[from],
+      t,
+      ...at,
+      colours: OUTSIDE,
+      quiet,
+      edge: true,
+    });
     if (quiet || to !== "answers" || t < 0.6) return;
-    const width = this.#all ? room * 0.86 : at.size * 0.95, height = width * (this.#all ? 0.86 : 0.62);
-    const box = { x: (hands.left.x + hands.right.x) / 2 - width / 2, y: Math.min(hands.left.y, hands.right.y) - height + 3, width, height };
+    const width = this.#all ? room * 0.86 : at.size * 0.95,
+      height = width * (this.#all ? 0.86 : 0.62);
+    const box = {
+      x: (hands.left.x + hands.right.x) / 2 - width / 2,
+      y: Math.min(hands.left.y, hands.right.y) - height + 3,
+      width,
+      height,
+    };
     if (this.#all) drawNoise(pen, box, { columns: 6, rows: 5, seed: place + 1 });
     else this.#board(pen, box);
   }
@@ -81,7 +109,10 @@ export class Clerks {
     pen.fillRect(x, y, width, height);
     pen.fillStyle = OUTSIDE.ink;
     pen.textAlign = "center";
-    const write = (size) => { pen.font = `700 ${size}px Jost, sans-serif`; return pen.measureText(this.#number).width; };
+    const write = (size) => {
+      pen.font = `700 ${size}px Jost, sans-serif`;
+      return pen.measureText(this.#number).width;
+    };
     const size = Math.min(height * 0.74, height * 0.74 * ((width * 0.88) / write(height * 0.74)));
     write(size);
     pen.fillText(this.#number, x + width / 2, y + height / 2 + size * 0.35);

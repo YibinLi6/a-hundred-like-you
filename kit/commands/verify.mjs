@@ -15,24 +15,30 @@ export const HELP = `Checks a published region with its public files alone, as a
   --quick   do not read the separate table files, which repeat what the bundles hold`;
 
 export async function run(args) {
-  const { values, positionals } = readOptions(args, { keys: { type: "boolean", default: false }, quick: { type: "boolean", default: false } });
+  const { values, positionals } = readOptions(args, {
+    keys: { type: "boolean", default: false },
+    quick: { type: "boolean", default: false },
+  });
   if (positionals.length === 0) throw new PlainError("Say what to check: a folder or a web address.");
   let sound = true;
   for (const { place, read, options } of (await Promise.all(positionals.map(regionsAt))).flat()) {
     const { region, findings } = await checkRegion(read, { everyTable: !values.quick, ...options });
     console.log(region ? `${region.name}, edition ${region.epoch}` : "A region that can't be read");
     console.log(`${place}\n`);
-    for (const { ok, note, text } of findings) console.log(`  ${note ? "note    " : ok ? "ok      " : "PROBLEM "} ${printable(text)}`);
+    for (const { ok, note, text } of findings)
+      console.log(`  ${note ? "note    " : ok ? "ok      " : "PROBLEM "} ${printable(text)}`);
     if (region && values.keys) console.log((await deskLines(region.desks)).join("\n"));
     console.log("");
     sound &&= findings.every(({ ok }) => ok);
   }
-  console.log(sound
-    ? `Everything that can be checked from outside is in order.
+  console.log(
+    sound
+      ? `Everything that can be checked from outside is in order.
 
 What nobody can check from outside: whether a desk counted its own answers honestly, whether every
 desk in the list is a real one, and whether the keys really belong to them. For the last, add --keys
 and compare the fingerprints with the desks.`
-    : "Something is wrong. The lines marked PROBLEM say what, and at which desk.");
+      : "Something is wrong. The lines marked PROBLEM say what, and at which desk.",
+  );
   return sound ? 0 : 1;
 }

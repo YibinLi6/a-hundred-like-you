@@ -30,7 +30,10 @@ export class World {
   static async open() {
     const world = new World();
     world.data = await buildDesks();
-    const origins = { main: "http://main.test", desks: Object.fromEntries(REGIONS.map(({ id }) => [id, `http://${id}.test`])) };
+    const origins = {
+      main: "http://main.test",
+      desks: Object.fromEntries(REGIONS.map(({ id }) => [id, `http://${id}.test`])),
+    };
     const built = await mkdtemp(path.join(tmpdir(), "count-test-"));
     const catalogue = await readJson(inRoot("shared", "catalogue", "catalogue.json"));
     const ages = await agesFile(catalogue);
@@ -63,7 +66,8 @@ export class World {
    * :param wanted: the counts that the region has afterwards
    */
   async lie(region, question, wanted) {
-    const address = `http://${region.id}.test/bundles/${question}.bin`, { bytes, was, now } = await lieIn(await (await this.fetch(address)).arrayBuffer(), region, wanted);
+    const address = `http://${region.id}.test/bundles/${question}.bin`,
+      { bytes, was, now } = await lieIn(await (await this.fetch(address)).arrayBuffer(), region, wanted);
     this.break(address, () => bytes);
     this.break("http://main.test/epoch.json", (epoch) => Buffer.from(Buffer.from(epoch).toString().replace(was, now)));
   }
@@ -92,7 +96,8 @@ export class World {
 
 /** The file with a region's tables after one of its desks has changed its own. :return: { bytes, was, now }, with the hash before and after */
 export async function lieIn(file, { desks, counts }, wanted) {
-  const bytes = new Uint8Array(file), was = await sha256(bytes);
+  const bytes = new Uint8Array(file),
+    was = await sha256(bytes);
   const table = fromTableFile(partsOf(bytes, desks, counts.length)[0]);
   bytes.set(toTableFile(table.map((number, cell) => number + wanted[cell] - counts[cell])));
   return { bytes, was, now: await sha256(bytes) };
@@ -100,7 +105,8 @@ export async function lieIn(file, { desks, counts }, wanted) {
 
 /** Puts the files of USUAL in place and names them in the region's list, as our build does. */
 async function addUsual(data, built) {
-  const list = await readJson(path.join(data, "north-west", "region.json")), files = {};
+  const list = await readJson(path.join(data, "north-west", "region.json")),
+    files = {};
   for (const [code, content] of Object.entries(USUAL)) {
     files[`/${code.toLowerCase()}/usual.json`] = Buffer.from(JSON.stringify(content));
     list.desks.find((desk) => desk.code === code).extra = { "usual.json": sha256(JSON.stringify(content)) };

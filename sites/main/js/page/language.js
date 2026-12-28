@@ -17,24 +17,32 @@ export const URGENT = t`Chest pain, trouble breathing or a bad fall: call ${999}
 const IN_ENGLISH = "This page is in English now.";
 
 /** How the letters of .t-poster stand, in em. See ui.css. */
-const CLOSE = .035;
+const CLOSE = 0.035;
 
 /** What the stylesheets have to know about a language: its quotation marks, and how wide the headline gets. */
 function tellStyles() {
-  const { style } = document.documentElement, title = document.getElementById("arrive-title");
+  const { style } = document.documentElement,
+    title = document.getElementById("arrive-title");
   const [before, after] = String(t`“${"|"}”`).split("|");
   style.quotes = `"${before}" "${after}"`;
   // Some screens break the headline in two, others in three. The first word has a little more room (arrive.css).
   for (const breaks of ["two", "three"]) {
-    const lines = [...title.childNodes].map((node) => (node.className === breaks ? "|" : node.textContent)).join("").split("|");
-    style.setProperty(`--${breaks}`, Math.max(...lines.map((words) => widthOf(words.trim(), CLOSE))) + .1);
+    const lines = [...title.childNodes]
+      .map((node) => (node.className === breaks ? "|" : node.textContent))
+      .join("")
+      .split("|");
+    style.setProperty(`--${breaks}`, Math.max(...lines.map((words) => widthOf(words.trim(), CLOSE))) + 0.1);
   }
 }
 
 /** The button at the top has offered another language from the beginning (js/early.js). Returns open(page), which lets it turn the page. */
 export function ownLanguage() {
-  const root = document.documentElement, button = document.getElementById("language"), line = document.getElementById("turned"), main = document.getElementById("main");
-  let now = ENGLISH, other = rather;
+  const root = document.documentElement,
+    button = document.getElementById("language"),
+    line = document.getElementById("turned"),
+    main = document.getElementById("main");
+  let now = ENGLISH,
+    other = rather;
 
   /** The line takes its height from what the first look at a scene can show (--head in ui.css). */
   function keepRoom() {
@@ -49,9 +57,11 @@ export function ownLanguage() {
 
     // Whoever has tapped the button reads the line right there, and whoever has written a message on the screen that it
     // leads to. On all others it would only take room from what they came for.
-    let isAfterMessage = false, readAt = null; // the place where somebody can read it
+    let isAfterMessage = false,
+      readAt = null; // the place where somebody can read it
     let unsaid = null; // what whoever listens still has to hear about it
-    const isOnTheWay = () => isAfterMessage && places.now.scene === "arrive" && [undefined, "listening"].includes(places.now.view);
+    const isOnTheWay = () =>
+      isAfterMessage && places.now.scene === "arrive" && [undefined, "listening"].includes(places.now.view);
 
     function isRead() {
       line.hidden = true;
@@ -110,14 +120,16 @@ export function ownLanguage() {
     const isTranslated = () => root.lang !== now;
 
     button.addEventListener("click", () => {
-      const code = now === ENGLISH ? other : ENGLISH, by = isTranslated();
+      const code = now === ENGLISH ? other : ENGLISH,
+        by = isTranslated();
       if (by) memory.language = code;
       if (by && memory.language === code) location.reload();
       else turnTo(code);
     });
     visit.on("change", ({ what }) => {
       const { language } = visit.finder;
-      if (what === "words" && !memory.language && language !== ENGLISH && OFFERS[language] && !isTranslated()) turnTo(language, { byMessage: true });
+      if (what === "words" && !memory.language && language !== ENGLISH && OFFERS[language] && !isTranslated())
+        turnTo(language, { byMessage: true });
       if (what === "words" && !line.hidden) readAt ??= places.now; // whoever writes once more in the same place has had the time
       if (what === "joint" && readAt && !page.voice.agents.busy) isRead(); // the question which joint it is and the list behind it are one place, but two screens
       if (what === "translation") spokenNow().drawAgain(); // the cards were here before what they say in this language
@@ -127,6 +139,7 @@ export function ownLanguage() {
     });
     onResize(line, keepRoom);
     // After a reload in the middle of a visit nobody has to read that line a second time.
-    if (OFFERS[memory.language] && memory.language !== ENGLISH) return turnTo(memory.language, { isReload: true, isKnown: places.now.scene !== "arrive" });
+    if (OFFERS[memory.language] && memory.language !== ENGLISH)
+      return turnTo(memory.language, { isReload: true, isKnown: places.now.scene !== "arrive" });
   };
 }

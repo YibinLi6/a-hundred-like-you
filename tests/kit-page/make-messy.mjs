@@ -4,8 +4,31 @@
 import { numbersFrom } from "../numbers.mjs";
 
 const COAT = ["not at all", "only with help", "slowly", "easily"];
-const NOTES = ["", "", "", "", "", "", "", "", "Came late; wants mornings", "Said \"much better\"", "Left-handed", "Call back\nin spring"];
-const HEADINGS = ["No.", "Therapist", "Age", "Diabetes", "Put on a coat, before", "Put on a coat, after", "Pain, before", "Pain, after", "Note"];
+const NOTES = [
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "Came late; wants mornings",
+  'Said "much better"',
+  "Left-handed",
+  "Call back\nin spring",
+];
+const HEADINGS = [
+  "No.",
+  "Therapist",
+  "Age",
+  "Diabetes",
+  "Put on a coat, before",
+  "Put on a coat, after",
+  "Pain, before",
+  "Pain, after",
+  "Note",
+];
 
 export function messyFile() {
   const random = numbersFrom(20_261);
@@ -18,13 +41,21 @@ export function messyFile() {
     HEADINGS.map(quoted).join(";") + ";;",
   ];
   for (let number = 1; number <= 214; number += 1) {
-    const age = Math.round(38 + 48 * (random() * 0.6 + random() * 0.4)), diabetes = random() < 0.14 ? "Yes" : "No";
-    const before = random() * 2.6 - 0.3, gain = 1.6 - (age - 38) / 60 - (diabetes === "Yes" ? 0.6 : 0) + (random() - 0.5) * 2.4;
+    const age = Math.round(38 + 48 * (random() * 0.6 + random() * 0.4)),
+      diabetes = random() < 0.14 ? "Yes" : "No";
+    const before = random() * 2.6 - 0.3,
+      gain = 1.6 - (age - 38) / 60 - (diabetes === "Yes" ? 0.6 : 0) + (random() - 0.5) * 2.4;
     const answered = random();
     const row = [
-      number, pick(["Zoë", "Jörg", "Aminata", "André"]), age, pick([diabetes, diabetes, ` ${diabetes}`]),
-      step(COAT, before), answered < 0.05 ? "" : answered < 0.09 ? "n/a" : step(COAT, before + gain),
-      step([...Array(11).keys()], 7.5 - before * 1.2 + random() * 2), step([...Array(11).keys()], 6 - before - gain * 1.6 + random() * 2.4), pick(NOTES),
+      number,
+      pick(["Zoë", "Jörg", "Aminata", "André"]),
+      age,
+      pick([diabetes, diabetes, ` ${diabetes}`]),
+      step(COAT, before),
+      answered < 0.05 ? "" : answered < 0.09 ? "n/a" : step(COAT, before + gain),
+      step([...Array(11).keys()], 7.5 - before * 1.2 + random() * 2),
+      step([...Array(11).keys()], 6 - before - gain * 1.6 + random() * 2.4),
+      pick(NOTES),
     ];
     lines.push(`${row.map(quoted).join(";")};;`);
     if (number === 57) lines.push("58;Zoë;66"); // a row that broke off
@@ -33,4 +64,4 @@ export function messyFile() {
   return Buffer.from(`${lines.join("\r\n")}\r\n\r\n`, "latin1");
 }
 
-const quoted = (value) => (/[";,\n]/.test(String(value)) ? `"${String(value).replaceAll("\"", "\"\"")}"` : String(value));
+const quoted = (value) => (/[";,\n]/.test(String(value)) ? `"${String(value).replaceAll('"', '""')}"` : String(value));

@@ -17,7 +17,11 @@ const PERCENT = words("%, percent, per cent, prozent, pour cent, por ciento, per
 export const UNITS = [
   ["time", 1, "min, mins, minutes?, minuten, minutos?, minut[oi]"],
   ["time", 60, "h, hrs?, hours?, std, stunden?, heures?, horas?, or[ae]"],
-  ["time", 1440, "days?, nights?, tage?n?, werktage?n?, nacht, nächten?, jours?, nuits?, d[ií]as?, noches?, giorn[oi], nott[ei]"],
+  [
+    "time",
+    1440,
+    "days?, nights?, tage?n?, werktage?n?, nacht, nächten?, jours?, nuits?, d[ií]as?, noches?, giorn[oi], nott[ei]",
+  ],
   ["time", 10080, "weeks?, wochen?, semaines?, semanas?, settiman[ae]"],
   ["time", 43800, "months?, monate?n?, mois, meses, mes[ei]?"],
   ["time", 525600, "years?, jahre?n?, ans, années?, años?, ann[oi]"],
@@ -35,26 +39,39 @@ export const UNITS = [
   ["volume", 1, "ml"],
   ["volume", 10, "cl"],
   ["volume", 1000, "l, lit(?:re|er)s?, litern?, litros?, litr[oi]"],
-  ["area", 1, "m2, sqm, qm, mq, square met(?:re|er)s?, quadratmetern?, mètres carrés, metros cuadrados, metri quadrati"],
+  [
+    "area",
+    1,
+    "m2, sqm, qm, mq, square met(?:re|er)s?, quadratmetern?, mètres carrés, metros cuadrados, metri quadrati",
+  ],
 ].map(([measures, size, names]) => ({ measures, size, names: words(names) }));
 const [MINUTES, HOURS] = UNITS;
-const OTHER_UNITS = UNITS.filter((unit) => unit !== HOURS).map(({ names }) => names).join("|");
+const OTHER_UNITS = UNITS.filter((unit) => unit !== HOURS)
+  .map(({ names }) => names)
+  .join("|");
 
 /** The names of the months in the five languages, as the browser knows them: Map { "march" > 2 }. */
-const MONTHS = new Map(["en", "de", "fr", "es", "it"].flatMap((language) => ["long", "short"].flatMap((month) => {
-  const format = new Intl.DateTimeFormat(language, { day: "numeric", month, timeZone: "UTC" });
-  const nameOf = (i) => format.formatToParts(Date.UTC(2027, i, 15)).find(({ type }) => type === "month").value;
-  return Array.from({ length: 12 }, (_, i) => [nameOf(i).toLowerCase().replace(".", ""), i]);
-})));
+const MONTHS = new Map(
+  ["en", "de", "fr", "es", "it"].flatMap((language) =>
+    ["long", "short"].flatMap((month) => {
+      const format = new Intl.DateTimeFormat(language, { day: "numeric", month, timeZone: "UTC" });
+      const nameOf = (i) => format.formatToParts(Date.UTC(2027, i, 15)).find(({ type }) => type === "month").value;
+      return Array.from({ length: 12 }, (_, i) => [nameOf(i).toLowerCase().replace(".", ""), i]);
+    }),
+  ),
+);
 MONTHS.delete("set"); // Italian for September, and English for a set
 
-const DAY = "(?<d>\\d{1,2})", NTH = "(?:st|nd|rd|th|er|º|\\.)?";
+const DAY = "(?<d>\\d{1,2})",
+  NTH = "(?:st|nd|rd|th|er|º|\\.)?";
 const MONTH = `(?<month>${oneOf([...MONTHS.keys()])})`;
 const YEAR = "(?<y>\\d{4})";
 const HOUR = "(?<!\\d[.,])(?<h>\\d{1,2})";
 const MIN = "(?<min>[0-5]\\d)";
 
-const A_PART = words("half, a half, quarter, halb, viertel, demie?, quart, le quart, media, medio, cuarto, mezz[ao], un quarto");
+const A_PART = words(
+  "half, a half, quarter, halb, viertel, demie?, quart, le quart, media, medio, cuarto, mezz[ao], un quarto",
+);
 const TO_IT = words("and, past, to, und, vor, nach, et, moins, y, menos, e, meno");
 const UNTIL = words("–, to, and, until, bis, und, au, et, al, y, e");
 const POINT = words("point, komma, virgule, con, coma, virgola");
@@ -99,7 +116,11 @@ const PATTERNS = asPatterns([
   ["clock", `${START}${HOUR}(?:[.]${MIN})?\\s?(?:uhr|o['’]clock)${END}`],
   // "9.30" may also be a number. "9.30 €" is no time.
   ["clock", `${START}${HOUR}[.]${MIN}(?![.]?\\d|\\s?(?:${MONEY}|${PERCENT}|${OTHER_UNITS})(?!\\p{L}))`],
-  ["measure", `${START}${N}\\s?${HOURS.names}\\.?\\s+(?:${TO_IT}\\s+)?(?<more>\\d{1,2})\\s?${MINUTES.names}${END}`, HOURS],
+  [
+    "measure",
+    `${START}${N}\\s?${HOURS.names}\\.?\\s+(?:${TO_IT}\\s+)?(?<more>\\d{1,2})\\s?${MINUTES.names}${END}`,
+    HOURS,
+  ],
   ["clock", `${START}${HOUR}\\s?${HOURS.names}${END}`, HOURS], // "à 9 heures", or "3 hours"
 
   // "14 Euro 50", "4€80"
@@ -108,7 +129,11 @@ const PATTERNS = asPatterns([
   ["money", `${START}(?<coins>${DIGITS})\\s?${COINS}${END}`],
   ["percent", `${START}${N}\\s?${PERCENT}(?!\\p{L})`],
   ["talk", `${START}(?:112|911|999|111)${END}`], // never cross out the number for an ambulance
-  ...UNITS.map((unit) => ["measure", `${START}${N}[\\s-]*(?:(?:or more|more|working|business)\\s+)?${unit.names}${END}`, unit]),
+  ...UNITS.map((unit) => [
+    "measure",
+    `${START}${N}[\\s-]*(?:(?:or more|more|working|business)\\s+)?${unit.names}${END}`,
+    unit,
+  ]),
   ["count", `${START}${N}(?=(?:\\s+\\p{L}+){0,3}\\s+${LEFT}${END})`],
   ["count", `(?<=${START}${STILL}\\s+)${N}${END}`],
   ["number", `(?<!\\p{L}-)${START}${N}${END}`],
@@ -124,7 +149,8 @@ function timeOf(h, min = 0, half = "") {
 function datesOf({ d, m, month, y, sign }) {
   const year = y ? Number(y.length === 2 ? `20${y}` : y) : null;
   const all = month ? [[d, MONTHS.get(month)]] : [[d, m - 1], ...(sign === "/" ? [[m, d - 1]] : [])];
-  return all.map(([day, at]) => ({ day: Number(day), month: at, year }))
+  return all
+    .map(([day, at]) => ({ day: Number(day), month: at, year }))
     .filter((one) => one.day > 0 && one.day < 32 && one.month >= 0 && one.month < 12);
 }
 
@@ -139,9 +165,11 @@ function meaningOf(kind, unit, { n, coins, more, h, min, half, ...date }, writte
   if (kind === "date" && written.includes("may")) return null; // "children under 16 may come"
   if (kind === "date") return datesOf(date).length ? { dates: datesOf(date), time: h ? timeOf(h, min) : null } : null;
   if (kind === "clock" && h > 24) return null;
-  if (kind === "clock") return { time: timeOf(h, min, half), unit, value: unit ? Number(h) + (min ?? 0) / 60 : Number(written) };
+  if (kind === "clock")
+    return { time: timeOf(h, min, half), unit, value: unit ? Number(h) + (min ?? 0) / 60 : Number(written) };
   const value = (n ? valueOf(n) : 0) + (coins ? valueOf(coins) / 100 : 0) + (more ?? 0) / 60;
-  const isSmall = value <= SMALL && Number.isInteger(value), isOne = value === 1 && Boolean(unit); // "One night costs £80"
+  const isSmall = value <= SMALL && Number.isInteger(value),
+    isOne = value === 1 && Boolean(unit); // "One night costs £80"
   return { value, unit, isTalk: kind === "talk" || isOne || (kind === "number" && (isSmall || isThisYear(value))) };
 }
 
@@ -160,7 +188,8 @@ function figuresOf(line) {
   const find = (patterns, text, place) => {
     for (const { kind, pattern, unit } of patterns) {
       for (const { 0: all, index, groups = {} } of text.matchAll(pattern)) {
-        const { start, end } = place(index, index + all.length), written = line.slice(start, end);
+        const { start, end } = place(index, index + all.length),
+          written = line.slice(start, end);
         const isTaken = found.some((one) => start < one.end && one.start < end);
         const meaning = isTaken ? null : meaningOf(kind, unit, groups, written);
         if (meaning) found.push({ start, end, text: written, kind, ...meaning });

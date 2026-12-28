@@ -17,8 +17,22 @@ const catalogue = await readJson(inRoot("shared", "catalogue", "catalogue.json")
 const html = await readFile(inRoot("sites", "main", "index.html"), "utf8");
 
 async function filesIn(ending, ...folders) {
-  const names = (await Promise.all(folders.map(async (folder) => (await readdir(inRoot(...folder))).filter((name) => name.endsWith(ending)).map((name) => inRoot(...folder, name))))).flat();
-  return Promise.all(names.map(async (file) => ({ name: path.basename(file), folder: path.basename(path.dirname(file)), text: await readFile(file, "utf8") })));
+  const names = (
+    await Promise.all(
+      folders.map(async (folder) =>
+        (await readdir(inRoot(...folder)))
+          .filter((name) => name.endsWith(ending))
+          .map((name) => inRoot(...folder, name)),
+      ),
+    )
+  ).flat();
+  return Promise.all(
+    names.map(async (file) => ({
+      name: path.basename(file),
+      folder: path.basename(path.dirname(file)),
+      text: await readFile(file, "utf8"),
+    })),
+  );
 }
 const styles = await filesIn(".css", ["shared", "ui"], ["sites", "main", "css"]);
 const scripts = await filesIn(".js", ["shared", "ui"], ["sites", "main", "js", "page"]);
@@ -32,11 +46,18 @@ test("numbers in the page are those of facts.json", async () => {
 });
 
 test("no sentence of ours has a dash, an exclamation mark or a drawn face", () => {
-  const strings = scripts.filter(({ name }) => name !== "whose.js") // that one has patterns, which nobody reads
-    .flatMap(({ name, text }) => textsIn(text).map((one) => [name, one.text])).filter(([, text]) => /[a-z]+ [a-z]+/i.test(text));
-  const words = html.replace(/<(script|style)[\s\S]*?<\/\1>|<!--[\s\S]*?-->/g, "").split(/<[^>]+>/).map((text) => ["index.html", text.trim()]).filter(([, text]) => text);
+  const strings = scripts
+    .filter(({ name }) => name !== "whose.js") // that one has patterns, which nobody reads
+    .flatMap(({ name, text }) => textsIn(text).map((one) => [name, one.text]))
+    .filter(([, text]) => /[a-z]+ [a-z]+/i.test(text));
+  const words = html
+    .replace(/<(script|style)[\s\S]*?<\/\1>|<!--[\s\S]*?-->/g, "")
+    .split(/<[^>]+>/)
+    .map((text) => ["index.html", text.trim()])
+    .filter(([, text]) => text);
   assert.ok(strings.length > 150 && words.length > 60);
-  for (const [name, text] of [...strings, ...words]) assert.doesNotMatch(text, /[–—!]|\p{Extended_Pictographic}/u, `${name}: ${text}`);
+  for (const [name, text] of [...strings, ...words])
+    assert.doesNotMatch(text, /[–—!]|\p{Extended_Pictographic}/u, `${name}: ${text}`);
 });
 
 test("what others were asked is told without the word now", () => {
@@ -49,8 +70,12 @@ test("what others were asked is told without the word now", () => {
 });
 
 test("a question about today in two sentences is cut after the question", () => {
-  assert.deepEqual(inEnglish(inTwo("Can you wash now? Count only trouble because of your knee.")), { ask: "Can you wash now?", rest: "Count only trouble because of your knee." });
-  for (const { id, nowQuestion } of catalogue.questions) if (nowQuestion) assert.match(inEnglish(inTwo(nowQuestion)).ask, /\?$/, id);
+  assert.deepEqual(inEnglish(inTwo("Can you wash now? Count only trouble because of your knee.")), {
+    ask: "Can you wash now?",
+    rest: "Count only trouble because of your knee.",
+  });
+  for (const { id, nowQuestion } of catalogue.questions)
+    if (nowQuestion) assert.match(inEnglish(inTwo(nowQuestion)).ask, /\?$/, id);
 });
 
 test("every goal has a short name and a heading for its answers", () => {
@@ -63,7 +88,8 @@ test("every goal has a short name and a heading for its answers", () => {
 });
 
 test("the catalogue has a note on age for every goal where it changes much, as the research found it", async () => {
-  const { goals } = await readJson(inRoot("research", "results", "age.json")), asked = catalogue.questions.filter(({ kind }) => kind === "goal");
+  const { goals } = await readJson(inRoot("research", "results", "age.json")),
+    asked = catalogue.questions.filter(({ kind }) => kind === "goal");
   assert.deepEqual(asked.map(({ id }) => id).sort(), Object.keys(goals).sort());
   for (const question of asked) {
     const most = Math.max(...Object.values(goals[question.id].by_age).map(({ points }) => Math.abs(points)));
@@ -72,17 +98,27 @@ test("the catalogue has a note on age for every goal where it changes much, as t
 });
 
 test("only of kneeling the page says that some people never try", () => {
-  assert.deepEqual(catalogue.questions.filter((question) => aboutTrying(question)).map(({ id }) => id), ["knee-kneel"]);
+  assert.deepEqual(
+    catalogue.questions.filter((question) => aboutTrying(question)).map(({ id }) => id),
+    ["knee-kneel"],
+  );
 });
 
 test("on the sheet the visitor speaks", () => {
-  assert.equal(asMe("13 of 100 people like you could do it. You can do it now."), "13 of 100 people like me could do it. I can do it now.");
+  assert.equal(
+    asMe("13 of 100 people like you could do it. You can do it now."),
+    "13 of 100 people like me could do it. I can do it now.",
+  );
   assert.equal(asMe("You have little or no trouble with this now."), "I have little or no trouble with this now.");
 });
 
 test("a hospital is found in spite of typing mistakes", async () => {
   const desks = await readJson(inRoot("data", "desks.json"));
-  const names = (typed) => nearMisses(typed, desks).slice(0, 6).map(({ name, town }) => `${name} ${town}`).join(" | ");
+  const names = (typed) =>
+    nearMisses(typed, desks)
+      .slice(0, 6)
+      .map(({ name, town }) => `${name} ${town}`)
+      .join(" | ");
   assert.match(names("Exter"), /Exeter/);
   assert.match(names("leesd"), /Leeds/);
   assert.match(names("royal devno"), /Royal Devon/);
@@ -102,9 +138,11 @@ test("a hospital is found by what people call it", async () => {
 // --- Colours -------------------------------------------------------------------------------------
 
 function contrast(one, other) {
-  const light = (hex) => [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16) / 255)
-    .map((part) => (part <= 0.04045 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4))
-    .reduce((sum, part, i) => sum + part * [0.2126, 0.7152, 0.0722][i], 0);
+  const light = (hex) =>
+    [1, 3, 5]
+      .map((at) => parseInt(hex.slice(at, at + 2), 16) / 255)
+      .map((part) => (part <= 0.04045 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4))
+      .reduce((sum, part, i) => sum + part * [0.2126, 0.7152, 0.0722][i], 0);
   const [bright, dark] = [light(one), light(other)].sort((a, b) => b - a);
   return (bright + 0.05) / (dark + 0.05);
 }
@@ -112,20 +150,37 @@ function contrast(one, other) {
 test("the page begins in the colours of the crowd's first scene", () => {
   const [root] = styles.find(({ name }) => name === "ui.css").text.match(/:root\s*\{[\s\S]*?\}/);
   for (const colour of ["ground", "ink", "accent", "quiet"]) {
-    assert.equal(root.match(new RegExp(`--${colour}:\\s*(#[0-9A-F]{6})`, "i"))?.[1].toUpperCase(), SCENES.arrive[colour].toUpperCase(), colour);
+    assert.equal(
+      root.match(new RegExp(`--${colour}:\\s*(#[0-9A-F]{6})`, "i"))?.[1].toUpperCase(),
+      SCENES.arrive[colour].toUpperCase(),
+      colour,
+    );
   }
 });
 
 test("words stand out from every ground at seven to one", () => {
-  for (const [name, { ground, ink }] of Object.entries(SCENES)) assert.ok(contrast(ground, ink) >= 7, `${name}: ${contrast(ground, ink).toFixed(2)}`);
-  const pairs = styles.flatMap(({ name, text }) => [...bare(text).matchAll(/--ground:\s*(#\w{6}|#\w{3});\s*--ink:\s*(#\w{6}|#\w{3})/g)].map(([, ground, ink]) => [name, ...[ground, ink].map((hex) => (hex.length === 4 ? `#${[...hex.slice(1)].map((digit) => digit + digit).join("")}` : hex))]));
+  for (const [name, { ground, ink }] of Object.entries(SCENES))
+    assert.ok(contrast(ground, ink) >= 7, `${name}: ${contrast(ground, ink).toFixed(2)}`);
+  const pairs = styles.flatMap(({ name, text }) =>
+    [...bare(text).matchAll(/--ground:\s*(#\w{6}|#\w{3});\s*--ink:\s*(#\w{6}|#\w{3})/g)].map(([, ground, ink]) => [
+      name,
+      ...[ground, ink].map((hex) =>
+        hex.length === 4 ? `#${[...hex.slice(1)].map((digit) => digit + digit).join("")}` : hex,
+      ),
+    ]),
+  );
   assert.ok(pairs.length >= 5);
-  for (const [name, ground, ink] of pairs) assert.ok(contrast(ground, ink) >= 7, `${name}: ${ink} on ${ground} is ${contrast(ground, ink).toFixed(2)}`);
+  for (const [name, ground, ink] of pairs)
+    assert.ok(contrast(ground, ink) >= 7, `${name}: ${ink} on ${ground} is ${contrast(ground, ink).toFixed(2)}`);
 });
 
 test("a poster below the first scene has the colours of one of the crowd's scenes", () => {
   const known = new Set(Object.values(SCENES).map(({ ground, ink }) => `${ground} ${ink}`.toUpperCase()));
-  const plates = [...bare(styles.find(({ name }) => name === "how.css").text).matchAll(/^\.(\w+) \{[^}]*--ground:\s*(#\w{6});\s*--ink:\s*(#\w{6})/gm)];
+  const plates = [
+    ...bare(styles.find(({ name }) => name === "how.css").text).matchAll(
+      /^\.(\w+) \{[^}]*--ground:\s*(#\w{6});\s*--ink:\s*(#\w{6})/gm,
+    ),
+  ];
   assert.ok(plates.length >= 4);
   for (const [, name, ground, ink] of plates) assert.ok(known.has(`${ground} ${ink}`.toUpperCase()), `.${name}`);
 });
@@ -136,8 +191,10 @@ test("a poster below the first scene has the colours of one of the crowd's scene
 function onScreen(css) {
   const from = css.search(/@media (?:print|\(forced-colors)/);
   if (from < 0) return css;
-  let to = css.indexOf("{", from), depth = 0;
-  do depth += { "{": 1, "}": -1 }[css[to++]] ?? 0; while (depth);
+  let to = css.indexOf("{", from),
+    depth = 0;
+  do depth += { "{": 1, "}": -1 }[css[to++]] ?? 0;
+  while (depth);
   return css.slice(0, from) + onScreen(css.slice(to));
 }
 
@@ -148,21 +205,33 @@ test("no two stylesheets mean different things by one class", () => {
   const owners = new Map();
   for (const { name, text } of styles) {
     for (const [, selectors] of onScreen(bare(text)).matchAll(/(?:^|[{}])\s*([^{}@]+)\{/g)) {
-      for (const [, own] of selectors.split(",").map((one) => /^\.([\w-]+)$/.exec(one.trim())).filter(Boolean)) {
+      for (const [, own] of selectors
+        .split(",")
+        .map((one) => /^\.([\w-]+)$/.exec(one.trim()))
+        .filter(Boolean)) {
         if (!SHARED_CLASSES.has(own)) owners.set(own, (owners.get(own) ?? new Set()).add(name));
       }
     }
   }
   assert.ok(owners.size > 60);
-  for (const [name, files] of owners) assert.equal(files.size, 1, `.${name} stands alone in ${[...files].join(" and ")}`);
+  for (const [name, files] of owners)
+    assert.equal(files.size, 1, `.${name} stands alone in ${[...files].join(" and ")}`);
 });
 
 /** Classes of the shared stylesheet that a site puts on elements of its own, and may place as it likes. */
 const FOR_SITES = /^(btn|line|words|skip|top|strip|t-[a-z]+)$/;
 
 test("no site's stylesheet reaches the insides of a shared panel by accident", async () => {
-  const inside = new Set(scripts.filter(({ folder }) => folder === "ui").flatMap(({ text }) => [...text.matchAll(/(?:class: |classList\.\w+\()[`"]([^`"$]+)/g)].flatMap(([, names]) => names.trim().split(/\s+/)))
-    .filter((name) => !FOR_SITES.test(name)));
+  const inside = new Set(
+    scripts
+      .filter(({ folder }) => folder === "ui")
+      .flatMap(({ text }) =>
+        [...text.matchAll(/(?:class: |classList\.\w+\()[`"]([^`"$]+)/g)].flatMap(([, names]) =>
+          names.trim().split(/\s+/),
+        ),
+      )
+      .filter((name) => !FOR_SITES.test(name)),
+  );
   assert.ok(inside.size > 30);
   for (const site of ["main", "evidence", "recovery", "desk"]) {
     for (const { name, text } of await filesIn(".css", ["sites", site, "css"])) {
@@ -170,7 +239,12 @@ test("no site's stylesheet reaches the insides of a shared panel by accident", a
         for (const selector of selectors.split(",")) {
           const classes = [...selector.matchAll(/\.([\w-]+)/g)].map(([, one]) => one);
           const ours = classes.filter((one) => inside.has(one));
-          assert.ok(ours.length === 0 || selector.includes("#") || classes.some((one) => !inside.has(one) && !FOR_SITES.test(one)), `${site}/${name} styles .${ours[0]} of shared/ui: ${selector.trim()}`);
+          assert.ok(
+            ours.length === 0 ||
+              selector.includes("#") ||
+              classes.some((one) => !inside.has(one) && !FOR_SITES.test(one)),
+            `${site}/${name} styles .${ours[0]} of shared/ui: ${selector.trim()}`,
+          );
         }
       }
     }

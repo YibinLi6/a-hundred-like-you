@@ -24,12 +24,16 @@ const RHYTHM = 520;
 const LATE = 8000;
 
 /** The letters that the picture is measured with, and how long the tables wait for them at most, in milliseconds. */
-const LETTERS = ["600 20px Jost", "400 20px Atkinson"], PATIENCE = 1500;
+const LETTERS = ["600 20px Jost", "400 20px Atkinson"],
+  PATIENCE = 1500;
 /** The experiment can do without them, so a font that fails or never comes doesn't stop it. */
-const letters = () => Promise.race([
-  Promise.allSettled(LETTERS.map((font) => document.fonts.load(font))),
-  new Promise((resolve) => { setTimeout(resolve, PATIENCE); }),
-]);
+const letters = () =>
+  Promise.race([
+    Promise.allSettled(LETTERS.map((font) => document.fonts.load(font))),
+    new Promise((resolve) => {
+      setTimeout(resolve, PATIENCE);
+    }),
+  ]);
 
 export class Together {
   #published;
@@ -72,11 +76,22 @@ export class Together {
   constructor(section, published) {
     this.#published = published;
     this.#section = section;
-    this.#parts = Object.fromEntries(["status", "asked", "says", "next", "more", "scene", "desks", "aloud"].map((name) => [name, section.querySelector(`[data-${name}]`)]));
+    this.#parts = Object.fromEntries(
+      ["status", "asked", "says", "next", "more", "scene", "desks", "aloud"].map((name) => [
+        name,
+        section.querySelector(`[data-${name}]`),
+      ]),
+    );
     this.#picture = new Picture(section.querySelector("canvas"));
     this.#tag = new Tag(this.#parts.scene);
     this.#grid = new Grid(section.querySelector("[data-grid]"), this.#tag);
-    section.addEventListener("click", () => { this.#isAsked = true; }, true);
+    section.addEventListener(
+      "click",
+      () => {
+        this.#isAsked = true;
+      },
+      true,
+    );
     this.#parts.next.addEventListener("click", () => this.#next());
     this.#parts.more.addEventListener("click", () => this.#more());
     watch(this.#parts.scene, () => this.#fit());
@@ -147,7 +162,10 @@ export class Together {
       return this.#move(missing.slice(0, -1), true, RHYTHM);
     }
     this.#forget();
-    this.#move(this.#inside.filter((desk) => desk !== 0), false);
+    this.#move(
+      this.#inside.filter((desk) => desk !== 0),
+      false,
+    );
     return this.#move([0], true);
   }
 
@@ -198,7 +216,10 @@ export class Together {
   /** Asks a desk for its table, unless it is on its way. Once it is here, the desk joins if somebody wants that by then. */
   async #ask(desk) {
     if (this.#sent.get(desk) === "asked") return;
-    const sum = this.#sum, late = new Promise((_, giveUp) => { setTimeout(giveUp, LATE); });
+    const sum = this.#sum,
+      late = new Promise((_, giveUp) => {
+        setTimeout(giveUp, LATE);
+      });
     this.#sent.set(desk, "asked");
     const own = await Promise.race([this.#published.own(this.#desks[desk]), late]).catch(() => undefined);
     if (sum !== this.#sum) return; // another region is shown by now, or another question
@@ -222,16 +243,31 @@ export class Together {
     const narrow = isNarrow(width, unit);
     const cells = new Cells(this.#published.catalogue, this.question, narrow ? 2 : 1);
     this.#keepRoom(narrow);
-    this.#at = arrange({ width, height: scene.clientHeight, unit, cells, headroom: this.#grid.headroom(cells, width), desks: this.#desks.length, dpr: devicePixelRatio });
+    this.#at = arrange({
+      width,
+      height: scene.clientHeight,
+      unit,
+      cells,
+      headroom: this.#grid.headroom(cells, width),
+      desks: this.#desks.length,
+      dpr: devicePixelRatio,
+    });
     scene.style.height = narrow ? `${this.#at.height}px` : "";
     scene.style.setProperty("--strip", `${this.#at.strip}px`);
     const { field, places, desks, room } = this.#at;
     this.#sum.sweep(places.map(({ x, y }) => (x / width) * 0.75 + ((y - field.y) / field.h) * 0.25));
     this.#picture.fit(this.#at, this.#sum);
-    this.#grid.fit(this.#at, `The sum of the tables: ${this.question.question.name}, ${this.region.name}. Move from square to square with the arrow keys.`);
+    this.#grid.fit(
+      this.#at,
+      `The sum of the tables: ${this.question.question.name}, ${this.region.name}. Move from square to square with the arrow keys.`,
+    );
     [...list.children].forEach((item, desk) => {
       const { x, y } = desks[desk];
-      Object.assign(item.style, { transform: `translate(${x - room.w / 2}px, ${y - room.h + 14}px)`, width: `${room.w}px`, height: `${room.h - 8}px` });
+      Object.assign(item.style, {
+        transform: `translate(${x - room.w / 2}px, ${y - room.h + 14}px)`,
+        width: `${room.w}px`,
+        height: `${room.h - 8}px`,
+      });
     });
     this.#said = "";
     if (this.#draw(performance.now())) this.#frames.wake(); // at once, because a canvas that gets a new size is empty
@@ -239,7 +275,8 @@ export class Together {
 
   /** The last words are the longest. Their room is kept free, so that the picture below never jumps. */
   #keepRoom(narrow) {
-    const { says, status, asked } = this.#parts, now = [...status.childNodes];
+    const { says, status, asked } = this.#parts,
+      now = [...status.childNodes];
     says.style.minHeight = "";
     if (narrow) return;
     fill(status, ...this.#sentence(this.#desks.length, true));
@@ -256,7 +293,8 @@ export class Together {
     this.#whole = settled === this.#desks.length;
 
     // Where the last table goes into the sum the noise is gone, and the count comes up in the same moment.
-    const clear = sum.whole(now), state = clear === 1 ? "clear" : clear === 0 ? "" : this.#whole ? "coming" : "going";
+    const clear = sum.whole(now),
+      state = clear === 1 ? "clear" : clear === 0 ? "" : this.#whole ? "coming" : "going";
     this.#picture.draw(now);
     this.#section.style.setProperty("--clear", clear);
     this.#section.dataset.counts = state;
@@ -280,7 +318,10 @@ export class Together {
       this.#grid.tell(counts, (cell) => this.#aboutPeople(cell, counts));
     } else if (!moving) {
       const inside = this.#inside;
-      this.#grid.tell(null, (cell) => ({ big: number(this.#sum.of(cell, inside)), lines: ["is all this square says so far. Until every desk is in, it means nothing."] }));
+      this.#grid.tell(null, (cell) => ({
+        big: number(this.#sum.of(cell, inside)),
+        lines: ["is all this square says so far. Until every desk is in, it means nothing."],
+      }));
     }
     if (!moving && this.#isAsked && aloud.textContent !== status.textContent) aloud.textContent = status.textContent; // not once more after every change of the window
     this.#buttons(whole);
@@ -300,16 +341,18 @@ export class Together {
     const people = alike.reduce((total, other) => total + counts[other], 0);
     const can = alike.filter((other) => cells.counts(other)).reduce((total, other) => total + counts[other], 0);
     const { did } = this.#answer;
-    const row = people < FEWEST_PEOPLE
-      ? `Only ${number(people)} started out like that here. Fewer than ${FEWEST_PEOPLE} are too few for an answer.`
-      : `Of the ${number(people)} who started out like that, ${number(can)} ${did}: ${ofHundred(can / people)} of 100.`;
+    const row =
+      people < FEWEST_PEOPLE
+        ? `Only ${number(people)} started out like that here. Fewer than ${FEWEST_PEOPLE} are too few for an answer.`
+        : `Of the ${number(people)} who started out like that, ${number(can)} ${did}: ${ofHundred(can / people)} of 100.`;
     return { big: who, lines: [story, ...(people === 0 ? [] : [row])] };
   }
 
   /** What the main page would say of everyone if this region were all there is. */
   get #answer() {
     const { question, layout } = this.question;
-    const answer = answerFrom(layout, this.#counts), { everyone } = answer;
+    const answer = answerFrom(layout, this.#counts),
+      { everyone } = answer;
     const { did } = sayAnswer(question, { ...answer, about: {}, regions: { answered: 1, asked: 1, leftOut: [] } });
     return { figure: sayFigure(everyone), did, people: everyone.people, can: everyone.can };
   }
@@ -326,10 +369,13 @@ export class Together {
     }
     if (this.#seen) {
       const out = all - settled;
-      return [`${out === 1 ? "One desk is" : `${out} desks are`} out, and the sum is noise again. It is the same with any of them. Press a person to try.`];
+      return [
+        `${out === 1 ? "One desk is" : `${out} desks are`} out, and the sum is noise again. It is the same with any of them. Press a person to try.`,
+      ];
     }
     if (this.#without.size > 0) return [`${settled} of ${all} desks in ${where} are in. ${this.#sayWithout()}`];
-    if (settled === 0) return [`The ${all} desks in ${where} each hold a table. Every table is hidden: on its own, it is noise.`];
+    if (settled === 0)
+      return [`The ${all} desks in ${where} each hold a table. Every table is hidden: on its own, it is noise.`];
     if (settled === 1) return [`1 of ${all} desks in ${where} is in. This is its whole table, and it is noise.`];
     if (settled === all - 1) return [`${settled} of ${all} desks are in. One is missing, and the sum is still noise.`];
     return [`${settled} of ${all} desks in ${where} are in. Added up, their tables are still noise.`];
@@ -337,15 +383,22 @@ export class Together {
 
   /** Which desks are not in the sum although they were asked, and what that means. */
   #sayWithout() {
-    const [desk] = [...this.#without].slice(-1), { name } = this.#desks[desk];
-    if (this.#without.size > 1) return `${this.#without.size} desks did not send the table that fits, the last of them ${name}. Without them the noise stays.`;
-    const what = this.#sent.get(desk) === "other" ? "sent another table than its region has for it, so it is not used" : "did not send its table";
+    const [desk] = [...this.#without].slice(-1),
+      { name } = this.#desks[desk];
+    if (this.#without.size > 1)
+      return `${this.#without.size} desks did not send the table that fits, the last of them ${name}. Without them the noise stays.`;
+    const what =
+      this.#sent.get(desk) === "other"
+        ? "sent another table than its region has for it, so it is not used"
+        : "did not send its table";
     return `${name} ${what}. Without it the noise stays.`;
   }
 
   /** Where the tables in the sum come from, with a link to the desk whose table came last. The link stays the same one: somebody may be on it. */
   #sayWhere(settled) {
-    const { asked } = this.#parts, [words, link] = asked.children, desk = this.#joined.findLast((one) => this.#sum.wants(one)) ?? 0;
+    const { asked } = this.#parts,
+      [words, link] = asked.children,
+      desk = this.#joined.findLast((one) => this.#sum.wants(one)) ?? 0;
     asked.hidden = settled === 0;
     words.textContent = `${settled === 1 ? "It was asked" : `Each of the ${settled} was asked`} at its own address.`;
     link.textContent = settled === 1 ? "Open its page" : "Open the page of the last one";
@@ -355,7 +408,18 @@ export class Together {
   #buttons(whole) {
     const { next, more, desks } = this.#parts;
     const missing = this.#missing.length;
-    relabel(next, whole ? "Take one away" : this.#seen ? "Put it back" : this.#without.size > 0 && missing === this.#without.size ? "Ask again" : missing < 2 ? "Add the last desk" : "Add the next desk");
+    relabel(
+      next,
+      whole
+        ? "Take one away"
+        : this.#seen
+          ? "Put it back"
+          : this.#without.size > 0 && missing === this.#without.size
+            ? "Ask again"
+            : missing < 2
+              ? "Add the last desk"
+              : "Add the next desk",
+    );
     relabel(more, this.#seen ? "Start again" : "All but the last");
     const goes = !this.#seen && missing < 3;
     if (goes && document.activeElement === more) next.focus({ preventScroll: true });
@@ -365,22 +429,32 @@ export class Together {
 
   /** Every person is a button. The hospital's name shows only when someone points at them. */
   #people() {
-    fill(this.#parts.desks, this.#desks.map(({ name }, desk) => {
-      const show = () => {
-        const { x, y } = this.#at.desks[desk];
-        const { w, h } = this.#at.room;
-        const what = this.#wants(desk) ? "In the sum. Press to take it out." : "Not in the sum. Press to add it.";
-        this.#tag.show({ x: x - w / 2, y: y - h + 14, w, h: h - 8 }, name, [what]);
-      };
-      return el("li", {}, el("button", {
-        type: "button",
-        "aria-label": name,
-        onclick: () => { this.#move([desk], !this.#wants(desk)); this.#tag.hide(); },
-        onpointerenter: (event) => event.pointerType === "mouse" && show(),
-        onpointerleave: () => this.#tag.hide(),
-        onfocus: (event) => event.target.matches(":focus-visible") && show(),
-        onblur: () => this.#tag.hide(),
-      }));
-    }));
+    fill(
+      this.#parts.desks,
+      this.#desks.map(({ name }, desk) => {
+        const show = () => {
+          const { x, y } = this.#at.desks[desk];
+          const { w, h } = this.#at.room;
+          const what = this.#wants(desk) ? "In the sum. Press to take it out." : "Not in the sum. Press to add it.";
+          this.#tag.show({ x: x - w / 2, y: y - h + 14, w, h: h - 8 }, name, [what]);
+        };
+        return el(
+          "li",
+          {},
+          el("button", {
+            type: "button",
+            "aria-label": name,
+            onclick: () => {
+              this.#move([desk], !this.#wants(desk));
+              this.#tag.hide();
+            },
+            onpointerenter: (event) => event.pointerType === "mouse" && show(),
+            onpointerleave: () => this.#tag.hide(),
+            onfocus: (event) => event.target.matches(":focus-visible") && show(),
+            onblur: () => this.#tag.hide(),
+          }),
+        );
+      }),
+    );
   }
 }

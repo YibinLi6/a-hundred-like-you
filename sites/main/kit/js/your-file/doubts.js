@@ -10,7 +10,8 @@ const CODE = /^(9+|8+|7+|9[678]|-1|-(9+|8+|7+))$/;
 /** So many of 100 people have to have a number in the column, so that it is one of numbers. */
 const MOSTLY = 80;
 /** A number that only so many people have is odd if it lies far away from at least so many others: an age of 169. */
-const FEW = 2, ENOUGH = 10;
+const FEW = 2,
+  ENOUGH = 10;
 
 const total = (values) => values.reduce((sum, { people }) => sum + people, 0);
 
@@ -25,23 +26,32 @@ const total = (values) => values.reduce((sum, { people }) => sum + people, 0);
  */
 export function doubtsIn({ said }, partner = null) {
   if (!said) return []; // names, dates or case numbers
-  const answers = said.filter(({ text }) => !isNoAnswer(text)), isHere = new Set(answers.map(({ text }) => text));
+  const answers = said.filter(({ text }) => !isNoAnswer(text)),
+    isHere = new Set(answers.map(({ text }) => text));
   const all = new Map(answers.map(({ text, people }) => [text, people]));
-  for (const { text, people } of partner?.said ?? []) if (!isNoAnswer(text)) all.set(text, (all.get(text) ?? 0) + people);
-  const codes = codesIn(answers), slips = slipsIn([...all].map(([text, people]) => ({ text, people }))).filter(({ text }) => isHere.has(text));
+  for (const { text, people } of partner?.said ?? [])
+    if (!isNoAnswer(text)) all.set(text, (all.get(text) ?? 0) + people);
+  const codes = codesIn(answers),
+    slips = slipsIn([...all].map(([text, people]) => ({ text, people }))).filter(({ text }) => isHere.has(text));
   const peopleOf = (text) => answers.find((answer) => answer.text === text).people;
   return [...codes, ...slips.map(({ text, meant }) => ({ text, people: peopleOf(text), meant }))];
 }
 
 function codesIn(answers) {
-  const numbers = answers.filter(({ text }) => NUMBER.test(text)).sort((one, other) => valueOf(one.text) - valueOf(other.text));
+  const numbers = answers
+    .filter(({ text }) => NUMBER.test(text))
+    .sort((one, other) => valueOf(one.text) - valueOf(other.text));
   if (numbers.length < 3 || total(numbers) * 100 < total(answers) * MOSTLY) return [];
-  const below = numbers.filter(({ text }) => valueOf(text) < 0), found = below.length <= FEW && below.every(({ text }) => CODE.test(text)) ? below : [];
+  const below = numbers.filter(({ text }) => valueOf(text) < 0),
+    found = below.length <= FEW && below.every(({ text }) => CODE.test(text)) ? below : [];
   const scale = numbers.filter((number) => !below.includes(number));
   // 8 and 9 can both be such numbers. So they go together, from the first one that lies apart.
-  const from = scale.findIndex((_, i) => scale.slice(i).every(({ text }) => CODE.test(text)) && isApart(scale, i, 1 / 3));
+  const from = scale.findIndex(
+    (_, i) => scale.slice(i).every(({ text }) => CODE.test(text)) && isApart(scale, i, 1 / 3),
+  );
   if (from >= 0) found.push(...scale.slice(from));
-  else if (scale.length > ENOUGH && scale.at(-1).people <= FEW && isApart(scale, scale.length - 1, 1 / 2)) found.push(scale.at(-1));
+  else if (scale.length > ENOUGH && scale.at(-1).people <= FEW && isApart(scale, scale.length - 1, 1 / 2))
+    found.push(scale.at(-1));
   return found.map(({ text, people }) => ({ text, people, meant: "" }));
 }
 

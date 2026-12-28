@@ -46,9 +46,22 @@ export const GUIDE_WORDS = {
 };
 
 /** What went wrong with an AI and may be over in a moment. The same words can go again. */
-const PASSING = new Set(["relay-busy", "relay-no-answer", "relay-unavailable", "relay-unreachable", "provider", "offline", "limit", "time", "empty", "files", "unknown"]);
+const PASSING = new Set([
+  "relay-busy",
+  "relay-no-answer",
+  "relay-unavailable",
+  "relay-unreachable",
+  "provider",
+  "offline",
+  "limit",
+  "time",
+  "empty",
+  "files",
+  "unknown",
+]);
 /** After so many milliseconds somebody who waits hears what for, and later that it takes a while. */
-const SOON = 200, SLOW = 9000;
+const SOON = 200,
+  SLOW = 9000;
 /** In a narrower message box, with its button, there is no room for all of `box`. In pixels. */
 const NARROW = 510;
 
@@ -66,8 +79,26 @@ const NARROW = 510;
  * ready    a promise that settles when the agents have loaded. What is sent before that waits for it
  * quiet    () => whether the page itself tells a screen reader just now that the guide is at work
  */
-export function mountGuide(element, { agents, words = {}, card = () => null, waysOn = () => null, onTurn = () => {}, head = null, asks = null, ready = null, quiet = () => false }) {
-  const say = { ...GUIDE_WORDS, ...words, who: { ...GUIDE_WORDS.who, ...words.who }, doing: { ...GUIDE_WORDS.doing, ...words.doing } };
+export function mountGuide(
+  element,
+  {
+    agents,
+    words = {},
+    card = () => null,
+    waysOn = () => null,
+    onTurn = () => {},
+    head = null,
+    asks = null,
+    ready = null,
+    quiet = () => false,
+  },
+) {
+  const say = {
+    ...GUIDE_WORDS,
+    ...words,
+    who: { ...GUIDE_WORDS.who, ...words.who },
+    doing: { ...GUIDE_WORDS.doing, ...words.doing },
+  };
   const id = element.id || "guide";
 
   const along = el("span", { class: "along" }); // runs along the edge for a moment whenever somebody starts on something
@@ -78,12 +109,37 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
   const why = el("p", { class: "why", hidden: true });
   const more = el("div", { class: "more-ways" });
   const all = el("button", { class: "words", type: "button", onClick: openAll }, say.all);
-  const hide = el("button", { class: "words", type: "button", onClick: () => { hush(); call(); } }, say.hide);
+  const hide = el(
+    "button",
+    {
+      class: "words",
+      type: "button",
+      onClick: () => {
+        hush();
+        call();
+      },
+    },
+    say.hide,
+  );
   const spoken = el("div", {}, wrote, before, doing, line, why, more);
   const calls = el("div", { class: "to-call", hidden: true });
-  const caption = el("div", { class: "caption", hidden: true }, spoken, el("div", { class: "caption-ways" }, all, hide));
+  const caption = el(
+    "div",
+    { class: "caption", hidden: true },
+    spoken,
+    el("div", { class: "caption-ways" }, all, hide),
+  );
   const step = el("div", { class: "guide-step", hidden: true });
-  const box = el("textarea", { id: `${id}-box`, rows: 1, maxlength: 2000, dir: "auto", autocomplete: "off", enterkeyhint: "send", placeholder: say.box, dataset: { agentCheck: "input" } });
+  const box = el("textarea", {
+    id: `${id}-box`,
+    rows: 1,
+    maxlength: 2000,
+    dir: "auto",
+    autocomplete: "off",
+    enterkeyhint: "send",
+    placeholder: say.box,
+    dataset: { agentCheck: "input" },
+  });
   const button = el("button", { class: "btn", type: "submit", dataset: { agentCheck: "send" } }, say.send);
   const form = el("form", { method: "dialog" }, el("label", { class: "ears", for: box.id }, say.box), box, button);
   element.classList.add("guide", "floor");
@@ -164,11 +220,14 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
   // A caption never covers more of the page than a few lines (--caption-lines), or a third of the window where
   // that keeps a sentence whole. What does not fit is one tap away. But where somebody is told to call for help,
   // every number stands there at once: on a button above, or the words are not cut.
-  let said = [], shown = [], isWhole = false; // the parts that stand there, and what they look like
+  let said = [],
+    shown = [],
+    isWhole = false; // the parts that stand there, and what they look like
 
   function fit() {
     fill(line, shown);
-    const help = callsForHelp(line.textContent), hasNumbers = Boolean(before.firstChild);
+    const help = callsForHelp(line.textContent),
+      hasNumbers = Boolean(before.firstChild);
     caption.classList.toggle("in-full", isWhole || help);
     wrote.hidden = help || !wrote.firstChild; // nothing takes room from that, and nobody has to read once more what is wrong
     putStep();
@@ -190,7 +249,8 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
   }
 
   function cut(extra) {
-    const style = getComputedStyle(line), most = parseFloat(style.lineHeight) * (Number(style.getPropertyValue("--caption-lines")) || 2) + 2;
+    const style = getComputedStyle(line),
+      most = parseFloat(style.lineHeight) * (Number(style.getPropertyValue("--caption-lines")) || 2) + 2;
     const isShared = spoken.offsetHeight > 0; // otherwise each part has a place of its own in the caption (ui.css)
     const high = () => (isShared ? spoken.offsetHeight - (line.offsetTop - spoken.offsetTop) : line.offsetHeight);
     if (high() <= most) return;
@@ -200,7 +260,8 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
     }
     const pieces = inWords(shown);
     const rest = el("button", { type: "button", onClick: openAll }, say.more);
-    let fits = 0, tooMany = pieces.length;
+    let fits = 0,
+      tooMany = pieces.length;
     while (tooMany - fits > 1) {
       const some = Math.floor((fits + tooMany) / 2);
       fill(line, pieces.slice(0, some), "… ", rest);
@@ -208,12 +269,15 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
       else tooMany = some;
     }
     const put = (count) => fill(line, count < pieces.length ? [pieces.slice(0, count), rest] : shown);
-    const words = pieces.map((piece) => piece.textContent ?? piece), longest = () => cutAt(words, fits, (count) => {
-      put(count);
-      return element.offsetHeight <= document.documentElement.clientHeight / 3;
-    });
+    const words = pieces.map((piece) => piece.textContent ?? piece),
+      longest = () =>
+        cutAt(words, fits, (count) => {
+          put(count);
+          return element.offsetHeight <= document.documentElement.clientHeight / 3;
+        });
     let end = longest();
-    if (end < pieces.length && !wrote.hidden) { // the visitor knows their own words, so these give way before a sentence of the guide does
+    if (end < pieces.length && !wrote.hidden) {
+      // the visitor knows their own words, so these give way before a sentence of the guide does
       wrote.hidden = true;
       const without = longest();
       if (without > end) end = without;
@@ -221,7 +285,8 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
     }
     if (end === pieces.length || endsSentence(words[end - 1])) return put(end);
     const kept = pieces.slice(0, end);
-    const last = kept.at(-1), bare = (text) => text.replace(/[\s.,;:(，、；：（]+$/, "");
+    const last = kept.at(-1),
+      bare = (text) => text.replace(/[\s.,;:(，、；：（]+$/, "");
     if (last && !last.nodeType) kept.splice(-1, 1, last.changed?.(bare) ?? bare(last)); // words in another language are a sentence of their own
     fill(line, kept, "… ", rest);
   }
@@ -281,8 +346,12 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
     }
   });
   // This stands ready behind the question whether it may go out.
-  agents.on("ask-partner", ({ site, request }) => { if (!allowed) working(say.asking(site, request)); });
-  agents.on("partner-reply", ({ declined }) => { if (declined) working(say.declined); });
+  agents.on("ask-partner", ({ site, request }) => {
+    if (!allowed) working(say.asking(site, request));
+  });
+  agents.on("partner-reply", ({ declined }) => {
+    if (declined) working(say.declined);
+  });
   agents.on("change", ({ busy }) => {
     if (busy === undefined) return;
     atWork.clear();
@@ -300,8 +369,11 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
 
   // --- The message box ----------------------------------------------------------------------------
 
-  let loading = ready, held = null; // the message that waits for the agents
-  ready?.finally(() => { loading = held = null; });
+  let loading = ready,
+    held = null; // the message that waits for the agents
+  ready?.finally(() => {
+    loading = held = null;
+  });
 
   let allowed = false; // true while something is on its way that the visitor has read before
 
@@ -324,7 +396,10 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
     fill(wrote, text && t`You: ${el("q", { dir: "auto", lang: langOf(text) }, text)}`);
   }
 
-  async function sendNow(text, { with: sendWith = (words, options) => agents.send(words, options), saying = "", byButton = false } = {}) {
+  async function sendNow(
+    text,
+    { with: sendWith = (words, options) => agents.send(words, options), saying = "", byButton = false } = {},
+  ) {
     const news = saying || say.doing.guide;
     const begin = () => {
       working(news);
@@ -337,16 +412,28 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
     else if (!agents.busy) slow = setTimeout(begin, SOON);
     allowed = Boolean(saying);
     let ours = shown; // what this message has put there, or has found there
-    const turn = await sendWith(text, { byButton, onCaption: (parts) => { show(parts); ours = shown; } });
+    const turn = await sendWith(text, {
+      byButton,
+      onCaption: (parts) => {
+        show(parts);
+        ours = shown;
+      },
+    });
     allowed = false;
     // A stopped one takes that away again, and not what the page has said meanwhile, such as "The AI is off."
     if (turn.stopped && (shown === ours || !doing.hidden)) hush();
     else if (turn.error) {
-      const again = PASSING.has(turn.error.code) && el("button", { class: "btn small", type: "button", onClick: () => send(text, { with: sendWith, saying, byButton }) }, say.again);
+      const again =
+        PASSING.has(turn.error.code) &&
+        el(
+          "button",
+          { class: "btn small", type: "button", onClick: () => send(text, { with: sendWith, saying, byButton }) },
+          say.again,
+        );
       show(turn.parts, { ways: [again, waysOn(turn)] });
       if (!again && !turn.ok && !turn.byWords) putBack(text);
     }
-    return await onTurn(turn, text) ?? turn;
+    return (await onTurn(turn, text)) ?? turn;
   }
 
   /** Nothing came of these words, so they stand in the box again, to be changed and sent once more. */
@@ -373,7 +460,9 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
     if (held) return;
     box.value = "";
     fitToText(box);
-    send(text).then(({ stopped }) => { if (stopped) putBack(text); });
+    send(text).then(({ stopped }) => {
+      if (stopped) putBack(text);
+    });
   });
 
   // --- Everything said so far ---------------------------------------------------------------------
@@ -382,11 +471,32 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
 
   function drawAll() {
     const time = (at) => moment(new Date(at), { hour: "2-digit", minute: "2-digit" });
-    fill(everything.body, agents.transcript.length === 0
-      ? el("p", { class: "t-lead" }, say.nothing)
-      : el("ol", { class: "talk" }, agents.transcript.map(({ who, at, text, parts }) => el("li", { class: `by-${who}` },
-        el("p", { class: "talk-who" }, say.who[who], " ", el("time", { datetime: at }, time(at))),
-        el("div", {}, el("p", { dir: "auto", lang: text && langOf(text) }, text ?? nodesOf(inTheirLanguage(parts), { card })), parts && whyOf(parts) && el("p", { class: "why" }, whyOf(parts)))))));
+    fill(
+      everything.body,
+      agents.transcript.length === 0
+        ? el("p", { class: "t-lead" }, say.nothing)
+        : el(
+            "ol",
+            { class: "talk" },
+            agents.transcript.map(({ who, at, text, parts }) =>
+              el(
+                "li",
+                { class: `by-${who}` },
+                el("p", { class: "talk-who" }, say.who[who], " ", el("time", { datetime: at }, time(at))),
+                el(
+                  "div",
+                  {},
+                  el(
+                    "p",
+                    { dir: "auto", lang: text && langOf(text) },
+                    text ?? nodesOf(inTheirLanguage(parts), { card }),
+                  ),
+                  parts && whyOf(parts) && el("p", { class: "why" }, whyOf(parts)),
+                ),
+              ),
+            ),
+          ),
+    );
   }
 
   function openAll() {
@@ -396,7 +506,9 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
   }
 
   // A link in the list leads to something on the page below it.
-  everything.body.addEventListener("click", (event) => { if (event.target.closest("a")) everything.close(); });
+  everything.body.addEventListener("click", (event) => {
+    if (event.target.closest("a")) everything.close();
+  });
 
   return {
     element,

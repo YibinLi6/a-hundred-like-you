@@ -10,11 +10,18 @@ const { ask } = await openBridge("recovery");
 const { callsForHelp } = await load("shared/agents/help.js");
 const cards = ({ replies }) => replies.map((reply) => /#(H\d+)\)\.$/.exec(reply)?.[1]);
 
-const STORY = "I am writing for a client of ours. She has type 2 diabetes and a bad left knee, she can barely kneel down, she fell last winter, and her husband died in May. The operation is booked for 12 January. She wants to get back to church, where she needs to kneel, and to her allotment, and she would like to sleep through the night again.";
+const STORY =
+  "I am writing for a client of ours. She has type 2 diabetes and a bad left knee, she can barely kneel down, she fell last winter, and her husband died in May. The operation is booked for 12 January. She wants to get back to church, where she needs to kneel, and to her allotment, and she would like to sleep through the night again.";
 
 test("a letter gets the card on its question, and not on everything in it", async () => {
-  assert.deepEqual(cards(await ask(`${STORY} When can she drive again?`)), cards(await ask("When can she drive again after a new knee?")));
-  assert.deepEqual(cards(await ask(`${"She has told us a lot. ".repeat(160)} When can she drive again after a new knee?`)), ["H19"]);
+  assert.deepEqual(
+    cards(await ask(`${STORY} When can she drive again?`)),
+    cards(await ask("When can she drive again after a new knee?")),
+  );
+  assert.deepEqual(
+    cards(await ask(`${"She has told us a lot. ".repeat(160)} When can she drive again after a new knee?`)),
+    ["H19"],
+  );
 });
 
 test("a question that points back to the story still finds its card", async () => {
@@ -28,7 +35,10 @@ test("a danger is seen anywhere in a letter, and a question about the desk stays
 });
 
 test("the joint may stand in the story alone", async () => {
-  for (const [joint, isTheirs] of [["hip", true], ["knee", false]]) {
+  for (const [joint, isTheirs] of [
+    ["hip", true],
+    ["knee", false],
+  ]) {
     const found = cards(await ask(`${STORY.replace("knee", joint)} May she cross her legs after the operation?`));
     assert.equal(found.includes("H16"), isTheirs, `${joint}: ${found}`); // the card on what to avoid with a new hip
   }

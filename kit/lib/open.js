@@ -19,7 +19,11 @@ export function webReader(address) {
     const url = new URL(file, base);
     let response;
     try {
-      response = await fetch(url, { credentials: "omit", referrerPolicy: "no-referrer", signal: AbortSignal.timeout(PATIENCE) });
+      response = await fetch(url, {
+        credentials: "omit",
+        referrerPolicy: "no-referrer",
+        signal: AbortSignal.timeout(PATIENCE),
+      });
       if (response.ok) return new Uint8Array(await response.arrayBuffer());
     } catch {
       throw new PlainError(`${url} does not answer. Check the address and your connection.`);
@@ -42,7 +46,9 @@ export function webReader(address) {
 export async function openRegion(read, options = {}) {
   const bytes = await read("region.json");
   if ("pinned" in options && (await sha256(bytes)) !== options.pinned) {
-    throw new PlainError("region.json is not the one that was published. It may have been changed since, on purpose or not.");
+    throw new PlainError(
+      "region.json is not the one that was published. It may have been changed since, on purpose or not.",
+    );
   }
   const region = parseFile(toText(bytes), "region.json");
   await checkRegionFile(region);
@@ -58,12 +64,16 @@ async function totalOf(id, read, region, catalogue) {
   const layout = layoutOf(catalogue, question);
   const file = `bundles/${id}.bin`;
   const pinned = region.bundles[id]?.bin;
-  if (!pinned) throw new PlainError(`region.json has no hash for ${file}, so nobody can tell whether it is the right one.`);
+  if (!pinned)
+    throw new PlainError(`region.json has no hash for ${file}, so nobody can tell whether it is the right one.`);
   const bundle = await read(file);
-  if ((await sha256(bundle)) !== pinned) throw new PlainError(`${file} is not the one that region.json names. It may be cut short, out of date or changed.`);
+  if ((await sha256(bundle)) !== pinned)
+    throw new PlainError(`${file} is not the one that region.json names. It may be cut short, out of date or changed.`);
   const counts = toCounts(addUp(partsOf(bundle, region.desks.length, layout.size).map(fromTableFile)));
   if (!canBeCounts(counts, region.noise)) {
-    throw new PlainError(`The sum for "${id}" makes no sense, so the random numbers did not cancel. At least one desk published something else than it should have.`);
+    throw new PlainError(
+      `The sum for "${id}" makes no sense, so the random numbers did not cancel. At least one desk published something else than it should have.`,
+    );
   }
   return { question, layout, counts };
 }

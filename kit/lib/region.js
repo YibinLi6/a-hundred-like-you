@@ -32,9 +32,13 @@ export async function checkRoster(roster, what = "The roster") {
   await checkFields(roster, ["id", "name", "epoch", "catalogue", "noise"], what);
   const desks = listOf(roster, "desks", what);
   if (desks.length < FEWEST_DESKS) {
-    throw new PlainError(`A region needs at least ${FEWEST_DESKS} desks, and this list has ${desks.length}. With two, each could work out the other's answers by taking its own away from the total.`);
+    throw new PlainError(
+      `A region needs at least ${FEWEST_DESKS} desks, and this list has ${desks.length}. With two, each could work out the other's answers by taking its own away from the total.`,
+    );
   }
-  await checkEach(desks, (desk, i) => checkFields(desk, ["code", "name", "agree", "sign"], `Desk ${i + 1} in ${what.replace(/^The /, "the ")}`));
+  await checkEach(desks, (desk, i) =>
+    checkFields(desk, ["code", "name", "agree", "sign"], `Desk ${i + 1} in ${what.replace(/^The /, "the ")}`),
+  );
   checkDifferent(desks);
 }
 
@@ -43,20 +47,27 @@ export async function checkRoster(roster, what = "The roster") {
  * but zeros in its hidden table, so for that question nobody can hide behind it.
  */
 export function checkLeftOut({ desks }, { questions }) {
-  const countingAt = new Map(questions.map((question) => [question, desks.filter(({ code }) => !leavesOut(question, code))]));
+  const countingAt = new Map(
+    questions.map((question) => [question, desks.filter(({ code }) => !leavesOut(question, code))]),
+  );
   const named = (some) => listed(some.map(({ name, code }) => `${name} (${code})`));
   for (const [{ id }, counting] of countingAt) {
     if (counting.length === 0 || counting.length >= FEWEST_DESKS) continue;
-    throw new PlainError(`The question "${id}" counts only ${counting.length} of ${desks.length} desks: ${named(counting)}. The total of one desk is its own table, and with two, each could work out the other's. Leave the others out as well, or drop the question, in "leaveOut" in the catalogue.`);
+    throw new PlainError(
+      `The question "${id}" counts only ${counting.length} of ${desks.length} desks: ${named(counting)}. The total of one desk is its own table, and with two, each could work out the other's. Leave the others out as well, or drop the question, in "leaveOut" in the catalogue.`,
+    );
   }
   // Two totals of the same answers differ only by the desks that one of them leaves out.
   const first = new Map();
   for (const [question, counting] of countingAt) {
-    const answers = JSON.stringify([question.joint, question.after]), other = first.get(answers);
+    const answers = JSON.stringify([question.joint, question.after]),
+      other = first.get(answers);
     if (!other) first.set(answers, question);
     const left = other ? desks.filter((desk) => counting.includes(desk) !== countingAt.get(other).includes(desk)) : [];
     if (left.length === 0) continue;
-    throw new PlainError(`The questions "${other.id}" and "${question.id}" count the same answers, but not at the same desks. Whoever takes one total away from the other has what only one of them counts, the answers from ${named(left)}. Let "leaveOut" in the catalogue name the same desks for both, or drop one of the questions.`);
+    throw new PlainError(
+      `The questions "${other.id}" and "${question.id}" count the same answers, but not at the same desks. Whoever takes one total away from the other has what only one of them counts, the answers from ${named(left)}. Let "leaveOut" in the catalogue name the same desks for both, or drop one of the questions.`,
+    );
   }
 }
 
@@ -64,8 +75,12 @@ export function checkLeftOut({ desks }, { questions }) {
 export async function checkRegionFile(region) {
   await checkRoster(region, "region.json");
   await checkEach(region.desks, (desk) => checkFields(desk, ["sha256"], `The entry of ${desk.name} in region.json`));
-  await checkEach(extraFiles(region), ({ desk, file, hash }) => checkFields({ file, sha256: hash }, ["file", "sha256"], `The entry of ${desk.name} in region.json`));
-  await checkEach(byQuestion(region, "bundles", "region.json"), ([id, hashes]) => checkFields(hashes, ["bin", "json"], `The entry of "${id}" in region.json`));
+  await checkEach(extraFiles(region), ({ desk, file, hash }) =>
+    checkFields({ file, sha256: hash }, ["file", "sha256"], `The entry of ${desk.name} in region.json`),
+  );
+  await checkEach(byQuestion(region, "bundles", "region.json"), ([id, hashes]) =>
+    checkFields(hashes, ["bin", "json"], `The entry of "${id}" in region.json`),
+  );
 }
 
 /**
@@ -74,12 +89,19 @@ export async function checkRegionFile(region) {
  *
  * :return: a list of { desk, file, hash }
  */
-export const extraFiles = ({ desks }) => desks.flatMap((desk) => Object.entries(desk.extra ?? {}).map(([file, hash]) => ({ desk, file, hash })));
+export const extraFiles = ({ desks }) =>
+  desks.flatMap((desk) => Object.entries(desk.extra ?? {}).map(([file, hash]) => ({ desk, file, hash })));
 
 /** Makes sure that desk.json is sound: what a desk says about itself, and the hash of each of its tables. */
 export async function checkStatement(statement) {
-  await checkFields(statement, ["code", "name", "statement", "region", "epoch", "catalogue", "roster", "noise", "agree", "sign", "own"], "desk.json");
-  await checkEach(byQuestion(statement, "tables", "desk.json"), ([id, sha]) => checkFields({ sha256: sha }, ["sha256"], `The entry of "${id}" in desk.json`));
+  await checkFields(
+    statement,
+    ["code", "name", "statement", "region", "epoch", "catalogue", "roster", "noise", "agree", "sign", "own"],
+    "desk.json",
+  );
+  await checkEach(byQuestion(statement, "tables", "desk.json"), ([id, sha]) =>
+    checkFields({ sha256: sha }, ["sha256"], `The entry of "${id}" in desk.json`),
+  );
 }
 
 /** Makes sure that epoch.json is sound: a site's list of regions, with the hash of each region.json. */
@@ -98,7 +120,12 @@ export async function checkEpoch(epoch) {
 function checkDifferent(desks) {
   const seen = new Map();
   for (const { code, name, agree, sign } of desks) {
-    for (const [what, mark] of [["code", folderOf(code)], ["name", name.normalize("NFKC").toLowerCase()], ["keys", agree], ["keys", sign]]) {
+    for (const [what, mark] of [
+      ["code", folderOf(code)],
+      ["name", name.normalize("NFKC").toLowerCase()],
+      ["keys", agree],
+      ["keys", sign],
+    ]) {
       const same = seen.get(`${what} ${mark}`);
       if (same) throw new PlainError(`${name} (${code}) and ${same} have the same ${what}. Every desk needs its own.`);
       seen.set(`${what} ${mark}`, `${name} (${code})`);
@@ -122,7 +149,9 @@ function listOf(file, field, what) {
 function byQuestion(file, field, what) {
   const entries = Object.entries(file[field] ?? {});
   if (entries.length > 0 && entries.every(([id]) => isId(id))) return entries;
-  throw new PlainError(`${what} has no proper list of "${field}", with one entry for each question. Do not use this file. Ask for a new one.`);
+  throw new PlainError(
+    `${what} has no proper list of "${field}", with one entry for each question. Do not use this file. Ask for a new one.`,
+  );
 }
 
 /**

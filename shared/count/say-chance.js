@@ -4,7 +4,8 @@
 import { capital, inEnglish, t, together } from "../ui/translate.js";
 
 /** Goes once with the first range, where it is about people who started out alike. */
-export const WHAT_IS_USUAL = "What is usual comes from everybody across England who gave the same answers before the operation.";
+export const WHAT_IS_USUAL =
+  "What is usual comes from everybody across England who gave the same answers before the operation.";
 /** Goes where a page says how it compares. */
 export const WHAT_THE_RANGE_IS = "The range is where chance alone puts 95 of 100 hospitals with this many answers.";
 
@@ -36,7 +37,9 @@ export const rangeOf = ({ traits }, { low, high }) => ({
  *     chance alone, most hospitals with this many answers would get 24 to 36, so 30 is nothing unusual."
  */
 export function chanceOf(question, of100, { usual, low, high, where, maybeTheForm = false }, desks) {
-  const here = shareOf(of100), middle = question.traits.length > 0 ? t`${inside(usual)} would be usual` : t`${inside(usual)} is usual across England`;
+  const here = shareOf(of100),
+    middle =
+      question.traits.length > 0 ? t`${inside(usual)} would be usual` : t`${inside(usual)} is usual across England`;
   return {
     ...rangeOf(question, { low, high }),
     sentence: {

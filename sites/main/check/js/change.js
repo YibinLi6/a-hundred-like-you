@@ -20,7 +20,14 @@ import { capital, sayNobody, sayOthers, sayRegions, theRegion } from "./words.js
 
 /** The first desk shown. Any of the others can be chosen. */
 const FIRST_REGION = "london";
-const COLOURS = { ground: "#8F1D22", ink: "#FFF6E0", accent: "#F9C22E", quiet: "#6B1217", shade: SCENES.chair.shade, wear: ["#FFF6E0", "#F9C22E", "#F4A9BC", "#1D1B2E"] };
+const COLOURS = {
+  ground: "#8F1D22",
+  ink: "#FFF6E0",
+  accent: "#F9C22E",
+  quiet: "#6B1217",
+  shade: SCENES.chair.shade,
+  wear: ["#FFF6E0", "#F9C22E", "#F4A9BC", "#1D1B2E"],
+};
 /** All that stands on a large screen besides the squares, in pixels at the normal text size. */
 const AROUND = 610;
 const FIGURE = { width: 96, height: 150, size: 128 };
@@ -55,9 +62,15 @@ export class Change {
       ...find(section, ["status", "change", "desk", "squares", "grid", "number", "before", "now", "nine", "aloud"]),
       ...find(prints, ["published", "found"]),
     ]);
-    this.#grid = new Grid(this.#parts.grid, { show: (_, words) => fill(this.#parts.number, words), hide: () => fill(this.#parts.number, this.#sayNumber()) }, (cell) => this.#press(cell));
+    this.#grid = new Grid(
+      this.#parts.grid,
+      { show: (_, words) => fill(this.#parts.number, words), hide: () => fill(this.#parts.number, this.#sayNumber()) },
+      (cell) => this.#press(cell),
+    );
     this.#parts.change.addEventListener("click", () => this.#press(this.#changed ?? this.#any()));
-    this.#parts.desk.addEventListener("change", async () => { if (await this.#choose(this.#parts.desk.value)) this.#speak(); });
+    this.#parts.desk.addEventListener("change", async () => {
+      if (await this.#choose(this.#parts.desk.value)) this.#speak();
+    });
     watch(this.#parts.squares, () => this.#fit());
     addEventListener("resize", () => this.#fit()); // the squares also depend on the window's height
   }
@@ -73,8 +86,18 @@ export class Change {
 
     // Only now is there something to choose from. Whoever chose earlier would choose before anything is here.
     this.#desks = new Map(desks.map((desk) => [desk.code, desk]));
-    fill(this.#parts.desk, this.#published.regions.map(({ id, name }) => el("optgroup", { label: name },
-      desks.filter(({ region }) => region === id).map(({ code, name: desk }) => el("option", { value: code }, desk)))));
+    fill(
+      this.#parts.desk,
+      this.#published.regions.map(({ id, name }) =>
+        el(
+          "optgroup",
+          { label: name },
+          desks
+            .filter(({ region }) => region === id)
+            .map(({ code, name: desk }) => el("option", { value: code }, desk)),
+        ),
+      ),
+    );
     this.#figures();
     await this.#choose((usable.find(({ region }) => region === FIRST_REGION) ?? usable[0]).code);
     if (this.#sorry) this.#speak();
@@ -86,16 +109,22 @@ export class Change {
    */
   #fetch = async (address) => {
     if (!this.#files.has(address)) {
-      this.#files.set(address, fetch(address, { credentials: "omit", referrerPolicy: "no-referrer" }).then(async (response) => {
-        if (!response.ok) throw new Error(`${address} answered ${response.status}`);
-        return new Uint8Array(await response.arrayBuffer());
-      }).catch((error) => {
-        this.#files.delete(address); // so that the next count tries again
-        throw error;
-      }));
+      this.#files.set(
+        address,
+        fetch(address, { credentials: "omit", referrerPolicy: "no-referrer" })
+          .then(async (response) => {
+            if (!response.ok) throw new Error(`${address} answered ${response.status}`);
+            return new Uint8Array(await response.arrayBuffer());
+          })
+          .catch((error) => {
+            this.#files.delete(address); // so that the next count tries again
+            throw error;
+          }),
+      );
     }
     const bytes = (await this.#files.get(address)).slice();
-    if (this.#changed !== null && address === this.#desk.bundle) bytes.set(toTableFile(this.#table), this.#desk.place * bytes.length / this.#desk.of);
+    if (this.#changed !== null && address === this.#desk.bundle)
+      bytes.set(toTableFile(this.#table), (this.#desk.place * bytes.length) / this.#desk.of);
     return new Response(bytes);
   };
 
@@ -129,14 +158,21 @@ export class Change {
     if (turn !== this.#turn) return false;
     if (tables) {
       const place = tables.findIndex((table) => table.code === code);
-      this.#desk = { ...tables[place], region, place, of: tables.length, bundle: `${region.origin}/bundles/${GOAL}.bin` };
+      this.#desk = {
+        ...tables[place],
+        region,
+        place,
+        of: tables.length,
+        bundle: `${region.origin}/bundles/${GOAL}.bin`,
+      };
     } else {
       const before = this.#desk ? `, so this is still the one of ${this.#desk.name}` : "";
       this.#sorry = `The table of ${name} can't be loaded right now${before}. Choose another hospital, or try again in a minute.`;
       fails(change); // a press meanwhile was meant for this one
     }
     desk.value = this.#desk?.code ?? "";
-    if (!this.#desk) { // the page has just opened, and there is none before this one
+    if (!this.#desk) {
+      // the page has just opened, and there is none before this one
       status.textContent = this.#sorry;
       fill(line);
       return true;
@@ -183,9 +219,16 @@ export class Change {
     const size = `${width} ${pitchY}`;
     if (size === this.#size) return;
     this.#size = size;
-    const at = { cells: this.#cells, ...squares({ cells: this.#cells, width, pitchY, strip: 0, unit, dpr: devicePixelRatio }), heads: [] };
+    const at = {
+      cells: this.#cells,
+      ...squares({ cells: this.#cells, width, pitchY, strip: 0, unit, dpr: devicePixelRatio }),
+      heads: [],
+    };
     around.style.height = `${at.field.h}px`;
-    this.#grid.fit(at, "The desk's table. Move from square to square with the arrow keys, and press Enter to add one person.");
+    this.#grid.fit(
+      at,
+      "The desk's table. Move from square to square with the arrow keys, and press Enter to add one person.",
+    );
     this.#draw();
   }
 
@@ -198,7 +241,10 @@ export class Change {
 
   #tell(table) {
     this.#grid.tell(null, (cell) => ({
-      big: cell === this.#changed ? this.#sayNumber() : `This square says ${number(table[cell])}. Press it to add one person.`,
+      big:
+        cell === this.#changed
+          ? this.#sayNumber()
+          : `This square says ${number(table[cell])}. Press it to add one person.`,
       lines: [],
     }));
   }
@@ -212,7 +258,10 @@ export class Change {
 
   /** The regions that can't be reached although nobody changed anything, or "". */
   #sayMissing() {
-    return this.#before.regions.filter(({ ok }) => !ok).map(sayRegion).join(" ");
+    return this.#before.regions
+      .filter(({ ok }) => !ok)
+      .map(sayRegion)
+      .join(" ");
   }
 
   /** Counts again and shows what came out. False if the visitor has gone on meanwhile. */
@@ -235,7 +284,10 @@ export class Change {
 
   /** The two fingerprints. As long as there are none, there is no line for them either. */
   #showPrints(was = "", is = "") {
-    for (const [node, print] of [[this.#parts.published, was], [this.#parts.found, is]]) {
+    for (const [node, print] of [
+      [this.#parts.published, was],
+      [this.#parts.found, is],
+    ]) {
       node.textContent = print;
       node.closest("div").hidden = print === "";
     }
@@ -246,9 +298,15 @@ export class Change {
     const { status, before, now, nine } = this.#parts;
     const out = result.regions.filter(({ ok }) => !ok);
     if (this.#changed === null) {
-      status.textContent = this.#sorry || "What if a desk is wrong, or missing? Press the button, and one person more is added to one square of this desk's table. Or press a square yourself.";
+      status.textContent =
+        this.#sorry ||
+        "What if a desk is wrong, or missing? Press the button, and one person more is added to one square of this desk's table. Or press a square yourself.";
     } else {
-      fill(status, out.map((region) => `${sayRegion(region)} `), `${sayOthers(result.regions.length - out.length)} A missing desk does the same.`);
+      fill(
+        status,
+        out.map((region) => `${sayRegion(region)} `),
+        `${sayOthers(result.regions.length - out.length)} A missing desk does the same.`,
+      );
     }
     fill(before, this.#sayCount(this.#before));
     fill(now, this.#sayCount(result));
@@ -266,13 +324,14 @@ export class Change {
   #speak() {
     const { status, aloud } = this.#parts;
     const isAsPublished = this.#changed === null && !this.#sorry;
-    aloud.textContent = !isAsPublished ? status.textContent
+    aloud.textContent = !isAsPublished
+      ? status.textContent
       : `The number is as published. ${this.#sayMissing() || `${capital(theRegion(this.#desk.region.name))} is in, with the other eight regions.`}`;
   }
 
   /** What the main page would tell our example visitor from these files. */
   async #recount(open) {
-    const count = open ?? await Count.open({ base: SITE.href, fetch: this.#fetch });
+    const count = open ?? (await Count.open({ base: SITE.href, fetch: this.#fetch }));
     const { regions } = await count.table(GOAL);
     const { steps, chosen, everyone } = count.answer(GOAL, VISITOR);
     const group = steps[chosen] ?? everyone;
@@ -282,19 +341,44 @@ export class Change {
   #sayCount({ regions, figure, people }) {
     const left = regions.filter(({ ok }) => ok).length;
     if (left === 0) return [el("b", { class: "t-title" }, "No answer"), el("span", {}, "without any region")];
-    return [el("b", { class: "t-title" }, figure), el("span", {}, `from ${number(people)} people in ${sayRegions(left)}`)];
+    return [
+      el("b", { class: "t-title" }, figure),
+      el("span", {}, `from ${number(people)} people in ${sayRegions(left)}`),
+    ];
   }
 
   /** One of our people for each region. Whoever is left out becomes a shadow. */
   #figures() {
-    fill(this.#parts.nine, this.#before.regions.map(({ id, name }, i) => el("li", { dataset: { region: id } },
-      el("span", { class: "both" }, figure(i, false), figure(i, true), el("small", { class: "ears" }, "in")),
-      el("b", {}, name))));
+    fill(
+      this.#parts.nine,
+      this.#before.regions.map(({ id, name }, i) =>
+        el(
+          "li",
+          { dataset: { region: id } },
+          el("span", { class: "both" }, figure(i, false), figure(i, true), el("small", { class: "ears" }, "in")),
+          el("b", {}, name),
+        ),
+      ),
+    );
   }
 }
 
 function figure(i, quiet) {
   const pen = new SvgPen(FIGURE.width, FIGURE.height);
-  drawPerson(pen, { who: i * 7 + 12, pose: quiet ? "stand" : "handUp", x: FIGURE.width / 2, y: FIGURE.height - 4, size: FIGURE.size, colours: COLOURS, quiet });
-  return el("img", { class: quiet ? "shadow" : "here", src: `data:image/svg+xml,${encodeURIComponent(pen.toString())}`, width: FIGURE.width, height: FIGURE.height, alt: "" });
+  drawPerson(pen, {
+    who: i * 7 + 12,
+    pose: quiet ? "stand" : "handUp",
+    x: FIGURE.width / 2,
+    y: FIGURE.height - 4,
+    size: FIGURE.size,
+    colours: COLOURS,
+    quiet,
+  });
+  return el("img", {
+    class: quiet ? "shadow" : "here",
+    src: `data:image/svg+xml,${encodeURIComponent(pen.toString())}`,
+    width: FIGURE.width,
+    height: FIGURE.height,
+    alt: "",
+  });
 }

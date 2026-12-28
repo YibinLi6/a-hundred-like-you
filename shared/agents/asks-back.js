@@ -14,20 +14,28 @@ import { topicsIn } from "./topics.js";
  */
 export const QUESTIONS = {
   home: {
-    asks: "Will somebody be with you at home in the first days?", told: ["living alone", "looking after"],
-    yes: { says: "Somebody will be there at home in the first days.", card: "H05" }, no: { says: "Nobody will be there at home in the first days.", card: "H04" },
+    asks: "Will somebody be with you at home in the first days?",
+    told: ["living alone", "looking after"],
+    yes: { says: "Somebody will be there at home in the first days.", card: "H05" },
+    no: { says: "Nobody will be there at home in the first days.", card: "H04" },
   },
   stairs: {
-    asks: "Do you have stairs at home?", told: ["stairs"],
-    yes: { says: "There are stairs at home.", card: "H08" }, without: "Then you don't need the card on stairs.",
+    asks: "Do you have stairs at home?",
+    told: ["stairs"],
+    yes: { says: "There are stairs at home.", card: "H08" },
+    without: "Then you don't need the card on stairs.",
   },
   job: {
-    asks: "Do you have a job to go back to?", told: ["back to work"],
-    yes: { says: "There is a job to go back to.", card: "H20" }, without: "Then you don't need the card on going back to work.",
+    asks: "Do you have a job to go back to?",
+    told: ["back to work"],
+    yes: { says: "There is a job to go back to.", card: "H20" },
+    without: "Then you don't need the card on going back to work.",
   },
   driving: {
-    asks: "Do you drive a car yourself?", told: ["driving"],
-    yes: { says: "There is a car to drive again.", card: "H19" }, without: "Then you don't need the card on driving.",
+    asks: "Do you drive a car yourself?",
+    told: ["driving"],
+    yes: { says: "There is a car to drive again.", card: "H19" },
+    without: "Then you don't need the card on driving.",
   },
 };
 const IDS = Object.keys(QUESTIONS);
@@ -37,16 +45,29 @@ const AT_HOME = ["home", "stairs", "driving"];
  * may have a job to go back to. But next to an answer about living alone, pain or kneeling that would come out of the blue.
  */
 const BESIDE = {
-  "living alone": AT_HOME, "looking after": AT_HOME, "help at home": AT_HOME, "getting ready": AT_HOME,
-  stairs: ["home"], shower: ["home"], housework: ["home"], shopping: ["home"], sleeping: ["stairs"], driving: ["job"], recovery: ["job"],
-  "back to work": ["driving"], passenger: ["driving"], "public transport": ["driving"],
+  "living alone": AT_HOME,
+  "looking after": AT_HOME,
+  "help at home": AT_HOME,
+  "getting ready": AT_HOME,
+  stairs: ["home"],
+  shower: ["home"],
+  housework: ["home"],
+  shopping: ["home"],
+  sleeping: ["stairs"],
+  driving: ["job"],
+  recovery: ["job"],
+  "back to work": ["driving"],
+  passenger: ["driving"],
+  "public transport": ["driving"],
 };
 // Whoever says one of these is not asked about a job.
-const PAST_WORK = /\bretired\b|\b(?:i am|i['’]?m|she is|she['’]?s|he is|he['’]?s|aged?) [789]\d\b|\b[789]\d[ -]years?[ -]old\b/i;
+const PAST_WORK =
+  /\bretired\b|\b(?:i am|i['’]?m|she is|she['’]?s|he is|he['’]?s|aged?) [789]\d\b|\b[789]\d[ -]years?[ -]old\b/i;
 const answersOf = ({ yes, no }) => [yes, no].filter(Boolean);
 
 /** The card for a request that answers one of our questions, by its reference, or null. */
-export const cardFor = (request) => IDS.flatMap((id) => answersOf(QUESTIONS[id])).find(({ says }) => request.includes(says))?.card ?? null;
+export const cardFor = (request) =>
+  IDS.flatMap((id) => answersOf(QUESTIONS[id])).find(({ says }) => request.includes(says))?.card ?? null;
 
 /**
  * What the desk asks back when it has found these cards for a request: the id of a question, or null.
@@ -56,9 +77,13 @@ export const cardFor = (request) => IDS.flatMap((id) => answersOf(QUESTIONS[id])
  */
 export function questionFor(request, cards, wish) {
   if (cards.some(({ when }) => when === "urgent")) return null;
-  const topics = topicsIn(request), isThere = (ref) => cards.some((card) => card.ref === ref);
-  const isKnown = (id) => QUESTIONS[id].told.some((topic) => topics.includes(topic)) || answersOf(QUESTIONS[id]).some(({ card }) => isThere(card));
-  const fits = (id) => topics.some((topic) => BESIDE[topic]?.includes(id)) && !(id === "job" && PAST_WORK.test(request));
+  const topics = topicsIn(request),
+    isThere = (ref) => cards.some((card) => card.ref === ref);
+  const isKnown = (id) =>
+    QUESTIONS[id].told.some((topic) => topics.includes(topic)) ||
+    answersOf(QUESTIONS[id]).some(({ card }) => isThere(card));
+  const fits = (id) =>
+    topics.some((topic) => BESIDE[topic]?.includes(id)) && !(id === "job" && PAST_WORK.test(request));
   const open = IDS.filter((id) => fits(id) && !isKnown(id));
   const [wanted] = new RegExp(`\\b(?:${IDS.join("|")})\\b`).exec(String(wish ?? "").toLowerCase()) ?? [];
   if (wish && !(wanted && isKnown(wanted))) return open.find((id) => id === wanted) ?? null;

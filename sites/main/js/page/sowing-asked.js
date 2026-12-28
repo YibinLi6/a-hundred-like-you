@@ -11,16 +11,31 @@ import { t } from "../../ui/translate.js";
  * :param ways: the other buttons that belong to its words
  */
 export function askGarden(page, { parts, sowing }, ways) {
-  const { sowClock, places, voice: { agents, guide } } = page;
-  const button = (words) => el("button", { class: "btn small", type: "button", onClick: () => {
-    look();
-    tell(t`Asking Sow Clock.`, () => sowClock.isAsked);
-  } }, words);
+  const {
+    sowClock,
+    places,
+    voice: { agents, guide },
+  } = page;
+  const button = (words) =>
+    el(
+      "button",
+      {
+        class: "btn small",
+        type: "button",
+        onClick: () => {
+          look();
+          tell(t`Asking Sow Clock.`, () => sowClock.isAsked);
+        },
+      },
+      words,
+    );
 
   async function look() {
-    const place = places.now, last = agents.transcript.at(-1);
+    const place = places.now,
+      last = agents.transcript.at(-1);
     guide.working(t`Asking Sow Clock.`);
-    const plants = await sowClock.ask(), text = agents.toldOfSowing(sowing);
+    const plants = await sowClock.ask(),
+      text = agents.toldOfSowing(sowing);
     if (agents.busy || places.now !== place || agents.transcript.at(-1) !== last) return agents.note(text);
     guide.say(text, { whole: true, ways: [!plants && button(t`Ask once more`)] });
   }

@@ -25,12 +25,20 @@ const BEFORE_THE_QUESTIONS = ["arrive", "heard"];
 export const MAX_GOALS = 6;
 // "I have stairs at home" tells how somebody lives, and nothing that they want. But then "I want to climb them again".
 const POINTS_TO_THEM = /\b(?:them|those|these|they)\b|\w+[aei]rlas\b/;
-const ONLY_HAS_STAIRS = new RegExp(`^(?:${[
-  "(?:(?:and|but|so|also) )?(?:(?:i|we) (?:have|ve got|got)|there (?:are|is)) (?:(?:some|a|a flight of|steep) )?(?:stairs|steps) (?:at home|in (?:my|our|the) (?:house|home|flat))",
-  "(?:tengo|tenemos|hay) (?:unas )?escaleras en (?:mi |nuestra )?casa", "(?:jai|nous avons|il y a) (?:un |des )?escaliers? (?:a la maison|chez (?:moi|nous))",
-  "(?:ich habe|wir haben) (?:eine )?treppen? (?:im haus|zu hause)", "(?:ho|abbiamo|ci sono) (?:le |delle )?scale (?:in|a) casa", "(?:tenho|temos|ha) (?:umas )?escadas (?:em|na) casa",
-  "(?:mam|mamy) schody w domu", "(?:am|avem) scari in casa", "(?:evimde|evimizde) merdiven(?:ler)? var", "我?家[里裡]有[楼樓]梯",
-].join("|")})$`);
+const ONLY_HAS_STAIRS = new RegExp(
+  `^(?:${[
+    "(?:(?:and|but|so|also) )?(?:(?:i|we) (?:have|ve got|got)|there (?:are|is)) (?:(?:some|a|a flight of|steep) )?(?:stairs|steps) (?:at home|in (?:my|our|the) (?:house|home|flat))",
+    "(?:tengo|tenemos|hay) (?:unas )?escaleras en (?:mi |nuestra )?casa",
+    "(?:jai|nous avons|il y a) (?:un |des )?escaliers? (?:a la maison|chez (?:moi|nous))",
+    "(?:ich habe|wir haben) (?:eine )?treppen? (?:im haus|zu hause)",
+    "(?:ho|abbiamo|ci sono) (?:le |delle )?scale (?:in|a) casa",
+    "(?:tenho|temos|ha) (?:umas )?escadas (?:em|na) casa",
+    "(?:mam|mamy) schody w domu",
+    "(?:am|avem) scari in casa",
+    "(?:evimde|evimizde) merdiven(?:ler)? var",
+    "我?家[里裡]有[楼樓]梯",
+  ].join("|")})$`,
+);
 
 // The order of asking. Matching follows the catalogue instead.
 const ASKING_ORDER = ["disability", "conditions", "sex", "long", "anxious"];
@@ -47,10 +55,14 @@ const STAYS = "Your answers about yourself never leave this page.";
 
 /** How long a card waits for what it says in the visitor's language. After that it stands there in English until it comes. */
 const A_MOMENT = 1500;
-const forAMoment = (promise) => new Promise((go) => {
-  const late = setTimeout(go, A_MOMENT);
-  promise.then(() => { clearTimeout(late); go(); });
-});
+const forAMoment = (promise) =>
+  new Promise((go) => {
+    const late = setTimeout(go, A_MOMENT);
+    promise.then(() => {
+      clearTimeout(late);
+      go();
+    });
+  });
 
 const list = (value) => (Array.isArray(value) ? value : value === undefined || value === null ? [] : [value]);
 // The bare figures of the sentences in shared/count/say.js, such as "12" or "fewer than 1", for
@@ -142,8 +154,11 @@ export class Visit extends Emitter {
     this.words.push(typed);
     this.finder.hear(typed);
     // What was tapped, answered or kept counts more than a knee in a story. "It's my hip" is as good as a tap.
-    const joint = this.finder.jointIn(typed), isPlain = this.finder.isOnlyTheJoint(typed);
-    const isSettled = this.#joint !== null && (this.#jointByTap || this.#taps.size > 0 || this.#goals.some(({ state }) => state === "kept"));
+    const joint = this.finder.jointIn(typed),
+      isPlain = this.finder.isOnlyTheJoint(typed);
+    const isSettled =
+      this.#joint !== null &&
+      (this.#jointByTap || this.#taps.size > 0 || this.#goals.some(({ state }) => state === "kept"));
     const isAnother = joint !== null && joint !== this.#joint && (isPlain || !isSettled);
     if (isAnother) this.#useJoint(joint);
     this.#jointByTap ||= isPlain;
@@ -171,7 +186,8 @@ export class Visit extends Emitter {
 
   /** The last message is for people, and not for an AI. Its words go, and what was heard in them, unless the visitor has said yes to it. */
   takeBack() {
-    const words = this.words.at(-1) ?? "", isFromThem = ({ quote }) => Boolean(quote) && words.includes(quote);
+    const words = this.words.at(-1) ?? "",
+      isFromThem = ({ quote }) => Boolean(quote) && words.includes(quote);
     this.reword("");
     this.#goals = this.#goals.filter((goal) => goal.by === "tap" || goal.state !== "heard" || !isFromThem(goal));
     for (const goal of this.#goals) if (goal.by === "tap" && isFromThem(goal)) goal.quote = null; // they tapped it before, in no words of theirs
@@ -196,18 +212,25 @@ export class Visit extends Emitter {
   #useJoint(joint) {
     if (this.#joint === joint) return;
     this.#joint = joint;
-    const { finder } = this, move = (id) => (id ? finder.forJoint(id, joint) : null);
+    const { finder } = this,
+      move = (id) => (id ? finder.forJoint(id, joint) : null);
     for (const goal of this.#goals) {
-      const words = goal.quote ?? "", before = goal.question ?? goal.other;
+      const words = goal.quote ?? "",
+        before = goal.question ?? goal.other;
       // Socks are no question for a knee. For a hip they are one, and it is the visitor's own.
-      goal.question = before ? move(before) : finder.match(words, joint).goals.find(({ strong }) => strong)?.question ?? null;
+      goal.question = before
+        ? move(before)
+        : (finder.match(words, joint).goals.find(({ strong }) => strong)?.question ?? null);
       goal.closest = goal.question ? [] : goal.closest.map(move).filter(Boolean);
       if (goal.nearest) goal.nearest = move(goal.nearest);
       delete goal.other;
       // Kneeling was asked about knees only, socks about hips only. The question comes back with its joint.
-      if (before && !goal.question) Object.assign(goal, { other: before, closest: finder.neverAsked(words, joint) || [] });
+      if (before && !goal.question)
+        Object.assign(goal, { other: before, closest: finder.neverAsked(words, joint) || [] });
     }
-    this.#goals = this.#goals.filter((goal, i) => !goal.question || this.#goals.findIndex((other) => other.question === goal.question) === i);
+    this.#goals = this.#goals.filter(
+      (goal, i) => !goal.question || this.#goals.findIndex((other) => other.question === goal.question) === i,
+    );
     this.#goals = this.#goals.filter((goal) => goal.question || !standsIn(goal));
     for (const goal of this.#goals) if (goal.question) this.#takeOut(goal);
     this.question = move(this.question);
@@ -227,7 +250,9 @@ export class Visit extends Emitter {
 
   /** The questions that they chose for the other joint and that nobody was asked for this one. */
   get onlyElsewhere() {
-    return this.#goals.filter(({ other, state }) => other && state !== "dropped").map(({ other }) => this.questions.get(other));
+    return this.#goals
+      .filter(({ other, state }) => other && state !== "dropped")
+      .map(({ other }) => this.questions.get(other));
   }
 
   #goal(id) {
@@ -260,7 +285,8 @@ export class Visit extends Emitter {
       if (!question) same.closest = [...new Set([...same.closest, ...closest])].slice(0, 3);
       return { goal: same };
     }
-    if (this.#open().filter((goal) => !standsIn(goal)).length >= MAX_GOALS) return { why: `There are already ${MAX_GOALS} goals. That is enough for one page.` };
+    if (this.#open().filter((goal) => !standsIn(goal)).length >= MAX_GOALS)
+      return { why: `There are already ${MAX_GOALS} goals. That is enough for one page.` };
     return { goal: this.#addGoal({ quote, question, closest: closest.slice(0, 3), by }) };
   }
 
@@ -284,7 +310,10 @@ export class Visit extends Emitter {
     const uncertain = new Set(); // goals that may only be another way to say one of the others
     const take = (finding) => {
       // Said once as a goal, a quote is not also something nobody was asked about.
-      const said = !finding.question && !finder.neverAsked(finding.quote, work) && [...accepted.values()].some((goal) => goal.question && overlap(goal.quote, finding.quote));
+      const said =
+        !finding.question &&
+        !finder.neverAsked(finding.quote, work) &&
+        [...accepted.values()].some((goal) => goal.question && overlap(goal.quote, finding.quote));
       if (said) return null;
       const { goal, why } = this.#take({ ...finding, by: finding.by || "agent" });
       if (goal) accepted.set(goal.id, goal);
@@ -293,10 +322,17 @@ export class Visit extends Emitter {
     };
     const read = (item, asked) => {
       const field = asked ? item?.question : item?.closest;
-      const { findings, why } = readFinding(finder, { quote: String(item?.quote ?? ""), field: list(field).join("; "), asked, joint: work, text });
+      const { findings, why } = readFinding(finder, {
+        quote: String(item?.quote ?? ""),
+        field: list(field).join("; "),
+        asked,
+        joint: work,
+        text,
+      });
       for (const finding of findings) {
         const goal = take(finding);
-        if (goal && !goal.question && (asked || knowsLanguage) && !finder.neverAsked(goal.quote, work)) uncertain.add(goal);
+        if (goal && !goal.question && (asked || knowsLanguage) && !finder.neverAsked(goal.quote, work))
+          uncertain.add(goal);
       }
       if (why) refused.push({ quote: String(item?.quote ?? ""), why });
     };
@@ -304,7 +340,11 @@ export class Visit extends Emitter {
     for (const item of list(unasked)) read(item, false);
     // Two quotes for one question: the plain one stands for both.
     for (const goal of uncertain) {
-      if (!goal.closest.length || !goal.closest.every((id) => this.#goals.some((other) => other.question === id && !standsIn(other)))) continue;
+      if (
+        !goal.closest.length ||
+        !goal.closest.every((id) => this.#goals.some((other) => other.question === id && !standsIn(other)))
+      )
+        continue;
       accepted.delete(goal.id);
       this.#goals = this.#goals.filter((one) => one !== goal);
     }
@@ -313,18 +353,28 @@ export class Visit extends Emitter {
     this.#read(accepted, refused, "agent");
     if (accepted.size) return { accepted: this.#heard(accepted), refused, fellBack: false };
     const byWords = this.matchWords(words);
-    return { accepted: byWords.accepted, refused: [...refused, ...byWords.refused], fellBack: byWords.accepted.length > 0 };
+    return {
+      accepted: byWords.accepted,
+      refused: [...refused, ...byWords.refused],
+      fellBack: byWords.accepted.length > 0,
+    };
   }
 
   /** Tells what the page made of a proposal, or of the visitor's own words: { goals, refused, by: "agent"|"words" }. */
   #read(goals, refused, by) {
-    if (goals.size || refused.length) this.emit("read", { goals: [...goals.values()].map(({ id, quote, question }) => ({ id, quote, question })), refused, by });
+    if (goals.size || refused.length)
+      this.emit("read", {
+        goals: [...goals.values()].map(({ id, quote, question }) => ({ id, quote, question })),
+        refused,
+        by,
+      });
   }
 
   // What a small model overlooked. It has read the words it quotes, so there ours add only what leaves no doubt. For
   // the rest of the message they count as they do without an AI.
   #addOverlooked(words, joint, take) {
-    const { goals, unasked } = this.#goalsIn(words, joint), { finder } = this;
+    const { goals, unasked } = this.#goalsIn(words, joint),
+      { finder } = this;
     const isRead = (stretch) => this.#goals.some(({ quote }) => overlap(quote, stretch));
     for (const { question, quote, strong } of goals) {
       if (this.#goals.some((goal) => goal.question === question && !standsIn(goal))) continue;
@@ -333,10 +383,10 @@ export class Visit extends Emitter {
       if (nearly && !finder.neverAsked(nearly.quote, joint)) {
         this.#takeOut(nearly);
         Object.assign(nearly, { quote, question, closest: [] });
-      }
-      else if (!nearly && (strong || !isRead(quote))) take({ quote, question, by: "words" });
+      } else if (!nearly && (strong || !isRead(quote))) take({ quote, question, by: "words" });
     }
-    for (const { quote, closest } of unasked) if (!finder.asksAboutDying(quote) && !isRead(quote)) take({ quote, closest, by: "words" });
+    for (const { quote, closest } of unasked)
+      if (!finder.asksAboutDying(quote) && !isRead(quote)) take({ quote, closest, by: "words" });
   }
 
   // New goals are on the page, and the visitor says whether they are right.
@@ -374,14 +424,22 @@ export class Visit extends Emitter {
     const accepted = new Map();
     // "How many people die?" is no wish. It gets its answer from route.js.
     for (const finding of [...goals, ...unasked.filter(({ quote }) => !this.finder.asksAboutDying(quote))]) {
-      const { goal, why } = this.#take({ quote: finding.quote, question: finding.question, closest: finding.closest, by: "words" });
+      const { goal, why } = this.#take({
+        quote: finding.quote,
+        question: finding.question,
+        closest: finding.closest,
+        by: "words",
+      });
       if (goal) accepted.set(goal.id, goal);
       else refused.push({ quote: finding.quote, why });
     }
     this.#read(accepted, [], "words");
     if (accepted.size) return { accepted: this.#heard(accepted), refused, understood: true, why: null, say: null };
     const why = this.finder.knowsLanguage ? "no-match" : "language";
-    const say = why === "language" ? "Without an AI this page can't read that language. Please tap what matters to you." : sentencesIn(this.finder.language).noGoal;
+    const say =
+      why === "language"
+        ? "Without an AI this page can't read that language. Please tap what matters to you."
+        : sentencesIn(this.finder.language).noGoal;
     return { accepted: [], refused, understood: false, why, say };
   }
 
@@ -405,7 +463,12 @@ export class Visit extends Emitter {
   }
 
   #nearest({ closest, nearest }) {
-    return [nearest, ...closest].find((id) => this.questions.has(id) && !this.#goals.some(({ question, state }) => question === id && state === "dropped")) ?? null;
+    return (
+      [nearest, ...closest].find(
+        (id) =>
+          this.questions.has(id) && !this.#goals.some(({ question, state }) => question === id && state === "dropped"),
+      ) ?? null
+    );
   }
 
   /**
@@ -420,7 +483,8 @@ export class Visit extends Emitter {
 
   /** They choose another of the closest questions. It takes the place of the one before for every goal that had that one. */
   takeInstead(before, questionId) {
-    const wishes = this.#wishes().filter(({ id }) => this.closestFor(id) === before), isIn = this.#goals.some(({ question }) => question === before);
+    const wishes = this.#wishes().filter(({ id }) => this.closestFor(id) === before),
+      isIn = this.#goals.some(({ question }) => question === before);
     for (const wish of wishes) wish.nearest = questionId;
     for (const wish of wishes) this.#takeOut(wish, before);
     if (isIn && wishes.length > 0) this.#putIn(wishes[0]);
@@ -437,18 +501,25 @@ export class Visit extends Emitter {
   /** What they said that nobody was asked about, when a question among their goals is only the closest one to that. */
   standsFor(questionId) {
     const goal = this.#open().find(({ question }) => question === questionId);
-    return goal && standsIn(goal) ? this.#wishes().filter((wish) => wish.id === goal.from || this.#nearest(wish) === questionId).map(({ quote }) => quote) : [];
+    return goal && standsIn(goal)
+      ? this.#wishes()
+          .filter((wish) => wish.id === goal.from || this.#nearest(wish) === questionId)
+          .map(({ quote }) => quote)
+      : [];
   }
 
   // Two wishes can have the same closest question. It is counted once.
   #putIn(wish) {
     const question = this.#nearest(wish);
-    if (!this.#goals.some((goal) => goal.question === question)) this.#addGoal({ quote: null, question, by: "page", state: "kept", from: wish.id });
+    if (!this.#goals.some((goal) => goal.question === question))
+      this.#addGoal({ quote: null, question, by: "page", state: "kept", from: wish.id });
   }
 
   // The closest questions leave with their wish, or only one of them does. What is the closest one to another wish, too, stays for that.
   #takeOut(wish, only = null) {
-    for (const goal of this.#goals.filter((one) => standsIn(one) && one.from === wish.id && one.state !== "dropped" && (!only || one.question === only))) {
+    for (const goal of this.#goals.filter(
+      (one) => standsIn(one) && one.from === wish.id && one.state !== "dropped" && (!only || one.question === only),
+    )) {
       const other = this.#wishes().find((one) => one !== wish && this.#nearest(one) === goal.question);
       if (other) goal.from = other.id;
       else this.#goals = this.#goals.filter((one) => one !== goal);
@@ -465,7 +536,9 @@ export class Visit extends Emitter {
     if (!this.#joint) this.#useJoint(this.questions.get(questionId).joint);
     const question = this.finder.forJoint(questionId, this.#joint);
     if (!question) throw new RangeError(`Nobody with a new ${this.#joint} was asked about ${questionId}.`);
-    const wish = this.#wishes().find(({ id }) => (from ? id === from : by === "agent" && this.closestFor(id) === question));
+    const wish = this.#wishes().find(({ id }) =>
+      from ? id === from : by === "agent" && this.closestFor(id) === question,
+    );
     if (from && wish) wish.nearest = question;
     from ??= wish?.id ?? null;
     const known = this.#goals.find((goal) => goal.question === question);
@@ -483,7 +556,11 @@ export class Visit extends Emitter {
    * Returns [{ name, ask, answers: [{ value, label }], list?, note?, why }].
    */
   toAsk(questionId = null) {
-    const wanted = questionId ? [this.questions.get(questionId)] : this.#goals.filter((goal) => goal.state === "kept" && goal.question).map((goal) => this.questions.get(goal.question));
+    const wanted = questionId
+      ? [this.questions.get(questionId)]
+      : this.#goals
+          .filter((goal) => goal.state === "kept" && goal.question)
+          .map((goal) => this.questions.get(goal.question));
     const asks = [];
     for (const question of wanted) {
       if (!question.traits.includes("now")) continue;
@@ -583,9 +660,11 @@ export class Visit extends Emitter {
     if (!this.count) throw new Error("The desks' tables are not open yet. Please wait a moment and try again.");
     await this.count.table(questionId, { onRegion, again });
     const answer = this.count.answer(questionId, missing.length ? {} : this.#aboutMe(question));
-    const choice = this.#choices.get(questionId), theirs = answer.steps[choice?.step];
+    const choice = this.#choices.get(questionId),
+      theirs = answer.steps[choice?.step];
     // A narrower group than ours stays while the same people are in it. When a region is missing, there are fewer, or none.
-    const step = theirs && (choice.step <= answer.chosen || theirs.people === choice.people) ? choice.step : answer.chosen;
+    const step =
+      theirs && (choice.step <= answer.chosen || theirs.people === choice.people) ? choice.step : answer.chosen;
     const asked = group || choice?.group || "like_me";
     this.#answers.set(questionId, { answer, step, asked, group: step === "everyone" ? "everyone" : asked });
     this.#changed("answer");
@@ -599,7 +678,11 @@ export class Visit extends Emitter {
     if (step === "everyone") Object.assign(shown, { group: "everyone", asked: "everyone" });
     else if (shown.answer.steps[step]) Object.assign(shown, { step, group: "like_me", asked: "like_me" });
     else throw new RangeError(`There is no step ${step}.`);
-    this.#choices.set(questionId, { step: shown.step, group: shown.group, people: shown.answer.steps[shown.step]?.people });
+    this.#choices.set(questionId, {
+      step: shown.step,
+      group: shown.group,
+      people: shown.answer.steps[shown.step]?.people,
+    });
     this.#changed("answer");
   }
 
@@ -616,7 +699,9 @@ export class Visit extends Emitter {
    */
   shown(questionId) {
     const shown = this.#answers.get(questionId);
-    return shown ? { ...shown, tooFew: shown.asked === "like_me" && shown.step === "everyone" && shown.answer.steps.length > 0 } : null;
+    return shown
+      ? { ...shown, tooFew: shown.asked === "like_me" && shown.step === "everyone" && shown.answer.steps.length > 0 }
+      : null;
   }
 
   /**
@@ -627,9 +712,14 @@ export class Visit extends Emitter {
   beyond(questionId) {
     const { answer, step } = this.#answers.get(questionId);
     const mine = answer.steps[step] ?? answer.everyone;
-    const beyond = Object.fromEntries(mine.others.map((others, i) => [i === mine.others.length - 1 ? "rest" : "partly", others]));
+    const beyond = Object.fromEntries(
+      mine.others.map((others, i) => [i === mine.others.length - 1 ? "rest" : "partly", others]),
+    );
     const change = this.#changeIn(questionId, mine);
-    if (change) Object.entries(change).forEach(([what, some]) => { beyond[what] = some; });
+    if (change)
+      Object.entries(change).forEach(([what, some]) => {
+        beyond[what] = some;
+      });
     return beyond;
   }
 
@@ -640,7 +730,11 @@ export class Visit extends Emitter {
     const change = this.count.change(questionId, match);
     if (!change?.people) return null;
     const names = ["better", "same", "worse"];
-    const hundred = outOfHundred(names.map((what) => change[what]), [0], [[1], [2]]);
+    const hundred = outOfHundred(
+      names.map((what) => change[what]),
+      [0],
+      [[1], [2]],
+    );
     return Object.fromEntries(names.map((what, i) => [what, { people: change[what], of100: hundred[i] }]));
   }
 
@@ -656,14 +750,23 @@ export class Visit extends Emitter {
   numbers() {
     const { language } = this.finder;
     const numbers = {};
-    const put = (ref, step) => { numbers[ref] = inHundred(step, language); };
+    const put = (ref, step) => {
+      numbers[ref] = inHundred(step, language);
+    };
     for (const [id, everyone] of this.#everyones) {
       put(`everyone:${id}`, everyone);
-      everyone.others.forEach(({ of100 }, i, { length }) => put(`everyone:${id}:${i === length - 1 ? "rest" : "partly"}`, { share: of100 / 100 }));
+      everyone.others.forEach(({ of100 }, i, { length }) =>
+        put(`everyone:${id}:${i === length - 1 ? "rest" : "partly"}`, { share: of100 / 100 }),
+      );
     }
     for (const { ref, figure, usual } of this.figures) {
       if (figure) put(ref, { share: figure.of100 / 100 });
-      if (usual) Object.assign(numbers, { [`${ref}:usual`]: inHundred({ share: usual.usual / 100 }, language), [`${ref}:low`]: String(usual.low), [`${ref}:high`]: String(usual.high) });
+      if (usual)
+        Object.assign(numbers, {
+          [`${ref}:usual`]: inHundred({ share: usual.usual / 100 }, language),
+          [`${ref}:low`]: String(usual.low),
+          [`${ref}:high`]: String(usual.high),
+        });
     }
     for (const [id, { answer, step }] of this.#answers) {
       if (!answer.everyone.people) continue; // no region could be reached
@@ -681,7 +784,9 @@ export class Visit extends Emitter {
 
   /** The cards on the page: [{ ref, goal, title, says, ... }]. */
   get cards() {
-    return [...this.#cards.values()].filter(Boolean).map((card) => ({ ...card, goal: this.#goalFor(card.goals)?.id ?? null }));
+    return [...this.#cards.values()]
+      .filter(Boolean)
+      .map((card) => ({ ...card, goal: this.#goalFor(card.goals)?.id ?? null }));
   }
 
   /** The goal that a card or a figure for some questions belongs to. One that was left out only when no other does. */
@@ -695,14 +800,26 @@ export class Visit extends Emitter {
     const wanted = [...new Set(list(refs).map((raw) => readReference(raw)?.ref ?? String(raw)))];
     const wereHere = new Set(wanted.filter((ref) => this.#cards.has(ref))); // some of them only before a reload
     for (const ref of wanted) if (!wereHere.has(ref)) this.#cards.set(ref, null); // each has its place already, so it comes once, however many ask for it
-    await Promise.all([...new Set(wanted.map(deskOf))].map((desk) => this.#bringCards(desk, wanted.filter((ref) => deskOf(ref) === desk), wereHere)));
+    await Promise.all(
+      [...new Set(wanted.map(deskOf))].map((desk) =>
+        this.#bringCards(
+          desk,
+          wanted.filter((ref) => deskOf(ref) === desk),
+          wereHere,
+        ),
+      ),
+    );
     const isHere = (ref) => Boolean(this.#cards.get(ref));
-    return { shown: wanted.filter(isHere), refused: wanted.filter((ref) => !isHere(ref)).map((ref) => ({ ref, why: "The desk has no such card." })) };
+    return {
+      shown: wanted.filter(isHere),
+      refused: wanted.filter((ref) => !isHere(ref)).map((ref) => ({ ref, why: "The desk has no such card." })),
+    };
   }
 
   async #bringCards(desk, refs, wereHere) {
     const coming = refs.map((ref) => this.#cards.get(ref) ?? this.partners?.card(ref).catch(() => undefined)); // null when its desk has no such card
-    const translated = this.#translate([desk]), cards = await Promise.all(coming);
+    const translated = this.#translate([desk]),
+      cards = await Promise.all(coming);
     // So they are in the visitor's language from their first moment on the page. But signs that need a call wait for
     // nothing. The page can say those by itself.
     if (cards.some(Boolean) && !cards.some((card) => card?.when === "urgent")) await forAMoment(translated);
@@ -723,14 +840,19 @@ export class Visit extends Emitter {
    */
   async #translate(desks) {
     const codes = [...new Set([this.#spoken?.code, this.finder.language])].filter(Boolean);
-    await Promise.all(codes.flatMap((code) => desks.map(async (desk) => {
-      const lines = await this.partners?.translated(desk, code).catch(() => null), known = this.#translations.get(code) ?? {};
-      if (!lines || Object.keys(lines).every((text) => Object.hasOwn(known, text))) return;
-      this.#translations.set(code, { ...known, ...lines });
-      if (this.#spoken?.code !== code) return;
-      Object.assign(this.#spoken.sentences, lines);
-      if (this.cards.some((card) => card.desk === desk)) this.#changed("translation");
-    })));
+    await Promise.all(
+      codes.flatMap((code) =>
+        desks.map(async (desk) => {
+          const lines = await this.partners?.translated(desk, code).catch(() => null),
+            known = this.#translations.get(code) ?? {};
+          if (!lines || Object.keys(lines).every((text) => Object.hasOwn(known, text))) return;
+          this.#translations.set(code, { ...known, ...lines });
+          if (this.#spoken?.code !== code) return;
+          Object.assign(this.#spoken.sentences, lines);
+          if (this.cards.some((card) => card.desk === desk)) this.#changed("translation");
+        }),
+      ),
+    );
   }
 
   /** What a sentence on a card is in the guide's language, or undefined while there is nothing for it. */
@@ -799,12 +921,17 @@ export class Visit extends Emitter {
    */
   async showHospital(ref) {
     const reference = readReference(ref);
-    if (reference?.kind !== "hospital" || reference.code !== this.#code || !this.questions.has(reference.question)) return null;
+    if (reference?.kind !== "hospital" || reference.code !== this.#code || !this.questions.has(reference.question))
+      return null;
     const known = this.#figures.get(reference.ref);
     if (known) return { ...known };
     const { code, question } = reference;
     const isStill = since(() => this.#code);
-    const [own, usual, england] = await Promise.all([this.partners.figure(code, question), this.partners.usual(code, question), this.#everyone(question)]);
+    const [own, usual, england] = await Promise.all([
+      this.partners.figure(code, question),
+      this.partners.usual(code, question),
+      this.#everyone(question),
+    ]);
     if (!isStill()) return null;
     const figure = { ...own, usual: own.figure ? usual : null, england, ref: reference.ref, question };
     if (own.ok) {
@@ -827,10 +954,12 @@ export class Visit extends Emitter {
       await this.count.table(questionId, { again });
       const { everyone, regions } = this.count.answer(questionId);
       if (!everyone.people) return known;
-      const all = { ...everyone, leftOut: namesOf(regions) }, shown = this.#answers.get(questionId);
+      const all = { ...everyone, leftOut: namesOf(regions) },
+        shown = this.#answers.get(questionId);
       this.#everyones.set(questionId, all);
       // A region has come in since. All figures of a question on the page are about the same people, so the one on the stage is counted again.
-      if (shown && String(namesOf(shown.answer.regions)) !== String(all.leftOut)) await this.answer(questionId, { group: shown.asked });
+      if (shown && String(namesOf(shown.answer.regions)) !== String(all.leftOut))
+        await this.answer(questionId, { group: shown.asked });
       return all;
     } catch {
       return known; // the page says what it can without it
@@ -839,7 +968,10 @@ export class Visit extends Emitter {
 
   /** The names of the regions that are not in everybody's figures for some questions, as numbers() has them. */
   leftOutOf(ids) {
-    const inAnswer = (id) => { const answer = this.#answers.get(id)?.answer; return answer?.everyone.people && namesOf(answer.regions); };
+    const inAnswer = (id) => {
+      const answer = this.#answers.get(id)?.answer;
+      return answer?.everyone.people && namesOf(answer.regions);
+    };
     return [...new Set(ids.flatMap((id) => inAnswer(id) || this.#everyones.get(id)?.leftOut || []))];
   }
 
@@ -867,7 +999,9 @@ export class Visit extends Emitter {
 
   // The cards that have a question for the sheet.
   #asking() {
-    return this.cards.filter(({ joints, goals, ask }) => ask && (!this.#joint || joints.includes(this.#joint)) && this.#isWanted(list(goals)));
+    return this.cards.filter(
+      ({ joints, goals, ask }) => ask && (!this.#joint || joints.includes(this.#joint)) && this.#isWanted(list(goals)),
+    );
   }
 
   /** Those of them whose question is not on it, because a study behind them has been withdrawn. */
@@ -876,7 +1010,8 @@ export class Visit extends Emitter {
   }
 
   #ready() {
-    const cards = this.#asking().filter((card) => !this.isWithdrawn(card)), figures = this.figures.filter(({ question }) => this.#isWanted([question]));
+    const cards = this.#asking().filter((card) => !this.isWithdrawn(card)),
+      figures = this.figures.filter(({ question }) => this.#isWanted([question]));
     return readyQuestions({ goals: this.#open(), cards, figures, finder: this.finder, told: this.text });
   }
 
@@ -895,8 +1030,17 @@ export class Visit extends Emitter {
    */
   async writeSheet(proposal = {}) {
     const [{ guard }] = await Promise.all([import("../guard/guard.js"), learnCards()]); // an agent writes it, so the guard is here by now
-    if (!this.#isStillAsked()) return { accepted: [], refused: [{ ask: "", why: `The visitor has said meanwhile that it is their ${this.#joint}.` }] };
-    const result = this.#paper.write(proposal, this.#ready(), { typed: this.text, theirs: this.finder.language, guard, finder: this.finder });
+    if (!this.#isStillAsked())
+      return {
+        accepted: [],
+        refused: [{ ask: "", why: `The visitor has said meanwhile that it is their ${this.#joint}.` }],
+      };
+    const result = this.#paper.write(proposal, this.#ready(), {
+      typed: this.text,
+      theirs: this.finder.language,
+      guard,
+      finder: this.finder,
+    });
     if (result.accepted.length) this.#layOut();
     return result;
   }
@@ -981,12 +1125,28 @@ export class Visit extends Emitter {
    * there. What can't be had now keeps its place, so that one reload without a desk forgets nothing.
    * Returns `restored`.
    */
-  restore({ words = [], joint = null, jointByTap = false, goals = [], taps = [], choices = [], cards = [], hospital = null, figures = [], studies = [], sheet = null, scene = "arrive", question = null }) {
+  restore({
+    words = [],
+    joint = null,
+    jointByTap = false,
+    goals = [],
+    taps = [],
+    choices = [],
+    cards = [],
+    hospital = null,
+    figures = [],
+    studies = [],
+    sheet = null,
+    scene = "arrive",
+    question = null,
+  }) {
     this.words = [...words];
     this.words.forEach((typed) => this.finder.hear(typed));
     this.#joint = joint;
     this.#jointByTap = jointByTap;
-    this.#goals = goals.filter((goal) => !goal.question || this.questions.has(goal.question)).map((goal) => ({ ...goal, closest: [...goal.closest] }));
+    this.#goals = goals
+      .filter((goal) => !goal.question || this.questions.has(goal.question))
+      .map((goal) => ({ ...goal, closest: [...goal.closest] }));
     this.#nextGoal = 1 + Math.max(0, ...this.#goals.map((goal) => Number(goal.id.slice(1))));
     this.#taps = new Map(taps.filter(([name, value]) => value === null || this.#askNamed(name)?.includes(value)));
     this.#answers.clear();
@@ -1003,7 +1163,14 @@ export class Visit extends Emitter {
     for (const what of ["words", "goals", "taps", "hospital", "scene"]) this.#changed(what);
     this.#bringBack();
     // The questions on the sheet go by what the visitor wrote, too, and that can only be read with the words of its language.
-    if (words.length || sheet) this.restored = Promise.all([this.restored, sheet && learn(sheet.language), words.length && this.finder.learn(this.text)]).then(() => { if (this.sheet) this.#layOut(); });
+    if (words.length || sheet)
+      this.restored = Promise.all([
+        this.restored,
+        sheet && learn(sheet.language),
+        words.length && this.finder.learn(this.text),
+      ]).then(() => {
+        if (this.sheet) this.#layOut();
+      });
     return this.restored;
   }
 
@@ -1012,10 +1179,15 @@ export class Visit extends Emitter {
 
   #bringBack() {
     const missing = (places) => [...places].filter(([, there]) => !there).map(([ref]) => ref);
-    const cards = missing(this.#cards), figures = missing(this.#figures);
+    const cards = missing(this.#cards),
+      figures = missing(this.#figures);
     if (!this.partners || !(cards.length + figures.length)) return;
-    this.restored = Promise.all([this.showCards(cards), ...figures.map((ref) => this.showHospital(ref).catch(() => null))])
-      .then(() => { if (this.sheet) this.#layOut(); }); // now with the questions from the cards
+    this.restored = Promise.all([
+      this.showCards(cards),
+      ...figures.map((ref) => this.showHospital(ref).catch(() => null)),
+    ]).then(() => {
+      if (this.sheet) this.#layOut();
+    }); // now with the questions from the cards
   }
 
   /** What an agent may know about the page. No tap shows in it, not even the hospital, and no count. */
@@ -1024,7 +1196,14 @@ export class Visit extends Emitter {
       scene: this.scene,
       joint: this.#joint || "not said yet",
       question: this.question,
-      goals: this.#open().map((goal) => ({ id: goal.id, quote: goal.quote, question: goal.question, ...(goal.question ? {} : { never_asked: true, closest: goal.closest }), ...(standsIn(goal) && { only_closest_to: goal.from }), state: goal.state })),
+      goals: this.#open().map((goal) => ({
+        id: goal.id,
+        quote: goal.quote,
+        question: goal.question,
+        ...(goal.question ? {} : { never_asked: true, closest: goal.closest }),
+        ...(standsIn(goal) && { only_closest_to: goal.from }),
+        state: goal.state,
+      })),
       cards: this.cards.map((card) => ({ ref: card.ref, title: card.title })),
       sheet: this.sheet ? "written" : "not written",
     };

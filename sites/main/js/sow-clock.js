@@ -14,16 +14,34 @@ export const ACTION = "get_crop_catalog";
 
 /** The plants that it sows outdoors, by their ids there. Of what a gardener kneels for, the best known come first. */
 export const PLANTS = {
-  "bush-bean": t`beans`, sunflower: t`sunflowers`, basil: t`basil`, zucchini: t`courgettes`, cucumber: t`cucumbers`, pumpkin: t`pumpkins`, "sweet-corn": t`sweetcorn`,
-  pea: t`peas`, carrot: t`carrots`, lettuce: t`lettuce`, radish: t`radishes`, spinach: t`spinach`, kale: t`kale`,
+  "bush-bean": t`beans`,
+  sunflower: t`sunflowers`,
+  basil: t`basil`,
+  zucchini: t`courgettes`,
+  cucumber: t`cucumbers`,
+  pumpkin: t`pumpkins`,
+  "sweet-corn": t`sweetcorn`,
+  pea: t`peas`,
+  carrot: t`carrots`,
+  lettuce: t`lettuce`,
+  radish: t`radishes`,
+  spinach: t`spinach`,
+  kale: t`kale`,
 };
 
 // How far from the last frost anything is sown, in weeks, and how long anything takes, in days.
-const NEAR = [-12, 12], TAKES = [10, 200];
+const NEAR = [-12, 12],
+  TAKES = [10, 200];
 const MOST = 500; // plants of a list that are looked at
 
 /** Two whole numbers in this order, neither of them outside of these. */
-const isSpan = (span, [least, most]) => Array.isArray(span) && span.length === 2 && span.every(Number.isInteger) && least <= span[0] && span[0] <= span[1] && span[1] <= most;
+const isSpan = (span, [least, most]) =>
+  Array.isArray(span) &&
+  span.length === 2 &&
+  span.every(Number.isInteger) &&
+  least <= span[0] &&
+  span[0] <= span[1] &&
+  span[1] <= most;
 
 /**
  * What its bridge gave back as [{ id, weeks: [from, to], days: [from, to] }], with those of PLANTS that are sown outdoors.
@@ -40,7 +58,8 @@ export function readList(reply) {
 // In the south of England the last air frost is on average before the end of April, and further north well into May:
 // https://www.metoffice.gov.uk/blog/2026/why-frost-can-still-occur-in-late-spring. So what goes in some weeks before it
 // goes in in April, and what has to wait for it in May or June. The list has nothing for later than two weeks after it.
-const BEFORE = [4], AFTER = [5, 6];
+const BEFORE = [4],
+  AFTER = [5, 6];
 /** The months for which the list has something, 1 to 12. */
 export const MONTHS = [...BEFORE, ...AFTER];
 export const isBeforeFrost = (month) => BEFORE.includes(month);
@@ -62,8 +81,14 @@ const readyAfter = (days, month) => new Date(Date.UTC(2026, month - 1, 15 + days
  * :param plants: what readList() has read
  */
 export function sownIn(plants, month) {
-  const fits = isBeforeFrost(month) ? ({ weeks }) => weeks[1] < 0 : AFTER.includes(month) ? ({ weeks }) => weeks[0] >= 0 : () => false;
-  return plants.filter(fits).sort((one, other) => one.days[0] - other.days[0] || one.days[1] - other.days[1])
+  const fits = isBeforeFrost(month)
+    ? ({ weeks }) => weeks[1] < 0
+    : AFTER.includes(month)
+      ? ({ weeks }) => weeks[0] >= 0
+      : () => false;
+  return plants
+    .filter(fits)
+    .sort((one, other) => one.days[0] - other.days[0] || one.days[1] - other.days[1])
     .map((plant) => ({ ...plant, ready: plant.days.map((days) => readyAfter(days, month)) }));
 }
 
@@ -74,7 +99,11 @@ export const listIn = (log) => log.findLast(({ reply }) => reply?.plants)?.reply
 export const namesOf = (plants) => list(plants.map(({ id }) => PLANTS[id]));
 
 /** What came back, for the list of who was asked: one line of our own for each plant, in English like all of them. The dots stand for what we didn't read. */
-export const linesOf = (plants) => [...plants.map(({ id, weeks, days }) => {
-  const [first, last] = weeks.map(Math.abs).sort((one, other) => one - other);
-  return `${inEnglish(PLANTS[id])}: sow ${first} to ${last} weeks ${weeks[1] < 0 ? "before" : "after"} the last frost, ${days[0]} to ${days[1]} days until the first harvest.`;
-}), "[…]"].join(" ");
+export const linesOf = (plants) =>
+  [
+    ...plants.map(({ id, weeks, days }) => {
+      const [first, last] = weeks.map(Math.abs).sort((one, other) => one - other);
+      return `${inEnglish(PLANTS[id])}: sow ${first} to ${last} weeks ${weeks[1] < 0 ? "before" : "after"} the last frost, ${days[0]} to ${days[1]} days until the first harvest.`;
+    }),
+    "[…]",
+  ].join(" ");

@@ -5,20 +5,26 @@ import { figuresIn, UNITS, words } from "./figures.js";
 
 /** The words of a text or a name, to compare them: "heightCm" has two, and "Plätze" is "platze" here. */
 export function wordsOf(text) {
-  const plain = text.normalize("NFD").replace(/\p{M}/gu, "").replace(/(\p{Ll})(\p{Lu})/gu, "$1 $2");
+  const plain = text
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .replace(/(\p{Ll})(\p{Lu})/gu, "$1 $2");
   return plain.toLowerCase().match(/\p{L}+|\d+/gu) ?? [];
 }
 
 // What a number is, by a word in its name. A number whose name has none of them may be a price, a size or anything.
 const isAny = (list) => new RegExp(`^${words(list)}$`, "u");
-const PRICE = isAny(`price, prices, cost, costs, fee, fees, charge, fare, tax, deposit, gbp, eur, usd, pence, cents?, preis,
+const PRICE =
+  isAny(`price, prices, cost, costs, fee, fees, charge, fare, tax, deposit, gbp, eur, usd, pence, cents?, preis,
   preise, kosten, gebuhr, kurtaxe, prix, tarif, frais, taxe, precio, tarifa, coste, tasa, prezzo, costo, tariffa, tassa`);
 const PERCENT = isAny("percent, percentage, pct, prozent");
 // What is a number of things, or of stars, is no price. It may be anything else.
-const COUNT = isAny(`left, stock, available, places, seats, capacity, booked, quantity, qty, count, copies, pages, people, guests, rooms,
+const COUNT =
+  isAny(`left, stock, available, places, seats, capacity, booked, quantity, qty, count, copies, pages, people, guests, rooms,
   id, rating, stars, reviews, bestand, plaetze, platze, anzahl, belegt, personen, seiten, sterne, bewertung, bewertungen, restant,
   nombre, personnes, avis, plazas, existencias, cantidad, personas, opiniones, posti, disponibili, quantita, persone, recensioni`);
-const UNIT = isAny(`ms, seconds, min, mins, minutes, hrs, hours, days, nights, weeks, months, years, mm, cm, m, km, inches, feet, miles,
+const UNIT =
+  isAny(`ms, seconds, min, mins, minutes, hrs, hours, days, nights, weeks, months, years, mm, cm, m, km, inches, feet, miles,
   metres, g, grams, kg, kilos, ml, cl, l, litres, sqm, minuten, std, stunden, tage, werktage, wochen, monate, heures, jours, nuits,
   semaines, metros, minutos, horas, dias, noches, semanas, metri, minuti, giorni, notti, settimane`);
 const IS_NUMBER = new RegExp(`^\\s*${DIGITS}\\s*$`, "u");
@@ -26,8 +32,12 @@ const IS_NUMBER = new RegExp(`^\\s*${DIGITS}\\s*$`, "u");
 /** What a number with this name may be: a list of { kind, unit }. */
 function meaningsOf(name) {
   // What stands before "per" counts: { "minutes_per_class": 90 } is a length, and { "perKm": 1.2 } is none.
-  const [before] = wordsOf(name).join(" ").split(/ ?\b(?:per|pro|je|par|por)\b/), all = before.split(" ");
-  const has = (kind) => all.some((word) => kind.test(word)), units = all.filter((word) => UNIT.test(word));
+  const [before] = wordsOf(name)
+      .join(" ")
+      .split(/ ?\b(?:per|pro|je|par|por)\b/),
+    all = before.split(" ");
+  const has = (kind) => all.some((word) => kind.test(word)),
+    units = all.filter((word) => UNIT.test(word));
   // A "min" alone is no minute: { "min": 6, "max": 12 }. And { "s": 3, "m": 0, "l": 5 } are sizes of a shirt.
   const isUnit = units.length === 1 && (all.length > 1 || units[0].length > 3) && !/\d/.test(name);
   if (has(PERCENT)) return [{ kind: "percent" }];
@@ -47,7 +57,9 @@ function factsOf({ kind, value, unit, time, dates = [] }) {
     ...(time ? [{ kind: "clock", time }] : []),
     ...parts.map((part) => ({ kind: "part", value: part })),
     ...(unit ? [{ kind: "measure", value, unit, time }] : []),
-    ...(value !== undefined && !unit && !time ? [{ kind: ["money", "percent"].includes(kind) ? kind : "any", value }] : []),
+    ...(value !== undefined && !unit && !time
+      ? [{ kind: ["money", "percent"].includes(kind) ? kind : "any", value }]
+      : []),
   ];
 }
 
@@ -83,11 +95,16 @@ export function factsIn(value, name = "", names = [], beside = null) {
   }
   if (Array.isArray(value)) {
     // What stands in one text belongs together, too: "14 of 20 booked".
-    return [...as([{ kind: "part", value: value.length }]), ...value.flatMap((one) => factsIn(one, name, names, beside ?? [one]))];
+    return [
+      ...as([{ kind: "part", value: value.length }]),
+      ...value.flatMap((one) => factsIn(one, name, names, beside ?? [one])),
+    ];
   }
   if (!value || typeof value !== "object") return [];
   if (value.requestId && value.result !== undefined) return factsIn(value.result); // the toolkit's own wrapping
-  const texts = Object.values(value).filter((one) => typeof one === "string").map(wordsOf);
+  const texts = Object.values(value)
+    .filter((one) => typeof one === "string")
+    .map(wordsOf);
   const here = [...own, ...texts.filter((all) => all.length <= LONGEST_NAME).flat()];
   const price = meaningsOf(name)[0].kind === "money" ? " price" : ""; // what lies in a price is one: { "fee": { "standard": 142 } }
   return Object.entries(value).flatMap(([key, one]) => [

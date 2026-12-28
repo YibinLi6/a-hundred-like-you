@@ -8,13 +8,22 @@ const line = document.querySelector(".language");
 const linkTo = (code) => line.querySelector(`[hreflang="${code}"]`);
 
 // Whoever changes the language stays at the card that the address names.
-line.addEventListener("click", ({ target }) => { if (target.href) target.hash = location.hash; }, { capture: true });
+line.addEventListener(
+  "click",
+  ({ target }) => {
+    if (target.href) target.hash = location.hash;
+  },
+  { capture: true },
+);
 
 /** Lets the guide speak the language of the page. Without its words it speaks English, which is better than no guide. */
 export async function speakLikeThePage() {
   if (lang === "en") return;
   try {
-    const [{ speak }, { default: words }] = await Promise.all([import("../../ui/translate.js"), import(`./${lang}.js`)]);
+    const [{ speak }, { default: words }] = await Promise.all([
+      import("../../ui/translate.js"),
+      import(`./${lang}.js`),
+    ]);
     speak({ code: lang, ...words });
   } catch (error) {
     console.error(error);
@@ -29,7 +38,13 @@ export async function wordsIn(code) {
     if (!reply.ok) throw new Error(`The cards in this language could not be loaded: ${reply.status}`);
     return reply.json();
   };
-  const [{ bySentence }, { default: { sentences } }, onCards] = await Promise.all([import("../../agents/by-sentence.js"), import(`./${code}.js`), cards()]);
+  const [
+    { bySentence },
+    {
+      default: { sentences },
+    },
+    onCards,
+  ] = await Promise.all([import("../../agents/by-sentence.js"), import(`./${code}.js`), cards()]);
   return { ...sentences, ...bySentence(onCards) };
 }
 

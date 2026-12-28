@@ -14,7 +14,8 @@ const UNKNOWN = /^([-*+>] |\d+\. |```|###|<)|\]\(|\*\*|`/;
 /** The desks that have cards. */
 const DESKS = ["evidence", "recovery"];
 const fileOf = (desk, name) => new URL(`../../../../${desk}/${name}`, import.meta.url);
-const refsOf = async (desk) => new Set(JSON.parse(await readFile(fileOf(desk, "cards.json"), "utf8")).map(({ ref }) => ref));
+const refsOf = async (desk) =>
+  new Set(JSON.parse(await readFile(fileOf(desk, "cards.json"), "utf8")).map(({ ref }) => ref));
 
 /**
  * :param desk: whose notes, "evidence" or "recovery"
@@ -25,15 +26,24 @@ export async function writeNotes({ out, desk, origins, ground, ink }) {
   const parts = [[]];
   for (const block of blocks) block.startsWith("## ") ? parts.push([block]) : parts.at(-1).push(block);
   const [about, ...sections] = parts;
-  const places = await placesFor({ desk, origins, refs: new Set(sections.map(([heading]) => refOf(heading)).filter(Boolean)) });
+  const places = await placesFor({
+    desk,
+    origins,
+    refs: new Set(sections.map(([heading]) => refOf(heading)).filter(Boolean)),
+  });
   // What is said about the `fields` of cards.json is for people who read the files.
   const forReaders = about.filter((block) => !block.includes("`"));
-  await writeFile(path.join(out, "sources.html"), fill(await readFile(new URL("notes.html", import.meta.url), "utf8"), {
-    title: title.replace("# ", ""), ground, ink,
-    desk: `The ${desk} desk of A Hundred Like You`,
-    about: forReaders.map((block) => blockPart(block, places)),
-    notes: sections.map((section) => sectionPart(section, places)),
-  }));
+  await writeFile(
+    path.join(out, "sources.html"),
+    fill(await readFile(new URL("notes.html", import.meta.url), "utf8"), {
+      title: title.replace("# ", ""),
+      ground,
+      ink,
+      desk: `The ${desk} desk of A Hundred Like You`,
+      about: forReaders.map((block) => blockPart(block, places)),
+      notes: sections.map((section) => sectionPart(section, places)),
+    }),
+  );
 }
 
 const refOf = (heading) => heading.match(/^## ([EH]\d\d)\b/)?.[1];
@@ -41,7 +51,8 @@ const refOf = (heading) => heading.match(/^## ([EH]\d\d)\b/)?.[1];
 /** Where the number of a card leads: to the notes about it on this page, or to the card at the other desk. */
 async function placesFor({ desk, origins, refs }) {
   const alone = [...refs.symmetricDifference(await refsOf(desk))];
-  if (alone.length > 0) throw new Error(`The cards and the notes of the ${desk} desk don't fit together: ${alone.join(", ")}.`);
+  if (alone.length > 0)
+    throw new Error(`The cards and the notes of the ${desk} desk don't fit together: ${alone.join(", ")}.`);
   const places = new Map([...refs].map((ref) => [ref, `#${ref}`]));
   for (const other of DESKS.filter((one) => one !== desk)) {
     for (const ref of await refsOf(other)) places.set(ref, `${origins[other]}/#${ref}`);
@@ -59,7 +70,10 @@ function sectionPart([heading, ...blocks], places) {
   `;
 }
 
-const blockPart = (block, places) => (block.startsWith("|") ? tablePart(block, (cell) => line(cell, places)) : html`<p>${line(block.replace(/\r?\n/g, " "), places)}</p>`);
+const blockPart = (block, places) =>
+  block.startsWith("|")
+    ? tablePart(block, (cell) => line(cell, places))
+    : html`<p>${line(block.replace(/\r?\n/g, " "), places)}</p>`;
 
 /**
  * A phone shows the cells of a row below each other. The table keeps its roles there, and where a
@@ -70,11 +84,27 @@ const blockPart = (block, places) => (block.startsWith("|") ? tablePart(block, (
  */
 export function tablePart(block, line) {
   const [head, , ...rows] = block.split(/\r?\n/);
-  const cells = (row) => row.slice(1, -1).split("|").map((cell) => cell.trim());
+  const cells = (row) =>
+    row
+      .slice(1, -1)
+      .split("|")
+      .map((cell) => cell.trim());
   const [, ...names] = cells(head);
   return html`<table role="table">
-    <thead role="rowgroup"><tr role="row">${cells(head).map((name) => html`<th role="columnheader" scope="col">${name}</th>`)}</tr></thead>
-    <tbody role="rowgroup">${rows.map(cells).map(([first, ...others]) => html`<tr role="row"><th role="rowheader" scope="row">${line(first)}</th>${others.map((cell, i) => html`<td role="cell"${names.length > 1 && html` data-name="${names[i]}"`}>${line(cell)}</td>`)}</tr>`)}</tbody>
+    <thead role="rowgroup">
+      <tr role="row">
+        ${cells(head).map((name) => html`<th role="columnheader" scope="col">${name}</th>`)}
+      </tr>
+    </thead>
+    <tbody role="rowgroup">
+      ${rows.map(cells).map(
+        ([first, ...others]) =>
+          html`<tr role="row">
+            <th role="rowheader" scope="row">${line(first)}</th>
+            ${others.map((cell, i) => html`<td role="cell" ${names.length > 1 && html` data-name="${names[i]}"`}>${line(cell)}</td>`)}
+          </tr>`,
+      )}
+    </tbody>
   </table>`;
 }
 
@@ -83,9 +113,21 @@ function line(text, places) {
   if (left) throw new Error(`The page of notes can't show "${left[0]}" in: ${text.slice(0, 80)}`);
   const pieces = [];
   let from = 0;
-  for (const { 0: all, index, groups: { words, address, bold, card } } of text.matchAll(INSIDE)) {
-    if (card && !places.has(card)) throw new Error(`The notes name ${card}, and there is no such card: ${text.slice(0, 80)}`);
-    pieces.push(bound(text.slice(from, index)), words ? html`<a href="${address}">${bound(words)}</a>` : bold ? html`<b>${bound(bold)}</b>` : html`<a href="${places.get(card)}">${card}</a>`);
+  for (const {
+    0: all,
+    index,
+    groups: { words, address, bold, card },
+  } of text.matchAll(INSIDE)) {
+    if (card && !places.has(card))
+      throw new Error(`The notes name ${card}, and there is no such card: ${text.slice(0, 80)}`);
+    pieces.push(
+      bound(text.slice(from, index)),
+      words
+        ? html`<a href="${address}">${bound(words)}</a>`
+        : bold
+          ? html`<b>${bound(bold)}</b>`
+          : html`<a href="${places.get(card)}">${card}</a>`,
+    );
     from = index + all.length;
   }
   return [...pieces, bound(text.slice(from))];

@@ -24,7 +24,8 @@ const EXAMPLE = 3;
 const ROOTS = new Set(["carrot", "radish"]);
 
 /** Whether a text is about a garden, by the words that Sow Clock's entry in neighbours.json has for it. */
-export const isAboutGarden = (text, { itsWords }) => Object.values(itsWords).some((garden) => new Reading([text], { garden }).mentions("garden"));
+export const isAboutGarden = (text, { itsWords }) =>
+  Object.values(itsWords).some((garden) => new Reading([text], { garden }).mentions("garden"));
 
 export function sowing(page) {
   const { visit, sowClock } = page;
@@ -34,7 +35,8 @@ export function sowing(page) {
   let goal = null;
   let clock = null; // Sow Clock, as neighbours.json tells of it
   let advice = null; // the card on kneeling
-  let told = EXAMPLE, chosen = null; // the month in what they wrote, and the one they chose here
+  let told = EXAMPLE,
+    chosen = null; // the month in what they wrote, and the one they chose here
   let isOpen = false; // in a single column it is folded up like the cards around it
   addStyles("css/sowing.css").catch(() => {}); // without them it can still be read
 
@@ -45,12 +47,15 @@ export function sowing(page) {
   }
 
   const link = () => el("a", { href: clock.page, target: "_blank", rel: "noopener noreferrer" }, NAME);
-  const month = () => chosen ?? told, then = () => kneelingFrom(advice, month());
-  const when = () => t`After an operation in ${nameOf(month())}, people can try kneeling in ${nameOf(then())} at the earliest.`;
+  const month = () => chosen ?? told,
+    then = () => kneelingFrom(advice, month());
+  const when = () =>
+    t`After an operation in ${nameOf(month())}, people can try kneeling in ${nameOf(then())} at the earliest.`;
   const THEIRS = t`It is a website of another team in this challenge. We don't run it and haven't checked it.`;
 
   async function ask() {
-    const now = then(), asking = sowClock.ask();
+    const now = then(),
+      asking = sowClock.ask();
     rest.focus({ preventScroll: true }); // the button is gone
     tell(t`Asking Sow Clock.`, () => sowClock.isAsked);
     await asking;
@@ -62,16 +67,40 @@ export function sowing(page) {
   const button = (words) => el("button", { class: "btn", type: "button", onClick: ask }, words);
 
   function draw() {
-    const { plants, isAsked, isSilent } = sowClock, now = then(), found = plants ? sownIn(plants, now) : [];
+    const { plants, isAsked, isSilent } = sowClock,
+      now = then(),
+      found = plants ? sownIn(plants, now) : [];
     const hasNothing = !isInTime(advice, month()) || (plants && found.length === 0);
-    fill(rest, el("p", {}, when()),
-      hasNothing ? el("p", {}, together(t`${link()} has nothing on its list for ${nameOf(now)}. The list is about what goes in around the last spring frost.`, THEIRS))
-        : isAsked ? el("p", { class: "asking" }, t`Asking Sow Clock.`)
+    fill(
+      rest,
+      el("p", {}, when()),
+      hasNothing
+        ? el(
+            "p",
+            {},
+            together(
+              t`${link()} has nothing on its list for ${nameOf(now)}. The list is about what goes in around the last spring frost.`,
+              THEIRS,
+            ),
+          )
+        : isAsked
+          ? el("p", { class: "asking" }, t`Asking Sow Clock.`)
           : !plants && [
-            isSilent && el("p", { class: "silent" }, t`${link()} didn't answer just now. Its page may open all the same.`),
-            button(isSilent ? t`Ask once more` : t`Ask Sow Clock`),
-            !isSilent && el("p", {}, together(t`${link()} has a list of what can be sown when.`, THEIRS, t`Nothing about you goes there, only the request for its list.`)),
-          ]);
+              isSilent &&
+                el("p", { class: "silent" }, t`${link()} didn't answer just now. Its page may open all the same.`),
+              button(isSilent ? t`Ask once more` : t`Ask Sow Clock`),
+              !isSilent &&
+                el(
+                  "p",
+                  {},
+                  together(
+                    t`${link()} has a list of what can be sown when.`,
+                    THEIRS,
+                    t`Nothing about you goes there, only the request for its list.`,
+                  ),
+                ),
+            ],
+    );
     bed.hidden = element.hidden || found.length === 0 || (NARROW.matches && !isOpen);
     if (!bed.hidden) drawBed(found, now);
   }
@@ -81,25 +110,68 @@ export function sowing(page) {
     const isLikeThis = bed.dataset.of === `${now}`;
     bed.dataset.of = `${now}`;
     if (isLikeThis && bed.firstChild) return; // nothing grows twice
-    bed.classList.toggle("deep", found.some(({ id }) => ROOTS.has(id)));
-    fill(bed,
-      el("h3", { class: "t-sub", tabindex: "-1" }, isBeforeFrost(now) ? t`To sow in ${nameOf(now)}, before the last frost` : t`To sow in ${nameOf(now)}, after the last frost`),
-      el("p", {}, t`This is from the list of ${link()}, another team's website, with the days until the first harvest. The quickest comes first.`),
-      el("ul", {}, found.map(({ id, days, ready }, i) => el("li", { style: { "--turn": i } },
-        el("img", { src: `plants/${id}.svg`, alt: "", width: 120, height: 160 }),
-        el("div", {}, el("b", { class: "t-label" }, capital(PLANTS[id])), el("span", {}, sayDays(days)), el("span", {}, sayReady(ready)))))),
-      el("p", { class: "sum" }, sumOf(found, now)));
+    bed.classList.toggle(
+      "deep",
+      found.some(({ id }) => ROOTS.has(id)),
+    );
+    fill(
+      bed,
+      el(
+        "h3",
+        { class: "t-sub", tabindex: "-1" },
+        isBeforeFrost(now)
+          ? t`To sow in ${nameOf(now)}, before the last frost`
+          : t`To sow in ${nameOf(now)}, after the last frost`,
+      ),
+      el(
+        "p",
+        {},
+        t`This is from the list of ${link()}, another team's website, with the days until the first harvest. The quickest comes first.`,
+      ),
+      el(
+        "ul",
+        {},
+        found.map(({ id, days, ready }, i) =>
+          el(
+            "li",
+            { style: { "--turn": i } },
+            el("img", { src: `plants/${id}.svg`, alt: "", width: 120, height: 160 }),
+            el(
+              "div",
+              {},
+              el("b", { class: "t-label" }, capital(PLANTS[id])),
+              el("span", {}, sayDays(days)),
+              el("span", {}, sayReady(ready)),
+            ),
+          ),
+        ),
+      ),
+      el("p", { class: "sum" }, sumOf(found, now)),
+    );
   }
 
   /** The question with the months in it. */
   function form() {
-    const months = el("select", { "aria-label": t`Month of the operation`, onChange: () => {
-      const now = chosen = Number(months.value);
-      draw();
-      tell(bed.hidden ? when() : together(when(), bed.firstChild.textContent), () => chosen === now);
-    } }, NAMES.map((name, i) => el("option", { value: i + 1, selected: i + 1 === month() }, name)));
+    const months = el(
+      "select",
+      {
+        "aria-label": t`Month of the operation`,
+        onChange: () => {
+          const now = (chosen = Number(months.value));
+          draw();
+          tell(bed.hidden ? when() : together(when(), bed.firstChild.textContent), () => chosen === now);
+        },
+      },
+      NAMES.map((name, i) => el("option", { value: i + 1, selected: i + 1 === month() }, name)),
+    );
     const [planned, question] = sowingQuestion(months, page.whose);
-    return el("div", {}, el("p", { class: "t-label" }, planned), el(NARROW.matches ? "p" : "h3", { class: "t-label" }, question), rest);
+    return el(
+      "div",
+      {},
+      el("p", { class: "t-label" }, planned),
+      el(NARROW.matches ? "p" : "h3", { class: "t-label" }, question),
+      rest,
+    );
   }
 
   function show() {
@@ -107,14 +179,30 @@ export function sowing(page) {
     bed.hidden = true;
     if (element.hidden) return;
     element.classList.toggle("folds", NARROW.matches);
-    fill(element, el("p", { class: "when" }, t`And then`), NARROW.matches
-      ? el("details", { open: isOpen, onToggle: (event) => { isOpen = event.target.open; draw(); } },
-        el("summary", {}, el("h3", { class: "t-label" }, forWhom(t`What could you sow then?`, page.whose))), form())
-      : form());
+    fill(
+      element,
+      el("p", { class: "when" }, t`And then`),
+      NARROW.matches
+        ? el(
+            "details",
+            {
+              open: isOpen,
+              onToggle: (event) => {
+                isOpen = event.target.open;
+                draw();
+              },
+            },
+            el("summary", {}, el("h3", { class: "t-label" }, forWhom(t`What could you sow then?`, page.whose))),
+            form(),
+          )
+        : form(),
+    );
     draw();
   }
 
-  sowClock.onChange(() => { if (!element.hidden) draw(); });
+  sowClock.onChange(() => {
+    if (!element.hidden) draw();
+  });
   NARROW.addEventListener("change", show);
   return {
     /** The plants, for below the cards. It is hidden until the list is here. */
@@ -127,7 +215,13 @@ export function sowing(page) {
     },
     async draw({ question }) {
       goal = question.id;
-      const [all] = await Promise.all([page.partners().then((partners) => partners.neighbours(), () => []), learnLife(visit.finder, visit.text)]);
+      const [all] = await Promise.all([
+        page.partners().then(
+          (partners) => partners.neighbours(),
+          () => [],
+        ),
+        learnLife(visit.finder, visit.text),
+      ]);
       if (goal !== question.id) return; // they are at another goal by now
       clock = all.find((one) => one.name === NAME && one.goals.includes(goal) && isInGarden(one)) ?? null;
       told = operationMonth(visit, { neighbours: all }) ?? EXAMPLE;

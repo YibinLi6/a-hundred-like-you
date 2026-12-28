@@ -15,36 +15,81 @@ const { LANGUAGES, learn, sentencesOn } = await load("sites/main/js/compare/sent
 
 const ALL = ["en", "es", "fr", "de", "it", "pt", "pl", "ro", "tr", "zh"];
 /** What is only said to somebody whose own words asked for it. Code reads those in English, Spanish and Chinese. */
-const FOR_OWN_WORDS = ["whoAll", "tooFew", "countsBy", "notTold", "untoldOf", "askThem", "onTheirOwn", "noCause", "noPromise", "noStick", "howManyIllnesses"];
+const FOR_OWN_WORDS = [
+  "whoAll",
+  "tooFew",
+  "countsBy",
+  "notTold",
+  "untoldOf",
+  "askThem",
+  "onTheirOwn",
+  "noCause",
+  "noPromise",
+  "noStick",
+  "howManyIllnesses",
+];
 const AS_THE_LANGUAGE_NEEDS = ["afterwards", "bySex"];
 
 for (const code of ALL) await Promise.all([main.learn(code), learn(code)]);
 
 /** Whatever can be said about a question: { "why largest": "Of 100 people who ...", … }. */
 function everything(question, code) {
-  const say = sentencesOn(question, code), withoutAges = sentencesOn(question, code, { hasAges: false }), other = Object.keys(GROUPS).find((fact) => fact !== AGE && !question.traits.includes(fact));
-  const said = { counted: say.why(), "counted without ages": withoutAges.why(), noAges: say.noAges, notBy: say.notBy(other), "notBy without ages": withoutAges.notBy(other), hope: say.hope(), "hope of everyone": say.hope("everyone") };
+  const say = sentencesOn(question, code),
+    withoutAges = sentencesOn(question, code, { hasAges: false }),
+    other = Object.keys(GROUPS).find((fact) => fact !== AGE && !question.traits.includes(fact));
+  const said = {
+    counted: say.why(),
+    "counted without ages": withoutAges.why(),
+    noAges: say.noAges,
+    notBy: say.notBy(other),
+    "notBy without ages": withoutAges.notBy(other),
+    hope: say.hope(),
+    "hope of everyone": say.hope("everyone"),
+  };
   const groupOf = (fact, end) => ({ fact, value: Object.keys(GROUPS[fact]).at(end), step: {} });
   const [first, second = first] = question.traits.map((fact, i) => groupOf(fact, i % 2 ? -1 : 0));
   if (first) {
-    for (const kind of ["largest", "alone", "both", "against", "mixed", "same", "chance", "few", "untold"]) said[`why ${kind}`] = say.why({ kind, first, second });
+    for (const kind of ["largest", "alone", "both", "against", "mixed", "same", "chance", "few", "untold"])
+      said[`why ${kind}`] = say.why({ kind, first, second });
     said["why mixed with one"] = say.why({ kind: "mixed", first });
   }
   for (const fact of [...question.traits, AGE]) {
-    const values = Object.keys(GROUPS[fact]), ends = [values[0], values.at(-1)];
+    const values = Object.keys(GROUPS[fact]),
+      ends = [values[0], values.at(-1)];
     for (const away of [null, "hardly", "chance"]) said[`by ${fact}, ${away}`] = say.by(fact, { ends, away });
     said[`by ${fact}, only one is there`] = say.by(fact, { ends: [ends[0]], hasAll: false });
-    for (const value of values) said[`by ${fact}, ${value}`] = say.by(fact, { ends: ["now", AGE].includes(fact) ? [value] : [value, ends.find((end) => end !== value)], isNamed: true, away: "hardly" });
+    for (const value of values)
+      said[`by ${fact}, ${value}`] = say.by(fact, {
+        ends: ["now", AGE].includes(fact) ? [value] : [value, ends.find((end) => end !== value)],
+        isNamed: true,
+        away: "hardly",
+      });
     if (fact === "now" || !say.canBeLikeYou) continue;
-    for (const away of [null, "hardly", "chance"]) said[`by ${fact}, like you, ${away}`] = say.by(fact, { ends, likeYou: { away } });
-    said[`by ${fact}, like you, one`] = say.by(fact, { ends: ends.toReversed(), isNamed: true, likeYou: { away: "chance" } });
+    for (const away of [null, "hardly", "chance"])
+      said[`by ${fact}, like you, ${away}`] = say.by(fact, { ends, likeYou: { away } });
+    said[`by ${fact}, like you, one`] = say.by(fact, {
+      ends: ends.toReversed(),
+      isNamed: true,
+      likeYou: { away: "chance" },
+    });
   }
   if (!say.canName) return said;
-  for (const match of [{ sex: "woman", [AGE]: "80 or over" }, { disability: "yes", sex: "man", [AGE]: "under 60" }, { now: "0", sex: "man" }]) {
+  for (const match of [
+    { sex: "woman", [AGE]: "80 or over" },
+    { disability: "yes", sex: "man", [AGE]: "under 60" },
+    { now: "0", sex: "man" },
+  ]) {
     if (!Object.keys(match).every((fact) => fact === AGE || question.traits.includes(fact))) continue;
-    for (const isFew of [false, true]) said[`group ${Object.values(match)} ${isFew}`] = say.group(match, "woman", { ending: "noPromise", before: "noStick", away: isFew ? null : "chance", isFew });
+    for (const isFew of [false, true])
+      said[`group ${Object.values(match)} ${isFew}`] = say.group(match, "woman", {
+        ending: "noPromise",
+        before: "noStick",
+        away: isFew ? null : "chance",
+        isFew,
+      });
   }
-  for (const what of ["weight", "smoking", "drinking", "onTheirOwn", "job", "skin"]) said[`not told ${what}`] = say.notTold(what);
+  for (const what of ["weight", "smoking", "drinking", "onTheirOwn", "job", "skin"])
+    said[`not told ${what}`] = say.notTold(what);
   return said;
 }
 
@@ -54,20 +99,28 @@ test("every language has a file, and those that the page reads have all of it", 
   for (const code of LANGUAGES) {
     const { default: own } = await load(`sites/main/js/compare/languages/${code}.js`);
     for (const [name, value] of Object.entries(english)) {
-      if (AS_THE_LANGUAGE_NEEDS.includes(name) || (FOR_OWN_WORDS.includes(name) && !asks.LANGUAGES.includes(code))) continue;
+      if (AS_THE_LANGUAGE_NEEDS.includes(name) || (FOR_OWN_WORDS.includes(name) && !asks.LANGUAGES.includes(code)))
+        continue;
       assert.equal(typeof own[name], typeof value, `${code}: ${name}`);
-      if (typeof value === "object") assert.deepEqual(Object.keys(own[name]).toSorted(), Object.keys(value).toSorted(), `${code}: ${name}`);
+      if (typeof value === "object")
+        assert.deepEqual(Object.keys(own[name]).toSorted(), Object.keys(value).toSorted(), `${code}: ${name}`);
     }
-    for (const name of Object.keys(own)) assert.ok(name in english || AS_THE_LANGUAGE_NEEDS.includes(name), `${code}: nobody uses ${name}`);
+    for (const name of Object.keys(own))
+      assert.ok(name in english || AS_THE_LANGUAGE_NEEDS.includes(name), `${code}: nobody uses ${name}`);
   }
 });
 
 for (const code of ALL) {
   test(`${code}: whatever is said about other people has all its figures and is whole`, () => {
     for (const question of catalogue.questions) {
-      const english = everything(question, "en"), figuresOf = (text) => referencesIn(text).map(({ ref }) => ref).toSorted();
+      const english = everything(question, "en"),
+        figuresOf = (text) =>
+          referencesIn(text)
+            .map(({ ref }) => ref)
+            .toSorted();
       for (const [name, text] of Object.entries(everything(question, code))) {
-        const where = `${question.id}, ${name}: ${text}`, inFigures = text.replace(/\[[^\]]*\]/g, "81");
+        const where = `${question.id}, ${name}: ${text}`,
+          inFigures = text.replace(/\[[^\]]*\]/g, "81");
         // No figure is lost, and none stands there twice. That they are on the page is in compare.test.mjs.
         assert.deepEqual(figuresOf(text), figuresOf(english[name]), where);
         assert.doesNotMatch(inFigures, /undefined|\bnull\b|NaN|\bfalse\b|[{}[\]]|  | [.,;]|[!–—]/, where);

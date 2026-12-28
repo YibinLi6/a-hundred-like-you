@@ -9,19 +9,31 @@ import { isAdvice, notHarmless, notOurs } from "../agents/no-advice.js";
 import { openOutcome, outcomeAction } from "./outcome.js";
 
 const FIGURES = "website_how_did_it_go";
-const NOT_LOADED = "The part of this desk that reads your words could not be loaded. Check your connection, then load the page again.";
+const NOT_LOADED =
+  "The part of this desk that reads your words could not be loaded. Check your connection, then load the page again.";
 /** Our other sites, by what this desk calls them. kind says whose they are, for the page. */
-const SITES = { main: { name: "A Hundred Like You", kind: "people" }, evidence: { name: "The evidence desk", kind: "evidence" }, recovery: { name: "The recovery desk", kind: "recovery" } };
+const SITES = {
+  main: { name: "A Hundred Like You", kind: "people" },
+  evidence: { name: "The evidence desk", kind: "evidence" },
+  recovery: { name: "The recovery desk", kind: "recovery" },
+};
 /** What a model reads about them. */
 const TOOL_NOTES = {
-  people_like: "A Hundred Like You, another site, where all desks count together. It knows how one thing went for some of the people: women or men, people with a disability, people who could not do it before. Ask how many of them could do one thing.",
-  evidence: "The evidence desk, another site. It knows the research on what helps before or after a new hip or knee. Ask about the one thing the visitor asked about.",
-  recovery: "The recovery desk, another site. It knows what the NHS and some of its hospitals advise on getting ready and on the weeks after: stairs, living alone, driving, sleep, pain, the wound. Ask about the one thing the visitor asked about.",
+  people_like:
+    "A Hundred Like You, another site, where all desks count together. It knows how one thing went for some of the people: women or men, people with a disability, people who could not do it before. Ask how many of them could do one thing.",
+  evidence:
+    "The evidence desk, another site. It knows the research on what helps before or after a new hip or knee. Ask about the one thing the visitor asked about.",
+  recovery:
+    "The recovery desk, another site. It knows what the NHS and some of its hospitals advise on getting ready and on the weeks after: stairs, living alone, driving, sleep, pain, the wound. Ask about the one thing the visitor asked about.",
 };
 
 /** What reads a question and answers it. It comes when somebody turns to the desk. */
 let reading = null;
-const toRead = () => (reading ??= import("./answering.js").catch((error) => { reading = null; throw error; }));
+const toRead = () =>
+  (reading ??= import("./answering.js").catch((error) => {
+    reading = null;
+    throw error;
+  }));
 
 const inSentence = (name) => name.replace(/^The /, "the ");
 const withoutLinks = (text) => text.replace(/\[([^\]]+)\]\([^)\s]+\)/g, "$1");
@@ -42,7 +54,9 @@ export class OutcomeDesk extends Agents {
    */
   static async open({ base = new URL("./", document.baseURI).href, sites = {} } = {}) {
     const outcome = openOutcome(base);
-    let desk = null, asked = "", known = null;
+    let desk = null,
+      asked = "",
+      known = null;
     const isAboutPeople = () => desk.#parts.asksAboutPeople(desk.outcome, asked);
     desk = new OutcomeDesk({
       base,
@@ -57,11 +71,18 @@ export class OutcomeDesk extends Agents {
       // One step for each message. What comes next is on the buttons.
       offer: { desk: (names, used) => (used.size ? [] : isAboutPeople() ? [FIGURES] : names) },
       // Small models say that they have no figures, and do not look.
-      insist: { desk: (used, said) => (said && !used.size && isAboutPeople() ? { tool: FIGURES, input: { about: asked } } : null) },
+      insist: {
+        desk: (used, said) =>
+          said && !used.size && isAboutPeople() ? { tool: FIGURES, input: { about: asked } } : null,
+      },
       instead: { desk: (said, { isStruck }) => desk.#instead(said, { isStruck, asked }) },
       siteOf: (host) => desk.#siteOf(host),
       onPartnerReply: (reply) => desk.#replied(reply),
-      guardData: () => ({ cards: desk.references, visitorText: desk.typed, names: desk.outcome.catalogue.questions.map(({ name }) => name) }),
+      guardData: () => ({
+        cards: desk.references,
+        visitorText: desk.typed,
+        names: desk.outcome.catalogue.questions.map(({ name }) => name),
+      }),
     });
     desk.#sites = sites;
     desk.outcome = Object.assign(await outcome, { aboutTheAi: () => desk.aboutTheAi() });
@@ -80,7 +101,10 @@ export class OutcomeDesk extends Agents {
 
   /** Everything the visitor typed here. */
   get typed() {
-    return this.transcript.filter((line) => line.who === "visitor").map((line) => line.text).join("\n");
+    return this.transcript
+      .filter((line) => line.who === "visitor")
+      .map((line) => line.text)
+      .join("\n");
   }
 
   start() {
@@ -106,12 +130,19 @@ export class OutcomeDesk extends Agents {
     this.#to = to;
     this.#said = this.#answer = this.#asked = null;
     const turn = await super.send(text, options);
-    const named = turn.parts.filter((part) => part.type === "card").map((part) => part.ref.slice(part.ref.indexOf(":") + 1));
+    const named = turn.parts
+      .filter((part) => part.type === "card")
+      .map((part) => part.ref.slice(part.ref.indexOf(":") + 1));
     if (named.length) this.show(named);
     const { error, ...rest } = turn;
     // Where code is sure of its answer, it is no news that no AI is set up.
     const isWhole = this.#asked || this.#answer?.isSure;
-    return { ...rest, ...(error && !(isWhole && error.code === "no-ai") ? { error } : {}), answer: this.#answer, asked: this.#asked };
+    return {
+      ...rest,
+      ...(error && !(isWhole && error.code === "no-ai") ? { error } : {}),
+      answer: this.#answer,
+      asked: this.#asked,
+    };
   }
 
   /** Stops the answer that is being written, and the question to another site. */
@@ -132,7 +163,11 @@ export class OutcomeDesk extends Agents {
     const { NO_VERDICT, aboutDesk } = this.#parts;
     if (isStruck("calm")) return notHarmless(this.language?.code);
     if (isStruck("praise")) return NO_VERDICT;
-    const isOurs = !isAdvice(said, { asked: this.outcome.words.isAboutTheChoice(asked), language: this.language?.code, visitorText: this.typed });
+    const isOurs = !isAdvice(said, {
+      asked: this.outcome.words.isAboutTheChoice(asked),
+      language: this.language?.code,
+      visitorText: this.typed,
+    });
     return isOurs ? null : notOurs(aboutDesk(this.outcome), this.language);
   }
 
@@ -146,14 +181,17 @@ export class OutcomeDesk extends Agents {
   // more. Asked twice about one message, it says the same: when an AI fails halfway, nobody should have
   // to decide again what may be sent.
   #byItself(typed) {
-    this.#said ??= this.#read().then(async (parts) => {
-      const { outcome } = this;
-      if (this.#to) return { text: await this.#askDesk(this.#to, typed), isSure: true };
-      const answer = await parts.answerTo(outcome, typed);
-      if (answer.isSure) this.#take(answer);
-      if (answer.ask) return { text: await this.#askAll(answer), isSure: true };
-      return { text: parts.sayAnswer(outcome, answer), isSure: answer.isSure, answer };
-    }, () => ({ text: NOT_LOADED, isSure: true })); // Without it the figure for everybody would look like the answer to anything.
+    this.#said ??= this.#read().then(
+      async (parts) => {
+        const { outcome } = this;
+        if (this.#to) return { text: await this.#askDesk(this.#to, typed), isSure: true };
+        const answer = await parts.answerTo(outcome, typed);
+        if (answer.isSure) this.#take(answer);
+        if (answer.ask) return { text: await this.#askAll(answer), isSure: true };
+        return { text: parts.sayAnswer(outcome, answer), isSure: answer.isSure, answer };
+      },
+      () => ({ text: NOT_LOADED, isSure: true }),
+    ); // Without it the figure for everybody would look like the answer to anything.
     return this.#said;
   }
 
@@ -168,11 +206,17 @@ export class OutcomeDesk extends Agents {
 
   // About women, people with a disability, people who could not do it before: all desks together.
   async #askAll(plan) {
-    const { WHY, askAll, sayTogether } = this.#parts, { outcome } = this;
+    const { WHY, askAll, sayTogether } = this.#parts,
+      { outcome } = this;
     this.emit("some", { plan, state: "said" });
     const { state, reply } = await this.#askSite("main", {
-      request: plan.ask.text, why: WHY,
-      run: (about) => askAll({ ...about, ask: plan.ask, traits: outcome.catalogue.traits }).then((answer) => ({ ...answer, text: answer.report })),
+      request: plan.ask.text,
+      why: WHY,
+      run: (about) =>
+        askAll({ ...about, ask: plan.ask, traits: outcome.catalogue.traits }).then((answer) => ({
+          ...answer,
+          text: answer.report,
+        })),
     });
     const said = reply && sayTogether(reply);
     if (reply) this.emit("some", { plan, state, answer: reply, said });
@@ -183,7 +227,11 @@ export class OutcomeDesk extends Agents {
   // About getting ready and the weeks after, or about what helps.
   async #askDesk(who, request) {
     const { ONLY_HERE, OTHER_DESKS, askDesk } = this.#parts;
-    const { state, reply } = await this.#askSite(who, { request, why: `${ONLY_HERE} ${OTHER_DESKS[who].knows}`, run: (about) => askDesk({ ...about, who }) });
+    const { state, reply } = await this.#askSite(who, {
+      request,
+      why: `${ONLY_HERE} ${OTHER_DESKS[who].knows}`,
+      run: (about) => askDesk({ ...about, who }),
+    });
     return reply ? reply.text : this.#sayNone(who, state);
   }
 
@@ -194,9 +242,12 @@ export class OutcomeDesk extends Agents {
   // Asks the visitor first, and one of our other sites then. Every word of it goes into the log, as when
   // an AI asks. Returns { state, reply }.
   async #askSite(who, { request, why, run }) {
-    const site = this.#siteOf(new URL(this.#sites[who]).host), about = { site, request }, name = inSentence(site.name);
+    const site = this.#siteOf(new URL(this.#sites[who]).host),
+      about = { site, request },
+      name = inSentence(site.name);
     this.#asking = new AbortController();
-    const { signal } = this.#asking, title = `Shall I ask ${name}?`;
+    const { signal } = this.#asking,
+      title = `Shall I ask ${name}?`;
     this.note(`${why} ${title}`);
     this.emit("ask-partner", about);
     const decision = await this.askVisitor({ kind: "partner", ...about, title, why, signal });
@@ -206,7 +257,18 @@ export class OutcomeDesk extends Agents {
       this.#asked = { who, request, state: "declined", url: null };
       return { state: "declined" };
     }
-    const entry = { id: 1 + Math.max(0, ...this.log.map(({ id }) => id)), at: new Date().toISOString(), kind: "partner", to: site.host, site: site.name, whose: site.kind, url: site.url, what: request, size: request.length, byCode: "alone" };
+    const entry = {
+      id: 1 + Math.max(0, ...this.log.map(({ id }) => id)),
+      at: new Date().toISOString(),
+      kind: "partner",
+      to: site.host,
+      site: site.name,
+      whose: site.kind,
+      url: site.url,
+      what: request,
+      size: request.length,
+      byCode: "alone",
+    };
     this.log.push(entry);
     let reply = null;
     try {
@@ -226,7 +288,9 @@ export class OutcomeDesk extends Agents {
 
   #siteOf(host) {
     const who = Object.keys(this.#sites).find((one) => new URL(this.#sites[one]).host === host);
-    return who ? { ...SITES[who], short: SITES[who].name, who, host, url: `${this.#sites[who]}/` } : { kind: "partner", name: host, short: host };
+    return who
+      ? { ...SITES[who], short: SITES[who].name, who, host, url: `${this.#sites[who]}/` }
+      : { kind: "partner", name: host, short: host };
   }
 
   // An AI has asked one of our other sites. What came back passed through a model, so of a card only
@@ -234,9 +298,16 @@ export class OutcomeDesk extends Agents {
   #replied({ site: { who, name, url }, request, text, failed, declined }) {
     if (!who) return {};
     const state = declined ? "declined" : failed ? "failed" : "answered";
-    const read = state === "answered" && (who === "main" ? { text: `${name} says: ${withoutLinks(text)}`, url } : this.#parts.readReply(who, text, url));
+    const read =
+      state === "answered" &&
+      (who === "main" ? { text: `${name} says: ${withoutLinks(text)}`, url } : this.#parts.readReply(who, text, url));
     this.#asked = { who, request, state, url: read ? read.url : state === "answered" ? url : null };
-    return { tell: state === "answered" ? read?.text ?? `${name} has an answer. You can read it there.` : this.#sayNone(who, state) };
+    return {
+      tell:
+        state === "answered"
+          ? (read?.text ?? `${name} has an answer. You can read it there.`)
+          : this.#sayNone(who, state),
+    };
   }
 }
 

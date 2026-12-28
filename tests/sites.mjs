@@ -27,7 +27,10 @@ export function originsFrom(address) {
  *   makes: stop("desks-london") lets the desks of London fall silent
  */
 export async function openSites({ before = async () => ({}), after = async () => {} } = {}) {
-  const home = await mkdtemp(path.join(tmpdir(), "hundred-")), out = path.join(home, "sites"), servers = new Map(), at = {};
+  const home = await mkdtemp(path.join(tmpdir(), "hundred-")),
+    out = path.join(home, "sites"),
+    servers = new Map(),
+    at = {};
   const start = async (name) => {
     const server = await serveSite(path.join(out, name), at[name] ? Number(new URL(at[name]).port) : 0);
     servers.set(name, server);
@@ -47,7 +50,7 @@ export async function openSites({ before = async () => ({}), after = async () =>
     // They are served before there is anything to serve, because their addresses belong into the pages.
     for (const name of ["main", "evidence", "recovery", ...REGIONS.map(({ id }) => folderOf(id))]) await start(name);
     const origins = originsFrom((name) => at[name]);
-    const { problems } = await build({ origins: { ...origins, ...await before(origins) }, out });
+    const { problems } = await build({ origins: { ...origins, ...(await before(origins)) }, out });
     if (problems.length > 0) throw new Error(`The sites could not be built.\n${problems.join("\n")}`);
     await after(out, origins);
     return { origins, start, stop, close };

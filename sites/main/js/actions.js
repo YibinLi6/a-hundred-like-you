@@ -18,15 +18,28 @@ import { since } from "./since.js";
 function heard(goals, visit) {
   const say = sentencesIn(visit.finder.language);
   // About socks only people with a new hip were asked. Until the joint is known, nobody says "never".
-  const isAsked = ({ quote, question }) => question || (!visit.joint && ["knee", "hip"].some((joint) => visit.finder.match(quote, joint).goals.some(({ strong }) => strong)));
-  const asked = goals.filter(isAsked).map(({ quote, question }) => quote ?? visit.questions.get(question).name.toLowerCase());
+  const isAsked = ({ quote, question }) =>
+    question ||
+    (!visit.joint &&
+      ["knee", "hip"].some((joint) => visit.finder.match(quote, joint).goals.some(({ strong }) => strong)));
+  const asked = goals
+    .filter(isAsked)
+    .map(({ quote, question }) => quote ?? visit.questions.get(question).name.toLowerCase());
   const never = goals.filter((goal) => !isAsked(goal));
   const [closest] = never.flatMap((goal) => visit.closestFor(goal.id) ?? goal.closest);
-  const next = !visit.joint ? say.whichJoint
-    : visit.finder.isAboutTheChoice(latestWords(visit)) ? say.choice
-      : closest ? say.closestTo(visit.questions.get(closest))
-        : asked.length ? say.ifRight : "";
-  return `${say.whatWasHeard(asked, never.map(({ quote }) => quote))} ${next}`.trim();
+  const next = !visit.joint
+    ? say.whichJoint
+    : visit.finder.isAboutTheChoice(latestWords(visit))
+      ? say.choice
+      : closest
+        ? say.closestTo(visit.questions.get(closest))
+        : asked.length
+          ? say.ifRight
+          : "";
+  return `${say.whatWasHeard(
+    asked,
+    never.map(({ quote }) => quote),
+  )} ${next}`.trim();
 }
 
 // What the page is and where its figures come from, for a guide that is asked about that.
@@ -51,10 +64,24 @@ export function visitActions(visit, { notice = () => {}, listener = () => null }
     ...LOOK,
     execute: ({ card = "" }) => {
       const wanted = cardMeant(visit, card);
-      if (!wanted) return { about: ABOUT, on_the_page: visit.describe(), next: "Answer what they asked, in one or two short sentences. If this doesn't say, tell them you don't know." };
-      const { ref, title, says, appliesTo, limits } = wanted, gone = visit.withdrawnBehind([wanted]);
-      if (gone.length > 0) return { card: `[${ref}]`, title, report: gone.map((study) => say().withdrawn(nameOf(study))).join(" ") };
-      return { card: `[${ref}]`, title, says, tried_on: appliesTo, keep_in_mind: limits, next: `Answer from this in one or two short sentences. Leave its numbers out, and end with [${ref}].` };
+      if (!wanted)
+        return {
+          about: ABOUT,
+          on_the_page: visit.describe(),
+          next: "Answer what they asked, in one or two short sentences. If this doesn't say, tell them you don't know.",
+        };
+      const { ref, title, says, appliesTo, limits } = wanted,
+        gone = visit.withdrawnBehind([wanted]);
+      if (gone.length > 0)
+        return { card: `[${ref}]`, title, report: gone.map((study) => say().withdrawn(nameOf(study))).join(" ") };
+      return {
+        card: `[${ref}]`,
+        title,
+        says,
+        tried_on: appliesTo,
+        keep_in_mind: limits,
+        next: `Answer from this in one or two short sentences. Leave its numbers out, and end with [${ref}].`,
+      };
     },
   };
 
@@ -64,20 +91,43 @@ export function visitActions(visit, { notice = () => {}, listener = () => null }
       notice(also);
       const isTheirs = ({ quote }) => !isOnlyLife(visit.finder, String(quote ?? ""));
       const before = new Set(visit.goals.map((goal) => goal.id));
-      const { accepted, refused, fellBack } = visit.propose({ ...proposal, goals: proposal.goals?.filter(isTheirs), unasked: proposal.unasked?.filter(isTheirs), words: wishIn(visit) });
+      const { accepted, refused, fellBack } = visit.propose({
+        ...proposal,
+        goals: proposal.goals?.filter(isTheirs),
+        unasked: proposal.unasked?.filter(isTheirs),
+        words: wishIn(visit),
+      });
       const problems = refused.map(({ quote, why }) => ({ quote, why }));
       if (accepted.length) {
         emptyTries = 0;
-        if (accepted.every((goal) => before.has(goal.id))) return { ok: true, more: true, isSeen: true, report: say().thereAlready };
+        if (accepted.every((goal) => before.has(goal.id)))
+          return { ok: true, more: true, isSeen: true, report: say().thereAlready };
         // A question for a desk came with it, so the guide may go on to that desk.
         const more = toolsWanted(visit).length > 0;
-        return { ok: true, by_key_words: fellBack, refused: problems, report: heard(accepted, visit), isSeen: true, ...(more ? { more } : {}) };
+        return {
+          ok: true,
+          by_key_words: fellBack,
+          refused: problems,
+          report: heard(accepted, visit),
+          isSeen: true,
+          ...(more ? { more } : {}),
+        };
       }
       emptyTries += 1;
-      if (problems.length && emptyTries < 2) return { ok: false, refused: problems, next: "Call it once more with their exact words and ids from the list." };
+      if (problems.length && emptyTries < 2)
+        return {
+          ok: false,
+          refused: problems,
+          next: "Call it once more with their exact words and ids from the list.",
+        };
       emptyTries = 0;
       // Nobody knows what such words are about. So the numbers to call come with it, unless the listener has read them. Then the page has said whom to call, if anybody has to.
-      return { ok: false, refused: problems, more: true, report: joined([say().nothingHeard, listener() ? "" : say().ifHelpIsNeeded]) };
+      return {
+        ok: false,
+        refused: problems,
+        more: true,
+        report: joined([say().nothingHeard, listener() ? "" : say().ifHelpIsNeeded]),
+      };
     },
   };
 
@@ -85,7 +135,11 @@ export function visitActions(visit, { notice = () => {}, listener = () => null }
     ...SHOW_ANSWER,
     execute: async ({ question, group = "like_me" }) => {
       const { id, closest } = questionMeant(visit, question);
-      if (!id) return { shown: false, report: [say().notAsked, closest && say().closestTo(visit.questions.get(closest))].filter(Boolean).join(" ") };
+      if (!id)
+        return {
+          shown: false,
+          report: [say().notAsked, closest && say().closestTo(visit.questions.get(closest))].filter(Boolean).join(" "),
+        };
       const isKept = () => visit.goals.some((goal) => goal.question === id && goal.state === "kept");
       if (!isKept()) visit.add(id, { by: "agent" });
       const isStill = since(() => visit.joint);
@@ -106,7 +160,9 @@ export function visitActions(visit, { notice = () => {}, listener = () => null }
   const compare = {
     ...COMPARE,
     execute: async ({ by, question = "" }) => {
-      const comparison = await visit.compared(), words = questionIn(visit), { asked } = visit.finder.readRequest(words, visit.joint ?? undefined);
+      const comparison = await visit.compared(),
+        words = questionIn(visit),
+        { asked } = visit.finder.readRequest(words, visit.joint ?? undefined);
       // "Geht es Männern besser?" Somebody who compares doesn't ask who felt much better than before.
       const isOnlyBetter = asked.length > 0 && asked.every((one) => one.endsWith("-better"));
       const about = comparison.asked(words)?.about; // "" for "Does my job matter?": that means the figure on the page, whatever an AI takes it for
@@ -119,7 +175,17 @@ export function visitActions(visit, { notice = () => {}, listener = () => null }
     ...WRITE_SHEET,
     execute: async (sheet) => {
       const { accepted, refused } = await visit.writeSheet(sheet);
-      if (!accepted.length) return { ok: false, refused, next: `Try once more. Sources you can use: ${visit.material().map(({ id }) => id).join(", ") || "none yet"}.` };
+      if (!accepted.length)
+        return {
+          ok: false,
+          refused,
+          next: `Try once more. Sources you can use: ${
+            visit
+              .material()
+              .map(({ id }) => id)
+              .join(", ") || "none yet"
+          }.`,
+        };
       visit.go("sheet");
       return { ok: true, refused, report: say().sheetReady };
     },
@@ -135,15 +201,20 @@ export function visitActions(visit, { notice = () => {}, listener = () => null }
  * something else, their words count. `latest` is what they wrote last.
  */
 export function questionMeant(visit, raw, latest = latestWords(visit)) {
-  const words = String(raw ?? "").trim().replace(/^\[|\]$/g, "");
+  const words = String(raw ?? "")
+    .trim()
+    .replace(/^\[|\]$/g, "");
   const goal = visit.goals.find((one) => one.id === words.toLowerCase());
   const named = goal?.question ?? readReference(words)?.question;
   // It may name the question for the other joint, and that one was not asked about every question.
-  const id = visit.questions.has(named) ? visit.finder.forJoint(named, visit.joint ?? visit.questions.get(named).joint) : null;
+  const id = visit.questions.has(named)
+    ? visit.finder.forJoint(named, visit.joint ?? visit.questions.get(named).joint)
+    : null;
   const theirs = visit.finder.readRequest(latest, visit.joint ?? undefined);
   if (id) {
-    const { asked } = theirs, isWanted = (one) => visit.goals.some(({ question, state }) => question === one && state !== "dropped");
-    return { id: !asked.length || asked.includes(id) ? id : asked.find(isWanted) ?? asked[0] };
+    const { asked } = theirs,
+      isWanted = (one) => visit.goals.some(({ question, state }) => question === one && state !== "dropped");
+    return { id: !asked.length || asked.includes(id) ? id : (asked.find(isWanted) ?? asked[0]) };
   }
   if (goal) return { id: null, closest: goal.closest[0] };
   const written = visit.finder.readRequest(words, visit.joint ?? undefined);
@@ -156,7 +227,13 @@ export function questionMeant(visit, raw, latest = latestWords(visit)) {
 
 // The card an agent means by a reference, or else the one that fits the visitor's question.
 function cardMeant(visit, raw) {
-  const ref = readReference(String(raw).trim().replace(/^\[|\]$/g, ""))?.ref;
-  return visit.cards.find((card) => card.ref === ref)
-    ?? findCards(visit.cards, visit.finder, { joint: visit.joint ?? undefined, about: latestWords(visit) })[0];
+  const ref = readReference(
+    String(raw)
+      .trim()
+      .replace(/^\[|\]$/g, ""),
+  )?.ref;
+  return (
+    visit.cards.find((card) => card.ref === ref) ??
+    findCards(visit.cards, visit.finder, { joint: visit.joint ?? undefined, about: latestWords(visit) })[0]
+  );
 }

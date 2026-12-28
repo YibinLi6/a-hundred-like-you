@@ -9,7 +9,8 @@ import { colours, hundred, line } from "./figures.js";
 import { forWhom, smooth, wentWrong } from "./wording.js";
 
 /** How tall people are in the lines, and how far from one to the next, in pixels. */
-const SIZE = 56, PITCH = 16;
+const SIZE = 56,
+  PITCH = 16;
 
 export function wrong(page) {
   const { visit } = page;
@@ -18,11 +19,19 @@ export function wrong(page) {
   const ill = el("div", { class: "ill", style: colours("hands") });
   const crowd = el("div", { class: "crowd" }); // the hundred, as large as there is room
   const risk = el("p", { class: "t-head" });
-  const element = el("section", { class: "part", id: "wrong", hidden: true },
-    el("h2", { class: "t-title", tabindex: "-1" }, t`What went well, what went wrong`), whom,
+  const element = el(
+    "section",
+    { class: "part", id: "wrong", hidden: true },
+    el("h2", { class: "t-title", tabindex: "-1" }, t`What went well, what went wrong`),
+    whom,
     el("div", { class: "both" }, well, ill),
-    el("p", { class: "t-lead" }, t`People said this themselves, about six months after the operation. Those who died or did not answer are not in it.`),
-    risk);
+    el(
+      "p",
+      { class: "t-lead" },
+      t`People said this themselves, about six months after the operation. Those who died or did not answer are not in it.`,
+    ),
+    risk,
+  );
   let shown = null; // the joint, and what stands there about it
   let whose = null; // for whom it was written
   let opened = null; // { id, from }: the line whose answer is on stage, and the answer it was opened from
@@ -35,8 +44,15 @@ export function wrong(page) {
       opened = { id, from: page.places.now.question };
       page.places.go({ scene: "answer", question: id, everyone: true });
     };
-    return el("li", {}, el("a", { href: `#${id}`, onClick: open }, wentWrong(id)), " ",
-      line(visit.questions.get(id), { from, count, doing: true, pitch: PITCH, size: SIZE }), " ", el("b", {}, count));
+    return el(
+      "li",
+      {},
+      el("a", { href: `#${id}`, onClick: open }, wentWrong(id)),
+      " ",
+      line(visit.questions.get(id), { from, count, doing: true, pitch: PITCH, size: SIZE }),
+      " ",
+      el("b", {}, count),
+    );
   }
 
   /** Whoever comes back from a line finds it where they left it. The page has gone to its top before. */
@@ -50,19 +66,51 @@ export function wrong(page) {
     const { joint, better, little, not, wrong: lines } = shown;
     let from = 0; // so that every line has other people
     fill(whom, forWhom(t`This is everyone who had ${NEW_JOINT[joint]}, not only people like you.`, whose));
-    fill(well, el("h3", { class: "t-head" }, joint === "knee" ? t`${better} of 100 said their knee was much better than before.` : t`${better} of 100 said their hip was much better than before.`),
-      el("p", {}, t`${little} more said a little better. ${not} said the same or worse.`), crowd);
-    fill(ill, el("h3", { class: "t-head" }, t`What went wrong for some`),
+    fill(
+      well,
+      el(
+        "h3",
+        { class: "t-head" },
+        joint === "knee"
+          ? t`${better} of 100 said their knee was much better than before.`
+          : t`${better} of 100 said their hip was much better than before.`,
+      ),
+      el("p", {}, t`${little} more said a little better. ${not} said the same or worse.`),
+      crowd,
+    );
+    fill(
+      ill,
+      el("h3", { class: "t-head" }, t`What went wrong for some`),
       el("p", {}, t`Of 100 people. One person can be in more than one line.`),
-      el("ul", { role: "list", "aria-label": t`Of 100 people` }, lines.map((one) => { from += one.count; return row(one, from - one.count); })));
-    fill(risk, whose ? smooth(t`Ask the surgeon for your ${t(whose)}'s own risk.`) : t`Ask your surgeon for your own risk.`);
+      el(
+        "ul",
+        { role: "list", "aria-label": t`Of 100 people` },
+        lines.map((one) => {
+          from += one.count;
+          return row(one, from - one.count);
+        }),
+      ),
+    );
+    fill(
+      risk,
+      whose ? smooth(t`Ask the surgeon for your ${t(whose)}'s own risk.`) : t`Ask your surgeon for your own risk.`,
+    );
     element.hidden = false;
     gather();
   }
 
   function gather() {
     const { clientWidth: width, clientHeight: height } = crowd;
-    if (shown && width && height) fill(crowd, hundred(visit.questions.get(`${shown.joint}-better`), { counted: shown.better, partly: shown.little, width, height }));
+    if (shown && width && height)
+      fill(
+        crowd,
+        hundred(visit.questions.get(`${shown.joint}-better`), {
+          counted: shown.better,
+          partly: shown.little,
+          width,
+          height,
+        }),
+      );
   }
   new ResizeObserver(gather).observe(crowd);
 
@@ -81,6 +129,9 @@ export function wrong(page) {
       opened = null;
     },
     /** The way back to the line that led to the answer to this question, or null. */
-    wayBack: ({ id }) => (opened?.id === id ? el("button", { class: "btn", type: "button", onClick: () => history.back() }, t`Go back`) : null),
+    wayBack: ({ id }) =>
+      opened?.id === id
+        ? el("button", { class: "btn", type: "button", onClick: () => history.back() }, t`Go back`)
+        : null,
   };
 }

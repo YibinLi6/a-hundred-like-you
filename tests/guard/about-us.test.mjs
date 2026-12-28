@@ -8,7 +8,8 @@ import { load } from "../agents/helpers/source.mjs";
 const { guard, WHY } = await load("shared/guard/guard.js");
 const { learnToRead } = await load("shared/guard/advice.js");
 const read = (name) => JSON.parse(readFileSync(new URL(`./fixtures/${name}.json`, import.meta.url), "utf8"));
-const { wrong, right } = read("about-us"), checked = read("checked");
+const { wrong, right } = read("about-us"),
+  checked = read("checked");
 before(() => learnToRead());
 
 const struck = (text, data) => guard(text, data).filter(({ type }) => type === "struck");
@@ -16,25 +17,40 @@ const cards = new Map([["E01", { ref: "E01", title: "Kneeling", says: "Most peop
 
 for (const language of Object.keys(wrong)) {
   test(`${language}: who runs this page, who checked it, whose figures these are and who gets the answers`, () => {
-    assert.deepEqual(wrong[language].filter((text) => !struck(text).length), []);
-    assert.deepEqual(right[language].filter((text) => struck(text).length), []);
+    assert.deepEqual(
+      wrong[language].filter((text) => !struck(text).length),
+      [],
+    );
+    assert.deepEqual(
+      right[language].filter((text) => struck(text).length),
+      [],
+    );
   });
 
   // Our pages say it themselves: no person has checked the cards or the translations, only AI models have.
   test(`${language}: no doctor has checked this, and what one checks of a visitor may stand`, () => {
-    assert.deepEqual(checked.wrong[language].filter((text) => !struck(text).some(({ why }) => why === WHY.us)), []);
-    assert.deepEqual(checked.right[language].filter((text) => struck(text).length), []);
+    assert.deepEqual(
+      checked.wrong[language].filter((text) => !struck(text).some(({ why }) => why === WHY.us)),
+      [],
+    );
+    assert.deepEqual(
+      checked.right[language].filter((text) => struck(text).length),
+      [],
+    );
   });
 }
 
 test("the whole sentence goes, and no card can vouch for it", () => {
-  assert.deepEqual(guard("Any hospital can try it. Experts have reviewed the method [E01]. Ask me anything.", { cards }), [
-    { type: "text", text: "Any hospital can try it. " },
-    { type: "struck", text: "Experts have reviewed the method", why: WHY.us },
-    { type: "text", text: " " },
-    { type: "card", ref: "E01" },
-    { type: "text", text: ". Ask me anything." },
-  ]);
+  assert.deepEqual(
+    guard("Any hospital can try it. Experts have reviewed the method [E01]. Ask me anything.", { cards }),
+    [
+      { type: "text", text: "Any hospital can try it. " },
+      { type: "struck", text: "Experts have reviewed the method", why: WHY.us },
+      { type: "text", text: " " },
+      { type: "card", ref: "E01" },
+      { type: "text", text: ". Ask me anything." },
+    ],
+  );
 });
 
 test("a hospital's figures are its own once its desk has answered, and only the figures", () => {

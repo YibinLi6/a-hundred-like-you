@@ -44,15 +44,26 @@ const TYPES = {
 export async function serveSite(folder, port, { headers: rules } = {}) {
   const root = path.resolve(folder);
   const server = createServer((request, response) => {
-    answer(root, request, rules).then(({ status, headers, body }) => {
-      response.writeHead(status, headers).end(request.method === "HEAD" ? undefined : body);
-    }, (error) => {
-      console.error(error);
-      response.writeHead(500).end();
-    });
+    answer(root, request, rules).then(
+      ({ status, headers, body }) => {
+        response.writeHead(status, headers).end(request.method === "HEAD" ? undefined : body);
+      },
+      (error) => {
+        console.error(error);
+        response.writeHead(500).end();
+      },
+    );
   });
   await new Promise((resolve, reject) => {
-    server.once("error", (error) => reject(error.code === "EADDRINUSE" ? new Error(`Another program already uses port ${port}, perhaps an earlier run of this one. Close it and try again.`) : error));
+    server.once("error", (error) =>
+      reject(
+        error.code === "EADDRINUSE"
+          ? new Error(
+              `Another program already uses port ${port}, perhaps an earlier run of this one. Close it and try again.`,
+            )
+          : error,
+      ),
+    );
     server.listen(port, "localhost", resolve);
   });
   return server;
@@ -65,21 +76,26 @@ async function answer(folder, { method, url }, headersText) {
   const { pathname, search } = new URL(`http://localhost${url}`);
   const wanted = decode(pathname);
   // Read again for every request, so that a new build shows without a restart.
-  const rules = parseHeaders(headersText ?? await readFile(path.join(folder, "_headers"), "utf8").catch(() => ""));
+  const rules = parseHeaders(headersText ?? (await readFile(path.join(folder, "_headers"), "utf8").catch(() => "")));
   const headers = (own) => headersFor(rules, pathname, { "Cache-Control": "no-store", ...own });
-  const reply = (status, file, body) => ({ status, body, headers: headers({ "Content-Type": TYPES[path.extname(file)] ?? "application/octet-stream" }) });
+  const reply = (status, file, body) => ({
+    status,
+    body,
+    headers: headers({ "Content-Type": TYPES[path.extname(file)] ?? "application/octet-stream" }),
+  });
   const sendTo = (address) => ({ status: 307, headers: headers({ Location: address + search }) });
 
   const shorter = shorterAddress(wanted);
-  if (shorter && await readInside(folder, wanted.replace(/(\.html)?$/, ".html"))) return sendTo(encodeURI(shorter));
+  if (shorter && (await readInside(folder, wanted.replace(/(\.html)?$/, ".html")))) return sendTo(encodeURI(shorter));
   const tries = wanted.endsWith("/") ? [`${wanted}index.html`] : [wanted, `${wanted}.html`];
   for (const file of tries) {
     const body = await readInside(folder, file);
     if (body) return reply(200, file, body);
   }
   // A folder without the slash at the end, or a page with one too many.
-  if (!wanted.endsWith("/") && await readInside(folder, `${wanted}/index.html`)) return sendTo(`${pathname}/`);
-  if (wanted.endsWith("/") && await readInside(folder, `${wanted.slice(0, -1)}.html`)) return sendTo(pathname.slice(0, -1));
+  if (!wanted.endsWith("/") && (await readInside(folder, `${wanted}/index.html`))) return sendTo(`${pathname}/`);
+  if (wanted.endsWith("/") && (await readInside(folder, `${wanted.slice(0, -1)}.html`)))
+    return sendTo(pathname.slice(0, -1));
   return reply(404, "404.html", (await readInside(folder, "/404.html")) ?? "Not found");
 }
 
@@ -105,9 +121,12 @@ async function readInside(folder, wanted) {
 }
 
 if (isStarted(import.meta)) {
-  const words = process.argv.slice(2), origins = originsOf("local");
-  const pick = (sites) => Object.entries(sites).filter(([name]) => words.length === 0 || words.some((word) => name.includes(word)));
-  const chosen = pick(sitesOf(origins)), examples = pick(origins.examples);
+  const words = process.argv.slice(2),
+    origins = originsOf("local");
+  const pick = (sites) =>
+    Object.entries(sites).filter(([name]) => words.length === 0 || words.some((word) => name.includes(word)));
+  const chosen = pick(sitesOf(origins)),
+    examples = pick(origins.examples);
   for (const [name, origin] of [...chosen, ...examples]) {
     try {
       await serveSite(inRoot("dist", "local", name), Number(new URL(origin).port));
@@ -117,7 +136,15 @@ if (isStarted(import.meta)) {
       process.exitCode = 1;
     }
   }
-  const websites = await sayWebsites(inRoot("dist", "local"), chosen.map(([name]) => name)), example = examples.map(([name]) => name).join(", ");
-  const served = !example ? websites : chosen.length > 0 ? `${websites}, and beside them the example ${example}` : `Only the example ${example}`;
+  const websites = await sayWebsites(
+      inRoot("dist", "local"),
+      chosen.map(([name]) => name),
+    ),
+    example = examples.map(([name]) => name).join(", ");
+  const served = !example
+    ? websites
+    : chosen.length > 0
+      ? `${websites}, and beside them the example ${example}`
+      : `Only the example ${example}`;
   console.log(`\n${served}. Press Ctrl+C to stop.`);
 }

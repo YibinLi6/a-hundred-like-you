@@ -5,4 +5,12 @@
 
 /** All that somebody can read on a card, but for the time it is about and its sources. */
 export const textsOn = ({ title, says, appliesTo, limits, ask, strength, signs = [] }) =>
-  [title, says, appliesTo, limits, ask, strength, ...signs.flatMap(({ call, if: those, why }) => [call, ...those, why])].filter(Boolean);
+  [
+    title,
+    says,
+    appliesTo,
+    limits,
+    ask,
+    strength,
+    ...signs.flatMap(({ call, if: those, why }) => [call, ...those, why]),
+  ].filter(Boolean);

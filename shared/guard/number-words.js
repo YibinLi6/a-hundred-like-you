@@ -44,26 +44,61 @@ const LINES = `
   1000000 million millions millón millones millionen milione milioni milhão milhões milion miliony milionów milioane milyon
 `;
 
-export const NUMBER_WORDS = new Map(LINES.trim().split("\n").flatMap((line) => {
-  const [value, ...words] = line.trim().split(" ");
-  return words.map((word) => [word, Number(value)]);
-}));
+export const NUMBER_WORDS = new Map(
+  LINES.trim()
+    .split("\n")
+    .flatMap((line) => {
+      const [value, ...words] = line.trim().split(" ");
+      return words.map((word) => [word, Number(value)]);
+    }),
+);
 
 // Spanish, German and Italian write many of them as one word: "veinticinco", "fünfundneunzig",
 // "novantacinque", "zweihundert".
 const GERMAN = ["ein", "zwei", "drei", "vier", "fünf", "sechs", "sieben", "acht", "neun"];
 const ITALIAN = ["uno", "due", "tre", "quattro", "cinque", "sei", "sette", "otto", "nove"];
-["uno", "dós", "trés", "cuatro", "cinco", "séis", "siete", "ocho", "nueve"].forEach((word, i) => NUMBER_WORDS.set(`veinti${word}`, 21 + i));
-["zwanzig", "dreißig", "vierzig", "fünfzig", "sechzig", "siebzig", "achtzig", "neunzig"].forEach((tens, t) => GERMAN.forEach((word, i) => NUMBER_WORDS.set(`${word}und${tens}`, 21 + 10 * t + i)));
-["venti", "trenta", "quaranta", "cinquanta", "sessanta", "settanta", "ottanta", "novanta"].forEach((tens, t) => ITALIAN.forEach((word, i) => NUMBER_WORDS.set(`${/^[uo]/.test(word) ? tens.slice(0, -1) : tens}${word}`, 21 + 10 * t + i)));
+["uno", "dós", "trés", "cuatro", "cinco", "séis", "siete", "ocho", "nueve"].forEach((word, i) =>
+  NUMBER_WORDS.set(`veinti${word}`, 21 + i),
+);
+["zwanzig", "dreißig", "vierzig", "fünfzig", "sechzig", "siebzig", "achtzig", "neunzig"].forEach((tens, t) =>
+  GERMAN.forEach((word, i) => NUMBER_WORDS.set(`${word}und${tens}`, 21 + 10 * t + i)),
+);
+["venti", "trenta", "quaranta", "cinquanta", "sessanta", "settanta", "ottanta", "novanta"].forEach((tens, t) =>
+  ITALIAN.forEach((word, i) =>
+    NUMBER_WORDS.set(`${/^[uo]/.test(word) ? tens.slice(0, -1) : tens}${word}`, 21 + 10 * t + i),
+  ),
+);
 GERMAN.forEach((word, i) => NUMBER_WORDS.set(`${word}hundert`, 100 * (i + 1)));
 ITALIAN.slice(1).forEach((word, i) => NUMBER_WORDS.set(`${word}cento`, 100 * (i + 2)));
 GERMAN.forEach((word, i) => NUMBER_WORDS.set(`${word}einhalb`, i + 1.5)); // "zweieinhalb Jahre"
 
 // Turkish puts an ending on the part of a group: "on kişiden dokuzu" is nine of ten people, "yüzde
 // doksanının" of 90 per cent. They have a list of their own, because alone "ikisi" is "both".
-const TURKISH = { biri: 1, ikisi: 2, üçü: 3, dördü: 4, beşi: 5, altısı: 6, yedisi: 7, sekizi: 8, dokuzu: 9, yirmisi: 20, otuzu: 30, kırkı: 40, ellisi: 50, altmışı: 60, yetmişi: 70, sekseni: 80, doksanı: 90 };
-export const TURKISH_PARTS = new Map(Object.entries(TURKISH).flatMap(([word, value]) => [[word, value], [`${word}n${word.at(-1)}n`, value]]));
+const TURKISH = {
+  biri: 1,
+  ikisi: 2,
+  üçü: 3,
+  dördü: 4,
+  beşi: 5,
+  altısı: 6,
+  yedisi: 7,
+  sekizi: 8,
+  dokuzu: 9,
+  yirmisi: 20,
+  otuzu: 30,
+  kırkı: 40,
+  ellisi: 50,
+  altmışı: 60,
+  yetmişi: 70,
+  sekseni: 80,
+  doksanı: 90,
+};
+export const TURKISH_PARTS = new Map(
+  Object.entries(TURKISH).flatMap(([word, value]) => [
+    [word, value],
+    [`${word}n${word.at(-1)}n`, value],
+  ]),
+);
 
 // "In the sixth week": ordinals, for times only.
 const ORDINAL_LINES = `
@@ -78,16 +113,33 @@ const ORDINAL_LINES = `
   10 tenth décim[oa] dixième zehnten? decim[oa] dziesiąt\\p{L}* zecea onuncu
   12 twelfth douzième zwölften? dodicesim[oa] dwunast\\p{L}* douăsprezecea`;
 /** [{ value, written }]: written is the source of a pattern. */
-export const ORDINALS = ORDINAL_LINES.trim().split("\n").map((line) => {
-  const [value, ...words] = line.trim().split(" ");
-  return { value: Number(value), written: words.join("|") };
-});
+export const ORDINALS = ORDINAL_LINES.trim()
+  .split("\n")
+  .map((line) => {
+    const [value, ...words] = line.trim().split(" ");
+    return { value: Number(value), written: words.join("|") };
+  });
 
 // Mostly they say something else: "a flight of stairs" ("un tramo de escaleras"), "you are" ("sei" in
 // Italian), "new" ("neuf"). They are numbers in front of a hundred, after a comma or next to a whole.
-export const ALSO_ARTICLES = ["un", "una", "une", "um", "uma", "ein", "eine", "einer", "einem", "een", "bir", "sei", "neuf"];
+export const ALSO_ARTICLES = [
+  "un",
+  "una",
+  "une",
+  "um",
+  "uma",
+  "ein",
+  "eine",
+  "einer",
+  "einem",
+  "een",
+  "bir",
+  "sei",
+  "neuf",
+];
 
 // "On" is ten in Turkish and all sorts of things in English, so it needs more Turkish next to it.
-export const TURKISH_TEN = /(?<=yüzde\s)on(?!\p{L})|on(?=\s+(?:bir|iki|üç|dört|beş|altı|yedi|sekiz|dokuz|kişi|hasta|insan|kadın|erkek|gün|hafta|ay|yıl|yaş|saat|dakika|soru))/iuy;
+export const TURKISH_TEN =
+  /(?<=yüzde\s)on(?!\p{L})|on(?=\s+(?:bir|iki|üç|dört|beş|altı|yedi|sekiz|dokuz|kişi|hasta|insan|kadın|erkek|gün|hafta|ay|yıl|yaş|saat|dakika|soru))/iuy;
 // "15 per cent" and "15 la sută" are not "15 per 100".
 export const OF_PERCENT = /(?<!\p{L})(?:per|pour|por|la)\s?$/u;

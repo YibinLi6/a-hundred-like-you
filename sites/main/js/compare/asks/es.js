@@ -1,13 +1,19 @@
 // How people ask in Spanish to have the figure on the page counted again for others. ../asks.js says what the lines are
 // for, and shared/agents/phrases.js how they are written.
 
-const DIFFERS = "distint*/diferen*/mejor/mejores/peor/peores/más/menos/mayor/menor/alto/alta/altas/altos/bajo/baja/bajas/bajos/inferior/superior/igual/iguales/mismo/misma/fácil/difícil/bien/mal/cambia/cambiaba/cambian/cambiaría/varía";
-const TENS = ["cuarenta", "cincuenta", "sesenta", "setenta", "ochenta", "noventa"], ONES = ["", "un", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve"];
-const THEM = "personas/persona/gente/pacientes/otros/otras/los/las/aquellos/aquellas/quienes/quien/hombres/mujeres/hombre/mujer/alguien/todos/todas/demás/unos/unas";
-const ILLNESS = "diabetes/diabético/diabética/diabéticos/diabéticas/enfermedad/enfermedades/asma/asmático/asmática/asmáticos/asmáticas/epoc/cáncer/parkinson/angina/artritis/hipertensión/dolencia/dolencias";
+const DIFFERS =
+  "distint*/diferen*/mejor/mejores/peor/peores/más/menos/mayor/menor/alto/alta/altas/altos/bajo/baja/bajas/bajos/inferior/superior/igual/iguales/mismo/misma/fácil/difícil/bien/mal/cambia/cambiaba/cambian/cambiaría/varía";
+const TENS = ["cuarenta", "cincuenta", "sesenta", "setenta", "ochenta", "noventa"],
+  ONES = ["", "un", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve"];
+const THEM =
+  "personas/persona/gente/pacientes/otros/otras/los/las/aquellos/aquellas/quienes/quien/hombres/mujeres/hombre/mujer/alguien/todos/todas/demás/unos/unas";
+const ILLNESS =
+  "diabetes/diabético/diabética/diabéticos/diabéticas/enfermedad/enfermedades/asma/asmático/asmática/asmáticos/asmáticas/epoc/cáncer/parkinson/angina/artritis/hipertensión/dolencia/dolencias";
 const AID = "bastón/bastones/andador/andadores/muleta/muletas";
-const DISABLED = "discapacitado/discapacitada/discapacitados/discapacitadas/minusválido/minusválida/minusválidos/minusválidas";
-const LOW = "ansioso/ansiosa/ansiosos/ansiosas/ansiedad/deprimido/deprimida/deprimidos/deprimidas/depresión/nervioso/nerviosa/nerviosos/nerviosas/nervios/desánimo/desanimado/desanimada/desanimados/desanimadas/triste/tristes/decaído/decaída/preocupado/preocupada/preocupados/preocupadas";
+const DISABLED =
+  "discapacitado/discapacitada/discapacitados/discapacitadas/minusválido/minusválida/minusválidos/minusválidas";
+const LOW =
+  "ansioso/ansiosa/ansiosos/ansiosas/ansiedad/deprimido/deprimida/deprimidos/deprimidas/depresión/nervioso/nerviosa/nerviosos/nerviosas/nervios/desánimo/desanimado/desanimada/desanimados/desanimadas/triste/tristes/decaído/decaída/preocupado/preocupada/preocupados/preocupadas";
 
 // not read yet
 export default {
@@ -33,7 +39,8 @@ export default {
       qué … me/nos/le hace … diferente/distint*/especial/peor
       cómo es que … solo/tan/menos/más/@number/baja/pocos/pocas | cómo puede/es ser/posible … tan/solo/menos/@number/baja/bajo/diferencia/poco/pocos/pocas | qué explica/causa/provoca/hace/marca/determina … diferencia/cifra/número/baja/bajo/menor/peor/menos/tan | explique/explíqueme/explícame/explica/explicar/entiendo/comprendo por qué … | no entiendo … tan/baja/diferencia/@number
       qué tengo/hay yo/de/en/tenemos … malo/distinto/especial/diferente | qué he/hemos hecho … mal | qué hice mal | qué … en mi/nuestra contra | qué baja/reduce/hace/empeora … cifra/número/probabilidad/bajar/baja | qué hay detrás de … cifra/número/diferencia/eso/esto/@number`,
-  aboutIt: "eso/esto/es/son … poco/pocos/pocas/baja/bajo/mal/horrible/terrible/menos/fatal/poquísimo | solo/tan … | que todos/todas/los/las/el/la demás/otros/otras/resto/mayoría",
+  aboutIt:
+    "eso/esto/es/son … poco/pocos/pocas/baja/bajo/mal/horrible/terrible/menos/fatal/poquísimo | solo/tan … | que todos/todas/los/las/el/la demás/otros/otras/resto/mayoría",
   whyAlone: `es/fue/será culpa mía/nuestra/suya | es/fue/será mi/nuestra/su culpa | tengo/tiene la culpa | he/hemos/ha hecho algo mal | hice/hicimos/hizo algo mal | qué he/hemos/ha hecho mal | qué hice/hicimos/hizo mal
       por/xq/pq qué | xq/pq | por qué yo/nosotros/nosotras | por qué a mí/nosotros | por qué es/será eso/así/esto/ello | por qué eso/esto/así/ocurre/pasa | por qué ocurre/pasa/sucede eso/esto | a qué se debe/deberá/debería | a qué se debe/debería/deberá eso/esto | cuál es la razón/causa | cuál es el motivo | cuál será la razón/causa | qué razón/motivo hay | qué lo explica/causa | qué explica eso/esto
       por qué tan/tanta poco/poca/pocos/pocas/baja/bajo/mal/diferencia | por qué la/esa/esta/tanta/hay diferencia | por qué hay tanta/esa/esta diferencia | cómo es eso/posible/así | cómo es posible eso/esto | cómo puede ser | cómo puede ser eso/esto | y eso | explíquemelo/explícamelo | explíqueme/explícame/explique eso/esto | de dónde sale/viene eso/esto | no lo entiendo`,
@@ -51,14 +58,17 @@ export default {
   hopelessAlone: `no podré/podrá/podremos | no podré/podrá/podremos hacerlo | no sirve de/para nada | para/de qué sirve | hay … esperanza para mí/nosotros/ella/él
       para qué | para qué entonces | qué sentido tiene | tiene/tendría … sentido | hay … esperanza | queda … esperanza | no hay esperanza | sin esperanza | imposible | es imposible | inútil | es inútil | demasiado tarde | es demasiado tarde | ya es … tarde | es demasiado tarde para mí/él/ella | no es para mí | esto no es para mí | no vale/merece la pena | vale/merece … la pena
       olvídelo/olvídalo/olvidémoslo | se acabó | nada que hacer | entonces no puedo`,
-  notHopeless: "miedo/asustado/asustada/preocupado/preocupada/ejercicio/ejercicios/fisioterapia/fisio/despertar/despertaré/despertarme/anestesia/vivir/vivo/viva/médico/médica/llamar/llame/pastillas/dieta/corazón",
+  notHopeless:
+    "miedo/asustado/asustada/preocupado/preocupada/ejercicio/ejercicios/fisioterapia/fisio/despertar/despertaré/despertarme/anestesia/vivir/vivo/viva/médico/médica/llamar/llame/pastillas/dieta/corazón",
 
   frames: `porque/debido/culpa/causa/motivo/razón/gracias … @self | es/era/será/sería/fue/son/serán/quizá/quizás/vez por … @self | tiene/tenga/tendrá/tienen/tenía … ver … @self | depende/dependen/dependía/dependerá … @self
       importa/importan/importaba/influye/influyen/influía/influirá/afecta/afectan/afectaba/afectará/cuenta/cuentan/contaba/cambia/cambian/cambiaría/perjudica/perjudicará/empeora/pesa/pesan/juega/marca/hace … @self
       @self … importa/importan/importaba/influye/influyen/influía/influirá/afecta/afectan/afectaba/afectará/cuenta/cuentan/cambia/cambian/cambiaría/perjudica/perjudicará/empeora/pesa/juega/marca/hace/diferencia/problema/desventaja/motivo/razón/causa/culpa/peor/mejor/menos/menor/bajo/baja/ver
       si/aunque/como/siendo/teniendo/tener/ser/sin/con … @self | y para/con/sin/si … @self | es/era/será/sería/fue/son/soy … la/el/mi/mis/su/todo/solo/simplemente/acaso … @self | ${DIFFERS} … para/con/en/si/cuando/entre/porque/sin … @self | compare/compáreme/compárame/comparado/comparada/frente … @self`,
-  because: "porque/debido/culpa/causa/causas/motivo/razón/debe/deberá | es/será/sería/era/fue/son por | tiene/tenga … que ver | es/era/será/sería/fue mi/mis | es/era/será/fue … el/la/los/las bastón/andador/muleta/muletas/edad/años/peso/discapacidad/minusvalía/diabetes/corazón/nervios/ánimo/tabaco/alcohol/enfermedad/enfermedades/salud/tensión/asma/sexo | qué hace",
-  whatIf: "si todavía/aún/ya/yo/fuera/fuese/no/me/tuviera/tuviese/hubiera/hubiese/dejara/dejase/dejo/adelgazo/adelgazara/adelgazase/estuviera/estuviese/pudiera/pudiese/perdiera/pierdo/soltara/supiera/llevara | sería/serían/cambiaría/ayudaría/mejoraría/iría … si/sin | supongamos/imagine/imagina/suponiendo | de no/haber",
+  because:
+    "porque/debido/culpa/causa/causas/motivo/razón/debe/deberá | es/será/sería/era/fue/son por | tiene/tenga … que ver | es/era/será/sería/fue mi/mis | es/era/será/fue … el/la/los/las bastón/andador/muleta/muletas/edad/años/peso/discapacidad/minusvalía/diabetes/corazón/nervios/ánimo/tabaco/alcohol/enfermedad/enfermedades/salud/tensión/asma/sexo | qué hace",
+  whatIf:
+    "si todavía/aún/ya/yo/fuera/fuese/no/me/tuviera/tuviese/hubiera/hubiese/dejara/dejase/dejo/adelgazo/adelgazara/adelgazase/estuviera/estuviese/pudiera/pudiese/perdiera/pierdo/soltara/supiera/llevara | sería/serían/cambiaría/ayudaría/mejoraría/iría … si/sin | supongamos/imagine/imagina/suponiendo | de no/haber",
   matterAlone: `importa/influye/afecta/cuenta/cambia/cambiaría/perjudica … eso/esto/algo/mucho/ello | eso/esto importa/influye/afecta/cuenta/cambia/cambiaría/perjudica … | importa/influye/afecta/cuenta | tiene … importancia/que ver/algo que ver | hace/marca/hay … diferencia | es malo | eso es malo | es por eso/esto/ello | es eso … razón/causa/motivo/problema/malo/importante/la/el | es … desventaja/problema/inconveniente | y eso | cambia algo | es distinto/diferente/peor/mejor entonces/para mí | sería distinto/diferente/peor/mejor | qué pasa con eso`,
 
   facts: {
@@ -67,7 +77,8 @@ export default {
       self: "mujer/hombre/señora/señor/chica/chico | mi/el sexo/género",
       alone: "@partner | hombre/mujer | un hombre | una mujer | sexo",
       partner: "marido/esposo/esposa/madre/padre/mamá/papá/hermano/hermana/suegro/suegra | mi mujer",
-      man: "hombre/hombres/varón/varones/señor/señores/caballero/caballeros/marido/esposo/padre/papá/hermano/suegro/chico/chicos", woman: "mujer/mujeres/señora/señoras/esposa/madre/mamá/hermana/suegra/chica/chicas",
+      man: "hombre/hombres/varón/varones/señor/señores/caballero/caballeros/marido/esposo/padre/papá/hermano/suegro/chico/chicos",
+      woman: "mujer/mujeres/señora/señoras/esposa/madre/mamá/hermana/suegra/chica/chicas",
     },
     disability: {
       they: `${THEM} con/sin/en … discapacidad/discapacidades/minusvalía/ruedas/${AID} | ${THEM} ${DISABLED} | ${THEM} … que … usan/usaban/usa/llevan/llevaban/necesitan/necesitaban/tienen/tenían/tiene/son/eran/es … discapacidad/discapacidades/minusvalía/${DISABLED}/${AID} | con/sin/ninguna/alguna discapacidad/minusvalía | sin … una/ninguna/alguna discapacidad | con una discapacidad | ${DISABLED} o no`,
@@ -92,38 +103,53 @@ export default {
     long: {
       they: `he/hemos/haber esperado/tardado/aguantado … demasiado/mucho/tanto | esperado/esperé/tardé/tardado/aguanté/aguantado demasiado | dejado/dejé/dejarlo … tarde | ${THEM} … que … esperaron/esperado/esperaban/tardaron/aguantaron/aguantado/llevaban/sufrieron/sufrían/vinieron/tuvieron/operaron … mucho/años/tiempo/tarde/pronto/antes/poco/más/tanto | ${THEM} con años de`,
       self: `llevo/llevamos/lleva … años así/con | esperar/esperado/esperé/esperaba/esperara/tardado/tardé/tardar/aguantado/aguanté/aguantar/dejado/dejé/dejarlo/llevo/llevaba/llevar/llevara/sufrido … mucho/tanto/tantos/años/tiempo/tarde/pronto/poco/demasiado/más/menos | venido/viniera/viniese/ido/fuera/operado/operada/operara/operase/hecho … antes/pronto/tarde/años | cuánto … llevo/llevaba/llevaban/lleve/hace/esperé/esperado/esperaron/sufrido/duele/dolía | hace/desde … cuánto/años | tantos años | tanto tiempo | demasiado tarde`,
-      yes: "mucho/tanto/tantos/años/tarde/demasiado/más", no: "antes/pronto/poco | no … mucho/tanto/esperado/esperara/esperaron/tardado",
+      yes: "mucho/tanto/tantos/años/tarde/demasiado/más",
+      no: "antes/pronto/poco | no … mucho/tanto/esperado/esperara/esperaron/tardado",
     },
     now: {
       they: `personas/gente/pacientes/otros/otras/los/las/quienes en mi/su/nuestro estado | ${THEM} … que … podían/podía/pudieran … antes/ya/aún/todavía/apenas/fácilmente/facilidad/no | ${THEM} … que no/ya/aún/todavía/apenas podían/podía/pueden | ${THEM} … que … estaban/estaba/empezaron/empezaban/partían/tenían/iban … peor/mejor/mal/bien/igual | peor/mejor/mal/bien antes | quienes/quien … antes | quienes/quien no/ya/aún/todavía/apenas podían/podía/pueden | estaban/estaba … antes | antes … estaban/estaba/podían/no … peor/mejor/mal/bien/podían`,
       self: `cómo/qué … estaba/estoy/estaban/estuviera/estuviese/empecé/empecemos/era/tan … antes/ahora/rodilla/cadera/operación/mal/bien | cómo … antes | punto de partida | todavía/aún/ya … puedo/podía/podría/pudiera/pudiese/pueda | puedo/podía/pudiera/pudiese/pueda … poco/algo … | no puedo/podía/pudiera/pueda … ahora/antes/ya/hoy/nada | ya no puedo/podía/pueda … | no puedo/pueda arrodillarme/agacharme | tan/muy/más/menos mal/bien/peor … antes/ahora/ya/estoy/estaba/esté | estoy/esté/estaba/estar … tan/muy/más mal/bien/peor/mejor | mal/peor/mejor/bien … antes/ahora | dolor … antes | en mejor/peor forma/estado`,
       alone: "antes | antes de la operación/cirugía | cómo era/estaban antes",
       0: "no podían/podía/pueden/puedo/pueda/pudieran/pudiera … | ya no … | que no … podían/pueden/podía/puedo/pueda",
-      3: "todavía/aún/ya … podían/podía/puedo/pueda/pueden/pudiera/pudiese/pudieran | podían/podía/puedo/pueda/pudiera/pudiese … poco/algo", 4: "podían/podía/puedo/pueda/pudiera … fácilmente/facilidad/perfectamente | sin problemas/dificultad/problema/dolor … antes | antes sin problemas/dificultad",
+      3: "todavía/aún/ya … podían/podía/puedo/pueda/pueden/pudiera/pudiese/pudieran | podían/podía/puedo/pueda/pudiera/pudiese … poco/algo",
+      4: "podían/podía/puedo/pueda/pudiera … fácilmente/facilidad/perfectamente | sin problemas/dificultad/problema/dolor … antes | antes sin problemas/dificultad",
     },
     age: {
       they: `personas/gente/pacientes/hombres/mujeres/los/las/otros/otras/quienes … jóvenes/joven/mayores/viejos/viejas/ancianos/ancianas | más jóvenes/viejos/viejas | octogenarios/jubilados/pensionistas/ancianos/ancianas | ${THEM} … de/con … mi/su/nuestra/esta/esa/misma/otra/cada/cualquier/distinta edad | ${THEM} … de/mayores/menores/con/más/menos/entre/cumplidos/pasados … @num | a/en los/las cuarenta/cincuenta/sesenta/setenta/ochenta/noventa
         por edad/edades | cada/otras/otra/distintas/diferentes/todas/misma … edad/edades | grupo/grupos de edad | qué edad | cuántos años tenían/tenía/tienen | mayores/menores de @num`,
       self: "edad/edades/viejo/vieja/mayor/joven/anciano/anciana/juventud/vejez | los/tantos/mis años",
-      alone: "edad/edades/jóvenes/mayores/ancianos/viejos | mi/su/nuestra/esa/esta/misma edad | más/menos de @num | más/menos de @num años | con/a @num | con/a @num años | a los @num | a los @num años",
+      alone:
+        "edad/edades/jóvenes/mayores/ancianos/viejos | mi/su/nuestra/esa/esta/misma edad | más/menos de @num | más/menos de @num años | con/a @num | con/a @num años | a los @num | a los @num años",
     },
     unasked: {
       they: "personas/gente/los/las/hombres/mujeres … sobrepeso/obesas/obesos/obesidad/gordas/gordos/delgadas/delgados/flacos/flacas/fumadores/fumadoras/bebedores | fumadores/fumadoras/bebedores",
       self: `peso/sobrepeso/obeso/obesa/obesidad/gordo/gorda/delgado/delgada/flaco/flaca/kilos/imc/fumar/fumo/fumaba/fumara/fume/fumador/fumadora/tabaco/cigarrillos/alcohol/beber/bebo/beba/bebía/bebiera/adelgazar/adelgazo/adelgazara/adelgazase/adelgazado/engordar/engordado | vivir/vivo/viviendo/viva/viviera … solo/sola/nadie | mi trabajo/empleo/profesión/piel/raza/color/religión/fe/sueldo | dinero/ingresos | negro/negra/blanco/blanca/asiático/asiática/pobre/rico/rica/pobres/ricos`,
       alone: "peso/tabaco/fumar/fumadores/obesidad/sobrepeso | el peso/tabaco",
-      weight: "peso/sobrepeso/obeso/obesa/obesos/obesas/obesidad/gordo/gorda/gordos/gordas/delgado/delgada/delgados/delgadas/flaco/flaca/flacos/flacas/kilos/imc/adelgaz*/engord*",
-      smoking: "fumar/fumo/fumaba/fumara/fume/fumador/fumadora/fumadores/fumadoras/tabaco/cigarrillos", drinking: "alcohol/beber/bebo/beba/bebía/bebiera/bebedores", onTheirOwn: "viv* … solo/sola/nadie", job: "trabajo/empleo/profesión/sueldo/dinero/ingresos/pobre/pobres/rico/rica/ricos", skin: "piel/raza/color/religión/fe/negro/negra/blanco/blanca/asiático/asiática",
+      weight:
+        "peso/sobrepeso/obeso/obesa/obesos/obesas/obesidad/gordo/gorda/gordos/gordas/delgado/delgada/delgados/delgadas/flaco/flaca/flacos/flacas/kilos/imc/adelgaz*/engord*",
+      smoking: "fumar/fumo/fumaba/fumara/fume/fumador/fumadora/fumadores/fumadoras/tabaco/cigarrillos",
+      drinking: "alcohol/beber/bebo/beba/bebía/bebiera/bebedores",
+      onTheirOwn: "viv* … solo/sola/nadie",
+      job: "trabajo/empleo/profesión/sueldo/dinero/ingresos/pobre/pobres/rico/rica/ricos",
+      skin: "piel/raza/color/religión/fe/negro/negra/blanco/blanca/asiático/asiática",
     },
   },
   num: "4*/5*/6*/7*/8*/9*/cuarenta/cincuenta/sesenta/setenta/ochenta/noventa",
   tooOld: "demasiado/muy mayor/viejo/vieja/anciano/anciana/joven/mayores/viejos | tan mayor/viejo/vieja",
-  tooOldFor: "demasiado/muy mayor/viejo/vieja/joven/anciano/anciana para/como", tooOldForIt: "demasiado/muy mayor/viejo/vieja/joven/anciano/anciana para/como operarme/operarse/operarlo/operarla/esto/eso/ello/la/una/que/hacerlo/recuperarme/someterme/beneficiarme/notarlo | para operarme/operarse/operar",
-  asksInside: "importa eso/esto | cifra/número/cifras/números/dato de/para/entre/con | verdad que | no es así | es eso | verdad/cierto no | dígame/dime/muéstreme/muéstrame | importa algo | es por eso",
+  tooOldFor: "demasiado/muy mayor/viejo/vieja/joven/anciano/anciana para/como",
+  tooOldForIt:
+    "demasiado/muy mayor/viejo/vieja/joven/anciano/anciana para/como operarme/operarse/operarlo/operarla/esto/eso/ello/la/una/que/hacerlo/recuperarme/someterme/beneficiarme/notarlo | para operarme/operarse/operar",
+  asksInside:
+    "importa eso/esto | cifra/número/cifras/números/dato de/para/entre/con | verdad que | no es así | es eso | verdad/cierto no | dígame/dime/muéstreme/muéstrame | importa algo | es por eso",
   // "tengo 82 años" "mujeres de más de 80" "a los 82" "mayores de 70". Not "hace 40 años", and not "más de 80 escalones"
   aged: /(?: (?:tengo|tiene|tenia|tenga|tuviera|cumpli|cumplo|cumple|cumplidos|pasados|a los|mayor(?:es)? de|menor(?:es)? de|mas de|menos de|(?:personas|gente|pacientes|mujeres|hombres|mujer|hombre|alguien|los|las|otros|quienes) (?:de|con)|con|casi|entre)(?: los)?) (\d\d)(?= (?:$|[/.]|anos|y|o|e|importa|cuenta|cambia|influye|afecta|pero|ya|cuantos|cuantas|pudieron|podian|pueden|podria|tambien|es|son|era|eran|fue|hay|que|como|si|con|sin))|(?<! hace| durante| llevo| desde| ultimos| en| dura| otros) (\d\d) anos(?= (?!de (?:dolor|garantia|experiencia)))|(?:en|a|de) los (\d0) /,
   under: / (?:menor(?:es)? de|menos de)(?: los)? /,
   /** Ages in words, as figures: "ochenta y dos" is "82". */
-  digits: (text) => text.replace(/(?<= )(cuarenta|cincuenta|sesenta|setenta|ochenta|noventa)(?: y (un|dos|tres|cuatro|cinco|seis|siete|ocho|nueve)o?)?(?= )/g, (_, tens, ones = "") => `${TENS.indexOf(tens) + 4}${ONES.indexOf(ones)}`),
+  digits: (text) =>
+    text.replace(
+      /(?<= )(cuarenta|cincuenta|sesenta|setenta|ochenta|noventa)(?: y (un|dos|tres|cuatro|cinco|seis|siete|ocho|nueve)o?)?(?= )/g,
+      (_, tens, ones = "") => `${TENS.indexOf(tens) + 4}${ONES.indexOf(ones)}`,
+    ),
   thatAge: "mi/esa/esta/su/misma edad | tan mayor/mayores/viejo/viejos/vieja/viejas/joven/jóvenes",
   stick: AID,
   illness: `diabetes/diabético/diabética/diabéticos/diabéticas/corazón/cardíacos/cardíaca/asma/asmático/asmática/asmáticos/epoc/cáncer/ictus/parkinson/angina/riñón/riñones/hígado/pulmones/artritis/hipertensión | tensión/presión alta/arterial`,

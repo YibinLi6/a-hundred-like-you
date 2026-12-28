@@ -19,15 +19,34 @@ import { topicsIn } from "./topics.js";
 
 /** What a line can be for, in the order in which it comes. */
 export const WHEN = ["before", "first 2 weeks", "weeks 2 to 6", "weeks 6 to 12", "3 months"];
-const IN_WORDS = { before: "Before the operation", "first 2 weeks": "In the first 2 weeks", "weeks 2 to 6": "In weeks 2 to 6", "weeks 6 to 12": "In weeks 6 to 12", "3 months": "After 3 months" };
+const IN_WORDS = {
+  before: "Before the operation",
+  "first 2 weeks": "In the first 2 weeks",
+  "weeks 2 to 6": "In weeks 2 to 6",
+  "weeks 6 to 12": "In weeks 6 to 12",
+  "3 months": "After 3 months",
+};
 
 /** One page has room for so many lines, and one time for so many of them. */
-export const MOST = 10, AT_ONE_TIME = 3;
+export const MOST = 10,
+  AT_ONE_TIME = 3;
 
 /** What a question of the catalogue is about, by what its id says after the joint. For some the topics have other words, for some none. */
 const GOALS = {
-  kneel: "kneeling", pain: "lasting pain", sudden: "lasting pain", night: "sleeping", wash: "shower", socks: "shower", transport: "passenger",
-  stand: "precautions", walk: "further", limp: "limping", giveway: "balance", shop: "shopping", work: "housework", stairs: "stairs",
+  kneel: "kneeling",
+  pain: "lasting pain",
+  sudden: "lasting pain",
+  night: "sleeping",
+  wash: "shower",
+  socks: "shower",
+  transport: "passenger",
+  stand: "precautions",
+  walk: "further",
+  limp: "limping",
+  giveway: "balance",
+  shop: "shopping",
+  work: "housework",
+  stairs: "stairs",
 };
 
 /**
@@ -39,7 +58,10 @@ export function fittingLines(lines, words, request) {
   const joint = words.jointIn(request);
   const goals = words.readRequest(request, joint ?? undefined).asked.map((id) => GOALS[id.slice(id.indexOf("-") + 1)]);
   const about = new Set([...topicsIn(request), ...goals]);
-  return lines.filter((line) => (!line.joint || line.joint === joint) && (line.for === "everybody" || line.for.some((topic) => about.has(topic))));
+  return lines.filter(
+    (line) =>
+      (!line.joint || line.joint === joint) && (line.for === "everybody" || line.for.some((topic) => about.has(topic))),
+  );
 }
 
 /**
@@ -48,7 +70,9 @@ export function fittingLines(lines, words, request) {
  * which they come back is the same with it and without it, so that no line has to move.
  */
 export function thatFit(lines, { most = MOST, isThere = () => false } = {}) {
-  const turnOf = (line) => (line.always ? -1 : line.last ? 2 : line.for === "everybody" ? 1 : 0), times = new Map(), kept = new Set();
+  const turnOf = (line) => (line.always ? -1 : line.last ? 2 : line.for === "everybody" ? 1 : 0),
+    times = new Map(),
+    kept = new Set();
   const inTurn = [...lines].sort((one, other) => turnOf(one) - turnOf(other));
   for (const line of [...inTurn.filter(isThere), ...inTurn.filter((line) => !isThere(line))]) {
     const count = times.get(line.when) ?? 0;
@@ -62,7 +86,15 @@ export function thatFit(lines, { most = MOST, isThere = () => false } = {}) {
 /** The lines as one text: "Before the operation: Put everyday things where you can reach them (link). In the first 2 weeks: …" */
 function inOneText(lines, linkOf) {
   const times = WHEN.filter((when) => lines.some((line) => line.when === when));
-  return times.map((when) => `${IN_WORDS[when]}: ${lines.filter((line) => line.when === when).map((line) => `${line.do.en.replace(/\.$/, "")} ${linkOf(line)}.`).join(" ")}`).join(" ");
+  return times
+    .map(
+      (when) =>
+        `${IN_WORDS[when]}: ${lines
+          .filter((line) => line.when === when)
+          .map((line) => `${line.do.en.replace(/\.$/, "")} ${linkOf(line)}.`)
+          .join(" ")}`,
+    )
+    .join(" ");
 }
 
 /**
@@ -76,12 +108,20 @@ function inOneText(lines, linkOf) {
 export function planAction({ name, home, main, openPlan, openShelf }) {
   return {
     name: "plan_months",
-    description: "Says what to do in the months before and after a new hip or knee, one time after the other, in a finished text with links. Code chooses the lines, no AI.",
-    effect: "read", availability: "bridge", callerOrigins: ["*"],
+    description:
+      "Says what to do in the months before and after a new hip or knee, one time after the other, in a finished text with links. Code chooses the lines, no AI.",
+    effect: "read",
+    availability: "bridge",
+    callerOrigins: ["*"],
     inputSchema: {
       type: "object",
       properties: {
-        about: { type: "string", maxLength: 800, description: "One sentence: which joint, how they live, and what they want to do again. \"What should somebody do before and after a new knee? They live alone and want to kneel.\"" },
+        about: {
+          type: "string",
+          maxLength: 800,
+          description:
+            'One sentence: which joint, how they live, and what they want to do again. "What should somebody do before and after a new knee? They live alone and want to kneel."',
+        },
       },
       required: ["about"],
       additionalProperties: false,
@@ -91,11 +131,19 @@ export function planAction({ name, home, main, openPlan, openShelf }) {
       await words.learn(about);
       const call = await callFor(about);
       if (call) return { report: call, lines: [] };
-      const lines = thatFit(fittingLines(plan, words, about)).sort((one, other) => WHEN.indexOf(one.when) - WHEN.indexOf(other.when))
+      const lines = thatFit(fittingLines(plan, words, about))
+        .sort((one, other) => WHEN.indexOf(one.when) - WHEN.indexOf(other.when))
         .map(({ when, ref, do: words }) => ({ when, ref, do: words, link: `${home}#${ref}` }));
-      if (!lines.length) return { report: `${name} has nothing for the months around the operation that fits this. All it has: ${home}`, lines };
+      if (!lines.length)
+        return {
+          report: `${name} has nothing for the months around the operation that fits this. All it has: ${home}`,
+          lines,
+        };
       const linkOf = ({ ref, link }) => (callerOrigin === main ? `[${ref}]` : `(${link})`);
-      return { report: `${inOneText(lines, linkOf)} Your own hospital's advice comes first. From ${name[0].toLowerCase()}${name.slice(1)} of A Hundred Like You: ${home}`, lines };
+      return {
+        report: `${inOneText(lines, linkOf)} Your own hospital's advice comes first. From ${name[0].toLowerCase()}${name.slice(1)} of A Hundred Like You: ${home}`,
+        lines,
+      };
     },
   };
 }

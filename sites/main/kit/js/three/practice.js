@@ -1,7 +1,22 @@
 // Three made-up clinics that count, hide and add up with the kit's own code. In real life each clinic
 // has only its own file and its own private keys. Here one page plays all three.
 
-import { addUp, answerFrom, catalogueHash, editionOf, hide, layoutOf, makeDesk, makeRoster, parseCsv, questionOf, rowsToCount, secretsWith, tally, toCounts } from "../kit.js";
+import {
+  addUp,
+  answerFrom,
+  catalogueHash,
+  editionOf,
+  hide,
+  layoutOf,
+  makeDesk,
+  makeRoster,
+  parseCsv,
+  questionOf,
+  rowsToCount,
+  secretsWith,
+  tally,
+  toCounts,
+} from "../kit.js";
 
 /**
  * Opens the clinics: reads their files, counts them and makes their keys.
@@ -13,13 +28,27 @@ import { addUp, answerFrom, catalogueHash, editionOf, hide, layoutOf, makeDesk, 
 export async function openPractice({ catalogue, questionId, clinics }) {
   const question = questionOf(catalogue, questionId);
   const layout = layoutOf(catalogue, question);
-  const desks = await Promise.all(clinics.map(async ({ code, name, text }) => {
-    const sheet = { name: `The file of ${name}`, ...parseCsv(text) };
-    return { code, name, rows: sheet.rows.length, counts: tally(catalogue, question, [rowsToCount(catalogue, sheet, code)]), ...(await makeDesk({ code, name })) };
-  }));
+  const desks = await Promise.all(
+    clinics.map(async ({ code, name, text }) => {
+      const sheet = { name: `The file of ${name}`, ...parseCsv(text) };
+      return {
+        code,
+        name,
+        rows: sheet.rows.length,
+        counts: tally(catalogue, question, [rowsToCount(catalogue, sheet, code)]),
+        ...(await makeDesk({ code, name })),
+      };
+    }),
+  );
   // What the clinics tell each other: their names and public keys, nothing else. Every visit is an
   // edition of its own, so the random numbers are new each time.
-  const roster = await makeRoster({ id: "practice", name: "Practice", label: "practice", catalogue: await catalogueHash(catalogue), desks: desks.map(({ shared }) => shared) });
+  const roster = await makeRoster({
+    id: "practice",
+    name: "Practice",
+    label: "practice",
+    catalogue: await catalogueHash(catalogue),
+    desks: desks.map(({ shared }) => shared),
+  });
   return new Practice({ question, layout, desks, roster, edition: await editionOf(roster) });
 }
 

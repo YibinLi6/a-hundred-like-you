@@ -21,17 +21,20 @@ async function readJson(path) {
 // Loads something once, and tries again when that failed.
 function once(load) {
   let loaded = null;
-  return () => (loaded ??= load().catch((error) => {
-    loaded = null;
-    throw error;
-  }));
+  return () =>
+    (loaded ??= load().catch((error) => {
+      loaded = null;
+      throw error;
+    }));
 }
 
 /** Loads the desk's shelf: { cards, words() }. The key words follow when somebody asks something. */
 export const openShelf = once(async () => {
   const [file, catalogue] = await Promise.all([readJson("../cards.json"), readJson("../catalogue/catalogue.json")]);
   const words = once(async () => {
-    const { Words } = await import("./words.js").catch(() => { throw new Error("The desk's search could not be loaded. Please try again."); });
+    const { Words } = await import("./words.js").catch(() => {
+      throw new Error("The desk's search could not be loaded. Please try again.");
+    });
     await learnCards();
     return new Words(catalogue);
   });
@@ -43,7 +46,8 @@ export const openPlan = once(async () => (await readJson("../plan.json")).lines)
 
 const IN_REPORT = 3; // cards
 // "I have no card on this", as an agent says it in the visitor's language, without capitals and accents.
-const HAS_NONE = /\bno (?:\w+ ){0,2}cards?\b|\b(?:not|dont|cant|cannot) (?:have |find |see )?(?:a|any) (?:\w+ ){0,2}cards?\b|\bkeine? (?:\w+ ){0,2}karten?\b|\b(?:ningun\w*|no (?:tengo|tenemos|hay)) (?:\w+ ){0,2}(?:fichas?|tarjetas?)\b|\b(?:aucune|pas de) (?:fiche|carte)s?\b|\b(?:nessuna|non (?:ho|abbiamo|c e)) (?:\w+ ){0,2}(?:sched[ae]|cart[ae])\b|\b(?:nenhum\w*|nao (?:tenho|temos|ha)) (?:\w+ ){0,2}(?:fichas?|cart\w+)\b|\b(?:zadnej|nie mam\w*) (?:\w+ ){0,2}kart\w*|\b(?:nicio|nu am\w*|nu exista) (?:\w+ ){0,2}(?:fis\w*|card\w*)|\bkart(?:im\w*)? yok\b|(?:没有|沒有).{0,8}卡/;
+const HAS_NONE =
+  /\bno (?:\w+ ){0,2}cards?\b|\b(?:not|dont|cant|cannot) (?:have |find |see )?(?:a|any) (?:\w+ ){0,2}cards?\b|\bkeine? (?:\w+ ){0,2}karten?\b|\b(?:ningun\w*|no (?:tengo|tenemos|hay)) (?:\w+ ){0,2}(?:fichas?|tarjetas?)\b|\b(?:aucune|pas de) (?:fiche|carte)s?\b|\b(?:nessuna|non (?:ho|abbiamo|c e)) (?:\w+ ){0,2}(?:sched[ae]|cart[ae])\b|\b(?:nenhum\w*|nao (?:tenho|temos|ha)) (?:\w+ ){0,2}(?:fichas?|cart\w+)\b|\b(?:zadnej|nie mam\w*) (?:\w+ ){0,2}kart\w*|\b(?:nicio|nu am\w*|nu exista) (?:\w+ ){0,2}(?:fis\w*|card\w*)|\bkart(?:im\w*)? yok\b|(?:没有|沒有).{0,8}卡/;
 
 /** What such a desk says by itself. Whoever writes in another language gets the line for it from the page (see wordsIn). */
 export const SAYS = {
@@ -70,7 +74,8 @@ const NO_AI = "hundred-no-ai";
 function wantsNoAi() {
   try {
     return sessionStorage.getItem(NO_AI) !== null;
-  } catch { // a browser may keep nothing
+  } catch {
+    // a browser may keep nothing
     return false;
   }
 }
@@ -78,13 +83,17 @@ function remember(off) {
   try {
     if (off) sessionStorage.setItem(NO_AI, "yes");
     else sessionStorage.removeItem(NO_AI);
-  } catch { /* then it holds for this page */ }
+  } catch {
+    /* then it holds for this page */
+  }
 }
 
 // What the desk says about cards: what stands on them, and nothing else. With the words of the visitor
 // it is the sentences that answer them, and without them the titles. `say` puts a sentence into the visitor's language.
 function sayCards(cards, { words, typed, most = IN_REPORT, say = (text) => text } = {}) {
-  const lines = words ? answersFrom(cards, words, typed) : cards.slice(0, most).map(({ ref, title }) => ({ ref, text: title }));
+  const lines = words
+    ? answersFrom(cards, words, typed)
+    : cards.slice(0, most).map(({ ref, title }) => ({ ref, text: title }));
   return joined(lines.map(({ ref, text }) => withReference(say(text), ref)));
 }
 
@@ -95,7 +104,9 @@ function questionsIn(request, words) {
   return questions.length > 1 ? questions : [request];
 }
 const OF_EACH = 2; // cards
-const inTurn = (lists) => [...new Set([...Array(OF_EACH).keys()].flatMap((i) => lists.flatMap((list) => list[i] ?? [])))];
+const inTurn = (lists) => [
+  ...new Set([...Array(OF_EACH).keys()].flatMap((i) => lists.flatMap((list) => list[i] ?? []))),
+];
 
 /**
  * The search as an action for agents. For other sites it ends with a report, so that on our own
@@ -114,7 +125,16 @@ const inTurn = (lists) => [...new Set([...Array(OF_EACH).keys()].flatMap((i) => 
  *     the two words an agent makes of it. A request from another page has it in the field "about"
  * :param share: true for the bridge, where any site may use it
  */
-export function searchAction({ name, description, about: field, facts, back = null, found = () => {}, typed = () => "", share = false }) {
+export function searchAction({
+  name,
+  description,
+  about: field,
+  facts,
+  back = null,
+  found = () => {},
+  typed = () => "",
+  share = false,
+}) {
   return {
     name,
     description,
@@ -123,7 +143,11 @@ export function searchAction({ name, description, about: field, facts, back = nu
     inputSchema: {
       type: "object",
       properties: {
-        joint: { type: "string", enum: ["knee", "hip", "not said"], description: "knee or hip. If it is about both, or nobody said: not said." },
+        joint: {
+          type: "string",
+          enum: ["knee", "hip", "not said"],
+          description: "knee or hip. If it is about both, or nobody said: not said.",
+        },
         about: { type: "string", description: field, maxLength: 200 },
         ...(back && { ask_back: { type: "string", description: back.field } }),
       },
@@ -136,17 +160,28 @@ export function searchAction({ name, description, about: field, facts, back = nu
       const request = `${typed()} ${about}`.trim();
       await words.learn(request);
       const wanted = { joint: words.jointIn(request) ?? (joint === "not said" ? undefined : joint), about: request };
-      const questions = questionsIn(request, words), isLetter = questions.length > 1, answer = back?.cardFor(request);
-      const picked = answer ? cards.filter(({ ref }) => ref === answer)
-        : isLetter ? inTurn(questions.map((about) => findCards(cards, words, { ...wanted, about }).slice(0, OF_EACH))) : findCards(cards, words, wanted);
+      const questions = questionsIn(request, words),
+        isLetter = questions.length > 1,
+        answer = back?.cardFor(request);
+      const picked = answer
+        ? cards.filter(({ ref }) => ref === answer)
+        : isLetter
+          ? inTurn(questions.map((about) => findCards(cards, words, { ...wanted, about }).slice(0, OF_EACH)))
+          : findCards(cards, words, wanted);
       // Whoever answers us is asked nothing more, and neither is a site that only sends key words.
-      const mayAsk = picked.length > 0 && !answer && (!share || /[?？]/.test(request)), question = (mayAsk && back?.questionFor(request, picked, wish)) || null;
+      const mayAsk = picked.length > 0 && !answer && (!share || /[?？]/.test(request)),
+        question = (mayAsk && back?.questionFor(request, picked, wish)) || null;
       found(picked, { words, request, question });
       const report = (text) => (share ? { report: text } : {});
       const link = ({ ref }) => (share ? { link: new URL(`../#${ref}`, import.meta.url).href } : {});
       if (!picked.length) return { ...report(NO_CARD), cards: [], next: `${NO_CARD} Say so.` };
       return {
-        ...report(joined([sayCards(picked, isLetter ? { most: OF_EACH * questions.length } : {}), question ? back.QUESTIONS[question].asks : ""])),
+        ...report(
+          joined([
+            sayCards(picked, isLetter ? { most: OF_EACH * questions.length } : {}),
+            question ? back.QUESTIONS[question].asks : "",
+          ]),
+        ),
         cards: picked.map((card) => ({ reference: `[${card.ref}]`, title: card.title, ...facts(card), ...link(card) })),
         next: `Choose one to three. Answer with their references in square brackets, one or two short sentences${share ? ", and the links" : ""}.`,
       };
@@ -178,7 +213,14 @@ export class CardDesk extends Agents {
    * the page is in, and wordsIn(code) fetches what the desk and its cards say in another one, by the
    * English text, or null when the desk has none of it.
    */
-  static async open({ base, search: { agent, topicsOnly = false, ...search }, about, hasFreeAi = false, language = "en", wordsIn = async () => null }) {
+  static async open({
+    base,
+    search: { agent, topicsOnly = false, ...search },
+    about,
+    hasFreeAi = false,
+    language = "en",
+    wordsIn = async () => null,
+  }) {
     let desk = null;
     // The visitor's last words, what we have for them, and what the agent found.
     let last = { typed: "", words: null, fitting: [], known: null, asked: false, found: [] };
@@ -194,7 +236,8 @@ export class CardDesk extends Agents {
       const named = new Set(referencesIn(said).map(({ ref }) => ref));
       // In the order of the search, which has the best one first.
       const cards = [...new Set([...last.found, ...desk.cards])].filter(({ ref }) => named.has(ref));
-      const say = (text) => desk.inTheirs(text), sayAbout = (some) => sayCards(some, { ...(topicsOnly && last), say });
+      const say = (text) => desk.inTheirs(text),
+        sayAbout = (some) => sayCards(some, { ...(topicsOnly && last), say });
       if (cards.length) return sayAbout(cards);
       // It has read the cards that were found, and none is about this.
       if (last.found.length && sentencesOf(said).some((sentence) => HAS_NONE.test(plain(sentence)))) {
@@ -204,7 +247,9 @@ export class CardDesk extends Agents {
       // An answer that names no card may be about anything. What stands on the cards it found is about this.
       if (last.found.length) return sayAbout(last.found);
       if (isStruck()) return isStruck("calm") ? notHarmless(desk.language?.code) : say(SAYS.noCard);
-      return isAdvice(said, { asked: last.asked, language: desk.language?.code, visitorText: desk.typed }) ? notOurs(about, desk.language) : null;
+      return isAdvice(said, { asked: last.asked, language: desk.language?.code, visitorText: desk.typed })
+        ? notOurs(about, desk.language)
+        : null;
     };
     const actions = [searchAction({ ...search, found, typed: () => last.typed })];
     desk = new CardDesk({
@@ -217,17 +262,31 @@ export class CardDesk extends Agents {
       known: { [agent]: () => last.known },
       // Asked "How many people drive after 6 weeks?", small models say that they give no numbers,
       // and do not look.
-      insist: { [agent]: (used, said) => (said && !used.size && last.fitting.length ? { tool: `website_${search.name}`, input: { about: last.typed } } : null) },
+      insist: {
+        [agent]: (used, said) =>
+          said && !used.size && last.fitting.length
+            ? { tool: `website_${search.name}`, input: { about: last.typed } }
+            : null,
+      },
       instead: { [agent]: (...given) => (last.said = inOurWords(...given)) },
       // The guard reads the cards in English. So it is told what the desk has just said of them in another language.
-      guardData: () => ({ cards: new Map(desk.cards.map((card) => [card.ref, card])), visitorText: desk.typed, names: desk.cards.map((card) => card.title), told: last.said }),
+      guardData: () => ({
+        cards: new Map(desk.cards.map((card) => [card.ref, card])),
+        visitorText: desk.typed,
+        names: desk.cards.map((card) => card.title),
+        told: last.said,
+      }),
     });
     desk.#shelf = await openShelf();
     desk.#back = search.back ?? null;
     desk.#about = about;
     desk.#hasFreeAi = hasFreeAi;
     desk.#ofThePage = language === "en" ? null : languageNamed(language);
-    desk.#lines = new LanguageFiles(null, async (code) => ({ default: await wordsIn(code) }), (code) => `What this desk says in "${code}" did not load, so an AI has to translate it.`);
+    desk.#lines = new LanguageFiles(
+      null,
+      async (code) => ({ default: await wordsIn(code) }),
+      (code) => `What this desk says in "${code}" did not load, so an AI has to translate it.`,
+    );
     return desk;
   }
 
@@ -236,7 +295,8 @@ export class CardDesk extends Agents {
 
   /** As in Agents. Our free AI counts from the start, so the first message waits for the agents. */
   get mode() {
-    const mode = super.mode, isFree = mode === "free" || (mode === "none" && !this.manifest && this.#hasFreeAi);
+    const mode = super.mode,
+      isFree = mode === "free" || (mode === "none" && !this.manifest && this.#hasFreeAi);
     if (!isFree) return mode;
     return this.#off ? "none" : "free";
   }
@@ -264,12 +324,15 @@ export class CardDesk extends Agents {
   /** An English text of the desk or of its cards in the visitor's language. A sentence without a line stays as it is. */
   inTheirs(text) {
     const lines = this.#lines.get(this.language?.code);
-    return lines ? lines[text] ?? joined(sentencesOf(text).map((sentence) => lines[sentence] ?? sentence)) : text;
+    return lines ? (lines[text] ?? joined(sentencesOf(text).map((sentence) => lines[sentence] ?? sentence))) : text;
   }
 
   /** Everything the visitor typed here. */
   get typed() {
-    return this.transcript.filter((line) => line.who === "visitor").map((line) => line.text).join("\n");
+    return this.transcript
+      .filter((line) => line.who === "visitor")
+      .map((line) => line.text)
+      .join("\n");
   }
 
   show(refs) {
@@ -294,15 +357,21 @@ export class CardDesk extends Agents {
     return {
       words,
       fitting: findCards(this.cards, words, { joint: words.jointIn(typed) ?? undefined, about: typed }),
-      known: words.asksWhetherToOperate(typed) ? notOurs(this.#about, this.language) : await this.#aboutItself(words, typed),
+      known: words.asksWhetherToOperate(typed)
+        ? notOurs(this.#about, this.language)
+        : await this.#aboutItself(words, typed),
       asked: words.isAboutTheChoice(typed),
     };
   }
 
   async #aboutItself(words, typed) {
-    const topic = words.asksAboutThePage(typed), { mode } = this;
+    const topic = words.asksAboutThePage(typed),
+      { mode } = this;
     if (topic === "ai") return this.aboutTheAi();
-    const says = topic === "guide" ? SAYS.guide[mode] ?? SAYS.guide.own : this.#about[topic] ?? (words.asks("privacy", typed) ? SAYS.privacy[mode] : null);
+    const says =
+      topic === "guide"
+        ? (SAYS.guide[mode] ?? SAYS.guide.own)
+        : (this.#about[topic] ?? (words.asks("privacy", typed) ? SAYS.privacy[mode] : null));
     return says && this.inTheirs(says);
   }
 

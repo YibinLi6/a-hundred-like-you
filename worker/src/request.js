@@ -42,7 +42,11 @@ function cleanCall(call) {
   const fn = call?.function;
   // The name is the model's own, so a misspelt one must still come back to it.
   if (typeof call?.id !== "string" || typeof fn?.name !== "string" || typeof fn.arguments !== "string") throw bad();
-  return { id: call.id.slice(0, 128), type: "function", function: { name: fn.name.slice(0, 64), arguments: fn.arguments } };
+  return {
+    id: call.id.slice(0, 128),
+    type: "function",
+    function: { name: fn.name.slice(0, 64), arguments: fn.arguments },
+  };
 }
 
 function cleanMessage(message) {
@@ -82,7 +86,11 @@ export async function readChatRequest(request, config) {
   const { text, bytes } = await readText(request);
   if (findsKey(text)) throw new Refusal(400, KEY_SENT);
   let body;
-  try { body = JSON.parse(text); } catch { throw bad(); }
+  try {
+    body = JSON.parse(text);
+  } catch {
+    throw bad();
+  }
   if (bodyHasKey(body)) throw new Refusal(400, KEY_SENT);
   if (!isObject(body)) throw bad();
 
@@ -94,15 +102,21 @@ export async function readChatRequest(request, config) {
 
   const messages = body.messages.map(cleanMessage);
   const [first] = messages;
-  if (!config.marker || first.role !== "system" || !first.content.includes(config.marker)
-      || messages.slice(1).some((message) => message.role === "system")) {
+  if (
+    !config.marker ||
+    first.role !== "system" ||
+    !first.content.includes(config.marker) ||
+    messages.slice(1).some((message) => message.role === "system")
+  ) {
     throw new Refusal(403, "Our free AI only works for the agents of this site.");
   }
 
   const input = {
     messages,
     temperature: within(body.temperature, 0, LIMITS.temperature, LIMITS.defaultTemperature),
-    max_tokens: Math.round(within(body.max_tokens ?? body.max_completion_tokens, 1, LIMITS.outputTokens, LIMITS.outputTokens)),
+    max_tokens: Math.round(
+      within(body.max_tokens ?? body.max_completion_tokens, 1, LIMITS.outputTokens, LIMITS.outputTokens),
+    ),
   };
   if (tools.length) {
     input.tools = tools.map(cleanTool);

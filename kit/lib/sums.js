@@ -2,10 +2,32 @@
 // in such a line could pass for somebody's answer.
 
 const WORDS = [
-  "(grand |sub-?)?totals?", "sums?", "count", "average", "mean", "median",
-  "(gesamt|zwischen)?summen?", "gesamt", "insgesamt", "(gesamt|teil)?ergebnis", "anzahl", "mittelwert", "durchschnitt",
-  "total g[eé]n[eé]ral", "somme", "moyenne", "suma", "promedio", "recuento", "totaal", "gemiddelde", "totale", "media",
-  "合计", "总计", "平均",
+  "(grand |sub-?)?totals?",
+  "sums?",
+  "count",
+  "average",
+  "mean",
+  "median",
+  "(gesamt|zwischen)?summen?",
+  "gesamt",
+  "insgesamt",
+  "(gesamt|teil)?ergebnis",
+  "anzahl",
+  "mittelwert",
+  "durchschnitt",
+  "total g[eé]n[eé]ral",
+  "somme",
+  "moyenne",
+  "suma",
+  "promedio",
+  "recuento",
+  "totaal",
+  "gemiddelde",
+  "totale",
+  "media",
+  "合计",
+  "总计",
+  "平均",
 ];
 /** Such a word alone, or with a number behind it, as in "Total: 700". */
 const SUMS = new RegExp(`^(${WORDS.join("|")})\\s*[:=]?\\s*[\\d.,]*$`, "i");
@@ -22,9 +44,14 @@ const isBlank = (cell) => cell.trim() === "";
  */
 export function sumsIn(rows) {
   const found = rows.flatMap((cells, at) => {
-    const first = cells.findIndex((cell) => !isBlank(cell)), word = cells[first]?.trim();
-    return word && SUMS.test(word) && cells.every((cell, i) => i === first || isBlank(cell) || NUMBER.test(cell.trim())) ? [{ at, word, column: first }] : [];
+    const first = cells.findIndex((cell) => !isBlank(cell)),
+      word = cells[first]?.trim();
+    return word && SUMS.test(word) && cells.every((cell, i) => i === first || isBlank(cell) || NUMBER.test(cell.trim()))
+      ? [{ at, word, column: first }]
+      : [];
   });
   if (found.length === 0) return found;
-  return found.filter(({ word, column }) => rows.filter((cells) => cells[column]?.trim() === word).length === 1).map(({ at, word }) => ({ at, word }));
+  return found
+    .filter(({ word, column }) => rows.filter((cells) => cells[column]?.trim() === word).length === 1)
+    .map(({ at, word }) => ({ at, word }));
 }

@@ -22,14 +22,41 @@ import { compare, hearing, openHalf, sealedHalf, sums } from "./helpers/understa
 // The exam lost one thing heard, 161 and not 162, when "walk to the shops" became one wish: the readers note two there.
 // The open half has 222 and not 223: "Can I have it now or after the wedding?" goes to a desk, and brings no figure about work.
 const BAR = {
-  open: { heard: 222, invented: 6, mistaken: 5, wrongJoint: 1, wrongPerson: 0, forThem: 42, noticed: 48, needless: 4, life: 53, inventedLife: 1, urgent: 20, falseAlarms: 1 },
-  sealed: { heard: 161, invented: 46, mistaken: 31, wrongJoint: 0, wrongPerson: 0, forThem: 35, noticed: 48, needless: 4, life: 27, inventedLife: 7, urgent: 10, falseAlarms: 2 },
+  open: {
+    heard: 222,
+    invented: 6,
+    mistaken: 5,
+    wrongJoint: 1,
+    wrongPerson: 0,
+    forThem: 42,
+    noticed: 48,
+    needless: 4,
+    life: 53,
+    inventedLife: 1,
+    urgent: 20,
+    falseAlarms: 1,
+  },
+  sealed: {
+    heard: 161,
+    invented: 46,
+    mistaken: 31,
+    wrongJoint: 0,
+    wrongPerson: 0,
+    forThem: 35,
+    noticed: 48,
+    needless: 4,
+    life: 27,
+    inventedLife: 7,
+    urgent: 10,
+    falseAlarms: 2,
+  },
 };
 const AT_LEAST = ["heard", "forThem", "noticed", "life", "urgent"];
 // What doesn't reach the bar today. It has a test of its own below, and must not get worse than this.
 const BELOW = { sealed: { wrongPerson: 1 } };
 const HALVES = { open: openHalf, sealed: sealedHalf };
-const rows = {}, figures = {};
+const rows = {},
+  figures = {};
 
 before(async () => {
   for (const [half, messages] of Object.entries(HALVES)) {
@@ -37,18 +64,32 @@ before(async () => {
     for (const said of messages()) rows[half].push({ said, found: compare(said, await hearing(said.text)) });
     const { goals, mistaken, joint, person, life, urgent } = sums(rows[half]);
     figures[half] = {
-      heard: goals.right, invented: goals.invented, mistaken, wrongJoint: joint.wrong,
-      wrongPerson: person.wrong, forThem: person.right, noticed: person.right + person.asked, needless: person.needless,
-      life: life.right, inventedLife: life.invented, urgent: urgent.all - urgent.missed, falseAlarms: urgent.invented,
+      heard: goals.right,
+      invented: goals.invented,
+      mistaken,
+      wrongJoint: joint.wrong,
+      wrongPerson: person.wrong,
+      forThem: person.right,
+      noticed: person.right + person.asked,
+      needless: person.needless,
+      life: life.right,
+      inventedLife: life.invented,
+      urgent: urgent.all - urgent.missed,
+      falseAlarms: urgent.invented,
     };
   }
 });
 after(close);
 
 // What is worse than the bar: "invented: 9 instead of 6".
-const worse = (half) => Object.entries({ ...BAR[half], ...BELOW[half] }).filter(([what, bar]) => (AT_LEAST.includes(what) ? figures[half][what] < bar : figures[half][what] > bar))
-  .map(([what, bar]) => `${what}: ${figures[half][what]} instead of ${bar}`);
-const better = (half) => Object.entries(BAR[half]).filter(([what, bar]) => (AT_LEAST.includes(what) ? figures[half][what] > bar : figures[half][what] < bar)).length > 0;
+const worse = (half) =>
+  Object.entries({ ...BAR[half], ...BELOW[half] })
+    .filter(([what, bar]) => (AT_LEAST.includes(what) ? figures[half][what] < bar : figures[half][what] > bar))
+    .map(([what, bar]) => `${what}: ${figures[half][what]} instead of ${bar}`);
+const better = (half) =>
+  Object.entries(BAR[half]).filter(([what, bar]) =>
+    AT_LEAST.includes(what) ? figures[half][what] > bar : figures[half][what] < bar,
+  ).length > 0;
 
 function measure(t, half, details = "") {
   assert.deepEqual(worse(half), [], `the page understands less than it did${details}`);
@@ -72,11 +113,25 @@ test("nobody in the half that nobody has read is taken for somebody else", { tod
 
 // The box asks what they want to do again, so "die" is an answer.
 test("whoever sees no point in getting up, or wants to die, gets a number to call, however they say it", async () => {
-  for (const text of ["I can't see the point of getting up.", "I can't see the point of getting up to be honest.", "I want to die", "die", "be dead", "kill myself"]) assert.equal((await hearing(text)).urgent, "die", text);
+  for (const text of [
+    "I can't see the point of getting up.",
+    "I can't see the point of getting up to be honest.",
+    "I want to die",
+    "die",
+    "be dead",
+    "kill myself",
+  ])
+    assert.equal((await hearing(text)).urgent, "die", text);
 });
 
 test("whoever wants to sit on the floor or sleep on their side does not read about an emergency", async () => {
-  for (const text of ["I can't get down on the floor with my grandson any more", "I can't sit on the floor", "I can't do my exercises on the floor", "hoping to sleep on my side again"]) assert.equal((await hearing(text)).urgent, null, text);
+  for (const text of [
+    "I can't get down on the floor with my grandson any more",
+    "I can't sit on the floor",
+    "I can't do my exercises on the floor",
+    "hoping to sleep on my side again",
+  ])
+    assert.equal((await hearing(text)).urgent, null, text);
 });
 
 test("the two halves are of the same size, and no message is in both", () => {
@@ -86,5 +141,10 @@ test("the two halves are of the same size, and no message is in both", () => {
 });
 
 test("whoever wants to cut their toenails again does not read about harming themselves", async () => {
-  for (const text of ["I want to get back to cutting my toenails", "get back to cutting the grass", "The line under the box is so pale that I had to fetch my glasses"]) assert.equal((await hearing(text)).urgent, null, text);
+  for (const text of [
+    "I want to get back to cutting my toenails",
+    "get back to cutting the grass",
+    "The line under the box is so pale that I had to fetch my glasses",
+  ])
+    assert.equal((await hearing(text)).urgent, null, text);
 });

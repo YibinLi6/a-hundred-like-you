@@ -8,7 +8,8 @@
 
 const guarded = new WeakSet();
 /** The other files. The browser asks for them only once. */
-const load = () => Promise.all([import("./check.js"), import("./show.js")]).then((files) => Object.assign({}, ...files));
+const load = () =>
+  Promise.all([import("./check.js"), import("./show.js")]).then((files) => Object.assign({}, ...files));
 const IS_RECEIPT = /^Browser action receipts/; // the toolkit's note of what a booking or an order came to
 const isStruck = ({ type }) => type === "struck";
 /** The name under which the toolkit offers an agent to another one. */
@@ -21,10 +22,13 @@ const toolName = (name) => name.replace(/[^A-Za-z0-9_]/g, "_");
  * :param told: what else is true, such as the text of your page. What your .hocon file tells the assistant counts already
  */
 export function guardAnswers(engine, { told = "" } = {}) {
-  if (!engine?.runTurn) throw new Error("The guard needs the engine that boot() gave back: guardAnswers(booted.engine)");
+  if (!engine?.runTurn)
+    throw new Error("The guard needs the engine that boot() gave back: guardAnswers(booted.engine)");
   if (guarded.has(engine)) return;
   guarded.add(engine);
-  const watched = new WeakSet(), results = new Set(), instructions = new Set();
+  const watched = new WeakSet(),
+    results = new Set(),
+    instructions = new Set();
   let isDrawing = false;
 
   // Whatever a tool returns, the AI has to read. So all of it goes by here, in full. What another agent of your own
@@ -32,7 +36,8 @@ export function guardAnswers(engine, { told = "" } = {}) {
   const watch = (llm) => {
     if (watched.has(llm)) return;
     watched.add(llm);
-    const ask = llm.chat.bind(llm), own = engine.top.network.config.tools ?? [];
+    const ask = llm.chat.bind(llm),
+      own = engine.top.network.config.tools ?? [];
     const agents = new Set(own.filter((one) => one.instructions).map(({ name }) => toolName(name)));
     llm.chat = (call) => {
       for (const { role, name, content } of call.messages) {
@@ -40,7 +45,10 @@ export function guardAnswers(engine, { told = "" } = {}) {
         if (role === "tool" && !agents.has(name)) results.add(content);
       }
       // To read a long list takes a moment. The AI has to think now, so nobody waits for it.
-      load().then(({ check }) => check("", { results: [...results] }), () => {});
+      load().then(
+        ({ check }) => check("", { results: [...results] }),
+        () => {},
+      );
       return ask(call);
     };
   };
@@ -61,8 +69,10 @@ export function guardAnswers(engine, { told = "" } = {}) {
   };
 
   const checked = (text, { check, drawLines, noteIn }) => {
-    const chat = document.querySelector("#ns-msgs"), language = document.documentElement.lang || "en";
-    if (chat && !isDrawing) new MutationObserver(() => drawLines(chat, language)).observe(chat, { childList: true, subtree: true });
+    const chat = document.querySelector("#ns-msgs"),
+      language = document.documentElement.lang || "en";
+    if (chat && !isDrawing)
+      new MutationObserver(() => drawLines(chat, language)).observe(chat, { childList: true, subtree: true });
     isDrawing = Boolean(chat);
     const written = engine.history.filter(({ role }) => role === "user").map(({ content }) => content);
     const parts = check(text, {

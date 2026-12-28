@@ -26,9 +26,35 @@ const S = new Float64Array(FRAME);
  * `edge: true` draws a thin edge in the ground colour, for people who overlap. Returns where the hands
  * and the head are, so that you can put something into them.
  */
-export function drawPerson(pen, { who = 0, pose = "stand", from, t = 1, facing = "right", x = 0, y = 0, size = 160, colours = SCENES.arrive, quiet = false, pale = false, edge = false, seed = 7 } = {}) {
-  const person = typeof who === "number" ? cast(seed)[who % 100] : who, now = stance(pose, facing), k = (size / 100) * person.tall, base = pen.getTransform();
-  const angles = from && t < 1 ? mix(stance(from, facing).pose, now.pose, t) : now.pose, shape = quiet && !colours.shade, tint = shape ? flat(tintsOf(person, colours), colours) : tintsOf(person, colours, quiet ? "shade" : pale ? "half" : "own"), gap = gapAt(k * base.a), hold = now.hold;
+export function drawPerson(
+  pen,
+  {
+    who = 0,
+    pose = "stand",
+    from,
+    t = 1,
+    facing = "right",
+    x = 0,
+    y = 0,
+    size = 160,
+    colours = SCENES.arrive,
+    quiet = false,
+    pale = false,
+    edge = false,
+    seed = 7,
+  } = {},
+) {
+  const person = typeof who === "number" ? cast(seed)[who % 100] : who,
+    now = stance(pose, facing),
+    k = (size / 100) * person.tall,
+    base = pen.getTransform();
+  const angles = from && t < 1 ? mix(stance(from, facing).pose, now.pose, t) : now.pose,
+    shape = quiet && !colours.shade,
+    tint = shape
+      ? flat(tintsOf(person, colours), colours)
+      : tintsOf(person, colours, quiet ? "shade" : pale ? "half" : "own"),
+    gap = gapAt(k * base.a),
+    hold = now.hold;
   joints(person.body, angles, S);
   pen.setTransform(base.a * k, 0, 0, base.d * k, base.e + x * base.a, base.f + y * base.d);
   if (edge && !shape) figure(pen, person, S, tint, { gap, hold, silhouette: tint.ground, edge });

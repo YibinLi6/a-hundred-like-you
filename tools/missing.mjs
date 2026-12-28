@@ -18,7 +18,13 @@ const IMPORT = /(?:^[ \t]*(?:import|export)\b(?:[^"'`;]*?\bfrom)?\s*|\bimport\()
  * :return: a sentence for each thing that is missing
  */
 export async function missingIn(sites, out) {
-  const built = await Promise.all(Object.entries(sites).map(async ([name, origin]) => ({ name, origin, files: new Set(await filesIn(path.join(out, name))) })));
+  const built = await Promise.all(
+    Object.entries(sites).map(async ([name, origin]) => ({
+      name,
+      origin,
+      files: new Set(await filesIn(path.join(out, name))),
+    })),
+  );
   const filesOf = new Map(built.map(({ origin, files }) => [origin, files]));
   const missing = new Set();
   for (const { name, origin, files } of built) {
@@ -28,7 +34,8 @@ export async function missingIn(sites, out) {
       if (!isPage && !/\.m?js$/.test(file)) continue;
       const text = await readFile(path.join(out, name, file), "utf8");
       for (const [, address] of isPage ? text.replace(NOT_SHOWN, "").matchAll(ADDRESS) : text.matchAll(IMPORT)) {
-        if (!isThere(new URL(address.replaceAll("&amp;", "&"), `${origin}/${file}`), filesOf)) missing.add(`${name}/${file} asks for ${address}, which is not there`);
+        if (!isThere(new URL(address.replaceAll("&amp;", "&"), `${origin}/${file}`), filesOf))
+          missing.add(`${name}/${file} asks for ${address}, which is not there`);
       }
     }
   }

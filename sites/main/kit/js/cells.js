@@ -29,14 +29,26 @@ export const cellIn = (box, cell) => ({
 export function columnsFor({ width, height }, cells) {
   const pitchOf = (columns) => Math.min(width / columns, height / Math.ceil(cells / columns));
   const all = Array.from({ length: cells }, (_, i) => i + 1);
-  return all.filter((columns) => cells % columns === 0).reduce((best, columns) => (pitchOf(columns) > pitchOf(best) ? columns : best));
+  return all
+    .filter((columns) => cells % columns === 0)
+    .reduce((best, columns) => (pitchOf(columns) > pitchOf(best) ? columns : best));
 }
 
 /** A table of `cells` squares in the middle of a rectangle, as large as it can be. */
 export function tableBox({ x, y, width, height }, cells, columns) {
-  const rows = Math.ceil(cells / columns), room = Math.min(width / columns, height / rows);
+  const rows = Math.ceil(cells / columns),
+    room = Math.min(width / columns, height / rows);
   const pitch = room > 4 ? Math.floor(room) : room;
   const gap = pitch > 24 ? 2 : pitch > 4 ? 1 : 0;
   const [across, down] = [pitch * columns - gap, pitch * rows - gap];
-  return { x: Math.round(x + (width - across) / 2), y: Math.round(y + (height - down) / 2), pitch, gap, columns, rows, width: across, height: down };
+  return {
+    x: Math.round(x + (width - across) / 2),
+    y: Math.round(y + (height - down) / 2),
+    pitch,
+    gap,
+    columns,
+    rows,
+    width: across,
+    height: down,
+  };
 }

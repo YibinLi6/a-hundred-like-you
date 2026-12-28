@@ -20,16 +20,16 @@ export const isCode = fits(/^(?!bundles$)[a-z0-9][a-z0-9-]{0,39}$/i);
 export const isNoise = (value) => Number.isFinite(value) && value >= 0 && value <= MOST_NOISE;
 
 const ID = [isId, "at most 60 small letters, digits and hyphens"];
-const KEY = [isPublicKey, "a public key, just as \"keys\" makes it"];
+const KEY = [isPublicKey, 'a public key, just as "keys" makes it'];
 const HASH = [fits(/^[0-9a-f]{64}$/), "a hash of 64 hex digits"];
 
 const RULES = {
   id: ID,
   region: ID,
   name: [isName, `a name of at most ${LONGEST_NAME} signs, with none that nobody can see`],
-  epoch: [fits(/^[a-z0-9][a-z0-9-]{0,59}\.[0-9a-f]{32}$/), "the name of an edition, just as \"roster\" makes it"],
+  epoch: [fits(/^[a-z0-9][a-z0-9-]{0,59}\.[0-9a-f]{32}$/), 'the name of an edition, just as "roster" makes it'],
   noise: [isNoise, `a number from 0 to ${MOST_NOISE}`],
-  code: [isCode, "at most 40 letters from A to Z, digits and hyphens, and not \"bundles\""],
+  code: [isCode, 'at most 40 letters from A to Z, digits and hyphens, and not "bundles"'],
   statement: [isClean, "a text with no signs that nobody can see"],
   origin: [isAddress, "a web address"],
   agree: KEY,
@@ -37,7 +37,10 @@ const RULES = {
   catalogue: HASH,
   roster: HASH,
   own: HASH,
-  file: [fits(/^[a-z0-9][a-z0-9-]{0,59}\.[a-z0-9]{1,8}$/), "the name of a file in the desk's folder, such as \"usual.json\""],
+  file: [
+    fits(/^[a-z0-9][a-z0-9-]{0,59}\.[a-z0-9]{1,8}$/),
+    'the name of a file in the desk\'s folder, such as "usual.json"',
+  ],
   sha256: HASH,
   bin: HASH,
   json: HASH,

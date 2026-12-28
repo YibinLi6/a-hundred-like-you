@@ -33,5 +33,8 @@ export function neurons(model, tokensIn, tokensOut) {
  */
 export function withCost(model, usage) {
   if (!usage || !SETTINGS[model]) return usage;
-  return { ...usage, cost: Number((neurons(model, usage.prompt_tokens, usage.completion_tokens) * DOLLARS).toPrecision(6)) };
+  return {
+    ...usage,
+    cost: Number((neurons(model, usage.prompt_tokens, usage.completion_tokens) * DOLLARS).toPrecision(6)),
+  };
 }

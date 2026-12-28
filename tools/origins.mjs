@@ -11,7 +11,8 @@ const { account, source, ...sets } = JSON.parse(file);
  * nobody counts them among our websites.
  */
 export function originsOf(env) {
-  if (!sets[env]) throw new Error(`There is no set of addresses called "${env}". There are: ${Object.keys(sets).join(", ")}.`);
+  if (!sets[env])
+    throw new Error(`There is no set of addresses called "${env}". There are: ${Object.keys(sets).join(", ")}.`);
   return { ...JSON.parse(JSON.stringify(sets[env]).replaceAll("{account}", account)), ...(source && { source }) };
 }
 
@@ -20,7 +21,12 @@ export function originsOf(env) {
  * hospitals' desks are not among them: there are so many that a program which looks at each one would use it
  * up for everybody.
  */
-export const withFreeAi = ({ main, evidence, recovery, examples = {} }) => [main, evidence, recovery, ...Object.values(examples)];
+export const withFreeAi = ({ main, evidence, recovery, examples = {} }) => [
+  main,
+  evidence,
+  recovery,
+  ...Object.values(examples),
+];
 
 /** The folder that each web address serves, with the address: main, evidence, recovery, desks-north-east ... */
 export function sitesOf({ main, evidence, recovery, desks }) {

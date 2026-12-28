@@ -76,14 +76,18 @@ export class Count {
     const waiting = new Set(this.#regions.map(({ id }) => id));
     const tell = ({ counts, ...told }) => waiting.delete(told.id) && onRegion(told);
 
-    const regions = await this.#edition.upToDate(() => Promise.all(this.#regions.map(async (region) => {
-      const key = `${region.id} ${region.bundles[questionId]}`;
-      if (!this.#answers.has(key)) this.#answers.set(key, this.#ask(region, questionId, layout.size));
-      const answer = await this.#answers.get(key);
-      if (!answer.ok) this.#answers.delete(key);
-      if (answer.reason !== "changed") tell(answer); // tables that don't fit may be new ones
-      return answer;
-    })));
+    const regions = await this.#edition.upToDate(() =>
+      Promise.all(
+        this.#regions.map(async (region) => {
+          const key = `${region.id} ${region.bundles[questionId]}`;
+          if (!this.#answers.has(key)) this.#answers.set(key, this.#ask(region, questionId, layout.size));
+          const answer = await this.#answers.get(key);
+          if (!answer.ok) this.#answers.delete(key);
+          if (answer.reason !== "changed") tell(answer); // tables that don't fit may be new ones
+          return answer;
+        }),
+      ),
+    );
 
     const table = together(question, layout, regions);
     for (const { id, reason } of table.regions) if (reason === "apart") waiting.add(id); // it was told that it is in
@@ -124,7 +128,9 @@ export class Count {
     for (const answer of match[before.name] ? [match[before.name]] : before.bins) {
       const from = layout.levels.indexOf(answer);
       if (from < 0) continue; // "?"
-      levelsOf(layout, counts, { ...match, [before.name]: answer }).forEach((people, to) => { sums[Math.sign(to - from) + 1] += people; });
+      levelsOf(layout, counts, { ...match, [before.name]: answer }).forEach((people, to) => {
+        sums[Math.sign(to - from) + 1] += people;
+      });
     }
     const [worse, same, better] = sums.map((people) => Math.max(0, people)); // noise can go below zero
     return { people: worse + same + better, better, same, worse };
@@ -140,10 +146,12 @@ export class Count {
     const { layout, regions } = this.#tableOf(questionId);
     const { everyone, steps, chosen } = this.answer(questionId, about);
     const { match, levels } = steps[chosen] ?? everyone;
-    return regions.filter(({ ok }) => ok).map(({ id, name, desks, counts }) => {
-      const inRegion = levelsOf(layout, counts, match).filter((_, level) => levels[level] > 0); // noise can take a sum below zero, and then it counts as nobody
-      return { id, name, desks, people: inRegion.reduce((sum, people) => sum + people, 0) };
-    });
+    return regions
+      .filter(({ ok }) => ok)
+      .map(({ id, name, desks, counts }) => {
+        const inRegion = levelsOf(layout, counts, match).filter((_, level) => levels[level] > 0); // noise can take a sum below zero, and then it counts as nobody
+        return { id, name, desks, people: inRegion.reduce((sum, people) => sum + people, 0) };
+      });
   }
 
   /**
@@ -157,7 +165,9 @@ export class Count {
     const values = layout.traits.find(({ name }) => name === trait)?.bins;
     if (!values) throw new PlainError(`The question "${questionId}" has no trait "${trait}".`);
     const inBin = binsOf(layout, counts, trait);
-    const bins = values.map((value, i) => ({ value, people: Math.max(0, inBin[i]) })).filter(({ value }) => value !== "?"); // noise can go below zero
+    const bins = values
+      .map((value, i) => ({ value, people: Math.max(0, inBin[i]) }))
+      .filter(({ value }) => value !== "?"); // noise can go below zero
     const people = bins.reduce((sum, bin) => sum + bin.people, 0);
     return { people, bins: bins.map((bin) => ({ ...bin, of100: people > 0 ? ofHundred(bin.people / people) : 0 })) };
   }
@@ -187,7 +197,12 @@ export class Count {
         const said = await this.#edition.json(new URL("own.json", url), statement.own);
         checkFigures(said, statement.noise);
         const figure = said.figures?.[questionId] ?? null;
-        return { ...told, ok: true, figure, ...(!figure && statement.noise > 0 && { fewerThan: fewerThan(statement.noise) }) };
+        return {
+          ...told,
+          ok: true,
+          figure,
+          ...(!figure && statement.noise > 0 && { fewerThan: fewerThan(statement.noise) }),
+        };
       } catch (error) {
         return { ...told, ok: false, reason: reasonOf(error) };
       }
@@ -210,7 +225,9 @@ export class Count {
       try {
         const { extra } = await this.#entryOf(code, region);
         if (!extra?.["usual.json"]) throw new Unusable("missing");
-        const { figures, notCompared } = JSON.parse(toText(await this.#edition.bytes(new URL("usual.json", url), extra["usual.json"])));
+        const { figures, notCompared } = JSON.parse(
+          toText(await this.#edition.bytes(new URL("usual.json", url), extra["usual.json"])),
+        );
         return { ok: true, figure: figures[questionId] ?? null, ...(notCompared && { notCompared }) };
       } catch (error) {
         return { ok: false, reason: reasonOf(error) };
@@ -230,7 +247,9 @@ export class Count {
     const question = questionOf(this.catalogue, questionId);
     const { groups, unknown } = await this.#pinned("ages", "The figures for each age");
     const found = groups[questionId]?.[nameOf(question, match)] ?? [];
-    const ages = AGES.map(({ id }, i) => (found[i] ? { id, people: found[i][0], can: found[i][1], share: found[i][1] / found[i][0] } : { id }));
+    const ages = AGES.map(({ id }, i) =>
+      found[i] ? { id, people: found[i][0], can: found[i][1], share: found[i][1] / found[i][0] } : { id },
+    );
     return { ages, unknown: unknown[question.joint] };
   }
 
@@ -245,7 +264,11 @@ export class Count {
   async #pinned(name, what) {
     const { said, error } = await this.#edition.upToDate(async () => {
       const hash = this.#edition.epoch[name];
-      if (!this.#files.has(hash)) this.#files.set(hash, this.#edition.bytes(this.#edition.at(`${name}.json`), hash).then((bytes) => JSON.parse(toText(bytes))));
+      if (!this.#files.has(hash))
+        this.#files.set(
+          hash,
+          this.#edition.bytes(this.#edition.at(`${name}.json`), hash).then((bytes) => JSON.parse(toText(bytes))),
+        );
       try {
         return { said: await this.#files.get(hash) };
       } catch (problem) {
@@ -266,7 +289,9 @@ export class Count {
   #tableOf(questionId) {
     const table = this.#tables.get(questionId);
     if (table) return table;
-    throw new PlainError(`The tables for "${questionId}" are not in yet. Call table("${questionId}") and wait for it first.`);
+    throw new PlainError(
+      `The tables for "${questionId}" are not in yet. Call table("${questionId}") and wait for it first.`,
+    );
   }
 
   /** One region's total for a question. Never throws: a region that can't be used says why. */
@@ -275,7 +300,15 @@ export class Count {
     try {
       const bundle = await this.#edition.get(new URL(`bundles/${questionId}.bin`, `${region.origin}/`));
       if ((await sha256(bundle)) !== bundles[questionId]) {
-        return { id, name, desks, ok: false, reason: "changed", wrongDesks: await this.#wrongDesks(region, questionId, bundle, size), people: 0 };
+        return {
+          id,
+          name,
+          desks,
+          ok: false,
+          reason: "changed",
+          wrongDesks: await this.#wrongDesks(region, questionId, bundle, size),
+          people: 0,
+        };
       }
       const counts = toCounts(addUp(partsOf(bundle, desks, size).map(fromTableFile)));
       if (!canBeCounts(counts, noise)) throw new Unusable("nonsense");
@@ -289,7 +322,14 @@ export class Count {
   async #wrongDesks(region, questionId, bundle, size) {
     try {
       const list = await this.#edition.listOf(region);
-      const published = JSON.parse(toText(await this.#edition.bytes(new URL(`bundles/${questionId}.json`, `${region.origin}/`), list.bundles[questionId].json)));
+      const published = JSON.parse(
+        toText(
+          await this.#edition.bytes(
+            new URL(`bundles/${questionId}.json`, `${region.origin}/`),
+            list.bundles[questionId].json,
+          ),
+        ),
+      );
       const found = await Promise.all(partsOf(bundle, list.desks.length, size).map(sha256));
       return list.desks.filter(({ code }, i) => found[i] !== published[code]).map(({ code, name }) => ({ code, name }));
     } catch {

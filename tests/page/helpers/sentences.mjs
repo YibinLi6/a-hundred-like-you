@@ -3,7 +3,8 @@
 
 /** What a "/" can come after when it begins a pattern and does not divide. */
 const BEFORE_PATTERN = /(?:^|[([{,;=:!&|?+*%<>~^}-]|\b(?:return|typeof|case|in|of|else))$/;
-const MARK = /(?:^|[^\w$.])t$/, MARK_AND_BRACKET = /(?:^|[^\w$.])t\($/;
+const MARK = /(?:^|[^\w$.])t$/,
+  MARK_AND_BRACKET = /(?:^|[^\w$.])t\($/;
 const SIGNS = { n: "\n", t: "\t" };
 
 /**
@@ -13,7 +14,8 @@ const SIGNS = { n: "\n", t: "\t" };
  */
 export function textsIn(code) {
   const found = [];
-  let at = 0, before = ""; // the last signs of the code in front of this place
+  let at = 0,
+    before = ""; // the last signs of the code in front of this place
 
   function escaped() {
     const sign = code[at + 1];
@@ -61,7 +63,8 @@ export function textsIn(code) {
     let depth = 0;
     before = "";
     while (at < code.length && (code[at] !== end || depth > 0)) {
-      const sign = code[at], isEnd = (next) => (next < 0 ? code.length : next);
+      const sign = code[at],
+        isEnd = (next) => (next < 0 ? code.length : next);
       if (code.startsWith("//", at)) at = isEnd(code.indexOf("\n", at));
       else if (code.startsWith("/*", at)) at = code.indexOf("*/", at) + 2;
       else if (sign === '"' || sign === "'") quoted(sign);

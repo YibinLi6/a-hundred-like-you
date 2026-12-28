@@ -21,12 +21,17 @@ export class Published {
     const published = new Published();
     published.#fetch = fetch;
     try {
-      const [epoch, catalogue] = await Promise.all([published.file("epoch.json"), published.file("catalogue/catalogue.json")]);
+      const [epoch, catalogue] = await Promise.all([
+        published.file("epoch.json"),
+        published.file("catalogue/catalogue.json"),
+      ]);
       published.#epoch = parseFile(toText(epoch), "epoch.json");
       await checkEpoch(published.#epoch);
       published.catalogue = parseCatalogue(toText(catalogue));
     } catch (error) {
-      throw new PlainError("The list of desks can't be loaded. Check your connection and load the page again.", { cause: error });
+      throw new PlainError("The list of desks can't be loaded. Check your connection and load the page again.", {
+        cause: error,
+      });
     }
     if ((await catalogueHash(published.catalogue)) !== published.#epoch.catalogue) {
       throw new PlainError(`The list of questions doesn't fit the list of desks. ${LATER}`);
@@ -57,7 +62,9 @@ export class Published {
    */
   async tables(regionId, questionId) {
     const region = this.regions.find(({ id }) => id === regionId);
-    const { layout: { size } } = this.question(questionId);
+    const {
+      layout: { size },
+    } = this.question(questionId);
     const [text, bundle] = await Promise.all([
       this.#pinned(region, "region.json", region.sha256),
       this.#pinned(region, `bundles/${questionId}.bin`, region.bundles?.[questionId]),
@@ -65,7 +72,9 @@ export class Published {
     const list = parseFile(toText(text), "region.json");
     await checkRegionFile(list);
     if (bundle.length !== list.desks.length * size * 2) {
-      throw new PlainError(`${region.origin}/bundles/${questionId}.bin doesn't fit the region's list of desks, so it is not used. ${LATER}`);
+      throw new PlainError(
+        `${region.origin}/bundles/${questionId}.bin doesn't fit the region's list of desks, so it is not used. ${LATER}`,
+      );
     }
     const tables = partsOf(bundle, list.desks.length, size);
     return list.desks.map(({ code, name }, i) => ({
@@ -93,7 +102,8 @@ export class Published {
 
   /** Reads a region's file. Without a fingerprint nobody could tell whether it is the right one. */
   #pinned({ origin }, name, fingerprint) {
-    if (!fingerprint) throw new PlainError(`No fingerprint was published for ${origin}/${name}, so it is not used. ${LATER}`);
+    if (!fingerprint)
+      throw new PlainError(`No fingerprint was published for ${origin}/${name}, so it is not used. ${LATER}`);
     return this.file(name, { origin, sha256: fingerprint });
   }
 
@@ -103,7 +113,9 @@ export class Published {
     try {
       response = await this.#fetch(`${origin}/${name}`, { credentials: "omit", referrerPolicy: "no-referrer" });
     } catch (error) {
-      throw new PlainError(`${new URL(origin).host} can't be reached. Check your connection and load the page again.`, { cause: error });
+      throw new PlainError(`${new URL(origin).host} can't be reached. Check your connection and load the page again.`, {
+        cause: error,
+      });
     }
     if (!response.ok) throw new PlainError(`${origin}/${name} is not there. ${LATER}`);
     const bytes = new Uint8Array(await response.arrayBuffer());

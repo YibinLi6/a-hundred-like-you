@@ -22,7 +22,12 @@ export function deskOf(ref) {
 const hex = (bytes) => Array.from(new Uint8Array(bytes), (byte) => byte.toString(16).padStart(2, "0")).join("");
 
 async function get(url, options = {}) {
-  const reply = await fetch(url, { credentials: "omit", referrerPolicy: "no-referrer", signal: AbortSignal.timeout(PATIENCE), ...options });
+  const reply = await fetch(url, {
+    credentials: "omit",
+    referrerPolicy: "no-referrer",
+    signal: AbortSignal.timeout(PATIENCE),
+    ...options,
+  });
   if (!reply.ok) throw new Error(`${url} answered ${reply.status}`);
   return reply.arrayBuffer();
 }
@@ -54,7 +59,8 @@ export class Partners {
   async card(ref) {
     const desk = deskOf(ref);
     if (!desk) return null;
-    const cards = await this.cards(desk), { ref: own } = readReference(ref);
+    const cards = await this.cards(desk),
+      { ref: own } = readReference(ref);
     const card = cards.find((one) => one.ref === own);
     return card ? { ...card, desk } : null;
   }
@@ -80,7 +86,10 @@ export class Partners {
    */
   async translated(desk, code) {
     if (!this.#epoch[`cards.${code}`]?.[desk]) return null;
-    const [lines, { bySentence }] = await Promise.all([this.#file(`cards.${code}`, desk), import("../agents/by-sentence.js")]);
+    const [lines, { bySentence }] = await Promise.all([
+      this.#file(`cards.${code}`, desk),
+      import("../agents/by-sentence.js"),
+    ]);
     return bySentence(lines);
   }
 
@@ -96,11 +105,13 @@ export class Partners {
   async #load(kind, desk) {
     const pinned = () => this.#epoch[kind]?.[desk];
     if (!pinned()) throw new Error(`This desk has no ${kind} yet.`);
-    const bytes = await get(pinned().url), hash = hex(await crypto.subtle.digest("SHA-256", bytes));
+    const bytes = await get(pinned().url),
+      hash = hex(await crypto.subtle.digest("SHA-256", bytes));
     // We may put new ones online while a page is open. Then epoch.json is another one, too.
     if (hash !== pinned().sha256) await this.#readEpoch({ cache: "reload" });
     if (hash !== pinned()?.sha256) throw new Error(`The ${kind} are not the ones the desk published.`);
-    const file = JSON.parse(new TextDecoder().decode(bytes)), within = { plans: "lines", cards: "cards" }[kind];
+    const file = JSON.parse(new TextDecoder().decode(bytes)),
+      within = { plans: "lines", cards: "cards" }[kind];
     return within && !Array.isArray(file) ? file[within] : file;
   }
 
@@ -118,7 +129,9 @@ export class Partners {
   /** The hospitals whose name or town holds all the words, best first. All of them without words. */
   hospitals(search = "") {
     const plain = (words) => words.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/['’.]/g, "");
-    const wanted = plain(search).split(/[^a-z0-9]+/).filter(Boolean);
+    const wanted = plain(search)
+      .split(/[^a-z0-9]+/)
+      .filter(Boolean);
     const place = (desk) => {
       const words = `${plain(desk.name)} ${plain(desk.town)}`.split(/[^a-z0-9]+/);
       if (!wanted.every((word) => words.some((one) => one.startsWith(word)))) return -1;
@@ -199,8 +212,12 @@ export class Partners {
   desk(kind) {
     const url = this.#epoch.cards?.[kind]?.url;
     const { name } = DESKS[kind];
-    const others = Object.entries(this.#epoch).flatMap(([file, pins]) => (pins?.[kind]?.whole ? /^cards\.(\w+)$/.exec(file)?.[1] ?? [] : []));
-    return url ? { host: new URL(url).host, kind, name, short: name, url: new URL("./", url).href, languages: ["en", ...others] } : null;
+    const others = Object.entries(this.#epoch).flatMap(([file, pins]) =>
+      pins?.[kind]?.whole ? (/^cards\.(\w+)$/.exec(file)?.[1] ?? []) : [],
+    );
+    return url
+      ? { host: new URL(url).host, kind, name, short: name, url: new URL("./", url).href, languages: ["en", ...others] }
+      : null;
   }
 
   /**
@@ -213,7 +230,14 @@ export class Partners {
       if (desk?.host === host) return desk;
     }
     if (hospital && new URL(hospital.url).host === host) {
-      return { kind: "hospital", name: `The desk for answers from people operated on at ${hospital.name}`, short: `The desk for ${hospital.short}`, place: hospital.short, code: hospital.code, url: hospital.url };
+      return {
+        kind: "hospital",
+        name: `The desk for answers from people operated on at ${hospital.name}`,
+        short: `The desk for ${hospital.short}`,
+        place: hospital.short,
+        code: hospital.code,
+        url: hospital.url,
+      };
     }
     return { kind: "partner", name: host, short: host };
   }

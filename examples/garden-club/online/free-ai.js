@@ -15,20 +15,25 @@ const WORDS = {
   "no-answer": () => "The free AI gave no answer that time. Please ask again.",
   unavailable: () => `The free AI is not working just now. ${OWN_KEY}`,
 };
-const KEY_IN_MESSAGE = "That looks like it holds a key or a password, so it was not sent. Keys belong in the AI model settings only, below the chat.";
+const KEY_IN_MESSAGE =
+  "That looks like it holds a key or a password, so it was not sent. Keys belong in the AI model settings only, below the chat.";
 
 /** The toolkit shows a reply that is no answer as it stands, if it comes from an AI that the page pays for. */
 const noAnswer = (words) => new Response(words, { status: 503, headers: { "Content-Type": "text/plain" } });
 /** There is the place for a key of one's own. */
-const openSettings = () => { document.querySelector(".ns-settings").open = true; };
+const openSettings = () => {
+  document.querySelector(".ns-settings").open = true;
+};
 let isFree = false;
 
 // The free AI sends its excuse like any answer, and says in a header what it is. Both assistants would take it
 // for one. So it becomes a reply that is no answer. And a key that somebody typed by mistake stays on the page.
 const { fetch } = window;
 window.fetch = async (address, options) => {
-  if (isFree && findsKey(options?.body)) return openSettings(), noAnswer(KEY_IN_MESSAGE);
-  const response = await fetch(address, options), what = response.headers.get("X-Relay-Status"), words = WORDS[what];
+  if (isFree && findsKey(options?.body)) return (openSettings(), noAnswer(KEY_IN_MESSAGE));
+  const response = await fetch(address, options),
+    what = response.headers.get("X-Relay-Status"),
+    words = WORDS[what];
   if (what === "used-up") openSettings();
   return words ? noAnswer(words()) : response;
 };
@@ -43,11 +48,15 @@ export async function boot(mount, options) {
 /** Nobody should ask first and then hear that there is nothing left. */
 async function lookWhatIsLeft() {
   try {
-    const { llm_router: { base_url: address } } = await (await fetch("agent-manifest.json")).json();
+    const {
+      llm_router: { base_url: address },
+    } = await (await fetch("agent-manifest.json")).json();
     const { percent_left: left, back_at: begins } = await (await fetch(`${address}/allowance`)).json();
     next = new Date(begins).toLocaleTimeString("en-GB", { hour: "numeric", minute: "2-digit", hour12: true });
     if (left !== 0) return;
     document.querySelector("#assistant-status").textContent = WORDS["used-up"]();
     openSettings();
-  } catch { /* then the first question shows it */ }
+  } catch {
+    /* then the first question shows it */
+  }
 }

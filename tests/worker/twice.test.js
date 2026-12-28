@@ -15,16 +15,22 @@ const statusOf = (response) => response.headers.get("X-Relay-Status");
 const used = (percent) => ({ day: new Date().toISOString().slice(0, 10), used: 100 * percent }); // of 10,000
 
 /** All that can happen before the clock goes on. */
-const quiet = async () => { for (let i = 0; i < 20; i += 1) await new Promise(setImmediate); };
+const quiet = async () => {
+  for (let i = 0; i < 20; i += 1) await new Promise(setImmediate);
+};
 
 /** The relay with a clock and a model that the test moves by hand. Each call waits until the test says what becomes of it. */
 function byHand(t, vars = {}) {
   t.mock.timers.enable({ apis: ["setTimeout"] });
   const calls = [];
-  const made = makeEnv((model, input, n, signal) => new Promise((resolve, reject) => {
-    calls.push({ input, signal, answers: resolve, fails: (words) => reject(new Error(words)) });
-    signal.addEventListener("abort", () => reject(signal.reason)); // as the fetch behind Workers AI does
-  }), { vars: { SECOND_TRY_MS, SECOND_TRY_FOR_ONE_WORD_MS, ...vars } });
+  const made = makeEnv(
+    (model, input, n, signal) =>
+      new Promise((resolve, reject) => {
+        calls.push({ input, signal, answers: resolve, fails: (words) => reject(new Error(words)) });
+        signal.addEventListener("abort", () => reject(signal.reason)); // as the fetch behind Workers AI does
+      }),
+    { vars: { SECOND_TRY_MS, SECOND_TRY_FOR_ONE_WORD_MS, ...vars } },
+  );
   const pass = async (ms) => {
     await quiet();
     t.mock.timers.tick(ms);
@@ -42,14 +48,24 @@ function byHand(t, vars = {}) {
 function pieceByPiece() {
   let to;
   const made = { cancelled: false };
-  made.raw = new ReadableStream({ start: (controller) => { to = controller; }, cancel: () => { made.cancelled = true; } });
+  made.raw = new ReadableStream({
+    start: (controller) => {
+      to = controller;
+    },
+    cancel: () => {
+      made.cancelled = true;
+    },
+  });
   made.says = (delta) => to.enqueue(new TextEncoder().encode(`data: ${JSON.stringify({ choices: [{ delta }] })}\n\n`));
   return made;
 }
 
 /** What the page reads in a streamed answer. It also has to be whole: one beginning, one end. */
 async function read(response) {
-  const lines = (await response.text()).split("\n\n").filter(Boolean).map((line) => line.replace("data: ", ""));
+  const lines = (await response.text())
+    .split("\n\n")
+    .filter(Boolean)
+    .map((line) => line.replace("data: ", ""));
   assert.equal(lines.pop(), "[DONE]");
   const events = lines.map((line) => JSON.parse(line));
   assert.equal(new Set(events.map(({ id }) => id)).size, 1);
@@ -64,8 +80,14 @@ test("the relay that goes online asks a second time after 2.5 seconds", () => {
 
 test("whoever wants one word waits 1.2 seconds, and whoever wants more doesn't", async (t) => {
   assert.equal(SECOND_TRY_FOR_ONE_WORD_MS, 1200);
-  for (const [most, after] of [[12, SECOND_TRY_FOR_ONE_WORD_MS], [16, SECOND_TRY_FOR_ONE_WORD_MS], [17, SECOND_TRY_MS], [undefined, SECOND_TRY_MS]]) {
-    const { env, calls, pass, over } = byHand(t), asked = post(env, ask("Is anybody in danger?", { max_tokens: most }));
+  for (const [most, after] of [
+    [12, SECOND_TRY_FOR_ONE_WORD_MS],
+    [16, SECOND_TRY_FOR_ONE_WORD_MS],
+    [17, SECOND_TRY_MS],
+    [undefined, SECOND_TRY_MS],
+  ]) {
+    const { env, calls, pass, over } = byHand(t),
+      asked = post(env, ask("Is anybody in danger?", { max_tokens: most }));
     await pass(after - 1);
     assert.equal(calls.length, 1, `${most} tokens, a moment before`);
     await pass(1);
@@ -78,7 +100,8 @@ test("whoever wants one word waits 1.2 seconds, and whoever wants more doesn't",
 });
 
 test("a call that answers in time stays the only one", async (t) => {
-  const { env, calls, pass, kept } = byHand(t), asked = post(env, ask());
+  const { env, calls, pass, kept } = byHand(t),
+    asked = post(env, ask());
   await pass(SECOND_TRY_MS - 1);
   calls[0].answers({ text: "One." });
   const response = await asked;
@@ -90,7 +113,8 @@ test("a call that answers in time stays the only one", async (t) => {
 });
 
 test("the first is late and the second quick: the second is the answer, the first is let go, and both count", async (t) => {
-  const { env, calls, pass, kept } = byHand(t), asked = post(env, ask());
+  const { env, calls, pass, kept } = byHand(t),
+    asked = post(env, ask());
   await pass(SECOND_TRY_MS - 1);
   assert.equal(calls.length, 1);
   await pass(1);
@@ -105,7 +129,8 @@ test("the first is late and the second quick: the second is the answer, the firs
 });
 
 test("the first comes when the second has just begun: the first is the answer, and both count", async (t) => {
-  const { env, calls, pass, kept } = byHand(t), asked = post(env, ask());
+  const { env, calls, pass, kept } = byHand(t),
+    asked = post(env, ask());
   await pass(SECOND_TRY_MS);
   await pass(100);
   calls[0].answers({ text: "One." });
@@ -117,7 +142,8 @@ test("the first comes when the second has just begun: the first is the answer, a
 });
 
 test("both are late: there is never a third", async (t) => {
-  const { env, calls, pass } = byHand(t), asked = post(env, ask());
+  const { env, calls, pass } = byHand(t),
+    asked = post(env, ask());
   for (let i = 0; i < 5; i += 1) await pass(SECOND_TRY_MS);
   assert.equal(calls.length, 2);
   calls[1].answers({ text: "Two." });
@@ -130,7 +156,9 @@ test("neither ever answers: the visitor hears that our free AI is busy, as late 
   t.mock.timers.enable({ apis: ["setTimeout", "Date"], now: Date.parse("2027-01-05T12:00:00Z") });
   const { env, seen } = makeEnv(() => new Promise(() => {}), { vars: { SECOND_TRY_MS } });
   let response = null;
-  post(env, ask()).then((it) => { response = it; });
+  post(env, ask()).then((it) => {
+    response = it;
+  });
   for (const ms of [SECOND_TRY_MS, 44_999 - SECOND_TRY_MS]) {
     await quiet();
     t.mock.timers.tick(ms);
@@ -144,9 +172,17 @@ test("neither ever answers: the visitor hears that our free AI is busy, as late 
 });
 
 test("one of the two fails or says nothing: the other one is the answer", async (t) => {
-  for (const [broken, whole] of [[0, 1], [1, 0]]) {
-    for (const breaks of [(call) => call.fails("3040: Capacity temporarily exceeded"), (call) => call.answers({ text: "" }), (call) => call.answers({ raw: sse([], { fail: new Error("lost") }) })]) {
-      const { env, calls, pass, over } = byHand(t), asked = post(env, ask());
+  for (const [broken, whole] of [
+    [0, 1],
+    [1, 0],
+  ]) {
+    for (const breaks of [
+      (call) => call.fails("3040: Capacity temporarily exceeded"),
+      (call) => call.answers({ text: "" }),
+      (call) => call.answers({ raw: sse([], { fail: new Error("lost") }) }),
+    ]) {
+      const { env, calls, pass, over } = byHand(t),
+        asked = post(env, ask());
       await pass(SECOND_TRY_MS);
       breaks(calls[broken]);
       await pass(5000);
@@ -160,7 +196,8 @@ test("one of the two fails or says nothing: the other one is the answer", async 
 });
 
 test("a second call that Workers AI does not take counts nothing", async (t) => {
-  const { env, calls, pass, kept } = byHand(t), asked = post(env, ask());
+  const { env, calls, pass, kept } = byHand(t),
+    asked = post(env, ask());
   await pass(SECOND_TRY_MS);
   calls[1].fails("3040: Capacity temporarily exceeded");
   await quiet();
@@ -171,8 +208,13 @@ test("a second call that Workers AI does not take counts nothing", async (t) => 
 });
 
 test("both fail: the visitor reads why the first one did", async (t) => {
-  for (const order of [[0, 1], [1, 0]]) {
-    const { env, calls, pass, over } = byHand(t), asked = post(env, ask()), words = ["3040: Capacity temporarily exceeded", "5028: this model was deprecated"];
+  for (const order of [
+    [0, 1],
+    [1, 0],
+  ]) {
+    const { env, calls, pass, over } = byHand(t),
+      asked = post(env, ask()),
+      words = ["3040: Capacity temporarily exceeded", "5028: this model was deprecated"];
     await pass(SECOND_TRY_MS);
     for (const n of order) {
       calls[n].fails(words[n]);
@@ -184,8 +226,13 @@ test("both fail: the visitor reads why the first one did", async (t) => {
 });
 
 test("a call that has failed is not asked again", async (t) => {
-  for (const [words, status] of [["3036: you have used up your daily free allocation", "used-up"], ["3040: Capacity temporarily exceeded", "busy"], ["5007: the request is too long", "unavailable"]]) {
-    const { env, calls, pass, over } = byHand(t), asked = post(env, ask());
+  for (const [words, status] of [
+    ["3036: you have used up your daily free allocation", "used-up"],
+    ["3040: Capacity temporarily exceeded", "busy"],
+    ["5007: the request is too long", "unavailable"],
+  ]) {
+    const { env, calls, pass, over } = byHand(t),
+      asked = post(env, ask());
     await quiet();
     calls[0].fails(words);
     const response = await asked;
@@ -196,7 +243,9 @@ test("a call that has failed is not asked again", async (t) => {
 });
 
 test("a stream that has opened and brings nothing for the page is stuck, too, and none of it is passed on", async (t) => {
-  const { env, calls, pass } = byHand(t), asked = post(env, ask()), stuck = pieceByPiece();
+  const { env, calls, pass } = byHand(t),
+    asked = post(env, ask()),
+    stuck = pieceByPiece();
   await quiet();
   calls[0].answers(stuck);
   stuck.says({ role: "assistant", content: "" });
@@ -209,7 +258,9 @@ test("a stream that has opened and brings nothing for the page is stuck, too, an
 });
 
 test("once the page has a word of it, an answer is never begun again, however long it pauses", async (t) => {
-  const { env, calls, pass } = byHand(t), asked = post(env, ask()), slow = pieceByPiece();
+  const { env, calls, pass } = byHand(t),
+    asked = post(env, ask()),
+    slow = pieceByPiece();
   await quiet();
   calls[0].answers(slow);
   slow.says({ content: "Some " });
@@ -224,10 +275,12 @@ test("once the page has a word of it, an answer is never begun again, however lo
 test("an answer that is not streamed is asked for a second time in the same way", async (t) => {
   const body = ask("Hello", { stream: false });
   for (const winner of [0, 1]) {
-    const { env, calls, pass, kept, over } = byHand(t), asked = post(env, body);
+    const { env, calls, pass, kept, over } = byHand(t),
+      asked = post(env, body);
     await pass(SECOND_TRY_MS);
     calls[winner].answers({ text: `Call ${winner}.` });
-    const response = await asked, { choices, usage } = await response.json();
+    const response = await asked,
+      { choices, usage } = await response.json();
     assert.deepEqual([choices.length, choices[0].message.content, usage.completion_tokens], [1, `Call ${winner}.`, 40]);
     assert.deepEqual([calls.length, triesOf(response), calls[1 - winner].signal.aborted], [2, "2", true]);
     await settled(env);
@@ -238,8 +291,13 @@ test("an answer that is not streamed is asked for a second time in the same way"
 });
 
 test("when the visitor goes, every call ends, and none begins", async (t) => {
-  for (const [after, begun] of [[SECOND_TRY_MS - 1, 1], [SECOND_TRY_MS, 2]]) {
-    const visitor = new AbortController(), { env, calls, pass, kept, over } = byHand(t), asked = post(env, ask(), { signal: visitor.signal });
+  for (const [after, begun] of [
+    [SECOND_TRY_MS - 1, 1],
+    [SECOND_TRY_MS, 2],
+  ]) {
+    const visitor = new AbortController(),
+      { env, calls, pass, kept, over } = byHand(t),
+      asked = post(env, ask(), { signal: visitor.signal });
     await pass(after);
     visitor.abort();
     await pass(60_000);
@@ -253,7 +311,10 @@ test("when the visitor goes, every call ends, and none begins", async (t) => {
 });
 
 test("when the visitor goes in the middle of an answer, the model may stop between two words", async (t) => {
-  const visitor = new AbortController(), { env, calls, pass } = byHand(t), asked = post(env, ask(), { signal: visitor.signal }), slow = pieceByPiece();
+  const visitor = new AbortController(),
+    { env, calls, pass } = byHand(t),
+    asked = post(env, ask(), { signal: visitor.signal }),
+    slow = pieceByPiece();
   await pass(SECOND_TRY_MS);
   calls[1].answers(slow);
   slow.says({ content: "Some " });
@@ -267,7 +328,15 @@ test("an answer that begins after it was let go is ended, too", async (t) => {
   t.mock.timers.enable({ apis: ["setTimeout"] });
   const late = pieceByPiece();
   let begins;
-  const { env } = makeEnv((model, input, n) => (n === 1 ? new Promise((resolve) => { begins = () => resolve(late); }) : { text: "Two." }), { vars: { SECOND_TRY_MS } });
+  const { env } = makeEnv(
+    (model, input, n) =>
+      n === 1
+        ? new Promise((resolve) => {
+            begins = () => resolve(late);
+          })
+        : { text: "Two." },
+    { vars: { SECOND_TRY_MS } },
+  );
   const asked = post(env, ask());
   await quiet();
   t.mock.timers.tick(SECOND_TRY_MS);
@@ -278,7 +347,11 @@ test("an answer that begins after it was let go is ended, too", async (t) => {
 });
 
 test("near the end of the day's share there is no second call", async (t) => {
-  for (const [percent, expected] of [[89, 2], [90, 1], [99, 1]]) {
+  for (const [percent, expected] of [
+    [89, 2],
+    [90, 1],
+    [99, 1],
+  ]) {
     const { env, calls, pass, kept, over } = byHand(t);
     kept.set("day", used(percent));
     const asked = post(env, ask()); // this copy hears only now what the others have used
@@ -291,7 +364,15 @@ test("near the end of the day's share there is no second call", async (t) => {
 });
 
 test("while the counter is out of order there is no second call", async (t) => {
-  const { env, calls, pass } = byHand(t, { COUNTER: { getByName: () => ({ fetch: async () => { throw new Error("Durable Object is overloaded."); } }) } });
+  const { env, calls, pass } = byHand(t, {
+    COUNTER: {
+      getByName: () => ({
+        fetch: async () => {
+          throw new Error("Durable Object is overloaded.");
+        },
+      }),
+    },
+  });
   const asked = post(env, ask());
   await pass(SECOND_TRY_MS);
   assert.equal(calls.length, 1);
@@ -301,7 +382,14 @@ test("while the counter is out of order there is no second call", async (t) => {
 
 test("the limit for a visitor counts what the page asks, not the second call", async (t) => {
   let counted = 0;
-  const { env, calls, pass } = byHand(t, { RATE_LIMITER: { limit: async ({ delta }) => { counted += delta; return { success: true }; } } });
+  const { env, calls, pass } = byHand(t, {
+    RATE_LIMITER: {
+      limit: async ({ delta }) => {
+        counted += delta;
+        return { success: true };
+      },
+    },
+  });
   const asked = post(env, ask());
   while (calls.length === 0) await quiet(); // the visitor's address is made unreadable first
   await pass(SECOND_TRY_MS);
@@ -312,7 +400,8 @@ test("the limit for a visitor counts what the page asks, not the second call", a
 
 test("0 switches it off, and so does a setting that is missing or no number", async (t) => {
   for (const off of [0, "0", undefined, "soon", -1]) {
-    const { env, calls, pass, over } = byHand(t, { SECOND_TRY_MS: off }), asked = post(env, ask());
+    const { env, calls, pass, over } = byHand(t, { SECOND_TRY_MS: off }),
+      asked = post(env, ask());
     await pass(30_000);
     assert.equal(calls.length, 1, String(off));
     calls[0].answers({ text: "One." });

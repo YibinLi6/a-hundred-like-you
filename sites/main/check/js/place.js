@@ -12,7 +12,9 @@ const MOVES = ["wheel", "touchstart", "pointerdown", "keydown"];
  */
 export function keepPlace() {
   const main = document.querySelector("main");
-  let target, height = 0, frame;
+  let target,
+    height = 0,
+    frame;
   const look = () => {
     frame = requestAnimationFrame(look);
     if (main.offsetHeight === height) return;

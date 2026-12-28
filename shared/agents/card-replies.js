@@ -5,7 +5,16 @@
 import { NO_CARD } from "./cards.js";
 import { openShelf, searchAction } from "./card-desk.js";
 import { sentencesOf } from "./caption.js";
-import { askedAboutUs, callFor, MOST_CHARACTERS, PASS_ON, PRIVACY, WELCOME, whatItAsks, WHOSE_AI } from "./for-others.js";
+import {
+  askedAboutUs,
+  callFor,
+  MOST_CHARACTERS,
+  PASS_ON,
+  PRIVACY,
+  WELCOME,
+  whatItAsks,
+  WHOSE_AI,
+} from "./for-others.js";
 
 const COPY = "word for word, from its first word to its link";
 const ONE = `Answer with this reply, ${COPY}.`;
@@ -20,7 +29,13 @@ const NOBODY = "No person and no doctor sits at this desk. An AI looks for the c
 /** The desk's search with as much room for a request as at our main site. */
 export function withRoom(action) {
   const { properties, ...schema } = action.inputSchema;
-  return { ...action, inputSchema: { ...schema, properties: { ...properties, about: { ...properties.about, maxLength: MOST_CHARACTERS } } } };
+  return {
+    ...action,
+    inputSchema: {
+      ...schema,
+      properties: { ...properties, about: { ...properties.about, maxLength: MOST_CHARACTERS } },
+    },
+  };
 }
 
 /**
@@ -35,18 +50,26 @@ export function withRoom(action) {
 export function repliesFor({ search, about, home, say, nearest = (card) => card }) {
   const link = (ref = "", label = "A Hundred Like You") => `[${label}](${home}${ref && `#${ref}`})`;
   const reply = (card) => `${say(card)}, on ${link(card.ref)}.`;
-  const [has] = sentencesOf(about.page), whatItHas = `${has.replace(/\.$/, "")}: ${link()}.`;
+  const [has] = sentencesOf(about.page),
+    whatItHas = `${has.replace(/\.$/, "")}: ${link()}.`;
 
   return async (asked) => {
-    const { cards: shelf, words: open } = await openShelf(), words = await open(), whole = asked.about;
+    const { cards: shelf, words: open } = await openShelf(),
+      words = await open(),
+      whole = asked.about;
     await words.learn(whole);
-    const joint = words.jointIn(whole) ?? asked.joint, isTheirs = ({ joints }) => !["knee", "hip"].includes(joint) || joints.includes(joint);
+    const joint = words.jointIn(whole) ?? asked.joint,
+      isTheirs = ({ joints }) => !["knee", "hip"].includes(joint) || joints.includes(joint);
     // A sign that needs a call may stand anywhere in a letter.
     const signs = shelf.filter((card) => card.when === "urgent" && isTheirs(card));
-    const call = await callFor(whole, signs.map(({ ref, title }) => link(ref, title)));
+    const call = await callFor(
+      whole,
+      signs.map(({ ref, title }) => link(ref, title)),
+    );
     if (call) return { replies: [call], next: PASS_ON };
 
-    let request = whatItAsks(whole), cards = [];
+    let request = whatItAsks(whole),
+      cards = [];
     const aboutUs = askedAboutUs(request, words);
     if (aboutUs === "thanks") return { replies: [WELCOME], next: NO_MORE };
     const itself = { ai: WHOSE_AI, guide: NOBODY, privacy: PRIVACY, ...about }[aboutUs];
@@ -54,15 +77,22 @@ export function repliesFor({ search, about, home, say, nearest = (card) => card 
     if (own) return { replies: [`${own} See ${link()}.`], next: ONE };
 
     let question = null;
-    const found = (...given) => { [cards, { question }] = given; };
-    const look = () => searchAction({ ...search, found, share: true }).execute({ joint, about: request, ask_back: asked.ask_back });
+    const found = (...given) => {
+      [cards, { question }] = given;
+    };
+    const look = () =>
+      searchAction({ ...search, found, share: true }).execute({ joint, about: request, ask_back: asked.ask_back });
     await look();
-    if (!cards.length && request !== whole) { // "When can she do that again?" needs the story
+    if (!cards.length && request !== whole) {
+      // "When can she do that again?" needs the story
       request = whole;
       await look();
     }
     if (!cards.length) return { replies: [`${NO_CARD} ${whatItHas}`], next: ONE };
-    const replies = cards.map((card) => reply(nearest(card, { words, request }))), next = replies.length > 1 ? SOME : ONE_CARD;
-    return question ? { replies, question: search.back.QUESTIONS[question].asks, next: `${next} ${THEN_ASK}` } : { replies, next };
+    const replies = cards.map((card) => reply(nearest(card, { words, request }))),
+      next = replies.length > 1 ? SOME : ONE_CARD;
+    return question
+      ? { replies, question: search.back.QUESTIONS[question].asks, next: `${next} ${THEN_ASK}` }
+      : { replies, next };
   };
 }

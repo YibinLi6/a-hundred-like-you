@@ -29,9 +29,14 @@ export const veinCatalogue = () => JSON.parse(readFileSync(path.join(VEINS, "cat
 
 /** The ten hospitals with the most answers, each { code, head, lines }, as kit/examples/veins/run.mjs picks them. */
 export function tenHospitals() {
-  const [head, ...lines] = readFileSync(path.join(VEINS, "fina-prom-eng-apr-10-mar-11-pre-post-ta12.csv"), "utf8").trim().split("\r\n");
+  const [head, ...lines] = readFileSync(path.join(VEINS, "fina-prom-eng-apr-10-mar-11-pre-post-ta12.csv"), "utf8")
+    .trim()
+    .split("\r\n");
   const hospitals = [...Map.groupBy(lines, (line) => line.slice(0, line.indexOf(",")))];
-  return hospitals.sort(([, a], [, b]) => b.length - a.length).slice(0, 10).map(([code, own]) => ({ code, head, lines: own }));
+  return hospitals
+    .sort(([, a], [, b]) => b.length - a.length)
+    .slice(0, 10)
+    .map(([code, own]) => ({ code, head, lines: own }));
 }
 
 export const csvOf = ({ head, lines }) => [head, ...lines, ""].join("\r\n");
@@ -39,7 +44,13 @@ export const csvOf = ({ head, lines }) => [head, ...lines, ""].join("\r\n");
 /** What a direct count of a hospital's records gives. Only the hospital could know that. */
 export function truth(catalogue, hospital, id) {
   const sheet = rowsToCount(catalogue, { name: hospital.code, ...parseCsv(csvOf(hospital)) }, hospital.code);
-  return [...tally(catalogue, catalogue.questions.find((question) => question.id === id), [sheet])];
+  return [
+    ...tally(
+      catalogue,
+      catalogue.questions.find((question) => question.id === id),
+      [sheet],
+    ),
+  ];
 }
 
 /** One group of desks that work through the kit's README together. */
@@ -57,7 +68,10 @@ export class Region {
 
   /** Runs one of the kit's commands. Returns its exit status and what it printed. */
   run(...args) {
-    const { status, stdout, stderr } = spawnSync(process.execPath, [path.join(KIT, "desk.mjs"), ...args], { cwd: this.home, encoding: "utf8" });
+    const { status, stdout, stderr } = spawnSync(process.execPath, [path.join(KIT, "desk.mjs"), ...args], {
+      cwd: this.home,
+      encoding: "utf8",
+    });
     return { status, said: stdout + stderr };
   }
 
@@ -79,19 +93,53 @@ export class Region {
       writeFileSync(this.at(folder, "answers.csv"), csvOf(hospital));
       this.must("keys", "--code", hospital.code, "--name", `Hospital ${hospital.code}`, "--out", folder);
     }
-    this.must("roster", "--region", "veins", "--name", "Varicose veins", "--catalogue", "catalogue.json", "--out", `${round}/roster.json`,
-      "--noise", String(noise), ...hospitals.map(({ code }) => `${round}/${code}/desk.public.json`));
+    this.must(
+      "roster",
+      "--region",
+      "veins",
+      "--name",
+      "Varicose veins",
+      "--catalogue",
+      "catalogue.json",
+      "--out",
+      `${round}/roster.json`,
+      "--noise",
+      String(noise),
+      ...hospitals.map(({ code }) => `${round}/${code}/desk.public.json`),
+    );
     const list = await listNumber(this.json(round, "roster.json"));
     for (const { code } of hospitals) {
-      this.must("publish", "--private", `${round}/${code}/desk.private.json`, "--roster", `${round}/roster.json`, "--catalogue", "catalogue.json",
-        "--answers", `${round}/${code}/answers.csv`, "--site", `site-${round}`, "--list", list, "--accept-odd", "--accept-unknown", ...more);
+      this.must(
+        "publish",
+        "--private",
+        `${round}/${code}/desk.private.json`,
+        "--roster",
+        `${round}/roster.json`,
+        "--catalogue",
+        "catalogue.json",
+        "--answers",
+        `${round}/${code}/answers.csv`,
+        "--site",
+        `site-${round}`,
+        "--list",
+        list,
+        "--accept-odd",
+        "--accept-unknown",
+        ...more,
+      );
     }
   }
 
-  bundle = (round, site = `site-${round}`) => this.run("bundle", "--roster", `${round}/roster.json`, "--catalogue", "catalogue.json", "--site", site);
+  bundle = (round, site = `site-${round}`) =>
+    this.run("bundle", "--roster", `${round}/roster.json`, "--catalogue", "catalogue.json", "--site", site);
 
   /** What "verify" says about a packed region: its problems, or that everything is in order. */
-  verdict = (site) => this.run("verify", site).said.split("\n").filter((line) => /^ *PROBLEM|in order/.test(line)).map((line) => line.trim().replace(/ {2,}/g, " ")).join(" ");
+  verdict = (site) =>
+    this.run("verify", site)
+      .said.split("\n")
+      .filter((line) => /^ *PROBLEM|in order/.test(line))
+      .map((line) => line.trim().replace(/ {2,}/g, " "))
+      .join(" ");
 
   /** One desk's hidden table for a question, as it lies in the folder `site`. */
   table = (site, code, id) => fromTableFile(this.read(site, code.toLowerCase(), "tables", `${id}.bin`));
@@ -104,13 +152,22 @@ export class Region {
 
   /** Hides these counts the way this desk would, with its private key. A desk can hide whatever it likes. */
   async hide(round, code, id, counts) {
-    const roster = this.json(round, "roster.json"), { agree } = this.json(round, code, "desk.private.json");
-    return hide(counts, code, await secretsWith({ code, private: agree.private }, roster.desks), await editionOf(roster), id);
+    const roster = this.json(round, "roster.json"),
+      { agree } = this.json(round, code, "desk.private.json");
+    return hide(
+      counts,
+      code,
+      await secretsWith({ code, private: agree.private }, roster.desks),
+      await editionOf(roster),
+      id,
+    );
   }
 
   /** What all other desks of a round have together. That takes their hidden tables and this desk's private key. */
   async others(round, code, id) {
-    const theirs = this.json(round, "roster.json").desks.filter((desk) => desk.code !== code).map((desk) => this.table(`site-${round}`, desk.code, id));
+    const theirs = this.json(round, "roster.json")
+      .desks.filter((desk) => desk.code !== code)
+      .map((desk) => this.table(`site-${round}`, desk.code, id));
     return toCounts(addUp([await this.hide(round, code, id, new Array(theirs[0].length).fill(0)), ...theirs]));
   }
 
@@ -122,19 +179,28 @@ export class Region {
       writeFileSync(this.at(folder, "tables", `${id}.bin`), toTableFile(numbers));
       statement.tables[id] = await sha256(toTableFile(numbers));
     }
-    writeFileSync(this.at(folder, "desk.json"), JSON.stringify(await signed(statement, this.json(round, code, "desk.private.json").sign.private)));
+    writeFileSync(
+      this.at(folder, "desk.json"),
+      JSON.stringify(await signed(statement, this.json(round, code, "desk.private.json").sign.private)),
+    );
   }
 
   /** What a cell stands for, such as { now: "4", anxious: "yes", after: "1" }. */
   cell(id, position) {
-    const { traits, levels } = layoutOf(this.catalogue, this.catalogue.questions.find((question) => question.id === id));
+    const { traits, levels } = layoutOf(
+      this.catalogue,
+      this.catalogue.questions.find((question) => question.id === id),
+    );
     const bins = {};
     let rest = Math.floor(position / levels.length);
     for (const { name, bins: values } of [...traits].reverse()) {
       bins[name] = values[rest % values.length];
       rest = Math.floor(rest / values.length);
     }
-    return { ...Object.fromEntries(traits.map(({ name }) => [name, bins[name]])), after: levels[position % levels.length] };
+    return {
+      ...Object.fromEntries(traits.map(({ name }) => [name, bins[name]])),
+      after: levels[position % levels.length],
+    };
   }
 }
 

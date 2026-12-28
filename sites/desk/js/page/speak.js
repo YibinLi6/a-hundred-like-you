@@ -12,8 +12,11 @@ import { FOR_SETTINGS, mountSetup } from "../../ui/setup.js";
 import { t } from "../../ui/translate.js";
 import { urgentNotice } from "../../ui/urgent.js";
 
-const SET_UP = t`Set up the AI guide`, SETTINGS = t`AI settings`, READER = t`An AI reads what you type.`;
-const phone = matchMedia("(max-width: 40rem)"), low = matchMedia("(max-height: 37.5rem)");
+const SET_UP = t`Set up the AI guide`,
+  SETTINGS = t`AI settings`,
+  READER = t`An AI reads what you type.`;
+const phone = matchMedia("(max-width: 40rem)"),
+  low = matchMedia("(max-height: 37.5rem)");
 export const isOnPhone = () => phone.matches;
 /** On a phone more buttons than these would push the answer, or each other, out of sight. */
 const mostWays = () => (!phone.matches ? Infinity : low.matches ? 2 : 3);
@@ -31,16 +34,36 @@ const button = (look, onClick, words) => el("button", { class: look, type: "butt
  * card(ref)   what a reference in an answer leads to, as { title, href }
  * onTurn(turn)  hears of every answer and returns links or buttons that belong to it
  */
-export function speak({ agents, words, asked: askedWords, setup: setupWords, offersSetup = true, first, card, onTurn }) {
+export function speak({
+  agents,
+  words,
+  asked: askedWords,
+  setup: setupWords,
+  offersSetup = true,
+  first,
+  card,
+  onTurn,
+}) {
   let asked = ""; // the last words of the visitor
   let offers = offersSetup; // the settings are offered once, not after every message
 
   const toBegin = first && button("btn small to-begin", begin, first);
   const guide = mountGuide(byId("guide"), { agents, words, card, onTurn: follow, waysOn: waysAfter, head: toBegin });
-  const setup = mountSetup(byId("ai"), { agents, words: setupWords, tell: (text) => guide.say(text), rest: agents.rest ? (off) => agents.rest(off) : null });
+  const setup = mountSetup(byId("ai"), {
+    agents,
+    words: setupWords,
+    tell: (text) => guide.say(text),
+    rest: agents.rest ? (off) => agents.rest(off) : null,
+  });
   mountAsked(byId("asked"), { agents, words: askedWords });
-  const urgent = urgentNotice({ agents, guide, goOn: () => guide.send(asked, { with: (text, options) => agents.goOn(options) }) });
-  agents.on("said", ({ who, text }) => { if (who === "visitor") asked = text; });
+  const urgent = urgentNotice({
+    agents,
+    guide,
+    goOn: () => guide.send(asked, { with: (text, options) => agents.goOn(options) }),
+  });
+  agents.on("said", ({ who, text }) => {
+    if (who === "visitor") asked = text;
+  });
 
   function begin() {
     guide.element.focus({ preventScroll: true }); // the button is about to go
@@ -49,14 +72,18 @@ export function speak({ agents, words, asked: askedWords, setup: setupWords, off
   if (first) {
     agents.on("said", () => toBegin.remove());
     // On a phone it would cover too much of what comes further down.
-    new IntersectionObserver((changes) => toBegin.classList.toggle("passed", !changes.at(-1).isIntersecting)).observe(document.querySelector("h1"));
+    new IntersectionObserver((changes) => toBegin.classList.toggle("passed", !changes.at(-1).isIntersecting)).observe(
+      document.querySelector("h1"),
+    );
   }
 
   // Who reads what somebody types stands above the box while they are at it.
-  const box = guide.element.querySelector("textarea"), reader = el("p", { class: "reader", id: "guide-reader" }, READER);
+  const box = guide.element.querySelector("textarea"),
+    reader = el("p", { class: "reader", id: "guide-reader" }, READER);
   const tellReader = () => {
     reader.hidden = agents.mode === "none";
-    if (reader.hidden) box.removeAttribute("aria-describedby"); // a screen reader reads out hidden descriptions, too
+    if (reader.hidden)
+      box.removeAttribute("aria-describedby"); // a screen reader reads out hidden descriptions, too
     else box.setAttribute("aria-describedby", reader.id);
   };
   box.form.before(reader);
@@ -76,7 +103,9 @@ export function speak({ agents, words, asked: askedWords, setup: setupWords, off
 
   /** What belongs to an answer, the most useful first, and the settings where they help on. */
   function waysAfter(turn) {
-    const ways = onTurn(turn).filter(Boolean), code = turn.error?.code, last = [];
+    const ways = onTurn(turn).filter(Boolean),
+      code = turn.error?.code,
+      last = [];
     if (FOR_SETTINGS.includes(code)) last.push(button("btn small line", setup.open, SETTINGS));
     // When an AI has failed, "Try again" stands in front of these.
     const room = mostWays() - last.length - (turn.error && code !== "no-ai" ? 1 : 0);
@@ -89,9 +118,20 @@ export function speak({ agents, words, asked: askedWords, setup: setupWords, off
 
   // The agents are loaded when somebody turns to the guide or its settings, or comes back from signing in to an AI.
   // A failure shows again, in plain words, with the first message.
-  const start = () => agents.start().then(({ signIn }) => { if (signIn) guide.say(signIn.message); }, () => {});
+  const start = () =>
+    agents.start().then(
+      ({ signIn }) => {
+        if (signIn) guide.say(signIn.message);
+      },
+      () => {},
+    );
   if (location.search) start();
-  else for (const [part, turned] of [[guide.element, "focusin"], [byId("ai"), "click"]]) part.addEventListener(turned, start, { once: true });
+  else
+    for (const [part, turned] of [
+      [guide.element, "focusin"],
+      [byId("ai"), "click"],
+    ])
+      part.addEventListener(turned, start, { once: true });
   guide.element.addEventListener("input", () => agents.getReady(), { once: true });
   return guide;
 }

@@ -17,36 +17,93 @@ import { fromMe } from "./wording.js";
  */
 export function leafOf(page, card, { among = [card], brief = false, onUnfold = () => {} } = {}) {
   const hasAi = page.voice.agents.mode !== "none";
-  if (card.when === "urgent") return inTheirLanguage(card, ({ say, first, last }) => el("article", { class: "leaf" }, first, signs(card, { large: true, say }), last), { hasAi });
-  const isStudy = card.desk === "evidence", nth = among.length > 1 && among.indexOf(card) + 1, next = nth && among[nth];
+  if (card.when === "urgent")
+    return inTheirLanguage(
+      card,
+      ({ say, first, last }) => el("article", { class: "leaf" }, first, signs(card, { large: true, say }), last),
+      { hasAi },
+    );
+  const isStudy = card.desk === "evidence",
+    nth = among.length > 1 && among.indexOf(card) + 1,
+    next = nth && among[nth];
   let isBrief = brief;
-  return inTheirLanguage(card, ({ say, first, last }) => {
-    const limits = keepInMind(card, say), ask = card.ask && el("p", { class: "leaf-ask" }, say(t`Ask: ${fromMe(t(card.ask), page.whose)}`));
-    const studies = isStudy && onCard(page, card, ask);
-    const more = isBrief && el("button", { class: "words", type: "button", onClick: () => {
-      isBrief = false;
-      foot.classList.remove("brief");
-      more.remove();
-      limits.tabIndex = -1;
-      limits.focus({ preventScroll: true });
-      foot.scrollIntoView({ block: "nearest" });
-      onUnfold();
-    } }, t`Read more`, el("span", { class: "ears" }, ": ", say(t(card.title))));
-    const foot = el("div", { class: isBrief ? "leaf-foot brief" : "leaf-foot" },
-      el("p", {}, isStudy ? [el("b", {}, say(beside(capital(t(card.strength)), t`.`))), say(SPACE), triedOn(card, say)] : adviceFrom(card, say)), more,
-      el("div", {}, limits, isStudy && [el("p", {}, source(card)), studies.last]), last);
-    return el("article", { class: "leaf" }, studies.first, first,
-      el("div", { class: "leaf-head" }, (card.when || nth) && el("p", {}, card.when && el("span", {}, capital(say(t(card.when)))), nth && el("span", {}, t`Card ${nth} of ${among.length}`),
-        next && el("button", { class: "words", type: "button", onClick: toNext }, t`Next card`, el("span", { class: "ears" }, ": ", t(next.title)))), el("h3", {}, say(t(card.title)))),
-      el("p", {}, say(t(card.says))),
-      ask,
-      foot);
-  }, { hasAi });
+  return inTheirLanguage(
+    card,
+    ({ say, first, last }) => {
+      const limits = keepInMind(card, say),
+        ask = card.ask && el("p", { class: "leaf-ask" }, say(t`Ask: ${fromMe(t(card.ask), page.whose)}`));
+      const studies = isStudy && onCard(page, card, ask);
+      const more =
+        isBrief &&
+        el(
+          "button",
+          {
+            class: "words",
+            type: "button",
+            onClick: () => {
+              isBrief = false;
+              foot.classList.remove("brief");
+              more.remove();
+              limits.tabIndex = -1;
+              limits.focus({ preventScroll: true });
+              foot.scrollIntoView({ block: "nearest" });
+              onUnfold();
+            },
+          },
+          t`Read more`,
+          el("span", { class: "ears" }, ": ", say(t(card.title))),
+        );
+      const foot = el(
+        "div",
+        { class: isBrief ? "leaf-foot brief" : "leaf-foot" },
+        el(
+          "p",
+          {},
+          isStudy
+            ? [el("b", {}, say(beside(capital(t(card.strength)), t`.`))), say(SPACE), triedOn(card, say)]
+            : adviceFrom(card, say),
+        ),
+        more,
+        el("div", {}, limits, isStudy && [el("p", {}, source(card)), studies.last]),
+        last,
+      );
+      return el(
+        "article",
+        { class: "leaf" },
+        studies.first,
+        first,
+        el(
+          "div",
+          { class: "leaf-head" },
+          (card.when || nth) &&
+            el(
+              "p",
+              {},
+              card.when && el("span", {}, capital(say(t(card.when)))),
+              nth && el("span", {}, t`Card ${nth} of ${among.length}`),
+              next &&
+                el(
+                  "button",
+                  { class: "words", type: "button", onClick: toNext },
+                  t`Next card`,
+                  el("span", { class: "ears" }, ": ", t(next.title)),
+                ),
+            ),
+          el("h3", {}, say(t(card.title))),
+        ),
+        el("p", {}, say(t(card.says))),
+        ask,
+        foot,
+      );
+    },
+    { hasAi },
+  );
 }
 
 /** The next paper comes up to the top of the window, and whoever listens hears its title. */
 function toNext({ target }) {
-  const next = target.closest(".leaf").nextElementSibling, title = next.querySelector("h2, h3");
+  const next = target.closest(".leaf").nextElementSibling,
+    title = next.querySelector("h2, h3");
   title.tabIndex = -1;
   title.focus({ preventScroll: true });
   next.scrollIntoView({ behavior: calm() ? "instant" : "smooth", block: "start" });
@@ -55,19 +112,43 @@ function toNext({ target }) {
 /** The more they wrote, the smaller it is set, so that all of it is in sight. */
 const sizeOf = ({ length }) => (length > 600 ? "t-lead" : length > 120 ? "t-label" : "t-sub");
 /** With dots where something was left out. "(50–70 days)" never breaks in the middle. */
-const asSet = (text) => text.replaceAll("[…]", "…").split(/(\([^()]{1,24}\))/).map((some, i) => (i % 2 ? el("span", {}, some) : some));
+const asSet = (text) =>
+  text
+    .replaceAll("[…]", "…")
+    .split(/(\([^()]{1,24}\))/)
+    .map((some, i) => (i % 2 ? el("span", {}, some) : some));
 
 /** What another team's website wrote. First and largest stands whose words they are, and last the question, which explains them. */
-export const theirWords = ({ site, url, what, reply: { text } }) => el("article", { class: "leaf quoted" },
-  el("p", {}, t`${el("a", { href: url, target: "_blank", rel: "noopener noreferrer" }, site)} is somebody else's website. We don't run it and haven't checked it.`),
-  el("blockquote", { class: sizeOf(text), dir: "auto" }, el("q", {}, asSet(text))),
-  text.includes("[…]") && el("p", {}, ASKED_WORDS.sites.left),
-  el("p", {}, t`The guide asked: ${el("q", { dir: "auto" }, what)}`));
+export const theirWords = ({ site, url, what, reply: { text } }) =>
+  el(
+    "article",
+    { class: "leaf quoted" },
+    el(
+      "p",
+      {},
+      t`${el("a", { href: url, target: "_blank", rel: "noopener noreferrer" }, site)} is somebody else's website. We don't run it and haven't checked it.`,
+    ),
+    el("blockquote", { class: sizeOf(text), dir: "auto" }, el("q", {}, asSet(text))),
+    text.includes("[…]") && el("p", {}, ASKED_WORDS.sites.left),
+    el("p", {}, t`The guide asked: ${el("q", { dir: "auto" }, what)}`),
+  );
 
 /** A hospital's figure on paper, for when it comes together with other words. What is usual there goes with it. */
 export function figureLeaf(page, own) {
   const leaf = el("article", { class: "leaf" });
-  ownWords(page, own).then(({ sentence, usual, chance, facts }) => fill(leaf, el("div", { class: "leaf-head" }, el("h3", {}, sentence)),
-    chance && el("div", { class: "leaf-usual" }, usual && el("div", { class: "beside", "aria-hidden": "true" }, usual), el("p", {}, chance)), el("p", {}, facts)));
+  ownWords(page, own).then(({ sentence, usual, chance, facts }) =>
+    fill(
+      leaf,
+      el("div", { class: "leaf-head" }, el("h3", {}, sentence)),
+      chance &&
+        el(
+          "div",
+          { class: "leaf-usual" },
+          usual && el("div", { class: "beside", "aria-hidden": "true" }, usual),
+          el("p", {}, chance),
+        ),
+      el("p", {}, facts),
+    ),
+  );
   return leaf;
 }

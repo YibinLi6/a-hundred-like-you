@@ -34,20 +34,36 @@ export async function run(args) {
     edition: {},
     noise: {},
   });
-  if (!isId(values.region)) throw new PlainError(`${shown(values.region)} can't be a region's id. Use at most 60 small letters, digits and hyphens.`);
+  if (!isId(values.region))
+    throw new PlainError(
+      `${shown(values.region)} can't be a region's id. Use at most 60 small letters, digits and hyphens.`,
+    );
   const name = nameFrom(values.name, "a region");
   const label = values.edition ?? new Date().toISOString().slice(0, 10);
-  if (!isId(label)) throw new PlainError(`${shown(label)} can't be an edition's label. Use at most 60 small letters, digits and hyphens, such as 2027-spring.`);
+  if (!isId(label))
+    throw new PlainError(
+      `${shown(label)} can't be an edition's label. Use at most 60 small letters, digits and hyphens, such as 2027-spring.`,
+    );
   const noise = values.noise === undefined ? 0 : numberIn(values.noise);
-  if (!isNoise(noise)) throw new PlainError(`--noise is a number of people from 0 to ${MOST_NOISE}, not ${shown(values.noise)}.`);
+  if (!isNoise(noise))
+    throw new PlainError(`--noise is a number of people from 0 to ${MOST_NOISE}, not ${shown(values.noise)}.`);
 
-  const desks = await Promise.all(positionals.map(async (file) => {
-    const desk = parseFile(await readText(file, "The key file"), file);
-    await checkShared(desk, file);
-    return desk;
-  }));
+  const desks = await Promise.all(
+    positionals.map(async (file) => {
+      const desk = parseFile(await readText(file, "The key file"), file);
+      await checkShared(desk, file);
+      return desk;
+    }),
+  );
   const catalogue = parseCatalogue(await readText(values.catalogue, "The catalogue"));
-  const roster = await makeRoster({ id: values.region, name, label, catalogue: await catalogueHash(catalogue), noise, desks });
+  const roster = await makeRoster({
+    id: values.region,
+    name,
+    label,
+    catalogue: await catalogueHash(catalogue),
+    noise,
+    desks,
+  });
   checkLeftOut(roster, catalogue);
   await refuseAgain(values.out, roster);
   await writeWhole(values.out, jsonBytes(roster));
@@ -68,12 +84,18 @@ async function refuseAgain(file, roster) {
   const last = await readRoster(file).catch(() => null); // most often there is none
   if (last?.id !== roster.id) return;
   const desks = aboutDesks(changedDesks(last, roster)) || "The desks are the same ones.";
-  throw new PlainError(`No new list is made. ${aboutAgain(`${file} already holds one for "${roster.id}", the edition ${labelOf(last)}. ${desks}`, [
-    `Are these other people, such as the next year's patients? Then it is safe. Give the new list an id of
+  throw new PlainError(
+    `No new list is made. ${aboutAgain(
+      `${file} already holds one for "${roster.id}", the edition ${labelOf(last)}. ${desks}`,
+      [
+        `Are these other people, such as the next year's patients? Then it is safe. Give the new list an id of
   its own, such as --region lakes-2027, and a file of its own.`,
-    `Has nobody published with the old list yet? Then delete ${file} and run this again.`,
-    `Was the old edition given up, because a desk never published, and did that desk tell you so itself?
-  Then do the same, with new keys for every desk.`])}`);
+        `Has nobody published with the old list yet? Then delete ${file} and run this again.`,
+        `Was the old edition given up, because a desk never published, and did that desk tell you so itself?
+  Then do the same, with new keys for every desk.`,
+      ],
+    )}`,
+  );
 }
 
 /** An empty text would count as 0, and "1e2" as 100. Both are more likely a slip than what was meant. */

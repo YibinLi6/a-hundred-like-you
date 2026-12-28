@@ -28,8 +28,11 @@ import { REGIONS } from "./regions.mjs";
 const KIT = inRoot("kit");
 const CATALOGUE = inRoot("shared", "catalogue", "catalogue.json");
 const AT_ONCE = Math.max(2, Math.min(12, availableParallelism() - 2));
-const PERMISSION = process.allowedNodeEnvironmentFlags.has("--permission") ? "--permission" : "--experimental-permission";
-const STATEMENT = "This desk was built from records NHS England publishes. The hospital does not run it and has not checked it.";
+const PERMISSION = process.allowedNodeEnvironmentFlags.has("--permission")
+  ? "--permission"
+  : "--experimental-permission";
+const STATEMENT =
+  "This desk was built from records NHS England publishes. The hospital does not run it and has not checked it.";
 
 const privateFileOf = ({ home }) => path.join(home, "desk.private.json");
 
@@ -44,10 +47,21 @@ export async function buildDesks({ out = inRoot("dist", "desks"), strict = false
     const { files, years } = await sources();
     const edition = `proms-${years[0].slice(0, 4)}-${years.at(-1).slice(5)}`;
     const answers = await splitAnswers(files, desks, catalogue);
-    const kit = await folderHash(path.join(KIT, "lib")) + await folderHash(path.join(KIT, "commands"));
+    const kit = (await folderHash(path.join(KIT, "lib"))) + (await folderHash(path.join(KIT, "commands")));
     for (const region of REGIONS) {
-      const members = desks.filter((desk) => desk.region === region.id).map((desk) => ({ ...desk, home: inRoot(".private", "desks", desk.code), answers: answers.get(desk.code) }));
-      await buildRegion({ region, edition, desks: members, catalogueFile: CATALOGUE, kit, agreement: inRoot(".private", "regions", region.id), site: path.join(out, region.id), strict });
+      const members = desks
+        .filter((desk) => desk.region === region.id)
+        .map((desk) => ({ ...desk, home: inRoot(".private", "desks", desk.code), answers: answers.get(desk.code) }));
+      await buildRegion({
+        region,
+        edition,
+        desks: members,
+        catalogueFile: CATALOGUE,
+        kit,
+        agreement: inRoot(".private", "regions", region.id),
+        site: path.join(out, region.id),
+        strict,
+      });
     }
     return out;
   });
@@ -62,7 +76,10 @@ async function splitAnswers(files, desks, catalogue) {
     const at = headings.split(",").indexOf(catalogue.rows.deskColumn);
     const byDesk = Map.groupBy(rows, (row) => row.split(",")[at]);
     for (const [code, own] of byDesk) {
-      if (!answers.has(code)) throw new Error(`data/desks.json has no desk ${code}, but data/raw/${file} has answers from it. Add the hospital to data/hospitals.json, then run "node tools/desk-names.mjs".`);
+      if (!answers.has(code))
+        throw new Error(
+          `data/desks.json has no desk ${code}, but data/raw/${file} has answers from it. Add the hospital to data/hospitals.json, then run "node tools/desk-names.mjs".`,
+        );
       answers.get(code).push({ joint, name: `${joint}-${year}.csv`, text: [headings, ...own, ""].join("\n") });
     }
   }
@@ -83,7 +100,12 @@ export async function buildRegion({ region, edition, desks, catalogueFile, kit, 
 
   // Everything the region's tables depend on. A new edition starts only when some of it changes.
   const catalogue = parseCatalogue(await readFile(catalogueFile, "utf8"));
-  const content = sha256(JSON.stringify([await catalogueHash(catalogue), desks.map(({ code, name, answers }) => [code, name, answers.map(({ text }) => sha256(text))])]));
+  const content = sha256(
+    JSON.stringify([
+      await catalogueHash(catalogue),
+      desks.map(({ code, name, answers }) => [code, name, answers.map(({ text }) => sha256(text))]),
+    ]),
+  );
   const roster = path.join(agreement, "roster.json");
   const agreedFor = await readFile(path.join(agreement, "made-for.txt"), "utf8").catch(() => null);
   const haveKeys = (await Promise.all(desks.map((desk) => exists(privateFileOf(desk))))).every(Boolean);
@@ -93,8 +115,23 @@ export async function buildRegion({ region, edition, desks, catalogueFile, kit, 
     await inParallel(desks, AT_ONCE, makeKeys);
     const sharedFiles = desks.map(({ home }) => path.join(home, "desk.public.json"));
     await mkdir(agreement, { recursive: true });
-    await runKit(["roster", "--region", region.id, "--name", region.name, "--catalogue", catalogueFile, "--out", roster,
-      "--edition", edition, ...sharedFiles], { reads: [catalogueFile, ...sharedFiles], writes: [agreement] });
+    await runKit(
+      [
+        "roster",
+        "--region",
+        region.id,
+        "--name",
+        region.name,
+        "--catalogue",
+        catalogueFile,
+        "--out",
+        roster,
+        "--edition",
+        edition,
+        ...sharedFiles,
+      ],
+      { reads: [catalogueFile, ...sharedFiles], writes: [agreement] },
+    );
     await writeFile(path.join(agreement, "made-for.txt"), content);
   }
 
@@ -102,8 +139,8 @@ export async function buildRegion({ region, edition, desks, catalogueFile, kit, 
   const stampFile = `${site}.stamp.json`;
   const built = await readJson(stampFile).catch(() => ({}));
   // region.json is written last. A build that was stopped halfway doesn't have it.
-  if (built.roster === stamp.roster && built.kit === stamp.kit && await exists(path.join(site, "region.json"))) {
-    if (!strict || await isSound(site)) {
+  if (built.roster === stamp.roster && built.kit === stamp.kit && (await exists(path.join(site, "region.json")))) {
+    if (!strict || (await isSound(site))) {
       console.log(`${region.name}: ${desks.length} desks, up to date`);
       return;
     }
@@ -113,9 +150,16 @@ export async function buildRegion({ region, edition, desks, catalogueFile, kit, 
   // The hospitals would compare this number among themselves. Here there is only one of us.
   const list = await listNumber(await readJson(roster));
   // Nor does a desk know how many people the others have. Here all of them can be counted.
-  const people = desks.flatMap(({ answers }) => answers).reduce((sum, { text }) => sum + text.trim().split("\n").length - 1, 0);
+  const people = desks
+    .flatMap(({ answers }) => answers)
+    .reduce((sum, { text }) => sum + text.trim().split("\n").length - 1, 0);
   const hasRoom = people <= roomInTotal(await readJson(roster));
-  const failures = await inParallel(desks, AT_ONCE, (desk) => publish(desk, { roster, list, site, catalogueFile, hasRoom }).then(() => null, (error) => error));
+  const failures = await inParallel(desks, AT_ONCE, (desk) =>
+    publish(desk, { roster, list, site, catalogueFile, hasRoom }).then(
+      () => null,
+      (error) => error,
+    ),
+  );
   const failure = failures.find(Boolean);
   if (failure) {
     if (isNew) throw failure;
@@ -124,7 +168,10 @@ export async function buildRegion({ region, edition, desks, catalogueFile, kit, 
     await rm(agreement, { recursive: true });
     return buildRegion({ region, edition, desks, catalogueFile, kit, agreement, site, strict });
   }
-  await runKit(["bundle", "--roster", roster, "--catalogue", catalogueFile, "--site", site], { reads: [roster, catalogueFile], writes: [site] });
+  await runKit(["bundle", "--roster", roster, "--catalogue", catalogueFile, "--site", site], {
+    reads: [roster, catalogueFile],
+    writes: [site],
+  });
   await writeJson(stampFile, stamp);
   console.log(`${region.name}: ${desks.length} desks published, packed and checked`);
 }
@@ -147,9 +194,28 @@ async function publish({ code, home, answers }, { roster, list, site, catalogueF
   const folder = path.join(site, code.toLowerCase());
   await mkdir(folder, { recursive: true });
   // Every desk gives its own figures, all of them, because these records are public.
-  await runKit(["publish", "--private", privateFileOf({ home }), "--roster", roster, "--catalogue", catalogueFile, "--site", site,
-    "--list", list, "--own-figures", "--records-are-public", ...(hasRoom ? ["--accept-large"] : []), "--statement", STATEMENT, ...answers.flatMap(({ joint, name }) => ["--answers", `${joint}=${path.join(home, name)}`])],
-  { reads: [roster, catalogueFile], writes: [home, folder] });
+  await runKit(
+    [
+      "publish",
+      "--private",
+      privateFileOf({ home }),
+      "--roster",
+      roster,
+      "--catalogue",
+      catalogueFile,
+      "--site",
+      site,
+      "--list",
+      list,
+      "--own-figures",
+      "--records-are-public",
+      ...(hasRoom ? ["--accept-large"] : []),
+      "--statement",
+      STATEMENT,
+      ...answers.flatMap(({ joint, name }) => ["--answers", `${joint}=${path.join(home, name)}`]),
+    ],
+    { reads: [roster, catalogueFile], writes: [home, folder] },
+  );
 }
 
 /** Runs one command of the kit in its own process. It can touch only the given files and folders. */
@@ -160,10 +226,15 @@ export function runKit(args, { reads = [], writes }) {
     ...writes.map((place) => `--allow-fs-write=${place}`),
   ];
   return new Promise((resolve, reject) => {
-    execFile(process.execPath, ["--no-warnings", ...flags, path.join(KIT, "desk.mjs"), ...args], { maxBuffer: 1e7 }, (error, output, problem) => {
-      if (error) reject(new Error(`The kit's "${args[0]}" failed: ${problem.trim() || error.message}`));
-      else resolve(output);
-    });
+    execFile(
+      process.execPath,
+      ["--no-warnings", ...flags, path.join(KIT, "desk.mjs"), ...args],
+      { maxBuffer: 1e7 },
+      (error, output, problem) => {
+        if (error) reject(new Error(`The kit's "${args[0]}" failed: ${problem.trim() || error.message}`));
+        else resolve(output);
+      },
+    );
   });
 }
 

@@ -12,7 +12,8 @@ const SAID = "Mum can't get her socks on";
 const paper = (page) => textOf(page, "#sheet .table .paper").then((text) => text.replaceAll("’", "'"));
 
 /** The two buttons of "Is this about you, or somebody else?" on the list of what was heard, and which of them is chosen. */
-const askedForWhom = (page, them) => ["It's for me", them].map((name) => page.locator("#heard").getByRole("button", { name }));
+const askedForWhom = (page, them) =>
+  ["It's for me", them].map((name) => page.locator("#heard").getByRole("button", { name }));
 const chosen = (buttons) => Promise.all(buttons.map((one) => one.getAttribute("aria-pressed")));
 
 /** Taps the first answer until the questions are over. */
@@ -34,16 +35,26 @@ export function whosePart(world) {
     await scene(page, "heard");
     assert.deepEqual(await page.locator("#heard .huge button").allInnerTexts(), ["My mum's knee", "My mum's hip"]);
     await page.getByRole("button", { name: "My mum's hip" }).click();
-    assert.match(await textOf(page, "#heard .band"), /^Mum can't get her socks on Can you put on your own socks, stockings or tights\?/);
+    assert.match(
+      await textOf(page, "#heard .band"),
+      /^Mum can't get her socks on Can you put on your own socks, stockings or tights\?/,
+    );
     await wayOn(page).click();
     await scene(page, "about");
     assert.equal(await textOf(page, "#about .theirs"), "Answer for your mum. It's for me");
-    assert.equal(await titleOf(page), questions.get("hip-socks").nowQuestion, "the question stays as people were asked it");
+    assert.equal(
+      await titleOf(page),
+      questions.get("hip-socks").nowQuestion,
+      "the question stays as people were asked it",
+    );
     assert.match(await page.title(), /^About your mum \|/);
     await tapThrough(page);
     assert.match(await textOf(page, "#wrong"), /not only people like your mum\./);
 
-    assert.deepEqual(await page.getByRole("button", { name: /^Make a page for/ }).allInnerTexts(), Array(2).fill("Make a page for my mum's appointment"));
+    assert.deepEqual(
+      await page.getByRole("button", { name: /^Make a page for/ }).allInnerTexts(),
+      Array(2).fill("Make a page for my mum's appointment"),
+    );
     await page.getByRole("button", { name: "Make a page for my mum's appointment" }).first().click();
     await scene(page, "sheet");
     await askHere(page, "#sheet .other-sites");
@@ -56,13 +67,22 @@ export function whosePart(world) {
     assert.match(sheet, /What is my mum's own risk of these\?/);
     assert.match(sheet, /not a forecast for my mum\./);
     // Whoever asks for their mum may be the one who helps, and that one question is about them.
-    assert.doesNotMatch(sheet.replace(/What I want to ask|I will be helping .*? the way home\b[^.]*\.|\d+ more you could ask/g, ""), /\b(?:I|me|you|he|his|him)\b/);
+    assert.doesNotMatch(
+      sheet.replace(/What I want to ask|I will be helping .*? the way home\b[^.]*\.|\d+ more you could ask/g, ""),
+      /\b(?:I|me|you|he|his|him)\b/,
+    );
   });
 
   test("the answer speaks of people like mum wherever it speaks of people like the visitor", async (t) => {
-    const kept = visitWith([{ quote: SAID, question: "hip-socks" }, "hip-night"], { taps: { disability: "yes" }, asked: ["hip-socks"] }), place = { scene: "answer", question: "hip-socks" };
+    const kept = visitWith([{ quote: SAID, question: "hip-socks" }, "hip-night"], {
+        taps: { disability: "yes" },
+        asked: ["hip-socks"],
+      }),
+      place = { scene: "answer", question: "hip-socks" };
     const page = await openPage(t, world.sites, { kept, place, still: false, whole: false });
-    await page.waitForFunction(() => /people like your mum so far/.test(document.querySelector("#answer .adding")?.textContent));
+    await page.waitForFunction(() =>
+      /people like your mum so far/.test(document.querySelector("#answer .adding")?.textContent),
+    );
     await answered(page);
     assert.match(await titleOf(page), /^\d+ of 100 people like your mum could put on/);
     assert.match(await textOf(page, "#answer .switch"), /^Like your mum \d+ Everyone \d+$/);
@@ -73,32 +93,65 @@ export function whosePart(world) {
       return page.textContent.replace(/\s+/g, " ");
     });
     assert.match(whole, /not a forecast for your mum\./);
-    assert.match(await textOf(page, ".voice p"), /^About six months after a new hip, \d+ of 100 people like your mum could/, "what a screen reader hears");
+    assert.match(
+      await textOf(page, ".voice p"),
+      /^About six months after a new hip, \d+ of 100 people like your mum could/,
+      "what a screen reader hears",
+    );
     assert.doesNotMatch(whole, /\b(?:like|as|for|quite) (?:you|me)\b|\b(?:she|he|her|his|him)\b/i);
     await page.locator("#help article").first().waitFor();
     const asks = (await page.locator("#help article p").allInnerTexts()).filter((text) => text.startsWith("Ask: "));
-    assert.ok(asks.length > 0 && asks.every((ask) => /\bmy mum\b/.test(ask) && !/\b(?:I|me)\b/.test(ask)), `what to ask the surgeon: ${asks.join(" ")}`);
+    assert.ok(
+      asks.length > 0 && asks.every((ask) => /\bmy mum\b/.test(ask) && !/\b(?:I|me)\b/.test(ask)),
+      `what to ask the surgeon: ${asks.join(" ")}`,
+    );
     await page.locator("#answer [data-trait]").first().click();
     assert.match(await textOf(page, "#answer dialog.tries"), /\? Answer for your mum\./);
     await page.keyboard.press("Escape");
 
     await page.locator("#answer .pain button").click();
     await scene(page, "pain");
-    assert.match(await textOf(page, "#pain .sides"), /people who started out like your mum\. Your answer stays on this page\.$/);
+    assert.match(
+      await textOf(page, "#pain .sides"),
+      /people who started out like your mum\. Your answer stays on this page\.$/,
+    );
     await page.getByRole("button", { name: "Severe", exact: true }).click();
-    await page.waitForFunction(() => /^\d+ of 100 people like your mum had less pain/.test(document.querySelector("#pain h1").innerText.replace(/\s+/g, " ").trim()));
+    await page.waitForFunction(() =>
+      /^\d+ of 100 people like your mum had less pain/.test(
+        document.querySelector("#pain h1").innerText.replace(/\s+/g, " ").trim(),
+      ),
+    );
   });
 
   test("however long the word is for them, it stays on the line beside the number", async (t) => {
     for (const person of ["Mum", "My grandmother", "My mother-in-law"]) {
       const kept = visitWith([{ quote: `${person} can't kneel`, question: "knee-kneel" }]);
-      const page = await openPage(t, world.sites, { width: 1440, height: 900, kept, place: { scene: "answer", question: "knee-kneel" } });
+      const page = await openPage(t, world.sites, {
+        width: 1440,
+        height: 900,
+        kept,
+        place: { scene: "answer", question: "knee-kneel" },
+      });
       await answered(page);
-      for (const [width, height] of [[1440, 900], [1366, 650], [1920, 1080], [1024, 768]]) {
+      for (const [width, height] of [
+        [1440, 900],
+        [1366, 650],
+        [1920, 1080],
+        [1024, 768],
+      ]) {
         await page.setViewportSize({ width, height });
         await page.waitForTimeout(100);
-        const { line, room, size } = await page.locator("#answer .sentence .t-say").evaluate((one) => ({ line: one.scrollWidth, room: one.clientWidth, size: parseFloat(getComputedStyle(one).fontSize) }));
-        assert.ok(line <= room && size >= 28, `${person} at ${width}x${height}: ${line} pixels in ${room}, letters of ${size}`);
+        const { line, room, size } = await page
+          .locator("#answer .sentence .t-say")
+          .evaluate((one) => ({
+            line: one.scrollWidth,
+            room: one.clientWidth,
+            size: parseFloat(getComputedStyle(one).fontSize),
+          }));
+        assert.ok(
+          line <= room && size >= 28,
+          `${person} at ${width}x${height}: ${line} pixels in ${room}, letters of ${size}`,
+        );
       }
     }
   });
@@ -122,7 +175,8 @@ export function whosePart(world) {
 
   test("where nobody can tell whose hip or knee it is, the page asks, and one tap says it for the whole visit", async (t) => {
     const page = await openPage(t, world.sites, { kept: visitWith([], { off: true }) });
-    const [mine, theirs] = askedForWhom(page, "It's for my mum"), taps = () => chosen([mine, theirs]);
+    const [mine, theirs] = askedForWhom(page, "It's for my mum"),
+      taps = () => chosen([mine, theirs]);
     const isFor = async (words) => {
       await wayOn(page).click();
       await scene(page, "about");
@@ -134,12 +188,19 @@ export function whosePart(world) {
     await page.locator("#say").fill("My mum can't get her socks on and neither can I. It's the hip");
     await page.keyboard.press("Enter");
     await scene(page, "heard");
-    assert.match(await textOf(page, "#heard .for-whom"), /^Is this about you, or somebody else\? It's for me It's for my mum$/);
+    assert.match(
+      await textOf(page, "#heard .for-whom"),
+      /^Is this about you, or somebody else\? It's for me It's for my mum$/,
+    );
     assert.deepEqual(await taps(), ["false", "false"], "nobody has said it");
     await isFor(null); // whoever goes on without a tap is spoken to as before
     await theirs.click();
     assert.deepEqual(await taps(), ["false", "true"]);
-    assert.equal(await theirs.evaluate((one) => one === document.activeElement), true, "whoever has tapped is still there");
+    assert.equal(
+      await theirs.evaluate((one) => one === document.activeElement),
+      true,
+      "whoever has tapped is still there",
+    );
     await isFor("Answer for your mum. It's for me");
     await page.reload();
     await ready(page);
@@ -151,22 +212,36 @@ export function whosePart(world) {
   });
 
   test("where the page is sure that it is for somebody else and is wrong, one tap puts it right, before the joint and after it", async (t) => {
-    for (const [width, height] of [[390, 844], [1366, 650]]) {
+    for (const [width, height] of [
+      [390, 844],
+      [1366, 650],
+    ]) {
       const page = await openPage(t, world.sites, { width, height, kept: visitWith([], { off: true }) });
-      const both = askedForWhom(page, "It's for my husband"), [mine, theirs] = both, joints = page.locator("#heard .huge button");
+      const both = askedForWhom(page, "It's for my husband"),
+        [mine, theirs] = both,
+        joints = page.locator("#heard .huge button");
       await page.locator("#say").fill("My husband can't kneel any more");
       await page.keyboard.press("Enter");
       await scene(page, "heard");
       assert.deepEqual(await joints.allInnerTexts(), ["My husband's knee", "My husband's hip"]);
       assert.deepEqual(await chosen(both), ["false", "true"], "the page is sure, and says so");
-      for (const one of [...both, ...await joints.all()]) assert.equal(await one.evaluate((button) => {
-        const { left, width, top } = button.getBoundingClientRect();
-        return button.contains(document.elementFromPoint(left + width / 2, top + 12));
-      }), true, "nothing covers a button");
+      for (const one of [...both, ...(await joints.all())])
+        assert.equal(
+          await one.evaluate((button) => {
+            const { left, width, top } = button.getBoundingClientRect();
+            return button.contains(document.elementFromPoint(left + width / 2, top + 12));
+          }),
+          true,
+          "nothing covers a button",
+        );
       await mine.click();
       assert.deepEqual(await joints.allInnerTexts(), ["My knee", "My hip"]);
       assert.deepEqual(await chosen(both), ["true", "false"]);
-      assert.equal(await mine.evaluate((one) => one === document.activeElement), true, "whoever has tapped is still there");
+      assert.equal(
+        await mine.evaluate((one) => one === document.activeElement),
+        true,
+        "whoever has tapped is still there",
+      );
       await page.getByRole("button", { name: "My knee" }).click();
       await wayOn(page).waitFor();
       assert.deepEqual(await chosen(both), ["true", "false"], "it stands above the list as well");
@@ -207,11 +282,17 @@ export function whosePart(world) {
     assert.equal(await textOf(page, "#about .theirs"), "Answer for them. It's for me");
     await tapThrough(page);
     assert.match(await titleOf(page), /^\d+ of 100 people like them could put on/);
-    assert.deepEqual(await page.getByRole("button", { name: /^Make a page for/ }).allInnerTexts(), Array(2).fill("Make a page for their appointment"));
+    assert.deepEqual(
+      await page.getByRole("button", { name: /^Make a page for/ }).allInnerTexts(),
+      Array(2).fill("Make a page for their appointment"),
+    );
     await page.getByRole("button", { name: "Make a page for their appointment" }).first().click();
     await scene(page, "sheet");
     const sheet = await paper(page);
-    assert.match(sheet, /^For their appointment .*What matters to them, and how it went for others.* of 100 people like them could put on .*What is their own risk of these\?/);
+    assert.match(
+      sheet,
+      /^For their appointment .*What matters to them, and how it went for others.* of 100 people like them could put on .*What is their own risk of these\?/,
+    );
     assert.doesNotMatch(sheet, /\b(?:my|your) them\b|\bthem's\b/);
   });
 
@@ -228,9 +309,15 @@ export function whosePart(world) {
   });
 
   test("the AI reads that it is about mum in what the visitor typed, and nowhere else", async (t) => {
-    const first = "Mum can't get her socks on because of her hip", again = "Could you say that again for us?", then = "Is there anything else about socks that we should ask about?", { model } = world.sites;
+    const first = "Mum can't get her socks on because of her hip",
+      again = "Could you say that again for us?",
+      then = "Is there anything else about socks that we should ask about?",
+      { model } = world.sites;
     const requests = [];
-    const page = await openPage(t, world.sites, { before: (page) => page.context().on("request", (request) => requests.push(`${request.url()} ${request.postData() ?? ""}`)) });
+    const page = await openPage(t, world.sites, {
+      before: (page) =>
+        page.context().on("request", (request) => requests.push(`${request.url()} ${request.postData() ?? ""}`)),
+    });
     await page.locator("#say").fill(first);
     await page.keyboard.press("Enter");
     await scene(page, "heard");
@@ -250,6 +337,7 @@ export function whosePart(world) {
       assert.ok(calls.length > 0, words);
       return calls;
     });
-    for (const text of [...read, ...requests]) assert.doesNotMatch(text.replaceAll(first, ""), /\b(?:your|my) mum\b|forMe/i);
+    for (const text of [...read, ...requests])
+      assert.doesNotMatch(text.replaceAll(first, ""), /\b(?:your|my) mum\b|forMe/i);
   });
 }

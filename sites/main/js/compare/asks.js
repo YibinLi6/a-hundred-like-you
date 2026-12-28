@@ -40,21 +40,38 @@ import { AGE } from "./groups.js";
 
 /** The languages that have a file in asks/. Somebody who writes in another one asks an AI. */
 export const LANGUAGES = ["es", "zh"];
-const learnt = new LanguageFiles(english, (code) => import(`./asks/${code}.js`), (code) => `How people ask in "${code}" to have others counted did not load, so only an AI understands it.`);
+const learnt = new LanguageFiles(
+  english,
+  (code) => import(`./asks/${code}.js`),
+  (code) => `How people ask in "${code}" to have others counted did not load, so only an AI understands it.`,
+);
 
 /** Loads the phrases for a language, if there are any: "es" or null, from Words.language. */
 export const learn = (code) => learnt.learn(LANGUAGES.filter((one) => one === code));
 
 const UNASKED = "unasked";
-const FIRST = 40, LAST = 99; // an age that somebody with a new hip or knee can have
-const SHORT = 5, REMARK = 4, SIGNS = 1.6; // words, and how many characters a Chinese one has
+const FIRST = 40,
+  LAST = 99; // an age that somebody with a new hip or knee can have
+const SHORT = 5,
+  REMARK = 4,
+  SIGNS = 1.6; // words, and how many characters a Chinese one has
 const HELPERS = new Set(["they", "self", "alone", "yes", "partner"]);
 
-const lengthOf = (text) => (HAN.test(text) ? Math.ceil(text.replace(/[^\p{L}\p{N}]/gu, "").length / SIGNS) : plain(text).split(" ").length);
+const lengthOf = (text) =>
+  HAN.test(text) ? Math.ceil(text.replace(/[^\p{L}\p{N}]/gu, "").length / SIGNS) : plain(text).split(" ").length;
 
 const made = new Map(); // a language > for each fact its phrases, with the lines that all of them share
 function phrasesFor(language, fact) {
-  if (!made.has(language)) made.set(language, Object.fromEntries(Object.entries(language.facts).map(([name, lines]) => [name, { ...language, fillers: language.around, ...lines }])));
+  if (!made.has(language))
+    made.set(
+      language,
+      Object.fromEntries(
+        Object.entries(language.facts).map(([name, lines]) => [
+          name,
+          { ...language, fillers: language.around, ...lines },
+        ]),
+      ),
+    );
   return made.get(language)[fact];
 }
 
@@ -67,7 +84,8 @@ class Said {
   }
 
   #read(fact) {
-    if (!this.#readings.has(fact)) this.#readings.set(fact, new Reading([this.text], fact ? phrasesFor(this.language, fact) : this.language));
+    if (!this.#readings.has(fact))
+      this.#readings.set(fact, new Reading([this.text], fact ? phrasesFor(this.language, fact) : this.language));
     return this.#readings.get(fact);
   }
 
@@ -81,13 +99,19 @@ class Said {
 
   /** Whether it asks something. Few put a question mark. */
   get asks() {
-    this.isAsking ??= /[?？]/.test(this.text) || this.#read("").places("opens").some(({ from }) => from === 0) || this.has("asksInside");
+    this.isAsking ??=
+      /[?？]/.test(this.text) ||
+      this.#read("")
+        .places("opens")
+        .some(({ from }) => from === 0) ||
+      this.has("asksInside");
     return this.isAsking;
   }
 
   /** The group of the age that it names, or null: "80 or over". */
   get age() {
-    const found = this.language.aged.exec(this.language.digits(` ${inClauses(this.text)} `)), age = found && Number(found.slice(1).find(Boolean));
+    const found = this.language.aged.exec(this.language.digits(` ${inClauses(this.text)} `)),
+      age = found && Number(found.slice(1).find(Boolean));
     if (!age || age < FIRST || age > LAST) return null;
     const last = this.language.under.test(found[0]) ? age - 1 : age;
     return AGES.findLast(({ from }) => last >= from).id;
@@ -108,7 +132,8 @@ class Said {
 
   /** Whether it asks how something has to do with the figure. */
   asksBy(fact) {
-    if (this.has("they", fact) || this.has("frames", fact) || this.isAll("they", fact) || this.isAll("alone", fact)) return true;
+    if (this.has("they", fact) || this.has("frames", fact) || this.isAll("they", fact) || this.isAll("alone", fact))
+      return true;
     if (fact === AGE && (this.has("tooOld") || (this.age && this.length <= SHORT))) return true;
     return this.has("matterAlone") && this.tells(fact); // "I'm a woman, does that matter?"
   }
@@ -116,11 +141,13 @@ class Said {
 
 /** The fact that a sentence asks about, or several, by the values that it names: { by, value } or { by, match }. */
 function factsIn(said, facts, source, all) {
-  const [first] = facts, theirAge = source.age ?? (said.has("thatAge") ? ageIn(all) : null); // "My dad is 82. What about men his age?"
+  const [first] = facts,
+    theirAge = source.age ?? (said.has("thatAge") ? ageIn(all) : null); // "My dad is 82. What about men his age?"
   const named = facts.map((fact) => [fact, fact === AGE ? theirAge : source.groupOf(fact)]);
   const both = facts.find((fact) => fact === AGE && said.has("they", AGE) && !theirAge);
   if (both) return { by: AGE, value: null }; // "older women": how old they are matters here
-  if (facts.length > 1 && !facts.includes(UNASKED) && named.every(([, value]) => value)) return { by: first, value: named[0][1], match: Object.fromEntries(named) };
+  if (facts.length > 1 && !facts.includes(UNASKED) && named.every(([, value]) => value))
+    return { by: first, value: named[0][1], match: Object.fromEntries(named) };
   const open = named.find(([, value]) => !value) ?? named[0]; // "men and women with a disability"
   return { by: open[0], value: open[1] };
 }
@@ -132,36 +159,60 @@ function withTheOthers(found, said, all, names) {
   const others = all.filter((one) => one !== said);
   if (found.by === AGE && !found.value && !said.has("they", AGE)) return { ...found, value: ageIn(others) };
   if (found.match || !found.value || !(found.by in said.language.facts) || !said.has("partner", found.by)) return found;
-  const told = names.filter((fact) => fact !== found.by && fact !== UNASKED).map((fact) => [fact, others.filter((one) => one.tells(fact)).map((one) => one.groupOf(fact)).find(Boolean)]).filter(isFound);
+  const told = names
+    .filter((fact) => fact !== found.by && fact !== UNASKED)
+    .map((fact) => [
+      fact,
+      others
+        .filter((one) => one.tells(fact))
+        .map((one) => one.groupOf(fact))
+        .find(Boolean),
+    ])
+    .filter(isFound);
   return told.length ? { ...found, match: { [found.by]: found.value, ...Object.fromEntries(told) } } : found;
 }
 
 function readIn(language, words) {
-  const all = sentencesIn(words).map((text) => new Said(text, language)), names = Object.keys(language.facts);
-  if (all.some((said) => (said.has("hopeless") && !said.has("notHopeless")) || (said.isAll("hopelessAlone") && all.length <= 2))) return { hope: true };
+  const all = sentencesIn(words).map((text) => new Said(text, language)),
+    names = Object.keys(language.facts);
+  if (
+    all.some(
+      (said) => (said.has("hopeless") && !said.has("notHopeless")) || (said.isAll("hopelessAlone") && all.length <= 2),
+    )
+  )
+    return { hope: true };
 
   const isAloneThere = (said) => said.length <= SHORT && all.every((other) => other === said || other.isAll("fillers")); // "Over 80."
   const asking = all.filter((said) => (said.asks || isAloneThere(said)) && !said.has("others"));
   for (const said of asking) {
-    let source = said, facts = names.filter((fact) => said.asksBy(fact));
+    let source = said,
+      facts = names.filter((fact) => said.asksBy(fact));
     if (!facts.length && said.isAll("matterAlone")) {
       source = all.find((one) => one !== said && names.some((fact) => one.tells(fact)));
       facts = source ? names.filter((fact) => source.tells(fact)) : [];
     }
     if (said.has("tooOldFor") && !said.has("tooOldForIt")) continue; // "too young to get free help"
     if (!facts.length || (said.has("why") && facts.every((fact) => fact === AGE && !said.has("they", AGE)))) continue;
-    const found = withTheOthers(factsIn(said, facts, source, all), said, all, names), has = (line) => said.has(line) || source.has(line);
+    const found = withTheOthers(factsIn(said, facts, source, all), said, all, names),
+      has = (line) => said.has(line) || source.has(line);
     const before = { disability: "stick", conditions: "illness", [AGE]: "tooOld" }[found.by];
-    return { ...found, ending: found.by === UNASKED ? null : said.has("because") ? "noCause" : said.has("whatIf") ? "noPromise" : null, before: before && has(before) ? { stick: "noStick", illness: "howManyIllnesses", tooOld: "choice" }[before] : null };
+    return {
+      ...found,
+      ending: found.by === UNASKED ? null : said.has("because") ? "noCause" : said.has("whatIf") ? "noPromise" : null,
+      before:
+        before && has(before) ? { stick: "noStick", illness: "howManyIllnesses", tooOld: "choice" }[before] : null,
+    };
   }
 
   const isPlain = all.some((said) => said.has("compare") && !said.has("why"));
   if (isPlain) return { by: "why", isPlain };
-  const few = all.some((said) => said.has("few")), isRemark = (said) => said.length <= REMARK || said.has("aboutIt");
+  const few = all.some((said) => said.has("few")),
+    isRemark = (said) => said.length <= REMARK || said.has("aboutIt");
   if (all.some((said) => said.has("why"))) return { by: "why", few };
   const clauses = all.flatMap(({ text }) => inClauses(text).split(" / ")).map((text) => new Said(text, language)); // "Only 12, why?"
   for (const parts of [all, clauses]) {
-    const said = parts.find((one) => one.isAll("whyAlone")), others = parts.filter((one) => one !== said);
+    const said = parts.find((one) => one.isAll("whyAlone")),
+      others = parts.filter((one) => one !== said);
     if (said && others.every(isRemark)) return { by: "why", few, nextTo: others.map(({ text }) => text).join(". ") };
   }
   return null;
@@ -195,7 +246,8 @@ function withoutGoals(language, words) {
  */
 export function comparisonIn(words, code = null) {
   for (const one of code === null ? learnt.codes : [code]) {
-    const language = learnt.get(one), asked = language && readIn(language, words);
+    const language = learnt.get(one),
+      asked = language && readIn(language, words);
     if (asked) return { ...asked, about: asked.by === UNASKED ? "" : withoutGoals(language, words) };
   }
   return null;

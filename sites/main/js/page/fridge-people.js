@@ -13,11 +13,20 @@ function draw({ sex, pose, facing, size, colours, name }) {
   drawPerson(pen, { who: WHO[sex] ?? WHO.woman, pose, facing, size, colours });
   pen.crop();
   const wide = pen.width * Math.min(1, size / pen.height); // on a stair somebody is taller than all the others
-  return el("img", { class: name, alt: "", width: pen.width, height: pen.height, style: { "--w": wide }, draggable: "false", src: `data:image/svg+xml,${encodeURIComponent(pen.toString())}` });
+  return el("img", {
+    class: name,
+    alt: "",
+    width: pen.width,
+    height: pen.height,
+    style: { "--w": wide },
+    draggable: "false",
+    src: `data:image/svg+xml,${encodeURIComponent(pen.toString())}`,
+  });
 }
 
 /** In a row, as high as 100 units for somebody who stands. */
 export const inRow = (sex, pose) => draw({ sex, pose, size: 100, colours: PRINT, name: null });
 
 /** With a hand on the fridge, which is on the left. */
-export const atFridge = (sex) => draw({ sex, pose: "give", facing: "left", size: 268, colours: { ...SCENES.arrive, accent: RED }, name: "owner" });
+export const atFridge = (sex) =>
+  draw({ sex, pose: "give", facing: "left", size: 268, colours: { ...SCENES.arrive, accent: RED }, name: "owner" });

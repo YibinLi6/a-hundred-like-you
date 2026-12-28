@@ -40,14 +40,21 @@ test("an English message fetches nothing more, with a sign and without", async (
   assert.equal(await urgentSign("I want to kneel in my garden again and sleep through the night."), null);
   assert.equal((await urgentSign("I have chest pain and my arm hurts.")).id, "chest");
   for (const text of [
-    "Hello! I want to go up the stairs again. Gardening, too. Thanks!", "Is my knee bad enough for an operation? No, not yet.", "Hola. I want to walk to the café with my friend José again, on Sundays: a slow walk, and no stick.",
-    "My husband (71) can't put on his socks. Any tips?", "I'm 82, retired, and I want to dance – once more, at least.",
-  ]) assert.equal(await urgentSign(text), null, text);
+    "Hello! I want to go up the stairs again. Gardening, too. Thanks!",
+    "Is my knee bad enough for an operation? No, not yet.",
+    "Hola. I want to walk to the café with my friend José again, on Sundays: a slow walk, and no stick.",
+    "My husband (71) can't put on his socks. Any tips?",
+    "I'm 82, retired, and I want to dance – once more, at least.",
+  ])
+    assert.equal(await urgentSign(text), null, text);
   assert.deepEqual(newlyFetched(), []);
 });
 
 test("a sentence in another language among English ones fetches that one", async () => {
-  assert.equal((await urgentSign("I want to kneel in my garden again. My mum says: göğsüm çok ağrıyor")).lines[0].lang, "tr");
+  assert.equal(
+    (await urgentSign("I want to kneel in my garden again. My mum says: göğsüm çok ağrıyor")).lines[0].lang,
+    "tr",
+  );
   assert.deepEqual(newlyFetched(), ["tr"]);
   assert.equal((await urgentSign("I want to walk to the shops again. My dad says 胸痛")).lines[0].lang, "zh");
   assert.deepEqual(newlyFetched(), ["zh"]);
@@ -62,7 +69,10 @@ test("a message in another language fetches that one", async () => {
 
 test("with the first message come the guard and the page's own words, both in that language as well", async () => {
   await newVisit().agents.send("Quiero volver a bajar las escaleras sin miedo. Me van a operar de la rodilla.");
-  assert.deepEqual([newlyFetched(), andBesides()], [[], ["claims/en", "claims/es", "languages/es", "promises/en", "promises/es"]]);
+  assert.deepEqual(
+    [newlyFetched(), andBesides()],
+    [[], ["claims/en", "claims/es", "languages/es", "promises/en", "promises/es"]],
+  );
 });
 
 test("a file that does not come leaves a line in the console, and the message goes through", async () => {

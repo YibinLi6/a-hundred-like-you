@@ -12,16 +12,33 @@ import { drawPerson, SvgPen } from "../crowd/person.js";
 import { el } from "./dom.js";
 
 /** On the dark floor, where the panels are. */
-export const FLOOR = { ground: "#14121F", dark: "#8E8AA8", ink: "#FFFFFF", accent: "#D7301F", quiet: "#3A3750", wear: ["#FFFFFF", "#F9C22E", "#3D86D6", "#E8604C"] };
+export const FLOOR = {
+  ground: "#14121F",
+  dark: "#8E8AA8",
+  ink: "#FFFFFF",
+  accent: "#D7301F",
+  quiet: "#3A3750",
+  wear: ["#FFFFFF", "#F9C22E", "#3D86D6", "#E8604C"],
+};
 /** Who sits at which desk, by the kind of website. They are always the same. "people" is A Hundred Like You, with the one on our sign. */
 export const CLERKS = { people: 12, recovery: 26, evidence: 41, hospital: 40, partner: 71 };
-const SIZE = 200, FEET = 206, DESK = 86; // how high a desk is
+const SIZE = 200,
+  FEET = 206,
+  DESK = 86; // how high a desk is
 
 /** What a pen has drawn, as an image that needs no words of its own. */
-export const picture = (pen, name) => el("img", { class: name, src: `data:image/svg+xml,${encodeURIComponent(pen.toString())}`, width: pen.width, height: pen.height, alt: "" });
+export const picture = (pen, name) =>
+  el("img", {
+    class: name,
+    src: `data:image/svg+xml,${encodeURIComponent(pen.toString())}`,
+    width: pen.width,
+    height: pen.height,
+    alt: "",
+  });
 
 export function giver({ who = 33, colours = FLOOR } = {}) {
-  const pen = new SvgPen(150, 210), pose = { who, pose: "give", size: SIZE, colours };
+  const pen = new SvgPen(150, 210),
+    pose = { who, pose: "give", size: SIZE, colours };
   const { right } = drawPerson(new SvgPen(1, 1), pose);
   drawPerson(pen, { ...pose, x: 150 - right.x, y: FEET });
   return picture(pen, "giver");
@@ -37,13 +54,20 @@ export function reaching({ who = 33, colours = FLOOR, atDesk = false } = {}) {
 }
 
 export function taker({ who = 26, colours = FLOOR, desk = "#F9C22E" } = {}) {
-  const pen = new SvgPen(210, 210), pose = { who, pose: "give", facing: "left", size: SIZE, colours };
+  const pen = new SvgPen(210, 210),
+    pose = { who, pose: "give", facing: "left", size: SIZE, colours };
   const { left } = drawPerson(new SvgPen(1, 1), pose);
   drawPerson(pen, { ...pose, x: -left.x, y: FEET });
   // The desk, with a gap in the ground colour where it stands in front of the person.
-  const box = (x, y, width, height, colour) => { pen.fillStyle = colour; pen.fillRect(x, y, width, height); };
+  const box = (x, y, width, height, colour) => {
+    pen.fillStyle = colour;
+    pen.fillRect(x, y, width, height);
+  };
   box(22, 116, 188, 94, colours.ground);
-  for (const [x, y, width, height] of [[26, 120, 184, 12], [38, 136, 172, 74]]) {
+  for (const [x, y, width, height] of [
+    [26, 120, 184, 12],
+    [38, 136, 172, 74],
+  ]) {
     box(x, y, width, height, desk ?? colours.ink);
     if (!desk) box(x + 4, y + 4, width - 8, height - 8, colours.ground);
   }

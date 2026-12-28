@@ -28,7 +28,10 @@ function within(most, promise, stopped) {
     stopped.addEventListener("abort", stop, { once: true });
     if (stopped.aborted) stop();
   });
-  return Promise.race([promise, late]).finally(() => { clearTimeout(timer); stopped.removeEventListener("abort", stop); });
+  return Promise.race([promise, late]).finally(() => {
+    clearTimeout(timer);
+    stopped.removeEventListener("abort", stop);
+  });
 }
 
 // The runtime takes a site's hidden page away only when its own time is over, and that can be three minutes. So
@@ -39,8 +42,11 @@ function takeAway(page) {
 
 // Code to run here, services to call, other people's networks: a desk needs none of that.
 function onlyReads(network) {
-  const extra = (network.config.tools || []).find((spec) => spec.class || (spec.toolbox && (!String(spec.toolbox).startsWith("website_") || spec.args?.url)));
-  if (extra) throw new Error(`The network ${network.name} wants to use ${extra.name}, which is more than reading its own site.`);
+  const extra = (network.config.tools || []).find(
+    (spec) => spec.class || (spec.toolbox && (!String(spec.toolbox).startsWith("website_") || spec.args?.url)),
+  );
+  if (extra)
+    throw new Error(`The network ${network.name} wants to use ${extra.name}, which is more than reading its own site.`);
 }
 
 // From here a site's agents can use only the reads it shares. One that has none of its tools here could
@@ -52,7 +58,8 @@ function leaveOutTheHelpless(network, shared) {
     const spec = asked.includes(ref) ? null : network.getAgentSpec(ref);
     return Boolean(spec) && (!spec.tools?.length || spec.tools.some((one) => works(one, [...asked, ref])));
   };
-  for (const spec of network.config.tools ?? []) if (spec.tools) spec.tools = spec.tools.filter((ref) => isAction(ref) || works(ref));
+  for (const spec of network.config.tools ?? [])
+    if (spec.tools) spec.tools = spec.tools.filter((ref) => isAction(ref) || works(ref));
 }
 
 export class SiteEngine extends Engine {
@@ -83,7 +90,9 @@ export class SiteEngine extends Engine {
     this.onConsent = (info) => page.askPartner(info);
     this.onActionConfirm = (items) => page.confirm(items);
     // Reads run in a hidden frame. If that fails the runtime would open a window instead.
-    setActionWindowPrompt(async () => { throw new Error("The site did not answer."); });
+    setActionWindowPrompt(async () => {
+      throw new Error("The site did not answer.");
+    });
   }
 
   async _compile(base, manifest, entry, { isTop = false } = {}) {
@@ -128,7 +137,9 @@ export class SiteEngine extends Engine {
     if (!isTop) {
       ctx.requestConsent = async () => "decline";
       ctx.resolveLink = async () => null;
-      ctx.resolveMcp = ctx.resolveRemote = async () => { throw readableFailure("Not available here. Answer without it."); };
+      ctx.resolveMcp = ctx.resolveRemote = async () => {
+        throw readableFailure("Not available here. Answer without it.");
+      };
     }
     return ctx;
   }
@@ -139,9 +150,12 @@ export class SiteEngine extends Engine {
   }
 
   async resolveRemote(ref, chain, parentSpan, sourceManifest, sourceBase = this.top.base) {
-    const { origin } = new URL(ref, `${sourceBase}/`), { key: partner } = RemoteRegistry.peerOf(ref, sourceBase);
+    const { origin } = new URL(ref, `${sourceBase}/`),
+      { key: partner } = RemoteRegistry.peerOf(ref, sourceBase);
     const answer = (details) => this.page.partnerReply({ url: ref, origin, ...details });
-    const patience = this.page.patienceWith(ref), stopped = this.page.stopped(), wait = new AbortController();
+    const patience = this.page.patienceWith(ref),
+      stopped = this.page.stopped(),
+      wait = new AbortController();
     this.#waits.set(partner, wait);
     const giveUp = (error) => {
       wait.abort(error);
@@ -149,7 +163,11 @@ export class SiteEngine extends Engine {
     };
     let session;
     try {
-      session = await within(patience?.toLoad, super.resolveRemote(ref, chain, parentSpan, sourceManifest, sourceBase), stopped);
+      session = await within(
+        patience?.toLoad,
+        super.resolveRemote(ref, chain, parentSpan, sourceManifest, sourceBase),
+        stopped,
+      );
     } catch (error) {
       if (error?.code?.startsWith?.("COMPOSITION_")) throw error;
       giveUp(error);
@@ -160,10 +178,20 @@ export class SiteEngine extends Engine {
       if (action.effect === "read") this.#endWithIt(action, partner);
       else this.actions.entries.delete(key);
     }
-    leaveOutTheHelpless(session.network, new Set([...this.actions.entries.values()].filter(({ base }) => base === session.base).map(({ name }) => name)));
+    leaveOutTheHelpless(
+      session.network,
+      new Set([...this.actions.entries.values()].filter(({ base }) => base === session.base).map(({ name }) => name)),
+    );
     return {
       invoke: async (request, options) => {
-        const reply = { base: session.base, network: session.network.name, file: this.#files.get(partner), request: request.user_message.text, text: "", error: null };
+        const reply = {
+          base: session.base,
+          network: session.network.name,
+          file: this.#files.get(partner),
+          request: request.user_message.text,
+          text: "",
+          error: null,
+        };
         session.llm.stopped = wait.signal;
         try {
           reply.text = (await within(patience?.toAnswer, session.invoke(request, options), stopped)).result.text;
@@ -183,6 +211,7 @@ export class SiteEngine extends Engine {
     if (this.#ending.has(action)) return;
     this.#ending.add(action);
     const run = action.execute;
-    action.execute = (args, more) => run(args, { ...more, signal: anySignal([more.signal, this.#waits.get(partner).signal]) });
+    action.execute = (args, more) =>
+      run(args, { ...more, signal: anySignal([more.signal, this.#waits.get(partner).signal]) });
   }
 }

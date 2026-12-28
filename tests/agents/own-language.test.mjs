@@ -23,7 +23,10 @@ test("nothing is here before anybody writes, and the first letter brings the lan
   await new Words(catalogue).learn("", "ja-JP");
   assert.deepEqual(knownAsks(), []);
   await new Words(catalogue).learn("", "pl-PL");
-  assert.deepEqual([knownAsks(), topicsIn("Kiedy mogę prowadzić samochód?"), topicsIn("Can I drive?")], [["pl"], ["driving"], []]);
+  assert.deepEqual(
+    [knownAsks(), topicsIn("Kiedy mogę prowadzić samochód?"), topicsIn("Can I drive?")],
+    [["pl"], ["driving"], []],
+  );
 });
 
 test("a message brings its own language and no other one, not even English, however short it is", async () => {
@@ -39,12 +42,24 @@ test("a language that we have no words in brings nothing", async () => {
 
 test("our cards are in English: what is on them can be told with the topics alone, without the ways of asking", async () => {
   await learnCards();
-  assert.deepEqual([knownAsks(), topicsIn("Most people can drive again after six weeks.")], [["es", "de", "pl", "zh"], ["driving"]]);
+  assert.deepEqual(
+    [knownAsks(), topicsIn("Most people can drive again after six weeks.")],
+    [["es", "de", "pl", "zh"], ["driving"]],
+  );
 });
 
 test("a few English words bring the English ones and no other language, though they could be in any", async () => {
   const here = ["en", "es", "de", "pl", "zh"];
-  for (const text of ["driving", "bandage on or off", "front crawl ok?", "thanks", "my knee", "wobble board any use", "no hospital food"]) assert.deepEqual(await after(text), here, text);
+  for (const text of [
+    "driving",
+    "bandage on or off",
+    "front crawl ok?",
+    "thanks",
+    "my knee",
+    "wobble board any use",
+    "no hospital food",
+  ])
+    assert.deepEqual(await after(text), here, text);
 });
 
 test("a word that could be in any language is looked for in the one of the browser first", async () => {

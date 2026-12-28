@@ -11,7 +11,11 @@ export default async function buildRecovery({ out, ...built }) {
   await publishAgents({
     out,
     brand: "The recovery desk of A Hundred Like You",
-    network: { name: "recovery", text: await read("agents/recovery.hocon"), also: [agentIn(await read("../main/agents/hundred.hocon"), "listener")] },
+    network: {
+      name: "recovery",
+      text: await read("agents/recovery.hocon"),
+      also: [agentIn(await read("../main/agents/hundred.hocon"), "listener")],
+    },
     aliases: ["recovery_desk", "first_weeks"],
     pageActions: ["first_weeks"],
     bridgeActions: [],
@@ -20,7 +24,10 @@ export default async function buildRecovery({ out, ...built }) {
   });
   // The bridge gives our own main page another answer than the rest of the web. And the page says from the
   // start whether our free AI is on.
-  await writeFile(path.join(out, "bridge", "main-page.js"), `export const MAIN_PAGE = ${JSON.stringify(built.origins.main)};\nexport const HAS_FREE_AI = ${Boolean(built.origins.relay)};\n`);
+  await writeFile(
+    path.join(out, "bridge", "main-page.js"),
+    `export const MAIN_PAGE = ${JSON.stringify(built.origins.main)};\nexport const HAS_FREE_AI = ${Boolean(built.origins.relay)};\n`,
+  );
   await writePage({ out, ...built });
   await dropBuildFiles(out);
 }

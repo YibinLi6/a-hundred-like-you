@@ -14,7 +14,8 @@ import { worriesPart } from "./worries.mjs";
 
 const JOINTS = ["knee", "hip"];
 
-const NO_VERDICT = "This is no ranking, and it says nothing about how good the care is. A difference can also come from who is operated on here, and from who answered.";
+const NO_VERDICT =
+  "This is no ranking, and it says nothing about how good the care is. A difference can also come from who is operated on here, and from who answered.";
 
 const grouped = (number) => number.toLocaleString("en-GB");
 
@@ -22,7 +23,8 @@ const grouped = (number) => number.toLocaleString("en-GB");
 export const called = (region) => (["London", "Yorkshire and the Humber"].includes(region) ? region : `the ${region}`);
 
 /** Whoever finds a mistake, first of all the hospital itself, can tell us where our source code is, once that is public. */
-const tellUs = (source) => source && html` <span class="tell">Is something wrong here? <a href="${source}/issues">Tell us</a></span>`;
+const tellUs = (source) =>
+  source && html` <span class="tell">Is something wrong here? <a href="${source}/issues">Tell us</a></span>`;
 
 /** "between April 2022 and March 2025" */
 export const inTheseYears = (facts) => bound(`between ${facts["years-from"].text} and ${facts["years-to"].text}`);
@@ -42,7 +44,8 @@ export function deskPage({ desk, region, catalogue, facts, all, main, source }) 
   const { name, town } = desk;
   const title = name.toLowerCase().includes(town.toLowerCase()) ? name : `${name}, ${town}`;
   const joints = JOINTS.toSorted((a, b) => (peopleWith(b, desk) > 0) - (peopleWith(a, desk) > 0)); // its own figures first
-  const speaks = joints.some((joint) => peopleWith(joint, desk) > 0), compared = speaks && !desk.usual.notCompared;
+  const speaks = joints.some((joint) => peopleWith(joint, desk) > 0),
+    compared = speaks && !desk.usual.notCompared;
   const ownDesk = ownDeskPart({ desk, facts, early: !speaks });
   return {
     name,
@@ -69,7 +72,10 @@ function limits({ desk, all, speaks, compared, facts, main, source }) {
   const say = (text) => html`<li>${bound(text)}</li>`;
   return html`<ul>
       ${say("It is what happened to other people, not a forecast for you.")}
-      <li>Only people who answered both times are counted. <a href="${main}/check/#unseen">Nobody knows how it went for the others.</a></li>
+      <li>
+        Only people who answered both times are counted.
+        <a href="${main}/check/#unseen">Nobody knows how it went for the others.</a>
+      </li>
     </ul>
     <details class="fold">
       <summary><span class="t-label">More about these figures</span></summary>
@@ -83,7 +89,13 @@ function limits({ desk, all, speaks, compared, facts, main, source }) {
         ${speaks && say(desk.noise ? `Every number about the people from here is blurred a little, so that nobody can be picked out. Most figures are no further from the exact one than their “give or take”. A figure that can be off by more than ${MOST_OFF} of 100 is not shown.` : "The number of people is rounded to the nearest five. A figure from fewer than 30 people is not shown.")}
         ${compared && say(`${WHAT_THE_RANGE_IS} We say that chance hardly explains a difference only where it would put no more than 2 of 1,000 hospitals so far out. Statisticians take such a wide limit when they look at many hospitals together, because chance puts some outside a narrow one.`)}
         ${compared && say(`Of the ${grouped(all.figures)} figures we compare on all our desks, ${grouped(all.outside)} lie outside the range. Chance alone would put about ${grouped(Math.round(all.byChance))} there. So some differences are real, and these figures can't say what they come from.`)}
-        <li>Anyone can read what this desk publishes: ${speaks && html`<a href="own.json">its figures</a> and `}<a href="desk.json">its signed statement</a>, which names its hidden tables.${compared && html` We add <a href="usual.json">what is usual</a> next to its figures.`}</li>
+        <li>
+          Anyone can read what this desk publishes: ${speaks && html`<a href="own.json">its figures</a> and `}<a
+            href="desk.json"
+            >its signed statement</a
+          >, which names its hidden
+          tables.${compared && html` We add <a href="usual.json">what is usual</a> next to its figures.`}
+        </li>
       </ul>
     </details>
     ${source && html`<p class="t-label">${tellUs(source)}</p>`}`;
@@ -91,7 +103,12 @@ function limits({ desk, all, speaks, compared, facts, main, source }) {
 
 /** How many people the records hold: the largest number behind any figure for the joint. */
 export function peopleWith(joint, { figures }) {
-  return Math.max(0, ...Object.entries(figures).filter(([id]) => id.startsWith(joint)).map(([, { people }]) => people));
+  return Math.max(
+    0,
+    ...Object.entries(figures)
+      .filter(([id]) => id.startsWith(joint))
+      .map(([, { people }]) => people),
+  );
 }
 
 /**
@@ -101,27 +118,41 @@ export function peopleWith(joint, { figures }) {
  * operation. So this page says what the records hold, and nowhere how many people answered.
  */
 function lead(desk, facts) {
-  const [first, second] = JOINTS.map((joint) => ({ joint, people: peopleWith(joint, desk) })).filter(({ people }) => people > 0);
+  const [first, second] = JOINTS.map((joint) => ({ joint, people: peopleWith(joint, desk) })).filter(
+    ({ people }) => people > 0,
+  );
   const outOf = `out of ${grouped(desk.operated)} new hips and knees here ${inTheseYears(facts)}.`;
   const said = first
-    ? html`<p class="t-lead">The records hold about <a href="#${first.joint}">${grouped(first.people)} people with a new ${first.joint}</a>${second && html` and <a href="#${second.joint}">${grouped(second.people)} with a new ${second.joint}</a>`}, ${outOf} They told the NHS what they could do before, and again about six months after.</p>
-    <p class="t-lead">${NO_VERDICT}</p>`
-    : html`<p class="t-lead">People operated on here told the NHS what they could do before the operation, and again about six months after.</p>
-    <p class="t-lead">The records hold fewer than ${fewerThan(desk.noise)} people with a new knee and fewer than ${fewerThan(desk.noise)} with a new hip, ${outOf} ${TOO_FEW}</p>`;
-  return html`${said}
-    ${desk.note && html`<p>${bound(desk.note)}</p>`}`;
+    ? html`<p class="t-lead">
+          The records hold about
+          <a href="#${first.joint}">${grouped(first.people)} people with a new ${first.joint}</a
+          >${second && html` and <a href="#${second.joint}">${grouped(second.people)} with a new ${second.joint}</a>`},
+          ${outOf} They told the NHS what they could do before, and again about six months after.
+        </p>
+        <p class="t-lead">${NO_VERDICT}</p>`
+    : html`<p class="t-lead">
+          People operated on here told the NHS what they could do before the operation, and again about six months
+          after.
+        </p>
+        <p class="t-lead">
+          The records hold fewer than ${fewerThan(desk.noise)} people with a new knee and fewer than
+          ${fewerThan(desk.noise)} with a new hip, ${outOf} ${TOO_FEW}
+        </p>`;
+  return html`${said} ${desk.note && html`<p>${bound(desk.note)}</p>`}`;
 }
 
 /** What people could do and how they felt about it, and then what went wrong, as lines that unfold. */
 function jointPart({ joint, desk, catalogue, facts, opens }) {
-  const questions = catalogue.questions.filter((question) => question.joint === joint), worries = questions.filter(({ kind }) => kind === "worry");
-  const speaks = peopleWith(joint, desk) > 0, alone = !speaks && Object.keys(desk.figures).length > 0; // else the page has said so at the top
+  const questions = catalogue.questions.filter((question) => question.joint === joint),
+    worries = questions.filter(({ kind }) => kind === "worry");
+  const speaks = peopleWith(joint, desk) > 0,
+    alone = !speaks && Object.keys(desk.figures).length > 0; // else the page has said so at the top
   return html`<section class="joint" id="${joint}" aria-labelledby="${joint}-title">
-  <h2 class="t-head" id="${joint}-title" tabindex="-1">After a new ${joint}${speaks ? "" : ", across England"}</h2>
-  ${alone && html`<p class="t-lead">The records hold fewer than ${fewerThan(desk.noise)} people with a new ${joint} from here. ${TOO_FEW}</p>`}
-  ${opens && speaks && desk.usual.notCompared && html`<p>${desk.usual.notCompared}</p>`}
-  ${!opens && html`<p>${bound(`Of 100 people${speaks ? " operated on here" : ""}, about six months after.`)}</p>`}
-  ${questionsPart({ questions: questions.filter(({ kind }) => kind !== "worry"), desk, speaks, facts, heading: "h3", opens })}
-  ${worriesPart({ joint, questions: worries, desk, speaks, facts })}
-</section>`;
+    <h2 class="t-head" id="${joint}-title" tabindex="-1">After a new ${joint}${speaks ? "" : ", across England"}</h2>
+    ${alone && html`<p class="t-lead">The records hold fewer than ${fewerThan(desk.noise)} people with a new ${joint} from here. ${TOO_FEW}</p>`}
+    ${opens && speaks && desk.usual.notCompared && html`<p>${desk.usual.notCompared}</p>`}
+    ${!opens && html`<p>${bound(`Of 100 people${speaks ? " operated on here" : ""}, about six months after.`)}</p>`}
+    ${questionsPart({ questions: questions.filter(({ kind }) => kind !== "worry"), desk, speaks, facts, heading: "h3", opens })}
+    ${worriesPart({ joint, questions: worries, desk, speaks, facts })}
+  </section>`;
 }

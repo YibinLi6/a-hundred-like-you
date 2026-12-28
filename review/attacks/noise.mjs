@@ -14,16 +14,22 @@ import { ofHundred } from "../../kit/lib/answer.js";
 import { guessesRight, noiseShare, ownNoise } from "../../kit/lib/noise.js";
 import { sum } from "./region.mjs";
 
-const DESKS = 12, TABLES = 20, PEOPLE = 4_000; // a table has a cell for each person that is guessed about
+const DESKS = 12,
+  TABLES = 20,
+  PEOPLE = 4_000; // a table has a cell for each person that is guessed about
 const edition = (name) => ({ epoch: name, roster: "0".repeat(64) });
 const newSecret = () => crypto.getRandomValues(new Uint8Array(32));
 
 /** The noise in one region's totals: for each of the 20 tables, what all desks have added to each cell. */
 async function noiseOf(noise, name, desks = DESKS) {
-  return Promise.all(Array.from({ length: TABLES }, async (_, table) => {
-    const shares = await Promise.all(Array.from({ length: desks }, () => noiseShare(noise, DESKS, newSecret(), edition(name), `q${table}`, PEOPLE)));
-    return shares[0].map((_, person) => sum(shares.map((share) => share[person])));
-  }));
+  return Promise.all(
+    Array.from({ length: TABLES }, async (_, table) => {
+      const shares = await Promise.all(
+        Array.from({ length: desks }, () => noiseShare(noise, DESKS, newSecret(), edition(name), `q${table}`, PEOPLE)),
+      );
+      return shares[0].map((_, person) => sum(shares.map((share) => share[person])));
+    }),
+  );
 }
 
 /**
@@ -33,8 +39,11 @@ async function noiseOf(noise, name, desks = DESKS) {
  */
 async function noiseInOwn(noise) {
   const desks = Array.from({ length: PEOPLE / 2 }, newSecret);
-  return Promise.all(Array.from({ length: TABLES }, async (_, table) =>
-    (await Promise.all(desks.map((secret) => ownNoise(noise, secret, edition("a"), `q${table}`)))).flat()));
+  return Promise.all(
+    Array.from({ length: TABLES }, async (_, table) =>
+      (await Promise.all(desks.map((secret) => ownNoise(noise, secret, edition("a"), `q${table}`)))).flat(),
+    ),
+  );
 }
 
 /** How many of 100 guesses are right. Half of the people took part. */
@@ -44,23 +53,45 @@ function rightGuesses(rounds) {
   for (let person = 0; person < PEOPLE; person += 1) {
     const tookPart = Math.floor(person / 2) % 2;
     const left = sum(tables.map((table) => table[person] + tookPart));
-    right += Number(left > tables.length / 2 || (left === tables.length / 2 && Math.random() < .5)) === tookPart ? 1 : 0;
+    right +=
+      Number(left > tables.length / 2 || (left === tables.length / 2 && Math.random() < 0.5)) === tookPart ? 1 : 0;
   }
   return Math.round((100 * right) / PEOPLE);
 }
 
-console.log("How many of 100 guesses are right, if a coin gets 50. Measured with 4,000 people, so it is off by one or two.\n");
+console.log(
+  "How many of 100 guesses are right, if a coin gets 50. Measured with 4,000 people, so it is off by one or two.\n",
+);
 console.log("noise   bundle says   one round   after a restart   and another one   one desk knows its own share");
 for (const noise of [1, 2, 5, 10, 20]) {
   const rounds = [await noiseOf(noise, "a"), await noiseOf(noise, "b"), await noiseOf(noise, "c")];
   const fewer = await noiseOf(noise, "a", DESKS - 1);
-  console.log([noise, ofHundred(guessesRight(noise, TABLES)), rightGuesses(rounds.slice(0, 1)), rightGuesses(rounds.slice(0, 2)), rightGuesses(rounds), rightGuesses([fewer])]
-    .map((number, i) => String(number).padStart([5, 14, 12, 18, 18, 31][i])).join(""));
+  console.log(
+    [
+      noise,
+      ofHundred(guessesRight(noise, TABLES)),
+      rightGuesses(rounds.slice(0, 1)),
+      rightGuesses(rounds.slice(0, 2)),
+      rightGuesses(rounds),
+      rightGuesses([fewer]),
+    ]
+      .map((number, i) => String(number).padStart([5, 14, 12, 18, 18, 31][i]))
+      .join(""),
+  );
 }
-console.log("\nWith blurred figures of the person's own desk next to one round:\n\nnoise   publish says   what came out");
+console.log(
+  "\nWith blurred figures of the person's own desk next to one round:\n\nnoise   publish says   what came out",
+);
 for (const noise of [1, 2, 5, 7, 10, 20]) {
-  console.log([noise, ofHundred(guessesRight(noise, 2 * TABLES)), rightGuesses([await noiseOf(noise, "a"), await noiseInOwn(noise)])]
-    .map((number, i) => String(number).padStart([5, 15, 16][i])).join(""));
+  console.log(
+    [
+      noise,
+      ofHundred(guessesRight(noise, 2 * TABLES)),
+      rightGuesses([await noiseOf(noise, "a"), await noiseInOwn(noise)]),
+    ]
+      .map((number, i) => String(number).padStart([5, 15, 16][i]))
+      .join(""),
+  );
 }
 console.log(`
 A restart means that a desk was missing on the closing day, and the others published the same answers again.

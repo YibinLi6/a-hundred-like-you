@@ -24,7 +24,14 @@ before(async () => {
     const { desks, bundles } = JSON.parse(read(id, "region.json"));
     const files = Object.keys(bundles).map((question) => read(id, "bundles", `${question}.bin`));
     // All 40 tables of one desk in a row: 6,325 numbers.
-    return { id, desks: desks.map((_, i) => files.flatMap((file) => numbersIn(file.subarray((file.length / desks.length) * i, (file.length / desks.length) * (i + 1))))) };
+    return {
+      id,
+      desks: desks.map((_, i) =>
+        files.flatMap((file) =>
+          numbersIn(file.subarray((file.length / desks.length) * i, (file.length / desks.length) * (i + 1))),
+        ),
+      ),
+    };
   });
 });
 
@@ -64,8 +71,13 @@ const linkToNext = (numbers) => link(numbers.slice(0, -1), numbers.slice(1));
 function looksRandom(t, what, results) {
   const middle = results.reduce((sum, value) => sum + value, 0) / results.length;
   const spread = Math.sqrt(results.reduce((sum, value) => sum + (value - middle) ** 2, 0) / (results.length - 1));
-  t.diagnostic(`${what}: ${results.length} results from ${Math.min(...results).toFixed(1)} to ${Math.max(...results).toFixed(1)}, on average ${middle.toFixed(2)}, spread ${spread.toFixed(2)}`);
-  assert.ok(results.every((value) => Math.abs(value) < FAR), `${what}: nothing stands out`);
+  t.diagnostic(
+    `${what}: ${results.length} results from ${Math.min(...results).toFixed(1)} to ${Math.max(...results).toFixed(1)}, on average ${middle.toFixed(2)}, spread ${spread.toFixed(2)}`,
+  );
+  assert.ok(
+    results.every((value) => Math.abs(value) < FAR),
+    `${what}: nothing stands out`,
+  );
   assert.ok(Math.abs(middle) < FAR / Math.sqrt(results.length), `${what}: no common drift`);
   assert.ok(Math.abs(spread - 1) < FAR / Math.sqrt(2 * results.length), `${what}: as spread out as chance makes them`);
 }
@@ -85,7 +97,10 @@ test("a region with one desk missing still looks random, whichever desk it is", 
 
 test("neither has anything to do with the counts behind it", { skip: NEEDS_DATA }, (t) => {
   // The region's real totals are the best guess anyone has at the shape of one desk's table.
-  const alone = regions.flatMap(({ desks }) => { const total = addUp(desks); return desks.map((table) => link(table, total)); });
+  const alone = regions.flatMap(({ desks }) => {
+    const total = addUp(desks);
+    return desks.map((table) => link(table, total));
+  });
   looksRandom(t, "a desk and its region's total", alone);
 });
 
@@ -93,11 +108,17 @@ test("two desks of a region, or two questions of a desk, have nothing in common"
   const neighbours = regions.flatMap(({ desks }) => desks.slice(1).map((table, i) => link(table, desks[i])));
   looksRandom(t, "a desk and the next", neighbours);
   // Two halves of the tables: if a run of random numbers were used twice, they would match.
-  looksRandom(t, "the first questions and the last", regions.flatMap(({ desks }) => desks.map((table) => link(table.slice(0, 3000), table.slice(-3000)))));
+  looksRandom(
+    t,
+    "the first questions and the last",
+    regions.flatMap(({ desks }) => desks.map((table) => link(table.slice(0, 3000), table.slice(-3000)))),
+  );
 });
 
 test("only with every desk in is the total there, and it looks nothing like random", { skip: NEEDS_DATA }, (t) => {
   const results = regions.map(({ desks }) => unevenness(addUp(desks)));
-  t.diagnostic(`the nine totals are ${Math.min(...results).toFixed(0)} to ${Math.max(...results).toFixed(0)} standard deviations from random`);
+  t.diagnostic(
+    `the nine totals are ${Math.min(...results).toFixed(0)} to ${Math.max(...results).toFixed(0)} standard deviations from random`,
+  );
   assert.ok(results.every((value) => value > 100));
 });

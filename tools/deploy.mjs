@@ -31,31 +31,45 @@ const OUT = inRoot("dist", "prod");
 const NEW_ADDRESS = 180_000; // milliseconds until a new address answers everywhere
 
 async function main() {
-  const { values } = parseArgs({ options: {
-    "dry-run": { type: "boolean", default: false },
-    check: { type: "boolean", default: false },
-    only: { type: "string", multiple: true, default: [] },
-    relay: { type: "boolean", default: false },
-    example: { type: "string" },
-  } });
-  const origins = originsOf("prod"), { example } = values;
+  const { values } = parseArgs({
+    options: {
+      "dry-run": { type: "boolean", default: false },
+      check: { type: "boolean", default: false },
+      only: { type: "string", multiple: true, default: [] },
+      relay: { type: "boolean", default: false },
+      example: { type: "string" },
+    },
+  });
+  const origins = originsOf("prod"),
+    { example } = values;
   const all = example ? theExample(example, origins) : sitesOf(origins);
   const unknown = values.only.filter((name) => !all[name]);
-  if (unknown.length > 0) throw new Error(`There is no web address called "${unknown[0]}". There are: ${Object.keys(all).join(", ")}.`);
+  if (unknown.length > 0)
+    throw new Error(`There is no web address called "${unknown[0]}". There are: ${Object.keys(all).join(", ")}.`);
 
   const some = (isMeant) => Object.fromEntries(Object.entries(all).filter(([name]) => isMeant(name)));
-  const chosen = some((name) => values.only.length === 0 || values.only.includes(name)), rest = some((name) => !chosen[name]);
+  const chosen = some((name) => values.only.length === 0 || values.only.includes(name)),
+    rest = some((name) => !chosen[name]);
   const sites = Object.entries(chosen).map(([name, origin]) => ({ name, origin }));
 
   await buildCleanly(chosen, origins, example);
-  const compare = async (patience) => report(example ? await checkExample(example, origins, patience) : await checkLive(chosen, OUT, { patience }), origins, example);
+  const compare = async (patience) =>
+    report(
+      example ? await checkExample(example, origins, patience) : await checkLive(chosen, OUT, { patience }),
+      origins,
+      example,
+    );
   if (values.check) return compare(0);
 
-  const host = new Cloudflare(OUT), { origin: relay } = new URL(origins.relay), forRelay = relayOptions(origins);
+  const host = new Cloudflare(OUT),
+    { origin: relay } = new URL(origins.relay),
+    forRelay = relayOptions(origins);
   if (values["dry-run"]) {
     await inParallel(sites, 4, (site) => host.tryOut(site));
     if (values.relay) await host.send([...forRelay, "--dry-run"], relay, inRoot("worker"));
-    return console.log(`Cloudflare's tool would take ${sites.map(({ name }) => name).join(", ")}${values.relay ? " and the relay" : ""}. This was a dry run, and nothing was sent.`);
+    return console.log(
+      `Cloudflare's tool would take ${sites.map(({ name }) => name).join(", ")}${values.relay ? " and the relay" : ""}. This was a dry run, and nothing was sent.`,
+    );
   }
   await makeSureTheRestFits(rest);
   await replaceTogether(sites, host);
@@ -70,23 +84,34 @@ async function main() {
 /** An example as main() takes our websites: { name: origin }. */
 function theExample(name, { examples }) {
   if (examples[name]) return { [name]: examples[name] };
-  throw new Error(`There is no example called "${name}" with a web address of its own. There are: ${Object.keys(examples).join(", ")}.`);
+  throw new Error(
+    `There is no example called "${name}" with a web address of its own. There are: ${Object.keys(examples).join(", ")}.`,
+  );
 }
 
 /** An example is small, so every file of it is compared. It also needs a relay that knows its address. */
 async function checkExample(name, { relay, examples: { [name]: origin } }, patience) {
   const { checked, problems } = await checkLive({ [name]: origin }, OUT, { patience, sample: 1 });
-  if (!await answersAt(relay, origin, { patience })) problems.push(`${name}: our free AI does not answer at ${origin} yet. Start this again with --relay.`);
+  if (!(await answersAt(relay, origin, { patience })))
+    problems.push(`${name}: our free AI does not answer at ${origin} yet. Start this again with --relay.`);
   return { checked, problems };
 }
 
 /** What Cloudflare's tool has to know about the relay that isn't in worker/wrangler.jsonc. */
-export const relayOptions = (origins) => ["--name", workerName(origins.relay), "--var", `ALLOWED_ORIGINS:${withFreeAi(origins)}`];
+export const relayOptions = (origins) => [
+  "--name",
+  workerName(origins.relay),
+  "--var",
+  `ALLOWED_ORIGINS:${withFreeAi(origins)}`,
+];
 
 /** With --only, the other websites stay as they are. Then they have to be of the same edition as this build. */
 async function makeSureTheRestFits(rest) {
   const others = await otherEditions(rest, OUT);
-  if (others.length > 0) throw new Error(`These websites are online in another edition than this build: ${others.join(", ")}. All of them name each other's files, so the page would leave out what doesn't fit. Start this again without --only, or with${others.map((name) => ` --only ${name}`).join("")} as well.`);
+  if (others.length > 0)
+    throw new Error(
+      `These websites are online in another edition than this build: ${others.join(", ")}. All of them name each other's files, so the page would leave out what doesn't fit. Start this again without --only, or with${others.map((name) => ` --only ${name}`).join("")} as well.`,
+    );
 }
 
 /**
@@ -97,24 +122,35 @@ async function buildCleanly(sites, origins, example) {
   if (!example) await buildDesks({ strict: true });
   const { problems } = await (example ? buildExamples : build)({ env: "prod" });
   if (problems.length > 0) throw new Error(`The build is not complete:\n${indented(problems)}`);
-  const secret = await readPrivate(), addresses = [...Object.values({ ...sitesOf(origins), ...origins.examples }), origins.relay];
+  const secret = await readPrivate(),
+    addresses = [...Object.values({ ...sitesOf(origins), ...origins.examples }), origins.relay];
   const leftovers = [];
-  for (const name of Object.keys(sites)) leftovers.push(...await leftoversIn(path.join(OUT, name), secret, addresses));
+  for (const name of Object.keys(sites))
+    leftovers.push(...(await leftoversIn(path.join(OUT, name), secret, addresses)));
   const missing = await missingIn(sites, OUT);
   const wrong = [
     ...(leftovers.length > 0 ? [`These files must not go online as they are:\n${indented(leftovers)}`] : []),
     ...(missing.length > 0 ? [`Something is still missing:\n${indented(missing)}`] : []),
   ];
   if (wrong.length > 0) throw new Error(wrong.join("\n\n"));
-  console.log(`Built: ${example ? `the example ${example}` : await sayWebsites(OUT, Object.keys(sites))}. Nothing that goes online is private, and every link between ${example ? "its" : "their"} pages leads somewhere.`);
+  console.log(
+    `Built: ${example ? `the example ${example}` : await sayWebsites(OUT, Object.keys(sites))}. Nothing that goes online is private, and every link between ${example ? "its" : "their"} pages leads somewhere.`,
+  );
 }
 
-const indented = (lines) => [...lines.slice(0, 20), ...(lines.length > 20 ? [`and ${lines.length - 20} more`] : [])].map((line) => `  ${line}`).join("\n");
+const indented = (lines) =>
+  [...lines.slice(0, 20), ...(lines.length > 20 ? [`and ${lines.length - 20} more`] : [])]
+    .map((line) => `  ${line}`)
+    .join("\n");
 
 function report({ checked, problems }, { main, examples }, example) {
   if (problems.length > 0) throw new Error(`What is online is not what was built:\n${indented(problems)}`);
-  const next = example ? `Now try it as a visitor: open ${examples[example]} and tap the question at the top.` : `Now check it as a stranger: node kit/desk.mjs verify ${main}`;
-  console.log(`${checked} files were fetched. Every one is the file we built, with the headers we asked for.\n\n${next}`);
+  const next = example
+    ? `Now try it as a visitor: open ${examples[example]} and tap the question at the top.`
+    : `Now check it as a stranger: node kit/desk.mjs verify ${main}`;
+  console.log(
+    `${checked} files were fetched. Every one is the file we built, with the headers we asked for.\n\n${next}`,
+  );
 }
 
 if (isStarted(import.meta)) {

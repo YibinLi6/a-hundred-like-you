@@ -16,7 +16,10 @@ const PAIRS = [
 ];
 
 /** Where a text has something in quotation marks: [{ start, end }]. */
-export const quotesIn = (text) => PAIRS.flatMap((pair) => [...text.matchAll(pair)].map(({ index, 0: whole }) => ({ start: index, end: index + whole.length })));
+export const quotesIn = (text) =>
+  PAIRS.flatMap((pair) =>
+    [...text.matchAll(pair)].map(({ index, 0: whole }) => ({ start: index, end: index + whole.length })),
+  );
 
 const ending = (words) => /[\s.,;:!?…。，！？]*$/u.exec(words)[0];
 

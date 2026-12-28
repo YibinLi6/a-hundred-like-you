@@ -28,7 +28,12 @@ export class Taps {
    * :param leaving: a Leaving, for what leaves this page
    */
   constructor(section, { count, partners, leaving }) {
-    this.#parts = Object.fromEntries(["status", "ask", "again", "asks", "figure", "list", "aloud"].map((name) => [name, section.querySelector(`[data-${name}]`)]));
+    this.#parts = Object.fromEntries(
+      ["status", "ask", "again", "asks", "figure", "list", "aloud"].map((name) => [
+        name,
+        section.querySelector(`[data-${name}]`),
+      ]),
+    );
     this.#count = count;
     this.#partners = partners;
     this.#leaving = leaving;
@@ -57,7 +62,8 @@ export class Taps {
     if (this.#about[name] === value) delete this.#about[name];
     else this.#about[name] = value;
     if (this.#asked?.state === "failed") this.#asked = null; // that was said, and the reader has gone on
-    const top = () => this.#button(`${name} ${value}`).getBoundingClientRect().top, before = top();
+    const top = () => this.#button(`${name} ${value}`).getBoundingClientRect().top,
+      before = top();
     this.#showAsks();
     this.#showFigure();
     this.#showList();
@@ -95,7 +101,8 @@ export class Taps {
     }
     if (isOver()) return;
     this.#showList();
-    if (asked.state === "answered") this.#parts.list.scrollIntoView({ block: "nearest", behavior: calm() ? "auto" : "smooth" });
+    if (asked.state === "answered")
+      this.#parts.list.scrollIntoView({ block: "nearest", behavior: calm() ? "auto" : "smooth" });
   }
 
   /** Asks the evidence desk for research on the goal, the way the guide does it. */
@@ -107,10 +114,15 @@ export class Taps {
       await bridge.connect();
       if (isOver()) return []; // so that nothing leaves any more
       const { cards } = await bridge.request("execute", {
-        name: "find_evidence", args: { joint: this.#question.joint, about: this.#question.name }, requestId: "1", slyData: {},
+        name: "find_evidence",
+        args: { joint: this.#question.joint, about: this.#question.name },
+        requestId: "1",
+        slyData: {},
       });
       // Only the references are used. Titles come from the cards the desk published.
-      return (await Promise.all(cards.map(({ reference }) => this.#partners.card(reference.replace(/[[\]]/g, ""))))).filter(Boolean);
+      return (
+        await Promise.all(cards.map(({ reference }) => this.#partners.card(reference.replace(/[[\]]/g, ""))))
+      ).filter(Boolean);
     } finally {
       bridge.dispose();
     }
@@ -123,22 +135,47 @@ export class Taps {
     const focused = document.activeElement?.dataset.answer;
     const { catalogue } = this.#count;
     const { nowQuestion, answers, levels, traits } = this.#question;
-    fill(this.#parts.asks, traits.map((name) => {
-      const { ask, answers: known } = catalogue.traits[name];
-      const choices = name === "now" ? levels.map((level, i) => [level, answers[i]]) : Object.entries(known);
-      return el("div", { class: `question ${name}` },
-        el("h3", { class: "t-label", id: `ask-${name}` }, name === "now" ? nowQuestion : ask),
-        el("div", { class: "switch", role: "group", "aria-labelledby": `ask-${name}` }, choices.map(([value, label]) => el("button", {
-          type: "button", "aria-pressed": String(this.#about[name] === value), dataset: { answer: `${name} ${value}` }, onClick: () => this.#tap(name, value),
-        }, label))));
-    }));
+    fill(
+      this.#parts.asks,
+      traits.map((name) => {
+        const { ask, answers: known } = catalogue.traits[name];
+        const choices = name === "now" ? levels.map((level, i) => [level, answers[i]]) : Object.entries(known);
+        return el(
+          "div",
+          { class: `question ${name}` },
+          el("h3", { class: "t-label", id: `ask-${name}` }, name === "now" ? nowQuestion : ask),
+          el(
+            "div",
+            { class: "switch", role: "group", "aria-labelledby": `ask-${name}` },
+            choices.map(([value, label]) =>
+              el(
+                "button",
+                {
+                  type: "button",
+                  "aria-pressed": String(this.#about[name] === value),
+                  dataset: { answer: `${name} ${value}` },
+                  onClick: () => this.#tap(name, value),
+                },
+                label,
+              ),
+            ),
+          ),
+        );
+      }),
+    );
     if (focused) this.#button(focused)?.focus({ preventScroll: true });
   }
 
   #showFigure() {
-    const answer = this.#count.answer(GOAL, this.#about), { number: figure, of, did, from } = sayAnswer(this.#question, answer);
+    const answer = this.#count.answer(GOAL, this.#about),
+      { number: figure, of, did, from } = sayAnswer(this.#question, answer);
     const whose = answer.chosen === "everyone" ? `${of} overall` : of; // or the first figure seems to be about people like the reader
-    fill(this.#parts.figure, el("b", { class: "t-number fact" }, figure), el("p", { class: "t-label" }, `${whose} ${did}.`), el("p", {}, from));
+    fill(
+      this.#parts.figure,
+      el("b", { class: "t-number fact" }, figure),
+      el("p", { class: "t-label" }, `${whose} ${did}.`),
+      el("p", {}, from),
+    );
     this.#news = `${figure} ${whose} ${did}.`;
   }
 
@@ -150,21 +187,34 @@ export class Taps {
     else ask.removeAttribute("aria-disabled");
     again.hidden = this.#since === Infinity;
     list.parentElement.classList.toggle("sent", sites.length > 0);
-    fill(list, sites.length === 0 ? el("li", { class: "t-title" }, "Nothing.") : sites.map((site) => this.#sayOne(site)));
+    fill(
+      list,
+      sites.length === 0 ? el("li", { class: "t-title" }, "Nothing.") : sites.map((site) => this.#sayOne(site)),
+    );
     const words = this.#sayAll(sites);
-    for (const [part, text] of [[status, words], [aloud, `${this.#news} ${words}`.trim()]]) if (part.textContent !== text) part.textContent = text; // every single file calls this
+    for (const [part, text] of [
+      [status, words],
+      [aloud, `${this.#news} ${words}`.trim()],
+    ])
+      if (part.textContent !== text) part.textContent = text; // every single file calls this
   }
 
   /** What stands above the list. It has to fit whatever is in there. */
   #sayAll(sites) {
     if (this.#asked?.state === "asking") return "Asking the evidence desk.";
     if (this.#asked?.state === "failed") return "The evidence desk can't be reached right now. Try again in a minute.";
-    const [toDesk, elsewhere] = [true, false].map((want) => sites.filter((site) => this.#isDesk(site) === want).flatMap(({ words }) => words).length);
+    const [toDesk, elsewhere] = [true, false].map(
+      (want) => sites.filter((site) => this.#isDesk(site) === want).flatMap(({ words }) => words).length,
+    );
     if (elsewhere > 0) return "Below stands what has left this page since your first tap, word for word.";
-    if (toDesk === 1) return "One message has left this page. It says what you want to do again. None of your answers is in it.";
-    if (toDesk > 1) return `${number(toDesk)} messages have left this page. Each says what you want to do again. None of your answers is in them.`;
-    if (this.#taps === 0) return "Tap your answers. The figure changes, and below stands everything that leaves this page.";
-    const isOne = this.#taps === 1, taps = isOne ? "One tap" : `${number(this.#taps)} taps`;
+    if (toDesk === 1)
+      return "One message has left this page. It says what you want to do again. None of your answers is in it.";
+    if (toDesk > 1)
+      return `${number(toDesk)} messages have left this page. Each says what you want to do again. None of your answers is in them.`;
+    if (this.#taps === 0)
+      return "Tap your answers. The figure changes, and below stands everything that leaves this page.";
+    const isOne = this.#taps === 1,
+      taps = isOne ? "One tap" : `${number(this.#taps)} taps`;
     if (sites.length === 0) return `${taps}, and nothing has left this page. Now ask another website what helps.`;
     // The reader has gone on with another part of the page since then, or the desk did not answer.
     return `${taps}. Since ${isOne ? "then" : "the first one"}, this page has asked for the files below. None of your answers is in that. Now ask another website what helps.`;
@@ -179,10 +229,16 @@ export class Taps {
   /** One line of the list: a website, and every word it was sent. */
   #sayOne(site) {
     const { host, files, words } = site;
-    const cards = this.#isDesk(site) ? this.#asked?.cards ?? [] : [];
-    return el("li", {},
+    const cards = this.#isDesk(site) ? (this.#asked?.cards ?? []) : [];
+    return el(
+      "li",
+      {},
       el("p", { class: "t-sub" }, this.#isDesk(site) ? `To ${DESK}, another website at ${host}` : `To ${host}`),
-      words.length > 0 ? words.map((text) => el("p", {}, el("code", {}, breakable(text)), ` ${text.length} characters`)) : files.map((file) => el("code", {}, file)),
-      cards.length > 0 && el("p", {}, this.#cameBack(cards), el("a", { href: this.#partners.addressOf(cards[0].ref) }, cards[0].title)));
+      words.length > 0
+        ? words.map((text) => el("p", {}, el("code", {}, breakable(text)), ` ${text.length} characters`))
+        : files.map((file) => el("code", {}, file)),
+      cards.length > 0 &&
+        el("p", {}, this.#cameBack(cards), el("a", { href: this.#partners.addressOf(cards[0].ref) }, cards[0].title)),
+    );
   }
 }

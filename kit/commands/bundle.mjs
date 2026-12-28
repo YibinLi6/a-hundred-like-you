@@ -41,8 +41,10 @@ export async function run(args) {
     "accept-same": { type: "boolean", default: false },
     smallest: {},
   });
-  const smallest = values.smallest ?? String(ENOUGH), enough = Number(smallest);
-  if (!/^\d+$/.test(smallest) || enough < 2) throw new PlainError(`--smallest is a whole number of people from 2 on, not ${shown(smallest)}.`);
+  const smallest = values.smallest ?? String(ENOUGH),
+    enough = Number(smallest);
+  if (!/^\d+$/.test(smallest) || enough < 2)
+    throw new PlainError(`--smallest is a whole number of people from 2 on, not ${shown(smallest)}.`);
   const roster = await readRoster(values.roster);
   const catalogueText = await readText(values.catalogue, "The catalogue");
   const catalogue = parseCatalogue(catalogueText);
@@ -54,7 +56,8 @@ export async function run(args) {
   await refusePrivateFiles(values.site);
   const earlier = await readLast(values, roster);
 
-  const files = new Map([["catalogue.json", toBytes(catalogueText)]]), bundles = {};
+  const files = new Map([["catalogue.json", toBytes(catalogueText)]]),
+    bundles = {};
   for (const { id } of catalogue.questions) bundles[id] = await addBundle(files, id, desks);
   const region = rosterOf(roster);
   region.desks = region.desks.map((desk, i) => ({ ...desk, sha256: desks[i].hash }));
@@ -62,12 +65,15 @@ export async function run(args) {
 
   // Look at the result as a stranger will: every signature, every table and every sum. Only then is
   // anything written. The last edition may still be in the folder, and a second try needs it to compare.
-  const inSite = folderReader(values.site), packed = async (file) => files.get(file) ?? inSite(file);
+  const inSite = folderReader(values.site),
+    packed = async (file) => files.get(file) ?? inSite(file);
   const { findings } = await checkRegion(packed);
   const wrong = findings.filter(({ ok }) => !ok);
   if (wrong.length > 0) {
     await dropList(values.site, roster);
-    throw new PlainError(`${roster.name} does not add up, so it was not packed:\n${wrong.map(({ text }) => `  ${printable(text)}`).join("\n")}\nA desk that is named here has to publish again, with this roster and this catalogue, and send its whole folder.`);
+    throw new PlainError(
+      `${roster.name} does not add up, so it was not packed:\n${wrong.map(({ text }) => `  ${printable(text)}`).join("\n")}\nA desk that is named here has to publish again, with this roster and this catalogue, and send its whole folder.`,
+    );
   }
   const { again, about } = await lookAtTotals(packed, earlier, enough);
   if (again && !values["accept-same"]) {
@@ -87,13 +93,20 @@ anybody read these answers one by one anyway? Then run this again with --accept-
   await rm(path.join(values.site, "region.json"), { force: true });
   for (const [file, bytes] of files) await writeWhole(path.join(values.site, file), bytes);
   await removeStrayBundles(path.join(values.site, "bundles"), catalogue);
-  const notes = findings.filter(({ note }) => note).map(({ text }) => `${printable(text)}\n`).join("");
+  const notes = findings
+    .filter(({ note }) => note)
+    .map(({ text }) => `${printable(text)}\n`)
+    .join("");
   console.log(`${roster.name}: packed ${desks.length} desks and ${howMany(catalogue.questions.length, "question")} into ${values.site}, and checked that they add up.
 ${notes}${again ? `\n${again}\n` : ""}${about}
-${earlier.length > 0 ? "" : `There was no last edition to compare this one with. Were these people ever counted before? Then don't
+${
+  earlier.length > 0
+    ? ""
+    : `There was no last edition to compare this one with. Were these people ever counted before? Then don't
 upload the folder yet. Run this again with --last and that edition.
 
-`}Upload the folder to any web host. If pages on other sites should read it, the host must send
+`
+}Upload the folder to any web host. If pages on other sites should read it, the host must send
 "Access-Control-Allow-Origin: *" with the .json and .bin files.
 Anyone can then check it: node desk.mjs verify <folder or web address>
 
@@ -102,7 +115,8 @@ Tell the desks that everything fits. Each of them can now delete its private key
 
 /** Takes away the list of an earlier try. It would not fit the desks' folders any more. */
 async function dropList(site, { epoch }) {
-  const file = path.join(site, "region.json"), there = await readKitFile(file, "region.json").catch(() => null);
+  const file = path.join(site, "region.json"),
+    there = await readKitFile(file, "region.json").catch(() => null);
   if (there?.epoch === epoch) await rm(file);
 }
 
@@ -113,18 +127,29 @@ async function readDesks(roster, site) {
   for (const { code, name } of roster.desks) {
     const folder = path.join(site, folderOf(code));
     try {
-      desks.push({ code, name, folder, hash: await sha256(await readBytes(path.join(folder, "desk.json"), "desk.json")) });
+      desks.push({
+        code,
+        name,
+        folder,
+        hash: await sha256(await readBytes(path.join(folder, "desk.json"), "desk.json")),
+      });
     } catch {
       missing.push(`  ${name} (${code}), expected in ${folder}`);
     }
   }
   if (missing.length === 0) return desks;
-  throw new PlainError(`Not every desk has published yet. Missing:\n${missing.join("\n")}\nThe random numbers cancel only when all desks are in, so wait for them. If one won't come, ask that desk itself whether it ever ran "publish" with this roster. Only if it never did, and deletes its private key file, can the others go on without it: with new keys and a new roster, and every desk publishes again. If it did, they must not. Whoever has its folder and the others of this round could add them up and take the new total away, and what is left is the table of that desk.`);
+  throw new PlainError(
+    `Not every desk has published yet. Missing:\n${missing.join("\n")}\nThe random numbers cancel only when all desks are in, so wait for them. If one won't come, ask that desk itself whether it ever ran "publish" with this roster. Only if it never did, and deletes its private key file, can the others go on without it: with new keys and a new roster, and every desk publishes again. If it did, they must not. Whoever has its folder and the others of this round could add them up and take the new total away, and what is left is the table of that desk.`,
+  );
 }
 
 /** One question of the whole region in one file, plus a list to tell which desk's part is wrong. */
 async function addBundle(files, question, desks) {
-  const parts = await Promise.all(desks.map(({ folder, name }) => readBytes(path.join(folder, "tables", `${question}.bin`), `The table "${question}" of ${name}`)));
+  const parts = await Promise.all(
+    desks.map(({ folder, name }) =>
+      readBytes(path.join(folder, "tables", `${question}.bin`), `The table "${question}" of ${name}`),
+    ),
+  );
   const hashes = await Promise.all(parts.map(sha256));
   const bundle = new Uint8Array(await new Blob(parts).arrayBuffer());
   const list = jsonBytes(Object.fromEntries(desks.map(({ code }, i) => [code, hashes[i]])));

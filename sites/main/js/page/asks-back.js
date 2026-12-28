@@ -17,26 +17,65 @@ export function bubble(page) {
   let isHeard = false;
   agents.askedBack.isInSight = () => element.offsetHeight > 0;
 
-  const button = (words, look, which) => el("button", { class: look, type: "button", "aria-describedby": `${which}-sends`, dataset: { careful: "" }, onClick: () => agents.askedBack.answer(which) }, words);
+  const button = (words, look, which) =>
+    el(
+      "button",
+      {
+        class: look,
+        type: "button",
+        "aria-describedby": `${which}-sends`,
+        dataset: { careful: "" },
+        onClick: () => agents.askedBack.answer(which),
+      },
+      words,
+    );
   const sends = (which, words) => el("span", { id: `${which}-sends` }, words); // whoever comes with the Tab key hears it at the button
   const out = ({ says }) => wordsOf({ request: says, says: t(says) });
-  const inTurn = (...sentences) => sentences.filter(Boolean).flatMap((sentence, i) => [i > 0 && SPACE, el("span", {}, sentence)]);
+  const inTurn = (...sentences) =>
+    sentences.filter(Boolean).flatMap((sentence, i) => [i > 0 && SPACE, el("span", {}, sentence)]);
 
   function draw() {
-    const { entry } = agents.askedBack, { question, state, isSilent } = entry.asks, { asks, yes, no, without } = QUESTIONS[question];
-    const isAt = element.contains(document.activeElement), heard = t`The recovery desk asks: ${t(asks)}`;
-    const says = state === "yes" || (state === "no" && no) ? t`Then take this card, too.` : state === "no" ? t(without) : null;
-    const whole = () => el("div", { class: "question" }, el("p", { class: "t-sub" }, t(asks)),
-      el("p", {}, inTurn(isSilent && OUT_OF_REACH.recovery, page.whose && t`Answer for your ${t(page.whose)}.`,
-        sends("yes", t`Yes sends only these words: ${out(yes)}`), sends("no", no ? t`No sends only these: ${out(no)}` : t`No sends nothing.`))),
-      el("div", { class: "row" }, button(t`Yes`, "btn small", "yes"), button(t`No`, "btn small line", "no")));
+    const { entry } = agents.askedBack,
+      { question, state, isSilent } = entry.asks,
+      { asks, yes, no, without } = QUESTIONS[question];
+    const isAt = element.contains(document.activeElement),
+      heard = t`The recovery desk asks: ${t(asks)}`;
+    const says =
+      state === "yes" || (state === "no" && no) ? t`Then take this card, too.` : state === "no" ? t(without) : null;
+    const whole = () =>
+      el(
+        "div",
+        { class: "question" },
+        el("p", { class: "t-sub" }, t(asks)),
+        el(
+          "p",
+          {},
+          inTurn(
+            isSilent && OUT_OF_REACH.recovery,
+            page.whose && t`Answer for your ${t(page.whose)}.`,
+            sends("yes", t`Yes sends only these words: ${out(yes)}`),
+            sends("no", no ? t`No sends only these: ${out(no)}` : t`No sends nothing.`),
+          ),
+        ),
+        el("div", { class: "row" }, button(t`Yes`, "btn small", "yes"), button(t`No`, "btn small line", "no")),
+      );
 
     hadDots ||= state === "open";
     element.className = `bubble ${state}`;
     label(element, "aria-label", says ?? (state === "asked" ? heard : state === "kept" ? "" : t`One moment.`));
     if (says) fill(element, el("p", { class: "t-sub" }, says));
     else if (state === "kept") fill(element, hadDots && whole(), el("p", {}, sayAskedBack(entry)));
-    else fill(element, whole(), state !== "asked" && el("p", { class: "dots", "aria-hidden": "true" }, [0, 1, 2].map(() => el("i"))));
+    else
+      fill(
+        element,
+        whole(),
+        state !== "asked" &&
+          el(
+            "p",
+            { class: "dots", "aria-hidden": "true" },
+            [0, 1, 2].map(() => el("i")),
+          ),
+      );
     if (isAt) element.focus({ preventScroll: true });
     if (state === "asked" && !isHeard) {
       isHeard = true;

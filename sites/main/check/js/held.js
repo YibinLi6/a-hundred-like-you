@@ -22,22 +22,53 @@ export class Held {
    * :param tests: how each goal went, by its id: { off_by, chance_would_leave, tenths }
    */
   constructor(part, { questions, tests }) {
-    this.#parts = Object.fromEntries(["name", "field", "told", "off", "goals", "aloud"].map((name) => [name, part.querySelector(`[data-${name}]`)]));
-    this.#goals = questions.filter(({ kind }) => kind === "goal").map((question) => ({ question, ...tests[question.id] }));
-    fill(this.#parts.goals, [["knee", "A new knee"], ["hip", "A new hip"]].map(([joint, title]) => el("div", { class: "joint" },
-      el("h3", { class: "t-sub" }, title),
-      el("div", { class: "smalls" }, this.#goals.filter(({ question }) => question.joint === joint).map((goal) => this.#small(goal))))));
+    this.#parts = Object.fromEntries(
+      ["name", "field", "told", "off", "goals", "aloud"].map((name) => [name, part.querySelector(`[data-${name}]`)]),
+    );
+    this.#goals = questions
+      .filter(({ kind }) => kind === "goal")
+      .map((question) => ({ question, ...tests[question.id] }));
+    fill(
+      this.#parts.goals,
+      [
+        ["knee", "A new knee"],
+        ["hip", "A new hip"],
+      ].map(([joint, title]) =>
+        el(
+          "div",
+          { class: "joint" },
+          el("h3", { class: "t-sub" }, title),
+          el(
+            "div",
+            { class: "smalls" },
+            this.#goals.filter(({ question }) => question.joint === joint).map((goal) => this.#small(goal)),
+          ),
+        ),
+      ),
+    );
     this.#listen();
     this.#choose(this.#goals[0]);
   }
 
   /** One goal among all the others, as a button that shows it large. */
   #small(goal) {
-    goal.button = el("button", { type: "button", "aria-pressed": "false", onClick: () => {
-      this.#choose(goal);
-      this.#parts.aloud.textContent = [this.#parts.name, this.#parts.off, this.#parts.told].map((node) => node.textContent).join(" ");
-      this.#parts.name.scrollIntoView({ block: "nearest", behavior: calm() ? "auto" : "smooth" });
-    } }, picture(goal, RADIUS.small), el("b", {}, goal.question.name), el("small", {}, `${goal.off_by.toFixed(1)} points off`));
+    goal.button = el(
+      "button",
+      {
+        type: "button",
+        "aria-pressed": "false",
+        onClick: () => {
+          this.#choose(goal);
+          this.#parts.aloud.textContent = [this.#parts.name, this.#parts.off, this.#parts.told]
+            .map((node) => node.textContent)
+            .join(" ");
+          this.#parts.name.scrollIntoView({ block: "nearest", behavior: calm() ? "auto" : "smooth" });
+        },
+      },
+      picture(goal, RADIUS.small),
+      el("b", {}, goal.question.name),
+      el("small", {}, `${goal.off_by.toFixed(1)} points off`),
+    );
     paint(goal.button, goal);
     return goal.button;
   }
@@ -63,7 +94,10 @@ export class Held {
     this.#dot = dot;
     const drawing = picture(this.#goal, RADIUS.large, dot);
     fill(field.querySelector("[data-drawing]"), drawing);
-    for (const [name, value] of [["said", said], ["happened", happened]]) {
+    for (const [name, value] of [
+      ["said", said],
+      ["happened", happened],
+    ]) {
       const tag = field.querySelector(`[data-${name}]`);
       tag.textContent = Math.round(value);
       tag.style.setProperty("--at", value);
@@ -85,7 +119,14 @@ export class Held {
     });
     field.addEventListener("keydown", (event) => {
       const last = this.#goal.tenths.length - 1;
-      const to = { ArrowRight: this.#dot + 1, ArrowUp: this.#dot + 1, ArrowLeft: this.#dot - 1, ArrowDown: this.#dot - 1, Home: 0, End: last }[event.key];
+      const to = {
+        ArrowRight: this.#dot + 1,
+        ArrowUp: this.#dot + 1,
+        ArrowLeft: this.#dot - 1,
+        ArrowDown: this.#dot - 1,
+        Home: 0,
+        End: last,
+      }[event.key];
       if (to === undefined) return;
       event.preventDefault();
       this.#look(Math.min(last, Math.max(0, to)));
@@ -96,16 +137,27 @@ export class Held {
 /** Every goal has its own colours, the ones of its scene on the main page. */
 function paint(node, { question }) {
   const { ground, ink, accent, quiet } = sceneOf(question.scene, question.id);
-  for (const [name, colour] of Object.entries({ ground, ink, accent, quiet })) node.style.setProperty(`--${name}`, colour);
+  for (const [name, colour] of Object.entries({ ground, ink, accent, quiet }))
+    node.style.setProperty(`--${name}`, colour);
 }
 
 /** Ten dots and the line on which they would lie if every figure had come true to the point. */
 function picture({ tenths }, radius, chosen) {
   const most = Math.max(...tenths.map(({ people }) => people));
   const { said, happened } = tenths[chosen] ?? {};
-  return shape("svg", { viewBox: "0 0 100 100", "aria-hidden": "true" },
+  return shape(
+    "svg",
+    { viewBox: "0 0 100 100", "aria-hidden": "true" },
     shape("path", { d: "M0 100L100 0", class: "line" }),
     ...(chosen === undefined ? [] : [shape("path", { d: `M0 ${up(happened)}H${said}V100`, class: "guide" })]),
     ...tenths.map((dot) => shape("path", { d: `M${dot.said} ${up(dot.said)}V${up(dot.happened)}`, class: "gap" })),
-    ...tenths.map((dot, i) => shape("circle", { cx: dot.said, cy: up(dot.happened), r: radius * Math.sqrt(dot.people / most), class: i === chosen ? "dot chosen" : "dot" })));
+    ...tenths.map((dot, i) =>
+      shape("circle", {
+        cx: dot.said,
+        cy: up(dot.happened),
+        r: radius * Math.sqrt(dot.people / most),
+        class: i === chosen ? "dot chosen" : "dot",
+      }),
+    ),
+  );
 }

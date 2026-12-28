@@ -7,7 +7,11 @@ import { switchOf } from "../switch.js";
 const nameOf = ({ name }) => name.replace(/^The /, "");
 
 export class Form {
-  #find; #desks; #questions; #home; #all = false;
+  #find;
+  #desks;
+  #questions;
+  #home;
+  #all = false;
 
   /**
    * :param find(name): the part's element with that data attribute
@@ -16,21 +20,53 @@ export class Form {
    * :param changed: called when the visitor chooses or writes something else
    */
   constructor(find, { count, desks, home, changed }) {
-    this.#find = find; this.#questions = count.catalogue.questions; this.#home = home;
+    this.#find = find;
+    this.#questions = count.catalogue.questions;
+    this.#home = home;
     this.#desks = [...desks].sort((a, b) => nameOf(a).localeCompare(nameOf(b)));
-    find("whose").append(switchOf({
-      label: "Whom to ask", options: [{ value: false, name: "One hospital" }, { value: true, name: "All of England" }], chosen: false,
-      pick: (all) => {
-        this.#all = all;
-        find("one").hidden = all;
-        find("all").hidden = !all;
-        changed();
-      },
-    }));
-    fill(find("whom"), count.regions.map(({ id, name }) => el("optgroup", { label: name },
-      this.#desks.filter(({ region }) => region === id).map((desk) => el("option", { value: desk.code }, `${nameOf(desk)}, ${desk.town}`)))));
-    fill(find("what"), [["knee", "A new knee"], ["hip", "A new hip"]].map(([joint, label]) => el("optgroup", { label },
-      this.#questions.filter((question) => question.joint === joint).map(({ id, name }) => el("option", { value: id }, name)))));
+    find("whose").append(
+      switchOf({
+        label: "Whom to ask",
+        options: [
+          { value: false, name: "One hospital" },
+          { value: true, name: "All of England" },
+        ],
+        chosen: false,
+        pick: (all) => {
+          this.#all = all;
+          find("one").hidden = all;
+          find("all").hidden = !all;
+          changed();
+        },
+      }),
+    );
+    fill(
+      find("whom"),
+      count.regions.map(({ id, name }) =>
+        el(
+          "optgroup",
+          { label: name },
+          this.#desks
+            .filter(({ region }) => region === id)
+            .map((desk) => el("option", { value: desk.code }, `${nameOf(desk)}, ${desk.town}`)),
+        ),
+      ),
+    );
+    fill(
+      find("what"),
+      [
+        ["knee", "A new knee"],
+        ["hip", "A new hip"],
+      ].map(([joint, label]) =>
+        el(
+          "optgroup",
+          { label },
+          this.#questions
+            .filter((question) => question.joint === joint)
+            .map(({ id, name }) => el("option", { value: id }, name)),
+        ),
+      ),
+    );
     for (const name of ["whom", "what", "words"]) find(name).addEventListener("input", changed);
   }
 

@@ -10,8 +10,12 @@ import { drawPerson } from "/shared/crowd/draw.js";
  * so is what stands in an element with data-number="example".
  */
 export async function poster(draw) {
-  const canvas = document.querySelector("canvas"), pen = canvas.getContext("2d"), width = innerWidth, height = innerHeight;
-  const facts = await (await fetch("/built/main/catalogue/facts.json")).json(), number = (name) => facts[name].value;
+  const canvas = document.querySelector("canvas"),
+    pen = canvas.getContext("2d"),
+    width = innerWidth,
+    height = innerHeight;
+  const facts = await (await fetch("/built/main/catalogue/facts.json")).json(),
+    number = (name) => facts[name].value;
   for (const place of document.querySelectorAll("[data-number]")) place.textContent = number(place.dataset.number);
   await Promise.all(["660 80px Jost", "760 80px Jost", "400 40px Atkinson"].map((font) => document.fonts.load(font)));
   canvas.width = width * devicePixelRatio;
@@ -34,14 +38,22 @@ export const scatter = (n) => Math.abs(Math.sin(n * 12.9898) * 43758.5453) % 1;
  * :param lean: how far the left end moves to the right towards the horizon, in heights of the front row
  * :return: { x, y, size, row, i } for each, from the front row's left on. Draw them from the last to the first
  */
-export function rows({ count = 100, left, right, ground, size, pitch = .27, deeper = .87, up = .2, lean = 0 }) {
+export function rows({ count = 100, left, right, ground, size, pitch = 0.27, deeper = 0.87, up = 0.2, lean = 0 }) {
   const places = [];
   for (let row = 0, y = ground; places.length < count; row++) {
-    const tall = size * deeper ** row, step = tall * pitch, start = left + (size - tall) * lean;
+    const tall = size * deeper ** row,
+      step = tall * pitch,
+      start = left + (size - tall) * lean;
     const fits = Math.min(Math.floor((right - start) / step), count - places.length);
     for (let i = 0; i < fits; i++) {
-      const aside = (scatter(row * 57 + i) - .5) * .22;
-      places.push({ x: start + (i + .5 + aside) * step, y: y - scatter(row * 31 + i * 7) * tall * .03, size: tall, row, i });
+      const aside = (scatter(row * 57 + i) - 0.5) * 0.22;
+      places.push({
+        x: start + (i + 0.5 + aside) * step,
+        y: y - scatter(row * 31 + i * 7) * tall * 0.03,
+        size: tall,
+        row,
+        i,
+      });
     }
     y -= tall * up;
   }

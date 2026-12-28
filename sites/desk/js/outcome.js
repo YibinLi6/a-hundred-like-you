@@ -15,9 +15,18 @@ export async function readJson(url) {
  */
 export async function openOutcome(base) {
   const [statement, own, catalogue] = await Promise.all([
-    readJson(new URL("desk.json", base)), readJson(new URL("own.json", base)), readJson(new URL("../catalogue/catalogue.json", base)),
+    readJson(new URL("desk.json", base)),
+    readJson(new URL("own.json", base)),
+    readJson(new URL("../catalogue/catalogue.json", base)),
   ]);
-  return { code: statement.code, name: statement.name, statement: statement.statement, url: base, catalogue, figures: own.figures };
+  return {
+    code: statement.code,
+    name: statement.name,
+    statement: statement.statement,
+    url: base,
+    catalogue,
+    figures: own.figures,
+  };
 }
 
 /**
@@ -31,14 +40,19 @@ export async function openOutcome(base) {
 export function outcomeAction({ outcome, found = () => {}, share = false, sites = {} }) {
   return {
     name: "how_did_it_go",
-    description: "Finds the figure for a question about the people operated on at this hospital: how many could do something or had a problem, or how it went overall.",
+    description:
+      "Finds the figure for a question about the people operated on at this hospital: how many could do something or had a problem, or how it went overall.",
     effect: "read",
     ...(share ? { availability: "bridge", callerOrigins: ["*"] } : {}),
     inputSchema: {
       type: "object",
       properties: {
         joint: { type: "string", enum: ["knee", "hip", "not said"], description: "knee, hip, or not said." },
-        about: { type: "string", description: "The question as you got it, word for word.", maxLength: share ? 4000 : 300 }, // as many as our other sites take
+        about: {
+          type: "string",
+          description: "The question as you got it, word for word.",
+          maxLength: share ? 4000 : 300,
+        }, // as many as our other sites take
       },
       required: ["about"],
       additionalProperties: false,
@@ -47,7 +61,10 @@ export function outcomeAction({ outcome, found = () => {}, share = false, sites 
       const [desk, { learn, tell }] = await Promise.all([outcome(), import("./answering.js")]);
       await learn(desk);
       const whom = !share ? "page" : callerOrigin === sites.main ? "main" : "others";
-      const { answer, reply } = await tell({ ...desk, joint: joint === "not said" ? undefined : joint }, about, { whom, sites });
+      const { answer, reply } = await tell({ ...desk, joint: joint === "not said" ? undefined : joint }, about, {
+        whom,
+        sites,
+      });
       found(answer);
       return reply;
     },

@@ -66,7 +66,10 @@ export class Holder {
     angles[K.nod] = blend(4, -14, up); // they look up at what they hold
     joints(this.person.body, angles, S);
     const { upper, fore } = this.person.body;
-    for (const [side, sign, first] of [[R, -1, K.armR], [L, 1, K.armL]]) {
+    for (const [side, sign, first] of [
+      [R, -1, K.armR],
+      [L, 1, K.armL],
+    ]) {
       const out = sign * (sign * hand.x - S[(side + SHOULDER) * 3]);
       const height = hand.y + S[(side + SHOULDER) * 3 + 1];
       const [above, below] = reach(upper, fore + 3.6, out, height, 1);
@@ -84,7 +87,15 @@ export class Holder {
     for (const palm of palms) {
       const inward = palm.x < middle ? 1 : -1;
       pen.beginPath();
-      pen.ellipse(palm.x + inward * blend(1.2, 0, slide) * k, palm.y - blend(0, 1.4, slide) * k, blend(2.6, 1.7, slide) * k, blend(1.7, 2.6, slide) * k, 0, 0, Math.PI * 2);
+      pen.ellipse(
+        palm.x + inward * blend(1.2, 0, slide) * k,
+        palm.y - blend(0, 1.4, slide) * k,
+        blend(2.6, 1.7, slide) * k,
+        blend(1.7, 2.6, slide) * k,
+        0,
+        0,
+        Math.PI * 2,
+      );
       pen.fill();
     }
   }

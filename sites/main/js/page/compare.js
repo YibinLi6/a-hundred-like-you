@@ -13,14 +13,22 @@ import { forWhom, fromMe } from "./wording.js";
 /** Whether the figure of people like the visitor is another one than everyone's. If their range has everyone's in it, nobody can tell. */
 export function isAnother({ answer: { steps, everyone }, step }) {
   const { share, low, high } = steps[step];
-  return Math.abs(ofHundred(share) - ofHundred(everyone.share)) > CLOSE && !(everyone.share >= low && everyone.share <= high);
+  return (
+    Math.abs(ofHundred(share) - ofHundred(everyone.share)) > CLOSE && !(everyone.share >= low && everyone.share <= high)
+  );
 }
 
 /** What this part begins with: why, or how it was at each age for whoever has told us nothing about themselves. */
 export function firstTitle(page, shown) {
-  const { answer: { steps, everyone }, step } = shown, mine = steps[step];
+  const {
+      answer: { steps, everyone },
+      step,
+    } = shown,
+    mine = steps[step];
   if (!mine) return fromMe(t`What was it at my age?`, page.whose);
-  return isAnother(shown) ? t`Why ${sayNumber(mine.share)} and not ${sayNumber(everyone.share)}?` : t`How was it for others?`;
+  return isAnother(shown)
+    ? t`Why ${sayNumber(mine.share)} and not ${sayNumber(everyone.share)}?`
+    : t`How was it for others?`;
 }
 
 /**
@@ -28,8 +36,14 @@ export function firstTitle(page, shown) {
  * Tab key say, keeps their place in the window.
  */
 export function keepingPlace(part, write) {
-  const { activeElement: at } = document, isFurther = part.nextElementSibling && at.closest(".part") !== part && Boolean(part.compareDocumentPosition(at) & Node.DOCUMENT_POSITION_FOLLOWING);
-  const mark = isFurther ? at : part.getBoundingClientRect().bottom <= 0 ? part.nextElementSibling : null, topOf = () => mark?.getBoundingClientRect().top ?? 0, top = topOf();
+  const { activeElement: at } = document,
+    isFurther =
+      part.nextElementSibling &&
+      at.closest(".part") !== part &&
+      Boolean(part.compareDocumentPosition(at) & Node.DOCUMENT_POSITION_FOLLOWING);
+  const mark = isFurther ? at : part.getBoundingClientRect().bottom <= 0 ? part.nextElementSibling : null,
+    topOf = () => mark?.getBoundingClientRect().top ?? 0,
+    top = topOf();
   write();
   if (topOf() !== top) scrollBy({ top: topOf() - top, behavior: "instant" });
 }
@@ -41,14 +55,16 @@ const FAILED = t`These figures can't be loaded right now. Check your connection.
 /** `draw` draws the whole answer anew, and `toPart` goes to one of its parts. */
 export function compare(page, { draw, toPart }) {
   const { visit } = page;
-  const title = el("h2", { class: "t-title", tabindex: "-1" }), body = el("div", { class: "compared" });
+  const title = el("h2", { class: "t-title", tabindex: "-1" }),
+    body = el("div", { class: "compared" });
   const line = el("button", { class: "unfold", type: "button", onClick: goThere }); // what a phone shows of the rows at first
   const element = el("section", { class: "part", id: "compare" }, title, line, body);
   const link = el("button", { class: "words", type: "button", onClick: goThere });
   const opened = new Set(); // the questions whose rows somebody has opened there
   let question = null; // the one that is on the stage
   let staged = null; // the other people who are on the stage: { step, said }
-  let rows = null, coming = null;
+  let rows = null,
+    coming = null;
   let led = null; // while the guide leads the visitor through the rows: what ends that
 
   /**
@@ -56,8 +72,13 @@ export function compare(page, { draw, toPart }) {
    * those can't leave a region out. So while one is missing they get this part only once the guide has counted by something else.
    */
   function hasRows({ id }) {
-    const { answer, step } = visit.shown(id), { question: asked, by, match } = visit.comparison?.open ?? {};
-    return Boolean(answer.steps[step]) || answer.regions.leftOut.length === 0 || (asked === id && Boolean(match || (by !== "why" && by !== "age")));
+    const { answer, step } = visit.shown(id),
+      { question: asked, by, match } = visit.comparison?.open ?? {};
+    return (
+      Boolean(answer.steps[step]) ||
+      answer.regions.leftOut.length === 0 ||
+      (asked === id && Boolean(match || (by !== "why" && by !== "age")))
+    );
   }
 
   /**
@@ -80,7 +101,8 @@ export function compare(page, { draw, toPart }) {
    * When the guide does that, whoever is about to write to it again keeps the cursor. And if the scene comes just now, they come with it.
    */
   function stage(group, { byGuide = false } = {}) {
-    const heading = document.getElementById("answer-title"), isAtHeading = document.activeElement === heading;
+    const heading = document.getElementById("answer-title"),
+      isAtHeading = document.activeElement === heading;
     staged = group;
     draw({ isBack: byGuide && document.documentElement.classList.contains("turning") });
     scrollTo({ top: 0, behavior: calm() ? "instant" : "smooth" });
@@ -90,11 +112,15 @@ export function compare(page, { draw, toPart }) {
   }
 
   /** Fetches what draws the rows. After a failure the next call tries again. */
-  const load = () => (coming ??= Promise.all([import("./compared.js"), visit.compared()]).then(([{ compared }]) => compared(page, { part: element, title, body, stage })));
+  const load = () =>
+    (coming ??= Promise.all([import("./compared.js"), visit.compared()]).then(([{ compared }]) =>
+      compared(page, { part: element, title, body, stage }),
+    ));
 
   /** The guide has counted again. If it was for somebody it can name, they stand on the stage, and otherwise the page goes to the rows. */
   async function bring() {
-    const { figure } = page.voice, { id } = question;
+    const { figure } = page.voice,
+      { id } = question;
     if (!rows) await show();
     if (!element.offsetParent || question.id !== id || !figure.isStill()) return;
     const group = rows?.named(question);
@@ -119,7 +145,10 @@ export function compare(page, { draw, toPart }) {
       body.removeAttribute("aria-busy");
       keepingPlace(element, () => {
         body.classList.remove("to-come");
-        fill(body, el("p", {}, FAILED, " ", el("button", { class: "words", type: "button", onClick: again }, t`Try again`)));
+        fill(
+          body,
+          el("p", {}, FAILED, " ", el("button", { class: "words", type: "button", onClick: again }, t`Try again`)),
+        );
       });
     }
     if (!isLate || body.hasAttribute("aria-busy")) return;
@@ -128,11 +157,15 @@ export function compare(page, { draw, toPart }) {
   }
 
   // Whoever is there before the rows hears that they are on their way, and then how that ended.
-  let isLate = false, silence = 0;
+  let isLate = false,
+    silence = 0;
   const isAtTitle = () => document.activeElement === title;
   title.addEventListener("focus", () => {
     clearTimeout(silence);
-    silence = setTimeout(() => tell(t`One moment.`, () => (isLate = isAtTitle() && body.hasAttribute("aria-busy"))), SILENT);
+    silence = setTimeout(
+      () => tell(t`One moment.`, () => (isLate = isAtTitle() && body.hasAttribute("aria-busy"))),
+      SILENT,
+    );
   });
 
   /** The button is gone then, so the title gets the focus. */
@@ -148,9 +181,12 @@ export function compare(page, { draw, toPart }) {
    */
   function follow({ isFirst = false } = {}) {
     if (!led || led.signal.aborted) return;
-    const bar = guide.getBoundingClientRect(), air = parseFloat(getComputedStyle(document.documentElement).fontSize), foot = (bar.height ? Math.min(bar.top, innerHeight) : innerHeight) - air;
+    const bar = guide.getBoundingClientRect(),
+      air = parseFloat(getComputedStyle(document.documentElement).fontSize),
+      foot = (bar.height ? Math.min(bar.top, innerHeight) : innerHeight) - air;
     const start = element.getBoundingClientRect().top - parseFloat(getComputedStyle(element).scrollMarginTop);
-    const end = (body.querySelector(".sets") ?? title).getBoundingClientRect().bottom - foot, own = body.querySelector('.set[aria-pressed="true"]');
+    const end = (body.querySelector(".sets") ?? title).getBoundingClientRect().bottom - foot,
+      own = body.querySelector('.set[aria-pressed="true"]');
     const by = Math.max(start, Math.min(end, own ? own.getBoundingClientRect().top : end));
     if (isFirst || by > 1) scrollBy({ top: by, behavior: calm() ? "instant" : "smooth" });
   }
@@ -160,7 +196,7 @@ export function compare(page, { draw, toPart }) {
   /** From now on the page follows the guide's words, until the visitor moves on by themselves. */
   function lead() {
     led?.abort();
-    const mine = led = new AbortController();
+    const mine = (led = new AbortController());
     for (const own of OWN_WAYS) addEventListener(own, () => mine.abort(), { passive: true, signal: mine.signal });
     follow({ isFirst: true });
   }
@@ -182,13 +218,20 @@ export function compare(page, { draw, toPart }) {
       return hasRows(one) && link;
     },
     /** Fetches the rows in good time, so that they are there when the answer is. */
-    prepare: () => load().catch(() => { coming = null; }),
+    prepare: () =>
+      load().catch(() => {
+        coming = null;
+      }),
     draw(all) {
       question = all.question;
       element.hidden = !hasRows(question);
       fold();
-      const { answer, step } = visit.shown(question.id), facts = Object.keys(answer.steps[step]?.match ?? {}).length;
-      fill(line, facts ? forWhom(t`See people who have one thing in common with you`, page.whose) : t`See it at four ages`);
+      const { answer, step } = visit.shown(question.id),
+        facts = Object.keys(answer.steps[step]?.match ?? {}).length;
+      fill(
+        line,
+        facts ? forWhom(t`See people who have one thing in common with you`, page.whose) : t`See it at four ages`,
+      );
       body.style.setProperty("--rows", facts > 1 ? facts + 2 : facts ? 2 : 4.75); // everyone, each fact, and people like the visitor. Or the ages, with two lines more below them
       if (!rows) fill(title, firstTitle(page, visit.shown(question.id)));
       if (!element.hidden) show();
@@ -201,7 +244,11 @@ export function compare(page, { draw, toPart }) {
     get back() {
       if (!staged) return null;
       const isEveryone = visit.shown(question.id).group === "everyone";
-      return el("button", { class: "words way-back", type: "button", onClick: () => stage(null) }, el("span", {}, isEveryone ? t`Back to everyone` : forWhom(t`Back to people like you`, page.whose)));
+      return el(
+        "button",
+        { class: "words way-back", type: "button", onClick: () => stage(null) },
+        el("span", {}, isEveryone ? t`Back to everyone` : forWhom(t`Back to people like you`, page.whose)),
+      );
     },
     leave() {
       staged = null;

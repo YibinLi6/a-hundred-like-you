@@ -29,7 +29,8 @@ export function hostile(part, partners) {
     try {
       cards = await partners.cards("evidence");
     } catch {
-      if (turn === asked) find("card").textContent = "The list of cards can't be reached right now. Then the page shows none.";
+      if (turn === asked)
+        find("card").textContent = "The list of cards can't be reached right now. Then the page shows none.";
     }
     if (turn !== asked) return;
     const published = (ref) => cards.find((card) => card.ref === ref);
@@ -39,7 +40,10 @@ export function hostile(part, partners) {
     // Word for word what the guide gets to read. A test holds it next to what the main page's guide reads.
     find("told").textContent = alreadyTold(sayDesk("The evidence desk", { shown }).text);
     clearTimeout(timer);
-    if (aloud) timer = setTimeout(() => { find("aloud").textContent = `The guide is told: ${find("told").textContent} Nothing goes back to the desk.`; }, PAUSE);
+    if (aloud)
+      timer = setTimeout(() => {
+        find("aloud").textContent = `The guide is told: ${find("told").textContent} Nothing goes back to the desk.`;
+      }, PAUSE);
   }
 
   box.addEventListener("input", () => show(true));
@@ -53,8 +57,12 @@ function sayCards({ named, shown, published, all }) {
   const unknown = named.filter((ref) => !published(ref));
   const tooMany = named.filter((ref) => published(ref) && !refs.includes(ref));
   return [
-    refs.length > 0 && `${list(refs)}: the page shows ${refs.length === 1 ? "this card as the desk published it" : "these cards as the desk published them"}.`,
-    unknown.length > 0 && `${list(unknown)}: not among the ${number(all)} cards the desk published, so the page shows nothing.`,
+    refs.length > 0 &&
+      `${list(refs)}: the page shows ${refs.length === 1 ? "this card as the desk published it" : "these cards as the desk published them"}.`,
+    unknown.length > 0 &&
+      `${list(unknown)}: not among the ${number(all)} cards the desk published, so the page shows nothing.`,
     tooMany.length > 0 && `${list(tooMany)}: left out, because the page takes only the first ${number(MOST)}.`,
-  ].filter(Boolean).join(" ");
+  ]
+    .filter(Boolean)
+    .join(" ");
 }

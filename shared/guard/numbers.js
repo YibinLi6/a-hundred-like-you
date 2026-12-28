@@ -14,7 +14,11 @@ export const whenNeeded = (source) => {
 };
 
 /** The source of a pattern for any of these. Longest first, so that "out of every" wins over "out of". */
-export const oneOf = (list) => `(?:${[...list].sort((a, b) => b.length - a.length).map((word) => word.replace(/ /g, "\\s+")).join("|")})`;
+export const oneOf = (list) =>
+  `(?:${[...list]
+    .sort((a, b) => b.length - a.length)
+    .map((word) => word.replace(/ /g, "\\s+"))
+    .join("|")})`;
 
 // Chinese, Japanese, Korean and Thai put no space around a number: "95人".
 const NO_SPACES = String.raw`[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\p{Script=Thai}]`;
@@ -25,7 +29,8 @@ export const DIGITS = String.raw`(?:\p{Nd}{1,3}(?:[,.'’٬ \u00a0\u202f]\p{Nd}{
 export const ARTICLE = oneOf(ALSO_ARTICLES);
 export const NUMBER = `(?:${DIGITS}|${ARTICLE})`;
 // "6 to 12", "6-12", "one or two". Turkish and Chinese need no "or".
-export const TO = "(?:\\s*[-–—到至]\\s*|\\s+(?:to|till|until|a|à|bis|and|or|y|o|ou|oder|e|i|do|la|până la|ila|veya|lub|albo|sau)\\s+)";
+export const TO =
+  "(?:\\s*[-–—到至]\\s*|\\s+(?:to|till|until|a|à|bis|and|or|y|o|ou|oder|e|i|do|la|până la|ila|veya|lub|albo|sau)\\s+)";
 export const RANGE = `(?:bir\\s+(?=2(?!\\p{Nd})))?${NUMBER}(?:${TO}${NUMBER})?`;
 export const HAN = "[〇零一二三四五六七八九十百千两兩]|\\p{Nd}";
 // A whole number in these signs. It is looked for from its first sign only: from every sign of a long
@@ -85,10 +90,15 @@ function numberAt(words, at, text) {
  * Returns { text, place(start, end) }: place says where a stretch of it stood in the original.
  */
 export function inDigits(written) {
-  const text = written.replace(SMALL_DIGITS, (digit) => digit.normalize("NFKC")).replace(/[’‘]/g, "'").replace(/[“”]/g, '"');
+  const text = written
+    .replace(SMALL_DIGITS, (digit) => digit.normalize("NFKC"))
+    .replace(/[’‘]/g, "'")
+    .replace(/[“”]/g, '"');
   const words = [...text.matchAll(TOKEN)].map(({ 0: token, index }) => {
     const word = lower(token);
-    let value = isDigit(token) ? valueOfDigits(token) ?? undefined : NUMBER_WORDS.get(word) ?? TURKISH_PARTS.get(word);
+    let value = isDigit(token)
+      ? (valueOfDigits(token) ?? undefined)
+      : (NUMBER_WORDS.get(word) ?? TURKISH_PARTS.get(word));
     if (value === undefined && IS_CUT.test(text.slice(index + token.length))) value = uncut(word);
     if (word === "on") {
       TURKISH_TEN.lastIndex = index;
@@ -143,11 +153,15 @@ const plainDigit = (char) => {
   const code = char.codePointAt(0);
   if (code >= 48 && code <= 57) return char;
   // Every script's ten digits stand in a row that starts at a multiple of 16, or 6 after one.
-  for (let zero = code; zero >= code - 9; zero -= 1) if (!isDigit(String.fromCodePoint(zero - 1))) return String(code - zero);
+  for (let zero = code; zero >= code - 9; zero -= 1)
+    if (!isDigit(String.fromCodePoint(zero - 1))) return String(code - zero);
   return char;
 };
 function valueOfDigits(written) {
-  const plain = written.replace(/\p{Nd}/gu, plainDigit).replace(/(?<=\d)[,.'’٬\s\u00a0\u202f](?=\d{3}(?!\d))/g, "").replace(/[,٫]/, ".");
+  const plain = written
+    .replace(/\p{Nd}/gu, plainDigit)
+    .replace(/(?<=\d)[,.'’٬\s\u00a0\u202f](?=\d{3}(?!\d))/g, "")
+    .replace(/[,٫]/, ".");
   return Number.isFinite(Number(plain)) ? Number(plain) : null;
 }
 
@@ -156,10 +170,16 @@ export function valueOf(text) {
   const written = String(text ?? "").trim();
   if (/^\p{Script=Han}/u.test(written)) return valueOfHan(written);
   const plain = inDigits(written).text;
-  return /^[.,٫]?\p{Nd}/u.test(plain) ? valueOfDigits(plain) : NUMBER_WORDS.get(plain) ?? null;
+  return /^[.,٫]?\p{Nd}/u.test(plain) ? valueOfDigits(plain) : (NUMBER_WORDS.get(plain) ?? null);
 }
 
 const BETWEEN = new RegExp(TO, "iu");
 const ONE_OR_TWO = /^(?:bir\s+2|一[两兩二])$/u;
 /** The one or two values of a RANGE. */
-export const valuesOf = (range) => (ONE_OR_TWO.test(range) ? [1, 2] : range.split(BETWEEN).map(valueOf).filter((value) => value !== null));
+export const valuesOf = (range) =>
+  ONE_OR_TWO.test(range)
+    ? [1, 2]
+    : range
+        .split(BETWEEN)
+        .map(valueOf)
+        .filter((value) => value !== null);

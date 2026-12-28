@@ -15,7 +15,10 @@ const KIT = fileURLToPath(new URL("../desk.mjs", import.meta.url));
  *   any, the catalogue is a path, and `ask` holds the arguments for "combine"
  * :param folder: the folder for the results, or nothing for a new temporary one
  */
-export async function play({ region, desks, catalogue, statement, ask }, folder = mkdtempSync(path.join(tmpdir(), "outcome-desks-"))) {
+export async function play(
+  { region, desks, catalogue, statement, ask },
+  folder = mkdtempSync(path.join(tmpdir(), "outcome-desks-")),
+) {
   const out = path.resolve(folder);
   console.log(`Working in ${out}`);
 
@@ -28,22 +31,55 @@ export async function play({ region, desks, catalogue, statement, ask }, folder 
   copyFileSync(catalogue, path.join(out, "catalogue.json"));
 
   const run = (args, { show = true } = {}) => {
-    console.log(`${show ? "\n" : ""}$ node desk.mjs ${args.map((arg) => (/[\s()=]/.test(arg) ? `"${arg}"` : arg)).join(" ")}${show ? "\n" : ""}`);
-    const { status } = spawnSync(process.execPath, [KIT, ...args], { stdio: ["ignore", show ? "inherit" : "ignore", "inherit"], cwd: out });
+    console.log(
+      `${show ? "\n" : ""}$ node desk.mjs ${args.map((arg) => (/[\s()=]/.test(arg) ? `"${arg}"` : arg)).join(" ")}${show ? "\n" : ""}`,
+    );
+    const { status } = spawnSync(process.execPath, [KIT, ...args], {
+      stdio: ["ignore", show ? "inherit" : "ignore", "inherit"],
+      cwd: out,
+    });
     if (status !== 0) process.exit(status ?? 1);
   };
   // What the first clinic sees is shown. The others see the same with numbers of their own.
-  const each = (argsOf) => desks.forEach((desk, i) => {
-    if (i === 1) console.log("\nThe others do the same:\n");
-    run(argsOf(desk), { show: i === 0 });
-  });
+  const each = (argsOf) =>
+    desks.forEach((desk, i) => {
+      if (i === 1) console.log("\nThe others do the same:\n");
+      run(argsOf(desk), { show: i === 0 });
+    });
 
   each(({ code, name }) => ["keys", "--code", code, "--name", name, "--out", code]);
-  run(["roster", "--region", region.id, "--name", region.name, "--catalogue", "catalogue.json", "--out", "roster.json", ...desks.map(({ code }) => `${code}/desk.public.json`)]);
+  run([
+    "roster",
+    "--region",
+    region.id,
+    "--name",
+    region.name,
+    "--catalogue",
+    "catalogue.json",
+    "--out",
+    "roster.json",
+    ...desks.map(({ code }) => `${code}/desk.public.json`),
+  ]);
   // In real life the clinics would now read this number to each other.
   const list = await listNumber(JSON.parse(readFileSync(path.join(out, "roster.json"), "utf8")));
-  each(({ code, words }) => ["publish", "--private", `${code}/desk.private.json`, "--roster", "roster.json", "--catalogue", "catalogue.json",
-    "--answers", `${code}/answers.csv`, ...(words ? ["--words", `${code}/words.json`] : []), "--site", "site", "--list", list, "--statement", statement]);
+  each(({ code, words }) => [
+    "publish",
+    "--private",
+    `${code}/desk.private.json`,
+    "--roster",
+    "roster.json",
+    "--catalogue",
+    "catalogue.json",
+    "--answers",
+    `${code}/answers.csv`,
+    ...(words ? ["--words", `${code}/words.json`] : []),
+    "--site",
+    "site",
+    "--list",
+    list,
+    "--statement",
+    statement,
+  ]);
   run(["bundle", "--roster", "roster.json", "--catalogue", "catalogue.json", "--site", "site"]);
   run(["verify", "site"]);
   run(["combine", "site", ...ask]);

@@ -17,7 +17,12 @@ async function named(t, files) {
   }
   await preload(folder);
   const pages = Object.keys(files).filter((file) => file.endsWith(".html"));
-  return { folder, pages: Object.fromEntries(await Promise.all(pages.map(async (file) => [file, await readFile(path.join(folder, file), "utf8")]))) };
+  return {
+    folder,
+    pages: Object.fromEntries(
+      await Promise.all(pages.map(async (file) => [file, await readFile(path.join(folder, file), "utf8")])),
+    ),
+  };
 }
 
 const link = (file) => `<link rel="modulepreload" href="${file}">`;
@@ -33,13 +38,17 @@ test("a page names everything its script imports, in the order in which a browse
     "f.js": "",
   });
   const names = ["js/a.js", "ui/b.js", "js/c.js", "js/deep/e.js", "f.js"];
-  assert.equal(pages["index.html"], `<head>\n<script type="module" src="js/main.js"></script>\n${names.map(link).join("\n")}\n</head>`);
+  assert.equal(
+    pages["index.html"],
+    `<head>\n<script type="module" src="js/main.js"></script>\n${names.map(link).join("\n")}\n</head>`,
+  );
 });
 
 test("what is loaded later, or only looks like an import, is not named", async (t) => {
   const { pages } = await named(t, {
     "index.html": '<script type="module" src="main.js"></script>',
-    "main.js": 'const later = () => import("./later.js");\n// import "./never.js";\nconst text = "say import";\n  import { a } from "./a.js";\n',
+    "main.js":
+      'const later = () => import("./later.js");\n// import "./never.js";\nconst text = "say import";\n  import { a } from "./a.js";\n',
     "a.js": 'const importance = "./never.js";\nexport const from = "./never.js";\n',
   });
   assert.equal(pages["index.html"], `<script type="module" src="main.js"></script>\n${link("a.js")}`);
@@ -55,13 +64,31 @@ test("scripts that the page names itself bring their own files, and no file is n
     "more.js": 'import "./main.js";\n',
   };
   const { folder, pages } = await named(t, files);
-  assert.equal(pages["index.html"], `<script type="module" async src="early.js"></script>\n<template>${link("rest.js")}\n${link("more.js")}</template>\n<script type="module" src="main.js"></script>\n${link("shared.js")}`);
+  assert.equal(
+    pages["index.html"],
+    `<script type="module" async src="early.js"></script>\n<template>${link("rest.js")}\n${link("more.js")}</template>\n<script type="module" src="main.js"></script>\n${link("shared.js")}`,
+  );
   await preload(folder);
-  assert.equal(await readFile(path.join(folder, "index.html"), "utf8"), pages["index.html"], "a second time changes nothing");
+  assert.equal(
+    await readFile(path.join(folder, "index.html"), "utf8"),
+    pages["index.html"],
+    "a second time changes nothing",
+  );
 });
 
 test("names lead from the page's own folder, and pages that aren't ours stay as they are", async (t) => {
-  const script = '<script type="module" src="../js/desk.js"></script>', theirs = '<script type="module" src="../../js/desk.js"></script>';
-  const { pages } = await named(t, { "r1h/index.html": script, "r1h/bridge/action-bridge.html": theirs, "sources.html": "<p>No script.</p>", "js/desk.js": 'import "./line.js";\n', "js/line.js": "" });
-  assert.deepEqual(pages, { "r1h/index.html": `${script}\n${link("../js/line.js")}`, "r1h/bridge/action-bridge.html": theirs, "sources.html": "<p>No script.</p>" });
+  const script = '<script type="module" src="../js/desk.js"></script>',
+    theirs = '<script type="module" src="../../js/desk.js"></script>';
+  const { pages } = await named(t, {
+    "r1h/index.html": script,
+    "r1h/bridge/action-bridge.html": theirs,
+    "sources.html": "<p>No script.</p>",
+    "js/desk.js": 'import "./line.js";\n',
+    "js/line.js": "",
+  });
+  assert.deepEqual(pages, {
+    "r1h/index.html": `${script}\n${link("../js/line.js")}`,
+    "r1h/bridge/action-bridge.html": theirs,
+    "sources.html": "<p>No script.</p>",
+  });
 });

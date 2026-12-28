@@ -18,7 +18,8 @@ const MOST_IN_CELL = 32_767;
  */
 export function rowsToCount(catalogue, sheet, code) {
   const { column, keep, deskColumn } = catalogue.rows ?? {};
-  let { rows } = sheet, leftOut = [];
+  let { rows } = sheet,
+    leftOut = [];
   if (column) {
     const at = positionOf(sheet, column);
     rows = rows.filter((row) => keep.includes(row[at]));
@@ -29,7 +30,9 @@ export function rowsToCount(catalogue, sheet, code) {
     const at = positionOf(sheet, deskColumn);
     const strangers = rows.filter((row) => row[at] !== code);
     if (strangers.length > 0) {
-      throw new PlainError(`${strangers.length} rows of ${sheet.name} belong to other desks, such as "${strangers[0][at]}". A desk counts only its own answers: give ${code} a file with nothing else in it.`);
+      throw new PlainError(
+        `${strangers.length} rows of ${sheet.name} belong to other desks, such as "${strangers[0][at]}". A desk counts only its own answers: give ${code} a file with nothing else in it.`,
+      );
     }
   }
   return { ...sheet, rows, leftOut };
@@ -51,7 +54,10 @@ export function tally(catalogue, question, sheets) {
     }
   }
   const most = mostIn(counts);
-  if (most > MOST_IN_CELL) throw new PlainError(`${areAlike(most, question)} A table has room for ${inEnglish(MOST_IN_CELL)} such people. ${SPREAD}`);
+  if (most > MOST_IN_CELL)
+    throw new PlainError(
+      `${areAlike(most, question)} A table has room for ${inEnglish(MOST_IN_CELL)} such people. ${SPREAD}`,
+    );
   return counts;
 }
 
@@ -63,7 +69,9 @@ export function tally(catalogue, question, sheets) {
  * :param roster: the region's list of desks
  */
 export function noRoomFor(question, counts, roster) {
-  const most = mostIn(counts), room = roomInTotal(roster), share = Math.floor(room / roster.desks.length);
+  const most = mostIn(counts),
+    room = roomInTotal(roster),
+    share = Math.floor(room / roster.desks.length);
   if (most <= share) return null;
   return `${areAlike(most, question)} The total of a region has room for ${inEnglish(room)} such people, so each of ${roster.desks.length} desks has room for ${inEnglish(share)}. A larger total can start again at 0 and look like a small number, and nobody would notice. ${SPREAD}`;
 }
@@ -89,7 +97,9 @@ function binReader(trait, question, sheet) {
   }
   // A trait without a column of its own is the same question, asked before treatment.
   const at = positionOf(sheet, trait.column ?? question.before);
-  const binOfValue = new Map(Object.entries(valuesOf(trait)).flatMap(([bin, values]) => values.map((value) => [value, bins.indexOf(bin)])));
+  const binOfValue = new Map(
+    Object.entries(valuesOf(trait)).flatMap(([bin, values]) => values.map((value) => [value, bins.indexOf(bin)])),
+  );
   const unanswered = bins.indexOf("?");
   return (row) => binOfValue.get(row[at]) ?? unanswered;
 }

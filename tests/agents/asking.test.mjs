@@ -9,8 +9,21 @@ const { asksOpenly, isQuestion } = await load("shared/agents/questions.js");
 const { toldIn } = await load("shared/agents/words.js");
 
 const ASKS = {
-  en: ["how long does it take", "front crawl ok", "a numb patch beside the scar, normal", "forgot to take my tablet", "I don't know when I may drive", "physio or exercises at home, which is better", "it still puffs up, is that normal"],
-  es: ["cuanto tiempo tarda en curarse", "puedo dormir de lado", "tengo que llevar algo al hospital", "es normal que se hinche"],
+  en: [
+    "how long does it take",
+    "front crawl ok",
+    "a numb patch beside the scar, normal",
+    "forgot to take my tablet",
+    "I don't know when I may drive",
+    "physio or exercises at home, which is better",
+    "it still puffs up, is that normal",
+  ],
+  es: [
+    "cuanto tiempo tarda en curarse",
+    "puedo dormir de lado",
+    "tengo que llevar algo al hospital",
+    "es normal que se hinche",
+  ],
   fr: ["combien de temps ça dure", "quand est-ce que je peux conduire", "c'est normal que ça gonfle"],
   de: ["wann darf ich baden", "darf ich auf der Seite schlafen"],
   it: ["quando posso fare la doccia", "posso dormire su un fianco", "devo portare qualcosa in ospedale"],
@@ -43,17 +56,21 @@ const A_DUTY = {
   ro: ["Trebuie să conduc la serviciu."],
 };
 
-for (const [code, sentences] of Object.entries(ASKS)) test(`a question without its mark is one: ${code}`, () => {
-  for (const sentence of sentences) assert.equal(isQuestion(sentence), true, sentence);
-});
+for (const [code, sentences] of Object.entries(ASKS))
+  test(`a question without its mark is one: ${code}`, () => {
+    for (const sentence of sentences) assert.equal(isQuestion(sentence), true, sentence);
+  });
 
-for (const [code, sentences] of Object.entries(TELLS)) test(`a remark that begins alike is none: ${code}`, () => {
-  for (const sentence of [...sentences, ...sentences.map((one) => `${one}${code === "zh" ? "。" : "."}`)]) assert.equal(asksOpenly(sentence), false, sentence);
-});
+for (const [code, sentences] of Object.entries(TELLS))
+  test(`a remark that begins alike is none: ${code}`, () => {
+    for (const sentence of [...sentences, ...sentences.map((one) => `${one}${code === "zh" ? "。" : "."}`)])
+      assert.equal(asksOpenly(sentence), false, sentence);
+  });
 
-for (const [code, sentences] of Object.entries(A_DUTY)) test(`a duty with a full stop is told, and with a question mark it is asked: ${code}`, () => {
-  for (const sentence of sentences) {
-    assert.deepEqual(toldIn(sentence), [sentence]);
-    assert.equal(asksOpenly(sentence.replace(/\.$/, "?")), true, sentence);
-  }
-});
+for (const [code, sentences] of Object.entries(A_DUTY))
+  test(`a duty with a full stop is told, and with a question mark it is asked: ${code}`, () => {
+    for (const sentence of sentences) {
+      assert.deepEqual(toldIn(sentence), [sentence]);
+      assert.equal(asksOpenly(sentence.replace(/\.$/, "?")), true, sentence);
+    }
+  });

@@ -30,11 +30,19 @@ export function record() {
     let list = "";
     for (const command of commands()) {
       const started = performance.now();
-      const { stdout, stderr } = spawnSync(process.execPath, words(command.replace("LIST NUMBER", list)).slice(1), { cwd: home, env: quiet(), encoding: "utf8" });
+      const { stdout, stderr } = spawnSync(process.execPath, words(command.replace("LIST NUMBER", list)).slice(1), {
+        cwd: home,
+        env: quiet(),
+        encoding: "utf8",
+      });
       const seconds = (performance.now() - started) / 1000;
       list = stdout.match(/^List number: (.+)$/m)?.[1].trim() ?? list;
       const step = Object.keys(STEPS).find((name) => STEPS[name](command));
-      steps[step] ??= { command: command.replace("LIST NUMBER", list), output: tidy(stdout + stderr), seconds: Number(seconds.toFixed(2)) };
+      steps[step] ??= {
+        command: command.replace("LIST NUMBER", list),
+        output: tidy(stdout + stderr),
+        seconds: Number(seconds.toFixed(2)),
+      };
     }
     return Object.fromEntries(Object.keys(STEPS).map((name) => [name, steps[name]]));
   } finally {
@@ -45,7 +53,9 @@ export function record() {
 /** The README's commands, and the one that its third step describes in words: publish without --list. */
 function commands() {
   const readme = readFileSync(path.join(KIT, "README.md"), "utf8");
-  const all = [...readme.matchAll(/^```sh\n([\s\S]*?)^```/gm)].flatMap(([, block]) => block.trim().split("\n")).filter((command) => command.includes("desk.mjs"));
+  const all = [...readme.matchAll(/^```sh\n([\s\S]*?)^```/gm)]
+    .flatMap(([, block]) => block.trim().split("\n"))
+    .filter((command) => command.includes("desk.mjs"));
   const first = all.findIndex((command) => command.includes(" publish "));
   return all.toSpliced(first, 0, all[first].replace(/ --list ".*"/, ""));
 }

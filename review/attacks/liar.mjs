@@ -14,7 +14,9 @@
 import { layoutOf } from "../../kit/lib/layout.js";
 import { minus, Region, sum, tenHospitals } from "./region.mjs";
 
-const ten = tenHospitals(), liar = ten.at(-1), WORST_OFF = "4";
+const ten = tenHospitals(),
+  liar = ten.at(-1),
+  WORST_OFF = "4";
 
 /** The same people, all with the best answer. */
 function perfect(total, { levels, counted: [best] }) {
@@ -26,9 +28,16 @@ function perfect(total, { levels, counted: [best] }) {
 
 /** Everybody who was worst off before has the best answer, and just as many others have the worst one instead. */
 function moved(total, layout, isWorstOff) {
-  const { levels, counted: [best] } = layout, worst = levels.length - 1, all = perfect(total, layout);
+  const {
+      levels,
+      counted: [best],
+    } = layout,
+    worst = levels.length - 1,
+    all = perfect(total, layout);
   const wanted = total.map((people, cell) => (isWorstOff(cell) ? all[cell] : people));
-  let owed = sum(wanted.filter((_, cell) => cell % levels.length === best)) - sum(total.filter((_, cell) => cell % levels.length === best));
+  let owed =
+    sum(wanted.filter((_, cell) => cell % levels.length === best)) -
+    sum(total.filter((_, cell) => cell % levels.length === best));
   for (let cell = best; cell < wanted.length; cell += levels.length) {
     const taken = isWorstOff(cell) ? 0 : Math.min(owed, wanted[cell]);
     wanted[cell] -= taken;
@@ -41,17 +50,34 @@ function moved(total, layout, isWorstOff) {
 for (const [what, lie, more] of [
   ["1. No desk gives figures of its own, as the kit advises. The last one makes everything perfect.", perfect, []],
   ["2. The same, but all desks also give figures of their own.", perfect, ["--own-figures", "--records-are-public"]],
-  ["3. All desks give figures of their own. The last one only moves the good results.", moved, ["--own-figures", "--records-are-public"]],
+  [
+    "3. All desks give figures of their own. The last one only moves the good results.",
+    moved,
+    ["--own-figures", "--records-are-public"],
+  ],
 ]) {
   const region = new Region();
   await region.publish("only", ten, { more });
   region.bundle("only");
-  const answers = () => region.must("combine", "site-only", "--question", "leisure", "--with", `now=${WORST_OFF}`).trim().split("\n").slice(-2).map((line) => line.trim()).join("\n            ");
-  const honest = answers(), tables = {};
+  const answers = () =>
+    region
+      .must("combine", "site-only", "--question", "leisure", "--with", `now=${WORST_OFF}`)
+      .trim()
+      .split("\n")
+      .slice(-2)
+      .map((line) => line.trim())
+      .join("\n            ");
+  const honest = answers(),
+    tables = {};
   for (const question of region.catalogue.questions) {
     // What the nine others have together, before anybody else can know it, and what is missing to the lie.
-    const others = await region.others("only", liar.code, question.id), total = region.addUp("only", question.id);
-    const wanted = lie(total, layoutOf(region.catalogue, question), (cell) => region.cell(question.id, cell).now === WORST_OFF);
+    const others = await region.others("only", liar.code, question.id),
+      total = region.addUp("only", question.id);
+    const wanted = lie(
+      total,
+      layoutOf(region.catalogue, question),
+      (cell) => region.cell(question.id, cell).now === WORST_OFF,
+    );
     tables[question.id] = await region.hide("only", liar.code, question.id, minus(wanted, others));
   }
   await region.sign("only", liar.code, tables);
@@ -60,4 +86,6 @@ for (const [what, lie, more] of [
   if (packed.status === 0) console.log(`  lied:     ${answers()}\n  verify:   ${region.verdict("site-only")}\n`);
   else console.log(`  "bundle" refuses:\n${packed.said.trim().split("\n").slice(1, -1).join("\n")}\n`);
 }
-console.log(`The liar, ${liar.code}, has ${liar.lines.length} of ${sum(ten.map(({ lines }) => lines.length)).toLocaleString("en-GB")} patients.`);
+console.log(
+  `The liar, ${liar.code}, has ${liar.lines.length} of ${sum(ten.map(({ lines }) => lines.length)).toLocaleString("en-GB")} patients.`,
+);

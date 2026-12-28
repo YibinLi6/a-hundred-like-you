@@ -39,10 +39,18 @@ class Element {
 
 /** The document in a text of HTML that closes everything it opens. */
 export function parsed(html) {
-  const root = new Element("document", new Map()), open = [root];
-  for (const [whole, name, attributes, end] of html.matchAll(/<!--[\s\S]*?-->|<![^>]*>|<([a-z][\w-]*)((?:\s+[\w:-]+(?:="[^"]*")?)*)\s*>|<\/([a-z][\w-]*)>|[^<]+/g)) {
+  const root = new Element("document", new Map()),
+    open = [root];
+  for (const [whole, name, attributes, end] of html.matchAll(
+    /<!--[\s\S]*?-->|<![^>]*>|<([a-z][\w-]*)((?:\s+[\w:-]+(?:="[^"]*")?)*)\s*>|<\/([a-z][\w-]*)>|[^<]+/g,
+  )) {
     if (name) {
-      const element = new Element(name, new Map([...attributes.matchAll(/([\w:-]+)(?:="([^"]*)")?/g)].map(([, key, value = ""]) => [key, decoded(value)])));
+      const element = new Element(
+        name,
+        new Map(
+          [...attributes.matchAll(/([\w:-]+)(?:="([^"]*)")?/g)].map(([, key, value = ""]) => [key, decoded(value)]),
+        ),
+      );
       open.at(-1).childNodes.push(element);
       if (!EMPTY.has(name)) open.push(element);
     } else if (end) {

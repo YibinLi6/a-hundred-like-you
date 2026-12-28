@@ -5,7 +5,8 @@
  */
 export const NARROW = new EventTarget();
 
-const query = matchMedia("(max-width: 62rem)"), paper = matchMedia("print");
+const query = matchMedia("(max-width: 62rem)"),
+  paper = matchMedia("print");
 NARROW.matches = query.matches;
 query.addEventListener("change", () => {
   if (paper.matches || query.matches === NARROW.matches) return; // a sheet of paper is narrow, too, but the window has stayed as it was
@@ -19,4 +20,6 @@ addEventListener("beforeprint", () => {
   opened = [...document.querySelectorAll("#answer details:not([open])")];
   for (const one of opened) one.open = true;
 });
-addEventListener("afterprint", () => { for (const one of opened) one.open = false; });
+addEventListener("afterprint", () => {
+  for (const one of opened) one.open = false;
+});

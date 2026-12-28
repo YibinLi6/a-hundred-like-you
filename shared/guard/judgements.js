@@ -40,14 +40,19 @@ function keptFromCalling([sentence, next = "", last = ""], { unable, sign, alarm
   const read = (text) => inClauses(text).replace(unable, hide);
   const calls = (text) => callsForHelp(read(text).replace(needless, "~").replace(uncall, "~"));
   const own = read(sentence);
-  const isCalled = () => calls(sentence) || calls(next) || (own.search(sign) < 0 && own.search(alarm) < 0 && calls(last));
+  const isCalled = () =>
+    calls(sentence) || calls(next) || (own.search(sign) < 0 && own.search(alarm) < 0 && calls(last));
   return own.match(needless)?.[0] ?? (isCalled() ? undefined : own.match(uncall)?.[0]);
 }
 
 /** Whether a clause tells somebody to call for help, and nothing that keeps them from it. */
 export function isACall(clause) {
   const read = inClauses(clause);
-  return callsForHelp(clause) && rulesFor(clause).some(({ judged }) => read.search(judged.calling) >= 0) && !findJudgements(clause).some(({ kind }) => kind === "calm");
+  return (
+    callsForHelp(clause) &&
+    rulesFor(clause).some(({ judged }) => read.search(judged.calling) >= 0) &&
+    !findJudgements(clause).some(({ kind }) => kind === "calm")
+  );
 }
 
 /** Whoever wrote them: [{ start, end, kind: "calm", "odds", "likely", "praise" or "compare", key }]. */
@@ -64,13 +69,18 @@ export function findJudgements(text) {
       const first = (line) => left.match(judged[line])?.[0];
       const isSign = () => read.search(judged.alarm) >= 0 || (read.search(judged.sign) >= 0 && !callsForHelp(sentence));
       const found = {
-        calm: first("soothe") ?? keptFromCalling([sentence, all[at + 1]?.[0], all[at - 1]?.[0]], judged) ?? (isSign() ? first("calm") : undefined),
+        calm:
+          first("soothe") ??
+          keptFromCalling([sentence, all[at + 1]?.[0], all[at - 1]?.[0]], judged) ??
+          (isSign() ? first("calm") : undefined),
         odds: first("odds"),
         likely: first("likely"),
         praise: first("than") ?? (left.search(judged.place) >= 0 ? first("good") : undefined),
         compare: first("outdo") ?? (left.search(judged.sort) >= 0 ? first("more") : undefined),
       };
-      return Object.entries(found).flatMap(([kind, made]) => (made ? [{ start, end, kind, key: `${kind}:${made}` }] : []));
+      return Object.entries(found).flatMap(([kind, made]) =>
+        made ? [{ start, end, kind, key: `${kind}:${made}` }] : [],
+      );
     });
   });
 }

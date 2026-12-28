@@ -10,7 +10,11 @@ const PATIENCE = 100_000;
  * :param device: the window or the phone, as Playwright takes it
  * :param prepare: does something with the page before it is opened
  */
-export async function openCaller(browser, address, { device = { viewport: { width: 1200, height: 1000 } }, prepare = () => {} } = {}) {
+export async function openCaller(
+  browser,
+  address,
+  { device = { viewport: { width: 1200, height: 1000 } }, prepare = () => {} } = {},
+) {
   const context = await browser.newContext(device);
   const page = await context.newPage();
   const problems = [];
@@ -43,23 +47,38 @@ export async function ask({ page }, text, { consent = "allow", patience = PATIEN
   }
   const cards = [];
   for (;;) {
-    const state = await page.waitForFunction((from) => {
-      const added = [...document.querySelectorAll("#ns-msgs > *")].slice(from);
-      if (added.some((element) => element.querySelector(".ns-consent-actions button"))) return "card";
-      return added.length > 1 && !document.querySelector("[data-turn-active=true]") ? "done" : null;
-    }, known, { timeout: patience, polling: 100 });
-    if (await state.jsonValue() === "done") break;
+    const state = await page.waitForFunction(
+      (from) => {
+        const added = [...document.querySelectorAll("#ns-msgs > *")].slice(from);
+        if (added.some((element) => element.querySelector(".ns-consent-actions button"))) return "card";
+        return added.length > 1 && !document.querySelector("[data-turn-active=true]") ? "done" : null;
+      },
+      known,
+      { timeout: patience, polling: 100 },
+    );
+    if ((await state.jsonValue()) === "done") break;
     const card = page.locator("#ns-msgs .ns-consent:has(.ns-consent-actions)").last();
-    cards.push({ title: await card.locator(".ns-consent-title").innerText(), request: await card.locator(".ns-consent-req").innerText().catch(() => "") });
+    cards.push({
+      title: await card.locator(".ns-consent-title").innerText(),
+      request: await card
+        .locator(".ns-consent-req")
+        .innerText()
+        .catch(() => ""),
+    });
     await card.locator(`button[data-d="${consent}"]`).click();
   }
   const seconds = (Date.now() - started) / 1000;
   const answer = await page.evaluate((from) => {
-    const added = [...document.querySelectorAll("#ns-msgs > *")].slice(from).filter((element) => element.matches(".ns-msg.bot:not(.ns-consent)"));
+    const added = [...document.querySelectorAll("#ns-msgs > *")]
+      .slice(from)
+      .filter((element) => element.matches(".ns-msg.bot:not(.ns-consent)"));
     const note = added.find((element) => element.matches(".ns-private-note"));
     const spoken = added.filter((element) => element !== note);
     return {
-      text: spoken.map((element) => element.innerText).join("\n").trim(),
+      text: spoken
+        .map((element) => element.innerText)
+        .join("\n")
+        .trim(),
       links: spoken.flatMap((element) => [...element.querySelectorAll("a")].map((link) => link.href)),
       note: note?.querySelector(".ns-private-value")?.textContent ?? null,
     };
@@ -75,9 +94,17 @@ export async function noteModelCalls({ page }, router) {
   const calls = [];
   await page.route(`${router}/chat/completions`, async (route) => {
     const body = route.request().postDataJSON();
-    const response = await route.fetch({ timeout: PATIENCE, postData: JSON.stringify({ ...body, stream_options: { include_usage: true } }) });
+    const response = await route.fetch({
+      timeout: PATIENCE,
+      postData: JSON.stringify({ ...body, stream_options: { include_usage: true } }),
+    });
     const answer = await response.text();
-    calls.push({ system: body.messages[0].content, messages: body.messages.slice(1), tools: (body.tools || []).map((tool) => tool.function.name), ...readStream(answer) });
+    calls.push({
+      system: body.messages[0].content,
+      messages: body.messages.slice(1),
+      tools: (body.tools || []).map((tool) => tool.function.name),
+      ...readStream(answer),
+    });
     await route.fulfill({ response, body: answer });
   });
   return calls;

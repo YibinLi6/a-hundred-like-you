@@ -6,7 +6,9 @@ import { unfold } from "./fold.js";
 
 const byId = (id) => document.getElementById(id);
 const isShown = (card) => card.offsetParent !== null;
-const tick = (...ids) => { for (const id of ids) byId(id).checked = true; };
+const tick = (...ids) => {
+  for (const id of ids) byId(id).checked = true;
+};
 
 /** Says to a screen reader how many cards a choice leaves. */
 export function countCards() {

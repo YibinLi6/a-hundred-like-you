@@ -21,7 +21,10 @@ test("a comment that has its lines to itself becomes as many empty lines", () =>
 
 test("what only looks like a comment stays: in strings, templates and patterns", () => {
   assert.deepEqual(comments('const a = "// no", b = \'/* no */\', c = "\\"// no";'), []);
-  assert.deepEqual(comments("const a = `\n// no\n${ b ? `// no ${ { c } /* yes */ }` : 1 }\n/* no */`; // yes"), ["/* yes */", "// yes"]);
+  assert.deepEqual(comments("const a = `\n// no\n${ b ? `// no ${ { c } /* yes */ }` : 1 }\n/* no */`; // yes"), [
+    "/* yes */",
+    "// yes",
+  ]);
   assert.deepEqual(comments("const a = /[/*]\\/\\/ no/.test(b) || c / 2 / d; // yes"), ["// yes"]);
   assert.deepEqual(comments("return /'\"`/; // yes"), ["// yes"]);
   const template = "const text = `\n// Written into the page.\n`;\n";
@@ -34,34 +37,61 @@ test("the terms under which a file may be used stay", () => {
 });
 
 test("in a style the same goes for /* */, and an address in it is no comment", () => {
-  const style = "/* The page. */\n.a { color: red; } /* why */\n  /* Two\n     lines. */\n.b { background: url(https://example.org/b.png); }\n";
-  assert.equal(withoutComments(style, { isStyle: true }), "\n.a { color: red; } /* why */\n\n\n.b { background: url(https://example.org/b.png); }\n");
+  const style =
+    "/* The page. */\n.a { color: red; } /* why */\n  /* Two\n     lines. */\n.b { background: url(https://example.org/b.png); }\n";
+  assert.equal(
+    withoutComments(style, { isStyle: true }),
+    "\n.a { color: red; } /* why */\n\n\n.b { background: url(https://example.org/b.png); }\n",
+  );
 });
 
 test("in a built website the runtime, the kit and the scripts of Check our work keep their comments", async (t) => {
-  const folder = mkdtempSync(path.join(tmpdir(), "comments-")), code = "// Why.\nlet a;\n";
+  const folder = mkdtempSync(path.join(tmpdir(), "comments-")),
+    code = "// Why.\nlet a;\n";
   t.after(() => rmSync(folder, { recursive: true }));
-  const files = { "js/a.js": "\nlet a;\n", "guard/languages/a.js": "\nlet a;\n", "count/count.js": "\nlet a;\n", "count/compare.js": code, "kit/lib/a.js": code, "check/js/a.js": code, "runtime/a.js": code, "js/a.json": code };
+  const files = {
+    "js/a.js": "\nlet a;\n",
+    "guard/languages/a.js": "\nlet a;\n",
+    "count/count.js": "\nlet a;\n",
+    "count/compare.js": code,
+    "kit/lib/a.js": code,
+    "check/js/a.js": code,
+    "runtime/a.js": code,
+    "js/a.json": code,
+  };
   for (const file of Object.keys(files)) {
     mkdirSync(path.join(folder, path.dirname(file)), { recursive: true });
     writeFileSync(path.join(folder, file), code);
   }
   await emptyComments(folder);
-  assert.deepEqual(Object.fromEntries(Object.keys(files).map((file) => [file, readFileSync(path.join(folder, file), "utf8")])), files);
+  assert.deepEqual(
+    Object.fromEntries(Object.keys(files).map((file) => [file, readFileSync(path.join(folder, file), "utf8")])),
+    files,
+  );
   writeFileSync(path.join(folder, "js", "a.js"), "const a = `never ends");
   await assert.rejects(emptyComments(folder), /a\.js: a template that never ends/);
 });
 
 test("a script that a page asks somebody to read keeps its comments", () => {
-  const links = ["", "check/", "kit/"].flatMap((page) => [...readFileSync(inRoot("sites", "main", page, "index.html"), "utf8").matchAll(/<a [^>]*href="(?!https?:)([^"#]+\.m?js)"/g)]
-    .map(([, file]) => new URL(file, `http://main.test/${page}`).pathname.slice(1)));
+  const links = ["", "check/", "kit/"].flatMap((page) =>
+    [
+      ...readFileSync(inRoot("sites", "main", page, "index.html"), "utf8").matchAll(
+        /<a [^>]*href="(?!https?:)([^"#]+\.m?js)"/g,
+      ),
+    ].map(([, file]) => new URL(file, `http://main.test/${page}`).pathname.slice(1)),
+  );
   assert.ok(links.length >= 4, `${links.length} links`);
-  assert.deepEqual(links.filter((file) => !staysAsItIs(file)), []);
+  assert.deepEqual(
+    links.filter((file) => !staysAsItIs(file)),
+    [],
+  );
 });
 
 test("a real parser finds the same code in the same lines, in every script of ours", async (t) => {
   const script = fileURLToPath(new URL("same-code.mjs", import.meta.url));
-  const { stdout } = await promisify(execFile)(process.execPath, ["--expose-internals", script], { maxBuffer: 1e8 }).catch((error) => {
+  const { stdout } = await promisify(execFile)(process.execPath, ["--expose-internals", script], {
+    maxBuffer: 1e8,
+  }).catch((error) => {
     if (!/Cannot find module 'internal/.test(error.stderr)) throw error;
     return {};
   });

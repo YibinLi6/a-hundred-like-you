@@ -41,7 +41,7 @@ before(async () => {
 
 after(async () => {
   await browser?.close();
-  for (const server of Object.values(servers)) server.closeAllConnections(), server.close();
+  for (const server of Object.values(servers)) (server.closeAllConnections(), server.close());
   if (site) await rm(site, { recursive: true });
 });
 
@@ -55,7 +55,9 @@ test("a question is counted in well under a second", { skip }, async (t) => {
     };
     const [opened, count] = await time(() => Count.open({ base: "/" }));
     const [first] = await time(() => count.table("knee-kneel"));
-    const [answer, result] = await time(() => count.answer("knee-kneel", { now: "0", disability: "yes", sex: "woman" }));
+    const [answer, result] = await time(() =>
+      count.answer("knee-kneel", { now: "0", disability: "yes", sex: "woman" }),
+    );
     const others = [];
     for (const { id } of count.catalogue.questions.slice(1)) others.push((await time(() => count.table(id)))[0]);
     return { opened, first, others, answer, result };
@@ -65,7 +67,10 @@ test("a question is counted in well under a second", { skip }, async (t) => {
   t.diagnostic(`first question, ${result.desks} desks: ${first.toFixed(0)} ms`);
   t.diagnostic(`other questions: ${sorted[19].toFixed(0)} ms in the middle, ${sorted.at(-1).toFixed(0)} ms at most`);
   t.diagnostic(`answer for one person: ${answer.toFixed(1)} ms`);
-  assert.deepEqual([result.steps.at(-1).can, result.steps.at(-1).people, result.desks], [1258, 10068, (await readJson(inRoot("data", "desks.json"))).length]);
+  assert.deepEqual(
+    [result.steps.at(-1).can, result.steps.at(-1).people, result.desks],
+    [1258, 10068, (await readJson(inRoot("data", "desks.json"))).length],
+  );
   assert.ok(first < 1000, "the first question takes less than a second");
   assert.ok(sorted.at(-1) < 1000, "so does every other one");
 });
@@ -79,29 +84,40 @@ test("a hospital's own figure can be read from its own address", { skip }, async
   assert.equal(own.url, `${addressOf(servers["west-midlands"])}/rrj/`);
 });
 
-test("a page that is open while we put new files online goes on with them, whatever the browser has kept", { skip }, async () => {
-  const file = path.join(site, "epoch.json"), now = await readJson(file), before = structuredClone(now);
-  for (const { bundles } of before.regions) for (const id of Object.keys(bundles)) bundles[id] = [...bundles[id]].reverse().join("");
-  const main = await serveSite(site, 0, { headers: `${headersFile()}\n/epoch.json\n  ! Cache-Control\n  Cache-Control: max-age=3600\n` });
-  const visitor = await browser.newPage();
-  try {
-    await writeFile(file, JSON.stringify(before));
-    await visitor.goto(`${addressOf(main)}/`);
-    await visitor.evaluate(async () => { globalThis.count = await (await import("/count/count.js")).Count.open(); });
-    await writeFile(file, JSON.stringify(now));
-    const { kept, answered } = await visitor.evaluate(async () => {
-      const kept = await (await fetch("/epoch.json", { credentials: "omit" })).json(); // what the same request gets now
-      await globalThis.count.table("knee-kneel");
-      return { kept, answered: globalThis.count.answer("knee-kneel").regions.answered };
+test(
+  "a page that is open while we put new files online goes on with them, whatever the browser has kept",
+  { skip },
+  async () => {
+    const file = path.join(site, "epoch.json"),
+      now = await readJson(file),
+      before = structuredClone(now);
+    for (const { bundles } of before.regions)
+      for (const id of Object.keys(bundles)) bundles[id] = [...bundles[id]].reverse().join("");
+    const main = await serveSite(site, 0, {
+      headers: `${headersFile()}\n/epoch.json\n  ! Cache-Control\n  Cache-Control: max-age=3600\n`,
     });
-    assert.deepEqual(kept, before, "the browser would have given us the old one");
-    assert.equal(answered, 9);
-  } finally {
-    await visitor.close();
-    main.closeAllConnections();
-    main.close();
-  }
-});
+    const visitor = await browser.newPage();
+    try {
+      await writeFile(file, JSON.stringify(before));
+      await visitor.goto(`${addressOf(main)}/`);
+      await visitor.evaluate(async () => {
+        globalThis.count = await (await import("/count/count.js")).Count.open();
+      });
+      await writeFile(file, JSON.stringify(now));
+      const { kept, answered } = await visitor.evaluate(async () => {
+        const kept = await (await fetch("/epoch.json", { credentials: "omit" })).json(); // what the same request gets now
+        await globalThis.count.table("knee-kneel");
+        return { kept, answered: globalThis.count.answer("knee-kneel").regions.answered };
+      });
+      assert.deepEqual(kept, before, "the browser would have given us the old one");
+      assert.equal(answered, 9);
+    } finally {
+      await visitor.close();
+      main.closeAllConnections();
+      main.close();
+    }
+  },
+);
 
 test("one region is down and another hangs: the other seven answer", { skip }, async () => {
   const { port } = servers.yorkshire.address();
@@ -123,10 +139,16 @@ test("one region is down and another hangs: the other seven answer", { skip }, a
     const question = count.catalogue.questions.find(({ id }) => id === "hip-socks");
     return { took: performance.now() - begun, answer, said: sayAnswer(question, answer) };
   });
-  assert.deepEqual(answer.regions.leftOut.map(({ id, reason }) => [id, reason]).sort(), [["london", "missing"], ["yorkshire", "late"]]);
+  assert.deepEqual(answer.regions.leftOut.map(({ id, reason }) => [id, reason]).sort(), [
+    ["london", "missing"],
+    ["yorkshire", "late"],
+  ]);
   assert.equal(answer.regions.answered, 7);
   assert.ok(answer.everyone.people > 20000);
-  assert.ok(took >= 2900 && took < 6000, `gave up on the silent region after its time was over (${took.toFixed(0)} ms)`);
+  assert.ok(
+    took >= 2900 && took < 6000,
+    `gave up on the silent region after its time was over (${took.toFixed(0)} ms)`,
+  );
   assert.equal(
     said.regions,
     "Yorkshire and the Humber is left out: it did not answer in time. London is left out: it could not be reached. The other seven regions answered.",

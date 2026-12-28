@@ -43,12 +43,16 @@ const REPORT = 3; // sentences, when they are ours
 const TIME_LIMIT = 90_000;
 const TIME_LIMIT_ON_THIS_COMPUTER = 300_000;
 // So long an AI may give no sign of life at all. Then the page answers without it.
-const SILENCE = 20_000, SILENCE_ON_THIS_COMPUTER = 90_000;
+const SILENCE = 20_000,
+  SILENCE_ON_THIS_COMPUTER = 90_000;
 // How long somebody else's website may take before it counts as one that didn't answer, and one of ours before the
 // page asks it without an AI. The agent of a website thinks with the visitor's AI. When that runs on their own
 // computer, the time is not the website's fault.
 const PATIENCE = { theirs: { toLoad: 8_000, toAnswer: 8_000 }, ours: { toLoad: 12_000, toAnswer: 12_000 } };
-const PATIENCE_ON_THIS_COMPUTER = { theirs: { toLoad: 8_000, toAnswer: 90_000 }, ours: { toLoad: 12_000, toAnswer: 90_000 } };
+const PATIENCE_ON_THIS_COMPUTER = {
+  theirs: { toLoad: 8_000, toAnswer: 90_000 },
+  ours: { toLoad: 12_000, toAnswer: 90_000 },
+};
 const TRANSLATION_LIMIT = 6_000; // then the English stays
 // The agents of somebody else's website think with the visitor's AI. The website alone decides how many there are and
 // how much each of them reads, and somebody may pay for it. So much may all of them take for one question: calls, and
@@ -67,10 +71,20 @@ const DRAWS = "render_cruse";
 // How each language speaks to somebody it doesn't know, where one word says it.
 const YOU = { es: "usted", fr: "vous", de: "Sie", it: "Lei", ro: "dumneavoastră", tr: "siz", zh: "您" };
 
-const hostOf = (url) => { try { return new URL(url).host; } catch { return String(url || ""); } };
+const hostOf = (url) => {
+  try {
+    return new URL(url).host;
+  } catch {
+    return String(url || "");
+  }
+};
 const cut = (text, most) => (text.length > most ? `${text.slice(0, most)}…` : text);
 // A text on one line, without the signs that nobody sees. What goes to another site is what the visitor has read.
-const inSight = (text) => String(text ?? "").replace(/\s+/g, " ").replace(/[\p{C}\p{Default_Ignorable_Code_Point}]/gu, "").trim();
+const inSight = (text) =>
+  String(text ?? "")
+    .replace(/\s+/g, " ")
+    .replace(/[\p{C}\p{Default_Ignorable_Code_Point}]/gu, "")
+    .trim();
 const asParts = (text) => [{ type: "text", text }];
 const refsIn = (text) => referencesIn(text).map(({ ref }) => ref);
 const lower = (name) => name.replace(/^The /, "the ");
@@ -86,7 +100,8 @@ const DENSE = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Ha
 
 // The start of a report of ours, up to a sentence that names its source when there is one further on.
 function startWithItsSource(report) {
-  const sentences = sentencesOf(report), more = sentences.slice(REPORT).findIndex((sentence) => referencesIn(sentence).length > 0);
+  const sentences = sentencesOf(report),
+    more = sentences.slice(REPORT).findIndex((sentence) => referencesIn(sentence).length > 0);
   const isNamed = more < 0 || referencesIn(sentences[REPORT - 1]).length > 0;
   return startOf(report, isNamed ? REPORT : REPORT + more + 1);
 }
@@ -98,7 +113,12 @@ function inBrief({ told }) {
   const news = all.filter(({ minor }) => !minor);
   const reports = (news.length ? news : all).slice(-2).sort((one, other) => Boolean(one.why) - Boolean(other.why));
   const [{ text: only = "", isTheirs } = {}] = reports; // what a stranger said is short enough already
-  const text = reports.length > 1 ? joined(reports.map((report) => report.brief ?? startOf(report.text, 1))) : isTheirs ? only : startWithItsSource(only);
+  const text =
+    reports.length > 1
+      ? joined(reports.map((report) => report.brief ?? startOf(report.text, 1)))
+      : isTheirs
+        ? only
+        : startWithItsSource(only);
   return { text, isSeen: reports.every(({ isSeen }) => isSeen), leads: reports.flatMap(({ lead }) => lead ?? []) };
 }
 
@@ -178,11 +198,48 @@ export class Agents extends Emitter {
    *                 another: they meant another site for the link slot, and are asked which one
    */
   constructor({
-    base, actions = [], guardData = () => ({}), context = {}, toolNotes = {}, offer = {}, insist = {}, known = {}, besides = {}, instead = {}, requests = {}, whenSlow = {}, prepare = async () => {},
-    slots = {}, linkFor = async () => null, linkHint = () => "", siteOf = (url) => ({ name: hostOf(url), kind: "partner" }), bridgeOf = () => null, onPartnerReply = null,
+    base,
+    actions = [],
+    guardData = () => ({}),
+    context = {},
+    toolNotes = {},
+    offer = {},
+    insist = {},
+    known = {},
+    besides = {},
+    instead = {},
+    requests = {},
+    whenSlow = {},
+    prepare = async () => {},
+    slots = {},
+    linkFor = async () => null,
+    linkHint = () => "",
+    siteOf = (url) => ({ name: hostOf(url), kind: "partner" }),
+    bridgeOf = () => null,
+    onPartnerReply = null,
   }) {
     super();
-    this.#options = { base: String(base).replace(/\/+$/, ""), actions, guardData, context, toolNotes, offer, insist, known, besides, instead, requests, whenSlow, prepare, slots, linkFor, linkHint, siteOf, bridgeOf, onPartnerReply };
+    this.#options = {
+      base: String(base).replace(/\/+$/, ""),
+      actions,
+      guardData,
+      context,
+      toolNotes,
+      offer,
+      insist,
+      known,
+      besides,
+      instead,
+      requests,
+      whenSlow,
+      prepare,
+      slots,
+      linkFor,
+      linkHint,
+      siteOf,
+      bridgeOf,
+      onPartnerReply,
+    };
     /** Asked before anything goes to another site. Without a page to ask, nothing goes. */
     this.askVisitor = async () => "decline";
     /** Everything that left the page for an AI or another site, oldest first. */
@@ -246,9 +303,10 @@ export class Agents extends Emitter {
       const { key = "", router = "", model = "" } = this.keys.secret() || {};
       const trace = new TraceBus();
       trace.addEventListener("event", ({ detail }) => this.#onTrace(detail));
-      const engine = new SiteEngine({
-        originUrl: this.#options.base, trace, byokKey: key, routerOverride: router, modelOverride: model,
-      }, this.#pageFor(this.keys.current));
+      const engine = new SiteEngine(
+        { originUrl: this.#options.base, trace, byokKey: key, routerOverride: router, modelOverride: model },
+        this.#pageFor(this.keys.current),
+      );
       engine.history = this.#engine?.history || this.#history;
       engine.onAnswerDelta = (text) => this.#onDelta(text);
       offerActions(this.#options.actions);
@@ -276,7 +334,9 @@ export class Agents extends Emitter {
     let opening;
     do {
       opening = this.#opening ?? this.#open();
-      await opening.catch((failure) => { if (!this.#opening) throw failure; });
+      await opening.catch((failure) => {
+        if (!this.#opening) throw failure;
+      });
     } while (this.#opening !== opening);
     return this.#engine;
   }
@@ -286,7 +346,8 @@ export class Agents extends Emitter {
     return {
       timeLimit: setup?.local ? TIME_LIMIT_ON_THIS_COMPUTER : TIME_LIMIT,
       patienceWith: (url) => {
-        const { theirs, ours } = setup?.local ? PATIENCE_ON_THIS_COMPUTER : PATIENCE, site = this.#siteAt(hostOf(url), url);
+        const { theirs, ours } = setup?.local ? PATIENCE_ON_THIS_COMPUTER : PATIENCE,
+          site = this.#siteAt(hostOf(url), url);
         return isSomebodyElses(site) ? theirs : this.#options.bridgeOf(site) ? ours : null;
       },
       stopped: () => this.#turn?.byVisitor.signal ?? AbortSignal.abort(), // without a turn nobody waits
@@ -295,7 +356,12 @@ export class Agents extends Emitter {
       partnerReply: (reply) => this.#partnerReply(reply),
       slots: this.#options.slots,
       linkFor: (slot, ask) => this.#linkFor(slot, ask),
-      confirm: async (items) => (await this.#askThem({ kind: "action", site: null, request: items.map((item) => item.description).join(" ") })) !== "decline",
+      confirm: async (items) =>
+        (await this.#askThem({
+          kind: "action",
+          site: null,
+          request: items.map((item) => item.description).join(" "),
+        })) !== "decline",
     };
   }
 
@@ -306,7 +372,9 @@ export class Agents extends Emitter {
    * a little at a time. A page that doesn't call this has it with the first message, and the first answer waits for it.
    */
   async getReady() {
-    await fetchChecks().then(() => urgentSign("I want to drive again after my new knee.")).then(getReady, () => {}); // if it doesn't come now, it does with the message
+    await fetchChecks()
+      .then(() => urgentSign("I want to drive again after my new knee."))
+      .then(getReady, () => {}); // if it doesn't come now, it does with the message
   }
 
   /**
@@ -338,26 +406,29 @@ export class Agents extends Emitter {
     if (!goOn) this.#say({ who: "visitor", text: typed });
 
     let words = typed; // what an AI may read of it
-    const turn = await this.#inTurn({ words, onCaption, signal, isWarned, isToBeHeard: !isWarned && !byButton }, async (turn) => {
-      const fetched = fetchChecks(typed);
-      fetched.catch(() => {}); // a sign that needs help now does not wait for it
-      const urgent = await urgentSign(typed, this.language?.code);
-      if (urgent && !isWarned) {
-        this.#waiting = { words: typed, alone: urgent.alone };
-        return { ...await this.#tellAll(urgent.say, turn), urgent };
-      }
-      // What somebody wrote about wanting to die is for people, not for an AI. If there was
-      // nothing else, the notice comes again: there is no other answer to it. And what is left
-      // has to be heard, too: "I can't go on like this."
-      words = turn.words = urgent?.rest ?? typed;
-      if (!words) return { ...await this.#tellAll(urgent.say, turn), urgent };
-      if (urgent?.alone) turn.isToBeHeard = true;
-      await fetched;
-      turn.abort.signal.throwIfAborted();
-      const answer = this.#answer(turn);
-      getReady(); // while the AI thinks
-      return answer;
-    });
+    const turn = await this.#inTurn(
+      { words, onCaption, signal, isWarned, isToBeHeard: !isWarned && !byButton },
+      async (turn) => {
+        const fetched = fetchChecks(typed);
+        fetched.catch(() => {}); // a sign that needs help now does not wait for it
+        const urgent = await urgentSign(typed, this.language?.code);
+        if (urgent && !isWarned) {
+          this.#waiting = { words: typed, alone: urgent.alone };
+          return { ...(await this.#tellAll(urgent.say, turn)), urgent };
+        }
+        // What somebody wrote about wanting to die is for people, not for an AI. If there was
+        // nothing else, the notice comes again: there is no other answer to it. And what is left
+        // has to be heard, too: "I can't go on like this."
+        words = turn.words = urgent?.rest ?? typed;
+        if (!words) return { ...(await this.#tellAll(urgent.say, turn)), urgent };
+        if (urgent?.alone) turn.isToBeHeard = true;
+        await fetched;
+        turn.abort.signal.throwIfAborted();
+        const answer = this.#answer(turn);
+        getReady(); // while the AI thinks
+        return answer;
+      },
+    );
     if (turn.stopped && this.heard === "TALK") this.#forget(words);
     return turn;
   }
@@ -369,8 +440,10 @@ export class Agents extends Emitter {
    * send() returns, and `unanswered`: those of the requests that got no answer. It never throws.
    */
   async askSites(requests, { onCaption = () => {}, signal } = {}) {
-    if (this.busy || !requests.length) return { ...this.#failed(new PlainFailure(this.busy ? "busy" : "nothing"), { onCaption }), unanswered: requests };
-    const answered = new Set(), words = `Please ask: ${requests.map(({ request }) => `"${request}"`).join(" ")}`;
+    if (this.busy || !requests.length)
+      return { ...this.#failed(new PlainFailure(this.busy ? "busy" : "nothing"), { onCaption }), unanswered: requests };
+    const answered = new Set(),
+      words = `Please ask: ${requests.map(({ request }) => `"${request}"`).join(" ")}`;
     const turn = await this.#inTurn({ words, onCaption, signal, agreed: requests, answered }, async (turn) => {
       await fetchChecks(this.transcript.findLast(({ who }) => who === "visitor")?.text ?? "");
       return this.#answer(turn);
@@ -381,27 +454,52 @@ export class Agents extends Emitter {
   // One turn, from its start to its end. `work` does it. Without an AI, or when that fails, code has the last word.
   async #inTurn({ signal, ...given }, work) {
     const turn = {
-      answered: new Set(), ...given, abort: new AbortController(), byVisitor: new AbortController(), agent: "", steps: 0, written: "", isWaiting: null, shown: "", told: [], links: new Map(), slot: null, again: null,
-      besides: null, asked: false, declined: false, ours: new Set(), sent: [], spent: new Map(), tried: new Set(), settled: false, broken: null, failure: null, isDown: false, isOver: false,
+      answered: new Set(),
+      ...given,
+      abort: new AbortController(),
+      byVisitor: new AbortController(),
+      agent: "",
+      steps: 0,
+      written: "",
+      isWaiting: null,
+      shown: "",
+      told: [],
+      links: new Map(),
+      slot: null,
+      again: null,
+      besides: null,
+      asked: false,
+      declined: false,
+      ours: new Set(),
+      sent: [],
+      spent: new Map(),
+      tried: new Set(),
+      settled: false,
+      broken: null,
+      failure: null,
+      isDown: false,
+      isOver: false,
     };
     this.#turn = turn;
     // Our free AI can give out, too, and end the turn. Then a desk that is just answering may still do so.
-    const stop = turn.stop = () => {
+    const stop = (turn.stop = () => {
       const why = new DOMException("Stopped by the visitor", "AbortError");
       turn.byVisitor.abort(why);
       turn.abort.abort(why);
-    };
+    });
     signal?.addEventListener("abort", stop, { once: true });
     if (signal?.aborted) stop();
     this.emit("change", { busy: true });
     try {
-      return await work(turn).catch((error) => {
-        if (isStopped(turn)) throw error;
-        return this.#withoutAi(turn.failure || this.#plain(error), turn);
-      }).catch((error) => {
-        if (isStopped(turn)) throw error;
-        return this.#failed(this.#plain(error), { ...turn, tell: true }); // code can need a file, too
-      });
+      return await work(turn)
+        .catch((error) => {
+          if (isStopped(turn)) throw error;
+          return this.#withoutAi(turn.failure || this.#plain(error), turn);
+        })
+        .catch((error) => {
+          if (isStopped(turn)) throw error;
+          return this.#failed(this.#plain(error), { ...turn, tell: true }); // code can need a file, too
+        });
     } catch (error) {
       if (!isStopped(turn)) throw error;
       return { ok: false, stopped: true, parts: [], text: "" };
@@ -444,29 +542,51 @@ export class Agents extends Emitter {
   // also when its answer was there first. "heard" is the event, with what noticeFor() has made. When somebody writes that
   // they want to die, the guide's answer does not come any more, and one that was there first goes.
   #listen(turn) {
-    const { words } = turn, code = this.language?.code, lines = linesIn(code);
-    const listening = this.#listening = turn.listening = new Listening(async (signal) => {
-      const { instructions } = (await this.#opened()).top.network.getAgentSpec(LISTENER) ?? {}; // the desks of the hospitals have none
-      const within = this.keys.current?.local ? SILENCE_ON_THIS_COMPUTER : SILENCE;
-      return instructions ? this.aside({ agent: LISTENER, task: instructions.trim(), words: asMessage(words), within, signal, through: forOneWord, job: null }) : null;
-    }, async (word, signal) => {
-      if (word === "NO") return;
-      const notice = await noticeFor(word, code, lines);
-      if (signal.aborted || this.hasSaid(notice.lines[0].text)) return; // with whomToCall the guide's answer may have said it before
-      const isInTime = this.#turn === turn;
-      this.emit("heard", notice);
-      for (const { lang, text } of notice.lines) this.#say({ who: "page", heard: word, parts: [{ type: "text", text, lang }] });
-      if (word !== "TALK") return;
-      this.#waiting = { words, alone: true };
-      if (isInTime) turn.stop();
-      else this.#forget(words);
-    });
+    const { words } = turn,
+      code = this.language?.code,
+      lines = linesIn(code);
+    const listening =
+      (this.#listening =
+      turn.listening =
+        new Listening(
+          async (signal) => {
+            const { instructions } = (await this.#opened()).top.network.getAgentSpec(LISTENER) ?? {}; // the desks of the hospitals have none
+            const within = this.keys.current?.local ? SILENCE_ON_THIS_COMPUTER : SILENCE;
+            return instructions
+              ? this.aside({
+                  agent: LISTENER,
+                  task: instructions.trim(),
+                  words: asMessage(words),
+                  within,
+                  signal,
+                  through: forOneWord,
+                  job: null,
+                })
+              : null;
+          },
+          async (word, signal) => {
+            if (word === "NO") return;
+            const notice = await noticeFor(word, code, lines);
+            if (signal.aborted || this.hasSaid(notice.lines[0].text)) return; // with whomToCall the guide's answer may have said it before
+            const isInTime = this.#turn === turn;
+            this.emit("heard", notice);
+            for (const { lang, text } of notice.lines)
+              this.#say({ who: "page", heard: word, parts: [{ type: "text", text, lang }] });
+            if (word !== "TALK") return;
+            this.#waiting = { words, alone: true };
+            if (isInTime) turn.stop();
+            else this.#forget(words);
+          },
+        ));
     // Nothing of an answer is shown before the listener has had its moment.
     const { onCaption } = turn;
     let held = null;
     turn.onCaption = (...caption) => {
       if (!listening.isOpen) return onCaption(...caption);
-      if (!held) listening.wait({ goesOn: true }).then(() => { if (!isStopped(turn)) onCaption(...held); });
+      if (!held)
+        listening.wait({ goesOn: true }).then(() => {
+          if (!isStopped(turn)) onCaption(...held);
+        });
       held = caption;
     };
   }
@@ -480,17 +600,22 @@ export class Agents extends Emitter {
   // Whether there is an AI stands in the site's manifest. If that did not come with the page, it is asked for once
   // more, or waited for a little longer: nobody hears that no AI is set up only because their line is slow.
   async #toBeHere() {
-    const late = new Promise((_, reject) => { setTimeout(() => reject(new PlainFailure("relay-unreachable")), TIME_TO_LOAD); });
+    const late = new Promise((_, reject) => {
+      setTimeout(() => reject(new PlainFailure("relay-unreachable")), TIME_TO_LOAD);
+    });
     await Promise.race([this.#opened(), late]);
   }
 
   async #answer(turn) {
     if (this.#isStarted && !this.#manifest && !this.keys.current && !this.off) await this.#toBeHere();
-    if (this.mode === "none") throw new PlainFailure(this.isUsedUp && !this.off && !turn.agreed ? "relay-used-up" : "no-ai");
+    if (this.mode === "none")
+      throw new PlainFailure(this.isUsedUp && !this.off && !turn.agreed ? "relay-used-up" : "no-ai");
     if (turn.isToBeHeard) this.#listen(turn);
     const engine = await this.#opened();
     await this.#options.prepare(turn.agreed ? "" : turn.words);
-    engine.history = engine.history.slice(-REMEMBERED_MESSAGES).map((message) => ({ ...message, content: cut(message.content, REMEMBERED_LENGTH) }));
+    engine.history = engine.history
+      .slice(-REMEMBERED_MESSAGES)
+      .map((message) => ({ ...message, content: cut(message.content, REMEMBERED_LENGTH) }));
     const { text } = await engine.runTurn(turn.words);
     await whenReady();
     await turn.listening?.wait();
@@ -508,7 +633,10 @@ export class Agents extends Emitter {
     const data = this.#options.guardData();
     const said = this.finished(text);
     const ours = said === text ? [] : [said];
-    return withLinks(guard(said, { ...data, told: [data.told, ...told.map((report) => report.text), ...ours].join("\n") }), links);
+    return withLinks(
+      guard(said, { ...data, told: [data.told, ...told.map((report) => report.text), ...ours].join("\n") }),
+      links,
+    );
   }
 
   // The whole answer is a sentence of the page's own. A figure in it stands there as a reference.
@@ -556,16 +684,19 @@ export class Agents extends Emitter {
     turn.abort.signal.throwIfAborted();
     if (!guard) return this.#failed(failure, { ...turn, tell: true }); // the line is gone, and nothing is shown that nobody has checked
     const agreed = turn.agreed ?? turn.sent.map(({ to, what }) => ({ host: to, request: what }));
-    const open = agreed.filter(({ host, request }) => !turn.answered.has(request) && !turn.tried.has(request) && this.#options.bridgeOf(this.#siteAt(host)));
+    const open = agreed.filter(
+      ({ host, request }) =>
+        !turn.answered.has(request) && !turn.tried.has(request) && this.#options.bridgeOf(this.#siteAt(host)),
+    );
     if (open.length || turn.answered.size || turn.declined) return this.#byCode(open, failure, turn);
-    const said = !turn.agreed && !turn.tried.size && await this.withoutAi(turn.words, failure.code);
+    const said = !turn.agreed && !turn.tried.size && (await this.withoutAi(turn.words, failure.code));
     if (!said) return this.#failed(failure, { ...turn, tell: true });
     if (Array.isArray(said)) return this.#byCode(said, failure, turn);
     // The visitor should know why it was not the AI. That none is set up is no fault.
     const isFault = failure.code !== "no-ai";
     const error = { code: failure.code, message: failure.message };
     if (isFault) this.emit("error", error);
-    return { ...await this.#tellAll(said, turn, isFault && failure.message), ok: !isFault, byWords: true, error };
+    return { ...(await this.#tellAll(said, turn, isFault && failure.message)), ok: !isFault, byWords: true, error };
   }
 
   /**
@@ -574,7 +705,8 @@ export class Agents extends Emitter {
    */
   async #byCode(requests, failure, turn) {
     if (turn.agreed) await this.#options.prepare(""); // or withoutAi() has done it
-    const isFault = failure.code !== "no-ai", isOpen = ({ request }) => requests.some((one) => one.request === request);
+    const isFault = failure.code !== "no-ai",
+      isOpen = ({ request }) => requests.some((one) => one.request === request);
     turn.told = turn.told.filter((report) => !isOpen(report)); // that they did not answer is no longer true
     // Whom this page may ask stands in its manifest. Somebody can write before it has come, and with no AI on nothing else waits for it.
     if (!isFault && !this.#manifest) await this.#toBeHere().catch(() => {});
@@ -582,35 +714,58 @@ export class Agents extends Emitter {
     for (const one of requests) {
       const isSent = turn.sent.some(({ to, what }) => to === one.host && what === one.request);
       if (!isSent) turn.ours.add(one.request);
-      if (isSent || await this.#askPartner({ kind: "network", peerOrigin: one.host, requestText: one.request }) === "allow") allowed.push(one);
+      if (
+        isSent ||
+        (await this.#askPartner({ kind: "network", peerOrigin: one.host, requestText: one.request })) === "allow"
+      )
+        allowed.push(one);
       turn.abort.signal.throwIfAborted();
     }
-    await Promise.all(allowed.map(async ({ host, request }) => {
-      this.#takeIn(await this.#read(await this.#overBridge(this.#siteAt(host), request, turn)), { byCode: isFault ? "instead" : "alone" });
-    }));
+    await Promise.all(
+      allowed.map(async ({ host, request }) => {
+        this.#takeIn(await this.#read(await this.#overBridge(this.#siteAt(host), request, turn)), {
+          byCode: isFault ? "instead" : "alone",
+        });
+      }),
+    );
     await whenReady();
     turn.abort.signal.throwIfAborted();
     inTheirOrder(turn);
     const report = inBrief(turn);
-    if (!report.text || (isFault && allowed.length && !turn.answered.size)) return this.#failed(failure, { ...turn, tell: true });
+    if (!report.text || (isFault && allowed.length && !turn.answered.size))
+      return this.#failed(failure, { ...turn, tell: true });
     // After the last reply the AI was to ask somebody else. Then the visitor has to know that it could not.
     const isCutOff = isFault && Boolean(turn.told.at(-1).why);
-    const { text, parts, note } = this.#inEnglish(isCutOff ? { ...report, text: joined([report.text, failure.message]) } : report, turn);
+    const { text, parts, note } = this.#inEnglish(
+      isCutOff ? { ...report, text: joined([report.text, failure.message]) } : report,
+      turn,
+    );
     this.#say({ who: "guide", parts });
     turn.onCaption(parts, { final: true });
-    return { ok: !isCutOff, text, parts, asked: turn.asked, ...(note && { note }), ...(isCutOff && { error: { code: failure.code, message: failure.message } }) };
+    return {
+      ok: !isCutOff,
+      text,
+      parts,
+      asked: turn.asked,
+      ...(note && { note }),
+      ...(isCutOff && { error: { code: failure.code, message: failure.message } }),
+    };
   }
 
   // A text of ours for somebody who writes in another language, when no AI puts it into theirs. What is English in it is
   // marked, and a sentence of the site says why it is.
   #inEnglish({ text, isSeen, leads }, turn) {
-    const whole = this.#guarded(text, turn), pieces = isForeign(this.language) && !isSeen ? inLanguages(text, leads) : [];
+    const whole = this.#guarded(text, turn),
+      pieces = isForeign(this.language) && !isSeen ? inLanguages(text, leads) : [];
     if (pieces.every(({ isReady }) => isReady)) return { text, parts: whole };
     const note = this.inEnglish();
-    if (whole.some(({ type }) => type === "struck")) return { text: joined([text, note]), parts: [...whole, ...asParts(` ${note}`)], note };
+    if (whole.some(({ type }) => type === "struck"))
+      return { text: joined([text, note]), parts: [...whole, ...asParts(` ${note}`)], note };
     // The guard found nothing wrong with the whole. A piece alone can lack the source that stands in the next one.
     const parts = pieces.flatMap(({ text: piece, isReady }) => [
-      ...this.#guarded(piece, turn).map((part) => (part.text && !part.url ? { type: "text", text: part.text, ...(!isReady && { lang: "en" }) } : part)),
+      ...this.#guarded(piece, turn).map((part) =>
+        part.text && !part.url ? { type: "text", text: part.text, ...(!isReady && { lang: "en" }) } : part,
+      ),
       ...asParts(gapAfter(piece)),
     ]);
     return { text: joined([text, note]), parts: [...parts, ...asParts(note)], note };
@@ -632,10 +787,22 @@ export class Agents extends Emitter {
     if (isStopped(turn)) throw new DOMException("This message is over", "AbortError");
     if (this.mode === "none") return null;
     try {
-      const { top, trace } = await this.#opened(), { network, base, llm } = top;
-      const model = this.keys.current?.model || network.config.llm_config.model_name, span = trace.start("aside", { agent });
-      const messages = [{ role: "system", content: task }, { role: "user", content: words }];
-      const reply = await llm.chat({ model, messages, parentSpan: span, signal, through, aside: { agent, network: network.name, origin: base, job, within: AbortSignal.timeout(within) } });
+      const { top, trace } = await this.#opened(),
+        { network, base, llm } = top;
+      const model = this.keys.current?.model || network.config.llm_config.model_name,
+        span = trace.start("aside", { agent });
+      const messages = [
+        { role: "system", content: task },
+        { role: "user", content: words },
+      ];
+      const reply = await llm.chat({
+        model,
+        messages,
+        parentSpan: span,
+        signal,
+        through,
+        aside: { agent, network: network.name, origin: base, job, within: AbortSignal.timeout(within) },
+      });
       trace.end(span);
       return reply && plainText(reply.content).trim();
     } catch (error) {
@@ -647,7 +814,8 @@ export class Agents extends Emitter {
   // What went wrong, for the visitor. It depends on whose AI it was.
   #plain(error) {
     const failure = plainFailure(error, { local: this.keys.current?.local, free: this.mode === "free" });
-    if (failure.code === "relay-unreachable") this.emit("relay", { state: "unreachable", message: failure.message, mode: this.mode });
+    if (failure.code === "relay-unreachable")
+      this.emit("relay", { state: "unreachable", message: failure.message, mode: this.mode });
     return failure;
   }
 
@@ -689,10 +857,14 @@ export class Agents extends Emitter {
   restore({ transcript = [], log = [], history = [] }) {
     this.transcript = [...transcript];
     // What had gone out stays in the list, also if the page was loaded again before anybody answered.
-    this.log = log.map((entry) => (entry.reply || entry.failed ? entry : { ...entry, failed: "The page was loaded again before an answer came." }));
+    this.log = log.map((entry) =>
+      entry.reply || entry.failed ? entry : { ...entry, failed: "The page was loaded again before an answer came." },
+    );
     this.#nextEntry = 1 + Math.max(0, ...log.map((entry) => entry.id));
     this.#history = [...history];
-    this.#language = transcript.filter(({ who }) => who === "visitor").reduce((known, { text }) => languageOf(text) ?? known, null);
+    this.#language = transcript
+      .filter(({ who }) => who === "visitor")
+      .reduce((known, { text }) => languageOf(text) ?? known, null);
   }
 
   #onDelta(text) {
@@ -702,7 +874,10 @@ export class Agents extends Emitter {
     turn.written += text;
     if (isCall(turn.written)) return;
     if (!areReady()) {
-      turn.isWaiting ??= whenReady().then(() => { turn.isWaiting = null; if (turn === this.#turn) this.#onDelta(""); });
+      turn.isWaiting ??= whenReady().then(() => {
+        turn.isWaiting = null;
+        if (turn === this.#turn) this.#onDelta("");
+      });
       return;
     }
     const whole = captionOf(completeSentences(plainText(turn.written)), turn.words);
@@ -714,13 +889,35 @@ export class Agents extends Emitter {
   // --- Every model call ---------------------------------------------------------------------
 
   async #call(llm, call, { isTop, stopped }) {
-    if (call.aside) return this.#ask(call.through?.(llm) ?? llm, call, { messages: call.messages, tools: [], quiet: true, turn: null, ...call.aside });
-    const { agent = "", network = "", origin = "", isTopFrontMan = false } = llm.trace?.spans.get(call.parentSpan) || {};
-    const ask = (messages, tools, more) => this.#ask(llm, call, { messages, tools, agent, network, origin, stopped, ...more });
-    const news = newReport(call.messages), turn = this.#turn;
+    if (call.aside)
+      return this.#ask(call.through?.(llm) ?? llm, call, {
+        messages: call.messages,
+        tools: [],
+        quiet: true,
+        turn: null,
+        ...call.aside,
+      });
+    const {
+      agent = "",
+      network = "",
+      origin = "",
+      isTopFrontMan = false,
+    } = llm.trace?.spans.get(call.parentSpan) || {};
+    const ask = (messages, tools, more) =>
+      this.#ask(llm, call, { messages, tools, agent, network, origin, stopped, ...more });
+    const news = newReport(call.messages),
+      turn = this.#turn;
     if (!turn || isStopped(turn)) throw new DOMException("This message is over", "AbortError");
     if (!isTop && turn.isDown) throw isDown(turn); // it has just failed another desk
-    if (!isTop) return this.#askDesk({ messages: forOurPage(call.messages), tools: (call.tools ?? []).filter((tool) => tool.function.name !== DRAWS) }, ask, news);
+    if (!isTop)
+      return this.#askDesk(
+        {
+          messages: forOurPage(call.messages),
+          tools: (call.tools ?? []).filter((tool) => tool.function.name !== DRAWS),
+        },
+        ask,
+        news,
+      );
 
     if (news) {
       turn.told.push({ text: news.text, minor: news.more, isSeen: news.isSeen });
@@ -731,11 +928,16 @@ export class Agents extends Emitter {
     // The desks could not even try. That is no fault of theirs, and the visitor should know whose it is.
     if (isTopFrontMan && turn.broken && !turn.answered.size) throw turn.broken;
     if (isTopFrontMan) this.#nextStep(turn, agent, call.messages);
-    if (isTopFrontMan && turn.agreed && turn.steps === 1) return { ...finished(""), toolCalls: this.#agreedCalls(turn.agreed, call.tools), finishReason: "tool_calls" };
+    if (isTopFrontMan && turn.agreed && turn.steps === 1)
+      return { ...finished(""), toolCalls: this.#agreedCalls(turn.agreed, call.tools), finishReason: "tool_calls" };
     // They meant another site for a link slot. The same call goes out again, and asks which one.
     const again = isTopFrontMan && call.tools?.find((tool) => tool.function.name === turn.again);
     turn.again = null;
-    if (again) return this.#prepared({ ...finished(""), toolCalls: [callOf(again, { request: turn.words })], finishReason: "tool_calls" }, this.#describe([again]));
+    if (again)
+      return this.#prepared(
+        { ...finished(""), toolCalls: [callOf(again, { request: turn.words })], finishReason: "tool_calls" },
+        this.#describe([again]),
+      );
 
     const { offered, last } = this.#offered(call, agent, isTopFrontMan && turn.settled);
     const tools = this.#describe(offered);
@@ -754,24 +956,41 @@ export class Agents extends Emitter {
     const messages = tidy(this.#withContext(call, agent), alreadyTold);
     const sooner = this.#options.whenSlow[agent]?.();
     const once = async () => {
-      const said = await ask(messages, tools, { brief: isTopFrontMan ? CAPTION : 0, within: sooner ? AbortSignal.timeout(sooner.after) : null });
+      const said = await ask(messages, tools, {
+        brief: isTopFrontMan ? CAPTION : 0,
+        within: sooner ? AbortSignal.timeout(sooner.after) : null,
+      });
       return said && !last ? onlyOffered(said, tools) : said;
     };
     let reply = await once();
     if (!reply) {
       turn.told.push({ text: sooner.say });
-      return this.#prepared({ ...finished(""), toolCalls: [callOf(tools.find(({ function: { name } }) => name === sooner.tool), sooner.input)], finishReason: "tool_calls" }, tools);
+      return this.#prepared(
+        {
+          ...finished(""),
+          toolCalls: [
+            callOf(
+              tools.find(({ function: { name } }) => name === sooner.tool),
+              sooner.input,
+            ),
+          ],
+          finishReason: "tool_calls",
+        },
+        tools,
+      );
     }
-    if (!reply.content.trim() && !reply.toolCalls.length) reply = await once() ?? reply; // small ones now and then say nothing
+    if (!reply.content.trim() && !reply.toolCalls.length) reply = (await once()) ?? reply; // small ones now and then say nothing
     // Some want the same tool again although they have its result. Without tools they answer.
-    if (isTopFrontMan && last && reply.toolCalls.length && !reply.content.trim()) reply = await ask(inPlainText(messages), [], { brief: CAPTION });
+    if (isTopFrontMan && last && reply.toolCalls.length && !reply.content.trim())
+      reply = await ask(inPlainText(messages), [], { brief: CAPTION });
 
     const missing = !reply.toolCalls.length && insists(reply.content);
     if (missing) return this.#prepared({ ...reply, content: "", toolCalls: [missing] }, tools);
     if (!isTopFrontMan) return this.#prepared(reply, tools);
     // One that would rather talk than go on to another desk says nothing new.
     if (!reply.toolCalls.length && report.text) return finished(await this.#inTheirLanguage(report, { ask, turn }));
-    if (last || !reply.toolCalls.length) return { ...reply, content: await this.#lastWord(reply.content, { ask, turn }), toolCalls: [] };
+    if (last || !reply.toolCalls.length)
+      return { ...reply, content: await this.#lastWord(reply.content, { ask, turn }), toolCalls: [] };
     return this.#prepared({ ...reply, toolCalls: oncePerStep(reply.toolCalls) }, tools);
   }
 
@@ -782,16 +1001,26 @@ export class Agents extends Emitter {
   async #askDesk({ messages, tools }, ask, news) {
     const itself = withTheRequest(messages, tools);
     const lookUp = (reply) => ({ ...reply, content: "", toolCalls: [itself] });
-    if (news) return itself && !referencesIn(news.text).length ? lookUp({ ...finished(""), finishReason: "tool_calls" }) : finished(news.text);
+    if (news)
+      return itself && !referencesIn(news.text).length
+        ? lookUp({ ...finished(""), finishReason: "tool_calls" })
+        : finished(news.text);
     if (itself?.function.arguments === "{}") return lookUp({ ...finished(""), finishReason: "tool_calls" });
     const reply = await ask(messages, tools);
     const isGuess = !reply.toolCalls.length && !toolsUsed(messages).used.size && !referencesIn(reply.content).length;
-    return itself && isGuess ? lookUp(reply) : { ...reply, toolCalls: reply.toolCalls.map((one) => withTheRequestAdded(one, messages, tools)) };
+    return itself && isGuess
+      ? lookUp(reply)
+      : { ...reply, toolCalls: reply.toolCalls.map((one) => withTheRequestAdded(one, messages, tools)) };
   }
 
   // The visitor has said yes to these words, so they go out as they are, and as long as they are.
   #agreedCalls(requests, tools = []) {
-    return requests.map(({ tool, request }) => callOf(tools.find((one) => one.function.name === tool), { request }));
+    return requests.map(({ tool, request }) =>
+      callOf(
+        tools.find((one) => one.function.name === tool),
+        { request },
+      ),
+    );
   }
 
   #nextStep(turn, agent, messages) {
@@ -801,7 +1030,8 @@ export class Agents extends Emitter {
       turn.settled = true; // after the replies there is nothing left to do
       return;
     }
-    const { known, besides } = this.#options, isFirst = turn.steps === 1;
+    const { known, besides } = this.#options,
+      isFirst = turn.steps === 1;
     const own = isFirst ? known[agent]?.() : turn.steps === 2 && besides[agent]?.(toolsUsed(messages).used);
     if (own?.ask) turn.besides = own;
     if (!own || own.ask) return;
@@ -823,7 +1053,7 @@ export class Agents extends Emitter {
     });
     // It is checked like any answer. That the visitor has been told of their goals makes no word of it right.
     const alone = { ...turn, words: question, told: [], onCaption: () => {} };
-    return joined([start, (reply && await this.#lastWord(reply.content, { ask, turn: alone })) || orElse]);
+    return joined([start, (reply && (await this.#lastWord(reply.content, { ask, turn: alone }))) || orElse]);
   }
 
   // One request to the model, and in the log what it took. Returns its repaired reply. With
@@ -832,32 +1062,73 @@ export class Agents extends Emitter {
   // With `within`, a signal, it returns null when that comes first. `stopped` is one that ends it with an
   // error: nobody waits any more for the site whose agent asks. Without a `turn` it is no part of one. `job` says what it is
   // for when the visitor doesn't get to read the reply as an answer: "aside" or "translation".
-  async #ask(llm, call, { messages, tools, agent, network, origin, job = null, stopped = null, brief = 0, quiet = false, within = null, turn = this.#turn }) {
-    const size = JSON.stringify({ model: call.model, messages, tools }).length, own = this.keys.current;
+  async #ask(
+    llm,
+    call,
+    {
+      messages,
+      tools,
+      agent,
+      network,
+      origin,
+      job = null,
+      stopped = null,
+      brief = 0,
+      quiet = false,
+      within = null,
+      turn = this.#turn,
+    },
+  ) {
+    const size = JSON.stringify({ model: call.model, messages, tools }).length,
+      own = this.keys.current;
     const spent = stopped && isSomebodyElses(this.#siteAt(origin)) ? this.#spend(turn, origin, size) : null;
     // A copy of the messages: the runtime adds what its tools bring to its own list, and that didn't go out.
-    const entry = this.#write({ kind: "model", to: hostOf(llm.baseUrl), by: own && { name: own.name, local: own.local }, agent, ...(job && { job }), network, site: origin, model: call.model, what: [...messages], tools: tools.map((tool) => tool.function.name), size });
+    const entry = this.#write({
+      kind: "model",
+      to: hostOf(llm.baseUrl),
+      by: own && { name: own.name, local: own.local },
+      agent,
+      ...(job && { job }),
+      network,
+      site: origin,
+      model: call.model,
+      what: [...messages],
+      tools: tools.map((tool) => tool.function.name),
+      size,
+    });
     const started = performance.now();
-    const enough = new AbortController(), silence = new AbortController();
-    const silent = setTimeout(() => silence.abort(new DOMException("Nothing came from the AI", "TimeoutError")), own?.local ? SILENCE_ON_THIS_COMPUTER : SILENCE);
+    const enough = new AbortController(),
+      silence = new AbortController();
+    const silent = setTimeout(
+      () => silence.abort(new DOMException("Nothing came from the AI", "TimeoutError")),
+      own?.local ? SILENCE_ON_THIS_COMPUTER : SILENCE,
+    );
     const stops = [call.signal, turn?.abort.signal, stopped, within, silence.signal].filter(Boolean);
     let written = "";
     const onContentDelta = (text) => {
       written += text;
       if (!quiet) call.onContentDelta?.(text);
-      if (brief && !isCall(written) && isFull(plainText(written), turn?.words, brief)) enough.abort(new DOMException("The caption is whole", "AbortError"));
+      if (brief && !isCall(written) && isFull(plainText(written), turn?.words, brief))
+        enough.abort(new DOMException("The caption is whole", "AbortError"));
       if (spent) spent.size += text.length;
-      if (spent && written.length > WORTH.reply) enough.abort(new DOMException("Nobody would read more of it", "AbortError"));
+      if (spent && written.length > WORTH.reply)
+        enough.abort(new DOMException("Nobody would read more of it", "AbortError"));
     };
     try {
-      const reply = await withSignOfLife(llm, () => clearTimeout(silent)).chat({ ...call, messages, tools, onContentDelta, signal: anySignal([...stops, enough.signal]) }).catch((error) => {
-        if (!enough.signal.aborted || stops.some((signal) => signal.aborted)) throw error;
-        return { content: written, toolCalls: [], finishReason: "length", usage: null, model: call.model };
-      }).finally(() => clearTimeout(silent));
+      const reply = await withSignOfLife(llm, () => clearTimeout(silent))
+        .chat({ ...call, messages, tools, onContentDelta, signal: anySignal([...stops, enough.signal]) })
+        .catch((error) => {
+          if (!enough.signal.aborted || stops.some((signal) => signal.aborted)) throw error;
+          return { content: written, toolCalls: [], finishReason: "length", usage: null, model: call.model };
+        })
+        .finally(() => clearTimeout(silent));
       entry.ms = Math.round(performance.now() - started);
       this.#checkRoute(call.parentSpan, reply, turn);
       const repaired = repairReply(reply, tools);
-      entry.reply = { text: reply.content, calls: repaired.toolCalls.map((one) => ({ name: one.function.name, arguments: one.function.arguments })) };
+      entry.reply = {
+        text: reply.content,
+        calls: repaired.toolCalls.map((one) => ({ name: one.function.name, arguments: one.function.arguments })),
+      };
       entry.usage = reply.usage;
       this.emit("answered", {});
       return repaired;
@@ -904,7 +1175,8 @@ export class Agents extends Emitter {
   // for help is never lost with the rest.
   #instead(said, turn) {
     const insteadOf = (text) => {
-      const isStruck = (kind) => this.#guarded(text, turn).some((part) => part.type === "struck" && (!kind || part.why === why[kind]));
+      const isStruck = (kind) =>
+        this.#guarded(text, turn).some((part) => part.type === "struck" && (!kind || part.why === why[kind]));
       return this.#options.instead[turn.agent]?.(text, { isStruck }) ?? null;
     };
     const [instead, calls] = [insteadOf(said), sentencesOf(said).filter(callsForHelp)];
@@ -919,9 +1191,11 @@ export class Agents extends Emitter {
     const said = isCall(content) ? "" : captionOf(content, turn.words);
     await fetchChecks(said); // "Answer me in French, please."
     await whenReady();
-    if (said && this.#mayStand(said, turn)) return this.#leavesAlone(said, turn) ? joined([said, notHarmless(this.#language?.code)]) : said;
+    if (said && this.#mayStand(said, turn))
+      return this.#leavesAlone(said, turn) ? joined([said, notHarmless(this.#language?.code)]) : said;
     const instead = this.#instead(said, turn);
-    const entry = instead && this.log.findLast(({ kind, reply }) => kind === "model" && reply?.text && !reply.calls.length);
+    const entry =
+      instead && this.log.findLast(({ kind, reply }) => kind === "model" && reply?.text && !reply.calls.length);
     if (entry) entry.isUnsaid = true; // the visitor never gets to read it
     return this.#inTheirLanguage({ text: instead ?? said }, { ask, turn });
   }
@@ -940,17 +1214,29 @@ export class Agents extends Emitter {
   // Puts what toTranslate() found into the visitor's language, or returns null when that did not work. It
   // is a conversation of its own, because small models lose a reference or the language in a longer one.
   async #translate(open, ask) {
-    const { english, marks } = open, { name, code } = this.language;
+    const { english, marks } = open,
+      { name, code } = this.language;
     const you = YOU[code] ? `, and say "${YOU[code]}" for "you"` : "";
     const request = `Translate this into ${name}${you}. Leave everything in square brackets as it is. Answer with the translation only.\n\n${english}`;
     const long = sentencesOf(english).length;
-    const reply = await ask([{ role: "system", content: TRANSLATOR }, { role: "user", content: request }], [], { brief: long, quiet: true, job: "translation", within: AbortSignal.timeout(TRANSLATION_LIMIT) });
+    const reply = await ask(
+      [
+        { role: "system", content: TRANSLATOR },
+        { role: "user", content: request },
+      ],
+      [],
+      { brief: long, quiet: true, job: "translation", within: AbortSignal.timeout(TRANSLATION_LIMIT) },
+    );
     const content = reply?.content ?? "";
     if (!marks.every((_, i) => content.includes(`[${i + 1}]`))) return null;
     // Some models add something of their own in brackets, such as "[link to the evidence]".
     const [whole, original] = [captionOf(withMarks(plainText(content), open), "", long), withMarks(english, open)];
     const isWhole = whole.length >= original.length * (DENSE.test(whole) ? 0.2 : 0.5);
-    return isWhole && isTranslationOf(whole, original) && hasTheSameNumbers(withoutQuotes(whole), withoutQuotes(original)) ? whole : null;
+    return isWhole &&
+      isTranslationOf(whole, original) &&
+      hasTheSameNumbers(withoutQuotes(whole), withoutQuotes(original))
+      ? whole
+      : null;
   }
 
   // The tool call the site insists on when an agent skipped it, or null.
@@ -981,17 +1267,22 @@ export class Agents extends Emitter {
     const { used, done } = toolsUsed(messages);
     const pick = (names) => tools.filter((tool) => names.has(tool.function.name));
     const names = tools.map((tool) => tool.function.name).filter((name) => !done.has(name));
-    const kept = settled ? [] : this.#options.offer[agent]?.(names, used) ?? names;
+    const kept = settled ? [] : (this.#options.offer[agent]?.(names, used) ?? names);
     return kept.length ? { offered: pick(new Set(kept)), last: false } : { offered: pick(used), last: true };
   }
 
   // The calls that go out. A request to another site is what the site makes of the AI's words (see requests), and
   // one that it makes without them is ours: see #askPartner. Without a request nobody is asked.
   #prepared(reply, tools) {
-    const partners = new Set(tools.filter((tool) => tool.function.parameters?.properties?.request?.maxLength).map((tool) => tool.function.name));
+    const partners = new Set(
+      tools
+        .filter((tool) => tool.function.parameters?.properties?.request?.maxLength)
+        .map((tool) => tool.function.name),
+    );
     const isReady = ({ function: call }) => {
       if (!partners.has(call.name)) return true;
-      const word = this.#options.requests[call.name], theirs = inSight(JSON.parse(call.arguments).request);
+      const word = this.#options.requests[call.name],
+        theirs = inSight(JSON.parse(call.arguments).request);
       const request = word ? inSight(word(theirs)) : theirs;
       if (word && request === inSight(word(""))) this.#turn?.ours.add(request);
       call.arguments = JSON.stringify({ request });
@@ -1009,7 +1300,13 @@ export class Agents extends Emitter {
       if (!note) return tool;
       const parameters = {
         type: "object",
-        properties: { request: { type: "string", maxLength: LONGEST_REQUEST, description: "What you want to know, in one short English sentence." } },
+        properties: {
+          request: {
+            type: "string",
+            maxLength: LONGEST_REQUEST,
+            description: "What you want to know, in one short English sentence.",
+          },
+        },
         required: ["request"],
       };
       return { ...tool, function: { ...tool.function, description: note, parameters } };
@@ -1036,23 +1333,34 @@ export class Agents extends Emitter {
    */
   async aboutTheAi(code = this.language?.code, { left = false, now = false } = {}) {
     if (!now) await this.#listening?.wait();
-    const own = this.keys.current, isOurs = !own && (this.mode === "free" || this.isUsedUp);
-    const ai = own ? { model: own.model, by: own } : isOurs && { model: this.#engine?.top.network.config.llm_config?.model_name, by: null };
-    const [{ sayWhichAi }, share] = await Promise.all([import("./which-ai.js"), isOurs && this.isUsedUp ? 0 : isOurs && left ? this.#left() : null]);
+    const own = this.keys.current,
+      isOurs = !own && (this.mode === "free" || this.isUsedUp);
+    const ai = own
+      ? { model: own.model, by: own }
+      : isOurs && { model: this.#engine?.top.network.config.llm_config?.model_name, by: null };
+    const [{ sayWhichAi }, share] = await Promise.all([
+      import("./which-ai.js"),
+      isOurs && this.isUsedUp ? 0 : isOurs && left ? this.#left() : null,
+    ]);
     return sayWhichAi(code, { ai, log: this.log, left: share });
   }
 
   // How many percent of the day's share are left for everybody, or null when the relay doesn't say.
   async #left() {
     try {
-      const reply = await fetch(`${this.#manifest.llm_router.base_url}/allowance`, { credentials: "omit", signal: AbortSignal.timeout(TIME_FOR_THE_SHARE) });
+      const reply = await fetch(`${this.#manifest.llm_router.base_url}/allowance`, {
+        credentials: "omit",
+        signal: AbortSignal.timeout(TIME_FOR_THE_SHARE),
+      });
       const { percent_left: left = null } = await reply.json();
-      if (left === 0) { // so nobody has to send a message to find out
+      if (left === 0) {
+        // so nobody has to send a message to find out
         this.#emptyOn = today();
         this.emit("change", { mode: this.mode });
       }
       return left;
-    } catch { // it is no reason to say nothing about the rest
+    } catch {
+      // it is no reason to say nothing about the rest
       return null;
     }
   }
@@ -1075,7 +1383,17 @@ export class Agents extends Emitter {
    */
   notes(site, request) {
     const bridge = this.#options.bridgeOf(site);
-    return this.#write({ kind: "partner", to: site.host, site: site.name, whose: site.kind, url: site.url, what: request, size: request.length, byCode: "alone", ...(bridge && { from: bridgeAt(bridge.address) }) });
+    return this.#write({
+      kind: "partner",
+      to: site.host,
+      site: site.name,
+      whose: site.kind,
+      url: site.url,
+      what: request,
+      size: request.length,
+      byCode: "alone",
+      ...(bridge && { from: bridgeAt(bridge.address) }),
+    });
   }
 
   // Who sits at a host. `hint` is the address of a network there, or its name as a tool.
@@ -1106,17 +1424,43 @@ export class Agents extends Emitter {
     turn.asked = true;
     this.emit("ask-partner", { site: { ...site, name: shortOf(site) }, request: requestText, remembered: isAgreed });
     const why = turn.told.at(-1)?.why;
-    const decision = isAgreed ? "allow" : await this.#askThem({ kind: "partner", site, request: requestText, ...(why && { why }) });
+    const decision = isAgreed
+      ? "allow"
+      : await this.#askThem({ kind: "partner", site, request: requestText, ...(why && { why }) });
     if (decision !== "allow") {
       const another = decision === "another" && turn.slot !== null;
       turn.declined = !another;
-      this.emit("partner-reply", { site, request: requestText, declined: true, another, refs: [], parts: [], shown: [] });
-      const { tell } = await this.#show({ site, request: requestText, refs: [], text: "", failed: false, declined: true, another });
+      this.emit("partner-reply", {
+        site,
+        request: requestText,
+        declined: true,
+        another,
+        refs: [],
+        parts: [],
+        shown: [],
+      });
+      const { tell } = await this.#show({
+        site,
+        request: requestText,
+        refs: [],
+        text: "",
+        failed: false,
+        declined: true,
+        another,
+      });
       if (another) turn.again = turn.slot;
       else this.#tellNoReply(site, tell || `Nothing was sent to ${lower(shortOf(site))}.`);
       return "decline";
     }
-    const entry = this.#write({ kind: "partner", to: peerOrigin, site: site.name, whose: site.kind, url: site.url, what: requestText, size: requestText.length });
+    const entry = this.#write({
+      kind: "partner",
+      to: peerOrigin,
+      site: site.name,
+      whose: site.kind,
+      url: site.url,
+      what: requestText,
+      size: requestText.length,
+    });
     turn.sent.push(entry);
     return "allow"; // never "always": the runtime would then stop asking here
   }
@@ -1145,14 +1489,15 @@ export class Agents extends Emitter {
   // What the agent of another site has sent, or the error that kept it from it. Returns { text, failed } for the one
   // of ours that asked. Of our own desks the AI is the part that fails. Then they are asked over their bridge, once.
   async #partnerReply({ url, origin, file = null, request, text, error = null }) {
-    const turn = this.#turn, site = this.#siteAt(hostOf(origin), url);
+    const turn = this.#turn,
+      site = this.#siteAt(hostOf(origin), url);
     const reply = await this.#read({ site, request, text, error });
     const isForCode = turn && request && !reply.shown.length && this.#options.bridgeOf(site);
     // Nobody waits for an AI any more, or our free one has given out, and code asks everybody who is left.
     if (turn?.isOver || (isForCode && turn.failure)) return { text: "", failed: true };
     if (turn?.abort.signal.aborted) return this.#takeIn(reply, { file });
     if (isForCode && error) turn.isDown = true;
-    const again = isForCode && await this.#read(await this.#overBridge(site, request, turn));
+    const again = isForCode && (await this.#read(await this.#overBridge(site, request, turn)));
     // An AI that said the same did well: there is nothing on this.
     if (!again || again.failed || again.readable === reply.readable) return this.#takeIn(reply, { file });
     return this.#takeIn(again, { byCode: "instead" });
@@ -1162,7 +1507,9 @@ export class Agents extends Emitter {
   async #overBridge(site, request, { abort: { signal }, tried }) {
     const reply = { site, request, text: "", error: null };
     try {
-      reply.text = (await askBridge({ ...this.#options.bridgeOf(site), label: site.name, args: { about: request }, signal })).report;
+      reply.text = (
+        await askBridge({ ...this.#options.bridgeOf(site), label: site.name, args: { about: request }, signal })
+      ).report;
       if (!reply.text) throw new Error("The site has sent something else than a report.");
     } catch (error) {
       signal.throwIfAborted();
@@ -1177,10 +1524,27 @@ export class Agents extends Emitter {
     await fetchChecks(text); // the desk may write in another language than the visitor
     await whenReady();
     const isTooMuch = error !== null && Boolean(this.#turn?.spent.get(site.host)?.isTooMuch);
-    const answer = await this.#show({ site, request, refs: refsIn(text), text, failed: error !== null, declined: false, isTooMuch });
+    const answer = await this.#show({
+      site,
+      request,
+      refs: refsIn(text),
+      text,
+      failed: error !== null,
+      declined: false,
+      isTooMuch,
+    });
     // What a stranger wrote is shown only as far as the page has read it.
-    const isUnread = isSomebodyElses(site) && answer.readable === undefined, failed = error !== null || answer.failed === true || isUnread;
-    return { site, request, answer, failed, isTooMuch, shown: answer.shown ?? [], readable: failed ? "" : answer.readable ?? text };
+    const isUnread = isSomebodyElses(site) && answer.readable === undefined,
+      failed = error !== null || answer.failed === true || isUnread;
+    return {
+      site,
+      request,
+      answer,
+      failed,
+      isTooMuch,
+      shown: answer.shown ?? [],
+      readable: failed ? "" : (answer.readable ?? text),
+    };
   }
 
   // Puts a reply into the log and among what the visitor has been told. `byCode` says that no AI gave it: "alone" when
@@ -1188,12 +1552,22 @@ export class Agents extends Emitter {
   // with the network of its agents.
   #takeIn({ site, request, answer, failed, isTooMuch, shown, readable }, { byCode = null, file = null } = {}) {
     const { told, ...data } = this.#options.guardData();
-    const parts = guard(readable, { ...onlyFrom(data, shown), told: [told, answer.readable].filter(Boolean).join("\n") });
-    const isIts = ({ kind, to, what, reply }) => kind === "partner" && to === site.host && (byCode ? what === request : reply === undefined);
+    const parts = guard(readable, {
+      ...onlyFrom(data, shown),
+      told: [told, answer.readable].filter(Boolean).join("\n"),
+    });
+    const isIts = ({ kind, to, what, reply }) =>
+      kind === "partner" && to === site.host && (byCode ? what === request : reply === undefined);
     const entry = this.log.findLast(isIts);
     if (entry) {
       delete entry.failed; // the AI did, before code took over
-      Object.assign(entry, { reply: { text: plainText(readable), shown: shown.map(({ ref }) => ref) } }, failed && { failed: isTooMuch ? TOO_MUCH : "The site did not answer." }, byCode && { byCode }, (byCode || file) && { from: byCode ? bridgeAt(this.#options.bridgeOf(site).address) : file });
+      Object.assign(
+        entry,
+        { reply: { text: plainText(readable), shown: shown.map(({ ref }) => ref) } },
+        failed && { failed: isTooMuch ? TOO_MUCH : "The site did not answer." },
+        byCode && { byCode },
+        (byCode || file) && { from: byCode ? bridgeAt(this.#options.bridgeOf(site).address) : file },
+      );
     }
     this.emit("partner-reply", { site, request, refs: refsIn(readable), parts, shown, failed });
     const name = shortOf(site);
@@ -1202,7 +1576,9 @@ export class Agents extends Emitter {
       return { text: `${name} did not answer.`, failed };
     }
     this.#turn?.answered.add(request);
-    const said = answer.tell ? { text: answer.tell, brief: answer.brief, lead: answer.lead } : sayDesk(name, { ...answer, shown });
+    const said = answer.tell
+      ? { text: answer.tell, brief: answer.brief, lead: answer.lead }
+      : sayDesk(name, { ...answer, shown });
     if (isSomebodyElses(site) && site.url) this.#turn?.links.set(name, site.url);
     else this.#turn?.links.delete(name); // its page was to help while it didn't answer
     this.#turn?.told.push({ ...said, request, why: answer.why, isTheirs: isSomebodyElses(site) });
@@ -1227,8 +1603,17 @@ export class Agents extends Emitter {
     if (phase === "start" && isStopped(this.#turn)) return; // it won't get far, and what the page has said meanwhile stays
     const state = phase === "start" ? "working" : status === "error" ? "failed" : "done";
     const site = span.origin;
-    if (kind === "agent") this.emit("step", { id, kind, agent: span.agent, network: span.network, site, state, ms: span.durationMs });
-    if (kind === "tool" && String(span.tool).startsWith("website_")) this.emit("step", { id, kind: "action", action: span.tool.slice("website_".length), site, state, ms: span.durationMs });
+    if (kind === "agent")
+      this.emit("step", { id, kind, agent: span.agent, network: span.network, site, state, ms: span.durationMs });
+    if (kind === "tool" && String(span.tool).startsWith("website_"))
+      this.emit("step", {
+        id,
+        kind: "action",
+        action: span.tool.slice("website_".length),
+        site,
+        state,
+        ms: span.durationMs,
+      });
   }
 }
 
@@ -1237,7 +1622,8 @@ const TOO_MUCH = "The site wanted more of the AI than a question is worth.";
 // The runtime's client tells only of words. An AI that thinks aloud or begins to call a tool has begun, too. A line that
 // starts with a colon, as some routers send while they wait, is no word of an AI.
 function withSignOfLife(llm, hasBegun) {
-  const client = Object.create(llm), reads = new TextDecoder();
+  const client = Object.create(llm),
+    reads = new TextDecoder();
   client._readSse = ({ body }, ...more) => {
     const reader = body.getReader();
     const read = async () => {
@@ -1245,7 +1631,11 @@ function withSignOfLife(llm, hasBegun) {
       if (part.value && /^data:/m.test(reads.decode(part.value, { stream: true }))) hasBegun();
       return part;
     };
-    return llm._readSse.call(client, { body: { getReader: () => ({ read, cancel: (why) => reader.cancel(why) }) } }, ...more);
+    return llm._readSse.call(
+      client,
+      { body: { getReader: () => ({ read, cancel: (why) => reader.cancel(why) }) } },
+      ...more,
+    );
   };
   return client;
 }
@@ -1257,13 +1647,19 @@ const isStopped = (turn) => turn !== null && !turn.failure && turn.abort.signal.
 const isDown = ({ broken }) => broken ?? new PlainFailure("time");
 
 // A tool call and a reply that no model had to write.
-const callOf = (tool, input) => ({ id: `call_${crypto.randomUUID()}`, type: "function", function: { name: tool.function.name, arguments: JSON.stringify(fitArguments(input, tool)) } });
+const callOf = (tool, input) => ({
+  id: `call_${crypto.randomUUID()}`,
+  type: "function",
+  function: { name: tool.function.name, arguments: JSON.stringify(fitArguments(input, tool)) },
+});
 const finished = (content) => ({ content, toolCalls: [], finishReason: "stop", usage: null, model: "" });
 
 // Our relay takes only what says that it is for our page. Our own desks say so.
 function forOurPage(messages) {
   const [first, ...others] = messages;
-  return first?.role !== "system" || first.content.includes(OUR_PAGE) ? messages : [{ ...first, content: `${FOR_WHOM}\n\n${first.content}` }, ...others];
+  return first?.role !== "system" || first.content.includes(OUR_PAGE)
+    ? messages
+    : [{ ...first, content: `${FOR_WHOM}\n\n${first.content}` }, ...others];
 }
 
 // Only what the page shows for a site's reply can stand in it. "[count:knee-kneel]" from a stranger is
@@ -1273,8 +1669,14 @@ function onlyFrom({ numbers = {}, cards = [], names }, shown) {
   const pick = (all) => (all instanceof Map ? new Map([...all].filter(([ref]) => isTheirs(ref))) : all);
   return {
     names,
-    numbers: numbers instanceof Map ? pick(numbers) : Object.fromEntries(Object.entries(numbers).filter(([ref]) => isTheirs(ref))),
-    cards: Array.isArray(cards) || cards instanceof Set ? [...cards].filter((one) => isTheirs(one?.ref ?? one)) : pick(cards),
+    numbers:
+      numbers instanceof Map
+        ? pick(numbers)
+        : Object.fromEntries(Object.entries(numbers).filter(([ref]) => isTheirs(ref))),
+    cards:
+      Array.isArray(cards) || cards instanceof Set
+        ? [...cards].filter((one) => isTheirs(one?.ref ?? one))
+        : pick(cards),
   };
 }
 
@@ -1292,25 +1694,35 @@ function withTheRequest(messages, tools) {
   const [tool, ...more] = tools;
   const { properties = {}, required = [] } = tool?.function.parameters ?? {};
   const [field, ...others] = required;
-  if (tool && !more.length && !Object.keys(properties).length) return toolsUsed(messages).used.size ? null : callOf(tool, {});
+  if (tool && !more.length && !Object.keys(properties).length)
+    return toolsUsed(messages).used.size ? null : callOf(tool, {});
   if (!field || more.length || others.length || properties[field].type !== "string") return null;
   const call = callOf(tool, { [field]: messages.findLast(({ role }) => role === "user")?.content ?? "" });
-  const had = messages.some(({ tool_calls: calls = [] }) => calls?.some(({ function: { arguments: input } }) => input.includes(JSON.parse(call.function.arguments)[field])));
+  const had = messages.some(({ tool_calls: calls = [] }) =>
+    calls?.some(({ function: { arguments: input } }) => input.includes(JSON.parse(call.function.arguments)[field])),
+  );
   return had ? null : call;
 }
 
 // A search by code finds more with the whole request than with the two words a model made of it.
 function withTheRequestAdded(call, messages, tools) {
-  const { about: field } = tools.find((tool) => tool.function.name === call.function.name)?.function.parameters?.properties ?? {};
+  const { about: field } =
+    tools.find((tool) => tool.function.name === call.function.name)?.function.parameters?.properties ?? {};
   if (!field?.maxLength) return call;
   const input = JSON.parse(call.function.arguments);
   const [request, words] = [messages.findLast(({ role }) => role === "user")?.content ?? "", String(input.about ?? "")];
   const both = words.includes(request) ? words : request.includes(words) ? request : `${request} ${words}`;
-  return { ...call, function: { ...call.function, arguments: JSON.stringify({ ...input, about: both.slice(0, field.maxLength) }) } };
+  return {
+    ...call,
+    function: { ...call.function, arguments: JSON.stringify({ ...input, about: both.slice(0, field.maxLength) }) },
+  };
 }
 
 // An AI can name any tool it has ever read of. Only what it was offered for this step counts.
-const onlyOffered = (reply, tools) => ({ ...reply, toolCalls: reply.toolCalls.filter((call) => tools.some((tool) => tool.function.name === call.function.name)) });
+const onlyOffered = (reply, tools) => ({
+  ...reply,
+  toolCalls: reply.toolCalls.filter((call) => tools.some((tool) => tool.function.name === call.function.name)),
+});
 
 // The page can show one thing at a time.
 function oncePerStep(calls) {

@@ -6,7 +6,8 @@ import { onResize } from "../../ui/dom.js";
 /** How the words above the people make room on a low phone, one step after the other: from not at all to "lowest" (answer.css). */
 const STEPS = [[], ["low"], ["low", "lower"], ["low", "lower", "lowest"]];
 /** So high should a hundred people be there with the switch below them in sight: this share of the window's width, and no more pixels than this. */
-const SHARE = .45, ENOUGH = 208;
+const SHARE = 0.45,
+  ENOUGH = 208;
 /** How high the guide's bar is with nothing but its message box, in rem. */
 const BOX = 4.75;
 /** Where the people stand below the words, and the switch below the people. */
@@ -25,12 +26,14 @@ export function heights({ look, stand, next, beside = null, answers = null, word
   if (beside) stand.after(also);
 
   function tell() {
-    const people = stand.getBoundingClientRect(), last = next.getBoundingClientRect();
+    const people = stand.getBoundingClientRect(),
+      last = next.getBoundingClientRect();
     look.style.setProperty("--above", `${people.top + scrollY}px`);
     look.style.setProperty("--between", `${beside ? beside.offsetHeight : last.top - people.bottom}px`);
     look.style.setProperty("--last", `${last.height}px`);
     if (!answers) return;
-    const { top, bottom } = look.getBoundingClientRect(), end = answers.getBoundingClientRect().bottom; // both before anything moves
+    const { top, bottom } = look.getBoundingClientRect(),
+      end = answers.getBoundingClientRect().bottom; // both before anything moves
     look.style.setProperty("--top", `${top + scrollY}px`);
     look.style.setProperty("--after", `${bottom - end}px`);
   }
@@ -44,11 +47,16 @@ export function heights({ look, stand, next, beside = null, answers = null, word
     for (const step of ONE_COLUMN.matches ? STEPS : [[]]) {
       for (const name of STEPS.at(-1)) look.classList.toggle(name, step.includes(name));
       needs = measure();
-      const above = stand.getBoundingClientRect().top + scrollY + Math.max(...needs.map(({ title }) => title)) - needs.at(-1).title;
+      const above =
+        stand.getBoundingClientRect().top + scrollY + Math.max(...needs.map(({ title }) => title)) - needs.at(-1).title;
       const box = BOX * parseFloat(getComputedStyle(root).fontSize);
       if (root.clientHeight - box - above - beside.offsetHeight >= Math.min(SHARE * innerWidth, ENOUGH)) break;
     }
-    const waits = look.classList.contains("lowest") ? ".who, .others, .still" : look.classList.contains("lower") ? ".others, .still" : "none";
+    const waits = look.classList.contains("lowest")
+      ? ".who, .others, .still"
+      : look.classList.contains("lower")
+        ? ".others, .still"
+        : "none";
     also.replaceChildren(...[...look.querySelectorAll(`.result :is(${waits})`)].map((part) => part.cloneNode(true)));
     return needs;
   }

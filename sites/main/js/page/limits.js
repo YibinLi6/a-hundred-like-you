@@ -14,45 +14,80 @@ const WHO = t`About one in four who had the operation are counted. The others di
 const WHEN = t`It is about six months after the operation. The records say nothing about later.`;
 
 /** `reachable` is how many goals the visitor has that one can reach. Nobody wants to reach what is only a worry, such as another operation. */
-const more = ({ id, joint }, reachable) => [
-  reachable > 1 && t`Many who reached one of your goals reached the others, too. These figures don't say how many.`,
-  t`In a study of 2009/10, younger people, people from poorer areas and people who are not white answered less often.`, // research/who_answers.py names it
-  t`Everybody here had the operation. So this can't say what happens if you wait.`,
-  joint === "knee" ? t`We count operations, so someone with two new knees can be in here twice.` : t`We count operations, so someone with two new hips can be in here twice.`,
-  together(t`It was the first time that joint was replaced.`, joint === "knee" && t`The records don't say whether a knee was full or partial.`),
-  id === "knee-kneel" && t`They were asked about kneeling down and getting up again. Nobody asked on what ground or for how long, so it isn't a question about gardening.`,
-].filter(Boolean);
+const more = ({ id, joint }, reachable) =>
+  [
+    reachable > 1 && t`Many who reached one of your goals reached the others, too. These figures don't say how many.`,
+    t`In a study of 2009/10, younger people, people from poorer areas and people who are not white answered less often.`, // research/who_answers.py names it
+    t`Everybody here had the operation. So this can't say what happens if you wait.`,
+    joint === "knee"
+      ? t`We count operations, so someone with two new knees can be in here twice.`
+      : t`We count operations, so someone with two new hips can be in here twice.`,
+    together(
+      t`It was the first time that joint was replaced.`,
+      joint === "knee" && t`The records don't say whether a knee was full or partial.`,
+    ),
+    id === "knee-kneel" &&
+      t`They were asked about kneeling down and getting up again. Nobody asked on what ground or for how long, so it isn't a question about gardening.`,
+  ].filter(Boolean);
 
 /** How far the people who are missing could move the figure for everyone. research/who_answers.py works it out for each goal. */
 function sayMissing(known, { id }) {
   const worse = known[`${id}-if-worse`]?.value;
-  return worse !== undefined && t`People who needed help with the form did worse than others who started out alike. If the missing people did worse by as much, the number for everyone would be ${worse} of 100, not ${known[`${id}-everyone`].value}.`;
+  return (
+    worse !== undefined &&
+    t`People who needed help with the form did worse than others who started out alike. If the missing people did worse by as much, the number for everyone would be ${worse} of 100, not ${known[`${id}-everyone`].value}.`
+  );
 }
 
 /** For the goals whose figure has gone down each year. There the range held less often. research/ranges.py finds them. */
 function sayFalling(known, { id }) {
-  const [first, second, third, held] = ["year-1", "year-2", "year-3", "range-held"].map((what) => known[`${id}-${what}`]?.value);
-  return held && t`This has gone down a little each year. Of everyone it was ${first} of 100, then ${second}, then ${third}. So here the range held for only ${held} of 100 people.`;
+  const [first, second, third, held] = ["year-1", "year-2", "year-3", "range-held"].map(
+    (what) => known[`${id}-${what}`]?.value,
+  );
+  return (
+    held &&
+    t`This has gone down a little each year. Of everyone it was ${first} of 100, then ${second}, then ${third}. So here the range held for only ${held} of 100 people.`
+  );
 }
 
 export function limits(page) {
   const range = el("p", { class: "t-head" });
-  const falling = el("p", { hidden: true }), missing = el("li", { hidden: true });
+  const falling = el("p", { hidden: true }),
+    missing = el("li", { hidden: true });
   const first = el("ul", { class: "ruled" });
   const rest = el("ul", { class: "ruled" });
   const groups = el("ul", { class: "groups" });
   const wider = el("div");
   const WIDER = t`The same question for wider groups`;
-  const fold = () => fill(wider, NARROW.matches ? el("details", {}, el("summary", { class: "words" }, WIDER), groups) : [el("h3", { class: "t-label" }, WIDER), groups]);
+  const fold = () =>
+    fill(
+      wider,
+      NARROW.matches
+        ? el("details", {}, el("summary", { class: "words" }, WIDER), groups)
+        : [el("h3", { class: "t-label" }, WIDER), groups],
+    );
   NARROW.addEventListener("change", fold);
   fold();
-  const element = el("section", { class: "part pair", id: "limits" },
+  const element = el(
+    "section",
+    { class: "part pair", id: "limits" },
     el("div", {}, el("h2", { class: "t-title", tabindex: "-1" }, t`How sure is this?`)),
-    el("div", {}, range,
-      el("p", {}, t`We tried such ranges on a later year, and they held for 96 of 100 people. They can't say anything about people who did not answer.`), falling, first,
+    el(
+      "div",
+      {},
+      range,
+      el(
+        "p",
+        {},
+        t`We tried such ranges on a later year, and they held for 96 of 100 people. They can't say anything about people who did not answer.`,
+      ),
+      falling,
+      first,
       el("details", {}, el("summary", { class: "words" }, t`More about the limits`), rest),
       wider,
-      el("p", { class: "t-lead" }, t`Don't take our word for it. ${el("a", { href: "check/" }, t`Check our work`)}.`)));
+      el("p", { class: "t-lead" }, t`Don't take our word for it. ${el("a", { href: "check/" }, t`Check our work`)}.`),
+    ),
+  );
 
   /** One more tap on a group shows it on the stage. */
   function choose(question, group) {
@@ -63,8 +98,21 @@ export function limits(page) {
 
   function row(question, answer, chosen, group) {
     const step = group === "everyone" ? answer.everyone : answer.steps[group];
-    const who = group === "everyone" ? t`${sayPeople(step)}: everyone who answered` : t`${step.people} ${groupOf(question, step)}`;
-    return el("li", {}, el("button", { type: "button", "aria-pressed": String(group === chosen), onClick: () => choose(question, group) }, el("span", {}, who), " ", el("b", {}, sayFigure(step))));
+    const who =
+      group === "everyone"
+        ? t`${sayPeople(step)}: everyone who answered`
+        : t`${step.people} ${groupOf(question, step)}`;
+    return el(
+      "li",
+      {},
+      el(
+        "button",
+        { type: "button", "aria-pressed": String(group === chosen), onClick: () => choose(question, group) },
+        el("span", {}, who),
+        " ",
+        el("b", {}, sayFigure(step)),
+      ),
+    );
   }
 
   let drawn = null;
@@ -74,7 +122,10 @@ export function limits(page) {
     for (const place of [falling, missing]) place.hidden = true;
     const known = await facts();
     if (question !== drawn) return;
-    for (const [place, words] of [[falling, sayFalling(known, question)], [missing, sayMissing(known, question)]]) {
+    for (const [place, words] of [
+      [falling, sayFalling(known, question)],
+      [missing, sayMissing(known, question)],
+    ]) {
       if (!words) continue;
       fill(place, words);
       place.hidden = false;
@@ -87,12 +138,27 @@ export function limits(page) {
       fill(range, said.range);
       showNumbers(question).catch(() => {}); // without them there is nothing to say
       const about = !aboutTrying(question) && !aboutAge(question) && said.note; // about the figure itself
-      fill(first, [about, FORECAST, WHO, missing, WHEN].filter(Boolean).map((line) => (line === missing ? missing : el("li", {}, forWhom(line, page.whose)))));
+      fill(
+        first,
+        [about, FORECAST, WHO, missing, WHEN]
+          .filter(Boolean)
+          .map((line) => (line === missing ? missing : el("li", {}, forWhom(line, page.whose)))),
+      );
       const reachable = page.goals.filter((goal) => page.visit.questions.get(goal.question).kind !== "worry");
-      fill(rest, more(question, reachable.length).map((text) => el("li", {}, text)));
+      fill(
+        rest,
+        more(question, reachable.length).map((text) => el("li", {}, text)),
+      );
       const narrowest = answer.chosen;
       wider.hidden = narrowest === "everyone";
-      if (!wider.hidden) fill(groups, [...Array(narrowest + 1).keys()].reverse().concat("everyone").map((group) => row(question, answer, chosen, group)));
+      if (!wider.hidden)
+        fill(
+          groups,
+          [...Array(narrowest + 1).keys()]
+            .reverse()
+            .concat("everyone")
+            .map((group) => row(question, answer, chosen, group)),
+        );
     },
   };
 }

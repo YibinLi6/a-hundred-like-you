@@ -10,12 +10,17 @@ import { boxes, openPage, scene, textOf } from "../helpers/window.mjs";
 import { answered, wholeAnswer } from "./walk.mjs";
 
 const PHONE = { width: 390, height: 844 };
-const cardsOf = async (desk) => new Map((await readJson(inRoot("sites", desk, "cards.json"))).map((card) => [card.ref, card]));
-const RESEARCH = await cardsOf("evidence"), ADVICE = await cardsOf("recovery");
+const cardsOf = async (desk) =>
+  new Map((await readJson(inRoot("sites", desk, "cards.json"))).map((card) => [card.ref, card]));
+const RESEARCH = await cardsOf("evidence"),
+  ADVICE = await cardsOf("recovery");
 const capital = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 
 /** The answer on this question, after both desks were asked about it. */
-const at = (question, more) => ({ kept: visitWith([question], { asked: [question], ...more }), place: { scene: "answer", question } });
+const at = (question, more) => ({
+  kept: visitWith([question], { asked: [question], ...more }),
+  place: { scene: "answer", question },
+});
 /** Waits for the answer and for all below it that needs no question to anybody. */
 async function withCalls(page) {
   await answered(page);
@@ -27,29 +32,39 @@ export async function withCards(page) {
   await page.locator("#help article").first().waitFor();
 }
 /** The ids of the cards in a part of the page, in order. */
-const idsIn = (page, part) => page.locator(`${part} article[id]:not(.signs)`).evaluateAll((all) => all.map((one) => one.id.replace("card-", "")));
+const idsIn = (page, part) =>
+  page.locator(`${part} article[id]:not(.signs)`).evaluateAll((all) => all.map((one) => one.id.replace("card-", "")));
 const isOpen = (page, id) => page.locator(`#card-${id} details`).evaluate((one) => one.open);
 
 export function cards(world) {
   test("on a phone a card shows its head, and a tap anywhere on it unfolds the rest in place", async (t) => {
     const page = await openPage(t, world.sites, { ...PHONE, ...at("hip-socks") });
     await withCards(page);
-    const research = await idsIn(page, "#help"), advice = await idsIn(page, "#weeks");
+    const research = await idsIn(page, "#help"),
+      advice = await idsIn(page, "#weeks");
     assert.ok(research.length >= 2 && advice.length >= 2);
     for (const id of research) {
       const { title, strength, people, ask } = RESEARCH.get(id);
-      assert.equal(await textOf(page, `#card-${id}`), `${title} ${capital(strength)}${people ? `, ${people.toLocaleString("en-GB")} people` : ""} Ask: ${ask} Read more : ${title}`); // the last words are for a screen reader
+      assert.equal(
+        await textOf(page, `#card-${id}`),
+        `${title} ${capital(strength)}${people ? `, ${people.toLocaleString("en-GB")} people` : ""} Ask: ${ask} Read more : ${title}`,
+      ); // the last words are for a screen reader
     }
-    for (const id of advice) assert.equal(await textOf(page, `#card-${id}`), `${capital(ADVICE.get(id).when)} ${ADVICE.get(id).title}`);
+    for (const id of advice)
+      assert.equal(await textOf(page, `#card-${id}`), `${capital(ADVICE.get(id).when)} ${ADVICE.get(id).title}`);
 
-    for (const [id, { says, limits }] of [[research[1], RESEARCH.get(research[1])], [advice[0], ADVICE.get(advice[0])]]) {
+    for (const [id, { says, limits }] of [
+      [research[1], RESEARCH.get(research[1])],
+      [advice[0], ADVICE.get(advice[0])],
+    ]) {
       const title = `#card-${id} h3`;
       await page.locator(title).evaluate((one) => one.scrollIntoView({ block: "center", behavior: "instant" })); // clear of the guide's bar
       const [before] = await boxes(page, title);
       await page.waitForTimeout(600); // sooner, a second click in the same place would count as one with the first (once.js)
       await page.mouse.click(before.right - 4, before.top + 4);
       assert.equal(await isOpen(page, id), true, id);
-      const text = await textOf(page, `#card-${id}`), [after] = await boxes(page, title);
+      const text = await textOf(page, `#card-${id}`),
+        [after] = await boxes(page, title);
       assert.ok(text.includes(says) && text.includes(limits), text);
       assert.equal(after.top, before.top, "what was there stays where it is");
     }
@@ -61,13 +76,21 @@ export function cards(world) {
     assert.equal(await page.locator("#help details, #weeks .weeks details, #limits .groups:not(:visible)").count(), 0);
     await page.setViewportSize(PHONE);
     await page.locator("#help .folds").first().waitFor();
-    assert.deepEqual([await isOpen(page, research[0]), await isOpen(page, research[1])], [false, true], "what somebody had open is open again");
+    assert.deepEqual(
+      [await isOpen(page, research[0]), await isOpen(page, research[1])],
+      [false, true],
+      "what somebody had open is open again",
+    );
   });
 
   test("on a phone what somebody has unfolded stays so when more cards come", async (t) => {
-    const page = await openPage(t, world.sites, { ...PHONE, ...at("knee-kneel", { off: true, told: [["upstairs", "my bed is upstairs"]] }) });
+    const page = await openPage(t, world.sites, {
+      ...PHONE,
+      ...at("knee-kneel", { off: true, told: [["upstairs", "my bed is upstairs"]] }),
+    });
     await withCards(page);
-    const research = await idsIn(page, "#help"), advice = await idsIn(page, "#weeks");
+    const research = await idsIn(page, "#help"),
+      advice = await idsIn(page, "#weeks");
     await page.locator(`#card-${research[1]} summary`).click();
     await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
     await openSlips(page);
@@ -83,7 +106,11 @@ export function cards(world) {
     for (const size of [PHONE, { width: 1440, height: 900 }]) {
       const page = await openPage(t, world.sites, { ...size, ...at("knee-kneel", { asked: [] }) });
       await withCalls(page);
-      assert.equal(await textOf(page, "#weeks"), "After the operation: when to call 999 or 111", "nobody has to ask for them, and nothing else is there");
+      assert.equal(
+        await textOf(page, "#weeks"),
+        "After the operation: when to call 999 or 111",
+        "nobody has to ask for them, and nothing else is there",
+      );
       await page.locator("#weeks .calls summary").click();
       assert.match(await textOf(page, "#weeks .calls"), /signs that need a call at once Call 999 /);
       await page.locator("#weeks .calls summary").click();
@@ -96,13 +123,18 @@ export function cards(world) {
       assert.equal(await page.locator("#weeks .signs").isVisible(), true);
       await page.reload();
       await withCalls(page);
-      assert.equal(await page.locator("#weeks .signs").isVisible(), true, "after a reload the numbers are behind a line again");
+      assert.equal(
+        await page.locator("#weeks .signs").isVisible(),
+        true,
+        "after a reload the numbers are behind a line again",
+      );
     }
   });
 
   // What the people who are missing could change is not folded away, because it is part of an honest number. So it is nine.
   test("on a phone nobody has more than nine screens to go", async (t) => {
-    for (const id of ["knee-work", "knee-kneel"]) { // the longest one, and the one with the question about sowing
+    for (const id of ["knee-work", "knee-kneel"]) {
+      // the longest one, and the one with the question about sowing
       const page = await openPage(t, world.sites, { ...PHONE, ...at(id) });
       await withCards(page);
       await wholeAnswer(page);

@@ -16,7 +16,8 @@ export const OTHER_DESKS = {
     name: "The recovery desk",
     knows: "The recovery desk has advice from the NHS and some of its hospitals.",
     label: "Ask the recovery desk",
-    request: (topics, joint) => `What should somebody know about ${topics || "getting ready and the first weeks"} with ${joint}?`,
+    request: (topics, joint) =>
+      `What should somebody know about ${topics || "getting ready and the first weeks"} with ${joint}?`,
   },
   evidence: {
     name: "The evidence desk",
@@ -44,9 +45,11 @@ const oneLine = (text) => text.replace(/\s+/g, " ").trim();
  * :param who: "recovery" or "evidence"
  */
 export function requestFor(desk, who, typed) {
-  const { words, hospitals } = desk, isForBoth = words.asksFor(typed).filter((what) => what in OTHER_DESKS).length > 1;
+  const { words, hospitals } = desk,
+    isForBoth = words.asksFor(typed).filter((what) => what in OTHER_DESKS).length > 1;
   const own = oneLine(isForBoth ? words.partFor(who, typed) : typed);
-  const isFit = own && own.length <= LONGEST && !isPersonal(own, words.language ?? "en") && !hospitals?.named(own).length;
+  const isFit =
+    own && own.length <= LONGEST && !isPersonal(own, words.language ?? "en") && !hospitals?.named(own).length;
   return isFit ? own : generalRequest(desk, who, typed, words.topicsIn(typed).slice(0, MOST_TOPICS));
 }
 
@@ -62,7 +65,8 @@ export const generalRequest = ({ words }, who, typed, topics = []) =>
  * :param address: of that desk's site
  */
 export function readReply(who, reply, address) {
-  const { name } = OTHER_DESKS[who], told = reply.trim();
+  const { name } = OTHER_DESKS[who],
+    told = reply.trim();
   if (told.startsWith(NO_CARD)) return { text: `${name} has nothing on that.`, url: null };
   const { says, source, url } = (CARD.exec(told) ?? ITSELF.exec(told))?.groups ?? {};
   if (!says || new URL(url).origin !== new URL(address).origin) return null;
@@ -71,7 +75,13 @@ export function readReply(who, reply, address) {
 
 /** Asks one of them, and returns what readReply makes of it. This throws when no answer comes. */
 export async function askDesk({ who, address, request, signal }) {
-  const { replies = [], report = "" } = await askBridge({ address, label: OTHER_DESKS[who].name, action: SEARCH[who], args: { about: request }, signal });
+  const { replies = [], report = "" } = await askBridge({
+    address,
+    label: OTHER_DESKS[who].name,
+    action: SEARCH[who],
+    args: { about: request },
+    signal,
+  });
   const answer = readReply(who, replies[0] ?? report, address);
   if (!answer) throw new Error("The answer can't be read.");
   return answer;

@@ -6,7 +6,7 @@
 export const MAP = { width: 700, height: 600 };
 const ROOM = { width: 48, height: 41 };
 /** How much of the map the region may fill, so that its surroundings show. */
-const FILL = { x: .8, y: .8 };
+const FILL = { x: 0.8, y: 0.8 };
 const TRIES = 2000;
 
 /** The name of a town: how tall its line is and how wide a letter, about. On a phone the map has half the size, so a name needs twice the room. */
@@ -26,7 +26,8 @@ const MARK = 15;
  */
 export function mapOf(desks, all) {
   const middle = (values) => (Math.min(...values) + Math.max(...values)) / 2;
-  const lat = middle(desks.map((desk) => desk.lat)), lon = middle(desks.map((desk) => desk.lon));
+  const lat = middle(desks.map((desk) => desk.lat)),
+    lon = middle(desks.map((desk) => desk.lon));
   // Near England a degree of longitude is shorter than one of latitude. Over one region that is all it takes.
   const flat = (desk) => ({ x: (desk.lon - lon) * Math.cos((lat * Math.PI) / 180), y: lat - desk.lat });
   const spread = (axis) => Math.max(...desks.map((desk) => Math.abs(flat(desk)[axis]))) * 2;
@@ -34,7 +35,8 @@ export function mapOf(desks, all) {
   const place = (desk) => ({ x: MAP.width / 2 + flat(desk).x * scale, y: MAP.height / 2 + flat(desk).y * scale });
   const places = moveApart(desks.map(place));
   const { names, taken } = namesOn(desks, places);
-  const free = ({ x, y }) => x > 0 && x < MAP.width && y > 0 && y < MAP.height && !taken.some((room) => overlap(room, box(x, y, MARK, MARK)));
+  const free = ({ x, y }) =>
+    x > 0 && x < MAP.width && y > 0 && y < MAP.height && !taken.some((room) => overlap(room, box(x, y, MARK, MARK)));
   const others = all.filter((desk) => !desks.some(({ code }) => code === desk.code));
   return { places, around: others.map(place).filter(free), names };
 }
@@ -46,11 +48,13 @@ function moveApart(places) {
     let crowded = false;
     for (let a = 0; a < moved.length; a += 1) {
       for (let b = a + 1; b < moved.length; b += 1) {
-        const one = moved[a], other = moved[b];
+        const one = moved[a],
+          other = moved[b];
         const over = { x: ROOM.width - Math.abs(one.x - other.x), y: ROOM.height - Math.abs(one.y - other.y) };
-        if (over.x <= .5 || over.y <= .5) continue;
+        if (over.x <= 0.5 || over.y <= 0.5) continue;
         crowded = true;
-        const axis = over.x < over.y ? "x" : "y", push = (over[axis] / 2) * (one[axis] < other[axis] || (one[axis] === other[axis] && a < b) ? -1 : 1);
+        const axis = over.x < over.y ? "x" : "y",
+          push = (over[axis] / 2) * (one[axis] < other[axis] || (one[axis] === other[axis] && a < b) ? -1 : 1);
         one[axis] += push;
         other[axis] -= push;
       }
@@ -73,8 +77,16 @@ function namesOn(desks, places) {
   for (const small of [true, false]) {
     for (const [town, those] of order) {
       if (names.some((name) => name.town === town)) continue;
-      const free = those.flatMap((desk) => SIDES.map((side) => ({ desk, side, room: beside(places[desk], town, side, small ? 2 : 1) })))
-        .find(({ room }) => room.left >= EDGE && room.right <= MAP.width - EDGE && room.top >= 0 && room.bottom <= MAP.height && !taken.some((other) => overlap(room, other)));
+      const free = those
+        .flatMap((desk) => SIDES.map((side) => ({ desk, side, room: beside(places[desk], town, side, small ? 2 : 1) })))
+        .find(
+          ({ room }) =>
+            room.left >= EDGE &&
+            room.right <= MAP.width - EDGE &&
+            room.top >= 0 &&
+            room.bottom <= MAP.height &&
+            !taken.some((other) => overlap(room, other)),
+        );
       if (!free) continue;
       taken.push(free.room);
       names.push({ desk: free.desk, town, side: free.side, small });
@@ -83,11 +95,17 @@ function namesOn(desks, places) {
   return { names, taken };
 }
 
-const box = (x, y, width, height) => ({ left: x - width / 2, right: x + width / 2, top: y - height / 2, bottom: y + height / 2 });
+const box = (x, y, width, height) => ({
+  left: x - width / 2,
+  right: x + width / 2,
+  top: y - height / 2,
+  bottom: y + height / 2,
+});
 const overlap = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
 
 function beside({ x, y }, town, side, size) {
-  const width = town.length * LETTER.width * size, height = LETTER.height * size;
+  const width = town.length * LETTER.width * size,
+    height = LETTER.height * size;
   const out = { x: (ROOM.width + width) / 2 + 2, y: (ROOM.height + height) / 2 };
   const move = { right: [out.x, 0], left: [-out.x, 0], below: [0, out.y], above: [0, -out.y] }[side];
   return box(x + move[0], y + move[1], width, height);

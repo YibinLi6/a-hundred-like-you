@@ -16,8 +16,19 @@ export function withLinks(parts, links) {
     const at = all.findIndex(({ type, text, url: isLink }) => type === "text" && !isLink && find.test(text));
     if (at < 0) return all;
     const { text } = all[at];
-    const { index, 0: { length } } = find.exec(text);
-    const pieces = [{ text: text.slice(0, index) }, { text: text.slice(index, index + length), url }, { text: text.slice(index + length) }];
-    return [...all.slice(0, at), ...pieces.filter((piece) => piece.text).map((piece) => ({ type: "text", ...piece })), ...all.slice(at + 1)];
+    const {
+      index,
+      0: { length },
+    } = find.exec(text);
+    const pieces = [
+      { text: text.slice(0, index) },
+      { text: text.slice(index, index + length), url },
+      { text: text.slice(index + length) },
+    ];
+    return [
+      ...all.slice(0, at),
+      ...pieces.filter((piece) => piece.text).map((piece) => ({ type: "text", ...piece })),
+      ...all.slice(at + 1),
+    ];
   }, parts);
 }

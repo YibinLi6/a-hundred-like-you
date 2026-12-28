@@ -18,27 +18,48 @@ const CLEAN = { blank: false, pale: [], lost: [], press: [] };
  */
 export async function print(page) {
   // People are drawn in the frame after the words.
-  await page.evaluate(() => new Promise((drawn) => { requestAnimationFrame(() => requestAnimationFrame(drawn)); }));
+  await page.evaluate(
+    () =>
+      new Promise((drawn) => {
+        requestAnimationFrame(() => requestAnimationFrame(drawn));
+      }),
+  );
   await page.evaluate(() => dispatchEvent(new Event("beforeprint")));
   await page.emulateMedia({ media: "print" });
   return page.evaluate(() => {
     const light = (colour) => {
-      const [r, g, b] = colour.match(/[\d.]+/g).map((part) => (part / 255 <= .04045 ? part / 255 / 12.92 : ((part / 255 + .055) / 1.055) ** 2.4));
-      return .2126 * r + .7152 * g + .0722 * b;
+      const [r, g, b] = colour
+        .match(/[\d.]+/g)
+        .map((part) => (part / 255 <= 0.04045 ? part / 255 / 12.92 : ((part / 255 + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
     };
-    const contrast = (one, other) => (Math.max(one, other) + .05) / (Math.min(one, other) + .05);
+    const contrast = (one, other) => (Math.max(one, other) + 0.05) / (Math.min(one, other) + 0.05);
     const behind = (one) => {
       const ground = one && getComputedStyle(one).backgroundColor;
       return !one ? 1 : /^rgba.*, 0\)$/.test(ground) ? behind(one.parentElement) : light(ground);
     };
-    const seen = [...document.querySelectorAll("body :not(script, style, .ears)")].filter((one) => one.checkVisibility({ visibilityProperty: true }));
-    const told = seen.filter((one) => [...one.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && node.textContent.trim()));
+    const seen = [...document.querySelectorAll("body :not(script, style, .ears)")].filter((one) =>
+      one.checkVisibility({ visibilityProperty: true }),
+    );
+    const told = seen.filter((one) =>
+      [...one.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && node.textContent.trim()),
+    );
     return {
       blank: told.filter((one) => one.closest("main > section, dialog[open]")).length < 5,
-      pale: told.filter((one) => contrast(1, light(getComputedStyle(one).color)) < 7).map((one) => one.textContent.trim()),
-      lost: told.filter((one) => contrast(behind(one), light(getComputedStyle(one).color)) < 7).map((one) => one.textContent.trim()),
+      pale: told
+        .filter((one) => contrast(1, light(getComputedStyle(one).color)) < 7)
+        .map((one) => one.textContent.trim()),
+      lost: told
+        .filter((one) => contrast(behind(one), light(getComputedStyle(one).color)) < 7)
+        .map((one) => one.textContent.trim()),
       // Some buttons hold a figure, and pictures and answers are what the page shows.
-      press: seen.filter((one) => one.matches("button, .btn, input, textarea, select") && !one.closest(".switch, .pain, .groups, .sets, .ballot, .tile")).map((one) => one.textContent.trim() || one.id),
+      press: seen
+        .filter(
+          (one) =>
+            one.matches("button, .btn, input, textarea, select") &&
+            !one.closest(".switch, .pain, .groups, .sets, .ballot, .tile"),
+        )
+        .map((one) => one.textContent.trim() || one.id),
     };
   });
 }
@@ -47,7 +68,14 @@ export function paper(world) {
   const kept = visitWith(["knee-kneel", "knee-night"], { taps: { sex: "woman", disability: "yes" } });
 
   test("every scene can be printed: dark words on white, and nothing to press", async (t) => {
-    for (const [place, visit] of [[null, null], [{ scene: "heard", view: "pictures" }, kept], [{ scene: "heard" }, kept], [NIGHT, kept], [{ ...NIGHT, view: "pain" }, kept], [{ scene: "sheet" }, kept]]) {
+    for (const [place, visit] of [
+      [null, null],
+      [{ scene: "heard", view: "pictures" }, kept],
+      [{ scene: "heard" }, kept],
+      [NIGHT, kept],
+      [{ ...NIGHT, view: "pain" }, kept],
+      [{ scene: "sheet" }, kept],
+    ]) {
       const page = await openPage(t, world.sites, { kept: visit, place });
       const id = place?.view ?? place?.scene ?? "arrive";
       await scene(page, id);
@@ -55,7 +83,10 @@ export function paper(world) {
       assert.deepEqual(await print(page), CLEAN, JSON.stringify(place));
     }
     // A question about the visitor, and the same one again when they come back to their answer.
-    const page = await openPage(t, world.sites, { kept: { ...kept, visit: { ...kept.visit, taps: [] } }, place: { scene: "about", question: "knee-kneel" } });
+    const page = await openPage(t, world.sites, {
+      kept: { ...kept, visit: { ...kept.visit, taps: [] } },
+      place: { scene: "about", question: "knee-kneel" },
+    });
     await scene(page, "about");
     assert.deepEqual(await print(page), CLEAN, "a question");
     await page.emulateMedia({ media: "screen" });
@@ -72,16 +103,21 @@ export function paper(world) {
     await page.locator("#answer .whom:not(:empty)").waitFor();
     await print(page);
     const { share, colours } = await page.locator("#answer .stand canvas").evaluate((picture) => {
-      const copy = new OffscreenCanvas(picture.width, picture.height), pen = copy.getContext("2d");
+      const copy = new OffscreenCanvas(picture.width, picture.height),
+        pen = copy.getContext("2d");
       pen.drawImage(picture, 0, 0);
-      const { data } = pen.getImageData(0, 0, copy.width, copy.height), found = new Set();
+      const { data } = pen.getImageData(0, 0, copy.width, copy.height),
+        found = new Set();
       for (let i = 0; i < data.length; i += 40) found.add(data.slice(i, i + 3).join());
       return { share: picture.getBoundingClientRect().width / document.body.clientWidth, colours: found.size };
     });
-    assert.ok(share > .99, `the picture has ${Math.round(100 * share)} per cent of the width`);
+    assert.ok(share > 0.99, `the picture has ${Math.round(100 * share)} per cent of the width`);
     // Shapes of people who are not counted have a few colours of the ground, and clothes have many.
     assert.ok(colours > 50, `the picture has ${colours} colours, so nobody is in it`);
-    assert.match(await textOf(page, "main"), /^\d+ of 100 people like you had no knee pain in bed at night, or only on one or two nights/);
+    assert.match(
+      await textOf(page, "main"),
+      /^\d+ of 100 people like you had no knee pain in bed at night, or only on one or two nights/,
+    );
     // The picture goes when the printer has it.
     await page.evaluate(() => dispatchEvent(new Event("afterprint")));
     assert.equal(await page.locator(".stand canvas").count(), 0);
@@ -94,7 +130,10 @@ export function paper(world) {
     await page.locator("dialog.asked[open]").waitFor();
     assert.deepEqual(await print(page), CLEAN);
     assert.equal(await page.locator("main").isVisible(), false);
-    assert.match(await textOf(page, "dialog.asked"), new RegExp(`^Who was asked Who did what .* ${facts.desks.text} hospital desks`));
+    assert.match(
+      await textOf(page, "dialog.asked"),
+      new RegExp(`^Who was asked Who did what .* ${facts.desks.text} hospital desks`),
+    );
   });
 
   test("of the sheet nothing is printed but the paper", async (t) => {
@@ -103,7 +142,16 @@ export function paper(world) {
     await print(page);
     const beside = await page.evaluate(() => {
       const paper = document.querySelector("#sheet .table .paper");
-      return [...document.querySelectorAll("body *")].filter((one) => !one.contains(paper) && !paper.contains(one) && one.checkVisibility() && one.getBoundingClientRect().height > 0 && one.textContent.trim()).map((one) => one.id || one.className);
+      return [...document.querySelectorAll("body *")]
+        .filter(
+          (one) =>
+            !one.contains(paper) &&
+            !paper.contains(one) &&
+            one.checkVisibility() &&
+            one.getBoundingClientRect().height > 0 &&
+            one.textContent.trim(),
+        )
+        .map((one) => one.id || one.className);
     });
     assert.deepEqual(beside, []);
   });

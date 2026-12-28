@@ -9,7 +9,9 @@ import { PlainError } from "../lib/plain-error.js";
  * :return: { values, positionals }
  */
 export function readOptions(args, spec) {
-  const options = Object.fromEntries(Object.entries(spec).map(([name, { needed, ...rest }]) => [name, { type: "string", ...rest }]));
+  const options = Object.fromEntries(
+    Object.entries(spec).map(([name, { needed, ...rest }]) => [name, { type: "string", ...rest }]),
+  );
   let parsed;
   try {
     parsed = parseArgs({ args, options, allowPositionals: true });
@@ -17,7 +19,8 @@ export function readOptions(args, spec) {
     throw new PlainError(`${error.message.split(". ")[0]}. Add --help to see the options.`);
   }
   for (const [name, { needed }] of Object.entries(spec)) {
-    if (needed && parsed.values[name] === undefined) throw new PlainError(`--${name} is missing: ${needed}. Add --help to see an example.`);
+    if (needed && parsed.values[name] === undefined)
+      throw new PlainError(`--${name} is missing: ${needed}. Add --help to see an example.`);
   }
   return parsed;
 }

@@ -23,7 +23,9 @@ import { tabTo } from "../page/helpers/ears.mjs";
 import { openSlips } from "../page/helpers/offers.mjs";
 import { openSites } from "../sites.mjs";
 
-const { values: options } = parseArgs({ options: { url: { type: "string" }, in: { type: "string" }, pictures: { type: "string" } } });
+const { values: options } = parseArgs({
+  options: { url: { type: "string" }, in: { type: "string" }, pictures: { type: "string" } },
+});
 const facts = await readJson(inRoot("shared", "catalogue", "facts.json"));
 
 const BROWSERS = {
@@ -48,7 +50,8 @@ const PATIENCE = 90_000;
 
 /** Starts a browser, or says why that can't be done here. */
 async function start(kind) {
-  if (!BROWSERS[kind]) throw new Error(`There is no browser "${kind}". There are: ${Object.keys(BROWSERS).join(", ")}.`);
+  if (!BROWSERS[kind])
+    throw new Error(`There is no browser "${kind}". There are: ${Object.keys(BROWSERS).join(", ")}.`);
   const { name, launch } = BROWSERS[kind];
   if (NEEDS_DATA && !options.url) return { kind, name, skip: NEEDS_DATA };
   try {
@@ -59,7 +62,9 @@ async function start(kind) {
     return { kind, name, skip: kind === "chrome" ? "needs Google Chrome" : `needs ${name}: run "${install}" first` };
   }
 }
-const visitors = await Promise.all((options.in ?? (options.url ? "chrome,webkit,firefox" : "webkit,firefox")).split(",").map(start));
+const visitors = await Promise.all(
+  (options.in ?? (options.url ? "chrome,webkit,firefox" : "webkit,firefox")).split(",").map(start),
+);
 
 const at = {}; // the address of each website
 let sites, opening;
@@ -88,8 +93,11 @@ async function open() {
  *   at the side. Whatever goes wrong in a step bears its name.
  */
 async function openWindow(t, { kind, browser }, screen) {
-  const { width, height } = SCREENS[screen], phone = screen === "phone" && { deviceScaleFactor: 2, hasTouch: true, isMobile: kind !== "firefox" }; // Firefox only knows the first two
-  const context = await browser.newContext({ viewport: { width, height }, ...phone }), page = await context.newPage(), complaints = new Set();
+  const { width, height } = SCREENS[screen],
+    phone = screen === "phone" && { deviceScaleFactor: 2, hasTouch: true, isMobile: kind !== "firefox" }; // Firefox only knows the first two
+  const context = await browser.newContext({ viewport: { width, height }, ...phone }),
+    page = await context.newPage(),
+    complaints = new Set();
   let now;
   const note = (what) => {
     const complaint = `${now} (${new URL(page.url()).pathname}): ${what}`;
@@ -97,8 +105,12 @@ async function openWindow(t, { kind, browser }, screen) {
   };
   page.setDefaultTimeout(PATIENCE);
   page.on("pageerror", ({ message }) => note(message));
-  page.on("console", (message) => { if (["error", "warning"].includes(message.type())) note(message.text()); });
-  page.on("response", (response) => { if (response.status() >= 400) note(`${response.status()} from ${response.url()}`); });
+  page.on("console", (message) => {
+    if (["error", "warning"].includes(message.type())) note(message.text());
+  });
+  page.on("response", (response) => {
+    if (response.status() >= 400) note(`${response.status()} from ${response.url()}`);
+  });
   page.on("requestfailed", (request) => {
     const { errorText } = request.failure();
     if (!/abort|cancel/i.test(errorText)) note(`${errorText} from ${request.url()}`); // those are given up when the visitor goes on
@@ -116,7 +128,8 @@ async function openWindow(t, { kind, browser }, screen) {
     } catch (error) {
       throw new Error(`${name}: ${error.message}`, { cause: error });
     } finally {
-      if (options.pictures) await takePicture(page, `${kind}-${screen}-${name.replace(/[^\p{L}\p{N}]+/gu, "-")}.png`).catch(console.error); // Windows has no ? in the name of a file
+      if (options.pictures)
+        await takePicture(page, `${kind}-${screen}-${name.replace(/[^\p{L}\p{N}]+/gu, "-")}.png`).catch(console.error); // Windows has no ? in the name of a file
     }
   };
   return { page, step };
@@ -140,20 +153,25 @@ async function takePicture(page, name) {
 }
 
 /** Waits until an element has these words in it. */
-const says = (page, selector, words) => page.locator(selector).filter({ hasText: words }).first().waitFor({ state: "attached" });
+const says = (page, selector, words) =>
+  page.locator(selector).filter({ hasText: words }).first().waitFor({ state: "attached" });
 
 /** Goes down to the end of a page. Much of it only loads and is drawn when the reader comes near. */
-const readOn = (page) => page.evaluate(async () => {
-  for (let top = 0; top < document.documentElement.scrollHeight; top += innerHeight) {
-    scrollTo({ top, behavior: "instant" });
-    await new Promise((resolve) => setTimeout(resolve, 60));
-  }
-});
+const readOn = (page) =>
+  page.evaluate(async () => {
+    for (let top = 0; top < document.documentElement.scrollHeight; top += innerHeight) {
+      scrollTo({ top, behavior: "instant" });
+      await new Promise((resolve) => setTimeout(resolve, 60));
+    }
+  });
 
 /** Turns the screen and back again. Safari complains if a part grows while it tells others their new sizes. */
 async function turn(page, screen) {
   const { width, height } = SCREENS[screen];
-  for (const size of [{ width: height, height: width }, { width, height }]) {
+  for (const size of [
+    { width: height, height: width },
+    { width, height },
+  ]) {
     await page.setViewportSize(size);
     await page.waitForTimeout(400);
   }
@@ -161,7 +179,8 @@ async function turn(page, screen) {
 
 /** Whether people stand on the stage. Without them it has one colour, with them thousands. */
 function isCrowded() {
-  const stage = document.querySelector("#stage canvas"), pen = Object.assign(document.createElement("canvas"), { width: 300, height: 150 }).getContext("2d");
+  const stage = document.querySelector("#stage canvas"),
+    pen = Object.assign(document.createElement("canvas"), { width: 300, height: 150 }).getContext("2d");
   if (!stage?.width) return false;
   pen.drawImage(stage, 0, 0, 300, 150);
   return new Set(new Uint32Array(pen.getImageData(0, 0, 300, 150).data.buffer)).size > 100;
@@ -169,16 +188,18 @@ function isCrowded() {
 
 // The browsers go side by side, and each of them makes one visit after the other.
 describe("one visit", { concurrency: visitors.length }, () => {
-  for (const visitor of visitors) describe(`in ${visitor.name}`, { skip: visitor.skip, concurrency: 1 }, () => {
-    for (const screen of Object.keys(SCREENS)) visit(visitor, screen);
-  });
+  for (const visitor of visitors)
+    describe(`in ${visitor.name}`, { skip: visitor.skip, concurrency: 1 }, () => {
+      for (const screen of Object.keys(SCREENS)) visit(visitor, screen);
+    });
 });
 
 function visit(visitor, screen) {
   const on = `on ${SCREENS[screen].name}`;
 
   test(`from the first screen to the sheet, ${on}`, async (t) => {
-    const { page, step } = await openWindow(t, visitor, screen), next = page.getByRole("button", { name: /^Yes, go on: \d short questions?$/ }); // on a phone it stands in the guide's bar
+    const { page, step } = await openWindow(t, visitor, screen),
+      next = page.getByRole("button", { name: /^Yes, go on: \d short questions?$/ }); // on a phone it stands in the guide's bar
     await step("first screen", async () => {
       await page.goto(`${at.main}/`);
       await page.waitForFunction(isCrowded);
@@ -191,19 +212,30 @@ function visit(visitor, screen) {
     await step("three taps", async () => {
       await next.click();
       // With a key: clicks that come so soon after each other in one place count as one (shared/ui/once.js).
-      for (const answer of ["No, not at all", "Yes", "A woman"]) await page.locator("#about .ballot").getByRole("button", { name: answer, exact: true }).press("Enter");
-      await says(page, "#answer h1", new RegExp(`^\\s*${facts.example.value}\\s*of 100 people like you\\b[^.]* could kneel`));
+      for (const answer of ["No, not at all", "Yes", "A woman"])
+        await page.locator("#about .ballot").getByRole("button", { name: answer, exact: true }).press("Enter");
+      await says(
+        page,
+        "#answer h1",
+        new RegExp(`^\\s*${facts.example.value}\\s*of 100 people like you\\b[^.]* could kneel`),
+      );
     });
     await step("an offer", async () => {
       await openSlips(page);
-      await page.locator("#guide .offer").getByRole("button", { name: /^Ask( both)?$/ }).click();
+      await page
+        .locator("#guide .offer")
+        .getByRole("button", { name: /^Ask( both)?$/ })
+        .click();
       await says(page, "#found:not([hidden]) .leaf", "Ask:"); // it opens by itself
       await page.locator("#found").getByRole("button", { name: "Go back" }).first().click();
       await page.locator("#answer:not([hidden])").waitFor();
     });
     await step("turned", () => turn(page, screen));
     await step("everyone", async () => {
-      await page.locator("#answer .switch").getByRole("button", { name: /^Everyone/ }).click();
+      await page
+        .locator("#answer .switch")
+        .getByRole("button", { name: /^Everyone/ })
+        .click();
       await says(page, "#answer h1", new RegExp(`^\\s*${facts["knee-kneel-everyone"].value}\\s*of 100 people`));
     });
     await step("who was asked", async () => {
@@ -217,36 +249,40 @@ function visit(visitor, screen) {
     });
   });
 
-  if (screen === "wide") test("from the first sentence to the printed page, with the keyboard alone", async (t) => {
-    const { page, step } = await openWindow(t, visitor, screen);
-    /** Goes to a button with the Tab key and presses Enter. Then the focus is on the title of what comes. */
-    const press = (name, title) => step(`press ${name}`, async () => {
-      await page.getByRole("button", { name }).first().waitFor(); // one of them comes with its number, after the answer
-      await tabTo(page, name);
-      await page.keyboard.press("Enter");
-      await says(page, "h1:focus", title);
+  if (screen === "wide")
+    test("from the first sentence to the printed page, with the keyboard alone", async (t) => {
+      const { page, step } = await openWindow(t, visitor, screen);
+      /** Goes to a button with the Tab key and presses Enter. Then the focus is on the title of what comes. */
+      const press = (name, title) =>
+        step(`press ${name}`, async () => {
+          await page.getByRole("button", { name }).first().waitFor(); // one of them comes with its number, after the answer
+          await tabTo(page, name);
+          await page.keyboard.press("Enter");
+          await says(page, "h1:focus", title);
+        });
+      await page.addInitScript(() => {
+        window.print = () => document.body.append("It was printed.");
+      });
+      await page.goto(`${at.main}/`);
+      await step("a wish", async () => {
+        await tabTo(page, "What do you want to do again?");
+        await page.keyboard.type("I'm 71 and they've offered me a new knee. Will I kneel in my garden again?");
+        await page.keyboard.press("Enter");
+        await says(page, "h1:focus", "I heard");
+      });
+      await press(/^Yes, go on: \d short questions?$/, "Can you kneel down");
+      await press("No, not at all", "disability");
+      await press("Yes", "a woman or a man");
+      await press("A woman", /of 100 people like you\b[^.]* could kneel/);
+      await press(/^And the pain\?/, "less pain than before");
+      await press("Back to kneeling", /of 100 people like you\b[^.]* could kneel/);
+      await press("Make a page for my appointment", "For my appointment");
+      await step("print", async () => {
+        await tabTo(page, "Print");
+        await page.keyboard.press("Enter");
+        await says(page, "body", "It was printed.");
+      });
     });
-    await page.addInitScript(() => { window.print = () => document.body.append("It was printed."); });
-    await page.goto(`${at.main}/`);
-    await step("a wish", async () => {
-      await tabTo(page, "What do you want to do again?");
-      await page.keyboard.type("I'm 71 and they've offered me a new knee. Will I kneel in my garden again?");
-      await page.keyboard.press("Enter");
-      await says(page, "h1:focus", "I heard");
-    });
-    await press(/^Yes, go on: \d short questions?$/, "Can you kneel down");
-    await press("No, not at all", "disability");
-    await press("Yes", "a woman or a man");
-    await press("A woman", /of 100 people like you\b[^.]* could kneel/);
-    await press(/^And the pain\?/, "less pain than before");
-    await press("Back to kneeling", /of 100 people like you\b[^.]* could kneel/);
-    await press("Make a page for my appointment", "For my appointment");
-    await step("print", async () => {
-      await tabTo(page, "Print");
-      await page.keyboard.press("Enter");
-      await says(page, "body", "It was printed.");
-    });
-  });
 
   test(`check our work, ${on}`, async (t) => {
     const { page, step } = await openWindow(t, visitor, screen);
@@ -266,7 +302,11 @@ function visit(visitor, screen) {
     await step("count the files", async () => {
       await page.goto(`${at.main}/check/#count`);
       await page.locator("#count [data-choose]").click();
-      await says(page, "#count [data-status]", `${facts["cells-compared"].text} compared, ${facts["cells-compared"].text} equal.`);
+      await says(
+        page,
+        "#count [data-status]",
+        `${facts["cells-compared"].text} compared, ${facts["cells-compared"].text} equal.`,
+      );
     });
     await step("let a hospital lie", async () => {
       await page.goto(`${at.main}/check/#hospital`);
@@ -289,10 +329,11 @@ function visit(visitor, screen) {
       await says(page, "[data-status]", "The answer is exact all the same");
       await readOn(page);
     });
-    for (const desk of ["evidence", "recovery", "hospital"]) await step(desk, async () => {
-      await page.goto(`${at[desk]}/`);
-      await page.locator("#guide > *").first().waitFor({ state: "attached" });
-      await readOn(page);
-    });
+    for (const desk of ["evidence", "recovery", "hospital"])
+      await step(desk, async () => {
+        await page.goto(`${at[desk]}/`);
+        await page.locator("#guide > *").first().waitFor({ state: "attached" });
+        await readOn(page);
+      });
   });
 }

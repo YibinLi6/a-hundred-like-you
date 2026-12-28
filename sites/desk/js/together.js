@@ -18,22 +18,47 @@ const isShare = (value) => Number.isInteger(value) && value >= 0 && value <= 100
  * :param traits: those of the catalogue
  */
 export async function askAll({ address, ask, traits, signal }) {
-  const reply = await askBridge({ address, label: "A Hundred Like You", action: "count_people_like", args: { request: ask.text }, signal });
+  const reply = await askBridge({
+    address,
+    label: "A Hundred Like You",
+    action: "count_people_like",
+    args: { request: ask.text },
+    signal,
+  });
   return { ...checked(reply?.counted, ask, traits), report: String(reply.report) };
 }
 
 /** The numbers, if they are about what was asked and add up. The page words them itself. */
 function checked(answer, { question, facts }, traits) {
   const { group, of100, others, people, range, everyone, next, desks, missing } = answer ?? {};
-  const isGroup = (one) => Object.entries(one).every(([trait, value]) => question.traits.includes(trait) && traits[trait].bins.includes(value));
-  const fits = answer?.question === question.id
-    && Object.entries(group).every(([trait, value]) => facts[trait] === value)
-    && [of100, everyone, ...others, ...range].every(isShare) && others.length === question.others.length && range.length === 2
-    && of100 + others.reduce((sum, some) => sum + some, 0) === 100
-    && [people, desks].every((count) => Number.isInteger(count) && count > 0)
-    && next.length <= 2 && next.every((one) => isGroup(one.group) && isShare(one.of100));
+  const isGroup = (one) =>
+    Object.entries(one).every(
+      ([trait, value]) => question.traits.includes(trait) && traits[trait].bins.includes(value),
+    );
+  const fits =
+    answer?.question === question.id &&
+    Object.entries(group).every(([trait, value]) => facts[trait] === value) &&
+    [of100, everyone, ...others, ...range].every(isShare) &&
+    others.length === question.others.length &&
+    range.length === 2 &&
+    of100 + others.reduce((sum, some) => sum + some, 0) === 100 &&
+    [people, desks].every((count) => Number.isInteger(count) && count > 0) &&
+    next.length <= 2 &&
+    next.every((one) => isGroup(one.group) && isShare(one.of100));
   if (!fits) throw new Error("The answer does not fit the question.");
-  return { question, group, of100, others, people, range, everyone, next, desks, missing: missing.length, isWider: Object.keys(group).length < Object.keys(facts).length };
+  return {
+    question,
+    group,
+    of100,
+    others,
+    people,
+    range,
+    everyone,
+    next,
+    desks,
+    missing: missing.length,
+    isWider: Object.keys(group).length < Object.keys(facts).length,
+  };
 }
 
 const some = (of100) => of100 || "fewer than 1";
@@ -45,18 +70,39 @@ const capital = (text) => text.charAt(0).toUpperCase() + text.slice(1);
  * page. Who counted it and the figure are its first sentence, because where there is little room only
  * that one is shown.
  */
-export function sayTogether({ question, group, of100, others, people, range, everyone, next, desks, missing, isWider }) {
+export function sayTogether({
+  question,
+  group,
+  of100,
+  others,
+  people,
+  range,
+  everyone,
+  next,
+  desks,
+  missing,
+  isWider,
+}) {
   const whom = (match) => describeGroup(question, { match });
-  const rest = question.others.map(({ text }, i) => text.replace("{n}", others[i] || "fewer than 1 of 100").replace(/\.$/, ""));
+  const rest = question.others.map(({ text }, i) =>
+    text.replace("{n}", others[i] || "fewer than 1 of 100").replace(/\.$/, ""),
+  );
   const counted = missing ? `${desks} desks` : `All ${desks} desks`;
   return {
-    caption: [`${counted} together: ${some(of100)} of 100 ${whom(group)} ${sayDid(question, group)}`, capital(rest.map(lower).join("; ")),
-      `They counted it because this desk asked, for about six months after a new ${question.joint}`].map((one) => `${one}.`).join(" "),
+    caption: [
+      `${counted} together: ${some(of100)} of 100 ${whom(group)} ${sayDid(question, group)}`,
+      capital(rest.map(lower).join("; ")),
+      `They counted it because this desk asked, for about six months after a new ${question.joint}`,
+    ]
+      .map((one) => `${one}.`)
+      .join(" "),
     whom: capital(whom(group)),
     others: rest.map((one) => `${capital(one)}.`),
     counted: `${counted} counted this together from ${people.toLocaleString("en-GB")} people, because this one asked. Counted in another year, the figure would most likely be between ${range[0]} and ${range[1]}.`,
     everyone: `Of everyone who had a new ${question.joint}, it was ${some(everyone)} of 100.`,
-    wider: isWider ? "Even in all of England too few people were like that in everything, so this is a wider group." : "",
+    wider: isWider
+      ? "Even in all of England too few people were like that in everything, so this is a wider group."
+      : "",
     missing: missing ? `${missing === 1 ? "One region is" : `${missing} regions are`} left out.` : "",
     next: next.map((one) => `For ${whom(one.group)}, it was ${some(one.of100)} of 100.`),
   };

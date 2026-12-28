@@ -31,18 +31,29 @@ export function troubleNetwork(world) {
   // The line goes in the first half second. The words of the page are there, but none of its looks and no script. It is a
   // white page with small print and dead buttons, and nothing says that it should look different.
   test("whoever gets the page without its looks reads how to go on", async (t) => {
-    const page = await openPage(t, world.sites, { before: (page) => page.route(/\.(?:css|js)$/, (route) => route.abort()), whole: false, expected: FAILED });
+    const page = await openPage(t, world.sites, {
+      before: (page) => page.route(/\.(?:css|js)$/, (route) => route.abort()),
+      whole: false,
+      expected: FAILED,
+    });
     const line = page.getByText("If this page looks bare, some of its parts did not come.");
     assert.ok(await line.isVisible());
     await page.unrouteAll();
     await line.getByRole("link", { name: "Load it again" }).click();
     await ready(page);
-    assert.equal(await page.getByText("If this page looks bare").isVisible(), false, "with the looks there it says nothing");
+    assert.equal(
+      await page.getByText("If this page looks bare").isVisible(),
+      false,
+      "with the looks there it says nothing",
+    );
   });
 
   // Somebody's Wi-Fi blinks for a second while the page loads. Every message was answered with "No AI is set up" from
   // then on, and nothing but a reload brought the AI back.
-  for (const [what, file] of [["the list of the guide's agents", "agent-manifest.json"], ["one of the guide's scripts", "runtime/engine.js"]]) {
+  for (const [what, file] of [
+    ["the list of the guide's agents", "agent-manifest.json"],
+    ["one of the guide's scripts", "runtime/engine.js"],
+  ]) {
     test(`when ${what} is lost once while the page loads, the next message still reaches the AI`, async (t) => {
       const page = await openPage(t, world.sites, { before: lose(file), expected: FAILED });
       await page.locator("#say").fill(KNEEL);
@@ -58,12 +69,19 @@ export function troubleNetwork(world) {
   test("with the AI off, a question on a slow line still goes to the desk", async (t) => {
     const { open, step } = gate();
     const page = await openPage(t, world.sites, {
-      kept: visitWith(["knee-night"], { off: true }), place: { scene: "answer", question: "knee-night" },
-      before: (page) => page.route("**/runtime/engine.js", async (route) => { await step(); await route.continue().catch(() => {}); }),
+      kept: visitWith(["knee-night"], { off: true }),
+      place: { scene: "answer", question: "knee-night" },
+      before: (page) =>
+        page.route("**/runtime/engine.js", async (route) => {
+          await step();
+          await route.continue().catch(() => {});
+        }),
     });
     await write(page, "What helps me sleep after the operation?");
     await page.keyboard.press("Enter");
-    await page.waitForFunction(() => /is reading what you wrote|No AI is set up/.test(document.getElementById("guide").textContent));
+    await page.waitForFunction(() =>
+      /is reading what you wrote|No AI is set up/.test(document.getElementById("guide").textContent),
+    );
     open();
     await page.locator("dialog.request[open]").getByRole("button", { name: "Send it" }).waitFor();
   });
@@ -72,15 +90,28 @@ export function troubleNetwork(world) {
   test("the page for the appointment comes with the first goal, and when the line was gone one tap gets it", async (t) => {
     const PAGE = "**/js/page/sheet.js";
     let asked = 0; // counted here, because the browser's own list of files ends after 250
-    const page = await openPage(t, world.sites, { before: (page) => page.route(PAGE, (route) => { asked += 1; return route.continue(); }) });
+    const page = await openPage(t, world.sites, {
+      before: (page) =>
+        page.route(PAGE, (route) => {
+          asked += 1;
+          return route.continue();
+        }),
+    });
     await page.getByRole("button", { name: "My knee" }).click();
     await scene(page, "pictures");
     assert.equal(asked, 0);
     await Promise.all([page.waitForResponse(PAGE), page.locator("#pictures .tile").first().click()]);
     assert.equal(asked, 1);
 
-    const late = await openPage(t, world.sites, { kept: visitWith(["knee-kneel"]), place: { scene: "sheet" }, before: (page) => page.route(PAGE, (route) => route.abort()), whole: false, expected: FAILED });
-    const failed = late.locator("#sheet").getByText("This page did not load."), aloud = late.getByRole("log").getByText("This page did not load.");
+    const late = await openPage(t, world.sites, {
+      kept: visitWith(["knee-kneel"]),
+      place: { scene: "sheet" },
+      before: (page) => page.route(PAGE, (route) => route.abort()),
+      whole: false,
+      expected: FAILED,
+    });
+    const failed = late.locator("#sheet").getByText("This page did not load."),
+      aloud = late.getByRole("log").getByText("This page did not load.");
     await failed.waitFor();
     await aloud.waitFor({ state: "attached" });
     assert.equal(await textOf(late, "#sheet h1"), "For my appointment");
@@ -107,7 +138,11 @@ export function troubleNetwork(world) {
   // Somebody has only tapped so far, so what checks the words of an AI has not been needed yet. They say yes to an offer on
   // a train that enters a tunnel. "Asking the evidence desk" stood there for good, without a box to write in.
   test("whoever says yes to an offer while the line is gone reads what is wrong, and one tap asks again", async (t) => {
-    const page = await openPage(t, world.sites, { kept: visitWith(["knee-stand"], { told: [] }), place: { scene: "answer", question: "knee-stand" }, expected: /ERR_INTERNET_DISCONNECTED|Failed to (load|fetch)/ });
+    const page = await openPage(t, world.sites, {
+      kept: visitWith(["knee-stand"], { told: [] }),
+      place: { scene: "answer", question: "knee-stand" },
+      expected: /ERR_INTERNET_DISCONNECTED|Failed to (load|fetch)/,
+    });
     await openSlips(page);
     await page.context().setOffline(true);
     await page.locator("#guide .offer .yes").click();
@@ -120,8 +155,15 @@ export function troubleNetwork(world) {
   // They have written two lines, slowly, and one part of the page did not come. "Load it again" gives them an empty box.
   test("whoever loads a page again that did not come as a whole finds their words in the box", async (t) => {
     const words = `${KNEEL}\nI live alone.`;
-    for (const [way, loadAgain] of [["the link", (page) => page.getByRole("link", { name: "Load it again" }).click()], ["the browser's own button", (page) => page.reload()]]) {
-      const page = await openPage(t, world.sites, { before: lose("js/visit.js", Infinity), whole: false, expected: FAILED });
+    for (const [way, loadAgain] of [
+      ["the link", (page) => page.getByRole("link", { name: "Load it again" }).click()],
+      ["the browser's own button", (page) => page.reload()],
+    ]) {
+      const page = await openPage(t, world.sites, {
+        before: lose("js/visit.js", Infinity),
+        whole: false,
+        expected: FAILED,
+      });
       await page.getByText("The page could not load all of its parts.").waitFor();
       await page.locator("#say").fill(words);
       await page.unrouteAll();

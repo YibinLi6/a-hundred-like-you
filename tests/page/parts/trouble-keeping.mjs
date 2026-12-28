@@ -9,7 +9,12 @@ import { answered } from "./walk.mjs";
 
 /** A browser that is told to keep nothing: Chrome, Firefox and Safari then throw as soon as a page asks for its storage. */
 const KEEPS_NOTHING = () => {
-  for (const name of ["sessionStorage", "localStorage"]) Object.defineProperty(window, name, { get() { throw new DOMException("Access is denied for this document.", "SecurityError"); } });
+  for (const name of ["sessionStorage", "localStorage"])
+    Object.defineProperty(window, name, {
+      get() {
+        throw new DOMException("Access is denied for this document.", "SecurityError");
+      },
+    });
 };
 
 /**
@@ -17,25 +22,33 @@ const KEEPS_NOTHING = () => {
  * stands <font><font>the translation</font></font>, soon after it in all that comes later, too. <html> gets the other language.
  * Here a word is translated by a ¤ before it. A page that says translate="no" on <html> is left alone.
  */
-const TRANSLATES = () => addEventListener("load", () => setTimeout(() => {
-  const root = document.documentElement;
-  if (top !== window || !root.translate) return;
-  function turn(node) {
-    if (node.nodeType === Node.ELEMENT_NODE && !node.matches("font, script, style, textarea")) [...node.childNodes].forEach(turn);
-    if (node.nodeType !== Node.TEXT_NODE || !/\p{L}/u.test(node.data)) return;
-    const [outer, inner] = ["font", "font"].map((name) => document.createElement(name));
-    inner.textContent = node.data.replace(/\p{L}+/gu, (word) => `¤${word}`);
-    outer.append(inner);
-    node.replaceWith(outer);
-  }
-  root.lang = "es";
-  root.classList.add("translated-ltr");
-  turn(document.body);
-  new MutationObserver((changes) => { for (const { addedNodes } of changes) addedNodes.forEach(turn); }).observe(document.body, { childList: true, subtree: true });
-}, 100));
+const TRANSLATES = () =>
+  addEventListener("load", () =>
+    setTimeout(() => {
+      const root = document.documentElement;
+      if (top !== window || !root.translate) return;
+      function turn(node) {
+        if (node.nodeType === Node.ELEMENT_NODE && !node.matches("font, script, style, textarea"))
+          [...node.childNodes].forEach(turn);
+        if (node.nodeType !== Node.TEXT_NODE || !/\p{L}/u.test(node.data)) return;
+        const [outer, inner] = ["font", "font"].map((name) => document.createElement(name));
+        inner.textContent = node.data.replace(/\p{L}+/gu, (word) => `¤${word}`);
+        outer.append(inner);
+        node.replaceWith(outer);
+      }
+      root.lang = "es";
+      root.classList.add("translated-ltr");
+      turn(document.body);
+      new MutationObserver((changes) => {
+        for (const { addedNodes } of changes) addedNodes.forEach(turn);
+      }).observe(document.body, { childList: true, subtree: true });
+    }, 100),
+  );
 
 export function troubleKeeping(world) {
-  const taps = { sex: "woman", disability: "yes" }, kept = visitWith(["knee-kneel"], { taps }), KNEELING = { scene: "answer", question: "knee-kneel" };
+  const taps = { sex: "woman", disability: "yes" },
+    kept = visitWith(["knee-kneel"], { taps }),
+    KNEELING = { scene: "answer", question: "knee-kneel" };
 
   // Somebody opens the page and prints it at once, or saves it as a PDF for their notes. Whoever is cut out of a picture
   // once came as a shape, hundreds of them inside each other: Chrome's preview stood still, and no program opened the PDF.
@@ -51,14 +64,30 @@ export function troubleKeeping(world) {
   // Somebody prints the answer. Paper is narrower than their window, so in the middle of printing the page folds its cards up
   // as on a phone: every piece of research and advice comes out as a heading with nothing under it, and the last sheet is empty.
   test("a printed answer has every word of the cards that were asked for, and no empty sheet", async (t) => {
-    const before = (page) => page.addInitScript(() => addEventListener("afterprint", () => { window.printed = document.getElementById("main").innerText; }));
+    const before = (page) =>
+      page.addInitScript(() =>
+        addEventListener("afterprint", () => {
+          window.printed = document.getElementById("main").innerText;
+        }),
+      );
     for (const width of [1440, 700]) {
-      const page = await openPage(t, world.sites, { width, kept: visitWith(["knee-kneel"], { taps, asked: ["knee-kneel"] }), place: KNEELING, before });
+      const page = await openPage(t, world.sites, {
+        width,
+        kept: visitWith(["knee-kneel"], { taps, asked: ["knee-kneel"] }),
+        place: KNEELING,
+        before,
+      });
       await answered(page);
       for (const id of ["help", "weeks"]) await page.locator(`#${id} .cards article`).first().waitFor();
-      const pdf = (await page.pdf({ format: "A4" })).toString("latin1"), printed = await page.evaluate(() => window.printed);
+      const pdf = (await page.pdf({ format: "A4" })).toString("latin1"),
+        printed = await page.evaluate(() => window.printed);
       // What a lesson did, what it does not show, the advice on kneeling, and a sign to call 999 for.
-      for (const words of ["made kneeling easier a year later", "People judged their own kneeling", "not to kneel on a new knee until your doctor says you can", "your chest or upper back hurts"]) {
+      for (const words of [
+        "made kneeling easier a year later",
+        "People judged their own kneeling",
+        "not to kneel on a new knee until your doctor says you can",
+        "your chest or upper back hurts",
+      ]) {
         assert.ok(printed.includes(words), `"${words}" is not on paper, from a window of ${width} pixels`);
       }
       assert.doesNotMatch(pdf, /<<\/Length 0>> stream/, `a sheet is empty, from a window of ${width} pixels`);
@@ -80,7 +109,11 @@ export function troubleKeeping(world) {
     };
     for (const place of [null, KNEELING]) {
       const page = await inSpanish(place, (page) => page.addInitScript(TRANSLATES));
-      assert.deepEqual(page, await inSpanish(place), `the page is not as it is in a browser that translates nothing: ${JSON.stringify(place)}`);
+      assert.deepEqual(
+        page,
+        await inSpanish(place),
+        `the page is not as it is in a browser that translates nothing: ${JSON.stringify(place)}`,
+      );
     }
   });
 
@@ -94,13 +127,19 @@ export function troubleKeeping(world) {
     await page.locator("#heard .foot font").first().waitFor();
     assert.equal(await page.locator("#turned").isVisible(), false);
     assert.equal(await textOf(page, "#language"), "¤En ¤español");
-    assert.deepEqual((await textOf(page, "main")).match(/(?<![¤\p{L}])\p{L}+/gu), null, "some words are ours, some the browser's");
+    assert.deepEqual(
+      (await textOf(page, "main")).match(/(?<![¤\p{L}])\p{L}+/gu),
+      null,
+      "some words are ours, some the browser's",
+    );
   });
 
   // README.md promises "every website that was asked, every word that left the page". The answer takes a while, somebody loads
   // the page again, and the list once said "0 other websites" and one call to an AI.
   test("what had just gone out is in “Who was asked” after a reload, too, and it says that no answer came", async (t) => {
-    const words = "What does research say about a kneeling lesson?", { model } = world.sites, waiting = gate({ text: "Too late." });
+    const words = "What does research say about a kneeling lesson?",
+      { model } = world.sites,
+      waiting = gate({ text: "Too late." });
     model.when(words, ({ tools }) => (tools.includes("website_find_evidence") ? waiting.step() : null)); // the desk's own agent
     const page = await openPage(t, world.sites, { kept, place: KNEELING });
     await answered(page);
@@ -109,7 +148,11 @@ export function troubleKeeping(world) {
     await page.locator("dialog.request").getByRole("button", { name: "Send it" }).click();
     await page.locator("#asked", { hasText: "1 website" }).waitFor(); // it counts as soon as the words are gone
     const calls = () => model.askedAbout(words);
-    for (const end = Date.now() + 9000; !calls().some(({ tools }) => tools.includes("website_find_evidence")) && Date.now() < end;) await page.waitForTimeout(50);
+    for (
+      const end = Date.now() + 9000;
+      !calls().some(({ tools }) => tools.includes("website_find_evidence")) && Date.now() < end;
+    )
+      await page.waitForTimeout(50);
     const length = calls().length + model.heardAbout(words).length;
     await page.reload();
     await ready(page);
@@ -117,8 +160,16 @@ export function troubleKeeping(world) {
     await page.locator("#asked").click();
     const asked = await textOf(page, "dialog.asked");
     assert.match(asked, /1 other website /);
-    assert.match(asked, new RegExp(`New knee: ${words.replace("?", "\\?")} The page was loaded again before an answer came\\.`));
-    assert.match(asked, length > 1 ? new RegExp(`${length} calls to an AI .*One of them got no answer\\.`) : /1 call to an AI .*No answer came back\./);
+    assert.match(
+      asked,
+      new RegExp(`New knee: ${words.replace("?", "\\?")} The page was loaded again before an answer came\\.`),
+    );
+    assert.match(
+      asked,
+      length > 1
+        ? new RegExp(`${length} calls to an AI .*One of them got no answer\\.`)
+        : /1 call to an AI .*No answer came back\./,
+    );
   });
 
   // They have looked at "Check our work", come back by its link, and tapped "Start again", because others use this computer.
@@ -126,18 +177,30 @@ export function troubleKeeping(world) {
   // never brings a page back like that, so here it only hears that it has come back.
   test("a page that comes back after somebody has started again is loaded afresh", async (t) => {
     const begunAnew = JSON.stringify({ ...visitWith([]), mark: "another visit" });
-    for (const [left, what] of [[null, "nothing"], [begunAnew, "a visit that has begun anew"]]) {
-      const page = await openPage(t, world.sites, { kept: visitWith([{ quote: "get up to my daughter's flat", question: "knee-stairs" }]), place: { scene: "answer", question: "knee-stairs" } });
-      await answered(page);
-      const comesBack = () => page.evaluate(() => {
-        window.wasLeft = true;
-        dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
+    for (const [left, what] of [
+      [null, "nothing"],
+      [begunAnew, "a visit that has begun anew"],
+    ]) {
+      const page = await openPage(t, world.sites, {
+        kept: visitWith([{ quote: "get up to my daughter's flat", question: "knee-stairs" }]),
+        place: { scene: "answer", question: "knee-stairs" },
       });
+      await answered(page);
+      const comesBack = () =>
+        page.evaluate(() => {
+          window.wasLeft = true;
+          dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
+        });
       await comesBack();
       await page.waitForTimeout(500);
-      assert.equal(await page.evaluate(() => window.wasLeft), true, "the visit is still there, so nobody has to wait for it again");
+      assert.equal(
+        await page.evaluate(() => window.wasLeft),
+        true,
+        "the visit is still there, so nobody has to wait for it again",
+      );
       await page.evaluate((left) => {
-        for (const item of Object.keys(sessionStorage)) if (item.startsWith("hundred-")) sessionStorage.removeItem(item);
+        for (const item of Object.keys(sessionStorage))
+          if (item.startsWith("hundred-")) sessionStorage.removeItem(item);
         if (left) sessionStorage.setItem("hundred-visit", left);
       }, left);
       await comesBack();
@@ -145,18 +208,30 @@ export function troubleKeeping(world) {
       await ready(page);
       await scene(page, "arrive");
       assert.equal(await page.locator("#again").isVisible(), false, `the tab holds ${what}`);
-      assert.doesNotMatch(await page.evaluate(() => JSON.stringify(sessionStorage) + JSON.stringify(history.state) + document.body.innerText), /daughter|knee-stairs/, `the tab holds ${what}`);
+      assert.doesNotMatch(
+        await page.evaluate(
+          () => JSON.stringify(sessionStorage) + JSON.stringify(history.state) + document.body.innerText,
+        ),
+        /daughter|knee-stairs/,
+        `the tab holds ${what}`,
+      );
     }
   });
 
   // The visit works from start to end without any storage, but a reload ends it. The page once showed a sheet with nothing on
   // it then, and beside it "Take this with you" and "Print".
   test("without storage a reload leads to the first screen, not to an empty sheet", async (t) => {
-    const page = await openPage(t, world.sites, { path: "#knee-kneel", before: (page) => page.addInitScript(KEEPS_NOTHING) });
-    for (let left = 5; left > 0 && await page.locator("#about").isVisible(); left--) {
+    const page = await openPage(t, world.sites, {
+      path: "#knee-kneel",
+      before: (page) => page.addInitScript(KEEPS_NOTHING),
+    });
+    for (let left = 5; left > 0 && (await page.locator("#about").isVisible()); left--) {
       const title = await page.locator("#about h1").innerText();
       await answerWith(page);
-      await page.waitForFunction((title) => document.querySelector("#about").hidden || document.querySelector("#about h1").innerText !== title, title);
+      await page.waitForFunction(
+        (title) => document.querySelector("#about").hidden || document.querySelector("#about h1").innerText !== title,
+        title,
+      );
     }
     await answered(page);
     await page.getByRole("button", { name: "Make a page for my appointment" }).first().click();

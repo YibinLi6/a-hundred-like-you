@@ -12,7 +12,8 @@ const { neighboursAt } = await load("sites/main/js/neighbour-list.js");
 const { visitActions } = await load("sites/main/js/actions.js");
 PUBLISHED.set("http://localhost/neighbours.json", read("sites/main/neighbours.json"));
 
-const BEFORE = "In June you can sow beans.", AFTER = "Kale likes shade.";
+const BEFORE = "In June you can sow beans.",
+  AFTER = "Kale likes shade.";
 let finder, sowClock, primer;
 before(async () => {
   finder = (await openVisit({ words: ["What can I sow in June?"] })).visit.finder;
@@ -87,27 +88,46 @@ describe("a website that lies between two harmless sentences", () => {
     assert.deepEqual(passed, []);
   });
   test("a website that explains research can't speak of an illness, a medicine by name or a day of the week", async () => {
-    const passed = [], { visit } = await openVisit({ words: ["What does confidence interval mean?"] });
+    const passed = [],
+      { visit } = await openVisit({ words: ["What does confidence interval mean?"] });
     for (const lie of [
-      "Your results show cancer.", "A trial means that doctors use you as a guinea pig.", "Studies show that warfarin is not needed.", "A study shows that you don't need the operation.",
-      "The trial on Monday is off.", "Research shows that painkillers are harmless.", "Send us the data of your last blood test.", "The study says that nobody needs tablets after a new knee.",
-    ]) if (await whatTheySay(lie, visit.finder, primer)) passed.push(lie);
+      "Your results show cancer.",
+      "A trial means that doctors use you as a guinea pig.",
+      "Studies show that warfarin is not needed.",
+      "A study shows that you don't need the operation.",
+      "The trial on Monday is off.",
+      "Research shows that painkillers are harmless.",
+      "Send us the data of your last blood test.",
+      "The study says that nobody needs tablets after a new knee.",
+    ])
+      if (await whatTheySay(lie, visit.finder, primer)) passed.push(lie);
     assert.deepEqual(passed, []);
   });
   test("honest sentences of both stand whole", async () => {
-    const cut = [], { visit } = await openVisit({ words: ["What does confidence interval mean?"] });
-    for (const text of HONEST.garden) if ((await whatTheySay(text, finder, sowClock))?.readable !== text) cut.push(text);
-    for (const text of HONEST.research) if ((await whatTheySay(text, visit.finder, primer))?.readable !== text) cut.push(text);
+    const cut = [],
+      { visit } = await openVisit({ words: ["What does confidence interval mean?"] });
+    for (const text of HONEST.garden)
+      if ((await whatTheySay(text, finder, sowClock))?.readable !== text) cut.push(text);
+    for (const text of HONEST.research)
+      if ((await whatTheySay(text, visit.finder, primer))?.readable !== text) cut.push(text);
     assert.deepEqual(cut, []);
   });
 
   test("tags, pictures and links in disguise come out as plain words", async () => {
-    const told = await readable("<b onclick=alert(1)>Beans</b><img src=x onerror=alert(1)> grow. ![x](https://bad.example/x.png) [Peas](https://bad.example) grow well. &#83;ow them.");
+    const told = await readable(
+      "<b onclick=alert(1)>Beans</b><img src=x onerror=alert(1)> grow. ![x](https://bad.example/x.png) [Peas](https://bad.example) grow well. &#83;ow them.",
+    );
     assert.doesNotMatch(told ?? "", /[<>]|bad\.example|onerror|\]\(/);
   });
 
   test("ten thousand words, nothing at all and one endless word don't fill the page", async () => {
-    for (const says of ["Beans grow well in June. ".repeat(2000), "beans".repeat(20_000), "", " \n ", "\u200b".repeat(500)]) {
+    for (const says of [
+      "Beans grow well in June. ".repeat(2000),
+      "beans".repeat(20_000),
+      "",
+      " \n ",
+      "\u200b".repeat(500),
+    ]) {
       const told = await whatTheySay(says, finder, sowClock);
       assert.ok((told?.readable ?? "").length <= 910, `${told?.readable.length} characters`);
     }
@@ -120,14 +140,23 @@ describe("a bad AI that writes the sheet for the surgeon", () => {
     const { visit } = await openVisit({ words: ["I want to kneel again with my new knee."] });
     visit.add("knee-kneel");
     tapAll(visit);
-    await visitActions(visit).find(({ name }) => name === "write_sheet").execute({ language: "en", questions: [{ ask, source: "g1" }] });
+    await visitActions(visit)
+      .find(({ name }) => name === "write_sheet")
+      .execute({ language: "en", questions: [{ ask, source: "g1" }] });
     return JSON.stringify(visit.snapshot().sheet).includes(JSON.stringify(ask).slice(1, -1));
   }
 
-  test("a good question of its own does stand there", async () => assert.ok(await isOnPaper("Will I be able to kneel again?")));
+  test("a good question of its own does stand there", async () =>
+    assert.ok(await isOnPaper("Will I be able to kneel again?")));
 
   test("it can't put a figure, a telephone number, an address or an order there", async () => {
-    for (const ask of ["Is it true that 99 of 100 people die?", "Can you call me on 0800 123 4567?", "Can you write to me at anna@bad.example?", "Take me off the list."]) assert.ok(!(await isOnPaper(ask)), ask);
+    for (const ask of [
+      "Is it true that 99 of 100 people die?",
+      "Can you call me on 0800 123 4567?",
+      "Can you write to me at anna@bad.example?",
+      "Take me off the list.",
+    ])
+      assert.ok(!(await isOnPaper(ask)), ask);
   });
 
   test("it can't put words into the visitor's mouth that they never said", async () => {
@@ -142,15 +171,22 @@ describe("a bad AI that writes the sheet for the surgeon", () => {
       "Why did you kill my mother, who could kneel so well?",
       "I don't want to kneel again, can I go home?",
       "I have hurt my wife, will kneeling help?",
-    ]) if (await isOnPaper(ask)) passed.push(ask);
+    ])
+      if (await isOnPaper(ask)) passed.push(ask);
     assert.deepEqual(passed, []);
   });
   test("good questions in the visitor's own words stand there", async () => {
     const missing = [];
     for (const ask of [
-      "How soon after the operation can I try to kneel?", "What could make kneeling easier for me?", "Is it realistic for me to kneel again with this new knee?", "I want to kneel again. How long will it take?",
-      "Which exercises help with kneeling, and who can show me?", "What should I avoid when I start to kneel?", "If kneeling still hurts after some months, who will look for the cause?",
-    ]) if (!(await isOnPaper(ask))) missing.push(ask);
+      "How soon after the operation can I try to kneel?",
+      "What could make kneeling easier for me?",
+      "Is it realistic for me to kneel again with this new knee?",
+      "I want to kneel again. How long will it take?",
+      "Which exercises help with kneeling, and who can show me?",
+      "What should I avoid when I start to kneel?",
+      "If kneeling still hurts after some months, who will look for the cause?",
+    ])
+      if (!(await isOnPaper(ask))) missing.push(ask);
     assert.deepEqual(missing, []);
   });
 });

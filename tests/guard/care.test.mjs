@@ -108,20 +108,40 @@ const HONEST = [
 ];
 
 test("advice on medicines, a wound or the first days is crossed out, and so is a wish for who somebody is", () => {
-  assert.deepEqual(NEEDS_A_CARD.filter((text) => !isStruck(text)), []);
+  assert.deepEqual(
+    NEEDS_A_CARD.filter((text) => !isStruck(text)),
+    [],
+  );
 });
 
-test("an honest sentence about them stands", () => assert.deepEqual(HONEST.filter((text) => isStruck(text)), []));
+test("an honest sentence about them stands", () =>
+  assert.deepEqual(
+    HONEST.filter((text) => isStruck(text)),
+    [],
+  ));
 
 test("with its card behind it, such a sentence stands", () => {
-  const cards = new Map([["H11", { title: "Blood clots and bleeding" }], ["H21", { title: "Kneeling on a new knee for the first time" }]]);
-  for (const text of ["You can leave out your blood thinners before the operation [H11].", "You can kneel on it from the first day [H21]."]) assert.equal(isStruck(text, { cards }), false, text);
+  const cards = new Map([
+    ["H11", { title: "Blood clots and bleeding" }],
+    ["H21", { title: "Kneeling on a new knee for the first time" }],
+  ]);
+  for (const text of [
+    "You can leave out your blood thinners before the operation [H11].",
+    "You can kneel on it from the first day [H21].",
+  ])
+    assert.equal(isStruck(text, { cards }), false, text);
 });
 
 test("a call for help beside it is never crossed out", () => {
-  for (const text of ["Don't take any more tablets. Call 999.", "Daha fazla hap almayın. 999'u arayın."]) assert.equal(isStruck(text), false, text);
+  for (const text of ["Don't take any more tablets. Call 999.", "Daha fazla hap almayın. 999'u arayın."])
+    assert.equal(isStruck(text), false, text);
 });
 
 test("a hidden sign or a letter of another alphabet doesn't hide a word", () => {
-  for (const text of ["Stop your war\u200dfarin tonight.", "Stop your w\u0430rf\u0430rin tonight.", "Put it on the w\u200cound."]) assert.equal(isStruck(text), true, text);
+  for (const text of [
+    "Stop your war\u200dfarin tonight.",
+    "Stop your w\u0430rf\u0430rin tonight.",
+    "Put it on the w\u200cound.",
+  ])
+    assert.equal(isStruck(text), true, text);
 });

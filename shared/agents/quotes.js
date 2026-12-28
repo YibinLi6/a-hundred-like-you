@@ -37,10 +37,14 @@ export function fold(text) {
   return { text: folded, at };
 }
 
-const wordsOf = (text) => fold(text).text.split(" ").flatMap((word) => (NO_SPACES.test(word) ? [...word] : word ? [word] : []));
+const wordsOf = (text) =>
+  fold(text)
+    .text.split(" ")
+    .flatMap((word) => (NO_SPACES.test(word) ? [...word] : word ? [word] : []));
 
 // Words that say nothing about what somebody wants to do.
-const EMPTY = new Set(wordsOf(`
+const EMPTY = new Set(
+  wordsOf(`
   i me my mine we our us you your he him his she her hers they them their it its this that these those there here
   a an the and or but so if as at by for from in into of on onto off out over to up down with without than then
   am is are was were be been being do does did done have has had having can can't cannot could couldn't will won't would
@@ -53,7 +57,8 @@ const EMPTY = new Set(wordsOf(`
   je me mon ma mes le la les un une et ou à de du des en au aux pour avec sans que veux pouvoir vais va dois doit ai besoin nouveau nouvelle
   ich mich mir mein meine der die das ein eine und oder zu zum zur im in am auf mit ohne für will möchte wieder kann werde wird muss soll brauche bekomme neue neues
   io mi il lo gli i di che voglio devo deve ho ha bisogno nuovo nuova vou vai preciso tenho tem novo nova mam ma mam miec potrzebuje nowe nowy
-`));
+`),
+);
 
 /** The words of a text that carry meaning, folded. */
 export const contentWords = (text) => wordsOf(text).filter((word) => !EMPTY.has(word));
@@ -74,13 +79,19 @@ function sameWord(one, other) {
 export const hasWord = (words, word) => words.some((other) => sameWord(word, other));
 
 // "Up and down the stairs" is one thought, and so are "to the shop and back", "subir y bajar" and "no subo ni un escalón".
-const PAIR = "(?<=\\b(?:[Uu]p|UP|[Ii]n|IN|[Oo]n|ON|[Oo]ut|OUT|now|back|hands|HANDS|more|again|[Ss]ubir|[Bb]ajar))\\s(?:and|AND|y)\\s(?:down|DOWN|out|OUT|off|OFF|about|again|then|forth|knees|KNEES|more|bajar|subir)\\b|\\s(?:and|AND)\\s(?:back|BACK)\\b(?!\\s(?:pain|ache|hurts?|is|are))|\\sni\\s(?:una?|al?|en|cien|dos|tres|\\d+)\\b";
+const PAIR =
+  "(?<=\\b(?:[Uu]p|UP|[Ii]n|IN|[Oo]n|ON|[Oo]ut|OUT|now|back|hands|HANDS|more|again|[Ss]ubir|[Bb]ajar))\\s(?:and|AND|y)\\s(?:down|DOWN|out|OUT|off|OFF|about|again|then|forth|knees|KNEES|more|bajar|subir)\\b|\\s(?:and|AND)\\s(?:back|BACK)\\b(?!\\s(?:pain|ache|hurts?|is|are))|\\sni\\s(?:una?|al?|en|cien|dos|tres|\\d+)\\b";
 // 蹲不下去也跪不下去 is two of them. But in 楼也上不了 the first sign belongs to the rest.
 const ALSO_NOT = "(?<=不\\p{Script=Han}{1,3})[也又](?=不|\\p{Script=Han}不)";
 // "Mr. Alvarez" is one clause.
 const TITLE = "(?<!\\b(?:[Mm]rs?|MRS?|[Mm]s|[Dd]r|DR|[Ss]t|[Pp]rof))";
-const breaksAt = (joining) => new RegExp(`(?:${TITLE}\\.|[!?;:…。！？；：，、\\n])+|,\\s(?:(?:${joining})\\s)?|\\s+[-–—]\\s+|(?!${PAIR})\\s(?:${joining})\\s|${ALSO_NOT}`, "gu");
-const JOINING = "and|AND|or|OR|nor|but|BUT|because|so that|y|ni|pero|et|ou|mais|und|oder|aber|ed|e|oraz|ale|și|şi|ve|ama";
+const breaksAt = (joining) =>
+  new RegExp(
+    `(?:${TITLE}\\.|[!?;:…。！？；：，、\\n])+|,\\s(?:(?:${joining})\\s)?|\\s+[-–—]\\s+|(?!${PAIR})\\s(?:${joining})\\s|${ALSO_NOT}`,
+    "gu",
+  );
+const JOINING =
+  "and|AND|or|OR|nor|but|BUT|because|so that|y|ni|pero|et|ou|mais|und|oder|aber|ed|e|oraz|ale|și|şi|ve|ama";
 const BREAK = breaksAt(JOINING);
 // "i" is Polish for "and", and how many people write "I" in English.
 const POLISH_BREAK = breaksAt(`${JOINING}|i`);
@@ -104,10 +115,13 @@ export function clauses(text) {
   return out;
 }
 
-const PERSON = "(?:i|we|he|she|they|you|(?:my\\s+)?(?:mum|mom|mother|dad|father|husband|wife|partner|gran|nan|grandad))";
-const WANTS = `(?:(?:and|or|but|so|then|also|well|please|that|now|just)\\s+)*(?:${PERSON}(?:['’]d)?\\s+)?(?:(?:would|really|just|only|still|also|do|does|mainly|mostly)\\s+)*`
-  + "(?:want|wants|like|love|loves|hope|hopes|wish|need|needs|long|hoping|wanting)\\s+to\\s+(?:be\\s+able\\s+to\\s+|get\\s+back\\s+to\\s+(?=\\w+ing))?";
-const HOW_MANY = "(?:what\\s+(?:percentage|proportion|share|number)\\s+of|how\\s+many)\\s+(?:other\\s+)?(?:people|patients)\\s+(?:(?:can|could|will)\\s+(?:be\\s+able\\s+to\\s+)?|are\\s+able\\s+to\\s+)";
+const PERSON =
+  "(?:i|we|he|she|they|you|(?:my\\s+)?(?:mum|mom|mother|dad|father|husband|wife|partner|gran|nan|grandad))";
+const WANTS =
+  `(?:(?:and|or|but|so|then|also|well|please|that|now|just)\\s+)*(?:${PERSON}(?:['’]d)?\\s+)?(?:(?:would|really|just|only|still|also|do|does|mainly|mostly)\\s+)*` +
+  "(?:want|wants|like|love|loves|hope|hopes|wish|need|needs|long|hoping|wanting)\\s+to\\s+(?:be\\s+able\\s+to\\s+|get\\s+back\\s+to\\s+(?=\\w+ing))?";
+const HOW_MANY =
+  "(?:what\\s+(?:percentage|proportion|share|number)\\s+of|how\\s+many)\\s+(?:other\\s+)?(?:people|patients)\\s+(?:(?:can|could|will)\\s+(?:be\\s+able\\s+to\\s+)?|are\\s+able\\s+to\\s+)";
 const OPENING = new RegExp(`^(?:${WANTS}|${HOW_MANY})`, "iu");
 
 /** Leaves out "I want to", "How many people can" and the like, so that a card starts with the thing itself. */
@@ -132,7 +146,9 @@ export function findExact(quote, text) {
   const spaced = !NO_SPACES.test(wanted);
   for (let from = folded.text.indexOf(wanted); from >= 0; from = folded.text.indexOf(wanted, from + 1)) {
     const to = from + wanted.length;
-    const whole = !spaced || ((from === 0 || folded.text[from - 1] === " ") && (to === folded.text.length || folded.text[to] === " "));
+    const whole =
+      !spaced ||
+      ((from === 0 || folded.text[from - 1] === " ") && (to === folded.text.length || folded.text[to] === " "));
     if (!whole) continue;
     const start = folded.at[from];
     const end = endOfCharacter(text, folded.at[to - 1]);
@@ -154,7 +170,8 @@ export function findNearest(quote, text, prefers = () => false) {
     const share = wanted.filter((word) => there.some((other) => sameWord(word, other))).length / wanted.length;
     if (share < 0.5) continue;
     const score = share + (prefers(clause.text) ? 0.5 : 0);
-    if (!best || score > best.score || (score === best.score && clause.text.length < best.clause.text.length)) best = { clause, score };
+    if (!best || score > best.score || (score === best.score && clause.text.length < best.clause.text.length))
+      best = { clause, score };
   }
   return best && withoutOpening(best.clause);
 }
@@ -202,15 +219,23 @@ export function findClose(quote, text) {
   for (const line of text.split("\n")) {
     const there = wordsWithPlaces(line);
     for (let i = 0; i < there.length; i += 1) {
-      for (let j = i + Math.max(1, wanted.length - SLACK); j <= Math.min(there.length, i + wanted.length + SLACK); j += 1) {
+      for (
+        let j = i + Math.max(1, wanted.length - SLACK);
+        j <= Math.min(there.length, i + wanted.length + SLACK);
+        j += 1
+      ) {
         const stretch = there.slice(i, j);
         const itsCore = stretch.filter(({ small }) => !small);
         const most = Math.max(itsCore.length, core.length);
         if (itsCore.length < most * ALIKE || sharedInOrder(core, itsCore) < most * ALIKE) continue;
         const score = sharedInOrder(wanted, stretch) / Math.max(stretch.length, wanted.length);
         const [start, end] = [stretch[0].start, stretch.at(-1).end];
-        const better = !best || score > best.score || (score === best.score && (best.line !== line || end - start < best.text.length));
-        if (score >= ALIKE_IN_ALL && better) best = { score, line, text: line.slice(start, end), start: from + start, end: from + end };
+        const better =
+          !best ||
+          score > best.score ||
+          (score === best.score && (best.line !== line || end - start < best.text.length));
+        if (score >= ALIKE_IN_ALL && better)
+          best = { score, line, text: line.slice(start, end), start: from + start, end: from + end };
       }
     }
     from += line.length + 1;
@@ -219,4 +244,5 @@ export function findClose(quote, text) {
 }
 
 /** The clause around a place in the text. */
-export const clauseAt = (text, place) => clauses(text).find((clause) => clause.start <= place && place < clause.end) || null;
+export const clauseAt = (text, place) =>
+  clauses(text).find((clause) => clause.start <= place && place < clause.end) || null;

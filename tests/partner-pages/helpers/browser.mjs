@@ -7,7 +7,9 @@ import { tellLoops } from "../../loops.mjs";
 import { FOR_EARS } from "../../page/helpers/ears.mjs";
 import { NEEDS_DATA, openBrowser, openSites, PATIENCE } from "./sites.mjs";
 
-export const WIDE = { width: 1440, height: 900 }, TABLET = { width: 1024, height: 768 }, PHONE = { width: 390, height: 844 };
+export const WIDE = { width: 1440, height: 900 },
+  TABLET = { width: 1024, height: 768 },
+  PHONE = { width: 390, height: 844 };
 /** The smallest phone, and a wide screen on which somebody has enlarged everything four times. */
 export const NARROW = { width: 320, height: 640 };
 /** What a sheet of A4 has room for between the margins. */
@@ -71,8 +73,11 @@ async function open() {
  *   errors are no failures.
  */
 export async function visit(name, viewport, visitor, { without, ...options } = {}) {
-  const [site, place] = PAGES[name] ?? MORE[name], url = `${sites.addresses[site]}${place}`;
-  const context = await browser.newContext({ viewport, locale: "en-GB", ...options }), page = await context.newPage(), wrong = [];
+  const [site, place] = PAGES[name] ?? MORE[name],
+    url = `${sites.addresses[site]}${place}`;
+  const context = await browser.newContext({ viewport, locale: "en-GB", ...options }),
+    page = await context.newPage(),
+    wrong = [];
   page.on("pageerror", (error) => wrong.push(error.message));
   page.on("console", (message) => message.type() === "error" && wrong.push(message.text()));
   page.on("response", (response) => response.status() >= 400 && wrong.push(`${response.status()} ${response.url()}`));
@@ -88,17 +93,20 @@ export async function visit(name, viewport, visitor, { without, ...options } = {
   }
 }
 
-export const inView = (page, selector) => page.locator(selector).evaluate((node) => {
-  const { top, bottom, left } = node.getBoundingClientRect();
-  return top >= 0 && bottom <= innerHeight && node.contains(document.elementFromPoint(left + 4, (top + bottom) / 2));
-});
+export const inView = (page, selector) =>
+  page.locator(selector).evaluate((node) => {
+    const { top, bottom, left } = node.getBoundingClientRect();
+    return top >= 0 && bottom <= innerHeight && node.contains(document.elementFromPoint(left + 4, (top + bottom) / 2));
+  });
 /** Unfolds every line of a page, and says how many it has. */
-export const unfoldAll = (page) => page.evaluate(() => {
-  const lines = document.querySelectorAll(".fold");
-  for (const line of lines) line.open = true;
-  return lines.length;
-});
-export const shownCards = (page) => page.locator(".card").evaluateAll((cards) => cards.filter((card) => card.checkVisibility()).map(({ id }) => id));
+export const unfoldAll = (page) =>
+  page.evaluate(() => {
+    const lines = document.querySelectorAll(".fold");
+    for (const line of lines) line.open = true;
+    return lines.length;
+  });
+export const shownCards = (page) =>
+  page.locator(".card").evaluateAll((cards) => cards.filter((card) => card.checkVisibility()).map(({ id }) => id));
 export const ask = async (page, words) => {
   await page.fill("[data-agent-check=input]", words);
   await page.keyboard.press("Enter");
@@ -147,15 +155,27 @@ export async function goWithoutAi(page) {
 
 /** Sets up an AI on this computer: one that says the same to everything, or the stand-in, sites.model. */
 export async function setUpAnAi(page, says = null) {
-  const address = "http://127.0.0.1:59999", headers = { "access-control-allow-origin": "*", "access-control-allow-headers": "*" };
+  const address = "http://127.0.0.1:59999",
+    headers = { "access-control-allow-origin": "*", "access-control-allow-headers": "*" };
   await page.route(`${address}/**`, (route) => {
     if (route.request().method() === "OPTIONS") return route.fulfill({ status: 204, headers });
-    if (route.request().url().endsWith("/models")) return route.fulfill({ headers, json: { data: [{ id: "a-model" }] } });
+    if (route.request().url().endsWith("/models"))
+      return route.fulfill({ headers, json: { data: [{ id: "a-model" }] } });
     if (!route.request().url().endsWith("/chat/completions")) return route.fulfill({ headers, json: {} });
-    if (says === null) return route.fetch({ url: `${sites.model.url}/v1/chat/completions` }).then((response) => route.fulfill({ response, headers: { ...response.headers(), ...headers } })).catch(() => {}); // the page may be gone
-    const choice = (part, finish_reason) => ({ choices: [{ index: 0, [part]: { role: "assistant", content: says }, finish_reason }] });
+    if (says === null)
+      return route
+        .fetch({ url: `${sites.model.url}/v1/chat/completions` })
+        .then((response) => route.fulfill({ response, headers: { ...response.headers(), ...headers } }))
+        .catch(() => {}); // the page may be gone
+    const choice = (part, finish_reason) => ({
+      choices: [{ index: 0, [part]: { role: "assistant", content: says }, finish_reason }],
+    });
     if (!route.request().postDataJSON().stream) return route.fulfill({ headers, json: choice("message", "stop") });
-    return route.fulfill({ headers, contentType: "text/event-stream", body: `data: ${JSON.stringify(choice("delta", "stop"))}\n\ndata: [DONE]\n\n` });
+    return route.fulfill({
+      headers,
+      contentType: "text/event-stream",
+      body: `data: ${JSON.stringify(choice("delta", "stop"))}\n\ndata: [DONE]\n\n`,
+    });
   });
   await page.click("#ai");
   await page.fill("[name=address]", `${address}/v1`);

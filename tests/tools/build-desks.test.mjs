@@ -11,8 +11,13 @@ import { inRoot } from "../../tools/files.mjs";
 
 const at = (...parts) => path.join(home, ...parts);
 const json = (...parts) => JSON.parse(readFileSync(at(...parts), "utf8"));
-const files = () => Object.fromEntries(readdirSync(at("site"), { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile())
-  .map(({ parentPath, name }) => path.join(parentPath, name)).map((file) => [path.relative(at("site"), file), readFileSync(file, "latin1")]));
+const files = () =>
+  Object.fromEntries(
+    readdirSync(at("site"), { recursive: true, withFileTypes: true })
+      .filter((entry) => entry.isFile())
+      .map(({ parentPath, name }) => path.join(parentPath, name))
+      .map((file) => [path.relative(at("site"), file), readFileSync(file, "latin1")]),
+  );
 
 let home, region;
 before(async () => {
@@ -21,10 +26,23 @@ before(async () => {
   for (const question of catalogue.questions) question.joint = "eye";
   writeFileSync(at("catalogue.json"), JSON.stringify(catalogue));
   region = {
-    region: { id: "eyes", name: "Eye clinics" }, edition: "test", kit: "the first kit", catalogueFile: at("catalogue.json"), agreement: at("region"), site: at("site"),
+    region: { id: "eyes", name: "Eye clinics" },
+    edition: "test",
+    kit: "the first kit",
+    catalogueFile: at("catalogue.json"),
+    agreement: at("region"),
+    site: at("site"),
     desks: ["north", "south", "west"].map((name) => ({
-      code: name.toUpperCase(), name: `${name} clinic`, home: at("desks", name),
-      answers: [{ joint: "eye", name: "eye.csv", text: readFileSync(inRoot("kit", "examples", "eyes", `made-up-${name}.csv`), "utf8") }],
+      code: name.toUpperCase(),
+      name: `${name} clinic`,
+      home: at("desks", name),
+      answers: [
+        {
+          joint: "eye",
+          name: "eye.csv",
+          text: readFileSync(inRoot("kit", "examples", "eyes", `made-up-${name}.csv`), "utf8"),
+        },
+      ],
     })),
   };
   await buildRegion(region);
@@ -41,7 +59,10 @@ async function build(t, changes) {
 // The records behind our own desks are public. So nothing is held back there, not even one infection of 70 people.
 test("our build gives every figure that at least 30 people stand behind", () => {
   const { figures, heldBack } = json("site/south/own.json");
-  assert.deepEqual([Object.keys(figures), figures.infection, heldBack], [["read", "steps", "infection"], { people: 70, of100: 1 }, undefined]);
+  assert.deepEqual(
+    [Object.keys(figures), figures.infection, heldBack],
+    [["read", "steps", "infection"], { people: 70, of100: 1 }, undefined],
+  );
 });
 
 test("a region that is up to date is left as it is, and one whose files are gone is built again", async (t) => {
@@ -52,27 +73,39 @@ test("a region that is up to date is left as it is, and one whose files are gone
   rmSync(at("site"), { recursive: true }); // as after a build that was stopped halfway
   assert.match(await build(t), /published, packed and checked$/);
   assert.deepEqual(Object.keys(files()), Object.keys(first));
-  assert.equal(files()[path.join("bundles", "read.bin")], first[path.join("bundles", "read.bin")], "the same edition, so the same tables");
+  assert.equal(
+    files()[path.join("bundles", "read.bin")],
+    first[path.join("bundles", "read.bin")],
+    "the same edition, so the same tables",
+  );
 });
 
 test("a strict build looks at every table, and builds a region again when something in it was changed", async (t) => {
   assert.match(await build(t, { strict: true }), /up to date$/);
   const first = files();
   const change = {
-    "one bit of a bundle": () => { const bundle = readFileSync(at("site/bundles/read.bin")); bundle[7] ^= 1; writeFileSync(at("site/bundles/read.bin"), bundle); },
+    "one bit of a bundle": () => {
+      const bundle = readFileSync(at("site/bundles/read.bin"));
+      bundle[7] ^= 1;
+      writeFileSync(at("site/bundles/read.bin"), bundle);
+    },
     "a desk's folder": () => rmSync(at("site/south"), { recursive: true }),
   };
   for (const [what, work] of Object.entries(change)) {
     work();
     assert.match(await build(t, { strict: true }), /not as they were built.*\n.*published, packed and checked$/, what);
-    for (const file of Object.keys(first).filter((name) => name.endsWith(".bin"))) assert.equal(files()[file], first[file], `${what}: ${file}`);
+    for (const file of Object.keys(first).filter((name) => name.endsWith(".bin")))
+      assert.equal(files()[file], first[file], `${what}: ${file}`);
   }
 });
 
 test("when the kit counts in another way than before, the region starts a new edition by itself", async (t) => {
   const { epoch } = json("region/roster.json");
   const secret = json("desks/north/desk.private.json");
-  writeFileSync(at("desks/north/desk.private.json"), JSON.stringify({ ...secret, published: { [epoch]: "0".repeat(64) } })); // what the other kit counted
+  writeFileSync(
+    at("desks/north/desk.private.json"),
+    JSON.stringify({ ...secret, published: { [epoch]: "0".repeat(64) } }),
+  ); // what the other kit counted
   assert.match(await build(t, { kit: "the second kit" }), /new edition.*\n.*published, packed and checked$/);
   assert.notEqual(json("region/roster.json").epoch, epoch);
   assert.notEqual(json("desks/north/desk.private.json").agree.private, secret.agree.private);
@@ -87,8 +120,26 @@ test("when the kit counts in another way than before, the region starts a new ed
 
 test("a step of the kit can touch only what it is given", async () => {
   await runKit(["verify", at("site")], { reads: [at("site")], writes: [] });
-  const asNorth = (secret) => runKit(["publish", "--private", at("desks", secret, "desk.private.json"), "--roster", at("region/roster.json"), "--catalogue", at("catalogue.json"), "--answers", `eye=${at("desks/north/eye.csv")}`, "--site", at("elsewhere")],
-    { reads: [at("region/roster.json"), at("catalogue.json")], writes: [at("desks/north")] });
+  const asNorth = (secret) =>
+    runKit(
+      [
+        "publish",
+        "--private",
+        at("desks", secret, "desk.private.json"),
+        "--roster",
+        at("region/roster.json"),
+        "--catalogue",
+        at("catalogue.json"),
+        "--answers",
+        `eye=${at("desks/north/eye.csv")}`,
+        "--site",
+        at("elsewhere"),
+      ],
+      { reads: [at("region/roster.json"), at("catalogue.json")], writes: [at("desks/north")] },
+    );
   await assert.rejects(asNorth("south"), /The private key file can't be read \(ERR_ACCESS_DENIED\)/);
-  await assert.rejects(asNorth("north"), /^Error: The kit's "publish" failed: You have published just these answers already/); // its own files are open to it, and in them the note of what it published
+  await assert.rejects(
+    asNorth("north"),
+    /^Error: The kit's "publish" failed: You have published just these answers already/,
+  ); // its own files are open to it, and in them the note of what it published
 });

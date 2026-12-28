@@ -18,27 +18,47 @@ import { REGIONS } from "./regions.mjs";
  */
 export async function epochFile({ data, origins, out, catalogue, ages }) {
   const built = (...file) => readFile(path.join(out, ...file)).catch(() => null);
-  const regions = await Promise.all(REGIONS.map(async ({ id, name }) => {
-    const file = await built(`desks-${id}`, "region.json") ?? await readFile(path.join(data, id, "region.json"));
-    const region = parseFile(file.toString("utf8"), "region.json");
-    await checkRegionFile(region);
-    const { epoch, noise, desks, bundles } = region;
-    const pins = Object.fromEntries(Object.entries(bundles).map(([question, { bin }]) => [question, bin]));
-    return { id, name, origin: origins.desks[id], epoch, noise, desks: desks.length, sha256: sha256(file), bundles: pins };
-  }));
-  const cards = {}, plans = {}, studies = {}, translated = {};
+  const regions = await Promise.all(
+    REGIONS.map(async ({ id, name }) => {
+      const file = (await built(`desks-${id}`, "region.json")) ?? (await readFile(path.join(data, id, "region.json")));
+      const region = parseFile(file.toString("utf8"), "region.json");
+      await checkRegionFile(region);
+      const { epoch, noise, desks, bundles } = region;
+      const pins = Object.fromEntries(Object.entries(bundles).map(([question, { bin }]) => [question, bin]));
+      return {
+        id,
+        name,
+        origin: origins.desks[id],
+        epoch,
+        noise,
+        desks: desks.length,
+        sha256: sha256(file),
+        bundles: pins,
+      };
+    }),
+  );
+  const cards = {},
+    plans = {},
+    studies = {},
+    translated = {};
   for (const partner of ["evidence", "recovery"]) {
     const pin = (name, file) => ({ url: `${origins[partner]}/${name}`, sha256: sha256(file) });
-    const [shelf, plan, numbers] = await Promise.all(["cards.json", "plan.json", "studies.json"].map((name) => built(partner, name)));
+    const [shelf, plan, numbers] = await Promise.all(
+      ["cards.json", "plan.json", "studies.json"].map((name) => built(partner, name)),
+    );
     if (shelf) cards[partner] = pin("cards.json", shelf);
     if (plan) plans[partner] = pin("plan.json", plan);
     if (numbers) studies[partner] = pin("studies.json", numbers);
     const texts = shelf ? [JSON.parse(shelf)].flat().flatMap(textsOn) : [];
     for (const name of await readdir(path.join(out, partner)).catch(() => [])) {
       if (!/^cards\.[a-z]{2}\.json$/.test(name)) continue;
-      const file = await built(partner, name), known = JSON.parse(file);
+      const file = await built(partner, name),
+        known = JSON.parse(file);
       // `whole` says whether every text of its cards is there: before a yes, the page tells in which language the answer will be.
-      (translated[path.basename(name, ".json")] ??= {})[partner] = { ...pin(name, file), whole: texts.every((text) => Object.hasOwn(known, text)) };
+      (translated[path.basename(name, ".json")] ??= {})[partner] = {
+        ...pin(name, file),
+        whole: texts.every((text) => Object.hasOwn(known, text)),
+      };
     }
   }
   const epoch = {

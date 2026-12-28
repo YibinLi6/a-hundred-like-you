@@ -2,16 +2,25 @@
 // children can follow it. Numbers count the way they are read out. Where English is unsure how
 // many syllables a word has, this takes the higher number, so the measure errs on the strict side.
 
-const ONES = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(" ");
+const ONES =
+  "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(
+    " ",
+  );
 const TENS = "zero ten twenty thirty forty fifty sixty seventy eighty ninety".split(" ");
 
 function inWords(value) {
   if (value < 20) return ONES[value];
   if (value < 100) return [TENS[Math.floor(value / 10)], value % 10 ? ONES[value % 10] : ""].join(" ").trim();
-  for (const [size, name] of [[1_000_000, "million"], [1000, "thousand"], [100, "hundred"]]) {
+  for (const [size, name] of [
+    [1_000_000, "million"],
+    [1000, "thousand"],
+    [100, "hundred"],
+  ]) {
     if (value < size) continue;
     const rest = value % size;
-    return [inWords(Math.floor(value / size)), name, rest && rest < 100 ? "and" : "", rest ? inWords(rest) : ""].filter(Boolean).join(" ");
+    return [inWords(Math.floor(value / size)), name, rest && rest < 100 ? "and" : "", rest ? inWords(rest) : ""]
+      .filter(Boolean)
+      .join(" ");
   }
   return "";
 }
@@ -26,7 +35,11 @@ function numberInWords(text) {
 }
 
 /** The sentences of a text. */
-export const sentencesOf = (text) => text.split(/(?<=[.?!])["”]?\s+/).map((sentence) => sentence.trim()).filter(Boolean);
+export const sentencesOf = (text) =>
+  text
+    .split(/(?<=[.?!])["”]?\s+/)
+    .map((sentence) => sentence.trim())
+    .filter(Boolean);
 
 /** The words of a text as they are read out. */
 export function wordsOf(text) {
@@ -38,18 +51,65 @@ export function wordsOf(text) {
 }
 
 // Words the rules below get wrong.
-const EXCEPTIONS = new Map(Object.entries({
-  "a&e": 3, ache: 1, aches: 1, anybody: 4, anyone: 3, area: 3, argue: 2, being: 2, beyond: 2, create: 2, diet: 2, every: 3, everyday: 4, everyone: 4, everything: 4,
-  centre: 2, centres: 2, evening: 3, fluid: 2, general: 3, giant: 2, headache: 2, headaches: 2, idea: 3, ideas: 3, medicine: 3, medicines: 3,
-  metre: 2, metres: 2, millimetre: 4, millimetres: 4, people: 2, poem: 2,
-  quiet: 2, react: 2, reaction: 3, reactions: 3, realistic: 4, recipe: 3, rhythm: 2, ruin: 2, science: 2, several: 3, somebody: 3,
-  trial: 2, trials: 2, truer: 2, usual: 3, usually: 4,
-}));
+const EXCEPTIONS = new Map(
+  Object.entries({
+    "a&e": 3,
+    ache: 1,
+    aches: 1,
+    anybody: 4,
+    anyone: 3,
+    area: 3,
+    argue: 2,
+    being: 2,
+    beyond: 2,
+    create: 2,
+    diet: 2,
+    every: 3,
+    everyday: 4,
+    everyone: 4,
+    everything: 4,
+    centre: 2,
+    centres: 2,
+    evening: 3,
+    fluid: 2,
+    general: 3,
+    giant: 2,
+    headache: 2,
+    headaches: 2,
+    idea: 3,
+    ideas: 3,
+    medicine: 3,
+    medicines: 3,
+    metre: 2,
+    metres: 2,
+    millimetre: 4,
+    millimetres: 4,
+    people: 2,
+    poem: 2,
+    quiet: 2,
+    react: 2,
+    reaction: 3,
+    reactions: 3,
+    realistic: 4,
+    recipe: 3,
+    rhythm: 2,
+    ruin: 2,
+    science: 2,
+    several: 3,
+    somebody: 3,
+    trial: 2,
+    trials: 2,
+    truer: 2,
+    usual: 3,
+    usually: 4,
+  }),
+);
 
 /** How many syllables a word has. */
 export function syllablesIn(written) {
   // Capitals are read letter by letter, except NICE, which is read as the word.
-  if (/^[A-Z]{2,}s?$/.test(written) && written !== "NICE") return written.replace(/s$/, "").length + (written.includes("W") ? 2 : 0);
+  if (/^[A-Z]{2,}s?$/.test(written) && written !== "NICE")
+    return written.replace(/s$/, "").length + (written.includes("W") ? 2 : 0);
   const word = written.toLowerCase().replace(/^'+|'+$/g, "");
   if (EXCEPTIONS.has(word)) return EXCEPTIONS.get(word);
   const owner = /^(.+)'s$/.exec(word);
@@ -68,7 +128,10 @@ export function syllablesIn(written) {
     .replace(/(?<=[aeiouy]l)e$/, "");
   const groups = said.match(/[aeiouy]+/g)?.length ?? 0;
   // Vowels side by side that are said one after the other: "trying", "easier", "radio", "serious".
-  const apart = said.match(/[aeiou]ying$|[aeiouy]ing$|[aeou]yers?$|i(?:er|est)$|(?<![ct])ia|i(?:o(?![nu]))|(?<![ctx])iou|(?<!t)ienc|(?<![qg])u(?:al|at|ou)|eo(?!p)|iet|sm$/g)?.length ?? 0;
+  const apart =
+    said.match(
+      /[aeiou]ying$|[aeiouy]ing$|[aeou]yers?$|i(?:er|est)$|(?<![ct])ia|i(?:o(?![nu]))|(?<![ctx])iou|(?<!t)ienc|(?<![qg])u(?:al|at|ou)|eo(?!p)|iet|sm$/g,
+    )?.length ?? 0;
   return Math.max(1, groups + apart);
 }
 

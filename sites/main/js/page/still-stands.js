@@ -11,9 +11,15 @@ const OUT_OF_REACH = t`CiteGuard can't be reached right now. That says nothing a
 const NOT_WRONG = t`That alone does not make a study wrong.`;
 const GONE = t`This study has been withdrawn. Don't rely on it.`;
 
-const offer = (n) => (n === 1 ? t`CiteGuard, another team's website, can look it up. Only the number of the study goes there.` : t`CiteGuard, another team's website, can look it up. Only the numbers of the studies go there.`);
+const offer = (n) =>
+  n === 1
+    ? t`CiteGuard, another team's website, can look it up. Only the number of the study goes there.`
+    : t`CiteGuard, another team's website, can look it up. Only the numbers of the studies go there.`;
 const askRest = (n) => (n === 1 ? t`Ask about the other one` : t`Ask about the other ${n}`);
-const noRest = (n) => (n === 1 ? t`It gave no answer about the other one. That says nothing about it.` : t`It gave no answer about the other ${n}. That says nothing about them.`);
+const noRest = (n) =>
+  n === 1
+    ? t`It gave no answer about the other one. That says nothing about it.`
+    : t`It gave no answer about the other ${n}. That says nothing about them.`;
 const howFar = ({ done, studies }) => t`CiteGuard has looked up ${done}\u00A0of\u00A0${studies.length}.`;
 
 /**
@@ -28,20 +34,33 @@ async function ask({ citeGuard }, studies, box, says) {
   says().focus({ preventScroll: true });
   tell(t`CiteGuard is looking.`, () => citeGuard.now !== null);
   await asking;
-  const words = says(), lines = words.querySelectorAll("p");
-  tell([...(lines.length > 0 ? lines : [words])].map((one) => one.textContent).join(" "), () => !words.closest("[hidden]")); // they may have gone on to another scene
+  const words = says(),
+    lines = words.querySelectorAll("p");
+  tell(
+    [...(lines.length > 0 ? lines : [words])].map((one) => one.textContent).join(" "),
+    () => !words.closest("[hidden]"),
+  ); // they may have gone on to another scene
 }
 
 /** For the page for the appointment. For each study there is a small sheet, which gets its tick or its cross. */
 export function stillStands(page) {
   const { visit, citeGuard } = page;
   let cards = []; // those with a question on the paper
-  const sheets = el("div", { class: "sheets", "aria-hidden": "true" }), says = el("div", { id: "still-stands", tabindex: "-1" });
-  const button = el("button", { class: "btn line", type: "button", "aria-describedby": says.id, dataset: { careful: "" }, onClick: () => ask(page, sayStudies(visit, cards).open, element, () => says) });
+  const sheets = el("div", { class: "sheets", "aria-hidden": "true" }),
+    says = el("div", { id: "still-stands", tabindex: "-1" });
+  const button = el("button", {
+    class: "btn line",
+    type: "button",
+    "aria-describedby": says.id,
+    dataset: { careful: "" },
+    onClick: () => ask(page, sayStudies(visit, cards).open, element, () => says),
+  });
   const element = el("section", { class: "still-stands" }, sheets, says, button);
   let width = innerWidth;
   /** The place where the button was stays empty after the answer, too: until they come here anew, or the window gets another width. */
-  const giveBack = () => { element.style.minHeight = ""; };
+  const giveBack = () => {
+    element.style.minHeight = "";
+  };
   addEventListener("resize", () => {
     if (innerWidth !== width) giveBack();
     width = innerWidth;
@@ -49,22 +68,50 @@ export function stillStands(page) {
 
   /** What came from a withdrawn study is off the page. That comes first, and it says why. */
   const sayGone = (gone) => [
-    el("p", { class: "t-label gone" }, gone.length === 1 ? GONE : t`These studies have been withdrawn. Don't rely on them.`),
+    el(
+      "p",
+      { class: "t-label gone" },
+      gone.length === 1 ? GONE : t`These studies have been withdrawn. Don't rely on them.`,
+    ),
     gone.map((study) => el("p", {}, source(study))),
-    el("p", {}, gone.length === 1 ? t`Its question is not on the page any more.` : t`Their questions are not on the page any more.`),
+    el(
+      "p",
+      {},
+      gone.length === 1
+        ? t`Its question is not on the page any more.`
+        : t`Their questions are not on the page any more.`,
+    ),
   ];
 
   function draw() {
-    const { now } = citeGuard, gone = visit.withdrawnBehind(visit.takenOff), { studies, open, says: main, who, more, citesBad } = sayStudies(visit, cards), isSilent = citeGuard.isSilentOn(open);
+    const { now } = citeGuard,
+      gone = visit.withdrawnBehind(visit.takenOff),
+      { studies, open, says: main, who, more, citesBad } = sayStudies(visit, cards),
+      isSilent = citeGuard.isSilentOn(open);
     element.hidden = studies.length + gone.length === 0;
-    fill(sheets, [...gone, ...studies].map(({ url }) => {
-      const said = visit.saidOf(url) ?? now?.said.get(url);
-      return el("span", { class: said && (said.isWithdrawn ? "gone" : "stands") });
-    }));
-    fill(says, gone.length > 0 && sayGone(gone),
-      now ? [el("p", { class: "t-label" }, howFar(now)), el("p", {}, now.doi)]
-        : main ? [el("p", { class: "t-label" }, main), el("p", {}, together(who, ...more, citesBad ? NOT_WRONG : "", t`The page says so, too.`)), isSilent && el("p", {}, noRest(open.length))]
-          : studies.length > 0 && [el("p", { class: "t-label" }, QUESTIONS.ask(studies.length)), el("p", {}, isSilent ? OUT_OF_REACH : offer(studies.length))]);
+    fill(
+      sheets,
+      [...gone, ...studies].map(({ url }) => {
+        const said = visit.saidOf(url) ?? now?.said.get(url);
+        return el("span", { class: said && (said.isWithdrawn ? "gone" : "stands") });
+      }),
+    );
+    fill(
+      says,
+      gone.length > 0 && sayGone(gone),
+      now
+        ? [el("p", { class: "t-label" }, howFar(now)), el("p", {}, now.doi)]
+        : main
+          ? [
+              el("p", { class: "t-label" }, main),
+              el("p", {}, together(who, ...more, citesBad ? NOT_WRONG : "", t`The page says so, too.`)),
+              isSilent && el("p", {}, noRest(open.length)),
+            ]
+          : studies.length > 0 && [
+              el("p", { class: "t-label" }, QUESTIONS.ask(studies.length)),
+              el("p", {}, isSilent ? OUT_OF_REACH : offer(studies.length)),
+            ],
+    );
     button.hidden = now !== null || open.length === 0;
     fill(button, main ? askRest(open.length) : t`Ask CiteGuard`);
   }
@@ -90,31 +137,66 @@ let cardsSoFar = 0; // so that the words of each one have an id of their own
  * :param question: the element with what the card says to ask, if there is one. Nobody should ask what comes from a withdrawn study
  */
 export function onCard(page, card, question) {
-  const { visit, citeGuard } = page, studies = studiesBehind([card]), isMine = ({ url }) => studies.some((one) => one.url === url);
-  const first = el("div", { class: "withdrawn", tabindex: "-1" }), last = el("p", { class: "studies", tabindex: "-1" });
-  const words = el("span", { id: `studies-${cardsSoFar += 1}` }); // whoever comes with the Tab key hears them at the button
-  const button = el("button", { class: "words", type: "button", "aria-describedby": words.id, dataset: { careful: "" }, onClick: async () => {
-    await ask(page, sayStudies(visit, [card]).open, last, () => (last.hidden ? first : last));
-    last.style.minHeight = "";
-    if (!last.hidden || !document.activeElement.matches("body")) return;
-    first.focus({ preventScroll: true });
-    first.scrollIntoView({ block: "nearest" });
-  } });
+  const { visit, citeGuard } = page,
+    studies = studiesBehind([card]),
+    isMine = ({ url }) => studies.some((one) => one.url === url);
+  const first = el("div", { class: "withdrawn", tabindex: "-1" }),
+    last = el("p", { class: "studies", tabindex: "-1" });
+  const words = el("span", { id: `studies-${(cardsSoFar += 1)}` }); // whoever comes with the Tab key hears them at the button
+  const button = el("button", {
+    class: "words",
+    type: "button",
+    "aria-describedby": words.id,
+    dataset: { careful: "" },
+    onClick: async () => {
+      await ask(page, sayStudies(visit, [card]).open, last, () => (last.hidden ? first : last));
+      last.style.minHeight = "";
+      if (!last.hidden || !document.activeElement.matches("body")) return;
+      first.focus({ preventScroll: true });
+      first.scrollIntoView({ block: "nearest" });
+    },
+  });
 
   function draw() {
-    const { now } = citeGuard, gone = visit.withdrawnBehind([card]), { open, says, who, more, citesBad } = sayStudies(visit, [card], CARD), isSilent = citeGuard.isSilentOn(open);
+    const { now } = citeGuard,
+      gone = visit.withdrawnBehind([card]),
+      { open, says, who, more, citesBad } = sayStudies(visit, [card], CARD),
+      isSilent = citeGuard.isSilentOn(open);
     first.hidden = gone.length === 0;
     last.hidden = studies.length === 0 || !first.hidden; // some cards only name rules or a search
     if (question) question.hidden = !first.hidden;
-    fill(first, gone.length > 0 && [
-      studies.length === 1 ? el("p", { class: "t-label" }, GONE) : [el("p", { class: "t-label" }, t`A study behind this card has been withdrawn. Don't rely on the card.`), gone.map((study) => el("p", {}, source(study)))],
-      el("p", {}, whoFound(visit, gone)),
-    ]);
+    fill(
+      first,
+      gone.length > 0 && [
+        studies.length === 1
+          ? el("p", { class: "t-label" }, GONE)
+          : [
+              el("p", { class: "t-label" }, t`A study behind this card has been withdrawn. Don't rely on the card.`),
+              gone.map((study) => el("p", {}, source(study))),
+            ],
+        el("p", {}, whoFound(visit, gone)),
+      ],
+    );
     button.disabled = now !== null;
     fill(button, says ? askRest(open.length) : t`Ask CiteGuard, another team's website`);
     last.classList.toggle("open", !says); // on paper nobody can tap, and there is nothing to tell yet
-    fill(last, !last.hidden && (now?.studies.every(isMine) ? [howFar(now), SPACE, now.doi]
-      : [fill(words, says ? together(says, who, ...more, citesBad ? NOT_WRONG : "", isSilent ? noRest(open.length) : "") : isSilent ? OUT_OF_REACH : CARD.ask(studies.length)), open.length > 0 && [SPACE, button]]));
+    fill(
+      last,
+      !last.hidden &&
+        (now?.studies.every(isMine)
+          ? [howFar(now), SPACE, now.doi]
+          : [
+              fill(
+                words,
+                says
+                  ? together(says, who, ...more, citesBad ? NOT_WRONG : "", isSilent ? noRest(open.length) : "")
+                  : isSilent
+                    ? OUT_OF_REACH
+                    : CARD.ask(studies.length),
+              ),
+              open.length > 0 && [SPACE, button],
+            ]),
+    );
   }
   const off = citeGuard.onChange(() => (last.isConnected ? draw() : off())); // a card is often drawn anew
   draw();
@@ -130,19 +212,39 @@ export function onCard(page, card, question) {
  * :param ways: the other buttons that belong to its words
  */
 export function byGuide(page, { parts, studies: { studies, isAgreed } }, ways) {
-  const { visit, citeGuard, places, voice: { agents, guide } } = page;
-  const button = (words) => el("button", { class: "btn small", type: "button", dataset: { careful: "" }, onClick: () => {
-    look();
-    tell(t`CiteGuard is looking.`, () => citeGuard.now !== null);
-  } }, words);
+  const {
+    visit,
+    citeGuard,
+    places,
+    voice: { agents, guide },
+  } = page;
+  const button = (words) =>
+    el(
+      "button",
+      {
+        class: "btn small",
+        type: "button",
+        dataset: { careful: "" },
+        onClick: () => {
+          look();
+          tell(t`CiteGuard is looking.`, () => citeGuard.now !== null);
+        },
+      },
+      words,
+    );
 
   async function look() {
-    const place = places.now, last = agents.transcript.at(-1);
+    const place = places.now,
+      last = agents.transcript.at(-1);
     guide.working(t`CiteGuard is looking.`);
     await citeGuard.ask(studies);
-    const text = agents.toldOf(studies), open = studies.filter(({ url }) => !visit.saidOf(url));
+    const text = agents.toldOf(studies),
+      open = studies.filter(({ url }) => !visit.saidOf(url));
     if (agents.busy || places.now !== place || agents.transcript.at(-1) !== last) return agents.note(text);
-    guide.say(text, { whole: true, ways: [open.length > 0 && button(open.length < studies.length ? askRest(open.length) : t`Ask CiteGuard`)] });
+    guide.say(text, {
+      whole: true,
+      ways: [open.length > 0 && button(open.length < studies.length ? askRest(open.length) : t`Ask CiteGuard`)],
+    });
   }
 
   if (isAgreed) look();

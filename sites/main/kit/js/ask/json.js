@@ -9,15 +9,18 @@ export const AGAIN = "(the same text again)";
 
 /** What is short stays on one line, and short entries share one. */
 export function json(value, indent = "", written = new Set()) {
-  const flat = JSON.stringify(value), inner = `${indent}  `;
+  const flat = JSON.stringify(value),
+    inner = `${indent}  `;
   if (typeof value === "string" && flat.length >= LONG) {
     if (written.has(value)) return AGAIN;
     written.add(value);
   }
-  if (indent && (value === null || typeof value !== "object" || Array.isArray(value) || flat.length < LONG)) return flat;
+  if (indent && (value === null || typeof value !== "object" || Array.isArray(value) || flat.length < LONG))
+    return flat;
   const lines = [];
   for (const [key, entry] of Object.entries(value)) {
-    const next = `${JSON.stringify(key)}: ${json(entry, inner, written)}`, last = lines.at(-1);
+    const next = `${JSON.stringify(key)}: ${json(entry, inner, written)}`,
+      last = lines.at(-1);
     if (last && last.length + next.length < WIDTH) lines[lines.length - 1] = `${last}, ${next}`;
     else lines.push(next);
   }

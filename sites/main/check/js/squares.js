@@ -35,10 +35,16 @@ export function squares({ cells, width, pitchY, strip, unit, dpr }) {
     return { x: columns[column], y, w: columns[column + 1] - columns[column] - gap, h: snap(y + pitchY) - y - gap };
   });
   const heads = cells.heads.map(({ text, column, span, row }) => ({
-    text, x: columns[column], y: rowTop(row) - strip, w: columns[column + span] - columns[column], h: strip,
+    text,
+    x: columns[column],
+    y: rowTop(row) - strip,
+    w: columns[column + span] - columns[column],
+    h: strip,
   }));
   return {
-    places, heads, gap,
+    places,
+    heads,
+    gap,
     deep: snap(cells.groups * pitchY) - gap,
     field: { x: 0, y: rowTop(0), w: width, h: rowTop(cells.rows - 1) + pitchY - rowTop(0) },
     figures: Math.min(84 * unit, pitchX * (isNarrow(width, unit) ? 0.52 : 0.45), pitchY * 0.66),

@@ -8,13 +8,20 @@ const SLICE = 15; // ms of work, then the page has its turn: it draws, and hears
 const PAUSE = 30; // ms for the page while nobody waits for the work
 
 /** Lets the page draw, and hear a tap, before the next piece of work. A timer would do that late where nobody looks. */
-export const breathe = () => new Promise((goOn) => {
-  const { port1, port2 } = new MessageChannel();
-  port1.onmessage = () => { port1.close(); goOn(); };
-  port2.postMessage(null);
-});
+export const breathe = () =>
+  new Promise((goOn) => {
+    const { port1, port2 } = new MessageChannel();
+    port1.onmessage = () => {
+      port1.close();
+      goOn();
+    };
+    port2.postMessage(null);
+  });
 /** The same while nobody waits for the work. An idle moment would do, but a slow phone has none while the people on our page move. */
-export const pause = () => new Promise((goOn) => { setTimeout(goOn, PAUSE); });
+export const pause = () =>
+  new Promise((goOn) => {
+    setTimeout(goOn, PAUSE);
+  });
 
 /** Works a little at a time. step() does something and says whether there is more, and rest() ends when it may go on. */
 export async function inSlices(step, rest) {
@@ -88,11 +95,18 @@ export class LanguageFiles {
   #fetch(code) {
     this.#tried.add(code);
     let timer;
-    const late = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error("it took too long")), PATIENCE); });
-    const file = this.#load(code).then(({ default: words }) => { this.#files.set(code, words); }, (error) => {
-      this.#coming.delete(code); // so that the next message tries again
-      throw error;
+    const late = new Promise((_, reject) => {
+      timer = setTimeout(() => reject(new Error("it took too long")), PATIENCE);
     });
+    const file = this.#load(code).then(
+      ({ default: words }) => {
+        this.#files.set(code, words);
+      },
+      (error) => {
+        this.#coming.delete(code); // so that the next message tries again
+        throw error;
+      },
+    );
     const coming = Promise.race([file, late])
       .catch((error) => console.warn(`${this.#missing(code)} ${error.message}`))
       .finally(() => clearTimeout(timer));

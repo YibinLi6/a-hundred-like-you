@@ -15,7 +15,11 @@ export function spentIn(log) {
   for (const { kind, size, reply, usage } of log) {
     if (kind !== "model" || !reply) continue;
     const received = [reply.text, ...reply.calls.flatMap((call) => [call.name, call.arguments])].join("").length;
-    const { prompt_tokens: tokensIn = Math.ceil(size / CHARACTERS), completion_tokens: tokensOut = Math.ceil(received / CHARACTERS), cost } = usage ?? {};
+    const {
+      prompt_tokens: tokensIn = Math.ceil(size / CHARACTERS),
+      completion_tokens: tokensOut = Math.ceil(received / CHARACTERS),
+      cost,
+    } = usage ?? {};
     sum.answers += 1;
     sum.sent += size;
     sum.received += received;

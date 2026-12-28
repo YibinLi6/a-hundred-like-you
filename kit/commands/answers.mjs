@@ -27,28 +27,38 @@ import { readBytes } from "./files.mjs";
  */
 export async function readAnswers(answers, catalogue, code, words, { acceptsOdd = false } = {}) {
   const joints = [...new Set(catalogue.questions.map(({ joint }) => joint).filter(Boolean))];
-  const sheets = await Promise.all(answers.map(async (answer) => {
-    const joint = joints.find((name) => answer.startsWith(`${name}=`));
-    if (joints.length > 0 && !joint) {
-      throw new PlainError(`This catalogue asks about ${joints.join(" and ")}. Say what ${answer} holds, such as --answers ${joints[0]}=${answer}`);
-    }
-    const file = joint ? answer.slice(joint.length + 1) : answer, { text, isWindows } = await readTextOf(file);
-    const whole = { name: path.basename(file), file, text, isWindows, joint, ...parseCsv(text) };
-    if (!words?.visits && !acceptsOdd) refuseVisits(whole);
-    const sheet = rowsToCount(catalogue, words ? inTheirWords(whole, words) : whole, code);
-    const questions = catalogue.questions.filter((question) => question.joint === joint && !leavesOut(question, code));
-    return {
-      ...sheet,
-      read: whole.rows.length,
-      asked: catalogue.rows,
-      unknown: unknownAnswers(catalogue, questions, sheet),
-      noYes: missingYes(catalogue, questions, sheet),
-      odd: oddColumns(catalogue, questions, sheet),
-    };
-  }));
+  const sheets = await Promise.all(
+    answers.map(async (answer) => {
+      const joint = joints.find((name) => answer.startsWith(`${name}=`));
+      if (joints.length > 0 && !joint) {
+        throw new PlainError(
+          `This catalogue asks about ${joints.join(" and ")}. Say what ${answer} holds, such as --answers ${joints[0]}=${answer}`,
+        );
+      }
+      const file = joint ? answer.slice(joint.length + 1) : answer,
+        { text, isWindows } = await readTextOf(file);
+      const whole = { name: path.basename(file), file, text, isWindows, joint, ...parseCsv(text) };
+      if (!words?.visits && !acceptsOdd) refuseVisits(whole);
+      const sheet = rowsToCount(catalogue, words ? inTheirWords(whole, words) : whole, code);
+      const questions = catalogue.questions.filter(
+        (question) => question.joint === joint && !leavesOut(question, code),
+      );
+      return {
+        ...sheet,
+        read: whole.rows.length,
+        asked: catalogue.rows,
+        unknown: unknownAnswers(catalogue, questions, sheet),
+        noYes: missingYes(catalogue, questions, sheet),
+        odd: oddColumns(catalogue, questions, sheet),
+      };
+    }),
+  );
   sheets.forEach(({ file, text, joint, read }, i) => {
     const earlier = sheets.slice(0, i).find((sheet) => sheet.joint === joint && sheet.text === text);
-    if (earlier && read > 0) throw new PlainError(`${file} holds the same answers as ${earlier.file}, so everybody in it would count twice. Give each file once.`);
+    if (earlier && read > 0)
+      throw new PlainError(
+        `${file} holds the same answers as ${earlier.file}, so everybody in it would count twice. Give each file once.`,
+      );
   });
   return sheets;
 }
@@ -85,7 +95,9 @@ you. If each row is a person of its own, run this again with --accept-odd`);
 export function refuseUnknown(sheets) {
   const problems = byFile(sheets, ({ read, rows, asked, leftOut, unknown, noYes }) => [
     ...(read > 0 && rows.length === 0 ? [`Nobody would be counted. ${aboutLeftOut(asked, leftOut)}`] : []),
-    ...unknown.filter(({ isTooMany }) => isTooMany).map((entry) => `${aboutUnknown(entry)}\n  The catalogue has ${listed(entry.known.map(shown))}.`),
+    ...unknown
+      .filter(({ isTooMany }) => isTooMany)
+      .map((entry) => `${aboutUnknown(entry)}\n  The catalogue has ${listed(entry.known.map(shown))}.`),
     ...noYes.map(aboutNoYes),
   ]);
   if (!problems) return;
@@ -124,51 +136,93 @@ const indented = (texts, spaces) => texts.join("\n").replace(/^/gm, " ".repeat(s
 
 /** What the file with a desk's own words did to one of its files. */
 function aboutOwnWords({ columns, answers }, together, made) {
-  const some = [[columns, "column"], [answers, "answer"]].filter(([count]) => count > 0).map(([count, what]) => howMany(count, what));
+  const some = [
+    [columns, "column"],
+    [answers, "answer"],
+  ]
+    .filter(([count]) => count > 0)
+    .map(([count, what]) => howMany(count, what));
   const sentences = [
     ...(together ? aboutTogether(together) : []),
-    ...Object.entries(made).map(([name, { born, on }]) => `${shown(name)} is made from ${shown(born)} and ${shown(on)}.`),
+    ...Object.entries(made).map(
+      ([name, { born, on }]) => `${shown(name)} is made from ${shown(born)} and ${shown(on)}.`,
+    ),
     ...(some.length > 0 ? [`${some.join(" and ")} ${columns + answers === 1 ? "goes" : "go"} by your own words.`] : []),
   ];
   return sentences.length > 0 ? sentences : ["The file with your own words changes nothing here."];
 }
 
 /** What was read: a line for each file, and below it what is good to know about it. */
-export const aboutFiles = (sheets) => sheets.map(({ name, read, rows, asked, leftOut, separator, isWindows, sums, together, made, renamed, unknown, noYes, odd }) => {
-  const remarks = [
-    ...(isWindows ? ["It is not saved as UTF-8, so its letters are read as Windows letters. Look at words with é or ö."] : []),
-    ...(separator === "commas" ? [] : [`Its values are separated by ${separator}.`]),
-    ...sums.map(({ row, word }) => `Row ${row} begins with ${shown(word)} and has only numbers behind it. It holds sums and is no person, so it is left out.`),
-    ...(renamed ? aboutOwnWords(renamed, together, made) : []),
-    ...(leftOut.length === 0 ? [] : [aboutLeftOut(asked, leftOut)]),
-    ...unknown.map((entry) => `${aboutUnknown(entry)} ${entry.unknown === 1 ? "It counts" : "They count"} as no answer.`),
-    ...noYes.map(aboutNoYes),
-    ...odd.map(aboutOdd),
-  ];
-  return [`  ${name}: ${howMany(read, "row")}${together ? ` of ${howMany(together.patients, "patient")}` : ""}, ${rows.length} of them to be counted`, ...(remarks.length > 0 ? [indented(remarks, 4)] : [])].join("\n");
-}).join("\n");
+export const aboutFiles = (sheets) =>
+  sheets
+    .map(
+      ({
+        name,
+        read,
+        rows,
+        asked,
+        leftOut,
+        separator,
+        isWindows,
+        sums,
+        together,
+        made,
+        renamed,
+        unknown,
+        noYes,
+        odd,
+      }) => {
+        const remarks = [
+          ...(isWindows
+            ? ["It is not saved as UTF-8, so its letters are read as Windows letters. Look at words with é or ö."]
+            : []),
+          ...(separator === "commas" ? [] : [`Its values are separated by ${separator}.`]),
+          ...sums.map(
+            ({ row, word }) =>
+              `Row ${row} begins with ${shown(word)} and has only numbers behind it. It holds sums and is no person, so it is left out.`,
+          ),
+          ...(renamed ? aboutOwnWords(renamed, together, made) : []),
+          ...(leftOut.length === 0 ? [] : [aboutLeftOut(asked, leftOut)]),
+          ...unknown.map(
+            (entry) => `${aboutUnknown(entry)} ${entry.unknown === 1 ? "It counts" : "They count"} as no answer.`,
+          ),
+          ...noYes.map(aboutNoYes),
+          ...odd.map(aboutOdd),
+        ];
+        return [
+          `  ${name}: ${howMany(read, "row")}${together ? ` of ${howMany(together.patients, "patient")}` : ""}, ${rows.length} of them to be counted`,
+          ...(remarks.length > 0 ? [indented(remarks, 4)] : []),
+        ].join("\n");
+      },
+    )
+    .join("\n");
 
-const aboutLeftOut = ({ column, keep }, leftOut) => (
-  `The catalogue counts only rows with ${OR.format(keep.map(shown))} in ${shown(column)}. Left out: ${listed(leftOut.map(({ value, count }) => `${shown(value)} (${count})`))}.`
-);
+const aboutLeftOut = ({ column, keep }, leftOut) =>
+  `The catalogue counts only rows with ${OR.format(keep.map(shown))} in ${shown(column)}. Left out: ${listed(leftOut.map(({ value, count }) => `${shown(value)} (${count})`))}.`;
 
 function aboutUnknown({ column, unknown, people, example, known }) {
   const [slip] = slipsIn([{ text: example, people: unknown }], known);
   return `"${column}": ${unknown} of ${people} answers ${unknown === 1 ? "is not in the catalogue:" : "are not in the catalogue, such as"} ${shown(example)}.${slip ? ` Is that meant to be ${shown(slip.meant)}?` : ""}`;
 }
 
-const aboutNoYes = ({ name, columns, equals, said }) => (
-  `"${name}": nobody has "${equals}" in ${columns === 1 ? "its column" : `any of its ${columns} columns`}. There is only ${listed(said.map(shown))}. So everybody counts as having none.`
-);
+const aboutNoYes = ({ name, columns, equals, said }) =>
+  `"${name}": nobody has "${equals}" in ${columns === 1 ? "its column" : `any of its ${columns} columns`}. There is only ${listed(said.map(shown))}. So everybody counts as having none.`;
 
 const aboutOdd = (entry) => ODD[entry.is](entry);
 const ODD = {
-  swapped: ({ column, others, better, worse }) => `"${column}": people with good answers ${others.length === 1 ? `in "${others[0]}"` : "to the other questions"} have bad ones here, and the other way round.
+  swapped: ({
+    column,
+    others,
+    better,
+    worse,
+  }) => `"${column}": people with good answers ${others.length === 1 ? `in "${others[0]}"` : "to the other questions"} have bad ones here, and the other way round.
   On a scale from 0 for the worst answer to 100 for the best, the better half has ${better.there} there and ${better.here} here, on average.
   The other half has ${worse.there} there and ${worse.here} here.
   Are best and worst swapped, here or there?`,
-  blank: ({ column, people, blank, instead }) => `"${column}": ${blank} of ${people} people have no answer here, most of them ${instead === "" ? "an empty cell" : shown(instead)}. Does that stand for an answer?`,
-  same: ({ column, people, answer }) => `"${column}": all ${people} people with an answer have the same one, ${shown(answer)}. Is this the right column?`,
+  blank: ({ column, people, blank, instead }) =>
+    `"${column}": ${blank} of ${people} people have no answer here, most of them ${instead === "" ? "an empty cell" : shown(instead)}. Does that stand for an answer?`,
+  same: ({ column, people, answer }) =>
+    `"${column}": all ${people} people with an answer have the same one, ${shown(answer)}. Is this the right column?`,
 };
 
 const OR = new Intl.ListFormat("en-GB", { type: "disjunction" });

@@ -6,9 +6,19 @@
 import { cast, drawPerson } from "../../crowd/draw.js";
 import { random, shuffle } from "../../crowd/people.js";
 
-const WALL = { ground: "#17807E", quiet: "#17807E", ink: "#1D1B2E", accent: "#F9C22E", wear: ["#F9C22E", "#D7301F", "#F4A9BC", "#1D1B2E"] };
+const WALL = {
+  ground: "#17807E",
+  quiet: "#17807E",
+  ink: "#1D1B2E",
+  accent: "#F9C22E",
+  wear: ["#F9C22E", "#D7301F", "#F4A9BC", "#1D1B2E"],
+};
 /** The ways a hundred people can stand: how many in a row, and how many rows. */
-const SHAPES = [[10, 10], [20, 5], [25, 4]];
+const SHAPES = [
+  [10, 10],
+  [20, 5],
+  [25, 4],
+];
 /** Room for one person, against their height: to the side, up to the row behind, and for the last row. */
 const ROOM = { side: 0.27, deep: 0.45, head: 1.07 };
 
@@ -52,7 +62,8 @@ function paint(pen, width, height, { blank, seed, everybody }) {
   const places = stand(width, height).map((place, i) => ({ ...place, blank: out.has(i) }));
   pen.fillStyle = WALL.ground;
   pen.fillRect(0, 0, width, height);
-  for (let i = people.length - 1; i >= 0; i -= 1) { // those at the back first
+  for (let i = people.length - 1; i >= 0; i -= 1) {
+    // those at the back first
     const who = people[i];
     const { x, y, size } = places[i];
     const at = { who, pose: who.habit, facing: who.left ? "left" : "right", x, y, size, colours: WALL };

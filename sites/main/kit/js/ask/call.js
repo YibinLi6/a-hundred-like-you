@@ -14,7 +14,9 @@ export async function call({ bridge, name, args, sent, received }) {
   const client = new ActionBridgeClient(bridge.href);
   try {
     await client.connect();
-    const { port } = client, send = port.postMessage.bind(port), hear = port.onmessage;
+    const { port } = client,
+      send = port.postMessage.bind(port),
+      hear = port.onmessage;
     port.postMessage = (message) => {
       sent(message);
       send(message);

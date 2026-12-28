@@ -16,8 +16,11 @@ function newVisit() {
   const visit = new Visit({ catalogue });
   const agents = new VisitAgents({ visit, base: "http://localhost/" });
   const heard = { captions: [], busy: [] };
-  agents.on("change", (change) => { if ("busy" in change) heard.busy.push(change.busy); });
-  const send = (text, options) => agents.send(text, { ...options, onCaption: (parts, { final }) => heard.captions.push({ parts, final }) });
+  agents.on("change", (change) => {
+    if ("busy" in change) heard.busy.push(change.busy);
+  });
+  const send = (text, options) =>
+    agents.send(text, { ...options, onCaption: (parts, { final }) => heard.captions.push({ parts, final }) });
   return { visit, agents, heard, send };
 }
 
@@ -32,13 +35,19 @@ for (const [lang, messages] of Object.entries(FIRST)) {
       assert.equal(turn.urgent, undefined);
       assert.equal(turn.byWords, true);
       assert.match(textOf(turn.parts), SENTENCE, "there is a sentence for the visitor");
-      assert.deepEqual(heard.captions.map(({ parts, final }) => [textOf(parts), final]), [[turn.text, true]]);
+      assert.deepEqual(
+        heard.captions.map(({ parts, final }) => [textOf(parts), final]),
+        [[turn.text, true]],
+      );
       assert.deepEqual(heard.busy, [true, false]);
       assert.equal(agents.busy, false);
       assert.equal(agents.language.code, lang);
       assert.deepEqual(visit.goals.map((goal) => goal.question).sort(), expected);
       for (const goal of visit.goals) assert.ok(words.includes(goal.quote), `${goal.quote} is what they typed`);
-      assert.deepEqual(agents.transcript.map(({ who }) => who), ["visitor", "page"]);
+      assert.deepEqual(
+        agents.transcript.map(({ who }) => who),
+        ["visitor", "page"],
+      );
       assert.deepEqual(agents.log, [], "nothing left the page");
     });
   }
@@ -58,20 +67,28 @@ for (const [lang, messages] of Object.entries(FIRST)) {
     assert.equal(second.urgent, undefined);
     assert.match(second.text, SENTENCE);
     assert.deepEqual(visit.goals.map((goal) => goal.question).sort(), expected);
-    assert.deepEqual(agents.transcript.map(({ who }) => who), ["visitor", "page", "page"], "their words stand there once");
+    assert.deepEqual(
+      agents.transcript.map(({ who }) => who),
+      ["visitor", "page", "page"],
+      "their words stand there once",
+    );
     assert.equal(visit.words.length, 1);
   });
 }
 
 test("words about dying get an answer only when they are sent once more, and that leaves those out, everywhere", async () => {
-  const { visit, agents, send } = newVisit(), words = "I want to kneel in my garden again. Some days I just want to die.";
+  const { visit, agents, send } = newVisit(),
+    words = "I want to kneel in my garden again. Some days I just want to die.";
   const first = await send(words);
   assert.equal(first.urgent.alone, true);
   assert.deepEqual(visit.words, ["I want to kneel in my garden again."]);
   assert.deepEqual(visit.goals, []);
   const second = await send(words);
   assert.equal(second.urgent, undefined, "they have read the notice");
-  assert.deepEqual(visit.goals.map((goal) => goal.question), ["knee-kneel"]);
+  assert.deepEqual(
+    visit.goals.map((goal) => goal.question),
+    ["knee-kneel"],
+  );
   assert.deepEqual(visit.words, ["I want to kneel in my garden again."]);
   assert.doesNotMatch(second.text, /\bdie\b/);
   // What they said stays in their own list on the page, which no agent reads.
@@ -79,9 +96,12 @@ test("words about dying get an answer only when they are sent once more, and tha
 });
 
 test("when there was nothing else in them, the notice comes again, and what they said before stays", async () => {
-  const { visit, send } = newVisit(), wish = "I want to climb the stairs without holding on.", next = "I want to kneel in my garden again.";
+  const { visit, send } = newVisit(),
+    wish = "I want to climb the stairs without holding on.",
+    next = "I want to kneel in my garden again.";
   await send(wish);
-  const first = await send("I want to end my life"), second = await send("I want to end my life");
+  const first = await send("I want to end my life"),
+    second = await send("I want to end my life");
   assert.deepEqual([second.urgent.alone, second.text, second.ok], [true, first.urgent.say, true]);
   assert.deepEqual(visit.words, [wish]);
   // And the next message is one like any other.
@@ -130,7 +150,10 @@ test("the page only asks them to check it when it found something new", async ()
   assert.equal(visit.goals.length, 1);
   // The same when an AI failed after its words had already led to a goal.
   assert.match(await agents.withoutAi(words, "late"), /^He buscado palabras clave .+ nada nuevo\.$/);
-  assert.match(await agents.withoutAi(`${words} Y quiero dormir toda la noche sin dolor.`, "late"), /^He buscado palabras clave en lo que ha escrito\. Compruébelo\.$/);
+  assert.match(
+    await agents.withoutAi(`${words} Y quiero dormir toda la noche sin dolor.`, "late"),
+    /^He buscado palabras clave en lo que ha escrito\. Compruébelo\.$/,
+  );
 });
 
 test("the visitor can stop while the page still looks for signs", async () => {

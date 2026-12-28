@@ -8,17 +8,39 @@ const joined = (parts, gap) => beside(...parts.filter(Boolean).flatMap((one, i) 
 
 /** The sheet as plain text, in the order in which it is read. `says` is what saySheet() gave. */
 function asText(says) {
-  const goal = ({ title, quote, figure, closest, uncounted }) => [together(title, quote), closest, ...(figure ? [together(figure.of, figure.did), figure.change, figure.range, together(figure.from, figure.note)] : [uncounted])];
-  const ask = ({ topic, ask: words, askEn, advice }) => [beside("- ", topic ? t`${topic}: ${words}` : words), words !== askEn && `  (${askEn})`, advice && beside("  ", advice)];
+  const goal = ({ title, quote, figure, closest, uncounted }) => [
+    together(title, quote),
+    closest,
+    ...(figure
+      ? [together(figure.of, figure.did), figure.change, figure.range, together(figure.from, figure.note)]
+      : [uncounted]),
+  ];
+  const ask = ({ topic, ask: words, askEn, advice }) => [
+    beside("- ", topic ? t`${topic}: ${words}` : words),
+    words !== askEn && `  (${askEn})`,
+    advice && beside("  ", advice),
+  ];
   const { everyone } = says;
-  return joined([
-    [says.title, t`${says.about}, ${says.date}`],
-    [says.gist],
-    ...says.goals.map(goal),
-    everyone && [everyone.title, everyone.pain, together(everyone.some, t`${everyone.wrong.map(({ count, what }) => beside(t`${count}`, " ", what)).reduce((all, one) => t`${all}, ${one}`)}.`)],
-    [says.toAsk, ...says.asks.flatMap(ask)],
-    [...says.gone, says.forecast, says.source, says.sources, says.looked, says.made],
-  ].filter(Boolean).map((part) => joined(part, "\n")), "\n\n");
+  return joined(
+    [
+      [says.title, t`${says.about}, ${says.date}`],
+      [says.gist],
+      ...says.goals.map(goal),
+      everyone && [
+        everyone.title,
+        everyone.pain,
+        together(
+          everyone.some,
+          t`${everyone.wrong.map(({ count, what }) => beside(t`${count}`, " ", what)).reduce((all, one) => t`${all}, ${one}`)}.`,
+        ),
+      ],
+      [says.toAsk, ...says.asks.flatMap(ask)],
+      [...says.gone, says.forecast, says.source, says.sources, says.looked, says.made],
+    ]
+      .filter(Boolean)
+      .map((part) => joined(part, "\n")),
+    "\n\n",
+  );
 }
 
 /** Phones have a menu of their own for this. On a computer it leads nowhere useful, so there the words are copied. */
@@ -32,7 +54,11 @@ const hasMenu = () => Boolean(navigator.share) && matchMedia("(pointer: coarse)"
  * :param write: makes the plain text of one of them
  */
 export function waysToTake({ sheets, tell, write = asText }) {
-  const words = () => sheets().map(write).map((text, i) => (i > 0 ? inEnglish(text) : String(text))).join("\n\n\n");
+  const words = () =>
+    sheets()
+      .map(write)
+      .map((text, i) => (i > 0 ? inEnglish(text) : String(text)))
+      .join("\n\n\n");
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(words());
@@ -50,5 +76,7 @@ export function waysToTake({ sheets, tell, write = asText }) {
   };
   const button = (name, look, onClick) => el("button", { class: `btn${look}`, type: "button", onClick }, name);
   const print = (look) => button(t`Print`, look, () => window.print());
-  return hasMenu() ? [button(t`Send or save it`, "", send), print(" line")] : [print(""), button(t`Copy the words`, " line", copy)];
+  return hasMenu()
+    ? [button(t`Send or save it`, "", send), print(" line")]
+    : [print(""), button(t`Copy the words`, " line", copy)];
 }

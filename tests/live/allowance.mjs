@@ -20,14 +20,24 @@ export async function openAllowance({ port, origin, modelUrl, model }) {
   const gate = createServer(async (request, response) => {
     let body = "";
     for await (const part of request) body += part;
-    if (isEmpty) return response.writeHead(429, { "Content-Type": "application/json" }).end(JSON.stringify({ errors: [{ message: USED_UP }] }));
+    if (isEmpty)
+      return response
+        .writeHead(429, { "Content-Type": "application/json" })
+        .end(JSON.stringify({ errors: [{ message: USED_UP }] }));
     // Whoever leaves stops the model too.
     const left = new AbortController();
     response.on("close", () => left.abort());
     try {
-      const reply = await fetch(`${modelUrl.replace(/\/+$/, "")}/chat/completions`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...JSON.parse(body), model }), signal: left.signal });
+      const reply = await fetch(`${modelUrl.replace(/\/+$/, "")}/chat/completions`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...JSON.parse(body), model }),
+        signal: left.signal,
+      });
       response.writeHead(reply.status, { "Content-Type": reply.headers.get("content-type") ?? "application/json" });
-      return Readable.fromWeb(reply.body).on("error", () => response.destroy()).pipe(response);
+      return Readable.fromWeb(reply.body)
+        .on("error", () => response.destroy())
+        .pipe(response);
     } catch {
       return response.headersSent ? response.destroy() : response.writeHead(502).end();
     }
@@ -36,7 +46,9 @@ export async function openAllowance({ port, origin, modelUrl, model }) {
   const relay = await serveRelay({ port, origin, modelUrl: addressOf(gate) });
   return {
     address: `http://localhost:${port}/v1`,
-    empty() { isEmpty = true; },
+    empty() {
+      isEmpty = true;
+    },
     async close() {
       for (const server of [relay, gate]) {
         server.closeAllConnections();

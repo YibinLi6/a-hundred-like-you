@@ -4,7 +4,10 @@ import { everyText, list, Sentence, t } from "../../ui/translate.js";
 import { THEM } from "./whose.js";
 
 /** "Kneel down and get up again" in the middle of a sentence. */
-export const lower = (sentence) => sentence.changed((text, i, { region }) => (i === 0 ? text.charAt(0).toLocaleLowerCase(region) + text.slice(1) : text));
+export const lower = (sentence) =>
+  sentence.changed((text, i, { region }) =>
+    i === 0 ? text.charAt(0).toLocaleLowerCase(region) + text.slice(1) : text,
+  );
 
 /**
  * What people were asked about a goal: { when, what }. Most questions were asked before and after, and
@@ -29,19 +32,41 @@ function apart(text) {
 
 /** A goal in two or three words, for "Next: sleep", by what its id says after the joint. */
 const IN_SHORT = {
-  kneel: t`kneeling`, pain: t`pain`, sudden: t`sudden pain`, night: t`sleep`, wash: t`washing`, transport: t`getting about`,
-  walk: t`walking`, stand: t`standing up`, limp: t`limping`, work: t`everyday work`, giveway: t`a knee that gives way`,
-  shop: t`shopping`, stairs: t`stairs`, socks: t`socks`, better: t`was it better?`, result: t`were they pleased?`,
-  again: t`another operation`, readmitted: t`back in hospital`, wound: t`the wound`, urine: t`passing water`,
-  bleeding: t`bleeding`, allergy: t`reactions to drugs`,
+  kneel: t`kneeling`,
+  pain: t`pain`,
+  sudden: t`sudden pain`,
+  night: t`sleep`,
+  wash: t`washing`,
+  transport: t`getting about`,
+  walk: t`walking`,
+  stand: t`standing up`,
+  limp: t`limping`,
+  work: t`everyday work`,
+  giveway: t`a knee that gives way`,
+  shop: t`shopping`,
+  stairs: t`stairs`,
+  socks: t`socks`,
+  better: t`was it better?`,
+  result: t`were they pleased?`,
+  again: t`another operation`,
+  readmitted: t`back in hospital`,
+  wound: t`the wound`,
+  urine: t`passing water`,
+  bleeding: t`bleeding`,
+  allergy: t`reactions to drugs`,
 };
 const topic = (id) => id.slice(id.indexOf("-") + 1);
 export const short = ({ id, name }) => IN_SHORT[topic(id)] ?? lower(t(name));
 
 /** What went wrong for some, for a line with their number. */
 const WRONG = {
-  wound: t`Trouble with the wound`, urine: t`Trouble passing water`, allergy: t`A reaction to a drug`, bleeding: t`Bleeding`,
-  readmitted: t`Back in hospital`, "knee-again": t`Another operation on the same knee`, "hip-again": t`Another operation on the same hip`,
+  wound: t`Trouble with the wound`,
+  urine: t`Trouble passing water`,
+  allergy: t`A reaction to a drug`,
+  bleeding: t`Bleeding`,
+  readmitted: t`Back in hospital`,
+  "knee-again": t`Another operation on the same knee`,
+  "hip-again": t`Another operation on the same hip`,
 };
 export const wentWrong = (id) => WRONG[id] ?? WRONG[topic(id)];
 
@@ -53,8 +78,16 @@ export const DESKS = { evidence: t`the evidence desk`, recovery: t`the recovery 
 
 /** What all the answers together tell, as a heading above them. */
 const TOLD = {
-  pain: t`How much pain?`, sudden: t`How often?`, night: t`How often?`, walk: t`How long?`, stand: t`How painful?`, limp: t`How often?`,
-  giveway: t`How often?`, work: t`How much?`, better: t`How much better?`, result: t`How good?`,
+  pain: t`How much pain?`,
+  sudden: t`How often?`,
+  night: t`How often?`,
+  walk: t`How long?`,
+  stand: t`How painful?`,
+  limp: t`How often?`,
+  giveway: t`How often?`,
+  work: t`How much?`,
+  better: t`How much better?`,
+  result: t`How good?`,
 };
 export const told = ({ id, answers }) => TOLD[topic(id)] ?? (answers.length > 2 ? t`How easily?` : t`How many?`);
 
@@ -62,18 +95,32 @@ export const told = ({ id, answers }) => TOLD[topic(id)] ?? (answers.length > 2 
  * The same with the words of every text in it changed. English does that by the rules below: change(text).
  * The file of another language says what becomes of which of its words, under this name.
  */
-const reworded = (said, change, name, whose) => everyText(said, (text) => (text instanceof Sentence
-  ? text.changed((words, i, language) => (language[name] ? outsideQuotes(words, (rest) => exchanged(rest, language[name], whose && String(t(whose)))) : inTheir(change(words))))
-  : inTheir(change(text))));
+const reworded = (said, change, name, whose) =>
+  everyText(said, (text) =>
+    text instanceof Sentence
+      ? text.changed((words, i, language) =>
+          language[name]
+            ? outsideQuotes(words, (rest) => exchanged(rest, language[name], whose && String(t(whose))))
+            : inTheir(change(words)),
+        )
+      : inTheir(change(text)),
+  );
 
 /** What the visitor said stands in quotation marks. It stays as it is, and only the rest is changed. */
-const outsideQuotes = (text, change) => text.split(/(“[^”]*”|"[^"]*"|«[^»]*»)/).map((part, i) => (i % 2 ? part : change(part))).join("");
+const outsideQuotes = (text, change) =>
+  text
+    .split(/(“[^”]*”|"[^"]*"|«[^»]*»)/)
+    .map((part, i) => (i % 2 ? part : change(part)))
+    .join("");
 
 /** Exchanges words for others: { "como usted": "como su {1}" }. Of two that fit, the first counts. */
 function exchanged(text, others, person) {
   const words = Object.keys(others).find((one) => text.includes(one));
   if (!words) return text;
-  return text.split(words).map((rest) => exchanged(rest, others, person)).join(others[words].replace("{1}", person));
+  return text
+    .split(words)
+    .map((rest) => exchanged(rest, others, person))
+    .join(others[words].replace("{1}", person));
 }
 
 /**
@@ -83,31 +130,73 @@ function exchanged(text, others, person) {
  * :param said: a text, or anything with texts in it, such as what sayAnswer() gave
  * :param whose: "mum", or null when the visitor asks for themselves (see whose.js)
  */
-export const forWhom = (said, whose) => (whose ? reworded(said, (text) => aboutTheirs(text, whose), "forWhom", whose) : said);
+export const forWhom = (said, whose) =>
+  whose ? reworded(said, (text) => aboutTheirs(text, whose), "forWhom", whose) : said;
 
-const aboutTheirs = (text, whose) => text
-  .replace(/\bYou (can|have)\b/g, (_, verb) => `Your ${whose} ${verb === "have" ? "has" : verb}`).replace(/(?<=\blike )you\b|\byou\b(?! said\b)/g, `your ${whose}`);
+const aboutTheirs = (text, whose) =>
+  text
+    .replace(/\bYou (can|have)\b/g, (_, verb) => `Your ${whose} ${verb === "have" ? "has" : verb}`)
+    .replace(/(?<=\blike )you\b|\byou\b(?! said\b)/g, `your ${whose}`);
 
 /** The same sentences on the sheet, where the visitor speaks: "people like me", "people like my mum". */
-export const asMe = (said, whose = null) => reworded(said, (text) => (whose ? aboutTheirs(text, whose).replaceAll(`your ${whose}`, `my ${whose}`).replaceAll(`Your ${whose}`, `My ${whose}`) : text)
-  .replace(/\bYou (can|have)\b/g, "I $1").replace(/(?<!\blike )\byou said\b/g, "I said").replace(/\byou\b/g, "me"), whose ? "asTheirs" : "asMe", whose);
+export const asMe = (said, whose = null) =>
+  reworded(
+    said,
+    (text) =>
+      (whose
+        ? aboutTheirs(text, whose).replaceAll(`your ${whose}`, `my ${whose}`).replaceAll(`Your ${whose}`, `My ${whose}`)
+        : text
+      )
+        .replace(/\bYou (can|have)\b/g, "I $1")
+        .replace(/(?<!\blike )\byou said\b/g, "I said")
+        .replace(/\byou\b/g, "me"),
+    whose ? "asTheirs" : "asMe",
+    whose,
+  );
 
 /** What somebody does, in the words of our cards: "I live alone", "if I limp". */
-const DOES = { want: "wants", live: "lives", limp: "limps", get: "gets", choose: "chooses", hope: "hopes", know: "knows", go: "goes", take: "takes", need: "needs", forget: "forgets" };
+const DOES = {
+  want: "wants",
+  live: "lives",
+  limp: "limps",
+  get: "gets",
+  choose: "chooses",
+  hope: "hopes",
+  know: "knows",
+  go: "goes",
+  take: "takes",
+  need: "needs",
+  forget: "forgets",
+};
 
 /** The same for more than one, and for somebody whom nobody has named: "They live alone". */
-const THEY = { is: "are", has: "have", does: "do", ...Object.fromEntries(Object.entries(DOES).map(([many, one]) => [one, many])) };
+const THEY = {
+  is: "are",
+  has: "have",
+  does: "do",
+  ...Object.fromEntries(Object.entries(DOES).map(([many, one]) => [one, many])),
+};
 const CAN = "can|could|did|may|might|must|should|will|would";
 const like = (one, other) => (/^[A-Z]/.test(one) ? other.charAt(0).toUpperCase() + other.slice(1) : other);
 /**
  * The rules here put "your" or "my" before every person. Of somebody without a word (THEM in whose.js) they would
  * say "your them wants", "should my them" and "my them's knee": that is "they want", "should they" and "their knee".
  */
-const inTheir = (text) => text
-  .replace(new RegExp(`\\b(is|has|does|${CAN}) (?:my|your) them\\b(?!')`, "gi"), (_, verb) => `${like(verb, THEY[verb.toLowerCase()] ?? verb)} they`)
-  .replace(new RegExp(`(?<!\\b(?:about|as|for|from|like|of|on|than|to|with) )\\b(my|your) them (most )?(${Object.keys(THEY).join("|")}|${CAN})\\b`, "gi"), (_, my, most = "", verb) => `${like(my, "they")} ${most}${THEY[verb] ?? verb}`)
-  .replace(/\b(if|once|that|when) (?:my|your) them\b(?!')/gi, "$1 they")
-  .replace(/\b(my|your) them('s)?/gi, (_, my, of) => like(my, of ? "their" : "them"));
+const inTheir = (text) =>
+  text
+    .replace(
+      new RegExp(`\\b(is|has|does|${CAN}) (?:my|your) them\\b(?!')`, "gi"),
+      (_, verb) => `${like(verb, THEY[verb.toLowerCase()] ?? verb)} they`,
+    )
+    .replace(
+      new RegExp(
+        `(?<!\\b(?:about|as|for|from|like|of|on|than|to|with) )\\b(my|your) them (most )?(${Object.keys(THEY).join("|")}|${CAN})\\b`,
+        "gi",
+      ),
+      (_, my, most = "", verb) => `${like(my, "they")} ${most}${THEY[verb] ?? verb}`,
+    )
+    .replace(/\b(if|once|that|when) (?:my|your) them\b(?!')/gi, "$1 they")
+    .replace(/\b(my|your) them('s)?/gi, (_, my, of) => like(my, of ? "their" : "them"));
 /** The same for a sentence with a gap for them: "Answer for your {1}." */
 export const smooth = (sentence) => sentence.changed(inTheir);
 
@@ -116,22 +205,30 @@ export const smooth = (sentence) => sentence.changed(inTheir);
  * me?" becomes "... for my mum?". What the visitor said is quoted as it is, and the one card for those
  * who help at home is about the visitor.
  */
-export const fromMe = (said, whose) => (whose ? reworded(said, (text) => aboutThem(text, whose), "fromMe", whose) : said);
+export const fromMe = (said, whose) =>
+  whose ? reworded(said, (text) => aboutThem(text, whose), "fromMe", whose) : said;
 
 function aboutThem(text, whose) {
-  if (new RegExp(`\\b${whose === THEM ? "my " : ""}${whose}\\b`, "i").test(text) || /\bI will be helping\b/.test(text)) return text;
+  if (new RegExp(`\\b${whose === THEM ? "my " : ""}${whose}\\b`, "i").test(text) || /\bI will be helping\b/.test(text))
+    return text;
   const them = `my ${whose}`;
-  const said = (words) => words
-    .replace(/\bI said\b/g, "\0")
-    .replace(/\b([Mm])y\b/g, (_, m) => `${m}y ${whose}'s`)
-    .replace(/\bme\b/g, them)
-    .replace(/\b(can|could|did|may|must|should|will|would) I\b/gi, (_, verb) => `${verb} ${them}`)
-    .replace(/\b([Dd])o I\b/g, (_, d) => `${d}oes ${them}`).replace(/\b([Aa])m I\b/g, (_, a) => `${a === "A" ? "I" : "i"}s ${them}`)
-    .replace(/\bI(?:'m| am)\b/g, `${them} is`).replace(/\bI have\b/g, `${them} has`)
-    .replace(new RegExp(`\\bI (most )?(${Object.keys(DOES).join("|")})\\b`, "g"), (_, most = "", verb) => `${them} ${most}${DOES[verb]}`)
-    .replace(/\bI\b/g, them)
-    .replace(/(^|[.?] )my\b/g, "$1My")
-    .replace(/\0/g, "I said");
+  const said = (words) =>
+    words
+      .replace(/\bI said\b/g, "\0")
+      .replace(/\b([Mm])y\b/g, (_, m) => `${m}y ${whose}'s`)
+      .replace(/\bme\b/g, them)
+      .replace(/\b(can|could|did|may|must|should|will|would) I\b/gi, (_, verb) => `${verb} ${them}`)
+      .replace(/\b([Dd])o I\b/g, (_, d) => `${d}oes ${them}`)
+      .replace(/\b([Aa])m I\b/g, (_, a) => `${a === "A" ? "I" : "i"}s ${them}`)
+      .replace(/\bI(?:'m| am)\b/g, `${them} is`)
+      .replace(/\bI have\b/g, `${them} has`)
+      .replace(
+        new RegExp(`\\bI (most )?(${Object.keys(DOES).join("|")})\\b`, "g"),
+        (_, most = "", verb) => `${them} ${most}${DOES[verb]}`,
+      )
+      .replace(/\bI\b/g, them)
+      .replace(/(^|[.?] )my\b/g, "$1My")
+      .replace(/\0/g, "I said");
   const whole = outsideQuotes(text, said);
   // "Which movements should my mum avoid with the new hip?", and not "with my mum's new hip" once more.
   let isNamed = false;
@@ -143,9 +240,11 @@ function aboutThem(text, whose) {
 }
 
 /** So much of what somebody said is told again next to a number, in characters, and so much of each when they said several things. */
-const LONGEST = 60, EACH = 30;
+const LONGEST = 60,
+  EACH = 30;
 /** What says nothing of the wish itself takes the room of what does. */
-const OPENING = /^(?:(?:i want |i(?:['’]d| would) like |to )?(?:to )?be(?:ing)? able to |(?:i want|i(?:['’]d| would) like) to |(?:quiero|quisiera|me gustaría|poder) (?:poder )?(?:volver a )?)/i;
+const OPENING =
+  /^(?:(?:i want |i(?:['’]d| would) like |to )?(?:to )?be(?:ing)? able to |(?:i want|i(?:['’]d| would) like) to |(?:quiero|quisiera|me gustaría|poder) (?:poder )?(?:volver a )?)/i;
 const shortened = (quote, most) => (quote.length > most ? `${quote.slice(0, most).replace(/\s+\S*$/u, "")}…` : quote);
 
 /**
@@ -157,12 +256,17 @@ const shortened = (quote, most) => (quote.length > most ? `${quote.slice(0, most
  */
 export function onlyClosest(wishes) {
   if (wishes.length === 0) return null;
-  const { length } = wishes, most = length === 1 ? LONGEST : EACH, isMany = length > 3;
+  const { length } = wishes,
+    most = length === 1 ? LONGEST : EACH,
+    isMany = length > 3;
   const named = wishes.slice(0, isMany ? 2 : 3).map((quote) => ({ text: t`“${shortened(quote, most)}”` }));
   const [first, ...others] = wishes.map((quote) => t`“${quote.replace(OPENING, "")}”`);
   return {
     whole: t`Nobody was asked about ${list(isMany ? [...named, t`${length - 2} more things you said`] : named, "disjunction")}. This is the closest question.`,
-    brief: length > 2 ? t`Closest question to ${{ text: first }} and ${others.length} more` : t`Closest question to ${{ text: list([first, ...others]) }}`,
+    brief:
+      length > 2
+        ? t`Closest question to ${{ text: first }} and ${others.length} more`
+        : t`Closest question to ${{ text: list([first, ...others]) }}`,
     paper: t`The closest question to ${list(wishes.map((quote) => t`“${shortened(quote, LONGEST)}”`))}, which nobody was asked about.`,
   };
 }

@@ -24,7 +24,8 @@ import { giveOrTake, MOST_OFF, ROUNDED_TO } from "./own-check.js";
  *   Then `heldBack` has { people, few }, few being the side they are on: "counted" or "others".
  */
 export function ownFigures(catalogue, countsOf, code, { arePublic = false } = {}) {
-  const figures = {}, heldBack = {};
+  const figures = {},
+    heldBack = {};
   const isOpen = ({ can, people }) => arePublic || Math.min(can, people - can) > FEW;
   for (const question of catalogue.questions) {
     if (leavesOut(question, code)) continue;
@@ -63,10 +64,13 @@ export async function blurredFigures(catalogue, countsOf, code, noise, drawsOf) 
   const figures = {};
   for (const question of catalogue.questions) {
     if (leavesOut(question, code)) continue;
-    const { can, people: all } = everybodyIn(layoutOf(catalogue, question), countsOf(question.id)), [more, moreOthers] = await drawsOf(question.id);
-    const counted = Math.max(0, can + more), people = counted + Math.max(0, all - can + moreOthers);
+    const { can, people: all } = everybodyIn(layoutOf(catalogue, question), countsOf(question.id)),
+      [more, moreOthers] = await drawsOf(question.id);
+    const counted = Math.max(0, can + more),
+      people = counted + Math.max(0, all - can + moreOthers);
     if (people < FEWEST_PEOPLE) continue;
-    const figure = { people: rounded(people), of100: ofHundred(counted / people) }, off = giveOrTake(figure, noise);
+    const figure = { people: rounded(people), of100: ofHundred(counted / people) },
+      off = giveOrTake(figure, noise);
     if (off <= MOST_OFF) figures[question.id] = { ...figure, giveOrTake: off };
   }
   return figures;

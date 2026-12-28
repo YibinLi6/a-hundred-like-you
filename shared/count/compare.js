@@ -28,7 +28,8 @@ export const canCompare = (regions) => regions > FEWEST_REGIONS;
 export function misfits(layout, regions) {
   const out = new Set();
   for (let left = regions; canCompare(left.length); left = regions.filter((region) => !out.has(region))) {
-    const off = howFarOff(layout, left), most = Math.max(...off);
+    const off = howFarOff(layout, left),
+      most = Math.max(...off);
     if (most <= 1) break;
     out.add(left[off.indexOf(most)]);
   }
@@ -39,11 +40,15 @@ export function misfits(layout, regions) {
 export function howFarOff(layout, regions) {
   return groupsOf(layout)
     .map((match) => compareIn(layout, regions, match, ENOUGH_PEOPLE))
-    .reduce((most, here) => most.map((off, i) => Math.max(off, here?.[i].off ?? 0)), regions.map(() => 0));
+    .reduce(
+      (most, here) => most.map((off, i) => Math.max(off, here?.[i].off ?? 0)),
+      regions.map(() => 0),
+    );
 }
 
 /** Whether all these regions fit in one group. A small one is looked at only when somebody asks for it: the page never starts there. */
-export const fitIn = (layout, regions, match) => !canCompare(regions.length) || compareIn(layout, regions, match).every(({ off }) => off <= 1);
+export const fitIn = (layout, regions, match) =>
+  !canCompare(regions.length) || compareIn(layout, regions, match).every(({ off }) => off <= 1);
 
 /**
  * Where the figures of a region that is out don't fit: the share there, and the one in all other regions together.
@@ -54,16 +59,30 @@ export const fitIn = (layout, regions, match) => !canCompare(regions.length) || 
  *   else than the figure that the page shows, such as too many people
  */
 export function whereApart(layout, region, others, groups = []) {
-  const look = (match, fewest) => ({ match, ...compareIn(layout, [...others, region], match, fewest)?.at(-1).headline });
-  const [furthest] = groupsOf(layout).map((match) => look(match, ENOUGH_PEOPLE)).filter(({ off }) => off > 1).sort((one, other) => other.off - one.off);
+  const look = (match, fewest) => ({
+    match,
+    ...compareIn(layout, [...others, region], match, fewest)?.at(-1).headline,
+  });
+  const [furthest] = groupsOf(layout)
+    .map((match) => look(match, ENOUGH_PEOPLE))
+    .filter(({ off }) => off > 1)
+    .sort((one, other) => other.off - one.off);
   if (!furthest) return [];
-  return [furthest, ...groups.map((match) => look(match)).filter(({ off }) => off > 1)].map(({ off, ...where }) => where);
+  return [furthest, ...groups.map((match) => look(match)).filter(({ off }) => off > 1)].map(
+    ({ off, ...where }) => where,
+  );
 }
 
 /** Every group that the page can show: any answer, or none, to each of the questions about the visitor. */
-const groupsOf = ({ traits }) => traits.reduce((groups, { name, bins }) => (
-  groups.flatMap((match) => [match, ...bins.filter((bin) => bin !== "?").map((bin) => ({ ...match, [name]: bin }))])
-), [{}]);
+const groupsOf = ({ traits }) =>
+  traits.reduce(
+    (groups, { name, bins }) =>
+      groups.flatMap((match) => [
+        match,
+        ...bins.filter((bin) => bin !== "?").map((bin) => ({ ...match, [name]: bin })),
+      ]),
+    [{}],
+  );
 
 const add = (numbers) => numbers.reduce((sum, number) => sum + number, 0);
 
@@ -78,14 +97,19 @@ function compareIn(layout, regions, match, fewest = 0) {
   const everybody = add(all);
   if (everybody < fewest) return null;
   const noise = Math.hypot(...regions.map((region) => region.noise));
-  const shares = [layout.counted, ...layout.others, ...layout.levels.map((_, level) => [level])]
-    .map((some) => ({ some, ...shareOf(layout, all, some, match, noise) }));
+  const shares = [layout.counted, ...layout.others, ...layout.levels.map((_, level) => [level])].map((some) => ({
+    some,
+    ...shareOf(layout, all, some, match, noise),
+  }));
   return each.map((levels) => {
-    const people = add(levels), rest = everybody - people;
+    const people = add(levels),
+      rest = everybody - people;
     if (rest <= 0) return { off: people > 0 ? Infinity : 0, headline: { off: 0 } };
     const [headline, ...others] = shares.map(({ some, can, share, low, high }) => {
-      const there = add(some.map((level) => levels[level])), elsewhere = (can - there) / rest;
-      const off = elsewhere > share ? (elsewhere - share) / (high + APART - share) : (share - elsewhere) / (share - low + APART);
+      const there = add(some.map((level) => levels[level])),
+        elsewhere = (can - there) / rest;
+      const off =
+        elsewhere > share ? (elsewhere - share) / (high + APART - share) : (share - elsewhere) / (share - low + APART);
       return { off, there: there / people, elsewhere };
     });
     return { off: Math.max(people / rest / TIMES, headline.off, ...others.map(({ off }) => off)), headline };

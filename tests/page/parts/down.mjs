@@ -17,13 +17,26 @@ const FAILED = /ERR_FAILED|ERR_INTERNET_DISCONNECTED|Failed to (load|fetch)/;
 function cutOff(origins) {
   let down = true;
   return {
-    restore: () => { down = false; },
-    before: (page) => page.context().route((url) => origins.includes(url.origin), (route) => (down ? route.abort() : route.continue())),
+    restore: () => {
+      down = false;
+    },
+    before: (page) =>
+      page.context().route(
+        (url) => origins.includes(url.origin),
+        (route) => (down ? route.abort() : route.continue()),
+      ),
   };
 }
 
 export function down(world) {
-  const opening = (t, { before }, { off = false, ...more } = {}) => openPage(t, world.sites, { kept: visitWith(["knee-kneel"], { taps: { sex: "woman", disability: "yes" }, off }), place: KNEELING, expected: FAILED, before, ...more });
+  const opening = (t, { before }, { off = false, ...more } = {}) =>
+    openPage(t, world.sites, {
+      kept: visitWith(["knee-kneel"], { taps: { sex: "woman", disability: "yes" }, off }),
+      place: KNEELING,
+      expected: FAILED,
+      before,
+      ...more,
+    });
 
   test("when no desk can be reached the page says so, and asks again when told to", async (t) => {
     const line = cutOff(Object.values(world.sites.origins.desks));
@@ -38,15 +51,23 @@ export function down(world) {
 
   test("while we put new files online, an open page says so, and goes on with them", async (t) => {
     let isDone = false; // until then, epoch.json names other files than the regions and the evidence desk send
-    const page = await opening(t, { before: (page) => page.context().route(`${world.sites.origins.main}/epoch.json`, async (route) => {
-      if (isDone) return route.continue();
-      const epoch = await (await route.fetch()).json(), other = (hash) => [...hash].reverse().join("");
-      for (const { bundles } of epoch.regions) for (const id of Object.keys(bundles)) bundles[id] = other(bundles[id]);
-      epoch.cards.evidence.sha256 = other(epoch.cards.evidence.sha256);
-      return route.fulfill({ json: epoch });
-    }) });
+    const page = await opening(t, {
+      before: (page) =>
+        page.context().route(`${world.sites.origins.main}/epoch.json`, async (route) => {
+          if (isDone) return route.continue();
+          const epoch = await (await route.fetch()).json(),
+            other = (hash) => [...hash].reverse().join("");
+          for (const { bundles } of epoch.regions)
+            for (const id of Object.keys(bundles)) bundles[id] = other(bundles[id]);
+          epoch.cards.evidence.sha256 = other(epoch.cards.evidence.sha256);
+          return route.fulfill({ json: epoch });
+        }),
+    });
     await page.getByRole("button", { name: "Ask them again" }).waitFor();
-    assert.equal(await titleOf(page), "0 desks can be used Our numbers may be changing right now, so none of them is used. Ask again in a minute, or load the page again.");
+    assert.equal(
+      await titleOf(page),
+      "0 desks can be used Our numbers may be changing right now, so none of them is used. Ask again in a minute, or load the page again.",
+    );
     isDone = true;
     await page.getByRole("button", { name: "Ask them again" }).click();
     await answered(page);
@@ -56,17 +77,31 @@ export function down(world) {
   });
 
   test("whichever region answers first, the page lists them in the same order", async (t) => {
-    const { desks } = world.sites.origins, late = [desks["north-east"], desks.yorkshire], missing = desks.london;
-    const page = await opening(t, { before: (page) => page.context().route((url) => [...late, missing].includes(url.origin), async (route) => {
-      if (new URL(route.request().url()).origin === missing) return route.abort();
-      await new Promise((resolve) => setTimeout(resolve, 900));
-      return route.continue().catch(() => {}); // the test may be over by then
-    }) });
+    const { desks } = world.sites.origins,
+      late = [desks["north-east"], desks.yorkshire],
+      missing = desks.london;
+    const page = await opening(t, {
+      before: (page) =>
+        page.context().route(
+          (url) => [...late, missing].includes(url.origin),
+          async (route) => {
+            if (new URL(route.request().url()).origin === missing) return route.abort();
+            await new Promise((resolve) => setTimeout(resolve, 900));
+            return route.continue().catch(() => {}); // the test may be over by then
+          },
+        ),
+    });
     await answered(page);
     await page.locator("#asked").click();
     const names = await page.locator("dialog.asked[open] summary b").allTextContents();
-    assert.deepEqual(names, await page.evaluate(async () => (await (await fetch("epoch.json")).json()).regions.map(({ name }) => name)));
-    assert.match(await textOf(page, "dialog.asked"), / your browser fetched eight files, one for each region that answered\. .* London \d+ desks, left out /);
+    assert.deepEqual(
+      names,
+      await page.evaluate(async () => (await (await fetch("epoch.json")).json()).regions.map(({ name }) => name)),
+    );
+    assert.match(
+      await textOf(page, "dialog.asked"),
+      / your browser fetched eight files, one for each region that answered\. .* London \d+ desks, left out /,
+    );
   });
 
   test("when one region is missing, the others still count and the page names the one that is not in it", async (t) => {
@@ -84,9 +119,18 @@ export function down(world) {
 
   test("whoever listens hears behind the number which region is not in it, and once it is there the number again", async (t) => {
     const line = cutOff([world.sites.origins.desks["north-east"]]);
-    const page = await opening(t, { before: async (page) => { await listen(page); await line.before(page); } });
-    const could = "says: About six months after a new knee, # of 100 people like you could kneel down and get up again with little or no difficulty. # more could, but with more difficulty. # could not.";
-    await hears(page, `${could} The North East is left out: it could not be reached. The other eight regions answered.`);
+    const page = await opening(t, {
+      before: async (page) => {
+        await listen(page);
+        await line.before(page);
+      },
+    });
+    const could =
+      "says: About six months after a new knee, # of 100 people like you could kneel down and get up again with little or no difficulty. # more could, but with more difficulty. # could not.";
+    await hears(
+      page,
+      `${could} The North East is left out: it could not be reached. The other eight regions answered.`,
+    );
     line.restore();
     await tabTo(page, "Ask them again");
     await page.keyboard.press("Enter");
@@ -94,20 +138,42 @@ export function down(world) {
   });
 
   test("when a desk lies, its region is not in the answer, and the page says what doesn't fit", async (t) => {
-    const { question, group, its_lie: { with_the_rule: figure } } = LIE;
-    const page = await opening(t, { before: await liar(world.sites) }, { kept: visitWith([question], { taps: group }), place: { scene: "answer", question } });
+    const {
+      question,
+      group,
+      its_lie: { with_the_rule: figure },
+    } = LIE;
+    const page = await opening(
+      t,
+      { before: await liar(world.sites) },
+      { kept: visitWith([question], { taps: group }), place: { scene: "answer", question } },
+    );
     await answered(page);
     assert.match(await titleOf(page), new RegExp(`^${figure} of 100 people like you could `));
     const said = await textOf(page, "#answer .info");
-    assert.match(said, new RegExp(`The North East is left out, because its figures don.t fit: more than 99 of 100 there, ${figure} of 100 in all other regions together\\. Only the other eight regions are counted\\.`));
+    assert.match(
+      said,
+      new RegExp(
+        `The North East is left out, because its figures don.t fit: more than 99 of 100 there, ${figure} of 100 in all other regions together\\. Only the other eight regions are counted\\.`,
+      ),
+    );
     assert.equal(await page.getByRole("button", { name: "Ask them again" }).count(), 0, "it would say the same again");
     await page.locator("#asked").click();
-    assert.match(await textOf(page, "dialog.asked"), / your browser fetched nine files, one for each region\. .* North East \d+ desks, left out /);
+    assert.match(
+      await textOf(page, "dialog.asked"),
+      / your browser fetched nine files, one for each region\. .* North East \d+ desks, left out /,
+    );
   });
 
   test("while one region hangs, another answer about the visitor changes the page at once", async (t) => {
     const hangs = world.sites.origins.desks.london;
-    const page = await opening(t, { before: (page) => page.context().route((url) => url.origin === hangs, () => {}) }); // it never answers
+    const page = await opening(t, {
+      before: (page) =>
+        page.context().route(
+          (url) => url.origin === hangs,
+          () => {},
+        ),
+    }); // it never answers
     await answered(page); // when its time is up
     assert.match(await textOf(page, "#answer .info"), /London/);
     await page.evaluate(waitForGood); // the time of a region
@@ -118,10 +184,15 @@ export function down(world) {
   });
 
   // The frame of a bridge has ten seconds to answer.
-  for (const [desk, part, place] of [["evidence", "#help", KNEELING], ["recovery", "#sheet .other-sites", { scene: "sheet" }]]) {
+  for (const [desk, part, place] of [
+    ["evidence", "#help", KNEELING],
+    ["recovery", "#sheet .other-sites", { scene: "sheet" }],
+  ]) {
     test(`when the ${desk} desk can't be reached its letter stays, and never says that it has nothing`, async (t) => {
-      const line = cutOff([world.sites.origins[desk]]), page = await opening(t, line, { off: true, place });
-      const here = letter(page, part), words = here.locator("q").last();
+      const line = cutOff([world.sites.origins[desk]]),
+        page = await opening(t, line, { off: true, place });
+      const here = letter(page, part),
+        words = here.locator("q").last();
       await here.waitFor();
       const before = await words.innerText();
       await here.getByRole("button").click();
@@ -136,24 +207,47 @@ export function down(world) {
   }
 
   /** Before the reload a card, a hospital and its figure stood on the page. */
-  const kept = visitWith(["knee-kneel"], { taps: { sex: "woman", disability: "yes" }, cards: ["E01"], hospital: "RTG", figures: ["RTG:knee-kneel"] });
+  const kept = visitWith(["knee-kneel"], {
+    taps: { sex: "woman", disability: "yes" },
+    cards: ["E01"],
+    hospital: "RTG",
+    figures: ["RTG:knee-kneel"],
+  });
 
   test("silent desks hold up no reload", async (t) => {
     const silent = ({ origin, pathname }) => origin === world.sites.origins.evidence || pathname === "/desks.json";
-    const page = await opening(t, { before: async (page) => {
-      await page.addInitScript(waitForGood);
-      await page.context().route(silent, () => {});
-    } }, { kept, restored: false });
+    const page = await opening(
+      t,
+      {
+        before: async (page) => {
+          await page.addInitScript(waitForGood);
+          await page.context().route(silent, () => {});
+        },
+      },
+      { kept, restored: false },
+    );
     await answered(page);
   });
 
   test("what a desk had sent comes back on stage as soon as the desk answers", async (t) => {
     let answer;
-    const silent = new Promise((resolve) => { answer = resolve; });
-    const page = await opening(t, { before: (page) => page.context().route((url) => url.origin === world.sites.origins.evidence, async (route) => {
-      await silent;
-      return route.continue().catch(() => {});
-    }) }, { kept, place: { ...KNEELING, view: "found", refs: ["E01"] }, restored: false });
+    const silent = new Promise((resolve) => {
+      answer = resolve;
+    });
+    const page = await opening(
+      t,
+      {
+        before: (page) =>
+          page.context().route(
+            (url) => url.origin === world.sites.origins.evidence,
+            async (route) => {
+              await silent;
+              return route.continue().catch(() => {});
+            },
+          ),
+      },
+      { kept, place: { ...KNEELING, view: "found", refs: ["E01"] }, restored: false },
+    );
     await scene(page, "found");
     assert.equal(await titleOf(page), "One moment.");
     answer();
@@ -162,14 +256,27 @@ export function down(world) {
   });
 
   test("whoever waits for a desk that can't be reached lands on their answer", async (t) => {
-    const page = await opening(t, cutOff([world.sites.origins.evidence]), { kept, place: { ...KNEELING, view: "found", refs: ["E01"] } });
+    const page = await opening(t, cutOff([world.sites.origins.evidence]), {
+      kept,
+      place: { ...KNEELING, view: "found", refs: ["E01"] },
+    });
     await answered(page);
     assert.match(await titleOf(page), /^\d+ of 100 people like you could kneel/);
   });
 
   test("one reload without the list of hospitals does not forget theirs", async (t) => {
     let down = true;
-    const page = await opening(t, { before: (page) => page.context().route((url) => url.pathname === "/desks.json", (route) => (down ? route.abort() : route.continue())) }, { kept });
+    const page = await opening(
+      t,
+      {
+        before: (page) =>
+          page.context().route(
+            (url) => url.pathname === "/desks.json",
+            (route) => (down ? route.abort() : route.continue()),
+          ),
+      },
+      { kept },
+    );
     await answered(page);
     assert.equal(await page.locator("#hospital .own").isVisible(), false);
     down = false;
@@ -180,8 +287,20 @@ export function down(world) {
   });
 
   test("without the addresses of our websites nobody can be asked, and the page says so and can try again", async (t) => {
-    let isDown = true, asked = 0; // the numbers need the same file, and they come first
-    const page = await opening(t, { before: (page) => page.context().route(`${world.sites.origins.main}/epoch.json`, (route) => (isDown && (asked += 1) > 1 ? route.abort() : route.continue())) }, { off: true });
+    let isDown = true,
+      asked = 0; // the numbers need the same file, and they come first
+    const page = await opening(
+      t,
+      {
+        before: (page) =>
+          page
+            .context()
+            .route(`${world.sites.origins.main}/epoch.json`, (route) =>
+              isDown && (asked += 1) > 1 ? route.abort() : route.continue(),
+            ),
+      },
+      { off: true },
+    );
     await answered(page);
     await page.locator("#help").getByText("Our other websites can't be reached right now.").waitFor();
     assert.equal(await letter(page, "#help").count(), 0);
@@ -194,8 +313,11 @@ export function down(world) {
     const { evidence, recovery } = world.sites.origins;
     const page = await opening(t, cutOff([evidence, recovery]), { place: { scene: "sheet" } });
     await page.locator("#sheet .table .paper img.deep").waitFor();
-    assert.match(await textOf(page, "#sheet .table .paper"), new RegExp(`${facts.example.value} of 100 people like me could kneel`));
-    assert.ok(await page.locator("#sheet .table .paper li").count() >= 1);
+    assert.match(
+      await textOf(page, "#sheet .table .paper"),
+      new RegExp(`${facts.example.value} of 100 people like me could kneel`),
+    );
+    assert.ok((await page.locator("#sheet .table .paper li").count()) >= 1);
   });
 
   test("without a connection a visit that has its tables goes on", async (t) => {

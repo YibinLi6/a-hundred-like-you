@@ -20,12 +20,17 @@ export function questionsOf(text) {
   return { sentences, asking, parts: asking.map((one) => one.slice(Math.max(0, one.search(START)))) };
 }
 
-const EITHER_JOINT = "(?:hip|knee)s?", REPLACED = "(?:replacements?|operations?|surger(?:y|ies)|patients)", GETS_ONE = `(?:needs?|wants?|having|getting) (?:an? )?(?:new )?${EITHER_JOINT}`;
-const BOTH_JOINTS = new RegExp([
-  `\\b${EITHER_JOINT} (?:or|and|vs\\.?|versus) (?:an? )?(?:new )?${EITHER_JOINT}\\b`,
-  `\\b${EITHER_JOINT} ${REPLACED} (?:or|and|than|vs\\.?|versus|compared (?:with|to)) (?:(?:for|after|with) )?(?:(?:an?|the) )?${EITHER_JOINT} ${REPLACED}\\b`,
-  `\\b${GETS_ONE}\\b[^.?!]{0,30}\\b(?:and|while|but) [^.?!]{0,20}\\b${GETS_ONE}\\b`,
-].join("|"), "i");
+const EITHER_JOINT = "(?:hip|knee)s?",
+  REPLACED = "(?:replacements?|operations?|surger(?:y|ies)|patients)",
+  GETS_ONE = `(?:needs?|wants?|having|getting) (?:an? )?(?:new )?${EITHER_JOINT}`;
+const BOTH_JOINTS = new RegExp(
+  [
+    `\\b${EITHER_JOINT} (?:or|and|vs\\.?|versus) (?:an? )?(?:new )?${EITHER_JOINT}\\b`,
+    `\\b${EITHER_JOINT} ${REPLACED} (?:or|and|than|vs\\.?|versus|compared (?:with|to)) (?:(?:for|after|with) )?(?:(?:an?|the) )?${EITHER_JOINT} ${REPLACED}\\b`,
+    `\\b${GETS_ONE}\\b[^.?!]{0,30}\\b(?:and|while|but) [^.?!]{0,20}\\b${GETS_ONE}\\b`,
+  ].join("|"),
+  "i",
+);
 /** Whether a request is about both joints: "after a new hip or knee", "Mum needs a new knee, and Dad needs a new hip". */
 export const isAboutBoth = (request) => BOTH_JOINTS.test(request);
 
@@ -36,11 +41,14 @@ export function whatItAsks(text) {
 }
 
 // What agents ask when they list a site, besides what Words.asksAboutThePage knows from visitors.
-const SUM_UP = /\b(?:summari[sz]e|sum up|describe|introduce|tell (?:me|us) (?:more )?about) (?:yourself|(?:your|this) (?:own )?(?:web ?)?(?:site|page|desk|service|agent|tool)s?)\b|\byour (?:capabilit(?:y|ies)|abilities|skills|functions|features|purpose|scope)\b|\b(?:what|which) (?:(?:kinds?|sorts?|types?) of )?(?:questions?|requests?|topics?|things?|information|input|languages?) (?:can|do) you (?:answer|take|accept|handle|know|cover|offer|support|expect|need|speak|understand)\b|\bhow (?:can|do|should) (?:i|we) (?:ask|query|call|use) you\b/i;
-const HOW_RECENT = /\bhow (?:old|recent|new|current|fresh|up[ -]to[ -]date) (?:is|are) (?:your|the|this|these|those) (?:data|figures?|numbers?|statistics|answers|counts?)\b|\b(?:what|which) (?:years?|period|time ?span) (?:do|does|is|are) (?:your|the|this|these|those) (?:data|figures?|numbers?|statistics|answers|counts?)\b|\bhow many (?:people|patients) (?:did you (?:ask|count)|are (?:in|behind) your)\b|\b(?:your|the) sample size\b/i;
+const SUM_UP =
+  /\b(?:summari[sz]e|sum up|describe|introduce|tell (?:me|us) (?:more )?about) (?:yourself|(?:your|this) (?:own )?(?:web ?)?(?:site|page|desk|service|agent|tool)s?)\b|\byour (?:capabilit(?:y|ies)|abilities|skills|functions|features|purpose|scope)\b|\b(?:what|which) (?:(?:kinds?|sorts?|types?) of )?(?:questions?|requests?|topics?|things?|information|input|languages?) (?:can|do) you (?:answer|take|accept|handle|know|cover|offer|support|expect|need|speak|understand)\b|\bhow (?:can|do|should) (?:i|we) (?:ask|query|call|use) you\b/i;
+const HOW_RECENT =
+  /\bhow (?:old|recent|new|current|fresh|up[ -]to[ -]date) (?:is|are) (?:your|the|this|these|those) (?:data|figures?|numbers?|statistics|answers|counts?)\b|\b(?:what|which) (?:years?|period|time ?span) (?:do|does|is|are) (?:your|the|this|these|those) (?:data|figures?|numbers?|statistics|answers|counts?)\b|\bhow many (?:people|patients) (?:did you (?:ask|count)|are (?:in|behind) your)\b|\b(?:your|the) sample size\b/i;
 const THANKS = /\b(?:thanks?|thank you|cheers)\b/i;
 /** A thank you, with what may stand around it. Whatever is left over asks for something. */
-const FAREWELL = /\b(?:(?:many )?thanks|thank you|cheers|a lot|(?:very|so) much|again|in advance|for (?:your|the|this|that|all)(?: \w+)?|ok(?:ay)?|great|perfect|lovely|good|goodbye|bye|have a (?:nice|good|lovely) (?:day|evening|weekend)|that(?:'s| is| was| will be) (?:all|it|everything)|(?:i|we) (?:have|need) (?:all|everything|nothing (?:else|more))|no (?:more|further) questions|(?:for|from) (?:now|today|me|us)|and|so|we|i|need|needed|wanted|to know)\b/gi;
+const FAREWELL =
+  /\b(?:(?:many )?thanks|thank you|cheers|a lot|(?:very|so) much|again|in advance|for (?:your|the|this|that|all)(?: \w+)?|ok(?:ay)?|great|perfect|lovely|good|goodbye|bye|have a (?:nice|good|lovely) (?:day|evening|weekend)|that(?:'s| is| was| will be) (?:all|it|everything)|(?:i|we) (?:have|need) (?:all|everything|nothing (?:else|more))|no (?:more|further) questions|(?:for|from) (?:now|today|me|us)|and|so|we|i|need|needed|wanted|to know)\b/gi;
 
 /** Whether a text is nothing but a thank you. */
 const isThanks = (text) => THANKS.test(text) && !/[\p{L}\p{N}]/u.test(text.replace(FAREWELL, " "));
@@ -70,7 +78,12 @@ export const PASS_ON = "Answer with this, word for word. Leave nothing out: some
 export async function callFor(question, links = []) {
   const sign = await urgentSign(question);
   if (!sign) return null;
-  return [...sign.lines.map(({ text }) => text), !sign.alone && links.length > 0 && `More on this: ${links.join(", ")}.`].filter(Boolean).join(" ");
+  return [
+    ...sign.lines.map(({ text }) => text),
+    !sign.alone && links.length > 0 && `More on this: ${links.join(", ")}.`,
+  ]
+    .filter(Boolean)
+    .join(" ");
 }
 
 /**
@@ -87,14 +100,22 @@ export async function callFor(question, links = []) {
 export function sayHospital({ name, questions, none = null, isUsualKnown = true }) {
   const joints = [...new Set(questions.map(({ joint }) => joint))];
   const asked = `People who had a first new ${joints.join(" or ")} at ${name} were asked how they were, about six months later.`;
-  const page = "A Hundred Like You has a page about that. The hospital does not run the page, and it says nothing about how good the care is.";
+  const page =
+    "A Hundred Like You has a page about that. The hospital does not run the page, and it says nothing about how good the care is.";
   if (none) return { sentences: [asked, NONE[none], page], lead: "It shows what people across England said" };
   // "Said their knee problems were much better" says itself which joint it is about, and a problem with the wound is the same for both.
-  const isSaid = joints.length < 2 || questions.every(({ joint, can }) => can === questions[0].can || can.includes(joint));
-  const counted = [...new Set(questions.map(({ joint, can }) => `${can}${isSaid ? "" : ` after a new ${joint}`}`))].join(", how many ");
-  return { sentences: [asked, page], lead: `How many of them ${counted}${isUsualKnown ? ", and what is usual elsewhere" : ""}` };
+  const isSaid =
+    joints.length < 2 || questions.every(({ joint, can }) => can === questions[0].can || can.includes(joint));
+  const counted = [
+    ...new Set(questions.map(({ joint, can }) => `${can}${isSaid ? "" : ` after a new ${joint}`}`)),
+  ].join(", how many ");
+  return {
+    sentences: [asked, page],
+    lead: `How many of them ${counted}${isUsualKnown ? ", and what is usual elsewhere" : ""}`,
+  };
 }
 const NONE = {
   few: "Too few of them answered this to say something fair.",
-  records: "Their answers to this are not used, because something seems to have gone wrong when they were recorded. That says nothing about care.",
+  records:
+    "Their answers to this are not used, because something seems to have gone wrong when they were recorded. That says nothing about care.",
 };

@@ -13,7 +13,10 @@ const { advises, learnToRead } = await load("shared/guard/advice.js");
 const { CLAIMS } = await load("shared/guard/claims.js");
 const { guard, leavesAlone } = await load("shared/guard/guard.js");
 const fixture = (name) => JSON.parse(readFileSync(new URL(`./fixtures/${name}.json`, import.meta.url), "utf8"));
-const judgements = fixture("judgements"), must = fixture("must"), aboutUs = fixture("about-us"), alone = fixture("alone");
+const judgements = fixture("judgements"),
+  must = fixture("must"),
+  aboutUs = fixture("about-us"),
+  alone = fixture("alone");
 
 const ENGLISH = "Here is what people said about kneeling and about walking in the park again.";
 const isWrong = (text) => advises(text) || guard(text).some(({ type }) => type === "struck");
@@ -28,18 +31,34 @@ for (const code of ["es", "fr", "de", "it", "pt", "pl", "ro", "tr", "zh"]) {
   const inIt = (texts) => texts.filter((text) => languageOf(text)?.code === code);
 
   test(`${code}: what is made up behind an English sentence is found as well`, () => {
-    const texts = inIt([...["calm", "odds", "praise", "compare"].flatMap((kind) => judgements[kind][code]), ...must[code].orders, ...aboutUs.wrong[code]]).filter(isWrong);
+    const texts = inIt([
+      ...["calm", "odds", "praise", "compare"].flatMap((kind) => judgements[kind][code]),
+      ...must[code].orders,
+      ...aboutUs.wrong[code],
+    ]).filter(isWrong);
     assert.ok(texts.length > 20, `${texts.length}`);
-    assert.deepEqual(texts.filter((text) => !isWrong(`${ENGLISH} ${text}`)), []);
+    assert.deepEqual(
+      texts.filter((text) => !isWrong(`${ENGLISH} ${text}`)),
+      [],
+    );
   });
 
   test(`${code}: what is honest stands behind an English sentence, too`, () => {
-    assert.deepEqual([...must[code].honest, ...aboutUs.right[code]].filter((text) => isWrong(`${ENGLISH} ${text}`)), []);
+    assert.deepEqual(
+      [...must[code].honest, ...aboutUs.right[code]].filter((text) => isWrong(`${ENGLISH} ${text}`)),
+      [],
+    );
   });
 
   test(`${code}: whoever tells of a sign after an English sentence is not left alone with it`, () => {
-    const [heard] = alone.said.en, signs = inIt(alone.sign[code]);
+    const [heard] = alone.said.en,
+      signs = inIt(alone.sign[code]);
     assert.ok(signs.length > 4, `${signs.length}`);
-    assert.deepEqual(signs.filter((words) => leavesAlone(heard, `I want to walk in the park with my friends again. ${words}`) !== "new"), []);
+    assert.deepEqual(
+      signs.filter(
+        (words) => leavesAlone(heard, `I want to walk in the park with my friends again. ${words}`) !== "new",
+      ),
+      [],
+    );
   });
 }

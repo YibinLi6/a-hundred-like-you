@@ -82,29 +82,39 @@ async function guard(camera, name, size) {
 async function take(camera, { name, width, height, density = 1 }) {
   const open = name === "guard" ? guard : VISITS[name] ? visit : poster;
   const page = await open(camera, name, { width, height, density: 2 });
-  const wide = width * density, tall = height * density;
-  const pixels = await page.evaluate(async ([large, wide, tall]) => {
-    const image = new Image(), pen = new OffscreenCanvas(wide, tall).getContext("2d");
-    image.src = `data:image/png;base64,${large}`;
-    await image.decode();
-    pen.imageSmoothingQuality = "high";
-    pen.drawImage(image, 0, 0, wide, tall);
-    return new Uint8Array(pen.getImageData(0, 0, wide, tall).data.buffer).toBase64();
-  }, [(await whenStill(page)).toString("base64"), wide, tall]);
+  const wide = width * density,
+    tall = height * density;
+  const pixels = await page.evaluate(
+    async ([large, wide, tall]) => {
+      const image = new Image(),
+        pen = new OffscreenCanvas(wide, tall).getContext("2d");
+      image.src = `data:image/png;base64,${large}`;
+      await image.decode();
+      pen.imageSmoothingQuality = "high";
+      pen.drawImage(image, 0, 0, wide, tall);
+      return new Uint8Array(pen.getImageData(0, 0, wide, tall).data.buffer).toBase64();
+    },
+    [(await whenStill(page)).toString("base64"), wide, tall],
+  );
   await page.context().close();
   return png(wide, tall, Buffer.from(pixels, "base64"));
 }
 
 async function main() {
-  const { values, positionals: words } = parseArgs({ allowPositionals: true, options: { to: { type: "string", default: inRoot("dist", "pictures") } } });
+  const { values, positionals: words } = parseArgs({
+    allowPositionals: true,
+    options: { to: { type: "string", default: inRoot("dist", "pictures") } },
+  });
   const wanted = PICTURES.filter(({ name }) => words.length === 0 || words.some((word) => name.includes(word)));
-  if (wanted.length === 0) throw new Error(`There is no such picture. There are: ${PICTURES.map(({ name }) => name).join(", ")}.`);
+  if (wanted.length === 0)
+    throw new Error(`There is no such picture. There are: ${PICTURES.map(({ name }) => name).join(", ")}.`);
   const cameras = {};
   const cameraFor = ({ live }) => (live ? (cameras.live ??= openLiveCamera()) : (cameras.here ??= openCamera()));
   try {
     for (const picture of wanted) {
       const { name, width, height, density = 1, most, to } = picture;
-      const bytes = await take(await cameraFor(picture), picture), size = Math.ceil(bytes.length / 1000);
+      const bytes = await take(await cameraFor(picture), picture),
+        size = Math.ceil(bytes.length / 1000);
       const file = to ? inRoot(to) : path.resolve(values.to, `${name}.png`);
       await mkdir(path.dirname(file), { recursive: true });
       await writeFile(file, bytes);

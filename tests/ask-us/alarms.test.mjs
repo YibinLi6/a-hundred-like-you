@@ -12,11 +12,14 @@ const { people, cant, requests, calls } = JSON.parse(readFileSync(new URL("./ala
 // Each request with each thing that somebody can't do. The people take turns, for all of them would take ten times as long.
 test(`${cant.length} everyday things that somebody can't do, asked about in ${requests.length} ways, bring no number to call`, async () => {
   const alarms = [];
-  for (const [i, one] of cant.entries()) for (const [j, request] of requests.entries()) {
-    const [who, their] = people[(i + j) % people.length], now = one.replaceAll("{their}", their);
-    const text = request.replace("{it}", `${who} ${now}`).replace("{now}", now), sign = await urgentSign(text);
-    if (sign) alarms.push(`${sign.id}: ${text}`);
-  }
+  for (const [i, one] of cant.entries())
+    for (const [j, request] of requests.entries()) {
+      const [who, their] = people[(i + j) % people.length],
+        now = one.replaceAll("{their}", their);
+      const text = request.replace("{it}", `${who} ${now}`).replace("{now}", now),
+        sign = await urgentSign(text);
+      if (sign) alarms.push(`${sign.id}: ${text}`);
+    }
   assert.deepEqual(alarms, []);
 });
 

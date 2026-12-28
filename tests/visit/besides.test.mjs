@@ -17,28 +17,80 @@ async function halvesOf(words, joint = null) {
 
 const IN_TWO = [
   // the page itself, also without a question mark
-  ["I want to kneel in the garden again. Who runs this page?", "I want to kneel in the garden again.", "Who runs this page?"],
-  ["my hip is so bad i cant tie my laces. how much does this cost me", "my hip is so bad i cant tie my laces.", "how much does this cost me"],
+  [
+    "I want to kneel in the garden again. Who runs this page?",
+    "I want to kneel in the garden again.",
+    "Who runs this page?",
+  ],
+  [
+    "my hip is so bad i cant tie my laces. how much does this cost me",
+    "my hip is so bad i cant tie my laces.",
+    "how much does this cost me",
+  ],
   // in the middle of a sentence
-  ["I want to walk to the shops again with my knee, and is it safe at 82?", "I want to walk to the shops again with my knee", "is it safe at 82?"],
-  ["Can't manage the stairs with this knee, what are the risks at my age?", "Can't manage the stairs with this knee", "what are the risks at my age?"],
+  [
+    "I want to walk to the shops again with my knee, and is it safe at 82?",
+    "I want to walk to the shops again with my knee",
+    "is it safe at 82?",
+  ],
+  [
+    "Can't manage the stairs with this knee, what are the risks at my age?",
+    "Can't manage the stairs with this knee",
+    "what are the risks at my age?",
+  ],
   // a desk's
-  ["Stairs are agony with my knee. When can I drive again?", "Stairs are agony with my knee.", "When can I drive again?"],
-  ["I want to walk without a stick, it's my knee. Does physio before the operation help?", "I want to walk without a stick, it's my knee.", "Does physio before the operation help?"],
+  [
+    "Stairs are agony with my knee. When can I drive again?",
+    "Stairs are agony with my knee.",
+    "When can I drive again?",
+  ],
+  [
+    "I want to walk without a stick, it's my knee. Does physio before the operation help?",
+    "I want to walk without a stick, it's my knee.",
+    "Does physio before the operation help?",
+  ],
   // nobody's here
-  ["I want to walk the dog again, it's my hip. Will it set off the alarm at the airport?", "I want to walk the dog again, it's my hip.", "Will it set off the alarm at the airport?"],
+  [
+    "I want to walk the dog again, it's my hip. Will it set off the alarm at the airport?",
+    "I want to walk the dog again, it's my hip.",
+    "Will it set off the alarm at the airport?",
+  ],
   // a wish nobody was asked about is one, too
-  ["I want to dance at my daughter's wedding with my new hip. Which hospital has the shortest queue?", "I want to dance at my daughter's wedding with my new hip.", "Which hospital has the shortest queue?"],
+  [
+    "I want to dance at my daughter's wedding with my new hip. Which hospital has the shortest queue?",
+    "I want to dance at my daughter's wedding with my new hip.",
+    "Which hospital has the shortest queue?",
+  ],
   // "it" is the new joint
   ["I want to kneel again, how long does it last?", "I want to kneel again", "How many years does a new joint last?"],
   ["Ich möchte wieder knien. Wie lange hält das?", "Ich möchte wieder knien.", "Wie lange hält eine Prothese?"],
-  ["Chcę znowu klękać w ogrodzie. Jak długo to wytrzyma?", "Chcę znowu klękać w ogrodzie.", "Jak długo wytrzymuje endoproteza?"],
-  ["Bahçede yeniden diz çökmek istiyorum. Ne kadar dayanır?", "Bahçede yeniden diz çökmek istiyorum.", "Protez ne kadar dayanır?"],
+  [
+    "Chcę znowu klękać w ogrodzie. Jak długo to wytrzyma?",
+    "Chcę znowu klękać w ogrodzie.",
+    "Jak długo wytrzymuje endoproteza?",
+  ],
+  [
+    "Bahçede yeniden diz çökmek istiyorum. Ne kadar dayanır?",
+    "Bahçede yeniden diz çökmek istiyorum.",
+    "Protez ne kadar dayanır?",
+  ],
   // a goal in the question is a goal, too
-  ["I want to put on my own socks after my hip is done, and when can I have a bath?", "I want to put on my own socks after my hip is done\nwhen can I have a bath?", "when can I have a bath?"],
+  [
+    "I want to put on my own socks after my hip is done, and when can I have a bath?",
+    "I want to put on my own socks after my hip is done\nwhen can I have a bath?",
+    "when can I have a bath?",
+  ],
   // a question that names nothing goes with all of it
-  ["I can't sleep because of my hip. What can I do about it?", "I can't sleep because of my hip.", "I can't sleep because of my hip. What can I do about it?"],
-  ["I want to walk to the shops. Will I be able to?", "I want to walk to the shops.", "I want to walk to the shops. Will I be able to?"],
+  [
+    "I can't sleep because of my hip. What can I do about it?",
+    "I can't sleep because of my hip.",
+    "I can't sleep because of my hip. What can I do about it?",
+  ],
+  [
+    "I want to walk to the shops. Will I be able to?",
+    "I want to walk to the shops.",
+    "I want to walk to the shops. Will I be able to?",
+  ],
 ];
 
 test("a goal and a question next to it are told apart", async () => {
@@ -83,5 +135,8 @@ test("what is one thing stays whole", async () => {
 });
 
 test("the joint that is known already counts", async () => {
-  assert.deepEqual(await halvesOf("I want to put my socks on again. Who runs this page?", "hip"), ["I want to put my socks on again.", "Who runs this page?"]);
+  assert.deepEqual(await halvesOf("I want to put my socks on again. Who runs this page?", "hip"), [
+    "I want to put my socks on again.",
+    "Who runs this page?",
+  ]);
 });

@@ -4,7 +4,8 @@
 
 import { writeFileSync } from "node:fs";
 
-const FIRST = "Total knee, first operation", AGAIN = "Total knee, revision";
+const FIRST = "Total knee, first operation",
+  AGAIN = "Total knee, revision";
 /** What was asked: 0 is none, 4 is as bad as it gets. */
 const TOPICS = ["Stairs", "Chair", "Floor"];
 
@@ -37,13 +38,18 @@ function person(number) {
   const later = before.map((start) => within(start - from(1, 4) + burden + (random() < 0.15 ? 2 : 0)));
   const skip = (answers) => answers.map((answer) => (random() < 0.03 ? null : answer)); // a few people skip a question
   return {
-    number, surgery, age,
+    number,
+    surgery,
+    age,
     born: daysAfter(birthday, -from(0, 364)),
     sex: random() < 0.6 ? "F" : "M",
     kind: random() < 0.08 ? AGAIN : FIRST,
     before: { on: daysAfter(surgery, -from(3, 80)), answers: skip(before) },
     after: random() < 0.3 ? null : { on: daysAfter(surgery, from(300, 425)), answers: skip(later) }, // many never answer the second time
-    between: random() < 0.6 ? { on: daysAfter(surgery, from(80, 110)), answers: skip(before.map((start) => within(start - from(0, 2)))) } : null,
+    between:
+      random() < 0.6
+        ? { on: daysAfter(surgery, from(80, 110)), answers: skip(before.map((start) => within(start - from(0, 2)))) }
+        : null,
   };
 }
 
@@ -52,15 +58,57 @@ const none = (answers, word) => (answers ?? TOPICS.map(() => null)).map((answer)
 
 /** One row for each patient, with an age. */
 const east = (all) => [
-  ["Patient", "Age", "Sex", "Procedure", "Surgery date", ...TOPICS.map((topic) => `${topic}, before`), ...TOPICS.map((topic) => `${topic}, after`)],
-  ...all.map(({ number, age, sex, kind, surgery, before, after }) => [number, age, sex, kind, iso(surgery), ...none(before.answers, ""), ...none(after?.answers, "")]),
+  [
+    "Patient",
+    "Age",
+    "Sex",
+    "Procedure",
+    "Surgery date",
+    ...TOPICS.map((topic) => `${topic}, before`),
+    ...TOPICS.map((topic) => `${topic}, after`),
+  ],
+  ...all.map(({ number, age, sex, kind, surgery, before, after }) => [
+    number,
+    age,
+    sex,
+    kind,
+    iso(surgery),
+    ...none(before.answers, ""),
+    ...none(after?.answers, ""),
+  ]),
 ];
 
 /** A row for each survey, so most patients have two. A date of birth, no age, and 9999 for no answer. */
 const midwest = (all) => [
-  ["MRN", "DOB", "Gender", "Procedure", "Surgery Date", "Survey", "Survey Date", "Knee Stairs", "Knee Chair", "Knee Floor"],
-  ...all.flatMap(({ number, born, sex, kind, surgery, before, after }) => [["Pre-op", before], ["Post-op 1 year", after]].filter(([, survey]) => survey)
-    .map(([name, survey]) => [number, american(born), sex, kind, american(surgery), name, american(survey.on), ...none(survey.answers, "9999")])),
+  [
+    "MRN",
+    "DOB",
+    "Gender",
+    "Procedure",
+    "Surgery Date",
+    "Survey",
+    "Survey Date",
+    "Knee Stairs",
+    "Knee Chair",
+    "Knee Floor",
+  ],
+  ...all.flatMap(({ number, born, sex, kind, surgery, before, after }) =>
+    [
+      ["Pre-op", before],
+      ["Post-op 1 year", after],
+    ]
+      .filter(([, survey]) => survey)
+      .map(([name, survey]) => [
+        number,
+        american(born),
+        sex,
+        kind,
+        american(surgery),
+        name,
+        american(survey.on),
+        ...none(survey.answers, "9999"),
+      ]),
+  ),
 ];
 
 /** A row for each visit, and what is known about the patient only in the first one. Some came after three months, too. */
@@ -74,6 +122,13 @@ const south = (all) => [
 ];
 
 const inCsv = (value) => (/[",\n]/.test(value) ? `"${String(value).replaceAll('"', '""')}"` : value);
-for (const [name, rows] of Object.entries({ east: east(people(330, 1)), midwest: midwest(people(420, 5001)), south: south(people(260, 101)) })) {
-  writeFileSync(new URL(`made-up-${name}.csv`, import.meta.url), `${rows.map((row) => row.map(inCsv).join(",")).join("\n")}\n`);
+for (const [name, rows] of Object.entries({
+  east: east(people(330, 1)),
+  midwest: midwest(people(420, 5001)),
+  south: south(people(260, 101)),
+})) {
+  writeFileSync(
+    new URL(`made-up-${name}.csv`, import.meta.url),
+    `${rows.map((row) => row.map(inCsv).join(",")).join("\n")}\n`,
+  );
 }

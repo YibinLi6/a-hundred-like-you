@@ -16,14 +16,22 @@ import { CLAIMS } from "./claims.js";
 import { rulesFor } from "./in-words.js";
 
 const made = {}; // a language's words for signs with those from claims/, once they were needed
-const wordsOf = (code) => (made[code] ??= signWords(code) && { ...signWords(code), mark: CLAIMS.get(code).mark, better: CLAIMS.get(code).better });
+const wordsOf = (code) =>
+  (made[code] ??= signWords(code) && {
+    ...signWords(code),
+    mark: CLAIMS.get(code).mark,
+    better: CLAIMS.get(code).better,
+  });
 
 // Each sentence, and each with the one after it: "I feel dizzy. I had my knee done on Monday."
 function readingsOf(text) {
   const sentences = sentencesIn(text);
   const some = sentences.flatMap((sentence, i) => [[sentence], sentences.slice(i, i + 2)]);
   const known = CLAIMS.among(languagesIn(text));
-  return (known.length ? known : CLAIMS.codes).map(wordsOf).filter(Boolean).flatMap((words) => some.map((one) => new Reading(one, words)));
+  return (known.length ? known : CLAIMS.codes)
+    .map(wordsOf)
+    .filter(Boolean)
+    .flatMap((words) => some.map((one) => new Reading(one, words)));
 }
 
 /**
@@ -31,9 +39,18 @@ function readingsOf(text) {
  *   is there since the operation, or since today, and the answer sends them to nobody. Otherwise null
  */
 export function leavesAlone(said, words) {
-  const read = inClauses(said), rules = rulesFor(said).map(({ judged }) => judged);
+  const read = inClauses(said),
+    rules = rulesFor(said).map(({ judged }) => judged);
   if (callsForHelp(said) || rules.some(({ medic }) => read.search(medic) >= 0)) return null;
   const told = readingsOf(words).filter((reading) => reading.says("mark") && !reading.mentions("better"));
-  if (told.length && rules.some(({ fair, calm, soothe }) => [calm, soothe].some((line) => read.replace(fair, "~").search(line) >= 0))) return "judged";
-  return told.some((reading) => reading.says("mark", { doubt: true }) && (reading.mentions("operated") || reading.mentions("sudden"))) ? "new" : null;
+  if (
+    told.length &&
+    rules.some(({ fair, calm, soothe }) => [calm, soothe].some((line) => read.replace(fair, "~").search(line) >= 0))
+  )
+    return "judged";
+  return told.some(
+    (reading) => reading.says("mark", { doubt: true }) && (reading.mentions("operated") || reading.mentions("sudden")),
+  )
+    ? "new"
+    : null;
 }

@@ -28,8 +28,13 @@ test("before they are here they are not ready, and waiting for them fails for no
 test("whoever waits for them gets them whole, and others have their turn meanwhile", async () => {
   await checks.fetchChecks("Can I kneel in my garden again?");
   const turns = [];
-  let isOver = false, last = made;
-  const watch = () => { turns.push(made - last); last = made; if (!isOver) setImmediate(watch); };
+  let isOver = false,
+    last = made;
+  const watch = () => {
+    turns.push(made - last);
+    last = made;
+    if (!isOver) setImmediate(watch);
+  };
   watch();
   await checks.whenReady();
   isOver = true;
@@ -50,7 +55,11 @@ test("what is ready is ready at once the next time", async () => {
 });
 
 test("what reads the visitor's words is made ready first, and the checks go on after it", async () => {
-  const { goesFirst } = await load("shared/agents/language-files.js"), wait = (ms) => new Promise((goOn) => { setTimeout(goOn, ms); });
+  const { goesFirst } = await load("shared/agents/language-files.js"),
+    wait = (ms) =>
+      new Promise((goOn) => {
+        setTimeout(goOn, ms);
+      });
   await checks.fetchChecks("¿Puedo volver a arrodillarme en el jardín?");
   const before = made;
   await goesFirst(async () => {

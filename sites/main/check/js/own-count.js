@@ -52,22 +52,40 @@ export class OwnCount {
    */
   constructor(section, { count, sources, seen }) {
     this.#section = section;
-    this.#parts = Object.fromEntries(["status", "choose", "small", "files", "sources", "cloth", "shades", "known", "differences", "aloud"].map((name) => [name, section.querySelector(`[data-${name}]`)]));
+    this.#parts = Object.fromEntries(
+      ["status", "choose", "small", "files", "sources", "cloth", "shades", "known", "differences", "aloud"].map(
+        (name) => [name, section.querySelector(`[data-${name}]`)],
+      ),
+    );
     this.#count = count;
     this.#sources = sources;
     this.#seen = seen;
     const { status, choose, small, files, cloth, shades, known } = this.#parts;
     this.#cloth = new Cloth(cloth, {
-      questions: count.catalogue.questions.map((question) => ({ id: question.id, joint: question.joint, size: layoutOf(count.catalogue, question).size })),
+      questions: count.catalogue.questions.map((question) => ({
+        id: question.id,
+        joint: question.joint,
+        size: layoutOf(count.catalogue, question).size,
+      })),
       regions: count.regions,
       explain: (question, region) => this.#explain(question, region),
     });
-    choose.addEventListener("click", () => { if (!this.#busy) this.#isDone ? files.click() : this.take([]); });
-    files.addEventListener("change", () => { this.take([...files.files]); files.value = ""; });
+    choose.addEventListener("click", () => {
+      if (!this.#busy) this.#isDone ? files.click() : this.take([]);
+    });
+    files.addEventListener("change", () => {
+      this.take([...files.files]);
+      files.value = "";
+    });
     fill(shades, Cloth.legend());
     if (seen) status.prepend(sayBefore(seen), " ");
     known.hidden = !seen;
-    small.textContent = `Our copies, ${megabytes(total(sources.map(({ copy }) => copy), "bytes"))}.`;
+    small.textContent = `Our copies, ${megabytes(
+      total(
+        sources.map(({ copy }) => copy),
+        "bytes",
+      ),
+    )}.`;
     this.#catchDrops();
     this.#showSources();
     works(choose);
@@ -85,7 +103,9 @@ export class OwnCount {
     this.#setBusy(true);
     // On a phone the button is always in sight, but the words that say what comes of it may have been scrolled away.
     if (this.#parts.status.getBoundingClientRect().top < 0) this.#section.scrollIntoView();
-    this.#say(files.length > 0 ? "Counting in your browser." : "Fetching our copies and counting them in your browser.");
+    this.#say(
+      files.length > 0 ? "Counting in your browser." : "Fetching our copies and counting them in your browser.",
+    );
     // The hidden tables come in while the files are being counted.
     for (const { id } of this.#count.catalogue.questions) this.#count.table(id);
     try {
@@ -101,16 +121,24 @@ export class OwnCount {
   }
 
   async #countAll(files, isOver) {
-    const given = await Promise.all(files.map(async (file) => this.#keep(await this.#ask({ file }), { own: true, isOver })));
+    const given = await Promise.all(
+      files.map(async (file) => this.#keep(await this.#ask({ file }), { own: true, isOver })),
+    );
     if (isOver()) return;
     if (files.length === 0 || given.some(Boolean)) {
       const missing = this.#sources.filter((source) => !this.#files.has(nameOf(source)));
-      await Promise.all(missing.map(async ({ copy }) => this.#keep(await this.#countCopy(copy.address), { own: false, isOver })));
+      await Promise.all(
+        missing.map(async ({ copy }) => this.#keep(await this.#countCopy(copy.address), { own: false, isOver })),
+      );
       if (isOver()) return;
       this.#isDone = true;
     }
     const joints = new Set([...this.#files.values()].map(({ joint }) => joint));
-    await Promise.all(this.#count.catalogue.questions.filter(({ joint }) => joints.has(joint)).map((question) => this.#compare(question)));
+    await Promise.all(
+      this.#count.catalogue.questions
+        .filter(({ joint }) => joints.has(joint))
+        .map((question) => this.#compare(question)),
+    );
   }
 
   /** Takes in what a worker made of one file. Returns whether it can be used. */
@@ -122,7 +150,8 @@ export class OwnCount {
     this.#showSources();
     // So far nothing can be compared, but there is something to see: the numbers grow with each file.
     for (const { id, joint } of this.#count.catalogue.questions) {
-      if (joint === file.joint) for (const [region, counts] of Object.entries(this.#sumOf(id, joint))) this.#cloth.show(id, region, counts, []);
+      if (joint === file.joint)
+        for (const [region, counts] of Object.entries(this.#sumOf(id, joint))) this.#cloth.show(id, region, counts, []);
     }
     return true;
   }
@@ -134,14 +163,21 @@ export class OwnCount {
   #sumOf(question, joint, what = "counts") {
     const files = [...this.#files.values()].filter((file) => file.joint === joint).map((file) => file[what][question]);
     if (!files[0]) return {};
-    return Object.fromEntries(Object.keys(files[0]).map((region) => [region, files[0][region].map((_, cell) => files.reduce((sum, file) => sum + file[region][cell], 0))]));
+    return Object.fromEntries(
+      Object.keys(files[0]).map((region) => [
+        region,
+        files[0][region].map((_, cell) => files.reduce((sum, file) => sum + file[region][cell], 0)),
+      ]),
+    );
   }
 
   // --- The workers ------------------------------------------------------------------------------
 
   /** One of our copies. The page fetches it, and not a worker, because experiment 6 lists all that the page asks for. */
   async #countCopy(address) {
-    const copy = await fetch(address).then((reply) => (reply.ok ? reply.arrayBuffer() : null)).catch(() => null);
+    const copy = await fetch(address)
+      .then((reply) => (reply.ok ? reply.arrayBuffer() : null))
+      .catch(() => null);
     return copy ? this.#ask({ copy }) : { wrong: `${address} can't be loaded` };
   }
 
@@ -158,7 +194,10 @@ export class OwnCount {
 
   /** The workers, once we know which region each hospital is in. If that can't be had now, the next press tries again. */
   async #startWorkers() {
-    const desks = await this.#count.desks().catch((error) => { this.#workers = undefined; throw error; });
+    const desks = await this.#count.desks().catch((error) => {
+      this.#workers = undefined;
+      throw error;
+    });
     const regionOf = Object.fromEntries(desks.map(({ code, region }) => [code, region]));
     return Array.from({ length: WORKERS }, () => this.#startWorker(regionOf));
   }
@@ -170,7 +209,9 @@ export class OwnCount {
       this.#waiting.delete(id);
     });
     worker.addEventListener("error", () => {
-      this.#say("Something went wrong while counting. Load the page again, and close other tabs if your computer is short of memory.");
+      this.#say(
+        "Something went wrong while counting. Load the page again, and close other tabs if your computer is short of memory.",
+      );
       this.#speak();
     });
     worker.postMessage({
@@ -191,7 +232,9 @@ export class OwnCount {
       event.preventDefault();
       section.classList.add("over");
     });
-    addEventListener("dragleave", (event) => { if (!event.relatedTarget) section.classList.remove("over"); });
+    addEventListener("dragleave", (event) => {
+      if (!event.relatedTarget) section.classList.remove("over");
+    });
     addEventListener("drop", (event) => {
       section.classList.remove("over");
       if (!hasFiles(event)) return;
@@ -213,10 +256,20 @@ export class OwnCount {
     const sums = this.#sumOf(id, joint);
     // As long as a year is missing, a number can only be checked for not being larger than the sum.
     const exact = this.#missing(joint).length === 0;
-    const result = { question, layout, exact, compared: 0, equal: 0, different: [], out: regions.filter(({ ok }) => !ok) };
+    const result = {
+      question,
+      layout,
+      exact,
+      compared: 0,
+      equal: 0,
+      different: [],
+      out: regions.filter(({ ok }) => !ok),
+    };
     for (const region of regions.filter(({ ok }) => ok)) {
       const own = sums[region.id];
-      const wrong = own.flatMap((people, cell) => ((exact ? people === region.counts[cell] : people <= region.counts[cell]) ? [] : [cell]));
+      const wrong = own.flatMap((people, cell) =>
+        (exact ? people === region.counts[cell] : people <= region.counts[cell]) ? [] : [cell],
+      );
       result.compared += own.length;
       result.equal += own.length - wrong.length;
       result.different.push(...wrong.map((cell) => ({ region, cell, own: own[cell], theirs: region.counts[cell] })));
@@ -257,39 +310,70 @@ export class OwnCount {
     const again = this.#countAgain();
 
     const words = [...this.#wrong, ...(again?.words ?? []), ...this.#sayOwn(own)];
-    if (missing.length > 0) words.push(`Our ${missing.length === 1 ? "copy" : "copies"} of ${list(missing.map(nameOf))} can't be loaded right now. Get the ${missing.length === 1 ? "original" : "originals"} from NHS England instead.`);
-    if (this.#seen && !again && results.length > 0) words.push("Until then, the figure you saw can't be counted again.");
-    if (again && compared > 0) words.push(equal === compared ? `All ${number(compared)} sums of the desks agree, too.` : `Of ${number(compared)} sums of the desks, ${number(equal)} agree.`);
-    else if (isExact) words.push(`Counted in your browser in ${seconds} seconds${compared > 0 ? " and compared with the desks' tables" : ""}.`);
-    else if (compared > 0) words.push("As long as a year is missing, the numbers can't be equal, but none may be larger than ours.");
+    if (missing.length > 0)
+      words.push(
+        `Our ${missing.length === 1 ? "copy" : "copies"} of ${list(missing.map(nameOf))} can't be loaded right now. Get the ${missing.length === 1 ? "original" : "originals"} from NHS England instead.`,
+      );
+    if (this.#seen && !again && results.length > 0)
+      words.push("Until then, the figure you saw can't be counted again.");
+    if (again && compared > 0)
+      words.push(
+        equal === compared
+          ? `All ${number(compared)} sums of the desks agree, too.`
+          : `Of ${number(compared)} sums of the desks, ${number(equal)} agree.`,
+      );
+    else if (isExact)
+      words.push(
+        `Counted in your browser in ${seconds} seconds${compared > 0 ? " and compared with the desks' tables" : ""}.`,
+      );
+    else if (compared > 0)
+      words.push("As long as a year is missing, the numbers can't be equal, but none may be larger than ours.");
     words.push(...this.#sayOut(results, compared));
     if (own.length === 0 && !again && isExact && compared > 0) words.push(this.#invitation());
     if (results.length > 0 && compared === 0) this.#isDone = false; // the next press asks the regions again
 
-    this.#say(this.#head(again?.head ?? this.#sayTotal(compared, equal, isExact)), " ", words.flatMap((some) => [some, " "]));
+    this.#say(
+      this.#head(again?.head ?? this.#sayTotal(compared, equal, isExact)),
+      " ",
+      words.flatMap((some) => [some, " "]),
+    );
     this.#speak();
     this.#cloth.finish();
-    this.#showDifferences(results.flatMap(({ question, layout, different }) => different.map((one) => ({ question, layout, ...one }))));
+    this.#showDifferences(
+      results.flatMap(({ question, layout, different }) => different.map((one) => ({ question, layout, ...one }))),
+    );
   }
 
   /** The figure that the reader comes from, out of the files alone. Null if they come from none, or if a file is missing for it. */
   #countAgain() {
     if (!this.#seen || this.#missing(this.#seen.question.joint).length > 0) return null;
     const { id, joint } = this.#seen.question;
-    return countAgain(this.#seen, { catalogue: this.#count.catalogue, sums: this.#sumOf(id, joint), blanked: this.#sumOf(id, joint, "blanked"), regions: this.#count.regions });
+    return countAgain(this.#seen, {
+      catalogue: this.#count.catalogue,
+      sums: this.#sumOf(id, joint),
+      blanked: this.#sumOf(id, joint, "blanked"),
+      regions: this.#count.regions,
+    });
   }
 
   /** The regions that nothing could be compared with. */
   #sayOut(results, compared) {
     const out = [...new Map(results.flatMap((result) => result.out).map((region) => [region.id, region])).values()];
-    return compared === 0 && out.length > 0 ? [`Nothing could be compared with the desks' tables. ${sayNobody(out)}`] : out.map(sayRegion);
+    return compared === 0 && out.length > 0
+      ? [`Nothing could be compared with the desks' tables. ${sayNobody(out)}`]
+      : out.map(sayRegion);
   }
 
   /** What the reader's own files are, compared with ours to the last byte. */
   #sayOwn(own) {
     const [same, others] = [true, false].map((like) => own.filter((file) => this.#isLikeOurs(file) === like));
     if (same.length === this.#sources.length) return ["All your files are the same as ours to the last byte."];
-    const say = (files, how) => (files.length === 0 ? [] : [`Your ${files.length === 1 ? "file" : "files"} for ${list(files.map(nameOf))} ${files.length === 1 ? "is" : "are"} ${how}.`]);
+    const say = (files, how) =>
+      files.length === 0
+        ? []
+        : [
+            `Your ${files.length === 1 ? "file" : "files"} for ${list(files.map(nameOf))} ${files.length === 1 ? "is" : "are"} ${how}.`,
+          ];
     return [...say(same, "the same as ours to the last byte"), ...say(others, "not the same as ours")];
   }
 
@@ -299,13 +383,19 @@ export class OwnCount {
 
   /** After our copies: nobody has to trust them. */
   #invitation() {
-    return ["Our copies could be wrong, though. Get any of the originals and ", el("span", { class: "by-mouse" }, "drop it on this page"), el("span", { class: "by-finger" }, "choose it here"), "."];
+    return [
+      "Our copies could be wrong, though. Get any of the originals and ",
+      el("span", { class: "by-mouse" }, "drop it on this page"),
+      el("span", { class: "by-finger" }, "choose it here"),
+      ".",
+    ];
   }
 
   /** How many numbers were compared, and how many of them are equal. */
   #sayTotal(compared, equal, isExact) {
     if (compared === 0) return null;
-    return isExact ? [`${number(compared)} compared,`, `${number(equal)} equal.`]
+    return isExact
+      ? [`${number(compared)} compared,`, `${number(equal)} equal.`]
       : [`${number(compared)} checked,`, equal === compared ? "none larger." : `${number(compared - equal)} larger.`];
   }
 
@@ -317,7 +407,16 @@ export class OwnCount {
   /** The files, the knee on the left and the hip on the right: where the originals are, and what was counted. */
   #showSources() {
     const joints = [...new Set(this.#sources.map(({ joint }) => joint))];
-    fill(this.#parts.sources, joints.map((joint) => el("ul", { "aria-label": `Files for the ${joint}` }, this.#sources.filter((source) => source.joint === joint).map((source) => this.#tile(source)))));
+    fill(
+      this.#parts.sources,
+      joints.map((joint) =>
+        el(
+          "ul",
+          { "aria-label": `Files for the ${joint}` },
+          this.#sources.filter((source) => source.joint === joint).map((source) => this.#tile(source)),
+        ),
+      ),
+    );
   }
 
   #tile(source) {
@@ -325,20 +424,51 @@ export class OwnCount {
     const file = this.#files.get(nameOf(source));
     const name = `${capital(joint)}, ${year}`;
     const like = file && this.#isLikeOurs(file);
-    return el("li", { class: file && (!file.own ? "ours" : like ? "yours" : "yours changed") },
+    return el(
+      "li",
+      { class: file && (!file.own ? "ours" : like ? "yours" : "yours changed") },
       el("h3", { class: "t-label" }, name),
       file && el("p", {}, `${number(file.records)} records`),
-      file?.own ? el("p", {}, like ? "yours, same as ours" : file.bytes < CUT_SHORT * bytes ? "yours, shorter than ours" : "yours, not the same")
-        : el("p", {}, el("a", { href: url, target: "_blank", rel: "noreferrer" }, "Original", el("span", { class: "ears" }, `, ${name}`)), ` ${megabytes(bytes)}`));
+      file?.own
+        ? el(
+            "p",
+            {},
+            like
+              ? "yours, same as ours"
+              : file.bytes < CUT_SHORT * bytes
+                ? "yours, shorter than ours"
+                : "yours, not the same",
+          )
+        : el(
+            "p",
+            {},
+            el(
+              "a",
+              { href: url, target: "_blank", rel: "noreferrer" },
+              "Original",
+              el("span", { class: "ears" }, `, ${name}`),
+            ),
+            ` ${megabytes(bytes)}`,
+          ),
+    );
   }
 
   #showDifferences(different) {
     const { differences } = this.#parts;
     differences.hidden = different.length === 0;
-    fill(differences, different.slice(0, MOST_TO_LIST).map(({ question, layout, region, cell, own, theirs }) => {
-      const { kind, story } = new Cells(this.#count.catalogue, { question, layout }).tell(cell, own);
-      return el("li", {}, el("b", {}, `${region.name}: ${number(own)} in your files, ${number(theirs)} in ours`), ` ${capital(kind)} ${story}`);
-    }), different.length > MOST_TO_LIST && el("li", {}, `And ${number(different.length - MOST_TO_LIST)} more.`));
+    fill(
+      differences,
+      different.slice(0, MOST_TO_LIST).map(({ question, layout, region, cell, own, theirs }) => {
+        const { kind, story } = new Cells(this.#count.catalogue, { question, layout }).tell(cell, own);
+        return el(
+          "li",
+          {},
+          el("b", {}, `${region.name}: ${number(own)} in your files, ${number(theirs)} in ours`),
+          ` ${capital(kind)} ${story}`,
+        );
+      }),
+      different.length > MOST_TO_LIST && el("li", {}, `And ${number(different.length - MOST_TO_LIST)} more.`),
+    );
   }
 
   /** The words about one question in one region. */
@@ -346,7 +476,8 @@ export class OwnCount {
     const { name } = this.#count.catalogue.questions.find((question) => question.id === id);
     const result = this.#results.get(id);
     const line = `${name}: ${number(size)} numbers`;
-    if (!result || result.out.some((out) => out.id === region.id)) return { big: region.name, lines: [`${line}, not compared yet.`] };
+    if (!result || result.out.some((out) => out.id === region.id))
+      return { big: region.name, lines: [`${line}, not compared yet.`] };
     const different = result.different.filter((one) => one.region.id === region.id).length;
     if (different > 0) return { big: region.name, lines: [`${line}, ${number(different)} of them different.`] };
     return { big: region.name, lines: [`${line}, ${result.exact ? "all equal" : "none too large"}.`] };

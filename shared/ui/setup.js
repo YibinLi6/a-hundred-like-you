@@ -25,27 +25,50 @@ export const SETUP_WORDS = {
   lead: t`You can use this page without an AI, too, by tapping.`,
   now: { none: t`No AI is on. The page matches your words one by one.` },
   free: {
-    title: t`Our free AI`, about: t`It runs on our account and costs you nothing.`,
-    on: t`This one is on now.`, empty: t`It is used up for today.`, use: t`Use it`, back: t`The AI guide is on, with our free allowance.`,
+    title: t`Our free AI`,
+    about: t`It runs on our account and costs you nothing.`,
+    on: t`This one is on now.`,
+    empty: t`It is used up for today.`,
+    use: t`Use it`,
+    back: t`The AI guide is on, with our free allowance.`,
   },
-  signIn: { title: t`Sign in`, about: t`With an account of your own. Nothing to copy, and you can end it there at any time.`, use: (name) => t`Sign in with ${name}` },
+  signIn: {
+    title: t`Sign in`,
+    about: t`With an account of your own. Nothing to copy, and you can end it there at any time.`,
+    use: (name) => t`Sign in with ${name}`,
+  },
   key: {
-    title: t`Paste a key`, about: t`It stays in this browser and goes only to the company you choose.`, company: t`Company`, key: t`Key`, model: t`Model (may stay empty)`,
-    choose: t`Choose the company`, none: t`No key yet? Choose a company, and a link shows where to get one.`, get: (name) => t`Get a key from ${name}`,
-    remember: t`Keep it on this computer after I close the page`, save: (name) => (name ? t`Save and use it with ${name}` : t`Save and use it`),
+    title: t`Paste a key`,
+    about: t`It stays in this browser and goes only to the company you choose.`,
+    company: t`Company`,
+    key: t`Key`,
+    model: t`Model (may stay empty)`,
+    choose: t`Choose the company`,
+    none: t`No key yet? Choose a company, and a link shows where to get one.`,
+    get: (name) => t`Get a key from ${name}`,
+    remember: t`Keep it on this computer after I close the page`,
+    save: (name) => (name ? t`Save and use it with ${name}` : t`Save and use it`),
     first: t`Please choose the company first. The key goes only there.`,
     broken: t`That does not look like a whole key. Copy it again from the company's page.`,
     other: (owner, chosen) => t`This looks like a key from ${owner}, not from ${chosen}. It was not saved.`,
-    foreign: (owner) => t`This looks like a key from ${owner}. The guide can't use that company, so the key was not saved.`,
-    which: ({ name, maker, isOpen }) => (isOpen
-      ? t`Unless you write another model, the guide uses ${name}, an open one by ${maker}.` : t`Unless you write another model, the guide uses ${name} by ${maker}.`),
+    foreign: (owner) =>
+      t`This looks like a key from ${owner}. The guide can't use that company, so the key was not saved.`,
+    which: ({ name, maker, isOpen }) =>
+      isOpen
+        ? t`Unless you write another model, the guide uses ${name}, an open one by ${maker}.`
+        : t`Unless you write another model, the guide uses ${name} by ${maker}.`,
     // Twelve whole visits of tests/live with three small models, December 2026: 144 calls, 153,231 tokens in and 8,815 out.
     visit: t`In our tests a visit took about ${12} calls: the AI read ${13000} tokens and wrote ${700}.`,
     inModel: t`There is a key in the field for the model. Please take it out. Nothing was saved.`,
   },
   local: {
-    title: t`A model on this computer`, about: t`The AI runs on your computer, so what you type goes to no company. The program has to run already, and allow this page to use it.`,
-    program: t`Program`, address: t`Address`, find: t`Show its models`, which: t`Tap the one to use:`, none: t`That program has no model yet. Get one there first.`,
+    title: t`A model on this computer`,
+    about: t`The AI runs on your computer, so what you type goes to no company. The program has to run already, and allow this page to use it.`,
+    program: t`Program`,
+    address: t`Address`,
+    find: t`Show its models`,
+    which: t`Tap the one to use:`,
+    none: t`That program has no model yet. Get one there first.`,
     elsewhere: t`All its models run on Ollama's servers and not on your computer, so none is offered here.`,
   },
   stop: t`Stop using it`,
@@ -53,12 +76,25 @@ export const SETUP_WORDS = {
   tapping: t`Go on by tapping`, // where the site's allowance can't be switched off
   resting: t`The AI is off. The page matches your words one by one.`,
   done: ({ name, model }) => t`The AI guide is on: ${ours(name)}, ${model}.`,
-  ended: ({ local }) => (local ? t`The page no longer uses the AI on this computer.` : t`The key is deleted from this browser.`),
+  ended: ({ local }) =>
+    local ? t`The page no longer uses the AI on this computer.` : t`The key is deleted from this browser.`,
   wait: t`One moment.`,
 };
 
 /** What went wrong with the AI and may be put right here, by the codes in shared/agents/errors.js. */
-export const FOR_SETTINGS = ["key", "credit", "model", "limit", "refused", "time", "local", "relay-used-up", "relay-busy", "relay-unavailable", "relay-unreachable"];
+export const FOR_SETTINGS = [
+  "key",
+  "credit",
+  "model",
+  "limit",
+  "refused",
+  "time",
+  "local",
+  "relay-used-up",
+  "relay-busy",
+  "relay-unavailable",
+  "relay-unreachable",
+];
 
 const NOT_LOADED = t`This part could not be loaded. Check your connection, then load the page again.`;
 
@@ -68,8 +104,15 @@ const RUNS_ELSEWHERE = /[:-]cloud$/i;
 
 // Whose keys begin like this. The last ones are not on offer here, but their keys get pasted too.
 const BEGINNINGS = [
-  ["Otari", "otk_"], ["OpenRouter", "sk-or-"], ["Anthropic", "sk-ant-"], ["OpenAI", "sk-(?:proj|svcacct)-"], ["Groq", "gsk_"], ["Google AI Studio", "AIza|AQ\\."],
-  ["Hugging Face", "hf_"], ["xAI", "xai-"], ["GitHub", "gh[po]_|github_pat_"],
+  ["Otari", "otk_"],
+  ["OpenRouter", "sk-or-"],
+  ["Anthropic", "sk-ant-"],
+  ["OpenAI", "sk-(?:proj|svcacct)-"],
+  ["Groq", "gsk_"],
+  ["Google AI Studio", "AIza|AQ\\."],
+  ["Hugging Face", "hf_"],
+  ["xAI", "xai-"],
+  ["GitHub", "gh[po]_|github_pat_"],
 ].map(([name, start]) => ({ name, start: new RegExp(`(?<![A-Za-z0-9])(?:${start})`) }));
 
 /** The name of the company whose keys look like this one, or undefined. */
@@ -81,12 +124,23 @@ export function mountSetup(button, { agents, words = {}, tell = () => {}, rest =
   const now = el("p", { class: "t-lead now" });
   const parts = el("div", { class: "setup-parts" });
   const which = el("span"); // which AI is on, who pays for it, and what this visit has taken from it
-  const allowance = el("div"), without = el("button", { class: "btn line", type: "button", onClick: () => (rest ? leave({ off: true }) : sheet.close()) });
+  const allowance = el("div"),
+    without = el("button", {
+      class: "btn line",
+      type: "button",
+      onClick: () => (rest ? leave({ off: true }) : sheet.close()),
+    });
   let coming = Boolean(rest) && !agents.manifest; // it comes with the site's agents, which may still be loading
   fill(sheet.body, el("p", { class: "t-lead" }, say.lead), now, parts);
 
   /** One way to an AI: its name on the left, what to do on the right. */
-  const part = (title, about, ...ways) => el("section", { class: "pair rule" }, el("h3", { class: "t-head" }, title), el("div", { class: "stack" }, about && el("p", {}, about), ways));
+  const part = (title, about, ...ways) =>
+    el(
+      "section",
+      { class: "pair rule" },
+      el("h3", { class: "t-head" }, title),
+      el("div", { class: "stack" }, about && el("p", {}, about), ways),
+    );
   const field = (label, control) => el("label", { class: "field" }, el("span", {}, label), control);
 
   /** Says next to a button what stands in the way. The line may have opened below the edge. */
@@ -130,11 +184,23 @@ export function mountSetup(button, { agents, words = {}, tell = () => {}, rest =
   function byKey(providers, models) {
     const status = el("p", { class: "t-label", role: "status" });
     const instead = el("div", { class: "row" }); // the way on for a key of another company
-    const company = el("select", { name: "provider" }, el("option", { value: "" }, say.key.choose), providers.map(({ id, name }) => el("option", { value: id }, name)));
-    const key = el("input", { type: "password", name: "key", autocomplete: "off", spellcheck: "false", dataset: { agentCheck: "key" } });
+    const company = el(
+      "select",
+      { name: "provider" },
+      el("option", { value: "" }, say.key.choose),
+      providers.map(({ id, name }) => el("option", { value: id }, name)),
+    );
+    const key = el("input", {
+      type: "password",
+      name: "key",
+      autocomplete: "off",
+      spellcheck: "false",
+      dataset: { agentCheck: "key" },
+    });
     const model = el("input", { type: "text", name: "model", autocomplete: "off", spellcheck: "false" });
     const remember = el("input", { type: "checkbox", name: "remember" });
-    const from = el("p"), before = el("p"); // what to know before one saves a key
+    const from = el("p"),
+      before = el("p"); // what to know before one saves a key
     const save = el("button", { class: "btn", type: "submit", dataset: { agentCheck: "key-save" } });
     let byHand = false; // whether the visitor chose the company. Until then the key may say whose it is
 
@@ -148,9 +214,19 @@ export function mountSetup(button, { agents, words = {}, tell = () => {}, rest =
       const provider = chosen();
       fill(save, say.key.save(provider?.name));
       model.placeholder = provider?.model ?? "";
-      fill(from, provider
-        ? [el("a", { href: provider.keyUrl, target: "_blank", rel: "noopener noreferrer" }, say.key.get(provider.name)), provider.note && [" (", t(provider.note.toLowerCase()), ")"]]
-        : say.key.none);
+      fill(
+        from,
+        provider
+          ? [
+              el(
+                "a",
+                { href: provider.keyUrl, target: "_blank", rel: "noopener noreferrer" },
+                say.key.get(provider.name),
+              ),
+              provider.note && [" (", t(provider.note.toLowerCase()), ")"],
+            ]
+          : say.key.none,
+      );
       const usual = models[provider?.model];
       before.hidden = !usual;
       fill(before, usual && together(say.key.which(usual), say.key.visit));
@@ -159,32 +235,65 @@ export function mountSetup(button, { agents, words = {}, tell = () => {}, rest =
       byHand = company.value !== "";
       show();
     });
-    key.addEventListener("input", () => { if (!byHand) choose(ownerOf(key.value)); });
+    key.addEventListener("input", () => {
+      if (!byHand) choose(ownerOf(key.value));
+    });
 
-    const form = el("form", { class: "stack", method: "dialog", onSubmit(event) {
-      event.preventDefault();
-      const provider = chosen(), owner = ownerOf(key.value);
-      fill(instead);
-      if (/[^\x21-\x7e]/.test(key.value.trim())) { // a space, or a dash that a word processor has changed
-        object(status, say.key.broken);
-      } else if (owner && owner !== provider?.name) {
-        const offered = providers.some(({ name }) => name === owner);
-        object(status, offered && provider ? say.key.other(owner, provider.name) : offered ? say.key.first : say.key.foreign(owner));
-        if (offered) fill(instead, el("button", { class: "btn line", type: "button", onClick: () => useWith(owner) }, say.key.save(owner))).scrollIntoView({ block: "nearest" });
-      } else if (!provider) {
-        object(status, say.key.first);
-      } else if (findsKey(model.value)) {
-        object(status, say.key.inModel);
-      } else {
-        const setup = { provider: provider.id, key: key.value, model: model.value, remember: remember.checked };
-        attempt(status, async () => {
-          await use(setup);
-          key.value = "";
-        });
-      }
-    } },
-      el("div", { class: "fields" }, field(say.key.company, company), field(say.key.key, key), field(say.key.model, model)),
-      from, before, el("label", { class: "tick" }, remember, say.key.remember), save, status, instead);
+    const form = el(
+      "form",
+      {
+        class: "stack",
+        method: "dialog",
+        onSubmit(event) {
+          event.preventDefault();
+          const provider = chosen(),
+            owner = ownerOf(key.value);
+          fill(instead);
+          if (/[^\x21-\x7e]/.test(key.value.trim())) {
+            // a space, or a dash that a word processor has changed
+            object(status, say.key.broken);
+          } else if (owner && owner !== provider?.name) {
+            const offered = providers.some(({ name }) => name === owner);
+            object(
+              status,
+              offered && provider
+                ? say.key.other(owner, provider.name)
+                : offered
+                  ? say.key.first
+                  : say.key.foreign(owner),
+            );
+            if (offered)
+              fill(
+                instead,
+                el("button", { class: "btn line", type: "button", onClick: () => useWith(owner) }, say.key.save(owner)),
+              ).scrollIntoView({ block: "nearest" });
+          } else if (!provider) {
+            object(status, say.key.first);
+          } else if (findsKey(model.value)) {
+            object(status, say.key.inModel);
+          } else {
+            const setup = { provider: provider.id, key: key.value, model: model.value, remember: remember.checked };
+            attempt(status, async () => {
+              await use(setup);
+              key.value = "";
+            });
+          }
+        },
+      },
+      el(
+        "div",
+        { class: "fields" },
+        field(say.key.company, company),
+        field(say.key.key, key),
+        field(say.key.model, model),
+      ),
+      from,
+      before,
+      el("label", { class: "tick" }, remember, say.key.remember),
+      save,
+      status,
+      instead,
+    );
     form.addEventListener("input", () => {
       fill(status); // it was about what stood there before
       fill(instead);
@@ -202,52 +311,120 @@ export function mountSetup(button, { agents, words = {}, tell = () => {}, rest =
 
   function onComputer(providers) {
     const status = el("p", { class: "t-label", role: "status" });
-    const program = el("select", { name: "program" }, providers.map(({ id, name }) => el("option", { value: id }, ours(name))));
-    const address = el("input", { type: "url", name: "address", autocomplete: "off", spellcheck: "false", placeholder: "http://localhost:8080/v1" });
+    const program = el(
+      "select",
+      { name: "program" },
+      providers.map(({ id, name }) => el("option", { value: id }, ours(name))),
+    );
+    const address = el("input", {
+      type: "url",
+      name: "address",
+      autocomplete: "off",
+      spellcheck: "false",
+      placeholder: "http://localhost:8080/v1",
+    });
     const models = el("div", { class: "choices" });
-    const preset = () => { address.value = providers.find(({ id }) => id === program.value).address; };
+    const preset = () => {
+      address.value = providers.find(({ id }) => id === program.value).address;
+    };
     preset();
     program.addEventListener("change", preset);
     // A list belongs to the program that gave it.
-    for (const control of [program, address]) for (const event of ["input", "change"]) control.addEventListener(event, () => fill(models));
-    const find = () => attempt(status, async () => {
-      const setup = { provider: program.value, address: address.value };
-      const listed = await agents.keys.models(setup), found = listed.filter((model) => !RUNS_ELSEWHERE.test(model));
-      if (setup.provider !== program.value || setup.address !== address.value) return;
-      fill(models, el("p", { class: "t-lead" }, found.length ? say.local.which : listed.length ? say.local.elsewhere : say.local.none),
-        found.map((model) => el("button", { type: "button", onClick: () => attempt(status, () => use({ ...setup, model })) }, model)));
-    });
-    return part(say.local.title, say.local.about,
+    for (const control of [program, address])
+      for (const event of ["input", "change"]) control.addEventListener(event, () => fill(models));
+    const find = () =>
+      attempt(status, async () => {
+        const setup = { provider: program.value, address: address.value };
+        const listed = await agents.keys.models(setup),
+          found = listed.filter((model) => !RUNS_ELSEWHERE.test(model));
+        if (setup.provider !== program.value || setup.address !== address.value) return;
+        fill(
+          models,
+          el(
+            "p",
+            { class: "t-lead" },
+            found.length ? say.local.which : listed.length ? say.local.elsewhere : say.local.none,
+          ),
+          found.map((model) =>
+            el("button", { type: "button", onClick: () => attempt(status, () => use({ ...setup, model })) }, model),
+          ),
+        );
+      });
+    return part(
+      say.local.title,
+      say.local.about,
       el("div", { class: "fields wide" }, field(say.local.program, program), field(say.local.address, address)),
-      el("button", { class: "btn line", type: "button", onClick: find }, say.local.find), status, models);
+      el("button", { class: "btn line", type: "button", onClick: find }, say.local.find),
+      status,
+      models,
+    );
   }
 
   function bySigningIn(providers) {
     const status = el("p", { class: "t-label", role: "status" });
     const start = { otari: () => agents.keys.connectOtari(), openrouter: () => agents.keys.connectOpenRouter() };
-    return part(say.signIn.title, say.signIn.about, el("div", { class: "row" },
-      providers.map(({ id, name }) => el("button", { class: "btn line", type: "button", onClick: () => attempt(status, start[id]) }, say.signIn.use(name)))), status);
+    return part(
+      say.signIn.title,
+      say.signIn.about,
+      el(
+        "div",
+        { class: "row" },
+        providers.map(({ id, name }) =>
+          el(
+            "button",
+            { class: "btn line", type: "button", onClick: () => attempt(status, start[id]) },
+            say.signIn.use(name),
+          ),
+        ),
+      ),
+      status,
+    );
   }
 
   /** Says which AI is on. Only this changes while the panel is open, and it never touches a form. */
   function state() {
-    const { mode, isUsedUp } = agents, own = agents.keys.current, isFree = !own && (mode === "free" || isUsedUp);
+    const { mode, isUsedUp } = agents,
+      own = agents.keys.current,
+      isFree = !own && (mode === "free" || isUsedUp);
     now.hidden = !own && (mode === "free" || coming); // its own part says so
-    fill(now, own ? [which, el("button", { class: "words", type: "button", onClick: () => {
-      leaveTheAi();
-      tell(say.ended(own));
-      state();
-      sheet.title.focus(); // this button is gone
-    } }, say.stop)] : say.now.none);
+    fill(
+      now,
+      own
+        ? [
+            which,
+            el(
+              "button",
+              {
+                class: "words",
+                type: "button",
+                onClick: () => {
+                  leaveTheAi();
+                  tell(say.ended(own));
+                  state();
+                  sheet.title.focus(); // this button is gone
+                },
+              },
+              say.stop,
+            ),
+          ]
+        : say.now.none,
+    );
     free.hidden = !coming && !agents.manifest?.llm_router?.publisher_funded;
     fill(about, isFree ? which : say.free.about);
     const label = isUsedUp ? own && say.free.empty : mode === "free" ? say.free.on : coming && say.wait;
-    fill(allowance, label ? el("p", { class: "t-label" }, label) : !isUsedUp && el("button", { class: "btn", type: "button", onClick: () => leave({ off: false }) }, say.free.use));
+    fill(
+      allowance,
+      label
+        ? el("p", { class: "t-label" }, label)
+        : !isUsedUp &&
+            el("button", { class: "btn", type: "button", onClick: () => leave({ off: false }) }, say.free.use),
+    );
     fill(without, rest || mode === "none" ? say.without : say.tapping);
     fill(which, own ? say.done(own) : say.free.about);
     if (own || isFree) tellWhich();
   }
-  const about = el("p"), free = part(say.free.title, null, about, allowance);
+  const about = el("p"),
+    free = part(say.free.title, null, about, allowance);
 
   let latest = 0;
   /** Which AI it is, who pays for it and what this visit has taken. How much is left for today comes later, from our relay. */
@@ -257,7 +434,9 @@ export function mountSetup(button, { agents, words = {}, tell = () => {}, rest =
       const said = await agents.aboutTheAi(spokenNow().code, { left, now: true }).catch(() => null);
       if (!said || mine !== latest) return; // what stands there is true, too
       // The words can take more lines than before. What has the focus below them stays in sight.
-      const at = document.activeElement, { top, bottom } = at.getBoundingClientRect(), wasInSight = parts.contains(at) && top >= 0 && bottom <= innerHeight;
+      const at = document.activeElement,
+        { top, bottom } = at.getBoundingClientRect(),
+        wasInSight = parts.contains(at) && top >= 0 && bottom <= innerHeight;
       fill(which, said);
       if (wasInSight) at.scrollIntoView({ block: "nearest", behavior: "instant" });
     }
@@ -270,15 +449,27 @@ export function mountSetup(button, { agents, words = {}, tell = () => {}, rest =
     const wait = el("p", { class: "t-label" }, say.wait);
     fill(parts, wait);
     read(say.wait, () => wait.isConnected);
-    building = Promise.all([agents.keys.providers(), import("../agents/which-ai.js")]).then(([providers, { MODELS }]) => {
-      const canSignIn = providers.filter(({ signIn }) => signIn);
-      fill(parts, free, canSignIn.length > 0 && bySigningIn(canSignIn), byKey(providers.filter(({ local }) => !local), MODELS), onComputer(providers.filter(({ local }) => local)),
-        el("section", { class: "rule" }, without));
-    }, () => {
-      building = null; // the next opening tries again
-      fill(parts, el("p", { class: "t-label" }, NOT_LOADED));
-      read(NOT_LOADED);
-    });
+    building = Promise.all([agents.keys.providers(), import("../agents/which-ai.js")]).then(
+      ([providers, { MODELS }]) => {
+        const canSignIn = providers.filter(({ signIn }) => signIn);
+        fill(
+          parts,
+          free,
+          canSignIn.length > 0 && bySigningIn(canSignIn),
+          byKey(
+            providers.filter(({ local }) => !local),
+            MODELS,
+          ),
+          onComputer(providers.filter(({ local }) => local)),
+          el("section", { class: "rule" }, without),
+        );
+      },
+      () => {
+        building = null; // the next opening tries again
+        fill(parts, el("p", { class: "t-label" }, NOT_LOADED));
+        read(NOT_LOADED);
+      },
+    );
   }
 
   const name = () => {
@@ -307,7 +498,9 @@ export function mountSetup(button, { agents, words = {}, tell = () => {}, rest =
     name();
     if (sheet.element.open) state();
   });
-  agents.on("answered", () => { if (sheet.element.open) tellWhich(); });
+  agents.on("answered", () => {
+    if (sheet.element.open) tellWhich();
+  });
   name();
   return { open };
 }

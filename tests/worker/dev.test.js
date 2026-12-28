@@ -21,24 +21,47 @@ after(() => {
   }
 });
 
-const send = (path, options) => request({ host: "127.0.0.1", port: relay.address().port, path, signal: AbortSignal.timeout(5000), ...options });
+const send = (path, options) =>
+  request({ host: "127.0.0.1", port: relay.address().port, path, signal: AbortSignal.timeout(5000), ...options });
 
 test("a request that no browser can send is refused, and the relay goes on", async () => {
-  const statusOf = (path, method) => new Promise((resolve, reject) => {
-    send(path, { method }).on("response", (response) => resolve(response.resume().statusCode)).on("error", reject).end();
-  });
+  const statusOf = (path, method) =>
+    new Promise((resolve, reject) => {
+      send(path, { method })
+        .on("response", (response) => resolve(response.resume().statusCode))
+        .on("error", reject)
+        .end();
+    });
   assert.equal(await statusOf("//", "GET"), 400);
   assert.equal(await statusOf("/health", "TRACE"), 400);
   assert.equal(await statusOf("/health", "GET"), 200);
 });
 
 test("a visitor who leaves before the first word stops the model, too", async () => {
-  const asked = new Promise((resolve) => { answer = resolve; });
-  const visitor = send("/v1/chat/completions", { method: "POST", headers: { "Content-Type": "application/json", Origin: ORIGIN } });
+  const asked = new Promise((resolve) => {
+    answer = resolve;
+  });
+  const visitor = send("/v1/chat/completions", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Origin: ORIGIN },
+  });
   visitor.on("error", () => {}).end(JSON.stringify(ask()));
-  const reply = await asked, closed = new Promise((resolve) => { reply.on("close", () => resolve("the model may stop")); });
+  const reply = await asked,
+    closed = new Promise((resolve) => {
+      reply.on("close", () => resolve("the model may stop"));
+    });
   visitor.destroy();
-  await new Promise((resolve) => { setTimeout(resolve, 100); }); // the relay hears of it
+  await new Promise((resolve) => {
+    setTimeout(resolve, 100);
+  }); // the relay hears of it
   reply.write('data: {"choices":[{"delta":{"content":"Well"}}]}\n\n'); // and nothing after it
-  assert.equal(await Promise.race([closed, new Promise((resolve) => { setTimeout(resolve, 2000, "the model has to go on"); })]), "the model may stop");
+  assert.equal(
+    await Promise.race([
+      closed,
+      new Promise((resolve) => {
+        setTimeout(resolve, 2000, "the model has to go on");
+      }),
+    ]),
+    "the model may stop",
+  );
 });

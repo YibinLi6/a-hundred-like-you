@@ -24,12 +24,16 @@ ${ways.map((way) => `- ${way}`).join("\n")}`;
 
 /** Which desks are in one list and not in the other, by their codes. */
 export function changedDesks(last, now) {
-  const missingIn = (other) => ({ code }) => other.desks.every((desk) => folderOf(desk.code) !== folderOf(code));
+  const missingIn =
+    (other) =>
+    ({ code }) =>
+      other.desks.every((desk) => folderOf(desk.code) !== folderOf(code));
   return { joined: now.desks.filter(missingIn(last)), gone: last.desks.filter(missingIn(now)) };
 }
 
 /** The same in words, or "" if the desks are the same ones. */
 export function aboutDesks({ joined, gone }) {
-  const named = (what, desks) => (desks.length === 0 ? [] : [`${what}: ${listed(desks.map(({ name, code }) => `${name} (${code})`))}.`]);
+  const named = (what, desks) =>
+    desks.length === 0 ? [] : [`${what}: ${listed(desks.map(({ name, code }) => `${name} (${code})`))}.`];
   return [...named("New in the list", joined), ...named("Not in the list any more", gone)].join(" ");
 }

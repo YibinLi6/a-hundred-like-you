@@ -20,9 +20,8 @@ async function region(codes) {
   return desks;
 }
 
-const hidden = async (desk, desks, counts, question = "kneel", edition = EDITION) => (
-  hide(counts, desk.code, await secretsWith(desk, desks), edition, question)
-);
+const hidden = async (desk, desks, counts, question = "kneel", edition = EDITION) =>
+  hide(counts, desk.code, await secretsWith(desk, desks), edition, question);
 
 /** The public key as raw bytes needs a few fixed bytes in front before Node reads it. */
 const P256_HEADER = Buffer.from("3059301306072a8648ce3d020106082a8648ce3d030107034200", "hex");
@@ -32,7 +31,11 @@ function hiddenAgain(me, desks, counts, question) {
   for (const other of desks.filter(({ code }) => code !== me.code)) {
     const secret = diffieHellman({
       privateKey: createPrivateKey({ key: Buffer.from(me.private, "base64url"), format: "der", type: "pkcs8" }),
-      publicKey: createPublicKey({ key: Buffer.concat([P256_HEADER, Buffer.from(other.agree, "base64url")]), format: "der", type: "spki" }),
+      publicKey: createPublicKey({
+        key: Buffer.concat([P256_HEADER, Buffer.from(other.agree, "base64url")]),
+        format: "der",
+        type: "spki",
+      }),
     });
     const [first, second] = me.code < other.code ? [me.code, other.code] : [other.code, me.code];
     const info = `outcome-desk/1|hide|${EDITION.roster}|${question}|${first}|${second}`;
@@ -49,7 +52,8 @@ function hiddenAgain(me, desks, counts, question) {
 test("the hiding is what the README describes, by a second version of it", async () => {
   const desks = await region(["RNQ", "B3W", "NT304", "RRJ"]);
   const counts = Array.from({ length: 270 }, () => randomInt(0, 400));
-  for (const desk of desks) assert.deepEqual([...await hidden(desk, desks, counts)], hiddenAgain(desk, desks, counts, "kneel"));
+  for (const desk of desks)
+    assert.deepEqual([...(await hidden(desk, desks, counts))], hiddenAgain(desk, desks, counts, "kneel"));
 });
 
 test("added up over all desks, exactly the counts are left", async () => {
@@ -70,7 +74,10 @@ test("no two questions, editions or lists of desks share random numbers", async 
   const runs = [
     await hidden(desks[0], desks, nothing),
     await hidden(desks[0], desks, nothing, "walk"),
-    await hidden(desks[0], desks, nothing, "kneel", { ...EDITION, epoch: "2027-autumn.00112233445566778899aabbccddeeff" }),
+    await hidden(desks[0], desks, nothing, "kneel", {
+      ...EDITION,
+      epoch: "2027-autumn.00112233445566778899aabbccddeeff",
+    }),
     await hidden(desks[0], desks, nothing, "kneel", { ...EDITION, roster: "cd".repeat(32) }),
   ];
   for (let a = 0; a < runs.length; a += 1) {
@@ -96,19 +103,28 @@ test("a cell just below zero, as noise makes it, is read as negative", () => {
 
 test("the desks' shares of noise add up to what was agreed", async () => {
   const cells = 4000;
-  for (const [amount, desks] of [[5, 3], [10, 12], [20, 49]]) {
+  for (const [amount, desks] of [
+    [5, 3],
+    [10, 12],
+    [20, 49],
+  ]) {
     const total = new Array(cells).fill(0);
     let first;
     for (let desk = 0; desk < desks; desk += 1) {
       const secret = new Uint8Array(32).fill(desk + 1); // fixed, so that this test never fails by bad luck
       const share = await noiseShare(amount, desks, secret, EDITION, "kneel", cells);
       first ??= share;
-      share.forEach((people, cell) => { total[cell] += people; });
+      share.forEach((people, cell) => {
+        total[cell] += people;
+      });
     }
     const spread = (numbers) => Math.sqrt(numbers.reduce((sum, number) => sum + number ** 2, 0) / cells);
     assert.ok(Math.abs(spread(total) / amount - 1) < 0.05, `agreed ${amount}, got ${spread(total)}`);
     assert.ok(Math.abs(spread(first) / (amount / Math.sqrt(desks)) - 1) < 0.08, "one desk adds only its part");
-    assert.ok(Math.abs(total.reduce((sum, people) => sum + people, 0) / cells) < amount / 15, "as many too many as too few");
+    assert.ok(
+      Math.abs(total.reduce((sum, people) => sum + people, 0) / cells) < amount / 15,
+      "as many too many as too few",
+    );
   }
 });
 
@@ -117,7 +133,11 @@ test("noise is the same for the same table and different for any other", async (
   const share = (edition, question) => noiseShare(10, 5, secret, edition, question, 300);
   const kneel = await share(EDITION, "kneel");
   assert.deepEqual(await share(EDITION, "kneel"), kneel);
-  for (const other of [await share(EDITION, "walk"), await share({ ...EDITION, epoch: "x" }, "kneel"), await share({ ...EDITION, roster: "x" }, "kneel")]) {
+  for (const other of [
+    await share(EDITION, "walk"),
+    await share({ ...EDITION, epoch: "x" }, "kneel"),
+    await share({ ...EDITION, roster: "x" }, "kneel"),
+  ]) {
     assert.notDeepEqual(other, kneel);
   }
 });
@@ -131,5 +151,8 @@ test("a signature covers every word, and fits one key only", async () => {
   assert.equal(await signatureFits({ ...statement, more: 1 }, mine.sign.public), false);
   assert.equal(await signatureFits({ ...statement, signature: "not one" }, mine.sign.public), false);
   assert.equal(await signatureFits({ code: "NORTH" }, mine.sign.public), false);
-  assert.match(await fingerprint({ agree: mine.agree.public, sign: mine.sign.public }), /^([0-9a-f]{4} ){4}[0-9a-f]{4}$/);
+  assert.match(
+    await fingerprint({ agree: mine.agree.public, sign: mine.sign.public }),
+    /^([0-9a-f]{4} ){4}[0-9a-f]{4}$/,
+  );
 });

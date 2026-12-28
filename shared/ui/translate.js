@@ -15,7 +15,9 @@ let spoken = ENGLISH;
 const GAP = /\{(\d+)\}/;
 
 /** From now on every sentence is said in this language. Without one it is English again. */
-export const speak = (language = ENGLISH) => { spoken = language; };
+export const speak = (language = ENGLISH) => {
+  spoken = language;
+};
 
 /** The language the page speaks, with everything that its file has. */
 export const spokenNow = () => spoken;
@@ -48,11 +50,12 @@ export class Sentence {
 
   /** The same with its texts changed: change(text, i, language). The one with i = 0 is what it begins with. */
   changed(change) {
-    const through = (pieces, language, before = 0) => pieces.map((piece, i) => {
-      if (typeof piece === "string") return change(piece, before + i, language);
-      if (isEnglish(piece)) return { ...piece, pieces: through(piece.pieces, ENGLISH, before + i) };
-      return isMarked(piece) ? { ...piece, text: change(piece.text, before + i, language) } : piece;
-    });
+    const through = (pieces, language, before = 0) =>
+      pieces.map((piece, i) => {
+        if (typeof piece === "string") return change(piece, before + i, language);
+        if (isEnglish(piece)) return { ...piece, pieces: through(piece.pieces, ENGLISH, before + i) };
+        return isMarked(piece) ? { ...piece, text: change(piece.text, before + i, language) } : piece;
+      });
     return new Sentence((language) => through(this.say(language), language));
   }
 
@@ -85,13 +88,15 @@ export const original = (sentence) => new Sentence(() => [{ lang: ENGLISH.code, 
 export const asItIs = (sentence) => sentence;
 
 /** The same, but all of it in English as soon as a part of it is: "One small trial, 60 people". */
-export const whole = (sentence) => new Sentence((language) => {
-  const pieces = sentence.say(language);
-  return pieces.some(isEnglish) ? [{ lang: ENGLISH.code, pieces: sentence.say(ENGLISH) }] : pieces;
-});
+export const whole = (sentence) =>
+  new Sentence((language) => {
+    const pieces = sentence.say(language);
+    return pieces.some(isEnglish) ? [{ lang: ENGLISH.code, pieces: sentence.say(ENGLISH) }] : pieces;
+  });
 
 /** A text that can be one of the page's sentences, or somebody's own words, which stay as they are. */
-export const ours = (text) => new Sentence((language) => (Object.hasOwn(language.sentences, plain(text)) ? t(text).say(language) : [text]));
+export const ours = (text) =>
+  new Sentence((language) => (Object.hasOwn(language.sentences, plain(text)) ? t(text).say(language) : [text]));
 
 /** Whether an English text can be said in the language that the page speaks now. */
 export const canSay = (text) => spoken === ENGLISH || Object.hasOwn(spoken.sentences, plain(text));
@@ -100,7 +105,9 @@ export const canSay = (text) => spoken === ENGLISH || Object.hasOwn(spoken.sente
 export function list(items, type = "conjunction") {
   return new Sentence((language) => {
     const parts = new Intl.ListFormat(language.region, { type }).formatToParts(items.map((_, i) => String(i)));
-    return joined(parts.flatMap(({ type: what, value }) => (what === "element" ? inGap(items[value], language) : value)));
+    return joined(
+      parts.flatMap(({ type: what, value }) => (what === "element" ? inGap(items[value], language) : value)),
+    );
   });
 }
 
@@ -108,7 +115,10 @@ export function list(items, type = "conjunction") {
 export const moment = (date, how) => new Sentence(({ region }) => [new Intl.DateTimeFormat(region, how).format(date)]);
 
 /** A number with so many digits behind the point: "1.50". */
-export const decimal = (number, digits) => new Sentence(({ region }) => [number.toLocaleString(region, { minimumFractionDigits: digits, maximumFractionDigits: digits })]);
+export const decimal = (number, digits) =>
+  new Sentence(({ region }) => [
+    number.toLocaleString(region, { minimumFractionDigits: digits, maximumFractionDigits: digits }),
+  ]);
 
 /** What stands between two sentences. Languages that are written without spaces have "" for it, as `between`. */
 export const SPACE = new Sentence(({ between = " " }) => [between]);
@@ -117,23 +127,30 @@ export const SPACE = new Sentence(({ between = " " }) => [between]);
 export const COMMA = t(", ");
 
 /** Sentences that stand one after the other. What is empty is left out. */
-export const together = (...sentences) => beside(...sentences.filter(Boolean).flatMap((one, i) => (i > 0 ? [SPACE, one] : one)));
+export const together = (...sentences) =>
+  beside(...sentences.filter(Boolean).flatMap((one, i) => (i > 0 ? [SPACE, one] : one)));
 
 /** Texts and sentences right beside each other, as one. */
 export const beside = (...texts) => new Sentence((language) => joined(texts.flatMap((one) => inGap(one, language))));
 
 /** With a capital first letter. */
-export const capital = (sentence) => sentence.changed((text, i, { region }) => (i === 0 ? text.charAt(0).toLocaleUpperCase(region) + text.slice(1) : text));
+export const capital = (sentence) =>
+  sentence.changed((text, i, { region }) =>
+    i === 0 ? text.charAt(0).toLocaleUpperCase(region) + text.slice(1) : text,
+  );
 
 /** The same with every text in it changed, whether it is one, a list or an object with some in it. A text is a string or a sentence. */
 export function everyText(said, change) {
   if (typeof said === "string" || said instanceof Sentence) return change(said);
   if (Array.isArray(said)) return said.map((one) => everyText(one, change));
-  return said && typeof said === "object" ? Object.fromEntries(Object.entries(said).map(([name, one]) => [name, everyText(one, change)])) : said;
+  return said && typeof said === "object"
+    ? Object.fromEntries(Object.entries(said).map(([name, one]) => [name, everyText(one, change)]))
+    : said;
 }
 
 /** The same as plain English text, for whoever isn't a visitor: an agent, another website, a test. */
-export const inEnglish = (said) => everyText(said, (text) => (text instanceof Sentence ? textOf(text.say(ENGLISH)) : text));
+export const inEnglish = (said) =>
+  everyText(said, (text) => (text instanceof Sentence ? textOf(text.say(ENGLISH)) : text));
 
 /** The English pieces of one sentence. */
 export const piecesInEnglish = (sentence) => sentence.say(ENGLISH);
@@ -151,7 +168,11 @@ function wordsFor(english, gaps, language) {
   if (language === ENGLISH) return english;
   const words = language.sentences[plain(english)] ?? (/\p{L}/u.test(english) ? undefined : english);
   if (typeof words !== "object") return words;
-  const names = gaps.map((gap) => gap?.text ?? gap).flatMap((gap) => (typeof gap === "number" ? [String(gap), new Intl.PluralRules(language.region).select(gap)] : inEnglish(gap)));
+  const names = gaps
+    .map((gap) => gap?.text ?? gap)
+    .flatMap((gap) =>
+      typeof gap === "number" ? [String(gap), new Intl.PluralRules(language.region).select(gap)] : inEnglish(gap),
+    );
   return words[names.find((name) => Object.hasOwn(words, name)) ?? "other"];
 }
 
@@ -166,7 +187,12 @@ const isMarked = (piece) => piece?.text !== undefined && !piece.nodeType;
 /** What stands in the middle of another language in English, because there is no line for it. */
 const isEnglish = (piece) => piece?.pieces !== undefined;
 
-const textOf = (pieces) => pieces.map((piece) => (typeof piece === "string" ? piece : piece.pieces ? textOf(piece.pieces) : piece.text ?? piece.textContent)).join("");
+const textOf = (pieces) =>
+  pieces
+    .map((piece) =>
+      typeof piece === "string" ? piece : piece.pieces ? textOf(piece.pieces) : (piece.text ?? piece.textContent),
+    )
+    .join("");
 
 /** Neighbouring strings put together, and what is in the same other language. */
 function joined(pieces) {
@@ -174,7 +200,8 @@ function joined(pieces) {
   for (const piece of pieces) {
     const last = all.at(-1);
     if (typeof piece === "string" && typeof last === "string") all.push(all.pop() + piece);
-    else if (piece.pieces && last?.pieces && piece.lang === last.lang) all.push({ ...all.pop(), pieces: joined([...last.pieces, ...piece.pieces]) });
+    else if (piece.pieces && last?.pieces && piece.lang === last.lang)
+      all.push({ ...all.pop(), pieces: joined([...last.pieces, ...piece.pieces]) });
     else if (piece !== "") all.push(piece);
   }
   return all;

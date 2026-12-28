@@ -5,9 +5,15 @@ import { langOf, t } from "../../ui/translate.js";
 import { widestIn } from "./widest.js";
 
 /** The largest letters for a text of up to so many characters. */
-const LOOKS = [[70, "t-poster"], [150, "t-title"], [260, "t-say"], [500, "t-head"], [Infinity, "t-sub"]];
+const LOOKS = [
+  [70, "t-poster"],
+  [150, "t-title"],
+  [260, "t-say"],
+  [500, "t-head"],
+  [Infinity, "t-sub"],
+];
 /** The crowd keeps at least this share of the height below the page's name, or nobody seems to listen. */
-const LISTENERS = .4;
+const LISTENERS = 0.4;
 /** Not the end of a sentence, whatever comes next. */
 const TITLES = /(?:^|\s)(?:Dr|Dra|Mr|Mrs|Ms|Mx|Prof|St|Sr|Sra|Hr|Fr|Mme)\.\s*$/;
 /** The signs of these languages are higher than Latin letters, so their lines stand further apart. */
@@ -31,7 +37,8 @@ export function listening(page) {
 
   /** The share of the first look, below the page's name, that people have. */
   function listeners() {
-    const from = title.getBoundingClientRect().top, { top, bottom } = stand.getBoundingClientRect();
+    const from = title.getBoundingClientRect().top,
+      { top, bottom } = stand.getBoundingClientRect();
     const end = Math.min(innerHeight, document.getElementById("guide").getBoundingClientRect().top);
     return (Math.min(bottom, end) - top) / (end - from);
   }
@@ -45,14 +52,23 @@ export function listening(page) {
       for (const lines of [sentences, [words]]) {
         title.className = look;
         title.classList.toggle("high", HIGH.test(words));
-        fill(title, el("q", { lang: langOf(words), style: { "--widest": widestIn(words) } }, lines.map((line) => el("span", {}, line))));
+        fill(
+          title,
+          el(
+            "q",
+            { lang: langOf(words), style: { "--widest": widestIn(words) } },
+            lines.map((line) => el("span", {}, line)),
+          ),
+        );
         if (listeners() >= LISTENERS) return;
       }
     }
   }
 
   // Somebody can turn their phone while the AI reads.
-  addEventListener("resize", () => { if (!section.hidden && innerWidth !== wide) write(page.hearing); });
+  addEventListener("resize", () => {
+    if (!section.hidden && innerWidth !== wide) write(page.hearing);
+  });
 
   return {
     section,
@@ -64,7 +80,9 @@ export function listening(page) {
       page.stage.arrive();
       page.stage.stand(stand);
       // The guide's bar says at the same time who is reading, and that can take another line from the people.
-      requestAnimationFrame(() => { if (!section.hidden) write(words); });
+      requestAnimationFrame(() => {
+        if (!section.hidden) write(words);
+      });
     },
   };
 }

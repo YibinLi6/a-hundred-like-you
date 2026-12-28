@@ -16,6 +16,7 @@
     "check": "node tools/check-sites.mjs",
     "pictures": "node tools/pictures.mjs",
     "deploy": "node tools/deploy.mjs",
+    "layout": "npx --yes prettier@3.10.3 --write --log-level warn \"**/*.{js,mjs}\"",
     "pretest": "node tests/needs.mjs",
     "test": "node --test \"tests/**/*.test.{js,mjs}\"",
     "posttest": "node tests/needs.mjs"

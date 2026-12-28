@@ -4,7 +4,8 @@
  * Cuts a text behind every space. Chinese has none: there it can end behind any sign, but no line begins with
  * a comma, a full stop or a closing mark.
  */
-export const piecesOf = (text) => text.split(/(?<=\s)|(?<=[\p{Script=Han}，、；：）”])(?=[\p{Script=Han}（“])|(?<=[。！？][”’）]*)(?![”’）])/u);
+export const piecesOf = (text) =>
+  text.split(/(?<=\s)|(?<=[\p{Script=Han}，、；：）”])(?=[\p{Script=Han}（“])|(?<=[。！？][”’）]*)(?![”’）])/u);
 
 export const endsSentence = (piece) => /[.!?]["”’)]*\s$|[。！？][”’）]*$/.test(piece);
 
@@ -23,8 +24,10 @@ const endsClause = (piece) => /[,;:][“”’»)]*\s$|[“”»)]\s$|[，；：
  */
 export function cutAt(pieces, most, mayGrow = () => false) {
   const ends = pieces.flatMap((piece, i) => (endsSentence(piece) ? [i + 1] : []));
-  const whole = ends.findLast((end) => end <= most) ?? 0, next = ends.find((end) => end > most) ?? pieces.length;
-  const length = (count) => pieces.slice(0, count).join("").length, isEnough = (count) => count > 0 && length(count) * 2 >= length(most);
+  const whole = ends.findLast((end) => end <= most) ?? 0,
+    next = ends.find((end) => end > most) ?? pieces.length;
+  const length = (count) => pieces.slice(0, count).join("").length,
+    isEnough = (count) => count > 0 && length(count) * 2 >= length(most);
   if (isEnough(whole)) return whole;
   if (mayGrow(next)) return next;
   const clause = pieces.slice(0, most).findLastIndex(endsClause) + 1;

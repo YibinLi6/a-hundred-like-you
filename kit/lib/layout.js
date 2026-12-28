@@ -9,7 +9,13 @@ export function layoutOf(catalogue, question) {
   const levels = question.levels;
   const size = traits.reduce((cells, trait) => cells * trait.bins.length, levels.length);
   const positions = (list) => list.map((level) => levels.indexOf(level));
-  return { traits, levels, counted: positions(question.counted), others: othersOf(question).map((group) => positions(group.levels)), size };
+  return {
+    traits,
+    levels,
+    counted: positions(question.counted),
+    others: othersOf(question).map((group) => positions(group.levels)),
+    size,
+  };
 }
 
 /**

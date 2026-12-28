@@ -1,10 +1,14 @@
 // How people ask in English to have the figure on the page counted again for others. ../asks.js says what the lines are
 // for, and shared/agents/phrases.js how they are written.
 
-const DIFFERS = "different/differently/differ/differs/difference/better/worse/worst/best/lower/low/higher/high/harder/easier/less/more/fewer/smaller/well/bad/badly/poorly/same/likely/often/behind";
-const TENS = { fort: 4, fift: 5, sixt: 6, sevent: 7, eight: 8, ninet: 9 }, ONES = ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
-const THEM = "people/those/others/patients/men/women/man/woman/person/folk/folks/someone/somebody/anyone/anybody/one/ones/everyone";
-const ILLNESS = "diabetes/diabetic/illness/illnesses/condition/conditions/disease/diseases/asthma/asthmatic/copd/cancer/parkinsons/angina/comorbidities/arthritis";
+const DIFFERS =
+  "different/differently/differ/differs/difference/better/worse/worst/best/lower/low/higher/high/harder/easier/less/more/fewer/smaller/well/bad/badly/poorly/same/likely/often/behind";
+const TENS = { fort: 4, fift: 5, sixt: 6, sevent: 7, eight: 8, ninet: 9 },
+  ONES = ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
+const THEM =
+  "people/those/others/patients/men/women/man/woman/person/folk/folks/someone/somebody/anyone/anybody/one/ones/everyone";
+const ILLNESS =
+  "diabetes/diabetic/illness/illnesses/condition/conditions/disease/diseases/asthma/asthmatic/copd/cancer/parkinsons/angina/comorbidities/arthritis";
 const AID = "stick/sticks/cane/walker/frame/zimmer/wheelchair/crutch/crutches";
 
 export default {
@@ -39,7 +43,8 @@ export default {
       where does/did/do … difference/differences/gap/number/figure come/comes from | reason/reasons for/behind/why the/this/that/my/it/such/so/mine/its … low/lower/difference/figure/number/gap/result/small/few/less | the reason for it/that/this
       what is/s it about me/us/her/him | whats it about me/us/her/him | what … about me … makes/make/made/different/lower/worse | what … counts/count/goes/works/speaks/going against me/us/her/him/them | what … wrong with me/us/her/him | what have/did i … done/do wrong
       what/whats … brings/bring/brought/bringing/pulls/pull/pulled/pulling/drags/drag/dragging/keeps/makes/make/made/puts … down/lower/low/worse | what lowers/lowered`,
-  aboutIt: "that/thats/it/its/this/so/only/just … low/lower/less/few/fewer/little/bad/awful/worse/terrible/different/much | than everyone/others/most",
+  aboutIt:
+    "that/thats/it/its/this/so/only/just … low/lower/less/few/fewer/little/bad/awful/worse/terrible/different/much | than everyone/others/most",
   whyAlone: `is/was it/that/this my/our/her/his own fault | is/was it/that/this my/our/her/his fault | did/have i/we/she/he do/done something/anything wrong | what did/have i/we/she/he do/done wrong | am i to blame
       why | why me | why us | why so | how come | why is that/it/this | why that/this | why is that so | why the difference | why such a difference | whats the reason | what is the reason | what are the reasons | any idea why
       why so few/low/little/bad/poor/small | how so | for what reason | what does that come from | where does that come from | but why | explain that/it/this/please | explain | how is that possible | how can that be | what explains that/it/this`,
@@ -59,7 +64,8 @@ export default {
   hopelessAlone: `i/we/she/he/they wont/cant be able to | i/we/she/he/they wont/cant be able to do it/that | i/we/she/he/they will not be able to
       whats the point/use | what is the point/use | is there any/even/a/still point | is there still any point | no chance | no hope | hopeless | pointless | too late | is it too late | is it too late for me/us/him/her | too late for me/us/him/her
       its a no | thats a no | it wont work | it doesnt work | it is not/isnt/not for me | i give up | not worth it | that settles it | forget it | thats it for me`,
-  notHopeless: "afraid/scared/frightened/worried/exercise/exercises/physio/wake/anaesthetic/alive/living/gp/doctor/ringing/calling/allotment/heart/ring/call/tablets/diet",
+  notHopeless:
+    "afraid/scared/frightened/worried/exercise/exercises/physio/wake/anaesthetic/alive/living/gp/doctor/ringing/calling/allotment/heart/ring/call/tablets/diet",
 
   // How somebody asks whether something about them, @self, has to do with the figure
   frames: `because/cause/cos/coz/cuz/since/as … @self | due/owing to … @self | down to … @self | fault … @self | on account of … @self | to do with … @self | blame … @self | thanks to … @self | is/are … @self to blame
@@ -69,9 +75,12 @@ export default {
       if/unless/suppose/supposing/assuming/imagine … @self | had i/he/she/we … @self | without … @self | as/being/for/of/among/with/like a/an/someone/somebody/anyone … @self | with/for/at/by/given/despite my/his/her/our/their/this/that/the/such … @self
       compare/compared/against/versus/vs/than … @self | how/what about/with/for … @self | hows/whats it/that … @self
       ${DIFFERS} for/with/at/when/if/because/in/among/without/after … @self`,
-  small: "just/only/all/really/maybe/perhaps/down/to/because/cos/of/the/my/his/her/a/that/simply/also/about/partly/mainly/not/i/im/am/being/having/be",
-  because: "because/cause/cos/coz/cuz/due/owing/fault/blame/reason/why/caused/causes/thanks | down to | account of | to do with | is/was/isnt/wasnt it/that/this my/the | is/was/isnt/wasnt it/that/this just/only/all/really my/the | could/might/must it/that/this be my/the",
-  whatIf: "if i/id/im/my/we/he/she/hed/shed | would it/that/things/i … better/different/higher/help/change | had i/he/she | unless/suppose/supposing/imagine",
+  small:
+    "just/only/all/really/maybe/perhaps/down/to/because/cos/of/the/my/his/her/a/that/simply/also/about/partly/mainly/not/i/im/am/being/having/be",
+  because:
+    "because/cause/cos/coz/cuz/due/owing/fault/blame/reason/why/caused/causes/thanks | down to | account of | to do with | is/was/isnt/wasnt it/that/this my/the | is/was/isnt/wasnt it/that/this just/only/all/really my/the | could/might/must it/that/this be my/the",
+  whatIf:
+    "if i/id/im/my/we/he/she/hed/shed | would it/that/things/i … better/different/higher/help/change | had i/he/she | unless/suppose/supposing/imagine",
   matterAlone: `does/do/did/would/will/could/doesnt/didnt that/it/this … matter/count/affect/change/influence … | does/would/will that/it/this make/have … difference/worse/effect | is/was/could/isnt that/it/this … why/problem/reason/bad/important/cause/disadvantage | what about that | is that/it true/right/so
       does that/it matter | matters | does that/it count against me | is that why | is that a problem | would that be different/better/worse | is it different/better/worse then/for me`,
 
@@ -82,7 +91,8 @@ export default {
       self: "a woman/man/female/male/lady/bloke/girl/boy | female/male | my gender/sex | being/born … woman/man/girl/boy",
       alone: "@partner | man/woman | a man/woman",
       partner: "husband/wife/mum/dad/father/mother/brother/sister",
-      man: "men/man/males/male/gents/gentlemen/husband/husbands/blokes/bloke/lads/dad/father/brother/boy", woman: "women/woman/females/female/ladies/lady/lasses/wife/wives/mum/mother/sister/girl",
+      man: "men/man/males/male/gents/gentlemen/husband/husbands/blokes/bloke/lads/dad/father/brother/boy",
+      woman: "women/woman/females/female/ladies/lady/lasses/wife/wives/mum/mother/sister/girl",
     },
     disability: {
       they: `${THEM} with/without/on/in/using/needing … disability/disabilities/handicap/${AID} | disabled/handicapped ${THEM} | the disabled | ${THEM} … who/that is/are/arent/isnt/were/werent/was/wasnt/dont/have/has/walk/use/need … disability/disabled/handicapped/${AID}
@@ -111,7 +121,8 @@ export default {
       they: `leave/left it/this/things … too late/long | waited too long | ${THEM} … who/that … waited/wait/had/lived/suffered/came/come/left/been … long/longer/years/early/earlier/sooner/late/later/ages/quickly/decades | ${THEM} with years | ${THEM} who/that didnt wait | after/with twenty/ten/many/long/_ years of`,
       self: `had/have/has it/this/that/them/these … for … years/long/ages/decades | waited/waiting/wait/left/leaving/leave/put/putting/suffered/suffering/lived/living … long/longer/years/late/off/ages/decades | come/came/gone/went/had/have/done/been … sooner/earlier/late/later | for/after so long/many | done/had/come/came/gone … years ago
         how long i/ive/it/its/he/hes/she/shes/you/someone/somebody/theyve/people/one … had/has/have/been/waited/wait/waits/suffered/hurt/hurts/lasted/took/was/is | years earlier/sooner | so many years | all these/those years`,
-      yes: "so long | so many | years | longer | too late | decades | ages | late", no: "sooner/earlier/early | not … long | didnt/havent/hadnt wait/waited | short … time | quickly",
+      yes: "so long | so many | years | longer | too late | decades | ages | late",
+      no: "sooner/earlier/early | not … long | didnt/havent/hadnt wait/waited | short … time | quickly",
     },
     now: {
       they: `if/when they could/couldnt/cant/cannot … before/beforehand/at/now | who/that could/couldnt/can/cant/cannot/managed/were/was/had … before/beforehand/already | who/that started … worse/better/bad/badly/fit/fitter/off/low/lower/high/higher | who/that could/can/couldnt still/already/easily/hardly/barely/not | who/that couldnt/cant/cannot/still
@@ -122,35 +133,50 @@ export default {
         in better/worse/such … shape/state | not so/as/that … bad/far … | worse/better/fitter/weaker/stronger … before/beforehand/now/first | less/more/much pain … before/now | fitter`,
       alone: "before | beforehand | before the operation/op/surgery",
       0: "who/that/i could/can/still not | could/can not … before/beforehand/already/now/either/at | couldnt/cant/cannot … before/beforehand/already/now/either/anymore/at | who/that/still/i couldnt/cant/cannot | not … at all",
-      3: "could/can still … | still … little/bit | could/can … little/bit", 4: "could/can … easily | easily … before | no trouble/problem/difficulty … before",
+      3: "could/can still … | still … little/bit | could/can … little/bit",
+      4: "could/can … easily | easily … before | no trouble/problem/difficulty … before",
     },
     age: {
       they: `like me/us/her/him … but/only/just/who … younger/older/young/old | younger/older/elderly/old/young/oldest/youngest/aged people/ones/patients/men/women/person/man/woman/folk/folks/persons/ladies/gentlemen/age/ages/adults/generation/lot/groups/group | the elderly/old/young/younger/older/over/oldest/youngest/under/aged … people/ones/patients/men/women/@num | the elderly/old/young | pensioners/oaps/octogenarians
         ${THEM} … my/his/her/our/their/your/that/this/same/other/every/each/any age/ages | ${THEM} … over/under/aged/above/below/around/past/between/nearly/almost @num | in/into my/his/her/their/our/your/the … forties/fifties/sixties/seventies/eighties/nineties/50s/60s/70s/80s/90s | the … fifties/sixties/seventies/eighties/nineties/50s/60s/70s/80s/90s
         ${THEM} that/this/so/as/equally old/young | different/each/every/other/all/certain/various ages/age | by age | age group/groups/difference | @num year/years old/olds | at/for/in what age | how old were/was/are they/people/those/everyone/everybody/most | how old were/was/are the people/patients/others/hundred/ones`,
       self: "age/ages/old/older/oldest/younger/young/elderly/youth",
-      alone: "age/ages/younger/older | my/his/her/our/their/that/this age | the elderly/young/old | over/under/above/below/aged @num",
+      alone:
+        "age/ages/younger/older | my/his/her/our/their/that/this age | the elderly/young/old | over/under/above/below/aged @num",
     },
     unasked: {
       they: "overweight/obese/heavy/heavier/fat/slim/slimmer/thin/thinner/lighter people/ones/patients/men/women/person | smokers | drinkers",
       self: `weight/overweight/obese/obesity/fat/heavy/heavier/slimmer/thinner/lighter/bmi/smoke/smoked/smoker/smoking/cigarettes/alcohol/drink/drinking/drank | lost/lose/losing/shed/put/gain/gained … weight/pounds/stone/kilos | live/living/lived alone | on my own | my job/work/skin/race/colour/religion/income/money
         black/white/asian/poor/rich`,
       alone: "weight/smoking/smokers/obesity",
-      weight: "weight/overweight/obese/obesity/fat/heavy/heavier/slim/slimmer/thin/thinner/lighter/bmi/pounds/stone/kilos",
-      smoking: "smoke/smoked/smoker/smokers/smoking/cigarettes", drinking: "alcohol/drink/drinking/drank/drinkers", onTheirOwn: "alone | my own", job: "job/work/income/money/poor/rich", skin: "skin/race/colour/religion/black/white/asian",
+      weight:
+        "weight/overweight/obese/obesity/fat/heavy/heavier/slim/slimmer/thin/thinner/lighter/bmi/pounds/stone/kilos",
+      smoking: "smoke/smoked/smoker/smokers/smoking/cigarettes",
+      drinking: "alcohol/drink/drinking/drank/drinkers",
+      onTheirOwn: "alone | my own",
+      job: "job/work/income/money/poor/rich",
+      skin: "skin/race/colour/religion/black/white/asian",
     },
   },
   num: "4*/5*/6*/7*/8*/9*/10*/forty/fifty/sixty/seventy/eighty/ninety",
   tooOld: "too … old/young | old/young enough | @num too late/much",
-  tooOldFor: "too … old/young to/for/at", tooOldForIt: "too … old/young to/for it/this/that/the/a/an/surgery/have/benefit/recover/be | too … old/young to get a/it/one/the/this/my/done",
-  asksInside: "does it/that/this matter | figure/number/figures/numbers for | isnt it/that | innit | is it | am i | tell me | show me",
+  tooOldFor: "too … old/young to/for/at",
+  tooOldForIt:
+    "too … old/young to/for it/this/that/the/a/an/surgery/have/benefit/recover/be | too … old/young to get a/it/one/the/this/my/done",
+  asksInside:
+    "does it/that/this matter | figure/number/figures/numbers for | isnt it/that | innit | is it | am i | tell me | show me",
   // "im 82" "women over 80" "an 84 year old" "in her 80s". Not "82 rowan close", and not "over 80 steps"
   aged: /(?: (?:im|am|is|was|hes|shes|aged?|at|over|under|above|below|past|nearly|almost|about|around|(?:ill|hell|shell|theyll|i will|he will|she will|going to) be|being|turning|turned|older than|younger than)(?: age(?: of)?)?(?: the)?|(?<!\d) of) (\d\d)s?(?= (?:$|[/.]|years?|yrs?|yo|and|but|does|do|did|is|isnt|was|or|plus|now|too|with|what|how|who|can|could|people|women|men|patients|already|in|next|this|on|if|would|will|has|have|so|then|old|matter|make|change|by|when))| (\d\d) (?:(?:years?|yrs?) olds?|yo) | (?:people|patients|men|women|anyone|anybody|someone|somebody|those|everyone|others|folk|ones|man|woman|person) (?:who (?:is|are|was|were) )?(?:over|under|above|below|aged|past|around|of|nearly|almost) (\d\d) | (?:in|into) (?:my|his|her|their|our|your|the) (?:late |early |mid )?(\d0)s /,
   under: / (?:under|below) /,
   /** Ages in words, as figures: "eighty three" is "83", and "her eighties" are "her 80s". */
-  digits: (text) => text.replace(/(?<= )(fort|fift|sixt|sevent|eight|ninet)(?:ies|y(?:[ -](one|two|three|four|five|six|seven|eight|nine))?)(?= )/g, (all, tens, ones = "") => `${TENS[tens]}${ONES.indexOf(ones)}${all.endsWith("ies") ? "s" : ""}`),
+  digits: (text) =>
+    text.replace(
+      /(?<= )(fort|fift|sixt|sevent|eight|ninet)(?:ies|y(?:[ -](one|two|three|four|five|six|seven|eight|nine))?)(?= )/g,
+      (all, tens, ones = "") => `${TENS[tens]}${ONES.indexOf(ones)}${all.endsWith("ies") ? "s" : ""}`,
+    ),
   thatAge: "my/that/this/their/his/her age | that/this/so/as/equally old/young",
   stick: AID,
-  illness: "diabetes/diabetic/diabetics/heart/asthma/asthmatic/asthmatics/copd/cancer/stroke/parkinsons/angina/kidney/kidneys/liver/lungs/arthritis | blood pressure",
+  illness:
+    "diabetes/diabetic/diabetics/heart/asthma/asthmatic/asthmatics/copd/cancer/stroke/parkinsons/angina/kidney/kidneys/liver/lungs/arthritis | blood pressure",
   noGoal: `better/worse/best/worst/low/lower/lowest/high/higher/well/${AID}/anxious/depressed/healthy/healthier/health/play/help/weight | good/bad … before`,
 };

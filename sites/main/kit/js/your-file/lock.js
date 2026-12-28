@@ -35,7 +35,7 @@ export class Lock {
    * learn that a file holds Cyrillic letters, say. So all of them come first, whatever is in the file.
    */
   prepare() {
-    return this.#fonts ??= Promise.allSettled([...document.fonts].map((font) => font.load()));
+    return (this.#fonts ??= Promise.allSettled([...document.fonts].map((font) => font.load())));
   }
 
   /** Closes the lock and makes sure that it holds. Returns whether it does. */
@@ -58,7 +58,12 @@ export class Lock {
       this.#changed();
     });
     new PerformanceObserver((list) => {
-      this.#loaded.push(...list.getEntries().filter(({ startTime }) => startTime >= closed).map(({ name }) => name));
+      this.#loaded.push(
+        ...list
+          .getEntries()
+          .filter(({ startTime }) => startTime >= closed)
+          .map(({ name }) => name),
+      );
       this.#changed();
     }).observe({ type: "resource" });
     for (const kind of ["click", "auxclick"]) document.addEventListener(kind, (event) => this.#noteLink(event));
@@ -66,7 +71,8 @@ export class Lock {
 
   /** The rule binds the page, not its visitor. A link they follow does load something, so it is on the list. */
   #noteLink({ target, button }) {
-    const link = target.closest?.("a[href]"), RIGHT = 2;
+    const link = target.closest?.("a[href]"),
+      RIGHT = 2;
     if (!link || button === RIGHT || link.protocol === "blob:" || withoutPlace(link) === withoutPlace(location)) return;
     this.#followed.push(link.href);
     this.#changed();

@@ -60,7 +60,8 @@ export class AssistantMount {
       }
     }
     const decision = await answer;
-    if (!document.activeElement || document.activeElement === document.body) document.querySelector("#ns-input")?.focus();
+    if (!document.activeElement || document.activeElement === document.body)
+      document.querySelector("#ns-input")?.focus();
     return decision;
   }
 }

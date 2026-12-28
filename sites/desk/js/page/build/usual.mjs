@@ -30,16 +30,29 @@ export function countUsual(catalogue, notCompared) {
 }
 
 async function count(catalogue, notCompared) {
-  const sheets = await firstOperations(catalogue), codeOf = deskOf(catalogue);
+  const sheets = await firstOperations(catalogue),
+    codeOf = deskOf(catalogue);
   const desks = new Map([...peopleAt(catalogue, sheets)].map(([code, people]) => [code, { ...people, answers: {} }]));
   const own = new Map([...desks.keys()].map((code) => [code, sheets.map((sheet) => ({ ...sheet, rows: [] }))]));
   sheets.forEach((sheet, i) => sheet.rows.forEach((row) => own.get(codeOf(row, sheet))[i].rows.push(row)));
 
   const all = { figures: 0, outside: 0, byChance: 0 };
   for (const question of catalogue.questions) {
-    const tables = [...own].filter(([code]) => !leavesOut(question, code))
-      .map(([code, rows]) => [code, tally(catalogue, question, rows.filter(({ joint }) => joint === question.joint))]);
-    const layout = layoutOf(catalogue, question), shares = sharesShown(layout, tables.map(([, table]) => table));
+    const tables = [...own]
+      .filter(([code]) => !leavesOut(question, code))
+      .map(([code, rows]) => [
+        code,
+        tally(
+          catalogue,
+          question,
+          rows.filter(({ joint }) => joint === question.joint),
+        ),
+      ]);
+    const layout = layoutOf(catalogue, question),
+      shares = sharesShown(
+        layout,
+        tables.map(([, table]) => table),
+      );
     for (const [code, table] of tables) {
       const answer = addUp(layout, table, shares);
       desks.get(code).answers[question.id] = answer;
@@ -66,16 +79,25 @@ async function count(catalogue, notCompared) {
  *     none and the reason as `notCompared`. See besideChance for what they mean
  */
 export function usualFile({ epoch, figures, answers, formMatters, notCompared }) {
-  const found = notCompared ? [] : Object.entries(figures).map(([id, { of100 }]) => {
-    const { usual, low, high, where } = answers[id].beside;
-    return [id, { usual, low, high, where, ...(formMatters.includes(id) && of100 < low && { maybeTheForm: true }) }];
-  });
+  const found = notCompared
+    ? []
+    : Object.entries(figures).map(([id, { of100 }]) => {
+        const { usual, low, high, where } = answers[id].beside;
+        return [
+          id,
+          { usual, low, high, where, ...(formMatters.includes(id) && of100 < low && { maybeTheForm: true }) },
+        ];
+      });
   return { format: "hundred-usual/1", epoch, ...(notCompared && { notCompared }), figures: Object.fromEntries(found) };
 }
 
 function addUp({ levels, counted: yes }, table, shares) {
   const sum = (worth) => table.reduce((all, people, cell) => all + people * worth(cell), 0);
-  return { people: sum(() => 1), can: sum((cell) => Number(yes.includes(cell % levels.length))), usual: sum((cell) => shares[cell]) };
+  return {
+    people: sum(() => 1),
+    can: sum((cell) => Number(yes.includes(cell % levels.length))),
+    usual: sum((cell) => shares[cell]),
+  };
 }
 
 /** For each cell of a question's table: the share the main site would show to somebody in it, counted without that person. */
@@ -95,4 +117,5 @@ function sharesShown(layout, tables) {
 }
 
 /** All ways to answer the questions about oneself, as positions in the bins of each trait. */
-const everyWay = (traits) => traits.reduce((ways, { bins }) => ways.flatMap((way) => bins.map((_, bin) => [...way, bin])), [[]]);
+const everyWay = (traits) =>
+  traits.reduce((ways, { bins }) => ways.flatMap((way) => bins.map((_, bin) => [...way, bin])), [[]]);

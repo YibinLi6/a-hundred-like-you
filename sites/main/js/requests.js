@@ -17,14 +17,16 @@ const LONGEST = 140; // characters, as in shared/agents/agents.js
 const MOST = 2; // topics in a letter that code words
 const NEW_JOINT = { knee: "a new knee", hip: "a new hip" };
 const ABOUT = {
-  evidence: (topics, joint, isBefore) => `What helps with ${topics || "daily life"} ${isBefore ? "for" : "after"} ${joint}?`,
+  evidence: (topics, joint, isBefore) =>
+    `What helps with ${topics || "daily life"} ${isBefore ? "for" : "after"} ${joint}?`,
   recovery: (topics, joint) => `What should somebody know about ${topics || "the first weeks"} with ${joint}?`,
 };
 const BEFORE_IT = new Set(["exercise before the operation", "without the operation", "which hospital"].map(asSaid));
 
 const oneLine = (text) => text.replace(/\s+/g, " ").trim();
 // "Quiero dormir" comes after a comma. Only in German a capital may belong to the word itself.
-const inSentence = (quote, language) => (language === "de" ? quote : quote.replace(/^\p{Lu}(?!\p{Lu})/u, (letter) => letter.toLocaleLowerCase(language)));
+const inSentence = (quote, language) =>
+  language === "de" ? quote : quote.replace(/^\p{Lu}(?!\p{Lu})/u, (letter) => letter.toLocaleLowerCase(language));
 
 // The goal somebody means when their words don't say what they are about: "What helps?"
 function goalMeant(visit) {
@@ -32,15 +34,30 @@ function goalMeant(visit) {
   const goal = kept.find(({ question }) => question === visit.question) ?? kept[0];
   if (!goal) return "";
   const { english, language } = visit.finder;
-  return !english && goal.quote ? inSentence(goal.quote, language) : visit.questions.get(goal.question).name.toLowerCase();
+  return !english && goal.quote
+    ? inSentence(goal.quote, language)
+    : visit.questions.get(goal.question).name.toLowerCase();
 }
 
 // Of these one is enough: "insomnia and sleeping". The one that says more comes first.
-const ALIKE = [["insomnia", "sleeping"], ["swelling", "a warm joint"], ["shower", "a bath"], ["stick", "crutches"], ["groin", "lasting pain", "painkillers", "pain"], ["back to work", "sick note"], ["first steps", "weight on the leg", "further"], ["exercise before the operation", "strength", "physiotherapy"], ["a fall", "balance"], ["help at home", "living alone", "looking after"]];
-const saysLess = (one, other) => ALIKE.some((group) => group.includes(other) && group.indexOf(one) > group.indexOf(other));
+const ALIKE = [
+  ["insomnia", "sleeping"],
+  ["swelling", "a warm joint"],
+  ["shower", "a bath"],
+  ["stick", "crutches"],
+  ["groin", "lasting pain", "painkillers", "pain"],
+  ["back to work", "sick note"],
+  ["first steps", "weight on the leg", "further"],
+  ["exercise before the operation", "strength", "physiotherapy"],
+  ["a fall", "balance"],
+  ["help at home", "living alone", "looking after"],
+];
+const saysLess = (one, other) =>
+  ALIKE.some((group) => group.includes(other) && group.indexOf(one) > group.indexOf(other));
 // The topics that a letter names, the most telling ones first. "New knee" is said anyway.
 function forALetter(topics) {
-  const telling = topics.filter((topic) => !NO_SUBJECT.includes(topic)), first = [...telling].sort((one, other) => TROUBLES.includes(other) - TROUBLES.includes(one));
+  const telling = topics.filter((topic) => !NO_SUBJECT.includes(topic)),
+    first = [...telling].sort((one, other) => TROUBLES.includes(other) - TROUBLES.includes(one));
   return (first.length ? first : topics).filter((topic, _, all) => !all.some((other) => saysLess(topic, other)));
 }
 
@@ -49,7 +66,10 @@ function topicsOf({ finder, questions, joint }, text) {
   const topics = finder.topicsIn(text);
   if (topics.length) return forALetter(topics).map(asSaid);
   const { asked, unasked } = finder.readRequest(text, joint ?? undefined);
-  return [...asked.map((id) => questions.get(id).name.toLowerCase()), ...unasked.map(({ topic }) => `"${topic}"`)].filter((name) => !isPersonal(name));
+  return [
+    ...asked.map((id) => questions.get(id).name.toLowerCase()),
+    ...unasked.map(({ topic }) => `"${topic}"`),
+  ].filter((name) => !isPersonal(name));
 }
 
 /**
@@ -66,7 +86,10 @@ export function requestForDesk(visit, desk, request = "", said = wordsForADesk(v
   const { label, labelled } = sentencesIn(finder.language);
   const withLabel = (text) => {
     if (isElsewhere(text)) return text; // a new knee has nothing to do with "When can I lift things after a hernia?"
-    const about = [joint && !finder.jointIn(text) && label[joint], !topics.length && finder.onlyAsks(text) && goalMeant(visit)].filter(Boolean);
+    const about = [
+      joint && !finder.jointIn(text) && label[joint],
+      !topics.length && finder.onlyAsks(text) && goalMeant(visit),
+    ].filter(Boolean);
     return about.length ? labelled(about, text) : text;
   };
   const isFit = (text) => text.length > 0 && text.length <= LONGEST && !isPersonal(text, finder.language);
@@ -75,11 +98,17 @@ export function requestForDesk(visit, desk, request = "", said = wordsForADesk(v
   const half = finder.asksFor(words).filter((what) => what in ABOUT).length > 1 ? finder.partFor(desk, words) : "";
   const isClear = (text) => topicsOf(visit, text).length > 0;
   const shorter = sentencesOf(words).filter(asks).join(" ");
-  const own = topics.length || asks(words) || finder.asksWhatNoCardTells(words) ? [isClear(half) && half, words, (!topics.length || isClear(shorter)) && shorter] : [];
+  const own =
+    topics.length || asks(words) || finder.asksWhatNoCardTells(words)
+      ? [isClear(half) && half, words, (!topics.length || isClear(shorter)) && shorter]
+      : [];
   const inOurs = () => {
-    const named = topics.slice(0, MOST), isBefore = named.length > 0 && named.every((topic) => BEFORE_IT.has(topic));
+    const named = topics.slice(0, MOST),
+      isBefore = named.length > 0 && named.every((topic) => BEFORE_IT.has(topic));
     // "They only replaced half my knee." There is a card on that, and the one on a full new knee says something else.
-    const theirs = hasHalf(visit.text) ? "a partial new knee" : NEW_JOINT[joint ?? finder.jointIn(words)] ?? "a new hip or knee";
+    const theirs = hasHalf(visit.text)
+      ? "a partial new knee"
+      : (NEW_JOINT[joint ?? finder.jointIn(words)] ?? "a new hip or knee");
     return ABOUT[desk](named.join(" and "), theirs, isBefore);
   };
   const fitting = own.filter(Boolean).map(withLabel).find(isFit);
@@ -87,7 +116,8 @@ export function requestForDesk(visit, desk, request = "", said = wordsForADesk(v
   const leavesOutHalf = words !== oneLine(visit.words.at(-1) ?? "") && hasHalf(visit.words.at(-1)) && !hasHalf(words);
   if (fitting && !leavesOutHalf) return fitting;
   // "What helps with daily life?" is nobody's question. Their own is better, without what they tell around it.
-  const alone = !topics.length && !isFit(oneLine(request)) && sentencesOf(words).filter(asksIt).map(withLabel).findLast(isFit);
+  const alone =
+    !topics.length && !isFit(oneLine(request)) && sentencesOf(words).filter(asksIt).map(withLabel).findLast(isFit);
   if (alone) return alone;
   return topics.length || !isFit(oneLine(request)) ? inOurs() : oneLine(request);
 }
@@ -100,5 +130,8 @@ const WITH_LABEL = /^[^:：]{2,60}[:：]\s*/; // "New knee: "
  */
 export function tellsHowTheyAre({ finder, text }, letter) {
   const isTheirs = fold(text).text.includes(fold(letter.replace(WITH_LABEL, "")).text);
-  return (isTheirs && !finder.asksSomething(letter) && !finder.asksFor(letter).length) || topicsIn(letter).some((topic) => TROUBLES.includes(topic));
+  return (
+    (isTheirs && !finder.asksSomething(letter) && !finder.asksFor(letter).length) ||
+    topicsIn(letter).some((topic) => TROUBLES.includes(topic))
+  );
 }

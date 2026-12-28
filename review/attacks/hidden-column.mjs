@@ -14,7 +14,8 @@ import { csvOf, Region, tenHospitals, veinCatalogue } from "./region.mjs";
 import { findOut } from "./solve.mjs";
 
 const SECRET = "anxious";
-const catalogue = veinCatalogue(), ten = tenHospitals();
+const catalogue = veinCatalogue(),
+  ten = tenHospitals();
 const region = new Region(catalogue);
 await region.publish("only", ten);
 const packed = region.bundle("only");
@@ -29,7 +30,8 @@ const publicValue = (person, column) => {
   return people[person](column);
 };
 
-const values = catalogue.traits[SECRET].bins, bins = catalogue.traits.now.bins;
+const values = catalogue.traits[SECRET].bins,
+  bins = catalogue.traits.now.bins;
 const groups = [];
 for (const question of catalogue.questions) {
   const total = region.addUp("only", question.id);
@@ -42,7 +44,9 @@ for (const question of catalogue.questions) {
     const group = byGroup.get(`${now} ${after}`);
     if (group) (group.counts ??= values.map(() => 0))[values.indexOf(value)] = total[cell];
   }
-  groups.push(...[...byGroup.values()].filter(({ counts }) => counts).map((members) => ({ members, counts: members.counts })));
+  groups.push(
+    ...[...byGroup.values()].filter(({ counts }) => counts).map((members) => ({ members, counts: members.counts })),
+  );
 }
 const found = findOut(people.length, values, groups);
 

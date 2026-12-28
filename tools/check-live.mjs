@@ -21,8 +21,13 @@ const TIES = { main: "epoch.json", evidence: "cards.json", recovery: "cards.json
  * :return: { checked, problems }, the number of files looked at and a list of sentences
  */
 export async function checkLive(sites, out, { patience = 0, sample = SAMPLE } = {}) {
-  const results = await Promise.all(Object.entries(sites).map(([name, origin]) => checkSite(name, origin, path.join(out, name), patience, sample)));
-  return { checked: results.reduce((sum, { checked }) => sum + checked, 0), problems: results.flatMap(({ problems }) => problems) };
+  const results = await Promise.all(
+    Object.entries(sites).map(([name, origin]) => checkSite(name, origin, path.join(out, name), patience, sample)),
+  );
+  return {
+    checked: results.reduce((sum, { checked }) => sum + checked, 0),
+    problems: results.flatMap(({ problems }) => problems),
+  };
 }
 
 /**
@@ -34,7 +39,9 @@ export async function checkLive(sites, out, { patience = 0, sample = SAMPLE } = 
  */
 export async function otherEditions(sites, out) {
   const names = Object.keys(sites);
-  const found = await Promise.all(names.map((name) => checkFile(sites[name], path.join(out, name), TIES[name] ?? "region.json", [])));
+  const found = await Promise.all(
+    names.map((name) => checkFile(sites[name], path.join(out, name), TIES[name] ?? "region.json", [])),
+  );
   return names.filter((_, i) => found[i]);
 }
 
@@ -47,7 +54,7 @@ export async function otherEditions(sites, out) {
  */
 export async function answersAt(relay, origin, { patience = 0 } = {}) {
   const refuses = async () => !(await fetch(`${relay}/models`, { headers: { Origin: origin } }).catch(() => null))?.ok;
-  return !await waitFor(refuses, Math.min(patience, 30_000));
+  return !(await waitFor(refuses, Math.min(patience, 30_000)));
 }
 
 async function checkSite(name, origin, folder, patience, sample) {
@@ -56,7 +63,9 @@ async function checkSite(name, origin, folder, patience, sample) {
   const chosen = files.filter((file, i) => PINNED.test(file) || i % sample === 0);
   const first = await waitFor(() => checkFile(origin, folder, chosen[0], rules), patience);
   if (first?.gone) return { checked: 1, problems: [`${name}: ${first.problem}`] };
-  const found = await inParallel(chosen, AT_ONCE, (file) => waitFor(() => checkFile(origin, folder, file, rules), Math.min(patience, 10_000)));
+  const found = await inParallel(chosen, AT_ONCE, (file) =>
+    waitFor(() => checkFile(origin, folder, file, rules), Math.min(patience, 10_000)),
+  );
   found.push(await checkNotFound(origin, folder));
   return { checked: chosen.length, problems: found.filter(Boolean).map(({ problem }) => `${name}: ${problem}`) };
 }
@@ -83,9 +92,15 @@ async function checkFile(origin, folder, file, rules) {
     return { gone: true, problem: `${address} does not answer.` };
   }
   if (response.status !== 200) return { problem: `${address} answers with status ${response.status}.` };
-  if (sha256(body) !== sha256(await readFile(path.join(folder, file)))) return { problem: `${address} is not the file we built. An older version may be online.` };
-  const wrong = Object.entries(headersFor(rules, address.pathname)).filter(([header, value]) => response.headers.get(header) !== value);
-  if (wrong.length > 0) return { problem: `${address} comes with "${wrong[0][0]}: ${response.headers.get(wrong[0][0])}" instead of "${wrong[0][1]}".` };
+  if (sha256(body) !== sha256(await readFile(path.join(folder, file))))
+    return { problem: `${address} is not the file we built. An older version may be online.` };
+  const wrong = Object.entries(headersFor(rules, address.pathname)).filter(
+    ([header, value]) => response.headers.get(header) !== value,
+  );
+  if (wrong.length > 0)
+    return {
+      problem: `${address} comes with "${wrong[0][0]}: ${response.headers.get(wrong[0][0])}" instead of "${wrong[0][1]}".`,
+    };
   return null;
 }
 
@@ -94,7 +109,8 @@ async function checkNotFound(origin, folder) {
   const address = new URL("no-such-page", origin);
   try {
     const response = await fetch(address);
-    const isOurs = sha256(Buffer.from(await response.arrayBuffer())) === sha256(await readFile(path.join(folder, "404.html")));
+    const isOurs =
+      sha256(Buffer.from(await response.arrayBuffer())) === sha256(await readFile(path.join(folder, "404.html")));
     if (response.status === 404 && isOurs) return null;
     return { problem: `${address} should answer with status 404 and our own page.` };
   } catch {
@@ -103,4 +119,10 @@ async function checkNotFound(origin, folder) {
 }
 
 /** The host leaves index.html and .html out of addresses. */
-const addressOf = (file) => `/${file}`.replace(/\/index\.html$/, "/").replace(/\.html$/, "").split("/").map(encodeURIComponent).join("/");
+const addressOf = (file) =>
+  `/${file}`
+    .replace(/\/index\.html$/, "/")
+    .replace(/\.html$/, "")
+    .split("/")
+    .map(encodeURIComponent)
+    .join("/");

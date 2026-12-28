@@ -17,15 +17,25 @@ export function citeGuard(page) {
     now = { studies, doi: null, done: 0, said: new Map() };
     changed();
     const { agents, asked } = page.voice;
-    let entry = null, found = new Map(), links = new Map(); // DOI > link
+    let entry = null,
+      found = new Map(),
+      links = new Map(); // DOI > link
     try {
-      const partners = await page.partners(), desks = [...new Set(studies.map(({ desk }) => desk))];
-      const [{ linesOf, lookUp }, one, ...lists] = await Promise.all([import("../../agents/withdrawn.js"), partners.citeGuard(), ...desks.map((desk) => partners.studies(desk))]);
-      const numbers = Object.assign({}, ...lists), { site } = one;
+      const partners = await page.partners(),
+        desks = [...new Set(studies.map(({ desk }) => desk))];
+      const [{ linesOf, lookUp }, one, ...lists] = await Promise.all([
+        import("../../agents/withdrawn.js"),
+        partners.citeGuard(),
+        ...desks.map((desk) => partners.studies(desk)),
+      ]);
+      const numbers = Object.assign({}, ...lists),
+        { site } = one;
       links = new Map(studies.map(({ url }) => [numbers[url], url]));
       found = await lookUp([...links.keys()], {
-        address: site.url, label: site.name,
-        onSend(doi) { // the log has what has gone out so far, and nothing that has not
+        address: site.url,
+        label: site.name,
+        onSend(doi) {
+          // the log has what has gone out so far, and nothing that has not
           if (entry) entry.what += `, ${doi}`;
           else entry = agents.notes(site, doi);
           entry.size = entry.what.length;
@@ -40,7 +50,9 @@ export function citeGuard(page) {
         },
       });
       if (entry && found.size > 0) entry.reply = { text: linesOf(found), shown: [] };
-    } catch { /* without our own lists nobody can be asked, and that is the same to the visitor */ }
+    } catch {
+      /* without our own lists nobody can be asked, and that is the same to the visitor */
+    }
     for (const { url } of studies) silent.add(url);
     for (const doi of found.keys()) silent.delete(links.get(doi));
     if (entry && !entry.reply) entry.failed = NO_ANSWER;
@@ -56,7 +68,9 @@ export function citeGuard(page) {
       while (round) await round;
       const open = studies.filter(({ url }) => !visit.saidOf(url));
       if (open.length === 0) return;
-      round = look(open).finally(() => { round = null; });
+      round = look(open).finally(() => {
+        round = null;
+      });
       await round;
     },
     get now() {

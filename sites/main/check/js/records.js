@@ -30,18 +30,28 @@ export function readRecords(text, name) {
   const [headings, ...records] = lines.map((line) => line.replaceAll('"', "").split(mark));
   const column = (heading) => {
     const place = headings.indexOf(heading);
-    if (place < 0) throw new WrongFile(`"${name}" is not one of the files listed here, or a column was taken out. It has no "${heading}".`);
+    if (place < 0)
+      throw new WrongFile(
+        `"${name}" is not one of the files listed here, or a column was taken out. It has no "${heading}".`,
+      );
     return place;
   };
   [HOSPITAL, OPERATION, YEAR].forEach(column);
   if (records.length === 0) throw new WrongFile(`"${name}" has column names but no records. Get it again.`);
   const uneven = records.findIndex((record) => record.length !== headings.length);
-  if (uneven === records.length - 1) throw new WrongFile(`"${name}" stops in the middle of its last line, so it was cut short. Get it again.`);
-  if (uneven >= 0) throw new WrongFile(`Line ${uneven + 2} of "${name}" has ${records[uneven].length} values, and the first line has ${headings.length}. Get the file again.`);
+  if (uneven === records.length - 1)
+    throw new WrongFile(`"${name}" stops in the middle of its last line, so it was cut short. Get it again.`);
+  if (uneven >= 0)
+    throw new WrongFile(
+      `Line ${uneven + 2} of "${name}" has ${records[uneven].length} values, and the first line has ${headings.length}. Get the file again.`,
+    );
 
   const joint = records[0][column(OPERATION)].split(" ")[0].toLowerCase();
   const years = new Set(records.map((record) => record[column(YEAR)]));
-  if (years.size > 1) throw new WrongFile(`"${name}" has more than one year in it. Use the files as NHS England publishes them, one for each year.`);
+  if (years.size > 1)
+    throw new WrongFile(
+      `"${name}" has more than one year in it. Use the files as NHS England publishes them, one for each year.`,
+    );
   return { joint, year: [...years][0], records, column };
 }
 
@@ -74,7 +84,12 @@ export function countAnswers(question, catalogue, files, regionOf) {
     }
   }
   const kinds = everyKind(question, catalogue).map((kind) => kind.join("|"));
-  return Object.fromEntries([...new Set(Object.values(regionOf))].map((region) => [region, kinds.map((kind) => people.get(`${region}|${kind}`) ?? 0)]));
+  return Object.fromEntries(
+    [...new Set(Object.values(regionOf))].map((region) => [
+      region,
+      kinds.map((kind) => people.get(`${region}|${kind}`) ?? 0),
+    ]),
+  );
 }
 
 /**
@@ -95,8 +110,11 @@ export function countAlike(question, catalogue, counts, match) {
 }
 
 /** Every kind of person with every answer, as ["0", "yes", "woman", "3"]. The first trait changes slowest. */
-const everyKind = ({ traits, levels }, catalogue) => [...traits.map((name) => catalogue.traits[name].bins), levels]
-  .reduce((starts, next) => starts.flatMap((start) => next.map((option) => [...start, option])), [[]]);
+const everyKind = ({ traits, levels }, catalogue) =>
+  [...traits.map((name) => catalogue.traits[name].bins), levels].reduce(
+    (starts, next) => starts.flatMap((start) => next.map((option) => [...start, option])),
+    [[]],
+  );
 
 /** A function that says what a record has to say about one trait, such as "woman". */
 function readerOf({ bins, column: heading, map, countOf, equals }, question, column) {

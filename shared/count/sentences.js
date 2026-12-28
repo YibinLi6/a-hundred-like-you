@@ -26,14 +26,31 @@ const TOO_FEW = {
 /** For each goal, how to say that so many of a hundred had a better answer than their own before the operation, and that so many had a worse one. */
 const EASIER = [(n) => t`${n} of 100 found it easier than before the operation.`, (n) => t`${n} found it harder`];
 const THAN_BEFORE = {
-  kneel: EASIER, shop: EASIER, socks: EASIER, stairs: EASIER, wash: EASIER, transport: EASIER,
+  kneel: EASIER,
+  shop: EASIER,
+  socks: EASIER,
+  stairs: EASIER,
+  wash: EASIER,
+  transport: EASIER,
   pain: [(n) => t`${n} of 100 had less pain than before the operation.`, (n) => t`${n} had more pain`],
-  night: [(n) => t`${n} of 100 had pain in bed on fewer nights than before the operation.`, (n) => t`${n} had pain on more nights`],
-  sudden: [(n) => t`${n} of 100 had sudden pain on fewer days than before the operation.`, (n) => t`${n} had sudden pain on more days`],
-  walk: [(n) => t`${n} of 100 could walk for longer than before the operation.`, (n) => t`${n} could not walk for as long`],
+  night: [
+    (n) => t`${n} of 100 had pain in bed on fewer nights than before the operation.`,
+    (n) => t`${n} had pain on more nights`,
+  ],
+  sudden: [
+    (n) => t`${n} of 100 had sudden pain on fewer days than before the operation.`,
+    (n) => t`${n} had sudden pain on more days`,
+  ],
+  walk: [
+    (n) => t`${n} of 100 could walk for longer than before the operation.`,
+    (n) => t`${n} could not walk for as long`,
+  ],
   stand: [(n) => t`${n} of 100 found it less painful than before the operation.`, (n) => t`${n} found it more painful`],
   limp: [(n) => t`${n} of 100 limped less often than before the operation.`, (n) => t`${n} limped more often`],
-  work: [(n) => t`${n} of 100 had less pain in the way than before the operation.`, (n) => t`${n} had more pain in the way`],
+  work: [
+    (n) => t`${n} of 100 had less pain in the way than before the operation.`,
+    (n) => t`${n} had more pain in the way`,
+  ],
   giveway: [(n) => t`${n} of 100 felt it less often than before the operation.`, (n) => t`${n} felt it more often`],
 };
 
@@ -100,14 +117,16 @@ export function sayAnswer(question, answer) {
   const unused = sayUnused(question, answer, step);
   const range = t`Counted in another year, the figure would most likely be between ${Math.floor(step.low * 100)} and ${Math.ceil(step.high * 100)}.`;
   const everyone = t`Everyone: ${sayFigure(answer.everyone)}.`;
-  const close = likeYou && isClose(step, answer.everyone) ? t`Much the same as for everyone: ${sayFigure(answer.everyone)}.` : "";
+  const close =
+    likeYou && isClose(step, answer.everyone) ? t`Much the same as for everyone: ${sayFigure(answer.everyone)}.` : "";
   const compare = likeYou ? close || t`Of everyone who had ${newJoint}, it was ${sayFigure(answer.everyone)}.` : "";
   const missing = answer.regions.leftOut.length > 0 ? regions : "";
   return {
     number: capital(t`${number}`),
     among: sayAmong(step, likeYou),
     did,
-    when: question.kind === "worry" ? t`asked about six months after ${newJoint}` : t`about six months after ${newJoint}`,
+    when:
+      question.kind === "worry" ? t`asked about six months after ${newJoint}` : t`about six months after ${newJoint}`,
     sentence,
     others,
     partly: others.slice(0, -1).reduce((sum, { of100 }) => sum + of100, 0),
@@ -136,13 +155,19 @@ function sayOthers(question, step) {
     // After "89 of 100 could", "5 could not" is clear. "Fewer than 1 could not" needs the hundred once more. Its gap
     // is for the languages in which this is said in another way than sayFigure(), because a verb comes behind it.
     const number = of100 > 0 && of100 < 100 ? inFigures(of100) : t`${inFigures(of100)} of ${100}`;
-    const text = group.text ? t(group.text.replace("{n}", "{1}"), number) : t`${number} answered ${answersAt(question, group.levels)}.`;
+    const text = group.text
+      ? t(group.text.replace("{n}", "{1}"), number)
+      : t`${number} answered ${answersAt(question, group.levels)}.`;
     return { of100, text: people > 0 ? capital(text) : "" };
   });
 }
 
 /** Answers as people read them on the form: '"With a little difficulty" or "Yes, easily"'. */
-const answersAt = ({ levels, answers }, some) => list(some.map((level) => t`"${t(answers[levels.indexOf(level)])}"`), "disjunction");
+const answersAt = ({ levels, answers }, some) =>
+  list(
+    some.map((level) => t`"${t(answers[levels.indexOf(level)])}"`),
+    "disjunction",
+  );
 
 /**
  * How many did better or worse than before their own operation: "42 of 100 found it easier than before
@@ -154,15 +179,23 @@ const answersAt = ({ levels, answers }, some) => list(some.map((level) => t`"${t
  */
 export function sayChange({ id }, change) {
   if (!change?.people) return [];
-  const [better, same, worse] = outOfHundred([change.better, change.same, change.worse], [0], [[1], [2]]).map(inFigures);
+  const [better, same, worse] = outOfHundred([change.better, change.same, change.worse], [0], [[1], [2]]).map(
+    inFigures,
+  );
   const [didBetter, didWorse] = THAN_BEFORE[id.slice(id.indexOf("-") + 1)];
-  const isSame = change.same > 0, isWorse = change.worse > 0;
+  const isSame = change.same > 0,
+    isWorse = change.worse > 0;
   // Nobody can do better than somebody who gave the best answer before.
   if (change.better === 0) {
-    return [isWorse ? t`For ${same} of 100 it was the same as before the operation, and ${didWorse(worse)}.` : t`For ${same} of 100 it was the same as before the operation.`];
+    return [
+      isWorse
+        ? t`For ${same} of 100 it was the same as before the operation, and ${didWorse(worse)}.`
+        : t`For ${same} of 100 it was the same as before the operation.`,
+    ];
   }
   const first = capital(didBetter(better));
-  if (isSame) return [first, isWorse ? t`For ${same} it was the same, and ${didWorse(worse)}.` : t`For ${same} it was the same.`];
+  if (isSame)
+    return [first, isWorse ? t`For ${same} it was the same, and ${didWorse(worse)}.` : t`For ${same} it was the same.`];
   return isWorse ? [first, capital(t`${didWorse(worse)}.`)] : [first];
 }
 
@@ -194,7 +227,9 @@ function sayFrom(question, answer, step) {
   if (answer.chosen !== "everyone") return t`Counted from ${step.people} ${groupOf(question, step)}.`;
   const everyone = t`Counted from ${sayPeople(step)} in England who had ${NEW_JOINT[question.joint]}.`;
   const tooFew = answersTo(question, answer.about).length > 0 && firstChoice(answer.steps) < 0;
-  return tooFew ? t`Too few people started out like you to say something fair, so this is everyone. ${everyone}` : everyone;
+  return tooFew
+    ? t`Too few people started out like you to say something fair, so this is everyone. ${everyone}`
+    : everyone;
 }
 
 /**
@@ -215,7 +250,9 @@ function sayUnused(question, answer, step) {
   const [same] = TOO_FEW[first];
   const topics = others.filter((trait) => trait !== "sex").map((trait) => TOO_FEW[trait][1]);
   return together(
-    topics.length === 0 ? t`Too few people ${same}, so we left that answer out.` : t`Too few people ${same}, so we left out that answer and what you said about ${list(topics)}.`,
+    topics.length === 0
+      ? t`Too few people ${same}, so we left that answer out.`
+      : t`Too few people ${same}, so we left out that answer and what you said about ${list(topics)}.`,
     others.includes("sex") && t`The number is for women and men together.`,
   );
 }
@@ -234,9 +271,14 @@ const firstChoice = (steps) => steps.findLastIndex(({ people }) => people >= ENO
  */
 export function saySame(question, trait, value, spread) {
   const { people } = spread.bins.find((bin) => bin.value === value);
-  const newJoint = NEW_JOINT[question.joint], number = sayNumber(people / spread.people);
-  if (trait === "sex") return value === "woman" ? t`Of 100 people who had ${newJoint}, ${number} were women.` : t`Of 100 people who had ${newJoint}, ${number} were men.`;
-  if (trait !== "conditions") return t`Of 100 people who had ${newJoint}, ${number} said the same before the operation.`;
+  const newJoint = NEW_JOINT[question.joint],
+    number = sayNumber(people / spread.people);
+  if (trait === "sex")
+    return value === "woman"
+      ? t`Of 100 people who had ${newJoint}, ${number} were women.`
+      : t`Of 100 people who had ${newJoint}, ${number} were men.`;
+  if (trait !== "conditions")
+    return t`Of 100 people who had ${newJoint}, ${number} said the same before the operation.`;
   return {
     0: t`Of 100 people who had ${newJoint}, ${number} had none of these either.`,
     1: t`Of 100 people who had ${newJoint}, ${number} had one of these too.`,
@@ -256,7 +298,8 @@ export function sayRegion({ name, ok, reason, wrongDesks = [], apart = [] }, mat
   if (reason === "missing") return t`${region} is left out: it could not be reached.`;
   if (reason === "nonsense") return t`${region} is left out: the sum of its numbers makes no sense.`;
   if (reason === "apart") return sayApart(region, apart, match);
-  if (wrongDesks.length === 0 || wrongDesks.length > 3) return t`${region} is left out: its numbers are not the ones it published.`;
+  if (wrongDesks.length === 0 || wrongDesks.length > 3)
+    return t`${region} is left out: its numbers are not the ones it published.`;
   return t`${region} is left out: the numbers of ${list(wrongDesks.map((desk) => desk.name))} are not the ones published there.`;
 }
 
@@ -264,7 +307,9 @@ export function sayRegion({ name, ok, reason, wrongDesks = [], apart = [] }, mat
 function sayApart(region, apart, match) {
   if (apart.length === 0) return t`${region} is left out, because its numbers don't fit those of all other regions.`;
   const here = match && apart.find((some) => isSame(some.match, match));
-  const [there, elsewhere] = [here ?? apart[0]].flatMap((some) => [some.there, some.elsewhere]).map((share) => sayFigure({ share }));
+  const [there, elsewhere] = [here ?? apart[0]]
+    .flatMap((some) => [some.there, some.elsewhere])
+    .map((share) => sayFigure({ share }));
   return here
     ? t`${region} is left out, because its figures don't fit: ${there} there, ${elsewhere} in all other regions together.`
     : t`${region} is left out, because its figures for some people don't fit: ${there} there, ${elsewhere} in all other regions together.`;
@@ -274,11 +319,16 @@ const isSame = (one, other) => Object.keys({ ...one, ...other }).every((trait) =
 
 function sayRegions({ answered, asked, compared, leftOut }, match) {
   const tooFew = compared || answered === 0 ? "" : t`With so few regions, nobody can see if one is wrong.`;
-  if (leftOut.length === 0) return together(asked === 1 ? t`One region answered.` : t`All ${inWords(asked)} regions answered.`, tooFew);
-  if (answered === 0 && leftOut.every(({ reason }) => reason === "changed")) return t`Our numbers may be changing right now, so none of them is used. Ask again in a minute, or load the page again.`;
+  if (leftOut.length === 0)
+    return together(asked === 1 ? t`One region answered.` : t`All ${inWords(asked)} regions answered.`, tooFew);
+  if (answered === 0 && leftOut.every(({ reason }) => reason === "changed"))
+    return t`Our numbers may be changing right now, so none of them is used. Ask again in a minute, or load the page again.`;
   if (answered === 0) return t`None of the regions can be reached right now. Check your connection and try again.`;
-  const others = leftOut.some(({ reason }) => reason === "apart") ? t`Only the other ${inWords(answered)} regions are counted.`
-    : answered === 1 ? t`One region answered.` : t`The other ${inWords(answered)} regions answered.`;
+  const others = leftOut.some(({ reason }) => reason === "apart")
+    ? t`Only the other ${inWords(answered)} regions are counted.`
+    : answered === 1
+      ? t`One region answered.`
+      : t`The other ${inWords(answered)} regions answered.`;
   return together(...leftOut.map((region) => sayRegion(region, match)), others, tooFew);
 }
 
@@ -294,19 +344,33 @@ export const placeName = (name) => (/^the /i.test(name) ? t`the ${name.slice(4)}
 export function sayOwn(question, own) {
   const hospital = placeName(own.name);
   if (!own.ok) {
-    return only({
-      late: t`The desk for ${hospital} did not answer in time, so its figure is not shown.`,
-      missing: t`The desk for ${hospital} could not be reached, so its figure is not shown.`,
-      changed: t`The desk for ${hospital} sent something else than it published, so its figure is not shown.`,
-    }[own.reason]);
+    return only(
+      {
+        late: t`The desk for ${hospital} did not answer in time, so its figure is not shown.`,
+        missing: t`The desk for ${hospital} could not be reached, so its figure is not shown.`,
+        changed: t`The desk for ${hospital} sent something else than it published, so its figure is not shown.`,
+      }[own.reason],
+    );
   }
-  if (own.leftOut) return only(t`The answers to this question from ${hospital} are not used, because something seems to have gone wrong when they were recorded.`);
-  if (!own.figure) return only(t`Fewer than ${own.fewerThan ?? FEWEST_PEOPLE} people operated on at ${hospital} answered this. That is too few to say something fair. It is why the desks add up.`);
+  if (own.leftOut)
+    return only(
+      t`The answers to this question from ${hospital} are not used, because something seems to have gone wrong when they were recorded.`,
+    );
+  if (!own.figure)
+    return only(
+      t`Fewer than ${own.fewerThan ?? FEWEST_PEOPLE} people operated on at ${hospital} answered this. That is too few to say something fair. It is why the desks add up.`,
+    );
   const { figure } = own;
   const number = sayNumber(figure.of100 / 100);
-  const blurred = figure.giveOrTake && t`Give or take ${figure.giveOrTake}. This hospital blurs its figures a little, so that nobody can be picked out.`;
-  const sentence = together(t`About six months after ${NEW_JOINT[question.joint]}, ${number} of 100 people operated on at ${hospital} ${t(question.can, number)}.`, blurred);
-  const before = figure.before === undefined ? "" : t`Before the operation it was ${sayNumber(figure.before / 100)} of 100.`;
+  const blurred =
+    figure.giveOrTake &&
+    t`Give or take ${figure.giveOrTake}. This hospital blurs its figures a little, so that nobody can be picked out.`;
+  const sentence = together(
+    t`About six months after ${NEW_JOINT[question.joint]}, ${number} of 100 people operated on at ${hospital} ${t(question.can, number)}.`,
+    blurred,
+  );
+  const before =
+    figure.before === undefined ? "" : t`Before the operation it was ${sayNumber(figure.before / 100)} of 100.`;
   const from = t`About ${figure.people} people answered there.`;
   return { number: capital(t`${number}`), sentence, before, from, aloud: together(sentence, before, from) };
 }

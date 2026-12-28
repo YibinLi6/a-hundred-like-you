@@ -18,6 +18,7 @@ how to start it.
 | `check-numbers.mjs` | finds numbers in our texts that nobody can account for. `other-numbers.json` holds those that come from elsewhere |
 | `crowd-weight.mjs` | weighs the drawn people as somebody sees them who only glances: do the counted ones come first in every scene? |
 | `desk-names.mjs` | writes `data/desks.json`, the hospitals with their names as people know them |
+| `npm run layout` | lays out our JavaScript with Prettier, which `npx` fetches for it. `.prettierignore` names what stays as somebody wrote it: the word lists and the drawings |
 
 They share these:
 

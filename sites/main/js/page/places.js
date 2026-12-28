@@ -13,9 +13,16 @@ import { report } from "../early.js";
 import { come, leave, next } from "./turning.js";
 
 const sectionOf = ({ scene, view }) => view || scene;
-const same = (a, b) => sectionOf(a) === sectionOf(b) && a.part === b.part && a.question === b.question && a.round === b.round && a.ask === b.ask && String(a.refs) === String(b.refs);
+const same = (a, b) =>
+  sectionOf(a) === sectionOf(b) &&
+  a.part === b.part &&
+  a.question === b.question &&
+  a.round === b.round &&
+  a.ask === b.ask &&
+  String(a.refs) === String(b.refs);
 // With the slash it is no element's id. Otherwise the browser would scroll to that element on the way back.
-const addressOf = ({ scene, view, part }) => (part ? `#${part}` : scene === "arrive" && !view ? location.pathname + location.search : `#/${view || scene}`);
+const addressOf = ({ scene, view, part }) =>
+  part ? `#${part}` : scene === "arrive" && !view ? location.pathname + location.search : `#/${view || scene}`;
 
 /** Where the guide goes for a figure: to the answer, or to what the visitor has to tap before there is one. */
 const FIGURES = ["answer", "about"];
@@ -91,7 +98,12 @@ export class Places {
    * in the middle of the visit to sign in elsewhere, and is sent back to the page's own address.
    */
   start({ last = null } = {}) {
-    this.go((history.state?.place && this.#placeOf(history.state)) ?? last ?? this.#named(location.hash.slice(1)) ?? { scene: "arrive" }, { replace: true });
+    this.go(
+      (history.state?.place && this.#placeOf(history.state)) ??
+        last ??
+        this.#named(location.hash.slice(1)) ?? { scene: "arrive" },
+      { replace: true },
+    );
   }
 
   /** The end of a sign-in puts the address back, and with that it wipes the step. */

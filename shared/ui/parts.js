@@ -6,7 +6,8 @@ import { piecesOf } from "./cut.js";
 import { el } from "./dom.js";
 import { inLanguage, langOf, list, Sentence, spokenNow, t, together } from "./translate.js";
 
-const bent = (text) => text.replace(/"([^"]+)"/g, (_, words) => String(t`“${words}”`)).replace(/(\p{L})'(?=\p{L})/gu, "$1\u2019");
+const bent = (text) =>
+  text.replace(/"([^"]+)"/g, (_, words) => String(t`“${words}”`)).replace(/(\p{L})'(?=\p{L})/gu, "$1\u2019");
 /** Straight quotation marks in pairs become those of the page's language, and apostrophes inside words curly ones. */
 export const curly = (text) => (text instanceof Sentence ? text.changed(bent) : bent(text));
 
@@ -35,12 +36,14 @@ export function nodesOf(parts, { card = () => null } = {}) {
   const nodes = [];
   let last = null; // the words that nodes ends with, which can hold the name of a card
   for (const part of parts) {
-    const { type, text, lang } = part, known = type === "card" && card(part.ref);
+    const { type, text, lang } = part,
+      known = type === "card" && card(part.ref);
     if (type === "card" && !known) continue;
     const before = last;
     last = null;
     if (type === "text") {
-      const words = curly(lang ? text : said(text)), say = (some) => (lang ? inLanguage(lang, some) : some);
+      const words = curly(lang ? text : said(text)),
+        say = (some) => (lang ? inLanguage(lang, some) : some);
       nodes.push(part.url ? el("a", { href: part.url, rel: "noreferrer" }, say(words)) : say(words));
       if (typeof words === "string" && !part.url) last = { words, say };
     }
@@ -48,8 +51,12 @@ export function nodesOf(parts, { card = () => null } = {}) {
     if (type === "struck") nodes.push(el("s", {}, text));
     if (!known) continue;
     const title = curly(known.title);
-    const link = known.href || known.onClick ? el("a", { href: known.href ?? "#", onClick: known.onClick }, title) : el("b", {}, title);
-    const words = before?.words ?? "", rest = withoutName(words, [String(title), ...(known.names ?? []).map(curly)]);
+    const link =
+      known.href || known.onClick
+        ? el("a", { href: known.href ?? "#", onClick: known.onClick }, title)
+        : el("b", {}, title);
+    const words = before?.words ?? "",
+      rest = withoutName(words, [String(title), ...(known.names ?? []).map(curly)]);
     if (rest !== null) nodes.splice(-1, 1, ...(rest ? [before.say(rest)] : []), link);
     else if (/[\p{L}\p{N})）]\s*$/u.test(words)) nodes.push("(", link, ")");
     else nodes.push(link);
@@ -58,14 +65,15 @@ export function nodesOf(parts, { card = () => null } = {}) {
 }
 
 /** The words among such nodes one by one, as piecesOf() cuts them, so that a caption can end after any of them. */
-export const inWords = (nodes) => nodes.flatMap((node) => {
-  const cut = (text) => piecesOf(String(text));
-  if (!(node instanceof Sentence)) return typeof node === "string" ? cut(node) : [node];
-  return node.pieces.flatMap((piece) => {
-    const words = piece.nodeType ? [piece] : cut(new Sentence(() => [piece]));
-    return piece.pieces ? words.map((word) => inLanguage(piece.lang, word)) : words;
+export const inWords = (nodes) =>
+  nodes.flatMap((node) => {
+    const cut = (text) => piecesOf(String(text));
+    if (!(node instanceof Sentence)) return typeof node === "string" ? cut(node) : [node];
+    return node.pieces.flatMap((piece) => {
+      const words = piece.nodeType ? [piece] : cut(new Sentence(() => [piece]));
+      return piece.pieces ? words.map((word) => inLanguage(piece.lang, word)) : words;
+    });
   });
-});
 
 /** Why something is crossed out or missing, as one line for the reader, or "". */
 export function whyOf(parts) {
@@ -78,13 +86,20 @@ export function whyOf(parts) {
   );
 }
 
-const legible = (parts, options) => nodesOf(parts.filter((part) => part.type !== "struck"), options);
+const legible = (parts, options) =>
+  nodesOf(
+    parts.filter((part) => part.type !== "struck"),
+    options,
+  );
 
 /** The parts as plain text. */
 export function textOf(parts, options) {
   return legible(parts, options)
-    .map((node) => node.textContent ?? String(node)).join("")
-    .replace(/\s+([.,;:?!])/g, "$1").replace(/\s{2,}/g, " ").trim();
+    .map((node) => node.textContent ?? String(node))
+    .join("")
+    .replace(/\s+([.,;:?!])/g, "$1")
+    .replace(/\s{2,}/g, " ")
+    .trim();
 }
 
 /**
@@ -92,8 +107,14 @@ export function textOf(parts, options) {
  * reader reads German with an English voice. The page's own sentences know their language already.
  */
 export function inTheirLanguage(parts) {
-  const isTheirs = ({ type, text, lang }) => type === "text" && !lang && typeof text === "string" && said(text) === text;
-  const lang = langOf(parts.filter(isTheirs).map(({ text }) => text).join(" "));
+  const isTheirs = ({ type, text, lang }) =>
+    type === "text" && !lang && typeof text === "string" && said(text) === text;
+  const lang = langOf(
+    parts
+      .filter(isTheirs)
+      .map(({ text }) => text)
+      .join(" "),
+  );
   return lang ? parts.map((part) => (isTheirs(part) ? { ...part, lang } : part)) : parts;
 }
 

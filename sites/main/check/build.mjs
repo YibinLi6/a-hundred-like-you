@@ -18,7 +18,11 @@ const MODELS = "models";
 
 const ROOT = fileURLToPath(new URL("../../../", import.meta.url));
 const result = (name) => `research/results/${name}.json`;
-const isThere = (file) => access(file).then(() => true, () => false);
+const isThere = (file) =>
+  access(file).then(
+    () => true,
+    () => false,
+  );
 const pack = promisify(gzip);
 /** The folder of our copies, and the name one of them has there. */
 const COPIES = "files";
@@ -32,13 +36,19 @@ const copyOf = (file) => `${COPIES}/${file}.gz`;
  */
 export default async function buildCheck({ out, root = ROOT }) {
   const missing = [];
-  for (const file of [...RESULTS.map(result), ...Object.values(PLANS)]) if (!(await isThere(path.join(root, file)))) missing.push(file);
-  if (missing.length > 0) throw new Error(`"Check our work" needs ${missing.join(" and ")}. research/README.md says how to make the results.`);
+  for (const file of [...RESULTS.map(result), ...Object.values(PLANS)])
+    if (!(await isThere(path.join(root, file)))) missing.push(file);
+  if (missing.length > 0)
+    throw new Error(
+      `"Check our work" needs ${missing.join(" and ")}. research/README.md says how to make the results.`,
+    );
   const copies = await packFiles({ root });
   const numbers = await publicNumbers({ root, copies });
   await mkdir(path.join(out, "results"), { recursive: true });
-  for (const name of [...RESULTS, ...(numbers.models ? [MODELS] : [])]) await cp(path.join(root, result(name)), path.join(out, "results", `${name}.json`));
-  for (const [name, file] of Object.entries(PLANS)) await cp(path.join(root, file), path.join(out, "results", `${name}.txt`)); // as text, which every browser shows
+  for (const name of [...RESULTS, ...(numbers.models ? [MODELS] : [])])
+    await cp(path.join(root, result(name)), path.join(out, "results", `${name}.json`));
+  for (const [name, file] of Object.entries(PLANS))
+    await cp(path.join(root, file), path.join(out, "results", `${name}.txt`)); // as text, which every browser shows
   await mkdir(path.join(out, COPIES), { recursive: true });
   for (const [name, bytes] of copies) await writeFile(path.join(out, name), bytes);
   await writeFile(path.join(out, "numbers.json"), JSON.stringify(numbers));
@@ -47,7 +57,14 @@ export default async function buildCheck({ out, root = ROOT }) {
 /** NHS England's files as they are, only packed: a map from "files/knee2223.csv.gz" to its bytes. */
 export async function packFiles({ root = ROOT, level = 9 } = {}) {
   const { files } = JSON.parse(await readFile(path.join(root, "tools", "sources.json"), "utf8"));
-  return new Map(await Promise.all(files.map(async ({ file }) => [copyOf(file), await pack(await readFile(path.join(root, "data", "raw", file)), { level })])));
+  return new Map(
+    await Promise.all(
+      files.map(async ({ file }) => [
+        copyOf(file),
+        await pack(await readFile(path.join(root, "data", "raw", file)), { level }),
+      ]),
+    ),
+  );
 }
 
 /**
@@ -57,21 +74,28 @@ export async function packFiles({ root = ROOT, level = 9 } = {}) {
  */
 export async function publicNumbers({ root = ROOT, copies }) {
   const read = async (file) => JSON.parse(await readFile(path.join(root, file), "utf8"));
-  const [sources, catalogue, { repeated_rows: repeated }] = await Promise.all(["tools/sources.json", "shared/catalogue/catalogue.json", result("quality")].map(read));
+  const [sources, catalogue, { repeated_rows: repeated }] = await Promise.all(
+    ["tools/sources.json", "shared/catalogue/catalogue.json", result("quality")].map(read),
+  );
   const raw = (file) => path.join(root, "data", "raw", file);
   // In the order of the questions: first the knee, then the hip, and each year by year.
   const inOrder = sources.files.toSorted((a, b) => b.joint.localeCompare(a.joint) || a.year.localeCompare(b.year));
-  const files = await Promise.all(inOrder.map(async ({ file, joint, year, url, sha256 }) => ({
-    joint,
-    year: year.replace("-", "/"), // as it stands in the file itself
-    url,
-    sha256,
-    bytes: (await stat(raw(file))).size,
-    copy: { path: copyOf(file), bytes: copies.get(copyOf(file)).length },
-  })));
+  const files = await Promise.all(
+    inOrder.map(async ({ file, joint, year, url, sha256 }) => ({
+      joint,
+      year: year.replace("-", "/"), // as it stands in the file itself
+      url,
+      sha256,
+      bytes: (await stat(raw(file))).size,
+      copy: { path: copyOf(file), bytes: copies.get(copyOf(file)).length },
+    })),
+  );
   return {
     sources: { publisher: sources.publisher, licence: sources.licence, releasePage: sources.releasePage, files },
-    recipe: { ...(await recipe({ files: inOrder, catalogue, raw })), twice: ["knee", "hip"].reduce((sum, joint) => sum + repeated[joint].in_the_files_of_two_years, 0) },
+    recipe: {
+      ...(await recipe({ files: inOrder, catalogue, raw })),
+      twice: ["knee", "hip"].reduce((sum, joint) => sum + repeated[joint].in_the_files_of_two_years, 0),
+    },
     models: await isThere(path.join(root, result(MODELS))),
   };
 }
@@ -95,15 +119,24 @@ async function recipe({ files, catalogue, raw }) {
     [question.after, `"<=${question.levels.at(-1)}"`], // 9 means no answer
   ];
   const [letters, ...others] = headings.map((names) => wanted.map(([name]) => letterOf(names.indexOf(name))));
-  if (others.some((other) => other.join() !== letters.join())) throw new Error("The knee files have their columns in different places, so one formula doesn't fit all of them.");
+  if (others.some((other) => other.join() !== letters.join()))
+    throw new Error("The knee files have their columns in different places, so one formula doesn't fit all of them.");
   const parts = wanted.map(([, value], i) => `${letters[i]}:${letters[i]},${value}`);
   const after = letters.at(-1);
 
   const size = question.levels.length;
-  const group = question.traits.reduce((sum, name) => sum * catalogue.traits[name].bins.length + catalogue.traits[name].bins.indexOf(VISITOR[name]), 0);
+  const group = question.traits.reduce(
+    (sum, name) => sum * catalogue.traits[name].bins.length + catalogue.traits[name].bins.indexOf(VISITOR[name]),
+    0,
+  );
   const counted = texts.map((text, i) => {
     const records = readRecords(text, own[i].file);
-    const { england } = countAnswers(question, catalogue, [records], Object.fromEntries(records.records.map((record) => [record[0], "england"])));
+    const { england } = countAnswers(
+      question,
+      catalogue,
+      [records],
+      Object.fromEntries(records.records.map((record) => [record[0], "england"])),
+    );
     const answers = england.slice(group * size, (group + 1) * size);
     return {
       year: own[i].year.replace("-", "/"),
@@ -119,4 +152,5 @@ async function recipe({ files, catalogue, raw }) {
 }
 
 /** The name of a spreadsheet's column: A for 0, Z for 25, AA for 26. */
-const letterOf = (place) => (place < 26 ? "" : letterOf(Math.floor(place / 26) - 1)) + String.fromCharCode(65 + (place % 26));
+const letterOf = (place) =>
+  (place < 26 ? "" : letterOf(Math.floor(place / 26) - 1)) + String.fromCharCode(65 + (place % 26));

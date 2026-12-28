@@ -1,0 +1,33 @@
+# Only our own JavaScript is laid out by Prettier: npm run layout
+
+# Not ours, or made by a program.
+vendor/
+dist/
+data/
+
+# Word lists and drawings. A line there is one thing to say or one shape, and stands as somebody wrote it.
+shared/agents/asks/
+shared/agents/groups/
+shared/agents/topics/
+shared/agents/urgent/
+shared/agents/listener-words.js
+shared/agents/other-languages.js
+shared/crowd/body.js
+shared/crowd/clothes.js
+shared/crowd/head.js
+shared/crowd/poses.js
+shared/crowd/scenes.js
+shared/crowd/things.js
+shared/guard/asked-or-told.js
+shared/guard/claims/
+shared/guard/languages.js
+shared/guard/promises/
+sites/evidence/js/page/build/words/
+sites/main/js/compare/languages/
+sites/main/js/languages/
+sites/main/js/life/
+sites/main/js/openly/
+sites/main/js/page/languages/
+
+# Sentences that nobody here has read, packed.
+tests/guard/unseen.test.mjs

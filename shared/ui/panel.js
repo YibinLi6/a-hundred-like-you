@@ -13,8 +13,12 @@ export function panel({ name, title: words, half = false, close = t`Close`, onCl
   const title = el("h2", { class: "t-title", id: `${name}-title`, tabindex: "-1" }, words);
   const body = el("div", { class: "panel-body" });
   const shut = close && el("button", { class: "words", type: "button", onClick: () => element.close() }, close);
-  const element = el("dialog", { class: `panel floor ${name}${half ? " half" : ""}`, "aria-labelledby": title.id },
-    el("div", { class: "panel-head" }, title, shut), body);
+  const element = el(
+    "dialog",
+    { class: `panel floor ${name}${half ? " half" : ""}`, "aria-labelledby": title.id },
+    el("div", { class: "panel-head" }, title, shut),
+    body,
+  );
   element.addEventListener("close", onClose);
   document.body.append(element);
   return {

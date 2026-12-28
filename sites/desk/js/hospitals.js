@@ -24,7 +24,17 @@ export async function openHospitals(base) {
 /** The same from the list itself: { origins: { region: origin }, hospitals: [[code, name, town, region]] }. */
 export function namesOf({ origins, hospitals }) {
   const words = new Map(hospitals.map(([code, name, town]) => [code, nameWords({ name, town })]));
-  const known = new Map(hospitals.map(([code, name, , region]) => [code, { code, name: shortName(name), url: `${origins[region]}/${code.toLowerCase()}/` }]));
+  const known = new Map(
+    hospitals.map(([code, name, , region]) => [
+      code,
+      { code, name: shortName(name), url: `${origins[region]}/${code.toLowerCase()}/` },
+    ]),
+  );
   const ofTheNhs = (code) => Number(words.get(code).has("nhs"));
-  return { named: (text) => hospitalsIn(text, words).sort((one, other) => ofTheNhs(other) - ofTheNhs(one)).map((code) => known.get(code)) };
+  return {
+    named: (text) =>
+      hospitalsIn(text, words)
+        .sort((one, other) => ofTheNhs(other) - ofTheNhs(one))
+        .map((code) => known.get(code)),
+  };
 }

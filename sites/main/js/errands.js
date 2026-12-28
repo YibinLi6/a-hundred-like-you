@@ -57,12 +57,19 @@ export class Errands {
     const open = this.#open;
     this.#neighbours = neighbours;
     this.#open = null;
-    return this.#find(words, onlyByCode) ?? (open && (open.ask.errand.byCode || !onlyByCode) ? this.#goOn(open, words) : null);
+    return (
+      this.#find(words, onlyByCode) ??
+      (open && (open.ask.errand.byCode || !onlyByCode) ? this.#goOn(open, words) : null)
+    );
   }
 
   /** The errand for a month. After it, "And in June?" is another one. */
   inMonth(ask, month) {
-    const { errand: { months = [month], byCode = false }, lines, code } = ask;
+    const {
+      errand: { months = [month], byCode = false },
+      lines,
+      code,
+    } = ask;
     this.#open = { ask, wants: "anotherMonth" };
     if (!months.includes(month)) return this.#instead(ask);
     return byCode ? { ask, month } : { ask, request: fill(lines.request, { month: monthName(month, code) }) };
@@ -70,8 +77,16 @@ export class Errands {
 
   /** The same for the time from a month on. `later` says why it is about another month, if it is. */
   fromMonth(ask, month) {
-    const { errand: { months = [month] }, lines, code } = ask, first = months.find((one) => one >= month) ?? months[0];
-    return { ...this.inMonth(ask, first), ...(first !== month && { later: fill(lines.later, { month: monthName(first, code) }) }) };
+    const {
+        errand: { months = [month] },
+        lines,
+        code,
+      } = ask,
+      first = months.find((one) => one >= month) ?? months[0];
+    return {
+      ...this.inMonth(ask, first),
+      ...(first !== month && { later: fill(lines.later, { month: monthName(first, code) }) }),
+    };
   }
 
   // The website can't know it, so nobody is asked.
@@ -87,7 +102,13 @@ export class Errands {
 
   #find(words, onlyByCode) {
     const codes = wordsHere(this.#visit.finder);
-    const asks = this.#neighbours.flatMap((neighbour) => neighbour.errands.filter(({ byCode }) => byCode || !onlyByCode).flatMap((errand) => codes.filter((code) => errand.in[code]).map((code) => ({ neighbour, errand, code, lines: errand.in[code] }))));
+    const asks = this.#neighbours.flatMap((neighbour) =>
+      neighbour.errands
+        .filter(({ byCode }) => byCode || !onlyByCode)
+        .flatMap((errand) =>
+          codes.filter((code) => errand.in[code]).map((code) => ({ neighbour, errand, code, lines: errand.in[code] })),
+        ),
+    );
     for (const sentence of askedIn(words)) {
       for (const ask of asks) {
         const reading = new Reading([sentence], this.#linesFor(ask).asks);
@@ -100,15 +121,22 @@ export class Errands {
 
   // What they wrote besides the question itself: "once I may kneel again".
   #besides(ask, words) {
-    return clauses(words).map(({ text }) => text).filter((clause) => !new Reading([clause], this.#linesFor(ask).asks).mentions("asks")).join(". ");
+    return clauses(words)
+      .map(({ text }) => text)
+      .filter((clause) => !new Reading([clause], this.#linesFor(ask).asks).mentions("asks"))
+      .join(". ");
   }
 
   // The lines of a question together with those for months and the operation. To find a month, "may I" is
   // quiet. To find the question it is not: "What may I sow?"
   #linesFor({ errand, code, lines }) {
     if (!this.#lines.has(lines)) {
-      const { quiet, notMonth, ...life } = lifeLines(code), all = { ...life, ...errand.in.en, ...lines };
-      this.#lines.set(lines, { asks: { ...all, quiet: lines.quiet }, month: { ...all, quiet: [notMonth, lines.quiet].filter(Boolean).join(" | ") } });
+      const { quiet, notMonth, ...life } = lifeLines(code),
+        all = { ...life, ...errand.in.en, ...lines };
+      this.#lines.set(lines, {
+        asks: { ...all, quiet: lines.quiet },
+        month: { ...all, quiet: [notMonth, lines.quiet].filter(Boolean).join(" | ") },
+      });
     }
     return this.#lines.get(lines);
   }
@@ -126,15 +154,19 @@ export class Errands {
   }
 
   #aboutWord(ask, sentence, reading) {
-    const words = reading.places("word"), word = words.find(({ index }) => index === 0);
+    const words = reading.places("word"),
+      word = words.find(({ index }) => index === 0);
     if (!words.length) return null;
     this.#open = { ask, wants: "anotherWord" };
-    return word ? { ask, request: fill(ask.lines.request, { word: asTyped(sentence, reading.text, word) }) } : this.#instead(ask);
+    return word
+      ? { ask, request: fill(ask.lines.request, { word: asTyped(sentence, reading.text, word) }) }
+      : this.#instead(ask);
   }
 
   // First the recovery desk has to say after how many months somebody may kneel again.
   #afterKneeling(ask) {
-    const visit = this.#visit, joint = visit.joint ?? visit.finder.jointIn(visit.text) ?? this.#told.joint;
+    const visit = this.#visit,
+      joint = visit.joint ?? visit.finder.jointIn(visit.text) ?? this.#told.joint;
     if (!joint) return this.askBack(ask, "joint", "whichJoint");
     const planned = this.#operationMonth();
     if (!planned) return this.askBack(ask, "operation", "whenIsIt");
@@ -147,7 +179,9 @@ export class Errands {
   }
 
   #operationMonth() {
-    return operationMonth(this.#visit, { neighbours: this.#neighbours, today: this.#today() }) ?? this.#told.month ?? null;
+    return (
+      operationMonth(this.#visit, { neighbours: this.#neighbours, today: this.#today() }) ?? this.#told.month ?? null
+    );
   }
 
   // What a message adds to the question before: "In March." Any other message forgets it.
@@ -158,7 +192,8 @@ export class Errands {
       return this.#told.joint ? this.#afterKneeling(ask) : null;
     }
     const isShort = words.trim().split(/\s+/).length <= FEW;
-    if (wants === "anotherWord") return isShort ? this.#aboutWord(ask, words, new Reading([words], this.#linesFor(ask).asks)) : null;
+    if (wants === "anotherWord")
+      return isShort ? this.#aboutWord(ask, words, new Reading([words], this.#linesFor(ask).asks)) : null;
     const readings = wordsHere(this.#visit.finder).map((code) => [plainReading(words, code, this.#neighbours), code]);
     if (wants === "operation") {
       const [found] = readings.flatMap(([reading, code]) => monthsIn(reading, code, this.#today()));
@@ -197,7 +232,9 @@ function plainReading(sentence, code, neighbours) {
   const lines = plainLines.get(neighbours);
   if (!lines.has(code)) {
     const { quiet, notMonth, ...life } = lifeLines(code);
-    const asks = neighbours.flatMap(({ errands }) => errands.flatMap((errand) => errand.afterKneeling && errand.in[code]?.asks || []));
+    const asks = neighbours.flatMap(({ errands }) =>
+      errands.flatMap((errand) => (errand.afterKneeling && errand.in[code]?.asks) || []),
+    );
     lines.set(code, { ...life, quiet: notMonth, ...(asks.length && { asks: asks.join(" | ") }) });
   }
   return new Reading([sentence], lines.get(code));
@@ -205,6 +242,8 @@ function plainReading(sentence, code, neighbours) {
 
 // A word from a text that was read, as they typed it: "What does Confidence Interval mean?"
 function asTyped(sentence, read, place) {
-  const { text, at } = readAs(sentence), word = read.slice(place.from, place.to), from = text.indexOf(word);
+  const { text, at } = readAs(sentence),
+    word = read.slice(place.from, place.to),
+    from = text.indexOf(word);
   return from < 0 ? word : sentence.slice(at[from], at[from + word.length - 1] + 1);
 }

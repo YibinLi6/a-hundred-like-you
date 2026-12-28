@@ -15,7 +15,11 @@ const loaded = new Map(); // code > the language
 /** Fetches a language: { code, region, sentences, ... }, for speak() in ui/translate.js. `questions` are those of the catalogue. */
 export async function load(code, questions) {
   if (!loaded.has(code)) {
-    const [page, guide, onCards] = await Promise.all([import(`./languages/${code}.js`), import(`../languages/${code}.js`), signsIn(code)]);
+    const [page, guide, onCards] = await Promise.all([
+      import(`./languages/${code}.js`),
+      import(`../languages/${code}.js`),
+      signsIn(code),
+    ]);
     if (loaded.size === 0) adopt(document);
     loaded.set(code, combined(code, page.default, guide.default, questions, onCards));
   }
@@ -35,21 +39,28 @@ async function signsIn(code) {
 /** One language out of what the page's file has, what the guide's file has, and what it can say of the cards by itself. */
 export function combined(code, page, guide, questions, onCards = {}) {
   const inside = (text) => text.charAt(0).toLocaleLowerCase(code) + text.slice(1); // for the middle of a sentence
-  const { evidence, recovery, hospital } = guide.desks, stop = guide.between.at(-1);
+  const { evidence, recovery, hospital } = guide.desks,
+    stop = guide.between.at(-1);
   const sentences = {
     ...page.sentences,
     ...onCards,
-    "The evidence desk": evidence, "the evidence desk": inside(evidence),
-    "The recovery desk": recovery, "the recovery desk": inside(recovery),
+    "The evidence desk": evidence,
+    "the evidence desk": inside(evidence),
+    "The recovery desk": recovery,
+    "the recovery desk": inside(recovery),
     "the desk for {1}": inside(hospital("{1}")),
     "After an operation in {1}, people can try kneeling in {2} at the earliest.": guide.byThen("{1}", "{2}"),
   };
   // The guide always speaks of several people. For one or none the page has words of its own.
-  const inGuide = (english, words) => { sentences[english] = { other: words, ...page.sentences[english] }; };
+  const inGuide = (english, words) => {
+    sentences[english] = { other: words, ...page.sentences[english] };
+  };
   for (const question of questions) {
     inGuide(question.can, guide.could(question));
     const others = guide.others(question);
-    question.others?.forEach(({ text }, i) => inGuide(text.replace("{n}", "{1}"), others[i].replace("{n}", "{1}") + stop));
+    question.others?.forEach(({ text }, i) =>
+      inGuide(text.replace("{n}", "{1}"), others[i].replace("{n}", "{1}") + stop),
+    );
   }
   return { code, ...page, sentences, drawCard, drawAgain, sayAgain };
 }

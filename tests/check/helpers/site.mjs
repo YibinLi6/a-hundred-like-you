@@ -79,7 +79,8 @@ export async function openSite({ port = 0 } = {}) {
       asked.push(`${request.method} ${address}${search}`);
       const fault = faults.get(address);
       const name = pathname.endsWith("/") ? `${pathname}index.html` : pathname;
-      const found = typeof fault === "number" ? null : Buffer.isBuffer(fault) ? fault : await read(name).catch(() => null);
+      const found =
+        typeof fault === "number" ? null : Buffer.isBuffer(fault) ? fault : await read(name).catch(() => null);
       const headers = headersFor(RULES, pathname, {
         "Cache-Control": "no-store",
         "Content-Type": TYPES[path.extname(name)] ?? "application/octet-stream",
@@ -104,8 +105,15 @@ export async function openSite({ port = 0 } = {}) {
   for (const [i, { id }] of REGIONS.entries()) {
     origins.desks[id] = await serve(next(11 + i), (name) => readFile(path.join(desks, id, name)));
   }
-  const [catalogue, facts] = await Promise.all(["catalogue", "facts"].map((name) => readJson(inRoot("shared", "catalogue", `${name}.json`))));
-  evidenceSite = await evidenceFolder({ origins, catalogue, facts, desks: await readJson(inRoot("data", "desks.json")) });
+  const [catalogue, facts] = await Promise.all(
+    ["catalogue", "facts"].map((name) => readJson(inRoot("shared", "catalogue", `${name}.json`))),
+  );
+  evidenceSite = await evidenceFolder({
+    origins,
+    catalogue,
+    facts,
+    desks: await readJson(inRoot("data", "desks.json")),
+  });
   const ages = await agesFile(catalogue);
   made["/ages.json"] = Buffer.from(ages);
   made["/epoch.json"] = Buffer.from(await epochFile({ data: desks, origins, out: inRoot("sites"), catalogue, ages }));
@@ -120,10 +128,15 @@ export async function openSite({ port = 0 } = {}) {
     asked,
     faults,
     close: async () => {
-      await Promise.all(servers.map((server) => new Promise((resolve) => {
-        server.closeAllConnections();
-        server.close(resolve);
-      })));
+      await Promise.all(
+        servers.map(
+          (server) =>
+            new Promise((resolve) => {
+              server.closeAllConnections();
+              server.close(resolve);
+            }),
+        ),
+      );
       await rm(evidenceSite, { recursive: true, force: true });
     },
   };

@@ -11,23 +11,33 @@ import { drawCrowd } from "./people.js";
 import { standing } from "./standing.js";
 
 countOnce(document); // a double click on a line would fold it again
-const widths = new WeakMap(), paper = matchMedia("print");
+const widths = new WeakMap(),
+  paper = matchMedia("print");
 const resized = new ResizeObserver((entries) => {
   if (paper.matches) return; // what is printed has been drawn for it, below
-  for (const { target, contentRect: { width } } of entries) {
+  for (const {
+    target,
+    contentRect: { width },
+  } of entries) {
     if (width === 0 || widths.get(target) === width) continue;
     widths.set(target, width);
     drawCrowd(target);
   }
 });
-const near = new IntersectionObserver((entries) => {
-  for (const { isIntersecting, target } of entries) isIntersecting ? resized.observe(target) : resized.unobserve(target);
-}, { rootMargin: "1000px" });
+const near = new IntersectionObserver(
+  (entries) => {
+    for (const { isIntersecting, target } of entries)
+      isIntersecting ? resized.observe(target) : resized.unobserve(target);
+  },
+  { rootMargin: "1000px" },
+);
 const crowds = document.querySelectorAll("[data-figures]");
 for (const people of crowds) near.observe(people);
 // On paper everyone is there, also on the cards nobody has unfolded.
 unfoldOnPaper();
-addEventListener("beforeprint", () => { for (const people of crowds) if (people.clientWidth) drawCrowd(people, { onPaper: true }); });
+addEventListener("beforeprint", () => {
+  for (const people of crowds) if (people.clientWidth) drawCrowd(people, { onPaper: true });
+});
 
 countCards();
 followAddress();

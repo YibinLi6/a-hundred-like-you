@@ -5,14 +5,20 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { catalogue, load } from "../agents/helpers/source.mjs";
 
-const { Words } = await load("shared/agents/words.js"), { makeNext } = await load("shared/agents/phrases.js");
-const { getReady, learnLife, practise } = await load("sites/main/js/life.js"), { isBehind } = await load("shared/agents/language-files.js");
+const { Words } = await load("shared/agents/words.js"),
+  { makeNext } = await load("shared/agents/phrases.js");
+const { getReady, learnLife, practise } = await load("sites/main/js/life.js"),
+  { isBehind } = await load("shared/agents/language-files.js");
 
 test("while somebody writes, everything that reads their message is made, in small steps and before anything else", async () => {
   const words = new Words(catalogue);
   await learnLife(words, "I want to kneel in my garden again.");
-  let turns = 0, isOver = false;
-  const watch = () => { turns += 1; if (!isOver) setTimeout(watch, 1); };
+  let turns = 0,
+    isOver = false;
+  const watch = () => {
+    turns += 1;
+    if (!isOver) setTimeout(watch, 1);
+  };
   const all = practise(words);
   assert.ok(isBehind(), "whoever can wait does so");
   watch();

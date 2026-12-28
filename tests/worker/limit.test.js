@@ -16,7 +16,12 @@ const statusOf = (response) => response.headers.get("X-Relay-Status");
 const usedToday = (kept) => kept.get("day")?.used ?? 0;
 const long = (bytes) => ask("x".repeat(bytes - JSON.stringify(ask("")).length));
 // The answer to a request of 60 KB.
-const large = () => ({ raw: { choices: [{ message: { content: "Hi." } }], usage: { prompt_tokens: 15_000, completion_tokens: 100, total_tokens: 15_100 } } });
+const large = () => ({
+  raw: {
+    choices: [{ message: { content: "Hi." } }],
+    usage: { prompt_tokens: 15_000, completion_tokens: 100, total_tokens: 15_100 },
+  },
+});
 
 // One call to its end, with all that the relay does after it.
 async function call(env, body = ask(), options) {
@@ -28,7 +33,8 @@ async function call(env, body = ask(), options) {
 
 // Listens in on what the counter hears. `first` runs before each of its answers.
 function listen(env, first = async () => {}) {
-  const { COUNTER } = env, heard = [];
+  const { COUNTER } = env,
+    heard = [];
   env.COUNTER = {
     getByName: (name) => ({
       async fetch(request) {
@@ -44,7 +50,11 @@ function listen(env, first = async () => {}) {
 // --- Counting ---------------------------------------------------------------------------------
 
 test("a call counts what Workers AI says it took, at the price of its model", async () => {
-  for (const [model, shape, expected] of [[GEMMA, "chat", PER_CALL], [GLM, "chat", 6.406], [GPT_OSS, "responses", 17.45472]]) {
+  for (const [model, shape, expected] of [
+    [GEMMA, "chat", PER_CALL],
+    [GLM, "chat", 6.406],
+    [GPT_OSS, "responses", 17.45472],
+  ]) {
     for (const stream of [true, false]) {
       const { env, kept } = makeEnv(hi, { shape });
       await call(env, ask("hi", { model, stream }));
@@ -69,7 +79,10 @@ test("without a word from Workers AI a call counts as a careful guess", async ()
     const { env, kept } = makeEnv(() => ({ raw: sse(pieces) }));
     await call(env, long(bytes));
     const took = neurons(GEMMA, tokensIn, tokensOut);
-    assert.ok(usedToday(kept) > took && usedToday(kept) < 2 * took + 3, `${bytes} bytes took ${took} and count as ${usedToday(kept)}`);
+    assert.ok(
+      usedToday(kept) > took && usedToday(kept) < 2 * took + 3,
+      `${bytes} bytes took ${took} and count as ${usedToday(kept)}`,
+    );
   }
   // Of a whole answer nobody knows how long it became, so it counts as the longest there can be.
   const { env, kept } = makeEnv(() => ({ raw: { response: "Hi." } }));
@@ -78,28 +91,36 @@ test("without a word from Workers AI a call counts as a careful guess", async ()
 });
 
 test("a visitor who leaves in the middle has used what was written by then, and a little more", async () => {
-  const word = new TextEncoder().encode(`data: ${JSON.stringify({ choices: [{ delta: { content: "on and on " } }] })}\n\n`);
+  const word = new TextEncoder().encode(
+    `data: ${JSON.stringify({ choices: [{ delta: { content: "on and on " } }] })}\n\n`,
+  );
   const counted = async (pieces) => {
-    const { env, kept } = makeEnv(() => ({ raw: new ReadableStream({ pull: (controller) => controller.enqueue(word) }) }));
+    const { env, kept } = makeEnv(() => ({
+      raw: new ReadableStream({ pull: (controller) => controller.enqueue(word) }),
+    }));
     const reader = (await post(env, ask())).body.getReader();
     for (let i = 0; i < pieces; i += 1) await reader.read();
     await reader.cancel();
     await settled(env);
     return usedToday(kept);
   };
-  assert.ok(await counted(1) > neurons(GEMMA, 0, 200));
-  assert.ok(await counted(500) > neurons(GEMMA, 0, 700));
+  assert.ok((await counted(1)) > neurons(GEMMA, 0, 200));
+  assert.ok((await counted(500)) > neurons(GEMMA, 0, 700));
 });
 
 test("a call whose end we never see has counted from its beginning", async () => {
   const { env, kept } = makeEnv(() => new Promise(() => {}), { vars: { MODEL_TIMEOUT_MS: "500" } });
   post(env, long(5000));
-  await new Promise((resolve) => { setTimeout(resolve, 50); });
+  await new Promise((resolve) => {
+    setTimeout(resolve, 50);
+  });
   assert.ok(usedToday(kept) > neurons(GEMMA, 5000 / 4, 100), String(usedToday(kept)));
 });
 
 test("a call that Workers AI does not take counts nothing", async () => {
-  const { env, kept } = makeEnv(() => { throw new Error("3040: Capacity temporarily exceeded"); });
+  const { env, kept } = makeEnv(() => {
+    throw new Error("3040: Capacity temporarily exceeded");
+  });
   assert.equal((await call(env)).status, "busy");
   assert.ok(near(usedToday(kept), 0));
 });
@@ -134,12 +155,19 @@ test("a call over midnight takes nothing off the new day, and what it took more 
     t.mock.timers.setTime(midnight - 2000);
     let finish = () => {};
     const { env, kept } = makeEnv(async (model, input, count) => {
-      if (count === 1) await new Promise((resolve) => { finish = resolve; });
+      if (count === 1)
+        await new Promise((resolve) => {
+          finish = resolve;
+        });
       return count === 1 ? end() : hi();
     });
-    listen(env, async (count) => { if (count === 2) t.mock.timers.setTime(midnight); });
+    listen(env, async (count) => {
+      if (count === 2) t.mock.timers.setTime(midnight);
+    });
     const late = call(env);
-    await new Promise((resolve) => { setTimeout(resolve, 5); });
+    await new Promise((resolve) => {
+      setTimeout(resolve, 5);
+    });
     assert.ok(near(usedToday(kept), GUESS), "yesterday has counted the guess");
     if (!isToldBefore) {
       t.mock.timers.setTime(midnight);
@@ -152,7 +180,10 @@ test("a call over midnight takes nothing off the new day, and what it took more 
     return usedToday(kept);
   };
   for (const isToldBefore of [true, false]) {
-    const refused = await sumOfToday(() => { throw new Error("3040: Capacity temporarily exceeded"); }, isToldBefore), dearer = await sumOfToday(hi, isToldBefore);
+    const refused = await sumOfToday(() => {
+        throw new Error("3040: Capacity temporarily exceeded");
+      }, isToldBefore),
+      dearer = await sumOfToday(hi, isToldBefore);
     assert.ok(near(refused, PER_CALL), `${refused}`);
     assert.ok(near(dearer, PER_CALL + PER_CALL - GUESS), `${dearer}`);
   }
@@ -172,13 +203,19 @@ test("the limit is one setting, and without a number that can be read our free A
 });
 
 test("at our limit a visitor gets exactly what they get at Cloudflare's", async () => {
-  const theirs = makeEnv(() => { throw new Error("3036: you have used up your daily free allocation of 10,000 neurons"); }).env;
+  const theirs = makeEnv(() => {
+    throw new Error("3036: you have used up your daily free allocation of 10,000 neurons");
+  }).env;
   const ours = makeEnv(hi, { vars: { DAILY_NEURONS: 6 } }).env;
   await call(ours);
   const off = makeEnv(hi, { vars: { DAILY_NEURONS: 0 } }).env;
   const seenBy = async (env, stream) => {
     const { response, text } = await call(env, ask("hi", { stream }));
-    return { status: response.status, headers: [...response.headers], text: text.replaceAll(/"id":"[^"]*"|"created":\d+/g, "") };
+    return {
+      status: response.status,
+      headers: [...response.headers],
+      text: text.replaceAll(/"id":"[^"]*"|"created":\d+/g, ""),
+    };
   };
   for (const stream of [true, false]) {
     const expected = await seenBy(theirs, stream);
@@ -210,8 +247,16 @@ test("nobody waits for the counter while much is left", async () => {
 test("Cloudflare is asked to wait for both reports, because the answer may be over before them", async () => {
   const { env } = makeEnv(hi);
   const reports = [];
-  const request = new Request("https://relay.example/v1/chat/completions", { method: "POST", headers: { Origin: ORIGIN }, body: JSON.stringify(ask()) });
-  const response = await makeRelay().fetch(request, env, { waitUntil: (promise) => { reports.push(promise); } });
+  const request = new Request("https://relay.example/v1/chat/completions", {
+    method: "POST",
+    headers: { Origin: ORIGIN },
+    body: JSON.stringify(ask()),
+  });
+  const response = await makeRelay().fetch(request, env, {
+    waitUntil: (promise) => {
+      reports.push(promise);
+    },
+  });
   await response.text();
   assert.equal(reports.length, 2);
   for (const report of reports) assert.ok(report instanceof Promise);
@@ -219,14 +264,19 @@ test("Cloudflare is asked to wait for both reports, because the answer may be ov
 
 test("near the limit the counter is asked before the model starts", async () => {
   const { env, seen, kept } = makeEnv(hi, { vars: { DAILY_NEURONS: 1000 } });
-  let hasAnswered = () => {}, waits = Promise.resolve();
+  let hasAnswered = () => {},
+    waits = Promise.resolve();
   listen(env, () => waits);
   kept.set("day", { day: new Date().toISOString().slice(0, 10), used: 899 });
   await call(env); // this copy did not know yet, and now it does
   assert.equal(seen.length, 1);
-  waits = new Promise((resolve) => { hasAnswered = resolve; });
+  waits = new Promise((resolve) => {
+    hasAnswered = resolve;
+  });
   const answer = call(env);
-  await new Promise((resolve) => { setTimeout(resolve, 50); });
+  await new Promise((resolve) => {
+    setTimeout(resolve, 50);
+  });
   assert.equal(seen.length, 1, "the model waits");
   hasAnswered();
   assert.equal((await answer).status, "ok");
@@ -237,7 +287,13 @@ test("a copy that has not heard yet that the day is used up begins a few calls a
   const usedUp = () => {
     const made = makeEnv(hi);
     made.kept.set("day", { day: new Date().toISOString().slice(0, 10), used: 10_000 });
-    listen(made.env, () => new Promise((resolve) => { setTimeout(resolve, 100); }));
+    listen(
+      made.env,
+      () =>
+        new Promise((resolve) => {
+          setTimeout(resolve, 100);
+        }),
+    );
     return made;
   };
   const rush = usedUp();
@@ -285,7 +341,8 @@ test("whoever only wants to know what is left hears it without using anything up
   t.mock.timers.enable({ apis: ["Date"], now: Date.parse("2026-12-24T18:30:00Z") });
   const { env, seen, kept } = makeEnv(hi, { vars: { DAILY_NEURONS: 1000 } });
   kept.set("day", at(380));
-  const heard = listen(env), about = { model: GEMMA, neurons_a_day: 1000, back_at: "2026-12-25T00:00:00.000Z" };
+  const heard = listen(env),
+    about = { model: GEMMA, neurons_a_day: 1000, back_at: "2026-12-25T00:00:00.000Z" };
   assert.deepEqual(await look(env), { ...about, percent_left: 62 }, "a copy that has just begun asks the counter");
   for (let i = 0; i < 5; i += 1) await look(env);
   assert.equal(heard.length, 1, "and does not ask again at once");
@@ -300,7 +357,13 @@ test("whoever only wants to know what is left hears it without using anything up
 
 test("a copy that has heard nothing from the counter says nothing about what is left", async () => {
   const { env } = makeEnv(hi);
-  env.COUNTER = { getByName: () => ({ fetch: async () => { throw new Error("Durable Object is overloaded."); } }) };
+  env.COUNTER = {
+    getByName: () => ({
+      fetch: async () => {
+        throw new Error("Durable Object is overloaded.");
+      },
+    }),
+  };
   const { response, status } = await call(env);
   assert.deepEqual([status, leftOf(response)], ["ok", null]);
   assert.equal((await look(env)).percent_left, null);
@@ -312,7 +375,9 @@ test("when the counter fails the answer still comes, but not for ever, and nothi
   const { env, seen, kept } = makeEnv(large);
   const took = neurons(GEMMA, 15_000, 100); // 139
   let isDown = true;
-  listen(env, async () => { if (isDown) throw new Error("Durable Object is overloaded."); });
+  listen(env, async () => {
+    if (isDown) throw new Error("Durable Object is overloaded.");
+  });
   const statuses = [];
   for (let i = 0; i < 10; i += 1) statuses.push((await call(env, long(60_000))).status);
   assert.deepEqual(statuses, [...Array(7).fill("ok"), ...Array(3).fill("unavailable")]);
@@ -325,10 +390,15 @@ test("when the counter fails the answer still comes, but not for ever, and nothi
 
 test("whatever gets lost between a copy and the counter, the sum is never less than what was used", async (t) => {
   t.mock.timers.enable({ apis: ["Date"], now: Date.parse("2026-12-24T12:00:00Z") });
-  const fates = ["arrives", "is lost on its way", "is heard, but its answer is lost"], wrong = [];
+  const fates = ["arrives", "is lost on its way", "is heard, but its answer is lost"],
+    wrong = [];
   for (let run = 0; run < 3 ** 4; run += 1) {
-    const { env, kept } = makeEnv((model, input, count) => { if (count === 1) throw new Error("3040: Capacity temporarily exceeded"); return hi(); });
-    const { COUNTER } = env, own = [0, 1, 2, 3].map((place) => fates[Math.floor(run / 3 ** place) % 3]);
+    const { env, kept } = makeEnv((model, input, count) => {
+      if (count === 1) throw new Error("3040: Capacity temporarily exceeded");
+      return hi();
+    });
+    const { COUNTER } = env,
+      own = [0, 1, 2, 3].map((place) => fates[Math.floor(run / 3 ** place) % 3]);
     let sent = 0;
     env.COUNTER = {
       getByName: (name) => ({
@@ -388,7 +458,14 @@ test("the counter hears numbers and the date, keeps the sum of a day, and has no
 });
 
 test("Cloudflare finds the counter that the settings name", () => {
-  const { durable_objects: { bindings: [binding] }, exports, migrations, main: file } = readSettings();
+  const {
+    durable_objects: {
+      bindings: [binding],
+    },
+    exports,
+    migrations,
+    main: file,
+  } = readSettings();
   assert.equal(file, "src/index.js");
   assert.deepEqual(exports, { [binding.class_name]: { type: "durable-object", storage: "sqlite" } });
   assert.equal(migrations, undefined, "wrangler takes only one of the two");
@@ -400,18 +477,33 @@ test("Cloudflare finds the counter that the settings name", () => {
 
 test("a long request counts as several, and one connection as one visitor", async () => {
   const asked = [];
-  const vars = { RATE_LIMITER: { limit: async (what) => { asked.push(what); return { success: true }; } } };
+  const vars = {
+    RATE_LIMITER: {
+      limit: async (what) => {
+        asked.push(what);
+        return { success: true };
+      },
+    },
+  };
   const { env } = makeEnv(hi, { vars });
   const from = async (address, body) => {
     await call(env, body, { headers: { "cf-connecting-ip": address } });
     return asked.at(-1);
   };
-  for (const [bytes, delta] of [[300, 1], [6085, 1], [8192, 1], [8193, 2], [65_536, 8]]) {
+  for (const [bytes, delta] of [
+    [300, 1],
+    [6085, 1],
+    [8192, 1],
+    [8193, 2],
+    [65_536, 8],
+  ]) {
     assert.equal((await from("203.0.113.9", long(bytes))).delta, delta, `${bytes} bytes`);
   }
   const { key } = await from("2001:db8:1:2::1");
-  for (const same of ["2001:db8:1:2:3:4:5:6", "2001:db8:1:2::", "2001:db8:1:2:ffff::9"]) assert.equal((await from(same)).key, key, same);
-  for (const other of ["2001:db8:1:3::1", "2001:db8::1", "2001:db8:1::2:0:0:1", "::1", "203.0.113.9"]) assert.notEqual((await from(other)).key, key, other);
+  for (const same of ["2001:db8:1:2:3:4:5:6", "2001:db8:1:2::", "2001:db8:1:2:ffff::9"])
+    assert.equal((await from(same)).key, key, same);
+  for (const other of ["2001:db8:1:3::1", "2001:db8::1", "2001:db8:1::2:0:0:1", "::1", "203.0.113.9"])
+    assert.notEqual((await from(other)).key, key, other);
   assert.equal((await from("2001:db8::1")).key, (await from("2001:db8:0:0:5::1")).key);
   assert.notEqual((await from("::ffff:203.0.113.9")).key, (await from("::ffff:203.0.113.10")).key);
   assert.match(key, /^[0-9a-f]{32}$/);
@@ -423,7 +515,9 @@ test("the relay on this computer shows what a visitor sees when the day is used 
   const server = await serveRelay({ port: 0, origin: ORIGIN, modelUrl: "http://localhost:9", dailyNeurons: "0" });
   try {
     const response = await fetch(`http://localhost:${server.address().port}/v1/chat/completions`, {
-      method: "POST", headers: { "Content-Type": "application/json", Origin: ORIGIN }, body: JSON.stringify(ask()),
+      method: "POST",
+      headers: { "Content-Type": "application/json", Origin: ORIGIN },
+      body: JSON.stringify(ask()),
     });
     assert.deepEqual([response.status, statusOf(response)], [200, "used-up"]);
     assert.match(await response.text(), /used up/);

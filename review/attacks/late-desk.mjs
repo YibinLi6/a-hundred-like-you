@@ -15,9 +15,15 @@
 import { isSame, minus, Region, sum, tenHospitals, truth, veinCatalogue } from "./region.mjs";
 
 const NOISE = 5;
-const catalogue = veinCatalogue(), ids = catalogue.questions.map(({ id }) => id);
-const ten = tenHospitals(), late = ten[3], others = ten.filter((hospital) => hospital !== late);
-const together = (hospitals, id) => hospitals.map((hospital) => truth(catalogue, hospital, id)).reduce((all, one) => all.map((people, cell) => people + one[cell]));
+const catalogue = veinCatalogue(),
+  ids = catalogue.questions.map(({ id }) => id);
+const ten = tenHospitals(),
+  late = ten[3],
+  others = ten.filter((hospital) => hospital !== late);
+const together = (hospitals, id) =>
+  hospitals
+    .map((hospital) => truth(catalogue, hospital, id))
+    .reduce((all, one) => all.map((people, cell) => people + one[cell]));
 
 /** How near these tables are to what a count of the records gives. */
 function nearness(found, hospitals) {
@@ -32,17 +38,26 @@ for (const noise of [0, NOISE]) {
   const packed = region.bundle("second");
   if (packed.status !== 0) throw new Error(packed.said);
 
-  const first = ids.map((id) => region.addUp("first", id)), second = ids.map((id) => region.addUp("second", id));
+  const first = ids.map((id) => region.addUp("first", id)),
+    second = ids.map((id) => region.addUp("second", id));
   const missing = first.map((total, i) => minus(total, second[i]));
   console.log(`${noise ? `\nWith noise of ${noise}` : "Exact totals"}, ten hospitals, three questions.
   First round minus second round, without any key: the table of ${late.code}, ${late.lines.length} patients.
     ${nearness(missing, [late])}`);
-  const [table] = missing, alone = table.findIndex((people, cell) => people === 1 && region.cell(ids[0], cell).after === "4");
-  if (isSame(table, truth(catalogue, late, ids[0]))) console.log(`    One of them, from "${ids[0]}": ${JSON.stringify(region.cell(ids[0], alone))} is one single person there.`);
+  const [table] = missing,
+    alone = table.findIndex((people, cell) => people === 1 && region.cell(ids[0], cell).after === "4");
+  if (isSame(table, truth(catalogue, late, ids[0])))
+    console.log(
+      `    One of them, from "${ids[0]}": ${JSON.stringify(region.cell(ids[0], alone))} is one single person there.`,
+    );
 
   const opened = await Promise.all(ids.map((id) => region.others("first", late.code, id)));
   console.log(`  The other way round, ${late.code} opens the first round of the nine others with its own key:
     ${nearness(opened, others)}`);
-  if (noise) console.log(`  With the second round it has two totals of the same people, and the noise in the middle of both is smaller:
-    ${nearness(opened.map((total, i) => total.map((people, cell) => (people + second[i][cell]) / 2)), others)}`);
+  if (noise)
+    console.log(`  With the second round it has two totals of the same people, and the noise in the middle of both is smaller:
+    ${nearness(
+      opened.map((total, i) => total.map((people, cell) => (people + second[i][cell]) / 2)),
+      others,
+    )}`);
 }

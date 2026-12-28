@@ -15,7 +15,11 @@ const HUMAN_CHECK = /checking your browser|just a moment|are you (?:a )?human|ca
 const problems = [];
 const wrong = (refs, url, what) => problems.push(`${[...refs].join(", ")}: ${url}\n    ${what}`);
 
-const ask = (url) => fetch(url, { headers: { "user-agent": "Mozilla/5.0 (compatible; link check)" }, signal: AbortSignal.timeout(PATIENCE) });
+const ask = (url) =>
+  fetch(url, {
+    headers: { "user-agent": "Mozilla/5.0 (compatible; link check)" },
+    signal: AbortSignal.timeout(PATIENCE),
+  });
 
 /** Every address, with the cards that use it. */
 function everyLink() {
@@ -24,7 +28,8 @@ function everyLink() {
   for (const { desk, cards, notes, sections } of shelves) {
     for (const card of cards) for (const { url } of sourcesOf(card)) add(url, card.ref);
     for (const { ref, text } of [...sections, { ref: `notes on ${desk}`, text: notes }]) {
-      for (const [, url] of text.matchAll(/\]\((https?:[^)\s]+)\)/g)) if (!links.has(url) || ref.length === 3) add(url, ref);
+      for (const [, url] of text.matchAll(/\]\((https?:[^)\s]+)\)/g))
+        if (!links.has(url) || ref.length === 3) add(url, ref);
     }
   }
   return links;
@@ -48,8 +53,13 @@ async function open(url) {
 async function lookUpCopy(url) {
   const [, timestamp, page] = COPY.exec(url);
   try {
-    const answer = await ask(`https://archive.org/wayback/available?url=${encodeURIComponent(page)}&timestamp=${timestamp}`);
-    const { archived_snapshots: { closest }, error } = await answer.json();
+    const answer = await ask(
+      `https://archive.org/wayback/available?url=${encodeURIComponent(page)}&timestamp=${timestamp}`,
+    );
+    const {
+      archived_snapshots: { closest },
+      error,
+    } = await answer.json();
     if (error) return open(url);
     return closest?.timestamp === timestamp && closest.status === "200" ? null : "the archive does not know this copy";
   } catch {
@@ -60,14 +70,16 @@ async function lookUpCopy(url) {
 // All sites at the same time, and the links of one site one by one. Whatever fails gets a second try.
 async function visit(links) {
   const sites = Map.groupBy(links.keys(), (url) => new URL(url).host);
-  await Promise.all([...sites.values()].map(async (urls) => {
-    for (const url of urls) {
-      const look = COPY.test(url) ? lookUpCopy : open;
-      const trouble = (await look(url)) && (await wait(10 * PAUSE), await look(url));
-      if (trouble) wrong(links.get(url), url, trouble);
-      await wait(PAUSE);
-    }
-  }));
+  await Promise.all(
+    [...sites.values()].map(async (urls) => {
+      for (const url of urls) {
+        const look = COPY.test(url) ? lookUpCopy : open;
+        const trouble = (await look(url)) && (await wait(10 * PAUSE), await look(url));
+        if (trouble) wrong(links.get(url), url, trouble);
+        await wait(PAUSE);
+      }
+    }),
+  );
 }
 
 /** What the library's data service says about its papers, by number. */
@@ -83,18 +95,26 @@ async function comparePapers(links) {
     const [, library, number] = PAPER.exec(url) ?? [];
     return library ? [{ url, library, number }] : [];
   });
-  const named = Map.groupBy(shelves.flatMap(({ cards }) => cards.flatMap(sourcesOf)), ({ url }) => url);
+  const named = Map.groupBy(
+    shelves.flatMap(({ cards }) => cards.flatMap(sourcesOf)),
+    ({ url }) => url,
+  );
   for (const [library, group] of Map.groupBy(papers, (paper) => paper.library)) {
-    const records = await recordsOf(library, group.map(({ number }) => number));
+    const records = await recordsOf(
+      library,
+      group.map(({ number }) => number),
+    );
     for (const { url, number } of group) {
       const record = records[number];
       if (!record || record.error) wrong(links.get(url), url, "the library does not know this paper");
-      else for (const { source, year } of named.get(url) ?? []) {
-        const years = [record.pubdate, record.epubdate].map((date) => Number(date?.slice(0, 4)));
-        const author = record.authors[0]?.name ?? "";
-        if (!plain(author).startsWith(plain(source.split(/ and |,/)[0]))) wrong(links.get(url), url, `the card names "${source}", the library "${author}"`);
-        if (!years.includes(year)) wrong(links.get(url), url, `the card says ${year}, the library ${record.pubdate}`);
-      }
+      else
+        for (const { source, year } of named.get(url) ?? []) {
+          const years = [record.pubdate, record.epubdate].map((date) => Number(date?.slice(0, 4)));
+          const author = record.authors[0]?.name ?? "";
+          if (!plain(author).startsWith(plain(source.split(/ and |,/)[0])))
+            wrong(links.get(url), url, `the card names "${source}", the library "${author}"`);
+          if (!years.includes(year)) wrong(links.get(url), url, `the card says ${year}, the library ${record.pubdate}`);
+        }
     }
     await wait(PAUSE);
   }
@@ -107,6 +127,8 @@ const pages = new Map([...links].filter(([url]) => PAPER.exec(url)?.[1] !== "pmc
 await visit(pages);
 const papers = await comparePapers(links);
 
-console.log(`${links.size} links. Visited: ${pages.size}. Papers looked up in the library: ${papers}. Problems: ${problems.length}.`);
+console.log(
+  `${links.size} links. Visited: ${pages.size}. Papers looked up in the library: ${papers}. Problems: ${problems.length}.`,
+);
 for (const problem of problems) console.log(`- ${problem}`);
 process.exitCode = problems.length ? 1 : 0;

@@ -14,7 +14,9 @@ const IN_WORDS = ["none", "one", "two", "three", "four", "five", "six", "seven",
 
 /** Fills the whole part. */
 export async function reading(part) {
-  const [catalogue, facts, ...results] = await Promise.all(["catalogue/catalogue.json", "catalogue/facts.json", ...READ.map((name) => `check/results/${name}.json`)].map(load));
+  const [catalogue, facts, ...results] = await Promise.all(
+    ["catalogue/catalogue.json", "catalogue/facts.json", ...READ.map((name) => `check/results/${name}.json`)].map(load),
+  );
   const [unseen, asking, against, quality, who, age, watch] = results;
   const { questions } = catalogue;
   const find = (name) => part.querySelector(`[data-${name}]`);
@@ -26,11 +28,32 @@ export async function reading(part) {
   drawAgainst(find("against"), { questions, against });
   new Unseen(find("missing"), { who, example: exampleOf(facts) });
   fill(find("groups"), groups(who));
-  fill(find("faults"), quality.faults.found.map(({ name, where, what, evidence }) => el("div", {},
-    el("dt", {}, capital(name)),
-    el("dd", {}, `${capital(where)}. ${what}`, el("details", {}, el("summary", {}, "How we know"), evidence.map((sentence) => el("p", {}, sentence)))))));
+  fill(
+    find("faults"),
+    quality.faults.found.map(({ name, where, what, evidence }) =>
+      el(
+        "div",
+        {},
+        el("dt", {}, capital(name)),
+        el(
+          "dd",
+          {},
+          `${capital(where)}. ${what}`,
+          el(
+            "details",
+            {},
+            el("summary", {}, "How we know"),
+            evidence.map((sentence) => el("p", {}, sentence)),
+          ),
+        ),
+      ),
+    ),
+  );
   find("too-low").textContent = watch.findings[0].found;
-  fill(find("checked"), watch.in_order.map(({ checked, found }) => el("div", {}, el("dt", {}, checked), el("dd", {}, found))));
+  fill(
+    find("checked"),
+    watch.in_order.map(({ checked, found }) => el("div", {}, el("dt", {}, checked), el("dd", {}, found))),
+  );
 }
 
 /** Our tests of AI models, seen from the page. index.html has no link to it, because it may not be there. */
@@ -45,13 +68,46 @@ export const MODELS = "results/models.json";
  */
 export function drawModels(part, { in_plain_words: words, table }) {
   const [first, ...others] = table.heads;
-  fill(part, el("summary", {}, el("h2", { id: "models-title" }, "Which AI can be the guide")), el("div", { class: "part" },
-    el("div", { class: "tell" },
-      words.map((sentence) => el("p", { class: "t-text" }, sentence)),
-      el("p", { class: "from" }, el("a", { href: MODELS }, "The file behind this"))),
-    el("table", { class: "agree" },
-      el("thead", {}, el("tr", {}, el("th", { scope: "col" }, first), others.map((head) => el("th", { scope: "col" }, head)))),
-      el("tbody", {}, table.rows.map(([name, ...values]) => el("tr", {}, el("th", { scope: "row" }, name), values.map((value) => el("td", {}, String(value)))))))));
+  fill(
+    part,
+    el("summary", {}, el("h2", { id: "models-title" }, "Which AI can be the guide")),
+    el(
+      "div",
+      { class: "part" },
+      el(
+        "div",
+        { class: "tell" },
+        words.map((sentence) => el("p", { class: "t-text" }, sentence)),
+        el("p", { class: "from" }, el("a", { href: MODELS }, "The file behind this")),
+      ),
+      el(
+        "table",
+        { class: "agree" },
+        el(
+          "thead",
+          {},
+          el(
+            "tr",
+            {},
+            el("th", { scope: "col" }, first),
+            others.map((head) => el("th", { scope: "col" }, head)),
+          ),
+        ),
+        el(
+          "tbody",
+          {},
+          table.rows.map(([name, ...values]) =>
+            el(
+              "tr",
+              {},
+              el("th", { scope: "row" }, name),
+              values.map((value) => el("td", {}, String(value))),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
   part.hidden = false;
 }
 
@@ -60,18 +116,44 @@ const exampleOf = (facts) => ({ people: facts["example-people"].value, can: fact
 /** The numbers in the sentences of index.html, by the name each has there. */
 function numbersOf({ questions, facts, unseen, asking, against, quality, who, age }) {
   const worries = questions.filter(({ kind }) => kind === "worry");
-  const { off_by: off, chance_would_leave: chance, skill: oursLater, skill_of_better_full_model: modelLater } = unseen.typical_goal;
-  const [worst, { off_by: worstOff, people: tested }] = Object.entries(unseen.goals).reduce((most, next) => (next[1].off_by > most[1].off_by ? next : most));
+  const {
+    off_by: off,
+    chance_would_leave: chance,
+    skill: oursLater,
+    skill_of_better_full_model: modelLater,
+  } = unseen.typical_goal;
+  const [worst, { off_by: worstOff, people: tested }] = Object.entries(unseen.goals).reduce((most, next) =>
+    next[1].off_by > most[1].off_by ? next : most,
+  );
   const worstGoal = questions.find(({ id }) => id === worst);
-  const { hospitals_that_changed_less_the_others: changed, last_year_less_the_years_before: { never_the_other_way: unchanged } } = asking.goals[worst];
-  const { ours, same_three_answers: same, best_full_model: model, people_10_points_apart: apart } = against.typical_goal;
-  const of = (id, whose) => against.questions[id].skill[whose === "ours" ? "ours" : against.questions[id].best_model].toFixed(1);
+  const {
+    hospitals_that_changed_less_the_others: changed,
+    last_year_less_the_years_before: { never_the_other_way: unchanged },
+  } = asking.goals[worst];
+  const {
+    ours,
+    same_three_answers: same,
+    best_full_model: model,
+    people_10_points_apart: apart,
+  } = against.typical_goal;
+  const of = (id, whose) =>
+    against.questions[id].skill[whose === "ours" ? "ours" : against.questions[id].best_model].toFixed(1);
   const official = quality.against_nhs_england;
-  const { left_the_overall_questions_blank: blank, had_help_with_the_second_form: helped, change_from_one_year_to_the_next: change, of_100_people_operated_on: lost, what_if: whatIf } = who;
-  const { a_typical_goal_is_lower_by: lower, "knee-kneel": kneeling } = who.if_everybody_we_do_not_see_had_done_as_much_worse_as_those_who_had_help;
+  const {
+    left_the_overall_questions_blank: blank,
+    had_help_with_the_second_form: helped,
+    change_from_one_year_to_the_next: change,
+    of_100_people_operated_on: lost,
+    what_if: whatIf,
+  } = who;
+  const { a_typical_goal_is_lower_by: lower, "knee-kneel": kneeling } =
+    who.if_everybody_we_do_not_see_had_done_as_much_worse_as_those_who_had_help;
   const [[, formsFirst], [fewer, formsSecond]] = Object.entries(change.returned_of_100_asked);
-  const { same_hospital_from_year_to_year: moreForms } = who.hospitals_with_many_and_with_few.returned.kneeling["10_more_in_100"];
-  const repeats = ["knee", "hip"].flatMap((joint) => Object.values(quality.rows[joint])).reduce((sum, { repeat_operations: rows }) => sum + rows, 0);
+  const { same_hospital_from_year_to_year: moreForms } =
+    who.hospitals_with_many_and_with_few.returned.kneeling["10_more_in_100"];
+  const repeats = ["knee", "hip"]
+    .flatMap((joint) => Object.values(quality.rows[joint]))
+    .reduce((sum, { repeat_operations: rows }) => sum + rows, 0);
   const [widest] = age.largest_by_age;
   const widestGoal = questions.find(({ id }) => id === widest.question);
   return {
@@ -128,10 +210,17 @@ function numbersOf({ questions, facts, unseen, asking, against, quality, who, ag
     "age-goal": widestGoal.name,
     "age-joint": widestGoal.joint,
     "age-group": widest.age,
-    ...Object.fromEntries(["knee", "hip"].flatMap((joint) => [["theirs", "official"], ["ours", "our_count"]].flatMap(([whose, key]) => [
-      [`score-${joint}-${whose}`, official[joint][key].improved.toFixed(1)],
-      [`better-${joint}-${whose}`, official[joint][key].much_better_with_repeat_operations.toFixed(1)],
-    ]))),
+    ...Object.fromEntries(
+      ["knee", "hip"].flatMap((joint) =>
+        [
+          ["theirs", "official"],
+          ["ours", "our_count"],
+        ].flatMap(([whose, key]) => [
+          [`score-${joint}-${whose}`, official[joint][key].improved.toFixed(1)],
+          [`better-${joint}-${whose}`, official[joint][key].much_better_with_repeat_operations.toFixed(1)],
+        ]),
+      ),
+    ),
     "official-year": official.year,
     "guide-ours": facts["knee-better-everyone"].value,
     "years-from": facts["years-from"].text,

@@ -21,7 +21,12 @@ import { LanguageFiles } from "./language-files.js";
 import { languagesOf } from "./language.js";
 import { Reading, sentencesIn } from "./urgent/reading.js";
 
-const PHRASES = new LanguageFiles(en, (code) => import(`./groups/${code}.js`), (code) => `The words for groups of people in "${code}" did not load, so a question about one gets the figure for everybody.`);
+const PHRASES = new LanguageFiles(
+  en,
+  (code) => import(`./groups/${code}.js`),
+  (code) =>
+    `The words for groups of people in "${code}" did not load, so a question about one gets the figure for everybody.`,
+);
 const CLAUSE = /[,;:()、，；：]+|\s[-–—]+\s|[–—]/u;
 
 /**
@@ -41,8 +46,20 @@ export async function groupIn(text, question, words) {
   for (const code of codes.length ? codes : PHRASES.codes) {
     const lines = PHRASES.get(code);
     if (!lines) continue;
-    const group = readGroup(text, lines, code === "en" ? inEnglish(text, question, words) : factsOf(text, lines, { question, words, code }));
-    if (group.named.length || Object.keys(group.facts).length || group.both || group.aged || group.likeMe || group.uncounted) return group;
+    const group = readGroup(
+      text,
+      lines,
+      code === "en" ? inEnglish(text, question, words) : factsOf(text, lines, { question, words, code }),
+    );
+    if (
+      group.named.length ||
+      Object.keys(group.facts).length ||
+      group.both ||
+      group.aged ||
+      group.likeMe ||
+      group.uncounted
+    )
+      return group;
   }
   return null;
 }
@@ -70,7 +87,13 @@ function factsOf(text, lines, { question, words, code }) {
   const says = (line) => readings.some((reading) => reading.says(line));
   const yesOrNo = (line) => (says(line) ? "yes" : readings.some((reading) => reading.mentions(line)) ? "no" : null);
   const found = {
-    now: sentences.some((sentence) => sentence.split(CLAUSE).some((clause) => words.fit(question.id, clause, code) && isToday(new Reading([clause], lines)))) ? "0" : null,
+    now: sentences.some((sentence) =>
+      sentence
+        .split(CLAUSE)
+        .some((clause) => words.fit(question.id, clause, code) && isToday(new Reading([clause], lines))),
+    )
+      ? "0"
+      : null,
     disability: yesOrNo("disabled"),
     sex: says("woman") ? "woman" : says("man") ? "man" : null,
     conditions: conditionsIn(sentences, lines),
@@ -82,10 +105,14 @@ function factsOf(text, lines, { question, words, code }) {
 /** Whether a part of a sentence tells what somebody can't do today, or could not before. */
 function isToday(clause) {
   if (clause.mentions("whoCant")) return true;
-  return clause.mentions("cant") && (clause.mentions("before") || !(clause.mentions("howMany") || clause.mentions("after")));
+  return (
+    clause.mentions("cant") && (clause.mentions("before") || !(clause.mentions("howMany") || clause.mentions("after")))
+  );
 }
 
 function conditionsIn(sentences, lines) {
-  const illnesses = lines.ill.split(/\s*\n\s*/).filter((one) => sentences.some((sentence) => new Reading([sentence], { ...lines, one }).says("one"))).length;
+  const illnesses = lines.ill
+    .split(/\s*\n\s*/)
+    .filter((one) => sentences.some((sentence) => new Reading([sentence], { ...lines, one }).says("one"))).length;
   return illnesses > 1 ? "2+" : illnesses ? "1" : null;
 }

@@ -13,9 +13,19 @@ const { sentencesOf } = await load("shared/agents/caption.js");
 const { guard } = await load("shared/guard/guard.js");
 const isCrossedOut = (parts) => parts.some(({ type }) => type === "struck");
 /** As one reads it, with ~~ ~~ around what is crossed out. */
-const asRead = (parts) => parts.map(({ type, ref, text }) => (type === "struck" ? `~~${text}~~` : ref ? `[${ref}]` : text)).join("");
+const asRead = (parts) =>
+  parts.map(({ type, ref, text }) => (type === "struck" ? `~~${text}~~` : ref ? `[${ref}]` : text)).join("");
 
-for (const [name, questions] of [["evidence", []], ["recovery", [["When may I fly?", "H24"], ["When may I put my full weight on the leg?", "H23"]]]]) {
+for (const [name, questions] of [
+  ["evidence", []],
+  [
+    "recovery",
+    [
+      ["When may I fly?", "H24"],
+      ["When may I put my full weight on the leg?", "H23"],
+    ],
+  ],
+]) {
   test(`nothing that the ${name} desk says from its cards is crossed out`, async () => {
     const desk = await openDesk(name);
     for (const [words, ref] of [...questions, ...desk.cards.map((card) => [`${card.ask} (${card.ref})`, card.ref])]) {
@@ -33,7 +43,8 @@ test("nor when the guide on the main page passes a card's words on", async () =>
   for (const { ref, says, limits } of cards) {
     const sentence = sentencesOf(`${says} ${limits ?? ""}`).find((one) => isCrossedOut(guard(one)));
     if (!sentence) continue;
-    const words = `My friend ${ref} always makes me laugh. What do you think of that?`, text = `${sentence.replace(/\.$/, "")} [${ref}].`;
+    const words = `My friend ${ref} always makes me laugh. What do you think of that?`,
+      text = `${sentence.replace(/\.$/, "")} [${ref}].`;
     model.when(words, () => ({ text }));
     assert.equal(asRead((await said(words)).parts), text);
   }

@@ -28,7 +28,8 @@ export { HATCH, POSES, SCENES, SvgPen, cast, drawPerson, sceneOf };
 
 /** The names of the poses in a scene, of those who do it, of those in the middle, or of those who don't. "about" is each their own way. */
 export function posesOf(name, { joint = "knee", question, counted = true, partly = false } = {}) {
-  const { can, partly: some, cannot } = sceneOf(name, question), list = partly ? some : counted ? can : cannot;
+  const { can, partly: some, cannot } = sceneOf(name, question),
+    list = partly ? some : counted ? can : cannot;
   return list[joint] ?? list;
 }
 
@@ -37,10 +38,40 @@ export function posesOf(name, { joint = "knee", question, counted = true, partly
  * the front row on. The others stand in the shade in the pose `rest`. `pose` and `rest` are names,
  * or lists of names to choose from; without `rest` people stand about, each in their own way.
  */
-export function drawPeople(pen, { count = COUNT, doing = count, pose, rest, rows = 2, x = 0, y = 0, width, height, colours = SCENES.arrive, seed = 7, sex } = {}) {
-  const people = cast(seed, sex), places = rowsOf({ x, y, w: width, h: height }, count, rows);
-  const one = (list, who, i) => (Array.isArray(list) ? list[Math.floor(who.temper * 89 + i) % list.length] : list ?? who.habit);
-  const draw = (i, quiet) => { const who = people[i % COUNT], name = one(quiet ? rest : pose, who, i); drawPerson(pen, { who, pose: name, facing: name === who.habit && who.left ? "left" : "right", ...places[i], colours, quiet, edge: true }); };
+export function drawPeople(
+  pen,
+  {
+    count = COUNT,
+    doing = count,
+    pose,
+    rest,
+    rows = 2,
+    x = 0,
+    y = 0,
+    width,
+    height,
+    colours = SCENES.arrive,
+    seed = 7,
+    sex,
+  } = {},
+) {
+  const people = cast(seed, sex),
+    places = rowsOf({ x, y, w: width, h: height }, count, rows);
+  const one = (list, who, i) =>
+    Array.isArray(list) ? list[Math.floor(who.temper * 89 + i) % list.length] : (list ?? who.habit);
+  const draw = (i, quiet) => {
+    const who = people[i % COUNT],
+      name = one(quiet ? rest : pose, who, i);
+    drawPerson(pen, {
+      who,
+      pose: name,
+      facing: name === who.habit && who.left ? "left" : "right",
+      ...places[i],
+      colours,
+      quiet,
+      edge: true,
+    });
+  };
   for (let i = count - 1; i >= doing; i--) draw(i, true);
   for (let i = Math.min(doing, count) - 1; i >= 0; i--) draw(i, false);
 }
@@ -53,17 +84,54 @@ export function drawPeople(pen, { count = COUNT, doing = count, pose, rest, rows
  * picture is as wide and high as they need, so that nobody is cut off. It is never wider than
  * count * pitch + 1.2 * size.
  */
-export function row(name, { joint = "knee", question, from = 0, count, counted = true, partly = false, pitch = 16, size = 60, mono = false } = {}) {
-  const scene = sceneOf(name, question), beds = scene.beds ?? 1;
+export function row(
+  name,
+  {
+    joint = "knee",
+    question,
+    from = 0,
+    count,
+    counted = true,
+    partly = false,
+    pitch = 16,
+    size = 60,
+    mono = false,
+  } = {},
+) {
+  const scene = sceneOf(name, question),
+    beds = scene.beds ?? 1;
   // Closer than this only the ends of beds and buses would show. Then the same people stand there.
-  const does = (counted || partly) && ((beds < 2 && !scene.joined) || pitch * beds > size * 0.23), poses = !does ? ["stand"] : partly ? posesOf(name, { joint, question, partly }) : scene.row ?? posesOf(name, { joint, question });
-  const high = does ? beds : 1, places = Array.from({ length: count }, (_, i) => ({ i, up: i % high, x: Math.floor(i / high) * high * pitch + ((i % high) % 2) * high * pitch * 0.5 }));
+  const does = (counted || partly) && ((beds < 2 && !scene.joined) || pitch * beds > size * 0.23),
+    poses = !does
+      ? ["stand"]
+      : partly
+        ? posesOf(name, { joint, question, partly })
+        : (scene.row ?? posesOf(name, { joint, question }));
+  const high = does ? beds : 1,
+    places = Array.from({ length: count }, (_, i) => ({
+      i,
+      up: i % high,
+      x: Math.floor(i / high) * high * pitch + ((i % high) % 2) * high * pitch * 0.5,
+    }));
   // Everyone covers the next. Beds stand one above the other, and the head lies on the other side.
   places.sort((a, b) => b.up - a.up || (high > 1 ? a.i - b.i : b.i - a.i));
   const pen = new SvgPen(0, 0);
   for (const { i, up, x } of places) {
-    const who = costume(cast()[(from + i) % COUNT], name), wanted = poses[(from + i) % poses.length], pose = wanted === "about" ? who.habit : wanted;
-    drawPerson(pen, { who, pose, facing: wanted === "about" && who.left ? "left" : "right", x, y: -up * size * 0.31, size, colours: mono ? printed(scene) : scene, quiet: !counted && !partly, pale: partly, edge: true });
+    const who = costume(cast()[(from + i) % COUNT], name),
+      wanted = poses[(from + i) % poses.length],
+      pose = wanted === "about" ? who.habit : wanted;
+    drawPerson(pen, {
+      who,
+      pose,
+      facing: wanted === "about" && who.left ? "left" : "right",
+      x,
+      y: -up * size * 0.31,
+      size,
+      colours: mono ? printed(scene) : scene,
+      quiet: !counted && !partly,
+      pale: partly,
+      edge: true,
+    });
   }
   if (count > 0) pen.crop();
   return { svg: pen.toString(), width: pen.width, height: pen.height };
@@ -71,26 +139,91 @@ export function row(name, { joint = "knee", question, from = 0, count, counted =
 
 // For paper without colour: black clothes with white gaps, slanting lines for the middle group, and
 // empty outlines for the others. A light grey would be gone after the first copy.
-export const PRINT = { ground: "#FFFFFF", ink: "#000000", accent: "#000000", dark: "#111111", quiet: "#FFFFFF", line: "#333333", pale: HATCH, wear: ["#111111", "#4A4A4A", "#777777", "#111111"], bloom: ["#111111", "#4A4A4A", "#777777"], leaf: "#777777", seat: "#777777", mono: true };
+export const PRINT = {
+  ground: "#FFFFFF",
+  ink: "#000000",
+  accent: "#000000",
+  dark: "#111111",
+  quiet: "#FFFFFF",
+  line: "#333333",
+  pale: HATCH,
+  wear: ["#111111", "#4A4A4A", "#777777", "#111111"],
+  bloom: ["#111111", "#4A4A4A", "#777777"],
+  leaf: "#777777",
+  seat: "#777777",
+  mono: true,
+};
 const print = new Map();
-const printed = (scene) => { if (!print.has(scene)) print.set(scene, { ...PRINT, outfit: scene.outfit }); return print.get(scene); };
+const printed = (scene) => {
+  if (!print.has(scene)) print.set(scene, { ...PRINT, outfit: scene.outfit });
+  return print.get(scene);
+};
 
 /**
  * One of the scenes as SVG: `counted` of a hundred do it, the next `partly` with more trouble.
  * `ground: false` leaves the background open, `mono` is for black and white print. Works without a
  * page, for example in Node.
  */
-export function picture({ scene = "arrive", joint = "knee", question, counted, mode = scene === "arrive" ? "arrive" : "show", share = 1, front = counted ?? 0, partly = 0, width = 720, height = 180, mono = false, ground = !mono, seed = 7, people = cast(seed), order } = {}) {
-  const world = sceneOf(scene, question), colours = mono ? printed(world) : world;
-  const pen = new SvgPen(width, height, { ground: ground ? colours.ground : null, label: mode === "show" || mode === "arrive" ? world.describe(front, partly) : "" });
-  const goals = arrange({ name: scene, joint, question, mode, share, front, partly }, people, order ?? shuffle([...people.keys()], random(seed + 3)), { x: 0, y: 0, w: width, h: height }, seed);
-  paintCrowd(pen, goals.map((goal, i) => ({ ...goal, who: costume(people[i], scene) })), colours);
+export function picture({
+  scene = "arrive",
+  joint = "knee",
+  question,
+  counted,
+  mode = scene === "arrive" ? "arrive" : "show",
+  share = 1,
+  front = counted ?? 0,
+  partly = 0,
+  width = 720,
+  height = 180,
+  mono = false,
+  ground = !mono,
+  seed = 7,
+  people = cast(seed),
+  order,
+} = {}) {
+  const world = sceneOf(scene, question),
+    colours = mono ? printed(world) : world;
+  const pen = new SvgPen(width, height, {
+    ground: ground ? colours.ground : null,
+    label: mode === "show" || mode === "arrive" ? world.describe(front, partly) : "",
+  });
+  const goals = arrange(
+    { name: scene, joint, question, mode, share, front, partly },
+    people,
+    order ?? shuffle([...people.keys()], random(seed + 3)),
+    { x: 0, y: 0, w: width, h: height },
+    seed,
+  );
+  paintCrowd(
+    pen,
+    goals.map((goal, i) => ({ ...goal, who: costume(people[i], scene) })),
+    colours,
+  );
   return pen.toString();
 }
 
 // Who stands for a scene, and who dances with them: people whose clothes stand out on white and on paper.
-const FACES = { arrive: 95, kneel: 75, windows: 8, ease: 92, wash: 14, bus: 66, walk: 69, chair: 21, stride: 98, work: 56, steady: 60, shop: 37, stairs: 27, socks: 50, cheer: 35, hands: 57, "hip-sudden": 12 };
-const PARTNER = 0, APART = 37; // body units between two who dance
+const FACES = {
+  arrive: 95,
+  kneel: 75,
+  windows: 8,
+  ease: 92,
+  wash: 14,
+  bus: 66,
+  walk: 69,
+  chair: 21,
+  stride: 98,
+  work: 56,
+  steady: 60,
+  shop: 37,
+  stairs: 27,
+  socks: 50,
+  cheer: 35,
+  hands: 57,
+  "hip-sudden": 12,
+};
+const PARTNER = 0,
+  APART = 37; // body units between two who dance
 const open = new Map(); // scene colours whose gaps are holes
 
 /**
@@ -99,22 +232,40 @@ const open = new Map(); // scene colours whose gaps are holes
  * `ground` they are painted in that colour, which is a little faster. `colours` takes the clothes from
  * another scene. A `question` with a figure of its own shows that one, all others show the scene's.
  */
-export function icon(name, { joint = "knee", question, counted = true, size = 96, mono = false, ground = null, colours, who = cast()[FACES[question] ?? FACES[name]], label = "" } = {}) {
+export function icon(
+  name,
+  {
+    joint = "knee",
+    question,
+    counted = true,
+    size = 96,
+    mono = false,
+    ground = null,
+    colours,
+    who = cast()[FACES[question] ?? FACES[name]],
+    label = "",
+  } = {},
+) {
   if (!SCENES[name]) throw new Error(`There is no scene "${name}". There are: ${Object.keys(SCENES).join(", ")}.`);
   const scene = sceneOf(name, question);
-  const base = mono ? printed(scene) : colours ?? scene, key = `${ground ?? HOLE}`;
+  const base = mono ? printed(scene) : (colours ?? scene),
+    key = `${ground ?? HOLE}`;
   if (!open.has(base)) open.set(base, new Map());
   if (!open.get(base).has(key)) open.get(base).set(key, { ...base, ground: ground ?? HOLE });
-  const found = scene.icon?.[counted ? 0 : 1] ?? posesOf(name, { joint, question, counted })[0], pose = found[joint] ?? found;
+  const found = scene.icon?.[counted ? 0 : 1] ?? posesOf(name, { joint, question, counted })[0],
+    pose = found[joint] ?? found;
   const draw = (pen, scale, x, y) => {
-    const one = (person, more) => drawPerson(pen, { who: costume(person, name), pose, size: 100, colours: open.get(base).get(key), ...more });
+    const one = (person, more) =>
+      drawPerson(pen, { who: costume(person, name), pose, size: 100, colours: open.get(base).get(key), ...more });
     pen.setTransform(scale, 0, 0, scale, x, y);
     if (scene.pairs && counted) one(cast()[PARTNER], { x: APART, facing: "left" });
     one(who);
   };
   const trial = new SvgPen(size, size);
   draw(trial, 1, 0, 0);
-  const [l, t, r, b] = trial.bounds, scale = (size * 0.96) / Math.max(r - l, b - t), pen = new SvgPen(size, size, { digits: 2, label });
+  const [l, t, r, b] = trial.bounds,
+    scale = (size * 0.96) / Math.max(r - l, b - t),
+    pen = new SvgPen(size, size, { digits: 2, label });
   draw(pen, scale, size / 2 - ((l + r) / 2) * scale, size * 0.98 - b * scale);
   return pen.toString();
 }

@@ -27,11 +27,17 @@ export const asMessage = (typed) => `The message:\n"""\n${typed}\n"""`;
 
 /** Which of the four words an answer is, or null when it is none. An AI of the visitor's own may write more than the one. */
 export function wordIn(answer) {
-  const [, word] = /^\P{L}*(TALK|NOW|TODAY|NO)(?!\p{L})/u.exec(answer ?? "") ?? /^\P{L}*(talk|now|today|no)\P{L}*$/iu.exec(answer ?? "") ?? [];
+  const [, word] =
+    /^\P{L}*(TALK|NOW|TODAY|NO)(?!\p{L})/u.exec(answer ?? "") ??
+    /^\P{L}*(talk|now|today|no)\P{L}*$/iu.exec(answer ?? "") ??
+    [];
   return word?.toUpperCase() ?? null;
 }
 
-const soon = (most) => new Promise((go) => { setTimeout(go, most, null); });
+const soon = (most) =>
+  new Promise((go) => {
+    setTimeout(go, most, null);
+  });
 
 /** What the listener makes of one message. */
 export class Listening {
@@ -49,12 +55,22 @@ export class Listening {
    * tell(word, signal) is called with its word as soon as it is there, but not after end()
    */
   constructor(ask, tell) {
-    const { signal } = this.#over, begun = new Promise((go) => { this.#begin = go; });
-    this.#answered = Promise.race([begun, soon(GUIDE_FIRST)]).then(() => (signal.aborted ? null : ask(signal))).catch(() => null).then(async (answer) => {
-      if (signal.aborted) return;
-      this.word = wordIn(answer);
-      if (this.word) await tell(this.word, signal);
-    }).catch(console.error).finally(() => { this.isOpen = false; });
+    const { signal } = this.#over,
+      begun = new Promise((go) => {
+        this.#begin = go;
+      });
+    this.#answered = Promise.race([begun, soon(GUIDE_FIRST)])
+      .then(() => (signal.aborted ? null : ask(signal)))
+      .catch(() => null)
+      .then(async (answer) => {
+        if (signal.aborted) return;
+        this.word = wordIn(answer);
+        if (this.word) await tell(this.word, signal);
+      })
+      .catch(console.error)
+      .finally(() => {
+        this.isOpen = false;
+      });
   }
 
   /**
@@ -75,7 +91,9 @@ export class Listening {
    */
   wait({ goesOn = false } = {}) {
     if (!goesOn) this.begin();
-    this.#waited ??= Promise.race([this.#answered, soon(PATIENCE)]).finally(() => { this.isOpen = false; });
+    this.#waited ??= Promise.race([this.#answered, soon(PATIENCE)]).finally(() => {
+      this.isOpen = false;
+    });
     return this.#waited;
   }
 
@@ -98,7 +116,10 @@ export function forOneWord(llm) {
     const span = this.trace.start("model_call", { parent: parentSpan, model });
     try {
       const reply = await fetch(`${this.baseUrl}/chat/completions`, {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ model, messages, stream: true, ...LITTLE }), signal,
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ model, messages, stream: true, ...LITTLE }),
+        signal,
       });
       if (!reply.ok) throw new Error(`The relay said ${reply.status}`);
       const said = await this._readSse(reply, onContentDelta, span, signal);
@@ -127,7 +148,8 @@ export const ENGLISH = {
   today: "Chest pain, trouble breathing or a bad fall: call 999. Anything else that can't wait: call 111.",
   // For TALK. The page says nearly the same when code finds such words (urgent/en.js).
   talk: "Please talk to someone now",
-  alone: "Please don't stay alone with this. If something bad could happen now, call 999 straight away. You can also call Samaritans on 116 123, free, day and night, or call 111 and choose the mental health option.",
+  alone:
+    "Please don't stay alone with this. If something bad could happen now, call 999 straight away. You can also call Samaritans on 116 123, free, day and night, or call 111 and choose the mental health option.",
   ifNow: "If something bad could happen now", // on the button for 999
   mentalHealth: "NHS 111, mental health option", // on the one for 111
   stay: "Go on with this page",
@@ -141,7 +163,9 @@ export async function linesIn(code) {
   if (!code || code === "en") return null;
   coming ??= import("./listener-words.js").catch((error) => {
     coming = null; // the next message tries again
-    console.warn(`What the page says when somebody needs help did not load, so it says it in English. ${error.message}`);
+    console.warn(
+      `What the page says when somebody needs help did not load, so it says it in English. ${error.message}`,
+    );
     return { default: {} };
   });
   const { default: all } = await coming;
@@ -162,18 +186,53 @@ export async function linesIn(code) {
  *   below      [{ lang, dir, text }] what else it says
  */
 export async function noticeFor(word, code, lines) {
-  const theirs = await Promise.race([lines, soon(PATIENCE_WITH_WORDS)]), isEnglish = !code || code === "en";
-  const both = [...(theirs ? [{ ...theirs, lang: code }] : []), { ...ENGLISH, lang: "en" }].map((say) => ({ ...say, dir: FROM_THE_RIGHT.has(say.lang) ? "rtl" : "ltr" }));
-  const inBoth = (namesFor) => both.map((say, place) => ({ lang: say.lang, dir: say.dir, text: namesFor(place).map((name) => say[name]).join(WITHOUT_SPACES.has(say.lang) ? "" : " ") }));
+  const theirs = await Promise.race([lines, soon(PATIENCE_WITH_WORDS)]),
+    isEnglish = !code || code === "en";
+  const both = [...(theirs ? [{ ...theirs, lang: code }] : []), { ...ENGLISH, lang: "en" }].map((say) => ({
+    ...say,
+    dir: FROM_THE_RIGHT.has(say.lang) ? "rtl" : "ltr",
+  }));
+  const inBoth = (namesFor) =>
+    both.map((say, place) => ({
+      lang: say.lang,
+      dir: say.dir,
+      text: namesFor(place)
+        .map((name) => say[name])
+        .join(WITHOUT_SPACES.has(say.lang) ? "" : " "),
+    }));
   const [{ lang, dir, ...say }] = both;
   if (word === "TODAY") return { word, lang, dir, lines: inBoth(() => ["today"]) };
   if (word === "TALK") {
     const alone = inBoth(() => ["alone"]);
-    return { word, lang, dir, title: say.talk, goOn: say.stay, lines: alone, below: alone,
-      numbers: [{ call: "116 123", says: "Samaritans" }, { call: "111", says: say.mentalHealth }, { call: "999", says: say.ifNow }] };
+    return {
+      word,
+      lang,
+      dir,
+      title: say.talk,
+      goOn: say.stay,
+      lines: alone,
+      below: alone,
+      numbers: [
+        { call: "116 123", says: "Samaritans" },
+        { call: "111", says: say.mentalHealth },
+        { call: "999", says: say.ifNow },
+      ],
+    };
   }
-  return { word, lang, dir, title: say.title, goOn: say.goOn, lines: inBoth(() => ["now", "unsure"]),
-    numbers: [{ call: "999", says: say.now }, { call: "111", says: say.unsure }],
+  return {
+    word,
+    lang,
+    dir,
+    title: say.title,
+    goOn: say.goOn,
+    lines: inBoth(() => ["now", "unsure"]),
+    numbers: [
+      { call: "999", says: say.now },
+      { call: "111", says: say.unsure },
+    ],
     // In English it is for whoever is with them, so it says again what stands above, and no more than they need.
-    below: inBoth((place) => (place > 0 ? ["title", "now", "unsure", "interpreter"] : [...(isEnglish ? [] : ["interpreter"]), "end"])) };
+    below: inBoth((place) =>
+      place > 0 ? ["title", "now", "unsure", "interpreter"] : [...(isEnglish ? [] : ["interpreter"]), "end"],
+    ),
+  };
 }

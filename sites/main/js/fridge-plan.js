@@ -11,14 +11,30 @@ import { isBeforeFrost, namesOf, sownIn, untilSowing } from "./sow-clock.js";
 
 /** What somebody told about their life, for whoever hasn't heard their words. life.js finds it. */
 const LIFE = {
-  alone: t`live alone`, caring: t`look after somebody`, upstairs: t`have to use stairs`, tablets: t`can't take some painkillers`,
-  helped: t`have help at home`, drives: t`have to drive`, works: t`have to go back to work`,
+  alone: t`live alone`,
+  caring: t`look after somebody`,
+  upstairs: t`have to use stairs`,
+  tablets: t`can't take some painkillers`,
+  helped: t`have help at home`,
+  drives: t`have to drive`,
+  works: t`have to go back to work`,
 };
 /** What they want to do again, by what the id of a question says after the joint. */
 const GOALS = {
-  kneel: t`to kneel`, pain: t`to have less pain`, sudden: t`to have no sudden pain`, night: t`to sleep at night`, wash: t`to wash and dry themselves`,
-  transport: t`to get in and out of a car`, walk: t`to walk further`, stand: t`to stand up from a chair`, limp: t`to walk without a limp`,
-  work: t`to do their usual work`, giveway: t`to trust the knee`, shop: t`to do the shopping`, stairs: t`to use the stairs`, socks: t`to put on socks`,
+  kneel: t`to kneel`,
+  pain: t`to have less pain`,
+  sudden: t`to have no sudden pain`,
+  night: t`to sleep at night`,
+  wash: t`to wash and dry themselves`,
+  transport: t`to get in and out of a car`,
+  walk: t`to walk further`,
+  stand: t`to stand up from a chair`,
+  limp: t`to walk without a limp`,
+  work: t`to do their usual work`,
+  giveway: t`to trust the knee`,
+  shop: t`to do the shopping`,
+  stairs: t`to use the stairs`,
+  socks: t`to put on socks`,
 };
 export const suffixOf = (id) => id.slice(id.indexOf("-") + 1);
 
@@ -30,9 +46,17 @@ export const suffixOf = (id) => id.slice(id.indexOf("-") + 1);
  * :param goals: the ids of questions
  */
 export function requestFor({ joint, life = [], goals = [] }) {
-  const wanted = goals.map((id) => GOALS[suffixOf(id)]).filter(Boolean), wantsStairs = goals.some((id) => suffixOf(id) === "stairs");
-  const told = life.filter((kind) => !(kind === "upstairs" && wantsStairs)).map((kind) => LIFE[kind]).filter(Boolean);
-  return together(t`What should somebody do before and after ${NEW_JOINT[joint]}, month by month?`, told.length > 0 && t`They ${list(told)}.`, wanted.length > 0 && t`They want ${list(wanted)}.`);
+  const wanted = goals.map((id) => GOALS[suffixOf(id)]).filter(Boolean),
+    wantsStairs = goals.some((id) => suffixOf(id) === "stairs");
+  const told = life
+    .filter((kind) => !(kind === "upstairs" && wantsStairs))
+    .map((kind) => LIFE[kind])
+    .filter(Boolean);
+  return together(
+    t`What should somebody do before and after ${NEW_JOINT[joint]}, month by month?`,
+    told.length > 0 && t`They ${list(told)}.`,
+    wanted.length > 0 && t`They want ${list(wanted)}.`,
+  );
 }
 
 /**
@@ -46,9 +70,11 @@ export function requestFor({ joint, life = [], goals = [] }) {
  * :param asks: what our recovery desk has asked them back, as in asked-back.js, if it has
  */
 export function knownOf({ finder, text }, goals, asks = null) {
-  const life = [...lifeIn(finder, text).keys()], hasNone = (asks?.question === "stairs" && asks.state === "no") || ruledOut(finder, text, "upstairs") !== null;
+  const life = [...lifeIn(finder, text).keys()],
+    hasNone = (asks?.question === "stairs" && asks.state === "no") || ruledOut(finder, text, "upstairs") !== null;
   if (!hasNone && !life.includes("upstairs") && topicsIn(text).includes("stairs")) life.push("upstairs");
-  const isTheirs = ({ question, quote, by }) => !hasNone || suffixOf(question) !== "stairs" || Boolean(quote) || by !== "agent";
+  const isTheirs = ({ question, quote, by }) =>
+    !hasNone || suffixOf(question) !== "stairs" || Boolean(quote) || by !== "agent";
   return { life, goals: goals.filter(isTheirs).map(({ question }) => question) };
 }
 
@@ -69,17 +95,29 @@ export const sowingAfter = (month) => KNEELING + untilSowing(monthAfter(month, K
  * :param month: the month of the operation. Without it the line has to say when
  */
 export function sayPlants(plants, month) {
-  const sowing = month ? monthAfter(month, sowingAfter(month)) : AFTER_FROST, now = new Set(sownIn(plants, sowing).map(({ id }) => id));
+  const sowing = month ? monthAfter(month, sowingAfter(month)) : AFTER_FROST,
+    now = new Set(sownIn(plants, sowing).map(({ id }) => id));
   const names = namesOf(plants.filter(({ id }) => now.has(id)).slice(0, SOME));
   if (now.size === 0) return null;
-  return !month ? t`In May or June, sow ${names}.` : isBeforeFrost(sowing) ? t`Before the last frost, sow ${names}.` : t`After the last frost, sow ${names}.`;
+  return !month
+    ? t`In May or June, sow ${names}.`
+    : isBeforeFrost(sowing)
+      ? t`Before the last frost, sow ${names}.`
+      : t`After the last frost, sow ${names}.`;
 }
 
 /** Whether the month before an operation is over. Then what there is to do before it is for now. */
 export const isForNow = ({ year, month }, today) => year * 12 + month - 2 < today.getFullYear() * 12 + today.getMonth();
 
 /** The rows of the page, with how many months after the operation each of them is. */
-export const ROWS = [["before", -1], ["first 2 weeks", 0], ["weeks 2 to 6", 1], ["weeks 6 to 12", 2], ["3 months", 3], ["6 months", 6]];
+export const ROWS = [
+  ["before", -1],
+  ["first 2 weeks", 0],
+  ["weeks 2 to 6", 1],
+  ["weeks 6 to 12", 2],
+  ["3 months", 3],
+  ["6 months", 6],
+];
 const LAST = "6 months";
 
 /**
@@ -95,7 +133,8 @@ const LAST = "6 months";
  * :param there: the ids of the lines that stand on the page already. Whoever comes later pushes none of them off
  */
 export function rowsOf({ month, lines, garden = null, count = null, late = new Set(), there = new Set() }) {
-  const isSown = garden !== null || late.has("garden"), sowing = isSown && (month ? sowingAfter(month) : KNEELING);
+  const isSown = garden !== null || late.has("garden"),
+    sowing = isSown && (month ? sowingAfter(month) : KNEELING);
   const known = ROWS.find(([, after]) => after === sowing)?.[0] ?? "sowing";
   // The first line of each website comes before the others: whoever has something for them has a place on the page.
   const isFirst = (line) => lines.find(({ who }) => who === line.who) === line;
@@ -104,13 +143,20 @@ export function rowsOf({ month, lines, garden = null, count = null, late = new S
   const sure = lines.filter(({ last }) => !last || desks === 0);
   const theirs = [...(isSown ? [sown] : []), ...sure.sort((one, other) => isFirst(other) - isFirst(one))];
   const others = desks + (count || late.has("hospitals") ? 1 : 0);
-  const kept = thatFit(theirs, { most: MOST - others, isThere: ({ id }) => there.has(id) }).filter((line) => garden || line !== sown);
+  const kept = thatFit(theirs, { most: MOST - others, isThere: ({ id }) => there.has(id) }).filter(
+    (line) => garden || line !== sown,
+  );
   const rows = ROWS.map(([when, after]) => ({ when, after }));
   if (known === "sowing" && garden) rows.push({ when: known, after: sowing });
   const isSowing = ({ id }) => id === garden?.id;
-  return rows.sort((one, other) => one.after - other.after).map((row) => ({
-    ...row,
-    month: month ? monthAfter(month, row.after + 12) : null,
-    lines: [...kept.filter(({ when }) => when === row.when).sort((one, other) => isSowing(one) - isSowing(other)), ...(count && row.when === LAST ? [count] : [])],
-  }));
+  return rows
+    .sort((one, other) => one.after - other.after)
+    .map((row) => ({
+      ...row,
+      month: month ? monthAfter(month, row.after + 12) : null,
+      lines: [
+        ...kept.filter(({ when }) => when === row.when).sort((one, other) => isSowing(one) - isSowing(other)),
+        ...(count && row.when === LAST ? [count] : []),
+      ],
+    }));
 }

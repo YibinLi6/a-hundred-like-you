@@ -8,7 +8,10 @@ const COUNTS = [3, 5];
 
 export function two(figure) {
   const find = (name) => figure.querySelector(`[data-${name}]`);
-  const show = (node, value) => { node.textContent = number(value); paint(node, value); };
+  const show = (node, value) => {
+    node.textContent = number(value);
+    paint(node, value);
+  };
 
   const draw = () => {
     const [secret] = crypto.getRandomValues(new Uint16Array(1));
@@ -23,6 +26,7 @@ export function two(figure) {
   draw();
   find("draw").addEventListener("click", () => {
     draw();
-    find("aloud").textContent = `The first desk now shows ${find("one").textContent}, the second ${find("other").textContent}. Together it is still ${find("both").textContent}.`;
+    find("aloud").textContent =
+      `The first desk now shows ${find("one").textContent}, the second ${find("other").textContent}. Together it is still ${find("both").textContent}.`;
   });
 }

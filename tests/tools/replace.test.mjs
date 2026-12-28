@@ -62,12 +62,19 @@ const quiet = () => {};
 const steps = (host, what) => host.done.filter((step) => step.startsWith(`${what} `)).length;
 
 test("all are uploaded first, four at a time, and switched over together", async () => {
-  const host = new Host(), said = [];
+  const host = new Host(),
+    said = [];
   await replaceTogether(SITES, host, (line) => said.push(line));
-  assert.deepEqual(host.done.map((step) => step.split(" ")[0]), ["signed", ...Array(12).fill("upload"), "signed", ...Array(12).fill("switch")]);
+  assert.deepEqual(
+    host.done.map((step) => step.split(" ")[0]),
+    ["signed", ...Array(12).fill("upload"), "signed", ...Array(12).fill("switch")],
+  );
   assert.deepEqual(host.most, { upload: 4, switch: 12 });
   assert.deepEqual(host.shown(), ["new@100"]);
-  assert.match(said.at(-1), /^Switched over: main, evidence, .*desks-south-west\. The last one was ready 0 s after the first\.$/);
+  assert.match(
+    said.at(-1),
+    /^Switched over: main, evidence, .*desks-south-west\. The last one was ready 0 s after the first\.$/,
+  );
 });
 
 test("an upload that fails is tried once more. If that fails too, nothing is switched over", async () => {
@@ -77,7 +84,10 @@ test("an upload that fails is tried once more. If that fails too, nothing is swi
 
   const twice = new Host({ "upload desks-london": 2, "upload main": 1 });
   await assert.rejects(replaceTogether(SITES, twice, quiet), ({ message }) => {
-    assert.match(message, /^desks-london could not be uploaded\. There is a reason\.\n\nSo nothing was switched over, and visitors see what they saw before\./);
+    assert.match(
+      message,
+      /^desks-london could not be uploaded\. There is a reason\.\n\nSo nothing was switched over, and visitors see what they saw before\./,
+    );
     return true;
   });
   assert.equal(steps(twice, "switch"), 0);
@@ -88,7 +98,10 @@ test("when one can't be switched over, all go back to the version from before", 
   const host = new Host({ "switch desks-east": 1 });
   host.online$.set("recovery", ["old@90", "older@10"]);
   const online = new Map(host.online$);
-  await assert.rejects(replaceTogether(SITES, host, quiet), { message: "desks-east could not be switched over. There is a reason.\n\nSo all of them are back at the version from before." });
+  await assert.rejects(replaceTogether(SITES, host, quiet), {
+    message:
+      "desks-east could not be switched over. There is a reason.\n\nSo all of them are back at the version from before.",
+  });
   assert.deepEqual(host.online$, online);
 });
 
@@ -118,7 +131,9 @@ test("a new web address goes online at once, and nobody is switched over without
 
 const ID = "2da9ada4-261e-42f2-9d40-fead55c15a3a";
 let folder;
-before(async () => { folder = await mkdtemp(path.join(tmpdir(), "replace-test-")); });
+before(async () => {
+  folder = await mkdtemp(path.join(tmpdir(), "replace-test-"));
+});
 after(() => rm(folder, { recursive: true }));
 
 /** Stands in for wrangler 4.177.0, with the answers it gave when it was asked for real. */
@@ -135,10 +150,18 @@ function wrangler(answers = {}) {
 }
 
 test("Cloudflare's tool gets the commands from its documentation", async () => {
-  const [site] = SITES.filter(({ name }) => name === "desks-east"), settings = "--config desks-east.wrangler.json";
+  const [site] = SITES.filter(({ name }) => name === "desks-east"),
+    settings = "--config desks-east.wrangler.json";
   const { asked, host } = wrangler({
     "whoami": { stdout: '{\n  "loggedIn": true\n}' },
-    "deployments status": { stdout: JSON.stringify({ versions: [{ version_id: ID, percentage: 90 }, { version_id: "b", percentage: 10 }] }) },
+    "deployments status": {
+      stdout: JSON.stringify({
+        versions: [
+          { version_id: ID, percentage: 90 },
+          { version_id: "b", percentage: 10 },
+        ],
+      }),
+    },
     "versions upload": { notes: [{ type: "version-upload", worker_name: "desks-east", version_id: ID }] },
     "deploy": { notes: [{ type: "deploy", targets: [`${site.origin}`] }] },
   });
@@ -149,20 +172,52 @@ test("Cloudflare's tool gets the commands from its documentation", async () => {
   await host.create(site);
   await host.tryOut(site);
   assert.deepEqual(asked, [
-    "whoami --json", `deployments status --json ${settings}`, `versions upload ${settings}`,
-    `versions deploy ${ID}@100 --yes ${settings}`, `deploy ${settings}`, `versions upload --dry-run ${settings}`,
+    "whoami --json",
+    `deployments status --json ${settings}`,
+    `versions upload ${settings}`,
+    `versions deploy ${ID}@100 --yes ${settings}`,
+    `deploy ${settings}`,
+    `versions upload --dry-run ${settings}`,
   ]);
-  assert.deepEqual(JSON.parse(await readFile(path.join(folder, "desks-east.wrangler.json"), "utf8")).assets, { directory: "desks-east", not_found_handling: "404-page" });
+  assert.deepEqual(JSON.parse(await readFile(path.join(folder, "desks-east.wrangler.json"), "utf8")).assets, {
+    directory: "desks-east",
+    not_found_handling: "404-page",
+  });
 });
 
 test("what its answers mean is told in plain words", async () => {
   const [site] = SITES;
-  const missing = { status: 1, errors: "X [ERROR] A request to the Cloudflare API failed.\n\n  This Worker does not exist on your account. [code: 10007]\n" };
-  assert.equal(await wrangler({ "deployments status": missing }).host.online(site), null, "a Worker that nobody has made yet");
+  const missing = {
+    status: 1,
+    errors:
+      "X [ERROR] A request to the Cloudflare API failed.\n\n  This Worker does not exist on your account. [code: 10007]\n",
+  };
+  assert.equal(
+    await wrangler({ "deployments status": missing }).host.online(site),
+    null,
+    "a Worker that nobody has made yet",
+  );
   const broken = { status: 1, errors: `${"Uploaded 1 of 2 assets\n".repeat(30)}  Timed out. [code: 10013]\n` };
-  await assert.rejects(wrangler({ "deployments status": broken }).host.online(site), /stopped with these words:\n[\s\S]*Timed out/);
-  await assert.rejects(wrangler({ "versions upload": broken }).host.upload(site), ({ message }) => message.endsWith("      Timed out. [code: 10013]") && message.split("\n").length === 21);
-  await assert.rejects(wrangler({ "versions upload": { notes: [{ type: "version-upload", version_id: null }] } }).host.upload(site), /without a word about the new version/);
-  await assert.rejects(wrangler({ "deploy": { notes: [{ type: "deploy", targets: ["https://a-hundred.somebody.workers.dev"] }] } }).host.create(site), /Cloudflare put this at https:\/\/a-hundred\.somebody\.workers\.dev, but it was built for https:\/\/a-hundred\./);
-  await assert.rejects(wrangler({ "whoami": { status: 1, stdout: '{\n  "loggedIn": false\n}' } }).host.makeSureSomebodyIsSignedIn(), /Nobody is signed in to Cloudflare on this computer\. Run "npx wrangler@[\d.]+ login" yourself/);
+  await assert.rejects(
+    wrangler({ "deployments status": broken }).host.online(site),
+    /stopped with these words:\n[\s\S]*Timed out/,
+  );
+  await assert.rejects(
+    wrangler({ "versions upload": broken }).host.upload(site),
+    ({ message }) => message.endsWith("      Timed out. [code: 10013]") && message.split("\n").length === 21,
+  );
+  await assert.rejects(
+    wrangler({ "versions upload": { notes: [{ type: "version-upload", version_id: null }] } }).host.upload(site),
+    /without a word about the new version/,
+  );
+  await assert.rejects(
+    wrangler({
+      "deploy": { notes: [{ type: "deploy", targets: ["https://a-hundred.somebody.workers.dev"] }] },
+    }).host.create(site),
+    /Cloudflare put this at https:\/\/a-hundred\.somebody\.workers\.dev, but it was built for https:\/\/a-hundred\./,
+  );
+  await assert.rejects(
+    wrangler({ "whoami": { status: 1, stdout: '{\n  "loggedIn": false\n}' } }).host.makeSureSomebodyIsSignedIn(),
+    /Nobody is signed in to Cloudflare on this computer\. Run "npx wrangler@[\d.]+ login" yourself/,
+  );
 });

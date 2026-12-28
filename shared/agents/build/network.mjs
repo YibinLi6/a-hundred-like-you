@@ -34,14 +34,23 @@ export function compileNetwork({ text, name, fill = {}, labels = {}, agentTools 
   // agent lists any, every runtime gives each agent all the actions it may call. For a network with
   // one agent that is the same, and all of them can ask it. An agent that only our page asks doesn't count here.
   const listed = new Set(config.tools.flatMap((agent) => agent.tools || []).filter(isAction));
-  const entry = (tool, says = about[nameOf(tool)]) => ({ name: tool, toolbox: tool, ...(says ? { function: says } : {}) });
+  const entry = (tool, says = about[nameOf(tool)]) => ({
+    name: tool,
+    toolbox: tool,
+    ...(says ? { function: says } : {}),
+  });
   const byPage = askedByPage(config);
-  if (config.tools.filter((agent) => !byPage.has(agent.name)).length > 1) config.tools.push(...[...listed].map((tool) => entry(tool)));
+  if (config.tools.filter((agent) => !byPage.has(agent.name)).length > 1)
+    config.tools.push(...[...listed].map((tool) => entry(tool)));
   else config.tools[0].tools = config.tools[0].tools?.filter((tool) => !isAction(tool)) ?? [];
 
   const published = filledIn(config);
   const network = new AgentNetwork(published, name);
-  const problems = [...validateNetwork(network).errors, ...ourRules(network, listed, agentTools), ...notFilledIn(published)];
+  const problems = [
+    ...validateNetwork(network).errors,
+    ...ourRules(network, listed, agentTools),
+    ...notFilledIn(published),
+  ];
   if (problems.length) throw new Error(`The network ${name} has problems:\n  ${problems.join("\n  ")}`);
   return { config: published, frontMan: network.findFrontMan() };
 }
@@ -71,18 +80,27 @@ function notFilledIn(config) {
 }
 
 function ourRules(network, listed, agentTools) {
-  const problems = [...listed].filter((tool) => !agentTools.includes(nameOf(tool))).map((tool) => `${tool} is not among the page's actions.`);
+  const problems = [...listed]
+    .filter((tool) => !agentTools.includes(nameOf(tool)))
+    .map((tool) => `${tool} is not among the page's actions.`);
   const byPage = askedByPage(network.config);
-  for (const name of byPage) if (!network.config.tools.some((agent) => agent.name === name)) problems.push(`${name} is to be asked by the page and is not in the network.`);
+  for (const name of byPage)
+    if (!network.config.tools.some((agent) => agent.name === name))
+      problems.push(`${name} is to be asked by the page and is not in the network.`);
   for (const agent of network.config.tools) {
     if (agent.toolbox) continue;
     const instructions = agent.instructions || "";
-    const rule = (ok, what) => { if (!ok) problems.push(`${agent.name}: ${what}`); };
+    const rule = (ok, what) => {
+      if (!ok) problems.push(`${agent.name}: ${what}`);
+    };
     rule(agent.function?.description, "needs a description.");
     rule(instructions.includes(OUR_NAME), `the instructions must contain "${OUR_NAME}".`);
     if (byPage.has(agent.name)) rule(!agent.tools?.length, "is asked by the page, so it has no tools.");
     else rule(instructions.includes(DATA_RULE), `the instructions must contain "${DATA_RULE}".`);
-    rule(instructions.length < LONGEST_INSTRUCTIONS, `the instructions have ${instructions.length} characters, and ${LONGEST_INSTRUCTIONS} is the limit.`);
+    rule(
+      instructions.length < LONGEST_INSTRUCTIONS,
+      `the instructions have ${instructions.length} characters, and ${LONGEST_INSTRUCTIONS} is the limit.`,
+    );
     rule((agent.tools || []).length <= MOST_TOOLS, `has more than ${MOST_TOOLS} tools.`);
   }
   return problems;
@@ -90,5 +108,8 @@ function ourRules(network, listed, agentTools) {
 
 /** The catalogue as a list for an agent: "knee-kneel: Kneel down and get up again". */
 export function questionList(catalogue, joints = ["knee", "hip"]) {
-  return catalogue.questions.filter((question) => joints.includes(question.joint)).map(({ id, name }) => `${id}: ${name}`).join("\n");
+  return catalogue.questions
+    .filter((question) => joints.includes(question.joint))
+    .map(({ id, name }) => `${id}: ${name}`)
+    .join("\n");
 }

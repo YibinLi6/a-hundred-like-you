@@ -16,7 +16,11 @@ const LONGEST_QUOTE = 60; // characters. What is longer gets lost on the way thr
 /** The worries people were asked about, in the order in which they are told. */
 const WORRIES = ["wound", "urine", "allergy", "bleeding", "readmitted", "again"];
 
-const learnt = new LanguageFiles(english, (code) => import(`./languages/${code}.js`), (code) => `The page's sentences in "${code}" did not load, so an AI has to translate them.`);
+const learnt = new LanguageFiles(
+  english,
+  (code) => import(`./languages/${code}.js`),
+  (code) => `The page's sentences in "${code}" did not load, so an AI has to translate them.`,
+);
 
 /** Loads the sentences for a language, if there are any: "es" or null, from Words.language. */
 export const learn = (code) => learnt.learn([code]);
@@ -54,7 +58,8 @@ const regionIn = (say, name) => (say === english && !/^(?:London|Yorkshire)/.tes
 
 // What there is to say of a question by age. Where it mattered, the catalogue has it as a note: "People under 60 said this
 // a little less often."
-const byAge = ({ note = "" }, hasAges) => (/^People under 60 /.test(note) ? "young" : /^People aged 80 or over /.test(note) ? "old" : hasAges ? "each" : "none");
+const byAge = ({ note = "" }, hasAges) =>
+  /^People under 60 /.test(note) ? "young" : /^People aged 80 or over /.test(note) ? "old" : hasAges ? "each" : "none";
 
 /** The sentences for somebody who writes in a language: "es", or null while it is not known. */
 export function sentencesIn(code) {
@@ -68,7 +73,15 @@ export function sentencesIn(code) {
   const apart = (words) => words.filter((one) => !words.some((other) => other !== one && other.includes(one)));
   const quotes = (words, last) => listed(apart(words).map(inQuotes), last);
   // A figure without some regions says so. Otherwise a part of England would pass for all of it.
-  const missing = (regions = []) => (regions.length ? own.missing(listed(regions.map((name) => regionIn(own, name)), own.and)) : "");
+  const missing = (regions = []) =>
+    regions.length
+      ? own.missing(
+          listed(
+            regions.map((name) => regionIn(own, name)),
+            own.and,
+          ),
+        )
+      : "";
   // "30 more could, but with more difficulty, and 58 could not."
   const inOne = (clauses) => {
     const [comma, last, stop] = own.between;
@@ -81,12 +94,21 @@ export function sentencesIn(code) {
   };
 
   // The groups of a figure, each as its reference in a clause. people as in behind().
-  const groupsOf = ({ id }, people) => (pairs) => pairs.filter(([what]) => !people || people[what]?.people > 0).map(([what, text]) => text.replace("{n}", `[${what}:${id}]`));
+  const groupsOf =
+    ({ id }, people) =>
+    (pairs) =>
+      pairs
+        .filter(([what]) => !people || people[what]?.people > 0)
+        .map(([what, text]) => text.replace("{n}", `[${what}:${id}]`));
   // "30 more could, but with more difficulty", "58 could not"
-  const othersIn = (say, question, groups) => groups(say.others(question).map((text, i, { length }) => [i === length - 1 ? "rest" : "partly", text]));
-  const figureOf = (question, group = "like_me") => about(question, (say, could, when) => (group === "everyone"
-    ? say.everyone(`[everyone:${question.id}]`, could, when)
-    : say.likeYou(`[count:${question.id}]`, could, when)));
+  const othersIn = (say, question, groups) =>
+    groups(say.others(question).map((text, i, { length }) => [i === length - 1 ? "rest" : "partly", text]));
+  const figureOf = (question, group = "like_me") =>
+    about(question, (say, could, when) =>
+      group === "everyone"
+        ? say.everyone(`[everyone:${question.id}]`, could, when)
+        : say.likeYou(`[count:${question.id}]`, could, when),
+    );
 
   return {
     ...own,
@@ -104,8 +126,14 @@ export function sentencesIn(code) {
      * :param people: as in behind()
      */
     counted: ([question, second], isForecast = false, people = null) => {
-      const others = second || isForecast ? [] : othersIn(own.could(question) ? own : english, question, groupsOf(question, people));
-      return joined([figureOf(question), second ? figureOf(second) : "", others.length ? inOne(others) : "", isForecast ? own.notAForecast : ""]);
+      const others =
+        second || isForecast ? [] : othersIn(own.could(question) ? own : english, question, groupsOf(question, people));
+      return joined([
+        figureOf(question),
+        second ? figureOf(second) : "",
+        others.length ? inOne(others) : "",
+        isForecast ? own.notAForecast : "",
+      ]);
     },
 
     /**
@@ -114,11 +142,20 @@ export function sentencesIn(code) {
      * :param joint: the joint they mean, or null when there is a figure for each
      * :param leftOut: the names of the regions that are not in these figures, from Visit.leftOutOf
      */
-    ofAll: (questions, { joint, leftOut }) => joined([...questions.map((question) => figureOf(question, "everyone")), missing(leftOut),
-      ...(!joint && questions.length > 1 ? [own.ofEveryone, own.whichJoint] : questions.some(({ traits }) => traits.length) ? [own.ofEveryone, own.thenLikeYou] : [])]),
+    ofAll: (questions, { joint, leftOut }) =>
+      joined([
+        ...questions.map((question) => figureOf(question, "everyone")),
+        missing(leftOut),
+        ...(!joint && questions.length > 1
+          ? [own.ofEveryone, own.whichJoint]
+          : questions.some(({ traits }) => traits.length)
+            ? [own.ofEveryone, own.thenLikeYou]
+            : []),
+      ]),
 
     /** How the figure of people like the visitor compares with everyone's. */
-    comparisonOf: (question) => about(question, (say, could) => say.compared(`[count:${question.id}]`, could, `[everyone:${question.id}]`)),
+    comparisonOf: (question) =>
+      about(question, (say, could) => say.compared(`[count:${question.id}]`, could, `[everyone:${question.id}]`)),
 
     /**
      * What became of the others, and for how many it was better than before the operation: the answer
@@ -129,11 +166,16 @@ export function sentencesIn(code) {
      */
     behind: (question, people = null) => {
       const say = own.could(question) ? own : english;
-      const groups = groupsOf(question, people), others = othersIn(say, question, groups);
+      const groups = groupsOf(question, people),
+        others = othersIn(say, question, groups);
       if (!question.traits.includes("now") || (people && !people.same)) return others.length ? inOne(others) : "";
       const [better, same, worse, onlySame, noneWorse] = say.thanBefore;
       const hasBetter = !people || people.better.people > 0;
-      const change = groups([["better", better], ["same", hasBetter ? same : onlySame], ["worse", worse]]);
+      const change = groups([
+        ["better", better],
+        ["same", hasBetter ? same : onlySame],
+        ["worse", worse],
+      ]);
       if (people && !people.worse.people) change.push(noneWorse);
       return joined([others, change].filter((clauses) => clauses.length).map(inOne));
     },
@@ -149,10 +191,19 @@ export function sentencesIn(code) {
       if (shown?.tooFew) return joined([own.tooFew, age]);
       const n = `[people:${question.id}]`;
       const step = shown?.answer.steps[shown.step];
-      const traits = shown ? step?.traits ?? [] : question.traits;
+      const traits = shown ? (step?.traits ?? []) : question.traits;
       if (!traits.length) return joined([own.everybody(n, question.joint), age]);
       if (step && own === english) return joined([`These are ${n} ${describeGroup(question, step)}.`, age]);
-      return joined([own.sameAnswers(n, listed(traits.map((trait) => own.topics[trait]), own.and)), age]);
+      return joined([
+        own.sameAnswers(
+          n,
+          listed(
+            traits.map((trait) => own.topics[trait]),
+            own.and,
+          ),
+        ),
+        age,
+      ]);
     },
 
     /** How old the people behind a figure were, for somebody who asks whether they are too old. */
@@ -164,13 +215,30 @@ export function sentencesIn(code) {
      * :param questions: that question, for one joint or for both
      * :param leftOut: the names of the regions that are not in these figures, from Visit.leftOutOf
      */
-    worksFor: (questions, leftOut) => joined([...questions.map((question) => about(question, (say, could, when) => say.everyone(`[everyone:${question.id}]`, could, when))), missing(leftOut), own.notAForecast]),
+    worksFor: (questions, leftOut) =>
+      joined([
+        ...questions.map((question) =>
+          about(question, (say, could, when) => say.everyone(`[everyone:${question.id}]`, could, when)),
+        ),
+        missing(leftOut),
+        own.notAForecast,
+      ]),
 
     /** The same the other way round, for somebody who asks how many were worse. The guide's bar shows two lines, so those come first. */
-    worseAfter: (questions, leftOut) => joined([...questions.map((question) => {
-      const [worse, much] = own.worseFirst(question.joint), [little] = own.others(question), ref = `everyone:${question.id}`;
-      return inOne([own.everyone(`[${ref}:rest]`, worse, own.when(question)).replace(/[.。]$/, ""), little.replace("{n}", `[${ref}:partly]`), much.replace("{n}", `[${ref}]`)]);
-    }), missing(leftOut)]),
+    worseAfter: (questions, leftOut) =>
+      joined([
+        ...questions.map((question) => {
+          const [worse, much] = own.worseFirst(question.joint),
+            [little] = own.others(question),
+            ref = `everyone:${question.id}`;
+          return inOne([
+            own.everyone(`[${ref}:rest]`, worse, own.when(question)).replace(/[.。]$/, ""),
+            little.replace("{n}", `[${ref}:partly]`),
+            much.replace("{n}", `[${ref}]`),
+          ]);
+        }),
+        missing(leftOut),
+      ]),
 
     /** What can go wrong, and how often. While nobody has said which joint it is, for both. `leftOut` as above. */
     risks: (joint, leftOut) => {
@@ -178,7 +246,11 @@ export function sentencesIn(code) {
       const first = joint ?? "knee";
       const when = capital(own.when({ kind: "goal", joint: first }));
       const said = own.wentWrong({ when, joint: first, ...of(first) });
-      return joined(joint ? [said, missing(leftOut), own.notCounted] : [said, own.withHips(listed(Object.values(of("hip")), own.and)), missing(leftOut)]);
+      return joined(
+        joint
+          ? [said, missing(leftOut), own.notCounted]
+          : [said, own.withHips(listed(Object.values(of("hip")), own.and)), missing(leftOut)],
+      );
     },
 
     /**
@@ -188,21 +260,36 @@ export function sentencesIn(code) {
      *
      * :param figure: what Visit.showHospital returned
      */
-    atHospital: (question, { ref, name, ok, figure, leftOut, england, usual }) => about(question, (say, could, when) => {
-      const place = placeIn(say, shortName(name));
-      if (!ok) return say.unreadable;
-      const why = leftOut ? say.notUsed(place) : !figure && say.tooFewThere(place);
-      if (why) return joined([why, ...(england ? [say.inEngland(`[everyone:${question.id}]`, could), missing(england.leftOut)] : [])]);
-      const [middle, low, high] = ["usual", "low", "high"].map((what) => `[${ref}:${what}]`);
-      const first = say.there(`[${ref}]`, place, could, when);
-      if (!usual) return joined([first, say.noUsual]);
-      const isUsual = say.usual(middle, question.traits.length > 0);
-      if (usual.maybeTheForm) return joined([first, capital(say.form(isUsual))]);
-      return joined([first, { inside: say.within, outside: say.outside, far: say.far }[usual.where](isUsual, low, high)]);
-    }),
+    atHospital: (question, { ref, name, ok, figure, leftOut, england, usual }) =>
+      about(question, (say, could, when) => {
+        const place = placeIn(say, shortName(name));
+        if (!ok) return say.unreadable;
+        const why = leftOut ? say.notUsed(place) : !figure && say.tooFewThere(place);
+        if (why)
+          return joined([
+            why,
+            ...(england ? [say.inEngland(`[everyone:${question.id}]`, could), missing(england.leftOut)] : []),
+          ]);
+        const [middle, low, high] = ["usual", "low", "high"].map((what) => `[${ref}:${what}]`);
+        const first = say.there(`[${ref}]`, place, could, when);
+        if (!usual) return joined([first, say.noUsual]);
+        const isUsual = say.usual(middle, question.traits.length > 0);
+        if (usual.maybeTheForm) return joined([first, capital(say.form(isUsual))]);
+        return joined([
+          first,
+          { inside: say.within, outside: say.outside, far: say.far }[usual.where](isUsual, low, high),
+        ]);
+      }),
 
     /** That nobody with this joint was asked these questions. Only people with the other one were. */
-    notWith: (joint, questions) => own.notWith(joint, listed(questions.map(({ id }) => own.onlyThere[id.replace(/^\w+?-/, "")]), own.or)),
+    notWith: (joint, questions) =>
+      own.notWith(
+        joint,
+        listed(
+          questions.map(({ id }) => own.onlyThere[id.replace(/^\w+?-/, "")]),
+          own.or,
+        ),
+      ),
 
     /** The nearest question to something nobody was asked about. */
     closestTo: (question) => about(question, (say, could) => say.closest(question, could)),
@@ -233,7 +320,8 @@ export function withTheTaps(visit, text) {
     const hasAges = visit.hasAges(question.id);
     if (text === say.alike(question, hasAges)) return say.alike(question, hasAges, visit.shown(question.id));
     const counted = say.counted([question]);
-    if (text.includes(counted)) return text.replace(counted, () => say.counted([question], false, visit.beyond(question.id)));
+    if (text.includes(counted))
+      return text.replace(counted, () => say.counted([question], false, visit.beyond(question.id)));
   }
   return text;
 }

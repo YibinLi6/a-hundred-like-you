@@ -7,7 +7,8 @@ import { answerTo } from "./answers.js";
 import { isLeftOut, whyNone } from "./figures.js";
 import { RECORDS_ONLY } from "./sentences.js";
 
-const GIVE = "Give the report in the language of the question. You do not see how it went, so do not say that it went well or badly.";
+const GIVE =
+  "Give the report in the language of the question. You do not see how it went, so do not say that it went well or badly.";
 const SAY = "Say this in the language of the question, and copy what stands in square brackets as it is:";
 /** "Others know more:" stands in front of buttons, and our main page has ways of its own. */
 const LEADS_ON = / [^.:]*:$/;
@@ -24,12 +25,26 @@ export async function tell(desk, about, { whom, sites }) {
   const answer = await answerTo(desk, about);
   const { figure, rest, ask, shown, place } = answer;
   const figures = shown.length ? forUs(desk, shown) : [];
-  const problems = whom === "main" && place?.endsWith("-worries") ? forUs(desk, MOST_REPORTED.map((name) => place.replace("worries", name))) : [];
+  const problems =
+    whom === "main" && place?.endsWith("-worries")
+      ? forUs(
+          desk,
+          MOST_REPORTED.map((name) => place.replace("worries", name)),
+        )
+      : [];
   const say = whom === "main" && !figures.length ? answer.say?.replace(LEADS_ON, "") : answer.say;
   const text = [say, ask && WHY, ...figures, ...problems, rest].filter(Boolean).join(" ");
   // A report is the last word. Where this is more than one figure, the guide of our own page has it.
   if (whom === "page" && (!figure || say || rest)) return { answer, reply: { found: false, next: `${SAY} ${text}` } };
-  return { answer, reply: { found: shown.length > 0, report: text, ...(whom !== "page" && { link: `${desk.url}${shown.length ? `#${shown[0]}` : ""}` }), next: GIVE } };
+  return {
+    answer,
+    reply: {
+      found: shown.length > 0,
+      report: text,
+      ...(whom !== "page" && { link: `${desk.url}${shown.length ? `#${shown[0]}` : ""}` }),
+      next: GIVE,
+    },
+  };
 }
 
 const withReference = ({ code }, id, sentence) => sentence.replace(/\.$/, ` [${code}:${id}].`);
@@ -37,6 +52,10 @@ const onRecords = (desk, ids) => (ids.some((id) => isLeftOut(desk, id)) ? [RECOR
 
 /** Our own pages show the figure right next to these. */
 function forUs(desk, ids) {
-  const say = (id) => `[${desk.code}:${id}] shows how "${desk.words.byId.get(id).name}" went for people operated on here.`;
-  return [...ids.map((id) => (desk.figures[id] ? say(id) : withReference(desk, id, whyNone(desk, id)))), ...onRecords(desk, ids)];
+  const say = (id) =>
+    `[${desk.code}:${id}] shows how "${desk.words.byId.get(id).name}" went for people operated on here.`;
+  return [
+    ...ids.map((id) => (desk.figures[id] ? say(id) : withReference(desk, id, whyNone(desk, id)))),
+    ...onRecords(desk, ids),
+  ];
 }

@@ -12,13 +12,29 @@ const button = (label, look, onClick) => el("button", { class: look, type: "butt
 export function startingAgain(place, page, before = () => []) {
   const calm = () => fill(place, before(), button(t`Start again`, "words", ask));
   function ask() {
-    const says = el("p", { id: `${place.id}-says`, tabindex: "-1" }, t`This clears everything you said and tapped, and your sheet.`);
+    const says = el(
+      "p",
+      { id: `${place.id}-says`, tabindex: "-1" },
+      t`This clears everything you said and tapped, and your sheet.`,
+    );
     const clear = button(t`Clear it`, "btn small", () => page.startAgain());
     clear.setAttribute("aria-describedby", says.id);
     clear.dataset.careful = "";
     // Where the finger still is stands the button that does no harm. And the question has the focus, not a button:
     // whoever presses Enter twice would have cleared everything before they could read what that means.
-    fill(place, says, el("div", { class: "do" }, button(t`Keep it`, "btn line small", () => { calm(); place.lastChild.focus(); }), clear));
+    fill(
+      place,
+      says,
+      el(
+        "div",
+        { class: "do" },
+        button(t`Keep it`, "btn line small", () => {
+          calm();
+          place.lastChild.focus();
+        }),
+        clear,
+      ),
+    );
     place.scrollIntoView({ block: "nearest" });
     says.focus({ preventScroll: true });
   }
@@ -28,7 +44,8 @@ export function startingAgain(place, page, before = () => []) {
 
 /** The strip on the first screen for somebody who comes back in the same tab. Returns show(visited). */
 export function comingBack(page) {
-  const strip = document.getElementById("again"), examples = document.getElementById("examples-strip");
+  const strip = document.getElementById("again"),
+    examples = document.getElementById("examples-strip");
   const calm = startingAgain(strip, page, () => [
     el("p", {}, t`You were here before, in this tab.`),
     button(t`Go on where you were`, "words", () => page.places.go({ scene: "heard" })),

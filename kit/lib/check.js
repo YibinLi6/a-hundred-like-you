@@ -70,24 +70,30 @@ class Findings {
 /** Each desk's statement: the right file, signed with the right key, for the right agreement. */
 async function checkStatements(read, region, findings) {
   const problems = [];
-  const { id, epoch, catalogue, noise } = region, roster = await rosterHash(region);
+  const { id, epoch, catalogue, noise } = region,
+    roster = await rosterHash(region);
   const statements = await inParallel(region.desks, AT_ONCE, async ({ code, name, agree, sign, sha256: pinned }) => {
     const wrong = (what) => problems.push(`${name}: ${what}`);
     try {
       const bytes = await read(`${folderOf(code)}/desk.json`);
       const statement = parseFile(toText(bytes), "desk.json");
       if ((await sha256(bytes)) !== pinned) wrong("desk.json is not the one the region's list names.");
-      if (!(await signatureFits(statement, sign))) wrong("the signature on desk.json does not fit. Somebody changed the file, or signed it with another key.");
+      if (!(await signatureFits(statement, sign)))
+        wrong("the signature on desk.json does not fit. Somebody changed the file, or signed it with another key.");
       await checkStatement(statement);
       const agreed = { code, name, region: id, epoch, catalogue, roster, noise, agree, sign };
-      if (Object.keys(agreed).some((field) => statement[field] !== agreed[field])) wrong("desk.json was signed for another list of desks.");
+      if (Object.keys(agreed).some((field) => statement[field] !== agreed[field]))
+        wrong("desk.json was signed for another list of desks.");
       return { ...statement, figures: await readOwn(read, code, { own: statement.own, noise }, wrong) };
     } catch (error) {
       wrong(error.message);
       return null;
     }
   });
-  findings.report(problems, `All ${region.desks.length} desks signed what they published, for the same list of desks and the same edition.`);
+  findings.report(
+    problems,
+    `All ${region.desks.length} desks signed what they published, for the same list of desks and the same edition.`,
+  );
   return statements;
 }
 
@@ -99,7 +105,8 @@ async function checkStatements(read, region, findings) {
  */
 async function readOwn(read, code, { own: hash, noise }, wrong) {
   try {
-    const bytes = await read(`${folderOf(code)}/own.json`), isSigned = (await sha256(bytes)) === hash;
+    const bytes = await read(`${folderOf(code)}/own.json`),
+      isSigned = (await sha256(bytes)) === hash;
     if (!isSigned) wrong("own.json is not the one the desk signed.");
     const own = parseFile(toText(bytes), "own.json");
     checkFigures(own, noise);
@@ -116,13 +123,15 @@ async function checkBundles(read, region, catalogue, statements, findings) {
   const totals = new Map();
   const numbers = region.desks.map(() => []);
   await inParallel(catalogue.questions, AT_ONCE, async (question) => {
-    const { id } = question, { bin, json } = region.bundles[id] ?? {};
+    const { id } = question,
+      { bin, json } = region.bundles[id] ?? {};
     try {
       const bundle = await read(`bundles/${id}.bin`);
       const list = await read(`bundles/${id}.json`);
       const parts = partsOf(bundle, region.desks.length, layoutOf(catalogue, question).size);
       if ((await sha256(bundle)) !== bin) problems.push(`"${id}": the bundle is not the one the region's list names.`);
-      if ((await sha256(list)) !== json) problems.push(`"${id}": the list of the bundle's parts is not the one the region's list names.`);
+      if ((await sha256(list)) !== json)
+        problems.push(`"${id}": the list of the bundle's parts is not the one the region's list names.`);
       const hashes = await Promise.all(parts.map(sha256));
       const changed = region.desks.filter((_, i) => hashes[i] !== statements[i]?.tables[id]);
       changed.forEach((desk) => problems.push(`${desk.name}: the table for "${id}" is not the one the desk signed.`));
@@ -133,7 +142,10 @@ async function checkBundles(read, region, catalogue, statements, findings) {
       problems.push(`"${id}": ${error.message}`);
     }
   });
-  findings.report(problems, `The bundles hold ${region.desks.length * catalogue.questions.length} hidden tables, all of them as the desks signed them.`);
+  findings.report(
+    problems,
+    `The bundles hold ${region.desks.length * catalogue.questions.length} hidden tables, all of them as the desks signed them.`,
+  );
   return { totals, numbers };
 }
 
@@ -151,29 +163,41 @@ function falseNames(id, list, region, statements) {
   }
   const strangers = Object.keys(named ?? {}).length - region.desks.length;
   return [
-    ...region.desks.filter(({ code }, i) => statements[i] && named?.[code] !== statements[i].tables[id]).map(({ name }) => `${name}: ${file} names another hash for its table than the desk signed.`),
+    ...region.desks
+      .filter(({ code }, i) => statements[i] && named?.[code] !== statements[i].tables[id])
+      .map(({ name }) => `${name}: ${file} names another hash for its table than the desk signed.`),
     ...(strangers > 0 ? [`"${id}": ${file} names desks that are not in the region.`] : []),
   ];
 }
 
 /** The separate table files in the desks' own folders. */
 async function checkCopies(read, region, catalogue, statements, findings) {
-  const files = region.desks.flatMap((desk, i) => catalogue.questions.map(({ id }) => ({ desk, file: `tables/${id}.bin`, hash: statements[i]?.tables[id] })));
-  findings.report(await otherFiles(read, files, "the desk signed"), "The tables in the desks' own folders are the same ones.");
+  const files = region.desks.flatMap((desk, i) =>
+    catalogue.questions.map(({ id }) => ({ desk, file: `tables/${id}.bin`, hash: statements[i]?.tables[id] })),
+  );
+  findings.report(
+    await otherFiles(read, files, "the desk signed"),
+    "The tables in the desks' own folders are the same ones.",
+  );
 }
 
 /** What somebody else put into the desks' folders, if there is anything. */
 async function checkExtras(read, region, findings) {
   const files = extraFiles(region);
   if (files.length === 0) return;
-  findings.report(await otherFiles(read, files, "the region's list names"), `${files.length} more files in the desks' folders are the ones the region's list names. No desk signed them.`);
+  findings.report(
+    await otherFiles(read, files, "the region's list names"),
+    `${files.length} more files in the desks' folders are the ones the region's list names. No desk signed them.`,
+  );
 }
 
 /** Which of these files in the desks' folders, each { desk, file, hash }, are missing or have another hash, in words. */
 async function otherFiles(read, files, right) {
   const problems = await inParallel(files, AT_ONCE, async ({ desk, file, hash }) => {
     try {
-      return (await sha256(await read(`${folderOf(desk.code)}/${file}`))) === hash ? null : `${desk.name}: ${file} is not the one ${right}.`;
+      return (await sha256(await read(`${folderOf(desk.code)}/${file}`))) === hash
+        ? null
+        : `${desk.name}: ${file} is not the one ${right}.`;
     } catch (error) {
       return `${desk.name}: ${error.message}`;
     }
@@ -205,32 +229,55 @@ function checkSums(region, catalogue, totals, statements, findings) {
     const people = counts.reduce((sum, count) => sum + count, 0);
     const { levels, counted } = layoutOf(catalogue, question);
     const can = counts.reduce((sum, count, cell) => sum + (counted.includes(cell % levels.length) ? count : 0), 0);
-    const limits = (behind) => together(region.desks.map((desk, i) => (leavesOut(question, desk.code) ? { least: 0, most: 0 } : behind(statements[i].figures, question.id, region.noise))));
-    const { least, most } = limits(peopleBehind), able = limits(countedBehind);
+    const limits = (behind) =>
+      together(
+        region.desks.map((desk, i) =>
+          leavesOut(question, desk.code)
+            ? { least: 0, most: 0 }
+            : behind(statements[i].figures, question.id, region.noise),
+        ),
+      );
+    const { least, most } = limits(peopleBehind),
+      able = limits(countedBehind);
     const slack = roomForNoise(region.noise, counts.length, givingFigures(statements).length);
     if (!canBeCounts(counts, region.noise) || people < least - slack || people > most + slack) {
-      problems.push(`"${question.id}": the sum makes no sense, so the random numbers did not cancel. At least one desk published something else than it should have. Or more than ${MOST_IN_TOTAL.toLocaleString("en-GB")} people fell into one cell, which is more than a region's total can hold.`);
+      problems.push(
+        `"${question.id}": the sum makes no sense, so the random numbers did not cancel. At least one desk published something else than it should have. Or more than ${MOST_IN_TOTAL.toLocaleString("en-GB")} people fell into one cell, which is more than a region's total can hold.`,
+      );
     } else if (can < able.least - slack || can > able.most + slack) {
-      problems.push(`"${question.id}": added up, ${can} of ${people} people gave an answer that counts. By the desks' own figures it can only be ${Math.max(0, Math.ceil(able.least - slack))} to ${Math.floor(able.most + slack)}. At least one desk's hidden table holds something else than it says in the open.`);
+      problems.push(
+        `"${question.id}": added up, ${can} of ${people} people gave an answer that counts. By the desks' own figures it can only be ${Math.max(0, Math.ceil(able.least - slack))} to ${Math.floor(able.most + slack)}. At least one desk's hidden table holds something else than it says in the open.`,
+      );
     } else if (most === Infinity && luckNeeded(counts) > HARDLY) unsure.push(`"${question.id}"`);
     if (people > best.people) best = { people, question };
   }
   if (totals.size === 0) return;
-  const example = best.question ? ` For example, ${best.people.toLocaleString("en-GB")} people answered "${best.question.name ?? best.question.id}".` : "";
+  const example = best.question
+    ? ` For example, ${best.people.toLocaleString("en-GB")} people answered "${best.question.name ?? best.question.id}".`
+    : "";
   findings.report(problems, `Added up, the random numbers are gone and people are left.${example}`);
-  if (unsure.length > 0) findings.note(`${unsure.join(", ")}: with so few cells and such large counts, nobody can tell for sure that no random numbers are left.`);
+  if (unsure.length > 0)
+    findings.note(
+      `${unsure.join(", ")}: with so few cells and such large counts, nobody can tell for sure that no random numbers are left.`,
+    );
 }
 
 /** Noise is nothing wrong, but whoever reads these numbers has to know of it. */
 function aboutNoise({ noise }, statements) {
   const desks = givingFigures(statements).length;
-  const own = desks === 0 ? "" : ` So does each figure that ${desks === 1 ? "1 desk gives of its" : `${desks} desks give of their`} own.`;
+  const own =
+    desks === 0
+      ? ""
+      : ` So does each figure that ${desks === 1 ? "1 desk gives of its" : `${desks} desks give of their`} own.`;
   return `By agreement every total carries noise, about ${noise} ${noise === 1 ? "person" : "people"} in each cell.${own}`;
 }
 
 const givingFigures = (statements) => statements.filter((statement) => statement?.figures);
 
-const together = (limits) => ({ least: limits.reduce((sum, { least }) => sum + least, 0), most: limits.reduce((sum, { most }) => sum + most, 0) });
+const together = (limits) => ({
+  least: limits.reduce((sum, { least }) => sum + least, 0),
+  most: limits.reduce((sum, { most }) => sum + most, 0),
+});
 
 /** How likely it is that random numbers are all as small as these counts. In a table of a few cells, it can happen. */
 const luckNeeded = (counts) => ((Math.max(...counts) + 1) / 65_536) ** counts.length;

@@ -22,7 +22,11 @@ const isTheirs = (page) => /(^|\/)bridge\//.test(page);
 export async function preload(out) {
   const imports = new Map(); // file > the files it imports itself
   const importsOf = async (file) => {
-    if (!imports.has(file)) imports.set(file, [...(await readFile(path.join(out, file), "utf8")).matchAll(IMPORT)].map(([, name]) => resolve(name, file)));
+    if (!imports.has(file))
+      imports.set(
+        file,
+        [...(await readFile(path.join(out, file), "utf8")).matchAll(IMPORT)].map(([, name]) => resolve(name, file)),
+      );
     return imports.get(file);
   };
   for (const page of await filesIn(out)) {
@@ -30,7 +34,8 @@ export async function preload(out) {
     const html = await readFile(path.join(out, page), "utf8");
     // What two of them import belongs to the one that runs at once, wherever it stands.
     const tags = [...html.matchAll(NAMED)].sort(([, a], [, b]) => Boolean(b) - Boolean(a));
-    const scripts = tags.map(([, script, link]) => resolve(script ?? link, page)), known = new Set(scripts);
+    const scripts = tags.map(([, script, link]) => resolve(script ?? link, page)),
+      known = new Set(scripts);
     let named = html;
     for (const [i, [tag]] of tags.entries()) {
       const found = [scripts[i]];
@@ -41,7 +46,9 @@ export async function preload(out) {
           found.push(other);
         }
       }
-      const links = found.slice(1).map((file) => `\n<link rel="modulepreload" href="${path.posix.relative(path.posix.dirname(page), file)}">`);
+      const links = found
+        .slice(1)
+        .map((file) => `\n<link rel="modulepreload" href="${path.posix.relative(path.posix.dirname(page), file)}">`);
       named = named.replace(tag, () => tag + links.join(""));
     }
     if (named !== html) await writeFile(path.join(out, page), named);

@@ -22,7 +22,8 @@ export const isClean = (value) => typeof value === "string" && value.search(INVI
 export const cleanName = (text) => text.replace(/\s+/g, " ").replace(INVISIBLE, "").replace(/ +/g, " ").trim();
 
 /** Whether a name is just what it looks like. */
-export const isName = (value) => typeof value === "string" && value !== "" && value.length <= LONGEST_NAME && cleanName(value) === value;
+export const isName = (value) =>
+  typeof value === "string" && value !== "" && value.length <= LONGEST_NAME && cleanName(value) === value;
 
 /**
  * What somebody typed as a name, the way people will see it.
@@ -32,7 +33,9 @@ export const isName = (value) => typeof value === "string" && value !== "" && va
 export function nameFrom(text, whose) {
   const name = cleanName(text);
   if (isName(name)) return name;
-  throw new PlainError(`${shown(text)} can't be the name of ${whose}. Use between 1 and ${LONGEST_NAME} signs that people can see.`);
+  throw new PlainError(
+    `${shown(text)} can't be the name of ${whose}. Use between 1 and ${LONGEST_NAME} signs that people can see.`,
+  );
 }
 
 /** A number the way people read it, such as "49,151". */
@@ -46,7 +49,8 @@ const AND = new Intl.ListFormat("en-GB");
 const MOST_TO_LIST = 12;
 
 /** Names in a sentence, such as "a, b and c". */
-export const listed = (names) => AND.format(names.length > MOST_TO_LIST ? [...names.slice(0, 3), `${names.length - 3} more`] : names);
+export const listed = (names) =>
+  AND.format(names.length > MOST_TO_LIST ? [...names.slice(0, 3), `${names.length - 3} more`] : names);
 
 const byNumber = (sign) => `\\u{${sign.codePointAt(0).toString(16)}}`;
 
@@ -57,5 +61,7 @@ export const printable = (line) => line.replace(/\p{Cc}/gu, byNumber);
 export function shown(value) {
   const isLong = typeof value === "string" && value.length > LONGEST_SHOWN;
   const text = JSON.stringify(isLong ? `${value.slice(0, LONGEST_SHOWN)}...` : value) ?? "nothing";
-  return (typeof value === "string" ? text : text.slice(0, LONGEST_SHOWN)).replace(INVISIBLE, byNumber).replace(ODD_SPACE, byNumber);
+  return (typeof value === "string" ? text : text.slice(0, LONGEST_SHOWN))
+    .replace(INVISIBLE, byNumber)
+    .replace(ODD_SPACE, byNumber);
 }

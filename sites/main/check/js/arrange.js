@@ -24,18 +24,28 @@ export function arrange({ width, height: room, unit, cells, headroom, desks, dpr
   const between = (narrow ? 14 : 20) * unit;
   const people = standInLines(desks, width, narrow ? PHONE.people * unit : room * 0.44, unit);
   const free = room - people.height - between - strip * cells.decks;
-  const pitchY = narrow ? PHONE.square * unit : Math.max(22 * unit, Math.min(free / cells.rows, (width / cells.columns) * 1.05));
+  const pitchY = narrow
+    ? PHONE.square * unit
+    : Math.max(22 * unit, Math.min(free / cells.rows, (width / cells.columns) * 1.05));
   const height = narrow ? strip * cells.decks + pitchY * cells.rows + between + people.height : room;
   const square = {
     w: Math.max(1, Math.round((DESK.board[0] * people.size * dpr) / cells.columns)) / dpr,
     h: Math.max(1, Math.round((DESK.board[1] * people.size * dpr) / cells.rows)) / dpr,
   };
   return {
-    width, height, dpr, cells, strip,
+    width,
+    height,
+    dpr,
+    cells,
+    strip,
     ...squares({ cells, width, pitchY, strip, unit, dpr }),
     board: { square, w: square.w * cells.columns, h: square.h * cells.rows },
     /** The ground stays at the lower edge, whatever room is left. */
-    desks: people.places.map(({ x, y }) => ({ x: snap(x), y: snap(height - people.height + y), scale: DESK.person * people.size })),
+    desks: people.places.map(({ x, y }) => ({
+      x: snap(x),
+      y: snap(height - people.height + y),
+      scale: DESK.person * people.size,
+    })),
     room: { w: people.room, h: people.line },
   };
 }
@@ -54,7 +64,7 @@ function standInLines(count, width, most, unit) {
     const row = Math.floor(i / perLine);
     const inRow = row === lines - 1 ? count - row * perLine : perLine;
     // A last line with fewer people stands in the middle.
-    const x = (i % perLine + 0.5) * room + ((perLine - inRow) * room) / 2;
+    const x = ((i % perLine) + 0.5) * room + ((perLine - inRow) * room) / 2;
     return { x, y: (row + 1) * line - 14 * size };
   });
   return { places, size, line, room, height: line * lines };

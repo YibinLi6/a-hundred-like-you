@@ -8,5 +8,7 @@ const CLAUSE = /[^,;:()、，；：.!?…。！？\n–—]+/gu;
 export const callsForHelp = (text) => NUMBERS.test(text);
 
 /** The clauses of a text that do: [{ start, end }]. */
-export const callsIn = (text) => [...text.matchAll(CLAUSE)].filter(([clause]) => callsForHelp(clause))
-  .map(({ 0: clause, index }) => ({ start: index, end: index + clause.length }));
+export const callsIn = (text) =>
+  [...text.matchAll(CLAUSE)]
+    .filter(([clause]) => callsForHelp(clause))
+    .map(({ 0: clause, index }) => ({ start: index, end: index + clause.length }));

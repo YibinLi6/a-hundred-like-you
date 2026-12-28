@@ -17,12 +17,19 @@ const PLAN = { name: "plan_months", effect: "read", callerOrigins: ["*"] };
 const home = new URL("../", import.meta.url).href;
 const action = searchAction({ ...search, share: true });
 const answerOthers = repliesFor({
-  search, about, home,
+  search,
+  about,
+  home,
   // Its own words, never without the people it is about.
   say: ({ says, appliesTo, source }) => `${says} Who it is about: ${appliesTo} Source: ${source}`,
 });
 
 export function registerActions({ register }) {
-  register({ ...withRoom(action), ...SHARED, execute: (request, { callerOrigin }) => (callerOrigin === MAIN_PAGE ? action.execute(request) : answerOthers(request)) });
+  register({
+    ...withRoom(action),
+    ...SHARED,
+    execute: (request, { callerOrigin }) =>
+      callerOrigin === MAIN_PAGE ? action.execute(request) : answerOthers(request),
+  });
   register({ ...planAction({ name: "The evidence desk", home, main: MAIN_PAGE, openPlan, openShelf }), ...PLAN });
 }

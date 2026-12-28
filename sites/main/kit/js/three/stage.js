@@ -22,7 +22,12 @@ const OUTSIDE = "#F4A9BC";
 const INK = "#1D1B2E";
 
 export class Stage {
-  #canvas; #pen; #places; #frames; #cells; #still;
+  #canvas;
+  #pen;
+  #places;
+  #frames;
+  #cells;
+  #still;
   #runs = []; // one for each published table, in order
 
   /**
@@ -31,7 +36,10 @@ export class Stage {
    * :param cells: how many numbers a table has
    */
   constructor(canvas, places, cells, { still }) {
-    this.#canvas = canvas; this.#places = places; this.#cells = cells; this.#still = still;
+    this.#canvas = canvas;
+    this.#places = places;
+    this.#cells = cells;
+    this.#still = still;
     this.#pen = canvas.getContext("2d");
     this.#frames = new Frames((now) => this.#draw(now));
     this.#frames.watch(canvas);
@@ -56,7 +64,9 @@ export class Stage {
   }
 
   #draw(now) {
-    const pen = this.#pen, canvas = this.#canvas, { clientWidth: width, clientHeight: height } = canvas;
+    const pen = this.#pen,
+      canvas = this.#canvas,
+      { clientWidth: width, clientHeight: height } = canvas;
     const density = Math.min(3, devicePixelRatio || 1);
     const [across, down] = [Math.round(width * density), Math.round(height * density)];
     if (canvas.width !== across || canvas.height !== down) Object.assign(canvas, { width: across, height: down });
@@ -68,12 +78,15 @@ export class Stage {
       const { left, top, width, height } = element.getBoundingClientRect();
       return tableBox({ x: left - origin.left, y: top - origin.top, width, height }, this.#cells, COLUMNS);
     };
-    const total = boxOf(this.#places.total), tables = this.#places.tables.map(boxOf);
+    const total = boxOf(this.#places.total),
+      tables = this.#places.tables.map(boxOf);
     for (const run of this.#runs) {
       run.start ??= this.#still ? now - END : now;
       run.time = now - run.start;
     }
-    tables.forEach((table, i) => { if (!this.#runs.some(({ clinic, time }) => clinic === i && time > STEPS.left)) this.#emptyPlace(table); });
+    tables.forEach((table, i) => {
+      if (!this.#runs.some(({ clinic, time }) => clinic === i && time > STEPS.left)) this.#emptyPlace(table);
+    });
     this.#drawSum(total);
     for (const run of this.#runs) this.#drawTable(run, tables[run.clinic], total, origin);
     for (const run of this.#runs) this.#tell(run);
@@ -98,18 +111,29 @@ export class Stage {
   /** The small table of one clinic: inside, on its way, and outside. */
   #drawTable({ clinic, hidden, time }, outside, total, origin) {
     const door = this.#places.doors[clinic].getBoundingClientRect();
-    const inside = { x: door.left - origin.left + (door.width - outside.width) / 2, y: door.top - origin.top + (door.height - outside.height) / 2 };
+    const inside = {
+      x: door.left - origin.left + (door.width - outside.width) / 2,
+      y: door.top - origin.top + (door.height - outside.height) / 2,
+    };
     const way = smooth(progress(time, LEAVE.at, LEAVE.takes));
     const box = { ...outside, x: between(inside.x, outside.x, way), y: between(inside.y, outside.y, way) };
     for (let cell = 0; cell < hidden.length; cell += 1) {
-      const wait = (cell % COLUMNS) * SWEEP, colour = colourOf(hidden[cell]);
+      const wait = (cell % COLUMNS) * SWEEP,
+        colour = colourOf(hidden[cell]);
       const there = smooth(progress(time, COUNT.at + wait / 2, COUNT.takes));
-      if (there > 0) this.#square(cellIn(box, cell), blend(COUNTED, colour, progress(time, HIDE.at + wait / 2, HIDE.takes)), there);
+      if (there > 0)
+        this.#square(cellIn(box, cell), blend(COUNTED, colour, progress(time, HIDE.at + wait / 2, HIDE.takes)), there);
       // A copy of the square flies to the sum.
       const flight = progress(time, ADD.at + wait, ADD.takes);
       if (flight === 0 || flight === 1) continue;
-      const from = cellIn(outside, cell), to = cellIn(total, cell), t = smooth(flight);
-      this.#square({ x: between(from.x, to.x, t), y: between(from.y, to.y, t), size: between(from.size, to.size, t) }, colour, 1);
+      const from = cellIn(outside, cell),
+        to = cellIn(total, cell),
+        t = smooth(flight);
+      this.#square(
+        { x: between(from.x, to.x, t), y: between(from.y, to.y, t), size: between(from.size, to.size, t) },
+        colour,
+        1,
+      );
     }
   }
 
@@ -119,12 +143,17 @@ export class Stage {
       const wait = (cell % COLUMNS) * SWEEP;
       const arrived = this.#runs.filter(({ time }) => time >= ADD.at + ADD.takes + wait);
       if (arrived.length === 0) continue;
-      const run = arrived.at(-1), before = arrived.at(-2) ?? run;
+      const run = arrived.at(-1),
+        before = arrived.at(-2) ?? run;
       const left = run.last ? 1 - smooth(progress(run.time, CLEAR.at + wait, CLEAR.takes)) : 1;
       if (left === 0) continue;
       const square = cellIn(total, cell);
       this.#square({ x: square.x - total.gap, y: square.y - total.gap, size: total.pitch + total.gap }, OUTSIDE, left);
-      this.#square(square, blend(colourOf(before.sum[cell]), colourOf(run.sum[cell]), progress(run.time, ADD.at + ADD.takes + wait, 260)), left);
+      this.#square(
+        square,
+        blend(colourOf(before.sum[cell]), colourOf(run.sum[cell]), progress(run.time, ADD.at + ADD.takes + wait, 260)),
+        left,
+      );
       if (run.last) this.#people(run.sum[cell], square, progress(run.time, READ.at, READ.takes) * left);
     }
   }

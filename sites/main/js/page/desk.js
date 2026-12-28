@@ -10,7 +10,12 @@ import { SCENES } from "./figures.js";
 export const clothes = (scene) => (scene === "arrive" ? SCENES.arrive : { ...FLOOR, ground: SCENES[scene].ground });
 
 /** The address of a website. Where there is little room it goes on in the next line behind a dot. */
-const address = (url) => el("a", { href: url, target: "_blank", rel: "noopener noreferrer" }, new URL(url).host.split(".").flatMap((part, i) => (i > 0 ? [".", el("wbr"), part] : part)));
+const address = (url) =>
+  el(
+    "a",
+    { href: url, target: "_blank", rel: "noopener noreferrer" },
+    new URL(url).host.split(".").flatMap((part, i) => (i > 0 ? [".", el("wbr"), part] : part)),
+  );
 
 /**
  * site      { kind, name, url, whose }. `whose` can be left out where it is said already
@@ -20,10 +25,22 @@ const address = (url) => el("a", { href: url, target: "_blank", rel: "noopener n
  * says      what the one behind it says, as an element
  * over      what goes over the desk
  */
-export const deskOf = ({ kind, name, url, whose = null }, { colours, title, isNew = false, says = null }, ...over) => el("section", { class: isNew ? "from-site coming" : "from-site", dataset: { kind } },
-  el("div", { class: "clerk" }, reaching({ who: CLERKS[kind], colours, atDesk: true }), el("div", { class: "sign" },
-    el(title, { class: "t-label" }, name),
-    whose && el("p", { class: "whose" }, whose),
-    el("p", {}, address(url)))),
-  says,
-  el("div", { class: "leaves" }, over));
+export const deskOf = ({ kind, name, url, whose = null }, { colours, title, isNew = false, says = null }, ...over) =>
+  el(
+    "section",
+    { class: isNew ? "from-site coming" : "from-site", dataset: { kind } },
+    el(
+      "div",
+      { class: "clerk" },
+      reaching({ who: CLERKS[kind], colours, atDesk: true }),
+      el(
+        "div",
+        { class: "sign" },
+        el(title, { class: "t-label" }, name),
+        whose && el("p", { class: "whose" }, whose),
+        el("p", {}, address(url)),
+      ),
+    ),
+    says,
+    el("div", { class: "leaves" }, over),
+  );

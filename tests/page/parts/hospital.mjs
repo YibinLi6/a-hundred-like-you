@@ -13,10 +13,14 @@ const KNEEL = "knee-kneel";
 const CAMBRIDGE = { code: "RGT", region: "east", name: "Cambridge University Hospitals" };
 const ROYAL = { code: "RRJ", region: "west-midlands", name: "the Royal Orthopaedic Hospital" }; // not compared
 const WOKING = { code: "NT241", region: "south-east", name: "Nuffield Health Woking Hospital" }; // too few answers
-const OURS = "The hospital does not run this desk and has not checked it. It is built from records NHS England publishes.";
+const OURS =
+  "The hospital does not run this desk and has not checked it. It is built from records NHS England publishes.";
 
 const at = (more = {}) => ({ kept: visitWith([KNEEL], more), place: { scene: "answer", question: KNEEL } });
-const shown = ({ code }) => ({ kept: visitWith([KNEEL], { hospital: code, figures: [`${code}:${KNEEL}`] }), place: { scene: "answer", view: "found", refs: [`${code}:${KNEEL}`], question: KNEEL } });
+const shown = ({ code }) => ({
+  kept: visitWith([KNEEL], { hospital: code, figures: [`${code}:${KNEEL}`] }),
+  place: { scene: "answer", view: "found", refs: [`${code}:${KNEEL}`], question: KNEEL },
+});
 
 /** The part of the answer about the visitor's hospital, once it has something to say. */
 async function part(page) {
@@ -35,26 +39,48 @@ async function searching(page) {
 const chosen = (page) => page.locator("#hospital .own h3").textContent();
 
 export function hospitalPart(world) {
-  const file = async ({ code, region }, name) => (await fetch(`${world.sites.origins.desks[region]}/${code.toLowerCase()}/${name}`)).json();
+  const file = async ({ code, region }, name) =>
+    (await fetch(`${world.sites.origins.desks[region]}/${code.toLowerCase()}/${name}`)).json();
   /** What the desk published, and how we say what is usual there. */
   async function published(hospital) {
-    const { figures } = await file(hospital, "own.json"), { figures: usual, notCompared } = await file(hospital, "usual.json");
+    const { figures } = await file(hospital, "own.json"),
+      { figures: usual, notCompared } = await file(hospital, "usual.json");
     const { of100 } = figures[KNEEL];
-    return { of100, notCompared, ...(usual[KNEEL] && sayChance(questions.get(KNEEL), of100, usual[KNEEL], Number(facts.desks.value))) };
+    return {
+      of100,
+      notCompared,
+      ...(usual[KNEEL] && sayChance(questions.get(KNEEL), of100, usual[KNEEL], Number(facts.desks.value))),
+    };
   }
 
   test("a hospital's figure stands beside what would be usual there, wherever the page shows it", async (t) => {
     const { of100, range, label, sentence } = await published(CAMBRIDGE);
     const counted = `About six months after a new knee, ${of100} of 100 people operated on at ${CAMBRIDGE.name} could kneel down and get up again with little or no difficulty.`;
-    for (const [width, height] of [[1440, 900], [1024, 768], [1366, 650], [390, 844]]) {
+    for (const [width, height] of [
+      [1440, 900],
+      [1024, 768],
+      [1366, 650],
+      [390, 844],
+    ]) {
       const page = await openPage(t, world.sites, { width, height, ...at({ hospital: CAMBRIDGE.code }) });
       const said = await (await part(page)).says();
-      assert.ok(said.startsWith(`Cambridge University Hospitals NHS Foundation Trust ${of100} of 100 there ${range} ${label} ${counted} ${sentence} `), said);
-      assert.match(said, /Before the operation it was \d+ of 100\. About \d+ people answered there, not only people like you\. /);
+      assert.ok(
+        said.startsWith(
+          `Cambridge University Hospitals NHS Foundation Trust ${of100} of 100 there ${range} ${label} ${counted} ${sentence} `,
+        ),
+        said,
+      );
+      assert.match(
+        said,
+        /Before the operation it was \d+ of 100\. About \d+ people answered there, not only people like you\. /,
+      );
       assert.ok(said.includes(OURS), said);
       // Both stand in one line, and one is as large as the other.
       const [figure, usual] = await boxes(page, "#hospital .beside b");
-      assert.ok(Math.abs(figure.top - usual.top) < 1 && Math.abs(figure.height - usual.height) < 1 && usual.left > figure.right, `${width}: ${JSON.stringify([figure, usual])}`);
+      assert.ok(
+        Math.abs(figure.top - usual.top) < 1 && Math.abs(figure.height - usual.height) < 1 && usual.left > figure.right,
+        `${width}: ${JSON.stringify([figure, usual])}`,
+      );
       assert.deepEqual(await faultsOf(page), [], `at ${width} by ${height}`);
       await page.close();
 
@@ -64,8 +90,13 @@ export function hospitalPart(world) {
       assert.equal(await textOf(stage, "#found .beside"), `${range} ${label}`);
       assert.ok((await textOf(stage, "#found .own-figure")).includes(sentence));
       // The figure, the range and the people are in sight together.
-      const [[beside], [stand], [bar]] = await Promise.all(["#found .beside", "#found .stand", "#guide"].map((part) => boxes(stage, part)));
-      assert.ok(beside.bottom <= stand.top && bar.top - stand.top > 100, `${width}: ${JSON.stringify([beside, stand, bar])}`);
+      const [[beside], [stand], [bar]] = await Promise.all(
+        ["#found .beside", "#found .stand", "#guide"].map((part) => boxes(stage, part)),
+      );
+      assert.ok(
+        beside.bottom <= stand.top && bar.top - stand.top > 100,
+        `${width}: ${JSON.stringify([beside, stand, bar])}`,
+      );
       await stage.close();
     }
   });
@@ -82,10 +113,23 @@ export function hospitalPart(world) {
     assert.equal(await stage.locator("#found .beside").count(), 0);
 
     // Somebody has changed the file on its way, or it doesn't come.
-    for (const answer of [(route) => route.fulfill({ json: { format: "hundred-usual/1", figures: { [KNEEL]: { usual: 90, low: 80, high: 99, where: "far" } } } }), (route) => route.abort()]) {
-      const wrong = await openPage(t, world.sites, { ...at({ hospital: CAMBRIDGE.code }), expected: /usual\.json|ERR_FAILED|Failed to load/, before: (page) => page.route("**/usual.json", answer) });
+    for (const answer of [
+      (route) =>
+        route.fulfill({
+          json: { format: "hundred-usual/1", figures: { [KNEEL]: { usual: 90, low: 80, high: 99, where: "far" } } },
+        }),
+      (route) => route.abort(),
+    ]) {
+      const wrong = await openPage(t, world.sites, {
+        ...at({ hospital: CAMBRIDGE.code }),
+        expected: /usual\.json|ERR_FAILED|Failed to load/,
+        before: (page) => page.route("**/usual.json", answer),
+      });
       const alone = await (await part(wrong)).says();
-      assert.match(alone, /We can't tell right now what would be usual there\. Without that, this number says little\./);
+      assert.match(
+        alone,
+        /We can't tell right now what would be usual there\. Without that, this number says little\./,
+      );
       assert.doesNotMatch(alone, /\b80\b|\b99\b/);
     }
   });
@@ -104,10 +148,14 @@ export function hospitalPart(world) {
   test("a hospital is found by the name people call it, and they can choose another one", async (t) => {
     const page = await openPage(t, world.sites, at());
     await searching(page);
-    const box = page.locator("#hospital input"), names = page.getByRole("group", { name: "Hospitals" }).getByRole("button");
+    const box = page.locator("#hospital input"),
+      names = page.getByRole("group", { name: "Hospitals" }).getByRole("button");
     await box.fill("leeds general infirmary");
     await names.first().click();
-    assert.match(await (await part(page)).says(), /^Leeds Teaching Hospitals NHS Trust \d+ of 100 there \d+ to \d+ usual for people who started out alike About six months after a new knee, \d+ of 100 people operated on at Leeds Teaching Hospitals could kneel down/);
+    assert.match(
+      await (await part(page)).says(),
+      /^Leeds Teaching Hospitals NHS Trust \d+ of 100 there \d+ to \d+ usual for people who started out alike About six months after a new knee, \d+ of 100 people operated on at Leeds Teaching Hospitals could kneel down/,
+    );
     await page.getByRole("button", { name: "Choose another hospital" }).click();
     await box.fill("zzzzzz");
     await page.getByText("No hospital here has that name. Try the town, or part of the name.").waitFor();
@@ -118,9 +166,16 @@ export function hospitalPart(world) {
     const words = ["I want to kneel in the garden again. It will be at Nuffield Health Exeter Hospital."];
     const page = await openPage(t, world.sites, at({ words }));
     const { says } = await part(page);
-    assert.match(await says(), /^Nuffield Health Exeter Hospital You wrote Nuffield Health Exeter Hospital\. Not this one \d+ of 100 there /);
+    assert.match(
+      await says(),
+      /^Nuffield Health Exeter Hospital You wrote Nuffield Health Exeter Hospital\. Not this one \d+ of 100 there /,
+    );
     assert.deepEqual(await faultsOf(page), []);
-    assert.equal(await page.getByRole("button", { name: "Choose another hospital" }).count(), 0, "one way to change it is enough");
+    assert.equal(
+      await page.getByRole("button", { name: "Choose another hospital" }).count(),
+      0,
+      "one way to change it is enough",
+    );
 
     await page.getByRole("button", { name: "Not this one" }).click();
     const box = page.locator("#hospital input");
@@ -133,7 +188,11 @@ export function hospitalPart(world) {
     await box.fill("epsom");
     await page.getByRole("group", { name: "Hospitals" }).getByRole("button").first().click();
     assert.match(await says(), /Choose another hospital$/);
-    assert.equal(await page.getByRole("button", { name: "Not this one" }).count(), 0, "they have chosen this one themselves");
+    assert.equal(
+      await page.getByRole("button", { name: "Not this one" }).count(),
+      0,
+      "they have chosen this one themselves",
+    );
   });
 
   test("where several hospitals fit what somebody wrote, their names stand there and one tap is enough", async (t) => {
@@ -143,14 +202,24 @@ export function hospitalPart(world) {
     await names.nth(1).waitFor();
     assert.equal(await page.locator("#hospital input").inputValue(), "Derby");
     assert.equal(await textOf(page, "#hospital .search .t-lead"), "You wrote Derby. Is it one of these?");
-    assert.notEqual(await page.evaluate(() => document.activeElement.id), "hospital-name", "they are reading something else");
+    assert.notEqual(
+      await page.evaluate(() => document.activeElement.id),
+      "hospital-name",
+      "they are reading something else",
+    );
     await names.filter({ hasText: "University Hospitals of Derby" }).click();
     assert.equal(await chosen(page), "University Hospitals of Derby and Burton NHS Foundation Trust");
   });
 
   test("nobody looks for a hospital, and no desk is asked, before the visitor comes to that part", async (t) => {
     const asked = [];
-    const page = await openPage(t, world.sites, { ...at({ hospital: CAMBRIDGE.code }), before: (page) => page.context().on("request", (request) => { if (/\/rgt\//i.test(request.url())) asked.push(request.url()); }) });
+    const page = await openPage(t, world.sites, {
+      ...at({ hospital: CAMBRIDGE.code }),
+      before: (page) =>
+        page.context().on("request", (request) => {
+          if (/\/rgt\//i.test(request.url())) asked.push(request.url());
+        }),
+    });
     await answered(page);
     await page.waitForTimeout(500);
     assert.deepEqual(asked, []);
@@ -165,13 +234,27 @@ export function hospitalPart(world) {
   });
 
   test("a hospital's own page leads here with its hospital chosen, and no request says which", async (t) => {
-    const { model } = world.sites, sentence = "I want to kneel down and plant my bulbs again. It's my knee, and I came from a hospital's page.";
-    for (const [link, name] of [["#hospital=rgt", "Cambridge University Hospitals NHS Foundation Trust"], ["#hospital=zzz", null], ["#hospital=<img src=x onerror=alert(1)>", null]]) {
+    const { model } = world.sites,
+      sentence = "I want to kneel down and plant my bulbs again. It's my knee, and I came from a hospital's page.";
+    for (const [link, name] of [
+      ["#hospital=rgt", "Cambridge University Hospitals NHS Foundation Trust"],
+      ["#hospital=zzz", null],
+      ["#hospital=<img src=x onerror=alert(1)>", null],
+    ]) {
       const requests = [];
-      const page = await openPage(t, world.sites, { path: link, before: async (page) => {
-        page.context().on("request", (request) => requests.push(`${request.url()} ${request.postData() ?? ""}`));
-        await page.addInitScript(() => { const real = history.replaceState; history.replaceState = function (...all) { (window.addresses ??= []).push(performance.now()); return real.apply(this, all); }; });
-      } });
+      const page = await openPage(t, world.sites, {
+        path: link,
+        before: async (page) => {
+          page.context().on("request", (request) => requests.push(`${request.url()} ${request.postData() ?? ""}`));
+          await page.addInitScript(() => {
+            const real = history.replaceState;
+            history.replaceState = function (...all) {
+              (window.addresses ??= []).push(performance.now());
+              return real.apply(this, all);
+            };
+          });
+        },
+      });
       assert.equal(new URL(page.url()).hash, "", link);
       assert.equal(await page.evaluate(() => history.length), 2, "it must not be in the history"); // the empty page of a new window is the first
       assert.equal(await page.locator("main > section:not([hidden])").getAttribute("id"), "arrive");
@@ -202,7 +285,9 @@ export function hospitalPart(world) {
   test("such a link works on a page that is open already, too", async (t) => {
     const page = await openPage(t, world.sites, at());
     await answered(page);
-    await page.evaluate(() => { location.hash = "hospital=rgt"; });
+    await page.evaluate(() => {
+      location.hash = "hospital=rgt";
+    });
     await page.waitForFunction(() => location.hash === "#/answer");
     assert.equal(await page.locator("main > section:not([hidden])").getAttribute("id"), "answer");
     await (await part(page)).says();

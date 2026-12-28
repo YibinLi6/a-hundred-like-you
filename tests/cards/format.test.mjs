@@ -6,14 +6,40 @@ import { guard } from "../../shared/guard/guard.js";
 import { sentencesOf } from "./reading.mjs";
 import { cards, evidence, recovery, shelves, sourcesOf, wordsOn } from "./shelf.mjs";
 
-const SHARED = ["ref", "title", "says", "joints", "goals", "situations", "topics", "appliesTo", "limits", "source", "url", "basis", "also", "ask", "checked"];
+const SHARED = [
+  "ref",
+  "title",
+  "says",
+  "joints",
+  "goals",
+  "situations",
+  "topics",
+  "appliesTo",
+  "limits",
+  "source",
+  "url",
+  "basis",
+  "also",
+  "ask",
+  "checked",
+];
 const FIELDS = {
-  evidence: { may: [...SHARED, "kind", "people", "treated", "year", "strength"], need: ["kind", "people", "year", "strength"] },
+  evidence: {
+    may: [...SHARED, "kind", "people", "treated", "year", "strength"],
+    need: ["kind", "people", "year", "strength"],
+  },
   recovery: { may: [...SHARED, "when", "signs"], need: ["when", "topics"] },
 };
 const ALWAYS = SHARED.filter((field) => !["topics", "also"].includes(field));
 
-const KINDS = ["randomised trial", "review", "comparison without random groups", "study without comparison", "official advice", "not tested yet"];
+const KINDS = [
+  "randomised trial",
+  "review",
+  "comparison without random groups",
+  "study without comparison",
+  "official advice",
+  "not tested yet",
+];
 const BASES = ["full text", "abstract", "official advice", "our own search"];
 const WHEN = ["before", "first days", "weeks 1 to 2", "weeks 2 to 6", "weeks 6 to 12", "later", "urgent"];
 const SITUATIONS = ["alone", "stairs at home", "carer", "working", "driving", "before", "after"];
@@ -30,30 +56,53 @@ const roomFor = ({ when, says }) => {
 const SMALL = 150;
 
 const isWhole = (number) => Number.isInteger(number) && number >= 0;
-const isDay = (text) => /^\d{4}-\d{2}-\d{2}$/.test(text) && new Date(`${text}T12:00:00Z`).toISOString().startsWith(text);
+const isDay = (text) =>
+  /^\d{4}-\d{2}-\d{2}$/.test(text) && new Date(`${text}T12:00:00Z`).toISOString().startsWith(text);
 
 test("there are as many cards as planned, and each has its own reference in order", () => {
   assert.ok(evidence.cards.length >= 18 && evidence.cards.length <= 26, `${evidence.cards.length} evidence cards`);
   assert.ok(recovery.cards.length >= 16 && recovery.cards.length <= 30, `${recovery.cards.length} recovery cards`);
-  for (const [{ cards }, letter] of [[evidence, "E"], [recovery, "H"]]) {
-    assert.deepEqual(cards.map(({ ref }) => ref), cards.map((_, index) => `${letter}${String(index + 1).padStart(2, "0")}`));
+  for (const [{ cards }, letter] of [
+    [evidence, "E"],
+    [recovery, "H"],
+  ]) {
+    assert.deepEqual(
+      cards.map(({ ref }) => ref),
+      cards.map((_, index) => `${letter}${String(index + 1).padStart(2, "0")}`),
+    );
   }
   assert.equal(new Set(cards.map(({ title }) => title)).size, cards.length, "every title stands once");
 });
 
 test("every card has the fields of its desk and no others", () => {
-  for (const { desk, cards } of shelves) for (const card of cards) {
-    const { may, need } = FIELDS[desk];
-    assert.deepEqual(Object.keys(card).filter((field) => !may.includes(field)), [], `${card.ref} has a field nobody knows`);
-    assert.deepEqual([...ALWAYS, ...need].filter((field) => !(field in card)), [], `${card.ref} lacks a field`);
-  }
+  for (const { desk, cards } of shelves)
+    for (const card of cards) {
+      const { may, need } = FIELDS[desk];
+      assert.deepEqual(
+        Object.keys(card).filter((field) => !may.includes(field)),
+        [],
+        `${card.ref} has a field nobody knows`,
+      );
+      assert.deepEqual(
+        [...ALWAYS, ...need].filter((field) => !(field in card)),
+        [],
+        `${card.ref} lacks a field`,
+      );
+    }
 });
 
 test("fields that hold one of a few values hold one of those", () => {
   for (const card of cards) {
-    assert.ok(card.joints.length > 0 && card.joints.every((joint) => ["knee", "hip"].includes(joint)), `${card.ref} joints`);
-    assert.ok(card.situations.length > 0 && card.situations.every((situation) => SITUATIONS.includes(situation)), `${card.ref} situations`);
-    for (const list of [card.joints, card.goals, card.situations, card.topics ?? []]) assert.equal(new Set(list).size, list.length, `${card.ref} names something twice`);
+    assert.ok(
+      card.joints.length > 0 && card.joints.every((joint) => ["knee", "hip"].includes(joint)),
+      `${card.ref} joints`,
+    );
+    assert.ok(
+      card.situations.length > 0 && card.situations.every((situation) => SITUATIONS.includes(situation)),
+      `${card.ref} situations`,
+    );
+    for (const list of [card.joints, card.goals, card.situations, card.topics ?? []])
+      assert.equal(new Set(list).size, list.length, `${card.ref} names something twice`);
     for (const { basis } of sourcesOf(card)) assert.ok(BASES.includes(basis), `${card.ref} basis "${basis}"`);
     assert.ok(isDay(card.checked), `${card.ref} checked "${card.checked}"`);
   }
@@ -67,7 +116,10 @@ test("the texts fit the room they have", () => {
     for (const [field, characters] of Object.entries(room)) {
       if (card[field] === undefined) continue;
       assert.equal(card[field], card[field].trim());
-      assert.ok(card[field].length > 0 && card[field].length <= characters, `${card.ref} ${field} has ${card[field].length} characters, and ${characters} fit`);
+      assert.ok(
+        card[field].length > 0 && card[field].length <= characters,
+        `${card.ref} ${field} has ${card[field].length} characters, and ${characters} fit`,
+      );
     }
     const sentences = sentencesOf(card.says).length;
     assert.ok(sentences >= 2 && sentences <= most, `${card.ref} says ${sentences} sentences`);
@@ -77,8 +129,15 @@ test("the texts fit the room they have", () => {
 test("titles are lines, and everything else is made of sentences", () => {
   for (const card of cards) {
     assert.match(card.title, /^\p{Lu}.*[^.]$/u, card.ref);
-    for (const field of ["says", "appliesTo", "limits"]) assert.match(card[field], /^[\p{Lu}\d].*\.$/su, `${card.ref} ${field}`);
-    assert.doesNotMatch(wordsOn(card).map(([, text]) => text).join(" "), / {2}|\n| [.,?]/, `${card.ref} has a stray space or line`);
+    for (const field of ["says", "appliesTo", "limits"])
+      assert.match(card[field], /^[\p{Lu}\d].*\.$/su, `${card.ref} ${field}`);
+    assert.doesNotMatch(
+      wordsOn(card)
+        .map(([, text]) => text)
+        .join(" "),
+      / {2}|\n| [.,?]/,
+      `${card.ref} has a stray space or line`,
+    );
   }
 });
 
@@ -95,19 +154,38 @@ test("the numbers of people make sense", () => {
     assert.ok(isWhole(year) && year >= 1990 && year <= 2026, `${ref} year`);
     assert.match(strength, /^[a-z\d]/, `${ref} strength begins small, because the page puts it into a line`);
     if (kind === "official advice") assert.equal(people, null, `${ref} is advice, and nobody was tested`);
-    else if (kind === "not tested yet") assert.equal(people, 0, `${ref} has no proper test, so nobody took part in one`);
+    else if (kind === "not tested yet")
+      assert.equal(people, 0, `${ref} has no proper test, so nobody took part in one`);
     else assert.ok(isWhole(people) && people > 0, `${ref} people`);
     // The page draws them all, so they have to be the people the card talks about.
-    if (people) assert.match(appliesTo, new RegExp(`(?<![\\d,])${people.toLocaleString("en-GB")}(?!,?\\d)`), `${ref} draws ${people} people, and says nothing about them`);
+    if (people)
+      assert.match(
+        appliesTo,
+        new RegExp(`(?<![\\d,])${people.toLocaleString("en-GB")}(?!,?\\d)`),
+        `${ref} draws ${people} people, and says nothing about them`,
+      );
     if (treated !== undefined) {
       assert.ok(isWhole(treated) && treated > 0 && treated < people, `${ref} treated`);
-      assert.equal(kind, "randomised trial", `${ref} sets ${treated} people apart, although no lot decided who got what`);
+      assert.equal(
+        kind,
+        "randomised trial",
+        `${ref} sets ${treated} people apart, although no lot decided who got what`,
+      );
     }
     // The strength tells trials from other studies, and the check of the titles relies on it.
-    if (kind !== "review") assert.equal(/\btrials?\b/.test(strength), kind === "randomised trial", `${ref} is a ${kind}, called "${strength}"`);
+    if (kind !== "review")
+      assert.equal(
+        /\btrials?\b/.test(strength),
+        kind === "randomised trial",
+        `${ref} is a ${kind}, called "${strength}"`,
+      );
     if (kind !== "randomised trial") continue;
     const trials = Number(/^\d+/.exec(strength)?.[0] ?? 1);
-    assert.equal(people / trials < SMALL, /\bsmall\b/.test(strength), `${ref} is called "${strength}" with ${people} people`);
+    assert.equal(
+      people / trials < SMALL,
+      /\bsmall\b/.test(strength),
+      `${ref} is called "${strength}" with ${people} people`,
+    );
   }
 });
 
@@ -121,7 +199,9 @@ test("sources have a name, a safe link and stand once on a card", () => {
       if (year !== undefined) assert.ok(isWhole(year) && year >= 1990 && year <= 2026, `${card.ref} ${source} ${year}`);
     }
   }
-  for (const card of evidence.cards) for (const { source, year, basis } of sourcesOf(card)) assert.ok(year || basis === "official advice", `${card.ref}: a study without its year, ${source}`);
+  for (const card of evidence.cards)
+    for (const { source, year, basis } of sourcesOf(card))
+      assert.ok(year || basis === "official advice", `${card.ref}: a study without its year, ${source}`);
 });
 
 test("the page says one day on which the evidence was looked for", () => {
@@ -136,7 +216,10 @@ test("the urgent cards list whom to call for which sign", () => {
     for (const group of signs) {
       assert.deepEqual(Object.keys(group), ["call", "if", "why"], ref);
       assert.match(group.call, /\b(?:999|111)\b/, `${ref} "${group.call}" names no number`);
-      assert.ok(group.if.length > 0 && group.if.every((sign) => /^[a-z].*[^.]$/.test(sign)), `${ref} "${group.call}": signs go on after "if"`);
+      assert.ok(
+        group.if.length > 0 && group.if.every((sign) => /^[a-z].*[^.]$/.test(sign)),
+        `${ref} "${group.call}": signs go on after "if"`,
+      );
       assert.match(group.why, /^\p{Lu}.*\.$/su);
     }
   }

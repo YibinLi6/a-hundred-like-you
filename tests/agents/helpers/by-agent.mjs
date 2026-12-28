@@ -9,7 +9,8 @@ const FOR_A_MONTH = JSON.parse(file("../fixtures/errand-by-agent.json"));
 
 /** The list with this errand in it, as text. */
 export function askedByAgents() {
-  const all = JSON.parse(file("../../../sites/main/neighbours.json")), clock = all.neighbours.find(({ name }) => name === "Sow Clock");
+  const all = JSON.parse(file("../../../sites/main/neighbours.json")),
+    clock = all.neighbours.find(({ name }) => name === "Sow Clock");
   clock.errands = clock.errands.map((errand) => (errand.byCode ? FOR_A_MONTH : errand));
   delete clock.action;
   return JSON.stringify(all);

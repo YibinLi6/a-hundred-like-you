@@ -7,7 +7,11 @@ import { colours, person } from "./figures.js";
 
 export function onward(page) {
   const button = el("button", { type: "button" });
-  const fridge = el("button", { class: "btn line", type: "button", onClick: () => page.places.go({ scene: "sheet", view: "fridge" }) }, t`One for the fridge, too`);
+  const fridge = el(
+    "button",
+    { class: "btn line", type: "button", onClick: () => page.places.go({ scene: "sheet", view: "fridge" }) },
+    t`One for the fridge, too`,
+  );
   const element = el("section", { class: "onward" }, button, fridge);
   return {
     element,

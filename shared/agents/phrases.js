@@ -40,11 +40,15 @@ const madeLater = new WeakSet();
 export function whenAsked(parts) {
   const all = {};
   for (const [name, make] of Object.entries(parts)) {
-    Object.defineProperty(all, name, { enumerable: true, configurable: true, get() {
-      const part = make();
-      Object.defineProperty(all, name, { enumerable: true, value: part });
-      return part;
-    } });
+    Object.defineProperty(all, name, {
+      enumerable: true,
+      configurable: true,
+      get() {
+        const part = make();
+        Object.defineProperty(all, name, { enumerable: true, value: part });
+        return part;
+      },
+    });
   }
   madeLater.add(all);
   return all;
@@ -61,7 +65,10 @@ export function* stepsOf(all) {
 
 const LONG = new Set(); // patterns that nobody has needed yet
 /** Marks a pattern that takes a slow phone a while to make, so that whoever has time can make it before it is needed. */
-export const long = (pattern) => { LONG.add(pattern); return pattern; };
+export const long = (pattern) => {
+  LONG.add(pattern);
+  return pattern;
+};
 /** Makes one of them. False when there is none left. */
 export function makeNext() {
   const [pattern] = LONG;
@@ -70,15 +77,23 @@ export function makeNext() {
 }
 
 /** A text as phrases are compared with it, and where each of its characters stood: { text, at }. */
-export const readAs = remembering((text) => fold(text.replace(ELISION, " ")), () => PLAIN["們"]); // traditional.js brings that sign, with the first Chinese words
+export const readAs = remembering(
+  (text) => fold(text.replace(ELISION, " ")),
+  () => PLAIN["們"],
+); // traditional.js brings that sign, with the first Chinese words
 export const plain = (text) => readAs(text).text;
 /** A sentence as it is read when its commas count: "dont drive / call 999". */
 export const inClauses = (sentence) => sentence.split(CLAUSE).map(plain).filter(Boolean).join(" / ");
 
 // What plain() does, but a whole line at once, because that is slow for the thousands of words of a language. The signs
 // of a phrase stay, and so do the names behind @ and …
-const inPlainLetters = (words) => words.toLowerCase().replace(/[ßłıøđæœ\p{Script=Han}]/gu, (letter) => PLAIN[letter] ?? letter);
-const flat = (line) => line.normalize("NFD").replace(/\p{M}/gu, "").replace(/[@…],?\w+|[^@…]+/gu, (part) => (/^[@…]/.test(part) ? part : inPlainLetters(part)));
+const inPlainLetters = (words) =>
+  words.toLowerCase().replace(/[ßłıøđæœ\p{Script=Han}]/gu, (letter) => PLAIN[letter] ?? letter);
+const flat = (line) =>
+  line
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .replace(/[@…],?\w+|[^@…]+/gu, (part) => (/^[@…]/.test(part) ? part : inPlainLetters(part)));
 const plainly = (word) => (/^[a-z0-9\p{Script=Han}]*$/u.test(word) ? inPlainLetters(word) : plain(word));
 
 const textOf = (line) => [line].flat().join(" | ").trim();
@@ -90,20 +105,29 @@ const isInSigns = (text, words) => HAN.test(text) || HAN.test(words[text.match(/
 export function patternOf(line, words = {}, inSigns = isInSigns(textOf(line), words)) {
   const space = inSigns ? "" : " ";
   const whole = (one) => (inSigns && /^[a-z0-9]+$/.test(one) ? `(?<![a-z0-9])${one}(?![a-z0-9])` : one); // the "app" in "有什么app" is not the one in "happens"
-  const word = (one) => (one === "~" ? one : one.startsWith("@") ? patternOf(words[one.slice(1)], words) : whole(one.split("*").map(plainly).join("[a-z0-9]*")));
-  const patternFor = (tokens) => tokens.reduce((made, token) => {
-    if (token === "…") return made + (space ? GAP : GAP_OF_SIGNS);
-    if (token.startsWith("…")) {
-      const [, isOver, near] = token.match(/^…(,?)(\w+)$/), comma = isOver && `(?: /${space ? "" : " "})?`;
-      return `${made}(?:${comma}${space}(?:${patternOf(words[near], words)})){0,5}?${comma}`;
-    }
-    if (token === "_") return `${made}${made && space}[^ /.~]${space && "+"}`;
-    return `${made}${made && space}(?:${token.split("/").map(word).join("|")})`;
-  }, "");
-  return apart(textOf(line)).map((phrase) => {
-    const [head, ...tokens] = phrase.split(/\s+/);
-    return space && head === "…" ? BEFORE + patternFor(tokens) : patternFor([head, ...tokens]);
-  }).join("|");
+  const word = (one) =>
+    one === "~"
+      ? one
+      : one.startsWith("@")
+        ? patternOf(words[one.slice(1)], words)
+        : whole(one.split("*").map(plainly).join("[a-z0-9]*"));
+  const patternFor = (tokens) =>
+    tokens.reduce((made, token) => {
+      if (token === "…") return made + (space ? GAP : GAP_OF_SIGNS);
+      if (token.startsWith("…")) {
+        const [, isOver, near] = token.match(/^…(,?)(\w+)$/),
+          comma = isOver && `(?: /${space ? "" : " "})?`;
+        return `${made}(?:${comma}${space}(?:${patternOf(words[near], words)})){0,5}?${comma}`;
+      }
+      if (token === "_") return `${made}${made && space}[^ /.~]${space && "+"}`;
+      return `${made}${made && space}(?:${token.split("/").map(word).join("|")})`;
+    }, "");
+  return apart(textOf(line))
+    .map((phrase) => {
+      const [head, ...tokens] = phrase.split(/\s+/);
+      return space && head === "…" ? BEFORE + patternFor(tokens) : patternFor([head, ...tokens]);
+    })
+    .join("|");
 }
 
 /** All the words of some lines, for whoever only wants to know whether they have a word: "stairs", and "swim*" for all that begin like this. */
@@ -112,15 +136,28 @@ export const vocabularyOf = (lines) => new Set(flat(lines.map(textOf).join(" | "
 const LONGEST = 30; // letters. No phrase asks for a longer beginning of a word
 /** How much of a text stands in a vocabulary, from 0 to 1. */
 export function shareIn(vocabulary, text) {
-  const words = plain(text).split(" "), beginnings = (word) => Array.from(word.slice(0, LONGEST), (_, i) => `${word.slice(0, i + 1)}*`);
-  return words.filter((word) => vocabulary.has(word) || beginnings(word).some((one) => vocabulary.has(one))).length / words.length;
+  const words = plain(text).split(" "),
+    beginnings = (word) => Array.from(word.slice(0, LONGEST), (_, i) => `${word.slice(0, i + 1)}*`);
+  return (
+    words.filter((word) => vocabulary.has(word) || beginnings(word).some((one) => vocabulary.has(one))).length /
+    words.length
+  );
 }
 
 // The words that a phrase can't do without: [["when"], ["swim*", "pool"]] is "when", and one of the other two. The
 // shortest list comes first.
 function needsOf(phrase, inSigns) {
-  const needed = (one) => { const [start, ...rest] = one.split("*"), [first] = plainly(start).split(" "); return first && (rest.length && !inSigns ? `${first}*` : first); };
-  return phrase.split(/\s+/).filter((token) => !/^[…_]|@|~/.test(token)).map((token) => token.split("/").map(needed)).filter((some) => some.every(Boolean)).sort((one, other) => one.length - other.length);
+  const needed = (one) => {
+    const [start, ...rest] = one.split("*"),
+      [first] = plainly(start).split(" ");
+    return first && (rest.length && !inSigns ? `${first}*` : first);
+  };
+  return phrase
+    .split(/\s+/)
+    .filter((token) => !/^[…_]|@|~/.test(token))
+    .map((token) => token.split("/").map(needed))
+    .filter((some) => some.every(Boolean))
+    .sort((one, other) => one.length - other.length);
 }
 // Where a line keeps what needs a word: under its first three letters, or its first Chinese sign.
 const keyOf = (need, inSigns) => (inSigns ? need.match(/./u)[0] : need.replace("*", "").slice(0, 3));
@@ -137,12 +174,12 @@ export class Said {
   }
 
   get words() {
-    return this.#words ??= new Set(this.text.split(" "));
+    return (this.#words ??= new Set(this.text.split(" ")));
   }
 
   /** Where a line may keep a phrase that stands here: see keyOf(). */
   keys(inSigns) {
-    return inSigns ? this.#signs ??= new Set(this.text) : this.#keys ??= keysOf(this.words);
+    return inSigns ? (this.#signs ??= new Set(this.text)) : (this.#keys ??= keysOf(this.words));
   }
 
   /** Whether it has what a phrase needs: "when", or "swim*" for any word that begins like this. */
@@ -154,7 +191,8 @@ export class Said {
   }
 }
 
-const KEPT = 200, kept = new Map(); // texts > what was said. The same few are compared with one line after the other
+const KEPT = 200,
+  kept = new Map(); // texts > what was said. The same few are compared with one line after the other
 function saidIn(text) {
   if (text instanceof Said) return text;
   if (!kept.has(text)) {
@@ -193,7 +231,9 @@ export class Line {
 
   // "@science" by itself is all the phrases of that line.
   #open(text, words) {
-    return apart(text).flatMap((phrase) => (/^@\w+$/.test(phrase) ? this.#open(flat(textOf(words[phrase.slice(1)])), words) : [phrase]));
+    return apart(text).flatMap((phrase) =>
+      /^@\w+$/.test(phrase) ? this.#open(flat(textOf(words[phrase.slice(1)])), words) : [phrase],
+    );
   }
 
   /** Whether its phrases stand among Chinese ones. */
@@ -203,11 +243,19 @@ export class Line {
 
   // Those of its phrases that may stand in a text, as a line again.
   #some(text) {
-    const said = saidIn(text), keys = said.keys(this.#inSigns), near = new Set(this.#always), [fewer, more] = keys.size < this.#places.size ? [keys, this.#places] : [this.#places, keys];
+    const said = saidIn(text),
+      keys = said.keys(this.#inSigns),
+      near = new Set(this.#always),
+      [fewer, more] = keys.size < this.#places.size ? [keys, this.#places] : [this.#places, keys];
     for (const key of fewer.keys()) if (more.has(key)) this.#places.get(key).forEach((place) => near.add(place));
     if (!near.size) return "";
-    const may = [...near].filter((place) => this.#phrases[place].needs.every((any) => any.some((need) => said.has(need, this.#inSigns))));
-    return may.sort((one, other) => one - other).map((place) => this.#phrases[place].phrase).join(" | ");
+    const may = [...near].filter((place) =>
+      this.#phrases[place].needs.every((any) => any.some((need) => said.has(need, this.#inSigns))),
+    );
+    return may
+      .sort((one, other) => one - other)
+      .map((place) => this.#phrases[place].phrase)
+      .join(" | ");
   }
 
   /** The source of a pattern for a text that comes from plain() or inClauses(), or "" when no phrase can stand there. */
@@ -221,8 +269,17 @@ export class Line {
    * space shows where a Chinese one ends.
    */
   sourcesFor(text) {
-    const some = this.#some(text), longestFirst = (words) => words.split("/").sort((one, other) => other.length - one.length).join("/");
-    return some ? some.split(" | ").map((phrase) => patternOf(phrase.split(/\s+/).map(longestFirst).join(" "), this.#words, this.#inSigns)) : [];
+    const some = this.#some(text),
+      longestFirst = (words) =>
+        words
+          .split("/")
+          .sort((one, other) => other.length - one.length)
+          .join("/");
+    return some
+      ? some
+          .split(" | ")
+          .map((phrase) => patternOf(phrase.split(/\s+/).map(longestFirst).join(" "), this.#words, this.#inSigns))
+      : [];
   }
 
   /** A pattern that finds the phrases in such a text as whole words, or null. It may be a Said. */

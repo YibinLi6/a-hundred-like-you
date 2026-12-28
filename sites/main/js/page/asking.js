@@ -25,7 +25,10 @@ export const nameOf = (site) => (site.kind === "partner" ? site.name : capital(i
 /** The one who is asked, for the card: their name, whose website it is, and its address. */
 export const askedOne = (site) => [nameOf(site), WHOSE[site.kind], site.host];
 /** For whoever is to say yes: that they may not be able to read the answer. A hospital's desk sends numbers, and the page has the words for them. */
-export const inWhichLanguage = (sites) => (sites.every(({ kind, languages = ["en"] }) => kind === "hospital" || languages.includes(spokenNow().code)) ? null : t`The answer may be in English.`);
+export const inWhichLanguage = (sites) =>
+  sites.every(({ kind, languages = ["en"] }) => kind === "hospital" || languages.includes(spokenNow().code))
+    ? null
+    : t`The answer may be in English.`;
 
 /** Where to read on at a website of ours: on its page in the language that this page is in, if all of it can be read in that. */
 export function pageOf({ url, languages = [] }) {
@@ -40,7 +43,8 @@ const sitesOf = (offers) => [...new Map(offers.map(({ site }) => [site.host, sit
 const ENOUGH = 48;
 function reminder(quote) {
   if (quote.length <= ENOUGH) return quote.replaceAll(" … ", "\u00A0… "); // no line begins with the dots
-  const [first] = quote.split(" … "), end = first.length <= ENOUGH ? first.length : first.lastIndexOf(" ", ENOUGH) + 1 || ENOUGH;
+  const [first] = quote.split(" … "),
+    end = first.length <= ENOUGH ? first.length : first.lastIndexOf(" ", ENOUGH) + 1 || ENOUGH;
   return `${first.slice(0, end).replace(/[\s.,;:…]+$/, "")}…`;
 }
 
@@ -53,11 +57,18 @@ function reminder(quote) {
  */
 export function offerOf(offers) {
   const quotes = [...new Set(offers.map(({ quote }) => quote).filter(Boolean))].map((quote) => t`“${reminder(quote)}”`);
-  const sites = sitesOf(offers), isOne = sites.length === 1, areOurs = sites.every(({ kind }) => kind !== "partner");
+  const sites = sitesOf(offers),
+    isOne = sites.length === 1,
+    areOurs = sites.every(({ kind }) => kind !== "partner");
   const spare = (words) => el("span", { class: "spare" }, words);
-  const whose = areOurs && (isOne ? spare(t`It is another website of ours.`) : t`Both are ours${spare(t`, each with its own subject`)}.`);
+  const whose =
+    areOurs &&
+    (isOne ? spare(t`It is another website of ours.`) : t`Both are ours${spare(t`, each with its own subject`)}.`);
   return {
-    say: [quotes.length && t`You wrote ${list(quotes)}.`, t`Shall I ask ${isOne ? inSentence(sites[0]) : t`two other websites`}?`].filter(Boolean),
+    say: [
+      quotes.length && t`You wrote ${list(quotes)}.`,
+      t`Shall I ask ${isOne ? inSentence(sites[0]) : t`two other websites`}?`,
+    ].filter(Boolean),
     more: [whose, inWhichLanguage(sites)].filter(Boolean),
     about: quotes[0] ?? capital(short(offers[0].goal)),
     brief: t`Shall I ask about it?`,
@@ -87,13 +98,27 @@ const WANTED = {
 /** What became of a question that a desk has asked back, and who decided it: our guide, or the page when no AI did. See ../asked-back.js. */
 export function sayAskedBack({ asks }) {
   if (!asks) return null;
-  const { question, state, by, because, why } = asks, isGuide = by === "guide";
-  const became = {
-    open: () => null,
-    kept: () => (isGuide ? t`Your guide kept it back: you had written “${because}”.` : t`This page kept it back: you had written “${because}”.`),
-    dropped: () => (why === "enough" ? t`This page kept it back: one question is enough.` : why === "stopped" ? t`This page kept it back: you had stopped.` : t`This page kept it back: there was no good place for it.`),
-  }[state] ?? (() => (isGuide ? t`Your guide passed it on.` : t`This page passed it on.`));
-  return together(WANTED[question], became(), state === "no" && !asks.card && beside(t`You said no, so nothing was sent`, t`.`));
+  const { question, state, by, because, why } = asks,
+    isGuide = by === "guide";
+  const became =
+    {
+      open: () => null,
+      kept: () =>
+        isGuide
+          ? t`Your guide kept it back: you had written “${because}”.`
+          : t`This page kept it back: you had written “${because}”.`,
+      dropped: () =>
+        why === "enough"
+          ? t`This page kept it back: one question is enough.`
+          : why === "stopped"
+            ? t`This page kept it back: you had stopped.`
+            : t`This page kept it back: there was no good place for it.`,
+    }[state] ?? (() => (isGuide ? t`Your guide passed it on.` : t`This page passed it on.`));
+  return together(
+    WANTED[question],
+    became(),
+    state === "no" && !asks.card && beside(t`You said no, so nothing was sent`, t`.`),
+  );
 }
 
 export const ASKED = {
@@ -103,13 +128,27 @@ export const ASKED = {
 
 /** What there is to know about the desks before the list of them. `all` is how many there are. */
 export function aboutDesks(regions, all) {
-  const files = regions.filter(({ ok, reason }) => ok || reason === "apart").length, some = inWords(files); // one that doesn't fit the others has come, too
-  const fetched = files < regions.length
-    ? files === 1 ? t`For each question, your browser fetched one file, one for each region that answered.` : t`For each question, your browser fetched ${some} files, one for each region that answered.`
-    : files === 1 ? t`For each question, your browser fetched one file, one for each region.` : t`For each question, your browser fetched ${some} files, one for each region.`;
+  const files = regions.filter(({ ok, reason }) => ok || reason === "apart").length,
+    some = inWords(files); // one that doesn't fit the others has come, too
+  const fetched =
+    files < regions.length
+      ? files === 1
+        ? t`For each question, your browser fetched one file, one for each region that answered.`
+        : t`For each question, your browser fetched ${some} files, one for each region that answered.`
+      : files === 1
+        ? t`For each question, your browser fetched one file, one for each region.`
+        : t`For each question, your browser fetched ${some} files, one for each region.`;
   return [
-    el("p", { class: "t-label" }, together(fetched, t`Each holds the hidden tables of all its desks, and your browser added them up.`)),
+    el(
+      "p",
+      { class: "t-label" },
+      together(fetched, t`Each holds the hidden tables of all its desks, and your browser added them up.`),
+    ),
     el("p", {}, t`You can add up all ${all} yourself on ${el("a", { href: "check/" }, t`Check our work`)}.`),
-    el("p", {}, t`We built all ${all} desks ourselves, from public records. No hospital runs one yet. ${el("a", { href: "kit/" }, t`Any hospital can try it`)}.`),
+    el(
+      "p",
+      {},
+      t`We built all ${all} desks ourselves, from public records. No hospital runs one yet. ${el("a", { href: "kit/" }, t`Any hospital can try it`)}.`,
+    ),
   ];
 }

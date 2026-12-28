@@ -16,29 +16,43 @@ import { COPY } from "./judge.mjs";
 
 const read = async (...file) => (await readFile(inRoot(...file), "utf8")).replaceAll("\r\n", "\n");
 const page = await read("docs", "ASK-US.md");
-const [steps, others] = [page.slice(0, page.indexOf("## What comes back")), page.slice(page.indexOf("## Our other desks"))];
+const [steps, others] = [
+  page.slice(0, page.indexOf("## What comes back")),
+  page.slice(page.indexOf("## Our other desks")),
+];
 
 /** The blocks to copy: [{ kind, text }]. */
-const blocksIn = (text) => [...text.matchAll(/^```(\w+)\n([\s\S]*?)\n```$/gm)].map(([, kind, block]) => ({ kind, text: block }));
+const blocksIn = (text) =>
+  [...text.matchAll(/^```(\w+)\n([\s\S]*?)\n```$/gm)].map(([, kind, block]) => ({ kind, text: block }));
 /** The paragraphs of the quotes: what a visitor writes, then what comes back. */
 const quotes = [...page.matchAll(/^> (.+)$/gm)].map(([, line]) => line);
 /** What every site copies, and then what only the garden club has: its tools, and its own last line. */
-const [peers, labels, clubsTools, asking, noReply, note, clubsLine] = blocksIn(steps).filter(({ kind }) => kind !== "sh").map(({ text }) => text);
+const [peers, labels, clubsTools, asking, noReply, note, clubsLine] = blocksIn(steps)
+  .filter(({ kind }) => kind !== "sh")
+  .map(({ text }) => text);
 let bridge;
 /** What our bridge answers a request. */
 const ask = async (request) => (await bridge.ask(request)).reply;
 
-before(async () => { if (!NEEDS_DATA) bridge = await openMain({ site: `${originsOf("prod").main}/` }); });
+before(async () => {
+  if (!NEEDS_DATA) bridge = await openMain({ site: `${originsOf("prod").main}/` });
+});
 after(() => bridge?.close());
 
 /** The two files of an example that the three steps change. */
 async function example(name) {
   const site = ["examples", name, "site"];
-  return { manifest: await read(...site, "agent-manifest.json"), hocon: await read(...site, `${name.replace("-", "_")}.hocon`) };
+  return {
+    manifest: await read(...site, "agent-manifest.json"),
+    hocon: await read(...site, `${name.replace("-", "_")}.hocon`),
+  };
 }
 
 test("every block of the three steps stands in both example sites, letter for letter", async () => {
-  assert.deepEqual(blocksIn(steps).map(({ kind }) => kind), ["json", "hocon", "hocon", "text", "text", "sh", "hocon", "text"]);
+  assert.deepEqual(
+    blocksIn(steps).map(({ kind }) => kind),
+    ["json", "hocon", "hocon", "text", "text", "sh", "hocon", "text"],
+  );
   for (const name of ["garden-club", "walking-group"]) {
     const { manifest, hocon } = await example(name);
     assert.ok(manifest.includes(peers), `${name}:\n${peers}`);
@@ -46,7 +60,10 @@ test("every block of the three steps stands in both example sites, letter for le
   }
   const { hocon } = await example("garden-club");
   assert.ok(hocon.includes(clubsTools), clubsTools);
-  assert.ok(hocon.includes(`${noReply}\n${clubsLine}\n{partner_rules}\n`), "their own line below ours, and then the toolkit's rules");
+  assert.ok(
+    hocon.includes(`${noReply}\n${clubsLine}\n{partner_rules}\n`),
+    "their own line below ours, and then the toolkit's rules",
+  );
 });
 
 test("the rules that the page tells people to copy back are in the toolkit, and in both examples", async () => {
@@ -55,7 +72,10 @@ test("the rules that the page tells people to copy back are in the toolkit, and 
   const afterTheLines = /^How to work:\n(?:(?:- |\{ask_a_hundred\}).*\n)+\{partner_rules\}\n/m;
   assert.match(template, afterTheLines);
   assert.ok(rules.includes("website_<read_action>"));
-  for (const [name, action] of [["garden-club", "list_beds"], ["walking-group", "list_walks"]]) {
+  for (const [name, action] of [
+    ["garden-club", "list_beds"],
+    ["walking-group", "list_walks"],
+  ]) {
     const { hocon } = await example(name);
     assert.ok(hocon.includes(rules.replaceAll("<read_action>", action)), name);
     assert.match(hocon, afterTheLines, name);
@@ -63,13 +83,18 @@ test("the rules that the page tells people to copy back are in the toolkit, and 
 });
 
 test("the garden club is as small as the page says, and the toolkit's build has nothing to say but that it has no forms", async () => {
-  const site = inRoot("examples", "garden-club", "site"), files = await readdir(site);
-  const lines = await Promise.all(files.map(async (file) => (await read("examples", "garden-club", "site", file)).trimEnd().split("\n").length));
-  assert.ok(files.length === 7 && lines.reduce((sum, some) => sum + some) <= 210, `${lines} lines in ${files}`);
+  const site = inRoot("examples", "garden-club", "site"),
+    files = await readdir(site);
+  const lines = await Promise.all(
+    files.map(async (file) => (await read("examples", "garden-club", "site", file)).trimEnd().split("\n").length),
+  );
+  assert.ok(files.length === 7 && lines.reduce((sum, some) => sum + some) <= 230, `${lines} lines in ${files}`);
   const out = await mkdtemp(path.join(tmpdir(), "garden-club-"));
   try {
     const { log } = await build({ example: "garden-club", out });
-    assert.deepEqual(log.match(/^(?:WARNING|ERROR).*$/gm), ['WARNING: No "cruse" block. The render_cruse tool and generative UI context will be off.']);
+    assert.deepEqual(log.match(/^(?:WARNING|ERROR).*$/gm), [
+      'WARNING: No "cruse" block. The render_cruse tool and generative UI context will be off.',
+    ]);
   } finally {
     await rm(out, { recursive: true, force: true });
   }
@@ -77,7 +102,9 @@ test("the garden club is as small as the page says, and the toolkit's build has 
 
 test("our other desks take as many characters as the page says", async () => {
   const [, most] = /Each of them takes up to (\d+) characters/.exec(others);
-  const { searchAction } = await load("shared/agents/card-desk.js"), { withRoom } = await load("shared/agents/card-replies.js"), { outcomeAction } = await load("sites/desk/js/outcome.js");
+  const { searchAction } = await load("shared/agents/card-desk.js"),
+    { withRoom } = await load("shared/agents/card-replies.js"),
+    { outcomeAction } = await load("sites/desk/js/outcome.js");
   const longest = ({ inputSchema }) => inputSchema.properties.about.maxLength;
   assert.equal(longest(withRoom(searchAction({ share: true }))), Number(most));
   assert.equal(longest(outcomeAction({ share: true })), Number(most));
@@ -85,7 +112,9 @@ test("our other desks take as many characters as the page says", async () => {
 
 test("what the page says of a question from our recovery desk is what that desk asks, and what it takes for an answer", async () => {
   const { cardFor, QUESTIONS } = await load("shared/agents/asks-back.js");
-  const [, question, answer] = /such as "([^"]+\?)" It asks only when[^"]+"([^"]+\.)" This line/.exec(others.replace(/\s+/g, " "));
+  const [, question, answer] = /such as "([^"]+\?)" It asks only when[^"]+"([^"]+\.)" This line/.exec(
+    others.replace(/\s+/g, " "),
+  );
   assert.equal(question, QUESTIONS.stairs.asks);
   assert.equal(cardFor(answer), QUESTIONS.stairs.yes.card);
   assert.ok(blocksIn(others).at(-1).text.endsWith(`"${answer}"`));
@@ -103,7 +132,11 @@ test("the answer on the page is the one our code gives", { skip: NEEDS_DATA }, a
   const [, short] = page.match(/it sends\s+`([^`]+)`/);
   assert.equal(await ask(short), await ask(request), "the short form gets the same answer");
   assert.ok(page.replace(/\s+/g, " ").includes(`So the note begins with what it is for: "${COPY}"`));
-  assert.match(await ask("How many women like my mother can kneel after a new knee?"), /With a disability as well, 12 of 100\./, "the example in the table");
+  assert.match(
+    await ask("How many women like my mother can kneel after a new knee?"),
+    /With a disability as well, 12 of 100\./,
+    "the example in the table",
+  );
 });
 
 test("what comes back is what the table says, row by row", { skip: NEEDS_DATA }, async () => {
@@ -111,29 +144,85 @@ test("what comes back is what the table says, row by row", { skip: NEEDS_DATA },
   const rows = [...table.matchAll(/^\| (.+?) \| (.+) \|$/gm)].map(([, when]) => when).slice(2);
   const figures = (reply) => reply.match(/About six months after a new (?:hip|knee), \d+ of 100 /g) ?? [];
   const holds = {
-    "says all five things": async () => assert.match(await ask(page.match(/it sends\s+`([^`]+)`/)[1]), /12 of 100 women with a disability who could not kneel/),
-    "leaves something out": async () => assert.match(await ask("How many women can kneel after a new knee?"), /of 100 women could kneel[\s\S]*Not known here: /),
+    "says all five things": async () =>
+      assert.match(
+        await ask(page.match(/it sends\s+`([^`]+)`/)[1]),
+        /12 of 100 women with a disability who could not kneel/,
+      ),
+    "leaves something out": async () =>
+      assert.match(
+        await ask("How many women can kneel after a new knee?"),
+        /of 100 women could kneel[\s\S]*Not known here: /,
+      ),
     "asks about several things, or for men and women side by side": async () => {
-      assert.equal(figures(await ask("How many people can climb the stairs, sleep without pain, do their shopping and get in and out of a car after a new hip?")).length, 4);
-      assert.match(await ask("Who kneels better after a new knee, men or women?"), /\d+ of 100 women could kneel [^]* \d+ of 100 men could kneel /);
+      assert.equal(
+        figures(
+          await ask(
+            "How many people can climb the stairs, sleep without pain, do their shopping and get in and out of a car after a new hip?",
+          ),
+        ).length,
+        4,
+      );
+      assert.match(
+        await ask("Who kneels better after a new knee, men or women?"),
+        /\d+ of 100 women could kneel [^]* \d+ of 100 men could kneel /,
+      );
     },
-    'names an age, such as "over 80"': async () => assert.match(await ask("How many people over 80 can climb the stairs after a new hip?"), /\d+ of 100 people could climb [^]*Not part of the count: their age\./),
-    "asks something that people were not asked, such as golf": async () => assert.match(await ask("How many people can play golf after a new hip?"), /that is the closest answer there is, because nobody was asked about exactly that/),
-    "asks something that nobody counted, such as the risk of dying": async () => assert.deepEqual(figures(await ask("What is the risk of dying after a new hip?")), []),
+    'names an age, such as "over 80"': async () =>
+      assert.match(
+        await ask("How many people over 80 can climb the stairs after a new hip?"),
+        /\d+ of 100 people could climb [^]*Not part of the count: their age\./,
+      ),
+    "asks something that people were not asked, such as golf": async () =>
+      assert.match(
+        await ask("How many people can play golf after a new hip?"),
+        /that is the closest answer there is, because nobody was asked about exactly that/,
+      ),
+    "asks something that nobody counted, such as the risk of dying": async () =>
+      assert.deepEqual(figures(await ask("What is the risk of dying after a new hip?")), []),
     "asks when somebody can drive or fly, what is safe or what helps": async () => {
-      for (const request of ["When can she drive after a new hip?", "When may he fly after a new knee?", "Is it safe to kneel on a new knee?", "What helps after a new hip?"]) {
+      for (const request of [
+        "When can she drive after a new hip?",
+        "When may he fly after a new knee?",
+        "Is it safe to kneel on a new knee?",
+        "What helps after a new hip?",
+      ]) {
         const reply = await ask(request);
-        assert.match(reply, /^(?:When|Whether|What) .+ is not counted here\. The (?:recovery|evidence) desk .+: \[A Hundred Like You\]\(http:\/\/(?:recovery|evidence)\.test\//);
+        assert.match(
+          reply,
+          /^(?:When|Whether|What) .+ is not counted here\. The (?:recovery|evidence) desk .+: \[A Hundred Like You\]\(http:\/\/(?:recovery|evidence)\.test\//,
+        );
         assert.deepEqual(figures(reply), []);
       }
     },
-    "asks how soon people can do something again, such as kneel": async () => assert.match(await ask("When can people kneel again after a new knee?"), /^How long that takes is not counted here\. About six months after a new knee, \d+ of 100 people could kneel/),
-    "is about a child": async () => assert.match(await ask("My daughter is 12. How many children can run after a new hip?"), /^Children are not counted here\. (?!.*\d of 100)/),
-    "asks about one hospital, such as Wigan": async () => assert.match(await ask("How many people could kneel after a new knee at Wigan?"), /^People who had a first new knee at Wrightington, (?!.*\d of 100).+: \[A Hundred Like You\]\(http:\/\/north-west\.test\/rrf\/#knee-kneel\)\.$/),
-    "asks which hospital is best": async () => assert.match(await ask("Which hospital is best for a new hip?"), /^Hospitals and surgeons are not ranked here\. (?!.*\d of 100)/),
-    'goes on from an earlier one, such as "And for women?"': async () => assert.match(await ask("And for women?"), /^Every request stands alone here\. (?!.*\d of 100)/),
+    "asks how soon people can do something again, such as kneel": async () =>
+      assert.match(
+        await ask("When can people kneel again after a new knee?"),
+        /^How long that takes is not counted here\. About six months after a new knee, \d+ of 100 people could kneel/,
+      ),
+    "is about a child": async () =>
+      assert.match(
+        await ask("My daughter is 12. How many children can run after a new hip?"),
+        /^Children are not counted here\. (?!.*\d of 100)/,
+      ),
+    "asks about one hospital, such as Wigan": async () =>
+      assert.match(
+        await ask("How many people could kneel after a new knee at Wigan?"),
+        /^People who had a first new knee at Wrightington, (?!.*\d of 100).+: \[A Hundred Like You\]\(http:\/\/north-west\.test\/rrf\/#knee-kneel\)\.$/,
+      ),
+    "asks which hospital is best": async () =>
+      assert.match(
+        await ask("Which hospital is best for a new hip?"),
+        /^Hospitals and surgeons are not ranked here\. (?!.*\d of 100)/,
+      ),
+    'goes on from an earlier one, such as "And for women?"': async () =>
+      assert.match(await ask("And for women?"), /^Every request stands alone here\. (?!.*\d of 100)/),
     "asks something else, such as the cost, or whether to have the operation": async () => {
-      for (const request of ["What does a new hip cost?", "Should my mother have a new hip?"]) assert.match(await ask(request), /^This is how it went for others overall\. No figure was found here for anything else in the request\./);
+      for (const request of ["What does a new hip cost?", "Should my mother have a new hip?"])
+        assert.match(
+          await ask(request),
+          /^This is how it went for others overall\. No figure was found here for anything else in the request\./,
+        );
     },
     "tells of a danger, such as a hot, swollen calf": async () => {
       const reply = await ask("My mother has a new hip. Her calf is hot and swollen. How many people get that?");
@@ -144,9 +233,17 @@ test("what comes back is what the table says, row by row", { skip: NEEDS_DATA },
       assert.match(await ask("Who runs this?"), /The NHS does not run it/);
       assert.match(await ask("Do you keep what I send?"), /sends your question nowhere/);
     },
-    "is about another operation, such as a new wrist": async () => assert.match(await ask("How many people can write after a new wrist?"), /^Only first operations on a hip or a knee are counted here\./),
+    "is about another operation, such as a new wrist": async () =>
+      assert.match(
+        await ask("How many people can write after a new wrist?"),
+        /^Only first operations on a hip or a knee are counted here\./,
+      ),
     "is in another language": async () => {
-      for (const request of ["Combien de femmes peuvent s'agenouiller après une prothèse du genou ?", "Hoeveel vrouwen kunnen weer knielen na een nieuwe knie?"]) assert.match(await ask(request), /of 100 people [\s\S]*only English can be read here/);
+      for (const request of [
+        "Combien de femmes peuvent s'agenouiller après une prothèse du genou ?",
+        "Hoeveel vrouwen kunnen weer knielen na een nieuwe knie?",
+      ])
+        assert.match(await ask(request), /of 100 people [\s\S]*only English can be read here/);
     },
   };
   assert.deepEqual(rows, Object.keys(holds));
@@ -159,17 +256,20 @@ test("a short reply is as short as the page says, and has the same figure", { sk
   const form = "New knee. Question: how many can kneel? Now: with great difficulty. Person: a woman. Disability: yes.";
   const reply = await ask(`${wish} ${form}`);
   assert.ok(Math.abs(reply.length - Number(about)) < 80, `${reply.length} characters`);
-  const [figure] = /\d+ of 100/.exec(reply), [inFull] = /\d+ of 100/.exec(await ask(form));
+  const [figure] = /\d+ of 100/.exec(reply),
+    [inFull] = /\d+ of 100/.exec(await ask(form));
   assert.equal(figure, inFull);
 });
 
 test("every address of ours is one that we publish", () => {
-  const origins = originsOf("prod"), ours = Object.values({ ...sitesOf(origins), ...origins.examples });
+  const origins = originsOf("prod"),
+    ours = Object.values({ ...sitesOf(origins), ...origins.examples });
   const found = page.match(/https:\/\/[a-z.-]*like-you\.workers\.dev/g);
   assert.ok(found.length > 10);
   for (const address of found) assert.ok(ours.includes(address), address);
   const [labels] = blocksIn(others);
-  for (const [, address] of others.matchAll(/^\| .* \| `(\S+)` \|$/gm)) assert.ok(labels.text.includes(`"${address}"`), `${address} has no name to copy`);
+  for (const [, address] of others.matchAll(/^\| .* \| `(\S+)` \|$/gm))
+    assert.ok(labels.text.includes(`"${address}"`), `${address} has no name to copy`);
 });
 
 test("the table has the results of the last live test", async () => {
@@ -187,8 +287,15 @@ test("the table has the results of the last live test", async () => {
     "Tokens in and out for ours": ({ tokens }) => tokens.ours.join(" and "),
   };
   const row = (cells) => `| ${cells.join(" | ")} |`;
-  const table = [row(["", ...Object.keys(results)]), row(["", ...Object.keys(results)].map(() => "---")), ...Object.entries(measured).map(([name, of]) => row([name, ...Object.values(results).map(of)]))];
-  assert.ok(page.includes(table.join("\n").replace("|  |", "| |")), `The table should be:\n${table.join("\n").replace("|  |", "| |")}`);
+  const table = [
+    row(["", ...Object.keys(results)]),
+    row(["", ...Object.keys(results)].map(() => "---")),
+    ...Object.entries(measured).map(([name, of]) => row([name, ...Object.values(results).map(of)])),
+  ];
+  assert.ok(
+    page.includes(table.join("\n").replace("|  |", "| |")),
+    `The table should be:\n${table.join("\n").replace("|  |", "| |")}`,
+  );
 });
 
 test("plain words: no long dashes and no exclamation marks", () => {

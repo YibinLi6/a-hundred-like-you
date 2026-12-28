@@ -6,7 +6,14 @@ import { settle, smooth } from "./frames.js";
 import { Holder } from "./holder.js";
 import { colourOf } from "./scale.js";
 
-const CLOTHES = { ground: "#1C2A5E", quiet: "#16224E", ink: "#FFE9B0", wear: ["#D7301F", "#F9C22E", "#FFF6E0", "#4E8FD0"], accent: "#F9C22E", dark: "#0F1838" };
+const CLOTHES = {
+  ground: "#1C2A5E",
+  quiet: "#16224E",
+  ink: "#FFE9B0",
+  wear: ["#D7301F", "#F9C22E", "#FFF6E0", "#4E8FD0"],
+  accent: "#F9C22E",
+  dark: "#0F1838",
+};
 const PEOPLE = hundred(3);
 const between = (from, to, t) => from + (to - from) * t;
 
@@ -84,7 +91,12 @@ export class Picture {
     const { left, top } = this.#held[desk];
     const edge = 3;
     pen.fillStyle = CLOTHES.ground;
-    pen.fillRect(between(left, field.x, t) - edge, between(top, field.y, t) - edge, between(board.w, field.w, t) + edge * 2, between(board.h, field.h, t) + edge * 2);
+    pen.fillRect(
+      between(left, field.x, t) - edge,
+      between(top, field.y, t) - edge,
+      between(board.w, field.w, t) + edge * 2,
+      between(board.h, field.h, t) + edge * 2,
+    );
     places.forEach((place, cell) => {
       const { column, row } = cells.place(cell);
       pen.fillStyle = colourOf(this.#sum.tables[desk][cell]);

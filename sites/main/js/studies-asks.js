@@ -10,7 +10,10 @@ import { latestWords, wishesMore } from "./route.js";
 import { sentencesIn } from "./sentences.js";
 import { saysYes } from "./yes.js";
 
-const sayDay = (at, code) => new Intl.DateTimeFormat(code === "en" ? "en-GB" : code, { day: "numeric", month: "long", year: "numeric" }).format(at).replaceAll("\u00A0", " ");
+const sayDay = (at, code) =>
+  new Intl.DateTimeFormat(code === "en" ? "en-GB" : code, { day: "numeric", month: "long", year: "numeric" })
+    .format(at)
+    .replaceAll("\u00A0", " ");
 
 export class StudiesAsked {
   #visit;
@@ -35,14 +38,24 @@ export class StudiesAsked {
    *   those on stage
    */
   answer(...hints) {
-    const { finder } = this.#visit, words = latestWords(this.#visit), say = sentencesIn(finder.language);
+    const { finder } = this.#visit,
+      words = latestWords(this.#visit),
+      say = sentencesIn(finder.language);
     if (this.#offered && saysYes(words)) return say.isLooking;
-    const about = (kind) => askedIn(words).filter((one) => finder.asks(kind, one)), [stands, sound] = ["stands", "sound"].map(about);
-    if (stands.length + sound.length === 0 || this.#isAboutMore(words, [...stands, ...sound]) || wishesMore(this.#visit, words)) return null;
+    const about = (kind) => askedIn(words).filter((one) => finder.asks(kind, one)),
+      [stands, sound] = ["stands", "sound"].map(about);
+    if (
+      stands.length + sound.length === 0 ||
+      this.#isAboutMore(words, [...stands, ...sound]) ||
+      wishesMore(this.#visit, words)
+    )
+      return null;
     this.#meant = this.#behind(hints);
     if (this.#meant.length === 0) return null;
     const isOpen = this.#meant.some(({ url }) => !this.#visit.saidOf(url));
-    return joined([sound.length > 0 ? say.onTheCards : "", isOpen ? say.askCiteGuard : this.told(this.#meant)].filter(Boolean));
+    return joined(
+      [sound.length > 0 ? say.onTheCards : "", isOpen ? say.askCiteGuard : this.told(this.#meant)].filter(Boolean),
+    );
   }
 
   /**
@@ -51,7 +64,9 @@ export class StudiesAsked {
    * thanks. Can I ask something? Are they still valid?"
    */
   #isAboutMore(words, questions) {
-    const { finder } = this.#visit, asked = askedIn(words), told = toldIn(words);
+    const { finder } = this.#visit,
+      asked = askedIn(words),
+      told = toldIn(words);
     const saysThey = questions.every((one) => ["stands", "sound"].some((kind) => finder.isJust(kind, one)));
     const others = saysThey ? [...asked, ...told] : asked.filter((one) => !told.includes(one));
     return others.some((one) => !questions.includes(one) && !finder.onlyLeadsUp(one));
@@ -59,15 +74,25 @@ export class StudiesAsked {
 
   /** Behind the cards of these lists, or behind those about the question on stage or on the paper, or else behind all cards. */
   #behind(hints) {
-    const { cards, scene, question, sheet } = this.#visit, onPaper = scene === "sheet" ? sheet?.questions.map(({ source }) => source) ?? [] : [];
-    const isIn = (refs) => ({ ref }) => refs.includes(ref);
-    const some = [...hints.map(isIn), ({ goals }) => scene === "answer" && goals.includes(question), isIn(onPaper), () => true];
+    const { cards, scene, question, sheet } = this.#visit,
+      onPaper = scene === "sheet" ? (sheet?.questions.map(({ source }) => source) ?? []) : [];
+    const isIn =
+      (refs) =>
+      ({ ref }) =>
+        refs.includes(ref);
+    const some = [
+      ...hints.map(isIn),
+      ({ goals }) => scene === "answer" && goals.includes(question),
+      isIn(onPaper),
+      () => true,
+    ];
     return some.map((isMeant) => studiesBehind(cards.filter(isMeant))).find((studies) => studies.length > 0) ?? [];
   }
 
   /** What is left to do for the page after an answer of the guide's: { studies, isAgreed } with those to be looked up, or null. */
   next(text = "") {
-    const say = sentencesIn(this.#visit.finder.language), isAgreed = this.#offered !== null && text.endsWith(say.isLooking);
+    const say = sentencesIn(this.#visit.finder.language),
+      isAgreed = this.#offered !== null && text.endsWith(say.isLooking);
     const studies = isAgreed ? this.#offered : text.endsWith(say.askCiteGuard) ? this.#meant : null;
     this.#offered = isAgreed ? null : studies;
     return studies && { studies, isAgreed };
@@ -75,15 +100,22 @@ export class StudiesAsked {
 
   /** What CiteGuard has found about some studies. */
   told(studies) {
-    const { finder } = this.#visit, say = sentencesIn(finder.language), known = studies.map((study) => ({ study, said: this.#visit.saidOf(study.url) })).filter(({ said }) => said);
+    const { finder } = this.#visit,
+      say = sentencesIn(finder.language),
+      known = studies.map((study) => ({ study, said: this.#visit.saidOf(study.url) })).filter(({ said }) => said);
     if (known.length === 0) return say.noCiteGuard;
-    const gone = known.filter(({ said }) => said.isWithdrawn), cited = known.filter(({ said }) => !said.isWithdrawn && said.bad > 0);
-    return joined([
-      ...(gone.length > 0 ? gone.map(({ study }) => say.withdrawn(nameOf(study))) : [say.notWithdrawn(known.length, nameOf(known[0].study))]),
-      say.lookedOn(sayDay(Math.min(...known.map(({ said }) => said.at)), finder.language)),
-      known.some(({ said }) => said.isHalf) ? say.halfLooked : "",
-      known.length < studies.length ? say.noWordOn(studies.length - known.length) : "",
-      ...cited.map(({ study }) => say.citesWithdrawn(nameOf(study))),
-    ].filter(Boolean));
+    const gone = known.filter(({ said }) => said.isWithdrawn),
+      cited = known.filter(({ said }) => !said.isWithdrawn && said.bad > 0);
+    return joined(
+      [
+        ...(gone.length > 0
+          ? gone.map(({ study }) => say.withdrawn(nameOf(study)))
+          : [say.notWithdrawn(known.length, nameOf(known[0].study))]),
+        say.lookedOn(sayDay(Math.min(...known.map(({ said }) => said.at)), finder.language)),
+        known.some(({ said }) => said.isHalf) ? say.halfLooked : "",
+        known.length < studies.length ? say.noWordOn(studies.length - known.length) : "",
+        ...cited.map(({ study }) => say.citesWithdrawn(nameOf(study))),
+      ].filter(Boolean),
+    );
   }
 }

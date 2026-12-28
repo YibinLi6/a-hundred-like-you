@@ -36,11 +36,17 @@ export class Edition {
     };
     let found;
     try {
-      found = await read() || await read(FROM_THE_NETWORK); // the first time, one of the two may have been older
+      found = (await read()) || (await read(FROM_THE_NETWORK)); // the first time, one of the two may have been older
     } catch (error) {
-      throw new PlainError("The list of desks can't be loaded, so nothing can be counted. Check your connection and load the page again.", { cause: error });
+      throw new PlainError(
+        "The list of desks can't be loaded, so nothing can be counted. Check your connection and load the page again.",
+        { cause: error },
+      );
     }
-    if (!found) throw new PlainError("The list of questions doesn't fit the list of desks. The site may be changing right now. Load the page again in a minute.");
+    if (!found)
+      throw new PlainError(
+        "The list of questions doesn't fit the list of desks. The site may be changing right now. Load the page again in a minute.",
+      );
     edition.#epoch = found.epoch;
     edition.catalogue = found.catalogue;
     return edition;
@@ -58,9 +64,13 @@ export class Edition {
    * :param work: returns what came of it, or a list of that. Where something went wrong, it has a `reason`
    */
   async upToDate(work) {
-    const before = this.#epoch, result = await work();
+    const before = this.#epoch,
+      result = await work();
     if (![result].flat().some(({ reason }) => reason === "changed")) return result;
-    if (this.#epoch === before) await (this.#renewing ??= this.#renew().finally(() => { this.#renewing = undefined; }));
+    if (this.#epoch === before)
+      await (this.#renewing ??= this.#renew().finally(() => {
+        this.#renewing = undefined;
+      }));
     return this.#epoch === before ? result : work();
   }
 
@@ -71,7 +81,12 @@ export class Edition {
     if (epoch.catalogue !== this.#epoch.catalogue) {
       // The page keeps the words it has. So they must fit the new tables, cell by cell.
       const catalogue = await this.#readCatalogue(FROM_THE_NETWORK).catch(() => null);
-      if (!catalogue || (await catalogueHash(catalogue)) !== epoch.catalogue || tablesOf(catalogue) !== tablesOf(this.catalogue)) return;
+      if (
+        !catalogue ||
+        (await catalogueHash(catalogue)) !== epoch.catalogue ||
+        tablesOf(catalogue) !== tablesOf(this.catalogue)
+      )
+        return;
     }
     this.#epoch = epoch;
   }
@@ -88,7 +103,14 @@ export class Edition {
       await checkRegionFile(list);
       return list;
     };
-    if (!this.#lists.has(hash)) this.#lists.set(hash, load().catch((error) => { this.#lists.delete(hash); throw error; }));
+    if (!this.#lists.has(hash))
+      this.#lists.set(
+        hash,
+        load().catch((error) => {
+          this.#lists.delete(hash);
+          throw error;
+        }),
+      );
     return this.#lists.get(hash);
   }
 
@@ -115,7 +137,12 @@ export class Edition {
       }, this.#patience);
     });
     const file = async () => {
-      const response = await this.#fetch(url.href, { signal: stop.signal, credentials: "omit", referrerPolicy: "no-referrer", ...options });
+      const response = await this.#fetch(url.href, {
+        signal: stop.signal,
+        credentials: "omit",
+        referrerPolicy: "no-referrer",
+        ...options,
+      });
       if (!response.ok) throw new Unusable("missing");
       return new Uint8Array(await response.arrayBuffer());
     };
@@ -138,7 +165,10 @@ export class Edition {
 }
 
 /** What every cell of every table stands for, without the words for it. */
-const tablesOf = (catalogue) => JSON.stringify(catalogue.questions.map((question) => [question.id, question.leaveOut, layoutOf(catalogue, question)]));
+const tablesOf = (catalogue) =>
+  JSON.stringify(
+    catalogue.questions.map((question) => [question.id, question.leaveOut, layoutOf(catalogue, question)]),
+  );
 
 /** A file that is late, missing or changed, or numbers that make no sense. */
 export class Unusable extends Error {

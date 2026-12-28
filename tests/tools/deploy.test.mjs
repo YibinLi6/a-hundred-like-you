@@ -30,20 +30,26 @@ before(async () => {
   const { agree, sign } = await makeKeys();
   put("private/desks/A/desk.private.json", JSON.stringify({ agree, sign, noise: "n".repeat(43) }));
   put("private/desks/A/knee.csv", "a,b\n1,2\n");
-  secret = { ...await readPrivate(at("private")), folders: ["plans/"], key: sign.private };
+  secret = { ...(await readPrivate(at("private"))), folders: ["plans/"], key: sign.private };
 });
 after(() => rmSync(home, { recursive: true }));
 
 test("a clean folder passes the scan, and every kind of leftover is found", async () => {
   const scan = () => leftoversIn(at("site"), secret, ["https://a-hundred.like-you.workers.dev"]);
-  put("site/index.html", '<a href="https://a-hundred.like-you.workers.dev/check/">Ask a model at http://localhost:11434</a>');
+  put(
+    "site/index.html",
+    '<a href="https://a-hundred.like-you.workers.dev/check/">Ask a model at http://localhost:11434</a>',
+  );
   put("site/_headers", headersFile());
   put("site/js/fill.js", 'export const fill = (text, name) => text.replace("{{name}}", name);');
   put("site/js/words.js", 'export const WHO = "patients/patient/users/user/people";');
   assert.deepEqual(await scan(), []);
 
   const plants = {
-    "js/a.js": ['const site = "http://localhost:8117/rj1/";', /site\/js\/a\.js holds an address of the test servers on this computer: .*localhost:8117/],
+    "js/a.js": [
+      'const site = "http://localhost:8117/rj1/";',
+      /site\/js\/a\.js holds an address of the test servers on this computer: .*localhost:8117/,
+    ],
     "b.json": ['{"origins":"https://REPLACE-WITH-THE-MAIN-SITE.example"}', /a gap that somebody still has to fill/],
     "rj1/index.html": ["<h1>Answers from {{ name }}</h1>", /a gap that the build did not fill: .*\{\{ name \}\}/],
     "c.md": ["see .private/desks/A", /the name of a private folder/],
@@ -53,7 +59,10 @@ test("a clean folder passes the scan, and every kind of leftover is found", asyn
     "e.json": [JSON.stringify({ key: secret.key }), /a desk's private key$/],
     "f.bin": ["a,b\n1,2\n", /the same as the private file desks\/A\/knee\.csv/],
     "g/desk.private.json": ["{}", /private settings, by its name/],
-    "h.html": ['<a href="https://evidence.other-name.workers.dev/">', /the address evidence\.other-name\.workers\.dev, which is not in tools\/origins\.json/],
+    "h.html": [
+      '<a href="https://evidence.other-name.workers.dev/">',
+      /the address evidence\.other-name\.workers\.dev, which is not in tools\/origins\.json/,
+    ],
   };
   for (const [file, [content, message]] of Object.entries(plants)) {
     put(`site/${file}`, content);
@@ -75,16 +84,29 @@ test("a folder that only this computer ignores is private down to its name", asy
 test("a site without a front page is found, and so is a file that a page or a script asks for and nobody made", async () => {
   const sites = { main: "https://main.example", desks: "https://desks.example" };
   const missing = () => missingIn(sites, at("links"));
-  put("links/main/index.html", `<link rel="stylesheet" href="/css/page.css"><script type="module" src="js/main.js?v=1&amp;w=2">const a = '<img src="none.png">';</script>
+  put(
+    "links/main/index.html",
+    `<link rel="stylesheet" href="/css/page.css"><script type="module" src="js/main.js?v=1&amp;w=2">const a = '<img src="none.png">';</script>
     <a href="#top">Top</a> <a href="./">Home</a> <a href="check/">Check</a> <a class="b" href="check#sum">Check</a> <a href="about">About</a>
     <a href="https://desks.example/rj1/?from=main">A desk</a> <a href="https://www.nhs.uk/none">NHS</a> <a href="mailto:a@b.example">Write</a> <img src="data:image/gif;base64,R0" alt="">
-    <!-- <a href="old.html">Old</a> -->`);
-  for (const file of ["main/css/page.css", "main/js/main.js", "main/about.html", "desks/index.html", "desks/rj1/index.html"]) put(`links/${file}`, "");
+    <!-- <a href="old.html">Old</a> -->`,
+  );
+  for (const file of [
+    "main/css/page.css",
+    "main/js/main.js",
+    "main/about.html",
+    "desks/index.html",
+    "desks/rj1/index.html",
+  ])
+    put(`links/${file}`, "");
   put("links/main/check/index.html", '<a href="../about.html">About</a> <img src="a%20b.png" alt="">');
   put("links/main/check/a b.png", "");
   assert.deepEqual(await missing(), []);
 
-  put("links/main/about.html", '<img src="none.png" alt=""><a href="https://desks.example/rj2/">A desk</a><a href="check/none.html">Check</a>');
+  put(
+    "links/main/about.html",
+    '<img src="none.png" alt=""><a href="https://desks.example/rj2/">A desk</a><a href="check/none.html">Check</a>',
+  );
   rmSync(at("links/desks/index.html"));
   assert.deepEqual(await missing(), [
     "main/about.html asks for none.png, which is not there",
@@ -92,9 +114,16 @@ test("a site without a front page is found, and so is a file that a page or a sc
     "main/about.html asks for check/none.html, which is not there",
     "desks has no front page, index.html",
   ]);
-  assert.equal((await missingIn({ main: sites.main }, at("links"))).length, 2, "a site that is not sent now is not looked at");
+  assert.equal(
+    (await missingIn({ main: sites.main }, at("links"))).length,
+    2,
+    "a site that is not sent now is not looked at",
+  );
 
-  put("links/main/js/main.js", 'import { a } from "./a.js";\nexport {\n  b,\n} from "../css/page.css";\n// see import { c } from "./c.js"\nimport fs from "node:fs";\nconst open = () => import("../example/example.js"), other = (name) => import(`./${name}.js`);');
+  put(
+    "links/main/js/main.js",
+    'import { a } from "./a.js";\nexport {\n  b,\n} from "../css/page.css";\n// see import { c } from "./c.js"\nimport fs from "node:fs";\nconst open = () => import("../example/example.js"), other = (name) => import(`./${name}.js`);',
+  );
   assert.deepEqual((await missingIn({ main: sites.main }, at("links"))).slice(-2), [
     "main/js/main.js asks for ./a.js, which is not there",
     "main/js/main.js asks for ../example/example.js, which is not there",
@@ -102,9 +131,14 @@ test("a site without a front page is found, and so is a file that a page or a sc
 });
 
 test("each Worker has the name in its address", () => {
-  const origins = originsOf("prod"), sites = { ...sitesOf(origins), ...origins.examples };
+  const origins = originsOf("prod"),
+    sites = { ...sitesOf(origins), ...origins.examples };
   assert.deepEqual(settingsFor("desks-london", sites["desks-london"]), {
-    name: "desks-london", compatibility_date: "2026-12-01", workers_dev: true, preview_urls: false, send_metrics: false,
+    name: "desks-london",
+    compatibility_date: "2026-12-01",
+    workers_dev: true,
+    preview_urls: false,
+    send_metrics: false,
     assets: { directory: "desks-london", not_found_handling: "404-page" },
   });
   const names = Object.values(sites).map(workerName);
@@ -113,10 +147,15 @@ test("each Worker has the name in its address", () => {
 });
 
 test("our free AI answers three of our websites and the garden club, and no hospital's desk", async () => {
-  const origins = originsOf("prod"), [, name, , setting] = relayOptions(origins);
+  const origins = originsOf("prod"),
+    [, name, , setting] = relayOptions(origins);
   assert.equal(name, "hundred-like-you-relay");
   assert.match(setting, /^ALLOWED_ORIGINS:https:/);
-  const env = { ALLOWED_ORIGINS: setting.slice(setting.indexOf(":") + 1), MARKER: "A Hundred Like You", MODELS: "a-model" };
+  const env = {
+    ALLOWED_ORIGINS: setting.slice(setting.indexOf(":") + 1),
+    MARKER: "A Hundred Like You",
+    MODELS: "a-model",
+  };
   const answers = {};
   for (const [site, origin] of Object.entries({ ...sitesOf(origins), ...origins.examples })) {
     const { status } = await relay.fetch(new Request(`${origins.relay}/models`, { headers: { Origin: origin } }), env);
@@ -127,7 +166,8 @@ test("our free AI answers three of our websites and the garden club, and no hosp
 });
 
 test("a web address that our free AI doesn't know yet is found, and no model is asked for that", async () => {
-  const server = await serveRelay({ port: 0, origin: "https://known.example", modelUrl: "http://127.0.0.1:1" }), address = `${addressOf(server)}/v1`;
+  const server = await serveRelay({ port: 0, origin: "https://known.example", modelUrl: "http://127.0.0.1:1" }),
+    address = `${addressOf(server)}/v1`;
   assert.equal(await answersAt(address, "https://known.example"), true);
   assert.equal(await answersAt(address, "https://garden-club.example"), false);
   server.closeAllConnections();
@@ -137,12 +177,23 @@ test("a web address that our free AI doesn't know yet is found, and no model is 
 
 test("an example is sent by its name, and never together with our websites", () => {
   const says = (...options) => {
-    const { status, stderr } = spawnSync(process.execPath, [inRoot("tools", "deploy.mjs"), "--dry-run", ...options], { encoding: "utf8" });
+    const { status, stderr } = spawnSync(process.execPath, [inRoot("tools", "deploy.mjs"), "--dry-run", ...options], {
+      encoding: "utf8",
+    });
     return `${status}: ${stderr.trim()}`;
   };
-  assert.equal(says("--example", "rose-club"), '1: There is no example called "rose-club" with a web address of its own. There are: garden-club.');
-  assert.equal(says("--example", "garden-club", "--only", "main"), '1: There is no web address called "main". There are: garden-club.');
-  assert.match(says("--only", "garden-club"), /^1: There is no web address called "garden-club"\. There are: main, evidence, recovery, desks-/);
+  assert.equal(
+    says("--example", "rose-club"),
+    '1: There is no example called "rose-club" with a web address of its own. There are: garden-club.',
+  );
+  assert.equal(
+    says("--example", "garden-club", "--only", "main"),
+    '1: There is no web address called "main". There are: garden-club.',
+  );
+  assert.match(
+    says("--only", "garden-club"),
+    /^1: There is no web address called "garden-club"\. There are: main, evidence, recovery, desks-/,
+  );
 });
 
 test("what is online is compared with what was built", async () => {
@@ -165,21 +216,30 @@ test("what is online is compared with what was built", async () => {
     assert.deepEqual(await unlike(), []);
 
     put("online/main/epoch.json", '{"of":"an older build"}');
-    assert.deepEqual(await problems(), [`main: ${addresses.main}/epoch.json is not the file we built. An older version may be online.`]);
+    assert.deepEqual(await problems(), [
+      `main: ${addresses.main}/epoch.json is not the file we built. An older version may be online.`,
+    ]);
     assert.deepEqual(await unlike(), ["main"], "with --only evidence, this would not fit");
     put("online/main/epoch.json", '{"of":"main"}');
 
     put("online/evidence/_headers", "/*\n  X-Content-Type-Options: nosniff\n");
-    assert.match((await problems())[0], /^evidence: .* comes with "content-security-policy: null" instead of "default-src 'self'/);
+    assert.match(
+      (await problems())[0],
+      /^evidence: .* comes with "content-security-policy: null" instead of "default-src 'self'/,
+    );
     put("online/evidence/_headers", headersFile());
 
     put("online/main/js/main.js", "an older script");
     assert.deepEqual(await problems(), [], "of the files that no other website names, it looks only at some");
-    assert.deepEqual((await checkLive(addresses, at("built"), { sample: 1 })).problems, [`main: ${addresses.main}/js/main.js is not the file we built. An older version may be online.`]);
+    assert.deepEqual((await checkLive(addresses, at("built"), { sample: 1 })).problems, [
+      `main: ${addresses.main}/js/main.js is not the file we built. An older version may be online.`,
+    ]);
     put("online/main/js/main.js", "export {}");
 
     put("online/main/404.html", "the host's own page");
-    assert.deepEqual(await problems(), [`main: ${addresses.main}/no-such-page should answer with status 404 and our own page.`]);
+    assert.deepEqual(await problems(), [
+      `main: ${addresses.main}/no-such-page should answer with status 404 and our own page.`,
+    ]);
     put("online/main/404.html", "not here");
 
     servers.evidence.closeAllConnections();
@@ -187,6 +247,6 @@ test("what is online is compared with what was built", async () => {
     delete servers.evidence;
     assert.deepEqual(await problems(), [`evidence: ${addresses.evidence}/cards.json does not answer.`]);
   } finally {
-    for (const server of Object.values(servers)) server.closeAllConnections(), server.close();
+    for (const server of Object.values(servers)) (server.closeAllConnections(), server.close());
   }
 });

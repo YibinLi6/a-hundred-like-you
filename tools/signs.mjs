@@ -18,14 +18,29 @@ export async function signsFiles(sites) {
   for (const desk of ["evidence", "recovery"]) {
     const folder = path.join(sites, desk);
     if (!(await exists(path.join(folder, "cards.json")))) continue;
-    const cards = [await readJson(path.join(folder, "cards.json"))].flat(), urgent = cards.filter(({ when }) => when === "urgent");
-    files["signs.json"].push(...urgent.map(({ ref, joints, title, signs, limits, source, year, url }) => ({ ref, joints, title, signs, limits, source, year, url })));
+    const cards = [await readJson(path.join(folder, "cards.json"))].flat(),
+      urgent = cards.filter(({ when }) => when === "urgent");
+    files["signs.json"].push(
+      ...urgent.map(({ ref, joints, title, signs, limits, source, year, url }) => ({
+        ref,
+        joints,
+        title,
+        signs,
+        limits,
+        source,
+        year,
+        url,
+      })),
+    );
     const texts = [...urgent.flatMap(textsOn), ...cards.map(({ ask }) => ask)];
     for (const name of await readdir(folder)) {
       const [, code] = /^cards\.([a-z]{2})\.json$/.exec(name) ?? [];
       if (!code) continue;
       const lines = await readJson(path.join(folder, name));
-      Object.assign(files[`signs.${code}.json`] ??= {}, Object.fromEntries(texts.filter((text) => Object.hasOwn(lines, text)).map((text) => [text, lines[text]])));
+      Object.assign(
+        (files[`signs.${code}.json`] ??= {}),
+        Object.fromEntries(texts.filter((text) => Object.hasOwn(lines, text)).map((text) => [text, lines[text]])),
+      );
     }
   }
   return files;

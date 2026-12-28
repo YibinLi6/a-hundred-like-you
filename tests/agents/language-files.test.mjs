@@ -8,11 +8,15 @@ const { LanguageFiles } = await load("shared/agents/language-files.js");
 
 function open(files, { english = "hello", isFetched = false } = {}) {
   const asked = [];
-  const words = new LanguageFiles(isFetched ? undefined : english, async (code) => {
-    asked.push(code);
-    if (!files[code]) throw new Error("Failed to fetch");
-    return { default: files[code] };
-  }, (code) => `No words for "${code}".`);
+  const words = new LanguageFiles(
+    isFetched ? undefined : english,
+    async (code) => {
+      asked.push(code);
+      if (!files[code]) throw new Error("Failed to fetch");
+      return { default: files[code] };
+    },
+    (code) => `No words for "${code}".`,
+  );
   return { words, asked: () => asked.splice(0) };
 }
 
@@ -77,9 +81,17 @@ test("a slow file is waited for once, and is there when it comes after all", asy
   mock.timers.enable({ apis: ["setTimeout"] });
   try {
     let arrive;
-    const words = new LanguageFiles("hello", () => new Promise((resolve) => { arrive = () => resolve({ default: "merhaba" }); }), (code) => `No words for "${code}".`);
+    const words = new LanguageFiles(
+      "hello",
+      () =>
+        new Promise((resolve) => {
+          arrive = () => resolve({ default: "merhaba" });
+        }),
+      (code) => `No words for "${code}".`,
+    );
     const said = await quietly(async () => {
-      const first = words.learn(["tr"]), second = words.learn(["tr"]);
+      const first = words.learn(["tr"]),
+        second = words.learn(["tr"]);
       mock.timers.tick(3000);
       await Promise.all([first, second]);
       await words.learn(["tr"]); // doesn't wait again, or this would never end

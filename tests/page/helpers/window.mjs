@@ -10,7 +10,9 @@ export const browser = await openChrome({ args: [FOR_EARS] }).catch(() => null);
 
 /** On a slow device fewer people move (#isSlow in shared/crowd/crowd.js). A busy test computer would count as one. */
 async function asOnAQuickDevice(route) {
-  const response = await route.fetch(), said = await response.text(), quick = said.replace(/(?<=const TOO_LONG = )\d+/, "Infinity");
+  const response = await route.fetch(),
+    said = await response.text(),
+    quick = said.replace(/(?<=const TOO_LONG = )\d+/, "Infinity");
   assert.notEqual(quick, said, "crowd.js no longer says from when on a device is slow");
   await route.fulfill({ response, body: quick });
 }
@@ -33,18 +35,50 @@ async function asOnAQuickDevice(route) {
  * :param whole: whether to wait for everything behind the first look, otherwise for nothing at all
  * :param restored: whether to wait for the cards and the hospital of `kept`, too. Their desks send them later
  */
-export async function openPage(t, sites, {
-  path = "", width = 1440, height = 900, kept = null, place = null, still = true, expected = /$^/, strangers = [], before = async () => {}, whole = true, restored = true, ...options
-} = {}) {
-  const context = await browser.newContext({ viewport: { width, height }, reducedMotion: still ? "reduce" : "no-preference", locale: "en-GB", ...options });
-  const page = await context.newPage(), state = watch(page);
-  const wrong = [], unknown = new Set();
+export async function openPage(
+  t,
+  sites,
+  {
+    path = "",
+    width = 1440,
+    height = 900,
+    kept = null,
+    place = null,
+    still = true,
+    expected = /$^/,
+    strangers = [],
+    before = async () => {},
+    whole = true,
+    restored = true,
+    ...options
+  } = {},
+) {
+  const context = await browser.newContext({
+    viewport: { width, height },
+    reducedMotion: still ? "reduce" : "no-preference",
+    locale: "en-GB",
+    ...options,
+  });
+  const page = await context.newPage(),
+    state = watch(page);
+  const wrong = [],
+    unknown = new Set();
   const { main, evidence, recovery, desks } = sites.origins;
   const known = [main, evidence, recovery, sites.relay, ...Object.values(desks), ...strangers];
-  page.on("console", (message) => { if (message.type() === "error" && !expected.test(message.text())) wrong.push(message.text()); });
-  page.on("pageerror", (error) => { if (!expected.test(error.message)) wrong.push(error.stack ?? error.message); });
-  page.on("dialog", (dialog) => { wrong.push(`A dialog opened: ${dialog.message()}`); dialog.dismiss(); });
-  context.on("request", (request) => { if (/^(https?|wss?):/.test(request.url()) && !known.includes(new URL(request.url()).origin)) unknown.add(request.url()); });
+  page.on("console", (message) => {
+    if (message.type() === "error" && !expected.test(message.text())) wrong.push(message.text());
+  });
+  page.on("pageerror", (error) => {
+    if (!expected.test(error.message)) wrong.push(error.stack ?? error.message);
+  });
+  page.on("dialog", (dialog) => {
+    wrong.push(`A dialog opened: ${dialog.message()}`);
+    dialog.dismiss();
+  });
+  context.on("request", (request) => {
+    if (/^(https?|wss?):/.test(request.url()) && !known.includes(new URL(request.url()).origin))
+      unknown.add(request.url());
+  });
   t.after(async () => {
     if (!t.passed) t.diagnostic(await state());
     await context.close();
@@ -52,12 +86,15 @@ export async function openPage(t, sites, {
     assert.deepEqual(wrong, []);
   });
   if (kept) {
-    await page.addInitScript(([kept, place]) => {
-      if (top !== window || !location.host || sessionStorage.getItem("test-has-begun")) return;
-      sessionStorage.setItem("test-has-begun", "yes");
-      sessionStorage.setItem("hundred-visit", kept);
-      history.replaceState({ place }, "");
-    }, [JSON.stringify(kept), place]);
+    await page.addInitScript(
+      ([kept, place]) => {
+        if (top !== window || !location.host || sessionStorage.getItem("test-has-begun")) return;
+        sessionStorage.setItem("test-has-begun", "yes");
+        sessionStorage.setItem("hundred-visit", kept);
+        history.replaceState({ place }, "");
+      },
+      [JSON.stringify(kept), place],
+    );
   }
   await tellLoops(page);
   if (!still) await page.route("**/crowd/crowd.js", asOnAQuickDevice);
@@ -71,27 +108,33 @@ export async function openPage(t, sites, {
 }
 
 /** Waits until everything behind the first look is there. A busy test computer has several windows to fill at once. */
-export const ready = (page) => page.waitForFunction(() => document.getElementById("guide").childElementCount > 0, null, { timeout: 60_000 });
+export const ready = (page) =>
+  page.waitForFunction(() => document.getElementById("guide").childElementCount > 0, null, { timeout: 60_000 });
 
 /** For `before`: a page that no AI was ever set up for, neither the visitor's nor our own allowance. */
-export const withoutAi = (page) => page.route(/^http:\/\/localhost:\d+\/agent-manifest\.json$/, async (route) => {
-  const response = await route.fetch(), { llm_router: ours, ...json } = await response.json();
-  assert.ok(ours, "there was none to take away");
-  await route.fulfill({ response, json });
-});
+export const withoutAi = (page) =>
+  page.route(/^http:\/\/localhost:\d+\/agent-manifest\.json$/, async (route) => {
+    const response = await route.fetch(),
+      { llm_router: ours, ...json } = await response.json();
+    assert.ok(ours, "there was none to take away");
+    await route.fulfill({ response, json });
+  });
 
 /**
  * For page.addInitScript() and page.evaluate(): from now on no wait of the page for somebody who doesn't answer comes to its end. Such
  * a wait has five seconds or more. So a page that waits where it shouldn't never goes on, and no test has to measure that by the clock.
  */
 export function waitForGood() {
-  const LONG = 5000, { setTimeout } = window, { timeout } = AbortSignal;
+  const LONG = 5000,
+    { setTimeout } = window,
+    { timeout } = AbortSignal;
   window.setTimeout = (work, time, ...more) => (time >= LONG ? 0 : setTimeout(work, time, ...more));
   AbortSignal.timeout = (time) => (time >= LONG ? new AbortController().signal : timeout.call(AbortSignal, time));
 }
 
 /** The heading of the scene that is open. */
-export const titleOf = (page) => page.locator("main > section:not([hidden]) h1:not(.sheet .trial h1)").first().innerText().then(words);
+export const titleOf = (page) =>
+  page.locator("main > section:not([hidden]) h1:not(.sheet .trial h1)").first().innerText().then(words);
 
 /** Waits until a scene is open, by its section's id. */
 export const scene = (page, id) => page.locator(`main > #${id}:not([hidden])`).waitFor();
@@ -132,17 +175,23 @@ export async function caption(page) {
     const guide = document.getElementById("guide");
     return !guide.classList.contains("busy") && !guide.querySelector(".doing")?.checkVisibility();
   });
-  return words(await page.locator("#guide .caption").evaluate((caption) => {
-    const theirs = caption.querySelector(".wrote");
-    return caption.innerText.trim().slice(theirs.checkVisibility() ? theirs.innerText.length : 0);
-  }));
+  return words(
+    await page.locator("#guide .caption").evaluate((caption) => {
+      const theirs = caption.querySelector(".wrote");
+      return caption.innerText.trim().slice(theirs.checkVisibility() ? theirs.innerText.length : 0);
+    }),
+  );
 }
 
 /** The visitor's own words above the guide's, or null while they don't stand there. */
-export const above = (page) => page.locator("#guide .wrote").evaluate((theirs) => (theirs.checkVisibility() ? theirs.innerText : null));
+export const above = (page) =>
+  page.locator("#guide .wrote").evaluate((theirs) => (theirs.checkVisibility() ? theirs.innerText : null));
 
 /** Where elements stand in the window: { top, bottom, left, right, width, height } of each. */
-export const boxes = (page, selector) => page.locator(selector).evaluateAll((all) => all.map((one) => {
-  const { top, bottom, left, right, width, height } = one.getBoundingClientRect();
-  return { top, bottom, left, right, width, height };
-}));
+export const boxes = (page, selector) =>
+  page.locator(selector).evaluateAll((all) =>
+    all.map((one) => {
+      const { top, bottom, left, right, width, height } = one.getBoundingClientRect();
+      return { top, bottom, left, right, width, height };
+    }),
+  );

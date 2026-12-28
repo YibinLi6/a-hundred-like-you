@@ -18,7 +18,12 @@ async function groupOf(text, id) {
   const { asked, unasked } = words.readRequest(text);
   const group = await groupIn(text, words.byId.get(id ?? asked[0] ?? unasked[0]?.closest[0] ?? "knee-better"), words);
   if (!group) return "-";
-  return [...Object.entries(group.facts).map(([trait, value]) => `${trait}:${value}`), ...FLAGS.filter((flag) => group[flag])].toSorted().join(" ");
+  return [
+    ...Object.entries(group.facts).map(([trait, value]) => `${trait}:${value}`),
+    ...FLAGS.filter((flag) => group[flag]),
+  ]
+    .toSorted()
+    .join(" ");
 }
 
 const GROUPS = {
@@ -167,13 +172,42 @@ test("what a relative implies is not taken for a word about women", async () => 
 
 test("every line of every list can be read, and each language has the same lines as the others", async () => {
   const files = readdirSync(new URL("../../shared/agents/groups/", import.meta.url));
-  assert.deepEqual(files.toSorted(), Object.keys(GROUPS).map((code) => `${code}.js`).toSorted());
-  const needed = ["quiet", "no", "howMany", "before", "after", "cant", "whoCant", "woman", "man", "disabled", "anxious", "ill", "aged", "likeMe", "uncounted"];
+  assert.deepEqual(
+    files.toSorted(),
+    Object.keys(GROUPS)
+      .map((code) => `${code}.js`)
+      .toSorted(),
+  );
+  const needed = [
+    "quiet",
+    "no",
+    "howMany",
+    "before",
+    "after",
+    "cant",
+    "whoCant",
+    "woman",
+    "man",
+    "disabled",
+    "anxious",
+    "ill",
+    "aged",
+    "likeMe",
+    "uncounted",
+  ];
   for (const code of Object.keys(GROUPS)) {
     const { default: lines } = await load(`shared/agents/groups/${code}.js`);
     // English is read by facts.js, but for what nobody counts. German puts its verb last, so "who can't" is "can't".
     const missing = needed.filter((line) => !lines[line]);
-    assert.deepEqual(missing, code === "en" ? ["howMany", "before", "after", "cant", "whoCant", "anxious", "ill"] : code === "de" ? ["whoCant"] : [], code);
+    assert.deepEqual(
+      missing,
+      code === "en"
+        ? ["howMany", "before", "after", "cant", "whoCant", "anxious", "ill"]
+        : code === "de"
+          ? ["whoCant"]
+          : [],
+      code,
+    );
     for (const line of Object.keys(lines)) new Reading(["test"], lines).mentions(line);
     assert.ok(!/[—!]/.test(read(`shared/agents/groups/${code}.js`)));
   }

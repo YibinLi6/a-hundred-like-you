@@ -19,24 +19,36 @@ let practise = null;
 /** Fetches them, with the words of the language of a text. Before there is one, the language of the browser is a good guess. */
 export async function fetchChecks(text = "") {
   const codes = text ? languagesIn(text) : [firstGuess()];
-  const [checks, { CLAIMS }] = await Promise.all([import("../guard/guard.js"), import("../guard/claims.js"), learnAdvice(codes)]);
+  const [checks, { CLAIMS }] = await Promise.all([
+    import("../guard/guard.js"),
+    import("../guard/claims.js"),
+    learnAdvice(codes),
+  ]);
   await CLAIMS.learn(codes);
   ({ guard, hasTheSameNumbers, leavesAlone, practise, WHY: why } = checks);
 }
 
-let ready = Promise.resolve(), waiting = 0, busy = 0;
+let ready = Promise.resolve(),
+  waiting = 0,
+  busy = 0;
 const rest = async () => {
-  do await (waiting ? breathe() : pause()); while (isBehind() && !waiting);
+  do await (waiting ? breathe() : pause());
+  while (isBehind() && !waiting);
 };
 
 /** Makes them ready for the languages that are here, a little at a time. */
 export function getReady() {
   busy += 1;
-  ready = ready.then(async () => {
-    const steps = practise?.();
-    await rest();
-    await inSlices(() => Boolean(steps) && !steps.next().done, rest);
-  }).catch(console.error).finally(() => { busy -= 1; }); // whatever isn't made yet is made when a text needs it
+  ready = ready
+    .then(async () => {
+      const steps = practise?.();
+      await rest();
+      await inSlices(() => Boolean(steps) && !steps.next().done, rest);
+    })
+    .catch(console.error)
+    .finally(() => {
+      busy -= 1;
+    }); // whatever isn't made yet is made when a text needs it
 }
 
 /** Whether they can read a text at once. */

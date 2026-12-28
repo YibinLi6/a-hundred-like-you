@@ -16,6 +16,7 @@ export const CUT_SHORT = " The answer stopped early. Please try again.";
 export function statusFor(error) {
   const said = `${error?.code ?? ""} ${error?.message ?? ""}`;
   if (/\b(3036|4006)\b|daily free|neurons/i.test(said)) return "used-up";
-  if (/\b(3040|3007|3008|429|408)\b|capacity|too many requests|rate limit|timeout|timed out|overloaded/i.test(said)) return "busy";
+  if (/\b(3040|3007|3008|429|408)\b|capacity|too many requests|rate limit|timeout|timed out|overloaded/i.test(said))
+    return "busy";
   return "unavailable";
 }

@@ -14,13 +14,21 @@ const MISSING = t`This page did not load.`;
  * Returns { isHere, come(), show(), leave() }. After a failure the next call tries again.
  */
 export function later({ section, words, load }) {
-  let coming = null, make = null, scene = null, note = null;
+  let coming = null,
+    make = null,
+    scene = null,
+    note = null;
 
   function come() {
-    coming ??= load().then((rest) => { make = rest; }, (error) => {
-      coming = null;
-      throw error;
-    });
+    coming ??= load().then(
+      (rest) => {
+        make = rest;
+      },
+      (error) => {
+        coming = null;
+        throw error;
+      },
+    );
     return coming;
   }
 
@@ -29,7 +37,8 @@ export function later({ section, words, load }) {
     const isAtTitle = words.contains(document.activeElement);
     scene ??= make();
     scene.show();
-    if (isAtTitle && !section.contains(document.activeElement)) section.querySelector("h1").focus({ preventScroll: true });
+    if (isAtTitle && !section.contains(document.activeElement))
+      section.querySelector("h1").focus({ preventScroll: true });
   }
 
   async function wait() {
@@ -38,7 +47,12 @@ export function later({ section, words, load }) {
     try {
       await come();
     } catch {
-      note = el("div", { class: "unloaded" }, el("p", {}, MISSING), el("button", { class: "btn", type: "button", onClick: wait }, t`Try again`));
+      note = el(
+        "div",
+        { class: "unloaded" },
+        el("p", {}, MISSING),
+        el("button", { class: "btn", type: "button", onClick: wait }, t`Try again`),
+      );
       words.append(note);
       tell(MISSING);
       return;

@@ -13,7 +13,12 @@ import { NEEDS_DATA, World } from "../count/world.mjs";
 const page = (await readFile(inRoot("docs", "checks", "other-teams.md"), "utf8")).replaceAll("\r\n", "\n");
 /** What stands under a heading, up to the next one. */
 const under = (heading) => page.slice(page.indexOf(`\n${heading}\n`) + heading.length + 2).split(/\n#+ /)[0];
-const rowsUnder = (heading) => under(heading).split("\n").filter((line) => line.startsWith("| ")).slice(2).map((line) => line.slice(2, -2).split(" | "));
+const rowsUnder = (heading) =>
+  under(heading)
+    .split("\n")
+    .filter((line) => line.startsWith("| "))
+    .slice(2)
+    .map((line) => line.slice(2, -2).split(" | "));
 const flat = (text) => text.replace(/\n>? */g, " ");
 const numbersIn = (text) => text.match(/\d[\d,]*/g) ?? [];
 /** The figures in what they passed on, without its ranges. Ours were narrower then. */
@@ -26,37 +31,60 @@ test("the figures that other sites passed on are the ones we count", { skip: NEE
   const { inFull } = await load("sites/main/bridge/reply.js");
   const world = await World.open();
   const count = await Count.open({ base: "http://main.test/", fetch: world.fetch });
-  const ask = async (request) => inFull(await answerRequest(request, { count, words: new Words(count.catalogue), site: `${originsOf("prod").main}/` }));
+  const ask = async (request) =>
+    inFull(
+      await answerRequest(request, { count, words: new Words(count.catalogue), site: `${originsOf("prod").main}/` }),
+    );
   const hasAllOf = async (request, passedOn) => {
-    const counted = numbersIn(await ask(request)), said = figuresIn(passedOn);
+    const counted = numbersIn(await ask(request)),
+      said = figuresIn(passedOn);
     assert.ok(said.length >= 3, request);
     for (const number of said) assert.ok(counted.includes(number), `${number} is not in our reply to: ${request}`);
   };
 
   const shop = flat(under("### Shop Around"));
   const [, asked] = shop.match(/"Ask A Hundred Like You: ([^"]+)"/);
-  await hasAllOf(asked, shop.slice(shop.indexOf("About six months"), shop.indexOf("These figures describe")) + shop.slice(shop.indexOf("Every figure is")));
+  await hasAllOf(
+    asked,
+    shop.slice(shop.indexOf("About six months"), shop.indexOf("These figures describe")) +
+      shop.slice(shop.indexOf("Every figure is")),
+  );
 
   const [stairs, work, night] = rowsUnder("### OPC Fleet Studio");
   for (const [, card, answer] of [stairs, night]) await hasAllOf(card, answer);
-  assert.ok((await ask(work[1])).startsWith("About six months after a new knee, 75 of 100 people could get on with their usual work"));
+  assert.ok(
+    (await ask(work[1])).startsWith(
+      "About six months after a new knee, 75 of 100 people could get on with their usual work",
+    ),
+  );
   assert.ok(under("### OPC Fleet Studio").includes("the figure about work: 75 of 100."));
 
   const mesh = flat(under("### MeshWeave Studio"));
-  await hasAllOf(JSON.parse(mesh.match(/`(\{"request".*?\})`/)[1]).request, mesh.slice(mesh.indexOf("showed our reply in full")));
+  await hasAllOf(
+    JSON.parse(mesh.match(/`(\{"request".*?\})`/)[1]).request,
+    mesh.slice(mesh.indexOf("showed our reply in full")),
+  );
 });
 
 test("the numbers at the top are the numbers of rows", () => {
-  const tools = [...rowsUnder("### They found nothing to fix"), ...rowsUnder("### They had a remark, or gave a worse mark")];
+  const tools = [
+    ...rowsUnder("### They found nothing to fix"),
+    ...rowsUnder("### They had a remark, or gave a worse mark"),
+  ];
   assert.ok(page.includes(`- ${tools.length} tools looked at our sites`), String(tools.length));
   assert.ok(page.includes("- We changed ten things: nine because of them, and one that we found ourselves"));
   assert.equal(rowsUnder("## What we changed because of them").length, 10);
-  for (const cells of tools) assert.ok(cells.every((cell) => cell.trim() !== ""), cells[0]);
+  for (const cells of tools)
+    assert.ok(
+      cells.every((cell) => cell.trim() !== ""),
+      cells[0],
+    );
 });
 
 test("every address of ours is one that we publish, and the pictures are there", () => {
   const ours = Object.values(sitesOf(originsOf("prod")));
-  for (const address of page.match(/https:\/\/[a-z.-]*like-you\.workers\.dev/g)) assert.ok(ours.includes(address), address);
+  for (const address of page.match(/https:\/\/[a-z.-]*like-you\.workers\.dev/g))
+    assert.ok(ours.includes(address), address);
   const pictures = [...page.matchAll(/!\[[^\]]{40,}\]\(([\w-]+\.png)\)/g)].map(([, file]) => file);
   assert.equal(pictures.length, 2);
   for (const file of pictures) assert.ok(existsSync(inRoot("docs", "checks", file)), file);

@@ -13,7 +13,9 @@ let say; // how the stand-in answers: (body, answer) => void
 const streamed = (body, answer) => {
   answer.writeHead(200, { "Content-Type": "text/event-stream" });
   answer.write('data: {"model":"m","choices":[{"delta":{"content":"Hello"}}]}\n\n');
-  answer.end('data: {"choices":[],"usage":{"prompt_tokens":1000,"completion_tokens":500,"completion_tokens_details":{"x":1}}}\n\ndata: [DONE]\n\n');
+  answer.end(
+    'data: {"choices":[],"usage":{"prompt_tokens":1000,"completion_tokens":500,"completion_tokens_details":{"x":1}}}\n\ndata: [DONE]\n\n',
+  );
 };
 
 before(async () => {
@@ -25,15 +27,24 @@ before(async () => {
   });
   await new Promise((ready) => company.listen(0, "127.0.0.1", ready));
 });
-after(() => { company.closeAllConnections(); company.close(); });
+after(() => {
+  company.closeAllConnections();
+  company.close();
+});
 
 async function withDoor(options, use) {
   say = streamed;
   seen = undefined;
   const door = await openDoor({
-    key: KEY, to: `http://127.0.0.1:${company.address().port}/v1`, prices: new Map([readPrice("m=2/10")]), most: 1, port: 0, ...options,
+    key: KEY,
+    to: `http://127.0.0.1:${company.address().port}/v1`,
+    prices: new Map([readPrice("m=2/10")]),
+    most: 1,
+    port: 0,
+    ...options,
   });
-  const call = (body = { model: "m", stream: true, messages: [] }, headers = PAGE) => fetch(`http://127.0.0.1:${door.port}/v1/chat/completions`, { method: "POST", headers, body: JSON.stringify(body) });
+  const call = (body = { model: "m", stream: true, messages: [] }, headers = PAGE) =>
+    fetch(`http://127.0.0.1:${door.port}/v1/chat/completions`, { method: "POST", headers, body: JSON.stringify(body) });
   try {
     await use({ door, call });
   } finally {
@@ -72,7 +83,15 @@ test("it refuses models without a price, other sites, other hosts and other addr
     assert.equal((await call(undefined, { ...PAGE, Origin: "https://example.com" })).status, 403);
     assert.equal((await call(undefined, { ...PAGE, Origin: "http://localhost.example.com" })).status, 403);
     assert.equal((await fetch(`http://127.0.0.1:${door.port}/v1/messages`)).status, 404);
-    const status = await new Promise((done) => request({ port: door.port, host: "127.0.0.1", path: "/v1/models", headers: { Host: "evil.example" } }, (answer) => { answer.resume(); done(answer.statusCode); }).end());
+    const status = await new Promise((done) =>
+      request(
+        { port: door.port, host: "127.0.0.1", path: "/v1/models", headers: { Host: "evil.example" } },
+        (answer) => {
+          answer.resume();
+          done(answer.statusCode);
+        },
+      ).end(),
+    );
     assert.equal(status, 403);
     assert.equal(seen, undefined);
   });
@@ -80,7 +99,10 @@ test("it refuses models without a price, other sites, other hosts and other addr
 
 test("a reply that repeats the key is cleaned", async () => {
   await withDoor({}, async ({ door, call }) => {
-    say = (_, answer) => { answer.writeHead(401, { "Content-Type": "application/json" }); answer.end(`{"error":"bad key ${KEY}"}`); };
+    say = (_, answer) => {
+      answer.writeHead(401, { "Content-Type": "application/json" });
+      answer.end(`{"error":"bad key ${KEY}"}`);
+    };
     const reply = await call();
     assert.equal(reply.status, 401);
     assert.equal(await reply.text(), '{"error":"bad key [key]"}');
@@ -90,8 +112,14 @@ test("a reply that repeats the key is cleaned", async () => {
 
 test("a reply that breaks off is still paid for", async () => {
   await withDoor({}, async ({ door, call }) => {
-    say = (_, answer) => { answer.writeHead(200, { "Content-Type": "text/event-stream" }); answer.write("data: {}\n\n".repeat(40)); setTimeout(() => answer.destroy(), 50); };
-    await call().then((reply) => reply.text()).catch(() => {});
+    say = (_, answer) => {
+      answer.writeHead(200, { "Content-Type": "text/event-stream" });
+      answer.write("data: {}\n\n".repeat(40));
+      setTimeout(() => answer.destroy(), 50);
+    };
+    await call()
+      .then((reply) => reply.text())
+      .catch(() => {});
     for (let i = 0; i < 40 && door.spent.calls === 0; i += 1) await new Promise((done) => setTimeout(done, 25));
     assert.equal(door.spent.calls, 1);
     assert.ok(door.spent.dollars > 0);

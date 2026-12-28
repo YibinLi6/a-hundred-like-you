@@ -8,7 +8,8 @@ import { since } from "../since.js";
 import { forWhom } from "./wording.js";
 
 /** Each region has its moment, in milliseconds. After the first answer everybody knows how it works. */
-const FIRST = 110, LATER = 50;
+const FIRST = 110,
+  LATER = 50;
 /** How long the last sentence stands there before the answer comes. */
 const BREATH = 1100;
 /** With fewer people than this in a hospital, a share says next to nothing. The desks keep to it, too (kit/lib/answer.js). */
@@ -42,7 +43,8 @@ export function adding() {
      */
     async run(regions, { like, desks, whose = null, onStep = () => {} }) {
       if (calm()) return;
-      const isStill = since(() => begun), all = regions.reduce((sum, { people }) => sum + people, 0);
+      const isStill = since(() => begun),
+        all = regions.reduce((sum, { people }) => sum + people, 0);
       let found = 0;
       for (const { name, people } of regions) {
         found += people;
@@ -55,7 +57,10 @@ export function adding() {
       const alone = Math.round(all / desks);
       if (known || !like || alone >= TOO_FEW) return;
       known = true;
-      const few = alone === 1 ? t`One hospital alone has about one person like you. Too few.` : t`One hospital alone has about ${alone} people like you. Too few.`;
+      const few =
+        alone === 1
+          ? t`One hospital alone has about one person like you. Too few.`
+          : t`One hospital alone has about ${alone} people like you. Too few.`;
       fill(line, forWhom(alone < 1 ? t`Most hospitals have nobody like you.` : few, whose));
       fill(total, t`Together ${all}.`);
       await pause(BREATH);

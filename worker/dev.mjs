@@ -36,11 +36,19 @@ const localModel = (base) => ({
 
 /** Stands in for the binding to the counter. It is the same counter, but it forgets its number when the relay stops. */
 export function localCounter(kept = new Map()) {
-  const counter = new DayCounter({ storage: { kv: { get: (key) => kept.get(key), put: (key, value) => kept.set(key, value) } } });
+  const counter = new DayCounter({
+    storage: { kv: { get: (key) => kept.get(key), put: (key, value) => kept.set(key, value) } },
+  });
   return { getByName: () => ({ fetch: (request) => counter.fetch(request) }) };
 }
 
-export function serveRelay({ port = 8290, origin = withFreeAi(originsOf("local")).join(), modelUrl = "http://127.0.0.1:8300", timeout = 45_000, dailyNeurons = PLENTY } = {}) {
+export function serveRelay({
+  port = 8290,
+  origin = withFreeAi(originsOf("local")).join(),
+  modelUrl = "http://127.0.0.1:8300",
+  timeout = 45_000,
+  dailyNeurons = PLENTY,
+} = {}) {
   const relay = makeRelay();
   const env = {
     AI: localModel(modelUrl.replace(/\/+$/, "")),
@@ -83,15 +91,22 @@ function requestFrom(incoming, port, signal) {
       headers: Object.entries(incoming.headers).flatMap(([name, value]) => [value].flat().map((one) => [name, one])),
       ...(hasBody ? { body: Readable.toWeb(incoming), duplex: "half" } : {}),
     });
-  } catch { // such as TRACE, or "//" as the address
+  } catch {
+    // such as TRACE, or "//" as the address
     return null;
   }
 }
 
 if (isStarted(import.meta)) {
-  const { values } = parseArgs({ options: {
-    "model-url": { type: "string" }, port: { type: "string" }, origin: { type: "string" }, timeout: { type: "string" }, "daily-neurons": { type: "string" },
-  } });
+  const { values } = parseArgs({
+    options: {
+      "model-url": { type: "string" },
+      port: { type: "string" },
+      origin: { type: "string" },
+      timeout: { type: "string" },
+      "daily-neurons": { type: "string" },
+    },
+  });
   await serveRelay({
     ...(values["model-url"] ? { modelUrl: values["model-url"] } : {}),
     ...(values.port ? { port: Number(values.port) } : {}),

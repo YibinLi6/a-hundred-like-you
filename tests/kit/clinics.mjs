@@ -28,7 +28,11 @@ export class Clinics {
   at = (...parts) => path.join(this.home, ...parts);
   read = (...parts) => readFileSync(this.at(...parts));
   json = (...parts) => JSON.parse(this.read(...parts));
-  write = (file, content) => writeFileSync(this.at(file), typeof content === "string" || content instanceof Uint8Array ? content : JSON.stringify(content));
+  write = (file, content) =>
+    writeFileSync(
+      this.at(file),
+      typeof content === "string" || content instanceof Uint8Array ? content : JSON.stringify(content),
+    );
   drop = (file) => rmSync(this.at(file));
   copy = (from, to) => cpSync(this.at(from), this.at(to), { recursive: true });
   remove = () => rmSync(this.home, { recursive: true });
@@ -40,15 +44,25 @@ export class Clinics {
   example = () => this.#node("examples/eyes/run.mjs", this.at("example"));
 
   #node(script, ...args) {
-    const { status, stdout, stderr } = spawnSync(process.execPath, [path.join(KIT, script), ...args], { cwd: this.home, env: quiet(), encoding: "utf8" });
+    const { status, stdout, stderr } = spawnSync(process.execPath, [path.join(KIT, script), ...args], {
+      cwd: this.home,
+      env: quiet(),
+      encoding: "utf8",
+    });
     return { status, out: stdout, problem: stderr };
   }
 
   /** Starts a command and does not wait. The promise is for its exit status and what it complained about. */
   start(...args) {
-    const child = spawn(process.execPath, [path.join(KIT, "desk.mjs"), ...args], { cwd: this.home, env: quiet(), stdio: ["ignore", "ignore", "pipe"] });
+    const child = spawn(process.execPath, [path.join(KIT, "desk.mjs"), ...args], {
+      cwd: this.home,
+      env: quiet(),
+      stdio: ["ignore", "ignore", "pipe"],
+    });
     let problem = "";
-    child.stderr.setEncoding("utf8").on("data", (text) => { problem += text; });
+    child.stderr.setEncoding("utf8").on("data", (text) => {
+      problem += text;
+    });
     return new Promise((resolve) => child.on("close", (status) => resolve({ status, problem })));
   }
 
@@ -60,7 +74,8 @@ export class Clinics {
   }
 
   keys = (clinic) => this.#makeKeys(clinic, clinic);
-  #makeKeys = (clinic, out) => this.must("keys", "--code", clinic.toUpperCase(), "--name", `${clinic} clinic`, "--out", out);
+  #makeKeys = (clinic, out) =>
+    this.must("keys", "--code", clinic.toUpperCase(), "--name", `${clinic} clinic`, "--out", out);
 
   /** Makes a list of desks. Any other one than roster.json is a new edition, and the clinics make new keys for it. */
   roster = (file = "roster.json", ...more) => {
@@ -68,8 +83,19 @@ export class Clinics {
       for (const old of [file, `keys-${file}`]) rmSync(this.at(old), { recursive: true, force: true });
       for (const clinic of CLINICS) this.#makeKeys(clinic, `keys-${file}/${clinic}`);
     }
-    return this.must("roster", "--region", "eyes", "--name", "Eye clinics", "--catalogue", "catalogue.json",
-      "--out", file, ...CLINICS.map((clinic) => `${this.keysOf(clinic, file)}/desk.public.json`), ...more);
+    return this.must(
+      "roster",
+      "--region",
+      "eyes",
+      "--name",
+      "Eye clinics",
+      "--catalogue",
+      "catalogue.json",
+      "--out",
+      file,
+      ...CLINICS.map((clinic) => `${this.keysOf(clinic, file)}/desk.public.json`),
+      ...more,
+    );
   };
 
   /** The folder with a clinic's keys for a list. */
@@ -86,11 +112,32 @@ export class Clinics {
    */
   publishing(clinic, changes = {}) {
     const roster = changes.roster ?? "roster.json";
-    const options = { private: `${this.keysOf(clinic, roster)}/desk.private.json`, roster, catalogue: "catalogue.json", answers: `${clinic}/answers.csv`, site: "site", list: this.listNumber(roster), ...changes };
-    return ["publish", ...Object.entries(options).filter(([, value]) => value !== null).flatMap(([name, value]) => (value === true ? [`--${name}`] : [`--${name}`, value]))];
+    const options = {
+      private: `${this.keysOf(clinic, roster)}/desk.private.json`,
+      roster,
+      catalogue: "catalogue.json",
+      answers: `${clinic}/answers.csv`,
+      site: "site",
+      list: this.listNumber(roster),
+      ...changes,
+    };
+    return [
+      "publish",
+      ...Object.entries(options)
+        .filter(([, value]) => value !== null)
+        .flatMap(([name, value]) => (value === true ? [`--${name}`] : [`--${name}`, value])),
+    ];
   }
 
-  bundling = ({ roster = "roster.json", site = "site" } = {}) => ["bundle", "--roster", roster, "--catalogue", "catalogue.json", "--site", site];
+  bundling = ({ roster = "roster.json", site = "site" } = {}) => [
+    "bundle",
+    "--roster",
+    roster,
+    "--catalogue",
+    "catalogue.json",
+    "--site",
+    site,
+  ];
 
   /** From keys to a packed region. `options` go to `publish`. */
   publishAll({ noise, ...options } = {}) {
@@ -107,7 +154,8 @@ export class Clinics {
   /** Signs a desk's statement again: with other things in it, or for tables that somebody changed. */
   async resign(site, clinic, { key = this.json(clinic, "desk.private.json").sign.private, ...changes } = {}) {
     const { signature, ...statement } = this.json(site, clinic, "desk.json");
-    for (const id of Object.keys(statement.tables)) statement.tables[id] = sha256(this.read(site, clinic, "tables", `${id}.bin`));
+    for (const id of Object.keys(statement.tables))
+      statement.tables[id] = sha256(this.read(site, clinic, "tables", `${id}.bin`));
     statement.own = sha256(this.read(site, clinic, "own.json"));
     this.write(`${site}/${clinic}/desk.json`, await signed({ ...statement, ...changes }, key));
   }
@@ -118,7 +166,10 @@ export class Clinics {
     for (const id of Object.keys(region.bundles)) {
       const parts = region.desks.map((desk) => this.read(this.folderOf(site, desk), "tables", `${id}.bin`));
       this.write(`${site}/bundles/${id}.bin`, Buffer.concat(parts));
-      this.write(`${site}/bundles/${id}.json`, Object.fromEntries(region.desks.map(({ code }, i) => [code, sha256(parts[i])])));
+      this.write(
+        `${site}/bundles/${id}.json`,
+        Object.fromEntries(region.desks.map(({ code }, i) => [code, sha256(parts[i])])),
+      );
     }
     for (const desk of region.desks) desk.sha256 = sha256(this.read(this.folderOf(site, desk), "desk.json"));
     this.write(`${site}/region.json`, region);

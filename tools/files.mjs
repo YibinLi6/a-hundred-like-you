@@ -24,7 +24,11 @@ export function isStarted({ filename }) {
 
 export const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
 export const readJson = async (file) => JSON.parse(await readFile(file, "utf8"));
-export const exists = (file) => access(file).then(() => true, () => false);
+export const exists = (file) =>
+  access(file).then(
+    () => true,
+    () => false,
+  );
 
 export async function writeJson(file, value) {
   await writeWhole(file, `${JSON.stringify(value, null, 1)}\n`);
@@ -54,7 +58,11 @@ async function putInPlace(draft, file) {
 
 /** One hash over all files of a folder and their names, to tell whether anything in it changed. */
 export async function folderHash(folder) {
-  const lines = await inParallel(await filesIn(folder), 32, async (file) => `${file} ${sha256(await readFile(path.join(folder, file)))}`);
+  const lines = await inParallel(
+    await filesIn(folder),
+    32,
+    async (file) => `${file} ${sha256(await readFile(path.join(folder, file)))}`,
+  );
   return sha256(lines.join("\n"));
 }
 
@@ -122,7 +130,7 @@ const held = new Set();
  */
 export async function alone(lockFile, work) {
   await mkdir(path.dirname(lockFile), { recursive: true });
-  for (let told = false, wasEmpty = false, refusals = 0; ; ) {
+  for (let told = false, wasEmpty = false, refusals = 0; ;) {
     try {
       await writeFile(lockFile, String(process.pid), { flag: "wx" });
       held.add(lockFile);

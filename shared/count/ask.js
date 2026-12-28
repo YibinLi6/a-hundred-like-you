@@ -31,7 +31,8 @@ const goalOf = ({ id }) => id.slice(id.indexOf("-") + 1);
 const HOW_HARD = / with (?:little or no|a little) difficulty$/;
 
 /** What these people could do, for the question: "could kneel down and get up again". How hard it was stands in the answer. */
-const shortFor = (question, facts) => (facts.now && AFTER_BEFORE[goalOf(question)]) || question.can.replace(HOW_HARD, "");
+const shortFor = (question, facts) =>
+  (facts.now && AFTER_BEFORE[goalOf(question)]) || question.can.replace(HOW_HARD, "");
 
 /** What these people could do, for the answer: "could do it with little or no difficulty". */
 export const sayDid = (question, facts) => `${shortFor(question, facts)}${HOW_HARD.exec(question.can)?.[0] ?? ""}`;
@@ -61,8 +62,11 @@ export function readAsk(text, { questions, traits }) {
 
 /** Every group that a question can be counted for: [{}, { now: "0" }, …]. */
 function groupsOf(question, traits) {
-  return question.traits.reduce((groups, trait) => {
-    const answers = traits[trait].bins.filter((bin) => bin !== "?");
-    return groups.flatMap((group) => [group, ...answers.map((answer) => ({ ...group, [trait]: answer }))]);
-  }, [{}]);
+  return question.traits.reduce(
+    (groups, trait) => {
+      const answers = traits[trait].bins.filter((bin) => bin !== "?");
+      return groups.flatMap((group) => [group, ...answers.map((answer) => ({ ...group, [trait]: answer }))]);
+    },
+    [{}],
+  );
 }

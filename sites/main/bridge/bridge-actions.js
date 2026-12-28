@@ -27,7 +27,14 @@ export function registerActions({ register }) {
     slyData: { writes: [PRIVATE] },
     inputSchema: {
       type: "object",
-      properties: { request: { type: "string", description: "The whole request, word for word, every sentence.", minLength: 1, maxLength: MOST_CHARACTERS } },
+      properties: {
+        request: {
+          type: "string",
+          description: "The whole request, word for word, every sentence.",
+          minLength: 1,
+          maxLength: MOST_CHARACTERS,
+        },
+      },
       required: ["request"],
       additionalProperties: false,
     },

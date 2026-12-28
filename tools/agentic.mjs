@@ -15,13 +15,19 @@ import { filesIn } from "./files.mjs";
  */
 export async function sayWebsites(out, names) {
   const found = await Promise.all(names.map((name) => countIn(path.join(out, name))));
-  return `${count(found.reduce((sum, number) => sum + number, 0), "agentic website")} at ${count(found.filter((number) => number > 0).length, "web address", "es")}`;
+  return `${count(
+    found.reduce((sum, number) => sum + number, 0),
+    "agentic website",
+  )} at ${count(found.filter((number) => number > 0).length, "web address", "es")}`;
 }
 
 /** How many there are in one folder. A manifest without a page beside it is only a copy for the bridge. */
 async function countIn(folder) {
   const files = new Set(await filesIn(folder).catch(() => []));
-  return [...files].filter((file) => path.basename(file) === "agent-manifest.json" && files.has(file.replace("agent-manifest.json", "index.html"))).length;
+  return [...files].filter(
+    (file) =>
+      path.basename(file) === "agent-manifest.json" && files.has(file.replace("agent-manifest.json", "index.html")),
+  ).length;
 }
 
 const count = (number, what, plural = "s") => `${number} ${what}${number === 1 ? "" : plural}`;

@@ -28,8 +28,11 @@ if (globalThis.document) giveVoice(document.body); // a build script may read th
 
 /** `still` is asked when the line has its turn. Returns a function that takes the line back, and tells whether it had its turn. */
 export function tell(text, still = () => true) {
-  let line = null, isOver = false;
-  const wait = () => { setTimeout(say, SETTLED); };
+  let line = null,
+    isOver = false;
+  const wait = () => {
+    setTimeout(say, SETTLED);
+  };
   function say() {
     if (isOver || !still()) return;
     if (!voiceIn(front())) {

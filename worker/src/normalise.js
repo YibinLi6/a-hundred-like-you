@@ -6,8 +6,7 @@
 //   older text models  { response, tool_calls: [{ name, arguments }], usage }
 //   responses          { output: [{ type: "message" | "function_call" | "reasoning" }], usage }
 
-const asText = (value) =>
-  typeof value === "string" ? value : typeof value === "number" ? String(value) : "";
+const asText = (value) => (typeof value === "string" ? value : typeof value === "number" ? String(value) : "");
 
 const TAGS = ["<think>", "</think>", "<thinking>", "</thinking>"];
 const TAG = new RegExp(TAGS.join("|"));
@@ -46,7 +45,11 @@ function usageOf(usage) {
   const prompt = usage.prompt_tokens ?? usage.input_tokens;
   const completion = usage.completion_tokens ?? usage.output_tokens;
   if (!Number.isFinite(prompt) || !Number.isFinite(completion)) return null;
-  return { prompt_tokens: prompt, completion_tokens: completion, total_tokens: usage.total_tokens ?? prompt + completion };
+  return {
+    prompt_tokens: prompt,
+    completion_tokens: completion,
+    total_tokens: usage.total_tokens ?? prompt + completion,
+  };
 }
 
 // Collects the pieces of one reply. add() returns the new text to pass on.
@@ -85,7 +88,7 @@ export class Reply {
     const fn = piece.function || piece;
     let call = Number.isInteger(piece.index) ? this.#calls.findLast((c) => c.index === piece.index) : null;
     if (call && piece.id && call.id && piece.id !== call.id) call = null;
-    if (!call) this.#calls.push(call = { index: piece.index, id: "", name: "", arguments: "" });
+    if (!call) this.#calls.push((call = { index: piece.index, id: "", name: "", arguments: "" }));
     call.id ||= piece.id || "";
     call.name += fn.name || "";
     call.arguments += typeof fn.arguments === "object" ? JSON.stringify(fn.arguments ?? {}) : fn.arguments || "";
@@ -97,7 +100,11 @@ export class Reply {
     const calls = [];
     for (const call of this.#calls) {
       const args = call.arguments.trim() || "{}";
-      try { JSON.parse(args); } catch { continue; }
+      try {
+        JSON.parse(args);
+      } catch {
+        continue;
+      }
       if (!call.name) continue;
       calls.push({
         id: call.id || `call_${crypto.randomUUID().replaceAll("-", "").slice(0, 24)}`,
