@@ -2,12 +2,14 @@
 // also without one.
 //
 // The English phrases are always here. Those of another language are fetched when somebody
-// writes in it, and all of them when a message is too short to tell its language: "dolore al
-// petto" has no word that only Italian has. A file that doesn't come never holds up the message:
-// the page shows the numbers to call anyway, and the guide knows them too.
+// writes in it, be it one sentence among English ones: "My mum says: me duele el pecho". And all of
+// them are when a message is too short to tell its language: "dolore al petto" has no word that only
+// Italian has. A file that doesn't come never holds up the message: the page shows the numbers to
+// call anyway, and the guide knows them too.
 
 import { LanguageFiles } from "./language-files.js";
-import { languageOf, languagesOf } from "./language.js";
+import { languageOf, languagesOf, languagesWithin } from "./language.js";
+import { shareIn, vocabularyOf } from "./phrases.js";
 import en from "./urgent/en.js";
 import { inSaid, Reading, sentencesIn } from "./urgent/reading.js";
 import { SIGNS } from "./urgent/signs.js";
@@ -15,6 +17,7 @@ import { SIGNS } from "./urgent/signs.js";
 const PHRASES = new LanguageFiles(en, (lang) => import(`./urgent/${lang}.js`), (lang) => `The words for urgent signs in "${lang}" did not load, so this message was not checked for them.`);
 const ENGLISH = { lang: "en", ...en };
 const BITS = 14; // words, at most, in the bits of sentences that belong together
+const SPEECH = /["“„«「『]([^"“”„«»「」『』]{15,})["“”»」』]/g; // in quotation marks. What is shorter may be a single word
 const HELPLINES = [{ name: "Samaritans", call: "116 123" }, { name: "NHS 111, mental health option", call: "111" }];
 
 /** The phrases of these languages, or of all of them when none is likely. The notice comes in the first that fits. */
@@ -24,6 +27,16 @@ async function phrasesIn(likely, first) {
   return (likely.length ? likely.filter((lang) => known.includes(lang)) : known)
     .sort((one, other) => (other === first) - (one === first))
     .map((lang) => ({ lang, ...PHRASES.get(lang) }));
+}
+
+let vocabulary = null; // all words of the English phrases
+// Whether most of these words are none that we know in English. Half of them are enough where a small one is in another
+// language, too: "No reacciona". One word alone says nothing: somebody may still be typing it.
+function isStrange(part, hits) {
+  const words = part.replace(/\p{N}+/gu, " ").trim();
+  if (!/\s/.test(words)) return false;
+  const known = shareIn(vocabulary ??= vocabularyOf(Object.values(en.words)), words);
+  return known < 0.5 || (known === 0.5 && hits > 0);
 }
 
 /** The words of a language for signs, for doubts and for what is past, when they are here. */
@@ -135,15 +148,15 @@ function withoutDespair(text, languages) {
  *   also      [{ name, call }] others to talk to in that case, for a page that gives them buttons
  *   rest      the text without what they wrote about that. No AI gets those sentences
  */
-export async function urgentSign(text, language = "en") {
-  const theirs = languageOf(text)?.code ?? language;
-  let languages = [ENGLISH];
-  let found = find(text, languages);
-  // "suicidarme" begins like the English word, and its writer still gets the notice in Spanish.
-  if (!found || theirs !== "en") {
-    languages = [...await phrasesIn(found ? [theirs] : languagesOf(text), theirs), ENGLISH];
-    found = find(text, languages);
-  }
+export async function urgentSign(message, language = "en") {
+  const text = String(message ?? ""); // another website may ask with something else
+  const theirs = languageOf(text)?.code ?? language, inEnglish = find(text, [ENGLISH]);
+  const may = inEnglish ? [theirs] : languagesOf(text), within = languagesWithin(text, theirs === "en" ? isStrange : undefined);
+  const languages = await phrasesIn(may.length ? [...new Set([...may, ...within])] : [], theirs), isWithin = ({ lang }) => may.length > 0 && !may.includes(lang);
+  // What they say that somebody else says is a message of its own.
+  const inWhole = find(text, languages.filter((one) => !isWithin(one))), inPart = find(text.replace(SPEECH, "\n$1\n"), languages.filter(isWithin));
+  // The most serious one counts. "suicidarme" begins like the English word, and its writer still gets the notice in Spanish.
+  const [found] = [inWhole, inPart, inEnglish].filter(Boolean).sort((one, other) => SIGNS.indexOf(one.sign) - SIGNS.indexOf(other.sign));
   if (!found) return null;
   const { sign, language: spoken } = found;
   const lines = [...new Set([spoken, ENGLISH])].map((one) => ({ lang: one.lang, text: notice(sign, one) }));
@@ -151,6 +164,6 @@ export async function urgentSign(text, language = "en") {
     id: sign.id, sign: en.names[sign.id], call: sign.call,
     lines, say: lines.map((line) => line.text).join("\n"),
     alone: Boolean(sign.alone), also: sign.alone ? HELPLINES : [],
-    rest: withoutDespair(text, languages),
+    rest: withoutDespair(text, [...languages, ENGLISH]),
   };
 }

@@ -21,15 +21,15 @@ const ARABIC = [["ur", "Urdu", /[ٹڈڑںےہ]/u], ["fa", "Persian", /[پچژگ�
 const CYRILLIC = [["uk", "Ukrainian", /[іїєґ]/iu], ["bg", "Bulgarian", /(?:^|\s)(?:съм|искам|да)(?=\s)/iu], ["ru", "Russian", /\p{Script=Cyrillic}/u]];
 
 const WORDS = [
-  ["en", "English", "i a the and my can cant cannot want with her she he have had was would again this that get dont im its any id ive wants could about is are as good of to for what how after no now helps people they say need new me knee hip in on at it be do if you your so just but by when since not there been from mum dad hes shes before all won don up out will die"],
-  ["es", "Spanish", "el la los las que de y a quiero puedo mi una un con sin me por para volver no es como esta del al muy mas mis le hay tengo personas cada despues rodilla cadera madre mama padre tia abuela se su sus lo ser estar puede poder he ha si porque cuando donde pero nos soy estoy desde quisiera gustaria vez ella mucho noche tiene anos operacion quien quienes cual cuanto cuantos cuantas quiere decir significa protesis operar operarme veces pienso morirme matarme suicidarme estos estas esto eso ese creo numeros cifras en marido mujer ir hacer subir andar dormir compras jardin nadar viajar muletas correr bicicleta levantar baston", /[¿¡ñ]|(?<!\p{L})(?:qué|cuál|cuándo|cuánt|cómo|dónde|quién|ir de compras)/iu],
-  ["pt", "Portuguese", "o a os as que de e eu quero posso minha meu uma um com sem me para voltar nao como do da muito mais depois tenho pessoas esta dor joelho anca perna mae pai avo se no na nos nas ao ele ela mas ou vou ser ja sou estou tem foi isto isso queria gostava desde quando outra vez noite pela pelo das anos operacao ate conduzir deitar obrigada obrigado quem quais quantos quantas onde porque quer dizer significa protese operar em penso estes estas numeros sao acredito marido mulher ir fazer subir andar dormir compras jardim nadar viajar meus minhas muletas correr bicicleta levantar", /[ãõ]|(?<!\p{L})andar de (?:metr|auto|comb|carr|[oô]nib|trem|bici)/iu],
+  ["en", "English", "i a the and my can cant cannot want with her she he have had was would again this that get dont im its any id ive wants could about is are as good of to for what how after no now helps people they say need new me knee hip in on at it be do if you your so just but by when since not there been from mum dad hes shes before all won don up out will die an operation op am come once"],
+  ["es", "Spanish", "el la los las que de y a quiero puedo mi una un con sin me por para volver no es como esta del al muy mas mis le hay tengo personas cada despues rodilla cadera madre mama padre tia abuela se su sus lo ser estar puede poder he ha si porque cuando donde pero nos soy estoy desde quisiera gustaria vez ella mucho noche tiene anos operacion quien quienes cual cuanto cuantos cuantas quiere decir significa protesis operar operarme veces pienso morirme matarme suicidarme estos estas esto eso ese creo numeros cifras en marido mujer ir hacer subir andar dormir compras jardin nadar viajar muletas correr bicicleta levantar baston sangre cortado", /[¿¡ñ]|(?<!\p{L})(?:qué|cuál|cuándo|cuánt|cómo|dónde|quién|ir de compras)/iu],
+  ["pt", "Portuguese", "o a os as que de e eu quero posso minha meu uma um com sem me para voltar nao como do da muito mais depois tenho pessoas esta dor joelho anca perna mae pai avo se no na nos nas ao ele ela mas ou vou ser ja sou estou tem foi isto isso queria gostava desde quando outra vez noite pela pelo das anos operacao ate conduzir deitar obrigada obrigado quem quais quantos quantas onde porque quer dizer significa protese operar em penso estes estas numeros sao acredito marido mulher ir fazer subir andar dormir compras jardim nadar viajar meus minhas muletas correr bicicleta levantar sangue", /[ãõ]|(?<!\p{L})andar de (?:metr|auto|comb|carr|[oô]nib|trem|bici)/iu],
   ["fr", "French", "le la les que de et je veux peux mon ma mes une un avec sans pour ne pas est comment du au tres plus qui ce apres jai personnes sur il elle ses dans sest eu ans cette genou hanche jambe mere pere tante oncle se ces nous vous lui mais ou si suis peut a voudrais depuis quand encore fait operation cest tout dois faire merci beaucoup quoi quel quelle quels quelles combien pourquoi veut dire signifie prothese sont ils elles chiffres crois en mari femme aller dormir jardin toute"],
-  ["it", "Italian", "il la gli che di e io voglio posso mio mia una un con senza mi per non come della del molto piu sono le cosa dopo fare ho ha a si da persone su alla dellanca mamma vorrei ginocchio anca gamba madre papa padre zia nonna al nel nella dal dalla dei delle ma se ci suo sua lei lui devo devono essere stato anche ancora quando operazione notte anni guidare grazie chi qual quale quali quanto quanti quante dove perche vuol dire significa protesi morire uccidermi suicidarmi penso questo questa questi queste numeri cifre credo marito moglie andare miei mie scale dormire"],
-  ["de", "German", "der die das und ich will kann mein meine eine ein mit ohne nicht wieder zu ist wie im nach mochte auf fur den dem bitte mir beim meinem meinen was von menschen knie hufte bein mutter vater oma er es sich hat habe bin war seit wenn aber oder noch nur auch so dass zum zur bei um an soll uber operation nacht jahre wir wer diese dieser dieses darf wann danke warum wieso welche welcher welches wo bedeutet heisst prothese sind stimmen stimmt zahlen glaube frau mann gehen", /ß/],
-  ["pl", "Polish", "ja chce moge moj moja moje nie na do z i w sie jest jak bez po aby zeby znowu mam co prosze mi czy osob kolano biodro noga mama tata babcia ze tak juz ale lub od dla mnie jestem jestesmy ona on ma byc tylko bardzo przez kiedy operacja operacji kolana biodra chcialabym chcialbym lat warto dziekuje znaczy kto ile dlaczego gdzie jaki jaka jakie czym proteza zona maz", /[łżźśćńąę]/i],
-  ["ro", "Romanian", "vreau pot sa si nu mea meu cu fara din la este cum dupa mai o un pe ma mi imi ce a de se am are e mama tata oameni genunchi genunchiul sold soldul picior sunt sau dar ca pentru as fi putea cand foarte operatie operatia noaptea ani isi il ei lui cine unde cati cate inseamna proteza aceste acestea astea asta cred cifrele sotia sotul merg dorm bicicleta baston", /[ășț]/i],
-  ["tr", "Turkish", "ve bir istiyorum benim icin ile cok nasil sonra ama bu degil yapmak tekrar kisi kisiden diz dizim kalca bacak annem babam da mi gibi daha en ne ben var yok kadar gece ameliyat ameliyattan oldu olmak yeniden once beni su demek nedir neden kim nerede hangi kac protez karim esim kocam ameliyatta ameliyattan ameliyati ameliyat baston", /[ğıİ]/],
+  ["it", "Italian", "il la gli che di e io voglio posso mio mia una un con senza mi per non come della del molto piu sono le cosa dopo fare ho ha a si da persone su alla dellanca mamma vorrei ginocchio anca gamba madre papa padre zia nonna al nel nella dal dalla dei delle ma se ci suo sua lei lui devo devono essere stato anche ancora quando operazione notte anni guidare grazie chi qual quale quali quanto quanti quante dove perche vuol dire significa protesi morire uccidermi suicidarmi penso questo questa questi queste numeri cifre credo marito moglie andare miei mie scale dormire sangue"],
+  ["de", "German", "der die das und ich will kann mein meine eine ein mit ohne nicht wieder zu ist wie im nach mochte auf fur den dem bitte mir beim meinem meinen was von menschen knie hufte bein mutter vater oma er es sich hat habe bin war seit wenn aber oder noch nur auch so dass zum zur bei um an soll uber operation nacht jahre wir wer diese dieser dieses darf wann danke warum wieso welche welcher welches wo bedeutet heisst prothese sind stimmen stimmt zahlen glaube frau mann gehen blut", /ß/],
+  ["pl", "Polish", "ja chce moge moj moja moje nie na do z i w sie jest jak bez po aby zeby znowu mam co prosze mi czy osob kolano biodro noga mama tata babcia ze tak juz ale lub od dla mnie jestem jestesmy ona on ma byc tylko bardzo przez kiedy operacja operacji kolana biodra chcialabym chcialbym lat warto dziekuje znaczy kto ile dlaczego gdzie jaki jaka jakie czym proteza zona maz krew krwi", /[łżźśćńąę]/i],
+  ["ro", "Romanian", "vreau pot sa si nu mea meu cu fara din la este cum dupa mai o un pe ma mi imi ce a de se am are e mama tata oameni genunchi genunchiul sold soldul picior sunt sau dar ca pentru as fi putea cand foarte operatie operatia noaptea ani isi il ei lui cine unde cati cate inseamna proteza aceste acestea astea asta cred cifrele sotia sotul merg dorm bicicleta baston mamei sange", /[ășț]/i],
+  ["tr", "Turkish", "ve bir istiyorum benim icin ile cok nasil sonra ama bu degil yapmak tekrar kisi kisiden diz dizim kalca bacak annem babam da mi gibi daha en ne ben var yok kadar gece ameliyat ameliyattan oldu olmak yeniden once beni su demek nedir neden kim nerede hangi kac protez karim esim kocam ameliyatta ameliyattan ameliyati ameliyat baston kan geldi diye", /[ğıİ]/],
   ["nl", "Dutch", "de het een ik wil kan mijn en met zonder niet weer te is hoe na voor op"],
   ["cy", "Welsh", "y yr yn i fy dw eisiau gallu a ac ar o sut mae ddim eto"],
 ].map(([code, name, words, letters]) => ({ code, name, small: new Set(words.split(" ")), letters }));
@@ -51,6 +51,14 @@ const DOINGS = Object.fromEntries(Object.entries({
 // Our page puts "New hip:" in front of what somebody wrote. That says nothing about their language.
 const LABEL = /^new (?:hip|knee)(?:, [^:]*)?: /i;
 
+// The languages with our letters, the likeliest first, with how much speaks for each in a text.
+function byWords(typed) {
+  const words = new Set(fold(typed).text.split(" "));
+  return WORDS
+    .map(({ code, name, small, letters }) => ({ code, name, hits: [...words].reduce((sum, word) => sum + (small.has(word) ? 1 : DOINGS[code]?.has(word) ? LETTERS_COUNT : 0), letters?.test(typed) ? LETTERS_COUNT : 0) }))
+    .sort((one, other) => other.hits - one.hits);
+}
+
 // The languages a text may be in, the likeliest first, with how much speaks for each.
 const ranking = remembering((text) => {
   const typed = text.replace(LABEL, "");
@@ -63,10 +71,7 @@ const ranking = remembering((text) => {
     const [code, name] = among.find(([, , letter]) => letter.test(typed));
     return [{ code, name, hits: letters }];
   }
-  const words = new Set(fold(typed).text.split(" "));
-  return WORDS
-    .map(({ code, name, small, letters }) => ({ code, name, hits: [...words].reduce((sum, word) => sum + (small.has(word) ? 1 : DOINGS[code]?.has(word) ? LETTERS_COUNT : 0), letters?.test(typed) ? LETTERS_COUNT : 0) }))
-    .sort((one, other) => other.hits - one.hits);
+  return byWords(typed);
 });
 
 /** { code, name } such as { code: "es", name: "Spanish" }, or null when it is not clear. */
@@ -91,6 +96,34 @@ export function languagesOf(text) {
 export function likeliestOf(text) {
   const ranked = ranking(String(text ?? "")), most = ranked[0]?.hits;
   return most ? ranked.filter(({ hits }) => hits === most).map(({ code }) => code) : [];
+}
+
+const CLAUSE_ENDS = /(?<=[.!?…])\s+|(?<=\p{L}{3}[.!?…]+)(?=\p{L})|[\n,;:()"“”„«»、，；：。！？「」『』]+|\s[-–—]+\s|[–—]/u;
+const IN_A_ROW = 5; // words
+const inRows = (words) => words.slice(IN_A_ROW - 1).map((_, i) => words.slice(i, i + IN_A_ROW).join(" "));
+
+/**
+ * The codes of the languages that only a part of a text is in: ["es"] for "I want to walk again. My mum says: me duele el
+ * pecho". A clause counts, or a few words in a row in it, where another language has more to say for itself than English and
+ * the language of the whole. Another script counts however little there is of it.
+ *
+ * :param isStrange: (words, hits) => whether some words are hardly English, though another language has no more to say for
+ *                   itself. hits: how much that is. Then they may be in any that has as much: "No reacciona", "Kanama durmuyor"
+ */
+export function languagesWithin(text, isStrange = () => false) {
+  const own = ["en", languageOf(text)?.code], found = new Set();
+  for (const clause of String(text ?? "").replace(LABEL, "").split(CLAUSE_ENDS)) {
+    const [script] = SCRIPTS.find(([, , signs]) => clause.search(signs) >= 0) ?? [];
+    const parts = [clause, ...inRows(clause.split(/\s+/).filter(Boolean))].map((part) => {
+      const ranked = byWords(part), [{ hits: most }] = ranked, { hits: known } = ranked.find(({ code }) => own.includes(code));
+      return { part, ranked, most, ahead: most - known };
+    });
+    const least = parts.reduce((one, other) => (other.ahead > one.ahead ? other : one)); // the least English of them
+    const strange = least.ahead ? least : parts.find(({ part, most }) => isStrange(part, most));
+    const may = strange?.ranked.filter(({ hits }) => (strange.ahead ? hits > 0 && hits >= strange.most - 1 : hits === strange.most)) ?? [];
+    for (const code of [script, ...may.map((one) => one.code)]) if (code && !own.includes(code)) found.add(code);
+  }
+  return [...found];
 }
 
 const NAMES = new Map([...SCRIPTS, ...ARABIC, ...CYRILLIC, ...WORDS.map(({ code, name }) => [code, name])].map(([code, name]) => [code, { code, name }]));
