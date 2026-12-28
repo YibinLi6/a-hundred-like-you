@@ -653,8 +653,9 @@ on the main site belongs in the site map.
 
 Then it empties the lines of our scripts and styles that are nothing but a comment (`tools/comments.mjs`): about a
 sixth of their weight. It also leaves out the space that a script's lines begin with. No line moves, so an error on a
-page points to the right line here. The runtime stays as the organisers wrote it, and the kit, "Check our work" and
-`count/compare.js`, to which it links, stay as we wrote them, because we ask visitors to read them.
+page points to the right line here. The runtime stays as the organisers wrote it, and the kit, "Check our work" and the
+two files to which it links, `count/compare.js` and `js/pulled.js`, stay as we wrote them, because we ask visitors to
+read them.
 
 Then it names in every page the files that its scripts import (`tools/preload.mjs`), so that a browser
 fetches them all at once instead of learning of them one after the other. The main page keeps most of
@@ -732,6 +733,34 @@ agents.log                         // every message to an AI or another website:
 On the main site `agents.offers`, `agents.ask(ids)`, `agents.decline(ids)` and `agents.askedBack` come on top, as above. And
 nobody waits long for a machine there: when our free AI has not found the goals after 5 seconds and the page's
 own words are sure of one, the page goes on with those and says so. The visitor's own AI gets 12.
+
+## What can fail
+
+"Check our work" has four plugs to pull (`sites/main/check/#plug`). They lead to `/?pulled=ai`, `/?pulled=recovery`,
+`/?pulled=north-east` and `/?pulled=nonsense`: the real page, where `sites/main/js/pulled.js` makes every request from this
+tab to that one place fail. Nothing that answers the visitor knows that it is a test. A line at the top says so, on paper and
+in copied words, too, and such a visit is kept apart from the usual one. Only a call for help stands without the line.
+
+| What fails | What the page does then | The test that plays it |
+| --- | --- | --- |
+| our free AI can't be reached | looks for the words it knows, says so, and asks the visitor to check. The figure, both desks and the sheet are there without an AI. The button at the top says "AI guide: off" until an AI has answered again | `tests/page/parts/pulled.mjs`, `without-ai.mjs`, `guide.mjs` |
+| its share for the day is used up | the same, and says when the next share begins | `tests/page/parts/guide.mjs`, `setup.mjs` |
+| it is slow | goes on after 5 seconds with its own words, if they are sure of a goal. An AI of the visitor's own has 12 | `tests/agents/browser.test.mjs` |
+| it falls silent | gives up after 20 seconds, or longer while it thinks aloud, and answers without it | `tests/agents/silent.test.mjs` |
+| it makes up a figure or gives advice | crosses the figure out, and says something of its own instead of the advice | `tests/page/parts/pulled.mjs`, `tests/guard/`, `tests/hostile/ai.test.mjs` |
+| it writes broken JSON or half a tool call | reads what can be read, and never makes up the rest. Otherwise it goes by its own words | `tests/agents/repair.test.mjs`, `tests/page/parts/pulled.mjs` |
+| somebody has chest pain, and there is no AI | our own code hears the words that it knows, and shows whom to call | `tests/page/parts/pulled.mjs`, `tests/agents/urgent.test.mjs` |
+| the recovery or evidence desk can't be reached | brings what the other one sent, and says which one did not answer | `tests/page/parts/pulled.mjs`, `offers.mjs`, `down.mjs` |
+| it hangs | waits up to 12 seconds for its agent, then asks it without an AI, over its bridge. If nobody is there for ten seconds, the same as above | `tests/agents/offers-without-ai.test.mjs` |
+| another team's website hangs, is broken, or never comes to an end | gives its agents 8 seconds to load and 8 to answer, and Sow Clock 5 for its list. Then it says who did not answer, and the rest stands | `tests/agents/neighbours.test.mjs`, `tests/hostile/sow-clock.test.mjs` |
+| it answers with something else than it should | shows only what fits its trade, under its name | `tests/hostile/words.test.mjs`, `sow-clock.test.mjs` |
+| a region can't be reached | counts without it, and names it beside the figure | `tests/page/parts/pulled.mjs`, `down.mjs` |
+| it hangs | gives it 8 seconds, then counts without it | `tests/count/browser.test.mjs`, `count.test.mjs` |
+| it sends something else than its table, or one changed byte | leaves it out, and names the desk if it can | `tests/count/count.test.mjs` |
+| its sum makes no sense, or doesn't fit the others | leaves it out, and says what doesn't fit | `tests/hostile/desk.test.mjs`, `tests/count/compare.test.mjs`, `tests/page/parts/down.mjs` |
+| no region can be reached | shows no figure, says so, and asks again when told to | `tests/page/parts/down.mjs` |
+| we put new files online while a page is open | notices that they don't fit, reads the list again and goes on | `tests/count/edition.test.mjs`, `tests/page/parts/down.mjs` |
+| a file of the page itself doesn't come | says so without it, and offers to load again. The visitor's words are kept | `tests/page/parts/trouble-older.mjs`, `trouble-network.mjs` |
 
 ## Security rules
 

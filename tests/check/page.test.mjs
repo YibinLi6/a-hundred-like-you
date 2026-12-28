@@ -16,11 +16,11 @@ const shared = (name) => readJson(inRoot("shared", "catalogue", `${name}.json`))
 const [facts, catalogue] = await Promise.all(["facts", "catalogue"].map(shared));
 const cards = await readJson(inRoot("sites", "evidence", "cards.json"));
 const PHONE = { width: 390, height: 844, hasTouch: true, isMobile: true };
-const SECTIONS = ["together", "change", "count", "hospital", "lie", "tap"];
-/** The six experiments, and the pictures of what a public file has to leave out. */
+const SECTIONS = ["together", "change", "count", "hospital", "lie", "tap", "plug"];
+/** The seven experiments, and the pictures of what a public file has to leave out. */
 const POSTERS = SECTIONS.length + 1;
 
-/** Opens the page and waits until all six experiments and the reading part are there. */
+/** Opens the page and waits until all seven experiments and the reading part are there. */
 async function open(t, options) {
   const page = await openPage(t, world.site, options);
   await page.waitForFunction(() =>
@@ -32,6 +32,7 @@ async function open(t, options) {
       "#hospital [data-lie]:not(.soon)",
       "#lie [data-counted]:not([hidden])",
       "#tap [data-ask]:not(.soon)",
+      "#plug svg",
       "[data-faults] dt",
       "[data-five] *",
     ].every((selector) => document.querySelector(selector)),
@@ -100,7 +101,7 @@ test("while the page opens nothing speaks by itself", { skip }, async (t) => {
   assert.deepEqual(spoken, []);
 });
 
-/** Uses all six experiments, so that everything they can show is on the page. */
+/** Uses every experiment that has something to use on this page, so that everything they can show is on the page. */
 async function useEverything(page) {
   await page.click("#together [data-more]");
   await untilText(page, "#together [data-aloud]", "11 of 12 desks");
@@ -218,7 +219,7 @@ test("on the size we film, every experiment and the pictures are one full screen
   }
 });
 
-test("a press before the page has its scripts counts, and one in every experiment", { skip }, async (t) => {
+test("a press before the scripts are there counts, in every experiment with a button", { skip }, async (t) => {
   const { before, letGo } = holdBack("**/check/js/main.js");
   const page = await openPage(t, world.site, { before, until: "commit" });
   const buttons = [
@@ -277,7 +278,7 @@ for (const [name, size] of [
   ["a phone", PHONE],
 ]) {
   test(`a link to one part leads there on ${name}, although the parts above it still grow`, { skip }, async (t) => {
-    for (const id of ["blank", "change", "count", "hospital", "lie", "tap", "read", "left-out"]) {
+    for (const id of ["blank", "change", "count", "hospital", "lie", "tap", "plug", "read", "left-out"]) {
       const page = await open(t, { hash: `#${id}`, folded: true, ...size });
       await page.waitForTimeout(500);
       assert.ok(Math.abs(await page.locator(`#${id}`).evaluate((part) => part.getBoundingClientRect().top)) <= 1, id);
@@ -304,9 +305,13 @@ test("the links to our source code appear as soon as its address is published", 
     "blob/HEAD/tests/kit/python.test.mjs",
     ...["unseen-year.md", "unseen_year.py", "results/unseen_year.json"].map((file) => `commits/HEAD/research/${file}`),
     "tree/HEAD/research",
+    "blob/HEAD/docs/ARCHITECTURE.md#what-can-fail",
   ];
   for (const file of files)
-    await assert.doesNotReject(stat(inRoot(...file.split("/").slice(2))), `${file} is not in our source code`);
+    await assert.doesNotReject(
+      stat(inRoot(...file.split("#")[0].split("/").slice(2))),
+      `${file} is not in our source code`,
+    );
   assert.deepEqual(await linksWith(undefined), Array(files.length + 1).fill("hidden"));
   const source = "https://example.org/somebody/a-hundred-like-you";
   assert.deepEqual(

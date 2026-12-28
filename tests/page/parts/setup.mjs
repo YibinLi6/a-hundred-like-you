@@ -245,6 +245,7 @@ export function setup(world) {
     await write(page, words);
     await page.keyboard.press("Enter");
     assert.match(await caption(page), /Our free AI allowance for today is used up\./);
+    assert.equal(await textOf(page, "#ai"), "AI guide: off");
     await page.locator("#guide .more-ways").getByRole("button", { name: "AI settings" }).click();
     await page.locator(FREE).filter({ hasText: "is used up" }).waitFor();
     assert.match(

@@ -27,6 +27,7 @@ const sentences = {
   "How it works": "Cómo funciona",
   "Set up the AI guide": "Configurar la IA",
   "AI guide: on": "IA activada",
+  "AI guide: off": "IA apagada", // not read yet
   "Load it again": "Volver a cargarla",
   "If this page looks bare, some of its parts did not come. {1}": "Si esta página se ve incompleta, es que no han llegado todas sus partes. {1}", // not read yet
   "Thinking about a new hip or knee?": "¿Está pensando en una prótesis de cadera o de rodilla?",
@@ -1434,6 +1435,7 @@ const sentences = {
   "Our free AI": "Nuestra IA gratuita", // not read yet
   "It runs on our account and costs you nothing.": "Funciona con nuestra cuenta y a usted no le cuesta nada.", // not read yet
   "This one is on now.": "Esta opción está activada ahora.",
+  "It gives no answer just now.": "Ahora mismo no responde.", // not read yet
   "It is used up for today.": "Por hoy se ha agotado.",
   "Use it": "Usarla", // not read yet
   "The AI guide is on, with our free allowance.": "La guía con IA está activada, con nuestro cupo gratuito.",

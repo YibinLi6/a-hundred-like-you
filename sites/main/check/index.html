@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <title>Check our work: A Hundred Like You</title>
-<meta name="description" content="Six things you can try yourself, on the real files, to see whether the numbers on A Hundred Like You are right.">
+<meta name="description" content="Seven things you can try yourself, on the real files, to see whether the numbers on A Hundred Like You are right.">
 <meta name="theme-color" content="#1C2A5E">
 <meta property="og:site_name" content="A Hundred Like You">
 <meta property="og:type" content="website">
 <meta property="og:url" content="./">
 <meta property="og:title" content="Check our work">
-<meta property="og:description" content="Six things you can try yourself, on the real files, to see whether the numbers on A Hundred Like You are right.">
+<meta property="og:description" content="Seven things you can try yourself, on the real files, to see whether the numbers on A Hundred Like You are right.">
 <meta property="og:image" content="card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -30,6 +30,7 @@
 <link rel="stylesheet" href="css/hospital.css">
 <link rel="stylesheet" href="css/lie.css">
 <link rel="stylesheet" href="css/tap.css">
+<link rel="stylesheet" href="css/plug.css">
 <link rel="stylesheet" href="css/reading.css">
 <script type="module" src="js/main.js"></script>
 </head>
@@ -41,7 +42,7 @@
   <section class="try together" id="together" aria-labelledby="together-title">
     <header class="top">
       <span><a class="home" href="../"><img src="../ui/icon.svg" alt="A Hundred Like You" width="32" height="32"></a> Check our work</span>
-      <span>Step 1 of 6</span>
+      <span>Step 1 of 7</span>
       <a href="#blank">Next<span class="ears">: what the public file has to leave out</span></a>
     </header>
     <h1 class="t-title" id="together-title" tabindex="-1">Too few alone,<br>enough together.</h1>
@@ -169,7 +170,7 @@
   <section class="try change" id="change" aria-labelledby="change-title">
     <header class="top">
       <span>Check our work</span>
-      <span>Step 2 of 6</span>
+      <span>Step 2 of 7</span>
       <a href="#count">Next<span class="ears">: count it yourself</span></a>
     </header>
     <h2 class="t-title" id="change-title" tabindex="-1">Change<br>one number.</h2>
@@ -228,7 +229,7 @@
   <section class="try count" id="count" aria-labelledby="count-title">
     <header class="top">
       <span>Check our work</span>
-      <span>Step 3 of 6</span>
+      <span>Step 3 of 7</span>
       <a href="#hospital">Next<span class="ears">: let a hospital lie</span></a>
     </header>
     <h2 class="t-title" id="count-title" tabindex="-1">Count it<br>yourself.</h2>
@@ -276,7 +277,7 @@
   <section class="try hospital" id="hospital" aria-labelledby="hospital-title">
     <header class="top">
       <span>Check our work</span>
-      <span>Step 4 of 6</span>
+      <span>Step 4 of 7</span>
       <a href="#lie">Next<span class="ears">: make the AI lie</span></a>
     </header>
     <h2 class="t-title" id="hospital-title" tabindex="-1">Let a<br>hospital lie.</h2>
@@ -323,7 +324,7 @@
   <section class="try lie" id="lie" aria-labelledby="lie-title">
     <header class="top">
       <span>Check our work</span>
-      <span>Step 5 of 6</span>
+      <span>Step 5 of 7</span>
       <a href="#tap">Next<span class="ears">: see what a tap sends</span></a>
     </header>
     <h2 class="t-title" id="lie-title" tabindex="-1">Make the<br>AI lie.</h2>
@@ -383,8 +384,8 @@
   <section class="try tap" id="tap" aria-labelledby="tap-title">
     <header class="top">
       <span>Check our work</span>
-      <span>Step 6 of 6</span>
-      <a href="#read">Next<span class="ears">: how good are the figures?</span></a>
+      <span>Step 6 of 7</span>
+      <a href="#plug">Next<span class="ears">: pull a plug</span></a>
     </header>
     <h2 class="t-title" id="tap-title" tabindex="-1">See what<br>a tap sends.</h2>
     <div class="do">
@@ -416,6 +417,59 @@
           <div><dt>Go offline</dt><dd>Turn off your internet, then tap. The figure still changes.</dd></div>
           <div><dt>Look yourself</dt><dd>Open your browser's developer tools, choose Network, and tap. When you ask the evidence desk, you will see more lines than our one. They are the files of its answering page, which runs hidden inside this one, and they are the same for everybody.</dd></div>
           <div><dt>What does leave</dt><dd>On the <a href="../">main page</a>, what you type to the guide and the goals on your list, because an AI reads them. Which goals you look at, which hospital you choose and which language you read, because the page then fetches the files for them. And the questions that you let the guide ask other websites. What you tap about yourself is in none of these.</dd></div>
+        </dl>
+      </div>
+    </details>
+  </div>
+
+  <section class="try plug" id="plug" aria-labelledby="plug-title">
+    <header class="top">
+      <span>Check our work</span>
+      <span>Step 7 of 7</span>
+      <a href="#read">Next<span class="ears">: how good are the figures?</span></a>
+    </header>
+    <h2 class="t-title" id="plug-title" tabindex="-1">Pull a plug.</h2>
+    <div class="do">
+      <p class="t-text">Each button opens the real page with one thing cut off, only for you. A line at the top says so, and one tap there puts it back.</p>
+    </div>
+    <ul class="plugs">
+      <li>
+        <div data-plug="ai"></div>
+        <a class="btn" href="../?pulled=ai">Unplug the AI</a>
+        <p>The page looks for key words in what you write. You still get your figure.</p>
+      </li>
+      <li>
+        <div data-plug="recovery"></div>
+        <a class="btn" href="../?pulled=recovery">Unplug a website</a>
+        <p>Write that you live alone, and let the page ask two websites. It tells you which one is silent.</p>
+      </li>
+      <li>
+        <div data-plug="north-east"></div>
+        <a class="btn" href="../?pulled=north-east">Unplug twelve hospitals</a>
+        <p>That is all of the North East. The others still count, and the page says who is left out.</p>
+      </li>
+      <li>
+        <div data-plug="nonsense"></div>
+        <a class="btn" href="../?pulled=nonsense">Plug in a bad AI</a>
+        <p>It writes nonsense. See if any gets past the page. “Who was asked” shows what it wrote.</p>
+      </li>
+    </ul>
+    <p class="note"><b>An emergency needs no AI.</b> Write that you have chest pain, and the page tells you whom to call, whatever is unplugged.</p>
+  </section>
+
+  <div class="folds">
+    <details class="fold" id="plug-check">
+      <summary><h2 id="plug-check-title">What is really cut off</h2></summary>
+      <div class="below">
+        <div class="tell">
+          <p class="t-text">Every request from this tab to that one place fails at once, as if its cable were out. Nobody else notices, and what you do there stays apart from any visit that you have begun here.</p>
+          <p class="t-text">The rest of the page doesn't know that this is a test. What it does then, it would also do on a bad day.</p>
+          <p><a href="../js/pulled.js">The file that pulls the plug</a><span hidden><br><a data-source="/blob/HEAD/docs/ARCHITECTURE.md#what-can-fail">What else can fail, and what the page does then</a></span></p>
+        </div>
+        <dl class="what">
+          <div><dt>Look yourself</dt><dd>Open your browser's developer tools, choose Network, and go through the visit. Nothing goes to the place that you unplugged.</dd></div>
+          <div><dt>The bad AI</dt><dd>It isn't one. The same file plays it, and says four things in turn: an invented figure, advice, half a list and half an order to the page. No real AI is asked.</dd></div>
+          <div><dt>On paper</dt><dd>If you print such a page or copy its words, they say that it was a test.</dd></div>
         </dl>
       </div>
     </details>

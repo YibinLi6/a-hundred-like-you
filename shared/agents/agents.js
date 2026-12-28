@@ -3,7 +3,7 @@
 //
 //   const agents = new Agents({ base, actions, guardData });       // all it can take: site-options.js
 //   agents.askVisitor = async ({ kind, site, request, signal }) => "allow" | "decline" | "another";
-//   agents.on("step" | "ask-partner" | "sent" | "partner-reply" | "said" | "heard" | "answered" | "error" | "relay" | "change", fn);
+//   agents.on("step" | "ask-partner" | "sent" | "partner-reply" | "said" | "heard" | "answered" | "error" | "relay" | "out" | "change", fn);
 //   await agents.start();
 //   const turn = await agents.send(text, { onCaption(parts, { final }) {} });
 //   const turn = await agents.askSites([{ tool, host, request }], { onCaption }); // after a yes from the visitor
@@ -54,6 +54,7 @@ export class Agents extends Emitter {
   #plainFailure;
   #said = new Transcript((line) => this.emit("said", line));
   #isStarted = false;
+  #isSilent = false; // whether the last try to get an answer out of an AI has failed
   #turn = null; // the message under way: see turn.js
   #next = null; // the one that waits until the one before it, which is stopped, has ended
   #language = null;
@@ -65,7 +66,10 @@ export class Agents extends Emitter {
     /** Asked before anything goes to another site. Without a page to ask, nothing goes. */
     this.askVisitor = async () => "decline";
     /** The AI settings: providers(), save(), forget(), models(), connectOtari(), connectOpenRouter(). */
-    this.keys = new Setup(() => this.#network.open());
+    this.keys = new Setup(() => {
+      this.#isSilent = false; // another AI, and nobody has tried it yet
+      return this.#network.open();
+    });
     ({
       log: this.#log,
       share: this.#share,
@@ -86,6 +90,11 @@ export class Agents extends Emitter {
       askVisitor: (question) => this.askVisitor(question),
       aside: (question) => this.aside(question),
       emit: (name, detail) => this.emit(name, detail),
+      hasAnswered: (isIt) => {
+        if (this.#isSilent === !isIt) return;
+        this.#isSilent = !isIt;
+        this.emit("out", { isOut: this.isOut });
+      },
     }));
   }
 
@@ -109,6 +118,12 @@ export class Agents extends Emitter {
   /** Whether the day's share of the site's free AI is used up, as far as our relay has said. */
   get isUsedUp() {
     return this.#share.isUsedUp;
+  }
+
+  /** Whether there is an AI that gives no answer: the last try has failed, or the day's share is used up. */
+  get isOut() {
+    if (this.keys.current) return this.#isSilent;
+    return !this.off && (this.isUsedUp || (this.mode === "free" && this.#isSilent));
   }
 
   /** Whether the visitor wants no AI at all. A site can have a switch for that. */

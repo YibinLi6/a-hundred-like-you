@@ -18,6 +18,7 @@ import { load } from "./load.js";
 import { OwnCount } from "./own-count.js";
 import { Partners } from "./partners.js";
 import { keepPlace } from "./place.js";
+import { plugs } from "./plugs.js";
 import { fails } from "./press.js";
 import { Published, SITE } from "./published.js";
 import { drawModels, MODELS, reading } from "./reading.js";
@@ -77,6 +78,7 @@ const numbers = load("check/numbers.json");
 const facts = load("catalogue/facts.json");
 
 two(find("[data-two]"));
+plugs(find("#plug"));
 
 start("#together [data-status]", async () => {
   const published = await Published.open();

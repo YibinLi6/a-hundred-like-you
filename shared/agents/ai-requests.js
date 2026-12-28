@@ -38,6 +38,8 @@ export class AiRequests {
    * isPartner(host)     whether somebody else's website is there
    * failureOf(error)    what went wrong, for the visitor
    * tell.answered()     an AI has answered
+   * tell.hasAnswered(isIt)   the same for what the visitor waits for, also when it has failed. That the listener is there
+   *                     helps nobody who gets no answer
    * tell.relay(state, message)   our relay has said why its AI doesn't answer
    */
   constructor({ log, keys, share, isPartner, failureOf, tell }) {
@@ -98,6 +100,8 @@ export class AiRequests {
     });
     const started = performance.now(),
       timed = () => Math.round(performance.now() - started);
+    const isWaitedFor = !job && !call.aside,
+      stops = [call.signal, turn?.abort.signal, stopped, within];
     const isEnough = (written, text) => {
       if (!quiet) call.onContentDelta?.(text);
       if (brief && !isCall(written) && isFull(plainText(written), turn?.words, brief)) return "The caption is whole";
@@ -106,11 +110,12 @@ export class AiRequests {
     };
     try {
       const reply = await readUntil(llm, { ...call, messages, tools }, isEnough, {
-        stops: [call.signal, turn?.abort.signal, stopped, within],
+        stops,
         silence: patienceWith(own).silence,
       });
       entry.ms = timed();
       this.#checkRoute(call.parentSpan, reply, turn);
+      if (isWaitedFor) this.#tell.hasAnswered(true);
       const repaired = repairReply(reply, tools);
       entry.reply = {
         text: reply.content,
@@ -121,6 +126,9 @@ export class AiRequests {
       return repaired;
     } catch (error) {
       entry.ms ??= timed();
+      // Whoever ends a request says nothing about the AI. A notice of our relay does, and it ends the turn itself.
+      const isEnded = stops.some((signal) => signal?.aborted);
+      if (isWaitedFor && (error instanceof PlainFailure || !isEnded)) this.#tell.hasAnswered(false);
       return this.#giveUp(error, { entry, turn, stopped, within });
     }
   }

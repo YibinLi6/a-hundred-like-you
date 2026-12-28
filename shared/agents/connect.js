@@ -31,6 +31,7 @@ import { Wording } from "./wording.js";
  *     askVisitor(question)     "allow", "decline" or "another"
  *     aside(question)          one call to the AI beside the conversation: see aside.js
  *     emit(name, detail)
+ *     hasAnswered(isIt)        whether the AI has given an answer, or failed
  */
 export function connect(options, page) {
   const { keys, turn, mode, emit } = page;
@@ -69,6 +70,7 @@ export function connect(options, page) {
     failureOf,
     tell: {
       answered: () => emit("answered", {}),
+      hasAnswered: page.hasAnswered,
       relay: (state, message) => emit("relay", { state, message, mode: mode() }),
     },
   });
