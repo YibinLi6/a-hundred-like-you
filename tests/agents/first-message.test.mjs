@@ -120,7 +120,7 @@ test("the page only asks them to check it when it found something new", async ()
   const { visit, agents, send } = newVisit();
   assert.equal((await send(words)).text, "Sin IA, he buscado palabras que conozco. Compruébelo.");
   const again = await send(words);
-  assert.match(again.text, /^Aquí no hay IA, /);
+  assert.match(again.text, /^Sin IA, /);
   assert.doesNotMatch(again.text, /Compruébelo/);
   assert.equal(visit.goals.length, 1);
   // The same when an AI failed after its words had already led to a goal.
