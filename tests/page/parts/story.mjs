@@ -94,7 +94,10 @@ export function story(world) {
     for (const told of ["Added up", "tap.", "Said yes", "10,068"])
       assert.ok(!read.includes(told), `an AI was given a line of the story: ${told}`);
 
-    const byGuide = page.locator(`${STORY} .step.by-ai`).last();
+    const byGuide = page
+      .locator(`${STORY} .step.by-ai`)
+      .filter({ hasText: /^\s*Guide, an AI/ })
+      .last();
     await byGuide.locator("summary").press("Enter");
     assert.match(
       await byGuide.locator("pre").innerText(),
