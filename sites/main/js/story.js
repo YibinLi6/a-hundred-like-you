@@ -25,7 +25,7 @@ const isOver = ({ reply, failed }) => Boolean(reply || failed);
  *   { counted }    a figure that was counted for them: { question, share, people, desks, isLikeThem }
  *   { decided }    their yes or no to what the guide offered to ask: see VisitAgents
  *   { allowed }    their yes or no to a request that an AI has written, or that nobody had offered
- *   { back }       that they have answered what a desk asked back about its entry `id`, and whether that `isSent`
+ *   { back }       that they have answered what a desk asked back with its entry `id`: { id, question, isSent }
  */
 export class Story {
   #visit;
@@ -48,8 +48,8 @@ export class Story {
     });
     agents.on("partner-reply", ({ declined, another }) => { if (declined && !another) this.#note({ allowed: false }); });
     agents.on("decided", (decided) => this.#note({ decided }));
-    agents.on("asks-back", ({ entry: { id, asks: { state } } }) => {
-      if (["sent", "yes", "no"].includes(state) && !this.notes.some(({ back }) => back?.id === id)) this.#note({ back: { id, isSent: state === "sent" } });
+    agents.on("asks-back", ({ entry: { id, asks: { question, state } } }) => {
+      if (["sent", "yes", "no"].includes(state) && !this.notes.some(({ back }) => back?.id === id)) this.#note({ back: { id, question, isSent: state === "sent" } });
     });
     visit.on("read", ({ goals, refused, by }) => {
       const known = new Set(this.notes.flatMap(({ read }) => read?.goals.map(({ id }) => id) ?? [])), isNew = ({ id }) => !known.has(id);
@@ -193,7 +193,7 @@ export function storyOf({ notes, transcript, log }) {
       step("you", { did: yes ? "agreed" : "declined", letters: sites.length });
       turn = {};
     },
-    back: ({ isSent }) => step("you", { did: isSent ? "answered back" : "declined" }),
+    back: ({ question, isSent }) => step("you", { did: isSent ? "answered back" : "declined", question }),
     allowed: (yes) => step("you", { did: yes ? "agreed" : "declined", letters: 1 }),
   };
   for (const note of notes) for (const [what, news] of Object.entries(note)) tellers[what]?.(news);

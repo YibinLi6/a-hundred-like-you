@@ -195,7 +195,7 @@ export class VisitAgents extends Agents {
     const theirs = ids.every((id) => this.#offers.has(id)) ? [] : await this.#neighbours.agreed(ids);
     const taken = this.busy ? [] : this.#offers.take(ids);
     const ours = taken.map(({ desk, request }) => ({ tool: desk, host: this.#visit.partners.desk(desk).host, request }));
-    if (ours.length + theirs.length) this.#tellDecision(true, taken, theirs.map(({ host }) => this.#neighbours.siteOf(host)));
+    if (ours.length + theirs.length) this.#tellDecision(true, taken, theirs.map(({ host }) => this.#neighbours.siteOf(host) ?? { kind: "partner", name: host }));
     this.#hasRoom = hasRoom;
     const { unanswered, ...turn } = await this.askSites([...ours, ...theirs], options);
     this.#hasRoom = true;

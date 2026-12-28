@@ -44,6 +44,7 @@
   .hands span { display: block; margin-top: .25rem; font-size: var(--t-small); }
   .step { --column: calc((100cqi - 2 * var(--gap)) / 3); padding-top: 1.25rem; }
   .step::before { content: ""; position: absolute; top: 0; inset-inline: 0; height: 3px; background: var(--floor-line); }
+  .step.from-right::before { inset-inline-end: .75rem; } /* where the words of the other column begin */
   .step.from-left { margin-inline-start: calc(-1 * var(--gap)); padding-inline-start: calc(100% + var(--gap) - var(--column)); }
   .step.from-right { margin-inline-end: calc(-1 * var(--gap)); padding-inline-end: calc(100% + var(--gap) - var(--column)); }
   .step::after { content: ""; position: absolute; top: -.375rem; width: .9rem; height: .9rem; border-radius: 50%; background: var(--floor-accent); }

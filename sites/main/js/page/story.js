@@ -17,6 +17,7 @@ import { DESKS, forWhom } from "./wording.js";
 const WHO = { you: t`You`, ai: t`An AI`, page: t`This page` };
 /** What each of the three does here, whatever happens in a visit. */
 const DOES = { you: t`write, tap and allow`, ai: t`reads and answers`, page: t`checks, counts and crosses out` };
+const NO_AI = t`No AI took part. The page went by the words it knows.`;
 const OURS = { goal_finder: t`Goal finder`, sheet_writer: t`Sheet writer`, guide: t`Guide` };
 /** Whom our guide can ask, by the names of its tools. */
 const ASKS = { ...DESKS, my_hospital_desk: t`the desk for your hospital`, goal_finder: t`the goal finder`, sheet_writer: t`the sheet writer` };
@@ -43,7 +44,7 @@ function saidByYou(act) {
       answered > 0 && t`No AI has read the answers. They stayed on this page.`,
     );
     case "agreed": return line(letters === 1 ? t`Said yes to the letter.` : letters === 2 ? t`Said yes to both letters.` : t`Said yes to ${letters} letters.`);
-    case "answered back": return line(t`Answered that. Only those words went out.`);
+    case "answered back": return line(t`Answered “${t(QUESTIONS[act.question].asks)}” Only the answer went out.`);
     default: return line(t`Said no. Nothing was sent.`);
   }
 }
@@ -65,7 +66,7 @@ function doneByAi(act) {
     case "kept back": return line(t`Kept that question back, because you had written “${act.because}”.`);
     case "wrote questions": return line(t`Wrote questions for your appointment.`);
     case "chose": {
-      const whom = tools.filter((name) => !name.startsWith("website_")).map((name) => ASKS[name] ?? t`another team's website`);
+      const whom = tools.filter((name) => !name.startsWith("website_")).map((name) => ASKS[name] ?? t`a website of another team`);
       return line(whom.length ? t`Chose to ask ${list(whom)}.` : t`Chose what this page does next.`);
     }
     case "looked": return inTurn(...brought(act, { some: (cards, all) => t`Brought ${cards} of its ${all} cards.`, none: t`Found no card on this.` }));
@@ -154,13 +155,11 @@ function fileOf({ question }, page) {
     line(t`Adding them up needs no AI. The desks have agents, too, for questions in words.`));
 }
 
-/** What can be opened below a step. */
-function proofOf({ who, acts }, page, card) {
-  const counted = acts.find(({ did }) => did === "counted");
-  return [
-    ...acts.filter(({ entry }) => entry).map((act) => (who === "ai" && act.did !== "looked" ? wordForWord(act, page, card) : exchangeWith(act, page))),
-    counted && fileOf(counted, page),
-  ];
+/** What can be opened below something that an AI or the page did. Of several figures in a row the last one has the file. */
+function proofOf(act, next, page, card) {
+  if (act.did === "counted") return next?.did !== "counted" && fileOf(act, page);
+  if (!act.entry) return null;
+  return ["looked", "asked"].includes(act.did) ? exchangeWith(act, page) : wordForWord(act, page, card);
 }
 
 /** Who it was. Whoever listens hears that first, in every step. */
@@ -173,10 +172,11 @@ function nameOf({ who, agent, site, ms }) {
 function stepOf(page, step, card) {
   const { who, acts, site } = step;
   const says = { you: saidByYou, ai: doneByAi, page: (act, i) => doneByPage(act, page, acts[i - 1]) }[who];
+  const proofs = acts.map((act, i) => proofOf(act, acts[i + 1], page, card));
   return el("li", { class: `step by-${who}` },
     who === "ai" && (site ? taker({ who: CLERKS[site.whose], ...(site.whose === "partner" && { desk: null }) }) : giver()),
-    el("div", {}, nameOf(step), who === "you" ? el("div", { class: "note" }, acts.map(says)) : acts.map(says)),
-    proofOf(step, page, card));
+    el("div", {}, nameOf(step), who === "you" ? el("div", { class: "note" }, acts.map(says)) : who === "ai" ? acts.map(says) : acts.map((act, i) => [says(act, i), proofs[i]])),
+    who === "ai" && proofs);
 }
 
 /**
@@ -223,8 +223,8 @@ export async function drawStory(page, { card }) {
   if (steps.length > from) parts.push(listOf(steps.slice(from)));
   return el("div", { class: "story rule" },
     el("h3", { class: "t-sub" }, t`Who did what`),
-    el("div", { class: "hands", "aria-hidden": "true" }, Object.keys(WHO).map((who) => el("p", {}, el("b", { class: "t-say" }, WHO[who]), el("span", {}, DOES[who])))),
-    !hasAi && el("p", { class: "no-ai" }, t`No AI took part. The page went by the words it knows.`),
+    el("div", { class: "hands", "aria-hidden": "true" }, Object.keys(WHO).map((who) => el("p", {}, el("b", { class: "t-say" }, WHO[who]), el("span", {}, who === "ai" && !hasAi ? NO_AI : DOES[who])))),
+    !hasAi && el("p", { class: "no-ai ears-wide" }, NO_AI),
     parts);
 }
 

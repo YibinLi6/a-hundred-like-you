@@ -97,6 +97,16 @@ test("without an AI the story holds, and no step says that one took part", async
   assert.ok(!told.hasAi);
 });
 
+test("whoever taps pictures has chosen goals, and one tap after the other is one step", async () => {
+  const { visit, story } = await open();
+  visit.add("knee-kneel");
+  visit.add("knee-night");
+  tapAll(visit);
+  await visit.answer("knee-night");
+  assert.deepEqual(inShort(story.tell()), ["you chose goals, tapped", "page counted"]);
+  assert.deepEqual(acts(story.tell())[0].questions, ["knee-kneel", "knee-night"]);
+});
+
 test("a call that failed is a step, and so is a site that code had to ask after its AI", async () => {
   const { visit, agents, story } = await open("I want to kneel again after my new knee.");
   agents.call("goal_finder", { failed: "The AI did not answer." }, { ms: 9000 });
