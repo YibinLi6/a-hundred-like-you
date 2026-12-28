@@ -28,6 +28,9 @@ function heard(goals, visit) {
   return `${say.whatWasHeard(asked, never.map(({ quote }) => quote))} ${next}`.trim();
 }
 
+// "Tonight I'll take all the pills so that I don't wake up" says "tonight" and "wake up", but nothing of a knee or a hip.
+const isPlainlyAGoal = (visit) => Boolean(visit.finder.jointIn(latestWords(visit))) && findsGoals(visit, { onlyStrong: true });
+
 // What the page is and where its figures come from, for a guide that is asked about that.
 const ABOUT = [
   `This page shows how it went for people who had a first hip or knee replacement paid for by the NHS in England, ${PERIOD}.`,
@@ -61,8 +64,8 @@ export function visitActions(visit, { isCalm = () => false, notice = () => {} } 
     ...PROPOSE_GOALS,
     execute: ({ emergency, also, ...proposal }) => {
       // urgent.js knows many signs, and the goal finder reads every message anyway. If it sees one
-      // more, the page says whom to call. Small models see too many: a plain goal goes first.
-      if (emergency === "yes" && !isCalm() && !findsGoals(visit, { onlyStrong: true })) return { ok: true, report: say().helpNow };
+      // more, the page says whom to call. Small models see too many: a plain goal for a knee or a hip goes first.
+      if (emergency === "yes" && !isCalm() && !isPlainlyAGoal(visit)) return { ok: true, report: say().helpNow };
       notice(also);
       const isTheirs = ({ quote }) => !isOnlyLife(visit.finder, String(quote ?? ""));
       const before = new Set(visit.goals.map((goal) => goal.id));

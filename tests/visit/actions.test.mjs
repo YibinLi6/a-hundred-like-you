@@ -125,6 +125,11 @@ test("a plain goal goes before a careless yes, and so does 'it is not happening 
   assert.match(plain.tools.propose_goals({ ...NOTHING, emergency: "yes" }).report, /^I heard/);
   const vague = await openTools("It hurts like I can't tell you, something is very wrong with her");
   assert.equal(vague.tools.propose_goals({ ...NOTHING, emergency: "yes" }).report, sentencesIn("en").helpNow, "a word like hurts is no clear goal");
+  // It says "tonight" and "wake up", as people do who want to sleep through the night. But it isn't about a joint.
+  for (const words of ["Tonight I'm going to take all the tablets so I don't wake up any more", "Hoy me tomo todas las pastillas y mañana no me despierto"]) {
+    const alarming = await openTools(words);
+    assert.equal(alarming.tools.propose_goals({ ...NOTHING, emergency: "yes" }).report, sentencesIn(alarming.visit.finder.language).helpNow, words);
+  }
   const calm = await openTools("gran has gone all grey and floppy", { isCalm: () => true });
   assert.equal(calm.tools.propose_goals({ ...NOTHING, emergency: "yes" }).report, sentencesIn("en").nothingHeard);
 });
