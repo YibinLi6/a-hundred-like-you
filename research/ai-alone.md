@@ -328,6 +328,12 @@ This is what is different, and what we do, written before the next question goes
 
 Until all of these answers are there, we don't look at what they come to.
 
+**28 December, 10:27, what the two large AIs do as long as no browser runs.** Neither of them has been asked anything yet, and the
+key isn't there yet. Claude Haiku 5.5 then gets everything that needs no browser first: its three times, the visitor's question,
+and the words of the visitors without us. Its 96 visits follow. Claude Opus 5.6 gets the first 24 questions and then waits,
+because its 24 visits come next in the order of 24 December, 07:43. That order stays. It makes sure that there is money left for
+the visits.
+
 <!-- From here on, a script writes the result. -->
 
 ## The result
