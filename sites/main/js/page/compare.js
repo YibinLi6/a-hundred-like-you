@@ -251,11 +251,16 @@ export function compare(page, { draw, toPart }) {
       fill(link, el("span", {}, linkTitle(page, visit.shown(one.id), staged)));
       return hasRows(one) && link;
     },
-    /** Fetches the rows in good time, so that they are there when the answer is. */
-    prepare: () =>
+    /**
+     * Fetches the rows in good time, so that they are there when the answer is. The ages come for everybody. Only who has told
+     * nothing about themselves, or has hardly anybody like them, sees them at once, and the request would tell that.
+     */
+    prepare({ id }) {
+      visit.count.ages(id).catch(() => {});
       load().catch(() => {
         coming = null;
-      }),
+      });
+    },
     draw(all) {
       question = all.question;
       element.hidden = !hasRows(question);

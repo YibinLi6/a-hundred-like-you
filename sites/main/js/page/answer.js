@@ -172,7 +172,7 @@ export function answer(page) {
     const mine = ++run;
     const coming = stage.gather(question, { sex: question.traits.includes("sex") ? visit.tapped("sex") : null });
     const patience = pause(PATIENCE);
-    others.prepare();
+    others.prepare(question);
     if (visit.shown(question.id) && !again) return draw({ isBack: true });
     const desks = visit.count.regions.reduce((all, region) => all + region.desks, 0);
     section.classList.add("asking");

@@ -44,12 +44,12 @@ export function painLine(page) {
   }
 
   function draw(question) {
-    const pain = painOf(visit, question);
+    const pain = painOf(visit, question),
+      isPain = question.id === pain.id || question.kind === "worry";
+    if (!isPain && !tables.has(pain.id)) load(pain.id); // whatever they have tapped, or a request less would tell it
     // Pain has an answer of its own, a worry is about something else, and some have no pain to lose.
-    element.hidden =
-      question.id === pain.id || question.kind === "worry" || visit.tapped(nameOf(pain, "now")) === pain.levels.at(-1);
+    element.hidden = isPain || visit.tapped(nameOf(pain, "now")) === pain.levels.at(-1);
     if (element.hidden) return;
-    if (!tables.has(pain.id)) load(pain.id);
     const { less = null, likeYou } = tables.get(pain.id) ? told(page, pain) : {};
     element.classList.toggle("later", !less); // without a number there is no line, but its room is kept
     // The big number above it may count others, and the switch turns only that one. So the line says whom it counts.

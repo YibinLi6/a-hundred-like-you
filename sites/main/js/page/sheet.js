@@ -10,7 +10,7 @@ import { facts } from "./facts.js";
 import { drawPaper, HUNDREDS } from "./paper.js";
 import { askTheDesks } from "./sheet-desks.js";
 import { fitSheet } from "./sheet-fit.js";
-import { cardsOf, figure, forSurgeon, linesOf, saySheet } from "./sheet-words.js";
+import { cardsOf, figure, forSurgeon, linesOf, NO_PAIN, saySheet } from "./sheet-words.js";
 import { stillStands } from "./still-stands.js";
 import { waysToTake } from "./take.js";
 
@@ -184,7 +184,7 @@ export function sheet(page) {
       ],
     );
     if (english) drawPaper(copy.lastChild, english);
-    studies.draw(cardsOf(on));
+    studies.draw(cardsOf(lines).sort((one, other) => (one.ref < other.ref ? -1 : 1))); // which of them fit on the paper depends on their figures, and CiteGuard may not see that
     desks.draw();
     fill(long, !fits && TOO_LONG);
   }
@@ -207,17 +207,20 @@ export function sheet(page) {
     if (long.textContent && !wasLong) tell(TOO_LONG);
   }
   const putOn = ({ ids }) =>
-    byHand(() => [...on.flatMap((one) => one.ids), ...ids].forEach((id) => visit.addToSheet(id)));
+    byHand(() => {
+      on.flatMap((one) => one.ids).forEach((id) => visit.addToSheet(id, { byPage: true }));
+      ids.forEach((id) => visit.addToSheet(id));
+    });
   const leaveOut = ({ ids }) =>
     byHand(() => {
       const stay = on.flatMap((one) => one.ids).filter((id) => !ids.includes(id));
-      stay.forEach((id) => visit.addToSheet(id));
+      stay.forEach((id) => visit.addToSheet(id, { byPage: true }));
       for (
         let extra = ids;
         extra.length;
         extra = visit.sheet.questions.map(({ id }) => id).filter((id) => !stay.includes(id))
       )
-        extra.forEach((id) => visit.takeOffSheet(id));
+        extra.forEach((id) => visit.takeOffSheet(id, { byPage: !ids.includes(id) }));
     });
 
   /**
@@ -253,25 +256,25 @@ export function sheet(page) {
     if (isLate || !isWhole) tell(isWhole ? t`The numbers are here now.` : MISSING, () => !section.hidden);
   }
 
-  /** The question about pain for their joint. Null for whoever has it as a goal, with a figure of their own, or has no pain to lose. */
+  /** The question about pain for their joint. Null for whoever has it as a goal, with a figure of their own. */
   function painToTell() {
     const id = `${visit.joint}-pain`,
       isGoal = visit.goals.some(({ question, state }) => question === id && state !== "dropped");
-    return !visit.joint || isGoal || visit.tapped(`now:${id}`) === "4" ? null : id;
+    return !visit.joint || isGoal ? null : id;
   }
 
-  /** How that changed for others. It is worked out whenever the sheet is drawn: the joint can be another one since its tables were asked for. */
+  /** How that changed for others, or null for whoever has no pain to lose. It is worked out whenever the sheet is drawn: the joint can be another one since its tables were asked for. */
   function pain() {
     const id = painToTell(),
       now = visit.tapped(`now:${id}`);
-    return tables.has(id) ? visit.count.change(id, now ? { now } : {}) : null;
+    return tables.has(id) && now !== NO_PAIN ? visit.count.change(id, now ? { now } : {}) : null;
   }
 
   /** What the sheet has besides the goals. */
   async function readRest() {
     if (!visit.joint) return;
     known = await facts().catch(() => null);
-    const id = painToTell();
+    const id = painToTell(); // whatever they have tapped: without this request it would show that they have no pain
     if (id)
       await visit.count.table(id, { again: false }).then(
         () => tables.add(id),

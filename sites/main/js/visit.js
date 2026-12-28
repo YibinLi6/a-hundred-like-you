@@ -343,9 +343,9 @@ export class Visit extends Emitter {
   /** Brings it up to date with the page, without AI. */
   draftSheet = () => this.#sheet.layOut();
 
-  /** The visitor puts one of `sheet.more` on it, or takes one of `sheet.questions` off, by its id. */
-  addToSheet = (id) => this.#sheet.add(id);
-  takeOffSheet = (id) => this.#sheet.takeOff(id);
+  /** The visitor puts one of `sheet.more` on it, or takes one of `sheet.questions` off, by its id. `byPage` is for what only has to stay as it is then. */
+  addToSheet = (id, how) => this.#sheet.wish(id, true, how);
+  takeOffSheet = (id, how) => this.#sheet.wish(id, false, how);
 
   /** A card has come for an answer of the visitor's, so its question belongs on it. */
   bringToSheet = (id) => this.#sheet.bring(id);

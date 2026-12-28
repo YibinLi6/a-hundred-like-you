@@ -11,7 +11,7 @@ import { asMe, fromMe, lower, onlyClosest, SAY, short, wentWrong } from "./wordi
 /** The id of the one question that is the page's own: it is about what went wrong for some. */
 export const RISKS = "risks";
 /** The answer that says somebody has no pain now. */
-const NO_PAIN = "4";
+export const NO_PAIN = "4";
 
 /** The goals on the sheet. Those without a number come last. */
 const goalsOf = (visit) =>
