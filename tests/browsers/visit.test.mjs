@@ -126,7 +126,12 @@ async function openWindow(t, { kind, browser }, screen) {
       await work();
       await everythingFits(page, width);
     } catch (error) {
-      throw new Error(`${name}: ${error.message}`, { cause: error });
+      // With the real AI no two visits are alike, so the reason has to say what stood there.
+      const guide = await page
+        .locator("#guide")
+        .innerText({ timeout: 2000 })
+        .catch(() => "nothing");
+      throw new Error(`${name}: ${error.message}\nThe guide said: ${guide.replace(/\s+/g, " ")}`, { cause: error });
     } finally {
       if (options.pictures)
         await takePicture(page, `${kind}-${screen}-${name.replace(/[^\p{L}\p{N}]+/gu, "-")}.png`).catch(console.error); // Windows has no ? in the name of a file
