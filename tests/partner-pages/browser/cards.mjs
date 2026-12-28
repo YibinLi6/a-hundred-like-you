@@ -78,6 +78,16 @@ test("with letters twice as large the strip leaves most of a phone to the page",
   assert.ok(covered < .4, `${Math.round(covered * 100)}% are covered`);
 }, FINGER));
 
+test("in a small window at 400% nothing stays in place but a box that somebody writes in", when, () => visit("the recovery desk", { width: 320, height: 256 }, async (page) => {
+  await page.locator("#guide form").waitFor({ state: "attached" });
+  await page.evaluate(() => scrollTo({ top: 900, behavior: "instant" }));
+  const inSight = (one) => page.locator(one).evaluate((node) => { const { top, bottom } = node.getBoundingClientRect(); return bottom > 0 && top < innerHeight; });
+  assert.deepEqual([await inSight(".at-once"), await inSight("#guide")], [false, false]);
+  await page.locator("#guide textarea").focus();
+  await page.evaluate(() => scrollTo({ top: 900, behavior: "instant" }));
+  assert.equal(await inSight("#guide textarea"), true);
+}));
+
 test("a link to a stage or a card leaves all of its picture in view", when, async () => {
   for (const viewport of [WIDE, TABLET, PHONE]) {
     await visit("the recovery desk", viewport, async (page) => {
