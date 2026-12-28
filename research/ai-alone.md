@@ -346,6 +346,11 @@ down, before any of them was counted. The rules are those that the page of resul
 - gpt-oss 120B names studies with authors, journal and year. We put each of them to the index Europe PMC: first the
   authors, the journal and the year, then the authors with the word kneeling, two years to either side.
 
+**28 December, 12:10, more room for one day, and a browser that works.** From 19:00 today until 19:00 tomorrow, our limit is 24,000
+neurons instead of 15,000. Everything together, with the visitors of our page, still stays below 47,000. The visits of
+[ai-asks-us.md](ai-asks-us.md) no longer have to wait for a restart, and that file says why. So the note of 10:27 about the two
+large AIs matters no more, and their order is that of 24 December.
+
 <!-- From here on, a script writes the result. -->
 
 ## The result

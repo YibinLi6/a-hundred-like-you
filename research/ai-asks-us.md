@@ -285,6 +285,29 @@ stuck is given up after some minutes, and a visit that this cuts short starts ag
 
 None of the 480 messages has been given to any AI yet.
 
+**28 December, 12:10, the visits take place in a Linux on the same computer.** Windows' graphics driver still hangs. But the
+computer has a Linux beside Windows, and a browser there draws without the graphics card. So nobody has to wait for a restart.
+This is different from what it would have been in Windows:
+
+- **The browser** is Chrome for Testing 161 for Linux, and not the Chrome 159 that is installed in Windows. The rehearsals of 23
+  December ran in Windows' Chrome.
+- **It draws in software.** An assistant never sees how a page looks, only its words. But the time until an answer is there may
+  be a little longer, also because the browser shares the computer with our other tests.
+- **Node** is version 24.21 there, and 24.22 in Windows.
+
+Everything else is the same. All files of our network and of the walking group's website were copied from the version that
+counts, 6.2.1. The copy without 2024/25 was built there once more, and we compared it with the one built in Windows, file by
+file. Only the packages with the desks' tables differ, because each copy signs them with keys of its own. For all 96 people the
+new copy counts exactly what it should. Then a stand-in that isn't an AI played the twelve visits of the rehearsal there. Its
+visitors read our reply word for word, and for the visits that we had also played on a computer in a data centre, every request
+and every reply was the same as there.
+
+The visits run in turns of a few minutes, because other tests need the browser, too. A turn ends when no new visitor is let in
+and the last one has the answer. The addresses are the same in every turn. For this one day, from 19:00 today, our limit is
+24,000 neurons instead of 15,000. The visitors of our page still come first.
+
+None of the 480 messages has been given to an AI in a visit yet. Gemma has had 95 of them without us.
+
 <!-- From here on, a script writes the result. -->
 
 <!-- Here the result ends. -->
