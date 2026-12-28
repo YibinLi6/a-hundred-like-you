@@ -91,9 +91,12 @@ const JOINED = /^(?:and|but|so|or|then|because|as|if|when|y|et|und|e|ma|i|si|ve|
 /** A quote that begins where its clause does. When that has no room on a card, the first word goes at least. */
 export function fromItsStart(quote, text) {
   if (!quote || !MID_PHRASE.test(fold(quote).text)) return quote;
-  const exact = findExact(quote, text), clause = exact && clauseAt(text, exact.start);
+  const exact = findExact(quote, text), own = exact && clauseAt(text, exact.start);
+  // "I skip bowls because of the ache": what comes of it stands before "because", and belongs to it.
+  const isBecause = own?.start === exact?.start && /\bbecause\s+$/i.test(text.slice(0, exact?.start ?? 0));
+  const clause = (isBecause && clauses(text).findLast(({ end }) => end < own.start)) || own;
   const isAtStart = !clause || JOINED.test(fold(text.slice(clause.start, exact.start)).text);
-  const whole = isAtStart ? "" : withoutOpening({ ...clause, text: text.slice(clause.start, Math.max(clause.end, exact.end)) }).text;
+  const whole = isAtStart ? "" : withoutOpening({ ...clause, text: text.slice(clause.start, isBecause ? exact.end : Math.max(clause.end, exact.end)) }).text;
   if (whole && whole.length <= LONG_QUOTE) return whole;
   return !isAtStart || NEVER_FIRST.test(fold(quote).text) ? quote.replace(/^\S*?[\s'’]+/u, "") : quote;
 }

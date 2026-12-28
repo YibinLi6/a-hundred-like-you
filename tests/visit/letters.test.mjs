@@ -24,8 +24,8 @@ const ONLY_TOLD = [
   "I want to get back to my rowing club. I live on my own and the scar took months to close.",
   "I'd love to climb the lighthouse steps with my niece. My tablets make me queasy.",
   "I want to kneel at the altar rail again. My bedroom is on the second floor and I still drive a van.",
-  "What I miss most is kneeling to weed the beans. Will that come back?",
-  "I want to walk my sister's greyhound. Is that realistic?",
+  "What I'd give anything for is weeding my beans on my knees. Could that happen again?",
+  "I want to walk my sister's greyhound. Is it realistic?",
   "Quiero volver a arrodillarme en la iglesia. Vivo sola y duermo mal.",
   "Ich möchte wieder im Garten knien. Ich wohne allein und schlafe schlecht.",
   "我想再跪下来种菜。我一个人住，晚上睡不好。",
@@ -35,7 +35,7 @@ const ONLY_TOLD = [
 const ASKED = [
   ["I want to kneel at the altar rail again. When can I drive my van?", "driving"],
   ["I'd love to go ballroom dancing again, just wondering how soon people get back in the pool", "swimming"],
-  ["I want to climb the lighthouse steps again. What I'd like to know is when I can fly to my son", "flying"],
+  ["I want to climb the lighthouse steps again. What I wonder is when I can fly to my son", "flying"],
   ["Quiero volver a arrodillarme en la iglesia. ¿Cuándo puedo conducir?", "driving"],
   ["Ich möchte wieder im Garten knien. Wann darf ich Auto fahren?", "driving"],
   ["Je voudrais jardiner à genoux. Quand pourrai-je conduire ?", "driving"],
@@ -157,6 +157,7 @@ test("a story brings no figure, and a question does", async () => {
 test("a quote begins where its clause does", () => {
   for (const [text, quote, whole] of [
     ["I had it done in March and there is a lot of stiffness at night", "of stiffness", "there is a lot of stiffness at night"], ["I want to walk to the harbour with my niece", "to the harbour", "walk to the harbour with my niece"],
+    ["I skip bowls because of the ache in my hip.", "of the ache in my hip", "I skip bowls because of the ache in my hip"],
     ["Aches, of the worst kind", "of the worst kind", "the worst kind"], ["With my sister I used to row", "With my sister I used to row", "With my sister I used to row"], ["Estoy harta de dolor cuando ando", "de dolor", "Estoy harta de dolor cuando ando"],
   ]) assert.equal(fromItsStart(quote, text), whole, text);
 });

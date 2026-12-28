@@ -34,7 +34,7 @@ const suffixOf = (id) => id.slice(id.indexOf("-") + 1);
  *   isOfAll      they ask how it went for everyone
  */
 export function figureAsked({ finder, joint, partners, scene }, words) {
-  // Whoever tells their story says much that sounds like it: "It gets better all the time." So there only a question counts.
+  // Whoever tells their story says much that sounds like one: "Every week I walk further." So there only a question counts.
   const asking = ADDING.includes(scene) ? sentencesOf(words).filter((one) => asksIt(one) && !NO_OUTCOME.test(fold(one).text)) : [words];
   if (!asking.length) return null;
   const asked = finder.asksForAFigure(asking.join(" ")) ?? needsAFigure(finder, words), isNext = asked?.how === "andX"; // "And stairs?" While they still tell their goals, that is one more

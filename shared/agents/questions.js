@@ -89,7 +89,7 @@ function asksElsewhere(sentence) {
   return some.length > 0 && clauses(sentence).map(({ text }) => fold(text)).some((clause, i, all) => some.some((code) => isAsking(OTHERS[code], clause, all[i - 1], isClosed)));
 }
 
-/** Whether a sentence only begins like a question: "What I miss most is my garden". */
+/** Whether a sentence only begins like a question: "What I long for is my garden". */
 export const onlyTells = (sentence) => {
   const { text } = fold(sentence);
   return !HAS_ITS_MARK.test(sentence) && (TELLS_WHAT.test(text) || LEAVES_OUT_WHO.test(text));

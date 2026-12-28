@@ -35,7 +35,7 @@ const isAFear = (piece) => speaksOfDying(piece) && IS_AFRAID.test(fold(piece).te
 // "My knee hurts and is swollen" asks nothing, and neither does "… and when I walk it gives way".
 const BEGINS_TO_ASK = /^(?:whats|(?:what|how|where|why|when(?! (?:the|my|i|we|he|she|it|they|im|its)\b))(?: \w+){0,3}? (?:can|could|may|must|is|are|was|am|do|does|did|has|have|will|would|should)\b|(?:can|could|may|must|is|are|am|do|does|did|has|have|will|would|should) (?:i|we|you|he|she|it|they|this|that|the|there|my|your|people|somebody|someone|anyone|anybody)\b)/;
 
-/** Whether a question only points to what stands before it: "Will that come back?" */
+/** Whether a question only points to what stands before it: "Does that go away?" */
 export const pointsBack = ({ language }, text) => Boolean(POINTS_BACK[language ?? "en"]?.test(fold(text).text));
 
 /**

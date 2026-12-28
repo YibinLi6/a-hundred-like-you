@@ -25,7 +25,7 @@ export function inHalves(sentence) {
 /** With one of these alone nobody could answer: "What should somebody know about expectations?" */
 export const NO_SUBJECT = ["expectations", "recovery", "goals", ...SETTINGS];
 
-// "Will that come back?" "Is that realistic?" "How likely is it?" Next to a wish that asks how many can, and the page tells.
+// "Could it happen for me?" "Is it realistic?" "How likely is it?" Next to a wish that asks how many can, and the page tells.
 const ASKS_HOW_LIKELY = new RegExp([
   "^(?:(?:and|but|so|then) )?(?:will|would|can|could|might|may|is|are|do|does) (?:that|this|it|those|they|i|we|he|she|you)\\b(?! (?:normal|usual|ok|okay|bad|serious)).*\\b(?:come|comes|coming|get|gets|getting|have|be|do|doing|go|going|happen|manage) ?(?:\\w+ ){0,3}(?:back|again|that|it)\\b",
   "^(?:(?:and|but|so|then) )?(?:will|would|could|can|might) (?:that|this|it|the same) (?:\\w+ )?happen\\b",
