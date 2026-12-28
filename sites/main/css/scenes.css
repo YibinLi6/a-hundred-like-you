@@ -270,8 +270,11 @@
 .visitor { position: sticky; bottom: var(--bar, 0px); }
 .visitor img { width: auto; height: min(30rem, var(--high) - 17rem); margin-inline-start: auto; }
 .over { display: flex; flex-direction: column; gap: .75rem; }
-.from-site { flex: 1 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) 17.25rem; }
-.leaves { grid-area: 1 / 1; display: grid; grid-template-columns: minmax(0, 1fr); align-content: safe center; gap: .75rem; overflow: clip; }
+.from-site { display: grid; grid-template-columns: minmax(0, 1fr) 17.25rem; }
+.leaves { grid-area: 1 / 1; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: .75rem; overflow: clip; }
+/* The last one reaches down to the bar. Its paper is as high as its words, and hangs where the hand is. */
+.from-site:last-child { flex: 1 0 auto; }
+.from-site:last-child .leaves { align-content: safe center; }
 .clerk { grid-area: 1 / 2; align-self: end; position: sticky; bottom: var(--bar, 0px); margin-inline-end: calc(-1 * var(--side)); }
 .clerk img { position: relative; width: auto; height: 13rem; margin-inline-start: -.5rem; }
 .sign { padding: .75rem 1.25rem 1rem; margin-inline-start: 1.25rem; border-end-start-radius: .25rem; background: var(--desk); color: var(--words); }
@@ -281,7 +284,7 @@
 
 /* What the one behind the desk asks back, right at their mouth. It keeps its height while the guide makes up its mind. */
 .from-site:has(.bubble) { grid-template-rows: auto minmax(0, 1fr); row-gap: .75rem; }
-.from-site:has(.bubble) .leaves { grid-area: 2 / 1; }
+.from-site:has(.bubble) .leaves { grid-area: 2 / 1; align-content: start; }
 .from-site:has(.bubble) .clerk { grid-area: 1 / 2 / span 2; align-self: start; top: 0; bottom: auto; margin-top: 1rem; }
 .bubble { --ground: #FFF; --ink: #1D1B2E; grid-area: 1 / 1; position: relative; display: grid; align-items: center; padding: 1rem 1.625rem 1.125rem; border-radius: var(--cut-out); background: var(--ground); color: var(--ink); font-size: 1.25rem; line-height: 1.35; }
 .bubble::after { content: ""; position: absolute; top: 1.75rem; left: calc(100% - 1px); width: 2.75rem; height: 2.5rem; background: inherit; clip-path: polygon(0 0, 100% 100%, 0 70%); }

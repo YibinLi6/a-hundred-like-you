@@ -162,10 +162,10 @@ svg, canvas, img { display: block; }
    The first choice is solid, a second one is of paper in a paler tone of the ground. Under a mouse they grow
    a little. They never get paler, because pale looks switched off. */
 
-.btn { display: inline-block; min-height: 4rem; padding: 1.1875rem 1.625rem 1.25rem; border-radius: var(--cut-out); background: var(--ink); color: var(--ground); font: 640 1.5rem/1.05 var(--display); letter-spacing: -.01em; text-align: center; text-decoration: none; text-wrap: balance; }
+.btn { display: inline-block; min-height: 4rem; padding: 1.125rem 1.625rem 1.1875rem; border-radius: var(--cut-out); background: var(--ink); color: var(--ground); font: 640 1.5rem/1.05 var(--display); letter-spacing: -.01em; text-align: center; text-decoration: none; text-wrap: balance; }
 .btn.line { border: 0; background: var(--paper); color: var(--pen); }
 :is(.btn, .ballot button):nth-child(even) { border-radius: var(--cut-other); }
-.btn.small { min-height: var(--touch); padding: 1rem 1.25rem 1.0625rem; font-size: 1.3125rem; }
+.btn.small { min-height: var(--touch); padding: 1rem 1.25rem 1.0625rem; font-size: 1.3125rem; line-height: 1; }
 @media (max-width: 19rem) {
   .btn { padding-inline: min(1rem, 5vw); font-size: min(1.5rem, 11.5vw); }
   .btn.small { padding-inline: min(1rem, 5vw); font-size: min(1.3125rem, 10.5vw); }

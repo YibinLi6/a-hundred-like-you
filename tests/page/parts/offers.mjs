@@ -292,7 +292,7 @@ export function offers(world) {
     const LONG = [["alone", "I have lived on my own for eleven years, since my husband died, and I manage"], ["upstairs", "the only bathroom we have is up a very steep flight of fourteen stairs at the back"]];
     const [before, short, long] = await Promise.all([null, [["alone", "I live alone"]], LONG].map((told) => open(t, { told })));
     for (const page of [short, long]) await offer(page).waitFor();
-    for (const [width, height, looks] of [[1920, 950, "slips slips"], [1440, 900, "slips"], [1440, 800, "slips"], [1366, 641, "slips line"], [1024, 768, "slips slips"], [768, 1024, "line line"], [390, 844, "row row"], [390, 664, "row row"], [360, 640, "row row"], [320, 568, "row row"]]) {
+    for (const [width, height, looks] of [[1920, 950, "slips slips"], [1440, 900, "slips"], [1440, 800, "slips"], [1366, 641, "slips slips"], [1024, 768, "slips slips"], [768, 1024, "line line"], [390, 844, "row row"], [390, 664, "row row"], [360, 640, "row row"], [320, 568, "row row"]]) {
       for (const page of [before, short, long]) await page.setViewportSize({ width, height });
       await short.waitForTimeout(500);
       const had = await people(before);

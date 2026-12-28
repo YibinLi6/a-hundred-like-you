@@ -24,7 +24,7 @@ export function arrive() {
   let more = 0;
   function makeRoom() {
     const before = more;
-    more = Math.max(0, box.offsetHeight - parseFloat(getComputedStyle(box).minHeight));
+    more = Math.max(0, box.getBoundingClientRect().height - parseFloat(getComputedStyle(box).minHeight));
     section.style.setProperty("--more", `${more}px`);
     const { offsetTop, height } = visualViewport, { bottom } = send.getBoundingClientRect();
     if (more > before && bottom - more + before <= offsetTop + height) send.scrollIntoView({ block: "nearest", behavior: "instant" });

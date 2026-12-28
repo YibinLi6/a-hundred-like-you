@@ -39,11 +39,11 @@
 .arrive .joints .btn { min-height: var(--touch); padding: .9rem 1.125rem 1rem; white-space: nowrap; }
 
 /* What somebody could say, in full, on slips: the button sends just these words. */
-.arrive .first .examples { grid-area: yours; display: flex; flex-flow: row; align-items: center; justify-content: space-between; gap: .5rem .75rem; min-height: 0; padding: clamp(.6rem, 2.5svh - .5rem, .9rem) 0; }
+.arrive .first .examples { grid-area: yours; display: flex; flex-flow: row; align-items: center; justify-content: space-between; gap: .5rem .75rem; min-height: 0; padding: clamp(.5rem, 2.5svh - .6rem, .65rem) 0; }
 .arrive .first .examples h2 { flex: none; font: 640 1.25rem/1.3 var(--display); letter-spacing: 0; }
 .arrive [data-example] { border-radius: var(--cut-out); background: var(--paper); color: var(--pen); }
 .arrive [data-example]:nth-child(odd) { border-radius: var(--cut-other); }
-.arrive .examples [data-example] { flex: 0 1 20.5rem; min-height: var(--touch); padding: .4rem .875rem .5rem; font: 400 1.25rem/1.3 var(--text); text-align: start; text-wrap: balance; }
+.arrive .examples [data-example] { flex: 0 1 20.5rem; min-height: var(--touch); padding: .25rem .875rem .35rem; font: 400 1.25rem/1.3 var(--text); text-align: start; text-wrap: balance; }
 .arrive .examples h2 + [data-example] { flex-basis: 31rem; }
 @media (forced-colors: active) { .arrive [data-example] { border: 1px solid; } }
 .arrive [data-example]::before { content: open-quote; }
@@ -76,16 +76,23 @@
 @media (min-width: 84.01rem) and (max-width: 89rem) {
   .arrive .first .examples { display: grid; grid-template-columns: 5.75rem 1.6fr 1fr 1.05fr; gap: .5rem; }
   .arrive .examples [data-example] { height: 100%; padding-inline: .75rem; }
+  .arrive .first .examples { padding-block: .4rem; }
+}
+/* Here the first line of the next part would be cut through, too. */
+@media (min-width: 84.01rem) and (min-height: 39.01rem) and (max-height: 42.9rem) { #again[hidden] ~ .first { --peek: 1.5rem; } }
+/* People stand right above it. In the colours of the band that comes next (.numbers, how.css) it is what they stand behind, and nobody ends in mid-air. */
+@media (min-width: 62.01rem) and (min-height: 30.01rem), (min-width: 40.01rem) and (min-aspect-ratio: 5/4) and (min-height: 30.01rem) {
+  .arrive .first .examples { --ground: #1C2A5E; --ink: #FFE9B0; --ring: var(--ink); margin-inline: calc(-1 * var(--side)); padding-inline: var(--side); background: var(--ground); color: var(--ink); }
 }
 @media (max-width: 84rem) {
-  .arrive .first .examples { display: grid; grid-template-columns: 1.55fr 1fr 1fr; align-items: stretch; }
-  .arrive .first .examples h2 { grid-column: 1 / -1; margin-bottom: .125rem; }
+  .arrive .first .examples { display: grid; grid-template-columns: 1.55fr 1fr 1fr; align-items: stretch; row-gap: .125rem; }
+  .arrive .first .examples h2 { grid-column: 1 / -1; }
 }
 /* Phones, and tablets held upright: one column. */
 @media (max-width: 40rem), (max-width: 62rem) and (max-aspect-ratio: 5/4) {
   .arrive .first { grid-template: "kicker" auto "title" auto "brief" auto "maker" auto "stand" minmax(clamp(6rem, var(--band, 12svh), 14rem), 1fr) "ask" auto "yours" auto / minmax(0, 1fr); padding-bottom: 1.5rem; }
   .kicker { margin-bottom: .3rem; font-size: clamp(1.3125rem, 4vw, 1.75rem); }
-  .arrive h1 { --wide: var(--three, 8.4); --poster: 14svh; line-height: 1; }
+  .arrive h1 { --wide: var(--three, 8.4); --poster: 14svh; line-height: .98; }
   .arrive .three { display: inline; }
   .arrive .two { display: none; }
   /* Another language says more, and at the top who translated it. With as many people as here the button would be out of sight. */
@@ -95,13 +102,13 @@
   .arrive .brief, .maker { line-height: 1.3; }
   .maker { margin-top: 0; }
   .maker span { display: inline-block; }
-  .arrive .stand { --cut: .25; margin-block: .5rem 0; }
+  .arrive .stand { --cut: .25; margin-block: .1rem 0; }
   .arrive .ask { grid-area: ask; justify-self: stretch; width: auto; padding: .75rem 0 0; }
   .arrive .ask label { font-size: var(--t-label); }
   .arrive .ask textarea { --pad: .4rem; min-height: 4rem; margin-top: .6rem; padding-inline: .75rem; font-size: 1.25rem; }
   .arrive .help { margin: .45rem 0 .6rem; }
   .arrive .joints { margin-top: .7rem; }
-  .arrive .first .examples { display: block; padding: .8rem 0 0; }
+  .arrive .first .examples { display: block; padding: .5rem 0 0; }
   .arrive .first .examples h2 { font-size: var(--t-label); line-height: 1.15; }
   .arrive .examples [data-example] { display: block; width: 100%; margin-top: .5rem; padding: .55rem .875rem .65rem; text-wrap: pretty; }
 }

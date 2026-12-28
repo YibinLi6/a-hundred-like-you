@@ -38,6 +38,7 @@
   /* How many more could, and how many could not, is as important as the number itself. The words are as large as fits on
      one line for each (--fit, see headline.js), and what stands behind a comma is small. */
   .first:not(.loss) .others { --large: 2.75rem; --small: 1.5rem; margin-top: .4rem; font-size: clamp(1.5rem, var(--fit), 2rem); line-height: 1.1; }
+  @media (max-width: 84rem) { .first:not(.loss) .others { --small: 1.25rem; } }
   .first:not(.loss) .others b { font-size: var(--large); line-height: .9; } /* digits need no more, and people get the room */
   .first:not(.loss) .others :is(.then, .aside) { font-size: var(--small); }
 }
@@ -123,6 +124,12 @@
   #answer .go { flex-direction: column-reverse; align-items: flex-start; justify-content: flex-end; align-self: start; gap: .25rem; padding-top: .75rem; }
   #answer .next { min-width: 0; }
   #answer .stand { margin-top: .25rem; }
+  /* The pain has a sentence more beside its switch. A little smaller, it leaves people their room. */
+  #pain .rest { max-width: 20em; font-size: 1.75rem; }
+  #pain .others { font-size: 1.375rem; }
+  #pain .go { padding-top: .75rem; }
+  #pain .info { margin-bottom: calc(var(--spare, 0px) - .375rem); padding-top: .35rem; line-height: 1.3; }
+  #pain .hint { margin-block: .15rem .3rem; }
   #pain .first { grid-template: "result sides" auto "result info" auto "go info" auto "stand stand" minmax(11rem, 1fr) / minmax(0, 1fr) 26rem; }
 }
 @media (min-width: 78.01rem) and (max-height: 43rem) {
@@ -294,6 +301,7 @@ div.withdrawn > p + p { margin-top: .35rem; }
   .among:not(:empty) ~ .sentence .rest { grid-column: auto; }
   .pain button { padding: .3rem 0 .2rem; font-size: clamp(1.25rem, 2.8vw, 1.5rem); line-height: 1.2; } /* two lines are no higher than one, which a finger needs anyway */
   .answer .stand { margin-top: 0; }
+  #pain .down { padding-bottom: 1.5rem; } /* the page ends here, and what has the focus stands clear of the bar */
   .adding .rest { min-height: 3.3em; } /* the sum below it stays where it is, however long the region's name */
 }
 /* In one column "Counted from ..." stands far below the people. So there the first look says who is like the visitor, in small

@@ -533,7 +533,7 @@ export function looks(world) {
       // There the people have all the width below the sentence, and so the button stands where it is with a switch, too.
       if (width > 1248 && height <= 800) assert.ok(next.left > sentence.right && next.top < sentence.bottom, `${at}: the button begins at ${next.left}, the sentence ends at ${sentence.right}`);
       else assert.ok(Math.abs(next.left - line.left) < 1, `${at}: the button begins at ${next.left}, the page's line is at ${line.left}`);
-      if (next.top < sentence.bottom + 200) assert.ok(next.top - sentence.bottom >= 8, `${at}: ${next.top - sentence.bottom} pixels below the sentence`);
+      if (next.top >= sentence.bottom && next.top < sentence.bottom + 200) assert.ok(next.top - sentence.bottom >= 8, `${at}: ${next.top - sentence.bottom} pixels below the sentence`);
     }
   });
 

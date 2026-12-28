@@ -169,7 +169,7 @@ main { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: c
   .offer .sub { flex: none; font-size: 1.3125rem; line-height: 1.25; }
   .slips { flex: none; }
   .offer .row { grid-area: row; margin-top: 0; }
-  .offer:not(.brief) .row { flex: none; order: 1; position: sticky; bottom: 0; margin-top: -.5rem; padding-block: .5rem 1rem; background: var(--floor); }
+  .offer:not(.brief) .row { flex: none; order: 1; position: sticky; bottom: 0; z-index: 2; margin-top: -.5rem; padding-block: .5rem 1rem; background: var(--floor); }
   .slips ul { gap: .375rem; }
   .slips blockquote { padding: .4rem .75rem .5rem; line-height: 1.25; }
 }

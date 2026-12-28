@@ -192,7 +192,7 @@ export function comparePart(world) {
     for (const { group, question, kept } of [{ question: "knee-kneel", group: "any any any", kept: visitWith(["knee-kneel"], NOTHING) }, { question: "knee-again", group: "any", kept: visitWith(["knee-again"]) }]) {
       const page = await openPage(t, world.sites, at(kept, question));
       await answered(page);
-      await page.locator("#answer .info").getByRole("button", { name: "What was it at my age?" }).click();
+      await page.locator("#answer .down").getByRole("button", { name: "What was it at my age?" }).click();
       await counted(page);
       assert.deepEqual((await rows(page)).map(([, number]) => number), ages[question][group].map(numberOf), question);
       assert.equal(await page.locator("#compare .set[aria-pressed]").count(), 0, "the stage has no ages");
@@ -213,7 +213,7 @@ export function comparePart(world) {
       await answered(page);
       await counted(page, "attached");
       assert.deepEqual([await textOf(page, "#compare h2"), await textOf(page, "#compare .unfold")], [title, inOneLine]);
-      await page.locator("#answer .info").getByRole("button", { name: title }).click();
+      await page.locator("#answer .down").getByRole("button", { name: title }).click();
       assert.deepEqual((await rows(page)).map(([, number]) => number), ages["knee-stairs"]["any any any"].map(numberOf));
       assert.deepEqual(await pressed(page), []);
     });
@@ -251,7 +251,7 @@ export function comparePart(world) {
     assert.ok(await page.locator("#compare .set").last().isVisible(), "it is folded again");
 
     const other = await openOnPhone();
-    await other.locator("#answer .info").getByRole("button", { name: why }).click();
+    await other.locator("#answer .down").getByRole("button", { name: why }).click();
     assert.ok(await other.locator("#compare .set").last().isVisible(), "the link goes to a line instead of the rows");
 
     const asks = await openOnPhone();

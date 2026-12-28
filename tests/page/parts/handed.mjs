@@ -151,7 +151,8 @@ export function handed(world) {
       const [[visitor], clerks, papers, [bar], [next]] = await Promise.all(["#found .visitor img", "#found .clerk img", "#found .leaf", "#guide", "#found .onward"].map((part) => boxes(page, part)));
       const what = `${width}x${height}: ${JSON.stringify({ visitor, clerks, papers, bar, next })}`;
       if (width > 1248) assert.ok(papers.every(({ left }) => Math.abs(left - visitor.right) < 6) && visitor.top > 250 && Math.abs(visitor.bottom - bar.top) < 1, what);
-      for (const [i, { left, top }] of clerks.entries()) assert.ok(papers[i].right - left > 2 && papers[i].right - left < 14 && top >= papers[i].top, what);
+      // The hand is a little below the middle of the picture. A paper is only as high as its words, and can begin below the head.
+      for (const [i, { left, top, height }] of clerks.entries()) assert.ok(papers[i].right - left > 2 && papers[i].right - left < 14 && top + .55 * height >= papers[i].top && top + .7 * height <= papers[i].bottom, what);
       assert.ok(next.top >= bar.top - 1, what);
     }
   });
@@ -200,7 +201,7 @@ export function handed(world) {
     await scene(page, "found");
     assert.equal(await titleOf(page), "Two other websites have answered.");
     const [theirs, ours] = await page.locator("#found .from-site").evaluateAll((all) => all.map((one) => [".sign", ".leaf"].map((part) => getComputedStyle(one.querySelector(part)).backgroundColor)));
-    assert.deepEqual(theirs, ["rgba(0, 0, 0, 0)", "rgba(0, 0, 0, 0)"]);
+    assert.deepEqual(theirs, ["rgb(166, 205, 169)", "rgb(166, 205, 169)"]); // a paler green than the ground
     assert.deepEqual(ours, ["rgb(249, 194, 46)", "rgb(255, 255, 255)"]);
     assert.match(await textOf(page, "#found .quoted"), /^Sow Clock is somebody else's website\. We don't run it and haven't checked it\. /);
   });

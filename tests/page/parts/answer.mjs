@@ -27,7 +27,7 @@ export function answer(world) {
     assert.equal(value("example") + value("example-next") + value("example-last"), 100);
     const everyonesPain = `And the pain? Of everyone, ${facts["knee-pain-less"].text} had less than before.`;
     assert.equal(await textOf(page, "#answer .pain"), everyonesPain);
-    const info = await textOf(page, "#answer .info");
+    const info = `${await textOf(page, "#answer .info")} ${await textOf(page, "#answer .down")}`;
     assert.ok(info.includes(`Give or take: ${value("example-low")} to ${value("example-high")}. We know the result of one operation in four. How sure is this? Why ${value("example")} and not ${value("knee-kneel-everyone")}? Check it yourself`), info);
     assert.ok(Math.abs(value("counted-share") - 25) < 2, "one in four is no longer true");
 
@@ -97,15 +97,17 @@ export function answer(world) {
     assert.equal(await titleOf(page), title);
   });
 
-  test("on a laptop the way to the proof is in sight beside the number, however much there is to say", async (t) => {
+  test("on a laptop the way to the proof is in sight below the number, or in a low window right below the people, however much there is to say", async (t) => {
     for (const id of ["knee-kneel", "hip-sudden", "knee-transport"]) {
       const page = await openPage(t, world.sites, { kept: visitWith([id], { taps: { sex: "woman", disability: "yes" } }), place: { scene: "answer", question: id } });
       await answered(page);
       for (const [width, height] of [[1440, 900], [1440, 760], [1536, 730], [1280, 720]]) {
         await page.setViewportSize({ width, height });
         await page.waitForTimeout(80);
-        const [[link], [bar]] = await Promise.all(["#answer .info a[href='check/#count']", "#guide"].map((part) => boxes(page, part)));
-        assert.ok(link.bottom <= bar.top, `${id} at ${width} by ${height}: the link ends at ${link.bottom}, and the guide's bar begins at ${bar.top}`);
+        const [[link], [bar], [counted]] = await Promise.all(["#answer .down a[href='check/#count']", "#guide", "#answer .info"].map((part) => boxes(page, part)));
+        // In a low window the people have the room. There it comes with who was counted, once somebody scrolls.
+        if (height <= 800) assert.ok(counted.top <= bar.top + 80 && link.top - counted.bottom < 24, `${id} at ${width} by ${height}: ${JSON.stringify({ counted, link, bar })}`);
+        else assert.ok(link.bottom <= bar.top, `${id} at ${width} by ${height}: the link ends at ${link.bottom}, and the guide's bar begins at ${bar.top}`);
       }
     }
   });
