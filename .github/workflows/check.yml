@@ -76,7 +76,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: macos-latest, browser: webkit }
+          - { os: ubuntu-latest, browser: webkit }
           - { os: ubuntu-latest, browser: firefox }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
