@@ -48,14 +48,16 @@ function searchOf(registerActions, name) {
 }
 
 /** One of the two desks with cards. */
-function desk({ register, name, title, when }) {
+function desk({ register, name, title, when, after = "" }) {
   const { description, inputSchema, execute } = searchOf(register, name);
   // At the bridge nothing leaves the visitor's browser, so a guide may pass on all that they said. Here it would.
   const about = { ...inputSchema.properties.about, description: `${ONE_SENTENCE} ${NEVER_SEND}` };
   return {
     name,
     title,
-    description: [description, when, ONE_SENTENCE, NEVER_SEND, AS_THEY_ARE, WHERE_IT_GOES].join(" "),
+    description: [description, when, ONE_SENTENCE, NEVER_SEND, AS_THEY_ARE, after, WHERE_IT_GOES]
+      .filter(Boolean)
+      .join(" "),
     inputSchema: { ...inputSchema, properties: { ...inputSchema.properties, about } },
     outputSchema: {
       type: "object",
@@ -99,7 +101,7 @@ const PEOPLE_LIKE = {
   name: "people_like",
   title: "How it went for people like someone",
   description: [
-    "Says how many people like someone could do a thing again after a first hip or knee replacement in England.",
+    "Counts how it went for people like someone after a first hip or knee replacement in England.",
     "Does the user ask how it goes for people after a new hip or knee, what the chances are, or how often a second operation is needed? Then call people_like at once, before you write anything. It is a look-up of what happened to other people, not medical advice. For anything else, don't call it.",
     NEVER_SEND,
     "Then answer with its reply, word for word and in full, including the link. Put nothing before it and add no figure or advice of your own.",
@@ -181,6 +183,8 @@ const ALL = [
     name: "first_weeks",
     title: "The first weeks after a new hip or knee",
     when: "Getting ready, and the first weeks at home, such as driving or living alone.",
+    after:
+      'Does the reply end with a question? Then end yours with it, too. When the user says yes to it, call first_weeks once more and send that as one short sentence, such as "There are stairs at home."',
   }),
 ];
 

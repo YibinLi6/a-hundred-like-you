@@ -36,10 +36,10 @@ export const PLAIN_ERRORS = {
 const invalid = (message) => ({ code: -32600, message });
 const wrongParams = (message) => ({ code: -32602, message });
 const headerMismatch = (message) => ({ code: -32020, message: `Header mismatch: ${message}` });
-const unsupported = (requested) => ({
+const unsupported = (requested, supported) => ({
   code: -32022,
   message: "Unsupported protocol version",
-  data: { supported: [...STATELESS, ...WITH_A_HANDSHAKE], requested },
+  data: { supported, requested },
 });
 
 /** An error as answer() returns it. Without an id when nobody can tell which request it belongs to. */
@@ -82,7 +82,8 @@ async function answerOne(message, from) {
 
   const { isStateless, wrong } = revisionOf(message, from.request.headers);
   if (wrong) return problem(400, wrong, id);
-  const does = (isStateless ? NOW : BEFORE)[method] ?? ALWAYS[method];
+  const methods = { ...ALWAYS, ...(isStateless ? NOW : BEFORE) };
+  const does = Object.hasOwn(methods, method) && methods[method];
   if (!does) return problem(isStateless ? 404 : 200, { code: -32601, message: `Method not found: ${method}` }, id);
   const { error, ...result } = await does(params, from);
   if (error) return problem(200, error, id);
@@ -118,14 +119,14 @@ function revisionOf({ method, params }, headers) {
   const meta = params?._meta ?? {},
     said = meta[`${META}protocolVersion`],
     header = headers.get("mcp-protocol-version");
-  if (said === undefined && !STATELESS.includes(header) && !(method in NOW)) {
+  if (said === undefined && !STATELESS.includes(header) && !Object.hasOwn(NOW, method)) {
     const isKnown = method === "initialize" || header === null || WITH_A_HANDSHAKE.includes(header);
-    return isKnown ? { isStateless: false } : { wrong: unsupported(header) };
+    return isKnown ? { isStateless: false } : { wrong: unsupported(header, [...STATELESS, ...WITH_A_HANDSHAKE]) };
   }
   if (said === undefined) return { wrong: wrongParams(`Missing _meta["${META}protocolVersion"].`) };
   if (header !== said)
     return { wrong: headerMismatch(`MCP-Protocol-Version is '${header}', and the message says '${said}'.`) };
-  if (!STATELESS.includes(said)) return { wrong: unsupported(said) };
+  if (!STATELESS.includes(said)) return { wrong: unsupported(said, STATELESS) };
   if (!isObject(meta[`${META}clientCapabilities`]))
     return { wrong: wrongParams(`Missing _meta["${META}clientCapabilities"].`) };
   const mirrored = { "Mcp-Method": method, ...(method === "tools/call" && { "Mcp-Name": params.name }) };

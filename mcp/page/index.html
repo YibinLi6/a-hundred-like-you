@@ -1,1 +1,61 @@
-<!doctype html><title>x</title>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ask from your AI assistant: A Hundred Like You</title>
+<meta name="description" content="One address for assistants such as Claude. Then ask yours how it went for a hundred people like you after a new hip or knee.">
+<meta name="theme-color" content="#F9C22E">
+<link rel="icon" href="ui/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="ui/icon-180.png">
+<link rel="preload" href="ui/fonts/jost-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="ui/ui.css">
+<link rel="stylesheet" href="css/ask.css">
+<script type="module" src="js/copy.js"></script>
+</head>
+<body>
+<main>
+  <header class="stack">
+    <p class="t-label"><a href="{main}/">A Hundred Like You</a></p>
+    <h1 class="t-poster">Ask from your AI assistant</h1>
+    <p class="t-lead">Your assistant can look up how it went for a hundred people like you after a first new hip or knee in England. It can look up research on what helps, too, and advice for the first weeks. It costs nothing, and you need no account with us.</p>
+  </header>
+
+  <section class="stack" aria-labelledby="address-title">
+    <h2 class="t-head" id="address-title">The address</h2>
+    <p class="address t-label" id="address" translate="no">{ask}/mcp</p>
+    <button class="btn" type="button" data-copy="address" hidden>Copy the address</button>
+    <p role="status" data-copied></p>
+  </section>
+
+  <section class="block stack" aria-labelledby="sees-title">
+    <h2 class="t-head" id="sees-title">Before you use it</h2>
+    <p>On <a href="{main}/">our website</a>, no word that you write about yourself reaches a server of ours. <strong>Here it is different:</strong> what your assistant asks reaches our server.</p>
+    <p>We ask your assistant to send only what the question needs, without a name, an age or a place. It decides that, and we can't check it. So don't tell it what nobody should read.</p>
+    <p>Our server keeps nothing and writes nothing down. It doesn't learn who you are, only the internet address that the question comes from. With Claude that is one of Anthropic's. Cloudflare runs the server for us, and the company behind your assistant reads your chat, as always.</p>
+  </section>
+
+  <section class="stack" aria-labelledby="claude-title">
+    <h2 class="t-head" id="claude-title">Add it to Claude</h2>
+    <ol class="steps">
+      <li>Open <a href="https://claude.ai/customize/connectors">Connectors</a> in Claude.</li>
+      <li>Choose “+ Add”, then “Add custom connector”.</li>
+      <li>Paste the address, and choose “Continue”.</li>
+      <li>Under “Sign-in method” it should say “No sign-in”. Choose “Add”.</li>
+    </ol>
+    <p class="t-small">These steps are from <a href="https://support.claude.com/en/articles/11175166">Anthropic's help page</a>, read in December 2026. In a team, an owner has to add it. We have tried the address with the tools that the makers of MCP offer for testing, and not yet with Claude.</p>
+    <p class="t-small">Other assistants that can use an MCP server at an address need the same one.</p>
+  </section>
+
+  <section class="stack" aria-labelledby="try-title">
+    <h2 class="t-head" id="try-title">Then ask</h2>
+    <p class="t-say" id="question">How many women with a disability can kneel again after a new knee?</p>
+    <button class="btn line" type="button" data-copy="question" hidden>Copy the question</button>
+    <p>The answer should have our link in it. No link? Then the figure is not from us.</p>
+    <p>It says what happened to other people. It is no forecast and no advice, and it is no help in an emergency. We are not the NHS.</p>
+  </section>
+
+  <p><a class="btn" href="{main}/">See the hundred people</a></p>
+</main>
+</body>
+</html>
