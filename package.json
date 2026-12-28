@@ -14,7 +14,7 @@
     "build": "node tools/build.mjs",
     "serve": "node tools/serve.mjs",
     "check": "node tools/check-sites.mjs",
-    "compare": "node tools/check-live.mjs",
+    "compare": "node tools/compare.mjs",
     "pictures": "node tools/pictures.mjs",
     "deploy": "node tools/deploy.mjs",
     "layout": "npx --yes prettier@3.10.3 --write --log-level warn \"**/*.{js,mjs}\"",

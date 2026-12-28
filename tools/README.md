@@ -9,7 +9,8 @@ how to start it.
 | `build.mjs`, or `npm run build` | builds all our websites into `dist/`, and beside them the made-up garden club from `examples/` |
 | `serve.mjs`, or `npm run serve` | serves them on this computer, the way the real host does |
 | `check-sites.mjs`, or `npm run check` | puts them through the challenge's own check, in a fresh copy or, with `-- --live`, as they are online. With `-- --example garden-club` it is the club's turn |
-| `check-live.mjs`, or `npm run compare` | builds everything afresh and compares it with what is online, file by file. It needs no key of ours, so it leaves the hidden tables to `node kit/desk.mjs verify`. `deploy.mjs` uses it, too |
+| `compare.mjs`, or `npm run compare` | builds everything afresh and compares it with what is online, file by file, and asks our server for AI assistants the same as the one it has built. It needs no key of ours, so it leaves the hidden tables to `node kit/desk.mjs verify` |
+| `check-live.mjs` | compares the files, for `compare.mjs` and `deploy.mjs` |
 | `check-neighbours.mjs` | says whether a visitor of ours can ask the websites of other teams today. They are listed in `sites/main/neighbours.json`. With `--studies` it has CiteGuard, one of them, look up all studies behind our cards |
 | `facts.mjs`, or `npm run facts` | works out the numbers in our texts and writes `shared/catalogue/facts.json`. `noise-facts.mjs` adds what noise costs, and `own-noise-facts.mjs` what it costs if a desk then shows figures of its own |
 | `pictures.mjs`, or `npm run pictures` | takes all still pictures again: what a link to us shows in a chat, those in the README, and the one for our entry. `pictures/` holds the posters, which are pages, and the visits to our real pages |
@@ -28,7 +29,7 @@ They share these:
 | `records.mjs` | reads the files from NHS England |
 | `regions.mjs` | the nine regions of England |
 | `origins.mjs`, `origins.json` | our twelve web addresses, on this computer and online, and those of the garden club and of the server for AI assistants |
-| `ask.mjs` | builds that server for `deploy.mjs`, and compares what it answers online with the build |
+| `ask.mjs` | builds that server for `deploy.mjs`, and compares what it answers online with the build, there and for `compare.mjs` |
 | `epoch.mjs` | writes `epoch.json`, which names the data files of this edition by their hashes |
 | `signs.mjs` | writes what the main site says from our desks' cards by itself: when to call 999 or 111, and the questions for the surgeon in other languages |
 | `headers.mjs` | the headers that our websites send |

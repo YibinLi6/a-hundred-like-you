@@ -1,18 +1,11 @@
-// Compares what is online with what was built: the same files, and the headers we asked for.
-//
-//   npm run compare
-//
-// builds all our websites afresh in a temporary folder and compares them with those online. It needs the files from NHS
-// England ("npm run data") and nothing of ours, so anybody can see whether the code that runs is the code in here.
+// Compares what is online with what was built: the same files, and the headers we asked for. deploy.mjs does it after
+// each upload, and compare.mjs for anybody.
 
-import { mkdtemp, readFile, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { inParallel } from "../kit/lib/parallel.js";
-import { build } from "./build.mjs";
-import { filesIn, isStarted, sha256 } from "./files.mjs";
+import { filesIn, sha256 } from "./files.mjs";
 import { headersFor, parseHeaders } from "./headers.mjs";
-import { originsOf, sitesOf } from "./origins.mjs";
 
 const AT_ONCE = 16;
 /** Files that others vouch for by their hash. The rest is looked at in samples. */
@@ -149,34 +142,3 @@ const addressOf = (file) =>
     .split("/")
     .map(encodeURIComponent)
     .join("/");
-
-/** As anybody can do it: every file but the hidden tables, which the kit looks at. */
-async function main() {
-  const origins = originsOf("prod"),
-    sites = sitesOf(origins),
-    out = await mkdtemp(path.join(tmpdir(), "compare-"));
-  try {
-    console.log("Building everything afresh.");
-    const built = await build({ env: "prod", out });
-    if (built.problems.length > 0) throw new Error(`The build is not complete:\n  ${built.problems.join("\n  ")}`);
-    const { checked, problems } = await checkLive(sites, out, { patience: 10_000, sample: 1, leaves: isHidden });
-    if (problems.length > 0)
-      throw new Error(`What is online is not what this repository builds:\n  ${problems.join("\n  ")}`);
-    const all = (await Promise.all(Object.keys(sites).map((name) => filesIn(path.join(out, name))))).flat().length;
-    console.log(
-      `${checked} files online are those that this repository builds, and come with the headers that it asks for.`,
-    );
-    console.log(
-      `About ${all - checked} more hold hidden tables or belong to them. They get new random numbers in every edition, so nobody can build them a second time. This checks them: node kit/desk.mjs verify ${origins.main}`,
-    );
-  } finally {
-    await rm(out, { recursive: true, force: true });
-  }
-}
-
-if (isStarted(import.meta)) {
-  await main().catch((error) => {
-    console.error(error.message);
-    process.exitCode = 1;
-  });
-}
