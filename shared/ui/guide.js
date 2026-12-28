@@ -169,7 +169,7 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
     fill(line, shown);
     const help = callsForHelp(line.textContent), hasNumbers = Boolean(before.firstChild);
     caption.classList.toggle("in-full", isWhole || help);
-    if (help) wrote.hidden = true; // nothing takes room from that, and nobody has to read once more what is wrong
+    wrote.hidden = help || !wrote.firstChild; // nothing takes room from that, and nobody has to read once more what is wrong
     putStep();
     // On a phone only what brings somebody on is a button. An outlined way is one that the page has at its top as well. It
     // is words behind the sentence there, and shares its lines. The one below numbers to call is there only.
@@ -207,10 +207,17 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
       else tooMany = some;
     }
     const put = (count) => fill(line, count < pieces.length ? [pieces.slice(0, count), rest] : shown);
-    const words = pieces.map((piece) => piece.textContent ?? piece), end = cutAt(words, fits, (count) => {
+    const words = pieces.map((piece) => piece.textContent ?? piece), longest = () => cutAt(words, fits, (count) => {
       put(count);
       return element.offsetHeight <= document.documentElement.clientHeight / 3;
     });
+    let end = longest();
+    if (end < pieces.length && !wrote.hidden) { // the visitor knows their own words, so these give way before a sentence of the guide does
+      wrote.hidden = true;
+      const without = longest();
+      if (without > end) end = without;
+      else wrote.hidden = false;
+    }
     if (end === pieces.length || endsSentence(words[end - 1])) return put(end);
     const kept = pieces.slice(0, end);
     const last = kept.at(-1), bare = (text) => text.replace(/[\s.,;:(，、；：（]+$/, "");
