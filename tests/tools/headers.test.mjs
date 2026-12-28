@@ -25,6 +25,12 @@ test("a page may not be framed by others, and its text can't become code", () =>
   }
 });
 
+test("the letters are kept for a week, and keep what protects every other file", () => {
+  const headers = headersFor(rules, "/ui/fonts/jost-latin.woff2", { "Cache-Control": "no-store" });
+  assert.equal(headers["cache-control"], "public, max-age=604800");
+  assert.equal(headers["x-content-type-options"], "nosniff");
+});
+
 test("other sites may read the public files, at any depth", () => {
   for (const path of ["/epoch.json", "/region.json", "/bundles/knee-kneel.bin", "/rrj/tables/knee-kneel.bin", "/cards.json", "/llms.txt", "/agents/page-actions.js", "/runtime/index.js"]) {
     assert.equal(headersFor(rules, path)["access-control-allow-origin"], "*", path);
